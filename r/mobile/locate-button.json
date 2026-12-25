@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "locate-button",
+  "type": "registry:ui",
+  "title": "定位按钮 LocateButton",
+  "categories": [
+    "场景"
+  ],
+  "registryDependencies": [
+    "@ui-mobile/icons",
+    "@ui-mobile/lib",
+    "@ui-mobile/press-layer",
+    "@ui-mobile/spinner"
+  ],
+  "files": [
+    {
+      "path": "ui/locate-button.tsx",
+      "type": "registry:ui",
+      "content": "import { Pressable, View } from \"react-native\";\nimport { LocateFixedIcon, LocateIcon, LocateOffIcon } from \"@/components/ui/icons\";\nimport { cx, type IconComponent, spokenState, useColor } from \"@/components/ui/lib\";\nimport { PressLayer } from \"@/components/ui/press-layer\";\nimport { Spinner } from \"@/components/ui/spinner\";\n\n/** active 地图中间就是我的位置，loading 正在定位，denied 没有定位权限 */\nexport type LocateButtonState = \"default\" | \"active\" | \"loading\" | \"denied\";\n\nconst LOOKS: Record<\n  Exclude<LocateButtonState, \"loading\">,\n  { icon: IconComponent; color: string; spoken?: string }\n> = {\n  default: { icon: LocateIcon, color: \"text-primary\" },\n  active: { icon: LocateFixedIcon, color: \"brand-text\", spoken: \"已在我的位置\" },\n  denied: { icon: LocateOffIcon, color: \"text-secondary\", spoken: \"没有定位权限\" },\n};\n\nexport type LocateButtonProps = {\n  /** 拖动地图以后、这次没有定位到时，改回 default */\n  state?: LocateButtonState;\n  /** 回到我的位置；denied 时打开权限说明 */\n  onPress?: () => void;\n  /** 只用来排布。固定在地图右下角、地点卡片上方 */\n  className?: string;\n  testID?: string;\n};\n\n/** 定位按钮 LocateButton：点了让地图回到我的位置。第一次点时才申请定位权限，不在打开应用时问 */\nexport function LocateButton({ state = \"default\", onPress, className, testID }: LocateButtonProps) {\n  const loading = state === \"loading\";\n  const { icon: Icon, color, spoken } = LOOKS[loading ? \"default\" : state];\n  const iconColor = useColor(color);\n  const spinnerColor = useColor(\"border-selected\");\n  return (\n    <Pressable\n      accessibilityRole=\"button\"\n      accessibilityLabel=\"回到我的位置\"\n      {...spokenState({ disabled: loading, busy: loading }, spoken)}\n      disabled={loading}\n      onPress={onPress}\n      testID={testID}\n      className={cx(\"h-12 w-12\", className)}\n    >\n      {({ pressed }) => (\n        <View className=\"flex-1 items-center justify-center rounded-ui-full bg-ui-bg-raised shadow-ui-md\">\n          <PressLayer pressed={pressed} className=\"rounded-ui-full\" />\n          {loading ? (\n            <Spinner size={24} color={spinnerColor} />\n          ) : (\n            <Icon size={24} color={iconColor} />\n          )}\n        </View>\n      )}\n    </Pressable>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}

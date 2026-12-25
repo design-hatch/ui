@@ -90,6 +90,10 @@ export default {
     "page-state": { title: "整页状态 PageState", categories: ["反馈"] },
     "scan-frame": { title: "扫码框 ScanFrame", categories: ["场景"] },
     "scan-tool": { title: "扫码工具 ScanTool", categories: ["场景"] },
+    "map-view": { title: "地图 MapView", categories: ["场景"] },
+    "map-marker": { title: "地图标记 MapMarker", categories: ["场景"] },
+    "locate-button": { title: "定位按钮 LocateButton", categories: ["场景"] },
+    "place-card": { title: "地点卡片 PlaceCard", categories: ["场景"] },
   },
   theme: {
     platform: "native",
