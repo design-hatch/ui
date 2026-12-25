@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tab-bar",
+  "type": "registry:ui",
+  "title": "底部标签栏 TabBar",
+  "categories": [
+    "导航"
+  ],
+  "registryDependencies": [
+    "@ui-mobile/floating-bar",
+    "@ui-mobile/lib",
+    "@ui-mobile/text",
+    "@ui-mobile/unread-badge"
+  ],
+  "files": [
+    {
+      "path": "ui/tab-bar.tsx",
+      "type": "registry:ui",
+      "content": "import { Pressable, View } from \"react-native\";\nimport { useSafeAreaInsets } from \"react-native-safe-area-context\";\nimport { FloatingBar } from \"@/components/ui/floating-bar\";\nimport { cx, type IconComponent, useColor } from \"@/components/ui/lib\";\nimport { Text } from \"@/components/ui/text\";\nimport { type Unread, UnreadBadge } from \"@/components/ui/unread-badge\";\n\nexport type TabBarItem<Value extends string = string> = {\n  value: Value;\n  /** 始终显示，尽量两个字 */\n  label: string;\n  icon: IconComponent;\n  /** 未读：数字显示条数，true 只显示圆点 */\n  unread?: Unread;\n};\n\nexport type TabBarProps<Value extends string> = {\n  /** 3 到 5 个一级入口 */\n  items: readonly TabBarItem<Value>[];\n  value: Value;\n  onValueChange?: (value: Value) => void;\n  /** 再点一次当前这一项，用来回到顶部 */\n  onReselect?: (value: Value) => void;\n  /** 只用来排布。悬浮在内容上方：absolute inset-x-0 bottom-0 */\n  className?: string;\n  testID?: string;\n};\n\n/** 底部标签栏 TabBar：切换一级页面。悬浮在内容上方，自己让出底部安全区；最后一条内容要停在它上方 16 */\nexport function TabBar<Value extends string>({\n  items,\n  value,\n  onValueChange,\n  onReselect,\n  className,\n  testID,\n}: TabBarProps<Value>) {\n  const insets = useSafeAreaInsets();\n  return (\n    <View\n      testID={testID}\n      // 两边和下面的空处留给内容\n      pointerEvents=\"box-none\"\n      // 没有底部安全区的机型，离屏幕底部也留 16\n      style={{ paddingBottom: Math.max(insets.bottom, 8) }}\n      className={className}\n    >\n      <View pointerEvents=\"box-none\" className=\"px-4 pb-2\">\n        <FloatingBar>\n          {items.map((item) => {\n            const selected = item.value === value;\n            return (\n              <Item\n                key={item.value}\n                {...item}\n                selected={selected}\n                onPress={() => (selected ? onReselect?.(value) : onValueChange?.(item.value))}\n              />\n            );\n          })}\n        </FloatingBar>\n      </View>\n    </View>\n  );\n}\n\nfunction Item({\n  label,\n  icon: Icon,\n  unread,\n  selected,\n  onPress,\n}: TabBarItem & { selected: boolean; onPress: () => void }) {\n  const iconColor = useColor(selected ? \"brand-text\" : \"text-secondary\");\n  return (\n    <Pressable\n      // 不用 tab：iOS 上读屏念不出它能点\n      accessibilityRole=\"button\"\n      accessibilityState={{ selected }}\n      onPress={onPress}\n      className=\"flex-1\"\n    >\n      <View\n        // 没有底色的 View 在 Android 上会被省掉，后来变成有底色的样式时圆角会丢\n        collapsable={false}\n        className={cx(\n          \"min-h-13 items-center justify-center gap-0.5 rounded-ui-full transition-colors duration-100\",\n          selected && \"bg-ui-brand-muted\",\n        )}\n      >\n        <View className=\"h-[26px] items-center justify-center\">\n          <Icon size={24} color={iconColor} />\n        </View>\n        <Text\n          numberOfLines={1}\n          className={cx(\n            \"text-ui-2xs transition-colors duration-100\",\n            selected ? \"font-semibold text-ui-brand-text\" : \"font-medium text-ui-text-secondary\",\n          )}\n        >\n          {label}\n        </Text>\n        {unread ? (\n          // 选中时描一圈 2 的底色，把标记和图标分开\n          <View\n            collapsable={false}\n            className={cx(\n              \"absolute left-1/2 rounded-ui-full p-0.5\",\n              unread === true ? \"top-1 ml-1.5\" : \"-top-0.5 ml-0.5\",\n              selected && \"bg-ui-brand-muted\",\n            )}\n          >\n            <UnreadBadge unread={unread} />\n          </View>\n        ) : null}\n      </View>\n    </Pressable>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}

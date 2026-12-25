@@ -1,0 +1,91 @@
+import { type ComponentRef, useRef, useState } from "react";
+import { ScrollView, View } from "react-native";
+import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
+import { Button } from "@/components/ui/button";
+import { UserIcon } from "@/components/ui/icons";
+import { Overlay } from "@/components/ui/overlay";
+import { TabBar } from "@/components/ui/tab-bar";
+import { Text } from "@/components/ui/text";
+import { TopBar } from "@/components/ui/top-bar";
+import { CalendarIcon, CompassIcon, HouseIcon, MessageIcon } from "../sample-icons";
+import { Section } from "../section";
+
+const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
+const HOME = { value: "home", label: "首页", icon: HouseIcon };
+const FIND = { value: "find", label: "发现", icon: CompassIcon };
+const CHAT = { value: "chat", label: "消息", icon: MessageIcon };
+const PLAN = { value: "plan", label: "日程", icon: CalendarIcon };
+const MINE = { value: "mine", label: "我的", icon: UserIcon };
+
+/** 整页看：悬浮在内容上方，再点一次当前这一项回到顶部 */
+function Page({ onClose }: { onClose: () => void }) {
+  const [value, setValue] = useState("home");
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const insets = useSafeAreaInsets();
+  return (
+    <View className="flex-1 bg-ui-bg-page">
+      <TopBar
+        variant="root"
+        title={[HOME, FIND, CHAT, MINE].find((item) => item.value === value)?.label ?? ""}
+      />
+      <ScrollView
+        ref={scroller}
+        // 标签栏高 72，再往上留 16
+        contentContainerStyle={{ gap: 12, padding: 16, paddingBottom: insets.bottom + 88 }}
+      >
+        {Array.from({ length: 20 }, (_, index) => (
+          <View key={index} className="rounded-ui-2xl bg-ui-bg-surface p-4 shadow-ui-sm">
+            <Text className="text-ui-md text-ui-text-primary">第 {index + 1} 条内容</Text>
+          </View>
+        ))}
+        <Button variant="secondary" label="关闭" onPress={onClose} />
+      </ScrollView>
+      <TabBar
+        items={[HOME, FIND, { ...CHAT, unread: 3 }, { ...MINE, unread: true }]}
+        value={value}
+        onValueChange={setValue}
+        onReselect={() => scroller.current?.scrollTo({ y: 0 })}
+        className="absolute inset-x-0 bottom-0"
+      />
+    </View>
+  );
+}
+
+export function TabBarDemo() {
+  const [open, setOpen] = useState(false);
+  const [three, setThree] = useState("home");
+  const [four, setFour] = useState("chat");
+  const [five, setFive] = useState("mine");
+  const close = () => setOpen(false);
+  return (
+    <>
+      <Section title="底部标签栏">
+        <View className="flex-row">
+          <Button variant="elevated" label="整页看" onPress={() => setOpen(true)} />
+        </View>
+        <SafeAreaInsetsContext value={NO_INSETS}>
+          <View className="-mx-4 gap-4">
+            <TabBar
+              items={[HOME, { ...CHAT, unread: 3 }, MINE]}
+              value={three}
+              onValueChange={setThree}
+            />
+            <TabBar
+              items={[HOME, FIND, { ...CHAT, unread: 120 }, { ...MINE, unread: true }]}
+              value={four}
+              onValueChange={setFour}
+            />
+            <TabBar
+              items={[HOME, FIND, { ...CHAT, unread: 3 }, PLAN, { ...MINE, unread: true }]}
+              value={five}
+              onValueChange={setFive}
+            />
+          </View>
+        </SafeAreaInsetsContext>
+      </Section>
+      <Overlay visible={open} onDismiss={close}>
+        {() => <Page onClose={close} />}
+      </Overlay>
+    </>
+  );
+}
