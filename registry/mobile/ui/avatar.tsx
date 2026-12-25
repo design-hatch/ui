@@ -49,7 +49,10 @@ export function Avatar({
   accessibilityLabel,
   className,
 }: AvatarProps) {
-  const [loaded, setLoaded] = useState(false);
+  const key = JSON.stringify(image);
+  // 记住加载好的是哪一张，换了图就重新算。不用 onLoadStart：iOS 上图片能马上拿到时，它比 onLoad 还晚到
+  const [loadedKey, setLoadedKey] = useState<string>();
+  const loaded = loadedKey === key;
   const iconColor = useColor("text-secondary");
   const dimension = SIZES[size];
   const initial = Array.from(name?.trim() ?? "")[0]?.toUpperCase();
@@ -76,10 +79,10 @@ export function Avatar({
       {image && (
         <View className="absolute inset-0 overflow-hidden rounded-ui-full">
           <Image
+            key={key}
             source={image}
             fadeDuration={0}
-            onLoadStart={() => setLoaded(false)}
-            onLoad={() => setLoaded(true)}
+            onLoad={() => setLoadedKey(key)}
             style={{ width: dimension.side, height: dimension.side }}
           />
         </View>

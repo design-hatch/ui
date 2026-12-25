@@ -82,6 +82,7 @@ export function IconButton({
           className={cx(
             "flex-1 items-center justify-center rounded-ui-full",
             greyed ? variant !== "ghost" && "bg-ui-bg-disabled" : look.box,
+            (greyed || variant !== "elevated") && "shadow-none",
           )}
         >
           {pressed && <View className={cx("absolute inset-0 rounded-ui-full", look.pressed)} />}

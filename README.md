@@ -26,43 +26,68 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 
 ## 组件进度
 
-| 组件                                                | 文件                         | 状态                           |
-| --------------------------------------------------- | ---------------------------- | ------------------------------ |
-| 按钮 Button                                         | `button.tsx`                 | 完成                           |
-| 图标按钮 IconButton                                 | `icon-button.tsx`            | 完成                           |
-| 悬浮按钮 Fab                                        | `fab.tsx`                    | 完成                           |
-| 链接 Link                                           | `link.tsx`                   | 完成                           |
-| 文本框 TextField                                    | `text-field.tsx`             | 完成                           |
-| 多行文本 TextArea                                   | `text-area.tsx`              | 完成                           |
-| 搜索框 SearchField                                  | `search-field.tsx`           | 完成                           |
-| 密码框 PasswordField                                | `password-field.tsx`         | 完成                           |
-| 验证码 OtpField                                     | `otp-field.tsx`              | 完成                           |
-| 数字步进器 Stepper                                  | `stepper.tsx`                | 完成                           |
-| 复选 Checkbox                                       | `checkbox.tsx`               | 完成                           |
-| 单选 Radio                                          | `radio.tsx`                  | 完成                           |
-| 开关 Switch                                         | `switch.tsx`                 | 完成                           |
-| 滑块 Slider                                         | `slider.tsx`                 | 完成                           |
-| 分段控件 SegmentedControl                           | `segmented-control.tsx`      | 完成                           |
-| 评分 Rating、评分展示 RatingSummary                 | `rating.tsx`                 | 完成                           |
-| 选择框 SelectField                                  | `select-field.tsx`           | 完成                           |
-| 快选日期 QuickDate                                  | `quick-date.tsx`             | 完成                           |
-| 列表项 ListItem、列表分组 ListGroup、分割线 Divider | `list.tsx`                   | 完成；分割线的“文字”类型还没做 |
-| 头像 Avatar、头像组 AvatarGroup                     | `avatar.tsx`                 | 完成                           |
-| 标签 Tag                                            | `tag.tsx`                    | 完成                           |
-| 筛选标签 Chip                                       | `chip.tsx`                   | 完成                           |
-| 徽标 Badge                                          | `badge.tsx`                  | 完成                           |
-| 轻提示 Toast                                        | `toast.tsx`                  | 完成                           |
-| 横幅 Banner                                         | `banner.tsx`                 | 完成                           |
-| 对话框 Dialog                                       | `dialog.tsx`                 | 完成                           |
-| 气泡提示 Tooltip                                    | `tooltip.tsx`                | 完成                           |
-| 进度条 ProgressBar                                  | `progress-bar.tsx`           | 完成                           |
-| 环形进度 ProgressRing                               | `progress-ring.tsx`          | 完成                           |
-| 状态图标 StatusIcon                                 | `status-icon.tsx`            | 完成                           |
-| 底部弹层 BottomSheet                                | `bottom-sheet.tsx`           | 完成                           |
-| 操作菜单 ActionSheet                                | `action-sheet.tsx`           | 完成                           |
-| 加载图标 Spinner、加载 Loading                      | `spinner.tsx`、`loading.tsx` | 完成                           |
-| 骨架屏 Skeleton                                     | `skeleton.tsx`               | 完成                           |
-| 整页状态 PageState                                  | `page-state.tsx`             | 完成                           |
+| 组件                                                | 文件                         | 状态 |
+| --------------------------------------------------- | ---------------------------- | ---- |
+| 按钮 Button                                         | `button.tsx`                 | 完成 |
+| 图标按钮 IconButton                                 | `icon-button.tsx`            | 完成 |
+| 悬浮按钮 Fab                                        | `fab.tsx`                    | 完成 |
+| 链接 Link                                           | `link.tsx`                   | 完成 |
+| 文本框 TextField                                    | `text-field.tsx`             | 完成 |
+| 多行文本 TextArea                                   | `text-area.tsx`              | 完成 |
+| 搜索框 SearchField                                  | `search-field.tsx`           | 完成 |
+| 密码框 PasswordField                                | `password-field.tsx`         | 完成 |
+| 验证码 OtpField                                     | `otp-field.tsx`              | 完成 |
+| 数字步进器 Stepper                                  | `stepper.tsx`                | 完成 |
+| 复选 Checkbox                                       | `checkbox.tsx`               | 完成 |
+| 单选 Radio                                          | `radio.tsx`                  | 完成 |
+| 开关 Switch                                         | `switch.tsx`                 | 完成 |
+| 滑块 Slider                                         | `slider.tsx`                 | 完成 |
+| 分段控件 SegmentedControl                           | `segmented-control.tsx`      | 完成 |
+| 评分 Rating、评分展示 RatingSummary                 | `rating.tsx`                 | 完成 |
+| 选择框 SelectField                                  | `select-field.tsx`           | 完成 |
+| 快选日期 QuickDate                                  | `quick-date.tsx`             | 完成 |
+| 顶部栏 TopBar                                       | `top-bar.tsx`                | 完成 |
+| 底部标签栏 TabBar                                   | `tab-bar.tsx`                | 完成 |
+| 底部操作栏 BottomBar                                | `bottom-bar.tsx`             | 完成 |
+| 标签页 Tabs                                         | `tabs.tsx`                   | 完成 |
+| 分页指示器 PageIndicator                            | `page-indicator.tsx`         | 完成 |
+| 步骤条 Steps                                        | `steps.tsx`                  | 完成 |
+| 侧边抽屉 Drawer                                     | `drawer.tsx`                 | 完成 |
+| 宫格入口 EntryGrid                                  | `entry-grid.tsx`             | 完成 |
+| 列表项 ListItem、列表分组 ListGroup、分割线 Divider | `list.tsx`                   | 完成 |
+| 图文列表项 PhotoItem                                | `photo-item.tsx`             | 完成 |
+| 图文卡片 PhotoCard                                  | `photo-card.tsx`             | 完成 |
+| 通栏列表 FlatList                                   | `flat-list.tsx`              | 完成 |
+| 区块标题 SectionHeader                              | `section-header.tsx`         | 完成 |
+| 下拉刷新 PullRefresh                                | `pull-refresh.tsx`           | 完成 |
+| 上拉加载 LoadMore                                   | `load-more.tsx`              | 完成 |
+| 左滑操作 SwipeAction                                | `swipe-action.tsx`           | 完成 |
+| 长按菜单 ContextMenu                                | `context-menu.tsx`           | 完成 |
+| 索引条 IndexBar                                     | `index-bar.tsx`              | 完成 |
+| 下拉筛选 FilterDropdown                             | `filter-dropdown.tsx`        | 完成 |
+| 头像 Avatar、头像组 AvatarGroup                     | `avatar.tsx`                 | 完成 |
+| 标签 Tag                                            | `tag.tsx`                    | 完成 |
+| 筛选标签 Chip                                       | `chip.tsx`                   | 完成 |
+| 徽标 Badge                                          | `badge.tsx`                  | 完成 |
+| 图片 Image                                          | `image.tsx`                  | 完成 |
+| 统计数值 Stat、统计组 StatGroup                     | `stat.tsx`                   | 完成 |
+| 描述列表 DescriptionList                            | `description-list.tsx`       | 完成 |
+| 卡片 Card                                           | `card.tsx`                   | 完成 |
+| 轮播 Carousel                                       | `carousel.tsx`               | 完成 |
+| 折叠面板 Accordion                                  | `accordion.tsx`              | 完成 |
+| 时间线 Timeline                                     | `timeline.tsx`               | 完成 |
+| 轻提示 Toast                                        | `toast.tsx`                  | 完成 |
+| 横幅 Banner                                         | `banner.tsx`                 | 完成 |
+| 对话框 Dialog                                       | `dialog.tsx`                 | 完成 |
+| 气泡提示 Tooltip                                    | `tooltip.tsx`                | 完成 |
+| 进度条 ProgressBar                                  | `progress-bar.tsx`           | 完成 |
+| 环形进度 ProgressRing                               | `progress-ring.tsx`          | 完成 |
+| 状态图标 StatusIcon                                 | `status-icon.tsx`            | 完成 |
+| 底部弹层 BottomSheet                                | `bottom-sheet.tsx`           | 完成 |
+| 操作菜单 ActionSheet                                | `action-sheet.tsx`           | 完成 |
+| 加载图标 Spinner、加载 Loading                      | `spinner.tsx`、`loading.tsx` | 完成 |
+| 骨架屏 Skeleton                                     | `skeleton.tsx`               | 完成 |
+| 整页状态 PageState                                  | `page-state.tsx`             | 完成 |
 
 已在 iOS 和 Android 模拟器上检查过，还没有用真机检查。
 
@@ -84,6 +109,8 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 - `Animated.View` 不认类名：动画写在它的 `style` 里，样式写在它里面的 `View` 上。
 - 读屏的状态用 `lib.ts` 的 `spokenState`：iOS 上 React Native 会把“忙碌”“展开”和复选、单选念成英文。
 - 影子会变没的地方要写 `shadow-none`：直接去掉影子的类名会让里面的内容重新挂载，过渡会断，输入框会失去焦点。
+- Android 上，会从没有底色变成有底色的圆角 `View` 要加 `collapsable={false}`，不然变过去时圆角会丢；不要用 `text-transparent`，它在那里等于没设颜色，会显示成黑色。
+- 列表条目用 `row-actions.tsx` 的 `useRowActions` 接住左滑、长按的操作，读屏才用得到。
 - 脚本和配置都用 TypeScript，由 Node 直接运行，不加 JS 文件，`pnpm check` 会拦住。Node 只是把类型去掉，所以不用 `enum` 这类要编译的写法。`postcss.config.json` 是例外：Expo 不认 TS 写的 PostCSS 配置，内容又只是数据，所以写成 JSON。
 
 ## 常用命令

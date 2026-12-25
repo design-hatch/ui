@@ -150,6 +150,7 @@ export function Button({
             "flex-row items-center justify-center gap-2 rounded-ui-full",
             dimension.box,
             pressed && look.pressed ? look.pressed : look.box,
+            key !== "elevated" && "shadow-none",
           )}
         >
           {pressed && !look.pressed && (
