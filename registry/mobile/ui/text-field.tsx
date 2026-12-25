@@ -91,13 +91,13 @@ export function TextField({
               {({ pressed }) => (
                 <Text
                   className={cx(
-                    "text-ui-md",
+                    "text-ui-md transition-opacity duration-100",
                     disabled
                       ? "font-medium text-ui-text-disabled"
                       : action.disabled
                         ? "text-ui-text-secondary"
                         : "font-medium text-ui-brand-text",
-                    pressed && "opacity-60",
+                    pressed ? "opacity-60" : "opacity-100",
                   )}
                 >
                   {action.label}

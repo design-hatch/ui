@@ -85,7 +85,14 @@ export function IconButton({
             (greyed || variant !== "elevated") && "shadow-none",
           )}
         >
-          {pressed && <View className={cx("absolute inset-0 rounded-ui-full", look.pressed)} />}
+          <View
+            pointerEvents="none"
+            className={cx(
+              "absolute inset-0 rounded-ui-full transition-opacity duration-100",
+              look.pressed,
+              pressed ? "opacity-100" : "opacity-0",
+            )}
+          />
           <View className={cx(faded && "opacity-40")}>
             <Icon size={size === "lg" ? 24 : 20} color={color} />
             {dot && (

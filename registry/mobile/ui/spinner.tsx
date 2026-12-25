@@ -1,6 +1,17 @@
-import { useEffect, useState } from "react";
-import { Animated } from "react-native";
+import { useEffect } from "react";
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
+
+/** 转一圈的时间，单位毫秒 */
+const TURN = 1000;
 
 const SHAPES = {
   16: {
@@ -25,7 +36,10 @@ const SHAPES = {
   },
 } as const;
 
-/** 加载图标 Spinner：转圈都用它，不另画。onSolid 用在品牌色、红色这类实色底上，轨道深一些 */
+/**
+ * 加载图标 Spinner：转圈都用它，不另画。onSolid 用在品牌色、红色这类实色底上，轨道深一些。
+ * 打开“减弱动态效果”时停住不转，所以旁边要有文字，例如“正在加载…”
+ */
 export function Spinner({
   size = 20,
   color,
@@ -35,17 +49,17 @@ export function Spinner({
   color: string;
   onSolid?: boolean;
 }) {
-  const [turn] = useState(() => new Animated.Value(0));
+  const still = useReducedMotion();
+  const angle = useSharedValue(0);
+  const spin = useAnimatedStyle(() => ({ transform: [{ rotate: `${angle.get()}deg` }] }));
   useEffect(() => {
-    const loop = Animated.loop(
-      Animated.timing(turn, { toValue: 1, duration: 900, easing: (t) => t, useNativeDriver: true }),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [turn]);
+    if (still) return;
+    angle.set(0);
+    angle.set(withRepeat(withTiming(360, { duration: TURN, easing: Easing.linear }), -1));
+    return () => cancelAnimation(angle);
+  }, [still, angle]);
 
   const shape = SHAPES[size];
-  const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] });
   const stroke = {
     stroke: color,
     strokeWidth: shape.width,
@@ -53,7 +67,7 @@ export function Spinner({
     fill: "none",
   };
   return (
-    <Animated.View style={{ width: size, height: size, transform: [{ rotate }] }}>
+    <Animated.View style={[{ width: size, height: size }, spin]}>
       <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         <Path d={shape.track} opacity={onSolid ? 0.3 : 0.2} {...stroke} />
         <Path d={shape.arc} {...stroke} />

@@ -3,6 +3,7 @@ import { Image, type ImageSourcePropType, Pressable, View } from "react-native";
 import { Badge } from "@/components/ui/badge";
 import { CheckIcon, ChevronRightIcon, ImageIcon } from "@/components/ui/icons";
 import { cx, type IconComponent, useColor } from "@/components/ui/lib";
+import { PressLayer } from "@/components/ui/press-layer";
 import { useRowActions } from "@/components/ui/row-actions";
 import { Text } from "@/components/ui/text";
 
@@ -131,9 +132,9 @@ export function ListItem({
       className={cx(
         "flex-row items-center gap-3 px-4 py-2",
         description === undefined ? "min-h-14" : "min-h-20",
-        pressed && "bg-ui-bg-pressed",
       )}
     >
+      {onPress && <PressLayer pressed={pressed} />}
       {LeadingIcon && <LeadingIcon size={22} color={iconColor} />}
       {avatar !== undefined && (
         <View

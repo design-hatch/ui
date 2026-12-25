@@ -1,5 +1,6 @@
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
-import { Button, type ButtonVariant } from "@/components/ui/button";
+import { Button, type ButtonStatus, type ButtonVariant } from "@/components/ui/button";
 import { Section } from "../section";
 
 const VARIANTS: [ButtonVariant, string][] = [
@@ -24,6 +25,30 @@ export function ButtonDemo() {
       ))}
       <Button label="已报名" status="done" />
       <Button label="没成功，点这里重试" status="failed" onPress={() => {}} />
+      <Submit />
     </Section>
   );
+}
+
+const LABELS: Record<ButtonStatus, string> = {
+  idle: "报名，第一次会没成功",
+  loading: "正在报名",
+  done: "已报名",
+  failed: "没成功，点这里重试",
+};
+
+/** 完整走一遍：报名、没成功、重试、已报名，过 2 秒变回去 */
+function Submit() {
+  const [status, setStatus] = useState<ButtonStatus>("idle");
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const submit = () => {
+    const result = status === "failed" ? "done" : "failed";
+    setStatus("loading");
+    timer.current = setTimeout(() => {
+      setStatus(result);
+      if (result === "done") timer.current = setTimeout(() => setStatus("idle"), 2000);
+    }, 1500);
+  };
+  return <Button label={LABELS[status]} status={status} onPress={submit} />;
 }
