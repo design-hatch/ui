@@ -138,7 +138,7 @@ export function Button({
 
   // 写在 Pressable 外面：按下时内容不变，不用跟着重新渲染
   const content = (
-    <View className={cx("grow flex-row items-center justify-center gap-2", dimension.content)}>
+    <View className={cx("flex-row items-center justify-center gap-2", dimension.content)}>
       {status === "loading" && !disabled ? (
         <Spinner size={dimension.icon} color={spinnerColor} onSolid={look.onSolid} />
       ) : (
@@ -244,7 +244,10 @@ function Layer({
     }
     // onGone 每次渲染都是新的，不能让它把淡出从头再放一遍
   }, [leaving, fadeIn, progress]);
-  return (
-    <Animated.View style={[leaving && StyleSheet.absoluteFill, fade]}>{children}</Animated.View>
-  );
+  return <Animated.View style={[leaving && styles.leaving, fade]}>{children}</Animated.View>;
 }
+
+const styles = StyleSheet.create({
+  // 不占位置，在按钮正中间淡出
+  leaving: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, justifyContent: "center" },
+});
