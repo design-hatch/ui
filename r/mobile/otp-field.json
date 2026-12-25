@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "otp-field",
+  "type": "registry:ui",
+  "title": "验证码 OtpField",
+  "categories": [
+    "表单"
+  ],
+  "registryDependencies": [
+    "@ui-mobile/field",
+    "@ui-mobile/lib",
+    "@ui-mobile/motion",
+    "@ui-mobile/text"
+  ],
+  "files": [
+    {
+      "path": "ui/otp-field.tsx",
+      "type": "registry:ui",
+      "content": "import { type ComponentRef, useEffect, useRef, useState } from \"react\";\nimport { View } from \"react-native\";\nimport Animated, {\n  useAnimatedStyle,\n  useReducedMotion,\n  useSharedValue,\n  withDelay,\n  withRepeat,\n  withSequence,\n} from \"react-native-reanimated\";\nimport { FieldNote, FieldOutline, type InputProps } from \"@/components/ui/field\";\nimport { cx } from \"@/components/ui/lib\";\nimport { move } from \"@/components/ui/motion\";\nimport { Text, TextInput } from \"@/components/ui/text\";\n\nexport type OtpFieldProps = Omit<InputProps, \"maxLength\" | \"placeholder\"> & {\n  /** 读屏念的名称 */\n  label?: string;\n  /** 只含数字 */\n  value: string;\n  onChangeText?: (value: string) => void;\n  /** 填满时调用，用来自动提交。出错时保留已填的内容 */\n  onComplete?: (value: string) => void;\n  length?: number;\n  helper?: string;\n  error?: string;\n  className?: string;\n};\n\n/** 验证码 OtpField：一格一个数字，可以粘贴，短信里的验证码会自动填进来 */\nexport function OtpField({\n  label = \"验证码\",\n  value,\n  onChangeText,\n  onComplete,\n  length = 6,\n  helper,\n  error,\n  className,\n  onFocus,\n  onBlur,\n  ...input\n}: OtpFieldProps) {\n  const ref = useRef<ComponentRef<typeof TextInput>>(null);\n  const [focused, setFocused] = useState(false);\n\n  const change = (text: string) => {\n    // 粘贴的内容可能带空格或文字，只取数字\n    const next = text.replace(/\\D/g, \"\").slice(0, length);\n    if (next === value) return;\n    onChangeText?.(next);\n    if (next.length === length) onComplete?.(next);\n  };\n\n  return (\n    <View className={cx(\"gap-1.5\", className)}>\n      <View>\n        <View\n          accessibilityElementsHidden\n          importantForAccessibility=\"no-hide-descendants\"\n          className=\"flex-row gap-2\"\n        >\n          {Array.from({ length }, (_, index) => {\n            const current = focused && index === value.length;\n            return (\n              <View\n                key={index}\n                className=\"min-h-14 flex-1 items-center justify-center rounded-ui-xl bg-ui-bg-surface shadow-ui-sm\"\n              >\n                {current ? (\n                  <Caret />\n                ) : (\n                  <Text className=\"text-ui-3xl font-semibold leading-tight text-ui-text-primary\">\n                    {value[index]}\n                  </Text>\n                )}\n                <FieldOutline active={current} error={Boolean(error)} />\n              </View>\n            );\n          })}\n        </View>\n        {/* 真正的输入框透明地盖在格子上面，点按、长按粘贴、自动填充和读屏都照常 */}\n        <TextInput\n          autoComplete=\"one-time-code\"\n          keyboardType=\"number-pad\"\n          {...input}\n          ref={ref}\n          accessibilityLabel={label}\n          accessibilityHint={error ?? helper}\n          value={value}\n          onChangeText={change}\n          // 光标一直在最后，删除时从最后一格删起\n          selection={{ start: value.length, end: value.length }}\n          caretHidden\n          selectionColor=\"transparent\"\n          onFocus={(event) => {\n            setFocused(true);\n            onFocus?.(event);\n          }}\n          onBlur={(event) => {\n            setFocused(false);\n            onBlur?.(event);\n          }}\n          className=\"absolute inset-0 p-0 text-ui-lg text-transparent\"\n        />\n      </View>\n      <FieldNote helper={helper} error={error} className=\"\" />\n    </View>\n  );\n}\n\n/** 和系统的光标一样，亮半秒、灭半秒；打开“减弱动态效果”时一直亮着 */\nfunction Caret() {\n  const still = useReducedMotion();\n  const opacity = useSharedValue(1);\n  useEffect(() => {\n    if (still) return;\n    // 加上淡入淡出的 100 毫秒，正好半秒\n    const wait = 400;\n    opacity.set(\n      withRepeat(\n        withSequence(withDelay(wait, move(0, \"fast\")), withDelay(wait, move(1, \"fast\"))),\n        -1,\n      ),\n    );\n  }, [still, opacity]);\n  const blink = useAnimatedStyle(() => ({ opacity: opacity.get() }));\n  return (\n    <Animated.View style={blink}>\n      <View className=\"h-6 w-0.5 bg-ui-border-focus\" />\n    </Animated.View>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}
