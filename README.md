@@ -27,7 +27,7 @@ scripts/               生成清单、在本机试装
 | 整页状态 PageState                                  | `page-state.tsx`                 | 完成                           |
 | 状态图标 StatusIcon、加载图标 Spinner               | `status-icon.tsx`、`spinner.tsx` | 完成                           |
 
-还没做：图标跟着系统字号放大。目前只在 iOS 模拟器上检查过，Android 还没有。
+还没做：图标跟着系统字号放大。已在 iOS 和 Android 模拟器上检查过，还没有用真机检查。
 
 ## 约定
 
@@ -45,6 +45,7 @@ pnpm sync:tokens   # 从同级的 workspace 仓库取最新变量，记下设计
 pnpm build         # 生成主题和安装清单
 pnpm check         # 格式、生成结果是否最新、类型、测试
 pnpm --filter @ui/showcase-mobile ios
+pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOME 和 ANDROID_HOME
 ```
 
 改了变量以后：在 workspace 里导出 `tokens.json` 并提交，再到这里依次运行 `sync:tokens` 和 `build`。展示应用不会自动更新主题，要用 `expo start --clear` 重启。
