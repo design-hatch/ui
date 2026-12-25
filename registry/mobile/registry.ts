@@ -33,7 +33,10 @@ export default {
     tag: { title: "标签 Tag", categories: ["展示"] },
     badge: { title: "徽标 Badge", categories: ["展示"] },
     // 顺序同设计稿的“反馈”页
+    toast: { title: "轻提示 Toast", categories: ["反馈"] },
+    banner: { title: "横幅 Banner", categories: ["反馈"] },
     dialog: { title: "对话框 Dialog", categories: ["反馈"] },
+    tooltip: { title: "气泡提示 Tooltip", categories: ["反馈"] },
     "progress-bar": { title: "进度条 ProgressBar", categories: ["反馈"] },
     "progress-ring": { title: "环形进度 ProgressRing", categories: ["反馈"] },
     "bottom-sheet": { title: "底部弹层 BottomSheet", categories: ["反馈"] },
