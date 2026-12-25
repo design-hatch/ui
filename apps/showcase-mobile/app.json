@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "组件展示",
+    "slug": "ui-showcase-mobile",
+    "scheme": "ui-showcase",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": { "bundleIdentifier": "dev.ui.showcase", "supportsTablet": false },
+    "android": { "package": "dev.ui.showcase" }
+  }
+}

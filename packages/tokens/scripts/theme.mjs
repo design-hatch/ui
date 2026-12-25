@@ -1,0 +1,68 @@
+// 把 tokens.json 转成 Tailwind v4 主题。所有名字带 ui- 前缀，避免和项目自己的主题、shadcn 的变量重名。
+const HEADER =
+  "/* 由 pnpm build:tokens 生成，不要手改。换肤时在项目自己的 CSS 里覆盖 --ui-palette-brand-*。 */\n";
+/** 只用来在设计稿里画系统界面，代码里由系统绘制 */
+const DESIGN_ONLY = /^(color-system-|font-family-system$)/;
+
+const cssName = (name) => {
+  if (name.startsWith("palette-") || /^shadow-(sm|md|lg)-color$/.test(name)) return `--ui-${name}`;
+  const m = /^(color|radius)-(.+)$/.exec(name);
+  return m ? `--${m[1]}-ui-${m[2]}` : undefined;
+};
+
+/** #RRGGBBAA 等色值统一小写；{变量名} 转成 var() */
+const cssValue = (value, tokens) => {
+  const ref = /^\{(.+)\}$/.exec(value);
+  if (!ref) return String(value).toLowerCase();
+  if (!tokens[ref[1]]) throw new Error(`引用了不存在的变量：${ref[1]}`);
+  return `var(${cssName(ref[1])})`;
+};
+
+export function buildTheme(tokens, platform) {
+  const plain = [];
+  const theme = [];
+  const dark = [];
+  const get = (name) => {
+    if (!tokens[name]) throw new Error(`缺少变量：${name}`);
+    return tokens[name].value;
+  };
+
+  for (const [name, { value }] of Object.entries(tokens)) {
+    if (DESIGN_ONLY.test(name)) continue;
+    const prop = cssName(name);
+    if (!prop) continue;
+    const isThemed = typeof value === "object";
+    const unit = name.startsWith("radius-") ? "px" : "";
+    const light = cssValue(isThemed ? value.light : value, tokens) + unit;
+    (prop.startsWith("--ui-") ? plain : theme).push(`${prop}: ${light};`);
+    // NativeWind 会把只声明一次的变量内联并删掉，useColor 就读不到了，所以移动端深浅相同也要写两遍
+    if (isThemed && (platform === "native" || value.dark !== value.light))
+      dark.push(`${prop}: ${cssValue(value.dark, tokens)};`);
+  }
+
+  for (const [name, { value }] of Object.entries(tokens)) {
+    const size = /^font-size-(.+)$/.exec(name)?.[1];
+    if (!size) continue;
+    theme.push(`--text-ui-${size}: ${value}px;`);
+    theme.push(`--text-ui-${size}--line-height: ${get("line-height-normal")};`);
+  }
+  for (const size of ["sm", "md", "lg"]) {
+    theme.push(
+      `--shadow-ui-${size}: 0px ${get(`shadow-${size}-y`)}px ${get(`shadow-${size}-blur`)}px var(--ui-shadow-${size}-color);`,
+    );
+  }
+  if (platform === "web") {
+    for (const family of ["sans", "number", "mono"]) {
+      const fallback =
+        family === "mono" ? "ui-monospace, monospace" : "ui-sans-serif, system-ui, sans-serif";
+      theme.push(`--font-ui-${family}: "${get(`font-family-${family}`)}", ${fallback};`);
+    }
+  }
+
+  const block = (lines, indent) => lines.map((line) => `${indent}${line}\n`).join("");
+  const darkCss =
+    platform === "native"
+      ? `@media (prefers-color-scheme: dark) {\n  :root {\n${block(dark, "    ")}  }\n}\n`
+      : `.dark {\n${block(dark, "  ")}}\n`;
+  return `${HEADER}:root {\n${block(plain, "  ")}}\n\n@theme static {\n${block(theme, "  ")}}\n\n${darkCss}`;
+}
