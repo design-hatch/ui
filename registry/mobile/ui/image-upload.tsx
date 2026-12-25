@@ -1,0 +1,243 @@
+import { useEffect } from "react";
+import { type ImageSourcePropType, Pressable, StyleSheet, View } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { FieldNote } from "@/components/ui/field";
+import { CloseIcon, EllipsisIcon, PlusIcon, RotateCwIcon } from "@/components/ui/icons";
+import { ImageFill } from "@/components/ui/image-fill";
+import { cx, useColor } from "@/components/ui/lib";
+import { move } from "@/components/ui/motion";
+import { PressLayer } from "@/components/ui/press-layer";
+import { ProgressRing } from "@/components/ui/progress-ring";
+import { Text } from "@/components/ui/text";
+
+/** 等待中、上传中、已上传、失败 */
+export type UploadImageState = "waiting" | "uploading" | "done" | "error";
+
+export type UploadImage = {
+  /** 同一组里不能重复，删除和重试时用来认是哪一张 */
+  id: string;
+  /** 选好的本地图片就行，不用等上传完 */
+  source: ImageSourcePropType;
+  state: UploadImageState;
+  /** 上传中的进度，0 到 100 */
+  progress?: number;
+};
+
+export type ImageUploadProps = {
+  label: string;
+  images: readonly UploadImage[];
+  /** 最多几张，传满以后不再显示添加 */
+  max: number;
+  /** 点添加时调用，由使用方打开相册；还能选几张是 max 减去现有的 */
+  onAdd: () => void;
+  onRemove: (id: string) => void;
+  onRetry: (id: string) => void;
+  /** 下面的说明，例如格式和大小的限制。有图片失败时换成失败的提示 */
+  helper?: string;
+  /** 整组的错误，例如“请至少上传 1 张” */
+  error?: string;
+  /** 不能添加，也不能删除 */
+  disabled?: boolean;
+  /** 只用来排布 */
+  className?: string;
+  testID?: string;
+};
+
+/** 图片上传 ImageUpload：一行三张，各自显示进度，失败的点图重试。选图和上传由使用方做，状态从外面传进来 */
+export function ImageUpload({
+  label,
+  images,
+  max,
+  onAdd,
+  onRemove,
+  onRetry,
+  helper,
+  error,
+  disabled = false,
+  className,
+  testID,
+}: ImageUploadProps) {
+  const failed = images.filter((image) => image.state === "error").length;
+  return (
+    <View testID={testID} className={cx("gap-2", className)}>
+      <Text
+        className={cx(
+          "text-ui-md font-medium",
+          disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+        )}
+      >
+        {label}
+      </Text>
+      {/* 每格四周留 4，外面再收回来：三格平分宽度，间隔 8 */}
+      <View className="-m-1 flex-row flex-wrap">
+        {images.map(({ id, ...image }, index) => (
+          <View key={id} className="w-1/3 p-1">
+            <UploadImageItem
+              {...image}
+              name={`第 ${index + 1} 张图片`}
+              onRetry={() => onRetry(id)}
+              onRemove={disabled ? undefined : () => onRemove(id)}
+            />
+          </View>
+        ))}
+        {images.length < max && (
+          <View className="w-1/3 p-1">
+            <AddImage disabled={disabled} onPress={onAdd} />
+          </View>
+        )}
+      </View>
+      <View className="flex-row gap-2">
+        <FieldNote
+          helper={helper}
+          error={error ?? (failed > 0 ? `${failed} 张上传失败，点按图片重试` : undefined)}
+          disabled={disabled}
+          className="flex-1"
+        />
+        <Text
+          accessibilityLabel={`已添加 ${images.length} 张，最多 ${max} 张`}
+          className={cx(
+            "ml-auto text-ui-sm",
+            disabled ? "text-ui-text-disabled" : "text-ui-text-secondary",
+          )}
+        >
+          {images.length}/{max}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+function AddImage({ disabled, onPress }: { disabled: boolean; onPress: () => void }) {
+  const color = useColor(disabled ? "text-disabled" : "brand-text");
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+    >
+      {({ pressed }) => (
+        <View
+          className={cx(
+            "aspect-square items-center justify-center gap-1 rounded-ui-xl",
+            disabled ? "bg-ui-bg-disabled shadow-none" : "bg-ui-bg-surface shadow-ui-sm",
+          )}
+        >
+          <PressLayer pressed={pressed} className="rounded-ui-xl" />
+          <PlusIcon size={24} color={color} />
+          <Text
+            className={cx(
+              "text-ui-xs",
+              disabled ? "text-ui-text-disabled" : "text-ui-text-secondary",
+            )}
+          >
+            添加图片
+          </Text>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+export type UploadImageItemProps = Omit<UploadImage, "id"> & {
+  /** 读屏念的名称，例如“第 1 张图片” */
+  name: string;
+  onRetry: () => void;
+  /** 不传就没有删除按钮 */
+  onRemove?: () => void;
+};
+
+/** 图片上传里的一张 UploadImageItem，和父级一样宽的方格 */
+export function UploadImageItem({
+  source,
+  state,
+  progress = 0,
+  name,
+  onRetry,
+  onRemove,
+}: UploadImageItemProps) {
+  const done = state === "done";
+  const errorColor = useColor("error-text");
+  const removeColor = useColor("text-primary");
+
+  // 没传完的图片变淡，上面的文字才看得清
+  const shown = useSharedValue(done ? 1 : 0.3);
+  useEffect(() => {
+    shown.set(move(done ? 1 : 0.3));
+  }, [done, shown]);
+  const fade = useAnimatedStyle(() => ({ opacity: shown.get() }));
+
+  return (
+    <View
+      className={cx(
+        "aspect-square rounded-ui-xl bg-ui-bg-surface",
+        done ? "shadow-none" : "shadow-ui-sm",
+      )}
+    >
+      <Animated.View
+        // 没传完时由上面的进度和重试来念、来点
+        pointerEvents={done ? "auto" : "none"}
+        accessibilityElementsHidden={!done}
+        importantForAccessibility={done ? "auto" : "no-hide-descendants"}
+        style={[StyleSheet.absoluteFill, fade]}
+      >
+        <View className="flex-1 overflow-hidden rounded-ui-xl">
+          <ImageFill source={source} accessibilityLabel={name} />
+        </View>
+      </Animated.View>
+
+      {(state === "waiting" || state === "uploading") && (
+        <View className="flex-1 items-center justify-center gap-1">
+          {state === "waiting" ? (
+            <>
+              <ProgressRing size={36} value={0} icon={EllipsisIcon} label={`${name}，等待上传`} />
+              <Text
+                accessible={false}
+                importantForAccessibility="no"
+                className="text-ui-xs text-ui-text-secondary"
+              >
+                等待中
+              </Text>
+            </>
+          ) : (
+            <ProgressRing size={44} value={progress} label={`${name}，正在上传`} />
+          )}
+        </View>
+      )}
+      {state === "error" && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${name}，上传失败`}
+          accessibilityHint="点按重试"
+          onPress={onRetry}
+          className="flex-1"
+        >
+          {({ pressed }) => (
+            <View className="flex-1 items-center justify-center gap-1 rounded-ui-xl border-[1.5px] border-ui-error-text">
+              <PressLayer pressed={pressed} className="rounded-[14.5px]" />
+              <RotateCwIcon size={20} color={errorColor} />
+              <Text className="text-ui-xs text-ui-error-text">点按重试</Text>
+            </View>
+          )}
+        </Pressable>
+      )}
+      {onRemove && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`删除${name}`}
+          // 按钮是 24，点按区域扩大到 48
+          hitSlop={12}
+          onPress={onRemove}
+          className="absolute right-1.5 top-1.5"
+        >
+          {({ pressed }) => (
+            <View className="h-6 w-6 items-center justify-center rounded-ui-full bg-ui-bg-raised shadow-ui-sm">
+              <PressLayer pressed={pressed} className="rounded-ui-full" />
+              <CloseIcon size={14} color={removeColor} />
+            </View>
+          )}
+        </Pressable>
+      )}
+    </View>
+  );
+}

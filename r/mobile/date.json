@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "date",
+  "type": "registry:ui",
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/date.ts",
+      "type": "registry:ui",
+      "content": "// 日历和选择器共用的日期计算，都按手机所在时区的年、月、日算。\n// 只用这三个数构造日期，不加减毫秒：有夏令时的地方，一天不一定是 24 小时。\n\nconst WEEKDAYS = [\"日\", \"一\", \"二\", \"三\", \"四\", \"五\", \"六\"] as const;\n\n/** 几天以后，时间是零点；n 是 0 就是当天，负数往前 */\nexport function addDays(date: Date, n: number): Date {\n  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);\n}\n\n/** 几个月以后的 1 日；n 是 0 就是这个月的 */\nexport function startOfMonth(date: Date, n = 0): Date {\n  return new Date(date.getFullYear(), date.getMonth() + n, 1);\n}\n\n/** 这一天的编号，后一天比前一天大 1。用来比较先后、算隔了几天，不受钟点和夏令时影响 */\nexport function dayNumber(date: Date): number {\n  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;\n}\n\n/** 日历里一个月的每一周，从周一开始；头尾用前后两个月的日子补满 */\nexport function weeksOf(month: Date): Date[][] {\n  const first = startOfMonth(month);\n  const before = (first.getDay() + 6) % 7;\n  const days = dayNumber(startOfMonth(month, 1)) - dayNumber(first);\n  return Array.from({ length: Math.ceil((before + days) / 7) }, (_, week) =>\n    Array.from({ length: 7 }, (_, day) => addDays(first, week * 7 + day - before)),\n  );\n}\n\n/** 分钟落到整格上，默认往前靠，up 往后靠；秒去掉 */\nexport function snapMinutes(date: Date, step: number, up = false): Date {\n  const minutes = date.getMinutes() / step;\n  const snapped = (up ? Math.ceil(minutes) : Math.floor(minutes)) * step;\n  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), snapped);\n}\n\n/** 例如“2026年12月” */\nexport function formatMonth(date: Date): string {\n  return `${date.getFullYear()}年${date.getMonth() + 1}月`;\n}\n\n/** 例如“12月24日 周四” */\nexport function formatDay(date: Date): string {\n  return `${date.getMonth() + 1}月${date.getDate()}日 周${WEEKDAYS[date.getDay()]}`;\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}
