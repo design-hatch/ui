@@ -39,6 +39,13 @@ export default {
     rating: { title: "评分 Rating、评分展示 RatingSummary", categories: ["表单"] },
     "select-field": { title: "选择框 SelectField", categories: ["表单"] },
     "quick-date": { title: "快选日期 QuickDate", categories: ["表单"] },
+    "top-bar": { title: "顶部栏 TopBar", categories: ["导航"] },
+    "tab-bar": { title: "底部标签栏 TabBar", categories: ["导航"] },
+    "bottom-bar": { title: "底部操作栏 BottomBar", categories: ["导航"] },
+    tabs: { title: "标签页 Tabs", categories: ["导航"] },
+    steps: { title: "步骤条 Steps", categories: ["导航"] },
+    drawer: { title: "侧边抽屉 Drawer", categories: ["导航"] },
+    "entry-grid": { title: "宫格入口 EntryGrid", categories: ["导航"] },
     list: {
       title: "列表项 ListItem、列表分组 ListGroup、分割线 Divider",
       // 分割线在设计稿里放在“基础”页
