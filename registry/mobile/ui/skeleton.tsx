@@ -24,6 +24,8 @@ export function SkeletonGroup({
   const opacity = useSharedValue(1);
   const pulse = useAnimatedStyle(() => ({ opacity: opacity.get() }));
   useEffect(() => {
+    // 从最亮开始。不先放回去的话，中途停过再开始，明暗的幅度会变小
+    opacity.set(1);
     // 来回的无限循环在“减弱动态效果”打开时不会开始，停在最亮的样子
     opacity.set(
       withRepeat(withTiming(0.5, { duration: HALF_CYCLE, easing: Easing.linear }), -1, true),
@@ -32,12 +34,8 @@ export function SkeletonGroup({
   }, [opacity]);
 
   return (
-    <View
-      accessible
-      accessibilityLabel="正在加载"
-      accessibilityState={{ busy: true }}
-      className={className}
-    >
+    // 不设 accessibilityState 的 busy：iOS 读屏会多念一个英文的“busy”
+    <View accessible accessibilityLabel="正在加载" className={className}>
       <Animated.View style={pulse}>{children}</Animated.View>
     </View>
   );
