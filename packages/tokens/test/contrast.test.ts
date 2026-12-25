@@ -45,3 +45,15 @@ test("正文和按钮文字在浅色、深色下都达到 4.5:1", () => {
       assert.ok(ratio >= 4.5, `${mode} ${fg} / ${bg} = ${ratio.toFixed(2)}`);
     }
 });
+
+test("禁用的底色和卡片、弹层分得开，禁用文字还认得出", () => {
+  for (const mode of ["light", "dark"] as const) {
+    const box = resolveColor("color-bg-disabled", mode);
+    for (const bg of ["color-bg-surface", "color-bg-raised"]) {
+      const ratio = contrast(box, resolveColor(bg, mode));
+      assert.ok(ratio >= 1.2, `${mode} color-bg-disabled / ${bg} = ${ratio.toFixed(2)}`);
+    }
+    const text = contrast(resolveColor("color-text-disabled", mode), box);
+    assert.ok(text >= 2.2, `${mode} color-text-disabled / color-bg-disabled = ${text.toFixed(2)}`);
+  }
+});

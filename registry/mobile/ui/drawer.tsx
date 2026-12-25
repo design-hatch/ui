@@ -123,7 +123,7 @@ function Panel({
             style={{ paddingTop: insets.top + 2, paddingBottom: insets.bottom + 6 }}
           >
             {user && (
-              <View accessible className="min-h-16 flex-row items-center gap-3 px-3 pb-4">
+              <View accessible className="flex-row items-center gap-3 px-3 pb-4">
                 <Avatar name={user.name} image={user.image} />
                 <View className="flex-1">
                   <Text numberOfLines={1} className="text-ui-lg font-semibold text-ui-text-primary">

@@ -190,7 +190,7 @@
 }
 
 .dark {
-  --color-ui-bg-disabled: var(--ui-palette-neutral-800);
+  --color-ui-bg-disabled: var(--ui-palette-neutral-700);
   --color-ui-bg-hover: #ffffff10;
   --color-ui-bg-inverse: var(--ui-palette-neutral-100);
   --color-ui-bg-overlay: #000000a6;
@@ -231,7 +231,7 @@
   --color-ui-success-muted: var(--ui-palette-green-900);
   --color-ui-success-subtle: var(--ui-palette-green-950);
   --color-ui-success-text: var(--ui-palette-green-300);
-  --color-ui-text-disabled: var(--ui-palette-neutral-500);
+  --color-ui-text-disabled: #71818d;
   --color-ui-text-inverse: var(--ui-palette-neutral-900);
   --color-ui-text-primary: var(--ui-palette-neutral-50);
   --color-ui-text-secondary: var(--ui-palette-neutral-300);
