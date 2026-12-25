@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
+import { existsSync, readdirSync } from "node:fs";
+import { basename, resolve } from "node:path";
 import { test } from "node:test";
-import { hardcodedColors, missingDependencies, unknownThemeNames } from "../src/checks.ts";
-import { buildItems, loadRegistries, readTheme } from "../src/items.ts";
+import {
+  hardcodedColors,
+  missingDemos,
+  missingDependencies,
+  unknownThemeNames,
+} from "../src/checks.ts";
+import { buildItems, loadRegistries, readTheme, root } from "../src/items.ts";
 
 const registries = await loadRegistries();
 
@@ -24,5 +31,14 @@ for (const registry of registries) {
 
   test(`${name}：不写死颜色`, () => {
     assert.deepEqual(hardcodedColors(items), []);
+  });
+
+  test(`${name}：对外的组件在展示应用里都有示例`, () => {
+    // 每个端的展示应用在 apps/showcase-<端>/，示例和组件同名
+    const dir = `apps/showcase-${name}/src/demos`;
+    const path = resolve(root, dir);
+    const demos = existsSync(path) ? readdirSync(path).map((file) => basename(file, ".tsx")) : [];
+    const missing = missingDemos(config, demos);
+    assert.deepEqual(missing, [], `${dir} 里缺这些组件的示例：${missing.join("、")}`);
   });
 }

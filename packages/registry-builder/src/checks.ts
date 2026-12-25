@@ -1,4 +1,5 @@
 // 清单要守的几条规则。每个函数返回不合规的地方，空数组就是通过。
+import type { RegistryConfig } from "./config.ts";
 import type { RegistryItem } from "./items.ts";
 
 /** 清单里的组件和它的源码 */
@@ -46,4 +47,9 @@ export function hardcodedColors(items: RegistryItem[]): string[] {
   return sources(items)
     .filter(({ content }) => /#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(content))
     .map(({ name }) => name);
+}
+
+/** 对外的组件在展示应用里要有同名的示例；demos 是展示应用里已有的示例名 */
+export function missingDemos(config: RegistryConfig, demos: readonly string[]): string[] {
+  return Object.keys(config.components).filter((name) => !demos.includes(name));
 }
