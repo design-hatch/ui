@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chat-notice",
+  "type": "registry:ui",
+  "title": "会话提示 ChatNotice",
+  "categories": [
+    "场景"
+  ],
+  "registryDependencies": [
+    "@ui-mobile/lib",
+    "@ui-mobile/press-layer",
+    "@ui-mobile/text"
+  ],
+  "files": [
+    {
+      "path": "ui/chat-notice.tsx",
+      "type": "registry:ui",
+      "content": "import { Pressable, View } from \"react-native\";\nimport { cx } from \"@/components/ui/lib\";\nimport { PressLayer } from \"@/components/ui/press-layer\";\nimport { Text } from \"@/components/ui/text\";\n\nexport type ChatNoticeProps = {\n  text: string;\n  /** 只用来排布 */\n  className?: string;\n  testID?: string;\n} &\n  /** 时间，相邻两条消息间隔超过 5 分钟时显示 */\n  (\n    | { type?: \"time\" }\n    /** 系统消息，例如“客服小林已接入” */\n    | { type: \"system\" }\n    /** 需要用户处理的，白底表示可以点 */\n    | {\n        type: \"action\";\n        /** 写具体动作，例如“评价服务” */\n        action: string;\n        onPress: () => void;\n      }\n  );\n\n/** 会话提示 ChatNotice：居中显示时间和系统消息，不算任何一方发的 */\nexport function ChatNotice(props: ChatNoticeProps) {\n  const { text, className, testID } = props;\n\n  if (props.type === \"action\") {\n    return (\n      <View className={cx(\"flex-row justify-center\", className)}>\n        <Pressable\n          accessibilityRole=\"button\"\n          accessibilityLabel={`${text}，${props.action}`}\n          // 高 28，点按区域扩大到 48\n          hitSlop={10}\n          onPress={props.onPress}\n          testID={testID}\n          className=\"shrink\"\n        >\n          {({ pressed }) => (\n            <View className=\"flex-row items-center gap-2 rounded-ui-full bg-ui-bg-raised px-3 py-1 shadow-ui-sm\">\n              <PressLayer pressed={pressed} className=\"rounded-ui-full\" />\n              <Text className=\"shrink text-ui-sm text-ui-text-secondary\">{text}</Text>\n              <Text className=\"text-ui-sm font-semibold text-ui-brand-text\">{props.action}</Text>\n            </View>\n          )}\n        </Pressable>\n      </View>\n    );\n  }\n  return (\n    <View className={cx(\"flex-row justify-center\", className)} testID={testID}>\n      {props.type === \"system\" ? (\n        <View className=\"shrink rounded-ui-full bg-ui-bg-sunken px-3 py-1\">\n          <Text className=\"text-center text-ui-sm text-ui-text-secondary\">{text}</Text>\n        </View>\n      ) : (\n        <Text className=\"text-ui-xs text-ui-text-secondary\">{text}</Text>\n      )}\n    </View>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}
