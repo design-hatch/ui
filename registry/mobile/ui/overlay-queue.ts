@@ -1,9 +1,10 @@
+const waiting = new Set<() => void>();
+
 // iOS 上一个弹窗还没撤掉时，另一个弹不出来，之后也不会补上。
 // 所以新的浮层先等正在离开的撤完。开着的不用等：弹层里面可以再开对话框。
 
 /** 正在离开的浮层，每个浮层用自己的 key 代表 */
 const leaving = new Set<object>();
-const waiting = new Set<() => void>();
 
 /** 没有正在离开的就马上执行，有就等它们都撤完。返回的函数用来取消等待 */
 export function whenClear(run: () => void): () => void {

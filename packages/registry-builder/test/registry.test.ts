@@ -35,6 +35,17 @@ for (const registry of registries) {
     assert.deepEqual(hardcodedColors(items), []);
   });
 
+  test(`${name}：文件不以注释开头`, () => {
+    // shadcn 安装时会去掉第一条语句前面的注释，说明要写在它后面
+    const found = items
+      .flatMap((item) => item.files)
+      .filter(({ path, content }) => /\.tsx?$/.test(path) && /^\s*\/[/*]/.test(content));
+    assert.deepEqual(
+      found.map((file) => file.path),
+      [],
+    );
+  });
+
   test(`${name}：对外的组件在展示应用里都有示例`, () => {
     // 每个端的展示应用在 apps/showcase-<端>/，示例和组件同名
     const dir = `apps/showcase-${name}/src/demos`;
