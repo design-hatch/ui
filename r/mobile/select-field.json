@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "select-field",
+  "type": "registry:ui",
+  "title": "选择框 SelectField",
+  "categories": [
+    "表单"
+  ],
+  "registryDependencies": [
+    "@ui-mobile/field",
+    "@ui-mobile/icons",
+    "@ui-mobile/lib",
+    "@ui-mobile/text"
+  ],
+  "files": [
+    {
+      "path": "ui/select-field.tsx",
+      "type": "registry:ui",
+      "content": "import { Field, type FieldProps, isCollapsed } from \"@/components/ui/field\";\nimport { CollapseIcon, ExpandIcon } from \"@/components/ui/icons\";\nimport { cx, type IconComponent, useColor } from \"@/components/ui/lib\";\nimport { Text } from \"@/components/ui/text\";\n\nexport type SelectFieldProps = FieldProps & {\n  /** 选好的内容，直接显示出来；没选时传空字符串 */\n  value: string;\n  /** 点按时调用，由使用方打开选择器或日历 */\n  onPress?: () => void;\n  /** 选择器正开着 */\n  open?: boolean;\n  placeholder?: string;\n  /** 代替箭头的图标，例如日期用日历、地点用定位 */\n  icon?: IconComponent;\n  testID?: string;\n};\n\n/** 选择框 SelectField：样子和文本框一样，点按后从底部弹出选择器，不弹出键盘 */\nexport function SelectField({\n  value,\n  onPress,\n  open = false,\n  placeholder = \"请选择\",\n  icon,\n  ...field\n}: SelectFieldProps) {\n  const { label, helper, error, disabled = false } = field;\n  const empty = value === \"\";\n  const collapsed = isCollapsed({ empty, active: open, error, disabled, placeholder });\n  const iconColor = useColor(disabled ? \"text-disabled\" : \"text-secondary\");\n  const Icon = icon ?? (open ? CollapseIcon : ExpandIcon);\n\n  return (\n    <Field\n      {...field}\n      accessibilityRole=\"button\"\n      accessibilityLabel={label}\n      accessibilityValue={{ text: value || placeholder }}\n      accessibilityHint={error ?? helper}\n      accessibilityState={{ disabled, expanded: open }}\n      onPress={onPress}\n      collapsed={collapsed}\n      active={open}\n      trailing={<Icon size={20} color={iconColor} />}\n    >\n      {!collapsed && (\n        <Text\n          className={cx(\n            \"text-ui-lg\",\n            disabled\n              ? \"text-ui-text-disabled\"\n              : empty\n                ? \"text-ui-text-tertiary\"\n                : \"text-ui-text-primary\",\n          )}\n        >\n          {value || placeholder}\n        </Text>\n      )}\n    </Field>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}

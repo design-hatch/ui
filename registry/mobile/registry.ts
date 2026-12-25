@@ -23,7 +23,15 @@ export default {
   components: {
     button: { title: "按钮 Button", categories: ["基础"] },
     "icon-button": { title: "图标按钮 IconButton", categories: ["基础"] },
+    fab: { title: "悬浮按钮 Fab", categories: ["基础"] },
+    link: { title: "链接 Link", categories: ["基础"] },
     "text-field": { title: "文本框 TextField", categories: ["表单"] },
+    "text-area": { title: "多行文本 TextArea", categories: ["表单"] },
+    "search-field": { title: "搜索框 SearchField", categories: ["表单"] },
+    "password-field": { title: "密码框 PasswordField", categories: ["表单"] },
+    "otp-field": { title: "验证码 OtpField", categories: ["表单"] },
+    stepper: { title: "数字步进器 Stepper", categories: ["表单"] },
+    "select-field": { title: "选择框 SelectField", categories: ["表单"] },
     list: {
       title: "列表项 ListItem、列表分组 ListGroup、分割线 Divider",
       // 分割线在设计稿里放在“基础”页
