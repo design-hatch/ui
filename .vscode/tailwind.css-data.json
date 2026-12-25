@@ -1,0 +1,13 @@
+{
+  "version": 1.1,
+  "atDirectives": [
+    {
+      "name": "@theme",
+      "description": "Tailwind CSS：定义主题变量，生成对应的工具类。"
+    },
+    {
+      "name": "@source",
+      "description": "Tailwind CSS：指定要额外扫描类名的目录。"
+    }
+  ]
+}
