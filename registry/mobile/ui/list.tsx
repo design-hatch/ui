@@ -1,5 +1,6 @@
 import { Children, Fragment, isValidElement, type ReactNode } from "react";
 import { Image, type ImageSourcePropType, Pressable, View } from "react-native";
+import { Badge } from "@/components/ui/badge";
 import { CheckIcon, ChevronRightIcon, ImageIcon } from "@/components/ui/icons";
 import { cx, type IconComponent, useColor } from "@/components/ui/lib";
 import { Text } from "@/components/ui/text";
@@ -175,22 +176,12 @@ export function ListItem({
             )}
           </View>
           {valueText}
-          {hasUnread &&
-            (unread === true ? (
-              <View
-                accessibilityLabel="未读"
-                className="h-2 w-2 rounded-ui-full bg-ui-error-solid"
-              />
-            ) : (
-              <View className="min-h-[18px] min-w-[18px] items-center justify-center rounded-ui-full bg-ui-error-solid px-1.5">
-                <Text
-                  accessibilityLabel={`${unread} 条未读`}
-                  className="text-ui-2xs font-semibold text-ui-error-on-solid"
-                >
-                  {Number(unread) > 99 ? "99+" : unread}
-                </Text>
-              </View>
-            ))}
+          {hasUnread && (
+            <Badge
+              count={typeof unread === "number" ? unread : undefined}
+              accessibilityLabel={unread === true ? "未读" : `${unread} 条未读`}
+            />
+          )}
           {trailing !== undefined ? (
             trailing
           ) : selected ? (
