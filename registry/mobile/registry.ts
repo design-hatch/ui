@@ -32,11 +32,16 @@ export default {
     avatar: { title: "头像 Avatar、头像组 AvatarGroup", categories: ["展示"] },
     tag: { title: "标签 Tag", categories: ["展示"] },
     badge: { title: "徽标 Badge", categories: ["展示"] },
-    "bottom-sheet": { title: "底部弹层 BottomSheet", categories: ["反馈"] },
+    // 顺序同设计稿的“反馈”页
     dialog: { title: "对话框 Dialog", categories: ["反馈"] },
-    "page-state": { title: "整页状态 PageState", categories: ["反馈"] },
+    "progress-bar": { title: "进度条 ProgressBar", categories: ["反馈"] },
+    "progress-ring": { title: "环形进度 ProgressRing", categories: ["反馈"] },
+    "bottom-sheet": { title: "底部弹层 BottomSheet", categories: ["反馈"] },
     spinner: { title: "加载图标 Spinner", categories: ["反馈"] },
+    loading: { title: "加载 Loading", categories: ["反馈"] },
+    skeleton: { title: "骨架屏 Skeleton", categories: ["反馈"] },
     "status-icon": { title: "状态图标 StatusIcon", categories: ["反馈"] },
+    "page-state": { title: "整页状态 PageState", categories: ["反馈"] },
   },
   theme: {
     platform: "native",
