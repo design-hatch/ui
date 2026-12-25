@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "avatar-upload",
+  "type": "registry:ui",
+  "title": "头像上传 AvatarUpload",
+  "categories": [
+    "表单"
+  ],
+  "registryDependencies": [
+    "@ui-mobile/avatar",
+    "@ui-mobile/icons",
+    "@ui-mobile/lib",
+    "@ui-mobile/press-layer",
+    "@ui-mobile/spinner",
+    "@ui-mobile/text"
+  ],
+  "files": [
+    {
+      "path": "ui/avatar-upload.tsx",
+      "type": "registry:ui",
+      "content": "import { type ImageSourcePropType, Pressable, View } from \"react-native\";\nimport { Avatar } from \"@/components/ui/avatar\";\nimport { CameraIcon, RotateCwIcon } from \"@/components/ui/icons\";\nimport { cx, spokenState, useColor } from \"@/components/ui/lib\";\nimport { PressLayer } from \"@/components/ui/press-layer\";\nimport { Spinner } from \"@/components/ui/spinner\";\nimport { Text } from \"@/components/ui/text\";\n\nexport type AvatarUploadProps = {\n  /** 当前的头像。选好以后马上换成裁好的那张，不用等上传完；没有就不传 */\n  image?: ImageSourcePropType;\n  /** 上传中和失败时才传 */\n  state?: \"uploading\" | \"error\";\n  /** 点头像或者右下角的按钮，由使用方打开相册，选好先用 CropFrame 裁成圆形再上传 */\n  onPress: () => void;\n  /** 失败时点一下，重新上传同一张 */\n  onRetry: () => void;\n  /** 只用来排布，例如 self-center */\n  className?: string;\n  testID?: string;\n};\n\n/** 头像上传 AvatarUpload：放在页面底色上，右下角的按钮外面描了一圈底色 */\nexport function AvatarUpload({\n  image,\n  state,\n  onPress,\n  onRetry,\n  className,\n  testID,\n}: AvatarUploadProps) {\n  const uploading = state === \"uploading\";\n  const failed = state === \"error\";\n  const spinnerColor = useColor(\"border-selected\");\n  const iconColor = useColor(failed ? \"error-on-solid\" : \"brand-on-solid\");\n  const Icon = failed ? RotateCwIcon : CameraIcon;\n  const text = uploading\n    ? \"正在上传…\"\n    : failed\n      ? \"上传失败，点按重试\"\n      : image\n        ? \"更换头像\"\n        : \"添加头像\";\n\n  return (\n    <Pressable\n      accessibilityRole=\"button\"\n      accessibilityLabel={text}\n      {...spokenState({ disabled: uploading, busy: uploading })}\n      // 失败时主动念出来\n      accessibilityLiveRegion={failed ? \"polite\" : \"none\"}\n      disabled={uploading}\n      onPress={failed ? onRetry : onPress}\n      testID={testID}\n      className={cx(\"items-center gap-2\", className)}\n    >\n      {({ pressed }) => (\n        <>\n          <View className=\"h-20 w-20\">\n            <View className={cx(state && \"opacity-65\")}>\n              <Avatar size=\"xl\" image={image} />\n            </View>\n            <PressLayer pressed={pressed} className=\"rounded-ui-full\" />\n            {uploading ? (\n              <View className=\"absolute inset-0 items-center justify-center\">\n                <Spinner size={24} color={spinnerColor} />\n              </View>\n            ) : (\n              // 按钮是 32，描边在外面，贴着头像的右下角。描边用外面一层画：写成 border 会在外沿漏出一丝按钮的颜色\n              <View className=\"absolute -bottom-0.5 -right-0.5 rounded-ui-full bg-ui-bg-page p-0.5\">\n                <View\n                  className={cx(\n                    \"h-8 w-8 items-center justify-center rounded-ui-full\",\n                    failed ? \"bg-ui-error-solid\" : \"bg-ui-brand-solid\",\n                  )}\n                >\n                  <Icon size={16} color={iconColor} />\n                </View>\n              </View>\n            )}\n          </View>\n          <Text\n            className={cx(\"text-ui-sm\", failed ? \"text-ui-error-text\" : \"text-ui-text-secondary\")}\n          >\n            {text}\n          </Text>\n        </>\n      )}\n    </Pressable>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}
