@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "card",
+  "type": "registry:ui",
+  "title": "卡片 Card",
+  "categories": [
+    "展示"
+  ],
+  "registryDependencies": [
+    "@ui-mobile/image-fill",
+    "@ui-mobile/lib",
+    "@ui-mobile/press-layer",
+    "@ui-mobile/tag",
+    "@ui-mobile/text"
+  ],
+  "files": [
+    {
+      "path": "ui/card.tsx",
+      "type": "registry:ui",
+      "content": "import { type ImageSourcePropType, Pressable, View } from \"react-native\";\nimport { ImageFill } from \"@/components/ui/image-fill\";\nimport { cx, type IconComponent, useColor } from \"@/components/ui/lib\";\nimport { PressLayer } from \"@/components/ui/press-layer\";\nimport { Tag } from \"@/components/ui/tag\";\nimport { Text } from \"@/components/ui/text\";\n\nexport type CardProps = {\n  title: string;\n  /** 一两句话，最多显示两行 */\n  description?: string;\n  /** 传了就是上图下文，图铺满卡片上边。传 null 表示还没拿到地址，显示占位 */\n  image?: ImageSourcePropType | null;\n  /** 图片的高度。一行放两张卡片时用 132 */\n  imageHeight?: number;\n  /** 标题上面的分类 */\n  tag?: string;\n  /** 左下角的小字，例如“3 天前” */\n  meta?: string;\n  /** 右下角的一个操作，例如收藏。一张卡片最多一个 */\n  action?: {\n    icon: IconComponent;\n    /** 读屏念的名称 */\n    label: string;\n    onPress: () => void;\n  };\n  /** 点整张卡片时调用。不传就只展示，不能点 */\n  onPress?: () => void;\n  selected?: boolean;\n  /** 只用来排布，例如 flex-1 */\n  className?: string;\n  testID?: string;\n};\n\n/** 卡片 Card：以图片为主、一屏只看两三条时用。整张卡片是一个点击目标 */\nexport function Card({\n  title,\n  description,\n  image,\n  imageHeight = 172,\n  tag,\n  meta,\n  action,\n  onPress,\n  selected = false,\n  className,\n  testID,\n}: CardProps) {\n  const content = (pressed: boolean) => (\n    <View className=\"overflow-hidden rounded-ui-2xl\">\n      <PressLayer pressed={pressed} />\n      {image !== undefined && (\n        <View style={{ height: imageHeight }}>\n          <ImageFill source={image} />\n        </View>\n      )}\n      <View className={cx(\"gap-1 px-4 pb-4\", image === undefined ? \"pt-4\" : \"pt-3\")}>\n        {tag && <Tag label={tag} tone=\"brand\" />}\n        <Text className=\"text-ui-lg font-semibold text-ui-text-primary\">{title}</Text>\n        {description !== undefined && (\n          <Text numberOfLines={2} className=\"text-ui-md text-ui-text-secondary\">\n            {description}\n          </Text>\n        )}\n        {(meta !== undefined || action) && (\n          // 右边给操作图标让出位置\n          <View className={cx(\"min-h-6 justify-center pt-1\", action && \"pr-7\")}>\n            <Text className=\"text-ui-xs text-ui-text-secondary\">{meta}</Text>\n          </View>\n        )}\n      </View>\n      {/* 描边画在最上面，盖住图片的边 */}\n      <View\n        pointerEvents=\"none\"\n        className={cx(\n          \"absolute inset-0 rounded-ui-2xl border-2 border-ui-border-selected transition-opacity duration-100\",\n          selected ? \"opacity-100\" : \"opacity-0\",\n        )}\n      />\n    </View>\n  );\n\n  // 图片只是配图，念出来的只有文字\n  const spoken = [tag, title, description, meta].filter(Boolean).join(\"，\");\n  return (\n    // 影子和裁切不能放在同一层，否则 iOS 上影子会被裁掉\n    <View className={cx(\"rounded-ui-2xl bg-ui-bg-surface shadow-ui-sm\", className)}>\n      {onPress ? (\n        <Pressable\n          accessibilityRole=\"button\"\n          accessibilityLabel={spoken}\n          accessibilityState={{ selected }}\n          onPress={onPress}\n          testID={testID}\n        >\n          {({ pressed }) => content(pressed)}\n        </Pressable>\n      ) : (\n        <View\n          accessible\n          accessibilityLabel={spoken}\n          accessibilityState={{ selected }}\n          testID={testID}\n        >\n          {content(false)}\n        </View>\n      )}\n      {/* 和卡片并列，不放在里面：读屏会把可点的卡片念成一整块，里面的操作就点不到了 */}\n      {action && <CardAction {...action} />}\n    </View>\n  );\n}\n\nfunction CardAction({ icon: Icon, label, onPress }: NonNullable<CardProps[\"action\"]>) {\n  const color = useColor(\"text-secondary\");\n  return (\n    <Pressable\n      accessibilityRole=\"button\"\n      accessibilityLabel={label}\n      // 图标是 20，点按区域扩大到 48\n      hitSlop={14}\n      onPress={onPress}\n      className=\"absolute bottom-4 right-4\"\n    >\n      {({ pressed }) => (\n        <View\n          className={cx(\"transition-opacity duration-100\", pressed ? \"opacity-60\" : \"opacity-100\")}\n        >\n          <Icon size={20} color={color} />\n        </View>\n      )}\n    </Pressable>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}

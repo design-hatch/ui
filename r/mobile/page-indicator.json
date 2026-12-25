@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "page-indicator",
+  "type": "registry:ui",
+  "title": "分页指示器 PageIndicator",
+  "categories": [
+    "导航"
+  ],
+  "registryDependencies": [
+    "@ui-mobile/lib",
+    "@ui-mobile/motion",
+    "@ui-mobile/text"
+  ],
+  "files": [
+    {
+      "path": "ui/page-indicator.tsx",
+      "type": "registry:ui",
+      "content": "import { useEffect } from \"react\";\nimport { StyleSheet, View } from \"react-native\";\nimport Animated, { useAnimatedStyle, useSharedValue } from \"react-native-reanimated\";\nimport { cx } from \"@/components/ui/lib\";\nimport { move } from \"@/components/ui/motion\";\nimport { Text } from \"@/components/ui/text\";\n\n/** 超过这么多页，圆点就不好数了，改用数字 */\nconst MAX_DOTS = 5;\n/** 圆点的边长，当前页的拉长 */\nconst DOT = { side: 8, active: 20 } as const;\n\nexport type PageIndicatorProps = {\n  /** 当前是第几页，从 0 开始 */\n  index: number;\n  /** 一共几页 */\n  count: number;\n  /** 默认 5 页以内用圆点，更多时用数字 */\n  type?: \"dots\" | \"number\";\n  /** 只用来排布，例如 self-center */\n  className?: string;\n};\n\n/** 分页指示器 PageIndicator：引导页和轮播图翻到了第几页。只展示，不能点 */\nexport function PageIndicator({\n  index,\n  count,\n  type = count > MAX_DOTS ? \"number\" : \"dots\",\n  className,\n}: PageIndicatorProps) {\n  return (\n    // 外面套一层：容器把这一层拉宽时，里面还是自己的大小\n    <View\n      accessible\n      accessibilityLabel={`第 ${index + 1} 页，共 ${count} 页`}\n      className={cx(\"min-h-6 flex-row items-center\", className)}\n    >\n      {type === \"dots\" ? (\n        <View className=\"flex-row gap-1.5\">\n          {Array.from({ length: count }, (_, page) => (\n            <Dot key={page} active={page === index} />\n          ))}\n        </View>\n      ) : (\n        <View className=\"min-h-6 justify-center rounded-ui-full bg-ui-bg-inverse px-2\">\n          <Text className=\"text-ui-xs font-medium text-ui-text-inverse\">\n            {`${index + 1} / ${count}`}\n          </Text>\n        </View>\n      )}\n    </View>\n  );\n}\n\n/** 换页时，旧的缩短、新的拉长，总宽度不变 */\nfunction Dot({ active }: { active: boolean }) {\n  const progress = useSharedValue(active ? 1 : 0);\n  useEffect(() => {\n    progress.set(move(active ? 1 : 0));\n  }, [active, progress]);\n  const stretch = useAnimatedStyle(() => ({\n    width: DOT.side + (DOT.active - DOT.side) * progress.get(),\n  }));\n  const highlight = useAnimatedStyle(() => ({ opacity: progress.get() }));\n  return (\n    <Animated.View style={[{ height: DOT.side }, stretch]}>\n      <View className=\"flex-1 rounded-ui-full bg-ui-border-default\" />\n      <Animated.View style={[StyleSheet.absoluteFill, highlight]}>\n        <View className=\"flex-1 rounded-ui-full bg-ui-border-selected\" />\n      </Animated.View>\n    </Animated.View>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}

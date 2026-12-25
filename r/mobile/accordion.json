@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "accordion",
+  "type": "registry:ui",
+  "title": "折叠面板 Accordion",
+  "categories": [
+    "展示"
+  ],
+  "registryDependencies": [
+    "@ui-mobile/collapse",
+    "@ui-mobile/icons",
+    "@ui-mobile/lib",
+    "@ui-mobile/list",
+    "@ui-mobile/motion",
+    "@ui-mobile/press-layer",
+    "@ui-mobile/text"
+  ],
+  "files": [
+    {
+      "path": "ui/accordion.tsx",
+      "type": "registry:ui",
+      "content": "import { type ReactNode, useEffect, useState } from \"react\";\nimport { Pressable, View } from \"react-native\";\nimport Animated, { useAnimatedStyle, useSharedValue } from \"react-native-reanimated\";\nimport { Collapse } from \"@/components/ui/collapse\";\nimport { ExpandIcon } from \"@/components/ui/icons\";\nimport { cx, spokenState, useColor } from \"@/components/ui/lib\";\nimport { ListGroup } from \"@/components/ui/list\";\nimport { move } from \"@/components/ui/motion\";\nimport { PressLayer } from \"@/components/ui/press-layer\";\nimport { Text } from \"@/components/ui/text\";\n\n/** 折叠面板 Accordion：收起次要的内容，例如常见问题。几个 AccordionItem 合成一张卡片，中间自动插分割线 */\nexport function Accordion({ className, children }: { className?: string; children: ReactNode }) {\n  return <ListGroup className={className}>{children}</ListGroup>;\n}\n\nexport type AccordionItemProps = {\n  /** 写清里面是什么 */\n  title: string;\n  /** 展开后的内容：一段文字，或者其他组件 */\n  children: ReactNode;\n  /** 一开始就展开。之后由它自己记着，几项可以同时展开 */\n  defaultExpanded?: boolean;\n  /** 要由外面决定展不展开时才传，例如同时只展开一项 */\n  expanded?: boolean;\n  onExpandedChange?: (expanded: boolean) => void;\n  disabled?: boolean;\n  testID?: string;\n};\n\n/** 折叠项 AccordionItem：点标题展开或收起，放进 Accordion */\nexport function AccordionItem({\n  title,\n  children,\n  defaultExpanded = false,\n  expanded: controlled,\n  onExpandedChange,\n  disabled = false,\n  testID,\n}: AccordionItemProps) {\n  const [own, setOwn] = useState(defaultExpanded);\n  const expanded = !disabled && (controlled ?? own);\n  const iconColor = useColor(disabled ? \"text-disabled\" : \"text-secondary\");\n\n  const turn = useSharedValue(expanded ? 1 : 0);\n  useEffect(() => {\n    // 和 Collapse 同步：展开用 normal，收起快一档\n    turn.set(move(expanded ? 1 : 0, expanded ? \"normal\" : \"fast\"));\n  }, [expanded, turn]);\n  const rotate = useAnimatedStyle(() => ({\n    transform: [{ rotate: `${turn.get() * 180}deg` }],\n  }));\n\n  return (\n    <View>\n      <Pressable\n        accessibilityRole=\"button\"\n        accessibilityLabel={title}\n        {...spokenState({ disabled, expanded })}\n        disabled={disabled}\n        onPress={() => {\n          setOwn(!expanded);\n          onExpandedChange?.(!expanded);\n        }}\n        testID={testID}\n      >\n        {({ pressed }) => (\n          <View className=\"min-h-14 flex-row items-center gap-3 px-4 py-2\">\n            <PressLayer pressed={pressed} />\n            <Text\n              className={cx(\n                \"flex-1 text-ui-lg\",\n                expanded && \"font-semibold\",\n                disabled ? \"text-ui-text-disabled\" : \"text-ui-text-primary\",\n              )}\n            >\n              {title}\n            </Text>\n            <Animated.View style={rotate}>\n              <ExpandIcon size={20} color={iconColor} />\n            </Animated.View>\n          </View>\n        )}\n      </Pressable>\n      <Collapse visible={expanded}>\n        <View className=\"px-4 pb-4\">\n          {typeof children === \"string\" ? (\n            <Text className=\"text-ui-md text-ui-text-secondary\">{children}</Text>\n          ) : (\n            children\n          )}\n        </View>\n      </Collapse>\n    </View>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}

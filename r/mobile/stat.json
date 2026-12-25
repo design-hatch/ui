@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stat",
+  "type": "registry:ui",
+  "title": "统计数值 Stat、统计组 StatGroup",
+  "categories": [
+    "展示"
+  ],
+  "registryDependencies": [
+    "@ui-mobile/icons",
+    "@ui-mobile/lib",
+    "@ui-mobile/text"
+  ],
+  "files": [
+    {
+      "path": "ui/stat.tsx",
+      "type": "registry:ui",
+      "content": "import { Children, isValidElement, type ReactNode } from \"react\";\nimport { View } from \"react-native\";\nimport { MinusIcon, TrendingDownIcon, TrendingUpIcon } from \"@/components/ui/icons\";\nimport { cx, useColor } from \"@/components/ui/lib\";\nimport { Text } from \"@/components/ui/text\";\n\n/** 和上一段时间比：没有对比、上升、下降、持平 */\nexport type StatTrend = \"none\" | \"up\" | \"down\" | \"flat\";\nexport type StatTone = \"success\" | \"error\" | \"neutral\";\n\nconst TRENDS = {\n  up: { icon: TrendingUpIcon, tone: \"success\" },\n  down: { icon: TrendingDownIcon, tone: \"error\" },\n  flat: { icon: MinusIcon, tone: \"neutral\" },\n} as const;\n\nconst TONES: Record<StatTone, { text: string; icon: string }> = {\n  success: { text: \"text-ui-success-text\", icon: \"success-text\" },\n  error: { text: \"text-ui-error-text\", icon: \"error-text\" },\n  neutral: { text: \"text-ui-text-secondary\", icon: \"text-secondary\" },\n};\n\nexport type StatProps = {\n  /** 这个数是什么，例如“浏览” */\n  label: string;\n  /** 已经排好格式的数，例如“1,284” */\n  value: string;\n  unit?: string;\n  /** 只用来排布 */\n  className?: string;\n} & (\n  | { trend?: \"none\"; change?: undefined; tone?: undefined }\n  | {\n      trend: Exclude<StatTrend, \"none\">;\n      /** 和什么时候比、差多少，例如“比上周多 12%”。不能只靠箭头和颜色 */\n      change: string;\n      /** 涨是好是坏由业务决定。默认上升是绿色、下降是红色，反过来时用它改 */\n      tone?: StatTone;\n    }\n);\n\n/** 统计数值 Stat：一个数和它的名称，可以带上和之前的对比。几个并排时放进 StatGroup */\nexport function Stat({ label, value, unit, trend = \"none\", change, tone, className }: StatProps) {\n  return (\n    <View\n      accessible\n      accessibilityLabel={[label, `${value}${unit ?? \"\"}`, change].filter(Boolean).join(\"，\")}\n      className={cx(\"items-center\", className)}\n    >\n      <View className=\"flex-row items-end gap-1\">\n        <Text className=\"shrink text-center text-ui-2xl font-bold leading-6 text-ui-text-primary\">\n          {value}\n        </Text>\n        {unit && <Text className=\"text-ui-sm text-ui-text-secondary\">{unit}</Text>}\n      </View>\n      <Text className=\"text-center text-ui-xs text-ui-text-secondary\">{label}</Text>\n      {trend !== \"none\" && change && (\n        <Change trend={trend} tone={tone ?? TRENDS[trend].tone} text={change} />\n      )}\n    </View>\n  );\n}\n\nfunction Change({\n  trend,\n  tone,\n  text,\n}: {\n  trend: keyof typeof TRENDS;\n  tone: StatTone;\n  text: string;\n}) {\n  const color = useColor(TONES[tone].icon);\n  const Icon = TRENDS[trend].icon;\n  return (\n    <View className=\"flex-row items-center gap-1\">\n      <Icon size={16} color={color} />\n      <Text className={cx(\"shrink text-ui-xs\", TONES[tone].text)}>{text}</Text>\n    </View>\n  );\n}\n\n/** 统计组 StatGroup：几个 Stat 合成一张卡片，平分宽度 */\nexport function StatGroup({ className, children }: { className?: string; children: ReactNode }) {\n  return (\n    <View\n      className={cx(\"flex-row rounded-ui-2xl bg-ui-bg-surface px-2 py-3.5 shadow-ui-sm\", className)}\n    >\n      {Children.toArray(children).map((item, index) => (\n        <View key={isValidElement(item) ? item.key : index} className=\"flex-1\">\n          {item}\n        </View>\n      ))}\n    </View>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}
