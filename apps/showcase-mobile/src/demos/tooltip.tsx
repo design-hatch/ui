@@ -6,11 +6,12 @@ import { Tooltip, type TooltipPlacement } from "@/components/ui/tooltip";
 import { BookmarkIcon, SettingsIcon } from "../sample-icons";
 import { Section } from "../section";
 
+// 往右的放最左边，往左的放最右边，不然放不下会自动换到对面
 const PLACEMENTS: [TooltipPlacement, string][] = [
+  ["right", "右"],
   ["top", "上"],
   ["bottom", "下"],
   ["left", "左"],
-  ["right", "右"],
 ];
 
 export function TooltipDemo() {
@@ -18,7 +19,7 @@ export function TooltipDemo() {
   const close = () => setOpen(null);
   return (
     <Section title="气泡提示">
-      <View className="flex-row justify-center gap-2">
+      <View className="flex-row justify-between">
         {PLACEMENTS.map(([placement, label]) => (
           <Tooltip
             key={placement}

@@ -57,7 +57,9 @@ function place(
   const start = vertical
     ? clamp(middle - length / 2, MARGIN, screen.width - MARGIN - length)
     : clamp(middle - length / 2, screen.top, screen.height - screen.bottom - length);
-  const arrow = clamp(middle - start - ARROW.base / 2, CORNER, length - CORNER - ARROW.base);
+  // 一行高的气泡放不下两头的圆角，这时箭头就在正中间
+  const corner = Math.min(CORNER, (length - ARROW.base) / 2);
+  const arrow = clamp(middle - start - ARROW.base / 2, corner, length - corner - ARROW.base);
   const edge = {
     top: target.y - REACH - bubble.height,
     bottom: target.y + target.height + REACH,
