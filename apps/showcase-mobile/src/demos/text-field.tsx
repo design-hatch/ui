@@ -4,6 +4,9 @@ import { Section } from "../section";
 
 export function TextFieldDemo() {
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("138 0000 0000");
+  // 选区号的弹层还没做，点一下换一个
+  const [area, setArea] = useState("+86");
   return (
     <Section title="文本框">
       <TextField
@@ -22,6 +25,24 @@ export function TextFieldDemo() {
         value=""
         requirement="必填"
         action={{ label: "获取验证码", onPress: () => {} }}
+      />
+      <TextField
+        label="手机号"
+        value={phone}
+        onChangeText={setPhone}
+        areaCode={{
+          value: area,
+          onPress: () => setArea(area === "+86" ? "+852" : "+86"),
+        }}
+        keyboardType="phone-pad"
+        testID="phone"
+      />
+      <TextField
+        label="手机号"
+        value=""
+        placeholder="请输入手机号"
+        areaCode={{ value: "+86", onPress: () => {} }}
+        error="请填写手机号"
       />
       <TextField label="邮箱" value="name@example.com" disabled />
       <TextField label="邮箱" value="name@example.com" readOnly />
