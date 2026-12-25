@@ -12,7 +12,7 @@ packages/registry-builder/  把组件源码生成安装清单，在本机试装
 registry/mobile/            移动端组件源码，React Native + NativeWind
 r/                          由源码生成的安装清单，要提交，不手改
 apps/showcase-mobile/       展示应用，对照设计稿用
-test/                       针对整个仓库的检查，例如不留 JS 文件
+test/                       针对整个仓库的检查，例如不留 JS 文件；也放组件里不依赖界面的逻辑的测试
 ```
 
 各目录里面：
@@ -26,23 +26,47 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 
 ## 组件进度
 
-| 组件                                                | 文件                             | 状态                           |
-| --------------------------------------------------- | -------------------------------- | ------------------------------ |
-| 按钮 Button                                         | `button.tsx`                     | 完成                           |
-| 图标按钮 IconButton                                 | `icon-button.tsx`                | 完成                           |
-| 文本框 TextField                                    | `text-field.tsx`                 | 完成；区号还没做               |
-| 列表项 ListItem、列表分组 ListGroup、分割线 Divider | `list.tsx`                       | 完成；分割线的“文字”类型还没做 |
-| 头像 Avatar、头像组 AvatarGroup                     | `avatar.tsx`                     | 完成                           |
-| 标签 Tag                                            | `tag.tsx`                        | 完成                           |
-| 徽标 Badge                                          | `badge.tsx`                      | 完成                           |
-| 底部弹层 BottomSheet                                | `bottom-sheet.tsx`               | 完成                           |
-| 对话框 Dialog                                       | `dialog.tsx`                     | 完成                           |
-| 整页状态 PageState                                  | `page-state.tsx`                 | 完成                           |
-| 状态图标 StatusIcon、加载图标 Spinner               | `status-icon.tsx`、`spinner.tsx` | 完成                           |
+| 组件                                                | 文件                         | 状态                           |
+| --------------------------------------------------- | ---------------------------- | ------------------------------ |
+| 按钮 Button                                         | `button.tsx`                 | 完成                           |
+| 图标按钮 IconButton                                 | `icon-button.tsx`            | 完成                           |
+| 悬浮按钮 Fab                                        | `fab.tsx`                    | 完成                           |
+| 链接 Link                                           | `link.tsx`                   | 完成                           |
+| 文本框 TextField                                    | `text-field.tsx`             | 完成                           |
+| 多行文本 TextArea                                   | `text-area.tsx`              | 完成                           |
+| 搜索框 SearchField                                  | `search-field.tsx`           | 完成                           |
+| 密码框 PasswordField                                | `password-field.tsx`         | 完成                           |
+| 验证码 OtpField                                     | `otp-field.tsx`              | 完成                           |
+| 数字步进器 Stepper                                  | `stepper.tsx`                | 完成                           |
+| 复选 Checkbox                                       | `checkbox.tsx`               | 完成                           |
+| 单选 Radio                                          | `radio.tsx`                  | 完成                           |
+| 开关 Switch                                         | `switch.tsx`                 | 完成                           |
+| 滑块 Slider                                         | `slider.tsx`                 | 完成                           |
+| 分段控件 SegmentedControl                           | `segmented-control.tsx`      | 完成                           |
+| 评分 Rating、评分展示 RatingSummary                 | `rating.tsx`                 | 完成                           |
+| 选择框 SelectField                                  | `select-field.tsx`           | 完成                           |
+| 快选日期 QuickDate                                  | `quick-date.tsx`             | 完成                           |
+| 列表项 ListItem、列表分组 ListGroup、分割线 Divider | `list.tsx`                   | 完成；分割线的“文字”类型还没做 |
+| 头像 Avatar、头像组 AvatarGroup                     | `avatar.tsx`                 | 完成                           |
+| 标签 Tag                                            | `tag.tsx`                    | 完成                           |
+| 筛选标签 Chip                                       | `chip.tsx`                   | 完成                           |
+| 徽标 Badge                                          | `badge.tsx`                  | 完成                           |
+| 轻提示 Toast                                        | `toast.tsx`                  | 完成                           |
+| 横幅 Banner                                         | `banner.tsx`                 | 完成                           |
+| 对话框 Dialog                                       | `dialog.tsx`                 | 完成                           |
+| 气泡提示 Tooltip                                    | `tooltip.tsx`                | 完成                           |
+| 进度条 ProgressBar                                  | `progress-bar.tsx`           | 完成                           |
+| 环形进度 ProgressRing                               | `progress-ring.tsx`          | 完成                           |
+| 状态图标 StatusIcon                                 | `status-icon.tsx`            | 完成                           |
+| 底部弹层 BottomSheet                                | `bottom-sheet.tsx`           | 完成                           |
+| 操作菜单 ActionSheet                                | `action-sheet.tsx`           | 完成                           |
+| 加载图标 Spinner、加载 Loading                      | `spinner.tsx`、`loading.tsx` | 完成                           |
+| 骨架屏 Skeleton                                     | `skeleton.tsx`               | 完成                           |
+| 整页状态 PageState                                  | `page-state.tsx`             | 完成                           |
 
 已在 iOS 和 Android 模拟器上检查过，还没有用真机检查。
 
-设计稿“动效”一节的过渡，从底部弹层开始的新组件都做了；在它之前的 14 个还没补：按下、选中和文本框的标签是直接切换，对话框用系统自带的淡入，加载图标不理会“减弱动态效果”。
+设计稿“动效”一节的过渡，最早写的几个还没补：按钮、图标按钮和列表项按下时是直接换颜色，加载图标不理会“减弱动态效果”。其余的都做了。
 
 Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写的是 `GESTURE_THRESHOLD_ACTIVATE`，`expo-haptics` 没有这一种，用了相近的 `GESTURE_START`。
 
@@ -56,8 +80,10 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 - 传进组件的 `className` 只用来排布，例如 `flex-1`。
 - 组件能用的依赖登记在 `registry/mobile/registry.ts` 的 `peers` 里，要加新的先在那里登记。
 - 动效：按下和选中只换颜色，写类名 `transition-colors duration-100`，按下时叠一层的用 `press-layer.tsx`；其他的用 `motion.ts` 里的时长和缓动，不另写数值。`withTiming` 会自动跟随“减弱动态效果”，循环的动画要自己停。
-- 盖住整个屏幕的（弹层、抽屉、菜单）都放进 `overlay.tsx`。震动只用 `haptics.ts` 里列出的几种时机。
+- 盖住整个屏幕的（弹层、对话框、抽屉、菜单）都放进 `overlay.tsx`，不直接用 `Modal`：iOS 上一个还没收完时另一个弹不出来，由它排队。要叠在开着的弹层上面，就写在那个弹层里面。震动只用 `haptics.ts` 里列出的几种时机。
 - `Animated.View` 不认类名：动画写在它的 `style` 里，样式写在它里面的 `View` 上。
+- 读屏的状态用 `lib.ts` 的 `spokenState`：iOS 上 React Native 会把“忙碌”“展开”和复选、单选念成英文。
+- 影子会变没的地方要写 `shadow-none`：直接去掉影子的类名会让里面的内容重新挂载，过渡会断，输入框会失去焦点。
 - 脚本和配置都用 TypeScript，由 Node 直接运行，不加 JS 文件，`pnpm check` 会拦住。Node 只是把类型去掉，所以不用 `enum` 这类要编译的写法。`postcss.config.json` 是例外：Expo 不认 TS 写的 PostCSS 配置，内容又只是数据，所以写成 JSON。
 
 ## 常用命令
@@ -74,7 +100,7 @@ pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOM
 
 ## 装进项目
 
-1. 项目里要有 NativeWind 5 和 `react-native-svg`。带动画、手势的组件还要用到 `react-native-reanimated`、`react-native-worklets`、`react-native-gesture-handler`、`react-native-safe-area-context` 和 `expo-haptics`；应用最外层套上 `GestureHandlerRootView` 和 `SafeAreaProvider`。再在 `components.json` 里登记清单地址：
+1. 项目里要有 NativeWind 5 和 `react-native-svg`。带动画、手势的组件还要用到 `react-native-reanimated`、`react-native-worklets`、`react-native-gesture-handler`、`react-native-safe-area-context` 和 `expo-haptics`；应用最外层套上 `GestureHandlerRootView` 和 `SafeAreaProvider`，用轻提示的话，在它们里面的最后放一个 `<Toaster />`。再在 `components.json` 里登记清单地址：
 
    ```json
    "registries": {

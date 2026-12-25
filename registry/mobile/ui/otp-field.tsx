@@ -101,7 +101,8 @@ export function OtpField({
             setFocused(false);
             onBlur?.(event);
           }}
-          className="absolute inset-0 p-0 text-ui-lg text-transparent"
+          // Android 会把透明的文字颜色当成没有设置，显示成黑色，所以把整层调淡。不能调到 0，那样读屏和自动填充会跳过它
+          className="absolute inset-0 p-0 text-ui-lg text-transparent android:opacity-1"
         />
       </View>
       <FieldNote helper={helper} error={error} className="" />

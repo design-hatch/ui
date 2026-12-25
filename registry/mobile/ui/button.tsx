@@ -1,6 +1,6 @@
 import { Pressable, View } from "react-native";
 import { CheckIcon, RefreshIcon } from "@/components/ui/icons";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
+import { cx, type IconComponent, spokenState, useColor } from "@/components/ui/lib";
 import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 
@@ -134,7 +134,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: inactive, busy: status === "loading" }}
+      {...spokenState({ disabled: inactive, busy: status === "loading" })}
       disabled={inactive}
       // 32 高的按钮，点按区域扩大到 48
       hitSlop={size === "sm" ? 8 : undefined}
@@ -144,6 +144,8 @@ export function Button({
     >
       {({ pressed }) => (
         <View
+          // 没有底色的 View 在 Android 上会被省掉，后来变成有底色的样式时圆角会丢
+          collapsable={false}
           className={cx(
             "flex-row items-center justify-center gap-2 rounded-ui-full",
             dimension.box,

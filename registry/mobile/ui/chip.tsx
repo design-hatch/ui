@@ -1,6 +1,6 @@
-import { Platform, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { CheckIcon, CloseIcon, CollapseIcon, ExpandIcon } from "@/components/ui/icons";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
+import { cx, type IconComponent, spokenState, useColor } from "@/components/ui/lib";
 import { PressLayer } from "@/components/ui/press-layer";
 import { Text } from "@/components/ui/text";
 
@@ -35,8 +35,6 @@ export function Chip({
   className,
   testID,
 }: ChipProps) {
-  // iOS 上用 expanded 会念成英文，自己写中文
-  const ios = Platform.OS === "ios";
   const highlighted = !disabled && (selected || expanded === true);
   const iconColor = useColor(
     disabled ? "text-disabled" : highlighted ? "brand-text" : "text-primary",
@@ -51,10 +49,7 @@ export function Chip({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={removable ? `移除${label}` : undefined}
-        accessibilityState={{ disabled, selected, expanded: ios ? undefined : expanded }}
-        accessibilityValue={
-          ios && expanded !== undefined ? { text: expanded ? "已展开" : "已收起" } : undefined
-        }
+        {...spokenState({ disabled, selected, expanded })}
         disabled={disabled}
         // 高 36，点按区域扩大到 48
         hitSlop={{ top: 6, bottom: 6 }}
@@ -66,12 +61,13 @@ export function Chip({
           <View
             className={cx(
               "min-h-9 flex-row items-center gap-1 rounded-ui-full px-3 transition-colors duration-100",
+              // 没有影子时也要写 shadow-none：去掉影子类会重新挂载，颜色就没有过渡了
               disabled
-                ? "bg-ui-bg-disabled"
+                ? "bg-ui-bg-disabled shadow-none"
                 : highlighted
-                  ? "bg-ui-brand-muted"
+                  ? "bg-ui-brand-muted shadow-none"
                   : sunken
-                    ? "bg-ui-bg-sunken"
+                    ? "bg-ui-bg-sunken shadow-none"
                     : "bg-ui-bg-surface shadow-ui-sm",
             )}
           >

@@ -1,6 +1,6 @@
 import { Field, type FieldProps, isCollapsed } from "@/components/ui/field";
 import { CollapseIcon, ExpandIcon } from "@/components/ui/icons";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
+import { cx, type IconComponent, spokenState, useColor } from "@/components/ui/lib";
 import { Text } from "@/components/ui/text";
 
 export type SelectFieldProps = FieldProps & {
@@ -36,9 +36,8 @@ export function SelectField({
       {...field}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityValue={{ text: value || placeholder }}
       accessibilityHint={error ?? helper}
-      accessibilityState={{ disabled, expanded: open }}
+      {...spokenState({ disabled, expanded: open }, value || placeholder)}
       onPress={onPress}
       collapsed={collapsed}
       active={open}

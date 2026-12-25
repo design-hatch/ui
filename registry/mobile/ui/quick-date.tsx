@@ -40,10 +40,11 @@ export function QuickDate({
         <View
           className={cx(
             "min-h-14 items-center justify-center rounded-ui-xl transition-colors duration-100",
+            // 没有影子时也要写 shadow-none：去掉影子类会重新挂载，颜色就没有过渡了
             disabled
-              ? "bg-ui-bg-disabled"
+              ? "bg-ui-bg-disabled shadow-none"
               : selected
-                ? "bg-ui-brand-muted"
+                ? "bg-ui-brand-muted shadow-none"
                 : "bg-ui-bg-surface shadow-ui-sm",
           )}
         >

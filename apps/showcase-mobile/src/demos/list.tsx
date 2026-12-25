@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { InboxIcon, LockIcon } from "@/components/ui/icons";
 import { ListGroup, ListItem } from "@/components/ui/list";
+import { Switch } from "@/components/ui/switch";
 import { Section } from "../section";
 
 export function ListDemo() {
   const [choice, setChoice] = useState("最新");
+  const [on, setOn] = useState(true);
   return (
     <Section title="列表">
       <ListGroup title="排序方式" footer="只影响这台设备。">
@@ -27,6 +29,14 @@ export function ListDemo() {
           onPress={() => {}}
         />
         <ListItem icon={LockIcon} title="不可用" value="详情" disabled onPress={() => {}} />
+      </ListGroup>
+      <ListGroup>
+        <ListItem
+          title="自动下载"
+          description="只在无线网络下"
+          trailing={<Switch label="自动下载" value={on} onValueChange={setOn} />}
+        />
+        <ListItem title="版本" value="1.0.0" />
       </ListGroup>
       <ListGroup divider="inset-avatar">
         <ListItem

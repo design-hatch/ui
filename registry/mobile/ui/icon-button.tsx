@@ -77,6 +77,8 @@ export function IconButton({
     >
       {({ pressed }) => (
         <View
+          // 没有底色的 View 在 Android 上会被省掉，后来变成有底色的样式时圆角会丢
+          collapsable={false}
           className={cx(
             "flex-1 items-center justify-center rounded-ui-full",
             greyed ? variant !== "ghost" && "bg-ui-bg-disabled" : look.box,

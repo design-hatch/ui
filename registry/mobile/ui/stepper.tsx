@@ -82,9 +82,14 @@ export function Stepper({
           maxLength={String(max).length}
           selectTextOnFocus
           value={shown}
-          onChangeText={(text) => setDraft(text.replace(/\D/g, ""))}
+          onChangeText={(text) => {
+            const digits = text.replace(/\D/g, "");
+            setDraft(digits);
+            // 在范围内就马上交出去：Android 收起键盘后焦点还在，等离开才交的话，直接点保存会拿到旧的数
+            if (digits && clamp(Number(digits)) === Number(digits)) update(Number(digits));
+          }}
           onBlur={() => {
-            // 清空后离开，保留原来的数
+            // 超出范围的收回来；清空后离开，保留原来的数
             update(current);
             setDraft(null);
           }}

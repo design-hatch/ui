@@ -110,90 +110,101 @@ export function ListItem({
     </Text>
   );
 
-  return (
-    <Pressable
-      accessibilityRole={onPress ? "button" : undefined}
-      accessibilityState={{ disabled, selected }}
-      disabled={disabled || !onPress}
-      onPress={onPress}
-      testID={testID}
+  const row = (pressed: boolean) => (
+    <View
+      className={cx(
+        "flex-row items-center gap-3 px-4 py-2",
+        description === undefined ? "min-h-14" : "min-h-20",
+        pressed && "bg-ui-bg-pressed",
+      )}
     >
-      {({ pressed }) => (
+      {LeadingIcon && <LeadingIcon size={22} color={iconColor} />}
+      {avatar !== undefined && (
         <View
+          // 头像里的字只是装饰，是谁看标题。读屏跳过，不然每一行都要先念这个字
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
           className={cx(
-            "flex-row items-center gap-3 px-4 py-2",
-            description === undefined ? "min-h-14" : "min-h-20",
-            pressed && "bg-ui-bg-pressed",
+            "h-10 w-10 items-center justify-center rounded-ui-full",
+            disabled ? "bg-ui-bg-disabled" : "bg-ui-brand-muted",
           )}
         >
-          {LeadingIcon && <LeadingIcon size={22} color={iconColor} />}
-          {avatar !== undefined && (
-            <View
-              // 头像里的字只是装饰，是谁看标题。读屏跳过，不然每一行都要先念这个字
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-              className={cx(
-                "h-10 w-10 items-center justify-center rounded-ui-full",
-                disabled ? "bg-ui-bg-disabled" : "bg-ui-brand-muted",
-              )}
-            >
-              <Text
-                className={cx(
-                  "text-ui-md font-semibold",
-                  disabled ? "text-ui-text-disabled" : "text-ui-brand-text",
-                )}
-              >
-                {avatar}
-              </Text>
-            </View>
-          )}
-          {image !== undefined && (
-            <View
-              className={cx(
-                "h-10 w-10 items-center justify-center overflow-hidden rounded-ui-lg bg-ui-bg-sunken",
-                disabled && "opacity-40",
-              )}
-            >
-              {image ? (
-                <Image source={image} style={{ width: 40, height: 40 }} />
-              ) : (
-                <ImageIcon size={20} color={chevronColor} />
-              )}
-            </View>
-          )}
-          <View className="flex-1 gap-0.5">
-            <Text
-              numberOfLines={1}
-              className={cx(
-                "text-ui-lg",
-                hasUnread && "font-semibold",
-                disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
-              )}
-            >
-              {title}
-            </Text>
-            {description !== undefined && (
-              <Text numberOfLines={1} className={cx("text-ui-sm", secondary)}>
-                {description}
-              </Text>
+          <Text
+            className={cx(
+              "text-ui-md font-semibold",
+              disabled ? "text-ui-text-disabled" : "text-ui-brand-text",
             )}
-          </View>
-          {valueText}
-          {hasUnread && (
-            <Badge
-              count={typeof unread === "number" ? unread : undefined}
-              accessibilityLabel={unread === true ? "未读" : `${unread} 条未读`}
-            />
+          >
+            {avatar}
+          </Text>
+        </View>
+      )}
+      {image !== undefined && (
+        <View
+          className={cx(
+            "h-10 w-10 items-center justify-center overflow-hidden rounded-ui-lg bg-ui-bg-sunken",
+            disabled && "opacity-40",
           )}
-          {trailing !== undefined ? (
-            trailing
-          ) : selected ? (
-            <CheckIcon size={20} color={checkColor} />
+        >
+          {image ? (
+            <Image source={image} style={{ width: 40, height: 40 }} />
           ) : (
-            onPress && <ChevronRightIcon size={20} color={chevronColor} />
+            <ImageIcon size={20} color={chevronColor} />
           )}
         </View>
       )}
+      <View className="flex-1 gap-0.5">
+        <Text
+          numberOfLines={1}
+          className={cx(
+            "text-ui-lg",
+            hasUnread && "font-semibold",
+            disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+          )}
+        >
+          {title}
+        </Text>
+        {description !== undefined && (
+          <Text numberOfLines={1} className={cx("text-ui-sm", secondary)}>
+            {description}
+          </Text>
+        )}
+      </View>
+      {valueText}
+      {hasUnread && (
+        <Badge
+          count={typeof unread === "number" ? unread : undefined}
+          accessibilityLabel={unread === true ? "未读" : `${unread} 条未读`}
+        />
+      )}
+      {trailing !== undefined ? (
+        trailing
+      ) : selected ? (
+        <CheckIcon size={20} color={checkColor} />
+      ) : (
+        onPress && <ChevronRightIcon size={20} color={chevronColor} />
+      )}
+    </View>
+  );
+  const state = { disabled, selected };
+
+  if (!onPress) {
+    // 右侧放了开关这类控件时，标题和控件分开念，不然读屏操作不到控件；其余的整行合成一句
+    return (
+      <View accessible={!trailing} accessibilityState={state} testID={testID}>
+        {row(false)}
+      </View>
+    );
+  }
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={state}
+      disabled={disabled}
+      onPress={onPress}
+      testID={testID}
+    >
+      {({ pressed }) => row(pressed)}
     </Pressable>
   );
 }
