@@ -109,7 +109,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 | 地点卡片 PlaceCard                                  | `place-card.tsx`             | 完成 |
 | 评论项 CommentItem                                  | `comment-item.tsx`           | 完成 |
 
-已在 iOS 和 Android 模拟器上检查过，还没有用真机检查。
+已在 iOS 和 Android 模拟器上检查过，iOS 也用真机（iPhone 12 Pro Max）检查过，Android 还没有用真机检查。
 
 设计稿里的“第三方标志 SocialLogo”不做：标志是各平台的品牌素材，由项目按官方文件做好，传给第三方登录按钮；Apple 登录用系统提供的按钮。
 
@@ -145,8 +145,11 @@ pnpm sync:tokens   # 从同级的 workspace 仓库取最新变量，记下设计
 pnpm build         # 生成主题和安装清单
 pnpm check         # 格式、生成结果是否最新、类型、测试
 pnpm --filter @ui/showcase-mobile ios
+pnpm --filter @ui/showcase-mobile ios --device Jarvis --configuration Release --no-bundler   # 装到 iPhone 真机
 pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOME 和 ANDROID_HOME
 ```
+
+装到真机的命令里，`Jarvis` 是手机的设备名，换成自己的。Release 版把代码打进应用，动画流畅度接近正式应用，用来看动效、手势和震动；它不需要 Metro，所以加 `--no-bundler`，装完就结束。改了代码要重新运行。想边改边看，就去掉后面两个参数，装 Debug 版，手机和电脑要在同一个 Wi-Fi。
 
 改了变量以后：在 workspace 里导出 `tokens.json` 并提交，再到这里依次运行 `sync:tokens` 和 `build`。展示应用不会自动更新主题，要用 `expo start --clear` 重启。
 
