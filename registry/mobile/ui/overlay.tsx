@@ -2,14 +2,16 @@ import { type ReactNode, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
+import { cx } from "@/components/ui/lib";
 import { usePresence } from "@/components/ui/motion";
 
-/** 浮层：盖住整个屏幕的一层，带遮罩。弹层、抽屉、菜单都放在它里面，出现和离开的动画由它计时 */
+/** 浮层：盖住整个屏幕的一层，默认带遮罩。弹层、抽屉、菜单都放在它里面，出现和离开的动画由它计时 */
 export function Overlay({
   visible,
   onDismiss,
   speed = "normal",
   avoidKeyboard = false,
+  dim = true,
   children,
 }: {
   visible: boolean;
@@ -19,6 +21,8 @@ export function Overlay({
   speed?: "normal" | "slow";
   /** 里面有输入框时打开，内容会让开键盘 */
   avoidKeyboard?: boolean;
+  /** 遮罩要不要变暗。关掉后看不见遮罩，点别处照样关闭，例如气泡提示 */
+  dim?: boolean;
   /** progress 从 0 到 1 是出现，回到 0 是离开 */
   children: (progress: SharedValue<number>) => ReactNode;
 }) {
@@ -46,7 +50,7 @@ export function Overlay({
             accessible={false}
             importantForAccessibility="no"
             onPress={onDismiss}
-            className="flex-1 bg-ui-bg-overlay"
+            className={cx("flex-1", dim && "bg-ui-bg-overlay")}
           />
         </Animated.View>
         <KeyboardAvoidingView

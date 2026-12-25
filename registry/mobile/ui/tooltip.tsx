@@ -1,11 +1,11 @@
 import { type ComponentRef, type ReactNode, useLayoutEffect, useRef, useState } from "react";
-import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { FloatingPanel } from "@/components/ui/floating-panel";
 import { cx, useColor } from "@/components/ui/lib";
-import { usePresence } from "@/components/ui/motion";
+import { Overlay } from "@/components/ui/overlay";
 import { PopIn } from "@/components/ui/pop-in";
 import { Text } from "@/components/ui/text";
 
@@ -103,41 +103,24 @@ export function Tooltip({
     ref.current?.measureInWindow((x, y, width, height) => setTarget({ x, y, width, height }));
   }, [visible]);
 
-  // Modal 显示出来以后才开始动画，不然开头几帧看不到
-  const [shown, setShown] = useState(false);
-  const { mounted, progress } = usePresence(visible, { ready: shown });
-  if (!mounted && shown) setShown(false);
-
   return (
     <View className={cx("flex-row items-start", className)}>
       <View ref={ref} collapsable={false}>
         {children}
       </View>
-      <Modal
-        visible={mounted && target !== null}
-        transparent
-        animationType="none"
-        statusBarTranslucent
-        navigationBarTranslucent
-        onShow={() => setShown(true)}
-        onRequestClose={onClose}
-      >
-        <Pressable
-          accessible={false}
-          importantForAccessibility="no"
-          onPress={onClose}
-          style={StyleSheet.absoluteFill}
-        />
-        {target && (
-          <Bubble
-            text={text}
-            target={target}
-            placement={placement}
-            progress={progress}
-            onClose={onClose}
-          />
-        )}
-      </Modal>
+      <Overlay visible={visible && target !== null} onDismiss={onClose} dim={false}>
+        {(progress) =>
+          target && (
+            <Bubble
+              text={text}
+              target={target}
+              placement={placement}
+              progress={progress}
+              onClose={onClose}
+            />
+          )
+        }
+      </Overlay>
     </View>
   );
 }
@@ -175,8 +158,6 @@ function Bubble({
       <FloatingPanel rounded="rounded-ui-xl" className="bg-ui-brand-solid px-4 py-3">
         <View
           accessible
-          accessibilityViewIsModal
-          onAccessibilityEscape={onClose}
           // 读屏点不到旁边的空白，在文字上点两下就关闭
           accessibilityActions={[{ name: "activate", label: "关闭" }]}
           onAccessibilityAction={onClose}
