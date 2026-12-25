@@ -38,7 +38,7 @@ export function Loading({ type = "inline", visible = true, ...content }: Loading
   }, [visible]);
 
   const shown = visible && waited;
-  if (type === "overlay") return <LoadingOverlay visible={shown} label={content.label} />;
+  if (type === "overlay") return shown && <LoadingOverlay label={content.label} />;
   return visible && <LoadingArea type={type} shown={shown} {...content} />;
 }
 
@@ -80,11 +80,14 @@ function LoadingArea({
   );
 }
 
-/** 遮挡操作：遮罩点了没有反应，Android 返回键也关不掉，等任务结束 */
-function LoadingOverlay({ visible, label = "正在加载…" }: { visible: boolean; label?: string }) {
+/**
+ * 遮挡操作：遮罩点了没有反应，Android 返回键也关不掉，等任务结束。
+ * 结束时直接撤掉，不淡出：任务失败常常马上弹对话框，iOS 上这一层还没撤完，对话框就弹不出来
+ */
+function LoadingOverlay({ label = "正在加载…" }: { label?: string }) {
   const color = useColor("border-selected");
   return (
-    <Overlay visible={visible}>
+    <Overlay visible>
       {(progress) => (
         <View className="flex-1 items-center justify-center">
           <PopIn progress={progress}>
