@@ -5,6 +5,7 @@ import { Appearance, ScrollView, useColorScheme, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/button";
+import { Toaster } from "@/components/ui/toast";
 import { CATEGORIES, type Category, Gallery } from "./gallery";
 
 export function App() {
@@ -45,6 +46,7 @@ export function App() {
           </SafeAreaView>
         </View>
         <StatusBar style="auto" />
+        <Toaster />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
