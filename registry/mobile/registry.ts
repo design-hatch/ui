@@ -39,6 +39,7 @@ export default {
     rating: { title: "评分 Rating、评分展示 RatingSummary", categories: ["表单"] },
     "select-field": { title: "选择框 SelectField", categories: ["表单"] },
     "quick-date": { title: "快选日期 QuickDate", categories: ["表单"] },
+    "file-upload": { title: "文件上传 FileUpload", categories: ["表单"] },
     "top-bar": { title: "顶部栏 TopBar", categories: ["导航"] },
     "tab-bar": { title: "底部标签栏 TabBar", categories: ["导航"] },
     "bottom-bar": { title: "底部操作栏 BottomBar", categories: ["导航"] },
