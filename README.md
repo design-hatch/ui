@@ -54,13 +54,18 @@ pnpm --filter @ui/showcase-mobile ios
 1. 项目里要有 NativeWind 5 和 `react-native-svg`，并有 `components.json`，在里面登记清单地址：
 
    ```json
-   "registries": { "@ui-mobile": "http://localhost:4873/r/mobile/{name}.json" }
+   "registries": {
+     "@ui-mobile": {
+       "url": "https://raw.githubusercontent.com/design-hatch/ui/main/r/mobile/{name}.json",
+       "headers": { "Authorization": "Bearer ${UI_REGISTRY_TOKEN}" }
+     }
+   }
    ```
 
-2. 在本仓库运行 `pnpm serve:registry`，再到项目里安装，依赖的部件会自动带上：
+2. 安装，依赖的部件会自动带上。令牌只放在环境变量里，不写进文件：
 
    ```bash
-   npx shadcn@4.24.1 add @ui-mobile/theme @ui-mobile/button
+   UI_REGISTRY_TOKEN=$(gh auth token) npx shadcn@4.24.1 add @ui-mobile/theme @ui-mobile/button
    ```
 
 3. 在全局 CSS 的最后引入 `ui-theme.css`，并把 `:root` 的 `font-size` 设为 16px。
@@ -69,4 +74,4 @@ pnpm --filter @ui/showcase-mobile ios
 
 装好的源码归项目所有。以后要更新，加 `--overwrite` 重新安装，再用 git 核对差异；`text.tsx` 这类改过的文件会被覆盖，要还原回来。
 
-发布到 GitHub 以后，清单地址改成私有仓库的文件地址并带上访问令牌，这一步还没有验证。
+没推送的改动想先试装：在本仓库运行 `pnpm serve:registry`，把项目里的清单地址临时换成 `http://localhost:4873/r/mobile/{name}.json`。
