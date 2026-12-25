@@ -1,12 +1,25 @@
 import type { RegistryConfig } from "@ui/registry-builder/config";
 
-/** 分类用设计稿组件库里的页面名，见 workspace 仓库的 platforms/mobile/README.md */
-type Category = "基础" | "表单" | "导航" | "列表" | "展示" | "反馈" | "场景";
+/** 分类用设计稿组件库里的页面名，见 workspace 仓库的 platforms/mobile/README.md。展示应用也按它分页 */
+export const CATEGORIES = ["基础", "表单", "导航", "列表", "展示", "反馈", "场景"] as const;
+type Category = (typeof CATEGORIES)[number];
 
 /** 移动端的清单配置，pnpm build 按它生成 r/mobile/ */
 export default {
   namespace: "@ui-mobile",
-  peers: ["react", "react-native", "nativewind", "react-native-svg"],
+  peers: [
+    "react",
+    "react-native",
+    "nativewind",
+    "react-native-svg",
+    // 动画和手势
+    "react-native-reanimated",
+    "react-native-worklets",
+    "react-native-gesture-handler",
+    "react-native-safe-area-context",
+    // 只在 haptics.ts 里用
+    "expo-haptics",
+  ],
   components: {
     button: { title: "按钮 Button", categories: ["基础"] },
     "icon-button": { title: "图标按钮 IconButton", categories: ["基础"] },
@@ -19,6 +32,7 @@ export default {
     avatar: { title: "头像 Avatar、头像组 AvatarGroup", categories: ["展示"] },
     tag: { title: "标签 Tag", categories: ["展示"] },
     badge: { title: "徽标 Badge", categories: ["展示"] },
+    "bottom-sheet": { title: "底部弹层 BottomSheet", categories: ["反馈"] },
     dialog: { title: "对话框 Dialog", categories: ["反馈"] },
     "page-state": { title: "整页状态 PageState", categories: ["反馈"] },
     spinner: { title: "加载图标 Spinner", categories: ["反馈"] },

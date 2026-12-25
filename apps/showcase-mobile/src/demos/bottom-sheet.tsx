@@ -1,0 +1,86 @@
+import { useState } from "react";
+import { View } from "react-native";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { Button } from "@/components/ui/button";
+import { ListGroup, ListItem } from "@/components/ui/list";
+import { Text } from "@/components/ui/text";
+import { TextField } from "@/components/ui/text-field";
+import { Section } from "../section";
+
+type OpenSheet = "basic" | "action" | "reset" | "long" | "input" | null;
+
+const SORTS = ["综合排序", "距离最近", "最新发布"];
+
+export function BottomSheetDemo() {
+  const [open, setOpen] = useState<OpenSheet>(null);
+  const [sort, setSort] = useState(SORTS[0]);
+  const [name, setName] = useState("会议记录");
+  const close = () => setOpen(null);
+  return (
+    <>
+      <Section title="底部弹层">
+        <View className="flex-row flex-wrap gap-2">
+          <Button variant="elevated" label="只有内容" onPress={() => setOpen("basic")} />
+          <Button variant="elevated" label="带底部按钮" onPress={() => setOpen("action")} />
+          <Button variant="elevated" label="带重置" onPress={() => setOpen("reset")} />
+          <Button variant="elevated" label="内容很长" onPress={() => setOpen("long")} />
+          <Button variant="elevated" label="带输入" onPress={() => setOpen("input")} />
+        </View>
+      </Section>
+
+      <BottomSheet visible={open === "basic"} onClose={close} title="弹层标题">
+        <Text className="text-ui-md text-ui-text-secondary">
+          放补充内容或少量选项，下拉、点遮罩或点关闭都能收起。
+        </Text>
+      </BottomSheet>
+      <BottomSheet
+        visible={open === "action"}
+        onClose={close}
+        title="排序"
+        primary={{ label: "确定", onPress: close }}
+        secondary={{ label: "取消", onPress: close }}
+      >
+        <ListGroup>
+          {SORTS.map((item) => (
+            <ListItem
+              key={item}
+              title={item}
+              selected={item === sort}
+              trailing={item === sort ? undefined : null}
+              onPress={() => setSort(item)}
+            />
+          ))}
+        </ListGroup>
+      </BottomSheet>
+      <BottomSheet
+        visible={open === "reset"}
+        onClose={close}
+        title="筛选"
+        action={{ label: "重置", onPress: () => setSort(SORTS[0]) }}
+        primary={{ label: "查看 12 个结果", onPress: close }}
+      >
+        <Text className="text-ui-md text-ui-text-secondary">当前排序：{sort}</Text>
+      </BottomSheet>
+      <BottomSheet
+        visible={open === "long"}
+        onClose={close}
+        title="内容很长"
+        primary={{ label: "知道了", onPress: close }}
+      >
+        {Array.from({ length: 30 }, (_, index) => (
+          <Text key={index} className="text-ui-md text-ui-text-primary">
+            第 {index + 1} 条，超出的部分在里面滚动
+          </Text>
+        ))}
+      </BottomSheet>
+      <BottomSheet
+        visible={open === "input"}
+        onClose={close}
+        title="重命名"
+        primary={{ label: "保存", onPress: close, disabled: name.trim() === "" }}
+      >
+        <TextField label="名称" sunken value={name} onChangeText={setName} />
+      </BottomSheet>
+    </>
+  );
+}

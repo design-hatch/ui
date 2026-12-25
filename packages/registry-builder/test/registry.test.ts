@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { test } from "node:test";
+import design from "@ui/tokens/tokens.json" with { type: "json" };
 import {
   hardcodedColors,
   missingDemos,
   missingDependencies,
+  motionMismatches,
   unknownThemeNames,
 } from "../src/checks.ts";
 import { buildItems, loadRegistries, readTheme, root } from "../src/items.ts";
@@ -40,5 +42,10 @@ for (const registry of registries) {
     const demos = existsSync(path) ? readdirSync(path).map((file) => basename(file, ".tsx")) : [];
     const missing = missingDemos(config, demos);
     assert.deepEqual(missing, [], `${dir} 里缺这些组件的示例：${missing.join("、")}`);
+  });
+
+  const motion = resolve(registry.dir, "ui/motion.ts");
+  test(`${name}：动效的时长和缓动与设计变量一致`, { skip: !existsSync(motion) }, () => {
+    assert.deepEqual(motionMismatches(readFileSync(motion, "utf8"), design.tokens), []);
   });
 }

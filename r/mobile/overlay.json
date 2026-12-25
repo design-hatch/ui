@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "overlay",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@ui-mobile/motion"
+  ],
+  "files": [
+    {
+      "path": "ui/overlay.tsx",
+      "type": "registry:ui",
+      "content": "import { type ReactNode, useState } from \"react\";\nimport { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from \"react-native\";\nimport { GestureHandlerRootView } from \"react-native-gesture-handler\";\nimport Animated, { type SharedValue, useAnimatedStyle } from \"react-native-reanimated\";\nimport { usePresence } from \"@/components/ui/motion\";\n\n/** 浮层：盖住整个屏幕的一层，带遮罩。弹层、抽屉、菜单都放在它里面，出现和离开的动画由它计时 */\nexport function Overlay({\n  visible,\n  onDismiss,\n  speed = \"normal\",\n  avoidKeyboard = false,\n  children,\n}: {\n  visible: boolean;\n  /** 点遮罩、按 Android 返回键时调用。不传就是都不响应 */\n  onDismiss?: () => void;\n  /** 从屏幕边缘滑入的用 slow，淡入的用 normal */\n  speed?: \"normal\" | \"slow\";\n  /** 里面有输入框时打开，内容会让开键盘 */\n  avoidKeyboard?: boolean;\n  /** progress 从 0 到 1 是出现，回到 0 是离开 */\n  children: (progress: SharedValue<number>) => ReactNode;\n}) {\n  // Modal 显示出来以后才开始动画，不然开头几帧看不到\n  const [shown, setShown] = useState(false);\n  const { mounted, progress } = usePresence(visible, { speed, ready: shown });\n  if (!mounted && shown) setShown(false);\n  const backdrop = useAnimatedStyle(() => ({ opacity: progress.get() }));\n\n  return (\n    <Modal\n      visible={mounted}\n      transparent\n      animationType=\"none\"\n      statusBarTranslucent\n      navigationBarTranslucent\n      onShow={() => setShown(true)}\n      onRequestClose={onDismiss}\n    >\n      {/* Modal 是单独的窗口，Android 上里面的手势要有自己的根 */}\n      <GestureHandlerRootView style={{ flex: 1 }}>\n        <Animated.View style={[StyleSheet.absoluteFill, backdrop]}>\n          {/* 读屏用关闭按钮或返回手势离开，不念遮罩 */}\n          <Pressable\n            accessible={false}\n            importantForAccessibility=\"no\"\n            onPress={onDismiss}\n            className=\"flex-1 bg-ui-bg-overlay\"\n          />\n        </Animated.View>\n        <KeyboardAvoidingView\n          enabled={avoidKeyboard}\n          behavior={Platform.OS === \"ios\" ? \"padding\" : \"height\"}\n          pointerEvents=\"box-none\"\n          style={{ flex: 1 }}\n        >\n          <View\n            accessibilityViewIsModal\n            onAccessibilityEscape={onDismiss}\n            pointerEvents=\"box-none\"\n            className=\"flex-1\"\n          >\n            {children(progress)}\n          </View>\n        </KeyboardAvoidingView>\n      </GestureHandlerRootView>\n    </Modal>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}

@@ -6,7 +6,8 @@
   "exports": {
     "./native.css": "./dist/native.css",
     "./web.css": "./dist/web.css",
-    "./source.json": "./design/source.json"
+    "./source.json": "./design/source.json",
+    "./tokens.json": "./design/tokens.json"
   },
   "scripts": {
     "sync": "node scripts/sync.ts",

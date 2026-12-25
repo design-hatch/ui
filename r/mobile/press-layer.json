@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "press-layer",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@ui-mobile/lib"
+  ],
+  "files": [
+    {
+      "path": "ui/press-layer.tsx",
+      "type": "registry:ui",
+      "content": "import { View } from \"react-native\";\nimport { cx } from \"@/components/ui/lib\";\n\n/** 按下时叠在底色上面的一层，淡入淡出。放在内容前面，父级是可点的那一块；圆角和父级一致 */\nexport function PressLayer({ pressed, className }: { pressed: boolean; className?: string }) {\n  return (\n    <View\n      pointerEvents=\"none\"\n      className={cx(\n        \"absolute inset-0 bg-ui-bg-pressed transition-opacity duration-100\",\n        pressed ? \"opacity-100\" : \"opacity-0\",\n        className,\n      )}\n    />\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}

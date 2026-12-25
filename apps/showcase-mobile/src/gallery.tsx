@@ -1,31 +1,24 @@
+import type { ComponentType } from "react";
 import { View } from "react-native";
-import { AvatarDemo } from "./demos/avatar";
-import { BadgeDemo } from "./demos/badge";
-import { ButtonDemo } from "./demos/button";
-import { DialogDemo } from "./demos/dialog";
-import { IconButtonDemo } from "./demos/icon-button";
-import { ListDemo } from "./demos/list";
-import { PageStateDemo } from "./demos/page-state";
-import { SpinnerDemo } from "./demos/spinner";
-import { StatusIconDemo } from "./demos/status-icon";
-import { TagDemo } from "./demos/tag";
-import { TextFieldDemo } from "./demos/text-field";
+import registry, { CATEGORIES } from "../../../registry/mobile/registry";
 
-/** 各组件的主要状态，和设计稿逐一对照用，顺序跟设计稿组件库的页面走。示例在 demos/ 里，和组件同名 */
-export function Gallery() {
+export { CATEGORIES };
+export type Category = (typeof CATEGORIES)[number];
+
+/** demos/ 里的示例，每个文件只导出一个组件，文件和组件同名。新增示例不用改这里 */
+const demos = require.context("./demos", false, /\.tsx$/);
+
+/** 设计稿一页里的组件，逐一对照用。顺序按 registry.ts；分在两页的只在第一页出现 */
+export function Gallery({ category }: { category: Category }) {
+  const names = Object.entries(registry.components)
+    .filter(([, component]) => component.categories[0] === category)
+    .map(([name]) => name);
   return (
     <View className="gap-8 p-4">
-      <ButtonDemo />
-      <IconButtonDemo />
-      <TextFieldDemo />
-      <ListDemo />
-      <AvatarDemo />
-      <TagDemo />
-      <BadgeDemo />
-      <DialogDemo />
-      <StatusIconDemo />
-      <SpinnerDemo />
-      <PageStateDemo />
+      {names.map((name) => {
+        const [Demo] = Object.values(demos(`./${name}.tsx`) as Record<string, ComponentType>);
+        return Demo && <Demo key={name} />;
+      })}
     </View>
   );
 }

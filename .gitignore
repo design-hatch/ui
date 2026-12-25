@@ -5,3 +5,4 @@ apps/*/android/
 .DS_Store
 *.log
 expo-env.d.ts
+.claude/worktrees/

@@ -30,7 +30,8 @@ export function unknownThemeNames(items: RegistryItem[], css: string): string[] 
   const unknown: string[] = [];
   for (const { name: item, content } of sources(items)) {
     for (const [, kind = "", name] of content.matchAll(
-      /\b(bg|text|border|rounded|shadow)-ui-([a-z0-9-]+)/g,
+      // 中间可以带方向，例如 rounded-t-ui-3xl
+      /\b(bg|text|border|rounded|shadow)(?:-[trblxyse]{1,2})?-ui-([a-z0-9-]+)/g,
     )) {
       const prefixes = THEME_PREFIXES[kind] ?? ["color"];
       if (!prefixes.some((prefix) => css.includes(`--${prefix}-ui-${name}:`)))
@@ -47,6 +48,25 @@ export function hardcodedColors(items: RegistryItem[]): string[] {
   return sources(items)
     .filter(({ content }) => /#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(content))
     .map(({ name }) => name);
+}
+
+/**
+ * motion.ts 里的时长和缓动要和设计变量一致。那里引用了 react-native-reanimated，Node 里加载不了，所以比对源码。
+ * tokens 是 tokens.json 里的变量
+ */
+export function motionMismatches(
+  source: string,
+  tokens: Readonly<Record<string, { value: unknown }>>,
+): string[] {
+  return Object.entries(tokens).flatMap(([name, { value }]) => {
+    const [, kind, key] = /^(duration|easing)-(.+)$/.exec(name) ?? [];
+    if (!kind) return [];
+    const expected =
+      kind === "duration"
+        ? `${key}: ${value}`
+        : `${key}: ${String(value).replace("cubic-bezier", "Easing.bezier")}`;
+    return source.includes(expected) ? [] : [`${name} 应为 ${value}`];
+  });
 }
 
 /** 对外的组件在展示应用里要有同名的示例；demos 是展示应用里已有的示例名 */
