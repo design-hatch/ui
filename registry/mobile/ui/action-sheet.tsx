@@ -9,7 +9,7 @@ import { Text } from "@/components/ui/text";
 
 export type ActionSheetItemProps = {
   label: string;
-  /** 在操作菜单里，等菜单收起以后才调用，可以接着弹对话框 */
+  /** 在操作菜单里，等菜单收起以后才调用，可以接着弹对话框、系统的相册或分享面板 */
   onPress: () => void;
   icon?: IconComponent;
   /** 删除这类危险操作，用红色，放在最后一项 */
@@ -35,7 +35,7 @@ export function ActionSheet({ visible, onClose, title, message, items, testID }:
   const [content, setContent] = useState(0);
   // 选项多到要滚动时，手指上下滑留给滚动，不再拖动面板
   const scrolls = content > box + 1;
-  // 选中的操作等菜单收完再执行，它可能要接着弹对话框
+  // 选中的操作等菜单收完再执行：它可能要弹系统的相册、分享面板，那些不会自己排队
   const chosen = useRef<(() => void) | null>(null);
 
   return (

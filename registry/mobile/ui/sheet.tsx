@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, type RefObject, useEffect, useRef } from "react";
 import { useWindowDimensions, View } from "react-native";
 import { type PanGesture, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
@@ -15,7 +15,10 @@ type SheetProps = {
   visible: boolean;
   /** 点遮罩、下拉和 Android 返回键都会调用 */
   onClose: () => void;
-  /** 完全收起以后调用。iOS 上一个弹窗还没收完时，另一个弹不出来，要接着弹的放在这里 */
+  /**
+   * 完全收起以后调用。要接着弹系统的相册、分享面板时放在这里，iOS 上弹层没收完它们弹不出来。
+   * 接着弹别的浮层不用等，Overlay 会自己排队
+   */
   onClosed?: () => void;
   /** 里面有输入框时打开，内容会让开键盘 */
   avoidKeyboard?: boolean;
@@ -27,34 +30,37 @@ type SheetProps = {
 };
 
 /** 从屏幕底部滑入的面板，能往下拖着关闭。底部弹层和操作菜单共用，里面放什么由它们决定 */
-export function Sheet({ visible, onClose, avoidKeyboard, ...panel }: SheetProps) {
+export function Sheet({ visible, onClose, onClosed, avoidKeyboard, ...panel }: SheetProps) {
+  // 面板离开时不再更新，要用最新的值就从这里读
+  const latest = useRef({ visible, onClosed });
+  useEffect(() => {
+    latest.current = { visible, onClosed };
+  }, [visible, onClosed]);
   return (
     <Overlay visible={visible} onDismiss={onClose} speed="slow" avoidKeyboard={avoidKeyboard}>
-      {(progress) => <Panel {...panel} visible={visible} onClose={onClose} progress={progress} />}
+      {(progress) => <Panel {...panel} latest={latest} onClose={onClose} progress={progress} />}
     </Overlay>
   );
 }
 
 function Panel({
-  visible,
+  latest,
   onClose,
-  onClosed,
   draggable = true,
   progress,
   children,
   testID,
-}: SheetProps & { progress: SharedValue<number> }) {
+}: Pick<SheetProps, "onClose" | "draggable" | "children" | "testID"> & {
+  latest: RefObject<Pick<SheetProps, "visible" | "onClosed">>;
+  progress: SharedValue<number>;
+}) {
   const insets = useSafeAreaInsets();
   const { height: screen } = useWindowDimensions();
   // 量出高度之前当作一整屏，先停在屏幕外面
   const height = useSharedValue(screen);
   const drag = useSharedValue(0);
-  const latest = useRef({ visible, onClosed });
-  useEffect(() => {
-    latest.current = { visible, onClosed };
-  }, [visible, onClosed]);
   // 弹窗收完才会卸载里面的内容
-  useEffect(() => () => latest.current.onClosed?.(), []);
+  useEffect(() => () => latest.current.onClosed?.(), [latest]);
 
   const release = () => {
     onClose();
