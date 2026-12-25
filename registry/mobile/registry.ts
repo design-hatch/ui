@@ -24,6 +24,13 @@ export default {
     button: { title: "按钮 Button", categories: ["基础"] },
     "icon-button": { title: "图标按钮 IconButton", categories: ["基础"] },
     "text-field": { title: "文本框 TextField", categories: ["表单"] },
+    checkbox: { title: "复选 Checkbox", categories: ["表单"] },
+    radio: { title: "单选 Radio", categories: ["表单"] },
+    switch: { title: "开关 Switch", categories: ["表单"] },
+    slider: { title: "滑块 Slider", categories: ["表单"] },
+    "segmented-control": { title: "分段控件 SegmentedControl", categories: ["表单"] },
+    rating: { title: "评分 Rating、评分展示 RatingSummary", categories: ["表单"] },
+    "quick-date": { title: "快选日期 QuickDate", categories: ["表单"] },
     list: {
       title: "列表项 ListItem、列表分组 ListGroup、分割线 Divider",
       // 分割线在设计稿里放在“基础”页
