@@ -29,8 +29,12 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 | 组件                                                | 文件                             | 状态                           |
 | --------------------------------------------------- | -------------------------------- | ------------------------------ |
 | 按钮 Button                                         | `button.tsx`                     | 完成                           |
+| 图标按钮 IconButton                                 | `icon-button.tsx`                | 完成                           |
 | 文本框 TextField                                    | `text-field.tsx`                 | 完成；区号还没做               |
 | 列表项 ListItem、列表分组 ListGroup、分割线 Divider | `list.tsx`                       | 完成；分割线的“文字”类型还没做 |
+| 头像 Avatar、头像组 AvatarGroup                     | `avatar.tsx`                     | 完成                           |
+| 标签 Tag                                            | `tag.tsx`                        | 完成                           |
+| 徽标 Badge                                          | `badge.tsx`                      | 完成                           |
 | 对话框 Dialog                                       | `dialog.tsx`                     | 完成                           |
 | 整页状态 PageState                                  | `page-state.tsx`                 | 完成                           |
 | 状态图标 StatusIcon、加载图标 Spinner               | `status-icon.tsx`、`spinner.tsx` | 完成                           |

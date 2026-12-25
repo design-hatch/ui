@@ -9,12 +9,16 @@ export default {
   peers: ["react", "react-native", "nativewind", "react-native-svg"],
   components: {
     button: { title: "按钮 Button", categories: ["基础"] },
+    "icon-button": { title: "图标按钮 IconButton", categories: ["基础"] },
     "text-field": { title: "文本框 TextField", categories: ["表单"] },
     list: {
       title: "列表项 ListItem、列表分组 ListGroup、分割线 Divider",
       // 分割线在设计稿里放在“基础”页
       categories: ["列表", "基础"],
     },
+    avatar: { title: "头像 Avatar、头像组 AvatarGroup", categories: ["展示"] },
+    tag: { title: "标签 Tag", categories: ["展示"] },
+    badge: { title: "徽标 Badge", categories: ["展示"] },
     dialog: { title: "对话框 Dialog", categories: ["反馈"] },
     "page-state": { title: "整页状态 PageState", categories: ["反馈"] },
     spinner: { title: "加载图标 Spinner", categories: ["反馈"] },
