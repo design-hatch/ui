@@ -50,6 +50,8 @@ export default {
     chip: { title: "筛选标签 Chip", categories: ["展示"] },
     badge: { title: "徽标 Badge", categories: ["展示"] },
     image: { title: "图片 Image", categories: ["展示"] },
+    stat: { title: "统计数值 Stat、统计组 StatGroup", categories: ["展示"] },
+    "description-list": { title: "描述列表 DescriptionList", categories: ["展示"] },
     card: { title: "卡片 Card", categories: ["展示"] },
     carousel: { title: "轮播 Carousel", categories: ["展示"] },
     // 顺序同设计稿的“反馈”页

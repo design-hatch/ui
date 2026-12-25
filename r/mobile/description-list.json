@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "description-list",
+  "type": "registry:ui",
+  "title": "描述列表 DescriptionList",
+  "categories": [
+    "展示"
+  ],
+  "registryDependencies": [
+    "@ui-mobile/icons",
+    "@ui-mobile/lib",
+    "@ui-mobile/text"
+  ],
+  "files": [
+    {
+      "path": "ui/description-list.tsx",
+      "type": "registry:ui",
+      "content": "import type { ReactNode } from \"react\";\nimport { Pressable, View } from \"react-native\";\nimport { ChevronRightIcon } from \"@/components/ui/icons\";\nimport { cx, type IconComponent, useColor } from \"@/components/ui/lib\";\nimport { Text } from \"@/components/ui/text\";\n\n/** 描述列表 DescriptionList：成对写出名称和内容，只看不改；能改的用列表项 */\nexport function DescriptionList({\n  plain = false,\n  className,\n  children,\n}: {\n  /** 放进弹层时打开：去掉底色、影子和左右的留白 */\n  plain?: boolean;\n  /** 只用来排布 */\n  className?: string;\n  children: ReactNode;\n}) {\n  return (\n    <View\n      className={cx(\n        \"py-2\",\n        !plain && \"rounded-ui-2xl bg-ui-bg-surface px-4 shadow-ui-sm\",\n        className,\n      )}\n    >\n      {children}\n    </View>\n  );\n}\n\nexport type DescriptionItemProps = {\n  label: string;\n  value: string;\n  /** inline 左右排，内容最多两行；更长的用 stacked 上下排 */\n  layout?: \"inline\" | \"stacked\";\n  /** 能复制或能点开的才传：尾部多一个图标，整行都能点 */\n  action?: {\n    /** 点了会怎样，读屏会念，例如“复制” */\n    label: string;\n    onPress: () => void;\n    /** 默认是向右的箭头，表示能点开；复制用 icons.tsx 里的 CopyIcon */\n    icon?: IconComponent;\n  };\n  testID?: string;\n};\n\n/** 描述项 DescriptionItem：放进 DescriptionList */\nexport function DescriptionItem({\n  label,\n  value,\n  layout = \"inline\",\n  action,\n  testID,\n}: DescriptionItemProps) {\n  const iconColor = useColor(\"text-secondary\");\n  const inline = layout === \"inline\";\n  const Icon = action && (action.icon ?? ChevronRightIcon);\n\n  const row = (pressed: boolean) => (\n    <View className={cx(\"py-2\", inline ? \"flex-row gap-4\" : \"gap-1\")}>\n      <Text className={cx(\"text-ui-lg text-ui-text-secondary\", inline && \"max-w-[50%]\")}>\n        {label}\n      </Text>\n      <View\n        className={cx(\n          \"flex-row items-center gap-2 transition-opacity duration-100\",\n          inline && \"flex-1\",\n          pressed ? \"opacity-60\" : \"opacity-100\",\n        )}\n      >\n        <Text\n          numberOfLines={inline ? 2 : undefined}\n          className={cx(\"flex-1 text-ui-lg text-ui-text-primary\", inline && \"text-right\")}\n        >\n          {value}\n        </Text>\n        {Icon && <Icon size={20} color={iconColor} />}\n      </View>\n    </View>\n  );\n  const spoken = `${label}，${value}`;\n\n  if (!action) {\n    return (\n      <View accessible accessibilityLabel={spoken} testID={testID}>\n        {row(false)}\n      </View>\n    );\n  }\n  return (\n    <Pressable\n      accessibilityRole=\"button\"\n      accessibilityLabel={spoken}\n      accessibilityHint={action.label}\n      // 一行高 40，点按区域扩大到 48\n      hitSlop={{ top: 4, bottom: 4 }}\n      onPress={action.onPress}\n      testID={testID}\n    >\n      {({ pressed }) => row(pressed)}\n    </Pressable>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}
