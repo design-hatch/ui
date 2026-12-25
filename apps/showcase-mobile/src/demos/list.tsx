@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { InboxIcon, LockIcon } from "@/components/ui/icons";
-import { ListGroup, ListItem } from "@/components/ui/list";
+import { Divider, ListGroup, ListItem } from "@/components/ui/list";
 import { Switch } from "@/components/ui/switch";
 import { Section } from "../section";
 
@@ -53,6 +53,7 @@ export function ListDemo() {
           onPress={() => {}}
         />
       </ListGroup>
+      <Divider label="或" />
     </Section>
   );
 }

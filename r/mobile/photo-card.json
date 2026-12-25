@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "photo-card",
+  "type": "registry:ui",
+  "title": "图文卡片 PhotoCard",
+  "categories": [
+    "列表"
+  ],
+  "registryDependencies": [
+    "@ui-mobile/lib",
+    "@ui-mobile/photo",
+    "@ui-mobile/press-layer",
+    "@ui-mobile/row-actions",
+    "@ui-mobile/tag",
+    "@ui-mobile/text"
+  ],
+  "files": [
+    {
+      "path": "ui/photo-card.tsx",
+      "type": "registry:ui",
+      "content": "import { type ImageSourcePropType, Pressable, View } from \"react-native\";\nimport { cx } from \"@/components/ui/lib\";\nimport { Photo } from \"@/components/ui/photo\";\nimport { PressLayer } from \"@/components/ui/press-layer\";\nimport { useRowActions } from \"@/components/ui/row-actions\";\nimport { Tag, type TagTone } from \"@/components/ui/tag\";\nimport { Text } from \"@/components/ui/text\";\n\nexport type PhotoCardProps = {\n  /** 传 null 显示占位 */\n  image: ImageSourcePropType | null;\n  /** 只显示一行 */\n  title: string;\n  /** 最多两行 */\n  description?: string;\n  tag?: string;\n  tagTone?: TagTone;\n  /** 标签右边的补充信息，例如时间 */\n  meta?: string;\n  selected?: boolean;\n  disabled?: boolean;\n  onPress?: () => void;\n  /** 只用来排布，例如 mx-4 */\n  className?: string;\n  testID?: string;\n};\n\n/** 图文卡片 PhotoCard：一条内容一张卡片，要读标题和说明再决定点不点。卡片之间空 12，不放进 ListGroup */\nexport function PhotoCard({\n  image,\n  title,\n  description,\n  tag,\n  tagTone = \"brand\",\n  meta,\n  selected = false,\n  disabled = false,\n  onPress,\n  className,\n  testID,\n}: PhotoCardProps) {\n  const rowActions = useRowActions();\n  const secondary = disabled ? \"text-ui-text-disabled\" : \"text-ui-text-secondary\";\n\n  const card = (pressed: boolean) => (\n    <View className=\"min-h-32 flex-row gap-3 rounded-ui-2xl bg-ui-bg-surface p-4 shadow-ui-sm\">\n      <PressLayer pressed={pressed} className=\"rounded-ui-2xl\" />\n      <Photo source={image} size={96} disabled={disabled} />\n      <View className=\"flex-1 justify-between gap-2\">\n        <View>\n          <Text\n            numberOfLines={1}\n            className={cx(\n              \"text-ui-lg font-semibold\",\n              disabled ? \"text-ui-text-disabled\" : \"text-ui-text-primary\",\n            )}\n          >\n            {title}\n          </Text>\n          {description !== undefined && (\n            <Text numberOfLines={2} className={cx(\"text-ui-sm\", secondary)}>\n              {description}\n            </Text>\n          )}\n        </View>\n        {(tag !== undefined || meta !== undefined) && (\n          // 没有标签时也占一样高，补充信息的位置不变\n          <View className=\"min-h-6 flex-row items-center gap-2\">\n            {tag !== undefined && (\n              <Tag\n                label={tag}\n                tone={tagTone}\n                className={cx(\"max-w-[50%]\", disabled && \"opacity-50\")}\n              />\n            )}\n            {meta !== undefined && (\n              <Text\n                numberOfLines={1}\n                className={cx(\n                  \"shrink text-ui-xs transition-colors duration-100\",\n                  // 按下时底色变深，文字也深一级才看得清\n                  disabled || pressed ? secondary : \"text-ui-text-tertiary\",\n                )}\n              >\n                {meta}\n              </Text>\n            )}\n          </View>\n        )}\n      </View>\n      {/* 选中的描边画在里面，内容不会跟着挪 */}\n      <View\n        pointerEvents=\"none\"\n        className={cx(\n          \"absolute inset-0 rounded-ui-2xl border-2 border-ui-border-selected transition-opacity duration-100\",\n          selected ? \"opacity-100\" : \"opacity-0\",\n        )}\n      />\n    </View>\n  );\n  const state = { disabled, selected };\n\n  if (!onPress) {\n    return (\n      <View\n        accessible\n        accessibilityState={state}\n        {...rowActions}\n        className={className}\n        testID={testID}\n      >\n        {card(false)}\n      </View>\n    );\n  }\n  return (\n    <Pressable\n      accessibilityRole=\"button\"\n      accessibilityState={state}\n      {...rowActions}\n      disabled={disabled}\n      onPress={onPress}\n      className={className}\n      testID={testID}\n    >\n      {({ pressed }) => card(pressed)}\n    </Pressable>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}

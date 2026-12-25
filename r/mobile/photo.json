@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "photo",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@ui-mobile/icons",
+    "@ui-mobile/lib"
+  ],
+  "files": [
+    {
+      "path": "ui/photo.tsx",
+      "type": "registry:ui",
+      "content": "import { Image, type ImageSourcePropType, View } from \"react-native\";\nimport { ImageIcon } from \"@/components/ui/icons\";\nimport { cx, useColor } from \"@/components/ui/lib\";\n\n/** 条目左边的方图，图文列表项和图文卡片共用。没有图片时显示占位 */\nexport function Photo({\n  source,\n  size,\n  disabled = false,\n}: {\n  source: ImageSourcePropType | null;\n  size: number;\n  disabled?: boolean;\n}) {\n  const color = useColor(\"text-tertiary\");\n  return (\n    <View\n      className={cx(\n        \"items-center justify-center overflow-hidden rounded-ui-lg bg-ui-bg-sunken\",\n        disabled && \"opacity-50\",\n      )}\n      style={{ width: size, height: size }}\n    >\n      {source ? (\n        <Image source={source} style={{ width: size, height: size }} />\n      ) : (\n        <ImageIcon size={24} color={color} />\n      )}\n    </View>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}

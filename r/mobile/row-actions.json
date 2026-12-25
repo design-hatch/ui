@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "row-actions",
+  "type": "registry:ui",
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/row-actions.tsx",
+      "type": "registry:ui",
+      "content": "import { createContext, type ReactNode, useContext } from \"react\";\nimport type { ViewProps } from \"react-native\";\n\nexport type RowAction = {\n  /** 同一行里不能重复。长按用 longpress，Android 读屏有专门的手势；其余的写文字就行 */\n  name: string;\n  label: string;\n  onPress: () => void;\n};\n\nconst Actions = createContext<readonly RowAction[]>([]);\n\n/** 左滑、长按这些手势，读屏时做不了。用它包住条目，等价的操作就会出现在条目的读屏操作里；几层会合在一起 */\nexport function RowActions({\n  actions,\n  children,\n}: {\n  actions: readonly RowAction[];\n  children: ReactNode;\n}) {\n  const outer = useContext(Actions);\n  return <Actions value={[...outer, ...actions]}>{children}</Actions>;\n}\n\n/** 条目用它接住外面的操作，展开写在读屏会念的那个元素上。自己写的条目要放进左滑操作、长按菜单时也要用 */\nexport function useRowActions(): Pick<ViewProps, \"accessibilityActions\" | \"onAccessibilityAction\"> {\n  const actions = useContext(Actions);\n  if (actions.length === 0) return {};\n  return {\n    accessibilityActions: actions.map(({ name, label }) => ({ name, label })),\n    onAccessibilityAction: ({ nativeEvent }) =>\n      actions.find(({ name }) => name === nativeEvent.actionName)?.onPress(),\n  };\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}

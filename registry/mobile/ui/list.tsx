@@ -3,6 +3,7 @@ import { Image, type ImageSourcePropType, Pressable, View } from "react-native";
 import { Badge } from "@/components/ui/badge";
 import { CheckIcon, ChevronRightIcon, ImageIcon } from "@/components/ui/icons";
 import { cx, type IconComponent, useColor } from "@/components/ui/lib";
+import { useRowActions } from "@/components/ui/row-actions";
 import { Text } from "@/components/ui/text";
 
 /** 分割线从文字开始：前面没有东西用 inset，图标用 inset-icon，头像和小图用 inset-avatar */
@@ -16,9 +17,23 @@ const INSETS: Record<DividerInset, string> = {
   "inset-image": "ml-[100px]",
 };
 
+export type DividerProps =
+  | { inset?: DividerInset; label?: undefined }
+  /** 线中间的文字，用于切换方式，例如“或” */
+  | { label: string; inset?: undefined };
+
 /** 分割线 Divider */
-export function Divider({ inset = "full" }: { inset?: DividerInset }) {
-  return <View className={cx("h-px bg-ui-border-default", INSETS[inset])} />;
+export function Divider({ inset = "full", label }: DividerProps) {
+  if (label === undefined) {
+    return <View className={cx("h-px bg-ui-border-default", INSETS[inset])} />;
+  }
+  return (
+    <View className="flex-row items-center gap-3">
+      <View className="h-px flex-1 bg-ui-border-default" />
+      <Text className="shrink text-center text-ui-sm text-ui-text-secondary">{label}</Text>
+      <View className="h-px flex-1 bg-ui-border-default" />
+    </View>
+  );
 }
 
 /** 列表分组 ListGroup：固定的几条合成一张白卡片，条目之间自动插分割线。会继续加载的列表不要用它 */
@@ -101,6 +116,7 @@ export function ListItem({
   );
   const chevronColor = useColor(disabled ? "text-disabled" : "text-tertiary");
   const checkColor = useColor("brand-text");
+  const rowActions = useRowActions();
   const hasUnread = unread === true || (typeof unread === "number" && unread > 0);
   const secondary = disabled ? "text-ui-text-disabled" : "text-ui-text-secondary";
 
@@ -191,7 +207,7 @@ export function ListItem({
   if (!onPress) {
     // 右侧放了开关这类控件时，标题和控件分开念，不然读屏操作不到控件；其余的整行合成一句
     return (
-      <View accessible={!trailing} accessibilityState={state} testID={testID}>
+      <View accessible={!trailing} accessibilityState={state} {...rowActions} testID={testID}>
         {row(false)}
       </View>
     );
@@ -200,6 +216,7 @@ export function ListItem({
     <Pressable
       accessibilityRole="button"
       accessibilityState={state}
+      {...rowActions}
       disabled={disabled}
       onPress={onPress}
       testID={testID}

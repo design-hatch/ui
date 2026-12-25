@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "photo-item",
+  "type": "registry:ui",
+  "title": "图文列表项 PhotoItem",
+  "categories": [
+    "列表"
+  ],
+  "registryDependencies": [
+    "@ui-mobile/icons",
+    "@ui-mobile/lib",
+    "@ui-mobile/photo",
+    "@ui-mobile/press-layer",
+    "@ui-mobile/row-actions",
+    "@ui-mobile/tag",
+    "@ui-mobile/text"
+  ],
+  "files": [
+    {
+      "path": "ui/photo-item.tsx",
+      "type": "registry:ui",
+      "content": "import { type ImageSourcePropType, Pressable, View } from \"react-native\";\nimport { CheckIcon } from \"@/components/ui/icons\";\nimport { cx, useColor } from \"@/components/ui/lib\";\nimport { Photo } from \"@/components/ui/photo\";\nimport { PressLayer } from \"@/components/ui/press-layer\";\nimport { useRowActions } from \"@/components/ui/row-actions\";\nimport { Tag, type TagTone } from \"@/components/ui/tag\";\nimport { Text } from \"@/components/ui/text\";\n\nexport type PhotoItemProps = {\n  /** 传 null 显示占位 */\n  image: ImageSourcePropType | null;\n  title: string;\n  /** 标题右边的状态标签，例如“名额少” */\n  tag?: string;\n  tagTone?: TagTone;\n  /** 只显示一行，写不下时改用图文卡片 */\n  description?: string;\n  /** 最下面的补充信息，例如时间 */\n  meta?: string;\n  selected?: boolean;\n  disabled?: boolean;\n  onPress?: () => void;\n  testID?: string;\n};\n\n/**\n * 图文列表项 PhotoItem：带一张方图的条目，用来快速扫过很多条。\n * 自己没有底色，要放进 FlatList 或 ListGroup，中间用 inset-image 的分割线\n */\nexport function PhotoItem({\n  image,\n  title,\n  tag,\n  tagTone = \"brand\",\n  description,\n  meta,\n  selected = false,\n  disabled = false,\n  onPress,\n  testID,\n}: PhotoItemProps) {\n  const checkColor = useColor(\"brand-text\");\n  const rowActions = useRowActions();\n  const secondary = disabled ? \"text-ui-text-disabled\" : \"text-ui-text-secondary\";\n\n  const row = (pressed: boolean) => (\n    <View className=\"min-h-26 flex-row items-center gap-3 p-4\">\n      <PressLayer pressed={pressed} />\n      <Photo source={image} size={72} disabled={disabled} />\n      <View className=\"flex-1 gap-1\">\n        <View className=\"flex-row items-center gap-2\">\n          <Text\n            numberOfLines={1}\n            className={cx(\n              \"flex-1 text-ui-lg font-semibold\",\n              disabled ? \"text-ui-text-disabled\" : \"text-ui-text-primary\",\n            )}\n          >\n            {title}\n          </Text>\n          {tag !== undefined && (\n            <Tag\n              label={tag}\n              tone={tagTone}\n              className={cx(\"max-w-[50%]\", disabled && \"opacity-50\")}\n            />\n          )}\n        </View>\n        {description !== undefined && (\n          <Text numberOfLines={1} className={cx(\"text-ui-sm\", secondary)}>\n            {description}\n          </Text>\n        )}\n        {meta !== undefined && (\n          <Text\n            numberOfLines={1}\n            className={cx(\n              \"text-ui-xs transition-colors duration-100\",\n              // 按下时底色变深，文字也深一级才看得清\n              disabled || pressed ? secondary : \"text-ui-text-tertiary\",\n            )}\n          >\n            {meta}\n          </Text>\n        )}\n      </View>\n      {selected && <CheckIcon size={20} color={checkColor} />}\n    </View>\n  );\n  const state = { disabled, selected };\n\n  if (!onPress) {\n    return (\n      <View accessible accessibilityState={state} {...rowActions} testID={testID}>\n        {row(false)}\n      </View>\n    );\n  }\n  return (\n    <Pressable\n      accessibilityRole=\"button\"\n      accessibilityState={state}\n      {...rowActions}\n      disabled={disabled}\n      onPress={onPress}\n      testID={testID}\n    >\n      {({ pressed }) => row(pressed)}\n    </Pressable>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}
