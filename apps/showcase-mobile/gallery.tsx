@@ -65,7 +65,7 @@ export function Gallery() {
   const [email, setEmail] = useState("");
   const [open, setOpen] = useState<OpenDialog>(null);
   const [name, setName] = useState("会议记录");
-  const [choice, setChoice] = useState("标准");
+  const [choice, setChoice] = useState("最新");
   const [state, setState] = useState(0);
   const close = () => setOpen(null);
   const current = STATES[state % STATES.length]!;
@@ -108,8 +108,8 @@ export function Gallery() {
       </Section>
 
       <Section title="列表">
-        <ListGroup title="文字大小" footer="只影响这台设备。">
-          {["标准", "大"].map((item) => (
+        <ListGroup title="排序方式" footer="只影响这台设备。">
+          {["最新", "最早"].map((item) => (
             <ListItem
               key={item}
               title={item}

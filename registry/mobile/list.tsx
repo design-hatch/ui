@@ -1,7 +1,7 @@
 import { Children, Fragment, isValidElement, type ReactNode } from "react";
 import { Image, type ImageSourcePropType, Pressable, View } from "react-native";
 import { CheckIcon, ChevronRightIcon, ImageIcon } from "@/components/ui/icons";
-import { cx, type IconComponent, useColor, useTextSize } from "@/components/ui/lib";
+import { cx, type IconComponent, useColor } from "@/components/ui/lib";
 import { Text } from "@/components/ui/text";
 
 /** 分割线从文字开始：前面没有东西用 inset，图标用 inset-icon，头像和小图用 inset-avatar */
@@ -95,21 +95,16 @@ export function ListItem({
   trailing,
   testID,
 }: ListItemProps) {
-  const { huge, enlarged } = useTextSize();
   const iconColor = useColor(
     disabled ? "text-disabled" : selected ? "brand-text" : "text-secondary",
   );
   const chevronColor = useColor(disabled ? "text-disabled" : "text-tertiary");
   const checkColor = useColor("brand-text");
-  const lines = enlarged ? undefined : 1;
   const hasUnread = unread === true || (typeof unread === "number" && unread > 0);
   const secondary = disabled ? "text-ui-text-disabled" : "text-ui-text-secondary";
 
   const valueText = value !== undefined && !selected && (
-    <Text
-      numberOfLines={lines}
-      className={cx("text-ui-md", !huge && "max-w-[50%] shrink", secondary)}
-    >
+    <Text numberOfLines={1} className={cx("max-w-[50%] shrink text-ui-md", secondary)}>
       {value}
     </Text>
   );
@@ -139,7 +134,6 @@ export function ListItem({
               )}
             >
               <Text
-                allowFontScaling={false}
                 className={cx(
                   "text-ui-md font-semibold",
                   disabled ? "text-ui-text-disabled" : "text-ui-brand-text",
@@ -165,7 +159,7 @@ export function ListItem({
           )}
           <View className="flex-1 gap-0.5">
             <Text
-              numberOfLines={lines}
+              numberOfLines={1}
               className={cx(
                 "text-ui-lg",
                 hasUnread && "font-semibold",
@@ -175,13 +169,12 @@ export function ListItem({
               {title}
             </Text>
             {description !== undefined && (
-              <Text numberOfLines={lines} className={cx("text-ui-sm", secondary)}>
+              <Text numberOfLines={1} className={cx("text-ui-sm", secondary)}>
                 {description}
               </Text>
             )}
-            {huge && valueText}
           </View>
-          {!huge && valueText}
+          {valueText}
           {hasUnread &&
             (unread === true ? (
               <View
@@ -192,8 +185,6 @@ export function ListItem({
               <View className="min-h-[18px] min-w-[18px] items-center justify-center rounded-ui-full bg-ui-error-solid px-1.5">
                 <Text
                   accessibilityLabel={`${unread} 条未读`}
-                  // 徽标只放大到系统常用字号的最大一档
-                  maxFontSizeMultiplier={1.35}
                   className="text-ui-2xs font-semibold text-ui-error-on-solid"
                 >
                   {Number(unread) > 99 ? "99+" : unread}

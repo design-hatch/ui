@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, View } from "react-native";
 import { Button } from "@/components/ui/button";
-import { cx, useTextSize } from "@/components/ui/lib";
+import { cx } from "@/components/ui/lib";
 import { Text } from "@/components/ui/text";
 
 type DialogAction = {
@@ -43,9 +43,6 @@ export function Dialog({
   children,
   testID,
 }: DialogProps) {
-  const { huge } = useTextSize();
-  // 文字特大时并排放不下，改成上下排
-  const vertical = stacked || huge;
   const busy = primary.loading === true;
 
   const primaryButton = (
@@ -56,7 +53,7 @@ export function Dialog({
       variant={danger ? "danger-solid" : "primary"}
       status={busy ? "loading" : "idle"}
       disabled={primary.disabled}
-      className={vertical ? undefined : "flex-1"}
+      className={stacked ? undefined : "flex-1"}
       testID={testID && `${testID}-primary`}
     />
   );
@@ -65,9 +62,9 @@ export function Dialog({
       key="secondary"
       label={secondary.label}
       onPress={secondary.onPress}
-      variant={vertical ? "ghost" : "secondary"}
+      variant={stacked ? "ghost" : "secondary"}
       disabled={secondary.disabled || busy}
-      className={vertical ? undefined : "flex-1"}
+      className={stacked ? undefined : "flex-1"}
       testID={testID && `${testID}-secondary`}
     />
   );
@@ -118,8 +115,8 @@ export function Dialog({
                 )}
                 {children}
               </View>
-              <View className={cx(vertical ? "gap-2" : "flex-row gap-3")}>
-                {vertical ? [primaryButton, secondaryButton] : [secondaryButton, primaryButton]}
+              <View className={cx(stacked ? "gap-2" : "flex-row gap-3")}>
+                {stacked ? [primaryButton, secondaryButton] : [secondaryButton, primaryButton]}
               </View>
             </ScrollView>
           </View>

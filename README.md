@@ -27,14 +27,15 @@ scripts/               生成清单、在本机试装
 | 整页状态 PageState                                  | `page-state.tsx`                 | 完成                           |
 | 状态图标 StatusIcon、加载图标 Spinner               | `status-icon.tsx`、`spinner.tsx` | 完成                           |
 
-还没做：图标跟着系统字号放大。已在 iOS 和 Android 模拟器上检查过，还没有用真机检查。
+已在 iOS 和 Android 模拟器上检查过，还没有用真机检查。
 
 ## 约定
 
 - 组件、变体和状态的英文名与设计稿一致。
 - 颜色、圆角、字号、影子只用主题里的类名，不写死数值。类名都带 `ui-` 前缀，例如 `color-brand-solid` 对应 `bg-ui-brand-solid`、`radius-xl` 对应 `rounded-ui-xl`，这样装进已有项目时不会和它的主题重名。间距和字重直接用 Tailwind 自带的，数值相同。
 - 不能写类名的地方（SVG、占位文字）用 `useColor("brand-text")` 取色。
-- 高度写成最小高度，字号放大时跟着长高；特大字号的排法见 workspace 的 `platforms/mobile/README.md`。
+- 字号固定，不跟随系统的字号设置：文字和输入框都从 `text.tsx` 引入，在那里统一关掉缩放。
+- 高度写成最小高度，文字换行时跟着长高。
 - 传进组件的 `className` 只用来排布，例如 `flex-1`。
 - 组件的依赖只有 `nativewind` 和 `react-native-svg`。要加新的，先在 `scripts/build-registry.mjs` 登记。
 
@@ -71,7 +72,7 @@ pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOM
 
 3. 在全局 CSS 的最后引入 `ui-theme.css`，并把 `:root` 的 `font-size` 设为 16px。
 4. 换肤：另建一个 CSS，覆盖 `--ui-palette-brand-50` 到 `--ui-palette-brand-950`，写在主题之后。对比度要求见 workspace 的 `foundations/README.md`。
-5. 项目有自己的 `Text`、`TextInput` 时，把装好的 `text.tsx` 改成转发。
+5. 项目有自己的 `Text`、`TextInput` 时，把装好的 `text.tsx` 改成转发，并保留 `allowFontScaling={false}`。
 
 装好的源码归项目所有。以后要更新，加 `--overwrite` 重新安装，再用 git 核对差异；`text.tsx` 这类改过的文件会被覆盖，要还原回来。
 
