@@ -38,6 +38,8 @@ export default {
     "segmented-control": { title: "分段控件 SegmentedControl", categories: ["表单"] },
     rating: { title: "评分 Rating、评分展示 RatingSummary", categories: ["表单"] },
     "select-field": { title: "选择框 SelectField", categories: ["表单"] },
+    picker: { title: "选择器 Picker", categories: ["表单"] },
+    calendar: { title: "日历 Calendar", categories: ["表单"] },
     "quick-date": { title: "快选日期 QuickDate", categories: ["表单"] },
     "top-bar": { title: "顶部栏 TopBar", categories: ["导航"] },
     "tab-bar": { title: "底部标签栏 TabBar", categories: ["导航"] },
