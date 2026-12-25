@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "switch",
+  "type": "registry:ui",
+  "title": "开关 Switch",
+  "categories": [
+    "表单"
+  ],
+  "registryDependencies": [
+    "@ui-mobile/lib",
+    "@ui-mobile/motion",
+    "@ui-mobile/press-layer",
+    "@ui-mobile/spinner"
+  ],
+  "files": [
+    {
+      "path": "ui/switch.tsx",
+      "type": "registry:ui",
+      "content": "import { useEffect } from \"react\";\nimport { Pressable, View } from \"react-native\";\nimport Animated, { useAnimatedStyle, useSharedValue } from \"react-native-reanimated\";\nimport { cx, useColor } from \"@/components/ui/lib\";\nimport { move } from \"@/components/ui/motion\";\nimport { PressLayer } from \"@/components/ui/press-layer\";\nimport { Spinner } from \"@/components/ui/spinner\";\n\n/** 圆钮从关到开走多远：宽 52，左右各留 4，圆钮 24 */\nconst TRAVEL = 20;\n\nexport type SwitchProps = {\n  value: boolean;\n  onValueChange?: (value: boolean) => void;\n  /** 读屏念的名称，说清开关的是什么，例如“消息通知” */\n  label: string;\n  /** 正在等结果，这时不能点。圆钮停在 value 的位置 */\n  loading?: boolean;\n  disabled?: boolean;\n  /** 只用来排布，例如 self-center */\n  className?: string;\n  testID?: string;\n};\n\n/** 开关 Switch：切换后立即生效，不需要再点保存 */\nexport function Switch({\n  value,\n  onValueChange,\n  label,\n  loading = false,\n  disabled = false,\n  className,\n  testID,\n}: SwitchProps) {\n  const spinnerColor = useColor(value ? \"brand-solid\" : \"control-off\");\n  const inactive = disabled || loading;\n  const offset = useSharedValue(value ? TRAVEL : 0);\n  useEffect(() => {\n    offset.set(move(value ? TRAVEL : 0));\n  }, [value, offset]);\n  const slide = useAnimatedStyle(() => ({ transform: [{ translateX: offset.get() }] }));\n\n  return (\n    <Pressable\n      accessibilityRole=\"switch\"\n      accessibilityLabel={label}\n      accessibilityState={{ checked: value, disabled: inactive, busy: loading }}\n      disabled={inactive}\n      // 高 32，点按区域扩大到 48\n      hitSlop={{ top: 8, bottom: 8 }}\n      onPress={() => onValueChange?.(!value)}\n      testID={testID}\n      className={cx(\"h-8 w-[52px]\", className)}\n    >\n      {({ pressed }) => (\n        <View\n          className={cx(\n            \"flex-1 justify-center rounded-ui-full px-1 transition-colors duration-100\",\n            disabled\n              ? value\n                ? \"bg-ui-brand-muted\"\n                : \"bg-ui-bg-disabled\"\n              : value\n                ? pressed\n                  ? \"bg-ui-brand-solid-pressed\"\n                  : \"bg-ui-brand-solid\"\n                : \"bg-ui-control-off\",\n          )}\n        >\n          <PressLayer pressed={pressed && !value} className=\"rounded-ui-full\" />\n          <Animated.View style={[{ width: 24 }, slide]}>\n            <View className=\"h-6 w-6 items-center justify-center rounded-ui-full bg-ui-control-knob shadow-ui-sm\">\n              {loading && !disabled && <Spinner size={16} color={spinnerColor} />}\n            </View>\n          </Animated.View>\n        </View>\n      )}\n    </Pressable>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}

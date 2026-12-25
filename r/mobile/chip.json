@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chip",
+  "type": "registry:ui",
+  "title": "筛选标签 Chip",
+  "categories": [
+    "展示"
+  ],
+  "registryDependencies": [
+    "@ui-mobile/icons",
+    "@ui-mobile/lib",
+    "@ui-mobile/press-layer",
+    "@ui-mobile/text"
+  ],
+  "files": [
+    {
+      "path": "ui/chip.tsx",
+      "type": "registry:ui",
+      "content": "import { Platform, Pressable, View } from \"react-native\";\nimport { CheckIcon, CloseIcon, CollapseIcon, ExpandIcon } from \"@/components/ui/icons\";\nimport { cx, type IconComponent, useColor } from \"@/components/ui/lib\";\nimport { PressLayer } from \"@/components/ui/press-layer\";\nimport { Text } from \"@/components/ui/text\";\n\nexport type ChipProps = {\n  label: string;\n  onPress?: () => void;\n  selected?: boolean;\n  /** 点了会打开下拉的才传：右侧显示箭头，true 是展开中 */\n  expanded?: boolean;\n  /** 点了会移除的才传：右侧显示叉 */\n  removable?: boolean;\n  /** 前面的图标，一直显示。不传时，选中后显示勾 */\n  icon?: IconComponent;\n  disabled?: boolean;\n  /** 放在白色面板里：改用凹陷底色，不加影子 */\n  sunken?: boolean;\n  /** 只用来排布，例如 self-center */\n  className?: string;\n  testID?: string;\n};\n\n/** 筛选标签 Chip：点击切换选中，可以同时选多个。只标注状态、不能点击的用标签 */\nexport function Chip({\n  label,\n  onPress,\n  selected = false,\n  expanded,\n  removable = false,\n  icon,\n  disabled = false,\n  sunken = false,\n  className,\n  testID,\n}: ChipProps) {\n  // iOS 上用 expanded 会念成英文，自己写中文\n  const ios = Platform.OS === \"ios\";\n  const highlighted = !disabled && (selected || expanded === true);\n  const iconColor = useColor(\n    disabled ? \"text-disabled\" : highlighted ? \"brand-text\" : \"text-primary\",\n  );\n  const LeadingIcon = icon ?? (selected && !expanded ? CheckIcon : undefined);\n  const TrailingIcon =\n    expanded !== undefined ? (expanded ? CollapseIcon : ExpandIcon) : removable && CloseIcon;\n\n  return (\n    // 外面套一层：容器把这一层拉宽、拉高时，里面的标签还是自己的大小；放不下时文字末尾变省略号\n    <View className={cx(\"flex-row items-start\", className)}>\n      <Pressable\n        accessibilityRole=\"button\"\n        accessibilityLabel={removable ? `移除${label}` : undefined}\n        accessibilityState={{ disabled, selected, expanded: ios ? undefined : expanded }}\n        accessibilityValue={\n          ios && expanded !== undefined ? { text: expanded ? \"已展开\" : \"已收起\" } : undefined\n        }\n        disabled={disabled}\n        // 高 36，点按区域扩大到 48\n        hitSlop={{ top: 6, bottom: 6 }}\n        onPress={onPress}\n        testID={testID}\n        className=\"shrink\"\n      >\n        {({ pressed }) => (\n          <View\n            className={cx(\n              \"min-h-9 flex-row items-center gap-1 rounded-ui-full px-3 transition-colors duration-100\",\n              disabled\n                ? \"bg-ui-bg-disabled\"\n                : highlighted\n                  ? \"bg-ui-brand-muted\"\n                  : sunken\n                    ? \"bg-ui-bg-sunken\"\n                    : \"bg-ui-bg-surface shadow-ui-sm\",\n            )}\n          >\n            <PressLayer pressed={pressed} className=\"rounded-ui-full\" />\n            {LeadingIcon && <LeadingIcon size={16} color={iconColor} />}\n            <Text\n              numberOfLines={1}\n              className={cx(\n                \"shrink text-ui-md\",\n                highlighted && \"font-medium\",\n                disabled\n                  ? \"text-ui-text-disabled\"\n                  : highlighted\n                    ? \"text-ui-brand-text\"\n                    : \"text-ui-text-primary\",\n              )}\n            >\n              {label}\n            </Text>\n            {TrailingIcon && <TrailingIcon size={16} color={iconColor} />}\n          </View>\n        )}\n      </Pressable>\n    </View>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}

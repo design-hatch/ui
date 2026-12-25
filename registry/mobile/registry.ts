@@ -31,7 +31,14 @@ export default {
     "password-field": { title: "密码框 PasswordField", categories: ["表单"] },
     "otp-field": { title: "验证码 OtpField", categories: ["表单"] },
     stepper: { title: "数字步进器 Stepper", categories: ["表单"] },
+    checkbox: { title: "复选 Checkbox", categories: ["表单"] },
+    radio: { title: "单选 Radio", categories: ["表单"] },
+    switch: { title: "开关 Switch", categories: ["表单"] },
+    slider: { title: "滑块 Slider", categories: ["表单"] },
+    "segmented-control": { title: "分段控件 SegmentedControl", categories: ["表单"] },
+    rating: { title: "评分 Rating、评分展示 RatingSummary", categories: ["表单"] },
     "select-field": { title: "选择框 SelectField", categories: ["表单"] },
+    "quick-date": { title: "快选日期 QuickDate", categories: ["表单"] },
     list: {
       title: "列表项 ListItem、列表分组 ListGroup、分割线 Divider",
       // 分割线在设计稿里放在“基础”页
@@ -39,6 +46,7 @@ export default {
     },
     avatar: { title: "头像 Avatar、头像组 AvatarGroup", categories: ["展示"] },
     tag: { title: "标签 Tag", categories: ["展示"] },
+    chip: { title: "筛选标签 Chip", categories: ["展示"] },
     badge: { title: "徽标 Badge", categories: ["展示"] },
     "bottom-sheet": { title: "底部弹层 BottomSheet", categories: ["反馈"] },
     dialog: { title: "对话框 Dialog", categories: ["反馈"] },
