@@ -53,6 +53,7 @@ export default {
     "swipe-action": { title: "左滑操作 SwipeAction", categories: ["列表"] },
     "context-menu": { title: "长按菜单 ContextMenu", categories: ["列表"] },
     "index-bar": { title: "索引条 IndexBar", categories: ["列表"] },
+    "filter-dropdown": { title: "下拉筛选 FilterDropdown", categories: ["列表"] },
     avatar: { title: "头像 Avatar、头像组 AvatarGroup", categories: ["展示"] },
     tag: { title: "标签 Tag", categories: ["展示"] },
     chip: { title: "筛选标签 Chip", categories: ["展示"] },
