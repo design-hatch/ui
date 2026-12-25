@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Modal, Platform, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { cx } from "@/components/ui/lib";
+import { Overlay } from "@/components/ui/overlay";
+import { PopIn } from "@/components/ui/pop-in";
 import { Text } from "@/components/ui/text";
 
 type DialogAction = {
@@ -30,7 +32,10 @@ export type DialogProps = {
   testID?: string;
 };
 
-/** 对话框 Dialog：点遮罩不关闭 */
+/**
+ * 对话框 Dialog：点遮罩不关闭。
+ * 要叠在一个开着的弹层上面，就写在那个弹层里面；写在外面的话，iOS 上不会出现
+ */
 export function Dialog({
   visible,
   title,
@@ -70,58 +75,51 @@ export function Dialog({
   );
 
   return (
-    <Modal
+    <Overlay
       visible={visible}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      navigationBarTranslucent
-      onRequestClose={() => {
-        if (busy) return;
-        (onRequestClose ?? secondary?.onPress)?.();
-      }}
+      onBack={busy ? undefined : (onRequestClose ?? secondary?.onPress)}
+      avoidKeyboard
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        style={{ flex: 1 }}
-      >
-        <View className="absolute inset-0 bg-ui-bg-overlay" />
-        <View className="flex-1 items-center justify-center px-4 py-12" testID={testID}>
-          <View
-            accessibilityViewIsModal
-            className="max-h-full w-full max-w-[311px] rounded-ui-3xl bg-ui-bg-raised shadow-ui-lg"
-          >
-            <ScrollView
-              bounces={false}
-              keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={false}
-              style={{ flexGrow: 0 }}
-              contentContainerStyle={{
-                paddingTop: 24,
-                paddingHorizontal: 20,
-                paddingBottom: 20,
-                gap: 20,
-              }}
-            >
-              <View className={children ? "gap-4" : "gap-2"}>
-                <Text
-                  accessibilityRole="header"
-                  className="text-center text-ui-xl font-semibold text-ui-text-primary"
-                >
-                  {title}
-                </Text>
-                {message && (
-                  <Text className="text-center text-ui-md text-ui-text-secondary">{message}</Text>
-                )}
-                {children}
-              </View>
-              <View className={cx(stacked ? "gap-2" : "flex-row gap-3")}>
-                {stacked ? [primaryButton, secondaryButton] : [secondaryButton, primaryButton]}
-              </View>
-            </ScrollView>
-          </View>
+      {(progress) => (
+        <View
+          pointerEvents="box-none"
+          className="flex-1 items-center justify-center px-4 py-12"
+          testID={testID}
+        >
+          <PopIn progress={progress} style={{ width: "100%", maxWidth: 311, maxHeight: "100%" }}>
+            <View className="shrink rounded-ui-3xl bg-ui-bg-raised shadow-ui-lg">
+              <ScrollView
+                bounces={false}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                style={{ flexGrow: 0 }}
+                contentContainerStyle={{
+                  paddingTop: 24,
+                  paddingHorizontal: 20,
+                  paddingBottom: 20,
+                  gap: 20,
+                }}
+              >
+                <View className={children ? "gap-4" : "gap-2"}>
+                  <Text
+                    accessibilityRole="header"
+                    className="text-center text-ui-xl font-semibold text-ui-text-primary"
+                  >
+                    {title}
+                  </Text>
+                  {message && (
+                    <Text className="text-center text-ui-md text-ui-text-secondary">{message}</Text>
+                  )}
+                  {children}
+                </View>
+                <View className={cx(stacked ? "gap-2" : "flex-row gap-3")}>
+                  {stacked ? [primaryButton, secondaryButton] : [secondaryButton, primaryButton]}
+                </View>
+              </ScrollView>
+            </View>
+          </PopIn>
         </View>
-      </KeyboardAvoidingView>
-    </Modal>
+      )}
+    </Overlay>
   );
 }

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "overlay-queue",
+  "type": "registry:ui",
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/overlay-queue.ts",
+      "type": "registry:ui",
+      "content": "// iOS 上一个弹窗还没撤掉时，另一个弹不出来，之后也不会补上。\n// 所以新的浮层先等正在离开的撤完。开着的不用等：弹层里面可以再开对话框。\n\n/** 正在离开的浮层，每个浮层用自己的 key 代表 */\nconst leaving = new Set<object>();\nconst waiting = new Set<() => void>();\n\n/** 没有正在离开的就马上执行，有就等它们都撤完。返回的函数用来取消等待 */\nexport function whenClear(run: () => void): () => void {\n  if (leaving.size === 0) run();\n  else waiting.add(run);\n  return () => {\n    waiting.delete(run);\n  };\n}\n\n/** 开始离开。撤完以后一定要调用 finishLeaving，不然后面的都出不来 */\nexport function startLeaving(key: object) {\n  leaving.add(key);\n}\n\n/** 离开到一半又打开了。正在等的继续等，到它下次撤完 */\nexport function cancelLeaving(key: object) {\n  leaving.delete(key);\n}\n\n/** 已经撤完。重复调用没有影响 */\nexport function finishLeaving(key: object) {\n  if (!leaving.delete(key) || leaving.size > 0) return;\n  const runs = [...waiting];\n  waiting.clear();\n  for (const run of runs) run();\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}

@@ -1,20 +1,12 @@
-import { type ReactNode, useEffect, useRef } from "react";
-import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
-import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
-import Animated, {
-  type SharedValue,
-  useAnimatedStyle,
-  useSharedValue,
-} from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { scheduleOnRN } from "react-native-worklets";
+import type { ReactNode } from "react";
+import { Pressable, ScrollView, View } from "react-native";
+import { GestureDetector } from "react-native-gesture-handler";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { CloseIcon } from "@/components/ui/icons";
 import { cx } from "@/components/ui/lib";
-import { move } from "@/components/ui/motion";
-import { Overlay } from "@/components/ui/overlay";
 import { PressLayer } from "@/components/ui/press-layer";
+import { Sheet } from "@/components/ui/sheet";
 import { Text } from "@/components/ui/text";
 
 type SheetAction = {
@@ -43,18 +35,9 @@ export type BottomSheetProps = {
 };
 
 /** 底部弹层 BottomSheet：放补充内容或少量选项。内容超过屏幕九成高时改用新页面 */
-export function BottomSheet({ visible, onClose, ...panel }: BottomSheetProps) {
-  return (
-    <Overlay visible={visible} onDismiss={onClose} speed="slow" avoidKeyboard>
-      {(progress) => <Panel {...panel} visible={visible} onClose={onClose} progress={progress} />}
-    </Overlay>
-  );
-}
-
-function Panel({
+export function BottomSheet({
   visible,
   onClose,
-  progress,
   title,
   action,
   primary,
@@ -63,51 +46,13 @@ function Panel({
   scrollable = true,
   children,
   testID,
-}: BottomSheetProps & { progress: SharedValue<number> }) {
-  const insets = useSafeAreaInsets();
-  const { height: screen } = useWindowDimensions();
-  // 量出高度之前当作一整屏，先停在屏幕外面
-  const height = useSharedValue(screen);
-  const drag = useSharedValue(0);
-  const latest = useRef(visible);
-  useEffect(() => {
-    latest.current = visible;
-  }, [visible]);
-
-  const release = () => {
-    onClose();
-    // 使用方可能先问一句“要离开吗”而没有关掉，这时回到原位
-    requestAnimationFrame(() => {
-      if (latest.current) drag.set(move(0));
-    });
-  };
-  const pan = usePanGesture({
-    activeOffsetY: [-10, 10],
-    onUpdate: (event) => {
-      "worklet";
-      drag.set(Math.max(0, event.translationY));
-    },
-    onDeactivate: (event) => {
-      "worklet";
-      const far = event.translationY > height.get() / 3 || event.velocityY > 800;
-      if (far && event.translationY > 0) scheduleOnRN(release);
-      else drag.set(move(0));
-    },
-  });
-  const slide = useAnimatedStyle(() => ({
-    transform: [{ translateY: (1 - progress.get()) * height.get() + drag.get() }],
-  }));
-
+}: BottomSheetProps) {
   const body = padded ? <View className="gap-4 px-4 pb-4 pt-2">{children}</View> : children;
 
   return (
-    <View pointerEvents="box-none" className="flex-1 justify-end">
-      <Animated.View
-        onLayout={(event) => height.set(event.nativeEvent.layout.height)}
-        style={[{ maxHeight: screen * 0.9 }, slide]}
-        testID={testID}
-      >
-        <View className="shrink overflow-hidden rounded-t-ui-3xl bg-ui-bg-raised">
+    <Sheet visible={visible} onClose={onClose} avoidKeyboard testID={testID}>
+      {(pan) => (
+        <>
           <GestureDetector gesture={pan}>
             <View collapsable={false}>
               <View className="h-5 items-center justify-center">
@@ -161,10 +106,9 @@ function Panel({
               )}
             </View>
           )}
-          <View style={{ height: insets.bottom }} />
-        </View>
-      </Animated.View>
-    </View>
+        </>
+      )}
+    </Sheet>
   );
 }
 
