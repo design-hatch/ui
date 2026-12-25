@@ -91,6 +91,9 @@ export default {
     "permission-sheet": { title: "权限说明 PermissionSheet", categories: ["场景"] },
     "permission-notice": { title: "权限提示条 PermissionNotice", categories: ["场景"] },
     "permission-item": { title: "权限项 PermissionItem", categories: ["场景"] },
+    "message-bubble": { title: "消息气泡 MessageBubble", categories: ["场景"] },
+    "message-input": { title: "消息输入栏 MessageInput", categories: ["场景"] },
+    "chat-notice": { title: "会话提示 ChatNotice", categories: ["场景"] },
   },
   theme: {
     platform: "native",
