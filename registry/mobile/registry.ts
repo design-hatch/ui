@@ -88,6 +88,8 @@ export default {
     skeleton: { title: "骨架屏 Skeleton", categories: ["反馈"] },
     "status-icon": { title: "状态图标 StatusIcon", categories: ["反馈"] },
     "page-state": { title: "整页状态 PageState", categories: ["反馈"] },
+    "scan-frame": { title: "扫码框 ScanFrame", categories: ["场景"] },
+    "scan-tool": { title: "扫码工具 ScanTool", categories: ["场景"] },
   },
   theme: {
     platform: "native",
