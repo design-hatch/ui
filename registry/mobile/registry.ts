@@ -39,6 +39,7 @@ export default {
     rating: { title: "评分 Rating、评分展示 RatingSummary", categories: ["表单"] },
     "select-field": { title: "选择框 SelectField", categories: ["表单"] },
     "quick-date": { title: "快选日期 QuickDate", categories: ["表单"] },
+    "page-indicator": { title: "分页指示器 PageIndicator", categories: ["导航"] },
     list: {
       title: "列表项 ListItem、列表分组 ListGroup、分割线 Divider",
       // 分割线在设计稿里放在“基础”页
@@ -48,6 +49,9 @@ export default {
     tag: { title: "标签 Tag", categories: ["展示"] },
     chip: { title: "筛选标签 Chip", categories: ["展示"] },
     badge: { title: "徽标 Badge", categories: ["展示"] },
+    image: { title: "图片 Image", categories: ["展示"] },
+    card: { title: "卡片 Card", categories: ["展示"] },
+    carousel: { title: "轮播 Carousel", categories: ["展示"] },
     // 顺序同设计稿的“反馈”页
     toast: { title: "轻提示 Toast", categories: ["反馈"] },
     banner: { title: "横幅 Banner", categories: ["反馈"] },
