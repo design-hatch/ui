@@ -90,6 +90,7 @@ export function MessageBubbleDemo() {
             grouped
             name="小林"
             text="很长的消息会换行，气泡最宽是屏幕的四分之三，超过一行时左边对齐。"
+            menu={MENU}
           />
         </View>
         <MessageBubble side="other" name="小林" avatar={SAMPLE_IMAGE} type="typing" />

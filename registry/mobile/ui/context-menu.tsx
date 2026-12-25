@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
+import { Keyboard, Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { GestureDetector, useLongPressGesture } from "react-native-gesture-handler";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -28,15 +28,16 @@ const MARGIN = 16;
 
 type Box = { x: number; y: number; width: number; height: number };
 type Screen = { width: number; height: number; top: number; bottom: number };
+type Align = "left" | "right";
 
 /** 优先放在条目下方，放不下改到上方；上下都放不下就贴着安全区的底边，盖住一部分条目 */
-function place(target: Box, height: number, screen: Screen) {
+function place(target: Box, height: number, screen: Screen, align?: Align) {
   const below = target.y + target.height + GAP;
   const above = target.y - GAP - height;
   const lowest = screen.height - screen.bottom - height;
   const top = below <= lowest ? below : above >= screen.top ? above : Math.max(screen.top, lowest);
-  // 条目靠右时（例如自己发的消息）和它的右边对齐
-  const right = target.x + target.width / 2 > screen.width / 2 + 1;
+  // 没指定时看条目的中间在屏幕哪一半，靠右的和它的右边对齐
+  const right = align ? align === "right" : target.x + target.width / 2 > screen.width / 2 + 1;
   const left = right ? target.x + target.width - WIDTH : target.x;
   return { top, left: Math.min(screen.width - MARGIN - WIDTH, Math.max(MARGIN, left)) };
 }
@@ -56,6 +57,8 @@ export type ContextMenuProps = {
   groups: readonly (readonly ContextMenuItemProps[])[];
   /** 条目自己有底色和圆角时关掉，例如图文卡片、消息气泡。默认给亮起的条目补上白底、圆角和影子 */
   framed?: boolean;
+  /** 菜单和条目的哪一边对齐。默认看条目在屏幕哪一半；对方的消息很长时会算成靠右，要指定 */
+  align?: Align;
   /** 例如正在批量选择 */
   disabled?: boolean;
   /** 长按的条目。自己写的条目要用 useRowActions，读屏才打得开菜单 */
@@ -69,6 +72,7 @@ export type ContextMenuProps = {
 export function ContextMenu({
   groups,
   framed = true,
+  align,
   disabled = false,
   children,
   className,
@@ -82,10 +86,21 @@ export function ContextMenu({
 
   const open = () => {
     closeOpenRow();
-    ref.current?.measureInWindow((x, y, width, height) => {
-      setTarget({ x, y, width, height });
-      setVisible(true);
+    const show = () =>
+      ref.current?.measureInWindow((x, y, width, height) => {
+        setTarget({ x, y, width, height });
+        setVisible(true);
+      });
+    if (!Keyboard.isVisible()) {
+      show();
+      return;
+    }
+    // 弹窗一出来系统就会收起键盘，聊天页的列表跟着下移，亮起的条目和原来那条就对不上。先收键盘，停稳了再量
+    const hidden = Keyboard.addListener("keyboardDidHide", () => {
+      hidden.remove();
+      requestAnimationFrame(show);
     });
+    Keyboard.dismiss();
   };
   const press = useLongPressGesture({
     enabled: !disabled,
@@ -114,6 +129,7 @@ export function ContextMenu({
               groups={groups}
               item={children}
               framed={framed}
+              align={align}
               target={target}
               progress={progress}
               chosen={chosen}
@@ -130,6 +146,7 @@ function Menu({
   groups,
   item,
   framed,
+  align,
   target,
   progress,
   chosen,
@@ -138,6 +155,7 @@ function Menu({
   groups: ContextMenuProps["groups"];
   item: ReactNode;
   framed: boolean;
+  align?: Align;
   target: Box;
   progress: SharedValue<number>;
   chosen: RefObject<(() => void) | null>;
@@ -151,7 +169,8 @@ function Menu({
   const x = framed ? Math.max(MARGIN, target.x) : target.x;
   const right = target.x + target.width;
   const lit = { ...target, x, width: (framed ? Math.min(width - MARGIN, right) : right) - x };
-  const spot = place(lit, size, { width, height, top: insets.top, bottom: insets.bottom });
+  const screen = { width, height, top: insets.top, bottom: insets.bottom };
+  const spot = place(lit, size, screen, align);
   const fade = useAnimatedStyle(() => ({ opacity: progress.get() }));
 
   // 菜单收完才会卸载

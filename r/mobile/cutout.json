@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cutout",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@ui-mobile/lib"
+  ],
+  "files": [
+    {
+      "path": "ui/cutout.tsx",
+      "type": "registry:ui",
+      "content": "import { StyleSheet, View } from \"react-native\";\nimport Svg, { Path } from \"react-native-svg\";\nimport { useColor } from \"@/components/ui/lib\";\n\nexport type Size = { width: number; height: number };\nexport type Frame = Size & { left: number; top: number };\n\n/**\n * 盖在画面上的压暗层，中间挖出一个框，扫码框和裁剪框用。\n * 画成一整块：用几块半透明的底色拼起来，Android 上接缝处会叠出一条线\n */\nexport function Cutout({\n  area,\n  frame: { left, top, width, height },\n  radius = 0,\n}: {\n  /** 整块画面的大小 */\n  area: Size;\n  frame: Frame;\n  /** 框的圆角，圆形就是宽的一半 */\n  radius?: number;\n}) {\n  const color = useColor(\"bg-media-overlay\");\n  // Android 上画布的大小会舍去零头，右边和下边会漏出一条 1 像素的线\n  const fullWidth = Math.ceil(area.width);\n  const fullHeight = Math.ceil(area.height);\n  const across = width - radius * 2;\n  const down = height - radius * 2;\n  const corner = (x: number, y: number) => `a${radius} ${radius} 0 0 1 ${x * radius} ${y * radius}`;\n  const hole = [\n    `M${left + radius} ${top}h${across}${corner(1, 1)}`,\n    `v${down}${corner(-1, 1)}`,\n    `h${-across}${corner(-1, -1)}`,\n    `v${-down}${corner(1, -1)}z`,\n  ].join(\"\");\n  return (\n    <View pointerEvents=\"none\" style={StyleSheet.absoluteFill}>\n      <Svg width={fullWidth} height={fullHeight}>\n        <Path\n          d={`M0 0h${fullWidth}v${fullHeight}h${-fullWidth}z${hole}`}\n          fill={color}\n          fillRule=\"evenodd\"\n        />\n      </Svg>\n    </View>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "19f3e647822598c58d5afe66430aba0c0eb5f2db"
+  }
+}

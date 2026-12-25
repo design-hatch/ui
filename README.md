@@ -2,7 +2,7 @@
 
 design-hatch 的组件代码。设计在 [workspace](https://github.com/design-hatch/workspace)，这里把它写成各端能直接用的源码，不放任何业务内容。
 
-现在只有移动端的一部分，处于试点阶段。
+现在只有移动端，设计稿里的组件都写好了，还没在正式项目里用过。
 
 ## 目录
 
@@ -31,6 +31,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 | 按钮 Button                                         | `button.tsx`                 | 完成 |
 | 图标按钮 IconButton                                 | `icon-button.tsx`            | 完成 |
 | 悬浮按钮 Fab                                        | `fab.tsx`                    | 完成 |
+| 第三方登录按钮 SocialLoginButton                    | `social-login-button.tsx`    | 完成 |
 | 链接 Link                                           | `link.tsx`                   | 完成 |
 | 文本框 TextField                                    | `text-field.tsx`             | 完成 |
 | 多行文本 TextArea                                   | `text-area.tsx`              | 完成 |
@@ -45,7 +46,13 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 | 分段控件 SegmentedControl                           | `segmented-control.tsx`      | 完成 |
 | 评分 Rating、评分展示 RatingSummary                 | `rating.tsx`                 | 完成 |
 | 选择框 SelectField                                  | `select-field.tsx`           | 完成 |
+| 选择器 Picker                                       | `picker.tsx`                 | 完成 |
+| 日历 Calendar                                       | `calendar.tsx`               | 完成 |
 | 快选日期 QuickDate                                  | `quick-date.tsx`             | 完成 |
+| 图片上传 ImageUpload                                | `image-upload.tsx`           | 完成 |
+| 文件上传 FileUpload                                 | `file-upload.tsx`            | 完成 |
+| 头像上传 AvatarUpload                               | `avatar-upload.tsx`          | 完成 |
+| 裁剪框 CropFrame                                    | `crop-frame.tsx`             | 完成 |
 | 顶部栏 TopBar                                       | `top-bar.tsx`                | 完成 |
 | 底部标签栏 TabBar                                   | `tab-bar.tsx`                | 完成 |
 | 底部操作栏 BottomBar                                | `bottom-bar.tsx`             | 完成 |
@@ -88,8 +95,25 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 | 加载图标 Spinner、加载 Loading                      | `spinner.tsx`、`loading.tsx` | 完成 |
 | 骨架屏 Skeleton                                     | `skeleton.tsx`               | 完成 |
 | 整页状态 PageState                                  | `page-state.tsx`             | 完成 |
+| 权限说明 PermissionSheet                            | `permission-sheet.tsx`       | 完成 |
+| 权限提示条 PermissionNotice                         | `permission-notice.tsx`      | 完成 |
+| 权限项 PermissionItem                               | `permission-item.tsx`        | 完成 |
+| 消息气泡 MessageBubble                              | `message-bubble.tsx`         | 完成 |
+| 消息输入栏 MessageInput                             | `message-input.tsx`          | 完成 |
+| 会话提示 ChatNotice                                 | `chat-notice.tsx`            | 完成 |
+| 扫码框 ScanFrame                                    | `scan-frame.tsx`             | 完成 |
+| 扫码工具 ScanTool                                   | `scan-tool.tsx`              | 完成 |
+| 地图 MapView                                        | `map-view.tsx`               | 完成 |
+| 地图标记 MapMarker                                  | `map-marker.tsx`             | 完成 |
+| 定位按钮 LocateButton                               | `locate-button.tsx`          | 完成 |
+| 地点卡片 PlaceCard                                  | `place-card.tsx`             | 完成 |
+| 评论项 CommentItem                                  | `comment-item.tsx`           | 完成 |
 
 已在 iOS 和 Android 模拟器上检查过，还没有用真机检查。
+
+设计稿里的“第三方标志 SocialLogo”不做：标志是各平台的品牌素材，由项目按官方文件做好，传给第三方登录按钮；Apple 登录用系统提供的按钮。
+
+选图、选文件、裁图、相机和扫码识别、地图、定位、系统权限都由项目负责，组件只管界面，不带这些原生依赖。
 
 设计稿“动效”一节的过渡，最早写的几个还没补：按钮、图标按钮和列表项按下时是直接换颜色，加载图标不理会“减弱动态效果”。其余的都做了。
 
@@ -110,6 +134,7 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 - 读屏的状态用 `lib.ts` 的 `spokenState`：iOS 上 React Native 会把“忙碌”“展开”和复选、单选念成英文。
 - 影子会变没的地方要写 `shadow-none`：直接去掉影子的类名会让里面的内容重新挂载，过渡会断，输入框会失去焦点。
 - Android 上，会从没有底色变成有底色的圆角 `View` 要加 `collapsable={false}`，不然变过去时圆角会丢；不要用 `text-transparent`，它在那里等于没设颜色，会显示成黑色。
+- 日期用 `date.ts` 计算：按手机时区的年、月、日来，不加减毫秒，有夏令时的地方一天不一定是 24 小时。
 - 列表条目用 `row-actions.tsx` 的 `useRowActions` 接住左滑、长按的操作，读屏才用得到。
 - 脚本和配置都用 TypeScript，由 Node 直接运行，不加 JS 文件，`pnpm check` 会拦住。Node 只是把类型去掉，所以不用 `enum` 这类要编译的写法。`postcss.config.json` 是例外：Expo 不认 TS 写的 PostCSS 配置，内容又只是数据，所以写成 JSON。
 

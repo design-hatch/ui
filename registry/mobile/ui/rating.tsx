@@ -23,7 +23,7 @@ export type RatingProps = {
   onValueChange?: (value: number) => void;
   /** 读屏念的名称，说清给什么打分 */
   label: string;
-  /** 只用来排布，例如 self-center */
+  /** 只用来排布，例如 mt-2。要居中时，外面包一层 items-center */
   className?: string;
   testID?: string;
 };

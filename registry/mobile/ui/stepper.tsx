@@ -15,7 +15,7 @@ export type StepperProps = {
   max?: number;
   step?: number;
   disabled?: boolean;
-  /** 只用来排布，例如 self-start */
+  /** 只用来排布，例如 mt-2。要居中时，外面包一层 items-center */
   className?: string;
   testID?: string;
 };

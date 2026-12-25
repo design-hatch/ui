@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { type ImageSourcePropType, Pressable, useWindowDimensions, View } from "react-native";
 import Animated, {
   cancelAnimation,
@@ -84,7 +84,7 @@ export function MessageBubble(props: MessageBubbleProps) {
   const content = <Content {...props} />;
   const bubble =
     menu && props.type !== "typing" ? (
-      <ContextMenu groups={menu} framed={false}>
+      <ContextMenu groups={menu} framed={false} align={props.side === "self" ? "right" : "left"}>
         {content}
       </ContextMenu>
     ) : (
@@ -168,15 +168,12 @@ function Content(props: MessageBubbleProps) {
   switch (props.type) {
     case "image":
       return (
-        <Bubble
+        <ImageContent
+          image={props.image}
           label={spoken(props.description ? `图片，${props.description}` : "图片")}
           onPress={props.onPress}
-          rounded="rounded-ui-xl"
-        >
-          <View style={{ width: Math.min(213, max) }}>
-            <Image source={props.image} />
-          </View>
-        </Bubble>
+          width={Math.min(213, max)}
+        />
       );
     case "file": {
       const sending = self && state === "sending";
@@ -224,6 +221,41 @@ function Content(props: MessageBubbleProps) {
         </Bubble>
       );
   }
+}
+
+function ImageContent({
+  image,
+  label,
+  onPress,
+  width,
+}: {
+  image: ImageSourcePropType | null;
+  label: string;
+  onPress?: () => void;
+  width: number;
+}) {
+  const [failed, setFailed] = useState(false);
+  /** 每重试一次加一，让图片重新加载 */
+  const [attempt, setAttempt] = useState(0);
+  const retry = () => setAttempt(attempt + 1);
+  return (
+    // 整张图念成一句，里面的“点按重试”读屏点不到，改成一个操作
+    <RowActions actions={failed ? [{ name: "retry", label: "重新加载", onPress: retry }] : []}>
+      <Bubble
+        label={failed ? `${label}，加载失败` : label}
+        onPress={onPress}
+        rounded="rounded-ui-xl"
+      >
+        <View style={{ width }}>
+          <Image
+            key={attempt}
+            source={image}
+            onStateChange={(state) => setFailed(state === "error")}
+          />
+        </View>
+      </Bubble>
+    </RowActions>
+  );
 }
 
 /** 读屏念的那个元素，长按菜单的操作也接在这里。传了 onPress 才能点 */

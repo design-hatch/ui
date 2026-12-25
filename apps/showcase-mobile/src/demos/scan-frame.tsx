@@ -24,17 +24,19 @@ function Camera() {
   const from = useColor("brand-muted");
   const to = useColor("border-strong");
   const ink = useColor("bg-media");
+  // 写成 100% 时，Android 上弹层打开后再变高，图不会跟着变
+  const [size, setSize] = useState({ width: 0, height: 0 });
   return (
     <View className="absolute inset-0">
-      <View className="absolute inset-0">
-        <Svg width="100%" height="100%">
+      <View onLayout={(event) => setSize(event.nativeEvent.layout)} className="absolute inset-0">
+        <Svg {...size}>
           <Defs>
             <LinearGradient id="camera" x1="1" y1="0" x2="0" y2="1">
               <Stop offset="0" stopColor={from} />
               <Stop offset="1" stopColor={to} />
             </LinearGradient>
           </Defs>
-          <Rect width="100%" height="100%" fill="url(#camera)" />
+          <Rect {...size} fill="url(#camera)" />
         </Svg>
       </View>
       <View style={{ flex: 2 }} />

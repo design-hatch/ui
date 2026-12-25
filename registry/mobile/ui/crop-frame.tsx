@@ -17,9 +17,9 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
 } from "react-native-reanimated";
-import Svg, { Path } from "react-native-svg";
 import { scheduleOnRN } from "react-native-worklets";
-import { cx, useColor } from "@/components/ui/lib";
+import { Cutout, type Frame, type Size } from "@/components/ui/cutout";
+import { cx } from "@/components/ui/lib";
 import { move } from "@/components/ui/motion";
 import { Text } from "@/components/ui/text";
 
@@ -32,9 +32,6 @@ const RESISTANCE = 0.3;
 /** 读屏每次放大、缩小多少倍，挪动框的几分之一 */
 const ZOOM_STEP = 1.25;
 const MOVE_STEP = 0.1;
-
-type Size = { width: number; height: number };
-type Frame = Size & { left: number; top: number };
 
 /** 裁剪范围：在原图上的位置和大小，单位和 imageSize 相同，都是整数 */
 export type CropArea = Size & { x: number; y: number };
@@ -309,7 +306,7 @@ function Cropper({
           </Animated.View>
         </View>
       </GestureDetector>
-      <Mask area={area} frame={frame} circle={circle} />
+      <Cutout area={area} frame={frame} radius={circle ? width / 2 : 0} />
       <View pointerEvents="none" style={[styles.fixed, frame]}>
         <Animated.View style={[StyleSheet.absoluteFill, lines]}>
           <Grid circle={circle} />
@@ -325,27 +322,6 @@ function Cropper({
         <Text className="text-center text-ui-md text-ui-text-on-media">{hint}</Text>
       </View>
     </>
-  );
-}
-
-/** 框外面变暗。画成一整块，中间挖掉框的形状 */
-function Mask({ area, frame, circle }: { area: Size; frame: Frame; circle: boolean }) {
-  const color = useColor("bg-media-overlay");
-  const { left, top, width, height } = frame;
-  const radius = width / 2;
-  const hole = circle
-    ? `M${left} ${top + radius}a${radius} ${radius} 0 1 0 ${width} 0 ${radius} ${radius} 0 1 0 ${-width} 0z`
-    : `M${left} ${top}h${width}v${height}h${-width}z`;
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Svg width={area.width} height={area.height}>
-        <Path
-          d={`M0 0h${area.width}v${area.height}h${-area.width}z${hole}`}
-          fill={color}
-          fillRule="evenodd"
-        />
-      </Svg>
-    </View>
   );
 }
 
