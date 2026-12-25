@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { parseTokens } from "../src/schema.ts";
+import { buildTheme, PLATFORMS } from "../src/theme.ts";
+
+const tokens = parseTokens(readFileSync(new URL("../design/tokens.json", import.meta.url), "utf8"));
+
+/** 取出每处匹配里括号圈住的那一段 */
+const captures = (text: string, pattern: RegExp): string[] =>
+  [...text.matchAll(pattern)].map((m) => m[1]).filter((name) => name !== undefined);
+
+for (const platform of PLATFORMS) {
+  test(`${platform}：引用的变量都有定义，主题名都带 ui- 前缀`, () => {
+    const css = buildTheme(tokens, platform);
+    const defined = new Set(captures(css, /^\s*(--[\w-]+):/gm));
+    for (const used of captures(css, /var\((--[\w-]+)\)/g)) assert.ok(defined.has(used), used);
+    for (const name of defined)
+      assert.match(name, /^--(ui|color-ui|radius-ui|text-ui|shadow-ui|font-ui)-/);
+    assert.doesNotMatch(css, /undefined|NaN|\[object/);
+  });
+}
+
+test("native：每个语义色都声明两次，避免被 NativeWind 内联后读不到", () => {
+  const css = buildTheme(tokens, "native");
+  for (const name of Object.keys(tokens).filter((n) => /^color-(?!system-)/.test(n))) {
+    const prop = name.replace("color-", "--color-ui-");
+    assert.equal(css.split(`${prop}:`).length - 1, 2, prop);
+  }
+});

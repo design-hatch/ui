@@ -1,30 +1,39 @@
-// 把 tokens.json 转成 Tailwind v4 主题。所有名字带 ui- 前缀，避免和项目自己的主题、shadcn 的变量重名。
+// 把变量转成 Tailwind v4 主题。所有名字带 ui- 前缀，避免和项目自己的主题、shadcn 的变量重名。
+import type { Tokens, TokenValue } from "./schema.ts";
+
+/** native 给 NativeWind，web 给浏览器 */
+export const PLATFORMS = ["native", "web"] as const;
+export type Platform = (typeof PLATFORMS)[number];
+
 const HEADER =
   "/* 由 pnpm build:tokens 生成，不要手改。换肤时在项目自己的 CSS 里覆盖 --ui-palette-brand-*。 */\n";
 /** 只用来在设计稿里画系统界面，代码里由系统绘制 */
 const DESIGN_ONLY = /^(color-system-|font-family-system$)/;
 
-const cssName = (name) => {
+const cssName = (name: string): string | undefined => {
   if (name.startsWith("palette-") || /^shadow-(sm|md|lg)-color$/.test(name)) return `--ui-${name}`;
   const m = /^(color|radius)-(.+)$/.exec(name);
   return m ? `--${m[1]}-ui-${m[2]}` : undefined;
 };
 
 /** #RRGGBBAA 等色值统一小写；{变量名} 转成 var() */
-const cssValue = (value, tokens) => {
-  const ref = /^\{(.+)\}$/.exec(value);
-  if (!ref) return String(value).toLowerCase();
-  if (!tokens[ref[1]]) throw new Error(`引用了不存在的变量：${ref[1]}`);
-  return `var(${cssName(ref[1])})`;
+const cssValue = (value: TokenValue, tokens: Tokens): string => {
+  const ref = /^\{(.+)\}$/.exec(String(value))?.[1];
+  if (ref === undefined) return String(value).toLowerCase();
+  if (!tokens[ref]) throw new Error(`引用了不存在的变量：${ref}`);
+  return `var(${cssName(ref)})`;
 };
 
-export function buildTheme(tokens, platform) {
-  const plain = [];
-  const theme = [];
-  const dark = [];
-  const get = (name) => {
-    if (!tokens[name]) throw new Error(`缺少变量：${name}`);
-    return tokens[name].value;
+export function buildTheme(tokens: Tokens, platform: Platform): string {
+  const plain: string[] = [];
+  const theme: string[] = [];
+  const dark: string[] = [];
+  /** 取不分浅色、深色的变量 */
+  const get = (name: string): TokenValue => {
+    const value = tokens[name]?.value;
+    if (value === undefined) throw new Error(`缺少变量：${name}`);
+    if (typeof value === "object") throw new Error(`这个变量不该分浅色、深色：${name}`);
+    return value;
   };
 
   for (const [name, { value }] of Object.entries(tokens)) {
@@ -40,10 +49,10 @@ export function buildTheme(tokens, platform) {
       dark.push(`${prop}: ${cssValue(value.dark, tokens)};`);
   }
 
-  for (const [name, { value }] of Object.entries(tokens)) {
+  for (const name of Object.keys(tokens)) {
     const size = /^font-size-(.+)$/.exec(name)?.[1];
     if (!size) continue;
-    theme.push(`--text-ui-${size}: ${value}px;`);
+    theme.push(`--text-ui-${size}: ${get(name)}px;`);
     theme.push(`--text-ui-${size}--line-height: ${get("line-height-normal")};`);
   }
   for (const size of ["sm", "md", "lg"]) {
@@ -59,7 +68,8 @@ export function buildTheme(tokens, platform) {
     }
   }
 
-  const block = (lines, indent) => lines.map((line) => `${indent}${line}\n`).join("");
+  const block = (lines: string[], indent: string) =>
+    lines.map((line) => `${indent}${line}\n`).join("");
   const darkCss =
     platform === "native"
       ? `@media (prefers-color-scheme: dark) {\n  :root {\n${block(dark, "    ")}  }\n}\n`

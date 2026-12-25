@@ -5,15 +5,16 @@ import { copyFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "../../..");
+const design = resolve(import.meta.dirname, "../design");
 const workspace = resolve(root, process.argv[2] ?? "../workspace");
-const git = (...args) =>
+const git = (...args: string[]) =>
   execFileSync("git", ["-C", workspace, ...args], { encoding: "utf8" }).trim();
 
 const file = "foundations/tokens.json";
 const uncommitted = git("status", "--porcelain", "--", file) !== "";
-copyFileSync(resolve(workspace, file), resolve(import.meta.dirname, "../tokens.json"));
+copyFileSync(resolve(workspace, file), resolve(design, "tokens.json"));
 writeFileSync(
-  resolve(import.meta.dirname, "../source.json"),
+  resolve(design, "source.json"),
   JSON.stringify(
     { repository: "design-hatch/workspace", file, commit: git("rev-parse", "HEAD"), uncommitted },
     null,

@@ -2,11 +2,13 @@
   "name": "@ui/mobile",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "@ui/registry-builder": "workspace:*",
     "nativewind": "5.0.0-rc.1",
     "react": "19.3.0",
     "react-native": "0.88.1",

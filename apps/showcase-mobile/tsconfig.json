@@ -1,12 +1,9 @@
 {
-  "extends": "expo/tsconfig.base",
+  "extends": ["expo/tsconfig.base", "../../tsconfig.base.json"],
   "compilerOptions": {
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "verbatimModuleSyntax": true,
     "paths": {
-      "@/components/ui/*": ["../../registry/mobile/*"]
+      "@/components/ui/*": ["../../registry/mobile/ui/*"]
     }
   },
-  "include": ["*.ts", "*.tsx", "nativewind-env.d.ts"]
+  "include": ["index.ts", "src", "nativewind-env.d.ts"]
 }

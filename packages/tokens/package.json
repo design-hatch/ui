@@ -5,6 +5,17 @@
   "type": "module",
   "exports": {
     "./native.css": "./dist/native.css",
-    "./web.css": "./dist/web.css"
+    "./web.css": "./dist/web.css",
+    "./source.json": "./design/source.json"
+  },
+  "scripts": {
+    "sync": "node scripts/sync.ts",
+    "build": "node scripts/build.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "~6.0.3"
   }
 }

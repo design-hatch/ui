@@ -3,7 +3,7 @@
 @import "tailwindcss/utilities.css";
 @import "nativewind/theme";
 @import "@ui/tokens/native.css";
-@source "../../registry/mobile";
+@source "../../../registry/mobile/ui";
 
 /* NativeWind 默认把 1rem 当作 14，设计稿按 16 计 */
 :root {

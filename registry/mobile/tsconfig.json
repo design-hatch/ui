@@ -1,17 +1,12 @@
 {
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "noEmit": true,
     "jsx": "react-native",
-    "target": "esnext",
     "module": "preserve",
     "moduleResolution": "bundler",
     "customConditions": ["react-native"],
-    "skipLibCheck": true,
-    "verbatimModuleSyntax": true,
     "types": ["react-native-css/types"],
-    "paths": { "@/components/ui/*": ["./*"] }
+    "paths": { "@/components/ui/*": ["./ui/*"] }
   },
-  "include": ["*.ts", "*.tsx"]
+  "include": ["ui", "registry.ts"]
 }

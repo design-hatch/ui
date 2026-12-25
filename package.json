@@ -7,21 +7,23 @@
     "node": ">=24"
   },
   "scripts": {
-    "sync:tokens": "node packages/tokens/scripts/sync.mjs",
-    "build:tokens": "node packages/tokens/scripts/build.mjs",
-    "build:registry": "node scripts/build-registry.mjs",
-    "build": "pnpm build:tokens && pnpm build:registry",
-    "serve:registry": "node scripts/serve-registry.mjs",
-    "typecheck": "pnpm -r typecheck",
-    "test": "node --test packages/tokens/test/*.test.mjs scripts/*.test.mjs",
+    "sync:tokens": "pnpm --filter @ui/tokens sync",
+    "build:tokens": "pnpm --filter @ui/tokens build",
+    "build:registry": "pnpm --filter @ui/registry-builder build",
+    "build": "pnpm -r build",
+    "serve:registry": "pnpm --filter @ui/registry-builder serve",
+    "typecheck": "tsc --noEmit && pnpm -r typecheck",
+    "test": "node --test test/*.test.ts && pnpm -r test",
     "check": "prettier --check . && pnpm build && git diff --exit-code -- packages/tokens/dist r && pnpm typecheck && pnpm test",
     "format": "prettier --write ."
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",
+    "@types/node": "^24.0.0",
     "lucide-static": "^1.96.0",
     "prettier": "^3",
     "shadcn": "4.24.1",
-    "tailwindcss": "4.3.5"
+    "tailwindcss": "4.3.5",
+    "typescript": "~6.0.3"
   }
 }

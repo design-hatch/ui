@@ -7,14 +7,22 @@ design-hatch 的组件代码。设计在 [workspace](https://github.com/design-h
 ## 目录
 
 ```text
-packages/tokens/       设计变量：从 workspace 同步 tokens.json，生成各端主题
-registry/mobile/       移动端组件源码，React Native + NativeWind
-r/                     由源码生成的安装清单，要提交，不手改
-apps/showcase-mobile/  展示应用，对照设计稿用
-scripts/               生成清单、在本机试装
+packages/tokens/            设计变量：从 workspace 同步 tokens.json，生成各端主题
+packages/registry-builder/  把组件源码生成安装清单，在本机试装
+registry/mobile/            移动端组件源码，React Native + NativeWind
+r/                          由源码生成的安装清单，要提交，不手改
+apps/showcase-mobile/       展示应用，对照设计稿用
+test/                       针对整个仓库的检查，例如不留 JS 文件
 ```
 
-其他端按 `registry/<端>/` 增加，样式定稿以后再写。各端组件各自实现，不为了统一牺牲操作习惯。
+各目录里面：
+
+- 两个包的结构相同：`src/` 是逻辑，`scripts/` 是命令入口，`test/` 是测试。`packages/tokens` 另有 `design/`（同步来的变量和它取自哪个设计提交）和 `dist/`（生成的主题）。
+- `registry/mobile/ui/` 里的文件都会装进项目，平铺，一个组件一个文件；`registry.ts` 是这个端的清单配置，登记对外的组件和允许的依赖。
+- 展示应用的代码在 `src/`，每个组件的示例在 `src/demos/`，文件和组件同名。
+- 类型检查的选项写在根目录：`tsconfig.base.json` 是各处共用的，`tsconfig.node.json` 给由 Node 直接运行的脚本和测试用，各目录自己的 `tsconfig.json` 继承其中一份。
+
+其他端按 `registry/<端>/` 增加，样式定稿以后再写：建好 `ui/` 和 `registry.ts`，`pnpm build` 会生成 `r/<端>/`，展示应用放在 `apps/showcase-<端>/`。各端组件各自实现，互相不引用，不为了统一牺牲操作习惯。
 
 ## 组件进度
 
@@ -37,7 +45,8 @@ scripts/               生成清单、在本机试装
 - 字号固定，不跟随系统的字号设置：文字和输入框都从 `text.tsx` 引入，在那里统一关掉缩放。
 - 高度写成最小高度，文字换行时跟着长高。
 - 传进组件的 `className` 只用来排布，例如 `flex-1`。
-- 组件的依赖只有 `nativewind` 和 `react-native-svg`。要加新的，先在 `scripts/build-registry.mjs` 登记。
+- 组件的依赖只有 `nativewind` 和 `react-native-svg`。要加新的，先在 `registry/mobile/registry.ts` 登记。
+- 脚本和配置都用 TypeScript，由 Node 直接运行，不加 JS 文件，`pnpm check` 会拦住。Node 只是把类型去掉，所以不用 `enum` 这类要编译的写法。`postcss.config.json` 是例外：Expo 不认 TS 写的 PostCSS 配置，内容又只是数据，所以写成 JSON。
 
 ## 常用命令
 
