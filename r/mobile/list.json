@@ -3,6 +3,10 @@
   "name": "list",
   "type": "registry:ui",
   "title": "列表项 ListItem、列表分组 ListGroup、分割线 Divider",
+  "categories": [
+    "列表",
+    "基础"
+  ],
   "registryDependencies": [
     "@ui-mobile/icons",
     "@ui-mobile/lib",

@@ -3,6 +3,9 @@
   "name": "page-state",
   "type": "registry:ui",
   "title": "整页状态 PageState",
+  "categories": [
+    "反馈"
+  ],
   "registryDependencies": [
     "@ui-mobile/button",
     "@ui-mobile/icons",

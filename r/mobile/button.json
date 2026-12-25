@@ -3,6 +3,9 @@
   "name": "button",
   "type": "registry:ui",
   "title": "按钮 Button",
+  "categories": [
+    "基础"
+  ],
   "registryDependencies": [
     "@ui-mobile/icons",
     "@ui-mobile/lib",

@@ -3,6 +3,9 @@
   "name": "spinner",
   "type": "registry:ui",
   "title": "加载图标 Spinner",
+  "categories": [
+    "反馈"
+  ],
   "registryDependencies": [],
   "files": [
     {

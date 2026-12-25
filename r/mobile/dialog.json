@@ -3,6 +3,9 @@
   "name": "dialog",
   "type": "registry:ui",
   "title": "对话框 Dialog",
+  "categories": [
+    "反馈"
+  ],
   "registryDependencies": [
     "@ui-mobile/button",
     "@ui-mobile/lib",

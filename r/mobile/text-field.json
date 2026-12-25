@@ -3,6 +3,9 @@
   "name": "text-field",
   "type": "registry:ui",
   "title": "文本框 TextField",
+  "categories": [
+    "表单"
+  ],
   "registryDependencies": [
     "@ui-mobile/icons",
     "@ui-mobile/lib",

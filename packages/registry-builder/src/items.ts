@@ -29,6 +29,7 @@ export type RegistryItem = {
   name: string;
   type: "registry:ui" | "registry:file";
   title?: string;
+  categories?: string[];
   docs?: string;
   registryDependencies?: string[];
   files: RegistryFile[];
@@ -62,18 +63,19 @@ export function buildItems({ dir, config }: Registry): RegistryItem[] {
     .filter((file) => /\.tsx?$/.test(file))
     .sort();
   const names = new Set(files.map((file) => file.replace(/\.tsx?$/, "")));
-  for (const name of Object.keys(config.titles))
+  for (const name of Object.keys(config.components))
     if (!names.has(name)) throw new Error(`registry.ts 里登记了不存在的组件：${name}`);
 
   const items: RegistryItem[] = files.map((file) => {
     const name = file.replace(/\.tsx?$/, "");
     const content = readFileSync(resolve(dir, "ui", file), "utf8");
-    const title = config.titles[name];
+    const component = config.components[name];
     return {
       $schema: SCHEMA,
       name,
       type: "registry:ui",
-      ...(title === undefined ? {} : { title }),
+      // 共用的部件没有登记，不带标题和分类
+      ...(component && { title: component.title, categories: [...component.categories] }),
       registryDependencies: readImports(content, peers).map((dep) => `${config.namespace}/${dep}`),
       // 路径从 ui/ 写起：shadcn 按它认出这是 ui 目录里的文件，装到使用方的 ui 目录下
       files: [{ path: `ui/${file}`, type: "registry:ui", content }],

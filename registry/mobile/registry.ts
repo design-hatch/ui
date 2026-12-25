@@ -1,21 +1,28 @@
 import type { RegistryConfig } from "@ui/registry-builder/config";
 
+/** 分类用设计稿组件库里的页面名，见 workspace 仓库的 platforms/mobile/README.md */
+type Category = "基础" | "表单" | "导航" | "列表" | "展示" | "反馈" | "场景";
+
 /** 移动端的清单配置，pnpm build 按它生成 r/mobile/ */
 export default {
   namespace: "@ui-mobile",
   peers: ["react", "react-native", "nativewind", "react-native-svg"],
-  titles: {
-    button: "按钮 Button",
-    "text-field": "文本框 TextField",
-    list: "列表项 ListItem、列表分组 ListGroup、分割线 Divider",
-    dialog: "对话框 Dialog",
-    "page-state": "整页状态 PageState",
-    spinner: "加载图标 Spinner",
-    "status-icon": "状态图标 StatusIcon",
+  components: {
+    button: { title: "按钮 Button", categories: ["基础"] },
+    "text-field": { title: "文本框 TextField", categories: ["表单"] },
+    list: {
+      title: "列表项 ListItem、列表分组 ListGroup、分割线 Divider",
+      // 分割线在设计稿里放在“基础”页
+      categories: ["列表", "基础"],
+    },
+    dialog: { title: "对话框 Dialog", categories: ["反馈"] },
+    "page-state": { title: "整页状态 PageState", categories: ["反馈"] },
+    spinner: { title: "加载图标 Spinner", categories: ["反馈"] },
+    "status-icon": { title: "状态图标 StatusIcon", categories: ["反馈"] },
   },
   theme: {
     platform: "native",
     target: "src/ui-theme.css",
     docs: '在全局 CSS 里，写在 Tailwind 和 NativeWind 主题之后：@import "./ui-theme.css";',
   },
-} satisfies RegistryConfig;
+} satisfies RegistryConfig<Category>;

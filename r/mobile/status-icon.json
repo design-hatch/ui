@@ -3,6 +3,9 @@
   "name": "status-icon",
   "type": "registry:ui",
   "title": "状态图标 StatusIcon",
+  "categories": [
+    "反馈"
+  ],
   "registryDependencies": [
     "@ui-mobile/lib"
   ],
