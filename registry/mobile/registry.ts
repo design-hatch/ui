@@ -40,6 +40,7 @@ export default {
     "progress-bar": { title: "进度条 ProgressBar", categories: ["反馈"] },
     "progress-ring": { title: "环形进度 ProgressRing", categories: ["反馈"] },
     "bottom-sheet": { title: "底部弹层 BottomSheet", categories: ["反馈"] },
+    "action-sheet": { title: "操作菜单 ActionSheet", categories: ["反馈"] },
     spinner: { title: "加载图标 Spinner", categories: ["反馈"] },
     loading: { title: "加载 Loading", categories: ["反馈"] },
     skeleton: { title: "骨架屏 Skeleton", categories: ["反馈"] },
