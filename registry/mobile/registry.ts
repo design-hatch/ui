@@ -44,6 +44,9 @@ export default {
       // 分割线在设计稿里放在“基础”页
       categories: ["列表", "基础"],
     },
+    "photo-item": { title: "图文列表项 PhotoItem", categories: ["列表"] },
+    "photo-card": { title: "图文卡片 PhotoCard", categories: ["列表"] },
+    "section-header": { title: "区块标题 SectionHeader", categories: ["列表"] },
     avatar: { title: "头像 Avatar、头像组 AvatarGroup", categories: ["展示"] },
     tag: { title: "标签 Tag", categories: ["展示"] },
     chip: { title: "筛选标签 Chip", categories: ["展示"] },
