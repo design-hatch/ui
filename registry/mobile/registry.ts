@@ -94,6 +94,7 @@ export default {
     "message-bubble": { title: "消息气泡 MessageBubble", categories: ["场景"] },
     "message-input": { title: "消息输入栏 MessageInput", categories: ["场景"] },
     "chat-notice": { title: "会话提示 ChatNotice", categories: ["场景"] },
+    "comment-item": { title: "评论项 CommentItem", categories: ["场景"] },
   },
   theme: {
     platform: "native",
