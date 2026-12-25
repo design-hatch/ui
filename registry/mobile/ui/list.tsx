@@ -61,7 +61,7 @@ export function ListGroup({
 
 type Leading =
   | { icon?: IconComponent; avatar?: undefined; image?: undefined }
-  /** 头像里的一个字 */
+  /** 头像里的一个字；读屏不念它 */
   | { avatar: string; icon?: undefined; image?: undefined }
   /** 图片；传 null 显示占位 */
   | { image: ImageSourcePropType | null; icon?: undefined; avatar?: undefined };
@@ -129,6 +129,9 @@ export function ListItem({
           {LeadingIcon && <LeadingIcon size={22} color={iconColor} />}
           {avatar !== undefined && (
             <View
+              // 头像里的字只是装饰，是谁看标题。读屏跳过，不然每一行都要先念这个字
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
               className={cx(
                 "h-10 w-10 items-center justify-center rounded-ui-full",
                 disabled ? "bg-ui-bg-disabled" : "bg-ui-brand-muted",
