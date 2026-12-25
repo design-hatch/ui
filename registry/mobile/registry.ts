@@ -88,6 +88,9 @@ export default {
     skeleton: { title: "骨架屏 Skeleton", categories: ["反馈"] },
     "status-icon": { title: "状态图标 StatusIcon", categories: ["反馈"] },
     "page-state": { title: "整页状态 PageState", categories: ["反馈"] },
+    "permission-sheet": { title: "权限说明 PermissionSheet", categories: ["场景"] },
+    "permission-notice": { title: "权限提示条 PermissionNotice", categories: ["场景"] },
+    "permission-item": { title: "权限项 PermissionItem", categories: ["场景"] },
   },
   theme: {
     platform: "native",
