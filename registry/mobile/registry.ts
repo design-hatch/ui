@@ -54,6 +54,8 @@ export default {
     "description-list": { title: "描述列表 DescriptionList", categories: ["展示"] },
     card: { title: "卡片 Card", categories: ["展示"] },
     carousel: { title: "轮播 Carousel", categories: ["展示"] },
+    accordion: { title: "折叠面板 Accordion", categories: ["展示"] },
+    timeline: { title: "时间线 Timeline", categories: ["展示"] },
     // 顺序同设计稿的“反馈”页
     toast: { title: "轻提示 Toast", categories: ["反馈"] },
     banner: { title: "横幅 Banner", categories: ["反馈"] },
