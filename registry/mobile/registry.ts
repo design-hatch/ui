@@ -31,6 +31,7 @@ export default {
     },
     avatar: { title: "头像 Avatar、头像组 AvatarGroup", categories: ["展示"] },
     tag: { title: "标签 Tag", categories: ["展示"] },
+    chip: { title: "筛选标签 Chip", categories: ["展示"] },
     badge: { title: "徽标 Badge", categories: ["展示"] },
     "bottom-sheet": { title: "底部弹层 BottomSheet", categories: ["反馈"] },
     dialog: { title: "对话框 Dialog", categories: ["反馈"] },
