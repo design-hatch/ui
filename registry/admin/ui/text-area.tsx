@@ -9,7 +9,7 @@ import { cx } from "@/components/ui/lib";
 export type TextAreaProps = Omit<ComponentProps<"textarea">, "className" | "style" | "value"> & {
   value: string;
   onValueChange: (value: string) => void;
-  /** 按预计内容给几行，右下角可以拖动调整 */
+  /** 按预计内容给几行，不传时整个框高 96。右下角可以拖动调整 */
   rows?: number;
   /** 最多多少字。写到八成时出现计数，位置一直留着，出现时框不会变高。超过了不截断，由提交时的检查报错 */
   max?: number;
@@ -21,7 +21,7 @@ export type TextAreaProps = Omit<ComponentProps<"textarea">, "className" | "styl
 export function TextArea({
   value,
   onValueChange,
-  rows = 3,
+  rows,
   max,
   error,
   disabled: own,
@@ -36,6 +36,7 @@ export function TextArea({
       className={cx(
         // 拖的是整个框，计数跟着留在右下角
         "flex min-h-18 min-w-0 flex-col gap-1 overflow-hidden text-ui-md",
+        rows === undefined && "h-24",
         disabled ? "resize-none" : "resize-y",
         fieldBox({ error: invalid, disabled }),
         className,
@@ -47,7 +48,12 @@ export function TextArea({
         disabled={disabled}
         aria-invalid={invalid || undefined}
         render={<textarea {...rest} rows={rows} />}
-        className={cx(fieldInput, "min-h-0 resize-none px-3 py-2")}
+        className={cx(
+          fieldInput,
+          "min-h-0 resize-none px-3 pt-2",
+          // 下面有计数时，底部的留白在计数那里
+          max === undefined && "pb-2",
+        )}
       />
       {max !== undefined && (
         <span

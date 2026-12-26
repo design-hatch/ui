@@ -55,7 +55,7 @@ export function RadioGroup<Value extends string>({
           aria-invalid={invalid || undefined}
           className={cx(
             "flex",
-            layout === "vertical" ? "flex-col gap-2" : "flex-wrap gap-x-4 gap-y-2",
+            layout === "vertical" ? "flex-col gap-2" : "flex-wrap gap-x-6 gap-y-2",
             className,
           )}
         >

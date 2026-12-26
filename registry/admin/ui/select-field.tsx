@@ -1,7 +1,7 @@
 "use client";
 
 import { Select } from "@base-ui/react/select";
-import { Check, ChevronDown, ChevronUp } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Search } from "lucide-react";
 import { type ReactNode, useRef } from "react";
 import { CheckMark } from "@/components/ui/check-mark";
 import { ClearButton } from "@/components/ui/clear-button";
@@ -203,6 +203,7 @@ export function SelectPanel<Value extends string>({
               {search && (
                 <div className="p-1">
                   <div className={fieldBox({ size: "md" })}>
+                    <Search size={16} className={fieldAside()} />
                     <Select.Input aria-label="搜索选项" placeholder="搜索" className={fieldInput} />
                   </div>
                 </div>
