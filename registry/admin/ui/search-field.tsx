@@ -10,7 +10,7 @@ import {
 } from "react";
 import { ClearButton } from "@/components/ui/clear-button";
 import { fieldAside, fieldBox, fieldInput } from "@/components/ui/field-box";
-import { Kbd } from "@/components/ui/kbd";
+import { Kbd, useAriaKeys } from "@/components/ui/kbd";
 import { cx, isComposing } from "@/components/ui/lib";
 import { Spinner } from "@/components/ui/spinner";
 import { useShortcut } from "@/components/ui/use-shortcut";
@@ -50,34 +50,40 @@ export function SearchField({
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current as HTMLInputElement);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /** 上次搜的字，一样就不再搜 */
   const searched = useRef(value);
-  /** 这次的 value 是在框里打出来的，还是外面换的 */
-  const typed = useRef(value);
+  /** 刚在框里打了字。外面可能把它改写了再传回来，例如转成大写，所以不能靠比较文字来认 */
+  const typing = useRef(false);
   useLayoutEffect(() => {
-    if (value === typed.current) return;
+    if (typing.current) {
+      typing.current = false;
+      return;
+    }
     // 外面换掉的，例如“清空筛选”，当作已经按它搜过；还没到点的那次也不搜了
     clearTimeout(timer.current);
-    typed.current = value;
     searched.current = value;
   }, [value]);
   useEffect(() => () => clearTimeout(timer.current), []);
   useShortcut(shortcut, () => input.current?.select());
 
-  const search = (text: string, wait = 0) => {
+  const search = (wait = 0) => {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
+      // 打的字外面没有收下时，value 不会变
+      typing.current = false;
+      const text = input.current?.value ?? "";
       if (searched.current === text) return;
       searched.current = text;
       onSearch?.(text);
     }, wait);
   };
   const change = (text: string) => {
-    typed.current = text;
+    typing.current = true;
     onValueChange(text);
   };
   const clear = () => {
     change("");
-    search("");
+    search();
     input.current?.focus();
   };
 
@@ -106,20 +112,19 @@ export function SearchField({
         value={value}
         disabled={disabled}
         onChange={(event) => {
-          const text = event.target.value;
-          change(text);
+          change(event.target.value);
           if ((event.nativeEvent as InputEvent).isComposing) clearTimeout(timer.current);
-          else search(text, PAUSE);
+          else search(PAUSE);
         }}
         onCompositionEnd={(event) => {
           rest.onCompositionEnd?.(event);
-          search(event.currentTarget.value, PAUSE);
+          search(PAUSE);
         }}
         onKeyDown={(event) => {
           rest.onKeyDown?.(event);
           // 拼音选字时的回车和 Esc 归输入法
           if (event.defaultPrevented || isComposing(event)) return;
-          if (event.key === "Enter") search(value);
+          if (event.key === "Enter") search();
           if (event.key === "Escape" && value) {
             // 先清空，再按一次才轮到外面的弹层
             event.stopPropagation();
@@ -150,16 +155,23 @@ export type SearchButtonProps = Omit<
 
 /** 样子和搜索框一样的按钮，放在顶部栏：点了打开命令面板 CommandPalette，在面板里输入 */
 export function SearchButton({ placeholder, shortcut, className, ...rest }: SearchButtonProps) {
+  const keys = useAriaKeys(shortcut);
   return (
     <button
       aria-haspopup="dialog"
+      aria-keyshortcuts={keys}
       {...rest}
       type="button"
       className={cx("text-left", fieldBox({ size: "md", trigger: true }), className)}
     >
       <Search size={16} className={fieldAside()} />
       <span className="min-w-0 flex-1 truncate text-ui-text-tertiary">{placeholder}</span>
-      {shortcut && <Kbd keys={shortcut} />}
+      {/* 读屏从 aria-keyshortcuts 里念，不混进名称 */}
+      {shortcut && (
+        <span aria-hidden className="flex">
+          <Kbd keys={shortcut} />
+        </span>
+      )}
     </button>
   );
 }

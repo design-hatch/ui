@@ -34,6 +34,17 @@ export function useKeyNames(keys: string): string[] {
 /** 写在菜单项、文字提示里的快捷键，一段字：Mac 是 ⌘D，其他是 Ctrl+D */
 export const useKeyText = (keys: string) => useKeyNames(keys).join(useIsMac() ? "" : "+");
 
+const ARIA: Record<string, string> = { shift: "Shift", alt: "Alt", ctrl: "Control" };
+
+/** 写进 aria-keyshortcuts，读屏照着念：Mac 是 Meta+K，其他是 Control+K */
+export function useAriaKeys(keys: string | undefined): string | undefined {
+  const mod = useIsMac() ? "Meta" : "Control";
+  return keys
+    ?.split("+")
+    .map((key) => (key === "mod" ? mod : (ARIA[key] ?? key.toUpperCase())))
+    .join("+");
+}
+
 /** 快捷键 Kbd：keys 写成 mod+k 这样，mod 在 Mac 上是 ⌘，在 Windows 上是 Ctrl */
 export function Kbd({ keys, className }: { keys: string; className?: string }) {
   return (

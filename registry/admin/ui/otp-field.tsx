@@ -20,6 +20,8 @@ export type OtpFieldProps = {
   /** 放在表单项里不用传，跟着表单项的错误走 */
   error?: boolean;
   disabled?: boolean;
+  /** 正在校验时先不让改，样子不变，焦点也还在 */
+  readOnly?: boolean;
   autoFocus?: boolean;
   /** 没有放在表单项里时，读屏念它 */
   "aria-label"?: string;
@@ -36,6 +38,7 @@ export function OtpField({
   length = 6,
   error,
   disabled: own,
+  readOnly,
   autoFocus = false,
   "aria-label": label = "验证码",
   name,
@@ -64,6 +67,7 @@ export function OtpField({
       onValueComplete={onComplete && ((next) => onComplete(next))}
       length={length}
       disabled={disabled}
+      readOnly={readOnly}
       name={name}
       className={cx("relative flex w-fit gap-2", className)}
     >

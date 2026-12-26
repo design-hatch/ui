@@ -102,7 +102,7 @@ export function MultiSelect<Value extends string>({
         ref={box}
         picked={
           confirms
-            ? summary(namesOf(committed)) || placeholder
+            ? summary(namesOf(committed), committed.length) || placeholder
             : picked.map((option) => ({ ...option, fixed: option.disabled ?? false }))
         }
         placeholder={placeholder}
@@ -156,6 +156,8 @@ export function MultiSelect<Value extends string>({
   );
 }
 
-/** 写在 prefix 后面：两个以内都写出来，再多写几个 */
-const summary = (options: readonly SelectOption[]) =>
-  options.length > 2 ? `${options.length} 个` : options.map(({ label }) => label).join("、");
+/** 写在 prefix 后面：两个以内都写出来，再多、或者名称还没读取到时写几个 */
+const summary = (options: readonly SelectOption[], count: number) =>
+  count > 2 || options.length < count
+    ? `${count} 个`
+    : options.map(({ label }) => label).join("、");
