@@ -44,6 +44,7 @@ export default {
     "status-icon": { title: "状态图标 StatusIcon", categories: ["反馈"] },
     toast: { title: "轻提示 Toast", categories: ["反馈"] },
     banner: { title: "横幅 Banner", categories: ["反馈"] },
+    dialog: { title: "对话框 Dialog", categories: ["反馈"] },
   },
   theme: {
     platform: "web",

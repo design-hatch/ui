@@ -61,6 +61,26 @@ export const accordionMotion = cx(
 /** 关掉公告条、横幅时收起，下面的内容补上来。配合 Base UI 的 Collapsible 用 */
 export const dismissMotion = cx("h-(--collapsible-panel-height)", expand);
 
+/** 对话框：手机上从底部滑入，平板和桌面从 95% 放大 */
+export const dialogMotion = cx(
+  "transition-[opacity,translate,scale] duration-ui-slow ease-ui-enter data-ending-style:duration-ui-normal",
+  "ui-tablet:duration-ui-normal ui-tablet:data-ending-style:duration-ui-fast",
+  leave,
+  closed,
+  "ui-tablet:data-starting-style:opacity-0 ui-tablet:data-ending-style:opacity-0",
+  "motion-safe:max-ui-tablet:data-starting-style:translate-y-full motion-safe:max-ui-tablet:data-ending-style:translate-y-full",
+  "motion-safe:ui-tablet:data-starting-style:scale-95 motion-safe:ui-tablet:data-ending-style:scale-95",
+  "motion-reduce:data-starting-style:opacity-0 motion-reduce:data-ending-style:opacity-0",
+);
+
+/** 对话框下面的遮罩，和对话框一样长 */
+export const dialogBackdropMotion = cx(
+  "transition-opacity duration-ui-slow ease-ui-enter data-ending-style:duration-ui-normal",
+  "ui-tablet:duration-ui-normal ui-tablet:data-ending-style:duration-ui-fast",
+  fade,
+  leave,
+);
+
 /** 轻提示：手机上从下往上移 8，平板和桌面从上往下移 8 */
 export const toastMotion = cx(
   "transition-[opacity,translate] duration-ui-normal ease-ui-enter data-ending-style:duration-ui-fast",
