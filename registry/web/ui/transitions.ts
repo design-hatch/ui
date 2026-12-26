@@ -65,6 +65,13 @@ export const dismissMotion = cx("h-(--collapsible-panel-height)", expand);
 export const slideMotion =
   "transition-[translate,width] duration-ui-normal ease-ui-standard motion-reduce:transition-none";
 
+/** 回到顶部：出现时淡入并上移 8。一直留在页面里，用 data-shown 说明在不在 */
+export const riseMotion = cx(
+  "transition-[opacity,translate,visibility] duration-ui-normal ease-ui-enter",
+  "not-data-shown:pointer-events-none not-data-shown:invisible not-data-shown:opacity-0 not-data-shown:duration-ui-fast not-data-shown:ease-ui-exit",
+  "motion-safe:not-data-shown:translate-y-2",
+);
+
 /** 展开侧边目录里的一组。配合 Base UI 的 Collapsible 用 */
 export const collapseMotion = cx(
   "h-(--collapsible-panel-height) data-ending-style:duration-ui-fast",

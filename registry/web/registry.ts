@@ -32,6 +32,7 @@ export default {
     toc: { title: "页内目录 Toc", categories: ["导航"] },
     pagination: { title: "分页 Pagination", categories: ["导航"] },
     "prev-next": { title: "上下篇 PrevNext", categories: ["导航"] },
+    "back-to-top": { title: "回到顶部 BackToTop", categories: ["导航"] },
     avatar: { title: "头像 Avatar", categories: ["展示"] },
     "avatar-group": { title: "头像组 AvatarGroup", categories: ["展示"] },
     tag: { title: "标签 Tag", categories: ["展示"] },
