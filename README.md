@@ -1,6 +1,6 @@
 # ui
 
-design-hatch 的组件代码。设计在 [workspace](https://github.com/design-hatch/workspace)，这里把它写成各端能直接用的源码，不放任何业务内容。
+design-hatch 的组件代码。设计在 [workspace](https://github.com/design-hatch/workspace) 仓库（目前不公开），这里把它写成各端能直接用的源码，不放任何业务内容。
 
 现在只有移动端，设计稿里的组件都写好了，还没在正式项目里用过。设计稿里的整页布局正在展示应用里逐屏实现，进度看应用里的“页面”目录。
 
@@ -189,8 +189,7 @@ pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOM
      "aliases": { "components": "@/components", "utils": "@/lib/utils" },
      "registries": {
        "@ui-mobile": {
-         "url": "https://raw.githubusercontent.com/design-hatch/ui/main/r/mobile/{name}.json",
-         "headers": { "Authorization": "Bearer ${UI_REGISTRY_TOKEN}" }
+         "url": "https://raw.githubusercontent.com/design-hatch/ui/main/r/mobile/{name}.json"
        }
      }
    }
@@ -198,10 +197,10 @@ pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOM
 
    `css` 换成项目自己的全局 CSS。`@/` 要在 `tsconfig.json` 的 `paths` 里有对应，例如 `"@/*": ["./src/*"]`，组件就装到 `src/components/ui/`。
 
-2. 安装，依赖的部件会自动带上。令牌只放在环境变量里，不写进文件：
+2. 安装，依赖的部件会自动带上：
 
    ```bash
-   UI_REGISTRY_TOKEN=$(gh auth token) npx shadcn@4.24.1 add @ui-mobile/theme @ui-mobile/button
+   npx shadcn@4.24.1 add @ui-mobile/theme @ui-mobile/button
    ```
 
 3. 在全局 CSS 的最后引入 `ui-theme.css`，并把 `:root` 的 `font-size` 设为 16px。
@@ -238,7 +237,7 @@ git branch ui-vendor
 
 ```bash
 git switch ui-vendor
-UI_REGISTRY_TOKEN=$(gh auth token) npx shadcn@4.24.1 add @ui-mobile/dialog --overwrite
+npx shadcn@4.24.1 add @ui-mobile/dialog --overwrite
 git add -A && git commit -m "更新组件库"
 git switch main && git merge ui-vendor
 ```
@@ -248,3 +247,9 @@ git switch main && git merge ui-vendor
 ### 试装没推送的改动
 
 在本仓库运行 `pnpm serve:registry`，把项目里的清单地址临时换成 `http://localhost:4873/r/mobile/{name}.json`。
+
+## 许可
+
+代码用 [MIT 许可证](LICENSE)，可以自由使用、修改和用在商业项目里。图标取自 Lucide 等项目，它们的许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+微信、微信支付、支付宝的名称和标志是各自公司的商标，不在 MIT 许可范围内，这里收录它们不表示与这些公司有合作。用在自己的项目里之前，先确认符合对方的品牌规范。
