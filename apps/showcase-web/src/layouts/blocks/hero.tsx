@@ -107,7 +107,7 @@ const HeroText = ({
   className,
 }: HeroProps & { media?: boolean; className?: string }) => (
   <div className={cx("flex flex-col gap-4 ui-tablet:gap-6", className)}>
-    <h1 className="text-ui-5xl leading-ui-tight font-bold ui-tablet:text-ui-6xl ui-desktop:text-ui-7xl">
+    <h1 className="text-ui-5xl leading-ui-tight font-bold wrap-anywhere ui-tablet:text-ui-6xl ui-desktop:text-ui-7xl">
       {title}
     </h1>
     <p
@@ -129,7 +129,13 @@ const HeroActions = ({
   className,
 }: HeroProps & { media?: boolean; className?: string }) => (
   <div className={cx("flex w-full flex-col gap-3", className)}>
-    <div className="flex w-full flex-col gap-3 ui-tablet:w-auto ui-tablet:flex-row">
+    {/* 照片上的按钮不管页面是浅色还是深色，都取深色主题的颜色，两个才分得出主次 */}
+    <div
+      className={cx(
+        "flex w-full flex-col gap-3 ui-tablet:w-auto ui-tablet:flex-row",
+        media && "dark",
+      )}
+    >
       <HeroButton action={primary} variant={media ? "inverse" : "primary"} />
       {secondary && <HeroButton action={secondary} variant="elevated" />}
     </div>

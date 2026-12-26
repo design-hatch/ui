@@ -16,11 +16,14 @@ export type ContactWay = {
 /** 官网 · 联系：表单只问必要的四项，旁边给出邮箱、电话和地址，不想填表的人也能联系到 */
 export function Contact({
   header,
+  description,
   ways,
   form,
   questions,
 }: {
   header?: Partial<SiteHeaderProps>;
+  /** 多久会回复写在这里 */
+  description: string;
   ways: readonly ContactWay[];
   form: ContactFormProps;
   questions: QuestionsProps["items"];
@@ -40,7 +43,7 @@ export function Contact({
                 聊聊你的团队
               </h1>
               <p className="text-ui-lg text-pretty text-ui-text-secondary ui-tablet:text-ui-xl">
-                写下你的情况，我们在一个工作日内回复。只是想问个问题也没关系。
+                {description}
               </p>
             </div>
             <ul className="flex flex-col gap-5">
@@ -49,7 +52,7 @@ export function Contact({
                   <FeatureIcon icon={icon} size="sm" />
                   <div className="min-w-0 wrap-anywhere">
                     <p className="text-ui-lg font-semibold">{title}</p>
-                    <p className="text-ui-md text-ui-text-secondary">{detail}</p>
+                    <div className="text-ui-md text-ui-text-secondary">{detail}</div>
                   </div>
                 </li>
               ))}

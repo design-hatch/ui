@@ -12,6 +12,7 @@ import {
 import type { NavAction, NavEntry } from "@/components/ui/site-header";
 import type { SiteFooterProps } from "@/components/ui/site-footer";
 import meetingTable from "../assets/photos/meeting-table.jpg";
+import type { CallToActionProps } from "../layouts/blocks/call-to-action";
 
 // 示例网站各页共用的内容，照抄设计稿 web-layouts.pen
 export const BRAND = "品牌名";
@@ -176,3 +177,16 @@ export const FOOTER: SiteFooterProps = {
 
 /** 精简的页脚：只有一行，用在搜索、登录这类页面 */
 export const SHORT_FOOTER: SiteFooterProps = { copyright: FOOTER.copyright, legal: FOOTER.legal };
+
+/** 每页最后的行动引导 */
+export const CLOSING: CallToActionProps = {
+  title: (
+    <>
+      今天就把下一次
+      <br className="ui-tablet:hidden" />
+      会议写成文档
+    </>
+  ),
+  description: `${TRIAL}。`,
+  action: START,
+};

@@ -13,6 +13,7 @@ export type QuestionsProps = {
 
 /** 常见问题：先展开第一条，让人知道能点开 */
 export function Questions({ title, items, contact, joined }: QuestionsProps) {
+  if (items.length === 0) return null;
   return (
     <Section joined={joined} gap="gap-6 ui-tablet:gap-10">
       <SectionHeading title={title} />

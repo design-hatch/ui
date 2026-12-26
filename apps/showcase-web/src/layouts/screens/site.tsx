@@ -1,5 +1,5 @@
-import { ABOUT_JOBS, STORY, TEAM, TEAM_PHOTO, VALUES } from "../../samples/official/about";
-import { sendContact, TEAM_SIZES, WAYS } from "../../samples/official/contact";
+import { INTRO, JOBS, STORY, TEAM, TEAM_PHOTO, VALUES } from "../../samples/official/about";
+import { REPLY_TIME, sendContact, TEAM_SIZES, WAYS } from "../../samples/official/contact";
 import {
   BENEFITS,
   DOWNLOAD_QR,
@@ -12,7 +12,7 @@ import { MAIN_FEATURES, OTHER_FEATURES } from "../../samples/official/features";
 import { PRICING_PERIODS } from "../../samples/official/pricing";
 import { QUESTIONS } from "../../samples/home";
 import { COMPARE } from "../../samples/pricing";
-import { entriesAt, START, TRIAL } from "../../samples/site";
+import { CLOSING, entriesAt } from "../../samples/site";
 import { About } from "../about";
 import { Contact } from "../contact";
 import { Download } from "../download";
@@ -20,7 +20,6 @@ import { Features } from "../features";
 import type { Screens } from "../names";
 import { Pricing } from "../pricing";
 
-const ACTION = { ...START, note: `${TRIAL}。` };
 const CONTACT = { label: "联系我们", href: "/contact" };
 
 /** 官网。首页在 responsive.tsx */
@@ -30,7 +29,7 @@ export const SITE = {
       header={{ entries: entriesAt("产品") }}
       main={MAIN_FEATURES}
       others={OTHER_FEATURES}
-      action={ACTION}
+      action={CLOSING}
     />
   ),
   官网_价格: () => (
@@ -42,23 +41,30 @@ export const SITE = {
       compare={COMPARE}
       questions={QUESTIONS}
       contact={CONTACT}
-      action={ACTION}
+      action={CLOSING}
     />
   ),
   官网_关于: () => (
     <About
       header={{ entries: entriesAt("关于") }}
+      description={INTRO}
       photo={TEAM_PHOTO}
       story={STORY}
       values={VALUES}
       team={TEAM}
-      jobs={ABOUT_JOBS}
+      jobs={JOBS}
     />
   ),
   官网_联系: () => (
     <Contact
+      description={`写下你的情况，我们在${REPLY_TIME}回复。只是想问个问题也没关系。`}
       ways={WAYS}
-      form={{ sizes: TEAM_SIZES, privacyHref: "/privacy", onSend: sendContact }}
+      form={{
+        sizes: TEAM_SIZES,
+        privacyHref: "/privacy",
+        replyTime: REPLY_TIME,
+        onSend: sendContact,
+      }}
       questions={QUESTIONS}
     />
   ),

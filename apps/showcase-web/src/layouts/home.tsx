@@ -11,7 +11,7 @@ import {
   ProgressScene,
 } from "../samples/app-preview";
 import { FEATURED_VOICE, FEATURES, LOGOS, QUESTIONS, STATS, STEPS, VOICES } from "../samples/home";
-import { START, TRIAL } from "../samples/site";
+import { CLOSING, START, TRIAL } from "../samples/site";
 import { CallToAction } from "./blocks/call-to-action";
 import { FeatureGrid, FeatureSplit } from "./blocks/features";
 import { HeroCentered } from "./blocks/hero";
@@ -22,16 +22,19 @@ import { Voices } from "./blocks/voices";
 import { Section } from "./section";
 import { SitePage } from "./site-page";
 
-/** 首页的首屏。手机上换成手机的截图，主标题在逗号处断成两行 */
+/** 手机上在逗号处断成两行 */
+export const HOME_TITLE = (
+  <>
+    让团队的事<span className="max-ui-tablet:hidden">，</span>
+    <br className="ui-tablet:hidden" />
+    一次说清楚
+  </>
+);
+
+/** 首页的首屏。手机上换成手机的截图 */
 export const HomeHero = () => (
   <HeroCentered
-    title={
-      <>
-        让团队的事<span className="max-ui-tablet:hidden">，</span>
-        <br className="ui-tablet:hidden" />
-        一次说清楚
-      </>
-    }
+    title={HOME_TITLE}
     description="讨论、决定和待办都在同一份文档里，没参加会议的人也能跟上进度。"
     primary={START}
     secondary={{ label: "看 2 分钟介绍", href: "/video", icon: <Play /> }}
@@ -111,17 +114,7 @@ export function Home({ header }: { header?: Partial<SiteHeaderProps> }) {
         items={QUESTIONS}
         contact={{ label: "联系我们", href: "/contact" }}
       />
-      <CallToAction
-        title={
-          <>
-            今天就把下一次
-            <br className="ui-tablet:hidden" />
-            会议写成文档
-          </>
-        }
-        description={`${TRIAL}。`}
-        action={START}
-      />
+      <CallToAction {...CLOSING} />
     </SitePage>
   );
 }

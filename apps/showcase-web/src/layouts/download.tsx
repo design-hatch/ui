@@ -35,8 +35,8 @@ export function Download({
   questions: QuestionsProps["items"];
   contact: { label: string; href: string };
 }) {
-  const own = installers.filter((item) => item.system === system);
-  const sorted = [...own, ...installers.filter((item) => !own.includes(item))];
+  const matched = installers.filter((item) => item.system === system);
+  const sorted = [...matched, ...installers.filter((item) => !matched.includes(item))];
   return (
     <SitePage header={header}>
       <section className="pt-8 pb-12 ui-tablet:py-16 ui-desktop:pb-20">
@@ -58,12 +58,12 @@ export function Download({
               </p>
             </div>
             <ul className="grid gap-3 ui-tablet:grid-cols-2">
-              {sorted.map(({ system: own, ...item }) => (
+              {sorted.map(({ system: kind, ...item }) => (
                 <li
-                  key={own}
+                  key={item.href}
                   className={cx(
                     "flex *:w-full",
-                    (own === "mac" || own === "windows") && "max-ui-tablet:hidden",
+                    (kind === "mac" || kind === "windows") && "max-ui-tablet:hidden",
                   )}
                 >
                   <DownloadButton {...item} />

@@ -6,7 +6,7 @@ import { PricingCard, type PricingCardProps, PricingCards } from "@/components/u
 import { SectionHeading } from "@/components/ui/section-heading";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import type { SiteHeaderProps } from "@/components/ui/site-header";
-import { CallToAction } from "./blocks/call-to-action";
+import { CallToAction, type CallToActionProps } from "./blocks/call-to-action";
 import { PageTitle } from "./blocks/page-title";
 import { Questions, type QuestionsProps } from "./blocks/questions";
 import { Section } from "./section";
@@ -40,7 +40,7 @@ export function Pricing({
   compare: readonly CompareGroup[];
   questions: QuestionsProps["items"];
   contact: { label: string; href: string };
-  action: { label: string; href: string; note: string };
+  action: CallToActionProps;
 }) {
   const [value, setValue] = useState(defaultPeriod);
   const period = periods.find((item) => item.value === value) ?? periods[0];
@@ -63,24 +63,16 @@ export function Pricing({
         </PricingCards>
         <p className="text-center text-ui-md text-ui-text-secondary">{note}</p>
       </Section>
-      <Section joined gap="gap-6 ui-tablet:gap-10">
-        <SectionHeading title="逐项对比" />
-        <div className="w-full">
-          <CompareTable label="逐项对比" plans={period?.plans ?? []} groups={compare} />
-        </div>
-      </Section>
+      {compare.length > 0 && (
+        <Section joined gap="gap-6 ui-tablet:gap-10">
+          <SectionHeading title="逐项对比" />
+          <div className="w-full">
+            <CompareTable label="逐项对比" plans={period?.plans ?? []} groups={compare} />
+          </div>
+        </Section>
+      )}
       <Questions joined title="常见问题" items={questions} contact={contact} />
-      <CallToAction
-        title={
-          <>
-            今天就把下一次
-            <br className="ui-tablet:hidden" />
-            会议写成文档
-          </>
-        }
-        description={action.note}
-        action={action}
-      />
+      <CallToAction {...action} />
     </SitePage>
   );
 }

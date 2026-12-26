@@ -10,27 +10,32 @@ export type Feature = { icon: ReactNode; title: string; description: string };
 
 /** 功能介绍 · 卡片：桌面三列，平板两列，手机一条一行并且只留前四条 */
 export function FeatureGrid({
-  id,
   title,
   description,
   items,
   joined,
+  showAll = false,
 }: {
-  id?: string;
   title: string;
   description: string;
   items: readonly Feature[];
   joined?: boolean;
+  /** 手机上也全部显示，用在专门讲功能的页面 */
+  showAll?: boolean;
 }) {
+  if (items.length === 0) return null;
   return (
-    <Section id={id} joined={joined}>
+    <Section joined={joined}>
       <SectionHeading title={title} description={description} />
       <Panel>
         <ul className="flex flex-col gap-5 ui-tablet:grid ui-tablet:grid-cols-2 ui-tablet:gap-10 ui-desktop:grid-cols-3 ui-desktop:gap-12">
           {items.map((item) => (
             <li
               key={item.title}
-              className="border-ui-border-subtle max-ui-tablet:not-first:border-t max-ui-tablet:not-first:pt-5 max-ui-tablet:nth-[n+5]:hidden"
+              className={cx(
+                "border-ui-border-subtle max-ui-tablet:not-first:border-t max-ui-tablet:not-first:pt-5",
+                !showAll && "max-ui-tablet:nth-[n+5]:hidden",
+              )}
             >
               <FeatureCard variant="plain" {...item} />
             </li>
@@ -42,18 +47,21 @@ export function FeatureGrid({
 }
 
 /** 三条并列的说明，不放面板，直接排在页面底色上，例如“我们看重的三件事” */
-export const PlainFeatures = ({ title, items }: { title: string; items: readonly Feature[] }) => (
-  <Section joined>
-    <SectionHeading title={title} />
-    <ul className="grid w-full gap-8 ui-tablet:grid-cols-2 ui-tablet:gap-6 ui-desktop:grid-cols-3">
-      {items.map((item) => (
-        <li key={item.title}>
-          <FeatureCard variant="plain" stacked {...item} />
-        </li>
-      ))}
-    </ul>
-  </Section>
-);
+export function PlainFeatures({ title, items }: { title: string; items: readonly Feature[] }) {
+  if (items.length === 0) return null;
+  return (
+    <Section joined>
+      <SectionHeading title={title} />
+      <ul className="grid w-full gap-8 ui-tablet:grid-cols-2 ui-tablet:gap-6 ui-desktop:grid-cols-3">
+        {items.map((item) => (
+          <li key={item.title}>
+            <FeatureCard variant="plain" stacked {...item} />
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
 
 /** 功能介绍 · 左右图文：桌面左右排，几段连着放时图片左右交替；平板和手机先文后图 */
 export function FeatureSplit({
@@ -81,7 +89,7 @@ export function FeatureSplit({
   children: ReactNode;
 }) {
   return (
-    <Section id={id} joined={joined} className={className}>
+    <Section id={id} label={id && title} joined={joined} className={className}>
       <div className="flex w-full flex-col gap-6 ui-tablet:gap-8 ui-desktop:flex-row ui-desktop:items-center ui-desktop:justify-between ui-desktop:gap-20">
         <div
           className={cx(

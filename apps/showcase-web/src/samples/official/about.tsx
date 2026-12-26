@@ -19,15 +19,20 @@ export const STORY = [
   "所以我们做了这个工具：讨论、决定和待办放在同一份文档里，谁都能随时翻到。它不追求功能最多，只求让人少操一点心。",
 ];
 
-export const VALUES = [
-  {
-    icon: <MessageCircle />,
-    title: "说人话",
-    description: "能用一句话说清楚的，不写成一页。",
-  },
-  { icon: <HandHeart />, title: "替别人省事", description: "多想一步，让接手的人少问一句。" },
-  { icon: <ShieldCheck />, title: "说到做到", description: "答应了的时间和价格，不随便改。" },
-];
+export const INTRO = "我们是一支 40 人的小团队，2021 年开始做这件事。";
+
+export const VALUES = {
+  title: "我们看重的三件事",
+  items: [
+    {
+      icon: <MessageCircle />,
+      title: "说人话",
+      description: "能用一句话说清楚的，不写成一页。",
+    },
+    { icon: <HandHeart />, title: "替别人省事", description: "多想一步，让接手的人少问一句。" },
+    { icon: <ShieldCheck />, title: "说到做到", description: "答应了的时间和价格，不随便改。" },
+  ],
+};
 
 const member = (name: string, role: string, src: string): TeamMemberProps => ({
   name,
@@ -46,4 +51,8 @@ export const TEAM = [
   member("沈一帆", "运营", portrait4),
 ];
 
-export const ABOUT_JOBS = { label: "看看招聘岗位", href: "/jobs" };
+export const JOBS = {
+  description: "产品、工程和客户成功都在招人，可以远程。",
+  label: "看看招聘岗位",
+  href: "/jobs",
+};

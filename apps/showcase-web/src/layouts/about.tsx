@@ -12,6 +12,7 @@ import { SitePage } from "./site-page";
 /** 官网 · 关于：先说一句做什么，再讲为什么做，然后是人和做事的方式 */
 export function About({
   header,
+  description,
   photo,
   story,
   values,
@@ -19,13 +20,16 @@ export function About({
   jobs,
 }: {
   header?: Partial<SiteHeaderProps>;
+  /** 一句话说清是谁：多少人、从哪年开始 */
+  description: string;
   /** 团队合影，写好的 <Image ratio="fill">，高度由这里定 */
   photo: ReactNode;
   /** 一段一条 */
   story: readonly string[];
-  values: readonly Feature[];
+  values: { title: string; items: readonly Feature[] };
   team: readonly TeamMemberProps[];
-  jobs: { label: string; href: string };
+  /** 正在招哪些人 */
+  jobs: { description: string; label: string; href: string };
 }) {
   return (
     <SitePage header={header}>
@@ -37,7 +41,7 @@ export function About({
             变成平常事
           </>
         }
-        description="我们是一支 40 人的小团队，2021 年开始做这件事。"
+        description={description}
       />
       <Section joined label="我们的合影">
         <div className="flex h-50 w-full ui-tablet:h-90 ui-desktop:h-130">{photo}</div>
@@ -52,18 +56,20 @@ export function About({
           </div>
         </div>
       </Section>
-      <PlainFeatures title="我们看重的三件事" items={values} />
-      <Section joined>
-        <SectionHeading title="认识一下我们" />
-        <ul className="grid w-full grid-cols-2 gap-x-3 gap-y-6 ui-tablet:gap-6 ui-desktop:grid-cols-4">
-          {team.map((member) => (
-            <li key={member.name}>
-              <TeamMember {...member} />
-            </li>
-          ))}
-        </ul>
-      </Section>
-      <ActionPanel title="想一起做？" description="产品、工程和客户成功都在招人，可以远程。">
+      <PlainFeatures {...values} />
+      {team.length > 0 && (
+        <Section joined>
+          <SectionHeading title="认识一下我们" />
+          <ul className="grid w-full grid-cols-2 gap-x-3 gap-y-6 ui-tablet:gap-6 ui-desktop:grid-cols-4">
+            {team.map((member) => (
+              <li key={member.name}>
+                <TeamMember {...member} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+      <ActionPanel title="想一起做？" description={jobs.description}>
         <Button href={jobs.href} variant="secondary" className="shrink-0">
           {jobs.label}
         </Button>

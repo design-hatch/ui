@@ -1,19 +1,12 @@
 import { Play } from "lucide-react";
 import type { ReactNode } from "react";
-import { DeviceFrame } from "@/components/ui/device-frame";
 import { LogoWall } from "@/components/ui/logo-wall";
 import homeDesk from "../../assets/photos/home-desk.jpg";
 import teamTable from "../../assets/photos/team-table.jpg";
-import {
-  BrowserPreview,
-  EditingScene,
-  HeroCards,
-  Mockup,
-  PhonePreview,
-} from "../../samples/app-preview";
+import { EditingScene, HeroCards, Mockup } from "../../samples/app-preview";
 import { CASE_VOICES, CASES } from "../../samples/blocks";
 import { FEATURED_VOICE, FEATURES, LOGOS, QUESTIONS, STATS, STEPS } from "../../samples/home";
-import { START, TRIAL } from "../../samples/site";
+import { CLOSING, START, TRIAL } from "../../samples/site";
 import { CallToAction } from "../blocks/call-to-action";
 import { Cases } from "../blocks/cases";
 import { FeatureGrid, FeatureSplit } from "../blocks/features";
@@ -22,6 +15,7 @@ import { Questions } from "../blocks/questions";
 import { Stats } from "../blocks/stats";
 import { Steps } from "../blocks/steps";
 import { Voices } from "../blocks/voices";
+import { HOME_TITLE, HomeHero } from "../home";
 import type { Screens } from "../names";
 import { SitePage } from "../site-page";
 
@@ -39,15 +33,6 @@ const TEXTS = {
 };
 const INTRO = { label: "看 2 分钟介绍", href: "/video", icon: <Play /> };
 
-/** 居中的两种：手机上断成两行，宽一些时用逗号连成一行 */
-const ONE_LINE = (
-  <>
-    让团队的事<span className="max-ui-tablet:hidden">，</span>
-    <br className="ui-tablet:hidden" />
-    一次说清楚
-  </>
-);
-
 /** 单独看一个区块，没有导航和页脚 */
 const alone = (name: string, block: ReactNode) => () => (
   <main>
@@ -60,7 +45,7 @@ const alone = (name: string, block: ReactNode) => () => (
 export const BLOCKS = {
   首屏_居中: () => (
     <SitePage footer={null}>
-      <HeroCentered {...TEXTS} roomy title={ONE_LINE} secondary={INTRO}>
+      <HeroCentered {...TEXTS} roomy title={HOME_TITLE} secondary={INTRO}>
         <div className="w-full">
           <LogoWall description="这些团队每天都在用" logos={LOGOS} />
         </div>
@@ -97,21 +82,7 @@ export const BLOCKS = {
   ),
   首屏_产品截图: () => (
     <SitePage footer={null}>
-      <HeroCentered {...TEXTS} title={ONE_LINE} secondary={INTRO}>
-        <Mockup label="产品截图：手机上看今天和明天的安排" className="ui-tablet:hidden">
-          <DeviceFrame type="phone">
-            <PhonePreview />
-          </DeviceFrame>
-        </Mockup>
-        <Mockup
-          label="产品截图：三个人在同一份会议文档里写待办和决定"
-          className="w-full max-w-280 max-ui-tablet:hidden"
-        >
-          <DeviceFrame className="h-141">
-            <BrowserPreview />
-          </DeviceFrame>
-        </Mockup>
-      </HeroCentered>
+      <HomeHero />
     </SitePage>
   ),
   "区块_功能介绍 · 卡片": alone(
@@ -164,19 +135,5 @@ export const BLOCKS = {
       contact={{ label: "联系我们", href: "/contact" }}
     />,
   ),
-  区块_行动引导: alone(
-    "行动引导",
-    <CallToAction
-      joined={false}
-      title={
-        <>
-          今天就把下一次
-          <br className="ui-tablet:hidden" />
-          会议写成文档
-        </>
-      }
-      description={`${TRIAL}。`}
-      action={START}
-    />,
-  ),
+  区块_行动引导: alone("行动引导", <CallToAction {...CLOSING} joined={false} />),
 } satisfies Screens;

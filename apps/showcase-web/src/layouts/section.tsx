@@ -16,7 +16,7 @@ export function Section({
   joined?: boolean;
   /** 区块标题和下面内容的间隔 */
   gap?: string;
-  /** 区块里没有标题时，写给读屏的名称 */
+  /** 写给读屏的名称：区块里没有标题时，或者能从别处跳过来时 */
   label?: string;
   /** 从别处跳到这一块时用，例如 #more */
   id?: string;
@@ -28,7 +28,8 @@ export function Section({
       id={id}
       aria-label={label}
       className={cx(
-        "pb-12 ui-tablet:pb-16 ui-desktop:pb-20",
+        // 从标签页跳过来时焦点会停在整块上，不用画出来
+        "pb-12 outline-none ui-tablet:pb-16 ui-desktop:pb-20",
         !joined && "pt-12 ui-tablet:pt-16 ui-desktop:pt-20",
         className,
       )}

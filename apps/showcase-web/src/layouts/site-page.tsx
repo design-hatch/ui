@@ -18,7 +18,8 @@ export function SitePage({
   children: ReactNode;
 }) {
   return (
-    <>
+    // 内容少的页面，页脚也贴在窗口底部
+    <div className="flex min-h-dvh flex-col">
       <SkipLink />
       {announcement}
       <SiteHeader
@@ -29,10 +30,10 @@ export function SitePage({
         searchHref="/search"
         {...header}
       />
-      <main id="main" tabIndex={-1} className="outline-none">
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
       {footer && <SiteFooter {...footer} />}
-    </>
+    </div>
   );
 }

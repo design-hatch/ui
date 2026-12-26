@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { SiteHeaderProps } from "@/components/ui/site-header";
 import { Tabs } from "@/components/ui/tabs";
-import { CallToAction } from "./blocks/call-to-action";
+import { CallToAction, type CallToActionProps } from "./blocks/call-to-action";
 import { type Feature, FeatureGrid, FeatureSplit } from "./blocks/features";
 import { PageTitle } from "./blocks/page-title";
 import { SitePage } from "./site-page";
@@ -29,7 +29,7 @@ export function Features({
   header?: Partial<SiteHeaderProps>;
   main: readonly MainFeature[];
   others: readonly Feature[];
-  action: { label: string; href: string; note: string };
+  action: CallToActionProps;
 }) {
   return (
     <SitePage header={header}>
@@ -63,18 +63,8 @@ export function Features({
           {scene}
         </FeatureSplit>
       ))}
-      <FeatureGrid title="还有这些" description="小功能，用惯了就离不开。" items={others} />
-      <CallToAction
-        title={
-          <>
-            今天就把下一次
-            <br className="ui-tablet:hidden" />
-            会议写成文档
-          </>
-        }
-        description={action.note}
-        action={action}
-      />
+      <FeatureGrid title="还有这些" description="小功能，用惯了就离不开。" items={others} showAll />
+      <CallToAction {...action} />
     </SitePage>
   );
 }

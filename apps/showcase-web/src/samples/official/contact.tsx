@@ -29,6 +29,8 @@ export const WAYS: ContactWay[] = [
   { icon: <MapPin />, title: "来坐坐", detail: "示例市示例路 1 号 8 层" },
 ];
 
+export const REPLY_TIME = "一个工作日内";
+
 export const TEAM_SIZES: SelectOption<string>[] = [
   { value: "1-9", label: "1 到 9 人" },
   { value: "10-50", label: "10 到 50 人" },

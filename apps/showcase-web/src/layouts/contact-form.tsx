@@ -10,20 +10,25 @@ import { TextArea } from "@/components/ui/text-area";
 import { TextField } from "@/components/ui/text-field";
 import { Consent } from "./blocks/consent";
 import { checkContact, type ContactData, type ContactErrors, MESSAGE_MAX } from "./contact-check";
+import { type Submit, useReady, useSubmit } from "./use-submit";
 
 export type ContactFormProps = {
   sizes: readonly SelectOption<string>[];
   privacyHref: string;
-  /** 交给接口。没发出去时返回原因，写在按钮上面；抛出错误也接得住 */
-  onSend: (data: ContactData) => Promise<string | void>;
+  /** 多久会回复，发出去以后显示，例如“一个工作日内” */
+  replyTime: string;
+  /** 交给接口。没发出去时返回原因，写在按钮上面 */
+  onSend: Submit<ContactData>;
 };
 
 /** 联系表单：点了发送才检查，停到第一个没填好的地方；发出去以后换成一句确认 */
-export function ContactForm({ sizes, privacyHref, onSend }: ContactFormProps) {
+export function ContactForm({ sizes, privacyHref, replyTime, onSend }: ContactFormProps) {
+  const ready = useReady();
   const [errors, setErrors] = useState<ContactErrors>({});
-  const [sending, setSending] = useState(false);
-  const [failure, setFailure] = useState<string>();
-  const [sentTo, setSentTo] = useState<string>();
+  const [email, setEmail] = useState("");
+  const { status, failure, submit: send, clear } = useSubmit(onSend);
+  const sending = status === "busy";
+  const sent = status === "done";
   const fields = {
     name: useRef<HTMLInputElement>(null),
     email: useRef<HTMLInputElement>(null),
@@ -35,13 +40,13 @@ export function ContactForm({ sizes, privacyHref, onSend }: ContactFormProps) {
   const done = useRef<HTMLDivElement>(null);
   // 表单整块没了，焦点移到确认上，读屏才会念
   useLayoutEffect(() => {
-    if (sentTo !== undefined) done.current?.focus();
-  }, [sentTo]);
+    if (sent) done.current?.focus();
+  }, [sent]);
 
   const fixed = (name: keyof ContactData) => () =>
     setErrors((all) => ({ ...all, [name]: undefined }));
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (sending) return;
     const form = new FormData(event.currentTarget);
@@ -55,7 +60,7 @@ export function ContactForm({ sizes, privacyHref, onSend }: ContactFormProps) {
     };
     const found = checkContact(data);
     setErrors(found);
-    setFailure(undefined);
+    clear();
     const first = (Object.keys(found) as (keyof ContactData)[])[0];
     if (first) {
       fields[first].current?.focus();
@@ -63,28 +68,24 @@ export function ContactForm({ sizes, privacyHref, onSend }: ContactFormProps) {
     }
     // 在输入框里按回车也能提交，输入框马上会锁住，焦点先移到按钮上才不会丢
     button.current?.focus();
-    setSending(true);
-    const reason = await onSend(data).catch(() => "没有发出去，请检查网络后重试");
-    setSending(false);
-    if (typeof reason === "string") setFailure(reason);
-    else setSentTo(data.email);
+    setEmail(data.email);
+    void send(data);
   };
 
-  if (sentTo !== undefined)
+  if (sent)
     return (
       <div ref={done} tabIndex={-1} className="py-10 outline-none ui-tablet:py-20">
         <PageState
           type="success"
           level={2}
           title="已经收到"
-          description={`我们在一个工作日内回复到 ${sentTo}。`}
+          description={`我们会在${replyTime}回复到 ${email}。`}
         />
       </div>
     );
 
   return (
-    // method="post"：脚本还没接上就提交时，填的内容不会跑到网址里
-    <form noValidate method="post" onSubmit={submit} className="flex flex-col gap-6">
+    <form noValidate onSubmit={submit} className="flex flex-col gap-6">
       <div className="flex flex-col gap-6 ui-tablet:flex-row ui-tablet:gap-4">
         <TextField
           ref={fields.name}
@@ -118,6 +119,7 @@ export function ContactForm({ sizes, privacyHref, onSend }: ContactFormProps) {
         label="团队人数"
         name="size"
         options={sizes}
+        aria-required
         disabled={sending}
         error={errors.size}
         onValueChange={fixed("size")}
@@ -145,7 +147,7 @@ export function ContactForm({ sizes, privacyHref, onSend }: ContactFormProps) {
         我已阅读并同意 <Link href={privacyHref}>隐私政策</Link>
       </Consent>
       {failure && <Banner tone="error" title={failure} permanent />}
-      <Button ref={button} type="submit" size="xl" loading={sending}>
+      <Button ref={button} type={ready ? "submit" : "button"} size="xl" loading={sending}>
         发送
       </Button>
     </form>
