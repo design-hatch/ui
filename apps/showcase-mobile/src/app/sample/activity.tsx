@@ -4,7 +4,7 @@ import { PictureStatusBar } from "@/components/ui/status-bar";
 import { toast } from "@/components/ui/toast";
 import { useJoined } from "../../joined";
 import { ActivityDetailPage } from "../../layouts/activity-detail";
-import { ACTIVITY } from "../../layouts/sample-data";
+import { ACTIVITY, TODAY } from "../../layouts/sample-data";
 import { soon } from "../../soon";
 
 export default function ActivityScreen() {
@@ -17,6 +17,7 @@ export default function ActivityScreen() {
       <ActivityDetailPage
         activity={ACTIVITY}
         joinedOn={joinedOn}
+        today={TODAY}
         onCoverChange={setCovered}
         onBack={router.back}
         onSignUp={() => router.push("/sample/sign-up")}

@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useJoined } from "../../joined";
-import { ACTIVITY } from "../../layouts/sample-data";
+import { ACTIVITY, TODAY } from "../../layouts/sample-data";
 import { SignedUpPage } from "../../layouts/submitted";
 
 export default function SignedUpScreen() {
@@ -10,6 +10,7 @@ export default function SignedUpScreen() {
     <SignedUpPage
       activity={ACTIVITY}
       date={joinedOn}
+      today={TODAY}
       onDone={() => router.dismissTo("/sample")}
       // 报名页已经换成这一页，下面就是活动详情
       onViewActivity={router.back}

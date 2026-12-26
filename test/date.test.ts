@@ -79,7 +79,10 @@ test("分钟落到整格，往后靠时能进到下一天", () => {
 });
 
 test("写成文字", () => {
-  assert.equal(formatDay(new Date(2026, 11, 24)), "12月24日 周四");
-  assert.equal(formatDay(new Date(2026, 11, 27)), "12月27日 周日");
+  const today = new Date(2026, 11, 23);
+  assert.equal(formatDay(new Date(2026, 11, 24), today), "12月24日 周四");
+  assert.equal(formatDay(new Date(2026, 11, 27), today), "12月27日 周日");
+  assert.equal(formatDay(new Date(2027, 0, 2), today), "2027年1月2日 周六");
+  assert.equal(formatDay(new Date(2025, 11, 31), today), "2025年12月31日 周三");
   assert.equal(formatMonth(new Date(2027, 0, 1)), "2027年1月");
 });

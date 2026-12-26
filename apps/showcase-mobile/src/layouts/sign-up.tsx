@@ -188,7 +188,10 @@ export function SignUpPage({
             <SectionHeader title="活动" />
             <DescriptionList>
               <DescriptionItem label="名称" value={activity.title} />
-              <DescriptionItem label="时间" value={`${formatDay(form.date)} ${activity.time}`} />
+              <DescriptionItem
+                label="时间"
+                value={`${formatDay(form.date, today)} ${activity.time}`}
+              />
               <DescriptionItem label="集合" value={activity.place} />
             </DescriptionList>
           </View>
@@ -271,7 +274,7 @@ function DateStep({
       bar={
         <BottomBar
           variant="info"
-          title={formatDay(date)}
+          title={formatDay(date, today)}
           description={`${activity.time} 在${activity.place}集合`}
           primary={{ label: "下一步", onPress: onNext }}
           // 往上叠一截，圆角外面露出的才是内容

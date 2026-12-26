@@ -5,7 +5,7 @@ import { ActivityDetailPage } from "../activity-detail";
 import { MePage } from "../me";
 import type { Screens } from "../names";
 import { ProfilePage } from "../profile";
-import { ACTIVITY, POSTS } from "../sample-data";
+import { ACTIVITY, POSTS, TODAY } from "../sample-data";
 import { wait } from "../sample-load";
 import { TabFrame } from "../tab-frame";
 
@@ -38,6 +38,7 @@ export function Detail({
       <PictureStatusBar onPicture={covered} />
       <ActivityDetailPage
         activity={ACTIVITY}
+        today={TODAY}
         onCoverChange={setCovered}
         joinedOn={joined ? ACTIVITY.day : undefined}
         startAtEnd={startAtEnd}

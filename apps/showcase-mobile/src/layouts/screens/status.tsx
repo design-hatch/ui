@@ -9,7 +9,7 @@ import {
   AlbumForbiddenPage,
   EmptySavedPage,
 } from "../no-content";
-import { ACTIVITY } from "../sample-data";
+import { ACTIVITY, TODAY } from "../sample-data";
 import { SignedUpPage, SignUpFailedPage } from "../submitted";
 import { Detail } from "./detail";
 
@@ -23,7 +23,13 @@ export const STATUS: Screens<"状态"> = {
   ),
   状态_内容已删除: ({ onBack }) => <ActivityDeletedPage onBack={onBack} onBrowse={soon} />,
   状态_提交成功: ({ onBack }) => (
-    <SignedUpPage activity={ACTIVITY} date={ACTIVITY.day} onDone={onBack} onViewActivity={soon} />
+    <SignedUpPage
+      activity={ACTIVITY}
+      date={ACTIVITY.day}
+      today={TODAY}
+      onDone={onBack}
+      onViewActivity={soon}
+    />
   ),
   状态_提交失败: ({ onBack }) => (
     <SignUpFailedPage onBack={onBack} onRetry={soon} onEdit={onBack} />

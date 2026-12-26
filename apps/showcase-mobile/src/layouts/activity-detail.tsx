@@ -82,6 +82,8 @@ export type ActivityDetailPageProps = {
   onSave: () => void;
   /** 点时间、地点、报名的人、评论和相关活动 */
   onOpen: () => void;
+  /** 今天是哪天，不是今年的日期要写年份。不传就用手机上的 */
+  today?: Date;
 };
 
 /** 设计稿“详情”：图文详情的未滚动、已滚动、已报名 */
@@ -97,6 +99,7 @@ export function ActivityDetailPage({
   onShare,
   onSave,
   onOpen,
+  today,
 }: ActivityDetailPageProps) {
   const insets = useSafeAreaInsets();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -106,7 +109,7 @@ export function ActivityDetailPage({
   const { scrolled, onScroll } = useScrolled(COVER - OVERLAP - insets.top - 56);
   useEffect(() => onCoverChange(!scrolled), [scrolled, onCoverChange]);
   const joined = joinedOn !== undefined;
-  const [day = "", weekday = ""] = formatDay(joinedOn ?? activity.day).split(" ");
+  const [day = "", weekday = ""] = formatDay(joinedOn ?? activity.day, today).split(" ");
 
   return (
     <View className="flex-1 bg-ui-bg-page">

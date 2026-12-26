@@ -27,7 +27,7 @@ export type PublishForm = {
 export type PublishImages = Pick<ImageUploadProps, "images" | "onAdd" | "onRemove" | "onRetry">;
 
 /** 12月26日 周六 08:30 */
-const formatTime = (time: Date) => `${formatDay(time)} ${formatClock(time)}`;
+const formatTime = (time: Date, today: Date) => `${formatDay(time, today)} ${formatClock(time)}`;
 
 const check = ({ title, time, place }: PublishForm, { images }: PublishImages) => ({
   title: title.trim() === "" ? "请填写活动名称" : undefined,
@@ -110,7 +110,7 @@ export function PublishPage({
               <SelectField
                 label="时间"
                 requirement="必填"
-                value={form.time ? formatTime(form.time) : ""}
+                value={form.time ? formatTime(form.time, today) : ""}
                 error={shown.time}
                 open={picking === "time"}
                 onPress={() => pick("time")}
