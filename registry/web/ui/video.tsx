@@ -1,7 +1,7 @@
 "use client";
 
 import { Play } from "lucide-react";
-import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { cx, focusEdge } from "@/components/ui/lib";
@@ -42,6 +42,9 @@ export function Video(props: VideoProps) {
 
 type Stage = "cover" | "loading" | "playing" | "failed";
 
+/** 双击的第二下最晚隔多久，单位毫秒，和系统默认的一样 */
+const DOUBLE = 500;
+
 function Player({ src, title, poster, captions, duration, crossOrigin, className }: VideoProps) {
   const [stage, setStage] = useState<Stage>("cover");
   const video = useRef<HTMLVideoElement>(null);
@@ -49,10 +52,20 @@ function Player({ src, title, poster, captions, duration, crossOrigin, className
   /** 播到一半断了，重试时从这里接着放 */
   const from = useRef(0);
   const length = lengthOf(duration);
+  /** 刚点过播放。双击的第二下会落到播放器上，把刚开始的视频又暂停，先挡一会儿 */
+  const [fresh, setFresh] = useState(false);
+  useEffect(() => {
+    if (!fresh) return;
+    const timer = setTimeout(() => setFresh(false), DOUBLE);
+    return () => clearTimeout(timer);
+  }, [fresh]);
 
   const start = () => {
     // 马上画出来，在这一下点击里就开始播放：有的浏览器过后再播会拦下来
-    flushSync(() => setStage(src ? "loading" : "failed"));
+    flushSync(() => {
+      setStage(src ? "loading" : "failed");
+      setFresh(true);
+    });
     // 点的按钮没了，焦点交给播放器，接着按空格就能暂停。没有地址时只有“重试”
     (video.current ?? retry.current)?.focus({ preventScroll: true });
     video.current?.play().catch((reason: unknown) => {
@@ -63,7 +76,8 @@ function Player({ src, title, poster, captions, duration, crossOrigin, className
   const fail = () => {
     const own = video.current;
     const focused = own !== null && own === document.activeElement;
-    from.current = own?.currentTime ?? 0;
+    // 重试时没加载出来，进度是 0，留着上一次断开的地方
+    from.current = own?.currentTime || from.current;
     flushSync(() => setStage("failed"));
     if (focused) retry.current?.focus({ preventScroll: true });
   };
@@ -71,6 +85,10 @@ function Player({ src, title, poster, captions, duration, crossOrigin, className
 
   return (
     <div
+      onMouseDown={(event) => {
+        // 按在封面和遮罩上，焦点仍留在播放器
+        if (stage === "loading" || fresh) event.preventDefault();
+      }}
       className={cx(
         "relative aspect-video w-full min-w-0 rounded-ui-2xl bg-ui-bg-media *:rounded-[inherit]",
         className,
@@ -149,6 +167,7 @@ function Player({ src, title, poster, captions, duration, crossOrigin, className
           </Button>
         </div>
       )}
+      {fresh && <div className="absolute inset-0" />}
     </div>
   );
 }

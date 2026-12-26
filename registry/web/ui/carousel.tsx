@@ -3,10 +3,10 @@
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import {
   Children,
-  type FocusEvent,
   isValidElement,
   type PointerEvent,
   type ReactNode,
+  type RefObject,
   type TouchEvent,
   useEffect,
   useLayoutEffect,
@@ -23,11 +23,11 @@ export type CarouselProps = {
   label: string;
   /**
    * 一个子元素是一张，铺满画面，例如 <img src="…" alt="…" />。整张能点的写成链接，里面再放图。
-   * 会增减的要写 key
+   * 会增减的要写 key。没翻到的几张是锁住的，浏览器的页内查找找不到里面的字，要让人查得到的写在轮播外面
    */
   children: ReactNode;
   /**
-   * 每 5 秒翻一张，下面多一个暂停按钮。鼠标、键盘焦点在里面或手指按着时先停下，
+   * 每 5 秒翻一张，下面多一个暂停按钮。鼠标、键盘焦点在里面或手指按着时先停下，滚出屏幕、藏起来时也不翻。
    * 访客打开“减弱动态效果”时不自动翻
    */
   autoPlay?: boolean;
@@ -37,6 +37,8 @@ export type CarouselProps = {
 
 /** 自动播放时每张停多久，单位毫秒 */
 const STAY = 5000;
+/** 每隔多久看一次有没有人在用，单位毫秒 */
+const TICK = 250;
 
 /**
  * 轮播 Carousel：截图和案例。多数人只看第一张，重要的信息不放在里面。
@@ -45,6 +47,7 @@ const STAY = 5000;
 export function Carousel({ label, children, autoPlay = false, className }: CarouselProps) {
   const slides = Children.toArray(children);
   const count = slides.length;
+  const box = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [reached, setReached] = useState(0);
   const current = Math.max(0, Math.min(reached, count - 1));
@@ -52,7 +55,6 @@ export function Carousel({ label, children, autoPlay = false, className }: Carou
   const goal = useRef<number>(undefined);
   const [spoken, setSpoken] = useState("");
   const still = useSyncExternalStore(watchStill, isStill, notYet);
-  const { held, ...holding } = useHeld();
   /** 访客自己按过暂停或继续以后，就听他的 */
   const [choice, setChoice] = useState<boolean>();
   const playing = choice ?? (autoPlay && still !== true);
@@ -67,16 +69,20 @@ export function Carousel({ label, children, autoPlay = false, className }: Carou
   };
   const follow = () => {
     const own = track.current;
-    if (!own) return;
+    // 藏着时量不出来，留着原来的
+    if (!own || own.clientWidth === 0) return;
     if (goal.current !== undefined) {
       if (Math.abs(stopOf(own, goal.current) - own.scrollLeft) > 1) return;
       goal.current = undefined;
     }
     reach(own, nearest(own));
   };
+  /** 人自己横着翻起来了，圆点改成跟着画面走 */
   const letGo = () => {
     goal.current = undefined;
   };
+  /** 手指按下的地方，用来分清横着翻和竖着滚页面 */
+  const from = useRef({ x: 0, y: 0 });
   const go = (to: number) => {
     const own = track.current;
     if (!own) return;
@@ -97,21 +103,24 @@ export function Carousel({ label, children, autoPlay = false, className }: Carou
     if (track.current) setReached(nearest(track.current));
   }, []);
 
-  const advance = useRef(() => {});
-  useEffect(() => {
-    advance.current = () => go(current + 1);
+  const seen = useSeen(track, count > 0, () => {
+    goal.current ??= current;
+    // 滑到一半藏起来的，再出现时浏览器会接着滑，马上摆正会停歪，等下一帧
+    requestAnimationFrame(() => {
+      const own = track.current;
+      if (!own || goal.current === undefined) return;
+      own.scrollTo({ left: stopOf(own, goal.current), behavior: "instant" });
+      goal.current = undefined;
+    });
   });
-  const running = autoPlay && playing && !held && count > 1;
-  // current 变了就重新数，刚翻过的一张也停满 5 秒
-  useEffect(() => {
-    if (!running) return;
-    const timer = setInterval(() => !document.hidden && advance.current(), STAY);
-    return () => clearInterval(timer);
-  }, [running, current]);
+  const holding = useAutoTurn(box, seen, autoPlay && playing && count > 1, current, () =>
+    go(current + 1),
+  );
 
   if (count === 0) return null;
   return (
     <section
+      ref={box}
       aria-roledescription="轮播"
       aria-label={label}
       {...holding}
@@ -137,9 +146,23 @@ export function Carousel({ label, children, autoPlay = false, className }: Carou
             letGo();
             follow();
           }}
-          onWheel={letGo}
-          onTouchStart={letGo}
-          onKeyDown={letGo}
+          onWheel={({ deltaX, deltaY, shiftKey }) => {
+            if (shiftKey || Math.abs(deltaX) > Math.abs(deltaY)) letGo();
+          }}
+          onTouchStart={({ touches }) => {
+            const at = touches[0];
+            if (at) from.current = { x: at.clientX, y: at.clientY };
+          }}
+          onTouchMove={({ touches }) => {
+            const at = touches[0];
+            if (!at) return;
+            const across = Math.abs(at.clientX - from.current.x);
+            // 手指难免抖一下，横着过了 8 才算
+            if (across > 8 && across > Math.abs(at.clientY - from.current.y)) letGo();
+          }}
+          onKeyDown={({ key }) => {
+            if (key === "ArrowLeft" || key === "ArrowRight") letGo();
+          }}
           className={cx(
             "relative flex min-w-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] focus:outline-none motion-safe:scroll-smooth",
             // 四周多留一点，放得下影子和焦点描边，停住时旁边那张正好在外面
@@ -240,23 +263,79 @@ function nearest(track: HTMLElement) {
   return Math.max(0, away.indexOf(Math.min(...away)));
 }
 
-/** 鼠标、键盘焦点在里面，或手指按着 */
-function useHeld() {
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const [touched, setTouched] = useState(false);
-  const lift = ({ touches }: TouchEvent) => setTouched(touches.length > 0);
+/**
+ * 这一块现在看不看得到：滚出屏幕、收在别的标签页里都算看不到。
+ * 藏着时滚不动，有的浏览器还会退回开头，所以再出现时先摆正
+ */
+function useSeen(track: RefObject<HTMLElement | null>, some: boolean, onReturn: () => void) {
+  const seen = useRef<boolean>(undefined);
+  const latest = useRef(onReturn);
+  useEffect(() => {
+    latest.current = onReturn;
+  });
+  useEffect(() => {
+    const own = track.current;
+    if (!some || !own) return;
+    const observer = new IntersectionObserver((entries) => {
+      const now = entries.at(-1)?.isIntersecting ?? false;
+      if (now && seen.current === false) latest.current();
+      seen.current = now;
+    });
+    observer.observe(own);
+    return () => observer.disconnect();
+  }, [track, some]);
+  return seen;
+}
+
+/** 每停满 5 秒翻一张。有人在用或者看不到时不翻，之后从头数 */
+function useAutoTurn(
+  box: RefObject<HTMLElement | null>,
+  seen: RefObject<boolean | undefined>,
+  on: boolean,
+  current: number,
+  next: () => void,
+) {
+  const mouse = useRef(false);
+  const finger = useRef(false);
+  const latest = useRef(next);
+  useEffect(() => {
+    latest.current = next;
+  });
+  useEffect(() => {
+    // 脚本接上时鼠标可能已经停在上面，那次移入收不到。触屏点过以后也算 :hover，不看
+    mouse.current =
+      matchMedia("(hover: hover)").matches && (box.current?.matches(":hover") ?? false);
+  }, [box]);
+  // current 变了就重新数，刚翻过的一张也停满 5 秒
+  useEffect(() => {
+    if (!on) return;
+    let waited = 0;
+    const timer = setInterval(() => {
+      // 焦点每次现看：停着的那张可能已经被去掉了，那时收不到焦点离开。
+      // 点过、摸过的按钮也有焦点，人早就走开了，只认键盘停上来的
+      const focused = box.current?.querySelector(":focus-visible");
+      const busy = document.hidden || !seen.current || mouse.current || finger.current || focused;
+      waited = busy ? 0 : waited + TICK;
+      if (waited < STAY) return;
+      waited = 0;
+      latest.current();
+    }, TICK);
+    return () => clearInterval(timer);
+  }, [box, seen, on, current]);
+  const lift = ({ touches }: TouchEvent) => {
+    finger.current = touches.length > 0;
+  };
   return {
-    held: hovered || focused || touched,
     // 触摸以后浏览器会补一次移入，却没有移出，只认鼠标
-    onPointerEnter: ({ pointerType }: PointerEvent) => setHovered(pointerType === "mouse"),
-    onPointerLeave: () => setHovered(false),
-    // 点过、摸过的按钮也有焦点，人早就走开了，只认键盘停上来的
-    onFocus: ({ target }: FocusEvent) => setFocused(target.matches(":focus-visible")),
-    onBlur: ({ currentTarget, relatedTarget }: FocusEvent) => {
-      if (!currentTarget.contains(relatedTarget)) setFocused(false);
+    onPointerEnter: ({ pointerType }: PointerEvent) => {
+      mouse.current = pointerType === "mouse";
     },
-    onTouchStart: () => setTouched(true),
+    onPointerLeave: () => {
+      mouse.current = false;
+    },
+    onTouchStart: () => {
+      finger.current = true;
+    },
     onTouchEnd: lift,
     onTouchCancel: lift,
   };

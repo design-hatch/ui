@@ -72,6 +72,16 @@ test("内容卡片：只有一个链接，没写的部分不留空行", async ()
   assert.doesNotMatch(bare, /mt-auto|line-clamp-2 text-ui-md/);
 });
 
+test("内容卡片：链接盖在头像、图片和摘要上面，又不盖到卡片外面", async () => {
+  const html = await card({
+    variant: "text",
+    author: "林晓",
+    description: createElement("span", { style: { position: "relative" } }, "带定位的字"),
+  });
+  assert.match(html, /^<article class="[^"]*\bisolate\b/);
+  assert.match(html, /<a class="[^"]*\bafter:z-1\b/);
+});
+
 const table = (columns: string[], rows: ReactNode[][]) =>
   render("table", "Table", { label: "用量", columns: columns.map((title) => ({ title })), rows });
 
@@ -114,13 +124,23 @@ test("时间线：没有内容时不显示，只有第一条能是最新的", as
   assert.equal(count(await timeline(items, { latest: false }), /bg-ui-border-selected/g), 0);
 });
 
-test("图片：服务端先不说失败，也不盖住图片；没有图注时不用 figure", async () => {
+test("图片：服务端先不说失败，也不盖住图片；没有图注时不念成插图", async () => {
   const image = createElement("img", { src: "/a.jpg", alt: "书桌" });
   const html = await render("image", "Image", {}, image);
-  assert.doesNotMatch(html, /没有加载出来|opacity-0|<figure/);
+  assert.doesNotMatch(html, /没有加载出来|opacity-0|<figcaption/);
   assert.match(html, /alt="书桌"/);
-  assert.match(await render("image", "Image", { caption: "图注" }, image), /<figcaption/);
+  // 图注增减时外层的标签不能变，不然里面的图片会整个重来
+  assert.match(html, /<figure role="presentation"/);
+  const captioned = await render("image", "Image", { caption: "图注" }, image);
+  assert.match(captioned, /<figure class/);
+  assert.match(captioned, /<figcaption/);
   assert.doesNotMatch(await render("image", "Image", {}, null), /<img/);
+});
+
+test("图片：放行内的 svg 时颜色不变透明", async () => {
+  const svg = createElement("svg", { stroke: "currentColor" });
+  // 只把 <img> 的替代文字藏起来
+  assert.doesNotMatch(await render("image", "Image", {}, svg), /[" ]text-transparent/);
 });
 
 const video = (props: object) =>
