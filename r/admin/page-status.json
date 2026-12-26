@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "page-status",
+  "type": "registry:ui",
+  "title": "整页状态 PageStatus",
+  "categories": [
+    "反馈"
+  ],
+  "dependencies": [
+    "lucide-react@^1.96.0"
+  ],
+  "registryDependencies": [
+    "@ui-admin/lib"
+  ],
+  "files": [
+    {
+      "path": "ui/page-status.tsx",
+      "type": "registry:ui",
+      "content": "import { FileSearch, Lock, LogIn, ServerCrash, WifiOff, Wrench } from \"lucide-react\";\nimport type { ReactNode } from \"react\";\nimport { cx, type IconComponent } from \"@/components/ui/lib\";\n\nconst TYPES = {\n  forbidden: {\n    icon: Lock,\n    title: \"你没有查看这个页面的权限\",\n    description: \"需要查看时，向管理员申请权限。\",\n  },\n  notfound: {\n    icon: FileSearch,\n    title: \"找不到这个页面\",\n    description: \"链接可能写错了，或者内容已经被删除。\",\n  },\n  servererror: {\n    icon: ServerCrash,\n    title: \"页面出错了\",\n    description: \"已经记录了这个问题，稍后重试。\",\n  },\n  offline: {\n    icon: WifiOff,\n    title: \"网络断开了\",\n    description: \"检查网络，连上后会自动刷新。\",\n  },\n  maintenance: { icon: Wrench, title: \"正在维护\", description: \"稍后再来，数据不受影响。\" },\n  expired: { icon: LogIn, title: \"登录已过期\", description: \"重新登录后会回到这个页面。\" },\n};\n\nexport type PageStatusProps = {\n  type: keyof typeof TYPES;\n  /** 不传时用各类型默认的 */\n  title?: string;\n  /** 能写具体的就写具体的：缺哪项权限、找谁申请，几点恢复，出错的编号 */\n  description?: ReactNode;\n  icon?: IconComponent;\n  /** 项目自己的插画，代替图标，占 144×144，例如 <img src=\"…\" alt=\"\" /> */\n  illustration?: ReactNode;\n  /** 下一步：主要按钮在前，另一个用描边按钮 */\n  actions?: ReactNode;\n  className?: string;\n};\n\n/**\n * 整页状态 PageStatus：整个页面打不开时放在内容区，菜单和顶部栏照常留着。\n * 只有一块内容出问题时用空状态 EmptyState\n */\nexport function PageStatus({\n  type,\n  title = TYPES[type].title,\n  description = TYPES[type].description,\n  icon,\n  illustration,\n  actions,\n  className,\n}: PageStatusProps) {\n  const Icon = icon ?? TYPES[type].icon;\n  return (\n    <div\n      className={cx(\n        \"flex min-h-90 w-120 max-w-full flex-col items-center justify-center gap-6 text-center\",\n        className,\n      )}\n    >\n      <span\n        className={cx(\n          \"flex shrink-0 items-center justify-center rounded-ui-full\",\n          illustration\n            ? \"size-40 bg-ui-brand-muted *:size-36\"\n            : cx(\n                \"size-20\",\n                type === \"servererror\"\n                  ? \"bg-ui-error-subtle text-ui-error-text\"\n                  : \"bg-ui-brand-muted text-ui-brand-text\",\n              ),\n        )}\n      >\n        {illustration ?? <Icon size={32} />}\n      </span>\n      <div className=\"flex flex-col gap-1.5\">\n        <h1 className=\"text-ui-2xl font-semibold text-ui-text-primary\">{title}</h1>\n        <p className=\"text-ui-md text-ui-text-secondary\">{description}</p>\n      </div>\n      {actions && <div className=\"flex flex-wrap justify-center gap-2\">{actions}</div>}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

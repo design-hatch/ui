@@ -83,6 +83,12 @@ export default {
     spinner: { title: "加载图标 Spinner", categories: ["反馈"] },
     "status-icon": { title: "状态图标 StatusIcon", categories: ["反馈"] },
     "empty-state": { title: "空状态 EmptyState", categories: ["反馈"] },
+    banner: { title: "横幅 Banner", categories: ["反馈"] },
+    progress: { title: "进度条 Progress", categories: ["反馈"] },
+    "task-progress": { title: "任务进度 TaskProgress", categories: ["反馈"] },
+    skeleton: { title: "骨架屏 Skeleton", categories: ["反馈"] },
+    "page-status": { title: "整页状态 PageStatus", categories: ["反馈"] },
+    "message-item": { title: "消息项 MessageItem", categories: ["反馈"] },
   },
   theme: {
     platform: "web",

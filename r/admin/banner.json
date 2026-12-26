@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "banner",
+  "type": "registry:ui",
+  "title": "横幅 Banner",
+  "categories": [
+    "反馈"
+  ],
+  "dependencies": [
+    "lucide-react@^1.96.0"
+  ],
+  "registryDependencies": [
+    "@ui-admin/action-target",
+    "@ui-admin/focus-return",
+    "@ui-admin/lib",
+    "@ui-admin/status-icon"
+  ],
+  "files": [
+    {
+      "path": "ui/banner.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { X } from \"lucide-react\";\nimport { type ReactNode, useRef } from \"react\";\nimport { ActionTarget, type Target } from \"@/components/ui/action-target\";\nimport { useFocusReturn } from \"@/components/ui/focus-return\";\nimport { cx, focusOuter } from \"@/components/ui/lib\";\nimport { StatusIcon, type StatusTone } from \"@/components/ui/status-icon\";\n\nconst TONES: Record<StatusTone, string> = {\n  info: \"bg-ui-info-subtle inset-ring-ui-info-border\",\n  success: \"bg-ui-success-subtle inset-ring-ui-success-border\",\n  warning: \"bg-ui-warning-subtle inset-ring-ui-warning-border\",\n  error: \"bg-ui-error-subtle inset-ring-ui-error-border\",\n};\n\nexport type BannerProps = {\n  tone?: StatusTone;\n  title: string;\n  /** 写影响什么、怎么办。有它时标题加粗 */\n  description?: ReactNode;\n  /** 一个能解决问题的操作，写动作，例如“续费” */\n  action?: Target & { label: string };\n  /** 传了才有关闭，点了由页面把横幅拿掉。必须处理的不给关 */\n  onClose?: () => void;\n  className?: string;\n};\n\n/** 横幅 Banner：放在页面内容最上方，问题解决前一直在。只影响一块内容时，放进那块内容里 */\nexport function Banner({\n  tone = \"info\",\n  title,\n  description,\n  action,\n  onClose,\n  className,\n}: BannerProps) {\n  const box = useRef<HTMLDivElement>(null);\n  const focus = useFocusReturn(box);\n  return (\n    <div\n      ref={box}\n      {...focus}\n      role={tone === \"error\" || tone === \"warning\" ? \"alert\" : \"status\"}\n      className={cx(\n        \"flex gap-2 rounded-ui-md inset-ring\",\n        description ? \"p-3\" : \"items-center px-3 py-2\",\n        TONES[tone],\n        className,\n      )}\n    >\n      <StatusIcon tone={tone} />\n      <div className=\"flex min-w-0 flex-1 flex-col gap-0.5\">\n        <p\n          className={cx(\n            \"text-ui-md break-words text-ui-text-primary\",\n            !!description && \"font-semibold\",\n          )}\n        >\n          {title}\n        </p>\n        {description && (\n          <p className=\"text-ui-sm break-words text-ui-text-secondary\">{description}</p>\n        )}\n      </div>\n      {action && (\n        <ActionTarget\n          href={action.href}\n          renderLink={action.renderLink}\n          onClick={action.onClick}\n          className={cx(\n            \"h-fit shrink-0 rounded-ui-xs text-ui-md font-medium text-ui-brand-text underline-offset-4 hover:underline\",\n            focusOuter,\n          )}\n        >\n          {action.label}\n        </ActionTarget>\n      )}\n      {onClose && (\n        <button\n          type=\"button\"\n          aria-label=\"关闭\"\n          onClick={onClose}\n          className={cx(\n            // 图标只有 16，点按的范围往外扩 6\n            \"relative h-fit shrink-0 rounded-ui-xs text-ui-text-secondary transition-colors duration-ui-fast after:absolute after:-inset-1.5 hover:text-ui-text-primary\",\n            focusOuter,\n          )}\n        >\n          <X size={16} />\n        </button>\n      )}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}
