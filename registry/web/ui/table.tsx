@@ -82,6 +82,7 @@ export function Table({ label, columns, rows, className }: TableProps) {
                     role="rowheader"
                     scope="row"
                     className={cx(
+                      narrow,
                       "wrap-anywhere text-ui-text-primary max-ui-tablet:text-ui-lg max-ui-tablet:font-semibold ui-tablet:font-medium",
                       cell,
                       align === "end" ? "text-start ui-tablet:text-end" : "text-start",
@@ -102,7 +103,9 @@ export function Table({ label, columns, rows, className }: TableProps) {
                     <span className="max-w-1/2 shrink-0 font-normal text-ui-text-secondary ui-tablet:hidden">
                       {title}
                     </span>
-                    <div className="min-w-0 wrap-anywhere max-ui-tablet:text-end">{value}</div>
+                    <div className={cx("min-w-0 wrap-anywhere max-ui-tablet:text-end", narrow)}>
+                      {value}
+                    </div>
                   </td>
                 );
               })}
@@ -116,6 +119,10 @@ export function Table({ label, columns, rows, className }: TableProps) {
 
 const cell =
   "border-ui-border-subtle ui-tablet:px-5 ui-tablet:py-4 ui-tablet:align-top ui-tablet:group-not-first/row:border-t";
+
+/** 手机上格子里的代码块换行，别的放不下的在格子里滚，不撑开页面。四周多留 4，放得下焦点描边 */
+const narrow =
+  "max-ui-tablet:-m-1 max-ui-tablet:overflow-x-auto max-ui-tablet:overflow-y-hidden max-ui-tablet:overscroll-x-contain max-ui-tablet:p-1 max-ui-tablet:[&_pre]:text-start max-ui-tablet:[&_pre]:whitespace-pre-wrap";
 
 const isBlank = (value: ReactNode) =>
   value === undefined || value === null || typeof value === "boolean" || value === "";

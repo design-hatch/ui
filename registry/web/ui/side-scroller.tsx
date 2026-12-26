@@ -22,10 +22,7 @@ export function SideScroller({
   useEffect(() => {
     const own = box.current;
     if (!own) return;
-    const observer = new ResizeObserver(() =>
-      // 焦点正停在上面时先留着，不然会掉回页面开头
-      setOver(own.scrollWidth > own.clientWidth || document.activeElement === own),
-    );
+    const observer = new ResizeObserver(() => setOver(needed(own)));
     observer.observe(own);
     for (const child of own.children) observer.observe(child);
     return () => observer.disconnect();
@@ -33,6 +30,8 @@ export function SideScroller({
   return (
     <div
       ref={box}
+      // 焦点走开以后重新看，刚才为它留着的就能去掉了
+      onBlur={({ currentTarget }) => setOver(needed(currentTarget))}
       {...(over && { tabIndex: 0, role: "group", "aria-label": `${label}，可以横向滚动` })}
       className={cx("relative min-w-0 overflow-x-auto overscroll-x-contain", focusEdge, className)}
     >
@@ -40,3 +39,7 @@ export function SideScroller({
     </div>
   );
 }
+
+/** 要不要停一次 Tab：放不下，或者焦点正停在上面。这时去掉，焦点会掉回页面开头 */
+const needed = (own: HTMLElement) =>
+  own.scrollWidth > own.clientWidth || document.activeElement === own;
