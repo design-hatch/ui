@@ -1,7 +1,8 @@
 "use client";
 
 import { Clock3 } from "lucide-react";
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { watchEnd } from "@/components/ui/countdown-end";
 import { cx } from "@/components/ui/lib";
 
 type Moment = Date | string | number;
@@ -22,7 +23,10 @@ export type CountdownProps = {
   on?: keyof typeof LOOKS;
   /** 到点后换成的说明，例如“活动已于 12月31日结束” */
   ended: ReactNode;
-  /** 页面开着时倒数到 0，执行一次，例如把报名按钮换掉。打开时已经结束的不执行 */
+  /**
+   * 页面开着时倒数到 0，执行一次，例如把报名按钮换掉。倒数途中把 to 换成已经过去的时间也算到点。
+   * 打开时已经结束的不执行
+   */
   onEnd?: () => void;
   /** 读屏念的开头，例如“离报名截止还有” */
   label?: string;
@@ -130,11 +134,11 @@ function useSecondsLeft(end: number, now: number, onEnd: (() => void) | undefine
     Number.isNaN(end - now) ? undefined : secondsIn(end - now),
   );
   const latest = useRef(onEnd);
-  useEffect(() => {
+  // 要赶在下面看钟之前换好：同一次更新里可能既换了 onEnd，又校准到点
+  useLayoutEffect(() => {
     latest.current = onEnd;
   });
-  /** 正在倒数的截止时间。校准 now 时不清掉：校准后发现已经到点，也算倒数完了 */
-  const running = useRef<number>(undefined);
+  const [reached] = useState(watchEnd);
   useLayoutEffect(() => {
     if (Number.isNaN(end)) return;
     if (!Number.isNaN(now) && !received.has(now)) received.set(now, Date.now());
@@ -147,15 +151,9 @@ function useSecondsLeft(end: number, now: number, onEnd: (() => void) | undefine
       const ms = end - Date.now() - ahead;
       const next = secondsIn(ms);
       setLeft(next);
-      if (next > 0) {
-        running.current = end;
-        timer = setTimeout(tick, ms - (next - 1) * 1000);
-        return;
-      }
-      document.removeEventListener("visibilitychange", tick);
-      if (running.current !== end) return;
-      running.current = undefined;
-      latest.current?.();
+      if (next > 0) timer = setTimeout(tick, ms - (next - 1) * 1000);
+      else document.removeEventListener("visibilitychange", tick);
+      if (reached(end, next)) latest.current?.();
     };
     document.addEventListener("visibilitychange", tick);
     tick();
@@ -163,6 +161,6 @@ function useSecondsLeft(end: number, now: number, onEnd: (() => void) | undefine
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", tick);
     };
-  }, [end, now]);
+  }, [end, now, reached]);
   return left;
 }
