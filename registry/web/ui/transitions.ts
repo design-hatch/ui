@@ -83,12 +83,16 @@ export const collapseMotion = cx(
 
 /** 从按钮打开的一列内容：手机上从底部滑入，平板上淡入并从 95% 放大，和对话框一样 */
 export const sheetMotion = cx(
+/** 对话框：手机上从底部滑入，平板和桌面从 95% 放大 */
+export const dialogMotion = cx(
   "transition-[opacity,translate,scale] duration-ui-slow ease-ui-enter data-ending-style:duration-ui-normal",
   "ui-tablet:duration-ui-normal ui-tablet:data-ending-style:duration-ui-fast",
   leave,
   closed,
   "motion-safe:max-ui-tablet:data-starting-style:translate-y-full motion-safe:max-ui-tablet:data-ending-style:translate-y-full",
   "ui-tablet:data-starting-style:opacity-0 ui-tablet:data-ending-style:opacity-0",
+  "ui-tablet:data-starting-style:opacity-0 ui-tablet:data-ending-style:opacity-0",
+  "motion-safe:max-ui-tablet:data-starting-style:translate-y-full motion-safe:max-ui-tablet:data-ending-style:translate-y-full",
   "motion-safe:ui-tablet:data-starting-style:scale-95 motion-safe:ui-tablet:data-ending-style:scale-95",
   "motion-reduce:data-starting-style:opacity-0 motion-reduce:data-ending-style:opacity-0",
 );
@@ -98,4 +102,28 @@ export const sheetBackdropMotion = cx(
   "transition-opacity duration-ui-slow ease-ui-enter data-ending-style:duration-ui-normal ui-tablet:duration-ui-normal ui-tablet:data-ending-style:duration-ui-fast",
   fade,
   leave,
+/** 对话框下面的遮罩，和对话框一样长 */
+export const dialogBackdropMotion = cx(
+  "transition-opacity duration-ui-slow ease-ui-enter data-ending-style:duration-ui-normal",
+  "ui-tablet:duration-ui-normal ui-tablet:data-ending-style:duration-ui-fast",
+  fade,
+  leave,
+);
+
+/** 盖住整个屏幕、自己不移动的：分享引导、遮挡操作的加载 */
+export const coverMotion = cx(
+  "transition-opacity duration-ui-normal ease-ui-enter data-ending-style:duration-ui-fast",
+  fade,
+  leave,
+  closed,
+);
+
+/** 轻提示：手机上从下往上移 8，平板和桌面从上往下移 8 */
+export const toastMotion = cx(
+  "transition-[opacity,translate] duration-ui-normal ease-ui-enter data-ending-style:duration-ui-fast",
+  fade,
+  leave,
+  closed,
+  "motion-safe:max-ui-tablet:data-starting-style:translate-y-2 motion-safe:max-ui-tablet:data-ending-style:translate-y-2",
+  "motion-safe:ui-tablet:data-starting-style:-translate-y-2 motion-safe:ui-tablet:data-ending-style:-translate-y-2",
 );

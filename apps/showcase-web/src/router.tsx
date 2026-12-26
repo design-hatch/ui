@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { LinkProvider } from "@/components/ui/nav-link";
+import { Toaster } from "@/components/ui/toast";
 import { CATEGORIES, componentsIn, findComponent, Gallery } from "./gallery";
 import { LayoutList } from "./layout-list";
 import { SCREENS } from "./layouts/catalog";
@@ -24,7 +25,15 @@ const NotFound = () => (
   </div>
 );
 
-const rootRoute = createRootRoute({ component: Outlet, notFoundComponent: NotFound });
+const rootRoute = createRootRoute({
+  component: () => (
+    <>
+      <Outlet />
+      <Toaster />
+    </>
+  ),
+  notFoundComponent: NotFound,
+});
 
 /** 带导航的页面 */
 const shellRoute = createRoute({ getParentRoute: () => rootRoute, id: "shell", component: Shell });
