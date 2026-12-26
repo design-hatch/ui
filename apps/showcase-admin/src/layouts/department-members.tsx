@@ -241,8 +241,9 @@ export function DepartmentMembers({
           </>
         }
       />
-      <div className="flex min-h-0 flex-1">
-        <div className="flex w-70 shrink-0 flex-col border-r border-ui-border-default p-5">
+      {/* 手机上放不下两栏：部门在上面一小块里滚动，下面是成员 */}
+      <div className="flex min-h-0 flex-1 max-md:flex-col">
+        <div className="flex w-70 shrink-0 flex-col border-r border-ui-border-default p-5 max-md:h-52 max-md:w-full max-md:border-r-0 max-md:border-b max-md:px-6 max-md:py-3">
           <Tree
             aria-label="部门"
             nodes={nodes}
@@ -253,8 +254,8 @@ export function DepartmentMembers({
             className="min-h-0 flex-1"
           />
         </div>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex h-12 shrink-0 items-center gap-2 border-b border-ui-border-default px-6">
+        <div className="flex min-w-0 flex-1 flex-col max-md:min-h-0">
+          <div className="flex h-12 shrink-0 items-center gap-2 border-b border-ui-border-default px-6 max-md:h-auto max-md:flex-wrap max-md:py-2">
             <h2 className="min-w-0 truncate text-ui-lg font-semibold text-ui-text-primary">
               {department?.name}
             </h2>
@@ -264,7 +265,7 @@ export function DepartmentMembers({
               value={typed}
               onValueChange={setTyped}
               onSearch={(next) => refilter(() => setKeyword(next))}
-              className="ml-auto w-55"
+              className="ml-auto w-55 max-md:ml-0 max-md:min-w-0 max-md:flex-1 max-md:basis-40"
             />
             <SelectField
               prefix="角色"
