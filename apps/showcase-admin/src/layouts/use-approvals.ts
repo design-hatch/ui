@@ -21,7 +21,7 @@ export function useApprovals(
   { now, me, onDecide, onComment }: ApprovalActions & { now: string; me: string },
 ) {
   const [items, setItems] = useState(initial);
-  const [current, setCurrent] = useState(() => initial[0]?.id);
+  const [current, setCurrent] = useState<string | undefined>(() => initial[0]?.id);
   const [drafts, setDrafts] = useState<Readonly<Record<string, string>>>({});
   const deciding = usePending();
   const sending = usePending();

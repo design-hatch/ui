@@ -30,7 +30,7 @@ export function ApprovalInbox({
   onDecide?: Request<[approval: Approval, decision: Decision]>;
 }) {
   const [items, setItems] = useState(approvals);
-  const [current, setCurrent] = useState(approvals[0]?.id);
+  const [current, setCurrent] = useState<string | undefined>(approvals[0]?.id);
   const [typed, setTyped] = useState("");
   const [keyword, setKeyword] = useState("");
   /** 正在同意哪一条 */

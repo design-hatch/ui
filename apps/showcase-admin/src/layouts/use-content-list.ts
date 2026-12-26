@@ -79,7 +79,7 @@ export function useContentList({
     onStateChange?.(next);
   };
 
-  const { filter, sort, hidden, pageSize, view } = state;
+  const { filter, sort, pageSize, view } = state;
   const found = useMemo(() => items.filter((item) => matches(item, filter)), [items, filter]);
   const ordered = useMemo(() => sorted(found, sort), [found, sort]);
   const pageCount = Math.max(1, Math.ceil(found.length / pageSize));

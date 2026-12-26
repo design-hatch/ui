@@ -23,7 +23,7 @@ function Approving({ rejecting }: { rejecting?: string }) {
   const back = useBack();
   /** 从消息过来时，那边可能已经处理过了 */
   const decided = useLocation({ select: ({ state }) => state.decided });
-  const [title, setTitle] = useState(APPROVAL_QUEUE[0]?.title);
+  const [title, setTitle] = useState<string | undefined>(APPROVAL_QUEUE[0]?.title);
   const list = { label: "待审批", href: layoutHref("列表_主从分栏") };
   return inFrame(
     <ApprovalPage
