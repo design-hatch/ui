@@ -26,10 +26,15 @@ export type NavLinkProps = AnchorProps & {
   external?: boolean;
 };
 
-/** 组件里的链接都用它，样子由组件给。只有站内的地址走路由，外站、邮箱和页内的锚点仍然是普通的 <a> */
+/**
+ * 组件里的链接都用它，样子由组件给。只有站内的页面走路由，
+ * 外站、邮箱、页内的锚点和带 download 的文件仍然是普通的 <a>
+ */
 export function NavLink({ href, external = false, children, ...rest }: NavLinkProps) {
   const Component = use(LinkContext);
-  const Anchor = !external && /^\/(?!\/)/.test(href) ? Component : "a";
+  // 路由库会把安装包当成页面去打开。download 可以是空的，写了就算
+  const file = (rest.download ?? false) !== false;
+  const Anchor = !external && !file && /^\/(?!\/)/.test(href) ? Component : "a";
   return (
     <Anchor
       {...rest}

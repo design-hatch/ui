@@ -16,7 +16,8 @@ export type DownloadButtonProps = Omit<NavLinkProps, "className" | "style" | "ch
 
 /**
  * 下载按钮 DownloadButton：宽度占满外面的格子。电脑上放全部平台，当前系统的排第一个；手机上只放手机版。
- * 是什么系统由项目在服务端判断好再排，在浏览器里判断，页面打开后按钮会换位置
+ * 是什么系统由项目在服务端判断好再排，在浏览器里判断，页面打开后按钮会换位置。
+ * 安装包放在站内时要写 download，例如 href="/files/app.dmg" download，不写会当成页面打开
  */
 export function DownloadButton({
   icon,
