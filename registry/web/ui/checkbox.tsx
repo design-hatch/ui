@@ -11,6 +11,7 @@ import {
   useRef,
 } from "react";
 import { cx } from "@/components/ui/lib";
+import { useFieldValue } from "@/components/ui/use-field-value";
 
 export type CheckboxProps = Omit<
   ComponentProps<typeof BaseCheckbox.Root>,
@@ -26,6 +27,8 @@ export type CheckboxProps = Omit<
 /** 复选 Checkbox：可以多选，或单独表示“同意”。不预先勾选同意条款 */
 export function Checkbox({
   error = false,
+  checked: controlled,
+  defaultChecked = false,
   disabled,
   children,
   className,
@@ -37,6 +40,9 @@ export function Checkbox({
   // 看不见的复选框，表单认的是它
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(inputRef, () => input.current as HTMLInputElement, []);
+  const [checked, setChecked] = useFieldValue(controlled, defaultChecked, input, (on) => {
+    if (input.current) input.current.defaultChecked = on;
+  });
   // 脚本接上之前，点旁边的文字已经能勾上那个复选框，看得见的方框却没变。先放回去，再替访客点一次
   useEffect(() => {
     const box = input.current;
@@ -49,11 +55,19 @@ export function Checkbox({
       aria-labelledby={children ? labelId : undefined}
       aria-invalid={error || undefined}
       {...rest}
+      // 自己写了 aria-describedby 就只念它。放在一组里时，Base UI 会让每一项都重复念整组的说明
+      render={
+        "aria-describedby" in rest
+          ? (props) => <span {...props} aria-describedby={rest["aria-describedby"]} />
+          : undefined
+      }
       inputRef={input}
+      checked={checked}
       onCheckedChange={(next, details) => {
         // <fieldset disabled> 禁用的是那个复选框，管不到外面看得见的这层
         if (input.current?.matches(":disabled")) return details.cancel();
         onCheckedChange?.(next, details);
+        if (!details.isCanceled) setChecked(next);
       }}
       disabled={disabled}
       className={cx(
