@@ -16,8 +16,8 @@ type LinkedProps = Common & {
   /** 去哪里看详情。写了以后整张卡片都能点 */
   href?: string;
   external?: boolean;
-  /** 卡片底部的字，例如“了解更多” */
-  linkLabel?: string;
+  /** 卡片底部的字，例如“了解更多”。几张卡片只是一组入口时写 null，不显示 */
+  linkLabel?: string | null;
 };
 
 type IconProps = {
@@ -68,7 +68,7 @@ export function FeatureCard(props: FeatureCardProps) {
         >
           <Title
             className={cx(
-              "leading-ui-snug font-bold text-ui-text-primary",
+              "leading-ui-snug font-bold wrap-anywhere text-ui-text-primary",
               stacked ? "text-ui-2xl" : "text-ui-xl",
               plain && "ui-tablet:text-ui-2xl",
             )}
@@ -85,7 +85,7 @@ export function FeatureCard(props: FeatureCardProps) {
   const text = (
     <>
       <div className="flex flex-col gap-2">
-        <Title className="text-ui-2xl leading-ui-snug font-bold text-ui-text-primary">
+        <Title className="text-ui-2xl leading-ui-snug font-bold wrap-anywhere text-ui-text-primary">
           {href === undefined ? (
             title
           ) : (
@@ -100,7 +100,7 @@ export function FeatureCard(props: FeatureCardProps) {
         </Title>
         <Description>{description}</Description>
       </div>
-      {href !== undefined && (
+      {href !== undefined && linkLabel !== null && (
         // 同一排的卡片一样高，链接都落在底部
         <span className="mt-auto">
           <CardMore external={external}>{linkLabel}</CardMore>
@@ -130,5 +130,5 @@ export function FeatureCard(props: FeatureCardProps) {
 }
 
 const Description = ({ children }: { children: ReactNode }) => (
-  <p className="text-ui-lg leading-ui-relaxed text-ui-text-secondary">{children}</p>
+  <p className="text-ui-lg leading-ui-relaxed wrap-anywhere text-ui-text-secondary">{children}</p>
 );

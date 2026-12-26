@@ -23,6 +23,8 @@ export type SelectFieldProps<Value extends string> = FieldTexts & {
   onValueChange?: (value: Value) => void;
   placeholder?: string;
   required?: boolean;
+  /** 表单自己检查、不写红色星号时，用它告诉读屏这一项必填 */
+  "aria-required"?: boolean;
   disabled?: boolean;
   name?: string;
   autoComplete?: string;
@@ -54,6 +56,7 @@ export function SelectField<Value extends string>({
   onValueChange,
   placeholder = "请选择",
   required,
+  "aria-required": ariaRequired = required,
   disabled,
   name,
   autoComplete,
@@ -126,6 +129,7 @@ export function SelectField<Value extends string>({
         >
           <Select.Trigger
             ref={trigger}
+            aria-required={ariaRequired || undefined}
             className={cx(
               "group/trigger flex items-center gap-2 px-4 max-ui-tablet:pointer-coarse:hidden",
               BOX,
@@ -152,7 +156,7 @@ export function SelectField<Value extends string>({
             aria-labelledby={labelId}
             aria-describedby={error || description ? messageId : undefined}
             aria-invalid={invalid || undefined}
-            aria-required={required}
+            aria-required={ariaRequired || undefined}
             className={cx(
               "appearance-none truncate pr-11 pl-4",
               BOX,
