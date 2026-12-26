@@ -1,6 +1,7 @@
 import { Ellipsis } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { HeaderMenu } from "@/components/ui/header-menu";
 import { IconButton } from "@/components/ui/icon-button";
@@ -128,6 +129,7 @@ export function TableDemo() {
         footer={<Pagination page={page} onPageChange={setPage} total={1284} pageSize={6} />}
       />
       <Pinned {...shown} />
+      <InCard />
       <Expandable />
       <Tree />
       <RowEditing />
@@ -211,6 +213,38 @@ function Pinned(shown: Pick<TableProps<Content>, "loading" | "empty">) {
         selection={{ selected, onChange: setSelected, rowLabel }}
         {...shown}
       />
+    </>
+  );
+}
+
+/** 放在卡片里：没有线框，正看着的那一条是选中的底色。名称最窄 120，再窄才横向滚动 */
+function InCard() {
+  const [current, setCurrent] = useState("A-1024");
+  return (
+    <>
+      {title("放在卡片里，标出正在看的")}
+      <Card title="最近更新" className="max-w-180">
+        <Table
+          bare
+          label="最近更新"
+          columns={[
+            {
+              key: "name",
+              title: "名称",
+              minWidth: 120,
+              render: ({ id, name }) => (
+                <NameCell render={<button type="button" onClick={() => setCurrent(id)} />}>
+                  {name}
+                </NameCell>
+              ),
+            },
+            ...pick("status", "owner", "updated"),
+          ]}
+          rows={CONTENTS.slice(0, 4)}
+          rowKey={rowKey}
+          rowState={({ id }) => (id === current ? "current" : "default")}
+        />
+      </Card>
     </>
   );
 }

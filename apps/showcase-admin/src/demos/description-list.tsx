@@ -1,4 +1,4 @@
-import { type DescriptionItem, DescriptionList } from "@/components/ui/description-list";
+import { Copyable, type DescriptionItem, DescriptionList } from "@/components/ui/description-list";
 import { StatusDot } from "@/components/ui/status-dot";
 import { Row } from "../row";
 
@@ -34,6 +34,13 @@ export function DescriptionListDemo() {
           columns={1}
           className="w-80"
         />
+      </Row>
+      <Row label="单独用复制">
+        <span className="text-ui-sm text-ui-text-secondary">
+          <Copyable label="编号" text="A-1024">
+            编号 A-1024
+          </Copyable>
+        </span>
       </Row>
     </>
   );

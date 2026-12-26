@@ -162,10 +162,18 @@ export type UploadFileListProps = Actions & {
   value: readonly UploadFile[];
   /** 读屏念的名称 */
   label?: string;
+  /** 宽的地方排成两列，例如详情页的附件 */
+  columns?: 1 | 2;
   className?: string;
 };
 
-function List({ value, label = "已选的文件", className, ...actions }: UploadFileListProps) {
+function List({
+  value,
+  label = "已选的文件",
+  columns = 1,
+  className,
+  ...actions
+}: UploadFileListProps) {
   const box = useRef<HTMLUListElement>(null);
   const focus = useItemFocus(box);
   // 删掉最后一个时整列都没有了，焦点回到进来之前的地方，一般是选文件的那一块
@@ -180,7 +188,11 @@ function List({ value, label = "已选的文件", className, ...actions }: Uploa
       }}
       tabIndex={-1}
       aria-label={label}
-      className={cx("flex min-w-0 flex-col gap-2 outline-none", className)}
+      className={cx(
+        "min-w-0 outline-none",
+        columns === 2 ? "grid grid-cols-2 gap-4" : "flex flex-col gap-2",
+        className,
+      )}
     >
       {value.map((file) => (
         <FileRow key={file.key} file={file} {...actions} />
@@ -196,6 +208,8 @@ function FileRow({ file, onRemove, onRetry, onDownload }: Actions & { file: Uplo
   const failed = state === "error";
   const done = state === "done";
   const actions = done && (onDownload || onRemove);
+  /** 只能下载的是早就传好的附件：不写“已上传”，下载一直露着 */
+  const attached = done && onDownload && !onRemove;
   const percent = Math.min(100, Math.max(0, Math.round(progress)));
   const aside = {
     waiting: "等待上传",
@@ -242,7 +256,7 @@ function FileRow({ file, onRemove, onRetry, onDownload }: Actions & { file: Uplo
           <p className="text-ui-xs break-words text-ui-error-text">{error ?? "上传失败，请重试"}</p>
         )}
       </div>
-      {done && (
+      {done && !attached && (
         <span
           className={cx(
             "flex shrink-0",
@@ -257,9 +271,20 @@ function FileRow({ file, onRemove, onRetry, onDownload }: Actions & { file: Uplo
       )}
       {actions && (
         // 平时看不见，但是 Tab 能停到。触屏没有悬停，一直露着
-        <span className="flex shrink-0 gap-3 pointer-fine:not-group-hover/file:not-group-focus-visible/file:not-group-has-focus-visible/file:sr-only">
+        <span
+          className={cx(
+            "flex shrink-0 gap-3",
+            !attached &&
+              "pointer-fine:not-group-hover/file:not-group-focus-visible/file:not-group-has-focus-visible/file:sr-only",
+          )}
+        >
           {onDownload && (
-            <IconButton size="sm" icon={Download} label="下载" onClick={() => onDownload(key)} />
+            <IconButton
+              size="sm"
+              icon={Download}
+              label={attached ? `下载${name}` : "下载"}
+              onClick={() => onDownload(key)}
+            />
           )}
           {onRemove && (
             <IconButton size="sm" icon={Trash2} label="删除" onClick={() => onRemove(key)} />

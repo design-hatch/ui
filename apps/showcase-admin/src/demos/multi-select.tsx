@@ -30,6 +30,7 @@ export function MultiSelectDemo() {
   const [groups, setGroups] = useState<string[]>([]);
   const [many, setMany] = useState(["设计", "研发", "产品", "运营", "客服"]);
   const [members, setMembers] = useState(["陈思远", "张明", "Alexandra Constantinou"]);
+  const [filter, setFilter] = useState<string[]>([]);
   const [width, setWidth] = useState(248);
   const [required, setRequired] = useState<string[]>([]);
   const [tried, setTried] = useState(false);
@@ -61,6 +62,23 @@ export function MultiSelectDemo() {
           onValueChange={setMembers}
           clearable
           className="w-75"
+        />
+      </Row>
+      <Row label="筛选用，点确定才生效">
+        <MultiSelect
+          prefix="小组"
+          options={GROUPS}
+          value={filter}
+          onValueChange={setFilter}
+          className="w-40"
+        />
+        <MultiSelect
+          prefix="成员"
+          searchable
+          options={MEMBERS}
+          value={members}
+          onValueChange={setMembers}
+          className="w-40"
         />
       </Row>
       <Row label="宽度变化">

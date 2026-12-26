@@ -1,4 +1,4 @@
-import { FileUpload, type UploadFile } from "@/components/ui/file-upload";
+import { FileUpload, type UploadFile, UploadFileList } from "@/components/ui/file-upload";
 import { FormItem } from "@/components/ui/form-item";
 import { toast } from "@/components/ui/toast";
 import { Row } from "../row";
@@ -66,6 +66,15 @@ export function FileUploadDemo() {
           onRetry={ignore}
           onDownload={ignore}
           className="w-120"
+        />
+      </Row>
+      <Row label="只能下载，排成两列">
+        <UploadFileList
+          label="附件"
+          columns={2}
+          value={STATES.filter(({ state }) => state === "done")}
+          onDownload={() => toast.success("已开始下载")}
+          className="w-180"
         />
       </Row>
       <Row label="表单里出错">

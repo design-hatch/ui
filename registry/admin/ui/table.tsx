@@ -26,6 +26,8 @@ export type TableColumn<Row> = {
   title: string;
   /** 宽度，单位像素。至少留一列不写，由它撑满 */
   width?: number;
+  /** 撑满的那一列最窄多少，默认 200。放不下时横向滚动 */
+  minWidth?: number;
   /** 数字用 right，表头跟着右对齐 */
   align?: "left" | "right";
   sortable?: boolean;
@@ -95,8 +97,8 @@ export type TableProps<Row> = {
   editing?: { key: string; saving?: boolean; onSave: () => void; onCancel: () => void };
   /** 数据多时用 sm（40），带头像和说明时用 lg（56） */
   density?: "md" | "sm" | "lg";
-  /** disabled 变淡、不能勾选；error 是浅红底 */
-  rowState?: (row: Row) => "default" | "disabled" | "error";
+  /** current 是正打开着看的那一条，和勾选的一个底色；disabled 变淡、不能勾选；error 是浅红底 */
+  rowState?: (row: Row) => "default" | "current" | "disabled" | "error";
   /** 变了就滚回最上面，一般传页码、筛选和排序拼成的字符串 */
   scrollKey?: string | number;
   /** 正在读取，画几行骨架 */
@@ -105,6 +107,8 @@ export type TableProps<Row> = {
   empty?: ReactNode;
   /** 放在留白页面里时带线框。列表页里通到板的两边，不要线框 */
   framed?: boolean;
+  /** 放在卡片里时用：不要线框，两端也不另外留白。整个露出来，不在里面滚动 */
+  bare?: boolean;
   /** 线框里，数据下面的一行，一般是分页 */
   footer?: ReactNode;
   className?: string;
@@ -136,6 +140,7 @@ export function Table<Row>({
   loading = false,
   empty,
   framed = false,
+  bare = false,
   footer,
   className,
   ref,
@@ -148,12 +153,14 @@ export function Table<Row>({
   const anchor = useRef<string>(undefined);
   const shift = useRef(false);
   const height = HEIGHTS[density];
-  const selectWidth = selection ? (framed ? 48 : 56) : 0;
-  const layout = tableLayout(columns, selectWidth, Boolean(expansion), framed ? 0 : 12);
+  /** 列表页里的表格通到板的两边，第一格和最后一格往里让到 24 */
+  const wide = !framed && !bare;
+  const selectWidth = selection ? (wide ? 56 : 48) : 0;
+  const layout = tableLayout(columns, selectWidth, Boolean(expansion), wide ? 12 : 0);
   const { ordered } = layout;
   // 有表头菜单的，随时可能固定第一列，一开始就用同一种滚动，免得到时重建
   const strip = layout.pinned || columns.some(({ menu }) => menu);
-  const edges = framed ? "" : "first:pl-6 last:pr-6";
+  const edges = wide ? "first:pl-6 last:pr-6" : "";
   const lines: readonly { row: Row; node?: TreeNode }[] = tree
     ? flattenTree(rows, tree.children, (row) => tree.expanded.has(rowKey(row)))
     : rows.map((row) => ({ row }));
@@ -238,7 +245,7 @@ export function Table<Row>({
               {selection && (
                 <th
                   style={layout.select.style}
-                  className={cx(headCell, framed ? "pl-4" : "pl-6", layout.select.className)}
+                  className={cx(headCell, wide ? "pl-6" : "pl-4", layout.select.className)}
                 >
                   <Checkbox
                     aria-label="选择这一页"
@@ -264,8 +271,8 @@ export function Table<Row>({
                   sort={sort?.key === column.key ? sort.direction : undefined}
                   onSortChange={onSortChange}
                   inset={cx(
-                    index === 0 && !selection && !expansion && !framed && "pl-6",
-                    index === ordered.length - 1 && !framed && "pr-6",
+                    index === 0 && !selection && !expansion && wide && "pl-6",
+                    index === ordered.length - 1 && wide && "pr-6",
                   )}
                   place={layout.of(column.key)}
                 />
@@ -311,7 +318,8 @@ export function Table<Row>({
                 const checked = selection?.selected.has(key) ?? false;
                 const edited = editing?.key === key;
                 const open = expansion?.expanded.has(key) ?? false;
-                const look = checked || edited ? "selected" : state === "error" ? "error" : "plain";
+                const lit = checked || edited || state === "current";
+                const look = lit ? "selected" : state === "error" ? "error" : "plain";
                 const detail = expansion && (expansion.canExpand?.(row) ?? true);
                 const line = (
                   <BodyRow
@@ -320,6 +328,7 @@ export function Table<Row>({
                     onSave={editing?.onSave}
                     onCancel={editing?.onCancel}
                     aria-selected={selection ? checked : undefined}
+                    aria-current={state === "current" || undefined}
                     aria-level={node?.level}
                     aria-posinset={node?.position}
                     aria-setsize={node?.siblings}
@@ -336,7 +345,7 @@ export function Table<Row>({
                         className={cx(
                           bodyCell,
                           height,
-                          framed ? "pl-4" : "pl-6",
+                          wide ? "pl-6" : "pl-4",
                           fixed(layout.select, look),
                         )}
                         // Shift 连选时不选中文字

@@ -1,7 +1,13 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { type ComponentProps, useEffect, useImperativeHandle, useRef } from "react";
+import {
+  type ComponentProps,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+} from "react";
 import { ClearButton } from "@/components/ui/clear-button";
 import { fieldAside, fieldBox, fieldInput } from "@/components/ui/field-box";
 import { Kbd } from "@/components/ui/kbd";
@@ -45,6 +51,15 @@ export function SearchField({
   useImperativeHandle(ref, () => input.current as HTMLInputElement);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const searched = useRef(value);
+  /** 这次的 value 是在框里打出来的，还是外面换的 */
+  const typed = useRef(value);
+  useLayoutEffect(() => {
+    if (value === typed.current) return;
+    // 外面换掉的，例如“清空筛选”，当作已经按它搜过；还没到点的那次也不搜了
+    clearTimeout(timer.current);
+    typed.current = value;
+    searched.current = value;
+  }, [value]);
   useEffect(() => () => clearTimeout(timer.current), []);
   useShortcut(shortcut, () => input.current?.select());
 
@@ -56,8 +71,12 @@ export function SearchField({
       onSearch?.(text);
     }, wait);
   };
+  const change = (text: string) => {
+    typed.current = text;
+    onValueChange(text);
+  };
   const clear = () => {
-    onValueChange("");
+    change("");
     search("");
     input.current?.focus();
   };
@@ -88,7 +107,7 @@ export function SearchField({
         disabled={disabled}
         onChange={(event) => {
           const text = event.target.value;
-          onValueChange(text);
+          change(text);
           if ((event.nativeEvent as InputEvent).isComposing) clearTimeout(timer.current);
           else search(text, PAUSE);
         }}

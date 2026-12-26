@@ -189,7 +189,12 @@ export function SelectPanel<Value extends string>({
         className={floatingLayer}
       >
         <Select.Popup
-          className={cx(floatingBox, "flex max-w-80 min-w-(--anchor-width) flex-col p-1")}
+          className={cx(
+            floatingBox,
+            "flex max-w-80 flex-col p-1",
+            // 底部有按钮的不能太窄
+            footer ? "min-w-[max(var(--anchor-width),--spacing(60))]" : "min-w-(--anchor-width)",
+          )}
         >
           {loading ? (
             <PanelLoading />

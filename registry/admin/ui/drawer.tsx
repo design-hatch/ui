@@ -25,6 +25,8 @@ export type DrawerProps = {
   busy?: boolean;
   /** 里面是表单时传：主要按钮写 type="submit"，在输入框里按回车也会提交 */
   onSubmit?: () => void;
+  /** 关掉时，打开它的按钮可能已经没了时用（例如翻到了别的页）：返回焦点放到哪里，不返回就回到按钮上 */
+  focusAfterClose?: () => HTMLElement | null | undefined;
   children: ReactNode;
 };
 
@@ -42,6 +44,7 @@ export function Drawer({
   footer,
   busy = false,
   onSubmit,
+  focusAfterClose,
   children,
 }: DrawerProps) {
   const { body, actions, initialFocus } = useFirstFocus();
@@ -51,6 +54,7 @@ export function Drawer({
         <BaseDialog.Backdrop forceRender className={cx(overlayBox, drawerBackdropMotion)} />
         <BaseDialog.Popup
           initialFocus={initialFocus}
+          finalFocus={() => focusAfterClose?.() ?? true}
           className={cx(
             "fixed inset-y-0 right-0 z-50 flex max-w-full flex-col bg-ui-bg-raised shadow-ui-lg outline-none",
             size === "md" ? "w-120" : "w-180",

@@ -34,6 +34,8 @@ export type DialogProps = {
   busy?: boolean;
   /** 里面是表单时传：主要按钮写 type="submit"，在输入框里按回车也会提交 */
   onSubmit?: () => void;
+  /** 关掉时，打开它的按钮可能已经没了时用（例如处理完的那一行）：返回焦点放到哪里，不返回就回到按钮上 */
+  focusAfterClose?: () => HTMLElement | null | undefined;
   children: ReactNode;
 };
 
@@ -46,6 +48,7 @@ export function Dialog({
   footer,
   busy = false,
   onSubmit,
+  focusAfterClose,
   children,
 }: DialogProps) {
   const { body, actions, initialFocus } = useFirstFocus();
@@ -56,6 +59,7 @@ export function Dialog({
         <BaseDialog.Backdrop forceRender className={overlayClass} />
         <BaseDialog.Popup
           initialFocus={initialFocus}
+          finalFocus={() => focusAfterClose?.() ?? true}
           className={cx(centerBox, "flex flex-col", size === "md" ? "w-120" : "w-160")}
         >
           <DialogForm busy={busy || !open} onSubmit={onSubmit}>

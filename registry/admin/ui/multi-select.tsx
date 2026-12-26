@@ -16,6 +16,12 @@ export type MultiSelectProps<Value extends string> = {
   /** 按选上的先后排 */
   value: readonly Value[];
   onValueChange: (value: Value[]) => void;
+  /**
+   * 放在工具栏里筛选时传：写在前面，说明筛的是什么，例如“状态”，读屏也念它。
+   * 已选的写成文字，没选时是“全部”。勾选以后点“确定”才生效，按 Esc、点别处就当没改过
+   */
+  prefix?: string;
+  /** 没有选时写什么，默认“请选择”；有 prefix 时默认“全部” */
   placeholder?: string;
   /** 选了以后，框上能一次清除。面板里一直有“清空” */
   clearable?: boolean;
@@ -26,7 +32,9 @@ export type MultiSelectProps<Value extends string> = {
   loading?: boolean;
   /** 面板里带搜索。不传时，选项超过 10 个就带 */
   searchable?: boolean;
-  /** 没有放在表单项里时要写 */
+  /** 一出现就展开着 */
+  defaultOpen?: boolean;
+  /** 既没有放在表单项里，又没有 prefix 时要写 */
   "aria-label"?: string;
   name?: string;
   /** 只用来排布，例如 w-62 */
@@ -35,36 +43,44 @@ export type MultiSelectProps<Value extends string> = {
 
 /**
  * 多选 MultiSelect：已选的显示为标签，放不下时收成“+N”，悬停或键盘停到时看到全部。
- * 勾选后面板不关。焦点在框上时，按退格去掉最后一个
+ * 勾选后面板不关。焦点在框上时，按退格去掉最后一个。放在工具栏里筛选时传 prefix
  */
 export function MultiSelect<Value extends string>({
   options,
-  value,
+  value: committed,
   onValueChange,
-  placeholder = "请选择",
+  prefix,
+  placeholder = prefix === undefined ? "请选择" : "全部",
   clearable = false,
   error,
   disabled: own,
   loading = false,
   searchable,
+  defaultOpen = false,
   name,
   className,
   "aria-label": label,
 }: MultiSelectProps<Value>) {
   const box = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const disabled = useFieldDisabled(own);
+  /** 要点“确定”才生效的，先记在这里。没有动过时是 null，跟着外面的走 */
+  const [draft, setDraft] = useState<readonly Value[] | null>(null);
+  const confirms = prefix !== undefined;
+  const value = (open && draft) || committed;
+  const change = confirms ? setDraft : onValueChange;
+  if (!open && draft) setDraft(null);
   // 开着时被禁用，就收起来，恢复以后也不会自己弹出来
   if (open && disabled) setOpen(false);
   const invalid = useFieldError(error);
   const all = options.flatMap((item) => ("options" in item ? item.options : [item]));
   const byValue = new Map(all.map((option) => [option.value, option]));
-  const picked = value.flatMap((item) => byValue.get(item) ?? []);
+  const namesOf = (values: readonly Value[]) => values.flatMap((item) => byValue.get(item) ?? []);
+  const picked = namesOf(value);
   const search = !loading && (searchable ?? all.length > SEARCH_FROM);
 
   // 禁用的选项已经选上了，就去不掉；选项里找不到的留着，可能是还没读取到
-  const clear = () =>
-    onValueChange(value.filter((item) => !byValue.has(item) || byValue.get(item)?.disabled));
+  const cleared = value.filter((item) => !byValue.has(item) || byValue.get(item)?.disabled);
   const canClear = picked.some((option) => !option.disabled);
   // 选项读完变成带搜索的时，整个框会重新画一遍，焦点要留在上面
   const keep = useFocusKeep(box, () => box.current?.querySelector("button"));
@@ -74,7 +90,7 @@ export function MultiSelect<Value extends string>({
       multiple
       items={all}
       value={value as Value[]}
-      onValueChange={onValueChange}
+      onValueChange={change}
       open={open}
       onOpenChange={(next, details) => {
         if (!keepOpen(box, next, details)) setOpen(next);
@@ -84,18 +100,23 @@ export function MultiSelect<Value extends string>({
     >
       <PickerBox
         ref={box}
-        picked={picked.map((option) => ({ ...option, fixed: option.disabled ?? false }))}
+        picked={
+          confirms
+            ? summary(namesOf(committed)) || placeholder
+            : picked.map((option) => ({ ...option, fixed: option.disabled ?? false }))
+        }
         placeholder={placeholder}
+        prefix={prefix}
         open={open}
         disabled={disabled}
         invalid={invalid}
         onRemove={(removed) => onValueChange(value.filter((item) => item !== removed))}
-        onClear={clearable && canClear ? clear : undefined}
+        onClear={clearable && canClear ? () => onValueChange(cleared) : undefined}
         trigger={(props) => (
           <Select.Trigger
             {...props}
             {...keep}
-            aria-label={label}
+            aria-label={label ?? prefix}
             aria-invalid={invalid || undefined}
           />
         )}
@@ -110,8 +131,12 @@ export function MultiSelect<Value extends string>({
           <PanelFooter
             count={picked.length}
             canClear={canClear}
-            onClear={clear}
-            onDone={() => setOpen(false)}
+            onClear={() => change(cleared)}
+            onDone={() => {
+              if (draft) onValueChange([...draft]);
+              setOpen(false);
+            }}
+            confirm={confirms}
           />
         }
       />
@@ -130,3 +155,7 @@ export function MultiSelect<Value extends string>({
     </Select.FilterProvider>
   );
 }
+
+/** 写在 prefix 后面：两个以内都写出来，再多写几个 */
+const summary = (options: readonly SelectOption[]) =>
+  options.length > 2 ? `${options.length} 个` : options.map(({ label }) => label).join("、");

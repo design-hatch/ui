@@ -33,7 +33,7 @@ export const bodyCell = "border-b border-ui-border-subtle px-3 py-0";
 export const footCell =
   "border-t border-ui-border-default bg-ui-bg-page px-3 py-0 text-left font-semibold text-ui-text-primary";
 
-/** 没写宽度的那一列至少这么宽，再窄就横向滚动 */
+/** 没写宽度的那一列默认至少这么宽，再窄就横向滚动 */
 const FLEXIBLE = 200;
 const EXPAND = 40;
 
@@ -55,7 +55,7 @@ export function tableLayout<Row>(
   const pinned = left.length + right.length > 0;
   const expandWidth = expandable ? EXPAND + (selectWidth > 0 ? 0 : inset) : 0;
   const lead = selectWidth + expandWidth;
-  const widthOf = ({ width = FLEXIBLE }: TableColumn<Row>) => width;
+  const widthOf = ({ width, minWidth = FLEXIBLE }: TableColumn<Row>) => width ?? minWidth;
   const total = (list: readonly TableColumn<Row>[]) => list.reduce((sum, c) => sum + widthOf(c), 0);
 
   const places = new Map<string, Place>();

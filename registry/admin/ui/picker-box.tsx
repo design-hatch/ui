@@ -30,6 +30,8 @@ export type PickerBoxProps = {
   /** 选了什么：一个的写文字，多个的写标签 */
   picked: string | readonly PickedTag[] | null;
   placeholder: string;
+  /** 写在前面，说明选的是什么，例如工具栏里的“状态” */
+  prefix?: string | undefined;
   open: boolean;
   disabled: boolean;
   invalid: boolean;
@@ -54,6 +56,7 @@ export function PickerBox({
   ref,
   picked,
   placeholder,
+  prefix,
   open,
   disabled,
   invalid,
@@ -82,6 +85,7 @@ export function PickerBox({
           },
           children: (
             <>
+              {prefix && <span className={fieldAside(disabled)}>{prefix}</span>}
               <span
                 className={cx(
                   "min-w-0 flex-1 truncate",
