@@ -6,6 +6,7 @@ import { MePage } from "../me";
 import type { Screens } from "../names";
 import { ProfilePage } from "../profile";
 import { ACTIVITY, POSTS } from "../sample-data";
+import { wait } from "../sample-load";
 import { TabFrame } from "../tab-frame";
 
 export const DETAIL: Screens<"详情"> = {
@@ -42,7 +43,11 @@ export function Detail({
         startAtEnd={startAtEnd}
         onBack={onBack}
         onSignUp={soon}
-        onCancelSignUp={soon}
+        // 单看这一屏时总是取消不成，用来看没成功的样子；从首页走一遍时能取消
+        onCancelSignUp={async () => {
+          await wait(1000);
+          return "没有取消成功，请稍后再试";
+        }}
         onViewTicket={soon}
         onShare={soon}
         onSave={soon}

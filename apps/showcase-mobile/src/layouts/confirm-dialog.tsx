@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
-import { Text } from "@/components/ui/text";
 import { attempt, type Outcome } from "./attempt";
 
-/** 不能恢复的操作，最后确认一次。没成功时不关，原因写在对话框里：轻提示会被它盖住 */
+/** 不能恢复的操作，最后确认一次。没成功时不关，原因写在对话框里 */
 export function ConfirmDialog({
   visible,
   title,
   message,
   action,
+  cancel = "取消",
   onCancel,
   onConfirm,
 }: {
@@ -17,6 +17,8 @@ export function ConfirmDialog({
   message: string;
   /** 主要按钮上写的动作，例如“注销” */
   action: string;
+  /** 次要按钮上的字。主要按钮本身是“取消……”时换一个说法，例如“先不取消” */
+  cancel?: string;
   onCancel: () => void;
   /** 成功以后由外面把它关掉，或者离开这一页 */
   onConfirm: () => Outcome;
@@ -40,21 +42,13 @@ export function ConfirmDialog({
         },
       }}
       secondary={{
-        label: "取消",
+        label: cancel,
         onPress: () => {
           setFailure(undefined);
           onCancel();
         },
       }}
-    >
-      {failure !== undefined && (
-        <Text
-          accessibilityLiveRegion="polite"
-          className="text-center text-ui-md text-ui-error-text"
-        >
-          {failure}
-        </Text>
-      )}
-    </Dialog>
+      error={failure}
+    />
   );
 }

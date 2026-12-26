@@ -3,14 +3,21 @@ import { View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/text-field";
+import { wait } from "../layouts/sample-load";
 import { Section } from "../section";
 
-type OpenDialog = "alert" | "confirm" | "danger" | "input" | "stacked" | null;
+type OpenDialog = "alert" | "confirm" | "danger" | "input" | "stacked" | "failed" | null;
 
 export function DialogDemo() {
   const [open, setOpen] = useState<OpenDialog>(null);
   const [name, setName] = useState("会议记录");
+  const [retrying, setRetrying] = useState(false);
   const close = () => setOpen(null);
+  const retry = async () => {
+    setRetrying(true);
+    await wait(1500);
+    setRetrying(false);
+  };
   return (
     <>
       <Section title="对话框">
@@ -20,6 +27,7 @@ export function DialogDemo() {
           <Button variant="elevated" label="危险操作" onPress={() => setOpen("danger")} />
           <Button variant="elevated" label="带输入" onPress={() => setOpen("input")} />
           <Button variant="elevated" label="上下排" onPress={() => setOpen("stacked")} />
+          <Button variant="elevated" label="没成功" onPress={() => setOpen("failed")} />
         </View>
       </Section>
 
@@ -59,6 +67,15 @@ export function DialogDemo() {
         message="用于显示附近的内容，可在设置里关闭。"
         primary={{ label: "允许使用时访问", onPress: close }}
         secondary={{ label: "暂不允许", onPress: close }}
+      />
+      <Dialog
+        visible={open === "failed"}
+        danger
+        title="删除 3 个文件？"
+        message="删除后可在回收站保留 30 天。"
+        error={retrying ? undefined : "没有删除成功，请检查网络后重试"}
+        primary={{ label: retrying ? "正在删除" : "删除", onPress: retry, loading: retrying }}
+        secondary={{ label: "取消", onPress: close }}
       />
     </>
   );

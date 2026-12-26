@@ -11,7 +11,6 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { ActionSheet } from "@/components/ui/action-sheet";
 import { BottomBar } from "@/components/ui/bottom-bar";
 import { formatDay } from "@/components/ui/date";
-import { Dialog } from "@/components/ui/dialog";
 import { CircleXIcon, EllipsisIcon, MapPinIcon } from "@/components/ui/icons";
 import { ImageFill } from "@/components/ui/image-fill";
 import { type IconComponent, useColor } from "@/components/ui/lib";
@@ -30,6 +29,8 @@ import {
   TicketIcon,
   UsersIcon,
 } from "../sample-icons";
+import type { Outcome } from "./attempt";
+import { ConfirmDialog } from "./confirm-dialog";
 
 const COVER = 320;
 /** 正文盖住封面图下边这么多，露出圆角 */
@@ -74,7 +75,8 @@ export type ActivityDetailPageProps = {
   onCoverChange: (covered: boolean) => void;
   onBack: () => void;
   onSignUp: () => void;
-  onCancelSignUp: () => void;
+  /** 没取消成就返回原因，写在对话框里；成功什么都不返回 */
+  onCancelSignUp: () => Outcome;
   onViewTicket: () => void;
   onShare: () => void;
   onSave: () => void;
@@ -243,19 +245,18 @@ export function ActivityDetailPage({
           },
         ]}
       />
-      <Dialog
+      <ConfirmDialog
         visible={canceling}
         title="取消这次报名？"
         message="名额会让给别人，之后有空位还能再报。"
-        danger
-        primary={{
-          label: "取消报名",
-          onPress: () => {
-            setCanceling(false);
-            onCancelSignUp();
-          },
+        action="取消报名"
+        cancel="先不取消"
+        onCancel={() => setCanceling(false)}
+        onConfirm={async () => {
+          const failure = await onCancelSignUp();
+          if (failure === undefined) setCanceling(false);
+          return failure;
         }}
-        secondary={{ label: "先不取消", onPress: () => setCanceling(false) }}
       />
     </View>
   );

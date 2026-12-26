@@ -20,9 +20,10 @@ export default function ActivityScreen() {
         onCoverChange={setCovered}
         onBack={router.back}
         onSignUp={() => router.push("/sample/sign-up")}
-        onCancelSignUp={() => {
+        onCancelSignUp={async () => {
           setJoinedOn(undefined);
           toast.success("已取消报名");
+          return undefined;
         }}
         onViewTicket={soon}
         onShare={soon}
