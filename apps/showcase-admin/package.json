@@ -1,0 +1,33 @@
+{
+  "name": "@ui/showcase-admin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build:app": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "@fontsource/jetbrains-mono": "^5.2.0",
+    "@fontsource/manrope": "^5.2.0",
+    "@fontsource/noto-sans-sc": "^5.2.0",
+    "@tanstack/react-router": "^1.170.0",
+    "@ui/tokens": "workspace:*",
+    "lucide-react": "^1.96.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "^24.0.0",
+    "@types/react": "~19.3.0",
+    "@types/react-dom": "~19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.7"
+  }
+}
