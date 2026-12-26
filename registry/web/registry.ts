@@ -20,6 +20,8 @@ export default {
     "feature-icon": { title: "功能图标 FeatureIcon", categories: ["基础"] },
     divider: { title: "分割线 Divider", categories: ["基础"] },
     checkbox: { title: "复选 Checkbox", categories: ["表单"] },
+    "text-field": { title: "文本框 TextField", categories: ["表单"] },
+    "text-area": { title: "多行文本 TextArea", categories: ["表单"] },
     "site-header": { title: "顶部导航 SiteHeader、跳到正文 SkipLink", categories: ["导航"] },
     "brand-logo": { title: "品牌标志 BrandLogo", categories: ["导航"] },
     "mega-menu": { title: "下拉大菜单 MegaMenu", categories: ["导航"] },
