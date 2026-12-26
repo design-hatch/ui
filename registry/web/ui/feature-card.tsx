@@ -33,7 +33,12 @@ export type FeatureCardProps =
       image: ReactNode;
     })
   /** 没有底，几个一组放进一张白色面板，不能点。手机上自动换成 row */
-  | (Common & IconProps & { variant: "plain" })
+  | (Common &
+      IconProps & {
+        variant: "plain";
+        /** 手机上也把图标放在上面。不放进面板、直接排在页面上时用 */
+        stacked?: boolean;
+      })
   /** 图标在左边，一条一行 */
   | (Common & IconProps & { variant: "row" });
 
@@ -44,13 +49,27 @@ export function FeatureCard(props: FeatureCardProps) {
 
   if (props.variant === "plain" || props.variant === "row") {
     const plain = props.variant === "plain";
+    const stacked = plain && props.stacked;
     return (
-      <div className={cx("flex gap-4", plain && "ui-tablet:flex-col ui-tablet:gap-5")}>
+      <div
+        className={cx(
+          "flex",
+          stacked ? "flex-col gap-5" : "gap-4",
+          plain && "ui-tablet:flex-col ui-tablet:gap-5",
+        )}
+      >
         <FeatureIcon icon={props.icon} />
-        <div className={cx("flex min-w-0 flex-col gap-1", plain && "ui-tablet:gap-2")}>
+        <div
+          className={cx(
+            "flex min-w-0 flex-col",
+            stacked ? "gap-2" : "gap-1",
+            plain && "ui-tablet:gap-2",
+          )}
+        >
           <Title
             className={cx(
-              "text-ui-xl leading-ui-snug font-bold text-ui-text-primary",
+              "leading-ui-snug font-bold text-ui-text-primary",
+              stacked ? "text-ui-2xl" : "text-ui-xl",
               plain && "ui-tablet:text-ui-2xl",
             )}
           >
