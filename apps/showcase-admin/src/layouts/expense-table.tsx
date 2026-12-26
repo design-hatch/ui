@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Table, type TableColumn } from "@/components/ui/table";
 import { DateCell, NameCell, NumberCell, PersonCell } from "@/components/ui/table-cells";
 import { formatAmount } from "./content";
+import { useScreen } from "./use-screen";
 
 /** 一项费用。写了日期或负责人，就多出那一列；写了数量和单价，金额由它们算 */
 export type Expense = {
@@ -18,8 +19,9 @@ export const amountOf = ({ quantity = 0, price = 0, amount = quantity * price }:
 
 const number = (children: string): ReactNode => <NumberCell>{children}</NumberCell>;
 
-/** 费用明细，放在卡片和详情栏里 */
+/** 费用明细，放在卡片和详情栏里。手机上一笔一条：左边是名称和怎么算的，右边是金额 */
 export function ExpenseTable({ expenses }: { expenses: readonly Expense[] }) {
+  if (useScreen() === "phone") return <ExpenseItems expenses={expenses} />;
   const has = (key: keyof Expense) => expenses.some((one) => one[key] !== undefined);
   // 有负责人的是正式的明细，名称加粗；审批里只是随单附的几笔
   const named = has("owner");
@@ -71,3 +73,31 @@ export function ExpenseTable({ expenses }: { expenses: readonly Expense[] }) {
   });
   return <Table label="费用明细" bare columns={columns} rows={expenses} rowKey={({ id }) => id} />;
 }
+
+const ExpenseItems = ({ expenses }: { expenses: readonly Expense[] }) => (
+  <ul aria-label="费用明细" className="flex flex-col">
+    {expenses.map((one) => (
+      <li
+        key={one.id}
+        className="flex items-center gap-3 border-b border-ui-bg-sunken py-3 first:pt-0 last:border-0 last:pb-0"
+      >
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-ui-md font-medium text-ui-text-primary">{one.name}</span>
+          <span className="truncate text-ui-sm text-ui-text-secondary">{noteOf(one)}</span>
+        </div>
+        <span className="shrink-0 font-ui-number text-ui-md font-medium text-ui-text-primary">
+          {formatAmount(amountOf(one))}
+        </span>
+      </li>
+    ))}
+  </ul>
+);
+
+const noteOf = ({ quantity, price = 0, owner, date }: Expense) =>
+  [
+    quantity !== undefined && `${quantity.toLocaleString("en-US")} × ${formatAmount(price)}`,
+    owner,
+    date,
+  ]
+    .filter(Boolean)
+    .join(" · ");

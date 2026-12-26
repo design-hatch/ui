@@ -16,6 +16,7 @@ import {
 import { FormPage, type FormPageActions } from "./form-page";
 import { SettingRow } from "./setting-row";
 import { Field, Pair, useForm } from "./use-form";
+import { useControlSize } from "./use-screen";
 
 const GROUPS = [
   { id: "basic", label: "基本信息" },
@@ -35,6 +36,7 @@ export function EditContent({
   const body = useRef<HTMLDivElement>(null);
   const form = useForm({ initial, rules: DETAIL_RULES });
   const { values, set } = form;
+  const size = useControlSize();
   return (
     <FormPage
       title="编辑内容"
@@ -45,7 +47,7 @@ export function EditContent({
       {...actions}
     >
       <div className="flex items-start gap-6">
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-4 max-md:gap-3">
           <Card id={BASIC.id} title={BASIC.label}>
             <NameFields form={form} />
             <NoteField form={form} />
@@ -54,6 +56,7 @@ export function EditContent({
             <Pair>
               <Field form={form} name="price" label={LABELS.price} required>
                 <NumberField
+                  size={size}
                   type="unit"
                   prefix="¥"
                   unit="元"
@@ -65,6 +68,7 @@ export function EditContent({
               </Field>
               <Field form={form} name="cost" label={LABELS.cost}>
                 <NumberField
+                  size={size}
                   type="unit"
                   prefix="¥"
                   unit="元"
@@ -78,6 +82,7 @@ export function EditContent({
             <Pair>
               <Field form={form} name="minOrder" label={LABELS.minOrder} required>
                 <NumberField
+                  size={size}
                   min={1}
                   value={values.minOrder}
                   onValueChange={(minOrder) => set({ minOrder })}
@@ -85,6 +90,7 @@ export function EditContent({
               </Field>
               <Field form={form} name="currency" label={LABELS.currency} required>
                 <SelectField
+                  size={size}
                   options={CURRENCIES}
                   value={values.currency}
                   onValueChange={(currency) => set({ currency })}
@@ -108,6 +114,7 @@ export function EditContent({
                 description="单位：件"
               >
                 <NumberField
+                  size={size}
                   min={0}
                   value={values.minStock}
                   onValueChange={(minStock) => set({ minStock })}
@@ -115,6 +122,7 @@ export function EditContent({
               </Field>
               <Field form={form} name="warehouse" label={LABELS.warehouse} required>
                 <SelectField
+                  size={size}
                   options={WAREHOUSES}
                   value={values.warehouse}
                   onValueChange={(warehouse) => set({ warehouse })}
@@ -135,6 +143,7 @@ export function EditContent({
               description={`用来搜索和归类，最多 ${TAGS_MAX} 个`}
             >
               <TagInput
+                size={size}
                 placeholder="输入标签，按回车添加"
                 value={values.tags}
                 onValueChange={(tags) => set({ tags })}
@@ -147,6 +156,7 @@ export function EditContent({
               description="同一个分类里，数字小的排在前面"
             >
               <NumberField
+                size={size}
                 min={1}
                 value={values.order}
                 onValueChange={(order) => set({ order })}

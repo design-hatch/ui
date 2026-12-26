@@ -101,8 +101,15 @@ function useActions(list: ScreenName) {
   };
 }
 
-function New({ checked = false }: { checked?: boolean }) {
-  const actions = useActions("列表_表格");
+/** 窄屏适配_表单也用它，发布后回到手机上的列表 */
+export function New({
+  checked = false,
+  list = "列表_表格",
+}: {
+  checked?: boolean;
+  list?: ScreenName;
+}) {
+  const actions = useActions(list);
   return (
     <Guarded>
       {(onUnsavedChange) => (
@@ -155,9 +162,9 @@ function Team() {
   );
 }
 
-const crumbs = (last: string) => [
+export const crumbs = (last: string, list: ScreenName = "列表_表格") => [
   { label: "内容" },
-  { label: "全部内容", href: layoutHref("列表_表格") },
+  { label: "全部内容", href: layoutHref(list) },
   { label: last },
 ];
 
@@ -169,6 +176,7 @@ export const FORMS = {
     inFrame(<Team />, {
       current: "departments",
       crumbs: [{ label: "成员" }, { label: "新建团队" }],
+      back: layoutHref("列表_左树右表"),
     }),
   表单_抽屉: () => inFrame(<ContentList contents={CONTENTS} editing={CONTENTS[0]?.id} />),
   表单_弹窗: () => inFrame(<ContentList contents={CONTENTS} creating />),

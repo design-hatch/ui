@@ -10,6 +10,7 @@ import { PageBody } from "./page-body";
 import { type SaveResult, useDraft } from "./use-draft";
 import type { FormApi } from "./use-form";
 import { useHere } from "./use-here";
+import { useScreen } from "./use-screen";
 
 /** 新建、编辑一条内容的页面都要接的 */
 export type FormPageActions<Form> = {
@@ -29,7 +30,8 @@ export type FormPageActions<Form> = {
 
 /**
  * 整页的表单：预览、存草稿、发布一直停在页头，停下输入会自动存草稿。
- * 发布时检查全部，有错停在第一处，上方写清一共几处、分别是哪些
+ * 发布时检查全部，有错停在第一处，上方写清一共几处、分别是哪些。
+ * 手机上存草稿、发布固定在底部，什么时候存的和预览排在最后一张卡片下面
  */
 export function FormPage<Form>({
   title,
@@ -95,7 +97,7 @@ export function FormPage<Form>({
   };
   const publish = async () => {
     setProblem(undefined);
-    if (!form.check()) return;
+    if (!form.check(undefined, top.current)) return;
     setStage("publishing");
     await draft.settle();
     const reason = await onPublish(form.values).catch(() => "请再试一次");
@@ -114,43 +116,62 @@ export function FormPage<Form>({
     onPublished(form.values);
   };
   useEffect(() => {
-    if (problem) top.current?.scrollIntoView({ block: "nearest" });
+    if (problem) top.current?.scrollIntoView({ block: "start" });
   }, [problem]);
+
+  const phone = useScreen() === "phone";
+  const size = phone ? "lg" : "md";
+  const main = (
+    <>
+      <Button variant="outline" size={size} loading={saving} disabled={locked} onClick={saveDraft}>
+        存草稿
+      </Button>
+      <Button size={size} loading={publishing} disabled={locked} onClick={publish}>
+        发布
+      </Button>
+    </>
+  );
+  const saved = locked ? (publishing ? "发布中" : "已发布") : draft.text;
+  /** 平时存好了不用念，没存上才说 */
+  const unsent = draft.failed && !locked && draft.text;
 
   const width = narrow && "mx-auto max-w-190";
   const wrong = Object.keys(form.errors) as (keyof Form)[];
   return (
     <PageBody
       ref={bodyRef}
+      bottom={phone && main}
+      note={unsent}
       header={
-        <div className={cx(width)}>
-          <PageHeader
-            type="form"
-            title={title}
-            saved={locked ? (publishing ? "发布中" : "已发布") : draft.text}
-            onBack={() => !publishing && onBack()}
-            actions={
-              <>
-                <Button variant="outline" disabled={locked} onClick={onPreview}>
-                  预览
-                </Button>
-                <Button variant="outline" loading={saving} disabled={locked} onClick={saveDraft}>
-                  存草稿
-                </Button>
-                <Button loading={publishing} disabled={locked} onClick={publish}>
-                  发布
-                </Button>
-              </>
-            }
-          />
-          {/* 平时存好了不用念，没存上才说 */}
-          <span role="status" className="sr-only">
-            {draft.failed && !locked && draft.text}
-          </span>
-        </div>
+        !phone && (
+          <div className={cx(width)}>
+            <PageHeader
+              type="form"
+              title={title}
+              saved={saved}
+              onBack={() => !publishing && onBack()}
+              actions={
+                <>
+                  <Button variant="outline" disabled={locked} onClick={onPreview}>
+                    预览
+                  </Button>
+                  {main}
+                </>
+              }
+            />
+            <span role="status" className="sr-only">
+              {unsent}
+            </span>
+          </div>
+        )
       }
     >
-      <div ref={top} inert={locked} className={cx("flex scroll-mt-17 flex-col gap-4", width)}>
+      {phone && <PageHeader type="form" title={title} />}
+      <div
+        ref={top}
+        inert={locked}
+        className={cx("flex scroll-mt-17 flex-col gap-4 max-md:scroll-mt-0 max-md:gap-3", width)}
+      >
         {problem && (
           <Banner
             tone="error"
@@ -183,6 +204,14 @@ export function FormPage<Form>({
           />
         )}
         {children}
+        {phone && (
+          <div className="flex items-center justify-between gap-3 px-1">
+            <span className="text-ui-sm text-ui-text-secondary">{!unsent && saved}</span>
+            <Button variant="ghost" onClick={onPreview}>
+              预览
+            </Button>
+          </div>
+        )}
       </div>
     </PageBody>
   );

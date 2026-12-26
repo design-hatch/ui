@@ -202,13 +202,13 @@ export function DetailMembers({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <SearchField
           placeholder="搜索姓名或邮箱"
           value={model.typed}
           onValueChange={model.setTyped}
           onSearch={model.setKeyword}
-          className="w-60"
+          className="min-w-40 flex-1 md:max-w-60"
         />
         <SelectField
           prefix="权限"

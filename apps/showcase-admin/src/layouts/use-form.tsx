@@ -19,8 +19,11 @@ export type FormApi<Form> = {
   summary: boolean;
   hideSummary: () => void;
   set: (patch: Partial<Form>) => void;
-  /** 检查全部，分步填写时只检查 keys 这几项。有错时停在第一处，焦点放进去，返回 false */
-  check: (keys?: readonly (keyof Form)[]) => boolean;
+  /**
+   * 检查全部，分步填写时只检查 keys 这几项。有错时停在第一处，焦点放进去，返回 false。
+   * 上方的横幅在 top 里，放得下时和第一处错误一起露出来
+   */
+  check: (keys?: readonly (keyof Form)[], top?: HTMLElement | null) => boolean;
   focus: (key: keyof Form) => void;
   /** 换成另一份内容，错误都清掉 */
   reset: (values: Form) => void;
@@ -70,12 +73,15 @@ export function useForm<Form>({
     summary: state.summary,
     hideSummary: () => setState((now) => ({ ...now, summary: false })),
     set: (patch) => setState((now) => changeForm(now, rules, patch)),
-    check: (keys) => {
+    check: (keys, top) => {
       const next = checkForm(state, rules, keys);
       // 先画出错误和上方的横幅，再滚过去，位置才准
       flushSync(() => setState(next));
       const [first] = wrongKeys(next);
-      if (first !== undefined) focus(first);
+      if (first !== undefined) {
+        top?.scrollIntoView({ block: "start" });
+        focus(first);
+      }
       return first === undefined;
     },
     focus,

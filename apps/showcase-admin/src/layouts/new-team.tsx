@@ -1,5 +1,5 @@
 import { CircleCheck } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -20,6 +20,7 @@ import { PageBody } from "./page-body";
 import { SettingRow } from "./setting-row";
 import { Field, Pair, useForm } from "./use-form";
 import { useHere } from "./use-here";
+import { useScreen } from "./use-screen";
 
 type Join = "approval" | "free";
 
@@ -61,7 +62,10 @@ const STEPS: readonly { label: string; title: string; keys: readonly (keyof Team
 ];
 const LAST = STEPS.length - 1;
 
-/** 新建团队：分步填写。能回到上一步，填好的不丢，最后一步之前都不提交 */
+/**
+ * 新建团队：分步填写。能回到上一步，填好的不丢，最后一步之前都不提交。
+ * 手机上“下一步”固定在底部，“保存并退出”排在卡片下面
+ */
 export function NewTeam({
   initial,
   step: opened = 0,
@@ -150,32 +154,63 @@ export function NewTeam({
     onBack();
   };
 
+  const formId = useId();
+  const phone = useScreen() === "phone";
+  const size = phone ? "lg" : "md";
+  const leave = (
+    <Button
+      variant={phone ? "ghost" : "outline"}
+      loading={busy === "saving"}
+      disabled={busy === "creating"}
+      onClick={saveAndLeave}
+    >
+      保存并退出
+    </Button>
+  );
+  const steps = (
+    <>
+      {step > 0 && (
+        <Button
+          type="button"
+          variant="outline"
+          size={size}
+          disabled={busy !== undefined}
+          onClick={() => go(step - 1)}
+        >
+          上一步
+        </Button>
+      )}
+      <Button
+        type="submit"
+        form={formId}
+        size={size}
+        loading={busy === "creating"}
+        disabled={busy === "saving"}
+      >
+        {step < LAST ? "下一步" : "创建团队"}
+      </Button>
+    </>
+  );
+
   const peopleOptions = people.map((label) => ({ value: label, label }));
   return (
     <PageBody
+      bottom={phone && !done && steps}
       header={
-        <div className="mx-auto max-w-190">
-          <PageHeader
-            type="form"
-            title="新建团队"
-            onBack={() => !busy && onBack()}
-            actions={
-              !done && (
-                <Button
-                  variant="outline"
-                  loading={busy === "saving"}
-                  disabled={busy === "creating"}
-                  onClick={saveAndLeave}
-                >
-                  保存并退出
-                </Button>
-              )
-            }
-          />
-        </div>
+        !phone && (
+          <div className="mx-auto max-w-190">
+            <PageHeader
+              type="form"
+              title="新建团队"
+              onBack={() => !busy && onBack()}
+              actions={!done && leave}
+            />
+          </div>
+        )
       }
     >
-      <div ref={box} className="mx-auto flex max-w-190 flex-col gap-4">
+      {phone && <PageHeader type="form" title="新建团队" />}
+      <div ref={box} className="mx-auto flex max-w-190 flex-col gap-4 max-md:gap-3">
         <div inert={busy !== undefined}>
           <Steps steps={STEPS} current={at} onSelect={done ? undefined : go} />
         </div>
@@ -203,32 +238,14 @@ export function NewTeam({
           </Card>
         ) : (
           <form
+            id={formId}
             noValidate
             onSubmit={(event) => {
               event.preventDefault();
               void submit();
             }}
           >
-            <Card
-              title={STEPS[step]?.title}
-              footer={
-                <>
-                  {step > 0 && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={busy !== undefined}
-                      onClick={() => go(step - 1)}
-                    >
-                      上一步
-                    </Button>
-                  )}
-                  <Button type="submit" loading={busy === "creating"} disabled={busy === "saving"}>
-                    {step < LAST ? "下一步" : "创建团队"}
-                  </Button>
-                </>
-              }
-            >
+            <Card title={STEPS[step]?.title} footer={!phone && steps}>
               <div inert={busy !== undefined} className="flex flex-col gap-5">
                 {step === 0 && (
                   <>
@@ -240,6 +257,7 @@ export function NewTeam({
                       description={`最多 ${NAME_MAX} 个字`}
                     >
                       <TextField
+                        size={size}
                         placeholder="例如：增长团队"
                         value={values.name}
                         onValueChange={(name) => set({ name })}
@@ -247,6 +265,7 @@ export function NewTeam({
                     </Field>
                     <Field form={form} name="department" label="所属部门" required>
                       <SelectField
+                        size={size}
                         placeholder="选择部门"
                         options={departments.map((label) => ({ value: label, label }))}
                         value={values.department}
@@ -267,7 +286,7 @@ export function NewTeam({
                   <>
                     <Field form={form} name="join" label="谁能加入" required>
                       <RadioGroup value={values.join} onValueChange={(join) => set({ join })}>
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid gap-3 md:grid-cols-2">
                           {JOINS.map(({ value, label, description }) => (
                             <OptionCard
                               key={value}
@@ -282,6 +301,7 @@ export function NewTeam({
                     <Pair>
                       <Field form={form} name="role" label="新成员的角色" required>
                         <SelectField
+                          size={size}
                           placeholder="选择角色"
                           options={ROLES}
                           value={values.role}
@@ -290,6 +310,7 @@ export function NewTeam({
                       </Field>
                       <Field form={form} name="admin" label="管理员" required>
                         <SelectField
+                          size={size}
                           placeholder="选择管理员"
                           options={peopleOptions}
                           value={values.admin}
@@ -322,6 +343,7 @@ export function NewTeam({
                     description="团队创建后才会发出邀请。可以先跳过，以后再邀请"
                   >
                     <MultiSelect
+                      size={size}
                       placeholder="选择成员"
                       options={peopleOptions.filter(({ value }) => value !== values.admin)}
                       value={values.members}
@@ -353,6 +375,7 @@ export function NewTeam({
             </Card>
           </form>
         )}
+        {phone && !done && <div className="self-center">{leave}</div>}
       </div>
     </PageBody>
   );

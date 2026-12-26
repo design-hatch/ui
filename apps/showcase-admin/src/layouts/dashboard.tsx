@@ -387,9 +387,11 @@ export function Dashboard({
 
 const fade = "transition-opacity duration-ui-normal";
 
-/** 一行两张卡，左宽右窄。窄屏时右边那张最少留 320，放得下图例 */
+/** 一行两张卡，左宽右窄，右边那张最少留 320，放得下图例。不到 1024 时上下排 */
 const Row = ({ children }: { children: ReactNode }) => (
-  <div className="grid grid-cols-[minmax(0,762fr)_minmax(20rem,374fr)] gap-4">{children}</div>
+  <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,762fr)_minmax(20rem,374fr)]">
+    {children}
+  </div>
 );
 
 /** 一张自己取数的卡：第一次取用骨架，换范围时旧的变淡，没加载出来给“重试” */

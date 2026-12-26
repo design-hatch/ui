@@ -9,6 +9,7 @@ import { CommentsRow, DateFields, NameFields, NoteField } from "./content-fields
 import { BRIEF_RULES, CONTENT_LABELS, type ContentBrief } from "./content-form.ts";
 import { useLeaveGuard } from "./leave-dialog";
 import { Field, useForm } from "./use-form";
+import { useControlSize } from "./use-screen";
 
 const EMPTY: ContentBrief = {
   name: "",
@@ -52,6 +53,7 @@ export function EditContentDrawer({
   focusAfterClose?: (id: string) => HTMLElement | null | undefined;
 }) {
   const form = useForm({ initial: briefOf(content), rules: BRIEF_RULES });
+  const size = useControlSize();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
 
@@ -103,7 +105,7 @@ export function EditContentDrawer({
   useEffect(() => {
     if (!problem) return;
     if (from.current instanceof HTMLElement) from.current.focus({ preventScroll: true });
-    top.current?.scrollIntoView({ block: "nearest" });
+    top.current?.scrollIntoView({ block: "start" });
   }, [problem]);
 
   return (
@@ -139,6 +141,7 @@ export function EditContentDrawer({
         <DateFields form={form} />
         <Field form={form} name="amount" label={CONTENT_LABELS.amount} required>
           <NumberField
+            size={size}
             type="unit"
             prefix="¥"
             unit="元"

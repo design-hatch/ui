@@ -20,6 +20,8 @@ function Shown({ as: Page }: { as: ComponentType<ContentDetailProps> }) {
         { label: "全部内容", href: layoutHref("列表_表格") },
         { label: name },
       ],
+      // 手机上名称写在页面里，顶部栏写它属于哪里
+      title: "全部内容",
     },
   );
 }
