@@ -128,6 +128,7 @@ export function TableDemo() {
         {...shown}
         footer={<Pagination page={page} onPageChange={setPage} total={1284} pageSize={6} />}
       />
+      <InCard />
       <Pinned {...shown} />
       <InCard />
       <Expandable />
@@ -150,6 +151,24 @@ const text = (key: "id" | "department", name: string, width: number): TableColum
   width,
   render: (row) => row[key],
 });
+
+/** 放在卡片里：卡片已经有线框和留白，表格就不再要 */
+function InCard() {
+  return (
+    <>
+      {title("放在卡片里")}
+      <Card title="最近更新">
+        <Table
+          bare
+          label="最近更新"
+          columns={pick("name", "owner", "updated")}
+          rows={CONTENTS.slice(0, 3)}
+          rowKey={rowKey}
+        />
+      </Card>
+    </>
+  );
+}
 
 /** 固定列和合计：名称、操作固定，中间横向滚动 */
 function Pinned(shown: Pick<TableProps<Content>, "loading" | "empty">) {

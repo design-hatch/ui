@@ -2,6 +2,8 @@ import { type ReactNode, useId } from "react";
 import { cx } from "@/components/ui/lib";
 
 export type CardProps = {
+  /** 右侧有锚点 Anchor 时写，跳过来用。焦点会放在整张卡上 */
+  id?: string;
   /** 不传就只有内容，没有标题行 */
   title?: string;
   /** 标题后面的小字 */
@@ -15,19 +17,23 @@ export type CardProps = {
 };
 
 /** 卡片 Card：给页面分区。白底描一圈细线，不加影子；卡片里不再套卡片 */
-export function Card({ title, description, actions, footer, children, className }: CardProps) {
-  const id = useId();
+export function Card({ id, title, description, actions, footer, children, className }: CardProps) {
+  const titleId = useId();
   return (
     <section
-      aria-labelledby={title === undefined ? undefined : id}
+      id={id}
+      aria-labelledby={title === undefined ? undefined : titleId}
       className={cx(
-        "flex min-w-0 flex-col rounded-ui-md bg-ui-bg-surface inset-ring inset-ring-ui-border-default",
+        "flex min-w-0 flex-col rounded-ui-md bg-ui-bg-surface inset-ring inset-ring-ui-border-default outline-none",
         className,
       )}
     >
       {title !== undefined && (
         <div className="flex min-h-14 shrink-0 items-center gap-2 pr-4 pl-5">
-          <h2 id={id} className="min-w-0 truncate text-ui-lg font-semibold text-ui-text-primary">
+          <h2
+            id={titleId}
+            className="min-w-0 truncate text-ui-lg font-semibold text-ui-text-primary outline-none"
+          >
             {title}
           </h2>
           {description && (

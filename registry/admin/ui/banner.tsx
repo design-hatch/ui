@@ -16,7 +16,8 @@ const TONES: Record<StatusTone, string> = {
 
 export type BannerProps = {
   tone?: StatusTone;
-  title: string;
+  /** 里面能放按钮和链接，例如点了跳到出错的那一项 */
+  title: ReactNode;
   /** 写影响什么、怎么办。有它时标题加粗 */
   description?: ReactNode;
   /** 一个能解决问题的操作，写动作，例如“续费” */

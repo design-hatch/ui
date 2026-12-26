@@ -47,12 +47,27 @@ export function PageHeader(props: PageHeaderProps) {
       </div>
     );
 
-  const heading = <h1 className="text-ui-3xl font-semibold text-ui-text-primary">{title}</h1>;
+  const compact = props.type === "detail" || props.type === "form";
+  const heading = (
+    // 详情和表单的标题和返回按钮排在一行，行高跟按钮一样是 32
+    <h1
+      className={cx(
+        "font-semibold text-ui-text-primary",
+        compact ? "text-ui-3xl/8" : "text-ui-3xl",
+      )}
+    >
+      {title}
+    </h1>
+  );
   const note = "text-ui-sm text-ui-text-secondary";
   const back = "onBack" in props && props.onBack;
   return (
     <div
-      className={cx("flex", props.type === "detail" ? "items-start gap-3" : "items-center gap-4")}
+      className={cx(
+        "flex",
+        props.type === "detail" ? "items-start" : "items-center",
+        compact ? "gap-3" : "gap-4",
+      )}
     >
       {back && <IconButton icon={ArrowLeft} label="返回" onClick={back} />}
       {props.type === "detail" ? (

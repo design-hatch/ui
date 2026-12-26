@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Steps } from "@/components/ui/steps";
 import { Row } from "../row";
@@ -17,10 +17,19 @@ const PROGRESS = [
 
 export function StepsDemo() {
   const [current, setCurrent] = useState(1);
+  const next = useRef<HTMLButtonElement>(null);
   return (
     <>
-      <Row label="分步填写">
-        <Steps steps={STEPS} current={current} className="w-full" />
+      <Row label="分步填写，做过的能点回去">
+        <Steps
+          steps={STEPS}
+          current={current}
+          onSelect={(index) => {
+            setCurrent(index);
+            next.current?.focus();
+          }}
+          className="w-full"
+        />
         <Button
           variant="outline"
           disabled={current === 0}
@@ -28,7 +37,11 @@ export function StepsDemo() {
         >
           上一步
         </Button>
-        <Button disabled={current === STEPS.length} onClick={() => setCurrent((step) => step + 1)}>
+        <Button
+          ref={next}
+          disabled={current === STEPS.length}
+          onClick={() => setCurrent((step) => step + 1)}
+        >
           {current < STEPS.length - 1 ? "下一步" : "完成"}
         </Button>
       </Row>

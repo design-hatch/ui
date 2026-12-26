@@ -1,5 +1,7 @@
+"use client";
+
 import { Check } from "lucide-react";
-import { cx } from "@/components/ui/lib";
+import { cx, focusOuter } from "@/components/ui/lib";
 import { StatusIcon } from "@/components/ui/status-icon";
 
 export type StepItem = {
@@ -15,6 +17,8 @@ export type StepsProps = {
   current: number;
   /** 正在做的这一步出错了 */
   error?: boolean;
+  /** 传了以后，已经完成的步骤能点回去。点完它就不再是按钮，焦点由页面放到那一步的内容上 */
+  onSelect?: (index: number) => void;
   /** 流程进度这类每步都有说明的用 vertical */
   orientation?: "horizontal" | "vertical";
   /** 读屏念的名称 */
@@ -38,11 +42,12 @@ const TEXTS: Record<State, string> = {
   error: "text-ui-error-text",
 };
 
-/** 步骤条 Steps：分步填写和流程进度用，只说明走到哪一步，不能点 */
+/** 步骤条 Steps：分步填写和流程进度用，说明走到哪一步 */
 export function Steps({
   steps,
   current,
   error = false,
+  onSelect,
   orientation = "horizontal",
   label = "步骤",
   className,
@@ -55,12 +60,31 @@ export function Steps({
           index < current ? "done" : index > current ? "upcoming" : error ? "error" : "current";
         const last = index === steps.length - 1;
         const line = state === "done" ? "bg-ui-brand-border" : "bg-ui-border-default";
+        const name = (
+          <>
+            <span className="truncate">{text}</span>
+            <span className="sr-only">，{SPOKEN[state]}</span>
+          </>
+        );
         const texts = (
           <div className={cx("min-w-0", vertical && !last && "pb-5")}>
-            <p className={cx("relative truncate text-ui-md leading-6", TEXTS[state])}>
-              {text}
-              <span className="sr-only">，{SPOKEN[state]}</span>
-            </p>
+            {onSelect && state === "done" ? (
+              <button
+                type="button"
+                onClick={() => onSelect(index)}
+                className={cx(
+                  // 点按的范围往左扩到前面的记号
+                  "relative flex max-w-full rounded-ui-xs text-left text-ui-md leading-6 transition-colors duration-ui-fast after:absolute after:inset-y-0 after:right-0 hover:text-ui-brand-text",
+                  vertical ? "after:-left-9" : "after:-left-8",
+                  TEXTS[state],
+                  focusOuter,
+                )}
+              >
+                {name}
+              </button>
+            ) : (
+              <p className={cx("relative truncate text-ui-md leading-6", TEXTS[state])}>{name}</p>
+            )}
             {description && (
               <p className="text-ui-xs font-normal text-ui-text-secondary">{description}</p>
             )}
