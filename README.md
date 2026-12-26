@@ -6,7 +6,7 @@ design-hatch 的组件代码。设计在 [workspace](https://github.com/design-h
 | -------- | ------------------ | ------------------- |
 | 移动端   | 设计稿里的都写好了 | 97 屏都拼好了       |
 | 管理后台 | 设计稿里的都写好了 | 67 屏里拼好了 40 屏 |
-| 网站     | 设计稿里的都写好了 | 48 屏里拼好了 28 屏 |
+| 网站     | 设计稿里的都写好了 | 48 屏都拼好了       |
 
 都还没在正式项目里用过。
 
@@ -374,11 +374,16 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 
 - 每一页都从 `site-page.tsx` 的 `SitePage` 开始，它带好了跳到正文、公告条、顶部导航和页脚；`footer={null}` 是没有页脚的页面。里面的品牌、菜单和页脚是示例，装进项目时换成自己的。首页 `home.tsx` 是把区块按顺序拼好的例子，内容也直接取自 `src/samples/`；其他页面的内容都由外面传进来。
 - 几页都会用到的一块放 `src/layouts/blocks/`，例如首屏、常见问题、行动引导；只有一页用的写在那一页的文件里。一块外面都套 `section.tsx` 的 `Section`，上下留白和间隔由它给，`joined` 是紧跟着上一块、上面不再留白。
-- 会提交的用 `use-submit.ts` 的 `useSubmit`：没成功时返回原因，抛出错误、连着点两下都接得住。填得多的表单用 `useReady`，脚本接上之前点提交不会把填的内容清空。从服务端的页面传回调时，要传写了 `"use server"` 的函数，里面不要用 `redirect()`。更新日志和站内搜索的“再看更多”要把取到的接在列表后面，列表得存在状态里，用一个写了 `"use client"` 的组件包着这一页。检查填得对不对单独放一个 `.ts` 文件，例如 `contact-check.ts`，在 `test/` 里有测试。
+- 会提交的用 `use-submit.ts` 的 `useSubmit`：没成功时返回原因，抛出错误、连着点两下都接得住。要一项项填的表单用 `use-form.ts` 的 `useForm`：点了提交才检查，停到第一处没填好的，改了就不再标红，接口也能返回是哪一项不对；脚本接上之前点提交，不会把填的内容清空。邮箱、手机号、密码的检查都在 `form-check.ts`，每张表单自己的另放一个 `.ts` 文件，例如 `contact-check.ts`，在 `test/` 里有测试；它们引用时带着 `.ts`，装进没打开 `allowImportingTsExtensions` 的项目要去掉。
+- 表单里的服务条款、隐私政策这类链接写 `external`，在新窗口打开，看完回来填的还在。
+- 从服务端的页面传回调时，要传写了 `"use server"` 的函数，里面不要用 `redirect()`。登录、注册这类成功以后要换页的，用一个写了 `"use client"` 的组件包着那一页，等接口成功了再用路由跳转。更新日志和站内搜索的“再看更多”要把取到的接在列表后面，列表得存在状态里，用一个写了 `"use client"` 的组件包着这一页。
+- 登录、注册和找回密码套 `account-page.tsx`，输入框写 `on="auto"`：手机上直接放在页面上，平板起放进白色卡片。只留标志、没有导航的外壳是 `simple-page.tsx`。登录和找回密码都不能让人看出一个邮箱有没有注册过，接口返回的话也要注意。
+- H5 从 `h5-page.tsx` 的 `H5Page` 开始，只有手机一种排法，电脑上收在中间；这一页要做的那一件事放进 `BottomBar`，一直停在底部。项目的 `global.css` 要照展示应用的写法给它留出 `scroll-padding-bottom`，正在写的字才不会被挡住。
+- 整页没有正常内容时用 `status-page.tsx`，里面有页面不存在、没有权限和维护中，空状态直接用 `StatusPage`；服务出错要能重试，在 `server-error.tsx`。放进 Next.js 时分别给 `not-found.tsx`、`error.tsx` 用。
 - 要用状态的部分单独写成一个 `"use client"` 的小组件，例如 `contact-form.tsx`，页面本身留给服务端渲染。整页都跟着一个状态变的才整页写，例如价格页。
 - 长文的正文直接写 `<h2>`、`<p>`、`<ul>`，外面套 `blocks/prose.tsx` 的 `Prose`，MDX 出来的内容也能用；后台富文本给的是一段 HTML，传给它的 `html`，不要自己再包一层 `<div>`，也要先在服务端过滤。标题写上 `id`，和页内目录一致。提示块、写明出处的引用、带复制的代码、列多的表格，放对应的组件。
 - 分类、页码和搜的词写在网址里，页面只管收现在的值和生成网址的函数，返回和分享才对得上。
-- 照片从 workspace 的 `platforms/web/assets/photos/` 复制到 `src/assets/photos/`，用到哪张复制哪张。
+- 照片和插画从 workspace 的 `platforms/web/assets/` 复制到 `src/assets/`，用到哪张复制哪张。
 
 ## 约定
 
@@ -435,7 +440,7 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 - 行高用 `leading-ui-tight`、`snug`、`normal`、`relaxed`，大标题和长段落要写，其余跟着字号走。
 - 键盘焦点用 `lib.ts` 的 `focusRing`（按钮、链接）、`focusEdge`（卡片、输入框）、`focusInner`（菜单项）；悬停和按下用 `layer`、`layerHover`。
 - 动效用 `transitions.ts` 里的几种，移动和放大写在 `motion-safe:` 里。往下滚时内容不逐块淡入，数字不滚动计数。规则和键盘操作见 workspace 的 `platforms/web/README.md`。
-- 输入框放在页面底色上用 `on="page"`，放在白色面板、对话框里用 `on="panel"`，不然看不出边界。标题、说明和错误都用 `field.tsx`，读屏才会一起念。
+- 输入框放在页面底色上用 `on="page"`，放在白色面板、对话框里用 `on="panel"`，不然看不出边界；手机上没有卡片、平板起才有的用 `on="auto"`。标题、说明和错误都用 `field.tsx`，读屏才会一起念。
 - 轻提示的 `<Toaster />` 只放一个，放在路由和 `LinkProvider` 里面，不然带链接的提示会出错。
 - 项目在 `html` 上写 `scroll-padding-top: 6rem`，从目录或带 `#` 的网址跳过来时，标题才不会被顶部导航挡住。写法见展示应用的 `global.css`。
 - 表单控件的值用 `use-field-value.ts` 管，表单重置后回到最新的默认值。脚本接上之前访客已经填的、勾的要留着。提交时锁住整张表单，给每个控件传 `disabled`：只写 `<fieldset disabled>` 也点不动，但不会变灰。
