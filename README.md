@@ -198,6 +198,22 @@ pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOM
 3. 在全局 CSS 的最后引入 `ui-theme.css`，并把 `:root` 的 `font-size` 设为 16px。
 4. 换肤：另建一个 CSS，覆盖 `--ui-palette-brand-50` 到 `--ui-palette-brand-950`，写在主题之后。对比度要求见 workspace 的 `foundations/README.md`。
 5. 项目有自己的 `Text`、`TextInput` 时，把装好的 `text.tsx` 改成转发，并保留 `allowFontScaling={false}`；有自己的震动封装时，`haptics.ts` 也可以改成转发。
+6. 用左滑操作 `SwipeAction` 的话，在 `GestureHandlerRootView` 里的最前面放一个 `<PressCanceller />`。没有它，iOS 上刚打开应用时左滑一行，松手会同时打开这一行：
+
+   ```tsx
+   import { View } from "react-native";
+   import { GestureDetector, useTapGesture } from "react-native-gesture-handler";
+
+   /** 一个碰不到的空手势，一启动就在，手势库靠它才能在左滑开始后取消这一下点击 */
+   function PressCanceller() {
+     const tap = useTapGesture({});
+     return (
+       <GestureDetector gesture={tap}>
+         <View collapsable={false} pointerEvents="none" style={{ position: "absolute" }} />
+       </GestureDetector>
+     );
+   }
+   ```
 
 装好的源码归项目所有。以后要更新，加 `--overwrite` 重新安装，再用 git 核对差异；`text.tsx`、`brand-logo.tsx` 这类改过的文件会被覆盖，要还原回来。
 
