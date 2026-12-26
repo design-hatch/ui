@@ -11,9 +11,9 @@ export const TODOS: readonly Todo[] = [
     from: "李四",
     due: "2026-12-23 18:00",
     details: [
-      { label: "事由", value: "去华东分公司做季度复盘" },
-      { label: "日期", value: "2026-12-16 至 2026-12-18" },
-      { label: "金额", value: "2,460.00 元" },
+      { label: "地点", value: "上海" },
+      { label: "日期", value: "2026-12-15 至 2026-12-17" },
+      { label: "金额", value: "3,260.00 元" },
     ],
   },
   {

@@ -3,7 +3,7 @@ import { DescriptionList } from "@/components/ui/description-list";
 import { UploadFileList } from "@/components/ui/file-upload";
 import { toast } from "@/components/ui/toast";
 import { formatAmount } from "./content";
-import { amountOf, ExpenseTable } from "./expense-table";
+import { ExpenseTable, ExpenseTotal } from "./expense-table";
 import type { ContentDetailModel } from "./use-content-detail";
 
 type DetailProps = { detail: ContentDetailModel };
@@ -39,20 +39,19 @@ export const BasicCard = ({
   </Card>
 );
 
-/** 合计由上面几行加出来。手机上每笔的金额挨着排，总数在“金额”那一项里，不再写一遍 */
+/** 手机上每笔的金额挨着排，总数在“金额”那一项里，不再写一遍 */
 export const ExpensesCard = ({ detail: { expenses } }: DetailProps) => (
   <Card title="费用明细">
     <ExpenseTable expenses={expenses} />
-    <p className="flex max-md:hidden items-center justify-end gap-3 px-3 text-ui-sm text-ui-text-secondary">
-      合计
-      <span className="font-ui-number text-ui-lg font-semibold text-ui-text-primary tabular-nums">
-        {formatAmount(expenses.reduce((sum, one) => sum + amountOf(one), 0))}
-      </span>
-    </p>
+    <ExpenseTotal expenses={expenses} />
   </Card>
 );
 
-export const AttachmentsCard = ({ detail: { attachments } }: DetailProps) =>
+export const AttachmentsCard = ({
+  detail: { attachments },
+}: {
+  detail: Pick<ContentDetailModel, "attachments">;
+}) =>
   attachments.length > 0 && (
     <Card title="附件">
       <UploadFileList

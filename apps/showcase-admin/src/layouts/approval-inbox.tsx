@@ -1,34 +1,19 @@
 import { CircleCheck, MousePointerClick } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { type DescriptionItem, DescriptionList } from "@/components/ui/description-list";
+import { DescriptionList } from "@/components/ui/description-list";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ListGroup, ListItem } from "@/components/ui/list-item";
 import { SearchField } from "@/components/ui/search-field";
 import { Tag } from "@/components/ui/tag";
 import { toast } from "@/components/ui/toast";
+import type { Approval } from "./approval";
+import { type Decision, verbOf } from "./approval-progress.ts";
 import { attempt, type Request, wait } from "./attempt";
-import { type ContentRecord, ContentRecords } from "./content-records";
 import { listTime } from "./content-filter";
-import { type Expense, ExpenseTable } from "./expense-table";
-
-export type Approval = {
-  id: string;
-  title: string;
-  /** 谁提交的 */
-  by: string;
-  submitted: string;
-  /** 列表里的一句话 */
-  summary: string;
-  unread?: boolean;
-  fields: readonly DescriptionItem[];
-  expenses?: readonly Expense[];
-  /** 从旧到新 */
-  records: readonly ContentRecord[];
-};
-
-export type Decision = "同意" | "拒绝";
+import { ContentRecords } from "./content-records";
+import { ExpenseTable } from "./expense-table";
+import { RejectDialog } from "./reject-dialog";
 
 /** 左边选一条，右边看详情和处理。处理完自动跳到下一条 */
 export function ApprovalInbox({
@@ -48,7 +33,6 @@ export function ApprovalInbox({
   /** 正在同意哪一条 */
   const [approving, setApproving] = useState<string>();
   const [rejecting, setRejecting] = useState<Approval>();
-  const [confirming, setConfirming] = useState(false);
   /** 处理完一条，焦点放到这里 */
   const start = useRef<HTMLParagraphElement>(null);
 
@@ -66,23 +50,21 @@ export function ApprovalInbox({
 
   const decide = async (target: Approval, decision: Decision) => {
     const reason = await attempt(() => onDecide(target, decision));
-    if (reason) {
-      toast.error(`没有${decision}：${reason}`);
-      return false;
-    }
+    if (reason) return reason;
     const { shown, current } = latest.current;
     const index = shown.findIndex(({ id }) => id === target.id);
     setItems((before) => before.filter(({ id }) => id !== target.id));
     if (current === target.id) select((shown[index + 1] ?? shown[index - 1])?.id);
-    toast.success(`已${decision}“${target.title}”`);
-    return true;
+    toast.success(`已${verbOf(decision)}“${target.title}”`);
   };
   const approve = async (target: Approval) => {
     if (approving) return;
     setApproving(target.id);
     // 焦点放到下一条的开头，先念是什么，再按两下 Tab 就到“同意”。
     // 不留在按钮上，免得按住回车或者连点，把没看过的也同意了
-    if ((await decide(target, "同意")) && start.current) start.current.focus();
+    const reason = await decide(target, { passed: true });
+    if (reason) toast.error(`没有同意：${reason}`);
+    else start.current?.focus();
     setApproving(undefined);
   };
 
@@ -131,7 +113,7 @@ export function ApprovalInbox({
         </div>
       </div>
       <section aria-label="申请详情" className="relative flex min-w-0 flex-1 flex-col">
-        {/* 里面没有按钮，也一直都在：确认框关掉时，焦点才不会落到下一条的“拒绝”上 */}
+        {/* 里面没有按钮，也一直都在：对话框关掉时，焦点才不会落到下一条的“拒绝”上 */}
         <p ref={start} tabIndex={-1} className="sr-only">
           {item ? `${item.title}，${item.by}提交` : "没有打开的申请"}
         </p>
@@ -154,10 +136,7 @@ export function ApprovalInbox({
               <Button
                 variant="outline"
                 disabled={approving === item.id}
-                onClick={() => {
-                  setRejecting(item);
-                  setConfirming(true);
-                }}
+                onClick={() => setRejecting(item)}
               >
                 拒绝
               </Button>
@@ -170,11 +149,17 @@ export function ApprovalInbox({
               key={item.id}
               className="relative flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6"
             >
-              <DescriptionList items={item.fields} />
+              <DescriptionList
+                items={[
+                  { label: "申请编号", value: item.code, copy: item.code },
+                  { label: "部门", value: item.department },
+                  ...item.fields,
+                ]}
+              />
               {item.expenses && (
                 <>
                   <h3 className="text-ui-md font-semibold text-ui-text-primary">费用明细</h3>
-                  <ExpenseTable expenses={item.expenses} />
+                  <ExpenseTable expenses={item.expenses} brief />
                 </>
               )}
               <h3 className="text-ui-md font-semibold text-ui-text-primary">操作记录</h3>
@@ -199,14 +184,13 @@ export function ApprovalInbox({
           </div>
         )}
       </section>
-      <ConfirmDialog
-        open={confirming}
-        onOpenChange={setConfirming}
-        title={`拒绝“${rejecting?.title}”？`}
-        description={`${rejecting?.by}会收到通知，改好后可以重新提交。`}
-        confirmLabel="拒绝"
-        onConfirm={async () => (rejecting ? decide(rejecting, "拒绝") : undefined)}
-        focusAfterConfirm={start}
+      <RejectDialog
+        target={rejecting}
+        onClose={() => setRejecting(undefined)}
+        onReject={async (rejection) =>
+          rejecting && decide(rejecting, { passed: false, ...rejection })
+        }
+        focusAfterReject={() => start.current}
       />
     </div>
   );
