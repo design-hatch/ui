@@ -1,7 +1,14 @@
 "use client";
 
 import { Toolbar } from "@base-ui/react/toolbar";
-import { type KeyboardEvent, type ReactNode, useId, useLayoutEffect, useRef } from "react";
+import {
+  type ComponentProps,
+  type KeyboardEvent,
+  type ReactNode,
+  useId,
+  useLayoutEffect,
+  useRef,
+} from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   type ChoiceGroupProps,
@@ -110,8 +117,13 @@ function MultipleCards<Value extends string>({
   const id = useId();
   const labelId = `${id}-label`;
   const messageId = `${id}-message`;
-  const { root, control, focus, locked } = useChoiceRoot(ref);
-  const [chosen, setChosen] = useFieldValue<readonly Value[]>(value, defaultValue, control);
+  const { root, control, focus, track, setDefault, locked } = useChoiceRoot(ref);
+  const [chosen, setChosen] = useFieldValue<readonly Value[]>(
+    value,
+    defaultValue,
+    control,
+    (next) => setDefault((item) => next.some((kept) => kept === item)),
+  );
   // 脚本刚接上时，访客之前勾的几个会一次补上，不能都从旧的算
   const latest = useRef(chosen);
   useLayoutEffect(() => {
@@ -126,6 +138,15 @@ function MultipleCards<Value extends string>({
     setChosen(next);
     onValueChange?.(next);
   };
+  // 浏览器没有“至少勾一个”的检查，写在第一个能勾的上面，提交时提示也指着它
+  const missing = required && !options.some((option) => chosen.includes(option.value));
+  useLayoutEffect(() => {
+    let message = missing ? "请至少选一项" : "";
+    for (const box of root.current?.querySelectorAll("input") ?? []) {
+      box.setCustomValidity(box.disabled ? "" : message);
+      if (!box.disabled) message = "";
+    }
+  });
   return (
     <Field
       label={
@@ -146,6 +167,7 @@ function MultipleCards<Value extends string>({
     >
       <Toolbar.Root
         ref={root}
+        {...track}
         role="group"
         orientation="vertical"
         aria-orientation={undefined}
@@ -168,8 +190,13 @@ function MultipleCards<Value extends string>({
                 nativeButton={false}
                 disabled={state.disabled}
                 focusableWhenDisabled={false}
-                render={
+                render={(props) => (
                   <Checkbox
+                    {...(props as ComponentProps<typeof Checkbox>)}
+                    // 回车是提交表单，空格才是勾选。Base UI 的工具栏把回车也当成点按
+                    onKeyDown={(event) => {
+                      if (event.key !== "Enter") props.onKeyDown?.(event);
+                    }}
                     role="checkbox"
                     checked={state.checked}
                     onCheckedChange={(on, details) => {
@@ -183,7 +210,7 @@ function MultipleCards<Value extends string>({
                     aria-labelledby={state.labelId}
                     aria-describedby={option.description ? state.descriptionId : undefined}
                   />
-                }
+                )}
               />
             </Card>
           );
