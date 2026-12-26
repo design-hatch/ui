@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { DateField } from "@/components/ui/date-field";
 import { FilterBuilder, type FilterQuery } from "@/components/ui/filter-builder";
 import { addRule, filledRules } from "@/components/ui/filter-rules";
+import { cx } from "@/components/ui/lib";
 import { MultiSelect } from "@/components/ui/multi-select";
 import { Popover } from "@/components/ui/popover";
 import { SearchField } from "@/components/ui/search-field";
@@ -33,8 +34,11 @@ export type ContentToolbarProps = {
   compact?: boolean;
   /** 打开时就展开着哪一个 */
   opened?: "status" | "more";
-  /** 照这份条件能筛出多少条，写在手机筛选页的按钮上 */
-  countOf: (filter: ContentFilter) => number;
+  /**
+   * 照这份条件能筛出多少条。传了的，手机上改用占满整屏的筛选页，写在它的按钮上，右边的 actions 收起来；
+   * 筛选页里是内容的那几个字段，别的数据不传
+   */
+  countOf?: (filter: ContentFilter) => number;
   /** 点了“保存为视图”。面板里的条件已经应用 */
   onSaveView: () => void;
   /** 右边管表格的几个按钮 */
@@ -59,7 +63,7 @@ export function ContentToolbar({
   ref,
 }: ContentToolbarProps) {
   const screen = useScreen();
-  const phone = screen === "phone";
+  const phone = screen === "phone" && countOf !== undefined;
   const search = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => search.current as HTMLInputElement);
   /** 搜索框里的字，停顿以后才写进 filter。外面换掉了关键词，例如换了视图，就跟着换 */
@@ -190,7 +194,7 @@ export function ContentToolbar({
   return (
     <>
       {/* 外面这一层一直在，窗口变宽变窄时搜索框里的字和焦点都不丢 */}
-      <div className="max-md:px-4 max-md:pt-2.75 max-md:pb-3">{toolbar}</div>
+      <div className={cx(countOf && "max-md:px-4 max-md:pt-2.75 max-md:pb-3")}>{toolbar}</div>
       <ContentPhoneFilter
         open={phone && panel}
         onClose={() => setPanel(false)}
