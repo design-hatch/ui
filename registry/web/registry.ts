@@ -42,6 +42,7 @@ export default {
     tooltip: { title: "文字提示 Tooltip", categories: ["反馈"] },
     spinner: { title: "加载图标 Spinner", categories: ["反馈"] },
     "status-icon": { title: "状态图标 StatusIcon", categories: ["反馈"] },
+    toast: { title: "轻提示 Toast", categories: ["反馈"] },
     banner: { title: "横幅 Banner", categories: ["反馈"] },
   },
   theme: {

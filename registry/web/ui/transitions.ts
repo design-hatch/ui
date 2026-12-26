@@ -60,3 +60,13 @@ export const accordionMotion = cx(
 
 /** 关掉公告条、横幅时收起，下面的内容补上来。配合 Base UI 的 Collapsible 用 */
 export const dismissMotion = cx("h-(--collapsible-panel-height)", expand);
+
+/** 轻提示：手机上从下往上移 8，平板和桌面从上往下移 8 */
+export const toastMotion = cx(
+  "transition-[opacity,translate] duration-ui-normal ease-ui-enter data-ending-style:duration-ui-fast",
+  fade,
+  leave,
+  closed,
+  "motion-safe:max-ui-tablet:data-starting-style:translate-y-2 motion-safe:max-ui-tablet:data-ending-style:translate-y-2",
+  "motion-safe:ui-tablet:data-starting-style:-translate-y-2 motion-safe:ui-tablet:data-ending-style:-translate-y-2",
+);

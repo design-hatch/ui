@@ -33,6 +33,11 @@ test("每个组件的示例都能在服务端渲染", async () => {
   }
 });
 
+test("放在最外层的轻提示在服务端什么都不输出，也不报错", async () => {
+  const html = await render("@/components/ui/toast", (exports) => exports.Toaster);
+  assert.equal(html, "");
+});
+
 test("首页在服务端输出的 HTML 里有菜单的链接、收起的答案和正文", async () => {
   const html = await render("/src/layouts/home.tsx", (exports) => exports.Home);
   for (const text of ["文档协作", "远程办公", "新功能：自动整理会议记录"])
