@@ -81,6 +81,14 @@ export const dialogBackdropMotion = cx(
   leave,
 );
 
+/** 盖住整个屏幕、自己不移动的：分享引导、遮挡操作的加载 */
+export const coverMotion = cx(
+  "transition-opacity duration-ui-normal ease-ui-enter data-ending-style:duration-ui-fast",
+  fade,
+  leave,
+  closed,
+);
+
 /** 轻提示：手机上从下往上移 8，平板和桌面从上往下移 8 */
 export const toastMotion = cx(
   "transition-[opacity,translate] duration-ui-normal ease-ui-enter data-ending-style:duration-ui-fast",
