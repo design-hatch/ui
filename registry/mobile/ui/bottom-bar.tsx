@@ -3,6 +3,7 @@ import { Pressable, View } from "react-native";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, type ButtonProps } from "@/components/ui/button";
+import { FadeLayer } from "@/components/ui/fade-layer";
 import { FloatingBar } from "@/components/ui/floating-bar";
 import { useKeyboardOverlap } from "@/components/ui/keyboard";
 import { cx, type IconComponent, useColor } from "@/components/ui/lib";
@@ -69,6 +70,8 @@ export function BottomBar(props: BottomBarProps) {
   const keyboard = useKeyboardOverlap(ref, avoidKeyboard);
   // 按钮下面至少留 16：没有底部安全区的机型，或者停在键盘上面时
   const rest = 16 - PADDING[variant];
+  // 批量选择的底色在悬浮的那一条上
+  const filled = variant === "info" || (covering && variant !== "select");
 
   return (
     <View
@@ -77,20 +80,20 @@ export function BottomBar(props: BottomBarProps) {
       // 批量选择是悬浮的，两边和下面的空处留给内容
       pointerEvents={variant === "select" ? "box-none" : "auto"}
       style={{ paddingBottom: keyboard > 0 ? keyboard + rest : Math.max(insets.bottom, rest) }}
-      className={cx(
-        "transition-colors duration-100",
+      className={className}
+    >
+      <FadeLayer
+        visible={filled}
         // 影子朝上，主题里没有朝上的，只取它的颜色和模糊
-        variant === "info"
-          ? "rounded-t-ui-3xl bg-ui-bg-surface shadow-[0_-4px_16px_var(--ui-shadow-sm-color)]"
-          : covering && variant !== "select"
-            ? cx(
+        className={
+          variant === "info"
+            ? "rounded-t-ui-3xl bg-ui-bg-surface shadow-[0_-4px_16px_var(--ui-shadow-sm-color)]"
+            : cx(
                 "shadow-[0_0_10px_var(--ui-shadow-sm-color)]",
                 surface ? "bg-ui-bg-surface" : "bg-ui-bg-page",
               )
-            : "shadow-none",
-        className,
-      )}
-    >
+        }
+      />
       <Content {...props} />
     </View>
   );

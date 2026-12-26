@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/button";
+import { FadeLayer } from "@/components/ui/fade-layer";
 import { IconButton } from "@/components/ui/icon-button";
 import { ArrowLeftIcon, CloseIcon } from "@/components/ui/icons";
 import { cx, type IconComponent } from "@/components/ui/lib";
@@ -83,15 +84,13 @@ export function TopBar(props: TopBarProps) {
       // 按钮之间的空处留给下面的图
       pointerEvents={onPicture ? "box-none" : "auto"}
       style={{ paddingTop: insets.top }}
-      className={cx(
-        // 内容写在后面，不提高一层会盖住影子
-        "z-10 transition-colors duration-100",
-        !scrolled || onPicture
-          ? "shadow-none"
-          : cx("shadow-ui-sm", surface ? "bg-ui-bg-surface" : "bg-ui-bg-page"),
-        className,
-      )}
+      // 内容写在后面，不提高一层会盖住影子
+      className={cx("z-10", className)}
     >
+      <FadeLayer
+        visible={scrolled && !onPicture}
+        className={cx("shadow-ui-sm", surface ? "bg-ui-bg-surface" : "bg-ui-bg-page")}
+      />
       <Row {...props} />
       {children}
     </View>

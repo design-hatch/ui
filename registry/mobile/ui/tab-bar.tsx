@@ -1,5 +1,6 @@
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { FadeLayer } from "@/components/ui/fade-layer";
 import { FloatingBar } from "@/components/ui/floating-bar";
 import { cx, type IconComponent, useColor } from "@/components/ui/lib";
 import { Text } from "@/components/ui/text";
@@ -80,14 +81,8 @@ function Item({
       onPress={onPress}
       className="flex-1"
     >
-      <View
-        // 没有底色的 View 在 Android 上会被省掉，后来变成有底色的样式时圆角会丢
-        collapsable={false}
-        className={cx(
-          "min-h-13 items-center justify-center gap-0.5 rounded-ui-full transition-colors duration-100",
-          selected && "bg-ui-brand-muted",
-        )}
-      >
+      <View className="min-h-13 items-center justify-center gap-0.5">
+        <FadeLayer visible={selected} className="rounded-ui-full bg-ui-brand-muted" />
         <View className="h-[26px] items-center justify-center">
           <Icon size={24} color={iconColor} />
         </View>

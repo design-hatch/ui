@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AccessibilityInfo, Pressable, View } from "react-native";
 import { dayNumber, formatDay, formatMonth, startOfMonth, weeksOf } from "@/components/ui/date";
+import { FadeLayer } from "@/components/ui/fade-layer";
 import { IconButton } from "@/components/ui/icon-button";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
 import { cx, spokenState } from "@/components/ui/lib";
@@ -216,13 +217,8 @@ export function DayCell({ day, state = "default", today = false, onPress }: DayC
           {bar && <View className={cx("absolute inset-y-0 bg-ui-brand-muted", bar)} />}
           {/* 屏幕窄、格子不到 40 宽时，圆跟着缩小。限制宽度的要单独一层，和长宽比写在一起会变成椭圆 */}
           <View className="w-full max-w-10">
-            <View
-              collapsable={false}
-              className={cx(
-                "aspect-square items-center justify-center rounded-ui-full transition-colors duration-100",
-                filled ? "bg-ui-brand-solid" : "bg-transparent",
-              )}
-            >
+            <View className="aspect-square items-center justify-center">
+              <FadeLayer visible={filled} className="rounded-ui-full bg-ui-brand-solid" />
               <PressLayer pressed={pressed} className="rounded-ui-full" />
               <Text className={cx("text-ui-lg", dayText(state, today))}>{day.getDate()}</Text>
               {today && !filled && (

@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { Button } from "@/components/ui/button";
+import { FadeLayer } from "@/components/ui/fade-layer";
 import { CheckIcon } from "@/components/ui/icons";
 import { cx, useColor } from "@/components/ui/lib";
 import { move, usePresence } from "@/components/ui/motion";
@@ -166,14 +167,8 @@ export function FilterOption({
       onPress={onPress}
     >
       {({ pressed }) => (
-        <View
-          // 没有底色的 View 在 Android 上会被省掉，后来变成有底色的样式时圆角会丢
-          collapsable={false}
-          className={cx(
-            "min-h-12 flex-row items-center gap-3 rounded-ui-xl px-4 transition-colors duration-100",
-            highlighted ? "bg-ui-brand-muted" : "bg-transparent",
-          )}
-        >
+        <View className="min-h-12 flex-row items-center gap-3 px-4">
+          <FadeLayer visible={highlighted} className="rounded-ui-xl bg-ui-brand-muted" />
           <PressLayer pressed={pressed} className="rounded-ui-xl" />
           <Text
             className={cx(

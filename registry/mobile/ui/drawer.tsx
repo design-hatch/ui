@@ -15,6 +15,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import { Avatar } from "@/components/ui/avatar";
+import { FadeLayer } from "@/components/ui/fade-layer";
 import { cx, type IconComponent, useColor } from "@/components/ui/lib";
 import { move } from "@/components/ui/motion";
 import { Overlay } from "@/components/ui/overlay";
@@ -159,14 +160,8 @@ function DrawerItem({ label, icon: Icon, count, selected = false, onPress }: Dra
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress}>
       {({ pressed }) => (
-        <View
-          // 没有底色的 View 在 Android 上会被省掉，后来变成有底色的样式时圆角会丢
-          collapsable={false}
-          className={cx(
-            "min-h-12 flex-row items-center gap-3 rounded-ui-xl px-3 transition-colors duration-100",
-            selected && "bg-ui-brand-muted",
-          )}
-        >
+        <View className="min-h-12 flex-row items-center gap-3 px-3">
+          <FadeLayer visible={selected} className="rounded-ui-xl bg-ui-brand-muted" />
           <PressLayer pressed={pressed} className="rounded-ui-xl" />
           <Icon size={24} color={iconColor} />
           <Text

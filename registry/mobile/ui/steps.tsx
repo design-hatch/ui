@@ -98,6 +98,14 @@ const TITLES: Record<StepState, string> = {
   error: "text-ui-error-text",
 };
 
+// 描边和底色一直都有，没有描边的写成和底色相同：从没有变成有，iOS 会从黑色开始过渡。出错时被图标盖满
+const CIRCLES: Record<StepState, string> = {
+  done: "border-ui-brand-muted bg-ui-brand-muted",
+  current: "border-ui-brand-solid bg-ui-brand-solid",
+  upcoming: "border-ui-border-strong bg-ui-bg-surface",
+  error: "border-ui-error-solid bg-ui-error-solid",
+};
+
 const spoken = ({ index, title, state }: StepProps) =>
   `第 ${index + 1} 步，${title}，${SPOKEN[state]}`;
 
@@ -157,13 +165,9 @@ function Circle({ index, state }: { index: number; state: StepState }) {
   const checkColor = useColor("brand-text");
   return (
     <View
-      // 出错时没有底色，Android 会把它省掉，变回有底色时圆角会丢
-      collapsable={false}
       className={cx(
-        "h-7 w-7 items-center justify-center rounded-ui-full transition-colors duration-100",
-        state === "done" && "bg-ui-brand-muted",
-        state === "current" && "bg-ui-brand-solid",
-        state === "upcoming" && "border border-ui-border-strong bg-ui-bg-surface",
+        "h-7 w-7 items-center justify-center rounded-ui-full border transition-colors duration-100",
+        CIRCLES[state],
       )}
     >
       {state === "done" ? (

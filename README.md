@@ -129,12 +129,13 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 - 会按内容定宽的组件（例如带 `self-start` 的按钮）里面不写竖着的 `grow`：放在滚动页面里会把高度撑得很高。要居中就在外层写 `justify-center`。
 - `registry/*/ui/` 里的文件不以注释开头：安装时会去掉第一条语句前面的注释，整个文件的说明写在它后面。
 - 组件能用的依赖登记在 `registry/mobile/registry.ts` 的 `peers` 里，要加新的先在那里登记。
-- 动效：按下和选中只换颜色，写类名 `transition-colors duration-100`，按下时叠一层的用 `press-layer.tsx`；其他的用 `motion.ts` 里的时长和缓动，不另写数值。`withTiming` 会自动跟随“减弱动态效果”，循环的动画要自己停。
+- 动效：按下和选中只换颜色，写类名 `transition-colors duration-100`，按下时叠一层的用 `press-layer.tsx`，时有时无的底色用 `fade-layer.tsx`；其他的用 `motion.ts` 里的时长和缓动，不另写数值。`withTiming` 会自动跟随“减弱动态效果”，循环的动画要自己停。
 - 盖住整个屏幕的（弹层、对话框、抽屉、菜单）都放进 `overlay.tsx`，不直接用 `Modal`：iOS 上一个还没收完时另一个弹不出来，由它排队。要叠在开着的弹层上面，就写在那个弹层里面。震动只用 `haptics.ts` 里列出的几种时机。
 - `Animated.View` 不认类名：动画写在它的 `style` 里，样式写在它里面的 `View` 上。
 - 读屏的状态用 `lib.ts` 的 `spokenState`：iOS 上 React Native 会把“忙碌”“展开”和复选、单选念成英文。
 - 影子会变没的地方要写 `shadow-none`：直接去掉影子的类名会让里面的内容重新挂载，过渡会断，输入框会失去焦点。
-- Android 上，会从没有底色变成有底色的圆角 `View` 要加 `collapsable={false}`，不然变过去时圆角会丢；不要用 `text-transparent`，它在那里等于没设颜色，会显示成黑色。
+- 不用 `transition-colors` 在“没有底色”和“有底色”之间过渡，`bg-transparent` 和 `/0` 也不行：iOS 会从透明的黑色开始，中间闪一下灰色。描边也一样，会先闪一下黑色，所以描边一直写着，不要时换成和底色相同的颜色。
+- Android 上，会从没有底色变成有底色的圆角 `View` 要加 `collapsable={false}`，不然变过去时圆角会丢；底色放在 `fade-layer.tsx` 里的不用加。不要用 `text-transparent`，它在那里等于没设颜色，会显示成黑色。
 - 日期用 `date.ts` 计算：按手机时区的年、月、日来，不加减毫秒，有夏令时的地方一天不一定是 24 小时。
 - 列表条目用 `row-actions.tsx` 的 `useRowActions` 接住左滑、长按的操作，读屏才用得到。
 - 脚本和配置都用 TypeScript，由 Node 直接运行，不加 JS 文件，`pnpm check` 会拦住。Node 只是把类型去掉，所以不用 `enum` 这类要编译的写法。`postcss.config.json` 是例外：Expo 不认 TS 写的 PostCSS 配置，内容又只是数据，所以写成 JSON。

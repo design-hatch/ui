@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "fade-layer",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@ui-mobile/lib"
+  ],
+  "files": [
+    {
+      "path": "ui/fade-layer.tsx",
+      "type": "registry:ui",
+      "content": "import { View } from \"react-native\";\nimport { cx } from \"@/components/ui/lib\";\n\n/**\n * 时有时无的底色，单独一层淡入淡出，影子也写在这里。放在内容前面，圆角和父级一致。\n * 不在父级上用 transition-colors 从没有底色换过来：iOS 会从透明的黑色开始过渡，中间闪一下灰色\n */\nexport function FadeLayer({\n  visible,\n  className,\n}: {\n  visible: boolean;\n  /** 底色、圆角和影子。看不见时也照写，颜色才不会变 */\n  className: string;\n}) {\n  return (\n    <View\n      pointerEvents=\"none\"\n      className={cx(\n        \"absolute inset-0 transition-opacity duration-100\",\n        visible ? \"opacity-100\" : \"opacity-0\",\n        className,\n      )}\n    />\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "ec5ba77db8f32787379deb89d4be4b1fb2063806"
+  }
+}

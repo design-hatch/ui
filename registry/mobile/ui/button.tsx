@@ -167,18 +167,20 @@ export function Button({
       className={className}
     >
       {({ pressed }) => (
-        <View
-          // 没有底色的 View 在 Android 上会被省掉，后来变成有底色的样式时圆角会丢
-          collapsable={false}
-          className={cx(
-            "justify-center rounded-ui-full transition-colors",
-            // 按下和变回原样用 100，换成加载、完成、没成功用 200
-            status === "idle" ? "duration-100" : "duration-200",
-            dimension.box,
-            pressed && look.pressed ? look.pressed : look.box,
-            key !== "elevated" && "shadow-none",
-          )}
-        >
+        <View className={cx("justify-center", dimension.box)}>
+          {/* 底色单独一层，颜色和不透明度一起过渡，原因见 fade-layer.tsx */}
+          <View
+            pointerEvents="none"
+            className={cx(
+              "absolute inset-0 rounded-ui-full transition-[background-color,opacity]",
+              // 按下和变回原样用 100，换成加载、完成、没成功用 200
+              status === "idle" ? "duration-100" : "duration-200",
+              // 没有底色的也要写一个颜色，只是看不见
+              look.box ? "opacity-100" : "bg-ui-brand-muted opacity-0",
+              pressed && look.pressed ? look.pressed : look.box,
+              key !== "elevated" && "shadow-none",
+            )}
+          />
           {!look.pressed && <PressLayer pressed={pressed} className="rounded-ui-full" />}
           <Swap status={status}>{content}</Swap>
         </View>

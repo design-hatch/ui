@@ -3,6 +3,7 @@ import { type AccessibilityActionEvent, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
+import { FadeLayer } from "@/components/ui/fade-layer";
 import { haptic } from "@/components/ui/haptics";
 import { cx } from "@/components/ui/lib";
 import { move, usePresence } from "@/components/ui/motion";
@@ -98,14 +99,8 @@ export function IndexBar({ letters, value, onValueChange, testID }: IndexBarProp
           // 索引条宽 24、离右边 4，点按区域往左扩大到 48
           className="max-h-full w-12 items-end pr-1"
         >
-          <View
-            collapsable={false}
-            style={{ paddingVertical: PADDING }}
-            className={cx(
-              "w-6 shrink items-center rounded-ui-full transition-colors duration-100",
-              dragging ? "bg-ui-bg-sunken" : "bg-transparent",
-            )}
-          >
+          <View style={{ paddingVertical: PADDING }} className="w-6 shrink items-center">
+            <FadeLayer visible={dragging} className="rounded-ui-full bg-ui-bg-sunken" />
             {letters.map((letter) => (
               <IndexLetter key={letter} letter={letter} active={letter === current} />
             ))}
@@ -125,13 +120,8 @@ export function IndexBar({ letters, value, onValueChange, testID }: IndexBarProp
 export function IndexLetter({ letter, active = false }: { letter: string; active?: boolean }) {
   return (
     <View className="h-4.5 w-6 shrink items-center justify-center">
-      <View
-        collapsable={false}
-        className={cx(
-          "h-4.5 w-4.5 items-center justify-center rounded-ui-full transition-colors duration-100",
-          active ? "bg-ui-brand-solid" : "bg-transparent",
-        )}
-      >
+      <View className="h-4.5 w-4.5 items-center justify-center">
+        <FadeLayer visible={active} className="rounded-ui-full bg-ui-brand-solid" />
         <Text
           className={cx(
             "text-ui-2xs",
