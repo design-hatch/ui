@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "progress-ring",
+  "type": "registry:ui",
+  "title": "环形进度 ProgressRing",
+  "categories": [
+    "反馈"
+  ],
+  "registryDependencies": [
+    "@ui-web/lib",
+    "@ui-web/progress-track",
+    "@ui-web/status-icon",
+    "@ui-web/transitions"
+  ],
+  "files": [
+    {
+      "path": "ui/progress-ring.tsx",
+      "type": "registry:ui",
+      "content": "import { cx } from \"@/components/ui/lib\";\nimport {\n  percentOf,\n  progressProps,\n  type ProgressState,\n  type ProgressValue,\n} from \"@/components/ui/progress-track\";\nimport { StatusIcon } from \"@/components/ui/status-icon\";\nimport { progressMotion } from \"@/components/ui/transitions\";\n\nconst ARCS: Record<ProgressState, string> = {\n  running: \"text-ui-border-selected\",\n  success: \"text-ui-success-solid\",\n  error: \"text-ui-error-solid\",\n};\n\n/** 环宽是半径的 16%，从正上方顺时针走 */\nconst RING = { cx: 32, cy: 32, r: 29.44, strokeWidth: 5.12, pathLength: 100 };\n\nexport type ProgressRingProps = ProgressValue & {\n  /** 只用来排布 */\n  className?: string;\n};\n\n/** 环形进度 ProgressRing：地方小、只看一个进度时用。label 不显示，只给读屏念，旁边要另外有文字 */\nexport function ProgressRing({ className, ...progress }: ProgressRingProps) {\n  const { value, state = \"running\" } = progress;\n  const percent = percentOf(value, state);\n  return (\n    <div\n      {...progressProps(progress)}\n      className={cx(\"relative flex size-16 shrink-0 items-center justify-center\", className)}\n    >\n      <svg\n        viewBox=\"0 0 64 64\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        className=\"absolute inset-0 -rotate-90\"\n      >\n        <circle {...RING} className=\"text-ui-border-default\" />\n        <circle\n          {...RING}\n          strokeDasharray=\"100 100\"\n          strokeDashoffset={100 - percent}\n          className={cx(progressMotion, ARCS[state])}\n        />\n      </svg>\n      {state === \"running\" ? (\n        <span className=\"font-ui-number text-ui-sm font-semibold text-ui-text-primary tabular-nums\">\n          {percent}%\n        </span>\n      ) : (\n        <StatusIcon tone={state} size={28} />\n      )}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

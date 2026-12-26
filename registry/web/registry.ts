@@ -74,6 +74,8 @@ export default {
     loading: { title: "加载 Loading", categories: ["反馈"] },
     skeleton: { title: "骨架屏 Skeleton", categories: ["反馈"] },
     "page-state": { title: "整页状态 PageState", categories: ["反馈"] },
+    "progress-bar": { title: "进度条 ProgressBar", categories: ["反馈"] },
+    "progress-ring": { title: "环形进度 ProgressRing", categories: ["反馈"] },
   },
   theme: {
     platform: "web",
