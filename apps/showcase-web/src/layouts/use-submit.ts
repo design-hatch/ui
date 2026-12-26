@@ -1,16 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /**
  * 交给接口去做。没做成时返回写给人看的原因，也可以直接抛出错误；做成了什么都不返回。
- * 从服务端的页面传进来时，要是写了 "use server" 的函数，里面不要用 redirect()：它靠抛出错误来跳转，会被当成没成功。
- * 成功以后要换页的，例如登录，用一个写了 "use client" 的组件包着那一页，等接口成功了再用路由跳转
+ * 从服务端的页面传进来时，要是写了 "use server" 的函数。成功以后要换页的，例如登录，在里面用 redirect()，
+ * 或者在浏览器里等它成功了再用路由跳转
  */
 export type Submit<Value = void> = (value: Value) => Promise<string | void>;
 
 /** 接口抛出错误时说不出原因，多半是没连上 */
 export const NOT_SENT = "没有成功，请检查网络后重试";
+
+/** Next.js 的 redirect() 靠抛出错误来跳转，这时已经做成了 */
+const isRedirect = (error: unknown) =>
+  error instanceof Error && "digest" in error && String(error.digest).startsWith("NEXT_REDIRECT");
 
 /**
  * 提交一次，等结果的时候再点、再按回车都不算。抛出错误也接住，按钮不会一直停在加载。
@@ -34,8 +38,8 @@ export function useSubmit<Value = void, Detail extends object = never>(
     let reason: string | Detail | void;
     try {
       reason = await onSubmit(value);
-    } catch {
-      reason = NOT_SENT;
+    } catch (error) {
+      reason = isRedirect(error) ? undefined : NOT_SENT;
     }
     ready.current = true;
     setStatus(reason ? "idle" : "done");
@@ -50,17 +54,21 @@ export function useSubmit<Value = void, Detail extends object = never>(
 }
 
 /**
- * 做成以后整页跳走的，按返回键回来时，浏览器会把离开时的样子原样摆回来，表单还锁着。
- * 这时调用 restart 重新开始。用路由库跳转的不会这样
+ * 做成以后换了页，再按返回键回来时，看到的可能还是离开时的样子：表单锁着，密码也还在。
+ * 两种情况都调用 restart 重新开始：Next.js 打开 cacheComponents 以后，离开的页面只是藏起来，藏的时候就清掉；
+ * 整页跳走的，浏览器会把页面原样摆回来，摆回来的时候再清
  */
 export function useReturn(done: boolean, restart: () => void) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!done) return;
     const shown = (event: PageTransitionEvent) => {
       if (event.persisted) restart();
     };
     addEventListener("pageshow", shown);
-    return () => removeEventListener("pageshow", shown);
+    return () => {
+      removeEventListener("pageshow", shown);
+      restart();
+    };
   }, [done]);
 }
 
