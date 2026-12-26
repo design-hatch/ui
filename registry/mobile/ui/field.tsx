@@ -2,7 +2,9 @@ import {
   type ComponentProps,
   type ComponentRef,
   type ReactNode,
+  type Ref,
   useEffect,
+  useImperativeHandle,
   useRef,
   useState,
 } from "react";
@@ -259,8 +261,12 @@ export function Field({
   );
 }
 
+/** 从外面让它开始输入，例如键盘上点了“下一项” */
+export type FieldRef = { focus: () => void };
+
 export type InputFieldProps = InputProps &
   FieldProps & {
+    ref?: Ref<FieldRef>;
     value: string;
     onChangeText?: (value: string) => void;
     readOnly?: boolean;
@@ -270,6 +276,7 @@ export type InputFieldProps = InputProps &
 
 /** 单行输入：文本框和密码框都是它，只有左右两边放的东西不同 */
 export function InputField({
+  ref: outerRef,
   label,
   value,
   onChangeText,
@@ -292,6 +299,7 @@ export function InputField({
   trailing?: (focused: boolean) => ReactNode;
 }) {
   const ref = useRef<ComponentRef<typeof TextInput>>(null);
+  useImperativeHandle(outerRef, () => ({ focus: () => ref.current?.focus() }), []);
   const [focused, setFocused] = useState(false);
   const editable = !disabled && !readOnly;
   const collapsed = isCollapsed({

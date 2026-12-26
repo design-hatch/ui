@@ -33,8 +33,11 @@ type SheetAction = {
 
 export type BottomSheetProps = {
   visible: boolean;
-  /** 点关闭、点遮罩、下拉和 Android 返回键都会调用 */
-  onClose: () => void;
+  /**
+   * 点关闭、点遮罩、下拉和 Android 返回键都会调用。
+   * 不传就是必须选下面的一个按钮，例如请用户看隐私政策：没有关闭按钮和拖动条，点别处也不收起
+   */
+  onClose?: () => void;
   title: string;
   /** 标题右边的文字操作，例如“重置”。传了就代替关闭按钮，这时下面只放一个主要按钮 */
   action?: { label: string; onPress: () => void; disabled?: boolean };
@@ -64,16 +67,22 @@ export function BottomSheet({
   const body = padded ? <View className="gap-4 px-4 pb-4 pt-2">{children}</View> : children;
 
   return (
-    <Sheet visible={visible} onClose={onClose} avoidKeyboard testID={testID}>
+    <Sheet
+      visible={visible}
+      onClose={() => onClose?.()}
+      draggable={onClose !== undefined}
+      avoidKeyboard
+      testID={testID}
+    >
       {(pan) => (
         <>
           <GestureDetector gesture={pan}>
             <View collapsable={false}>
-              <SheetHeader title={title}>
+              <SheetHeader title={title} handle={onClose !== undefined}>
                 {action ? (
                   <TextAction {...action} />
                 ) : (
-                  <IconButton icon={CloseIcon} label="关闭" onPress={onClose} />
+                  onClose && <IconButton icon={CloseIcon} label="关闭" onPress={onClose} />
                 )}
               </SheetHeader>
             </View>
@@ -118,11 +127,20 @@ export function BottomSheet({
 }
 
 /** 拖动条和标题行，children 是标题右边的按钮 */
-function SheetHeader({ title, children }: { title: string; children?: ReactNode }) {
+function SheetHeader({
+  title,
+  handle = true,
+  children,
+}: {
+  title: string;
+  /** 不能下拉收起时不画拖动条，位置照样留着 */
+  handle?: boolean;
+  children?: ReactNode;
+}) {
   return (
     <>
       <View className="h-5 items-center justify-center">
-        <View className="h-1 w-9 rounded-ui-full bg-ui-border-default" />
+        {handle && <View className="h-1 w-9 rounded-ui-full bg-ui-border-default" />}
       </View>
       <View className="min-h-12 flex-row items-center pl-4 pr-1">
         <Text

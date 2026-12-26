@@ -13,7 +13,7 @@ import { TopBar } from "@/components/ui/top-bar";
 import { SampleMap } from "../sample-map";
 import { Section } from "../section";
 
-type OpenSheet = "basic" | "action" | "reset" | "long" | "input" | "map" | null;
+type OpenSheet = "basic" | "action" | "reset" | "long" | "input" | "choose" | "map" | null;
 
 const SORTS = ["综合排序", "距离最近", "最新发布"];
 
@@ -76,6 +76,7 @@ export function BottomSheetDemo() {
           <Button variant="elevated" label="带重置" onPress={() => setOpen("reset")} />
           <Button variant="elevated" label="内容很长" onPress={() => setOpen("long")} />
           <Button variant="elevated" label="带输入" onPress={() => setOpen("input")} />
+          <Button variant="elevated" label="必须选一个" onPress={() => setOpen("choose")} />
           <Button variant="elevated" label="地图上" onPress={() => setOpen("map")} />
         </View>
       </Section>
@@ -132,6 +133,16 @@ export function BottomSheetDemo() {
         primary={{ label: "保存", onPress: close, disabled: name.trim() === "" }}
       >
         <TextField label="名称" sunken value={name} onChangeText={setName} />
+      </BottomSheet>
+      <BottomSheet
+        visible={open === "choose"}
+        title="必须选一个"
+        primary={{ label: "同意并继续", onPress: close }}
+        secondary={{ label: "不同意", onPress: close }}
+      >
+        <Text className="text-ui-md text-ui-text-secondary">
+          没有关闭按钮，点遮罩、下拉都不会收起。
+        </Text>
       </BottomSheet>
       <Overlay visible={open === "map"} onDismiss={close}>
         {() => <MapPage onClose={close} />}
