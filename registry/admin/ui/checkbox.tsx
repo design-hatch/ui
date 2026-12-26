@@ -2,7 +2,8 @@
 
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { Check, Minus } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
+import { ChoiceItem } from "@/components/ui/choice-item";
 import { useFieldError } from "@/components/ui/form-item-context";
 import { cx, focusOuter } from "@/components/ui/lib";
 
@@ -25,7 +26,10 @@ export type CheckboxProps = {
   className?: string;
 };
 
-/** 复选 Checkbox：可以多选，或单独表示“同意”。改了马上生效的用开关 */
+/**
+ * 复选 Checkbox：可以多选，或单独表示“同意”。改了马上生效的用开关。
+ * 几个放进一个表单项时，外面套一层 role="group" 并写 aria-label，读屏才知道它们是一组
+ */
 export function Checkbox({
   checked,
   onCheckedChange,
@@ -37,11 +41,16 @@ export function Checkbox({
   className,
   ...rest
 }: CheckboxProps) {
+  const id = useId();
+  const labelId = children ? `${id}-label` : undefined;
+  const descriptionId = children && description ? `${id}-description` : undefined;
   const invalid = useFieldError(error);
   const on = checked || indeterminate;
   const Mark = indeterminate ? Minus : Check;
   const box = (
     <BaseCheckbox.Root
+      aria-labelledby={labelId}
+      aria-describedby={descriptionId}
       {...rest}
       checked={checked}
       indeterminate={indeterminate}
@@ -75,16 +84,21 @@ export function Checkbox({
   );
   if (!children) return <span className={cx("flex w-fit", className)}>{box}</span>;
   return (
-    <label className={cx("group/check inline-flex gap-2", className)}>
+    <ChoiceItem render={<label className={cx("group/check inline-flex gap-2", className)} />}>
       <span className="flex h-[21px] items-center">{box}</span>
       <span className="flex min-w-0 flex-col">
         <span
+          id={labelId}
           className={cx("text-ui-md", disabled ? "text-ui-text-disabled" : "text-ui-text-primary")}
         >
           {children}
         </span>
-        {description && <span className="text-ui-xs text-ui-text-secondary">{description}</span>}
+        {description && (
+          <span id={descriptionId} className="text-ui-xs text-ui-text-secondary">
+            {description}
+          </span>
+        )}
       </span>
-    </label>
+    </ChoiceItem>
   );
 }
