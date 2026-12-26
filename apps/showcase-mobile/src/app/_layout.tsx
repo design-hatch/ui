@@ -1,6 +1,11 @@
 import "../global.css";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { View } from "react-native";
+import {
+  GestureDetector,
+  GestureHandlerRootView,
+  useTapGesture,
+} from "react-native-gesture-handler";
 import { useColor } from "@/components/ui/lib";
 import { Toaster } from "@/components/ui/toast";
 import { useStatusBarStyle } from "../status-bar";
@@ -15,6 +20,7 @@ export default function RootLayout() {
   const background = useColor("bg-page");
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      <PressCanceller />
       <ThemeProvider value={{ ...theme, colors: { ...theme.colors, background } }}>
         <Stack
           screenOptions={{
@@ -27,5 +33,18 @@ export default function RootLayout() {
         <Toaster />
       </ThemeProvider>
     </GestureHandlerRootView>
+  );
+}
+
+/**
+ * 一个碰不到的空手势，一启动就在。iOS 上手势库靠它在根视图上登记，左滑、长按开始后才能取消这一下点击。
+ * 推入的页面里的手势登记不上：那时页面还没接到根视图。没有它，刚打开应用时左滑一行，松手会同时打开这一行
+ */
+function PressCanceller() {
+  const tap = useTapGesture({});
+  return (
+    <GestureDetector gesture={tap}>
+      <View collapsable={false} pointerEvents="none" style={{ position: "absolute" }} />
+    </GestureDetector>
   );
 }
