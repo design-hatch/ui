@@ -36,6 +36,7 @@ export default {
     "segmented-control": { title: "分段控件 SegmentedControl", categories: ["表单"] },
     radio: { title: "单选 Radio", categories: ["表单"] },
     "choice-card": { title: "选项卡片 ChoiceCard", categories: ["表单"] },
+    "file-upload": { title: "文件上传 FileUpload", categories: ["表单"] },
     "site-header": { title: "顶部导航 SiteHeader、跳到正文 SkipLink", categories: ["导航"] },
     "brand-logo": { title: "品牌标志 BrandLogo", categories: ["导航"] },
     "mega-menu": { title: "下拉大菜单 MegaMenu", categories: ["导航"] },
