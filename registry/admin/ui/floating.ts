@@ -1,4 +1,4 @@
-import { cx } from "@/components/ui/lib";
+import { cx, focusInner, layer } from "@/components/ui/lib";
 import { popMotion } from "@/components/ui/transitions";
 
 // 下拉选择、下拉菜单和其他浮层共用的样子
@@ -22,3 +22,11 @@ export const groupTitle = "px-2 py-1.5 text-ui-xs font-medium text-ui-text-terti
 
 /** 组和组之间的线 */
 export const groupLine = "mx-2 my-1 h-px shrink-0 bg-ui-border-default";
+
+/** 一直露着的列表里的一行，例如级联面板、穿梭框。焦点真的停在这一行上，所以要有焦点描边 */
+export const listRow = cx(
+  layer,
+  focusInner,
+  "flex w-full shrink-0 cursor-default items-center gap-2 rounded-ui-md px-2 py-1.5 text-left text-ui-md select-none",
+  "not-data-disabled:hover:after:bg-ui-bg-hover data-disabled:text-ui-text-disabled",
+);

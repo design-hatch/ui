@@ -32,6 +32,12 @@ export type TagProps = {
   icon?: IconComponent;
   /** 传了就在后面出现移除的叉 */
   onRemove?: () => void;
+  /** 读屏念的叉的名称，例如“移除设计组” */
+  removeLabel?: string;
+  /** 放在输入框、选择框里：叉不占 Tab，按下时不抢走焦点。键盘怎么移除由那个框负责 */
+  inField?: boolean;
+  /** 只是字变灰。叉由使用方不传 onRemove 去掉 */
+  disabled?: boolean;
   children: ReactNode;
 };
 
@@ -42,6 +48,9 @@ export function Tag({
   size = "md",
   icon: Icon,
   onRemove,
+  removeLabel = "移除",
+  inField = false,
+  disabled = false,
   children,
 }: TagProps) {
   return (
@@ -49,7 +58,11 @@ export function Tag({
       className={cx(
         "inline-flex max-w-full shrink-0 items-center gap-1 text-ui-xs font-medium whitespace-nowrap",
         size === "md" ? "h-6 rounded-ui-md px-2" : "h-5 rounded-ui-sm px-1.5",
-        variant === "subtle" ? SUBTLE[tone] : cx("bg-ui-bg-surface inset-ring", OUTLINE[tone]),
+        disabled
+          ? "bg-ui-bg-sunken text-ui-text-disabled"
+          : variant === "subtle"
+            ? SUBTLE[tone]
+            : cx("bg-ui-bg-surface inset-ring", OUTLINE[tone]),
       )}
     >
       {Icon && <Icon size={12} className="shrink-0" />}
@@ -57,7 +70,9 @@ export function Tag({
       {onRemove && (
         <button
           type="button"
-          aria-label="移除"
+          aria-label={removeLabel}
+          tabIndex={inField ? -1 : undefined}
+          onMouseDown={inField ? (event) => event.preventDefault() : undefined}
           onClick={onRemove}
           className={cx("relative rounded-ui-xs after:absolute after:-inset-1.5", focusInner)}
         >

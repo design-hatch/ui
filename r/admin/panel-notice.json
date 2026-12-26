@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "panel-notice",
+  "type": "registry:ui",
+  "dependencies": [
+    "lucide-react@^1.96.0"
+  ],
+  "registryDependencies": [
+    "@ui-admin/spinner"
+  ],
+  "files": [
+    {
+      "path": "ui/panel-notice.tsx",
+      "type": "registry:ui",
+      "content": "import { SearchX } from \"lucide-react\";\nimport type { ReactNode } from \"react\";\nimport { Spinner } from \"@/components/ui/spinner\";\n\n/** 选择面板里没有选项可列时，正中的一句话 */\nexport const PanelNotice = ({ icon, children }: { icon?: ReactNode; children: string }) => (\n  <div className=\"flex h-22 items-center justify-center gap-2 px-4 text-ui-xs text-ui-text-secondary\">\n    {icon}\n    {children}\n  </div>\n);\n\nexport const PanelLoading = () => (\n  <PanelNotice icon={<Spinner tone=\"neutral\" />}>正在加载</PanelNotice>\n);\n\nexport const PanelNoMatch = () => (\n  <PanelNotice icon={<SearchX size={20} className=\"text-ui-text-tertiary\" />}>\n    没有匹配的选项\n  </PanelNotice>\n);\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

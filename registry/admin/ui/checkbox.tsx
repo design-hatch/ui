@@ -1,8 +1,8 @@
 "use client";
 
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
-import { Check, Minus } from "lucide-react";
 import { type ReactNode, useId } from "react";
+import { checkBox, checkIcon } from "@/components/ui/check-mark";
 import { ChoiceItem } from "@/components/ui/choice-item";
 import { useFieldDisabled, useFieldError } from "@/components/ui/form-item-context";
 import { cx, focusOuter } from "@/components/ui/lib";
@@ -47,7 +47,7 @@ export function Checkbox({
   const disabled = useFieldDisabled(own);
   const invalid = useFieldError(error);
   const on = checked || indeterminate;
-  const Mark = indeterminate ? Minus : Check;
+  const Mark = checkIcon(indeterminate);
   const box = (
     <BaseCheckbox.Root
       aria-labelledby={labelId}
@@ -59,23 +59,14 @@ export function Checkbox({
       onCheckedChange={onCheckedChange}
       className={cx(
         // 记号只有 16，点按的范围往外扩 8
-        "relative inline-flex size-4 shrink-0 items-center justify-center rounded-ui-sm text-ui-brand-on-solid transition-[background-color,box-shadow] duration-ui-fast after:absolute after:-inset-2",
+        "relative after:absolute after:-inset-2",
         focusOuter,
-        on
-          ? disabled
-            ? "bg-ui-control-off"
-            : "bg-ui-brand-solid hover:bg-ui-brand-solid-hover"
-          : cx(
-              "inset-ring",
-              disabled
-                ? "bg-ui-bg-disabled inset-ring-ui-border-default"
-                : cx(
-                    "bg-ui-bg-surface",
-                    invalid
-                      ? "inset-ring-ui-error-solid"
-                      : "inset-ring-ui-border-strong group-hover/check:inset-ring-ui-border-selected hover:inset-ring-ui-border-selected",
-                  ),
-            ),
+        checkBox(on, disabled, invalid),
+        !disabled &&
+          (on
+            ? "hover:bg-ui-brand-solid-hover"
+            : !invalid &&
+              "group-hover/check:inset-ring-ui-border-selected hover:inset-ring-ui-border-selected"),
       )}
     >
       <BaseCheckbox.Indicator>

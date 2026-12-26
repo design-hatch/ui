@@ -9,6 +9,8 @@ import { popMotion } from "@/components/ui/transitions";
 export type TooltipProps = {
   /** 一行放下，不放链接和按钮 */
   label: ReactNode;
+  /** 内容可能很长，例如列出收起来的全部标签：放不下时换行 */
+  wrap?: boolean;
   /** 写在后面的快捷键，例如 mod+b */
   shortcut?: string;
   placement?: "top" | "bottom" | "left" | "right";
@@ -22,7 +24,14 @@ export type TooltipProps = {
  * 文字提示 Tooltip：停留 0.3 秒后出现，键盘停到时马上出现。
  * 只补充说明，不能是唯一写着名称的地方：图标按钮另外要有 aria-label，IconButton 已经配好
  */
-export function Tooltip({ label, shortcut, placement = "top", disabled, children }: TooltipProps) {
+export function Tooltip({
+  label,
+  wrap = false,
+  shortcut,
+  placement = "top",
+  disabled,
+  children,
+}: TooltipProps) {
   return (
     <BaseTooltip.Root disabled={disabled}>
       <BaseTooltip.Trigger delay={300} render={children} />
@@ -35,7 +44,8 @@ export function Tooltip({ label, shortcut, placement = "top", disabled, children
         >
           <BaseTooltip.Popup
             className={cx(
-              "flex h-7 items-center gap-2 rounded-ui-md bg-ui-bg-inverse px-2 text-ui-xs font-medium whitespace-nowrap text-ui-text-inverse",
+              "flex items-center gap-2 rounded-ui-md bg-ui-bg-inverse px-2 text-ui-xs font-medium text-ui-text-inverse",
+              wrap ? "max-w-80 py-1.5 wrap-anywhere" : "h-7 whitespace-nowrap",
               popMotion,
             )}
           >

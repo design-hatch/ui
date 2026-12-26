@@ -1,8 +1,9 @@
 "use client";
 
 import { Select } from "@base-ui/react/select";
-import { Check, ChevronDown, ChevronUp, SearchX } from "lucide-react";
+import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import { type ReactNode, useRef } from "react";
+import { CheckMark } from "@/components/ui/check-mark";
 import { ClearButton } from "@/components/ui/clear-button";
 import { fieldAside, fieldBox, fieldInput, type FieldSize } from "@/components/ui/field-box";
 import {
@@ -14,7 +15,7 @@ import {
 } from "@/components/ui/floating";
 import { useFieldDisabled, useFieldError } from "@/components/ui/form-item-context";
 import { cx, type IconComponent } from "@/components/ui/lib";
-import { Spinner } from "@/components/ui/spinner";
+import { PanelLoading, PanelNoMatch } from "@/components/ui/panel-notice";
 
 export type SelectOption<Value extends string = string> = {
   value: Value;
@@ -41,6 +42,8 @@ export type SelectFieldProps<Value extends string> = {
   prefix?: string;
   icon?: IconComponent;
   size?: FieldSize;
+  /** 左右留白收到 8，只有两三个字的窄选择框用，例如筛选里的“并且” */
+  tight?: boolean;
   /** 放在表单项里不用传，跟着表单项的错误走 */
   error?: boolean;
   disabled?: boolean;
@@ -70,6 +73,7 @@ export function SelectField<Value extends string>({
   prefix,
   icon: Icon,
   size = "md",
+  tight = false,
   error,
   disabled: own,
   loading = false,
@@ -103,6 +107,7 @@ export function SelectField<Value extends string>({
         className={cx(
           "group/trigger w-full text-left",
           fieldBox({ size, error: invalid, disabled, trigger: true }),
+          tight && "px-2!",
         )}
       >
         {Icon && <Icon size={16} className={fieldAside(disabled)} />}
@@ -126,62 +131,7 @@ export function SelectField<Value extends string>({
           <ChevronUp size={16} className="hidden group-data-popup-open/trigger:block" />
         </span>
       </Select.Trigger>
-      <Select.Portal>
-        <Select.Positioner
-          alignItemWithTrigger={false}
-          align="start"
-          sideOffset={4}
-          collisionPadding={8}
-          className={floatingLayer}
-        >
-          <Select.Popup
-            className={cx(floatingBox, "flex max-w-80 min-w-(--anchor-width) flex-col p-1")}
-          >
-            {loading ? (
-              <Notice icon={<Spinner tone="neutral" />}>正在加载</Notice>
-            ) : (
-              <>
-                {search && (
-                  <div className="p-1">
-                    <div className={fieldBox({ size: "md" })}>
-                      <Select.Input
-                        aria-label="搜索选项"
-                        placeholder="搜索"
-                        className={fieldInput}
-                      />
-                    </div>
-                  </div>
-                )}
-                {search ? (
-                  <Select.Empty>
-                    <NoMatch />
-                  </Select.Empty>
-                ) : (
-                  all.length === 0 && <NoMatch />
-                )}
-                <Select.List className={cx("flex flex-col gap-0.5 overflow-y-auto", MAX_ROWS)}>
-                  {options.map((item, index) =>
-                    "options" in item ? (
-                      <Select.Group
-                        key={item.label}
-                        className="flex flex-col gap-0.5 [[hidden]]:hidden"
-                      >
-                        {index > 0 && <Select.Separator className={cx(groupLine, ONLY_BETWEEN)} />}
-                        <Select.GroupLabel className={groupTitle}>{item.label}</Select.GroupLabel>
-                        {item.options.map((option) => (
-                          <Option key={option.value} {...option} />
-                        ))}
-                      </Select.Group>
-                    ) : (
-                      <Option key={item.value} {...item} />
-                    ),
-                  )}
-                </Select.List>
-              </>
-            )}
-          </Select.Popup>
-        </Select.Positioner>
-      </Select.Portal>
+      <SelectPanel options={options} loading={loading} search={search} />
     </Select.Root>
   );
 
@@ -205,13 +155,101 @@ export function SelectField<Value extends string>({
   );
 }
 
-/** 8 行：每行 33，行间 2 */
+/** 8 行：每行 33，行间 2。放不下时跟着变矮，留出搜索和底部的位置 */
 const MAX_ROWS = "max-h-[min(278px,calc(var(--available-height)-56px))]";
+const MAX_ROWS_WITH_FOOTER = "max-h-[min(278px,calc(var(--available-height)-100px))]";
+
+/** 选择面板 SelectPanel：放在 Select.Root 里。多选 MultiSelect 用的也是它 */
+export function SelectPanel<Value extends string>({
+  options,
+  loading,
+  search,
+  multiple = false,
+  footer,
+}: {
+  options: readonly (SelectOption<Value> | SelectGroup<Value>)[];
+  loading: boolean;
+  /** 带搜索。外面要包一层 Select.FilterProvider */
+  search: boolean;
+  /** 选项前面带勾选 */
+  multiple?: boolean;
+  footer?: ReactNode;
+}) {
+  const empty = options.every((item) => "options" in item && item.options.length === 0);
+  const row = (option: SelectOption<Value>) => (
+    <Option key={option.value} {...option} multiple={multiple} />
+  );
+  return (
+    <Select.Portal>
+      <Select.Positioner
+        alignItemWithTrigger={false}
+        align="start"
+        sideOffset={4}
+        collisionPadding={8}
+        className={floatingLayer}
+      >
+        <Select.Popup
+          className={cx(floatingBox, "flex max-w-80 min-w-(--anchor-width) flex-col p-1")}
+        >
+          {loading ? (
+            <PanelLoading />
+          ) : (
+            <>
+              {search && (
+                <div className="p-1">
+                  <div className={fieldBox({ size: "md" })}>
+                    <Select.Input aria-label="搜索选项" placeholder="搜索" className={fieldInput} />
+                  </div>
+                </div>
+              )}
+              {search ? (
+                <Select.Empty>
+                  <PanelNoMatch />
+                </Select.Empty>
+              ) : (
+                empty && <PanelNoMatch />
+              )}
+              <Select.List
+                className={cx(
+                  "relative flex flex-col gap-0.5 overflow-y-auto",
+                  footer ? MAX_ROWS_WITH_FOOTER : MAX_ROWS,
+                )}
+              >
+                {options.map((item, index) =>
+                  "options" in item ? (
+                    <Select.Group
+                      key={item.label}
+                      className="flex flex-col gap-0.5 [[hidden]]:hidden"
+                    >
+                      {index > 0 && <Select.Separator className={cx(groupLine, ONLY_BETWEEN)} />}
+                      <Select.GroupLabel className={groupTitle}>{item.label}</Select.GroupLabel>
+                      {item.options.map(row)}
+                    </Select.Group>
+                  ) : (
+                    row(item)
+                  ),
+                )}
+              </Select.List>
+              {footer}
+            </>
+          )}
+        </Select.Popup>
+      </Select.Positioner>
+    </Select.Portal>
+  );
+}
 
 /** 搜索时前面的组可能都被筛掉了，这时不画线 */
 const ONLY_BETWEEN = "hidden [:not([hidden])~*>&]:block";
 
-function Option({ value, label, description, icon: Icon, disabled }: SelectOption) {
+function Option({
+  value,
+  label,
+  description,
+  icon: Icon,
+  disabled,
+  multiple,
+}: SelectOption & { multiple: boolean }) {
   return (
     <Select.Item
       value={value}
@@ -219,9 +257,17 @@ function Option({ value, label, description, icon: Icon, disabled }: SelectOptio
       disabled={disabled}
       className={cx(
         optionRow,
-        "group/option shrink-0 text-ui-text-primary data-selected:bg-ui-brand-muted data-selected:font-medium data-selected:text-ui-brand-text",
+        "group/option shrink-0 text-ui-text-primary",
+        !multiple &&
+          "data-selected:bg-ui-brand-muted data-selected:font-medium data-selected:text-ui-brand-text",
       )}
     >
+      {multiple && (
+        <Select.ItemIndicator
+          keepMounted
+          render={(_, { selected }) => <CheckMark checked={selected} disabled={disabled} />}
+        />
+      )}
       {Icon && (
         <Icon
           size={16}
@@ -234,20 +280,11 @@ function Option({ value, label, description, icon: Icon, disabled }: SelectOptio
           <span className="text-ui-xs font-normal text-ui-text-secondary">{description}</span>
         )}
       </span>
-      <Select.ItemIndicator>
-        <Check size={16} />
-      </Select.ItemIndicator>
+      {!multiple && (
+        <Select.ItemIndicator>
+          <Check size={16} />
+        </Select.ItemIndicator>
+      )}
     </Select.Item>
   );
 }
-
-const NoMatch = () => (
-  <Notice icon={<SearchX size={20} className="text-ui-text-tertiary" />}>没有匹配的选项</Notice>
-);
-
-const Notice = ({ icon, children }: { icon: ReactNode; children: string }) => (
-  <div className="flex h-22 items-center justify-center gap-2 px-4 text-ui-xs text-ui-text-secondary">
-    {icon}
-    {children}
-  </div>
-);
