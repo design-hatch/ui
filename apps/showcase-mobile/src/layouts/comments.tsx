@@ -166,12 +166,6 @@ export function CommentsPage({ startReplying, startReporting, onBack, onCopy }: 
       input.current?.focus();
     });
   };
-  const started = useRef(false);
-  useEffect(() => {
-    if (started.current || !startReplying) return;
-    started.current = true;
-    reply(startReplying.id);
-  });
 
   // 键盘弹出后，被回复的那条要整条露在输入栏上面、顶部栏下面
   const top = insets.top + BAR + 8;
@@ -345,8 +339,10 @@ export function CommentsPage({ startReplying, startReporting, onBack, onCopy }: 
           onSend={send}
           placeholder="说点什么"
           covering={covering && !lit}
+          // 页面还在切入时，Android 不理会 focus()，键盘弹不出来
+          autoFocus={startReplying !== undefined}
           onFocus={() => {
-            // 接着写上次没发出去的回复
+            // 接着写上次没发出去的回复，或者一打开就在回复
             if (target !== undefined && !lit) reply(target);
           }}
           onBlur={() => {
