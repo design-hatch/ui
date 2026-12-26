@@ -111,6 +111,8 @@ export function OrgMembers({
   const [asking, setAsking] = useState(false);
   /** 行里的操作正在等接口的几位 */
   const [working, setWorking] = useState(NONE);
+  /** 批量栏里点的是哪个按钮 */
+  const [bulking, setBulking] = useState<string>();
   /** 正在停用、移除、换角色的几位，接口还没回来。不能再算他们管得了 */
   const leaving = useRef(new Set<string>());
   const here = useHere();
@@ -146,6 +148,11 @@ export function OrgMembers({
   const whoOf = (targets: readonly OrgPerson[]) =>
     targets.length === 1 && targets[0] ? `“${calledOf(targets[0])}”` : ` ${targets.length} 位成员`;
   const idsOf = (targets: readonly OrgPerson[]) => targets.map(({ id }) => id);
+  /** 做完的几位不再勾着，别的留着 */
+  const unselect = (targets: readonly OrgPerson[]) => {
+    const ids = new Set(idsOf(targets));
+    setSelected((before) => new Set([...before].filter((id) => !ids.has(id))));
+  };
   /** 等接口的时候，这几行的按钮不能再点 */
   const work = async (targets: readonly OrgPerson[], run: () => Promise<string | void>) => {
     const ids = idsOf(targets);
@@ -179,19 +186,19 @@ export function OrgMembers({
     setAsked(next);
     setAsking(true);
   };
-  const askStop = (targets: readonly OrgPerson[]) => {
+  const askStop = (targets: readonly OrgPerson[], many = false) => {
     if (refuse(targets, "停用")) return;
     ask({
       title: targets.length === 1 ? `停用${whoOf(targets)}？` : `停用 ${targets.length} 位成员？`,
       description: "会马上退出登录，不能再进来。创建的内容和记录都保留，以后可以重新启用。",
       confirmLabel: "停用",
       // 单独停用时那一行还在，按钮换成“启用”；批量栏做完会收起
-      stays: selected.size === 0,
+      stays: !many,
       run: async () => {
         const done = await leave(targets, "停用", () => requests.setState(idsOf(targets), "停用"));
         if (done) {
           update(targets, { state: "停用" });
-          setSelected(NONE);
+          unselect(targets);
           toast.success(`已停用${whoOf(targets)}`);
         }
         return done;
@@ -237,21 +244,21 @@ export function OrgMembers({
   const drop = (targets: readonly OrgPerson[]) => {
     const ids = new Set(idsOf(targets));
     setPeople((before) => before.filter(({ id }) => !ids.has(id)));
-    setSelected(NONE);
+    unselect(targets);
   };
 
   const start = async (targets: readonly OrgPerson[]) => {
     const reason = await work(targets, () => requests.setState(idsOf(targets), "启用"));
     if (reason) return toast.error(`没有启用：${reason}`);
     update(targets, { state: "启用" });
-    setSelected(NONE);
+    unselect(targets);
     toast.success(`已启用${whoOf(targets)}`);
   };
   const resend = async (targets: readonly OrgPerson[]) => {
     const reason = await work(targets, () => requests.resend(idsOf(targets)));
     if (reason) return toast.error(`没有发送：${reason}`);
     update(targets, { invited: now });
-    setSelected(NONE);
+    unselect(targets);
     toast.success(`已给${whoOf(targets)}重新发送邀请`);
   };
   const resetPassword = async (person: OrgPerson) => {
@@ -299,6 +306,8 @@ export function OrgMembers({
     ]);
     // 去掉条件、换到“待加入”，刚邀请的几位就排在最前面
     clear({ show: "pending" });
+    // 本来就在“待加入”的后几页时，条件没有变，要自己翻回来
+    setPage(1);
     toast.success(`已给 ${emails.length} 位发送邀请`);
   };
 
@@ -391,12 +400,19 @@ export function OrgMembers({
   const countOf = (show: PeopleFilter["show"]) =>
     people.filter((person) => isShown(person, show)).length;
   const inTab = countOf(filter.show);
-  const bulk = (label: string, run: () => void, danger = false) => (
+  const waiting = chosen.some(({ id }) => working.has(id));
+  const bulk = (label: string, run: () => unknown, danger = false) => (
     <Button
       variant={danger ? "danger" : "outline"}
       size="sm"
-      disabled={chosen.some(({ id }) => working.has(id))}
-      onClick={run}
+      // 点的那个转圈，不变灰：焦点留在上面，批量栏收起时才能还回去
+      loading={waiting && bulking === label}
+      disabled={waiting && bulking !== label}
+      onClick={async () => {
+        setBulking(label);
+        await run();
+        setBulking(undefined);
+      }}
     >
       {label}
     </Button>
@@ -514,7 +530,7 @@ export function OrgMembers({
                 {bulk("导出", () => setOpen("export"))}
                 {bulk("停用", () =>
                   enabled.length > 0
-                    ? askStop(enabled)
+                    ? askStop(enabled, true)
                     : toast.text("选中的成员都没有在用，不用停用"),
                 )}
               </>

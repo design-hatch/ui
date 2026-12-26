@@ -1,3 +1,4 @@
+import { decodeCsv } from "../layouts/csv.ts";
 import { type ImportRow, type ImportScope, readRows } from "../layouts/import-check.ts";
 import type { ImportFile, ReadFile } from "../layouts/use-import-file";
 import { nameAt } from "./names";
@@ -88,6 +89,6 @@ export const fakeRead: ReadFile = async (file, { signal, onProgress }) => {
     if (!navigator.onLine) return { error: "网络中断了，请重试" };
   }
   if (!file.name.toLowerCase().endsWith(".csv")) return { rows: IMPORT_FILE.rows };
-  const read = readRows(await file.text());
+  const read = readRows(decodeCsv(await file.arrayBuffer()));
   return "error" in read ? { ...read, final: true } : read;
 };

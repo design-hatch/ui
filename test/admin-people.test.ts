@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { emailError } from "../apps/showcase-admin/src/layouts/email.ts";
 import {
   canInvite,
   inviteError,
@@ -92,4 +93,19 @@ test("一次最多 50 位", () => {
   const emails = Array.from({ length: 53 }, (_, index) => `new${index}@example.com`);
   assert.equal(inviteError([], emails.slice(0, 50)), undefined);
   assert.equal(inviteError([], emails), "一次最多邀请 50 位，请去掉 3 位");
+});
+
+test("邮箱：少了一截、几个写在一起、带着名字的都不算", () => {
+  for (const good of ["a@example.com", " li.si+hr@mail.example.cn "])
+    assert.equal(emailError(good), undefined, good);
+  for (const bad of [
+    "a@example",
+    "a@b.com;c@d.com",
+    "a@b.com、c@d.com",
+    "李四<a@b.com>",
+    "a b@c.com",
+    "a@b.com.",
+    '"a@b.com"',
+  ])
+    assert.match(emailError(bad) ?? "", /完整的邮箱地址/, bad);
 });

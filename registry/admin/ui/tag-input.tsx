@@ -20,7 +20,7 @@ export type TagInputProps = {
   placeholder?: string;
   /** 格式对不对。不对的也会加上，标成红色，留给人改 */
   validate?: (tag: string) => boolean;
-  /** 空格也算分开，填邮箱时用。关键词里可能有空格，默认不算 */
+  /** 空格、分号、顿号也算分开，填邮箱时用。关键词里可能有这些，默认不算 */
   spaced?: boolean;
   /** 每次加完告诉外面哪几个已经有了、没有重复加，都没有重复时是空的。要写出来时用，读屏自己会念 */
   onRepeat?: (repeated: string[]) => void;
@@ -39,7 +39,7 @@ export type TagInputProps = {
 
 /** 中英文逗号、换行，还有从表格里粘贴过来的制表符 */
 const SEPARATORS = /[,，\n\r\t]/;
-const WITH_SPACES = /[,，\s]/;
+const WITH_SPACES = /[,，;；、\s]/;
 
 /**
  * 标签输入 TagInput：自由填写多个值，例如邮箱和关键词。回车、逗号或离开输入框时生成标签，

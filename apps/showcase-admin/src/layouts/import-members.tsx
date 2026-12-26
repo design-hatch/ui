@@ -90,6 +90,8 @@ export function ImportMembers({
   const [step, setStep] = useState(firstStep);
   const [duplicates, setDuplicates] = useState<Duplicates>("skip");
   const [touched, setTouched] = useState(false);
+  /** 写进去的那一份。之后成员名单更新了，再检查一遍就都成了“已有的” */
+  const [written, setWritten] = useState<readonly CheckedRow[]>();
   const { file, rows, start, clear } = useImportFile(firstFile, onRead);
   const box = useRef<HTMLDivElement>(null);
   const here = useHere();
@@ -132,12 +134,15 @@ export function ImportMembers({
     setStep(next);
   };
   const send = async () => {
-    if (await submit()) setStep(2);
+    if (!(await submit())) return;
+    setWritten(checked);
+    setStep(2);
   };
   const startOver = () => {
     clear();
     setDuplicates("skip");
     setTouched(false);
+    setWritten(undefined);
     go(0);
   };
 
@@ -185,14 +190,20 @@ export function ImportMembers({
           <CheckStep
             rows={checked}
             busy={busy}
-            failure={failure}
+            // 又在提交了，上次的先收起来
+            failure={busy ? undefined : failure}
             onCloseFailure={reset}
             onBack={() => go(0)}
             onImport={send}
           />
         )}
         {step === 2 && (
-          <ResultStep className={narrow} rows={checked} onAgain={startOver} onDone={onDone} />
+          <ResultStep
+            className={narrow}
+            rows={written ?? checked}
+            onAgain={startOver}
+            onDone={onDone}
+          />
         )}
       </div>
     </PageBody>
