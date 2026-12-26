@@ -2,10 +2,11 @@
 
 design-hatch 的组件代码。设计在 [workspace](https://github.com/design-hatch/workspace) 仓库，这里把它写成各端能直接用的源码，不放任何业务内容。
 
-| 端       | 组件               | 整页布局            |
-| -------- | ------------------ | ------------------- |
-| 移动端   | 设计稿里的都写好了 | 97 屏都拼好了       |
-| 管理后台 | 设计稿里的都写好了 | 67 屏里拼好了 40 屏 |
+| 端       | 组件                | 整页布局            |
+| -------- | ------------------- | ------------------- |
+| 移动端   | 设计稿里的都写好了  | 97 屏都拼好了       |
+| 管理后台 | 设计稿里的都写好了  | 67 屏里拼好了 40 屏 |
+| 网站     | 71 个里写好了 24 个 | 48 屏里拼好了 3 屏  |
 
 都还没在正式项目里用过。
 
@@ -16,9 +17,11 @@ packages/tokens/            设计变量：从 workspace 同步 tokens.json，�
 packages/registry-builder/  把组件源码生成安装清单，在本机试装
 registry/mobile/            移动端组件源码，React Native + NativeWind
 registry/admin/             管理后台组件源码，React + Tailwind CSS，行为用 Base UI
+registry/web/               网站组件源码，React + Tailwind CSS，能在服务端渲染，行为用 Base UI
 r/                          由源码生成的安装清单，要提交，不手改
 apps/showcase-mobile/       移动端的展示应用，对照设计稿用
 apps/showcase-admin/        管理后台的展示应用，在浏览器里看
+apps/showcase-web/          网站的展示应用，在浏览器里看
 test/                       针对整个仓库的检查，例如不留 JS 文件；也放组件里不依赖界面的逻辑的测试
 ```
 
@@ -28,9 +31,10 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 - `registry/<端>/ui/` 里的文件都会装进项目，平铺，一个组件一个文件；`registry.ts` 是这个端的清单配置，登记对外的组件（标题和分类）和允许的依赖。分类用设计稿组件库的页面名，不为它另建子目录。
 - 移动端展示应用的代码在 `src/`，有两个入口。“组件”逐个看各种样子，示例在 `src/demos/`，文件和组件同名，只导出一个组件；对外的组件都要有示例，`pnpm check` 会查；目录按 `registry.ts` 的分类和登记的顺序排，新增时不用改别的文件。“页面”照 workspace 的 `mobile-layouts.pen` 拼成整屏，写在 `src/layouts/`，做法见下面的“展示应用里的页面”。`src/app/` 是 `expo-router` 的路由，只管换页和传数据。`plugins/` 是改原生工程的 Expo 配置插件。应用图标是 `assets/icon.png` 和 `assets/icon-foreground.png`（Android 用，透明底），照 workspace 的 `foundations/logos/brand/` 画，商标或品牌色变了要重做。
 - 管理后台的展示应用是 Vite + React，分法和移动端相同：`src/demos/` 放示例，`src/layouts/` 放页面，照 workspace 的 `admin-layouts.pen` 拼；`src/samples/` 是示例数据。外壳用的就是这里的侧边菜单和顶部栏。
+- 网站的展示应用也是 Vite + React，分法相同，页面照 `web-layouts.pen` 拼。`src/layouts/blocks/` 放几页都会用到的区块，例如首屏、常见问题；`src/layouts/section.tsx` 是区块的留白和白色面板。外壳用的就是这里的顶部导航。
 - 类型检查的选项写在根目录：`tsconfig.base.json` 是各处共用的，`tsconfig.node.json` 给由 Node 直接运行的脚本和测试用，各目录自己的 `tsconfig.json` 继承其中一份。
 
-网站和桌面端按 `registry/<端>/` 增加，样式定稿以后再写：建好 `ui/` 和 `registry.ts`，`pnpm build` 会生成 `r/<端>/`，展示应用放在 `apps/showcase-<端>/`。各端组件各自实现，互相不引用，不为了统一牺牲操作习惯。
+桌面端按 `registry/<端>/` 增加，样式定稿以后再写：建好 `ui/` 和 `registry.ts`，`pnpm build` 会生成 `r/<端>/`，展示应用放在 `apps/showcase-<端>/`。各端组件各自实现，互相不引用，不为了统一牺牲操作习惯。
 
 ## 组件进度
 
@@ -258,6 +262,41 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 - 通知和轻提示是两个组件：轻提示说明刚才的操作结果，在顶部居中；通知是系统主动告诉用户的，在右上角，能带按钮。
 - 登录标志、支付方式标志、品牌商标的规则和移动端相同。
 
+### 网站
+
+先写好了拼首页用到的，是下面这些。设计稿里一共 71 个，品牌标志和要点是别的组件的子项，不算在内：
+
+| 分类 | 组件                                   | 文件                   |
+| ---- | -------------------------------------- | ---------------------- |
+| 基础 | 按钮 Button                            | `button.tsx`           |
+| 基础 | 图标按钮 IconButton                    | `icon-button.tsx`      |
+| 基础 | 链接 Link                              | `link.tsx`             |
+| 基础 | 功能图标 FeatureIcon                   | `feature-icon.tsx`     |
+| 基础 | 分割线 Divider                         | `divider.tsx`          |
+| 表单 | 复选 Checkbox                          | `checkbox.tsx`         |
+| 导航 | 顶部导航 SiteHeader、跳到正文 SkipLink | `site-header.tsx`      |
+| 导航 | 品牌标志 BrandLogo                     | `brand-logo.tsx`       |
+| 导航 | 下拉大菜单 MegaMenu                    | `mega-menu.tsx`        |
+| 导航 | 移动端菜单 MobileMenu                  | `mobile-menu.tsx`      |
+| 导航 | 页脚 SiteFooter                        | `site-footer.tsx`      |
+| 展示 | 头像 Avatar                            | `avatar.tsx`           |
+| 展示 | 头像组 AvatarGroup                     | `avatar-group.tsx`     |
+| 展示 | 标签 Tag                               | `tag.tsx`              |
+| 展示 | 折叠面板 Accordion                     | `accordion.tsx`        |
+| 展示 | 设备框 DeviceFrame                     | `device-frame.tsx`     |
+| 营销 | 公告条 AnnouncementBar                 | `announcement-bar.tsx` |
+| 营销 | 区块标题 SectionHeading                | `section-heading.tsx`  |
+| 营销 | 功能卡片 FeatureCard                   | `feature-card.tsx`     |
+| 营销 | 要点 CheckItem                         | `check-item.tsx`       |
+| 营销 | 步骤卡片 StepCards                     | `step-cards.tsx`       |
+| 营销 | 数据亮点 StatHighlights                | `stat-highlights.tsx`  |
+| 营销 | 合作标志墙 LogoWall                    | `logo-wall.tsx`        |
+| 营销 | 客户评价 Testimonial                   | `testimonial.tsx`      |
+| 反馈 | 文字提示 Tooltip                       | `tooltip.tsx`          |
+| 反馈 | 加载图标 Spinner                       | `spinner.tsx`          |
+
+几个部件不登记，跟着用到它们的组件一起装：`lib.ts`、`icon-slot.tsx`、`nav-link.tsx`、`language-menu.tsx`、`transitions.ts`。
+
 ## 展示应用里的页面
 
 组件示例用来看一个组件的各种样子，页面用来看它们拼在一起对不对，两边都留着。
@@ -283,6 +322,8 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 - 列表的筛选、排序和页码变了会调 `onStateChange`，写不写进网址由项目定。
 - 筛选、检查和时间的写法这些不依赖界面的，单独放一个 `.ts` 文件，在 `test/` 里有测试。
 - 插画和照片从 workspace 的 `platforms/admin/assets/` 复制到 `src/assets/`，用到哪张复制哪张。
+
+网站的手机、平板和桌面是同一个页面，靠断点换样子，所以 `names.ts` 里不分设备，一共 48 个。地址是 `/layout/响应式_首页` 这样；`/widths/响应式_首页` 把页面放进 375、768、1440 宽的框里看。做好一屏还要在 `sample-link.tsx` 里写上它的网址，别的页面里指向它的链接才点得开。
 
 ## 约定
 
@@ -329,6 +370,20 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 - 能滚动的区域写上 `relative`，不然里面只给读屏念的文字会把整个页面撑高。
 - 组件能用的依赖登记在 `registry/admin/registry.ts`：`dependencies` 会跟着组件装进项目，`peers` 由项目自己装。
 
+网站另外这些：
+
+- 页面多半由 Next.js 这类框架在服务端渲染，组件都要能在没有浏览器的环境里渲染，`apps/showcase-web/test/` 会查。用到状态、context 或 Base UI 的部件时，第一行写 `"use client"`；没用到的不写，服务端才能直接用。
+- 图标和图片都传写好的，例如 `icon={<Play />}`、`image={<img … />}`，不传组件 `icon={Play}`：服务端的页面传不了函数。图标的大小由组件定，放进 `icon-slot.tsx` 的 `IconSlot`；图片这样传，项目才能换成自己的图片组件。
+- 会跳转的地方用 `nav-link.tsx` 的 `NavLink`，不写 `<a>`，也不引用路由库。项目在最外层用一次 `LinkProvider` 换成路由库的链接，不逐个组件传。
+- 宽度不同时的变化全部用断点写：`ui-tablet:` 是 768 起，`ui-desktop:` 是 1200 起，`max-ui-tablet:` 是手机。不用脚本判断窗口多宽，服务端不知道，页面会先错后对。两种宽度的内容差别大，就两份都写，用断点藏起一份。
+- 整个网站左右对齐靠 `lib.ts` 的 `pageWidth`：导航、页脚和每个区块都用它。
+- 行高用 `leading-ui-tight`、`snug`、`normal`、`relaxed`，大标题和长段落要写，其余跟着字号走。
+- 键盘焦点用 `lib.ts` 的 `focusRing`（按钮、链接）、`focusEdge`（卡片、输入框）、`focusInner`（菜单项）；悬停和按下用 `layer`、`layerHover`。
+- 动效用 `transitions.ts` 里的几种，移动和放大写在 `motion-safe:` 里。往下滚时内容不逐块淡入，数字不滚动计数。规则和键盘操作见 workspace 的 `platforms/web/README.md`。
+- 收起来的内容留在页面里：菜单里的链接、折叠面板的答案，搜索引擎和浏览器的页内查找都要读得到。
+- 压在照片、视频上的控件加 `dark` 类，悬停的颜色才会取深色主题里的那层白。
+- 顶部导航 `SiteHeader`、公告条和页脚通栏放，不要包在限宽的容器里。每一页最前面放 `SkipLink`，正文写 `<main id="main" tabIndex={-1}>`。
+
 ## 常用命令
 
 ```bash
@@ -336,6 +391,7 @@ pnpm sync:tokens   # 从同级的 workspace 仓库取最新变量，记下设计
 pnpm build         # 生成主题和安装清单
 pnpm check         # 格式、生成结果是否最新、类型、测试
 pnpm --filter @ui/showcase-admin dev   # 管理后台的展示应用，打开 http://localhost:5180
+pnpm --filter @ui/showcase-web dev     # 网站的展示应用，打开 http://localhost:5190
 pnpm --filter @ui/showcase-mobile ios
 pnpm --filter @ui/showcase-mobile ios --device Jarvis --configuration Release --no-bundler   # 装到 iPhone 真机
 pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOME 和 ANDROID_HOME
