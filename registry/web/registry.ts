@@ -19,6 +19,11 @@ export default {
     link: { title: "链接 Link", categories: ["基础"] },
     "feature-icon": { title: "功能图标 FeatureIcon", categories: ["基础"] },
     divider: { title: "分割线 Divider", categories: ["基础"] },
+    "payment-logo": {
+      title: "支付方式标志 PaymentLogo",
+      categories: ["基础"],
+      officialColors: true,
+    },
     checkbox: { title: "复选 Checkbox", categories: ["表单"] },
     "text-field": { title: "文本框 TextField", categories: ["表单"] },
     "text-area": { title: "多行文本 TextArea", categories: ["表单"] },
