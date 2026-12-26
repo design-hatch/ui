@@ -7,9 +7,10 @@ import {
   nextId,
   nudge,
   place,
+  placeOf,
+  putBack,
   type Spot,
   spotAt,
-  spotOf,
 } from "../apps/showcase-admin/src/layouts/task-order.ts";
 
 const TASKS = [
@@ -47,13 +48,23 @@ test("旁边那张换了列，就看另一边的，都不在就放最后；卡�
   assert.deepEqual(put("没有", { stage: "done" }), show(TASKS));
 });
 
-test("照 spotOf 能放回原处", () => {
+test("照 placeOf 记下的能放回原处", () => {
   for (const { id } of TASKS) {
-    const from = spotOf(TASKS, id);
+    const from = placeOf(TASKS, id);
     assert.ok(from);
-    assert.deepEqual(show(place(place(TASKS, id, { stage: "done" }), id, from)), show(TASKS), id);
+    assert.deepEqual(show(putBack(place(TASKS, id, { stage: "done" }), id, from)), show(TASKS), id);
   }
-  assert.equal(spotOf(TASKS, "没有"), undefined);
+  assert.equal(placeOf(TASKS, "没有"), undefined);
+});
+
+test("连着拖走两张都没存上，不管先退回哪一张，先后都和原来一样", () => {
+  const first = placeOf(TASKS, "A-1");
+  const once = place(TASKS, "A-1", { stage: "done" });
+  const second = placeOf(once, "A-2");
+  assert.ok(first && second);
+  const twice = place(once, "A-2", { stage: "done" });
+  assert.deepEqual(show(putBack(putBack(twice, "A-1", first), "A-2", second)), show(TASKS));
+  assert.deepEqual(show(putBack(putBack(twice, "A-2", second), "A-1", first)), show(TASKS));
 });
 
 test("上移、下移按看得见的算，到头了没有", () => {

@@ -57,21 +57,25 @@ export function useKanbanDrag({
     focusCard(board.current, id);
   };
 
+  /** 松手会放到哪里。光标在两列中间、在看板外面时，还是刚才那个位置 */
+  const spotFrom = (id: string, at: Point, before: KanbanDrag | undefined) => {
+    const spot = target(id, at);
+    if (!spot) return before?.spot;
+    return isMove(shown, id, spot) ? spot : undefined;
+  };
+
   const { press, onClickCapture } = usePointerDrag<Held>({
-    onMove: ({ id, box }, at, from) => {
-      const spot = target(id, at);
+    onMove: ({ id, box }, at, from) =>
       setDrag((before) => ({
         id,
         x: box.left + at.x - from.x,
         y: box.top + at.y - from.y,
         width: box.width,
         height: box.height,
-        // 光标在两列中间、在看板外面时，还是刚才那个位置
-        spot: spot ? (isMove(shown, id, spot) ? spot : undefined) : before?.spot,
-      }));
-    },
-    onDrop: ({ id }) => {
-      const spot = drag?.spot;
+        spot: spotFrom(id, at, before),
+      })),
+    onDrop: ({ id }, at) => {
+      const spot = spotFrom(id, at, drag);
       settle(id, spot && (() => onDrop(id, spot)));
     },
     onCancel: ({ id }) => settle(id),

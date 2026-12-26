@@ -9,13 +9,14 @@ export type Spot = { stage: string; before?: string; after?: string };
 export const inStage = <Task extends Placed>(tasks: readonly Task[], stage: string) =>
   tasks.filter((task) => task.stage === stage);
 
-/** 现在在哪里。拖走没存上时照它放回去 */
-export function spotOf(tasks: readonly Placed[], id: string): Spot | undefined {
-  const task = tasks.find((one) => one.id === id);
-  if (!task) return undefined;
-  const own = inStage(tasks, task.stage);
-  const index = own.findIndex((one) => one.id === id);
-  return { stage: task.stage, before: own[index + 1]?.id, after: own[index - 1]?.id };
+/** 待在哪一列，这一列当时的先后。拖走没存上时照它放回去 */
+export type Place = { stage: string; order: readonly string[] };
+
+export function placeOf(tasks: readonly Placed[], id: string): Place | undefined {
+  const stage = tasks.find((one) => one.id === id)?.stage;
+  return stage === undefined
+    ? undefined
+    : { stage, order: inStage(tasks, stage).map((one) => one.id) };
 }
 
 /** 挪到 spot。旁边那张已经不在这一列了，就看另一边的，都不在就放最后 */
@@ -29,6 +30,21 @@ export function place<Task extends Placed>(tasks: readonly Task[], id: string, s
   const after = find(spot.after);
   const index = before >= 0 ? before : after >= 0 ? after + 1 : rest.length;
   return [...rest.slice(0, index), { ...task, stage: spot.stage }, ...rest.slice(index)];
+}
+
+/** 放回原来的地方。旁边那张也可能拖走了，就挨着原来离它最近、现在还在这一列的那张 */
+export function putBack<Task extends Placed>(
+  tasks: readonly Task[],
+  id: string,
+  { stage, order }: Place,
+): Task[] {
+  const here = new Set(inStage(tasks, stage).map((one) => one.id));
+  const at = order.indexOf(id);
+  return place(tasks, id, {
+    stage,
+    before: order.slice(at + 1).find((one) => here.has(one)),
+    after: order.slice(0, at).findLast((one) => here.has(one)),
+  });
 }
 
 /** 在看得见的几张里往上、往下挪一格，到头了没有。筛选着的时候，看不见的不算 */

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "@/components/ui/toast";
 import type { Request } from "./attempt";
+import { followFocus } from "./follow-focus";
 import type { ScheduleBrief, ScheduleItem } from "./schedule-item";
 import type { Span } from "./schedule-time.ts";
 import { useLatestSave } from "./use-latest-save";
@@ -26,7 +27,7 @@ export function useSchedule(
   const keep = useLatestSave<Span & { title: string }>(
     (id, { start, end }) => onMove(id, { start, end }),
     (id, { start, end, title }, reason) => {
-      change(id, { start, end });
+      followFocus(`[data-event="${id}"]`, "button", () => change(id, { start, end }));
       toast.error(`没有改“${title}”的时间：${reason}，已放回原处`);
     },
   );

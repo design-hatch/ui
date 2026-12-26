@@ -1,13 +1,21 @@
 import { type PointerEvent, type RefObject, useState } from "react";
 import { flushSync } from "react-dom";
 import type { ScheduleItem } from "./schedule-item";
-import { type Block, drawn, endedAt, minutesAt, movedTo, type Span } from "./schedule-time.ts";
+import {
+  type Block,
+  drawn,
+  endedAt,
+  minutesAt,
+  minutesInto,
+  movedTo,
+  type Span,
+} from "./schedule-time.ts";
 import { type Point, usePointerDrag } from "./use-pointer-drag";
 
 type Held =
   /** 在空着的地方拖出一段新的 */
   | { kind: "draw"; day: string; minutes: number }
-  /** 整块挪，offset 是抓的地方离开头几分钟 */
+  /** 整块挪，offset 是抓的地方离整件的开头几分钟 */
   | { kind: "move"; item: ScheduleItem; offset: number }
   /** 拖下边改长短 */
   | { kind: "stretch"; item: ScheduleItem; day: string };
@@ -62,12 +70,11 @@ export function useScheduleDrag({
         span: spanOf(held, point),
         ...("item" in held && { item: held.item }),
       }),
-    onDrop: (held) => {
-      const span = draft?.span;
+    onDrop: (held, point) => {
+      const span = spanOf(held, point);
       const item = "item" in held ? held.item : undefined;
       flushSync(() => {
         setDraft(undefined);
-        if (!span) return;
         if (!item) onDraw(span);
         else if (span.start !== item.start || span.end !== item.end) onChange(item, span);
       });
@@ -87,8 +94,10 @@ export function useScheduleDrag({
     /** 这一下点在几分 */
     at,
     draw: (event: PointerEvent) => press(event, { kind: "draw", ...at(point(event)) }),
-    move: (event: PointerEvent, { item, from }: Block<ScheduleItem>) =>
-      press(event, { kind: "move", item, offset: at(point(event)).minutes - from }),
+    move: (event: PointerEvent, { item }: Block<ScheduleItem>) => {
+      const { day, minutes } = at(point(event));
+      press(event, { kind: "move", item, offset: minutesInto(item, day, minutes) });
+    },
     stretch: (event: PointerEvent, item: ScheduleItem, day: string) => {
       // 不然整块也会跟着挪
       event.stopPropagation();

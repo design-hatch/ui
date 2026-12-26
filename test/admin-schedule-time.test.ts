@@ -9,6 +9,7 @@ import {
   isOn,
   lastDay,
   minutesAt,
+  minutesInto,
   movedTo,
   nextSlot,
   openAt,
@@ -195,6 +196,21 @@ test("整块挪：长短不变，对齐到 15 分钟，一天之内的不会拖�
   });
 });
 
+test("跨天的，抓着第二天的那半块拖：手没动就不动，往前拖能回到前一天开始", () => {
+  // 22:00 到第二天 02:00，抓着第二天的 01:00
+  const grabbed = minutesInto(NIGHT, "2026-12-24", 60);
+  assert.equal(grabbed, 180);
+  assert.deepEqual(movedTo(NIGHT, "2026-12-24", 60 - grabbed), NIGHT);
+  assert.deepEqual(movedTo(NIGHT, "2026-12-24", 180 - grabbed), {
+    start: "2026-12-24 00:00",
+    end: "2026-12-24 04:00",
+  });
+  assert.deepEqual(movedTo(NIGHT, DAY, 60 - grabbed), {
+    start: "2026-12-22 22:00",
+    end: "2026-12-23 02:00",
+  });
+});
+
 test("拖下边改长短，至少一格", () => {
   assert.deepEqual(endedAt(span("14:00", "15:00"), DAY, 953), span("14:00", "16:00"));
   assert.deepEqual(endedAt(span("14:00", "15:00"), DAY, 600), span("14:00", "14:15"));
@@ -221,6 +237,9 @@ test("全天和定时间的换来换去", () => {
     toTimed({ start: DAY, end: DAY }, { from: "14:00", to: "15:00" }),
     span("14:00", "15:00"),
   );
+  // 到 0 点结束的，拨过去再拨回来还是到 0 点
+  const late = { start: "2026-12-23 22:00", end: "2026-12-24 00:00" };
+  assert.deepEqual(toTimed(toAllDay(late), { from: "22:00", to: "00:00" }), late);
 });
 
 test("新建时先填上的一小时", () => {

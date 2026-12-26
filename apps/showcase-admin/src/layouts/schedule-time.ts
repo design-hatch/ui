@@ -228,10 +228,10 @@ export const toAllDay = (span: Span): Span => ({
   end: lastDay(span),
 });
 
-/** 换成定了时间的，clock 是几点到几点 */
+/** 换成定了时间的，clock 是几点到几点。到 0 点的，是最后一天结束的那个 0 点 */
 export const toTimed = ({ start, end }: Span, clock: { from: string; to: string }): Span => ({
   start: `${start} ${clock.from}`,
-  end: `${end} ${clock.to}`,
+  end: `${clock.to === "00:00" ? addDays(end, 1) : end} ${clock.to}`,
 });
 
 /** 点“新建日程”时先填上的一小时：看得见今天就从接下来的半点或整点开始，不然是那一段的头一天 10 点 */
@@ -272,11 +272,19 @@ export function startAt(span: Span, start: string): Span {
   };
 }
 
-/** 整块拖到 day 的 minutes 处。原来不跨天的，拖了也不跨天 */
+/** day 的 minutes 处离 span 的开头几分钟。跨天的，抓着后一天的那半块时会超过一天 */
+export const minutesInto = ({ start }: Span, day: string, minutes: number) =>
+  (daysIn({ from: dayPart(start), to: day }) - 1) * DAY + minutes - minutesOf(start);
+
+/**
+ * 整块拖到从 day 的 minutes 处开始。原来不跨天的，拖了也不跨天；
+ * 跨天的，minutes 小于 0 时从前面的一天开始
+ */
 export function movedTo(span: Span, day: string, minutes: number): Span {
   const length = minutesBetween(span.start, span.end);
-  const latest = lastDay(span) === dayPart(span.start) ? DAY - length : DAY - STEP;
-  return startAt(span, timeAt(day, clamp(snap(minutes), 0, latest)));
+  const inside = lastDay(span) === dayPart(span.start);
+  const from = inside ? clamp(snap(minutes), 0, DAY - length) : Math.min(snap(minutes), DAY - STEP);
+  return startAt(span, timeAt(day, from));
 }
 
 /** 拖下边，拖到 day 的 minutes 处结束。至少留一格 */

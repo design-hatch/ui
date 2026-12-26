@@ -6,8 +6,8 @@ export type Point = { x: number; y: number };
 export type PointerDrag<Item> = {
   /** 光标动了，或者底下的内容滚动了。真的拖起来时先来一次 */
   onMove: (item: Item, at: Point, from: Point) => void;
-  /** 松手放下 */
-  onDrop: (item: Item) => void;
+  /** 松手放下。最后一次 onMove 可能还没画出来，放在哪里照这里的位置算 */
+  onDrop: (item: Item, at: Point, from: Point) => void;
   /** 按了 Esc，或者被系统打断：放回原处 */
   onCancel: (item: Item) => void;
   /** 拖到谁的边上，谁就跟着滚 */
@@ -77,15 +77,11 @@ export function usePointerDrag<Item>(handlers: PointerDrag<Item>) {
     };
     const scroll = () => {
       frame = requestAnimationFrame(scroll);
-      let moved = false;
       for (const box of latest.current.scrollers(at)) {
         if (!box) continue;
         const { left, right, top, bottom } = box.getBoundingClientRect();
-        const { scrollLeft, scrollTop } = box;
         box.scrollBy(edgeSpeed(at.x, left, right), edgeSpeed(at.y, top, bottom));
-        moved ||= box.scrollLeft !== scrollLeft || box.scrollTop !== scrollTop;
       }
-      if (moved) latest.current.onMove(item, at, from);
     };
 
     const listen = <Name extends keyof WindowEventMap>(
@@ -105,12 +101,14 @@ export function usePointerDrag<Item>(handlers: PointerDrag<Item>) {
         if (moved > SHAKE) finish();
       } else if (moved >= SLOP) begin();
     });
+    // 光标没动，底下的滚了：到边上自己滚的，或者拖着的时候转了滚轮
+    listen("scroll", () => active && latest.current.onMove(item, at, from), { capture: true });
     listen("pointerup", (up) => {
       if (up.pointerId !== pointerId) return;
       finish();
       if (!active) return;
       release();
-      latest.current.onDrop(item);
+      latest.current.onDrop(item, { x: up.clientX, y: up.clientY }, from);
     });
     listen("pointercancel", (event) => {
       if (event.pointerId !== pointerId) return;
