@@ -17,6 +17,9 @@ export type CheckboxProps = {
   children?: ReactNode;
   description?: ReactNode;
   "aria-label"?: string;
+  /** 文字写在别处时，传它们的 id，例如选项卡片 */
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
   name?: string;
   value?: string;
   className?: string;
