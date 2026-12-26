@@ -1,7 +1,8 @@
 "use client";
 
 import { OTPField } from "@base-ui/react/otp-field";
-import { type Ref, useImperativeHandle, useLayoutEffect, useRef } from "react";
+import { type Ref, type SyntheticEvent, useImperativeHandle, useLayoutEffect, useRef } from "react";
+import { flushSync } from "react-dom";
 import { Field, type FieldTexts } from "@/components/ui/field";
 import { fieldBox } from "@/components/ui/field-box";
 import { cx } from "@/components/ui/lib";
@@ -77,6 +78,17 @@ export function OtpField({
     if (typed !== onlyDigits(digits, length)) change(typed);
   }, []);
 
+  // 一次来了一整串，就从头换掉，不管焦点在哪格。Base UI 会从那格往后填，和前面已有的数字拼在一起
+  const takeAll = (text: string, event: SyntheticEvent & { preventBaseUIHandler: () => void }) => {
+    const code = onlyDigits(text, length);
+    if (readOnly || code.length < length) return;
+    event.preventDefault();
+    event.preventBaseUIHandler();
+    // 先让页面上的格子换好，再移焦点、提交
+    if (code !== digits) flushSync(() => change(code));
+    focus();
+    complete(code);
+  };
   return (
     <Field
       label={label}
@@ -110,6 +122,12 @@ export function OtpField({
           <OTPField.Input
             key={index}
             ref={index === length - 1 ? last : undefined}
+            onPaste={(event) => takeAll(event.clipboardData.getData("text/plain"), event)}
+            // 手机键盘上点剪贴板里的内容、系统自动填入，不会触发粘贴
+            onChange={(event) => {
+              if ((event.nativeEvent as InputEvent).isComposing) return;
+              takeAll(event.currentTarget.value, event);
+            }}
             // 已经填了几位的，接着往后填
             autoFocus={autoFocus && index === Math.min(digits.length, length - 1)}
             aria-label={index === 0 ? undefined : `第 ${index + 1} 位，共 ${length} 位`}
