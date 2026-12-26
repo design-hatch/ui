@@ -187,6 +187,12 @@
   --font-ui-sans: "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
   --font-ui-number: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-ui-mono: "JetBrains Mono", ui-monospace, monospace;
+  --transition-duration-ui-fast: 100ms;
+  --transition-duration-ui-normal: 200ms;
+  --transition-duration-ui-slow: 300ms;
+  --ease-ui-enter: cubic-bezier(0, 0, 0, 1);
+  --ease-ui-exit: cubic-bezier(0.3, 0, 1, 1);
+  --ease-ui-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 
 .dark {

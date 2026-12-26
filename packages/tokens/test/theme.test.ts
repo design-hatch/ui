@@ -16,7 +16,10 @@ for (const platform of PLATFORMS) {
     const defined = new Set(captures(css, /^\s*(--[\w-]+):/gm));
     for (const used of captures(css, /var\((--[\w-]+)\)/g)) assert.ok(defined.has(used), used);
     for (const name of defined)
-      assert.match(name, /^--(ui|color-ui|radius-ui|text-ui|shadow-ui|font-ui)-/);
+      assert.match(
+        name,
+        /^--(ui|color-ui|radius-ui|text-ui|shadow-ui|font-ui|ease-ui|transition-duration-ui)-/,
+      );
     assert.doesNotMatch(css, /undefined|NaN|\[object/);
   });
 }
@@ -26,5 +29,15 @@ test("native：每个语义色都声明两次，避免被 NativeWind 内联后�
   for (const name of Object.keys(tokens).filter((n) => /^color-(?!system-)/.test(n))) {
     const prop = name.replace("color-", "--color-ui-");
     assert.equal(css.split(`${prop}:`).length - 1, 2, prop);
+  }
+});
+
+test("web：每个时长和缓动都能写成类名", () => {
+  const css = buildTheme(tokens, "web");
+  for (const name of Object.keys(tokens)) {
+    const [, kind, key] = /^(duration|easing)-(.+)$/.exec(name) ?? [];
+    if (kind === "duration")
+      assert.match(css, new RegExp(`--transition-duration-ui-${key}: \\d+ms;`));
+    if (kind === "easing") assert.match(css, new RegExp(`--ease-ui-${key}: cubic-bezier\\(`));
   }
 });

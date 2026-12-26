@@ -66,6 +66,12 @@ export function buildTheme(tokens: Tokens, platform: Platform): string {
         family === "mono" ? "ui-monospace, monospace" : "ui-sans-serif, system-ui, sans-serif";
       theme.push(`--font-ui-${family}: "${get(`font-family-${family}`)}", ${fallback};`);
     }
+    // 用法是 duration-ui-fast、ease-ui-enter。移动端不生成：那里的动效由 Reanimated 做，读不到 CSS 变量
+    for (const name of Object.keys(tokens)) {
+      const [, kind, key] = /^(duration|easing)-(.+)$/.exec(name) ?? [];
+      if (kind === "duration") theme.push(`--transition-duration-ui-${key}: ${get(name)}ms;`);
+      if (kind === "easing") theme.push(`--ease-ui-${key}: ${get(name)};`);
+    }
   }
 
   const block = (lines: string[], indent: string) =>
