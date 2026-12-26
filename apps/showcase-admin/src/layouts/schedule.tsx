@@ -7,7 +7,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SelectField } from "@/components/ui/select-field";
 import { toast } from "@/components/ui/toast";
 import { attempt } from "./attempt";
-import { DayDialog } from "./day-dialog";
+import { DayDialog, useDayDialog } from "./day-dialog";
 import { MonthView } from "./month-view";
 import { PeriodNav } from "./period-nav";
 import { type OpenedEvent, ScheduleCard } from "./schedule-card";
@@ -68,7 +68,7 @@ export function Schedule({
   const [scope, setScope] = useState<Scope>("all");
   const [opened, setOpened] = useState<OpenedEvent>();
   const [target, setTarget] = useState<ScheduleTarget>();
-  const [reading, setReading] = useState<{ day: string }>();
+  const reading = useDayDialog();
   const [deleting, setDeleting] = useState<ScheduleItem>();
   const [confirming, setConfirming] = useState(false);
   const [said, setSaid] = useState("");
@@ -175,7 +175,7 @@ export function Schedule({
             label={`${title}的日程`}
             itemsOf={linesOf}
             onAdd={(day) => !isDismiss() && draft({ start: `${day} 10:00`, end: `${day} 11:00` })}
-            onMore={(day) => setReading({ day })}
+            onMore={reading.read}
           />
         ) : (
           <TimeGrid
@@ -194,7 +194,7 @@ export function Schedule({
       <span role="status" className="sr-only">
         {said}
       </span>
-      <DayDialog day={reading} what="日程" onClose={() => setReading(undefined)}>
+      <DayDialog {...reading.props} what="日程">
         {linesOf}
       </DayDialog>
       <ScheduleCard
@@ -203,14 +203,14 @@ export function Schedule({
         onClose={() => setOpened(undefined)}
         onEdit={(item) => {
           setOpened(undefined);
-          setReading(undefined);
-          setTarget({ item, span: { start: item.start, end: item.end } });
+          reading.leave(() => setTarget({ item, span: { start: item.start, end: item.end } }));
         }}
         onDelete={(item) => {
           setOpened(undefined);
-          setReading(undefined);
-          setDeleting(item);
-          setConfirming(true);
+          reading.leave(() => {
+            setDeleting(item);
+            setConfirming(true);
+          });
         }}
       />
       <ScheduleDialog

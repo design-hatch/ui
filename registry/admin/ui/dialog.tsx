@@ -36,6 +36,8 @@ export type DialogProps = {
   onSubmit?: () => void;
   /** 关掉时，打开它的按钮可能已经没了时用（例如处理完的那一行）：返回焦点放到哪里，不返回就回到按钮上 */
   focusAfterClose?: () => HTMLElement | null | undefined;
+  /** 关好了：动画放完，焦点也还回去了。接着要打开别的对话框时写在这里，不然焦点会被抢回来 */
+  onClosed?: () => void;
   children: ReactNode;
 };
 
@@ -49,11 +51,17 @@ export function Dialog({
   busy = false,
   onSubmit,
   focusAfterClose,
+  onClosed,
   children,
 }: DialogProps) {
   const { body, actions, initialFocus } = useFirstFocus();
   return (
-    <BaseDialog.Root open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
+    <BaseDialog.Root
+      open={open}
+      onOpenChange={(next) => !busy && onOpenChange(next)}
+      // 焦点在拿掉弹窗时才还回去，再等一拍
+      onOpenChangeComplete={(next) => !next && onClosed && setTimeout(onClosed)}
+    >
       <BaseDialog.Portal>
         {/* 从抽屉里打开时也要画遮罩，不然两层白底分不开 */}
         <BaseDialog.Backdrop forceRender className={overlayClass} />

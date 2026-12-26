@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CalendarEvent } from "@/components/ui/calendar-event";
 import { monthOf } from "@/components/ui/date";
-import { DayDialog } from "./day-dialog";
+import { DayDialog, useDayDialog } from "./day-dialog";
 import { MonthView } from "./month-view";
 import { PeriodNav } from "./period-nav";
 import { turn, viewTitle } from "./schedule-time.ts";
@@ -23,7 +23,7 @@ export function TaskCalendar({
   onAdd: (due: string) => void;
 }) {
   const [day, setDay] = useState(today);
-  const [reading, setReading] = useState<{ day: string }>();
+  const reading = useDayDialog();
   const title = viewTitle("month", day);
   const itemsOf = (day: string, open = onOpen) =>
     tasks
@@ -53,15 +53,10 @@ export function TaskCalendar({
         label={`${title}截止的任务`}
         itemsOf={(day) => itemsOf(day)}
         onAdd={onAdd}
-        onMore={(day) => setReading({ day })}
+        onMore={reading.read}
       />
-      <DayDialog day={reading} what="任务" onClose={() => setReading(undefined)}>
-        {(day) =>
-          itemsOf(day, (task) => {
-            setReading(undefined);
-            onOpen(task);
-          })
-        }
+      <DayDialog {...reading.props} what="任务">
+        {(day) => itemsOf(day, (task) => reading.leave(() => onOpen(task)))}
       </DayDialog>
     </>
   );

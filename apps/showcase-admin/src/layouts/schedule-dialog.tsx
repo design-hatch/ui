@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { DateField } from "@/components/ui/date-field";
 import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";
@@ -65,17 +66,29 @@ export function ScheduleDialog({
     initial: formOf({ span: { start: "", end: "" } }, calendars),
     rules: RULES,
   });
-  const shown = useOpened(target, (next) => form.reset(formOf(next, calendars)));
+  /** 拨到“全天”之前是几点到几点，拨回来还用它 */
+  const timed = useRef<Span>(undefined);
+  const shown = useOpened(target, (next) => {
+    timed.current = undefined;
+    form.reset(formOf(next, calendars));
+  });
   const { values, set } = form;
   const { allDay, start, end } = values;
 
   const switchDay = (next: boolean) => {
+    // 两个日期框都会换新的，写错的那几个字没有了，错误也要去掉
+    form.unreadable("start")(null);
+    form.unreadable("end")(null);
     if (!start || !end) return set({ allDay: next, start: null, end: null });
     const span = { start, end };
-    if (next) return set({ allDay: true, ...toAllDay(span) });
-    // 拨过去又拨回来，还是原来的几点
-    const own = shown && !isAllDay(shown.span) ? shown.span : undefined;
-    const clock = { from: own?.start.slice(11) ?? "10:00", to: own?.end.slice(11) ?? "11:00" };
+    if (next) {
+      timed.current = span;
+      return set({ allDay: true, ...toAllDay(span) });
+    }
+    const clock = {
+      from: timed.current?.start.slice(11) ?? "10:00",
+      to: timed.current?.end.slice(11) ?? "11:00",
+    };
     set({ allDay: false, ...toTimed(span, clock) });
   };
   const type = allDay ? "date" : "datetime";
