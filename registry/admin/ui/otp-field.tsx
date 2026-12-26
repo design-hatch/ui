@@ -75,7 +75,8 @@ export function OtpField({
       {Array.from({ length }, (_, index) => (
         <OTPField.Input
           key={index}
-          autoFocus={autoFocus && index === 0}
+          // 已经填了几位的，接着往后填
+          autoFocus={autoFocus && index === Math.min(value.length, length - 1)}
           aria-label={index === 0 ? undefined : `第 ${index + 1} 位，共 ${length} 位`}
           aria-invalid={invalid || undefined}
           className={cx(

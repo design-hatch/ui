@@ -21,6 +21,8 @@ export type PasswordFieldProps = Omit<
   size?: Exclude<FieldSize, "sm">;
   /** 前面的图标 */
   icon?: IconComponent;
+  /** 一开始就显示出来，例如设置新密码，看得见才不容易输错。之后仍然点眼睛切换 */
+  defaultRevealed?: boolean;
   /** 放在表单项里不用传，跟着表单项的错误走 */
   error?: boolean;
   disabled?: boolean;
@@ -35,6 +37,7 @@ export type PasswordFieldProps = Omit<
 export function PasswordField({
   size = "md",
   icon: Icon,
+  defaultRevealed,
   error,
   disabled: own,
   readOnly,
@@ -44,7 +47,7 @@ export function PasswordField({
   const disabled = useFieldDisabled(own);
   const invalid = useFieldError(error);
   return (
-    <BasePasswordField.Root disabled={disabled}>
+    <BasePasswordField.Root disabled={disabled} defaultRevealed={defaultRevealed}>
       <BasePasswordField.Group
         onMouseDown={focusFieldInput}
         className={cx(

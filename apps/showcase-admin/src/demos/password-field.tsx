@@ -20,6 +20,12 @@ export function PasswordFieldDemo() {
       </Row>
       <Row label="状态">
         <PasswordField aria-label="已隐藏" defaultValue="Sunny-2468" className="w-60" />
+        <PasswordField
+          aria-label="一开始就显示"
+          defaultRevealed
+          defaultValue="Sunny-2468"
+          className="w-60"
+        />
         <PasswordField aria-label="错误" error defaultValue="Sunny-2468" className="w-60" />
         <PasswordField aria-label="禁用" disabled defaultValue="Sunny-2468" className="w-60" />
       </Row>
