@@ -3,6 +3,7 @@ import { type ComponentRef, useRef, useState } from "react";
 import {
   Image,
   type ImageSourcePropType,
+  PixelRatio,
   Pressable,
   ScrollView,
   useWindowDimensions,
@@ -112,6 +113,9 @@ function useSampleOriginals(): PhotoViewerProps["loadOriginal"] {
   };
 }
 
+/** 小图之间的缝 */
+const GAP = 2;
+
 /** 看图盖在一页小图上：小图这一页设计稿没画，只为看放大出来和缩回去 */
 function Media({
   onBack,
@@ -127,6 +131,8 @@ function Media({
   const statusBarStyle = useStatusBarStyle(viewing !== undefined && statusBar !== "page");
   const { scrolled, onScroll } = useScrolled();
   const { width } = useWindowDimensions();
+  // 一行三张，中间两条缝。往下取到整像素：交给系统取整可能往上，三张加起来比屏幕宽，第三张就换行了
+  const tileSize = Math.floor(((width - 2 * GAP) / 3) * PixelRatio.get()) / PixelRatio.get();
   const tiles = useRef(new Map<string, ComponentRef<typeof View>>());
 
   const measure = async (index: number) => {
@@ -153,7 +159,7 @@ function Media({
       <TopBar title="江边两日" scrolled={scrolled} onBack={onBack} />
       <ScrollView
         onScroll={onScroll}
-        contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap", gap: 2 }}
+        contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap", gap: GAP }}
       >
         {photos.map((photo, index) => (
           <Pressable
@@ -169,7 +175,7 @@ function Media({
               setFirst(false);
               setViewing({ index, from });
             }}
-            style={{ width: (width - 4) / 3, height: (width - 4) / 3 }}
+            style={{ width: tileSize, height: tileSize }}
           >
             <Image source={photo.image} style={{ width: "100%", height: "100%" }} />
           </Pressable>
