@@ -26,6 +26,7 @@ export default {
     "search-field": { title: "搜索框 SearchField", categories: ["表单"] },
     "otp-field": { title: "验证码 OtpField", categories: ["表单"] },
     "subscribe-field": { title: "订阅框 SubscribeField", categories: ["表单"] },
+    "select-field": { title: "下拉选择 SelectField、选择面板 SelectPanel", categories: ["表单"] },
     "site-header": { title: "顶部导航 SiteHeader、跳到正文 SkipLink", categories: ["导航"] },
     "brand-logo": { title: "品牌标志 BrandLogo", categories: ["导航"] },
     "mega-menu": { title: "下拉大菜单 MegaMenu", categories: ["导航"] },
