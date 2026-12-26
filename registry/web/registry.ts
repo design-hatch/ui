@@ -45,8 +45,10 @@ export default {
     toast: { title: "轻提示 Toast", categories: ["反馈"] },
     banner: { title: "横幅 Banner", categories: ["反馈"] },
     dialog: { title: "对话框 Dialog", categories: ["反馈"] },
+    "share-guide": { title: "分享引导 ShareGuide", categories: ["反馈"] },
     loading: { title: "加载 Loading", categories: ["反馈"] },
     skeleton: { title: "骨架屏 Skeleton", categories: ["反馈"] },
+    "page-state": { title: "整页状态 PageState", categories: ["反馈"] },
   },
   theme: {
     platform: "web",
