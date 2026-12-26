@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "progress-track",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@ui-web/lib",
+    "@ui-web/transitions"
+  ],
+  "files": [
+    {
+      "path": "ui/progress-track.tsx",
+      "type": "registry:ui",
+      "content": "import { cx } from \"@/components/ui/lib\";\nimport { progressMotion } from \"@/components/ui/transitions\";\n\nexport type ProgressState = \"running\" | \"success\" | \"error\";\n\nexport type ProgressValue = {\n  /** 在做什么，例如“正在上传 3 个文件” */\n  label: string;\n  /** 0 到 100 */\n  value: number;\n  state?: ProgressState;\n};\n\n/** 超出范围的算最近的一头，不是数字的算 0。没到 100 时最多写 99，不会还在传就写 100% */\nexport function percentOf(value: number, state: ProgressState = \"running\"): number {\n  if (state === \"success\" || value >= 100) return 100;\n  return Math.min(99, Math.max(0, Math.round(value) || 0));\n}\n\n/** 读屏念的那几个属性。写在画进度的元素上：它里面的文字读屏不念，结果要写在外面 */\nexport const progressProps = ({ label, value, state = \"running\" }: ProgressValue) => {\n  const percent = percentOf(value, state);\n  return {\n    role: \"progressbar\",\n    \"aria-label\": label,\n    \"aria-valuemin\": 0,\n    \"aria-valuemax\": 100,\n    \"aria-valuenow\": percent,\n    \"aria-valuetext\": state === \"error\" ? `停在 ${percent}%` : `${percent}%`,\n  };\n};\n\nconst BARS: Record<ProgressState, string> = {\n  running: \"bg-ui-border-selected\",\n  success: \"bg-ui-success-solid\",\n  error: \"bg-ui-error-solid\",\n};\n\n/** 一条轨道和上面的进度。高度和轨道的颜色由 className 给 */\nexport const ProgressTrack = ({\n  className,\n  ...progress\n}: ProgressValue & { className: string }) => {\n  const { value, state = \"running\" } = progress;\n  return (\n    <div {...progressProps(progress)} className={cx(\"overflow-hidden rounded-ui-full\", className)}>\n      <div\n        style={{ width: `${percentOf(value, state)}%` }}\n        className={cx(\"h-full rounded-ui-full\", progressMotion, BARS[state])}\n      />\n    </div>\n  );\n};\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

@@ -18,7 +18,8 @@ export function BackToTop({ lift = 0 }: BackToTopProps) {
   return (
     <div
       data-shown={shown || undefined}
-      style={{ marginBottom: lift }}
+      // Cookie 提示打开时，它的高度写在 --ui-bottom-space 上
+      style={{ marginBottom: `calc(${lift}px + var(--ui-bottom-space, 0px))` }}
       className={cx(
         "fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 ui-tablet:right-6 ui-tablet:bottom-6 print:hidden",
         riseMotion,

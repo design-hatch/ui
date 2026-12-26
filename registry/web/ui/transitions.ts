@@ -118,3 +118,10 @@ export const toastMotion = cx(
   closed,
   "motion-safe:data-starting-style:translate-y-(--ui-toast-from) motion-safe:data-ending-style:translate-y-(--ui-toast-from)",
 );
+
+/** 进度条、环形进度：进度变了滑过去。width 和 stroke-dashoffset 只会用到一个 */
+export const progressMotion =
+  "transition-[width,stroke-dashoffset] duration-ui-normal ease-ui-standard motion-reduce:transition-none";
+
+/** Cookie 提示：和回到顶部一样。出现时不等 visibility，焦点才能马上停进来 */
+export const consentMotion = cx(riseMotion, "data-shown:transition-[opacity,translate]");

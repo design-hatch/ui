@@ -1,0 +1,235 @@
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { after, before, test } from "node:test";
+import { type ComponentType, createElement } from "react";
+import { renderToString } from "react-dom/server";
+import { createServer, type ViteDevServer } from "vite";
+import {
+  checkFiles,
+  describeRules,
+  explainRejected,
+  formatNames,
+  formatSize,
+} from "../../../registry/web/ui/file-rules.ts";
+
+let vite: ViteDevServer;
+before(async () => {
+  vite = await createServer({
+    root: join(import.meta.dirname, ".."),
+    // 不和开着的展示应用、别的测试共用缓存，免得互相清掉
+    cacheDir: "node_modules/.vite-choice-upload",
+    logLevel: "error",
+    server: { middlewareMode: true, ws: false },
+    optimizeDeps: { noDiscovery: true },
+  });
+});
+after(() => vite.close());
+
+async function render(file: string, name: string, props: object) {
+  const exports = await vite.ssrLoadModule(`@/components/ui/${file}`);
+  return renderToString(createElement(exports[name] as ComponentType<object>, props));
+}
+
+/** 去掉标签和 React 夹在文字中间的注释，只留看得到的字 */
+const words = (html: string) => html.replace(/<!--.*?-->|<[^>]+>/g, "");
+const count = (html: string, part: string) => html.split(part).length - 1;
+
+const options = [
+  { value: "a", label: "甲", title: "甲" },
+  { value: "b", label: "乙", title: "乙", description: "说明" },
+];
+const groups = [
+  ["单选", "radio", "RadioGroup"],
+  ["选项卡片", "choice-card", "ChoiceCards"],
+] as const;
+
+for (const [title, file, name] of groups) {
+  test(`${title}：选中的不在选项里时算没有选，提交时也不带`, async () => {
+    const picked = await render(file, name, { label: "选", name: "x", options, value: "b" });
+    assert.equal(count(picked, 'aria-checked="true"'), 1);
+    assert.match(picked, /<input[^>]*checked=""[^>]*value="b"/);
+    for (const value of ["gone", null]) {
+      const html = await render(file, name, { label: "选", name: "x", options, value });
+      assert.equal(count(html, 'aria-checked="true"'), 0);
+      assert.doesNotMatch(html, /<input[^>]*checked=""/);
+    }
+  });
+
+  test(`${title}：整组只停一次 Tab，选中的不能选、一项都没有时也不报错`, async () => {
+    const html = await render(file, name, { label: "选", options, defaultValue: "a" });
+    assert.ok(count(html, 'tabindex="0"') <= 1, html);
+    const locked = [{ ...options[0], disabled: true }, options[1]];
+    assert.match(
+      await render(file, name, { label: "选", options: locked, defaultValue: "a" }),
+      /aria-checked="true"[^>]*aria-disabled="true"|aria-disabled="true"[^>]*aria-checked="true"/,
+    );
+    assert.ok(words(await render(file, name, { label: "选", options: [] })).includes("选"));
+  });
+}
+
+test("选项卡片：多选时不在选项里的不算", async () => {
+  const html = await render("choice-card", "ChoiceCards", {
+    label: "选",
+    name: "x",
+    multiple: true,
+    options,
+    value: ["b", "gone"],
+  });
+  assert.equal(count(html, 'aria-checked="true"'), 1);
+  assert.ok(!html.includes("gone"));
+});
+
+test("进度：超出范围的算最近的一头，不是数字的算 0，没做完时不写 100%", async () => {
+  for (const [file, name] of [
+    ["progress-bar", "ProgressBar"],
+    ["progress-ring", "ProgressRing"],
+  ] as const)
+    for (const [value, state, now] of [
+      [60.4, undefined, 60],
+      [-5, undefined, 0],
+      [Number.NaN, undefined, 0],
+      [99.9, undefined, 99],
+      [250, undefined, 100],
+      [Number.POSITIVE_INFINITY, undefined, 100],
+      [40, "success", 100],
+      [Number.NaN, "error", 0],
+    ] as const) {
+      const html = await render(file, name, { label: "上传", value, state });
+      assert.ok(html.includes(`aria-valuenow="${now}"`), `${name} ${value} ${state}：${html}`);
+      assert.ok(!html.includes("NaN"));
+    }
+});
+
+test("支付方式标志：旁边有名称时读屏跳过，单独放时念名称", async () => {
+  for (const [method, label] of [
+    ["wechatpay", "微信支付"],
+    ["alipay", "支付宝"],
+  ]) {
+    assert.ok(!(await render("payment-logo", "PaymentLogo", { method })).includes("aria-label"));
+    const alone = await render("payment-logo", "PaymentLogo", { method, alone: true });
+    assert.ok(alone.includes(`aria-label="${label}"`), alone);
+  }
+});
+
+const upload = (props: object) =>
+  render("file-upload", "FileUpload", {
+    label: "附件",
+    name: "x",
+    files: [],
+    onSelect: () => {},
+    onRemove: () => {},
+    ...props,
+  });
+
+test("文件上传：只交传好的，进度不是数字时算 0", async () => {
+  const html = await upload({
+    files: [
+      { id: "1", name: "一.pdf", state: "done", value: "/files/1" },
+      { id: "2", name: "二.pdf", state: "uploading", progress: Number.NaN },
+      { id: "3", name: "三.pdf", state: "error" },
+      { id: "4", name: "四.pdf", state: "done", size: 0 },
+    ],
+  });
+  const sent = [...html.matchAll(/<input type="hidden"[^>]*value="([^"]*)"/g)].map(([, id]) => id);
+  assert.deepEqual(sent, ["/files/1", "4"]);
+  assert.ok(html.includes('aria-valuenow="0"'));
+  assert.ok(words(html).includes("0 KB"));
+  // 不能重试时，不说“请重试”
+  assert.ok(words(html).includes("没有传完，请移除后重新选择") && !words(html).includes("重试"));
+});
+
+test("文件上传：说明照规则写，自己写了就用自己的", async () => {
+  assert.ok(
+    words(await upload({ accept: ".pdf", maxMB: 5 })).includes("支持 PDF，单个不超过 5 MB"),
+  );
+  assert.ok(words(await upload({ accept: ".pdf", description: "合同" })).endsWith("合同"));
+  assert.ok(words(await upload({})).endsWith("或拖到这里"));
+});
+
+test("文件规则：格式写成访客认得的名字，只收一种 Word 时写清是哪种", () => {
+  assert.deepEqual(formatNames(".pdf, .doc,.DOCX,image/*"), ["PDF", "Word", "图片"]);
+  assert.deepEqual(formatNames(".docx"), ["DOCX"]);
+  assert.deepEqual(formatNames(".jpg,.jpeg,image/jpeg,image/png,.zip"), ["JPG", "PNG", "ZIP"]);
+  assert.deepEqual(formatNames("*/*"), []);
+  assert.deepEqual(formatNames(), []);
+  assert.equal(
+    describeRules({ accept: ".pdf,.doc,.docx,image/*", maxMB: 20 }),
+    "支持 PDF、Word、图片，单个不超过 20 MB",
+  );
+  assert.equal(describeRules({ accept: "image/*" }, 9), "支持图片，最多 9 个");
+  assert.equal(describeRules({}, 1), "");
+});
+
+test("文件规则：看扩展名和类型，大小写不分，系统认不出类型时也能选", () => {
+  const file = (name: string, type = "", size = 1) => ({ name, type, size });
+  const ok = (accept: string, item: ReturnType<typeof file>) =>
+    checkFiles([item], { accept }).accepted.length === 1;
+  assert.ok(ok(".pdf", file("A.PDF")));
+  assert.ok(ok("image/*", file("照片.HEIC")));
+  assert.ok(ok("image/*", file("照片", "image/png")));
+  assert.ok(ok("application/pdf", file("a.pdf")));
+  assert.ok(ok("image/jpeg", file("a.jpg")));
+  assert.ok(!ok(".pdf", file("a.pdf.exe")));
+  assert.ok(!ok("image/*", file("录屏.mov", "video/quicktime")));
+  assert.ok(ok("", file("什么都行")));
+});
+
+test("文件规则：没收下的写清是哪个、为什么、怎么改", () => {
+  const rules = { accept: ".pdf,.doc,.docx,image/*", maxMB: 20 };
+  const MB = 1024 * 1024;
+  const file = (name: string, size = 1) => ({ name, type: "", size });
+  const explain = (files: ReturnType<typeof file>[], more: object = {}, max?: number) => {
+    const { accepted, rejected } = checkFiles(files, { ...rules, ...more });
+    return [accepted.map(({ name }) => name), explainRejected(rejected, { ...rules, max })];
+  };
+  assert.deepEqual(explain([file("a.pdf", 20 * MB)]), [["a.pdf"], ""]);
+  assert.deepEqual(explain([file("录屏.mov")]), [
+    [],
+    "“录屏.mov”格式不支持，请换成 PDF、Word 或图片",
+  ]);
+  assert.deepEqual(explain([file("a.pdf", 20 * MB + 1), file("b.pdf")]), [
+    ["b.pdf"],
+    "“a.pdf”超过 20 MB，请压缩后再选",
+  ]);
+  assert.deepEqual(explain([file("a.pdf"), file("b.pdf"), file("c.pdf")], { room: 1 }, 3), [
+    ["a.pdf"],
+    "最多放 3 个文件，“b.pdf”等 2 个文件没有加上",
+  ]);
+  // 已经比最多的还多时，一个都不收
+  assert.deepEqual(explain([file("a.pdf")], { room: -1 }, 1)[0], []);
+  assert.deepEqual(explain([file("资料.pdf")], { folders: new Set(["资料.pdf"]) }), [
+    [],
+    "“资料.pdf”是文件夹，请选里面的文件",
+  ]);
+});
+
+test("文件大小：换单位的地方不写成 1024 KB", () => {
+  for (const [bytes, text] of [
+    [0, "0 KB"],
+    [Number.NaN, "0 KB"],
+    [1, "1 KB"],
+    [1024 * 1024 - 1, "1 MB"],
+    [2.4 * 1024 * 1024, "2.4 MB"],
+    [1024 ** 3 - 1, "1 GB"],
+  ] as const)
+    assert.equal(formatSize(bytes), text);
+});
+
+const consent = (props: object) =>
+  render("cookie-consent", "CookieConsent", {
+    open: true,
+    onDecide: () => {},
+    options: [{ value: "x", label: "统计", description: "说明" }],
+    ...props,
+  });
+
+test("Cookie 提示：服务端就分得清开着还是关着，不会闪一下", async () => {
+  assert.match(await consent({}), /^<section[^>]*data-shown="true"/);
+  assert.doesNotMatch(await consent({ open: false }), /^<section[^>]*data-shown=/);
+});
+
+test("Cookie 提示：没选过时只开着必要的，以前同意过、现在没有的不算", async () => {
+  assert.equal(count(await consent({ view: "detail" }), 'aria-checked="true"'), 1);
+  const html = await consent({ view: "detail", value: ["x", "gone"] });
+  assert.equal(count(html, 'aria-checked="true"'), 2);
+});

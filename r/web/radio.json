@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "radio",
+  "type": "registry:ui",
+  "title": "单选 Radio",
+  "categories": [
+    "表单"
+  ],
+  "registryDependencies": [
+    "@ui-web/choice-group",
+    "@ui-web/lib"
+  ],
+  "files": [
+    {
+      "path": "ui/radio.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ReactNode } from \"react\";\nimport {\n  type ChoiceGroupProps,\n  ChoiceLabel,\n  RadioMark,\n  SingleChoice,\n  type SingleValueProps,\n} from \"@/components/ui/choice-group\";\nimport { cx, focusRing } from \"@/components/ui/lib\";\n\nexport type RadioOption<Value extends string = string> = {\n  value: Value;\n  /** 选项文字，可以带链接 */\n  label: ReactNode;\n  disabled?: boolean;\n};\n\nexport type RadioGroupProps<Value extends string> = ChoiceGroupProps &\n  SingleValueProps<Value> & {\n    /** 不多于 5 个，再多用下拉选择 */\n    options: readonly RadioOption<Value>[];\n  };\n\n/**\n * 单选 Radio：选项不多于 5 个时，全部列出来选一个；每一项都要解释时用选项卡片。\n * 整组只停一次 Tab，方向键换到哪个就选中哪个。可以受控，也可以只写 name 放进 <form>\n */\nexport function RadioGroup<Value extends string>(props: RadioGroupProps<Value>) {\n  return (\n    <SingleChoice {...props} listClassName=\"flex flex-col items-start gap-2\">\n      {({ value, label }: RadioOption<Value>, state) => (\n        // 上下各扩 4，和间隔接上，点按的范围凑够 44。垫在文字下面，不挡里面的链接\n        <ChoiceLabel className=\"group/check relative isolate flex max-w-full items-start gap-3 py-1.5 before:absolute before:inset-x-0 before:-inset-y-1 before:-z-1\">\n          <RadioMark value={value} state={state} className={focusRing} />\n          <span\n            id={state.labelId}\n            className={cx(\n              \"min-w-0 text-ui-lg wrap-anywhere\",\n              state.disabled ? \"text-ui-text-disabled\" : \"text-ui-text-primary\",\n            )}\n          >\n            {label}\n          </span>\n        </ChoiceLabel>\n      )}\n    </SingleChoice>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}
