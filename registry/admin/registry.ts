@@ -132,6 +132,8 @@ export default {
     "heatmap-chart": { title: "热力图 HeatmapChart", categories: ["图表"] },
     "kanban-card": { title: "看板卡片 KanbanCard", categories: ["展示"] },
     "kanban-column-header": { title: "看板列头 KanbanColumnHeader", categories: ["展示"] },
+    "calendar-event": { title: "日程块 CalendarEvent", categories: ["展示"] },
+    "month-day-cell": { title: "月视图日期格 MonthDayCell", categories: ["展示"] },
     toast: { title: "轻提示 Toast", categories: ["反馈"] },
     dialog: { title: "对话框 Dialog", categories: ["反馈"] },
     "confirm-dialog": { title: "二次确认 ConfirmDialog", categories: ["反馈"] },
