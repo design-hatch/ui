@@ -1,6 +1,6 @@
 import { SkeletonBlock, SkeletonGroup } from "@/components/ui/skeleton";
 import { Table } from "@/components/ui/table";
-import type { Content } from "../samples/content";
+import type { Content } from "./content";
 import { contentColumns } from "./content-columns";
 
 const noop = () => {};

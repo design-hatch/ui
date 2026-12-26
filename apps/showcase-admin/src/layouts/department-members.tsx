@@ -116,8 +116,9 @@ export function DepartmentMembers({
     from.current = document.activeElement;
     open();
   };
-  /** 打开对话框的那一行还在，就回到按钮上，移走了就放到表格上 */
-  const focusAfterClose = () => (from.current?.isConnected ? undefined : table.current);
+  /** 打开对话框的按钮还在就回到它上面；那一行移走了、批量操作栏收起了，就放到表格上 */
+  const focusAfterClose = () =>
+    from.current?.isConnected && !from.current.closest("[inert]") ? undefined : table.current;
 
   const askRemove = (targets: readonly Member[]) => {
     setRemoving(targets);
@@ -140,7 +141,7 @@ export function DepartmentMembers({
       before.map((member) => (ids.has(member.id) ? { ...member, department: to } : member)),
     );
     setSelected(NONE);
-    const who = targets.length === 1 ? targets[0]?.name : `${targets.length} 位成员`;
+    const who = targets.length === 1 ? targets[0]?.name : ` ${targets.length} 位成员`;
     toast.success(`已把${who}移到“${findDepartment(departments, to)?.name}”`);
   };
 

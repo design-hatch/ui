@@ -26,7 +26,7 @@ import { ContentToolbar } from "./content-toolbar";
 import { EditContentDrawer } from "./edit-content-drawer";
 import { NewCategoryDialog } from "./new-category-dialog";
 import { NewViewDialog } from "./new-view-dialog";
-import { type ContentView, type ListState, useContentList } from "./use-content-list";
+import { ALL_VIEW, type ContentView, type ListState, useContentList } from "./use-content-list";
 
 const DENSITIES = [
   { value: "sm", label: "紧凑" },
@@ -384,7 +384,8 @@ export function ContentList({
       <NewViewDialog
         open={namingView}
         onOpenChange={setNamingView}
-        taken={list.views.map(({ label }) => label)}
+        // 存第一个视图时会补上“全部”，这个名称也不能用
+        taken={[ALL_VIEW, ...list.views].map(({ label }) => label)}
         onCreate={async (name) => {
           await list.addView(name);
           toast.success(`已新建视图“${name}”`);
@@ -395,6 +396,10 @@ export function ContentList({
         content={items.find(({ id }) => id === editing)}
         onClose={() => setEditing(undefined)}
         onSave={list.replace}
+        // 改完可能不在这一页了，按钮还在就回到按钮上
+        focusAfterClose={(id) =>
+          body.current?.querySelector<HTMLElement>(`[data-edit="${id}"]`) ?? main.current
+        }
       />
       {drawer && (
         <ContentDrawer

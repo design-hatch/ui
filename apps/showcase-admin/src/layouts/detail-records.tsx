@@ -2,7 +2,6 @@ import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TextArea } from "@/components/ui/text-area";
-import { attempt } from "./attempt";
 import { ContentRecords } from "./content-records";
 import type { ContentDetailModel } from "./use-content-detail";
 
@@ -15,11 +14,11 @@ const MAX = 200;
 
 /** 操作记录和评论框。高度由外面定，记录在自己这一块里滚动 */
 export function DetailRecords({ detail }: { detail: ContentDetailModel }) {
-  const { records, now, draft, setDraft } = detail;
+  const { records, now, draft, setDraft, sending } = detail;
   const [kind, setKind] = useState<(typeof KINDS)[number]["value"]>("all");
   const [error, setError] = useState<string>();
-  const [busy, setBusy] = useState(false);
   const list = useRef<HTMLDivElement>(null);
+  const form = useRef<HTMLFormElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const errorId = useId();
 
@@ -27,7 +26,7 @@ export function DetailRecords({ detail }: { detail: ContentDetailModel }) {
     ({ comment, changes }) => kind === "all" || (kind === "comment" ? comment : changes),
   );
   const submit = async () => {
-    if (busy) return;
+    if (sending) return;
     const text = draft.trim();
     const wrong = !text
       ? "先写几句再发表"
@@ -36,14 +35,14 @@ export function DetailRecords({ detail }: { detail: ContentDetailModel }) {
       setError(wrong);
       return input.current?.focus();
     }
-    setBusy(true);
-    const reason = await attempt(() => detail.comment(text));
-    setBusy(false);
+    const reason = await detail.comment(text);
     if (reason) return setError(reason);
     // 正在看“修改”时，新评论不在里面，换回全部；最新的在最上面，滚过去才看得到
     if (kind === "change") setKind("all");
     list.current?.scrollTo(0, 0);
-    input.current?.focus();
+    // 等的时候打开了别的，焦点就不拉回来
+    const at = document.activeElement;
+    if (at === document.body || form.current?.contains(at)) input.current?.focus();
   };
 
   return (
@@ -65,6 +64,7 @@ export function DetailRecords({ detail }: { detail: ContentDetailModel }) {
         )}
       </div>
       <form
+        ref={form}
         onSubmit={(event) => {
           event.preventDefault();
           void submit();
@@ -83,14 +83,13 @@ export function DetailRecords({ detail }: { detail: ContentDetailModel }) {
             setError(undefined);
           }}
           error={error !== undefined}
-          readOnly={busy}
-          className="h-24"
+          readOnly={sending}
         />
         <div className="flex items-center justify-end gap-3">
           <p id={errorId} role="alert" className="min-w-0 flex-1 text-ui-sm text-ui-error-text">
             {error}
           </p>
-          <Button type="submit" size="sm" loading={busy}>
+          <Button type="submit" size="sm" loading={sending}>
             发表
           </Button>
         </div>

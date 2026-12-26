@@ -1,5 +1,5 @@
 import { UserPlus } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { DropdownMenu, MenuChoices } from "@/components/ui/dropdown-menu";
@@ -48,6 +48,8 @@ export function useDetailMembers(initial: readonly DetailMember[]) {
       (permission === "all" || member.permission === permission) && matchesPerson(member, keyword),
   );
   const paged = usePaged(found, queryOf(keyword, permission), 6);
+  /** 点了移除、接口还没回来的几位。马上就不在了，不能再算他们能管理 */
+  const removing = useRef(new Set<string>());
   const clear = () => {
     setTyped("");
     setKeyword("");
@@ -60,10 +62,13 @@ export function useDetailMembers(initial: readonly DetailMember[]) {
     paged,
     typed,
     setTyped,
+    /** 输入停顿后才换成新的 */
+    keyword,
     setKeyword,
     permission,
     setPermission,
     clear,
+    removing,
   };
 }
 
@@ -83,15 +88,22 @@ export function DetailMembers({
   people: readonly Person[];
   today: string;
 }) {
-  const { members, setMembers, found, paged } = model;
+  const { members, setMembers, found, paged, removing } = model;
   const [adding, setAdding] = useState(false);
   const table = useRef<HTMLTableElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const keepFocus = useFocusKeep(body, () => table.current);
 
+  // 搜索框里刚打了字、还没到点就切走的，回来时补上
+  useEffect(() => {
+    if (model.typed !== model.keyword) model.setKeyword(model.typed);
+    // 只在切回来的这一刻看一次
+  }, []);
+
+  const staying = () => members.filter(({ id }) => !removing.current.has(id));
   const setPermission = (member: DetailMember, permission: Permission) => {
     if (permission === member.permission) return;
-    if (isLastManager(members, member)) {
+    if (isLastManager(staying(), member)) {
       toast.error("至少要有一位成员可管理，先给别人这个权限");
       return;
     }
@@ -101,11 +113,13 @@ export function DetailMembers({
     toast.success(`${member.name}的权限已改成“${permission}”`);
   };
   const remove = async (member: DetailMember) => {
-    if (isLastManager(members, member)) {
+    if (isLastManager(staying(), member)) {
       toast.error("至少要有一位成员可管理，先给别人这个权限");
       return false;
     }
+    removing.current.add(member.id);
     const reason = await attempt(() => wait(600));
+    removing.current.delete(member.id);
     if (reason) {
       toast.error(`没有移除：${reason}`);
       return false;

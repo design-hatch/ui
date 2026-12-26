@@ -50,8 +50,11 @@ export function ContentFilterBar({
   };
 
   const box = useRef<HTMLDivElement>(null);
-  // 没选值的那一条收起时跟着消失，焦点回到“添加条件”
-  const keepFocus = useFocusKeep(box, () => box.current?.querySelector<HTMLElement>("[data-add]"));
+  // 没选值的那一条收起时跟着消失，焦点回到“添加条件”。最后一条也没了，整行都收起来
+  const keepFocus = useFocusKeep(
+    box,
+    () => box.current?.querySelector<HTMLElement>("[data-add]") ?? focusWhenEmpty.current,
+  );
 
   const editorOf = (key: string): ReactNode => {
     const field = fields.basic.find((one) => one.key === key);

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { UploadFile } from "@/components/ui/file-upload";
-import { wait } from "./attempt";
+import { attempt, wait } from "./attempt";
 import { changesOf, type Content } from "./content";
 import type { ContentRecord } from "./content-records";
 import type { Expense } from "./expense-table";
@@ -27,6 +27,8 @@ export function useContentDetail(
   const [detail, setDetail] = useState(initial);
   /** 写了一半的评论，切到别的标签再回来还在 */
   const [draft, setDraft] = useState("");
+  /** 正在发表。和草稿放在一起，切走再回来也不能再点一次 */
+  const [sending, setSending] = useState(false);
   const { content } = detail;
 
   const change = (next: Partial<ContentDetail>, record: Partial<ContentRecord>) =>
@@ -67,10 +69,17 @@ export function useContentDetail(
       ),
     draft,
     setDraft,
+    sending,
+    /** 发表评论。没成功时返回原因，草稿留着 */
     comment: async (text: string) => {
-      await wait(600);
-      change({}, { action: "发表了评论", comment: text });
-      setDraft("");
+      setSending(true);
+      const reason = await attempt(async () => {
+        await wait(600);
+        change({}, { action: "发表了评论", comment: text });
+        setDraft("");
+      });
+      setSending(false);
+      return reason;
     },
   };
 }

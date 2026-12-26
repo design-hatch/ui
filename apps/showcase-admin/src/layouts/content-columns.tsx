@@ -51,7 +51,14 @@ const amount = ({ amount }: Content) => <NumberCell>{formatAmount(amount)}</Numb
 const updated = ({ updated }: Content) => <DateCell>{updated}</DateCell>;
 const rowActions = (actions: ContentActions) => (item: Content) => (
   <ActionsCell>
-    <Button variant="ghost" size="sm" flush onClick={() => actions.onEdit(item)}>
+    {/* 关掉编辑抽屉时按 data-edit 找回这个按钮 */}
+    <Button
+      variant="ghost"
+      size="sm"
+      flush
+      data-edit={item.id}
+      onClick={() => actions.onEdit(item)}
+    >
       编辑
     </Button>
     <Button variant="ghost" size="sm" flush onClick={() => actions.onToggle(item)}>

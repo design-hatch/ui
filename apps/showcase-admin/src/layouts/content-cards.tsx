@@ -88,6 +88,8 @@ export function ContentCards({
                       <IconButton
                         icon={Ellipsis}
                         label={`${item.name}的更多操作`}
+                        // “编辑”在这个菜单里，关掉编辑抽屉时回到这里
+                        data-edit={item.id}
                         variant="outline"
                         size="sm"
                         tooltip={false}

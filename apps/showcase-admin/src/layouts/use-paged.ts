@@ -4,8 +4,10 @@ import { useState } from "react";
 export function usePaged<Row>(rows: readonly Row[], query = "", firstSize = 20) {
   const [at, setAt] = useState({ page: 1, query });
   const [pageSize, setPageSize] = useState(firstSize);
+  // 换回原来的条件也算变了，不停在上次的页码
+  if (at.query !== query) setAt({ page: 1, query });
   const last = Math.max(1, Math.ceil(rows.length / pageSize));
-  const page = at.query === query ? Math.min(at.page, last) : 1;
+  const page = Math.min(at.page, last);
   const setPage = (next: number) => setAt({ page: next, query });
   return {
     page,

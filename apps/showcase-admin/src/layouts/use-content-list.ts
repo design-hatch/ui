@@ -101,9 +101,11 @@ export function useContentList({
   );
   const currentView = views.find(({ value }) => value === view);
 
-  /** 换了条件就回到第 1 页，勾选也清掉，免得删到看不见的 */
+  /** 换了条件就回到第 1 页，勾选也清掉，免得删到看不见的。没有真的变时什么都不动 */
   const refilter = (change: (filter: ContentFilter) => ContentFilter) => {
-    update({ filter: change(latest.current.filter), page: 1 });
+    const next = change(latest.current.filter);
+    if (sameSettings({ filter: next }, { filter: latest.current.filter })) return;
+    update({ filter: next, page: 1 });
     setSelected(new Set());
   };
   const showView = (next: ContentView) => {
