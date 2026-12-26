@@ -2,16 +2,27 @@ import { useState } from "react";
 import { soon } from "../../soon";
 import { PictureStatusBar } from "../../status-bar";
 import { ActivityDetailPage } from "../activity-detail";
+import { MePage } from "../me";
 import type { Screens } from "../names";
+import { ProfilePage } from "../profile";
 import { ACTIVITY } from "../sample-data";
+import { TabFrame } from "../tab-frame";
 
 export const DETAIL: Screens<"详情"> = {
   "详情_图文详情 · 未滚动": ({ onBack }) => <Detail onBack={onBack} />,
   "详情_图文详情 · 已滚动": ({ onBack }) => <Detail onBack={onBack} startAtEnd />,
   "详情_图文详情 · 已报名": ({ onBack }) => <Detail onBack={onBack} joined />,
+  详情_资料页: ({ onBack }) => (
+    <ProfilePage onBack={onBack} onMore={soon} onMessage={soon} onOpen={soon} />
+  ),
+  详情_个人中心: () => (
+    <TabFrame value="me">
+      <MePage onScan={soon} onSettings={soon} onProfile={soon} onOpen={soon} />
+    </TabFrame>
+  ),
 };
 
-function Detail({
+export function Detail({
   onBack,
   joined = false,
   startAtEnd,

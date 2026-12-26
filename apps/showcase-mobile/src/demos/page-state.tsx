@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, type ButtonStatus } from "@/components/ui/button";
 import { PageState, type PageStateType } from "@/components/ui/page-state";
 import { Section } from "../section";
 
@@ -35,19 +35,43 @@ const STATES: {
   },
 ];
 
+/** 点主按钮以后写在按钮上的话，依次点能看到没成功、重试、已完成 */
+const RESULTS: Record<Exclude<ButtonStatus, "idle">, string> = {
+  loading: "正在处理",
+  failed: "没成功，点这里重试",
+  done: "已完成",
+};
+
 export function PageStateDemo() {
   const [state, setState] = useState(0);
+  const [status, setStatus] = useState<ButtonStatus>("idle");
   const current = STATES[state % STATES.length]!;
+  const run = () => {
+    const next = status === "failed" ? "done" : "failed";
+    setStatus("loading");
+    setTimeout(() => setStatus((now) => (now === "loading" ? next : now)), 1000);
+  };
   return (
     <Section title="整页状态">
       <PageState
         type={current.type}
         title={current.title}
         message={current.message}
-        primary={{ label: current.primary, onPress: () => {} }}
+        primary={{
+          label: status === "idle" ? current.primary : RESULTS[status],
+          status,
+          onPress: status === "done" ? undefined : run,
+        }}
         secondary={current.secondary ? { label: current.secondary, onPress: () => {} } : undefined}
       />
-      <Button variant="secondary" label="换一种状态" onPress={() => setState(state + 1)} />
+      <Button
+        variant="secondary"
+        label="换一种状态"
+        onPress={() => {
+          setState(state + 1);
+          setStatus("idle");
+        }}
+      />
     </Section>
   );
 }

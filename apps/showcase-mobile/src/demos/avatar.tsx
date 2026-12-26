@@ -40,8 +40,9 @@ export function AvatarDemo() {
         </SizeRow>
         <View className="flex-row items-center gap-3">
           <Avatar name="王五" image={BROKEN_IMAGE} />
+          <Avatar name="小林" />
           <Text className="flex-1 text-ui-sm text-ui-text-secondary">
-            图片加载不了时，显示名字的第一个字
+            图片加载不了时，显示名字里的一个字；“小林”显示“林”
           </Text>
         </View>
         <View className="flex-row items-center gap-3">

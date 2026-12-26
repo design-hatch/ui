@@ -33,8 +33,8 @@ export type CommentItemProps = {
       text: string;
       /** 例如“昨天 18:20” */
       time: string;
-      /** 内容的作者自己写的，名称旁边加标签 */
-      author?: boolean;
+      /** 内容的作者自己写的，名称旁边加标签“作者”。叫法不同就传文字，例如“发起人” */
+      author?: boolean | string;
       liked?: boolean;
       /** 几个人赞过，0 不显示 */
       likes?: number;
@@ -48,7 +48,7 @@ export type CommentItemProps = {
       name: string;
       avatar?: ImageSourcePropType;
       text: string;
-      author?: boolean;
+      author?: boolean | string;
       onResend: () => void;
     }
   /** 已删除，下面的回复照样显示 */
@@ -86,9 +86,10 @@ export function CommentItem(props: CommentItemProps) {
     );
   }
 
-  const { name, avatar, text, author } = props;
+  const { name, avatar, text } = props;
+  const author = props.author === true ? "作者" : props.author;
   const failed = props.state === "failed";
-  const spoken = [name, author && "作者", text, failed ? "没发出去" : props.time];
+  const spoken = [name, author, text, failed ? "没发出去" : props.time];
   return (
     <View testID={testID} className="flex-row gap-3 p-4">
       <Whole
@@ -108,7 +109,7 @@ export function CommentItem(props: CommentItemProps) {
               >
                 {name}
               </Text>
-              {author && <Tag label="作者" tone="brand" />}
+              {author && <Tag label={author} tone="brand" />}
             </View>
             {!failed && <Like liked={props.liked} likes={props.likes} onPress={props.onLike} />}
           </View>
