@@ -6,8 +6,16 @@
     "version": "0.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
     "ios": { "bundleIdentifier": "dev.ui.showcase", "supportsTablet": false },
-    "android": { "package": "dev.ui.showcase" },
+    "android": {
+      "package": "dev.ui.showcase",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon-foreground.png",
+        "monochromeImage": "./assets/icon-foreground.png",
+        "backgroundColor": "#0067DF"
+      }
+    },
     "plugins": ["./plugins/apple-button-only.ts"]
   }
 }
