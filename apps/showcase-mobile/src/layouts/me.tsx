@@ -1,3 +1,4 @@
+import type { ComponentRef, Ref } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Avatar } from "@/components/ui/avatar";
@@ -36,12 +37,15 @@ export function MePage({
   onSettings,
   onProfile,
   onOpen,
+  ref,
 }: {
   onScan: () => void;
   onSettings: () => void;
   onProfile: () => void;
   /** 点常用入口和列表里的一项 */
   onOpen: () => void;
+  /** 再点一次标签时用它回到顶部 */
+  ref?: Ref<ComponentRef<typeof ScrollView>>;
 }) {
   const insets = useSafeAreaInsets();
   const sides = useSides(16);
@@ -58,6 +62,7 @@ export function MePage({
         ]}
       />
       <ScrollView
+        ref={ref}
         onScroll={onScroll}
         contentContainerStyle={{
           gap: 20,

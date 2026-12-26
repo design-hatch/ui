@@ -1,3 +1,5 @@
+import { useScrollToTop } from "expo-router";
+import { useRef } from "react";
 import { toast } from "@/components/ui/toast";
 import { useDetails, useOpenDetail } from "../../../details";
 import { MessagesPage } from "../../../layouts/messages";
@@ -9,8 +11,11 @@ export default function MessagesScreen() {
   const { messages, remove } = useTalks();
   const { setOpened } = useDetails();
   const open = useOpenDetail("messages");
+  const ref = useRef<{ scrollToTop: () => void }>(null);
+  useScrollToTop(ref);
   return (
     <MessagesPage
+      ref={ref}
       messages={messages}
       onRefresh={() => wait(1500)}
       loadMore="end"

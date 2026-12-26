@@ -1,4 +1,4 @@
-import { type ComponentRef, useRef, useState } from "react";
+import { type ComponentRef, type Ref, useImperativeHandle, useRef, useState } from "react";
 import {
   type ImageSourcePropType,
   type NativeScrollEvent,
@@ -84,6 +84,7 @@ export function DiscoverPage({
   onNotifications,
   onOpen,
   onSave,
+  ref,
 }: {
   /** 打开时就滚过一截，对照画板用 */
   startScrolled?: boolean;
@@ -91,10 +92,17 @@ export function DiscoverPage({
   onNotifications: () => void;
   onOpen: () => void;
   onSave: () => void;
+  /** 再点一次标签时用它回到顶部 */
+  ref?: Ref<{ scrollToTop: () => void }>;
 }) {
   const { width } = useSafeAreaFrame();
   const pager = useRef<ComponentRef<typeof ScrollView>>(null);
+  const feeds = useRef<Partial<Record<DiscoverTab, ComponentRef<typeof ScrollView> | null>>>({});
   const [tab, setTab] = useState<DiscoverTab>("recommended");
+  // 只有正在看的那一页回到顶部
+  useImperativeHandle(ref, () => ({ scrollToTop: () => feeds.current[tab]?.scrollTo({ y: 0 }) }), [
+    tab,
+  ]);
   // 每一页各滚各的，切过去时影子跟着那一页
   const [scrolled, setScrolled] = useState<Partial<Record<DiscoverTab, boolean>>>({});
 
@@ -143,6 +151,9 @@ export function DiscoverPage({
         {TABS.map(({ value }) => (
           <Feed
             key={value}
+            ref={(feed) => {
+              feeds.current[value] = feed;
+            }}
             items={CONTENT[value]}
             active={value === tab}
             startAt={startScrolled && value === "recommended" ? SCROLLED : undefined}
@@ -166,10 +177,12 @@ function Feed({
   onScroll,
   onOpen,
   onSave,
+  ref,
 }: {
   items: readonly Discovery[];
   active: boolean;
   startAt?: number;
+  ref: Ref<ComponentRef<typeof ScrollView>>;
   onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   onOpen: () => void;
   onSave: () => void;
@@ -178,6 +191,7 @@ function Feed({
   const insets = useSafeAreaInsets();
   const sides = useSides(16);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  useImperativeHandle(ref, () => scroll.current!, []);
   return (
     <ScrollView
       ref={scroll}

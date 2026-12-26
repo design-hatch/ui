@@ -91,7 +91,7 @@ function Layouts() {
         <ListItem
           icon={HouseIcon}
           title="从首页走一遍"
-          description="首页、活动详情、报名，消息和对话"
+          description="四个标签页，活动报名和对话"
           onPress={() => router.push("/sample")}
         />
       </ListGroup>

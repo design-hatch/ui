@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { type Ref, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { type SectionList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ContextMenu } from "@/components/ui/context-menu";
 import { Dialog } from "@/components/ui/dialog";
-import { FlatList } from "@/components/ui/flat-list";
+import { FlatList, type FlatListSection } from "@/components/ui/flat-list";
 import { SearchIcon, TrashIcon } from "@/components/ui/icons";
 import { ListItem } from "@/components/ui/list";
 import type { LoadMoreStatus } from "@/components/ui/load-more";
@@ -44,6 +44,8 @@ export type MessagesPageProps = {
   onRead: (message: Message) => void;
   /** 已经确认过了才调用 */
   onDelete: (message: Message) => void;
+  /** 再点一次标签时用它回到顶部 */
+  ref?: Ref<{ scrollToTop: () => void }>;
 };
 
 /** 设计稿“列表”：下拉刷新、左滑操作、左滑确认删除、已删除。底部标签栏由外面放 */
@@ -58,9 +60,16 @@ export function MessagesPage({
   onOpen,
   onRead,
   onDelete,
+  ref,
 }: MessagesPageProps) {
   const insets = useSafeAreaInsets();
   const { scrolled, onScroll } = useScrolled();
+  const list = useRef<SectionList<Message, FlatListSection<Message>>>(null);
+  useImperativeHandle(
+    ref,
+    () => ({ scrollToTop: () => list.current?.getScrollResponder()?.scrollTo({ y: 0 }) }),
+    [],
+  );
   // 只在第一次显示时展开。之后长按这一行，亮起的那份会重新画一遍，不能又是展开的
   const [open, setOpen] = useState(startOpen);
   useEffect(() => setOpen(undefined), []);
@@ -84,6 +93,7 @@ export function MessagesPage({
         ]}
       />
       <FlatList
+        ref={list}
         data={messages}
         keyExtractor={(message) => message.name}
         divider="inset-avatar"
