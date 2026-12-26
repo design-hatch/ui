@@ -24,4 +24,7 @@ export type ScreenName = {
   [Layout in keyof Layouts]: `${Layout}_${Layouts[Layout][number]}`;
 }[keyof Layouts];
 
+/** 一屏的地址，给菜单、面包屑和“查看详情”这类链接用 */
+export const layoutHref = (name: ScreenName) => `/layout/${name}`;
+
 export type Screens = Partial<Record<ScreenName, () => ReactNode>>;

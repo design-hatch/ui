@@ -1,39 +1,22 @@
-import { Columns3, Ellipsis, Plus, RefreshCw, Rows3, SlidersHorizontal } from "lucide-react";
-import { type ReactNode, useRef, useState } from "react";
+import { Columns3, Plus, RefreshCw, Rows3, SlidersHorizontal } from "lucide-react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { BulkActionBar } from "@/components/ui/bulk-action-bar";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import {
-  DropdownMenu,
-  MenuCheck,
-  MenuChoices,
-  MenuDivider,
-  MenuItem,
-} from "@/components/ui/dropdown-menu";
+import { DateField, type DateRange } from "@/components/ui/date-field";
+import { DropdownMenu, MenuCheck, MenuChoices } from "@/components/ui/dropdown-menu";
 import { EmptyState } from "@/components/ui/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchField } from "@/components/ui/search-field";
 import { SelectField } from "@/components/ui/select-field";
-import { StatusDot } from "@/components/ui/status-dot";
-import { Table, type TableColumn, type TableSort } from "@/components/ui/table";
-import {
-  ActionsCell,
-  DateCell,
-  NameCell,
-  NumberCell,
-  PersonCell,
-} from "@/components/ui/table-cells";
+import { Table, type TableSort } from "@/components/ui/table";
 import { TableToolbar } from "@/components/ui/table-toolbar";
 import { toast } from "@/components/ui/toast";
-import {
-  type Content,
-  DEPARTMENTS,
-  formatAmount,
-  STATUS_TONES,
-  type ContentStatus,
-} from "../samples/content";
+import { type Content, type ContentStatus, DEPARTMENTS, STATUS_TONES } from "../samples/content";
+import { contentColumns } from "./content-columns";
+import { EditContentDrawer } from "./edit-content-drawer";
 import { NewCategoryDialog } from "./new-category-dialog";
 
 const ALL = "all";
@@ -51,13 +34,8 @@ const DENSITIES = [
 ] as const;
 type Density = (typeof DENSITIES)[number]["value"];
 
-const TITLES: Partial<Record<string, string>> = {
-  status: "状态",
-  owner: "负责人",
-  department: "部门",
-  amount: "金额",
-  updated: "更新时间",
-};
+/** 名称和操作一直在，其余的能藏起来 */
+const isOptional = ({ key }: { key: string }) => key !== "name" && key !== "actions";
 
 const wait = (milliseconds: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
@@ -69,6 +47,12 @@ export type ContentListProps = {
   selected?: readonly string[];
   /** 打开时就弹出“新建分类” */
   creating?: boolean;
+  /** 打开时就在抽屉里编辑哪一条，值是 id */
+  editing?: string;
+  /** 打开时已经往下滚了多少像素 */
+  scrolled?: number;
+  /** 标题带下面的一条带，用顶部导航时放二级分类的标签页 */
+  tabs?: ReactNode;
 };
 
 /** 内容列表：搜索、筛选、排序、翻页、勾选和批量删除都能走一遍，数据只在这一页里变 */
@@ -77,12 +61,16 @@ export function ContentList({
   sort: firstSort,
   selected: firstSelected = [],
   creating: firstCreating = false,
+  editing: firstEditing,
+  scrolled = 0,
+  tabs,
 }: ContentListProps) {
   const [items, setItems] = useState(contents);
   const [query, setQuery] = useState("");
   const [keyword, setKeyword] = useState("");
   const [status, setStatus] = useState(ALL);
   const [department, setDepartment] = useState(ALL);
+  const [dates, setDates] = useState<DateRange | null>(null);
   const [sort, setSort] = useState(firstSort);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
@@ -91,15 +79,23 @@ export function ContentList({
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(firstSelected));
   const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(firstCreating);
+  const [editing, setEditing] = useState(() => contents.find(({ id }) => id === firstEditing));
   /** 正在确认删除的几条 */
   const [deleting, setDeleting] = useState<readonly Content[]>([]);
   const [confirming, setConfirming] = useState(false);
   const table = useRef<HTMLTableElement>(null);
+  useLayoutEffect(() => {
+    // 表格的滚动区就是它外面那一层
+    if (scrolled) table.current?.parentElement?.scrollTo(0, scrolled);
+  }, [scrolled]);
 
   const found = items.filter(
     (item) =>
       (status === ALL || item.status === status) &&
       (department === ALL || item.department === department) &&
+      // 结束那一天算在里面，所以只比日期，不带时间
+      (!dates ||
+        (item.updated.slice(0, 10) >= dates.from && item.updated.slice(0, 10) <= dates.to)) &&
       (item.name.includes(keyword) || item.id.toLowerCase().includes(keyword.toLowerCase())),
   );
   const sorted = sort ? found.toSorted(comparer(sort)) : found;
@@ -121,6 +117,7 @@ export function ContentList({
     setKeyword("");
     setStatus(ALL);
     setDepartment(ALL);
+    setDates(null);
     setPage(1);
   };
   const refresh = async () => {
@@ -147,75 +144,11 @@ export function ContentList({
     toast.success(`已${next}“${item.name}”`);
   };
 
-  const columns: TableColumn<Content>[] = [
-    {
-      key: "name",
-      title: "名称",
-      sortable: true,
-      render: ({ name }) => <NameCell>{name}</NameCell>,
-    },
-    {
-      key: "status",
-      title: "状态",
-      width: 104,
-      render: ({ status }) => <StatusDot tone={STATUS_TONES[status]}>{status}</StatusDot>,
-    },
-    {
-      key: "owner",
-      title: "负责人",
-      width: 128,
-      render: ({ owner }) => <PersonCell name={owner} />,
-    },
-    { key: "department", title: "部门", width: 104, render: ({ department }) => department },
-    {
-      key: "amount",
-      title: "金额",
-      width: 128,
-      align: "right",
-      sortable: true,
-      render: ({ amount }) => <NumberCell>{formatAmount(amount)}</NumberCell>,
-    },
-    {
-      key: "updated",
-      title: "更新时间",
-      width: 168,
-      sortable: true,
-      render: ({ updated }) => <DateCell>{updated}</DateCell>,
-    },
-    {
-      key: "actions",
-      title: "操作",
-      width: 172,
-      render: (item) => (
-        <ActionsCell>
-          <Button variant="ghost" size="sm" flush onClick={() => toast.text("这里还没做")}>
-            编辑
-          </Button>
-          <Button variant="ghost" size="sm" flush onClick={() => toggleStatus(item)}>
-            {item.status === "停用" ? "启用" : "停用"}
-          </Button>
-          <DropdownMenu
-            align="end"
-            trigger={
-              <IconButton
-                icon={Ellipsis}
-                label={`${item.name}的更多操作`}
-                size="sm"
-                tooltip={false}
-              />
-            }
-          >
-            <MenuItem onSelect={() => toast.text("这里还没做")}>复制</MenuItem>
-            <MenuItem onSelect={() => toast.text("这里还没做")}>移动到</MenuItem>
-            <MenuDivider />
-            <MenuItem danger onSelect={() => askDelete([item])}>
-              删除
-            </MenuItem>
-          </DropdownMenu>
-        </ActionsCell>
-      ),
-    },
-  ];
+  const columns = contentColumns({
+    onEdit: setEditing,
+    onToggle: toggleStatus,
+    onDelete: (item) => askDelete([item]),
+  });
 
   let empty: ReactNode;
   if (items.length === 0)
@@ -255,6 +188,7 @@ export function ContentList({
           </>
         }
       />
+      {tabs}
       <TableToolbar
         actions={
           <>
@@ -263,7 +197,7 @@ export function ContentList({
               <MenuChoices options={DENSITIES} value={density} onValueChange={setDensity} />
             </DropdownMenu>
             <DropdownMenu align="end" trigger={<IconButton icon={Columns3} label="列设置" />}>
-              {Object.entries(TITLES).map(([key, title]) => (
+              {columns.filter(isOptional).map(({ key, title }) => (
                 <MenuCheck
                   key={key}
                   checked={!hidden.has(key)}
@@ -302,7 +236,14 @@ export function ContentList({
           onValueChange={refilter(setDepartment)}
           className="w-34"
         />
-        {/* 日期范围要用第二批的日期面板，做好再放进来 */}
+        <DateField
+          type="range"
+          value={dates}
+          onValueChange={refilter(setDates)}
+          clearable
+          aria-label="更新时间"
+          className="w-63"
+        />
         <Button variant="outline" icon={SlidersHorizontal} onClick={() => toast.text("这里还没做")}>
           更多筛选
         </Button>
@@ -326,6 +267,8 @@ export function ContentList({
           keyword,
           status,
           department,
+          dates?.from,
+          dates?.to,
           sort?.key,
           sort?.direction,
         ].join()}
@@ -386,6 +329,13 @@ export function ContentList({
         focusAfterConfirm={table}
       />
       <NewCategoryDialog open={creating} onOpenChange={setCreating} />
+      <EditContentDrawer
+        content={editing}
+        onClose={() => setEditing(undefined)}
+        onSave={(next) =>
+          setItems((before) => before.map((item) => (item.id === next.id ? next : item)))
+        }
+      />
     </>
   );
 }
