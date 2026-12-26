@@ -7,8 +7,6 @@ import { Section } from "../section";
 const METHODS: [PaymentMethod, string][] = [
   ["wechatpay", "微信支付"],
   ["alipay", "支付宝"],
-  ["unionpay", "银联"],
-  ["yunshanfu", "云闪付"],
 ];
 
 export function PaymentLogoDemo() {
