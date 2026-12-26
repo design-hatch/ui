@@ -12,6 +12,27 @@ export default {
     // 焦点、键盘、浮层的行为。下拉选择的搜索用到的 Select.FilterProvider、密码框用到的 PasswordFieldPreview 还是预览版，升级后先试一遍
     "@base-ui/react": "^1.10.0",
     "lucide-react": "^1.96.0",
+    // 下面这些只有对应的组件用，不装那个组件就不会带上
+    // 日期面板
+    "react-day-picker": "^10.0.3",
+    // 图表
+    recharts: "^3.11.3",
+    // 富文本
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-table": "^3.35.3",
+    "@tiptap/extensions": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "@tiptap/suggestion": "^3.35.3",
+    // 代码编辑
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@lezer/highlight": "^1.2.5",
   },
   components: {
     button: { title: "按钮 Button", categories: ["基础"] },
