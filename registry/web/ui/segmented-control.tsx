@@ -88,8 +88,8 @@ export function SegmentedControl({
             data-selected={selected || undefined}
             className={cx(
               "relative flex min-w-0 items-center justify-center gap-2 rounded-ui-full text-ui-lg whitespace-nowrap transition-colors duration-ui-fast pointer-coarse:before:absolute pointer-coarse:before:-inset-y-1 pointer-coarse:before:inset-x-0",
-              // 段数多时手机上窄一点，四段在 320 宽也放得下
-              options.length > 2 ? "px-3 ui-tablet:px-5" : "px-5",
+              // 段数多时手机上窄一点，四段在 320 宽也放得下。占满一行的再窄一点，四段都是三个字也放得下
+              options.length > 2 ? cx(fill ? "px-2" : "px-3", "ui-tablet:px-5") : "px-5",
               fill && "flex-1 basis-0",
               focusInner,
               selected ? "font-semibold" : "font-medium",
