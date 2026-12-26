@@ -2,7 +2,7 @@
 
 design-hatch 的组件代码。设计在 [workspace](https://github.com/design-hatch/workspace) 仓库，这里把它写成各端能直接用的源码，不放任何业务内容。
 
-现在只有移动端，设计稿里的组件都写好了，还没在正式项目里用过。设计稿里的整页布局正在展示应用里逐屏实现，进度看应用里的“页面”目录。
+现在只有移动端，设计稿里的组件都写好了，97 屏整页布局也都在展示应用里拼好了，还没在正式项目里用过。
 
 ## 目录
 
@@ -209,7 +209,21 @@ pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOM
    ```
 
 3. 在全局 CSS 的最后引入 `ui-theme.css`，并把 `:root` 的 `font-size` 设为 16px。
-4. 换肤：另建一个 CSS，覆盖 `--ui-palette-brand-50` 到 `--ui-palette-brand-950`，写在主题之后。对比度要求见 workspace 的 `foundations/README.md`。
+4. 换肤：另建一个 CSS，覆盖 `--ui-palette-brand-50` 到 `--ui-palette-brand-950`，写在主题之后。黄、橙、浅绿这类亮的品牌色，按钮上的白字会看不清，还要再改四个：
+
+   ```css
+   :root {
+     --color-ui-brand-solid: var(--ui-palette-brand-400);
+     --color-ui-brand-solid-hover: var(--ui-palette-brand-300);
+     --color-ui-brand-solid-pressed: var(--ui-palette-brand-500);
+     --color-ui-brand-on-solid: var(--ui-palette-brand-950);
+   }
+   ```
+
+   写在 `:root` 里，不加 `@media`，浅色和深色都生效。改完按 workspace 的 `foundations/README.md` 的“换肤”核对对比度；品牌色接近红、橙时，再看一眼它和错误色、警告色分不分得清。
+
+   改了主题或换肤的 CSS，界面没有变化是正常的：Metro 不跟踪 `@import` 进来的文件。重启 Metro，或者把全局 CSS 随便改一处再存。更新组件库以后也一样。
+
 5. 项目有自己的 `Text`、`TextInput` 时，把装好的 `text.tsx` 改成转发，并保留 `allowFontScaling={false}`；有自己的震动封装时，`haptics.ts` 也可以改成转发。
 6. 用左滑操作 `SwipeAction` 的话，在 `GestureHandlerRootView` 里的最前面放一个 `<PressCanceller />`。没有它，iOS 上刚打开应用时左滑一行，松手会同时打开这一行：
 
@@ -277,6 +291,12 @@ git switch main && git merge ui-vendor
 ```
 
 两边改了同一处，git 会报冲突，不会悄悄丢掉。
+
+要把装过的全部更新一遍，还是在 `ui-vendor` 分支上，把上面的 `add` 换成下面这条。它按 `src/components/ui/` 里的文件名列出装过的，所以这个分支的这个目录里只能有组件库的文件：
+
+```bash
+npx shadcn@4.24.1 add @ui-mobile/theme $(ls src/components/ui | sed -E 's|^(.*)\.tsx?$|@ui-mobile/\1|') --overwrite
+```
 
 ### 试装没推送的改动
 
