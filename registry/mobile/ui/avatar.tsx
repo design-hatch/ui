@@ -24,8 +24,18 @@ function describe(label: string | undefined) {
     : ({ accessible: true, accessibilityRole: "image", accessibilityLabel: label } as const);
 }
 
+/**
+ * 没有图片时显示的一个字，一般是名字的第一个。
+ * “小林”“老陈”“阿月”这类称呼取第二个字，不然满屏都是“小”，分不清是谁
+ */
+function initialOf(name = "") {
+  const [first, second, ...rest] = Array.from(name.trim());
+  const nickname = second !== undefined && rest.length === 0 && /[小老阿]/.test(first ?? "");
+  return (nickname ? second : first)?.toUpperCase();
+}
+
 export type AvatarProps = {
-  /** 名字。没有图片时显示它的第一个字 */
+  /** 名字。没有图片时显示其中一个字，例如“张三”是“张”，“小林”是“林” */
   name?: string;
   image?: ImageSourcePropType;
   /** 名字和图片都没有时显示的图标，默认是人形 */
@@ -39,7 +49,7 @@ export type AvatarProps = {
   className?: string;
 };
 
-/** 头像 Avatar：有图片显示图片，没有就显示名字的第一个字，名字也没有就显示图标 */
+/** 头像 Avatar：有图片显示图片，没有就显示名字里的一个字，名字也没有就显示图标 */
 export function Avatar({
   name,
   image,
@@ -55,7 +65,7 @@ export function Avatar({
   const loaded = loadedKey === key;
   const iconColor = useColor("text-secondary");
   const dimension = SIZES[size];
-  const initial = Array.from(name?.trim() ?? "")[0]?.toUpperCase();
+  const initial = initialOf(name);
 
   return (
     <View {...describe(accessibilityLabel)} className={cx(dimension.box, className)}>
