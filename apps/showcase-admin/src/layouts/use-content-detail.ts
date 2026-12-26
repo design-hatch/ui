@@ -1,0 +1,78 @@
+import { useState } from "react";
+import type { UploadFile } from "@/components/ui/file-upload";
+import { wait } from "./attempt";
+import { changesOf, type Content } from "./content";
+import type { ContentRecord } from "./content-records";
+import type { Expense } from "./expense-table";
+
+export const VISIBILITIES = ["全公司", "本部门", "仅成员"] as const;
+export type Visibility = (typeof VISIBILITIES)[number];
+
+export type ContentDetail = {
+  content: Content;
+  /** 怎么来的，例如“手动创建” */
+  source: string;
+  visibility: Visibility;
+  expenses: readonly Expense[];
+  attachments: readonly UploadFile[];
+  /** 从新到旧 */
+  records: readonly ContentRecord[];
+};
+
+/** 一条内容的详情和能做的操作。改了什么都会在操作记录里多一条 */
+export function useContentDetail(
+  initial: ContentDetail,
+  { now, me, onRename }: { now: string; me: string; onRename?: (name: string) => void },
+) {
+  const [detail, setDetail] = useState(initial);
+  /** 写了一半的评论，切到别的标签再回来还在 */
+  const [draft, setDraft] = useState("");
+  const { content } = detail;
+
+  const change = (next: Partial<ContentDetail>, record: Partial<ContentRecord>) =>
+    setDetail((before) => ({
+      ...before,
+      ...next,
+      records: [
+        { id: `record-${before.records.length}`, name: me, action: "", time: now, ...record },
+        ...before.records,
+      ],
+    }));
+  const save = (next: Content) => {
+    const changes = changesOf(content, next);
+    if (next.name !== content.name) onRename?.(next.name);
+    if (changes.length > 0)
+      change(
+        { content: { ...next, updated: now } },
+        { action: `修改了 ${changes.length} 个字段`, changes },
+      );
+  };
+  return {
+    ...detail,
+    now,
+    save,
+    /** 启用和停用互换，返回换成了哪个 */
+    toggle: () => {
+      const status = content.status === "停用" ? "启用" : "停用";
+      save({ ...content, status });
+      return status;
+    },
+    setVisibility: (visibility: Visibility) =>
+      change(
+        { visibility },
+        {
+          action: "修改了 1 个字段",
+          changes: [{ field: "可见范围", from: detail.visibility, to: visibility }],
+        },
+      ),
+    draft,
+    setDraft,
+    comment: async (text: string) => {
+      await wait(600);
+      change({}, { action: "发表了评论", comment: text });
+      setDraft("");
+    },
+  };
+}
+
+export type ContentDetailModel = ReturnType<typeof useContentDetail>;
