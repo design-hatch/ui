@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "bar-chart",
+  "type": "registry:ui",
+  "title": "柱状图 BarChart",
+  "categories": [
+    "图表"
+  ],
+  "dependencies": [
+    "recharts@^3.11.3"
+  ],
+  "registryDependencies": [
+    "@ui-admin/bar-rows",
+    "@ui-admin/cartesian-chart"
+  ],
+  "files": [
+    {
+      "path": "ui/bar-chart.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport {\n  Bar,\n  BarChart as BaseBarChart,\n  DefaultZIndexes,\n  Rectangle,\n  useXAxisScale,\n  useYAxisScale,\n  ZIndexLayer,\n} from \"recharts\";\nimport { BarRows } from \"@/components/ui/bar-rows\";\nimport {\n  Axes,\n  type Cartesian,\n  CartesianFrame,\n  type CartesianProps,\n  Hover,\n  type PlotSeries,\n  plotProps,\n  useCartesian,\n} from \"@/components/ui/cartesian-chart\";\n\nexport type BarChartProps = CartesianProps & {\n  /** 两个以上的系列怎么放：grouped 并排，比较各个系列；stacked 叠起来，看合计 */\n  type?: \"grouped\" | \"stacked\";\n  /** 横着画。类别名长或超过 8 个时用，数据先从大到小排好再传进来 */\n  horizontal?: boolean;\n};\n\n/** 柱状图 BarChart：比较不同类别的大小，一律从 0 开始。两个以上的系列要配图例 */\nexport function BarChart({ type = \"grouped\", horizontal = false, ...props }: BarChartProps) {\n  const single = props.series.length === 1;\n  const stacked = type === \"stacked\" && !single;\n  const chart = useCartesian(props, { stacked, label: single });\n  if (horizontal) return <BarRows {...props} chart={chart} stacked={stacked} />;\n  return (\n    <CartesianFrame {...props} chart={chart}>\n      <BaseBarChart\n        {...plotProps(chart, props.label)}\n        barGap={2}\n        stackOffset={stacked ? \"sign\" : \"none\"}\n      >\n        <Axes chart={chart} />\n        <Hover chart={chart} bar />\n        {chart.plots.map((plot) => (\n          <Bar\n            key={plot.key}\n            name={plot.name}\n            dataKey={plot.field}\n            stackId={stacked ? \"all\" : undefined}\n            // 类别多、放不下时，Recharts 会自己收窄\n            barSize={single || stacked ? 24 : 20}\n            fill={plot.color}\n            // 后台里数据常常刷新，不做入场动画，直接换\n            isAnimationActive={false}\n            shape={({ x, y, width, height, index }) => (\n              <Column\n                {...{ x, y, width, height }}\n                fill={plot.color}\n                {...(stacked ? stackEnds(chart, plot, index) : { base: true, end: true })}\n              />\n            )}\n          />\n        ))}\n        {single && <MaxLabel chart={chart} />}\n      </BaseBarChart>\n    </CartesianFrame>\n  );\n}\n\n/** 这一块在一叠里的位置：是不是挨着 0，是不是最外面。正的往上叠，负的往下叠，分开看 */\nexport function stackEnds({ plots, rows }: Cartesian, { field }: PlotSeries, index: number) {\n  const row = rows[index];\n  const sign = Math.sign(row?.[field] ?? 0);\n  const same = plots.filter((plot) => Math.sign(row?.[plot.field] ?? 0) === sign);\n  return { base: same[0]?.field === field, end: same.at(-1)?.field === field };\n}\n\n/** 一根柱。负数的高也是负的，圆角在离 0 远的那一头 */\nfunction Column({\n  x,\n  y,\n  width,\n  height,\n  fill,\n  base,\n  end,\n}: {\n  x: number;\n  y: number;\n  width: number;\n  height: number;\n  fill: string;\n  base: boolean;\n  end: boolean;\n}) {\n  // 叠着的两块之间空出 2，太矮的不留，免得看不见\n  const gap = base || Math.abs(height) <= 3 ? 0 : Math.sign(height) * 2;\n  return (\n    <Rectangle\n      x={x}\n      y={y}\n      width={width}\n      height={height - gap}\n      radius={end ? [4, 4, 0, 0] : 0}\n      fill={fill}\n    />\n  );\n}\n\n/** 只有一个系列时，在最高的一根上写数值 */\nfunction MaxLabel({ chart: { plots, rows, formatValue } }: { chart: Cartesian }) {\n  const x = useXAxisScale();\n  const y = useYAxisScale();\n  const field = plots[0]?.field ?? \"\";\n  const max = Math.max(...rows.map((row) => row[field] ?? 0));\n  if (!(max > 0) || !x || !y) return null;\n  const index = rows.findIndex((row) => row[field] === max);\n  return (\n    <ZIndexLayer zIndex={DefaultZIndexes.label}>\n      <text\n        x={x(index, { position: \"middle\" })}\n        y={(y(max) ?? 0) - 11}\n        textAnchor=\"middle\"\n        dominantBaseline=\"central\"\n        className=\"pointer-events-none fill-ui-text-primary font-ui-number text-ui-xs font-semibold\"\n      >\n        {formatValue(max)}\n      </text>\n    </ZIndexLayer>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

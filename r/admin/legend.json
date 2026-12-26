@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "legend",
+  "type": "registry:ui",
+  "title": "图例 Legend",
+  "categories": [
+    "图表"
+  ],
+  "registryDependencies": [
+    "@ui-admin/chart-parts",
+    "@ui-admin/lib"
+  ],
+  "files": [
+    {
+      "path": "ui/legend.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { type ChartSeries, Swatch, seriesColors } from \"@/components/ui/chart-parts\";\nimport { cx, focusOuter } from \"@/components/ui/lib\";\n\nexport type LegendProps = {\n  /** 和图表传同一份 series，颜色才对得上 */\n  items: readonly (ChartSeries & {\n    /** 写在右边的数值，例如 36%。只有竖着排时显示 */\n    value?: string;\n  })[];\n  /** vertical 竖着排，能带数值 */\n  type?: \"horizontal\" | \"vertical\";\n  /** 隐藏了哪几个系列，写它们的 key。和图表的 hidden 用同一个 */\n  hidden?: readonly string[];\n  /** 传了才能点。点一下隐藏或显示，至少留一个 */\n  onHiddenChange?: (hidden: string[]) => void;\n  /** 读屏念的名称 */\n  label?: string;\n  className?: string;\n};\n\n/** 图例 Legend：两个以上的系列必须有。放在卡片的标题行里 */\nexport function Legend({\n  items,\n  type = \"horizontal\",\n  hidden = [],\n  onHiddenChange,\n  label = \"图例\",\n  className,\n}: LegendProps) {\n  const vertical = type === \"vertical\";\n  const colors = seriesColors(items);\n  const shown = items.filter(({ key }) => !hidden.includes(key));\n  return (\n    <ul\n      aria-label={label}\n      className={cx(\n        \"flex min-w-0 text-ui-xs\",\n        vertical ? \"w-44 flex-col gap-2\" : \"flex-wrap items-center gap-x-4 gap-y-1\",\n        className,\n      )}\n    >\n      {items.map(({ key, name, value }, index) => {\n        const off = hidden.includes(key);\n        const row = cx(\n          \"flex max-w-full min-w-0 items-center gap-2\",\n          vertical && \"w-full\",\n          // 只淡化里面的，焦点描边不跟着变淡\n          off && \"*:opacity-40\",\n        );\n        const content = (\n          <>\n            <span className=\"flex min-w-0 flex-1 items-center gap-1.5 transition-opacity duration-ui-fast\">\n              <Swatch color={colors[index]} />\n              <span className=\"truncate text-ui-text-secondary\">{name}</span>\n            </span>\n            {vertical && value !== undefined && (\n              <span className=\"shrink-0 font-ui-number font-medium text-ui-text-primary transition-opacity duration-ui-fast\">\n                {value}\n              </span>\n            )}\n          </>\n        );\n        // 最后一个显示着的不能再藏，不然图是空的\n        const locked = !off && shown.length <= 1;\n        return (\n          <li key={key} className=\"flex min-w-0\">\n            {onHiddenChange ? (\n              <button\n                type=\"button\"\n                aria-label={`显示${name}${vertical && value !== undefined ? `，${value}` : \"\"}`}\n                aria-pressed={!off}\n                aria-disabled={locked || undefined}\n                onClick={() => {\n                  if (off) onHiddenChange(hidden.filter((item) => item !== key));\n                  else if (!locked) onHiddenChange([...hidden, key]);\n                }}\n                className={cx(\n                  row,\n                  // 点按的范围往外扩一点\n                  \"relative rounded-ui-xs text-left after:absolute after:-inset-1 focus-visible:outline-offset-2\",\n                  focusOuter,\n                )}\n              >\n                {content}\n              </button>\n            ) : (\n              <span className={row}>{content}</span>\n            )}\n          </li>\n        );\n      })}\n    </ul>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}
