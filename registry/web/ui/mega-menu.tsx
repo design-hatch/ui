@@ -64,7 +64,7 @@ export function MegaMenu({ content }: { content: MegaMenuContent }) {
       </div>
       {feature && (
         <div className="group/card relative flex w-80 shrink-0 flex-col gap-4 rounded-ui-2xl bg-ui-bg-page p-4">
-          <div className="h-32 overflow-hidden rounded-ui-lg bg-ui-bg-sunken *:size-full *:object-cover">
+          <div className="relative h-32 overflow-hidden rounded-ui-lg bg-ui-bg-sunken *:size-full *:object-cover">
             {feature.image}
           </div>
           <div className="flex flex-col gap-0.5">

@@ -25,7 +25,7 @@ export function LogoWall({ description, logos }: LogoWallProps) {
         {logos.map(({ name, image, icon }) => (
           <li
             key={name}
-            className="flex h-12 min-w-0 items-center justify-center gap-2 text-ui-xl font-bold text-ui-text-tertiary"
+            className="relative flex h-12 min-w-0 items-center justify-center gap-2 text-ui-xl font-bold text-ui-text-tertiary"
           >
             {image ?? (
               <>

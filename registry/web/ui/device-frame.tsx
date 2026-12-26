@@ -28,7 +28,7 @@ export function DeviceFrame({
           className,
         )}
       >
-        <div className="size-full overflow-hidden rounded-[36px]">{children}</div>
+        <div className="relative size-full overflow-hidden rounded-[36px]">{children}</div>
       </div>
     );
   return (
@@ -51,7 +51,7 @@ export function DeviceFrame({
         {/* 和左边的三个圆点一样宽，地址才在正中 */}
         <span className="w-11.5 shrink-0" />
       </div>
-      <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
+      <div className="relative min-h-0 flex-1 overflow-hidden">{children}</div>
     </div>
   );
 }

@@ -8,7 +8,10 @@ export type TeamMemberProps = {
 } & (
   | {
       variant?: "photo";
-      /** 写好的照片，例如 <img src="…" alt="" />，会裁成方形铺满。姓名写在下面，alt 留空就好 */
+      /**
+       * 写好的照片，例如 <img src="…" alt="" />，会裁成方形铺满。姓名写在下面，alt 留空就好。
+       * 照片可能加载失败时包一层 <Image ratio="fill">，加载中有占位，失败了会写明，不露出裂图
+       */
       image: ReactNode;
     }
   | {
@@ -40,7 +43,7 @@ export function TeamMember(props: TeamMemberProps) {
     );
   return (
     <figure className="flex min-w-0 flex-col gap-4">
-      <div className="aspect-square overflow-hidden rounded-ui-3xl bg-ui-bg-sunken *:size-full *:object-cover">
+      <div className="relative aspect-square overflow-hidden rounded-ui-3xl bg-ui-bg-sunken *:size-full *:object-cover">
         {props.image}
       </div>
       {text}

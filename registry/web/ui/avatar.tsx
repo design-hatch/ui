@@ -25,6 +25,11 @@ export type AvatarProps = {
   labelled?: boolean;
 };
 
+const letters = new Intl.Segmenter("zh", { granularity: "grapheme" });
+
+/** 看到的第一个字。旗帜、组合的表情由几个字符拼成，不拆开 */
+const firstLetter = (name: string) => letters.segment(name.trim()).containing(0)?.segment;
+
 /** 头像 Avatar：优先用图片，图片没加载出来时换成姓名的第一个字 */
 export function Avatar({
   name,
@@ -53,7 +58,7 @@ export function Avatar({
       >
         {src && <BaseAvatar.Image src={src} alt="" className="size-full object-cover" />}
         <BaseAvatar.Fallback className="inline-flex">
-          {icon ? <IconSlot size={look.icon}>{icon}</IconSlot> : Array.from(name)[0]}
+          {icon ? <IconSlot size={look.icon}>{icon}</IconSlot> : firstLetter(name)}
         </BaseAvatar.Fallback>
       </BaseAvatar.Root>
       {online && (

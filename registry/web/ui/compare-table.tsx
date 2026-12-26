@@ -6,6 +6,7 @@ import { FoundPanel } from "@/components/ui/found-panel";
 import { cx } from "@/components/ui/lib";
 import { type PlanAction, PlanButton } from "@/components/ui/plan-action";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { SideScroller } from "@/components/ui/side-scroller";
 
 export type ComparePlan = {
   /** 方案的代号，values 里用它对应 */
@@ -63,8 +64,8 @@ function FullTable({ label, plans, groups }: Required<CompareTableProps>) {
   const lastRow = groups.at(-1)?.rows.at(-1);
   return (
     <div className="w-full rounded-ui-3xl bg-ui-bg-surface p-8 shadow-ui-sm max-ui-tablet:hidden">
-      {/* 方案多、按钮的字长时放不下，在里面横向滑动，不撑宽页面 */}
-      <div className="relative -m-1 overflow-x-auto overscroll-x-contain p-1">
+      {/* 每一列都留了最小的宽度，方案多、按钮的字长时放不下，在里面横向滑动。多出来的 1 给按钮的焦点描边 */}
+      <SideScroller label={label} className="-m-1 rounded-ui-md p-1">
         <table className="w-full border-separate border-spacing-0 text-ui-lg wrap-anywhere text-ui-text-primary">
           <caption className="sr-only">{label}</caption>
           <colgroup>
@@ -75,7 +76,7 @@ function FullTable({ label, plans, groups }: Required<CompareTableProps>) {
           <thead>
             {/* 名称、价格、按钮各占一行：读屏走到每一格都会念列的标题，不能连价格和按钮一起念 */}
             <tr>
-              <th scope="col">
+              <th scope="col" className="min-w-36">
                 <span className="sr-only">项目</span>
               </th>
               {plans.map((plan) => (
@@ -83,7 +84,7 @@ function FullTable({ label, plans, groups }: Required<CompareTableProps>) {
                   key={plan.value}
                   scope="col"
                   className={cx(
-                    "px-4 pt-5 text-ui-xl leading-ui-snug font-bold",
+                    "min-w-30 px-4 pt-5 text-ui-xl leading-ui-snug font-bold",
                     !prices && !actions && "pb-5",
                     plan.featured && "rounded-t-ui-xl bg-ui-brand-subtle",
                   )}
@@ -121,7 +122,15 @@ function FullTable({ label, plans, groups }: Required<CompareTableProps>) {
                     key={value}
                     className={cx("px-4 pt-3 pb-5 text-center", featured && "bg-ui-brand-subtle")}
                   >
-                    {action && <PlanButton {...action} featured={featured} size="md" />}
+                    {action && (
+                      // 列跟着按钮变宽，字不换行；长过 212 的才换，桌面上四档都放得下
+                      <PlanButton
+                        {...action}
+                        featured={featured}
+                        size="md"
+                        className="w-max max-w-53"
+                      />
+                    )}
                   </td>
                 ))}
               </tr>
@@ -161,7 +170,7 @@ function FullTable({ label, plans, groups }: Required<CompareTableProps>) {
             </tbody>
           ))}
         </table>
-      </div>
+      </SideScroller>
     </div>
   );
 }

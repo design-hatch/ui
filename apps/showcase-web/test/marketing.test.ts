@@ -4,6 +4,7 @@ import { after, before, test } from "node:test";
 import { type ComponentType, createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { createServer, type ViteDevServer } from "vite";
+import { watchEnd } from "../../../registry/web/ui/countdown-end.ts";
 
 let vite: ViteDevServer;
 before(async () => {
@@ -57,6 +58,23 @@ test("倒计时：打开时已经过了，直接显示结束说明；截止时�
 test("倒计时：念结束说明的区域一直在页面里", async () => {
   for (const seconds of [90, 0])
     assert.equal(count(await countdown({ now: earlier(seconds) }), 'role="status"'), 1);
+});
+
+test("倒计时：之前在倒数就执行 onEnd，换成已经过去的时间也算，打开时已经结束的不算", () => {
+  const counted = watchEnd();
+  assert.deepEqual([counted(100, 2), counted(100, 1), counted(100, 0)], [false, false, true]);
+  const moved = watchEnd();
+  assert.deepEqual([moved(100, 60), moved(5, 0)], [false, true]);
+  const late = watchEnd();
+  assert.deepEqual([late(100, 0), late(100, 0)], [false, false]);
+});
+
+test("倒计时：同一个截止时间只执行一次，换了新的再算", () => {
+  const reached = watchEnd();
+  assert.deepEqual([reached(100, 1), reached(100, 0)], [false, true]);
+  // 到点后又校准出还剩一秒
+  assert.deepEqual([reached(100, 1), reached(100, 0)], [false, false]);
+  assert.deepEqual([reached(200, 1), reached(200, 0)], [false, true]);
 });
 
 const plans = [
@@ -165,6 +183,54 @@ test("价格卡：只有推荐的一档有标签", async () => {
   assert.ok((await card({ level: 2 })).includes("<h2"));
 });
 
+test("价格卡：按不能断开的最长一段算字号，不换行的空格不算断开", async () => {
+  const ems = async (price: unknown) =>
+    Number(/--ui-price-ems:([\d.]+)/.exec(await card({ price }))?.[1]).toFixed(2);
+  // 逗号和不换行的空格算 0.3，其余算 0.7
+  assert.equal(await ems("¥1,280,000"), "6.20");
+  assert.equal(await ems("1\u202f280\u202f000\u00a0€"), "6.50");
+  assert.equal(await ems("¥36 / 人"), "2.10");
+  assert.equal(await ems([createElement("s", { key: 1 }, "¥45"), " ", 36]), "2.10");
+  assert.equal(await ems(null), "1.00");
+});
+
+test("下载按钮：站内的页面走路由，写了 download 的文件和外站用普通链接", async () => {
+  const { LinkProvider } = await vite.ssrLoadModule("@/components/ui/nav-link");
+  const { DownloadButton } = await vite.ssrLoadModule("@/components/ui/download-button");
+  const routed = (props: object) => {
+    const button = createElement(DownloadButton, {
+      icon: createElement("svg"),
+      platform: "Mac",
+      href: "/files/app.dmg",
+      ...props,
+    });
+    const component = (rest: object) => createElement("a", { ...rest, "data-router": "" });
+    return renderToString(createElement(LinkProvider, { component }, button)).includes(
+      "data-router",
+    );
+  };
+  for (const props of [{}, { download: false }, { download: undefined }])
+    assert.ok(routed(props), JSON.stringify(props));
+  for (const props of [{ download: true }, { download: "" }, { download: "a.dmg" }])
+    assert.ok(!routed(props), JSON.stringify(props));
+  assert.ok(!routed({ external: true }) && !routed({ href: "#top" }));
+});
+
+test("头像：取看到的第一个字，跳过前面的空格，旗帜和组合的表情不拆开", async () => {
+  const letter = async (name: string) => words(await render("avatar", "Avatar", { name }));
+  for (const [name, want] of [
+    ["林晓", "林"],
+    ["  林晓", "林"],
+    ["🇨🇳 队", "🇨🇳"],
+    ["👩‍💻 小组", "👩‍💻"],
+    ["e\u0301cole", "e\u0301"],
+    ["𠮷野", "𠮷"],
+    ["  ", ""],
+    ["", ""],
+  ] as const)
+    assert.equal(await letter(name), want, JSON.stringify(name));
+});
+
 test("下载按钮、团队成员：读屏听得出是下载，姓名用第一个字当头像", async () => {
   const button = await render("download-button", "DownloadButton", {
     icon: createElement("svg"),
@@ -173,5 +239,5 @@ test("下载按钮、团队成员：读屏听得出是下载，姓名用第一�
   });
   assert.equal(words(button), "下载 Windows");
   const member = { name: "林晓", role: "产品设计", variant: "avatar" };
-  assert.ok(words(await render("team-member", "TeamMember", member)).endsWith("林晓产品设计"));
+  assert.equal(words(await render("team-member", "TeamMember", member)), "林林晓产品设计");
 });
