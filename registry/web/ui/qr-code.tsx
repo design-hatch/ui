@@ -18,8 +18,9 @@ export type QrCodeProps = {
   /** 下面的说明，跟着 state 一起换：能扫时写扫了做什么，过期时写为什么过期。加载中固定是“正在生成” */
   description?: ReactNode;
   /**
-   * 点了“刷新”：去取新的，取到后换掉 image 和 state。返回 Promise 时，完成前显示加载中，不会再执行一次。
-   * 没取到这类预料中的失败返回 false，会提示再试。抛出错误时也能再试，但会当成程序出错上报
+   * 点了“刷新”：去取新的，取到后换掉 image，把 state 写成 ready。
+   * 返回 Promise 时，完成前自动显示加载中，不会再执行一次，不用自己把 state 写成 loading。
+   * 没取到这类预料中的失败返回 false，会提示再试。抛出错误时也会提示，另外当成程序出错上报
    */
   onRefresh?: () => void | boolean | Promise<void | boolean>;
   /** 只用来排布。手机上不用二维码，写 max-ui-tablet:hidden，换成按钮 */
@@ -56,23 +57,24 @@ export function QrCode({
   const refresh = async () => {
     if (busy.current) return;
     const mine = round.current;
-    let result = onRefresh?.();
-    if (result instanceof Promise) {
-      busy.current = true;
-      setRefreshing(true);
-      setFailed(false);
-      let done = false;
-      try {
+    let done = false;
+    // 没有 catch：抛出的错误照样往外报
+    try {
+      let result = onRefresh?.();
+      if (result instanceof Promise) {
+        busy.current = true;
+        setRefreshing(true);
+        setFailed(false);
         result = await result;
-        done = result !== false;
-      } finally {
-        if (mine === round.current) {
-          busy.current = false;
-          setRefreshing(false);
-          setFailed(!done);
-        }
       }
-    } else setFailed(result === false);
+      done = result !== false;
+    } finally {
+      if (mine === round.current) {
+        busy.current = false;
+        setRefreshing(false);
+        setFailed(!done);
+      }
+    }
   };
 
   const loading = expired ? refreshing : state === "loading" || !image;
@@ -103,7 +105,7 @@ export function QrCode({
               {onRefresh && <RefreshButton home={box} onClick={() => void refresh()} />}
             </>
           ) : (
-            <div className="size-full *:size-full *:object-contain">{image}</div>
+            <div className="relative size-full *:size-full *:object-contain">{image}</div>
           )}
         </div>
       </div>
