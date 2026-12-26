@@ -4,8 +4,8 @@ import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import { ChartTooltip, type ChartTooltipProps } from "@/components/ui/chart-tooltip";
 import { popMotion } from "@/components/ui/transitions";
 
-/** 图里的一个位置 */
-type Anchor = Element | { getBoundingClientRect: () => DOMRect };
+/** 图里的一个位置。不是元素时用 contextElement 写明在哪个元素里，外面滚动时提示框才会跟着走 */
+type Anchor = Element | { getBoundingClientRect: () => DOMRect; contextElement: Element };
 
 /**
  * 用 HTML 画的图和环形图的提示框，贴着 anchor。浮在最上面一层，不会被卡片裁掉，也不会撑出滚动条；

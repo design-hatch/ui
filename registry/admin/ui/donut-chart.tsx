@@ -18,6 +18,7 @@ import {
   formatNumber,
   formatPercent,
   sliceValue,
+  tidy,
 } from "@/components/ui/chart-scale";
 import { ChartTip } from "@/components/ui/chart-tip";
 import { cx } from "@/components/ui/lib";
@@ -88,14 +89,15 @@ function Donut({
       ? []
       : [
           {
-            key: "其他",
+            // 不用“其他”，数据里可能正好有一项叫这个
+            key: "__other",
             name: data.find(({ other }) => other)?.name ?? "其他",
             value: rest,
             fill: OTHER_COLOR,
           },
         ]),
   ];
-  const total = slices.reduce((sum, { value }) => sum + value, 0);
+  const total = tidy(slices.reduce((sum, { value }) => sum + value, 0));
   const percent = (value: number) => formatPercent(value, total) ?? "0%";
   const { active, setActive, box, plot } = useActiveMark(slices.length);
   const slice = active === null ? undefined : slices[active];
@@ -202,6 +204,7 @@ function placeOf(box: HTMLElement, values: readonly number[], index: number) {
   return {
     side: Math.cos(angle) < 0 ? ("bottom" as const) : ("top" as const),
     anchor: {
+      contextElement: box,
       getBoundingClientRect: () => {
         const { left, top } = box.getBoundingClientRect();
         return new DOMRect(
@@ -230,7 +233,9 @@ const DonutSkeleton = ({ label }: { label: string }) => (
 const RING = { cx: 72, cy: 72, r: 64.8, strokeWidth: 14.4, pathLength: 100 };
 
 function Ring({ value, caption, label, loading, className }: RingDonut) {
-  const now = Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
+  const now = Number.isFinite(value) ? Math.max(0, value) : 0;
+  // 差一点到顶的不写成 100%，和旁边列出来的百分比一样
+  const text = formatPercent(now, 100);
   if (loading)
     return (
       <SkeletonGroup label={`正在加载${label}`} className={cx("size-40 p-2", className)}>
@@ -240,7 +245,7 @@ function Ring({ value, caption, label, loading, className }: RingDonut) {
   return (
     <div
       role="img"
-      aria-label={`${label}，${now}%`}
+      aria-label={`${label}，${text}`}
       className={cx(
         "relative flex size-40 shrink-0 flex-col items-center justify-center",
         className,
@@ -257,7 +262,7 @@ function Ring({ value, caption, label, loading, className }: RingDonut) {
           />
         )}
       </svg>
-      <span className="font-ui-number text-ui-3xl font-semibold text-ui-text-primary">{now}%</span>
+      <span className="font-ui-number text-ui-3xl font-semibold text-ui-text-primary">{text}</span>
       {caption && (
         <span className="max-w-24 truncate text-ui-xs text-ui-text-secondary">{caption}</span>
       )}

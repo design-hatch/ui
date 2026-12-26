@@ -25,10 +25,11 @@ export type PickFiles = {
 type PickerOptions = FileRules &
   PickFiles & {
     noun?: Noun;
-    /** 还能放几个。只能选一个的传 1 */
+    /** 还能放几个 */
     room?: number;
-    /** 超出个数时说的话 */
+    /** 放满了说的话 */
     full?: string;
+    /** 一次能不能选几个。拖进来和粘贴的也照它检查 */
     multiple?: boolean;
     disabled: boolean;
     /** 暂时不收，例如正在上传。和禁用不同：输入框不停用，键盘焦点留得住 */
@@ -48,13 +49,22 @@ const foldersOf = ({ dataTransfer }: DragEvent) =>
 
 export function useFilePicker(options: PickerOptions) {
   const { accept, multiple = false, disabled, busy = false, onSelect, onReject } = options;
+  const { noun = "文件", room = Infinity } = options;
   const closed = disabled || busy;
   const [over, setOver] = useState(false);
   const [problem, setProblem] = useState<string>();
 
   function take(files: readonly File[], folders?: ReadonlySet<string>) {
     if (closed || files.length === 0) return;
-    const { accepted, rejected } = checkFiles(files, { ...options, folders });
+    const { accepted, rejected } = checkFiles(files, {
+      ...options,
+      folders,
+      ...(!multiple &&
+        room > 0 && {
+          room: 1,
+          full: noun === "图片" ? "一次只能选一张图片" : "一次只能选一个文件",
+        }),
+    });
     setProblem(explainRejected(rejected, files.length));
     if (accepted.length > 0) onSelect(accepted);
     if (rejected.length > 0) onReject?.(rejected);
@@ -102,6 +112,9 @@ type FileInputProps = {
   input: ReturnType<typeof useFilePicker>["input"];
   /** 读屏念的名称。放在表单项里时念表单项的标签 */
   label: string;
+  invalid: boolean;
+  /** 错误文字的 id。放在表单项里时由表单项关联，不用传 */
+  describedBy?: string;
 };
 
 /**
@@ -111,10 +124,14 @@ type FileInputProps = {
 export const FileInput = ({
   input: { accept, multiple, disabled, busy, take },
   label,
+  invalid,
+  describedBy,
 }: FileInputProps) => (
   <Field.Control
     disabled={disabled}
     aria-label={label}
+    aria-invalid={invalid || undefined}
+    {...(describedBy && { "aria-describedby": describedBy })}
     aria-disabled={busy || undefined}
     onClick={(event) => busy && event.preventDefault()}
     onChange={(event) => {

@@ -3,12 +3,14 @@ import { test } from "node:test";
 import {
   foldSlices,
   formatCompact,
+  formatNumber,
   formatPercent,
   levelOf,
   niceTicks,
   numberOf,
   sliceValue,
   spreadLabels,
+  tidy,
   visibleTicks,
 } from "../registry/admin/ui/chart-scale.ts";
 
@@ -50,6 +52,18 @@ test("没有数、全是 0、都很小时也有刻度，整数的不出小数", 
 test("上面要写数值时，最大的数不顶到头", () => {
   const ticks = niceTicks([12000], 0.08);
   assert.ok(ticks.at(-1)! >= 12000 * 1.08);
+});
+
+test("不到 1 的数不会写成 0，刻度也不会写重", () => {
+  assert.equal(formatNumber(9860.456), "9,860.46");
+  assert.equal(formatNumber(0.0031), "0.0031");
+  assert.equal(formatNumber(0), "0");
+  assert.equal(formatNumber(tidy(0.1 + 0.2)), "0.3");
+  for (const max of [0.1, 0.02, 0.0031, -0.5]) {
+    const texts = niceTicks([max]).map(formatCompact);
+    assert.equal(new Set(texts).size, texts.length, `${max}：${texts}`);
+  }
+  assert.deepEqual(niceTicks([0.1]).map(formatCompact), ["0", "0.025", "0.05", "0.075", "0.1"]);
 });
 
 test("占比不出 NaN，很小的不写成 0%，差一点的不写成 100%", () => {

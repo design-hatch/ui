@@ -63,6 +63,11 @@ test("只选一个时直接说原因，选了几个时说清是哪个", () => {
   assert.equal(explainRejected(rejected, 3), "2 个没有加上：只支持 csv，请换一个文件");
 });
 
+test("按类型写的格式也写成常见的名字", () => {
+  const sheet = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  assert.equal(describeRules({ accept: `${sheet},text/csv` }), "支持 XLSX、CSV");
+});
+
 test("限制和大小写成人看的话", () => {
   assert.equal(
     describeRules({ accept: "image/jpeg,image/png", maxMB: 5 }, "单张"),

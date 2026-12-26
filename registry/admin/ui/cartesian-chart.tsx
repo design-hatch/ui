@@ -63,6 +63,7 @@ export type PlotSeries = {
   color: string;
   /** Recharts 里的键 */
   field: string;
+  hidden: boolean;
 };
 
 /** 上下左右各留多少，照设计稿：右 8，上 10，下面放横轴文字 */
@@ -94,14 +95,14 @@ export function useCartesian(
   } = {},
 ) {
   const colors = seriesColors(series);
-  const plots = series
-    .map(({ key, name }, index): PlotSeries => ({
-      key,
-      name,
-      color: colors[index] ?? "",
-      field: `v${index}`,
-    }))
-    .filter(({ key }) => !hidden.includes(key));
+  const allPlots = series.map(({ key, name }, index): PlotSeries => ({
+    key,
+    name,
+    color: colors[index] ?? "",
+    field: `v${index}`,
+    hidden: hidden.includes(key),
+  }));
+  const plots = allPlots.filter((plot) => !plot.hidden);
   const rows = data.map((item, index) => {
     const row: Row = { index };
     for (const { key, field } of plots) row[field] = numberOf(item, key);
@@ -123,7 +124,13 @@ export function useCartesian(
   const xs = data.map((item) => (item as Record<string, unknown>)[xKey] as ChartX);
   const left = Math.max(44, ...ticks.map((tick) => textWidth(formatTick(tick)) + AXIS_GAP));
   return {
+    /** 现在显示的系列 */
     plots,
+    /**
+     * 连隐藏的一起。画的时候用它，隐藏的写 hide：Recharts 按加进来的先后排，
+     * 拿掉再放回来会排到最后，柱子换了位置，叠着的换了上下
+     */
+    allPlots,
     rows,
     ticks,
     height,

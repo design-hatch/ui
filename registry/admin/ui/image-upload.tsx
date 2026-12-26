@@ -137,7 +137,7 @@ export function ImageUpload({
           >
             <Plus size={20} />
             <span aria-hidden>上传图片</span>
-            <FileInput input={picker.input} label="上传图片" />
+            <FileInput input={picker.input} label="上传图片" invalid={invalid} />
           </li>
         )}
       </ul>

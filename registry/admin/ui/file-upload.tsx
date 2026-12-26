@@ -126,7 +126,7 @@ export function FileUpload({
         >
           <Upload size={16} className="shrink-0" />
           <span aria-hidden>{label}</span>
-          <FileInput input={picker.input} label={label} />
+          <FileInput input={picker.input} label={label} invalid={invalid} />
         </span>
         {picker.problem ? (
           <p role="alert" className="min-w-0 text-ui-xs text-ui-error-text">

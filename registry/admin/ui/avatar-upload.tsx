@@ -46,8 +46,6 @@ export function AvatarUpload({
     accept,
     maxMB,
     noun: "图片",
-    room: 1,
-    full: "一次只能选一张图片",
     disabled,
     busy: uploading,
     onSelect: ([next]) => next && onSelect(next),
@@ -111,6 +109,7 @@ export function AvatarUpload({
         <FileInput
           input={picker.input}
           label={uploading ? "正在上传头像" : shown ? "更换头像" : "上传头像"}
+          invalid={invalid}
         />
       </div>
       {picker.problem && (

@@ -31,14 +31,15 @@ export type LineChartProps = CartesianProps;
  */
 export function LineChart(props: LineChartProps) {
   const chart = useCartesian(props, { label: true });
-  const { plots, rows } = chart;
+  const { allPlots, rows } = chart;
   return (
     <CartesianFrame {...props} chart={chart}>
       <BaseLineChart {...plotProps(chart, props.label)}>
         <Axes chart={chart} />
-        {plots.map(({ key, name, field, color }) => (
+        {allPlots.map(({ key, name, field, color, hidden }) => (
           <Line
             key={key}
+            hide={hidden}
             name={name}
             dataKey={field}
             type="linear"

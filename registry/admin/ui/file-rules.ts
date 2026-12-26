@@ -57,6 +57,18 @@ const KINDS: Record<string, string> = {
   "text/*": "文本",
   "image/jpeg": "JPG",
   "image/svg+xml": "SVG",
+  "image/x-icon": "ICO",
+  "image/vnd.microsoft.icon": "ICO",
+  "audio/mpeg": "MP3",
+  "video/quicktime": "MOV",
+  "text/plain": "TXT",
+  "application/x-zip-compressed": "ZIP",
+  "application/msword": "DOC",
+  "application/vnd.ms-excel": "XLS",
+  "application/vnd.ms-powerpoint": "PPT",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "DOCX",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "XLSX",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": "PPTX",
 };
 
 /** 格式的名字：.xlsx 写成 xlsx，image/png 写成 PNG */

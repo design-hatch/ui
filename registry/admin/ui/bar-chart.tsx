@@ -5,6 +5,7 @@ import {
   BarChart as BaseBarChart,
   DefaultZIndexes,
   Rectangle,
+  usePlotArea,
   useXAxisScale,
   useYAxisScale,
   ZIndexLayer,
@@ -20,6 +21,7 @@ import {
   plotProps,
   useCartesian,
 } from "@/components/ui/cartesian-chart";
+import { textWidth } from "@/components/ui/chart-scale";
 
 export type BarChartProps = CartesianProps & {
   /** 两个以上的系列怎么放：grouped 并排，比较各个系列；stacked 叠起来，看合计 */
@@ -43,9 +45,10 @@ export function BarChart({ type = "grouped", horizontal = false, ...props }: Bar
       >
         <Axes chart={chart} />
         <Hover chart={chart} bar />
-        {chart.plots.map((plot) => (
+        {chart.allPlots.map((plot) => (
           <Bar
             key={plot.key}
+            hide={plot.hidden}
             name={plot.name}
             dataKey={plot.field}
             stackId={stacked ? "all" : undefined}
@@ -110,23 +113,29 @@ function Column({
 }
 
 /** 只有一个系列时，在最高的一根上写数值 */
-function MaxLabel({ chart: { plots, rows, formatValue } }: { chart: Cartesian }) {
+function MaxLabel({ chart: { plots, rows, formatValue, margin } }: { chart: Cartesian }) {
+  const area = usePlotArea();
   const x = useXAxisScale();
   const y = useYAxisScale();
   const field = plots[0]?.field ?? "";
   const max = Math.max(...rows.map((row) => row[field] ?? 0));
-  if (!(max > 0) || !x || !y) return null;
+  if (!(max > 0) || !area || !x || !y) return null;
   const index = rows.findIndex((row) => row[field] === max);
+  const text = formatValue(max);
   return (
     <ZIndexLayer zIndex={DefaultZIndexes.label}>
       <text
-        x={x(index, { position: "middle" })}
+        // 最高的在最右边、数又很长时，往左收，不超出图的边
+        x={Math.min(
+          x(index, { position: "middle" }) ?? 0,
+          area.x + area.width + margin.right - textWidth(text) / 2,
+        )}
         y={(y(max) ?? 0) - 11}
         textAnchor="middle"
         dominantBaseline="central"
         className="pointer-events-none fill-ui-text-primary font-ui-number text-ui-xs font-semibold"
       >
-        {formatValue(max)}
+        {text}
       </text>
     </ZIndexLayer>
   );

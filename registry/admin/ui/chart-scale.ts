@@ -1,11 +1,14 @@
 const plain = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 // 图表里不依赖界面的计算。这个文件不引用别的部件，测试才能直接加载
 const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 });
+// 不到 1 的留两位有效数字，不然 0.0031 会写成 0，0.025 会写成 0.03
+const small = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 2 });
 
 /** 9860 → 9,860 */
-export const formatNumber = (value: number) => plain.format(value);
+export const formatNumber = (value: number) => (Math.abs(value) < 1 ? small : plain).format(value);
 /** 9000 → 9K，纵轴的刻度用 */
-export const formatCompact = (value: number) => compact.format(value);
+export const formatCompact = (value: number) =>
+  (Math.abs(value) < 1 ? small : compact).format(value);
 
 /** 一个数，或者没有。接口给的 null、NaN 都当成没有 */
 export function numberOf(row: object, key: string): number | null {
@@ -58,7 +61,8 @@ export function niceTicks(values: readonly number[], headroom = 0): number[] {
   return Array.from({ length: count + 1 }, (_, index) => tidy((from + index) * step));
 }
 
-const tidy = (value: number) => Number(value.toPrecision(12)) || 0;
+/** 抹掉小数相加多出来的零头，0.30000000000000004 → 0.3 */
+export const tidy = (value: number) => Number(value.toPrecision(12)) || 0;
 
 /** 估一行 12 号字有多宽：汉字 12，其他最多 8。画之前就要知道，来不及量 */
 export const textWidth = (text: string) =>
@@ -122,7 +126,11 @@ export function foldSlices<Item extends { value: number; other?: boolean }>(
   return {
     shown: own.filter((item) => top.has(item)),
     rest: fold
-      ? items.filter((item) => !top.has(item)).reduce((total, item) => total + sliceValue(item), 0)
+      ? tidy(
+          items
+            .filter((item) => !top.has(item))
+            .reduce((total, item) => total + sliceValue(item), 0),
+        )
       : null,
   };
 }

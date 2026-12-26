@@ -68,11 +68,17 @@ export function HeatmapChart({
 
   // 格子窄了，列名隔几个写一个
   const [cellWidth, setCellWidth] = useState(0);
+  const [nameWidth, setNameWidth] = useState(0);
   useEffect(() => {
-    const cell = box?.querySelector("[data-mark]");
-    if (!cell) return;
-    const observer = new ResizeObserver(() => setCellWidth(cell.getBoundingClientRect().width));
+    const cell = box?.querySelector<HTMLElement>("[data-mark]");
+    const first = cell?.previousElementSibling;
+    if (!cell || !first) return;
+    const observer = new ResizeObserver(() => {
+      setCellWidth(cell.getBoundingClientRect().width);
+      setNameWidth(first.getBoundingClientRect().width);
+    });
     observer.observe(cell);
+    observer.observe(first);
     return () => observer.disconnect();
   }, [box, columns.length]);
   const written = new Set(
@@ -118,10 +124,12 @@ export function HeatmapChart({
                   <span
                     key={x}
                     data-mark={index}
+                    // 用键盘往左移时，不停在固定的行名底下
+                    style={{ scrollMarginLeft: nameWidth + 4 }}
                     onPointerEnter={() => setActive(index)}
                     onClick={() => setActive(index)}
                     className={cx(
-                      "relative h-6.5 scroll-ml-14 rounded-ui-sm",
+                      "relative h-6.5 rounded-ui-sm",
                       value === null && "inset-ring inset-ring-ui-border-subtle",
                       // 描在里面，挨着的格子不会盖住它
                       active === index &&

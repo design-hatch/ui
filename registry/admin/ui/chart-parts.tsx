@@ -4,6 +4,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
+  useCallback,
   useLayoutEffect,
   useState,
 } from "react";
@@ -36,13 +37,18 @@ export type ChartSeries = {
   key: string;
   /** 图例和提示框里的名字 */
   name: string;
-  /** 默认按顺序取。只在同一个系列要在几张图里保持同色时才传 */
+  /** 默认按顺序取，跳过别的系列传过的。只在同一个系列要在几张图里保持同色时才传 */
   color?: ChartColor;
 };
 
 /** 每个系列的颜色，按在 series 里的位置取。隐藏几个以后，其余的颜色不变 */
-export const seriesColors = (series: readonly ChartSeries[]): string[] =>
-  series.map(({ color }, index) => COLORS[color ? color - 1 : index] ?? OTHER_COLOR);
+export function seriesColors(series: readonly ChartSeries[]): string[] {
+  const taken = new Set(series.map(({ color }) => color && COLORS[color - 1]));
+  const free = COLORS.filter((color) => !taken.has(color)).values();
+  return series.map(({ color }) =>
+    color ? (COLORS[color - 1] ?? OTHER_COLOR) : (free.next().value ?? OTHER_COLOR),
+  );
+}
 
 /** 色块 */
 export const Swatch = ({ color }: { color?: string }) => (
@@ -174,6 +180,11 @@ export function useActiveMark(rows: number, columns = 1) {
   const count = rows * columns;
   const [active, setActive] = useState<number | null>(null);
   const [box, setBox] = useState<HTMLElement | null>(null);
+  const ref = useCallback((element: HTMLElement | null) => {
+    setBox(element);
+    // 图换成了加载中或没有数据，收不到鼠标离开；不清掉，数据回来时提示框会自己冒出来
+    if (!element) setActive(null);
+  }, []);
   const line = rows === 1 || columns === 1;
   // 数据变少以后，原来停着的可能没有了
   const current = active !== null && active < count ? active : null;
@@ -212,7 +223,7 @@ export function useActiveMark(rows: number, columns = 1) {
     box,
     mark,
     plot: {
-      ref: setBox,
+      ref,
       tabIndex: 0,
       onMouseDown: keepFocusAway,
       onFocus: () => setActive((now) => now ?? 0),

@@ -1,8 +1,9 @@
 "use client";
 
 import { CloudUpload } from "lucide-react";
+import { useContext, useId } from "react";
 import { describeRules, type FileRules } from "@/components/ui/file-rules";
-import { useFieldDisabled, useFieldError } from "@/components/ui/form-item-context";
+import { InFormItem, useFieldDisabled, useFieldError } from "@/components/ui/form-item-context";
 import { cx } from "@/components/ui/lib";
 import { FileInput, type PickFiles, useFilePicker } from "@/components/ui/use-file-picker";
 
@@ -44,12 +45,13 @@ export function DropZone({
     disabled,
     onSelect,
     onReject,
-    room: multiple ? undefined : 1,
-    full: "一次只能选一个文件",
   });
   const problem = picker.problem ?? error;
   const invalid = useFieldError(problem ? true : undefined);
   const { over } = picker;
+  const shown = problem && !over && !disabled;
+  const id = useId();
+  const inFormItem = useContext(InFormItem);
   return (
     <div
       {...picker.zone}
@@ -84,8 +86,8 @@ export function DropZone({
           </>
         )}
       </p>
-      {problem && !over && !disabled ? (
-        <p role="alert" className="text-ui-xs text-ui-error-text">
+      {shown ? (
+        <p id={id} role="alert" className="text-ui-xs text-ui-error-text">
           {problem}
         </p>
       ) : (
@@ -93,7 +95,12 @@ export function DropZone({
           <p className={cx("text-ui-xs", !disabled && "text-ui-text-secondary")}>{description}</p>
         )
       )}
-      <FileInput input={picker.input} label={label} />
+      <FileInput
+        input={picker.input}
+        label={label}
+        invalid={invalid}
+        describedBy={shown && !inFormItem ? id : undefined}
+      />
     </div>
   );
 }

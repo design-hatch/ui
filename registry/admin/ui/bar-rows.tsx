@@ -2,7 +2,7 @@
 
 import { type Cartesian, CartesianFrame } from "@/components/ui/cartesian-chart";
 import { type ChartBaseProps, NONE, plotFocus, useActiveMark } from "@/components/ui/chart-parts";
-import { textWidth } from "@/components/ui/chart-scale";
+import { textWidth, tidy } from "@/components/ui/chart-scale";
 import { ChartTip } from "@/components/ui/chart-tip";
 import { cx } from "@/components/ui/lib";
 
@@ -43,7 +43,8 @@ export function BarRows({
       else from += value;
       return [{ color, from: start, to: start + value }];
     });
-    return [{ text: formatValue(to + from), from, to, blocks }];
+    const none = cells.every(({ value }) => value === null);
+    return [{ text: none ? NONE : formatValue(tidy(to + from)), from, to, blocks }];
   });
   const all = bars.flat();
   const min = Math.min(0, ...all.map(({ from }) => from));

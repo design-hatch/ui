@@ -31,14 +31,15 @@ export function AreaChart(props: AreaChartProps) {
   // 隐藏到只剩一个时，还是按堆叠的样子画，不会忽然变一种
   const stacked = props.series.length > 1;
   const chart = useCartesian(props, { stacked, label: !stacked });
-  const { plots, rows } = chart;
+  const { allPlots, rows } = chart;
   return (
     <CartesianFrame {...props} chart={chart}>
       <BaseAreaChart {...plotProps(chart, props.label)}>
         <Axes chart={chart} />
-        {plots.map(({ key, name, field, color }) => (
+        {allPlots.map(({ key, name, field, color, hidden }) => (
           <Area
             key={key}
+            hide={hidden}
             name={name}
             dataKey={field}
             stackId={stacked ? "all" : undefined}
@@ -51,12 +52,10 @@ export function AreaChart(props: AreaChartProps) {
             fillOpacity={stacked ? 0.18 : 0.12}
             // 后台里数据常常刷新，不做入场动画，直接换
             isAnimationActive={false}
-            dot={
-              !stacked &&
-              (({ index, cx, cy }) =>
-                isAlone(rows, field, index) ? (
-                  <circle key={index} cx={cx} cy={cy} {...DOT} fill={color} />
-                ) : null)
+            dot={({ index, cx, cy }) =>
+              isAlone(rows, field, index) ? (
+                <circle key={index} cx={cx} cy={cy} {...DOT} fill={color} />
+              ) : null
             }
             activeDot={{ ...DOT, fill: color }}
           />

@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { FormItem } from "@/components/ui/form-item";
 import { ImageUpload, type UploadImage } from "@/components/ui/image-upload";
+import { useObjectUrl } from "@/components/ui/use-object-url";
 import { Row } from "../row";
 import { useFakeUpload } from "../samples/fake-upload";
 import { PICTURES } from "../samples/pictures";
@@ -51,14 +52,9 @@ function Live() {
   );
 }
 
-/** 大图由使用方显示。这里只有本机文件，现读成网址 */
+/** 大图由使用方显示 */
 function Large({ image: { name, src, file } }: { image: UploadImage }) {
-  const [local, setLocal] = useState<string>();
-  if (file && !local) {
-    const reader = new FileReader();
-    reader.onload = () => setLocal(String(reader.result));
-    reader.readAsDataURL(file);
-  }
+  const local = useObjectUrl(file);
   return <img src={local ?? src} alt={name} className="max-h-80 w-full object-contain" />;
 }
 
