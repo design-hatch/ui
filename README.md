@@ -2,11 +2,11 @@
 
 design-hatch 的组件代码。设计在 [workspace](https://github.com/design-hatch/workspace) 仓库，这里把它写成各端能直接用的源码，不放任何业务内容。
 
-| 端       | 组件                | 整页布局            |
-| -------- | ------------------- | ------------------- |
-| 移动端   | 设计稿里的都写好了  | 97 屏都拼好了       |
-| 管理后台 | 设计稿里的都写好了  | 67 屏里拼好了 40 屏 |
-| 网站     | 71 个里写好了 51 个 | 48 屏里拼好了 3 屏  |
+| 端       | 组件               | 整页布局            |
+| -------- | ------------------ | ------------------- |
+| 移动端   | 设计稿里的都写好了 | 97 屏都拼好了       |
+| 管理后台 | 设计稿里的都写好了 | 67 屏里拼好了 40 屏 |
+| 网站     | 设计稿里的都写好了 | 48 屏里拼好了 3 屏  |
 
 都还没在正式项目里用过。
 
@@ -264,7 +264,7 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 
 ### 网站
 
-设计稿里一共 71 个，写好的是下面这些。品牌标志和要点是别的组件的子项，不算在内：
+设计稿里的 71 个都写好了。品牌标志和要点是别的组件的子项，不算在内：
 
 | 分类 | 组件                                       | 文件                    |
 | ---- | ------------------------------------------ | ----------------------- |
@@ -273,6 +273,7 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 | 基础 | 链接 Link                                  | `link.tsx`              |
 | 基础 | 功能图标 FeatureIcon                       | `feature-icon.tsx`      |
 | 基础 | 分割线 Divider                             | `divider.tsx`           |
+| 基础 | 支付方式标志 PaymentLogo                   | `payment-logo.tsx`      |
 | 表单 | 复选 Checkbox                              | `checkbox.tsx`          |
 | 表单 | 文本框 TextField                           | `text-field.tsx`        |
 | 表单 | 多行文本 TextArea                          | `text-area.tsx`         |
@@ -283,6 +284,9 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 | 表单 | 下拉选择 SelectField、选择面板 SelectPanel | `select-field.tsx`      |
 | 表单 | 开关 Switch                                | `switch.tsx`            |
 | 表单 | 分段控件 SegmentedControl                  | `segmented-control.tsx` |
+| 表单 | 单选 Radio                                 | `radio.tsx`             |
+| 表单 | 选项卡片 ChoiceCard                        | `choice-card.tsx`       |
+| 表单 | 文件上传 FileUpload                        | `file-upload.tsx`       |
 | 导航 | 顶部导航 SiteHeader、跳到正文 SkipLink     | `site-header.tsx`       |
 | 导航 | 品牌标志 BrandLogo                         | `brand-logo.tsx`        |
 | 导航 | 下拉大菜单 MegaMenu                        | `mega-menu.tsx`         |
@@ -303,6 +307,13 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 | 展示 | 引用 Quote                                 | `quote.tsx`             |
 | 展示 | 代码块 CodeBlock                           | `code-block.tsx`        |
 | 展示 | 提示块 Callout                             | `callout.tsx`           |
+| 展示 | 筛选标签 Chip、ChipGroup                   | `chip.tsx`              |
+| 展示 | 内容卡片 ContentCard                       | `content-card.tsx`      |
+| 展示 | 表格 Table                                 | `table.tsx`             |
+| 展示 | 时间线 Timeline                            | `timeline.tsx`          |
+| 展示 | 图片 Image                                 | `image.tsx`             |
+| 展示 | 视频 Video                                 | `video.tsx`             |
+| 展示 | 轮播 Carousel                              | `carousel.tsx`          |
 | 营销 | 公告条 AnnouncementBar                     | `announcement-bar.tsx`  |
 | 营销 | 区块标题 SectionHeading                    | `section-heading.tsx`   |
 | 营销 | 功能卡片 FeatureCard                       | `feature-card.tsx`      |
@@ -311,6 +322,12 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 | 营销 | 数据亮点 StatHighlights                    | `stat-highlights.tsx`   |
 | 营销 | 合作标志墙 LogoWall                        | `logo-wall.tsx`         |
 | 营销 | 客户评价 Testimonial                       | `testimonial.tsx`       |
+| 营销 | 团队成员 TeamMember                        | `team-member.tsx`       |
+| 营销 | 价格卡 PricingCard                         | `pricing-card.tsx`      |
+| 营销 | 对比表 CompareTable                        | `compare-table.tsx`     |
+| 营销 | 下载按钮 DownloadButton                    | `download-button.tsx`   |
+| 营销 | 二维码 QrCode                              | `qr-code.tsx`           |
+| 营销 | 倒计时 Countdown                           | `countdown.tsx`         |
 | 反馈 | 文字提示 Tooltip                           | `tooltip.tsx`           |
 | 反馈 | 加载图标 Spinner                           | `spinner.tsx`           |
 | 反馈 | 状态图标 StatusIcon                        | `status-icon.tsx`       |
@@ -321,8 +338,9 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 | 反馈 | 加载 Loading                               | `loading.tsx`           |
 | 反馈 | 骨架屏 Skeleton                            | `skeleton.tsx`          |
 | 反馈 | 整页状态 PageState                         | `page-state.tsx`        |
-
-还没写：单选、选项卡片、支付方式标志、文件上传、进度条、环形进度、Cookie 提示、筛选标签、内容卡片、表格、时间线、图片、视频、轮播、团队成员、价格卡、对比表、下载按钮、二维码、倒计时。
+| 反馈 | 进度条 ProgressBar                         | `progress-bar.tsx`      |
+| 反馈 | 环形进度 ProgressRing                      | `progress-ring.tsx`     |
+| 反馈 | Cookie 提示 CookieConsent                  | `cookie-consent.tsx`    |
 
 其余的文件是几个组件共用的部件，不登记，跟着用到它们的组件一起装。
 
@@ -415,6 +433,9 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 - 表单控件的值用 `use-field-value.ts` 管，表单重置后回到最新的默认值。脚本接上之前访客已经填的、勾的要留着。提交时锁住整张表单，给每个控件传 `disabled`：只写 `<fieldset disabled>` 也点不动，但不会变灰。
 - 能传任意内容的说明用 `<div>` 包，不用 `<p>`，里面才能放列表。
 - 点了会整块消失的（横幅、公告条），用 `focus-return.ts` 把键盘焦点放回去。
+- Cookie 提示写在 `SkipLink` 后面、顶部导航前面，读屏和键盘才会先碰到它；访客选了什么由项目记下来。
+- 倒计时传服务端的时间 `now`，访客电脑的时间不准也没关系。页面有缓存时，`now` 要等页面打开后从接口取。
+- 内容卡片的图片用 `<Image ratio="fill">` 包一层，才有加载中和失败的样子。
 - 收起来的内容留在页面里：菜单里的链接、折叠面板的答案，搜索引擎和浏览器的页内查找都要读得到。
 - 压在照片、视频上的控件加 `dark` 类，悬停的颜色才会取深色主题里的那层白。
 - 顶部导航 `SiteHeader`、公告条和页脚通栏放，不要包在限宽的容器里。每一页最前面放 `SkipLink`，正文写 `<main id="main" tabIndex={-1}>`。
