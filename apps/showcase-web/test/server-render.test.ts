@@ -40,6 +40,23 @@ test("每个组件的示例都能在服务端渲染", async () => {
 test("放在最外层的轻提示在服务端什么都不输出，也不报错", async () => {
   const html = await render("@/components/ui/toast", (exports) => exports.Toaster);
   assert.equal(html, "");
+  const { toast } = (await vite.ssrLoadModule("@/components/ui/toast")) as {
+    toast: { loading: (title: string) => { success: (title: string) => void } };
+  };
+  assert.doesNotThrow(() => toast.loading("正在上传").success("上传完成"));
+});
+
+test("手机上有对话框时，轻提示认得出来，换到顶部不挡按钮", () => {
+  const source = (file: string) => readFileSync(join(ui, file), "utf8");
+  assert.match(source("dialog.tsx"), /\bdata-dialog=/);
+  assert.match(source("toast.tsx"), /body:has\(\[data-dialog\]\[data-open\]\)/);
+});
+
+test("横幅的说明里能放列表", async () => {
+  const { Banner } = await vite.ssrLoadModule("@/components/ui/banner");
+  const list = createElement("ul", null, createElement("li", null, "手机号"));
+  const html = renderToString(createElement(Banner, { title: "有 1 处要改", description: list }));
+  assert.match(html, /<div[^>]*><ul>/);
 });
 
 test("首页在服务端输出的 HTML 里有菜单的链接、收起的答案和正文", async () => {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Dialog, type DialogProps } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/text-field";
@@ -23,19 +24,82 @@ function Sample({
   );
 }
 
-const CONTACT = (
-  <div className="flex flex-col gap-4">
-    <TextField on="panel" label="姓名" name="name" autoComplete="name" placeholder="请输入姓名" />
-    <TextField
-      on="panel"
-      label="手机号"
-      name="phone"
-      type="tel"
-      autoComplete="tel"
-      placeholder="请输入手机号"
-    />
-  </div>
-);
+/** 填写类：输入框只写 name，提交时从 data 里取。没填对、没提交成功都返回 false，原因写在对话框里 */
+function Booking({
+  label,
+  description,
+  fails = false,
+}: {
+  label: string;
+  description?: string;
+  /** 演示没有提交成功 */
+  fails?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [missing, setMissing] = useState(false);
+  const [failed, setFailed] = useState(false);
+  return (
+    <>
+      <Button
+        variant="elevated"
+        onClick={() => {
+          setMissing(false);
+          setFailed(false);
+          setOpen(true);
+        }}
+      >
+        {label}
+      </Button>
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        title="预约演示"
+        description={description}
+        primary={{
+          label: "提交预约",
+          onClick: async (data) => {
+            setFailed(false);
+            const empty = data.get("phone") === "";
+            setMissing(empty);
+            if (empty) return false;
+            await wait();
+            setFailed(fails);
+            if (fails) return false;
+            toast.success("已提交，我们会尽快联系你");
+          },
+        }}
+      >
+        {failed && (
+          <Banner
+            tone="error"
+            title="没有提交成功"
+            description="填的内容还在，请检查网络后再提交一次。"
+            permanent
+            className="mb-6"
+          />
+        )}
+        <div className="flex flex-col gap-4">
+          <TextField
+            on="panel"
+            label="姓名"
+            name="name"
+            autoComplete="name"
+            placeholder="请输入姓名"
+          />
+          <TextField
+            on="panel"
+            label="手机号"
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            placeholder="请输入手机号"
+            error={missing && "请输入手机号"}
+          />
+        </div>
+      </Dialog>
+    </>
+  );
+}
 
 export function DialogDemo() {
   return (
@@ -55,36 +119,10 @@ export function DialogDemo() {
           description="账号里的资料和记录会全部删除，不能恢复。"
           primary={{ label: "注销账号", onClick: wait }}
         />
-        <Sample
-          label="填写"
-          title="预约演示"
-          description="留下联系方式，我们会在一个工作日内联系你。"
-          primary={{
-            label: "提交预约",
-            onClick: async () => {
-              await wait();
-              toast.success("已提交，我们会尽快联系你");
-            },
-          }}
-        >
-          {CONTACT}
-        </Sample>
+        <Booking label="填写" description="留下联系方式，我们会在一个工作日内联系你。" />
       </Row>
       <Row label="没有成功">
-        <Sample
-          label="留着让人再试"
-          title="预约演示"
-          primary={{
-            label: "提交预约",
-            onClick: async () => {
-              await wait();
-              toast.error("没有提交成功，请再试一次");
-              return false;
-            },
-          }}
-        >
-          {CONTACT}
-        </Sample>
+        <Booking label="留着让人再试" fails />
       </Row>
       <Row label="内容很长">
         <Sample
@@ -104,7 +142,13 @@ export function DialogDemo() {
               "团队人数",
               "想先试什么",
             ].map((label) => (
-              <TextField on="panel" key={label} label={label} placeholder={`请输入${label}`} />
+              <TextField
+                on="panel"
+                key={label}
+                name={label}
+                label={label}
+                placeholder={`请输入${label}`}
+              />
             ))}
           </div>
         </Sample>
