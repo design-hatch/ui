@@ -129,7 +129,7 @@ export function ActivityDetailPage({
           style={{ marginTop: -OVERLAP, paddingBottom: OVERLAP * 2 }}
         >
           <View className="gap-3">
-            <View className="flex-row gap-2">
+            <View className="flex-row flex-wrap gap-2">
               {activity.tags.map((tag) => (
                 <Tag key={tag.label} {...tag} />
               ))}
