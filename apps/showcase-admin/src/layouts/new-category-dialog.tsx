@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog } from "@/components/ui/dialog";
 import { FormItem } from "@/components/ui/form-item";
 import { SelectField } from "@/components/ui/select-field";
 import { TextArea } from "@/components/ui/text-area";
 import { TextField } from "@/components/ui/text-field";
 import { toast } from "@/components/ui/toast";
+import { wait } from "./attempt";
+import { useLeaveGuard } from "./leave-dialog";
 
 const PARENTS = ["经营", "运营", "市场", "财务"].map((label) => ({ value: label, label }));
 const EMPTY = { name: "", parent: null as string | null, note: "" };
@@ -22,7 +23,6 @@ export function NewCategoryDialog({
   const [form, setForm] = useState(EMPTY);
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [leaving, setLeaving] = useState(false);
   const filled = Boolean(form.name.trim() || form.parent || form.note.trim());
   const error = checked && !form.name.trim() ? "请输入分类名称" : undefined;
 
@@ -31,12 +31,14 @@ export function NewCategoryDialog({
     setForm(EMPTY);
     setChecked(false);
   };
-  const leave = () => (filled ? setLeaving(true) : close());
+  const { leave, guard } = useLeaveGuard(filled, close, {
+    description: "还没有新建，关闭后填好的内容会丢失。",
+  });
   const submit = async () => {
     setChecked(true);
     if (!form.name.trim()) return;
     setBusy(true);
-    await new Promise((resolve) => setTimeout(resolve, 1200));
+    await wait(1200);
     setBusy(false);
     close();
     toast.success(`已新建“${form.name.trim()}”`);
@@ -66,6 +68,7 @@ export function NewCategoryDialog({
           value={form.name}
           onValueChange={(name) => setForm({ ...form, name })}
           onClear={() => setForm({ ...form, name: "" })}
+          readOnly={busy}
         />
       </FormItem>
       <FormItem label="上级分类">
@@ -75,6 +78,7 @@ export function NewCategoryDialog({
           value={form.parent}
           onValueChange={(parent) => setForm({ ...form, parent })}
           clearable
+          disabled={busy}
         />
       </FormItem>
       <FormItem label="说明">
@@ -83,18 +87,10 @@ export function NewCategoryDialog({
           value={form.note}
           onValueChange={(note) => setForm({ ...form, note })}
           max={200}
+          readOnly={busy}
         />
       </FormItem>
-      {/* 写在弹窗里面，才会叠在它上面 */}
-      <ConfirmDialog
-        open={leaving}
-        onOpenChange={setLeaving}
-        title="放弃填写的内容？"
-        description="还没有新建，关闭后填好的内容会丢失。"
-        cancelLabel="继续填写"
-        confirmLabel="放弃"
-        onConfirm={close}
-      />
+      {guard}
     </Dialog>
   );
 }

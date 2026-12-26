@@ -7,8 +7,8 @@ import { TextField } from "@/components/ui/text-field";
 import type { TreeNode } from "@/components/ui/tree";
 import { TreeSelectField } from "@/components/ui/tree-select-panel";
 import { attempt, type Request } from "./attempt";
+import { useLeaveGuard } from "./leave-dialog";
 import { type Member, MEMBER_ROLES, type MemberRole } from "./members";
-import { useLeaveGuard } from "./use-leave-guard";
 
 type Focus = () => HTMLElement | null | undefined;
 

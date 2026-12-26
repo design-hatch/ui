@@ -13,6 +13,9 @@ import { NewTeam, type TeamForm } from "../new-team";
 import { inFrame } from "./in-frame";
 import { useGo } from "./use-go";
 
+/** 打开时草稿是这时候存的，也当作现在 */
+const SAVED = "2026-12-23 14:32";
+
 const FILLED: ContentForm = {
   name: "季度经营报表",
   category: "经营分析",
@@ -71,7 +74,8 @@ function Guarded({
       })}
       <LeaveDialog
         open={blocker.status === "blocked"}
-        onStay={() => blocker.reset?.()}
+        // 已经点了离开的，这一句不起作用
+        onClose={() => blocker.reset?.()}
         onLeave={() => blocker.proceed?.()}
       />
     </>
@@ -82,6 +86,7 @@ function Guarded({
 function useActions(list: ScreenName) {
   const go = useGo();
   return {
+    now: SAVED,
     onSaveDraft: async () => {
       const error = await fakeRequest();
       return error ? { error } : { at: sampleNow() };
@@ -104,7 +109,7 @@ function New({ checked = false }: { checked?: boolean }) {
         <NewContent
           initial={checked ? { ...FILLED, name: "", end: "2026-12-20" } : FILLED}
           checked={checked}
-          savedAt={checked ? undefined : "2026-12-23 14:32"}
+          savedAt={checked ? undefined : SAVED}
           {...actions}
           onUnsavedChange={onUnsavedChange}
         />
@@ -120,7 +125,7 @@ function Edit() {
       {(onUnsavedChange) => (
         <EditContent
           initial={DETAIL}
-          savedAt="2026-12-23 14:32"
+          savedAt={SAVED}
           {...actions}
           onUnsavedChange={onUnsavedChange}
         />

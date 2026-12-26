@@ -16,8 +16,8 @@ import { ActionsCell, DateCell, PersonCell } from "@/components/ui/table-cells";
 import { Tag } from "@/components/ui/tag";
 import { toast } from "@/components/ui/toast";
 import { attempt, type Request, wait } from "./attempt";
+import { useLeaveGuard } from "./leave-dialog";
 import { matchesPerson } from "./members";
-import { useLeaveGuard } from "./use-leave-guard";
 import { usePaged } from "./use-paged";
 
 export const PERMISSIONS = ["可管理", "可编辑", "可查看"] as const;

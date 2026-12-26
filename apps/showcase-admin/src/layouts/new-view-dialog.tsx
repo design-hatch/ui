@@ -4,7 +4,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { FormItem } from "@/components/ui/form-item";
 import { TextField } from "@/components/ui/text-field";
 import { attempt, type Request } from "./attempt";
-import { useLeaveGuard } from "./use-leave-guard";
+import { useLeaveGuard } from "./leave-dialog";
 
 const MAX = 12;
 

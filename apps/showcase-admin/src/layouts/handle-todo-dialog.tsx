@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DescriptionList } from "@/components/ui/description-list";
 import { Dialog } from "@/components/ui/dialog";
 import { FormItem } from "@/components/ui/form-item";
 import type { TagTone } from "@/components/ui/tag";
 import { TextArea } from "@/components/ui/text-area";
 import { toast } from "@/components/ui/toast";
+import { useLeaveGuard } from "./leave-dialog";
 
 export type TodoKind = "审批" | "核对" | "填写";
 
@@ -73,22 +73,29 @@ export function HandleTodoDialog({
   const [missing, setMissing] = useState(false);
   const [busy, setBusy] = useState<"pass" | "reject">();
   const [problem, setProblem] = useState<string>();
-  const [leaving, setLeaving] = useState(false);
   const handled = useRef(false);
   const box = useRef<HTMLDivElement>(null);
-  if (todo && todo !== shown) {
-    setShown(todo);
-    setNote("");
-    setMissing(false);
-    setProblem(undefined);
+  // 每次打开都重新来过，再点开同一件也是
+  const [opened, setOpened] = useState(todo !== undefined);
+  if (opened !== (todo !== undefined)) {
+    setOpened(todo !== undefined);
+    if (todo) {
+      setShown(todo);
+      setNote("");
+      setMissing(false);
+      setProblem(undefined);
+    }
   }
   useEffect(() => {
     if (todo) handled.current = false;
   }, [todo]);
+  const { leave, guard } = useLeaveGuard(note.trim() !== "", onClose, {
+    description: "还没有提交，关闭后写好的内容会丢失。",
+    stay: "继续处理",
+  });
 
   if (!shown) return null;
   const words = KINDS[shown.kind];
-  const leave = () => (note.trim() ? setLeaving(true) : onClose());
   const handle = async (passed: boolean) => {
     if (!todo || busy) return;
     setProblem(undefined);
@@ -156,20 +163,7 @@ export function HandleTodoDialog({
           <TextArea value={note} onValueChange={setNote} max={200} readOnly={busy !== undefined} />
         </FormItem>
       </div>
-      {/* 写在弹窗里面，才会叠在它上面 */}
-      <ConfirmDialog
-        open={leaving}
-        onOpenChange={setLeaving}
-        title="放弃填写的内容？"
-        description="还没有提交，关闭后写好的内容会丢失。"
-        cancelLabel="继续处理"
-        confirmLabel="放弃"
-        onConfirm={() => {
-          // 再点开同一件时要是空的
-          setNote("");
-          onClose();
-        }}
-      />
+      {guard}
     </Dialog>
   );
 }

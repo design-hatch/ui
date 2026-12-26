@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Drawer } from "@/components/ui/drawer";
 import { NumberField } from "@/components/ui/number-field";
 import { toast } from "@/components/ui/toast";
-import type { Content } from "../samples/content";
+import type { Content } from "./content";
 import { CommentsRow, DateFields, NameFields, NoteField } from "./content-fields";
 import { BRIEF_RULES, CONTENT_LABELS, type ContentBrief } from "./content-form.ts";
+import { useLeaveGuard } from "./leave-dialog";
 import { Field, useForm } from "./use-form";
 
 const EMPTY: ContentBrief = {
@@ -41,23 +41,29 @@ export function EditContentDrawer({
   content,
   onClose,
   onSave,
+  focusAfterClose,
 }: {
   /** 正在改哪一条，没有时抽屉是关着的 */
   content: Content | undefined;
   onClose: () => void;
   /** 返回 Promise 时等它完成再关。没成功时返回原因，例如“网络断开了”，写在抽屉里 */
   onSave: (content: Content) => void | string | Promise<void | string>;
+  /** 关掉以后焦点去哪里：改完可能不在列表的这一页了。不传就回到打开它的按钮上 */
+  focusAfterClose?: (id: string) => HTMLElement | null | undefined;
 }) {
   const form = useForm({ initial: briefOf(content), rules: BRIEF_RULES });
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
-  const [leaving, setLeaving] = useState(false);
 
   // 打开、换了一条才重新来过；同一条在后台更新了，正在填的不动。
   // 关的时候什么都不清，离开的动画播完之前里面还留着刚才那一条
-  const [opened, setOpened] = useState({ id: content?.id, round: 0 });
+  const [opened, setOpened] = useState({ id: content?.id, last: content?.id, round: 0 });
   if (content?.id !== opened.id) {
-    setOpened({ id: content?.id, round: opened.round + (content ? 1 : 0) });
+    setOpened({
+      id: content?.id,
+      last: content?.id ?? opened.last,
+      round: opened.round + (content ? 1 : 0),
+    });
     if (content) {
       form.reset(briefOf(content));
       setProblem(undefined);
@@ -66,13 +72,20 @@ export function EditContentDrawer({
 
   const changed =
     content !== undefined && JSON.stringify(form.values) !== JSON.stringify(briefOf(content));
-  const leave = () => (changed ? setLeaving(true) : onClose());
+  const { leave, guard } = useLeaveGuard(changed, onClose, {
+    title: "放弃修改？",
+    description: "还没有保存，关闭后改过的内容会丢失。",
+    stay: "继续编辑",
+  });
+  /** 保存时焦点在哪里，没成功要放回去 */
+  const from = useRef<Element | null>(null);
   const save = async () => {
     setProblem(undefined);
     if (!content || !form.check()) return;
     const { category, owner, start, end, amount, ...others } = form.values;
     // 检查过了，这几项都有值
     if (!category || !owner || !start || !end || amount === null) return;
+    from.current = document.activeElement;
     setBusy(true);
     let reason: void | string;
     try {
@@ -88,7 +101,9 @@ export function EditContentDrawer({
 
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (problem) top.current?.scrollIntoView({ block: "nearest" });
+    if (!problem) return;
+    if (from.current instanceof HTMLElement) from.current.focus({ preventScroll: true });
+    top.current?.scrollIntoView({ block: "nearest" });
   }, [problem]);
 
   return (
@@ -98,6 +113,9 @@ export function EditContentDrawer({
       title="编辑内容"
       busy={busy}
       onSubmit={save}
+      focusAfterClose={() =>
+        opened.last === undefined ? undefined : focusAfterClose?.(opened.last)
+      }
       footer={
         <>
           <Button variant="outline" disabled={busy} onClick={leave}>
@@ -109,7 +127,7 @@ export function EditContentDrawer({
         </>
       }
     >
-      <div key={opened.round} ref={top} className="flex scroll-mt-6 flex-col gap-4">
+      <div key={opened.round} ref={top} inert={busy} className="flex scroll-mt-6 flex-col gap-4">
         {problem && (
           <Banner
             tone="error"
@@ -133,16 +151,7 @@ export function EditContentDrawer({
         <NoteField form={form} />
         <CommentsRow form={form} short />
       </div>
-      {/* 写在抽屉里面，才会叠在它上面 */}
-      <ConfirmDialog
-        open={leaving}
-        onOpenChange={setLeaving}
-        title="放弃修改？"
-        description="还没有保存，关闭后改过的内容会丢失。"
-        cancelLabel="继续编辑"
-        confirmLabel="放弃"
-        onConfirm={onClose}
-      />
+      {guard}
     </Drawer>
   );
 }
