@@ -44,3 +44,15 @@ export function useSelectedSpot(
 
   return spot;
 }
+
+/** 选中的是哪一项。它已经不在了，或者一开始就没写时，算第一个没禁用的，不会一项都没选中 */
+export function selectedOf(
+  options: readonly { value: string; disabled?: boolean }[],
+  wanted: string | undefined,
+): string {
+  const kept =
+    options.find(({ value }) => value === wanted) ??
+    options.find(({ disabled }) => !disabled) ??
+    options[0];
+  return kept?.value ?? "";
+}

@@ -5,7 +5,7 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { useRef, useState } from "react";
 import { cx, focusInner } from "@/components/ui/lib";
 import { slideMotion } from "@/components/ui/transitions";
-import { useSelectedSpot } from "@/components/ui/use-selected-spot";
+import { selectedOf, useSelectedSpot } from "@/components/ui/use-selected-spot";
 
 export type SegmentOption = {
   value: string;
@@ -20,7 +20,7 @@ export type SegmentedControlProps = {
   label: string;
   /** 两到四个 */
   options: readonly SegmentOption[];
-  /** 一开始选中哪个，不写时是第一个 */
+  /** 一开始选中哪个，不写时是第一个没禁用的。选中的那段后来没有了，也回到它 */
   defaultValue?: string;
   /** 要由外面决定选中哪个时才用。不改 value，底色不会动 */
   value?: string;
@@ -46,8 +46,8 @@ export function SegmentedControl({
   disabled = false,
   className,
 }: SegmentedControlProps) {
-  const [inner, setInner] = useState(defaultValue ?? options[0]?.value);
-  const current = value ?? inner;
+  const [inner, setInner] = useState(defaultValue);
+  const current = selectedOf(options, value ?? inner);
   const root = useRef<HTMLDivElement>(null);
   const spot = useSelectedSpot(root, current);
   const mark = "rounded-ui-full bg-ui-bg-raised shadow-ui-sm";
