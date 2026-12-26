@@ -81,7 +81,7 @@ export type SignUpPageProps = {
   onBack: () => void;
   /** 改过任何一项就通知，离开前要不要先问一声由外面决定 */
   onFormChange?: (form: SignUpForm) => void;
-  /** 成功以后由外面离开这一页；返回 false 是没成功，按钮原位变成重试 */
+  /** 成功以后由外面离开这一页；返回 false 或者抛出错误都是没成功，按钮原位变成重试 */
   onSubmit: (form: SignUpForm) => Promise<boolean>;
 };
 
@@ -112,7 +112,13 @@ export function SignUpPage({
   };
   const submit = async () => {
     setStatus("loading");
-    if (!(await onSubmit(form))) setStatus("failed");
+    let done = false;
+    try {
+      done = await onSubmit(form);
+    } catch {
+      // 请求库多半用抛错表示失败。不接住，按钮会一直停在“正在提交”，哪里都去不了
+    }
+    if (!done) setStatus("failed");
   };
 
   return (
