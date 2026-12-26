@@ -109,6 +109,8 @@ export function Field({
         {!error && description && (
           <BaseField.Description
             id={messageId}
+            // 默认是 <p>，里面不能放列表
+            render={<div />}
             className={cx(message, disabled ? "text-ui-text-disabled" : "text-ui-text-secondary")}
           >
             {description}

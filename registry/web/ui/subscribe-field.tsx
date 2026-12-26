@@ -73,21 +73,27 @@ export function SubscribeField({
       }}
       className={cx("@container w-full min-w-0", className)}
     >
-      {done ? (
-        <>
-          <div
-            ref={result}
-            role="status"
-            tabIndex={-1}
-            className="flex min-h-14 items-center gap-2 rounded-ui-full bg-ui-success-muted px-5 py-2 text-ui-md font-medium text-ui-success-text outline-none"
-          >
+      {/* 一直在页面里，成功后再放字，读屏才会念 */}
+      <div
+        ref={result}
+        role="status"
+        tabIndex={done ? -1 : undefined}
+        className={cx(
+          done &&
+            "flex min-h-14 items-center gap-2 rounded-ui-full bg-ui-success-muted px-5 py-2 text-ui-md font-medium text-ui-success-text outline-none",
+        )}
+      >
+        {done && (
+          <>
             <StatusIcon tone="success" />
             <span className="min-w-0 wrap-anywhere">{success}</span>
-          </div>
-          {description && (
-            <p className="mt-2 text-ui-sm wrap-anywhere text-ui-text-secondary">{description}</p>
-          )}
-        </>
+          </>
+        )}
+      </div>
+      {done ? (
+        description && (
+          <div className="mt-2 text-ui-sm wrap-anywhere text-ui-text-secondary">{description}</div>
+        )
       ) : (
         <Field
           label={placeholder}

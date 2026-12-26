@@ -80,6 +80,25 @@ test("下拉选择有值为空的选项时，占位那一项的值和它不重�
   assert.match(html, /<option[^>]* selected=""[^>]*>全部/);
 });
 
+test("输入框的说明里能放列表，外面不是 <p>", async () => {
+  const description = createElement("ul", null, createElement("li", null, "至少 8 位"));
+  const text = (exports: Record<string, unknown>) => exports.TextField;
+  const subscribe = (exports: Record<string, unknown>) => exports.SubscribeField;
+  for (const html of [
+    await render("@/components/ui/text-field", text, { label: "密码", description }),
+    await render("@/components/ui/subscribe-field", subscribe, { description }),
+    await render("@/components/ui/subscribe-field", subscribe, { description, success: "好了" }),
+  ]) {
+    assert.ok(html.includes("至少 8 位"));
+    assert.doesNotMatch(html, /<p[ >]/);
+  }
+});
+
+test("订阅成功以前，读屏要念的结果区域已经在页面里，是空的", async () => {
+  const html = await render("@/components/ui/subscribe-field", (exports) => exports.SubscribeField);
+  assert.match(html, /<div role="status"[^>]*><\/div>/);
+});
+
 test('用到状态、context 和 Base UI 的部件时写了 "use client"', () => {
   for (const file of readdirSync(ui)) {
     const source = readFileSync(join(ui, file), "utf8");
