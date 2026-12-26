@@ -99,7 +99,7 @@ export const ENTRIES: NavEntry[] = [
   { label: "关于", href: "/about" },
 ];
 
-/** 正在看菜单里某一页时的入口，那一页和它所在的一级入口都标出来 */
+/** 正在看某一页时的入口，那一页和它所在的一级入口都标出来。写一级入口的名称也可以 */
 export const entriesAt = (page: string): NavEntry[] =>
   ENTRIES.map((entry) => {
     if (!entry.menu) return { ...entry, current: entry.label === page };
@@ -109,7 +109,8 @@ export const entriesAt = (page: string): NavEntry[] =>
     }));
     return {
       ...entry,
-      current: groups.some(({ links }) => links.some(({ current }) => current)),
+      current:
+        entry.label === page || groups.some(({ links }) => links.some(({ current }) => current)),
       menu: { ...entry.menu, groups },
     };
   });

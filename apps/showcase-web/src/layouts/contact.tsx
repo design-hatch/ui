@@ -1,0 +1,67 @@
+import type { ReactNode } from "react";
+import { FeatureIcon } from "@/components/ui/feature-icon";
+import { cx, pageWidth } from "@/components/ui/lib";
+import type { SiteHeaderProps } from "@/components/ui/site-header";
+import { Questions, type QuestionsProps } from "./blocks/questions";
+import { ContactForm, type ContactFormProps } from "./contact-form";
+import { SitePage } from "./site-page";
+
+export type ContactWay = {
+  icon: ReactNode;
+  title: string;
+  /** 邮箱、电话写成链接，手机上点了就能用 */
+  detail: ReactNode;
+};
+
+/** 官网 · 联系：表单只问必要的四项，旁边给出邮箱、电话和地址，不想填表的人也能联系到 */
+export function Contact({
+  header,
+  ways,
+  form,
+  questions,
+}: {
+  header?: Partial<SiteHeaderProps>;
+  ways: readonly ContactWay[];
+  form: ContactFormProps;
+  questions: QuestionsProps["items"];
+}) {
+  return (
+    <SitePage header={header}>
+      <section className="pt-8 pb-12 ui-tablet:py-16 ui-desktop:pb-20">
+        <div
+          className={cx(
+            pageWidth,
+            "flex flex-col gap-6 ui-tablet:gap-10 ui-desktop:flex-row ui-desktop:items-center ui-desktop:justify-between ui-desktop:gap-20",
+          )}
+        >
+          <div className="flex flex-col gap-8 ui-desktop:w-125 ui-desktop:gap-10">
+            <div className="flex flex-col gap-4">
+              <h1 className="text-ui-4xl leading-ui-tight font-bold ui-tablet:text-ui-5xl ui-desktop:text-ui-6xl">
+                聊聊你的团队
+              </h1>
+              <p className="text-ui-lg text-pretty text-ui-text-secondary ui-tablet:text-ui-xl">
+                写下你的情况，我们在一个工作日内回复。只是想问个问题也没关系。
+              </p>
+            </div>
+            <ul className="flex flex-col gap-5">
+              {ways.map(({ icon, title, detail }) => (
+                <li key={title} className="flex items-center gap-4">
+                  <FeatureIcon icon={icon} size="sm" />
+                  <div className="min-w-0 wrap-anywhere">
+                    <p className="text-ui-lg font-semibold">{title}</p>
+                    <p className="text-ui-md text-ui-text-secondary">{detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="w-full rounded-ui-3xl bg-ui-bg-surface p-6 shadow-ui-sm ui-tablet:p-10 ui-desktop:w-150">
+            <h2 className="sr-only">写信给我们</h2>
+            <ContactForm {...form} />
+          </div>
+        </div>
+      </section>
+      <Questions joined title="常见问题" items={questions} />
+    </SitePage>
+  );
+}
