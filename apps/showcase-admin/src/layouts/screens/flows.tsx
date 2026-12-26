@@ -3,10 +3,15 @@ import { useState } from "react";
 import { ACCOUNT } from "../../samples/account";
 import { APPROVAL_QUEUE } from "../../samples/approvals";
 import { fakeRequest, sampleNow } from "../../samples/fake-request";
+import { CALENDARS, SCHEDULE } from "../../samples/schedule";
+import { STAGES, TASK_OWNERS, TASKS } from "../../samples/board";
 import { NOW } from "../../samples/workspace";
 import { decide } from "../approval";
 import { ApprovalPage } from "../approval-page";
+import { KanbanPage } from "../kanban-page";
 import { layoutHref, type Screens } from "../names";
+import { Schedule } from "../schedule";
+import type { ScheduleView } from "../schedule-time.ts";
 import { inFrame } from "./in-frame";
 import { useBack } from "./use-back";
 import { markDecided } from "./use-messages";
@@ -42,7 +47,47 @@ function Approving({ rejecting }: { rejecting?: string }) {
   );
 }
 
+const save = () => fakeRequest(600);
+
+const board = () =>
+  inFrame(
+    <KanbanPage
+      title="秋季活动"
+      stages={STAGES}
+      tasks={TASKS}
+      owners={TASK_OWNERS}
+      today={NOW.slice(0, 10)}
+      me={ACCOUNT.name}
+      onMove={save}
+      onSave={save}
+      onRemove={save}
+      onRename={save}
+      onRefresh={save}
+    />,
+    {
+      crumbs: [{ label: "内容", href: layoutHref("列表_表格") }, { label: "秋季活动" }],
+    },
+  );
+
+/** 月和周是同一页的两种看法 */
+const schedule = (view: ScheduleView) => () =>
+  inFrame(
+    <Schedule
+      view={view}
+      events={SCHEDULE}
+      calendars={CALENDARS}
+      now={NOW}
+      onMove={save}
+      onSave={save}
+      onRemove={save}
+    />,
+    { current: "workspace", crumbs: [DESK, { label: "日程" }] },
+  );
+
 export const FLOWS = {
   流程_审批: () => <Approving />,
   流程_拒绝: () => <Approving rejecting="缺少 12-17 的餐饮发票，请补充后重新提交。" />,
+  流程_看板: board,
+  流程_日历月: schedule("month"),
+  流程_日历周: schedule("week"),
 } satisfies Screens;

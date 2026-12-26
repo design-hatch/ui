@@ -19,7 +19,7 @@ import { PageBody } from "./page-body";
 
 export type Shortcut = Target & { label: string; icon: IconComponent };
 
-export type Meeting = Pick<CalendarEventProps, "title" | "time" | "location" | "tone">;
+export type Meeting = Pick<CalendarEventProps, "title" | "time" | "location" | "tone" | "calendar">;
 
 export type Visit = {
   id: string;

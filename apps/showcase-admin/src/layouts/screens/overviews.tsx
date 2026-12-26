@@ -121,7 +121,7 @@ function Desk() {
         },
       ]}
       onCreate={() => go("表单_单页")}
-      onViewAll={todo}
+      onViewAll={(what) => (what === "日程" ? go("流程_日历周") : todo())}
       renderLink={renderLink}
     />,
     { menu, current: "workspace", crumbs: [{ label: "工作台" }] },

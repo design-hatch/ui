@@ -1,5 +1,8 @@
 import type { Todo } from "../layouts/handle-todo-dialog";
+import { lookOf } from "../layouts/schedule-item";
+import { inOrder, isOn, timeText } from "../layouts/schedule-time.ts";
 import type { Meeting } from "../layouts/workspace";
+import { CALENDARS, SCHEDULE } from "./schedule";
 
 export const NOW = "2026-12-23 14:30";
 
@@ -58,8 +61,7 @@ export const TODOS: readonly Todo[] = [
   },
 ];
 
-export const MEETINGS: readonly Meeting[] = [
-  { title: "产品周会", time: "10:00–11:30", location: "三楼会议室", tone: 1 },
-  { title: "方案评审", time: "14:00–15:00", location: "二楼会议室", tone: 3 },
-  { title: "供应商沟通", time: "16:00–17:30", location: "线上会议", tone: 2 },
-];
+/** 今天的几件，和日程页是同一份 */
+export const MEETINGS: readonly Meeting[] = inOrder(
+  SCHEDULE.filter((item) => isOn(item, NOW.slice(0, 10))),
+).map((item) => ({ ...lookOf(item, CALENDARS), time: timeText(item) }));
