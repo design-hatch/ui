@@ -12,7 +12,10 @@ import { Text } from "@/components/ui/text";
 export type ButtonVariant =
   "primary" | "secondary" | "elevated" | "ghost" | "danger" | "danger-solid";
 export type ButtonSize = "lg" | "xl" | "sm";
-/** done、failed 只用于主要按钮：结果直接写在按钮上，failed 时再点就是重试 */
+/**
+ * done、failed 只用于主要按钮：结果直接写在按钮上，failed 时再点就是重试。
+ * done 留在页面上时，onPress 换成查看或取消，例如点“已报名”看凭证；没有可做的就不传 onPress，点了没有反应
+ */
 export type ButtonStatus = "idle" | "loading" | "done" | "failed";
 
 type Look = {
@@ -134,7 +137,7 @@ export function Button({
   const iconColor = useColor(look.icon);
   const spinnerColor = useColor(look.spinner);
   const LeadingIcon = status === "done" ? CheckIcon : status === "failed" ? RefreshIcon : icon;
-  const inactive = disabled || status === "loading" || status === "done";
+  const inactive = disabled || status === "loading" || (status === "done" && !onPress);
 
   // 写在 Pressable 外面：按下时内容不变，不用跟着重新渲染
   const content = (

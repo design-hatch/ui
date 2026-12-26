@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { Button, type ButtonStatus, type ButtonVariant } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 import { Section } from "../section";
 
 const VARIANTS: [ButtonVariant, string][] = [
@@ -23,7 +24,7 @@ export function ButtonDemo() {
           <Button variant={variant} label="小" size="sm" onPress={() => {}} />
         </View>
       ))}
-      <Button label="已报名" status="done" />
+      <Button label="已报名" status="done" onPress={() => toast.text("可以看凭证或取消")} />
       <Button label="没成功，点这里重试" status="failed" onPress={() => {}} />
       <Submit />
     </Section>
@@ -50,5 +51,11 @@ function Submit() {
       if (result === "done") timer.current = setTimeout(() => setStatus("idle"), 2000);
     }, 1500);
   };
-  return <Button label={LABELS[status]} status={status} onPress={submit} />;
+  return (
+    <Button
+      label={LABELS[status]}
+      status={status}
+      onPress={status === "done" ? undefined : submit}
+    />
+  );
 }
