@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "link",
+  "type": "registry:ui",
+  "title": "链接 Link",
+  "categories": [
+    "基础"
+  ],
+  "dependencies": [
+    "lucide-react@^1.96.0"
+  ],
+  "registryDependencies": [
+    "@ui-admin/lib",
+    "@ui-admin/nav-link"
+  ],
+  "files": [
+    {
+      "path": "ui/link.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { ArrowUpRight } from \"lucide-react\";\nimport type { ComponentProps, ReactNode } from \"react\";\nimport { cx, focusOuter } from \"@/components/ui/lib\";\nimport { NavLink, type RenderLink } from \"@/components/ui/nav-link\";\n\nexport type LinkProps = Omit<ComponentProps<\"a\">, \"href\" | \"className\" | \"style\" | \"children\"> & {\n  href: string;\n  /** 换成路由库的链接，例如 (href) => <Link to={href} /> */\n  renderLink?: RenderLink;\n  /** 写在一段文字里：字号跟着那段文字，一直有下划线，能跟着换行 */\n  inline?: boolean;\n  /** 在新窗口打开，后面带外部图标，读屏也会说明 */\n  external?: boolean;\n  disabled?: boolean;\n  /** 写清楚去哪里，例如“查看详情” */\n  children: ReactNode;\n  /** 只用来排布，例如 ml-auto */\n  className?: string;\n};\n\n/** 链接 Link：用于跳转，不用于提交。单独放的和表格里的，悬停时才出现下划线 */\nexport function Link({\n  href,\n  renderLink,\n  inline = false,\n  external = false,\n  disabled = false,\n  children,\n  className,\n  ...rest\n}: LinkProps) {\n  const look = cx(\n    \"rounded-ui-sm underline-offset-4\",\n    inline ? \"underline\" : \"inline-flex items-center gap-1 text-ui-md\",\n    disabled\n      ? \"text-ui-text-disabled\"\n      : cx(\n          // 悬停、按下不换字的颜色：实色底的那几个颜色拿来写字，深色下看不清\n          \"text-ui-brand-text transition-colors duration-ui-fast active:bg-ui-bg-pressed\",\n          inline ? \"hover:decoration-2\" : \"hover:underline\",\n          focusOuter,\n        ),\n    className,\n  );\n  const content = (\n    <>\n      {children}\n      {external && (\n        <>\n          <ArrowUpRight\n            size={14}\n            className={inline ? \"ml-0.5 inline align-[-0.125em]\" : \"shrink-0\"}\n          />\n          <span className=\"sr-only\">（在新窗口打开）</span>\n        </>\n      )}\n    </>\n  );\n  if (disabled)\n    return (\n      <span role=\"link\" aria-disabled className={look}>\n        {content}\n      </span>\n    );\n  return (\n    <NavLink\n      {...rest}\n      {...(external && { target: \"_blank\", rel: \"noopener noreferrer\" })}\n      href={href}\n      renderLink={renderLink}\n      className={look}\n    >\n      {content}\n    </NavLink>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

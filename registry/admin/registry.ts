@@ -19,6 +19,16 @@ export default {
     divider: { title: "分割线 Divider", categories: ["基础"] },
     kbd: { title: "快捷键 Kbd", categories: ["基础"] },
     "brand-logo": { title: "品牌标志 BrandLogo", categories: ["基础"] },
+    "button-group": {
+      title: "按钮组 ButtonGroup、按钮带下拉 SplitButton",
+      categories: ["基础"],
+    },
+    link: { title: "链接 Link", categories: ["基础"] },
+    "payment-logo": {
+      title: "支付方式标志 PaymentLogo",
+      categories: ["基础"],
+      officialColors: true,
+    },
     "text-field": { title: "文本框 TextField", categories: ["表单"] },
     "form-item": { title: "表单项 FormItem", categories: ["表单"] },
     "text-area": { title: "多行文本 TextArea", categories: ["表单"] },
