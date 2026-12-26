@@ -61,6 +61,7 @@ export default {
     "pricing-card": { title: "价格卡 PricingCard", categories: ["营销"] },
     "compare-table": { title: "对比表 CompareTable", categories: ["营销"] },
     "download-button": { title: "下载按钮 DownloadButton", categories: ["营销"] },
+    "qr-code": { title: "二维码 QrCode", categories: ["营销"] },
     tooltip: { title: "文字提示 Tooltip", categories: ["反馈"] },
     spinner: { title: "加载图标 Spinner", categories: ["反馈"] },
     "status-icon": { title: "状态图标 StatusIcon", categories: ["反馈"] },
