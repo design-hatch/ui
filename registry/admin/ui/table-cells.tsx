@@ -11,7 +11,7 @@ import {
 } from "react";
 import { useRender } from "@base-ui/react/use-render";
 import { Avatar } from "@/components/ui/avatar";
-import { cx, focusOuter } from "@/components/ui/lib";
+import { cx, focusOuter, isComposing } from "@/components/ui/lib";
 import { Spinner } from "@/components/ui/spinner";
 import { TextField } from "@/components/ui/text-field";
 
@@ -151,7 +151,6 @@ export function EditCell({
       setSaving(false);
       if (!ok) {
         setFailed(true);
-        if (byKey) input.current?.focus();
         return;
       }
     }
@@ -183,7 +182,7 @@ export function EditCell({
             setFailed(false);
           }}
           onKeyDown={(event) => {
-            if (event.nativeEvent.isComposing) return;
+            if (isComposing(event)) return;
             if (event.key === "Enter") {
               event.preventDefault();
               void save(true);

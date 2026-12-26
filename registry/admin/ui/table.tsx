@@ -89,9 +89,10 @@ export type TableProps<Row> = {
   };
   /**
    * 整行编辑：哪一行在编辑，值是 rowKey；没有时不传。这一行里的格子换成列的 edit。
-   * 在输入框里按回车触发 onSave，按 Esc 触发 onCancel。只改一格的用 EditCell
+   * 在输入框里按回车触发 onSave，按 Esc 触发 onCancel。要等接口的，等的时候传 saving，
+   * 回车和 Esc 先不管。只改一格的用 EditCell
    */
-  editing?: { key: string; onSave: () => void; onCancel: () => void };
+  editing?: { key: string; saving?: boolean; onSave: () => void; onCancel: () => void };
   /** 数据多时用 sm（40），带头像和说明时用 lg（56） */
   density?: "md" | "sm" | "lg";
   /** disabled 变淡、不能勾选；error 是浅红底 */
@@ -315,6 +316,7 @@ export function Table<Row>({
                 const line = (
                   <BodyRow
                     editing={edited}
+                    saving={editing?.saving}
                     onSave={editing?.onSave}
                     onCancel={editing?.onCancel}
                     aria-selected={selection ? checked : undefined}

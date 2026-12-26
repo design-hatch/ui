@@ -2,12 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "use-shortcut",
   "type": "registry:ui",
-  "registryDependencies": [],
+  "registryDependencies": [
+    "@ui-admin/lib"
+  ],
   "files": [
     {
       "path": "ui/use-shortcut.ts",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport { useEffect, useRef } from \"react\";\n\n/** 在页面任何地方按下 mod+k 这样的快捷键时执行。mod 在 Mac 上是 ⌘，其他是 Ctrl */\nexport function useShortcut(keys: string | undefined, run: () => void) {\n  const latest = useRef(run);\n  useEffect(() => {\n    latest.current = run;\n  });\n  useEffect(() => {\n    if (!keys) return;\n    const parts = keys.split(\"+\");\n    const onKeyDown = (event: KeyboardEvent) => {\n      if (\n        event.key.toLowerCase() !== parts.at(-1) ||\n        (event.metaKey || event.ctrlKey) !== parts.includes(\"mod\") ||\n        event.shiftKey !== parts.includes(\"shift\") ||\n        event.altKey !== parts.includes(\"alt\")\n      )\n        return;\n      event.preventDefault();\n      latest.current();\n    };\n    window.addEventListener(\"keydown\", onKeyDown);\n    return () => window.removeEventListener(\"keydown\", onKeyDown);\n  }, [keys]);\n}\n"
+      "content": "\"use client\";\n\nimport { useEffect, useRef } from \"react\";\nimport { isMac } from \"@/components/ui/lib\";\n\nconst EDITABLE = \"input, textarea, select, [contenteditable]:not([contenteditable=false])\";\n\n/**\n * 在页面任何地方按下 mod+k 这样的快捷键时执行。mod 在 Mac 上是 ⌘，其他是 Ctrl。\n * 没有 mod 的（例如 / 或 c），正在输入文字时不触发\n */\nexport function useShortcut(keys: string | undefined, run: () => void) {\n  const latest = useRef(run);\n  useEffect(() => {\n    latest.current = run;\n  });\n  useEffect(() => {\n    if (!keys) return;\n    const parts = keys.split(\"+\");\n    const onKeyDown = (event: KeyboardEvent) => {\n      const mod = parts.includes(\"mod\");\n      const mac = isMac();\n      if (\n        // 浏览器自动填充时发的按键没有 key\n        event.key?.toLowerCase() !== parts.at(-1) ||\n        event.metaKey !== (mod && mac) ||\n        event.ctrlKey !== (mod && !mac) ||\n        event.shiftKey !== parts.includes(\"shift\") ||\n        event.altKey !== parts.includes(\"alt\") ||\n        (!mod && (event.target as Element).closest?.(EDITABLE))\n      )\n        return;\n      event.preventDefault();\n      // 按住不放只算一次\n      if (!event.repeat) latest.current();\n    };\n    window.addEventListener(\"keydown\", onKeyDown);\n    return () => window.removeEventListener(\"keydown\", onKeyDown);\n  }, [keys]);\n}\n"
     }
   ],
   "meta": {

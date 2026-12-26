@@ -18,7 +18,7 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
-import { cx, focusInner, focusOuter } from "@/components/ui/lib";
+import { cx, focusInner, focusOuter, isComposing } from "@/components/ui/lib";
 import { Spinner } from "@/components/ui/spinner";
 import type { TableColumn, TableSort } from "@/components/ui/table";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -310,7 +310,7 @@ export function DetailRow({
               style={{ paddingLeft: lead + 12 }}
               className="border-b border-ui-border-subtle bg-ui-bg-page py-4 pr-4"
             >
-              {children()}
+              <OnlyWhenOpen render={children} />
             </div>
           </Collapsible.Panel>
         </div>
@@ -318,6 +318,9 @@ export function DetailRow({
     </Collapsible.Root>
   );
 }
+
+/** 面板打开了才执行，没展开的行不白算，也不会读到还没取回来的内容 */
+const OnlyWhenOpen = ({ render }: { render: () => ReactNode }) => render();
 
 export type TreeNode = {
   level: number;
@@ -365,6 +368,7 @@ export function TreeCell({
         <span className="w-4 shrink-0" />
       ) : (
         <ToggleArrow
+          data-tree-toggle
           open={open}
           label={`${label}的下级`}
           loading={loading}
@@ -392,12 +396,14 @@ function treeKeys(event: KeyboardEvent<HTMLButtonElement>, open: boolean, onTogg
   let near = row?.[step];
   while (near) {
     const other = levelOf(near);
-    // 往下只在自己的下级里找，往上找第一个级别更高的
-    if (key === "ArrowRight" && other <= level) return;
-    const arrow = near.querySelector<HTMLElement>("button[aria-expanded]");
-    if (arrow && (key === "ArrowRight" || other < level)) {
-      arrow.focus();
-      return;
+    // 往下只在自己的下级里找，往上找第一个级别更高的。没有级别的是展开的详情，跳过
+    if (other > 0) {
+      if (key === "ArrowRight" && other <= level) return;
+      const arrow = near.querySelector<HTMLElement>("[data-tree-toggle]");
+      if (arrow && (key === "ArrowRight" || other < level)) {
+        arrow.focus();
+        return;
+      }
     }
     near = near[step];
   }
@@ -412,11 +418,13 @@ const FOCUSABLE =
 /** 数据行。整行在编辑时：焦点进到第一个输入框，回车保存，Esc 取消，退出后回到原来那一格 */
 export function BodyRow({
   editing,
+  saving,
   onSave,
   onCancel,
   ...rest
 }: Omit<ComponentProps<"tr">, "ref"> & {
   editing: boolean;
+  saving?: boolean;
   onSave?: () => void;
   onCancel?: () => void;
 }) {
@@ -456,17 +464,18 @@ export function BodyRow({
         const target = event.target as HTMLElement;
         // 下拉面板不在这一行里，它的按键不归这里管
         if (!editing || event.defaultPrevented || !row.current?.contains(target)) return;
+        if (isComposing(event)) return;
         if (event.key === "Escape") {
           event.stopPropagation();
-          onCancel?.();
+          if (!saving) onCancel?.();
         } else if (
           event.key === "Enter" &&
           target instanceof HTMLInputElement &&
-          target.getAttribute("aria-expanded") !== "true" &&
-          !event.nativeEvent.isComposing
+          target.getAttribute("aria-expanded") !== "true"
         ) {
           event.preventDefault();
-          onSave?.();
+          // 按住不放时只存一次
+          if (!saving && !event.repeat) onSave?.();
         }
       }}
     />

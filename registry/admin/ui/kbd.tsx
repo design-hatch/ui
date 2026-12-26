@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { cx } from "@/components/ui/lib";
+import { cx, isMac } from "@/components/ui/lib";
 
 const MAC: Record<string, string> = {
   mod: "⌘",
@@ -21,7 +21,6 @@ const OTHER: Record<string, string> = {
 };
 
 const never = () => () => {};
-const isMac = () => /Mac|iPhone|iPad/.test(navigator.userAgent);
 
 /** 当前是不是 Mac。在服务器上先按不是算，到浏览器里再换 */
 export const useIsMac = () => useSyncExternalStore(never, isMac, () => false);

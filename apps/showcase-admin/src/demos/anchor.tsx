@@ -14,7 +14,7 @@ export function AnchorDemo() {
   return (
     <div
       ref={container}
-      className="flex h-80 items-start gap-6 overflow-y-auto rounded-ui-md border border-ui-border-default bg-ui-bg-surface px-6"
+      className="relative flex h-80 items-start gap-6 overflow-y-auto rounded-ui-md border border-ui-border-default bg-ui-bg-surface px-6"
     >
       <div className="flex-1 py-6">
         {SECTIONS.map(({ id, label }) => (

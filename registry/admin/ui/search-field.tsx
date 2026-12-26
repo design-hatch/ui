@@ -1,12 +1,13 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { type ComponentProps, useEffect, useRef } from "react";
+import { type ComponentProps, useEffect, useImperativeHandle, useRef } from "react";
 import { ClearButton } from "@/components/ui/clear-button";
 import { fieldAside, fieldBox, fieldInput } from "@/components/ui/field-box";
 import { Kbd } from "@/components/ui/kbd";
-import { cx } from "@/components/ui/lib";
+import { cx, isComposing } from "@/components/ui/lib";
 import { Spinner } from "@/components/ui/spinner";
+import { useShortcut } from "@/components/ui/use-shortcut";
 
 /** 停下来多久才搜，单位毫秒 */
 const PAUSE = 300;
@@ -37,9 +38,11 @@ export function SearchField({
   shortcut,
   disabled,
   className,
+  ref,
   ...rest
 }: SearchFieldProps) {
   const input = useRef<HTMLInputElement>(null);
+  useImperativeHandle(ref, () => input.current as HTMLInputElement);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const searched = useRef(value);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -93,7 +96,7 @@ export function SearchField({
         onKeyDown={(event) => {
           rest.onKeyDown?.(event);
           // 拼音选字时的回车和 Esc 归输入法
-          if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+          if (event.defaultPrevented || isComposing(event)) return;
           if (event.key === "Enter") search(value);
           if (event.key === "Escape" && value) {
             // 先清空，再按一次才轮到外面的弹层
@@ -110,23 +113,4 @@ export function SearchField({
       )}
     </div>
   );
-}
-
-/** mod+k 这样的快捷键：Mac 按 ⌘，其他按 Ctrl */
-function useShortcut(keys: string | undefined, run: () => void) {
-  const latest = useRef(run);
-  useEffect(() => {
-    latest.current = run;
-  });
-  useEffect(() => {
-    if (!keys) return;
-    const key = keys.split("+").at(-1);
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== key || !(event.metaKey || event.ctrlKey)) return;
-      event.preventDefault();
-      latest.current();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [keys]);
 }

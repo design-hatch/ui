@@ -45,7 +45,7 @@ export type CommandPaletteProps = {
    * 不传就在 groups 里按文字找
    */
   onSearch?: (query: string) => void;
-  /** 正在搜，原来的结果先留着 */
+  /** 正在搜。原来的结果先留着，搜到之前按回车和方向键都不动，免得打开旧的 */
   loading?: boolean;
   renderLink?: RenderLink;
 };
@@ -64,7 +64,7 @@ export function CommandPalette({ open, onOpenChange, shortcut, ...rest }: Comman
           aria-label="命令面板"
           className={cx(
             // 上边不动，结果变多变少时只往下长
-            "fixed top-[12dvh] left-1/2 z-40 flex max-h-[76dvh] w-125 max-w-[calc(100vw-48px)] -translate-x-1/2 flex-col rounded-ui-lg bg-ui-bg-raised shadow-ui-lg outline-none",
+            "fixed top-[12dvh] left-1/2 z-50 flex max-h-[76dvh] w-125 max-w-[calc(100vw-48px)] -translate-x-1/2 flex-col rounded-ui-lg bg-ui-bg-raised shadow-ui-lg outline-none",
             centerMotion,
           )}
         >
@@ -89,6 +89,9 @@ function Content({
   const [keyword, setKeyword] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const searched = useRef("");
+  /** 输入了、还没去搜的这一会儿，也算正在搜 */
+  const [waiting, setWaiting] = useState(false);
+  const busy = loading || waiting;
   const search = useRef(onSearch);
   useEffect(() => {
     search.current = onSearch;
@@ -105,9 +108,11 @@ function Content({
 
   const find = (text: string) => {
     setKeyword(text);
+    setWaiting(onSearch !== undefined && text !== searched.current);
     clearTimeout(timer.current);
     timer.current = setTimeout(
       () => {
+        setWaiting(false);
         if (searched.current === text) return;
         searched.current = text;
         search.current?.(text);
@@ -137,15 +142,20 @@ function Content({
       }}
     >
       <div className="flex h-14 shrink-0 items-center gap-3 border-b border-ui-border-default px-4">
-        {loading ? (
+        {busy ? (
           <Spinner tone="neutral" />
         ) : (
           <Search size={20} className="shrink-0 text-ui-text-secondary" />
         )}
         <Autocomplete.Input
           aria-label={placeholder}
-          aria-busy={loading || undefined}
+          aria-busy={busy || undefined}
           placeholder={placeholder}
+          onKeyDown={(event) => {
+            if (!busy || !["Enter", "ArrowDown", "ArrowUp"].includes(event.key)) return;
+            event.preventDefault();
+            event.preventBaseUIHandler();
+          }}
           onCompositionEnd={(event) => find(event.currentTarget.value)}
           className="min-w-0 flex-1 bg-transparent text-ui-lg text-ui-text-primary outline-none placeholder:text-ui-text-tertiary"
         />
@@ -155,7 +165,7 @@ function Content({
       </div>
       <Autocomplete.Empty>
         <div className="flex h-45 flex-col items-center justify-center gap-2 px-4 text-center">
-          {loading ? (
+          {busy ? (
             <Note icon={<Spinner size={24} tone="neutral" />} title="正在搜索" />
           ) : keyword === "" ? (
             <Note icon={<Search size={24} />} title="输入关键词开始搜索" />

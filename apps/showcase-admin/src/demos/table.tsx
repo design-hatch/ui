@@ -307,11 +307,15 @@ const STATUSES = Object.keys(STATUS_TONES).map((value) => ({
   label: value,
 }));
 
-/** 整行一起改，改完点保存 */
+/** 整行一起改，改完点保存，存一秒 */
 function RowEditing() {
   const [rows, setRows] = useState(() => CONTENTS.slice(0, 4));
   const [draft, setDraft] = useState<Content>();
-  const save = () => {
+  const [saving, setSaving] = useState(false);
+  const save = async () => {
+    setSaving(true);
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    setSaving(false);
     setRows((all) => all.map((row) => (row.id === draft?.id ? draft : row)));
     setDraft(undefined);
   };
@@ -323,6 +327,7 @@ function RowEditing() {
           <TextField
             size="sm"
             aria-label="名称"
+            readOnly={saving}
             value={draft.name}
             onValueChange={(name) => setDraft({ ...draft, name })}
             onClear={() => setDraft({ ...draft, name: "" })}
@@ -337,6 +342,7 @@ function RowEditing() {
             size="sm"
             aria-label="状态"
             options={STATUSES}
+            disabled={saving}
             value={draft.status}
             onValueChange={(status) => setDraft({ ...draft, status })}
             className="w-full"
@@ -350,6 +356,7 @@ function RowEditing() {
             size="sm"
             aria-label="部门"
             options={DEPARTMENTS.map((value) => ({ value, label: value }))}
+            disabled={saving}
             value={draft.department}
             onValueChange={(department) => setDraft({ ...draft, department })}
             className="w-full"
@@ -378,10 +385,10 @@ function RowEditing() {
       ),
       edit: () => (
         <ActionsCell>
-          <Button variant="ghost" size="sm" flush onClick={save}>
+          <Button variant="ghost" size="sm" flush loading={saving} onClick={save}>
             保存
           </Button>
-          <Button variant="ghost" size="sm" flush onClick={cancel}>
+          <Button variant="ghost" size="sm" flush disabled={saving} onClick={cancel}>
             取消
           </Button>
         </ActionsCell>
@@ -397,7 +404,7 @@ function RowEditing() {
         columns={columns.map((column) => ({ ...column, ...edits[column.key] }))}
         rows={rows}
         rowKey={rowKey}
-        editing={draft && { key: draft.id, onSave: save, onCancel: cancel }}
+        editing={draft && { key: draft.id, saving, onSave: save, onCancel: cancel }}
       />
     </>
   );

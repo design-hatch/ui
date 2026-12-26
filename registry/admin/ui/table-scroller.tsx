@@ -27,7 +27,7 @@ export function TableScroller({
         ref={ref}
         style={padding}
         className={cx(
-          "flex min-h-0 flex-1 flex-col overflow-auto",
+          "relative flex min-h-0 flex-1 flex-col overflow-auto",
           contained && "[container-type:inline-size]",
         )}
       >
@@ -39,7 +39,7 @@ export function TableScroller({
       <ScrollArea.Viewport
         ref={ref}
         style={padding}
-        className="flex min-h-0 flex-1 flex-col outline-none [container-type:inline-size] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ui-border-focus"
+        className="relative flex min-h-0 flex-1 flex-col [container-type:inline-size] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ui-border-focus"
       >
         <ScrollArea.Content className="flex flex-1 flex-col">{children}</ScrollArea.Content>
       </ScrollArea.Viewport>
