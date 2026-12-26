@@ -3,26 +3,10 @@ import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { FormItem } from "@/components/ui/form-item";
 import { PasswordField } from "@/components/ui/password-field";
-import { type PasswordLevel, PasswordStrength } from "@/components/ui/password-strength";
+import { PasswordStrength } from "@/components/ui/password-strength";
 import { AccountTitle } from "./account-frame";
+import { PASSWORD_RULE, strength } from "./password-rules";
 import { type Submit, useSubmit } from "./use-submit";
-
-const RULE = "至少 8 位，包含字母和数字";
-
-/** 不合规则的是弱；合了是中；再有符号，或者大小写都有、又够长的是强 */
-function strength(password: string): { level: PasswordLevel | null; hint?: string } {
-  if (password === "") return { level: null };
-  const missing = [
-    password.length < 8 && "至少 8 位",
-    !/[a-z]/i.test(password) && "加入字母",
-    !/\d/.test(password) && "加入数字",
-  ].filter(Boolean);
-  if (missing.length > 0) return { level: "weak", hint: `还要${missing.join("、")}` };
-  const symbol = /[^a-z\d]/i.test(password);
-  const long = /[a-z]/.test(password) && /[A-Z]/.test(password) && password.length >= 12;
-  if (symbol || long) return { level: "strong" };
-  return { level: "medium", hint: "加入符号会更安全" };
-}
 
 /** 找回密码第三步：设置新密码，保存后直接登录 */
 export function SetPassword({
@@ -59,7 +43,7 @@ export function SetPassword({
 
   return (
     <>
-      <AccountTitle title="设置新密码" description={`${RULE}。`} />
+      <AccountTitle title="设置新密码" description={`${PASSWORD_RULE}。`} />
       {failure && <Banner key={failures} tone="error" title={failure} />}
       <form
         noValidate
@@ -75,7 +59,7 @@ export function SetPassword({
         <input hidden readOnly type="text" name="email" autoComplete="username" value={email} />
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2" onBlur={leave}>
-            <FormItem label="新密码" required error={checked && weak ? RULE : undefined}>
+            <FormItem label="新密码" required error={checked && weak ? PASSWORD_RULE : undefined}>
               <PasswordField
                 ref={first}
                 size="lg"

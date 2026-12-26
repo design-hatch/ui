@@ -9,6 +9,7 @@ import { TreeSelectField } from "@/components/ui/tree-select-panel";
 import { attempt, type Request } from "./attempt";
 import { useLeaveGuard } from "./leave-dialog";
 import { type Member, MEMBER_ROLES, type MemberRole } from "./members";
+import { ADMIN, type OrgPerson } from "./people.ts";
 
 type Focus = () => HTMLElement | null | undefined;
 
@@ -167,6 +168,108 @@ export function EditMemberDialog({
       </FormItem>
       <FormItem label="角色" required>
         <SelectField options={ROLES} value={role} onValueChange={setRole} disabled={busy} />
+      </FormItem>
+      {guard}
+    </Dialog>
+  );
+}
+
+/** 改一位成员的部门和角色，整个组织的成员页用 */
+export function EditPersonDialog({
+  person,
+  departments,
+  roles,
+  self,
+  onClose,
+  onSave,
+  focusAfterClose,
+}: {
+  /** 正在改谁，没有时对话框是关着的 */
+  person: OrgPerson | undefined;
+  departments: readonly string[];
+  roles: readonly string[];
+  /** 改的就是登录的人：角色不能自己换 */
+  self: boolean;
+  onClose: () => void;
+  onSave: Request<[person: OrgPerson]>;
+  focusAfterClose: Focus;
+}) {
+  const [shown, setShown] = useState(person);
+  const [department, setDepartment] = useState(person?.department ?? "");
+  const [role, setRole] = useState(person?.role ?? "");
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const [opened, setOpened] = useState(person !== undefined);
+  if (opened !== (person !== undefined)) {
+    setOpened(person !== undefined);
+    if (person) {
+      setShown(person);
+      setDepartment(person.department);
+      setRole(person.role);
+      setError(undefined);
+    }
+  }
+  const { leave, guard } = useLeaveGuard(
+    person !== undefined && (department !== shown?.department || role !== shown.role),
+    onClose,
+  );
+  const submit = async () => {
+    if (busy || !person) return;
+    setBusy(true);
+    const reason = await attempt(() => onSave({ ...person, department, role }));
+    setBusy(false);
+    if (reason) setError(reason);
+    else onClose();
+  };
+  const options = (names: readonly string[]) => names.map((name) => ({ value: name, label: name }));
+  return (
+    <Dialog
+      open={person !== undefined}
+      onOpenChange={leave}
+      title={`编辑“${shown?.name}”`}
+      busy={busy}
+      onSubmit={submit}
+      focusAfterClose={focusAfterClose}
+      footer={
+        <>
+          <Button variant="outline" disabled={busy} onClick={leave}>
+            取消
+          </Button>
+          <Button type="submit" loading={busy}>
+            保存
+          </Button>
+        </>
+      }
+    >
+      <FormItem label="部门" required>
+        <SelectField
+          options={options(departments)}
+          value={department}
+          onValueChange={setDepartment}
+          disabled={busy}
+        />
+      </FormItem>
+      <FormItem
+        label="角色"
+        required
+        error={error}
+        description={
+          self
+            ? "不能换掉自己的角色，请让别的管理员来改。"
+            : role === ADMIN && shown?.role !== ADMIN
+              ? "管理员能看到全部内容，也能修改设置和别人的权限。"
+              : undefined
+        }
+      >
+        <SelectField
+          options={options(roles)}
+          value={role}
+          onValueChange={(next) => {
+            setRole(next);
+            setError(undefined);
+          }}
+          disabled={busy || self}
+        />
       </FormItem>
       {guard}
     </Dialog>

@@ -7,11 +7,14 @@ export const SettingRow = ({
   description,
   checked,
   onCheckedChange,
+  loading,
 }: {
   label: string;
   description?: string;
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
+  /** 立即生效的，正在等接口 */
+  loading?: boolean;
 }) => (
   <Field.Root className="flex items-center gap-4">
     <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
@@ -22,6 +25,6 @@ export const SettingRow = ({
         </Field.Description>
       )}
     </div>
-    <Switch checked={checked} onCheckedChange={onCheckedChange} />
+    <Switch checked={checked} onCheckedChange={onCheckedChange} loading={loading} />
   </Field.Root>
 );
