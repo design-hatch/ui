@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { cx, focusInner } from "@/components/ui/lib";
-import { jumpTo, stopAt } from "@/components/ui/page-jump";
+import { jumpTo } from "@/components/ui/page-jump";
 import { useKeepInView } from "@/components/ui/use-keep-in-view";
+import { useReading } from "@/components/ui/use-reading";
 
 export type TocItem = {
   /** 那一节标题的 id */
@@ -29,7 +30,7 @@ export type TocProps = {
 
 /** 页内目录 Toc：长文章的目录，跟着滚动标出正在看的一节 */
 export function Toc({ items, variant = "side", title = "本页内容", className }: TocProps) {
-  const current = useReading(items);
+  const current = useReading(items.map(({ id }) => id));
   const nav = useRef<HTMLElement>(null);
   useKeepInView(nav, "[aria-current]", current.id);
   if (items.length < 3) return null;
@@ -80,7 +81,7 @@ export function Toc({ items, variant = "side", title = "本页内容", className
       ref={nav}
       aria-label={title}
       className={cx(
-        "sticky top-24 flex max-h-[calc(100dvh-6rem)] flex-col gap-3 self-start overflow-y-auto overscroll-contain pb-6 motion-safe:scroll-smooth max-ui-desktop:hidden",
+        "sticky top-24 flex max-h-[calc(100dvh-6rem)] flex-col gap-3 self-start overflow-y-auto pb-6 motion-safe:scroll-smooth max-ui-desktop:hidden",
         className,
       )}
     >
@@ -88,49 +89,4 @@ export function Toc({ items, variant = "side", title = "本页内容", className
       {list}
     </nav>
   );
-}
-
-/** 标题离停下的位置还差这么多时，就算读到了 */
-const NEAR = 16;
-
-/** 正在看哪一节 */
-function useReading(items: readonly TocItem[]) {
-  const [id, setId] = useState(items[0]?.id);
-  /** 点过一节以后先认这一节：靠近末尾的几节滚不到顶，按位置算会是别的。滚动停下、再滚起来时重新按位置算 */
-  const chosen = useRef(false);
-
-  const ids = items.map((item) => item.id).join("\n");
-  useEffect(() => {
-    const update = () => {
-      if (chosen.current) return;
-      const sections = ids.split("\n").flatMap((own) => document.getElementById(own) ?? []);
-      const { scrollHeight, clientHeight } = document.documentElement;
-      const atEnd = scrollY > 0 && scrollY + clientHeight >= scrollHeight - 1;
-      const passed = sections.filter(
-        (section) => section.getBoundingClientRect().top <= stopAt(section) + NEAR,
-      );
-      setId((atEnd ? sections.at(-1) : (passed.at(-1) ?? sections[0]))?.id);
-    };
-    const release = () => {
-      chosen.current = false;
-    };
-    update();
-    addEventListener("scroll", update, { passive: true });
-    addEventListener("resize", update);
-    const stops = ["scrollend", "wheel", "touchmove", "pointerdown", "keydown"] as const;
-    for (const name of stops) addEventListener(name, release, { passive: true });
-    return () => {
-      removeEventListener("scroll", update);
-      removeEventListener("resize", update);
-      for (const name of stops) removeEventListener(name, release);
-    };
-  }, [ids]);
-
-  return {
-    id,
-    choose: (next: string) => {
-      setId(next);
-      chosen.current = true;
-    },
-  };
 }

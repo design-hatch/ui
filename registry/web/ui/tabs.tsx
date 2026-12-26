@@ -8,7 +8,8 @@ import { NavLink } from "@/components/ui/nav-link";
 import { jumpTo } from "@/components/ui/page-jump";
 import { slideMotion } from "@/components/ui/transitions";
 import { useKeepInView } from "@/components/ui/use-keep-in-view";
-import { useSelectedSpot } from "@/components/ui/use-selected-spot";
+import { useReading } from "@/components/ui/use-reading";
+import { selectedOf, useSelectedSpot } from "@/components/ui/use-selected-spot";
 
 type Face = {
   label: string;
@@ -28,7 +29,7 @@ export type TabItem = Face & {
 export type TabLink = Face & {
   /** 另一个页面的地址，或者 #features 这样页内的一节 */
   href: string;
-  /** 正在看的是它 */
+  /** 正在看的是这个页面。# 开头的不用写，点了、滚到了哪一节，组件自己标 */
   current?: boolean;
 };
 
@@ -47,7 +48,7 @@ export type TabsProps = Common &
   (
     | {
         items: readonly TabItem[];
-        /** 一开始选中哪个，不写时是第一个 */
+        /** 一开始选中哪个，不写时是第一个没禁用的。选中的那个后来没有了，也回到它 */
         defaultValue?: string;
         /** 要由外面决定选中哪个时才用。不改 value，下划线和内容都不会动 */
         value?: string;
@@ -105,10 +106,8 @@ function PanelTabs({
   value,
   onValueChange,
 }: Extract<TabsProps, { links?: undefined }>) {
-  const [inner, setInner] = useState(
-    defaultValue ?? items.find(({ disabled }) => !disabled)?.value ?? "",
-  );
-  const current = value ?? inner;
+  const [inner, setInner] = useState(defaultValue);
+  const current = selectedOf(items, value ?? inner);
   const select = (next: string) => {
     setInner(next);
     onValueChange?.(next);
@@ -161,11 +160,12 @@ function LinkTabs({
   className,
   links,
 }: Extract<TabsProps, { items?: undefined }>) {
-  const { scroller, list, mark, slid } = useStrip(
-    variant,
-    links.find(({ current }) => current)?.href,
-    centered,
-  );
+  const page = links.find(({ current }) => current)?.href;
+  const sections = links.flatMap(({ href }) => (href.startsWith("#") ? href.slice(1) : []));
+  const reading = useReading(sections, page?.startsWith("#") ? page.slice(1) : undefined);
+  const selected =
+    sections.length > 0 && (page === undefined || page.startsWith("#")) ? `#${reading.id}` : page;
+  const { scroller, list, mark, slid } = useStrip(variant, selected, centered);
   return (
     <nav aria-label={label} className={cx("min-w-0", className)}>
       <Frame variant={variant} scroller={scroller}>
@@ -175,19 +175,29 @@ function LinkTabs({
               {mark}
             </li>
           )}
-          {links.map(({ href, current = false, ...face }) => (
-            <li key={href}>
-              <NavLink
-                href={href}
-                aria-current={current ? (href.startsWith("#") ? "location" : "page") : undefined}
-                data-selected={current || undefined}
-                onClick={href.startsWith("#") ? (event) => jumpTo(event, href.slice(1)) : undefined}
-                className={tabClass(variant, current, slid, false)}
-              >
-                <TabFace {...face} />
-              </NavLink>
-            </li>
-          ))}
+          {links.map(({ href, current: _current, ...face }) => {
+            const own = href === selected;
+            const section = href.startsWith("#") ? href.slice(1) : undefined;
+            return (
+              <li key={href}>
+                <NavLink
+                  href={href}
+                  aria-current={own ? (section === undefined ? "page" : "location") : undefined}
+                  data-selected={own || undefined}
+                  onClick={
+                    section === undefined
+                      ? undefined
+                      : (event) => {
+                          if (jumpTo(event, section)) reading.choose(section);
+                        }
+                  }
+                  className={tabClass(variant, own, slid, false)}
+                >
+                  <TabFace {...face} />
+                </NavLink>
+              </li>
+            );
+          })}
         </ul>
       </Frame>
     </nav>
@@ -287,7 +297,8 @@ function Panel({ hidden, onFound, ...rest }: ComponentProps<"div"> & { onFound: 
   });
   useEffect(() => {
     const own = panel.current;
-    const reveal = () => found.current();
+    // 里面的折叠面板找到时也会冒泡上来，那时自己已经开着
+    const reveal = (event: Event) => event.target === own && found.current();
     own?.addEventListener("beforematch", reveal);
     return () => own?.removeEventListener("beforematch", reveal);
   }, []);

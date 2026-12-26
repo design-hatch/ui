@@ -13,6 +13,16 @@ const RESULTS = [
 
 const MANY = ["一起编辑", "项目进度", "日程安排", "数据报表", "权限管理", "接口和集成", "安全"];
 
+const SECTIONS = [
+  {
+    id: "together",
+    label: "一起编辑",
+    words: "点上面的标签滚到这一节，滚到哪一节也会自己标出来。",
+  },
+  { id: "progress", label: "项目进度", words: "谁在做什么，做到哪一步。" },
+  { id: "schedule", label: "日程安排", words: "约一个大家都有空的时间。" },
+];
+
 export function TabsDemo() {
   const [kind, setKind] = useState("all");
   return (
@@ -53,16 +63,25 @@ export function TabsDemo() {
         items={MANY.map((label) => ({ value: label, label, content: text(`${label}的说明。`) }))}
         defaultValue="数据报表"
       />
-      <Tabs
-        label="跳到对应的功能"
-        variant="pill"
-        centered
-        links={[
-          { label: "一起编辑", href: "#tabs", current: true },
-          { label: "分页", href: "#pagination" },
-          { label: "上下篇", href: "#prev-next" },
-        ]}
-      />
+      <div>
+        <div className="sticky top-14 z-10 bg-ui-bg-page py-2 ui-tablet:top-18">
+          <Tabs
+            label="跳到对应的功能"
+            variant="pill"
+            centered
+            links={SECTIONS.map(({ id, label }) => ({ label, href: `#${id}` }))}
+          />
+        </div>
+        {SECTIONS.map(({ id, label, words }) => (
+          <section key={id} className="flex min-h-90 flex-col gap-3 pt-6">
+            {/* 标签固定在顶部导航下面，标题多让开 60 */}
+            <h3 id={id} className="scroll-mt-15 text-ui-2xl font-bold">
+              {label}
+            </h3>
+            {text(words)}
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

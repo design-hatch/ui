@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Ellipsis } from "lucide-react";
 import type { ReactNode } from "react";
 import { cx, focusInner, focusRing } from "@/components/ui/lib";
 import { NavLink } from "@/components/ui/nav-link";
+import { StepLink } from "@/components/ui/step-link";
 
 /** 换页的两种办法，选一种 */
 type Turning =
@@ -21,17 +22,20 @@ type Turning =
     };
 
 export type PaginationProps = Turning & {
-  /** 现在是第几页，从 1 开始 */
+  /** 现在是第几页，从 1 开始。多半是从网址里读的，超出范围时算最近的一页，不是数字时算第 1 页 */
   page: number;
-  /** 一共多少页。只有一页时什么都不显示 */
+  /** 一共多少页。只有一页、一页都没有时什么都不显示 */
   pageCount: number;
   /** 只用来排布，例如 mx-auto */
   className?: string;
 };
 
 /** 分页 Pagination：放在文章列表和搜索结果下面。手机上只留前后和当前页码 */
-export function Pagination({ page, pageCount, className, ...turning }: PaginationProps) {
-  if (pageCount <= 1) return null;
+export function Pagination({ page: wanted, pageCount, className, ...turning }: PaginationProps) {
+  const count = Math.ceil(pageCount);
+  // 写成“不大于 1”：NaN 也不显示
+  if (!(count > 1)) return null;
+  const page = Math.min(Math.max(Math.trunc(wanted) || 1, 1), count);
   return (
     <nav
       aria-label="分页"
@@ -45,7 +49,7 @@ export function Pagination({ page, pageCount, className, ...turning }: Paginatio
         上一页
       </Cell>
       <ol className="flex items-center gap-1 max-ui-tablet:hidden">
-        {pagesToShow(page, pageCount).map((item, index) => (
+        {pagesToShow(page, count).map((item, index) => (
           <li key={item ?? `gap-${index}`}>
             {item === undefined ? (
               <span className="flex size-10 items-center justify-center text-ui-text-tertiary">
@@ -67,13 +71,13 @@ export function Pagination({ page, pageCount, className, ...turning }: Paginatio
       </ol>
       <span className="font-ui-number text-ui-lg font-medium text-ui-text-primary ui-tablet:hidden">
         <span aria-hidden>
-          {page} / {pageCount}
+          {page} / {count}
         </span>
         <span className="sr-only">
-          第 {page} 页，共 {pageCount} 页
+          第 {page} 页，共 {count} 页
         </span>
       </span>
-      <Cell {...turning} to={page + 1} off={page >= pageCount} rel="next" className="px-4">
+      <Cell {...turning} to={page + 1} off={page >= count} rel="next" className="px-4">
         下一页
         <ChevronRight size={20} className="shrink-0" />
       </Cell>
@@ -97,7 +101,7 @@ function pagesToShow(page: number, count: number): (number | undefined)[] {
 type CellProps = Turning & {
   to: number;
   current?: boolean;
-  /** 前面或后面没有了 */
+  /** 上一页、下一页才写：前面或后面没有了 */
   off?: boolean;
   rel?: string;
   /** 读屏念的名称，不传就念里面的字 */
@@ -109,7 +113,7 @@ type CellProps = Turning & {
 function Cell({
   to,
   current = false,
-  off = false,
+  off,
   rel,
   label,
   className,
@@ -118,7 +122,7 @@ function Cell({
   onPageChange,
   disabled = false,
 }: CellProps) {
-  const stopped = off || (disabled && !current);
+  const stopped = off === true || (disabled && !current);
   const look = cx(
     "relative inline-flex h-10 items-center justify-center gap-1 rounded-ui-full text-ui-lg whitespace-nowrap pointer-coarse:before:absolute pointer-coarse:before:-inset-y-0.5 pointer-coarse:before:inset-x-0",
     current ? "font-semibold" : "font-medium",
@@ -148,11 +152,11 @@ function Cell({
         {children}
       </BaseButton>
     );
-  if (off)
+  if (off !== undefined)
     return (
-      <span role="link" aria-disabled {...shared}>
+      <StepLink {...shared} off={off} href={href(to)} rel={rel}>
         {children}
-      </span>
+      </StepLink>
     );
   return (
     <NavLink {...shared} href={href(to)} rel={rel}>
