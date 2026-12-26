@@ -5,6 +5,7 @@
     "lib": ["esnext", "dom", "dom.iterable"],
     "module": "preserve",
     "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
     "types": ["vite/client"],
     "paths": { "@/components/ui/*": ["../../registry/admin/ui/*"] }
   },
