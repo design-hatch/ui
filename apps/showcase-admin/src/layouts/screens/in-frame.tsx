@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { renderLink } from "../../render-link";
 import { ACCOUNT, ORGS } from "../../samples/account";
 import { MENU } from "../../samples/menu";
 import { AdminFrame, type AdminFrameProps } from "../admin-frame";
+import { currentOrg, rememberOrg } from "./current-org";
 import { useGo } from "./use-go";
 
 type Options = Partial<Omit<AdminFrameProps, "children">>;
@@ -19,12 +20,18 @@ function Framed({
   ...others
 }: Options & { children: ReactNode }) {
   const go = useGo();
+  const [org, setOrg] = useState(currentOrg);
   return (
     <AdminFrame
       menu={MENU}
       current={current}
       crumbs={crumbs}
       orgs={ORGS}
+      org={org}
+      onOrgChange={(id) => {
+        rememberOrg(id);
+        setOrg(id);
+      }}
       account={ACCOUNT}
       onSwitchOrg={() => go("账号_选择组织")}
       onSignOut={() => go("账号_登录")}

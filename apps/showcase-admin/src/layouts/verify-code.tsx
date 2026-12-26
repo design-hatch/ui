@@ -42,8 +42,12 @@ export function VerifyCode({
     if (check.failures === 0 || check.failure === NOT_SENT) return;
     setCode("");
     focusSlot(0);
-  }, [check.failures, check.failure]);
+    // 只看又失败了一次没有。点“重新发送”会清掉原因，那时已经填的不动
+  }, [check.failures]);
 
+  // 校验和重发错开：旧的验证码还在校验时重发，或者反过来，结果对不上
+  const checking = check.status !== "idle";
+  const resending = resend.status === "busy";
   const rejected = check.status === "idle" && check.failure !== undefined && code === "";
   const problem = incomplete
     ? `请输入完整的 ${LENGTH} 位验证码`
@@ -75,10 +79,11 @@ export function VerifyCode({
             setIncomplete(false);
           }}
           onComplete={check.submit}
+          readOnly={checking || resending}
           autoFocus
           error={incomplete || rejected}
         />
-        <Button type="submit" size="lg" loading={check.status !== "idle"}>
+        <Button type="submit" size="lg" loading={checking} disabled={resending}>
           继续
         </Button>
       </form>
@@ -91,16 +96,18 @@ export function VerifyCode({
             type="button"
             variant="ghost"
             flush
-            loading={resend.status === "busy"}
+            loading={resending}
+            disabled={checking}
             // 按钮比文字高，不把这一行撑开
             className="-my-1.5"
             onClick={async () => {
               // 上面只写最近一次的原因
-              if (check.status === "idle") check.reset();
+              check.reset();
+              resend.reset();
+              setIncomplete(false);
               if (!(await resend.submit())) return;
               resend.reset();
               setCode("");
-              setIncomplete(false);
               setUntil(Date.now() + WAIT * 1000);
               toast.success("验证码已重新发送");
               // 这个按钮换成了倒计时，焦点去第一格等着输新的

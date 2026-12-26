@@ -1,18 +1,19 @@
 import { useLocation } from "@tanstack/react-router";
-import { Building2, Store } from "lucide-react";
 import { type ReactNode, useRef } from "react";
 import { toast } from "@/components/ui/toast";
 import { renderLink } from "../../render-link";
+import { JOINED } from "../../samples/account";
 import { AccountFrame } from "../account-frame";
-import { ChooseOrg, type JoinedOrg } from "../choose-org";
+import { wait } from "../attempt";
+import { ChooseOrg } from "../choose-org";
 import { ForgotPassword } from "../forgot-password";
 import { layoutHref, type Screens } from "../names";
 import { SetPassword } from "../set-password";
 import { SignIn, type SignInForm } from "../sign-in";
 import { VerifyCode } from "../verify-code";
+import { rememberOrg } from "./current-org";
 import { HOME } from "./home";
 import { useGo } from "./use-go";
-import { wait } from "./wait";
 
 declare module "@tanstack/react-router" {
   interface HistoryState {
@@ -22,12 +23,6 @@ declare module "@tanstack/react-router" {
 }
 
 const EMAIL = "zhangsan@example.com";
-
-const JOINED: readonly JoinedOrg[] = [
-  { id: "one", name: "组织一", members: 128, last: true },
-  { id: "two", name: "组织二", members: 36, icon: Building2 },
-  { id: "three", name: "组织三", members: 8, icon: Store },
-];
 
 const notYet = () => toast.text("这里还没做");
 const LINKS = ["服务条款", "隐私政策", "帮助"].map((label) => ({ label, onClick: notYet }));
@@ -127,8 +122,9 @@ function ChooseOrgScreen() {
   return inAccount(
     <ChooseOrg
       orgs={JOINED}
-      onChoose={async () => {
+      onChoose={async (id) => {
         await wait();
+        rememberOrg(id);
         go(HOME);
         return undefined;
       }}

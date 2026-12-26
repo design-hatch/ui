@@ -11,7 +11,7 @@ import { PasswordField } from "@/components/ui/password-field";
 import { TextField } from "@/components/ui/text-field";
 import { AccountTitle } from "./account-frame";
 import { emailError } from "./email";
-import { type Submit, useSubmit } from "./use-submit";
+import { NOT_SENT, type Submit, useSubmit } from "./use-submit";
 
 export type SignInForm = { email: string; password: string; remember: boolean };
 
@@ -41,7 +41,8 @@ export function SignIn({
   const password = useRef<HTMLInputElement>(null);
   const { status, failure, failures, submit } = useSubmit(onSubmit, initialFailure);
   useEffect(() => {
-    if (failures === 0) return;
+    // 没连上接口，不是密码不对，再点一次就行
+    if (failures === 0 || failure === NOT_SENT) return;
     password.current?.focus();
     password.current?.select();
   }, [failures]);
@@ -97,7 +98,10 @@ export function SignIn({
               onValueChange={(value) => setForm({ ...form, password: value })}
               error={
                 (checked && !form.password) ||
-                (status === "idle" && failure !== undefined && form.password === tried)
+                (status === "idle" &&
+                  failure !== undefined &&
+                  failure !== NOT_SENT &&
+                  form.password === tried)
               }
             />
           </FormItem>

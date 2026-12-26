@@ -4,6 +4,7 @@ import empty from "../../assets/illustrations/empty.png";
 import forbidden from "../../assets/illustrations/forbidden.png";
 import notFound from "../../assets/illustrations/not-found.png";
 import serverError from "../../assets/illustrations/server-error.png";
+import { wait } from "../attempt";
 import { ContentEmpty } from "../content-empty";
 import { Forbidden } from "../forbidden";
 import type { Screens } from "../names";
@@ -15,7 +16,6 @@ import { noResultScreen } from "./no-result";
 import { partlyFailed } from "./overviews";
 import { useBack } from "./use-back";
 import { useGo } from "./use-go";
-import { wait } from "./wait";
 
 /** 旁边的文字已经说清楚了，插画不用读屏念 */
 const picture = (src: string) => <img src={src} alt="" />;

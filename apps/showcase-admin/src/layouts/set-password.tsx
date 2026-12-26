@@ -47,6 +47,7 @@ export function SetPassword({
 
   const { level, hint } = strength(password);
   const weak = level === null || level === "weak";
+  const passed = !weak && again === password;
   const both = `${password}\n${again}`;
   let mismatch: string | undefined;
   if (checked && again === "") mismatch = "请再输一次新密码";
@@ -66,9 +67,8 @@ export function SetPassword({
           event.preventDefault();
           setChecked(true);
           setSettled(both);
-          if (weak) first.current?.focus();
-          else if (again !== password) second.current?.focus();
-          else submit(password);
+          if (passed) submit(password);
+          else (weak ? first : second).current?.focus();
         }}
         className="flex flex-col gap-6"
       >
@@ -84,6 +84,10 @@ export function SetPassword({
                 autoFocus
                 // 看得见才不容易输错，下面还要再输一次
                 defaultRevealed
+                // 提交时会自动藏起来。没通过检查的还要接着改，先不藏
+                onRevealedChange={(_, details) => {
+                  if (details.reason === "form-submit" && !passed) details.cancel();
+                }}
                 value={password}
                 onValueChange={setPassword}
               />

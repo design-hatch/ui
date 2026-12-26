@@ -39,6 +39,7 @@ export function useSubmit<Value = void>(onSubmit: Submit<Value>, firstFailure?: 
     setFailures((before) => before + 1);
     return false;
   };
+  /** 清掉上次的原因。正在提交时不要调，那一次的结果还会回来 */
   const reset = () => {
     ready.current = true;
     setStatus("idle");

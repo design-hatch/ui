@@ -37,8 +37,12 @@ export type AdminFrameProps = {
   top?: { items: readonly TopMenuItem[]; current: string };
   /** 现在在哪里，写在顶部栏左边。传了 top 时那里是一级菜单，不显示 */
   crumbs?: readonly BreadcrumbItem[];
-  /** 登录的人加入的组织，第一个是现在这个 */
+  /** 登录的人加入的组织 */
   orgs: readonly Org[];
+  /** 现在在哪个组织，值是 id */
+  org: string;
+  /** 在侧栏顶部换了组织。内容跟着换、要不要回首页由外面定 */
+  onOrgChange: (id: string) => void;
   account: { name: string; role: string; email: string };
   /** 打开时侧栏就是收起的 */
   defaultCollapsed?: boolean;
@@ -61,6 +65,8 @@ export function AdminFrame({
   top,
   crumbs = [],
   orgs,
+  org,
+  onOrgChange,
   account,
   defaultCollapsed = false,
   onCollapsedChange,
@@ -70,7 +76,6 @@ export function AdminFrame({
   children,
 }: AdminFrameProps) {
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
-  const [org, setOrg] = useState(orgs[0]?.id ?? "");
   const [searching, setSearching] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
   // 换成没有侧栏的导航时，焦点原来在侧栏里的，放到顶部菜单的当前项上
@@ -88,7 +93,12 @@ export function AdminFrame({
           ? { title: top.items.find(({ key }) => key === top.current)?.label ?? "" }
           : {
               header: (
-                <OrgSwitcher orgs={orgs} value={org} onValueChange={setOrg} collapsed={collapsed} />
+                <OrgSwitcher
+                  orgs={orgs}
+                  value={org}
+                  onValueChange={onOrgChange}
+                  collapsed={collapsed}
+                />
               ),
               account: { ...account, menu: accountMenu },
             })}

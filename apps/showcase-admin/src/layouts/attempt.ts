@@ -1,5 +1,5 @@
 /** 等接口的样子，单位毫秒 */
-export const wait = (milliseconds: number) =>
+export const wait = (milliseconds = 1000) =>
   new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
 
 /** 交给接口去做。没做成时返回原因，例如“名称重复了”，也可以直接抛出错误 */
