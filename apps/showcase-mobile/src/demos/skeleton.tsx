@@ -24,6 +24,8 @@ export function SkeletonDemo() {
           <Skeleton type={type} />
         </View>
       ))}
+      <Text className="text-ui-xs text-ui-text-secondary">详情，铺满整页</Text>
+      <Skeleton type="detail" className="-mx-4" />
       <Text className="text-ui-xs text-ui-text-secondary">自己拼形状</Text>
       <SkeletonGroup className="rounded-ui-2xl bg-ui-bg-surface p-3 shadow-ui-sm">
         <View className="flex-row items-center gap-3">

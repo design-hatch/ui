@@ -13,6 +13,18 @@ const STATES: {
   { type: "empty", title: "还没有内容", message: "新建后会显示在这里。", primary: "新建" },
   { type: "offline", title: "网络已断开", message: "检查网络设置后重试。", primary: "重试" },
   {
+    type: "error",
+    title: "内容没有加载出来",
+    message: "可能是服务繁忙，请稍后重试。",
+    primary: "重试",
+  },
+  {
+    type: "timeout",
+    title: "内容没有加载出来",
+    message: "可能是网络太慢，换个网络后重试。",
+    primary: "重试",
+  },
+  {
     type: "forbidden",
     title: "你没有查看权限",
     message: "可以向管理员申请，通过后会通知你。",
