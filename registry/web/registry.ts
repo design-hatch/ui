@@ -51,6 +51,8 @@ export default {
     callout: { title: "提示块 Callout", categories: ["展示"] },
     chip: { title: "筛选标签 Chip、ChipGroup", categories: ["展示"] },
     "content-card": { title: "内容卡片 ContentCard", categories: ["展示"] },
+    table: { title: "表格 Table", categories: ["展示"] },
+    timeline: { title: "时间线 Timeline", categories: ["展示"] },
     image: { title: "图片 Image", categories: ["展示"] },
     "announcement-bar": { title: "公告条 AnnouncementBar", categories: ["营销"] },
     "section-heading": { title: "区块标题 SectionHeading", categories: ["营销"] },
