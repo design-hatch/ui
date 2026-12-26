@@ -1,5 +1,5 @@
 import { Download, Ellipsis, RefreshCw } from "lucide-react";
-import { lazy, type ReactNode, Suspense, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Banner } from "@/components/ui/banner";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -24,13 +24,6 @@ import { DateCell, NameCell, NumberCell } from "@/components/ui/table-cells";
 import { toast } from "@/components/ui/toast";
 import { PageBody } from "./page-body";
 import { type Part, type PartState, usePart } from "./use-part";
-
-const TrendChart = lazy(async () => ({
-  default: (await import("./dashboard-charts")).TrendChart,
-}));
-const SourceChart = lazy(async () => ({
-  default: (await import("./dashboard-charts")).SourceChart,
-}));
 
 const STATS = [
   { key: "visits", title: "访问次数", unit: "次", good: "up" },
@@ -120,6 +113,10 @@ export function Dashboard({
   renderLink?: RenderLink;
 }) {
   const [range, setRange] = useState(opened);
+  /** 日期框里写的认不出来，下面看的还是原来的范围 */
+  const [wrong, setWrong] = useState(false);
+  /** 换一个就把日期框里写错的字清掉 */
+  const [round, setRound] = useState(0);
   const [hint, setHint] = useState(true);
   const [hidden, setHidden] = useState<string[]>([]);
 
@@ -151,7 +148,12 @@ export function Dashboard({
       align="end"
       trigger={<IconButton icon={Ellipsis} label={`${title}的更多操作`} size="sm" />}
     >
-      <MenuItem icon={RefreshCw} onSelect={part.reload}>
+      <MenuItem
+        icon={RefreshCw}
+        onSelect={async () => {
+          if (!(await part.reload())) toast.error(`“${title}”没有刷新成功，看到的还是原来的`);
+        }}
+      >
         刷新
       </MenuItem>
       <MenuItem icon={Download} onSelect={() => onExport(title)}>
@@ -175,13 +177,17 @@ export function Dashboard({
               <SegmentedControl
                 aria-label="时间范围"
                 options={spans}
-                value={span}
+                // 写错日期时哪个都不选中，点原来那个也能换回来
+                value={wrong ? "" : span}
                 onValueChange={(next) => {
                   const from = spans.find(({ value }) => value === next)?.from;
                   if (from) setRange({ from, to: today });
+                  if (wrong) setRound(round + 1);
+                  setWrong(false);
                 }}
               />
               <DateField
+                key={round}
                 type="range"
                 aria-label="日期范围"
                 value={range}
@@ -189,7 +195,10 @@ export function Dashboard({
                 presets={presets}
                 // 清空或者写错时，还按原来的范围看
                 onValueChange={(next) => next && setRange(next)}
-                onInvalid={(message) => message && toast.error(message)}
+                onInvalid={(message) => {
+                  setWrong(message !== null);
+                  if (message) toast.error(message);
+                }}
                 className="w-63"
               />
               <Button variant="outline" icon={Download} onClick={() => onExport()}>
@@ -212,8 +221,8 @@ export function Dashboard({
         <div
           ref={stats}
           {...keepStats}
-          role="group"
-          aria-label="关键数据"
+          // 没加载出来时，里面那张卡就叫这个名称
+          {...(!summary.failed && { role: "group", "aria-label": "关键数据" })}
           tabIndex={-1}
           className="outline-none"
         >
@@ -269,12 +278,16 @@ export function Dashboard({
             }
           >
             {({ rows }) => (
-              <TrendChart
-                label={`${range.from} 至 ${range.to} 的访问次数`}
-                rows={rows}
-                series={series}
-                hidden={hidden}
-              />
+              <WithCharts title="访问趋势">
+                {({ TrendChart }) => (
+                  <TrendChart
+                    label={`${range.from} 至 ${range.to} 的访问次数`}
+                    rows={rows}
+                    series={series}
+                    hidden={hidden}
+                  />
+                )}
+              </WithCharts>
             )}
           </PartCard>
           <PartCard
@@ -283,7 +296,11 @@ export function Dashboard({
             empty="接入后显示各来源的占比。"
             actions={more("来源占比", sources)}
           >
-            {(data) => <SourceChart data={data} />}
+            {(data) => (
+              <WithCharts title="来源占比">
+                {({ SourceChart }) => <SourceChart data={data} />}
+              </WithCharts>
+            )}
           </PartCard>
         </Row>
 
@@ -395,21 +412,15 @@ function PartCard<Data>({
   children: (data: Data) => ReactNode;
 }) {
   const { data, failed, loading, reload } = part;
-  const box = useRef<HTMLDivElement>(null);
-  // 重试成功后按钮没了，焦点留在这张卡上
-  const focus = useFocusKeep(box, () => box.current);
+  const focus = useCardFocus();
   const height = short ? 160 : 260;
   return (
     <Card title={title} actions={data && actions}>
       <div
-        ref={box}
         {...focus}
-        role="group"
-        aria-label={title}
         aria-busy={loading}
-        tabIndex={-1}
         className={cx(
-          "flex min-w-0 flex-col outline-none",
+          "flex min-w-0 flex-col",
           !data && "justify-center",
           short ? "min-h-40" : "min-h-65",
           fade,
@@ -417,18 +428,7 @@ function PartCard<Data>({
         )}
       >
         {failed ? (
-          <EmptyState
-            type="error"
-            size="sm"
-            title="没有加载出来"
-            description="网络有点慢，其他内容不受影响。"
-            action={
-              <Button variant="outline" size="sm" loading={loading} onClick={reload}>
-                重试
-              </Button>
-            }
-            className="self-center"
-          />
+          <NotLoaded loading={loading} onRetry={reload} />
         ) : data === null ? (
           <EmptyState
             size="sm"
@@ -439,12 +439,84 @@ function PartCard<Data>({
         ) : data === undefined ? (
           <Loading title={title} height={height} />
         ) : (
-          <Suspense fallback={<Loading title={title} height={height} />}>{children(data)}</Suspense>
+          children(data)
         )}
       </div>
     </Card>
   );
 }
+
+/** 写在有“重试”的那一块上：成功后按钮没了，焦点留在这张卡上 */
+function useCardFocus() {
+  const ref = useRef<HTMLDivElement>(null);
+  const keep = useFocusKeep(ref, () => {
+    const card = ref.current?.closest("section");
+    if (card) card.tabIndex = -1;
+    return card;
+  });
+  return { ref, ...keep };
+}
+
+type Charts = typeof import("./dashboard-charts");
+let loaded: Charts | undefined;
+
+/** 图表的代码单独下载，先看到卡片和数字。没下载下来时只影响这张卡，点“重试”再下载一次 */
+function WithCharts({
+  title,
+  children,
+}: {
+  title: string;
+  children: (charts: Charts) => ReactNode;
+}) {
+  const [state, setState] = useState<"loading" | "failed" | "retrying" | "ready">(
+    loaded ? "ready" : "loading",
+  );
+  const load = async () => {
+    try {
+      loaded = await import("./dashboard-charts");
+      setState("ready");
+    } catch {
+      setState("failed");
+    }
+  };
+  useEffect(() => {
+    if (!loaded) void load();
+  }, []);
+
+  const focus = useCardFocus();
+  return (
+    <div {...focus} className="flex min-w-0 flex-1 flex-col">
+      {state === "ready" && loaded ? (
+        children(loaded)
+      ) : state === "loading" ? (
+        <Loading title={title} height={260} />
+      ) : (
+        <NotLoaded
+          loading={state === "retrying"}
+          onRetry={() => {
+            setState("retrying");
+            void load();
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+const NotLoaded = ({ loading, onRetry }: { loading: boolean; onRetry: () => void }) => (
+  <EmptyState
+    type="error"
+    size="sm"
+    title="没有加载出来"
+    description="网络有点慢，其他内容不受影响。"
+    action={
+      <Button variant="outline" size="sm" loading={loading} onClick={onRetry}>
+        重试
+      </Button>
+    }
+    className="m-auto"
+  />
+);
 
 /** 骨架和图一样高，换成图时下面的内容不会跳 */
 const Loading = ({ title, height }: { title: string; height: number }) => (

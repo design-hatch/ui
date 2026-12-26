@@ -158,7 +158,9 @@ export function Workspace({
           description={
             count > 0
               ? `今天有 ${count} 件事要处理，${meetings.length} 个会议。`
-              : `要处理的都处理完了，今天有 ${meetings.length} 个会议。`
+              : lists.fill.length > 0
+                ? `还有 ${lists.fill.length} 件要填写，今天有 ${meetings.length} 个会议。`
+                : `要处理的都处理完了，今天有 ${meetings.length} 个会议。`
           }
           actions={
             <Button icon={Plus} onClick={onCreate}>

@@ -1,6 +1,7 @@
 import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
+import { nowTime, today } from "@/components/ui/date";
 import { cx, focusOuter } from "@/components/ui/lib";
 import { PageHeader } from "@/components/ui/page-header";
 import { toast } from "@/components/ui/toast";
@@ -8,6 +9,7 @@ import { useUnloadWarning } from "./leave-dialog";
 import { PageBody } from "./page-body";
 import { type SaveResult, useDraft } from "./use-draft";
 import type { FormApi } from "./use-form";
+import { useHere } from "./use-here";
 
 /** 新建、编辑一条内容的页面都要接的 */
 export type FormPageActions<Form> = {
@@ -15,12 +17,14 @@ export type FormPageActions<Form> = {
   onSaveDraft: (values: Form) => Promise<SaveResult>;
   /** 发布。没成功时返回原因，例如“网络断开了” */
   onPublish: (values: Form) => Promise<string | void>;
-  /** 发布成功以后，一般是回到列表 */
+  /** 发布成功以后，一般是回到列表。等的时候已经离开这一页的不会调 */
   onPublished: (values: Form) => void;
   onPreview: () => void;
   onBack: () => void;
   /** 有没有还没保存的修改，变了就说一声。换页面时要不要拦，由外面的路由决定，拦下来打开 LeaveDialog */
   onUnsavedChange?: (unsaved: boolean) => void;
+  /** 现在，写法是 2026-12-23 14:32。不传就是真的现在 */
+  now?: string;
 };
 
 /**
@@ -40,6 +44,7 @@ export function FormPage<Form>({
   onPreview,
   onBack,
   onUnsavedChange,
+  now = `${today()} ${nowTime()}`,
   children,
 }: FormPageActions<Form> & {
   title: string;
@@ -54,25 +59,32 @@ export function FormPage<Form>({
   bodyRef?: Ref<HTMLDivElement>;
   children: ReactNode;
 }) {
-  const [publishing, setPublishing] = useState(false);
+  const [stage, setStage] = useState<"filling" | "publishing" | "published">("filling");
+  const publishing = stage === "publishing";
+  /** 正在发布、已经发布了，都不能再改、再点 */
+  const locked = stage !== "filling";
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string>();
   const top = useRef<HTMLDivElement>(null);
   const draft = useDraft({
     values: form.values,
     savedAt,
+    now,
     onSave: onSaveDraft,
-    paused: publishing,
+    paused: locked,
   });
+  const here = useHere();
 
   // 发布到一半也不能随便离开
-  const unsaved = draft.unsaved || publishing;
+  const unsaved = stage !== "published" && (draft.unsaved || publishing);
   useUnloadWarning(unsaved);
   const report = useRef(onUnsavedChange);
   useEffect(() => {
     report.current = onUnsavedChange;
   });
-  useEffect(() => report.current?.(unsaved), [unsaved]);
+  useEffect(() => {
+    report.current?.(unsaved);
+  }, [unsaved]);
 
   const saveDraft = async () => {
     setSaving(true);
@@ -84,11 +96,19 @@ export function FormPage<Form>({
   const publish = async () => {
     setProblem(undefined);
     if (!form.check()) return;
-    setPublishing(true);
+    setStage("publishing");
     await draft.settle();
     const reason = await onPublish(form.values).catch(() => "请再试一次");
-    setPublishing(false);
-    if (reason) return setProblem(reason);
+    if (!here.current) {
+      if (reason) toast.error(`“${title}”没有发布成功：${reason}`);
+      else toast.success(`“${title}”已经发布了`);
+      return;
+    }
+    if (reason) {
+      setStage("filling");
+      return setProblem(reason);
+    }
+    setStage("published");
     // 已经发布了，接着换页面不用再问
     onUnsavedChange?.(false);
     onPublished(form.values);
@@ -107,31 +127,30 @@ export function FormPage<Form>({
           <PageHeader
             type="form"
             title={title}
-            saved={publishing ? "发布中" : draft.text}
+            saved={locked ? (publishing ? "发布中" : "已发布") : draft.text}
             onBack={() => !publishing && onBack()}
             actions={
               <>
-                <Button variant="outline" disabled={publishing} onClick={onPreview}>
+                <Button variant="outline" disabled={locked} onClick={onPreview}>
                   预览
                 </Button>
-                <Button
-                  variant="outline"
-                  loading={saving}
-                  disabled={publishing}
-                  onClick={saveDraft}
-                >
+                <Button variant="outline" loading={saving} disabled={locked} onClick={saveDraft}>
                   存草稿
                 </Button>
-                <Button loading={publishing} onClick={publish}>
+                <Button loading={publishing} disabled={locked} onClick={publish}>
                   发布
                 </Button>
               </>
             }
           />
+          {/* 平时存好了不用念，没存上才说 */}
+          <span role="status" className="sr-only">
+            {draft.failed && !locked && draft.text}
+          </span>
         </div>
       }
     >
-      <div ref={top} inert={publishing} className={cx("flex scroll-mt-17 flex-col gap-4", width)}>
+      <div ref={top} inert={locked} className={cx("flex scroll-mt-17 flex-col gap-4", width)}>
         {problem && (
           <Banner
             tone="error"

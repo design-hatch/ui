@@ -14,7 +14,8 @@ export type PartState<Data> = {
   data: Data | null | undefined;
   failed: boolean;
   loading: boolean;
-  reload: () => void;
+  /** 同样的时间范围再取一次。没取到时返回 false，手上有的留着不动 */
+  reload: () => Promise<boolean>;
 };
 
 /** 时间范围一变就重新取，晚到的旧结果不要。part 不传时什么都不做 */
@@ -30,16 +31,17 @@ export function usePart<Data>(part: Part<Data> | undefined, range: DateRange): P
   const turn = useRef(0);
 
   const load = async () => {
-    if (!part) return;
+    if (!part) return true;
     turn.current += 1;
     const mine = turn.current;
     const next = await part.load(range).then(
       (data) => ({ key, data, failed: false }),
       () => ({ key, failed: true }),
     );
-    if (mine !== turn.current) return;
-    setState(next);
+    if (mine !== turn.current) return true;
+    setState((now) => (next.failed && now.key === key && now.data !== undefined ? now : next));
     setAgain(false);
+    return !next.failed;
   };
   useEffect(() => {
     if (state.key !== key) void load();
@@ -56,7 +58,7 @@ export function usePart<Data>(part: Part<Data> | undefined, range: DateRange): P
     loading: part !== undefined && (again || state.key !== key),
     reload: () => {
       setAgain(true);
-      void load();
+      return load();
     },
   };
 }

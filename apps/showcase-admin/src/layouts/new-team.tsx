@@ -13,11 +13,13 @@ import { SelectField } from "@/components/ui/select-field";
 import { Steps } from "@/components/ui/steps";
 import { TextArea } from "@/components/ui/text-area";
 import { TextField } from "@/components/ui/text-field";
+import { toast } from "@/components/ui/toast";
 import { atMost, need, type Rules } from "./form-check.ts";
 import { useUnloadWarning } from "./leave-dialog";
 import { PageBody } from "./page-body";
 import { SettingRow } from "./setting-row";
 import { Field, Pair, useForm } from "./use-form";
+import { useHere } from "./use-here";
 
 type Join = "approval" | "free";
 
@@ -99,7 +101,9 @@ export function NewTeam({
   useEffect(() => {
     report.current = onUnsavedChange;
   });
-  useEffect(() => report.current?.(unsaved), [unsaved]);
+  useEffect(() => {
+    report.current?.(unsaved);
+  }, [unsaved]);
 
   // 换了一步，焦点放到新一步的标题上，接着按 Tab 就是第一项
   const at = done ? STEPS.length : step;
@@ -117,13 +121,22 @@ export function NewTeam({
     setProblem(undefined);
     setStep(next);
   };
+  const here = useHere();
+  /** 做成了、人也还在这一页，才返回 true，接着往下走 */
   const run = async (kind: "saving" | "creating", request: () => Promise<string | void>) => {
     setProblem(undefined);
     setBusy(kind);
     const reason = await request().catch(() => "请再试一次");
+    const word = kind === "saving" ? "保存" : "创建";
+    const failure = reason && `没有${word}成功：${reason}`;
+    if (!here.current) {
+      if (failure) toast.error(`“${values.name.trim()}”${failure}`);
+      else toast.success(`“${values.name.trim()}”已经${word}好了`);
+      return false;
+    }
     setBusy(undefined);
-    if (reason) setProblem(`${kind === "saving" ? "没有保存成功" : "没有创建成功"}：${reason}`);
-    return !reason;
+    if (failure) setProblem(failure);
+    return !failure;
   };
   const submit = async () => {
     if (busy || !form.check(STEPS[step]?.keys)) return;

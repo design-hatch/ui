@@ -2,7 +2,7 @@ import { DonutChart, type DonutItem } from "@/components/ui/donut-chart";
 import type { ChartSeries } from "@/components/ui/chart-parts";
 import { LineChart } from "@/components/ui/line-chart";
 
-// 用到 Recharts 的两张图放在一个文件里，看板用 React.lazy 加载它，先看到卡片和数字
+// 用到 Recharts 的两张图放在一个文件里，看板打开后再下载它，先看到卡片和数字
 
 export const TrendChart = ({
   label,
