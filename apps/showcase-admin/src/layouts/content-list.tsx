@@ -17,10 +17,11 @@ import { ViewBar } from "@/components/ui/view-bar";
 import { attempt } from "./attempt";
 import type { Content } from "./content";
 import { ContentCards } from "./content-cards";
-import { contentColumns, wideColumns } from "./content-columns";
+import { ContentPhoneCards } from "./content-phone-cards";
+import { contentColumns, wideColumns, ON_TABLET } from "./content-columns";
 import { type ContentDetailLink, ContentDrawer } from "./content-drawer";
 import { contentFields } from "./filter-fields";
-import { neighbours, NO_FILTER, totalOf } from "./content-filter";
+import { hiddenColumns, matches, neighbours, NO_FILTER, totalOf } from "./content-filter";
 import type { ContentRecord } from "./content-records";
 import { ContentToolbar } from "./content-toolbar";
 import { EditContentDrawer } from "./edit-content-drawer";
@@ -28,6 +29,7 @@ import { ExportDialog, type ExportDialogProps } from "./export-dialog";
 import { NewCategoryDialog } from "./new-category-dialog";
 import { NewViewDialog } from "./new-view-dialog";
 import { ALL_VIEW, type ContentView, type ListState, useContentList } from "./use-content-list";
+import { useScreen } from "./use-screen";
 
 const DENSITIES = [
   { value: "sm", label: "紧凑" },
@@ -46,6 +48,8 @@ const NO_VIEWS: readonly ContentView[] = [];
 
 /** 名称和操作一直在，其余的能藏起来 */
 const isOptional = ({ key }: { key: string }) => key !== "name" && key !== "actions";
+
+const NONE: readonly string[] = [];
 
 const notYet = () => toast.text("这里还没做");
 
@@ -75,7 +79,7 @@ export type ContentListProps = {
   wide?: boolean;
   /** 能在表格和卡片之间切换。这时工具带只留搜索和一个“筛选” */
   switchable?: boolean;
-  /** 打开时就展开着状态的下拉，还是“更多筛选” */
+  /** 打开时就展开着状态的下拉，还是“更多筛选”。手机上“更多筛选”是占满整屏的筛选页 */
   opened?: "status" | "more";
   /** 点名称时在抽屉里看。viewing 是打开时就在看的那一条，值是 id */
   drawer?: {
@@ -95,7 +99,10 @@ export type ContentListProps = {
   me?: string;
 };
 
-/** 内容列表：搜索、筛选、排序、翻页、勾选和批量删除都能走一遍，数据只在这一页里变 */
+/**
+ * 内容列表：搜索、筛选、排序、翻页、勾选和批量删除都能走一遍，数据只在这一页里变。
+ * 平板上先少几列，手机上换成卡片，只能看、筛、改一条，没有批量操作和列设置
+ */
 export function ContentList({
   contents,
   sort: firstSort,
@@ -125,6 +132,18 @@ export function ContentList({
     onStateChange,
   });
   const { found, rows, items, filter, selected, loading, mode, page, pageSize } = list;
+  const screen = useScreen();
+  const phone = screen === "phone";
+  /** 平板上先不显示的列里，又打开了哪几个。只管平板，电脑上照旧 */
+  const [reopened, setReopened] = useState(NONE);
+  const onTablet = screen === "tablet" ? ON_TABLET[wide ? "wide" : "basic"] : NONE;
+  const hidden = hiddenColumns(list.hidden, onTablet, reopened);
+  const showColumn = (key: string, shown: boolean) => {
+    if (onTablet.includes(key))
+      setReopened(shown ? [...reopened, key] : reopened.filter((one) => one !== key));
+    if (shown) list.setHidden(list.hidden.filter((one) => one !== key));
+    else if (!onTablet.includes(key)) list.setHidden([...list.hidden, key]);
+  };
   const [density, setDensity] = useState<Density>(wide ? "sm" : "md");
   const [creating, setCreating] = useState(firstCreating);
   const [editing, setEditing] = useState(firstEditing);
@@ -142,9 +161,17 @@ export function ContentList({
   const search = useRef<HTMLInputElement>(null);
   const body = useRef<HTMLDivElement>(null);
   /** 表格或卡片，看现在是哪一种 */
-  const main = mode === "cards" ? cards : table;
-  // 停用、移走以后，这一行可能不在结果里了，焦点留在列表上
-  const keepFocus = useFocusKeep(body, () => main.current);
+  const main = mode === "cards" || phone ? cards : table;
+  /** 这一条的名称，在表格里和在卡片上是两个按钮 */
+  const nameOf = (id: string) =>
+    body.current?.querySelector<HTMLElement>(
+      `span[data-content="${id}"] button, li[data-content="${id}"] :is(h2, h3) button`,
+    );
+  /** 焦点最后停在哪一条 */
+  const at = useRef<string>(undefined);
+  // 停用、移走以后，这一行可能不在结果里了，焦点留在列表上。
+  // 窗口变宽变窄，表格和卡片互换时，留在同一条上
+  const keepFocus = useFocusKeep(body, () => nameOf(at.current ?? "") ?? main.current);
   useLayoutEffect(() => {
     // 表格的滚动区就是它外面那一层
     if (scrolled) table.current?.parentElement?.scrollTo(0, scrolled);
@@ -190,10 +217,11 @@ export function ContentList({
     onDelete: (item: Content) => askDelete([item]),
   };
   const columns = wide
-    ? wideColumns(actions, {
-        quantity: totalOf(found, "quantity"),
-        amount: totalOf(found, "amount"),
-      })
+    ? wideColumns(
+        actions,
+        { quantity: totalOf(found, "quantity"), amount: totalOf(found, "amount") },
+        screen === "tablet",
+      )
     : contentColumns(actions);
 
   let empty: ReactNode;
@@ -221,6 +249,23 @@ export function ContentList({
       />
     );
 
+  /** 手机上跟在最后一张卡片后面。右边留出“新建”的位置，滚到底时不会挡住 */
+  const pager = found.length > 0 && !loading && (
+    <div className="flex h-10 shrink-0 items-center justify-between gap-2 pr-14">
+      <span className="text-ui-sm text-ui-text-secondary">
+        共 {found.length.toLocaleString("en-US")} 条
+      </span>
+      {found.length > pageSize && (
+        <Pagination
+          type="simple"
+          page={page}
+          pageCount={Math.ceil(found.length / pageSize)}
+          onPageChange={list.setPage}
+        />
+      )}
+    </div>
+  );
+
   return (
     <>
       <PageHeader
@@ -241,17 +286,19 @@ export function ContentList({
           )
         }
         actions={
-          <>
-            <Button variant="outline" onClick={onImport}>
-              导入
-            </Button>
-            <Button variant="outline" onClick={askExport}>
-              导出
-            </Button>
-            <Button icon={Plus} onClick={() => setCreating(true)}>
-              新建
-            </Button>
-          </>
+          !phone && (
+            <>
+              <Button variant="outline" onClick={onImport}>
+                导入
+              </Button>
+              <Button variant="outline" onClick={askExport}>
+                导出
+              </Button>
+              <Button icon={Plus} onClick={() => setCreating(true)}>
+                新建
+              </Button>
+            </>
+          )
         }
       />
       {tabs}
@@ -262,6 +309,7 @@ export function ContentList({
         fields={fields}
         compact={switchable}
         opened={opened}
+        countOf={(next) => items.filter((item) => matches(item, next)).length}
         onSaveView={() => setNamingView(true)}
         actions={
           <>
@@ -277,19 +325,25 @@ export function ContentList({
             <IconButton icon={RefreshCw} label="刷新" onClick={list.refresh} />
             {mode === "table" && (
               <>
-                <DropdownMenu align="end" trigger={<IconButton icon={Rows3} label="行高" />}>
+                <DropdownMenu
+                  align="end"
+                  trigger={
+                    <IconButton
+                      icon={Rows3}
+                      label="行高"
+                      // 平板上只有宽表留着它
+                      className={wide ? undefined : "max-xl:hidden"}
+                    />
+                  }
+                >
                   <MenuChoices options={DENSITIES} value={density} onValueChange={setDensity} />
                 </DropdownMenu>
                 <DropdownMenu align="end" trigger={<IconButton icon={Columns3} label="列设置" />}>
                   {columns.filter(isOptional).map(({ key, title }) => (
                     <MenuCheck
                       key={key}
-                      checked={!list.hidden.includes(key)}
-                      onCheckedChange={(shown) =>
-                        list.setHidden(
-                          shown ? list.hidden.filter((one) => one !== key) : [...list.hidden, key],
-                        )
-                      }
+                      checked={!hidden.includes(key)}
+                      onCheckedChange={(shown) => showColumn(key, shown)}
                     >
                       {title}
                     </MenuCheck>
@@ -300,7 +354,16 @@ export function ContentList({
           </>
         }
       />
-      <div ref={body} {...keepFocus} className="flex min-h-0 flex-1 flex-col">
+      <div
+        ref={body}
+        onFocus={({ target }) => {
+          keepFocus.onFocus();
+          const item = target.closest<HTMLElement>("[data-content], [data-edit]");
+          at.current = item?.dataset.content ?? item?.dataset.edit;
+        }}
+        onBlur={keepFocus.onBlur}
+        className="flex min-h-0 flex-1 flex-col"
+      >
         {mode === "cards" ? (
           <ContentCards
             ref={cards}
@@ -311,13 +374,24 @@ export function ContentList({
             scrollKey={list.scrollKey}
             loading={loading}
             empty={empty}
+            footer={phone && pager}
+            {...actions}
+          />
+        ) : phone ? (
+          <ContentPhoneCards
+            ref={cards}
+            rows={rows}
+            scrollKey={list.scrollKey}
+            loading={loading}
+            empty={empty}
+            footer={pager}
             {...actions}
           />
         ) : (
           <Table
             ref={table}
             label="内容列表"
-            columns={columns.filter(({ key }) => !list.hidden.includes(key))}
+            columns={columns.filter(({ key }) => !hidden.includes(key))}
             rows={rows}
             rowKey={({ id }) => id}
             rowState={({ id }) => (id === current?.id ? "current" : "default")}
@@ -336,8 +410,20 @@ export function ContentList({
           />
         )}
       </div>
+      {phone && (
+        <div className="absolute right-4 bottom-[calc(--spacing(4)+env(safe-area-inset-bottom))] z-10">
+          <IconButton
+            variant="primary"
+            size="lg"
+            icon={Plus}
+            label="新建"
+            tooltip={false}
+            onClick={() => setCreating(true)}
+          />
+        </div>
+      )}
       {/* 一条都没有时不用翻页 */}
-      {found.length > 0 && (
+      {!phone && found.length > 0 && (
         <div className="relative shrink-0 border-t border-ui-border-default px-6 py-3">
           <BulkActionBar
             count={selected.size}
@@ -408,7 +494,7 @@ export function ContentList({
           selected={selected.size}
           found={found.length}
           total={exports.total}
-          shown={columns.filter(({ key }) => !list.hidden.includes(key)).map(({ key }) => key)}
+          shown={columns.filter(({ key }) => !hidden.includes(key)).map(({ key }) => key)}
           onExport={exports.onExport}
         />
       )}
@@ -432,11 +518,7 @@ export function ContentList({
           records={drawer.records}
           now={now}
           detail={drawer.detail}
-          focusAfterClose={({ id }) =>
-            body.current?.querySelector<HTMLElement>(
-              `span[data-content="${id}"] button, li[data-content="${id}"] h3 button`,
-            ) ?? main.current
-          }
+          focusAfterClose={({ id }) => nameOf(id) ?? main.current}
         />
       )}
     </>

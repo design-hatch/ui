@@ -32,6 +32,7 @@ export function ContentFilterBar({
   fields,
   onOpenPanel,
   focusWhenEmpty,
+  phone = false,
 }: {
   filter: ContentFilter;
   onChange: (change: (filter: ContentFilter) => ContentFilter) => void;
@@ -39,6 +40,8 @@ export function ContentFilterBar({
   onOpenPanel: () => void;
   /** 条件都去掉以后焦点放到哪里 */
   focusWhenEmpty: RefObject<HTMLElement | null>;
+  /** 手机上排成一行左右滑，点哪一条都去筛选页里改，添加和清空也在那里 */
+  phone?: boolean;
 }) {
   const [editing, setEditing] = useState<string | null>(null);
   /** 刚添加、还没选值的字段。不生效，只等着选 */
@@ -91,7 +94,7 @@ export function ContentFilterBar({
     return {
       key: own ? rule.field : rule.id,
       ...fields.describe(rule),
-      editor: own ? editorOf(rule.field) : IN_PANEL,
+      editor: own && !phone ? editorOf(rule.field) : IN_PANEL,
     };
   });
   if (any.length > 0)
@@ -105,7 +108,9 @@ export function ContentFilterBar({
       editor: IN_PANEL,
     });
   const used = new Set(conditions.map(({ key }) => key));
-  const waiting = fields.basic.find(({ key }) => key === added && !used.has(key));
+  const waiting = phone
+    ? undefined
+    : fields.basic.find(({ key }) => key === added && !used.has(key));
   if (waiting)
     conditions.push({
       key: waiting.key,
@@ -117,8 +122,10 @@ export function ContentFilterBar({
   const empty = conditions.length === 0;
   return (
     // 收起时只是藏起来，去掉最后一条以后还要靠它安排焦点
-    <div ref={box} {...keepFocus} className={empty ? "hidden" : "w-full"}>
+    <div ref={box} {...keepFocus} className={empty ? "hidden" : "w-full min-w-0 max-md:pt-1"}>
       <FilterBar
+        // 滑到屏幕边上才看不见
+        className={phone ? "-mx-4 flex-nowrap overflow-x-auto px-4 [scrollbar-width:none]" : ""}
         conditions={conditions}
         onRemove={(key) => {
           setAdded(null);
@@ -131,12 +138,16 @@ export function ContentFilterBar({
             return rule ? withoutRule(before, rule.id) : before;
           });
         }}
-        onClear={() => {
-          setAdded(null);
-          onChange(({ keyword }) => ({ ...NO_FILTER, keyword }));
-        }}
+        onClear={
+          phone
+            ? undefined
+            : () => {
+                setAdded(null);
+                onChange(({ keyword }) => ({ ...NO_FILTER, keyword }));
+              }
+        }
         fields={
-          empty
+          empty || phone
             ? undefined
             : [
                 ...fields.basic

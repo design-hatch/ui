@@ -22,3 +22,17 @@
     cursor: pointer;
   }
 }
+
+/*
+ * iPhone 上点进字号小于 16 的输入框，Safari 会把整页放大，退出来也不缩回去。只在 iPhone 上改成 16，
+ * 别的手机和平板照设计用 14。不写在 @layer 里，才盖得过组件自己的字号
+ */
+@supports (-webkit-touch-callout: none) {
+  @media (width < 48rem) or (height < 30rem) {
+    input,
+    textarea,
+    [contenteditable="true"] {
+      font-size: 16px;
+    }
+  }
+}

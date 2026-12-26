@@ -17,6 +17,7 @@ export function ContentCards({
   scrollKey,
   loading,
   empty,
+  footer,
   ref,
   ...actions
 }: ContentActions & {
@@ -30,6 +31,8 @@ export function ContentCards({
   loading: boolean;
   /** 没有内容时放什么 */
   empty?: ReactNode;
+  /** 跟在最后一张后面，一起滚动。手机上放分页 */
+  footer?: ReactNode;
   /** 删掉一张以后，焦点放在这一块上 */
   ref?: Ref<HTMLElement>;
 }) {
@@ -46,7 +49,7 @@ export function ContentCards({
       ref={box}
       aria-label="内容卡片"
       tabIndex={-1}
-      className="@container relative flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pt-4 pb-6 outline-none"
+      className="@container relative flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-6 pt-4 pb-6 outline-none max-md:px-4 max-md:pt-0 max-md:pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]"
     >
       {empty && !loading ? (
         <div className="flex flex-1 items-center justify-center">{empty}</div>
@@ -102,6 +105,7 @@ export function ContentCards({
           ))}
         </ul>
       )}
+      {footer}
     </section>
   );
 }

@@ -76,6 +76,9 @@ const rowActions = (actions: ContentActions) => (item: Content) => (
 
 const toggleLabel = (item: Content) => (item.status === "停用" ? "启用" : "停用");
 
+/** 平板上放不下、先不显示的列，在列设置里能打开 */
+export const ON_TABLET = { basic: ["department", "amount"], wide: ["kind", "department"] };
+
 /** 内容列表的几列。最后一列直接露出最常用的两个操作，其余收进更多 */
 export const contentColumns = (actions: ContentActions): Columns => [
   // 1280 宽的屏上刚好放得下，不用横向滚动
@@ -92,11 +95,13 @@ export const contentColumns = (actions: ContentActions): Columns => [
 export const wideColumns = (
   actions: ContentActions,
   total: { quantity: number; amount: number },
+  /** 平板上名称窄一些，中间多露出一点 */
+  tablet = false,
 ): Columns => [
   {
     key: "name",
     title: "名称",
-    width: 232,
+    width: tablet ? 192 : 232,
     pin: "left",
     sortable: true,
     render: name(actions),

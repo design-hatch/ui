@@ -119,6 +119,77 @@ export const rangeOf = ({ rules }: ContentFilter, field: string): Range | null =
 export const withRange = (filter: ContentFilter, field: string, range: Range | null) =>
   put(filter, isRange(field), range && { field, operator: "between", value: range });
 
+/* 手机的筛选页：开始和结束、最小和最大各写各的，只写一头也算数 */
+
+/** 没写的一头是 null */
+export type Ends = { from: string | number | null; to: string | number | null };
+
+const ONE_END = {
+  updated: { from: "notBefore", to: "notAfter" },
+  amount: { from: "greaterOrEqual", to: "lessOrEqual" },
+} as const;
+export type EndsField = keyof typeof ONE_END;
+
+const oneEnd =
+  (field: EndsField, end: keyof Ends) =>
+  (rule: Rule): boolean =>
+    rule.field === field && rule.operator === ONE_END[field][end];
+
+/** 两头写在哪几条里：有“介于”就是那一条，没有就看“不早于”“不晚于”这样只管一头的 */
+function endRules({ rules }: ContentFilter, field: EndsField): Rule[] {
+  const both = rules.find(isRange(field));
+  if (both) return [both];
+  return [rules.find(oneEnd(field, "from")), rules.find(oneEnd(field, "to"))].filter(
+    (rule) => rule !== undefined,
+  );
+}
+
+export function endsOf(filter: ContentFilter, field: EndsField): Ends {
+  const own = endRules(filter, field);
+  if (own[0]?.operator === "between") return own[0].value as Ends;
+  const valueOf = (end: keyof Ends) =>
+    (own.find(oneEnd(field, end))?.value as string | number | undefined) ?? null;
+  return { from: valueOf("from"), to: valueOf("to") };
+}
+
+/** 两头都写了是一条“介于”，只写一头是“不早于”“小于等于”这样的一条，和电脑上能加的一样 */
+export function withEnds(
+  filter: ContentFilter,
+  field: EndsField,
+  { from, to }: Ends,
+): ContentFilter {
+  const own = endRules(filter, field);
+  const next =
+    from !== null && to !== null
+      ? { field, operator: "between", value: { from, to } }
+      : from !== null
+        ? { field, operator: ONE_END[field].from, value: from }
+        : to !== null
+          ? { field, operator: ONE_END[field].to, value: to }
+          : null;
+  const at = filter.rules.findIndex((rule) => own.includes(rule));
+  const rules = filter.rules.filter((rule) => !own.includes(rule));
+  if (next) rules.splice(at < 0 ? rules.length : at, 0, { ...next, id: "" });
+  return numbered({ ...filter, rules });
+}
+
+/** 写反了：最小比最大还大 */
+export const isReversed = ({ from, to }: Ends) => from !== null && to !== null && from > to;
+
+/** 手机的筛选页上没有的那些条件，是在电脑上加的。它们照样生效，要列出来让人知道 */
+export function rulesElsewhere(filter: ContentFilter, picked: readonly string[]): readonly Rule[] {
+  const shown = new Set([
+    ...picked.map((field) => filter.rules.find(isPicked(field))),
+    ...endRules(filter, "updated"),
+    ...endRules(filter, "amount"),
+  ]);
+  return filter.rules.filter((rule) => !shown.has(rule));
+}
+
+/** 条件栏里一共几条：“任一满足”的一组合起来是一条 */
+export const conditionCount = ({ rules, any }: ContentFilter) =>
+  rules.length + (any.length > 0 ? 1 : 0);
+
 /** 有这一条就原地换掉，没有就加在最后，传 null 是去掉 */
 function put(
   filter: ContentFilter,
@@ -251,6 +322,18 @@ export function sorted<Row extends Item>(rows: readonly Row[], sort: Sort | unde
 export const totalOf = <Row extends Item>(rows: readonly Row[], key: keyof Row & string) =>
   // 先换成分再加，免得小数越加越不准
   rows.reduce((sum, row) => sum + Math.round(Number(row[key] ?? 0) * 100), 0) / 100;
+
+/* 藏起来的列 */
+
+/**
+ * 平板上放不下的几列先不显示。hidden 是自己藏的，在哪都藏着；narrow 是平板上才藏的，
+ * opened 是其中在列设置里又打开了的
+ */
+export const hiddenColumns = (
+  hidden: readonly string[],
+  narrow: readonly string[],
+  opened: readonly string[],
+): readonly string[] => [...new Set([...hidden, ...narrow.filter((key) => !opened.includes(key))])];
 
 /* 翻页和前后一条 */
 

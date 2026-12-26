@@ -7,9 +7,13 @@ import {
 } from "../apps/showcase-admin/src/layouts/content.ts";
 import {
   applyQuery,
+  conditionCount,
   type ContentFilter,
   describeRule,
+  endsOf,
+  hiddenColumns,
   isFiltered,
+  isReversed,
   listTime,
   matches,
   nameList,
@@ -20,12 +24,14 @@ import {
   pickedOf,
   type Rule,
   rangeOf,
+  rulesElsewhere,
   sameSettings,
   shortTime,
   sorted,
   timeAgo,
   toQuery,
   totalOf,
+  withEnds,
   withoutRule,
   withPicked,
   withRange,
@@ -148,6 +154,100 @@ test("日期框也是一条“介于”", () => {
   const filter = withRange(NO_FILTER, "updated", range);
   assert.deepEqual(rangeOf(filter, "updated"), range);
   assert.deepEqual(withRange(filter, "updated", null).rules, []);
+});
+
+test("手机的筛选页：开始和结束各写各的，两头都写是一条“介于”", () => {
+  const none = { from: null, to: null };
+  assert.deepEqual(endsOf(NO_FILTER, "updated"), none);
+
+  const from = withEnds(NO_FILTER, "updated", { from: "2026-12-01", to: null });
+  assert.deepEqual(from.rules, [
+    { id: "1", field: "updated", operator: "notBefore", value: "2026-12-01" },
+  ]);
+  assert.deepEqual(endsOf(from, "updated"), { from: "2026-12-01", to: null });
+  assert.ok(matches(REPORT, from) && !matches(MANUAL, from));
+
+  const both = withEnds(from, "updated", { from: "2026-12-01", to: "2026-12-23" });
+  assert.equal(both.rules.length, 1);
+  assert.deepEqual(rangeOf(both, "updated"), { from: "2026-12-01", to: "2026-12-23" });
+  assert.deepEqual(endsOf(both, "updated"), { from: "2026-12-01", to: "2026-12-23" });
+
+  const to = withEnds(both, "updated", { from: null, to: "2026-12-01" });
+  assert.equal(to.rules[0]?.operator, "notAfter");
+  assert.ok(!matches(REPORT, to) && matches(MANUAL, to));
+  assert.deepEqual(withEnds(to, "updated", none).rules, []);
+});
+
+test("手机的筛选页：金额写 0 也算写了，写反了要说", () => {
+  const free = withEnds(NO_FILTER, "amount", { from: 0, to: null });
+  assert.equal(free.rules[0]?.operator, "greaterOrEqual");
+  assert.deepEqual(endsOf(free, "amount"), { from: 0, to: null });
+  assert.ok(matches(REPORT, withEnds(NO_FILTER, "amount", { from: 12800, to: 12800 })));
+
+  assert.ok(isReversed({ from: 100, to: 20 }));
+  assert.ok(isReversed({ from: "2026-12-23", to: "2026-12-01" }));
+  assert.ok(!isReversed({ from: 20, to: 20 }));
+  assert.ok(!isReversed({ from: 100, to: null }));
+});
+
+test("手机的筛选页：改一头时留在原来的位置，两条一头的合成一条", () => {
+  const filter = all(
+    rule("amount", "lessOrEqual", 5000),
+    rule("name", "contains", "报表"),
+    rule("amount", "greaterOrEqual", 100),
+  );
+  assert.deepEqual(endsOf(filter, "amount"), { from: 100, to: 5000 });
+  const next = withEnds(filter, "amount", { from: 200, to: 5000 });
+  assert.deepEqual(
+    next.rules.map(({ field, operator, value }) => [field, operator, value]),
+    [
+      ["amount", "between", { from: 200, to: 5000 }],
+      ["name", "contains", "报表"],
+    ],
+  );
+});
+
+test("手机的筛选页：上面没有的条件列出来，改别的时不会丢", () => {
+  const picked = ["status", "department", "owner"];
+  const elsewhere = [
+    rule("name", "contains", "报表"),
+    // 选择框写不出“不属于”，第二条“介于”也没有框可以放
+    rule("status", "notIn", ["停用"]),
+    rule("amount", "between", { from: 0, to: 9 }),
+  ];
+  const filter = all(
+    rule("status", "in", ["启用"]),
+    rule("updated", "notBefore", "2026-12-01"),
+    rule("amount", "between", { from: 100, to: 200 }),
+    ...elsewhere,
+  );
+  assert.deepEqual(rulesElsewhere(filter, picked), elsewhere);
+
+  let next = withPicked(filter, "status", []);
+  next = withEnds(next, "updated", { from: null, to: null });
+  next = withEnds(next, "amount", { from: null, to: null });
+  assert.deepEqual(
+    next.rules.map(({ field, operator, value }) => ({ field, operator, value })),
+    elsewhere.map(({ field, operator, value }) => ({ field, operator, value })),
+  );
+});
+
+test("一共几个条件：“任一满足”的一组是一条，关键词不算", () => {
+  const filter = { ...all(rule("status", "in", ["启用"])), keyword: "报表" };
+  assert.equal(conditionCount(filter), 1);
+  const some = [rule("name", "contains", "报表"), rule("name", "contains", "手册")];
+  assert.equal(conditionCount({ ...filter, any: some }), 2);
+});
+
+test("藏起来的列：自己藏的在哪都藏着，平板上藏的能再打开", () => {
+  assert.deepEqual(hiddenColumns(["owner"], [], []), ["owner"]);
+  assert.deepEqual(hiddenColumns(["amount"], ["department", "amount"], []), [
+    "amount",
+    "department",
+  ]);
+  assert.deepEqual(hiddenColumns([], ["department", "amount"], ["amount"]), ["department"]);
+  // 自己藏了的，平板上打开过也还是藏着
+  assert.deepEqual(hiddenColumns(["amount"], ["amount"], ["amount"]), ["amount"]);
 });
 
 test("面板：没有“任一”的一组时列出全部条件，应用后整个换掉", () => {
