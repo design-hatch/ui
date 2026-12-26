@@ -6,7 +6,7 @@ design-hatch 的组件代码。设计在 [workspace](https://github.com/design-h
 | -------- | ------------------- | ------------------- |
 | 移动端   | 设计稿里的都写好了  | 97 屏都拼好了       |
 | 管理后台 | 设计稿里的都写好了  | 67 屏里拼好了 40 屏 |
-| 网站     | 71 个里写好了 25 个 | 48 屏里拼好了 3 屏  |
+| 网站     | 71 个里写好了 51 个 | 48 屏里拼好了 3 屏  |
 
 都还没在正式项目里用过。
 
@@ -264,39 +264,67 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 
 ### 网站
 
-先写好了拼首页用到的，是下面这些。设计稿里一共 71 个，品牌标志和要点是别的组件的子项，不算在内：
+设计稿里一共 71 个，写好的是下面这些。品牌标志和要点是别的组件的子项，不算在内：
 
-| 分类 | 组件                                   | 文件                   |
-| ---- | -------------------------------------- | ---------------------- |
-| 基础 | 按钮 Button                            | `button.tsx`           |
-| 基础 | 图标按钮 IconButton                    | `icon-button.tsx`      |
-| 基础 | 链接 Link                              | `link.tsx`             |
-| 基础 | 功能图标 FeatureIcon                   | `feature-icon.tsx`     |
-| 基础 | 分割线 Divider                         | `divider.tsx`          |
-| 表单 | 复选 Checkbox                          | `checkbox.tsx`         |
-| 导航 | 顶部导航 SiteHeader、跳到正文 SkipLink | `site-header.tsx`      |
-| 导航 | 品牌标志 BrandLogo                     | `brand-logo.tsx`       |
-| 导航 | 下拉大菜单 MegaMenu                    | `mega-menu.tsx`        |
-| 导航 | 移动端菜单 MobileMenu                  | `mobile-menu.tsx`      |
-| 导航 | 页脚 SiteFooter                        | `site-footer.tsx`      |
-| 展示 | 头像 Avatar                            | `avatar.tsx`           |
-| 展示 | 头像组 AvatarGroup                     | `avatar-group.tsx`     |
-| 展示 | 标签 Tag                               | `tag.tsx`              |
-| 展示 | 折叠面板 Accordion                     | `accordion.tsx`        |
-| 展示 | 设备框 DeviceFrame                     | `device-frame.tsx`     |
-| 营销 | 公告条 AnnouncementBar                 | `announcement-bar.tsx` |
-| 营销 | 区块标题 SectionHeading                | `section-heading.tsx`  |
-| 营销 | 功能卡片 FeatureCard                   | `feature-card.tsx`     |
-| 营销 | 要点 CheckItem                         | `check-item.tsx`       |
-| 营销 | 步骤卡片 StepCards                     | `step-cards.tsx`       |
-| 营销 | 数据亮点 StatHighlights                | `stat-highlights.tsx`  |
-| 营销 | 合作标志墙 LogoWall                    | `logo-wall.tsx`        |
-| 营销 | 客户评价 Testimonial                   | `testimonial.tsx`      |
-| 反馈 | 文字提示 Tooltip                       | `tooltip.tsx`          |
-| 反馈 | 加载图标 Spinner                       | `spinner.tsx`          |
-| 反馈 | 状态图标 StatusIcon                    | `status-icon.tsx`      |
+| 分类 | 组件                                       | 文件                    |
+| ---- | ------------------------------------------ | ----------------------- |
+| 基础 | 按钮 Button                                | `button.tsx`            |
+| 基础 | 图标按钮 IconButton                        | `icon-button.tsx`       |
+| 基础 | 链接 Link                                  | `link.tsx`              |
+| 基础 | 功能图标 FeatureIcon                       | `feature-icon.tsx`      |
+| 基础 | 分割线 Divider                             | `divider.tsx`           |
+| 表单 | 复选 Checkbox                              | `checkbox.tsx`          |
+| 表单 | 文本框 TextField                           | `text-field.tsx`        |
+| 表单 | 多行文本 TextArea                          | `text-area.tsx`         |
+| 表单 | 密码框 PasswordField                       | `password-field.tsx`    |
+| 表单 | 搜索框 SearchField                         | `search-field.tsx`      |
+| 表单 | 验证码 OtpField                            | `otp-field.tsx`         |
+| 表单 | 订阅框 SubscribeField                      | `subscribe-field.tsx`   |
+| 表单 | 下拉选择 SelectField、选择面板 SelectPanel | `select-field.tsx`      |
+| 表单 | 开关 Switch                                | `switch.tsx`            |
+| 表单 | 分段控件 SegmentedControl                  | `segmented-control.tsx` |
+| 导航 | 顶部导航 SiteHeader、跳到正文 SkipLink     | `site-header.tsx`       |
+| 导航 | 品牌标志 BrandLogo                         | `brand-logo.tsx`        |
+| 导航 | 下拉大菜单 MegaMenu                        | `mega-menu.tsx`         |
+| 导航 | 移动端菜单 MobileMenu                      | `mobile-menu.tsx`       |
+| 导航 | 页脚 SiteFooter                            | `site-footer.tsx`       |
+| 导航 | 面包屑 Breadcrumb                          | `breadcrumb.tsx`        |
+| 导航 | 标签页 Tabs                                | `tabs.tsx`              |
+| 导航 | 侧边目录 SideNav                           | `side-nav.tsx`          |
+| 导航 | 页内目录 Toc                               | `toc.tsx`               |
+| 导航 | 分页 Pagination                            | `pagination.tsx`        |
+| 导航 | 上下篇 PrevNext                            | `prev-next.tsx`         |
+| 导航 | 回到顶部 BackToTop                         | `back-to-top.tsx`       |
+| 展示 | 头像 Avatar                                | `avatar.tsx`            |
+| 展示 | 头像组 AvatarGroup                         | `avatar-group.tsx`      |
+| 展示 | 标签 Tag                                   | `tag.tsx`               |
+| 展示 | 折叠面板 Accordion                         | `accordion.tsx`         |
+| 展示 | 设备框 DeviceFrame                         | `device-frame.tsx`      |
+| 展示 | 引用 Quote                                 | `quote.tsx`             |
+| 展示 | 代码块 CodeBlock                           | `code-block.tsx`        |
+| 展示 | 提示块 Callout                             | `callout.tsx`           |
+| 营销 | 公告条 AnnouncementBar                     | `announcement-bar.tsx`  |
+| 营销 | 区块标题 SectionHeading                    | `section-heading.tsx`   |
+| 营销 | 功能卡片 FeatureCard                       | `feature-card.tsx`      |
+| 营销 | 要点 CheckItem                             | `check-item.tsx`        |
+| 营销 | 步骤卡片 StepCards                         | `step-cards.tsx`        |
+| 营销 | 数据亮点 StatHighlights                    | `stat-highlights.tsx`   |
+| 营销 | 合作标志墙 LogoWall                        | `logo-wall.tsx`         |
+| 营销 | 客户评价 Testimonial                       | `testimonial.tsx`       |
+| 反馈 | 文字提示 Tooltip                           | `tooltip.tsx`           |
+| 反馈 | 加载图标 Spinner                           | `spinner.tsx`           |
+| 反馈 | 状态图标 StatusIcon                        | `status-icon.tsx`       |
+| 反馈 | 轻提示 Toast                               | `toast.tsx`             |
+| 反馈 | 横幅 Banner                                | `banner.tsx`            |
+| 反馈 | 对话框 Dialog                              | `dialog.tsx`            |
+| 反馈 | 分享引导 ShareGuide                        | `share-guide.tsx`       |
+| 反馈 | 加载 Loading                               | `loading.tsx`           |
+| 反馈 | 骨架屏 Skeleton                            | `skeleton.tsx`          |
+| 反馈 | 整页状态 PageState                         | `page-state.tsx`        |
 
-几个部件不登记，跟着用到它们的组件一起装：`lib.ts`、`icon-slot.tsx`、`nav-link.tsx`、`language-menu.tsx`、`transitions.ts`。
+还没写：单选、选项卡片、支付方式标志、文件上传、进度条、环形进度、Cookie 提示、筛选标签、内容卡片、表格、时间线、图片、视频、轮播、团队成员、价格卡、对比表、下载按钮、二维码、倒计时。
+
+其余的文件是几个组件共用的部件，不登记，跟着用到它们的组件一起装。
 
 ## 展示应用里的页面
 
@@ -381,6 +409,9 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 - 行高用 `leading-ui-tight`、`snug`、`normal`、`relaxed`，大标题和长段落要写，其余跟着字号走。
 - 键盘焦点用 `lib.ts` 的 `focusRing`（按钮、链接）、`focusEdge`（卡片、输入框）、`focusInner`（菜单项）；悬停和按下用 `layer`、`layerHover`。
 - 动效用 `transitions.ts` 里的几种，移动和放大写在 `motion-safe:` 里。往下滚时内容不逐块淡入，数字不滚动计数。规则和键盘操作见 workspace 的 `platforms/web/README.md`。
+- 输入框放在页面底色上用 `on="page"`，放在白色面板、对话框里用 `on="panel"`，不然看不出边界。标题、说明和错误都用 `field.tsx`，读屏才会一起念。
+- 轻提示的 `<Toaster />` 只放一个，放在路由和 `LinkProvider` 里面，不然带链接的提示会出错。
+- 项目在 `html` 上写 `scroll-padding-top: 6rem`，从目录或带 `#` 的网址跳过来时，标题才不会被顶部导航挡住。写法见展示应用的 `global.css`。
 - 收起来的内容留在页面里：菜单里的链接、折叠面板的答案，搜索引擎和浏览器的页内查找都要读得到。
 - 压在照片、视频上的控件加 `dark` 类，悬停的颜色才会取深色主题里的那层白。
 - 顶部导航 `SiteHeader`、公告条和页脚通栏放，不要包在限宽的容器里。每一页最前面放 `SkipLink`，正文写 `<main id="main" tabIndex={-1}>`。
