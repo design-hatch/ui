@@ -181,11 +181,12 @@ function TaskRow({
 const avoidBar =
   "transition-[translate] duration-ui-normal ease-ui-standard motion-reduce:transition-none in-[body:has([role=toolbar][aria-label=批量操作]:not([inert]))]:-translate-y-15";
 
-/** 任务进度停的地方：右下角、分页行上方。放在应用最外层，换页面时不会中断 */
+/** 任务进度停的地方：右下角、分页行上方。窗口矮时里面的列表自己滚动。放在应用最外层，换页面时不会中断 */
 export const TaskDock = ({ children }: { children: ReactNode }) => (
   <div
     className={cx(
-      "fixed right-6 bottom-18 z-30 max-w-[calc(100vw-48px)]",
+      "fixed right-6 bottom-[calc(--spacing(18)+env(safe-area-inset-bottom))] z-30 flex max-w-[calc(100vw-48px)] flex-col",
+      "max-h-[calc(100dvh-(--spacing(24))-env(safe-area-inset-top)-env(safe-area-inset-bottom))]",
       // 面板关着时外框还占着地方，不能挡住下面的按钮
       "pointer-events-none *:pointer-events-auto",
       avoidBar,

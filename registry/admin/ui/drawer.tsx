@@ -105,7 +105,7 @@ export function Drawer({
             {footer && (
               <div
                 ref={actions}
-                className="flex min-h-16 shrink-0 items-center justify-end gap-2 border-t border-ui-border-default px-6 pb-[env(safe-area-inset-bottom)] max-md:min-h-16.25 max-md:gap-3 max-md:px-4 max-md:*:h-10 max-md:*:flex-1"
+                className="flex min-h-[calc(--spacing(16)+env(safe-area-inset-bottom))] shrink-0 items-center justify-end gap-2 border-t border-ui-border-default px-6 pb-[env(safe-area-inset-bottom)] max-md:min-h-0 max-md:gap-3 max-md:px-4 max-md:pt-3 max-md:pb-[max(--spacing(3),env(safe-area-inset-bottom))] max-md:*:h-10 max-md:*:flex-1"
               >
                 {footer}
               </div>

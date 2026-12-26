@@ -111,6 +111,8 @@ export function AdminFrame({
 }: AdminFrameProps) {
   const screen = useScreen();
   const phone = screen === "phone";
+  /** 顶部排着一级菜单，平板上搜索框让给它，只留一个按钮 */
+  const tight = screen === "tablet" && top !== undefined;
   const [chosen, setChosen] = useState(defaultCollapsed);
   const collapsed = chosen ?? screen === "tablet";
   const [searching, setSearching] = useState(false);
@@ -173,13 +175,23 @@ export function AdminFrame({
       <TopBar
         end={
           <>
-            <SearchButton
-              placeholder="搜索或跳转"
-              shortcut="mod+k"
-              onClick={() => setSearching(true)}
-              className="w-60"
-            />
+            {!tight && (
+              <SearchButton
+                placeholder="搜索或跳转"
+                shortcut="mod+k"
+                onClick={() => setSearching(true)}
+                className="w-60"
+              />
+            )}
             <TopActions>
+              {tight && (
+                <IconButton
+                  icon={Search}
+                  label="搜索或跳转"
+                  tooltip="bottom"
+                  onClick={() => setSearching(true)}
+                />
+              )}
               <IconButton
                 icon={CircleQuestionMark}
                 label="帮助"
