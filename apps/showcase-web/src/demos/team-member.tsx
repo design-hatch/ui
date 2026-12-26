@@ -1,3 +1,4 @@
+import { Image } from "@/components/ui/image";
 import { TeamMember } from "@/components/ui/team-member";
 import linXiao from "../assets/photos/portrait-01.jpg";
 import xuRan from "../assets/photos/portrait-02.jpg";
@@ -18,6 +19,20 @@ export function TeamMemberDemo() {
       <div className={grid}>
         {TEAM.map(({ photo, ...person }) => (
           <TeamMember key={person.name} {...person} image={<img src={photo} alt="" />} />
+        ))}
+      </div>
+      {/* 包一层 Image：加载中有占位，第二张加载失败 */}
+      <div className={grid}>
+        {TEAM.map(({ photo, ...person }, index) => (
+          <TeamMember
+            key={person.name}
+            {...person}
+            image={
+              <Image ratio="fill">
+                <img src={index === 1 ? "/没有这张图.jpg" : photo} alt="" />
+              </Image>
+            }
+          />
         ))}
       </div>
       <div className={grid}>

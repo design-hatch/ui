@@ -33,7 +33,7 @@ export function Testimonial(props: TestimonialProps) {
   if (props.variant === "featured")
     return (
       <figure className="flex flex-col gap-6 rounded-ui-3xl bg-ui-bg-surface p-3 shadow-ui-sm ui-tablet:flex-row ui-tablet:items-center ui-tablet:gap-8 ui-desktop:gap-12">
-        <div className="aspect-square w-full shrink-0 overflow-hidden rounded-ui-2xl bg-ui-bg-sunken *:size-full *:object-cover ui-tablet:w-60 ui-desktop:w-90">
+        <div className="relative aspect-square w-full shrink-0 overflow-hidden rounded-ui-2xl bg-ui-bg-sunken *:size-full *:object-cover ui-tablet:w-60 ui-desktop:w-90">
           {props.image}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-6 px-3 pb-4 ui-tablet:py-6 ui-tablet:pr-10 ui-tablet:pl-0">

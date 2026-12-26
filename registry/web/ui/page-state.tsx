@@ -85,7 +85,7 @@ export function PageState({
   return (
     <div className={cx("mx-auto flex w-full max-w-120 flex-col items-center gap-6", className)}>
       {illustration ? (
-        <div className="size-40 shrink-0 *:size-full *:object-contain ui-tablet:size-50">
+        <div className="relative size-40 shrink-0 *:size-full *:object-contain ui-tablet:size-50">
           {illustration}
         </div>
       ) : (
