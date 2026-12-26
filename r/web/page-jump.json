@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "page-jump",
+  "type": "registry:ui",
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/page-jump.ts",
+      "type": "registry:ui",
+      "content": "import type { MouseEvent } from \"react\";\n\n/** 平滑滚到页面的某个位置，打开“减弱动态效果”时直接到位 */\nexport function scrollPage(top: number) {\n  const still = matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n  window.scrollTo({ top, behavior: still ? \"instant\" : \"smooth\" });\n}\n\n/**\n * 跳到这一节以后，标题停在离窗口顶部多远的地方，不被固定的顶部导航挡住。\n * 项目在 html 上写了 scroll-padding-top（或给标题写了 scroll-margin-top）就用它，\n * 都没写时按顶部导航的高度（手机 56，平板和桌面 72）再让开 24\n */\nexport function stopAt(section: Element): number {\n  const own =\n    pixels(getComputedStyle(document.documentElement).scrollPaddingTop) +\n    pixels(getComputedStyle(section).scrollMarginTop);\n  if (own > 0) return own;\n  return matchMedia(\"(width >= 48rem)\").matches ? 96 : 80;\n}\n\n/** auto 算 0 */\nconst pixels = (length: string) => Number.parseFloat(length) || 0;\n\n/**\n * 点了页内的链接，滚到 id 对应的一节，网址和焦点一起过去。\n * 按住 ⌘ 点开新标签页这类，还有找不到那一节时，照浏览器的来，返回 false\n */\nexport function jumpTo(event: MouseEvent, id: string): boolean {\n  const { button, metaKey, ctrlKey, shiftKey, altKey, defaultPrevented } = event;\n  if (defaultPrevented || button !== 0 || metaKey || ctrlKey || shiftKey || altKey) return false;\n  const section = document.getElementById(id);\n  if (!section) return false;\n  event.preventDefault();\n  const gap = stopAt(section);\n  // 有的路由看到网址变了会自己再滚一次，把要让开的写在标题上，它也停在同一处\n  if (!pixels(getComputedStyle(document.documentElement).scrollPaddingTop))\n    section.style.scrollMarginTop = `${gap}px`;\n  const hash = `#${encodeURIComponent(id)}`;\n  if (location.hash !== hash) history.pushState(null, \"\", hash);\n  scrollPage(section.getBoundingClientRect().top + scrollY - gap);\n  // 接着按 Tab 时从这一节往下走，读屏也从这里念\n  if (!section.hasAttribute(\"tabindex\")) section.tabIndex = -1;\n  section.focus({ preventScroll: true });\n  return true;\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

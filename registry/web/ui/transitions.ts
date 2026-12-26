@@ -60,3 +60,7 @@ export const accordionMotion = cx(
 
 /** 关掉公告条、横幅时收起，下面的内容补上来。配合 Base UI 的 Collapsible 用 */
 export const dismissMotion = cx("h-(--collapsible-panel-height)", expand);
+
+/** 分段控件的底色、标签页的下划线和底色：滑到新位置 */
+export const slideMotion =
+  "transition-[translate,width] duration-ui-normal ease-ui-standard motion-reduce:transition-none";
