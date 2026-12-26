@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pagination",
+  "type": "registry:ui",
+  "title": "分页 Pagination",
+  "categories": [
+    "导航"
+  ],
+  "dependencies": [
+    "@base-ui/react@^1.10.0",
+    "lucide-react@^1.96.0"
+  ],
+  "registryDependencies": [
+    "@ui-web/lib",
+    "@ui-web/nav-link"
+  ],
+  "files": [
+    {
+      "path": "ui/pagination.tsx",
+      "type": "registry:ui",
+      "content": "import { Button as BaseButton } from \"@base-ui/react/button\";\nimport { ChevronLeft, ChevronRight, Ellipsis } from \"lucide-react\";\nimport type { ReactNode } from \"react\";\nimport { cx, focusInner, focusRing } from \"@/components/ui/lib\";\nimport { NavLink } from \"@/components/ui/nav-link\";\n\n/** 换页的两种办法，选一种 */\ntype Turning =\n  | {\n      /** 每一页的网址，例如 (page) => `/blog?page=${page}`。能分享、能用浏览器的返回，优先用它 */\n      href: (page: number) => string;\n      onPageChange?: undefined;\n      disabled?: undefined;\n    }\n  | {\n      /** 不换网址，只告诉外面要去第几页 */\n      onPageChange: (page: number) => void;\n      /** 正在取下一页的内容，先不能点 */\n      disabled?: boolean;\n      href?: undefined;\n    };\n\nexport type PaginationProps = Turning & {\n  /** 现在是第几页，从 1 开始 */\n  page: number;\n  /** 一共多少页。只有一页时什么都不显示 */\n  pageCount: number;\n  /** 只用来排布，例如 mx-auto */\n  className?: string;\n};\n\n/** 分页 Pagination：放在文章列表和搜索结果下面。手机上只留前后和当前页码 */\nexport function Pagination({ page, pageCount, className, ...turning }: PaginationProps) {\n  if (pageCount <= 1) return null;\n  return (\n    <nav\n      aria-label=\"分页\"\n      className={cx(\n        \"flex items-center gap-1 max-ui-tablet:w-full max-ui-tablet:justify-between ui-tablet:w-fit\",\n        className,\n      )}\n    >\n      <Cell {...turning} to={page - 1} off={page <= 1} rel=\"prev\" className=\"px-4\">\n        <ChevronLeft size={20} className=\"shrink-0\" />\n        上一页\n      </Cell>\n      <ol className=\"flex items-center gap-1 max-ui-tablet:hidden\">\n        {pagesToShow(page, pageCount).map((item, index) => (\n          <li key={item ?? `gap-${index}`}>\n            {item === undefined ? (\n              <span className=\"flex size-10 items-center justify-center text-ui-text-tertiary\">\n                <Ellipsis aria-hidden size={20} />\n              </span>\n            ) : (\n              <Cell\n                {...turning}\n                to={item}\n                current={item === page}\n                label={`第 ${item} 页`}\n                className=\"min-w-10 px-1 font-ui-number\"\n              >\n                {item}\n              </Cell>\n            )}\n          </li>\n        ))}\n      </ol>\n      <span className=\"font-ui-number text-ui-lg font-medium text-ui-text-primary ui-tablet:hidden\">\n        <span aria-hidden>\n          {page} / {pageCount}\n        </span>\n        <span className=\"sr-only\">\n          第 {page} 页，共 {pageCount} 页\n        </span>\n      </span>\n      <Cell {...turning} to={page + 1} off={page >= pageCount} rel=\"next\" className=\"px-4\">\n        下一页\n        <ChevronRight size={20} className=\"shrink-0\" />\n      </Cell>\n    </nav>\n  );\n}\n\n/** 页数不超过它时全部写出来 */\nconst MOST = 7;\n\n/** 首尾两页和当前页前后各一页，undefined 是省略号。只差一页时直接写出来，不用省略号 */\nfunction pagesToShow(page: number, count: number): (number | undefined)[] {\n  const range = (from: number, to: number) =>\n    Array.from({ length: to - from + 1 }, (_, index) => from + index);\n  if (count <= MOST) return range(1, count);\n  if (page <= 4) return [...range(1, Math.max(4, page + 1)), undefined, count];\n  if (page >= count - 3) return [1, undefined, ...range(Math.min(count - 3, page - 1), count)];\n  return [1, undefined, ...range(page - 1, page + 1), undefined, count];\n}\n\ntype CellProps = Turning & {\n  to: number;\n  current?: boolean;\n  /** 前面或后面没有了 */\n  off?: boolean;\n  rel?: string;\n  /** 读屏念的名称，不传就念里面的字 */\n  label?: string;\n  className: string;\n  children: ReactNode;\n};\n\nfunction Cell({\n  to,\n  current = false,\n  off = false,\n  rel,\n  label,\n  className,\n  children,\n  href,\n  onPageChange,\n  disabled = false,\n}: CellProps) {\n  const stopped = off || (disabled && !current);\n  const look = cx(\n    \"relative inline-flex h-10 items-center justify-center gap-1 rounded-ui-full text-ui-lg whitespace-nowrap pointer-coarse:before:absolute pointer-coarse:before:-inset-y-0.5 pointer-coarse:before:inset-x-0\",\n    current ? \"font-semibold\" : \"font-medium\",\n    stopped\n      ? \"text-ui-text-disabled\"\n      : current\n        ? \"bg-ui-brand-solid text-ui-brand-on-solid\"\n        : \"text-ui-text-primary transition-colors duration-ui-fast hover:bg-ui-bg-hover active:bg-ui-bg-pressed\",\n    // 当前页是实色底，描在里面看不出来\n    current ? focusRing : focusInner,\n    className,\n  );\n  const shared = {\n    \"aria-label\": label,\n    \"aria-current\": current ? (\"page\" as const) : undefined,\n    className: look,\n  };\n  if (href === undefined)\n    return (\n      <BaseButton\n        {...shared}\n        disabled={stopped}\n        // 用键盘翻到头时，焦点还留在按钮上，不会掉回页面开头\n        focusableWhenDisabled\n        onClick={() => !disabled && !current && onPageChange(to)}\n      >\n        {children}\n      </BaseButton>\n    );\n  if (off)\n    return (\n      <span role=\"link\" aria-disabled {...shared}>\n        {children}\n      </span>\n    );\n  return (\n    <NavLink {...shared} href={href(to)} rel={rel}>\n      {children}\n    </NavLink>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}
