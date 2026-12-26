@@ -4,7 +4,7 @@ import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { type ReactNode, type RefObject, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { centerBox, overlayClass } from "@/components/ui/dialog";
-import { cx } from "@/components/ui/lib";
+import { cx, isComposing } from "@/components/ui/lib";
 import { StatusIcon } from "@/components/ui/status-icon";
 import { TextField } from "@/components/ui/text-field";
 
@@ -49,20 +49,23 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const cancel = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  /** 已经点了确认。这一行可能在 onConfirm 里就没了，确认框会跟着一起拿掉，所以一点就记下 */
   const confirmed = useRef(false);
   const [busy, setBusy] = useState(false);
   const [typed, setTyped] = useState("");
   const locked = typeToConfirm !== undefined && typed.trim() !== typeToConfirm;
 
   const confirm = async () => {
-    if (locked || busy) return;
+    if (!open || locked || busy) return;
     setBusy(true);
+    confirmed.current = true;
+    let done = false;
     try {
-      if ((await onConfirm()) === false) return;
-      confirmed.current = true;
-      onOpenChange(false);
+      done = (await onConfirm()) !== false;
     } finally {
+      confirmed.current = done;
       setBusy(false);
+      if (done) onOpenChange(false);
     }
   };
 
@@ -105,7 +108,7 @@ export function ConfirmDialog({
                     placeholder={typeToConfirm}
                     autoComplete="off"
                     onKeyDown={(event) => {
-                      if (event.key === "Enter" && !event.nativeEvent.isComposing) void confirm();
+                      if (event.key === "Enter" && !isComposing(event)) void confirm();
                     }}
                   />
                 </label>

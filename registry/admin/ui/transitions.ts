@@ -6,6 +6,8 @@ import { cx } from "@/components/ui/lib";
 
 const fade = "data-starting-style:opacity-0 data-ending-style:opacity-0";
 const leave = "data-ending-style:ease-ui-exit";
+/** 正在关的时候点不动，连点两下不会把里面的操作做两次 */
+const closed = "data-ending-style:pointer-events-none";
 
 /** 下拉、菜单、气泡、文字提示：从触发它的控件那边移出 4 */
 export const popMotion = cx(
@@ -23,6 +25,7 @@ export const centerMotion = cx(
   "transition-[opacity,scale] duration-ui-normal ease-ui-enter data-ending-style:duration-ui-fast",
   fade,
   leave,
+  closed,
   "motion-safe:data-starting-style:scale-95 motion-safe:data-ending-style:scale-95",
 );
 
@@ -59,6 +62,7 @@ export const accordionMotion = cx(
 export const drawerMotion = cx(
   "transition-[opacity,translate] duration-ui-slow ease-ui-enter data-ending-style:duration-ui-normal",
   leave,
+  closed,
   "motion-safe:data-starting-style:translate-x-full motion-safe:data-ending-style:translate-x-full",
   "motion-reduce:data-starting-style:opacity-0 motion-reduce:data-ending-style:opacity-0",
 );

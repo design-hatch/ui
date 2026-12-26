@@ -21,7 +21,7 @@ export type DrawerProps = {
   siblings?: { onPrevious?: () => void; onNext?: () => void };
   /** 取消和主要按钮。按钮写动作，不写“是”和“否” */
   footer?: ReactNode;
-  /** 正在提交：Esc、点遮罩和关闭按钮都不起作用 */
+  /** 正在提交：Esc、点遮罩、关闭和上一条、下一条都不起作用 */
   busy?: boolean;
   /** 里面是表单时传：主要按钮写 type="submit"，在输入框里按回车也会提交 */
   onSubmit?: () => void;
@@ -52,12 +52,12 @@ export function Drawer({
         <BaseDialog.Popup
           initialFocus={initialFocus}
           className={cx(
-            "fixed inset-y-0 right-0 z-40 flex max-w-full flex-col bg-ui-bg-raised shadow-ui-lg outline-none",
+            "fixed inset-y-0 right-0 z-50 flex max-w-full flex-col bg-ui-bg-raised shadow-ui-lg outline-none",
             size === "md" ? "w-120" : "w-180",
             drawerMotion,
           )}
         >
-          <DialogForm busy={busy} onSubmit={onSubmit}>
+          <DialogForm busy={busy || !open} onSubmit={onSubmit}>
             <div className="flex min-h-16 shrink-0 items-center gap-2 border-b border-ui-border-default pr-4 pl-6">
               <div className="flex min-w-0 flex-1 items-center gap-2">
                 <BaseDialog.Title className="min-w-0 truncate text-ui-xl font-semibold text-ui-text-primary">
@@ -67,8 +67,16 @@ export function Drawer({
               </div>
               {siblings && (
                 <>
-                  <Sibling icon={ChevronUp} label="上一条" onClick={siblings.onPrevious} />
-                  <Sibling icon={ChevronDown} label="下一条" onClick={siblings.onNext} />
+                  <Sibling
+                    icon={ChevronUp}
+                    label="上一条"
+                    onClick={busy ? undefined : siblings.onPrevious}
+                  />
+                  <Sibling
+                    icon={ChevronDown}
+                    label="下一条"
+                    onClick={busy ? undefined : siblings.onNext}
+                  />
                 </>
               )}
               <BaseDialog.Close
@@ -78,7 +86,7 @@ export function Drawer({
             </div>
             <div
               ref={body}
-              className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain p-6"
+              className="relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain p-6"
             >
               {children}
             </div>

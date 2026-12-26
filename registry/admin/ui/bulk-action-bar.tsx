@@ -1,9 +1,10 @@
 "use client";
 
 import { X } from "lucide-react";
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Divider } from "@/components/ui/divider";
+import { useFocusReturn } from "@/components/ui/focus-return";
 import { IconButton } from "@/components/ui/icon-button";
 import { cx } from "@/components/ui/lib";
 
@@ -45,19 +46,13 @@ export function BulkActionBar({
   const now = open ? { count, all } : last;
 
   const bar = useRef<HTMLDivElement>(null);
-  /** 进到这里之前焦点在哪，一般是最后勾选的那一行 */
-  const from = useRef<EventTarget | null>(null);
-  useLayoutEffect(() => {
-    if (open || !bar.current?.contains(document.activeElement)) return;
-    if (from.current instanceof HTMLElement) from.current.focus();
-  }, [open]);
+  // 收起后焦点回到进来之前的地方，一般是最后勾选的那一行
+  const focus = useFocusReturn(bar, open);
 
   return (
     <div
       ref={bar}
-      onFocus={({ relatedTarget }) => {
-        if (!bar.current?.contains(relatedTarget)) from.current = relatedTarget;
-      }}
+      onFocus={focus.onFocus}
       role="toolbar"
       aria-label="批量操作"
       inert={!open}

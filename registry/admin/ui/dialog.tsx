@@ -7,13 +7,16 @@ import { IconButton } from "@/components/ui/icon-button";
 import { cx } from "@/components/ui/lib";
 import { backdropMotion, centerMotion } from "@/components/ui/transitions";
 
-/** 遮罩：盖住整个屏幕，侧边菜单和顶部栏也在下面 */
-export const overlayBox = "fixed inset-0 z-40 bg-ui-bg-overlay";
+/**
+ * 遮罩：盖住整个屏幕，侧边菜单和顶部栏也在下面。
+ * 弹窗、抽屉和下拉、气泡都是 z-50，后打开的在上面；通知和轻提示是 z-60，一直在最上面
+ */
+export const overlayBox = "fixed inset-0 z-50 bg-ui-bg-overlay";
 export const overlayClass = cx(overlayBox, backdropMotion);
 
 /** 屏幕正中的一块，四周至少留 24 */
 export const centerBox = cx(
-  "fixed top-1/2 left-1/2 z-40 max-h-[calc(100dvh-48px)] max-w-[calc(100vw-48px)] -translate-1/2 rounded-ui-lg bg-ui-bg-raised shadow-ui-lg outline-none",
+  "fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-48px)] max-w-[calc(100vw-48px)] -translate-1/2 rounded-ui-lg bg-ui-bg-raised shadow-ui-lg outline-none",
   centerMotion,
 );
 
@@ -55,7 +58,7 @@ export function Dialog({
           initialFocus={initialFocus}
           className={cx(centerBox, "flex flex-col", size === "md" ? "w-120" : "w-160")}
         >
-          <DialogForm busy={busy} onSubmit={onSubmit}>
+          <DialogForm busy={busy || !open} onSubmit={onSubmit}>
             <div className="flex items-center gap-2 pt-5 pr-4 pb-3 pl-6">
               <BaseDialog.Title className="min-w-0 flex-1 text-ui-lg font-semibold text-ui-text-primary">
                 {title}
@@ -65,7 +68,10 @@ export function Dialog({
                 render={<IconButton icon={X} label="关闭" size="sm" tooltip={false} />}
               />
             </div>
-            <div ref={body} className="flex min-h-0 flex-col gap-4 overflow-y-auto px-6 py-0.5">
+            <div
+              ref={body}
+              className="relative flex min-h-0 flex-col gap-4 overflow-y-auto px-6 py-0.5"
+            >
               {children}
             </div>
             <div ref={actions} className="flex justify-end gap-2 px-6 pt-4 pb-5">
@@ -78,7 +84,7 @@ export function Dialog({
   );
 }
 
-/** 对话框和抽屉打开时焦点放哪里：第一个输入框，没有就是最后一个按钮，也就是主要按钮 */
+/** 对话框和抽屉打开时焦点放哪里：第一个输入框，没有就是最后一个能点的按钮，一般是主要按钮 */
 export function useFirstFocus() {
   const body = useRef<HTMLDivElement>(null);
   const actions = useRef<HTMLDivElement>(null);
@@ -87,7 +93,7 @@ export function useFirstFocus() {
     actions,
     initialFocus: () =>
       body.current?.querySelector<HTMLElement>(FIELDS) ??
-      actions.current?.querySelector<HTMLElement>("button:last-of-type") ??
+      [...(actions.current?.querySelectorAll<HTMLElement>("button:enabled") ?? [])].at(-1) ??
       true,
   };
 }

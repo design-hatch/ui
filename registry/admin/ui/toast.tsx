@@ -1,7 +1,7 @@
 "use client";
 
 import { Toast as BaseToast } from "@base-ui/react/toast";
-import { cx } from "@/components/ui/lib";
+import { cx, focusOuter } from "@/components/ui/lib";
 import { Spinner } from "@/components/ui/spinner";
 import { StatusIcon } from "@/components/ui/status-icon";
 import { dropMotion } from "@/components/ui/transitions";
@@ -70,7 +70,7 @@ export function Toaster() {
         <BaseToast.Viewport
           ref={watchBottom}
           aria-label="提示"
-          className="pointer-events-none fixed inset-x-0 top-6 z-50 flex flex-col items-center gap-2 outline-none"
+          className="pointer-events-none fixed inset-x-0 top-6 z-60 flex flex-col items-center gap-2 outline-none"
         >
           <Toasts />
         </BaseToast.Viewport>
@@ -87,7 +87,8 @@ function Toasts() {
       toast={item}
       swipeDirection={[]}
       className={cx(
-        "pointer-events-auto flex min-h-10 max-w-[min(480px,calc(100vw-48px))] items-center gap-2 rounded-ui-md bg-ui-bg-raised px-4 py-2 shadow-ui-lg outline-none data-limited:hidden",
+        "pointer-events-auto flex min-h-10 max-w-[min(480px,calc(100vw-48px))] items-center gap-2 rounded-ui-md bg-ui-bg-raised px-4 py-2 shadow-ui-lg data-limited:hidden",
+        focusOuter,
         dropMotion,
       )}
     >

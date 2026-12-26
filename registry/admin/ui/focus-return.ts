@@ -20,7 +20,7 @@ export function useFocusReturn(box: RefObject<HTMLElement | null>, open = true) 
   }, [box, open]);
   return {
     onFocus: ({ relatedTarget }: { relatedTarget: EventTarget | null }) => {
-      // 里面的按钮刚消失、焦点换到别的按钮时没有 relatedTarget，不能把原来记的冲掉
+      // 从确认框、菜单回来，或者里面的按钮刚消失时，没有 relatedTarget，不能把原来记的冲掉
       if (relatedTarget instanceof HTMLElement && !box.current?.contains(relatedTarget))
         from.current = relatedTarget;
     },
@@ -38,6 +38,8 @@ export function useFocusKeep(
   const inside = useRef(false);
   // 每次画完都看一眼：焦点原来在里面，现在哪里都不在，就是刚才那个按钮没了
   useLayoutEffect(() => {
+    // 整块收起时，焦点是跟着一起离开的，收不到 onBlur
+    if (box.current?.inert) inside.current = false;
     if (!inside.current || document.activeElement !== document.body) return;
     fallback()?.focus();
   });

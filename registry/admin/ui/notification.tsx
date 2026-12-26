@@ -2,10 +2,10 @@
 
 import { Toast as BaseToast } from "@base-ui/react/toast";
 import { X } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
-import { cx } from "@/components/ui/lib";
+import { cx, focusOuter } from "@/components/ui/lib";
 import { StatusIcon, type StatusTone } from "@/components/ui/status-icon";
 import { dropMotion } from "@/components/ui/transitions";
 
@@ -21,7 +21,10 @@ export type NotificationOptions = {
   persistent?: boolean;
 };
 
-type Data = Pick<NotificationOptions, "action" | "dismissLabel">;
+type Data = Pick<NotificationOptions, "action" | "dismissLabel"> & {
+  /** 停留多久，0 是一直留着 */
+  stay: number;
+};
 
 const manager = BaseToast.createToastManager<Data>();
 
@@ -37,14 +40,15 @@ const show =
     dismissLabel = "忽略",
     persistent = action !== undefined,
   }: NotificationOptions) => {
+    const stay = persistent ? 0 : STAY;
     const id = manager.add({
       type: tone,
       title,
       description,
-      timeout: persistent ? 0 : STAY,
+      timeout: stay,
       // 失败的马上念，其他的等读屏念完手上的
       priority: tone === "error" ? "high" : "low",
-      data: { action, dismissLabel },
+      data: { action, dismissLabel, stay },
     });
     return () => manager.close(id);
   };
@@ -70,7 +74,7 @@ export function Notifier() {
       <BaseToast.Portal>
         <BaseToast.Viewport
           aria-label="通知"
-          className="pointer-events-none fixed top-15 right-6 z-50 flex w-93.5 max-w-[calc(100vw-48px)] flex-col gap-3 outline-none max-xl:top-[max(--spacing(15),calc(var(--ui-toaster-bottom,0px)+--spacing(3)))]"
+          className="pointer-events-none fixed top-15 right-6 z-60 flex w-93.5 max-w-[calc(100vw-48px)] flex-col gap-3 outline-none max-xl:top-[max(--spacing(15),calc(var(--ui-toaster-bottom,0px)+--spacing(3)))]"
         >
           <Notifications />
         </BaseToast.Viewport>
@@ -81,6 +85,13 @@ export function Notifier() {
 
 function Notifications() {
   const { toasts } = BaseToast.useToastManager<Data>();
+  // 被挤下去的先不计时，有空位再出来时从头算
+  useEffect(() => {
+    for (const { id, limited, timeout, data } of toasts) {
+      const stay = limited ? 0 : data?.stay;
+      if (timeout !== stay) manager.update(id, { timeout: stay });
+    }
+  }, [toasts]);
   return toasts.map((item) => {
     const { action, dismissLabel } = item.data ?? {};
     const close = () => manager.close(item.id);
@@ -90,7 +101,8 @@ function Notifications() {
         toast={item}
         swipeDirection={[]}
         className={cx(
-          "pointer-events-auto flex gap-3 rounded-ui-md bg-ui-bg-raised p-4 shadow-ui-lg outline-none focus-visible:outline-2 focus-visible:outline-ui-border-focus data-limited:hidden",
+          "pointer-events-auto flex gap-3 rounded-ui-md bg-ui-bg-raised p-4 shadow-ui-lg data-limited:hidden",
+          focusOuter,
           dropMotion,
         )}
       >
@@ -106,6 +118,8 @@ function Notifications() {
                 variant="secondary"
                 size="sm"
                 onClick={() => {
+                  // 正在收起的时候又点了一下
+                  if (item.transitionStatus === "ending") return;
                   close();
                   action.onClick();
                 }}
