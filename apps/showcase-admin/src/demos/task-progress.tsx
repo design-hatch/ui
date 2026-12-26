@@ -95,7 +95,12 @@ function Live() {
         {count ? "取消勾选" : "勾选 3 项，批量操作栏出来时往上让"}
       </Button>
       <TaskDock>
-        <TaskProgress tasks={tasks} open={open} onOpenChange={setOpen} />
+        <TaskProgress
+          tasks={tasks}
+          open={open}
+          onOpenChange={setOpen}
+          onHistory={() => toast.text("这里打开任务记录")}
+        />
       </TaskDock>
       <BulkActionBar
         count={count}

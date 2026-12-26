@@ -2,6 +2,7 @@ import { Ellipsis } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { EmptyState } from "@/components/ui/empty-state";
 import { HeaderMenu } from "@/components/ui/header-menu";
 import { IconButton } from "@/components/ui/icon-button";
@@ -133,6 +134,7 @@ export function TableDemo() {
       <Expandable />
       <Tree />
       <RowEditing />
+      <Matrix />
       <Editable />
     </>
   );
@@ -490,6 +492,53 @@ function Editable() {
     <>
       {title("点一格改一格")}
       <Table framed label="能直接改的表格" columns={columns} rows={rows} rowKey={rowKey} />
+    </>
+  );
+}
+
+const MODULES = ["内容", "分类", "报表"];
+const RIGHTS = ["查看", "新建", "导出"];
+
+/** 勾选的表格：第一列写 rowHeader，读屏会先念这一行是谁；勾选居中 */
+function Matrix() {
+  const [checked, setChecked] = useState<ReadonlySet<string>>(
+    new Set(["内容，查看", "报表，查看"]),
+  );
+  return (
+    <>
+      {title("一格一个勾选")}
+      <Table
+        label="能做什么"
+        columns={[
+          { key: "name", title: "模块", rowHeader: true, render: (name) => name },
+          ...RIGHTS.map((right): TableColumn<string> => ({
+            key: right,
+            title: right,
+            width: 104,
+            align: "center",
+            render: (name) => {
+              const key = `${name}，${right}`;
+              return (
+                <Checkbox
+                  aria-label={key}
+                  checked={checked.has(key)}
+                  onCheckedChange={(next) =>
+                    setChecked((before) => {
+                      const after = new Set(before);
+                      if (next) after.add(key);
+                      else after.delete(key);
+                      return after;
+                    })
+                  }
+                />
+              );
+            },
+          })),
+        ]}
+        rows={MODULES}
+        rowKey={(name) => name}
+        framed
+      />
     </>
   );
 }

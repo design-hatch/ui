@@ -1,7 +1,7 @@
 "use client";
 
 import { Progress as BaseProgress } from "@base-ui/react/progress";
-import { ChevronDown, ChevronUp, Clock3, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Clock3, History, X } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useFocusKeep, useFocusReturn } from "@/components/ui/focus-return";
@@ -31,6 +31,8 @@ export type TaskProgressProps = {
   open: boolean;
   /** 点关闭时传 false。只是收走这一块，任务照常进行 */
   onOpenChange: (open: boolean) => void;
+  /** 传了就在标题后面多一个“任务记录”，去看以前的导入和导出 */
+  onHistory?: () => void;
   /** 一开始就收起，只露出标题和进度 */
   defaultCollapsed?: boolean;
   className?: string;
@@ -41,6 +43,7 @@ export function TaskProgress({
   tasks,
   open,
   onOpenChange,
+  onHistory,
   defaultCollapsed = false,
   className,
 }: TaskProgressProps) {
@@ -77,6 +80,7 @@ export function TaskProgress({
         >
           {title}
         </p>
+        {onHistory && <IconButton icon={History} label="任务记录" size="sm" onClick={onHistory} />}
         <IconButton
           ref={toggle}
           icon={collapsed ? ChevronUp : ChevronDown}
@@ -179,7 +183,14 @@ const avoidBar =
 
 /** 任务进度停的地方：右下角、分页行上方。放在应用最外层，换页面时不会中断 */
 export const TaskDock = ({ children }: { children: ReactNode }) => (
-  <div className={cx("fixed right-6 bottom-18 z-30 max-w-[calc(100vw-48px)]", avoidBar)}>
+  <div
+    className={cx(
+      "fixed right-6 bottom-18 z-30 max-w-[calc(100vw-48px)]",
+      // 面板关着时外框还占着地方，不能挡住下面的按钮
+      "pointer-events-none *:pointer-events-auto",
+      avoidBar,
+    )}
+  >
     {children}
   </div>
 );

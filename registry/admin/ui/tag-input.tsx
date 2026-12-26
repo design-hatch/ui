@@ -20,6 +20,10 @@ export type TagInputProps = {
   placeholder?: string;
   /** 格式对不对。不对的也会加上，标成红色，留给人改 */
   validate?: (tag: string) => boolean;
+  /** 空格也算分开，填邮箱时用。关键词里可能有空格，默认不算 */
+  spaced?: boolean;
+  /** 每次加完告诉外面哪几个已经有了、没有重复加，都没有重复时是空的。要写出来时用，读屏自己会念 */
+  onRepeat?: (repeated: string[]) => void;
   /** 放在表单项里不用传，跟着表单项的错误走。有格式不对的标签时，外框总是红的 */
   error?: boolean;
   disabled?: boolean;
@@ -35,6 +39,7 @@ export type TagInputProps = {
 
 /** 中英文逗号、换行，还有从表格里粘贴过来的制表符 */
 const SEPARATORS = /[,，\n\r\t]/;
+const WITH_SPACES = /[,，\s]/;
 
 /**
  * 标签输入 TagInput：自由填写多个值，例如邮箱和关键词。回车、逗号或离开输入框时生成标签，
@@ -45,6 +50,8 @@ export function TagInput({
   onValueChange,
   placeholder,
   validate,
+  spaced = false,
+  onRepeat,
   error,
   disabled: own,
   size = "md",
@@ -52,6 +59,7 @@ export function TagInput({
   className,
   "aria-label": label,
 }: TagInputProps) {
+  const separators = spaced ? WITH_SPACES : SEPARATORS;
   const box = useRef<HTMLDivElement>(null);
   const [text, setText] = useState("");
   /** 读屏念的，例如“已添加 2 个” */
@@ -64,13 +72,16 @@ export function TagInput({
   const add = (raw: string) => {
     setText("");
     const written = raw
-      .split(SEPARATORS)
+      .split(separators)
       .map((tag) => tag.trim())
       .filter(Boolean);
     if (written.length === 0) return;
     const fresh = [...new Set(written)].filter((tag) => !value.includes(tag));
     if (fresh.length) onValueChange([...value, ...fresh]);
     const repeated = written.length - fresh.length;
+    onRepeat?.([
+      ...new Set(written.filter((tag, at) => value.includes(tag) || written.indexOf(tag) !== at)),
+    ]);
     setNews(
       [
         fresh.length && `已添加 ${fresh.join("、")}`,
@@ -82,8 +93,8 @@ export function TagInput({
   };
   /** 打到逗号就生成标签，逗号后面的留在框里接着写 */
   const write = (next: string) => {
-    if (!SEPARATORS.test(next)) return setText(next);
-    const parts = next.split(SEPARATORS);
+    if (!separators.test(next)) return setText(next);
+    const parts = next.split(separators);
     const rest = parts.pop() ?? "";
     add(parts.join("\n"));
     setText(rest.trimStart());
@@ -124,7 +135,7 @@ export function TagInput({
   };
   const onPaste = (event: ClipboardEvent<HTMLInputElement>) => {
     const pasted = event.clipboardData.getData("text");
-    if (!SEPARATORS.test(pasted)) return;
+    if (!separators.test(pasted)) return;
     event.preventDefault();
     const { selectionStart, selectionEnd } = event.currentTarget;
     add(text.slice(0, selectionStart ?? 0) + pasted + text.slice(selectionEnd ?? text.length));

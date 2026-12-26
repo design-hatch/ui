@@ -22,6 +22,9 @@ export function PaginationDemo() {
       <Row label="页数少">
         <Pagination page={Math.min(page, 3)} onPageChange={setPage} total={52} pageSize={20} />
       </Row>
+      <Row label="换单位">
+        <Pagination page={1} onPageChange={() => {}} total={36} unit="行" pageSize={50} />
+      </Row>
       <Row label="简洁">
         <Pagination type="simple" page={page} pageCount={65} onPageChange={setPage} />
       </Row>

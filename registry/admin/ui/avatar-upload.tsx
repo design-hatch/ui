@@ -1,8 +1,10 @@
 "use client";
 
-import { Camera } from "lucide-react";
+import { Camera, Upload } from "lucide-react";
 import { useState } from "react";
-import type { FileRules } from "@/components/ui/file-rules";
+import { Avatar } from "@/components/ui/avatar";
+import { buttonClass } from "@/components/ui/button";
+import { describeRules, type FileRules } from "@/components/ui/file-rules";
 import { useFieldDisabled, useFieldError } from "@/components/ui/form-item-context";
 import { cx } from "@/components/ui/lib";
 import { Spinner } from "@/components/ui/spinner";
@@ -10,6 +12,8 @@ import { FileInput, type PickFiles, useFilePicker } from "@/components/ui/use-fi
 import { useObjectUrl } from "@/components/ui/use-object-url";
 
 export type AvatarUploadProps = FileRules & {
+  /** 传了就排成一行：头像、说明，右边是“更换头像”按钮，资料页用。没有图片时写姓名的第一个字 */
+  name?: string;
   /** 现在的头像网址。没有就显示相机图标 */
   src?: string;
   /** 刚裁好、还没有网址的本机图片。预览网址由组件建立和释放 */
@@ -27,8 +31,9 @@ export type AvatarUploadProps = FileRules & {
   className?: string;
 };
 
-/** 头像上传 AvatarUpload：点头像换一张 */
+/** 头像上传 AvatarUpload：点头像换一张。资料页传 name，排成一行，用按钮换 */
 export function AvatarUpload({
+  name,
   src,
   file,
   uploading = false,
@@ -55,6 +60,52 @@ export function AvatarUpload({
   const url = local ?? src;
   const [broken, setBroken] = useState<string>();
   const shown = !uploading && !!url && url !== broken;
+  if (name !== undefined)
+    return (
+      <div {...picker.zone} className={cx("flex items-center gap-4", className)}>
+        <span aria-busy={uploading || undefined} className="flex shrink-0">
+          {uploading ? (
+            <span className="flex size-16 items-center justify-center rounded-ui-full bg-ui-bg-sunken">
+              <Spinner size={24} />
+            </span>
+          ) : (
+            <Avatar name={name} src={url} size="xl" />
+          )}
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <p className="text-ui-md font-medium text-ui-text-primary">头像</p>
+          {picker.problem ? (
+            <p role="alert" className="text-ui-sm text-ui-error-text">
+              {picker.problem}
+            </p>
+          ) : (
+            <p className="text-ui-sm text-ui-text-secondary">
+              {describeRules({ accept, maxMB })}。
+            </p>
+          )}
+        </div>
+        <span
+          className={
+            disabled
+              ? "relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-ui-md bg-ui-bg-disabled px-3 text-ui-md font-medium text-ui-text-disabled"
+              : cx(
+                  buttonClass({ variant: "outline" }),
+                  "relative has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ui-border-focus",
+                  picker.over && "inset-ring-ui-border-selected!",
+                  invalid && !picker.over && "inset-ring-ui-error-solid!",
+                )
+          }
+        >
+          <Upload size={16} className="shrink-0" />
+          <span aria-hidden>更换头像</span>
+          <FileInput
+            input={picker.input}
+            label={uploading ? "正在上传头像" : "更换头像"}
+            invalid={invalid}
+          />
+        </span>
+      </div>
+    );
   return (
     <div className={cx("relative flex w-fit flex-col gap-2", className)}>
       <div

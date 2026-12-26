@@ -4,12 +4,14 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { toast } from "@/components/ui/toast";
 import { Row } from "../row";
 
-type Kind = "leave" | "remove" | "destroy" | "fail";
+type Kind = "leave" | "remove" | "destroy" | "fail" | "next";
 
 const wait = () => new Promise<void>((resolve) => setTimeout(resolve, 1200));
 
 export function ConfirmDialogDemo() {
   const [kind, setKind] = useState<Kind>();
+  /** 点了确认，等确认框关好再打开下一个 */
+  const [agreed, setAgreed] = useState(false);
   const props = (own: Kind) => ({
     open: kind === own,
     onOpenChange: (open: boolean) => setKind(open ? own : undefined),
@@ -27,6 +29,9 @@ export function ConfirmDialogDemo() {
       </Button>
       <Button variant="outline" onClick={() => setKind("fail")}>
         没成功，留着再试
+      </Button>
+      <Button variant="outline" onClick={() => setKind("next")}>
+        关好以后接着问
       </Button>
       <ConfirmDialog
         {...props("leave")}
@@ -65,6 +70,17 @@ export function ConfirmDialogDemo() {
           await wait();
           toast.error("删除失败，请重试");
           return false;
+        }}
+      />
+      <ConfirmDialog
+        {...props("next")}
+        title="放弃没有保存的修改？"
+        description="确认以后，等这个框关好再打开下一个，焦点不会被抢回来。"
+        confirmLabel="放弃修改"
+        onConfirm={() => setAgreed(true)}
+        onClosed={() => {
+          if (agreed) setKind("leave");
+          setAgreed(false);
         }}
       />
     </Row>

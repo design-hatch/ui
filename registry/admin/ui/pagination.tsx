@@ -14,6 +14,8 @@ export type PaginationProps =
       type?: "full";
       /** 一共多少条 */
       total: number;
+      /** 总数的单位，默认“条”。核对导入的文件时写“行” */
+      unit?: string;
       pageSize: number;
       /** 传了才能改每页条数。改完一般回到第 1 页 */
       onPageSizeChange?: (pageSize: number) => void;
@@ -56,6 +58,7 @@ export function Pagination(props: PaginationProps) {
     page,
     onPageChange,
     total,
+    unit = "条",
     pageSize,
     onPageSizeChange,
     pageSizes = [20, 50, 100],
@@ -64,7 +67,7 @@ export function Pagination(props: PaginationProps) {
   return (
     <nav aria-label="分页" className="flex w-full flex-wrap items-center gap-x-4 gap-y-2">
       <span className="flex-1 text-ui-sm whitespace-nowrap text-ui-text-secondary">
-        共 {total.toLocaleString("en-US")} 条
+        共 {total.toLocaleString("en-US")} {unit}
       </span>
       {onPageSizeChange && (
         <SelectField

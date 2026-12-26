@@ -90,7 +90,7 @@ export function Tabs<Value extends string>({
               >
                 <span className="flex items-center gap-1.5 rounded-ui-xs outline-offset-2 outline-ui-border-focus group-focus-visible/tab:outline-2">
                   {text}
-                  {count !== undefined && <Badge type="neutral" value={count} />}
+                  {count !== undefined && <Badge type="neutral" value={count} max={Infinity} />}
                 </span>
               </BaseTabs.Tab>
             );
