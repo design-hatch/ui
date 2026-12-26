@@ -1,15 +1,66 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { View } from "react-native";
-import { BottomSheet } from "@/components/ui/bottom-sheet";
+import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BottomSheet, MapSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
-import { ListGroup, ListItem } from "@/components/ui/list";
+import { Divider, ListGroup, ListItem } from "@/components/ui/list";
+import { LocateButton } from "@/components/ui/locate-button";
+import { Overlay } from "@/components/ui/overlay";
 import { Text } from "@/components/ui/text";
 import { TextField } from "@/components/ui/text-field";
+import { TopBar } from "@/components/ui/top-bar";
+import { SampleMap } from "../sample-map";
 import { Section } from "../section";
 
-type OpenSheet = "basic" | "action" | "reset" | "long" | "input" | null;
+type OpenSheet = "basic" | "action" | "reset" | "long" | "input" | "map" | null;
 
 const SORTS = ["综合排序", "距离最近", "最新发布"];
+
+/** 地图上的弹层：分三档停，定位按钮跟着它走 */
+function MapPage({ onClose }: { onClose: () => void }) {
+  const insets = useSafeAreaInsets();
+  const [visible, setVisible] = useState(true);
+  const height = useSharedValue(0);
+  const follow = useAnimatedStyle(() => ({
+    transform: [{ translateY: -Math.max(insets.bottom + 8, height.get() + 12) }],
+  }));
+  return (
+    <View className="flex-1 bg-ui-bg-page">
+      <View className="absolute inset-0">
+        <SampleMap area="320 540 375 812" />
+      </View>
+      <TopBar variant="cover" onBack={onClose} className="absolute inset-x-0 top-0" />
+      <View className="items-center" style={{ paddingTop: insets.top + 64 }}>
+        <Button
+          variant="elevated"
+          size="sm"
+          label={visible ? "收起弹层" : "显示弹层"}
+          onPress={() => setVisible(!visible)}
+        />
+      </View>
+      <Animated.View style={[{ position: "absolute", right: 16, bottom: 0 }, follow]}>
+        <LocateButton state="active" />
+      </Animated.View>
+      <MapSheet
+        title="附近的地点"
+        // 正好四行：一行 80，中间三条分割线
+        half={80 * 4 + 3}
+        top={insets.top + 56 + 72}
+        visible={visible}
+        height={height}
+        testID="map-sheet"
+      >
+        {Array.from({ length: 16 }, (_, index) => (
+          <Fragment key={index}>
+            {index > 0 && <Divider inset="inset" />}
+            <ListItem title={`第 ${index + 1} 个地点`} description={`步行 ${index + 3} 分钟`} />
+          </Fragment>
+        ))}
+      </MapSheet>
+    </View>
+  );
+}
 
 export function BottomSheetDemo() {
   const [open, setOpen] = useState<OpenSheet>(null);
@@ -25,6 +76,7 @@ export function BottomSheetDemo() {
           <Button variant="elevated" label="带重置" onPress={() => setOpen("reset")} />
           <Button variant="elevated" label="内容很长" onPress={() => setOpen("long")} />
           <Button variant="elevated" label="带输入" onPress={() => setOpen("input")} />
+          <Button variant="elevated" label="地图上" onPress={() => setOpen("map")} />
         </View>
       </Section>
 
@@ -81,6 +133,9 @@ export function BottomSheetDemo() {
       >
         <TextField label="名称" sunken value={name} onChangeText={setName} />
       </BottomSheet>
+      <Overlay visible={open === "map"} onDismiss={close}>
+        {() => <MapPage onClose={close} />}
+      </Overlay>
     </>
   );
 }

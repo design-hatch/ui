@@ -60,6 +60,16 @@ export const BuildingIcon = icon(
     <Path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" />
   </>,
 );
+export const BarcodeIcon = icon(
+  "BarcodeIcon",
+  <>
+    <Path d="M3 5v14" />
+    <Path d="M8 5v14" />
+    <Path d="M12 5v14" />
+    <Path d="M17 5v14" />
+    <Path d="M21 5v14" />
+  </>,
+);
 export const CalendarCheckIcon = icon(
   "CalendarCheckIcon",
   <>
@@ -90,6 +100,15 @@ export const CalendarIcon = icon(
     <Path d="M3 9h18" />
   </>,
 );
+export const CameraOffIcon = icon(
+  "CameraOffIcon",
+  <>
+    <Path d="M14.564 14.558a3 3 0 1 1-4.122-4.121" />
+    <Path d="m2 2 20 20" />
+    <Path d="M20 20H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 .819-.175" />
+    <Path d="M9.695 4.024A2 2 0 0 1 10.004 4h3.993a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v7.344" />
+  </>,
+);
 export const CheckCheckIcon = icon(
   "CheckCheckIcon",
   <>
@@ -111,6 +130,15 @@ export const CircleQuestionMarkIcon = icon(
     <Circle cx={12} cy={12} r={10} />
     <Path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" />
     <Path d="M12 17h.01" />
+  </>,
+);
+export const CoffeeIcon = icon(
+  "CoffeeIcon",
+  <>
+    <Path d="M10 2v2" />
+    <Path d="M14 2v2" />
+    <Path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+    <Path d="M6 2v2" />
   </>,
 );
 export const CompassIcon = icon(
@@ -136,6 +164,14 @@ export const CupSodaIcon = icon(
     <Path d="M5 8h14" />
     <Path d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0" />
     <Path d="m12 8 1-6h2" />
+  </>,
+);
+export const DownloadIcon = icon(
+  "DownloadIcon",
+  <>
+    <Path d="M12 15V3" />
+    <Path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <Path d="m7 10 5 5 5-5" />
   </>,
 );
 export const FilePenLineIcon = icon(
@@ -234,6 +270,15 @@ export const InfoIcon = icon(
     <Circle cx={12} cy={12} r={10} />
     <Path d="M12 16v-4" />
     <Path d="M12 8h.01" />
+  </>,
+);
+export const LibraryIcon = icon(
+  "LibraryIcon",
+  <>
+    <Path d="m16 6 4 14" />
+    <Path d="M12 6v14" />
+    <Path d="M8 8v12" />
+    <Path d="M4 4v16" />
   </>,
 );
 export const ListIcon = icon(
@@ -363,6 +408,18 @@ export const ScanLineIcon = icon(
     <Path d="M7 12h10" />
   </>,
 );
+export const ScanTextIcon = icon(
+  "ScanTextIcon",
+  <>
+    <Path d="M3 7V5a2 2 0 0 1 2-2h2" />
+    <Path d="M17 3h2a2 2 0 0 1 2 2v2" />
+    <Path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+    <Path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+    <Path d="M7 8h8" />
+    <Path d="M7 12h10" />
+    <Path d="M7 16h6" />
+  </>,
+);
 export const SettingsIcon = icon(
   "SettingsIcon",
   <>
@@ -462,6 +519,15 @@ export const TicketIcon = icon(
     <Path d="M13 5v2" />
     <Path d="M13 17v2" />
     <Path d="M13 11v2" />
+  </>,
+);
+export const TreesIcon = icon(
+  "TreesIcon",
+  <>
+    <Path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0" />
+    <Path d="M7 16v6" />
+    <Path d="M13 19v3" />
+    <Path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5" />
   </>,
 );
 export const UsersIcon = icon(
