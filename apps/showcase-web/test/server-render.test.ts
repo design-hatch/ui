@@ -2,6 +2,12 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterContextProvider,
+} from "@tanstack/react-router";
 import { type ComponentType, createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { createServer, type ViteDevServer } from "vite";
@@ -72,6 +78,23 @@ test("首页在服务端输出的 HTML 里有菜单的链接、收起的答案�
     assert.ok(html.includes(text), `没有“${text}”`);
 });
 
+test("每一屏都能在服务端渲染，只有一个大标题，id 不重复", async () => {
+  const { SCREENS } = (await vite.ssrLoadModule("/src/layouts/catalog.ts")) as {
+    SCREENS: Record<string, ComponentType>;
+  };
+  // 文章列表和搜索把筛选写在网址里，要有路由才读得到
+  const router = createRouter({ routeTree: createRootRoute(), history: createMemoryHistory() });
+  for (const [name, Screen] of Object.entries(SCREENS)) {
+    const html = renderToString(
+      createElement(RouterContextProvider, { router, children: createElement(Screen) }),
+    );
+    assert.equal(html.match(/<h1[ >]/g)?.length, 1, `${name} 的 h1 不是正好一个`);
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]);
+    const repeated = ids.filter((id, index) => ids.indexOf(id) !== index);
+    assert.deepEqual(repeated, [], `${name} 有重复的 id`);
+  }
+});
+
 const select = (props: object) =>
   render("@/components/ui/select-field", (exports) => exports.SelectField, {
     label: "团队人数",
@@ -118,9 +141,15 @@ test("订阅成功以前，读屏要念的结果区域已经在页面里，是�
   assert.match(html, /<div role="status"[^>]*><\/div>/);
 });
 
-test('用到状态、context 和 Base UI 的部件时写了 "use client"', () => {
-  for (const file of readdirSync(ui)) {
-    const source = readFileSync(join(ui, file), "utf8");
+test('组件和页面用到状态、context 和 Base UI 的部件时写了 "use client"', () => {
+  const layouts = join(root, "src/layouts");
+  const files = [ui, layouts, join(layouts, "blocks")].flatMap((folder) =>
+    readdirSync(folder, { withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => join(folder, entry.name)),
+  );
+  for (const file of files) {
+    const source = readFileSync(file, "utf8");
     const client = source.startsWith('"use client";');
     // Base UI 的按钮是单个组件，服务端能直接用。其余的写成 Menu.Root 这样，服务端取不到里面的部件
     const parts = /from "@base-ui\/react\/(?!button")/.test(source);

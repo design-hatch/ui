@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { defaultParseSearch, Link } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
 import { SCREENS } from "./layouts/catalog";
 import type { ScreenName } from "./layouts/names";
@@ -21,13 +21,28 @@ const PAGES: Record<string, ScreenName> = {
   "/terms": "法律_服务条款",
 };
 
-/** 样板页面里的链接：做好的那一屏点得开，没做的点了不动。#editing 这样的页内跳转照常 */
+/**
+ * 样板页面里的链接：做好的那一屏点得开，没做的点了不动。
+ * #editing 这样的页内跳转照常，/blog?page=2 里的查询会带过去
+ */
 export function SampleLink({ href, onClick, ...rest }: ComponentProps<"a"> & { href: string }) {
-  const [path = "", hash] = href.split("#");
-  if (!path) return <a {...rest} href={href} onClick={onClick} />;
+  const [address = "", hash] = href.split("#");
+  if (!address) return <a {...rest} href={href} onClick={onClick} />;
+  const [path = "", query = ""] = address.split("?");
   const name = PAGES[path];
   if (name && name in SCREENS)
-    return <Link {...rest} onClick={onClick} to="/layout/$name" params={{ name }} hash={hash} />;
+    return (
+      <Link
+        {...rest}
+        onClick={onClick}
+        to="/layout/$name"
+        params={{ name }}
+        search={defaultParseSearch(query)}
+        hash={hash}
+        // 不写的话，同一页的几个分类、几个锚点都会被路由当成当前页
+        activeOptions={{ exact: true, includeHash: true }}
+      />
+    );
   return (
     <a
       {...rest}
