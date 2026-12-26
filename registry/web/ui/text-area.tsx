@@ -1,7 +1,7 @@
 "use client";
 
 import { Field as BaseField } from "@base-ui/react/field";
-import { type ComponentProps, useEffect, useImperativeHandle, useRef } from "react";
+import { type ComponentProps, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import { Field, type FieldTexts } from "@/components/ui/field";
 import { fieldBox, fieldInput } from "@/components/ui/field-box";
 import { cx } from "@/components/ui/lib";
@@ -40,10 +40,13 @@ export function TextArea({
   ...rest
 }: TextAreaProps) {
   const area = useRef<HTMLTextAreaElement>(null);
-  useImperativeHandle(ref, () => area.current as HTMLTextAreaElement);
+  useImperativeHandle(ref, () => area.current as HTMLTextAreaElement, []);
   const [text, setText] = useFieldValue(value, defaultValue ?? "", area);
-  // 页面的脚本还没准备好时，访客可能已经写了几个字
-  useEffect(() => setText(area.current?.value ?? ""), [setText]);
+  // 不受控时以输入框里的为准：脚本接上之前写的字不会触发 onValueChange，服务端写回来的 \r\n 会变成 \n
+  useLayoutEffect(() => {
+    const written = area.current?.value ?? "";
+    if (value === undefined && written !== text) setText(written);
+  });
   const length = Array.from(text).length;
   const over = max !== undefined && length > max;
   return (
@@ -86,6 +89,7 @@ export function TextArea({
           {text}{" "}
         </div>
         <BaseField.Control
+          {...(rest as ComponentProps<typeof BaseField.Control>)}
           ref={area}
           value={value}
           defaultValue={defaultValue}
@@ -96,7 +100,7 @@ export function TextArea({
           required={required}
           disabled={disabled}
           readOnly={readOnly}
-          render={<textarea {...rest} rows={rows} />}
+          render={<textarea rows={rows} />}
           className={cx(
             "h-full resize-none overflow-hidden rounded-[inherit] px-4 py-3",
             fieldInput(on),
