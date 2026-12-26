@@ -3,7 +3,7 @@
 import { Field } from "@base-ui/react/field";
 import { CircleQuestionMark } from "lucide-react";
 import type { ReactNode } from "react";
-import { FormItemError, InFormItem } from "@/components/ui/form-item-context";
+import { FormItemDisabled, FormItemError, InFormItem } from "@/components/ui/form-item-context";
 import { cx, focusOuter } from "@/components/ui/lib";
 import { StatusIcon } from "@/components/ui/status-icon";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -55,7 +55,8 @@ export function FormItem({
           layout === "left" && "h-8 w-24 justify-end",
         )}
       >
-        <Field.Label className="flex min-w-0 gap-1 text-ui-md font-medium text-ui-text-primary">
+        {/* relative：不然看不见的“（必填）”会把长页面撑高 */}
+        <Field.Label className="relative flex min-w-0 gap-1 text-ui-md font-medium text-ui-text-primary">
           {required && (
             <span className="text-ui-error-text" aria-hidden>
               *
@@ -79,7 +80,9 @@ export function FormItem({
       </div>
       <div className={cx("flex min-w-0 flex-col gap-1", layout === "left" && "flex-1")}>
         <InFormItem.Provider value={true}>
-          <FormItemError.Provider value={Boolean(error)}>{children}</FormItemError.Provider>
+          <FormItemDisabled.Provider value={Boolean(disabled)}>
+            <FormItemError.Provider value={Boolean(error)}>{children}</FormItemError.Provider>
+          </FormItemDisabled.Provider>
         </InFormItem.Provider>
         {error ? (
           <Field.Error match className="flex gap-1 text-ui-xs text-ui-error-text">

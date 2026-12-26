@@ -34,7 +34,7 @@ export function PasswordStrength({ level, hint, className }: PasswordStrengthPro
         ))}
       </div>
       {/* 强度变了，读屏会念出来 */}
-      <p role="status" className="min-h-[1lh] text-ui-xs text-ui-text-secondary">
+      <p role="status" className="relative min-h-[1lh] text-ui-xs text-ui-text-secondary">
         {label && <span className="sr-only">密码强度</span>}
         {[label, hint].filter(Boolean).join("：")}
       </p>

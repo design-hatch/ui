@@ -3,6 +3,7 @@
 import { type ReactNode, useId } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ChoiceItem } from "@/components/ui/choice-item";
+import { useFieldDisabled } from "@/components/ui/form-item-context";
 import { cx } from "@/components/ui/lib";
 import { RadioMark, useRadioState } from "@/components/ui/radio";
 
@@ -51,11 +52,12 @@ function SingleCard({ value, disabled: own, ...card }: CardProps & { value: stri
 function MultipleCard({
   checked,
   onCheckedChange,
-  disabled = false,
+  disabled: own,
   name,
   value,
   ...card
 }: Extract<OptionCardProps, { checked: boolean }>) {
+  const disabled = useFieldDisabled(own);
   return (
     <Card
       {...card}

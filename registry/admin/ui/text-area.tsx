@@ -3,7 +3,7 @@
 import { Field } from "@base-ui/react/field";
 import type { ComponentProps } from "react";
 import { fieldBox, fieldInput } from "@/components/ui/field-box";
-import { useFieldError } from "@/components/ui/form-item-context";
+import { useFieldDisabled, useFieldError } from "@/components/ui/form-item-context";
 import { cx } from "@/components/ui/lib";
 
 export type TextAreaProps = Omit<ComponentProps<"textarea">, "className" | "style" | "value"> & {
@@ -24,10 +24,11 @@ export function TextArea({
   rows = 3,
   max,
   error,
-  disabled,
+  disabled: own,
   className,
   ...rest
 }: TextAreaProps) {
+  const disabled = useFieldDisabled(own);
   const invalid = useFieldError(error);
   const length = Array.from(value).length;
   return (

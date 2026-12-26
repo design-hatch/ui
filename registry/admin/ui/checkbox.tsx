@@ -4,7 +4,7 @@ import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { Check, Minus } from "lucide-react";
 import { type ReactNode, useId } from "react";
 import { ChoiceItem } from "@/components/ui/choice-item";
-import { useFieldError } from "@/components/ui/form-item-context";
+import { useFieldDisabled, useFieldError } from "@/components/ui/form-item-context";
 import { cx, focusOuter } from "@/components/ui/lib";
 
 export type CheckboxProps = {
@@ -34,7 +34,7 @@ export function Checkbox({
   checked,
   onCheckedChange,
   indeterminate = false,
-  disabled = false,
+  disabled: own,
   error,
   children,
   description,
@@ -44,6 +44,7 @@ export function Checkbox({
   const id = useId();
   const labelId = children ? `${id}-label` : undefined;
   const descriptionId = children && description ? `${id}-description` : undefined;
+  const disabled = useFieldDisabled(own);
   const invalid = useFieldError(error);
   const on = checked || indeterminate;
   const Mark = indeterminate ? Minus : Check;

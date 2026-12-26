@@ -2,9 +2,9 @@
 
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
 import { ChevronDown, ChevronUp, Minus, Plus } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import { fieldAside, fieldBox, fieldInput, focusFieldInput } from "@/components/ui/field-box";
-import { useFieldError } from "@/components/ui/form-item-context";
+import { useFieldDisabled, useFieldError } from "@/components/ui/form-item-context";
 import { cx, layer } from "@/components/ui/lib";
 
 export type NumberFieldProps = {
@@ -18,7 +18,7 @@ export type NumberFieldProps = {
   max?: number;
   /** 点一次箭头、按一次方向键加减多少。按住 Shift 是 10 */
   step?: number;
-  /** 固定显示几位小数。不传时和 step 一样，例如 step 是 0.5 就是 1 位 */
+  /** 固定几位小数，填多了四舍五入。不传时和 step 一样，例如 step 是 0.5 就是 1 位 */
   decimals?: number;
   placeholder?: string;
   /** right 是数字靠右，一列上下对比时用 */
@@ -65,7 +65,7 @@ export function NumberField(props: NumberFieldProps) {
     placeholder,
     align = "left",
     error,
-    disabled = false,
+    disabled: own,
     "aria-label": label,
     className,
     type = "stepper",
@@ -74,13 +74,19 @@ export function NumberField(props: NumberFieldProps) {
     required,
     name,
   } = props;
+  const disabled = useFieldDisabled(own);
   const invalid = useFieldError(error);
+  /** 聚焦以后改过没有 */
+  const changed = useRef(false);
   const input = (
     <BaseNumberField.Input
       aria-label={label}
       aria-roledescription="数字框"
       aria-invalid={invalid || undefined}
       placeholder={placeholder}
+      onFocus={() => {
+        changed.current = false;
+      }}
       className={cx(
         fieldInput,
         "font-ui-number",
@@ -92,13 +98,22 @@ export function NumberField(props: NumberFieldProps) {
   return (
     <BaseNumberField.Root
       value={value}
-      onValueChange={(next) => onValueChange(next)}
+      onValueChange={(next, details) => {
+        // 只是经过、没有改：原来的小数位比显示的多，也不替人四舍五入
+        if (details.reason === "input-blur" && !changed.current) return details.cancel();
+        changed.current = true;
+        onValueChange(next);
+      }}
       onValueCommitted={onValueCommitted && ((next) => onValueCommitted(next))}
       min={min}
       max={max}
       step={step}
       required={required}
       name={name}
+      // step 只管加减多少，不让浏览器拿它拦住表单
+      inputRef={(node) => {
+        if (node) node.step = "any";
+      }}
       disabled={disabled}
       locale="zh-CN"
       format={{ minimumFractionDigits: decimals, maximumFractionDigits: decimals }}

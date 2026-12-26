@@ -10,7 +10,7 @@ import {
   type FieldSize,
   focusFieldInput,
 } from "@/components/ui/field-box";
-import { useFieldError } from "@/components/ui/form-item-context";
+import { useFieldDisabled, useFieldError } from "@/components/ui/form-item-context";
 import { cx, focusOuter, type IconComponent } from "@/components/ui/lib";
 
 export type PasswordFieldProps = Omit<
@@ -36,11 +36,12 @@ export function PasswordField({
   size = "md",
   icon: Icon,
   error,
-  disabled,
+  disabled: own,
   readOnly,
   className,
   ...rest
 }: PasswordFieldProps) {
+  const disabled = useFieldDisabled(own);
   const invalid = useFieldError(error);
   return (
     <BasePasswordField.Root disabled={disabled}>
@@ -62,7 +63,8 @@ export function PasswordField({
         <BasePasswordField.Toggle
           aria-label="显示密码"
           className={cx(
-            "relative rounded-ui-xs transition-colors duration-ui-fast after:absolute after:-inset-2",
+            // 两个图标叠在同一格，换的时候不会跳
+            "relative grid rounded-ui-xs *:[grid-area:1/1] transition-colors duration-ui-fast after:absolute after:-inset-2",
             fieldAside(disabled),
             !disabled && "hover:text-ui-text-primary",
             focusOuter,

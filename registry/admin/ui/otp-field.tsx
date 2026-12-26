@@ -3,14 +3,17 @@
 import { OTPField } from "@base-ui/react/otp-field";
 import { useContext, useId } from "react";
 import { fieldBox } from "@/components/ui/field-box";
-import { InFormItem, useFieldError } from "@/components/ui/form-item-context";
+import { InFormItem, useFieldDisabled, useFieldError } from "@/components/ui/form-item-context";
 import { cx } from "@/components/ui/lib";
 
 export type OtpFieldProps = {
   /** 只含数字 */
   value: string;
   onValueChange: (value: string) => void;
-  /** 填满时触发，用来自动提交；粘贴同一串也会再触发一次。出错时保留已填的内容 */
+  /**
+   * 填满时触发，用来自动提交；粘贴、自动填入新的一串也会触发。出错时保留已填的内容，
+   * 填满以后只改一位不触发，所以页面上还要有提交按钮
+   */
   onComplete?: (value: string) => void;
   /** 几位 */
   length?: number;
@@ -32,7 +35,7 @@ export function OtpField({
   onComplete,
   length = 6,
   error,
-  disabled = false,
+  disabled: own,
   autoFocus = false,
   "aria-label": label = "验证码",
   name,
@@ -40,17 +43,29 @@ export function OtpField({
 }: OtpFieldProps) {
   const id = useId();
   const labelled = useContext(InFormItem);
+  const disabled = useFieldDisabled(own);
   const invalid = useFieldError(error);
   return (
     <OTPField.Root
       id={labelled ? undefined : id}
       value={value}
-      onValueChange={(next) => onValueChange(next)}
+      onValueChange={(next, { reason }) => {
+        onValueChange(next);
+        // 已经填满时，手机再自动填入一串新的，组件自己不算填完
+        const swapped = [...next].filter((digit, index) => digit !== value[index]).length > 1;
+        if (
+          value.length === length &&
+          next.length === length &&
+          swapped &&
+          reason !== "input-paste"
+        )
+          onComplete?.(next);
+      }}
       onValueComplete={onComplete && ((next) => onComplete(next))}
       length={length}
       disabled={disabled}
       name={name}
-      className={cx("flex w-fit gap-2", className)}
+      className={cx("relative flex w-fit gap-2", className)}
     >
       {!labelled && (
         <label htmlFor={id} className="sr-only">

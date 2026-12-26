@@ -4,7 +4,7 @@ import { Input } from "@base-ui/react/input";
 import { type ComponentProps, type ReactNode, useRef } from "react";
 import { ClearButton } from "@/components/ui/clear-button";
 import { fieldAside, fieldBox, fieldInput, type FieldSize } from "@/components/ui/field-box";
-import { useFieldError } from "@/components/ui/form-item-context";
+import { useFieldDisabled, useFieldError } from "@/components/ui/form-item-context";
 import { cx, type IconComponent } from "@/components/ui/lib";
 
 export type TextFieldProps = Omit<
@@ -33,13 +33,14 @@ export function TextField({
   suffix,
   error,
   onClear,
-  disabled,
+  disabled: own,
   readOnly,
   className,
   ref,
   ...rest
 }: TextFieldProps) {
   const box = useRef<HTMLDivElement>(null);
+  const disabled = useFieldDisabled(own);
   const invalid = useFieldError(error);
   const clearable = onClear && !disabled && !readOnly && Boolean(rest.value);
   const focusInput = () => box.current?.querySelector("input")?.focus();

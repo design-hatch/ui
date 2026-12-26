@@ -1,6 +1,7 @@
 "use client";
 
 import { Slider as BaseSlider } from "@base-ui/react/slider";
+import { useFieldDisabled } from "@/components/ui/form-item-context";
 import { cx } from "@/components/ui/lib";
 
 /** 范围：最小值和最大值 */
@@ -36,11 +37,12 @@ export function Slider<Value extends number | SliderRange>({
   onValueChange,
   onValueCommitted,
   formatValue = String,
-  disabled = false,
+  disabled: own,
   "aria-label": label,
   className,
   ...rest
 }: SliderProps<Value>) {
+  const disabled = useFieldDisabled(own);
   const range = typeof value !== "number";
   const values: readonly number[] = range ? value : [value];
   return (

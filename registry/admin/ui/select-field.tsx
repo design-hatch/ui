@@ -12,7 +12,7 @@ import {
   groupTitle,
   optionRow,
 } from "@/components/ui/floating";
-import { useFieldError } from "@/components/ui/form-item-context";
+import { useFieldDisabled, useFieldError } from "@/components/ui/form-item-context";
 import { cx, type IconComponent } from "@/components/ui/lib";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -71,7 +71,7 @@ export function SelectField<Value extends string>({
   icon: Icon,
   size = "md",
   error,
-  disabled = false,
+  disabled: own,
   loading = false,
   clearable = false,
   searchable,
@@ -80,6 +80,7 @@ export function SelectField<Value extends string>({
   "aria-label": label,
 }: SelectFieldProps<Value>) {
   const trigger = useRef<HTMLButtonElement>(null);
+  const disabled = useFieldDisabled(own);
   const invalid = useFieldError(error);
   const all = options.flatMap((item) => ("options" in item ? item.options : [item]));
   const selected = all.find((option) => option.value === value);

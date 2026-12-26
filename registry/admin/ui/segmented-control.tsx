@@ -4,6 +4,7 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChoiceItem } from "@/components/ui/choice-item";
+import { useFieldDisabled } from "@/components/ui/form-item-context";
 import { cx, focusInner, type IconComponent } from "@/components/ui/lib";
 import { Tooltip } from "@/components/ui/tooltip";
 
@@ -36,10 +37,11 @@ export function SegmentedControl<Value extends string>({
   value,
   onValueChange,
   iconOnly = false,
-  disabled = false,
+  disabled: own,
   className,
   ...rest
 }: SegmentedControlProps<Value>) {
+  const disabled = useFieldDisabled(own);
   const root = useRef<HTMLDivElement>(null);
   const [spot, setSpot] = useState<Spot | null>(null);
 

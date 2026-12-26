@@ -122,6 +122,8 @@ export function SplitButton({
     icon: ChevronDown,
     label: menuLabel,
     disabled: main.disabled || main.loading,
+    // 从菜单里选一项开始加载时，焦点要能回到箭头上
+    focusableWhenDisabled: main.loading,
   };
   if (variant === "outline")
     return (

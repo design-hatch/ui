@@ -32,7 +32,7 @@ export function Link({
   ...rest
 }: LinkProps) {
   const look = cx(
-    "rounded-ui-sm underline-offset-4",
+    "relative rounded-ui-sm underline-offset-4",
     inline ? "underline" : "inline-flex items-center gap-1 text-ui-md",
     disabled
       ? "text-ui-text-disabled"

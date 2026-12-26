@@ -1,6 +1,7 @@
 "use client";
 
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
+import { useFieldDisabled } from "@/components/ui/form-item-context";
 import { cx, focusOuter } from "@/components/ui/lib";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -27,11 +28,12 @@ export function Switch({
   checked,
   onCheckedChange,
   loading = false,
-  disabled = false,
+  disabled: own,
   size = "md",
   className,
   ...rest
 }: SwitchProps) {
+  const disabled = useFieldDisabled(own);
   const { track, knob } = SIZES[size];
   return (
     <BaseSwitch.Root

@@ -43,8 +43,8 @@ export function ButtonGroupDemo() {
   );
   const exportMenu = (
     <>
-      <MenuItem onSelect={say("导出当前页")}>导出当前页</MenuItem>
-      <MenuItem onSelect={say("导出选中的")}>导出选中的</MenuItem>
+      <MenuItem onSelect={exportAll}>导出当前页</MenuItem>
+      <MenuItem onSelect={exportAll}>导出选中的</MenuItem>
     </>
   );
   return (
