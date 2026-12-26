@@ -76,6 +76,8 @@ export default {
       categories: ["表单"],
     },
     transfer: { title: "穿梭框 Transfer", categories: ["表单"] },
+    "date-panel": { title: "日期面板 DatePanel", categories: ["表单"] },
+    "date-field": { title: "日期框 DateField", categories: ["表单"] },
     "org-switcher": { title: "组织切换 OrgSwitcher", categories: ["导航"] },
     "side-menu": { title: "侧边菜单 SideMenu", categories: ["导航"] },
     breadcrumb: { title: "面包屑 Breadcrumb", categories: ["导航"] },
