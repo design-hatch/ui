@@ -9,7 +9,7 @@
     {
       "path": "ui/unread-badge.tsx",
       "type": "registry:ui",
-      "content": "import { Badge } from \"@/components/ui/badge\";\n\n/** 未读：数字显示条数，true 只显示圆点 */\nexport type Unread = number | boolean;\n\n/** 图标右上角的未读标记，没有未读时不显示。写在名称后面，读屏先念名称 */\nexport function UnreadBadge({ unread, className }: { unread?: Unread; className?: string }) {\n  if (!unread) return null;\n  return (\n    <Badge\n      count={unread === true ? undefined : unread}\n      accessibilityLabel={unread === true ? \"有新内容\" : `${unread} 条未读`}\n      className={className}\n    />\n  );\n}\n"
+      "content": "import { Badge } from \"@/components/ui/badge\";\n\n/** 未读：数字显示条数，true 只显示圆点 */\nexport type Unread = number | boolean;\n\n/** 读屏念的内容，例如“3 条未读”。自己写读屏名称的地方接在名称后面 */\nexport function unreadText(unread: Unread): string {\n  return unread === true ? \"有新内容\" : `${unread} 条未读`;\n}\n\n/** 图标右上角的未读标记，没有未读时不显示。写在名称后面，读屏先念名称 */\nexport function UnreadBadge({ unread, className }: { unread?: Unread; className?: string }) {\n  if (!unread) return null;\n  return (\n    <Badge\n      count={unread === true ? undefined : unread}\n      accessibilityLabel={unreadText(unread)}\n      className={className}\n    />\n  );\n}\n"
     }
   ],
   "meta": {
