@@ -21,9 +21,13 @@ before(async () => {
 after(() => vite.close());
 
 /** 在没有浏览器的环境里渲染，和 Next.js 在服务端输出页面时一样 */
-async function render(path: string, pick: (exports: Record<string, unknown>) => unknown) {
+async function render(
+  path: string,
+  pick: (exports: Record<string, unknown>) => unknown,
+  props: object = {},
+) {
   const component = pick(await vite.ssrLoadModule(path));
-  return renderToString(createElement(component as ComponentType));
+  return renderToString(createElement(component as ComponentType, props));
 }
 
 test("每个组件的示例都能在服务端渲染", async () => {
@@ -47,6 +51,52 @@ test("首页在服务端输出的 HTML 里有菜单的链接、收起的答案�
   // 手机和桌面的内容都在，靠样式决定显示哪个，不靠脚本判断宽度
   for (const text of ["年付立减 20%", "按年付费立减 20%", "打开菜单"])
     assert.ok(html.includes(text), `没有“${text}”`);
+});
+
+const select = (props: object) =>
+  render("@/components/ui/select-field", (exports) => exports.SelectField, {
+    label: "团队人数",
+    name: "size",
+    ...props,
+  });
+
+test("下拉选择选的不在选项里时当作没有选，不会交上去", async () => {
+  const options = [{ value: "s", label: "1 到 9 人" }];
+  const submitted = (html: string) =>
+    /<input[^>]*name="size"[^>]*>/.exec(html)?.[0].match(/ value="([^"]*)"/)?.[1];
+  assert.equal(submitted(await select({ options, defaultValue: "s" })), "s");
+  assert.equal(submitted(await select({ options, defaultValue: "gone" })), "");
+});
+
+test("下拉选择有值为空的选项时，占位那一项的值和它不重复", async () => {
+  const options = [
+    { value: "", label: "全部" },
+    { value: "s", label: "1 到 9 人" },
+  ];
+  const html = await select({ options, defaultValue: "" });
+  const values = [...html.matchAll(/<option[^>]* value="([^"]*)"/g)].map((match) => match[1]);
+  assert.equal(values.length, 3);
+  assert.equal(new Set(values).size, 3);
+  assert.match(html, /<option[^>]* selected=""[^>]*>全部/);
+});
+
+test("输入框的说明里能放列表，外面不是 <p>", async () => {
+  const description = createElement("ul", null, createElement("li", null, "至少 8 位"));
+  const text = (exports: Record<string, unknown>) => exports.TextField;
+  const subscribe = (exports: Record<string, unknown>) => exports.SubscribeField;
+  for (const html of [
+    await render("@/components/ui/text-field", text, { label: "密码", description }),
+    await render("@/components/ui/subscribe-field", subscribe, { description }),
+    await render("@/components/ui/subscribe-field", subscribe, { description, success: "好了" }),
+  ]) {
+    assert.ok(html.includes("至少 8 位"));
+    assert.doesNotMatch(html, /<p[ >]/);
+  }
+});
+
+test("订阅成功以前，读屏要念的结果区域已经在页面里，是空的", async () => {
+  const html = await render("@/components/ui/subscribe-field", (exports) => exports.SubscribeField);
+  assert.match(html, /<div role="status"[^>]*><\/div>/);
 });
 
 test('用到状态、context 和 Base UI 的部件时写了 "use client"', () => {

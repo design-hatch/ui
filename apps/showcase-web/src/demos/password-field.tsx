@@ -10,7 +10,7 @@ export function PasswordFieldDemo() {
         <>
           <PasswordField
             on={on}
-            label="密码"
+            label="新密码，密码管理器会给出建议"
             placeholder="请输入密码"
             description={RULE}
             autoComplete="new-password"
@@ -21,7 +21,6 @@ export function PasswordFieldDemo() {
             label="新密码，一开始就显示"
             defaultValue="river-2026"
             description={RULE}
-            autoComplete="new-password"
             defaultRevealed
           />
           <PasswordField

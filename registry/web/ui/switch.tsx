@@ -1,7 +1,7 @@
 "use client";
 
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
-import { type ComponentProps, useRef } from "react";
+import { type ComponentProps, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import { cx, focusRing, layer } from "@/components/ui/lib";
 import { Spinner } from "@/components/ui/spinner";
 import { switchMotion } from "@/components/ui/transitions";
@@ -9,7 +9,7 @@ import { useFieldValue } from "@/components/ui/use-field-value";
 
 export type SwitchProps = Omit<
   ComponentProps<typeof BaseSwitch.Root>,
-  "className" | "style" | "render" | "children" | "readOnly" | "ref"
+  "className" | "style" | "render" | "children" | "readOnly"
 > & {
   /** 正在保存，不能再点，焦点还在 */
   loading?: boolean;
@@ -28,16 +28,29 @@ export function Switch({
   loading = false,
   disabled = false,
   className,
+  inputRef,
   ...rest
 }: SwitchProps) {
-  const root = useRef<HTMLElement>(null);
-  const [checked, setChecked] = useFieldValue(controlled, defaultChecked, root);
+  // 看不见的复选框，表单认的是它
+  const input = useRef<HTMLInputElement>(null);
+  useImperativeHandle(inputRef, () => input.current as HTMLInputElement, []);
+  const [checked, setChecked] = useFieldValue(controlled, defaultChecked, input);
+  // 脚本接上之前，点旁边的文字已经能切换那个复选框。只用来提交时照它的，
+  // 要靠 onCheckedChange 生效的退回去，不然看着打开了，其实没有生效
+  useLayoutEffect(() => {
+    const box = input.current;
+    if (!box || box.checked === checked) return;
+    if (controlled === undefined && !onCheckedChange) setChecked(box.checked);
+    else box.checked = checked;
+  }, []);
   return (
     <BaseSwitch.Root
       {...rest}
-      ref={root}
+      inputRef={input}
       checked={checked}
       onCheckedChange={(next, details) => {
+        // <fieldset disabled> 禁用的是那个复选框，管不到外面看得见的这层
+        if (input.current?.matches(":disabled")) return details.cancel();
         onCheckedChange?.(next, details);
         if (!details.isCanceled) setChecked(next);
       }}
