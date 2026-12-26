@@ -2,10 +2,10 @@
 
 design-hatch 的组件代码。设计在 [workspace](https://github.com/design-hatch/workspace) 仓库，这里把它写成各端能直接用的源码，不放任何业务内容。
 
-| 端       | 组件               | 整页布局           |
-| -------- | ------------------ | ------------------ |
-| 移动端   | 设计稿里的都写好了 | 97 屏都拼好了      |
-| 管理后台 | 设计稿里的都写好了 | 67 屏里拼好了 4 屏 |
+| 端       | 组件               | 整页布局            |
+| -------- | ------------------ | ------------------- |
+| 移动端   | 设计稿里的都写好了 | 97 屏都拼好了       |
+| 管理后台 | 设计稿里的都写好了 | 67 屏里拼好了 40 屏 |
 
 都还没在正式项目里用过。
 
@@ -273,7 +273,16 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 - 照片从 workspace 的 `platforms/mobile/assets/photos/` 复制到 `assets/photos/`，用到哪张复制哪张。
 - 拼页面时发现组件不够用，先看设计怎么写，再改组件，不在页面里另做一套。
 
-上面说的是移动端。管理后台也按 `<布局>_<状态>` 起名，`names.ts` 列出全部 67 个，在 `screens/` 里登记，地址是 `/layout/框架_侧边导航` 这样；页面同样不引用路由，链接由外面传进来的 `renderLink` 生成。
+上面说的是移动端。管理后台的命名、登记、不引用路由和示例数据的规矩都一样，`names.ts` 列出全部 67 个，另外这些：
+
+- 地址是 `/layout/框架_侧边导航` 这样。链接由外面传进来的 `renderLink` 生成，要换一屏的用回调，在 `screens/` 里用 `use-go.ts`、`use-back.ts` 接上。换一屏整页都会重新打开，要留住的（例如现在是哪个组织）记在外面。
+- 框架是 `admin-frame.tsx`，在 `screens/` 里用 `in-frame.tsx` 把一页放进去；登录这类没有菜单的用 `account-frame.tsx`。概览、详情、表单这类整页滚动的，外面套 `page-body.tsx`；列表不套，表格自己滚动。
+- 交给接口的操作都是没成功时返回原因，由 `use-submit.ts` 或 `attempt.ts` 接住，抛出错误也算。结果写在页面上的，要用 `use-here.ts` 看人还在不在：已经离开了就改用轻提示，也不再跳页。
+- 填了一半要离开时问一声，都在 `leave-dialog.tsx`：弹窗和抽屉用 `useLeaveGuard`，换页面由路由拦下来再打开 `LeaveDialog`，做法见 `screens/forms.tsx`。
+- 整页的表单用 `form-page.tsx`，自动存草稿、检查出错和发布都在里面；字段和检查规则用 `use-form.tsx`、`form-check.ts`。
+- 列表的筛选、排序和页码变了会调 `onStateChange`，写不写进网址由项目定。
+- 筛选、检查和时间的写法这些不依赖界面的，单独放一个 `.ts` 文件，在 `test/` 里有测试。
+- 插画和照片从 workspace 的 `platforms/admin/assets/` 复制到 `src/assets/`，用到哪张复制哪张。
 
 ## 约定
 
@@ -309,7 +318,7 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 - 浮层出现和离开的动效用 `transitions.ts` 里的几种，不另写时长和缓动。移动和放大写在 `motion-safe:` 里，打开“减弱动态效果”时只剩淡入淡出。
 - 悬停和按下用 `lib.ts` 的 `layer`、`layerHover` 叠一层；键盘焦点用 `focusOuter`、`focusInner`。
 - 会跳转的地方用 `nav-link.tsx` 的 `NavLink`，不写 `<a>`，也不引用路由库。
-- 按钮点完会消失或换位置时，要写明焦点去哪里，不然键盘用户会回到页面开头。例子见 `side-menu.tsx`、`confirm-dialog.tsx` 的 `focusAfterConfirm`。
+- 按钮点完会消失或换位置时，要写明焦点去哪里，不然键盘用户会回到页面开头。例子见 `side-menu.tsx`、`confirm-dialog.tsx` 的 `focusAfterConfirm`、`dialog.tsx` 和 `drawer.tsx` 的 `focusAfterClose`。
 - 只在悬停时出现的操作，键盘停到那里时也要出现；触屏没有悬停，要一直露着。
 - 卡片、列表项这类整块能点的，用 `action-target.tsx` 的 `ActionTarget`，不在按钮或链接里再套按钮。
 - 横幅、任务进度这类整块会消失的，用 `focus-return.ts` 把焦点放回去。
