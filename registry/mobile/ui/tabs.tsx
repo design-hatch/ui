@@ -83,7 +83,7 @@ export function Tabs<Value extends string>({
         pointerEvents="none"
         style={[{ position: "absolute", left: -10, bottom: 6 }, slide]}
       >
-        <View className="h-[3px] w-5 rounded-ui-full bg-ui-brand-solid" />
+        <View className="h-[3px] w-5 rounded-ui-full bg-ui-border-selected" />
       </Animated.View>
     </>
   );

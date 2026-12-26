@@ -15,7 +15,7 @@ const SIZES = {
 } as const;
 
 const COLORS: Record<ProgressState, string> = {
-  running: "brand-solid",
+  running: "border-selected",
   success: "success-solid",
   error: "error-solid",
 };

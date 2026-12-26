@@ -233,7 +233,7 @@ export function Slider<Value extends number | SliderRange>({
                     ? "bg-ui-border-default"
                     : disabled
                       ? "bg-ui-text-disabled"
-                      : "bg-ui-brand-solid"
+                      : "bg-ui-border-selected"
                 }
               />
             </Lane>
@@ -315,7 +315,7 @@ function Knob({
         {/* 拖动时描边变粗，盖住原来的描边 */}
         <View
           className={cx(
-            "absolute -inset-[1.5px] rounded-ui-full border-[7px] border-ui-brand-solid transition-opacity duration-100",
+            "absolute -inset-[1.5px] rounded-ui-full border-[7px] border-ui-border-selected transition-opacity duration-100",
             pressed ? "opacity-100" : "opacity-0",
           )}
         />

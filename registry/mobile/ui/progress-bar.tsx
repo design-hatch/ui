@@ -6,7 +6,7 @@ import { StatusIcon } from "@/components/ui/status-icon";
 import { Text } from "@/components/ui/text";
 
 const FILLS: Record<ProgressState, string> = {
-  running: "bg-ui-brand-solid",
+  running: "bg-ui-border-selected",
   success: "bg-ui-success-solid",
   error: "bg-ui-error-solid",
 };

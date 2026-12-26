@@ -51,7 +51,7 @@ export function TimelineItem({ title, description, time, state = "past" }: Timel
             className={cx(
               "h-3 w-3 rounded-ui-full",
               state === "current"
-                ? "bg-ui-brand-solid"
+                ? "bg-ui-border-selected"
                 : "border-2 border-ui-border-strong bg-ui-bg-surface",
             )}
           />

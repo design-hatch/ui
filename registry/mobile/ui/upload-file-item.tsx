@@ -103,7 +103,7 @@ export function UploadFileItem({
           <View className="pt-1">
             <View className="h-1 overflow-hidden rounded-ui-full bg-ui-border-default">
               <Animated.View style={[{ height: "100%" }, slide]}>
-                <View className="flex-1 rounded-ui-full bg-ui-brand-solid" />
+                <View className="flex-1 rounded-ui-full bg-ui-border-selected" />
               </Animated.View>
             </View>
           </View>
