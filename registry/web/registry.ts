@@ -77,6 +77,7 @@ export default {
     "page-state": { title: "整页状态 PageState", categories: ["反馈"] },
     "progress-bar": { title: "进度条 ProgressBar", categories: ["反馈"] },
     "progress-ring": { title: "环形进度 ProgressRing", categories: ["反馈"] },
+    "cookie-consent": { title: "Cookie 提示 CookieConsent", categories: ["反馈"] },
   },
   theme: {
     platform: "web",
