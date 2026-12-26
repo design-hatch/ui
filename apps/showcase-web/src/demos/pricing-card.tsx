@@ -67,6 +67,22 @@ export function PricingCardDemo() {
           features={[{ label: "不限成员数" }, { label: "成员权限" }, { label: "单点登录" }]}
         />
       </PricingCards>
+      {/* 位数多的价格不断开，按钮的字长时换行 */}
+      <PricingCards>
+        {["US$99", "US$1,299", "¥128,000", "¥1,280,000"].map((price, index) => (
+          <PricingCard
+            key={price}
+            name={`Plan ${index + 1}`}
+            price={price}
+            billing="Per year, billed annually"
+            action={{
+              label: index === 1 ? "Start your 14-day free trial" : "Get started",
+              href: "#pricing-card",
+            }}
+            features={[{ label: "Unlimited members" }]}
+          />
+        ))}
+      </PricingCards>
     </div>
   );
 }

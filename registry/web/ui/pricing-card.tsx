@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type CSSProperties, isValidElement, type ReactNode } from "react";
 import { CheckItem } from "@/components/ui/check-item";
 import { cx } from "@/components/ui/lib";
 import { type PlanAction, PlanButton } from "@/components/ui/plan-action";
@@ -9,7 +9,10 @@ export type PricingCardProps = {
   name: string;
   /** 适合谁用，一句话 */
   description?: ReactNode;
-  /** 写好的价格，例如“¥36”。币种、小数和千分位由项目按地区写 */
+  /**
+   * 写好的价格，例如“¥36”。币种、小数和千分位由项目按地区写。
+   * 数字不会从中间断开，卡片窄、位数多时字号自动缩小；放在自己的组件里的字数不出来，不会缩
+   */
   price: ReactNode;
   /** 计费单位、周期和税费。按年付费时把实付的总额也写出来，例如“每人每月，按年付费共 ¥432” */
   billing?: ReactNode;
@@ -71,11 +74,15 @@ export function PricingCard({
       </div>
       <div className="flex flex-col gap-1">
         {/* 文字的价格小一号，占的高度一样，和旁边的数字底边对齐 */}
-        <div className="flex min-h-14.5 flex-col justify-end">
+        <div className="@container flex min-h-14.5 flex-col justify-end">
           <div
+            // 断开的数字会看错，放不下时整个缩小
+            style={{ "--ui-price-ems": longest(price) } as CSSProperties}
             className={cx(
               "leading-ui-tight font-bold text-ui-text-primary",
-              variant === "custom" ? "text-ui-5xl" : "font-ui-number text-ui-6xl",
+              variant === "custom"
+                ? "text-ui-5xl"
+                : "font-ui-number text-[length:min(var(--text-ui-6xl),100cqi/var(--ui-price-ems))] wrap-normal",
             )}
           >
             {price}
@@ -96,6 +103,25 @@ export function PricingCard({
     </div>
   );
 }
+
+const textOf = (node: ReactNode): string => {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  return isValidElement<{ children?: ReactNode }>(node) ? textOf(node.props.children) : "";
+};
+
+/** 逗号、点和不换行的空格约占 0.3 个字号，其余最宽约 0.7 */
+const ems = (part: string) =>
+  Array.from(part).reduce((sum, letter) => sum + (/[.,\s]/.test(letter) ? 0.3 : 0.7), 0);
+
+/** 不能断开的最长一段有几个字号宽。不换行的空格不算断开，法语、越南语的千分位用它 */
+const longest = (price: ReactNode) =>
+  Math.max(
+    1,
+    ...textOf(price)
+      .split(/[\t\n ]+/)
+      .map(ems),
+  );
 
 /**
  * 并排放两到四张价格卡，按价格从低到高写。桌面一排，平板两列；手机上叠起来，推荐的排在最前面，
