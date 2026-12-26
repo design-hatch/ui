@@ -23,6 +23,8 @@ export type EmptyStateProps = {
   size?: "md" | "sm";
   /** 不传时用各类型默认的 */
   icon?: IconComponent;
+  /** 项目自己的插画，代替图标，占 104×104，例如 <img src="…" alt="" />。只用在整页的大块空白处，不和 sm 一起用 */
+  illustration?: ReactNode;
   title?: string;
   description?: string;
   /**
@@ -38,6 +40,7 @@ export function EmptyState({
   type = "empty",
   size = "md",
   icon,
+  illustration,
   title = TYPES[type].title,
   description = TYPES[type].description,
   action,
@@ -55,14 +58,18 @@ export function EmptyState({
     >
       <span
         className={cx(
-          "flex items-center justify-center rounded-ui-full",
-          md ? "size-16" : "size-10",
-          type === "error"
-            ? "bg-ui-error-muted text-ui-error-text"
-            : "bg-ui-brand-muted text-ui-brand-text",
+          "flex shrink-0 items-center justify-center rounded-ui-full",
+          illustration
+            ? "size-30 bg-ui-brand-muted *:size-26"
+            : cx(
+                md ? "size-16" : "size-10",
+                type === "error"
+                  ? "bg-ui-error-muted text-ui-error-text"
+                  : "bg-ui-brand-muted text-ui-brand-text",
+              ),
         )}
       >
-        <Icon size={md ? 28 : 20} />
+        {illustration ?? <Icon size={md ? 28 : 20} />}
       </span>
       <div className="flex flex-col gap-1">
         <p className={cx("font-semibold text-ui-text-primary", md ? "text-ui-lg" : "text-ui-md")}>
