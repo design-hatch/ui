@@ -185,7 +185,7 @@ pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOM
 
 ## 装进项目
 
-1. 项目里要有 NativeWind 5 和 `react-native-svg`。带动画、手势的组件还要用到 `react-native-reanimated`、`react-native-worklets`、`react-native-gesture-handler`、`react-native-safe-area-context` 和 `expo-haptics`；应用最外层套上 `GestureHandlerRootView` 和 `SafeAreaProvider`，用轻提示的话，在它们里面的最后放一个 `<Toaster />`。再在项目根目录建 `components.json`，已经有的只加 `registries`。不要运行 `shadcn init`，它不认 NativeWind 分开写的 `@import`，会报错：
+1. 项目里要有 NativeWind 5 和 `react-native-svg`。`react-native` 要 0.88.2 或更新：0.88.1 在 Android 15 以上，刚好放满的文字会少掉最后一个字。带动画、手势的组件还要用到 `react-native-reanimated`、`react-native-worklets`、`react-native-gesture-handler`、`react-native-safe-area-context` 和 `expo-haptics`；应用最外层套上 `GestureHandlerRootView` 和 `SafeAreaProvider`，用轻提示的话，在它们里面的最后放一个 `<Toaster />`。再在项目根目录建 `components.json`，已经有的只加 `registries`。不要运行 `shadcn init`，它不认 NativeWind 分开写的 `@import`，会报错：
 
    ```json
    {
