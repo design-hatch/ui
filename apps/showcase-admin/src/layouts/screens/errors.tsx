@@ -7,11 +7,12 @@ import serverError from "../../assets/illustrations/server-error.png";
 import { ContentEmpty } from "../content-empty";
 import { Forbidden } from "../forbidden";
 import type { Screens } from "../names";
-import { noResultScreen } from "./no-result";
 import { PageNotFound } from "../page-not-found";
 import { ServerError } from "../server-error";
 import { HOME } from "./home";
 import { inFrame } from "./in-frame";
+import { noResultScreen } from "./no-result";
+import { partlyFailed } from "./overviews";
 import { useBack } from "./use-back";
 import { useGo } from "./use-go";
 import { wait } from "./wait";
@@ -76,6 +77,7 @@ function ServerErrorScreen() {
 export const ERRORS = {
   异常_空状态: () => inFrame(<ContentEmptyScreen />),
   异常_没有结果: noResultScreen,
+  异常_局部加载失败: partlyFailed,
   异常_无权限: () =>
     inFrame(<ForbiddenScreen />, {
       current: "reports",

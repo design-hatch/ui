@@ -1,0 +1,175 @@
+import { useEffect, useRef, useState } from "react";
+import { Banner } from "@/components/ui/banner";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DescriptionList } from "@/components/ui/description-list";
+import { Dialog } from "@/components/ui/dialog";
+import { FormItem } from "@/components/ui/form-item";
+import type { TagTone } from "@/components/ui/tag";
+import { TextArea } from "@/components/ui/text-area";
+import { toast } from "@/components/ui/toast";
+
+export type TodoKind = "审批" | "核对" | "填写";
+
+export type Todo = {
+  id: string;
+  title: string;
+  kind: TodoKind;
+  /** 谁提交的 */
+  from: string;
+  /** 什么时候截止，写法是 2026-12-23 18:00 */
+  due: string;
+  /** 处理前要看的内容 */
+  details: readonly { label: string; value: string }[];
+  /** 处理完才有 */
+  done?: TodoResult;
+};
+
+export type TodoResult = { passed: boolean; note: string; at: string };
+
+export const KINDS: Readonly<
+  Record<
+    TodoKind,
+    { tone: TagTone; pass: string; passed: string; reject?: string; rejected: string; note: string }
+  >
+> = {
+  审批: {
+    tone: "brand",
+    pass: "同意",
+    passed: "已同意",
+    reject: "拒绝",
+    rejected: "已拒绝",
+    note: "意见",
+  },
+  核对: {
+    tone: "warning",
+    pass: "核对无误",
+    passed: "核对无误",
+    reject: "有问题",
+    rejected: "有问题",
+    note: "说明",
+  },
+  填写: { tone: "neutral", pass: "提交", passed: "已提交", rejected: "", note: "填写内容" },
+};
+
+/** 处理一件待办：看完内容，同意或者拒绝。拒绝要写原因；填写的只有提交，内容必填 */
+export function HandleTodoDialog({
+  todo,
+  onClose,
+  onHandle,
+  focusAfterHandle,
+}: {
+  /** 正在处理哪一件，没有时是关着的 */
+  todo: Todo | undefined;
+  onClose: () => void;
+  /** 没成功时返回原因 */
+  onHandle: (todo: Todo, result: Omit<TodoResult, "at">) => Promise<string | void>;
+  /** 处理完这一行就没了，焦点放到哪里 */
+  focusAfterHandle: () => HTMLElement | null | undefined;
+}) {
+  // 离开的动画播完之前，里面还留着刚才那一件
+  const [shown, setShown] = useState(todo);
+  const [note, setNote] = useState("");
+  const [missing, setMissing] = useState(false);
+  const [busy, setBusy] = useState<"pass" | "reject">();
+  const [problem, setProblem] = useState<string>();
+  const [leaving, setLeaving] = useState(false);
+  const handled = useRef(false);
+  const box = useRef<HTMLDivElement>(null);
+  if (todo && todo !== shown) {
+    setShown(todo);
+    setNote("");
+    setMissing(false);
+    setProblem(undefined);
+  }
+  useEffect(() => {
+    if (todo) handled.current = false;
+  }, [todo]);
+
+  if (!shown) return null;
+  const words = KINDS[shown.kind];
+  const leave = () => (note.trim() ? setLeaving(true) : onClose());
+  const handle = async (passed: boolean) => {
+    if (!todo || busy) return;
+    setProblem(undefined);
+    if (!note.trim() && (!passed || !words.reject)) {
+      setMissing(true);
+      box.current?.querySelector("textarea")?.focus();
+      return;
+    }
+    setBusy(passed ? "pass" : "reject");
+    const reason = await onHandle(todo, { passed, note: note.trim() }).catch(() => "请再试一次");
+    setBusy(undefined);
+    if (reason) return setProblem(reason);
+    handled.current = true;
+    onClose();
+    toast.success(`${passed ? words.passed : words.rejected}：${todo.title}`);
+  };
+
+  return (
+    <Dialog
+      open={todo !== undefined}
+      onOpenChange={leave}
+      title={shown.title}
+      busy={busy !== undefined}
+      focusAfterClose={() => (handled.current ? focusAfterHandle() : undefined)}
+      footer={
+        <>
+          {words.reject && (
+            <Button
+              variant="outline"
+              loading={busy === "reject"}
+              disabled={busy === "pass"}
+              onClick={() => handle(false)}
+            >
+              {words.reject}
+            </Button>
+          )}
+          <Button
+            loading={busy === "pass"}
+            disabled={busy === "reject"}
+            onClick={() => handle(true)}
+          >
+            {words.pass}
+          </Button>
+        </>
+      }
+    >
+      <div ref={box} className="flex flex-col gap-4">
+        {problem && (
+          <Banner
+            tone="error"
+            title={`没有提交成功：${problem}`}
+            onClose={() => setProblem(undefined)}
+          />
+        )}
+        <DescriptionList
+          columns={1}
+          items={[{ label: "提交人", value: shown.from }, ...shown.details]}
+        />
+        <FormItem
+          label={words.note}
+          required={!words.reject}
+          description={words.reject && `点“${words.reject}”时要写原因`}
+          error={missing && !note.trim() ? (words.reject ? "请写明原因" : "请填写内容") : undefined}
+        >
+          <TextArea value={note} onValueChange={setNote} max={200} readOnly={busy !== undefined} />
+        </FormItem>
+      </div>
+      {/* 写在弹窗里面，才会叠在它上面 */}
+      <ConfirmDialog
+        open={leaving}
+        onOpenChange={setLeaving}
+        title="放弃填写的内容？"
+        description="还没有提交，关闭后写好的内容会丢失。"
+        cancelLabel="继续处理"
+        confirmLabel="放弃"
+        onConfirm={() => {
+          // 再点开同一件时要是空的
+          setNote("");
+          onClose();
+        }}
+      />
+    </Dialog>
+  );
+}
