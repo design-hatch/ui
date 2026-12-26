@@ -208,6 +208,13 @@ pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOM
    npx shadcn@4.24.1 add @ui-mobile/theme @ui-mobile/button
    ```
 
+   用 pnpm 12 的话，安装可能以 `ERR_PNPM_IGNORED_BUILDS: @tailwindcss/oxide` 结尾。包已经装好了，它的安装脚本只在缺少现成的二进制文件时才有用。在 `pnpm-workspace.yaml` 里写明不运行，就不再报错：
+
+   ```yaml
+   allowBuilds:
+     "@tailwindcss/oxide": false
+   ```
+
 3. 在全局 CSS 的最后引入 `ui-theme.css`，并把 `:root` 的 `font-size` 设为 16px。
 4. 换肤：另建一个 CSS，覆盖 `--ui-palette-brand-50` 到 `--ui-palette-brand-950`，写在主题之后。黄、橙、浅绿这类亮的品牌色，按钮上的白字会看不清，还要再改四个：
 
@@ -220,7 +227,9 @@ pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOM
    }
    ```
 
-   写在 `:root` 里，不加 `@media`，浅色和深色都生效。改完按 workspace 的 `foundations/README.md` 的“换肤”核对对比度；品牌色接近红、橙时，再看一眼它和错误色、警告色分不分得清。
+   写在 `:root` 里，不加 `@media`，浅色和深色都生效。改完按 workspace 的 `foundations/README.md` 的“换肤”核对对比度；品牌色接近红、橙时，再看两处分不分得清：操作菜单里红色的危险操作和品牌色的“取消”，输入框的焦点边和出错边。
+
+   深色的底色是略带蓝的灰，旁边是橙、黄这类暖色时看得出来，不影响使用。想去掉的话，把 `--ui-palette-neutral-0` 到 `--ui-palette-neutral-950` 换成深浅相同、不带颜色的灰；`--color-ui-bg-sunken`、`--color-ui-text-tertiary` 和 `--color-ui-text-disabled` 的深色是单独写的，也要一起换，再核对一遍对比度。
 
    改了主题或换肤的 CSS，界面没有变化是正常的：Metro 不跟踪 `@import` 进来的文件。重启 Metro，或者把全局 CSS 随便改一处再存。更新组件库以后也一样。
 
