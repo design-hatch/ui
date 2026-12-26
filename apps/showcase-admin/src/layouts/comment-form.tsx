@@ -1,6 +1,8 @@
 import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { TextArea } from "@/components/ui/text-area";
+import { toast } from "@/components/ui/toast";
+import { useHere } from "./use-here";
 
 const MAX = 200;
 
@@ -24,6 +26,7 @@ export function CommentForm({
   const form = useRef<HTMLFormElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const errorId = useId();
+  const here = useHere();
 
   const submit = async () => {
     if (sending) return;
@@ -36,6 +39,8 @@ export function CommentForm({
       return input.current?.focus();
     }
     const reason = await onSend(text);
+    // 已经翻到别的一条了，这里写什么都看不见
+    if (!here.current) return void (reason && toast.error(`评论没有发表：${reason}`));
     if (reason) return setError(reason);
     onSent?.();
     // 等的时候打开了别的，焦点就不拉回来

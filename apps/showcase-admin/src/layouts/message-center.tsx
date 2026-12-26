@@ -12,7 +12,7 @@ import { MessageEntries, type MessageSource } from "./message-entries";
 import { type MessageTab, unreadCount } from "./message-tabs.ts";
 import { PageBody } from "./page-body";
 import { SettingRow } from "./setting-row";
-import { NO_MESSAGE, useMessageTab } from "./use-message-tab";
+import { focusTab, NO_MESSAGE, useMessageTab } from "./use-message-tab";
 import { usePending } from "./use-pending";
 import { useSwitches } from "./use-switches";
 
@@ -51,13 +51,17 @@ export function MessageCenter({
     onRemind,
   );
   const unread = unreadCount(messages);
+  const page = useRef<HTMLDivElement>(null);
 
   const readAll = async () => {
     setReading(true);
     const reason = await attempt(onReadAll);
     setReading(false);
     if (reason) toast.error(`没有标为已读：${reason}`);
-    else toast.success("已全部标为已读");
+    else {
+      focusTab(page.current);
+      toast.success("已全部标为已读");
+    }
   };
 
   const list = useRef<HTMLDivElement>(null);
@@ -75,7 +79,7 @@ export function MessageCenter({
   };
 
   return (
-    <PageBody>
+    <PageBody ref={page}>
       <div className="flex flex-col gap-4">
         <PageHeader
           title="消息中心"
@@ -104,7 +108,7 @@ export function MessageCenter({
                     now={now}
                     onOpen={onOpen}
                     onDecide={onDecide}
-                    onDecided={keep}
+                    onDeciding={keep}
                     renderLink={renderLink}
                     className="gap-1"
                   />

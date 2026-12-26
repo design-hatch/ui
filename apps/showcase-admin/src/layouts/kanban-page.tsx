@@ -1,5 +1,5 @@
 import { Calendar, Columns3, List, Plus, RefreshCw } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -17,7 +17,7 @@ import { TaskCalendar } from "./task-calendar";
 import { TaskDialog, type TaskTarget } from "./task-dialog";
 import { isShown, taskFields } from "./task-fields";
 import { TaskTable } from "./task-table";
-import { inStage } from "./task-order.ts";
+import { inStage, type Spot } from "./task-order.ts";
 import { type TaskRequests, useTasks } from "./use-tasks";
 
 const MODES = [
@@ -73,6 +73,27 @@ export function KanbanPage({
   const fields = useMemo(() => taskFields(tasks, stages, today, me), [tasks, stages, today, me]);
   const shown = tasks.filter((task) => isShown(task, filter));
 
+  /** 筛选着阶段时移走的一张，画好以后就不在眼前了，焦点放到旁边那一张上 */
+  const gone = useRef<{ near: string | undefined }>(undefined);
+  useEffect(() => {
+    if (!gone.current) return;
+    const { near } = gone.current;
+    gone.current = undefined;
+    // 菜单和这一张一起没了，它会把焦点还给更早点过的按钮，等它还完
+    queueMicrotask(() => (find(near) ?? search.current)?.focus());
+  });
+  const move = (id: string, spot: Spot) => {
+    const task = tasks.find((one) => one.id === id);
+    if (task && !isShown({ ...task, stage: spot.stage }, filter)) {
+      const own = inStage(shown, task.stage);
+      const index = own.indexOf(task);
+      gone.current = { near: (own[index + 1] ?? own[index - 1])?.id };
+      const to = stages.find((stage) => stage.id === spot.stage)?.title;
+      toast.success(`“${task.name}”移到了“${to}”，它不符合现在的筛选`);
+    }
+    board.move(id, spot);
+  };
+
   const refresh = async () => {
     if (refreshing) return;
     setRefreshing(true);
@@ -109,7 +130,7 @@ export function KanbanPage({
     tasks: shown,
     today,
     onOpen: (task: Task) => setTarget({ task, stage: task.stage }),
-    onMove: board.move,
+    onMove: move,
     onDelete: (task: Task) => {
       setDeleting(task);
       setConfirming(true);

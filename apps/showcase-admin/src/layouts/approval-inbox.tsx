@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DescriptionList } from "@/components/ui/description-list";
 import { EmptyState } from "@/components/ui/empty-state";
-import { IconButton } from "@/components/ui/icon-button";
 import { cx } from "@/components/ui/lib";
 import { ListGroup, ListItem } from "@/components/ui/list-item";
 import { SearchField } from "@/components/ui/search-field";
@@ -71,6 +70,8 @@ export function ApprovalInbox({
   // 等接口时可能又换了一条、改了搜索，所以处理完要看最新的
   const latest = useRef({ shown, current });
   latest.current = { shown, current };
+  /** 刚处理完的是不是正在看的那一条 */
+  const movedOn = useRef(false);
 
   const decide = async (target: Approval, decision: Decision) => {
     const reason = await attempt(() => onDecide(target, decision));
@@ -78,17 +79,21 @@ export function ApprovalInbox({
     const { shown, current } = latest.current;
     const index = shown.findIndex(({ id }) => id === target.id);
     setItems((before) => before.filter(({ id }) => id !== target.id));
+    movedOn.current = current === target.id;
     if (current === target.id) select((shown[index + 1] ?? shown[index - 1])?.id);
     toast.success(`已${verbOf(decision)}“${target.title}”`);
   };
   const approve = async (target: Approval) => {
     if (approving) return;
     setApproving(target.id);
+    const from = document.activeElement;
     // 焦点放到下一条的开头，先念是什么，再按两下 Tab 就到“同意”。
     // 不留在按钮上，免得按住回车或者连点，把没看过的也同意了
     const reason = await decide(target, { passed: true });
+    // 等的时候已经去看别的、写别的了，就不拉回来
+    const at = document.activeElement;
     if (reason) toast.error(`没有同意：${reason}`);
-    else start.current?.focus();
+    else if (movedOn.current && (at === from || at === document.body)) start.current?.focus();
     setApproving(undefined);
   };
 
@@ -110,6 +115,8 @@ export function ApprovalInbox({
   );
   return (
     <div className="flex min-h-0 flex-1">
+      {/* 手机上顶部栏里已经写着了，只留给读屏 */}
+      {phone && <h1 className="sr-only">待审批</h1>}
       <div
         className={cx(
           "flex w-90 shrink-0 flex-col border-r border-ui-border-default max-lg:w-70 max-md:w-full max-md:border-r-0",
@@ -118,8 +125,7 @@ export function ApprovalInbox({
       >
         <div className="flex shrink-0 flex-col gap-3 border-b border-ui-border-default p-4">
           <div className="flex items-center justify-between">
-            {/* 手机上顶部栏里已经写着了 */}
-            <h1 className="text-ui-lg font-semibold text-ui-text-primary max-md:sr-only">待审批</h1>
+            {!phone && <h1 className="text-ui-lg font-semibold text-ui-text-primary">待审批</h1>}
             <span className="text-ui-sm text-ui-text-secondary">{items.length} 项</span>
           </div>
           <SearchField
@@ -172,16 +178,21 @@ export function ApprovalInbox({
         </p>
         {item ? (
           <>
-            <div className="flex shrink-0 items-center gap-3 border-b border-ui-border-default px-6 py-4 max-md:py-3 max-md:pr-4 max-md:pl-2">
-              {phone && (
-                <IconButton
-                  icon={ArrowLeft}
-                  label="返回列表"
-                  className="self-start"
-                  onClick={() => setOpened(false)}
-                />
-              )}
+            <div className="flex shrink-0 items-center gap-3 border-b border-ui-border-default px-6 py-4 max-md:px-4 max-md:py-3">
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                {/* 写出字来，和顶部栏里回上一页的箭头分得开 */}
+                {phone && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    flush
+                    icon={ArrowLeft}
+                    className="mb-1 self-start"
+                    onClick={() => setOpened(false)}
+                  >
+                    返回列表
+                  </Button>
+                )}
                 <div className="flex items-center gap-2">
                   <h2 className="truncate text-ui-xl font-semibold text-ui-text-primary">
                     {item.title}

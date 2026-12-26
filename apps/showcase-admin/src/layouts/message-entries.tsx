@@ -49,12 +49,12 @@ export function MessageEntries({
   now,
   onOpen,
   onDecide,
-  onDecided,
+  onDeciding,
   renderLink,
   className,
 }: Omit<MessageSource, "onReadAll"> & {
-  /** 刚处理完一条 */
-  onDecided?: (message: Message) => void;
+  /** 马上要处理这一条。处理完它就不算“待处理”了，要先记下来，留在原来的地方 */
+  onDeciding?: (message: Message) => void;
   className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -64,9 +64,9 @@ export function MessageEntries({
   const row = useRef(0);
 
   const decide = async (message: Message, decision: Decision) => {
+    onDeciding?.(message);
     const reason = await deciding.run(message.id, () => onDecide(message, decision));
     if (reason !== undefined) return reason;
-    onDecided?.(message);
     toast.success(`已${verbOf(decision)}：${message.title}`);
   };
   const approve = async (message: Message) => {

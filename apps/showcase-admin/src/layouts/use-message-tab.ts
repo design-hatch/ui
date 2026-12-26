@@ -23,10 +23,14 @@ export function useMessageTab(messages: readonly Message[], tabs: readonly Messa
     /** 给 Tabs 用 */
     items: tabs.map((value) => ({ value, label: LABELS[value], count: counts[value] })),
     found: inTab(messages, tab, handled),
-    /** 刚处理完一条，先留在这一类里 */
+    /** 要处理这一条了，处理完也先留在这一类里 */
     keep: ({ id }: Message) => setHandled((before) => new Set(before).add(id)),
   };
 }
+
+/** 点了“全部已读”以后按钮就不能点了，焦点放到现在这一类上 */
+export const focusTab = (root: HTMLElement | null) =>
+  root?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus();
 
 /** 一条都没有时写什么 */
 export const NO_MESSAGE: Readonly<Record<MessageTab, { title: string; description: string }>> = {

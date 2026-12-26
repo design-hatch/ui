@@ -59,7 +59,8 @@ export function TaskBoard({
     setSaid(
       `“${task.name}”在“${stage.title}”，第 ${own.indexOf(task) + 1} 张，共 ${own.length} 张`,
     );
-    if (focus) focusCard(board.current, id);
+    // 菜单和原来那一张一起没了，它会把焦点还给更早点过的按钮，等它还完
+    if (focus) queueMicrotask(() => focusCard(board.current, id));
   }, [tasks, stages]);
 
   const look = (task: Task) => ({

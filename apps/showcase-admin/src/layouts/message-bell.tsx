@@ -1,5 +1,5 @@
 import { Bell, Settings } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
@@ -10,7 +10,7 @@ import { toast } from "@/components/ui/toast";
 import { attempt } from "./attempt";
 import { MessageEntries, type MessageSource } from "./message-entries";
 import { unreadCount } from "./message-tabs.ts";
-import { NO_MESSAGE, useMessageTab } from "./use-message-tab";
+import { focusTab, NO_MESSAGE, useMessageTab } from "./use-message-tab";
 
 type Props = MessageSource & {
   /** 消息页的地址 */
@@ -65,14 +65,16 @@ function Recent({
     "mention",
   ]);
   const [reading, setReading] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   const readAll = async () => {
     setReading(true);
     const reason = await attempt(onReadAll);
     setReading(false);
     if (reason) toast.error(`没有标为已读：${reason}`);
+    else focusTab(box.current);
   };
   return (
-    <div className="flex min-h-0 w-100 max-w-full flex-col">
+    <div ref={box} className="flex min-h-0 w-100 max-w-full flex-col">
       <div className="flex shrink-0 items-center pt-3 pr-3 pb-1 pl-4">
         <h2 className="min-w-0 flex-1 text-ui-lg font-semibold text-ui-text-primary">消息</h2>
         <Button
@@ -105,7 +107,7 @@ function Recent({
                 onOpen(message);
               }}
               onDecide={onDecide}
-              onDecided={keep}
+              onDeciding={keep}
               renderLink={renderLink}
             />
           ) : (
