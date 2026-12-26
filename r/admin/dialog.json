@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dialog",
+  "type": "registry:ui",
+  "title": "对话框 Dialog",
+  "categories": [
+    "反馈"
+  ],
+  "dependencies": [
+    "@base-ui/react@^1.10.0",
+    "lucide-react@^1.96.0"
+  ],
+  "registryDependencies": [
+    "@ui-admin/icon-button",
+    "@ui-admin/lib",
+    "@ui-admin/transitions"
+  ],
+  "files": [
+    {
+      "path": "ui/dialog.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { Dialog as BaseDialog } from \"@base-ui/react/dialog\";\nimport { X } from \"lucide-react\";\nimport { type ReactNode, useRef } from \"react\";\nimport { IconButton } from \"@/components/ui/icon-button\";\nimport { cx } from \"@/components/ui/lib\";\nimport { backdropMotion, centerMotion } from \"@/components/ui/transitions\";\n\n/** 遮罩：盖住整个屏幕，侧边菜单和顶部栏也在下面 */\nexport const overlayClass = cx(\"fixed inset-0 z-40 bg-ui-bg-overlay\", backdropMotion);\n\n/** 屏幕正中的一块，四周至少留 24 */\nexport const centerBox = cx(\n  \"fixed top-1/2 left-1/2 z-40 max-h-[calc(100dvh-48px)] max-w-[calc(100vw-48px)] -translate-1/2 rounded-ui-lg bg-ui-bg-raised shadow-ui-lg outline-none\",\n  centerMotion,\n);\n\nexport type DialogProps = {\n  open: boolean;\n  /** 点关闭、按 Esc、点遮罩时传 false。填了一半的表单，在这里先问一声再关 */\n  onOpenChange: (open: boolean) => void;\n  /** 写要做什么，例如“新建分类” */\n  title: string;\n  /** 内容多时用 lg（640）。超过一屏就改用抽屉或新页面 */\n  size?: \"md\" | \"lg\";\n  /** 取消和主要按钮。按钮写动作，不写“是”和“否” */\n  footer: ReactNode;\n  /** 正在提交：Esc、点遮罩和关闭按钮都不起作用 */\n  busy?: boolean;\n  /** 里面是表单时传：主要按钮写 type=\"submit\"，在输入框里按回车也会提交 */\n  onSubmit?: () => void;\n  children: ReactNode;\n};\n\n/** 对话框 Dialog：打开时焦点进第一个输入框，没有输入框就放在主要按钮上，关闭后回到打开它的地方 */\nexport function Dialog({\n  open,\n  onOpenChange,\n  title,\n  size = \"md\",\n  footer,\n  busy = false,\n  onSubmit,\n  children,\n}: DialogProps) {\n  const body = useRef<HTMLDivElement>(null);\n  const actions = useRef<HTMLDivElement>(null);\n  const content = (\n    <>\n      <div className=\"flex items-center gap-2 pt-5 pr-4 pb-3 pl-6\">\n        <BaseDialog.Title className=\"min-w-0 flex-1 text-ui-lg font-semibold text-ui-text-primary\">\n          {title}\n        </BaseDialog.Title>\n        <BaseDialog.Close\n          disabled={busy}\n          render={<IconButton icon={X} label=\"关闭\" size=\"sm\" tooltip={false} />}\n        />\n      </div>\n      <div ref={body} className=\"flex min-h-0 flex-col gap-4 overflow-y-auto px-6 py-0.5\">\n        {children}\n      </div>\n      <div ref={actions} className=\"flex justify-end gap-2 px-6 pt-4 pb-5\">\n        {footer}\n      </div>\n    </>\n  );\n  return (\n    <BaseDialog.Root open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>\n      <BaseDialog.Portal>\n        <BaseDialog.Backdrop className={overlayClass} />\n        <BaseDialog.Popup\n          initialFocus={() =>\n            body.current?.querySelector<HTMLElement>(FIELDS) ??\n            actions.current?.querySelector<HTMLElement>(\"button:last-of-type\") ??\n            true\n          }\n          className={cx(centerBox, \"flex flex-col\", size === \"md\" ? \"w-120\" : \"w-160\")}\n        >\n          {onSubmit ? (\n            <form\n              noValidate\n              onSubmit={(event) => {\n                event.preventDefault();\n                // 弹层在 React 里还是外面表单的下级，不让外面的表单也跟着提交\n                event.stopPropagation();\n                if (!busy) onSubmit();\n              }}\n              className=\"flex min-h-0 flex-col\"\n            >\n              {content}\n            </form>\n          ) : (\n            content\n          )}\n        </BaseDialog.Popup>\n      </BaseDialog.Portal>\n    </BaseDialog.Root>\n  );\n}\n\nconst FIELDS =\n  \"input:not([type=hidden],[aria-hidden=true]):enabled, textarea:enabled, [role=combobox]:enabled\";\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

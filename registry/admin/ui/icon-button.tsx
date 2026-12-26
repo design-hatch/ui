@@ -1,0 +1,126 @@
+"use client";
+
+import { Button as BaseButton } from "@base-ui/react/button";
+import type { ComponentProps } from "react";
+import { Badge } from "@/components/ui/badge";
+import {
+  cx,
+  focusInner,
+  focusOuter,
+  type IconComponent,
+  layer,
+  layerHover,
+} from "@/components/ui/lib";
+import { Tooltip, type TooltipProps } from "@/components/ui/tooltip";
+
+export type IconButtonVariant = "ghost" | "outline" | "subtle" | "primary" | "danger";
+
+const LOOKS: Record<IconButtonVariant, { box: string; selected: string }> = {
+  ghost: {
+    box: cx("text-ui-text-secondary", layer, layerHover),
+    selected: cx("bg-ui-brand-muted text-ui-brand-text", layer, layerHover),
+  },
+  outline: {
+    box: cx(
+      "bg-ui-bg-surface text-ui-text-secondary inset-ring inset-ring-ui-border-default",
+      layer,
+      layerHover,
+    ),
+    selected: cx(
+      "bg-ui-brand-muted text-ui-brand-text inset-ring inset-ring-ui-border-selected",
+      layer,
+      layerHover,
+    ),
+  },
+  subtle: {
+    box: cx("bg-ui-brand-muted text-ui-brand-text", layer, layerHover),
+    selected: cx("bg-ui-brand-muted text-ui-brand-text", layer, layerHover),
+  },
+  primary: {
+    box: "bg-ui-brand-solid text-ui-brand-on-solid transition-colors duration-ui-fast hover:bg-ui-brand-solid-hover active:bg-ui-brand-solid-pressed",
+    selected: "bg-ui-brand-solid-pressed text-ui-brand-on-solid",
+  },
+  danger: {
+    box: cx("text-ui-error-text", layer, layerHover),
+    selected: cx("bg-ui-error-muted text-ui-error-text", layer, layerHover),
+  },
+};
+
+const SIZES = {
+  md: { box: "size-8", icon: 16 },
+  sm: { box: "size-6", icon: 16 },
+  lg: { box: "size-10", icon: 20 },
+} as const;
+
+export type IconButtonProps = Omit<
+  ComponentProps<typeof BaseButton>,
+  "className" | "style" | "children" | "aria-label"
+> & {
+  icon: IconComponent;
+  /** 名称：读屏念它，悬停时也用文字提示写出来 */
+  label: string;
+  /** 写在文字提示里的快捷键 */
+  shortcut?: string;
+  /** 文字提示出现在哪一边；旁边已经写着名称时传 false */
+  tooltip?: TooltipProps["placement"] | false;
+  variant?: IconButtonVariant;
+  size?: keyof typeof SIZES;
+  /** 能切换的按钮传 true 或 false，例如“只看我的”；不能切换的不传 */
+  selected?: boolean;
+  /** 右上角的圆点，表示有新内容 */
+  dot?: boolean;
+  className?: string;
+};
+
+/** 图标按钮 IconButton：只在图标含义明确时用。表格行内用 sm，工具栏用 md */
+export function IconButton({
+  icon: Icon,
+  label,
+  shortcut,
+  tooltip = "top",
+  variant = "ghost",
+  size = "md",
+  selected,
+  dot = false,
+  disabled,
+  className,
+  ...rest
+}: IconButtonProps) {
+  const look = LOOKS[variant];
+  return (
+    <Tooltip
+      label={label}
+      shortcut={shortcut}
+      placement={tooltip || undefined}
+      disabled={tooltip === false}
+    >
+      <BaseButton
+        {...rest}
+        disabled={disabled}
+        aria-label={dot ? `${label}，有新内容` : label}
+        aria-pressed={selected}
+        className={cx(
+          "relative inline-flex shrink-0 items-center justify-center rounded-ui-md",
+          SIZES[size].box,
+          variant === "primary" ? focusOuter : focusInner,
+          disabled
+            ? cx(
+                "text-ui-text-disabled",
+                variant !== "ghost" && variant !== "danger" && "bg-ui-bg-disabled",
+              )
+            : selected
+              ? look.selected
+              : look.box,
+          className,
+        )}
+      >
+        <Icon size={SIZES[size].icon} />
+        {dot && (
+          <span className="absolute top-1.5 left-[19px] rounded-ui-full ring-1 ring-ui-bg-page">
+            <Badge type="dot" />
+          </span>
+        )}
+      </BaseButton>
+    </Tooltip>
+  );
+}

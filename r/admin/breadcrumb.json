@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "breadcrumb",
+  "type": "registry:ui",
+  "title": "面包屑 Breadcrumb",
+  "categories": [
+    "导航"
+  ],
+  "dependencies": [
+    "lucide-react@^1.96.0"
+  ],
+  "registryDependencies": [
+    "@ui-admin/dropdown-menu",
+    "@ui-admin/icon-button",
+    "@ui-admin/lib",
+    "@ui-admin/nav-link"
+  ],
+  "files": [
+    {
+      "path": "ui/breadcrumb.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { ChevronRight, Ellipsis } from \"lucide-react\";\nimport { Fragment } from \"react\";\nimport { DropdownMenu, MenuItem } from \"@/components/ui/dropdown-menu\";\nimport { IconButton } from \"@/components/ui/icon-button\";\nimport { cx, focusOuter } from \"@/components/ui/lib\";\nimport { NavLink, type RenderLink } from \"@/components/ui/nav-link\";\n\nexport type BreadcrumbItem = {\n  label: string;\n  /** 只用来分类、没有自己页面的一级不写 */\n  href?: string;\n};\n\nexport type BreadcrumbProps = {\n  /** 从最上级到当前页，当前页不能点 */\n  items: readonly BreadcrumbItem[];\n  renderLink?: RenderLink;\n};\n\n/** 面包屑 Breadcrumb：从二级页面开始显示。超过 4 级时，中间收成省略号，点开可以选 */\nexport function Breadcrumb({ items, renderLink }: BreadcrumbProps) {\n  const more = items.length > 4;\n  const hidden = more ? items.slice(1, -2) : [];\n  const shown = more ? [...items.slice(0, 1), ...items.slice(-2)] : items;\n  return (\n    <nav aria-label=\"面包屑\" className=\"min-w-0\">\n      <ol className=\"flex min-w-0 items-center gap-1.5 text-ui-md whitespace-nowrap\">\n        {shown.map(({ label, href }, index) => {\n          const last = index === shown.length - 1;\n          return (\n            <Fragment key={`${index}-${label}`}>\n              {index > 0 && <Separator />}\n              {index === 1 && hidden.length > 0 && (\n                <>\n                  <li className=\"flex\">\n                    <DropdownMenu\n                      trigger={<IconButton icon={Ellipsis} label=\"中间的层级\" size=\"sm\" />}\n                    >\n                      {hidden.map((item) => (\n                        <MenuItem\n                          key={item.label}\n                          disabled={!item.href}\n                          render={\n                            item.href ? (\n                              <NavLink href={item.href} renderLink={renderLink} />\n                            ) : undefined\n                          }\n                        >\n                          {item.label}\n                        </MenuItem>\n                      ))}\n                    </DropdownMenu>\n                  </li>\n                  <Separator />\n                </>\n              )}\n              <li className={cx(\"min-w-0 truncate\", !last && \"shrink-0\")}>\n                {last ? (\n                  <span aria-current=\"page\" className=\"font-medium text-ui-text-primary\">\n                    {label}\n                  </span>\n                ) : href ? (\n                  <NavLink\n                    href={href}\n                    renderLink={renderLink}\n                    className={cx(\n                      \"rounded-ui-xs text-ui-text-secondary transition-colors duration-ui-fast hover:text-ui-text-primary\",\n                      focusOuter,\n                    )}\n                  >\n                    {label}\n                  </NavLink>\n                ) : (\n                  <span className=\"text-ui-text-secondary\">{label}</span>\n                )}\n              </li>\n            </Fragment>\n          );\n        })}\n      </ol>\n    </nav>\n  );\n}\n\nconst Separator = () => (\n  <li aria-hidden className=\"shrink-0 text-ui-text-tertiary\">\n    <ChevronRight size={14} />\n  </li>\n);\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

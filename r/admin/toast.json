@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toast",
+  "type": "registry:ui",
+  "title": "轻提示 Toast",
+  "categories": [
+    "反馈"
+  ],
+  "dependencies": [
+    "@base-ui/react@^1.10.0"
+  ],
+  "registryDependencies": [
+    "@ui-admin/lib",
+    "@ui-admin/spinner",
+    "@ui-admin/status-icon",
+    "@ui-admin/transitions"
+  ],
+  "files": [
+    {
+      "path": "ui/toast.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { Toast as BaseToast } from \"@base-ui/react/toast\";\nimport { cx } from \"@/components/ui/lib\";\nimport { Spinner } from \"@/components/ui/spinner\";\nimport { StatusIcon } from \"@/components/ui/status-icon\";\nimport { dropMotion } from \"@/components/ui/transitions\";\n\nconst manager = BaseToast.createToastManager();\n\ntype ToastType = \"text\" | \"success\" | \"error\" | \"loading\";\n\n/** 停留多久，单位毫秒。0 是一直留着 */\nconst STAY: Record<ToastType, number> = { text: 3000, success: 3000, error: 6000, loading: 0 };\n\nconst options = (type: ToastType, title: string) => ({\n  type,\n  title,\n  timeout: STAY[type],\n  // 失败的马上念，其他的等读屏念完手上的\n  priority: type === \"error\" ? (\"high\" as const) : (\"low\" as const),\n});\n\nconst show = (type: ToastType) => (title: string) => {\n  manager.add(options(type, title));\n};\n\n/**\n * 轻提示 Toast：在任何地方调用，不用在组件里。只说明结果，不放按钮。\n * 应用最外层要放一个 <Toaster />\n */\nexport const toast = {\n  text: show(\"text\"),\n  success: show(\"success\"),\n  /** 写怎么办，例如“保存失败，请重试” */\n  error: show(\"error\"),\n  /** 一直留着，直到用返回的函数换成结果，或者关掉 */\n  loading(title: string) {\n    const id = manager.add(options(\"loading\", title));\n    return {\n      success: (text: string) => manager.update(id, options(\"success\", text)),\n      error: (text: string) => manager.update(id, options(\"error\", text)),\n      close: () => manager.close(id),\n    };\n  },\n};\n\n/** 放在应用最外层，只放一个。轻提示出现在屏幕顶部居中，最多同时 3 条 */\nexport function Toaster() {\n  return (\n    <BaseToast.Provider toastManager={manager} limit={3}>\n      <BaseToast.Portal>\n        <BaseToast.Viewport\n          aria-label=\"提示\"\n          className=\"pointer-events-none fixed inset-x-0 top-6 z-50 flex flex-col items-center gap-2 outline-none\"\n        >\n          <Toasts />\n        </BaseToast.Viewport>\n      </BaseToast.Portal>\n    </BaseToast.Provider>\n  );\n}\n\nfunction Toasts() {\n  const { toasts } = BaseToast.useToastManager();\n  return toasts.map((item) => (\n    <BaseToast.Root\n      key={item.id}\n      toast={item}\n      swipeDirection={[]}\n      className={cx(\n        \"pointer-events-auto flex min-h-10 max-w-[min(480px,calc(100vw-48px))] items-center gap-2 rounded-ui-md bg-ui-bg-raised px-4 py-2 shadow-ui-lg outline-none data-limited:hidden\",\n        dropMotion,\n      )}\n    >\n      {item.type === \"loading\" ? (\n        <Spinner />\n      ) : (\n        item.type !== \"text\" && <StatusIcon tone={item.type === \"error\" ? \"error\" : \"success\"} />\n      )}\n      <BaseToast.Title className=\"min-w-0 text-ui-md font-medium text-ui-text-primary\" />\n    </BaseToast.Root>\n  ));\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

@@ -1,0 +1,64 @@
+"use client";
+
+import { Field } from "@base-ui/react/field";
+import type { ComponentProps } from "react";
+import { fieldBox, fieldInput } from "@/components/ui/field-box";
+import { useFieldError } from "@/components/ui/form-item-context";
+import { cx } from "@/components/ui/lib";
+
+export type TextAreaProps = Omit<ComponentProps<"textarea">, "className" | "style" | "value"> & {
+  value: string;
+  onValueChange: (value: string) => void;
+  /** 按预计内容给几行，右下角可以拖动调整 */
+  rows?: number;
+  /** 最多多少字。写到八成时出现计数，位置一直留着，出现时框不会变高。超过了不截断，由提交时的检查报错 */
+  max?: number;
+  error?: boolean;
+  className?: string;
+};
+
+/** 多行文本 TextArea */
+export function TextArea({
+  value,
+  onValueChange,
+  rows = 3,
+  max,
+  error,
+  disabled,
+  className,
+  ...rest
+}: TextAreaProps) {
+  const invalid = useFieldError(error);
+  const length = Array.from(value).length;
+  return (
+    <div
+      className={cx(
+        // 拖的是整个框，计数跟着留在右下角
+        "flex min-h-18 min-w-0 flex-col gap-1 overflow-hidden text-ui-md",
+        disabled ? "resize-none" : "resize-y",
+        fieldBox({ error: invalid, disabled }),
+        className,
+      )}
+    >
+      <Field.Control
+        value={value}
+        onValueChange={onValueChange}
+        disabled={disabled}
+        aria-invalid={invalid || undefined}
+        render={<textarea {...rest} rows={rows} />}
+        className={cx(fieldInput, "min-h-0 resize-none px-3 py-2")}
+      />
+      {max !== undefined && (
+        <span
+          className={cx(
+            "self-end px-3 pb-2 font-ui-number text-ui-xs",
+            length < max * 0.8 && "invisible",
+            length > max ? "text-ui-error-text" : "text-ui-text-tertiary",
+          )}
+        >
+          {length}/{max}
+        </span>
+      )}
+    </div>
+  );
+}

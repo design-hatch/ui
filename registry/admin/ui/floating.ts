@@ -1,0 +1,24 @@
+import { cx } from "@/components/ui/lib";
+import { popMotion } from "@/components/ui/transitions";
+
+// 下拉选择、下拉菜单和其他浮层共用的样子
+
+/** 浮层的底：下拉、菜单、气泡 */
+export const floatingBox = cx("rounded-ui-md bg-ui-bg-raised shadow-ui-lg outline-none", popMotion);
+
+/** 浮层比屏幕上剩下的地方高时，在里面滚动。放在 Positioner 里 */
+export const floatingLayer = "z-50 outline-none";
+
+/** 面板里的一行。键盘和鼠标停在哪一行，由 Base UI 加 data-highlighted */
+export const optionRow = cx(
+  "relative isolate flex w-full cursor-default items-center gap-2 rounded-ui-md px-2 py-1.5 text-left text-ui-md outline-none select-none",
+  "after:absolute after:inset-0 after:-z-1 after:rounded-[inherit]",
+  "not-data-disabled:data-highlighted:after:bg-ui-bg-hover",
+  "data-disabled:text-ui-text-disabled",
+);
+
+/** 分组的标题 */
+export const groupTitle = "px-2 py-1.5 text-ui-xs font-medium text-ui-text-tertiary";
+
+/** 组和组之间的线 */
+export const groupLine = "mx-2 my-1 h-px shrink-0 bg-ui-border-default";

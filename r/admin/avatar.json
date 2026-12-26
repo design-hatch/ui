@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "avatar",
+  "type": "registry:ui",
+  "title": "头像 Avatar",
+  "categories": [
+    "展示"
+  ],
+  "dependencies": [
+    "@base-ui/react@^1.10.0"
+  ],
+  "registryDependencies": [
+    "@ui-admin/lib"
+  ],
+  "files": [
+    {
+      "path": "ui/avatar.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { Avatar as BaseAvatar } from \"@base-ui/react/avatar\";\nimport { cx, type IconComponent } from \"@/components/ui/lib\";\n\nconst SIZES = {\n  md: { box: \"size-8 text-ui-md\", icon: 16 },\n  sm: { box: \"size-6 text-ui-xs\", icon: 14 },\n  lg: { box: \"size-10 text-ui-lg\", icon: 20 },\n  xl: { box: \"size-16 text-ui-3xl\", icon: 32 },\n} as const;\n\nexport type AvatarProps = {\n  /** 姓名：没有图片时取第一个字 */\n  name: string;\n  src?: string;\n  /** 机器账号这类没有姓名可取的，用图标 */\n  icon?: IconComponent;\n  /** 表格里用 sm，列表和顶部栏用 md，资料页用 xl */\n  size?: keyof typeof SIZES;\n  /** 底色。放在页面灰底上时用 surface，不然和背景太近 */\n  tone?: \"brand\" | \"surface\";\n  /** 旁边没有写姓名时传 true，让读屏念出来 */\n  labelled?: boolean;\n};\n\n/** 头像 Avatar：优先用图片，图片没加载出来时换成姓名的第一个字 */\nexport function Avatar({\n  name,\n  src,\n  icon: Icon,\n  size = \"md\",\n  tone = \"brand\",\n  labelled = false,\n}: AvatarProps) {\n  const { box, icon } = SIZES[size];\n  return (\n    <BaseAvatar.Root\n      role={labelled ? \"img\" : undefined}\n      aria-label={labelled ? name : undefined}\n      aria-hidden={!labelled || undefined}\n      className={cx(\n        \"inline-flex shrink-0 items-center justify-center overflow-hidden rounded-ui-full leading-none font-semibold text-ui-brand-text select-none\",\n        tone === \"brand\" ? \"bg-ui-brand-muted\" : \"bg-ui-bg-surface\",\n        box,\n      )}\n    >\n      {src && <BaseAvatar.Image src={src} alt=\"\" className=\"size-full object-cover\" />}\n      <BaseAvatar.Fallback>{Icon ? <Icon size={icon} /> : Array.from(name)[0]}</BaseAvatar.Fallback>\n    </BaseAvatar.Root>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

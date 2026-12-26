@@ -1,0 +1,103 @@
+"use client";
+
+import { Dialog as BaseDialog } from "@base-ui/react/dialog";
+import { X } from "lucide-react";
+import { type ReactNode, useRef } from "react";
+import { IconButton } from "@/components/ui/icon-button";
+import { cx } from "@/components/ui/lib";
+import { backdropMotion, centerMotion } from "@/components/ui/transitions";
+
+/** 遮罩：盖住整个屏幕，侧边菜单和顶部栏也在下面 */
+export const overlayClass = cx("fixed inset-0 z-40 bg-ui-bg-overlay", backdropMotion);
+
+/** 屏幕正中的一块，四周至少留 24 */
+export const centerBox = cx(
+  "fixed top-1/2 left-1/2 z-40 max-h-[calc(100dvh-48px)] max-w-[calc(100vw-48px)] -translate-1/2 rounded-ui-lg bg-ui-bg-raised shadow-ui-lg outline-none",
+  centerMotion,
+);
+
+export type DialogProps = {
+  open: boolean;
+  /** 点关闭、按 Esc、点遮罩时传 false。填了一半的表单，在这里先问一声再关 */
+  onOpenChange: (open: boolean) => void;
+  /** 写要做什么，例如“新建分类” */
+  title: string;
+  /** 内容多时用 lg（640）。超过一屏就改用抽屉或新页面 */
+  size?: "md" | "lg";
+  /** 取消和主要按钮。按钮写动作，不写“是”和“否” */
+  footer: ReactNode;
+  /** 正在提交：Esc、点遮罩和关闭按钮都不起作用 */
+  busy?: boolean;
+  /** 里面是表单时传：主要按钮写 type="submit"，在输入框里按回车也会提交 */
+  onSubmit?: () => void;
+  children: ReactNode;
+};
+
+/** 对话框 Dialog：打开时焦点进第一个输入框，没有输入框就放在主要按钮上，关闭后回到打开它的地方 */
+export function Dialog({
+  open,
+  onOpenChange,
+  title,
+  size = "md",
+  footer,
+  busy = false,
+  onSubmit,
+  children,
+}: DialogProps) {
+  const body = useRef<HTMLDivElement>(null);
+  const actions = useRef<HTMLDivElement>(null);
+  const content = (
+    <>
+      <div className="flex items-center gap-2 pt-5 pr-4 pb-3 pl-6">
+        <BaseDialog.Title className="min-w-0 flex-1 text-ui-lg font-semibold text-ui-text-primary">
+          {title}
+        </BaseDialog.Title>
+        <BaseDialog.Close
+          disabled={busy}
+          render={<IconButton icon={X} label="关闭" size="sm" tooltip={false} />}
+        />
+      </div>
+      <div ref={body} className="flex min-h-0 flex-col gap-4 overflow-y-auto px-6 py-0.5">
+        {children}
+      </div>
+      <div ref={actions} className="flex justify-end gap-2 px-6 pt-4 pb-5">
+        {footer}
+      </div>
+    </>
+  );
+  return (
+    <BaseDialog.Root open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
+      <BaseDialog.Portal>
+        <BaseDialog.Backdrop className={overlayClass} />
+        <BaseDialog.Popup
+          initialFocus={() =>
+            body.current?.querySelector<HTMLElement>(FIELDS) ??
+            actions.current?.querySelector<HTMLElement>("button:last-of-type") ??
+            true
+          }
+          className={cx(centerBox, "flex flex-col", size === "md" ? "w-120" : "w-160")}
+        >
+          {onSubmit ? (
+            <form
+              noValidate
+              onSubmit={(event) => {
+                event.preventDefault();
+                // 弹层在 React 里还是外面表单的下级，不让外面的表单也跟着提交
+                event.stopPropagation();
+                if (!busy) onSubmit();
+              }}
+              className="flex min-h-0 flex-col"
+            >
+              {content}
+            </form>
+          ) : (
+            content
+          )}
+        </BaseDialog.Popup>
+      </BaseDialog.Portal>
+    </BaseDialog.Root>
+  );
+}
+
+const FIELDS =
+  "input:not([type=hidden],[aria-hidden=true]):enabled, textarea:enabled, [role=combobox]:enabled";

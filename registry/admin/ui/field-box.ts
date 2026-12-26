@@ -1,0 +1,48 @@
+import { cx } from "@/components/ui/lib";
+
+export type FieldSize = "md" | "sm" | "lg";
+
+const SIZES: Record<FieldSize, string> = {
+  md: "h-8 px-3 text-ui-md",
+  sm: "h-6 px-2 text-ui-xs",
+  lg: "h-10 px-3 text-ui-md",
+};
+
+type FieldLook = {
+  size?: FieldSize;
+  error?: boolean;
+  disabled?: boolean;
+  readOnly?: boolean;
+  /** 外框自己就是按钮，点开一个面板，例如下拉选择。用鼠标选完后不留着焦点描边 */
+  trigger?: boolean;
+};
+
+/** 输入框、选择框共用的外框。描边用 inset-ring，不占位置，里面的留白和设计稿一样从外沿算起 */
+export function fieldBox({ size, error, disabled, readOnly, trigger }: FieldLook) {
+  return cx(
+    "rounded-ui-md",
+    size && cx("flex min-w-0 items-center gap-2", SIZES[size]),
+    disabled
+      ? "bg-ui-bg-disabled text-ui-text-disabled"
+      : readOnly
+        ? "bg-ui-bg-sunken text-ui-text-primary"
+        : cx(
+            "bg-ui-bg-surface text-ui-text-primary inset-ring transition-shadow duration-ui-fast",
+            error
+              ? "inset-ring-ui-error-solid"
+              : "inset-ring-ui-border-default hover:inset-ring-ui-brand-border",
+          ),
+    !disabled &&
+      (trigger
+        ? "outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-ui-border-focus! data-popup-open:inset-ring-2 data-popup-open:inset-ring-ui-border-focus!"
+        : "focus-within:inset-ring-2 focus-within:inset-ring-ui-border-focus!"),
+  );
+}
+
+/** 框里的图标和前后缀 */
+export const fieldAside = (disabled?: boolean) =>
+  cx("shrink-0", disabled ? "text-ui-text-disabled" : "text-ui-text-secondary");
+
+/** 框里的输入框 */
+export const fieldInput =
+  "min-w-0 flex-1 bg-transparent outline-none placeholder:text-ui-text-tertiary disabled:placeholder:text-ui-text-disabled";

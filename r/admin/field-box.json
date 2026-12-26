@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "field-box",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@ui-admin/lib"
+  ],
+  "files": [
+    {
+      "path": "ui/field-box.ts",
+      "type": "registry:ui",
+      "content": "import { cx } from \"@/components/ui/lib\";\n\nexport type FieldSize = \"md\" | \"sm\" | \"lg\";\n\nconst SIZES: Record<FieldSize, string> = {\n  md: \"h-8 px-3 text-ui-md\",\n  sm: \"h-6 px-2 text-ui-xs\",\n  lg: \"h-10 px-3 text-ui-md\",\n};\n\ntype FieldLook = {\n  size?: FieldSize;\n  error?: boolean;\n  disabled?: boolean;\n  readOnly?: boolean;\n  /** 外框自己就是按钮，点开一个面板，例如下拉选择。用鼠标选完后不留着焦点描边 */\n  trigger?: boolean;\n};\n\n/** 输入框、选择框共用的外框。描边用 inset-ring，不占位置，里面的留白和设计稿一样从外沿算起 */\nexport function fieldBox({ size, error, disabled, readOnly, trigger }: FieldLook) {\n  return cx(\n    \"rounded-ui-md\",\n    size && cx(\"flex min-w-0 items-center gap-2\", SIZES[size]),\n    disabled\n      ? \"bg-ui-bg-disabled text-ui-text-disabled\"\n      : readOnly\n        ? \"bg-ui-bg-sunken text-ui-text-primary\"\n        : cx(\n            \"bg-ui-bg-surface text-ui-text-primary inset-ring transition-shadow duration-ui-fast\",\n            error\n              ? \"inset-ring-ui-error-solid\"\n              : \"inset-ring-ui-border-default hover:inset-ring-ui-brand-border\",\n          ),\n    !disabled &&\n      (trigger\n        ? \"outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-ui-border-focus! data-popup-open:inset-ring-2 data-popup-open:inset-ring-ui-border-focus!\"\n        : \"focus-within:inset-ring-2 focus-within:inset-ring-ui-border-focus!\"),\n  );\n}\n\n/** 框里的图标和前后缀 */\nexport const fieldAside = (disabled?: boolean) =>\n  cx(\"shrink-0\", disabled ? \"text-ui-text-disabled\" : \"text-ui-text-secondary\");\n\n/** 框里的输入框 */\nexport const fieldInput =\n  \"min-w-0 flex-1 bg-transparent outline-none placeholder:text-ui-text-tertiary disabled:placeholder:text-ui-text-disabled\";\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

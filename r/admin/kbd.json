@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kbd",
+  "type": "registry:ui",
+  "title": "快捷键 Kbd",
+  "categories": [
+    "基础"
+  ],
+  "registryDependencies": [
+    "@ui-admin/lib"
+  ],
+  "files": [
+    {
+      "path": "ui/kbd.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { useSyncExternalStore } from \"react\";\nimport { cx } from \"@/components/ui/lib\";\n\nconst MAC: Record<string, string> = { mod: \"⌘\", shift: \"⇧\", alt: \"⌥\", ctrl: \"⌃\", enter: \"↵\" };\nconst OTHER: Record<string, string> = {\n  mod: \"Ctrl\",\n  shift: \"Shift\",\n  alt: \"Alt\",\n  ctrl: \"Ctrl\",\n  enter: \"Enter\",\n};\n\nconst never = () => () => {};\nconst isMac = () => /Mac|iPhone|iPad/.test(navigator.userAgent);\n\n/** 当前是不是 Mac。在服务器上先按不是算，到浏览器里再换 */\nexport const useIsMac = () => useSyncExternalStore(never, isMac, () => false);\n\n/** 把 mod+k 拆成要显示的键：Mac 是 ⌘ 和 K，其他是 Ctrl 和 K */\nexport function useKeyNames(keys: string): string[] {\n  const names = useIsMac() ? MAC : OTHER;\n  return keys.split(\"+\").map((key) => names[key] ?? key.toUpperCase());\n}\n\n/** 写在菜单项、文字提示里的快捷键，一段字：Mac 是 ⌘D，其他是 Ctrl+D */\nexport const useKeyText = (keys: string) => useKeyNames(keys).join(useIsMac() ? \"\" : \"+\");\n\n/** 快捷键 Kbd：keys 写成 mod+k 这样，mod 在 Mac 上是 ⌘，在 Windows 上是 Ctrl */\nexport function Kbd({ keys, className }: { keys: string; className?: string }) {\n  return (\n    <span className={cx(\"inline-flex shrink-0 gap-1\", className)}>\n      {useKeyNames(keys).map((name) => (\n        <kbd\n          key={name}\n          className=\"inline-flex h-5 items-center justify-center rounded-ui-sm bg-ui-bg-page px-1.5 font-ui-number text-ui-xs font-medium text-ui-text-secondary inset-ring inset-ring-ui-border-default\"\n        >\n          {name}\n        </kbd>\n      ))}\n    </span>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "badge",
+  "type": "registry:ui",
+  "title": "徽标 Badge",
+  "categories": [
+    "展示"
+  ],
+  "registryDependencies": [
+    "@ui-admin/lib"
+  ],
+  "files": [
+    {
+      "path": "ui/badge.tsx",
+      "type": "registry:ui",
+      "content": "import { cx } from \"@/components/ui/lib\";\n\nconst count = \"h-[18px] min-w-[18px] px-1.5\";\nconst LOOKS = {\n  count: cx(count, \"bg-ui-error-solid font-ui-number text-ui-error-on-solid\"),\n  neutral: cx(count, \"bg-ui-bg-sunken font-ui-number text-ui-text-secondary\"),\n  text: cx(count, \"bg-ui-brand-muted text-ui-brand-text\"),\n  dot: \"size-2 bg-ui-error-solid\",\n};\n\nexport type BadgeProps =\n  | { /** 只提醒有新内容 */ type: \"dot\" }\n  | {\n      /** count 是红底，表示要处理；neutral 是灰底，只说明有多少 */ type?: \"count\" | \"neutral\";\n      value: number;\n    }\n  | { /** 几个字的提醒，例如“新” */ type: \"text\"; value: string };\n\n/** 徽标 Badge：数字超过 99 写成 99+ */\nexport function Badge(props: BadgeProps) {\n  const type = props.type ?? \"count\";\n  const value = \"value\" in props ? props.value : undefined;\n  return (\n    <span\n      className={cx(\n        \"inline-flex shrink-0 items-center justify-center rounded-ui-full text-ui-2xs font-semibold\",\n        LOOKS[type],\n        // 一位数是正圆\n        type === \"count\" && typeof value === \"number\" && value < 10 && \"px-0\",\n      )}\n    >\n      {typeof value === \"number\" && value > 99 ? \"99+\" : value}\n    </span>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}
