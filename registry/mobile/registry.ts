@@ -35,6 +35,7 @@ export default {
       categories: ["基础"],
       officialColors: true,
     },
+    "brand-logo": { title: "品牌标志 BrandLogo", categories: ["基础"] },
     link: { title: "链接 Link", categories: ["基础"] },
     "text-field": { title: "文本框 TextField", categories: ["表单"] },
     "text-area": { title: "多行文本 TextArea", categories: ["表单"] },

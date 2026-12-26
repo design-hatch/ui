@@ -34,6 +34,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 | 第三方登录按钮 SocialLoginButton                    | `social-login-button.tsx`    | 完成 |
 | 第三方标志 SocialLogo                               | `social-logo.tsx`            | 完成 |
 | 支付方式标志 PaymentLogo                            | `payment-logo.tsx`           | 完成 |
+| 品牌标志 BrandLogo                                  | `brand-logo.tsx`             | 完成 |
 | 链接 Link                                           | `link.tsx`                   | 完成 |
 | 文本框 TextField                                    | `text-field.tsx`             | 完成 |
 | 多行文本 TextArea                                   | `text-area.tsx`              | 完成 |
@@ -117,6 +118,8 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 
 “支付方式标志 PaymentLogo”带微信支付、支付宝、银联、云闪付，传给列表项的 `leading`，分割线用 `inset-avatar`，只放项目已经接通的几种。设计稿里的 Apple Pay 不做，Apple 的素材不放进这里：项目接通以后，从 [Apple Pay 营销指南](https://developer.apple.com/apple-pay/marketing/)下载官方标志，按宽 40 传给 `leading`。银联写明标识未经许可不得使用，取用前自己确认。支付宝的标志带渐变，云闪付官方只有 PNG，都画不成矢量，安装清单又只能装文本，所以把官方的图缩到显示大小的 4 倍，写成 base64 放在 `payment-logo-images.ts`。
 
+“品牌标志 BrandLogo”是共享库默认的商标，只用来占位。项目装好以后，把 `brand-logo.tsx` 换成自己的商标。
+
 选图、选文件、裁图、相机和扫码识别、地图、定位、系统权限都由项目负责，组件只管界面，不带这些原生依赖。
 
 Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写的是 `GESTURE_THRESHOLD_ACTIVATE`，`expo-haptics` 没有这一种，用了相近的 `GESTURE_START`。
@@ -183,6 +186,6 @@ pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOM
 4. 换肤：另建一个 CSS，覆盖 `--ui-palette-brand-50` 到 `--ui-palette-brand-950`，写在主题之后。对比度要求见 workspace 的 `foundations/README.md`。
 5. 项目有自己的 `Text`、`TextInput` 时，把装好的 `text.tsx` 改成转发，并保留 `allowFontScaling={false}`；有自己的震动封装时，`haptics.ts` 也可以改成转发。
 
-装好的源码归项目所有。以后要更新，加 `--overwrite` 重新安装，再用 git 核对差异；`text.tsx` 这类改过的文件会被覆盖，要还原回来。
+装好的源码归项目所有。以后要更新，加 `--overwrite` 重新安装，再用 git 核对差异；`text.tsx`、`brand-logo.tsx` 这类改过的文件会被覆盖，要还原回来。
 
 没推送的改动想先试装：在本仓库运行 `pnpm serve:registry`，把项目里的清单地址临时换成 `http://localhost:4873/r/mobile/{name}.json`。
