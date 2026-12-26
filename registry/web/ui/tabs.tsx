@@ -1,7 +1,8 @@
 "use client";
 
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
-import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useRef, useState } from "react";
+import { FoundPanel } from "@/components/ui/found-panel";
 import { IconSlot } from "@/components/ui/icon-slot";
 import { cx, focusInner, focusRing } from "@/components/ui/lib";
 import { NavLink } from "@/components/ui/nav-link";
@@ -143,7 +144,7 @@ function PanelTabs({
           className={cx("rounded-ui-xs", focusRing)}
           // 选中一变就藏起来，不等 Base UI 的收起动画，免得两块内容同时在
           render={(panel) => (
-            <Panel {...panel} hidden={own !== current} onFound={() => select(own)} />
+            <FoundPanel {...panel} hidden={own !== current} onFound={() => select(own)} />
           )}
         >
           <div className="pt-5 ui-tablet:pt-6">{content}</div>
@@ -285,23 +286,3 @@ const TabFace = ({ label, count, icon }: Face) => (
     )}
   </>
 );
-
-/** 没选中的内容用浏览器的页内查找也能找到，找到时自动切过去 */
-function Panel({ hidden, onFound, ...rest }: ComponentProps<"div"> & { onFound: () => void }) {
-  const panel = useRef<HTMLDivElement>(null);
-  const found = useRef(onFound);
-  useEffect(() => {
-    found.current = onFound;
-    // React 只认开和关，写不了 until-found
-    if (hidden) panel.current?.setAttribute("hidden", "until-found");
-  });
-  useEffect(() => {
-    const own = panel.current;
-    // 里面的折叠面板找到时也会冒泡上来，那时自己已经开着
-    const reveal = (event: Event) => event.target === own && found.current();
-    own?.addEventListener("beforematch", reveal);
-    return () => own?.removeEventListener("beforematch", reveal);
-  }, []);
-  // inert 会让浏览器查不到，藏起来的内容本来就点不到、停不进去
-  return <div {...rest} ref={panel} hidden={hidden} inert={false} />;
-}

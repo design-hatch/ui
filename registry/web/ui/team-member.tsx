@@ -1,0 +1,49 @@
+import type { ReactNode } from "react";
+import { Avatar } from "@/components/ui/avatar";
+
+export type TeamMemberProps = {
+  name: string;
+  /** 职位，例如“产品设计” */
+  role: string;
+} & (
+  | {
+      variant?: "photo";
+      /** 写好的照片，例如 <img src="…" alt="" />，会裁成方形铺满。姓名写在下面，alt 留空就好 */
+      image: ReactNode;
+    }
+  | {
+      /** 没有照片时用，有底，姓名居中 */
+      variant: "avatar";
+      /** 头像的地址，不写时用姓名的第一个字 */
+      avatar?: string;
+    }
+);
+
+/**
+ * 团队成员 TeamMember：用在“关于”页。宽度跟着外面的格子，手机上两个一排，桌面四个一排。
+ * 照片用同样的角度、光线和裁切。有人没有照片时，一组全部换成头像，不要混着放
+ */
+export function TeamMember(props: TeamMemberProps) {
+  const { name, role } = props;
+  const text = (
+    <figcaption className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
+      <span className="text-ui-xl font-semibold text-ui-text-primary">{name}</span>
+      <span className="text-ui-md text-ui-text-secondary">{role}</span>
+    </figcaption>
+  );
+  if (props.variant === "avatar")
+    return (
+      <figure className="flex min-w-0 flex-col items-center gap-4 rounded-ui-3xl bg-ui-bg-surface p-6 text-center text-balance shadow-ui-sm">
+        <Avatar name={name} src={props.avatar} size="xl" />
+        {text}
+      </figure>
+    );
+  return (
+    <figure className="flex min-w-0 flex-col gap-4">
+      <div className="aspect-square overflow-hidden rounded-ui-3xl bg-ui-bg-sunken *:size-full *:object-cover">
+        {props.image}
+      </div>
+      {text}
+    </figure>
+  );
+}
