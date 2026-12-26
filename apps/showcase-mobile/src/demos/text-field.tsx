@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import type { FieldRef } from "@/components/ui/field";
 import { TextField } from "@/components/ui/text-field";
 import { Section } from "../section";
 
@@ -7,15 +8,20 @@ export function TextFieldDemo() {
   const [phone, setPhone] = useState("138 0000 0000");
   // 选区号的弹层还没做，点一下换一个
   const [area, setArea] = useState("+86");
+  const next = useRef<FieldRef>(null);
   return (
     <Section title="文本框">
       <TextField
         label="邮箱"
         value={email}
         onChangeText={setEmail}
-        helper="用于接收通知"
+        helper="键盘上点“下一项”，跳到手机号"
         keyboardType="email-address"
         autoCapitalize="none"
+        returnKeyType="next"
+        // 跳过去时键盘不收起
+        submitBehavior="submit"
+        onSubmitEditing={() => next.current?.focus()}
         testID="email"
       />
       <TextField label="邮箱" value="name@example" error="邮箱格式不完整，请检查后重试" />
@@ -27,6 +33,7 @@ export function TextFieldDemo() {
         action={{ label: "获取验证码", onPress: () => {} }}
       />
       <TextField
+        ref={next}
         label="手机号"
         value={phone}
         onChangeText={setPhone}

@@ -7,7 +7,7 @@ import { Text } from "@/components/ui/text";
 import { TextField } from "@/components/ui/text-field";
 import { Section } from "../section";
 
-type OpenSheet = "basic" | "action" | "reset" | "long" | "input" | null;
+type OpenSheet = "basic" | "action" | "reset" | "long" | "input" | "choose" | null;
 
 const SORTS = ["综合排序", "距离最近", "最新发布"];
 
@@ -25,6 +25,7 @@ export function BottomSheetDemo() {
           <Button variant="elevated" label="带重置" onPress={() => setOpen("reset")} />
           <Button variant="elevated" label="内容很长" onPress={() => setOpen("long")} />
           <Button variant="elevated" label="带输入" onPress={() => setOpen("input")} />
+          <Button variant="elevated" label="必须选一个" onPress={() => setOpen("choose")} />
         </View>
       </Section>
 
@@ -80,6 +81,16 @@ export function BottomSheetDemo() {
         primary={{ label: "保存", onPress: close, disabled: name.trim() === "" }}
       >
         <TextField label="名称" sunken value={name} onChangeText={setName} />
+      </BottomSheet>
+      <BottomSheet
+        visible={open === "choose"}
+        title="必须选一个"
+        primary={{ label: "同意并继续", onPress: close }}
+        secondary={{ label: "不同意", onPress: close }}
+      >
+        <Text className="text-ui-md text-ui-text-secondary">
+          没有关闭按钮，点遮罩、下拉都不会收起。
+        </Text>
       </BottomSheet>
     </>
   );
