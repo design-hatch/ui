@@ -73,7 +73,11 @@ export function FlatList<Item>({
   className,
   ...props
 }: FlatListProps<Item>) {
-  const groups = useMemo(() => sections ?? [{ data }], [sections, data]);
+  // 有一组就不算空，哪怕组里没有条目。一条都没有时不传组，ListEmptyComponent 才会显示
+  const groups = useMemo(() => {
+    const all = sections ?? [{ data }];
+    return all.some((group) => group.data.length > 0) ? all : [];
+  }, [sections, data]);
   const Separator = useCallback(() => <Divider inset={divider} />, [divider]);
   const layouts = useMemo(
     () => (itemHeight === undefined ? undefined : measure(groups, itemHeight)),
