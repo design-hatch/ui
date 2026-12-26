@@ -178,16 +178,23 @@ pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOM
 
 ## 装进项目
 
-1. 项目里要有 NativeWind 5 和 `react-native-svg`。带动画、手势的组件还要用到 `react-native-reanimated`、`react-native-worklets`、`react-native-gesture-handler`、`react-native-safe-area-context` 和 `expo-haptics`；应用最外层套上 `GestureHandlerRootView` 和 `SafeAreaProvider`，用轻提示的话，在它们里面的最后放一个 `<Toaster />`。再在 `components.json` 里登记清单地址：
+1. 项目里要有 NativeWind 5 和 `react-native-svg`。带动画、手势的组件还要用到 `react-native-reanimated`、`react-native-worklets`、`react-native-gesture-handler`、`react-native-safe-area-context` 和 `expo-haptics`；应用最外层套上 `GestureHandlerRootView` 和 `SafeAreaProvider`，用轻提示的话，在它们里面的最后放一个 `<Toaster />`。再在项目根目录建 `components.json`，已经有的只加 `registries`。不要运行 `shadcn init`，它不认 NativeWind 分开写的 `@import`，会报错：
 
    ```json
-   "registries": {
-     "@ui-mobile": {
-       "url": "https://raw.githubusercontent.com/design-hatch/ui/main/r/mobile/{name}.json",
-       "headers": { "Authorization": "Bearer ${UI_REGISTRY_TOKEN}" }
+   {
+     "style": "new-york",
+     "tailwind": { "css": "src/global.css", "baseColor": "neutral" },
+     "aliases": { "components": "@/components", "utils": "@/lib/utils" },
+     "registries": {
+       "@ui-mobile": {
+         "url": "https://raw.githubusercontent.com/design-hatch/ui/main/r/mobile/{name}.json",
+         "headers": { "Authorization": "Bearer ${UI_REGISTRY_TOKEN}" }
+       }
      }
    }
    ```
+
+   `css` 换成项目自己的全局 CSS。`@/` 要在 `tsconfig.json` 的 `paths` 里有对应，例如 `"@/*": ["./src/*"]`，组件就装到 `src/components/ui/`。
 
 2. 安装，依赖的部件会自动带上。令牌只放在环境变量里，不写进文件：
 
@@ -215,6 +222,27 @@ pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOM
    }
    ```
 
-装好的源码归项目所有。以后要更新，加 `--overwrite` 重新安装，再用 git 核对差异；`text.tsx`、`brand-logo.tsx` 这类改过的文件会被覆盖，要还原回来。
+### 更新
 
-没推送的改动想先试装：在本仓库运行 `pnpm serve:registry`，把项目里的清单地址临时换成 `http://localhost:4873/r/mobile/{name}.json`。
+装好的源码归项目所有，可以随便改。更新要加 `--overwrite` 重新安装，它会连依赖的部件一起覆盖：只更新 `dialog`，改过的 `text.tsx`、`button.tsx` 也会还原成原版，没提交过的改动找不回来。所以留一个只放原版的分支，新旧两边由 git 合并。
+
+装好、还没改任何东西时，先提交一次，再留下这个分支。已经改过的项目，从当初安装的那次提交拉出来：
+
+```bash
+git branch ui-vendor
+```
+
+以后更新，或者再装别的组件，都先提交手上的改动，再在这个分支上装：
+
+```bash
+git switch ui-vendor
+UI_REGISTRY_TOKEN=$(gh auth token) npx shadcn@4.24.1 add @ui-mobile/dialog --overwrite
+git add -A && git commit -m "更新组件库"
+git switch main && git merge ui-vendor
+```
+
+两边改了同一处，git 会报冲突，不会悄悄丢掉。
+
+### 试装没推送的改动
+
+在本仓库运行 `pnpm serve:registry`，把项目里的清单地址临时换成 `http://localhost:4873/r/mobile/{name}.json`。
