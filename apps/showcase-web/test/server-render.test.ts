@@ -38,6 +38,13 @@ test("放在最外层的轻提示在服务端什么都不输出，也不报错",
   assert.equal(html, "");
 });
 
+test("横幅的说明里能放列表", async () => {
+  const { Banner } = await vite.ssrLoadModule("@/components/ui/banner");
+  const list = createElement("ul", null, createElement("li", null, "手机号"));
+  const html = renderToString(createElement(Banner, { title: "有 1 处要改", description: list }));
+  assert.match(html, /<div[^>]*><ul>/);
+});
+
 test("首页在服务端输出的 HTML 里有菜单的链接、收起的答案和正文", async () => {
   const html = await render("/src/layouts/home.tsx", (exports) => exports.Home);
   for (const text of ["文档协作", "远程办公", "新功能：自动整理会议记录"])

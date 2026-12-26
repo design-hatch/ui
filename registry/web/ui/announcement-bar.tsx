@@ -2,7 +2,8 @@
 
 import { Collapsible } from "@base-ui/react/collapsible";
 import { ArrowRight, X } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
+import { useFocusReturn } from "@/components/ui/focus-return";
 import { cx, focusRing } from "@/components/ui/lib";
 import { NavLink } from "@/components/ui/nav-link";
 import { dismissMotion } from "@/components/ui/transitions";
@@ -46,9 +47,13 @@ export function AnnouncementBar({
   onClose,
 }: AnnouncementBarProps) {
   const [open, setOpen] = useState(true);
+  const box = useRef<HTMLDivElement>(null);
+  const focus = useFocusReturn(box, open);
   const look = TONES[tone];
   return (
     <Collapsible.Root
+      ref={box}
+      {...focus}
       open={open}
       onOpenChange={setOpen}
       // 关掉以后去掉名字，读屏不会再念到一个空的“公告”

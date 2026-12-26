@@ -2,7 +2,8 @@
 
 import { Collapsible } from "@base-ui/react/collapsible";
 import { X } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
+import { useFocusReturn } from "@/components/ui/focus-return";
 import { IconButton } from "@/components/ui/icon-button";
 import { cx } from "@/components/ui/lib";
 import { Link } from "@/components/ui/link";
@@ -18,9 +19,9 @@ const TONES: Record<StatusTone, string> = {
 
 export type BannerProps = {
   tone?: StatusTone;
-  /** 说发生了什么 */
-  title: ReactNode;
-  /** 写怎么办 */
+  /** 说发生了什么。关掉以后 tone 或 title 变了，会当成新的一条重新出现 */
+  title: string;
+  /** 写怎么办。能放列表 */
   description?: ReactNode;
   /** 去哪里处理。跳到出错的输入框写它的 id，例如 #phone，焦点会跟着过去 */
   link?: { label: string; href: string };
@@ -42,12 +43,18 @@ export function Banner({
   onClose,
   className,
 }: BannerProps) {
-  const [open, setOpen] = useState(true);
+  const content = `${tone} ${title}`;
+  const [shown, setShown] = useState({ content, open: true });
+  if (shown.content !== content) setShown({ content, open: true });
+  const { open } = shown;
+  const box = useRef<HTMLDivElement>(null);
+  const focus = useFocusReturn(box, open);
   const urgent = tone === "error" || tone === "warning";
   return (
     <Collapsible.Root
+      ref={box}
+      {...focus}
       open={open}
-      onOpenChange={setOpen}
       // 关掉以后去掉，读屏不会再念到一个空的提示
       role={open ? (urgent ? "alert" : "status") : undefined}
     >
@@ -66,7 +73,9 @@ export function Banner({
           <div className="flex min-w-0 flex-1 flex-col items-start gap-3 ui-tablet:flex-row ui-tablet:items-center">
             <div className="flex w-full min-w-0 flex-1 flex-col gap-1 wrap-anywhere">
               <p className="text-ui-lg font-semibold text-ui-text-primary">{title}</p>
-              {description && <p className="text-ui-md text-ui-text-secondary">{description}</p>}
+              {description && (
+                <div className="text-ui-md text-ui-text-secondary">{description}</div>
+              )}
             </div>
             {link && (
               <Link variant="arrow" href={link.href} className="shrink-0">
@@ -81,7 +90,7 @@ export function Banner({
               tooltip={false}
               size="sm"
               onClick={() => {
-                setOpen(false);
+                setShown({ content, open: false });
                 onClose?.();
               }}
               className="ui-tablet:self-center"
