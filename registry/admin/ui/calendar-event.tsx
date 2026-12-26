@@ -80,7 +80,7 @@ export function CalendarEvent({
             className={cx(
               "flex min-w-0 flex-1 flex-col gap-0.5 p-2 text-ui-xs text-ui-text-secondary",
               // 放不下三行，去掉地点；放不下两行，标题和时间排成一行，半小时的会也看得清
-              "[@container(max-height:74px)]:py-1",
+              "[@container(max-height:55px)]:py-1",
               "[@container(max-height:46px)]:flex-row [@container(max-height:46px)]:items-center [@container(max-height:46px)]:gap-1.5 [@container(max-height:46px)]:py-0",
             )}
           >

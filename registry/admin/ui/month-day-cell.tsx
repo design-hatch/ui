@@ -1,6 +1,7 @@
 "use client";
 
 import { Children, isValidElement, type ReactNode } from "react";
+import { stretched } from "@/components/ui/action-target";
 import { cx, focusInner, layer, layerHover } from "@/components/ui/lib";
 
 export type MonthDayCellProps = {
@@ -13,6 +14,8 @@ export type MonthDayCellProps = {
   maxLines?: number;
   /** 点了“还有 N 项”：打开这一天的全部日程 */
   onMore?: () => void;
+  /** 点了日期或者空着的地方：在这一天新建。不传就只能看 */
+  onAdd?: () => void;
   /** 这一天的全部日程，直接写一组 CalendarEvent，不要再包一层 */
   children?: ReactNode;
   /** 只用来排布 */
@@ -29,6 +32,7 @@ export function MonthDayCell({
   outside = false,
   maxLines = 3,
   onMore,
+  onAdd,
   children,
   className,
 }: MonthDayCellProps) {
@@ -36,6 +40,14 @@ export function MonthDayCell({
   const shown = events.length > maxLines ? events.slice(0, maxLines - 1) : events;
   const hidden = events.length - shown.length;
   const day = `${date.getMonth() + 1}月${date.getDate()}日`;
+  const circle = cx(
+    "flex size-6 shrink-0 items-center justify-center rounded-ui-full font-ui-number text-ui-sm",
+    today
+      ? "bg-ui-brand-solid font-semibold text-ui-brand-on-solid"
+      : outside
+        ? "text-ui-text-tertiary"
+        : "text-ui-text-primary",
+  );
   return (
     <div
       role="cell"
@@ -46,24 +58,34 @@ export function MonthDayCell({
         className,
       )}
     >
-      <span
-        aria-hidden
-        className={cx(
-          "flex size-6 shrink-0 items-center justify-center rounded-ui-full font-ui-number text-ui-sm",
-          today
-            ? "bg-ui-brand-solid font-semibold text-ui-brand-on-solid"
-            : outside
-              ? "text-ui-text-tertiary"
-              : "text-ui-text-primary",
-        )}
-      >
-        {date.getDate()}
-      </span>
+      {onAdd ? (
+        <button
+          type="button"
+          aria-label={`在${day}新建`}
+          onClick={() => onAdd()}
+          className={cx(
+            circle,
+            "transition-colors duration-ui-fast",
+            today
+              ? "hover:bg-ui-brand-solid-hover active:bg-ui-brand-solid-pressed"
+              : "hover:bg-ui-bg-hover active:bg-ui-bg-pressed",
+            stretched,
+            "focus-visible:after:-outline-offset-2",
+          )}
+        >
+          {date.getDate()}
+        </button>
+      ) : (
+        <span aria-hidden className={circle}>
+          {date.getDate()}
+        </span>
+      )}
       <span className="sr-only">
         {day}，{events.length > 0 ? `${events.length} 项日程` : "没有日程"}
       </span>
       {events.length > 0 && (
-        <ul className="flex min-w-0 flex-col gap-0.5">
+        // 浮在能点的日期上面
+        <ul className="relative flex min-w-0 flex-col gap-0.5">
           {shown.map((event, index) => (
             <li key={isValidElement(event) ? event.key : index} className="min-w-0">
               {event}
