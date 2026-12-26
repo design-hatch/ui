@@ -7,7 +7,7 @@ import { PressLayer } from "@/components/ui/press-layer";
 import { useRowActions } from "@/components/ui/row-actions";
 import { Text } from "@/components/ui/text";
 
-/** 分割线从文字开始：前面没有东西用 inset，图标用 inset-icon，头像和小图用 inset-avatar */
+/** 分割线从文字开始：前面没有东西用 inset，图标用 inset-icon，头像、小图和支付方式标志用 inset-avatar */
 export type DividerInset = "full" | "inset" | "inset-icon" | "inset-avatar" | "inset-image";
 
 const INSETS: Record<DividerInset, string> = {
@@ -76,11 +76,18 @@ export function ListGroup({
 }
 
 type Leading =
-  | { icon?: IconComponent; avatar?: undefined; image?: undefined }
+  | { icon?: IconComponent; avatar?: undefined; image?: undefined; leading?: undefined }
   /** 头像里的一个字；读屏不念它 */
-  | { avatar: string; icon?: undefined; image?: undefined }
+  | { avatar: string; icon?: undefined; image?: undefined; leading?: undefined }
   /** 图片；传 null 显示占位 */
-  | { image: ImageSourcePropType | null; icon?: undefined; avatar?: undefined };
+  | {
+      image: ImageSourcePropType | null;
+      icon?: undefined;
+      avatar?: undefined;
+      leading?: undefined;
+    }
+  /** 替换头像，例如放支付方式标志。和头像一样占 40 宽，居中；禁用时不会变淡 */
+  | { leading: ReactNode; icon?: undefined; avatar?: undefined; image?: undefined };
 
 export type ListItemProps = Leading & {
   title: string;
@@ -102,6 +109,7 @@ export function ListItem({
   icon: LeadingIcon,
   avatar,
   image,
+  leading,
   title,
   description,
   value,
@@ -170,6 +178,7 @@ export function ListItem({
           )}
         </View>
       )}
+      {leading !== undefined && <View className="w-10 items-center">{leading}</View>}
       <View className="flex-1 gap-0.5">
         <Text
           numberOfLines={1}

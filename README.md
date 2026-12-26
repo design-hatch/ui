@@ -33,6 +33,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 | 悬浮按钮 Fab                                        | `fab.tsx`                    | 完成 |
 | 第三方登录按钮 SocialLoginButton                    | `social-login-button.tsx`    | 完成 |
 | 第三方标志 SocialLogo                               | `social-logo.tsx`            | 完成 |
+| 支付方式标志 PaymentLogo                            | `payment-logo.tsx`           | 完成 |
 | 链接 Link                                           | `link.tsx`                   | 完成 |
 | 文本框 TextField                                    | `text-field.tsx`             | 完成 |
 | 多行文本 TextArea                                   | `text-area.tsx`              | 完成 |
@@ -114,6 +115,8 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 
 “第三方标志 SocialLogo”只带微信：`WechatLogo` 可以传给第三方登录按钮的 `logo`，也可以传给列表项的 `icon`。设计稿里的 Apple 标志不做：Apple 的素材协议只许用来画界面稿，不许放进软件，见 workspace 的 `foundations/logos/apple/license.rtf`；Apple 登录用系统提供的按钮，Expo 项目用 `expo-apple-authentication`，写法见展示应用的第三方登录按钮示例。其他平台由项目按官方文件做好传进来，几个项目都要用时，先在 workspace 登记官方文件和规则，再加到这里。
 
+“支付方式标志 PaymentLogo”带微信支付、支付宝、银联、云闪付，传给列表项的 `leading`，分割线用 `inset-avatar`，只放项目已经接通的几种。设计稿里的 Apple Pay 不做，Apple 的素材不放进这里：项目接通以后，从 [Apple Pay 营销指南](https://developer.apple.com/apple-pay/marketing/)下载官方标志，按宽 40 传给 `leading`。银联写明标识未经许可不得使用，取用前自己确认。支付宝的标志带渐变，云闪付官方只有 PNG，都画不成矢量，安装清单又只能装文本，所以把官方的图缩到显示大小的 4 倍，写成 base64 放在 `payment-logo-images.ts`。
+
 选图、选文件、裁图、相机和扫码识别、地图、定位、系统权限都由项目负责，组件只管界面，不带这些原生依赖。
 
 Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写的是 `GESTURE_THRESHOLD_ACTIVATE`，`expo-haptics` 没有这一种，用了相近的 `GESTURE_START`。
@@ -121,7 +124,7 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 ## 约定
 
 - 组件、变体和状态的英文名与设计稿一致。
-- 颜色、圆角、字号、影子只用主题里的类名，不写死数值。只有第三方标志例外，颜色照官方文件写死，在 `registry.ts` 里标上 `officialColors`。类名都带 `ui-` 前缀，例如 `color-brand-solid` 对应 `bg-ui-brand-solid`、`radius-xl` 对应 `rounded-ui-xl`，这样装进已有项目时不会和它的主题重名。间距和字重直接用 Tailwind 自带的，数值相同。
+- 颜色、圆角、字号、影子只用主题里的类名，不写死数值。只有第三方标志和支付方式标志例外，颜色照官方文件写死，在 `registry.ts` 里标上 `officialColors`。类名都带 `ui-` 前缀，例如 `color-brand-solid` 对应 `bg-ui-brand-solid`、`radius-xl` 对应 `rounded-ui-xl`，这样装进已有项目时不会和它的主题重名。间距和字重直接用 Tailwind 自带的，数值相同。
 - 不能写类名的地方（SVG、占位文字）用 `useColor("brand-text")` 取色。
 - `Svg` 的宽高写整数：它会去掉小数，带 `viewBox` 时里面的图会跟着缩小。算出来有小数就用 `Math.ceil` 往上取整。
 - 字号固定，不跟随系统的字号设置：文字和输入框都从 `text.tsx` 引入，在那里统一关掉缩放。

@@ -30,6 +30,11 @@ export default {
       categories: ["基础"],
       officialColors: true,
     },
+    "payment-logo": {
+      title: "支付方式标志 PaymentLogo",
+      categories: ["基础"],
+      officialColors: true,
+    },
     link: { title: "链接 Link", categories: ["基础"] },
     "text-field": { title: "文本框 TextField", categories: ["表单"] },
     "text-area": { title: "多行文本 TextArea", categories: ["表单"] },
