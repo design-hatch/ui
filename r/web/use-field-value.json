@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-field-value",
+  "type": "registry:ui",
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/use-field-value.ts",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { type RefObject, useCallback, useEffect, useState } from \"react\";\n\n/**\n * 能受控，也能不受控。不受控时，所在的表单重置后回到最初的值，和原生的输入框一样：\n * 除了重置按钮，React 在 <form action={…}> 提交成功后也会重置表单\n */\nexport function useFieldValue<Value>(\n  controlled: Value | undefined,\n  initial: Value,\n  /** 表单里的任意一个元素 */\n  element: RefObject<Element | null>,\n) {\n  // 包一层对象，重置时总会重新渲染一次\n  const [own, setOwn] = useState({ value: initial });\n  // 只认第一次的\n  const [first] = useState(initial);\n  useEffect(() => {\n    const reset = (event: Event) => {\n      if (event.defaultPrevented || !element.current) return;\n      if (!(event.target as Element).contains(element.current)) return;\n      // 这时浏览器还没动里面的控件，等它重置完再盖上我们的值，不然系统选择器会停在第一项\n      setTimeout(() => setOwn({ value: first }));\n    };\n    document.addEventListener(\"reset\", reset);\n    return () => document.removeEventListener(\"reset\", reset);\n  }, [element, first]);\n  const setValue = useCallback((value: Value) => setOwn({ value }), []);\n  return [controlled === undefined ? own.value : controlled, setValue] as const;\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

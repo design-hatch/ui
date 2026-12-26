@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "field-box",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@ui-web/lib"
+  ],
+  "files": [
+    {
+      "path": "ui/field-box.ts",
+      "type": "registry:ui",
+      "content": "import { cx, layer } from \"@/components/ui/lib\";\n\n/** 放在哪种底上：page 是页面底色，panel 是白色面板、卡片和对话框 */\nexport type Surface = \"page\" | \"panel\";\n\n/** 聚焦时描边加粗。输入框点进去就有，按钮只在用键盘时有 */\nconst FOCUS = {\n  /** 外框里面有一个输入框 */\n  inside:\n    \"has-[:is(input,textarea):focus]:inset-ring-2 has-[:is(input,textarea):focus]:inset-ring-ui-border-focus\",\n  /** 外框自己就是输入框 */\n  self: \"outline-none focus:inset-ring-2 focus:inset-ring-ui-border-focus\",\n  /** 外框是一个按钮，点开一个面板 */\n  trigger:\n    \"outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-ui-border-focus data-popup-open:inset-ring-2 data-popup-open:inset-ring-ui-border-focus\",\n} as const;\n\n/** 白色面板上，平时是凹陷色，聚焦时变白 */\nconst FOCUS_WHITE = {\n  inside:\n    \"has-[:is(input,textarea):focus]:bg-ui-bg-surface has-[:is(input,textarea):focus]:after:bg-transparent\",\n  self: \"focus:bg-ui-bg-surface\",\n  trigger:\n    \"focus-visible:bg-ui-bg-surface focus-visible:after:bg-transparent data-popup-open:bg-ui-bg-surface data-popup-open:after:bg-transparent\",\n} as const;\n\ntype FieldLook = {\n  on?: Surface;\n  error?: boolean;\n  disabled?: boolean;\n  readOnly?: boolean;\n  /** 下拉选择还没有选，字用占位文字的颜色 */\n  empty?: boolean;\n  focus?: keyof typeof FOCUS;\n};\n\n/** 输入框、选择框共用的外框：底色、描边和影子。圆角、高度和留白由各组件给。描边用 inset-ring，不占位置 */\nexport function fieldBox({\n  on = \"page\",\n  error = false,\n  disabled = false,\n  readOnly = false,\n  empty = false,\n  focus = \"inside\",\n}: FieldLook) {\n  if (disabled) return \"relative bg-ui-bg-disabled text-ui-text-disabled\";\n  const page = on === \"page\";\n  return cx(\n    \"transition-[background-color,box-shadow] duration-ui-fast\",\n    // 占位文字：白色面板上的底色深一点，字也跟着深一点\n    !empty ? \"text-ui-text-primary\" : page ? \"text-ui-text-tertiary\" : \"text-ui-text-secondary\",\n    readOnly\n      ? cx(\"relative\", page ? \"bg-ui-bg-sunken\" : \"inset-ring inset-ring-ui-border-default\")\n      : page\n        ? cx(\n            \"relative bg-ui-bg-surface shadow-ui-sm\",\n            !error && \"hover:inset-ring hover:inset-ring-ui-border-default\",\n          )\n        : cx(\"bg-ui-bg-sunken\", layer, \"hover:after:bg-ui-bg-hover\", FOCUS_WHITE[focus]),\n    error && \"inset-ring-[1.5px] inset-ring-ui-error-text\",\n    FOCUS[focus],\n  );\n}\n\n/**\n * 外框里的输入框。字号不能小于 16，不然 iPhone 点进去会把整个页面放大。\n * 浏览器自动填充时会给输入框铺一块底色，和外框对不上，把它裁到只剩文字的形状\n */\nexport const fieldInput = (on: Surface = \"page\") =>\n  cx(\n    \"min-w-0 flex-1 appearance-none bg-transparent text-ui-lg text-ellipsis caret-ui-border-focus outline-none\",\n    \"autofill:bg-clip-text autofill:[-webkit-text-fill-color:var(--color-ui-text-primary)]\",\n    on === \"page\" ? \"placeholder:text-ui-text-tertiary\" : \"placeholder:text-ui-text-secondary\",\n    \"disabled:placeholder:text-ui-text-disabled\",\n  );\n\n/** 外框里的图标 */\nexport const fieldIcon = (disabled = false) =>\n  disabled ? \"text-ui-text-disabled\" : \"text-ui-text-secondary\";\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "subscribe-field",
+  "type": "registry:ui",
+  "title": "订阅框 SubscribeField",
+  "categories": [
+    "表单"
+  ],
+  "dependencies": [
+    "@base-ui/react@^1.10.0"
+  ],
+  "registryDependencies": [
+    "@ui-web/button",
+    "@ui-web/field",
+    "@ui-web/field-box",
+    "@ui-web/lib",
+    "@ui-web/status-icon"
+  ],
+  "files": [
+    {
+      "path": "ui/subscribe-field.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { Input } from \"@base-ui/react/input\";\nimport { type ComponentProps, type ReactNode, useEffect, useRef } from \"react\";\nimport { Button } from \"@/components/ui/button\";\nimport { Field, type FieldTexts } from \"@/components/ui/field\";\nimport { fieldBox, fieldInput } from \"@/components/ui/field-box\";\nimport { cx } from \"@/components/ui/lib\";\nimport { StatusIcon } from \"@/components/ui/status-icon\";\n\ntype FormProps = Pick<ComponentProps<\"form\">, \"action\" | \"method\" | \"onSubmit\" | \"noValidate\">;\n\nexport type SubscribeFieldProps = Omit<\n  ComponentProps<typeof Input>,\n  keyof FieldTexts | keyof FormProps | \"type\" | \"size\" | \"style\" | \"render\"\n> &\n  Omit<FieldTexts, \"label\"> &\n  FormProps & {\n    submitLabel?: string;\n    /** 提交中：按钮转圈，不能再点，也不能再改 */\n    loading?: boolean;\n    /** 成功后的结果，写了就原地换掉输入框，例如“订阅成功，下一期会发到你的邮箱” */\n    success?: ReactNode;\n  };\n\n/**\n * 订阅框 SubscribeField：只收一个邮箱，自己就是一个 <form>，不要再放进别的表单里。\n * action、onSubmit 照原生的 <form> 传，其他的传给输入框，邮箱的字段名默认是 email。\n * 没填、少了 @ 由浏览器提示；要自己检查就传 noValidate，把错误写在 error 里。action 传函数时，\n * React 跑完会清空输入框，出错时要用 value 或 defaultValue 把填过的邮箱放回去\n */\nexport function SubscribeField({\n  description,\n  error,\n  on = \"page\",\n  submitLabel = \"订阅\",\n  loading = false,\n  success,\n  action,\n  method,\n  onSubmit,\n  noValidate,\n  placeholder = \"你的邮箱\",\n  disabled,\n  readOnly,\n  className,\n  ...rest\n}: SubscribeFieldProps) {\n  const result = useRef<HTMLDivElement>(null);\n  const done = Boolean(success);\n  const wasDone = useRef(done);\n  useEffect(() => {\n    // 刚才点的按钮没了，把焦点放到结果上，不然键盘会回到页面开头；访客已经去了别处就不动\n    if (done && !wasDone.current && document.activeElement === document.body)\n      result.current?.focus({ preventScroll: true });\n    wasDone.current = done;\n  }, [done]);\n\n  const submit = (place: string) => (\n    <Button type=\"submit\" loading={loading} disabled={disabled} className={place}>\n      {submitLabel}\n    </Button>\n  );\n  return (\n    <form\n      action={action}\n      method={method}\n      noValidate={noValidate}\n      onSubmit={(event) => {\n        // 提交中按回车也不会再交一次\n        if (loading) event.preventDefault();\n        else onSubmit?.(event);\n      }}\n      className={cx(\"@container w-full min-w-0\", className)}\n    >\n      {done ? (\n        <>\n          <div\n            ref={result}\n            role=\"status\"\n            tabIndex={-1}\n            className=\"flex min-h-14 items-center gap-2 rounded-ui-full bg-ui-success-muted px-5 py-2 text-ui-md font-medium text-ui-success-text outline-none\"\n          >\n            <StatusIcon tone=\"success\" />\n            <span className=\"min-w-0 wrap-anywhere\">{success}</span>\n          </div>\n          {description && (\n            <p className=\"mt-2 text-ui-sm wrap-anywhere text-ui-text-secondary\">{description}</p>\n          )}\n        </>\n      ) : (\n        <Field\n          label={placeholder}\n          labelHidden\n          description={description}\n          error={error}\n          disabled={disabled}\n          gap={8}\n        >\n          <div\n            className={cx(\n              \"flex h-14 items-center rounded-ui-full\",\n              fieldBox({ on, error: Boolean(error), disabled, readOnly }),\n            )}\n          >\n            <Input\n              name=\"email\"\n              autoComplete=\"email\"\n              required\n              {...rest}\n              type=\"email\"\n              placeholder={placeholder}\n              disabled={disabled}\n              readOnly={readOnly || loading}\n              className={cx(\"h-full rounded-[inherit] pr-2 pl-5\", fieldInput(on))}\n            />\n            {submit(\"mr-1 @max-[17.5rem]:hidden\")}\n          </div>\n          {/* 窄得放不下时，按钮换到下一行 */}\n          {submit(\"mt-2 @min-[17.5rem]:hidden\")}\n        </Field>\n      )}\n    </form>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}
