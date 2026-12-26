@@ -51,7 +51,8 @@ export function AnnouncementBar({
     <Collapsible.Root
       open={open}
       onOpenChange={setOpen}
-      render={<section aria-label="公告" className={look.bar} />}
+      // 关掉以后去掉名字，读屏不会再念到一个空的“公告”
+      render={<section aria-label={open ? "公告" : undefined} className={look.bar} />}
     >
       <Collapsible.Panel className={dismissMotion}>
         <div className="flex min-h-11 items-center gap-3 px-4 py-3 ui-tablet:px-6 ui-tablet:py-1.5">
