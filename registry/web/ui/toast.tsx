@@ -1,6 +1,7 @@
 "use client";
 
 import { Toast as BaseToast } from "@base-ui/react/toast";
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { cx, focusRing } from "@/components/ui/lib";
 import { Spinner } from "@/components/ui/spinner";
@@ -8,6 +9,22 @@ import { StatusIcon } from "@/components/ui/status-icon";
 import { toastMotion } from "@/components/ui/transitions";
 
 const manager = BaseToast.createToastManager<ToastData>();
+
+/** 有几个 <Toaster /> 在接收 */
+let receivers = 0;
+/** 还没发出去的，按先后排着。只在浏览器里存：服务端的变量是所有访客共用的 */
+const waiting: (() => void)[] = [];
+
+function flush() {
+  if (receivers > 0) for (const run of waiting.splice(0)) run();
+}
+
+/** 稍等一下再发：提交成功时一般先提示、接着关对话框，等它关了再出现，位置和方向才对。还没有 <Toaster /> 就一直存着 */
+function send(run: () => void) {
+  if (typeof window === "undefined") return;
+  waiting.push(run);
+  setTimeout(flush);
+}
 
 type ToastTone = "neutral" | "success" | "error" | "loading";
 
@@ -29,19 +46,19 @@ const content = (tone: ToastTone, title: string, { action }: ToastOptions = {}) 
   type: tone,
   title,
   timeout: action && tone !== "loading" ? STAY_WITH_ACTION : STAY[tone],
-  // 失败的马上念，其他的等读屏念完手上的
-  priority: tone === "error" ? ("high" as const) : ("low" as const),
+  // 失败的马上念，其他的等读屏念完手上的。带操作的不能用 high：整条会对读屏藏起来，摸不到按钮
+  priority: tone === "error" && !action ? ("high" as const) : ("low" as const),
   // 每次都写，换成结果时原来的操作才会去掉
   data: { action },
 });
 
 const show = (tone: ToastTone) => (title: string, options?: ToastOptions) => {
-  manager.add(content(tone, title, options));
+  send(() => manager.add(content(tone, title, options)));
 };
 
 /**
  * 轻提示 Toast：告诉用户操作的结果，几秒后自动消失。在任何地方调用，不用在组件里，但只能在浏览器里调用。
- * 项目最外层要放一个 <Toaster />。出错而且需要处理的，用横幅或对话框，不用它
+ * 项目最外层要放一个 <Toaster />，页面一打开就调用的会等它准备好再出现。出错而且需要处理的，用横幅或对话框，不用它
  */
 export const toast = {
   /** 只有文字，例如“链接已复制” */
@@ -50,29 +67,66 @@ export const toast = {
   error: show("error"),
   /** 一直留着，直到用返回的函数换成结果，或者关掉 */
   loading(title: string, options?: ToastOptions) {
-    const id = manager.add(content("loading", title, options));
+    let id = "";
+    send(() => {
+      id = manager.add(content("loading", title, options));
+    });
     const settle = (tone: ToastTone) => (text: string, next?: ToastOptions) =>
-      manager.update(id, content(tone, text, next));
+      send(() => manager.update(id, content(tone, text, next)));
     return {
       success: settle("success"),
       error: settle("error"),
-      close: () => manager.close(id),
+      close: () => send(() => manager.close(id)),
     };
   },
 };
 
+/** 手机上有对话框打开时。data-dialog 写在 dialog.tsx 里 */
+const UNDER_DIALOG =
+  "max-ui-tablet:in-[body:has([data-dialog][data-open])]:top-[max(1rem,env(safe-area-inset-top))] max-ui-tablet:in-[body:has([data-dialog][data-open])]:bottom-auto max-ui-tablet:in-[body:has([data-dialog][data-open])]:flex-col max-ui-tablet:in-[body:has([data-dialog][data-open])]:[--ui-toast-from:-0.5rem]";
+
 /**
  * 放在项目最外层，只放一个，要在路由和 LinkProvider 里面，操作里的链接才能用。
- * 桌面出现在顶部导航下面，手机出现在底部操作栏上面，最多同时 3 条。
- * 鼠标停在上面、键盘停到里面时不会消失；按 F6 能从页面任何地方过去，再按一次回来
+ * 桌面出现在顶部导航下面；手机出现在底部操作栏上面，有对话框时换到顶部，不挡它的按钮。最多同时 3 条。
+ * 鼠标停在上面、键盘停到里面时不会消失；按 F6 能从页面任何地方过去，再按一次回来，按 Esc 关掉
  */
 export function Toaster() {
+  useEffect(() => {
+    receivers += 1;
+    flush();
+    return () => {
+      receivers -= 1;
+    };
+  }, []);
+
+  const touch = useRef(false);
+  /** 触摸后浏览器会补一次鼠标移入，却没有移出，照鼠标悬停处理就一直不消失 */
+  const ignoreTouch = (event: { preventBaseUIHandler: () => void }) => {
+    if (touch.current) event.preventBaseUIHandler();
+  };
+
   return (
     <BaseToast.Provider toastManager={manager} limit={3}>
       <BaseToast.Portal>
         <BaseToast.Viewport
           aria-label="提示"
-          className="pointer-events-none fixed inset-x-0 bottom-26 z-60 flex flex-col-reverse items-center gap-2 px-4 outline-none ui-tablet:top-22 ui-tablet:bottom-auto ui-tablet:flex-col"
+          onPointerEnter={(event) => {
+            touch.current = event.pointerType === "touch";
+          }}
+          onMouseEnter={ignoreTouch}
+          onMouseMove={ignoreTouch}
+          onKeyDown={(event) => {
+            if (event.key !== "Escape") return;
+            // 只关轻提示，不让下面的对话框也跟着关。停在某一条上时 Base UI 会关那一条
+            event.stopPropagation();
+            if (event.target === event.currentTarget) manager.close();
+          }}
+          className={cx(
+            "pointer-events-none fixed inset-x-0 z-60 flex items-center gap-2 px-4 outline-none",
+            "bottom-26 flex-col-reverse [--ui-toast-from:0.5rem]",
+            UNDER_DIALOG,
+            "ui-tablet:top-22 ui-tablet:bottom-auto ui-tablet:flex-col ui-tablet:[--ui-toast-from:-0.5rem]",
+          )}
         >
           <Toasts />
         </BaseToast.Viewport>
@@ -116,6 +170,7 @@ function Toasts() {
 const ACTION =
   "-my-1.5 min-h-9! pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-1";
 
+/** 先关掉这一条再执行：焦点先回到原来的地方，执行时再提示、打开对话框，都不会受它影响 */
 function Action({ action, onDone }: { action: ToastAction; onDone: () => void }) {
   if (action.href !== undefined)
     return (
@@ -126,8 +181,8 @@ function Action({ action, onDone }: { action: ToastAction; onDone: () => void })
   return (
     <Button
       onClick={() => {
-        action.onClick();
         onDone();
+        action.onClick();
       }}
       variant="ghost"
       size="md"

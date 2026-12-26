@@ -110,12 +110,11 @@ export const coverMotion = cx(
   closed,
 );
 
-/** 轻提示：手机上从下往上移 8，平板和桌面从上往下移 8 */
+/** 轻提示：在屏幕底部时从下往上移 8，在顶部时从上往下移 8。方向跟着位置，写在 toast.tsx 的 --ui-toast-from */
 export const toastMotion = cx(
   "transition-[opacity,translate] duration-ui-normal ease-ui-enter data-ending-style:duration-ui-fast",
   fade,
   leave,
   closed,
-  "motion-safe:max-ui-tablet:data-starting-style:translate-y-2 motion-safe:max-ui-tablet:data-ending-style:translate-y-2",
-  "motion-safe:ui-tablet:data-starting-style:-translate-y-2 motion-safe:ui-tablet:data-ending-style:-translate-y-2",
+  "motion-safe:data-starting-style:translate-y-(--ui-toast-from) motion-safe:data-ending-style:translate-y-(--ui-toast-from)",
 );
