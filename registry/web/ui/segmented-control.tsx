@@ -2,9 +2,10 @@
 
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { cx, focusInner } from "@/components/ui/lib";
 import { slideMotion } from "@/components/ui/transitions";
+import { useFieldValue } from "@/components/ui/use-field-value";
 import { selectedOf, useSelectedSpot } from "@/components/ui/use-selected-spot";
 
 export type SegmentOption = {
@@ -46,19 +47,26 @@ export function SegmentedControl({
   disabled = false,
   className,
 }: SegmentedControlProps) {
-  const [inner, setInner] = useState(defaultValue);
-  const current = selectedOf(options, value ?? inner);
   const root = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const [chosen, setChosen] = useFieldValue(value, defaultValue, input, (next) => {
+    const kept = selectedOf(options, next);
+    for (const radio of root.current?.querySelectorAll("input") ?? []) {
+      radio.defaultChecked = radio.value === kept;
+    }
+  });
+  const current = selectedOf(options, chosen);
   const spot = useSelectedSpot(root, current);
   const mark = "rounded-ui-full bg-ui-bg-raised shadow-ui-sm";
   return (
     <RadioGroup
       ref={root}
+      inputRef={input}
       aria-label={label}
       name={name}
       value={current}
       onValueChange={(next: string) => {
-        setInner(next);
+        setChosen(next);
         onValueChange?.(next);
       }}
       disabled={disabled}

@@ -32,6 +32,13 @@ export type SelectFieldProps<Value extends string> = FieldTexts & {
 
 const BOX = "h-12 w-full rounded-ui-xl text-left text-ui-lg";
 
+/** 占位那一项的值不能和选项重复：“全部”这类选项的值可能就是空的 */
+function unusedValue(options: readonly SelectOption[]) {
+  let value = "";
+  while (options.some((option) => option.value === value)) value += "-";
+  return value;
+}
+
 /**
  * 下拉选择 SelectField，点开的面板 SelectPanel 也在这里。选项较多，或表单里位置紧张时用。
  * 手机上用系统自带的选择器，其他时候打开面板。可以受控，也可以只写 name 放进 <form>
@@ -65,7 +72,13 @@ export function SelectField<Value extends string>({
   };
   useImperativeHandle(ref, () => ({ focus }), []);
 
-  const [chosen, setChosen] = useFieldValue<Value | null>(value, defaultValue, trigger);
+  const blank = unusedValue(options);
+  const [chosen, setChosen] = useFieldValue<Value | null>(value, defaultValue, trigger, (next) => {
+    const kept = options.some((option) => option.value === next) ? next : blank;
+    for (const option of native.current?.querySelectorAll("option") ?? []) {
+      option.defaultSelected = option.value === kept;
+    }
+  });
   const change = (next: Value | null) => {
     if (next === null) return;
     setChosen(next);
@@ -75,9 +88,6 @@ export function SelectField<Value extends string>({
   const selected = options.find((option) => option.value === chosen);
   const invalid = Boolean(error);
   const empty = !selected;
-  // 占位那一项的值不能和选项重复：“全部”这类选项的值可能就是空的
-  let blank = "";
-  while (options.some((option) => option.value === blank)) blank += "-";
 
   // 脚本接上之前，访客可能已经在系统选择器里选了
   useLayoutEffect(() => {
