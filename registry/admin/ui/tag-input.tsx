@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { fieldBox, focusFieldInput } from "@/components/ui/field-box";
+import { fieldBox, type FieldSize, focusFieldInput } from "@/components/ui/field-box";
 import { useFieldDisabled, useFieldError } from "@/components/ui/form-item-context";
 import { cx, isComposing } from "@/components/ui/lib";
 import { Tag } from "@/components/ui/tag";
@@ -23,6 +23,8 @@ export type TagInputProps = {
   /** 放在表单项里不用传，跟着表单项的错误走。有格式不对的标签时，外框总是红的 */
   error?: boolean;
   disabled?: boolean;
+  /** 只有一行时的高：md 32，lg 40，手机上的表单用 lg */
+  size?: Exclude<FieldSize, "sm">;
   /** 没有放在表单项里时要写 */
   "aria-label"?: string;
   /** 每个标签提交一份 */
@@ -45,6 +47,7 @@ export function TagInput({
   validate,
   error,
   disabled: own,
+  size = "md",
   name,
   className,
   "aria-label": label,
@@ -133,7 +136,8 @@ export function TagInput({
       onMouseDown={focusFieldInput}
       onKeyDown={onTagKeyDown}
       className={cx(
-        "relative flex min-h-8 min-w-0 cursor-text flex-wrap items-center gap-1 p-1 text-ui-md",
+        "relative flex min-w-0 cursor-text flex-wrap items-center gap-1 text-ui-md",
+        size === "lg" ? "min-h-10 p-2" : "min-h-8 p-1",
         fieldBox({ error: invalid, disabled }),
         className,
       )}

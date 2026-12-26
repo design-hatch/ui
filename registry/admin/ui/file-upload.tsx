@@ -190,7 +190,7 @@ function List({
       aria-label={label}
       className={cx(
         "min-w-0 outline-none",
-        columns === 2 ? "grid grid-cols-2 gap-4" : "flex flex-col gap-2",
+        columns === 2 ? "grid gap-2 md:grid-cols-2 md:gap-4" : "flex flex-col gap-2",
         className,
       )}
     >

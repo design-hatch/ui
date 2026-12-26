@@ -2,6 +2,7 @@
 
 import { Select } from "@base-ui/react/select";
 import { useRef, useState } from "react";
+import type { FieldSize } from "@/components/ui/field-box";
 import { useFocusKeep } from "@/components/ui/focus-return";
 import { useFieldDisabled, useFieldError } from "@/components/ui/form-item-context";
 import { PanelFooter } from "@/components/ui/panel-footer";
@@ -18,9 +19,12 @@ export type MultiSelectProps<Value extends string> = {
   onValueChange: (value: Value[]) => void;
   /**
    * 放在工具栏里筛选时传：写在前面，说明筛的是什么，例如“状态”，读屏也念它。
-   * 已选的写成文字，没选时是“全部”。勾选以后点“确定”才生效，按 Esc、点别处就当没改过
+   * 已选的写成文字，没选时是“全部”。勾选以后点“确定”才生效，按 Esc、点别处就当没改过。
+   * 上面已经写着名称时传空的 ""，例如手机的筛选页，别的都一样
    */
   prefix?: string;
+  /** 手机上的表单用 lg（40） */
+  size?: Exclude<FieldSize, "sm">;
   /** 没有选时写什么，默认“请选择”；有 prefix 时默认“全部” */
   placeholder?: string;
   /** 选了以后，框上能一次清除。面板里一直有“清空” */
@@ -50,6 +54,7 @@ export function MultiSelect<Value extends string>({
   value: committed,
   onValueChange,
   prefix,
+  size,
   placeholder = prefix === undefined ? "请选择" : "全部",
   clearable = false,
   error,
@@ -102,10 +107,11 @@ export function MultiSelect<Value extends string>({
         ref={box}
         picked={
           confirms
-            ? summary(namesOf(committed), committed.length) || placeholder
+            ? summary(namesOf(committed), committed.length) || (prefix ? placeholder : null)
             : picked.map((option) => ({ ...option, fixed: option.disabled ?? false }))
         }
         placeholder={placeholder}
+        size={size}
         prefix={prefix}
         open={open}
         disabled={disabled}
@@ -116,7 +122,7 @@ export function MultiSelect<Value extends string>({
           <Select.Trigger
             {...props}
             {...keep}
-            aria-label={label ?? prefix}
+            aria-label={label ?? (prefix || undefined)}
             aria-invalid={invalid || undefined}
           />
         )}

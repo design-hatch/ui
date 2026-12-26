@@ -84,6 +84,15 @@ export function DateFieldDemo() {
       <Row label="对话框里">
         <InDialog />
       </Row>
+      <Row label="手机上的表单里">
+        <DateField
+          size="lg"
+          aria-label="日期"
+          value={day}
+          onValueChange={setDay}
+          className="w-80"
+        />
+      </Row>
       <Row label="错误、禁用">
         <DateField aria-label="日期" error value={null} onValueChange={() => {}} className="w-44" />
         <DateField aria-label="日期" disabled value={day} onValueChange={setDay} className="w-44" />

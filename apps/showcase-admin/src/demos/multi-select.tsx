@@ -81,6 +81,26 @@ export function MultiSelectDemo() {
           className="w-40"
         />
       </Row>
+      <Row label="手机上的表单和筛选页里">
+        <MultiSelect
+          size="lg"
+          aria-label="小组"
+          options={GROUPS}
+          value={groups}
+          onValueChange={setGroups}
+          className="w-80"
+        />
+        <MultiSelect
+          size="lg"
+          prefix=""
+          aria-label="小组"
+          placeholder="全部小组"
+          options={GROUPS}
+          value={filter}
+          onValueChange={setFilter}
+          className="w-80"
+        />
+      </Row>
       <Row label="宽度变化">
         <div className="w-60">
           <Slider aria-label="宽度" min={80} max={480} value={width} onValueChange={setWidth} />

@@ -59,6 +59,27 @@ export function NumberFieldDemo() {
         />
         <span className="text-ui-sm text-ui-text-secondary">1 到 20</span>
       </Row>
+      <Row label="手机上的表单里">
+        <NumberField
+          size="lg"
+          aria-label="数量"
+          value={count}
+          onValueChange={setCount}
+          className="w-40"
+        />
+        <NumberField
+          size="lg"
+          aria-label="金额"
+          type="unit"
+          prefix="¥"
+          unit="元"
+          decimals={2}
+          min={0}
+          value={price}
+          onValueChange={setPrice}
+          className="w-40"
+        />
+      </Row>
       <Row label="错误">
         <NumberField aria-label="数量" error value={12} onValueChange={noop} className="w-40" />
         <NumberField

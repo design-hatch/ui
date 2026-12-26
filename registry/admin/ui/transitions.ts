@@ -58,13 +58,23 @@ export const accordionMotion = cx(
   leave,
 );
 
-/** 抽屉：从右边滑入。打开“减弱动态效果”时改成淡入淡出 */
-export const drawerMotion = cx(
+const slide = cx(
   "transition-[opacity,translate] duration-ui-slow ease-ui-enter data-ending-style:duration-ui-normal",
   leave,
   closed,
-  "motion-safe:data-starting-style:translate-x-full motion-safe:data-ending-style:translate-x-full",
   "motion-reduce:data-starting-style:opacity-0 motion-reduce:data-ending-style:opacity-0",
+);
+
+/** 抽屉：从右边滑入。打开“减弱动态效果”时改成淡入淡出 */
+export const drawerMotion = cx(
+  slide,
+  "motion-safe:data-starting-style:translate-x-full motion-safe:data-ending-style:translate-x-full",
+);
+
+/** 手机上的菜单：和抽屉一样，从左边滑入 */
+export const menuDrawerMotion = cx(
+  slide,
+  "motion-safe:data-starting-style:-translate-x-full motion-safe:data-ending-style:-translate-x-full",
 );
 
 /** 抽屉下面的遮罩，和抽屉一样长 */

@@ -65,14 +65,20 @@ export function ViewBar({
   }, [modified]);
 
   return (
-    <div className={cx("flex min-w-0 flex-1 items-center gap-1", className)}>
+    <div
+      className={cx(
+        // 手机上“保存到视图”放到下一行，不挤掉视图
+        "flex min-w-0 flex-1 items-center gap-1 max-md:flex-wrap",
+        className,
+      )}
+    >
       <ToggleGroup
         ref={list}
         aria-label={label}
         value={[value]}
         // 再点一次当前的视图，不会取消
         onValueChange={([next]) => next !== undefined && onValueChange(next)}
-        className="flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none] motion-safe:scroll-smooth"
+        className="flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none] max-md:flex-1 motion-safe:scroll-smooth"
       >
         {views.map(({ value: own, label: text, count, locked }) => {
           const selected = own === value;
@@ -117,7 +123,7 @@ export function ViewBar({
           onClickCapture={() => {
             acting.current = true;
           }}
-          className="ml-auto flex shrink-0 items-center gap-1 pl-2"
+          className="ml-auto flex shrink-0 items-center gap-1 pl-2 max-md:basis-full max-md:justify-end"
         >
           {onReset && (
             <Button variant="ghost" size="sm" disabled={saving} onClick={onReset}>

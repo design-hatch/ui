@@ -42,7 +42,7 @@ const TEXTS: Record<State, string> = {
   error: "text-ui-error-text",
 };
 
-/** 步骤条 Steps：分步填写和流程进度用，说明走到哪一步 */
+/** 步骤条 Steps：分步填写和流程进度用，说明走到哪一步。手机上横着放不下，只写正在做的那一步叫什么 */
 export function Steps({
   steps,
   current,
@@ -59,15 +59,17 @@ export function Steps({
         const state: State =
           index < current ? "done" : index > current ? "upcoming" : error ? "error" : "current";
         const last = index === steps.length - 1;
+        /** 手机上只剩记号，文字留给读屏 */
+        const away = !vertical && index !== current;
         const line = state === "done" ? "bg-ui-brand-border" : "bg-ui-border-default";
         const name = (
           <>
-            <span className="truncate">{text}</span>
+            <span className={cx("truncate", away && "max-md:sr-only")}>{text}</span>
             <span className="sr-only">，{SPOKEN[state]}</span>
           </>
         );
         const texts = (
-          <div className={cx("min-w-0", vertical && !last && "pb-5")}>
+          <div className={cx("min-w-0", vertical && !last && "pb-5", away && "max-md:-mr-2")}>
             {onSelect && state === "done" ? (
               <button
                 type="button"
@@ -76,6 +78,8 @@ export function Steps({
                   // 点按的范围往左扩到前面的记号
                   "relative flex max-w-full rounded-ui-xs text-left text-ui-md leading-6 transition-colors duration-ui-fast after:absolute after:inset-y-0 after:right-0 hover:text-ui-brand-text",
                   vertical ? "after:-left-9" : "after:-left-8",
+                  // 按钮盖在记号上，焦点描边画在记号外面
+                  away && "max-md:-ml-8 max-md:size-6 max-md:max-w-none max-md:after:left-0",
                   TEXTS[state],
                   focusOuter,
                 )}
@@ -86,7 +90,14 @@ export function Steps({
               <p className={cx("relative truncate text-ui-md leading-6", TEXTS[state])}>{name}</p>
             )}
             {description && (
-              <p className="text-ui-xs font-normal text-ui-text-secondary">{description}</p>
+              <p
+                className={cx(
+                  "text-ui-xs font-normal text-ui-text-secondary",
+                  away && "max-md:sr-only",
+                )}
+              >
+                {description}
+              </p>
             )}
           </div>
         );
@@ -96,7 +107,9 @@ export function Steps({
             aria-current={index === current ? "step" : undefined}
             className={cx(
               "flex min-w-0",
-              vertical ? cx("gap-3", !last && "min-h-19") : cx("gap-2", !last && "flex-1"),
+              vertical
+                ? cx("gap-3", !last && "min-h-19")
+                : cx("gap-2", !last && "flex-1", !away && "max-md:flex-auto"),
             )}
           >
             {vertical ? (

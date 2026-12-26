@@ -4,7 +4,13 @@ import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
 import { ChevronDown, ChevronUp, Minus, Plus } from "lucide-react";
 import { type ReactNode, useRef } from "react";
 import { flushSync } from "react-dom";
-import { fieldAside, fieldBox, fieldInput, focusFieldInput } from "@/components/ui/field-box";
+import {
+  fieldAside,
+  fieldBox,
+  fieldInput,
+  type FieldSize,
+  focusFieldInput,
+} from "@/components/ui/field-box";
 import { useFieldDisabled, useFieldError } from "@/components/ui/form-item-context";
 import { cx, isComposing, layer } from "@/components/ui/lib";
 
@@ -37,12 +43,15 @@ export type NumberFieldProps = {
   | {
       /** stepper 右边带上下箭头 */
       type?: "stepper";
+      /** 手机上的表单用 lg（40） */
+      size?: Exclude<FieldSize, "sm">;
       /** 写在前面的文字，例如“¥” */
       prefix?: ReactNode;
     }
   | {
       /** unit 后面写单位，不带箭头 */
       type: "unit";
+      size?: Exclude<FieldSize, "sm">;
       prefix?: ReactNode;
       /** 例如“元”“%” */
       unit: ReactNode;
@@ -108,6 +117,7 @@ export function NumberField(props: NumberFieldProps) {
     />
   );
   const prefix = "prefix" in props && props.prefix;
+  const size = "size" in props ? props.size : undefined;
   return (
     <BaseNumberField.Root
       value={value}
@@ -155,7 +165,7 @@ export function NumberField(props: NumberFieldProps) {
           onMouseDown={focusFieldInput}
           className={cx(
             "group/number cursor-text",
-            fieldBox({ size: "md", error: invalid, disabled }),
+            fieldBox({ size: size ?? "md", error: invalid, disabled }),
             type === "stepper" && "pr-1",
           )}
         >

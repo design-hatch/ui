@@ -32,7 +32,8 @@ export type DrawerProps = {
 
 /**
  * 抽屉 Drawer：不离开列表就查看或编辑一条数据。打开时焦点进第一个输入框，没有输入框就放在主要按钮上，
- * 关闭后回到打开它的地方。要从抽屉里再打开对话框、二次确认，把它们写在 children 里
+ * 关闭后回到打开它的地方。要从抽屉里再打开对话框、二次确认，把它们写在 children 里。
+ * 手机上占满整屏，底部的按钮 40 高、一样宽
  */
 export function Drawer({
   open,
@@ -56,13 +57,13 @@ export function Drawer({
           initialFocus={initialFocus}
           finalFocus={() => focusAfterClose?.() ?? true}
           className={cx(
-            "fixed inset-y-0 right-0 z-50 flex max-w-full flex-col bg-ui-bg-raised shadow-ui-lg outline-none",
-            size === "md" ? "w-120" : "w-180",
+            "fixed inset-y-0 right-0 z-50 flex max-w-full flex-col bg-ui-bg-raised pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] shadow-ui-lg outline-none max-md:w-full",
+            size === "md" ? "md:w-120" : "md:w-180",
             drawerMotion,
           )}
         >
           <DialogForm busy={busy || !open} onSubmit={onSubmit}>
-            <div className="flex min-h-16 shrink-0 items-center gap-2 border-b border-ui-border-default pr-4 pl-6">
+            <div className="flex min-h-16 shrink-0 items-center gap-2 border-b border-ui-border-default pr-4 pl-6 max-md:min-h-14 max-md:border-b-0 max-md:pr-2 max-md:pl-4">
               <div className="flex min-w-0 flex-1 items-center gap-2">
                 <BaseDialog.Title className="min-w-0 truncate text-ui-xl font-semibold text-ui-text-primary">
                   {title}
@@ -85,19 +86,26 @@ export function Drawer({
               )}
               <BaseDialog.Close
                 disabled={busy}
-                render={<IconButton icon={X} label="关闭" tooltip={false} />}
+                render={
+                  <IconButton
+                    icon={X}
+                    label="关闭"
+                    tooltip={false}
+                    className="max-md:size-10 max-md:[&>svg]:size-5"
+                  />
+                }
               />
             </div>
             <div
               ref={body}
-              className="relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain p-6"
+              className="relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain p-6 max-md:px-4 max-md:pt-2 max-md:pb-4"
             >
               {children}
             </div>
             {footer && (
               <div
                 ref={actions}
-                className="flex min-h-16 shrink-0 items-center justify-end gap-2 border-t border-ui-border-default px-6"
+                className="flex min-h-16 shrink-0 items-center justify-end gap-2 border-t border-ui-border-default px-6 pb-[env(safe-area-inset-bottom)] max-md:min-h-16.25 max-md:gap-3 max-md:px-4 max-md:*:h-10 max-md:*:flex-1"
               >
                 {footer}
               </div>

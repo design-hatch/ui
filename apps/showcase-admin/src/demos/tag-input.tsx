@@ -50,6 +50,16 @@ export function TagInputDemo() {
           <TagInput value={wrong} onValueChange={setWrong} validate={isEmail} />
         </FormItem>
       </Row>
+      <Row label="手机上的表单里">
+        <TagInput
+          size="lg"
+          aria-label="关键词"
+          value={words}
+          onValueChange={setWords}
+          placeholder="输入关键词"
+          className="w-80"
+        />
+      </Row>
       <Row label="禁用">
         <TagInput
           aria-label="邮箱"
