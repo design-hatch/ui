@@ -63,7 +63,8 @@ export function ContentToolbar({
   ref,
 }: ContentToolbarProps) {
   const screen = useScreen();
-  const phone = screen === "phone" && countOf !== undefined;
+  const narrow = screen === "phone";
+  const phone = narrow && countOf !== undefined;
   const search = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => search.current as HTMLInputElement);
   /** 搜索框里的字，停顿以后才写进 filter。外面换掉了关键词，例如换了视图，就跟着换 */
@@ -74,6 +75,8 @@ export function ContentToolbar({
   const [draft, setDraft] = useState<Query>(() => toQuery(filter));
   /** 手机的筛选页里正在改的。和 draft 是一回事，只是手机上不分面板里外 */
   const [phoneDraft, setPhoneDraft] = useState(filter);
+  /** 面板从哪一份改起：里面没列出来的几条照它算 */
+  const [base, setBase] = useState(filter);
   const filterButton = useRef<HTMLButtonElement>(null);
   /** 面板里从哪些条件改起 */
   const start = (from: ContentFilter) => {
@@ -81,6 +84,7 @@ export function ContentToolbar({
     // 一条都没有时先放一条空的，不用再点一次“添加条件”
     setDraft(query.rules.length > 0 ? query : { match: "all", rules: addRule(fields.all, []) });
     setPhoneDraft(from);
+    setBase(from);
   };
   const openPanel = () => {
     start(filter);
@@ -90,10 +94,10 @@ export function ContentToolbar({
   const [wasPhone, setWasPhone] = useState(phone);
   if (wasPhone !== phone) {
     setWasPhone(phone);
-    if (panel) start(phone ? applyQuery(filter, filledRules(fields.all, draft)) : phoneDraft);
+    if (panel) start(phone ? applyQuery(base, filledRules(fields.all, draft)) : phoneDraft);
   }
   const apply = (query: FilterQuery) => {
-    onChange((before) => applyQuery(before, query));
+    onChange(({ keyword }) => applyQuery({ ...base, keyword }, query));
     setPanel(false);
   };
 
@@ -105,7 +109,7 @@ export function ContentToolbar({
         panelCount(filter, (rule) => isBasic(rule) && (screen === "desktop" || !isDate(rule)));
   const statuses = pickedOf(filter, "status");
   const toolbar = (
-    <TableToolbar framed={phone} actions={!phone && actions}>
+    <TableToolbar framed={phone} actions={!narrow && actions}>
       <SearchField
         ref={search}
         placeholder="搜索名称或编号"
@@ -181,6 +185,8 @@ export function ContentToolbar({
           />
         </Popover>
       )}
+      {/* 手机上和左边的排在一起，放不下时换到下一行 */}
+      {narrow && !phone && <div className="flex items-center gap-2">{actions}</div>}
       <ContentFilterBar
         filter={filter}
         onChange={onChange}
@@ -204,7 +210,8 @@ export function ContentToolbar({
           onChange((before) => ({ ...phoneDraft, keyword: before.keyword }));
           setPanel(false);
         }}
-        count={phone ? countOf(phoneDraft) : 0}
+        // 关键词要停顿以后才写进 filter，这里按搜索框里的算，不然和点下去看到的对不上
+        count={phone ? countOf({ ...phoneDraft, keyword: typed.text }) : 0}
         fields={fields}
         focusAfterClose={filterButton}
       />

@@ -43,7 +43,8 @@ export function ContentPhoneCards({
       ref={box}
       aria-label="内容列表"
       tabIndex={-1}
-      className="relative flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))] outline-none"
+      // 按 Tab 往下走时，停住的那个不藏在“新建”后面
+      className="relative flex min-h-0 flex-1 scroll-pb-[calc(--spacing(18)+env(safe-area-inset-bottom))] flex-col gap-3 overflow-y-auto px-4 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))] outline-none"
     >
       {empty && !loading ? (
         <div className="flex flex-1 items-center justify-center">{empty}</div>

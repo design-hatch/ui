@@ -1,4 +1,4 @@
-import { type ReactNode, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useState } from "react";
 import { CONTENTS } from "../../samples/content";
 import { DETAIL, DETAIL_MEMBERS, PEOPLE } from "../../samples/content-detail";
 import { PHONE_CONTENTS, PHONE_FILTER } from "../../samples/content-phone";
@@ -23,16 +23,9 @@ const TABLET = { width: 1024, height: 844, narrower: "(width < 80rem)" };
  * 所以断点、固定定位都和真的手机、平板上一样。窗口本来就窄，或者已经在框里时，直接是页面
  */
 function Framed({ on, children }: { on: typeof PHONE; children: ReactNode }) {
-  const narrow = useSyncExternalStore(
-    (listener) => {
-      const line = matchMedia(on.narrower);
-      line.addEventListener("change", listener);
-      return () => line.removeEventListener("change", listener);
-    },
-    () => matchMedia(on.narrower).matches,
-    () => true,
-  );
-  if (narrow || window.self !== window.top) return children;
+  // 只在打开时看一次：手机横过来就换成框的话，填了一半的会丢
+  const [bare] = useState(() => matchMedia(on.narrower).matches || window.self !== window.top);
+  if (bare) return children;
   return (
     <div className="flex min-h-dvh items-center justify-center overflow-auto bg-ui-bg-sunken p-6">
       <iframe

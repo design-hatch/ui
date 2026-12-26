@@ -28,6 +28,7 @@ import { EditContentDrawer } from "./edit-content-drawer";
 import { ExportDialog, type ExportRequest } from "./export-dialog";
 import { NewCategoryDialog } from "./new-category-dialog";
 import { NewViewDialog } from "./new-view-dialog";
+import { firstSeen, scrollToItem } from "./scroll-spot";
 import { ALL_VIEW, type ContentView, type ListState, useContentList } from "./use-content-list";
 import { useScreen } from "./use-screen";
 
@@ -177,10 +178,20 @@ export function ContentList({
   // 停用、移走以后，这一行可能不在结果里了，焦点留在列表上。
   // 窗口变宽变窄，表格和卡片互换时，留在同一条上
   const keepFocus = useFocusKeep(body, () => nameOf(at.current ?? "") ?? main.current);
+  /** 表格的滚动区是它外面那一层 */
+  const scroller = () => (main === table ? table.current?.parentElement : cards.current);
   useLayoutEffect(() => {
-    // 表格的滚动区就是它外面那一层
     if (scrolled) table.current?.parentElement?.scrollTo(0, scrolled);
   }, [scrolled]);
+  /** 滚到了哪一条 */
+  const top = useRef<string>(undefined);
+  const before = useRef(main);
+  // 表格和卡片互换以后，还从那一条看起
+  useLayoutEffect(() => {
+    if (before.current === main) return;
+    before.current = main;
+    if (top.current) scrollToItem(scroller(), top.current);
+  });
 
   const fields = useMemo(() => contentFields(contents, now.slice(0, 10), me), [contents, now, me]);
   const all = selected.size > pageSize && selected.size === found.length;
@@ -367,6 +378,9 @@ export function ContentList({
           at.current = item?.dataset.content ?? item?.dataset.edit;
         }}
         onBlur={keepFocus.onBlur}
+        onScrollCapture={({ target }) => {
+          if (target === scroller()) top.current = firstSeen(target as Element);
+        }}
         className="flex min-h-0 flex-1 flex-col"
       >
         {mode === "cards" ? (
@@ -374,8 +388,8 @@ export function ContentList({
             ref={cards}
             rows={rows}
             now={now}
-            selected={selected}
-            onSelectedChange={list.setSelected}
+            // 手机上没有批量操作，也就不用勾选
+            selection={phone ? undefined : { selected, onChange: list.setSelected }}
             scrollKey={list.scrollKey}
             loading={loading}
             empty={empty}

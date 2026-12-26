@@ -148,7 +148,11 @@ export function Table<Row>({
   ref,
 }: TableProps<Row>) {
   const scroller = useRef<HTMLDivElement>(null);
+  const shownKey = useRef(scrollKey);
   useLayoutEffect(() => {
+    // 刚打开时不管，页面可能正要滚到原来的地方
+    if (shownKey.current === scrollKey) return;
+    shownKey.current = scrollKey;
     if (scroller.current) scroller.current.scrollTop = 0;
   }, [scrollKey]);
 
