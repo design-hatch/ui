@@ -16,7 +16,7 @@ export type ShareGuideProps = {
 
 /**
  * 分享引导 ShareGuide：在聊天软件里打开的 H5 不能直接调起分享，用一层遮罩指向右上角的菜单。
- * 只在用户点了“分享”以后出现
+ * 用户点了“分享”以后出现，或者从应用里点“转发”进来时一打开就出现
  */
 export function ShareGuide({
   open,

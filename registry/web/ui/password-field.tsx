@@ -17,8 +17,8 @@ export type PasswordFieldProps = Omit<
     disabled?: boolean;
     /**
      * 一开始就显示出来，例如设置新密码，看得见才不容易输错。之后仍然点眼睛切换。
-     * 和 autoComplete="new-password" 二选一：显示着的时候会关掉自动填充，免得浏览器把密码
-     * 当成普通文字记下来，密码管理器也就不会给出新密码
+     * 显示着的时候会关掉自动填充，免得浏览器把密码当成普通文字记下来，密码管理器也就不会给出新密码。
+     * autoComplete="new-password" 仍然要写，不然脚本接上之前，浏览器可能把旧密码填进来
      */
     defaultRevealed?: boolean;
     /**
@@ -30,7 +30,7 @@ export type PasswordFieldProps = Omit<
 
 /**
  * 密码框 PasswordField：默认隐藏，点右边的眼睛切换，提交表单时自动变回隐藏。
- * 注册和设新密码时传 autoComplete="new-password"，密码管理器才会给出新密码，这时不要传 defaultRevealed；
+ * 注册和设新密码时传 autoComplete="new-password"，密码管理器才会给出新密码，也不会填进旧的；
  * 要求写在 description 里
  */
 export function PasswordField({
