@@ -60,6 +60,7 @@ export default {
     "team-member": { title: "团队成员 TeamMember", categories: ["营销"] },
     "pricing-card": { title: "价格卡 PricingCard", categories: ["营销"] },
     "compare-table": { title: "对比表 CompareTable", categories: ["营销"] },
+    "download-button": { title: "下载按钮 DownloadButton", categories: ["营销"] },
     tooltip: { title: "文字提示 Tooltip", categories: ["反馈"] },
     spinner: { title: "加载图标 Spinner", categories: ["反馈"] },
     "status-icon": { title: "状态图标 StatusIcon", categories: ["反馈"] },
