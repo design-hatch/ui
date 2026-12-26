@@ -123,7 +123,7 @@ function SheetNav({
             groups={groups}
             label={label}
             roomy
-            className="min-h-0 flex-1 px-1 pb-[max(2rem,env(safe-area-inset-bottom))] ui-tablet:px-5"
+            className="relative min-h-0 flex-1 overscroll-contain px-1 pb-[max(2rem,env(safe-area-inset-bottom))] ui-tablet:px-5"
           />
         </Dialog.Popup>
       </Dialog.Portal>
@@ -154,7 +154,7 @@ function Scroller({
     <nav
       ref={nav}
       aria-label={label}
-      className={cx("flex flex-col gap-5 overflow-y-auto overscroll-contain", className)}
+      className={cx("flex flex-col gap-5 overflow-y-auto", className)}
     >
       {groups.map(({ title, items }, index) => (
         <div key={title ?? index} className="flex flex-col gap-0.5">
