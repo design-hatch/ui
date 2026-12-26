@@ -1,12 +1,21 @@
 import { Ellipsis, Plus } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { Tag } from "@/components/ui/tag";
+import { ViewBar } from "@/components/ui/view-bar";
 
 const back = () => {};
+const VIEWS = [
+  { value: "all", label: "全部", count: 1284, locked: true },
+  { value: "mine", label: "我负责的", count: 36 },
+  { value: "review", label: "待处理", count: 8 },
+];
 
 export function PageHeaderDemo() {
+  const [view, setView] = useState("mine");
+  const [modified, setModified] = useState(true);
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
@@ -19,6 +28,25 @@ export function PageHeaderDemo() {
             <Button icon={Plus}>新建</Button>
           </>
         }
+      />
+      <PageHeader
+        type="list"
+        title="全部内容"
+        views={
+          <ViewBar
+            views={VIEWS}
+            value={view}
+            onValueChange={(next) => {
+              setView(next);
+              setModified(true);
+            }}
+            modified={modified}
+            onReset={() => setModified(false)}
+            onSave={() => setModified(false)}
+            onCreate={back}
+          />
+        }
+        actions={<Button icon={Plus}>新建</Button>}
       />
       <PageHeader
         title="系统设置"
