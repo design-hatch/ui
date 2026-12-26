@@ -125,3 +125,7 @@ export const progressMotion =
 
 /** Cookie 提示：和回到顶部一样。出现时不等 visibility，焦点才能马上停进来 */
 export const consentMotion = cx(riseMotion, "data-shown:transition-[opacity,translate]");
+
+/** 轮播的圆点：翻到哪一张，哪个就变长、换成品牌色，和画面滑过去一样长 */
+export const dotMotion =
+  "transition-[width,background-color] duration-ui-slow ease-ui-standard motion-reduce:transition-none";

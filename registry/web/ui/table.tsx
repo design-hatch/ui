@@ -1,0 +1,121 @@
+import type { CSSProperties, ReactNode } from "react";
+import { cx } from "@/components/ui/lib";
+import { SideScroller } from "@/components/ui/side-scroller";
+
+export type TableColumn = {
+  title: string;
+  /** 数字用 end，表头跟着靠右 */
+  align?: "start" | "end";
+  /** 占几份宽，默认都是 1。说明这类字多的列写 2 或 3 */
+  width?: number;
+};
+
+export type TableProps = {
+  /** 读屏念的名称，例如“各套餐的用量上限” */
+  label: string;
+  /** 第一列是每一行的名称，手机上当卡片的标题 */
+  columns: readonly TableColumn[];
+  /** 一行一项，里面的顺序和 columns 一样。没有内容的格子显示“—”，一行都没有时整个不显示 */
+  rows: readonly (readonly ReactNode[])[];
+  /** 只用来排布，例如 my-6 */
+  className?: string;
+};
+
+/** 一份宽最少多少，单位 rem。再窄就横向滚动，不把字挤成一竖条 */
+const LEAST = 7.5;
+
+/**
+ * 表格 Table：文章里的参数和说明，不带排序和筛选，要操作数据的表格属于管理后台。
+ * 手机上一行变成一张卡片，表头写在每一项前面
+ */
+export function Table({ label, columns, rows, className }: TableProps) {
+  if (columns.length === 0 || rows.length === 0) return null;
+  const total = columns.reduce((sum, { width = 1 }) => sum + width, 0);
+  return (
+    // 手机上换了排法，浏览器可能不再当成表格，所以把 role 写明
+    <SideScroller
+      label={label}
+      className={cx(
+        "rounded-ui-2xl max-ui-tablet:overflow-visible ui-tablet:bg-ui-bg-surface ui-tablet:shadow-ui-sm",
+        className,
+      )}
+    >
+      <table
+        role="table"
+        aria-label={label}
+        style={{ "--ui-table-least": `${total * LEAST}rem` } as CSSProperties}
+        className="w-full border-separate border-spacing-0 text-ui-md max-ui-tablet:block ui-tablet:min-w-(--ui-table-least)"
+      >
+        <thead role="rowgroup" className="max-ui-tablet:hidden">
+          <tr role="row">
+            {columns.map(({ title, align, width = 1 }, index) => (
+              <th
+                key={index}
+                role="columnheader"
+                scope="col"
+                style={{ width: `${(width / total) * 100}%` }}
+                className={cx(
+                  "bg-ui-bg-sunken px-5 py-3 align-bottom font-medium text-ui-text-secondary",
+                  align === "end" ? "text-end" : "text-start",
+                )}
+              >
+                {title}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody
+          role="rowgroup"
+          className="max-ui-tablet:flex max-ui-tablet:flex-col max-ui-tablet:gap-3"
+        >
+          {rows.map((row, index) => (
+            <tr
+              key={index}
+              role="row"
+              className="group/row max-ui-tablet:flex max-ui-tablet:flex-col max-ui-tablet:gap-2 max-ui-tablet:rounded-ui-2xl max-ui-tablet:bg-ui-bg-surface max-ui-tablet:p-5 max-ui-tablet:shadow-ui-sm"
+            >
+              {columns.map(({ title, align }, at) => {
+                const value = isBlank(row[at]) ? "—" : row[at];
+                return at === 0 ? (
+                  <th
+                    key={at}
+                    role="rowheader"
+                    scope="row"
+                    className={cx(
+                      "wrap-anywhere text-ui-text-primary max-ui-tablet:text-ui-lg max-ui-tablet:font-semibold ui-tablet:font-medium",
+                      cell,
+                      align === "end" ? "text-start ui-tablet:text-end" : "text-start",
+                    )}
+                  >
+                    {value}
+                  </th>
+                ) : (
+                  <td
+                    key={at}
+                    role="cell"
+                    className={cx(
+                      "text-ui-text-primary max-ui-tablet:flex max-ui-tablet:justify-between max-ui-tablet:gap-4 max-ui-tablet:font-medium",
+                      cell,
+                      align === "end" ? "ui-tablet:text-end" : "ui-tablet:text-start",
+                    )}
+                  >
+                    <span className="max-w-1/2 shrink-0 font-normal text-ui-text-secondary ui-tablet:hidden">
+                      {title}
+                    </span>
+                    <div className="min-w-0 wrap-anywhere max-ui-tablet:text-end">{value}</div>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </SideScroller>
+  );
+}
+
+const cell =
+  "border-ui-border-subtle ui-tablet:px-5 ui-tablet:py-4 ui-tablet:align-top ui-tablet:group-not-first/row:border-t";
+
+const isBlank = (value: ReactNode) =>
+  value === undefined || value === null || typeof value === "boolean" || value === "";
