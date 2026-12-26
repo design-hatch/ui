@@ -9,7 +9,7 @@ export default {
   namespace: "@ui-admin",
   peers: ["react", "react-dom"],
   dependencies: {
-    // 焦点、键盘、浮层的行为。下拉选择的搜索用到的 Select.FilterProvider 还是预览版，升级后先试一遍
+    // 焦点、键盘、浮层的行为。下拉选择的搜索用到的 Select.FilterProvider、密码框用到的 PasswordFieldPreview 还是预览版，升级后先试一遍
     "@base-ui/react": "^1.10.0",
     "lucide-react": "^1.96.0",
   },
@@ -36,6 +36,10 @@ export default {
     checkbox: { title: "复选 Checkbox", categories: ["表单"] },
     switch: { title: "开关 Switch", categories: ["表单"] },
     "select-field": { title: "下拉选择 SelectField、选择面板 SelectPanel", categories: ["表单"] },
+    "password-field": { title: "密码框 PasswordField", categories: ["表单"] },
+    "password-strength": { title: "密码强度 PasswordStrength", categories: ["表单"] },
+    "number-field": { title: "数字框 NumberField", categories: ["表单"] },
+    "otp-field": { title: "验证码 OtpField", categories: ["表单"] },
     "org-switcher": { title: "组织切换 OrgSwitcher", categories: ["导航"] },
     "side-menu": { title: "侧边菜单 SideMenu", categories: ["导航"] },
     breadcrumb: { title: "面包屑 Breadcrumb", categories: ["导航"] },

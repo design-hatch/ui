@@ -3,7 +3,7 @@
 import { Field } from "@base-ui/react/field";
 import { CircleQuestionMark } from "lucide-react";
 import type { ReactNode } from "react";
-import { FormItemError } from "@/components/ui/form-item-context";
+import { FormItemError, InFormItem } from "@/components/ui/form-item-context";
 import { cx, focusOuter } from "@/components/ui/lib";
 import { StatusIcon } from "@/components/ui/status-icon";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -78,7 +78,9 @@ export function FormItem({
         {optional && <span className="text-ui-xs text-ui-text-tertiary">选填</span>}
       </div>
       <div className={cx("flex min-w-0 flex-col gap-1", layout === "left" && "flex-1")}>
-        <FormItemError.Provider value={Boolean(error)}>{children}</FormItemError.Provider>
+        <InFormItem.Provider value={true}>
+          <FormItemError.Provider value={Boolean(error)}>{children}</FormItemError.Provider>
+        </InFormItem.Provider>
         {error ? (
           <Field.Error match className="flex gap-1 text-ui-xs text-ui-error-text">
             <StatusIcon tone="error" size={16} className="mt-px" />

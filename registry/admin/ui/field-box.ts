@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import { cx } from "@/components/ui/lib";
 
 export type FieldSize = "md" | "sm" | "lg";
@@ -46,3 +47,10 @@ export const fieldAside = (disabled?: boolean) =>
 /** 框里的输入框 */
 export const fieldInput =
   "min-w-0 flex-1 bg-transparent outline-none placeholder:text-ui-text-tertiary disabled:placeholder:text-ui-text-disabled";
+
+/** 写在外框的 onMouseDown 上：点到图标、前后缀和留白，也算点输入框。点到框里的按钮不算 */
+export function focusFieldInput(event: MouseEvent<HTMLElement>) {
+  if ((event.target as Element).closest("input, button")) return;
+  event.preventDefault();
+  event.currentTarget.querySelector("input")?.focus();
+}
