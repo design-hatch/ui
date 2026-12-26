@@ -73,7 +73,7 @@ function Panel({
 }) {
   const insets = useSafeAreaInsets();
   const { width: screen } = useWindowDimensions();
-  const width = Math.min(screen - 56, 304);
+  const width = Math.min(screen - 56, 304 + insets.left);
   const drag = useSharedValue(0);
 
   const release = () => {
@@ -119,9 +119,13 @@ function Panel({
       <GestureDetector gesture={pan}>
         <Animated.View style={[{ width }, slide]} testID={testID}>
           <View
-            className="flex-1 gap-2 rounded-r-ui-3xl bg-ui-bg-raised px-4 shadow-ui-lg"
-            // 设计稿上是 64 和 40，减去 iPhone 17 的安全区 62 和 34
-            style={{ paddingTop: insets.top + 2, paddingBottom: insets.bottom + 6 }}
+            className="flex-1 gap-2 rounded-r-ui-3xl bg-ui-bg-raised pr-4 shadow-ui-lg"
+            // 设计稿上是 64 和 40，减去 iPhone 17 的安全区 62 和 34。iPhone Duo 上边没有安全区，至少留 16
+            style={{
+              paddingTop: Math.max(insets.top + 2, 16),
+              paddingBottom: Math.max(insets.bottom + 6, 16),
+              paddingLeft: insets.left + 16,
+            }}
           >
             {user && (
               <View accessible className="flex-row items-center gap-3 px-3 pb-4">

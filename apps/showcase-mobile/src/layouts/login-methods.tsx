@@ -8,6 +8,7 @@ import { SocialLoginButton } from "@/components/ui/social-login-button";
 import { WechatLogo } from "@/components/ui/social-logo";
 import { Text } from "@/components/ui/text";
 import { TopBar } from "@/components/ui/top-bar";
+import { useSides } from "@/components/ui/use-sides";
 import { AgreementRow, FailureBanner } from "./account-frame";
 import type { Agreement } from "./onboarding";
 import { attempt, type Outcome } from "./attempt";
@@ -35,6 +36,7 @@ export function LoginMethodsPage({
   AppleButton?: ComponentType<{ onPress: () => void }>;
 }) {
   const insets = useSafeAreaInsets();
+  const sides = useSides(16);
   const [agreed, setAgreed] = useState(false);
   const [missing, setMissing] = useState(false);
   const [waiting, setWaiting] = useState<"wechat" | "apple">();
@@ -64,7 +66,7 @@ export function LoginMethodsPage({
           {appName}
         </Text>
       </View>
-      <View className="gap-3 px-4" style={{ paddingBottom: insets.bottom + 8 }}>
+      <View className="gap-3" style={{ ...sides, paddingBottom: insets.bottom + 8 }}>
         <View>
           <FailureBanner failure={failure} />
           <AgreementRow

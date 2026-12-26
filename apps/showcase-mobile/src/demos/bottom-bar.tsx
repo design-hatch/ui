@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { ScrollView, View } from "react-native";
-import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BottomBar } from "@/components/ui/bottom-bar";
 import { Button } from "@/components/ui/button";
 import { TrashIcon } from "@/components/ui/icons";
@@ -8,10 +8,11 @@ import { Overlay } from "@/components/ui/overlay";
 import { Text } from "@/components/ui/text";
 import { TextField } from "@/components/ui/text-field";
 import { TopBar } from "@/components/ui/top-bar";
+import { useSides } from "@/components/ui/use-sides";
+import { InPage } from "../pane";
 import { FolderInputIcon, MessageIcon, ShareIcon, StarIcon } from "../sample-icons";
 import { Section } from "../section";
 
-const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 const nothing = () => {};
 const primary = { label: "主要操作", onPress: nothing };
 const TOOLS = [
@@ -24,9 +25,9 @@ function State({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View className="gap-2">
       <Text className="text-ui-xs text-ui-text-secondary">{label}</Text>
-      <SafeAreaInsetsContext value={NO_INSETS}>
+      <InPage>
         <View className="-mx-4">{children}</View>
-      </SafeAreaInsetsContext>
+      </InPage>
     </View>
   );
 }
@@ -71,6 +72,7 @@ type PageName = "input" | "select";
 /** 整页看：让出安全区。有输入框的那一页弹出键盘时，按钮停在键盘上面 */
 function Page({ name, onClose }: { name: PageName; onClose: () => void }) {
   const insets = useSafeAreaInsets();
+  const sides = useSides(16);
   const [text, setText] = useState("");
   return (
     <View className="flex-1 bg-ui-bg-page">
@@ -81,8 +83,9 @@ function Page({ name, onClose }: { name: PageName; onClose: () => void }) {
           keyboardDismissMode="on-drag"
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
+            ...sides,
             gap: 12,
-            padding: 16,
+            paddingTop: 16,
             paddingBottom: name === "select" ? insets.bottom + 88 : 16,
           }}
         >

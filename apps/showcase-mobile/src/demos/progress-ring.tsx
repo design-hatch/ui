@@ -10,7 +10,7 @@ export function ProgressRingDemo() {
   const state = value < 100 ? "running" : "success";
   return (
     <Section title="环形进度">
-      <View className="flex-row items-center gap-4">
+      <View className="flex-row flex-wrap items-center gap-4">
         <ProgressRing label="正在上传" value={value} state={state} />
         <ProgressRing label="上传" value={100} state="success" />
         <ProgressRing label="上传" value={60} state="error" result="上传失败" />

@@ -8,6 +8,7 @@ import { SearchField } from "@/components/ui/search-field";
 import { SectionHeader } from "@/components/ui/section-header";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { useSides } from "@/components/ui/use-sides";
 
 export type HelpQuestion = { question: string; answer: string };
 
@@ -31,6 +32,7 @@ export type HelpCenterPageProps = {
 /** 设计稿“客服_帮助中心”：先自己找答案，第一个默认展开；搜不到就只留下联系方式 */
 export function HelpCenterPage({ questions, contacts, onBack }: HelpCenterPageProps) {
   const insets = useSafeAreaInsets();
+  const sides = useSides(16);
   const { scrolled, onScroll } = useScrolled();
   const [text, setText] = useState("");
   const keyword = text.trim().toLowerCase();
@@ -48,7 +50,7 @@ export function HelpCenterPage({ questions, contacts, onBack }: HelpCenterPagePr
         automaticallyAdjustKeyboardInsets
         contentContainerStyle={{
           gap: 24,
-          paddingHorizontal: 16,
+          ...sides,
           paddingTop: 8,
           paddingBottom: insets.bottom + 16,
         }}

@@ -9,6 +9,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { SkeletonBlock, SkeletonGroup } from "@/components/ui/skeleton";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { useSides } from "@/components/ui/use-sides";
 import { BellIcon } from "../sample-icons";
 
 export type Banner = { image: ImageSourcePropType; label: string };
@@ -56,6 +57,7 @@ export function HomePage({
   ref,
 }: HomePageProps) {
   const insets = useSafeAreaInsets();
+  const sides = useSides();
   const { scrolled, onScroll } = useScrolled();
   const list = useRef<ComponentRef<typeof FlatList<Post>>>(null);
   useImperativeHandle(
@@ -113,6 +115,7 @@ export function HomePage({
               : undefined
           }
           contentContainerStyle={{
+            ...sides,
             paddingTop: 8,
             // 标签栏高 72，最后一条停在它上方 16
             paddingBottom: insets.bottom + 88,
@@ -133,23 +136,25 @@ const ROWS = [
 /** 形状和真实内容一致：一张大图加一组图文 */
 function HomeSkeleton() {
   return (
-    <SkeletonGroup className="px-4 pt-2">
-      <View className="gap-4">
-        <SkeletonBlock className="h-40 rounded-ui-2xl" />
-        <SkeletonBlock className="h-4.5 w-50 rounded-ui-sm" />
-        <SkeletonBlock className="h-3.5 rounded-ui-sm" />
-        <View className="gap-[25px] rounded-ui-2xl bg-ui-bg-surface p-3 shadow-ui-sm">
-          {ROWS.map(([title, description]) => (
-            <View key={title} className="flex-row items-center gap-3">
-              <SkeletonBlock className="h-16 w-16 rounded-ui-lg" />
-              <View className="flex-1 gap-2">
-                <SkeletonBlock className={`h-4 rounded-ui-sm ${title}`} />
-                <SkeletonBlock className={`h-3 rounded-ui-sm ${description}`} />
+    <View style={useSides(16)}>
+      <SkeletonGroup className="pt-2">
+        <View className="gap-4">
+          <SkeletonBlock className="h-40 rounded-ui-2xl" />
+          <SkeletonBlock className="h-4.5 w-50 rounded-ui-sm" />
+          <SkeletonBlock className="h-3.5 rounded-ui-sm" />
+          <View className="gap-[25px] rounded-ui-2xl bg-ui-bg-surface p-3 shadow-ui-sm">
+            {ROWS.map(([title, description]) => (
+              <View key={title} className="flex-row items-center gap-3">
+                <SkeletonBlock className="h-16 w-16 rounded-ui-lg" />
+                <View className="flex-1 gap-2">
+                  <SkeletonBlock className={`h-4 rounded-ui-sm ${title}`} />
+                  <SkeletonBlock className={`h-3 rounded-ui-sm ${description}`} />
+                </View>
               </View>
-            </View>
-          ))}
+            ))}
+          </View>
         </View>
-      </View>
-    </SkeletonGroup>
+      </SkeletonGroup>
+    </View>
   );
 }

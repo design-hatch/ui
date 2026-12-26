@@ -7,6 +7,7 @@ import { useAutoFocus, useKeyboardOverlap } from "@/components/ui/keyboard";
 import { cx, type IconComponent, useColor } from "@/components/ui/lib";
 import { PressLayer } from "@/components/ui/press-layer";
 import { TextInput } from "@/components/ui/text";
+import { useSides } from "@/components/ui/use-sides";
 
 /** 一行的高度 */
 const LINE = 24;
@@ -54,6 +55,7 @@ export function MessageInput({
   const autoFocus = useAutoFocus(field, wantsFocus);
   const [focused, setFocused] = useState(false);
   const insets = useSafeAreaInsets();
+  const sides = useSides();
   const keyboard = useKeyboardOverlap(bar, avoidKeyboard);
   const placeholderColor = useColor(disabled ? "text-disabled" : "text-tertiary");
   const caretColor = useColor("border-focus");
@@ -62,7 +64,7 @@ export function MessageInput({
     <View
       ref={bar}
       // 停在键盘上面时紧贴着它；没有底部安全区的机型，输入区下面至少留 16
-      style={{ paddingBottom: keyboard > 0 ? keyboard : Math.max(insets.bottom, 12) }}
+      style={{ ...sides, paddingBottom: keyboard > 0 ? keyboard : Math.max(insets.bottom, 12) }}
       className={cx(
         "bg-ui-bg-page",
         // 影子朝上，主题里没有朝上的，只取它的颜色和模糊

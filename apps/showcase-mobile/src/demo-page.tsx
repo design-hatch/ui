@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { useSides } from "@/components/ui/use-sides";
 import { Gallery } from "./gallery";
 import { MoonIcon, SunIcon } from "./sample-icons";
 import { setThemeChoice, useDark } from "./theme";
@@ -29,7 +30,7 @@ export function DemoPage({ title, names }: { title: string; names: readonly stri
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
         onScroll={onScroll}
-        contentContainerStyle={{ paddingBottom: 48 }}
+        contentContainerStyle={{ ...useSides(), paddingBottom: 48 }}
       >
         <Gallery names={names} />
       </ScrollView>

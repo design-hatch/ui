@@ -14,6 +14,7 @@ import { Steps } from "@/components/ui/steps";
 import { TextField } from "@/components/ui/text-field";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { useSides } from "@/components/ui/use-sides";
 import type { Activity } from "./activity-detail";
 
 export type SignUpForm = {
@@ -234,6 +235,7 @@ function Body({
   overlap?: number;
   children: ReactNode;
 }) {
+  const sides = useSides(16);
   return (
     <View className="flex-1">
       <ScrollView
@@ -242,7 +244,7 @@ function Body({
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           gap: 16,
-          paddingHorizontal: 16,
+          ...sides,
           paddingTop: 8,
           paddingBottom: 16 + overlap,
         }}

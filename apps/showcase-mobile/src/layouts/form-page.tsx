@@ -14,6 +14,7 @@ import { BottomBar } from "@/components/ui/bottom-bar";
 import { DURATION } from "@/components/ui/motion";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { useSides } from "@/components/ui/use-sides";
 import { type SubmitResult, type Upload, useSubmit } from "./use-submit";
 
 /** 正在填的那一项，下边离操作栏这么远 */
@@ -72,6 +73,7 @@ export function FormPage<Name extends string>({
   const focused = useRef<string>(undefined);
   const size = useRef({ offset: 0, viewport: 0, content: 0 });
   const { scrolled, onScroll } = useScrolled();
+  const sides = useSides(16);
   // 下面还有内容，操作栏才有上边缘的影子
   const [covering, setCovering] = useState(false);
   const measure = (next: Partial<typeof size.current>) => {
@@ -161,7 +163,7 @@ export function FormPage<Name extends string>({
         scrollToOverflowEnabled
         contentContainerStyle={{
           gap: loose ? 24 : 16,
-          paddingHorizontal: 16,
+          ...sides,
           paddingTop: 8,
           paddingBottom: GAP,
         }}

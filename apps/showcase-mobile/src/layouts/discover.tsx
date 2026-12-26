@@ -4,14 +4,14 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   ScrollView,
-  useWindowDimensions,
   View,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Card } from "@/components/ui/card";
 import { SearchIcon } from "@/components/ui/icons";
 import { Tabs } from "@/components/ui/tabs";
 import { TopBar } from "@/components/ui/top-bar";
+import { useSides } from "@/components/ui/use-sides";
 import { BellIcon, BookmarkIcon } from "../sample-icons";
 
 type Discovery = {
@@ -92,7 +92,7 @@ export function DiscoverPage({
   onOpen: () => void;
   onSave: () => void;
 }) {
-  const { width } = useWindowDimensions();
+  const { width } = useSafeAreaFrame();
   const pager = useRef<ComponentRef<typeof ScrollView>>(null);
   const [tab, setTab] = useState<DiscoverTab>("recommended");
   // 每一页各滚各的，切过去时影子跟着那一页
@@ -127,6 +127,13 @@ export function DiscoverPage({
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
+        // 屏幕变宽变窄以后，还停在这一页
+        onContentSizeChange={() =>
+          pager.current?.scrollTo({
+            x: TABS.findIndex(({ value }) => value === tab) * width,
+            animated: false,
+          })
+        }
         // iOS 松手时就知道会停在哪一页，指示条马上跟过去；Android 等停下来
         onScrollEndDrag={({ nativeEvent }) =>
           nativeEvent.targetContentOffset && settle(nativeEvent.targetContentOffset.x)
@@ -167,8 +174,9 @@ function Feed({
   onOpen: () => void;
   onSave: () => void;
 }) {
-  const { width } = useWindowDimensions();
+  const { width } = useSafeAreaFrame();
   const insets = useSafeAreaInsets();
+  const sides = useSides(16);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   return (
     <ScrollView
@@ -185,7 +193,7 @@ function Feed({
       style={{ width }}
       contentContainerStyle={{
         gap: 12,
-        paddingHorizontal: 16,
+        ...sides,
         paddingTop: 8,
         // 标签栏高 72，最后一条停在它上方 16
         paddingBottom: insets.bottom + 88,

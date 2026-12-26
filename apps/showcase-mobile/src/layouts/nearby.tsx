@@ -7,6 +7,7 @@ import { PhotoCard } from "@/components/ui/photo-card";
 import { toast } from "@/components/ui/toast";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { useSides } from "@/components/ui/use-sides";
 import { StateArea } from "./state-area";
 import { RETRY, useRetry } from "./use-retry";
 
@@ -62,6 +63,7 @@ export function NearbyPage({
   onOpen: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  const sides = useSides(16);
   const { scrolled, onScroll } = useScrolled();
   const [online, setOnline] = useState(false);
   const { status, retry } = useRetry(async () => {
@@ -83,7 +85,7 @@ export function NearbyPage({
         <ScrollView
           onScroll={onScroll}
           contentContainerStyle={{
-            paddingHorizontal: 16,
+            ...sides,
             paddingTop: 8,
             paddingBottom: insets.bottom + 8,
           }}

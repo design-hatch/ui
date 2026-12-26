@@ -14,6 +14,7 @@ import { SkeletonBlock, SkeletonGroup } from "@/components/ui/skeleton";
 import { Tabs } from "@/components/ui/tabs";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { useSides } from "@/components/ui/use-sides";
 import { ArrowUpLeftIcon, SearchXIcon } from "../sample-icons";
 
 export type SearchResult = {
@@ -64,6 +65,7 @@ export function SearchPage({
   onOpen,
 }: SearchPageProps) {
   const insets = useSafeAreaInsets();
+  const sides = useSides(16);
   const { scrolled, onScroll, reset } = useScrolled();
   const [keyword, setKeyword] = useState(startKeyword);
   const [focused, setFocused] = useState(false);
@@ -152,7 +154,12 @@ export function SearchPage({
       {view === "before" && (
         <ScrollView
           {...scroller}
-          contentContainerStyle={{ gap: 24, padding: 16, paddingBottom: insets.bottom + 16 }}
+          contentContainerStyle={{
+            ...sides,
+            gap: 24,
+            paddingTop: 16,
+            paddingBottom: insets.bottom + 16,
+          }}
         >
           {recent.length > 0 && words("最近搜索", recent, onClearRecent)}
           {words("大家在搜", popular)}
@@ -163,7 +170,7 @@ export function SearchPage({
           {...scroller}
           contentContainerStyle={{
             paddingTop: 8,
-            paddingHorizontal: 16,
+            ...sides,
             paddingBottom: insets.bottom + 16,
           }}
         >
@@ -192,7 +199,12 @@ export function SearchPage({
       {view === "none" && (
         <ScrollView
           {...scroller}
-          contentContainerStyle={{ gap: 24, padding: 16, paddingBottom: insets.bottom + 16 }}
+          contentContainerStyle={{
+            ...sides,
+            gap: 24,
+            paddingTop: 16,
+            paddingBottom: insets.bottom + 16,
+          }}
         >
           <PageState
             type="empty"
@@ -287,21 +299,23 @@ const ROWS = [
 /** 形状和结果一致：一行“几个结果”，加几条图文 */
 function ResultsSkeleton() {
   return (
-    <SkeletonGroup className="px-4">
-      <View className="h-10 justify-end pb-1">
-        <SkeletonBlock className="h-3.5 w-16 rounded-ui-sm" />
-      </View>
-      {ROWS.map(([title, description, meta]) => (
-        <View key={title} className="h-26 flex-row items-center gap-3">
-          <SkeletonBlock className="h-18 w-18 rounded-ui-lg" />
-          <View className="flex-1 gap-2.5">
-            <SkeletonBlock className={`h-4 rounded-ui-sm ${title}`} />
-            <SkeletonBlock className={`h-3 rounded-ui-sm ${description}`} />
-            <SkeletonBlock className={`h-2.5 rounded-ui-sm ${meta}`} />
-          </View>
+    <View style={useSides(16)}>
+      <SkeletonGroup>
+        <View className="h-10 justify-end pb-1">
+          <SkeletonBlock className="h-3.5 w-16 rounded-ui-sm" />
         </View>
-      ))}
-    </SkeletonGroup>
+        {ROWS.map(([title, description, meta]) => (
+          <View key={title} className="h-26 flex-row items-center gap-3">
+            <SkeletonBlock className="h-18 w-18 rounded-ui-lg" />
+            <View className="flex-1 gap-2.5">
+              <SkeletonBlock className={`h-4 rounded-ui-sm ${title}`} />
+              <SkeletonBlock className={`h-3 rounded-ui-sm ${description}`} />
+              <SkeletonBlock className={`h-2.5 rounded-ui-sm ${meta}`} />
+            </View>
+          </View>
+        ))}
+      </SkeletonGroup>
+    </View>
   );
 }
 

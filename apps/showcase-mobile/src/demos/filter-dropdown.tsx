@@ -4,6 +4,7 @@ import { Chip } from "@/components/ui/chip";
 import { FilterDropdown, FilterGroup, FilterOption } from "@/components/ui/filter-dropdown";
 import { cx } from "@/components/ui/lib";
 import { ListGroup, ListItem } from "@/components/ui/list";
+import { InPage } from "../pane";
 import { Section } from "../section";
 
 const SORTS = ["综合排序", "最新", "最早"];
@@ -25,89 +26,91 @@ export function FilterDropdownDemo() {
   };
   return (
     <Section title="下拉筛选">
-      <View className="-mx-4 h-[480px] overflow-hidden border-y border-ui-border-default">
-        <View
-          className={cx(
-            "z-10 flex-row gap-2 px-4 py-3 transition-colors duration-200",
-            open ? "bg-ui-bg-raised" : "bg-ui-bg-page",
-          )}
-        >
-          <Chip
-            label={sort}
-            selected={sort !== SORTS[0]}
-            expanded={open === "sort"}
-            sunken={open !== null}
-            onPress={() => toggle("sort")}
-          />
-          <Chip
-            label={chosen.length > 0 ? `更多 · ${chosen.length}` : "更多"}
-            selected={chosen.length > 0}
-            expanded={open === "more"}
-            sunken={open !== null}
-            onPress={() => toggle("more")}
-          />
-        </View>
-        <View className="flex-1">
+      <InPage>
+        <View className="-mx-4 h-[480px] overflow-hidden border-y border-ui-border-default">
           <View
-            collapsable={false}
-            importantForAccessibility={open ? "no-hide-descendants" : "auto"}
-            className="p-4"
+            className={cx(
+              "z-10 flex-row gap-2 px-4 py-3 transition-colors duration-200",
+              open ? "bg-ui-bg-raised" : "bg-ui-bg-page",
+            )}
           >
-            <ListGroup>
-              {["标题一", "标题二", "标题三"].map((title) => (
-                <ListItem key={title} title={title} onPress={() => {}} />
-              ))}
-            </ListGroup>
+            <Chip
+              label={sort}
+              selected={sort !== SORTS[0]}
+              expanded={open === "sort"}
+              sunken={open !== null}
+              onPress={() => toggle("sort")}
+            />
+            <Chip
+              label={chosen.length > 0 ? `更多 · ${chosen.length}` : "更多"}
+              selected={chosen.length > 0}
+              expanded={open === "more"}
+              sunken={open !== null}
+              onPress={() => toggle("more")}
+            />
           </View>
-          <FilterDropdown
-            visible={open !== null}
-            onClose={() => setOpen(null)}
-            {...(open === "more" && {
-              primary: {
-                label: "查看结果",
-                onPress: () => {
-                  setChosen(draft);
-                  setOpen(null);
-                },
-              },
-              secondary: { label: "重置", onPress: () => setDraft([]) },
-            })}
-          >
-            {open === "more"
-              ? GROUPS.map(({ title, options }) => (
-                  <FilterGroup key={title} title={title}>
-                    {options.map((option) => (
-                      <Chip
-                        key={option}
-                        sunken
-                        label={option}
-                        selected={draft.includes(option)}
-                        onPress={() =>
-                          setDraft(
-                            draft.includes(option)
-                              ? draft.filter((other) => other !== option)
-                              : [...draft, option],
-                          )
-                        }
-                      />
-                    ))}
-                  </FilterGroup>
-                ))
-              : [...SORTS, "不可选"].map((option) => (
-                  <FilterOption
-                    key={option}
-                    label={option}
-                    selected={sort === option}
-                    disabled={option === "不可选"}
-                    onPress={() => {
-                      setSort(option);
-                      setOpen(null);
-                    }}
-                  />
+          <View className="flex-1">
+            <View
+              collapsable={false}
+              importantForAccessibility={open ? "no-hide-descendants" : "auto"}
+              className="p-4"
+            >
+              <ListGroup>
+                {["标题一", "标题二", "标题三"].map((title) => (
+                  <ListItem key={title} title={title} onPress={() => {}} />
                 ))}
-          </FilterDropdown>
+              </ListGroup>
+            </View>
+            <FilterDropdown
+              visible={open !== null}
+              onClose={() => setOpen(null)}
+              {...(open === "more" && {
+                primary: {
+                  label: "查看结果",
+                  onPress: () => {
+                    setChosen(draft);
+                    setOpen(null);
+                  },
+                },
+                secondary: { label: "重置", onPress: () => setDraft([]) },
+              })}
+            >
+              {open === "more"
+                ? GROUPS.map(({ title, options }) => (
+                    <FilterGroup key={title} title={title}>
+                      {options.map((option) => (
+                        <Chip
+                          key={option}
+                          sunken
+                          label={option}
+                          selected={draft.includes(option)}
+                          onPress={() =>
+                            setDraft(
+                              draft.includes(option)
+                                ? draft.filter((other) => other !== option)
+                                : [...draft, option],
+                            )
+                          }
+                        />
+                      ))}
+                    </FilterGroup>
+                  ))
+                : [...SORTS, "不可选"].map((option) => (
+                    <FilterOption
+                      key={option}
+                      label={option}
+                      selected={sort === option}
+                      disabled={option === "不可选"}
+                      onPress={() => {
+                        setSort(option);
+                        setOpen(null);
+                      }}
+                    />
+                  ))}
+            </FilterDropdown>
+          </View>
         </View>
-      </View>
+      </InPage>
     </Section>
   );
 }

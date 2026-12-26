@@ -10,6 +10,7 @@ import { Stat, StatGroup } from "@/components/ui/stat";
 import { Text } from "@/components/ui/text";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { useSides } from "@/components/ui/use-sides";
 import {
   CalendarCheckIcon,
   CircleQuestionMarkIcon,
@@ -43,6 +44,7 @@ export function MePage({
   onOpen: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  const sides = useSides(16);
   const { scrolled, onScroll } = useScrolled();
   return (
     <View className="flex-1 bg-ui-bg-page">
@@ -59,7 +61,7 @@ export function MePage({
         onScroll={onScroll}
         contentContainerStyle={{
           gap: 20,
-          paddingHorizontal: 16,
+          ...sides,
           paddingTop: 12,
           // 标签栏高 72，最后一条停在它上方 16
           paddingBottom: insets.bottom + 88,

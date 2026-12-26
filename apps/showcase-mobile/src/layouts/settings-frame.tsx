@@ -3,6 +3,7 @@ import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { useSides } from "@/components/ui/use-sides";
 
 /** 设置类页面共用的骨架：一组一组的列表，点了立即生效，没有“保存” */
 export function SettingsFrame({
@@ -18,6 +19,7 @@ export function SettingsFrame({
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  const sides = useSides(16);
   const { scrolled, onScroll } = useScrolled();
   return (
     <View className="flex-1 bg-ui-bg-page">
@@ -30,7 +32,7 @@ export function SettingsFrame({
           // 内容少时也占满，页尾才贴得到底
           flexGrow: 1,
           gap: 24,
-          paddingHorizontal: 16,
+          ...sides,
           paddingTop: 8,
           paddingBottom: footer ? 16 : Math.max(insets.bottom, 16),
         }}

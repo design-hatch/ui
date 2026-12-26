@@ -15,7 +15,7 @@ export function StatusIconDemo() {
     <Section title="状态图标">
       <SizeHeader sizes={SIZES} />
       {TONES.map(([tone, label]) => (
-        <SizeRow key={tone} label={label}>
+        <SizeRow key={tone} label={label} sizes={SIZES}>
           {SIZES.map((size) => (
             <StatusIcon key={size} tone={tone} size={size} />
           ))}

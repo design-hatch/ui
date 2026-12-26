@@ -10,6 +10,7 @@ import { StatusIcon } from "@/components/ui/status-icon";
 import { Text } from "@/components/ui/text";
 import { LargeTitle, TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { useSides } from "@/components/ui/use-sides";
 import type { Agreement } from "./onboarding";
 
 // 登录、注册、验证码、找回密码共用的骨架和检查
@@ -28,6 +29,7 @@ export function AccountFrame({
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  const sides = useSides();
   // 大标题滚过 32 就看不见了
   const { scrolled, onScroll } = useScrolled(32);
   const bottom = useRef<ComponentRef<typeof View>>(null);
@@ -39,7 +41,7 @@ export function AccountFrame({
         onScroll={onScroll}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: 24 }}
+        contentContainerStyle={{ ...sides, paddingBottom: 24 }}
       >
         <LargeTitle>{title}</LargeTitle>
         {children}
@@ -47,7 +49,7 @@ export function AccountFrame({
       <View
         ref={bottom}
         className="justify-end"
-        style={{ minHeight: keyboard, paddingBottom: insets.bottom }}
+        style={{ ...sides, minHeight: keyboard, paddingBottom: insets.bottom }}
       >
         {/* iOS 的键盘是半透明的，留在后面会透出影子，弹起时就不画了 */}
         {keyboard === 0 && footer}

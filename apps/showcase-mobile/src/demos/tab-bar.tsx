@@ -1,16 +1,17 @@
 import { type ComponentRef, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
-import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/button";
 import { UserIcon } from "@/components/ui/icons";
 import { Overlay } from "@/components/ui/overlay";
 import { TabBar, TabPages } from "@/components/ui/tab-bar";
 import { Text } from "@/components/ui/text";
 import { TopBar } from "@/components/ui/top-bar";
+import { useSides } from "@/components/ui/use-sides";
+import { InPage } from "../pane";
 import { CalendarIcon, CompassIcon, HouseIcon, MessageIcon } from "../sample-icons";
 import { Section } from "../section";
 
-const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 const HOME = { value: "home", label: "首页", icon: HouseIcon };
 const FIND = { value: "find", label: "发现", icon: CompassIcon };
 const CHAT = { value: "chat", label: "消息", icon: MessageIcon };
@@ -24,6 +25,7 @@ function Page({ onClose }: { onClose: () => void }) {
   const [value, setValue] = useState("home");
   const scrollers = useRef<Record<string, ComponentRef<typeof ScrollView> | null>>({});
   const insets = useSafeAreaInsets();
+  const sides = useSides(16);
   const label = (page: string) => PAGES.find((item) => item.value === page)?.label ?? "";
   return (
     <View className="flex-1 bg-ui-bg-page">
@@ -35,7 +37,12 @@ function Page({ onClose }: { onClose: () => void }) {
               scrollers.current[page] = node;
             }}
             // 标签栏高 72，再往上留 16
-            contentContainerStyle={{ gap: 12, padding: 16, paddingBottom: insets.bottom + 88 }}
+            contentContainerStyle={{
+              ...sides,
+              gap: 12,
+              paddingTop: 16,
+              paddingBottom: insets.bottom + 88,
+            }}
           >
             {Array.from({ length: 20 }, (_, index) => (
               <View key={index} className="rounded-ui-2xl bg-ui-bg-surface p-4 shadow-ui-sm">
@@ -71,7 +78,7 @@ export function TabBarDemo() {
         <View className="flex-row">
           <Button variant="elevated" label="整页看" onPress={() => setOpen(true)} />
         </View>
-        <SafeAreaInsetsContext value={NO_INSETS}>
+        <InPage>
           <View className="-mx-4 gap-4">
             <TabBar
               items={[HOME, { ...CHAT, unread: 3 }, MINE]}
@@ -89,7 +96,7 @@ export function TabBarDemo() {
               onValueChange={setFive}
             />
           </View>
-        </SafeAreaInsetsContext>
+        </InPage>
       </Section>
       <Overlay visible={open} onDismiss={close}>
         {() => <Page onClose={close} />}

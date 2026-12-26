@@ -7,6 +7,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { useSides } from "@/components/ui/use-sides";
 import { CATEGORIES, componentsIn } from "../gallery";
 import { SCREENS } from "../layouts/catalog";
 import { LAYOUTS } from "../layouts/names";
@@ -22,6 +23,7 @@ type Entry = (typeof ENTRIES)[number]["value"];
 export default function IndexScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const sides = useSides(16);
   const [entry, setEntry] = useState<Entry>("components");
   const { scrolled, onScroll, reset } = useScrolled();
   return (
@@ -48,7 +50,7 @@ export default function IndexScreen() {
         onScroll={onScroll}
         contentContainerStyle={{
           gap: 24,
-          paddingHorizontal: 16,
+          ...sides,
           paddingTop: 8,
           paddingBottom: insets.bottom + 24,
         }}
@@ -89,7 +91,7 @@ function Layouts() {
         <ListItem
           icon={HouseIcon}
           title="从首页走一遍"
-          description="首页、活动详情、报名、提交成功"
+          description="首页、活动详情、报名，消息和对话"
           onPress={() => router.push("/sample")}
         />
       </ListGroup>

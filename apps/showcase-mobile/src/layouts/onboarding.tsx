@@ -1,6 +1,7 @@
 import { type ComponentRef, type ComponentType, useMemo, useRef, useState } from "react";
-import { ScrollView, useWindowDimensions, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
+import { useSafeAreaFrame } from "react-native-safe-area-context";
 import { BottomBar } from "@/components/ui/bottom-bar";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Dialog } from "@/components/ui/dialog";
@@ -9,6 +10,7 @@ import { Divider, ListItem } from "@/components/ui/list";
 import { PageIndicator } from "@/components/ui/page-indicator";
 import { Text } from "@/components/ui/text";
 import { TopBar } from "@/components/ui/top-bar";
+import { useSides } from "@/components/ui/use-sides";
 import { ShieldCheckIcon } from "../sample-icons";
 import { GatherArt, RemindArt, TogetherArt } from "./onboarding-art";
 
@@ -54,7 +56,8 @@ export function OnboardingPage({
   onBrowse,
   onDone,
 }: OnboardingPageProps) {
-  const { width } = useWindowDimensions();
+  const { width } = useSafeAreaFrame();
+  const sides = useSides(16);
   const still = useReducedMotion();
   const pager = useRef<ComponentRef<typeof ScrollView>>(null);
   const [page, setPage] = useState(initialPage);
@@ -96,8 +99,8 @@ export function OnboardingPage({
             // 读屏只念眼前的这一页
             accessibilityElementsHidden={index !== page}
             importantForAccessibility={index === page ? "auto" : "no-hide-descendants"}
-            className="gap-6 px-4 pt-2"
-            style={{ width }}
+            className="gap-6 pt-2"
+            style={{ ...sides, width }}
           >
             <Art />
             <View className="gap-2">

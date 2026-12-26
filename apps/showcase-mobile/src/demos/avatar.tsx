@@ -11,29 +11,30 @@ const SIZES: [AvatarSize, number][] = [
   ["lg", 56],
   ["xl", 80],
 ];
+const SIDES = SIZES.map(([, side]) => side);
 
 export function AvatarDemo() {
   return (
     <Section title="头像">
       {/* 在线圆点和头像组的描边用的是卡片的底色，所以放在白卡片上看 */}
       <View className="gap-3 rounded-ui-2xl bg-ui-bg-surface p-4 shadow-ui-sm">
-        <SizeHeader sizes={SIZES.map(([, side]) => side)} />
-        <SizeRow label="文字">
+        <SizeHeader sizes={SIDES} />
+        <SizeRow label="文字" sizes={SIDES}>
           {SIZES.map(([size]) => (
             <Avatar key={size} size={size} name="张三" />
           ))}
         </SizeRow>
-        <SizeRow label="图标">
+        <SizeRow label="图标" sizes={SIDES}>
           {SIZES.map(([size]) => (
             <Avatar key={size} size={size} />
           ))}
         </SizeRow>
-        <SizeRow label="图片">
+        <SizeRow label="图片" sizes={SIDES}>
           {SIZES.map(([size]) => (
             <Avatar key={size} size={size} name="张三" image={SAMPLE_IMAGE} />
           ))}
         </SizeRow>
-        <SizeRow label="在线">
+        <SizeRow label="在线" sizes={SIDES}>
           {SIZES.map(([size]) => (
             <Avatar key={size} size={size} name="李四" online />
           ))}

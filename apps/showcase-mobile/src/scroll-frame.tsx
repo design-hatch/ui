@@ -3,6 +3,7 @@ import { Modal, ScrollView, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/button";
+import { InPage } from "./pane";
 
 /**
  * 自己会滚动的组件放在这里看：左右铺满、固定高度。里面的列表要打开 nestedScrollEnabled。
@@ -15,7 +16,7 @@ export function ScrollFrame({ height, children }: { height: number; children: Re
     <>
       <View className="-mx-4 overflow-hidden border-y border-ui-border-default" style={{ height }}>
         {/* 虚拟列表发现外面也是竖着滚的会报错。这里高度固定，没有那个问题，所以不让它知道 */}
-        <ScrollView.Context value={null}>{!full && children}</ScrollView.Context>
+        <ScrollView.Context value={null}>{!full && <InPage>{children}</InPage>}</ScrollView.Context>
       </View>
       <Button variant="ghost" size="sm" label="整页看" onPress={() => setFull(true)} />
       <Modal visible={full} animationType="slide" onRequestClose={() => setFull(false)}>

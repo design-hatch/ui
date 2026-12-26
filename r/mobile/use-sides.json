@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-sides",
+  "type": "registry:ui",
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/use-sides.ts",
+      "type": "registry:ui",
+      "content": "import { useWindowDimensions } from \"react-native\";\nimport { useSafeAreaFrame, useSafeAreaInsets } from \"react-native-safe-area-context\";\n\n/** 从多宽起不再铺满 */\nconst WIDE = 600;\n/** 内容最宽多少，包括左右各 16 的边距 */\nexport const WIDEST = 560;\n\n/**\n * 内容左右各让出多少：宽屏上最宽 560 并居中，系统占着左右两边时也让开，例如 iPhone Duo 展开后右上角的时间。\n * gap 是内容自己的边距，一般是 16。写在 contentContainerStyle 里，手指放在两边的空处也能滚动。\n * 按所在的那一块算：列表和详情并排时，外面用 SafeAreaFrameContext 和 SafeAreaInsetsContext 写明每一栏的宽和安全区\n */\nexport function useSides(gap = 0) {\n  const { width } = useSafeAreaFrame();\n  const { left, right } = useSafeAreaInsets();\n  const spare = width < WIDE ? 0 : (width - WIDEST) / 2;\n  return { paddingLeft: Math.max(left, spare) + gap, paddingRight: Math.max(right, spare) + gap };\n}\n\n/**\n * 底部弹出的一层最宽 560 并居中，这里算里面的内容还要让出多少：只有碰到左右安全区时才要，例如合上的 iPhone Duo。\n * 弹层盖在整个屏幕上，按屏幕的宽算，不看自己在哪一栏\n */\nexport function useSheetSides() {\n  const { width } = useWindowDimensions();\n  const { left, right } = useSafeAreaInsets();\n  const spare = Math.max(0, (width - WIDEST) / 2);\n  return { paddingLeft: Math.max(0, left - spare), paddingRight: Math.max(0, right - spare) };\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

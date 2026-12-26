@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { useSides } from "@/components/ui/use-sides";
 import { MapIcon, SlidersHorizontalIcon } from "../sample-icons";
 
 export type Activity = {
@@ -126,6 +127,7 @@ export function ActivitiesPage({
   onOpen,
 }: ActivitiesPageProps) {
   const insets = useSafeAreaInsets();
+  const sides = useSides(16);
   const { scrolled, onScroll } = useScrolled();
   const [open, setOpen] = useState(startOpen);
   // 多选和面板点了“查看”才生效，中途关掉就不算
@@ -215,7 +217,12 @@ export function ActivitiesPage({
           // 展开下拉时，Android 读屏不念被盖住的列表
           importantForAccessibility={dropped ? "no-hide-descendants" : "auto"}
           onScroll={onScroll}
-          contentContainerStyle={{ gap: 12, padding: 16, paddingBottom: insets.bottom + 16 }}
+          contentContainerStyle={{
+            ...sides,
+            gap: 12,
+            paddingTop: 16,
+            paddingBottom: insets.bottom + 16,
+          }}
         >
           <Text className="text-ui-md text-ui-text-secondary">{countResults(filter)} 个结果</Text>
           {activities.map((activity) => (

@@ -1,14 +1,15 @@
-import { useIsFocused, useRouter, useScrollToTop } from "expo-router";
+import { useIsFocused, useScrollToTop } from "expo-router";
 import { useRef } from "react";
+import { useOpenDetail } from "../../../details";
 import { HomePage } from "../../../layouts/home";
 import { BANNERS, POSTS } from "../../../layouts/sample-data";
 import { soon } from "../../../soon";
 
 export default function HomeScreen() {
-  const router = useRouter();
+  const open = useOpenDetail("index");
   const ref = useRef<{ scrollToTop: () => void }>(null);
   useScrollToTop(ref);
-  const openActivity = () => router.push("/sample/activity");
+  const openActivity = () => open({ name: "activity" });
   return (
     <HomePage
       ref={ref}

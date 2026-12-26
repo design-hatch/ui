@@ -8,7 +8,7 @@ export function RatingDemo() {
   const [value, setValue] = useState(0);
   return (
     <Section title="评分">
-      <View className="flex-row items-center gap-3">
+      <View className="flex-row flex-wrap items-center gap-x-3">
         <Rating label="评分" value={value} onValueChange={setValue} testID="rating" />
         <Text className="text-ui-md text-ui-text-secondary">
           {value > 0 ? `${value} 分` : "点星星打分"}

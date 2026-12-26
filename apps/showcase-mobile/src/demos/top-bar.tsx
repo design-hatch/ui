@@ -1,6 +1,5 @@
 import { type ReactNode, useState } from "react";
 import { ScrollView, View } from "react-native";
-import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { CloseIcon, EllipsisIcon, SearchIcon } from "@/components/ui/icons";
@@ -8,10 +7,11 @@ import { Overlay } from "@/components/ui/overlay";
 import { Tabs } from "@/components/ui/tabs";
 import { Text } from "@/components/ui/text";
 import { LargeTitle, TopBar, type TopBarProps } from "@/components/ui/top-bar";
+import { useSides } from "@/components/ui/use-sides";
+import { InPage } from "../pane";
 import { BellIcon, BookmarkIcon, Share2Icon } from "../sample-icons";
 import { Section } from "../section";
 
-const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 const nothing = () => {};
 const more = { icon: EllipsisIcon, label: "更多", onPress: nothing };
 
@@ -20,9 +20,9 @@ function State({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View className="gap-2">
       <Text className="text-ui-xs text-ui-text-secondary">{label}</Text>
-      <SafeAreaInsetsContext value={NO_INSETS}>
+      <InPage>
         <View className="-mx-4">{children}</View>
-      </SafeAreaInsetsContext>
+      </InPage>
     </View>
   );
 }
@@ -46,6 +46,7 @@ function Page({ name, onClose }: { name: PageName; onClose: () => void }) {
   const [offset, setOffset] = useState(0);
   const [tab, setTab] = useState("1");
   const [cover, setCover] = useState(true);
+  const sides = useSides();
   const bars: Record<PageName, TopBarProps> = {
     page: { title: "标题", actions: [more] },
     large: { variant: "large", title: "大标题", actions: [more] },
@@ -78,7 +79,13 @@ function Page({ name, onClose }: { name: PageName; onClose: () => void }) {
           setOffset(nativeEvent.contentOffset.y);
           setCover(nativeEvent.contentOffset.y < 160);
         }}
-        contentContainerStyle={{ gap: 16, paddingTop: name === "tabs" ? 12 : 0, paddingBottom: 48 }}
+        contentContainerStyle={{
+          // 封面图铺满，这里只看顶部栏，不另外居中
+          ...(name !== "cover" && sides),
+          gap: 16,
+          paddingTop: name === "tabs" ? 12 : 0,
+          paddingBottom: 48,
+        }}
       >
         {name === "large" && <LargeTitle>大标题</LargeTitle>}
         {name === "cover" && <View className="h-64 bg-ui-border-default" />}

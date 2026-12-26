@@ -6,6 +6,7 @@ import { type IconComponent, useColor } from "@/components/ui/lib";
 import { Overlay } from "@/components/ui/overlay";
 import { PopIn } from "@/components/ui/pop-in";
 import { Text } from "@/components/ui/text";
+import { WIDEST } from "@/components/ui/use-sides";
 
 export type PermissionNoticeProps = {
   /** 用户在系统授权框里选完以后改成 false，不管有没有允许 */
@@ -54,25 +55,24 @@ function Notice({
   );
 
   return (
-    <PopIn
-      progress={progress}
-      style={{ position: "absolute", top: insets.top + 8, left: 16, right: 16 }}
-    >
-      <View
-        accessible
-        accessibilityLabel={`${title}，${description}`}
-        accessibilityLiveRegion="polite"
-        testID={testID}
-        className="flex-row gap-3 rounded-ui-2xl bg-ui-bg-raised p-4 shadow-ui-lg"
-      >
-        <View className="h-10 w-10 items-center justify-center rounded-ui-lg bg-ui-brand-muted">
-          <Icon size={20} color={iconColor} />
+    <View className="absolute inset-x-0 items-center px-4" style={{ top: insets.top + 8 }}>
+      <PopIn progress={progress} style={{ width: "100%", maxWidth: WIDEST - 32 }}>
+        <View
+          accessible
+          accessibilityLabel={`${title}，${description}`}
+          accessibilityLiveRegion="polite"
+          testID={testID}
+          className="flex-row gap-3 rounded-ui-2xl bg-ui-bg-raised p-4 shadow-ui-lg"
+        >
+          <View className="h-10 w-10 items-center justify-center rounded-ui-lg bg-ui-brand-muted">
+            <Icon size={20} color={iconColor} />
+          </View>
+          <View className="flex-1 gap-0.5">
+            <Text className="text-ui-lg font-semibold text-ui-text-primary">{title}</Text>
+            <Text className="text-ui-sm text-ui-text-secondary">{description}</Text>
+          </View>
         </View>
-        <View className="flex-1 gap-0.5">
-          <Text className="text-ui-lg font-semibold text-ui-text-primary">{title}</Text>
-          <Text className="text-ui-sm text-ui-text-secondary">{description}</Text>
-        </View>
-      </View>
-    </PopIn>
+      </PopIn>
+    </View>
   );
 }

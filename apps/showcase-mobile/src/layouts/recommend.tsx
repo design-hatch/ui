@@ -6,6 +6,7 @@ import { LoadMore, type LoadMoreStatus } from "@/components/ui/load-more";
 import { PhotoCard } from "@/components/ui/photo-card";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { useSides } from "@/components/ui/use-sides";
 import type { Post } from "./home";
 
 /** 往下接着加载的一页。设计稿没画，内容取自别的几屏 */
@@ -57,6 +58,7 @@ export function RecommendPage({
   onOpen,
 }: RecommendPageProps) {
   const insets = useSafeAreaInsets();
+  const sides = useSides(16);
   const { scrolled, onScroll } = useScrolled();
   const list = useRef<ComponentRef<typeof FlatList<Post>>>(null);
   // 只在第一页时停到最下面，后面接上新的一页，滚动位置不跳
@@ -93,7 +95,7 @@ export function RecommendPage({
         }
         contentContainerStyle={{
           paddingTop: 8,
-          paddingHorizontal: 16,
+          ...sides,
           paddingBottom: insets.bottom,
         }}
       />

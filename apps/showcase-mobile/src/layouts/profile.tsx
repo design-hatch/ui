@@ -12,6 +12,7 @@ import { Tabs } from "@/components/ui/tabs";
 import { Text } from "@/components/ui/text";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { useSides } from "@/components/ui/use-sides";
 import type { Post } from "./home";
 
 type ProfileTab = "updates" | "photos" | "saved";
@@ -71,6 +72,7 @@ export function ProfilePage({
   onOpen: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  const sides = useSides(16);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [tab, setTab] = useState<ProfileTab>("updates");
   const [followed, setFollowed] = useState(false);
@@ -102,7 +104,8 @@ export function ProfilePage({
       >
         <View
           onLayout={({ nativeEvent }) => setAbove(nativeEvent.layout.height)}
-          className="gap-5 px-4 pb-3 pt-1"
+          className="gap-5 pb-3 pt-1"
+          style={sides}
         >
           <View className="items-center gap-2">
             <Avatar name={NAME} size="xl" />
@@ -130,7 +133,7 @@ export function ProfilePage({
             <Button variant="elevated" label="发消息" onPress={onMessage} className="flex-1" />
           </View>
         </View>
-        <View className="bg-ui-bg-page">
+        <View className="bg-ui-bg-page" style={useSides()}>
           <FadeLayer visible={stuck.scrolled} className="bg-ui-bg-page shadow-ui-sm" />
           <Tabs
             items={TABS}
@@ -143,9 +146,13 @@ export function ProfilePage({
           />
         </View>
         <View
-          className="gap-3 px-4 pt-4"
+          className="gap-3 pt-4"
           // 内容再少，标签页也能停到顶部栏下面
-          style={{ minHeight: viewport - TAB_HEIGHT, paddingBottom: insets.bottom + 16 }}
+          style={{
+            ...sides,
+            minHeight: viewport - TAB_HEIGHT,
+            paddingBottom: insets.bottom + 16,
+          }}
         >
           {tab === "updates" &&
             UPDATES.map(({ text, time, ...item }) => (

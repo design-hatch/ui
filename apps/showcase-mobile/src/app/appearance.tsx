@@ -4,6 +4,7 @@ import { ScrollView, View } from "react-native";
 import { ListGroup, ListItem } from "@/components/ui/list";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { useSides } from "@/components/ui/use-sides";
 import { MoonIcon, SmartphoneIcon, SunIcon } from "../sample-icons";
 import { setThemeChoice, type ThemeChoice, themeChoice } from "../theme";
 
@@ -18,10 +19,14 @@ export default function AppearanceScreen() {
   const router = useRouter();
   const [choice, setChoice] = useState(themeChoice);
   const { scrolled, onScroll } = useScrolled();
+  const sides = useSides(16);
   return (
     <View className="flex-1 bg-ui-bg-page">
       <TopBar title="外观" onBack={router.back} scrolled={scrolled} />
-      <ScrollView onScroll={onScroll} contentContainerStyle={{ padding: 16, paddingTop: 8 }}>
+      <ScrollView
+        onScroll={onScroll}
+        contentContainerStyle={{ ...sides, paddingTop: 8, paddingBottom: 16 }}
+      >
         <ListGroup
           title="深浅色"
           footer="跟随系统时，手机切换深色模式，应用也会跟着变。"

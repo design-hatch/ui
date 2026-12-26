@@ -122,7 +122,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 | 地点卡片 PlaceCard                                  | `place-card.tsx`             | 完成 |
 | 评论项 CommentItem                                  | `comment-item.tsx`           | 完成 |
 
-已在 iOS 和 Android 模拟器上检查过，也用真机（iPhone 12 Pro Max、Galaxy S24）检查过。
+已在 iOS 和 Android 模拟器上检查过，也用真机（iPhone 12 Pro Max、Galaxy S24）检查过。宽屏和窄屏只在模拟器上检查过：iPhone Duo 的外屏和内屏，Android 的 320、700 和 950 宽。
 
 “第三方标志 SocialLogo”只带微信：`WechatLogo` 可以传给第三方登录按钮的 `logo`，也可以传给列表项的 `icon`。Apple 的标志不收：它的[设计资源](https://developer.apple.com/design/resources/)协议只许用来画界面稿，不许放进软件，设计稿里也只画占位图形；Apple 登录用系统提供的按钮，Expo 项目用 `expo-apple-authentication`，写法见展示应用的第三方登录按钮示例。其他平台由项目按官方文件做好传进来，几个项目都要用时，先在 workspace 登记官方文件和规则，再加到这里。
 
@@ -188,7 +188,7 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 
 - 名字和画板一致，写成 `<布局>_<状态>`，例如 `详情_图文详情 · 已报名`。`src/layouts/names.ts` 列出全部 97 个，`src/layouts/screens/` 每类布局一个文件，做好一屏就在那里加一行，目录里才能点开。
 - 每个状态能单独打开，直接停在画板画的样子，和设计稿并排对照；从链接也能打开，例如 `ui-showcase://layout/框架_首次加载`，中文要先编码。
-- “从首页走一遍”是能走通的流程，路由在 `src/app/sample/`，用的是同一批页面。
+- “从首页走一遍”是能走通的流程，路由在 `src/app/sample/`，用的是同一批页面。840 宽以上时，首页和活动详情、消息和对话左右并排：分栏在 `two-pane.tsx`，右栏打开了什么、折叠和展开时怎么在右栏和单独一页之间换，在 `details.tsx`。
 - 页面不引用路由，换页和数据都由外面传进来，包括“今天”和表单里填好的内容。数据的类型写在页面文件里。以后要放进安装清单，不用拆。
 - 示例数据只由 `src/layouts/screens/` 和 `src/app/` 引用：几类布局共用的放 `src/layouts/sample-data.ts`，只有一类用的放在那一类的登记文件里。
 - 提交类的回调没成功时返回原因，页面用横幅写出来，照 `sign-up.tsx` 的 `SignUpFailure`；抛出错误也要接住，不能让按钮停在加载。
@@ -208,6 +208,7 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 - `Svg` 的宽高写整数：它会去掉小数，带 `viewBox` 时里面的图会跟着缩小。算出来有小数就用 `Math.ceil` 往上取整。
 - 字号固定，不跟随系统的字号设置：文字和输入框都从 `text.tsx` 引入，在那里统一关掉缩放。
 - 高度写成最小高度，文字换行时跟着长高。
+- 左右边距不写死 16，用 `use-sides.ts` 的 `useSides(16)`：600 宽以上时内容最宽 560 并居中，左右有安全区时也让开。滚动的页面写在 `contentContainerStyle` 里，两边的空处才滚得动。宽度用 `useSafeAreaFrame()` 取，不用 `useWindowDimensions()`，放进并排的一栏时才对；盖住整个屏幕的弹层相反。
 - 传进组件的 `className` 只用来排布，例如 `flex-1`。
 - 会按内容定宽的组件（例如带 `self-start` 的按钮）里面不写竖着的 `grow`：放在滚动页面里会把高度撑得很高。要居中就在外层写 `justify-center`。
 - `registry/*/ui/` 里的文件不以注释开头：安装时会去掉第一条语句前面的注释，整个文件的说明写在它后面。
@@ -351,6 +352,18 @@ npx shadcn@4.24.1 add @ui-mobile/use-leave-guard @ui-mobile/status-bar @ui-mobil
 ```
 
 页面怎么接这几个文件，照 `apps/showcase-mobile/src/app/sample/`。
+
+#### 宽屏和折叠屏
+
+组件自己会居中、让开左右的安全区。页面里自己写的内容，左右边距用 `useSides`，不写死 16：
+
+```tsx
+import { useSides } from "@/components/ui/use-sides";
+
+<ScrollView contentContainerStyle={{ paddingVertical: 16, ...useSides(16) }}>
+```
+
+列表和详情并排由项目自己做，照 `apps/showcase-mobile/src/two-pane.tsx` 和 `pane.tsx`：每一栏用 `SafeAreaFrameContext` 和 `SafeAreaInsetsContext` 写明自己的宽和安全区，里面的组件就按这一栏排。
 
 ### 管理后台
 

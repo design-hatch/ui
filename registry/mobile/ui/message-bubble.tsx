@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useState } from "react";
-import { type ImageSourcePropType, Pressable, useWindowDimensions, View } from "react-native";
+import { type ImageSourcePropType, Pressable, View } from "react-native";
 import Animated, {
   cancelAnimation,
   Easing,
@@ -10,6 +10,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
+import { useSafeAreaFrame } from "react-native-safe-area-context";
 import { Avatar } from "@/components/ui/avatar";
 import { ContextMenu, type ContextMenuProps } from "@/components/ui/context-menu";
 import { Image } from "@/components/ui/image";
@@ -24,6 +25,7 @@ import {
   UploadFileItem,
   type UploadFileItemProps,
 } from "@/components/ui/upload-file-item";
+import { useSides } from "@/components/ui/use-sides";
 
 type MessageContent =
   | { type?: "text"; text: string }
@@ -147,8 +149,10 @@ const STATES = { sent: "", sending: "正在发送", failed: "没发出去" } as 
 function Content(props: MessageBubbleProps) {
   const self = props.side === "self";
   const state = (self && props.state) || "sent";
-  // 最宽是屏幕的四分之三；宽屏上内容最宽 560，跟着它算
-  const max = Math.min(useWindowDimensions().width, 560) * 0.75;
+  // 最宽是屏幕的四分之三；两边让出来的不算
+  const { width } = useSafeAreaFrame();
+  const { paddingLeft, paddingRight } = useSides();
+  const max = (width - paddingLeft - paddingRight) * 0.75;
 
   if (props.type === "typing") {
     return (

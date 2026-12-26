@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { PlusIcon } from "@/components/ui/icons";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { useSides } from "@/components/ui/use-sides";
 
 export type Album = { image: ImageSourcePropType; title: string; count: number };
 
@@ -30,6 +31,7 @@ export type AlbumsPageProps = {
 /** 设计稿“列表 · 宫格”：以图片为主，一行两张卡片 */
 export function AlbumsPage({ albums, onBack, onAdd, onOpen }: AlbumsPageProps) {
   const insets = useSafeAreaInsets();
+  const sides = useSides(16);
   const { scrolled, onScroll } = useScrolled();
   return (
     <View className="flex-1 bg-ui-bg-page">
@@ -58,7 +60,7 @@ export function AlbumsPage({ albums, onBack, onAdd, onOpen }: AlbumsPageProps) {
         contentContainerStyle={{
           gap: GAP,
           paddingTop: 8,
-          paddingHorizontal: 16,
+          ...sides,
           paddingBottom: insets.bottom + 16,
         }}
       />

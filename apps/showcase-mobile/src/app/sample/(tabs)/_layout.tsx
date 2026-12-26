@@ -3,32 +3,49 @@ import { type BottomTabBarProps, type BottomTabNavigationOptions, Tabs } from "e
 import { useState } from "react";
 import { Easing } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PictureStatusBar } from "@/components/ui/status-bar";
 import { TabBar } from "@/components/ui/tab-bar";
+import { useDetails } from "../../../details";
 import { type SampleTab, TABS } from "../../../layouts/tabs";
+import { NoDetail, SampleDetail } from "../../../sample-details";
+import { TwoPane } from "../../../two-pane";
 
-/** 一级页面。页面由导航库管，标签栏用组件，换页的过渡照 workspace 的动效表配 */
+/** 一级页面。页面由导航库管，标签栏用组件，换页的过渡照 workspace 的动效表配。宽屏上右边一栏放点开的详情 */
 export default function SampleTabsLayout() {
   const still = useReducedMotion();
   const current = useCurrentTab();
+  const { opened } = useDetails();
+  const { top } = useSafeAreaInsets();
+  const [covered, setCovered] = useState(true);
+  const detail = opened[current];
   return (
-    <Tabs
-      tabBar={(props) => <SampleTabBar {...props} />}
-      screenOptions={({ route, navigation }) => ({
-        headerShown: false,
-        transitionSpec: {
-          animation: "timing",
-          // 换页以后导航库才来读，那时才知道这一页是进来还是离开
-          get config() {
-            return navigation.isFocused() ? ENTER : EXIT;
-          },
-        },
-        sceneStyleInterpolator: slide(still ? 0 : route.name === current ? 16 : 8),
-      })}
-    >
-      {TABS.map(({ value }) => (
-        <Tabs.Screen key={value} name={value} />
-      ))}
-    </Tabs>
+    <>
+      <PictureStatusBar onPicture={detail?.name === "activity" && covered && top === 0} />
+      <TwoPane
+        detail={detail ? <SampleDetail detail={detail} onCoverChange={setCovered} /> : <NoDetail />}
+        list={
+          <Tabs
+            tabBar={(props) => <SampleTabBar {...props} />}
+            screenOptions={({ route, navigation }) => ({
+              headerShown: false,
+              transitionSpec: {
+                animation: "timing",
+                // 换页以后导航库才来读，那时才知道这一页是进来还是离开
+                get config() {
+                  return navigation.isFocused() ? ENTER : EXIT;
+                },
+              },
+              sceneStyleInterpolator: slide(still ? 0 : route.name === current ? 16 : 8),
+            })}
+          >
+            {TABS.map(({ value }) => (
+              <Tabs.Screen key={value} name={value} />
+            ))}
+          </Tabs>
+        }
+      />
+    </>
   );
 }
 
@@ -41,7 +58,7 @@ function useCurrentTab() {
   const [last, setLast] = useState(tab ?? "index");
   const current = tab ?? last;
   if (current !== last) setLast(current);
-  return current;
+  return current as SampleTab;
 }
 
 // 和 motion.ts 里的 enter、exit 一致。导航库用的是 React Native 自带的动画，不能直接引用

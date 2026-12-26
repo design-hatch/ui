@@ -13,18 +13,18 @@ export function SpinnerDemo() {
   return (
     <Section title="加载图标">
       <SizeHeader sizes={SIZES} />
-      <SizeRow label="品牌">
+      <SizeRow label="品牌" sizes={SIZES}>
         {SIZES.map((size) => (
           <Spinner key={size} size={size} color={brand} />
         ))}
       </SizeRow>
-      <SizeRow label="中性">
+      <SizeRow label="中性" sizes={SIZES}>
         {SIZES.map((size) => (
           <Spinner key={size} size={size} color={neutral} />
         ))}
       </SizeRow>
       {/* 反色只用在品牌色底上 */}
-      <SizeRow label="反色">
+      <SizeRow label="反色" sizes={SIZES}>
         {SIZES.map((size) => (
           <View key={size} className="rounded-ui-md bg-ui-brand-solid p-2">
             <Spinner size={size} color={inverse} onSolid />

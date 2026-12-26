@@ -1,12 +1,6 @@
-import { type ComponentRef, useEffect, useRef, useState } from "react";
-import {
-  type ImageSourcePropType,
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { type ComponentRef, type RefObject, useEffect, useRef, useState } from "react";
+import { type ImageSourcePropType, ScrollView, StyleSheet, View } from "react-native";
+import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { ActionSheet } from "@/components/ui/action-sheet";
 import { BottomBar } from "@/components/ui/bottom-bar";
@@ -21,6 +15,7 @@ import { Tag, type TagTone } from "@/components/ui/tag";
 import { Text } from "@/components/ui/text";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { useSides } from "@/components/ui/use-sides";
 import {
   BookmarkIcon,
   CalendarIcon,
@@ -71,9 +66,12 @@ export type ActivityDetailPageProps = {
   joinedOn?: Date;
   /** 打开时就停在最下面，对照“已滚动”用 */
   startAtEnd?: boolean;
+  /** 滚到哪里记在外面。页面换了地方重新打开时从这里接着看，例如手机展开、合上 */
+  position?: RefObject<number>;
   /** 封面图还铺在状态栏后面，那里要用白字 */
   onCoverChange: (covered: boolean) => void;
-  onBack: () => void;
+  /** 和列表并排时不传，没有返回 */
+  onBack?: () => void;
   onSignUp: () => void;
   /** 没取消成就返回原因，写在对话框里；成功什么都不返回 */
   onCancelSignUp: () => Outcome;
@@ -91,6 +89,7 @@ export function ActivityDetailPage({
   activity,
   joinedOn,
   startAtEnd = false,
+  position,
   onCoverChange,
   onBack,
   onSignUp,
@@ -102,12 +101,19 @@ export function ActivityDetailPage({
   today,
 }: ActivityDetailPageProps) {
   const insets = useSafeAreaInsets();
+  const sides = useSides(16);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  // 只在打开时用一次
+  const start = useRef(position?.current ?? 0);
   const [sheet, setSheet] = useState<"more" | "joined">();
   const [canceling, setCanceling] = useState(false);
   // 正文的上边碰到顶部栏时，图就算滚走了
   const { scrolled, onScroll } = useScrolled(COVER - OVERLAP - insets.top - 56);
-  useEffect(() => onCoverChange(!scrolled), [scrolled, onCoverChange]);
+  // iPhone Duo 的时间在右上角，位置更低，图还没滚完就露在正文上了
+  const side = insets.top === 0 ? insets.right : 0;
+  const beside = useScrolled(COVER - OVERLAP - side * 1.5);
+  const covered = side > 0 ? !beside.scrolled : !scrolled;
+  useEffect(() => onCoverChange(covered), [covered, onCoverChange]);
   const joined = joinedOn !== undefined;
   const [day = "", weekday = ""] = formatDay(joinedOn ?? activity.day, today).split(" ");
 
@@ -115,10 +121,17 @@ export function ActivityDetailPage({
     <View className="flex-1 bg-ui-bg-page">
       <ScrollView
         ref={scroll}
-        onScroll={onScroll}
-        onContentSizeChange={
-          startAtEnd ? () => scroll.current?.scrollToEnd({ animated: false }) : undefined
-        }
+        onScroll={(event) => {
+          onScroll(event);
+          beside.onScroll(event);
+          if (position) position.current = event.nativeEvent.contentOffset.y;
+        }}
+        onContentSizeChange={() => {
+          if (startAtEnd) scroll.current?.scrollToEnd({ animated: false });
+          else if (start.current > 0)
+            scroll.current?.scrollTo({ y: start.current, animated: false });
+          start.current = 0;
+        }}
         // 封面图要铺到屏幕最上边
         contentInsetAdjustmentBehavior="never"
       >
@@ -127,9 +140,9 @@ export function ActivityDetailPage({
           <CoverShade />
         </View>
         <View
-          className="gap-6 rounded-t-ui-3xl bg-ui-bg-page px-4 pt-5"
+          className="gap-6 rounded-t-ui-3xl bg-ui-bg-page pt-5"
           // 底下多留一份：操作栏的圆角也盖住一截正文
-          style={{ marginTop: -OVERLAP, paddingBottom: OVERLAP * 2 }}
+          style={{ ...sides, marginTop: -OVERLAP, paddingBottom: OVERLAP * 2 }}
         >
           <View className="gap-3">
             <View className="flex-row flex-wrap gap-2">
@@ -286,11 +299,11 @@ const SHADE = [
 
 /** 顶部压暗：封面图的上部盖一条渐隐的深色，状态栏上的字才看得清 */
 function CoverShade() {
-  const { width } = useWindowDimensions();
+  const { width } = useSafeAreaFrame();
   const insets = useSafeAreaInsets();
   const color = useColor("bg-media-overlay");
-  // 安全区的下边正好暗到一半
-  const height = insets.top * 2;
+  // 安全区的下边正好暗到一半。iPhone Duo 展开后时间在右上角，上面没有安全区，按右边的宽来算
+  const height = (insets.top || insets.right) * 2;
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <Svg width={width} height={height}>

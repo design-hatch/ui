@@ -14,6 +14,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { toast } from "@/components/ui/toast";
 import { TopBar } from "@/components/ui/top-bar";
+import { useSides } from "@/components/ui/use-sides";
 import { DownloadIcon, MessageIcon, ScanTextIcon, Share2Icon } from "../sample-icons";
 import { PhotoStage, type PhotoStageHandle, type PhotoStageProps } from "./photo-stage";
 
@@ -81,6 +82,7 @@ export function PhotoViewer({
   startZoom,
 }: PhotoViewerProps) {
   const insets = useSafeAreaInsets();
+  const sides = useSides(16);
   const stage = useRef<PhotoStageHandle>(null);
   const [wanted, setWanted] = useState(startIndex);
   const index = Math.min(wanted, photos.length - 1);
@@ -154,8 +156,8 @@ export function PhotoViewer({
           />
           <View
             pointerEvents="box-none"
-            className="gap-4 px-4 pt-4"
-            style={{ paddingBottom: insets.bottom + 16 }}
+            className="gap-4 pt-4"
+            style={{ ...sides, paddingBottom: insets.bottom + 16 }}
           >
             <View pointerEvents="none" className="gap-0.5">
               <Text className="text-ui-lg font-semibold text-ui-text-on-media">{photo.title}</Text>

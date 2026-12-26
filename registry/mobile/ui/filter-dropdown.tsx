@@ -15,6 +15,7 @@ import { cx, useColor } from "@/components/ui/lib";
 import { move, usePresence } from "@/components/ui/motion";
 import { PressLayer } from "@/components/ui/press-layer";
 import { Text } from "@/components/ui/text";
+import { useSides } from "@/components/ui/use-sides";
 
 export type FilterDropdownProps = {
   visible: boolean;
@@ -44,6 +45,7 @@ export function FilterDropdown({
   testID,
 }: FilterDropdownProps) {
   const { height: screen } = useWindowDimensions();
+  const sides = useSides();
   const [area, setArea] = useState(screen);
   const { mounted, progress } = usePresence(visible);
 
@@ -101,7 +103,7 @@ export function FilterDropdown({
             onLayout={({ nativeEvent: { layout } }) => {
               height.set(progress.get() === 0 ? layout.height : move(layout.height));
             }}
-            style={{ maxHeight: Math.min(screen * 0.6, area) }}
+            style={{ ...sides, maxHeight: Math.min(screen * 0.6, area) }}
             className="absolute inset-x-0 top-0"
           >
             <ScrollView

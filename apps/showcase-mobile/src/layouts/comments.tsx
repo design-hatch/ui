@@ -23,6 +23,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { toast } from "@/components/ui/toast";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { useSides } from "@/components/ui/use-sides";
 import { FlagIcon } from "../sample-icons";
 import { type Report, ReportSheet } from "./report-sheet";
 
@@ -386,6 +387,7 @@ function ReplyingTo({
   progress: SharedValue<number>;
   onHeight: (height: number) => void;
 }) {
+  const sides = useSides(16);
   const [content, setContent] = useState(comment);
   if (comment && content !== comment) setContent(comment);
   const fade = useAnimatedStyle(() => ({ opacity: progress.get() }));
@@ -402,7 +404,10 @@ function ReplyingTo({
         <Animated.View
           pointerEvents="none"
           onLayout={({ nativeEvent }) => onHeight(nativeEvent.layout.height)}
-          style={[{ position: "absolute", top: 0, left: 16, right: 16 }, place]}
+          style={[
+            { position: "absolute", top: 0, left: sides.paddingLeft, right: sides.paddingRight },
+            place,
+          ]}
         >
           <View className="rounded-ui-2xl bg-ui-bg-surface shadow-ui-sm">
             <CommentItem {...content} replies={undefined} onReply={() => {}} />

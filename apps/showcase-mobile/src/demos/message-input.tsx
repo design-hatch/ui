@@ -1,6 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { FlatList, Keyboard, View } from "react-native";
-import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { ActionSheet } from "@/components/ui/action-sheet";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -11,10 +10,11 @@ import { MessageInput } from "@/components/ui/message-input";
 import { Overlay } from "@/components/ui/overlay";
 import { Text } from "@/components/ui/text";
 import { TopBar } from "@/components/ui/top-bar";
+import { useSides } from "@/components/ui/use-sides";
 import { SAMPLE_IMAGE } from "../sample-image";
+import { InPage } from "../pane";
 import { Section } from "../section";
 
-const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 const nothing = () => {};
 
 /** 示例排在页面中间，不用让出安全区和键盘；左右铺满屏幕 */
@@ -22,9 +22,9 @@ function State({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View className="gap-2">
       <Text className="text-ui-xs text-ui-text-secondary">{label}</Text>
-      <SafeAreaInsetsContext value={NO_INSETS}>
+      <InPage>
         <View className="-mx-4">{children}</View>
-      </SafeAreaInsetsContext>
+      </InPage>
     </View>
   );
 }
@@ -86,6 +86,7 @@ function Chat({ onClose }: { onClose: () => void }) {
     deliver(id, kind, content.includes("失败"));
   };
 
+  const sides = useSides(16);
   const bubble = (message: Message) => {
     const { id, kind, text: content, from } = message;
     const body =
@@ -131,7 +132,7 @@ function Chat({ onClose }: { onClose: () => void }) {
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         onScroll={({ nativeEvent }) => setAway(nativeEvent.contentOffset.y > 4)}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 8 }}
+        contentContainerStyle={{ ...sides, paddingVertical: 8 }}
         renderItem={({ item, index }) => {
           const before = messages[messages.length - index - 2];
           const together = item.from === "other" && before?.from === "other";

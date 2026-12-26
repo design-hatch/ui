@@ -179,7 +179,8 @@ export function ListItem({
         </View>
       )}
       {leading !== undefined && <View className="w-10 items-center">{leading}</View>}
-      <View className="flex-1 gap-0.5">
+      {/* 窄屏上右边的值很长时，标题至少留出四个字 */}
+      <View className={cx("flex-1 gap-0.5", value !== undefined && "min-w-18")}>
         <Text
           numberOfLines={1}
           className={cx(

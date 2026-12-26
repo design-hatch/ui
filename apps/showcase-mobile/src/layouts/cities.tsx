@@ -8,6 +8,7 @@ import { PageState } from "@/components/ui/page-state";
 import { SearchField } from "@/components/ui/search-field";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { useSides } from "@/components/ui/use-sides";
 import { SearchXIcon } from "../sample-icons";
 
 export type City = { name: string; pinyin: string };
@@ -71,6 +72,7 @@ export type CitiesPageProps = {
 /** 设计稿“列表 · 字母索引”：按拼音分组的长列表，右边按住索引条跳到某一组 */
 export function CitiesPage({ cities, startLetter, onBack, onSelect }: CitiesPageProps) {
   const insets = useSafeAreaInsets();
+  const sides = useSides();
   const all = useScrolled();
   const found = useScrolled();
   const list = useRef<List>(null);
@@ -139,8 +141,9 @@ export function CitiesPage({ cities, startLetter, onBack, onSelect }: CitiesPage
           {/* 索引条在安全区以上居中 */}
           <View
             pointerEvents="box-none"
-            style={{ bottom: insets.bottom }}
-            className="absolute inset-x-0 top-0"
+            // 靠着内容的右边，不靠屏幕的右边
+            style={{ right: sides.paddingRight, bottom: insets.bottom }}
+            className="absolute left-0 top-0"
           >
             <IndexBar
               key={String(held)}

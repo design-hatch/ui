@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LocateButton, type LocateButtonProps } from "@/components/ui/locate-button";
 import { DURATION, EASING } from "@/components/ui/motion";
 import { TopBar } from "@/components/ui/top-bar";
+import { useSides } from "@/components/ui/use-sides";
 
 /** 地图上的搜索栏占多高，不算安全区 */
 export const MAP_BAR = 56;
@@ -61,6 +62,7 @@ export function MapCard({
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  const sides = useSides(16);
   const [size, setSize] = useState(0);
   const whole = size && size + insets.bottom + MARGIN;
   useEffect(() => {
@@ -94,7 +96,15 @@ export function MapCard({
       accessibilityElementsHidden={!visible}
       importantForAccessibility={visible ? "auto" : "no-hide-descendants"}
       onLayout={(event) => setSize(event.nativeEvent.layout.height)}
-      style={[{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + MARGIN }, slide]}
+      style={[
+        {
+          position: "absolute",
+          left: sides.paddingLeft,
+          right: sides.paddingRight,
+          bottom: insets.bottom + MARGIN,
+        },
+        slide,
+      ]}
     >
       {last.current}
     </Animated.View>
@@ -108,6 +118,7 @@ export function MapLocateButton({
   ...button
 }: LocateButtonProps & { sheet?: SharedValue<number>; card: SharedValue<number> }) {
   const insets = useSafeAreaInsets();
+  const sides = useSides(16);
   const follow = useAnimatedStyle(() => ({
     transform: [
       {
@@ -120,7 +131,7 @@ export function MapLocateButton({
     ],
   }));
   return (
-    <Animated.View style={[{ position: "absolute", right: 16, bottom: 0 }, follow]}>
+    <Animated.View style={[{ position: "absolute", right: sides.paddingRight, bottom: 0 }, follow]}>
       <View>
         <LocateButton {...button} />
       </View>

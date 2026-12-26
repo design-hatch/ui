@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, type ImageSourcePropType, Keyboard, View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { ActionSheet } from "@/components/ui/action-sheet";
@@ -12,6 +12,7 @@ import { MessageInput } from "@/components/ui/message-input";
 import { usePresence } from "@/components/ui/motion";
 import { TopBar } from "@/components/ui/top-bar";
 import type { UploadFileItemProps } from "@/components/ui/upload-file-item";
+import { useSides } from "@/components/ui/use-sides";
 import { formatClock } from "./format-clock";
 
 export type ChatPerson = {
@@ -62,9 +63,14 @@ export type ChatPageProps = {
   today: Date;
   /** 打开时输入栏里已经写了什么 */
   initialDraft?: string;
+  /** 正在写的字。要在页面关掉以后留着时用 */
+  onDraftChange?: (draft: string) => void;
+  /** 从最新一条往上翻了多远，记在外面。页面换了地方重新打开时从这里接着看，例如手机展开、合上 */
+  position?: RefObject<number>;
   /** 打开时就在写，键盘是弹出来的 */
   startWriting?: boolean;
-  onBack: () => void;
+  /** 和列表并排时不传，没有返回 */
+  onBack?: () => void;
   onMore: () => void;
   /**
    * 发文字，点常见问题也是它。发出去、没发出去都改 messages：先加一条 state 是 sending 的，
@@ -135,6 +141,8 @@ export function ChatPage({
   ended = false,
   today,
   initialDraft,
+  onDraftChange,
+  position,
   startWriting,
   onBack,
   onMore,
@@ -146,8 +154,11 @@ export function ChatPage({
   onOpen,
 }: ChatPageProps) {
   const rows = useMemo(() => toRows(messages, today), [messages, today]);
+  const sides = useSides(16);
   const list = useRef<FlatList<Row>>(null);
   const [adding, setAdding] = useState(false);
+  // 只在打开时用一次
+  const start = useRef(position?.current ?? 0);
 
   // 列表倒着排：offset 是 0 时停在最新一条，越大翻得越往上
   const size = useRef({ offset: 0, viewport: 0, content: 0 });
@@ -196,15 +207,23 @@ export function ChatPage({
           maintainVisibleContentPosition={{ minIndexForVisible: 0, autoscrollToTopThreshold: AWAY }}
           keyboardDismissMode="on-drag"
           keyboardShouldPersistTaps="handled"
-          onScroll={({ nativeEvent }) => measure({ offset: nativeEvent.contentOffset.y })}
+          onScroll={({ nativeEvent }) => {
+            measure({ offset: nativeEvent.contentOffset.y });
+            if (position) position.current = nativeEvent.contentOffset.y;
+          }}
           onLayout={({ nativeEvent }) => measure({ viewport: nativeEvent.layout.height })}
-          onContentSizeChange={(_width, content) => measure({ content })}
+          onContentSizeChange={(_width, content) => {
+            measure({ content });
+            if (start.current > 0)
+              list.current?.scrollToOffset({ offset: start.current, animated: false });
+            start.current = 0;
+          }}
           // 消息少的时候从上面开始排。倒着排时，paddingTop 是最下面
           contentContainerStyle={{
             flexGrow: 1,
             justifyContent: "flex-end",
             paddingTop: 8,
-            paddingHorizontal: 16,
+            ...sides,
           }}
           ListHeaderComponent={
             <View>
@@ -254,6 +273,7 @@ export function ChatPage({
       </View>
       <Composer
         initialDraft={initialDraft}
+        onDraftChange={onDraftChange}
         startWriting={startWriting}
         ended={ended}
         covering={below}
@@ -345,23 +365,28 @@ function NewMessages({ count, onPress }: { count: number; onPress: () => void })
 /** 正在写的字放在这里，打字时上面的消息不用跟着重画 */
 function Composer({
   initialDraft = "",
+  onDraftChange,
   startWriting,
   ended,
   covering,
   onSend,
   onAdd,
-}: Pick<ChatPageProps, "initialDraft" | "startWriting" | "ended" | "onSend"> & {
+}: Pick<ChatPageProps, "initialDraft" | "onDraftChange" | "startWriting" | "ended" | "onSend"> & {
   covering: boolean;
   onAdd: () => void;
 }) {
   const [draft, setDraft] = useState(initialDraft);
+  const write = (text: string) => {
+    setDraft(text);
+    onDraftChange?.(text);
+  };
   return (
     <MessageInput
       value={draft}
-      onChangeText={setDraft}
+      onChangeText={write}
       onSend={() => {
         onSend(draft.trim());
-        setDraft("");
+        write("");
       }}
       onAdd={onAdd}
       disabled={ended}

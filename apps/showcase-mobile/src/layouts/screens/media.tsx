@@ -6,12 +6,13 @@ import {
   PixelRatio,
   Pressable,
   ScrollView,
-  useWindowDimensions,
   View,
 } from "react-native";
+import { useSafeAreaFrame } from "react-native-safe-area-context";
 import { useStatusBarStyle } from "@/components/ui/status-bar";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { useSides } from "@/components/ui/use-sides";
 import { soon } from "../../soon";
 import type { Screens } from "../names";
 import type { Rect } from "../photo-stage";
@@ -130,9 +131,12 @@ function Media({
   const loadOriginal = useSampleOriginals();
   const statusBarStyle = useStatusBarStyle(viewing !== undefined && statusBar !== "page");
   const { scrolled, onScroll } = useScrolled();
-  const { width } = useWindowDimensions();
+  const { width } = useSafeAreaFrame();
+  const { paddingLeft, paddingRight } = useSides();
   // 一行三张，中间两条缝。往下取到整像素：交给系统取整可能往上，三张加起来比屏幕宽，第三张就换行了
-  const tileSize = Math.floor(((width - 2 * GAP) / 3) * PixelRatio.get()) / PixelRatio.get();
+  const tileSize =
+    Math.floor(((width - paddingLeft - paddingRight - 2 * GAP) / 3) * PixelRatio.get()) /
+    PixelRatio.get();
   const tiles = useRef(new Map<string, ComponentRef<typeof View>>());
 
   const measure = async (index: number) => {
@@ -165,7 +169,13 @@ function Media({
         <TopBar title="江边两日" scrolled={scrolled} onBack={onBack} />
         <ScrollView
           onScroll={onScroll}
-          contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap", gap: GAP }}
+          contentContainerStyle={{
+            paddingLeft,
+            paddingRight,
+            flexDirection: "row",
+            flexWrap: "wrap",
+            gap: GAP,
+          }}
         >
           {photos.map((photo, index) => (
             <Pressable

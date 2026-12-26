@@ -22,6 +22,7 @@ import { Cutout, type Frame, type Size } from "@/components/ui/cutout";
 import { cx } from "@/components/ui/lib";
 import { move } from "@/components/ui/motion";
 import { Text } from "@/components/ui/text";
+import { WIDEST } from "@/components/ui/use-sides";
 
 /** 框离屏幕左右的距离 */
 const MARGIN = 16;
@@ -109,7 +110,9 @@ function Cropper({
   // 框在屏幕上的位置。屏幕太矮时框跟着缩小，提示才放得下
   const top = insets?.top ?? 0;
   const free = area.height - top - (insets?.bottom ?? 0);
-  const width = Math.round(Math.min(area.width - MARGIN * 2, (free - HINT) * aspect));
+  const width = Math.round(
+    Math.min(Math.min(area.width, WIDEST) - MARGIN * 2, (free - HINT) * aspect),
+  );
   const height = Math.round(width / aspect);
   const frame: Frame = {
     left: Math.round((area.width - width) / 2),
