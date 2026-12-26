@@ -1,7 +1,14 @@
 "use client";
 
 import { Play } from "lucide-react";
-import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { cx, focusEdge } from "@/components/ui/lib";
@@ -59,6 +66,8 @@ function Player({ src, title, poster, captions, duration, crossOrigin, className
     const timer = setTimeout(() => setFresh(false), DOUBLE);
     return () => clearTimeout(timer);
   }, [fresh]);
+  // 有的框架换页时只把离开的页面藏起来，不停下来会在后面接着响
+  useLayoutEffect(() => () => video.current?.pause(), []);
 
   const start = () => {
     // 马上画出来，在这一下点击里就开始播放：有的浏览器过后再播会拦下来
