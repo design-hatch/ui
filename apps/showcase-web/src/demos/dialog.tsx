@@ -1,6 +1,7 @@
-import { type ComponentProps, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, type DialogProps } from "@/components/ui/dialog";
+import { TextField } from "@/components/ui/text-field";
 import { toast } from "@/components/ui/toast";
 import { Row } from "../row";
 
@@ -22,21 +23,17 @@ function Sample({
   );
 }
 
-/** 文本框写好以后换成 TextField */
-const Field = ({ label, ...input }: { label: string } & ComponentProps<"input">) => (
-  <label className="flex flex-col gap-1.5 text-ui-md font-medium text-ui-text-primary">
-    {label}
-    <input
-      {...input}
-      className="min-h-12 w-full rounded-ui-xl bg-ui-bg-sunken px-4 text-ui-lg font-normal outline-ui-border-focus placeholder:text-ui-text-secondary focus:outline-2"
-    />
-  </label>
-);
-
 const CONTACT = (
   <div className="flex flex-col gap-4">
-    <Field label="姓名" name="name" autoComplete="name" placeholder="请输入姓名" />
-    <Field label="手机号" name="phone" type="tel" autoComplete="tel" placeholder="请输入手机号" />
+    <TextField on="panel" label="姓名" name="name" autoComplete="name" placeholder="请输入姓名" />
+    <TextField
+      on="panel"
+      label="手机号"
+      name="phone"
+      type="tel"
+      autoComplete="tel"
+      placeholder="请输入手机号"
+    />
   </div>
 );
 
@@ -107,7 +104,7 @@ export function DialogDemo() {
               "团队人数",
               "想先试什么",
             ].map((label) => (
-              <Field key={label} label={label} placeholder={`请输入${label}`} />
+              <TextField on="panel" key={label} label={label} placeholder={`请输入${label}`} />
             ))}
           </div>
         </Sample>

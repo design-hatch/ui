@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { cx, focusInner } from "@/components/ui/lib";
 import { NavLink } from "@/components/ui/nav-link";
-import { collapseMotion, sheetBackdropMotion, sheetMotion } from "@/components/ui/transitions";
+import { collapseMotion, dialogBackdropMotion, dialogMotion } from "@/components/ui/transitions";
 import { useKeepInView } from "@/components/ui/use-keep-in-view";
 
 export type SideNavLink = {
@@ -100,7 +100,7 @@ function SheetNav({
       />
       <Dialog.Portal>
         <Dialog.Backdrop
-          className={cx("fixed inset-0 z-50 bg-ui-bg-overlay", sheetBackdropMotion)}
+          className={cx("fixed inset-0 z-50 bg-ui-bg-overlay", dialogBackdropMotion)}
         />
         <Dialog.Popup
           onClick={closeOnLink}
@@ -108,7 +108,7 @@ function SheetNav({
             "fixed z-50 flex flex-col bg-ui-bg-raised shadow-ui-lg outline-none",
             "max-ui-tablet:inset-x-0 max-ui-tablet:bottom-0 max-ui-tablet:max-h-[85dvh] max-ui-tablet:rounded-t-ui-3xl",
             "ui-tablet:inset-0 ui-tablet:m-auto ui-tablet:h-fit ui-tablet:max-h-[80dvh] ui-tablet:w-110 ui-tablet:rounded-ui-3xl",
-            sheetMotion,
+            dialogMotion,
           )}
         >
           <div className="flex shrink-0 items-center justify-between gap-3 px-4 pt-5 pb-3 ui-tablet:px-8 ui-tablet:pt-8 ui-tablet:pb-4">

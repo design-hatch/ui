@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
+import { TextField } from "@/components/ui/text-field";
 import { White } from "../row";
 
 export function BannerDemo() {
@@ -49,16 +50,7 @@ export function BannerDemo() {
             permanent
             className="mb-6"
           />
-          {/* 文本框写好以后换成 TextField */}
-          <label className="flex flex-col gap-1.5 text-ui-md font-medium text-ui-text-primary">
-            手机号
-            <input
-              id="banner-phone"
-              type="tel"
-              placeholder="请输入手机号"
-              className="min-h-12 rounded-ui-xl bg-ui-bg-sunken px-4 text-ui-lg font-normal outline-ui-border-focus placeholder:text-ui-text-secondary focus:outline-2"
-            />
-          </label>
+          <TextField on="panel" label="手机号" type="tel" placeholder="请输入手机号" />
         </White>
       </div>
     </div>

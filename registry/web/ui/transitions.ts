@@ -64,6 +64,7 @@ export const dismissMotion = cx("h-(--collapsible-panel-height)", expand);
 /** 开关的滑块：滑到另一边 */
 export const switchMotion =
   "transition-[translate] duration-ui-normal ease-ui-standard motion-reduce:transition-none";
+
 /** 分段控件的底色、标签页的下划线和底色：滑到新位置 */
 export const slideMotion =
   "transition-[translate,width] duration-ui-normal ease-ui-standard motion-reduce:transition-none";
@@ -81,27 +82,18 @@ export const collapseMotion = cx(
   expand,
 );
 
-/** 从按钮打开的一列内容：手机上从底部滑入，平板上淡入并从 95% 放大，和对话框一样 */
-export const sheetMotion = cx(
 /** 对话框：手机上从底部滑入，平板和桌面从 95% 放大 */
 export const dialogMotion = cx(
   "transition-[opacity,translate,scale] duration-ui-slow ease-ui-enter data-ending-style:duration-ui-normal",
   "ui-tablet:duration-ui-normal ui-tablet:data-ending-style:duration-ui-fast",
   leave,
   closed,
-  "motion-safe:max-ui-tablet:data-starting-style:translate-y-full motion-safe:max-ui-tablet:data-ending-style:translate-y-full",
-  "ui-tablet:data-starting-style:opacity-0 ui-tablet:data-ending-style:opacity-0",
   "ui-tablet:data-starting-style:opacity-0 ui-tablet:data-ending-style:opacity-0",
   "motion-safe:max-ui-tablet:data-starting-style:translate-y-full motion-safe:max-ui-tablet:data-ending-style:translate-y-full",
   "motion-safe:ui-tablet:data-starting-style:scale-95 motion-safe:ui-tablet:data-ending-style:scale-95",
   "motion-reduce:data-starting-style:opacity-0 motion-reduce:data-ending-style:opacity-0",
 );
 
-/** sheetMotion 下面的遮罩，和它一样长 */
-export const sheetBackdropMotion = cx(
-  "transition-opacity duration-ui-slow ease-ui-enter data-ending-style:duration-ui-normal ui-tablet:duration-ui-normal ui-tablet:data-ending-style:duration-ui-fast",
-  fade,
-  leave,
 /** 对话框下面的遮罩，和对话框一样长 */
 export const dialogBackdropMotion = cx(
   "transition-opacity duration-ui-slow ease-ui-enter data-ending-style:duration-ui-normal",

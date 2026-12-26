@@ -2,7 +2,7 @@
 
 import { Menu } from "@base-ui/react/menu";
 import { Check, ChevronDown, Globe } from "lucide-react";
-import { cx, focusRing } from "@/components/ui/lib";
+import { cx, focusInner, focusRing } from "@/components/ui/lib";
 import { popMotion } from "@/components/ui/transitions";
 
 export type Language = {
@@ -60,11 +60,11 @@ export function LanguageMenu({
                   hrefLang={lang}
                   aria-current={selected || undefined}
                   className={cx(
-                    "flex min-h-11 items-center gap-2 rounded-ui-lg px-3 text-ui-lg outline-none",
+                    "flex min-h-11 items-center gap-2 rounded-ui-lg px-3 text-ui-lg",
                     selected
                       ? "bg-ui-brand-muted font-medium text-ui-brand-text"
                       : "text-ui-text-primary data-highlighted:bg-ui-bg-hover",
-                    "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ui-border-focus",
+                    focusInner,
                   )}
                 >
                   <span className="flex-1">{label}</span>
