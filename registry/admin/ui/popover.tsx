@@ -49,6 +49,10 @@ export type PopoverProps = PopoverPlacement & {
   openOnHover?: boolean;
   /** 不写标题时，里面要有别的标题，例如 PersonInfo 的姓名 */
   title?: string;
+  /** 里面没有标题时，给读屏念的名称 */
+  "aria-label"?: string;
+  /** 宽度跟着内容走，不固定成 280。放高级筛选、日期面板这些自己定宽度的内容时用 */
+  fit?: boolean;
   /** 要由外面决定开关时才传，例如点了里面的按钮就关 */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -60,11 +64,13 @@ export function Popover({
   trigger,
   openOnHover = false,
   title,
+  fit = false,
   open,
   onOpenChange,
   side,
   align,
   children,
+  "aria-label": label,
 }: PopoverProps) {
   return (
     <BasePopover.Root open={open} onOpenChange={(next) => onOpenChange?.(next)}>
@@ -74,7 +80,12 @@ export function Popover({
         // 从按钮移到气泡上要经过一小段空隙
         closeDelay={100}
       />
-      <PopoverPanel side={side} align={align} className="w-70 gap-2">
+      <PopoverPanel
+        side={side}
+        align={align}
+        aria-label={label}
+        className={cx("gap-2", !fit && "w-70")}
+      >
         {title !== undefined && <PopoverTitle>{title}</PopoverTitle>}
         {children}
       </PopoverPanel>

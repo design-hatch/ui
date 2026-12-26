@@ -98,6 +98,7 @@ export default {
     "view-bar": { title: "视图栏 ViewBar", categories: ["表格"] },
     "column-settings": { title: "列设置面板 ColumnSettings", categories: ["表格"] },
     "header-menu": { title: "表头菜单 HeaderMenu", categories: ["表格"] },
+    "filter-builder": { title: "高级筛选面板 FilterBuilder", categories: ["表格"] },
     avatar: { title: "头像 Avatar", categories: ["展示"] },
     tag: { title: "标签 Tag", categories: ["展示"] },
     badge: { title: "徽标 Badge", categories: ["展示"] },
