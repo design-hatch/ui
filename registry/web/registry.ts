@@ -38,6 +38,8 @@ export default {
     tag: { title: "标签 Tag", categories: ["展示"] },
     accordion: { title: "折叠面板 Accordion", categories: ["展示"] },
     "device-frame": { title: "设备框 DeviceFrame", categories: ["展示"] },
+    quote: { title: "引用 Quote", categories: ["展示"] },
+    "code-block": { title: "代码块 CodeBlock", categories: ["展示"] },
     "announcement-bar": { title: "公告条 AnnouncementBar", categories: ["营销"] },
     "section-heading": { title: "区块标题 SectionHeading", categories: ["营销"] },
     "feature-card": { title: "功能卡片 FeatureCard", categories: ["营销"] },
