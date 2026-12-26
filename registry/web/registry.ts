@@ -49,6 +49,7 @@ export default {
     quote: { title: "引用 Quote", categories: ["展示"] },
     "code-block": { title: "代码块 CodeBlock", categories: ["展示"] },
     callout: { title: "提示块 Callout", categories: ["展示"] },
+    chip: { title: "筛选标签 Chip、ChipGroup", categories: ["展示"] },
     "content-card": { title: "内容卡片 ContentCard", categories: ["展示"] },
     image: { title: "图片 Image", categories: ["展示"] },
     "announcement-bar": { title: "公告条 AnnouncementBar", categories: ["营销"] },
