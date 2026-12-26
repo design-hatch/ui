@@ -9,9 +9,10 @@ import { ContentList, type ContentListProps } from "../content-list";
 import type { Sort } from "../content-filter";
 import { DepartmentMembers } from "../department-members";
 import { layoutHref, type Screens } from "../names";
+import { EXPORTS } from "./exports";
 import { inFrame } from "./in-frame";
 
-/** 几屏都一样的：现在的时间、登录的人、点名称时在抽屉里看 */
+/** 几屏都一样的：现在的时间、登录的人、点名称时在抽屉里看、点“导出”弹出对话框 */
 export const COMMON = {
   now: NOW,
   me: ME,
@@ -19,6 +20,7 @@ export const COMMON = {
     records: recordsOf,
     detail: { hrefOf: () => layoutHref("详情_基础"), renderLink },
   },
+  exports: EXPORTS,
 } satisfies Partial<ContentListProps>;
 
 /** 编号从大到小，新的在前 */

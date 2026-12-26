@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 type Words = {
@@ -10,11 +10,12 @@ type Words = {
   leave?: string;
 };
 
-/** 还有修改没存就要离开时问一声。换页面由项目的路由拦下来，再打开它，做法见 screens/forms.tsx */
+/** 还有修改没存就要离开时问一声。换页面由项目的路由拦下来，再打开它，做法见 screens/guarded.tsx */
 export const LeaveDialog = ({
   open,
   onClose,
   onLeave,
+  onClosed,
   title = "离开这一页？",
   description = "还有修改没有保存，离开后会丢失。",
   stay = "继续填写",
@@ -24,6 +25,8 @@ export const LeaveDialog = ({
   /** 确认框关上了。点了离开也会调，在 onLeave 之后 */
   onClose: () => void;
   onLeave: () => void;
+  /** 关好了，焦点也还回去了 */
+  onClosed?: () => void;
 }) => (
   <ConfirmDialog
     open={open}
@@ -33,6 +36,7 @@ export const LeaveDialog = ({
     cancelLabel={stay}
     confirmLabel={leave}
     onConfirm={onLeave}
+    onClosed={onClosed}
   />
 );
 
@@ -62,6 +66,47 @@ export function useLeaveGuard(
   };
 }
 
+/**
+ * 同一页里换到别的一项时用，例如换角色、换设置的分类：改过没保存的先问一声，放弃了再换。
+ * onDiscard 把没保存的改回去；guard 写在页面里
+ */
+export function useSwitchGuard(
+  dirty: boolean,
+  onDiscard: () => void,
+  words: Words = {},
+): { switchTo: (run: () => void) => void; guard: ReactNode } {
+  const [asking, setAsking] = useState(false);
+  const [next, setNext] = useState<() => void>();
+  const [left, setLeft] = useState(false);
+  return {
+    switchTo: (run) => {
+      if (!dirty) return run();
+      setNext(() => run);
+      setAsking(true);
+    },
+    guard: (
+      <LeaveDialog
+        title="不保存刚才的修改？"
+        description="还有修改没有保存，继续的话会丢失。"
+        stay="继续修改"
+        leave="不保存"
+        {...words}
+        open={asking}
+        onClose={() => setAsking(false)}
+        onLeave={() => {
+          onDiscard();
+          setLeft(true);
+        }}
+        // 等焦点还回去再做：接着要打开别的对话框时，焦点才不会被抢走
+        onClosed={() => {
+          if (left) next?.();
+          setLeft(false);
+        }}
+      />
+    ),
+  };
+}
+
 /** 刷新、关掉标签页时，由浏览器问一声。文字是浏览器自己的，改不了 */
 export function useUnloadWarning(unsaved: boolean) {
   useEffect(() => {
@@ -69,5 +114,17 @@ export function useUnloadWarning(unsaved: boolean) {
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
     addEventListener("beforeunload", warn);
     return () => removeEventListener("beforeunload", warn);
+  }, [unsaved]);
+}
+
+/** 整页用：有没保存的修改时，刷新、关标签页会问一声，也告诉外面的路由要不要拦 */
+export function useUnsaved(unsaved: boolean, onUnsavedChange?: (unsaved: boolean) => void) {
+  useUnloadWarning(unsaved);
+  const report = useRef(onUnsavedChange);
+  useEffect(() => {
+    report.current = onUnsavedChange;
+  });
+  useEffect(() => {
+    report.current?.(unsaved);
   }, [unsaved]);
 }

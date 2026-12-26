@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { CATEGORIES, componentsIn, findComponent, Gallery } from "./gallery";
 import { LayoutList } from "./layout-list";
 import { SCREENS } from "./layouts/catalog";
+import { Tasks } from "./layouts/screens/tasks";
 import { Shell } from "./shell";
 
 const NotFound = () => (
@@ -73,8 +74,14 @@ const layoutRoute = createRoute({
   },
   component: function Layout() {
     const name = layoutRoute.useLoaderData();
-    // 换一屏时重新来过，不带着上一屏勾选的行
-    return <div key={name}>{SCREENS[name]?.()}</div>;
+    return (
+      <>
+        {/* 换一屏时重新来过，不带着上一屏勾选的行 */}
+        <div key={name}>{SCREENS[name]?.()}</div>
+        {/* 任务进度在页面外面，换一屏还在。登录那几屏没有 */}
+        {!name.startsWith("账号") && <Tasks />}
+      </>
+    );
   },
 });
 
