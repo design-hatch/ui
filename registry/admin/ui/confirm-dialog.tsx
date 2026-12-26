@@ -29,6 +29,8 @@ export type ConfirmDialogProps = {
   onConfirm: () => void | boolean | Promise<void | boolean>;
   /** 确认后，打开它的按钮会跟着消失时用（例如删掉的那一行）：焦点放到哪里，一般是表格。取消时仍然回到按钮上 */
   focusAfterConfirm?: RefObject<HTMLElement | null>;
+  /** 关好了：动画放完，焦点也还回去了。接着要打开别的对话框时写在这里，不然焦点会被抢回来 */
+  onClosed?: () => void;
 };
 
 /**
@@ -46,6 +48,7 @@ export function ConfirmDialog({
   cancelLabel = "取消",
   onConfirm,
   focusAfterConfirm,
+  onClosed,
 }: ConfirmDialogProps) {
   const cancel = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -77,7 +80,12 @@ export function ConfirmDialog({
         confirmed.current = false;
         onOpenChange(next);
       }}
-      onOpenChangeComplete={(now) => !now && setTyped("")}
+      onOpenChangeComplete={(now) => {
+        if (now) return;
+        setTyped("");
+        // 焦点在拿掉弹窗时才还回去，再等一拍
+        if (onClosed) setTimeout(onClosed);
+      }}
     >
       <AlertDialog.Portal>
         {/* 从弹窗里打开时也要画遮罩，不然两层白底分不开 */}

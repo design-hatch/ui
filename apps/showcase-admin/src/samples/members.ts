@@ -1,4 +1,5 @@
 import type { Department, Member, MemberRole } from "../layouts/members";
+import { nameAt } from "./names";
 
 export const DEPARTMENT_TREE: readonly Department[] = [
   {
@@ -51,33 +52,6 @@ const SEEDS: readonly Seed[] = [
   ["林四", "linsi", "研发工程师", "成员", "dev"],
 ];
 
-const SURNAMES = [
-  ["何", "he"],
-  ["郭", "guo"],
-  ["马", "ma"],
-  ["罗", "luo"],
-  ["梁", "liang"],
-  ["宋", "song"],
-  ["唐", "tang"],
-  ["许", "xu"],
-  ["韩", "han"],
-  ["冯", "feng"],
-  ["邓", "deng"],
-  ["曹", "cao"],
-] as const;
-const NUMBERS = [
-  ["一", "yi"],
-  ["二", "er"],
-  ["三", "san"],
-  ["四", "si"],
-  ["五", "wu"],
-  ["六", "liu"],
-  ["七", "qi"],
-  ["八", "ba"],
-  ["九", "jiu"],
-  ["十", "shi"],
-] as const;
-
 /** 其余的：每个部门再补几位，加起来正好是树上写的人数 */
 const REST: readonly [department: string, count: number, titles: readonly string[]][] = [
   ["design", 6, ["设计师", "插画师"]],
@@ -96,12 +70,9 @@ const places = REST.flatMap(([department, count, titles]) =>
   })),
 );
 const others = places.map(({ department, title }, index): Seed => {
-  const [surname, spelling] = SURNAMES[index % SURNAMES.length] as (typeof SURNAMES)[number];
-  const [number, sound] = NUMBERS[
-    Math.floor(index / SURNAMES.length) % NUMBERS.length
-  ] as (typeof NUMBERS)[number];
+  const { name, spelling } = nameAt(index);
   const role = index % 29 === 5 ? "管理员" : index % 11 === 7 ? "访客" : "成员";
-  return [surname + number, spelling + sound, title, role, department];
+  return [name, spelling, title, role, department];
 });
 
 /** 从 2026-09-10 往前，每位早一个月、晚一天，到 28 日再从 1 日数起 */

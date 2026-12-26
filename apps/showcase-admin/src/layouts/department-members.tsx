@@ -18,6 +18,7 @@ import { Tag } from "@/components/ui/tag";
 import { toast } from "@/components/ui/toast";
 import { Tree, type TreeNode } from "@/components/ui/tree";
 import { attempt, wait } from "./attempt";
+import { ExportDialog, type ExportField, type ExportRequest } from "./export-dialog";
 import { EditMemberDialog, MoveMembersDialog } from "./member-dialogs";
 import {
   type Department,
@@ -36,7 +37,14 @@ const ROLES = [
 ] as const satisfies readonly { value: MemberRole | "all"; label: string }[];
 
 const NONE: ReadonlySet<string> = new Set();
-const notYet = () => toast.text("这里还没做");
+const FIELDS: readonly ExportField[] = [
+  { key: "name", label: "姓名" },
+  { key: "email", label: "邮箱" },
+  { key: "title", label: "职位" },
+  { key: "role", label: "角色" },
+  { key: "enabled", label: "状态" },
+  { key: "joined", label: "加入时间" },
+];
 
 /** 部门的树。人数从成员里数，移走一位两边都会变 */
 const toNodes = (departments: readonly Department[], members: readonly Member[]): TreeNode[] =>
@@ -57,6 +65,9 @@ export function DepartmentMembers({
   members: firstMembers,
   department: firstDepartment,
   expanded,
+  onImport,
+  onInvite,
+  onExport,
 }: {
   departments: readonly Department[];
   members: readonly Member[];
@@ -64,6 +75,10 @@ export function DepartmentMembers({
   department: string;
   /** 打开时展开着哪些部门，不传时展开到正在看的那个 */
   expanded?: readonly string[];
+  onImport: () => void;
+  onInvite: () => void;
+  /** rows 是选的那个范围里的人，“全部”是正在看的部门 */
+  onExport: (request: ExportRequest, rows: readonly Member[]) => Promise<string | undefined>;
 }) {
   const [members, setMembers] = useState(firstMembers);
   const [current, setCurrent] = useState(firstDepartment);
@@ -75,6 +90,7 @@ export function DepartmentMembers({
   const [moving, setMoving] = useState<readonly Member[]>([]);
   const [removing, setRemoving] = useState<readonly Member[]>([]);
   const [confirming, setConfirming] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const table = useRef<HTMLTableElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -229,20 +245,21 @@ export function DepartmentMembers({
         title="部门和成员"
         actions={
           <>
-            <Button variant="outline" onClick={notYet}>
+            <Button variant="outline" onClick={onImport}>
               导入
             </Button>
-            <Button variant="outline" onClick={notYet}>
+            <Button variant="outline" onClick={() => setExporting(true)}>
               导出
             </Button>
-            <Button icon={Plus} onClick={notYet}>
+            <Button icon={Plus} onClick={onInvite}>
               邀请成员
             </Button>
           </>
         }
       />
-      <div className="flex min-h-0 flex-1">
-        <div className="flex w-70 shrink-0 flex-col border-r border-ui-border-default p-5">
+      {/* 手机上放不下两栏：部门在上面一小块里滚动，下面是成员 */}
+      <div className="flex min-h-0 flex-1 max-md:flex-col">
+        <div className="flex w-70 shrink-0 flex-col border-r border-ui-border-default p-5 max-md:h-52 max-md:w-full max-md:border-r-0 max-md:border-b max-md:px-6 max-md:py-3">
           <Tree
             aria-label="部门"
             nodes={nodes}
@@ -253,8 +270,8 @@ export function DepartmentMembers({
             className="min-h-0 flex-1"
           />
         </div>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex h-12 shrink-0 items-center gap-2 border-b border-ui-border-default px-6">
+        <div className="flex min-w-0 flex-1 flex-col max-md:min-h-0">
+          <div className="flex h-12 shrink-0 items-center gap-2 border-b border-ui-border-default px-6 max-md:h-auto max-md:flex-wrap max-md:py-2">
             <h2 className="min-w-0 truncate text-ui-lg font-semibold text-ui-text-primary">
               {department?.name}
             </h2>
@@ -264,7 +281,7 @@ export function DepartmentMembers({
               value={typed}
               onValueChange={setTyped}
               onSearch={(next) => refilter(() => setKeyword(next))}
-              className="ml-auto w-55"
+              className="ml-auto w-55 max-md:ml-0 max-md:min-w-0 max-md:flex-1 max-md:basis-40"
             />
             <SelectField
               prefix="角色"
@@ -302,7 +319,7 @@ export function DepartmentMembers({
                     title="这个部门还没有成员"
                     description="邀请成员加入，或从别的部门移过来。"
                     action={
-                      <Button icon={Plus} onClick={notYet}>
+                      <Button icon={Plus} onClick={onInvite}>
                         邀请成员
                       </Button>
                     }
@@ -341,6 +358,18 @@ export function DepartmentMembers({
           )}
         </div>
       </div>
+      <ExportDialog
+        open={exporting}
+        onOpenChange={setExporting}
+        selected={chosen.length}
+        found={found.length}
+        total={inside.length}
+        shown={FIELDS.map(({ key }) => key)}
+        fields={FIELDS}
+        onExport={(request) =>
+          onExport(request, { selected: chosen, found, all: inside }[request.range])
+        }
+      />
       <EditMemberDialog
         member={editing}
         onClose={() => setEditing(undefined)}

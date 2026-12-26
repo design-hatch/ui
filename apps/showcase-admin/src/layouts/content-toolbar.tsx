@@ -3,7 +3,8 @@ import { type ReactNode, type RefObject, useImperativeHandle, useRef, useState }
 import { Button } from "@/components/ui/button";
 import { DateField } from "@/components/ui/date-field";
 import { FilterBuilder, type FilterQuery } from "@/components/ui/filter-builder";
-import { addRule } from "@/components/ui/filter-rules";
+import { addRule, filledRules } from "@/components/ui/filter-rules";
+import { cx } from "@/components/ui/lib";
 import { MultiSelect } from "@/components/ui/multi-select";
 import { Popover } from "@/components/ui/popover";
 import { SearchField } from "@/components/ui/search-field";
@@ -11,6 +12,7 @@ import { TableToolbar } from "@/components/ui/table-toolbar";
 import { type ContentFields, isBasic } from "./filter-fields";
 import {
   applyQuery,
+  conditionCount,
   type ContentFilter,
   panelCount,
   pickedOf,
@@ -21,6 +23,8 @@ import {
   withRange,
 } from "./content-filter";
 import { ContentFilterBar } from "./content-filter-bar";
+import { ContentPhoneFilter } from "./content-phone-filter";
+import { useScreen } from "./use-screen";
 
 export type ContentToolbarProps = {
   filter: ContentFilter;
@@ -30,6 +34,11 @@ export type ContentToolbarProps = {
   compact?: boolean;
   /** 打开时就展开着哪一个 */
   opened?: "status" | "more";
+  /**
+   * 照这份条件能筛出多少条。传了的，手机上改用占满整屏的筛选页，写在它的按钮上，右边的 actions 收起来；
+   * 筛选页里是内容的那几个字段，别的数据不传
+   */
+  countOf?: (filter: ContentFilter) => number;
   /** 点了“保存为视图”。面板里的条件已经应用 */
   onSaveView: () => void;
   /** 右边管表格的几个按钮 */
@@ -38,17 +47,24 @@ export type ContentToolbarProps = {
   ref: RefObject<HTMLInputElement | null>;
 };
 
-/** 工具带：搜索、常用筛选、“更多筛选”面板，下面一行是已经生效的条件。几处改的是同一份 */
+/**
+ * 工具带：搜索、常用筛选、“更多筛选”面板，下面一行是已经生效的条件。几处改的是同一份。
+ * 平板上日期收进面板；手机上只留搜索和“筛选”，点开占满整屏
+ */
 export function ContentToolbar({
   filter,
   onChange,
   fields,
   compact = false,
   opened,
+  countOf,
   onSaveView,
   actions,
   ref,
 }: ContentToolbarProps) {
+  const screen = useScreen();
+  const narrow = screen === "phone";
+  const phone = narrow && countOf !== undefined;
   const search = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => search.current as HTMLInputElement);
   /** 搜索框里的字，停顿以后才写进 filter。外面换掉了关键词，例如换了视图，就跟着换 */
@@ -57,21 +73,43 @@ export function ContentToolbar({
 
   const [panel, setPanel] = useState(opened === "more");
   const [draft, setDraft] = useState<Query>(() => toQuery(filter));
-  const openPanel = () => {
-    const query = toQuery(filter);
+  /** 手机的筛选页里正在改的。和 draft 是一回事，只是手机上不分面板里外 */
+  const [phoneDraft, setPhoneDraft] = useState(filter);
+  /** 面板从哪一份改起：里面没列出来的几条照它算 */
+  const [base, setBase] = useState(filter);
+  const filterButton = useRef<HTMLButtonElement>(null);
+  /** 面板里从哪些条件改起 */
+  const start = (from: ContentFilter) => {
+    const query = toQuery(from);
     // 一条都没有时先放一条空的，不用再点一次“添加条件”
     setDraft(query.rules.length > 0 ? query : { match: "all", rules: addRule(fields.all, []) });
+    setPhoneDraft(from);
+    setBase(from);
+  };
+  const openPanel = () => {
+    start(filter);
     setPanel(true);
   };
+  // 开着的时候窗口变宽变窄，换成另一种面板，改到一半的带过去
+  const [wasPhone, setWasPhone] = useState(phone);
+  if (wasPhone !== phone) {
+    setWasPhone(phone);
+    if (panel) start(phone ? applyQuery(base, filledRules(fields.all, draft)) : phoneDraft);
+  }
   const apply = (query: FilterQuery) => {
-    onChange((before) => applyQuery(before, query));
+    onChange(({ keyword }) => applyQuery({ ...base, keyword }, query));
     setPanel(false);
   };
 
-  const count = compact ? toQuery(filter).rules.length : panelCount(filter, isBasic);
+  const count = phone
+    ? conditionCount(filter)
+    : compact
+      ? toQuery(filter).rules.length
+      : // 平板上没有日期框，按时间筛的也算在面板里
+        panelCount(filter, (rule) => isBasic(rule) && (screen === "desktop" || !isDate(rule)));
   const statuses = pickedOf(filter, "status");
-  return (
-    <TableToolbar actions={actions}>
+  const toolbar = (
+    <TableToolbar framed={phone} actions={!narrow && actions}>
       <SearchField
         ref={search}
         placeholder="搜索名称或编号"
@@ -82,9 +120,9 @@ export function ContentToolbar({
           onChange((before) => ({ ...before, keyword }));
         }}
         // 平时宽 240，1280 宽的屏上收短一些，免得“更多筛选”掉到第二行
-        className="max-w-60 min-w-40 flex-1"
+        className="min-w-40 flex-1 md:max-w-60"
       />
-      {!compact && (
+      {!compact && !phone && (
         <>
           <MultiSelect
             prefix="状态"
@@ -113,41 +151,72 @@ export function ContentToolbar({
             onValueChange={(range) => onChange((before) => withRange(before, "updated", range))}
             clearable
             aria-label="更新时间"
-            className="w-63"
+            className="w-63 max-xl:hidden"
           />
         </>
       )}
-      <Popover
-        fit
-        align="start"
-        aria-label="筛选"
-        open={panel}
-        onOpenChange={(open) => (open ? openPanel() : setPanel(false))}
-        trigger={
-          <Button variant="outline" icon={compact ? ListFilter : SlidersHorizontal}>
-            {compact ? "筛选" : "更多筛选"}
-            {count > 0 && ` ${count}`}
-          </Button>
-        }
-      >
-        <FilterBuilder
-          fields={fields.all}
-          value={draft}
-          onValueChange={setDraft}
-          onApply={apply}
-          onSaveView={(query) => {
-            apply(query);
-            onSaveView();
-          }}
-        />
-      </Popover>
+      {phone ? (
+        <Button ref={filterButton} variant="outline" icon={ListFilter} onClick={openPanel}>
+          筛选{count > 0 && ` ${count}`}
+        </Button>
+      ) : (
+        <Popover
+          fit
+          align="start"
+          aria-label="筛选"
+          open={panel}
+          onOpenChange={(open) => (open ? openPanel() : setPanel(false))}
+          trigger={
+            <Button variant="outline" icon={compact ? ListFilter : SlidersHorizontal}>
+              {compact ? "筛选" : "更多筛选"}
+              {count > 0 && ` ${count}`}
+            </Button>
+          }
+        >
+          <FilterBuilder
+            fields={fields.all}
+            value={draft}
+            onValueChange={setDraft}
+            onApply={apply}
+            onSaveView={(query) => {
+              apply(query);
+              onSaveView();
+            }}
+          />
+        </Popover>
+      )}
+      {/* 手机上和左边的排在一起，放不下时换到下一行 */}
+      {narrow && !phone && <div className="flex items-center gap-2">{actions}</div>}
       <ContentFilterBar
         filter={filter}
         onChange={onChange}
         fields={fields}
         onOpenPanel={openPanel}
         focusWhenEmpty={search}
+        phone={phone}
       />
     </TableToolbar>
   );
+  return (
+    <>
+      {/* 外面这一层一直在，窗口变宽变窄时搜索框里的字和焦点都不丢 */}
+      <div className={cx(countOf && "max-md:px-4 max-md:pt-2.75 max-md:pb-3")}>{toolbar}</div>
+      <ContentPhoneFilter
+        open={phone && panel}
+        onClose={() => setPanel(false)}
+        draft={phoneDraft}
+        onDraftChange={setPhoneDraft}
+        onApply={() => {
+          onChange((before) => ({ ...phoneDraft, keyword: before.keyword }));
+          setPanel(false);
+        }}
+        // 关键词要停顿以后才写进 filter，这里按搜索框里的算，不然和点下去看到的对不上
+        count={phone ? countOf({ ...phoneDraft, keyword: typed.text }) : 0}
+        fields={fields}
+        focusAfterClose={filterButton}
+      />
+    </>
+  );
 }
+
+const isDate = ({ field }: { field: string }) => field === "updated";

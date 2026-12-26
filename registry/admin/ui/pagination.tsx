@@ -14,6 +14,8 @@ export type PaginationProps =
       type?: "full";
       /** 一共多少条 */
       total: number;
+      /** 总数的单位，默认“条”。核对导入的文件时写“行” */
+      unit?: string;
       pageSize: number;
       /** 传了才能改每页条数。改完一般回到第 1 页 */
       onPageSizeChange?: (pageSize: number) => void;
@@ -27,7 +29,7 @@ export type PaginationProps =
       onNext?: () => void;
     };
 
-/** 分页 Pagination：固定在表格底部，不随数据行滚动 */
+/** 分页 Pagination：固定在表格底部，不随数据行滚动。手机上放不下一排页码，写成“2 / 65” */
 export function Pagination(props: PaginationProps) {
   if (props.type === "cursor")
     return (
@@ -45,9 +47,7 @@ export function Pagination(props: PaginationProps) {
     return (
       <nav aria-label="分页" className="flex items-center gap-1">
         <Step to={page - 1} count={pageCount} onPageChange={onPageChange} />
-        <span className="font-ui-number text-ui-sm text-ui-text-primary">
-          {page} / {pageCount}
-        </span>
+        <Place page={page} count={pageCount} />
         <Step to={page + 1} count={pageCount} onPageChange={onPageChange} next />
       </nav>
     );
@@ -56,6 +56,7 @@ export function Pagination(props: PaginationProps) {
     page,
     onPageChange,
     total,
+    unit = "条",
     pageSize,
     onPageSizeChange,
     pageSizes = [20, 50, 100],
@@ -64,7 +65,7 @@ export function Pagination(props: PaginationProps) {
   return (
     <nav aria-label="分页" className="flex w-full flex-wrap items-center gap-x-4 gap-y-2">
       <span className="flex-1 text-ui-sm whitespace-nowrap text-ui-text-secondary">
-        共 {total.toLocaleString("en-US")} 条
+        共 {total.toLocaleString("en-US")} {unit}
       </span>
       {onPageSizeChange && (
         <SelectField
@@ -75,14 +76,15 @@ export function Pagination(props: PaginationProps) {
           className="w-28"
         />
       )}
-      <div className="flex gap-1">
+      <div className="flex items-center gap-1">
         <Step to={page - 1} count={count} onPageChange={onPageChange} />
+        <Place page={page} count={count} className="md:hidden" />
         {pagesToShow(page, count).map((item, index) =>
           item === undefined ? (
             <span
               key={`gap-${index}`}
               aria-hidden
-              className="flex size-8 items-center justify-center text-ui-text-secondary"
+              className="flex size-8 items-center justify-center text-ui-text-secondary max-md:hidden"
             >
               <Ellipsis size={16} />
             </span>
@@ -93,6 +95,7 @@ export function Pagination(props: PaginationProps) {
               aria-current={item === page ? "page" : undefined}
               selected={item === page}
               onClick={() => onPageChange(item)}
+              className="max-md:hidden"
             >
               {item}
             </Cell>
@@ -104,6 +107,13 @@ export function Pagination(props: PaginationProps) {
     </nav>
   );
 }
+
+/** 第几页，一共几页 */
+const Place = ({ page, count, className }: { page: number; count: number; className?: string }) => (
+  <span className={cx("font-ui-number text-ui-sm text-ui-text-primary", className)}>
+    {page} / {count}
+  </span>
+);
 
 /** 页数不超过它时全部写出来 */
 const MOST = 7;
@@ -121,8 +131,9 @@ function pagesToShow(page: number, count: number): (number | undefined)[] {
 function Cell({
   selected = false,
   disabled,
+  className,
   ...rest
-}: Omit<ComponentProps<"button">, "className"> & { selected?: boolean }) {
+}: ComponentProps<"button"> & { selected?: boolean }) {
   return (
     <button
       type="button"
@@ -136,6 +147,7 @@ function Cell({
           : selected
             ? "bg-ui-brand-muted font-semibold text-ui-brand-text"
             : "text-ui-text-primary transition-colors duration-ui-fast hover:bg-ui-bg-hover",
+        className,
       )}
     />
   );

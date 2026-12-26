@@ -12,7 +12,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { ClearButton } from "@/components/ui/clear-button";
-import { fieldAside, fieldBox } from "@/components/ui/field-box";
+import { fieldAside, fieldBox, type FieldSize } from "@/components/ui/field-box";
 import { cx } from "@/components/ui/lib";
 import { Tag } from "@/components/ui/tag";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -30,6 +30,7 @@ export type PickerBoxProps = {
   /** 选了什么：一个的写文字，多个的写标签 */
   picked: string | readonly PickedTag[] | null;
   placeholder: string;
+  size?: Exclude<FieldSize, "sm"> | undefined;
   /** 写在前面，说明选的是什么，例如工具栏里的“状态” */
   prefix?: string | undefined;
   open: boolean;
@@ -56,6 +57,7 @@ export function PickerBox({
   ref,
   picked,
   placeholder,
+  size = "md",
   prefix,
   open,
   disabled,
@@ -72,11 +74,14 @@ export function PickerBox({
   const canClear = onClear !== undefined && !disabled;
   return (
     <Tooltip label={text} wrap disabled={open || shown >= tags.length}>
-      <div ref={ref} className={cx("group/select relative h-8 min-w-0", className)}>
+      <div
+        ref={ref}
+        className={cx("group/select relative min-w-0", size === "lg" ? "h-10" : "h-8", className)}
+      >
         {trigger({
           className: cx(
             "group/trigger absolute inset-0 w-full text-left",
-            fieldBox({ size: "md", error: invalid, disabled, trigger: true }),
+            fieldBox({ size, error: invalid, disabled, trigger: true }),
           ),
           onKeyDown: (event) => {
             if (event.key !== "Backspace" || event.repeat || disabled) return;

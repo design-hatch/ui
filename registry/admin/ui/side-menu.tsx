@@ -1,16 +1,18 @@
 "use client";
 
 import { Collapsible } from "@base-ui/react/collapsible";
+import { Dialog } from "@base-ui/react/dialog";
 import { ChevronRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { overlayBox } from "@/components/ui/dialog";
 import { DropdownMenu, MenuItem } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
 import { cx, focusInner, type IconComponent } from "@/components/ui/lib";
 import { NavLink, type RenderLink } from "@/components/ui/nav-link";
 import { Tooltip } from "@/components/ui/tooltip";
-import { expandMotion } from "@/components/ui/transitions";
+import { drawerBackdropMotion, expandMotion, menuDrawerMotion } from "@/components/ui/transitions";
 
 type Entry = {
   key: string;
@@ -56,8 +58,52 @@ export type SideMenuProps = {
   renderLink?: RenderLink;
 };
 
-/** 侧边菜单 SideMenu：展开宽 240，收起后 64，最多两级。底色和页面相同，不描线 */
-export function SideMenu({
+/** 侧边菜单 SideMenu：展开宽 240，收起后 64，最多两级。底色和页面相同，不描线。手机上用 SideMenuDrawer */
+export const SideMenu = (props: SideMenuProps) => <Menu {...props} />;
+
+/**
+ * 手机上的侧边菜单：从左边滑出来，宽 288。选了一页就收起；点遮罩、按 Esc、点收起按钮也收起，
+ * 焦点回到打开它的按钮
+ */
+export function SideMenuDrawer({
+  open,
+  onOpenChange,
+  focusAfterClose,
+  ...menu
+}: Omit<SideMenuProps, "collapsed" | "onCollapsedChange"> & {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** 打开它的按钮不在了时，关掉以后焦点去哪里。不传或没有返回，就回到那个按钮 */
+  focusAfterClose?: () => HTMLElement | null | undefined;
+}) {
+  const popup = useRef<HTMLDivElement>(null);
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Backdrop className={cx(overlayBox, drawerBackdropMotion)} />
+        <Dialog.Popup
+          ref={popup}
+          aria-label="菜单"
+          initialFocus={() =>
+            popup.current?.querySelector<HTMLElement>("a[aria-current=page]") ?? true
+          }
+          finalFocus={() => focusAfterClose?.() ?? true}
+          onClick={({ target }) => {
+            if ((target as Element).closest("a")) onOpenChange(false);
+          }}
+          className={cx(
+            "fixed inset-y-0 left-0 z-50 box-content w-72 max-w-[85vw] bg-ui-bg-page pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] shadow-ui-lg outline-none",
+            menuDrawerMotion,
+          )}
+        >
+          <Menu {...menu} fill onCollapsedChange={() => onOpenChange(false)} />
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
+function Menu({
   groups,
   current,
   title,
@@ -66,7 +112,11 @@ export function SideMenu({
   collapsed = false,
   onCollapsedChange,
   renderLink,
-}: SideMenuProps) {
+  fill = false,
+}: SideMenuProps & {
+  /** 宽跟着外面走，放在抽屉里用 */
+  fill?: boolean;
+}) {
   const toggleButton = useRef<HTMLButtonElement>(null);
   const toggled = useRef(false);
   // 收起和展开是两个按钮，点完让焦点跟到新的那个上
@@ -92,7 +142,7 @@ export function SideMenu({
     <aside
       className={cx(
         "flex h-full shrink-0 flex-col overflow-hidden bg-ui-bg-page px-3 pb-3 transition-[width] duration-ui-normal ease-ui-standard motion-reduce:transition-none",
-        collapsed ? "w-16 pt-1" : title === undefined ? "w-60" : "w-52",
+        collapsed ? "w-16 pt-1" : fill ? "w-full" : title === undefined ? "w-60" : "w-52",
       )}
     >
       {/* 收起、展开时两种排法直接换，新的一种淡入；宽度变化中不折行 */}
@@ -100,7 +150,7 @@ export function SideMenu({
         key={collapsed ? "collapsed" : "expanded"}
         className={cx(
           "flex min-h-0 flex-1 flex-col transition-opacity duration-ui-normal starting:opacity-0",
-          collapsed ? "w-10" : title === undefined ? "w-54" : "w-46",
+          collapsed ? "w-10" : fill ? "w-full" : title === undefined ? "w-54" : "w-46",
         )}
       >
         {header}

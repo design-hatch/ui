@@ -15,47 +15,54 @@ import {
 } from "./content-form.ts";
 import { SettingRow } from "./setting-row";
 import { Field, type FieldsOf, Pair } from "./use-form";
+import { useControlSize, useScreen } from "./use-screen";
 
 // 内容的几块字段：新建页、编辑页和抽屉各取需要的来拼
 
 type Props<Key extends keyof ContentForm> = { form: FieldsOf<Pick<ContentForm, Key>> };
 
 /** 名称、分类和负责人 */
-export const NameFields = ({ form }: Props<"name" | "category" | "owner">) => (
-  <>
-    <Field
-      form={form}
-      name="name"
-      label={LABELS.name}
-      required
-      description={`最多 ${NAME_MAX} 个字`}
-    >
-      <TextField
-        placeholder="例如：季度经营报表"
-        value={form.values.name}
-        onValueChange={(name) => form.set({ name })}
-      />
-    </Field>
-    <Pair>
-      <Field form={form} name="category" label={LABELS.category} required>
-        <SelectField
-          placeholder="选择分类"
-          options={CATEGORIES}
-          value={form.values.category}
-          onValueChange={(category) => form.set({ category })}
+export function NameFields({ form }: Props<"name" | "category" | "owner">) {
+  const size = useControlSize();
+  return (
+    <>
+      <Field
+        form={form}
+        name="name"
+        label={LABELS.name}
+        required
+        description={`最多 ${NAME_MAX} 个字`}
+      >
+        <TextField
+          size={size}
+          placeholder="例如：季度经营报表"
+          value={form.values.name}
+          onValueChange={(name) => form.set({ name })}
         />
       </Field>
-      <Field form={form} name="owner" label={LABELS.owner} required>
-        <SelectField
-          placeholder="选择负责人"
-          options={OWNERS}
-          value={form.values.owner}
-          onValueChange={(owner) => form.set({ owner })}
-        />
-      </Field>
-    </Pair>
-  </>
-);
+      <Pair>
+        <Field form={form} name="category" label={LABELS.category} required>
+          <SelectField
+            size={size}
+            placeholder="选择分类"
+            options={CATEGORIES}
+            value={form.values.category}
+            onValueChange={(category) => form.set({ category })}
+          />
+        </Field>
+        <Field form={form} name="owner" label={LABELS.owner} required>
+          <SelectField
+            size={size}
+            placeholder="选择负责人"
+            options={OWNERS}
+            value={form.values.owner}
+            onValueChange={(owner) => form.set({ owner })}
+          />
+        </Field>
+      </Pair>
+    </>
+  );
+}
 
 export const NoteField = ({ form }: Props<"note">) => (
   <Field form={form} name="note" label={LABELS.note}>
@@ -68,59 +75,70 @@ export const NoteField = ({ form }: Props<"note">) => (
   </Field>
 );
 
-export const DateFields = ({ form }: Props<"start" | "end">) => (
-  <Pair>
-    {(["start", "end"] as const).map((key) => (
-      <Field key={key} form={form} name={key} label={LABELS[key]} required>
-        <DateField
-          value={form.values[key]}
-          onValueChange={(value) => form.set({ [key]: value })}
-          onInvalid={form.unreadable(key)}
-        />
-      </Field>
-    ))}
-  </Pair>
-);
+export function DateFields({ form }: Props<"start" | "end">) {
+  const size = useControlSize();
+  return (
+    <Pair>
+      {(["start", "end"] as const).map((key) => (
+        <Field key={key} form={form} name={key} label={LABELS[key]} required>
+          <DateField
+            size={size}
+            value={form.values[key]}
+            onValueChange={(value) => form.set({ [key]: value })}
+            onInvalid={form.unreadable(key)}
+          />
+        </Field>
+      ))}
+    </Pair>
+  );
+}
 
-export const ScopeFields = ({ form }: Props<"scope" | "members">) => (
-  <>
-    <Field form={form} name="scope" label={LABELS.scope} required>
-      <RadioGroup
-        layout="horizontal"
-        value={form.values.scope}
-        onValueChange={(scope) => form.set({ scope })}
-      >
-        {SCOPES.map(({ value, label }) => (
-          <Radio key={value} value={value}>
-            {label}
-          </Radio>
-        ))}
-      </RadioGroup>
-    </Field>
-    {form.values.scope === "members" && (
-      <Field form={form} name="members" label={LABELS.members} required>
-        <MultiSelect
-          placeholder="选择成员"
-          options={OWNERS}
-          value={form.values.members}
-          onValueChange={(members) => form.set({ members })}
-        />
+export function ScopeFields({ form }: Props<"scope" | "members">) {
+  const size = useControlSize();
+  return (
+    <>
+      <Field form={form} name="scope" label={LABELS.scope} required>
+        <RadioGroup
+          layout="horizontal"
+          value={form.values.scope}
+          onValueChange={(scope) => form.set({ scope })}
+        >
+          {SCOPES.map(({ value, label }) => (
+            <Radio key={value} value={value}>
+              {label}
+            </Radio>
+          ))}
+        </RadioGroup>
       </Field>
-    )}
-  </>
-);
+      {form.values.scope === "members" && (
+        <Field form={form} name="members" label={LABELS.members} required>
+          <MultiSelect
+            size={size}
+            placeholder="选择成员"
+            options={OWNERS}
+            value={form.values.members}
+            onValueChange={(members) => form.set({ members })}
+          />
+        </Field>
+      )}
+    </>
+  );
+}
 
-export const CommentsRow = ({
+export function CommentsRow({
   form,
   short,
 }: Props<"comments"> & {
-  /** 抽屉里不写说明 */
+  /** 抽屉里不写说明，手机上也不写 */
   short?: boolean;
-}) => (
-  <SettingRow
-    label={LABELS.comments}
-    description={short ? undefined : "打开后，能看到这条内容的人都可以评论。"}
-    checked={form.values.comments}
-    onCheckedChange={(comments) => form.set({ comments })}
-  />
-);
+}) {
+  const phone = useScreen() === "phone";
+  return (
+    <SettingRow
+      label={LABELS.comments}
+      description={short || phone ? undefined : "打开后，能看到这条内容的人都可以评论。"}
+      checked={form.values.comments}
+      onCheckedChange={(comments) => form.set({ comments })}
+    />
+  );
+}

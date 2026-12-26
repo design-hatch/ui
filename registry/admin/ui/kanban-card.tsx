@@ -82,7 +82,7 @@ export function KanbanCard({
           : "bg-ui-bg-surface inset-ring transition-[box-shadow] duration-ui-fast",
         !placeholder &&
           (dragging
-            ? "z-10 -rotate-2 cursor-grabbing shadow-ui-lg inset-ring-ui-border-default"
+            ? "z-10 rotate-2 cursor-grabbing shadow-ui-lg inset-ring-ui-border-default"
             : cx("inset-ring-ui-border-default", live && "hover:inset-ring-ui-border-strong")),
         className,
       )}

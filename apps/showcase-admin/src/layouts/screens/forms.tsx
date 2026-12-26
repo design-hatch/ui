@@ -1,15 +1,13 @@
-import { useBlocker } from "@tanstack/react-router";
-import { type ReactNode, useRef } from "react";
 import { toast } from "@/components/ui/toast";
 import { CONTENTS, DEPARTMENTS } from "../../samples/content";
 import { fakeRequest, sampleNow } from "../../samples/fake-request";
 import { type ContentDetail, type ContentForm, OWNERS } from "../content-form.ts";
 import { ContentList } from "../content-list";
 import { EditContent } from "../edit-content";
-import { LeaveDialog } from "../leave-dialog";
 import { layoutHref, type ScreenName, type Screens } from "../names";
 import { NewContent } from "../new-content";
 import { NewTeam, type TeamForm } from "../new-team";
+import { Guarded } from "./guarded";
 import { inFrame } from "./in-frame";
 import { useGo } from "./use-go";
 
@@ -54,34 +52,6 @@ const TEAM: TeamForm = {
   members: [],
 };
 
-/** 示范怎么接路由：页面说有没有没保存的修改，有就拦下来问一声 */
-function Guarded({
-  children,
-}: {
-  children: (onUnsavedChange: (unsaved: boolean) => void) => ReactNode;
-}) {
-  const unsaved = useRef(false);
-  // 刷新和关掉标签页由页面自己提醒，这里只管换页面
-  const blocker = useBlocker({
-    shouldBlockFn: () => unsaved.current,
-    enableBeforeUnload: false,
-    withResolver: true,
-  });
-  return (
-    <>
-      {children((next) => {
-        unsaved.current = next;
-      })}
-      <LeaveDialog
-        open={blocker.status === "blocked"}
-        // 已经点了离开的，这一句不起作用
-        onClose={() => blocker.reset?.()}
-        onLeave={() => blocker.proceed?.()}
-      />
-    </>
-  );
-}
-
 /** 单页、出错和分组接的是同一套 */
 function useActions(list: ScreenName) {
   const go = useGo();
@@ -101,8 +71,15 @@ function useActions(list: ScreenName) {
   };
 }
 
-function New({ checked = false }: { checked?: boolean }) {
-  const actions = useActions("列表_表格");
+/** 窄屏适配_表单也用它，发布后回到手机上的列表 */
+export function New({
+  checked = false,
+  list = "列表_表格",
+}: {
+  checked?: boolean;
+  list?: ScreenName;
+}) {
+  const actions = useActions(list);
   return (
     <Guarded>
       {(onUnsavedChange) => (
@@ -155,9 +132,9 @@ function Team() {
   );
 }
 
-const crumbs = (last: string) => [
+export const crumbs = (last: string, list: ScreenName = "列表_表格") => [
   { label: "内容" },
-  { label: "全部内容", href: layoutHref("列表_表格") },
+  { label: "全部内容", href: layoutHref(list) },
   { label: last },
 ];
 
@@ -169,6 +146,7 @@ export const FORMS = {
     inFrame(<Team />, {
       current: "departments",
       crumbs: [{ label: "成员" }, { label: "新建团队" }],
+      back: layoutHref("列表_左树右表"),
     }),
   表单_抽屉: () => inFrame(<ContentList contents={CONTENTS} editing={CONTENTS[0]?.id} />),
   表单_弹窗: () => inFrame(<ContentList contents={CONTENTS} creating />),

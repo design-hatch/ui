@@ -28,8 +28,10 @@ export type TableColumn<Row> = {
   width?: number;
   /** 撑满的那一列最窄多少，默认 200。放不下时横向滚动 */
   minWidth?: number;
-  /** 数字用 right，表头跟着右对齐 */
-  align?: "left" | "right";
+  /** 数字用 right，只放一个复选框的用 center，表头跟着对齐 */
+  align?: "left" | "center" | "right";
+  /** 这一列说明每行是什么，读屏念别的格子时会先念它。格子里都是复选框这类控件时用 */
+  rowHeader?: boolean;
   sortable?: boolean;
   /** 解释这一列是什么，悬停问号时出现 */
   help?: string;
@@ -146,7 +148,11 @@ export function Table<Row>({
   ref,
 }: TableProps<Row>) {
   const scroller = useRef<HTMLDivElement>(null);
+  const shownKey = useRef(scrollKey);
   useLayoutEffect(() => {
+    // 刚打开时不管，页面可能正要滚到原来的地方
+    if (shownKey.current === scrollKey) return;
+    shownKey.current = scrollKey;
     if (scroller.current) scroller.current.scrollTop = 0;
   }, [scrollKey]);
 
@@ -304,7 +310,7 @@ export function Table<Row>({
                       <span
                         className={cx(
                           "block h-3 w-3/5 animate-pulse rounded-ui-sm bg-ui-border-subtle [animation-duration:1.5s] motion-reduce:animate-none",
-                          align === "right" && "ml-auto",
+                          align === "right" ? "ml-auto" : align === "center" && "mx-auto",
                         )}
                       />
                     </td>
@@ -388,11 +394,19 @@ export function Table<Row>({
                         </CellContent>
                       );
                       const place = layout.of(column.key);
+                      const Cell = column.rowHeader ? "th" : "td";
                       return (
-                        <td
+                        <Cell
                           key={column.key}
+                          scope={column.rowHeader ? "row" : undefined}
                           style={place.style}
-                          className={cx(bodyCell, height, edges, fixed(place, look))}
+                          className={cx(
+                            bodyCell,
+                            column.rowHeader && "text-left font-normal",
+                            height,
+                            edges,
+                            fixed(place, look),
+                          )}
                         >
                           {tree && node && index === 0 ? (
                             <TreeCell
@@ -406,7 +420,7 @@ export function Table<Row>({
                           ) : (
                             content
                           )}
-                        </td>
+                        </Cell>
                       );
                     })}
                   </BodyRow>

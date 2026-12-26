@@ -32,7 +32,7 @@ export function Anchor({
   label = "本页目录",
   className,
 }: AnchorProps) {
-  const [current, setCurrent] = useState(items[0]?.id);
+  const [current, setCurrent] = useState<string | undefined>(items[0]?.id);
   /** 点过一节以后先认这一节：靠近末尾的几节滚不到顶，位置算出来会是别的。用户自己滚动后再按位置算 */
   const chosen = useRef(false);
 

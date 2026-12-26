@@ -1,0 +1,130 @@
+import { Banner } from "@/components/ui/banner";
+import { DescriptionList } from "@/components/ui/description-list";
+import { Drawer } from "@/components/ui/drawer";
+import { StatusDot } from "@/components/ui/status-dot";
+import { Table, type TableColumn } from "@/components/ui/table";
+import { Tag, type TagProps } from "@/components/ui/tag";
+import { type LogAction, type LogChange, type LogEntry, sourceOf } from "./logs.ts";
+
+export const LOG_TONES = {
+  新建: "success",
+  修改: "brand",
+  删除: "error",
+  停用: "warning",
+  导出: "neutral",
+  登录: "neutral",
+} as const satisfies Record<LogAction, TagProps["tone"]>;
+
+export const LogResult = ({ entry }: { entry: LogEntry }) => (
+  <StatusDot tone={entry.failure ? "error" : "success"}>
+    {entry.failure ? "失败" : "成功"}
+  </StatusDot>
+);
+
+const text = (value: string | undefined) =>
+  value === undefined ? null : <span className="py-2 break-words whitespace-normal">{value}</span>;
+
+const FIELD: TableColumn<LogChange> = {
+  key: "field",
+  title: "字段",
+  width: 128,
+  rowHeader: true,
+  render: ({ field }) => text(field),
+};
+const FROM: TableColumn<LogChange> = {
+  key: "from",
+  title: "改前",
+  minWidth: 120,
+  render: ({ from }) => text(from),
+};
+const TO: TableColumn<LogChange> = {
+  key: "to",
+  title: "改后",
+  minWidth: 120,
+  render: ({ to }) => text(to),
+};
+
+/** 不是改动的只有一栏，标题换成说得通的 */
+const SECTIONS: Record<LogAction, { title: string; columns: readonly TableColumn<LogChange>[] }> = {
+  修改: { title: "改前和改后", columns: [FIELD, FROM, TO] },
+  停用: { title: "改前和改后", columns: [FIELD, FROM, TO] },
+  新建: { title: "新建时填的", columns: [FIELD, { ...TO, title: "内容" }] },
+  删除: { title: "删除前的内容", columns: [FIELD, { ...FROM, title: "内容" }] },
+  导出: { title: "导出了什么", columns: [FIELD, { ...TO, title: "内容" }] },
+  登录: { title: "详情", columns: [FIELD, { ...TO, title: "内容" }] },
+};
+
+/** 一条操作日志：谁、什么时候、从哪里来，改前和改后分两栏对着看。能翻到上一条、下一条 */
+export function LogDrawer({
+  open,
+  entry,
+  position,
+  onClose,
+  onPrevious,
+  onNext,
+  focusAfterClose,
+}: {
+  open: boolean;
+  /** 关上的过程中还写着原来那一条 */
+  entry: LogEntry | undefined;
+  /** 第几条、一共几条，写在标题后面 */
+  position: string;
+  onClose: () => void;
+  /** 到头了的不传 */
+  onPrevious?: () => void;
+  onNext?: () => void;
+  focusAfterClose: () => HTMLElement | null | undefined;
+}) {
+  const section = entry && SECTIONS[entry.action];
+  return (
+    <Drawer
+      open={open}
+      onOpenChange={onClose}
+      title="操作详情"
+      status={<span className="shrink-0 text-ui-sm text-ui-text-secondary">{position}</span>}
+      siblings={{ onPrevious, onNext }}
+      focusAfterClose={focusAfterClose}
+    >
+      {entry && (
+        <>
+          {entry.failure && <Banner tone="error" title="没有成功" description={entry.failure} />}
+          <DescriptionList
+            columns={1}
+            items={[
+              {
+                label: "时间",
+                value: <span className="font-ui-number">{entry.time}</span>,
+              },
+              { label: "操作人", value: entry.by },
+              {
+                label: "动作",
+                value: (
+                  <Tag size="sm" tone={LOG_TONES[entry.action]}>
+                    {entry.action}
+                  </Tag>
+                ),
+              },
+              { label: "对象", value: entry.target },
+              { label: "来源", value: sourceOf(entry) },
+              { label: "结果", value: <LogResult entry={entry} /> },
+              { label: "编号", value: entry.id, copy: entry.id },
+            ]}
+          />
+          {section && entry.changes && (
+            <section className="flex flex-col gap-3">
+              <h3 className="text-ui-md font-medium text-ui-text-primary">{section.title}</h3>
+              <Table
+                framed
+                label={section.title}
+                columns={section.columns}
+                rows={entry.changes}
+                rowKey={({ field }) => field}
+                density="sm"
+              />
+            </section>
+          )}
+        </>
+      )}
+    </Drawer>
+  );
+}

@@ -1,8 +1,14 @@
 import { Clock3, FolderTree, List, LogOut, Tag, Trash2, User } from "lucide-react";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { MenuAccount, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
 import { OrgSwitcher } from "@/components/ui/org-switcher";
-import { SideMenu, type SideMenuGroup } from "@/components/ui/side-menu";
+import {
+  SideMenu,
+  SideMenuDrawer,
+  type SideMenuGroup,
+  type SideMenuProps,
+} from "@/components/ui/side-menu";
 import { renderLink } from "../render-link";
 import { MENU } from "../samples/menu";
 
@@ -26,39 +32,46 @@ const SECONDARY: readonly SideMenuGroup[] = [
   },
 ];
 
+const main = (
+  collapsed: boolean,
+): Pick<SideMenuProps, "groups" | "current" | "header" | "account"> => ({
+  groups: MENU,
+  current: "all",
+  header: (
+    <OrgSwitcher
+      orgs={[{ id: "main", name: "组织名称", plan: "专业版" }]}
+      value="main"
+      onValueChange={() => {}}
+      collapsed={collapsed}
+    />
+  ),
+  account: {
+    name: "张三",
+    role: "管理员",
+    menu: (
+      <>
+        <MenuAccount name="张三" email="zhangsan@example.com" />
+        <MenuDivider />
+        <MenuItem icon={LogOut}>退出登录</MenuItem>
+      </>
+    ),
+  },
+});
+
 export function SideMenuDemo() {
   const [collapsed, setCollapsed] = useState(false);
+  const [open, setOpen] = useState(false);
   return (
-    <div className="flex h-160 gap-6">
-      <div className="overflow-hidden rounded-ui-lg">
+    <div className="flex h-160 items-start gap-6">
+      <div className="h-full overflow-hidden rounded-ui-lg">
         <SideMenu
-          groups={MENU}
-          current="all"
-          header={
-            <OrgSwitcher
-              orgs={[{ id: "main", name: "组织名称", plan: "专业版" }]}
-              value="main"
-              onValueChange={() => {}}
-              collapsed={collapsed}
-            />
-          }
-          account={{
-            name: "张三",
-            role: "管理员",
-            menu: (
-              <>
-                <MenuAccount name="张三" email="zhangsan@example.com" />
-                <MenuDivider />
-                <MenuItem icon={LogOut}>退出登录</MenuItem>
-              </>
-            ),
-          }}
+          {...main(collapsed)}
           collapsed={collapsed}
           onCollapsedChange={setCollapsed}
           renderLink={renderLink}
         />
       </div>
-      <div className="overflow-hidden rounded-ui-lg">
+      <div className="h-full overflow-hidden rounded-ui-lg">
         <SideMenu
           title="内容"
           groups={SECONDARY}
@@ -68,6 +81,10 @@ export function SideMenuDemo() {
           renderLink={renderLink}
         />
       </div>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        手机上从左边滑出来
+      </Button>
+      <SideMenuDrawer {...main(false)} open={open} onOpenChange={setOpen} renderLink={renderLink} />
     </div>
   );
 }

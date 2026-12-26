@@ -46,6 +46,12 @@ export function AvatarUploadDemo() {
         <AvatarUpload uploading onSelect={ignore} />
         <AvatarUpload src="/missing.png" onSelect={ignore} />
       </Row>
+      <Row label="资料页，排成一行">
+        <AvatarUpload name="张三" maxMB={2} onSelect={ignore} className="w-120" />
+        <AvatarUpload name="张三" src={PICTURES[0]} maxMB={2} onSelect={ignore} className="w-120" />
+        <AvatarUpload name="张三" uploading maxMB={2} onSelect={ignore} className="w-120" />
+        <AvatarUpload name="张三" disabled maxMB={2} onSelect={ignore} className="w-120" />
+      </Row>
       <Row label="出错">
         <AvatarUpload error onSelect={ignore} />
         <AvatarUpload error src={PICTURES[0]} onSelect={ignore} />

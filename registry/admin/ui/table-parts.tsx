@@ -111,7 +111,7 @@ export function CellContent({
   align = "left",
   children,
 }: {
-  align?: "left" | "right";
+  align?: "left" | "center" | "right";
   children: ReactNode;
 }) {
   const empty = children === null || children === undefined || children === "";
@@ -119,7 +119,11 @@ export function CellContent({
     <div
       className={cx(
         "grid grid-cols-[minmax(0,1fr)] items-center *:max-w-full",
-        align === "right" ? "justify-items-end" : "justify-items-start",
+        align === "right"
+          ? "justify-items-end"
+          : align === "center"
+            ? "justify-items-center"
+            : "justify-items-start",
       )}
     >
       {empty ? (
@@ -151,7 +155,7 @@ export function HeaderCell<Row>({
     // 只给读屏念的字要有定位的父级，不然会把页面撑高
     "relative flex h-full w-full items-center gap-1 px-3",
     inset,
-    align === "right" && "justify-end",
+    align === "right" ? "justify-end" : align === "center" && "justify-center",
     // 菜单出现时，把长的标题让短一点
     hasMenu &&
       (align === "right"
@@ -451,7 +455,7 @@ export function BodyRow({
   }, [editing]);
 
   const remember = (event: SyntheticEvent) => {
-    const cell = (event.target as Element).closest?.("td");
+    const cell = (event.target as Element).closest?.<HTMLTableCellElement>("td, th");
     if (!editing && cell && row.current?.contains(cell)) from.current = cell.cellIndex;
   };
   return (

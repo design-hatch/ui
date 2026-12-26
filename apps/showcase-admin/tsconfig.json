@@ -7,6 +7,9 @@
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "types": ["vite/client"],
+    // 页面会被复制到别的项目里，照常见的选项查
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "paths": { "@/components/ui/*": ["../../registry/admin/ui/*"] }
   },
   "include": ["src"]

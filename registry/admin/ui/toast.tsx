@@ -70,7 +70,7 @@ export function Toaster() {
         <BaseToast.Viewport
           ref={watchBottom}
           aria-label="提示"
-          className="pointer-events-none fixed inset-x-0 top-6 z-60 flex flex-col items-center gap-2 outline-none"
+          className="pointer-events-none fixed inset-x-0 top-[calc(--spacing(6)+env(safe-area-inset-top))] z-60 flex flex-col items-center gap-2 outline-none"
         >
           <Toasts />
         </BaseToast.Viewport>

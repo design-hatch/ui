@@ -7,7 +7,9 @@ import { FormItem } from "@/components/ui/form-item";
 import type { TagTone } from "@/components/ui/tag";
 import { TextArea } from "@/components/ui/text-area";
 import { toast } from "@/components/ui/toast";
+import type { RejectTo } from "./approval-progress.ts";
 import { useLeaveGuard } from "./leave-dialog";
+import { RejectDialog } from "./reject-dialog";
 
 export type TodoKind = "审批" | "核对" | "填写";
 
@@ -25,7 +27,13 @@ export type Todo = {
   done?: TodoResult;
 };
 
-export type TodoResult = { passed: boolean; note: string; at: string };
+export type TodoResult = {
+  passed: boolean;
+  note: string;
+  /** 审批拒绝后退回到哪里 */
+  to?: RejectTo;
+  at: string;
+};
 
 export const KINDS: Readonly<
   Record<
@@ -52,7 +60,10 @@ export const KINDS: Readonly<
   填写: { tone: "neutral", pass: "提交", passed: "已提交", rejected: "", note: "填写内容" },
 };
 
-/** 处理一件待办：看完内容，同意或者拒绝。拒绝要写原因；填写的只有提交，内容必填 */
+/**
+ * 处理一件待办：看完内容，同意或者拒绝。审批的拒绝再开一个对话框写原因，写过的意见带过去；
+ * 核对的有问题直接在这里写明；填写的只有提交，内容必填
+ */
 export function HandleTodoDialog({
   todo,
   onClose,
@@ -73,6 +84,8 @@ export function HandleTodoDialog({
   const [missing, setMissing] = useState(false);
   const [busy, setBusy] = useState<"pass" | "reject">();
   const [problem, setProblem] = useState<string>();
+  /** 叠在上面的拒绝对话框 */
+  const [rejecting, setRejecting] = useState(false);
   const handled = useRef(false);
   const box = useRef<HTMLDivElement>(null);
   // 每次打开都重新来过，再点开同一件也是
@@ -96,6 +109,12 @@ export function HandleTodoDialog({
 
   if (!shown) return null;
   const words = KINDS[shown.kind];
+  const approving = shown.kind === "审批";
+  const finish = (passed: boolean) => {
+    handled.current = true;
+    onClose();
+    toast.success(`${passed ? words.passed : words.rejected}：${shown.title}`);
+  };
   const handle = async (passed: boolean) => {
     if (!todo || busy) return;
     setProblem(undefined);
@@ -108,9 +127,7 @@ export function HandleTodoDialog({
     const reason = await onHandle(todo, { passed, note: note.trim() }).catch(() => "请再试一次");
     setBusy(undefined);
     if (reason) return setProblem(reason);
-    handled.current = true;
-    onClose();
-    toast.success(`${passed ? words.passed : words.rejected}：${todo.title}`);
+    finish(passed);
   };
 
   return (
@@ -127,7 +144,7 @@ export function HandleTodoDialog({
               variant="outline"
               loading={busy === "reject"}
               disabled={busy === "pass"}
-              onClick={() => handle(false)}
+              onClick={() => (approving ? setRejecting(true) : handle(false))}
             >
               {words.reject}
             </Button>
@@ -157,13 +174,24 @@ export function HandleTodoDialog({
         <FormItem
           label={words.note}
           required={!words.reject}
-          description={words.reject && `点“${words.reject}”时要写原因`}
+          description={!approving && words.reject && `点“${words.reject}”时要写原因`}
           error={missing && !note.trim() ? (words.reject ? "请写明原因" : "请填写内容") : undefined}
         >
           <TextArea value={note} onValueChange={setNote} max={200} readOnly={busy !== undefined} />
         </FormItem>
       </div>
       {guard}
+      <RejectDialog
+        target={rejecting ? { by: shown.from } : undefined}
+        reason={note}
+        onClose={() => setRejecting(false)}
+        onReject={async ({ reason, to }) => {
+          const failure = await onHandle(shown, { passed: false, note: reason, to });
+          if (!failure) finish(false);
+          return failure;
+        }}
+        focusAfterReject={focusAfterHandle}
+      />
     </Dialog>
   );
 }

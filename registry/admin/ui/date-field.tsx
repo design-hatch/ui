@@ -23,7 +23,7 @@ import {
   within,
 } from "@/components/ui/date";
 import { DatePanel, type DatePanelBase } from "@/components/ui/date-panel";
-import { fieldAside, fieldBox, fieldInput } from "@/components/ui/field-box";
+import { fieldAside, fieldBox, fieldInput, type FieldSize } from "@/components/ui/field-box";
 import { floatingBox, floatingLayer } from "@/components/ui/floating";
 import { useFieldDisabled, useFieldError } from "@/components/ui/form-item-context";
 import { cx, isComposing } from "@/components/ui/lib";
@@ -32,6 +32,8 @@ import { keepOpen } from "@/components/ui/picker-box";
 export type { DateRange, RangePreset } from "@/components/ui/date";
 
 export type DateFieldProps = DatePanelBase & {
+  /** 手机上的表单用 lg（40） */
+  size?: Exclude<FieldSize, "sm">;
   /** 有内容时，悬停会出现清除图标。不传也能把字删掉来清空 */
   clearable?: boolean;
   /**
@@ -82,6 +84,7 @@ const TEXTS: Record<DateType, { placeholder: string; example: string }> = {
  */
 export function DateField(props: DateFieldProps) {
   const {
+    size = "md",
     clearable = false,
     onInvalid,
     error,
@@ -282,7 +285,7 @@ export function DateField(props: DateFieldProps) {
         onBlur={onBlur}
         className={cx(
           "group/field relative cursor-text",
-          fieldBox({ size: "md", error: invalid, disabled }),
+          fieldBox({ size, error: invalid, disabled }),
           open && "inset-ring-2 inset-ring-ui-border-focus!",
           className,
         )}

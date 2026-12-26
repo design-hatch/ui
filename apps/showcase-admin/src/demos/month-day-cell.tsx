@@ -112,6 +112,7 @@ export function MonthDayCellDemo() {
                     date={date}
                     outside={outside}
                     today={date.toDateString() === today.toDateString()}
+                    onAdd={() => toast.success(`在${date.getMonth() + 1}月${date.getDate()}日新建`)}
                     onMore={() => {
                       setPicked(date);
                       setReading(true);

@@ -29,6 +29,13 @@ const STATES: readonly UploadFile[] = [
     state: "done",
   },
   { key: "zip", name: "素材.zip", state: "done" },
+  {
+    key: "detail",
+    name: "成员名单.xlsx",
+    size: 2.4 * MB,
+    detail: "1,280 行",
+    state: "done",
+  },
 ];
 const ONE: readonly UploadFile[] = [
   { key: "one", name: "合同扫描件.pdf", size: 860 * 1024, state: "done" },

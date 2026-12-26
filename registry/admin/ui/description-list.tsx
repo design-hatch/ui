@@ -15,28 +15,28 @@ export type DescriptionItem = {
 
 export type DescriptionListProps = {
   items: readonly DescriptionItem[];
-  /** 2 和 3 列名称在上，1 列名称在左，放在抽屉这类窄的地方 */
+  /** 2 和 3 列名称在上，1 列名称在左，放在抽屉这类窄的地方。手机上都排成 1 列 */
   columns?: 1 | 2 | 3;
   className?: string;
 };
 
 const COLUMNS = {
-  1: "grid-cols-1 gap-y-3",
-  2: "grid-cols-2 gap-x-6 gap-y-5",
-  3: "grid-cols-3 gap-x-6 gap-y-5",
+  1: "gap-y-3",
+  2: "gap-y-3 md:grid-cols-2 md:gap-x-6 md:gap-y-5",
+  3: "gap-y-3 md:grid-cols-3 md:gap-x-6 md:gap-y-5",
 } as const;
 
 /** 描述列表 DescriptionList：成组写出只读的信息。能改的用表单 */
 export function DescriptionList({ items, columns = 3, className }: DescriptionListProps) {
   const aside = columns === 1;
   return (
-    <dl className={cx("grid", COLUMNS[columns], className)}>
+    <dl className={cx("grid grid-cols-1", COLUMNS[columns], className)}>
       {items.map(({ label, value, copy }) => (
-        <div key={label} className={cx("flex min-w-0", aside ? "gap-3" : "flex-col gap-1")}>
+        <div key={label} className={cx("flex min-w-0 gap-3", !aside && "md:flex-col md:gap-1")}>
           <dt
             className={cx(
-              "text-ui-text-secondary",
-              aside ? "w-22 shrink-0 text-ui-md" : "text-ui-sm",
+              "w-22 shrink-0 text-ui-md text-ui-text-secondary",
+              !aside && "md:w-auto md:text-ui-sm",
             )}
           >
             {label}

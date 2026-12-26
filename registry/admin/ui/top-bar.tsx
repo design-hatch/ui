@@ -90,7 +90,11 @@ export function TopMenu({
   const rest = items.slice(shown.length);
   const inRest = rest.some(({ key }) => key === current);
   return (
-    <nav aria-label="主菜单" className="flex min-w-0 items-center gap-1">
+    // 放不下时左右滑，不盖住右边的
+    <nav
+      aria-label="主菜单"
+      className="flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none]"
+    >
       {shown.map(({ key, label, href, icon: Icon, disabled }) => {
         const selected = key === current;
         const content = (

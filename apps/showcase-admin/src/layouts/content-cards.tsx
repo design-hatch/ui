@@ -12,24 +12,29 @@ import { timeAgo } from "./content-filter";
 export function ContentCards({
   rows,
   now,
-  selected,
-  onSelectedChange,
+  selection,
   scrollKey,
   loading,
   empty,
+  footer,
   ref,
   ...actions
 }: ContentActions & {
   rows: readonly Content[];
   /** 现在的时间，算“2 小时前”用 */
   now: string;
-  selected: ReadonlySet<string>;
-  onSelectedChange: (selected: ReadonlySet<string>) => void;
+  /** 不传就不能勾选 */
+  selection?: {
+    selected: ReadonlySet<string>;
+    onChange: (selected: ReadonlySet<string>) => void;
+  };
   /** 变了就滚回最上面 */
   scrollKey: string;
   loading: boolean;
   /** 没有内容时放什么 */
   empty?: ReactNode;
+  /** 跟在最后一张后面，一起滚动。手机上放分页 */
+  footer?: ReactNode;
   /** 删掉一张以后，焦点放在这一块上 */
   ref?: Ref<HTMLElement>;
 }) {
@@ -46,7 +51,8 @@ export function ContentCards({
       ref={box}
       aria-label="内容卡片"
       tabIndex={-1}
-      className="@container relative flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pt-4 pb-6 outline-none"
+      // 手机上按 Tab 往下走时，停住的那个不藏在“新建”后面
+      className="@container relative flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-6 pt-4 pb-6 outline-none max-md:scroll-pb-[calc(--spacing(18)+env(safe-area-inset-bottom))] max-md:px-4 max-md:pt-0 max-md:pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]"
     >
       {empty && !loading ? (
         <div className="flex flex-1 items-center justify-center">{empty}</div>
@@ -72,13 +78,16 @@ export function ContentCards({
                 owner={{ name: item.owner }}
                 time={timeAgo(item.updated, now)}
                 cover={item.cover ?? null}
-                checked={selected.has(item.id)}
-                onCheckedChange={(checked) => {
-                  const next = new Set(selected);
-                  if (checked) next.add(item.id);
-                  else next.delete(item.id);
-                  onSelectedChange(next);
-                }}
+                checked={selection?.selected.has(item.id)}
+                onCheckedChange={
+                  selection &&
+                  ((checked) => {
+                    const next = new Set(selection.selected);
+                    if (checked) next.add(item.id);
+                    else next.delete(item.id);
+                    selection.onChange(next);
+                  })
+                }
                 onClick={actions.onView && (() => actions.onView?.(item))}
                 actions={
                   <ContentMenu
@@ -102,6 +111,7 @@ export function ContentCards({
           ))}
         </ul>
       )}
+      {footer}
     </section>
   );
 }

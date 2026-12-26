@@ -38,6 +38,8 @@ export type UploadFile = {
   name: string;
   /** 多少字节 */
   size?: number;
+  /** 传好以后写在大小前面的，例如读出来的“1,280 行” */
+  detail?: string;
   /** 等待、上传中、已上传、失败。上传由使用方做，做到哪一步就传哪一个 */
   state: "waiting" | "uploading" | "done" | "error";
   /** 0 到 100，上传中时传 */
@@ -190,7 +192,7 @@ function List({
       aria-label={label}
       className={cx(
         "min-w-0 outline-none",
-        columns === 2 ? "grid grid-cols-2 gap-4" : "flex flex-col gap-2",
+        columns === 2 ? "grid gap-2 md:grid-cols-2 md:gap-4" : "flex flex-col gap-2",
         className,
       )}
     >
@@ -203,7 +205,7 @@ function List({
 
 /** 上传文件项 */
 function FileRow({ file, onRemove, onRetry, onDownload }: Actions & { file: UploadFile }) {
-  const { key, name, size, state, progress = 0, error } = file;
+  const { key, name, size, detail, state, progress = 0, error } = file;
   const Icon = iconOf(name);
   const failed = state === "error";
   const done = state === "done";
@@ -214,7 +216,7 @@ function FileRow({ file, onRemove, onRetry, onDownload }: Actions & { file: Uplo
   const aside = {
     waiting: "等待上传",
     uploading: size === undefined ? `${percent}%` : formatSent(size, percent),
-    done: size === undefined ? "" : formatSize(size),
+    done: [detail, size !== undefined && formatSize(size)].filter(Boolean).join(" · "),
     error: "",
   }[state];
   return (
