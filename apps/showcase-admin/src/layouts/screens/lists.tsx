@@ -8,9 +8,11 @@ import { ApprovalInbox } from "../approval-inbox";
 import { ContentList, type ContentListProps } from "../content-list";
 import type { Sort } from "../content-filter";
 import { DepartmentMembers } from "../department-members";
+import type { Member } from "../members";
 import { layoutHref, type Screens } from "../names";
-import { EXPORTS } from "./exports";
+import { EXPORTS, exportRows } from "./exports";
 import { inFrame } from "./in-frame";
+import { useGo } from "./use-go";
 
 /** 几屏都一样的：现在的时间、登录的人、点名称时在抽屉里看、点“导出”弹出对话框 */
 export const COMMON = {
@@ -25,6 +27,30 @@ export const COMMON = {
 
 /** 编号从大到小，新的在前 */
 const BY_ID: Sort = { key: "id", direction: "desc" };
+
+const exportMembers = exportRows<Member>("导出成员", {
+  name: ["姓名", ({ name }) => name],
+  email: ["邮箱", ({ email }) => email],
+  title: ["职位", ({ title }) => title],
+  role: ["角色", ({ role }) => role],
+  enabled: ["状态", ({ enabled }) => (enabled ? "启用" : "停用")],
+  joined: ["加入时间", ({ joined }) => joined],
+});
+
+function Departments() {
+  const go = useGo();
+  return (
+    <DepartmentMembers
+      departments={DEPARTMENT_TREE}
+      members={MEMBERS}
+      department="product"
+      expanded={["hq", "product"]}
+      onImport={() => go("数据_上传文件")}
+      onInvite={() => go("系统_邀请成员")}
+      onExport={exportMembers}
+    />
+  );
+}
 
 export const LISTS = {
   列表_表格: () => inFrame(<ContentList {...COMMON} contents={CONTENTS} sort={NEWEST} />),
@@ -56,15 +82,10 @@ export const LISTS = {
       />,
     ),
   列表_左树右表: () =>
-    inFrame(
-      <DepartmentMembers
-        departments={DEPARTMENT_TREE}
-        members={MEMBERS}
-        department="product"
-        expanded={["hq", "product"]}
-      />,
-      { current: "departments", crumbs: [{ label: "成员" }, { label: "部门和成员" }] },
-    ),
+    inFrame(<Departments />, {
+      current: "departments",
+      crumbs: [{ label: "成员" }, { label: "部门和成员" }],
+    }),
   列表_主从分栏: () =>
     inFrame(<ApprovalInbox approvals={APPROVALS} now={NOW} />, {
       current: "workspace",
