@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { SearchField } from "@/components/ui/search-field";
+import { SearchButton, SearchField } from "@/components/ui/search-field";
+import { toast } from "@/components/ui/toast";
 import { Row } from "../row";
 
 export function SearchFieldDemo() {
@@ -26,6 +27,14 @@ export function SearchFieldDemo() {
           value={jump}
           onValueChange={setJump}
           shortcut="mod+k"
+          className="w-60"
+        />
+      </Row>
+      <Row label="打开命令面板">
+        <SearchButton
+          placeholder="搜索或跳转"
+          shortcut="mod+k"
+          onClick={() => toast.text("打开命令面板")}
           className="w-60"
         />
       </Row>

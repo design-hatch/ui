@@ -136,3 +136,30 @@ export function SearchField({
     </div>
   );
 }
+
+export type SearchButtonProps = Omit<
+  ComponentProps<"button">,
+  "type" | "className" | "style" | "children"
+> & {
+  /** 写清能搜什么，例如“搜索或跳转” */
+  placeholder: string;
+  /** 写在右侧的快捷键，例如 mod+k。只负责写出来，按键由命令面板接 */
+  shortcut?: string;
+  className?: string;
+};
+
+/** 样子和搜索框一样的按钮，放在顶部栏：点了打开命令面板 CommandPalette，在面板里输入 */
+export function SearchButton({ placeholder, shortcut, className, ...rest }: SearchButtonProps) {
+  return (
+    <button
+      aria-haspopup="dialog"
+      {...rest}
+      type="button"
+      className={cx("text-left", fieldBox({ size: "md", trigger: true }), className)}
+    >
+      <Search size={16} className={fieldAside()} />
+      <span className="min-w-0 flex-1 truncate text-ui-text-tertiary">{placeholder}</span>
+      {shortcut && <Kbd keys={shortcut} />}
+    </button>
+  );
+}
