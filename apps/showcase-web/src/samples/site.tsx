@@ -30,19 +30,19 @@ export const ENTRIES: NavEntry[] = [
             {
               label: "文档协作",
               description: "一起编辑，改动实时同步",
-              href: "/docs-editor",
+              href: "/features#editing",
               icon: <FileText />,
             },
             {
               label: "项目进度",
               description: "每件事谁在做，一眼看清",
-              href: "/projects",
+              href: "/features#progress",
               icon: <Kanban />,
             },
             {
               label: "日程安排",
               description: "合并每个人的空闲时间",
-              href: "/calendar",
+              href: "/features#schedule",
               icon: <Calendar />,
             },
           ],
@@ -114,8 +114,7 @@ export const entriesAt = (page: string): NavEntry[] =>
     };
   });
 
-const links = (...labels: string[]) =>
-  labels.map((label, index) => ({ label, href: `/footer-${label}-${index}` }));
+const link = (label: string, href: string) => ({ label, href });
 
 export const FOOTER: SiteFooterProps = {
   brand: BRAND,
@@ -126,13 +125,45 @@ export const FOOTER: SiteFooterProps = {
     { label: "发邮件", href: "/mail", icon: <Mail /> },
   ],
   groups: [
-    { title: "产品", links: links("文档协作", "项目进度", "日程安排", "价格", "更新日志") },
-    { title: "解决方案", links: links("小团队", "设计团队", "教育", "远程办公") },
-    { title: "支持", links: links("帮助中心", "开发文档", "服务状态", "联系我们") },
-    { title: "公司", links: links("关于", "加入我们", "媒体资源") },
+    {
+      title: "产品",
+      links: [
+        link("文档协作", "/features#editing"),
+        link("项目进度", "/features#progress"),
+        link("日程安排", "/features#schedule"),
+        link("价格", "/pricing"),
+        link("更新日志", "/changelog"),
+      ],
+    },
+    {
+      title: "解决方案",
+      links: [
+        link("小团队", "/small-teams"),
+        link("设计团队", "/design-teams"),
+        link("教育", "/education"),
+        link("远程办公", "/remote"),
+      ],
+    },
+    {
+      title: "支持",
+      links: [
+        link("帮助中心", "/help"),
+        link("开发文档", "/docs"),
+        link("服务状态", "/status"),
+        link("联系我们", "/contact"),
+      ],
+    },
+    {
+      title: "公司",
+      links: [link("关于", "/about"), link("加入我们", "/jobs"), link("媒体资源", "/press")],
+    },
   ],
   copyright: `© 2026 ${BRAND}`,
-  legal: links("隐私政策", "服务条款", "Cookie 设置"),
+  legal: [
+    link("隐私政策", "/privacy"),
+    link("服务条款", "/terms"),
+    link("Cookie 设置", "/cookies"),
+  ],
   language: {
     current: "zh-CN",
     options: [
@@ -141,3 +172,6 @@ export const FOOTER: SiteFooterProps = {
     ],
   },
 };
+
+/** 精简的页脚：只有一行，用在搜索、登录这类页面 */
+export const SHORT_FOOTER: SiteFooterProps = { copyright: FOOTER.copyright, legal: FOOTER.legal };

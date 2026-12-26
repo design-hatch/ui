@@ -84,7 +84,7 @@ export function Home({ header }: { header?: Partial<SiteHeaderProps> }) {
         title="改动实时同步，不用传文件"
         description="谁在改、改了哪里，光标旁边就能看到。断网时先存在本机，联网后自动合并。"
         points={["历史版本随时找回", "评论直接写在原文旁边", "外部访客只看到分享的部分"]}
-        link={{ label: "了解一起编辑", href: "/docs-editor" }}
+        link={{ label: "了解一起编辑", href: "/features#editing" }}
       >
         <Mockup label="示意图：文档旁边有一条刚写下的评论" className="flex w-full justify-center">
           <EditingScene />
@@ -95,7 +95,7 @@ export function Home({ header }: { header?: Partial<SiteHeaderProps> }) {
         title="每件事谁在做，一眼看清"
         description="待办自动归到负责的人，临近截止时提醒一次，不反复打扰。"
         points={["按人、按项目、按日期三种看法", "延期的事排在最前面", "每周一自动发一份小结"]}
-        link={{ label: "了解项目进度", href: "/projects" }}
+        link={{ label: "了解项目进度", href: "/features#progress" }}
       >
         <Mockup
           label="示意图：三件事分别是已完成、进行中和明天到期"

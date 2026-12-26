@@ -4,13 +4,30 @@ import { SCREENS } from "./layouts/catalog";
 import type { ScreenName } from "./layouts/names";
 
 /** 示例网站的地址对应哪一屏，做好一屏就在这里接上 */
-const PAGES: Record<string, ScreenName> = { "/": "响应式_首页" };
+const PAGES: Record<string, ScreenName> = {
+  "/": "响应式_首页",
+  "/features": "官网_功能",
+  "/pricing": "官网_价格",
+  "/about": "官网_关于",
+  "/contact": "官网_联系",
+  "/download": "官网_下载",
+  "/blog": "内容_文章列表",
+  "/blog/weekly-meeting": "内容_文章详情",
+  "/docs": "内容_文档",
+  "/changelog": "内容_更新日志",
+  "/help": "内容_帮助中心",
+  "/search": "内容_站内搜索",
+  "/privacy": "法律_隐私政策",
+  "/terms": "法律_服务条款",
+};
 
-/** 样板页面里的链接：做好的那一屏点得开，没做的点了不动 */
+/** 样板页面里的链接：做好的那一屏点得开，没做的点了不动。#editing 这样的页内跳转照常 */
 export function SampleLink({ href, onClick, ...rest }: ComponentProps<"a"> & { href: string }) {
-  const name = PAGES[href];
+  const [path = "", hash] = href.split("#");
+  if (!path) return <a {...rest} href={href} onClick={onClick} />;
+  const name = PAGES[path];
   if (name && name in SCREENS)
-    return <Link {...rest} onClick={onClick} to="/layout/$name" params={{ name }} />;
+    return <Link {...rest} onClick={onClick} to="/layout/$name" params={{ name }} hash={hash} />;
   return (
     <a
       {...rest}
