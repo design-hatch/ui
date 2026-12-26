@@ -8,7 +8,8 @@ import { cx } from "@/components/ui/lib";
 import { backdropMotion, centerMotion } from "@/components/ui/transitions";
 
 /** 遮罩：盖住整个屏幕，侧边菜单和顶部栏也在下面 */
-export const overlayClass = cx("fixed inset-0 z-40 bg-ui-bg-overlay", backdropMotion);
+export const overlayBox = "fixed inset-0 z-40 bg-ui-bg-overlay";
+export const overlayClass = cx(overlayBox, backdropMotion);
 
 /** 屏幕正中的一块，四周至少留 24 */
 export const centerBox = cx(
@@ -44,58 +45,73 @@ export function Dialog({
   onSubmit,
   children,
 }: DialogProps) {
-  const body = useRef<HTMLDivElement>(null);
-  const actions = useRef<HTMLDivElement>(null);
-  const content = (
-    <>
-      <div className="flex items-center gap-2 pt-5 pr-4 pb-3 pl-6">
-        <BaseDialog.Title className="min-w-0 flex-1 text-ui-lg font-semibold text-ui-text-primary">
-          {title}
-        </BaseDialog.Title>
-        <BaseDialog.Close
-          disabled={busy}
-          render={<IconButton icon={X} label="关闭" size="sm" tooltip={false} />}
-        />
-      </div>
-      <div ref={body} className="flex min-h-0 flex-col gap-4 overflow-y-auto px-6 py-0.5">
-        {children}
-      </div>
-      <div ref={actions} className="flex justify-end gap-2 px-6 pt-4 pb-5">
-        {footer}
-      </div>
-    </>
-  );
+  const { body, actions, initialFocus } = useFirstFocus();
   return (
     <BaseDialog.Root open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <BaseDialog.Portal>
-        <BaseDialog.Backdrop className={overlayClass} />
+        {/* 从抽屉里打开时也要画遮罩，不然两层白底分不开 */}
+        <BaseDialog.Backdrop forceRender className={overlayClass} />
         <BaseDialog.Popup
-          initialFocus={() =>
-            body.current?.querySelector<HTMLElement>(FIELDS) ??
-            actions.current?.querySelector<HTMLElement>("button:last-of-type") ??
-            true
-          }
+          initialFocus={initialFocus}
           className={cx(centerBox, "flex flex-col", size === "md" ? "w-120" : "w-160")}
         >
-          {onSubmit ? (
-            <form
-              noValidate
-              onSubmit={(event) => {
-                event.preventDefault();
-                // 弹层在 React 里还是外面表单的下级，不让外面的表单也跟着提交
-                event.stopPropagation();
-                if (!busy) onSubmit();
-              }}
-              className="flex min-h-0 flex-col"
-            >
-              {content}
-            </form>
-          ) : (
-            content
-          )}
+          <DialogForm busy={busy} onSubmit={onSubmit}>
+            <div className="flex items-center gap-2 pt-5 pr-4 pb-3 pl-6">
+              <BaseDialog.Title className="min-w-0 flex-1 text-ui-lg font-semibold text-ui-text-primary">
+                {title}
+              </BaseDialog.Title>
+              <BaseDialog.Close
+                disabled={busy}
+                render={<IconButton icon={X} label="关闭" size="sm" tooltip={false} />}
+              />
+            </div>
+            <div ref={body} className="flex min-h-0 flex-col gap-4 overflow-y-auto px-6 py-0.5">
+              {children}
+            </div>
+            <div ref={actions} className="flex justify-end gap-2 px-6 pt-4 pb-5">
+              {footer}
+            </div>
+          </DialogForm>
         </BaseDialog.Popup>
       </BaseDialog.Portal>
     </BaseDialog.Root>
+  );
+}
+
+/** 对话框和抽屉打开时焦点放哪里：第一个输入框，没有就是最后一个按钮，也就是主要按钮 */
+export function useFirstFocus() {
+  const body = useRef<HTMLDivElement>(null);
+  const actions = useRef<HTMLDivElement>(null);
+  return {
+    body,
+    actions,
+    initialFocus: () =>
+      body.current?.querySelector<HTMLElement>(FIELDS) ??
+      actions.current?.querySelector<HTMLElement>("button:last-of-type") ??
+      true,
+  };
+}
+
+/** 里面是表单时包一层，在输入框里按回车也会提交 */
+export function DialogForm({
+  busy,
+  onSubmit,
+  children,
+}: Pick<DialogProps, "busy" | "onSubmit" | "children">) {
+  if (!onSubmit) return children;
+  return (
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        // 弹层在 React 里还是外面表单的下级，不让外面的表单也跟着提交
+        event.stopPropagation();
+        if (!busy) onSubmit();
+      }}
+      className="flex min-h-0 flex-1 flex-col"
+    >
+      {children}
+    </form>
   );
 }
 

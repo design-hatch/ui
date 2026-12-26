@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "popconfirm",
+  "type": "registry:ui",
+  "title": "气泡确认 Popconfirm",
+  "categories": [
+    "反馈"
+  ],
+  "dependencies": [
+    "@base-ui/react@^1.10.0"
+  ],
+  "registryDependencies": [
+    "@ui-admin/button",
+    "@ui-admin/popover",
+    "@ui-admin/status-icon"
+  ],
+  "files": [
+    {
+      "path": "ui/popconfirm.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { Popover as BasePopover } from \"@base-ui/react/popover\";\nimport { type ReactElement, type ReactNode, type RefObject, useRef, useState } from \"react\";\nimport { Button } from \"@/components/ui/button\";\nimport { PopoverPanel, type PopoverPlacement, PopoverTitle } from \"@/components/ui/popover\";\nimport { StatusIcon } from \"@/components/ui/status-icon\";\n\nexport type PopconfirmProps = PopoverPlacement & {\n  /** 点它打开，例如表格行里的“停用” */\n  trigger: ReactElement;\n  /** 写成问句，例如“停用这个账号？” */\n  title: string;\n  /** 写清点了以后会怎样 */\n  description?: ReactNode;\n  /** 写动作，例如“停用” */\n  confirmLabel: string;\n  cancelLabel?: string;\n  /**\n   * 确认了才执行。返回 Promise 时，等它完成再关，中间不能取消。\n   * 没成功时返回 false 或者抛出错误，气泡留着让人再试，原因由页面用轻提示说明\n   */\n  onConfirm: () => void | boolean | Promise<void | boolean>;\n  /** 确认后，打开它的按钮会跟着消失时用（例如移出的那一行）：焦点放到哪里，一般是表格。取消时仍然回到按钮上 */\n  focusAfterConfirm?: RefObject<HTMLElement | null>;\n};\n\n/**\n * 气泡确认 Popconfirm：行内的小操作用。删除这类不能恢复的用二次确认 ConfirmDialog。\n * 打开时焦点放在“取消”上，免得误按回车就执行\n */\nexport function Popconfirm({\n  trigger,\n  title,\n  description,\n  confirmLabel,\n  cancelLabel = \"取消\",\n  onConfirm,\n  focusAfterConfirm,\n  side,\n  align,\n}: PopconfirmProps) {\n  const cancel = useRef<HTMLButtonElement>(null);\n  /** 已经点了确认。这一行可能在 onConfirm 里就没了，气泡会跟着一起拿掉，所以一点就记下 */\n  const confirmed = useRef(false);\n  const [open, setOpen] = useState(false);\n  const [busy, setBusy] = useState(false);\n\n  const confirm = async () => {\n    if (busy) return;\n    setBusy(true);\n    confirmed.current = true;\n    let done = false;\n    try {\n      done = (await onConfirm()) !== false;\n    } finally {\n      confirmed.current = done;\n      setBusy(false);\n      if (done) setOpen(false);\n    }\n  };\n\n  return (\n    <BasePopover.Root\n      open={open}\n      onOpenChange={(next) => {\n        if (busy) return;\n        confirmed.current = false;\n        setOpen(next);\n      }}\n    >\n      <BasePopover.Trigger render={trigger} />\n      <PopoverPanel\n        side={side}\n        align={align}\n        initialFocus={cancel}\n        finalFocus={() => (confirmed.current && focusAfterConfirm?.current) || true}\n        className=\"w-65 gap-3\"\n      >\n        <div className=\"flex gap-2\">\n          <StatusIcon tone=\"warning\" />\n          <div className=\"flex min-w-0 flex-1 flex-col gap-0.5\">\n            <PopoverTitle>{title}</PopoverTitle>\n            {description && (\n              <BasePopover.Description className=\"text-ui-sm text-ui-text-secondary\">\n                {description}\n              </BasePopover.Description>\n            )}\n          </div>\n        </div>\n        <div className=\"flex justify-end gap-2\">\n          <BasePopover.Close\n            disabled={busy}\n            render={<Button ref={cancel} variant=\"outline\" size=\"sm\" />}\n          >\n            {cancelLabel}\n          </BasePopover.Close>\n          <Button size=\"sm\" loading={busy} onClick={confirm}>\n            {confirmLabel}\n          </Button>\n        </div>\n      </PopoverPanel>\n    </BasePopover.Root>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

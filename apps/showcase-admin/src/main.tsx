@@ -1,6 +1,7 @@
 import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { Notifier } from "@/components/ui/notification";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./global.css";
@@ -17,5 +18,6 @@ if (root)
         <RouterProvider router={router} />
       </TooltipProvider>
       <Toaster />
+      <Notifier />
     </StrictMode>,
   );

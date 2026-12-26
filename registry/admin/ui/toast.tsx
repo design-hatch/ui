@@ -45,12 +45,30 @@ export const toast = {
   },
 };
 
+/** 轻提示占到离屏幕顶多远，写在 html 上。窗口窄时通知看着它往下让，见 notification.tsx */
+const BOTTOM = "--ui-toaster-bottom";
+
+function watchBottom(element: HTMLElement | null) {
+  if (!element) return;
+  const root = document.documentElement;
+  const observer = new ResizeObserver(() => {
+    const { height, bottom } = element.getBoundingClientRect();
+    root.style.setProperty(BOTTOM, `${height > 0 ? bottom : 0}px`);
+  });
+  observer.observe(element);
+  return () => {
+    observer.disconnect();
+    root.style.removeProperty(BOTTOM);
+  };
+}
+
 /** 放在应用最外层，只放一个。轻提示出现在屏幕顶部居中，最多同时 3 条 */
 export function Toaster() {
   return (
     <BaseToast.Provider toastManager={manager} limit={3}>
       <BaseToast.Portal>
         <BaseToast.Viewport
+          ref={watchBottom}
           aria-label="提示"
           className="pointer-events-none fixed inset-x-0 top-6 z-50 flex flex-col items-center gap-2 outline-none"
         >
