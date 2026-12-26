@@ -8,7 +8,7 @@ design-hatch 的组件代码。设计在 [workspace](https://github.com/design-h
 | 管理后台 | 设计稿里的都写好了 | 67 屏都拼好了 |
 | 网站     | 设计稿里的都写好了 | 48 屏都拼好了 |
 
-都还没在正式项目里用过。管理后台在空的 Vite 项目里试装过，见“装进项目”。
+都还没在正式项目里用过。管理后台在空的 Vite 项目里、网站在空的 Next.js 项目里试装过，见“装进项目”。
 
 ## 目录
 
@@ -379,12 +379,12 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 
 - 每一页都从 `site-page.tsx` 的 `SitePage` 开始，它带好了跳到正文、公告条、顶部导航和页脚；`footer={null}` 是没有页脚的页面。里面的品牌、菜单和页脚是示例，装进项目时换成自己的。首页 `home.tsx` 是把区块按顺序拼好的例子，内容也直接取自 `src/samples/`；其他页面的内容都由外面传进来。
 - 几页都会用到的一块放 `src/layouts/blocks/`，例如首屏、常见问题、行动引导；只有一页用的写在那一页的文件里。一块外面都套 `section.tsx` 的 `Section`，上下留白和间隔由它给，`joined` 是紧跟着上一块、上面不再留白。
-- 会提交的用 `use-submit.ts` 的 `useSubmit`：没成功时返回原因，抛出错误、连着点两下都接得住。要一项项填的表单用 `use-form.ts` 的 `useForm`：点了提交才检查，停到第一处没填好的，改了就不再标红，接口也能返回是哪一项不对；脚本接上之前点提交，不会把填的内容清空。邮箱、手机号、密码的检查都在 `form-check.ts`，每张表单自己的另放一个 `.ts` 文件，例如 `contact-check.ts`，在 `test/` 里有测试；它们引用时带着 `.ts`，装进没打开 `allowImportingTsExtensions` 的项目要去掉。
+- 会提交的用 `use-submit.ts` 的 `useSubmit`：没成功时返回原因，抛出错误、连着点两下都接得住。要一项项填的表单用 `use-form.ts` 的 `useForm`：点了提交才检查，停到第一处没填好的，改了就不再标红，接口也能返回是哪一项不对；脚本接上之前点提交，不会把填的内容清空。邮箱、手机号、密码的检查都在 `form-check.ts`，每张表单自己的另放一个 `.ts` 文件，例如 `contact-check.ts`，在 `test/` 里有测试；测试由 Node 直接运行，所以它们引用时带着 `.ts`。
 - 表单里的服务条款、隐私政策这类链接写 `external`，在新窗口打开，看完回来填的还在。
-- 从服务端的页面传回调时，要传写了 `"use server"` 的函数，里面不要用 `redirect()`。登录、注册这类成功以后要换页的，用一个写了 `"use client"` 的组件包着那一页，等接口成功了再用路由跳转。更新日志和站内搜索的“再看更多”要把取到的接在列表后面，列表得存在状态里，用一个写了 `"use client"` 的组件包着这一页。
+- 从服务端的页面传回调时，要传写了 `"use server"` 的函数。登录、注册这类成功以后要换页的，在里面用 `redirect()`，或者等它成功了再用路由跳转；`useSubmit` 两种都认得，换页以后表单会清空，按返回键回来能重新填。更新日志和站内搜索的“再看更多”要把取到的接在列表后面，列表得存在状态里，用一个写了 `"use client"` 的组件包着这一页。
 - 登录、注册和找回密码套 `account-page.tsx`，输入框写 `on="auto"`：手机上直接放在页面上，平板起放进白色卡片。只留标志、没有导航的外壳是 `simple-page.tsx`。登录和找回密码都不能让人看出一个邮箱有没有注册过，接口返回的话也要注意。
 - H5 从 `h5-page.tsx` 的 `H5Page` 开始，只有手机一种排法，电脑上收在中间；这一页要做的那一件事放进 `BottomBar`，一直停在底部。项目的 `global.css` 要照展示应用的写法给它留出 `scroll-padding-bottom`，正在写的字才不会被挡住。
-- 整页没有正常内容时用 `status-page.tsx`，里面有页面不存在、没有权限和维护中，空状态直接用 `StatusPage`；服务出错要能重试，在 `server-error.tsx`。放进 Next.js 时分别给 `not-found.tsx`、`error.tsx` 用。
+- 整页没有正常内容时用 `status-page.tsx`，里面有页面不存在、没有权限和维护中，空状态直接用 `StatusPage`；服务出错要能重试，在 `server-error.tsx`。
 - 要用状态的部分单独写成一个 `"use client"` 的小组件，例如 `contact-form.tsx`，页面本身留给服务端渲染。整页都跟着一个状态变的才整页写，例如价格页。
 - 长文的正文直接写 `<h2>`、`<p>`、`<ul>`，外面套 `blocks/prose.tsx` 的 `Prose`，MDX 出来的内容也能用；后台富文本给的是一段 HTML，传给它的 `html`，不要自己再包一层 `<div>`，也要先在服务端过滤。标题写上 `id`，和页内目录一致。提示块、写明出处的引用、带复制的代码、列多的表格，放对应的组件。
 - 分类、页码和搜的词写在网址里，页面只管收现在的值和生成网址的函数，返回和分享才对得上。
@@ -758,9 +758,163 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
 
 - iPhone 点进字号小于 16 的输入框会把整页放大，退出来也不缩回去。把展示应用 `src/global.css` 最后那段 `@supports (-webkit-touch-callout: none)` 复制到全局 CSS，写在 `@layer` 外面。
 
+### 网站
+
+下面的步骤在空的 Next.js 16.5 项目里走过一遍（App Router、Turbopack），全部组件和 48 屏都放了进去，能通过类型检查和正式构建，画面和展示应用一致；npm 和 pnpm 都试过，新项目默认打开的 `cacheComponents` 开着、关掉也都试过。
+
+1. 项目里要有 React 19 和 Tailwind CSS 4，路径别名 `@/` 指向 `src/`。用 `create-next-app` 新建的，选 TypeScript、Tailwind CSS 和 `src/` 目录就都有了。
+2. 在根目录建 `components.json`，已经有的只加 `registries`：
+
+   ```json
+   {
+     "style": "new-york",
+     "rsc": true,
+     "tsx": true,
+     "tailwind": { "config": "", "css": "src/app/globals.css", "baseColor": "neutral" },
+     "aliases": { "components": "@/components", "utils": "@/lib/utils" },
+     "registries": {
+       "@ui-web": {
+         "url": "https://raw.githubusercontent.com/design-hatch/ui/main/r/web/{name}.json"
+       }
+     }
+   }
+   ```
+
+3. 安装，依赖的部件和包会自动带上。组件装到 `src/components/ui/`，主题装到 `src/ui-theme.css`：
+
+   ```bash
+   npx shadcn@4.24.1 add @ui-web/theme @ui-web/button
+   ```
+
+4. 主题里的字体要由项目加载，不加载就用系统字体。中文按用到的字分块下载，不会一次下完：
+
+   ```bash
+   npm install @fontsource/noto-sans-sc @fontsource/manrope @fontsource/jetbrains-mono
+   ```
+
+   把 `src/app/globals.css` 换成下面这样。新项目自带的 `:root`、`@theme` 和 `body` 那几段要删掉，不然会盖住主题的底色和字体：
+
+   ```css
+   @import "tailwindcss";
+   @import "../ui-theme.css";
+   @import "@fontsource/noto-sans-sc/400.css";
+   @import "@fontsource/noto-sans-sc/500.css";
+   @import "@fontsource/noto-sans-sc/600.css";
+   @import "@fontsource/noto-sans-sc/700.css";
+   @import "@fontsource/manrope/400.css";
+   @import "@fontsource/manrope/500.css";
+   @import "@fontsource/manrope/600.css";
+   @import "@fontsource/manrope/700.css";
+   @import "@fontsource/jetbrains-mono/400.css";
+   ```
+
+   再把展示应用 `src/global.css` 里的 `@layer base` 整段复制到后面。底色、标题不被顶部导航挡住、手机底部的操作栏不挡住正在写的字，都靠它。
+
+5. 建 `src/app/providers.tsx`，站内的链接才不会整页刷新。它的第一行必须是 `"use client"`，不能直接写在 `layout.tsx` 里：
+
+   ```tsx
+   "use client";
+
+   import Link from "next/link";
+   import type { ReactNode } from "react";
+   import { LinkProvider } from "@/components/ui/nav-link";
+   import { Toaster } from "@/components/ui/toast";
+   import { TooltipProvider } from "@/components/ui/tooltip";
+
+   export function Providers({ children }: { children: ReactNode }) {
+     return (
+       <LinkProvider component={Link}>
+         <TooltipProvider>
+           {children}
+           <Toaster />
+         </TooltipProvider>
+       </LinkProvider>
+     );
+   }
+   ```
+
+   用到的三个组件要装上：`nav-link`、`toast`、`tooltip`。
+
+6. `src/app/layout.tsx` 写成下面这样。深色看 `<html>` 上有没有 `dark` 类，这段脚本让它跟随系统，在画出页面之前就运行，不会先闪一下浅色；`viewport` 让页面让开刘海和底部横条，Android 弹出键盘时底部的按钮也不会被挡住：
+
+   ```tsx
+   import type { Metadata, Viewport } from "next";
+   import type { ReactNode } from "react";
+   import "./globals.css";
+   import { Providers } from "./providers";
+
+   export const metadata: Metadata = { title: "网站名" };
+   export const viewport: Viewport = {
+     viewportFit: "cover",
+     interactiveWidget: "resizes-content",
+   };
+
+   const THEME = `(() => {
+     const system = matchMedia("(prefers-color-scheme: dark)");
+     const apply = () => {
+       document.documentElement.classList.toggle("dark", system.matches);
+       document.documentElement.style.colorScheme = system.matches ? "dark" : "light";
+     };
+     apply();
+     system.addEventListener("change", apply);
+   })()`;
+
+   export default function RootLayout({ children }: { children: ReactNode }) {
+     return (
+       <html lang="zh-CN" suppressHydrationWarning>
+         <head>
+           <script dangerouslySetInnerHTML={{ __html: THEME }} />
+         </head>
+         <body>
+           <Providers>{children}</Providers>
+         </body>
+       </html>
+     );
+   }
+   ```
+
+7. 新项目自带的 ESLint 规则会在 `nav-link.tsx` 和 `use-selected-spot.ts` 里各报一处错，都不影响使用。在 `eslint.config.mjs` 的 `globalIgnores` 里加上 `"src/components/ui/**"`。
+8. 换肤和移动端相同，覆盖 `--ui-palette-brand-50` 到 `--ui-palette-brand-950`，写在主题之后。
+
+#### 复制整页
+
+48 屏页面不在安装清单里。想直接用某一屏，就从 `apps/showcase-web/src/layouts/` 复制那个文件和它引用的同目录文件，再把用到的组件装上。`screens/` 里是给展示应用接示例数据和路由的，不用复制，照着它把页面接到自己的接口。另外要留意：
+
+- `site-page.tsx`、`simple-page.tsx` 和 `home.tsx` 引用了 `src/samples/` 里的品牌、菜单、页脚和首页内容，换成自己的。
+- 几个 `*-check.ts` 引用同目录文件时带着 `.ts`，在 `tsconfig.json` 的 `compilerOptions` 里加 `"allowImportingTsExtensions": true`。
+- 图片用 `next/image`：页面收的是写好的图片，传 `<Image src={…} alt="" />` 就行，一打开就看得到的加 `loading="eager"`。只有文章卡片自己写了 `<img>`，在 `blocks/article-card.tsx` 里换。
+- 提交用写了 `"use server"` 的函数，可以直接从服务端的页面传进去。没做成时返回原因，登录这类成功以后要换页的，在里面调用 `redirect()`：
+
+  ```tsx
+  // src/app/login/actions.ts
+  "use server";
+
+  import { redirect } from "next/navigation";
+  import type { SignInData } from "@/layouts/account-check";
+
+  export async function signIn({ email, password }: SignInData) {
+    const ok = await checkPassword(email, password); // 换成自己的接口
+    if (!ok) return { password: "密码不对，请再试一次" };
+    redirect("/");
+  }
+  ```
+
+  ```tsx
+  // src/app/login/page.tsx
+  import { SignIn } from "@/layouts/sign-in";
+  import { signIn } from "./actions";
+
+  export default function Page() {
+    return <SignIn onSignIn={signIn} forgotHref="/forgot-password" signUpHref="/sign-up" />;
+  }
+  ```
+
+- `status-page.tsx` 的 `NotFound` 放进 `not-found.tsx`；`ServerError` 放进 `error.tsx`，把 Next.js 给的 `retry` 直接传给 `onRetry`，`error.digest` 传给 `code`。
+- 打开了 `cacheComponents` 的项目，离开的页面只是藏起来，状态还在。表单提交成功以后会自己清空，视频会自己停下；自己写的、回来时应该重新开始的状态，照 `use-submit.ts` 的 `useReturn` 处理。
+
 ### 更新
 
-下面以移动端为例，管理后台把 `@ui-mobile` 换成 `@ui-admin`。
+下面以移动端为例，管理后台把 `@ui-mobile` 换成 `@ui-admin`，网站换成 `@ui-web`。
 
 装好的源码归项目所有，可以随便改。更新要加 `--overwrite` 重新安装，它会连依赖的部件一起覆盖：只更新 `dialog`，改过的 `text.tsx`、`button.tsx` 也会还原成原版，没提交过的改动找不回来。所以留一个只放原版的分支，新旧两边由 git 合并。
 
@@ -789,7 +943,7 @@ npx shadcn@4.24.1 add @ui-mobile/theme $(ls src/components/ui | sed -E 's|^(.*)\
 
 ### 试装没推送的改动
 
-在本仓库运行 `pnpm serve:registry`，把项目里的清单地址临时换成 `http://localhost:4873/r/mobile/{name}.json`，管理后台是 `r/admin/`。
+在本仓库运行 `pnpm serve:registry`，把项目里的清单地址临时换成 `http://localhost:4873/r/mobile/{name}.json`，管理后台是 `r/admin/`，网站是 `r/web/`。
 
 ## 许可
 
