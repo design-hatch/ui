@@ -151,22 +151,32 @@ function Board() {
     };
     const stop = () => {
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointerup", drop);
       window.removeEventListener("pointercancel", cancel);
       window.removeEventListener("keydown", onKey, true);
       setDrag(undefined);
     };
+    // 松开以后的那一下点击马上就来，等它过去再算完。放到别的列里时没有这一下，也不能一直记着
+    const release = () => setTimeout(() => (dragged.current = false));
+    const drop = () => {
+      stop();
+      release();
+    };
     const cancel = () => {
       stop();
       setCards(origin);
+      release();
     };
     const onKey = (key: KeyboardEvent) => {
       if (key.key !== "Escape" || !dragged.current) return;
       key.stopPropagation();
-      cancel();
+      stop();
+      setCards(origin);
+      // 这时鼠标还按着
+      window.addEventListener("pointerup", release, { once: true });
     };
     window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointerup", drop);
     window.addEventListener("pointercancel", cancel);
     window.addEventListener("keydown", onKey, true);
     cleanup.current = stop;
@@ -201,7 +211,6 @@ function Board() {
                     onPointerDown={(event) => start(event, card)}
                     onClickCapture={(event) => {
                       if (dragged.current) event.stopPropagation();
-                      dragged.current = false;
                     }}
                     onClick={open}
                     actions={

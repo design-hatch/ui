@@ -5,6 +5,7 @@ import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table
 import { Placeholder, Selection } from "@tiptap/extensions";
 import type { Editor } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
+import type { Node } from "@tiptap/pm/model";
 import { goToNextCell, isInTable } from "@tiptap/pm/tables";
 import type { EditorView } from "@tiptap/pm/view";
 import { cx } from "@/components/ui/lib";
@@ -19,7 +20,8 @@ export const richTextFormats = ({
   placeholder,
   editable,
 }: {
-  placeholder: string;
+  /** 中途会换，每次画的时候现取 */
+  placeholder: () => string;
   editable: boolean;
 }) => [
   StarterKit.extend({
@@ -28,6 +30,8 @@ export const richTextFormats = ({
       return (this.parent?.() ?? []).map((extension) =>
         extension.name === "link"
           ? extension.extend({
+              // 在链接后面接着写的不算进链接。中文不打空格，等不到它自己断开
+              inclusive: () => false,
               addAttributes: () => ({
                 href: {
                   default: null,
@@ -88,17 +92,42 @@ export const richTextEditing = cx(
   "[&_.selectedCell]:bg-ui-brand-muted [&_.selection]:bg-ui-brand-muted",
 );
 
-/** 编辑器现在的内容。最后空着的段落不算，什么都没写时是空字符串 */
-export const readRichText = (editor: Editor) => editor.getHTML().replace(/(?:<p><\/p>)+$/, "");
+/** 编辑器现在的内容。最后空着的段落不算；没有字、图片和表格时是空字符串，只选了“标题 1”还没写也是 */
+export function readRichText(editor: Editor): string {
+  let empty = true;
+  editor.state.doc.descendants(({ isText, type }) => {
+    if (isText || type.name === "image" || type.name === "table") empty = false;
+    return empty;
+  });
+  return empty ? "" : editor.getHTML().replace(/(?:<p><\/p>)+$/, "");
+}
 
-/** 粘贴进来的图片：允许放图片时留下有网址的，本机上的和写在内容里的都去掉 */
-export function cleanPasted(html: string, allowImages: boolean): string {
-  // 在编辑器里自己剪切的，原样放回去
-  if (html.includes("data-pm-slice")) return html;
+/** 内容里现有的图片的地址 */
+export function imageSources(doc: Node): Set<string> {
+  const sources = new Set<string>();
+  doc.descendants(({ type, attrs }) => {
+    if (type.name === "image") sources.add(String(attrs["src"]));
+  });
+  return sources;
+}
+
+/**
+ * 粘贴进来的图片：允许放图片时留下有网址的，本机上的和写在内容里的都去掉。
+ * own 是在这个编辑器里剪切、复制的图片，原样放回去
+ */
+export function cleanPasted(html: string, allowImages: boolean, own: ReadonlySet<string>): string {
   const { body } = new DOMParser().parseFromString(html, "text/html");
-  for (const image of body.querySelectorAll("img"))
-    if (!allowImages || !/^https?:/i.test(image.getAttribute("src") ?? "")) image.remove();
+  for (const image of body.querySelectorAll("img")) {
+    const src = image.getAttribute("src") ?? "";
+    if (!own.has(src) && !(allowImages && /^https?:/i.test(src))) image.remove();
+  }
   return body.innerHTML;
+}
+
+/** 这段 HTML 里没有字，也没有图片 */
+export function isBlank(html: string): boolean {
+  const { body } = new DOMParser().parseFromString(html, "text/html");
+  return !body.textContent?.trim() && !body.querySelector("img");
 }
 
 /**
@@ -106,7 +135,8 @@ export function cleanPasted(html: string, allowImages: boolean): string {
  * example.com 补上 https://，邮箱补上 mailto:；只让用网页、邮箱、电话和站内地址，javascript: 这类不行
  */
 export function linkAddress(text: string): string | null {
-  const address = text.normalize("NFKC").trim();
+  // 全角的网址换成半角，只换到第一个斜杠为止：后面的路径里，全角的逗号、括号可能就是它的名字
+  const address = text.trim().replace(/^[^/?#]+/, (head) => head.normalize("NFKC"));
   if (address === "" || /\s/.test(address)) return null;
   if (/^(?:https?:\/\/[^/]|mailto:.|tel:.)/i.test(address)) return address;
   if (/^[/#]/.test(address)) return address;

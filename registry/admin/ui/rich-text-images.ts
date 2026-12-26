@@ -9,7 +9,7 @@ export type ImageUpload = { id: number; file: File; failed: boolean };
 
 // 富文本里的图片上传：先在原位占一块，传好了换成图片。传的时候可以接着写，位置会跟着走
 
-type Change = { add: { id: number; pos: number } } | { remove: number };
+type Change = { add: { id: number; pos: number } } | { put: number } | { remove: number };
 const places = new PluginKey<DecorationSet>("imagePlaces");
 
 function placeholder() {
@@ -17,6 +17,8 @@ function placeholder() {
   box.className = "mt-3 h-20 rounded-ui-md bg-ui-bg-sunken motion-safe:animate-pulse";
   return box;
 }
+// side 是 -1：在同一个位置插进东西，例如最后自动补的空行，占位留在它前面
+const placeAt = (pos: number, id: number) => Decoration.widget(pos, placeholder, { id, side: -1 });
 
 /** 记住每张正在传的图片放在哪里 */
 export const ImagePlaces = Extension.create({
@@ -32,9 +34,26 @@ export const ImagePlaces = Extension.create({
           if (!change) return next;
           if ("add" in change) {
             const { id, pos } = change.add;
-            return next.add(tr.doc, [Decoration.widget(pos, placeholder, { id })]);
+            return next.add(tr.doc, [placeAt(pos, id)]);
           }
-          return next.remove(next.find(undefined, undefined, ({ id }) => id === change.remove));
+          const wanted = "put" in change ? change.put : change.remove;
+          const [own] = set.find(undefined, undefined, ({ id }) => id === wanted);
+          if (!own) return next;
+          // 几张一起选的，谁先传好都行：排在后面的占位挪到这一张后面，先后还是选的时候那样
+          const later =
+            "put" in change
+              ? set
+                  .find(own.from, own.from, ({ id }) => id > wanted)
+                  .map(({ spec }): number => spec.id)
+              : [];
+          return next
+            .remove(
+              next.find(undefined, undefined, ({ id }) => id === wanted || later.includes(id)),
+            )
+            .add(
+              tr.doc,
+              later.map((id) => placeAt(tr.mapping.map(own.from), id)),
+            );
         },
       },
       props: { decorations: (state) => places.getState(state) },
@@ -63,13 +82,23 @@ export const imagesIn = (files: FileList | undefined | null) =>
 
 let lastId = 0;
 
-export function useImageUploads(upload: ((file: File) => Promise<string>) | undefined) {
+export function useImageUploads(
+  upload: ((file: File) => Promise<string>) | undefined,
+  editable: boolean,
+) {
   /** 正在传的和没传成的，写在编辑区下面 */
   const [uploads, setUploads] = useState<readonly ImageUpload[]>([]);
   const latest = useRef(upload);
   useEffect(() => {
     latest.current = upload;
   });
+  /** 禁用的时候传好的，先等着：表单正在提交，内容不能再变；提交没成功、又能改了，再放进去 */
+  const locked = useRef(!editable);
+  const waiting = useRef<(() => void)[]>([]);
+  useEffect(() => {
+    locked.current = !editable;
+    if (editable) for (const go of waiting.current.splice(0)) go();
+  }, [editable]);
 
   return {
     uploads,
@@ -87,18 +116,22 @@ export function useImageUploads(upload: ((file: File) => Promise<string>) | unde
           mark(id, true);
           return;
         }
+        while (locked.current) await new Promise<void>((go) => waiting.current.push(go));
         drop(id);
         // 编辑器关掉了，或者外面换了一份内容，就不放了
         if (editor.isDestroyed) return;
         const pos = placeOf(editor, id);
         if (pos === undefined) return;
-        send(editor, { remove: id });
-        editor.commands.insertContentAt(
-          pos,
-          { type: "image", attrs: { src, alt: nameOf(file) } },
-          // 人可能正在别处写，光标不动
-          { updateSelection: false },
-        );
+        editor
+          .chain()
+          .setMeta(places, { put: id } satisfies Change)
+          .insertContentAt(
+            pos,
+            { type: "image", attrs: { src, alt: nameOf(file) } },
+            // 人可能正在别处写，光标不动
+            { updateSelection: false },
+          )
+          .run();
       };
 
       return {

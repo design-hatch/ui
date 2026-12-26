@@ -1,5 +1,6 @@
 "use client";
 
+import { TextSelection } from "@tiptap/pm/state";
 import { type Editor, EditorContent, useEditor } from "@tiptap/react";
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,8 @@ import { useFieldDisabled, useFieldError } from "@/components/ui/form-item-conte
 import { cx } from "@/components/ui/lib";
 import {
   cleanPasted,
+  imageSources,
+  isBlank,
   leavesByTab,
   readRichText,
   richTextEditing,
@@ -53,6 +56,9 @@ export type RichTextEditorProps = {
   className?: string;
 };
 
+/** 拼音选完字以后，编辑器自己还要收一次尾，等它做完，单位毫秒 */
+const COMPOSED = 50;
+
 /**
  * 富文本 RichTextEditor：公告、说明这类要排版的内容用，只有常用的格式。
  * 工具栏固定在上面，打 / 也能插入。服务器上只画外框，内容到浏览器里再出现
@@ -81,18 +87,23 @@ function Body({
   const editable = !disabled && !readOnly;
 
   const picker = useRef<HTMLInputElement>(null);
-  const images = useImageUploads(onUploadImage);
+  const images = useImageUploads(onUploadImage, editable);
   const pickImage = onUploadImage && (() => picker.current?.click());
   const slash = useSlashMenu(pickImage);
   const [names, setNames] = useState<FieldNames>();
 
+  const hint = useRef(placeholder);
   const [extensions] = useState(() => [
-    ...richTextFormats({ placeholder, editable: !readOnly }),
+    ...richTextFormats({ placeholder: () => hint.current, editable: !readOnly }),
     ...(readOnly ? [] : [ImagePlaces, slash.extension]),
   ]);
 
   /** 编辑器和外面都知道的内容。两边不一样，就是外面改了 */
   const known = useRef(value);
+  /** 编辑器里的内容。和传进来的写法可能不同，所以另外记着：没有真的改过，就不告诉外面 */
+  const written = useRef<string>(undefined);
+  /** 在这里剪切、复制过的图片 */
+  const copied = useRef<ReadonlySet<string>>(new Set());
   const [, redraw] = useReducer((count: number) => count + 1, 0);
   const holder = useRef<Editor>(null);
   const canUpload = useRef(false);
@@ -120,7 +131,8 @@ function Body({
     immediatelyRender: false,
     onUpdate: ({ editor: now }) => {
       const next = readRichText(now);
-      if (next === known.current) return;
+      if (next === written.current) return;
+      written.current = next;
       known.current = next;
       onValueChange?.(next);
       // 外面没有接受这次改动时，也要画一遍，把内容改回去
@@ -131,14 +143,22 @@ function Body({
         attributes: Object.fromEntries(JSON.parse(signature) as [string, string][]),
         handleDOMEvents: {
           keydown: (view, event) => !!holder.current && leavesByTab(holder.current, view, event),
+          // 拼音选字的时候不能动内容，选完再看外面接受了没有
+          compositionend: () => void setTimeout(redraw, COMPOSED),
+          copy: (view) => void (copied.current = imageSources(view.state.doc)),
+          cut: (view) => void (copied.current = imageSources(view.state.doc)),
         },
-        transformPastedHTML: (html) => cleanPasted(html, canUpload.current),
+        transformPastedHTML: (html) => cleanPasted(html, canUpload.current, copied.current),
         handlePaste: (_, event) => {
-          // 从表格软件复制时，剪贴板里也有一张图，这时要的是文字
-          if (event.clipboardData?.getData("text/html")) return false;
+          const html = event.clipboardData?.getData("text/html");
+          // 从表格软件复制时，剪贴板里也有一张图，这时要的是文字。
+          // 从文档软件单独复制一张图时，HTML 里只有打不开的本机地址，要的是图
+          if (html && !isBlank(cleanPasted(html, canUpload.current, copied.current))) return false;
           return addImages.current(event.clipboardData?.files);
         },
-        handleDrop: (view, event) => {
+        handleDrop: (view, event, _slice, moved) => {
+          // 拖的是正文里已有的图片，浏览器也会把它当成文件带着
+          if (moved || view.dragging) return false;
           const files = event.dataTransfer?.files;
           if (!files?.length) return false;
           // 不接住的话，浏览器会离开这一页，去打开那个文件
@@ -153,6 +173,11 @@ function Body({
   });
 
   useLayoutEffect(() => {
+    if (editor) written.current = readRichText(editor);
+  }, [editor]);
+
+  useLayoutEffect(() => {
+    hint.current = placeholder;
     holder.current = editor;
     canUpload.current = !!onUploadImage;
     addImages.current = (files, pos) => {
@@ -176,8 +201,14 @@ function Body({
       .chain()
       .setMeta("addToHistory", false)
       .setContent(value, { emitUpdate: false })
-      .setTextSelection({ from, to })
+      .command(({ tr }) => {
+        // 光标留在原来的位置，那里不能写字时放到最近能写的地方
+        const at = (pos: number) => tr.doc.resolve(Math.min(pos, tr.doc.content.size));
+        tr.setSelection(TextSelection.between(at(from), at(to)));
+        return true;
+      })
       .run();
+    written.current = readRichText(editor);
   });
 
   const proxy = (
@@ -218,6 +249,7 @@ function Body({
       {editor && (
         <Uploads
           uploads={images.uploads}
+          disabled={disabled}
           onRetry={(item) => {
             images.retry(editor, item);
             editor.commands.focus();
@@ -265,15 +297,17 @@ function Names({
 /** 正在传的和没传成的图片，一张一行 */
 function Uploads({
   uploads,
+  disabled,
   onRetry,
   onDiscard,
 }: {
   uploads: readonly ImageUpload[];
+  disabled: boolean;
   onRetry: (item: ImageUpload) => void;
   onDiscard: (item: ImageUpload) => void;
 }) {
   return (
-    <div aria-live="polite" className="max-h-1/3 shrink-0 overflow-y-auto">
+    <div aria-live="polite" className="relative max-h-1/3 shrink-0 overflow-y-auto">
       {uploads.map((item) =>
         item.failed ? (
           <EditorNotice
@@ -281,10 +315,15 @@ function Uploads({
             tone="error"
             actions={
               <>
-                <Button variant="ghost" size="sm" onClick={() => onRetry(item)}>
+                <Button variant="ghost" size="sm" disabled={disabled} onClick={() => onRetry(item)}>
                   重试
                 </Button>
-                <Button variant="ghost" size="sm" onClick={() => onDiscard(item)}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={disabled}
+                  onClick={() => onDiscard(item)}
+                >
                   不要了
                 </Button>
               </>

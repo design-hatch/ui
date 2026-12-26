@@ -87,7 +87,12 @@ export function CalendarEvent({
             <span className="min-w-0 truncate text-ui-sm font-semibold text-ui-text-primary [@container(max-height:46px)]:text-ui-xs">
               {title}
             </span>
-            {time && <span className="shrink-0 font-ui-number whitespace-nowrap">{time}</span>}
+            {time && (
+              // 又矮又窄时先让出时间，标题要紧；从什么时候开始，看它在哪一格也知道
+              <span className="shrink-0 font-ui-number whitespace-nowrap [@container(max-height:46px)_and_(max-width:9rem)]:hidden">
+                {time}
+              </span>
+            )}
             {location && (
               <span className="truncate [@container(max-height:74px)]:hidden">{location}</span>
             )}

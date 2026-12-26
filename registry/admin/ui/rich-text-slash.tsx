@@ -112,7 +112,13 @@ export function useSlashMenu(onImage: ((editor: Editor) => void) | undefined) {
         findSuggestionMatch: (config) =>
           findSuggestionMatch({ ...config, char: "/" }) ??
           findSuggestionMatch({ ...config, char: "、" }),
-        allow: ({ state }) => !state.selection.$from.parent.type.spec.code,
+        allow: ({ state: { doc, selection }, range }) => {
+          const { $from } = selection;
+          if ($from.parent.type.spec.code) return false;
+          // 前面的字换过格式时，Suggestion 会把交界处当成开头，所以自己再看一眼前一个字
+          const before = Math.max($from.start(), range.from - 1);
+          return !doc.textBetween(before, range.from, undefined, "\n").trim();
+        },
         items: ({ query }) => {
           // 拼音还没选完，先不筛选
           if (editor.view.composing && live.current.menu) return [...live.current.menu.items];
@@ -182,7 +188,8 @@ export function useSlashMenu(onImage: ((editor: Editor) => void) | undefined) {
       "aria-controls": open ? id : undefined,
       "aria-activedescendant": open ? `${id}-${active}` : undefined,
     },
-    popup: menu && (
+    // 页面收起来又回来时，编辑器会重新建，旧的菜单不能再画
+    popup: menu && !menu.editor.isDestroyed && (
       <Popover.Root
         open={open}
         onOpenChange={(next) => {

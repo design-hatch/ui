@@ -32,6 +32,19 @@ test("说清哪一行、为什么错", () => {
     assert.deepEqual(findJsonError(source), { line, message }, source);
 });
 
+test("全角空格、不换行空格和文件开头看不见的字符，说清在哪一行", () => {
+  const message = "行有全角空格或看不见的字符，删掉它";
+  for (const source of ['{\n\u3000"a": 1\n}', '{\n"a":\u00a01\n}', '{\n"a": 1\u200b\n}'])
+    assert.deepEqual(findJsonError(source), { line: 2, message: `第 2 ${message}` }, source);
+  assert.deepEqual(findJsonError("\ufeff{}"), { line: 1, message: `第 1 ${message}` });
+  // 写在引号里的不管
+  assert.equal(findJsonError('{"a": "\u3000"}'), undefined);
+});
+
+test("套得太深也不会出错停下", () => {
+  assert.ok(findJsonError("[".repeat(100_000))?.message);
+});
+
 test("格式化只动空白，长数字和 1.0 不变", () => {
   const source = '{"id":12345678901234567890,"rate":1.0,"tags":["a:b, c",{}],"none":[]}';
   const formatted = formatJson(source);

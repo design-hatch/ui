@@ -1,7 +1,7 @@
 "use client";
 
 import { Calendar, Paperclip } from "lucide-react";
-import type { ComponentProps, ReactNode, SyntheticEvent } from "react";
+import type { ComponentProps, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { ActionTarget, stretched, type Target } from "@/components/ui/action-target";
 import { Avatar } from "@/components/ui/avatar";
 import { cx } from "@/components/ui/lib";
@@ -34,11 +34,15 @@ const onHover =
 
 /** 按在更多上、在菜单里按键，都不算拖这张卡。菜单虽然不在卡片里，事件还是会传到卡片上 */
 const stop = (event: SyntheticEvent) => event.stopPropagation();
+const DRAG_KEYS = [" ", "Enter", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
 const notDragging = {
   onPointerDown: stop,
   onMouseDown: stop,
   onTouchStart: stop,
-  onKeyDown: stop,
+  onKeyDown: (event: KeyboardEvent) => {
+    // 只拦拖动用得到的，⌘K 这样的快捷键照样传到页面上
+    if (DRAG_KEYS.includes(event.key) && !event.metaKey && !event.ctrlKey) event.stopPropagation();
+  },
 };
 
 /** 浏览器自己会把链接拖走，关掉它，拖的才是整张卡 */

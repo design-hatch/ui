@@ -5,7 +5,14 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { Slider } from "@base-ui/react/slider";
 import { Check } from "lucide-react";
-import { type KeyboardEvent, type PointerEvent, useId, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  type PointerEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   channelText,
   hexToHsv,
@@ -69,15 +76,26 @@ export function ColorPanel({
   };
   /** 刚调到的颜色，松开时用：这时外面可能还没画完 */
   const latest = useRef(hex);
+  /** 调过、还没告诉外面。只是按了 Esc 这样的键就不用说 */
+  const adjusted = useRef(false);
+  useLayoutEffect(() => {
+    latest.current = hex;
+  }, [hex]);
   const adjust = (part: Partial<Hsv>) => {
     const next = { ...current, ...part };
     setHsv(next);
     latest.current = hsvToHex(next);
+    adjusted.current = true;
     pick(latest.current);
   };
-  const commit = () => onValueCommitted?.(latest.current);
+  const commit = () => {
+    if (!adjusted.current) return;
+    adjusted.current = false;
+    onValueCommitted?.(latest.current);
+  };
   const choose = (next: string) => {
     latest.current = next;
+    adjusted.current = true;
     pick(next);
     commit();
   };
@@ -232,9 +250,7 @@ function Area({
       }}
       onLostPointerCapture={onCommit}
       onKeyDown={onKeyDown}
-      onKeyUp={(event) => {
-        if (event.key !== "Tab" && event.key !== "Shift") onCommit();
-      }}
+      onKeyUp={onCommit}
       style={{ backgroundColor: pure(hsv.h), backgroundImage: SHADES }}
       className="relative h-30 cursor-crosshair touch-none rounded-ui-md select-none"
     >
@@ -359,7 +375,10 @@ function Code({
             if (color) onChange(color);
           }}
           onKeyDown={(event) => {
-            if (event.key !== "Enter" || isComposing(event)) return;
+            if (isComposing(event)) return;
+            // 按 Esc 会关掉外面的浮层，写好的先算数
+            if (event.key === "Escape") return settle();
+            if (event.key !== "Enter") return;
             // 面板直接放在 <form> 里时，回车只确认颜色，不提交
             event.preventDefault();
             settle();

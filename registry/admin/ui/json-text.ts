@@ -9,11 +9,11 @@ type Token = { text: string; line: number };
 
 // 代码编辑用的 JSON 检查和格式化。浏览器报的错是英文，又只给第几个字符，所以自己找原因
 
-/** 拆成一个个词：字符串（可能没有写完）、括号和标点、其他。空白不要 */
+/** 拆成一个个词：字符串（可能没有写完）、括号和标点、其他。空白不要，全角空格这类 JSON 不认的留着 */
 function split(source: string): Token[] {
   const tokens: Token[] = [];
   let line = 1;
-  for (const [text] of source.matchAll(/\n|"(?:[^"\\\n]|\\.)*"?|[{}[\]:,]|[^\s{}[\]:,"]+/g))
+  for (const [text] of source.matchAll(/\n|"(?:[^"\\\n]|\\.)*"?|[{}[\]:,]|[^ \t\r\n{}[\]:,"]+/g))
     if (text === "\n") line += 1;
     else tokens.push({ text, line });
   return tokens;
@@ -45,6 +45,8 @@ function checkWord({ text, line }: Token) {
     return;
   }
   if (/^(?:true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)$/.test(text)) return;
+  if (/[\s\u200b-\u200d\u2060\ufeff]/.test(text))
+    throw new Stop(line, "有全角空格或看不见的字符，删掉它");
   if (/^\/[/*]/.test(text)) throw new Stop(line, "是注释，JSON 里不能写");
   if (/[“”‘’]/.test(text)) throw new Stop(line, "用了中文引号，换成英文的双引号");
   if (/[，：｛｝【】]/.test(text)) throw new Stop(line, "用了中文标点，换成英文的");
@@ -52,6 +54,8 @@ function checkWord({ text, line }: Token) {
   if (/^[-+.\d]/.test(text)) throw new Stop(line, "的数字写得不对");
   throw new Stop(line, "的文字要加双引号");
 }
+
+const UNKNOWN: CodeError = { message: "这不是完整的 JSON" };
 
 function explain(source: string): CodeError {
   const tokens = split(source);
@@ -118,7 +122,7 @@ function explain(source: string): CodeError {
     if (problem instanceof Stop) return problem.found;
     throw problem;
   }
-  return { message: "这不是完整的 JSON" };
+  return UNKNOWN;
 }
 
 /** 找出 JSON 里第一处写错的地方。没有错、还没写内容时是 undefined。提交前也可以用它检查 */
@@ -128,7 +132,12 @@ export function findJsonError(source: string): CodeError | undefined {
     JSON.parse(source);
     return undefined;
   } catch {
-    return explain(source);
+    try {
+      return explain(source);
+    } catch {
+      // 套了几千层，或者一个字符串有几百万字，自己找不动了
+      return UNKNOWN;
+    }
   }
 }
 

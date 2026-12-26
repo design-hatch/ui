@@ -74,6 +74,9 @@ const DONE = 2000;
 /** 按 Esc 后这么久以内，再按 Tab 就是离开。和 CodeMirror 自己的一致 */
 const LEAVING = 2000;
 
+/** 拼音选完字以后，编辑器自己还要收一次尾，等它做完 */
+const COMPOSED = 50;
+
 const NO_ERRORS: readonly CodeError[] = [];
 
 /**
@@ -105,6 +108,8 @@ export function CodeEditor({
   const [busy, setBusy] = useState(false);
   const found = [...errors, problem.found, failed].filter((item) => item !== undefined);
   const invalid = useFieldError(error) || found.length > 0;
+  const lines = found.flatMap(({ line }) => (line === undefined ? [] : [line])).join();
+  const mark = markLines.of(lines ? lines.split(",").map(Number) : []);
 
   const change = useRef(onValueChange);
   const [, redraw] = useReducer((count: number) => count + 1, 0);
@@ -127,6 +132,8 @@ export function CodeEditor({
           // 外面没有接受这次改动时，也要画一遍，把内容改回去
           redraw();
         }),
+        // 拼音选字的时候不能动内容，选完再看外面接受了没有
+        EditorView.domEventObservers({ compositionend: () => void setTimeout(redraw, COMPOSED) }),
       ],
     });
     view.current = created;
@@ -140,20 +147,23 @@ export function CodeEditor({
   useLayoutEffect(() => {
     const editor = view.current;
     if (!editor || editor.composing) return;
-    replaceText(editor, value.replace(/\r\n?/g, "\n"), [
+    const changed = replaceText(editor, value, [
       fromOutside.of(true),
       Transaction.addToHistory.of(false),
     ]);
+    if (!changed) return;
+    setFailed(undefined);
+    editor.dispatch({ effects: mark });
   });
 
   useLayoutEffect(() => {
     view.current?.dispatch({ effects: languageSlot.reconfigure(isJson ? json() : language) });
   }, [isJson, language]);
 
-  const lines = found.flatMap(({ line }) => (line === undefined ? [] : [line])).join();
+  // 打字时标红的行自己跟着走，所以只在查出新的结果时重标，不然会按旧的行号标到别的行上
   useLayoutEffect(() => {
-    view.current?.dispatch({ effects: markLines.of(lines ? lines.split(",").map(Number) : []) });
-  }, [lines, value]);
+    view.current?.dispatch({ effects: mark });
+  }, [lines, problem.found]);
 
   const runFormat = async () => {
     const editor = view.current;
@@ -171,8 +181,9 @@ export function CodeEditor({
       const result = (format ?? formatJson)(before);
       if (result instanceof Promise) setBusy(true);
       const after = await result;
-      // 等的时候又改过，或者已经关掉了，就不换
-      if (view.current === editor && editor.state.doc.toString() === before)
+      // 等的时候又改过、变成不能改了，或者已经关掉了，就不换
+      const { doc, readOnly: locked } = editor.state;
+      if (view.current === editor && !locked && doc.toString() === before)
         replaceText(editor, after);
     } catch {
       setFailed({ message: "没能格式化，检查内容有没有写错" });
@@ -360,10 +371,12 @@ const settingsSlot = new Compartment();
 /** 这次改动是外面传进来的，不用再传出去 */
 const fromOutside = Annotation.define<boolean>();
 
-/** 只换不一样的那一段，光标和滚动的位置才留得住 */
-function replaceText(editor: EditorView, next: string, annotations: Annotation<unknown>[] = []) {
+/** 只换不一样的那一段，光标和滚动的位置才留得住。本来就一样时返回 false */
+function replaceText(editor: EditorView, text: string, annotations: Annotation<unknown>[] = []) {
   const now = editor.state.doc.toString();
-  if (now === next) return;
+  // 编辑器里的换行只有 \n
+  const next = text.replace(/\r\n?/g, "\n");
+  if (now === next) return false;
   const shorter = Math.min(now.length, next.length);
   let from = 0;
   while (from < shorter && now[from] === next[from]) from += 1;
@@ -373,6 +386,7 @@ function replaceText(editor: EditorView, next: string, annotations: Annotation<u
     changes: { from, to: now.length - tail, insert: next.slice(from, next.length - tail) },
     annotations,
   });
+  return true;
 }
 
 function goToLine(editor: EditorView, line = 1) {
