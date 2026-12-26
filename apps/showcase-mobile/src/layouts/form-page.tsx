@@ -138,7 +138,12 @@ export function FormPage<Name extends string>({
 
   return (
     <View className="flex-1 bg-ui-bg-page">
-      <TopBar title={title} onBack={onBack} scrolled={scrolled} />
+      <TopBar
+        title={title}
+        onBack={onBack}
+        backDisabled={status === "loading"}
+        scrolled={scrolled}
+      />
       <ScrollView
         ref={scroll}
         onScroll={(event) => {

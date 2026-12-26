@@ -16,6 +16,10 @@ export function SectionHeaderDemo() {
         action={{ label: "修改", onPress: () => toast.text("点了修改"), chevron: false }}
       />
       <SectionHeader
+        title="暂时不能点"
+        action={{ label: "修改", onPress: () => {}, chevron: false, disabled: true }}
+      />
+      <SectionHeader
         title="带图标操作"
         action={{ icon: CloseIcon, label: "清空", onPress: () => toast.text("点了清空") }}
       />

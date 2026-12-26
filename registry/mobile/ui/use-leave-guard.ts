@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 
 /**
  * 离开前先问一声：点返回、从左边缘右滑、按 Android 返回键都会拦下来。
- * ask 是要先问，block 是现在不能走（例如正在提交），allow 是直接走
+ * ask 是要先问，block 是现在不能走（例如正在提交），allow 是直接走。
+ * block 时不会有任何提示，要把 TopBar 的 backDisabled 也打开，不然点返回没反应，像卡住了
  */
 export function useLeaveGuard(mode: "allow" | "ask" | "block") {
   const navigation = useNavigation();
