@@ -24,6 +24,7 @@ const THEME_PREFIXES: Record<string, string[]> = {
   shadow: ["shadow"],
   text: ["text", "color"],
   font: ["font"],
+  leading: ["leading"],
   ease: ["ease"],
   duration: ["transition-duration"],
 };
@@ -34,7 +35,7 @@ export function unknownThemeNames(items: RegistryItem[], css: string): string[] 
   for (const { name: item, content } of sources(items)) {
     for (const [, kind = "", name] of content.matchAll(
       // 中间可以带方向，例如 rounded-t-ui-3xl
-      /\b(bg|text|border|rounded|shadow|outline|ring|fill|stroke|divide|caret|font|ease|duration)(?:-[trblxyse]{1,2})?-ui-([a-z0-9-]+)/g,
+      /\b(bg|text|border|rounded|shadow|outline|ring|fill|stroke|divide|caret|font|leading|ease|duration)(?:-[trblxyse]{1,2})?-ui-([a-z0-9-]+)/g,
     )) {
       const prefixes = THEME_PREFIXES[kind] ?? ["color"];
       if (!prefixes.some((prefix) => css.includes(`--${prefix}-ui-${name}:`)))

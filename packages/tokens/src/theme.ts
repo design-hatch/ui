@@ -7,6 +7,8 @@ export type Platform = (typeof PLATFORMS)[number];
 
 const HEADER =
   "/* 由 pnpm build:tokens 生成，不要手改。换肤时在项目自己的 CSS 里覆盖 --ui-palette-brand-*。 */\n";
+/** 网站的断点，设计变量里没有，见 workspace 的 platforms/web/README.md“尺寸和断点”。单位和 Tailwind 自带的一样用 rem，混用时先后才不会乱 */
+const BREAKPOINTS = { tablet: "48rem", desktop: "75rem" };
 /** 只用来在设计稿里画系统界面，代码里由系统绘制 */
 const DESIGN_ONLY = /^(color-system-|font-family-system$)/;
 
@@ -66,6 +68,14 @@ export function buildTheme(tokens: Tokens, platform: Platform): string {
         family === "mono" ? "ui-monospace, monospace" : "ui-sans-serif, system-ui, sans-serif";
       theme.push(`--font-ui-${family}: "${get(`font-family-${family}`)}", ${fallback};`);
     }
+    // 用法是 leading-ui-tight。字号自带的行高是 normal，标题和长文要另写
+    for (const name of Object.keys(tokens)) {
+      const key = /^line-height-(.+)$/.exec(name)?.[1];
+      if (key) theme.push(`--leading-ui-${key}: ${get(name)};`);
+    }
+    // 用法是 ui-tablet:flex、max-ui-tablet:hidden
+    for (const [key, width] of Object.entries(BREAKPOINTS))
+      theme.push(`--breakpoint-ui-${key}: ${width};`);
     // 用法是 duration-ui-fast、ease-ui-enter。移动端不生成：那里的动效由 Reanimated 做，读不到 CSS 变量
     for (const name of Object.keys(tokens)) {
       const [, kind, key] = /^(duration|easing)-(.+)$/.exec(name) ?? [];
