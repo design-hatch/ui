@@ -105,7 +105,7 @@ export function KanbanCard({
             <span className={cx("flex items-center gap-1", overdue && "text-ui-error-text")}>
               <Calendar size={14} className="shrink-0" />
               <span className="sr-only">{overdue ? "已逾期，截止" : "截止"}</span>
-              <span className="font-ui-number">{due}</span>
+              <span className="font-ui-number whitespace-nowrap">{due}</span>
             </span>
           )}
           {!!attachments && (
