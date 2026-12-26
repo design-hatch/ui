@@ -30,6 +30,7 @@ export default {
     tag: { title: "标签 Tag", categories: ["展示"] },
     accordion: { title: "折叠面板 Accordion", categories: ["展示"] },
     "device-frame": { title: "设备框 DeviceFrame", categories: ["展示"] },
+    callout: { title: "提示块 Callout", categories: ["展示"] },
     "announcement-bar": { title: "公告条 AnnouncementBar", categories: ["营销"] },
     "section-heading": { title: "区块标题 SectionHeading", categories: ["营销"] },
     "feature-card": { title: "功能卡片 FeatureCard", categories: ["营销"] },
@@ -41,6 +42,7 @@ export default {
     tooltip: { title: "文字提示 Tooltip", categories: ["反馈"] },
     spinner: { title: "加载图标 Spinner", categories: ["反馈"] },
     "status-icon": { title: "状态图标 StatusIcon", categories: ["反馈"] },
+    banner: { title: "横幅 Banner", categories: ["反馈"] },
   },
   theme: {
     platform: "web",
