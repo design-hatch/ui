@@ -28,6 +28,8 @@ export default {
     "site-footer": { title: "页脚 SiteFooter", categories: ["导航"] },
     breadcrumb: { title: "面包屑 Breadcrumb", categories: ["导航"] },
     tabs: { title: "标签页 Tabs", categories: ["导航"] },
+    "side-nav": { title: "侧边目录 SideNav", categories: ["导航"] },
+    toc: { title: "页内目录 Toc", categories: ["导航"] },
     pagination: { title: "分页 Pagination", categories: ["导航"] },
     "prev-next": { title: "上下篇 PrevNext", categories: ["导航"] },
     avatar: { title: "头像 Avatar", categories: ["展示"] },
