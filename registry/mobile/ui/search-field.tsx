@@ -13,6 +13,8 @@ export type SearchFieldProps = InputProps & {
   onChangeText?: (value: string) => void;
   /** 点“取消”时先清空文字、收起键盘，再调用它，用来退出搜索 */
   onCancel?: () => void;
+  /** 旁边已经有返回时关掉，不再显示“取消” */
+  cancelable?: boolean;
   disabled?: boolean;
   /** 放在白色页面上：改用凹陷底色，不加影子 */
   sunken?: boolean;
@@ -24,6 +26,7 @@ export function SearchField({
   value,
   onChangeText,
   onCancel,
+  cancelable = true,
   disabled = false,
   sunken,
   className,
@@ -34,7 +37,7 @@ export function SearchField({
 }: SearchFieldProps) {
   const ref = useRef<ComponentRef<typeof TextInput>>(null);
   const [focused, setFocused] = useState(false);
-  const cancel = usePresence(focused);
+  const cancel = usePresence(focused && cancelable);
   const cancelWidth = useSharedValue(0);
   const reveal = useAnimatedStyle(() => ({
     width: cancel.progress.get() * cancelWidth.get(),

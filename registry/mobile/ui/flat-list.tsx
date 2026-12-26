@@ -40,6 +40,8 @@ export type FlatListProps<Item> = Omit<
     divider?: DividerInset;
     /** 传了才有下拉刷新，返回值见 PullRefresh */
     onRefresh?: () => Promise<unknown>;
+    /** 一打开就刷新一次，和 onRefresh 一起用 */
+    defaultRefreshing?: boolean;
     /** 传了才有上拉加载，显示在最后一条下面 */
     loadMore?: LoadMoreStatus;
     /** 离底部还有一屏时调用，loadMore 是 idle 才会；失败后点“重试”也调用它 */
@@ -62,6 +64,7 @@ export function FlatList<Item>({
   sections,
   divider = "inset",
   onRefresh,
+  defaultRefreshing,
   loadMore,
   onLoadMore,
   stickyTitles = false,
@@ -106,7 +109,10 @@ export function FlatList<Item>({
           onScrollBeginDrag?.(event);
         }}
         renderScrollComponent={
-          onRefresh && ((scroll) => <PullRefresh {...scroll} onRefresh={onRefresh} />)
+          onRefresh &&
+          ((scroll) => (
+            <PullRefresh {...scroll} onRefresh={onRefresh} defaultRefreshing={defaultRefreshing} />
+          ))
         }
       />
     </View>

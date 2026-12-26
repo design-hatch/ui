@@ -34,6 +34,8 @@ export type SliderProps<Value extends number | SliderRange> = {
   max?: number;
   /** 每一格多大 */
   step?: number;
+  /** 标签换成小标题的字号：在筛选面板里和别的小标题排在一起时用 */
+  heading?: boolean;
   disabled?: boolean;
   /** 只用来排布，例如 mt-4 */
   className?: string;
@@ -59,6 +61,7 @@ export function Slider<Value extends number | SliderRange>({
   min = 0,
   max = 100,
   step = 1,
+  heading = false,
   disabled = false,
   className,
   testID,
@@ -197,7 +200,8 @@ export function Slider<Value extends number | SliderRange>({
       <View className="flex-row justify-between gap-3">
         <Text
           className={cx(
-            "shrink text-ui-md font-medium",
+            "shrink",
+            heading ? "text-ui-lg font-semibold" : "text-ui-md font-medium",
             disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
           )}
         >

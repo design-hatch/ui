@@ -42,6 +42,9 @@ export function SwipeActionDemo() {
               />
             </SwipeAction>
           ))}
+          <SwipeAction actions={[READ]} onDelete={() => toast.text("点了删除")} defaultStage="open">
+            <ListItem title="一开始就展开" onPress={() => toast.text("打开一开始就展开")} />
+          </SwipeAction>
           <SwipeAction actions={[READ, PIN]}>
             <ListItem title="没有删除" onPress={() => toast.text("打开没有删除")} />
           </SwipeAction>

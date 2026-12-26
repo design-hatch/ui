@@ -59,6 +59,8 @@ export type ContextMenuProps = {
   framed?: boolean;
   /** 菜单和条目的哪一边对齐。默认看条目在屏幕哪一半；对方的消息很长时会算成靠右，要指定 */
   align?: Align;
+  /** 一开始就打开菜单，用来告诉用户这里能长按 */
+  defaultOpen?: boolean;
   /** 例如正在批量选择 */
   disabled?: boolean;
   /** 长按的条目。自己写的条目要用 useRowActions，读屏才打得开菜单 */
@@ -73,6 +75,7 @@ export function ContextMenu({
   groups,
   framed = true,
   align,
+  defaultOpen = false,
   disabled = false,
   children,
   className,
@@ -102,6 +105,12 @@ export function ContextMenu({
     });
     Keyboard.dismiss();
   };
+  const opened = useRef(!defaultOpen);
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    open();
+  });
   const press = useLongPressGesture({
     enabled: !disabled,
     onActivate: () => {

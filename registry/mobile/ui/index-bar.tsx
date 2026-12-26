@@ -22,6 +22,8 @@ export type IndexBarProps = {
   value?: string;
   /** 按到或者拖到另一个字母时调用，列表马上跳到那一组 */
   onValueChange?: (letter: string) => void;
+  /** 一开始就显示成按住的样子，放大的字母也在，用来告诉用户这里能拖。碰一下它就恢复 */
+  defaultDragging?: boolean;
   testID?: string;
 };
 
@@ -29,9 +31,15 @@ export type IndexBarProps = {
  * 索引条 IndexBar：放在按首字母分组的长列表右边，按住上下拖。
  * 和列表放在同一个容器里、写在列表后面，会自己贴在右边居中；列表的内容右边留 32
  */
-export function IndexBar({ letters, value, onValueChange, testID }: IndexBarProps) {
+export function IndexBar({
+  letters,
+  value,
+  onValueChange,
+  defaultDragging = false,
+  testID,
+}: IndexBarProps) {
   const count = letters.length;
-  const [dragging, setDragging] = useState(false);
+  const [dragging, setDragging] = useState(defaultDragging);
   // 拖动时以手指为准，列表跟上来要一点时间
   const [picked, setPicked] = useState(value);
   const current = dragging ? picked : value;
