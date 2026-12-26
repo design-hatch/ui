@@ -9,6 +9,7 @@ import Animated, {
   withSequence,
 } from "react-native-reanimated";
 import { FieldNote, FieldOutline, type InputProps } from "@/components/ui/field";
+import { useAutoFocus } from "@/components/ui/keyboard";
 import { cx } from "@/components/ui/lib";
 import { move } from "@/components/ui/motion";
 import { Text, TextInput } from "@/components/ui/text";
@@ -39,9 +40,11 @@ export function OtpField({
   className,
   onFocus,
   onBlur,
+  autoFocus: wantsFocus,
   ...input
 }: OtpFieldProps) {
   const ref = useRef<ComponentRef<typeof TextInput>>(null);
+  const autoFocus = useAutoFocus(ref, wantsFocus);
   const [focused, setFocused] = useState(false);
 
   const change = (text: string) => {
@@ -85,6 +88,7 @@ export function OtpField({
           keyboardType="number-pad"
           {...input}
           ref={ref}
+          autoFocus={autoFocus}
           accessibilityLabel={label}
           accessibilityHint={error ?? helper}
           value={value}

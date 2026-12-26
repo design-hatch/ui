@@ -3,7 +3,7 @@ import { Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FieldOutline, type InputProps } from "@/components/ui/field";
 import { ArrowUpIcon, PlusIcon } from "@/components/ui/icons";
-import { useKeyboardOverlap } from "@/components/ui/keyboard";
+import { useAutoFocus, useKeyboardOverlap } from "@/components/ui/keyboard";
 import { cx, type IconComponent, useColor } from "@/components/ui/lib";
 import { PressLayer } from "@/components/ui/press-layer";
 import { TextInput } from "@/components/ui/text";
@@ -45,11 +45,13 @@ export function MessageInput({
   testID,
   onFocus,
   onBlur,
+  autoFocus: wantsFocus,
   ...input
 }: MessageInputProps) {
   const bar = useRef<ComponentRef<typeof View>>(null);
   const field = useRef<ComponentRef<typeof TextInput>>(null);
   useImperativeHandle(ref, () => field.current!);
+  const autoFocus = useAutoFocus(field, wantsFocus);
   const [focused, setFocused] = useState(false);
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboardOverlap(bar, avoidKeyboard);
@@ -87,6 +89,7 @@ export function MessageInput({
               accessibilityLabel={Platform.OS === "ios" && value === "" ? undefined : placeholder}
               {...input}
               ref={field}
+              autoFocus={autoFocus}
               testID={testID}
               multiline
               accessibilityState={{ disabled }}

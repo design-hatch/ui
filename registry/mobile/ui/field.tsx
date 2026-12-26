@@ -10,6 +10,7 @@ import {
 } from "react";
 import { Pressable, type PressableProps, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { useAutoFocus } from "@/components/ui/keyboard";
 import { cx, useColor } from "@/components/ui/lib";
 import { move } from "@/components/ui/motion";
 import { StatusIcon } from "@/components/ui/status-icon";
@@ -303,6 +304,7 @@ export function InputField({
   placeholder,
   onFocus,
   onBlur,
+  autoFocus: wantsFocus,
   ...input
 }: InputFieldProps & {
   leading?: ReactNode;
@@ -310,6 +312,7 @@ export function InputField({
 }) {
   const ref = useRef<ComponentRef<typeof TextInput>>(null);
   useImperativeHandle(outerRef, () => ({ focus: () => ref.current?.focus() }), []);
+  const autoFocus = useAutoFocus(ref, wantsFocus);
   const [focused, setFocused] = useState(false);
   const editable = !disabled && !readOnly;
   const collapsed = isCollapsed({
@@ -344,6 +347,7 @@ export function InputField({
       <TextInput
         {...input}
         ref={ref}
+        autoFocus={autoFocus}
         accessibilityLabel={label}
         accessibilityState={{ disabled: !editable }}
         accessibilityHint={error ?? helper}

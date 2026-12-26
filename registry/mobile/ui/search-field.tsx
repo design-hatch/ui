@@ -3,6 +3,7 @@ import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { fieldBackground, FieldOutline, type InputProps } from "@/components/ui/field";
 import { CircleXIcon, SearchIcon } from "@/components/ui/icons";
+import { useAutoFocus } from "@/components/ui/keyboard";
 import { cx, useColor } from "@/components/ui/lib";
 import { usePresence } from "@/components/ui/motion";
 import { Text, TextInput } from "@/components/ui/text";
@@ -33,9 +34,11 @@ export function SearchField({
   placeholder = "搜索",
   onFocus,
   onBlur,
+  autoFocus: wantsFocus,
   ...input
 }: SearchFieldProps) {
   const ref = useRef<ComponentRef<typeof TextInput>>(null);
+  const autoFocus = useAutoFocus(ref, wantsFocus);
   const [focused, setFocused] = useState(false);
   const cancel = usePresence(focused && cancelable);
   const cancelWidth = useSharedValue(0);
@@ -66,6 +69,7 @@ export function SearchField({
           autoCapitalize="none"
           {...input}
           ref={ref}
+          autoFocus={autoFocus}
           accessibilityState={{ disabled }}
           editable={!disabled}
           value={value}

@@ -10,6 +10,7 @@ import {
   type InputProps,
   isCollapsed,
 } from "@/components/ui/field";
+import { useAutoFocus } from "@/components/ui/keyboard";
 import { cx, useColor } from "@/components/ui/lib";
 import { Text, TextInput } from "@/components/ui/text";
 
@@ -42,9 +43,11 @@ export function TextArea({
   placeholder,
   onFocus,
   onBlur,
+  autoFocus: wantsFocus,
   ...input
 }: TextAreaProps) {
   const ref = useRef<ComponentRef<typeof TextInput>>(null);
+  const autoFocus = useAutoFocus(ref, wantsFocus);
   const [focused, setFocused] = useState(false);
   const state = { active: focused, error, disabled, sunken };
   const collapsed = isCollapsed({ ...state, empty: value === "", placeholder });
@@ -76,6 +79,7 @@ export function TextArea({
         <TextInput
           {...input}
           ref={ref}
+          autoFocus={autoFocus}
           multiline
           accessibilityLabel={label}
           accessibilityState={{ disabled }}
