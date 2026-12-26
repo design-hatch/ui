@@ -16,6 +16,7 @@ import { Tag } from "@/components/ui/tag";
 import { dayText, greeting } from "./day-text";
 import { HandleTodoDialog, KINDS, type Todo, type TodoResult } from "./handle-todo-dialog";
 import { PageBody } from "./page-body";
+import { useScreen } from "./use-screen";
 
 export type Shortcut = Target & { label: string; icon: IconComponent };
 
@@ -80,6 +81,44 @@ export function Workspace({
   const list = lists[tab];
   const count = waiting(todos);
 
+  const phone = useScreen() === "phone";
+  const handle = (todo: Todo) => (
+    <Button
+      variant="ghost"
+      size="sm"
+      flush
+      aria-label={`处理${todo.title}`}
+      onClick={() => {
+        row.current = list.indexOf(todo);
+        setHandling(todo);
+      }}
+    >
+      处理
+    </Button>
+  );
+  const resultOf = ({ kind, done }: Todo) =>
+    done && (done.passed ? KINDS[kind].passed : KINDS[kind].rejected);
+  /** 手机上只有两列，类型、提交人和时间写在名称下面 */
+  const phoneColumns: TableColumn<Todo>[] = [
+    {
+      key: "title",
+      title: "事项",
+      render: (todo) => (
+        <NameCell
+          description={
+            todo.done
+              ? `${todo.from} · ${dayText(todo.done.at, now)}`
+              : `${todo.kind} · ${todo.from} · ${dayText(todo.due, now)} 截止`
+          }
+        >
+          {todo.title}
+        </NameCell>
+      ),
+    },
+    tab === "done"
+      ? { key: "result", title: "结果", width: 88, render: resultOf }
+      : { key: "actions", title: "操作", width: 64, render: handle },
+  ];
   const columns: TableColumn<Todo>[] = [
     { key: "title", title: "事项", render: ({ title }) => <NameCell>{title}</NameCell> },
     {
@@ -95,13 +134,7 @@ export function Workspace({
     { key: "from", title: "提交人", width: 128, render: ({ from }) => <PersonCell name={from} /> },
     ...(tab === "done"
       ? [
-          {
-            key: "result",
-            title: "结果",
-            width: 112,
-            render: ({ kind, done }: Todo) =>
-              done && (done.passed ? KINDS[kind].passed : KINDS[kind].rejected),
-          },
+          { key: "result", title: "结果", width: 112, render: resultOf },
           {
             key: "at",
             title: "处理时间",
@@ -120,22 +153,7 @@ export function Workspace({
             key: "actions",
             title: "操作",
             width: 112,
-            render: (todo: Todo) => (
-              <ActionsCell>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  flush
-                  aria-label={`处理${todo.title}`}
-                  onClick={() => {
-                    row.current = list.indexOf(todo);
-                    setHandling(todo);
-                  }}
-                >
-                  处理
-                </Button>
-              </ActionsCell>
-            ),
+            render: (todo: Todo) => <ActionsCell>{handle(todo)}</ActionsCell>,
           },
         ]),
   ];
@@ -168,7 +186,7 @@ export function Workspace({
             </Button>
           }
         />
-        <div className="grid grid-cols-[minmax(0,762fr)_minmax(20rem,374fr)] items-start gap-4">
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,762fr)_minmax(20rem,374fr)]">
           <div className="flex min-w-0 flex-col gap-4">
             <Card title="待我处理" actions={viewAll("待办")}>
               <div ref={box}>
@@ -189,7 +207,8 @@ export function Workspace({
                         bare
                         rows={list}
                         rowKey={({ id }) => id}
-                        columns={columns}
+                        columns={phone ? phoneColumns : columns}
+                        density={phone ? "lg" : undefined}
                       />
                     ) : (
                       <EmptyState

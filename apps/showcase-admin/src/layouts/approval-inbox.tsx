@@ -1,8 +1,10 @@
-import { CircleCheck, MousePointerClick } from "lucide-react";
-import { useRef, useState } from "react";
+import { ArrowLeft, CircleCheck, MousePointerClick } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DescriptionList } from "@/components/ui/description-list";
 import { EmptyState } from "@/components/ui/empty-state";
+import { IconButton } from "@/components/ui/icon-button";
+import { cx } from "@/components/ui/lib";
 import { ListGroup, ListItem } from "@/components/ui/list-item";
 import { SearchField } from "@/components/ui/search-field";
 import { Tag } from "@/components/ui/tag";
@@ -10,12 +12,14 @@ import { toast } from "@/components/ui/toast";
 import type { Approval } from "./approval";
 import { type Decision, verbOf } from "./approval-progress.ts";
 import { attempt, type Request, wait } from "./attempt";
+import { BottomBar } from "./bottom-bar";
 import { listTime } from "./content-filter";
 import { ContentRecords } from "./content-records";
 import { ExpenseTable } from "./expense-table";
 import { RejectDialog } from "./reject-dialog";
+import { useControlSize, useScreen } from "./use-screen";
 
-/** 左边选一条，右边看详情和处理。处理完自动跳到下一条 */
+/** 左边选一条，右边看详情和处理。处理完自动跳到下一条。手机上先看列表，点一条再看详情 */
 export function ApprovalInbox({
   approvals,
   now,
@@ -33,12 +37,32 @@ export function ApprovalInbox({
   /** 正在同意哪一条 */
   const [approving, setApproving] = useState<string>();
   const [rejecting, setRejecting] = useState<Approval>();
+  /** 手机上：点开了一条 */
+  const [opened, setOpened] = useState(false);
   /** 处理完一条，焦点放到这里 */
   const start = useRef<HTMLParagraphElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const phone = useScreen() === "phone";
 
   const text = keyword.trim();
   const shown = items.filter(({ title, by }) => title.includes(text) || by.includes(text));
   const item = items.find(({ id }) => id === current);
+
+  /** 手机上两栏只显示一栏，这时显示的是不是详情。全处理完了也显示那一栏，上面写着处理完了 */
+  const reading = items.length === 0 || (opened && item !== undefined);
+  const wasReading = useRef(reading);
+  useEffect(() => {
+    if (wasReading.current === reading) return;
+    wasReading.current = reading;
+    if (!phone) return;
+    // 换了一栏，焦点跟过去：打开时放在详情开头，返回时放回那一条
+    const row = shown.findIndex(({ id }) => id === current);
+    const target = reading
+      ? start.current
+      : (list.current?.querySelectorAll("button")[row] ?? search.current);
+    target?.focus();
+  });
 
   const select = (id: string | undefined) => {
     setCurrent(id);
@@ -68,22 +92,45 @@ export function ApprovalInbox({
     setApproving(undefined);
   };
 
+  const size = useControlSize();
+  const actions = item && (
+    <>
+      <Button
+        variant="outline"
+        size={size}
+        disabled={approving === item.id}
+        onClick={() => setRejecting(item)}
+      >
+        拒绝
+      </Button>
+      <Button size={size} loading={approving === item.id} onClick={() => approve(item)}>
+        同意
+      </Button>
+    </>
+  );
   return (
     <div className="flex min-h-0 flex-1">
-      <div className="flex w-90 shrink-0 flex-col border-r border-ui-border-default">
+      <div
+        className={cx(
+          "flex w-90 shrink-0 flex-col border-r border-ui-border-default max-lg:w-70 max-md:w-full max-md:border-r-0",
+          reading && "max-md:hidden",
+        )}
+      >
         <div className="flex shrink-0 flex-col gap-3 border-b border-ui-border-default p-4">
           <div className="flex items-center justify-between">
-            <h1 className="text-ui-lg font-semibold text-ui-text-primary">待审批</h1>
+            {/* 手机上顶部栏里已经写着了 */}
+            <h1 className="text-ui-lg font-semibold text-ui-text-primary max-md:sr-only">待审批</h1>
             <span className="text-ui-sm text-ui-text-secondary">{items.length} 项</span>
           </div>
           <SearchField
+            ref={search}
             placeholder="搜索标题或提交人"
             value={typed}
             onValueChange={setTyped}
             onSearch={setKeyword}
           />
         </div>
-        <div className="relative min-h-0 flex-1 overflow-y-auto p-2">
+        <div ref={list} className="relative min-h-0 flex-1 overflow-y-auto p-2">
           {shown.length > 0 ? (
             <ListGroup label="待审批" className="gap-1">
               {shown.map((one) => (
@@ -94,8 +141,11 @@ export function ApprovalInbox({
                   avatar={{ name: one.by }}
                   time={listTime(one.submitted, now)}
                   unread={one.unread}
-                  selected={one.id === current}
-                  onClick={() => select(one.id)}
+                  selected={!phone && one.id === current}
+                  onClick={() => {
+                    select(one.id);
+                    setOpened(true);
+                  }}
                 />
               ))}
             </ListGroup>
@@ -112,14 +162,25 @@ export function ApprovalInbox({
           )}
         </div>
       </div>
-      <section aria-label="申请详情" className="relative flex min-w-0 flex-1 flex-col">
+      <section
+        aria-label="申请详情"
+        className={cx("relative flex min-w-0 flex-1 flex-col", !reading && "max-md:hidden")}
+      >
         {/* 里面没有按钮，也一直都在：对话框关掉时，焦点才不会落到下一条的“拒绝”上 */}
         <p ref={start} tabIndex={-1} className="sr-only">
           {item ? `${item.title}，${item.by}提交` : "没有打开的申请"}
         </p>
         {item ? (
           <>
-            <div className="flex shrink-0 items-center gap-3 border-b border-ui-border-default px-6 py-4">
+            <div className="flex shrink-0 items-center gap-3 border-b border-ui-border-default px-6 py-4 max-md:py-3 max-md:pr-4 max-md:pl-2">
+              {phone && (
+                <IconButton
+                  icon={ArrowLeft}
+                  label="返回列表"
+                  className="self-start"
+                  onClick={() => setOpened(false)}
+                />
+              )}
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <div className="flex items-center gap-2">
                   <h2 className="truncate text-ui-xl font-semibold text-ui-text-primary">
@@ -133,21 +194,12 @@ export function ApprovalInbox({
                   {item.by} 提交于 {item.submitted}
                 </p>
               </div>
-              <Button
-                variant="outline"
-                disabled={approving === item.id}
-                onClick={() => setRejecting(item)}
-              >
-                拒绝
-              </Button>
-              <Button loading={approving === item.id} onClick={() => approve(item)}>
-                同意
-              </Button>
+              {!phone && actions}
             </div>
             {/* 换了一条就从头看起 */}
             <div
               key={item.id}
-              className="relative flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6"
+              className="relative flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6 max-md:px-4 max-md:py-4"
             >
               <DescriptionList
                 items={[
@@ -165,6 +217,7 @@ export function ApprovalInbox({
               <h3 className="text-ui-md font-semibold text-ui-text-primary">操作记录</h3>
               <ContentRecords records={item.records} now={now} />
             </div>
+            {phone && <BottomBar>{actions}</BottomBar>}
           </>
         ) : (
           <div className="flex flex-1 items-center justify-center">
@@ -178,7 +231,7 @@ export function ApprovalInbox({
               <EmptyState
                 icon={CircleCheck}
                 title="都处理完了"
-                description="有新的申请时，会出现在左边。"
+                description="有新的申请时，会出现在列表里。"
               />
             )}
           </div>
@@ -190,7 +243,8 @@ export function ApprovalInbox({
         onReject={async (rejection) =>
           rejecting && decide(rejecting, { passed: false, ...rejection })
         }
-        focusAfterReject={() => start.current}
+        // 手机上没有下一条时会回到列表，焦点由上面的 effect 放
+        focusAfterReject={() => (start.current?.checkVisibility() ? start.current : search.current)}
       />
     </div>
   );
