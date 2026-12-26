@@ -24,6 +24,7 @@ export default {
     "text-area": { title: "多行文本 TextArea", categories: ["表单"] },
     "password-field": { title: "密码框 PasswordField", categories: ["表单"] },
     "search-field": { title: "搜索框 SearchField", categories: ["表单"] },
+    "otp-field": { title: "验证码 OtpField", categories: ["表单"] },
     "site-header": { title: "顶部导航 SiteHeader、跳到正文 SkipLink", categories: ["导航"] },
     "brand-logo": { title: "品牌标志 BrandLogo", categories: ["导航"] },
     "mega-menu": { title: "下拉大菜单 MegaMenu", categories: ["导航"] },
