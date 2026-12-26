@@ -122,9 +122,9 @@ export function PickerField({
           <Popover.Popup
             ref={popup}
             aria-label={label ?? placeholder}
-            // 用手指点开时不直接进搜索框，免得键盘弹出来挡住
             initialFocus={(type) => {
-              if (type === "touch") return true;
+              // 用手指点开时不进搜索框，免得键盘弹出来挡住
+              if (type === "touch") return popup.current ?? true;
               for (const selector of focusOn) {
                 const found = popup.current?.querySelector<HTMLElement>(selector);
                 if (found) return found;

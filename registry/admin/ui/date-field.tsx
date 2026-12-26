@@ -354,7 +354,7 @@ export function DateField(props: DateFieldProps) {
             onBlur={onBlur}
             className={cx(
               floatingBox,
-              "max-h-(--available-height) max-w-(--available-width) overflow-auto",
+              "relative max-h-(--available-height) max-w-(--available-width) overflow-auto",
             )}
           >
             {rest.type === "range" ? (

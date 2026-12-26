@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
-import { type KeyboardEvent, useId, useLayoutEffect, useRef } from "react";
+import { type KeyboardEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   addRule,
@@ -84,13 +84,20 @@ export function FilterBuilder({
   const setRule = (next: FilterRule) =>
     onValueChange({ match, rules: rules.map((rule) => (rule.id === next.id ? next : rule)) });
 
+  const [resets, setResets] = useState(0);
   const box = useRef<HTMLDivElement>(null);
-  /** 加完、删完以后，焦点去第几行的哪里 */
-  const goTo = useRef<{ row: number; part: "[role=combobox]" | "[data-remove]" }>(undefined);
+  /** 加完、删完一共 count 条以后，焦点去第几行的哪里 */
+  const goTo = useRef<{
+    count: number;
+    row: number;
+    part: "[role=combobox]" | "[data-remove]";
+  }>(undefined);
   useLayoutEffect(() => {
     const target = goTo.current;
     if (!target) return;
     goTo.current = undefined;
+    // 外面没接受，例如限制了最多几条。这次是别的改动，焦点不动
+    if (rules.length !== target.count) return;
     const rows = box.current?.querySelectorAll("[data-rule]") ?? [];
     const row = rows[Math.min(target.row, rows.length - 1)];
     const next =
@@ -100,6 +107,11 @@ export function FilterBuilder({
   }, [rules]);
 
   const filled = filledRules(fields, value);
+  // 数字框按回车时先把写的改成范围里的，应用的要是改完的
+  const latest = useRef(filled);
+  useLayoutEffect(() => {
+    latest.current = filled;
+  });
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const { target } = event;
     if (event.key !== "Enter" || event.defaultPrevented || isComposing(event)) return;
@@ -107,7 +119,7 @@ export function FilterBuilder({
     if (!(target instanceof HTMLInputElement) || !event.currentTarget.contains(target)) return;
     // 放在表单里时，回车不能把表单提交了
     event.preventDefault();
-    onApply?.(filled);
+    onApply?.(latest.current);
   };
 
   return (
@@ -182,8 +194,8 @@ export function FilterBuilder({
                     onValueChange={(next) => setRule(changeOperator(fields, rule, next))}
                   />
                   <div className="col-span-full flex items-center gap-2 @xl:col-span-1">
-                    {/* 换了控件就重新来，不留着上一个里写到一半的字 */}
-                    <div key={`${rule.field} ${input?.kind}`} className="min-w-0 flex-1">
+                    {/* 换了控件、点了重置就重新来，不留着写到一半的字 */}
+                    <div key={`${resets} ${rule.field} ${input?.kind}`} className="min-w-0 flex-1">
                       {input?.render({
                         value: rule.value,
                         onValueChange: (next) => setRule({ ...rule, value: next }),
@@ -196,7 +208,11 @@ export function FilterBuilder({
                       icon={Trash2}
                       label={`删除条件 ${index + 1}`}
                       onClick={() => {
-                        goTo.current = { row: index, part: "[data-remove]" };
+                        goTo.current = {
+                          count: rules.length - 1,
+                          row: index,
+                          part: "[data-remove]",
+                        };
                         onValueChange({ match, rules: rules.filter(({ id }) => id !== rule.id) });
                       }}
                     />
@@ -215,7 +231,11 @@ export function FilterBuilder({
           icon={Plus}
           disabled={fields.length === 0}
           onClick={() => {
-            goTo.current = { row: rules.length, part: "[role=combobox]" };
+            goTo.current = {
+              count: rules.length + 1,
+              row: rules.length,
+              part: "[role=combobox]",
+            };
             onValueChange({ match, rules: addRule(fields, rules) });
           }}
         >
@@ -238,7 +258,11 @@ export function FilterBuilder({
             <div className="ml-auto flex gap-2">
               <Button
                 variant="outline"
-                onClick={onReset ?? (() => onValueChange({ match: "all", rules: [] }))}
+                onClick={() => {
+                  setResets(resets + 1);
+                  if (onReset) onReset();
+                  else onValueChange({ match: "all", rules: [] });
+                }}
               >
                 重置
               </Button>

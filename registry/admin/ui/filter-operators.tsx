@@ -2,7 +2,7 @@
 
 import { DateField } from "@/components/ui/date-field";
 import type { DatePanelBase } from "@/components/ui/date-panel";
-import type { DateRange, DateType } from "@/components/ui/date";
+import { type DateRange, type DateType, within } from "@/components/ui/date";
 import type { FilterInput, FilterOperator } from "@/components/ui/filter-rules";
 import { MultiSelect } from "@/components/ui/multi-select";
 import { NumberField } from "@/components/ui/number-field";
@@ -133,12 +133,14 @@ type Options = Common & {
   loading?: boolean;
 };
 
-/** 选一个：等于、不等于。值是选项的 value */
+/** 选一个：等于、不等于。值是选项的 value，选项里没有了的不生效 */
 export function selectOperators({ options, loading, required = false }: Options): FilterOperator[] {
+  const isKnown = (value: unknown) => options.some((option) => option.value === value);
   const input: FilterInput = {
     kind: "select",
-    isFilled: (value) => typeof value === "string",
-    accepts: (value) => options.some((option) => option.value === value),
+    // 选项还没读取到时，不能说它没有
+    isFilled: (value) => typeof value === "string" && (loading || isKnown(value)),
+    accepts: isKnown,
     render: ({ value, onValueChange, ...rest }) => (
       <SelectField
         {...rest}
@@ -154,19 +156,23 @@ export function selectOperators({ options, loading, required = false }: Options)
 
 const listOf = (value: unknown) => (Array.isArray(value) ? (value as string[]) : []);
 
-/** 选几个：属于、不属于。值是选项 value 的数组 */
+/** 选几个：属于、不属于。值是选项 value 的数组，选项里没有了的不生效 */
 export function multiOperators({ options, loading, required = false }: Options): FilterOperator[] {
+  const known = (value: unknown) =>
+    loading
+      ? listOf(value)
+      : listOf(value).filter((item) => options.some((option) => option.value === item));
   const input: FilterInput = {
     kind: "multi",
-    isFilled: (value) => listOf(value).length > 0,
-    accepts: (value) =>
-      listOf(value).every((item) => options.some((option) => option.value === item)),
+    isFilled: (value) => known(value).length > 0,
+    clean: known,
+    accepts: (value) => known(value).length === listOf(value).length,
     render: ({ value, onValueChange, ...rest }) => (
       <MultiSelect
         {...rest}
         options={options}
         loading={loading}
-        value={listOf(value)}
+        value={known(value)}
         onValueChange={onValueChange}
       />
     ),
@@ -180,9 +186,12 @@ export function dateOperators({
   required = false,
   ...limits
 }: Common & DatePanelBase & { type?: DateType } = {}): FilterOperator[] {
+  const isAllowed = (value: string) =>
+    within(value, limits) && (type === "time" || !limits.isDateDisabled?.(value.slice(0, 10)));
   const one: FilterInput = {
     kind: type,
     isFilled: (value) => typeof value === "string",
+    accepts: (value) => typeof value === "string" && isAllowed(value),
     render: ({ value, onValueChange, ...rest }) => (
       <DateField
         {...rest}
@@ -196,6 +205,10 @@ export function dateOperators({
   const range: FilterInput = {
     kind: "dateRange",
     isFilled: (value) => value !== null,
+    accepts: (value) => {
+      const picked = value as DateRange | null;
+      return picked !== null && isAllowed(picked.from) && isAllowed(picked.to);
+    },
     render: ({ value, onValueChange, ...rest }) => (
       <DateField
         {...rest}

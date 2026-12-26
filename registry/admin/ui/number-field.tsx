@@ -3,16 +3,17 @@
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
 import { ChevronDown, ChevronUp, Minus, Plus } from "lucide-react";
 import { type ReactNode, useRef } from "react";
+import { flushSync } from "react-dom";
 import { fieldAside, fieldBox, fieldInput, focusFieldInput } from "@/components/ui/field-box";
 import { useFieldDisabled, useFieldError } from "@/components/ui/form-item-context";
-import { cx, layer } from "@/components/ui/lib";
+import { cx, isComposing, layer } from "@/components/ui/lib";
 
 export type NumberFieldProps = {
   /** 清空时是 null */
   value: number | null;
-  /** 填的过程中就会触发；超出范围的，离开输入框时改成最近的边界 */
+  /** 填的过程中就会触发；超出范围的，离开输入框或按回车时改成最近的边界 */
   onValueChange: (value: number | null) => void;
-  /** 填完才触发：离开输入框、松开按钮，或按一次方向键。用来保存或重新查询 */
+  /** 填完才触发：离开输入框、按回车、松开按钮，或按一次方向键。用来保存或重新查询 */
   onValueCommitted?: (value: number | null) => void;
   min?: number;
   max?: number;
@@ -86,6 +87,18 @@ export function NumberField(props: NumberFieldProps) {
       placeholder={placeholder}
       onFocus={() => {
         changed.current = false;
+      }}
+      onChange={() => {
+        changed.current = true;
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Enter" || !changed.current || isComposing(event)) return;
+        // 回车也算写完了：超出范围的、小数太多的当场改好，交出去的和框里写的才一样
+        const { currentTarget } = event;
+        flushSync(() => {
+          currentTarget.blur();
+          currentTarget.focus();
+        });
       }}
       className={cx(
         fieldInput,

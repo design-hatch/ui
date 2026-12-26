@@ -74,7 +74,7 @@ export type TreeProps = TreeBase &
         onValueChange: (value: string) => void;
       }
     | {
-        /** 每一项前面带勾选，勾上级等于勾它下面的全部 */
+        /** 每一项前面带勾选，勾上级等于勾它下面的全部，搜索时没露出来的也算 */
         multiple: true;
         /** 勾上的最末一级。也可以写上级，等于写它下面的全部 */
         value: readonly string[];
@@ -156,7 +156,9 @@ export function Tree(props: TreeProps) {
   useEffect(() => {
     if (!onLoad) return;
     for (const row of rows) {
-      const { value } = row.node;
+      const { value, children } = row.node;
+      // 读到的已经放进来了，记录不留着：外面换了一批数据、下级又没有了时，才会再读
+      if (children && loads.get(value) === "done") markLoad(value, null);
       if (!waiting(row) || loads.has(value) || loading.current.has(value)) continue;
       loading.current.add(value);
       markLoad(value, "loading");
@@ -180,7 +182,8 @@ export function Tree(props: TreeProps) {
       ...(failed ? [{ key: retryKey(value), row, retry: true }] : []),
     ];
   });
-  const stopAt = (key: string | null) => stops.find((stop) => stop.key === key);
+  const byKey = new Map(stops.map((stop) => [stop.key, stop]));
+  const stopAt = (key: string | null) => (key === null ? undefined : byKey.get(key));
 
   /** 键盘停在哪一行；它不见了时，停到补上来的一行 */
   const [active, setActive] = useState<{ key: string; index: number } | null>(null);

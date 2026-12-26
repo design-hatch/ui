@@ -92,7 +92,10 @@ export function SearchField({
           if ((event.nativeEvent as InputEvent).isComposing) clearTimeout(timer.current);
           else search(text, PAUSE);
         }}
-        onCompositionEnd={(event) => search(event.currentTarget.value, PAUSE)}
+        onCompositionEnd={(event) => {
+          rest.onCompositionEnd?.(event);
+          search(event.currentTarget.value, PAUSE);
+        }}
         onKeyDown={(event) => {
           rest.onKeyDown?.(event);
           // 拼音选字时的回车和 Esc 归输入法

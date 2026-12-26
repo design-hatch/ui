@@ -15,6 +15,8 @@ export type FilterInput = {
   kind: string;
   /** 填完了没有。没填完的条件不生效 */
   isFilled: (value: unknown) => boolean;
+  /** 拿去查询前，去掉界面上已经看不见的，例如选项里没有了的几个 */
+  clean?: (value: unknown) => unknown;
   /** 同一种的值，换到这里还能不能用，例如选项里有没有。不写就都能用 */
   accepts?: (value: unknown) => boolean;
   render: (props: FilterInputProps) => ReactNode;
@@ -60,9 +62,13 @@ export const operatorOf = (fields: Fields, rule: FilterRule) =>
 export function filledRules(fields: Fields, { match, rules }: FilterQuery): FilterQuery {
   return {
     match,
-    rules: rules.filter((rule) => {
+    rules: rules.flatMap((rule) => {
       const operator = operatorOf(fields, rule);
-      return operator !== undefined && (operator.input?.isFilled(rule.value) ?? true);
+      if (!operator) return [];
+      const { input } = operator;
+      if (!input) return [rule];
+      if (!input.isFilled(rule.value)) return [];
+      return [input.clean ? { ...rule, value: input.clean(rule.value) } : rule];
     }),
   };
 }
@@ -91,6 +97,7 @@ export const changeOperator = (fields: Fields, rule: FilterRule, operator: strin
 function moveTo(fields: Fields, from: FilterRule, to: FilterRule): FilterRule {
   const old = operatorOf(fields, from)?.input;
   const next = operatorOf(fields, to)?.input;
-  const keep = next && old?.kind === next.kind && (next.accepts?.(from.value) ?? true);
+  const keep =
+    next && (old === next || (old?.kind === next.kind && (next.accepts?.(from.value) ?? true)));
   return keep ? to : { ...to, value: null };
 }

@@ -88,6 +88,36 @@ test("换字段时，合适的关系符和值留着，不合适的清掉", () =>
   assert.equal(changeField(FIELDS, rule("status", "equals", "off"), "kind").value, null);
 });
 
+test("选项里没有了的不生效，几个里去掉的只是没有了的", () => {
+  const known = (value: unknown) => (value as string[]).filter((item) => item !== "gone");
+  const many: FilterInput = {
+    kind: "multi",
+    isFilled: (value) => known(value).length > 0,
+    accepts: (value) => known(value).length === (value as string[]).length,
+    clean: known,
+    render: () => null,
+  };
+  const fields: FilterField[] = [
+    {
+      key: "team",
+      label: "部门",
+      operators: [
+        { key: "in", label: "属于", input: many },
+        { key: "notIn", label: "不属于", input: many },
+      ],
+    },
+  ];
+  const values = (value: string[]) =>
+    filledRules(fields, { match: "all", rules: [rule("team", "in", value)] }).rules.map(
+      (item) => item.value,
+    );
+  assert.deepEqual(values(["gone"]), []);
+  assert.deepEqual(values(["a", "gone"]), [["a"]]);
+  // 同一个控件只换关系符，选好的不清掉
+  const next = changeOperator(fields, rule("team", "in", ["a", "gone"]), "notIn");
+  assert.deepEqual(next.value, ["a", "gone"]);
+});
+
 test("换成不用填值的关系符，值也清掉", () => {
   assert.deepEqual(
     changeOperator(FIELDS, rule("note", "equals", "周报"), "empty"),

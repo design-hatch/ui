@@ -110,11 +110,15 @@ export function CascaderPanel({
     setOpened({ of: opened.of, path });
   };
 
-  const onKeyDown = (event: KeyboardEvent, level: number, option: CascaderOption) => {
-    if (event.key === "ArrowRight" && option.children?.length) pick(level, option, true);
-    else if (event.key === "ArrowLeft" && level > 0) focusColumn(level - 1);
-    else return;
+  const goRight = (event: KeyboardEvent, level: number, option: CascaderOption) => {
+    if (event.key !== "ArrowRight" || !option.children?.length) return;
     event.preventDefault();
+    pick(level, option, true);
+  };
+  const goLeft = (event: KeyboardEvent, level: number) => {
+    if (event.key !== "ArrowLeft" || level === 0) return;
+    event.preventDefault();
+    focusColumn(level - 1);
   };
 
   if (options.length === 0) return <PanelNoMatch />;
@@ -138,6 +142,8 @@ export function CascaderPanel({
         >
           <Listbox.List
             aria-label={column.label}
+            // 写在整列上：停在禁用的一行时，那一行自己收不到按键
+            onKeyDown={(event) => goLeft(event, level)}
             className="relative flex h-full flex-col gap-0.5 overflow-y-auto p-1 outline-none"
           >
             {column.options.map((option) => {
@@ -151,7 +157,7 @@ export function CascaderPanel({
                   disabled={disabled}
                   data-chosen={on || undefined}
                   onClick={(event) => pick(level, option, event.detail === 0)}
-                  onKeyDown={(event) => onKeyDown(event, level, option)}
+                  onKeyDown={(event) => goRight(event, level, option)}
                   className={cx(
                     listRow,
                     on && "bg-ui-brand-muted font-medium text-ui-brand-text",

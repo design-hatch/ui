@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type CompositionEvent, type FormEvent, useState } from "react";
 
 /**
  * 在手上的选项里找：打字时马上筛，不等停顿。拼音还没选完时不动，免得列表跟着字母乱跳。
@@ -24,7 +24,9 @@ export function useFilterText() {
       onInput: (event: FormEvent<HTMLInputElement>) => {
         if (!(event.nativeEvent as InputEvent).isComposing) setQuery(event.currentTarget.value);
       },
-      // 拼音选完字和点清除，由搜索框自己告诉
+      onCompositionEnd: (event: CompositionEvent<HTMLInputElement>) =>
+        setQuery(event.currentTarget.value),
+      // 点清除，由搜索框自己告诉
       onSearch: setQuery,
     },
   };
