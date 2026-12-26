@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "feature-icon",
+  "type": "registry:ui",
+  "title": "功能图标 FeatureIcon",
+  "categories": [
+    "基础"
+  ],
+  "registryDependencies": [
+    "@ui-web/icon-slot",
+    "@ui-web/lib"
+  ],
+  "files": [
+    {
+      "path": "ui/feature-icon.tsx",
+      "type": "registry:ui",
+      "content": "import type { ReactNode } from \"react\";\nimport { IconSlot } from \"@/components/ui/icon-slot\";\nimport { cx } from \"@/components/ui/lib\";\n\nconst TONES = {\n  brand: \"bg-ui-brand-muted text-ui-brand-text\",\n  neutral: \"bg-ui-bg-sunken text-ui-text-secondary\",\n  success: \"bg-ui-success-muted text-ui-success-text\",\n  warning: \"bg-ui-warning-muted text-ui-warning-text\",\n  info: \"bg-ui-info-muted text-ui-info-text\",\n  /** 放在浅品牌色底上，例如菜单里正在看的那一项 */\n  raised: \"bg-ui-bg-raised text-ui-brand-text\",\n};\n\nconst SIZES = {\n  sm: { box: \"size-10 rounded-ui-lg\", icon: 20 },\n  md: { box: \"size-14 rounded-ui-xl\", icon: 28 },\n  lg: { box: \"size-18 rounded-ui-2xl\", icon: 36 },\n} as const;\n\nexport type FeatureIconProps = {\n  /** 写好的图标，例如 <Zap /> */\n  icon: ReactNode;\n  /** 一组功能用同一种颜色，不要一个一种 */\n  tone?: keyof typeof TONES;\n  size?: keyof typeof SIZES;\n};\n\n/** 功能图标 FeatureIcon：放在功能介绍前面，只起装饰作用，读屏跳过 */\nexport function FeatureIcon({ icon, tone = \"brand\", size = \"md\" }: FeatureIconProps) {\n  return (\n    <span\n      className={cx(\n        \"inline-flex shrink-0 items-center justify-center transition-colors duration-ui-fast\",\n        TONES[tone],\n        SIZES[size].box,\n      )}\n    >\n      <IconSlot size={SIZES[size].icon}>{icon}</IconSlot>\n    </span>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

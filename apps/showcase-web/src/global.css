@@ -1,0 +1,32 @@
+@import "tailwindcss";
+@import "@ui/tokens/web.css";
+@source "../../../registry/web/ui";
+
+/* 主题里写的字体名，要由项目自己加载。中文按用到的字分块下载 */
+@import "@fontsource/noto-sans-sc/400.css";
+@import "@fontsource/noto-sans-sc/500.css";
+@import "@fontsource/noto-sans-sc/600.css";
+@import "@fontsource/noto-sans-sc/700.css";
+@import "@fontsource/manrope/600.css";
+@import "@fontsource/manrope/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+
+@layer base {
+  html {
+    font-family: var(--font-ui-sans);
+    color: var(--color-ui-text-primary);
+    background-color: var(--color-ui-bg-page);
+    /* 页内跳转平滑滚动，停下时标题不被固定的顶部导航挡住 */
+    scroll-padding-top: 6rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  /* Tailwind 4 默认不给按钮小手 */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}

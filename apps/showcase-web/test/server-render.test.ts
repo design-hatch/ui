@@ -1,0 +1,58 @@
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { after, before, test } from "node:test";
+import { type ComponentType, createElement } from "react";
+import { renderToString } from "react-dom/server";
+import { createServer, type ViteDevServer } from "vite";
+
+const root = join(import.meta.dirname, "..");
+const ui = join(root, "../../registry/web/ui");
+
+let vite: ViteDevServer;
+before(async () => {
+  vite = await createServer({
+    root,
+    logLevel: "error",
+    server: { middlewareMode: true, ws: false },
+    optimizeDeps: { noDiscovery: true },
+  });
+});
+after(() => vite.close());
+
+/** 在没有浏览器的环境里渲染，和 Next.js 在服务端输出页面时一样 */
+async function render(path: string, pick: (exports: Record<string, unknown>) => unknown) {
+  const component = pick(await vite.ssrLoadModule(path));
+  return renderToString(createElement(component as ComponentType));
+}
+
+test("每个组件的示例都能在服务端渲染", async () => {
+  for (const file of readdirSync(join(root, "src/demos"))) {
+    const html = await render(`/src/demos/${file}`, (exports) => Object.values(exports)[0]);
+    assert.notEqual(html, "", file);
+  }
+});
+
+test("首页在服务端输出的 HTML 里有菜单的链接、收起的答案和正文", async () => {
+  const html = await render("/src/layouts/home.tsx", (exports) => exports.Home);
+  for (const text of ["文档协作", "远程办公", "新功能：自动整理会议记录"])
+    assert.ok(html.includes(text), `大菜单里没有“${text}”`);
+  for (const text of ["不需要绑定付款方式", "每天自动备份", "人数更多时联系我们"])
+    assert.ok(html.includes(text), `常见问题里没有“${text}”`);
+  // 手机和桌面的内容都在，靠样式决定显示哪个，不靠脚本判断宽度
+  for (const text of ["年付立减 20%", "按年付费立减 20%", "打开菜单"])
+    assert.ok(html.includes(text), `没有“${text}”`);
+});
+
+test('用到状态、context 和 Base UI 的部件时写了 "use client"', () => {
+  for (const file of readdirSync(ui)) {
+    const source = readFileSync(join(ui, file), "utf8");
+    const client = source.startsWith('"use client";');
+    // Base UI 的按钮是单个组件，服务端能直接用。其余的写成 Menu.Root 这样，服务端取不到里面的部件
+    const parts = /from "@base-ui\/react\/(?!button")/.test(source);
+    const hooks = /\buse(?:[A-Z]\w*)?\(|\bcreateContext\b/.test(
+      source.replace(/\/\*[\s\S]*?\*\//g, ""),
+    );
+    assert.ok(client || !(parts || hooks), `${file} 要在第一行写 "use client"`);
+  }
+});

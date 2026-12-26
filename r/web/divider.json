@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "divider",
+  "type": "registry:ui",
+  "title": "分割线 Divider",
+  "categories": [
+    "基础"
+  ],
+  "registryDependencies": [
+    "@ui-web/lib"
+  ],
+  "files": [
+    {
+      "path": "ui/divider.tsx",
+      "type": "registry:ui",
+      "content": "import type { ReactNode } from \"react\";\nimport { cx } from \"@/components/ui/lib\";\n\nexport type DividerProps = {\n  /** 左边缩进 16，和列表里的文字对齐 */\n  inset?: boolean;\n  /** 写在线中间的字，例如“或” */\n  children?: ReactNode;\n  className?: string;\n};\n\nconst line = \"h-px flex-1 bg-ui-border-default\";\n\n/** 分割线 Divider：优先用留白分开，区块之间不加线 */\nexport function Divider({ inset = false, children, className }: DividerProps) {\n  return (\n    <div role=\"separator\" className={cx(\"flex items-center gap-3\", inset && \"pl-4\", className)}>\n      <span className={line} />\n      {children && (\n        <>\n          <span className=\"text-ui-sm text-ui-text-secondary\">{children}</span>\n          <span className={line} />\n        </>\n      )}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}
