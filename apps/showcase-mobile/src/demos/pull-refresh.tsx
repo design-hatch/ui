@@ -6,6 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { ScrollFrame } from "../scroll-frame";
 import { Section } from "../section";
 
+/** 打开时先刷新一次 */
 export function PullRefreshDemo() {
   const [times, setTimes] = useState(0);
   const [fails, setFails] = useState(false);
@@ -18,7 +19,7 @@ export function PullRefreshDemo() {
   return (
     <Section title="下拉刷新">
       <ScrollFrame height={320}>
-        <PullRefresh nestedScrollEnabled onRefresh={refresh}>
+        <PullRefresh nestedScrollEnabled onRefresh={refresh} defaultRefreshing>
           <View className="gap-4 p-4">
             <ListGroup>
               <ListItem title="刷新了几次" value={String(times)} />

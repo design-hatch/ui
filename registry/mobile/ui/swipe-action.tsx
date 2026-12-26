@@ -85,6 +85,8 @@ export type SwipeActionProps = {
    * 没删成时返回会出错的 Promise，这一行会恢复原样
    */
   onDelete?: () => void | Promise<unknown>;
+  /** 一开始就展开，停在操作按钮或“确认删除”上，用来告诉用户这里能左滑。之后由它自己记着 */
+  defaultStage?: "open" | "confirm";
   /** 例如正在批量选择 */
   disabled?: boolean;
   /** 一条 ListItem 或 PhotoItem。自己写的条目要用 useRowActions，读屏才用得到这些操作 */
@@ -102,6 +104,7 @@ type Stage = "closed" | "open" | "confirm";
 export function SwipeAction({
   actions = [],
   onDelete,
+  defaultStage,
   disabled = false,
   children,
   testID,
@@ -111,25 +114,30 @@ export function SwipeAction({
   const total = count * BUTTON;
   const { width: screen } = useWindowDimensions();
 
-  const [stage, setStage] = useState<Stage>("closed");
+  /** 停在这个阶段时，这一行往左走了多少 */
+  const restAt = (at: Stage) => {
+    "worklet";
+    return at === "closed" ? 0 : at === "open" ? -total : -CONFIRM;
+  };
+  const [stage, setStage] = useState<Stage>(defaultStage ?? "closed");
   /** 右边已经换成“确认删除”。收回的过程里不变回去，下次展开才换 */
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState(defaultStage === "confirm");
   const [leaving, setLeaving] = useState(false);
 
   /** 这一行往左走了多少，不大于 0 */
-  const offset = useSharedValue(0);
+  const offset = useSharedValue(restAt(stage));
   /** 删除按钮盖住了多少别的按钮，1 是全部 */
-  const spread = useSharedValue(0);
+  const spread = useSharedValue(stage === "confirm" ? 1 : 0);
   const width = useSharedValue(0);
   const height = useSharedValue(0);
   /** 确认删除以后从 1 到 0 */
   const left = useSharedValue(1);
-  const settled = useSharedValue<Stage>("closed");
+  const settled = useSharedValue<Stage>(stage);
 
   const settle = (next: Stage) => {
     "worklet";
     settled.set(next);
-    offset.set(move(next === "closed" ? 0 : next === "open" ? -total : -CONFIRM));
+    offset.set(move(restAt(next)));
     // 收回时不变，免得一边往回走一边又露出别的按钮
     if (next !== "closed") spread.set(move(next === "confirm" ? 1 : 0));
   };

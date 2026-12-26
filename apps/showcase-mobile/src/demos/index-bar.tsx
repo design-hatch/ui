@@ -17,6 +17,8 @@ type List = ComponentRef<typeof SectionList<string, FlatListSection<string>>>;
 export function IndexBarDemo() {
   const list = useRef<List>(null);
   const [current, setCurrent] = useState(LETTERS[0]);
+  // 一开始放大的字母就在，开始滚动列表时收起来
+  const [hint, setHint] = useState(true);
   return (
     <Section title="索引条">
       <ScrollFrame height={520}>
@@ -29,6 +31,7 @@ export function IndexBarDemo() {
             itemHeight={56}
             stickyTitles
             showsVerticalScrollIndicator={false}
+            onScrollBeginDrag={() => setHint(false)}
             contentContainerStyle={{ paddingRight: 32 }}
             renderItem={({ item }) => <ListItem title={item} trailing={null} onPress={() => {}} />}
             viewabilityConfig={{ itemVisiblePercentThreshold: 1 }}
@@ -37,6 +40,8 @@ export function IndexBarDemo() {
             }}
           />
           <IndexBar
+            key={String(hint)}
+            defaultDragging={hint}
             letters={LETTERS}
             value={current}
             onValueChange={(letter) => {

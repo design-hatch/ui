@@ -25,6 +25,13 @@ export function SliderDemo() {
         formatValue={([from, to]) => `${from}–${to} 公里`}
         testID="slider-range"
       />
+      <Slider
+        label="标签是小标题"
+        heading
+        value={value}
+        onValueChange={setValue}
+        formatValue={(at) => `${at} 公里以内`}
+      />
       <Slider label="单值，禁用" value={40} disabled />
       <Slider label="范围，禁用" value={[20, 60]} disabled />
     </Section>

@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { View } from "react-native";
+import { Button } from "@/components/ui/button";
 import { ContextMenu, type ContextMenuItemProps } from "@/components/ui/context-menu";
 import { CopyIcon, TrashIcon } from "@/components/ui/icons";
 import { ListGroup, ListItem } from "@/components/ui/list";
@@ -23,6 +25,7 @@ const GROUPS = [
 ];
 
 export function ContextMenuDemo() {
+  const [added, setAdded] = useState(0);
   return (
     <Section title="长按菜单">
       <ListGroup>
@@ -34,7 +37,18 @@ export function ContextMenuDemo() {
             <ListItem title="也能左滑" onPress={() => toast.text("打开也能左滑")} />
           </SwipeAction>
         </ContextMenu>
+        {added > 0 && (
+          <ContextMenu key={added} groups={GROUPS} defaultOpen>
+            <ListItem title="一开始就打开菜单" onPress={() => toast.text("打开列表项")} />
+          </ContextMenu>
+        )}
       </ListGroup>
+      <Button
+        variant="secondary"
+        size="sm"
+        label="放一条一开始就打开菜单的"
+        onPress={() => setAdded(added + 1)}
+      />
       <ContextMenu groups={GROUPS} framed={false}>
         <PhotoCard
           image={SAMPLE_IMAGE}
