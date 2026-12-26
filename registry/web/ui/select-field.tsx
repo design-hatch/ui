@@ -2,7 +2,7 @@
 
 import { Select } from "@base-ui/react/select";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
-import { type Ref, useId, useImperativeHandle, useRef } from "react";
+import { type Ref, useId, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import { Field, type FieldTexts } from "@/components/ui/field";
 import { fieldBox, fieldIcon } from "@/components/ui/field-box";
 import { cx, focusInner, layer } from "@/components/ui/lib";
@@ -63,7 +63,7 @@ export function SelectField<Value extends string>({
     trigger.current?.focus();
     native.current?.focus();
   };
-  useImperativeHandle(ref, () => ({ focus }));
+  useImperativeHandle(ref, () => ({ focus }), []);
 
   const [chosen, setChosen] = useFieldValue<Value | null>(value, defaultValue, trigger);
   const change = (next: Value | null) => {
@@ -71,9 +71,19 @@ export function SelectField<Value extends string>({
     setChosen(next);
     onValueChange?.(next);
   };
+  // 选项换掉后，原来选的可能不在里面了，这时算没有选
   const selected = options.find((option) => option.value === chosen);
   const invalid = Boolean(error);
   const empty = !selected;
+  // 占位那一项的值不能和选项重复：“全部”这类选项的值可能就是空的
+  let blank = "";
+  while (options.some((option) => option.value === blank)) blank += "-";
+
+  // 脚本接上之前，访客可能已经在系统选择器里选了
+  useLayoutEffect(() => {
+    const picked = options.find((option) => option.value === native.current?.value);
+    if (picked && picked !== selected) change(picked.value);
+  }, []);
 
   return (
     <Field
@@ -96,7 +106,7 @@ export function SelectField<Value extends string>({
       >
         <Select.Root<Value>
           items={options}
-          value={chosen}
+          value={selected?.value ?? null}
           onValueChange={change}
           modal={false}
           required={required}
@@ -118,14 +128,14 @@ export function SelectField<Value extends string>({
               <ChevronUp size={20} className="hidden group-data-popup-open/trigger:block" />
             </span>
           </Select.Trigger>
-          <SelectPanel options={options} />
+          <SelectPanel options={options} labelId={labelId} />
         </Select.Root>
 
         {/* 手机上的系统选择器。提交的值由上面那个带，这里不写 name */}
         <div className="relative hidden max-ui-tablet:pointer-coarse:block">
           <select
             ref={native}
-            value={selected?.value ?? ""}
+            value={selected?.value ?? blank}
             onChange={(event) => change(event.target.value as Value)}
             disabled={disabled}
             autoComplete={autoComplete}
@@ -139,7 +149,7 @@ export function SelectField<Value extends string>({
               fieldBox({ on, error: invalid, disabled, empty, focus: "self" }),
             )}
           >
-            <option value="" disabled>
+            <option value={blank} disabled>
               {placeholder}
             </option>
             {options.map((option) => (
@@ -162,7 +172,7 @@ export function SelectField<Value extends string>({
 }
 
 /** 选择面板 SelectPanel：和输入区左右对齐。最多露出 8 行多一点，再多就滚动；屏幕放不下时跟着变矮 */
-function SelectPanel({ options }: { options: readonly SelectOption[] }) {
+function SelectPanel({ options, labelId }: { options: readonly SelectOption[]; labelId: string }) {
   return (
     <Select.Portal>
       <Select.Positioner
@@ -178,7 +188,10 @@ function SelectPanel({ options }: { options: readonly SelectOption[] }) {
             popMotion,
           )}
         >
-          <Select.List className="relative flex flex-col gap-0.5 overflow-y-auto overscroll-contain p-2">
+          <Select.List
+            aria-labelledby={labelId}
+            className="relative flex flex-col gap-0.5 overflow-y-auto overscroll-contain p-2"
+          >
             {options.map(({ value, label, disabled }) => (
               <Select.Item
                 key={value}
