@@ -85,6 +85,8 @@ export default {
     "import-result": { title: "导入结果 ImportResult", categories: ["表单"] },
     "color-panel": { title: "颜色面板 ColorPanel", categories: ["表单"] },
     "color-field": { title: "颜色框 ColorField", categories: ["表单"] },
+    "rich-text-editor": { title: "富文本 RichTextEditor", categories: ["表单"] },
+    "code-editor": { title: "代码编辑 CodeEditor", categories: ["表单"] },
     "org-switcher": { title: "组织切换 OrgSwitcher", categories: ["导航"] },
     "side-menu": { title: "侧边菜单 SideMenu", categories: ["导航"] },
     breadcrumb: { title: "面包屑 Breadcrumb", categories: ["导航"] },
