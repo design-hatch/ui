@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toc",
+  "type": "registry:ui",
+  "title": "页内目录 Toc",
+  "categories": [
+    "导航"
+  ],
+  "registryDependencies": [
+    "@ui-web/accordion",
+    "@ui-web/lib",
+    "@ui-web/page-jump",
+    "@ui-web/use-keep-in-view"
+  ],
+  "files": [
+    {
+      "path": "ui/toc.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { useEffect, useRef, useState } from \"react\";\nimport { Accordion, AccordionItem } from \"@/components/ui/accordion\";\nimport { cx, focusInner } from \"@/components/ui/lib\";\nimport { jumpTo, stopAt } from \"@/components/ui/page-jump\";\nimport { useKeepInView } from \"@/components/ui/use-keep-in-view\";\n\nexport type TocItem = {\n  /** 那一节标题的 id */\n  id: string;\n  label: string;\n  /** 二级还是三级标题，更深的不列 */\n  level?: 2 | 3;\n};\n\nexport type TocProps = {\n  /** 按正文里的顺序。少于 3 节时不显示 */\n  items: readonly TocItem[];\n  /**\n   * side 固定在正文旁边，只在 1200 宽以上出现，外面的栏给它宽度，设计稿是 220。\n   * inline 是正文开头的一个折叠块，只在窄屏出现\n   */\n  variant?: \"side\" | \"inline\";\n  title?: string;\n  /** 只用来排布，例如 w-55 shrink-0 */\n  className?: string;\n};\n\n/** 页内目录 Toc：长文章的目录，跟着滚动标出正在看的一节 */\nexport function Toc({ items, variant = \"side\", title = \"本页内容\", className }: TocProps) {\n  const current = useReading(items);\n  const nav = useRef<HTMLElement>(null);\n  useKeepInView(nav, \"[aria-current]\", current.id);\n  if (items.length < 3) return null;\n\n  const inline = variant === \"inline\";\n  const list = (\n    <ul className=\"flex flex-col\">\n      {items.map(({ id, label, level = 2 }) => {\n        const reading = id === current.id;\n        return (\n          <li key={id}>\n            <a\n              href={`#${id}`}\n              aria-current={reading ? \"location\" : undefined}\n              onClick={(event) => {\n                if (jumpTo(event, id)) current.choose(id);\n              }}\n              className={cx(\n                \"relative flex items-center py-1 pr-3 text-ui-md transition-colors duration-ui-fast before:absolute before:inset-y-0 before:left-0\",\n                level === 3 ? \"pl-6\" : \"pl-3\",\n                inline && \"min-h-11\",\n                focusInner,\n                reading\n                  ? \"font-semibold text-ui-brand-text before:w-0.5 before:bg-ui-border-selected\"\n                  : \"text-ui-text-secondary before:w-px before:bg-ui-border-default hover:text-ui-text-primary\",\n              )}\n            >\n              {label}\n            </a>\n          </li>\n        );\n      })}\n    </ul>\n  );\n\n  if (inline)\n    return (\n      <nav aria-label={title} className={cx(\"ui-desktop:hidden\", className)}>\n        <Accordion>\n          <AccordionItem value=\"toc\" title={title}>\n            {list}\n          </AccordionItem>\n        </Accordion>\n      </nav>\n    );\n  return (\n    <nav\n      ref={nav}\n      aria-label={title}\n      className={cx(\n        \"sticky top-24 flex max-h-[calc(100dvh-6rem)] flex-col gap-3 self-start overflow-y-auto overscroll-contain pb-6 motion-safe:scroll-smooth max-ui-desktop:hidden\",\n        className,\n      )}\n    >\n      <p className=\"text-ui-md font-semibold text-ui-text-primary\">{title}</p>\n      {list}\n    </nav>\n  );\n}\n\n/** 标题离停下的位置还差这么多时，就算读到了 */\nconst NEAR = 16;\n\n/** 正在看哪一节 */\nfunction useReading(items: readonly TocItem[]) {\n  const [id, setId] = useState(items[0]?.id);\n  /** 点过一节以后先认这一节：靠近末尾的几节滚不到顶，按位置算会是别的。滚动停下、再滚起来时重新按位置算 */\n  const chosen = useRef(false);\n\n  const ids = items.map((item) => item.id).join(\"\\n\");\n  useEffect(() => {\n    const update = () => {\n      if (chosen.current) return;\n      const sections = ids.split(\"\\n\").flatMap((own) => document.getElementById(own) ?? []);\n      const { scrollHeight, clientHeight } = document.documentElement;\n      const atEnd = scrollY > 0 && scrollY + clientHeight >= scrollHeight - 1;\n      const passed = sections.filter(\n        (section) => section.getBoundingClientRect().top <= stopAt(section) + NEAR,\n      );\n      setId((atEnd ? sections.at(-1) : (passed.at(-1) ?? sections[0]))?.id);\n    };\n    const release = () => {\n      chosen.current = false;\n    };\n    update();\n    addEventListener(\"scroll\", update, { passive: true });\n    addEventListener(\"resize\", update);\n    const stops = [\"scrollend\", \"wheel\", \"touchmove\", \"pointerdown\", \"keydown\"] as const;\n    for (const name of stops) addEventListener(name, release, { passive: true });\n    return () => {\n      removeEventListener(\"scroll\", update);\n      removeEventListener(\"resize\", update);\n      for (const name of stops) removeEventListener(name, release);\n    };\n  }, [ids]);\n\n  return {\n    id,\n    choose: (next: string) => {\n      setId(next);\n      chosen.current = true;\n    },\n  };\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

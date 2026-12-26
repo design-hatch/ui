@@ -64,3 +64,38 @@ export const dismissMotion = cx("h-(--collapsible-panel-height)", expand);
 /** 开关的滑块：滑到另一边 */
 export const switchMotion =
   "transition-[translate] duration-ui-normal ease-ui-standard motion-reduce:transition-none";
+/** 分段控件的底色、标签页的下划线和底色：滑到新位置 */
+export const slideMotion =
+  "transition-[translate,width] duration-ui-normal ease-ui-standard motion-reduce:transition-none";
+
+/** 回到顶部：出现时淡入并上移 8。一直留在页面里，用 data-shown 说明在不在 */
+export const riseMotion = cx(
+  "transition-[opacity,translate,visibility] duration-ui-normal ease-ui-enter",
+  "not-data-shown:pointer-events-none not-data-shown:invisible not-data-shown:opacity-0 not-data-shown:duration-ui-fast not-data-shown:ease-ui-exit",
+  "motion-safe:not-data-shown:translate-y-2",
+);
+
+/** 展开侧边目录里的一组。配合 Base UI 的 Collapsible 用 */
+export const collapseMotion = cx(
+  "h-(--collapsible-panel-height) data-ending-style:duration-ui-fast",
+  expand,
+);
+
+/** 从按钮打开的一列内容：手机上从底部滑入，平板上淡入并从 95% 放大，和对话框一样 */
+export const sheetMotion = cx(
+  "transition-[opacity,translate,scale] duration-ui-slow ease-ui-enter data-ending-style:duration-ui-normal",
+  "ui-tablet:duration-ui-normal ui-tablet:data-ending-style:duration-ui-fast",
+  leave,
+  closed,
+  "motion-safe:max-ui-tablet:data-starting-style:translate-y-full motion-safe:max-ui-tablet:data-ending-style:translate-y-full",
+  "ui-tablet:data-starting-style:opacity-0 ui-tablet:data-ending-style:opacity-0",
+  "motion-safe:ui-tablet:data-starting-style:scale-95 motion-safe:ui-tablet:data-ending-style:scale-95",
+  "motion-reduce:data-starting-style:opacity-0 motion-reduce:data-ending-style:opacity-0",
+);
+
+/** sheetMotion 下面的遮罩，和它一样长 */
+export const sheetBackdropMotion = cx(
+  "transition-opacity duration-ui-slow ease-ui-enter data-ending-style:duration-ui-normal ui-tablet:duration-ui-normal ui-tablet:data-ending-style:duration-ui-fast",
+  fade,
+  leave,
+);

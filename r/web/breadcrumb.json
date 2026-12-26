@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "breadcrumb",
+  "type": "registry:ui",
+  "title": "面包屑 Breadcrumb",
+  "categories": [
+    "导航"
+  ],
+  "dependencies": [
+    "lucide-react@^1.96.0"
+  ],
+  "registryDependencies": [
+    "@ui-web/icon-button",
+    "@ui-web/lib",
+    "@ui-web/nav-link"
+  ],
+  "files": [
+    {
+      "path": "ui/breadcrumb.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { ArrowLeft, ChevronRight, Ellipsis } from \"lucide-react\";\nimport { useRef, useState } from \"react\";\nimport { flushSync } from \"react-dom\";\nimport { IconButton } from \"@/components/ui/icon-button\";\nimport { cx, focusRing } from \"@/components/ui/lib\";\nimport { NavLink } from \"@/components/ui/nav-link\";\n\nexport type BreadcrumbItem = {\n  label: string;\n  /** 只用来分类、没有自己页面的一级不写 */\n  href?: string;\n};\n\nexport type BreadcrumbProps = {\n  /** 从最上级到当前页，当前页不能点 */\n  items: readonly BreadcrumbItem[];\n  /**\n   * full 用在层级不少于三级时，手机上自动换成 back。\n   * back 只留“返回上一级”，用在文章详情这类层级浅的页面\n   */\n  variant?: \"full\" | \"back\";\n  /** 只用来排布，例如 mb-4 */\n  className?: string;\n};\n\n/** 超过这么多级时收起中间的，留第一级和最后两级 */\nconst MOST = 4;\n\nconst link = cx(\n  \"rounded-ui-xs text-ui-text-secondary transition-colors duration-ui-fast hover:text-ui-text-primary\",\n  focusRing,\n);\n\n/** 面包屑 Breadcrumb：放在标题上方，说明这一页在哪里，也能往上走 */\nexport function Breadcrumb({ items, variant = \"full\", className }: BreadcrumbProps) {\n  const list = useRef<HTMLOListElement>(null);\n  const [expanded, setExpanded] = useState(false);\n  const collapsed = !expanded && items.length > MOST;\n  const parent = items.slice(0, -1).findLast(({ href }) => href !== undefined);\n\n  /** 省略号点完就没了，焦点放到刚露出来的第一级上 */\n  const expand = () => {\n    flushSync(() => setExpanded(true));\n    list.current?.querySelector<HTMLElement>(\"[data-middle] a, [data-middle] ~ li a\")?.focus();\n  };\n\n  return (\n    <nav aria-label=\"面包屑\" className={className}>\n      {parent?.href !== undefined && (\n        <NavLink\n          href={parent.href}\n          className={cx(\n            link,\n            \"relative inline-flex min-h-8 items-center gap-2 text-ui-lg pointer-coarse:before:absolute pointer-coarse:before:-inset-y-1.5 pointer-coarse:before:inset-x-0\",\n            variant === \"full\" && \"ui-tablet:hidden\",\n          )}\n        >\n          <ArrowLeft size={20} className=\"shrink-0\" />\n          <span className=\"sr-only\">返回</span>\n          {parent.label}\n        </NavLink>\n      )}\n      {variant === \"full\" && (\n        <ol\n          ref={list}\n          className=\"flex min-h-8 flex-wrap items-center gap-x-1.5 text-ui-md max-ui-tablet:hidden\"\n        >\n          {items.map(({ label, href }, index) => {\n            const last = index === items.length - 1;\n            const middle = items.length > MOST && index > 0 && index < items.length - 2;\n            return [\n              collapsed && index === 1 && (\n                <li key=\"more\" className={step}>\n                  <Separator />\n                  <IconButton\n                    icon={<Ellipsis />}\n                    label=\"展开中间几级\"\n                    variant=\"subtle\"\n                    size=\"sm\"\n                    onClick={expand}\n                  />\n                </li>\n              ),\n              // 收起的几级也留在页面里，搜索引擎读得到\n              <li\n                key={`${index}-${label}`}\n                hidden={collapsed && middle}\n                data-middle={middle || undefined}\n                className={step}\n              >\n                {index > 0 && <Separator />}\n                {last ? (\n                  <span aria-current=\"page\" className=\"font-medium text-ui-text-primary\">\n                    {label}\n                  </span>\n                ) : href !== undefined ? (\n                  <NavLink href={href} className={link}>\n                    {label}\n                  </NavLink>\n                ) : (\n                  <span className=\"text-ui-text-secondary\">{label}</span>\n                )}\n              </li>,\n            ];\n          })}\n        </ol>\n      )}\n    </nav>\n  );\n}\n\nconst step = \"flex min-h-8 min-w-0 items-center gap-1.5\";\n\nconst Separator = () => (\n  <ChevronRight aria-hidden size={16} className=\"shrink-0 text-ui-text-tertiary\" />\n);\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}
