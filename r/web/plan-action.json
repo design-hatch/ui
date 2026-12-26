@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "plan-action",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@ui-web/button"
+  ],
+  "files": [
+    {
+      "path": "ui/plan-action.tsx",
+      "type": "registry:ui",
+      "content": "import { Button } from \"@/components/ui/button\";\n\n/** 选这个方案以后做什么，价格卡和对比表都用它。会跳转的写 href，其余写 onClick */\nexport type PlanAction = { label: string } & (\n  | { href: string; external?: boolean; onClick?: undefined; loading?: undefined }\n  | { onClick: () => void; loading?: boolean; href?: undefined; external?: undefined }\n);\n\n/** 推荐的一档用主要按钮，其余用次要 */\nexport const PlanButton = ({\n  label,\n  featured = false,\n  ...rest\n}: PlanAction & { featured?: boolean; size: \"md\" | \"lg\"; className?: string }) => (\n  <Button {...rest} variant={featured ? \"primary\" : \"secondary\"}>\n    {label}\n  </Button>\n);\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}
