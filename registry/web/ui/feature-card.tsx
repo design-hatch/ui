@@ -73,7 +73,7 @@ export function FeatureCard(props: FeatureCardProps) {
             <NavLink
               href={href}
               external={external}
-              className="outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:outline-2 focus-visible:after:outline-ui-border-focus"
+              className="outline-none after:absolute after:inset-0 after:rounded-ui-3xl focus-visible:after:outline-2 focus-visible:after:outline-ui-border-focus"
             >
               {title}
             </NavLink>
@@ -96,7 +96,7 @@ export function FeatureCard(props: FeatureCardProps) {
   if (props.variant === "media")
     return (
       <div className={cx(box, "p-2")}>
-        <div className="h-70 overflow-hidden rounded-ui-2xl bg-ui-bg-sunken *:size-full *:object-cover">
+        <div className="relative h-70 overflow-hidden rounded-ui-2xl bg-ui-bg-sunken *:size-full *:object-cover">
           {props.image}
         </div>
         <div className="flex flex-1 flex-col gap-5 p-6">{text}</div>

@@ -43,6 +43,8 @@ function Card({
         "group/card flex min-w-0 items-center gap-4 rounded-ui-2xl bg-ui-bg-surface p-5 shadow-ui-sm transition-shadow duration-ui-fast hover:shadow-ui-md",
         forward && "flex-row-reverse text-right",
         focusEdge,
+        // 浏览器给链接的描边默认留 1 的空
+        "focus-visible:outline-offset-0",
         className,
       )}
     >
