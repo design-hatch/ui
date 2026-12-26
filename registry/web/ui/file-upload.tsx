@@ -76,7 +76,8 @@ const foldersOf = ({ dataTransfer }: DragEvent) =>
 /**
  * 文件上传 FileUpload：点选、拖进来都可以，手机上只写点选。放在页面底色上。
  * 组件只管选文件、检查和显示进度：在 onSelect 里开始上传，把进度写回 files。
- * description 不传时照 accept、maxMB 和 max 写成“支持 PDF、Word、图片，单个不超过 20 MB”
+ * description 不传时照 accept、maxMB 和 max 写成“支持 PDF、Word、图片，单个不超过 20 MB”。
+ * 放在 <form> 里时，还有文件在传就提交，浏览器会拦下并写出原因
  */
 export function FileUpload({
   label,
@@ -101,6 +102,13 @@ export function FileUpload({
   const [over, setOver] = useState(false);
   // 上一次没收下的原因，再选一次就换掉，表单重置时也去掉
   const [problem, setProblem] = useFieldValue<string>(undefined, "", input);
+  // 移除了文件、项目写了新的错误，它就过时了，不能一直盖着。
+  // 项目去掉错误时不算：选的几个里有收下的，也有没收下的，原因还要留着
+  const [last, setLast] = useState({ count: files.length, error });
+  if (last.count !== files.length || last.error !== error) {
+    setLast({ count: files.length, error });
+    if (files.length < last.count || (error && last.error !== error)) setProblem("");
+  }
   const dragging = over && !disabled;
   const focus = () => input.current?.focus();
   useImperativeHandle(ref, () => ({ focus }), []);
@@ -133,6 +141,18 @@ export function FileUpload({
     if (next) next.focus();
     else focus();
   });
+
+  // 只有传好的会交上去，还在传、都没传完时不让提交，不然交上去是空的，或者悄悄少了几个
+  const waiting = files.some(({ state }) => state === "uploading");
+  const failed = required && files.length > 0 && files.every(({ state }) => state === "error");
+  const unfinished = waiting
+    ? "文件还在上传，传完再提交"
+    : failed
+      ? "没有传完，请重试或重新选择"
+      : "";
+  useLayoutEffect(() => {
+    input.current?.setCustomValidity(unfinished);
+  }, [unfinished]);
 
   // <fieldset disabled> 只禁用里面的 input，拖进来的要自己看
   const closed = () => input.current?.matches(":disabled") ?? true;
@@ -221,10 +241,7 @@ export function FileUpload({
                 key={file.id}
                 file={file}
                 disabled={disabled}
-                onRemove={() => {
-                  setProblem("");
-                  onRemove(file.id);
-                }}
+                onRemove={() => onRemove(file.id)}
                 onRetry={onRetry && (() => onRetry(file.id))}
                 onGone={() => {
                   gone.current = index;

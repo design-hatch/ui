@@ -34,7 +34,9 @@ export function Switch({
   // 看不见的复选框，表单认的是它
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(inputRef, () => input.current as HTMLInputElement, []);
-  const [checked, setChecked] = useFieldValue(controlled, defaultChecked, input);
+  const [checked, setChecked] = useFieldValue(controlled, defaultChecked, input, (on) => {
+    if (input.current) input.current.defaultChecked = on;
+  });
   // 脚本接上之前，点旁边的文字已经能切换那个复选框。只用来提交时照它的，
   // 要靠 onCheckedChange 生效的退回去，不然看着打开了，其实没有生效
   useLayoutEffect(() => {

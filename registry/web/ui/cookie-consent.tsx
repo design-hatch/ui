@@ -22,12 +22,12 @@ export type CookieConsentProps<Value extends string> = {
   options: readonly CookieOption<Value>[];
   /**
    * 选完了，allowed 是同意的几种：“仅必要”是空的，“全部接受”是全部。在这里保存，再把 open 改成 false。
-   * 保存要等的话返回 Promise，等的时候再点不算
+   * 保存要等的话返回 Promise，等的时候点中的按钮显示进行中，别的点了不算
    */
   onDecide: (allowed: Value[]) => unknown;
   /** 以前同意过的，“自己选择”里先打开它们。第一次访问不传，都是关着的 */
   value?: readonly NoInfer<Value>[];
-  /** 先看到哪一种。从页脚重新打开时用 detail，焦点会移进来 */
+  /** 先看到哪一种。从页脚重新打开时用 detail，焦点会移进来。开着的时候改也会换过去 */
   view?: "simple" | "detail";
   /** 简要里的说明，可以带上“Cookie 说明”的链接 */
   description?: ReactNode;
@@ -42,7 +42,6 @@ export type CookieConsentProps<Value extends string> = {
  */
 export function CookieConsent<Value extends string>({
   open,
-  onDecide,
   view = "simple",
   ...rest
 }: CookieConsentProps<Value>) {
@@ -50,19 +49,9 @@ export function CookieConsent<Value extends string>({
   const titleId = useId();
   const focusReturn = useFocusReturn(box, open);
   useBottomSpace(box, open);
-  // 每次打开都从头来，关掉时留着样子慢慢淡出
+  // 每次打开都从头来，上一次还没存完的也不管了。关掉时留着样子慢慢淡出
   const [round, setRound] = useState({ open, count: 0 });
   if (round.open !== open) setRound({ open, count: round.count + (open ? 1 : 0) });
-  const saving = useRef(false);
-  const decide = async (allowed: Value[]) => {
-    if (!open || saving.current) return;
-    saving.current = true;
-    try {
-      await onDecide(allowed);
-    } finally {
-      saving.current = false;
-    }
-  };
   return (
     <section
       ref={box}
@@ -81,10 +70,10 @@ export function CookieConsent<Value extends string>({
         <Panel
           key={round.count}
           {...rest}
+          open={open}
           titleId={titleId}
           view={view}
           late={round.count > 0}
-          decide={decide}
         />
       </div>
     </section>
@@ -114,39 +103,68 @@ function useBottomSpace(box: RefObject<HTMLElement | null>, open: boolean) {
 }
 
 function Panel<Value extends string>({
+  open,
   options,
+  onDecide,
   value = [],
   view,
   description = "用来记住你的设置和统计访问情况。你可以只保留必要的部分。",
   necessary = "登录和安全需要，不能关闭",
   titleId,
   late,
-  decide,
-}: Omit<CookieConsentProps<Value>, "open" | "onDecide"> & {
+}: CookieConsentProps<Value> & {
   titleId: string;
   /** 不是一开始就在页面上的，是后来打开的 */
   late: boolean;
-  decide: (allowed: Value[]) => void;
 }) {
   const title = useRef<HTMLHeadingElement>(null);
   // 页面一打开就在的不抢焦点，访客自己打开的才移进来
-  const [{ detail, grab }, setView] = useState({ detail: view === "detail", grab: late });
+  const [shown, setShown] = useState({ detail: view === "detail", grab: late });
+  // 简要还开着，访客就点了页脚的“Cookie 设置”。关掉以后再改的不管，正在淡出
+  const [asked, setAsked] = useState(view);
+  if (open && asked !== view) {
+    setAsked(view);
+    setShown({ detail: view === "detail", grab: true });
+  }
   const [chosen, setChosen] = useState<readonly Value[]>(value);
   useLayoutEffect(() => {
-    if (detail && grab) title.current?.focus({ preventScroll: true });
-  }, [detail, grab]);
+    if (shown.detail && shown.grab) title.current?.focus({ preventScroll: true });
+  }, [shown]);
+
+  const [saving, setSaving] = useState<"none" | "all" | "chosen">();
+  const decide = async (which: typeof saving, allowed: Value[]) => {
+    if (!open || saving) return;
+    const result = onDecide(allowed);
+    if (!(result instanceof Promise)) return;
+    setSaving(which);
+    try {
+      await result;
+    } finally {
+      setSaving(undefined);
+    }
+  };
+  // 先关掉再慢慢存的，淡出时不变样子
+  const button = (which: typeof saving) => ({
+    loading: open && saving === which,
+    disabled: open && saving !== undefined && saving !== which,
+  });
 
   const all = options.map((option) => option.value);
   const heading = "text-ui-text-primary wrap-anywhere";
   const card =
     "mx-auto flex max-h-[calc(100dvh-2rem)] flex-col gap-5 overflow-y-auto rounded-ui-3xl bg-ui-bg-raised p-5 shadow-ui-lg in-data-shown:pointer-events-auto";
   const onlyNecessary = (
-    <Button variant="secondary" className="max-ui-tablet:flex-1" onClick={() => decide([])}>
+    <Button
+      variant="secondary"
+      className="max-ui-tablet:flex-1"
+      {...button("none")}
+      onClick={() => decide("none", [])}
+    >
       仅必要
     </Button>
   );
 
-  if (detail)
+  if (shown.detail)
     return (
       <div className={cx(card, "max-w-130 ui-tablet:p-8")}>
         <h2
@@ -177,7 +195,15 @@ function Panel<Value extends string>({
         ))}
         <div className="flex gap-3 *:flex-1">
           {onlyNecessary}
-          <Button onClick={() => decide(all.filter((item) => chosen.includes(item)))}>
+          <Button
+            {...button("chosen")}
+            onClick={() =>
+              decide(
+                "chosen",
+                all.filter((item) => chosen.includes(item)),
+              )
+            }
+          >
             保存选择
           </Button>
         </div>
@@ -187,7 +213,7 @@ function Panel<Value extends string>({
   const more = (className: string) => (
     <button
       type="button"
-      onClick={() => setView({ detail: true, grab: true })}
+      onClick={() => setShown({ detail: true, grab: true })}
       className={cx(
         // 上下各扩 10，触屏上好点
         "relative shrink-0 rounded-ui-xs text-ui-lg text-ui-brand-text underline underline-offset-4 transition-colors duration-ui-fast before:absolute before:-inset-y-2.5 before:inset-x-0 hover:decoration-2 active:bg-ui-bg-pressed",
@@ -216,7 +242,12 @@ function Panel<Value extends string>({
       {more("max-ui-tablet:hidden")}
       <div className="flex shrink-0 gap-3">
         {onlyNecessary}
-        <Button variant="secondary" className="max-ui-tablet:flex-1" onClick={() => decide(all)}>
+        <Button
+          variant="secondary"
+          className="max-ui-tablet:flex-1"
+          {...button("all")}
+          onClick={() => decide("all", all)}
+        >
           全部接受
         </Button>
       </div>
