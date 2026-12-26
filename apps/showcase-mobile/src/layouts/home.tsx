@@ -8,8 +8,8 @@ import { PhotoCard } from "@/components/ui/photo-card";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SkeletonBlock, SkeletonGroup } from "@/components/ui/skeleton";
 import { TopBar } from "@/components/ui/top-bar";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import { BellIcon } from "../sample-icons";
-import { useScrolled } from "../use-scrolled";
 
 export type Banner = { image: ImageSourcePropType; label: string };
 

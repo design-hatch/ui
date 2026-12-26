@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Card } from "@/components/ui/card";
 import { PlusIcon } from "@/components/ui/icons";
 import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "../use-scrolled";
+import { useScrolled } from "@/components/ui/use-scrolled";
 
 export type Album = { image: ImageSourcePropType; title: string; count: number };
 

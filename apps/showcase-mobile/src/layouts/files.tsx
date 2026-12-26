@@ -9,6 +9,7 @@ import { FileTextIcon, ImageIcon, SearchIcon, TrashIcon } from "@/components/ui/
 import { type IconComponent, useColor } from "@/components/ui/lib";
 import { ListItem } from "@/components/ui/list";
 import { TopBar } from "@/components/ui/top-bar";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import {
   BellIcon,
   BookOpenIcon,
@@ -24,7 +25,6 @@ import {
   SheetIcon,
   StarIcon,
 } from "../sample-icons";
-import { useScrolled } from "../use-scrolled";
 
 export type SampleFile = { icon: IconComponent; name: string; time: string };
 

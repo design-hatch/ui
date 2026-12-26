@@ -7,7 +7,7 @@ import { SearchIcon } from "@/components/ui/icons";
 import type { LoadMoreStatus } from "@/components/ui/load-more";
 import { PhotoItem } from "@/components/ui/photo-item";
 import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "../use-scrolled";
+import { useScrolled } from "@/components/ui/use-scrolled";
 
 export type Favorite = {
   image: ImageSourcePropType;

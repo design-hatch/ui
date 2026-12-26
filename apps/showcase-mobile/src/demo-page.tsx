@@ -1,10 +1,10 @@
 import { useRouter } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { TopBar } from "@/components/ui/top-bar";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import { Gallery } from "./gallery";
 import { MoonIcon, SunIcon } from "./sample-icons";
 import { setThemeChoice, useDark } from "./theme";
-import { useScrolled } from "./use-scrolled";
 
 /** 组件示例的页面：一整类，或者单独一个。明暗在这里直接换，边换边看 */
 export function DemoPage({ title, names }: { title: string; names: readonly string[] }) {

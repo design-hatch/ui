@@ -7,7 +7,7 @@ import { ListGroup, ListItem } from "@/components/ui/list";
 import { SearchField } from "@/components/ui/search-field";
 import { SectionHeader } from "@/components/ui/section-header";
 import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "../use-scrolled";
+import { useScrolled } from "@/components/ui/use-scrolled";
 
 export type HelpQuestion = { question: string; answer: string };
 

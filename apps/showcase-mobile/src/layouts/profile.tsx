@@ -11,7 +11,7 @@ import { Stat, StatGroup } from "@/components/ui/stat";
 import { Tabs } from "@/components/ui/tabs";
 import { Text } from "@/components/ui/text";
 import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "../use-scrolled";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import type { Post } from "./home";
 
 type ProfileTab = "updates" | "photos" | "saved";

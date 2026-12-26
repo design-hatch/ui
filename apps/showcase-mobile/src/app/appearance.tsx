@@ -3,9 +3,9 @@ import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { ListGroup, ListItem } from "@/components/ui/list";
 import { TopBar } from "@/components/ui/top-bar";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import { MoonIcon, SmartphoneIcon, SunIcon } from "../sample-icons";
 import { setThemeChoice, type ThemeChoice, themeChoice } from "../theme";
-import { useScrolled } from "../use-scrolled";
 
 const CHOICES = [
   { value: "unspecified", title: "跟随系统", icon: SmartphoneIcon },

@@ -227,6 +227,35 @@ pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOM
    }
    ```
 
+### 导航和状态栏
+
+用 `expo-router` 的项目，还有三个现成的文件，按需要装。组件不依赖它们，用别的导航库就不装前两个，照着写一份：
+
+| 文件              | 用途                                                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `use-leave-guard` | 离开前先问一声，或者正在提交时不让走。点返回、从左边缘右滑、按 Android 返回键都会拦下来，配合 `Dialog` 用          |
+| `status-bar`      | 状态栏的字跟着明暗变；图铺到屏幕最上边的页面放一个 `PictureStatusBar`，换成白字。不要再用 `expo-status-bar` 的组件 |
+| `use-scrolled`    | 内容滚过没有，传给 `TopBar` 的 `scrolled`。不依赖导航库                                                            |
+
+```bash
+npx shadcn@4.24.1 add @ui-mobile/use-leave-guard @ui-mobile/status-bar @ui-mobile/use-scrolled
+```
+
+最外层的导航这样配：
+
+```tsx
+<Stack
+  screenOptions={{
+    headerShown: false,
+    statusBarStyle: useStatusBarStyle(),
+    // iOS 26 起默认在哪里右滑都能返回，会抢走滑块、左滑操作的拖动，只认左边缘
+    fullScreenGestureEnabled: false,
+  }}
+/>
+```
+
+页面怎么接这几个文件，照 `apps/showcase-mobile/src/app/sample/`。
+
 ### 更新
 
 装好的源码归项目所有，可以随便改。更新要加 `--overwrite` 重新安装，它会连依赖的部件一起覆盖：只更新 `dialog`，改过的 `text.tsx`、`button.tsx` 也会还原成原版，没提交过的改动找不回来。所以留一个只放原版的分支，新旧两边由 git 合并。

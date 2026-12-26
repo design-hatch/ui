@@ -9,7 +9,7 @@ import { Link } from "@/components/ui/link";
 import { StatusIcon } from "@/components/ui/status-icon";
 import { Text } from "@/components/ui/text";
 import { LargeTitle, TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "../use-scrolled";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import type { Agreement } from "./onboarding";
 
 // 登录、注册、验证码、找回密码共用的骨架和检查

@@ -142,6 +142,9 @@ importers:
       expo-haptics:
         specifier: ~58.0.8
         version: 58.0.8(expo@58.0.26)
+      expo-router:
+        specifier: ~58.0.30
+        version: 58.0.35(tskqydo3f3tzb3ow3zbfe2miny)
       nativewind:
         specifier: 5.0.0-rc.1
         version: 5.0.0-rc.1(react-native-css@3.1.0-rc.1(@expo/metro-config@58.0.29(expo@58.0.26)(typescript@6.0.3))(lightningcss@1.33.0)(react-native@0.88.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(tailwindcss@4.3.5)

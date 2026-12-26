@@ -13,8 +13,8 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { SkeletonBlock, SkeletonGroup } from "@/components/ui/skeleton";
 import { Tabs } from "@/components/ui/tabs";
 import { TopBar } from "@/components/ui/top-bar";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import { ArrowUpLeftIcon, SearchXIcon } from "../sample-icons";
-import { useScrolled } from "../use-scrolled";
 
 export type SearchResult = {
   image: ImageSourcePropType;

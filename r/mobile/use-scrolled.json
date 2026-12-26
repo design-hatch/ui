@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-scrolled",
+  "type": "registry:ui",
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/use-scrolled.ts",
+      "type": "registry:ui",
+      "content": "import { useState } from \"react\";\nimport type { NativeScrollEvent, NativeSyntheticEvent } from \"react-native\";\n\n/** 内容滚过 after 没有，用来换顶部栏的样子。换掉滚动的内容时调用 reset */\nexport function useScrolled(after = 0) {\n  const [scrolled, setScrolled] = useState(false);\n  return {\n    scrolled,\n    onScroll: ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) =>\n      setScrolled(nativeEvent.contentOffset.y > after),\n    reset: () => setScrolled(false),\n  };\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

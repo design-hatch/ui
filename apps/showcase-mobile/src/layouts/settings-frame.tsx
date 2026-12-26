@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "../use-scrolled";
+import { useScrolled } from "@/components/ui/use-scrolled";
 
 /** 设置类页面共用的骨架：一组一组的列表，点了立即生效，没有“保存” */
 export function SettingsFrame({

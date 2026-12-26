@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
+import { useStatusBarStyle } from "@/components/ui/status-bar";
 import { JoinedProvider } from "../../joined";
-import { useStatusBarStyle } from "../../status-bar";
 
 export const unstable_settings = { anchor: "(tabs)" };
 

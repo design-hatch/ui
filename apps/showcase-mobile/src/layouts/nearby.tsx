@@ -6,7 +6,7 @@ import { PageState } from "@/components/ui/page-state";
 import { PhotoCard } from "@/components/ui/photo-card";
 import { toast } from "@/components/ui/toast";
 import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "../use-scrolled";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import { StateArea } from "./state-area";
 import { RETRY, useRetry } from "./use-retry";
 

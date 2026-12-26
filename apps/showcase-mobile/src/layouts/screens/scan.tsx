@@ -4,9 +4,9 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { QrCodeIcon } from "@/components/ui/icons";
 import { type IconComponent, useColor } from "@/components/ui/lib";
 import type { ScanFrameState } from "@/components/ui/scan-frame";
+import { PictureStatusBar } from "@/components/ui/status-bar";
 import { BarcodeIcon } from "../../sample-icons";
 import { soon } from "../../soon";
-import { PictureStatusBar } from "../../status-bar";
 import type { Screens } from "../names";
 import { ScanForbiddenPage, ScanPage } from "../scan";
 

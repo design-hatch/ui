@@ -1,9 +1,9 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { useLeaveGuard } from "@/components/ui/use-leave-guard";
 import { useJoined } from "../../joined";
 import { ACTIVITY, NEW_FORM, TODAY } from "../../layouts/sample-data";
 import { LeaveReminder, SignUpPage } from "../../layouts/sign-up";
-import { useLeaveGuard } from "../../use-leave-guard";
 
 let failed = false;
 

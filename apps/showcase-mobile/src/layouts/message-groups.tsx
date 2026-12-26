@@ -3,8 +3,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FlatList, type FlatListSection } from "@/components/ui/flat-list";
 import { ListItem } from "@/components/ui/list";
 import { LargeTitle, TopBar } from "@/components/ui/top-bar";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import { SquarePenIcon } from "../sample-icons";
-import { useScrolled } from "../use-scrolled";
 import type { Message } from "./messages";
 
 export const MESSAGE_GROUPS: readonly FlatListSection<Message>[] = [

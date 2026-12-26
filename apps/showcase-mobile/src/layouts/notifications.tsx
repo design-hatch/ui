@@ -6,8 +6,8 @@ import { FlatList } from "@/components/ui/flat-list";
 import { type IconComponent, useColor } from "@/components/ui/lib";
 import { ListItem } from "@/components/ui/list";
 import { TopBar } from "@/components/ui/top-bar";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import { CalendarClockIcon, CheckCheckIcon, HeadsetIcon, ShieldCheckIcon } from "../sample-icons";
-import { useScrolled } from "../use-scrolled";
 
 type Notice = {
   title: string;

@@ -19,6 +19,8 @@ export default {
     "react-native-safe-area-context",
     // 只在 haptics.ts 里用
     "expo-haptics",
+    // 只在 use-leave-guard.ts 和 status-bar.tsx 里用，组件不引用它们，不用这个导航库的项目也能装组件
+    "expo-router",
   ],
   components: {
     button: { title: "按钮 Button", categories: ["基础"] },

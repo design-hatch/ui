@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { WechatLogo } from "@/components/ui/social-logo";
+import { PictureStatusBar } from "@/components/ui/status-bar";
 import { toast } from "@/components/ui/toast";
 import {
   CalendarCheckIcon,
@@ -11,7 +12,6 @@ import {
   UserRoundIcon,
 } from "../../sample-icons";
 import { soon } from "../../soon";
-import { PictureStatusBar } from "../../status-bar";
 import { setThemeChoice, type ThemeChoice, themeChoice } from "../../theme";
 import { AboutPage } from "../about";
 import { AccountSecurityPage } from "../account-security";

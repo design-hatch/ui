@@ -9,6 +9,7 @@ import { PressLayer } from "@/components/ui/press-layer";
 import { Stat, StatGroup } from "@/components/ui/stat";
 import { Text } from "@/components/ui/text";
 import { TopBar } from "@/components/ui/top-bar";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import {
   CalendarCheckIcon,
   CircleQuestionMarkIcon,
@@ -20,7 +21,6 @@ import {
   TicketIcon,
   UsersIcon,
 } from "../sample-icons";
-import { useScrolled } from "../use-scrolled";
 
 const ENTRIES = [
   { label: "我的活动", icon: CalendarCheckIcon },

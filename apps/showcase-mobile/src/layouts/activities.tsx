@@ -10,8 +10,8 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
 import { TopBar } from "@/components/ui/top-bar";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import { MapIcon, SlidersHorizontalIcon } from "../sample-icons";
-import { useScrolled } from "../use-scrolled";
 
 export type Activity = {
   image: ImageSourcePropType;

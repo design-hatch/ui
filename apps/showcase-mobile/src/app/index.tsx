@@ -6,11 +6,11 @@ import { ListGroup, ListItem } from "@/components/ui/list";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TopBar } from "@/components/ui/top-bar";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import { CATEGORIES, componentsIn } from "../gallery";
 import { SCREENS } from "../layouts/catalog";
 import { LAYOUTS } from "../layouts/names";
 import { HouseIcon, PaletteIcon } from "../sample-icons";
-import { useScrolled } from "../use-scrolled";
 
 const ENTRIES = [
   { value: "components", label: "组件" },

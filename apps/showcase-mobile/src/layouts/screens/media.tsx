@@ -9,10 +9,10 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { useStatusBarStyle } from "@/components/ui/status-bar";
 import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "../../use-scrolled";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import { soon } from "../../soon";
-import { useStatusBarStyle } from "../../status-bar";
 import type { Screens } from "../names";
 import type { Rect } from "../photo-stage";
 import { PhotoViewer, type PhotoViewerProps, type ViewerPhoto } from "../photo-viewer";

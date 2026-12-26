@@ -6,8 +6,8 @@ import { FlatList } from "@/components/ui/flat-list";
 import { InboxIcon, SearchIcon, TrashIcon } from "@/components/ui/icons";
 import { ListItem } from "@/components/ui/list";
 import { TopBar } from "@/components/ui/top-bar";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import { CalendarIcon, FolderIcon, HouseIcon, MenuIcon, SettingsIcon } from "../sample-icons";
-import { useScrolled } from "../use-scrolled";
 
 type Update = {
   /** 没有头像的是文件夹，前面放小图 */

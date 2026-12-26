@@ -21,6 +21,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { Tag, type TagTone } from "@/components/ui/tag";
 import { Text } from "@/components/ui/text";
 import { TopBar } from "@/components/ui/top-bar";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import {
   BookmarkIcon,
   CalendarIcon,
@@ -29,7 +30,6 @@ import {
   TicketIcon,
   UsersIcon,
 } from "../sample-icons";
-import { useScrolled } from "../use-scrolled";
 
 const COVER = 320;
 /** 正文盖住封面图下边这么多，露出圆角 */

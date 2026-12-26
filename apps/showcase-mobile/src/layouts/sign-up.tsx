@@ -13,7 +13,7 @@ import { SelectField } from "@/components/ui/select-field";
 import { Steps } from "@/components/ui/steps";
 import { TextField } from "@/components/ui/text-field";
 import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "../use-scrolled";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import type { Activity } from "./activity-detail";
 
 export type SignUpForm = {

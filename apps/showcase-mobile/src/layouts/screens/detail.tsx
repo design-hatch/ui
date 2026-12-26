@@ -1,6 +1,6 @@
 import { useState } from "react";
+import { PictureStatusBar } from "@/components/ui/status-bar";
 import { soon } from "../../soon";
-import { PictureStatusBar } from "../../status-bar";
 import { ActivityDetailPage } from "../activity-detail";
 import { MePage } from "../me";
 import type { Screens } from "../names";

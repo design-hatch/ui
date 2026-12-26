@@ -7,8 +7,8 @@ import { ListItem } from "@/components/ui/list";
 import { PageState } from "@/components/ui/page-state";
 import { SearchField } from "@/components/ui/search-field";
 import { TopBar } from "@/components/ui/top-bar";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import { SearchXIcon } from "../sample-icons";
-import { useScrolled } from "../use-scrolled";
 
 export type City = { name: string; pinyin: string };
 

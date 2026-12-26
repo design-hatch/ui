@@ -10,8 +10,8 @@ import type { LoadMoreStatus } from "@/components/ui/load-more";
 import { SwipeAction, type SwipeActionProps } from "@/components/ui/swipe-action";
 import { Text } from "@/components/ui/text";
 import { TopBar } from "@/components/ui/top-bar";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import { BellIcon, MailOpenIcon } from "../sample-icons";
-import { useScrolled } from "../use-scrolled";
 
 export type Message = {
   /** 头像里的一个字 */

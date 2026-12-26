@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "@/components/ui/toast";
-import { useLeaveGuard } from "../use-leave-guard";
+import { useLeaveGuard } from "@/components/ui/use-leave-guard";
 import { wait } from "./sample-load";
 import { LeaveReminder } from "./sign-up";
 import type { SubmitResult } from "./use-submit";

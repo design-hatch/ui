@@ -22,8 +22,8 @@ import { move, usePresence } from "@/components/ui/motion";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { toast } from "@/components/ui/toast";
 import { TopBar } from "@/components/ui/top-bar";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import { FlagIcon } from "../sample-icons";
-import { useScrolled } from "../use-scrolled";
 import { type Report, ReportSheet } from "./report-sheet";
 
 type Comment = {

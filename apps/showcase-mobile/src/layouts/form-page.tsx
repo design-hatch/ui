@@ -13,7 +13,7 @@ import { Banner } from "@/components/ui/banner";
 import { BottomBar } from "@/components/ui/bottom-bar";
 import { DURATION } from "@/components/ui/motion";
 import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "../use-scrolled";
+import { useScrolled } from "@/components/ui/use-scrolled";
 import { type SubmitResult, type Upload, useSubmit } from "./use-submit";
 
 /** 正在填的那一项，下边离操作栏这么远 */
