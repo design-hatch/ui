@@ -42,6 +42,8 @@ type FieldState = {
   error?: string;
   disabled?: boolean;
   readOnly?: boolean;
+  /** 在凹陷底色上：字深一档才看得清 */
+  sunken?: boolean;
 };
 
 /**
@@ -112,6 +114,7 @@ export function FieldLabel({
   error,
   disabled,
   readOnly,
+  sunken,
 }: FieldState & { label: string; collapsed: boolean; offset?: number }) {
   const progress = useSharedValue(collapsed ? 0 : 1);
   useEffect(() => {
@@ -133,7 +136,7 @@ export function FieldLabel({
       ? "text-ui-error-text"
       : active
         ? "text-ui-brand-text"
-        : readOnly
+        : readOnly || sunken
           ? "text-ui-text-secondary"
           : "text-ui-text-tertiary";
   const text = (size: string, numberOfLines?: number) => (
@@ -163,8 +166,12 @@ export function FieldLabel({
 }
 
 /** 没填时右侧的“必填”“选填” */
-export function FieldRequirement({ children }: { children: string }) {
-  return <Text className="text-ui-xs text-ui-text-tertiary">{children}</Text>;
+export function FieldRequirement({ sunken, children }: { sunken?: boolean; children: string }) {
+  return (
+    <Text className={cx("text-ui-xs", sunken ? "text-ui-text-secondary" : "text-ui-text-tertiary")}>
+      {children}
+    </Text>
+  );
 }
 
 /** 框下面的一行：说明，出错时换成错误文字 */
@@ -246,11 +253,14 @@ export function Field({
               error={error}
               disabled={disabled}
               readOnly={readOnly}
+              sunken={sunken}
             />
           )}
           {children}
         </View>
-        {requirement && collapsed && <FieldRequirement>{requirement}</FieldRequirement>}
+        {requirement && collapsed && (
+          <FieldRequirement sunken={sunken}>{requirement}</FieldRequirement>
+        )}
         {trailing}
         <FieldOutline active={active} error={Boolean(error)} />
       </Pressable>
