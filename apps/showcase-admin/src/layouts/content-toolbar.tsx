@@ -1,0 +1,153 @@
+import { ListFilter, SlidersHorizontal } from "lucide-react";
+import { type ReactNode, type RefObject, useImperativeHandle, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { DateField } from "@/components/ui/date-field";
+import { FilterBuilder, type FilterQuery } from "@/components/ui/filter-builder";
+import { addRule } from "@/components/ui/filter-rules";
+import { MultiSelect } from "@/components/ui/multi-select";
+import { Popover } from "@/components/ui/popover";
+import { SearchField } from "@/components/ui/search-field";
+import { TableToolbar } from "@/components/ui/table-toolbar";
+import { type ContentFields, isBasic } from "./filter-fields";
+import {
+  applyQuery,
+  type ContentFilter,
+  panelCount,
+  pickedOf,
+  type Query,
+  rangeOf,
+  toQuery,
+  withPicked,
+  withRange,
+} from "./content-filter";
+import { ContentFilterBar } from "./content-filter-bar";
+
+export type ContentToolbarProps = {
+  filter: ContentFilter;
+  onChange: (change: (filter: ContentFilter) => ContentFilter) => void;
+  fields: ContentFields;
+  /** 只留搜索和一个“筛选”按钮，条件都在面板里加。卡片用它，右边要放视图切换 */
+  compact?: boolean;
+  /** 打开时就展开着哪一个 */
+  opened?: "status" | "more";
+  /** 点了“保存为视图”。面板里的条件已经应用 */
+  onSaveView: () => void;
+  /** 右边管表格的几个按钮 */
+  actions: ReactNode;
+  /** 指向搜索框 */
+  ref: RefObject<HTMLInputElement | null>;
+};
+
+/** 工具带：搜索、常用筛选、“更多筛选”面板，下面一行是已经生效的条件。几处改的是同一份 */
+export function ContentToolbar({
+  filter,
+  onChange,
+  fields,
+  compact = false,
+  opened,
+  onSaveView,
+  actions,
+  ref,
+}: ContentToolbarProps) {
+  const search = useRef<HTMLInputElement>(null);
+  useImperativeHandle(ref, () => search.current as HTMLInputElement);
+  /** 搜索框里的字，停顿以后才写进 filter。外面换掉了关键词，例如换了视图，就跟着换 */
+  const [typed, setTyped] = useState({ text: filter.keyword, applied: filter.keyword });
+  if (typed.applied !== filter.keyword) setTyped({ text: filter.keyword, applied: filter.keyword });
+
+  const [panel, setPanel] = useState(opened === "more");
+  const [draft, setDraft] = useState<Query>(() => toQuery(filter));
+  const openPanel = () => {
+    const query = toQuery(filter);
+    // 一条都没有时先放一条空的，不用再点一次“添加条件”
+    setDraft(query.rules.length > 0 ? query : { match: "all", rules: addRule(fields.all, []) });
+    setPanel(true);
+  };
+  const apply = (query: FilterQuery) => {
+    onChange((before) => applyQuery(before, query));
+    setPanel(false);
+  };
+
+  const count = compact ? toQuery(filter).rules.length : panelCount(filter, isBasic);
+  const statuses = pickedOf(filter, "status");
+  return (
+    <TableToolbar actions={actions}>
+      <SearchField
+        ref={search}
+        placeholder="搜索名称或编号"
+        value={typed.text}
+        onValueChange={(text) => setTyped({ text, applied: filter.keyword })}
+        onSearch={(keyword) => {
+          setTyped({ text: keyword, applied: keyword });
+          onChange((before) => ({ ...before, keyword }));
+        }}
+        // 平时宽 240，1280 宽的屏上收短一些，免得“更多筛选”掉到第二行
+        className="max-w-60 min-w-40 flex-1"
+      />
+      {!compact && (
+        <>
+          <MultiSelect
+            prefix="状态"
+            searchable
+            options={fields.statuses}
+            value={statuses}
+            onValueChange={(values) => onChange((before) => withPicked(before, "status", values))}
+            defaultOpen={opened === "status"}
+            // 两个都写得下
+            className={statuses.length === 2 ? "w-42" : "w-34"}
+          />
+          <MultiSelect
+            prefix="部门"
+            searchable
+            options={fields.departments}
+            value={pickedOf(filter, "department")}
+            onValueChange={(values) =>
+              onChange((before) => withPicked(before, "department", values))
+            }
+            className={pickedOf(filter, "department").length === 2 ? "w-42" : "w-34"}
+          />
+          <DateField
+            type="range"
+            presets={fields.ranges}
+            value={rangeOf(filter, "updated")}
+            onValueChange={(range) => onChange((before) => withRange(before, "updated", range))}
+            clearable
+            aria-label="更新时间"
+            className="w-63"
+          />
+        </>
+      )}
+      <Popover
+        fit
+        align="start"
+        aria-label="筛选"
+        open={panel}
+        onOpenChange={(open) => (open ? openPanel() : setPanel(false))}
+        trigger={
+          <Button variant="outline" icon={compact ? ListFilter : SlidersHorizontal}>
+            {compact ? "筛选" : "更多筛选"}
+            {count > 0 && ` ${count}`}
+          </Button>
+        }
+      >
+        <FilterBuilder
+          fields={fields.all}
+          value={draft}
+          onValueChange={setDraft}
+          onApply={apply}
+          onSaveView={(query) => {
+            apply(query);
+            onSaveView();
+          }}
+        />
+      </Popover>
+      <ContentFilterBar
+        filter={filter}
+        onChange={onChange}
+        fields={fields}
+        onOpenPanel={openPanel}
+        focusWhenEmpty={search}
+      />
+    </TableToolbar>
+  );
+}
