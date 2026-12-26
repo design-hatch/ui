@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-object-url",
+  "type": "registry:ui",
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/use-object-url.ts",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\n\n/**\n * 刚选的本机图片，还没有网址时先用它显示。网址由这里建，换了文件或从页面上拿掉时由这里释放，\n * 使用方只管把 File 传进来，不用自己调用 URL.createObjectURL\n */\nexport function useObjectUrl(file?: File): string | undefined {\n  const [url, setUrl] = useState<string>();\n  useEffect(() => {\n    if (!file) return;\n    const next = URL.createObjectURL(file);\n    setUrl(next);\n    return () => {\n      URL.revokeObjectURL(next);\n      setUrl(undefined);\n    };\n  }, [file]);\n  return url;\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "drop-zone",
+  "type": "registry:ui",
+  "title": "拖拽上传 DropZone",
+  "categories": [
+    "表单"
+  ],
+  "dependencies": [
+    "lucide-react@^1.96.0"
+  ],
+  "registryDependencies": [
+    "@ui-admin/file-rules",
+    "@ui-admin/form-item-context",
+    "@ui-admin/lib",
+    "@ui-admin/use-file-picker"
+  ],
+  "files": [
+    {
+      "path": "ui/drop-zone.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { CloudUpload } from \"lucide-react\";\nimport { describeRules, type FileRules } from \"@/components/ui/file-rules\";\nimport { useFieldDisabled, useFieldError } from \"@/components/ui/form-item-context\";\nimport { cx } from \"@/components/ui/lib\";\nimport { FileInput, type PickFiles, useFilePicker } from \"@/components/ui/use-file-picker\";\n\nexport type DropZoneProps = FileRules &\n  PickFiles & {\n    /** 一次能不能选几个 */\n    multiple?: boolean;\n    /** 说明，默认按格式和大小写成“支持 xlsx、csv，不超过 20 MB” */\n    description?: string;\n    /** 出错的原因，替换说明，写怎么改。格式、大小不对时组件自己会写，这里传另外查出来的，例如“表头和模板不一致” */\n    error?: string;\n    /** 读屏念的名称。放在表单项里时念表单项的标签 */\n    label?: string;\n    disabled?: boolean;\n    className?: string;\n  };\n\n/**\n * 拖拽上传 DropZone：文件是页面主要内容时用，例如导入。可以拖进来、粘贴，也可以点开选。\n * 它只管选，选好的文件用 UploadFileList 列在下面\n */\nexport function DropZone({\n  accept,\n  maxMB,\n  multiple = false,\n  description = describeRules({ accept, maxMB }),\n  error,\n  label = \"选择文件\",\n  onSelect,\n  onReject,\n  disabled: own,\n  className,\n}: DropZoneProps) {\n  const disabled = useFieldDisabled(own);\n  const picker = useFilePicker({\n    accept,\n    maxMB,\n    multiple,\n    disabled,\n    onSelect,\n    onReject,\n    room: multiple ? undefined : 1,\n    full: \"一次只能选一个文件\",\n  });\n  const problem = picker.problem ?? error;\n  const invalid = useFieldError(problem ? true : undefined);\n  const { over } = picker;\n  return (\n    <div\n      {...picker.zone}\n      className={cx(\n        \"relative flex min-h-40 min-w-0 flex-col items-center justify-center gap-2 rounded-ui-md border-dashed p-4 text-center transition-colors duration-ui-fast has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ui-border-focus\",\n        over ? \"border-2 border-ui-border-selected bg-ui-brand-subtle\" : \"border\",\n        !over &&\n          (disabled\n            ? \"border-ui-border-default bg-ui-bg-disabled text-ui-text-disabled\"\n            : cx(\n                \"bg-ui-bg-surface\",\n                invalid ? \"border-ui-error-solid\" : \"border-ui-border-default\",\n              )),\n        className,\n      )}\n    >\n      <span\n        className={cx(\n          \"flex size-10 items-center justify-center rounded-ui-full\",\n          !disabled && \"bg-ui-brand-muted text-ui-brand-text\",\n        )}\n      >\n        <CloudUpload size={20} />\n      </span>\n      <p className={cx(\"text-ui-md font-medium\", !disabled && \"text-ui-text-primary\")}>\n        {over ? (\n          \"松开后开始上传\"\n        ) : (\n          <>\n            把文件拖到这里，或{\" \"}\n            <span className={cx(!disabled && \"text-ui-brand-text\")}>点击选择</span>\n          </>\n        )}\n      </p>\n      {problem && !over && !disabled ? (\n        <p role=\"alert\" className=\"text-ui-xs text-ui-error-text\">\n          {problem}\n        </p>\n      ) : (\n        description && (\n          <p className={cx(\"text-ui-xs\", !disabled && \"text-ui-text-secondary\")}>{description}</p>\n        )\n      )}\n      <FileInput input={picker.input} label={label} />\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}
