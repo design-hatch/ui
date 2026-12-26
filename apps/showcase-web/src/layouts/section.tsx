@@ -9,6 +9,7 @@ export function Section({
   joined = false,
   gap = "gap-8 ui-tablet:gap-10 ui-desktop:gap-12",
   label,
+  id,
   className,
   children,
 }: {
@@ -17,11 +18,14 @@ export function Section({
   gap?: string;
   /** 区块里没有标题时，写给读屏的名称 */
   label?: string;
+  /** 从别处跳到这一块时用，例如 #more */
+  id?: string;
   className?: string;
   children: ReactNode;
 }) {
   return (
     <section
+      id={id}
       aria-label={label}
       className={cx(
         "pb-12 ui-tablet:pb-16 ui-desktop:pb-20",

@@ -3,19 +3,16 @@ import { Link } from "@/components/ui/link";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Section } from "../section";
 
-/** 常见问题：先展开第一条，让人知道能点开 */
-export function Questions({
-  title,
-  items,
-  contact,
-  joined,
-}: {
+export type QuestionsProps = {
   title: string;
   items: readonly { question: string; answer: string }[];
   /** 没找到答案时去哪里。页面上已经有联系方式的不写 */
   contact?: { label: string; href: string };
   joined?: boolean;
-}) {
+};
+
+/** 常见问题：先展开第一条，让人知道能点开 */
+export function Questions({ title, items, contact, joined }: QuestionsProps) {
   return (
     <Section joined={joined} gap="gap-6 ui-tablet:gap-10">
       <SectionHeading title={title} />

@@ -1,6 +1,7 @@
 import { Calendar, Check, FileText, House, Kanban, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cx } from "@/components/ui/lib";
 import { Tag, type TagTone } from "@/components/ui/tag";
@@ -62,13 +63,13 @@ export function BrowserPreview() {
         <p className="text-ui-md leading-ui-relaxed text-ui-text-secondary">
           先看上周的三件事，再定下周的安排。每件事写清楚谁来做、什么时候完成。
         </p>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-3">
           <p className="text-ui-lg font-semibold">待办</p>
           <Checkbox checked>确认首页的文案</Checkbox>
           <Checkbox checked>把报名名单发给前台</Checkbox>
           <Checkbox checked={false}>周五前约好场地</Checkbox>
         </div>
-        <div className="flex flex-col gap-2 text-ui-md">
+        <div className="flex flex-col gap-3 text-ui-md">
           <p className="text-ui-lg font-semibold">决定</p>
           {["活动改到下周六，报名截止到周四", "海报沿用上一版，只换日期"].map((text) => (
             <p key={text} className="flex items-center gap-2">
@@ -145,7 +146,7 @@ const Scene = ({ title, children }: { title: string; children: ReactNode }) => (
 /** 配图里的场景：一段文字和一条评论 */
 export const EditingScene = () => (
   <Scene title="周年活动方案">
-    <p className="text-ui-md leading-ui-relaxed">
+    <p className="text-ui-md leading-ui-relaxed text-ui-text-secondary">
       活动定在下周六下午，报名截止到周四。海报沿用上一版，只换日期。
     </p>
     <div className="flex flex-col gap-2 rounded-ui-xl bg-ui-brand-subtle p-4 text-ui-sm">
@@ -179,4 +180,48 @@ export const ProgressScene = () => (
       </div>
     ))}
   </Scene>
+);
+
+const TIMES = [
+  { time: "10:00–11:00", note: "3 人有空" },
+  { time: "14:00–15:00", note: "全员有空", best: true },
+  { time: "16:00–17:00", note: "2 人有空" },
+];
+
+/** 配图里的场景：三个时段，全员有空的那个标出来 */
+export const ScheduleScene = () => (
+  <Scene title="12 月 24 日，周四">
+    <div className="flex flex-col gap-2">
+      {TIMES.map(({ time, note, best }) => (
+        <div
+          key={time}
+          className={cx(
+            "flex items-center justify-between gap-3 rounded-ui-lg px-4 py-3",
+            best ? "bg-ui-brand-subtle text-ui-brand-text" : "bg-ui-bg-sunken",
+          )}
+        >
+          <span className={cx("text-ui-md", best ? "font-semibold" : "font-medium")}>{time}</span>
+          <span className={cx("text-ui-sm", !best && "text-ui-text-secondary")}>{note}</span>
+        </div>
+      ))}
+    </div>
+    <Button size="md">发出邀请</Button>
+  </Scene>
+);
+
+/** 压在首屏照片上的两张小卡片：待办和正在编辑的人 */
+export const HeroCards = () => (
+  <>
+    <div className="absolute bottom-0 left-4 flex w-57.5 translate-y-9 flex-col gap-3 rounded-ui-2xl bg-ui-bg-raised p-5 text-left shadow-ui-lg ui-tablet:left-8 ui-tablet:w-65 ui-tablet:-translate-y-8 ui-desktop:-left-10 ui-desktop:-translate-y-0.5">
+      <p className="text-ui-lg font-semibold">今天的待办</p>
+      <Checkbox checked>确认首页的文案</Checkbox>
+      <Checkbox checked>把名单发给前台</Checkbox>
+      <Checkbox checked={false}>约好周四的场地</Checkbox>
+    </div>
+    <div className="absolute top-5 right-5 flex items-center gap-2 rounded-ui-full bg-ui-bg-raised py-2 pr-4 pl-2 text-ui-md font-medium shadow-ui-lg ui-tablet:top-10 ui-desktop:right-10">
+      <Avatar name="林晓" size="sm" />
+      <Avatar name="许然" size="sm" />
+      正在编辑
+    </div>
+  </>
 );

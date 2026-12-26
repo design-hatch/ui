@@ -2,10 +2,7 @@ import { Play } from "lucide-react";
 import { AnnouncementBar } from "@/components/ui/announcement-bar";
 import { DeviceFrame } from "@/components/ui/device-frame";
 import { LogoWall } from "@/components/ui/logo-wall";
-import { SectionHeading } from "@/components/ui/section-heading";
 import type { SiteHeaderProps } from "@/components/ui/site-header";
-import { StatHighlights } from "@/components/ui/stat-highlights";
-import { StepCards } from "@/components/ui/step-cards";
 import {
   BrowserPreview,
   EditingScene,
@@ -19,8 +16,10 @@ import { CallToAction } from "./blocks/call-to-action";
 import { FeatureGrid, FeatureSplit } from "./blocks/features";
 import { HeroCentered } from "./blocks/hero";
 import { Questions } from "./blocks/questions";
+import { Stats } from "./blocks/stats";
+import { Steps } from "./blocks/steps";
 import { Voices } from "./blocks/voices";
-import { Panel, Section } from "./section";
+import { Section } from "./section";
 import { SitePage } from "./site-page";
 
 /** 首页的首屏。手机上换成手机的截图，主标题在逗号处断成两行 */
@@ -104,18 +103,8 @@ export function Home({ header }: { header?: Partial<SiteHeaderProps> }) {
           <ProgressScene />
         </Mockup>
       </FeatureSplit>
-      <Section>
-        <SectionHeading title="三步开始用" description="不需要安装，也不需要培训。" />
-        <Panel className="px-5 pt-6 ui-tablet:p-10 ui-desktop:p-12">
-          <StepCards steps={STEPS} />
-        </Panel>
-      </Section>
-      <Section>
-        <SectionHeading title="团队用起来之后" description="来自 2026 年全年的使用记录。" />
-        <div className="w-full">
-          <StatHighlights items={STATS} />
-        </div>
-      </Section>
+      <Steps title="三步开始用" description="不需要安装，也不需要培训。" steps={STEPS} />
+      <Stats title="团队用起来之后" description="来自 2026 年全年的使用记录。" items={STATS} />
       <Voices title="用过的人怎么说" featured={FEATURED_VOICE} items={VOICES} />
       <Questions
         title="常见问题"
