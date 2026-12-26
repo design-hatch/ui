@@ -17,7 +17,7 @@ export type LoadingProps =
       /** 盖住整个屏幕，等任务结束，中间关不掉 */
       type: "overlay";
       open: boolean;
-      /** 写正在做什么，例如“正在提交…” */
+      /** 写正在做什么，例如“正在提交…”。写不下时先变宽，再变高 */
       label: string;
     };
 
@@ -61,7 +61,7 @@ function Overlay({ open, label }: { open: boolean; label: string }) {
         <AlertDialog.Viewport className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <AlertDialog.Popup
             className={cx(
-              "relative flex size-32 flex-col items-center justify-center gap-3 rounded-ui-3xl bg-ui-bg-raised p-3 shadow-ui-lg outline-none",
+              "relative flex min-h-32 max-w-60 min-w-32 flex-col items-center justify-center gap-3 rounded-ui-3xl bg-ui-bg-raised px-5 py-3 shadow-ui-lg outline-none",
               // 贴着边的一圈淡影
               "before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:shadow-ui-sm before:shadow-(color:--ui-shadow-lg-color)",
               motion,
@@ -70,7 +70,7 @@ function Overlay({ open, label }: { open: boolean; label: string }) {
             <Spinner size={40} />
             <AlertDialog.Title
               render={<p />}
-              className="text-center text-ui-md font-medium text-ui-text-primary"
+              className="text-center text-ui-md font-medium wrap-anywhere text-ui-text-primary"
             >
               {label}
             </AlertDialog.Title>
