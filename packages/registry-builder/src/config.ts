@@ -3,6 +3,8 @@ export type RegistryComponent<Category extends string = string> = {
   title: string;
   /** 在设计稿的组件库里属于哪一页，至少一个；一个文件里的组件分在两页时都写上 */
   categories: readonly [Category, ...Category[]];
+  /** 颜色照平台的官方文件写死，不跟主题走。只给第三方标志用，别的组件写死颜色时检查会报出来 */
+  officialColors?: boolean;
 };
 
 /**

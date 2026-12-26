@@ -32,7 +32,7 @@ for (const registry of registries) {
   });
 
   test(`${name}：不写死颜色`, () => {
-    assert.deepEqual(hardcodedColors(items), []);
+    assert.deepEqual(hardcodedColors(items, config), []);
   });
 
   test(`${name}：文件不以注释开头`, () => {

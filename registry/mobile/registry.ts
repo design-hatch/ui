@@ -25,6 +25,11 @@ export default {
     "icon-button": { title: "图标按钮 IconButton", categories: ["基础"] },
     fab: { title: "悬浮按钮 Fab", categories: ["基础"] },
     "social-login-button": { title: "第三方登录按钮 SocialLoginButton", categories: ["基础"] },
+    "social-logo": {
+      title: "第三方标志 SocialLogo",
+      categories: ["基础"],
+      officialColors: true,
+    },
     link: { title: "链接 Link", categories: ["基础"] },
     "text-field": { title: "文本框 TextField", categories: ["表单"] },
     "text-area": { title: "多行文本 TextArea", categories: ["表单"] },

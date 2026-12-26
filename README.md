@@ -32,6 +32,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 | 图标按钮 IconButton                                 | `icon-button.tsx`            | 完成 |
 | 悬浮按钮 Fab                                        | `fab.tsx`                    | 完成 |
 | 第三方登录按钮 SocialLoginButton                    | `social-login-button.tsx`    | 完成 |
+| 第三方标志 SocialLogo                               | `social-logo.tsx`            | 完成 |
 | 链接 Link                                           | `link.tsx`                   | 完成 |
 | 文本框 TextField                                    | `text-field.tsx`             | 完成 |
 | 多行文本 TextArea                                   | `text-area.tsx`              | 完成 |
@@ -111,7 +112,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 
 已在 iOS 和 Android 模拟器上检查过，iOS 也用真机（iPhone 12 Pro Max）检查过，Android 还没有用真机检查。
 
-设计稿里的“第三方标志 SocialLogo”不做：标志是各平台的品牌素材，由项目按官方文件做好，传给第三方登录按钮；Apple 登录用系统提供的按钮。
+“第三方标志 SocialLogo”只带微信：`WechatLogo` 可以传给第三方登录按钮的 `logo`，也可以传给列表项的 `icon`。设计稿里的 Apple 标志不做：Apple 的素材协议只许用来画界面稿，不许放进软件，见 workspace 的 `foundations/logos/apple/license.rtf`；Apple 登录用系统提供的按钮。其他平台由项目按官方文件做好传进来，几个项目都要用时，先在 workspace 登记官方文件和规则，再加到这里。
 
 选图、选文件、裁图、相机和扫码识别、地图、定位、系统权限都由项目负责，组件只管界面，不带这些原生依赖。
 
@@ -120,7 +121,7 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 ## 约定
 
 - 组件、变体和状态的英文名与设计稿一致。
-- 颜色、圆角、字号、影子只用主题里的类名，不写死数值。类名都带 `ui-` 前缀，例如 `color-brand-solid` 对应 `bg-ui-brand-solid`、`radius-xl` 对应 `rounded-ui-xl`，这样装进已有项目时不会和它的主题重名。间距和字重直接用 Tailwind 自带的，数值相同。
+- 颜色、圆角、字号、影子只用主题里的类名，不写死数值。只有第三方标志例外，颜色照官方文件写死，在 `registry.ts` 里标上 `officialColors`。类名都带 `ui-` 前缀，例如 `color-brand-solid` 对应 `bg-ui-brand-solid`、`radius-xl` 对应 `rounded-ui-xl`，这样装进已有项目时不会和它的主题重名。间距和字重直接用 Tailwind 自带的，数值相同。
 - 不能写类名的地方（SVG、占位文字）用 `useColor("brand-text")` 取色。
 - 字号固定，不跟随系统的字号设置：文字和输入框都从 `text.tsx` 引入，在那里统一关掉缩放。
 - 高度写成最小高度，文字换行时跟着长高。

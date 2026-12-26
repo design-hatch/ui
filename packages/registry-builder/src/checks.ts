@@ -43,9 +43,10 @@ export function unknownThemeNames(items: RegistryItem[], css: string): string[] 
   return unknown;
 }
 
-/** 颜色不能写死 */
-export function hardcodedColors(items: RegistryItem[]): string[] {
+/** 颜色不能写死，登记了 officialColors 的除外 */
+export function hardcodedColors(items: RegistryItem[], config: RegistryConfig): string[] {
   return sources(items)
+    .filter(({ name }) => !config.components[name]?.officialColors)
     .filter(({ content }) => /#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(content))
     .map(({ name }) => name);
 }
