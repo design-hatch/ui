@@ -2,7 +2,12 @@
 
 design-hatch 的组件代码。设计在 [workspace](https://github.com/design-hatch/workspace) 仓库，这里把它写成各端能直接用的源码，不放任何业务内容。
 
-现在只有移动端，设计稿里的组件都写好了，97 屏整页布局也都在展示应用里拼好了，还没在正式项目里用过。
+| 端       | 组件                 | 整页布局           |
+| -------- | -------------------- | ------------------ |
+| 移动端   | 设计稿里的都写好了   | 97 屏都拼好了      |
+| 管理后台 | 103 个里写好了 34 个 | 67 屏里拼好了 4 屏 |
+
+都还没在正式项目里用过。
 
 ## 目录
 
@@ -10,21 +15,26 @@ design-hatch 的组件代码。设计在 [workspace](https://github.com/design-h
 packages/tokens/            设计变量：从 workspace 同步 tokens.json，生成各端主题
 packages/registry-builder/  把组件源码生成安装清单，在本机试装
 registry/mobile/            移动端组件源码，React Native + NativeWind
+registry/admin/             管理后台组件源码，React + Tailwind CSS，行为用 Base UI
 r/                          由源码生成的安装清单，要提交，不手改
-apps/showcase-mobile/       展示应用，对照设计稿用
+apps/showcase-mobile/       移动端的展示应用，对照设计稿用
+apps/showcase-admin/        管理后台的展示应用，在浏览器里看
 test/                       针对整个仓库的检查，例如不留 JS 文件；也放组件里不依赖界面的逻辑的测试
 ```
 
 各目录里面：
 
 - 两个包的结构相同：`src/` 是逻辑，`scripts/` 是命令入口，`test/` 是测试。`packages/tokens` 另有 `design/`（同步来的变量和它取自哪个设计提交）和 `dist/`（生成的主题）。
-- `registry/mobile/ui/` 里的文件都会装进项目，平铺，一个组件一个文件；`registry.ts` 是这个端的清单配置，登记对外的组件（标题和分类）和允许的依赖。分类用设计稿组件库的页面名，不为它另建子目录。
-- 展示应用的代码在 `src/`，有两个入口。“组件”逐个看各种样子，示例在 `src/demos/`，文件和组件同名，只导出一个组件；对外的组件都要有示例，`pnpm check` 会查；目录按 `registry.ts` 的分类和登记的顺序排，新增时不用改别的文件。“页面”照 workspace 的 `mobile-layouts.pen` 拼成整屏，写在 `src/layouts/`，做法见下面的“展示应用里的页面”。`src/app/` 是 `expo-router` 的路由，只管换页和传数据。`plugins/` 是改原生工程的 Expo 配置插件。应用图标是 `assets/icon.png` 和 `assets/icon-foreground.png`（Android 用，透明底），照 workspace 的 `foundations/logos/brand/` 画，商标或品牌色变了要重做。
+- `registry/<端>/ui/` 里的文件都会装进项目，平铺，一个组件一个文件；`registry.ts` 是这个端的清单配置，登记对外的组件（标题和分类）和允许的依赖。分类用设计稿组件库的页面名，不为它另建子目录。
+- 移动端展示应用的代码在 `src/`，有两个入口。“组件”逐个看各种样子，示例在 `src/demos/`，文件和组件同名，只导出一个组件；对外的组件都要有示例，`pnpm check` 会查；目录按 `registry.ts` 的分类和登记的顺序排，新增时不用改别的文件。“页面”照 workspace 的 `mobile-layouts.pen` 拼成整屏，写在 `src/layouts/`，做法见下面的“展示应用里的页面”。`src/app/` 是 `expo-router` 的路由，只管换页和传数据。`plugins/` 是改原生工程的 Expo 配置插件。应用图标是 `assets/icon.png` 和 `assets/icon-foreground.png`（Android 用，透明底），照 workspace 的 `foundations/logos/brand/` 画，商标或品牌色变了要重做。
+- 管理后台的展示应用是 Vite + React，分法和移动端相同：`src/demos/` 放示例，`src/layouts/` 放页面，照 workspace 的 `admin-layouts.pen` 拼；`src/samples/` 是示例数据。外壳用的就是这里的侧边菜单和顶部栏。
 - 类型检查的选项写在根目录：`tsconfig.base.json` 是各处共用的，`tsconfig.node.json` 给由 Node 直接运行的脚本和测试用，各目录自己的 `tsconfig.json` 继承其中一份。
 
-其他端按 `registry/<端>/` 增加，样式定稿以后再写：建好 `ui/` 和 `registry.ts`，`pnpm build` 会生成 `r/<端>/`，展示应用放在 `apps/showcase-<端>/`。各端组件各自实现，互相不引用，不为了统一牺牲操作习惯。
+网站和桌面端按 `registry/<端>/` 增加，样式定稿以后再写：建好 `ui/` 和 `registry.ts`，`pnpm build` 会生成 `r/<端>/`，展示应用放在 `apps/showcase-<端>/`。各端组件各自实现，互相不引用，不为了统一牺牲操作习惯。
 
 ## 组件进度
+
+### 移动端
 
 | 组件                                                | 文件                         | 状态 |
 | --------------------------------------------------- | ---------------------------- | ---- |
@@ -126,6 +136,52 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 
 Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写的是 `GESTURE_THRESHOLD_ACTIVATE`，`expo-haptics` 没有这一种，用了相近的 `GESTURE_START`。
 
+### 管理后台
+
+先做了拼 4 屏样板要用的这些，其余按设计稿组件库的分类接着做：
+
+| 分类 | 组件                                       | 文件                  |
+| ---- | ------------------------------------------ | --------------------- |
+| 基础 | 按钮 Button                                | `button.tsx`          |
+| 基础 | 图标按钮 IconButton                        | `icon-button.tsx`     |
+| 基础 | 分割线 Divider                             | `divider.tsx`         |
+| 基础 | 快捷键 Kbd                                 | `kbd.tsx`             |
+| 基础 | 品牌标志 BrandLogo                         | `brand-logo.tsx`      |
+| 表单 | 文本框 TextField                           | `text-field.tsx`      |
+| 表单 | 表单项 FormItem                            | `form-item.tsx`       |
+| 表单 | 多行文本 TextArea                          | `text-area.tsx`       |
+| 表单 | 搜索框 SearchField                         | `search-field.tsx`    |
+| 表单 | 复选 Checkbox                              | `checkbox.tsx`        |
+| 表单 | 开关 Switch                                | `switch.tsx`          |
+| 表单 | 下拉选择 SelectField、选择面板 SelectPanel | `select-field.tsx`    |
+| 导航 | 组织切换 OrgSwitcher                       | `org-switcher.tsx`    |
+| 导航 | 侧边菜单 SideMenu                          | `side-menu.tsx`       |
+| 导航 | 面包屑 Breadcrumb                          | `breadcrumb.tsx`      |
+| 导航 | 顶部栏 TopBar                              | `top-bar.tsx`         |
+| 导航 | 分页 Pagination                            | `pagination.tsx`      |
+| 导航 | 下拉菜单 DropdownMenu                      | `dropdown-menu.tsx`   |
+| 导航 | 页头 PageHeader                            | `page-header.tsx`     |
+| 表格 | 表格 Table                                 | `table.tsx`           |
+| 表格 | 单元格 NameCell、PersonCell 等             | `table-cells.tsx`     |
+| 表格 | 表格工具栏 TableToolbar                    | `table-toolbar.tsx`   |
+| 表格 | 批量操作栏 BulkActionBar                   | `bulk-action-bar.tsx` |
+| 展示 | 头像 Avatar                                | `avatar.tsx`          |
+| 展示 | 标签 Tag                                   | `tag.tsx`             |
+| 展示 | 徽标 Badge                                 | `badge.tsx`           |
+| 展示 | 状态点 StatusDot                           | `status-dot.tsx`      |
+| 反馈 | 轻提示 Toast                               | `toast.tsx`           |
+| 反馈 | 对话框 Dialog                              | `dialog.tsx`          |
+| 反馈 | 二次确认 ConfirmDialog                     | `confirm-dialog.tsx`  |
+| 反馈 | 文字提示 Tooltip                           | `tooltip.tsx`         |
+| 反馈 | 加载图标 Spinner                           | `spinner.tsx`         |
+| 反馈 | 状态图标 StatusIcon                        | `status-icon.tsx`     |
+| 反馈 | 空状态 EmptyState                          | `empty-state.tsx`     |
+
+- 只在 Chrome 里检查过，看过浅色、深色和键盘操作，还没用读屏软件试过。
+- 表格只管怎么显示：排序、筛选、分页由页面或接口做，把这一页的数据传进来。固定列、展开行、树形、行内编辑和汇总行还没做。
+- 下拉选择的搜索用的是 Base UI 的 `Select.FilterProvider`，它还是预览版，升级 Base UI 后先试一遍。
+- 登录标志、品牌商标的规则和移动端相同。
+
 ## 展示应用里的页面
 
 组件示例用来看一个组件的各种样子，页面用来看它们拼在一起对不对，两边都留着。
@@ -140,6 +196,8 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 - 示例内容照抄设计稿，“今天”固定是 2026 年 12 月 23 日。只有日历上的小圆点跟着真实日期走。
 - 照片从 workspace 的 `platforms/mobile/assets/photos/` 复制到 `assets/photos/`，用到哪张复制哪张。
 - 拼页面时发现组件不够用，先看设计怎么写，再改组件，不在页面里另做一套。
+
+上面说的是移动端。管理后台也按 `<布局>_<状态>` 起名，`names.ts` 列出全部 67 个，在 `screens/` 里登记，地址是 `/layout/框架_侧边导航` 这样；页面同样不引用路由，链接由外面传进来的 `renderLink` 生成。
 
 ## 约定
 
@@ -168,12 +226,23 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 - 列表条目用 `row-actions.tsx` 的 `useRowActions` 接住左滑、长按的操作，读屏才用得到。
 - 脚本和配置都用 TypeScript，由 Node 直接运行，不加 JS 文件，`pnpm check` 会拦住。Node 只是把类型去掉，所以不用 `enum` 这类要编译的写法。`postcss.config.json` 是例外：Expo 不认 TS 写的 PostCSS 配置，内容又只是数据，所以写成 JSON。
 
+管理后台另外这些：
+
+- 焦点、键盘和浮层的行为用 Base UI，不自己写。动效和键盘操作的规则见 workspace 的 `platforms/admin/README.md`。
+- 浮层出现和离开的动效用 `transitions.ts` 里的几种，不另写时长和缓动。移动和放大写在 `motion-safe:` 里，打开“减弱动态效果”时只剩淡入淡出。
+- 悬停和按下用 `lib.ts` 的 `layer`、`layerHover` 叠一层；键盘焦点用 `focusOuter`、`focusInner`。
+- 会跳转的地方用 `nav-link.tsx` 的 `NavLink`，不写 `<a>`，也不引用路由库。
+- 按钮点完会消失或换位置时，要写明焦点去哪里，不然键盘用户会回到页面开头。例子见 `side-menu.tsx`、`confirm-dialog.tsx` 的 `focusAfterConfirm`。
+- 只在悬停时出现的操作，键盘停到那里时也要出现；触屏没有悬停，要一直露着。
+- 组件能用的依赖登记在 `registry/admin/registry.ts`：`dependencies` 会跟着组件装进项目，`peers` 由项目自己装。
+
 ## 常用命令
 
 ```bash
 pnpm sync:tokens   # 从同级的 workspace 仓库取最新变量，记下设计提交
 pnpm build         # 生成主题和安装清单
 pnpm check         # 格式、生成结果是否最新、类型、测试
+pnpm --filter @ui/showcase-admin dev   # 管理后台的展示应用，打开 http://localhost:5180
 pnpm --filter @ui/showcase-mobile ios
 pnpm --filter @ui/showcase-mobile ios --device Jarvis --configuration Release --no-bundler   # 装到 iPhone 真机
 pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOME 和 ANDROID_HOME
@@ -185,6 +254,8 @@ ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a pnpm --filter @ui/showcase
 改了变量以后：在 workspace 里导出 `tokens.json` 并提交，再到这里依次运行 `sync:tokens` 和 `build`。展示应用不会自动更新主题，要用 `expo start --clear` 重启。
 
 ## 装进项目
+
+### 移动端
 
 1. 项目里要有 NativeWind 5 和 `react-native-svg`。`react-native` 要 0.88.2 或更新：0.88.1 在 Android 15 以上，刚好放满的文字会少掉最后一个字。带动画、手势的组件还要用到 `react-native-reanimated`、`react-native-worklets`、`react-native-gesture-handler`、`react-native-safe-area-context` 和 `expo-haptics`；应用最外层套上 `GestureHandlerRootView` 和 `SafeAreaProvider`，用轻提示的话，在它们里面的最后放一个 `<Toaster />`。再在项目根目录建 `components.json`，已经有的只加 `registries`。不要运行 `shadcn init`，它不认 NativeWind 分开写的 `@import`，会报错：
 
@@ -252,7 +323,7 @@ ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a pnpm --filter @ui/showcase
    }
    ```
 
-### 导航和状态栏
+#### 导航和状态栏
 
 用 `expo-router` 的项目，还有三个现成的文件，按需要装。组件不依赖它们，用别的导航库就不装前两个，照着写一份：
 
@@ -281,7 +352,58 @@ npx shadcn@4.24.1 add @ui-mobile/use-leave-guard @ui-mobile/status-bar @ui-mobil
 
 页面怎么接这几个文件，照 `apps/showcase-mobile/src/app/sample/`。
 
+### 管理后台
+
+1. 项目里要有 React 19 和 Tailwind CSS 4。在根目录建 `components.json`，已经有的只加 `registries`：
+
+   ```json
+   {
+     "style": "new-york",
+     "rsc": false,
+     "tsx": true,
+     "tailwind": { "config": "", "css": "src/global.css", "baseColor": "neutral" },
+     "aliases": { "components": "@/components", "utils": "@/lib/utils" },
+     "registries": {
+       "@ui-admin": {
+         "url": "https://raw.githubusercontent.com/design-hatch/ui/main/r/admin/{name}.json"
+       }
+     }
+   }
+   ```
+
+   `css` 换成项目自己的全局 CSS。`@/` 要在 `tsconfig.json` 的 `paths` 和打包工具里都有对应。
+
+2. 安装，依赖的部件和包会自动带上：
+
+   ```bash
+   npx shadcn@4.24.1 add @ui-admin/theme @ui-admin/button
+   ```
+
+3. 在全局 CSS 里引入主题，写上默认的字和底色：
+
+   ```css
+   @import "tailwindcss";
+   @import "./ui-theme.css";
+
+   @layer base {
+     html {
+       font-family: var(--font-ui-sans);
+       color: var(--color-ui-text-primary);
+       background-color: var(--color-ui-bg-page);
+     }
+   }
+   ```
+
+   主题里的字体是 Noto Sans SC、Manrope 和 JetBrains Mono，要由项目加载，例如装 `@fontsource/noto-sans-sc`；不加载就用系统字体。
+
+4. 应用最外层套上 `TooltipProvider`，用轻提示的话，再放一个 `<Toaster />`。
+5. 深色：给 `<html>` 加上 `dark` 类，要不要跟随系统由项目决定，写法见展示应用的 `src/theme.ts`。
+6. 侧边菜单、顶部栏、面包屑里的链接默认是普通的 `<a>`。用路由库的，传 `renderLink={(href) => <Link to={href} />}`，就不会整页刷新。
+7. 换肤和移动端相同，覆盖 `--ui-palette-brand-50` 到 `--ui-palette-brand-950`，写在主题之后。
+
 ### 更新
+
+下面以移动端为例，管理后台把 `@ui-mobile` 换成 `@ui-admin`。
 
 装好的源码归项目所有，可以随便改。更新要加 `--overwrite` 重新安装，它会连依赖的部件一起覆盖：只更新 `dialog`，改过的 `text.tsx`、`button.tsx` 也会还原成原版，没提交过的改动找不回来。所以留一个只放原版的分支，新旧两边由 git 合并。
 
@@ -310,7 +432,7 @@ npx shadcn@4.24.1 add @ui-mobile/theme $(ls src/components/ui | sed -E 's|^(.*)\
 
 ### 试装没推送的改动
 
-在本仓库运行 `pnpm serve:registry`，把项目里的清单地址临时换成 `http://localhost:4873/r/mobile/{name}.json`。
+在本仓库运行 `pnpm serve:registry`，把项目里的清单地址临时换成 `http://localhost:4873/r/mobile/{name}.json`，管理后台是 `r/admin/`。
 
 ## 许可
 
