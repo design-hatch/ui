@@ -118,3 +118,7 @@ export const toastMotion = cx(
   closed,
   "motion-safe:data-starting-style:translate-y-(--ui-toast-from) motion-safe:data-ending-style:translate-y-(--ui-toast-from)",
 );
+
+/** 轮播的圆点：翻到哪一张，哪个就变长、换成品牌色，和画面滑过去一样长 */
+export const dotMotion =
+  "transition-[width,background-color] duration-ui-slow ease-ui-standard motion-reduce:transition-none";
