@@ -46,7 +46,7 @@ export function TextArea({
 }: TextAreaProps) {
   const ref = useRef<ComponentRef<typeof TextInput>>(null);
   const [focused, setFocused] = useState(false);
-  const state = { active: focused, error, disabled };
+  const state = { active: focused, error, disabled, sunken };
   const collapsed = isCollapsed({ ...state, empty: value === "", placeholder });
   const placeholderColor = useColor(disabled ? "text-disabled" : "text-tertiary");
   const caretColor = useColor("border-focus");
@@ -69,7 +69,7 @@ export function TextArea({
           {requirement && collapsed && (
             // 和 24 高的大字标签上下居中
             <View className="absolute right-0 h-6 justify-center">
-              <FieldRequirement>{requirement}</FieldRequirement>
+              <FieldRequirement sunken={sunken}>{requirement}</FieldRequirement>
             </View>
           )}
         </View>
@@ -113,7 +113,9 @@ export function TextArea({
                 ? "text-ui-text-disabled"
                 : error
                   ? "text-ui-error-text"
-                  : "text-ui-text-tertiary",
+                  : sunken
+                    ? "text-ui-text-secondary"
+                    : "text-ui-text-tertiary",
             )}
           >
             {value.length}/{maxLength}

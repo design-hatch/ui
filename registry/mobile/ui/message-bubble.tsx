@@ -56,6 +56,8 @@ type OtherMessage = MessageBase & {
   side: "other";
   name: string;
   avatar?: ImageSourcePropType;
+  /** 没有头像图片时显示的一个字，默认取自名称。不是人名时才传，例如“智能助手”传“助” */
+  initial?: string;
   /** 同一个人接着发的第二条起打开：不重复头像和名称。中间隔了自己的消息、时间或系统提示，就算新的一组 */
   grouped?: boolean;
 } & (MessageContent | { type: "typing" });
@@ -97,7 +99,7 @@ export function MessageBubble(props: MessageBubbleProps) {
         {props.grouped ? (
           <View className="w-10" />
         ) : (
-          <Avatar name={props.name} image={props.avatar} />
+          <Avatar name={props.initial ?? props.name} image={props.avatar} />
         )}
         <View className="shrink items-start gap-1">
           {!props.grouped && (

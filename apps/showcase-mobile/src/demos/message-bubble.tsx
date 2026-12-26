@@ -94,6 +94,7 @@ export function MessageBubbleDemo() {
           />
         </View>
         <MessageBubble side="other" name="小林" avatar={SAMPLE_IMAGE} type="typing" />
+        <MessageBubble side="other" name="智能助手" initial="助" text="头像里的字可以指定" />
       </Group>
       <Group label="自己：已发送、已读、发送中">
         <MessageBubble side="self" text="我想修改预约时间" menu={MENU} testID="self-sent" />
