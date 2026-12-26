@@ -106,7 +106,8 @@ function reach(base: Size, area: Size, zoom: number) {
 
 /**
  * 全屏看图的手势：左右滑换图，双指或双击放大，放大后拖着看，往下拖关闭，点一下和长按交给外面。
- * 盖在页面最上面，父级要铺满整个屏幕。不放在 Overlay 里：轻提示会被它盖住
+ * 盖在页面最上面，父级要铺满整个屏幕。不放在 Overlay 里：轻提示会被它盖住。
+ * 打开时给下面的页面写 importantForAccessibility="no-hide-descendants"：Android 读屏才不会念到被盖住的
  */
 export function PhotoStage<Photo extends Size & { id: string }>(props: PhotoStageProps<Photo>) {
   const [area, setArea] = useState<Size>();

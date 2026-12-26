@@ -195,7 +195,12 @@ function Canvas({
     <CameraContext value={{ x, y, zoom }}>
       <GestureDetector gesture={gesture}>
         <View collapsable={false} style={StyleSheet.absoluteFill}>
-          <Pressable accessible={false} onPress={onPress} style={StyleSheet.absoluteFill}>
+          <Pressable
+            accessible={false}
+            importantForAccessibility="no"
+            onPress={onPress}
+            style={StyleSheet.absoluteFill}
+          >
             <Animated.View
               pointerEvents="none"
               style={[{ position: "absolute", ...SAMPLE_MAP, transformOrigin: "0 0" }, ground]}

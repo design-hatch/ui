@@ -212,6 +212,8 @@ export function ActivitiesPage({
       </View>
       <View className="flex-1">
         <ScrollView
+          // 展开下拉时，Android 读屏不念被盖住的列表
+          importantForAccessibility={dropped ? "no-hide-descendants" : "auto"}
           onScroll={onScroll}
           contentContainerStyle={{ gap: 12, padding: 16, paddingBottom: insets.bottom + 16 }}
         >

@@ -156,31 +156,38 @@ function Media({
           gestureEnabled: viewing === undefined,
         }}
       />
-      <TopBar title="江边两日" scrolled={scrolled} onBack={onBack} />
-      <ScrollView
-        onScroll={onScroll}
-        contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap", gap: GAP }}
+      {/* 看图时，Android 读屏不念被盖住的这一页 */}
+      <View
+        collapsable={false}
+        importantForAccessibility={viewing ? "no-hide-descendants" : "auto"}
+        className="flex-1"
       >
-        {photos.map((photo, index) => (
-          <Pressable
-            key={photo.id}
-            ref={(tile) => {
-              if (tile) tiles.current.set(photo.id, tile);
-              return () => void tiles.current.delete(photo.id);
-            }}
-            accessibilityRole="imagebutton"
-            accessibilityLabel={photo.title}
-            onPress={async () => {
-              const from = await measure(index);
-              setFirst(false);
-              setViewing({ index, from });
-            }}
-            style={{ width: tileSize, height: tileSize }}
-          >
-            <Image source={photo.image} style={{ width: "100%", height: "100%" }} />
-          </Pressable>
-        ))}
-      </ScrollView>
+        <TopBar title="江边两日" scrolled={scrolled} onBack={onBack} />
+        <ScrollView
+          onScroll={onScroll}
+          contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap", gap: GAP }}
+        >
+          {photos.map((photo, index) => (
+            <Pressable
+              key={photo.id}
+              ref={(tile) => {
+                if (tile) tiles.current.set(photo.id, tile);
+                return () => void tiles.current.delete(photo.id);
+              }}
+              accessibilityRole="imagebutton"
+              accessibilityLabel={photo.title}
+              onPress={async () => {
+                const from = await measure(index);
+                setFirst(false);
+                setViewing({ index, from });
+              }}
+              style={{ width: tileSize, height: tileSize }}
+            >
+              <Image source={photo.image} style={{ width: "100%", height: "100%" }} />
+            </Pressable>
+          ))}
+        </ScrollView>
+      </View>
       {viewing && (
         <PhotoViewer
           photos={photos}

@@ -249,7 +249,7 @@ function Suggestions({
   return (
     <ListGroup divider="inset-icon">
       {words.map((word) => (
-        // 整行念成一句，读屏点不到右边的箭头，放进这一行的操作里
+        // 整行念成一句，读屏不单独停在右边的箭头上，它做的事放进这一行的操作里
         <RowActions
           key={word}
           actions={[{ name: "fill", label: "填进搜索框", onPress: () => onFill(word) }]}
@@ -259,7 +259,12 @@ function Suggestions({
             title={word}
             trailing={
               // 图标是 20，点按区域扩大到 48
-              <Pressable accessible={false} hitSlop={14} onPress={() => onFill(word)}>
+              <Pressable
+                accessible={false}
+                importantForAccessibility="no"
+                hitSlop={14}
+                onPress={() => onFill(word)}
+              >
                 <ArrowUpLeftIcon size={20} color={color} />
               </Pressable>
             }

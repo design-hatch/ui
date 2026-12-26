@@ -32,7 +32,8 @@ export type FilterDropdownProps = {
 /**
  * 下拉筛选 FilterDropdown：从筛选条下沿展开。放在筛选条下面的内容区里、写在内容后面，会自己铺满内容区，所以点得到上面的标签。
  * 展开时由页面把顶部栏和筛选条换成 bg-ui-bg-raised、去掉影子，没选中的标签打开 sunken，和面板连成一块。
- * 筛选条要叠在内容区上面，例如写 z-10
+ * 筛选条要叠在内容区上面，例如写 z-10。
+ * 展开时给下面的内容写 importantForAccessibility="no-hide-descendants"，收起时写 "auto"：Android 读屏才不会念到被盖住的
  */
 export function FilterDropdown({
   visible,
@@ -77,7 +78,7 @@ export function FilterDropdown({
     <View
       // 收起时不再响应，免得点两次
       pointerEvents={visible ? "auto" : "none"}
-      // 下面的列表读屏先不念；筛选条在外面，照样能选
+      // 下面的列表读屏先不念；筛选条在外面，照样能选。只对 iOS 有用，Android 由页面自己藏
       accessibilityViewIsModal
       onAccessibilityEscape={onClose}
       onLayout={(event) => setArea(event.nativeEvent.layout.height)}

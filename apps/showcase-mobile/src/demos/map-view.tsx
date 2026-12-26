@@ -118,6 +118,7 @@ function Page({ picking, onClose }: { picking: boolean; onClose: () => void }) {
             {/* 点空白处取消选择 */}
             <Pressable
               accessible={false}
+              importantForAccessibility="no"
               onPress={() => setPlace(null)}
               className="absolute inset-0"
             />
