@@ -43,7 +43,12 @@ function Approving({ rejecting }: { rejecting?: string }) {
       onShow={(approval) => setTitle(approval?.title)}
       onBack={back}
     />,
-    { current: "workspace", crumbs: [DESK, list, ...(title ? [{ label: title }] : [])] },
+    {
+      current: "workspace",
+      crumbs: [DESK, list, ...(title ? [{ label: title }] : [])],
+      // 手机上名称写在页面里，顶部栏写它属于哪里
+      title: list.label,
+    },
   );
 }
 

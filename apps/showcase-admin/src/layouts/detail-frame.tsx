@@ -1,10 +1,12 @@
 import { type ReactNode, useState } from "react";
 import { cx } from "@/components/ui/lib";
 import { PageHeader } from "@/components/ui/page-header";
+import { BottomBar } from "./bottom-bar";
+import { useScreen } from "./use-screen";
 
 /**
  * 详情页的外框：滚动后页头停在顶部，收成 48 高，只留名称和操作。
- * 手机上页头跟着滚走，主要的操作固定在底部
+ * 手机上页头跟着内容一起滚，返回在外框的顶部栏里，主要的操作固定在底部
  */
 export function DetailFrame({
   title,
@@ -22,7 +24,7 @@ export function DetailFrame({
   meta?: ReactNode;
   /** “更多”，手机上也留在页头里 */
   more?: ReactNode;
-  /** 一到两个按钮，主要的在最右 */
+  /** 一到两个按钮，主要的在最右。大小用 useControlSize()，手机上高一些 */
   actions?: ReactNode;
   onBack: () => void;
   children: ReactNode;
@@ -30,51 +32,53 @@ export function DetailFrame({
   const [scrolled, setScrolled] = useState(false);
   /** 焦点在名称下面那一行里，这时不收，不然看不见停在哪里 */
   const [inMeta, setInMeta] = useState(false);
-  const small = scrolled && !inMeta;
+  const phone = useScreen() === "phone";
+  const small = scrolled && !inMeta && !phone;
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    // 量得到这一块有多高，里面固定在一侧的栏用 cqh 占满
+    <div className="flex min-h-0 flex-1 flex-col [container-type:size]">
       <div
         onScroll={({ currentTarget }) => setScrolled(currentTarget.scrollTop > 24)}
-        className="relative min-h-0 flex-1 overflow-y-auto px-6 pb-6 max-md:pt-5 md:scroll-pt-16"
+        className="relative min-h-0 flex-1 scroll-pt-16 overflow-y-auto px-6 pb-6 max-md:scroll-pt-3 max-md:px-4 max-md:pb-4"
       >
         {/* 占的高度一直是 56，收起时只是把里面裁短，下面的内容不会跳 */}
-        <div className="pointer-events-none top-2 z-20 -mx-6 md:sticky md:mt-5 md:h-14">
+        <div className="pointer-events-none sticky top-2 z-20 -mx-6 mt-5 h-14 max-md:static max-md:mx-0 max-md:mt-2.75 max-md:h-auto">
           <div
             className={cx(
-              "pointer-events-auto inset-x-0 -top-2 bg-ui-bg-surface px-6 md:absolute md:overflow-clip md:pt-2",
-              small ? "md:h-12 md:border-b md:border-ui-border-default" : "md:h-16",
+              "pointer-events-auto bg-ui-bg-surface md:absolute md:inset-x-0 md:-top-2 md:overflow-clip md:px-6 md:pt-2",
+              small ? "h-12 border-b border-ui-border-default" : "md:h-16",
             )}
           >
             <PageHeader
               type="detail"
-              onBack={onBack}
+              onBack={phone ? undefined : onBack}
               title={title}
               status={status}
               meta={
-                <span
-                  onFocus={() => setInMeta(true)}
-                  onBlur={() => setInMeta(false)}
-                  className="contents"
-                >
-                  {meta}
-                </span>
+                phone ? (
+                  meta
+                ) : (
+                  <span
+                    onFocus={() => setInMeta(true)}
+                    onBlur={() => setInMeta(false)}
+                    className="contents"
+                  >
+                    {meta}
+                  </span>
+                )
               }
               actions={
                 <>
                   {more}
-                  {actions && <div className="flex gap-2 max-md:hidden">{actions}</div>}
+                  {!phone && actions}
                 </>
               }
             />
           </div>
         </div>
-        <div className="mt-4 flex flex-col gap-4">{children}</div>
+        <div className="mt-4 flex flex-col gap-4 max-md:mt-3 max-md:gap-3">{children}</div>
       </div>
-      {actions && (
-        <div className="flex shrink-0 gap-3 border-t border-ui-border-default px-4 py-3 *:flex-1 md:hidden">
-          {actions}
-        </div>
-      )}
+      {phone && actions && <BottomBar>{actions}</BottomBar>}
     </div>
   );
 }

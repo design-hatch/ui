@@ -18,6 +18,7 @@ import { DetailFrame } from "./detail-frame";
 import { ExpenseTable, ExpenseTotal } from "./expense-table";
 import { RejectDialog } from "./reject-dialog";
 import { type ApprovalActions, useApprovals } from "./use-approvals";
+import { useControlSize, useScreen } from "./use-screen";
 
 const notYet = () => toast.text("这里还没做");
 
@@ -143,6 +144,8 @@ function Shown({
   onBack: () => void;
 }) {
   const { previous, next, deciding } = list;
+  const phone = useScreen() === "phone";
+  const size = useControlSize();
   const { steps, current, error } = progressOf(item, now);
   const said = item.records.filter(({ comment }) => comment);
   const tag = TAGS[!item.decided ? "waiting" : item.decided.passed ? "passed" : "rejected"];
@@ -167,7 +170,9 @@ function Shown({
       more={
         <DropdownMenu
           align="end"
-          trigger={<IconButton icon={Ellipsis} variant="outline" label="更多操作" />}
+          trigger={
+            <IconButton icon={Ellipsis} variant={phone ? "ghost" : "outline"} label="更多操作" />
+          }
         >
           <MenuItem disabled={!previous} onSelect={() => list.show(previous?.id)}>
             上一条
@@ -183,10 +188,10 @@ function Shown({
       actions={
         !item.decided && (
           <>
-            <Button variant="outline" disabled={deciding} onClick={onReject}>
+            <Button variant="outline" size={size} disabled={deciding} onClick={onReject}>
               拒绝
             </Button>
-            <Button loading={deciding} onClick={onApprove}>
+            <Button size={size} loading={deciding} onClick={onApprove}>
               同意
             </Button>
           </>
@@ -194,10 +199,10 @@ function Shown({
       }
       onBack={onBack}
     >
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,762fr)_minmax(20rem,374fr)]">
-        <div className="flex min-w-0 flex-col gap-4">
+      <div className="grid items-start gap-4 max-md:gap-3 xl:grid-cols-[minmax(0,762fr)_minmax(20rem,374fr)]">
+        <div className="flex min-w-0 flex-col gap-4 max-md:gap-3">
           <Card title="申请内容">
-            <DescriptionList items={fieldsOf(item)} className="max-md:grid-cols-2" />
+            <DescriptionList items={fieldsOf(item)} />
           </Card>
           {item.expenses && (
             <Card title="费用明细">
@@ -207,7 +212,7 @@ function Shown({
           )}
           {item.attachments && <AttachmentsCard detail={{ attachments: item.attachments }} />}
         </div>
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4 max-md:gap-3">
           <Card title="审批进度">
             <Steps
               orientation="vertical"
