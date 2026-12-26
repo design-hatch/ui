@@ -42,7 +42,7 @@ export function DescriptionListDemo() {
           <DescriptionItem label="名称" value="内容文字" />
           <DescriptionItem
             label="名称"
-            value="内容靠右，最多两行；再长就看不到了，要改用上下排。这里故意写得很长，用来看末尾是不是省略号，屏幕宽一些也放不下"
+            value="内容靠右，最多两行；再长就自动改成上下排，内容不会被省略。这里故意写得很长，用来看有没有改过来，屏幕宽一些也放不下"
           />
         </DescriptionList>
       </View>
