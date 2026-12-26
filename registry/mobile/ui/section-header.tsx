@@ -8,7 +8,13 @@ import { Text } from "@/components/ui/text";
 export type SectionHeaderProps = {
   title: string;
   /** 右侧最多一个操作。传 icon 就只显示图标，label 给读屏用；不传是文字加箭头，例如“全部” */
-  action?: { label: string; onPress: () => void; icon?: IconComponent };
+  action?: {
+    label: string;
+    onPress: () => void;
+    icon?: IconComponent;
+    /** 不是打开更多内容的，传 false 去掉箭头，例如“修改” */
+    chevron?: boolean;
+  };
   /** 只用来排布，例如 mx-4 */
   className?: string;
   testID?: string;
@@ -41,7 +47,7 @@ export function SectionHeader({ title, action, className, testID }: SectionHeade
               {/* 文字要和内容的右边对齐，所以按下的底色往两边多出一点 */}
               <PressLayer pressed={pressed} className="-inset-x-2 rounded-ui-full" />
               <Text className="text-ui-md text-ui-text-secondary">{action.label}</Text>
-              <ChevronRightIcon size={16} color={color} />
+              {action.chevron !== false && <ChevronRightIcon size={16} color={color} />}
             </View>
           )}
         </Pressable>

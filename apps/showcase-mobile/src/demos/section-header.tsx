@@ -12,6 +12,10 @@ export function SectionHeaderDemo() {
         action={{ label: "全部", onPress: () => toast.text("点了全部") }}
       />
       <SectionHeader
+        title="文字操作，没有箭头"
+        action={{ label: "修改", onPress: () => toast.text("点了修改"), chevron: false }}
+      />
+      <SectionHeader
         title="带图标操作"
         action={{ icon: CloseIcon, label: "清空", onPress: () => toast.text("点了清空") }}
       />
