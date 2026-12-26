@@ -22,6 +22,7 @@ import {
   ROLE_ACTIONS,
   type RoleModule,
 } from "./role-rules.ts";
+import { useHere } from "./use-here";
 
 const SCOPES = [
   { value: "all", label: "全部" },
@@ -61,6 +62,7 @@ export function RolePermissions({
   const [naming, setNaming] = useState(false);
   const [copying, setCopying] = useState(false);
   const made = useRef(0);
+  const here = useHere();
   /** 刚新建了一个，关掉对话框以后焦点放到它上面 */
   const fresh = useRef(false);
 
@@ -111,6 +113,7 @@ export function RolePermissions({
   };
   const create = async ({ name, description }: NewRole) => {
     const reason = await add({ name, description: description || undefined, permissions: NOTHING });
+    if (reason && !here.current) toast.error(`“${name}”没有新建：${reason}`);
     if (reason) return reason;
     fresh.current = true;
     toast.success(`已新建“${name}”，勾选权限后保存`);

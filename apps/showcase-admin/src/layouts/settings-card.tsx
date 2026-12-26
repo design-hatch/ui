@@ -51,6 +51,14 @@ export function SaveCard<Form extends object>({
   const box = useRef<HTMLFormElement>(null);
   const here = useHere();
   const dirty = JSON.stringify(form.values) !== JSON.stringify(saved);
+  // 保存还没回来就切走又切回来，框里是保存前的。没有改过就跟着换成新的，改过的留着
+  const from = useRef(saved);
+  useEffect(() => {
+    const before = JSON.stringify(from.current);
+    if (before === JSON.stringify(saved)) return;
+    from.current = saved;
+    if (JSON.stringify(form.values) === before) form.reset(saved);
+  });
   // 已经交给接口的，离开也会存好，不用拦
   const unsaved = dirty && !busy;
   useEffect(() => {
@@ -63,7 +71,7 @@ export function SaveCard<Form extends object>({
     if (!dirty && !once) return toast.text("没有要保存的修改");
     if (!form.check()) return;
     const values = once ? form.values : trimmed(form.values);
-    const from = document.activeElement as HTMLElement | null;
+    const focused = document.activeElement as HTMLElement | null;
     setBusy(true);
     setFailure(undefined);
     const reason = await attempt(() => onSave(values));
@@ -78,7 +86,8 @@ export function SaveCard<Form extends object>({
       setFailure(reason);
       if (!reason) form.reset(once ? saved : values);
     });
-    if (document.activeElement === document.body && box.current?.contains(from)) from?.focus();
+    if (document.activeElement === document.body && box.current?.contains(focused))
+      focused?.focus();
     if (!reason) toast.success(doneText);
   };
   const cancel = () => {

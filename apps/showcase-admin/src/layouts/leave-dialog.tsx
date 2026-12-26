@@ -77,11 +77,14 @@ export function useSwitchGuard(
 ): { switchTo: (run: () => void) => void; guard: ReactNode } {
   const [asking, setAsking] = useState(false);
   const [next, setNext] = useState<() => void>();
+  /** 打开时的几句话。放弃以后修改就没有了，对话框淡出时里面的数字不能跟着变 */
+  const [shown, setShown] = useState(words);
   const [left, setLeft] = useState(false);
   return {
     switchTo: (run) => {
       if (!dirty) return run();
       setNext(() => run);
+      setShown(words);
       setAsking(true);
     },
     guard: (
@@ -90,7 +93,7 @@ export function useSwitchGuard(
         description="还有修改没有保存，继续的话会丢失。"
         stay="继续修改"
         leave="不保存"
-        {...words}
+        {...shown}
         open={asking}
         onClose={() => setAsking(false)}
         onLeave={() => {
