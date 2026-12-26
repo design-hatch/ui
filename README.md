@@ -19,7 +19,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 
 - 两个包的结构相同：`src/` 是逻辑，`scripts/` 是命令入口，`test/` 是测试。`packages/tokens` 另有 `design/`（同步来的变量和它取自哪个设计提交）和 `dist/`（生成的主题）。
 - `registry/mobile/ui/` 里的文件都会装进项目，平铺，一个组件一个文件；`registry.ts` 是这个端的清单配置，登记对外的组件（标题和分类）和允许的依赖。分类用设计稿组件库的页面名，不为它另建子目录。
-- 展示应用的代码在 `src/`，每个组件的示例在 `src/demos/`，文件和组件同名，只导出一个组件。对外的组件都要有示例，`pnpm check` 会查。示例按 `registry.ts` 的分类分页、按登记的顺序排列，新增时不用改别的文件。
+- 展示应用的代码在 `src/`，每个组件的示例在 `src/demos/`，文件和组件同名，只导出一个组件。对外的组件都要有示例，`pnpm check` 会查。示例按 `registry.ts` 的分类分页、按登记的顺序排列，新增时不用改别的文件。`plugins/` 是改原生工程的 Expo 配置插件。
 - 类型检查的选项写在根目录：`tsconfig.base.json` 是各处共用的，`tsconfig.node.json` 给由 Node 直接运行的脚本和测试用，各目录自己的 `tsconfig.json` 继承其中一份。
 
 其他端按 `registry/<端>/` 增加，样式定稿以后再写：建好 `ui/` 和 `registry.ts`，`pnpm build` 会生成 `r/<端>/`，展示应用放在 `apps/showcase-<端>/`。各端组件各自实现，互相不引用，不为了统一牺牲操作习惯。
@@ -112,7 +112,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 
 已在 iOS 和 Android 模拟器上检查过，iOS 也用真机（iPhone 12 Pro Max）检查过，Android 还没有用真机检查。
 
-“第三方标志 SocialLogo”只带微信：`WechatLogo` 可以传给第三方登录按钮的 `logo`，也可以传给列表项的 `icon`。设计稿里的 Apple 标志不做：Apple 的素材协议只许用来画界面稿，不许放进软件，见 workspace 的 `foundations/logos/apple/license.rtf`；Apple 登录用系统提供的按钮。其他平台由项目按官方文件做好传进来，几个项目都要用时，先在 workspace 登记官方文件和规则，再加到这里。
+“第三方标志 SocialLogo”只带微信：`WechatLogo` 可以传给第三方登录按钮的 `logo`，也可以传给列表项的 `icon`。设计稿里的 Apple 标志不做：Apple 的素材协议只许用来画界面稿，不许放进软件，见 workspace 的 `foundations/logos/apple/license.rtf`；Apple 登录用系统提供的按钮，Expo 项目用 `expo-apple-authentication`，写法见展示应用的第三方登录按钮示例。其他平台由项目按官方文件做好传进来，几个项目都要用时，先在 workspace 登记官方文件和规则，再加到这里。
 
 选图、选文件、裁图、相机和扫码识别、地图、定位、系统权限都由项目负责，组件只管界面，不带这些原生依赖。
 
@@ -150,7 +150,7 @@ pnpm --filter @ui/showcase-mobile ios --device Jarvis --configuration Release --
 pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOME 和 ANDROID_HOME
 ```
 
-装到真机的命令里，`Jarvis` 是手机的设备名，换成自己的。Release 版把代码打进应用，动画流畅度接近正式应用，用来看动效、手势和震动；它不需要 Metro，所以加 `--no-bundler`，装完就结束。改了代码要重新运行。想边改边看，就去掉后面两个参数，装 Debug 版，手机和电脑要在同一个 Wi-Fi。
+装到真机的命令里，`Jarvis` 是手机的设备名，换成自己的。Release 版把代码打进应用，动画流畅度接近正式应用，用来看动效、手势和震动；它不需要 Metro，所以加 `--no-bundler`，装完就结束。改了代码要重新运行。加了带原生代码的依赖，也要重新运行上面的命令；改了 `app.json` 或 `plugins/`，先在 `apps/showcase-mobile` 里运行 `npx expo prebuild`，它会清空并重新生成 `ios/` 和 `android/`。想边改边看，就去掉后面两个参数，装 Debug 版，手机和电脑要在同一个 Wi-Fi。
 
 改了变量以后：在 workspace 里导出 `tokens.json` 并提交，再到这里依次运行 `sync:tokens` 和 `build`。展示应用不会自动更新主题，要用 `expo start --clear` 重启。
 
