@@ -24,6 +24,7 @@ import { neighbours, NO_FILTER, totalOf } from "./content-filter";
 import type { ContentRecord } from "./content-records";
 import { ContentToolbar } from "./content-toolbar";
 import { EditContentDrawer } from "./edit-content-drawer";
+import { ExportDialog, type ExportDialogProps } from "./export-dialog";
 import { NewCategoryDialog } from "./new-category-dialog";
 import { NewViewDialog } from "./new-view-dialog";
 import { ALL_VIEW, type ContentView, type ListState, useContentList } from "./use-content-list";
@@ -82,6 +83,10 @@ export type ContentListProps = {
     records: (content: Content) => readonly ContentRecord[];
     detail: ContentDetailLink;
   };
+  /** 点了“导入” */
+  onImport?: () => void;
+  /** 点“导出”打开的对话框。opened 是打开时就弹着，total 是不管筛选一共几条 */
+  exports?: Pick<ExportDialogProps, "total" | "onExport"> & { opened?: boolean };
   /** 筛不出来时用插画代替图标 */
   noResultImage?: ReactNode;
   /** 现在的时间，写成 2026-12-23 16:30，不传就是真的现在。“近 30 天”“2 小时前”从它算 */
@@ -106,6 +111,8 @@ export function ContentList({
   switchable = false,
   opened,
   drawer,
+  onImport = notYet,
+  exports,
   noResultImage,
   now = `${today()} ${nowTime()}`,
   me,
@@ -128,6 +135,7 @@ export function ContentList({
   const [confirming, setConfirming] = useState(false);
   const [namingView, setNamingView] = useState(false);
   const [savingView, setSavingView] = useState(false);
+  const [exporting, setExporting] = useState(exports?.opened ?? false);
 
   const table = useRef<HTMLTableElement>(null);
   const cards = useRef<HTMLElement>(null);
@@ -154,6 +162,7 @@ export function ContentList({
     list.reveal(found.indexOf(item));
   };
 
+  const askExport = () => (exports ? setExporting(true) : notYet());
   const clearFilters = () => list.refilter(() => NO_FILTER);
   const askDelete = (targets: readonly Content[]) => {
     setDeleting(targets);
@@ -233,10 +242,10 @@ export function ContentList({
         }
         actions={
           <>
-            <Button variant="outline" onClick={notYet}>
+            <Button variant="outline" onClick={onImport}>
               导入
             </Button>
-            <Button variant="outline" onClick={notYet}>
+            <Button variant="outline" onClick={askExport}>
               导出
             </Button>
             <Button icon={Plus} onClick={() => setCreating(true)}>
@@ -345,7 +354,7 @@ export function ContentList({
             <Button variant="outline" size="sm" onClick={notYet}>
               移动
             </Button>
-            <Button variant="outline" size="sm" onClick={notYet}>
+            <Button variant="outline" size="sm" onClick={askExport}>
               导出
             </Button>
             <Button
@@ -392,6 +401,17 @@ export function ContentList({
         }}
       />
       <NewCategoryDialog open={creating} onOpenChange={setCreating} />
+      {exports && (
+        <ExportDialog
+          open={exporting}
+          onOpenChange={setExporting}
+          selected={selected.size}
+          found={found.length}
+          total={exports.total}
+          shown={columns.filter(({ key }) => !list.hidden.includes(key)).map(({ key }) => key)}
+          onExport={exports.onExport}
+        />
+      )}
       <EditContentDrawer
         content={items.find(({ id }) => id === editing)}
         onClose={() => setEditing(undefined)}

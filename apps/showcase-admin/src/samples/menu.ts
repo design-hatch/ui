@@ -43,9 +43,9 @@ export const MENU: readonly SideMenuGroup[] = [
         label: "成员",
         icon: Users,
         children: [
-          { key: "people", label: "全部成员", href: "/layouts" },
+          { key: "people", label: "全部成员", href: layoutHref("系统_成员") },
           { key: "departments", label: "部门和成员", href: layoutHref("列表_左树右表") },
-          { key: "roles", label: "角色权限", href: "/layouts" },
+          { key: "roles", label: "角色权限", href: layoutHref("系统_角色权限") },
         ],
       },
       { key: "reports", label: "报表", icon: ChartColumn, href: "/layouts" },
@@ -54,8 +54,8 @@ export const MENU: readonly SideMenuGroup[] = [
   {
     label: "系统",
     items: [
-      { key: "settings", label: "设置", icon: Settings, href: "/layouts" },
-      { key: "logs", label: "操作日志", icon: History, href: "/layouts" },
+      { key: "settings", label: "设置", icon: Settings, href: layoutHref("系统_系统设置") },
+      { key: "logs", label: "操作日志", icon: History, href: layoutHref("系统_操作日志") },
     ],
   },
 ];
@@ -66,7 +66,7 @@ export const topMenu = (content: string): readonly TopMenuItem[] => [
   { key: "content", label: "内容", href: content },
   { key: "members", label: "成员", href: layoutHref("列表_左树右表") },
   { key: "reports", label: "报表", href: "/layouts" },
-  { key: "settings", label: "设置", href: "/layouts" },
+  { key: "settings", label: "设置", href: layoutHref("系统_系统设置") },
 ];
 
 /** 混合导航时，侧边只放“内容”下面的二级 */

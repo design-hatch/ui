@@ -1,4 +1,4 @@
-import { Bell, Building2, CircleQuestionMark, LogOut, Sun, User } from "lucide-react";
+import { Building2, CircleQuestionMark, LogOut, Sun, User } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 import { Breadcrumb, type BreadcrumbItem } from "@/components/ui/breadcrumb";
 import { type CommandItem, CommandPalette } from "@/components/ui/command-palette";
@@ -48,6 +48,10 @@ export type AdminFrameProps = {
   defaultCollapsed?: boolean;
   /** 收起或展开了。要记住的话在这里存，下次从 defaultCollapsed 传回来 */
   onCollapsedChange?: (collapsed: boolean) => void;
+  /** 铃铛和点开的消息 */
+  bell: ReactNode;
+  /** 账号菜单里的“个人设置” */
+  onProfile: () => void;
   /** 账号菜单里的“切换组织” */
   onSwitchOrg: () => void;
   onSignOut: () => void;
@@ -70,6 +74,8 @@ export function AdminFrame({
   account,
   defaultCollapsed = false,
   onCollapsedChange,
+  bell,
+  onProfile,
   onSwitchOrg,
   onSignOut,
   renderLink,
@@ -82,7 +88,14 @@ export function AdminFrame({
   const focus = useFocusKeep(frame, () =>
     frame.current?.querySelector<HTMLElement>("nav a[aria-current=page]"),
   );
-  const accountMenu = <AccountMenu {...account} onSwitchOrg={onSwitchOrg} onSignOut={onSignOut} />;
+  const accountMenu = (
+    <AccountMenu
+      {...account}
+      onProfile={onProfile}
+      onSwitchOrg={onSwitchOrg}
+      onSignOut={onSignOut}
+    />
+  );
 
   const side = menu && (
     <div key="side" className={cx("min-h-0", !top && "row-span-2")}>
@@ -129,7 +142,7 @@ export function AdminFrame({
                 tooltip="bottom"
                 onClick={notYet}
               />
-              <IconButton icon={Bell} label="通知" tooltip="bottom" dot onClick={notYet} />
+              {bell}
               <DropdownMenu align="end" width="lg" trigger={<AvatarButton name={account.name} />}>
                 {accountMenu}
               </DropdownMenu>
@@ -213,11 +226,13 @@ const pages = (
 function AccountMenu({
   name,
   email,
+  onProfile,
   onSwitchOrg,
   onSignOut,
 }: {
   name: string;
   email: string;
+  onProfile: () => void;
   onSwitchOrg: () => void;
   onSignOut: () => void;
 }) {
@@ -226,7 +241,7 @@ function AccountMenu({
     <>
       <MenuAccount name={name} email={email} />
       <MenuDivider />
-      <MenuItem icon={User} onSelect={notYet}>
+      <MenuItem icon={User} onSelect={onProfile}>
         个人设置
       </MenuItem>
       <MenuItem icon={Building2} onSelect={onSwitchOrg}>

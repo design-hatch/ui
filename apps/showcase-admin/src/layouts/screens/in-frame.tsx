@@ -3,6 +3,7 @@ import { renderLink } from "../../render-link";
 import { ACCOUNT, ORGS } from "../../samples/account";
 import { MENU } from "../../samples/menu";
 import { AdminFrame, type AdminFrameProps } from "../admin-frame";
+import { MessageBell } from "../message-bell";
 import { currentOrg, rememberOrg } from "./current-org";
 import { useGo } from "./use-go";
 
@@ -33,6 +34,8 @@ function Framed({
         setOrg(id);
       }}
       account={ACCOUNT}
+      bell={<MessageBell />}
+      onProfile={() => go("系统_个人设置")}
       onSwitchOrg={() => go("账号_选择组织")}
       onSignOut={() => go("账号_登录")}
       renderLink={renderLink}
