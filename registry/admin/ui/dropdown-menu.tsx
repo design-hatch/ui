@@ -15,14 +15,15 @@ import { useKeyText } from "@/components/ui/kbd";
 import { cx, type IconComponent } from "@/components/ui/lib";
 
 type Side = "top" | "bottom" | "left" | "right";
+const WIDTHS = { sm: "min-w-45", md: "min-w-50", lg: "min-w-60" } as const;
 
 export type DropdownMenuProps = {
   /** 点它展开：Button、IconButton 或别的按钮 */
   trigger: ReactElement;
   side?: Side;
   align?: "start" | "center" | "end";
-  /** 账号菜单用 lg（240） */
-  width?: "md" | "lg";
+  /** 最窄多少：sm 180，md 200，账号菜单用 lg（240） */
+  width?: keyof typeof WIDTHS;
   /** MenuItem、MenuDivider、MenuSub、MenuAccount、MenuChoices、MenuCheck */
   children: ReactNode;
 };
@@ -64,7 +65,7 @@ function Panel({
           className={cx(
             floatingBox,
             "flex max-h-(--available-height) flex-col gap-0.5 overflow-y-auto p-1",
-            width === "md" ? "min-w-50" : "min-w-60",
+            WIDTHS[width],
           )}
         >
           {children}
@@ -190,13 +191,14 @@ export function MenuChoices<Value extends string>({
 }: {
   title?: string;
   options: readonly { value: Value; label: string; icon?: IconComponent }[];
-  value: Value;
+  /** 哪一项都没选中时是 undefined */
+  value: Value | undefined;
   onValueChange: (value: Value) => void;
 }) {
   return (
     <Menu.RadioGroup
-      value={value}
-      onValueChange={(next: Value) => onValueChange(next)}
+      value={value ?? null}
+      onValueChange={(next: Value | null) => next !== null && onValueChange(next)}
       className="flex flex-col gap-0.5"
     >
       {title && <Menu.GroupLabel className={groupTitle}>{title}</Menu.GroupLabel>}

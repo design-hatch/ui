@@ -1,12 +1,32 @@
+import { Ellipsis } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { HeaderMenu } from "@/components/ui/header-menu";
+import { IconButton } from "@/components/ui/icon-button";
 import { Pagination } from "@/components/ui/pagination";
 import { SelectField } from "@/components/ui/select-field";
 import { StatusDot } from "@/components/ui/status-dot";
-import { Table, type TableColumn, type TableSort } from "@/components/ui/table";
-import { DateCell, NameCell, NumberCell, PersonCell } from "@/components/ui/table-cells";
-import { type Content, CONTENTS, formatAmount, STATUS_TONES } from "../samples/content";
+import { Table, type TableColumn, type TableProps, type TableSort } from "@/components/ui/table";
+import {
+  ActionsCell,
+  DateCell,
+  DetailFields,
+  EditCell,
+  NameCell,
+  NumberCell,
+  PersonCell,
+} from "@/components/ui/table-cells";
+import { TextField } from "@/components/ui/text-field";
+import { toast } from "@/components/ui/toast";
+import {
+  type Content,
+  CONTENTS,
+  type ContentStatus,
+  DEPARTMENTS,
+  formatAmount,
+  STATUS_TONES,
+} from "../samples/content";
 import { Row } from "../row";
 
 const COLUMNS: readonly TableColumn<Content>[] = [
@@ -69,6 +89,10 @@ export function TableDemo() {
         ? a.updated.localeCompare(b.updated) * sign
         : 0,
   );
+  const shown = {
+    loading: state === "loading",
+    empty: state === "ready" || state === "loading" ? undefined : EMPTY[state],
+  };
   return (
     <>
       <Row label="换个样子">
@@ -100,10 +124,331 @@ export function TableDemo() {
         sort={sort}
         onSortChange={setSort}
         selection={{ selected, onChange: setSelected, rowLabel: ({ name }) => name }}
-        loading={state === "loading"}
-        empty={state === "ready" || state === "loading" ? undefined : EMPTY[state]}
+        {...shown}
         footer={<Pagination page={page} onPageChange={setPage} total={1284} pageSize={6} />}
       />
+      <Pinned {...shown} />
+      <Expandable />
+      <Tree />
+      <RowEditing />
+      <Editable />
+    </>
+  );
+}
+
+const title = (text: string) => (
+  <h3 className="pt-4 text-ui-md font-semibold text-ui-text-primary">{text}</h3>
+);
+const rowKey = ({ id }: Content) => id;
+const rowLabel = ({ name }: Content) => name;
+const pick = (...keys: string[]) => COLUMNS.filter(({ key }) => keys.includes(key));
+const text = (key: "id" | "department", name: string, width: number): TableColumn<Content> => ({
+  key,
+  title: name,
+  width,
+  render: (row) => row[key],
+});
+
+/** 固定列和合计：名称、操作固定，中间横向滚动 */
+function Pinned(shown: Pick<TableProps<Content>, "loading" | "empty">) {
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(["A-1025"]));
+  const [sort, setSort] = useState<TableSort>();
+  const rows = CONTENTS.slice(0, 12);
+  const [name, ...rest] = COLUMNS;
+  const columns: readonly TableColumn<Content>[] = [
+    ...(name ? [{ ...name, width: 232, pin: "left" as const, summary: "合计" }] : []),
+    text("id", "编号", 120),
+    ...rest.map((column) => ({
+      ...column,
+      width: (column.width ?? 0) + 60,
+      sortable: column.key !== "note",
+      summary:
+        column.key === "amount" ? (
+          <NumberCell>{formatAmount(rows.reduce((sum, { amount }) => sum + amount, 0))}</NumberCell>
+        ) : undefined,
+      menu: (
+        <HeaderMenu
+          title={column.title}
+          sort={sort?.key === column.key ? sort.direction : undefined}
+          onSortChange={(direction) => setSort({ key: column.key, direction })}
+        />
+      ),
+    })),
+    text("department", "部门", 160),
+    {
+      key: "actions",
+      title: "操作",
+      width: 148,
+      pin: "right",
+      render: () => (
+        <ActionsCell>
+          <Button variant="ghost" size="sm" flush>
+            编辑
+          </Button>
+          <Button variant="ghost" size="sm" flush>
+            停用
+          </Button>
+          <IconButton icon={Ellipsis} label="更多操作" size="sm" />
+        </ActionsCell>
+      ),
+    },
+  ];
+  return (
+    <>
+      {title("固定列、合计")}
+      <Table
+        framed
+        label="固定列的表格"
+        className="h-100"
+        columns={columns}
+        rows={rows}
+        rowKey={rowKey}
+        rowState={({ status }) =>
+          status === "停用" ? "disabled" : status === "待处理" ? "error" : "default"
+        }
+        sort={sort}
+        onSortChange={setSort}
+        selection={{ selected, onChange: setSelected, rowLabel }}
+        {...shown}
+      />
+    </>
+  );
+}
+
+function Expandable() {
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set(["A-1024"]));
+  return (
+    <>
+      {title("展开一行")}
+      <Table
+        framed
+        label="能展开的表格"
+        columns={pick("name", "status", "owner", "amount", "updated")}
+        rows={CONTENTS.slice(0, 4)}
+        rowKey={rowKey}
+        expansion={{
+          expanded,
+          onChange: setExpanded,
+          rowLabel,
+          canExpand: ({ status }) => status !== "待处理",
+          render: ({ id, department, owner }) => (
+            <DetailFields
+              items={[
+                { label: "编号", value: id },
+                { label: "创建人", value: owner },
+                { label: "部门", value: department },
+                { label: "说明", value: "每季度第一周更新" },
+              ]}
+            />
+          ),
+        }}
+      />
+    </>
+  );
+}
+
+type Department = { id: string; name: string; head: string; people: number };
+const TREE: Record<string, readonly Department[]> = {
+  "": [{ id: "root", name: "总部", head: "张三", people: 128 }],
+  root: [
+    { id: "product", name: "产品部", head: "李四", people: 36 },
+    { id: "market", name: "市场部", head: "王五", people: 24 },
+    { id: "branch", name: "分公司（点开才读取）", head: "赵六", people: 68 },
+  ],
+  product: [
+    { id: "design", name: "设计组", head: "孙七", people: 8 },
+    { id: "engineering", name: "研发组", head: "周八", people: 28 },
+  ],
+  branch: [{ id: "south", name: "南方分公司", head: "吴九", people: 40 }],
+};
+
+function Tree() {
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set(["root", "product"]));
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [loaded, setLoaded] = useState(false);
+  const loading = expanded.has("branch") && !loaded;
+  return (
+    <>
+      {title("树形")}
+      <Table
+        framed
+        label="部门"
+        columns={[
+          { key: "name", title: "名称", render: ({ name }) => <NameCell>{name}</NameCell> },
+          { key: "head", title: "负责人", width: 160, render: ({ head }) => head },
+          {
+            key: "people",
+            title: "人数",
+            width: 128,
+            align: "right",
+            render: ({ people }) => <NumberCell>{String(people)}</NumberCell>,
+          },
+        ]}
+        rows={TREE[""] ?? []}
+        rowKey={({ id }) => id}
+        selection={{ selected, onChange: setSelected, rowLabel: ({ name }) => name }}
+        tree={{
+          children: ({ id }) => (id === "branch" && !loaded ? [] : TREE[id]),
+          expanded,
+          onChange: (next) => {
+            setExpanded(next);
+            if (next.has("branch") && !loaded) setTimeout(() => setLoaded(true), 1500);
+          },
+          rowLabel: ({ name }) => name,
+          loading: loading ? new Set(["branch"]) : undefined,
+        }}
+      />
+    </>
+  );
+}
+
+const STATUSES = Object.keys(STATUS_TONES).map((value) => ({
+  value: value as ContentStatus,
+  label: value,
+}));
+
+/** 整行一起改，改完点保存 */
+function RowEditing() {
+  const [rows, setRows] = useState(() => CONTENTS.slice(0, 4));
+  const [draft, setDraft] = useState<Content>();
+  const save = () => {
+    setRows((all) => all.map((row) => (row.id === draft?.id ? draft : row)));
+    setDraft(undefined);
+  };
+  const cancel = () => setDraft(undefined);
+  const edits: Record<string, Pick<TableColumn<Content>, "edit">> = {
+    name: {
+      edit: () =>
+        draft && (
+          <TextField
+            size="sm"
+            aria-label="名称"
+            value={draft.name}
+            onValueChange={(name) => setDraft({ ...draft, name })}
+            onClear={() => setDraft({ ...draft, name: "" })}
+            className="w-full"
+          />
+        ),
+    },
+    status: {
+      edit: () =>
+        draft && (
+          <SelectField
+            size="sm"
+            aria-label="状态"
+            options={STATUSES}
+            value={draft.status}
+            onValueChange={(status) => setDraft({ ...draft, status })}
+            className="w-full"
+          />
+        ),
+    },
+    department: {
+      edit: () =>
+        draft && (
+          <SelectField
+            size="sm"
+            aria-label="部门"
+            options={DEPARTMENTS.map((value) => ({ value, label: value }))}
+            value={draft.department}
+            onValueChange={(department) => setDraft({ ...draft, department })}
+            className="w-full"
+          />
+        ),
+    },
+  };
+  const columns: readonly TableColumn<Content>[] = [
+    ...pick("name", "status"),
+    text("department", "部门", 120),
+    ...pick("updated"),
+    {
+      key: "actions",
+      title: "操作",
+      width: 148,
+      render: (row) => (
+        <Button
+          variant="ghost"
+          size="sm"
+          flush
+          disabled={draft !== undefined}
+          onClick={() => setDraft(row)}
+        >
+          编辑
+        </Button>
+      ),
+      edit: () => (
+        <ActionsCell>
+          <Button variant="ghost" size="sm" flush onClick={save}>
+            保存
+          </Button>
+          <Button variant="ghost" size="sm" flush onClick={cancel}>
+            取消
+          </Button>
+        </ActionsCell>
+      ),
+    },
+  ];
+  return (
+    <>
+      {title("整行编辑")}
+      <Table
+        framed
+        label="能整行编辑的表格"
+        columns={columns.map((column) => ({ ...column, ...edits[column.key] }))}
+        rows={rows}
+        rowKey={rowKey}
+        editing={draft && { key: draft.id, onSave: save, onCancel: cancel }}
+      />
+    </>
+  );
+}
+
+/** 点一格改一格。名称存一秒，金额小于 0 时存不成 */
+function Editable() {
+  const [rows, setRows] = useState(() => CONTENTS.slice(0, 4));
+  const update = (id: string, part: Partial<Content>) =>
+    setRows((all) => all.map((row) => (row.id === id ? { ...row, ...part } : row)));
+  const columns = pick("name", "status", "amount", "updated").map((column): TableColumn<Content> =>
+    column.key === "name"
+      ? {
+          ...column,
+          render: ({ id, name }) => (
+            <EditCell
+              value={name}
+              label={`${name}的名称`}
+              onSave={async (next) => {
+                await new Promise((done) => setTimeout(done, 1000));
+                update(id, { name: next });
+              }}
+            />
+          ),
+        }
+      : column.key === "amount"
+        ? {
+            ...column,
+            render: ({ id, name, amount }) => (
+              <EditCell
+                align="right"
+                inputMode="decimal"
+                value={String(amount)}
+                label={`${name}的金额`}
+                onSave={(next) => {
+                  const value = Number(next);
+                  if (next.trim() !== "" && value >= 0) return update(id, { amount: value });
+                  toast.error("金额要写成不小于 0 的数字");
+                  return false;
+                }}
+              >
+                <NumberCell>{formatAmount(amount)}</NumberCell>
+              </EditCell>
+            ),
+          }
+        : column,
+  );
+  return (
+    <>
+      {title("点一格改一格")}
+      <Table framed label="能直接改的表格" columns={columns} rows={rows} rowKey={rowKey} />
     </>
   );
 }

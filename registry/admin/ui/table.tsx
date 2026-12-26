@@ -1,10 +1,25 @@
 "use client";
 
-import { ArrowDown, ArrowUp, ChevronsUpDown, CircleQuestionMark } from "lucide-react";
-import { type ReactNode, type Ref, useLayoutEffect, useRef } from "react";
+import { Fragment, type ReactNode, type Ref, useId, useLayoutEffect, useRef } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { cx, focusInner, focusOuter } from "@/components/ui/lib";
-import { Tooltip } from "@/components/ui/tooltip";
+import { cx } from "@/components/ui/lib";
+import {
+  bodyCell,
+  BodyRow,
+  CellContent,
+  DetailRow,
+  flattenTree,
+  footCell,
+  headCell,
+  HeaderCell,
+  pinnedFill,
+  type Place,
+  tableLayout,
+  ToggleArrow,
+  TreeCell,
+  type TreeNode,
+} from "@/components/ui/table-parts";
+import { TableScroller } from "@/components/ui/table-scroller";
 
 export type TableColumn<Row> = {
   key: string;
@@ -16,8 +31,18 @@ export type TableColumn<Row> = {
   sortable?: boolean;
   /** 解释这一列是什么，悬停问号时出现 */
   help?: string;
+  /** 正按这一列筛选着，表头上标出来 */
+  filtered?: boolean;
+  /** 表头右边的菜单，放 HeaderMenu */
+  menu?: ReactNode;
+  /** 固定在左侧或右侧，横向滚动时不动。固定的列要写 width */
+  pin?: "left" | "right";
   /** 这一格放什么，用 table-cells 里的 NameCell、PersonCell 等。没有值时返回 null，会写“—” */
   render: (row: Row) => ReactNode;
+  /** 整行在编辑时，这一格换成什么，一般是 sm 的 TextField、SelectField。不写就还是 render 的 */
+  edit?: (row: Row) => ReactNode;
+  /** 合计行里这一格放什么。有一列写了，才有合计行；第一列一般写“合计” */
+  summary?: ReactNode;
 };
 
 export type TableSort = { key: string; direction: "asc" | "desc" };
@@ -40,6 +65,33 @@ export type TableProps<Row> = {
     /** 读屏念的是哪一行，例如行里的名称 */
     rowLabel: (row: Row) => string;
   };
+  /** 每行前面多一个箭头，点开在下面展开详情 */
+  expansion?: {
+    /** 展开的行，值是 rowKey */
+    expanded: ReadonlySet<string>;
+    onChange: (expanded: ReadonlySet<string>) => void;
+    rowLabel: (row: Row) => string;
+    /** 展开以后放什么，字段多时用 DetailFields */
+    render: (row: Row) => ReactNode;
+    /** 有的行没有详情时用，返回 false 就没有箭头 */
+    canExpand?: (row: Row) => boolean;
+  };
+  /** 树形：rows 只传第一级，下级从 children 里取。第一列前面出现箭头，按 → ← 也能展开、收起 */
+  tree?: {
+    /** 没有下级时返回 undefined；有下级但还没取回来时返回空数组 */
+    children: (row: Row) => readonly Row[] | undefined;
+    expanded: ReadonlySet<string>;
+    /** 点开了才去取下级的，在这里取 */
+    onChange: (expanded: ReadonlySet<string>) => void;
+    rowLabel: (row: Row) => string;
+    /** 正在取下级的行 */
+    loading?: ReadonlySet<string>;
+  };
+  /**
+   * 整行编辑：哪一行在编辑，值是 rowKey；没有时不传。这一行里的格子换成列的 edit。
+   * 在输入框里按回车触发 onSave，按 Esc 触发 onCancel。只改一格的用 EditCell
+   */
+  editing?: { key: string; onSave: () => void; onCancel: () => void };
   /** 数据多时用 sm（40），带头像和说明时用 lg（56） */
   density?: "md" | "sm" | "lg";
   /** disabled 变淡、不能勾选；error 是浅红底 */
@@ -60,8 +112,6 @@ export type TableProps<Row> = {
 };
 
 const HEIGHTS = { md: "h-12", sm: "h-10", lg: "h-14" } as const;
-/** 撑满的那一列至少这么宽，再窄就横向滚动 */
-const FLEXIBLE = 200;
 const LOADING_ROWS = 8;
 
 /**
@@ -76,6 +126,9 @@ export function Table<Row>({
   sort,
   onSortChange,
   selection,
+  expansion,
+  tree,
+  editing,
   density = "md",
   rowState,
   scrollKey,
@@ -94,16 +147,24 @@ export function Table<Row>({
   const anchor = useRef<string>(undefined);
   const shift = useRef(false);
   const height = HEIGHTS[density];
-  const selectWidth = framed ? 48 : 56;
-  const minWidth =
-    columns.reduce((sum, { width }) => sum + (width ?? FLEXIBLE), 0) +
-    (selection ? selectWidth : 0);
+  const selectWidth = selection ? (framed ? 48 : 56) : 0;
+  const layout = tableLayout(columns, selectWidth, Boolean(expansion), framed ? 0 : 12);
+  const { ordered } = layout;
+  // 有表头菜单的，随时可能固定第一列，一开始就用同一种滚动，免得到时重建
+  const strip = layout.pinned || columns.some(({ menu }) => menu);
   const edges = framed ? "" : "first:pl-6 last:pr-6";
-  const keys = rows.map(rowKey);
+  const lines: readonly { row: Row; node?: TreeNode }[] = tree
+    ? flattenTree(rows, tree.children, (row) => tree.expanded.has(rowKey(row)))
+    : rows.map((row) => ({ row }));
   /** 禁用的行不参与勾选，全选和连选都跳过 */
-  const selectable = rows.filter((row) => rowState?.(row) !== "disabled").map(rowKey);
+  const selectable = lines
+    .filter(({ row }) => rowState?.(row) !== "disabled")
+    .map(({ row }) => rowKey(row));
   const picked = selection ? selectable.filter((key) => selection.selected.has(key)).length : 0;
+  const colSpan = ordered.length + (selection ? 1 : 0) + (expansion ? 1 : 0);
+  const id = useId();
   const showRows = !empty && !loading;
+  const showSummary = showRows && columns.some(({ summary }) => summary !== undefined);
 
   const pick = (key: string, checked: boolean) => {
     if (!selection) return;
@@ -128,6 +189,12 @@ export function Table<Row>({
     selection.onChange(next);
   };
 
+  const toggle = (set: ReadonlySet<string>, key: string) => {
+    const next = new Set(set);
+    if (!next.delete(key)) next.add(key);
+    return next;
+  };
+
   return (
     <div
       className={cx(
@@ -136,26 +203,42 @@ export function Table<Row>({
         className,
       )}
     >
-      <div ref={scroller} className="flex min-h-0 flex-1 flex-col overflow-auto">
+      <TableScroller
+        ref={scroller}
+        strip={strip}
+        contained={Boolean(expansion)}
+        padding={{
+          scrollPaddingTop: 40,
+          scrollPaddingBottom: showSummary ? 48 : undefined,
+          scrollPaddingLeft: layout.leftWidth || undefined,
+          scrollPaddingRight: layout.rightWidth || undefined,
+        }}
+      >
         <table
           ref={ref}
+          // 树形的行要念出第几级、展开没有，只有 treegrid 里的行能带这些
+          role={tree ? "treegrid" : undefined}
           tabIndex={-1}
           aria-label={label}
           aria-busy={loading || undefined}
-          style={{ minWidth }}
+          style={{ minWidth: layout.minWidth }}
           className="w-full table-fixed border-separate border-spacing-0 text-left text-ui-md text-ui-text-primary outline-none"
         >
           <colgroup>
             {selection && <col style={{ width: selectWidth }} />}
-            {columns.map(({ key, width }) => (
-              <col key={key} style={{ width }} />
+            {expansion && <col style={{ width: layout.expandWidth }} />}
+            {ordered.map(({ key, width }) => (
+              <col key={key} style={{ width: key === layout.stretch ? undefined : width }} />
             ))}
           </colgroup>
           {/* 整个表头一起固定。逐格固定的话，缩放比例不是整数时，格子之间会漏出细缝 */}
           <thead className="sticky top-0 z-10">
             <tr>
               {selection && (
-                <th className={cx(headCell, framed ? "pl-4" : "pl-6")}>
+                <th
+                  style={layout.select.style}
+                  className={cx(headCell, framed ? "pl-4" : "pl-6", layout.select.className)}
+                >
                   <Checkbox
                     aria-label="选择这一页"
                     checked={picked > 0 && picked === selectable.length}
@@ -165,16 +248,25 @@ export function Table<Row>({
                   />
                 </th>
               )}
-              {columns.map((column, index) => (
+              {expansion && (
+                <th
+                  style={layout.expand.style}
+                  className={cx(headCell, layout.expand.className || "relative")}
+                >
+                  <span className="sr-only">详情</span>
+                </th>
+              )}
+              {ordered.map((column, index) => (
                 <HeaderCell
                   key={column.key}
                   column={column}
                   sort={sort?.key === column.key ? sort.direction : undefined}
                   onSortChange={onSortChange}
                   inset={cx(
-                    index === 0 && !selection && !framed && "pl-6",
-                    index === columns.length - 1 && !framed && "pr-6",
+                    index === 0 && !selection && !expansion && !framed && "pl-6",
+                    index === ordered.length - 1 && !framed && "pr-6",
                   )}
+                  place={layout.of(column.key)}
                 />
               ))}
             </tr>
@@ -183,9 +275,24 @@ export function Table<Row>({
             {loading &&
               Array.from({ length: LOADING_ROWS }, (_, index) => (
                 <tr key={index}>
-                  {selection && <td className={cx(bodyCell, height, edges)} />}
-                  {columns.map(({ key, align }) => (
-                    <td key={key} className={cx(bodyCell, height, edges)}>
+                  {selection && (
+                    <td
+                      style={layout.select.style}
+                      className={cx(bodyCell, height, edges, fixed(layout.select))}
+                    />
+                  )}
+                  {expansion && (
+                    <td
+                      style={layout.expand.style}
+                      className={cx(bodyCell, height, edges, fixed(layout.expand))}
+                    />
+                  )}
+                  {ordered.map(({ key, align }) => (
+                    <td
+                      key={key}
+                      style={layout.of(key).style}
+                      className={cx(bodyCell, height, edges, fixed(layout.of(key)))}
+                    >
                       <span
                         className={cx(
                           "block h-3 w-3/5 animate-pulse rounded-ui-sm bg-ui-border-subtle [animation-duration:1.5s] motion-reduce:animate-none",
@@ -197,27 +304,39 @@ export function Table<Row>({
                 </tr>
               ))}
             {showRows &&
-              rows.map((row, index) => {
-                const key = keys[index] ?? "";
+              lines.map(({ row, node }) => {
+                const key = rowKey(row);
                 const state = rowState?.(row) ?? "default";
                 const checked = selection?.selected.has(key) ?? false;
-                return (
-                  <tr
-                    key={key}
+                const edited = editing?.key === key;
+                const open = expansion?.expanded.has(key) ?? false;
+                const look = checked || edited ? "selected" : state === "error" ? "error" : "plain";
+                const detail = expansion && (expansion.canExpand?.(row) ?? true);
+                const line = (
+                  <BodyRow
+                    editing={edited}
+                    onSave={editing?.onSave}
+                    onCancel={editing?.onCancel}
                     aria-selected={selection ? checked : undefined}
+                    aria-level={node?.level}
+                    aria-posinset={node?.position}
+                    aria-setsize={node?.siblings}
+                    aria-expanded={node?.open}
                     className={cx(
                       "group/row transition-colors duration-ui-fast",
                       state === "disabled" && "opacity-50",
-                      checked
-                        ? "bg-ui-bg-selected"
-                        : state === "error"
-                          ? "bg-ui-error-subtle"
-                          : "hover:bg-ui-bg-hover",
+                      ROW[look],
                     )}
                   >
                     {selection && (
                       <td
-                        className={cx(bodyCell, height, framed ? "pl-4" : "pl-6")}
+                        style={layout.select.style}
+                        className={cx(
+                          bodyCell,
+                          height,
+                          framed ? "pl-4" : "pl-6",
+                          fixed(layout.select, look),
+                        )}
                         // Shift 连选时不选中文字
                         onMouseDown={(event) => event.shiftKey && event.preventDefault()}
                         onKeyDownCapture={(event) => {
@@ -236,128 +355,127 @@ export function Table<Row>({
                         />
                       </td>
                     )}
-                    {columns.map((column) => (
-                      <td key={column.key} className={cx(bodyCell, height, edges)}>
-                        <CellContent align={column.align}>{column.render(row)}</CellContent>
+                    {expansion && (
+                      <td
+                        style={layout.expand.style}
+                        className={cx(bodyCell, height, edges, fixed(layout.expand, look))}
+                      >
+                        {detail && (
+                          <ToggleArrow
+                            open={open}
+                            label={`${expansion.rowLabel(row)}的详情`}
+                            aria-controls={open ? `${id}${key}` : undefined}
+                            onToggle={() => expansion.onChange(toggle(expansion.expanded, key))}
+                          />
+                        )}
                       </td>
-                    ))}
-                  </tr>
+                    )}
+                    {ordered.map((column, index) => {
+                      const content = (
+                        <CellContent align={column.align}>
+                          {(edited && column.edit ? column.edit : column.render)(row)}
+                        </CellContent>
+                      );
+                      const place = layout.of(column.key);
+                      return (
+                        <td
+                          key={column.key}
+                          style={place.style}
+                          className={cx(bodyCell, height, edges, fixed(place, look))}
+                        >
+                          {tree && node && index === 0 ? (
+                            <TreeCell
+                              node={node}
+                              label={tree.rowLabel(row)}
+                              loading={tree.loading?.has(key) ?? false}
+                              onToggle={() => tree.onChange(toggle(tree.expanded, key))}
+                            >
+                              {content}
+                            </TreeCell>
+                          ) : (
+                            content
+                          )}
+                        </td>
+                      );
+                    })}
+                  </BodyRow>
+                );
+                return (
+                  <Fragment key={key}>
+                    {line}
+                    {detail && (
+                      <DetailRow
+                        id={`${id}${key}`}
+                        open={open}
+                        colSpan={colSpan}
+                        lead={layout.lead}
+                      >
+                        {() => expansion.render(row)}
+                      </DetailRow>
+                    )}
+                  </Fragment>
                 );
               })}
           </tbody>
+          {showSummary && (
+            <tfoot className="sticky bottom-0 z-10">
+              <tr>
+                {selection && (
+                  <td
+                    style={layout.select.style}
+                    className={cx(footCell, height, layout.select.className)}
+                  />
+                )}
+                {expansion && (
+                  <td
+                    style={layout.expand.style}
+                    className={cx(footCell, height, layout.expand.className)}
+                  />
+                )}
+                {ordered.map(({ key, align, summary }, index) => {
+                  const Cell = index === 0 ? "th" : "td";
+                  return (
+                    <Cell
+                      key={key}
+                      scope={index === 0 ? "row" : undefined}
+                      style={layout.of(key).style}
+                      className={cx(footCell, height, edges, layout.of(key).className)}
+                    >
+                      {/* 没有合计的留空，不写“—” */}
+                      {summary !== undefined && <CellContent align={align}>{summary}</CellContent>}
+                    </Cell>
+                  );
+                })}
+              </tr>
+            </tfoot>
+          )}
         </table>
         {!loading && empty && (
-          <div className="flex min-h-72 flex-1 items-center justify-center">{empty}</div>
+          <div
+            className={cx(
+              "flex min-h-72 flex-1 items-center justify-center",
+              strip && "sticky left-0 w-[100cqw]",
+            )}
+          >
+            {empty}
+          </div>
         )}
-      </div>
+      </TableScroller>
       {footer && <div className="shrink-0 px-4 py-3">{footer}</div>}
     </div>
   );
 }
 
-const headCell =
-  "h-10 border-b border-ui-border-default bg-ui-bg-page p-0 text-ui-sm font-medium text-ui-text-secondary";
-const bodyCell = "border-b border-ui-border-subtle px-3 py-0";
-
-/** 上下居中，超出这一列就省略。没有值时写“—”，不留空 */
-function CellContent({
-  align = "left",
-  children,
-}: {
-  align?: "left" | "right";
-  children: ReactNode;
-}) {
-  const empty = children === null || children === undefined || children === "";
-  return (
-    <div
-      className={cx(
-        "grid grid-cols-[minmax(0,1fr)] items-center *:max-w-full",
-        align === "right" ? "justify-items-end" : "justify-items-start",
-      )}
-    >
-      {empty ? (
-        <span className="text-ui-text-tertiary">—</span>
-      ) : typeof children === "string" ? (
-        <span className="truncate">{children}</span>
-      ) : (
-        children
-      )}
-    </div>
-  );
-}
-
-function HeaderCell<Row>({
-  column: { key, title, align, sortable, help },
-  sort,
-  onSortChange,
-  inset,
-}: {
-  column: TableColumn<Row>;
-  sort?: TableSort["direction"];
-  onSortChange?: (sort: TableSort | undefined) => void;
-  inset: string;
-}) {
-  const box = cx(
-    "flex h-full w-full items-center gap-1 px-3",
-    inset,
-    align === "right" && "justify-end",
-  );
-  const text = <span className="truncate">{title}</span>;
-  if (!sortable || !onSortChange)
-    return (
-      <th scope="col" className={headCell}>
-        <span className={box}>
-          {text}
-          {help && <Help title={title}>{help}</Help>}
-        </span>
-      </th>
-    );
-  const Arrow = sort === "asc" ? ArrowUp : sort === "desc" ? ArrowDown : ChevronsUpDown;
-  const next =
-    sort === undefined
-      ? { key, direction: "asc" as const }
-      : sort === "asc"
-        ? { key, direction: "desc" as const }
-        : undefined;
-  return (
-    <th
-      scope="col"
-      aria-sort={sort === "asc" ? "ascending" : sort === "desc" ? "descending" : "none"}
-      className={headCell}
-    >
-      <button
-        type="button"
-        onClick={() => onSortChange(next)}
-        className={cx(
-          box,
-          focusInner,
-          "group/sort transition-colors duration-ui-fast hover:bg-ui-bg-hover",
-        )}
-      >
-        {text}
-        {help && <Help title={title}>{help}</Help>}
-        <Arrow
-          size={14}
-          className={cx(
-            "shrink-0",
-            sort
-              ? "text-ui-brand-text"
-              : "hidden text-ui-text-tertiary group-hover/sort:block group-focus-visible/sort:block",
-          )}
-        />
-      </button>
-    </th>
-  );
-}
-
-const Help = ({ title, children }: { title: string; children: string }) => (
-  <Tooltip label={children}>
-    <span
-      role="img"
-      aria-label={`${title}的说明：${children}`}
-      className={cx("shrink-0 rounded-ui-full text-ui-text-tertiary", focusOuter)}
-    >
-      <CircleQuestionMark size={14} />
-    </span>
-  </Tooltip>
-);
+const ROW = {
+  plain: "hover:bg-ui-bg-hover",
+  selected: "bg-ui-bg-selected",
+  error: "bg-ui-error-subtle",
+};
+/** 固定的格子盖着下面滚动的内容，要自己再铺一遍整行的颜色 */
+const FIXED = {
+  plain: "group-hover/row:before:bg-ui-bg-hover",
+  selected: "before:bg-ui-bg-selected",
+  error: "before:bg-ui-error-subtle",
+};
+const fixed = (place: Place, look: keyof typeof FIXED = "plain") =>
+  cx(place.className, pinnedFill(place, FIXED[look]));

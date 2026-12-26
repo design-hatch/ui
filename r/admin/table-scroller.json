@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "table-scroller",
+  "type": "registry:ui",
+  "dependencies": [
+    "@base-ui/react@^1.10.0"
+  ],
+  "registryDependencies": [
+    "@ui-admin/lib"
+  ],
+  "files": [
+    {
+      "path": "ui/table-scroller.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { ScrollArea } from \"@base-ui/react/scroll-area\";\nimport type { CSSProperties, ReactNode, Ref } from \"react\";\nimport { cx } from \"@/components/ui/lib\";\n\n/** 表格里滚动的那一块。有固定列时，横向的滚动条单独占一条、一直露着，看得出中间还有内容 */\nexport function TableScroller({\n  strip,\n  contained,\n  padding,\n  children,\n  ref,\n}: {\n  /** 横向的滚动条单独占一条。换这个值会重建里面的表格，焦点和滚动位置都会丢 */\n  strip: boolean;\n  /** 里面有东西要和看得见的这一块一样宽，用 100cqw 量 */\n  contained: boolean;\n  /** 固定的行和列占了多少：用键盘走到的格子，不会藏在它们下面 */\n  padding: CSSProperties;\n  children: ReactNode;\n  ref: Ref<HTMLDivElement>;\n}) {\n  if (!strip)\n    return (\n      <div\n        ref={ref}\n        style={padding}\n        className={cx(\n          \"flex min-h-0 flex-1 flex-col overflow-auto\",\n          contained && \"[container-type:inline-size]\",\n        )}\n      >\n        {children}\n      </div>\n    );\n  return (\n    <ScrollArea.Root className=\"flex min-h-0 flex-1 flex-col\">\n      <ScrollArea.Viewport\n        ref={ref}\n        style={padding}\n        className=\"flex min-h-0 flex-1 flex-col outline-none [container-type:inline-size] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ui-border-focus\"\n      >\n        <ScrollArea.Content className=\"flex flex-1 flex-col\">{children}</ScrollArea.Content>\n      </ScrollArea.Viewport>\n      <ScrollArea.Scrollbar\n        orientation=\"horizontal\"\n        style={{ position: \"relative\" }}\n        className=\"flex h-3 shrink-0 items-center px-1\"\n      >\n        <ScrollArea.Thumb className={cx(thumb, \"h-1.5\")} />\n      </ScrollArea.Scrollbar>\n      {/* 停在横向那一条的上面 */}\n      <ScrollArea.Scrollbar className=\"bottom-3! z-20 flex w-3 justify-center py-1 opacity-0 transition-opacity duration-ui-fast data-hovering:opacity-100 data-scrolling:opacity-100\">\n        <ScrollArea.Thumb className={cx(thumb, \"w-1.5\")} />\n      </ScrollArea.Scrollbar>\n    </ScrollArea.Root>\n  );\n}\n\nconst thumb = \"rounded-ui-full bg-ui-control-off\";\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}
