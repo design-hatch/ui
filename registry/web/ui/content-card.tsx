@@ -56,7 +56,7 @@ export function ContentCard({
   return (
     <article
       className={cx(
-        "group/card relative flex min-w-0 flex-col rounded-ui-3xl bg-ui-bg-surface shadow-ui-sm transition-shadow duration-ui-fast hover:shadow-ui-md",
+        "group/card relative isolate flex min-w-0 flex-col rounded-ui-3xl bg-ui-bg-surface shadow-ui-sm transition-shadow duration-ui-fast hover:shadow-ui-md",
         variant !== "text" && "p-2",
         feature && "ui-tablet:flex-row ui-tablet:items-center",
         className,
@@ -65,7 +65,7 @@ export function ContentCard({
       {variant !== "text" && (
         <div
           className={cx(
-            "h-52 shrink-0 overflow-hidden rounded-ui-2xl bg-ui-bg-sunken *:size-full *:object-cover",
+            "isolate h-52 shrink-0 overflow-hidden rounded-ui-2xl bg-ui-bg-sunken *:size-full *:object-cover",
             // 去掉内边距还剩 1184 时图宽 640，正好是设计稿的样子，窄一些时按同样的比例分
             feature && "ui-tablet:h-80 ui-tablet:w-[calc(100%*640/1184)] ui-desktop:h-100",
           )}
@@ -95,7 +95,8 @@ export function ContentCard({
             <NavLink
               href={href}
               external={external}
-              className="outline-none after:absolute after:inset-0 after:rounded-ui-3xl focus-visible:after:outline-2 focus-visible:after:outline-ui-border-focus"
+              // 盖在最上面：头像、摘要里带定位的内容也点得到链接
+              className="outline-none after:absolute after:inset-0 after:z-1 after:rounded-ui-3xl focus-visible:after:outline-2 focus-visible:after:outline-ui-border-focus"
             >
               {title}
             </NavLink>

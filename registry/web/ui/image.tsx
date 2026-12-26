@@ -29,9 +29,12 @@ const RATIOS = {
 export function Image({ children, ratio = "16:9", caption, className }: ImageProps) {
   const holder = useRef<HTMLDivElement>(null);
   const state = useImageState(holder);
-  const Frame = caption ? "figure" : "div";
   return (
-    <Frame className={cx("flex w-full min-w-0 flex-col gap-2", className)}>
+    // 图注会增减，外层固定用一种标签，不然里面的图片会整个重来。没有图注时不让读屏念成插图
+    <figure
+      role={caption ? undefined : "presentation"}
+      className={cx("flex w-full min-w-0 flex-col gap-2", className)}
+    >
       <div
         className={cx(
           "relative isolate overflow-hidden rounded-ui-2xl bg-ui-bg-sunken",
@@ -54,7 +57,7 @@ export function Image({ children, ratio = "16:9", caption, className }: ImagePro
           ref={holder}
           className={cx(
             // 没加载出来时浏览器会把替代文字写在图上，只留给读屏
-            "size-full text-transparent *:size-full [&_img]:size-full [&_img]:object-cover [&_img]:text-transparent",
+            "size-full *:size-full [&_img]:size-full [&_img]:object-cover [&_img]:text-transparent",
             (state === "failed" || state === "changing") && "opacity-0",
           )}
         >
@@ -66,7 +69,7 @@ export function Image({ children, ratio = "16:9", caption, className }: ImagePro
           {caption}
         </figcaption>
       )}
-    </Frame>
+    </figure>
   );
 }
 
