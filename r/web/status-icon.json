@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "status-icon",
+  "type": "registry:ui",
+  "title": "状态图标 StatusIcon",
+  "categories": [
+    "反馈"
+  ],
+  "registryDependencies": [
+    "@ui-web/lib"
+  ],
+  "files": [
+    {
+      "path": "ui/status-icon.tsx",
+      "type": "registry:ui",
+      "content": "import { cx } from \"@/components/ui/lib\";\n\nexport type StatusTone = \"success\" | \"error\" | \"warning\" | \"info\";\n\nconst CIRCLE = \"M12 0a12 12 0 1 0 0 24 12 12 0 1 0 0-24z\";\nconst TRIANGLE = \"M12 4.2l8.9 15.6h-17.8z\";\nconst MARKS: Record<StatusTone, string> = {\n  success: \"M7.6 12.4l3.1 3 5.7-6.2\",\n  error: \"M12 7.2v5.4m0 3.9v0.1\",\n  warning: \"M12 9v4.6m0 3.3v0.1\",\n  info: \"M12 7.4v0.1m0 3.9v5.4\",\n};\nconst SOLID: Record<StatusTone, string> = {\n  success: \"text-ui-success-solid\",\n  error: \"text-ui-error-solid\",\n  warning: \"text-ui-warning-solid\",\n  info: \"text-ui-info-solid\",\n};\nconst ON_SOLID: Record<StatusTone, string> = {\n  success: \"text-ui-success-on-solid\",\n  error: \"text-ui-error-on-solid\",\n  warning: \"text-ui-warning-on-solid\",\n  info: \"text-ui-info-on-solid\",\n};\n\nexport type StatusIconProps = {\n  tone: StatusTone;\n  size?: 16 | 20 | 24 | 28 | 56;\n  className?: string;\n};\n\n/**\n * 状态图标 StatusIcon：成功、失败、警告、信息都用它，不另画。叉只表示关闭、删除或清空，不表示失败。\n * 旁边要有文字说明，所以读屏跳过图标本身\n */\nexport function StatusIcon({ tone, size = 20, className }: StatusIconProps) {\n  const warning = tone === \"warning\";\n  return (\n    <svg\n      aria-hidden\n      width={size}\n      height={size}\n      viewBox=\"0 0 24 24\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      className={cx(\"shrink-0\", className)}\n    >\n      <path\n        d={warning ? TRIANGLE : CIRCLE}\n        fill=\"currentColor\"\n        stroke={warning ? \"currentColor\" : undefined}\n        strokeWidth={warning ? 5 : undefined}\n        className={SOLID[tone]}\n      />\n      <path\n        d={MARKS[tone]}\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth={2.4}\n        className={ON_SOLID[tone]}\n      />\n    </svg>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

@@ -6,7 +6,7 @@ design-hatch 的组件代码。设计在 [workspace](https://github.com/design-h
 | -------- | ------------------- | ------------------- |
 | 移动端   | 设计稿里的都写好了  | 97 屏都拼好了       |
 | 管理后台 | 设计稿里的都写好了  | 67 屏里拼好了 40 屏 |
-| 网站     | 71 个里写好了 24 个 | 48 屏里拼好了 3 屏  |
+| 网站     | 71 个里写好了 25 个 | 48 屏里拼好了 3 屏  |
 
 都还没在正式项目里用过。
 
@@ -294,6 +294,7 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 | 营销 | 客户评价 Testimonial                   | `testimonial.tsx`      |
 | 反馈 | 文字提示 Tooltip                       | `tooltip.tsx`          |
 | 反馈 | 加载图标 Spinner                       | `spinner.tsx`          |
+| 反馈 | 状态图标 StatusIcon                    | `status-icon.tsx`      |
 
 几个部件不登记，跟着用到它们的组件一起装：`lib.ts`、`icon-slot.tsx`、`nav-link.tsx`、`language-menu.tsx`、`transitions.ts`。
 

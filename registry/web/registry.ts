@@ -40,6 +40,7 @@ export default {
     testimonial: { title: "客户评价 Testimonial", categories: ["营销"] },
     tooltip: { title: "文字提示 Tooltip", categories: ["反馈"] },
     spinner: { title: "加载图标 Spinner", categories: ["反馈"] },
+    "status-icon": { title: "状态图标 StatusIcon", categories: ["反馈"] },
   },
   theme: {
     platform: "web",
