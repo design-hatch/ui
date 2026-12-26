@@ -59,6 +59,7 @@ export default {
     testimonial: { title: "客户评价 Testimonial", categories: ["营销"] },
     "team-member": { title: "团队成员 TeamMember", categories: ["营销"] },
     "pricing-card": { title: "价格卡 PricingCard", categories: ["营销"] },
+    "compare-table": { title: "对比表 CompareTable", categories: ["营销"] },
     tooltip: { title: "文字提示 Tooltip", categories: ["反馈"] },
     spinner: { title: "加载图标 Spinner", categories: ["反馈"] },
     "status-icon": { title: "状态图标 StatusIcon", categories: ["反馈"] },

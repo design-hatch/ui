@@ -1,6 +1,7 @@
+import type { CompareGroup, ComparePlan } from "@/components/ui/compare-table";
 import type { PricingCardProps } from "@/components/ui/pricing-card";
 
-// 照抄设计稿 web.lib.pen 的价格卡
+// 照抄设计稿 web.lib.pen 的价格卡和对比表
 export type Period = "month" | "year";
 
 export const PERIODS = [
@@ -53,6 +54,55 @@ export const pricing = (period: Period): PricingCardProps[] => [
       { label: "不限历史记录" },
       { label: "成员权限" },
       { label: "单点登录" },
+    ],
+  },
+];
+
+export const PLANS: ComparePlan[] = [
+  {
+    value: "free",
+    name: "免费版",
+    price: "永久免费",
+    action: { label: "免费开始", href: "#compare-table" },
+  },
+  {
+    value: "team",
+    name: "团队版",
+    price: "¥36 / 人 / 月",
+    action: { label: "免费试用", href: "#compare-table" },
+    featured: true,
+  },
+  {
+    value: "business",
+    name: "企业版",
+    price: "按需报价",
+    action: { label: "预约沟通", href: "#compare-table" },
+  },
+];
+
+export const COMPARE: CompareGroup[] = [
+  {
+    name: "用量",
+    rows: [
+      { name: "成员上限", values: { free: "5 人", team: "50 人", business: "不限" } },
+      { name: "存储空间", values: { free: "2 GB", team: "200 GB", business: "按需" } },
+      { name: "历史记录", values: { free: "30 天", team: "1 年", business: "不限" } },
+    ],
+  },
+  {
+    name: "协作",
+    rows: [
+      { name: "多人同时编辑", values: { free: true, team: true, business: true } },
+      { name: "成员权限", values: { free: false, team: true, business: true } },
+      { name: "外部访客", values: { free: "2 人", team: "不限", business: "不限" } },
+    ],
+  },
+  {
+    name: "安全和支持",
+    rows: [
+      { name: "单点登录", values: { free: false, team: false, business: true } },
+      { name: "操作记录", values: { free: false, team: true, business: true } },
+      { name: "客服响应", values: { free: "工作日", team: "4 小时内", business: "专属顾问" } },
     ],
   },
 ];
