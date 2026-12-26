@@ -61,7 +61,7 @@ export function CommentItemDemo() {
         <Divider inset="inset-avatar" />
         <CommentItem
           name="名字特别长特别长特别长特别长特别长的一个人"
-          author
+          author="发起人"
           avatar={SAMPLE_IMAGE}
           text="已经赞过。评论写得很长的时候会换行，不会省略，左边和名称对齐，右边一直到点赞下面。"
           time="3 天前"
