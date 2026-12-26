@@ -1,5 +1,5 @@
 import { type ComponentRef, type Ref, useImperativeHandle, useRef } from "react";
-import { ScrollView, View } from "react-native";
+import { FlatList, type ImageSourcePropType, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Carousel } from "@/components/ui/carousel";
 import { SearchIcon } from "@/components/ui/icons";
@@ -10,9 +10,20 @@ import { SkeletonBlock, SkeletonGroup } from "@/components/ui/skeleton";
 import { TopBar } from "@/components/ui/top-bar";
 import { BellIcon } from "../sample-icons";
 import { useScrolled } from "../use-scrolled";
-import { type Banner, BANNERS, type Post, POSTS } from "./sample-data";
+
+export type Banner = { image: ImageSourcePropType; label: string };
+
+export type Post = {
+  image: ImageSourcePropType;
+  title: string;
+  description: string;
+  tag: string;
+  meta: string;
+};
 
 export type HomePageProps = {
+  banners: readonly Banner[];
+  posts: readonly Post[];
   /** 第一次打开，内容还没到 */
   loading?: boolean;
   /** 打开时就停在最下面，对照“已滚动到底”用 */
@@ -28,8 +39,12 @@ export type HomePageProps = {
   ref?: Ref<{ scrollToTop: () => void }>;
 };
 
+const Gap = () => <View className="h-3" />;
+
 /** 设计稿“框架”：未滚动、已滚动到底、首次加载。底部标签栏由外面放 */
 export function HomePage({
+  banners,
+  posts,
   loading = false,
   startAtEnd = false,
   active = true,
@@ -42,8 +57,12 @@ export function HomePage({
 }: HomePageProps) {
   const insets = useSafeAreaInsets();
   const { scrolled, onScroll } = useScrolled();
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  useImperativeHandle(ref, () => ({ scrollToTop: () => scroll.current?.scrollTo({ y: 0 }) }), []);
+  const list = useRef<ComponentRef<typeof FlatList<Post>>>(null);
+  useImperativeHandle(
+    ref,
+    () => ({ scrollToTop: () => list.current?.scrollToOffset({ offset: 0 }) }),
+    [],
+  );
   return (
     <View className="flex-1 bg-ui-bg-page">
       <TopBar
@@ -58,30 +77,47 @@ export function HomePage({
       {loading ? (
         <HomeSkeleton />
       ) : (
-        <ScrollView
-          ref={scroll}
+        <FlatList
+          ref={list}
+          data={posts}
+          keyExtractor={(post) => post.title}
+          renderItem={({ item }) => (
+            <View className="px-4">
+              <PhotoCard {...item} onPress={() => onOpenPost(item)} />
+            </View>
+          )}
+          ItemSeparatorComponent={Gap}
+          ListHeaderComponent={
+            <>
+              <Carousel
+                autoPlay={active}
+                items={banners.map((banner) => ({
+                  ...banner,
+                  onPress: () => onOpenBanner(banner),
+                }))}
+              />
+              <View className="px-4 pb-3 pt-6">
+                <SectionHeader title="为你推荐" action={{ label: "全部", onPress: onSeeAll }} />
+              </View>
+            </>
+          }
+          ListFooterComponent={
+            <View className="px-4 pt-3">
+              <LoadMore status="end" />
+            </View>
+          }
           onScroll={onScroll}
           onContentSizeChange={
-            startAtEnd ? () => scroll.current?.scrollToEnd({ animated: false }) : undefined
+            startAtEnd
+              ? () => list.current?.getScrollResponder()?.scrollToEnd({ animated: false })
+              : undefined
           }
           contentContainerStyle={{
             paddingTop: 8,
             // 标签栏高 72，最后一条停在它上方 16
             paddingBottom: insets.bottom + 88,
           }}
-        >
-          <Carousel
-            autoPlay={active}
-            items={BANNERS.map((banner) => ({ ...banner, onPress: () => onOpenBanner(banner) }))}
-          />
-          <View className="gap-3 px-4 pt-6">
-            <SectionHeader title="为你推荐" action={{ label: "全部", onPress: onSeeAll }} />
-            {POSTS.map((post) => (
-              <PhotoCard key={post.title} {...post} onPress={() => onOpenPost(post)} />
-            ))}
-            <LoadMore status="end" />
-          </View>
-        </ScrollView>
+        />
       )}
     </View>
   );

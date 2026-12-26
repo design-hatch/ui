@@ -1,6 +1,7 @@
 import { soon } from "../../soon";
 import type { Screens } from "../names";
-import { NEW_FORM, SignUpPage, type SignUpPageProps } from "../sign-up";
+import { ACTIVITY, NEW_FORM, TODAY } from "../sample-data";
+import { SignUpPage, type SignUpPageProps } from "../sign-up";
 
 const FILLED = { ...NEW_FORM, phone: "13800000000", experience: "走过一两次" };
 
@@ -18,15 +19,22 @@ export const FORM: Screens<"表单"> = {
   ),
 };
 
-function SignUp(props: Omit<SignUpPageProps, "onSubmit">) {
+function SignUp(
+  props: Pick<SignUpPageProps, "onBack"> &
+    Partial<Pick<SignUpPageProps, "initialForm" | "initialStep" | "initialStatus">>,
+) {
   return (
     <SignUpPage
+      activity={ACTIVITY}
+      today={TODAY}
       initialForm={FILLED}
       {...props}
-      onSubmit={async () => {
-        soon();
-        return false;
-      }}
+      // 这里不接着往下走，点提交就看带原因的样子
+      onSubmit={async () => ({
+        title: "这里提交不了",
+        message: "回到目录，点“从首页走一遍”可以报名成功。",
+      })}
+      onViewActivity={soon}
     />
   );
 }

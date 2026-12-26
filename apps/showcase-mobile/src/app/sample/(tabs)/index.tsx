@@ -12,6 +12,8 @@ export default function HomeScreen() {
   return (
     <HomePage
       ref={ref}
+      banners={BANNERS}
+      posts={POSTS}
       active={useIsFocused()}
       onSearch={soon}
       onNotifications={soon}

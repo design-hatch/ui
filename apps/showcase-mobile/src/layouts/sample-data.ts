@@ -1,13 +1,13 @@
-import type { ImageSourcePropType } from "react-native";
-import type { TagTone } from "@/components/ui/tag";
 import { CupSodaIcon, FootprintsIcon, ShirtIcon } from "../sample-icons";
+import type { Activity } from "./activity-detail";
+import type { Banner, Post } from "./home";
+import type { SignUpForm } from "./sign-up";
 
+// 只给 screens/ 和 src/app/ 用，页面自己不引用。
 // 示例内容照抄设计稿。照片从 workspace 的 platforms/mobile/assets/photos/ 原样复制，用到哪张复制哪张
 
 /** 设计稿里的“今天”，2026年12月23日 周三。固定不变，画面才能和设计稿逐项对照 */
 export const TODAY = new Date(2026, 11, 23);
-
-export type Banner = { image: ImageSourcePropType; label: string };
 
 export const BANNERS: readonly Banner[] = [
   { image: require("../../assets/photos/river-morning.jpg"), label: "周末徒步：滨江到青山" },
@@ -15,14 +15,6 @@ export const BANNERS: readonly Banner[] = [
   { image: require("../../assets/photos/weekend-market.jpg"), label: "周末市集" },
   { image: require("../../assets/photos/home-desk.jpg"), label: "在家办公的一张桌子" },
 ];
-
-export type Post = {
-  image: ImageSourcePropType;
-  title: string;
-  description: string;
-  tag: string;
-  meta: string;
-};
 
 export const POSTS: readonly Post[] = [
   {
@@ -76,19 +68,21 @@ export const POSTS: readonly Post[] = [
   },
 ];
 
-export const ACTIVITY = {
-  image: require("../../assets/photos/river-morning.jpg") as ImageSourcePropType,
+export const ACTIVITY: Activity = {
+  image: require("../../assets/photos/river-morning.jpg"),
   title: "周末徒步：滨江到青山",
   tags: [
     { label: "户外", tone: "brand" },
     { label: "免费", tone: "success" },
-  ] as const satisfies readonly { label: string; tone: TagTone }[],
+  ],
+  price: "免费",
   day: new Date(2026, 11, 26),
   time: "08:30",
   duration: "大约 3 小时，下大雨会改期",
   place: "滨江公园东门",
   distance: "离你 1.2 公里，步行 16 分钟",
   people: 8,
+  friends: "小林、阿月",
   seats: 4,
   intro:
     "沿着江边慢慢走到青山脚下，全程 8 公里，路面平坦，第一次参加徒步也走得下来。中途有两处休息点，可以随时离队。",
@@ -100,18 +94,27 @@ export const ACTIVITY = {
   comments: 128,
   related: [
     {
-      image: require("../../assets/photos/evening-run.jpg") as ImageSourcePropType,
+      image: require("../../assets/photos/evening-run.jpg"),
       title: "城市夜跑 5 公里",
       tag: "运动",
       description: "体育馆西门，步行 12 分钟",
       meta: "12月26日 19:30",
     },
     {
-      image: require("../../assets/photos/winter-market.jpg") as ImageSourcePropType,
+      image: require("../../assets/photos/winter-market.jpg"),
       title: "江边的冬日市集",
       tag: "市集",
       description: "滨江公园南门，步行 6 分钟",
       meta: "12月26日 09:00",
     },
   ],
+};
+
+/** 还没动过的报名表：日期先停在活动那天，姓名取自个人资料 */
+export const NEW_FORM: SignUpForm = {
+  date: ACTIVITY.day,
+  name: "张三",
+  phone: "",
+  experience: "",
+  emergency: "",
 };

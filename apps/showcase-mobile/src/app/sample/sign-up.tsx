@@ -1,7 +1,8 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useJoined } from "../../joined";
-import { LeaveReminder, NEW_FORM, SignUpPage } from "../../layouts/sign-up";
+import { ACTIVITY, NEW_FORM, TODAY } from "../../layouts/sample-data";
+import { LeaveReminder, SignUpPage } from "../../layouts/sign-up";
 import { useLeaveGuard } from "../../use-leave-guard";
 
 let failed = false;
@@ -17,14 +18,18 @@ async function submit() {
 export default function SignUpScreen() {
   const router = useRouter();
   const { setJoinedOn } = useJoined();
-  const [form, setForm] = useState(NEW_FORM);
+  const [changed, setChanged] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const guard = useLeaveGuard(submitting ? "block" : form === NEW_FORM ? "allow" : "ask");
+  const guard = useLeaveGuard(submitting ? "block" : changed ? "ask" : "allow");
   return (
     <>
       <SignUpPage
+        activity={ACTIVITY}
+        today={TODAY}
+        initialForm={NEW_FORM}
         onBack={router.back}
-        onFormChange={setForm}
+        onFormChange={() => setChanged(true)}
+        onViewActivity={() => guard.leaveBy(router.back)}
         onSubmit={async ({ date }) => {
           setSubmitting(true);
           try {
@@ -32,11 +37,11 @@ export default function SignUpScreen() {
           } catch {
             // 不改回来，“返回”会一直被拦住
             setSubmitting(false);
-            return false;
+            return { title: "网络不太稳定", message: "填好的内容都还在，再试一次。" };
           }
           setJoinedOn(date);
           guard.leaveBy(() => router.replace("/sample/signed-up"));
-          return true;
+          return undefined;
         }}
       />
       <LeaveReminder visible={guard.asking} onStay={guard.stay} onLeave={guard.leave} />

@@ -6,7 +6,7 @@ import { LoadMore, type LoadMoreStatus } from "@/components/ui/load-more";
 import { PhotoCard } from "@/components/ui/photo-card";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "../use-scrolled";
-import type { Post } from "./sample-data";
+import type { Post } from "./home";
 
 /** 往下接着加载的一页。设计稿没画，内容取自别的几屏 */
 export const OLDER_POSTS: readonly Post[] = [

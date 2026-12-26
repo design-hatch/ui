@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "@/components/ui/toast";
 import { useJoined } from "../../joined";
 import { ActivityDetailPage } from "../../layouts/activity-detail";
+import { ACTIVITY } from "../../layouts/sample-data";
 import { soon } from "../../soon";
 import { PictureStatusBar } from "../../status-bar";
 
@@ -14,6 +15,7 @@ export default function ActivityScreen() {
     <>
       <PictureStatusBar onPicture={covered} />
       <ActivityDetailPage
+        activity={ACTIVITY}
         joinedOn={joinedOn}
         onCoverChange={setCovered}
         onBack={router.back}

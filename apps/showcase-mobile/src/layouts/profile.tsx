@@ -12,7 +12,7 @@ import { Tabs } from "@/components/ui/tabs";
 import { Text } from "@/components/ui/text";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "../use-scrolled";
-import { POSTS } from "./sample-data";
+import type { Post } from "./home";
 
 type ProfileTab = "updates" | "photos" | "saved";
 
@@ -57,11 +57,14 @@ const PHOTOS: readonly { image: ImageSourcePropType; label: string }[] = [
 
 /** 设计稿“详情_资料页”：往下滚时标签页停在顶部栏下面，标题换成名字 */
 export function ProfilePage({
+  saved,
   onBack,
   onMore,
   onMessage,
   onOpen,
 }: {
+  /** “收藏”里的内容 */
+  saved: readonly Post[];
   onBack: () => void;
   onMore: () => void;
   onMessage: () => void;
@@ -162,7 +165,7 @@ export function ProfilePage({
             </Grid>
           )}
           {tab === "saved" &&
-            POSTS.map((post) => <PhotoCard key={post.title} {...post} onPress={onOpen} />)}
+            saved.map((post) => <PhotoCard key={post.title} {...post} onPress={onOpen} />)}
         </View>
       </ScrollView>
     </View>

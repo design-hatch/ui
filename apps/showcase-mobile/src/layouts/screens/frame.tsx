@@ -3,6 +3,7 @@ import { DiscoverPage } from "../discover";
 import { DrawerHomePage } from "../drawer-home";
 import { HomePage, type HomePageProps } from "../home";
 import type { Screens } from "../names";
+import { BANNERS, POSTS } from "../sample-data";
 import { TabFrame } from "../tab-frame";
 
 export const FRAME: Screens<"框架"> = {
@@ -28,6 +29,8 @@ function Home(props: Pick<HomePageProps, "loading" | "startAtEnd">) {
     <TabFrame value="index">
       <HomePage
         {...props}
+        banners={BANNERS}
+        posts={POSTS}
         onSearch={soon}
         onNotifications={soon}
         onOpenBanner={soon}

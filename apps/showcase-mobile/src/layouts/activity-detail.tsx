@@ -1,5 +1,11 @@
 import { type ComponentRef, useEffect, useRef, useState } from "react";
-import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import {
+  type ImageSourcePropType,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { ActionSheet } from "@/components/ui/action-sheet";
@@ -8,11 +14,11 @@ import { formatDay } from "@/components/ui/date";
 import { Dialog } from "@/components/ui/dialog";
 import { CircleXIcon, EllipsisIcon, MapPinIcon } from "@/components/ui/icons";
 import { ImageFill } from "@/components/ui/image-fill";
-import { useColor } from "@/components/ui/lib";
+import { type IconComponent, useColor } from "@/components/ui/lib";
 import { ListGroup, ListItem } from "@/components/ui/list";
 import { PhotoItem } from "@/components/ui/photo-item";
 import { SectionHeader } from "@/components/ui/section-header";
-import { Tag } from "@/components/ui/tag";
+import { Tag, type TagTone } from "@/components/ui/tag";
 import { Text } from "@/components/ui/text";
 import { TopBar } from "@/components/ui/top-bar";
 import {
@@ -24,13 +30,42 @@ import {
   UsersIcon,
 } from "../sample-icons";
 import { useScrolled } from "../use-scrolled";
-import { ACTIVITY } from "./sample-data";
 
 const COVER = 320;
 /** 正文盖住封面图下边这么多，露出圆角 */
 const OVERLAP = 24;
 
+export type Activity = {
+  image: ImageSourcePropType;
+  title: string;
+  tags: readonly { label: string; tone: TagTone }[];
+  /** 例如“免费”“¥68” */
+  price: string;
+  day: Date;
+  /** 集合时间，例如“08:30” */
+  time: string;
+  duration: string;
+  place: string;
+  distance: string;
+  /** 已经报名的人数，不算自己 */
+  people: number;
+  /** 报名的人里先说到的几个，例如“小林、阿月” */
+  friends: string;
+  seats: number;
+  intro: string;
+  bring: readonly { icon: IconComponent; text: string }[];
+  comments: number;
+  related: readonly {
+    image: ImageSourcePropType;
+    title: string;
+    tag: string;
+    description: string;
+    meta: string;
+  }[];
+};
+
 export type ActivityDetailPageProps = {
+  activity: Activity;
   /** 报了哪天的名。没报名不传 */
   joinedOn?: Date;
   /** 打开时就停在最下面，对照“已滚动”用 */
@@ -49,6 +84,7 @@ export type ActivityDetailPageProps = {
 
 /** 设计稿“详情”：图文详情的未滚动、已滚动、已报名 */
 export function ActivityDetailPage({
+  activity,
   joinedOn,
   startAtEnd = false,
   onCoverChange,
@@ -68,7 +104,7 @@ export function ActivityDetailPage({
   const { scrolled, onScroll } = useScrolled(COVER - OVERLAP - insets.top - 56);
   useEffect(() => onCoverChange(!scrolled), [scrolled, onCoverChange]);
   const joined = joinedOn !== undefined;
-  const [day = "", weekday = ""] = formatDay(joinedOn ?? ACTIVITY.day).split(" ");
+  const [day = "", weekday = ""] = formatDay(joinedOn ?? activity.day).split(" ");
 
   return (
     <View className="flex-1 bg-ui-bg-page">
@@ -82,7 +118,7 @@ export function ActivityDetailPage({
         contentInsetAdjustmentBehavior="never"
       >
         <View style={{ height: COVER }}>
-          <ImageFill source={ACTIVITY.image} />
+          <ImageFill source={activity.image} />
           <CoverShade />
         </View>
         <View
@@ -92,7 +128,7 @@ export function ActivityDetailPage({
         >
           <View className="gap-3">
             <View className="flex-row gap-2">
-              {ACTIVITY.tags.map((tag) => (
+              {activity.tags.map((tag) => (
                 <Tag key={tag.label} {...tag} />
               ))}
             </View>
@@ -100,36 +136,36 @@ export function ActivityDetailPage({
               accessibilityRole="header"
               className="text-ui-3xl font-bold leading-8 text-ui-text-primary"
             >
-              {ACTIVITY.title}
+              {activity.title}
             </Text>
             <ListGroup divider="inset-icon">
               <ListItem
                 icon={CalendarIcon}
-                title={`${day} ${weekday} ${ACTIVITY.time}`}
-                description={ACTIVITY.duration}
+                title={`${day} ${weekday} ${activity.time}`}
+                description={activity.duration}
                 onPress={onOpen}
               />
               <ListItem
                 icon={MapPinIcon}
-                title={ACTIVITY.place}
-                description={ACTIVITY.distance}
+                title={activity.place}
+                description={activity.distance}
                 onPress={onOpen}
               />
               <ListItem
                 icon={UsersIcon}
-                title={`${ACTIVITY.people + (joined ? 1 : 0)} 人已报名`}
-                description={`${joined ? "你、" : ""}小林、阿月等，点开看全部`}
+                title={`${activity.people + (joined ? 1 : 0)} 人已报名`}
+                description={`${joined ? "你、" : ""}${activity.friends}等，点开看全部`}
                 onPress={onOpen}
               />
             </ListGroup>
           </View>
           <View className="gap-1">
             <SectionHeader title="活动介绍" />
-            <Text className="text-ui-lg leading-[27px] text-ui-text-primary">{ACTIVITY.intro}</Text>
+            <Text className="text-ui-lg leading-[27px] text-ui-text-primary">{activity.intro}</Text>
           </View>
           <View className="gap-3">
             <SectionHeader title="需要带什么" />
-            {ACTIVITY.bring.map((item) => (
+            {activity.bring.map((item) => (
               <BringRow key={item.text} {...item} />
             ))}
           </View>
@@ -137,14 +173,14 @@ export function ActivityDetailPage({
             <ListItem
               icon={MessageIcon}
               title="评论"
-              value={String(ACTIVITY.comments)}
+              value={String(activity.comments)}
               onPress={onOpen}
             />
           </ListGroup>
           <View className="gap-3">
             <SectionHeader title="相关活动" action={{ label: "全部", onPress: onOpen }} />
             <ListGroup divider="inset-image">
-              {ACTIVITY.related.map((item) => (
+              {activity.related.map((item) => (
                 <PhotoItem key={item.title} {...item} onPress={onOpen} />
               ))}
             </ListGroup>
@@ -154,7 +190,7 @@ export function ActivityDetailPage({
 
       {scrolled ? (
         <TopBar
-          title={ACTIVITY.title}
+          title={activity.title}
           scrolled
           onBack={onBack}
           actions={[{ icon: EllipsisIcon, label: "更多", onPress: () => setSheet("more") }]}
@@ -173,8 +209,8 @@ export function ActivityDetailPage({
       )}
       <BottomBar
         variant="info"
-        title={joined ? `${weekday}见` : "免费"}
-        description={joined ? `${ACTIVITY.time} 集合` : `还剩 ${ACTIVITY.seats} 个名额`}
+        title={joined ? `${weekday}见` : activity.price}
+        description={joined ? `${activity.time} 集合` : `还剩 ${activity.seats} 个名额`}
         primary={
           joined
             ? { label: "已报名", status: "done", onPress: () => setSheet("joined") }
@@ -195,8 +231,8 @@ export function ActivityDetailPage({
       <ActionSheet
         visible={sheet === "joined"}
         onClose={() => setSheet(undefined)}
-        title={ACTIVITY.title}
-        message={`${day} ${ACTIVITY.time}，${ACTIVITY.place}`}
+        title={activity.title}
+        message={`${day} ${activity.time}，${activity.place}`}
         items={[
           { icon: TicketIcon, label: "查看凭证", onPress: onViewTicket },
           {
@@ -225,7 +261,7 @@ export function ActivityDetailPage({
   );
 }
 
-function BringRow({ icon: Icon, text }: (typeof ACTIVITY.bring)[number]) {
+function BringRow({ icon: Icon, text }: Activity["bring"][number]) {
   const color = useColor("text-secondary");
   return (
     <View className="flex-row items-center gap-3">

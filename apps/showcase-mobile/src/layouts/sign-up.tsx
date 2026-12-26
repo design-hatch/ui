@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { Keyboard, ScrollView, View } from "react-native";
+import { Banner } from "@/components/ui/banner";
 import { BottomBar } from "@/components/ui/bottom-bar";
 import { Calendar } from "@/components/ui/calendar";
 import { addDays, dayNumber, formatDay } from "@/components/ui/date";
@@ -13,7 +14,7 @@ import { Steps } from "@/components/ui/steps";
 import { TextField } from "@/components/ui/text-field";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "../use-scrolled";
-import { ACTIVITY, TODAY } from "./sample-data";
+import type { Activity } from "./activity-detail";
 
 export type SignUpForm = {
   date: Date;
@@ -38,21 +39,17 @@ const SUBMIT: Record<SignUpStatus, string> = {
   failed: "没成功，点这里重试",
 };
 
-/** 最近的四个日子：今天、明天，再加这周末两天 */
-const QUICK_DAYS = [0, 1, 3, 4].map((offset) => {
-  const date = addDays(TODAY, offset);
-  const [, weekday = ""] = formatDay(date).split(" ");
-  return { date, label: ["今天", "明天"][offset] ?? weekday };
-});
-
-/** 还没动过的表单：日期先停在活动那天，姓名取自个人资料 */
-export const NEW_FORM: SignUpForm = {
-  date: ACTIVITY.day,
-  name: "张三",
-  phone: "",
-  experience: "",
-  emergency: "",
-};
+/** 最近的四个日子：今天、明天，再加后面最近的周六和周日 */
+function quickDays(today: Date) {
+  const weekend = [2, 3, 4, 5, 6, 7, 8].filter((offset) =>
+    [0, 6].includes(addDays(today, offset).getDay()),
+  );
+  return [0, 1, ...weekend.slice(0, 2)].map((offset) => {
+    const date = addDays(today, offset);
+    const [, weekday = ""] = formatDay(date).split(" ");
+    return { date, label: ["今天", "明天"][offset] ?? weekday };
+  });
+}
 
 function check({ name, phone, experience }: SignUpForm) {
   const digits = phone.replace(/\s/g, "");
@@ -74,29 +71,46 @@ const formatPhone = (phone: string) =>
 
 const sameDay = (a: Date, b: Date) => dayNumber(a) === dayNumber(b);
 
+/** 没提交成功的原因，写在确认页最上面 */
+export type SignUpFailure = {
+  title: string;
+  message?: string;
+  /** 再试也不会成功，例如已经报过名。按钮不再是重试，换成“查看活动” */
+  final?: boolean;
+};
+
 export type SignUpPageProps = {
-  initialForm?: SignUpForm;
+  activity: Pick<Activity, "title" | "day" | "time" | "place">;
+  /** 日期从这一天开始选 */
+  today: Date;
+  /** 打开时填好的内容，例如登录信息里的姓名、手机号 */
+  initialForm: SignUpForm;
   initialStep?: SignUpStep;
   initialStatus?: SignUpStatus;
   onBack: () => void;
   /** 改过任何一项就通知，离开前要不要先问一声由外面决定 */
   onFormChange?: (form: SignUpForm) => void;
-  /** 成功以后由外面离开这一页；返回 false 或者抛出错误都是没成功，按钮原位变成重试 */
-  onSubmit: (form: SignUpForm) => Promise<boolean>;
+  /** 成功以后由外面离开这一页；没成功就返回原因。抛出错误也算没成功，只是说不出原因 */
+  onSubmit: (form: SignUpForm) => Promise<SignUpFailure | undefined>;
+  onViewActivity: () => void;
 };
 
 /** 设计稿“表单”：分步的选日期、填写、确认、提交中、没提交成功 */
 export function SignUpPage({
-  initialForm = NEW_FORM,
+  activity,
+  today,
+  initialForm,
   initialStep = 0,
   initialStatus = "idle",
   onBack,
   onFormChange,
   onSubmit,
+  onViewActivity,
 }: SignUpPageProps) {
   const [form, setForm] = useState(initialForm);
   const [step, setStep] = useState<SignUpStep>(initialStep);
   const [status, setStatus] = useState(initialStatus);
+  const [failure, setFailure] = useState<SignUpFailure>();
   const { scrolled, onScroll, reset } = useScrolled();
 
   const change = (patch: Partial<SignUpForm>) => {
@@ -108,17 +122,20 @@ export function SignUpPage({
     Keyboard.dismiss();
     setStep(next);
     setStatus("idle");
+    setFailure(undefined);
     reset();
   };
   const submit = async () => {
     setStatus("loading");
-    let done = false;
     try {
-      done = await onSubmit(form);
+      const reason = await onSubmit(form);
+      if (!reason) return;
+      setFailure(reason);
     } catch {
       // 请求库多半用抛错表示失败。不接住，按钮会一直停在“正在提交”，哪里都去不了
+      setFailure(undefined);
     }
-    if (!done) setStatus("failed");
+    setStatus("failed");
   };
 
   return (
@@ -128,6 +145,8 @@ export function SignUpPage({
       </TopBar>
       {step === 0 && (
         <DateStep
+          activity={activity}
+          today={today}
           date={form.date}
           onChange={(date) => change({ date })}
           onScroll={onScroll}
@@ -149,17 +168,28 @@ export function SignUpPage({
           bar={
             <BottomBar
               variant="double"
-              primary={{ label: SUBMIT[status], status, onPress: submit }}
+              primary={
+                status === "failed" && failure?.final
+                  ? { label: "查看活动", onPress: onViewActivity }
+                  : { label: SUBMIT[status], status, onPress: submit }
+              }
               secondary={{ label: "上一步", onPress: () => go(1) }}
             />
           }
         >
           <View className="gap-1">
+            <Banner
+              visible={status === "failed" && failure !== undefined}
+              tone="error"
+              title={failure?.title ?? ""}
+              message={failure?.message}
+              className="mb-3"
+            />
             <SectionHeader title="活动" />
             <DescriptionList>
-              <DescriptionItem label="名称" value={ACTIVITY.title} />
-              <DescriptionItem label="时间" value={`${formatDay(form.date)} ${ACTIVITY.time}`} />
-              <DescriptionItem label="集合" value={ACTIVITY.place} />
+              <DescriptionItem label="名称" value={activity.title} />
+              <DescriptionItem label="时间" value={`${formatDay(form.date)} ${activity.time}`} />
+              <DescriptionItem label="集合" value={activity.place} />
             </DescriptionList>
           </View>
           <View className="gap-1">
@@ -221,11 +251,13 @@ function Body({
 }
 
 function DateStep({
+  activity,
+  today,
   date,
   onChange,
   onScroll,
   onNext,
-}: {
+}: Pick<SignUpPageProps, "activity" | "today"> & {
   date: Date;
   onChange: (date: Date) => void;
   onScroll: Scroll;
@@ -239,7 +271,7 @@ function DateStep({
         <BottomBar
           variant="info"
           title={formatDay(date)}
-          description={`${ACTIVITY.time} 在${ACTIVITY.place}集合`}
+          description={`${activity.time} 在${activity.place}集合`}
           primary={{ label: "下一步", onPress: onNext }}
           // 往上叠一截，圆角外面露出的才是内容
           className="-mt-6"
@@ -247,7 +279,7 @@ function DateStep({
       }
     >
       <View className="flex-row gap-2">
-        {QUICK_DAYS.map((day) => (
+        {quickDays(today).map((day) => (
           <QuickDate
             key={day.label}
             label={day.label}
@@ -258,7 +290,7 @@ function DateStep({
           />
         ))}
       </View>
-      <Calendar min={TODAY} value={date} onValueChange={onChange} />
+      <Calendar min={today} value={date} onValueChange={onChange} />
     </Body>
   );
 }

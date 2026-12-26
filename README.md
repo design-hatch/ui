@@ -133,8 +133,10 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 - 名字和画板一致，写成 `<布局>_<状态>`，例如 `详情_图文详情 · 已报名`。`src/layouts/names.ts` 列出全部 97 个，`src/layouts/screens/` 每类布局一个文件，做好一屏就在那里加一行，目录里才能点开。
 - 每个状态能单独打开，直接停在画板画的样子，和设计稿并排对照；从链接也能打开，例如 `ui-showcase://layout/框架_首次加载`，中文要先编码。
 - “从首页走一遍”是能走通的流程，路由在 `src/app/sample/`，用的是同一批页面。
-- 页面不引用路由，换页和数据都由外面传进来。以后要放进安装清单，不用拆。
-- 几类布局共用的示例数据放 `src/layouts/sample-data.ts`，只有一类用的放在用它的页面文件里。
+- 页面不引用路由，换页和数据都由外面传进来，包括“今天”和表单里填好的内容。数据的类型写在页面文件里。以后要放进安装清单，不用拆。
+- 示例数据只由 `src/layouts/screens/` 和 `src/app/` 引用：几类布局共用的放 `src/layouts/sample-data.ts`，只有一类用的放在那一类的登记文件里。
+- 提交类的回调没成功时返回原因，页面用横幅写出来，照 `sign-up.tsx` 的 `SignUpFailure`；抛出错误也要接住，不能让按钮停在加载。
+- 会一直加载的长列表：通栏的用组件 `FlatList`；一条一张卡片的用 React Native 的 `FlatList`，照 `recommend.tsx`，要下拉刷新就在 `renderScrollComponent` 里换成 `PullRefresh`。
 - 示例内容照抄设计稿，“今天”固定是 2026 年 12 月 23 日。只有日历上的小圆点跟着真实日期走。
 - 照片从 workspace 的 `platforms/mobile/assets/photos/` 复制到 `assets/photos/`，用到哪张复制哪张。
 - 拼页面时发现组件不够用，先看设计怎么写，再改组件，不在页面里另做一套。

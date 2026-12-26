@@ -8,6 +8,7 @@ export default function SignedUpScreen() {
   const { joinedOn = ACTIVITY.day } = useJoined();
   return (
     <SignedUpPage
+      activity={ACTIVITY}
       date={joinedOn}
       onDone={() => router.dismissTo("/sample")}
       // 报名页已经换成这一页，下面就是活动详情
