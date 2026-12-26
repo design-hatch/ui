@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cx } from "@/components/ui/lib";
 import { SiteFooter, type SiteFooterProps } from "@/components/ui/site-footer";
 import { SiteHeader, type SiteHeaderProps, SkipLink } from "@/components/ui/site-header";
 import { BRAND, ENTRIES, FOOTER, LOGIN, START } from "../samples/site";
@@ -8,6 +9,7 @@ export function SitePage({
   announcement,
   header,
   footer = FOOTER,
+  fill = false,
   children,
 }: {
   announcement?: ReactNode;
@@ -15,6 +17,8 @@ export function SitePage({
   header?: Partial<SiteHeaderProps>;
   /** 搜索这类页面用精简的页脚。只看一个区块时写 null */
   footer?: SiteFooterProps | null;
+  /** 正文撑满导航和页脚中间，里面用 flex-1 接着撑，整页状态靠它上下居中 */
+  fill?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -30,7 +34,7 @@ export function SitePage({
         searchHref="/search"
         {...header}
       />
-      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+      <main id="main" tabIndex={-1} className={cx("flex-1 outline-none", fill && "flex flex-col")}>
         {children}
       </main>
       {footer && <SiteFooter {...footer} />}

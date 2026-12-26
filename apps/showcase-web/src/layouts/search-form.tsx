@@ -31,7 +31,10 @@ export function SearchForm({
   useLayoutEffect(() => {
     if (shown.current === query) return;
     shown.current = query;
-    if (box.current) box.current.value = query;
+    if (!box.current) return;
+    box.current.value = query;
+    // 点了“清空搜索”，那个按钮跟着没了，焦点回到搜索框接着搜
+    if (query === "" && document.activeElement === document.body) box.current.focus();
   }, [query]);
   return (
     <form

@@ -21,6 +21,13 @@
     /* 页内跳转平滑滚动，停下时标题不被固定的顶部导航挡住 */
     scroll-padding-top: 6rem;
   }
+  /* H5 底部固定的操作栏：正在写的字、用键盘移到的地方停在它上面。栏里写着没成功的原因时更高 */
+  html:has([data-bottom-bar]) {
+    scroll-padding-bottom: 7rem;
+  }
+  html:has([data-bottom-bar] [role="alert"]) {
+    scroll-padding-bottom: 12rem;
+  }
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;

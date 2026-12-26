@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { Chip, ChipGroup } from "@/components/ui/chip";
 import { cx, pageWidth } from "@/components/ui/lib";
 import { NavLink } from "@/components/ui/nav-link";
 import { PageState } from "@/components/ui/page-state";
@@ -49,8 +51,14 @@ export type SiteSearchProps = {
    * 所以服务端取好第一批以后，由一个写了 "use client" 的组件包着这一页
    */
   onMore: Submit;
-  /** 没有结果时去哪里看看 */
-  helpHref: string;
+  /** 一条都没有时 */
+  nothing: {
+    illustration: ReactNode;
+    /** 清空搜索以后的网址 */
+    clearHref: string;
+    /** 换个方向找，例如“文档”“付费” */
+    topics: readonly { label: string; href: string }[];
+  };
 };
 
 /** 内容 · 站内搜索：命中的词用品牌色标出来，每条写明来自哪里；没有结果时换成整页状态 */
@@ -66,19 +74,21 @@ export function SiteSearch({
   hits,
   more,
   onMore,
-  helpHref,
+  nothing,
 }: SiteSearchProps) {
   // 网址里可能只有空格，当作没有搜
   const query = written.trim();
   const kinds = Object.keys(KINDS) as SearchKind[];
   const total = kinds.reduce((sum, one) => sum + counts[one], 0);
+  const empty = query !== "" && total === 0;
   const found = kind ? counts[kind] : total;
   return (
-    <SitePage header={header} footer={footer}>
+    <SitePage header={header} footer={footer} fill={empty}>
       <div
         className={cx(
           pageWidth,
-          "pt-6 pb-12 ui-tablet:pt-10 ui-tablet:pb-16 ui-desktop:pt-12 ui-desktop:pb-20",
+          "pt-6 ui-tablet:pt-10 ui-desktop:pt-12",
+          empty ? "flex flex-1 flex-col" : "pb-12 ui-tablet:pb-16 ui-desktop:pb-20",
         )}
       >
         <h1 className="sr-only">{query ? `“${query}”的搜索结果` : "搜索"}</h1>
@@ -87,18 +97,8 @@ export function SiteSearch({
           {query &&
             `${kind ? `${KINDS[kind]}里` : ""}${found > 0 ? `找到 ${found} 条` : "没有找到"}`}
         </p>
-        <div className="mx-auto flex max-w-200 flex-col items-center gap-5 *:w-full ui-tablet:gap-6">
+        <div className="mx-auto flex w-full max-w-200 flex-col items-center gap-5 *:w-full ui-tablet:gap-6">
           <SearchForm {...search} query={query} placeholder="搜索文章、文档和帮助" />
-          {query !== "" && total === 0 && (
-            <PageState
-              type="search"
-              level={2}
-              title={`没有找到“${query}”`}
-              description="换一个更短的词，或者从帮助中心按主题找。"
-              primary={{ label: "去帮助中心", href: helpHref }}
-              className="py-10 ui-tablet:py-16"
-            />
-          )}
           {query !== "" && total > 0 && (
             <>
               <Tabs
@@ -131,6 +131,25 @@ export function SiteSearch({
             </>
           )}
         </div>
+        {empty && (
+          <div className="flex flex-1 flex-col justify-center gap-6 py-10 ui-tablet:pb-20">
+            <PageState
+              type="search"
+              level={2}
+              title={`没有找到“${query}”`}
+              description="换一个更短的词，或者从下面的分类里找。"
+              illustration={nothing.illustration}
+              primary={{ label: "清空搜索", href: nothing.clearHref }}
+            />
+            <ChipGroup label="从分类里找" centered>
+              {nothing.topics.map(({ label, href }) => (
+                <Chip key={label} href={href}>
+                  {label}
+                </Chip>
+              ))}
+            </ChipGroup>
+          </div>
+        )}
       </div>
     </SitePage>
   );

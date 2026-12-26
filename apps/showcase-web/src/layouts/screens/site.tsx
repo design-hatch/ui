@@ -61,7 +61,7 @@ export const SITE = {
       ways={WAYS}
       form={{
         sizes: TEAM_SIZES,
-        privacyHref: "/privacy",
+        privacyHref: "/layout/法律_隐私政策",
         replyTime: REPLY_TIME,
         onSend: sendContact,
       }}

@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import noResult from "../../assets/illustrations/no-result.png";
 import { ARTICLES, articlesOn, CATEGORIES } from "../../samples/content/articles";
 import { EARLIER, RECENT } from "../../samples/content/changelog";
 import { DOCS_GROUPS, INVITE_DOC } from "../../samples/content/docs";
@@ -12,15 +13,13 @@ import { entriesAt, SHORT_FOOTER } from "../../samples/site";
 import { Article } from "../article";
 import { ArticleList } from "../article-list";
 import { Changelog } from "../changelog";
-import { looksLikeEmail } from "../contact-check";
 import { Docs } from "../docs";
+import { looksLikeEmail } from "../form-check";
 import { HelpCenter } from "../help-center";
 import { Legal } from "../legal";
 import type { Screens } from "../names";
 import { type SearchKind, SiteSearch } from "../site-search";
-
-/** 等接口的样子 */
-const wait = () => new Promise<void>((resolve) => setTimeout(resolve, 800));
+import { wait } from "./use-go";
 
 /** 订阅。浏览器只看有没有 @，填 name@example 能看到没订上的样子 */
 const subscribe = async (email: string) => {
@@ -103,10 +102,10 @@ const HelpCenterScreen = () => (
 
 const KINDS: readonly SearchKind[] = ["help", "docs", "article"];
 
-function SiteSearchScreen() {
+/** example 是直接打开时搜的词，网址里没有写 */
+export function SiteSearchScreen({ example }: { example: string }) {
   const read = useQuery();
-  // 直接打开时停在设计稿画的样子
-  const query = read("q") ?? "邀请成员";
+  const query = read("q") ?? example;
   const wanted = read("kind");
   const kind = KINDS.find((one) => one === wanted);
   const { hits, counts } = searchSite(query);
@@ -130,7 +129,17 @@ function SiteSearchScreen() {
         await wait();
         setSeen({ list, count: count + 10 });
       }}
-      helpHref="/help"
+      nothing={{
+        illustration: <img src={noResult} alt="" />,
+        // 只写 /search 会回到示例的那个词
+        clearHref: "/search?q=",
+        topics: [
+          { label: "文档", href: "/help/documents" },
+          { label: "日程", href: "/help/calendar" },
+          { label: "付费", href: "/help/billing" },
+          { label: "账号", href: "/help/account" },
+        ],
+      }}
     />
   );
 }
@@ -159,7 +168,7 @@ export const CONTENT = {
   ),
   内容_更新日志: () => <ChangelogScreen />,
   内容_帮助中心: () => <HelpCenterScreen />,
-  内容_站内搜索: () => <SiteSearchScreen />,
+  内容_站内搜索: () => <SiteSearchScreen example="邀请成员" />,
   法律_隐私政策: () => <Legal document={PRIVACY} />,
   法律_服务条款: () => <Legal document={TERMS} />,
 } satisfies Screens;

@@ -19,6 +19,13 @@ const PAGES: Record<string, ScreenName> = {
   "/search": "内容_站内搜索",
   "/privacy": "法律_隐私政策",
   "/terms": "法律_服务条款",
+  "/login": "账号_登录",
+  "/sign-up": "账号_注册",
+  "/sign-up/verify": "账号_注册 · 验证邮箱",
+  "/forgot-password": "账号_找回密码",
+  "/reset-password": "账号_找回密码 · 设新密码",
+  "/open-day": "H5_活动页",
+  "/open-day/sign-up": "H5_表单收集",
 };
 
 /**
