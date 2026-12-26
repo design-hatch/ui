@@ -69,7 +69,7 @@ export function OtpField({
       disabled={disabled}
       readOnly={readOnly}
       name={name}
-      className={cx("relative flex w-fit gap-2", className)}
+      className={cx("relative flex w-fit max-w-full gap-2", className)}
     >
       {!labelled && (
         <label htmlFor={id} className="sr-only">
