@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kanban-column-header",
+  "type": "registry:ui",
+  "title": "看板列头 KanbanColumnHeader",
+  "categories": [
+    "展示"
+  ],
+  "dependencies": [
+    "lucide-react@^1.96.0"
+  ],
+  "registryDependencies": [
+    "@ui-admin/badge",
+    "@ui-admin/dropdown-menu",
+    "@ui-admin/icon-button",
+    "@ui-admin/lib",
+    "@ui-admin/status-dot"
+  ],
+  "files": [
+    {
+      "path": "ui/kanban-column-header.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { Ellipsis, Plus } from \"lucide-react\";\nimport type { ReactNode } from \"react\";\nimport { Badge } from \"@/components/ui/badge\";\nimport { DropdownMenu } from \"@/components/ui/dropdown-menu\";\nimport { IconButton } from \"@/components/ui/icon-button\";\nimport { cx } from \"@/components/ui/lib\";\nimport { StatusDot, type StatusDotTone } from \"@/components/ui/status-dot\";\n\nexport type KanbanColumnHeaderProps = {\n  /** 这一列的状态，例如“进行中” */\n  title: string;\n  /** 圆点的颜色，按状态选，“进行中”用 info */\n  tone: StatusDotTone;\n  /** 这一列一共有几张，包括还没加载出来的 */\n  count: number;\n  /** 传了就有添加按钮 */\n  onAdd?: () => void;\n  /** 更多里的 MenuItem。不传就没有这个按钮 */\n  menu?: ReactNode;\n  /** 标题的 id：外面的一列写 aria-labelledby，读屏才知道进了哪一列 */\n  id?: string;\n  /** 只用来排布 */\n  className?: string;\n};\n\n/** 看板列头 KanbanColumnHeader：放在一列卡片的最上面 */\nexport function KanbanColumnHeader({\n  title,\n  tone,\n  count,\n  onAdd,\n  menu,\n  id,\n  className,\n}: KanbanColumnHeaderProps) {\n  return (\n    <div className={cx(\"relative flex h-10 items-center gap-2 pr-1 pl-2\", className)}>\n      <h2 id={id} className=\"flex min-w-0 font-semibold\">\n        <StatusDot tone={tone}>{title}</StatusDot>\n      </h2>\n      <Badge type=\"neutral\" value={count} />\n      <span className=\"sr-only\">张卡片</span>\n      <span className=\"ml-auto flex gap-2\">\n        {onAdd && (\n          <IconButton icon={Plus} label={`在“${title}”里添加`} size=\"sm\" onClick={() => onAdd()} />\n        )}\n        {menu && (\n          <DropdownMenu\n            align=\"end\"\n            trigger={<IconButton icon={Ellipsis} label={`“${title}”的更多操作`} size=\"sm\" />}\n          >\n            {menu}\n          </DropdownMenu>\n        )}\n      </span>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

@@ -130,6 +130,8 @@ export default {
     "donut-chart": { title: "环形图 DonutChart", categories: ["图表"] },
     "funnel-chart": { title: "漏斗图 FunnelChart", categories: ["图表"] },
     "heatmap-chart": { title: "热力图 HeatmapChart", categories: ["图表"] },
+    "kanban-card": { title: "看板卡片 KanbanCard", categories: ["展示"] },
+    "kanban-column-header": { title: "看板列头 KanbanColumnHeader", categories: ["展示"] },
     toast: { title: "轻提示 Toast", categories: ["反馈"] },
     dialog: { title: "对话框 Dialog", categories: ["反馈"] },
     "confirm-dialog": { title: "二次确认 ConfirmDialog", categories: ["反馈"] },
