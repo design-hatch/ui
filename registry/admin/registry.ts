@@ -83,6 +83,8 @@ export default {
     "drop-zone": { title: "拖拽上传 DropZone", categories: ["表单"] },
     "avatar-upload": { title: "头像上传 AvatarUpload", categories: ["表单"] },
     "import-result": { title: "导入结果 ImportResult", categories: ["表单"] },
+    "color-panel": { title: "颜色面板 ColorPanel", categories: ["表单"] },
+    "color-field": { title: "颜色框 ColorField", categories: ["表单"] },
     "org-switcher": { title: "组织切换 OrgSwitcher", categories: ["导航"] },
     "side-menu": { title: "侧边菜单 SideMenu", categories: ["导航"] },
     breadcrumb: { title: "面包屑 Breadcrumb", categories: ["导航"] },
