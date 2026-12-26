@@ -3,13 +3,21 @@
 import { useSyncExternalStore } from "react";
 import { cx } from "@/components/ui/lib";
 
-const MAC: Record<string, string> = { mod: "⌘", shift: "⇧", alt: "⌥", ctrl: "⌃", enter: "↵" };
+const MAC: Record<string, string> = {
+  mod: "⌘",
+  shift: "⇧",
+  alt: "⌥",
+  ctrl: "⌃",
+  enter: "↵",
+  esc: "Esc",
+};
 const OTHER: Record<string, string> = {
   mod: "Ctrl",
   shift: "Shift",
   alt: "Alt",
   ctrl: "Ctrl",
   enter: "Enter",
+  esc: "Esc",
 };
 
 const never = () => () => {};
