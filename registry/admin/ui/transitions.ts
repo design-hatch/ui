@@ -47,3 +47,25 @@ export const expandMotion = cx(
   "data-starting-style:h-0 data-ending-style:h-0 data-ending-style:duration-ui-fast motion-reduce:transition-none",
   leave,
 );
+
+/** 折叠面板向下展开，配合 Base UI 的 Accordion 用 */
+export const accordionMotion = cx(
+  "h-(--accordion-panel-height) overflow-hidden transition-[height] duration-ui-normal ease-ui-enter",
+  "data-starting-style:h-0 data-ending-style:h-0 data-ending-style:duration-ui-fast motion-reduce:transition-none",
+  leave,
+);
+
+/** 抽屉：从右边滑入。打开“减弱动态效果”时改成淡入淡出 */
+export const drawerMotion = cx(
+  "transition-[opacity,translate] duration-ui-slow ease-ui-enter data-ending-style:duration-ui-normal",
+  leave,
+  "motion-safe:data-starting-style:translate-x-full motion-safe:data-ending-style:translate-x-full",
+  "motion-reduce:data-starting-style:opacity-0 motion-reduce:data-ending-style:opacity-0",
+);
+
+/** 抽屉下面的遮罩，和抽屉一样长 */
+export const drawerBackdropMotion = cx(
+  "transition-opacity duration-ui-slow ease-ui-enter data-ending-style:duration-ui-normal",
+  fade,
+  leave,
+);
