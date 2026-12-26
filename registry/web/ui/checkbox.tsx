@@ -2,7 +2,14 @@
 
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { Check, Minus } from "lucide-react";
-import { type ComponentProps, type ReactNode, useId } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+} from "react";
 import { cx } from "@/components/ui/lib";
 
 export type CheckboxProps = Omit<
@@ -17,13 +24,37 @@ export type CheckboxProps = Omit<
 };
 
 /** 复选 Checkbox：可以多选，或单独表示“同意”。不预先勾选同意条款 */
-export function Checkbox({ error = false, disabled, children, className, ...rest }: CheckboxProps) {
+export function Checkbox({
+  error = false,
+  disabled,
+  children,
+  className,
+  onCheckedChange,
+  inputRef,
+  ...rest
+}: CheckboxProps) {
   const labelId = useId();
+  // 看不见的复选框，表单认的是它
+  const input = useRef<HTMLInputElement>(null);
+  useImperativeHandle(inputRef, () => input.current as HTMLInputElement, []);
+  // 脚本接上之前，点旁边的文字已经能勾上那个复选框，看得见的方框却没变。先放回去，再替访客点一次
+  useEffect(() => {
+    const box = input.current;
+    if (!box || box.checked === box.defaultChecked) return;
+    box.checked = box.defaultChecked;
+    box.click();
+  }, []);
   const box = (
     <BaseCheckbox.Root
       aria-labelledby={children ? labelId : undefined}
       aria-invalid={error || undefined}
       {...rest}
+      inputRef={input}
+      onCheckedChange={(next, details) => {
+        // <fieldset disabled> 禁用的是那个复选框，管不到外面看得见的这层
+        if (input.current?.matches(":disabled")) return details.cancel();
+        onCheckedChange?.(next, details);
+      }}
       disabled={disabled}
       className={cx(
         "relative inline-flex size-6 shrink-0 items-center justify-center rounded-ui-md transition-[background-color,box-shadow] duration-ui-fast",

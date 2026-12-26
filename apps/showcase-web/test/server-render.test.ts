@@ -13,6 +13,8 @@ let vite: ViteDevServer;
 before(async () => {
   vite = await createServer({
     root,
+    // 不和开着的展示应用、别的测试共用缓存，免得互相清掉
+    cacheDir: "node_modules/.vite-server-render",
     logLevel: "error",
     server: { middlewareMode: true, ws: false },
     optimizeDeps: { noDiscovery: true },
