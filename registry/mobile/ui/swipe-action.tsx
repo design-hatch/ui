@@ -26,6 +26,8 @@ const CONFIRM = 160;
 const EDGE = 30;
 /** 甩得够快就不看滑了多远，单位是每秒 */
 const FLING = 500;
+/** 认出是横滑之前，手指一般已经走了这么多。这一段不算，不然这一行会突然跳一下 */
+const SLOP = 20;
 /** 没有删除时，滑过全部按钮以后越拉越紧 */
 const RESISTANCE = 0.2;
 
@@ -158,6 +160,11 @@ export function SwipeAction({
   }, [stage, row]);
   useEffect(() => () => releaseRow(row), [row]);
 
+  /**
+   * 手指按下的位置。滑了多远用它来算，不用 translationX：iOS 会丢掉认出横滑之前走的那一段，
+   * 应用刚打开、正卡着的时候能丢掉大半，明明滑够了却又收回去
+   */
+  const down = useSharedValue(0);
   const from = useSharedValue(0);
   const ignored = useSharedValue(false);
   const half = useSharedValue(false);
@@ -172,13 +179,17 @@ export function SwipeAction({
     activeOffsetX: stage === "closed" ? -10 : [-10, 10],
     failOffsetX: stage === "closed" ? 10 : [-screen, screen],
     failOffsetY: [-10, 10],
+    onBegin: (event) => {
+      "worklet";
+      down.set(event.absoluteX);
+    },
     onActivate: (event) => {
       "worklet";
-      const x = event.absoluteX - event.translationX;
+      const x = down.get();
       ignored.set(x < EDGE || x > screen - EDGE);
       if (ignored.get()) return;
       if (settled.get() === "closed") spread.set(0);
-      from.set(offset.get() - event.translationX);
+      from.set(offset.get() - Math.max(-SLOP, Math.min(SLOP, event.absoluteX - x)));
       half.set(-offset.get() > total / 2);
       full.set(settled.get() === "confirm");
       scheduleOnRN(start);
@@ -186,7 +197,7 @@ export function SwipeAction({
     onUpdate: (event) => {
       "worklet";
       if (ignored.get()) return;
-      const next = Math.min(0, from.get() + event.translationX);
+      const next = Math.min(0, from.get() + event.absoluteX - down.get());
       const extra = next + total;
       offset.set(extra < 0 && !canDelete ? extra * RESISTANCE - total : next);
 
