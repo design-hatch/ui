@@ -5,5 +5,5 @@
       "@/components/ui/*": ["../../registry/mobile/ui/*"]
     }
   },
-  "include": ["index.ts", "src", "nativewind-env.d.ts"]
+  "include": ["src", "nativewind-env.d.ts"]
 }

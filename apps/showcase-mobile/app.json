@@ -16,6 +16,6 @@
         "backgroundColor": "#0067DF"
       }
     },
-    "plugins": ["./plugins/apple-button-only.ts"]
+    "plugins": ["expo-router", "./plugins/apple-button-only.ts"]
   }
 }

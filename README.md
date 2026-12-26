@@ -2,7 +2,7 @@
 
 design-hatch 的组件代码。设计在 [workspace](https://github.com/design-hatch/workspace)，这里把它写成各端能直接用的源码，不放任何业务内容。
 
-现在只有移动端，设计稿里的组件都写好了，还没在正式项目里用过。
+现在只有移动端，设计稿里的组件都写好了，还没在正式项目里用过。设计稿里的整页布局正在展示应用里逐屏实现，进度看应用里的“页面”目录。
 
 ## 目录
 
@@ -19,7 +19,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 
 - 两个包的结构相同：`src/` 是逻辑，`scripts/` 是命令入口，`test/` 是测试。`packages/tokens` 另有 `design/`（同步来的变量和它取自哪个设计提交）和 `dist/`（生成的主题）。
 - `registry/mobile/ui/` 里的文件都会装进项目，平铺，一个组件一个文件；`registry.ts` 是这个端的清单配置，登记对外的组件（标题和分类）和允许的依赖。分类用设计稿组件库的页面名，不为它另建子目录。
-- 展示应用的代码在 `src/`，每个组件的示例在 `src/demos/`，文件和组件同名，只导出一个组件。对外的组件都要有示例，`pnpm check` 会查。示例按 `registry.ts` 的分类分页、按登记的顺序排列，新增时不用改别的文件。`plugins/` 是改原生工程的 Expo 配置插件。应用图标是 `assets/icon.png` 和 `assets/icon-foreground.png`（Android 用，透明底），照 workspace 的 `foundations/logos/brand/` 画，商标或品牌色变了要重做。
+- 展示应用的代码在 `src/`，有两个入口。“组件”逐个看各种样子，示例在 `src/demos/`，文件和组件同名，只导出一个组件；对外的组件都要有示例，`pnpm check` 会查；目录按 `registry.ts` 的分类和登记的顺序排，新增时不用改别的文件。“页面”照 workspace 的 `mobile-layouts.pen` 拼成整屏，写在 `src/layouts/`，做法见下面的“展示应用里的页面”。`src/app/` 是 `expo-router` 的路由，只管换页和传数据。`plugins/` 是改原生工程的 Expo 配置插件。应用图标是 `assets/icon.png` 和 `assets/icon-foreground.png`（Android 用，透明底），照 workspace 的 `foundations/logos/brand/` 画，商标或品牌色变了要重做。
 - 类型检查的选项写在根目录：`tsconfig.base.json` 是各处共用的，`tsconfig.node.json` 给由 Node 直接运行的脚本和测试用，各目录自己的 `tsconfig.json` 继承其中一份。
 
 其他端按 `registry/<端>/` 增加，样式定稿以后再写：建好 `ui/` 和 `registry.ts`，`pnpm build` 会生成 `r/<端>/`，展示应用放在 `apps/showcase-<端>/`。各端组件各自实现，互相不引用，不为了统一牺牲操作习惯。
@@ -123,6 +123,19 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 选图、选文件、裁图、相机和扫码识别、地图、定位、系统权限都由项目负责，组件只管界面，不带这些原生依赖。
 
 Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写的是 `GESTURE_THRESHOLD_ACTIVATE`，`expo-haptics` 没有这一种，用了相近的 `GESTURE_START`。
+
+## 展示应用里的页面
+
+组件示例用来看一个组件的各种样子，页面用来看它们拼在一起对不对，两边都留着。
+
+- 名字和画板一致，写成 `<布局>_<状态>`，例如 `详情_图文详情 · 已报名`。`src/layouts/names.ts` 列出全部 97 个，`src/layouts/screens/` 每类布局一个文件，做好一屏就在那里加一行，目录里才能点开。
+- 每个状态能单独打开，直接停在画板画的样子，和设计稿并排对照；从链接也能打开，例如 `ui-showcase://layout/框架_首次加载`，中文要先编码。
+- “从首页走一遍”是能走通的流程，路由在 `src/app/sample/`，用的是同一批页面。
+- 页面不引用路由，换页和数据都由外面传进来。以后要放进安装清单，不用拆。
+- 几类布局共用的示例数据放 `src/layouts/sample-data.ts`，只有一类用的放在用它的页面文件里。
+- 示例内容照抄设计稿，“今天”固定是 2026 年 12 月 23 日。只有日历上的小圆点跟着真实日期走。
+- 照片从 workspace 的 `platforms/mobile/assets/photos/` 复制到 `assets/photos/`，用到哪张复制哪张。
+- 拼页面时发现组件不够用，先看设计怎么写，再改组件，不在页面里另做一套。
 
 ## 约定
 

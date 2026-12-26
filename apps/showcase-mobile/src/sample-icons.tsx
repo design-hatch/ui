@@ -63,6 +63,15 @@ export const CompassIcon = icon(
     <Path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" />
   </>,
 );
+export const CupSodaIcon = icon(
+  "CupSodaIcon",
+  <>
+    <Path d="m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8" />
+    <Path d="M5 8h14" />
+    <Path d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0" />
+    <Path d="m12 8 1-6h2" />
+  </>,
+);
 export const FlashlightIcon = icon(
   "FlashlightIcon",
   <>
@@ -81,6 +90,15 @@ export const FolderInputIcon = icon(
     <Path d="M2 13h8" />
     <Path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1" />
     <Path d="m7 16 3-3-3-3" />
+  </>,
+);
+export const FootprintsIcon = icon(
+  "FootprintsIcon",
+  <>
+    <Path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0" />
+    <Path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0" />
+    <Path d="M16 17h4" />
+    <Path d="M4 13h4" />
   </>,
 );
 export const ForwardIcon = icon(
@@ -143,6 +161,20 @@ export const MailOpenIcon = icon(
 export const MessageIcon = icon(
   "MessageIcon",
   <Path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />,
+);
+export const MoonIcon = icon(
+  "MoonIcon",
+  <Path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />,
+);
+export const PaletteIcon = icon(
+  "PaletteIcon",
+  <>
+    <Path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" />
+    <Circle cx={13.5} cy={6.5} r={0.5} />
+    <Circle cx={17.5} cy={10.5} r={0.5} />
+    <Circle cx={6.5} cy={12.5} r={0.5} />
+    <Circle cx={8.5} cy={7.5} r={0.5} />
+  </>,
 );
 export const PencilIcon = icon(
   "PencilIcon",
@@ -210,9 +242,34 @@ export const SheetIcon = icon(
     <Line x1={15} x2={15} y1={9} y2={21} />
   </>,
 );
+export const ShirtIcon = icon(
+  "ShirtIcon",
+  <Path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23" />,
+);
+export const SmartphoneIcon = icon(
+  "SmartphoneIcon",
+  <>
+    <Rect x={6} y={2} width={12} height={20} rx={2} ry={2} />
+    <Path d="M12 18h.01" />
+  </>,
+);
 export const StarIcon = icon(
   "StarIcon",
   <Path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" />,
+);
+export const SunIcon = icon(
+  "SunIcon",
+  <>
+    <Circle cx={12} cy={12} r={4} />
+    <Path d="M12 2v2" />
+    <Path d="M12 20v2" />
+    <Path d="m4.93 4.93 1.41 1.41" />
+    <Path d="m17.66 17.66 1.41 1.41" />
+    <Path d="M2 12h2" />
+    <Path d="M20 12h2" />
+    <Path d="m6.34 17.66-1.41 1.41" />
+    <Path d="m19.07 4.93-1.41 1.41" />
+  </>,
 );
 export const TicketIcon = icon(
   "TicketIcon",
