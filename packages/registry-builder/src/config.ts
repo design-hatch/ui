@@ -16,6 +16,11 @@ export type RegistryConfig<Category extends string = string> = {
   namespace: `@${string}`;
   /** 组件可以引用的包，由使用方的项目提供。要用新的包，先在这里登记 */
   peers: readonly string[];
+  /**
+   * 安装时由 shadcn 一起装好的包，键是包名，值是版本范围，例如 { "lucide-react": "^1.96.0" }。
+   * 只有用到它的组件才会带上。带原生代码、要重新编译的包不放这里，放 peers
+   */
+  dependencies?: Readonly<Record<string, string>>;
   /** 对外的组件，键是 ui/ 里的文件名。没列出的是内部部件，别的组件 import 了它，安装时会一起带上 */
   components: Readonly<Record<string, RegistryComponent<Category>>>;
   theme: {

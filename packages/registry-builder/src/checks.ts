@@ -23,6 +23,9 @@ const THEME_PREFIXES: Record<string, string[]> = {
   rounded: ["radius"],
   shadow: ["shadow"],
   text: ["text", "color"],
+  font: ["font"],
+  ease: ["ease"],
+  duration: ["transition-duration"],
 };
 
 /** 组件用到的颜色、圆角、字号、影子要在主题里 */
@@ -31,12 +34,15 @@ export function unknownThemeNames(items: RegistryItem[], css: string): string[] 
   for (const { name: item, content } of sources(items)) {
     for (const [, kind = "", name] of content.matchAll(
       // 中间可以带方向，例如 rounded-t-ui-3xl
-      /\b(bg|text|border|rounded|shadow)(?:-[trblxyse]{1,2})?-ui-([a-z0-9-]+)/g,
+      /\b(bg|text|border|rounded|shadow|outline|ring|fill|stroke|divide|caret|font|ease|duration)(?:-[trblxyse]{1,2})?-ui-([a-z0-9-]+)/g,
     )) {
       const prefixes = THEME_PREFIXES[kind] ?? ["color"];
       if (!prefixes.some((prefix) => css.includes(`--${prefix}-ui-${name}:`)))
         unknown.push(`${item}: ${kind}-ui-${name}`);
     }
+    // 任意值里直接写变量的，例如 shadow-[inset_0_0_0_2px_var(--color-ui-bg-surface)]
+    for (const [, name] of content.matchAll(/var\((--[a-z-]+-ui-[a-z0-9-]+)\)/g))
+      if (!css.includes(`${name}:`)) unknown.push(`${item}: ${name}`);
     for (const [, token] of content.matchAll(/useColor\("([a-z-]+)"\)/g))
       if (!css.includes(`--color-ui-${token}:`)) unknown.push(`${item}: ${token}`);
   }

@@ -31,6 +31,7 @@ export type RegistryItem = {
   title?: string;
   categories?: string[];
   docs?: string;
+  dependencies?: string[];
   registryDependencies?: string[];
   files: RegistryFile[];
   meta: { designCommit: string };
@@ -57,7 +58,8 @@ export function readTheme(platform: RegistryConfig["theme"]["platform"]) {
 }
 
 export function buildItems({ dir, config }: Registry): RegistryItem[] {
-  const peers = new Set(config.peers);
+  const dependencies = config.dependencies ?? {};
+  const allowed = new Set([...config.peers, ...Object.keys(dependencies)]);
   const meta = { designCommit: source.commit };
   const files = readdirSync(resolve(dir, "ui"))
     .filter((file) => /\.tsx?$/.test(file))
@@ -70,13 +72,18 @@ export function buildItems({ dir, config }: Registry): RegistryItem[] {
     const name = file.replace(/\.tsx?$/, "");
     const content = readFileSync(resolve(dir, "ui", file), "utf8");
     const component = config.components[name];
+    const { local, packages } = readImports(content, allowed);
+    const installed = packages.filter((id) => dependencies[id]);
     return {
       $schema: SCHEMA,
       name,
       type: "registry:ui",
       // 共用的部件没有登记，不带标题和分类
       ...(component && { title: component.title, categories: [...component.categories] }),
-      registryDependencies: readImports(content, peers).map((dep) => `${config.namespace}/${dep}`),
+      ...(installed.length > 0 && {
+        dependencies: installed.map((id) => `${id}@${dependencies[id]}`),
+      }),
+      registryDependencies: local.map((dep) => `${config.namespace}/${dep}`),
       // 路径从 ui/ 写起：shadcn 按它认出这是 ui 目录里的文件，装到使用方的 ui 目录下
       files: [{ path: `ui/${file}`, type: "registry:ui", content }],
       meta,
