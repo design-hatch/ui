@@ -67,6 +67,16 @@ for (const [title, file, name] of groups) {
   });
 }
 
+test("单选：没写 name 时服务端补一个，脚本接上之前一组里也只能选中一个", async () => {
+  const names = async (props: object) => {
+    const html = await render("radio", "RadioGroup", { label: "选择", options, ...props });
+    return [...html.matchAll(/<input type="radio"[^>]*?\bname="([^"]*)"/g)].map(([, name]) => name);
+  };
+  const [first, second] = await names({});
+  assert.ok(first && first === second);
+  assert.deepEqual(await names({ name: "plan" }), ["plan", "plan"]);
+});
+
 test("选项卡片：多选时不在选项里的不算", async () => {
   const html = await render("choice-card", "ChoiceCards", {
     label: "选",
@@ -160,6 +170,23 @@ test("文件规则：格式写成访客认得的名字，只收一种 Word 时�
   assert.equal(describeRules({}, 1), "");
 });
 
+test("文件规则：有一种说不出名字时，整句都不写", () => {
+  assert.deepEqual(formatNames("application/vnd.oasis.opendocument.text,text/markdown"), [
+    "ODT",
+    "MD",
+  ]);
+  // 没列在表里的，短的照写
+  assert.deepEqual(formatNames(".dwg,.tar.gz,application/wasm"), ["DWG", "TAR.GZ", "WASM"]);
+  for (const accept of ["application/*", "application/vnd.example.report", "*"]) {
+    assert.deepEqual(formatNames(`${accept},.pdf`), [], accept);
+    assert.equal(describeRules({ accept, maxMB: 5 }), "单个不超过 5 MB");
+  }
+  assert.equal(
+    explainRejected([{ name: "a.png", reason: "type" }], { accept: "application/*" }),
+    "“a.png”格式不支持，请换一个文件",
+  );
+});
+
 test("文件规则：看扩展名和类型，大小写不分，系统认不出类型时也能选", () => {
   const file = (name: string, type = "", size = 1) => ({ name, type, size });
   const ok = (accept: string, item: ReturnType<typeof file>) =>
@@ -172,6 +199,43 @@ test("文件规则：看扩展名和类型，大小写不分，系统认不出�
   assert.ok(!ok(".pdf", file("a.pdf.exe")));
   assert.ok(!ok("image/*", file("录屏.mov", "video/quicktime")));
   assert.ok(ok("", file("什么都行")));
+});
+
+test("文件规则：同一种格式的几个扩展名和类型，写了一个就都认", () => {
+  const ok = (accept: string, name: string, type = "") =>
+    checkFiles([{ name, type, size: 1 }], { accept }).accepted.length === 1;
+  for (const [accept, name, type] of [
+    [".jpg,.png", "IMG_1.JPEG", "image/jpeg"],
+    [".jpeg", "a.jpg"],
+    [".tif", "a.tiff"],
+    [".htm", "a.html"],
+    // 手机给的文件可能没有扩展名，或者看起来像有
+    [".pdf", "合同", "application/pdf"],
+    [".pdf", "发票2026.12", "application/pdf"],
+    // 系统没给类型
+    ["text/plain", "a.txt"],
+    ["audio/mpeg", "a.mp3"],
+    ["video/quicktime", "a.mov"],
+    ["image/svg+xml", "a.svg"],
+    ["text/markdown", "a.md"],
+    ["video/*", "a.3gp"],
+    ["application/*", "a.zip"],
+    // Windows 上的 CSV、ZIP
+    [".csv", "a.csv", "application/vnd.ms-excel"],
+    ["application/zip", "a.zip", "application/x-zip-compressed"],
+    [".tar.gz", "a.tar.gz"],
+    // 不带点的浏览器当成没写
+    ["pdf", "a.png"],
+  ] as const)
+    assert.ok(ok(accept, name, type), `${accept} 应该收 ${name}`);
+  for (const [accept, name, type] of [
+    [".jpg,.png", "a.gif", "image/gif"],
+    [".xls", "a.csv", "application/vnd.ms-excel"],
+    [".doc", "a.docx"],
+    [".pdf", "合同"],
+    ["image/*", "a.pdf"],
+  ] as const)
+    assert.ok(!ok(accept, name, type), `${accept} 不该收 ${name}`);
 });
 
 test("文件规则：没收下的写清是哪个、为什么、怎么改", () => {
