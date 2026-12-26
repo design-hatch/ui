@@ -16,9 +16,11 @@ const WECHAT_MIN_WIDTH = 24;
  */
 export function WechatLogo({ size = WECHAT_MIN_WIDTH }: { size?: number }) {
   const width = Math.max(size, WECHAT_MIN_WIDTH);
+  // Svg 会把宽高的小数去掉，画布矮一点标志就会缩小，宽不到 24。往上取整，标志在里面居中
+  const height = Math.ceil((width * 98.182) / 120);
   return (
     <View className="items-center" style={{ width: size }}>
-      <Svg width={width} height={(width * 98.182) / 120} viewBox="0 0 120 98.182">
+      <Svg width={width} height={height} viewBox="0 0 120 98.182">
         <Defs>
           <LinearGradient
             id="wechat-green"
