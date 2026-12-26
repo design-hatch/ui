@@ -125,7 +125,7 @@ const sheetOf = <Row>(rows: readonly Row[], reads: Reads<Row>, fields: readonly 
   ];
 };
 
-const CONTENT: Reads<Content> = {
+export const CONTENT_READS: Reads<Content> = {
   id: ["编号", ({ id }) => id],
   name: ["名称", ({ name }) => name],
   status: ["状态", ({ status }) => status],
@@ -162,17 +162,13 @@ function start(name: string, count: number, file: () => readonly (readonly Cell[
   runTasks();
 }
 
-/** 导出内容。对话框只告诉有多少条，文件里就从头取这么多 */
-export const startExport = (name: string, { fields, count }: ExportRequest) =>
-  start(name, count, () => sheetOf(CONTENTS.slice(0, count), CONTENT, fields));
-
-/** 导出别的数据，rows 就是要导出的那些 */
-export const startExportOf = <Row>(
+/** 开始导出，rows 就是要导出的那些。条数照对话框里写的 */
+export const startExport = <Row>(
   name: string,
-  { fields }: ExportRequest,
+  { fields, count }: ExportRequest,
   rows: readonly Row[],
   reads: Reads<Row>,
-) => start(name, rows.length, () => sheetOf(rows, reads, fields));
+) => start(name, count, () => sheetOf(rows, reads, fields));
 
 export function restart({ id }: TaskRecord) {
   TASKS.change((board) => restartTask(board, id, { by: ME, started: sampleNow("14:30") }));
@@ -181,4 +177,4 @@ export function restart({ id }: TaskRecord) {
 
 /** 示例没有接口，文件在浏览器里现写，选了 xlsx 也写成 CSV。原来就有的几个都写内容列表里的数据 */
 export const downloadTask = ({ id, name, total }: TaskRecord) =>
-  downloadCsv(name, FILES.get(id)?.() ?? sheetOf(CONTENTS.slice(0, total), CONTENT, USUAL));
+  downloadCsv(name, FILES.get(id)?.() ?? sheetOf(CONTENTS.slice(0, total), CONTENT_READS, USUAL));

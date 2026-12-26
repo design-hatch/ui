@@ -25,7 +25,7 @@ import { hiddenColumns, matches, neighbours, NO_FILTER, totalOf } from "./conten
 import type { ContentRecord } from "./content-records";
 import { ContentToolbar } from "./content-toolbar";
 import { EditContentDrawer } from "./edit-content-drawer";
-import { ExportDialog, type ExportDialogProps } from "./export-dialog";
+import { ExportDialog, type ExportRequest } from "./export-dialog";
 import { NewCategoryDialog } from "./new-category-dialog";
 import { NewViewDialog } from "./new-view-dialog";
 import { ALL_VIEW, type ContentView, type ListState, useContentList } from "./use-content-list";
@@ -90,7 +90,12 @@ export type ContentListProps = {
   /** 点了“导入” */
   onImport?: () => void;
   /** 点“导出”打开的对话框。opened 是打开时就弹着，total 是不管筛选一共几条 */
-  exports?: Pick<ExportDialogProps, "total" | "onExport"> & { opened?: boolean };
+  exports?: {
+    total: number;
+    /** rows 是选的那个范围里的，只有这里加载过的 */
+    onExport: (request: ExportRequest, rows: readonly Content[]) => Promise<string | undefined>;
+    opened?: boolean;
+  };
   /** 筛不出来时用插画代替图标 */
   noResultImage?: ReactNode;
   /** 现在的时间，写成 2026-12-23 16:30，不传就是真的现在。“近 30 天”“2 小时前”从它算 */
@@ -495,7 +500,16 @@ export function ContentList({
           found={found.length}
           total={exports.total}
           shown={columns.filter(({ key }) => !hidden.includes(key)).map(({ key }) => key)}
-          onExport={exports.onExport}
+          onExport={(request) =>
+            exports.onExport(
+              request,
+              {
+                selected: found.filter(({ id }) => selected.has(id)),
+                found,
+                all: items,
+              }[request.range],
+            )
+          }
         />
       )}
       <EditContentDrawer
