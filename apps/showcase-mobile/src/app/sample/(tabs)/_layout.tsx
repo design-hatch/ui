@@ -34,9 +34,12 @@ export default function SampleTabsLayout() {
 
 /** 正在看哪个标签。上面盖着别的页面时，还是原来那一个 */
 function useCurrentTab() {
-  const [, group, tab = "index"] = useSegments() as string[];
-  const [last, setLast] = useState(tab);
-  const current = group === "(tabs)" ? tab : last;
+  const segments = useSegments() as string[];
+  // 从 (tabs) 往后找，不数第几段：这个文件夹搬到别的层级也不会取错。改了文件夹的名字，这里要一起改
+  const at = segments.indexOf("(tabs)");
+  const tab = at < 0 ? undefined : (segments[at + 1] ?? "index");
+  const [last, setLast] = useState(tab ?? "index");
+  const current = tab ?? last;
   if (current !== last) setLast(current);
   return current;
 }
