@@ -236,6 +236,7 @@ const Content = memo(
           </Autocomplete.Empty>
           <Autocomplete.List
             ref={list}
+            aria-label="结果"
             className={cx(
               "relative min-h-0 scroll-py-2 overflow-y-auto overscroll-contain p-2 outline-none data-empty:hidden",
               thinScroll,

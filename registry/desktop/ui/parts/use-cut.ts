@@ -16,8 +16,11 @@ export function useCut(
     if (!element) return;
     const range = document.createRange();
     range.selectNodeContents(element);
+    // 差不到半个像素是量出来的零头，不算
     const look = () =>
-      setCut(range.getBoundingClientRect().width > element.getBoundingClientRect().width - less);
+      setCut(
+        range.getBoundingClientRect().width > element.getBoundingClientRect().width - less + 0.5,
+      );
     look();
     const observer = new ResizeObserver(look);
     observer.observe(element);

@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { MenuCheck, MenuDivider, MenuItem, MenuSub } from "@/components/ui/dropdown-menu";
 import { MenuBar } from "@/components/ui/menu-bar";
 import { usePlatform } from "@/components/ui/platform";
+import { TextField } from "@/components/ui/text-field";
 import { Row } from "../row";
 
 const MENU_BAR_RECENT = ["项目计划(1)", "预算表(2)", "会议记录(3)"];
@@ -102,11 +103,12 @@ export function MenuBarDemo() {
           defaultValue="光标停在这里，按一下 Alt，或者按 Alt+F"
           className="w-80 rounded-ui-md bg-ui-bg-sunken px-3 py-2 text-ui-sm"
         />
-        <input
+        <TextField
           ref={search}
-          aria-label="查找"
-          placeholder="选“编辑”里的“查找”，焦点到这里"
-          className="w-60 rounded-ui-md bg-ui-bg-sunken px-3 py-2 text-ui-sm"
+          label="查找"
+          description="选“编辑”里的“查找”，焦点到这里"
+          on="page"
+          className="w-60"
         />
         <span className="text-ui-sm text-ui-text-secondary">刚才选了：{last}</span>
       </Row>
