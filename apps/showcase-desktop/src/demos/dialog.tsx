@@ -8,6 +8,7 @@ import {
   type DialogResult,
 } from "@/components/ui/dialog";
 import { DropdownMenu, MenuItem } from "@/components/ui/dropdown-menu";
+import { TextField } from "@/components/ui/text-field";
 import { Row } from "../row";
 
 const dialogWait = (time = 1200) => new Promise<void>((resolve) => setTimeout(resolve, time));
@@ -161,17 +162,13 @@ export function DialogDemo() {
           title="新建文件夹"
           primary={{ label: "创建", onClick: create }}
         >
-          {/* 文本框写好以后换成 TextField */}
-          <label className="flex flex-col gap-1.5 text-ui-sm font-medium">
-            名称
-            <input
-              name="name"
-              defaultValue="新建文件夹"
-              onChange={() => setError("")}
-              className="h-8 rounded-ui-md bg-ui-bg-sunken px-3 font-normal outline-ui-border-focus focus:outline-2"
-            />
-            {error && <span className="text-ui-xs text-ui-error-text">{error}</span>}
-          </label>
+          <TextField
+            label="名称"
+            name="name"
+            defaultValue="新建文件夹"
+            error={error}
+            onValueChange={() => setError("")}
+          />
         </Dialog>
       </Row>
       <Row label="内容">

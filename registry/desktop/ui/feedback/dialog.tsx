@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { cx, isComposing, noDrag, thinScroll } from "@/components/ui/lib";
 import { useDialogFocus } from "@/components/ui/parts/dialog-focus";
 import { backdrop, modalMark } from "@/components/ui/parts/floating";
+import { createHosts } from "@/components/ui/parts/window-hosts";
 import { backdropMotion, centerMotion } from "@/components/ui/parts/transitions";
 import { usePlatform, usePopupContainer } from "@/components/ui/platform";
 import { StatusIcon, type StatusTone } from "@/components/ui/status-icon";
@@ -327,52 +328,35 @@ export type ConfirmOptions = Pick<
 };
 
 type Request = { options: ConfirmOptions; resolve: (agreed: boolean) => void };
-type Host = { holdsFocus: () => boolean; show: (request: Request) => void };
-
-const hosts: Host[] = [];
-/** 还没有 <ConfirmHost /> 时先排着 */
-const waiting: Request[] = [];
-
-function flush() {
-  const host = hosts.find((one) => one.holdsFocus()) ?? hosts.at(-1);
-  if (host) for (const request of waiting.splice(0)) host.show(request);
-}
+const { send, useHost } = createHosts<(request: Request) => void>();
 
 /**
  * 先问一句再做，在任何地方调用：if (await confirm({ title: "清空回收站？", danger: true, primary: { label: "清空" } })) …
  * 点了主要按钮是 true，取消和 Esc 是 false。几个一起问的一个一个来。窗口里要放一个 <ConfirmHost />
  */
 export const confirm = (options: ConfirmOptions): Promise<boolean> =>
-  new Promise((resolve) => {
-    waiting.push({ options, resolve });
-    flush();
-  });
+  new Promise((resolve) => send((ask) => ask({ options, resolve })));
 
 /** 放在窗口最外层，每个窗口只放一个。confirm() 问的话出现在这里 */
 export function ConfirmHost() {
-  const container = usePopupContainer();
   const [requests, setRequests] = useState<Request[]>([]);
   const [closing, setClosing] = useState(false);
   const agreed = useRef(false);
   const current = requests[0];
+  const [ask] = useState(() => (request: Request) => setRequests((all) => [...all, request]));
+  useHost(ask);
 
   const unanswered = useRef(requests);
   useEffect(() => {
     unanswered.current = requests;
   });
-  useEffect(() => {
-    const host: Host = {
-      holdsFocus: () => container?.current?.contains(document.activeElement) ?? false,
-      show: (request) => setRequests((all) => [...all, request]),
-    };
-    hosts.push(host);
-    flush();
-    return () => {
-      hosts.splice(hosts.indexOf(host), 1);
-      // 窗口关了，没答的都算取消
+  // 窗口关了，没答的都算取消
+  useEffect(
+    () => () => {
       for (const { resolve } of unanswered.current) resolve(false);
-    };
-  }, [container]);
+    },
+    [],
+  );
 
   const { primary, cancelLabel = "取消", ...options } = current?.options ?? NOTHING;
   const passed = (result: DialogResult) => {
