@@ -24,6 +24,7 @@ export const MEDIA: Screens<"媒体"> = {
   媒体_只看画面: ({ onBack }) => (
     <Media onBack={onBack} startZoom={{ zoom: 3, x: 0.632, y: 0.5 }} />
   ),
+  媒体_往下拖关闭: ({ onBack }) => <Media onBack={onBack} startDrop={{ x: 0.052, y: 0.184 }} />,
   媒体_加载原图: ({ onBack }) => <Media onBack={onBack} slow />,
   媒体_更多操作: ({ onBack }) => <Media onBack={onBack} startMore />,
 };
@@ -123,7 +124,11 @@ function Media({
   slow = false,
   startMore,
   startZoom,
-}: { onBack: () => void; slow?: boolean } & Pick<PhotoViewerProps, "startMore" | "startZoom">) {
+  startDrop,
+}: { onBack: () => void; slow?: boolean } & Pick<
+  PhotoViewerProps,
+  "startMore" | "startZoom" | "startDrop"
+>) {
   const [photos, setPhotos] = useState(PHOTOS);
   const [viewing, setViewing] = useState<{ index: number; from?: Rect } | undefined>({ index: 1 });
   const [first, setFirst] = useState(true);
@@ -206,6 +211,7 @@ function Media({
           measure={measure}
           startMore={first && startMore}
           startZoom={first ? startZoom : undefined}
+          startDrop={first ? startDrop : undefined}
           loadOriginal={slow ? loadOriginal : undefined}
           onStatusBarChange={setStatusBar}
           onClosed={() => setViewing(undefined)}

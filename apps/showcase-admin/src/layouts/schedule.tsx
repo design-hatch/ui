@@ -48,6 +48,7 @@ type Scope = (typeof SCOPES)[number]["value"];
 /** 日程：月、周、日三种看法，换来换去停在同一天。拖着能改时间，不用拖的在详情里改 */
 export function Schedule({
   view: firstView = "month",
+  day: firstDay,
   events,
   calendars,
   now,
@@ -55,6 +56,8 @@ export function Schedule({
 }: ScheduleRequests & {
   /** 打开时是哪种看法 */
   view?: ScheduleView;
+  /** 打开时停在哪一天，写成 2026-12-23。不传就是今天 */
+  day?: string;
   events: readonly ScheduleItem[];
   calendars: readonly ScheduleCalendar[];
   /** 现在，写成 2026-12-23 14:30 */
@@ -64,7 +67,7 @@ export function Schedule({
   const { items, move, add, save, remove } = useSchedule(events, requests);
   const [view, setView] = useState<ScheduleView>(firstView);
   /** 停在哪一天，画的是它所在的那个月、那一周 */
-  const [day, setDay] = useState(today);
+  const [day, setDay] = useState(firstDay ?? today);
   const [scope, setScope] = useState<Scope>("all");
   const [opened, setOpened] = useState<OpenedEvent>();
   const [target, setTarget] = useState<ScheduleTarget>();

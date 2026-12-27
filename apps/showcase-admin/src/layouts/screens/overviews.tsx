@@ -62,7 +62,7 @@ export const partlyFailed = () =>
     FRAME,
   );
 
-function Desk() {
+function Desk({ handling }: { handling?: string }) {
   const go = useGo();
   const [todos, setTodos] = useState(TODOS);
   const count = waiting(todos);
@@ -79,6 +79,7 @@ function Desk() {
       now={NOW}
       user="张三"
       todos={todos}
+      handling={handling}
       onHandle={async ({ id }, result) => {
         const error = await fakeRequest();
         if (error) return error;
@@ -153,4 +154,5 @@ export const OVERVIEWS = {
       FRAME,
     ),
   概览_工作台: () => <Desk />,
+  概览_处理待办: () => <Desk handling="todo-1" />,
 } satisfies Screens;

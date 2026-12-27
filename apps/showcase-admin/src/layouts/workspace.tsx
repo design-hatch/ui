@@ -43,6 +43,7 @@ export function Workspace({
   now,
   user,
   todos,
+  handling: firstHandling,
   onHandle,
   shortcuts,
   meetings,
@@ -55,6 +56,8 @@ export function Workspace({
   now: string;
   user: string;
   todos: readonly Todo[];
+  /** 打开时就在处理哪一件，值是 id */
+  handling?: string;
   /** 处理一件，没成功时返回原因。成功后由外面把结果写进 todos */
   onHandle: (todo: Todo, result: Omit<TodoResult, "at">) => Promise<string | void>;
   shortcuts: readonly Shortcut[];
@@ -66,7 +69,7 @@ export function Workspace({
   renderLink?: RenderLink;
 }) {
   const [tab, setTab] = useState<Tab>("approve");
-  const [handling, setHandling] = useState<Todo>();
+  const [handling, setHandling] = useState(() => todos.find(({ id }) => id === firstHandling));
   const box = useRef<HTMLDivElement>(null);
   /** 点的是第几行。处理完这一行没了，焦点放到补上来的那一行 */
   const row = useRef(0);

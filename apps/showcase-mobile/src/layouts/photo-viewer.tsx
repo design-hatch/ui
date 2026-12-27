@@ -61,9 +61,9 @@ export type PhotoViewerProps = {
   onDelete: (photo: ViewerPhoto) => Done;
   /** 打开时就弹出更多操作，对照“更多操作”用 */
   startMore?: boolean;
-} & Pick<PhotoStageProps<ViewerPhoto>, "from" | "measure" | "onClosed" | "startZoom">;
+} & Pick<PhotoStageProps<ViewerPhoto>, "from" | "measure" | "onClosed" | "startZoom" | "startDrop">;
 
-/** 设计稿“媒体”：全屏看图的看图、只看画面、加载原图、更多操作。盖在页面最上面，关闭后由外面拿掉 */
+/** 设计稿“媒体”：全屏看图的看图、只看画面、往下拖关闭、加载原图、更多操作。盖在页面最上面，关闭后由外面拿掉 */
 export function PhotoViewer({
   photos,
   startIndex,
@@ -80,6 +80,7 @@ export function PhotoViewer({
   measure,
   onClosed,
   startZoom,
+  startDrop,
 }: PhotoViewerProps) {
   const insets = useSafeAreaInsets();
   const sides = useSides(16);
@@ -131,6 +132,7 @@ export function PhotoViewer({
         from={from}
         measure={measure}
         startZoom={startZoom}
+        startDrop={startDrop}
         accessibilityLabel={photo.title}
         onClosing={() => onStatusBarChange("page")}
         onClosed={onClosed}

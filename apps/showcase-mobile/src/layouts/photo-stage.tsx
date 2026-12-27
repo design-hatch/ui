@@ -64,6 +64,8 @@ export type PhotoStageProps<Photo extends Size & { id: string }> = {
   onZoomedChange: (zoomed: boolean) => void;
   /** 打开时就放大着，x、y 是图上的哪一点在屏幕中间，从 0 到 1 */
   startZoom?: { zoom: number; x: number; y: number };
+  /** 打开时正往下拖到一半，x、y 是离开了屏幕宽、高的几成 */
+  startDrop?: { x: number; y: number };
   /** 正中间的提示，换图、拖动时先淡出 */
   center?: ReactNode;
   /** 四周的操作，一往下拖就先淡出，不压在图上 */
@@ -138,6 +140,7 @@ function Stage<Photo extends Size & { id: string }>({
   onLongPress,
   onZoomedChange,
   startZoom,
+  startDrop = { x: 0, y: 0 },
   center,
   children,
   accessibilityLabel,
@@ -157,8 +160,8 @@ function Stage<Photo extends Size & { id: string }>({
   const x = useSharedValue(startZoom ? (0.5 - startZoom.x) * base.width * startZoom.zoom : 0);
   const y = useSharedValue(startZoom ? (0.5 - startZoom.y) * base.height * startZoom.zoom : 0);
   /** 往下拖着关闭时离开了多远 */
-  const dropX = useSharedValue(0);
-  const dropY = useSharedValue(0);
+  const dropX = useSharedValue(startDrop.x * area.width);
+  const dropY = useSharedValue(startDrop.y * area.height);
   /** 0 在原来的小图那里，1 全屏 */
   const open = useSharedValue(from ? 0 : 1);
   const origin = useSharedValue<Rect | null>(from ?? null);

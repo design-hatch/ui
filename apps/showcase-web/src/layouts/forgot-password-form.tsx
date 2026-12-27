@@ -13,15 +13,21 @@ type ForgotPasswordData = { email: string };
 export type ForgotPasswordFormProps = {
   /** 链接多久以后就不能用了，例如“30 分钟” */
   validFor: string;
+  /** 打开时就已经发到了这个邮箱 */
+  sentTo?: string;
   /** 交给接口。邮箱没注册过也算成功，不透露账号在不在；只有发得太频繁这类才返回原因 */
   onSend: SubmitForm<ForgotPasswordData>;
 };
 
 /** 填邮箱，发重设密码的链接。发出去以后换成说明，可以换个邮箱再发 */
-export function ForgotPasswordForm({ validFor, onSend }: ForgotPasswordFormProps) {
+export function ForgotPasswordForm({
+  validFor,
+  sentTo: firstSentTo = "",
+  onSend,
+}: ForgotPasswordFormProps) {
   /** 发到了哪里，还没发时是空的 */
-  const [sentTo, setSentTo] = useState("");
-  const [email, setEmail] = useState("");
+  const [sentTo, setSentTo] = useState(firstSentTo);
+  const [email, setEmail] = useState(firstSentTo);
   const top = useRef<HTMLDivElement>(null);
   const shown = useRef(sentTo);
   // 整块换掉了，焦点移过去，读屏才会念

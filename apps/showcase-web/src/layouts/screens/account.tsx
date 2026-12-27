@@ -95,6 +95,18 @@ function ResetPasswordScreen() {
   );
 }
 
+const forgotPassword = (sentTo?: string) => (
+  <ForgotPassword
+    validFor="30 分钟"
+    sentTo={sentTo}
+    signInHref="/login"
+    onSend={async ({ email }) => {
+      await wait();
+      if (email.startsWith("often")) return "发得太频繁了，请一分钟后再试";
+    }}
+  />
+);
+
 /** 登录、注册和找回密码 */
 export const ACCOUNT = {
   账号_登录: () => <SignInScreen />,
@@ -103,15 +115,7 @@ export const ACCOUNT = {
   ),
   账号_注册: () => <SignUpScreen />,
   "账号_注册 · 验证邮箱": () => <VerifyEmailScreen />,
-  账号_找回密码: () => (
-    <ForgotPassword
-      validFor="30 分钟"
-      signInHref="/login"
-      onSend={async ({ email }) => {
-        await wait();
-        if (email.startsWith("often")) return "发得太频繁了，请一分钟后再试";
-      }}
-    />
-  ),
+  账号_找回密码: () => forgotPassword(),
+  "账号_找回密码 · 已发送": () => forgotPassword(EMAIL),
   "账号_找回密码 · 设新密码": () => <ResetPasswordScreen />,
 } satisfies Screens;

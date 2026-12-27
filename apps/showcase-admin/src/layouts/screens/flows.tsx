@@ -74,11 +74,12 @@ const board = () =>
     },
   );
 
-/** 月和周是同一页的两种看法 */
-const schedule = (view: ScheduleView) => () =>
+/** 月、周、日是同一页的三种看法 */
+const schedule = (view: ScheduleView, day?: string) => () =>
   inFrame(
     <Schedule
       view={view}
+      day={day}
       events={SCHEDULE}
       calendars={CALENDARS}
       now={NOW}
@@ -95,4 +96,7 @@ export const FLOWS = {
   流程_看板: board,
   流程_日历月: schedule("month"),
   流程_日历周: schedule("week"),
+  // 出差的那一周
+  流程_日历周全天: schedule("week", "2026-12-16"),
+  流程_日历日: schedule("day"),
 } satisfies Screens;
