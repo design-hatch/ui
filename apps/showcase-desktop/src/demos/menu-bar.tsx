@@ -52,10 +52,17 @@ export function MenuBarDemo() {
                   <MenuItem shortcut="mod+shift+s" onSelect={() => setLast("另存为")}>
                     另存为(A)…
                   </MenuItem>
+                  <MenuItem onSelect={() => setLast("导出")}>导出(E)</MenuItem>
                   <MenuDivider />
-                  <MenuItem shortcut="alt+f4" onSelect={() => setLast("退出")}>
-                    退出(X)
+                  <MenuItem shortcut="mod+," onSelect={() => setLast("偏好设置")}>
+                    偏好设置(P)
                   </MenuItem>
+                  <MenuDivider />
+                  <MenuItem shortcut="mod+w" onSelect={() => setLast("关闭窗口")}>
+                    关闭窗口(C)
+                  </MenuItem>
+                  {/* 不写 Alt+F4：这组键由系统管，关的只是当前窗口 */}
+                  <MenuItem onSelect={() => setLast("退出")}>退出(X)</MenuItem>
                 </>
               ),
             },
@@ -96,7 +103,17 @@ export function MenuBarDemo() {
             { label: "窗口(W)", disabled: true, content: null },
             {
               label: "帮助(H)",
-              content: <MenuItem onSelect={() => setLast("使用说明")}>使用说明(U)</MenuItem>,
+              content: (
+                <>
+                  <MenuItem onSelect={() => setLast("使用说明")}>使用说明(H)</MenuItem>
+                  <MenuItem shortcut="mod+shift+p" onSelect={() => setLast("命令面板")}>
+                    命令面板(P)
+                  </MenuItem>
+                  <MenuDivider />
+                  <MenuItem onSelect={() => setLast("检查更新")}>检查更新(U)</MenuItem>
+                  <MenuItem onSelect={() => setLast("关于")}>关于(A)</MenuItem>
+                </>
+              ),
             },
           ]}
         />
