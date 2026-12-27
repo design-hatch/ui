@@ -1,14 +1,84 @@
 "use client";
 
 import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
+import { isVisible } from "@/components/ui/lib";
 
 const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex]";
+const FLOATING = "[data-floating]";
+const MENU_BAR = "[role=menubar]";
 /** 只是路过的：菜单、下拉这类一闪就没的（见 parts/floating.ts 的 floatingMark），和菜单栏 */
-const PASSING = "[data-floating], [role=menubar]";
+const PASSING = `${FLOATING}, ${MENU_BAR}`;
 
-const isFree = (element: HTMLElement) => element.isConnected && !element.matches(":disabled");
-const canStop = (element: HTMLElement) =>
-  isFree(element) && element.tabIndex >= 0 && element.checkVisibility();
+/**
+ * 最后停过的地方。从菜单里打开的，要的是菜单按钮，不是菜单里的那一项。
+ * 整页只记一份：用到时才放进来的对话框，也知道之前停在哪里
+ */
+let last: HTMLElement | null = null;
+if (typeof document !== "undefined") {
+  document.addEventListener("focusin", ({ target }) => {
+    if (target instanceof HTMLElement && !target.closest(PASSING)) last = target;
+  });
+  // 点了空白，焦点哪里都不在，之前停过的就不算了。切到别的应用的不算
+  document.addEventListener("focusout", ({ target, relatedTarget }) => {
+    if (target === last && !relatedTarget && document.hasFocus()) last = null;
+  });
+  // Safari 里点按钮，焦点不会停到按钮上，自己记下来
+  document.addEventListener(
+    "click",
+    ({ target }) => {
+      if (document.activeElement !== document.body || !(target instanceof Element)) return;
+      const pressed = target.closest<HTMLElement>(FOCUSABLE);
+      if (pressed && !pressed.closest(PASSING)) last = pressed;
+    },
+    true,
+  );
+}
+
+/** 停得上去的。浮层里的要浮层还开着，菜单点完就关了 */
+const isFree = (element: HTMLElement) =>
+  element.isConnected &&
+  !element.matches(":disabled") &&
+  isVisible(element) &&
+  (element.closest(FLOATING)?.matches("[data-open]") ?? true);
+
+/** 从哪里打开的。前面的已经没了，就用后面的 */
+type Opened = {
+  popup: RefObject<HTMLElement | null>;
+  origins: HTMLElement[];
+  /** 都没了时，那一刻排在它后面和前面的，由近到远 */
+  around: HTMLElement[];
+};
+/** 开着的、正在关的，从一个里面打开另一个时要找回最早的来处 */
+const opened = new Set<Opened>();
+
+function look(popup: Opened["popup"]): Opened {
+  const { activeElement: active, body } = document;
+  const here =
+    active instanceof HTMLElement && active !== body && !active.closest(MENU_BAR) ? active : null;
+  const origins = [here, here && !here.closest(FLOATING) ? null : last].filter(
+    (element) => element !== null,
+  );
+  const origin = origins.find((element) => !element.closest(FLOATING));
+  const outer = [...opened].find(({ popup: { current } }) =>
+    origins.some((element) => current?.contains(element)),
+  );
+  let around: HTMLElement[] = [];
+  if (origin?.isConnected) {
+    const scope = outer?.popup.current ?? document;
+    const others = [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+      (element) => element !== origin && !element.closest(PASSING),
+    );
+    const isAfter = (element: HTMLElement) =>
+      origin.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING;
+    around = [...others.filter(isAfter), ...others.filter((one) => !isAfter(one)).reverse()];
+  }
+  // 从另一个对话框里打开的，它跟着关了，就回到打开它的地方
+  return {
+    popup,
+    origins: [...origins, ...(outer?.origins ?? [])],
+    around: [...around, ...(outer?.around ?? [])],
+  };
+}
 
 /**
  * 对话框关掉后焦点去哪里：默认回到打开它的地方；那里已经没了（例如删掉的那一行）时，
@@ -20,45 +90,27 @@ export function useDialogFocus(
   open: boolean,
   focusAfterClose: (() => HTMLElement | null | undefined) | undefined,
 ) {
-  /** 最后停过的地方。从菜单里打开的，要的是菜单按钮，不是菜单里的那一项 */
-  const last = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    const onFocusIn = ({ target }: FocusEvent) => {
-      if (!(target instanceof HTMLElement) || target.closest(PASSING)) return;
-      if (!popup.current?.contains(target)) last.current = target;
-    };
-    document.addEventListener("focusin", onFocusIn);
-    return () => document.removeEventListener("focusin", onFocusIn);
-  }, [popup]);
-
-  /** 从哪里打开的，那一刻它后面和前面各有什么 */
-  const from = useRef<HTMLElement | null>(null);
-  const around = useRef<HTMLElement[]>([]);
+  const from = useRef<Opened | null>(null);
   /** 是不是用键盘关的。用鼠标的不挪：停在别的按钮上看不出来，再按空格就误点了 */
   const byKeyboard = useRef(false);
 
   useLayoutEffect(() => {
     if (!open) return;
-    const { activeElement: active, body } = document;
-    const here = active instanceof HTMLElement && active !== body && !active.closest(PASSING);
-    const origin = here ? active : last.current;
-    from.current = origin;
-    const all = [...document.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-      (element) => element !== origin && !element.closest(PASSING),
-    );
-    const isAfter = (element: HTMLElement) =>
-      origin && origin.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING;
-    around.current = origin?.isConnected
-      ? [...all.filter(isAfter), ...all.filter((element) => !isAfter(element)).reverse()]
-      : [];
+    if (from.current) opened.delete(from.current);
+    from.current = look(popup);
+    opened.add(from.current);
     return () => {
       byKeyboard.current = document.activeElement?.matches(":focus-visible") ?? false;
     };
-  }, [open]);
+  }, [open, popup]);
 
   const target = () => {
-    if (from.current && isFree(from.current)) return from.current;
-    return (byKeyboard.current && around.current.find(canStop)) || false;
+    if (!from.current) return false;
+    const { origins, around } = from.current;
+    return (
+      origins.find(isFree) ??
+      ((byKeyboard.current && around.find((one) => one.tabIndex >= 0 && isFree(one))) || false)
+    );
   };
 
   const finalFocus = () => {
@@ -70,16 +122,22 @@ export function useDialogFocus(
 
   // 打开它的那一行和对话框一起被拿掉时，上面还看得到那一行，焦点却放不上去，等都拿掉了再看一次
   const settle = useRef(() => {
-    if (from.current && document.activeElement === document.body) {
+    if (!from.current) return;
+    if (document.activeElement === document.body) {
       const next = target();
       if (next) next.focus();
     }
+    opened.delete(from.current);
     from.current = null;
-    around.current = [];
   });
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => {
     const { current } = settle;
-    return () => void setTimeout(current);
+    // StrictMode 会先假装拿掉一次，马上又放回来，那一次不算
+    clearTimeout(timer.current);
+    return () => {
+      timer.current = setTimeout(current);
+    };
   }, []);
 
   return { finalFocus, settle: settle.current };

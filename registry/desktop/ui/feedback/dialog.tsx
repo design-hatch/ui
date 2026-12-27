@@ -14,9 +14,10 @@ import {
 } from "react";
 import { ActionRow } from "@/components/ui/action-row";
 import { Button } from "@/components/ui/button";
-import { cx, isComposing, noDrag, thinScroll } from "@/components/ui/lib";
+import { cx, focusInner, isComposing, isVisible, noDrag, thinScroll } from "@/components/ui/lib";
 import { useDialogFocus } from "@/components/ui/parts/dialog-focus";
 import { backdrop, modalMark } from "@/components/ui/parts/floating";
+import { keepEvents } from "@/components/ui/parts/keep-events";
 import { createHosts } from "@/components/ui/parts/window-hosts";
 import { backdropMotion, centerMotion } from "@/components/ui/parts/transitions";
 import { usePlatform, usePopupContainer } from "@/components/ui/platform";
@@ -67,7 +68,7 @@ export type DialogProps = {
   focusAfterClose?: () => HTMLElement | null | undefined;
   /** 关好了：动画放完，焦点也还回去了 */
   onClosed?: () => void;
-  /** 输入框、清单 DialogList、对比 DialogCompare 这类内容。太长时在中间滚动，按钮一直看得到。在输入框里按回车就是主要按钮 */
+  /** 输入框、清单 DialogList、对比 DialogCompare 这类内容。太长时在中间滚动，按钮一直看得到。在输入框里按回车就是主要按钮。有写错了还没改的，先停到那一格 */
   children?: ReactNode;
 };
 
@@ -112,6 +113,8 @@ export function Dialog(props: DialogProps) {
     const { cancel = CANCEL, ...rest } = current.props;
     const action = { ...rest, cancel }[which];
     if (!action || action.disabled || !rest.open || current.busy) return;
+    const wrong = which === "primary" && firstWrong(form.current);
+    if (wrong) return wrong.focus();
     const mine = current.round;
     current.busy = true;
     setReason("");
@@ -170,11 +173,15 @@ export function Dialog(props: DialogProps) {
     >
       <BaseDialog.Portal container={usePopupContainer()}>
         {/* 遮罩和对话框包在一起，后开的整个盖住先开的。正在关时点得到底下 */}
-        <div className="pointer-events-none absolute inset-0 z-50">
+        <div {...keepEvents} className="pointer-events-none absolute inset-0 z-50">
           <BaseDialog.Backdrop
             forceRender
             // 点遮罩不关，焦点也留在里面
-            onMouseDown={(event) => event.preventDefault()}
+            onMouseDown={(event) => {
+              event.preventDefault();
+              // 正在写的输入框已经先离开了，见 parts/use-leave-on-press.ts
+              if (document.activeElement === document.body) popup.current?.focus();
+            }}
             className={cx(
               backdrop,
               backdropMotion,
@@ -206,11 +213,34 @@ export function Dialog(props: DialogProps) {
   );
 }
 
+/**
+ * 第一个写错了还没改的，例如日期框里的 2026-02-30：它的值是空的，不拦就当成没填交出去了。
+ * 由输入框自己用 setCustomValidity 写明。必填这些不管，页面自己判断
+ */
+const firstWrong = (form: HTMLFormElement | null) =>
+  ([...(form?.elements ?? [])] as HTMLInputElement[]).find(
+    ({ willValidate, validity }) => willValidate && validity.customError,
+  );
+
+/** 里面的放不下、要滚动才看得完 */
+function useOverflow(box: RefObject<HTMLElement | null>) {
+  const [over, setOver] = useState(false);
+  useLayoutEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    const look = () => setOver(element.scrollHeight > element.clientHeight + 1);
+    look();
+    const observer = new ResizeObserver(look);
+    // 内容变多时，自己可能早就到头了，不再变高
+    for (const one of [element, ...element.children]) observer.observe(one);
+    return () => observer.disconnect();
+  });
+  return over;
+}
+
 function firstFocus(popup: HTMLElement | null, danger: boolean) {
   const find = (selector: string) =>
-    [...(popup?.querySelectorAll<HTMLElement>(selector) ?? [])].find((element) =>
-      element.checkVisibility(),
-    );
+    [...(popup?.querySelectorAll<HTMLElement>(selector) ?? [])].find(isVisible);
   const field = danger ? undefined : find(FIELDS);
   // 和按 Tab 进来一样全选，默认的名称可以直接改掉
   if (field instanceof HTMLInputElement) field.select();
@@ -249,6 +279,8 @@ const Content = memo(
   }: ContentProps) {
     const mac = usePlatform() === "mac";
     const hasChildren = Children.toArray(children).length > 0;
+    const scroller = useRef<HTMLDivElement>(null);
+    const long = useOverflow(scroller);
     const button = (which: Which, action: DialogAction) => ({
       "data-action": which,
       disabled: action.disabled || (busy !== null && busy !== which),
@@ -277,7 +309,11 @@ const Content = memo(
         {(description || hasChildren) && (
           // 上下各多留 4，里面控件的焦点描边才不会被裁掉
           <div
+            ref={scroller}
+            // 放不下时要能停进来，用方向键、PageDown 往下看。里面没有别的能停的也看得完
+            {...(long && { tabIndex: 0, role: "group", "aria-label": "对话框内容" })}
             className={cx(
+              focusInner,
               "relative -mb-1 min-h-0 overflow-y-auto overscroll-contain px-6 py-1",
               thinScroll,
             )}

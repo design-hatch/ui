@@ -94,12 +94,13 @@ export function RadioGroup<Value extends string>({
   };
   useImperativeHandle(ref, () => ({ focus }), []);
 
-  // 焦点停在某一项上时，那一项被去掉了：焦点留在组里
+  // 焦点停在某一项上时，那一项被去掉了，或者整组禁用一会儿等保存：焦点留在组里，恢复时放回来
   const inside = useRef(false);
   useLayoutEffect(() => {
-    if (!inside.current || document.activeElement !== document.body) return;
-    inside.current = false;
-    focus();
+    const { activeElement: active, body } = document;
+    if (!inside.current || root.current?.contains(active)) return;
+    if (active === body) focus();
+    else inside.current = false;
   });
 
   return (
@@ -118,9 +119,9 @@ export function RadioGroup<Value extends string>({
         onFocus={() => {
           inside.current = true;
         }}
-        onBlur={() => {
-          // 切到别的应用时焦点其实还在原处
-          if (document.hasFocus()) inside.current = false;
+        onBlur={({ target }) => {
+          // 切到别的应用时焦点其实还在原处；因为被禁用才丢的，也不算离开
+          if (document.hasFocus() && !target.matches(":disabled")) inside.current = false;
         }}
         value={selected}
         onValueChange={(next) => {
@@ -221,10 +222,14 @@ const circle = (on: boolean, disabled: boolean, invalid: boolean) =>
           "border bg-ui-bg-disabled text-ui-text-disabled",
           on ? "border-transparent" : "border-ui-border-default",
         )
-      : on
-        ? "border border-transparent bg-ui-brand-solid text-ui-brand-on-solid group-hover/radio:bg-ui-brand-solid-hover"
-        : cx(
-            "bg-ui-bg-surface group-hover/radio:after:bg-ui-bg-hover group-active/radio:after:bg-ui-bg-pressed",
-            invalid ? "border-[1.5px] border-ui-error-text" : "border border-ui-border-strong",
-          ),
+      : cx(
+          on
+            ? "border border-transparent bg-ui-brand-solid text-ui-brand-on-solid group-hover/radio:bg-ui-brand-solid-hover"
+            : cx(
+                "bg-ui-bg-surface group-hover/radio:after:bg-ui-bg-hover group-active/radio:after:bg-ui-bg-pressed in-[fieldset:disabled]:border-ui-border-default",
+                invalid ? "border-[1.5px] border-ui-error-text" : "border border-ui-border-strong",
+              ),
+          // 外面套了 <fieldset disabled> 时收不到 disabled，也换成禁用的样子
+          "in-[fieldset:disabled]:bg-ui-bg-disabled in-[fieldset:disabled]:text-ui-text-disabled",
+        ),
   );

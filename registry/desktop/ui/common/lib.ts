@@ -12,6 +12,12 @@ export type IconComponent = ComponentType<{ size?: number | string; className?: 
 export const isComposing = (event: KeyboardEvent) =>
   event.nativeEvent.isComposing || event.keyCode === 229;
 
+/** 看不看得见。checkVisibility 要 Safari 17.4，旧一点的 macOS 上没有，改看占不占地方 */
+export const isVisible = (element: Element): boolean =>
+  typeof element.checkVisibility === "function"
+    ? element.checkVisibility({ visibilityProperty: true })
+    : element.getClientRects().length > 0 && getComputedStyle(element).visibility === "visible";
+
 /** 键盘焦点，描在外面、隔 2：有底色的控件用 */
 export const focusOuter =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-border-focus";

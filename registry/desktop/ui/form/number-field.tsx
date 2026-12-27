@@ -3,7 +3,14 @@
 import { Field as BaseField } from "@base-ui/react/field";
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { type ReactNode, type Ref, useRef } from "react";
+import {
+  type ReactNode,
+  type Ref,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { flushSync } from "react-dom";
 import { cx, isComposing, layer, lockedText } from "@/components/ui/lib";
 import { Field, type FieldTexts } from "@/components/ui/parts/field";
@@ -14,7 +21,9 @@ import {
   focusFieldInput,
   type Surface,
 } from "@/components/ui/parts/field-box";
+import { createNumberDraft } from "@/components/ui/parts/number-draft";
 import { useFieldValue } from "@/components/ui/parts/use-field-value";
+import { useLeaveOnPress } from "@/components/ui/parts/use-leave-on-press";
 import { Tooltip } from "@/components/ui/tooltip";
 
 type NumberProps = {
@@ -92,14 +101,45 @@ export function NumberField(props: NumberFieldProps) {
   // 看不见的输入框，表单认的是它
   const hidden = useRef<HTMLInputElement>(null);
   const [value, setValue] = useFieldValue(clean(controlled), clean(defaultValue) ?? null, hidden);
+  const box = useRef<HTMLDivElement>(null);
+  // 写了一半去按别的对象：先写完，再轮到换
+  useLeaveOnPress(box);
+  const input = useRef<HTMLInputElement>(null);
+  useImperativeHandle(ref, () => input.current as HTMLInputElement, []);
   /** 停进来以后改过没有 */
   const changed = useRef(false);
   /** 切到别的应用去了，不是真的离开 */
   const away = useRef(false);
+  /** 正在丢开写了一半的字，这时报上来的都不算 */
+  const dropping = useRef(false);
 
-  const box = (
+  const [draft] = useState(createNumberDraft);
+  const target = { change: onValueChange, commit: onValueCommitted, min, max, decimals };
+  useLayoutEffect(() => {
+    // 写了一半外面换了值：别人改了、表单重置、用键盘换了选中的对象。先替原来的写完，再换成新的值
+    if (draft.replaced(value, target)) {
+      draft.settle();
+      changed.current = false;
+      const { current } = input;
+      if (!current || current !== document.activeElement) return;
+      // 写的字由 Base UI 记着，让它以为离开过一次才会换。焦点其实没动，切到别的应用时也管用
+      dropping.current = true;
+      current.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+      dropping.current = false;
+      current.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    } else if (disabled || readOnly) draft.settle();
+  });
+  // 还没离开就整个被拿掉了，例如按 Esc 关掉浮层：浏览器不会再报失去焦点
+  useLayoutEffect(() => () => draft.settle(), [draft]);
+
+  const group = (
     <BaseNumberField.Group
+      ref={box}
       onMouseDown={focusFieldInput}
+      onBlur={({ target }) => {
+        // 只写了一个“-”就离开，Base UI 不算写完，框里却已经空了
+        if (target === input.current && !away.current) draft.settle();
+      }}
       className={cx(
         fieldBox({ on, error: Boolean(error), disabled, readOnly }),
         "min-h-8 rounded-ui-md",
@@ -108,7 +148,7 @@ export function NumberField(props: NumberFieldProps) {
     >
       {prefix && <span className={cx("text-ui-xs", fieldIcon(disabled))}>{prefix}</span>}
       <BaseNumberField.Input
-        ref={ref}
+        ref={input}
         aria-roledescription="数字框"
         placeholder={placeholder}
         onFocus={() => {
@@ -116,8 +156,9 @@ export function NumberField(props: NumberFieldProps) {
           away.current = false;
         }}
         onBlur={(event) => {
-          // 切到别的应用，例如去抄一个数：写了一半的先留着，不改到范围里
-          away.current = !document.hasFocus();
+          if (dropping.current) return;
+          // 切到别的应用，例如去抄一个数：写了一半的先留着，不改到范围里。这时它还是当前的元素
+          away.current = !document.hasFocus() && document.activeElement === event.target;
           if (away.current) event.preventBaseUIHandler();
         }}
         onChange={() => {
@@ -157,12 +198,13 @@ export function NumberField(props: NumberFieldProps) {
       value={value}
       onValueChange={(next, details) => {
         // 只是经过、没有改：原来的小数位比显示的多，也不替人四舍五入
-        if (details.reason === "input-blur" && !changed.current) return details.cancel();
+        const leaving = details.reason === "input-blur";
+        if (dropping.current || (leaving && !changed.current)) return details.cancel();
         changed.current = true;
         setValue(next);
-        onValueChange?.(next);
+        draft.change(next, target, leaving);
       }}
-      onValueCommitted={(next) => onValueCommitted?.(next)}
+      onValueCommitted={(next) => draft.commit(next)}
       min={min}
       max={max}
       step={step}
@@ -183,7 +225,7 @@ export function NumberField(props: NumberFieldProps) {
       // 看不见的输入框相对它定位，不然会把外面撑出滚动条
       className="relative min-w-0"
     >
-      {box}
+      {group}
     </BaseNumberField.Root>
   );
 

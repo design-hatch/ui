@@ -1,11 +1,12 @@
 "use client";
 
 import { AlertDialog } from "@base-ui/react/alert-dialog";
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cx, noDrag } from "@/components/ui/lib";
 import { useDialogFocus } from "@/components/ui/parts/dialog-focus";
 import { backdrop, floatingShadow, modalMark } from "@/components/ui/parts/floating";
+import { keepEvents } from "@/components/ui/parts/keep-events";
 import { backdropMotion, centerMotion } from "@/components/ui/parts/transitions";
 import { usePopupContainer } from "@/components/ui/platform";
 import { Spinner } from "@/components/ui/spinner";
@@ -24,7 +25,7 @@ export type LoadingProps =
       open: boolean;
       /** 写正在做什么，例如“正在打开文件…” */
       label: string;
-      /** 点“取消”或按 Esc。在这里停掉任务，再把 open 改成 false */
+      /** 点“取消”或按 Esc，每次打开只叫一次。在这里停掉任务，再把 open 改成 false */
       onCancel: () => void;
     };
 
@@ -77,12 +78,28 @@ type BlockingProps = Extract<LoadingProps, { type: "blocking" }>;
 function Blocking({ open, label, onCancel }: BlockingProps) {
   const popup = useRef<HTMLDivElement>(null);
   const { finalFocus, settle } = useDialogFocus(popup, open, undefined);
+  /** 停掉任务也要一会儿，这中间再点、再按 Esc 不再叫 */
+  const cancelled = useRef(false);
+  const [cancelling, setCancelling] = useState(false);
+  useLayoutEffect(() => {
+    if (!open) return;
+    return () => {
+      cancelled.current = false;
+      setCancelling(false);
+    };
+  }, [open]);
+  const cancel = () => {
+    if (!open || cancelled.current) return;
+    cancelled.current = true;
+    setCancelling(true);
+    onCancel();
+  };
   return (
     <AlertDialog.Root
       open={open}
       onOpenChange={(_, { event }) => {
         // 按住 Esc 关掉上一层的，不接着取消这个
-        if (!(event instanceof KeyboardEvent && event.repeat)) onCancel();
+        if (!(event instanceof KeyboardEvent && event.repeat)) cancel();
       }}
       onOpenChangeComplete={(now) => {
         // 焦点在拿掉它时才还回去，再等一拍
@@ -90,7 +107,13 @@ function Blocking({ open, label, onCancel }: BlockingProps) {
       }}
     >
       <AlertDialog.Portal container={usePopupContainer()}>
-        <Cover popup={popup} finalFocus={finalFocus} label={label} onCancel={onCancel} />
+        <Cover
+          popup={popup}
+          finalFocus={finalFocus}
+          label={label}
+          cancelling={cancelling}
+          onCancel={cancel}
+        />
       </AlertDialog.Portal>
     </AlertDialog.Root>
   );
@@ -101,14 +124,16 @@ function Cover({
   popup,
   finalFocus,
   label,
+  cancelling,
   onCancel,
 }: Pick<BlockingProps, "label" | "onCancel"> & {
+  cancelling: boolean;
   popup: RefObject<HTMLDivElement | null>;
   finalFocus: () => HTMLElement | false;
 }) {
   const waited = useWaited();
   return (
-    <div className="pointer-events-none absolute inset-0 z-50">
+    <div {...keepEvents} className="pointer-events-none absolute inset-0 z-50">
       <AlertDialog.Backdrop
         forceRender
         onMouseDown={(event) => event.preventDefault()}
@@ -142,7 +167,7 @@ function Cover({
             >
               {label}
             </AlertDialog.Title>
-            <Button variant="secondary" onClick={onCancel}>
+            <Button variant="secondary" loading={cancelling} onClick={onCancel}>
               取消
             </Button>
           </div>
