@@ -15,7 +15,7 @@ import {
 import { ActionRow } from "@/components/ui/action-row";
 import { Button } from "@/components/ui/button";
 import { cx, isComposing, noDrag, thinScroll } from "@/components/ui/lib";
-import { hasOpenModal, useDialogFocus } from "@/components/ui/parts/dialog-focus";
+import { useDialogFocus } from "@/components/ui/parts/dialog-focus";
 import { backdrop, modalMark } from "@/components/ui/parts/floating";
 import { backdropMotion, centerMotion } from "@/components/ui/parts/transitions";
 import { usePlatform, usePopupContainer } from "@/components/ui/platform";
@@ -79,7 +79,7 @@ export function Dialog(props: DialogProps) {
   const form = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState<Which | null>(null);
   const [reason, setReason] = useState("");
-  const restoreFocus = useDialogFocus(popup, open);
+  const { finalFocus, settle } = useDialogFocus(popup, open, focusAfterClose);
 
   /** 点按时要看最新的，不看画出来的那一次：正在关的时候内容不再更新，按钮却还在 */
   const live = useRef({ props, busy: false, round: 0 });
@@ -147,7 +147,7 @@ export function Dialog(props: DialogProps) {
         // 焦点在拿掉对话框时才还回去，再等一拍
         if (!now)
           setTimeout(() => {
-            restoreFocus();
+            settle();
             onClosed?.();
           });
       }}
@@ -157,6 +157,8 @@ export function Dialog(props: DialogProps) {
         <div className="pointer-events-none absolute inset-0 z-50">
           <BaseDialog.Backdrop
             forceRender
+            // 点遮罩不关，焦点也留在里面
+            onMouseDown={(event) => event.preventDefault()}
             className={cx(
               backdrop,
               backdropMotion,
@@ -171,9 +173,7 @@ export function Dialog(props: DialogProps) {
               role={Children.toArray(props.children).length > 0 ? "dialog" : "alertdialog"}
               onKeyDown={onKeyDown}
               initialFocus={() => firstFocus(popup.current, danger)}
-              finalFocus={
-                focusAfterClose && (() => (hasOpenModal() ? false : (focusAfterClose() ?? true)))
-              }
+              finalFocus={finalFocus}
               className={cx(
                 "pointer-events-auto flex max-h-full max-w-full rounded-ui-2xl bg-ui-bg-raised shadow-ui-lg outline-none forced-colors:border",
                 wide ? "w-110" : "w-100",
