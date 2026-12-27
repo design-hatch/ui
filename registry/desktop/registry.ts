@@ -94,6 +94,7 @@ export default {
         "transfer-panel": { title: "传输面板 TransferPanel" },
         "message-bubble": { title: "消息气泡 MessageBubble" },
         "message-input": { title: "消息输入栏 MessageInput" },
+        "chat-notice": { title: "会话提示 ChatNotice" },
       },
     },
     feedback: {
