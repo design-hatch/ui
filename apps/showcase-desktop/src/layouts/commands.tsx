@@ -107,7 +107,11 @@ export type CommandStates = Partial<Record<CommandId, CommandState>>;
 
 const full = (action: Action): FullAction =>
   typeof action === "function" ? { run: action } : action;
-const entries = (actions: Actions) => Object.entries(actions) as [CommandId, Action][];
+/** 值是 undefined 的当没有，外面可以直接写 { close: onClose } */
+const entries = (actions: Actions) =>
+  (Object.entries(actions) as [CommandId, Action | undefined][]).flatMap(([id, action]) =>
+    action ? [[id, action] as const] : [],
+  );
 
 const sameStates = (a: CommandStates, b: CommandStates) => {
   const keys = Object.keys(a) as CommandId[];

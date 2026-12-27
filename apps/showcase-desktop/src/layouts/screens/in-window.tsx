@@ -26,7 +26,7 @@ const SCREENS: Readonly<Record<string, ScreenName>> = {
 /** 展示应用里没做的一步 */
 export const notYet = () => toast.text("这里还没做");
 /** 归桌面外壳管的：关窗口、缩放、全屏，浏览器里做不了 */
-const needsShell = () => toast.text("装进桌面外壳后才能用");
+export const needsShell = () => toast.text("装进桌面外壳后才能用");
 
 const SHELL: Actions = {
   "new-window": needsShell,
@@ -98,7 +98,7 @@ const MAIN_GROUPS: AppWindowProps["groups"] = NAVIGATION.map((group) =>
 );
 
 /** 每个窗口放一份的：轻提示、确认框，还有窗口外面的菜单栏 */
-function Hosts({ toastBottom }: { toastBottom?: number }) {
+export function Hosts({ toastBottom }: { toastBottom?: number }) {
   const { statusBar } = useWindowParts();
   const { states, run } = useCommandList();
   useOuterMenu(states, run);
