@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Kbd } from "@/components/ui/kbd";
+import { Kbd, KeyCap } from "@/components/ui/kbd";
 import { cx } from "@/components/ui/lib";
 import { ClearButton } from "@/components/ui/parts/clear-button";
 import { Field, type FieldTexts } from "@/components/ui/parts/field";
@@ -223,7 +223,9 @@ export function HotkeyField({
                 {recording ? (
                   <>
                     {held.map((key) => (
-                      <HeldKey key={key}>{key}</HeldKey>
+                      <KeyCap key={key} tone="raised">
+                        {key}
+                      </KeyCap>
                     ))}
                     <span className="min-w-0 truncate text-ui-text-tertiary">
                       {held.length > 0 ? "请继续按键…" : "请按下快捷键…"}
@@ -282,10 +284,3 @@ export function HotkeyField({
 /** 只按着修饰键时要显示的键。补一个字母才算完整的写法，显示时再去掉 */
 const heldKeys = (held: Keys, platform: Platform) =>
   shortcutKeys(writeShortcut({ ...held, key: "x" }), platform).slice(0, -1);
-
-/** 和 Kbd 的键帽一个样子 */
-const HeldKey = ({ children }: { children: string }) => (
-  <kbd className="inline-flex h-5 shrink-0 items-center justify-center rounded-ui-sm bg-ui-bg-raised px-1.5 font-ui-sans text-ui-2xs font-medium text-ui-text-secondary shadow-ui-sm forced-colors:border">
-    {children}
-  </kbd>
-);
