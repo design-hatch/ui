@@ -4,7 +4,8 @@ import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanima
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BottomSheet, MapSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
-import { Divider, ListGroup, ListItem } from "@/components/ui/list";
+import { Divider } from "@/components/ui/divider";
+import { ListGroup, ListItem } from "@/components/ui/list";
 import { LocateButton } from "@/components/ui/locate-button";
 import { Overlay } from "@/components/ui/overlay";
 import { Text } from "@/components/ui/text";

@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Divider } from "@/components/ui/list";
+import { Divider } from "@/components/ui/divider";
 import { Radio } from "@/components/ui/radio";
 import { Text } from "@/components/ui/text";
 
