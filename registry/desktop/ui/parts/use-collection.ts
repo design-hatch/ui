@@ -1,0 +1,942 @@
+"use client";
+
+import {
+  type ClipboardEvent,
+  type CSSProperties,
+  type DragEvent,
+  type FocusEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type RefObject,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { flushSync } from "react-dom";
+import { isComposing } from "@/components/ui/lib";
+import {
+  indexesIn,
+  layoutOf,
+  place,
+  type Placed,
+  reach,
+  type Rect,
+  rectOf,
+  type Shape,
+  totalHeight,
+  visibleRange,
+} from "@/components/ui/parts/list-geometry";
+import { commandOf, type ListAction } from "@/components/ui/parts/list-keys";
+import type { Renamed, RenameFieldProps } from "@/components/ui/parts/rename-field";
+import {
+  allState,
+  canSelect,
+  clear,
+  contextPress,
+  follow,
+  FREE,
+  type Held,
+  type Hidden,
+  keep,
+  move,
+  NOTHING,
+  type Order,
+  orderOf,
+  press,
+  sameOrder,
+  sameSet,
+  type Selection,
+  selectAll,
+  shownOf,
+  sweep,
+  toggle,
+  toggleAll,
+  waitsForRelease,
+} from "@/components/ui/parts/selection";
+import { findTyped, isTyping, NOTHING_TYPED, typeLetter } from "@/components/ui/parts/typeahead";
+import { useItemDrag } from "@/components/ui/parts/use-item-drag";
+import { type Point, usePointerDrag } from "@/components/ui/parts/use-pointer-drag";
+import {
+  type Area,
+  areaOf,
+  fills,
+  framesOf,
+  pointIn,
+  revealItem,
+  scrollersOf,
+} from "@/components/ui/parts/visible-area";
+import { usePlatform } from "@/components/ui/platform";
+
+export type CollectionItem = {
+  /** 不能重复，内容换了也不变。不要用序号，也不要用会跟着改名变的路径 */
+  key: string;
+  /** 名称，文件带后缀。打字跳转、改名、拖动时跟着光标的都是它 */
+  label: string;
+  /** 不能选、不能停，方向键跳过它 */
+  disabled?: boolean;
+  /** 能放东西进去；改名时整个名称都能改 */
+  folder?: boolean;
+};
+
+/** 表格、树、文件宫格、列表对外的参数里都有这一份 */
+export type CollectionProps = {
+  /** 读屏念的名称，例如“收件箱” */
+  label: string;
+
+  /** 选中的 */
+  selected?: ReadonlySet<string>;
+  /** 不传就不能选，只能移动焦点和打开 */
+  onSelectedChange?: (selected: ReadonlySet<string>) => void;
+  /** 能不能选几项 */
+  multiple?: boolean;
+  /** 点空白处、按 Esc 都不取消选中：选了什么右边就显示什么的传。选中的那一项没有了，会选上旁边的 */
+  keepSelected?: boolean;
+
+  /** 双击、⌘O、⌘↓、Windows 的回车；macOS 上不能改名的，回车也是打开 */
+  onOpen?: (key: string) => void;
+  /** 空格 */
+  onPreview?: (key: string) => void;
+  /** ⌘⌫、Delete。确认由页面弹 */
+  onDelete?: (keys: readonly string[]) => void;
+
+  /** 已经剪切、还没粘贴的，画成半透明 */
+  cut?: ReadonlySet<string>;
+  /** 按 Esc 取消剪切时，传来的是空的 */
+  onCut?: (keys: readonly string[]) => void;
+  onCopy?: (keys: readonly string[]) => void;
+  /** 粘贴到哪里由页面定：现在的文件夹，或者选中的那个文件夹 */
+  onPaste?: () => void;
+
+  /** 传了才能改名。名称不能用时返回原因，框留着接着改。可以是异步的，等的时候框里转圈 */
+  onRename?: (key: string, name: string) => Renamed | Promise<Renamed>;
+  /** 正在改名的是哪一项。要从外面开始时传，例如菜单里的“重命名”、刚新建的文件夹 */
+  renaming?: string | null;
+  onRenamingChange?: (key: string | null) => void;
+
+  /** 传了才能拖进文件夹。copy 是按着 ⌥（Windows 是 Ctrl）放下的 */
+  onMove?: (keys: readonly string[], folder: string, copy: boolean) => void;
+  /** 能不能放进去。放进自己已经挡住了；它的下级、它现在就在的文件夹写在这里 */
+  canMove?: (keys: readonly string[], folder: string) => boolean;
+  /** 从系统里拖来的文件，放在了某个文件夹上。放在别处的归 DropZone */
+  onDropFiles?: (files: File[], folder: string) => void;
+  /** 几处写一样的名字就能互相拖，例如文件宫格和侧边栏的树。不传只能在自己里面拖 */
+  dragScope?: string;
+
+  /** 不在列表里、但是还在的：收进文件夹的返回那个文件夹的 key，被搜索去掉的返回 true。它们还算选中 */
+  hidden?: Hidden;
+};
+
+const OWN: Record<keyof CollectionProps, true> = {
+  label: true,
+  selected: true,
+  onSelectedChange: true,
+  multiple: true,
+  keepSelected: true,
+  onOpen: true,
+  onPreview: true,
+  onDelete: true,
+  cut: true,
+  onCut: true,
+  onCopy: true,
+  onPaste: true,
+  onRename: true,
+  renaming: true,
+  onRenamingChange: true,
+  onMove: true,
+  canMove: true,
+  onDropFiles: true,
+  dragScope: true,
+  hidden: true,
+};
+
+/** 把底座要的和铺到最外层的分开：[底座要的, 其余的] */
+export function splitCollection<Props extends CollectionProps>(
+  props: Props,
+): [CollectionProps, Omit<Props, keyof CollectionProps>] {
+  const own: Record<string, unknown> = {};
+  const rest: Record<string, unknown> = {};
+  for (const [name, value] of Object.entries(props))
+    (Object.hasOwn(OWN, name) ? own : rest)[name] = value;
+  return [own, rest] as unknown as [CollectionProps, Omit<Props, keyof CollectionProps>];
+}
+
+export type CollectionOptions = CollectionProps & {
+  /** 现在看得到的每一项，从上到下。用 useMemo 包着 */
+  items: readonly CollectionItem[];
+  /** 怎么排：行高、间隔、留白；写了 min 是宫格 */
+  shape: Shape;
+  /** 吸在顶上的表头、分组标题有多高 */
+  cover?: number;
+  role?: keyof typeof ROLES;
+  /** 最外面一层，事件都接在它上面 */
+  root: RefObject<HTMLElement | null>;
+  /** 放各项的一层，每一项的位置从它的左上角量起。滚动的是它外面的哪一层，自己会找 */
+  body: RefObject<HTMLElement | null>;
+  /** 树用：← → 先问它。返回 key 就移过去，返回 true 是已经处理了 */
+  onArrow?: (to: "left" | "right", key: string) => string | boolean | void;
+  /** 树用：拖着东西在一个文件夹上停了 0.7 秒 */
+  onLinger?: (folder: string) => void;
+};
+
+/** 现在要画的一项 */
+export type CollectionRow = {
+  index: number;
+  key: string;
+  /** 铺在这一项最外面的元素上 */
+  props: RowProps;
+  picked: boolean;
+  /** 键盘停在这一项。它的“更多”能用 Tab 走到，别的行不能 */
+  active: boolean;
+  /** 正拖着东西停在它上面，松手就放进来 */
+  dropping: boolean;
+  /** 已经剪切，或者正被拖走 */
+  faded: boolean;
+  /** 正在改名：名称换成 <RenameField {...rename} />，这一项的底换成 bg-ui-brand-muted */
+  rename?: RenameFieldProps;
+};
+
+type RowProps = {
+  "data-key": string;
+  "data-picked"?: "";
+  "data-drop-key"?: string;
+  role: string;
+  tabIndex?: number;
+  "aria-selected"?: boolean;
+  "aria-disabled"?: boolean;
+  "aria-rowindex"?: number;
+  "aria-posinset"?: number;
+  "aria-setsize"?: number;
+  draggable?: boolean;
+  style: CSSProperties;
+};
+
+const ROLES = { grid: "row", listbox: "option", tree: "treeitem" } as const;
+
+// 列表、表格、树、文件宫格共用的选中、键盘、改名、拖动、框选，和长列表只画看得见的。
+// 规则都在 selection.ts、list-keys.ts、list-geometry.ts 里，这里只接上 React 和页面。
+// 最简单的用法看 list-item.tsx 的 List
+
+/** 这么多以内全部画出来，不看滚到哪里 */
+const FEW = 100;
+/** 滚这么远才重新算一次要画哪些 */
+const STRIDE = 100;
+/** 已经选中的再点一次名称，等这么久没有双击就改名 */
+const SLOW_CLICK = 500;
+/** 切回这个窗口的那一下点击，不当成“再点一次”。单位都是毫秒 */
+const WAKE = 300;
+/** 菜单、确认框还没收起来时，隔这么久看一眼 */
+const SETTLE = 100;
+
+/** 点在这些上面，由它们自己管，不算点这一行 */
+const CONTROL =
+  "a[href], button, input, select, textarea, label, summary, [contenteditable=true], [role=button], [role=checkbox], [role=switch], [role=slider], [role=combobox]";
+/** 正在里面打字 */
+const TEXT = "input:not([type=checkbox], [type=radio]), textarea, [contenteditable=true]";
+/** 从这里打开的菜单、对话框，见 floating.ts */
+const FLOATING = "[data-floating], [data-modal]";
+const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock", "Fn"]);
+/** 带着 ⌘、Ctrl 按的快捷键里，会移动焦点的只有这几个 */
+const MOVES_FOCUS = /^(Arrow|Backspace|Delete)/;
+
+type State = {
+  /** 连选从哪里算起、键盘停在哪里。选中了哪些不记在这里，以外面传的为准 */
+  spot: Omit<Selection, "keys">;
+  order: Order;
+  /** 上一次外面传来的，和自己刚交出去的：两个都对不上，才是外面自己换的 */
+  seen: ReadonlySet<string>;
+  sent?: ReadonlySet<string>;
+  /** 选中的有几个没了，画完以后要告诉外面 */
+  owed?: ReadonlySet<string>;
+  /** 外面换了选中，要滚到看得见。每次都是新的对象 */
+  shown?: { key: string };
+};
+
+/** 框选从哪里开始 */
+type Sweep = { from: Point; before: Selection; held: Held };
+
+export function useCollection({
+  label,
+  selected = NOTHING,
+  onSelectedChange,
+  multiple = true,
+  keepSelected = false,
+  onOpen,
+  onPreview,
+  onDelete,
+  cut = NOTHING,
+  onCut,
+  onCopy,
+  onPaste,
+  onRename,
+  renaming,
+  onRenamingChange,
+  onMove,
+  canMove,
+  onDropFiles,
+  dragScope,
+  hidden,
+  items,
+  shape,
+  cover = 0,
+  role = "grid",
+  root,
+  body,
+  onArrow,
+  onLinger,
+}: CollectionOptions) {
+  const mac = usePlatform() === "mac";
+  const selectable = onSelectedChange !== undefined;
+  const mode = multiple ? "multiple" : "single";
+  const order = useMemo(
+    () =>
+      orderOf(
+        items.map(({ key }) => key),
+        new Set(items.filter(({ disabled }) => disabled).map(({ key }) => key)),
+      ),
+    [items],
+  );
+
+  // ---------- 选中、焦点。内容或者选中在外面换了，趁这次渲染就改好，不会先画一遍旧的 ----------
+
+  const [state, setState] = useState<State>(() => {
+    const first = order.keys.find((key) => selected.has(key));
+    const spot = { anchor: null, end: null, focus: null };
+    return { spot, order, seen: selected, shown: first === undefined ? undefined : { key: first } };
+  });
+  let current = state;
+  let now: Selection = { ...state.spot, keys: selected };
+  const moved = state.order !== order && !sameOrder(state.order, order);
+  const changed = !sameSet(state.seen, selected);
+  if (moved || changed) {
+    const foreign = changed && !(state.sent && sameSet(state.sent, selected));
+    if (foreign) now = follow(now, selected, order);
+    let { keys } = now;
+    if (moved) {
+      now = keep(now, state.order, order, hidden);
+      ({ keys } = now);
+      // 右边一直要显示着什么的，选中的没了就换成旁边那一项
+      if (keepSelected && keys.size === 0 && selected.size > 0 && canSelect(order, now.focus))
+        keys = new Set([now.focus]);
+      now = { ...now, keys };
+    }
+    const { anchor, end, focus } = now;
+    current = {
+      spot: { anchor, end, focus },
+      order,
+      seen: selected,
+      sent: foreign ? undefined : state.sent,
+      owed: selectable && keys !== selected ? keys : undefined,
+      shown: foreign && focus !== null && selected.has(focus) ? { key: focus } : state.shown,
+    };
+    setState(current);
+  }
+  const { owed, shown } = current;
+  const { keys: picked } = now;
+
+  /** 按 Tab 停在哪一项：上次停的，没有就是选中的第一项，再没有就是第一项 */
+  const stop = canSelect(order, now.focus)
+    ? now.focus
+    : (((picked.size > 0 && order.keys.find((key) => picked.has(key) && canSelect(order, key))) ||
+        order.keys.find((key) => canSelect(order, key))) ??
+      null);
+
+  const commit = (next: Selection) => {
+    const { anchor, end, focus } = next;
+    const emits = selectable && !sameSet(next.keys, now.keys);
+    setState({
+      ...current,
+      spot: { anchor, end, focus },
+      sent: emits ? next.keys : current.sent,
+    });
+    if (emits) onSelectedChange(next.keys);
+  };
+
+  // ---------- 位置和滚动 ----------
+
+  /** 看得见的是哪一段。还没量到时先按一个窗口高算 */
+  const [view, setView] = useState<Area>({ top: 0, height: 800, width: 0 });
+  const grid = shape.min !== undefined;
+  const count = items.length;
+  const layout = useMemo(() => layoutOf(shape, view.width, count), [shape, view.width, count]);
+  const height = totalHeight(layout);
+  const frames = useRef<HTMLElement[]>([]);
+
+  const measure = () => {
+    const area = body.current && areaOf(body.current, frames.current);
+    if (!area) return;
+    const next = {
+      top: Math.floor(area.top / STRIDE) * STRIDE,
+      height: Math.ceil(area.height / STRIDE + 1) * STRIDE,
+      // 一行一项的不用知道多宽，窗口变宽时不用重画
+      width: grid ? area.width : 0,
+    };
+    setView((last) =>
+      last.top === next.top && last.height === next.height && last.width === next.width
+        ? last
+        : next,
+    );
+  };
+  // 内容变短，滚到的地方也会跟着变
+  useLayoutEffect(measure, [height, grid]);
+  const latest = useRef({ measure, recover: () => {} });
+  useLayoutEffect(() => {
+    latest.current = { measure, recover };
+  });
+  useLayoutEffect(() => {
+    const box = body.current;
+    if (!box) return;
+    const refresh = () => {
+      frames.current = framesOf(box);
+      latest.current.measure();
+    };
+    refresh();
+    const observer = new ResizeObserver(refresh);
+    for (const frame of frames.current) observer.observe(frame);
+    addEventListener("resize", refresh);
+    // 滚动的可能是里面这一层，也可能是整个页面。马上画完，不然会先露出一截空白
+    const onScroll = ({ target }: Event) => {
+      if (target instanceof Node && target.contains(box)) flushSync(() => latest.current.measure());
+    };
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    return () => {
+      observer.disconnect();
+      removeEventListener("resize", refresh);
+      document.removeEventListener("scroll", onScroll, { capture: true });
+    };
+  }, [body]);
+
+  const show = (key: string) => {
+    const index = order.at.get(key);
+    if (!body.current || index === undefined) return;
+    revealItem(body.current, frames.current, layout, index, cover);
+    measure();
+  };
+  // 刚打开、外面换了选中：滚到那一项
+  useLayoutEffect(() => {
+    if (shown && body.current && fills(body.current, frames.current)) show(shown.key);
+  }, [shown]);
+
+  // ---------- 真的焦点 ----------
+
+  const rowOf = (key: string) =>
+    body.current?.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`);
+  /** 还没画出来的，或者改名框关掉以后，画完再停过去 */
+  const goal = useRef<{ key: string; show?: boolean } | null>(null);
+  /** 焦点在这里面，或者从这里去了菜单、对话框。停着的那一项被删掉时没有离开的事件，所以自己记着 */
+  const inside = useRef(false);
+  /** 用键盘走过去的一定要看得到描边：带 ⌘、Ctrl、⌥ 的按键，浏览器不当成在用键盘 */
+  const focusOn = (element: HTMLElement | null | undefined) =>
+    element?.focus({
+      preventScroll: true,
+      ...(!root.current?.hasAttribute("data-pointer") && { focusVisible: true }),
+    });
+  const land = (key: string) => {
+    const row = rowOf(key);
+    if (row) focusOn(row);
+    else goal.current = { key };
+  };
+  /** 停在整个列表上，或者外面滚动的那一层上，不是哪一项 */
+  const isAround = (element: Element) =>
+    !!root.current?.contains(element) && element.contains(body.current);
+  /** 焦点哪里都不在，是停着的那一项没了；停在整个列表上，是原来空着、现在有了 */
+  const recover = () => {
+    const { activeElement: active } = document;
+    const lost = active === null || active === document.body;
+    if (lost ? inside.current : stop !== null && isAround(active))
+      focusOn(stop === null ? root.current : rowOf(stop));
+  };
+  useLayoutEffect(() => {
+    const wanted = goal.current;
+    const row = wanted && rowOf(wanted.key);
+    if (!row) return recover();
+    goal.current = null;
+    if (wanted.show) show(wanted.key);
+    focusOn(row);
+  });
+  // 从菜单、确认框里删掉的，它们收起来以后焦点才掉
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (document.activeElement?.closest(FLOATING)) return;
+      clearInterval(timer);
+      latest.current.recover();
+    }, SETTLE);
+    return () => clearInterval(timer);
+  }, [current.order]);
+  useLayoutEffect(() => {
+    if (owed === undefined) return;
+    onSelectedChange?.(owed);
+    setState((last) => (last.owed === owed ? { ...last, sent: owed, owed: undefined } : last));
+  }, [owed]);
+
+  /** 现在用的是鼠标还是键盘，写在根元素上，见 item-look.ts 的 itemFocus */
+  useEffect(() => {
+    const mark = (pointer: boolean) => root.current?.toggleAttribute("data-pointer", pointer);
+    const onPointer = () => mark(true);
+    const onKey = ({ key, metaKey, ctrlKey }: globalThis.KeyboardEvent) => {
+      if (MODIFIER_KEYS.has(key)) return;
+      if ((metaKey || ctrlKey) && !MOVES_FOCUS.test(key)) return;
+      mark(false);
+    };
+    // 从菜单、对话框再去了别处，就不归这里管了
+    const onFocusIn = ({ target }: globalThis.FocusEvent) => {
+      if (!(target instanceof Element) || root.current?.contains(target)) return;
+      if (!target.closest(FLOATING)) inside.current = false;
+    };
+    addEventListener("pointerdown", onPointer, { capture: true });
+    addEventListener("keydown", onKey, { capture: true });
+    addEventListener("focusin", onFocusIn);
+    return () => {
+      removeEventListener("pointerdown", onPointer, { capture: true });
+      removeEventListener("keydown", onKey, { capture: true });
+      removeEventListener("focusin", onFocusIn);
+    };
+  }, [root]);
+
+  // ---------- 改名 ----------
+
+  const [ownRenaming, setOwnRenaming] = useState<string | null>(null);
+  const wanted = renaming === undefined ? ownRenaming : renaming;
+  const editing = onRename && wanted !== null && canSelect(order, wanted) ? wanted : null;
+  const rename = (key: string | null) => {
+    setOwnRenaming(key);
+    onRenamingChange?.(key);
+  };
+  useLayoutEffect(() => {
+    if (editing !== null) show(editing);
+  }, [editing]);
+  /** 点在已经选中的名称上，等着看是不是双击 */
+  const slow = useRef<{ key: string; timer?: ReturnType<typeof setTimeout> } | null>(null);
+  const stopSlow = () => {
+    clearTimeout(slow.current?.timer);
+    slow.current = null;
+  };
+  /** 切回这个窗口是什么时候 */
+  const woke = useRef(-WAKE);
+  useEffect(() => {
+    const onFocus = ({ timeStamp }: Event) => {
+      woke.current = timeStamp;
+    };
+    addEventListener("focus", onFocus);
+    addEventListener("blur", stopSlow);
+    document.addEventListener("scroll", stopSlow, { capture: true, passive: true });
+    return () => {
+      removeEventListener("focus", onFocus);
+      removeEventListener("blur", stopSlow);
+      document.removeEventListener("scroll", stopSlow, { capture: true });
+      stopSlow();
+    };
+  }, []);
+
+  // ---------- 拖动 ----------
+
+  const ownScope = useId();
+  const drag = useItemDrag({
+    scope: dragScope ?? ownScope,
+    mac,
+    onMove,
+    canMove,
+    onDropFiles,
+    onLinger,
+    scrollers: () => scrollersOf(frames.current).slice(0, 1),
+  });
+  const draggable = onMove !== undefined || dragScope !== undefined;
+  const droppable = onMove !== undefined || onDropFiles !== undefined;
+
+  // ---------- 框选 ----------
+
+  const [band, setBand] = useState<Rect | null>(null);
+  const sweeping = usePointerDrag<Sweep>({
+    onMove: ({ from, before, held }, at) => {
+      const box = body.current;
+      const area = box && areaOf(box, frames.current);
+      if (!area) return;
+      const to = pointIn(box, at);
+      const clamp = (value: number, last: number) => Math.min(Math.max(value, 0), last);
+      const x = clamp(to.x, area.width);
+      const y = clamp(to.y, Math.max(height, area.top + area.height));
+      const rect = {
+        left: Math.min(from.x, x),
+        top: Math.min(from.y, y),
+        width: Math.abs(from.x - x),
+        height: Math.abs(from.y - y),
+      };
+      setBand(rect);
+      const hit = indexesIn(layout, rect).map((index) => order.keys[index] ?? "");
+      commit(sweep(before, hit, held, order));
+    },
+    onDrop: () => {
+      setBand(null);
+      if (now.focus !== null) land(now.focus);
+    },
+    onCancel: ({ before }) => {
+      setBand(null);
+      commit(before);
+    },
+    scrollers: () => scrollersOf(frames.current).slice(0, 1),
+  });
+
+  // ---------- 鼠标 ----------
+
+  /** 事件落在哪里：某一项、空白处，或者不归这里管（返回 null）。菜单这类浮层里的事件也会传上来，不算 */
+  const locate = (event: { target: EventTarget }) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target || !root.current?.contains(target)) return null;
+    const row = target.closest<HTMLElement>("[data-key]");
+    const control = target.closest(`${CONTROL}, [data-collection-off]`);
+    if (row && root.current.contains(row)) {
+      const key = row.dataset["key"] ?? "";
+      const own = !control || control.contains(row);
+      return { key, row, target, own, box: target.closest("[data-toggle]") !== null };
+    }
+    const box = body.current;
+    if (!box || (control && root.current.contains(control))) return null;
+    return target.contains(box) || box.contains(target) ? "blank" : null;
+  };
+  const heldOf = (event: MouseEvent): Held => ({
+    toggle: mac ? event.metaKey : event.ctrlKey,
+    range: event.shiftKey,
+  });
+  /** 按下时已经选中了几项，或者是手指按的：松手才算 */
+  const waiting = useRef<string | null>(null);
+  const choose = (key: string, held: Held, box: boolean) => {
+    if (!canSelect(order, key)) return;
+    land(key);
+    if (!selectable) commit({ ...now, focus: key });
+    else if (box && !held.range) commit(toggle(now, key, order, mode));
+    // 从复选框连选的，是在原来的基础上再加
+    else commit(press(now, key, { toggle: held.toggle || box, range: held.range }, order, mode));
+  };
+
+  const onPointerDown = (event: PointerEvent<HTMLElement>) => {
+    stopSlow();
+    waiting.current = null;
+    const spot = locate(event);
+    // macOS 上 Ctrl 加点按是右键
+    if (!spot || event.button !== 0 || (mac && event.ctrlKey)) return;
+    const held = heldOf(event);
+    const mouse = event.pointerType === "mouse";
+    if (spot === "blank") {
+      if (!mouse || onScrollbar(event)) return;
+      const box = body.current;
+      if (!box) return;
+      const from = pointIn(box, { x: event.clientX, y: event.clientY });
+      const last = place(layout).at(-1)?.bottom ?? 0;
+      if (selectable && multiple && (grid || from.y > last))
+        sweeping.press(event, { from, before: now, held });
+      if (selectable && !keepSelected && !held.toggle && !held.range) commit(clear(now));
+      return;
+    }
+    const { key, own, box, target } = spot;
+    if (!own) return;
+    const again =
+      onRename !== undefined &&
+      editing === null &&
+      picked.size === 1 &&
+      picked.has(key) &&
+      target.closest("[data-name]") !== null &&
+      !(held.toggle || held.range || event.altKey) &&
+      root.current?.contains(document.activeElement) &&
+      event.timeStamp - woke.current > WAKE;
+    if (again) slow.current = { key };
+    if (!mouse || (selectable && !box && waitsForRelease(now, key, held))) waiting.current = key;
+    else choose(key, held, box);
+  };
+  const onClick = (event: MouseEvent<HTMLElement>) => {
+    const spot = locate(event);
+    if (!spot || spot === "blank" || !spot.own) return;
+    const { key, box } = spot;
+    if (waiting.current === key) choose(key, heldOf(event), box);
+    waiting.current = null;
+    if (slow.current?.key === key && event.detail === 1)
+      slow.current.timer = setTimeout(() => rename(key), SLOW_CLICK);
+  };
+  const onDoubleClick = (event: MouseEvent<HTMLElement>) => {
+    stopSlow();
+    const spot = locate(event);
+    if (!spot || spot === "blank" || !spot.own || spot.box) return;
+    if (canSelect(order, spot.key)) onOpen?.(spot.key);
+  };
+  const onContextMenu = (event: MouseEvent<HTMLElement>) => {
+    stopSlow();
+    const spot = locate(event);
+    if (!spot || !selectable) return;
+    // 右键先选中再弹菜单；点空白处是当前文件夹的菜单
+    if (spot !== "blank") commit(contextPress(now, spot.key, order));
+    else if (!keepSelected) commit(clear(now));
+  };
+
+  // ---------- 键盘 ----------
+
+  const typed = useRef(NOTHING_TYPED);
+  const can = new Set<ListAction>();
+  if (onOpen) can.add("open");
+  if (onPreview) can.add("preview");
+  if (onRename) can.add("rename");
+  if (onDelete) can.add("delete");
+  if (onCut) can.add("cut");
+  if (onCopy) can.add("copy");
+  if (onPaste) can.add("paste");
+
+  const go = (key: string, held: Held) => {
+    show(key);
+    land(key);
+    commit(selectable ? move(now, key, held, order, mode) : { ...now, focus: key });
+  };
+  /** from 是键盘停在的那一项，还没停过时是 null */
+  const act = (action: ListAction, from: string | null) => {
+    const keys = shownOf(picked, order);
+    // 选中的优先。什么都没选，但是描边停在一项上的，打开、预览、改名就是它
+    const one = from !== null && (keys.length === 0 || picked.has(from)) ? from : keys[0];
+    // 会丢东西的只看选中的，不能选的列表才看停在哪里
+    const many = keys.length > 0 || selectable ? keys : from === null ? [] : [from];
+    if (action === "paste") onPaste?.();
+    else if (action === "open") one !== undefined && onOpen?.(one);
+    else if (action === "preview") one !== undefined && onPreview?.(one);
+    else if (action === "rename") one !== undefined && keys.length < 2 && rename(one);
+    else if (many.length === 0) return;
+    else if (action === "delete") onDelete?.(many);
+    else if (action === "cut") onCut?.(many);
+    else onCopy?.(many);
+  };
+  /** 一次只退一层。返回 false 是没有可退的，留给外面 */
+  const back = () => {
+    if (onCut && cut.size > 0) onCut([]);
+    else if (selectable && !keepSelected && picked.size > 0) commit(clear(now));
+    else return false;
+    return true;
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    const target = event.target as HTMLElement;
+    if (event.defaultPrevented || isComposing(event) || target.closest(TEXT)) return;
+    const spot = locate(event);
+    if (!spot) return;
+    stopSlow();
+    const row = spot === "blank" ? null : spot;
+    // 停在“更多”这类按钮上时，回车和空格是按它
+    if (row && !row.own && (event.key === "Enter" || event.key === " ")) return;
+    const from = row && canSelect(order, row.key) ? row.key : stop;
+    // 只是点了一下空白处，看不出停在哪里：方向键先停到这一项上，不跳过它
+    const fresh = now.focus === null && !(from !== null && picked.has(from));
+    const typing = isTyping(typed.current, event.timeStamp);
+    const command = commandOf(event, { mac, can, typing });
+    if (!command) return;
+    if (command.type === "escape") {
+      if (!back()) return;
+      event.stopPropagation();
+      event.preventDefault();
+      return;
+    }
+    if (command.type === "letter") {
+      const labels = items.map((item) => (item.disabled ? "" : item.label));
+      const next = typeLetter(typed.current, command.letter, event.timeStamp);
+      const at = from === null || fresh ? -1 : (order.at.get(from) ?? -1);
+      const key = order.keys[findTyped(labels, next.text, at)];
+      // 没有对得上的，留给页面的快捷键，例如画布的 V、R、T
+      if (key === undefined && !typing) return;
+      event.preventDefault();
+      typed.current = next;
+      if (key !== undefined) go(key, FREE);
+      return;
+    }
+    if (command.type === "move") {
+      const { to, held } = command;
+      if (from === null) return;
+      if (to === "left" || to === "right") {
+        const answer = onArrow?.(to, from);
+        if (answer) event.preventDefault();
+        if (typeof answer === "string") go(answer, held);
+        if (answer || !grid) return;
+      }
+      event.preventDefault();
+      const near = to === "up" || to === "down" || to === "left" || to === "right";
+      const area = body.current && areaOf(body.current, frames.current);
+      const index = reach(
+        layout,
+        order.at.get(from) ?? 0,
+        to,
+        (area?.height ?? 0) - cover,
+        (at) => !canSelect(order, order.keys[at] ?? null),
+      );
+      go(fresh && near ? from : (order.keys[index] ?? from), held);
+      return;
+    }
+    event.preventDefault();
+    if (command.type === "action") {
+      if (!event.repeat) act(command.action, fresh ? null : from);
+    } else if (!selectable) return;
+    else if (command.type === "selectAll") multiple && commit(selectAll(now, order));
+    else if (from !== null && !event.repeat) commit(toggle(now, from, order, mode));
+  };
+  /** 从系统的“编辑”菜单里点的，没有按键，只有这个事件 */
+  const clipboard = (action: ListAction) => (event: ClipboardEvent<HTMLElement>) => {
+    const target = event.target as HTMLElement;
+    if (event.defaultPrevented || !can.has(action) || !locate(event) || target.closest(TEXT))
+      return;
+    // 粘贴的是系统里的文件，归页面
+    if (action === "paste" && event.clipboardData.files.length > 0) return;
+    event.preventDefault();
+    act(action, now.focus);
+  };
+
+  // ---------- 焦点进出 ----------
+
+  const onFocus = (event: FocusEvent<HTMLElement>) => {
+    inside.current = true;
+    const target = event.target as HTMLElement;
+    // 点了空白处、对话框关掉以后回来：转给该停的那一项
+    if (stop !== null && isAround(target)) return rowOf(stop)?.focus({ preventScroll: true });
+    const spot = locate(event);
+    if (!spot || spot === "blank" || spot.key === now.focus || !canSelect(order, spot.key)) return;
+    // 看不到描边的不算停过，见 onKeyDown 的 fresh
+    if (spot.key === stop && target === spot.row && !target.matches(":focus-visible")) return;
+    commit({ ...now, focus: spot.key });
+  };
+  const onBlur = ({ relatedTarget }: FocusEvent<HTMLElement>) => {
+    // 切到别的应用时焦点还在原处，回来就恢复，不算离开
+    if (!document.hasFocus()) return;
+    inside.current =
+      relatedTarget instanceof Element &&
+      (!!root.current?.contains(relatedTarget) || relatedTarget.closest(FLOATING) !== null);
+  };
+
+  const onDragStart = (event: DragEvent<HTMLElement>) => {
+    const spot = locate(event);
+    if (!spot || spot === "blank") return;
+    // 改名框里选中的文字照常拖
+    if (spot.target.closest(TEXT)) return;
+    // 只有整行能拖，行里的图片、选中的文字不能单独拖走
+    if (spot.target !== spot.row) return event.preventDefault();
+    stopSlow();
+    waiting.current = null;
+    const { key, row } = spot;
+    const { label: name = "" } = items[order.at.get(key) ?? -1] ?? {};
+    drag.start(event, {
+      key,
+      row,
+      label: name,
+      keys: picked.has(key) ? shownOf(picked, order) : [key],
+    });
+  };
+
+  // ---------- 要画的 ----------
+
+  const drawn = useMemo(() => {
+    const { from, to } =
+      count <= FEW ? { from: 0, to: count } : visibleRange(layout, view.top, view.height);
+    const indexes = Array.from({ length: to - from }, (_, step) => from + step);
+    // 键盘停着的、正在改名的、正拖着的，滚出去了也留着，不然焦点会丢、拖动会断
+    for (const key of [stop, editing, drag.origin]) {
+      const at = key === null ? undefined : order.at.get(key);
+      if (at !== undefined && (at < from || at >= to) && !indexes.includes(at)) indexes.push(at);
+    }
+    return indexes.sort((a, b) => a - b);
+  }, [count, layout, view.top, view.height, stop, editing, drag.origin, order]);
+
+  const rows = drawn.map((index): CollectionRow => {
+    const { key, label: name, disabled = false, folder = false } = items[index] as CollectionItem;
+    const isPicked = picked.has(key);
+    const isEditing = key === editing;
+    const { left, top, width, height: tall } = rectOf(layout, index) as Rect;
+    return {
+      index,
+      key,
+      picked: isPicked,
+      active: key === stop,
+      dropping: key === drag.target,
+      faded: cut.has(key) || drag.keys.has(key),
+      rename:
+        isEditing && onRename
+          ? {
+              name,
+              folder,
+              onSave: (next) => onRename(key, next),
+              onClose: () => {
+                // 用键盘结束的，焦点回到这一项；点了别处的不抢
+                if (rowOf(key)?.contains(document.activeElement))
+                  goal.current = { key, show: true };
+                rename(null);
+              },
+            }
+          : undefined,
+      props: {
+        "data-key": key,
+        "data-picked": isPicked ? "" : undefined,
+        "data-drop-key": droppable && folder && !disabled ? key : undefined,
+        role: ROLES[role],
+        tabIndex: disabled ? undefined : key === stop ? 0 : -1,
+        "aria-selected": selectable && !disabled ? isPicked : undefined,
+        "aria-disabled": disabled || undefined,
+        "aria-rowindex": role === "grid" ? index + 1 : undefined,
+        "aria-posinset": role === "listbox" ? index + 1 : undefined,
+        "aria-setsize": role === "listbox" ? count : undefined,
+        // 改名时不能拖，不然框里选不了字
+        draggable: (draggable && !disabled && !isEditing) || undefined,
+        style: {
+          position: "absolute",
+          top,
+          height: tall,
+          left,
+          ...(grid ? { width } : { right: left }),
+        },
+      },
+    };
+  });
+
+  return {
+    /** 铺在 root 上 */
+    root: {
+      // 能用脚本停过来，例如对话框的 finalFocus，再转给该停的那一项
+      tabIndex: -1,
+      onPointerDown,
+      onClick,
+      onClickCapture: sweeping.onClickCapture,
+      onDoubleClick,
+      onContextMenu,
+      onKeyDown,
+      onFocus,
+      onBlur,
+      onCopy: clipboard("copy"),
+      onCut: clipboard("cut"),
+      onPaste: clipboard("paste"),
+      onDragStart,
+      ...drag.handlers,
+    },
+    /** 铺在装着每一项的元素上。就是 root 自己时，写在 root 后面 */
+    list: {
+      role,
+      "aria-label": label,
+      "aria-multiselectable": (selectable && multiple) || undefined,
+      "aria-rowcount": role === "grid" ? count : undefined,
+      // 空的列表也要停得上来，才能粘贴
+      ...(stop === null && { tabIndex: 0 }),
+    },
+    /** body 的高度 */
+    height,
+    /** 现在要画的 */
+    rows,
+    /** 每一组的标题画在哪里 */
+    sections: place(layout) as readonly Placed[],
+    /** 正在框选时的框 */
+    band,
+    /** 全选的复选框 */
+    get all() {
+      return allState(picked, order);
+    },
+    toggleAll: () => commit(toggleAll(now, order)),
+  };
+}
+
+/** 点在系统自带的滚动条上 */
+function onScrollbar({ target, clientX, clientY }: PointerEvent) {
+  const box = target as HTMLElement;
+  const { left, top } = box.getBoundingClientRect();
+  return (
+    clientX > left + box.clientLeft + box.clientWidth ||
+    clientY > top + box.clientTop + box.clientHeight
+  );
+}
