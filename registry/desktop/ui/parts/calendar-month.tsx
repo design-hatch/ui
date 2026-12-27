@@ -223,6 +223,7 @@ function DayButton({
   return (
     <button
       {...rest}
+      type="button"
       ref={button}
       tabIndex={stop === null ? tabIndex : cell === stop ? 0 : -1}
       onFocus={(event) => {

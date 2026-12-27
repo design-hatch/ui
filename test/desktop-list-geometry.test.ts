@@ -119,6 +119,20 @@ test("看得全就不滚；第一行、最后一行连着留白一起露出来�
   assert.equal(scrollToShow(rows, 5, 0, 20), 160);
 });
 
+test("有间隔的，连着间隔露出一点，描在外面的焦点不会被切掉", () => {
+  const cards = layoutOf({ height: 100, gap: 12, top: 16, bottom: 16 }, 300, 20);
+  // 第 6 项从 576 到 676
+  assert.equal(scrollToShow(cards, 5, 0, 300), 680 - 300);
+  assert.equal(scrollToShow(cards, 5, 900, 300), 572);
+  assert.equal(scrollToShow(cards, 5, 900, 300, 40), 532);
+  assert.equal(scrollToShow(cards, 5, 500, 300), 500);
+  // 间隔只有 2 的，最多露 2
+  const rows = layoutOf({ height: 30, gap: 2 }, 300, 20);
+  assert.equal(scrollToShow(rows, 5, 0, 100), 5 * 32 + 30 + 2 - 100);
+  // 刚好放得下一项时，先保证这一项看得全
+  assert.equal(scrollToShow(cards, 5, 0, 100), 576);
+});
+
 test("随机排法：框住的、看得见的、上下键去的，和一个个比出来的一样", () => {
   let seed = 3;
   const random = (count: number) =>

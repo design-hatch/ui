@@ -51,25 +51,26 @@ export function scrollersOf(frames: readonly HTMLElement[]): Element[] {
   );
 }
 
-/** 滚动的那一层里只有这个列表。刚打开时只在这种情形下滚到选中的一项，不带着整个页面跳 */
-export function fills(body: HTMLElement, frames: readonly HTMLElement[]): boolean {
+/** 只装着这个列表的那一层。刚打开时只滚它，列表外面还有别的内容时哪里都不滚 */
+export function ownScroller(
+  body: HTMLElement,
+  frames: readonly HTMLElement[],
+): Element | undefined {
   const [scroller] = scrollersOf(frames);
-  return (
-    scroller !== undefined &&
-    scroller !== document.scrollingElement &&
-    scroller.scrollHeight - body.offsetHeight < 64
-  );
+  if (scroller === document.scrollingElement) return undefined;
+  return scroller && scroller.scrollHeight - body.offsetHeight < 64 ? scroller : undefined;
 }
 
 /** 滚到看得全这一项，已经看得全就不动。cover 是吸在顶上的表头有多高 */
 export function revealItem(
   body: HTMLElement,
-  frames: readonly HTMLElement[],
+  /** 滚哪几层，从里到外 */
+  scrollers: readonly Element[],
   layout: Layout,
   index: number,
   cover: number,
 ) {
-  scrollersOf(frames).forEach((scroller, depth) => {
+  scrollers.forEach((scroller, depth) => {
     const rect = body.getBoundingClientRect();
     const zoom = zoomOf(body, rect);
     const edge =

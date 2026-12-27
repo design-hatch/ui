@@ -198,6 +198,6 @@ export function PropertySwitch({ label, checked, onCheckedChange, disabled }: Pr
 export const PropertyEmpty = ({ children = "选中内容后在这里修改" }: { children?: ReactNode }) => (
   <div className="flex min-h-50 flex-col items-center justify-center gap-2 px-4 text-center">
     <MousePointerClick size={24} className="text-ui-text-tertiary" />
-    <p className="text-ui-xs text-ui-text-secondary">{children}</p>
+    <div className="text-ui-xs text-ui-text-secondary">{children}</div>
   </div>
 );

@@ -214,8 +214,12 @@ export function reach(
   return look(landed, ONWARD[to]) ?? (back && look(landed, back)) ?? index;
 }
 
+/** 焦点描边最多描到外面 4 */
+const OUTLINE = 4;
+
 /**
  * 滚到哪里才看得全这一项，已经看得全就是现在的位置。cover 是吸在顶上的表头、分组标题有多高。
+ * 有间隔时连着间隔露出一点，描在外面的焦点才不会被切掉；
  * 第一行、最后一行放得下时，连着外面的留白一起露出来
  */
 export function scrollToShow(
@@ -229,8 +233,9 @@ export function scrollToShow(
   if (!rect) return top;
   const filled = place(layout).filter(({ count }) => count > 0);
   const end = rect.top + rect.height;
-  const start = rect.top === filled[0]?.body ? 0 : rect.top;
-  const bottom = end === filled.at(-1)?.bottom ? totalHeight(layout) : end;
+  const spare = Math.min(layout.gapY, OUTLINE);
+  const start = rect.top === filled[0]?.body ? 0 : rect.top - spare;
+  const bottom = end === filled.at(-1)?.bottom ? totalHeight(layout) : end + spare;
   const roomy = Math.min(Math.max(top, bottom - viewport), start - cover);
   // 比看得见的还高时，先保证看得到上边
   return Math.min(Math.max(roomy, end - viewport), rect.top - cover);

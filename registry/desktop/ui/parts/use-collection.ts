@@ -63,8 +63,8 @@ import { type Point, usePointerDrag } from "@/components/ui/parts/use-pointer-dr
 import {
   type Area,
   areaOf,
-  fills,
   framesOf,
+  ownScroller,
   pointIn,
   revealItem,
   scrollersOf,
@@ -409,16 +409,19 @@ export function useCollection({
     };
   }, [body]);
 
-  const show = (key: string) => {
+  const show = (key: string, scrollers: readonly Element[] = scrollersOf(frames.current)) => {
     const index = order.at.get(key);
     if (!body.current || index === undefined) return;
-    revealItem(body.current, frames.current, layout, index, cover);
+    revealItem(body.current, scrollers, layout, index, cover);
     measure();
   };
+  /** 宫格要先量到有多宽，才知道一行几个、每一项在哪里 */
+  const measured = !grid || view.width > 0;
   // 刚打开、外面换了选中：滚到那一项
   useLayoutEffect(() => {
-    if (shown && body.current && fills(body.current, frames.current)) show(shown.key);
-  }, [shown]);
+    const own = measured && shown && body.current && ownScroller(body.current, frames.current);
+    if (own) show(shown.key, [own]);
+  }, [shown, measured]);
 
   // ---------- 真的焦点 ----------
 
