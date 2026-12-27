@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/parts/field-box";
 import { createNumberDraft } from "@/components/ui/parts/number-draft";
 import { useFieldValue } from "@/components/ui/parts/use-field-value";
+import { useLeaveOnPress } from "@/components/ui/parts/use-leave-on-press";
 import { Tooltip } from "@/components/ui/tooltip";
 
 type NumberProps = {
@@ -100,6 +101,9 @@ export function NumberField(props: NumberFieldProps) {
   // 看不见的输入框，表单认的是它
   const hidden = useRef<HTMLInputElement>(null);
   const [value, setValue] = useFieldValue(clean(controlled), clean(defaultValue) ?? null, hidden);
+  const box = useRef<HTMLDivElement>(null);
+  // 写了一半去按别的对象：先写完，再轮到换
+  useLeaveOnPress(box);
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current as HTMLInputElement, []);
   /** 停进来以后改过没有 */
@@ -112,7 +116,7 @@ export function NumberField(props: NumberFieldProps) {
   const [draft] = useState(createNumberDraft);
   const target = { change: onValueChange, commit: onValueCommitted, min, max, decimals };
   useLayoutEffect(() => {
-    // 写了一半外面换了值：换了选中的对象、别人改了、表单重置。先替原来的写完，再换成新的值
+    // 写了一半外面换了值：别人改了、表单重置、用键盘换了选中的对象。先替原来的写完，再换成新的值
     if (draft.replaced(value, target)) {
       draft.settle();
       changed.current = false;
@@ -128,8 +132,9 @@ export function NumberField(props: NumberFieldProps) {
   // 还没离开就整个被拿掉了，例如按 Esc 关掉浮层：浏览器不会再报失去焦点
   useLayoutEffect(() => () => draft.settle(), [draft]);
 
-  const box = (
+  const group = (
     <BaseNumberField.Group
+      ref={box}
       onMouseDown={focusFieldInput}
       onBlur={({ target }) => {
         // 只写了一个“-”就离开，Base UI 不算写完，框里却已经空了
@@ -152,8 +157,8 @@ export function NumberField(props: NumberFieldProps) {
         }}
         onBlur={(event) => {
           if (dropping.current) return;
-          // 切到别的应用，例如去抄一个数：写了一半的先留着，不改到范围里
-          away.current = !document.hasFocus();
+          // 切到别的应用，例如去抄一个数：写了一半的先留着，不改到范围里。这时它还是当前的元素
+          away.current = !document.hasFocus() && document.activeElement === event.target;
           if (away.current) event.preventBaseUIHandler();
         }}
         onChange={() => {
@@ -220,7 +225,7 @@ export function NumberField(props: NumberFieldProps) {
       // 看不见的输入框相对它定位，不然会把外面撑出滚动条
       className="relative min-w-0"
     >
-      {box}
+      {group}
     </BaseNumberField.Root>
   );
 

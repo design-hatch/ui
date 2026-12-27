@@ -175,7 +175,11 @@ export function Dialog(props: DialogProps) {
           <BaseDialog.Backdrop
             forceRender
             // 点遮罩不关，焦点也留在里面
-            onMouseDown={(event) => event.preventDefault()}
+            onMouseDown={(event) => {
+              event.preventDefault();
+              // 正在写的输入框已经先离开了，见 parts/use-leave-on-press.ts
+              if (document.activeElement === document.body) popup.current?.focus();
+            }}
             className={cx(
               backdrop,
               backdropMotion,
