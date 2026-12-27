@@ -26,7 +26,13 @@ export function TextAreaDemo() {
           max={200}
           disabled
         />
-        <TextArea label="说明" defaultValue={TEXT_AREA_TEXT} description="由管理员填写" readOnly />
+        <TextArea
+          label="说明"
+          defaultValue={TEXT_AREA_TEXT}
+          description="由管理员填写"
+          max={200}
+          readOnly
+        />
         <TextArea
           label="说明"
           placeholder="补充说明"

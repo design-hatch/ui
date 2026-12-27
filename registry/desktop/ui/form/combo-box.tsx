@@ -289,13 +289,13 @@ function Multiple<Value extends string>({
     return missingLabel ? [{ value: own, label: missingLabel(own) }] : [];
   });
 
-  // 多选了一个，换行以后光标可能被挤到看不见的地方
+  // 多选了一个，或者写了字输入框变宽，换行以后光标可能被挤到看不见的地方
   const chips = useRef<HTMLDivElement>(null);
   const count = selected.length;
   useLayoutEffect(() => {
     const box = chips.current;
     if (box && document.activeElement === input.current) box.scrollTop = box.scrollHeight;
-  }, [count]);
+  }, [count, text]);
 
   return (
     <Combobox.Root<Item, true>
@@ -329,8 +329,8 @@ function Multiple<Value extends string>({
         <Combobox.Chips
           ref={chips}
           className={cx(
-            // 最多露三行：20 高的标签，行距 4，上下各 6
-            "relative flex max-h-20 min-w-0 flex-1 flex-wrap items-center gap-1 overflow-y-auto overscroll-contain py-1.5 pl-1.5",
+            // 最多露三行：20 高的标签，行距 4，上下各 6。其中 2 在滚动的外面，滚过去的标签才不会盖住描边
+            "relative my-0.5 flex max-h-19 min-w-0 flex-1 scroll-py-1 flex-wrap items-center gap-1 overflow-y-auto overscroll-contain py-1 pl-1.5",
             thinScroll,
           )}
         >

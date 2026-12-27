@@ -248,28 +248,30 @@ function Swatches({
         const color = parseColor(own);
         if (color === null) return null;
         return (
-          <Radio.Root
-            key={own}
-            value={color}
-            aria-label={label ?? color}
-            // 用真的按钮：放在 <fieldset disabled> 里时，浏览器会一起禁用
-            nativeButton
-            render={<button type="button" />}
-            style={{ backgroundColor: color }}
-            className={cx(
-              "flex size-6 cursor-default items-center justify-center in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:opacity-40",
-              swatchEdge,
-              color === value
-                ? "outline-2 outline-offset-2 outline-ui-border-focus"
-                : cx("hover:inset-ring-2 hover:inset-ring-ui-bg-overlay", focusOuter),
-            )}
-          >
-            <Radio.Indicator
-              className={isLight(color) ? "text-ui-bg-media" : "text-ui-brand-on-solid"}
+          // 一层 Field.Root 只给一个 id，不各套一层，几个控件的 id 就都一样
+          <BaseField.Root key={own} className="flex">
+            <Radio.Root
+              value={color}
+              aria-label={label ?? color}
+              // 用真的按钮：放在 <fieldset disabled> 里时，浏览器会一起禁用
+              nativeButton
+              render={<button type="button" />}
+              style={{ backgroundColor: color }}
+              className={cx(
+                "flex size-6 cursor-default items-center justify-center in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:opacity-40",
+                swatchEdge,
+                color === value
+                  ? "outline-2 outline-offset-2 outline-ui-border-focus"
+                  : cx("hover:inset-ring-2 hover:inset-ring-ui-bg-overlay", focusOuter),
+              )}
             >
-              <Check size={16} />
-            </Radio.Indicator>
-          </Radio.Root>
+              <Radio.Indicator
+                className={isLight(color) ? "text-ui-bg-media" : "text-ui-brand-on-solid"}
+              >
+                <Check size={16} />
+              </Radio.Indicator>
+            </Radio.Root>
+          </BaseField.Root>
         );
       })}
     </RadioGroup>
@@ -512,7 +514,7 @@ function Codes({
   return (
     <div>
       <div className="flex gap-2">
-        <div onMouseDown={focusFieldInput} className={cx("flex-1", box(code.wrong))}>
+        <BaseField.Root onMouseDown={focusFieldInput} className={cx("flex-1", box(code.wrong))}>
           <Input
             {...code.input}
             aria-label="色值"
@@ -523,9 +525,9 @@ function Codes({
             spellCheck={false}
             className={fieldInput()}
           />
-        </div>
+        </BaseField.Root>
         {opacity !== undefined && (
-          <div onMouseDown={focusFieldInput} className={cx("w-18", box(false))}>
+          <BaseField.Root onMouseDown={focusFieldInput} className={cx("w-18", box(false))}>
             <Input
               {...alpha.input}
               onKeyDown={(event) => {
@@ -545,7 +547,7 @@ function Codes({
               autoComplete="off"
               className={fieldInput()}
             />
-          </div>
+          </BaseField.Root>
         )}
       </div>
       <div aria-live="polite">
