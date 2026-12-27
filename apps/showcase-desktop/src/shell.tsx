@@ -1,46 +1,13 @@
-import { Link, Outlet } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { PlatformProvider } from "@/components/ui/platform";
+import { Choice } from "./choice";
 import { CATEGORIES } from "./gallery";
-import { setInactive, useInactive } from "./inactive";
+import { FOCUS, setInactive, useInactive } from "./inactive";
 import { PLATFORMS, setPlatform, useChosenPlatform } from "./platform";
+import { PlatformScope } from "./platform-scope";
 import { APPEARANCES, setAppearance, useAppearance } from "./theme";
 
-const FOCUS = [
-  { value: false, label: "有焦点" },
-  { value: true, label: "没有焦点" },
-];
-
-/** 顶上的一个开关。只用原生的按钮，组件写坏了也还能切 */
-function Choice<T extends string | boolean>({
-  label,
-  options,
-  value,
-  onValueChange,
-}: {
-  label: string;
-  options: readonly { value: T; label: string }[];
-  value: T;
-  onValueChange: (value: T) => void;
-}) {
-  return (
-    <div role="group" aria-label={label} className="flex rounded-ui-md bg-ui-bg-sunken p-0.5">
-      {options.map((option) => (
-        <button
-          key={option.label}
-          type="button"
-          aria-pressed={option.value === value}
-          onClick={() => onValueChange(option.value)}
-          className="h-7 rounded-ui-sm px-2.5 text-ui-sm text-ui-text-secondary aria-pressed:bg-ui-bg-surface aria-pressed:text-ui-text-primary"
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-const NavLink = ({ to, children }: { to: string; children: ReactNode }) => (
+const Entry = ({ to, children }: { to: string; children: ReactNode }) => (
   <Link
     to={to}
     activeOptions={{ exact: true }}
@@ -50,8 +17,8 @@ const NavLink = ({ to, children }: { to: string; children: ReactNode }) => (
   </Link>
 );
 
-/** 展示应用自己的外壳：上面是分类和三个开关，下面是示例。开关对下面全部示例生效 */
-export function Shell() {
+/** 展示应用自己的外壳：上面是分类和三个开关，下面是示例或目录。开关对下面全部示例生效 */
+export function Shell({ children }: { children: ReactNode }) {
   const appearance = useAppearance();
   const platform = useChosenPlatform();
   const inactive = useInactive();
@@ -59,12 +26,13 @@ export function Shell() {
     <div className="flex h-dvh flex-col">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-ui-border-default px-4 py-2">
         <nav aria-label="分类" className="flex flex-wrap gap-1">
-          <NavLink to="/">全部</NavLink>
+          <Entry to="/">全部</Entry>
           {CATEGORIES.map(({ key, title }) => (
-            <NavLink key={key} to={`/components/${key}`}>
+            <Entry key={key} to={`/components/${key}`}>
               {title}
-            </NavLink>
+            </Entry>
           ))}
+          <Entry to="/layouts">页面</Entry>
         </nav>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <Choice
@@ -82,14 +50,14 @@ export function Shell() {
           />
         </div>
       </header>
-      <PlatformProvider platform={platform}>
+      <PlatformScope platform={platform}>
         <main
-          data-window-inactive={inactive ? "" : undefined}
+          data-window-inactive={inactive === "1" ? "" : undefined}
           className="relative min-h-0 flex-1 overflow-y-auto"
         >
-          <Outlet />
+          {children}
         </main>
-      </PlatformProvider>
+      </PlatformScope>
     </div>
   );
 }

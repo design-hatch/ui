@@ -10,10 +10,41 @@
 @import "@fontsource/manrope/600.css";
 @import "@fontsource/jetbrains-mono/400.css";
 
+/* 画 macOS 的菜单栏用。这是系统的颜色，组件用不到，所以不在主题里 */
+:root {
+  --system-bar: #000000;
+}
+.dark {
+  --system-bar: #ffffff;
+}
+@theme inline {
+  --color-system-bar: var(--system-bar);
+}
+
 @layer base {
   html {
     font-family: var(--font-ui-sans);
     color: var(--color-ui-text-primary);
     background-color: var(--color-ui-bg-page);
+  }
+  /* 和桌面应用一样：页面和窗口一样大，整页不滚动，里面的各块自己滚 */
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+  }
+  /* 弹层挂在 body 上。写 hidden 的话，焦点走到边上的弹层时整页会被带着动 */
+  body {
+    overflow: clip;
+  }
+  /* 界面上的字拖不出选区，和桌面应用一样。正文、消息这些要能选的，在页面里写 select-text */
+  body {
+    @apply select-none;
+  }
+  input,
+  textarea,
+  [contenteditable="true"] {
+    @apply select-text;
   }
 }

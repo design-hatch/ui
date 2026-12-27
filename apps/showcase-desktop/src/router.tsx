@@ -5,17 +5,36 @@ import {
   notFound,
   Outlet,
 } from "@tanstack/react-router";
-import { CategoryList, findCategory, findComponent, Gallery } from "./gallery";
+import { CategoryList, findCategory, findComponent, Gallery, loadDemos } from "./gallery";
+import { LayoutList } from "./layout-list";
+import { isScreenName } from "./layouts/names";
+import { Screen } from "./screen";
 import { Shell } from "./shell";
+import { WindowStage } from "./stage/window-stage";
 
 const NotFound = () => (
   <p className="p-6 text-ui-md text-ui-text-secondary">没有这一页，从上面重新选。</p>
 );
 
-const rootRoute = createRootRoute({ component: Outlet, notFoundComponent: NotFound });
+const rootRoute = createRootRoute({
+  component: Outlet,
+  notFoundComponent: () => (
+    <Shell>
+      <NotFound />
+    </Shell>
+  ),
+});
 
 /** 带外壳的页面 */
-const shellRoute = createRoute({ getParentRoute: () => rootRoute, id: "shell", component: Shell });
+const shellRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: "shell",
+  component: () => (
+    <Shell>
+      <Outlet />
+    </Shell>
+  ),
+});
 
 const indexRoute = createRoute({
   getParentRoute: () => shellRoute,
@@ -29,10 +48,11 @@ const categoryRoute = createRoute({
   loader: ({ params }) => {
     const category = findCategory(params.category);
     if (!category) throw notFound();
-    return category;
+    return loadDemos(category.components.map(({ name }) => name));
   },
+  notFoundComponent: NotFound,
   component: function Category() {
-    return <Gallery names={categoryRoute.useLoaderData().components.map(({ name }) => name)} />;
+    return <Gallery demos={categoryRoute.useLoaderData()} />;
   },
 });
 
@@ -41,16 +61,51 @@ const componentRoute = createRoute({
   path: "/component/$name",
   loader: ({ params }) => {
     if (!findComponent(params.name)) throw notFound();
-    return params.name;
+    return loadDemos([params.name]);
   },
+  notFoundComponent: NotFound,
   component: function Component() {
-    return <Gallery names={[componentRoute.useLoaderData()]} />;
+    return <Gallery demos={componentRoute.useLoaderData()} />;
+  },
+});
+
+const layoutsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/layouts",
+  component: LayoutList,
+});
+
+/** 名字写错时没有这一页；名字对、还没做的照样打开，页面里写着还没做 */
+const screenName = ({ params }: { params: { name: string } }) => {
+  if (!isScreenName(params.name)) throw notFound();
+  return params.name;
+};
+
+/** 页面本身，铺满窗口 */
+const layoutRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/layout/$name",
+  loader: screenName,
+  component: function Layout() {
+    return <Screen name={layoutRoute.useLoaderData()} />;
+  },
+});
+
+/** 台子：按画板的大小放一个窗口，里面打开上面那个地址 */
+const windowRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/window/$name",
+  loader: screenName,
+  component: function Window() {
+    return <WindowStage name={windowRoute.useLoaderData()} />;
   },
 });
 
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
-    shellRoute.addChildren([indexRoute, categoryRoute, componentRoute]),
+    shellRoute.addChildren([indexRoute, categoryRoute, componentRoute, layoutsRoute]),
+    layoutRoute,
+    windowRoute,
   ]),
   scrollRestoration: true,
 });

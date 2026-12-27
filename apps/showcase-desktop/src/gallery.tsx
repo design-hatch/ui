@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { CatchBoundary, Link } from "@tanstack/react-router";
 import type { ComponentType } from "react";
 import registry from "../../../registry/desktop/registry";
 
@@ -15,25 +15,46 @@ export const findComponent = (name: string) =>
   CATEGORIES.flatMap(({ components }) => components).find((component) => component.name === name);
 
 /** demos/ 里的示例，每个文件只导出一个组件，文件和组件同名。新增示例不用改这里 */
-const demos = import.meta.glob<Record<string, ComponentType>>("./demos/*.tsx", { eager: true });
+const files = import.meta.glob<Record<string, ComponentType>>("./demos/*.tsx");
+
+/** 打开那一页时才去取：哪个写坏了只有它自己打不开，别的照样能看 */
+async function loadDemo(name: string) {
+  try {
+    const [Demo] = Object.values((await files[`./demos/${name}.tsx`]?.()) ?? {});
+    return { name, Demo };
+  } catch (error) {
+    return { name, problem: String(error) };
+  }
+}
+
+export const loadDemos = (names: readonly string[]) => Promise.all(names.map(loadDemo));
+
+const Broken = ({ problem }: { problem: string }) => (
+  <p role="alert" className="text-ui-sm whitespace-pre-wrap text-ui-error-text">
+    这个示例打不开：{problem}
+  </p>
+);
 
 /** 逐个排出组件的示例 */
-export function Gallery({ names }: { names: readonly string[] }) {
+export function Gallery({ demos }: { demos: Awaited<ReturnType<typeof loadDemos>> }) {
   return (
     <div className="flex flex-col gap-10 p-6">
-      {names.map((name) => {
-        const [Demo] = Object.values(demos[`./demos/${name}.tsx`] ?? {});
-        return (
-          Demo && (
-            <section key={name} id={name} className="flex flex-col gap-4">
-              <h2 className="text-ui-xl font-semibold text-ui-text-primary">
-                {findComponent(name)?.title}
-              </h2>
+      {demos.map(({ name, Demo, problem }) => (
+        <section key={name} id={name} className="flex flex-col gap-4">
+          <h2 className="text-ui-xl font-semibold text-ui-text-primary">
+            {findComponent(name)?.title}
+          </h2>
+          {problem && <Broken problem={problem} />}
+          {Demo && (
+            <CatchBoundary
+              getResetKey={() => name}
+              errorComponent={({ error }) => <Broken problem={String(error)} />}
+            >
               <Demo />
-            </section>
-          )
-        );
-      })}
+            </CatchBoundary>
+          )}
+        </section>
+      ))}
     </div>
   );
 }

@@ -1,49 +1,37 @@
-import { useSyncExternalStore } from "react";
-import { dropFromUrl, fromUrl } from "./url-choice";
+import { choiceStore, type Option } from "./choice-store";
+import { frameAttribute, watchFrame } from "./stage/frame";
 
 export type Appearance = "system" | "light" | "dark";
-export const APPEARANCES: readonly { value: Appearance; label: string }[] = [
+export const APPEARANCES: readonly Option<Appearance>[] = [
   { value: "system", label: "跟随系统" },
   { value: "light", label: "浅色" },
   { value: "dark", label: "深色" },
 ];
 
-const KEY = "showcase-appearance";
-const system = matchMedia("(prefers-color-scheme: dark)");
-const listeners = new Set<() => void>();
-/** 网址里写了 ?scheme=dark 就听它的，直到自己点了开关 */
-let forced = fromUrl("scheme", APPEARANCES);
+const PREFERS_DARK = "(prefers-color-scheme: dark)";
 
-const read = (): Appearance =>
-  forced ?? APPEARANCES.find(({ value }) => value === localStorage.getItem(KEY))?.value ?? "system";
+const store = choiceStore<Appearance>({
+  param: "scheme",
+  saveAs: "showcase-appearance",
+  options: APPEARANCES,
+  fallback: "system",
+  /** 主题看 html 上有没有 dark，见 @ui/tokens 的 web.css */
+  apply(appearance) {
+    const dark =
+      appearance === "dark" || (appearance === "system" && matchMedia(PREFERS_DARK).matches);
+    document.documentElement.classList.toggle("dark", dark);
+    document.documentElement.style.colorScheme = dark ? "dark" : "light";
+  },
+});
 
-/** 主题看 html 上有没有 dark，见 @ui/tokens 的 web.css */
-function apply() {
-  const appearance = read();
-  const dark = appearance === "dark" || (appearance === "system" && system.matches);
-  document.documentElement.classList.toggle("dark", dark);
-  document.documentElement.style.colorScheme = dark ? "dark" : "light";
-  for (const listener of listeners) listener();
-}
-
-export function setAppearance(appearance: Appearance) {
-  forced = undefined;
-  dropFromUrl("scheme");
-  localStorage.setItem(KEY, appearance);
-  apply();
-}
+export const useAppearance = () => store.use();
+export const setAppearance = store.set;
 
 /** 在渲染前调用一次，免得先闪一下浅色 */
 export function startAppearance() {
-  apply();
-  system.addEventListener("change", apply);
-  // 在别的标签页或外面的台子里改了，这里跟着变
-  window.addEventListener("storage", apply);
+  store.start();
+  matchMedia(PREFERS_DARK).addEventListener("change", store.changed);
+  const follow = () => store.force(frameAttribute("data-appearance"));
+  follow();
+  watchFrame("data-appearance", follow);
 }
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-export const useAppearance = () => useSyncExternalStore(subscribe, read);

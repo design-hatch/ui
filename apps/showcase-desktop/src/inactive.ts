@@ -1,20 +1,13 @@
-import { useSyncExternalStore } from "react";
-import { dropFromUrl, fromUrl } from "./url-choice";
+import { choiceStore, type Option } from "./choice-store";
 
-const listeners = new Set<() => void>();
-/** 网址里写了 ?inactive=1 就从失去焦点的样子开始。不记到本机，刷新就恢复 */
-let inactive = fromUrl("inactive", [{ value: "1" }]) !== undefined;
+export const FOCUS: readonly Option<"0" | "1">[] = [
+  { value: "0", label: "有焦点" },
+  { value: "1", label: "没有焦点" },
+];
 
-export function setInactive(value: boolean) {
-  inactive = value;
-  dropFromUrl("inactive");
-  for (const listener of listeners) listener();
-}
+/** 假装窗口没有焦点，网址里写 ?inactive=1。不记到本机，刷新就恢复 */
+const store = choiceStore<"0" | "1">({ param: "inactive", options: FOCUS, fallback: "0" });
 
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-/** 组件页里假装窗口没有焦点。样板页面不用它，看的是框里真的有没有焦点 */
-export const useInactive = () => useSyncExternalStore(subscribe, () => inactive);
+export const useInactive = () => store.use();
+export const setInactive = store.set;
+export const startInactive = store.start;
