@@ -63,6 +63,18 @@ export function ColorPanelDemo() {
         </div>
         <span className="text-ui-xs text-ui-text-secondary">现在 {none ?? "未设置"}</span>
       </Row>
+      <Row label="整组禁用">
+        <fieldset disabled className={COLOR_PANEL_CARD}>
+          <ColorPanel
+            aria-label="填充"
+            swatches={SWATCHES}
+            value={color}
+            onValueChange={setColor}
+            opacity={opacity}
+            onOpacityChange={setOpacity}
+          />
+        </fieldset>
+      </Row>
     </>
   );
 }

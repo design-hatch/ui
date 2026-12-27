@@ -164,7 +164,9 @@ export function PropertySwitch({ label, checked, onCheckedChange, disabled }: Pr
   /** 刚点过复选框：它换成开关以后，焦点要跟过去 */
   const follow = useRef(false);
   useLayoutEffect(() => {
-    if (!mixed && follow.current)
+    const lost = document.activeElement === null || document.activeElement === document.body;
+    // 改得慢时，焦点可能已经去了别处，就不抢回来
+    if (!mixed && follow.current && lost)
       root.current?.querySelector<HTMLElement>("[role=switch]")?.focus({ preventScroll: true });
     follow.current = false;
   }, [mixed]);

@@ -159,6 +159,8 @@ function Single<Value extends string>({
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current as HTMLInputElement, []);
   const [open, setOpen] = useState(false);
+  // 开着时被禁用就收起，之后恢复了也不自己弹出来
+  if (open && frame.disabled) setOpen(false);
   useCloseOnBlur(open, () => setOpen(false));
 
   const [chosen, setChosen] = useFieldValue<Value | null>(value, defaultValue, input);
@@ -274,6 +276,8 @@ function Multiple<Value extends string>({
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current as HTMLInputElement, []);
   const [open, setOpen] = useState(false);
+  // 开着时被禁用就收起，之后恢复了也不自己弹出来
+  if (open && frame.disabled) setOpen(false);
   useCloseOnBlur(open, () => setOpen(false));
   const [text, setText] = useState("");
 

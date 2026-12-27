@@ -252,9 +252,12 @@ function Swatches({
             key={own}
             value={color}
             aria-label={label ?? color}
+            // 用真的按钮：放在 <fieldset disabled> 里时，浏览器会一起禁用
+            nativeButton
+            render={<button type="button" />}
             style={{ backgroundColor: color }}
             className={cx(
-              "flex size-6 cursor-default items-center justify-center",
+              "flex size-6 cursor-default items-center justify-center in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:opacity-40",
               swatchEdge,
               color === value
                 ? "outline-2 outline-offset-2 outline-ui-border-focus"
@@ -286,7 +289,8 @@ const RAINBOW = `linear-gradient(to right, red ${EDGE}, yellow, lime, cyan, blue
 /** 中间是空的，露出底下的颜色 */
 const knob =
   "absolute size-4 rounded-ui-full shadow-ui-sm inset-ring-3 inset-ring-ui-control-knob has-focus-visible:outline-2 has-focus-visible:outline-ui-border-focus";
-const surface = "relative cursor-default touch-none select-none forced-color-adjust-none";
+const surface =
+  "relative cursor-default touch-none select-none forced-color-adjust-none in-[fieldset:disabled]:opacity-40";
 /** 看不见的滑块，键盘和读屏用它 */
 const range = "pointer-events-none absolute inset-0 m-0 size-full opacity-0";
 
@@ -311,25 +315,36 @@ function useAdjust<Value>({
   onCommit: () => void;
   onCancel: (before: Value) => void;
 }) {
+  /** 正按着拖。这时松开别的键、焦点走了都不算调完，不然按 Esc 换回来以后，存下的还是半路的 */
+  const dragging = useRef(false);
+  const settle = () => {
+    if (!dragging.current) onCommit();
+  };
   const drag = usePointerDrag<{ box: DOMRect; before: Value }>({
     instant: true,
     onMove: ({ box }, point) => onMove(placeOf(box, point)),
     onDrop: ({ box }, point) => {
+      dragging.current = false;
       onMove(placeOf(box, point));
       onCommit();
     },
-    onCancel: ({ before }) => onCancel(before),
+    onCancel: ({ before }) => {
+      dragging.current = false;
+      onCancel(before);
+    },
   });
   return {
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
-      if (event.button !== 0) return;
+      // 整组禁用时（<fieldset disabled>），里面的滑块是禁用的，这块地方也不能拖
+      if (event.button !== 0 || !event.isPrimary || input.current?.matches(":disabled")) return;
       input.current?.focus({ preventScroll: true });
+      dragging.current = true;
       drag.press(event, { box: event.currentTarget.getBoundingClientRect(), before: value });
     },
     // 不然焦点会被浏览器拿走
     onMouseDown: (event: { preventDefault: () => void }) => event.preventDefault(),
-    onKeyUp: onCommit,
-    onBlur: onCommit,
+    onKeyUp: settle,
+    onBlur: settle,
   };
 }
 

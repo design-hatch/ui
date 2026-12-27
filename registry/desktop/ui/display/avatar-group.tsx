@@ -32,7 +32,7 @@ export function AvatarGroup({
   return (
     <span
       role="img"
-      aria-label={rest > 0 ? `${names}等 ${total} 人` : names}
+      aria-label={rest === 0 ? names : names ? `${names}等 ${total} 人` : `${total} 人`}
       className={cx("inline-flex shrink-0 -space-x-1 *:ring-2", RINGS[on], className)}
     >
       {shown.map(({ name, src }, index) => (
