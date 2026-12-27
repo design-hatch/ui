@@ -61,7 +61,7 @@ export function LoadingDemo() {
         </Button>
       </Row>
       <Row label="整块面板">
-        <div className="flex w-80 rounded-ui-lg border border-ui-border-default">
+        <div className="flex w-80 rounded-ui-xl bg-ui-bg-surface shadow-ui-sm">
           <Loading key={round} type="panel" />
         </div>
       </Row>
