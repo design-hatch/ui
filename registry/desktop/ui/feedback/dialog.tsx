@@ -68,7 +68,7 @@ export type DialogProps = {
   focusAfterClose?: () => HTMLElement | null | undefined;
   /** 关好了：动画放完，焦点也还回去了 */
   onClosed?: () => void;
-  /** 输入框、清单 DialogList、对比 DialogCompare 这类内容。太长时在中间滚动，按钮一直看得到。在输入框里按回车就是主要按钮 */
+  /** 输入框、清单 DialogList、对比 DialogCompare 这类内容。太长时在中间滚动，按钮一直看得到。在输入框里按回车就是主要按钮。有写错了还没改的，先停到那一格 */
   children?: ReactNode;
 };
 
@@ -113,6 +113,8 @@ export function Dialog(props: DialogProps) {
     const { cancel = CANCEL, ...rest } = current.props;
     const action = { ...rest, cancel }[which];
     if (!action || action.disabled || !rest.open || current.busy) return;
+    const wrong = which === "primary" && firstWrong(form.current);
+    if (wrong) return wrong.focus();
     const mine = current.round;
     current.busy = true;
     setReason("");
@@ -210,6 +212,15 @@ export function Dialog(props: DialogProps) {
     </BaseDialog.Root>
   );
 }
+
+/**
+ * 第一个写错了还没改的，例如日期框里的 2026-02-30：它的值是空的，不拦就当成没填交出去了。
+ * 由输入框自己用 setCustomValidity 写明。必填这些不管，页面自己判断
+ */
+const firstWrong = (form: HTMLFormElement | null) =>
+  ([...(form?.elements ?? [])] as HTMLInputElement[]).find(
+    ({ willValidate, validity }) => willValidate && validity.customError,
+  );
 
 /** 里面的放不下、要滚动才看得完 */
 function useOverflow(box: RefObject<HTMLElement | null>) {
