@@ -196,7 +196,7 @@ export function ListItem({
                       "text-ui-text-tertiary",
                       selected && "in-data-window-inactive:text-ui-text-secondary",
                     ),
-                actions !== undefined && !disabled && itemAside,
+                actions !== undefined && !disabled && cx(itemAside, linked && tabbedAside),
               )}
             >
               {trailing}
@@ -205,7 +205,11 @@ export function ListItem({
           {actions !== undefined && !disabled && (
             <span
               data-collection-off=""
-              className={cx("flex items-center gap-1", itemActions(row ? row.active : true))}
+              className={cx(
+                "flex items-center gap-1",
+                itemActions(row ? row.active : true),
+                linked && tabbedActions,
+              )}
             >
               {actions}
             </span>
@@ -216,6 +220,10 @@ export function ListItem({
     </div>
   );
 }
+
+/** 点了就去某处的，Tab 停在里面的链接上，不是停在这一行上 */
+const tabbedActions = "group-has-focus-visible/item:opacity-100";
+const tabbedAside = "group-has-focus-visible/item:invisible";
 
 type BoxProps = Omit<ComponentProps<"div">, "children" | "role" | keyof CollectionProps>;
 
@@ -291,7 +299,7 @@ function PickList<Item extends CollectionItem>({
       {...mergeProps<"div">(rest, collection.root, collection.list)}
       className={cx("relative flex min-w-0 flex-col rounded-ui-md", itemFocus, className)}
     >
-      <ScrollArea className="min-h-0 flex-1" focusable={false}>
+      <ScrollArea className={cx("min-h-0", items.length > 0 && "flex-1")} focusable={false}>
         <div ref={body} className="relative" style={{ height: collection.height }}>
           {collection.rows.map((row) => (
             <RowContext key={row.key} value={row}>
@@ -301,9 +309,7 @@ function PickList<Item extends CollectionItem>({
           {collection.band && <SelectionBand rect={collection.band} />}
         </div>
       </ScrollArea>
-      {items.length === 0 && empty !== undefined && (
-        <div className="flex flex-1 items-center justify-center">{empty}</div>
-      )}
+      {items.length === 0 && <div className="flex flex-1 items-center justify-center">{empty}</div>}
     </div>
   );
 }

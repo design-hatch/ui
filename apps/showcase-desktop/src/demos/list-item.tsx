@@ -359,7 +359,13 @@ export function ListItemDemo() {
         <div className={LIST_CARD}>
           <List label="更多设置">
             <ListItem title="通用" icon={Settings} href="#general" selected />
-            <ListItem title="成员" icon={Users} href="#members" trailing="12 人" />
+            <ListItem
+              title="成员"
+              icon={Users}
+              href="#members"
+              trailing="12 人"
+              actions={<IconButton size="sm" icon={Ellipsis} label="成员的更多操作" />}
+            />
             <ListItem title="隐私" icon={ShieldCheck} href="#privacy" />
             <ListItem title="预览" icon={Eye} onClick={() => {}} />
             <ListItem title="还不能用的" icon={Settings} href="#later" disabled />

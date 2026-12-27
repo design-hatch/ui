@@ -439,6 +439,11 @@ export function useCollection({
     if (row) focusOn(row);
     else goal.current = { key };
   };
+  /** 从这里打开的菜单、对话框里。列表自己就放在对话框里时，那个对话框不算 */
+  const isLayer = (element: Element | null) => {
+    const layer = element?.closest(FLOATING);
+    return !!layer && !layer.contains(root.current);
+  };
   /** 停在整个列表上，或者外面滚动的那一层上，不是哪一项 */
   const isAround = (element: Element) =>
     !!root.current?.contains(element) && element.contains(body.current);
@@ -460,7 +465,7 @@ export function useCollection({
   // 从菜单、确认框里删掉的，它们收起来以后焦点才掉
   useEffect(() => {
     const timer = setInterval(() => {
-      if (document.activeElement?.closest(FLOATING)) return;
+      if (isLayer(document.activeElement)) return;
       clearInterval(timer);
       latest.current.recover();
     }, SETTLE);
@@ -484,7 +489,7 @@ export function useCollection({
     // 从菜单、对话框再去了别处，就不归这里管了
     const onFocusIn = ({ target }: globalThis.FocusEvent) => {
       if (!(target instanceof Element) || root.current?.contains(target)) return;
-      if (!target.closest(FLOATING)) inside.current = false;
+      if (!isLayer(target)) inside.current = false;
     };
     addEventListener("pointerdown", onPointer, { capture: true });
     addEventListener("keydown", onKey, { capture: true });
@@ -801,7 +806,7 @@ export function useCollection({
     if (!document.hasFocus()) return;
     inside.current =
       relatedTarget instanceof Element &&
-      (!!root.current?.contains(relatedTarget) || relatedTarget.closest(FLOATING) !== null);
+      (!!root.current?.contains(relatedTarget) || isLayer(relatedTarget));
   };
 
   const onDragStart = (event: DragEvent<HTMLElement>) => {
