@@ -1,11 +1,16 @@
+import { FileText, Sheet } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   confirm,
   ConfirmHost,
   Dialog,
+  DialogCompare,
+  DialogList,
+  type DialogListItem,
   type DialogProps,
   type DialogResult,
+  type DialogVersion,
 } from "@/components/ui/dialog";
 import { DropdownMenu, MenuItem } from "@/components/ui/dropdown-menu";
 import { TextField } from "@/components/ui/text-field";
@@ -54,24 +59,64 @@ const DIALOG_TYPES: [string, DialogDemoCase][] = [
   ],
 ];
 
-const DIALOG_FILES = Array.from({ length: 24 }, (_, index) => `会议记录 ${index + 1}.md`);
+const DIALOG_UNSAVED: DialogListItem[] = [
+  { icon: FileText, name: "项目计划", detail: "刚刚改过" },
+  { icon: FileText, name: "会议记录", detail: "12 分钟前" },
+  { icon: Sheet, name: "预算表", detail: "昨天 18:05" },
+];
+
+const DIALOG_UNSAVED_MANY = Array.from({ length: 24 }, (_, index) => ({
+  icon: FileText,
+  name:
+    index === 1
+      ? `第三季度项目计划和预算的说明${"（给李四看的那一版）".repeat(2)}.docx`
+      : `会议记录 ${index + 1}.md`,
+  detail: "昨天 18:05",
+}));
+
+const DIALOG_VERSIONS = [
+  {
+    value: "mine",
+    source: "这台电脑",
+    tag: "最新",
+    title: "今天 14:30",
+    lines: ["张三 · 2.4 MB"],
+  },
+  { value: "other", source: "另一份", title: "今天 14:26", lines: ["李四 · 2.3 MB"] },
+] as const satisfies readonly DialogVersion[];
 
 const DIALOG_CONTENTS: [string, DialogDemoCase][] = [
   [
-    "放列表",
+    "清单",
     {
       wide: true,
-      title: "24 个文档还没保存",
-      description: "不保存的话，这些文档的改动会丢失。",
+      title: "有 3 个文档还没保存",
+      description: "不保存的话，这些改动会丢失。",
       primary: { label: "全部保存" },
       other: { label: "不保存" },
-      children: (
-        <ul className="flex flex-col gap-2 text-ui-sm text-ui-text-primary">
-          {DIALOG_FILES.map((name) => (
-            <li key={name}>{name}</li>
-          ))}
-        </ul>
-      ),
+      children: <DialogList items={DIALOG_UNSAVED} />,
+    },
+  ],
+  [
+    "很长的清单",
+    {
+      wide: true,
+      title: "有 24 个文档还没保存",
+      description: "不保存的话，这些改动会丢失。",
+      primary: { label: "全部保存" },
+      other: { label: "不保存" },
+      children: <DialogList items={DIALOG_UNSAVED_MANY} />,
+    },
+  ],
+  [
+    "对比",
+    {
+      wide: true,
+      title: "“项目计划”有两个不同的版本",
+      description: "保留两份时，会多出一个名字带“副本”的文件。",
+      primary: { label: "保留两份" },
+      cancel: { label: "用最新的" },
+      children: <DialogCompare versions={DIALOG_VERSIONS} />,
     },
   ],
   [
@@ -107,6 +152,46 @@ function DialogDemoButton({ label, ...dialog }: DialogDemoCase & { label: string
         {label}
       </Button>
       <Dialog {...dialog} open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+
+/** 对比的两份里选一份 */
+function DialogDemoChoose() {
+  const [open, setOpen] = useState(false);
+  const [version, setVersion] = useState<"mine" | "other" | null>(null);
+  const [kept, setKept] = useState("还没选");
+  return (
+    <>
+      <Button
+        variant="elevated"
+        onClick={() => {
+          setVersion(null);
+          setOpen(true);
+        }}
+      >
+        对比，选一份
+      </Button>
+      <span className="text-ui-sm text-ui-text-secondary">{kept}</span>
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        wide
+        title="“项目计划”要留哪一份？"
+        description="另一份会移到回收站。"
+        primary={{
+          label: "留这一份",
+          disabled: version === null,
+          onClick: () => setKept(version === "mine" ? "留了这台电脑的" : "留了另一份"),
+        }}
+      >
+        <DialogCompare
+          label="留哪一份"
+          versions={DIALOG_VERSIONS}
+          value={version}
+          onValueChange={setVersion}
+        />
+      </Dialog>
     </>
   );
 }
@@ -175,6 +260,7 @@ export function DialogDemo() {
         {DIALOG_CONTENTS.map(([label, dialog]) => (
           <DialogDemoButton key={label} label={label} {...dialog} />
         ))}
+        <DialogDemoChoose />
       </Row>
       <Row label="等结果">
         {DIALOG_WAITS.map(([label, onClick]) => (

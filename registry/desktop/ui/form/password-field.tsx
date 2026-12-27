@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { cx, focusOuter, layer, layerHover } from "@/components/ui/lib";
+import { cx, focusOuter, layer, layerHover, lockedText } from "@/components/ui/lib";
 import { Field, type FieldTexts } from "@/components/ui/parts/field";
 import {
   fieldBox,
@@ -129,7 +129,8 @@ export function PasswordField({
                 // 开没开由“已按下”告诉读屏，名称不跟着换
                 aria-label="显示密码"
                 className={cx(
-                  "flex size-6 shrink-0 cursor-default items-center justify-center rounded-ui-md in-[fieldset:disabled]:pointer-events-none",
+                  "flex size-6 shrink-0 cursor-default items-center justify-center rounded-ui-md",
+                  lockedText,
                   fieldIcon(disabled),
                   focusOuter,
                   !disabled && cx(layer, layerHover),

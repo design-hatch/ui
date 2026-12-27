@@ -22,6 +22,14 @@ import { backdropMotion, centerMotion } from "@/components/ui/parts/transitions"
 import { usePlatform, usePopupContainer } from "@/components/ui/platform";
 import { StatusIcon, type StatusTone } from "@/components/ui/status-icon";
 
+export {
+  DialogCompare,
+  type DialogCompareProps,
+  DialogList,
+  type DialogListItem,
+  type DialogVersion,
+} from "@/components/ui/parts/dialog-blocks";
+
 /** 没成功时返回原因，写在按钮上面；原因自己另外写了的，返回 false。两种都留着对话框让人再试 */
 export type DialogResult = void | boolean | string;
 
@@ -49,7 +57,7 @@ export type DialogProps = {
   /** 不能恢复的操作：主要按钮变红，焦点先放在“取消”上，回车等于取消 */
   danger?: boolean;
   primary: DialogAction;
-  /** 不传就是“取消”，只有一个按钮时传 null。按 Esc 只是关掉，不会执行它的 onClick */
+  /** 不传就是“取消”，只有一个按钮时传 null。也能是另一种选择，例如“用最新的”：按 Esc 只是关掉，不会执行它的 onClick */
   cancel?: DialogAction | null;
   /** 第二种选择，例如“不保存” */
   other?: DialogAction;
@@ -59,7 +67,7 @@ export type DialogProps = {
   focusAfterClose?: () => HTMLElement | null | undefined;
   /** 关好了：动画放完，焦点也还回去了 */
   onClosed?: () => void;
-  /** 输入框、没保存的文件这类内容。太长时在中间滚动，按钮一直看得到。在输入框里按回车就是主要按钮 */
+  /** 输入框、清单 DialogList、对比 DialogCompare 这类内容。太长时在中间滚动，按钮一直看得到。在输入框里按回车就是主要按钮 */
   children?: ReactNode;
 };
 
@@ -128,6 +136,13 @@ export function Dialog(props: DialogProps) {
     if (event.key !== "Enter" || isComposing(event)) return;
     // 按住回车打开的，不能接着把主要按钮也按了
     if (event.repeat && !(event.target instanceof HTMLTextAreaElement)) event.preventDefault();
+    // 单选、复选用空格选，回车和在输入框里一样，是主要按钮。套在里面的对话框自己管
+    else if (
+      event.target instanceof HTMLElement &&
+      event.target.matches("[role=radio], [role=checkbox]") &&
+      form.current?.contains(event.target)
+    )
+      form.current.requestSubmit();
     // 点了一下空白处，焦点在整个框上：回车照样有用
     else if (event.target === event.currentTarget)
       if (!danger) void run("primary");
@@ -202,6 +217,8 @@ function firstFocus(popup: HTMLElement | null, danger: boolean) {
   return (
     field ??
     (danger ? undefined : find("[data-action=primary]:enabled")) ??
+    // 要先选一个，主要按钮才能点
+    (danger ? undefined : find("[role=radio][tabindex='0']:enabled")) ??
     find("[data-action=cancel]:enabled") ??
     popup
   );
