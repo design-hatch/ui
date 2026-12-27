@@ -220,7 +220,7 @@ export function NumberField(props: NumberFieldProps) {
 
 const stepButton = cx(
   "flex size-6 cursor-default items-center justify-center rounded-ui-md",
-  "text-ui-text-secondary data-disabled:text-ui-text-disabled in-[fieldset:disabled]:text-ui-text-disabled",
+  "text-ui-text-secondary data-disabled:text-ui-text-disabled in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:text-ui-text-disabled",
   layer,
   "not-data-disabled:hover:after:bg-ui-bg-hover not-data-disabled:active:after:bg-ui-bg-pressed",
 );
