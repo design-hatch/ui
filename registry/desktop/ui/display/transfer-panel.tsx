@@ -324,7 +324,7 @@ export function TransferItem({
         </span>
       </div>
       <div className="flex shrink-0 items-center gap-0.5">
-        {state === "done" && <StatusIcon tone="success" />}
+        {state === "done" && <StatusIcon tone="success" size={16} />}
         {main && (
           <IconButton
             {...about}
