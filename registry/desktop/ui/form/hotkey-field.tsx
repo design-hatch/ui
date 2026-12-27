@@ -1,4 +1,291 @@
-export function HotkeyField() {
-  // 空壳：快捷键录入 HotkeyField，还没写
-  return null;
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import { Kbd } from "@/components/ui/kbd";
+import { cx } from "@/components/ui/lib";
+import { ClearButton } from "@/components/ui/parts/clear-button";
+import { Field, type FieldTexts } from "@/components/ui/parts/field";
+import { fieldBox } from "@/components/ui/parts/field-box";
+import { FieldProxy } from "@/components/ui/parts/field-proxy";
+import {
+  hasModifier,
+  isUsableKey,
+  reservedFor,
+  standsAlone,
+} from "@/components/ui/parts/hotkey-rules";
+import { type Platform, usePlatform } from "@/components/ui/platform";
+import {
+  ariaShortcut,
+  readKeys,
+  sameShortcut,
+  type Shortcut,
+  shortcutKeys,
+  shortcutText,
+  writeShortcut,
+} from "@/components/ui/shortcut";
+
+/** 已经占用快捷键的一条命令 */
+export type TakenShortcut = {
+  /** 命令的名称，写进“已被‘快速输入’使用” */
+  label: string;
+  shortcut: Shortcut | undefined;
+};
+
+export type HotkeyFieldProps = FieldTexts & {
+  /** 写成 mod+shift+k，没有设置时是 undefined */
+  value: Shortcut | undefined;
+  /** 录到能用的组合才会调，清除时是 undefined */
+  onValueChange: (value: string | undefined) => void;
+  /**
+   * 别的命令用着的快捷键，菜单里的也要写，不包括自己。录到重复的会写明被谁占用，
+   * 不调 onValueChange，原来的继续有效
+   */
+  taken?: readonly TakenShortcut[];
+  /** 应用在后台时也有效的全局快捷键 */
+  everywhere?: boolean;
+  /** 单个字母也能录，例如画布的 V、R */
+  allowPlain?: boolean;
+  /**
+   * 开始和结束录入时调。外壳要跟着暂停菜单和全局快捷键，不然 ⌘N 这类录不进来：
+   * Electron 用 setIgnoreMenuShortcuts，Tauri 把菜单项的快捷键先去掉
+   */
+  onRecordingChange?: (recording: boolean) => void;
+  /** 放在 <form> 里提交时的名字 */
+  name?: string;
+  disabled?: boolean;
+};
+
+type Keys = ReturnType<typeof readKeys>;
+const NOTHING: Keys = { mod: false, ctrl: false, alt: false, shift: false, key: "" };
+
+/** 念给读屏听的，⇧⌘K 这样的符号念不出来 */
+const spoken = (shortcut: Shortcut | undefined, platform: Platform) =>
+  ariaShortcut(shortcut, platform)
+    ?.replace("Meta", "Command")
+    .replace("Alt", platform === "mac" ? "Option" : "Alt");
+
+/** 这次按键为什么不能用。能用时是 undefined */
+function refusal(
+  event: KeyboardEvent,
+  keys: Keys,
+  platform: Platform,
+  allowPlain: boolean,
+): string | undefined {
+  const mac = platform === "mac";
+  if (!mac && event.metaKey) return "带 Windows 键的组合归系统使用";
+  if (!mac && event.getModifierState("AltGraph")) return "右边的 Alt 用来打字，换成左边的 Alt";
+  if (!isUsableKey(keys.key)) return "这个键不能用作快捷键";
+  if (hasModifier(keys) || standsAlone(keys.key, allowPlain)) return undefined;
+  return `${shortcutText(writeShortcut(keys), platform)} 要和 ${mac ? "⌘、⌃ 或 ⌥" : "Ctrl 或 Alt"} 一起按`;
 }
+
+/**
+ * 快捷键录入 HotkeyField：点按、回车或空格开始录，按下第一个普通键就定下来。
+ * Esc 取消，Delete 清除，点别处或切到别的窗口也算取消。
+ * macOS 的 ⌘空格、⌘Tab 这类由系统先截走，按了没有反应
+ */
+export function HotkeyField({
+  value,
+  onValueChange,
+  taken = [],
+  everywhere = false,
+  allowPlain = false,
+  onRecordingChange,
+  name,
+  disabled = false,
+  error,
+  on,
+  ...texts
+}: HotkeyFieldProps) {
+  const platform = usePlatform();
+  const button = useRef<HTMLButtonElement>(null);
+  const contentId = useId();
+  /** 正在录：按着哪些键，刚才那一下为什么不能用。没在录时是 null */
+  const [record, setRecord] = useState<{ held: Keys; problem?: string } | null>(null);
+  /** 录到了但是用不了的组合。of 是当时的值，外面换了值就不再显示它 */
+  const [refused, setRefused] = useState<{ shortcut: string; of: Shortcut | undefined } | null>(
+    null,
+  );
+  const [result, setResult] = useState("");
+  // 录到一半被禁用就不录了，恢复以后也不接着录
+  if (disabled && record !== null) setRecord(null);
+  const recording = record !== null && !disabled;
+
+  const clashOf = (shortcut: string) => {
+    const use = reservedFor(shortcut, platform, everywhere);
+    if (use) return `系统用它来${use}，换一个组合`;
+    const owner = taken.find(
+      (one) => one.shortcut && sameShortcut(one.shortcut, shortcut, platform),
+    );
+    return owner && `已被“${owner.label}”使用`;
+  };
+  // 占着它的命令换了别的键以后就不冲突了，这时退回原来的，不会看着像是设好了
+  const clash = refused && refused.of === value ? clashOf(refused.shortcut) : undefined;
+  const shown = clash ? refused?.shortcut : value;
+  const filled = shortcutKeys(shown, platform).length > 0;
+
+  const onKey = (event: KeyboardEvent) => {
+    const keys = readKeys(event, platform);
+    const plain = !hasModifier(keys);
+    // 结束录入，焦点照常去下一个
+    if (plain && keys.key === "tab" && event.type === "keydown") return setRecord(null);
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (event.isComposing || event.keyCode === 229) return;
+    if (event.type === "keyup" || keys.key === "") {
+      // 每次从事件里读，不自己记按下和松开：macOS 上按着 ⌘ 时别的键收不到 keyup
+      return setRecord((last) => last && { ...last, held: { ...keys, key: "" } });
+    }
+    // 开始录的那个回车还按着
+    if (event.repeat) return;
+    if (plain && keys.key === "esc") return setRecord(null);
+    if (plain && (keys.key === "delete" || keys.key === "backspace")) return clear();
+    const problem = refusal(event, keys, platform, allowPlain);
+    if (problem) return setRecord({ held: { ...keys, key: "" }, problem });
+    const shortcut = writeShortcut(keys);
+    setRecord(null);
+    if (clashOf(shortcut)) return setRefused({ shortcut, of: value });
+    setRefused(null);
+    setResult(`已设为 ${spoken(shortcut, platform)}`);
+    if (!value || !sameShortcut(value, shortcut, platform)) onValueChange(shortcut);
+  };
+  const clear = () => {
+    setRecord(null);
+    setRefused(null);
+    // 用不了的那个本来就没生效，去掉它就回到原来的
+    if (clash) return;
+    setResult("已清除");
+    if (value !== undefined) onValueChange(undefined);
+  };
+
+  const latest = useRef({ onKey, onRecordingChange });
+  useEffect(() => {
+    latest.current = { onKey, onRecordingChange };
+  });
+  useEffect(() => {
+    if (!recording) return;
+    const listen = (event: KeyboardEvent) => latest.current.onKey(event);
+    const cancel = () => setRecord(null);
+    // 在最外面先接住，录的时候别的快捷键、对话框的 Esc 都收不到
+    window.addEventListener("keydown", listen, true);
+    window.addEventListener("keyup", listen, true);
+    window.addEventListener("blur", cancel);
+    latest.current.onRecordingChange?.(true);
+    return () => {
+      window.removeEventListener("keydown", listen, true);
+      window.removeEventListener("keyup", listen, true);
+      window.removeEventListener("blur", cancel);
+      latest.current.onRecordingChange?.(false);
+    };
+  }, [recording]);
+
+  const held = recording ? heldKeys(record.held, platform) : [];
+  const problem = recording ? record.problem : (clash ?? error);
+  return (
+    <Field {...texts} disabled={disabled} error={problem}>
+      <FieldProxy
+        value={(typeof value === "object" ? value[platform] : value) ?? ""}
+        name={name}
+        disabled={disabled}
+        onFocus={() => button.current?.focus()}
+      >
+        {(names) => (
+          <div
+            className={cx(
+              fieldBox({
+                size: "md",
+                on,
+                error: Boolean(problem),
+                disabled,
+                active: recording,
+              }),
+              "pr-1 pl-0",
+              "has-[[data-record]:focus-visible]:outline-2 has-[[data-record]:focus-visible]:-outline-offset-2 has-[[data-record]:focus-visible]:outline-ui-border-focus",
+            )}
+          >
+            <button
+              ref={button}
+              type="button"
+              data-record=""
+              disabled={disabled}
+              aria-labelledby={`${names["aria-labelledby"] ?? ""} ${contentId}`.trim()}
+              aria-describedby={names["aria-describedby"]}
+              onClick={() => {
+                // WebKit 点按钮不给焦点，没有焦点就不知道什么时候点了别处
+                button.current?.focus();
+                setResult("");
+                setRecord((last) => last ?? { held: NOTHING });
+              }}
+              onBlur={() => setRecord(null)}
+              className="flex min-w-0 flex-1 cursor-default items-center gap-1 self-stretch overflow-hidden py-1.5 pl-3 text-left outline-none"
+            >
+              <span id={contentId} className="flex min-w-0 flex-1 items-center gap-1">
+                {recording ? (
+                  <>
+                    {held.map((key) => (
+                      <HeldKey key={key}>{key}</HeldKey>
+                    ))}
+                    <span className="min-w-0 truncate text-ui-text-tertiary">
+                      {held.length > 0 ? "请继续按键…" : "请按下快捷键…"}
+                    </span>
+                  </>
+                ) : filled && shown ? (
+                  <>
+                    <span
+                      aria-hidden
+                      className={cx(
+                        "flex min-w-0",
+                        disabled ? "opacity-50" : "in-[fieldset:disabled]:opacity-50",
+                      )}
+                    >
+                      <Kbd shortcut={shown} tone="raised" className="max-w-full flex-wrap" />
+                    </span>
+                    <span className="sr-only">{spoken(shown, platform)}</span>
+                  </>
+                ) : (
+                  <span
+                    className={cx(
+                      "min-w-0 truncate",
+                      disabled
+                        ? "text-ui-text-disabled"
+                        : "text-ui-text-secondary in-[fieldset:disabled]:text-ui-text-disabled",
+                    )}
+                  >
+                    点按后按下快捷键
+                  </span>
+                )}
+              </span>
+              {recording && (
+                <span className="shrink-0 pr-2 text-ui-xs text-ui-text-tertiary">Esc 取消</span>
+              )}
+            </button>
+            {!recording && filled && !disabled && (
+              <ClearButton
+                label={clash ? "放弃这个组合" : "清除"}
+                onClear={() => {
+                  clear();
+                  button.current?.focus();
+                }}
+                className="in-[fieldset:disabled]:hidden"
+              />
+            )}
+            <span role="status" className="sr-only">
+              {recording ? "正在录入，按下新的快捷键" : result}
+            </span>
+          </div>
+        )}
+      </FieldProxy>
+    </Field>
+  );
+}
+
+/** 只按着修饰键时要显示的键。补一个字母才算完整的写法，显示时再去掉 */
+const heldKeys = (held: Keys, platform: Platform) =>
+  shortcutKeys(writeShortcut({ ...held, key: "x" }), platform).slice(0, -1);
+
+/** 和 Kbd 的键帽一个样子 */
+const HeldKey = ({ children }: { children: string }) => (
+  <kbd className="inline-flex h-5 shrink-0 items-center justify-center rounded-ui-sm bg-ui-bg-raised px-1.5 font-ui-sans text-ui-2xs font-medium text-ui-text-secondary shadow-ui-sm forced-colors:border">
+    {children}
+  </kbd>
+);

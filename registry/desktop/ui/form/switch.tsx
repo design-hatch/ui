@@ -69,12 +69,12 @@ export function Switch({
           : cx(
               checked ? "bg-ui-brand-solid" : "bg-ui-control-off",
               // 放在 <fieldset disabled> 里
-              "in-disabled:bg-ui-bg-disabled",
+              "in-[fieldset:disabled]:bg-ui-bg-disabled",
               loading
                 ? "opacity-70"
                 : checked
-                  ? "not-in-disabled:hover:bg-ui-brand-solid-hover"
-                  : "not-in-disabled:hover:after:bg-ui-bg-pressed",
+                  ? "not-in-[fieldset:disabled]:hover:bg-ui-brand-solid-hover"
+                  : "not-in-[fieldset:disabled]:hover:after:bg-ui-bg-pressed",
             ),
         className,
       )}
