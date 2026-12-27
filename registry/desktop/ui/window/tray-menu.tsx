@@ -1,7 +1,8 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useFocusReturn } from "@/components/ui/focus-return";
 import { cx } from "@/components/ui/lib";
 import { floatingBase, floatingMark, groupLine } from "@/components/ui/parts/floating";
 import { useCloseOnBlur } from "@/components/ui/platform";
@@ -37,11 +38,19 @@ export function TrayMenu({
   children,
 }: TrayMenuProps) {
   const heading = useId();
+  const box = useRef<HTMLDivElement>(null);
   const [home, setHome] = useState<HTMLElement | null>(null);
+  // 菜单要放进这一层里，等它有了再画
+  useLayoutEffect(() => setHome(box.current), []);
+  // 不是单独的小窗口，关了就从页面上拿掉的，焦点回到点开它的地方
+  const focusReturn = useFocusReturn(box);
   const popup = useRef<HTMLDivElement>(null);
   /** 关一次换一个，下次出现时不会还停在上次选的那一项 */
   const [round, setRound] = useState(0);
+  /** 关的时候焦点在菜单里：换了新的一份以后还放回菜单上，不然键盘就没反应了 */
+  const inside = useRef(false);
   const close = () => {
+    if (box.current?.contains(document.activeElement)) inside.current = true;
     setRound((now) => now + 1);
     onClose();
   };
@@ -57,14 +66,18 @@ export function TrayMenu({
   }, [autoFocus, home, round]);
 
   return (
-    <div ref={setHome} className="w-65">
+    <div ref={box} {...focusReturn} className="w-65">
       <Menu.Root key={round} open modal={false} onOpenChange={(open) => !open && close()}>
         <Menu.Portal container={home}>
           {/* 不贴着谁，就排在这里。没有可以贴的，它会一直等着、不露出来，所以 opacity 也要写 */}
           <Menu.Positioner style={{ position: "static", transform: "none", opacity: 1 }}>
             <Menu.Popup
               {...floatingMark}
-              ref={popup}
+              ref={(node) => {
+                popup.current = node;
+                if (node && inside.current) node.focus({ preventScroll: true });
+                if (node) inside.current = false;
+              }}
               // 类型里没有写，实际收：不传的话，一出现就会把焦点拿走
               {...{ initialFocus: autoFocus }}
               finalFocus={false}
