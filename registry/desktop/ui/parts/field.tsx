@@ -109,7 +109,8 @@ export function Field({
             </span>
           )}
         </BaseField.Label>
-        {labelEnd && <div className="ml-auto shrink-0 text-ui-sm">{labelEnd}</div>}
+        {/* 往外让 4：放链接、小按钮时不把这一行撑高，和旁边的框才对得齐 */}
+        {labelEnd && <div className="-my-1 ml-auto shrink-0 text-ui-sm">{labelEnd}</div>}
       </div>
       {children}
       <div className="flex text-ui-xs">

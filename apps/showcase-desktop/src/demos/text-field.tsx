@@ -83,7 +83,7 @@ export function TextFieldDemo() {
         <fieldset disabled={locked} className="flex flex-col gap-5">
           <TextField label="名称" name="name" defaultValue="未命名文档" required />
           <TextField
-            label="很长的标题写到第二行时，输入框往下让，不会被盖住"
+            label="很长的标题放不下时写到第二行，下面的输入框往下让，不会被盖住"
             name="note"
             defaultValue="很长的内容在框里放不下时，后面用省略号，点进去可以左右移动光标看完"
             description="很长的说明也会自己换行，写清楚这一项填在哪里、用来做什么，不用担心放不下。"
