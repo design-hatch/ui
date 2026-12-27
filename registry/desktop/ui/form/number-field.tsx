@@ -5,7 +5,7 @@ import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { type ReactNode, type Ref, useRef } from "react";
 import { flushSync } from "react-dom";
-import { cx, isComposing, layer } from "@/components/ui/lib";
+import { cx, isComposing, layer, lockedText } from "@/components/ui/lib";
 import { Field, type FieldTexts } from "@/components/ui/parts/field";
 import {
   fieldBox,
@@ -132,9 +132,13 @@ export function NumberField(props: NumberFieldProps) {
             currentTarget.focus();
           });
         }}
-        className={cx(fieldInput(), "font-ui-number placeholder:font-ui-sans")}
+        className={cx("peer", fieldInput(), "font-ui-number placeholder:font-ui-sans")}
       />
-      {unit && <span className={cx("text-ui-xs", fieldIcon(disabled))}>{unit}</span>}
+      {unit && (
+        <span className={cx("text-ui-xs peer-focus:text-ui-text-tertiary", fieldIcon(disabled))}>
+          {unit}
+        </span>
+      )}
       {!plain && !readOnly && (
         <span className="flex shrink-0">
           <BaseNumberField.Decrement aria-label="减少" className={stepButton}>
@@ -220,7 +224,8 @@ export function NumberField(props: NumberFieldProps) {
 
 const stepButton = cx(
   "flex size-6 cursor-default items-center justify-center rounded-ui-md",
-  "text-ui-text-secondary data-disabled:text-ui-text-disabled in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:text-ui-text-disabled",
+  "text-ui-text-secondary data-disabled:text-ui-text-disabled",
+  lockedText,
   layer,
   "not-data-disabled:hover:after:bg-ui-bg-hover not-data-disabled:active:after:bg-ui-bg-pressed",
 );
