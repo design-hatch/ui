@@ -66,11 +66,17 @@ export const formatNames = (accept?: string): string[] => [
   ),
 ];
 
+/** 中文和英文之间空一格，中文和中文之间不空 */
+const withNames = (verb: string, accept?: string) => {
+  const names = formatNames(accept).join("、");
+  return /^\p{Script=Han}/u.test(names) ? verb + names : `${verb} ${names}`;
+};
+
 /** 选之前写给用户看的，例如“支持 PDF、PNG、JPG，单个不超过 50 MB”。没有限制时是空的 */
 export function describeRules({ accept, maxMB }: FileRules): string {
   const names = formatNames(accept);
   return [
-    names.length > 0 && `支持 ${names.join("、")}`,
+    names.length > 0 && withNames("支持", accept),
     maxMB !== undefined && `单个不超过 ${maxMB} MB`,
   ]
     .filter(Boolean)
@@ -123,7 +129,7 @@ export function checkFiles(
     rejected.push({ file, reason, message });
   for (const file of files) {
     if (folders?.has(file.name)) no(file, "folder", "不能添加文件夹");
-    else if (!matches(file, accept)) no(file, "type", `只支持 ${formatNames(accept).join("、")}`);
+    else if (!matches(file, accept)) no(file, "type", withNames("只支持", accept));
     else if (maxMB !== undefined && file.size > maxMB * MB)
       no(file, "size", `单个不能超过 ${maxMB} MB`);
     else if (!multiple && accepted.length > 0) no(file, "count", "一次只能选一个");

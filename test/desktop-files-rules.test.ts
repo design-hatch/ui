@@ -74,3 +74,8 @@ test("没有收下的说清楚是哪个、为什么", () => {
     reason: "只支持 PDF、PNG、JPG；单个不能超过 50 MB",
   });
 });
+
+test("格式的名字是中文时，前面不空格", () => {
+  assert.equal(describeRules({ accept: "image/*" }), "支持图片");
+  assert.equal(describeRules({ accept: ".pdf,image/*" }), "支持 PDF、图片");
+});
