@@ -49,7 +49,7 @@ export function WindowControls({ className, ...own }: WindowControlsProps) {
               disabled={off}
               onClick={run}
               className={cx(
-                "flex size-3.5 cursor-default items-center justify-center rounded-ui-full text-ui-bg-media",
+                "flex size-3.5 cursor-default items-center justify-center rounded-ui-full text-ui-bg-media forced-colors:border",
                 off
                   ? "bg-[#cbd2d8] in-[.dark]:bg-[#4a5661]"
                   : cx(

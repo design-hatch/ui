@@ -150,7 +150,7 @@ const SidebarWindow = ({
     platform={platform}
     active={active}
     titleBar={platform === "windows" && <TitleBar title="窗口标题" />}
-    className={cx("h-156", className)}
+    className={className}
   >
     {children}
   </WindowFrame>
@@ -205,21 +205,28 @@ export function SidebarDemo() {
         <SidebarResizable key={name} platform={platform} name={name} />
       ))}
       {SIDEBAR_PLATFORMS.map(([platform, name]) => (
-        <SidebarWindow key={name} platform={platform} className="w-190">
+        <SidebarWindow key={name} platform={platform} className="h-156 w-190">
           <SidebarExample />
           <SidebarExample groups={SIDEBAR_TREE} />
           <SidebarExample collapsed />
           <SidebarExample collapsed groups={SIDEBAR_STATES} start="selected" />
         </SidebarWindow>
       ))}
-      <SidebarWindow platform="mac" className="w-115">
+      {/* 窗口最矮的时候：主导航和最下面一组不动，只有项目能滚 */}
+      {SIDEBAR_PLATFORMS.map(([platform, name]) => (
+        <SidebarWindow key={name} platform={platform} className="h-120 w-85">
+          <SidebarExample start="meetings" />
+          <SidebarExample collapsed start="meetings" />
+        </SidebarWindow>
+      ))}
+      <SidebarWindow platform="mac" className="h-156 w-115">
         <SidebarExample groups={SIDEBAR_STATES} start="selected" />
         <Sidebar
           groups={[{ key: "outline", label: "大纲", items: SIDEBAR_GROUPS[1]?.items }]}
           current="design"
         />
       </SidebarWindow>
-      <SidebarWindow platform="mac" active={false} className="w-85">
+      <SidebarWindow platform="mac" active={false} className="h-156 w-85">
         <SidebarExample groups={SIDEBAR_STATES} start="selected" />
         <SidebarExample collapsed />
       </SidebarWindow>

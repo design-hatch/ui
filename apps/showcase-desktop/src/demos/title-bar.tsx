@@ -26,7 +26,7 @@ function TitleBarWindow({
     <WindowFrame
       platform={platform}
       active={active}
-      className={`h-26 ${className}`}
+      className={`h-26 max-w-full ${className}`}
       titleBar={<TitleBar icon={<BrandLogo type="mark" size={16} />} {...bar} />}
     >
       <p className="flex flex-1 items-center justify-center rounded-ui-xl bg-ui-bg-surface text-ui-xs text-ui-text-secondary shadow-ui-sm">
@@ -55,7 +55,7 @@ export function TitleBarDemo() {
         [true, false].map((active) => {
           const focus = active ? "" : "，失去焦点";
           return (
-            <div key={`${name}${focus}`} className="flex flex-col gap-6">
+            <div key={`${name}${focus}`} className="flex max-w-full flex-col gap-6">
               <TitleBarWindow
                 platform={platform}
                 active={active}
@@ -77,7 +77,7 @@ export function TitleBarDemo() {
         }),
       )}
       {TITLE_BAR_PLATFORMS.map(([platform, name]) => (
-        <div key={name} className="flex flex-col gap-6">
+        <div key={name} className="flex max-w-full flex-col gap-6">
           <TitleBarWindow
             platform={platform}
             className="w-105"

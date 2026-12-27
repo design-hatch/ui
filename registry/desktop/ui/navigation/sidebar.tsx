@@ -59,7 +59,7 @@ export type SidebarItem = {
 
 export type SidebarGroup = {
   key: string;
-  /** 组标题，第一组一般不写 */
+  /** 组标题。没有标题的第一组是主导航，固定在上面，后面的一起滚动 */
   label?: string;
   /** 组标题右边的按钮，用 size="sm" 的 IconButton，例如“新建项目” */
   action?: ReactNode;
@@ -124,10 +124,12 @@ export function Sidebar({
   const merged = useMergedTitleBar();
   const dragRegion = useDragRegion();
   const { fullScreen } = useWindowState();
-  const scroller = useRef<HTMLDivElement>(null);
+  const head = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   const [smooth, settle] = useSmoothToggle(collapsed, width);
   const [root, focusProps] = useFocusInside(collapsed);
-  useKeepInView(scroller, "[aria-current]", current);
+  useKeepInView(head, "[aria-current]", current);
+  useKeepInView(body, "[aria-current]", current);
 
   const items = groups.flatMap((group) => group.items ?? []).filter((item) => !item.disabled);
   const [last, setLast] = useState<{ key: string; current: string | undefined }>();
@@ -138,8 +140,25 @@ export function Sidebar({
 
   const lights = merged && !fullScreen;
   const windowRow = lights || (!!nav && !collapsed);
-  const top = windowRow || !!search;
   const inset = collapsed ? (mac ? "px-5" : "px-4") : "px-2";
+  /** 各项和上面的搜索、窗口按钮隔开多少 */
+  const above = !collapsed && (windowRow || search) ? "pt-4" : "pt-2";
+
+  const main = groups.length > 1 && !groups[0]?.label ? groups[0] : undefined;
+  const show = (group: SidebarGroup) => (
+    <Group key={group.key} group={group}>
+      {group.items?.map((item) => (
+        <Item
+          key={item.key}
+          item={item}
+          selected={item.key === current}
+          tabStop={item.key === stop}
+          onFocus={() => setLast({ key: item.key, current })}
+          onClick={() => onSelect?.(item.key)}
+        />
+      ))}
+    </Group>
+  );
   const bottom = [
     account && <Fragment key="account">{account}</Fragment>,
     actions && (
@@ -203,34 +222,30 @@ export function Sidebar({
               </div>
             )
           : search && <div className={cx("shrink-0 px-2 pt-2")}>{search}</div>}
-        <ScrollArea viewportRef={scroller} focusable={false} className="min-h-0 flex-1">
-          <nav
-            aria-label={label}
-            onKeyDown={moveFocus}
-            className={cx(
-              "flex flex-col pb-2",
-              morph,
-              inset,
-              // 图标栏里组和组之间、和上面的搜索之间都是 8
-              collapsed ? "gap-2 pt-2" : cx("gap-4", top ? "pt-4" : "pt-2"),
-            )}
-          >
-            {groups.map((group) => (
-              <Group key={group.key} group={group}>
-                {group.items?.map((item) => (
-                  <Item
-                    key={item.key}
-                    item={item}
-                    selected={item.key === current}
-                    tabStop={item.key === stop}
-                    onFocus={() => setLast({ key: item.key, current })}
-                    onClick={() => onSelect?.(item.key)}
-                  />
-                ))}
-              </Group>
-            ))}
-          </nav>
-        </ScrollArea>
+        <nav aria-label={label} onKeyDown={moveFocus} className="flex min-h-0 flex-1 flex-col">
+          {main && (
+            // 平时整个露出来，窗口矮到放不下时才缩短，自己滚
+            <ScrollArea viewportRef={head} focusable={false} className="min-h-0">
+              <div className={cx(morph, inset, above, collapsed ? "pb-1" : "pb-2")}>
+                {show(main)}
+              </div>
+            </ScrollArea>
+          )}
+          <ScrollArea viewportRef={body} focusable={false} className="min-h-12 flex-1">
+            <div
+              className={cx(
+                "flex flex-col",
+                morph,
+                inset,
+                // 图标栏里组和组之间是 8，展开时是 16，两个滚动区各占一半，焦点描边才不会被裁掉
+                main ? (collapsed ? "pt-1" : "pt-2") : above,
+                collapsed ? "gap-2 pb-1" : "gap-4 pb-2",
+              )}
+            >
+              {(main ? groups.slice(1) : groups).map(show)}
+            </div>
+          </ScrollArea>
+        </nav>
         {(account || actions) && (
           <div
             className={cx(
@@ -319,9 +334,13 @@ function Item({
           ? "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ui-brand-on-solid"
           : focusInner,
       disabled
-        ? "font-medium text-ui-text-disabled"
+        ? "font-medium text-ui-text-disabled forced-colors:text-[GrayText]"
         : selected
-          ? cx(placeSelected, "font-semibold in-data-window-inactive:font-medium")
+          ? cx(
+              placeSelected,
+              "font-semibold in-data-window-inactive:font-medium",
+              "forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
+            )
           : cx(layerHover, "font-medium text-ui-text-primary"),
     ),
     children: (

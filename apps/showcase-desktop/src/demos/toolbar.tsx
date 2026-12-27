@@ -64,7 +64,7 @@ const TOOLBAR_SPANS = [
 function ToolbarResizable({ children }: { children: ReactNode }) {
   const [width, setWidth] = useState(720);
   return (
-    <div className="flex min-h-12 gap-3">
+    <div className="flex min-h-12 max-w-full gap-3">
       <div style={{ width }} className="min-w-0">
         {children}
       </div>
@@ -160,7 +160,7 @@ const TOOLBAR_BATCH: readonly ToolbarTool[] = [
 function ToolbarSelect() {
   const [count, setCount] = useState(0);
   return (
-    <div className="flex w-180 flex-col gap-3">
+    <div className="flex w-180 max-w-full flex-col gap-3">
       {count > 1 ? (
         <SelectionToolbar
           count={count}
@@ -290,7 +290,7 @@ export function ToolbarDemo() {
         </ToolbarResizable>
       </Row>
       <Row label="带分段">
-        <div className="w-180">
+        <div className="w-180 max-w-full">
           <Toolbar
             title="日程"
             count="3 项没开始"
@@ -308,12 +308,12 @@ export function ToolbarDemo() {
         </div>
       </Row>
       <Row label="只有标题">
-        <div className="w-180">
+        <div className="w-180 max-w-full">
           <Toolbar title="偏好设置" />
         </div>
       </Row>
       <Row label="批量操作">
-        <div className="w-180">
+        <div className="w-180 max-w-full">
           <SelectionToolbar
             count={3}
             onClear={() => {}}
@@ -335,7 +335,7 @@ export function ToolbarDemo() {
         </ToolbarResizable>
       </Row>
       <Row label="停用后变淡">
-        <div className="w-180">
+        <div className="w-180 max-w-full">
           <ToolbarEditor faded />
         </div>
       </Row>

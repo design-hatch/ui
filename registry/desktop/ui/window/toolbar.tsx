@@ -105,9 +105,11 @@ export function SelectionToolbar({
     <TitleRow
       tools={tools}
       action={action}
-      onKeyDown={(event) => {
+      // 键盘停在按钮上时文字提示开着，Esc 会先被它拿去收起提示，所以赶在它前面
+      onKeyDownCapture={(event) => {
+        const target = event.target as Element;
         // 菜单里的按键也会传到这里，那时 Esc 只收起菜单
-        if (!event.currentTarget.contains(event.target as Node)) return;
+        if (!event.currentTarget.contains(target) || target.closest("[data-popup-open]")) return;
         if (event.key !== "Escape" || event.defaultPrevented || isComposing(event)) return;
         event.preventDefault();
         event.stopPropagation();
@@ -284,13 +286,14 @@ function useRoom(box: RefObject<HTMLElement | null>, measure: (box: HTMLElement)
   return room;
 }
 
-/** 一排工具，Tab 只停一次，方向键走。停着的那个收起来时，焦点去“更多” */
+/** 一排工具，Tab 只停一次，方向键走。停着的那个收起来时，焦点去“更多”；整排没了就回到进来之前的地方 */
 function Tools({
   label,
   children,
   ...rest
 }: { label: string } & Omit<ComponentProps<typeof Base.Root>, "aria-label">) {
   const root = useRef<HTMLDivElement>(null);
+  const leave = useFocusReturn(root);
   const keep = useFocusKeep(
     root,
     () =>
@@ -298,7 +301,16 @@ function Tools({
       root.current?.querySelector<HTMLElement>("button"),
   );
   return (
-    <Base.Root ref={root} aria-label={label} {...keep} {...rest}>
+    <Base.Root
+      ref={root}
+      aria-label={label}
+      onFocus={(event) => {
+        leave.onFocus(event);
+        keep.onFocus();
+      }}
+      onBlur={keep.onBlur}
+      {...rest}
+    >
       {children}
     </Base.Root>
   );
