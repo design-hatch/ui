@@ -26,7 +26,7 @@ import { cx, dragArea, type IconComponent, isComposing, noDrag } from "@/compone
 import { floatingShadow } from "@/components/ui/parts/floating";
 import { fitGroups, fitTools } from "@/components/ui/parts/toolbar-fit";
 import { fadeMotion } from "@/components/ui/parts/transitions";
-import { useMergedTitleBar } from "@/components/ui/parts/window-state";
+import { useDragRegion, useMergedTitleBar } from "@/components/ui/parts/window-state";
 import type { Shortcut } from "@/components/ui/shortcut";
 
 export type ToolbarTool = {
@@ -215,6 +215,7 @@ function TitleRow({
   ...rest
 }: Pick<ToolbarProps, "views" | "tools" | "action"> & ComponentProps<"div">) {
   const merged = useMergedTitleBar();
+  const dragRegion = useDragRegion();
   const row = useRef<HTMLDivElement>(null);
   const leave = useFocusReturn(row);
   // 别的都放好、标题缩到最短以后，工具还能用多宽
@@ -232,7 +233,7 @@ function TitleRow({
       {...rest}
       ref={row}
       onFocus={leave.onFocus}
-      data-tauri-drag-region={merged ? "deep" : undefined}
+      {...(merged && dragRegion)}
       className={cx(
         "flex min-h-10 shrink-0 items-center gap-3 select-none",
         merged && dragArea,

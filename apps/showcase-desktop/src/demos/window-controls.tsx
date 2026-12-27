@@ -35,6 +35,9 @@ export function WindowControlsDemo() {
               />
             </div>
           </Row>
+          <Row label="大小固定">
+            <WindowControls className="min-h-8" resizable={false} {...actions} />
+          </Row>
         </PlatformProvider>
       ))}
       <PlatformProvider platform="windows">

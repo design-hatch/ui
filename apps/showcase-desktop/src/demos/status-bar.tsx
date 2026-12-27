@@ -45,12 +45,11 @@ export function StatusBarDemo() {
           <StatusBarItem>已选 3 项</StatusBarItem>
         </StatusBar>
       </StatusBarCard>
-      <StatusBarCard label="编辑，点缩放换一个">
+      <StatusBarCard label="写文档，点缩放换一个">
         <StatusBar
           end={
             <>
               <StatusBarItem icon={Check}>已保存</StatusBarItem>
-              <StatusBarItem>UTF-8</StatusBarItem>
               <DropdownMenu side="top" align="end" trigger={<StatusBarItem>{zoom}%</StatusBarItem>}>
                 <MenuChoices
                   title="缩放"
@@ -59,6 +58,19 @@ export function StatusBarDemo() {
                   onValueChange={setZoom}
                 />
               </DropdownMenu>
+            </>
+          }
+        >
+          <StatusBarItem>1,024 字</StatusBarItem>
+        </StatusBar>
+      </StatusBarCard>
+      <StatusBarCard label="写代码">
+        <StatusBar
+          end={
+            <>
+              <StatusBarItem icon={Check}>已保存</StatusBarItem>
+              <StatusBarItem>UTF-8</StatusBarItem>
+              <StatusBarItem>100%</StatusBarItem>
             </>
           }
         >

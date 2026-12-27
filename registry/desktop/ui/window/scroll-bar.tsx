@@ -41,7 +41,8 @@ export function ScrollArea({
   children,
 }: ScrollAreaProps) {
   return (
-    <Base.Root className={cx("relative flex flex-col", className)}>
+    // 自己就是一张圆角卡片时，滚动条的底不会露到圆角外面
+    <Base.Root className={cx("relative flex flex-col overflow-clip", className)}>
       <Base.Viewport
         ref={viewportRef}
         onScroll={onScroll}

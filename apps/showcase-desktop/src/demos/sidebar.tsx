@@ -1,16 +1,13 @@
 import {
   Bell,
-  Calendar,
   ChevronDown,
   FileText,
   Folder,
   FolderOpen,
-  History,
   Inbox,
   LogOut,
   Plus,
   Settings,
-  Star,
   UserRound,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
@@ -30,33 +27,18 @@ import {
 import { Splitter } from "@/components/ui/splitter";
 import { BackForward, TitleBar } from "@/components/ui/title-bar";
 import { WindowFrame } from "@/components/ui/window-frame";
+import { NAVIGATION } from "../samples/navigation";
 
 const SIDEBAR_PLATFORMS: [Platform, string][] = [
   ["mac", "macOS"],
   ["windows", "Windows"],
 ];
 
-const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
-  {
-    key: "main",
-    items: [
-      { key: "inbox", label: "收件箱", icon: Inbox, count: 12 },
-      { key: "today", label: "今天", icon: Calendar },
-      { key: "starred", label: "已收藏", icon: Star },
-      { key: "recent", label: "最近使用", icon: History },
-    ],
-  },
-  {
-    key: "projects",
-    label: "项目",
-    action: <IconButton icon={Plus} label="新建项目" size="sm" />,
-    items: [
-      { key: "plan", label: "项目计划", icon: Folder },
-      { key: "design", label: "设计稿", icon: Folder },
-      { key: "notes", label: "会议记录", icon: Folder },
-    ],
-  },
-];
+const SIDEBAR_GROUPS: readonly SidebarGroup[] = NAVIGATION.map((group) =>
+  group.key === "projects"
+    ? { ...group, action: <IconButton icon={Plus} label="新建项目" size="sm" /> }
+    : group,
+);
 
 const SIDEBAR_STATES: readonly SidebarGroup[] = [
   {
@@ -131,7 +113,7 @@ function SidebarExample({
       current={current}
       onSelect={setCurrent}
       nav={mac && <BackForward onBack={() => {}} />}
-      search={mac && <SearchField placeholder="搜索" />}
+      search={mac && <SearchField placeholder="搜索" shortcut="mod+f" />}
       onSearch={mac ? () => onCollapsedChange?.(false) : undefined}
       account={
         <DropdownMenu side="top" width="lg" trigger={<SidebarAccount name="张三" />}>

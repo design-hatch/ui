@@ -38,7 +38,8 @@ export function Tooltip({
   const keys = shortcutOn(shortcut, usePlatform());
   return (
     <BaseTooltip.Root disabled={disabled}>
-      <BaseTooltip.Trigger delay={500} render={children} />
+      {/* data-popup-open 是菜单展开着的意思，按钮会变成按下的样子。提示出来不算，让给里面的菜单写 */}
+      <BaseTooltip.Trigger delay={500} data-popup-open={undefined} render={children} />
       <BaseTooltip.Portal container={container}>
         <BaseTooltip.Positioner
           side={placement}

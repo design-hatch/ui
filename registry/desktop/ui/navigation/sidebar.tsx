@@ -34,7 +34,11 @@ import {
 import { NavLink } from "@/components/ui/nav-link";
 import { sizeMotion } from "@/components/ui/parts/transitions";
 import { useKeepInView } from "@/components/ui/parts/use-keep-in-view";
-import { useMergedTitleBar, useWindowState } from "@/components/ui/parts/window-state";
+import {
+  useDragRegion,
+  useMergedTitleBar,
+  useWindowState,
+} from "@/components/ui/parts/window-state";
 import { usePlatform } from "@/components/ui/platform";
 import { ScrollArea } from "@/components/ui/scroll-bar";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -95,7 +99,7 @@ const CollapsedContext = createContext(false);
 
 /** 收起、展开的那一下，里面的尺寸和文字跟着一起变。平时不加，拖动宽度才跟手 */
 const morph =
-  "in-data-smooth:transition-[width,height,min-height,padding,gap,opacity,border-radius] in-data-smooth:duration-ui-normal in-data-smooth:ease-ui-standard motion-reduce:transition-none";
+  "in-data-smooth:transition-[width,height,min-height,margin,padding,gap,opacity,border-radius] in-data-smooth:duration-ui-normal in-data-smooth:ease-ui-standard motion-reduce:transition-none";
 
 /**
  * 侧边栏 Sidebar：左侧一张白卡，能收成图标栏。macOS 的窗口没有标题栏时，圆钮、前进后退和搜索并在它顶上。
@@ -118,6 +122,7 @@ export function Sidebar({
 }: SidebarProps) {
   const mac = usePlatform() === "mac";
   const merged = useMergedTitleBar();
+  const dragRegion = useDragRegion();
   const { fullScreen } = useWindowState();
   const scroller = useRef<HTMLDivElement>(null);
   const [smooth, settle] = useSmoothToggle(collapsed, width);
@@ -133,7 +138,7 @@ export function Sidebar({
 
   const lights = merged && !fullScreen;
   const windowRow = lights || (!!nav && !collapsed);
-  const top = windowRow || !!(collapsed ? onSearch : search);
+  const top = windowRow || !!search;
   const inset = collapsed ? (mac ? "px-5" : "px-4") : "px-2";
   const bottom = [
     account && <Fragment key="account">{account}</Fragment>,
@@ -168,7 +173,7 @@ export function Sidebar({
         {(lights || nav) && (
           <div
             hidden={!windowRow}
-            data-tauri-drag-region={merged ? "deep" : undefined}
+            {...(merged && dragRegion)}
             className={cx(
               "flex min-h-10 shrink-0 items-center justify-between pr-2",
               morph,
@@ -187,7 +192,7 @@ export function Sidebar({
         )}
         {collapsed
           ? onSearch && (
-              <div className={cx("flex shrink-0", windowRow ? "pt-1" : "pt-2", inset)}>
+              <div className={cx("flex shrink-0 pt-2", inset)}>
                 <IconButton
                   size="lg"
                   icon={Search}
@@ -206,8 +211,8 @@ export function Sidebar({
               "flex flex-col pb-2",
               morph,
               inset,
-              collapsed ? "gap-2" : "gap-4",
-              !top ? "pt-2" : collapsed ? "pt-1" : "pt-4",
+              // 图标栏里组和组之间、和上面的搜索之间都是 8
+              collapsed ? "gap-2 pt-2" : cx("gap-4", top ? "pt-4" : "pt-2"),
             )}
           >
             {groups.map((group) => (
@@ -272,7 +277,8 @@ function Group({ group, children }: { group: SidebarGroup; children: ReactNode }
           className={cx(
             "flex shrink-0 items-center gap-1 pr-1 pl-3 text-ui-xs font-medium text-ui-text-tertiary",
             morph,
-            collapsed ? "invisible h-0 opacity-0" : "h-7",
+            // 收起后高 0，再往回收掉它占的那份间隔
+            collapsed ? "invisible -mb-1 h-0 opacity-0" : "h-7",
           )}
         >
           <span id={id} className="min-w-0 flex-1 truncate">
@@ -306,7 +312,12 @@ function Item({
       morph,
       collapsed ? "min-h-10 rounded-ui-lg px-2.5" : "min-h-9 rounded-ui-md px-3",
       layer,
-      focusInner,
+      // 图标栏里和图标按钮一样描在外面；展开时描在里面，实心底上换成离边 2 的一圈白线
+      collapsed
+        ? focusOuter
+        : selected
+          ? "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ui-brand-on-solid"
+          : focusInner,
       disabled
         ? "font-medium text-ui-text-disabled"
         : selected

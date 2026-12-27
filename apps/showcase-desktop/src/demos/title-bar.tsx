@@ -19,7 +19,7 @@ function TitleBarWindow({
   platform,
   label,
   active = true,
-  className = "w-186",
+  className = "w-190",
   ...bar
 }: TitleBarProps & { platform: Platform; label: string; active?: boolean }) {
   return (
@@ -69,7 +69,7 @@ export function TitleBarDemo() {
                 label={`${name}，带工具${focus}`}
                 title="窗口标题"
                 nav={<BackForward onBack={() => {}} />}
-                search={<SearchField on="page" placeholder="搜索" />}
+                search={<SearchField on="page" placeholder="搜索" shortcut="mod+f" />}
                 end={<TitleBarTools />}
               />
             </div>

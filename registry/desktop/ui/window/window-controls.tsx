@@ -8,6 +8,8 @@ import { usePlatform } from "@/components/ui/platform";
 export type WindowControlsProps = WindowActions & {
   /** 已经最大化：Windows 中间的按钮换成“还原” */
   maximized?: boolean;
+  /** 大小固定的窗口是 false：macOS 的绿色圆钮变灰、点不动，Windows 没有中间那个按钮 */
+  resizable?: boolean;
   className?: string;
 };
 
@@ -16,7 +18,7 @@ export type WindowControlsProps = WindowActions & {
  * TitleBar 和 Sidebar 里已经有了，一般不用单独放。颜色照系统画的写死，不跟主题走
  */
 export function WindowControls({ className, ...own }: WindowControlsProps) {
-  const { maximized, fullScreen, native, onClose, onMinimize, onMaximizedChange } = {
+  const { maximized, fullScreen, resizable, native, onClose, onMinimize, onMaximizedChange } = {
     ...useWindowState(),
     ...own,
   };
@@ -37,30 +39,40 @@ export function WindowControls({ className, ...own }: WindowControlsProps) {
         aria-label="窗口"
         className={cx("group/lights flex shrink-0 items-center gap-[9px]", noDrag, className)}
       >
-        {lights.map(({ key, label, icon: Icon, color, run }) => (
-          <button
-            key={key}
-            type="button"
-            aria-label={label}
-            onClick={run}
-            className={cx(
-              "flex size-3.5 cursor-default items-center justify-center rounded-ui-full text-ui-bg-media",
-              color,
-              // 和系统一样：窗口没有焦点时是灰的，鼠标移上来就恢复颜色
-              "in-data-window-inactive:not-group-hover/lights:bg-[#cbd2d8]",
-              "in-[.dark]:in-data-window-inactive:not-group-hover/lights:bg-[#4a5661]",
-              layer,
-              "active:after:bg-ui-bg-pressed",
-              focusOuter,
-            )}
-          >
-            {/* 停在任意一个上，三个都显示记号 */}
-            <Icon
-              size={9}
-              className="invisible group-hover/lights:visible group-has-focus-visible/lights:visible"
-            />
-          </button>
-        ))}
+        {lights.map(({ key, label, icon: Icon, color, run }) => {
+          const off = key === "zoom" && !resizable;
+          return (
+            <button
+              key={key}
+              type="button"
+              aria-label={label}
+              disabled={off}
+              onClick={run}
+              className={cx(
+                "flex size-3.5 cursor-default items-center justify-center rounded-ui-full text-ui-bg-media",
+                off
+                  ? "bg-[#cbd2d8] in-[.dark]:bg-[#4a5661]"
+                  : cx(
+                      color,
+                      // 和系统一样：窗口没有焦点时是灰的，鼠标移上来就恢复颜色
+                      "in-data-window-inactive:not-group-hover/lights:bg-[#cbd2d8]",
+                      "in-[.dark]:in-data-window-inactive:not-group-hover/lights:bg-[#4a5661]",
+                      layer,
+                      "active:after:bg-ui-bg-pressed",
+                      focusOuter,
+                    ),
+              )}
+            >
+              {/* 停在任意一个上，能点的都显示记号 */}
+              {!off && (
+                <Icon
+                  size={9}
+                  className="invisible group-hover/lights:visible group-has-focus-visible/lights:visible"
+                />
+              )}
+            </button>
+          );
+        })}
       </div>
     );
   }
@@ -77,9 +89,13 @@ export function WindowControls({ className, ...own }: WindowControlsProps) {
     );
   const buttons = [
     { key: "minimize", label: "最小化", icon: Minus, size: 16, run: onMinimize },
-    maximized
-      ? { key: "resize", label: "还原", icon: Copy, size: 12, run: resize }
-      : { key: "resize", label: "最大化", icon: Square, size: 12, run: resize },
+    ...(resizable
+      ? [
+          maximized
+            ? { key: "resize", label: "还原", icon: Copy, size: 12, run: resize }
+            : { key: "resize", label: "最大化", icon: Square, size: 12, run: resize },
+        ]
+      : []),
     { key: "close", label: "关闭窗口", icon: X, size: 16, run: onClose },
   ];
   return (

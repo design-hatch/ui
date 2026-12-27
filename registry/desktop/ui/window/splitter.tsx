@@ -126,14 +126,16 @@ export function Splitter({
     >
       <span
         className={cx(
-          "rounded-ui-full outline-offset-2 outline-ui-border-focus group-focus-visible/splitter:outline-2 forced-colors:bg-[CanvasText]",
+          "rounded-ui-full forced-colors:bg-[CanvasText]",
           dragging
             ? cx("bg-ui-border-selected", vertical ? "h-full w-1" : "h-1 w-full")
             : cx(
-                "bg-ui-border-default duration-ui-fast group-hover/splitter:bg-ui-border-strong",
+                "bg-ui-border-default duration-ui-fast group-hover/splitter:bg-ui-border-strong group-focus-visible/splitter:bg-ui-border-strong",
+                // 焦点只框住把手，不框整条
+                "outline-offset-2 outline-ui-border-focus group-focus-visible/splitter:outline-2",
                 vertical
-                  ? "h-8 w-0.5 transition-[width,background-color] group-hover/splitter:w-1"
-                  : "h-0.5 w-8 transition-[height,background-color] group-hover/splitter:h-1",
+                  ? "h-8 w-0.5 transition-[width,background-color] group-hover/splitter:w-1 group-focus-visible/splitter:w-1"
+                  : "h-0.5 w-8 transition-[height,background-color] group-hover/splitter:h-1 group-focus-visible/splitter:h-1",
               ),
         )}
       />

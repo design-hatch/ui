@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { cx, dragArea, noDrag } from "@/components/ui/lib";
+import { useDragRegion } from "@/components/ui/parts/window-state";
 import { usePlatform } from "@/components/ui/platform";
 import type { Shortcut } from "@/components/ui/shortcut";
 import { useShortcut } from "@/components/ui/use-shortcut";
@@ -26,7 +27,7 @@ export type TitleBarProps = {
 };
 
 /**
- * 标题栏 TitleBar：空白处能拖动窗口，双击最大化由系统管。放进 WindowFrame 的 titleBar。
+ * 标题栏 TitleBar：空白处能拖动窗口，双击缩放。放进 WindowFrame 的 titleBar。
  * 只有标题时高 40，带前进后退或搜索时高 48。macOS 有侧边栏的窗口不用它
  */
 export function TitleBar({ title, icon, menu, nav, search, end, className }: TitleBarProps) {
@@ -42,7 +43,7 @@ export function TitleBar({ title, icon, menu, nav, search, end, className }: Tit
   );
   return (
     <header
-      data-tauri-drag-region="deep"
+      {...useDragRegion()}
       className={cx(
         "flex shrink-0 items-center select-none",
         tools ? "min-h-12" : "min-h-10",

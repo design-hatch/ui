@@ -11,7 +11,11 @@ import {
   useSyncExternalStore,
 } from "react";
 import { cx, dragArea } from "@/components/ui/lib";
-import { type WindowActions, WindowStateContext } from "@/components/ui/parts/window-state";
+import {
+  useDragRegion,
+  type WindowActions,
+  WindowStateContext,
+} from "@/components/ui/parts/window-state";
 import {
   type Platform,
   PlatformProvider,
@@ -31,6 +35,11 @@ export type WindowFrameProps = WindowActions & {
   active?: boolean;
   maximized?: boolean;
   fullScreen?: boolean;
+  /**
+   * 大小固定的窗口传 false，例如登录、更新、关于、偏好设置：
+   * macOS 的绿色圆钮变灰、点不动，Windows 没有最大化按钮，双击标题栏也不缩放
+   */
+  resizable?: boolean;
   /** 装在真实的外壳里：不画圆角、描边和影子，macOS 的圆钮只留空位 */
   native?: boolean;
   /** 只用来定大小，例如 h-172 w-276。不传时铺满外面的框 */
@@ -85,6 +94,11 @@ function useWindowInfo() {
   return { root, info };
 }
 
+/** 没有标题栏时，窗口最上面的留白也能拖动 */
+const TopEdge = () => (
+  <div {...useDragRegion()} className={cx("absolute inset-x-0 top-0 h-3", dragArea)} />
+);
+
 /**
  * 窗口框架 WindowFrame：最外面的一层。告诉里面的组件现在是哪个平台、窗口有没有焦点、弹层挂在哪里。
  * 内容分成几张白卡直接放在窗口底色上；真实的外壳里圆角和影子由系统画，传 native
@@ -96,6 +110,7 @@ export function WindowFrame({
   active,
   maximized = false,
   fullScreen = false,
+  resizable = true,
   native = false,
   onClose,
   onMinimize,
@@ -115,13 +130,14 @@ export function WindowFrame({
     () => ({
       maximized,
       fullScreen,
+      resizable,
       native,
       titleBar: separate,
       onClose,
       onMinimize,
       onMaximizedChange,
     }),
-    [maximized, fullScreen, native, separate, onClose, onMinimize, onMaximizedChange],
+    [maximized, fullScreen, resizable, native, separate, onClose, onMinimize, onMaximizedChange],
   );
   const bare = native || maximized || fullScreen;
   const menu = !mac && menuBar;
@@ -146,13 +162,7 @@ export function WindowFrame({
               className,
             )}
           >
-            {/* 没有标题栏时，窗口最上面的留白也能拖动 */}
-            {!separate && (
-              <div
-                data-tauri-drag-region="deep"
-                className={cx("absolute inset-x-0 top-0 h-3", dragArea)}
-              />
-            )}
+            {!separate && <TopEdge />}
             {titleBar}
             {menu && <div className="shrink-0 px-3 pb-2">{menu}</div>}
             <div
