@@ -1,4 +1,82 @@
-export function Banner() {
-  // 空壳：横幅 Banner，还没写
-  return null;
+"use client";
+
+import { X } from "lucide-react";
+import { type FocusEvent, type ReactNode, useRef } from "react";
+import { useFocusKeep, useFocusReturn } from "@/components/ui/focus-return";
+import { IconButton } from "@/components/ui/icon-button";
+import { cx, focusEdge } from "@/components/ui/lib";
+import { StatusIcon, type StatusTone } from "@/components/ui/status-icon";
+
+const TONES: Record<StatusTone, string> = {
+  info: "bg-ui-info-muted",
+  success: "bg-ui-success-muted",
+  warning: "bg-ui-warning-muted",
+  error: "bg-ui-error-muted",
+};
+
+export type BannerProps = {
+  tone?: StatusTone;
+  /** 一句话说清现在怎么了 */
+  title: ReactNode;
+  /** 写影响什么、要多久 */
+  description?: ReactNode;
+  /** 能解决问题的操作，用 <Button variant="ghost" size="sm">，写动作，例如“重新连接” */
+  action?: ReactNode;
+  /** 传了才能关，点了由页面把横幅拿掉。信息类的可以关，要处理完才消失的不给关 */
+  onClose?: () => void;
+  /** 只用来排布 */
+  className?: string;
+};
+
+/**
+ * 横幅 Banner：放在工具栏和内容卡片之间，说明会持续一段时间的状态，例如离线、有新版本。
+ * 只说一次结果的用轻提示
+ */
+export function Banner({
+  tone = "info",
+  title,
+  description,
+  action,
+  onClose,
+  className,
+}: BannerProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const back = useFocusReturn(box);
+  // 点完“重新连接”，按钮会跟着换掉：焦点留在横幅里
+  const keep = useFocusKeep(
+    box,
+    () => box.current?.querySelector<HTMLElement>("button:not(:disabled), a[href]") ?? box.current,
+  );
+  return (
+    <div
+      ref={box}
+      tabIndex={-1}
+      onFocus={(event: FocusEvent) => {
+        back.onFocus(event);
+        keep.onFocus();
+      }}
+      onBlur={keep.onBlur}
+      role={tone === "error" || tone === "warning" ? "alert" : "status"}
+      className={cx(
+        "flex items-center gap-2 rounded-ui-lg pl-4 forced-colors:border",
+        description ? "min-h-16 py-3 pr-3" : "min-h-10 py-2 pr-2",
+        TONES[tone],
+        focusEdge,
+        className,
+      )}
+    >
+      <StatusIcon tone={tone} />
+      {/* 放不下时操作换到下一行，关闭一直在右边 */}
+      <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-x-2 gap-y-1">
+        <div className="min-w-0 flex-[1_1_12rem]">
+          <div className="text-ui-sm font-medium wrap-anywhere text-ui-text-primary">{title}</div>
+          {description && (
+            <div className="text-ui-xs wrap-anywhere text-ui-text-secondary">{description}</div>
+          )}
+        </div>
+        {action}
+      </div>
+      {onClose && <IconButton icon={X} label="关闭" size="sm" tooltip={false} onClick={onClose} />}
+    </div>
+  );
 }
