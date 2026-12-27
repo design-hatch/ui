@@ -176,7 +176,7 @@ export function Checkbox({
   );
 }
 
-export type CheckboxGroupProps = Omit<FieldTexts, "labelEnd"> & {
+export type CheckboxGroupProps = Omit<FieldTexts, "on" | "labelEnd"> & {
   /** 整组都不能选 */
   disabled?: boolean;
   /** 几个 Checkbox */

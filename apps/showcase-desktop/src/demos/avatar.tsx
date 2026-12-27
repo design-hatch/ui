@@ -1,3 +1,56 @@
+import { Bot, Users } from "lucide-react";
+import { Avatar, type AvatarProps } from "@/components/ui/avatar";
+import { contentSelected } from "@/components/ui/lib";
+import { Row } from "../row";
+
+const AVATAR_SIZES: AvatarProps["size"][] = ["sm", "md", "lg", "xl"];
+/** 示例用的图片，画在代码里，不用另放文件 */
+const AVATAR_PHOTO = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#e8c9a8"/><circle cx="32" cy="26" r="12" fill="#5b4636"/><path d="M8 64a24 20 0 0 1 48 0z" fill="#5b4636"/></svg>',
+)}`;
+
 export function AvatarDemo() {
-  return <p className="text-ui-sm text-ui-text-secondary">还没做。</p>;
+  return (
+    <>
+      <Row label="文字">
+        {AVATAR_SIZES.map((size) => (
+          <Avatar key={size} name="张三" size={size} />
+        ))}
+      </Row>
+      <Row label="图标">
+        {AVATAR_SIZES.map((size) => (
+          <Avatar key={size} name="" size={size} />
+        ))}
+        <Avatar name="设计小组" icon={Users} />
+        <Avatar name="自动回复" icon={Bot} />
+      </Row>
+      <Row label="图片">
+        {AVATAR_SIZES.map((size) => (
+          <Avatar key={size} name="张三" src={AVATAR_PHOTO} size={size} />
+        ))}
+        <Avatar name="李四" src="/missing.png" />
+        <span className="text-ui-sm text-ui-text-secondary">没加载出来时写姓名</span>
+      </Row>
+      <Row label="别的姓名">
+        <Avatar name="Morgan" />
+        <Avatar name="  带空格" />
+        <Avatar name="👨‍👩‍👧 一家人" />
+      </Row>
+      <Row label="窗口底色上">
+        <Avatar name="李四" tone="surface" />
+        <Avatar name="设计小组" icon={Users} tone="surface" />
+      </Row>
+      <Row label="选中的行里">
+        <div
+          data-picked
+          className={`flex h-12 w-60 items-center gap-2 rounded-ui-md px-2 text-ui-sm ${contentSelected}`}
+        >
+          <Avatar name="张三" size="sm" />
+          <Avatar name="设计小组" icon={Users} size="sm" />
+          <Avatar name="张三" src={AVATAR_PHOTO} size="sm" />
+          张三
+        </div>
+      </Row>
+    </>
+  );
 }

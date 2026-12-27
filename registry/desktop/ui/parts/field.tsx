@@ -3,6 +3,7 @@
 import { Field as BaseField } from "@base-ui/react/field";
 import type { ReactNode } from "react";
 import { cx } from "@/components/ui/lib";
+import type { Surface } from "@/components/ui/parts/field-box";
 import { StatusIcon } from "@/components/ui/status-icon";
 
 /** 带标题的表单控件都有的参数 */
@@ -19,6 +20,8 @@ export type FieldTexts = {
   error?: ReactNode;
   /** 标题后面加红色星号 */
   required?: boolean;
+  /** 框放在哪种底上：白卡片、对话框里用 panel，直接放在窗口底色上用 page。没有框的不收 */
+  on?: Surface;
   /** 只用来排布，例如 w-60。不写时占满一行 */
   className?: string;
 };
@@ -31,7 +34,7 @@ export const ErrorText = ({ children }: { children: ReactNode }) => (
   </span>
 );
 
-type FieldProps = FieldTexts & {
+type FieldProps = Omit<FieldTexts, "on"> & {
   disabled?: boolean;
   /** 写在说明那一行的右边，例如字数 */
   aside?: ReactNode;

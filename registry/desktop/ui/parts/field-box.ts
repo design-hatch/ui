@@ -13,15 +13,16 @@ const SIZES: Record<FieldSize, string> = {
 };
 
 // 描边都用 outline 画在框的里面，不占位置：粗细变了，里面的字也不会动
-const FOCUSED = "bg-ui-bg-surface outline-2 -outline-offset-2 outline-ui-border-focus";
+const ACTIVE = "bg-ui-bg-surface outline-2 -outline-offset-2 outline-ui-border-focus";
 
-/** 正在输入：描边变成焦点色，底变白，悬停的那一层去掉。点进去就有，不只是用键盘时 */
-const TYPING =
-  "has-[:is(input,textarea):focus]:bg-ui-bg-surface has-[:is(input,textarea):focus]:outline-2 has-[:is(input,textarea):focus]:-outline-offset-2 has-[:is(input,textarea):focus]:outline-ui-border-focus has-[:is(input,textarea):focus]:after:bg-transparent";
-
-/** 外框自己是按钮：键盘停上来只有描边，面板打开了底才变白 */
-const TRIGGER =
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ui-border-focus data-popup-open:bg-ui-bg-surface data-popup-open:outline-2 data-popup-open:-outline-offset-2 data-popup-open:outline-ui-border-focus data-popup-open:after:bg-transparent";
+const FOCUS = {
+  /** 里面有一个输入框：描边变成焦点色，底变白，悬停的那一层去掉。点进去就有，不只是用键盘时 */
+  inside:
+    "cursor-text has-[:is(input,textarea):focus]:bg-ui-bg-surface has-[:is(input,textarea):focus]:outline-2 has-[:is(input,textarea):focus]:-outline-offset-2 has-[:is(input,textarea):focus]:outline-ui-border-focus has-[:is(input,textarea):focus]:after:bg-transparent",
+  /** 外框自己是一个按钮，点了打开一个面板，例如选择框：键盘停上来只有描边，面板打开了底才变白 */
+  trigger:
+    "cursor-default text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ui-border-focus data-popup-open:bg-ui-bg-surface data-popup-open:outline-2 data-popup-open:-outline-offset-2 data-popup-open:outline-ui-border-focus data-popup-open:after:bg-transparent",
+} as const;
 
 /** 外面套了 <fieldset disabled> 时，组件收不到 disabled，用它换成禁用的样子，里面的按钮也点不到 */
 const FORM_OFF =
@@ -34,8 +35,9 @@ type FieldLook = {
   error?: boolean;
   disabled?: boolean;
   readOnly?: boolean;
-  /** 外框自己是一个按钮，点了打开一个面板，例如选择框。不写时看里面的输入框有没有焦点 */
-  trigger?: boolean;
+  /** 还没有选，字用占位文字的颜色，选择框、日期框用 */
+  empty?: boolean;
+  focus?: keyof typeof FOCUS;
   /** 焦点不在里面的输入框上，但正在改它，样子和正在输入一样。例如正在录快捷键，或者打开了色板 */
   active?: boolean;
 };
@@ -50,7 +52,8 @@ export function fieldBox({
   error = false,
   disabled = false,
   readOnly = false,
-  trigger = false,
+  empty = false,
+  focus = "inside",
   active = false,
 }: FieldLook) {
   const base = cx("flex min-w-0 items-center text-ui-sm", size && SIZES[size]);
@@ -60,10 +63,11 @@ export function fieldBox({
     return cx(base, plain, "relative cursor-default bg-ui-bg-disabled text-ui-text-disabled");
   return cx(
     base,
-    "text-ui-text-primary transition-[background-color,outline-color] duration-ui-fast",
-    trigger ? cx("cursor-default text-left", TRIGGER) : cx("cursor-text", TYPING),
+    "transition-[background-color,outline-color] duration-ui-fast",
+    empty ? "text-ui-text-secondary" : "text-ui-text-primary",
+    FOCUS[focus],
     active
-      ? FOCUSED
+      ? ACTIVE
       : error
         ? "outline-[1.5px] -outline-offset-[1.5px] outline-ui-error-text"
         : readOnly
@@ -81,8 +85,8 @@ export function fieldBox({
   );
 }
 
-/** 框里的图标和单位，还没有选时的“请选择”也用它 */
-export const fieldAside = (disabled = false) =>
+/** 框里的图标和单位 */
+export const fieldIcon = (disabled = false) =>
   cx(
     "shrink-0",
     disabled

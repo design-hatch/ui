@@ -6,12 +6,11 @@ import { cx, type IconComponent } from "@/components/ui/lib";
 import { ClearButton } from "@/components/ui/parts/clear-button";
 import { Field, type FieldTexts } from "@/components/ui/parts/field";
 import {
-  fieldAside,
+  fieldIcon,
   fieldBox,
   fieldInput,
   type FieldSize,
   focusFieldInput,
-  type Surface,
 } from "@/components/ui/parts/field-box";
 
 export type TextFieldProps = Omit<
@@ -21,8 +20,6 @@ export type TextFieldProps = Omit<
   FieldTexts & {
     /** md 高 32；lg 高 40，单独放一行、要显眼时用，例如“添加一件事” */
     size?: FieldSize;
-    /** 直接放在窗口底色上时用 page，不然和背景太近 */
-    on?: Surface;
     icon?: IconComponent;
     trailingIcon?: IconComponent;
     /** 正在输入、里面有字时，右边出现清除图标 */
@@ -67,7 +64,7 @@ export function TextField({
         onMouseDown={focusFieldInput}
         className={cx("gap-2", fieldBox({ size, on, error: Boolean(error), disabled, readOnly }))}
       >
-        {Icon && <Icon size={16} className={fieldAside(disabled)} />}
+        {Icon && <Icon size={16} className={fieldIcon(disabled)} />}
         <Input
           {...rest}
           required={required}
@@ -85,7 +82,7 @@ export function TextField({
           <TrailingIcon
             size={16}
             className={cx(
-              fieldAside(disabled),
+              fieldIcon(disabled),
               clears && "peer-[:focus:not(:placeholder-shown)]:hidden",
             )}
           />

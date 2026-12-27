@@ -7,7 +7,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { cx, isComposing } from "@/components/ui/lib";
 import { ClearButton, clearInput } from "@/components/ui/parts/clear-button";
 import {
-  fieldAside,
+  fieldIcon,
   fieldBox,
   fieldInput,
   focusFieldInput,
@@ -72,7 +72,7 @@ export function SearchField({
       onMouseDown={focusFieldInput}
       className={cx("gap-2 pr-2", fieldBox({ size: "md", on, disabled, readOnly }), className)}
     >
-      <Search size={16} className={fieldAside(disabled)} />
+      <Search size={16} className={fieldIcon(disabled)} />
       <Input
         aria-label={placeholder}
         aria-keyshortcuts={ariaShortcut(shortcut, usePlatform())}
