@@ -60,7 +60,7 @@ export function LoginMethodsPage({
   return (
     <View className="flex-1 bg-ui-bg-page">
       <TopBar leading={{ icon: CloseIcon, label: "关闭", onPress: onClose }} />
-      <View className="flex-1 items-center justify-center gap-3">
+      <View className="flex-1 items-center justify-center gap-3" style={sides}>
         <BrandLogo />
         <Text accessibilityRole="header" className="text-ui-2xl font-bold text-ui-text-primary">
           {appName}
