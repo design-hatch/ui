@@ -17,8 +17,9 @@ import {
   OptionTitle,
 } from "@/components/ui/option-panel";
 import { Field, type FieldTexts } from "@/components/ui/parts/field";
-import { fieldBox, fieldIcon } from "@/components/ui/parts/field-box";
+import { fieldBox, fieldIcon, type Surface } from "@/components/ui/parts/field-box";
 import { floatingLayer } from "@/components/ui/parts/floating";
+import { initials } from "@/components/ui/parts/typeahead";
 import { useFieldValue } from "@/components/ui/parts/use-field-value";
 import { useCloseOnBlur, usePopupContainer } from "@/components/ui/platform";
 
@@ -35,6 +36,8 @@ export type SelectFieldProps<Value extends string> = FieldTexts & {
   placeholder?: string;
   /** 框里最前面的图标。不写就用选中那一项的 */
   icon?: IconComponent;
+  /** 直接放在窗口底色上时用 page，不然和背景太近 */
+  on?: Surface;
   disabled?: boolean;
   name?: string;
   /** 能用它把焦点移进来 */
@@ -43,11 +46,12 @@ export type SelectFieldProps<Value extends string> = FieldTexts & {
 
 /**
  * 选择框 SelectField：选项超过 5 个或位置紧张时用，超过 10 个改用组合框。
- * 停在上面直接打字就跳到对应的一项，中文按 keywords 里的拼音。可以受控，也可以只写 name 放进 <form>
+ * 停在上面直接打字就跳到对应的一项，中文按拼音首字母。可以受控，也可以只写 name 放进 <form>
  */
 export function SelectField<Value extends string>({
   label,
   labelHidden,
+  labelEnd,
   description,
   error,
   required,
@@ -79,6 +83,7 @@ export function SelectField<Value extends string>({
     <Field
       label={label}
       labelHidden={labelHidden}
+      labelEnd={labelEnd}
       description={description}
       error={error}
       required={required}
@@ -103,8 +108,9 @@ export function SelectField<Value extends string>({
         <Select.Trigger
           ref={trigger}
           className={cx(
-            "flex min-h-8 w-full cursor-default items-center gap-2 rounded-ui-md pr-2 pl-3 text-left text-ui-sm select-none",
+            "w-full gap-2 pr-2 text-left select-none",
             fieldBox({
+              size: "md",
               on,
               error: Boolean(error),
               disabled,
@@ -113,9 +119,9 @@ export function SelectField<Value extends string>({
             }),
           )}
         >
-          {Icon && <Icon size={16} className={cx("shrink-0", fieldIcon(disabled))} />}
+          {Icon && <Icon size={16} className={fieldIcon(disabled)} />}
           <span className="min-w-0 flex-1 truncate">{text ?? placeholder}</span>
-          <ChevronsUpDown size={16} className={cx("shrink-0", fieldIcon(disabled))} />
+          <ChevronsUpDown size={16} className={fieldIcon(disabled)} />
         </Select.Trigger>
         <Select.Portal container={usePopupContainer()}>
           <Select.Positioner
@@ -157,7 +163,7 @@ const row = ({ value, label, icon, detail, keywords, disabled }: Option) => (
     key={value}
     value={value}
     // 打字时按它跳
-    label={keywords?.trim().split(/\s+/)[0] || label}
+    label={keywords?.trim().split(/\s+/)[0] || initials(label)}
     disabled={disabled}
     render={<OptionItem icon={icon} detail={detail} />}
   >
