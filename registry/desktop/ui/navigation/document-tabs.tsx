@@ -280,7 +280,7 @@ export function DocumentTabs({
   return (
     <div ref={box} className={cx("relative flex min-h-10 min-w-0 items-center gap-1", className)}>
       {arrows.shown && (
-        <Arrow icon={ChevronLeft} label="往左滚动" disabled={!arrows.left} onClick={arrows.back} />
+        <Arrow icon={ChevronLeft} label="往左滚" disabled={!arrows.left} onClick={arrows.back} />
       )}
       <Toolbar.Root
         ref={bar}
@@ -296,8 +296,8 @@ export function DocumentTabs({
         }}
         className={cx(
           // 滚动的一层会裁掉影子，四周多留一点再收回来。多留的地方不挡下面的内容
-          "pointer-events-none relative -my-4 flex min-w-0 gap-1 overflow-x-auto py-4 [scrollbar-width:none] *:pointer-events-auto",
-          !arrows.shown && "-mx-3 px-3",
+          "pointer-events-none relative -mt-4 -mb-8 flex min-w-0 gap-1 overflow-x-auto pt-4 pb-8 [scrollbar-width:none] *:pointer-events-auto",
+          !arrows.shown && "-mx-6 px-6",
           // 拖着的时候要跟手
           !dragging && "motion-safe:scroll-smooth",
         )}
@@ -332,7 +332,7 @@ export function DocumentTabs({
       {arrows.shown && (
         <Arrow
           icon={ChevronRight}
-          label="往右滚动"
+          label="往右滚"
           disabled={!arrows.right}
           onClick={arrows.forward}
         />
@@ -412,6 +412,8 @@ const tabText = "flex min-w-0 flex-1 items-center gap-2 pl-4 text-left text-ui-s
 const iconColor = (selected: boolean) =>
   cx("shrink-0", selected ? "text-ui-brand-text" : "text-ui-text-secondary");
 const picked = "bg-ui-bg-surface shadow-ui-sm forced-colors:outline";
+/** 正拖着的。不是当前的也画成当前的字和图标，叉一直在 */
+const dragged = "bg-ui-bg-raised shadow-ui-md forced-colors:outline";
 
 function Tab({
   item: { value, label, icon: Icon, unsaved = false },
@@ -442,6 +444,7 @@ function Tab({
   onClickCapture: (event: React.MouseEvent) => void;
 }) {
   const text = useRef<HTMLSpanElement>(null);
+  const strong = selected || held;
   /** 停上去才出现的叉会占掉一截 */
   const closeLater = onClose !== undefined && !selected && !unsaved;
   const cut = useCut(text, label, closeLater ? 32 : 0);
@@ -470,7 +473,7 @@ function Tab({
         noDrag,
         "has-[[data-tab]:focus-visible]:outline-2 has-[[data-tab]:focus-visible]:-outline-offset-2 has-[[data-tab]:focus-visible]:outline-ui-border-focus",
         held
-          ? cx("z-1", picked)
+          ? cx("z-1", dragged)
           : cx(
               selected ? picked : "transition-colors duration-ui-fast",
               !selected && shift === undefined && "hover:bg-ui-bg-hover",
@@ -492,17 +495,17 @@ function Tab({
             tabText,
             "cursor-default outline-none select-none after:absolute after:inset-0",
             onClose ? "pr-2" : "pr-4",
-            selected ? "font-medium text-ui-text-primary" : "text-ui-text-secondary",
+            strong ? "font-medium text-ui-text-primary" : "text-ui-text-secondary",
           )}
         >
-          {Icon && <Icon size={16} className={iconColor(selected)} />}
+          {Icon && <Icon size={16} className={iconColor(strong)} />}
           <span ref={text} className="min-w-0 flex-1 truncate">
             {label}
           </span>
           {unsaved && <span className="sr-only">，没保存</span>}
         </Toolbar.Button>
       </Tooltip>
-      {unsaved && (
+      {unsaved && !(held && onClose) && (
         <span
           aria-hidden
           className={cx(
@@ -517,7 +520,9 @@ function Tab({
         <span
           className={cx(
             "relative z-1 mr-2",
-            unsaved || !selected ? "hidden group-hover/tab:flex pointer-coarse:flex" : "flex",
+            !held && (unsaved || !selected)
+              ? "hidden group-hover/tab:flex pointer-coarse:flex"
+              : "flex",
           )}
         >
           <IconButton
@@ -548,7 +553,7 @@ function Ghost({ item: { label, icon: Icon }, at }: { item: DocumentTab; at: Poi
       style={{ translate: `${at.x - (frame?.left ?? 0)}px ${at.y - (frame?.top ?? 0)}px` }}
       className={cx(
         frame ? "absolute" : "fixed",
-        "pointer-events-none top-2 left-2 z-50 w-46 bg-ui-bg-raised pr-4 shadow-ui-lg forced-colors:border",
+        "pointer-events-none top-2 left-2 z-50 w-46 bg-ui-bg-raised pr-4 shadow-ui-md forced-colors:border",
         tabBox,
       )}
     >

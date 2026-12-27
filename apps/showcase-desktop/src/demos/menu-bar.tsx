@@ -36,7 +36,7 @@ export function MenuBarDemo() {
                     新建文档(N)
                   </MenuItem>
                   <MenuItem shortcut="mod+o" onSelect={() => setLast("打开")}>
-                    打开…(O)
+                    打开(O)…
                   </MenuItem>
                   <MenuSub label="打开最近(R)">
                     {MENU_BAR_RECENT.map((name) => (
@@ -50,7 +50,7 @@ export function MenuBarDemo() {
                     保存(S)
                   </MenuItem>
                   <MenuItem shortcut="mod+shift+s" onSelect={() => setLast("另存为")}>
-                    另存为…(A)
+                    另存为(A)…
                   </MenuItem>
                   <MenuDivider />
                   <MenuItem shortcut="alt+f4" onSelect={() => setLast("退出")}>
@@ -83,7 +83,11 @@ export function MenuBarDemo() {
                   <MenuCheck checked={sidebar} onCheckedChange={setSidebar} shortcut="mod+b">
                     显示侧边栏(S)
                   </MenuCheck>
-                  <MenuCheck checked={inspector} onCheckedChange={setInspector}>
+                  <MenuCheck
+                    checked={inspector}
+                    onCheckedChange={setInspector}
+                    shortcut="mod+alt+i"
+                  >
                     显示检查器(I)
                   </MenuCheck>
                 </>

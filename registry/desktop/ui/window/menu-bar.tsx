@@ -20,7 +20,7 @@ import { readKeys } from "@/components/ui/shortcut";
 export type MenuBarMenu = {
   /** 菜单名，访问键写在最后的括号里，例如“文件(F)”。同一条里不能重名 */
   label: string;
-  /** MenuItem、MenuDivider、MenuSub、MenuCheck，都从 dropdown-menu 引用。名称同样可以写访问键：新建窗口(W) */
+  /** MenuItem、MenuDivider、MenuSub、MenuCheck，都从 dropdown-menu 引用。名称同样可以写访问键：新建窗口(W)，带省略号的写成 打开(O)… */
   content: ReactNode;
   disabled?: boolean;
   /** 最窄多少，和下拉菜单一样 */
@@ -122,7 +122,6 @@ function WindowsMenuBar({ menus, className }: MenuBarProps) {
     look();
     return () => cancelAnimationFrame(frame);
     // 只看换了哪一个菜单
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current]);
 
   const actions = useRef({ remember, leave, triggerId });
