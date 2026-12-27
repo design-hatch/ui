@@ -47,6 +47,8 @@ export function useInbox({ documents, selected: first = [], query = "", now }: O
     setFilter,
     selected,
     setSelected,
+    /** 被搜索、筛选去掉了，但是还在。清空条件以后照样选中 */
+    isHidden: (id: string) => items.some((item) => item.id === id),
     selectAll: () => setSelected(new Set(rows.map(({ id }) => id))),
     renaming,
     setRenaming,

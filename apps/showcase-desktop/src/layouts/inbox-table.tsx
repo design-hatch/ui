@@ -102,6 +102,7 @@ export function InboxTable({
       onSortChange={(next) => setSort(next as DocumentSort)}
       selected={selected}
       onSelectedChange={setSelected}
+      hidden={inbox.isHidden}
       onOpen={(id) => {
         const item = find(id);
         if (item) onOpen(item);
