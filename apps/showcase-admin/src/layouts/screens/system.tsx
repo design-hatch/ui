@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ComponentProps, useState } from "react";
 import { toast } from "@/components/ui/toast";
 import { ACCOUNT } from "../../samples/account";
 import { fakeRequest } from "../../samples/fake-request";
@@ -134,26 +134,30 @@ function Profile() {
   );
 }
 
+const roles = (at: Pick<ComponentProps<typeof RolePermissions>, "role" | "removing">) =>
+  inFrame(
+    <Guarded>
+      {(onUnsavedChange) => (
+        <RolePermissions
+          {...at}
+          roles={ROLES}
+          modules={ROLE_MODULES}
+          users={ROLE_USERS}
+          onSave={() => fakeRequest()}
+          onCreate={() => fakeRequest()}
+          onRemove={() => fakeRequest()}
+          onUnsavedChange={onUnsavedChange}
+        />
+      )}
+    </Guarded>,
+    { current: "roles", crumbs: [{ label: "成员" }, { label: "角色权限" }] },
+  );
+
 export const SYSTEM = {
   系统_成员: () => inFrame(<Members />, MEMBERS_AT),
   系统_邀请成员: () => inFrame(<Members inviting={INVITED} />, MEMBERS_AT),
-  系统_角色权限: () =>
-    inFrame(
-      <Guarded>
-        {(onUnsavedChange) => (
-          <RolePermissions
-            roles={ROLES}
-            modules={ROLE_MODULES}
-            users={ROLE_USERS}
-            role="editor"
-            onSave={() => fakeRequest()}
-            onCreate={() => fakeRequest()}
-            onUnsavedChange={onUnsavedChange}
-          />
-        )}
-      </Guarded>,
-      { current: "roles", crumbs: [{ label: "成员" }, { label: "角色权限" }] },
-    ),
+  系统_角色权限: () => roles({ role: "editor" }),
+  系统_删除角色: () => roles({ role: "reviewer", removing: "viewer" }),
   系统_操作日志: () =>
     inFrame(
       <OperationLogs

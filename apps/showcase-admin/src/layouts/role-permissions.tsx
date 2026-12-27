@@ -11,6 +11,7 @@ import { toast } from "@/components/ui/toast";
 import { attempt, type Request } from "./attempt";
 import { useSwitchGuard, useUnsaved } from "./leave-dialog";
 import { type NewRole, NewRoleDialog } from "./new-role-dialog";
+import { RemoveRoleDialog, type RemovingRole } from "./remove-role-dialog";
 import {
   canGrant,
   copyName,
@@ -18,6 +19,7 @@ import {
   grant,
   isGranted,
   type Permissions,
+  removeRole,
   type Role,
   ROLE_ACTIONS,
   type RoleModule,
@@ -36,10 +38,12 @@ const NOTHING: Permissions = { grants: {}, scope: "own" };
 export function RolePermissions({
   roles: firstRoles,
   modules,
-  users,
+  users: firstUsers,
   role: firstRole,
+  removing: firstRemoving,
   onSave,
   onCreate,
+  onRemove,
   onUnsavedChange,
 }: {
   roles: readonly Role[];
@@ -48,13 +52,18 @@ export function RolePermissions({
   users: Readonly<Record<string, number>>;
   /** 打开时看哪个角色，值是 id */
   role: string;
+  /** 打开时就在删它，值是要换成的角色的 id */
+  removing?: string;
   onSave: Request<[role: Role]>;
   /** 新建、复制 */
   onCreate: Request<[role: Role]>;
+  /** 删除。还有人在用时，to 是他们换成的角色 */
+  onRemove: Request<[role: Role, to: Role | undefined]>;
   /** 有没有还没保存的修改，换页面时由外面的路由拦 */
   onUnsavedChange?: (unsaved: boolean) => void;
 }) {
   const [roles, setRoles] = useState(firstRoles);
+  const [users, setUsers] = useState(firstUsers);
   const [currentId, setCurrentId] = useState(firstRole);
   const current = (roles.find(({ id }) => id === currentId) ?? roles[0]) as Role;
   /** 勾到一半的，还没保存 */
@@ -65,15 +74,20 @@ export function RolePermissions({
   const here = useHere();
   /** 刚新建了一个，关掉对话框以后焦点放到它上面 */
   const fresh = useRef(false);
+  const inUse = users[current.id] ?? 0;
+  const [removing, setRemoving] = useState<RemovingRole | undefined>(
+    firstRemoving === undefined ? undefined : { role: current, inUse, to: firstRemoving },
+  );
 
   const [saving, setSaving] = useState(false);
   const changes = countChanges(modules, current.permissions, draft);
   // 已经交给接口的，离开也会存好，不用拦
   useUnsaved(changes > 0 && !saving, onUnsavedChange);
 
-  const list = useRef<HTMLUListElement>(null);
+  /** 左边选中的那一个 */
+  const selected = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    list.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
+    selected.current?.scrollIntoView({ block: "nearest" });
   }, [currentId]);
 
   const show = ({ id, permissions }: Role) => {
@@ -132,7 +146,16 @@ export function RolePermissions({
     else toast.success(`已复制成“${name}”`);
   };
 
-  const inUse = users[current.id] ?? 0;
+  const remove = async (role: Role, to: Role | undefined) => {
+    const reason = await attempt(() => onRemove(role, to));
+    if (reason) return reason;
+    const left = removeRole(roles, users, role, to);
+    setRoles(left.roles);
+    setUsers(left.users);
+    if (left.next) show(left.next);
+    toast.success(`已删除“${role.name}”${to ? `，${left.moved} 人换成了“${to.name}”` : ""}`);
+  };
+
   const locked = current.locked !== undefined;
   /** 正在保存、正在换到复制出来的角色时，都不能再改 */
   const busy = saving || copying;
@@ -185,12 +208,13 @@ export function RolePermissions({
           aria-label="角色"
           className="relative w-70 shrink-0 overflow-y-auto border-r border-ui-border-default p-2 max-md:w-full max-md:overflow-x-auto max-md:border-r-0 max-md:border-b"
         >
-          <ul ref={list} className="flex flex-col gap-1 max-md:w-max max-md:flex-row">
+          <ul className="flex flex-col gap-1 max-md:w-max max-md:flex-row">
             {roles.map((role) => {
               const active = role.id === current.id;
               return (
                 <li key={role.id} className="max-md:w-44">
                   <button
+                    ref={active ? selected : undefined}
                     type="button"
                     aria-current={active || undefined}
                     disabled={busy}
@@ -235,8 +259,20 @@ export function RolePermissions({
               {current.name}
             </h2>
             <p className="shrink-0 text-ui-sm text-ui-text-secondary">
-              {inUse > 0 ? `${inUse} 人在用${locked ? "" : "，保存后立即生效"}` : "还没有人在用"}
+              {inUse > 0 ? `${inUse} 人在用` : "还没有人在用"}
+              {inUse > 0 && !locked && <span className="max-md:hidden">，保存后立即生效</span>}
             </p>
+            {!locked && (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={busy}
+                onClick={() => setRemoving({ role: current, inUse })}
+                className="ml-auto"
+              >
+                删除角色
+              </Button>
+            )}
           </div>
           <div className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-5">
             {current.locked && <Banner tone="info" title={current.locked} />}
@@ -292,8 +328,15 @@ export function RolePermissions({
         focusAfterClose={() => {
           if (!fresh.current) return undefined;
           fresh.current = false;
-          return list.current?.querySelector<HTMLElement>("[aria-current]");
+          return selected.current;
         }}
+      />
+      <RemoveRoleDialog
+        target={removing}
+        roles={roles}
+        onClose={() => setRemoving(undefined)}
+        onRemove={remove}
+        focusAfterRemove={selected}
       />
       {guard}
     </>

@@ -26,7 +26,7 @@ export type Role = {
   /** 一句话说明能做什么，写在左边的名称下面 */
   description?: string;
   permissions: Permissions;
-  /** 不能修改的写原因，例如内置的管理员 */
+  /** 不能修改、也不能删除的写原因，例如内置的管理员 */
   locked?: string;
 };
 
@@ -72,6 +72,27 @@ export function roleNameError(roles: readonly Role[], name: string): string | un
   if (Array.from(own).length > ROLE_NAME_MAX) return `角色名称最多 ${ROLE_NAME_MAX} 个字`;
   if (roles.some((role) => role.name === own)) return `已经有“${own}”了，换一个名称`;
   return undefined;
+}
+
+/**
+ * 删掉一个角色以后：剩下哪些，每个几个人在用，接着看哪一个。
+ * 还有人在用时 to 是他们换成的角色，接着看它；没有人在用的，看补上来的那一个
+ */
+export function removeRole(
+  roles: readonly Role[],
+  users: Readonly<Record<string, number>>,
+  role: Role,
+  to: Role | undefined,
+) {
+  const at = roles.findIndex(({ id }) => id === role.id);
+  const rest = roles.filter(({ id }) => id !== role.id);
+  const { [role.id]: moved = 0, ...others } = users;
+  return {
+    roles: rest,
+    users: to ? { ...others, [to.id]: (others[to.id] ?? 0) + moved } : others,
+    next: to ?? rest[Math.min(at, rest.length - 1)],
+    moved,
+  };
 }
 
 /** 复制出来的叫什么：编辑者 副本、编辑者 副本 2。太长的把原来的名称截短 */

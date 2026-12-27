@@ -7,6 +7,7 @@ import {
   grant,
   isGranted,
   type Permissions,
+  removeRole,
   type Role,
   roleNameError,
 } from "../apps/showcase-admin/src/layouts/role-rules.ts";
@@ -71,4 +72,26 @@ test("复制出来的名称不会重复，也不会太长", () => {
   const long = copyName([], "长".repeat(20));
   assert.equal(Array.from(long).length, 20);
   assert.equal(roleNameError([], long), undefined);
+});
+
+test("删掉角色：在用的人并到换成的角色里，接着看它", () => {
+  const roles = [role("管理员"), role("编辑者"), role("审核员")];
+  const [admin, editor, reviewer] = roles as [Role, Role, Role];
+  const users = { 管理员: 3, 编辑者: 46, 审核员: 3 };
+  const left = removeRole(roles, users, reviewer, editor);
+  assert.deepEqual(left.roles, [admin, editor]);
+  assert.deepEqual(left.users, { 管理员: 3, 编辑者: 49 });
+  assert.equal(left.next, editor);
+  assert.equal(left.moved, 3);
+  assert.equal(users.编辑者, 46);
+});
+
+test("删掉没有人在用的角色：接着看补上来的那一个，删的是最后一个就看前一个", () => {
+  const roles = [role("管理员"), role("编辑者"), role("实习编辑")];
+  const [admin, editor, intern] = roles as [Role, Role, Role];
+  assert.equal(removeRole(roles, { 管理员: 3 }, editor, undefined).next, intern);
+  const last = removeRole(roles, { 管理员: 3 }, intern, undefined);
+  assert.equal(last.next, editor);
+  assert.deepEqual(last.roles, [admin, editor]);
+  assert.deepEqual(last.users, { 管理员: 3 });
 });
