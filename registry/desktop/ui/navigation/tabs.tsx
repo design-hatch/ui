@@ -3,7 +3,7 @@
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { type ReactNode, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
-import { cx, type IconComponent } from "@/components/ui/lib";
+import { cx, type IconComponent, lockedText } from "@/components/ui/lib";
 import { slideMotion } from "@/components/ui/parts/transitions";
 import { useKeepInView } from "@/components/ui/parts/use-keep-in-view";
 import { selectedOf, useSelectedSpot } from "@/components/ui/parts/use-selected-spot";
@@ -70,15 +70,14 @@ export function Tabs<Value extends string>({
                 key={own}
                 value={own}
                 disabled={disabled}
+                // 当前那一页不在了时，第一个看着是选中的，Base UI 不当成换了
+                onClick={() => own === current && own !== value && onValueChange(own)}
                 data-selected={selected || undefined}
                 className={cx(
                   "group/tab relative flex min-h-10 shrink-0 cursor-default items-center py-1 text-ui-sm whitespace-nowrap outline-none select-none",
                   disabled
                     ? "text-ui-text-disabled"
-                    : cx(
-                        selected ? "text-ui-brand-text" : "text-ui-text-secondary",
-                        "in-[fieldset:disabled]:text-ui-text-disabled",
-                      ),
+                    : cx(selected ? "text-ui-brand-text" : "text-ui-text-secondary", lockedText),
                 )}
               >
                 <span

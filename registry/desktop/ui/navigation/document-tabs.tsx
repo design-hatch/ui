@@ -13,8 +13,9 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { DropdownMenu, MenuChoices } from "@/components/ui/dropdown-menu";
+import { useFocusKeep } from "@/components/ui/focus-return";
 import { IconButton } from "@/components/ui/icon-button";
-import { cx, type IconComponent, noDrag } from "@/components/ui/lib";
+import { cx, type IconComponent, lockedFill, lockedText, noDrag } from "@/components/ui/lib";
 import {
   cycleTab,
   dragTab,
@@ -68,7 +69,7 @@ export type DocumentTabsProps = {
   onDragOver?: (value: string, at: Point | null) => void;
   /**
    * 换标签（⌃Tab）和关闭（⌘W）的按键。并排两条时，只给正在用的那一条写 true。
-   * 没有能关的标签时不接 ⌘W，留给外壳去关窗口
+   * 一个能关的标签都没有时不接 ⌘W，留给外壳去关窗口；停在不能关的上面时按了没有反应
    */
   shortcuts?: boolean;
   /** 读屏念的名称 */
@@ -129,7 +130,7 @@ export function DocumentTabs({
 
   const tabs = () => [...(bar.current?.querySelectorAll<HTMLElement>("[data-tab]") ?? [])];
   const current = () => bar.current?.querySelector<HTMLElement>(CURRENT) ?? null;
-  useImperativeHandle(ref, current as () => HTMLElement);
+  useImperativeHandle(ref, current as () => HTMLElement, [items, value]);
   useKeepInView(bar, "[data-current]", value);
   const arrows = useArrows(bar, items.length);
 
@@ -156,10 +157,16 @@ export function DocumentTabs({
       box.current?.querySelector<HTMLElement>("button:not(:disabled)");
     next?.focus();
   }, [items]);
+  // 停着的标签被外面关掉了，例如文件被删了：放到接着打开的那个上
+  const keep = useFocusKeep(box, () =>
+    items.length > 0 ? current() : box.current?.querySelector<HTMLElement>("button:not(:disabled)"),
+  );
 
+  /** 放在 <fieldset disabled> 里：按键、中键不经过按钮，要自己看 */
+  const locked = () => !!box.current?.closest("fieldset:disabled");
   const close = (own: string) => {
     const index = values.indexOf(own);
-    if (!onClose || items[index]?.closable === false || index < 0) return;
+    if (!onClose || items[index]?.closable === false || index < 0 || locked()) return;
     // 焦点不在这个标签上的不用管。读屏点叉时，焦点会先停到叉上
     if (tabs()[index]?.closest("[data-item]")?.contains(document.activeElement))
       closing.current = { value: own, index };
@@ -170,7 +177,7 @@ export function DocumentTabs({
 
   const cycle = (by: 1 | -1) => () => {
     const next = cycleTab(values, value, by);
-    if (next !== undefined && next !== value) onValueChange(next);
+    if (next !== undefined && next !== value && !locked()) onValueChange(next);
   };
   useShortcuts([
     { shortcut: "ctrl+tab", run: cycle(1), disabled: !shortcuts },
@@ -178,7 +185,8 @@ export function DocumentTabs({
     {
       shortcut: "mod+w",
       run: () => close(value),
-      disabled: !shortcuts || !canClose(items.find((item) => item.value === value)),
+      // 停在不能关的上面时也接住，不然外壳会去关窗口，旁边没保存的跟着丢
+      disabled: !shortcuts || !items.some(canClose),
     },
   ]);
 
@@ -278,7 +286,11 @@ export function DocumentTabs({
   const lifted = dragging && items.find((item) => item.value === dragging.value);
 
   return (
-    <div ref={box} className={cx("relative flex min-h-10 min-w-0 items-center gap-1", className)}>
+    <div
+      ref={box}
+      {...keep}
+      className={cx("relative flex min-h-10 min-w-0 items-center gap-1", className)}
+    >
       {arrows.shown && (
         <Arrow icon={ChevronLeft} label="往左滚" disabled={!arrows.left} onClick={arrows.back} />
       )}
@@ -342,7 +354,7 @@ export function DocumentTabs({
           icon={Plus}
           label={addLabel}
           shortcut={addShortcut}
-          onClick={onAdd}
+          onClick={() => onAdd()}
           className={noDrag}
         />
       )}
@@ -410,7 +422,7 @@ function useArrows(bar: { current: HTMLElement | null }, count: number) {
 const tabBox = "flex min-h-10 items-center rounded-ui-lg";
 const tabText = "flex min-w-0 flex-1 items-center gap-2 pl-4 text-left text-ui-sm";
 const iconColor = (selected: boolean) =>
-  cx("shrink-0", selected ? "text-ui-brand-text" : "text-ui-text-secondary");
+  cx("shrink-0", selected ? "text-ui-brand-text" : "text-ui-text-secondary", lockedText);
 const picked = "bg-ui-bg-surface shadow-ui-sm forced-colors:outline";
 /** 正拖着的。不是当前的也画成当前的字和图标，叉一直在 */
 const dragged = "bg-ui-bg-raised shadow-ui-md forced-colors:outline";
@@ -468,7 +480,8 @@ function Tab({
         if (event.button === 1) onClose?.();
       }}
       className={cx(
-        "group/tab relative w-46 min-w-30 shrink",
+        "group/tab relative w-46 min-w-30 shrink in-[fieldset:disabled]:pointer-events-none!",
+        selected && lockedFill,
         tabBox,
         noDrag,
         "has-[[data-tab]:focus-visible]:outline-2 has-[[data-tab]:focus-visible]:-outline-offset-2 has-[[data-tab]:focus-visible]:outline-ui-border-focus",
@@ -496,6 +509,7 @@ function Tab({
             "cursor-default outline-none select-none after:absolute after:inset-0",
             onClose ? "pr-2" : "pr-4",
             strong ? "font-medium text-ui-text-primary" : "text-ui-text-secondary",
+            lockedText,
           )}
         >
           {Icon && <Icon size={16} className={iconColor(strong)} />}
@@ -513,7 +527,7 @@ function Tab({
             onClose ? "mr-2 group-hover/tab:hidden pointer-coarse:hidden" : "mr-2",
           )}
         >
-          <span className="size-2 rounded-ui-full bg-ui-text-secondary forced-colors:bg-[ButtonText]" />
+          <span className="size-2 rounded-ui-full bg-ui-text-secondary in-[fieldset:disabled]:bg-ui-text-disabled forced-colors:bg-[ButtonText]" />
         </span>
       )}
       {onClose && (

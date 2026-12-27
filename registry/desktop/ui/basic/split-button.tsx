@@ -2,7 +2,7 @@
 
 import { Button as BaseButton } from "@base-ui/react/button";
 import { ChevronDown } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { DropdownMenu, type DropdownMenuProps } from "@/components/ui/dropdown-menu";
 import { cx, layer, layerHover, lockedFill, lockedText } from "@/components/ui/lib";
@@ -74,6 +74,9 @@ export function SplitButton({
   className,
   ...rest
 }: SplitButtonProps) {
+  const [open, setOpen] = useState(false);
+  // 菜单开着时开始加载，跟着收起，不然里面的还能执行
+  if (open && (disabled || loading)) setOpen(false);
   return (
     <div
       role="group"
@@ -93,6 +96,8 @@ export function SplitButton({
       <DropdownMenu
         align="end"
         width={menuWidth}
+        open={open}
+        onOpenChange={setOpen}
         trigger={
           <BaseButton
             aria-label={menuLabel}
