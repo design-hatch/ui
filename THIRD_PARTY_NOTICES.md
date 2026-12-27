@@ -4,11 +4,11 @@
 
 ## 商标
 
-微信、微信支付、支付宝的名称和标志归各自的公司所有，见 `registry/mobile/ui/social-logo.tsx`、`payment-logo.tsx` 和 `payment-logo-images.ts`。收录它们只是为了在界面里指代对应的登录和支付方式。
+微信、微信支付、支付宝的名称和标志归各自的公司所有，见 `registry/mobile/ui/` 里的 `basic/social-logo.tsx`、`basic/payment-logo.tsx` 和 `parts/payment-logo-images.ts`。收录它们只是为了在界面里指代对应的登录和支付方式。
 
 ## Lucide
 
-`registry/mobile/ui/icons.tsx` 和 `apps/showcase-mobile/src/sample-icons.tsx` 里的图标大多取自 [Lucide](https://lucide.dev)。勾和展开、收起的箭头是照 [Material Symbols](https://github.com/google/material-design-icons)（Apache 2.0 许可）的样子另画的。
+`registry/mobile/ui/common/icons.tsx` 和 `apps/showcase-mobile/src/sample-icons.tsx` 里的图标大多取自 [Lucide](https://lucide.dev)。勾和展开、收起的箭头是照 [Material Symbols](https://github.com/google/material-design-icons)（Apache 2.0 许可）的样子另画的。
 
 ```text
 ISC License

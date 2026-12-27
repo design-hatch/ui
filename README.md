@@ -28,103 +28,110 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 各目录里面：
 
 - 两个包的结构相同：`src/` 是逻辑，`scripts/` 是命令入口，`test/` 是测试。`packages/tokens` 另有 `design/`（同步来的变量和它取自哪个设计提交）和 `dist/`（生成的主题）。
-- `registry/<端>/ui/` 里的文件都会装进项目，平铺，一个组件一个文件；`registry.ts` 是这个端的清单配置，登记对外的组件（标题和分类）和允许的依赖。分类用设计稿组件库的页面名，不为它另建子目录。
+- `registry/<端>/ui/` 里的文件都会装进项目，按下面几种目录放，一个组件一个文件，同一个端里不能重名：
+  - 分类目录放对外的组件，一个目录对应设计稿组件库的一页，例如 `basic/` 是“基础”，`form/` 是“表单”。
+  - `common/` 放组件和页面都会用的，例如 `lib.ts`、`icons.tsx`。项目也会直接引用，改名、删掉都算不兼容的改动。
+  - `parts/` 放只给组件内部用的，可以随时改。页面不能引用，`pnpm check` 会查；页面也要用时，先挪到 `common/`。
+- 引用时不写分类：对外的组件和 `common/` 里的写 `@/components/ui/button`，只有内部部件写 `@/components/ui/parts/wheel`，装进项目以后也在这两个位置。这样以后调整分类，装过的项目不用改。
+- `registry.ts` 是这个端的清单配置，登记允许的依赖和对外的组件。组件按分类目录分组登记，和目录里的文件对不上时 `pnpm build` 会报错；`common/` 和 `parts/` 里的不登记。
+- 新增一个组件：文件放进分类目录，在 `registry.ts` 的同一组里登记，再写一个同名的示例。新增一个分类目录，还要在 `registry/<端>/tsconfig.json` 和展示应用的 `tsconfig.json` 的 `paths` 里各加一行。
 - 移动端展示应用的代码在 `src/`，有三个入口。“组件”逐个看各种样子，示例在 `src/demos/`，文件和组件同名，只导出一个组件；对外的组件都要有示例，`pnpm check` 会查；目录按 `registry.ts` 的分类和登记的顺序排，新增时不用改别的文件。“页面”照 workspace 的 `mobile-layouts.pen` 拼成整屏，写在 `src/layouts/`，做法见下面的“展示应用里的页面”。“应用”把页面连成一个能走通的示例应用，打开前可以换品牌色，选从哪开始和网络情形，入口在 `src/sample-entry.tsx`。`src/app/` 是 `expo-router` 的路由，只管换页和传数据。`plugins/` 是改原生工程的 Expo 配置插件。应用图标是 `assets/icon.png` 和 `assets/icon-foreground.png`（Android 用，透明底），照 workspace 的 `foundations/logos/brand/` 画，商标或品牌色变了要重做。
 - 管理后台的展示应用是 Vite + React，分法和移动端相同：`src/demos/` 放示例，`src/layouts/` 放页面，照 workspace 的 `admin-layouts.pen` 拼；`src/samples/` 是示例数据。外壳用的就是这里的侧边菜单和顶部栏。
 - 网站的展示应用也是 Vite + React，分法相同，页面照 `web-layouts.pen` 拼。`src/layouts/blocks/` 放几页都会用到的区块，例如首屏、常见问题；`src/layouts/section.tsx` 是区块的留白和白色面板。外壳用的就是这里的顶部导航。
 - 类型检查的选项写在根目录：`tsconfig.base.json` 是各处共用的，`tsconfig.node.json` 给由 Node 直接运行的脚本和测试用，各目录自己的 `tsconfig.json` 继承其中一份。
 
-桌面端按 `registry/<端>/` 增加，样式定稿以后再写：建好 `ui/` 和 `registry.ts`，`pnpm build` 会生成 `r/<端>/`，展示应用放在 `apps/showcase-<端>/`。各端组件各自实现，互相不引用，不为了统一牺牲操作习惯。
+桌面端按 `registry/<端>/` 增加，样式定稿以后再写：按上面的目录建好 `ui/`、`registry.ts` 和 `tsconfig.json`，`pnpm build` 会生成 `r/<端>/`，展示应用放在 `apps/showcase-<端>/`。各端组件各自实现，互相不引用，不为了统一牺牲操作习惯。
 
 ## 组件进度
 
 ### 移动端
 
-| 组件                                                | 文件                         | 状态 |
-| --------------------------------------------------- | ---------------------------- | ---- |
-| 按钮 Button                                         | `button.tsx`                 | 完成 |
-| 图标按钮 IconButton                                 | `icon-button.tsx`            | 完成 |
-| 悬浮按钮 Fab                                        | `fab.tsx`                    | 完成 |
-| 第三方登录按钮 SocialLoginButton                    | `social-login-button.tsx`    | 完成 |
-| 第三方标志 SocialLogo                               | `social-logo.tsx`            | 完成 |
-| 支付方式标志 PaymentLogo                            | `payment-logo.tsx`           | 完成 |
-| 品牌标志 BrandLogo                                  | `brand-logo.tsx`             | 完成 |
-| 链接 Link                                           | `link.tsx`                   | 完成 |
-| 文本框 TextField                                    | `text-field.tsx`             | 完成 |
-| 多行文本 TextArea                                   | `text-area.tsx`              | 完成 |
-| 搜索框 SearchField                                  | `search-field.tsx`           | 完成 |
-| 密码框 PasswordField                                | `password-field.tsx`         | 完成 |
-| 验证码 OtpField                                     | `otp-field.tsx`              | 完成 |
-| 数字步进器 Stepper                                  | `stepper.tsx`                | 完成 |
-| 复选 Checkbox                                       | `checkbox.tsx`               | 完成 |
-| 单选 Radio                                          | `radio.tsx`                  | 完成 |
-| 开关 Switch                                         | `switch.tsx`                 | 完成 |
-| 滑块 Slider                                         | `slider.tsx`                 | 完成 |
-| 分段控件 SegmentedControl                           | `segmented-control.tsx`      | 完成 |
-| 评分 Rating、评分展示 RatingSummary                 | `rating.tsx`                 | 完成 |
-| 选择框 SelectField                                  | `select-field.tsx`           | 完成 |
-| 选择器 Picker                                       | `picker.tsx`                 | 完成 |
-| 日历 Calendar                                       | `calendar.tsx`               | 完成 |
-| 快选日期 QuickDate                                  | `quick-date.tsx`             | 完成 |
-| 图片上传 ImageUpload                                | `image-upload.tsx`           | 完成 |
-| 文件上传 FileUpload                                 | `file-upload.tsx`            | 完成 |
-| 头像上传 AvatarUpload                               | `avatar-upload.tsx`          | 完成 |
-| 裁剪框 CropFrame                                    | `crop-frame.tsx`             | 完成 |
-| 顶部栏 TopBar                                       | `top-bar.tsx`                | 完成 |
-| 底部标签栏 TabBar                                   | `tab-bar.tsx`                | 完成 |
-| 底部操作栏 BottomBar                                | `bottom-bar.tsx`             | 完成 |
-| 标签页 Tabs                                         | `tabs.tsx`                   | 完成 |
-| 分页指示器 PageIndicator                            | `page-indicator.tsx`         | 完成 |
-| 步骤条 Steps                                        | `steps.tsx`                  | 完成 |
-| 侧边抽屉 Drawer                                     | `drawer.tsx`                 | 完成 |
-| 宫格入口 EntryGrid                                  | `entry-grid.tsx`             | 完成 |
-| 列表项 ListItem、列表分组 ListGroup、分割线 Divider | `list.tsx`                   | 完成 |
-| 图文列表项 PhotoItem                                | `photo-item.tsx`             | 完成 |
-| 图文卡片 PhotoCard                                  | `photo-card.tsx`             | 完成 |
-| 通栏列表 FlatList                                   | `flat-list.tsx`              | 完成 |
-| 区块标题 SectionHeader                              | `section-header.tsx`         | 完成 |
-| 下拉刷新 PullRefresh                                | `pull-refresh.tsx`           | 完成 |
-| 上拉加载 LoadMore                                   | `load-more.tsx`              | 完成 |
-| 左滑操作 SwipeAction                                | `swipe-action.tsx`           | 完成 |
-| 长按菜单 ContextMenu                                | `context-menu.tsx`           | 完成 |
-| 索引条 IndexBar                                     | `index-bar.tsx`              | 完成 |
-| 下拉筛选 FilterDropdown                             | `filter-dropdown.tsx`        | 完成 |
-| 头像 Avatar、头像组 AvatarGroup                     | `avatar.tsx`                 | 完成 |
-| 标签 Tag                                            | `tag.tsx`                    | 完成 |
-| 筛选标签 Chip                                       | `chip.tsx`                   | 完成 |
-| 徽标 Badge                                          | `badge.tsx`                  | 完成 |
-| 图片 Image                                          | `image.tsx`                  | 完成 |
-| 统计数值 Stat、统计组 StatGroup                     | `stat.tsx`                   | 完成 |
-| 描述列表 DescriptionList                            | `description-list.tsx`       | 完成 |
-| 卡片 Card                                           | `card.tsx`                   | 完成 |
-| 轮播 Carousel                                       | `carousel.tsx`               | 完成 |
-| 折叠面板 Accordion                                  | `accordion.tsx`              | 完成 |
-| 时间线 Timeline                                     | `timeline.tsx`               | 完成 |
-| 轻提示 Toast                                        | `toast.tsx`                  | 完成 |
-| 横幅 Banner                                         | `banner.tsx`                 | 完成 |
-| 对话框 Dialog                                       | `dialog.tsx`                 | 完成 |
-| 气泡提示 Tooltip                                    | `tooltip.tsx`                | 完成 |
-| 进度条 ProgressBar                                  | `progress-bar.tsx`           | 完成 |
-| 环形进度 ProgressRing                               | `progress-ring.tsx`          | 完成 |
-| 状态图标 StatusIcon                                 | `status-icon.tsx`            | 完成 |
-| 底部弹层 BottomSheet                                | `bottom-sheet.tsx`           | 完成 |
-| 操作菜单 ActionSheet                                | `action-sheet.tsx`           | 完成 |
-| 加载图标 Spinner、加载 Loading                      | `spinner.tsx`、`loading.tsx` | 完成 |
-| 骨架屏 Skeleton                                     | `skeleton.tsx`               | 完成 |
-| 整页状态 PageState                                  | `page-state.tsx`             | 完成 |
-| 权限说明 PermissionSheet                            | `permission-sheet.tsx`       | 完成 |
-| 权限提示条 PermissionNotice                         | `permission-notice.tsx`      | 完成 |
-| 权限项 PermissionItem                               | `permission-item.tsx`        | 完成 |
-| 消息气泡 MessageBubble                              | `message-bubble.tsx`         | 完成 |
-| 消息输入栏 MessageInput                             | `message-input.tsx`          | 完成 |
-| 会话提示 ChatNotice                                 | `chat-notice.tsx`            | 完成 |
-| 扫码框 ScanFrame                                    | `scan-frame.tsx`             | 完成 |
-| 扫码工具 ScanTool                                   | `scan-tool.tsx`              | 完成 |
-| 地图 MapView                                        | `map-view.tsx`               | 完成 |
-| 地图标记 MapMarker                                  | `map-marker.tsx`             | 完成 |
-| 定位按钮 LocateButton                               | `locate-button.tsx`          | 完成 |
-| 地点卡片 PlaceCard                                  | `place-card.tsx`             | 完成 |
-| 评论项 CommentItem                                  | `comment-item.tsx`           | 完成 |
+| 分类 | 组件                                | 文件                         |
+| ---- | ----------------------------------- | ---------------------------- |
+| 基础 | 按钮 Button                         | `button.tsx`                 |
+| 基础 | 图标按钮 IconButton                 | `icon-button.tsx`            |
+| 基础 | 悬浮按钮 Fab                        | `fab.tsx`                    |
+| 基础 | 第三方登录按钮 SocialLoginButton    | `social-login-button.tsx`    |
+| 基础 | 第三方标志 SocialLogo               | `social-logo.tsx`            |
+| 基础 | 支付方式标志 PaymentLogo            | `payment-logo.tsx`           |
+| 基础 | 品牌标志 BrandLogo                  | `brand-logo.tsx`             |
+| 基础 | 链接 Link                           | `link.tsx`                   |
+| 基础 | 分割线 Divider                      | `divider.tsx`                |
+| 表单 | 文本框 TextField                    | `text-field.tsx`             |
+| 表单 | 多行文本 TextArea                   | `text-area.tsx`              |
+| 表单 | 搜索框 SearchField                  | `search-field.tsx`           |
+| 表单 | 密码框 PasswordField                | `password-field.tsx`         |
+| 表单 | 验证码 OtpField                     | `otp-field.tsx`              |
+| 表单 | 数字步进器 Stepper                  | `stepper.tsx`                |
+| 表单 | 复选 Checkbox                       | `checkbox.tsx`               |
+| 表单 | 单选 Radio                          | `radio.tsx`                  |
+| 表单 | 开关 Switch                         | `switch.tsx`                 |
+| 表单 | 滑块 Slider                         | `slider.tsx`                 |
+| 表单 | 分段控件 SegmentedControl           | `segmented-control.tsx`      |
+| 表单 | 评分 Rating、评分展示 RatingSummary | `rating.tsx`                 |
+| 表单 | 选择框 SelectField                  | `select-field.tsx`           |
+| 表单 | 选择器 Picker                       | `picker.tsx`                 |
+| 表单 | 日历 Calendar                       | `calendar.tsx`               |
+| 表单 | 快选日期 QuickDate                  | `quick-date.tsx`             |
+| 表单 | 图片上传 ImageUpload                | `image-upload.tsx`           |
+| 表单 | 文件上传 FileUpload                 | `file-upload.tsx`            |
+| 表单 | 头像上传 AvatarUpload               | `avatar-upload.tsx`          |
+| 表单 | 裁剪框 CropFrame                    | `crop-frame.tsx`             |
+| 导航 | 顶部栏 TopBar                       | `top-bar.tsx`                |
+| 导航 | 底部标签栏 TabBar                   | `tab-bar.tsx`                |
+| 导航 | 底部操作栏 BottomBar                | `bottom-bar.tsx`             |
+| 导航 | 标签页 Tabs                         | `tabs.tsx`                   |
+| 导航 | 分页指示器 PageIndicator            | `page-indicator.tsx`         |
+| 导航 | 步骤条 Steps                        | `steps.tsx`                  |
+| 导航 | 侧边抽屉 Drawer                     | `drawer.tsx`                 |
+| 导航 | 宫格入口 EntryGrid                  | `entry-grid.tsx`             |
+| 列表 | 列表项 ListItem、列表分组 ListGroup | `list.tsx`                   |
+| 列表 | 图文列表项 PhotoItem                | `photo-item.tsx`             |
+| 列表 | 图文卡片 PhotoCard                  | `photo-card.tsx`             |
+| 列表 | 通栏列表 FlatList                   | `flat-list.tsx`              |
+| 列表 | 区块标题 SectionHeader              | `section-header.tsx`         |
+| 列表 | 下拉刷新 PullRefresh                | `pull-refresh.tsx`           |
+| 列表 | 上拉加载 LoadMore                   | `load-more.tsx`              |
+| 列表 | 左滑操作 SwipeAction                | `swipe-action.tsx`           |
+| 列表 | 长按菜单 ContextMenu                | `context-menu.tsx`           |
+| 列表 | 索引条 IndexBar                     | `index-bar.tsx`              |
+| 列表 | 下拉筛选 FilterDropdown             | `filter-dropdown.tsx`        |
+| 展示 | 头像 Avatar、头像组 AvatarGroup     | `avatar.tsx`                 |
+| 展示 | 标签 Tag                            | `tag.tsx`                    |
+| 展示 | 筛选标签 Chip                       | `chip.tsx`                   |
+| 展示 | 徽标 Badge                          | `badge.tsx`                  |
+| 展示 | 图片 Image                          | `image.tsx`                  |
+| 展示 | 统计数值 Stat、统计组 StatGroup     | `stat.tsx`                   |
+| 展示 | 描述列表 DescriptionList            | `description-list.tsx`       |
+| 展示 | 卡片 Card                           | `card.tsx`                   |
+| 展示 | 轮播 Carousel                       | `carousel.tsx`               |
+| 展示 | 折叠面板 Accordion                  | `accordion.tsx`              |
+| 展示 | 时间线 Timeline                     | `timeline.tsx`               |
+| 反馈 | 轻提示 Toast                        | `toast.tsx`                  |
+| 反馈 | 横幅 Banner                         | `banner.tsx`                 |
+| 反馈 | 对话框 Dialog                       | `dialog.tsx`                 |
+| 反馈 | 气泡提示 Tooltip                    | `tooltip.tsx`                |
+| 反馈 | 进度条 ProgressBar                  | `progress-bar.tsx`           |
+| 反馈 | 环形进度 ProgressRing               | `progress-ring.tsx`          |
+| 反馈 | 状态图标 StatusIcon                 | `status-icon.tsx`            |
+| 反馈 | 底部弹层 BottomSheet                | `bottom-sheet.tsx`           |
+| 反馈 | 操作菜单 ActionSheet                | `action-sheet.tsx`           |
+| 反馈 | 加载图标 Spinner、加载 Loading      | `spinner.tsx`、`loading.tsx` |
+| 反馈 | 骨架屏 Skeleton                     | `skeleton.tsx`               |
+| 反馈 | 整页状态 PageState                  | `page-state.tsx`             |
+| 场景 | 权限说明 PermissionSheet            | `permission-sheet.tsx`       |
+| 场景 | 权限提示条 PermissionNotice         | `permission-notice.tsx`      |
+| 场景 | 权限项 PermissionItem               | `permission-item.tsx`        |
+| 场景 | 消息气泡 MessageBubble              | `message-bubble.tsx`         |
+| 场景 | 消息输入栏 MessageInput             | `message-input.tsx`          |
+| 场景 | 会话提示 ChatNotice                 | `chat-notice.tsx`            |
+| 场景 | 扫码框 ScanFrame                    | `scan-frame.tsx`             |
+| 场景 | 扫码工具 ScanTool                   | `scan-tool.tsx`              |
+| 场景 | 地图 MapView                        | `map-view.tsx`               |
+| 场景 | 地图标记 MapMarker                  | `map-marker.tsx`             |
+| 场景 | 定位按钮 LocateButton               | `locate-button.tsx`          |
+| 场景 | 地点卡片 PlaceCard                  | `place-card.tsx`             |
+| 场景 | 评论项 CommentItem                  | `comment-item.tsx`           |
 
 已在 iOS 和 Android 模拟器上检查过，也用真机（iPhone 12 Pro Max、Galaxy S24）检查过。宽屏和窄屏只在模拟器上检查过：iPhone Duo 的外屏和内屏，Android 的 320、700 和 950 宽。
 
@@ -342,7 +349,7 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 | 反馈 | 环形进度 ProgressRing                      | `progress-ring.tsx`     |
 | 反馈 | Cookie 提示 CookieConsent                  | `cookie-consent.tsx`    |
 
-其余的文件是几个组件共用的部件，不登记，跟着用到它们的组件一起装。
+三张表里没有的文件在各端的 `common/` 和 `parts/`，跟着用到它们的组件一起装。
 
 ## 展示应用里的页面
 
@@ -742,7 +749,7 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
 
 71 屏页面不在安装清单里。想直接用某一屏，就从 `apps/showcase-admin/src/layouts/` 复制那个文件和它引用的同目录文件，再把用到的组件装上。`screens/` 里是给展示应用接示例数据和路由的，不用复制，照着它把页面接到自己的接口。另外要留意：
 
-- `schedule-time.ts` 直接引了组件源码，把开头的 `../../../../registry/admin/ui/date.ts` 换成 `@/components/ui/date`。
+- `schedule-time.ts` 直接引了组件源码，把开头的 `../../../../registry/admin/ui/common/date.ts` 换成 `@/components/ui/date`。
 - `admin-frame.tsx` 用到上一级的 `theme.ts`，一起复制。
 - 同目录的引用有的带 `.ts` 后缀，`tsconfig` 里要有 `allowImportingTsExtensions`，Vite 新建的项目默认就开着。
 
@@ -941,8 +948,16 @@ git switch main && git merge ui-vendor
 要把装过的全部更新一遍，还是在 `ui-vendor` 分支上，把上面的 `add` 换成下面这条。它按 `src/components/ui/` 里的文件名列出装过的，所以这个分支的这个目录里只能有组件库的文件：
 
 ```bash
-npx shadcn@4.24.1 add @ui-mobile/theme $(ls src/components/ui | sed -E 's|^(.*)\.tsx?$|@ui-mobile/\1|') --overwrite
+npx shadcn@4.24.1 add @ui-mobile/theme $(find src/components/ui -name '*.ts*' | sed -E 's|.*/(.*)\.tsx?$|@ui-mobile/\1|') --overwrite
 ```
+
+2026-12-27 起，只给组件内部用的部件改放在 `src/components/ui/parts/`。在那以前装的项目，要先这样全部更新一遍，再删掉留在旧位置的：
+
+```bash
+for file in src/components/ui/parts/*; do rm -f "src/components/ui/$(basename "$file")"; done
+```
+
+移动端的 `Divider` 同时从 `list.tsx` 拆了出来，改从 `@/components/ui/divider` 引入。
 
 ### 试装没推送的改动
 
