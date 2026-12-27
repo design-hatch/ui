@@ -19,7 +19,7 @@ export type DropdownMenuProps = Pick<MenuPanelProps, "side" | "align"> & {
   width?: MenuWidth;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** MenuItem、MenuDivider、MenuSub、MenuAccount、MenuChoices、MenuCheck */
+  /** MenuItem、MenuDivider、MenuSub、MenuAccount、MenuGroup、MenuChoices、MenuCheck */
   children: ReactNode;
 };
 
@@ -140,6 +140,14 @@ const Keys = ({ shortcut, danger }: { shortcut: Shortcut; danger?: boolean }) =>
 
 /** 组和组之间的线 */
 export const MenuDivider = () => <Menu.Separator className={groupLine} />;
+
+/** 有标题的一组，例如筛选菜单里“状态”下面的几项 MenuCheck */
+export const MenuGroup = ({ title, children }: { title: string; children: ReactNode }) => (
+  <Menu.Group>
+    <Menu.GroupLabel className={groupTitle}>{title}</Menu.GroupLabel>
+    {children}
+  </Menu.Group>
+);
 
 /** 带下级的一项：鼠标停上去或按 → 展开 */
 export function MenuSub({
