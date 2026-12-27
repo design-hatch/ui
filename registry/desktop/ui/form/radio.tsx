@@ -26,7 +26,7 @@ export type RadioOption<Value extends string = string> = {
   disabled?: boolean;
 };
 
-export type RadioGroupProps<Value extends string> = Omit<FieldTexts, "labelEnd"> & {
+export type RadioGroupProps<Value extends string> = Omit<FieldTexts, "labelEnd" | "on"> & {
   /** 2 到 5 个，再多用选择框 */
   options: readonly RadioOption<Value>[];
   /** 没有选时是 null */

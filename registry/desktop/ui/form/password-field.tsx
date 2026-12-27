@@ -19,7 +19,6 @@ import {
   fieldInput,
   type FieldSize,
   focusFieldInput,
-  type Surface,
 } from "@/components/ui/parts/field-box";
 import { StatusIcon } from "@/components/ui/status-icon";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -32,8 +31,6 @@ export type PasswordFieldProps = Omit<
     disabled?: boolean;
     /** md 高 32；lg 高 40 */
     size?: FieldSize;
-    /** 直接放在窗口底色上时用 page */
-    on?: Surface;
   };
 
 /**
