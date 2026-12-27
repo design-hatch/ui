@@ -5,24 +5,24 @@ import { SelectField } from "@/components/ui/select-field";
 import { Row } from "../row";
 
 const SELECT_THEMES: readonly Option[] = [
-  { value: "system", label: "跟随系统", icon: Monitor, keywords: "gsxt gensuixitong" },
-  { value: "light", label: "浅色", icon: Sun, keywords: "qs qianse" },
-  { value: "dark", label: "深色", icon: Moon, keywords: "ss shense" },
+  { value: "system", label: "跟随系统", icon: Monitor },
+  { value: "light", label: "浅色", icon: Sun },
+  { value: "dark", label: "深色", icon: Moon },
   { value: "contrast", label: "高对比度", detail: "这台电脑不支持", disabled: true },
 ];
 const SELECT_LANGUAGES: readonly OptionGroup[] = [
   {
     label: "最近使用",
     options: [
-      { value: "zh-CN", label: "简体中文", keywords: "jtzw" },
+      { value: "zh-CN", label: "简体中文" },
       { value: "en", label: "English" },
     ],
   },
   {
     label: "全部语言",
     options: [
-      { value: "zh-TW", label: "繁體中文", keywords: "ftzw" },
-      { value: "ja", label: "日本語", keywords: "ry" },
+      { value: "zh-TW", label: "繁體中文" },
+      { value: "ja", label: "日本語" },
       { value: "ko", label: "한국어" },
       { value: "fr", label: "Français" },
       { value: "de", label: "Deutsch" },

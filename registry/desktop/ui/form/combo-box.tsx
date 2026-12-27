@@ -9,6 +9,7 @@ import {
   useEffect,
   useImperativeHandle,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -26,18 +27,21 @@ import {
   OptionTitle,
 } from "@/components/ui/option-panel";
 import { Field, type FieldTexts } from "@/components/ui/parts/field";
-import { fieldBox, fieldIcon, fieldInput } from "@/components/ui/parts/field-box";
+import { fieldAside, fieldBox, fieldInput, type Surface } from "@/components/ui/parts/field-box";
 import { floatingLayer } from "@/components/ui/parts/floating";
 import { exactOption, matchesOption } from "@/components/ui/parts/option-match";
+import { initials } from "@/components/ui/parts/typeahead";
 import { useFieldValue } from "@/components/ui/parts/use-field-value";
 import { useCloseOnBlur, usePopupContainer } from "@/components/ui/platform";
 
 type Common<Value extends string> = FieldTexts & {
-  /** 选项，要分组就写成 { label, options }。中文写上 keywords 才能用拼音找 */
+  /** 选项，要分组就写成 { label, options }。中文能按拼音首字母找，写上 keywords 还能用全拼 */
   options: readonly OptionEntry<Value>[];
   placeholder?: string;
   /** 筛完一项都没有时，面板里写的字 */
   emptyText?: string;
+  /** 直接放在窗口底色上时用 page，不然和背景太近 */
+  on?: Surface;
   disabled?: boolean;
   name?: string;
   ref?: Ref<HTMLInputElement>;
@@ -79,19 +83,34 @@ export function ComboBox<Value extends string>(props: ComboBoxProps<Value>) {
 type Item = Option;
 type ItemGroup = { label?: string; items: Item[] };
 
+/** 拼音首字母也算一种写法 */
+const withInitials = (option: Option): Item => ({
+  ...option,
+  keywords: `${option.keywords ?? ""} ${initials(option.label).replaceAll(/\s/g, "")}`,
+});
+
 /** Base UI 要么全是组，要么都不是。混着写时，散着的几项自成一组，没有标题 */
 function toItems(entries: readonly OptionEntry[]): readonly Item[] | readonly ItemGroup[] {
-  if (!entries.some(isOptionGroup)) return entries as readonly Item[];
+  if (!entries.some(isOptionGroup)) return flatOptions(entries).map(withInitials);
   const groups: ItemGroup[] = [];
   for (const entry of entries) {
-    if (isOptionGroup(entry)) groups.push({ label: entry.label, items: [...entry.options] });
+    if (isOptionGroup(entry))
+      groups.push({ label: entry.label, items: entry.options.map(withInitials) });
     else {
       const last = groups.at(-1);
-      if (last && last.label === undefined) last.items.push(entry);
-      else groups.push({ items: [entry] });
+      if (last && last.label === undefined) last.items.push(withInitials(entry));
+      else groups.push({ items: [withInitials(entry)] });
     }
   }
   return groups;
+}
+
+/** 传给 Base UI 的，和去掉分组排成一列的 */
+function useItems(entries: readonly OptionEntry[]) {
+  return useMemo(() => {
+    const items = toItems(entries);
+    return { items, all: items.flatMap((entry) => ("items" in entry ? entry.items : [entry])) };
+  }, [entries]);
 }
 
 const sameItem = (a: Item, b: Item) => a.value === b.value;
@@ -135,7 +154,7 @@ function Single<Value extends string>({
   emptyText,
   name,
   ref,
-  ...texts
+  ...frame
 }: SingleProps<Value>) {
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current as HTMLInputElement, []);
@@ -143,7 +162,7 @@ function Single<Value extends string>({
   useCloseOnBlur(open, () => setOpen(false));
 
   const [chosen, setChosen] = useFieldValue<Value | null>(value, defaultValue, input);
-  const all = flatOptions(options);
+  const { items, all } = useItems(options);
   const selected: Item | null =
     all.find((option) => option.value === chosen) ??
     (chosen !== null && missingLabel !== undefined ? { value: chosen, label: missingLabel } : null);
@@ -194,7 +213,7 @@ function Single<Value extends string>({
   return (
     <Combobox.Root<Item>
       {...RULES}
-      items={toItems(options)}
+      items={items}
       value={selected}
       onValueChange={(next, details) => {
         if (isClosedEscape(details)) return;
@@ -210,11 +229,11 @@ function Single<Value extends string>({
       }}
       open={open}
       onOpenChange={(next) => setOpen(next)}
-      disabled={texts.disabled}
-      required={texts.required}
+      disabled={frame.disabled}
+      required={frame.required}
       name={name}
     >
-      <Frame {...texts} error={mismatch ? mismatchText : texts.error}>
+      <Frame {...frame} error={mismatch ? mismatchText : frame.error}>
         <Combobox.Input
           ref={input}
           placeholder={placeholder}
@@ -231,7 +250,7 @@ function Single<Value extends string>({
             // 切到别的应用不算写完
             if (document.hasFocus()) settle();
           }}
-          className={cx(fieldInput(texts.on), "min-h-8 pl-3")}
+          className={cx(fieldInput(hintOn(frame.on)), "min-h-8 pl-3")}
         />
       </Frame>
       <Panel emptyText={emptyText} />
@@ -250,7 +269,7 @@ function Multiple<Value extends string>({
   name,
   ref,
   multiple,
-  ...texts
+  ...frame
 }: MultipleProps<Value>) {
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current as HTMLInputElement, []);
@@ -259,7 +278,7 @@ function Multiple<Value extends string>({
   const [text, setText] = useState("");
 
   const [chosen, setChosen] = useFieldValue<readonly Value[]>(value, defaultValue ?? [], input);
-  const all = flatOptions(options);
+  const { items, all } = useItems(options);
   const selected = [...new Set(chosen)].flatMap((own): Item[] => {
     const found = all.find((option) => option.value === own);
     if (found) return [found];
@@ -278,7 +297,7 @@ function Multiple<Value extends string>({
     <Combobox.Root<Item, true>
       {...RULES}
       multiple={multiple}
-      items={toItems(options)}
+      items={items}
       value={selected}
       onValueChange={(next, details) => {
         if (isClosedEscape(details)) return;
@@ -298,11 +317,11 @@ function Multiple<Value extends string>({
         if (!next && details.reason === "item-press") details.cancel();
         else setOpen(next);
       }}
-      disabled={texts.disabled}
-      required={texts.required}
+      disabled={frame.disabled}
+      required={frame.required}
       name={name}
     >
-      <Frame {...texts}>
+      <Frame {...frame}>
         <Combobox.Chips
           ref={chips}
           className={cx(
@@ -319,7 +338,9 @@ function Multiple<Value extends string>({
                 "flex h-5 max-w-full cursor-default items-center gap-0.5 rounded-ui-sm pr-1 pl-1.5 text-ui-xs select-none focus-visible:-outline-offset-2",
                 // 聚焦时框变白，白底的标签看不见，换成凹陷色
                 "bg-ui-bg-raised group-has-[input:focus]/combo:bg-ui-bg-sunken group-data-popup-open/combo:bg-ui-bg-sunken forced-colors:border",
-                texts.disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+                frame.disabled
+                  ? "text-ui-text-disabled"
+                  : "text-ui-text-primary in-[fieldset:disabled]:text-ui-text-disabled",
                 focusEdge,
               )}
             >
@@ -327,10 +348,9 @@ function Multiple<Value extends string>({
               <Combobox.ChipRemove
                 aria-label={`去掉${item.label}`}
                 className={cx(
-                  "relative shrink-0 before:absolute before:-inset-1",
-                  texts.disabled
-                    ? "text-ui-text-disabled"
-                    : "text-ui-text-secondary hover:text-ui-text-primary",
+                  "relative before:absolute before:-inset-1",
+                  fieldAside(frame.disabled),
+                  !frame.disabled && "hover:text-ui-text-primary",
                 )}
               >
                 <X size={12} className="block" />
@@ -347,7 +367,13 @@ function Multiple<Value extends string>({
               // 写着筛选的字时，回车不提交表单
               if (event.key === "Enter" && text.trim() !== "") event.preventDefault();
             }}
-            className={cx(fieldInput(texts.on), "h-5 min-w-12", count === 0 && "pl-1.5")}
+            className={cx(
+              fieldInput(hintOn(frame.on)),
+              // 没写字时只要放得下光标，不为它空出一行
+              text === "" ? "min-w-4" : "min-w-12",
+              "h-5",
+              count === 0 && "pl-1.5",
+            )}
           />
         </Combobox.Chips>
       </Frame>
@@ -356,25 +382,31 @@ function Multiple<Value extends string>({
   );
 }
 
+/** 占位文字的深浅：凹陷底上要深一点 */
+const hintOn = (on: Surface | undefined) => (on === "page" ? "tertiary" : "secondary");
+
 /** 标题、外框和右边的箭头 */
 function Frame({
   on,
   children,
   ...field
-}: FieldTexts & { disabled?: boolean; children: ReactNode }) {
+}: FieldTexts & { on?: Surface; disabled?: boolean; children: ReactNode }) {
   const { error, disabled } = field;
   return (
     <Field {...field}>
       <Combobox.InputGroup
         className={cx(
-          "group/combo flex w-full items-start rounded-ui-md",
+          "group/combo min-h-8 w-full rounded-ui-md",
           fieldBox({ on, error: Boolean(error), disabled }),
         )}
       >
         {children}
         <Combobox.Trigger
           aria-label="展开选项"
-          className={cx("flex h-8 shrink-0 cursor-default items-center px-2", fieldIcon(disabled))}
+          className={cx(
+            "flex h-8 cursor-default items-center self-start px-2",
+            fieldAside(disabled),
+          )}
         >
           <ChevronDown size={16} />
         </Combobox.Trigger>
