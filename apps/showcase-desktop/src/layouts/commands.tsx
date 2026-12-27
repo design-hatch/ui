@@ -12,6 +12,7 @@ import {
 import {
   createContext,
   Fragment,
+  type ReactElement,
   type ReactNode,
   type RefObject,
   useContext,
@@ -221,7 +222,8 @@ export function CommandItems({
   actions,
   icons = false,
 }: {
-  groups: readonly (readonly CommandId[])[];
+  /** 不是命令的写成元素，例如带下级的“分享到” */
+  groups: readonly (readonly (CommandId | ReactElement)[])[];
   /** 只管这个菜单，例如右键菜单里的“打开”是打开选中的那几个。不传时是整个窗口的 */
   actions?: Actions;
   /** 右键菜单、按钮的菜单有图标；应用菜单和系统的一样，没有 */
@@ -229,10 +231,12 @@ export function CommandItems({
 }) {
   const platform = usePlatform();
   const { states, run } = useCommandList();
-  return groups.map((ids, index) => (
-    <Fragment key={ids[0]}>
+  return groups.map((items, index) => (
+    // 组的先后不会变
+    <Fragment key={index}>
       {index > 0 && <MenuDivider />}
-      {ids.map((id) => {
+      {items.map((id) => {
+        if (typeof id !== "string") return id;
         const { icon, shortcut, danger }: About = COMMANDS[id];
         const own = actions?.[id];
         const state = actions ? own && full(own) : states[id];
