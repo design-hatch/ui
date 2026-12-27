@@ -293,8 +293,9 @@ export function DocumentTabs({
           tab.focus();
         }}
         className={cx(
-          // 滚动的一层会裁掉影子，四周多留一点再收回来
-          "relative -m-2 flex min-w-0 gap-1 overflow-x-auto p-2 [scrollbar-width:none]",
+          // 滚动的一层会裁掉影子，四周多留一点再收回来。多留的地方不挡下面的内容
+          "pointer-events-none relative -my-4 flex min-w-0 gap-1 overflow-x-auto py-4 [scrollbar-width:none] *:pointer-events-auto",
+          !arrows.shown && "-mx-3 px-3",
           // 拖着的时候要跟手
           !dragging && "motion-safe:scroll-smooth",
         )}
@@ -403,6 +404,27 @@ function useArrows(bar: { current: HTMLElement | null }, count: number) {
   return { ...state, back: go(-1), forward: go(1) };
 }
 
+/**
+ * 名称放不放得下，放不下才要提示。平时就量好：等鼠标停上去再量，提示已经错过了。
+ * less 是停上去以后还要让出多宽
+ */
+function useCut(text: { current: HTMLElement | null }, label: string, less: number) {
+  const [cut, setCut] = useState(false);
+  useEffect(() => {
+    const element = text.current;
+    if (!element) return;
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const look = () =>
+      setCut(range.getBoundingClientRect().width > element.getBoundingClientRect().width - less);
+    look();
+    const observer = new ResizeObserver(look);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [text, label, less]);
+  return cut;
+}
+
 /** 一个标签的外框：宽 184，放不下时一起变窄 */
 const tabBox = "flex min-h-10 items-center rounded-ui-lg";
 const tabText = "flex min-w-0 flex-1 items-center gap-2 pl-4 text-left text-ui-sm";
@@ -439,10 +461,9 @@ function Tab({
   onClickCapture: (event: React.MouseEvent) => void;
 }) {
   const text = useRef<HTMLSpanElement>(null);
-  /** 名称被截断了才要提示 */
-  const [cut, setCut] = useState(false);
-  const measure = () =>
-    setCut(text.current !== null && text.current.scrollWidth > text.current.clientWidth);
+  /** 停上去才出现的叉会占掉一截 */
+  const closeLater = onClose !== undefined && !selected && !unsaved;
+  const cut = useCut(text, label, closeLater ? 32 : 0);
   const keys = [
     onClose && "Delete",
     movable && "Control+Shift+PageUp",
@@ -468,7 +489,7 @@ function Tab({
         noDrag,
         "has-[[data-tab]:focus-visible]:outline-2 has-[[data-tab]:focus-visible]:-outline-offset-2 has-[[data-tab]:focus-visible]:outline-ui-border-focus",
         held
-          ? "z-1 bg-ui-bg-surface shadow-ui-md forced-colors:outline"
+          ? cx("z-1", picked)
           : cx(
               selected ? picked : "transition-colors duration-ui-fast",
               !selected && shift === undefined && "hover:bg-ui-bg-hover",
@@ -485,8 +506,6 @@ function Tab({
           aria-keyshortcuts={keys.filter(Boolean).join(" ") || undefined}
           onClick={onSelect}
           onKeyDown={onKeyDown}
-          onPointerEnter={measure}
-          onFocus={measure}
           // 点按的范围铺满整个标签，焦点描边由外框画
           className={cx(
             tabText,
@@ -514,23 +533,25 @@ function Tab({
         </span>
       )}
       {onClose && (
-        <IconButton
-          icon={X}
-          label={`关闭“${label}”`}
-          tooltip={false}
-          size="sm"
-          // 用键盘的停在标签上按 Delete，不用再多停一次
-          tabIndex={-1}
-          onClick={onClose}
-          // 按在叉上不算拖标签，也不把正文里的焦点拿走
-          onPointerDown={(event) => event.stopPropagation()}
-          onMouseDown={(event) => event.preventDefault()}
+        <span
           className={cx(
-            "z-1 mr-2",
-            (unsaved || !selected) &&
-              "hidden group-hover/tab:inline-flex pointer-coarse:inline-flex",
+            "relative z-1 mr-2",
+            unsaved || !selected ? "hidden group-hover/tab:flex pointer-coarse:flex" : "flex",
           )}
-        />
+        >
+          <IconButton
+            icon={X}
+            label={`关闭“${label}”`}
+            tooltip={false}
+            size="sm"
+            // 用键盘的停在标签上按 Delete，不用再多停一次
+            tabIndex={-1}
+            onClick={onClose}
+            // 按在叉上不算拖标签，也不把正文里的焦点拿走
+            onPointerDown={(event) => event.stopPropagation()}
+            onMouseDown={(event) => event.preventDefault()}
+          />
+        </span>
       )}
     </div>
   );
