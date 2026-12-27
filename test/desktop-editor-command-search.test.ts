@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { matchesCommand, searchCommands } from "../registry/desktop/ui/parts/command-search.ts";
+import {
+  matchesCommand,
+  searchCommands,
+  sinkDisabled,
+} from "../registry/desktop/ui/parts/command-search.ts";
 
 const notes = { label: "会议记录", detail: "项目资料", keywords: "huiyijilu hyjl" };
 const plan = { label: "项目计划 Plan", keywords: "xiangmujihua xmjh" };
@@ -37,4 +41,26 @@ test("没写字、只有空格时都留着；一项都没有的组不要", () =>
   );
   assert.deepEqual(searchCommands(groups, "会议"), [{ label: "文件", items: [notes] }]);
   assert.deepEqual(searchCommands(groups, "没有的"), []);
+});
+
+test("做不了的排到最后，其余不动", () => {
+  const off = (label: string) => ({ label, disabled: true });
+  const on = (label: string) => ({ label });
+  const names = (groups: { label: string; items: { label: string }[] }[]) =>
+    groups.map(({ label, items }) => `${label}：${items.map((item) => item.label).join("")}`);
+  assert.deepEqual(
+    names(sinkDisabled([{ label: "命令", items: [off("甲"), on("乙"), off("丙"), on("丁")] }])),
+    ["命令：乙丁甲丙"],
+  );
+  // 整组都做不了的，后面还有能做的，也让一让
+  assert.deepEqual(
+    names(
+      sinkDisabled([
+        { label: "一", items: [off("甲")] },
+        { label: "二", items: [on("乙")] },
+        { label: "三", items: [on("丙")] },
+      ]),
+    ),
+    ["二：乙", "三：丙", "一：甲"],
+  );
 });

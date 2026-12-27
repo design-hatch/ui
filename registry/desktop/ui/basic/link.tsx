@@ -1,7 +1,10 @@
+"use client";
+
 import { ArrowUpRight } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, type RefObject, useImperativeHandle, useRef } from "react";
 import { cx, focusEdge } from "@/components/ui/lib";
 import { NavLink, type NavLinkProps } from "@/components/ui/nav-link";
+import { useLocked } from "@/components/ui/parts/use-locked";
 
 export type LinkProps = Omit<NavLinkProps, "className" | "style" | "children"> & {
   /**
@@ -25,12 +28,17 @@ export function Link({
   disabled = false,
   children,
   className,
+  ref,
   ...rest
 }: LinkProps) {
+  const own = useRef<HTMLElement>(null);
+  const locked = useLocked(own);
+  const off = disabled || locked;
+  useImperativeHandle(ref, () => own.current as HTMLAnchorElement, [off]);
   const look = cx(
     "cursor-default rounded-ui-xs font-medium",
     inline ? "wrap-anywhere" : "inline-flex max-w-full items-center gap-1 text-ui-sm",
-    disabled
+    off
       ? "text-ui-text-disabled"
       : cx(
           // 下划线紧贴在文字下面，图标下面也有
@@ -54,14 +62,19 @@ export function Link({
       )}
     </>
   );
-  if (disabled)
+  if (off)
     return (
-      <span role="link" aria-disabled className={look}>
+      <span ref={own} role="link" aria-disabled className={look}>
         {content}
       </span>
     );
   return (
-    <NavLink {...rest} external={external} className={look}>
+    <NavLink
+      {...rest}
+      ref={own as RefObject<HTMLAnchorElement | null>}
+      external={external}
+      className={look}
+    >
       {content}
     </NavLink>
   );

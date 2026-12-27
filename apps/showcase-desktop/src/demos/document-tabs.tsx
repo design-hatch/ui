@@ -55,6 +55,7 @@ export function DocumentTabsDemo() {
             { value: "a", label: "当前", icon: FileText },
             { value: "b", label: "没有选中", icon: FileText },
             { value: "c", label: "没保存", icon: FileText, unsaved: true },
+            { value: "f", label: "没保存，不能关", icon: FileText, unsaved: true, closable: false },
             { value: "d", label: "不能关", icon: FileText, closable: false },
             { value: "e", label: "没有图标" },
           ]}

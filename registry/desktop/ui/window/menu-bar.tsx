@@ -20,7 +20,7 @@ import { readKeys } from "@/components/ui/shortcut";
 export type MenuBarMenu = {
   /** 菜单名，访问键写在最后的括号里，例如“文件(F)”。同一条里不能重名 */
   label: string;
-  /** MenuItem、MenuDivider、MenuSub、MenuCheck，都从 dropdown-menu 引用。名称同样可以写访问键：新建窗口(W) */
+  /** MenuItem、MenuDivider、MenuSub、MenuCheck，都从 dropdown-menu 引用。名称同样可以写访问键：新建窗口(W)，带省略号的写成 打开(O)… */
   content: ReactNode;
   disabled?: boolean;
   /** 最窄多少，和下拉菜单一样 */
@@ -36,7 +36,8 @@ export type MenuBarProps = {
 /**
  * 菜单栏 MenuBar：放进应用的全部功能，方便查找和记快捷键。在标题栏里，或者标题栏下面单独一行，离内容 8。
  * 只有 Windows 有；macOS 的在屏幕顶部，由系统画，用外壳的接口设置，这里什么都不显示。
- * 按一下 Alt 停到第一个，再按一下回到原处；Alt 加字母直接打开；打开以后按字母执行
+ * 按一下 Alt 停到第一个，再按一下回到原处；停在上面时按字母、或者 Alt 加字母直接打开；
+ * 打开以后按字母执行，一直按着 Alt 也一样
  */
 export function MenuBar(props: MenuBarProps) {
   return usePlatform() === "windows" ? <WindowsMenuBar {...props} /> : null;
@@ -69,6 +70,9 @@ function WindowsMenuBar({ menus, className }: MenuBarProps) {
   /** 正在用 Alt 或鼠标进来，刚记过了 */
   const entering = useRef(false);
   const current = menus.find(({ label, disabled }) => label === open && !disabled)?.label ?? null;
+
+  // 开着的被禁用、被拿掉了：清掉，不然它回来时自己又弹开
+  if (open !== null && current === null) setOpen(null);
 
   const latest = useRef({ menus, current });
   useEffect(() => {
@@ -104,25 +108,48 @@ function WindowsMenuBar({ menus, className }: MenuBarProps) {
     if (current === null && !bar.current?.contains(document.activeElement)) setMarked(false);
   }, [current]);
 
-  /** 用 Alt 加字母打开、用 ← → 换过去的，和 Windows 自己的程序一样停到第一项。Base UI 先把焦点放到面板上，等它放好 */
+  /**
+   * 用 Alt 加字母打开、用 ← → 换过去的，和 Windows 自己的程序一样停到第一项。
+   * Base UI 先把焦点放到面板上；鼠标正好停在菜单会出现的地方时，带下级的一项还会把焦点抢过去。
+   * 所以多看一会儿，直到按了键、鼠标真的动了
+   */
   const byKey = useRef(false);
+  /** 上一次开着的是哪一个 */
+  const shown = useRef<string | null>(null);
   useEffect(() => {
+    const last = shown.current;
+    shown.current = current;
+    // 开着的菜单整个被拿掉，没有谁来放回焦点
+    if (current === null && last !== null && document.activeElement === document.body)
+      if (!latest.current.menus.some(({ label }) => label === last)) from.current?.focus();
     if (current === null || !byKey.current) return;
     byKey.current = false;
     const trigger = triggerId(latest.current.menus.findIndex(({ label }) => label === current));
     let left = 20;
     let frame = 0;
     const look = () => {
+      const panel = panelOf(trigger);
+      const first = panel?.querySelector<HTMLElement>(ITEM);
       const { activeElement } = document;
-      const isPanel =
-        activeElement?.role === "menu" && activeElement.getAttribute("aria-labelledby") === trigger;
-      if (isPanel) activeElement.querySelector<HTMLElement>(ITEM)?.focus();
-      else if (left-- > 0) frame = requestAnimationFrame(look);
+      if (first && activeElement !== first && panel?.contains(activeElement)) first.focus();
+      if (left-- > 0) frame = requestAnimationFrame(look);
     };
+    const stop = () => cancelAnimationFrame(frame);
+    const onMove = ({ movementX, movementY }: PointerEvent) => {
+      if (movementX !== 0 || movementY !== 0) stop();
+    };
+    const onKey = ({ repeat }: KeyboardEvent) => {
+      if (!repeat) stop();
+    };
+    window.addEventListener("pointermove", onMove, true);
+    window.addEventListener("keydown", onKey, true);
     look();
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      stop();
+      window.removeEventListener("pointermove", onMove, true);
+      window.removeEventListener("keydown", onKey, true);
+    };
     // 只看换了哪一个菜单
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current]);
 
   const actions = useRef({ remember, leave, triggerId });
@@ -141,8 +168,9 @@ function WindowsMenuBar({ menus, className }: MenuBarProps) {
         if (alone) setMarked(true);
         return;
       }
-      alone = false;
-      if (!altKey || defaultPrevented || document.querySelector(MODAL)) return;
+      // 停在菜单名上时不用再按 Alt
+      const ready = altKey || (latest.current.current === null && inBar(document.activeElement));
+      if (!ready || defaultPrevented || document.querySelector(MODAL)) return;
       const letter = pressedLetter(event);
       const hit =
         letter &&
@@ -151,6 +179,8 @@ function WindowsMenuBar({ menus, className }: MenuBarProps) {
         );
       if (!hit) return;
       event.preventDefault();
+      // 按住不放只算一次
+      if (event.repeat) return;
       actions.current.remember();
       setMarked(true);
       byKey.current = latest.current.current !== hit.label;
@@ -184,12 +214,18 @@ function WindowsMenuBar({ menus, className }: MenuBarProps) {
       alone = false;
       setMarked(false);
     };
+    /** 菜单里的按键不一定传到 window，在最外面看 */
+    const onAnyKey = ({ key }: KeyboardEvent) => {
+      if (key !== "Alt") alone = false;
+    };
+    window.addEventListener("keydown", onAnyKey, true);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("pointerdown", spoil, true);
     window.addEventListener("wheel", spoil, { capture: true, passive: true });
     window.addEventListener("blur", onBlur);
     return () => {
+      window.removeEventListener("keydown", onAnyKey, true);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("pointerdown", spoil, true);
@@ -226,7 +262,8 @@ function WindowsMenuBar({ menus, className }: MenuBarProps) {
         onKeyDownCapture={(event) => {
           if (current !== null && (event.key === "ArrowLeft" || event.key === "ArrowRight"))
             byKey.current = true;
-          pressItem(event);
+          const trigger = triggerId(menus.findIndex(({ label }) => label === current));
+          pressItem(event, current === null ? null : panelOf(trigger));
         }}
         className={cx("flex min-h-8 items-center px-2", className)}
       >
@@ -286,12 +323,16 @@ function WindowsMenuBar({ menus, className }: MenuBarProps) {
   );
 }
 
-/** 菜单开着时按字母：执行那一项，下级菜单里也一样 */
-function pressItem(event: ReactKeyboardEvent) {
-  if (event.altKey) return;
-  const letter = pressedLetter(event.nativeEvent);
+const panelOf = (trigger: string) =>
+  document.querySelector<HTMLElement>(`[role=menu][aria-labelledby="${trigger}"]`);
+
+/** 菜单开着时按字母：执行那一项，下级菜单里也一样。先在这个菜单里找，没有才轮到别的菜单 */
+function pressItem(event: ReactKeyboardEvent, panel: HTMLElement | null) {
+  // 按着 Alt 加字母不放，不能打开以后接着执行里面同一个字母的
+  const letter = event.repeat ? "" : pressedLetter(event.nativeEvent);
   const target = event.target as HTMLElement;
-  const menu = letter && target.closest("[role=menu]");
+  // 刚打开、焦点还没放进去的那一下，看打开的这一个
+  const menu = letter && (target.closest("[role=menu]") ?? panel);
   if (!menu) return;
   const items = [...menu.querySelectorAll<HTMLElement>(ITEM)];
   // 一项里除了名称还有快捷键、补充的字，名称在前面

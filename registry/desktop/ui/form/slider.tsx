@@ -4,7 +4,12 @@ import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { type Ref, useImperativeHandle, useRef } from "react";
 import { cx } from "@/components/ui/lib";
 import { Field, type FieldTexts } from "@/components/ui/parts/field";
-import { type SliderRange, sliderLeap, sliderSpots } from "@/components/ui/parts/slider-value";
+import {
+  canSlide,
+  type SliderRange,
+  sliderLeap,
+  sliderSpots,
+} from "@/components/ui/parts/slider-value";
 import { useFieldValue } from "@/components/ui/parts/use-field-value";
 
 export type { SliderRange } from "@/components/ui/parts/slider-value";
@@ -25,7 +30,7 @@ export type SliderProps<Value extends number | SliderRange> = Omit<
   /** 松开或按完键才触发，用来保存、重新查询 */
   onValueCommitted?: (value: Plain<Value>) => void;
   min?: number;
-  /** 不比 min 大时没有地方可拖，变成禁用的样子，例如音频还没读出来 */
+  /** 不比 min 大、是 NaN 或 Infinity 时没有地方可拖，停在 min、变成禁用的样子，例如音频还没读出时长、直播 */
   max?: number;
   /** 每一格多大，要大于 0 */
   step?: number;
@@ -71,7 +76,7 @@ export function Slider<Value extends number | SliderRange>({
   );
   const range = typeof value !== "number";
   const spots = sliderSpots(value, min, max);
-  const stuck = !(max > min);
+  const stuck = !canSlide(min, max);
   const disabled = off || stuck;
   useImperativeHandle(ref, () => input.current as HTMLInputElement, [disabled]);
   return (
