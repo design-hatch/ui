@@ -3,7 +3,7 @@
 import { ChevronRight } from "lucide-react";
 import { type ReactNode, useId, useRef } from "react";
 import { ActionTarget, stretched, type Target } from "@/components/ui/action-target";
-import { cx, type IconComponent } from "@/components/ui/lib";
+import { cx, type IconComponent, lockedText } from "@/components/ui/lib";
 
 /** 交给右边的控件，直接展开：读屏念这一行的标题和说明，这一行禁用时控件也禁用 */
 export type SettingControl = {
@@ -170,7 +170,8 @@ function RowName({
       className={cx(
         rowName,
         stretched,
-        "cursor-default after:inset-x-1 after:rounded-ui-md focus-visible:after:-outline-offset-2 in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:text-ui-text-disabled",
+        "cursor-default after:inset-x-1 after:rounded-ui-md focus-visible:after:-outline-offset-2",
+        lockedText,
       )}
     >
       {children}

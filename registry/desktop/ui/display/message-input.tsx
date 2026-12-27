@@ -22,6 +22,7 @@ import {
   isComposing,
   layer,
   layerHover,
+  lockedFill,
   thinScroll,
 } from "@/components/ui/lib";
 import { focusFieldInput } from "@/components/ui/parts/field-box";
@@ -195,7 +196,8 @@ export function MessageInput({
         disabled
           ? "bg-ui-bg-disabled"
           : cx(
-              "cursor-text bg-ui-bg-surface shadow-ui-sm in-[fieldset:disabled]:bg-ui-bg-disabled in-[fieldset:disabled]:shadow-none",
+              "cursor-text bg-ui-bg-surface shadow-ui-sm",
+              lockedFill,
               "has-[textarea:focus]:outline-2 has-[textarea:focus]:-outline-offset-2 has-[textarea:focus]:outline-ui-border-focus",
             ),
         className,

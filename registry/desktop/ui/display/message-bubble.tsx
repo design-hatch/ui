@@ -292,6 +292,7 @@ function Picture({ src, alt, onOpen }: MessageImage & { onOpen?: () => void }) {
       tabIndex={-1}
       className={cx(
         "relative aspect-[5/3] w-50 max-w-[60cqi] rounded-ui-lg bg-ui-bg-sunken",
+        failed && "forced-colors:border",
         focusOuter,
       )}
     >
@@ -310,7 +311,7 @@ function Picture({ src, alt, onOpen }: MessageImage & { onOpen?: () => void }) {
               setTries(tries + 1);
             }}
             className={cx(
-              "cursor-default rounded-ui-sm text-ui-brand-text hover:underline",
+              "cursor-default rounded-ui-sm font-medium text-ui-brand-text hover:underline",
               focusOuter,
             )}
           >
