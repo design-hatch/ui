@@ -1,7 +1,7 @@
 "use client";
 
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
-import { type KeyboardEvent, type ReactElement, type ReactNode, useState } from "react";
+import { type KeyboardEvent, memo, type ReactElement, type ReactNode, useState } from "react";
 import { MenuPanel, type MenuWidth } from "@/components/ui/parts/menu-panel";
 import { useCloseOnBlur } from "@/components/ui/platform";
 
@@ -37,6 +37,16 @@ function openFromKeyboard(event: KeyboardEvent) {
 }
 
 /**
+ * 放在面板里面，打开时才算。收起的那一下不再重画：点了“删除”，选中的没了，
+ * 不拦的话菜单会先变成别的几项再消失
+ */
+const Content = memo(
+  ({ menu }: Pick<ContextMenuProps, "menu"> & { open: boolean }) =>
+    typeof menu === "function" ? menu() : menu,
+  (_, { open }) => !open,
+);
+
+/**
  * 右键菜单 ContextMenu：只放和当前内容有关的操作，常用的在上面，删除放最后并单独一组。
  * 不能用的置灰但不隐藏，位置才不会变。右键能做的，别处也要能做：触控板和键盘的人不一定用它
  */
@@ -57,7 +67,7 @@ export function ContextMenu({
     <BaseContextMenu.Root open={open} onOpenChange={(next) => change(next)} disabled={disabled}>
       <BaseContextMenu.Trigger render={children} onKeyDown={openFromKeyboard} />
       <MenuPanel atPointer width={width}>
-        {typeof menu === "function" ? menu() : menu}
+        <Content menu={menu} open={open} />
       </MenuPanel>
     </BaseContextMenu.Root>
   );

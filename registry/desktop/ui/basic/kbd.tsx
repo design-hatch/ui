@@ -63,7 +63,13 @@ export function Kbd({ shortcut, type = "chip", tone = "default", className }: Kb
       </kbd>
     );
   return (
-    <kbd className={cx("inline-flex shrink-0 items-center gap-1 font-ui-sans", className)}>
+    <kbd
+      className={cx(
+        "inline-flex shrink-0 items-center font-ui-sans",
+        tone === "inverse" ? "gap-0.5" : "gap-1",
+        className,
+      )}
+    >
       {keys.map((key) => (
         <KeyCap key={key} tone={tone}>
           {key}

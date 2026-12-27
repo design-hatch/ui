@@ -83,7 +83,7 @@ export function MenuItem({
     <Menu.Item
       {...(Icon && lead)}
       disabled={disabled}
-      onClick={onSelect}
+      onClick={() => onSelect?.()}
       render={render}
       aria-keyshortcuts={ariaShortcut(shortcut, usePlatform())}
       className={cx(

@@ -8,6 +8,9 @@ const EDITABLE = "input, textarea, select, [contenteditable]:not([contenteditabl
 /** 开着的对话框、命令面板，见 parts/floating.ts 的 modalMark */
 const MODAL = "[data-modal][data-open]";
 
+/** 输入框自己管的：全选、复制、撤销这些。对话框开着时也留给它 */
+const EDITING = /^mod\+(shift\+)?[acvxyz]$/;
+
 /** 没有修饰键、又会打出字或挪动光标的键：正在输入文字时不算快捷键。F2 这类照样算 */
 const isTyping = (text: string) =>
   !/(^|\+)(mod|ctrl|alt)\+/.test(text) && !/^(shift\+)?f\d/.test(text);
@@ -43,11 +46,17 @@ export function useShortcuts(
       // 浏览器自动填充时发的按键没有 key；拼音选字的按键归输入法
       if (!event.key || event.isComposing || event.defaultPrevented) return;
       const typing = (event.target as Element).closest?.(EDITABLE);
+      let text: string | undefined;
       const hit = latest.current.find(({ shortcut, disabled }) => {
-        const text = disabled ? undefined : shortcutOn(shortcut, platform)?.toLowerCase();
+        text = disabled ? undefined : shortcutOn(shortcut, platform)?.toLowerCase();
         return text && matchesShortcut(event, text, platform) && !(typing && isTyping(text));
       });
-      if (!hit || (!inDialog && document.querySelector(MODAL))) return;
+      if (!hit) return;
+      if (!inDialog && document.querySelector(MODAL)) {
+        // 不执行，也不漏给外壳：没人拦的 ⌘W 会把整个窗口关掉
+        if (!typing || !EDITING.test(text ?? "")) event.preventDefault();
+        return;
+      }
       event.preventDefault();
       // 按住不放只算一次
       if (!event.repeat) hit.run();

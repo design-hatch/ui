@@ -57,7 +57,7 @@ export function Tooltip({
             )}
           >
             {label}
-            {keys && <Kbd shortcut={keys} tone="inverse" className="gap-0.5" />}
+            {keys && <Kbd shortcut={keys} tone="inverse" />}
             <BaseTooltip.Arrow className="text-ui-bg-inverse data-[side=bottom]:-top-[5px] data-[side=left]:-right-[7.5px] data-[side=left]:rotate-90 data-[side=right]:-left-[7.5px] data-[side=right]:-rotate-90 data-[side=top]:-bottom-[5px] data-[side=top]:rotate-180 forced-colors:hidden">
               <svg aria-hidden width={10} height={5} viewBox="0 0 10 5" className="block">
                 <path d="M0 5 5 0l5 5z" fill="currentColor" />

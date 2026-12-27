@@ -10,7 +10,7 @@ export type PointerDrag<Item> = {
   onMove: (item: Item, at: Point, from: Point) => void;
   /** 松手放下。最后一次 onMove 可能还没画出来，放在哪里照这里的位置算 */
   onDrop: (item: Item, at: Point, from: Point) => void;
-  /** 按了 Esc，或者被系统打断：放回原处 */
+  /** 按了 Esc、被系统打断，或者拖着的时候组件没了：放回原处 */
   onCancel: (item: Item) => void;
   /** 拖到谁的边上，谁就跟着滚 */
   scrollers?: (at: Point) => readonly (Element | null | undefined)[];
@@ -73,13 +73,13 @@ export function usePointerDrag<Item>(handlers: PointerDrag<Item>) {
       cancelAnimationFrame(frame);
       stop.current = undefined;
     };
-    stop.current = finish;
     // 松手以后的那一下点击马上就来，等它过去再算完
     const release = () => setTimeout(() => (dragged.current = false));
     const cancel = () => {
       finish();
       if (active) latest.current.onCancel(item);
     };
+    stop.current = cancel;
     /** 松手没收到：下一次点击不是这次拖动带来的，要照常算 */
     const lost = () => {
       cancel();

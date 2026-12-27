@@ -3,8 +3,8 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 
 const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex]";
-/** 菜单、下拉这类一闪就没的，见 parts/floating.ts 的 floatingMark */
-const FLOATING = "[data-floating]";
+/** 只是路过的：菜单、下拉这类一闪就没的（见 parts/floating.ts 的 floatingMark），和菜单栏 */
+const PASSING = "[data-floating], [role=menubar]";
 
 const isFree = (element: HTMLElement) => element.isConnected && !element.matches(":disabled");
 const canStop = (element: HTMLElement) =>
@@ -24,7 +24,7 @@ export function useDialogFocus(
   const last = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const onFocusIn = ({ target }: FocusEvent) => {
-      if (!(target instanceof HTMLElement) || target.closest(FLOATING)) return;
+      if (!(target instanceof HTMLElement) || target.closest(PASSING)) return;
       if (!popup.current?.contains(target)) last.current = target;
     };
     document.addEventListener("focusin", onFocusIn);
@@ -40,11 +40,11 @@ export function useDialogFocus(
   useLayoutEffect(() => {
     if (!open) return;
     const { activeElement: active, body } = document;
-    const here = active instanceof HTMLElement && active !== body && !active.closest(FLOATING);
+    const here = active instanceof HTMLElement && active !== body && !active.closest(PASSING);
     const origin = here ? active : last.current;
     from.current = origin;
     const all = [...document.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-      (element) => element !== origin && !element.closest(FLOATING),
+      (element) => element !== origin && !element.closest(PASSING),
     );
     const isAfter = (element: HTMLElement) =>
       origin && origin.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING;

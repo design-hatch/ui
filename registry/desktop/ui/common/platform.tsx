@@ -14,7 +14,27 @@ export type Platform = "mac" | "windows";
 
 const PlatformContext = createContext<Platform | null>(null);
 
-/** 指定按哪个平台的习惯：按键的写法、按钮的先后。不包时看当前系统 */
+/** 要能连着换行的地方 */
+const MULTILINE = "textarea, [contenteditable]:not([contenteditable=false])";
+
+/** 按住回车只算第一下。不拦的话按钮会一直触发，刚打开的菜单会马上执行第一项 */
+function useEnterOnce() {
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Enter" || !event.repeat || event.isComposing) return;
+      if ((event.target as Element).closest?.(MULTILINE)) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, []);
+}
+
+/**
+ * 指定按哪个平台的习惯：按键的写法、按钮的先后。不包时看当前系统。
+ * WindowFrame 里已经包了一层
+ */
 export function PlatformProvider({
   platform,
   children,
@@ -22,6 +42,7 @@ export function PlatformProvider({
   platform: Platform;
   children: ReactNode;
 }) {
+  useEnterOnce();
   return <PlatformContext value={platform}>{children}</PlatformContext>;
 }
 
