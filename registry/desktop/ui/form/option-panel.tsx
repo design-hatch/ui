@@ -47,11 +47,7 @@ export const flatOptions = <Value extends string>(entries: readonly OptionEntry<
  */
 export function OptionPanel({ className, ...rest }: Omit<ComponentProps<"div">, "style">) {
   return (
-    <div
-      {...floatingMark}
-      {...rest}
-      className={cx(floatingBox, "flex flex-col p-1", className)}
-    />
+    <div {...floatingMark} {...rest} className={cx(floatingBox, "flex flex-col p-1", className)} />
   );
 }
 
