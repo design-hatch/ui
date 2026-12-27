@@ -23,6 +23,7 @@ import {
   nextTab,
   type TabBox,
 } from "@/components/ui/parts/tab-order";
+import { useCut } from "@/components/ui/parts/use-cut";
 import { useKeepInView } from "@/components/ui/parts/use-keep-in-view";
 import { type Point, usePointerDrag } from "@/components/ui/parts/use-pointer-drag";
 import { usePlatform, usePopupContainer } from "@/components/ui/platform";
@@ -402,27 +403,6 @@ function useArrows(bar: { current: HTMLElement | null }, count: number) {
     scroller?.scrollBy({ left: by * scroller.clientWidth * 0.8 });
   };
   return { ...state, back: go(-1), forward: go(1) };
-}
-
-/**
- * 名称放不放得下，放不下才要提示。平时就量好：等鼠标停上去再量，提示已经错过了。
- * less 是停上去以后还要让出多宽
- */
-function useCut(text: { current: HTMLElement | null }, label: string, less: number) {
-  const [cut, setCut] = useState(false);
-  useEffect(() => {
-    const element = text.current;
-    if (!element) return;
-    const range = document.createRange();
-    range.selectNodeContents(element);
-    const look = () =>
-      setCut(range.getBoundingClientRect().width > element.getBoundingClientRect().width - less);
-    look();
-    const observer = new ResizeObserver(look);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [text, label, less]);
-  return cut;
 }
 
 /** 一个标签的外框：宽 184，放不下时一起变窄 */
