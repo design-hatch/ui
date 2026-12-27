@@ -166,7 +166,15 @@ export function useCollection({
 
   /** 键盘移过去的，画出来以后把焦点放上去 */
   const goal = useRef<string | null>(null);
+  /** 焦点在某一行上。那一行被删掉时不会有离开的事件，所以自己记着 */
+  const held = useRef(false);
   useLayoutEffect(() => {
+    if (held.current && document.activeElement === document.body) {
+      goal.current ??= focus;
+      // 一行都没有了，就停到表头上
+      if (focus === null)
+        root.current?.querySelector<HTMLElement>("[data-head][tabindex='0']")?.focus();
+    }
     if (goal.current === null) return;
     const row = root.current?.querySelector<HTMLElement>(
       `[data-key="${CSS.escape(goal.current)}"]`,
@@ -257,7 +265,13 @@ export function useCollection({
       const key = (event.target as Element).closest<HTMLElement>("[data-key]")?.dataset["key"];
       if (key !== undefined) update(contextPress(now, key, order));
     },
+    onBlur: (event) => {
+      // 切到别的应用、这一行被删掉，都不算离开
+      if (event.relatedTarget || (document.hasFocus() && event.target.isConnected))
+        held.current = false;
+    },
     onFocus: (event) => {
+      held.current = "key" in (event.target as HTMLElement).dataset;
       const key = (event.target as HTMLElement).dataset["key"];
       if (key !== undefined && key !== now.focus && canSelect(order, key))
         setState({ order, now: { ...now, focus: key } });

@@ -224,7 +224,7 @@ export function Table<Row>({
       className={cx("relative flex min-w-0 flex-col", className)}
     >
       <span role="status" className="sr-only">
-        {spoken}
+        {loading ? "正在加载" : spoken}
       </span>
       <ScrollArea
         className="min-h-0 flex-1"
@@ -297,6 +297,8 @@ export function Table<Row>({
                     // layer 里的 relative 和这里的 absolute 冲突，以这里的为准
                     "absolute!",
                     focusInner,
+                    // 高对比度下看不出底色，给选中的行描边
+                    "forced-colors:data-picked:not-focus-visible:outline forced-colors:data-picked:-outline-offset-1",
                     picked ? contentSelected : !item.disabled && "hover:after:bg-ui-bg-hover",
                     cut.has(item.key) && "opacity-50",
                     item.disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
@@ -339,7 +341,7 @@ export function Table<Row>({
                       className={cx(
                         "flex items-center justify-end px-3 opacity-0 group-hover/row:opacity-100 group-focus-visible/row:opacity-100 has-focus-visible:opacity-100 has-data-popup-open:opacity-100",
                         // 其他行的按钮不占 Tab。晚一点才藏，菜单收起时焦点还回得来
-                        "invisible transition-[visibility] duration-ui-slow group-focus-within/row:visible group-hover/row:visible has-data-popup-open:visible",
+                        "invisible transition-[visibility] duration-ui-fast group-focus-within/row:visible group-hover/row:visible has-data-popup-open:visible",
                       )}
                     >
                       {actions(data)}
@@ -392,7 +394,13 @@ export function Table<Row>({
                       <SkeletonBlock
                         className={cx(
                           "h-3 rounded-ui-sm",
-                          width < 128 ? "w-14" : width < 144 ? "w-18" : "w-22",
+                          width < 112
+                            ? "w-12"
+                            : width < 128
+                              ? "w-14"
+                              : width < 144
+                                ? "w-18"
+                                : "w-22",
                         )}
                       />
                     )}
@@ -436,7 +444,7 @@ export const NameCell = ({ icon: Icon, children }: { icon?: IconComponent; child
     {Icon && (
       <Icon
         size={16}
-        className="shrink-0 text-ui-text-secondary not-in-data-window-inactive:in-data-picked:text-ui-brand-text"
+        className="shrink-0 text-ui-text-secondary not-in-data-window-inactive:in-data-picked:text-ui-brand-text in-[[role=row][aria-disabled]]:text-ui-text-disabled"
       />
     )}
     <span title={children} className="truncate font-medium">
