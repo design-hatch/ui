@@ -20,6 +20,7 @@ import { columnWidths, dragColumns, stretchOf } from "@/components/ui/parts/tabl
 import { type Resize, TableHeader } from "@/components/ui/parts/table-header";
 import { ScrollArea } from "@/components/ui/scroll-bar";
 import { SkeletonBlock } from "@/components/ui/skeleton";
+import { Tooltip } from "@/components/ui/tooltip";
 
 export type TableColumn<Row> = {
   key: string;
@@ -52,8 +53,11 @@ export type TableProps<Row> = Omit<CollectionProps, "selected"> & {
   rowKey: (row: Row) => string;
   /** 这一行叫什么：打字跳转、改名、读屏都用它 */
   rowLabel: (row: Row) => string;
-  /** 不能选、不能打开的行 */
-  rowDisabled?: (row: Row) => boolean;
+  /**
+   * 不能选、不能打开的行，例如离线时还没下载的。返回原因，停上去时用文字提示写出来；
+   * 只返回 true 就没有提示。全选、连选都会跳过它，也没有行内操作和右键菜单
+   */
+  rowDisabled?: (row: Row) => boolean | string;
   sort?: TableSort;
   /** 点表头，升序、降序来回换。排序由页面做，做完把新的 rows 传进来 */
   onSortChange?: (sort: TableSort) => void;
@@ -145,7 +149,7 @@ export function Table<Row>({
       (loading ? [] : rows).map((row) => ({
         key: rowKey(row),
         label: rowLabel(row),
-        disabled: rowDisabled?.(row) ?? false,
+        disabled: Boolean(rowDisabled?.(row)),
       })),
     [loading, rows, rowKey, rowLabel, rowDisabled],
   );
@@ -310,8 +314,9 @@ export function Table<Row>({
               const data = rows[index];
               const item = items[index];
               if (data === undefined || !item) return null;
-              const picked = selected.has(item.key);
-              return (
+              const picked = selected.has(item.key) && !item.disabled;
+              const reason = item.disabled ? rowDisabled?.(data) : undefined;
+              const line = (
                 <div
                   key={item.key}
                   role="row"
@@ -347,16 +352,31 @@ export function Table<Row>({
                         className={cx(
                           "flex min-w-0 items-center gap-2 overflow-hidden px-3",
                           column.align === "right" && "justify-end",
+                          // 文字已经换成禁用色，标签、头像这些有颜色的再变淡
+                          item.disabled && "*:not-data-plain:opacity-50",
                           column.numeric &&
                             cx("font-ui-number", !item.disabled && "text-ui-text-secondary"),
                         )}
                       >
                         {blank ? (
-                          <span className="text-ui-text-tertiary">—</span>
+                          <span
+                            data-plain
+                            className={item.disabled ? undefined : "text-ui-text-tertiary"}
+                          >
+                            —
+                          </span>
                         ) : typeof content === "string" || typeof content === "number" ? (
-                          <span className="truncate">{content}</span>
+                          <span data-plain className="truncate">
+                            {content}
+                          </span>
                         ) : (
                           content
+                        )}
+                        {/* 键盘停不到这一行，原因写给读屏 */}
+                        {column.key === stretch && typeof reason === "string" && (
+                          <span data-plain className="sr-only">
+                            {reason}
+                          </span>
                         )}
                       </span>
                     );
@@ -371,10 +391,17 @@ export function Table<Row>({
                         "invisible transition-[visibility] duration-ui-fast group-focus-within/row:visible group-hover/row:visible has-data-popup-open:visible",
                       )}
                     >
-                      {actions(data)}
+                      {!item.disabled && actions(data)}
                     </span>
                   )}
                 </div>
+              );
+              return typeof reason === "string" ? (
+                <Tooltip key={item.key} label={reason}>
+                  {line}
+                </Tooltip>
+              ) : (
+                line
               );
             })}
           </div>
@@ -470,11 +497,12 @@ export const NameCell = ({ icon: Icon, children }: { icon?: IconComponent; child
   <>
     {Icon && (
       <Icon
+        data-plain
         size={16}
         className="shrink-0 text-ui-text-secondary not-in-data-window-inactive:in-data-picked:text-ui-brand-text in-[[role=row][aria-disabled]]:text-ui-text-disabled"
       />
     )}
-    <span title={children} className="truncate font-medium">
+    <span data-plain title={children} className="truncate font-medium">
       {children}
     </span>
   </>
@@ -484,6 +512,8 @@ export const NameCell = ({ icon: Icon, children }: { icon?: IconComponent; child
 export const PersonCell = ({ name, src }: { name: string; src?: string }) => (
   <>
     <Avatar size="sm" name={name} src={src} />
-    <span className="truncate">{name}</span>
+    <span data-plain className="truncate">
+      {name}
+    </span>
   </>
 );

@@ -1,5 +1,6 @@
 import { Copy, Ellipsis, FileText, FolderOpen, Image, Sheet, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { ContextMenu } from "@/components/ui/context-menu";
 import { DropdownMenu, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
@@ -93,7 +94,15 @@ const tableActions = ({ name }: InboxFile) => (
   </DropdownMenu>
 );
 
-function TableLive({ all, dense = false }: { all: readonly InboxFile[]; dense?: boolean }) {
+function TableLive({
+  all,
+  dense = false,
+  rowDisabled,
+}: {
+  all: readonly InboxFile[];
+  dense?: boolean;
+  rowDisabled?: (row: InboxFile) => boolean | string;
+}) {
   const [sort, setSort] = useState<TableSort>({ key: "time", direction: "desc" });
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(["notes"]));
   const [last, setLast] = useState("");
@@ -115,6 +124,7 @@ function TableLive({ all, dense = false }: { all: readonly InboxFile[]; dense?: 
             rows={rows}
             rowKey={tableKey}
             rowLabel={tableLabel}
+            rowDisabled={rowDisabled}
             sort={sort}
             onSortChange={setSort}
             selected={selected}
@@ -132,6 +142,21 @@ function TableLive({ all, dense = false }: { all: readonly InboxFile[]; dense?: 
       <p className="mt-2 text-ui-xs text-ui-text-secondary">
         选中 {selected.size} 个{last && `，${last}`}
       </p>
+    </div>
+  );
+}
+
+const tableMissing = ({ id }: InboxFile) =>
+  (id === "notes" || id === "cover") && "还没下载，联网后才能打开";
+
+function TableOffline() {
+  const [offline, setOffline] = useState(true);
+  return (
+    <div className="w-full">
+      <Button variant="secondary" className="mb-2" onClick={() => setOffline(!offline)}>
+        {offline ? "联网" : "断网"}
+      </Button>
+      <TableLive all={inboxFiles} rowDisabled={offline ? tableMissing : undefined} />
     </div>
   );
 }
@@ -177,14 +202,12 @@ export function TableDemo() {
           />
         </div>
       </Row>
-      <Row label="有不能选的行">
+      <Row label="离线，有没下载的">
+        <TableOffline />
+      </Row>
+      <Row label="已剪切">
         <div className={tableCard}>
-          <Table
-            {...shared}
-            rows={inboxFiles.slice(0, 3)}
-            rowDisabled={({ id }) => id === "notes"}
-            cut={new Set(["budget"])}
-          />
+          <Table {...shared} rows={inboxFiles.slice(0, 3)} cut={new Set(["budget"])} />
         </div>
       </Row>
       <Row label="5000 行，行高 36">

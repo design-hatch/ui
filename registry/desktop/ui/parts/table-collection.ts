@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  type HTMLAttributes,
+  type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
@@ -169,7 +169,11 @@ export function useCollection({
   /** 焦点在某一行上。那一行被删掉时不会有离开的事件，所以自己记着 */
   const held = useRef(false);
   useLayoutEffect(() => {
-    if (held.current && document.activeElement === document.body) {
+    const now = document.activeElement;
+    const lost =
+      now === document.body ||
+      (root.current?.contains(now) && now?.matches("[data-key][aria-disabled]"));
+    if (held.current && lost) {
       goal.current ??= focus;
       // 一行都没有了，就停到表头上
       if (focus === null)
@@ -183,6 +187,12 @@ export function useCollection({
     goal.current = null;
     row.focus({ preventScroll: true });
   });
+
+  // 选中以后才变成不能选的，例如断网了，从选中里去掉
+  useLayoutEffect(() => {
+    const kept = [...selected].filter((key) => !order.disabled.has(key));
+    if (kept.length < selected.size) onSelectedChange?.(new Set(kept));
+  }, [order, selected, onSelectedChange]);
 
   const update = (next: Selection) => {
     if (next === now) return;
@@ -226,7 +236,7 @@ export function useCollection({
     else update(press(now, key, heldOf(event), order));
   };
 
-  const handlers: HTMLAttributes<HTMLElement> = {
+  const handlers = {
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
       waiting.current = null;
       const key = rowOf(event)?.dataset["key"];
@@ -240,9 +250,11 @@ export function useCollection({
       else select(event, key);
     },
     // 点空白处：取消选中，焦点留在行上。滚动条在 scroller 外面，点它不算
-    onMouseDown: (event) => {
+    onMouseDown: (event: MouseEvent<HTMLElement>) => {
       const target = event.target as Element;
       if (!scroller.current?.contains(target)) return;
+      // 点不能选的行什么都不做，焦点也不动
+      if (target.closest("[data-key][aria-disabled]")) return event.preventDefault();
       if (target.closest("[data-key], [data-collection-off]")) return;
       event.preventDefault();
       if (event.button !== 0) return;
@@ -250,27 +262,31 @@ export function useCollection({
       setState({ order, now: { ...now } });
       if (onSelectedChange) update(clear(now));
     },
-    onClick: (event) => {
+    onClick: (event: MouseEvent<HTMLElement>) => {
       const key = rowOf(event)?.dataset["key"];
       if (key !== undefined && waiting.current === key) select(event, key);
       waiting.current = null;
     },
-    onDoubleClick: (event) => {
+    onDoubleClick: (event: MouseEvent<HTMLElement>) => {
       const key = rowOf(event)?.dataset["key"];
       if (key === undefined || !canSelect(order, key)) return;
       if (!(event.target as Element).closest("[data-toggle]")) onOpen?.(key);
     },
-    onContextMenu: (event) => {
+    onContextMenu: (event: MouseEvent<HTMLElement> & { preventBaseUIHandler?: () => void }) => {
       if (!event.currentTarget.contains(event.target as Node)) return;
       const key = (event.target as Element).closest<HTMLElement>("[data-key]")?.dataset["key"];
-      if (key !== undefined) update(contextPress(now, key, order));
+      if (key === undefined) return;
+      if (canSelect(order, key)) return update(contextPress(now, key, order));
+      // 不能选的行没有菜单，不然弹出来的是别的选中项的
+      event.preventDefault();
+      event.preventBaseUIHandler?.();
     },
-    onBlur: (event) => {
+    onBlur: (event: FocusEvent<HTMLElement>) => {
       // 切到别的应用、这一行被删掉，都不算离开
       if (event.relatedTarget || (document.hasFocus() && event.target.isConnected))
         held.current = false;
     },
-    onFocus: (event) => {
+    onFocus: (event: FocusEvent<HTMLElement>) => {
       held.current = "key" in (event.target as HTMLElement).dataset;
       const key = (event.target as HTMLElement).dataset["key"];
       if (key !== undefined && key !== now.focus && canSelect(order, key))
