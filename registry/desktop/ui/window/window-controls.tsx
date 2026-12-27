@@ -1,6 +1,7 @@
 "use client";
 
 import { Copy, Maximize2, Minus, Square, X } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { cx, focusInner, focusOuter, layer, noDrag } from "@/components/ui/lib";
 import { useWindowState, type WindowActions } from "@/components/ui/parts/window-state";
 import { usePlatform } from "@/components/ui/platform";
@@ -18,16 +19,22 @@ export type WindowControlsProps = WindowActions & {
  * TitleBar 和 Sidebar 里已经有了，一般不用单独放。颜色照系统画的写死，不跟主题走
  */
 export function WindowControls({ className, ...own }: WindowControlsProps) {
-  const { maximized, fullScreen, resizable, native, onClose, onMinimize, onMaximizedChange } = {
-    ...useWindowState(),
-    ...own,
-  };
+  const {
+    maximized,
+    fullScreen,
+    resizable,
+    native,
+    onClose,
+    onMinimize,
+    onMaximizedChange,
+    onControlsMove,
+  } = { ...useWindowState(), ...own };
   const resize = () => onMaximizedChange?.(!maximized);
 
   if (usePlatform() === "mac") {
     // 全屏时系统把圆钮藏起来，留的位置也一起收掉
     if (fullScreen) return null;
-    if (native) return <div className={cx("w-15 shrink-0", className)} />;
+    if (native) return <SystemLights onMove={onControlsMove} className={className} />;
     const lights = [
       { key: "close", label: "关闭窗口", icon: X, color: "bg-[#ff5f57]", run: onClose },
       { key: "minimize", label: "最小化", icon: Minus, color: "bg-[#febc2e]", run: onMinimize },
@@ -123,4 +130,38 @@ export function WindowControls({ className, ...own }: WindowControlsProps) {
       ))}
     </div>
   );
+}
+
+/** 系统画圆钮的地方，只留空位。圆钮直径 14，上下居中 */
+function SystemLights({
+  onMove,
+  className,
+}: {
+  onMove: WindowActions["onControlsMove"];
+  className?: string;
+}) {
+  const spot = useRef<HTMLDivElement>(null);
+  const last = useRef<string>(undefined);
+  const latest = useRef(onMove);
+  useEffect(() => {
+    latest.current = onMove;
+  });
+  // 侧边栏是慢慢收窄的，一直看到它停下来
+  useLayoutEffect(() => {
+    let left = 20;
+    let frame = 0;
+    const look = () => {
+      const { x, y, height } = (spot.current as HTMLElement).getBoundingClientRect();
+      const at = { x: Math.round(x), y: Math.round(y + height / 2 - 7) };
+      if (last.current !== `${at.x} ${at.y}`) {
+        last.current = `${at.x} ${at.y}`;
+        left = 20;
+        latest.current?.(at);
+      }
+      if (left-- > 0) frame = requestAnimationFrame(look);
+    };
+    look();
+    return () => cancelAnimationFrame(frame);
+  });
+  return <div ref={spot} className={cx("w-15 shrink-0", className)} />;
 }

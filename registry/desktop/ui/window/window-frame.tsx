@@ -115,6 +115,7 @@ export function WindowFrame({
   onClose,
   onMinimize,
   onMaximizedChange,
+  onControlsMove,
   className,
   ref,
   children,
@@ -136,8 +137,19 @@ export function WindowFrame({
       onClose,
       onMinimize,
       onMaximizedChange,
+      onControlsMove,
     }),
-    [maximized, fullScreen, resizable, native, separate, onClose, onMinimize, onMaximizedChange],
+    [
+      maximized,
+      fullScreen,
+      resizable,
+      native,
+      separate,
+      onClose,
+      onMinimize,
+      onMaximizedChange,
+      onControlsMove,
+    ],
   );
   const bare = native || maximized || fullScreen;
   const menu = !mac && menuBar;

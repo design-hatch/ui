@@ -10,6 +10,11 @@ export type WindowActions = {
   onMinimize?: () => void;
   /** 最大化和还原。macOS 的绿色圆钮、双击标题栏的空白处也走这里 */
   onMaximizedChange?: (maximized: boolean) => void;
+  /**
+   * 写了 native 时，系统的圆钮在 macOS 上该放在哪，是左上角的位置。侧边栏收窄、关掉时会换地方，
+   * 每次都告诉外壳，Electron 用 setWindowButtonPosition
+   */
+  onControlsMove?: (at: { x: number; y: number }) => void;
 };
 
 export type WindowState = WindowActions & {
