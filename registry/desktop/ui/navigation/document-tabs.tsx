@@ -160,8 +160,9 @@ export function DocumentTabs({
   const close = (own: string) => {
     const index = values.indexOf(own);
     if (!onClose || items[index]?.closable === false || index < 0) return;
-    // 点叉时焦点本来就不在标签上，不用管
-    if (tabs()[index] === document.activeElement) closing.current = { value: own, index };
+    // 焦点不在这个标签上的不用管。读屏点叉时，焦点会先停到叉上
+    if (tabs()[index]?.closest("[data-item]")?.contains(document.activeElement))
+      closing.current = { value: own, index };
     onClose(own, nextTab(values, value, own));
   };
   const canClose = (item: DocumentTab | undefined) =>
