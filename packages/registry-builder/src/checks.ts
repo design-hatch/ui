@@ -89,3 +89,192 @@ export function importedParts(files: ReadonlyMap<string, string>): string[] {
     [...content.matchAll(/"@\/components\/ui\/(parts\/[^"]+)"/g)].map(([, id]) => `${path}: ${id}`),
   );
 }
+
+// 下面几条查源码里容易出错、又看不出来的写法，每处写成“文件:行 是什么”。
+
+/** 字符串，或者括号和 >。找配对的括号时整段跳过字符串 */
+const PARTS = /"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`|[()[\]{}>]/g;
+
+/** 从 start 读到外层的第一个 end，里面成对的括号和字符串整个跳过 */
+function readTo(source: string, start: number, end: ")" | "}" | ">"): string {
+  let depth = 0;
+  for (const { 0: part, index } of source.slice(start).matchAll(PARTS)) {
+    if (depth === 0 && part === end) return source.slice(start, start + index);
+    if ("([{".includes(part)) depth++;
+    else if (")]}".includes(part)) depth--;
+  }
+  return source.slice(start);
+}
+
+/** 在每个文件里找一种写法。find 收到的源码去掉了注释，行数不变 */
+function findIn(
+  items: RegistryItem[],
+  find: (source: string) => Iterable<{ index: number; what: string }>,
+): string[] {
+  return items
+    .filter((item) => item.type === "registry:ui")
+    .flatMap((item) => item.files)
+    .flatMap(({ path, content }) => {
+      const source = content.replace(
+        /"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`|\/\*[\s\S]*?\*\/|\/\/.*/g,
+        (part) => (part.startsWith("/") ? part.replace(/[^\n]/g, " ") : part),
+      );
+      const line = (index: number) => source.slice(0, index).split("\n").length;
+      return [...find(source)].map(({ index, what }) => `${path}:${line(index)} ${what}`);
+    });
+}
+
+/** 一处类名：className 的值、单独写的 cx(…)，或者存成常量的一串 */
+function* classLists(source: string) {
+  let end = 0;
+  for (const { 0: opening, index } of source.matchAll(/\bclassName=\{|\bcx\(|"[^"\n]*"|`[^`]*`/g)) {
+    // className={cx("…")} 里面的已经算在外面那处
+    if (index < end) continue;
+    const isWhole = !/[{(]$/.test(opening);
+    end = index + opening.length;
+    const text = isWhole ? opening : readTo(source, end, opening.endsWith("{") ? "}" : ")");
+    if (!isWhole) end += text.length;
+    yield { index, text };
+  }
+}
+
+/** 名字是 tag 的标签：开头里写的参数，和里面的内容 */
+function* elements(source: string, tag: RegExp) {
+  for (const { 0: opening, 1: name = "", index } of source.matchAll(tag)) {
+    const start = index + opening.length;
+    const props = readTo(source, start, ">");
+    const rest = source.slice(start + props.length + 1);
+    const isClosed = props.endsWith("/") || !rest.includes(`</${name}>`);
+    yield { index, name, props, body: isClosed ? "" : rest.slice(0, rest.indexOf(`</${name}>`)) };
+  }
+}
+
+/** 类型写成 ReactNode 的参数里，直接放进 body 的那几个：{label}、{error ?? hint}、{open && note} */
+function nodesIn(source: string, body: string): string[] {
+  const nodes = new Set([...source.matchAll(/\b(\w+)\??:\s*ReactNode\b/g)].map(([, name]) => name));
+  return [...body.matchAll(/\{/g)].flatMap(({ index }) =>
+    [
+      ...readTo(body, index + 1, "}").matchAll(
+        /(?:^|\?\??|&&|\|\||:)\s*(\w+)\s*(?=$|\?\?|\|\||:)/g,
+      ),
+    ].flatMap(([, name = ""]) => (nodes.has(name) ? [name] : [])),
+  );
+}
+
+/**
+ * outline-none 和焦点描边不能写在同一处。Tailwind 的 outline-none 会把描边的样式整个设成 none，
+ * 后面的 focus-visible:outline-2 只有粗细和颜色，聚焦时什么也画不出来
+ */
+export function cancelledOutlines(items: RegistryItem[]): string[] {
+  return findIn(items, function* (source) {
+    for (const { index, text } of classLists(source))
+      if (
+        /(?<![\w:-])outline-none(?![\w-])/.test(text) &&
+        /(?<![\w:-])focus(?:-visible|-within)?:outline-(?!none|hidden)|\bfocus(?:Outer|Inner|Ring|Edge)\b/.test(
+          text,
+        )
+      )
+        yield { index, what: "outline-none 会让焦点描边画不出来" };
+  });
+}
+
+/** 一直在页面里的滚动区（sticky）不写 overscroll-contain：滚轮停在它上面时，整页就滚不动了 */
+export function trappedWheels(items: RegistryItem[]): string[] {
+  return findIn(items, function* (source) {
+    for (const { index, text } of classLists(source))
+      if (
+        /(?<![\w-])sticky(?![\w-])/.test(text) &&
+        /(?<![\w-])overscroll-(?:y-)?contain/.test(text)
+      )
+        yield { index, what: "sticky 的滚动区写了 overscroll-contain" };
+  });
+}
+
+/** useImperativeHandle 要写依赖，不然每次渲染都换一个新的对象，外面拿它当依赖的 effect 会跟着重跑 */
+export function handlesWithoutDeps(items: RegistryItem[]): string[] {
+  return findIn(items, function* (source) {
+    for (const { 0: opening, index } of source.matchAll(/\buseImperativeHandle\(/g))
+      if (!/\]\s*,?\s*$/.test(readTo(source, index + opening.length, ")")))
+        yield { index, what: "useImperativeHandle 没有写依赖" };
+  });
+}
+
+/**
+ * 能放任意内容的参数外面不能是 <p>：传进来一个 <ul> 或 <div>，浏览器会在它前面把 <p> 收掉，样子和层级都乱了。
+ * Base UI 的 .Description 默认也是 <p>，放这样的参数时要写 render={<div />}
+ */
+export function nodesInParagraphs(items: RegistryItem[]): string[] {
+  return findIn(items, function* (source) {
+    for (const { index, name, props, body } of elements(source, /<(p|\w+\.Description)(?=[\s>])/g))
+      if (!/\brender=/.test(props))
+        for (const node of nodesIn(source, body)) yield { index, what: `<${name}> 里放了 ${node}` };
+  });
+}
+
+/** <button> 要写 type：默认是 submit，放进表单里点一下就把表单交了 */
+export function untypedButtons(items: RegistryItem[]): string[] {
+  return findIn(items, function* (source) {
+    for (const { index, props } of elements(source, /<(button)(?=[\s>])/g))
+      if (!/\btype=/.test(props)) yield { index, what: "<button> 没有写 type" };
+  });
+}
+
+/** 细线用 border 或 outline 画。1px 的色块和影子在 Windows 125%、150% 缩放下落不到整个像素上，会发虚 */
+export function blurryLines(items: RegistryItem[]): string[] {
+  return findIn(items, function* (source) {
+    for (const { index, text } of classLists(source))
+      for (const [, name = ""] of text.matchAll(
+        /(?<![\w-])((?:[hw]|size)-px|(?:inset-)?ring-1)(?![\w-])/g,
+      ))
+        yield { index, what: `细线用了 ${name}` };
+  });
+}
+
+/** 弹层要写 container，挂进窗口框里。不写就挂到 body 上，超出窗口的圆角，也收不到窗口的平台和焦点 */
+export function loosePortals(items: RegistryItem[]): string[] {
+  return findIn(items, function* (source) {
+    for (const { index, name, props } of elements(source, /<(\w+\.Portal)(?=[\s/>])/g))
+      if (!/\bcontainer=/.test(props)) yield { index, what: `${name} 没有写 container` };
+  });
+}
+
+/**
+ * 快捷键走 common/shortcut.ts，不自己拿 event.key 比字母：开着大写锁定是 “K”，macOS 按着 Option 是 “˚”，
+ * 俄语键盘上是 “л”，都认不出来。Enter、Escape、方向键不受影响，可以直接比
+ */
+export function comparedLetters(items: RegistryItem[]): string[] {
+  return findIn(items, function* (source) {
+    const key = String.raw`\bkey(?:\.to(?:Lower|Upper)Case\(\))?`;
+    for (const { 0: what, index } of source.matchAll(
+      new RegExp(`${key}\\s*[!=]==?\\s*"[a-z0-9]"`, "gi"),
+    ))
+      yield { index, what };
+    for (const { 0: opening, index } of source.matchAll(
+      new RegExp(`\\bswitch \\((?:\\w+\\.)*${key}\\) \\{`, "g"),
+    ))
+      for (const [what] of readTo(source, index + opening.length, "}").matchAll(
+        /case "[a-z0-9]"/gi,
+      ))
+        yield { index, what };
+  });
+}
+
+/**
+ * 位置和大小相对窗口框，不相对浏览器：不写 fixed、h-screen、100vh。窗口框比浏览器小，写了就会跑到框外面。
+ * 三种除外：拖动时盖住整个屏幕、只为了光标不变的那一层；没有窗口框时才用 fixed 的；压在最底下、给拖动拍图用的
+ */
+export function viewportSizes(items: RegistryItem[]): string[] {
+  return findIn(items, function* (source) {
+    for (const { index, text } of classLists(source)) {
+      if (
+        /(?<![\w-])fixed(?![\w-])/.test(text) &&
+        !/\bcursor(?!-(?:default|pointer))|(?<![\w-])(?:absolute(?![\w-])|-z-)/.test(text)
+      )
+        yield { index, what: "用了 fixed" };
+      for (const [name] of text.matchAll(
+        /(?<![\w-])(?:(?:min-|max-)?[hw]-|size-)(?:screen|[dls]?v[hw])(?![\w-])|\b\d+[dls]?vh\b/g,
+      ))
+        yield { index, what: `用了 ${name}` };
+    }
+  });
+}

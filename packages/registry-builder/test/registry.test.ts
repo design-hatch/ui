@@ -4,16 +4,36 @@ import { basename, resolve } from "node:path";
 import { test } from "node:test";
 import design from "@ui/tokens/tokens.json" with { type: "json" };
 import {
+  blurryLines,
+  cancelledOutlines,
+  comparedLetters,
+  handlesWithoutDeps,
   hardcodedColors,
   importedParts,
+  loosePortals,
   missingDemos,
   missingDependencies,
   motionMismatches,
+  nodesInParagraphs,
+  trappedWheels,
   unknownThemeNames,
+  untypedButtons,
+  viewportSizes,
 } from "../src/checks.ts";
 import { buildItems, loadRegistries, readTheme, root } from "../src/items.ts";
 
 const registries = await loadRegistries();
+
+/** 桌面端从头就照着写。别的端有旧的写法，或者没有窗口框，不查这几条 */
+const DESKTOP_RULES = {
+  "useImperativeHandle 都写了依赖": handlesWithoutDeps,
+  "能放任意内容的参数不放在 <p> 里": nodesInParagraphs,
+  "<button> 都写了 type": untypedButtons,
+  "细线不用 1px 的色块和影子": blurryLines,
+  弹层都挂进窗口框里: loosePortals,
+  快捷键不自己比字母: comparedLetters,
+  位置和大小相对窗口框: viewportSizes,
+};
 
 test("找得到各端的清单配置", () => {
   assert.notDeepEqual(registries, []);
@@ -35,6 +55,20 @@ for (const registry of registries) {
   test(`${name}：不写死颜色`, () => {
     assert.deepEqual(hardcodedColors(items, config), []);
   });
+
+  test(`${name}：聚焦时画得出描边`, () => {
+    assert.deepEqual(cancelledOutlines(items), []);
+  });
+
+  test(`${name}：滚轮停在一直露着的滚动区上，整页照样能滚`, () => {
+    assert.deepEqual(trappedWheels(items), []);
+  });
+
+  if (name === "desktop")
+    for (const [title, check] of Object.entries(DESKTOP_RULES))
+      test(`${name}：${title}`, () => {
+        assert.deepEqual(check(items), []);
+      });
 
   test(`${name}：文件不以注释开头`, () => {
     // shadcn 安装时会去掉第一条语句前面的注释，说明要写在它后面
