@@ -53,11 +53,17 @@ export function Switch({
       onKeyDown={(event) => {
         onKeyDown?.(event);
         // 按住回车不放只算一次，不然会来回切
-        if (event.repeat) event.preventBaseUIHandler();
+        if (!event.repeat) return;
+        event.preventBaseUIHandler();
+        // 浏览器自己的也要拦：回车每次重复都算点一下，空格会把页面往下滚
+        if (event.key === "Enter" || event.key === " ") event.preventDefault();
       }}
       disabled={disabled}
       readOnly={loading}
       aria-busy={loading || undefined}
+      // 用真的按钮：放在 <fieldset disabled> 里时，浏览器会一起禁用
+      nativeButton
+      render={<button type="button" />}
       className={cx(
         "inline-flex h-5 w-9 shrink-0 cursor-default items-center rounded-ui-full p-0.5 transition-colors duration-ui-fast forced-colors:border",
         layer,
