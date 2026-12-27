@@ -104,8 +104,8 @@ function TableLive({ all, dense = false }: { all: readonly InboxFile[]; dense?: 
   );
   return (
     <div className="w-full">
-      <ContextMenu menu={<TableMenu />}>
-        <div className={tableCard}>
+      <div className={tableCard}>
+        <ContextMenu menu={<TableMenu />}>
           <Table
             inset
             label="文件"
@@ -127,8 +127,8 @@ function TableLive({ all, dense = false }: { all: readonly InboxFile[]; dense?: 
             }}
             actions={tableActions}
           />
-        </div>
-      </ContextMenu>
+        </ContextMenu>
+      </div>
       <p className="mt-2 text-ui-xs text-ui-text-secondary">
         选中 {selected.size} 个{last && `，${last}`}
       </p>

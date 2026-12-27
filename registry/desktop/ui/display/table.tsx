@@ -1,6 +1,15 @@
 "use client";
 
-import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { mergeProps } from "@base-ui/react/merge-props";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -68,7 +77,7 @@ export type TableProps<Row> = Omit<CollectionProps, "selected"> & {
   inset?: boolean;
   /** 只用来排布，例如 min-h-0 flex-1。高度定了，行才在里面滚动，表头不动 */
   className?: string;
-};
+} & Omit<ComponentProps<"div">, keyof CollectionProps | "children" | "role">;
 
 const NOTHING: ReadonlySet<string> = new Set();
 const HEIGHTS = { md: 44, sm: 36 } as const;
@@ -109,15 +118,25 @@ export function Table<Row>({
   empty,
   inset = false,
   className,
-  ...collectionProps
+  label,
+  onSelectedChange,
+  onOpen,
+  onPreview,
+  onDelete,
+  onCut,
+  onCopy,
+  onPaste,
+  cut = NOTHING,
+  ref,
+  ...rest
 }: TableProps<Row>) {
-  const { label, onSelectedChange, cut = NOTHING } = collectionProps;
   const height = HEIGHTS[density];
   const boxes = checkboxes && onSelectedChange !== undefined;
   const side = inset ? SIDE : 0;
   /** 吸在顶上的有多高 */
   const cover = HEADER + (inset ? TOP : 0);
   const box = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => box.current as HTMLDivElement, []);
   const viewport = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
 
@@ -135,8 +154,15 @@ export function Table<Row>({
     [height, cover, inset],
   );
   const collection = useCollection({
-    ...collectionProps,
+    label,
     selected,
+    onSelectedChange,
+    onOpen,
+    onPreview,
+    onDelete,
+    onCut,
+    onCopy,
+    onPaste,
     items,
     shape,
     cover,
@@ -220,7 +246,8 @@ export function Table<Row>({
   return (
     <div
       ref={box}
-      {...collection.handlers}
+      // 先改好选中，外面的右键菜单再打开
+      {...mergeProps<"div">(rest, collection.handlers)}
       className={cx("relative flex min-w-0 flex-col", className)}
     >
       <span role="status" className="sr-only">
