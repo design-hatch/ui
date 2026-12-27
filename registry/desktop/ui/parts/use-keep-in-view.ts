@@ -92,8 +92,10 @@ function within(box: HTMLElement, item: HTMLElement) {
 
 /** 要滚到哪里才看得见，已经看得见时就是现在的位置 */
 function reach(start: number, size: number, from: number, view: number, whole: number) {
-  const before = start - PEEK;
-  const after = start + size + PEEK - view;
+  // 很矮、很窄时先保证这一项露全，余下的再分给两边
+  const peek = Math.min(PEEK, Math.max((view - size) / 2, 0));
+  const before = start - peek;
+  const after = start + size + peek - view;
   const to = before < from ? before : Math.max(after, from);
   return Math.min(Math.max(to, 0), whole - view);
 }

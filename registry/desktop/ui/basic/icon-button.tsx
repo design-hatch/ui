@@ -32,6 +32,12 @@ const LOOKS: Record<IconButtonVariant, { box: string; selected: string }> = {
   primary: { box: solid, selected: solid },
 };
 
+// 高对比度下底色和影子都没了：有底色、有影子的画一圈细边，选中的画粗的
+const edge =
+  "forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1";
+const edgePicked =
+  "forced-colors:not-focus-visible:outline-2 forced-colors:not-focus-visible:-outline-offset-2";
+
 const SIZES = {
   md: { box: "size-8 rounded-ui-md", icon: 16, dot: "top-1.5 right-1.5" },
   sm: { box: "size-6 rounded-ui-md", icon: 16, dot: "top-0.5 right-0.5" },
@@ -96,8 +102,12 @@ export function IconButton({
           focusOuter,
           lockedText,
           variant !== "ghost" && lockedFill,
+          selected ? edgePicked : variant !== "ghost" && edge,
           disabled
-            ? cx("text-ui-text-disabled", variant !== "ghost" && "bg-ui-bg-disabled")
+            ? cx(
+                "text-ui-text-disabled forced-colors:text-[GrayText]",
+                variant !== "ghost" && "bg-ui-bg-disabled",
+              )
             : selected
               ? look.selected
               : look.box,
@@ -109,7 +119,10 @@ export function IconButton({
         {dot && (
           <span
             aria-hidden
-            className={cx("absolute size-2 rounded-ui-full bg-ui-error-solid", dotPlace)}
+            className={cx(
+              "absolute size-2 rounded-ui-full bg-ui-error-solid forced-colors:bg-[Highlight]",
+              dotPlace,
+            )}
           />
         )}
       </BaseButton>

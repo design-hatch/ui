@@ -1,4 +1,4 @@
-import { Bell, Settings } from "lucide-react";
+import { Bell, PanelLeft, Settings } from "lucide-react";
 import {
   type ReactElement,
   type ReactNode,
@@ -118,6 +118,8 @@ export function AppWindow({
       />
     );
   const history = <BackForward {...nav} />;
+  /** 点了标题栏上的“显示侧栏”：那个按钮跟着没了，焦点去侧边栏 */
+  const landing = useRef(false);
   const titleBar = (!mac || !sidebarShown) && (
     <TitleBar
       icon={<BrandLogo type="mark" size={16} />}
@@ -133,6 +135,18 @@ export function AppWindow({
               shortcut="mod+,"
               dim
               onClick={onSettings}
+            />
+          )}
+          {mac && (
+            <IconButton
+              icon={PanelLeft}
+              label="显示侧栏"
+              shortcut="mod+b"
+              dim
+              onClick={() => {
+                landing.current = true;
+                sidebar.toggle();
+              }}
             />
           )}
         </>
@@ -171,6 +185,7 @@ export function AppWindow({
                 searching={searching}
                 onSearchingChange={setSearching}
                 input={input}
+                landing={landing}
                 hasQuery={!!search?.value}
                 onSearch={mac && search ? find : undefined}
                 groups={groups}
@@ -210,6 +225,8 @@ type SidebarPaneProps = Pick<
   searching: boolean;
   onSearchingChange: (searching: boolean) => void;
   input: RefObject<HTMLInputElement | null>;
+  /** 刚出现时要不要接住焦点 */
+  landing: RefObject<boolean>;
   hasQuery: boolean;
 };
 
@@ -220,12 +237,19 @@ function SidebarPane({
   searching,
   onSearchingChange,
   input,
+  landing,
   hasQuery,
   ...rest
 }: SidebarPaneProps) {
   const narrow = useNarrow("sidebar");
   const collapsed = (rail || narrow) && !searching && !hasQuery;
   const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!landing.current) return;
+    landing.current = false;
+    box.current?.querySelector<HTMLElement>("[aria-current]")?.focus();
+  }, [landing]);
 
   useEffect(() => {
     if (!searching) return;
