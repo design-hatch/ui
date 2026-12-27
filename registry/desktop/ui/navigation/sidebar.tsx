@@ -25,6 +25,7 @@ import {
   focusInner,
   focusOuter,
   type IconComponent,
+  isVisible,
   layer,
   layerHover,
   noDrag,
@@ -458,8 +459,7 @@ function useFocusInside(collapsed: boolean) {
   const keep = useFocusKeep(root, place);
   useLayoutEffect(() => {
     const at = document.activeElement;
-    if (root.current?.contains(at) && !at?.checkVisibility({ visibilityProperty: true }))
-      place()?.focus();
+    if (at && root.current?.contains(at) && !isVisible(at)) place()?.focus();
     // 只在收起、展开的那一下看
   }, [collapsed]);
   const focusProps = {
