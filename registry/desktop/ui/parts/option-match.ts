@@ -1,6 +1,6 @@
-// 组合框怎么找选项：按文字，或者按 keywords 里的拼音
-
 type Searchable = { label: string; keywords?: string; disabled?: boolean };
+
+// 组合框怎么找选项：按文字，或者按 keywords 里的拼音
 
 /** 全角半角、大小写、空格都不计较 */
 const plain = (text: string) => text.normalize("NFKC").toLowerCase().replaceAll(/\s+/g, "");
