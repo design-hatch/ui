@@ -1,4 +1,14 @@
-import { Copy, Ellipsis, FileText, FolderOpen, Image, Sheet, Trash2 } from "lucide-react";
+import {
+  Copy,
+  Ellipsis,
+  FileText,
+  Folder,
+  FolderOpen,
+  Image,
+  Pencil,
+  Sheet,
+  Trash2,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ContextMenu } from "@/components/ui/context-menu";
@@ -13,9 +23,15 @@ import {
 } from "@/components/ui/table";
 import { Tag } from "@/components/ui/tag";
 import { Row } from "../row";
-import { type InboxFile, inboxFiles, inboxFileSize, inboxManyFiles } from "../samples/inbox-files";
+import {
+  type InboxFile,
+  inboxFiles,
+  inboxFileSize,
+  inboxFolderFiles,
+  inboxManyFiles,
+} from "../samples/inbox-files";
 
-const TABLE_ICONS = { doc: FileText, sheet: Sheet, image: Image };
+const TABLE_ICONS = { doc: FileText, sheet: Sheet, image: Image, folder: Folder };
 
 const TABLE_COLUMNS: readonly TableColumn<InboxFile>[] = [
   {
@@ -28,7 +44,7 @@ const TABLE_COLUMNS: readonly TableColumn<InboxFile>[] = [
     key: "state",
     title: "状态",
     width: 112,
-    render: ({ state, tone }) => <Tag tone={tone}>{state}</Tag>,
+    render: ({ state, tone }) => state && <Tag tone={tone}>{state}</Tag>,
   },
   {
     key: "owner",
@@ -66,7 +82,7 @@ const tableCard = "w-full overflow-hidden rounded-ui-xl bg-ui-bg-surface";
 const tableSorted = (rows: readonly InboxFile[], { key, direction }: TableSort) => {
   const by = (a: InboxFile, b: InboxFile) =>
     key === "size"
-      ? a.size - b.size
+      ? (a.size ?? 0) - (b.size ?? 0)
       : key === "time"
         ? a.time.localeCompare(b.time)
         : a.name.localeCompare(b.name, "zh-Hans-CN", { numeric: true });
@@ -104,7 +120,9 @@ function TableLive({
   rowDisabled?: (row: InboxFile) => boolean | string;
 }) {
   const [sort, setSort] = useState<TableSort>({ key: "time", direction: "desc" });
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(["notes"]));
+  const [selected, setSelected] = useState<ReadonlySet<string>>(
+    new Set(rowDisabled ? [] : ["notes"]),
+  );
   const [last, setLast] = useState("");
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   const rows = useMemo(
@@ -136,6 +154,95 @@ function TableLive({
               setLast(`删除了 ${keys.length} 个`);
             }}
             actions={tableActions}
+          />
+        </ContextMenu>
+      </div>
+      <p className="mt-2 text-ui-xs text-ui-text-secondary">
+        选中 {selected.size} 个{last && `，${last}`}
+      </p>
+    </div>
+  );
+}
+
+const tableFolder = ({ kind }: InboxFile) => kind === "folder";
+
+/** 改名、剪切粘贴、拖进文件夹、右键 */
+function TableFolders() {
+  const [files, setFiles] = useState(inboxFolderFiles);
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [cut, setCut] = useState<ReadonlySet<string>>(new Set());
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [last, setLast] = useState("");
+  const namesOf = (keys: readonly string[]) =>
+    files
+      .filter(({ id }) => keys.includes(id))
+      .map(({ name }) => name)
+      .join("、");
+  const remove = (keys: readonly string[], said: string) => {
+    setFiles(files.filter(({ id }) => !keys.includes(id)));
+    setCut(new Set());
+    setLast(said);
+  };
+  const [first] = selected;
+  const menu = (
+    <>
+      <MenuItem
+        icon={Pencil}
+        shortcut={{ mac: "enter", windows: "f2" }}
+        disabled={selected.size !== 1}
+        onSelect={() => first !== undefined && setRenaming(first)}
+      >
+        重命名
+      </MenuItem>
+      <MenuDivider />
+      <MenuItem
+        icon={Trash2}
+        danger
+        disabled={selected.size === 0}
+        onSelect={() => remove([...selected], `删除了${namesOf([...selected])}`)}
+      >
+        删除
+      </MenuItem>
+    </>
+  );
+  return (
+    <div className="w-full">
+      <div className={tableCard}>
+        <ContextMenu menu={menu}>
+          <Table
+            inset
+            label="项目文件"
+            columns={TABLE_COLUMNS}
+            rows={files}
+            rowKey={tableKey}
+            rowLabel={tableLabel}
+            rowFolder={tableFolder}
+            className="h-100"
+            selected={selected}
+            onSelectedChange={setSelected}
+            onOpen={(key) => setLast(`打开了${namesOf([key])}`)}
+            onDelete={(keys) => remove(keys, `删除了${namesOf(keys)}`)}
+            cut={cut}
+            onCut={(keys) => setCut(new Set(keys))}
+            onCopy={(keys) => setLast(`复制了${namesOf(keys)}`)}
+            onPaste={() => {
+              setLast(cut.size > 0 ? `粘贴了${namesOf([...cut])}` : "没有可粘贴的");
+              setCut(new Set());
+            }}
+            renaming={renaming}
+            onRenamingChange={setRenaming}
+            onRename={(key, name) => {
+              if (files.some((file) => file.id !== key && file.name === name))
+                return "已经有同名的文件";
+              setFiles(files.map((file) => (file.id === key ? { ...file, name } : file)));
+              setLast(`改名为${name}`);
+              return undefined;
+            }}
+            onMove={(keys, into, copy) =>
+              copy
+                ? setLast(`${namesOf(keys)}复制到了${namesOf([into])}`)
+                : remove(keys, `${namesOf(keys)}移到了${namesOf([into])}`)
+            }
           />
         </ContextMenu>
       </div>
@@ -204,6 +311,9 @@ export function TableDemo() {
       </Row>
       <Row label="离线，有没下载的">
         <TableOffline />
+      </Row>
+      <Row label="有文件夹，能改名、拖动">
+        <TableFolders />
       </Row>
       <Row label="已剪切">
         <div className={tableCard}>

@@ -3,7 +3,9 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import {
   type ComponentProps,
+  createContext,
   type ReactNode,
+  use,
   useImperativeHandle,
   useLayoutEffect,
   useMemo,
@@ -13,11 +15,19 @@ import {
 import { Avatar } from "@/components/ui/avatar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EmptyState } from "@/components/ui/empty-state";
-import { contentSelected, cx, focusInner, type IconComponent, layer } from "@/components/ui/lib";
+import { contentSelected, cx, type IconComponent, layer } from "@/components/ui/lib";
 import { CheckMark } from "@/components/ui/parts/check-mark";
-import { type CollectionProps, useCollection } from "@/components/ui/parts/table-collection";
+import { FileLabel } from "@/components/ui/parts/file-label";
+import { itemActions, itemDrop, itemFocus } from "@/components/ui/parts/item-look";
+import { RenameField, type RenameFieldProps } from "@/components/ui/parts/rename-field";
+import { SelectionBand } from "@/components/ui/parts/selection-band";
 import { columnWidths, dragColumns, stretchOf } from "@/components/ui/parts/table-columns";
 import { type Resize, TableHeader } from "@/components/ui/parts/table-header";
+import {
+  type CollectionProps,
+  splitCollection,
+  useCollection,
+} from "@/components/ui/parts/use-collection";
 import { ScrollArea } from "@/components/ui/scroll-bar";
 import { SkeletonBlock } from "@/components/ui/skeleton";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -46,24 +56,24 @@ export type TableSort = { key: string; direction: "asc" | "desc" };
 /** 拖过的列各多宽，键是列的 key。没拖过的不在里面 */
 export type TableWidths = Readonly<Record<string, number>>;
 
-export type TableProps<Row> = Omit<CollectionProps, "selected"> & {
+export type TableProps<Row> = CollectionProps & {
   columns: readonly TableColumn<Row>[];
   /** 全部数据，已经排好序、筛选好。几千行也直接传，只画看得见的 */
   rows: readonly Row[];
   rowKey: (row: Row) => string;
-  /** 这一行叫什么：打字跳转、改名、读屏都用它 */
+  /** 这一行的名称，文件带后缀：打字跳转、改名、拖动时跟着光标的都是它。和名称那一列写的一样 */
   rowLabel: (row: Row) => string;
   /**
    * 不能选、不能打开的行，例如离线时还没下载的。返回原因，停上去时用文字提示写出来；
    * 只返回 true 就没有提示。全选、连选都会跳过它，也没有行内操作和右键菜单
    */
   rowDisabled?: (row: Row) => boolean | string;
+  /** 是不是文件夹：能把东西拖进去，改名时整个名称都能改 */
+  rowFolder?: (row: Row) => boolean;
   sort?: TableSort;
   /** 点表头，升序、降序来回换。排序由页面做，做完把新的 rows 传进来 */
   onSortChange?: (sort: TableSort) => void;
-  /** 选中的行，值是 rowKey。不传 onSelectedChange 就不能选 */
-  selected?: ReadonlySet<string>;
-  /** 前面有没有复选框列，默认能选就有。复选框和点行是同一份选中 */
+  /** 前面有没有复选框列，默认能选几项就有。复选框和点行是同一份选中 */
   checkboxes?: boolean;
   /** 每行最后的操作，一般是 size="sm" 的 IconButton“更多”。鼠标移上去、键盘停到这一行时才出现 */
   actions?: (row: Row) => ReactNode;
@@ -83,7 +93,9 @@ export type TableProps<Row> = Omit<CollectionProps, "selected"> & {
   className?: string;
 } & Omit<ComponentProps<"div">, keyof CollectionProps | "children" | "role">;
 
-const NOTHING: ReadonlySet<string> = new Set();
+/** 名称那一格要知道的：是不是文件夹，是不是正在改名 */
+const NameContext = createContext<{ folder?: boolean; rename?: RenameFieldProps }>({});
+
 const HEIGHTS = { md: 44, sm: 36 } as const;
 const HEADER = 40;
 const GAP = 2;
@@ -101,8 +113,8 @@ const LOADING_NAMES = ["w-40", "w-50", "w-30"] as const;
 const EMPTY = 160;
 
 /**
- * 表格 Table：表头固定，行在下面滚动。选中、方向键、打字跳转和列表、树是同一套。
- * 右键菜单套在外面，传给它的是已经改好的选中：<ContextMenu …><Table … /></ContextMenu>
+ * 表格 Table：表头固定，行在下面滚动。选中、方向键、改名、拖动和列表、树是同一套，见 CollectionProps。
+ * 右键菜单套在外面，打开时选中已经改好：<ContextMenu …><Table … /></ContextMenu>
  */
 export function Table<Row>({
   columns,
@@ -110,9 +122,9 @@ export function Table<Row>({
   rowKey,
   rowLabel,
   rowDisabled,
+  rowFolder,
   sort,
   onSortChange,
-  selected = NOTHING,
   checkboxes = true,
   actions,
   density = "md",
@@ -122,20 +134,13 @@ export function Table<Row>({
   empty,
   inset = false,
   className,
-  label,
-  onSelectedChange,
-  onOpen,
-  onPreview,
-  onDelete,
-  onCut,
-  onCopy,
-  onPaste,
-  cut = NOTHING,
   ref,
-  ...rest
+  ...props
 }: TableProps<Row>) {
+  const [options, rest] = splitCollection(props);
+  const { onSelectedChange, multiple = true } = options;
   const height = HEIGHTS[density];
-  const boxes = checkboxes && onSelectedChange !== undefined;
+  const boxes = checkboxes && multiple && onSelectedChange !== undefined;
   const side = inset ? SIDE : 0;
   /** 吸在顶上的有多高 */
   const cover = HEADER + (inset ? TOP : 0);
@@ -143,6 +148,7 @@ export function Table<Row>({
   useImperativeHandle(ref, () => box.current as HTMLDivElement, []);
   const viewport = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
 
   const items = useMemo(
     () =>
@@ -150,36 +156,22 @@ export function Table<Row>({
         key: rowKey(row),
         label: rowLabel(row),
         disabled: Boolean(rowDisabled?.(row)),
+        folder: rowFolder?.(row) ?? false,
       })),
-    [loading, rows, rowKey, rowLabel, rowDisabled],
+    [loading, rows, rowKey, rowLabel, rowDisabled, rowFolder],
   );
   const shape = useMemo(
-    () => ({ height, gap: GAP, top: cover + GAP, bottom: inset ? SIDE : 0 }),
-    [height, cover, inset],
+    () => ({ height, gap: GAP, top: cover + GAP, side, bottom: side }),
+    [height, cover, side],
   );
-  const collection = useCollection({
-    label,
-    selected,
-    onSelectedChange,
-    onOpen,
-    onPreview,
-    onDelete,
-    onCut,
-    onCopy,
-    onPaste,
-    items,
-    shape,
-    cover,
-    root: box,
-    scroller: viewport,
-  });
+  const collection = useCollection({ ...options, items, shape, cover, root: box, body });
   const filled = items.length > 0;
 
   const [ownWidths, setOwnWidths] = useState<TableWidths>({});
   const widths = controlled ?? ownWidths;
   /** 放不下、藏起来的列 */
-  const [hidden, setHidden] = useState("");
-  const gone = new Set(hidden.split("\n"));
+  const [folded, setFolded] = useState("");
+  const gone = new Set(folded.split("\n"));
   const shown = columns.filter(({ key }) => !gone.has(key));
   const stretch = stretchOf(columns);
   const sides = side * 2 + (boxes ? SELECT : 0) + (actions ? ACTIONS : 0);
@@ -197,7 +189,7 @@ export function Table<Row>({
       [boxes && `${SELECT}px`, ...list, actions && `${ACTIONS}px`].filter(Boolean).join(" "),
     );
     const keys = new Set(now.map(({ key }) => key));
-    setHidden(
+    setFolded(
       columns
         .filter(({ key }) => !keys.has(key))
         .map(({ key }) => key)
@@ -246,13 +238,13 @@ export function Table<Row>({
     onSortChange?.(next);
   };
 
-  const row = "absolute inset-x-0 grid grid-cols-(--table-columns) rounded-ui-md text-ui-sm";
+  const line = "grid grid-cols-(--table-columns) rounded-ui-md text-ui-sm";
   return (
     <div
       ref={box}
       // 先改好选中，外面的右键菜单再打开
-      {...mergeProps<"div">(rest, collection.handlers)}
-      className={cx("relative flex min-w-0 flex-col", className)}
+      {...mergeProps<"div">(rest, collection.root)}
+      className={cx("group/table relative flex min-w-0 flex-col outline-none", className)}
     >
       <span role="status" className="sr-only">
         {loading ? "正在加载" : spoken}
@@ -265,12 +257,11 @@ export function Table<Row>({
       >
         <div
           ref={grid}
-          role="grid"
-          aria-label={label}
+          {...collection.list}
           aria-busy={loading || undefined}
-          aria-multiselectable={onSelectedChange ? true : undefined}
+          // 表头也算一行
           aria-rowcount={loading ? undefined : items.length + 1}
-          className={cx("relative", inset && "px-2")}
+          className={cx("relative outline-none", inset && "px-2")}
           style={{
             height: filled
               ? collection.height
@@ -309,108 +300,140 @@ export function Table<Row>({
               className="absolute inset-x-0 bottom-0 border-b border-ui-border-default opacity-0 in-data-overflow-y-start:opacity-100"
             />
           </div>
-          <div role="rowgroup" className={cx("absolute top-0", inset ? "inset-x-2" : "inset-x-0")}>
-            {collection.drawn.map((index) => {
-              const data = rows[index];
-              const item = items[index];
+          <div
+            ref={body}
+            role="rowgroup"
+            className="absolute inset-x-0 top-0"
+            style={{ height: filled ? collection.height : 0 }}
+          >
+            {collection.rows.map((row) => {
+              const data = rows[row.index];
+              const item = items[row.index];
               if (data === undefined || !item) return null;
-              const picked = selected.has(item.key) && !item.disabled;
-              const reason = item.disabled ? rowDisabled?.(data) : undefined;
-              const line = (
+              const { disabled, folder } = item;
+              const picked = row.picked && !disabled;
+              const reason = disabled ? rowDisabled?.(data) : undefined;
+              const content = (
                 <div
-                  key={item.key}
-                  role="row"
-                  aria-rowindex={index + 2}
-                  {...collection.item(index)}
+                  key={row.key}
+                  {...row.props}
+                  data-picked={picked ? "" : undefined}
+                  aria-rowindex={row.index + 2}
+                  // 不能用的行没有菜单，不然弹出来的是别的选中项的
+                  onContextMenu={
+                    disabled
+                      ? (event) => {
+                          event.preventDefault();
+                          event.stopPropagation();
+                        }
+                      : undefined
+                  }
                   className={cx(
-                    row,
-                    "group/row cursor-default select-none",
                     layer,
-                    // layer 里的 relative 和这里的 absolute 冲突，以这里的为准
-                    "absolute!",
-                    focusInner,
+                    line,
+                    "group/item cursor-default select-none",
+                    itemFocus,
                     // 高对比度下看不出底色，给选中的行描边
                     "forced-colors:data-picked:not-focus-visible:outline forced-colors:data-picked:-outline-offset-1",
-                    picked ? contentSelected : !item.disabled && "hover:after:bg-ui-bg-hover",
-                    cut.has(item.key) && "opacity-50",
-                    item.disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+                    row.dropping
+                      ? itemDrop
+                      : row.rename
+                        ? "bg-ui-brand-muted"
+                        : picked
+                          ? contentSelected
+                          : !disabled && "hover:after:bg-ui-bg-hover",
+                    row.faded && "opacity-50",
+                    disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
                   )}
                 >
                   {boxes && (
                     <span role="gridcell" data-toggle className="flex items-center px-3">
-                      <CheckMark checked={picked} disabled={item.disabled} />
+                      <CheckMark checked={picked} disabled={disabled} />
                     </span>
                   )}
                   {shown.map((column) => {
-                    const content = column.render(data);
-                    const blank = content === null || content === undefined || content === "";
-                    return (
+                    const value = column.render(data);
+                    const blank = value === null || value === undefined || value === "";
+                    const named = column.key === stretch;
+                    const text = typeof value === "string" || typeof value === "number";
+                    const cell = (
                       <span
                         key={column.key}
-                        role={column.key === stretch ? "rowheader" : "gridcell"}
+                        role={named ? "rowheader" : "gridcell"}
                         data-column={column.key}
                         className={cx(
                           "flex min-w-0 items-center gap-2 overflow-hidden px-3",
                           column.align === "right" && "justify-end",
                           // 文字已经换成禁用色，标签、头像这些有颜色的再变淡
-                          item.disabled && "*:not-data-plain:opacity-50",
+                          disabled && "*:not-data-plain:opacity-50",
                           column.numeric &&
-                            cx("font-ui-number", !item.disabled && "text-ui-text-secondary"),
+                            cx("font-ui-number", !disabled && "text-ui-text-secondary"),
                         )}
                       >
-                        {blank ? (
+                        {named && text ? (
+                          <NameCell>{String(value)}</NameCell>
+                        ) : blank ? (
                           <span
                             data-plain
-                            className={item.disabled ? undefined : "text-ui-text-tertiary"}
+                            className={disabled ? undefined : "text-ui-text-tertiary"}
                           >
                             —
                           </span>
-                        ) : typeof content === "string" || typeof content === "number" ? (
+                        ) : text ? (
                           <span data-plain className="truncate">
-                            {content}
+                            {value}
                           </span>
                         ) : (
-                          content
+                          value
                         )}
                         {/* 键盘停不到这一行，原因写给读屏 */}
-                        {column.key === stretch && typeof reason === "string" && (
+                        {named && typeof reason === "string" && (
                           <span data-plain className="sr-only">
                             {reason}
                           </span>
                         )}
                       </span>
                     );
+                    return named ? (
+                      <NameContext key={column.key} value={{ folder, rename: row.rename }}>
+                        {cell}
+                      </NameContext>
+                    ) : (
+                      cell
+                    );
                   })}
                   {actions && (
                     <span
                       role="gridcell"
                       data-collection-off
-                      className={cx(
-                        "flex items-center justify-end px-3 opacity-0 group-hover/row:opacity-100 group-focus-visible/row:opacity-100 has-focus-visible:opacity-100 has-data-popup-open:opacity-100",
-                        // 其他行的按钮不占 Tab。晚一点才藏，菜单收起时焦点还回得来
-                        "invisible transition-[visibility] duration-ui-fast group-focus-within/row:visible group-hover/row:visible has-data-popup-open:visible",
-                      )}
+                      className={cx("flex items-center justify-end px-3", itemActions(row.active))}
                     >
-                      {!item.disabled && actions(data)}
+                      {!disabled && actions(data)}
                     </span>
                   )}
                 </div>
               );
               return typeof reason === "string" ? (
-                <Tooltip key={item.key} label={reason}>
-                  {line}
+                <Tooltip key={row.key} label={reason}>
+                  {content}
                 </Tooltip>
               ) : (
-                line
+                content
               );
             })}
+            {collection.band && <SelectionBand rect={collection.band} />}
           </div>
         </div>
       </ScrollArea>
       {/* 骨架、空状态盖在表头下面的整块地方，表格多高就占多高 */}
       {!filled && (
         <div
-          className={cx("absolute bottom-0 overflow-hidden", inset ? "inset-x-2" : "inset-x-0")}
+          className={cx(
+            "absolute bottom-0 overflow-hidden",
+            inset ? "inset-x-2 after:bottom-2" : "inset-x-0 after:bottom-0",
+            // 空的表格也能停上来粘贴。描边画在这里，画在外面会被表头盖住一截
+            "after:pointer-events-none after:absolute after:inset-x-0 after:top-0 after:rounded-ui-md after:-outline-offset-2 after:outline-ui-border-focus not-in-data-pointer:group-focus-visible/table:after:outline-2 not-in-data-pointer:group-has-[[role=grid]:focus-visible]/table:after:outline-2",
+          )}
           style={{ top: cover }}
         >
           {loading ? (
@@ -418,7 +441,7 @@ export function Table<Row>({
               <div
                 key={index}
                 aria-hidden
-                className={row}
+                className={cx("absolute inset-x-0", line)}
                 style={{ top: GAP + index * (height + GAP), height }}
               >
                 {boxes && (
@@ -492,21 +515,28 @@ function contentWidth(table: HTMLElement | null, key: string): number {
   return width;
 }
 
-/** 名称这一格：图标和名称，太长时截断。选中时图标跟着变色 */
-export const NameCell = ({ icon: Icon, children }: { icon?: IconComponent; children: string }) => (
-  <>
-    {Icon && (
-      <Icon
-        data-plain
-        size={16}
-        className="shrink-0 text-ui-text-secondary not-in-data-window-inactive:in-data-picked:text-ui-brand-text in-[[role=row][aria-disabled]]:text-ui-text-disabled"
-      />
-    )}
-    <span data-plain title={children} className="truncate font-medium">
-      {children}
-    </span>
-  </>
-);
+/** 名称这一格：图标和名称，太长时截断前半段，后缀一直看得到。改名框也在这里。选中时图标跟着变色 */
+export function NameCell({ icon: Icon, children }: { icon?: IconComponent; children: string }) {
+  const { folder, rename } = use(NameContext);
+  return (
+    <>
+      {Icon && (
+        <Icon
+          data-plain
+          size={16}
+          className="shrink-0 text-ui-text-secondary not-in-data-window-inactive:in-data-picked:text-ui-brand-text in-[[role=row][aria-disabled]]:text-ui-text-disabled"
+        />
+      )}
+      {rename ? (
+        <RenameField {...rename} />
+      ) : (
+        <span data-plain data-name="" className="flex min-w-0 font-medium">
+          <FileLabel name={children} folder={folder} />
+        </span>
+      )}
+    </>
+  );
+}
 
 /** 人这一格：头像和姓名 */
 export const PersonCell = ({ name, src }: { name: string; src?: string }) => (
