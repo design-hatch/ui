@@ -69,7 +69,8 @@ const Bar = ({ vertical = false, coverTop }: { vertical?: boolean; coverTop?: nu
     style={{ marginTop: coverTop }}
     className={cx(
       "group/bar z-1 flex items-center rounded-ui-full transition-colors duration-ui-fast hover:bg-ui-bg-hover active:bg-ui-bg-hover",
-      vertical ? "w-3 flex-col py-0.5" : "h-3 px-0.5",
+      // 两头让开 4：铺满圆角 16 的卡片时，滑块不会被圆角切掉
+      vertical ? "my-1 w-3 flex-col py-0.5" : "mx-1 h-3 px-0.5",
     )}
   >
     <Base.Thumb

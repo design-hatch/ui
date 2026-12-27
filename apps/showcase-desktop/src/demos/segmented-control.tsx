@@ -63,7 +63,7 @@ export function SegmentedControlDemo() {
           </fieldset>
         </Row>
         <Row label="占满一行">
-          <SegmentedControl label="范围" className="w-60" options={SEGMENTED_ALIGNS} />
+          <SegmentedControl label="对齐" className="w-60" options={SEGMENTED_ALIGNS} iconOnly />
           <SegmentedControl
             label="放不下时"
             className="w-60"

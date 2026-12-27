@@ -24,7 +24,8 @@ export const StatusBar = ({ children, end, className }: StatusBarProps) => (
       className,
     )}
   >
-    <div className="flex min-w-0 flex-1 items-center gap-1">{children}</div>
+    {/* 放不下时先截最后一项，“128 项”这样最短、最常看的留到最后 */}
+    <div className="flex min-w-0 flex-1 items-center gap-1 *:last:shrink-999">{children}</div>
     {end && <div className="flex max-w-full shrink-0 items-center gap-1">{end}</div>}
   </div>
 );
@@ -98,5 +99,7 @@ function ItemButton({ className, onFocus, ref, ...rest }: ComponentProps<"button
 
 /** 状态栏右边那条进度，value 是 0 到 100，算不出来时传 null */
 export const StatusBarProgress = (props: { label: string; value: number | null }) => (
-  <ProgressTrack {...props} className="w-30" />
+  <div className="w-30">
+    <ProgressTrack {...props} />
+  </div>
 );

@@ -7,8 +7,8 @@ import { Kbd } from "@/components/ui/kbd";
 import { cx, isComposing } from "@/components/ui/lib";
 import { ClearButton, clearInput } from "@/components/ui/parts/clear-button";
 import {
-  fieldIcon,
   fieldBox,
+  fieldIcon,
   fieldInput,
   focusFieldInput,
   type Surface,

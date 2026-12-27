@@ -79,7 +79,7 @@ export function Field({
     >
       <div
         className={cx(
-          "flex items-center gap-2",
+          "flex items-baseline gap-2",
           (!labelHidden || Boolean(labelEnd)) && (gap === 6 ? "mb-1.5" : "mb-2"),
         )}
       >
@@ -109,7 +109,7 @@ export function Field({
             </span>
           )}
         </BaseField.Label>
-        {labelEnd && <div className="ml-auto shrink-0">{labelEnd}</div>}
+        {labelEnd && <div className="ml-auto shrink-0 text-ui-sm">{labelEnd}</div>}
       </div>
       {children}
       <div className="flex text-ui-xs">

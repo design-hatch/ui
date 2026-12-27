@@ -6,8 +6,8 @@ import { cx, type IconComponent } from "@/components/ui/lib";
 import { ClearButton } from "@/components/ui/parts/clear-button";
 import { Field, type FieldTexts } from "@/components/ui/parts/field";
 import {
-  fieldIcon,
   fieldBox,
+  fieldIcon,
   fieldInput,
   type FieldSize,
   focusFieldInput,

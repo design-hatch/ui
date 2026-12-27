@@ -58,7 +58,10 @@ export function CheckboxDemo() {
             把错误报告发给我们
           </Checkbox>
           <Checkbox error="请先同意，才能继续" description="同意后才能继续">
-            我已阅读并同意<Link href="#checkbox">《服务条款》</Link>
+            我已阅读并同意
+            <Link inline href="#checkbox">
+              《服务条款》
+            </Link>
           </Checkbox>
         </Row>
         <Row label="文字换颜色">
