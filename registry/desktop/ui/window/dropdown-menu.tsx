@@ -6,6 +6,7 @@ import { type ReactElement, type ReactNode, useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Kbd } from "@/components/ui/kbd";
 import { cx, type IconComponent } from "@/components/ui/lib";
+import { AccessText } from "@/components/ui/parts/access-text";
 import { groupLine, groupTitle, menuRow } from "@/components/ui/parts/floating";
 import { MenuPanel, type MenuPanelProps, type MenuWidth } from "@/components/ui/parts/menu-panel";
 import { useCloseOnBlur, usePlatform } from "@/components/ui/platform";
@@ -107,8 +108,11 @@ const lead = { "data-lead": "" } as const;
 const noLead = "group-has-data-lead/menu:pl-8";
 const iconColor = "shrink-0 text-ui-text-secondary group-data-disabled/item:text-ui-text-disabled";
 
+/** 在菜单栏里时，名称最后的访问键按 Alt 以后带下划线 */
 const Name = ({ children }: { children: ReactNode }) => (
-  <span className="min-w-0 flex-1 truncate">{children}</span>
+  <span className="min-w-0 flex-1 truncate">
+    {typeof children === "string" ? <AccessText>{children}</AccessText> : children}
+  </span>
 );
 
 /** 禁用的一行如果写了原因，原因不跟着变成禁用色，不然看不清 */
