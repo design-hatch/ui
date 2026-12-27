@@ -9,9 +9,9 @@ import { ariaShortcut, shortcutText } from "@/components/ui/shortcut";
 import {
   APP_MENUS,
   type CommandId,
-  commandLabel,
   commandOf,
   type CommandState,
+  menuLabel,
 } from "../layouts/commands";
 import { NOW } from "../samples/now";
 import { tellFrame, useFrameCommands } from "./frame";
@@ -54,7 +54,6 @@ export function SystemBar({ frame = null, openMenu, tray }: SystemBarProps) {
       <span aria-hidden className={CELL}>
         <CircleDashed size={13} />
       </span>
-      <span className={cx(CELL, "font-semibold")}>应用名</span>
       <AppMenus frame={frame} openMenu={openMenu} />
       <div className="ml-auto flex">
         {tray ? (
@@ -106,7 +105,7 @@ function AppMenus({ frame, openMenu }: { frame: HTMLIFrameElement | null; openMe
 
   return (
     <Menubar aria-label="应用菜单" className="flex">
-      {APP_MENUS.mac.map(({ label, groups }) => {
+      {APP_MENUS.mac.map(({ label, groups }, order) => {
         /** 有能打勾的，全部留出勾的位置 */
         const checks = groups.flat().some((id) => states?.[id]?.checked !== undefined);
         return (
@@ -118,7 +117,11 @@ function AppMenus({ frame, openMenu }: { frame: HTMLIFrameElement | null; openMe
               setOpen((last) => (next ? label : last === label ? null : last))
             }
           >
-            <Menu.Trigger id={`${prefix}-${label}`} className={CELL}>
+            {/* 第一个是应用自己的名字，比别的粗 */}
+            <Menu.Trigger
+              id={`${prefix}-${label}`}
+              className={cx(CELL, order === 0 && "font-semibold")}
+            >
               {label}
             </Menu.Trigger>
             <Menu.Portal>
@@ -186,7 +189,7 @@ function Row({
       {...(checked !== undefined && { role: "menuitemcheckbox", "aria-checked": checked })}
     >
       {checks && <span className="w-3.5 shrink-0">{checked && <Check size={14} />}</span>}
-      <span className="flex-1">{state?.label ?? commandLabel(id, "mac")}</span>
+      <span className="flex-1">{menuLabel(id, "mac", state?.label)}</span>
       <span
         aria-hidden
         className="pl-6 not-group-data-disabled/row:not-group-data-highlighted/row:text-ui-text-tertiary"

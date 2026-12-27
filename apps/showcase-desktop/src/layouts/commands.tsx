@@ -34,27 +34,42 @@ type About = {
   icon?: IconComponent;
   shortcut?: Shortcut;
   danger?: boolean;
-  /** 按键由列表、输入框自己接，这里只写出来：在别处按回车不是重命名，输入框里的 ⌘C 归浏览器 */
+  /** 按键由列表、输入框或者系统自己接，这里只写出来：在别处按回车不是重命名，输入框里的 ⌘C 归浏览器 */
   own?: boolean;
+  /** Windows 菜单里的访问键，同一个菜单里不能重复 */
+  access?: string;
+  /** macOS 的应用菜单照系统的习惯，叫法和按钮上的不一样时写 */
+  macMenu?: string;
 };
 
 /** 应用里能做的事。快捷键、菜单、命令面板和文字提示都从这里取，一组键只给一个命令 */
 const COMMANDS = {
-  new: { label: "新建文档", icon: FilePlus, shortcut: "mod+n" },
-  "new-folder": { label: "新建文件夹", icon: FolderPlus, shortcut: "mod+shift+n" },
-  "new-window": { label: "新建窗口", icon: AppWindow, shortcut: "mod+alt+n" },
-  open: { label: "打开", icon: FolderOpen, shortcut: "mod+o", own: true },
+  new: { label: "新建文档", icon: FilePlus, shortcut: "mod+n", access: "N" },
+  "new-folder": {
+    label: "新建文件夹",
+    icon: FolderPlus,
+    shortcut: "mod+shift+n",
+    access: "F",
+  },
+  "new-window": { label: "新建窗口", icon: AppWindow, shortcut: "mod+alt+n", access: "W" },
+  open: { label: "打开", icon: FolderOpen, shortcut: "mod+o", own: true, access: "O" },
   "open-window": { label: "在新窗口打开", icon: AppWindow, shortcut: "mod+alt+o" },
-  save: { label: "保存", shortcut: "mod+s" },
-  "save-as": { label: "另存为…", shortcut: "mod+shift+s" },
-  close: { label: "关闭窗口", shortcut: "mod+w" },
-  undo: { label: "撤销", shortcut: "mod+z", own: true },
-  redo: { label: "重做", shortcut: { mac: "mod+shift+z", windows: "mod+y" }, own: true },
-  cut: { label: "剪切", shortcut: "mod+x", own: true },
-  copy: { label: "复制", shortcut: "mod+c", own: true },
-  paste: { label: "粘贴", shortcut: "mod+v", own: true },
-  "select-all": { label: "全选", shortcut: "mod+a", own: true },
-  find: { label: "查找", shortcut: "mod+f" },
+  save: { label: "保存", shortcut: "mod+s", access: "S" },
+  "save-as": { label: "另存为…", shortcut: "mod+shift+s", access: "A" },
+  export: { label: "导出", access: "E" },
+  close: { label: "关闭窗口", shortcut: "mod+w", access: "C" },
+  undo: { label: "撤销", shortcut: "mod+z", own: true, access: "U" },
+  redo: {
+    label: "重做",
+    shortcut: { mac: "mod+shift+z", windows: "mod+y" },
+    own: true,
+    access: "R",
+  },
+  cut: { label: "剪切", shortcut: "mod+x", own: true, access: "T" },
+  copy: { label: "复制", shortcut: "mod+c", own: true, access: "C" },
+  paste: { label: "粘贴", shortcut: "mod+v", own: true, access: "P" },
+  "select-all": { label: "全选", shortcut: "mod+a", own: true, access: "A" },
+  find: { label: "查找", shortcut: "mod+f", access: "F" },
   rename: { label: "重命名", icon: Pencil, shortcut: { mac: "enter", windows: "f2" }, own: true },
   duplicate: { label: "创建副本", icon: Copy, shortcut: "mod+d" },
   info: { label: "显示简介", icon: Info, shortcut: "mod+i" },
@@ -65,21 +80,39 @@ const COMMANDS = {
     danger: true,
     own: true,
   },
-  sidebar: { label: "显示侧边栏", shortcut: "mod+b" },
-  inspector: { label: "显示检查器", shortcut: "mod+alt+i" },
-  "status-bar": { label: "显示状态栏" },
-  "zoom-in": { label: "放大", shortcut: "mod++" },
-  "zoom-out": { label: "缩小", shortcut: "mod+-" },
+  sidebar: { label: "显示侧边栏", shortcut: "mod+b", access: "S" },
+  inspector: { label: "显示检查器", shortcut: "mod+alt+i", access: "I" },
+  "status-bar": { label: "显示状态栏", access: "B" },
+  "zoom-in": { label: "放大", shortcut: "mod++", access: "Z" },
+  "zoom-out": { label: "缩小", shortcut: "mod+-", access: "O" },
   "full-screen": {
     label: { mac: "进入全屏幕", windows: "进入全屏" },
     shortcut: { mac: "mod+ctrl+f", windows: "f11" },
+    access: "F",
   },
   minimize: { label: "最小化", shortcut: { mac: "mod+m" } },
-  palette: { label: "命令面板", shortcut: "mod+shift+p" },
-  settings: { label: "偏好设置", icon: Settings, shortcut: "mod+," },
-  help: { label: "使用说明" },
-  update: { label: "检查更新" },
-  about: { label: "关于" },
+  palette: { label: "命令面板", shortcut: "mod+shift+p", access: "P" },
+  settings: {
+    label: "偏好设置",
+    icon: Settings,
+    shortcut: "mod+,",
+    access: "P",
+    macMenu: "偏好设置…",
+  },
+  help: { label: "使用说明", access: "H" },
+  update: { label: "检查更新", access: "U", macMenu: "检查更新…" },
+  about: { label: "关于", access: "A", macMenu: "关于应用名" },
+  hide: { label: "隐藏应用名", shortcut: { mac: "mod+h" }, own: true },
+  "hide-others": { label: "隐藏其他", shortcut: { mac: "mod+alt+h" }, own: true },
+  "show-all": { label: "全部显示" },
+  // Windows 上不写 Alt+F4：那是系统管的，关的只是当前这个窗口
+  quit: {
+    label: "退出",
+    shortcut: { mac: "mod+q" },
+    own: true,
+    access: "X",
+    macMenu: "退出应用名",
+  },
 } satisfies Record<string, About>;
 
 export type CommandId = keyof typeof COMMANDS;
@@ -89,6 +122,13 @@ export const commandOf = (id: CommandId): About => COMMANDS[id];
 export const commandLabel = (id: CommandId, platform: Platform): string => {
   const { label }: About = COMMANDS[id];
   return typeof label === "string" ? label : label[platform];
+};
+/** 应用菜单里的叫法。Windows 的最后带访问键，写在省略号前面：“另存为(A)…”。now 是现在的叫法 */
+export const menuLabel = (id: CommandId, platform: Platform, now?: string): string => {
+  const { access, macMenu }: About = COMMANDS[id];
+  if (platform === "mac") return now ?? macMenu ?? commandLabel(id, platform);
+  const label = now ?? commandLabel(id, platform);
+  return access ? label.replace(/…?$/, `(${access})$&`) : label;
 };
 
 export type CommandState = {
@@ -225,6 +265,7 @@ export function CommandItems({
   groups,
   actions,
   icons = false,
+  inMenuBar = false,
 }: {
   /** 不是命令的写成元素，例如带下级的“分享到” */
   groups: readonly (readonly (CommandId | ReactElement)[])[];
@@ -232,6 +273,8 @@ export function CommandItems({
   actions?: Actions;
   /** 右键菜单、按钮的菜单有图标；应用菜单和系统的一样，没有 */
   icons?: boolean;
+  /** 放在应用菜单里的，名称带访问键 */
+  inMenuBar?: boolean;
 }) {
   const platform = usePlatform();
   const { states, run } = useCommandList();
@@ -246,7 +289,9 @@ export function CommandItems({
         const state = actions ? own && full(own) : states[id];
         const select = () => (own ? full(own).run() : run(id));
         const common = { shortcut, disabled: !state || state.disabled };
-        const label = state?.label ?? commandLabel(id, platform);
+        const label = inMenuBar
+          ? menuLabel(id, platform, state?.label)
+          : (state?.label ?? commandLabel(id, platform));
         return state?.checked === undefined ? (
           <MenuItem
             key={id}
@@ -269,7 +314,10 @@ export function CommandItems({
 
 type AppMenu = { label: string; groups: readonly (readonly CommandId[])[] };
 
-const FILE = [["new", "new-folder", "new-window"], ["open", "save", "save-as"], ["close"]] as const;
+const FILE = [
+  ["new-window", "new", "new-folder", "open"],
+  ["save", "save-as", "export"],
+] as const;
 const EDIT = [["undo", "redo"], ["cut", "copy", "paste", "select-all"], ["find"]] as const;
 const VIEW = [
   ["sidebar", "inspector", "status-bar"],
@@ -283,14 +331,18 @@ const VIEW = [
  */
 export const APP_MENUS: Record<Platform, readonly AppMenu[]> = {
   mac: [
-    { label: "文件", groups: FILE },
+    {
+      label: "应用名",
+      groups: [["about", "update"], ["settings"], ["hide", "hide-others", "show-all"], ["quit"]],
+    },
+    { label: "文件", groups: [...FILE, ["close"]] },
     { label: "编辑", groups: EDIT },
     { label: "显示", groups: VIEW },
     { label: "窗口", groups: [["minimize"], ["palette"]] },
     { label: "帮助", groups: [["help"]] },
   ],
   windows: [
-    { label: "文件(F)", groups: [...FILE.slice(0, 2), ["settings"], ["close"]] },
+    { label: "文件(F)", groups: [...FILE, ["settings"], ["close", "quit"]] },
     { label: "编辑(E)", groups: EDIT },
     { label: "查看(V)", groups: VIEW },
     {

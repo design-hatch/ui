@@ -39,6 +39,10 @@ const SHELL: Actions = {
   "zoom-in": needsShell,
   "zoom-out": needsShell,
   "full-screen": needsShell,
+  hide: needsShell,
+  "hide-others": needsShell,
+  "show-all": needsShell,
+  quit: needsShell,
 };
 
 export type InWindowProps = Partial<Omit<AppWindowProps, "children">> & {

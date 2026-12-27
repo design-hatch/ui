@@ -157,7 +157,7 @@ export function AppWindow({
     <MenuBar
       menus={APP_MENUS.windows.map(({ label, groups: commands }) => ({
         label,
-        content: <CommandItems groups={commands} />,
+        content: <CommandItems inMenuBar groups={commands} />,
       }))}
     />
   );
@@ -254,16 +254,32 @@ function SidebarPane({
   useEffect(() => {
     if (!searching) return;
     input.current?.focus();
-    /** 点了、用键盘走到了侧边栏外面，就是搜完了。点里面的一项时不能马上收，不然松手时按的已经是别的东西 */
-    const leave = (event: Event) => {
-      if (event.target instanceof Node && !box.current?.contains(event.target))
-        onSearchingChange(false);
+    // 点了、用键盘走到了侧边栏外面，就是搜完了。鼠标要等松开再收：
+    // 按着的时候收，里面的内容会挪开，松手时按的已经是别的东西
+    const isOutside = ({ target }: Event) =>
+      target instanceof Node && !box.current?.contains(target);
+    let pressed: "inside" | "outside" | undefined;
+    const onDown = (event: Event) => {
+      pressed = isOutside(event) ? "outside" : "inside";
     };
-    window.addEventListener("pointerdown", leave, true);
-    window.addEventListener("focusin", leave);
+    const onUp = () => {
+      const left = pressed === "outside";
+      pressed = undefined;
+      // 松开以后马上还有一下点击，等它过去
+      if (left) setTimeout(() => onSearchingChange(false));
+    };
+    const onFocusIn = (event: Event) => {
+      if (!pressed && isOutside(event)) onSearchingChange(false);
+    };
+    window.addEventListener("pointerdown", onDown, true);
+    window.addEventListener("pointerup", onUp, true);
+    window.addEventListener("pointercancel", onUp, true);
+    window.addEventListener("focusin", onFocusIn);
     return () => {
-      window.removeEventListener("pointerdown", leave, true);
-      window.removeEventListener("focusin", leave);
+      window.removeEventListener("pointerdown", onDown, true);
+      window.removeEventListener("pointerup", onUp, true);
+      window.removeEventListener("pointercancel", onUp, true);
+      window.removeEventListener("focusin", onFocusIn);
     };
   }, [searching, input, onSearchingChange]);
 

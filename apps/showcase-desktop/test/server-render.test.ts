@@ -108,3 +108,17 @@ test("登记的屏名都在目录里", async () => {
   const unknown = Object.keys(SCREENS).filter((name) => !SCREEN_NAMES.includes(name));
   assert.deepEqual(unknown, []);
 });
+
+test("Windows 应用菜单里每一项都有访问键，同一个菜单里不重复", async () => {
+  const { APP_MENUS, menuLabel } = (await vite.ssrLoadModule("/src/layouts/commands.tsx")) as {
+    APP_MENUS: Record<string, { label: string; groups: string[][] }[]>;
+    menuLabel: (id: string, platform: string) => string;
+  };
+  const problems = (APP_MENUS["windows"] ?? []).flatMap(({ label, groups }) => {
+    const keys = groups.flat().map((id) => /\((.)\)…?$/.exec(menuLabel(id, "windows"))?.[1] ?? id);
+    return keys
+      .filter((key, index) => key.length > 1 || keys.indexOf(key) !== index)
+      .map((key) => `${label}：${key}`);
+  });
+  assert.deepEqual(problems, []);
+});
