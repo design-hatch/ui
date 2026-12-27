@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  checkFiles,
+  describeRules,
+  explainRejected,
+  formatNames,
+  mayDrop,
+} from "../registry/desktop/ui/parts/file-rules.ts";
+
+const MB = 1024 * 1024;
+/** 只有名字、类型和大小，不真的占内存 */
+function fake(name: string, type = "", size = 1): File {
+  const file = new File([], name, { type });
+  Object.defineProperty(file, "size", { value: size });
+  return file;
+}
+const RULES = { accept: ".pdf,.png,.jpg", maxMB: 50 };
+const reasons = (files: File[], rules: Parameters<typeof checkFiles>[1] = RULES) =>
+  checkFiles(files, rules).rejected.map(({ reason }) => reason);
+
+test("限制写成一句话，和设计稿一致", () => {
+  assert.equal(describeRules(RULES), "支持 PDF、PNG、JPG，单个不超过 50 MB");
+  assert.equal(describeRules({}), "");
+  assert.deepEqual(formatNames("image/*, .PDF, application/pdf, image/jpeg"), [
+    "图片",
+    "PDF",
+    "JPG",
+  ]);
+});
+
+test("松手前只有确定不行才提示", () => {
+  assert.equal(mayDrop(["image/png"], RULES.accept), true);
+  assert.equal(mayDrop(["video/mp4"], RULES.accept), false);
+  assert.equal(mayDrop(["video/mp4", "application/zip"], RULES.accept), false);
+  // 有一个能放就能放
+  assert.equal(mayDrop(["video/mp4", "application/pdf"], RULES.accept), true);
+  // 拿不到类型、系统不认识的，不误报
+  assert.equal(mayDrop([], RULES.accept), true);
+  assert.equal(mayDrop([""], RULES.accept), true);
+  assert.equal(mayDrop(["text/plain"], ".md"), true);
+  assert.equal(mayDrop(["video/mp4"]), true);
+  assert.equal(mayDrop(["image/webp"], "image/*"), true);
+  assert.equal(mayDrop(["application/pdf"], "image/*"), false);
+});
+
+test("名称、类型、大小、个数和文件夹", () => {
+  assert.deepEqual(reasons([fake("报告.PDF")]), []);
+  assert.deepEqual(reasons([fake("演示.mp4", "video/mp4")]), ["type"]);
+  assert.deepEqual(reasons([fake("扫描.pdf", "", 51 * MB)]), ["size"]);
+  assert.deepEqual(reasons([fake("扫描.pdf", "", 50 * MB)]), []);
+  assert.deepEqual(reasons([fake("素材")], { folders: new Set(["素材"]) }), ["folder"]);
+  assert.deepEqual(reasons([fake("a.pdf"), fake("b.pdf")], { multiple: false }), ["count"]);
+  assert.deepEqual(reasons([fake("照片.heic", "image/heic")], { accept: "image/*" }), []);
+  // 没有类型时按后缀认
+  assert.deepEqual(reasons([fake("图.png")], { accept: "image/*" }), []);
+});
+
+test("没有收下的说清楚是哪个、为什么", () => {
+  const explain = (files: File[]) =>
+    explainRejected(checkFiles(files, RULES).rejected, files.length);
+  const video = fake("演示.mp4", "video/mp4");
+  const big = fake("扫描.pdf", "", 51 * MB);
+  const good = fake("报告.pdf");
+  assert.equal(explain([good]), undefined);
+  assert.deepEqual(explain([video]), { title: "不支持这种文件", reason: "只支持 PDF、PNG、JPG" });
+  assert.deepEqual(explain([big]), { title: "文件太大", reason: "单个不能超过 50 MB" });
+  assert.deepEqual(explain([good, video]), {
+    title: "“演示.mp4”没有加上",
+    reason: "只支持 PDF、PNG、JPG",
+  });
+  assert.deepEqual(explain([good, video, big]), {
+    title: "2 个文件没有加上",
+    reason: "只支持 PDF、PNG、JPG；单个不能超过 50 MB",
+  });
+});

@@ -53,7 +53,7 @@ export type TransferPanelProps = Actions & {
   /** 在做什么，写进标题。混在一起时另写，例如“传输” */
   verb?: Verb | (string & {});
   open: boolean;
-  /** 点关闭时传 false。只是收走面板，不取消 */
+  /** 全部结束以后点关闭时传 false；还在传的时候点，只收成一行 */
   onOpenChange: (open: boolean) => void;
   /** 收成一行。不传时组件自己管 */
   collapsed?: boolean;
@@ -101,6 +101,8 @@ function Body({
     onCollapsedChange?.(next);
   };
   const { title, over, succeeded } = summarize(transfers, verb);
+  /** 还在传的时候点关闭只收成一行，已经收着就没有别的可做 */
+  const stuck = collapsed && !over;
 
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -161,15 +163,12 @@ function Body({
           />
           <IconButton
             icon={X}
-            label="关闭"
+            label={stuck ? "传完或取消以后才能关闭" : "关闭"}
             size="sm"
-            onClick={({ detail }) => {
-              // 连点的第二下不算，不然刚收成一行就关掉了
-              if (detail > 1) return;
-              // 还没传完时先收成一行，还看得到进度
-              if (over || collapsed) onOpenChange(false);
-              else collapse(true);
-            }}
+            // 刚收成一行时焦点还在它上面，不能丢
+            focusableWhenDisabled
+            disabled={stuck}
+            onClick={() => (over ? onOpenChange(false) : collapse(true))}
           />
         </div>
         <Collapsible.Panel className={expandMotion}>
