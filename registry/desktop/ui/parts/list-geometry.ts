@@ -1,0 +1,238 @@
+export type Rect = { left: number; top: number; width: number; height: number };
+
+// 大小固定的行、格子排在哪里。滚动时画哪几行、方向键去哪一项、框选碰到了谁，都从这里算，
+// 不用去页面上量，没画出来的也算得到。不依赖界面，测试直接加载这个文件
+
+/** 一组：上面的标题占多高，下面有几项。没有分组的就是一组，标题高 0 */
+export type Section = { header: number; count: number };
+
+/** 怎么排。写了 min 是宫格，一行放得下几个就几个；不写就是一行一项 */
+export type Shape = {
+  /** 一项多高。跟着宽度变的写成函数，例如 16:9 的封面加一行名称 */
+  height: number | ((width: number) => number);
+  /** 项和项之间 */
+  gap?: number;
+  /** 宫格里一项最窄多少，剩下的宽度平均分 */
+  min?: number;
+  /** 第一项上面、最后一项下面、左右两边留多少 */
+  top?: number;
+  bottom?: number;
+  side?: number;
+  /** 分组。不写就是一组 */
+  sections?: readonly Section[];
+  /** 组和组之间 */
+  sectionGap?: number;
+};
+
+/** 算好的排法，单位都是像素。列表、表格、树是一列，宫格是几列 */
+export type Layout = {
+  columns: number;
+  width: number;
+  height: number;
+  gapX: number;
+  gapY: number;
+  /** 四周留多少，第一项从这里开始 */
+  top: number;
+  left: number;
+  bottom: number;
+  sections: readonly Section[];
+  sectionGap: number;
+};
+
+export type Move = "up" | "down" | "left" | "right" | "pageUp" | "pageDown" | "home" | "end";
+
+/** 一组的位置：top 是标题的上边，body 是第一行的上边，bottom 是最后一行的下边 */
+export type Placed = Section & {
+  first: number;
+  rows: number;
+  top: number;
+  body: number;
+  bottom: number;
+};
+
+/** 一行一项时，行的宽度由样式撑满，这里不用知道。写得很宽，横着框到哪里都算碰到 */
+const WIDE = 1e7;
+
+/** 一行放得下几个，最少一个 */
+export const columnsThatFit = (width: number, min: number, gap: number): number =>
+  Math.max(1, Math.floor((width + gap) / (min + gap)));
+
+/** 照外面的宽度排开 */
+export function layoutOf(shape: Shape, width: number, count: number): Layout {
+  const { height, gap = 0, min, top = 0, bottom = 0, side = 0, sectionGap = 0 } = shape;
+  const room = Math.max(0, width - side * 2);
+  const columns = min === undefined ? 1 : columnsThatFit(room, min, gap);
+  const each =
+    min === undefined
+      ? WIDE
+      : Math.max(1, Math.floor((room - gap * (columns - 1)) / columns));
+  return {
+    columns,
+    width: each,
+    height: typeof height === "number" ? height : Math.round(height(each)),
+    gapX: gap,
+    gapY: gap,
+    top,
+    left: side,
+    bottom,
+    sections: shape.sections ?? [{ header: 0, count }],
+    sectionGap,
+  };
+}
+
+const cache = new WeakMap<Layout, readonly Placed[]>();
+
+/** 每一组从哪里开始、到哪里结束。分组标题照它画 */
+export function place(layout: Layout): readonly Placed[] {
+  const known = cache.get(layout);
+  if (known) return known;
+  const { columns, height, gapY, sectionGap } = layout;
+  let first = 0;
+  let top = layout.top;
+  const placed = layout.sections.map(({ header, count }) => {
+    const rows = Math.ceil(count / columns);
+    const body = top + header;
+    const bottom = body + (rows === 0 ? 0 : rows * (height + gapY) - gapY);
+    const own = { header, count, first, rows, top, body, bottom };
+    first += count;
+    top = bottom + sectionGap;
+    return own;
+  });
+  cache.set(layout, placed);
+  return placed;
+}
+
+const countOf = (layout: Layout) => layout.sections.reduce((total, { count }) => total + count, 0);
+
+export const totalHeight = (layout: Layout): number =>
+  (place(layout).at(-1)?.bottom ?? layout.top) + layout.bottom;
+
+const homeOf = (layout: Layout, index: number) =>
+  place(layout).find(({ first, count }) => index >= first && index < first + count);
+
+export function rectOf(layout: Layout, index: number): Rect | undefined {
+  const { columns, width, height, gapX, gapY, left } = layout;
+  const home = homeOf(layout, index);
+  if (!home) return undefined;
+  const at = index - home.first;
+  return {
+    left: left + (at % columns) * (width + gapX),
+    top: home.body + Math.floor(at / columns) * (height + gapY),
+    width,
+    height,
+  };
+}
+
+/** 和这块地方碰到的有哪些，按先后。框选和滚动时画哪几行都用它 */
+export function indexesIn(layout: Layout, area: Rect): number[] {
+  const { columns, width, height, gapX, gapY, left } = layout;
+  const hit: number[] = [];
+  const bounds = (from: number, size: number, start: number, item: number, gap: number) => [
+    Math.max(0, Math.ceil((from - start - item) / (item + gap))),
+    Math.floor((from + size - start) / (item + gap)),
+  ];
+  const [firstColumn = 0, lastColumn = 0] = bounds(area.left, area.width, left, width, gapX);
+  for (const { first, count, body, bottom, rows } of place(layout)) {
+    if (bottom < area.top || body > area.top + area.height) continue;
+    const [firstRow = 0, lastRow = 0] = bounds(area.top, area.height, body, height, gapY);
+    for (let row = firstRow; row <= Math.min(lastRow, rows - 1); row++)
+      for (let column = firstColumn; column <= Math.min(lastColumn, columns - 1); column++) {
+        const index = row * columns + column;
+        if (index < count) hit.push(first + index);
+      }
+  }
+  return hit;
+}
+
+/** 现在要画哪些，从 from 到 to，to 不算。上下各多画 extra */
+export function visibleRange(layout: Layout, top: number, viewport: number, extra = 300) {
+  const area = { left: 0, width: WIDE, top: top - extra, height: viewport + extra * 2 };
+  const hit = indexesIn(layout, area);
+  return { from: hit[0] ?? 0, to: (hit.at(-1) ?? -1) + 1 };
+}
+
+/** 从第 index 项按一下方向键到哪一项。到头了就是它自己 */
+export function step(layout: Layout, index: number, to: Move, viewport: number): number {
+  const last = countOf(layout) - 1;
+  const home = homeOf(layout, index);
+  if (!home) return Math.max(0, Math.min(index, last));
+  const { columns, height, gapY } = layout;
+  if (to === "home") return 0;
+  if (to === "end") return last;
+  if (to === "left") return Math.max(0, index - 1);
+  if (to === "right") return Math.min(last, index + 1);
+  if (to === "pageUp" || to === "pageDown") {
+    const rows = Math.max(1, Math.floor(viewport / (height + gapY)) - 1);
+    let at = index;
+    for (let turn = 0; turn < rows; turn++)
+      at = step(layout, at, to === "pageUp" ? "up" : "down", 0);
+    return at;
+  }
+  const at = index - home.first;
+  const column = at % columns;
+  const next = at + (to === "down" ? columns : -columns);
+  if (next >= 0 && next < home.count) return home.first + next;
+  // 下面那一行不满：还有一行就去它的最后一个
+  if (to === "down" && Math.floor(at / columns) < home.rows - 1) return home.first + home.count - 1;
+  const filled = place(layout).filter((other) => other.count > 0);
+  const other = filled[filled.indexOf(home) + (to === "down" ? 1 : -1)];
+  if (!other) return index;
+  const row = to === "down" ? 0 : (other.rows - 1) * columns;
+  return other.first + Math.min(row + column, other.count - 1);
+}
+
+/** 停在禁用的上面时接着往哪边找 */
+const ONWARD: Record<Move, Move> = {
+  up: "up",
+  down: "down",
+  left: "left",
+  right: "right",
+  pageUp: "up",
+  pageDown: "down",
+  home: "right",
+  end: "left",
+};
+const BACK: Partial<Record<Move, Move>> = { pageUp: "down", pageDown: "up" };
+
+/** 和 step 一样，跳过禁用的。那个方向再没有能停的，就不动 */
+export function reach(
+  layout: Layout,
+  index: number,
+  to: Move,
+  viewport: number,
+  blocked: (index: number) => boolean,
+): number {
+  const landed = step(layout, index, to, viewport);
+  const look = (from: number, toward: Move) => {
+    let at = from;
+    while (blocked(at)) {
+      const next = step(layout, at, toward, 0);
+      if (next === at) return undefined;
+      at = next;
+    }
+    return at;
+  };
+  const back = BACK[to];
+  return look(landed, ONWARD[to]) ?? (back && look(landed, back)) ?? index;
+}
+
+/**
+ * 滚到哪里才看得全这一项，已经看得全就是现在的位置。cover 是吸在顶上的表头、分组标题有多高。
+ * 第一行、最后一行连着外面的留白一起露出来
+ */
+export function scrollToShow(
+  layout: Layout,
+  index: number,
+  top: number,
+  viewport: number,
+  cover = 0,
+): number {
+  const rect = rectOf(layout, index);
+  if (!rect) return top;
+  const filled = place(layout).filter(({ count }) => count > 0);
+  const start = rect.top === filled[0]?.body ? 0 : rect.top;
+  const end = rect.top + rect.height;
+  const bottom = end === filled.at(-1)?.bottom ? totalHeight(layout) : end;
+  // 比看得见的还高时，先保证看得到上边
+  return Math.min(Math.max(top, bottom - viewport), start - cover);
+}
