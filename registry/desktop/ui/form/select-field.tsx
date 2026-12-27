@@ -17,7 +17,7 @@ import {
   OptionTitle,
 } from "@/components/ui/option-panel";
 import { Field, type FieldTexts } from "@/components/ui/parts/field";
-import { fieldAside, fieldBox, type Surface } from "@/components/ui/parts/field-box";
+import { fieldBox, fieldIcon, type Surface } from "@/components/ui/parts/field-box";
 import { floatingLayer } from "@/components/ui/parts/floating";
 import { initials } from "@/components/ui/parts/typeahead";
 import { useFieldValue } from "@/components/ui/parts/use-field-value";
@@ -109,16 +109,19 @@ export function SelectField<Value extends string>({
           ref={trigger}
           className={cx(
             "w-full gap-2 pr-2 text-left select-none",
-            fieldBox({ size: "md", on, error: Boolean(error), disabled, trigger: true }),
+            fieldBox({
+              size: "md",
+              on,
+              error: Boolean(error),
+              disabled,
+              empty: text === undefined,
+              focus: "trigger",
+            }),
           )}
         >
-          {Icon && <Icon size={16} className={fieldAside(disabled)} />}
-          <span
-            className={cx("min-w-0 flex-1 truncate", text === undefined && fieldAside(disabled))}
-          >
-            {text ?? placeholder}
-          </span>
-          <ChevronsUpDown size={16} className={fieldAside(disabled)} />
+          {Icon && <Icon size={16} className={fieldIcon(disabled)} />}
+          <span className="min-w-0 flex-1 truncate">{text ?? placeholder}</span>
+          <ChevronsUpDown size={16} className={fieldIcon(disabled)} />
         </Select.Trigger>
         <Select.Portal container={usePopupContainer()}>
           <Select.Positioner

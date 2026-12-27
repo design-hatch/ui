@@ -27,7 +27,7 @@ import {
   OptionTitle,
 } from "@/components/ui/option-panel";
 import { Field, type FieldTexts } from "@/components/ui/parts/field";
-import { fieldAside, fieldBox, fieldInput, type Surface } from "@/components/ui/parts/field-box";
+import { fieldIcon, fieldBox, fieldInput, type Surface } from "@/components/ui/parts/field-box";
 import { floatingLayer } from "@/components/ui/parts/floating";
 import { exactOption, matchesOption } from "@/components/ui/parts/option-match";
 import { initials } from "@/components/ui/parts/typeahead";
@@ -349,7 +349,7 @@ function Multiple<Value extends string>({
                 aria-label={`去掉${item.label}`}
                 className={cx(
                   "relative before:absolute before:-inset-1",
-                  fieldAside(frame.disabled),
+                  fieldIcon(frame.disabled),
                   !frame.disabled && "hover:text-ui-text-primary",
                 )}
               >
@@ -405,7 +405,7 @@ function Frame({
           aria-label="展开选项"
           className={cx(
             "flex h-8 cursor-default items-center self-start px-2",
-            fieldAside(disabled),
+            fieldIcon(disabled),
           )}
         >
           <ChevronDown size={16} />
