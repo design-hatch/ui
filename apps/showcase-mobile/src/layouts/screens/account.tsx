@@ -24,7 +24,7 @@ const PASSWORD = "sample2026";
 const CODE = "470369";
 const WRONG = "邮箱或密码不对，请检查后重试";
 
-const AREAS = [
+export const AREAS = [
   { value: "+86", label: "中国大陆 +86" },
   { value: "+852", label: "中国香港 +852" },
   { value: "+853", label: "中国澳门 +853" },
@@ -156,7 +156,7 @@ function Login(
 const APPLE_INSET = 4 / 3;
 
 /** Apple 登录用系统提供的按钮，标志和文字都由系统画。这里只看样子，点了不会登录 */
-function AppleButton({ onPress }: { onPress: () => void }) {
+export function AppleButton({ onPress }: { onPress: () => void }) {
   return (
     <View className="rounded-ui-full bg-white shadow-ui-sm">
       <AppleAuthenticationButton

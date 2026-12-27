@@ -1,14 +1,16 @@
-import { useScrollToTop } from "expo-router";
+import { useRouter, useScrollToTop } from "expo-router";
 import { useRef } from "react";
 import { toast } from "@/components/ui/toast";
 import { useDetails, useOpenDetail } from "../../../details";
 import { MessagesPage } from "../../../layouts/messages";
-import { wait } from "../../../layouts/sample-load";
+import { useNetwork } from "../../../network";
 import { soon } from "../../../soon";
 import { useTalks } from "../../../talks";
 
 export default function MessagesScreen() {
+  const router = useRouter();
   const { messages, remove } = useTalks();
+  const { request } = useNetwork();
   const { setOpened } = useDetails();
   const open = useOpenDetail("messages");
   const ref = useRef<{ scrollToTop: () => void }>(null);
@@ -17,9 +19,9 @@ export default function MessagesScreen() {
     <MessagesPage
       ref={ref}
       messages={messages}
-      onRefresh={() => wait(1500)}
+      onRefresh={() => request("messages", 1500)}
       loadMore="end"
-      onSearch={soon}
+      onSearch={() => router.push("/sample/search")}
       onNotifications={soon}
       onOpen={({ name }) => open({ name: "chat", params: { person: name } })}
       onRead={({ name }) => toast.text(`${name}的消息已读`)}

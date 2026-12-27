@@ -19,11 +19,14 @@ import { type Outcome, useAttempt } from "./attempt";
 
 /** 设计稿“账号_注册”：只问必需的信息 */
 export function RegisterPage({
+  initialAgreed = false,
   onBack,
   onSubmit,
   onOpenAgreement,
   onLogin,
 }: {
+  /** 打开时已经勾上同意。只在刚刚在别的页面勾过时传，平时默认不勾 */
+  initialAgreed?: boolean;
   onBack: () => void;
   /** 成功以后由外面离开这一页，例如去输入验证码 */
   onSubmit: (form: LoginForm) => Outcome;
@@ -31,7 +34,7 @@ export function RegisterPage({
   onLogin: () => void;
 }) {
   const [form, setForm] = useState<LoginForm>({ email: "", password: "" });
-  const [agreed, setAgreed] = useState(false);
+  const [agreed, setAgreed] = useState(initialAgreed);
   // 离开输入框后才检查，点过“注册”就全部检查
   const [left, setLeft] = useState({ email: false, password: false });
   const [checked, setChecked] = useState(false);

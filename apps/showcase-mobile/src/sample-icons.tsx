@@ -69,6 +69,23 @@ export const BookmarkIcon = icon(
   "BookmarkIcon",
   <Path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" />,
 );
+/** 已收藏：实心的 BookmarkIcon */
+export function BookmarkFilledIcon({ size = 24, color = "black" }: IconProps) {
+  return (
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill={color}
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <Path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" />
+    </Svg>
+  );
+}
 export const BrushCleaningIcon = icon(
   "BrushCleaningIcon",
   <>
@@ -685,5 +702,14 @@ export const VenusAndMarsIcon = icon(
     <Path d="M17 2h4v4" />
     <Path d="m21 2-5.46 5.46" />
     <Circle cx={12} cy={11} r={5} />
+  </>,
+);
+export const WifiIcon = icon(
+  "WifiIcon",
+  <>
+    <Path d="M12 20h.01" />
+    <Path d="M2 8.82a15 15 0 0 1 20 0" />
+    <Path d="M5 12.859a10 10 0 0 1 14 0" />
+    <Path d="M8.5 16.429a5 5 0 0 1 7 0" />
   </>,
 );

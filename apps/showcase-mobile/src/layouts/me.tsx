@@ -1,5 +1,5 @@
 import type { ComponentRef, Ref } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { type ImageSourcePropType, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Avatar } from "@/components/ui/avatar";
 import { EntryGrid } from "@/components/ui/entry-grid";
@@ -31,19 +31,33 @@ const ENTRIES = [
   { label: "家人", icon: UsersIcon },
 ];
 
+/** 列表里能点开的几项 */
+export type MeEntry = "drafts" | "places" | "help" | "about";
+
 /** 设计稿“详情_个人中心”：用得最多的四个入口做成图标，其余放进列表。底部标签栏由外面放 */
 export function MePage({
+  name,
+  avatar,
+  saved,
   onScan,
   onSettings,
   onProfile,
+  onSaved,
+  onShortcut,
   onOpen,
   ref,
 }: {
+  name: string;
+  avatar?: ImageSourcePropType;
+  /** 收藏了几个 */
+  saved: number;
   onScan: () => void;
   onSettings: () => void;
   onProfile: () => void;
-  /** 点常用入口和列表里的一项 */
-  onOpen: () => void;
+  onSaved: () => void;
+  /** 点四个常用入口 */
+  onShortcut: () => void;
+  onOpen: (entry: MeEntry) => void;
   /** 再点一次标签时用它回到顶部 */
   ref?: Ref<ComponentRef<typeof ScrollView>>;
 }) {
@@ -72,34 +86,58 @@ export function MePage({
           paddingBottom: insets.bottom + 88,
         }}
       >
-        <Me onPress={onProfile} />
+        <Me name={name} avatar={avatar} onPress={onProfile} />
         <StatGroup>
-          <Stat label="收藏" value="36" />
+          <Pressable accessibilityRole="button" onPress={onSaved}>
+            {({ pressed }) => (
+              <>
+                <PressLayer pressed={pressed} className="-inset-y-2 rounded-ui-xl" />
+                <Stat label="收藏" value={String(saved)} />
+              </>
+            )}
+          </Pressable>
           <Stat label="足迹" value="128" />
         </StatGroup>
-        <EntryGrid items={ENTRIES.map((entry) => ({ ...entry, onPress: onOpen }))} />
+        <EntryGrid items={ENTRIES.map((entry) => ({ ...entry, onPress: onShortcut }))} />
         <ListGroup divider="inset-icon">
-          <ListItem icon={FilePenLineIcon} title="草稿" value="2" onPress={onOpen} />
-          <ListItem icon={MapPinIcon} title="地址" onPress={onOpen} />
-          <ListItem icon={CircleQuestionMarkIcon} title="帮助与反馈" onPress={onOpen} />
-          <ListItem icon={InfoIcon} title="关于" onPress={onOpen} />
+          <ListItem
+            icon={FilePenLineIcon}
+            title="草稿"
+            value="2"
+            onPress={() => onOpen("drafts")}
+          />
+          <ListItem icon={MapPinIcon} title="地址" onPress={() => onOpen("places")} />
+          <ListItem
+            icon={CircleQuestionMarkIcon}
+            title="帮助与反馈"
+            onPress={() => onOpen("help")}
+          />
+          <ListItem icon={InfoIcon} title="关于" onPress={() => onOpen("about")} />
         </ListGroup>
       </ScrollView>
     </View>
   );
 }
 
-function Me({ onPress }: { onPress: () => void }) {
+function Me({
+  name,
+  avatar,
+  onPress,
+}: {
+  name: string;
+  avatar?: ImageSourcePropType;
+  onPress: () => void;
+}) {
   const color = useColor("text-tertiary");
   return (
     <Pressable accessibilityRole="button" onPress={onPress}>
       {({ pressed }) => (
         <View className="flex-row items-center gap-4">
           <PressLayer pressed={pressed} className="-inset-x-2 -inset-y-1 rounded-ui-2xl" />
-          <Avatar name="张三" size="lg" />
+          <Avatar name={name} image={avatar} size="lg" />
           <View className="flex-1">
             <Text numberOfLines={1} className="text-ui-2xl font-bold text-ui-text-primary">
-              张三
+              {name}
             </Text>
             <Text numberOfLines={1} className="text-ui-md text-ui-text-secondary">
               查看个人主页

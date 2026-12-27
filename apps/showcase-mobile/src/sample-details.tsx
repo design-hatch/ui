@@ -1,12 +1,18 @@
 import { useRouter } from "expo-router";
+import { useEffect } from "react";
 import { View } from "react-native";
 import { PageState } from "@/components/ui/page-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
-import { type Detail, useDetails } from "./details";
-import { useJoined } from "./joined";
+import { TopBar } from "@/components/ui/top-bar";
+import { type Detail, useDetails, useOpenDetail } from "./details";
 import { ActivityDetailPage } from "./layouts/activity-detail";
-import { ACTIVITY, TODAY } from "./layouts/sample-data";
+import { LoadFailedPage } from "./layouts/load-failed";
+import { ACTIVITY, POSTS, TODAY } from "./layouts/sample-data";
 import { ChatPage } from "./layouts/support-chat";
+import type { SampleTab } from "./layouts/tabs";
+import { useLoad, useNetwork } from "./network";
+import { useSaved, useSession } from "./session";
 import { soon } from "./soon";
 import { useTalks } from "./talks";
 
@@ -35,34 +41,66 @@ export function NoDetail() {
   );
 }
 
+/** 只做了徒步这一个活动的详情，推荐里讲这条路线的文章也打开它 */
+const READY = [ACTIVITY.title, POSTS[0]?.title];
+
+/** 点开首页、发现、搜索和收藏里的一条。tab 见 useOpenDetail */
+export function useOpenItem(tab?: SampleTab) {
+  const open = useOpenDetail(tab);
+  return ({ title }: { title: string }) =>
+    READY.includes(title) ? open({ name: "activity" }) : soon();
+}
+
 function SampleActivity({ onBack, onCoverChange = () => {} }: Actions) {
   const router = useRouter();
-  const { joinedOn, setJoinedOn } = useJoined();
+  const { signedIn, account, update, need, thread } = useSession();
+  const { request } = useNetwork();
+  const { isSaved, toggle } = useSaved();
   const { position } = useDetails().noteOf({ name: "activity" });
+  const { status, offline, load } = useLoad("activity");
+  const ready = status === "done";
+  // 封面图还没出来，状态栏先用普通的颜色
+  useEffect(() => {
+    if (!ready) onCoverChange(false);
+  }, [ready, onCoverChange]);
+
+  if (status === "failed")
+    return <LoadFailedPage title="活动详情" offline={offline} onBack={onBack} onRetry={load} />;
+  if (!ready)
+    return (
+      <View className="flex-1 bg-ui-bg-page">
+        <Skeleton type="detail" />
+        <TopBar variant="cover" onBack={onBack} className="absolute inset-x-0 top-0" />
+      </View>
+    );
   return (
     <ActivityDetailPage
       activity={ACTIVITY}
-      joinedOn={joinedOn}
+      comments={thread.total}
+      saved={isSaved(ACTIVITY.title)}
+      joinedOn={signedIn ? account.joinedOn : undefined}
       today={TODAY}
       position={position}
       onCoverChange={onCoverChange}
       onBack={onBack}
-      onSignUp={() => router.push("/sample/sign-up")}
+      // 登录以后才知道，这个账号早就报过名：停在详情，按钮已经变成“已报名”
+      onSignUp={() => need(({ joinedOn }) => joinedOn ?? router.push("/sample/sign-up"))}
       onCancelSignUp={async () => {
-        setJoinedOn(undefined);
+        await request("cancel-sign-up");
+        update(() => ({ joinedOn: undefined }));
         toast.success("已取消报名");
         return undefined;
       }}
       onViewTicket={soon}
       onShare={soon}
-      onSave={soon}
-      onOpen={soon}
+      onSave={() => toggle({ ...ACTIVITY, description: `${ACTIVITY.place}集合` })}
+      onOpen={(entry) => (entry === "comments" ? router.push("/sample/comments") : soon())}
     />
   );
 }
 
 function SampleChat({ person, onBack }: Actions & { person: string }) {
-  const { talkWith, send } = useTalks();
+  const { talkWith, send, resend } = useTalks();
   const note = useDetails().noteOf({ name: "chat", params: { person } });
   return (
     <ChatPage
@@ -79,7 +117,7 @@ function SampleChat({ person, onBack }: Actions & { person: string }) {
       onSend={(text) => send(person, text)}
       onAddImage={soon}
       onAddFile={soon}
-      onResend={() => {}}
+      onResend={(id) => resend(person, id)}
       onCancel={() => {}}
       onOpen={soon}
     />

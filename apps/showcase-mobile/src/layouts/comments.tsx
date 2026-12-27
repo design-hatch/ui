@@ -27,7 +27,7 @@ import { useSides } from "@/components/ui/use-sides";
 import { FlagIcon } from "../sample-icons";
 import { type Report, ReportSheet } from "./report-sheet";
 
-type Comment = {
+export type Comment = {
   id: string;
   name: string;
   text: string;
@@ -40,8 +40,20 @@ type Comment = {
 };
 type Sort = "hot" | "new";
 
+/** 一个活动的评论。放在页面外面，离开再回来还在 */
+export type Thread = {
+  /** 按最热排 */
+  comments: readonly Comment[];
+  /** 自己刚写的 */
+  mine: readonly Comment[];
+  /** 一共几条，算上还没加载的 */
+  total: number;
+  /** 屏蔽了谁 */
+  blocked: readonly string[];
+};
+
+/** 示例里自己说的话都记在这个名字下，显示时换成现在的昵称 */
 const ME = "张三";
-const TOTAL = 128;
 const SORTS: readonly { value: Sort; label: string }[] = [
   { value: "hot", label: "最热" },
   { value: "new", label: "最新" },
@@ -100,12 +112,20 @@ const COMMENTS: readonly Comment[] = [
   },
 ];
 
+export const THREAD: Thread = { comments: COMMENTS, mine: [], total: 128, blocked: [] };
+
 /** 被回复的评论离输入栏这么远 */
 const GAP = 40;
 /** 顶部栏的高度，不算安全区 */
 const BAR = 56;
 
 export type CommentsPageProps = {
+  thread: Thread;
+  onChange: (update: (now: Thread) => Thread) => void;
+  /** 自己的昵称 */
+  me?: string;
+  /** 发送、点赞和举报之前问一下，返回 false 就先不做，写好的字还在。例如没登录时去登录 */
+  allow?: () => boolean;
   /** 打开时正在回复哪一条，已经写了什么 */
   startReplying?: { id: string; draft: string };
   /** 打开时正在举报哪一条，已经选了什么原因 */
@@ -115,16 +135,25 @@ export type CommentsPageProps = {
 };
 
 /** 设计稿“互动”：评论、写评论、举报 */
-export function CommentsPage({ startReplying, startReporting, onBack, onCopy }: CommentsPageProps) {
+export function CommentsPage({
+  thread,
+  onChange,
+  me = ME,
+  allow = () => true,
+  startReplying,
+  startReporting,
+  onBack,
+  onCopy,
+}: CommentsPageProps) {
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
-  const [comments, setComments] = useState(COMMENTS);
-  // 自己刚写的排在最前面，不管怎么排序都看得到
-  const [mine, setMine] = useState<readonly Comment[]>([]);
-  const [total, setTotal] = useState(TOTAL);
+  const { comments, mine, total, blocked } = thread;
+  /** 改其中几条，自己写的也算 */
+  const edit = (change: (comment: Comment) => Comment) =>
+    onChange((now) => ({ ...now, comments: now.comments.map(change), mine: now.mine.map(change) }));
   const [sort, setSort] = useState<Sort>("hot");
   const [expanded, setExpanded] = useState<readonly string[]>([]);
-  const [blocked, setBlocked] = useState<readonly string[]>([]);
+  // 自己刚写的排在最前面，不管怎么排序都看得到
   const all = [...mine, ...(sort === "hot" ? comments : comments.toReversed())];
   const shown = all.filter(({ name }) => !blocked.includes(name));
 
@@ -189,22 +218,23 @@ export function CommentsPage({ startReplying, startReporting, onBack, onCopy }: 
   const dim = usePresence(lit !== undefined);
 
   const send = () => {
+    if (!allow()) return Keyboard.dismiss();
     const text = draft.trim();
     const id = String(Date.now());
     if (target === undefined) {
-      setMine((before) => [{ id, name: ME, text, time: "刚刚", likes: 0, replies: [] }, ...before]);
+      const written = { id, name: ME, text, time: "刚刚", likes: 0, replies: [] };
+      onChange((now) => ({ ...now, mine: [written, ...now.mine] }));
       scrollTo(0);
     } else {
-      const add = (comment: Comment) =>
+      edit((comment) =>
         comment.id === target
           ? { ...comment, replies: [...comment.replies, { id, name: ME, text }] }
-          : comment;
-      setComments((before) => before.map(add));
-      setMine((before) => before.map(add));
+          : comment,
+      );
       setExpanded((before) => [...before, target]);
       sent.current = lit && { id: target, y: lit.y };
     }
-    setTotal(total + 1);
+    onChange((now) => ({ ...now, total: now.total + 1 }));
     setDraft("");
     setTarget(undefined);
     clearing.current = input.current?.isFocused() ?? false;
@@ -221,20 +251,20 @@ export function CommentsPage({ startReplying, startReporting, onBack, onCopy }: 
   };
 
   const like = (id: string) => {
-    const toggle = (comment: Comment) =>
+    if (!allow()) return;
+    edit((comment) =>
       comment.id === id
         ? {
             ...comment,
             liked: !comment.liked,
             likes: comment.likes + (comment.liked ? -1 : 1),
           }
-        : comment;
-    setComments((before) => before.map(toggle));
-    setMine((before) => before.map(toggle));
+        : comment,
+    );
   };
 
   const [report, setReport] = useState<Report | undefined>(() => {
-    const comment = COMMENTS.find(({ id }) => id === startReporting?.id);
+    const comment = comments.find(({ id }) => id === startReporting?.id);
     return comment && { ...comment, reason: startReporting?.reason, block: false };
   });
   const [reporting, setReporting] = useState(report !== undefined);
@@ -296,6 +326,7 @@ export function CommentsPage({ startReplying, startReporting, onBack, onCopy }: 
                             label: "举报",
                             icon: FlagIcon,
                             onPress: () => {
+                              if (!allow()) return;
                               setReport({ ...item, reason: undefined, block: false });
                               setReporting(true);
                             },
@@ -305,7 +336,7 @@ export function CommentsPage({ startReplying, startReporting, onBack, onCopy }: 
                 ]}
               >
                 <CommentItem
-                  {...item}
+                  {...named(item, me)}
                   likes={likes}
                   onLike={() => like(item.id)}
                   onReply={() => reply(item.id)}
@@ -320,6 +351,7 @@ export function CommentsPage({ startReplying, startReporting, onBack, onCopy }: 
       {dim.mounted && (
         <ReplyingTo
           comment={lit?.comment}
+          me={me}
           y={litY}
           progress={dim.progress}
           onHeight={setLitHeight}
@@ -365,7 +397,8 @@ export function CommentsPage({ startReplying, startReporting, onBack, onCopy }: 
             // 假装提交了一会儿
             await new Promise((done) => setTimeout(done, 800));
             setReporting(false);
-            if (report.block) setBlocked([...blocked, report.name]);
+            if (report.block)
+              onChange((now) => ({ ...now, blocked: [...now.blocked, report.name] }));
             toast.success(report.block ? "已举报并屏蔽" : "已举报，结果会通知你");
           }}
         />
@@ -374,15 +407,33 @@ export function CommentsPage({ startReplying, startReporting, onBack, onCopy }: 
   );
 }
 
+/** 别人眼里的样子：自己说过的话都署上这个名字，不再跟着昵称变，点过的赞只留在数字里。换账号和没登录时用 */
+export function signThread(thread: Thread, name: string): Thread {
+  const sign = (comment: Comment) => ({ ...named(comment, name), liked: false });
+  return { ...thread, comments: thread.comments.map(sign), mine: thread.mine.map(sign) };
+}
+
+/** 自己说的话，名字写成现在的昵称 */
+function named<Item extends Pick<Comment, "name" | "replies">>(item: Item, me: string): Item {
+  const rename = (name: string) => (name === ME ? me : name);
+  return {
+    ...item,
+    name: rename(item.name),
+    replies: item.replies.map((reply) => ({ ...reply, name: rename(reply.name) })),
+  };
+}
+
 /** 页面变暗，只留下被回复的那条，知道在回谁。点暗的地方收起键盘 */
 function ReplyingTo({
   comment,
+  me,
   y,
   progress,
   onHeight,
 }: {
   /** 收起时已经没有了，沿用最后一次的 */
   comment?: Comment;
+  me: string;
   y: SharedValue<number>;
   progress: SharedValue<number>;
   onHeight: (height: number) => void;
@@ -410,7 +461,7 @@ function ReplyingTo({
           ]}
         >
           <View className="rounded-ui-2xl bg-ui-bg-surface shadow-ui-sm">
-            <CommentItem {...content} replies={undefined} onReply={() => {}} />
+            <CommentItem {...named(content, me)} replies={undefined} onReply={() => {}} />
           </View>
         </Animated.View>
       )}

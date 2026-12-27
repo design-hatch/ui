@@ -1,14 +1,15 @@
 import { Appearance, useColorScheme } from "react-native";
+import { createChoice } from "./choice";
 
 export type ThemeChoice = "unspecified" | "light" | "dark";
 
-/** 只记到退出应用为止，重启后跟随系统 */
-let choice: ThemeChoice = "unspecified";
+/** 重启后跟随系统 */
+const theme = createChoice<ThemeChoice>("unspecified");
 
-export const themeChoice = () => choice;
+export const useThemeChoice = theme.use;
 
 export function setThemeChoice(next: ThemeChoice) {
-  choice = next;
+  theme.set(next);
   Appearance.setColorScheme(next);
 }
 

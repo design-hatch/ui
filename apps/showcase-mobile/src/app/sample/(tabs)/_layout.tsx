@@ -9,6 +9,8 @@ import { TabBar } from "@/components/ui/tab-bar";
 import { useDetails } from "../../../details";
 import { type SampleTab, TABS } from "../../../layouts/tabs";
 import { NoDetail, SampleDetail } from "../../../sample-details";
+import { useSession } from "../../../session";
+import { useTalks } from "../../../talks";
 import { TwoPane } from "../../../two-pane";
 
 /** 一级页面。页面由导航库管，标签栏用组件，换页的过渡照 workspace 的动效表配。宽屏上右边一栏放点开的详情 */
@@ -83,17 +85,24 @@ const slide =
   });
 
 function SampleTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
+  const { signedIn, need } = useSession();
+  const { messages } = useTalks();
   const current = state.routes[state.index];
   const press = (value: SampleTab) => {
     const route = state.routes.find(({ name }) => name === value);
     if (!route) return;
+    // 没登录看不了消息：停在原处，直接打开登录，登录完再换过去
+    if (value === "messages" && !signedIn) return need(() => navigateToTab(route.key));
     // 页面里的 useScrollToTop 靠这个通知回到顶部
     const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
     if (route !== current && !event.defaultPrevented) navigateToTab(route.key);
   };
   return (
     <TabBar
-      items={TABS}
+      // 没登录，或者没有对话，就没有未读
+      items={
+        signedIn && messages.length > 0 ? TABS : TABS.map((tab) => ({ ...tab, unread: undefined }))
+      }
       value={current?.name as SampleTab}
       onValueChange={press}
       onReselect={press}

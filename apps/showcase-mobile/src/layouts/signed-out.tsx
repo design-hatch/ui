@@ -1,3 +1,4 @@
+import type { ComponentRef, Ref } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Avatar } from "@/components/ui/avatar";
@@ -35,13 +36,16 @@ export function SignedOutPage({
   onSettings,
   onLogin,
   onOpen,
+  ref,
 }: {
   onScan: () => void;
   onSettings: () => void;
   /** 点最上面一行，或者点要登录才能看的入口 */
   onLogin: () => void;
   /** 点不用登录也能看的，例如“关于” */
-  onOpen: () => void;
+  onOpen: (entry: "help" | "about") => void;
+  /** 再点一次标签时用它回到顶部 */
+  ref?: Ref<ComponentRef<typeof ScrollView>>;
 }) {
   const insets = useSafeAreaInsets();
   const sides = useSides(16);
@@ -58,6 +62,7 @@ export function SignedOutPage({
         ]}
       />
       <ScrollView
+        ref={ref}
         onScroll={onScroll}
         contentContainerStyle={{
           gap: 20,
@@ -72,8 +77,12 @@ export function SignedOutPage({
         <ListGroup divider="inset-icon">
           <ListItem icon={FilePenLineIcon} title="草稿" onPress={onLogin} />
           <ListItem icon={MapPinIcon} title="地址" onPress={onLogin} />
-          <ListItem icon={CircleQuestionMarkIcon} title="帮助与反馈" onPress={onOpen} />
-          <ListItem icon={InfoIcon} title="关于" onPress={onOpen} />
+          <ListItem
+            icon={CircleQuestionMarkIcon}
+            title="帮助与反馈"
+            onPress={() => onOpen("help")}
+          />
+          <ListItem icon={InfoIcon} title="关于" onPress={() => onOpen("about")} />
         </ListGroup>
       </ScrollView>
     </View>

@@ -42,8 +42,8 @@ export function SettingsPage({
   onOpen: (entry: SettingsEntry) => void;
   /** 清理完由外面更新 summary.cache */
   onClearCache: () => Outcome;
-  /** 成功以后由外面离开这一页 */
-  onLogout: () => Outcome;
+  /** 成功以后由外面离开这一页。没登录就不传，不显示这个按钮 */
+  onLogout?: () => Outcome;
 }) {
   const [clearing, setClearing] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -99,15 +99,19 @@ export function SettingsPage({
           onPress={clear}
         />
       </ListGroup>
-      <Button variant="danger" label="退出登录" onPress={() => setLeaving(true)} />
-      <ConfirmDialog
-        visible={leaving}
-        title="退出登录？"
-        message="退出后收不到活动提醒，重新登录就能看到原来的内容。"
-        action="退出"
-        onCancel={() => setLeaving(false)}
-        onConfirm={onLogout}
-      />
+      {onLogout && (
+        <>
+          <Button variant="danger" label="退出登录" onPress={() => setLeaving(true)} />
+          <ConfirmDialog
+            visible={leaving}
+            title="退出登录？"
+            message="退出后收不到活动提醒，重新登录就能看到原来的内容。"
+            action="退出"
+            onCancel={() => setLeaving(false)}
+            onConfirm={onLogout}
+          />
+        </>
+      )}
     </SettingsFrame>
   );
 }

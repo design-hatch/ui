@@ -149,7 +149,7 @@ function SignUp(
       // 这里不接着往下走，点提交就看带原因的样子
       onSubmit={async () => ({
         title: "这里提交不了",
-        message: "回到目录，点“从首页走一遍”可以报名成功。",
+        message: "回到目录，在“应用”里打开示例应用，可以报名成功。",
       })}
       onViewActivity={soon}
     />

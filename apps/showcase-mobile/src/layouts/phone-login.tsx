@@ -32,6 +32,7 @@ function checkPhone({ area, phone }: PhoneLoginForm) {
 export function PhoneLoginPage({
   areas,
   initialForm,
+  initialAgreed = false,
   onBack,
   onSendCode,
   onSubmit,
@@ -44,6 +45,8 @@ export function PhoneLoginPage({
   /** 能选的区号，value 是“+86”，label 写上地区 */
   areas: readonly PickerOption[];
   initialForm: PhoneLoginForm;
+  /** 打开时已经勾上同意。只在刚刚在别的页面勾过时传，平时默认不勾 */
+  initialAgreed?: boolean;
   onBack: () => void;
   onSendCode: (form: PhoneLoginForm) => Outcome;
   /** 成功以后由外面离开这一页 */
@@ -57,7 +60,7 @@ export function PhoneLoginPage({
 }) {
   const [form, setForm] = useState(initialForm);
   const [picking, setPicking] = useState(false);
-  const [agreed, setAgreed] = useState(false);
+  const [agreed, setAgreed] = useState(initialAgreed);
   const [left, setLeft] = useState(false);
   // 点“获取验证码”只检查手机号，点“登录”全部检查
   const [checked, setChecked] = useState({ phone: false, all: false });

@@ -12,7 +12,7 @@ import {
   UserRoundIcon,
 } from "../../sample-icons";
 import { soon } from "../../soon";
-import { setThemeChoice, type ThemeChoice, themeChoice } from "../../theme";
+import { setThemeChoice, type ThemeChoice, useThemeChoice } from "../../theme";
 import { AboutPage } from "../about";
 import { AccountSecurityPage } from "../account-security";
 import { CropAvatarPage } from "../crop-avatar";
@@ -25,7 +25,9 @@ import { SettingsChoicePage } from "../settings-choice";
 import { SettingsNotificationsPage } from "../settings-notifications";
 
 /** 头像用的照片，裁剪的也是这一张 */
-const PHOTO = require("../../../assets/photos/home-desk.jpg");
+export const PHOTO = require("../../../assets/photos/home-desk.jpg");
+
+export const PHOTO_SIZE = { width: 1344, height: 756 };
 
 /** 假装存到服务器，都会成功 */
 const save = async () => {
@@ -33,13 +35,13 @@ const save = async () => {
   return undefined;
 };
 
-const THEMES = [
+export const THEMES = [
   { value: "unspecified", label: "跟随系统", icon: SmartphoneIcon },
   { value: "light", label: "浅色", icon: SunIcon },
   { value: "dark", label: "深色", icon: MoonIcon },
 ] as const satisfies readonly { value: ThemeChoice; label: string; icon: typeof SunIcon }[];
 
-const REGIONS = [
+export const REGIONS = [
   {
     value: "zhejiang",
     label: "浙江",
@@ -64,7 +66,7 @@ const REGIONS = [
 /** 能通过的验证码 */
 const CODE = "470369";
 
-const EFFECTS = [
+export const EFFECTS = [
   {
     icon: UserRoundIcon,
     title: "个人资料",
@@ -118,7 +120,7 @@ export const SETTINGS: Screens<"设置"> = {
       <PictureStatusBar onPicture />
       <CropAvatarPage
         image={PHOTO}
-        imageSize={{ width: 1344, height: 756 }}
+        imageSize={PHOTO_SIZE}
         onBack={onBack}
         // 展示应用没装处理图片的库，转不了
         onRotate={soon}
@@ -188,19 +190,15 @@ function Settings({ onBack }: { onBack: () => void }) {
 }
 
 /** 真的会切换展示应用的深浅色，和首页右上角的一样 */
-function Appearance({ onBack }: { onBack: () => void }) {
-  const [choice, setChoice] = useState(themeChoice);
+export function Appearance({ onBack }: { onBack: () => void }) {
   return (
     <SettingsChoicePage
       title="外观"
       group="深浅色"
       note="跟随系统时，手机切换深色模式，应用也会跟着变。"
       options={THEMES}
-      value={choice}
-      onChange={(value) => {
-        setChoice(value);
-        setThemeChoice(value);
-      }}
+      value={useThemeChoice()}
+      onChange={setThemeChoice}
       onBack={onBack}
     />
   );

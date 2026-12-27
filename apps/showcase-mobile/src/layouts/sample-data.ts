@@ -91,7 +91,6 @@ export const ACTIVITY: Activity = {
     { icon: CupSodaIcon, text: "一瓶水和一点干粮" },
     { icon: ShirtIcon, text: "一件薄外套，江边风大" },
   ],
-  comments: 128,
   related: [
     {
       image: require("../../assets/photos/evening-run.jpg"),

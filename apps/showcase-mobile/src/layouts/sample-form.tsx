@@ -10,6 +10,7 @@ export function useSampleForm({
   changed,
   startAsking = false,
   failFirst = false,
+  send = () => wait(1500),
   success,
   onBack,
 }: {
@@ -19,6 +20,8 @@ export function useSampleForm({
   startAsking?: boolean;
   /** 第一次提交故意不成功，用来看重试 */
   failFirst?: boolean;
+  /** 怎么提交，没成功就抛出错误 */
+  send?: () => Promise<void>;
   /** 成功后的轻提示 */
   success: string;
   onBack: () => void;
@@ -30,8 +33,11 @@ export function useSampleForm({
 
   const submit = async (): SubmitResult => {
     setSubmitting(true);
-    await wait(1500);
-    if (failing) {
+    const sent = await send().then(
+      () => true,
+      () => false,
+    );
+    if (failing || !sent) {
       setFailing(false);
       // 不改回来，“返回”会一直被拦住
       setSubmitting(false);

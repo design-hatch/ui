@@ -1,11 +1,11 @@
 import { useRouter } from "expo-router";
-import { useJoined } from "../../joined";
 import { ACTIVITY, TODAY } from "../../layouts/sample-data";
 import { SignedUpPage } from "../../layouts/submitted";
+import { useSession } from "../../session";
 
 export default function SignedUpScreen() {
   const router = useRouter();
-  const { joinedOn = ACTIVITY.day } = useJoined();
+  const { joinedOn = ACTIVITY.day } = useSession().account;
   return (
     <SignedUpPage
       activity={ACTIVITY}

@@ -1,36 +1,47 @@
 import { Stack } from "expo-router";
 import type { ComponentProps } from "react";
 import { useStatusBarStyle } from "@/components/ui/status-bar";
+import { BrandScope } from "../../brand";
 import { DetailsProvider, useDetails, useMoveDetails } from "../../details";
-import { JoinedProvider } from "../../joined";
 import type { SampleTab } from "../../layouts/tabs";
+import { NetworkProvider } from "../../network";
+import { SessionProvider } from "../../session";
 import { TalksProvider } from "../../talks";
 
 export const unstable_settings = { anchor: "(tabs)" };
 
-/** 能走通的两条流程：首页 → 活动详情 → 报名 → 提交成功，消息 → 对话。宽屏上列表和详情并排 */
+/**
+ * 能走通的示例应用：登录和退出，搜索、详情、报名、评论和收藏，消息和对话，资料、设置和帮助。
+ * 宽屏上列表和详情并排。品牌色、从哪开始和网络情形是入口页里选的
+ */
 export default function SampleLayout() {
   return (
-    <JoinedProvider>
-      <TalksProvider>
-        <DetailsProvider>
-          <SampleStack />
-        </DetailsProvider>
-      </TalksProvider>
-    </JoinedProvider>
+    <BrandScope>
+      <NetworkProvider>
+        <SessionProvider>
+          <TalksProvider>
+            <DetailsProvider>
+              <SampleStack />
+            </DetailsProvider>
+          </TalksProvider>
+        </SessionProvider>
+      </NetworkProvider>
+    </BrandScope>
   );
 }
 
 function SampleStack() {
   const { moving } = useDetails();
+  const statusBarStyle = useStatusBarStyle();
   return (
     <Stack
       layout={(props) => <FollowWidth {...props} />}
-      screenOptions={{
+      screenOptions={({ route }) => ({
         headerShown: false,
-        statusBarStyle: useStatusBarStyle(),
-        animation: moving ? "none" : "default",
-      }}
+        statusBarStyle,
+        // 登录左上角是关闭，从下面出来
+        animation: moving ? "none" : route.name === "login" ? "slide_from_bottom" : "default",
+      })}
     />
   );
 }

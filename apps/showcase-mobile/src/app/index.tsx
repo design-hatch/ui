@@ -1,31 +1,35 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { type ComponentType, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ListGroup, ListItem } from "@/components/ui/list";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Text } from "@/components/ui/text";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
 import { useSides } from "@/components/ui/use-sides";
 import { CATEGORIES, componentsIn } from "../gallery";
 import { SCREENS } from "../layouts/catalog";
 import { LAYOUTS } from "../layouts/names";
-import { HouseIcon, PaletteIcon } from "../sample-icons";
+import { SampleEntry } from "../sample-entry";
+import { PaletteIcon } from "../sample-icons";
 
 const ENTRIES = [
   { value: "components", label: "组件" },
   { value: "layouts", label: "页面" },
+  { value: "app", label: "应用" },
 ] as const;
 type Entry = (typeof ENTRIES)[number]["value"];
 
-/** 目录：组件逐个看各种样子，页面看它们拼在一起 */
+/** 目录：组件逐个看各种样子，页面看它们拼在一起，应用把页面连起来走一遍 */
 export default function IndexScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const sides = useSides(16);
   const [entry, setEntry] = useState<Entry>("components");
   const { scrolled, onScroll, reset } = useScrolled();
+  const Content = CONTENT[entry];
   return (
     <View className="flex-1 bg-ui-bg-page">
       <TopBar
@@ -55,7 +59,7 @@ export default function IndexScreen() {
           paddingBottom: insets.bottom + 24,
         }}
       >
-        {entry === "components" ? <Components /> : <Layouts />}
+        <Content />
       </ScrollView>
     </View>
   );
@@ -87,14 +91,9 @@ function Layouts() {
   const router = useRouter();
   return (
     <>
-      <ListGroup footer="有的页面没有返回按钮，从屏幕左边缘往右滑，或者用系统的返回键，就能回到这里。">
-        <ListItem
-          icon={HouseIcon}
-          title="从首页走一遍"
-          description="四个标签页，活动报名和对话"
-          onPress={() => router.push("/sample")}
-        />
-      </ListGroup>
+      <Text className="text-ui-xs text-ui-text-secondary">
+        有的页面没有返回按钮，从屏幕左边缘往右滑，或者用系统的返回键，就能回到这里。
+      </Text>
       {Object.entries(LAYOUTS).map(([layout, states]) => (
         <ListGroup key={layout} title={layout}>
           {states.map((state) => {
@@ -115,3 +114,9 @@ function Layouts() {
     </>
   );
 }
+
+const CONTENT: Record<Entry, ComponentType> = {
+  components: Components,
+  layouts: Layouts,
+  app: SampleEntry,
+};

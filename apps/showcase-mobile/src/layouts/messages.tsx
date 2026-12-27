@@ -7,11 +7,12 @@ import { FlatList, type FlatListSection } from "@/components/ui/flat-list";
 import { SearchIcon, TrashIcon } from "@/components/ui/icons";
 import { ListItem } from "@/components/ui/list";
 import type { LoadMoreStatus } from "@/components/ui/load-more";
+import { PageState } from "@/components/ui/page-state";
 import { SwipeAction, type SwipeActionProps } from "@/components/ui/swipe-action";
 import { Text } from "@/components/ui/text";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
-import { BellIcon, MailOpenIcon } from "../sample-icons";
+import { BellIcon, MailOpenIcon, MessageIcon } from "../sample-icons";
 
 export type Message = {
   /** 头像里的一个字 */
@@ -99,7 +100,16 @@ export function MessagesPage({
         divider="inset-avatar"
         onRefresh={onRefresh}
         defaultRefreshing={startRefreshing}
-        loadMore={loadMore}
+        loadMore={messages.length > 0 ? loadMore : undefined}
+        ListEmptyComponent={
+          <PageState
+            type="empty"
+            icon={MessageIcon}
+            title="还没有消息"
+            message="有人给你发消息时，会显示在这里。"
+            className="pt-24"
+          />
+        }
         onScroll={onScroll}
         // 标签栏高 72，最后一条停在它上方 16
         contentContainerStyle={{ paddingBottom: insets.bottom + 88 }}

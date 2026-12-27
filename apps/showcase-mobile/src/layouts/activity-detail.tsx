@@ -17,6 +17,7 @@ import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
 import { useSides } from "@/components/ui/use-sides";
 import {
+  BookmarkFilledIcon,
   BookmarkIcon,
   CalendarIcon,
   MessageIcon,
@@ -50,7 +51,6 @@ export type Activity = {
   seats: number;
   intro: string;
   bring: readonly { icon: IconComponent; text: string }[];
-  comments: number;
   related: readonly {
     image: ImageSourcePropType;
     title: string;
@@ -60,8 +60,15 @@ export type Activity = {
   }[];
 };
 
+/** 正文里能点开的几处 */
+export type ActivityEntry = "time" | "place" | "people" | "comments" | "related";
+
 export type ActivityDetailPageProps = {
   activity: Activity;
+  /** 一共有几条评论 */
+  comments: number;
+  /** 已经收藏 */
+  saved?: boolean;
   /** 报了哪天的名。没报名不传 */
   joinedOn?: Date;
   /** 打开时就停在最下面，对照“已滚动”用 */
@@ -77,9 +84,9 @@ export type ActivityDetailPageProps = {
   onCancelSignUp: () => Outcome;
   onViewTicket: () => void;
   onShare: () => void;
+  /** 收藏，已经收藏的就取消 */
   onSave: () => void;
-  /** 点时间、地点、报名的人、评论和相关活动 */
-  onOpen: () => void;
+  onOpen: (entry: ActivityEntry) => void;
   /** 今天是哪天，不是今年的日期要写年份。不传就用手机上的 */
   today?: Date;
 };
@@ -87,6 +94,8 @@ export type ActivityDetailPageProps = {
 /** 设计稿“详情”：图文详情的未滚动、已滚动、已报名 */
 export function ActivityDetailPage({
   activity,
+  comments,
+  saved = false,
   joinedOn,
   startAtEnd = false,
   position,
@@ -116,6 +125,12 @@ export function ActivityDetailPage({
   useEffect(() => onCoverChange(covered), [covered, onCoverChange]);
   const joined = joinedOn !== undefined;
   const [day = "", weekday = ""] = formatDay(joinedOn ?? activity.day, today).split(" ");
+  const actions = [
+    { icon: Share2Icon, label: "分享", onPress: onShare },
+    saved
+      ? { icon: BookmarkFilledIcon, label: "取消收藏", onPress: onSave }
+      : { icon: BookmarkIcon, label: "收藏", onPress: onSave },
+  ];
 
   return (
     <View className="flex-1 bg-ui-bg-page">
@@ -161,19 +176,19 @@ export function ActivityDetailPage({
                 icon={CalendarIcon}
                 title={`${day} ${weekday} ${activity.time}`}
                 description={activity.duration}
-                onPress={onOpen}
+                onPress={() => onOpen("time")}
               />
               <ListItem
                 icon={MapPinIcon}
                 title={activity.place}
                 description={activity.distance}
-                onPress={onOpen}
+                onPress={() => onOpen("place")}
               />
               <ListItem
                 icon={UsersIcon}
                 title={`${activity.people + (joined ? 1 : 0)} 人已报名`}
                 description={`${joined ? "你、" : ""}${activity.friends}等，点开看全部`}
-                onPress={onOpen}
+                onPress={() => onOpen("people")}
               />
             </ListGroup>
           </View>
@@ -191,15 +206,18 @@ export function ActivityDetailPage({
             <ListItem
               icon={MessageIcon}
               title="评论"
-              value={String(activity.comments)}
-              onPress={onOpen}
+              value={String(comments)}
+              onPress={() => onOpen("comments")}
             />
           </ListGroup>
           <View className="gap-3">
-            <SectionHeader title="相关活动" action={{ label: "全部", onPress: onOpen }} />
+            <SectionHeader
+              title="相关活动"
+              action={{ label: "全部", onPress: () => onOpen("related") }}
+            />
             <ListGroup divider="inset-image">
               {activity.related.map((item) => (
-                <PhotoItem key={item.title} {...item} onPress={onOpen} />
+                <PhotoItem key={item.title} {...item} onPress={() => onOpen("related")} />
               ))}
             </ListGroup>
           </View>
@@ -218,10 +236,7 @@ export function ActivityDetailPage({
         <TopBar
           variant="cover"
           onBack={onBack}
-          actions={[
-            { icon: Share2Icon, label: "分享", onPress: onShare },
-            { icon: BookmarkIcon, label: "收藏", onPress: onSave },
-          ]}
+          actions={actions}
           className="absolute inset-x-0 top-0"
         />
       )}
@@ -238,14 +253,7 @@ export function ActivityDetailPage({
         className="-mt-6"
       />
 
-      <ActionSheet
-        visible={sheet === "more"}
-        onClose={() => setSheet(undefined)}
-        items={[
-          { icon: Share2Icon, label: "分享", onPress: onShare },
-          { icon: BookmarkIcon, label: "收藏", onPress: onSave },
-        ]}
-      />
+      <ActionSheet visible={sheet === "more"} onClose={() => setSheet(undefined)} items={actions} />
       <ActionSheet
         visible={sheet === "joined"}
         onClose={() => setSheet(undefined)}

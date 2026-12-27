@@ -12,9 +12,9 @@ import { SearchIcon } from "@/components/ui/icons";
 import { Tabs } from "@/components/ui/tabs";
 import { TopBar } from "@/components/ui/top-bar";
 import { useSides } from "@/components/ui/use-sides";
-import { BellIcon, BookmarkIcon } from "../sample-icons";
+import { BellIcon, BookmarkFilledIcon, BookmarkIcon } from "../sample-icons";
 
-type Discovery = {
+export type Discovery = {
   image: ImageSourcePropType;
   title: string;
   description: string;
@@ -80,6 +80,7 @@ const SCROLLED = 76;
 /** 设计稿“框架_带标签页”：标签页和顶部栏一起固定，左右滑动内容切换。底部标签栏由外面放 */
 export function DiscoverPage({
   startScrolled = false,
+  isSaved = () => false,
   onSearch,
   onNotifications,
   onOpen,
@@ -88,10 +89,13 @@ export function DiscoverPage({
 }: {
   /** 打开时就滚过一截，对照画板用 */
   startScrolled?: boolean;
+  /** 收藏过没有 */
+  isSaved?: (title: string) => boolean;
   onSearch: () => void;
   onNotifications: () => void;
-  onOpen: () => void;
-  onSave: () => void;
+  onOpen: (item: Discovery) => void;
+  /** 收藏，已经收藏的就取消 */
+  onSave: (item: Discovery) => void;
   /** 再点一次标签时用它回到顶部 */
   ref?: Ref<{ scrollToTop: () => void }>;
 }) {
@@ -161,6 +165,7 @@ export function DiscoverPage({
               const next = nativeEvent.contentOffset.y > 0;
               setScrolled((all) => (all[value] === next ? all : { ...all, [value]: next }));
             }}
+            isSaved={isSaved}
             onOpen={onOpen}
             onSave={onSave}
           />
@@ -174,6 +179,7 @@ function Feed({
   items,
   active,
   startAt,
+  isSaved,
   onScroll,
   onOpen,
   onSave,
@@ -183,9 +189,10 @@ function Feed({
   active: boolean;
   startAt?: number;
   ref: Ref<ComponentRef<typeof ScrollView>>;
+  isSaved: (title: string) => boolean;
   onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
-  onOpen: () => void;
-  onSave: () => void;
+  onOpen: (item: Discovery) => void;
+  onSave: (item: Discovery) => void;
 }) {
   const { width } = useSafeAreaFrame();
   const insets = useSafeAreaInsets();
@@ -217,8 +224,12 @@ function Feed({
         <Card
           key={item.title}
           {...item}
-          action={{ icon: BookmarkIcon, label: "收藏", onPress: onSave }}
-          onPress={onOpen}
+          action={{
+            icon: isSaved(item.title) ? BookmarkFilledIcon : BookmarkIcon,
+            label: isSaved(item.title) ? "取消收藏" : "收藏",
+            onPress: () => onSave(item),
+          }}
+          onPress={() => onOpen(item)}
         />
       ))}
     </ScrollView>

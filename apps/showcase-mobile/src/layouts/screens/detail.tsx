@@ -2,6 +2,7 @@ import { useState } from "react";
 import { PictureStatusBar } from "@/components/ui/status-bar";
 import { soon } from "../../soon";
 import { ActivityDetailPage } from "../activity-detail";
+import { THREAD } from "../comments";
 import { MePage } from "../me";
 import type { Screens } from "../names";
 import { ProfilePage } from "../profile";
@@ -18,7 +19,16 @@ export const DETAIL: Screens<"详情"> = {
   ),
   详情_个人中心: () => (
     <TabFrame value="me">
-      <MePage onScan={soon} onSettings={soon} onProfile={soon} onOpen={soon} />
+      <MePage
+        name="张三"
+        saved={36}
+        onScan={soon}
+        onSettings={soon}
+        onProfile={soon}
+        onSaved={soon}
+        onShortcut={soon}
+        onOpen={soon}
+      />
     </TabFrame>
   ),
 };
@@ -38,13 +48,14 @@ export function Detail({
       <PictureStatusBar onPicture={covered} />
       <ActivityDetailPage
         activity={ACTIVITY}
+        comments={THREAD.total}
         today={TODAY}
         onCoverChange={setCovered}
         joinedOn={joined ? ACTIVITY.day : undefined}
         startAtEnd={startAtEnd}
         onBack={onBack}
         onSignUp={soon}
-        // 单看这一屏时总是取消不成，用来看没成功的样子；从首页走一遍时能取消
+        // 单看这一屏时总是取消不成，用来看没成功的样子；在示例应用里能取消
         onCancelSignUp={async () => {
           await wait(1000);
           return "没有取消成功，请稍后再试";

@@ -1,26 +1,32 @@
-import { useIsFocused, useScrollToTop } from "expo-router";
+import { useIsFocused, useRouter, useScrollToTop } from "expo-router";
 import { useRef } from "react";
-import { useOpenDetail } from "../../../details";
 import { HomePage } from "../../../layouts/home";
 import { BANNERS, POSTS } from "../../../layouts/sample-data";
+import { useLoad } from "../../../network";
+import { useOpenItem } from "../../../sample-details";
 import { soon } from "../../../soon";
 
 export default function HomeScreen() {
-  const open = useOpenDetail("index");
+  const router = useRouter();
+  const open = useOpenItem("index");
+  const { status, offline, load } = useLoad("home");
   const ref = useRef<{ scrollToTop: () => void }>(null);
   useScrollToTop(ref);
-  const openActivity = () => open({ name: "activity" });
   return (
     <HomePage
       ref={ref}
       banners={BANNERS}
       posts={POSTS}
       active={useIsFocused()}
-      onSearch={soon}
+      // 首页存着上次的内容，断网时照样能看
+      loading={status === "loading" && !offline}
+      failed={status === "failed" && !offline}
+      offline={offline}
+      onRetry={load}
+      onSearch={() => router.push("/sample/search")}
       onNotifications={soon}
-      // 只做了徒步这一个活动的详情
-      onOpenBanner={(banner) => (banner === BANNERS[0] ? openActivity() : soon())}
-      onOpenPost={(post) => (post === POSTS[0] ? openActivity() : soon())}
+      onOpenBanner={({ label }) => open({ title: label })}
+      onOpenPost={open}
       onSeeAll={soon}
     />
   );

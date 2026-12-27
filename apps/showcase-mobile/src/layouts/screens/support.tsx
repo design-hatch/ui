@@ -40,11 +40,20 @@ export const SUPPORT: Screens<"客服"> = {
     <Chat start="settled" startWriting initialDraft="谢谢，" onBack={onBack} />
   ),
   客服_结束后评价: ({ onBack }) => <Chat start="ended" onBack={onBack} />,
-  客服_帮助中心: ({ onBack }) => <Help onBack={onBack} />,
+  客服_帮助中心: ({ onBack }) => {
+    const router = useRouter();
+    return (
+      <Help
+        onBack={onBack}
+        onChat={() => router.push("/layout/客服_接待前")}
+        onFeedback={() => router.push("/layout/客服_意见反馈")}
+      />
+    );
+  },
   客服_意见反馈: ({ onBack }) => <Feedback onBack={onBack} />,
 };
 
-function Chat({
+export function Chat({
   start,
   ...props
 }: Pick<ChatPageProps, "initialDraft" | "startWriting" | "onBack"> & {
@@ -83,8 +92,15 @@ function Chat({
   );
 }
 
-function Help({ onBack }: { onBack: () => void }) {
-  const router = useRouter();
+export function Help({
+  onBack,
+  onChat,
+  onFeedback,
+}: {
+  onBack: () => void;
+  onChat: () => void;
+  onFeedback: () => void;
+}) {
   return (
     <HelpCenterPage
       questions={QUESTIONS}
@@ -93,13 +109,13 @@ function Help({ onBack }: { onBack: () => void }) {
           icon: HeadsetIcon,
           title: "在线客服",
           description: "每天 9:00–21:00",
-          onPress: () => router.push("/layout/客服_接待前"),
+          onPress: onChat,
         },
         {
           icon: MessageSquareTextIcon,
           title: "意见反馈",
           description: "3 天内回复",
-          onPress: () => router.push("/layout/客服_意见反馈"),
+          onPress: onFeedback,
         },
       ]}
       onBack={onBack}
@@ -107,11 +123,19 @@ function Help({ onBack }: { onBack: () => void }) {
   );
 }
 
-function Feedback({ onBack }: { onBack: () => void }) {
+export function Feedback({
+  onBack,
+  send,
+}: {
+  onBack: () => void;
+  /** 怎么提交，不传就假装等一会儿 */
+  send?: () => Promise<void>;
+}) {
   const [changed, setChanged] = useState(false);
   const images = useSampleImages();
   const { submit, reminder } = useSampleForm({
     changed: changed || images.images.length > 0,
+    send,
     success: "已提交，回复会发到“通知”里",
     onBack,
   });

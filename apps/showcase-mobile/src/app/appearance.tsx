@@ -1,12 +1,11 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { ListGroup, ListItem } from "@/components/ui/list";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
 import { useSides } from "@/components/ui/use-sides";
 import { MoonIcon, SmartphoneIcon, SunIcon } from "../sample-icons";
-import { setThemeChoice, type ThemeChoice, themeChoice } from "../theme";
+import { setThemeChoice, type ThemeChoice, useThemeChoice } from "../theme";
 
 const CHOICES = [
   { value: "unspecified", title: "跟随系统", icon: SmartphoneIcon },
@@ -17,7 +16,7 @@ const CHOICES = [
 /** 照设计稿“设置_选一项”：点哪一项就立即生效 */
 export default function AppearanceScreen() {
   const router = useRouter();
-  const [choice, setChoice] = useState(themeChoice);
+  const choice = useThemeChoice();
   const { scrolled, onScroll } = useScrolled();
   const sides = useSides(16);
   return (
@@ -39,10 +38,7 @@ export default function AppearanceScreen() {
               title={title}
               selected={value === choice}
               trailing={value === choice ? undefined : null}
-              onPress={() => {
-                setChoice(value);
-                setThemeChoice(value);
-              }}
+              onPress={() => setThemeChoice(value)}
             />
           ))}
         </ListGroup>

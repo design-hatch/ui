@@ -1,8 +1,9 @@
 import { createContext, type ReactNode, useContext, useState } from "react";
 import { formatClock } from "./layouts/format-clock";
 import { type Message, MESSAGES } from "./layouts/messages";
-import { wait } from "./layouts/sample-load";
 import type { ChatMessage } from "./layouts/support-chat";
+import { useNetwork } from "./network";
+import { useSession } from "./session";
 
 /** 12 月哪天几点 */
 const at = (day: number, hour: number, minute: number) => new Date(2026, 11, day, hour, minute);
@@ -40,6 +41,8 @@ type Talks = {
   messages: readonly Message[];
   talkWith: (name: string) => readonly ChatMessage[];
   send: (name: string, text: string) => void;
+  /** 没发出去的那一条再发一次 */
+  resend: (name: string, id: string) => void;
   remove: (name: string) => void;
 };
 
@@ -47,27 +50,42 @@ const TalksContext = createContext<Talks>({
   messages: MESSAGES,
   talkWith: () => [],
   send: () => {},
+  resend: () => {},
   remove: () => {},
 });
 
 /** 走流程时，消息列表和对话共用的内容。退回目录就清空 */
 export function TalksProvider({ children }: { children: ReactNode }) {
+  const { account } = useSession();
+  const { request } = useNetwork();
   const [talks, setTalks] = useState(TALKS);
+  // 换了账号，之前的对话都不是自己的
+  const [owner, setOwner] = useState(account.id);
+  if (owner !== account.id) {
+    setOwner(account.id);
+    setTalks({});
+  }
   const [opened] = useState(Date.now);
   // 接着今天的最后一句往下走
   const now = () => new Date(at(23, 10, 30).getTime() + Date.now() - opened);
   const change = (name: string, update: (talk: readonly ChatMessage[]) => readonly ChatMessage[]) =>
     setTalks((all) => ({ ...all, [name]: update(all[name] ?? []) }));
 
-  const send = async (name: string, text: string) => {
+  const deliver = async (name: string, id: string) => {
+    const mark = (state: "sending" | "sent" | "failed") =>
+      change(name, (talk) =>
+        talk.map((line) => (line.id === id && line.from === "self" ? { ...line, state } : line)),
+      );
+    mark("sending");
+    await request(id).then(
+      () => mark("sent"),
+      () => mark("failed"),
+    );
+  };
+  const send = (name: string, text: string) => {
     const id = `new-${Date.now()}`;
     change(name, (talk) => [...talk, { id, at: now(), from: "self", text, state: "sending" }]);
-    await wait(800);
-    change(name, (talk) =>
-      talk.map((line) =>
-        line.id === id && line.from === "self" ? { ...line, state: "sent" } : line,
-      ),
-    );
+    void deliver(name, id);
   };
   const messages = MESSAGES.filter(({ name }) => talks[name]).map((message) => {
     const last = talks[message.name]?.at(-1);
@@ -80,7 +98,8 @@ export function TalksProvider({ children }: { children: ReactNode }) {
       value={{
         messages,
         talkWith: (name) => talks[name] ?? [],
-        send: (name, text) => void send(name, text),
+        send,
+        resend: (name, id) => void deliver(name, id),
         remove: (removed) =>
           setTalks((all) =>
             Object.fromEntries(Object.entries(all).filter(([name]) => name !== removed)),
