@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ListGroup, ListItem } from "@/components/ui/list";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { Text } from "@/components/ui/text";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
 import { useSides } from "@/components/ui/use-sides";
@@ -89,30 +88,23 @@ function Components() {
 
 function Layouts() {
   const router = useRouter();
-  return (
-    <>
-      <Text className="text-ui-xs text-ui-text-secondary">
-        有的页面没有返回按钮，从屏幕左边缘往右滑，或者用系统的返回键，就能回到这里。
-      </Text>
-      {Object.entries(LAYOUTS).map(([layout, states]) => (
-        <ListGroup key={layout} title={layout}>
-          {states.map((state) => {
-            const name = `${layout}_${state}`;
-            const ready = name in SCREENS;
-            return (
-              <ListItem
-                key={state}
-                title={state}
-                value={ready ? undefined : "待做"}
-                disabled={!ready}
-                onPress={ready ? () => router.push(`/layout/${name}`) : undefined}
-              />
-            );
-          })}
-        </ListGroup>
-      ))}
-    </>
-  );
+  return Object.entries(LAYOUTS).map(([layout, states]) => (
+    <ListGroup key={layout} title={layout}>
+      {states.map((state) => {
+        const name = `${layout}_${state}`;
+        const ready = name in SCREENS;
+        return (
+          <ListItem
+            key={state}
+            title={state}
+            value={ready ? undefined : "待做"}
+            disabled={!ready}
+            onPress={ready ? () => router.push(`/layout/${name}`) : undefined}
+          />
+        );
+      })}
+    </ListGroup>
+  ));
 }
 
 const CONTENT: Record<Entry, ComponentType> = {
