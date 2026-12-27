@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
 import { View } from "react-native";
 import { Button } from "@/components/ui/button";
+import { Divider } from "@/components/ui/divider";
 import type { FieldRef } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
 import { Link } from "@/components/ui/link";
-import { Divider } from "@/components/ui/list";
 import { Picker, type PickerOption } from "@/components/ui/picker";
 import { SocialLoginButton } from "@/components/ui/social-login-button";
 import { WechatLogo } from "@/components/ui/social-logo";

@@ -6,8 +6,8 @@ import {
   StyleSheet,
   View,
 } from "react-native";
+import { Divider, type DividerInset } from "@/components/ui/divider";
 import { cx } from "@/components/ui/lib";
-import { Divider, type DividerInset } from "@/components/ui/list";
 import { LoadMore, type LoadMoreStatus } from "@/components/ui/load-more";
 import { closeOpenRow } from "@/components/ui/parts/open-row";
 import { PullRefresh } from "@/components/ui/pull-refresh";

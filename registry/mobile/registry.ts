@@ -31,6 +31,7 @@ export default {
         "payment-logo": { title: "支付方式标志 PaymentLogo", officialColors: true },
         "brand-logo": { title: "品牌标志 BrandLogo" },
         link: { title: "链接 Link" },
+        divider: { title: "分割线 Divider" },
       },
     },
     form: {
@@ -74,7 +75,7 @@ export default {
     list: {
       title: "列表",
       components: {
-        list: { title: "列表项 ListItem、列表分组 ListGroup、分割线 Divider" },
+        list: { title: "列表项 ListItem、列表分组 ListGroup" },
         "photo-item": { title: "图文列表项 PhotoItem" },
         "photo-card": { title: "图文卡片 PhotoCard" },
         "flat-list": { title: "通栏列表 FlatList" },
