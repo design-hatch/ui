@@ -1,5 +1,10 @@
-import { FileItem, type FileItemProps } from "@/components/ui/file-item";
+import { useState } from "react";
+import { ContextMenu } from "@/components/ui/context-menu";
+import { MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
+import { DropCover } from "@/components/ui/drop-zone";
+import { FileGrid, FileItem, type FileItemProps } from "@/components/ui/file-item";
 import { Row } from "../row";
+import { FILES_LIST, FILES_MANY } from "../samples/files-list";
 import { FILES_BROKEN, FILES_PICTURES } from "../samples/files-pictures";
 
 const FILE_ITEM_KINDS: [string, FileItemProps][] = [
@@ -41,6 +46,102 @@ export function FileItemDemo() {
           <FileItem name="没有说明.txt" />
         </div>
       </Row>
+      <Row label="能操作的宫格">
+        <FileGridLive />
+      </Row>
+      <Row label="3000 个">
+        <FileGridMany />
+      </Row>
     </>
+  );
+}
+
+/** 能真的操作的一块：选中、改名、剪切、粘贴、拖进文件夹、删除 */
+function FileGridLive() {
+  const [files, setFiles] = useState(FILES_LIST);
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(["first"]));
+  const [cut, setCut] = useState<ReadonlySet<string>>(new Set());
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [said, setSaid] = useState("单击选中，双击打开，从空白处拖是框选");
+  const nameOf = (key: string) => files.find((file) => file.key === key)?.name ?? "";
+  const remove = (keys: readonly string[]) =>
+    setFiles((now) => now.filter(({ key }) => !keys.includes(key)));
+  const [only] = selected;
+  return (
+    <div className="relative flex w-full flex-col gap-2">
+      <ContextMenu
+        width="sm"
+        menu={() =>
+          selected.size > 0 ? (
+            <>
+              <MenuItem disabled={selected.size > 1} onSelect={() => setRenaming(only ?? null)}>
+                重命名
+              </MenuItem>
+              <MenuItem onSelect={() => setCut(selected)}>剪切</MenuItem>
+              <MenuDivider />
+              <MenuItem danger onSelect={() => remove([...selected])}>
+                删除 {selected.size} 项
+              </MenuItem>
+            </>
+          ) : (
+            <MenuItem onSelect={() => setFiles(FILES_LIST)}>全部放回来</MenuItem>
+          )
+        }
+      >
+        <FileGrid
+          label="会议记录"
+          className="h-110 w-full rounded-ui-xl bg-ui-bg-surface shadow-ui-sm"
+          items={files}
+          selected={selected}
+          onSelectedChange={setSelected}
+          onOpen={(key) => setSaid(`打开了“${nameOf(key)}”`)}
+          onPreview={(key) => setSaid(`预览“${nameOf(key)}”`)}
+          onDelete={remove}
+          cut={cut}
+          onCut={(keys) => setCut(new Set(keys))}
+          onPaste={() => {
+            setSaid(cut.size > 0 ? `粘贴了 ${cut.size} 项` : "没有剪切的东西");
+            setCut(new Set());
+          }}
+          renaming={renaming}
+          onRenamingChange={setRenaming}
+          onRename={(key, name) => {
+            if (files.some((file) => file.key !== key && file.name === name))
+              return "已经有同名的文件";
+            setFiles((now) => now.map((file) => (file.key === key ? { ...file, name } : file)));
+            return undefined;
+          }}
+          onMove={(keys, folder, copy) => {
+            setSaid(`${copy ? "复制" : "移动"} ${keys.length} 项到“${nameOf(folder)}”`);
+            if (!copy) remove(keys);
+          }}
+          onDropFiles={(dropped, folder) =>
+            setSaid(`把 ${dropped.length} 个文件添加到“${nameOf(folder)}”`)
+          }
+          empty={<span className="text-ui-sm text-ui-text-secondary">这个文件夹是空的</span>}
+        />
+      </ContextMenu>
+      <DropCover
+        className="bottom-8"
+        folder="会议记录"
+        onSelect={(dropped) => setSaid(`把 ${dropped.length} 个文件添加到这里`)}
+      />
+      <span role="status" className="text-ui-sm text-ui-text-secondary">
+        {said}。已选 {selected.size} 项
+      </span>
+    </div>
+  );
+}
+
+function FileGridMany() {
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  return (
+    <FileGrid
+      label="扫描件"
+      className="h-80 w-full rounded-ui-xl bg-ui-bg-surface shadow-ui-sm"
+      items={FILES_MANY}
+      selected={selected}
+      onSelectedChange={setSelected}
+    />
   );
 }

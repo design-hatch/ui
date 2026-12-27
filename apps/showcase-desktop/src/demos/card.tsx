@@ -1,9 +1,10 @@
 import { Copy, Ellipsis, Folder, LayoutTemplate, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { Card } from "@/components/ui/card";
+import { Card, type CardEntry, CardGrid } from "@/components/ui/card";
 import { DropdownMenu, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
 import { Row } from "../row";
+import { FILES_PHOTOS } from "../samples/files-list";
 import { FILES_BROKEN, FILES_PICTURES } from "../samples/files-pictures";
 
 function CardMore({ onCover = false }: { onCover?: boolean }) {
@@ -26,6 +27,55 @@ function CardMore({ onCover = false }: { onCover?: boolean }) {
         删除
       </MenuItem>
     </DropdownMenu>
+  );
+}
+
+function CardGridPhotos() {
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(["12-1"]));
+  const [said, setSaid] = useState("还没打开");
+  return (
+    <div className="flex w-full flex-col gap-2">
+      <CardGrid
+        label="照片"
+        className="h-120 w-full"
+        groups={FILES_PHOTOS}
+        selected={selected}
+        onSelectedChange={setSelected}
+        onOpen={(key) => setSaid(`打开了 ${key}`)}
+        actions={() => <CardMore onCover />}
+      />
+      <span role="status" className="text-ui-sm text-ui-text-secondary">
+        {said}。已选 {selected.size} 张
+      </span>
+    </div>
+  );
+}
+
+const CARD_TEMPLATES: readonly CardEntry[] = ["会议记录", "项目计划", "周报", "读书笔记"].map(
+  (title, index) => ({
+    key: title,
+    title,
+    description: `用过 ${index * 3 + 2} 次`,
+    icon: index === 1 ? Folder : LayoutTemplate,
+    disabled: index === 3,
+  }),
+);
+
+function CardGridTemplates() {
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(["会议记录"]));
+  const [names, setNames] = useState<Record<string, string>>({});
+  return (
+    <CardGrid
+      label="模板"
+      className="w-full"
+      coverHeight={null}
+      multiple={false}
+      items={CARD_TEMPLATES.map((card) => ({ ...card, title: names[card.key] ?? card.title }))}
+      selected={selected}
+      onSelectedChange={setSelected}
+      onRename={(key, name) => setNames({ ...names, [key]: name })}
+      actions={() => <CardMore />}
+    />
   );
 }
 
@@ -102,6 +152,12 @@ export function CardDemo() {
           actions={<CardMore />}
         />
         <Card className="w-52" title="只有标题" icon={LayoutTemplate} />
+      </Row>
+      <Row label="按月分组的宫格">
+        <CardGridPhotos />
+      </Row>
+      <Row label="只选一个，能改名">
+        <CardGridTemplates />
       </Row>
     </>
   );

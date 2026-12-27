@@ -23,6 +23,8 @@ export type TreeOpen = {
 };
 
 const NONE: ReadonlySet<string> = new Set();
+/** 读完以后，等页面把 children 放进来最多等这么久，单位毫秒：有的页面要晚一拍才更新 */
+const ARRIVE = 1000;
 
 const without = (keys: ReadonlySet<string>, key: string) => {
   const next = new Set(keys);
@@ -50,9 +52,9 @@ export function useTreeOpen(
     setOwn(next);
     onExpandedChange?.(next);
   };
-  const latest = useRef({ expanded, change, nodes });
+  const latest = useRef({ expanded, change });
   useEffect(() => {
-    latest.current = { expanded, change, nodes };
+    latest.current = { expanded, change };
   });
 
   const toggle = (key: string, open: boolean) => {
@@ -65,6 +67,12 @@ export function useTreeOpen(
   // 展开了又还没读到的去读，一开始就展开着的也算
   const waiting = rows.filter(({ node, expanded: open }) => open && !node.children);
   useEffect(() => {
+    // 放进来了就是读完了，不等 Promise
+    for (const key of running.current.keys())
+      if (findTreeNode(nodes, key)?.node.children) {
+        running.current.delete(key);
+        setLoading((last) => without(last, key));
+      }
     if (!onLoad) return;
     for (const { node } of waiting) {
       const { key } = node;
@@ -73,23 +81,18 @@ export function useTreeOpen(
       const load = Promise.resolve(key).then(onLoad);
       running.current.set(key, load);
       setLoading((last) => new Set(last).add(key));
-      const finish = (ok: boolean) => {
+      const fail = () => {
         if (running.current.get(key) !== load) return;
         running.current.delete(key);
         setLoading((last) => without(last, key));
-        const now = latest.current;
-        // 读到了却没有放进 children，和没读到一样，不然会一直转
-        const got = ok && findTreeNode(now.nodes, key)?.node.children !== undefined;
-        if (got || !findTreeNode(now.nodes, key)) return;
-        if (!now.expanded.has(key)) return;
+        const { expanded: now, change: set } = latest.current;
+        // 等的时候人已经收起来了的，不用说
+        if (!now.has(key)) return;
         setFailed((last) => new Set(last).add(key));
-        now.change(without(now.expanded, key));
+        set(without(now, key));
       };
-      load.then(
-        // 等页面放进来的 children 画出来，再看有没有
-        () => setTimeout(() => finish(true)),
-        () => finish(false),
-      );
+      // 读完了却一直没有放进来，和没读到一样，不然会一直转
+      load.then(() => setTimeout(fail, ARRIVE), fail);
     }
   });
   // 离开以后，没读完的不再管

@@ -24,22 +24,25 @@ export function Thumb({ src, icon: Icon, iconSize = 24, className }: ThumbProps)
         className,
       )}
     >
-      {src !== null &&
-        (broken === src ? (
-          <Icon size={iconSize} className="text-ui-text-secondary" />
-        ) : (
-          <img
-            key={src}
-            src={src}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            // 不然拖的是这张图，不是这个文件
-            draggable={false}
-            onError={() => setBroken(src)}
-            className="absolute inset-0 size-full object-cover"
-          />
-        ))}
+      {/* 一直都在：拖动时跟着光标的图标从这里取 */}
+      <Icon
+        data-icon=""
+        size={iconSize}
+        className={cx("text-ui-text-secondary", (src === null || broken !== src) && "hidden")}
+      />
+      {src !== null && broken !== src && (
+        <img
+          key={src}
+          src={src}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          // 不然拖的是这张图，不是这个文件
+          draggable={false}
+          onError={() => setBroken(src)}
+          className="absolute inset-0 size-full object-cover"
+        />
+      )}
     </span>
   );
 }

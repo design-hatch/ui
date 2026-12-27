@@ -2,15 +2,12 @@
 
 import { Folder } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
-import {
-  contentSelected,
-  cx,
-  focusInner,
-  type IconComponent,
-  placeSelected,
-} from "@/components/ui/lib";
+import { contentSelected, cx, type IconComponent, placeSelected } from "@/components/ui/lib";
 import { iconOfFile } from "@/components/ui/parts/file-icon";
 import { FileLabel } from "@/components/ui/parts/file-label";
+import { FilesGrid, type GridProps } from "@/components/ui/parts/files-grid";
+import { itemDrop, itemFocus } from "@/components/ui/parts/item-look";
+import { RenameField } from "@/components/ui/parts/rename-field";
 import { Thumb } from "@/components/ui/parts/thumb";
 
 export type FileContent = {
@@ -63,12 +60,16 @@ export function FileItem({
       data-picked={selected || undefined}
       className={cx(
         "relative flex min-w-0 flex-col items-center gap-1 rounded-ui-lg p-2 select-none",
-        focusInner,
+        itemFocus,
         dropping
-          ? "bg-ui-brand-subtle outline-2 -outline-offset-2 outline-ui-border-selected"
-          : selected
-            ? contentSelected
-            : !disabled && "hover:bg-ui-bg-hover",
+          ? itemDrop
+          : field
+            ? "bg-ui-brand-muted"
+            : selected
+              ? contentSelected
+              : !disabled && "hover:bg-ui-bg-hover",
+        // 高对比度下看不出底色，给选中的描边
+        "forced-colors:data-picked:not-focus-visible:outline forced-colors:data-picked:-outline-offset-1",
         cut && "opacity-50",
         className,
       )}
@@ -115,5 +116,46 @@ export function FileItem({
         {detail}
       </span>
     </div>
+  );
+}
+
+/** 宫格里的一项 */
+export type FileEntry = FileContent & {
+  key: string;
+  disabled?: boolean;
+};
+
+export type FileGridProps = GridProps<FileEntry>;
+
+/** 预览 96、名称 24、说明 18，中间各隔 4，上下各留 8 */
+const FILE_SHAPE = { height: 162, min: 144, gap: 16, top: 16, bottom: 16, side: 16 };
+
+const toFile = ({ key, name, folder, disabled }: FileEntry) => ({
+  key,
+  label: name,
+  folder,
+  disabled,
+});
+
+/**
+ * 文件宫格 FileGrid：一格最窄 144，放得下几格就几格。单击选中、双击打开，从空白处拖是框选；
+ * 按键、改名、剪切、拖进文件夹和表格、树一样。右键菜单套在外面，一整块只包一层
+ */
+export function FileGrid(props: FileGridProps) {
+  return (
+    <FilesGrid<FileEntry> {...props} role="listbox" shape={FILE_SHAPE} toItem={toFile}>
+      {({ key, disabled, ...content }, { props: place, picked, dropping, faded, rename }) => (
+        <FileItem
+          key={key}
+          {...content}
+          {...place}
+          disabled={disabled}
+          selected={picked}
+          dropping={dropping}
+          cut={faded}
+          field={rename && <RenameField {...rename} center />}
+        />
+      )}
+    </FilesGrid>
   );
 }
