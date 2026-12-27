@@ -71,6 +71,8 @@ export function SelectField<Value extends string>({
   const trigger = useRef<HTMLButtonElement>(null);
   useImperativeHandle(ref, () => trigger.current as HTMLButtonElement, []);
   const [open, setOpen] = useState(false);
+  // 开着时被禁用就收起，之后恢复了也不自己弹出来
+  if (open && disabled) setOpen(false);
   useCloseOnBlur(open, () => setOpen(false));
   const [chosen, setChosen] = useFieldValue<Value | null>(value, defaultValue, trigger);
   const all = flatOptions(options);

@@ -65,6 +65,8 @@ export function useDraft<Value extends string | number>({
 
   return {
     wrong,
+    /** 不要写了一半的字，表单重置时用 */
+    drop,
     input: {
       value: draft ?? text,
       onValueChange: (next: string) => {

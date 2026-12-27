@@ -2,7 +2,7 @@
 
 import { Field as BaseField } from "@base-ui/react/field";
 import { Popover } from "@base-ui/react/popover";
-import { type Ref, useImperativeHandle, useRef, useState } from "react";
+import { type Ref, useEffect, useImperativeHandle, useRef, useState } from "react";
 import {
   ColorPanel,
   type ColorPanelProps,
@@ -62,6 +62,8 @@ export function ColorField({
   useImperativeHandle(ref, () => input.current as HTMLInputElement, []);
   const box = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  // 开着时被禁用就收起，之后恢复了也不自己弹出来
+  if (open && disabled) setOpen(false);
   const [chosen, setChosen] = useFieldValue<string | null>(value, defaultValue, input);
   const hex = chosen === null ? null : parseColor(chosen);
   const change = (next: string) => {
@@ -77,6 +79,19 @@ export function ColorField({
     onChange: change,
     onCommit: onValueCommitted,
   });
+  // 写错的字不会改变颜色，重置时要另外清掉
+  const { drop } = code;
+  const latestDrop = useRef(drop);
+  useEffect(() => {
+    latestDrop.current = drop;
+  });
+  useEffect(() => {
+    const reset = (event: Event) => {
+      if (!event.defaultPrevented && input.current?.form === event.target) latestDrop.current();
+    };
+    document.addEventListener("reset", reset);
+    return () => document.removeEventListener("reset", reset);
+  }, []);
   const wrong = error || (code.wrong && WRONG_CODE);
   const title = typeof label === "string" ? label : "颜色";
   return (
@@ -90,7 +105,7 @@ export function ColorField({
       disabled={disabled}
       className={className}
     >
-      <Popover.Root open={open && !disabled} onOpenChange={(next) => setOpen(next)}>
+      <Popover.Root open={open} onOpenChange={(next) => setOpen(next)}>
         <div
           ref={box}
           onMouseDown={focusFieldInput}
