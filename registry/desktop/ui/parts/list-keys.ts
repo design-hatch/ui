@@ -73,7 +73,9 @@ export function commandOf(
   if (main && !shift && !alt) {
     if (key === "Backspace" && mac) return act("delete");
     // 键盘布局打不出拉丁字母时，照按键的位置算
-    const letter = /^[a-z]$/i.test(key) ? key.toLowerCase() : code.replace(/^Key/, "").toLowerCase();
+    const letter = /^[a-z]$/i.test(key)
+      ? key.toLowerCase()
+      : code.replace(/^Key/, "").toLowerCase();
     if (letter === "a") return { type: "selectAll" };
     if (letter === "o") return act("open");
     if (letter === "x") return act("cut");

@@ -63,9 +63,7 @@ export function layoutOf(shape: Shape, width: number, count: number): Layout {
   const room = Math.max(0, width - side * 2);
   const columns = min === undefined ? 1 : columnsThatFit(room, min, gap);
   const each =
-    min === undefined
-      ? WIDE
-      : Math.max(1, Math.floor((room - gap * (columns - 1)) / columns));
+    min === undefined ? WIDE : Math.max(1, Math.floor((room - gap * (columns - 1)) / columns));
   return {
     columns,
     width: each,
@@ -218,7 +216,7 @@ export function reach(
 
 /**
  * 滚到哪里才看得全这一项，已经看得全就是现在的位置。cover 是吸在顶上的表头、分组标题有多高。
- * 第一行、最后一行连着外面的留白一起露出来
+ * 第一行、最后一行放得下时，连着外面的留白一起露出来
  */
 export function scrollToShow(
   layout: Layout,
@@ -230,9 +228,10 @@ export function scrollToShow(
   const rect = rectOf(layout, index);
   if (!rect) return top;
   const filled = place(layout).filter(({ count }) => count > 0);
-  const start = rect.top === filled[0]?.body ? 0 : rect.top;
   const end = rect.top + rect.height;
+  const start = rect.top === filled[0]?.body ? 0 : rect.top;
   const bottom = end === filled.at(-1)?.bottom ? totalHeight(layout) : end;
+  const roomy = Math.min(Math.max(top, bottom - viewport), start - cover);
   // 比看得见的还高时，先保证看得到上边
-  return Math.min(Math.max(top, bottom - viewport), start - cover);
+  return Math.min(Math.max(roomy, end - viewport), rect.top - cover);
 }

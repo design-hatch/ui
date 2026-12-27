@@ -1,11 +1,11 @@
-const PAUSE = 600;
-
-// 直接打字跳到对应的一项，中文名按拼音首字母。不依赖界面，测试直接加载这个文件。
-// 停上面这么久再打，就是重新找，单位毫秒
-
-/** 正在连着打的几个字，和上一个是什么时候按的 */
 export type Typed = { text: string; at: number };
 
+// 直接打字跳到对应的一项，中文名按拼音首字母。不依赖界面，测试直接加载这个文件
+
+/** 停这么久再打，就是重新找，单位毫秒 */
+const PAUSE = 600;
+
+/** 正在连着打的几个字，和上一个是什么时候按的 */
 export const NOTHING_TYPED: Typed = { text: "", at: 0 };
 
 export const isTyping = (typed: Typed, now: number): boolean =>
