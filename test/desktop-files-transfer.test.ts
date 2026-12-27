@@ -90,7 +90,7 @@ test("全部成功才算可以自己收起", () => {
 test("对全部的操作只带上有用的那几项", () => {
   const all = (["waiting", "running", "paused", "done", "error"] as const).map((s) => item(s));
   assert.deepEqual(bulkKeys(all), {
-    pause: ["running"],
+    pause: ["waiting", "running"],
     resume: ["paused"],
     retry: ["error"],
     cancel: ["waiting", "running", "paused"],
