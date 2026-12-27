@@ -29,8 +29,8 @@ export const notYet = () => toast.text("这里还没做");
 export const needsShell = () => toast.text("装进桌面外壳后才能用");
 
 /** 还没接上弹层的按钮，点了提示一句 */
-const notYetOn = (trigger: ReactElement<{ onClick?: () => void }>) =>
-  cloneElement(trigger, { onClick: notYet });
+const notYetOn = (trigger: ReactElement) =>
+  cloneElement(trigger as ReactElement<{ onClick: () => void }>, { onClick: notYet });
 
 const SHELL: Actions = {
   "new-window": needsShell,
