@@ -1,4 +1,6 @@
 {
   "extends": "../../tsconfig.node.json",
-  "include": ["vite.config.ts"]
+  // scripts/ 里有送进页面执行的函数，要认得 document 这些
+  "compilerOptions": { "lib": ["esnext", "dom", "dom.iterable"] },
+  "include": ["vite.config.ts", "scripts", "test"]
 }
