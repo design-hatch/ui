@@ -3,7 +3,8 @@
   "compilerOptions": {
     "module": "preserve",
     "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["metro.config.ts", "plugins"]
+  "include": ["metro.config.ts", "plugins", "test"]
 }

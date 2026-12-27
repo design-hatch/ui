@@ -1,5 +1,5 @@
 import "../global.css";
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useSegments } from "expo-router";
 import { View } from "react-native";
 import {
   GestureDetector,
@@ -9,6 +9,7 @@ import {
 import { useColor } from "@/components/ui/lib";
 import { useStatusBarStyle } from "@/components/ui/status-bar";
 import { Toaster } from "@/components/ui/toast";
+import { BrandScope } from "../brand";
 import { useDark } from "../theme";
 
 /** 从链接直接打开某一屏时，下面也垫着首页，返回才有地方去 */
@@ -30,9 +31,19 @@ export default function RootLayout() {
             fullScreenGestureEnabled: false,
           }}
         />
-        <Toaster />
+        <BrandedToaster />
       </ThemeProvider>
     </GestureHandlerRootView>
+  );
+}
+
+/** 整个应用只放一个。在示例应用里时，加载的转圈跟着选中的品牌色 */
+function BrandedToaster() {
+  const [first] = useSegments();
+  return (
+    <BrandScope enabled={first === "sample"}>
+      <Toaster />
+    </BrandScope>
   );
 }
 
