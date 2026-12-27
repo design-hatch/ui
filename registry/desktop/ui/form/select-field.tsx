@@ -2,7 +2,7 @@
 
 import { Select } from "@base-ui/react/select";
 import { ChevronsUpDown } from "lucide-react";
-import { Fragment, type Ref, useImperativeHandle, useRef, useState } from "react";
+import { Fragment, type Ref, useId, useImperativeHandle, useRef, useState } from "react";
 import { cx, type IconComponent } from "@/components/ui/lib";
 import {
   flatOptions,
@@ -20,6 +20,7 @@ import { Field, type FieldTexts } from "@/components/ui/parts/field";
 import { fieldBox, fieldIcon, type Surface } from "@/components/ui/parts/field-box";
 import { floatingLayer } from "@/components/ui/parts/floating";
 import { initials } from "@/components/ui/parts/typeahead";
+import { useCloseOnLock } from "@/components/ui/parts/use-close-on-lock";
 import { useFieldValue } from "@/components/ui/parts/use-field-value";
 import { useCloseOnBlur, usePopupContainer } from "@/components/ui/platform";
 
@@ -68,11 +69,13 @@ export function SelectField<Value extends string>({
   className,
   ref,
 }: SelectFieldProps<Value>) {
+  const title = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   useImperativeHandle(ref, () => trigger.current as HTMLButtonElement, []);
   const [open, setOpen] = useState(false);
   // 开着时被禁用就收起，之后恢复了也不自己弹出来
   if (open && disabled) setOpen(false);
+  useCloseOnLock(open, trigger, () => setOpen(false));
   useCloseOnBlur(open, () => setOpen(false));
   const [chosen, setChosen] = useFieldValue<Value | null>(value, defaultValue, trigger);
   const all = flatOptions(options);
@@ -84,6 +87,7 @@ export function SelectField<Value extends string>({
   return (
     <Field
       label={label}
+      labelId={title}
       labelHidden={labelHidden}
       labelEnd={labelEnd}
       description={description}
@@ -135,7 +139,7 @@ export function SelectField<Value extends string>({
           >
             <Select.Popup render={<OptionPanel className="max-w-80 min-w-(--anchor-width)" />}>
               {all.length === 0 && <OptionEmpty>没有可以选的</OptionEmpty>}
-              <Select.List className={optionList}>
+              <Select.List aria-labelledby={title} className={optionList}>
                 {options.map((entry, index) =>
                   isOptionGroup(entry) ? (
                     <Fragment key={`group ${entry.label}`}>
@@ -151,6 +155,8 @@ export function SelectField<Value extends string>({
                     row(entry)
                   ),
                 )}
+                {/* 选中的已经不在选项里：藏一项占着它，不然 Base UI 会悄悄换成最初的值 */}
+                {!selected && text !== undefined && <Select.Item value={chosen} disabled hidden />}
               </Select.List>
             </Select.Popup>
           </Select.Positioner>

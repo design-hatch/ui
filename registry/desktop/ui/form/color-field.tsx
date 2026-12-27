@@ -15,13 +15,17 @@ import { clampPercent, parseColor } from "@/components/ui/parts/color";
 import { Field, type FieldTexts } from "@/components/ui/parts/field";
 import { fieldBox, fieldIcon, fieldInput, focusFieldInput } from "@/components/ui/parts/field-box";
 import { floatingBox, floatingLayer, floatingMark } from "@/components/ui/parts/floating";
+import { useCloseOnLock } from "@/components/ui/parts/use-close-on-lock";
 import { useDraft } from "@/components/ui/parts/use-draft";
 import { useFieldValue } from "@/components/ui/parts/use-field-value";
 import { usePopupContainer } from "@/components/ui/platform";
 
 export type ColorFieldProps = FieldTexts &
   Omit<ColorPanelProps, "value" | "onValueChange" | "aria-label"> & {
-    /** 写成 #RRGGBB。没有颜色，或者选中的几个对象颜色、不透明度不一样时传 null */
+    /**
+     * 写成 #RRGGBB。没有颜色，或者选中的几个对象颜色、不透明度不一样时传 null。
+     * 换了选中的对象、从外面清空时，给颜色框换一个 key：值前后一样的话它分不出换过，写错标红的字会留着
+     */
     value?: string | null;
     defaultValue?: string | null;
     onValueChange?: (value: string) => void;
@@ -64,6 +68,7 @@ export function ColorField({
   const [open, setOpen] = useState(false);
   // 开着时被禁用就收起，之后恢复了也不自己弹出来
   if (open && disabled) setOpen(false);
+  useCloseOnLock(open, input, () => setOpen(false));
   const [chosen, setChosen] = useFieldValue<string | null>(value, defaultValue, input);
   const hex = chosen === null ? null : parseColor(chosen);
   const change = (next: string) => {
@@ -71,6 +76,7 @@ export function ColorField({
     onValueChange?.(next);
   };
   const code = useDraft({
+    box,
     value: hex,
     text: hex ?? "",
     read: parseColor,

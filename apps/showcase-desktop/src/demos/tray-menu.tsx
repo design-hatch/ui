@@ -47,11 +47,7 @@ function TrayMenuExample({
         偏好设置
       </MenuItem>
       <MenuDivider />
-      <MenuItem
-        icon={Power}
-        shortcut={{ mac: "mod+q", windows: "alt+f4" }}
-        onSelect={() => onPick("退出")}
-      >
+      <MenuItem icon={Power} shortcut={{ mac: "mod+q" }} onSelect={() => onPick("退出")}>
         退出
       </MenuItem>
     </TrayMenu>

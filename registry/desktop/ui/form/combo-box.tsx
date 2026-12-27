@@ -3,10 +3,13 @@
 import { Combobox } from "@base-ui/react/combobox";
 import { ChevronDown, X } from "lucide-react";
 import {
+  type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
   type Ref,
+  type RefObject,
   useEffect,
+  useId,
   useImperativeHandle,
   useLayoutEffect,
   useMemo,
@@ -29,9 +32,12 @@ import {
 import { Field, type FieldTexts } from "@/components/ui/parts/field";
 import { fieldIcon, fieldBox, fieldInput, type Surface } from "@/components/ui/parts/field-box";
 import { floatingLayer } from "@/components/ui/parts/floating";
-import { exactOption, matchesOption } from "@/components/ui/parts/option-match";
+import { exactOption, matchesOption, mergeChosen } from "@/components/ui/parts/option-match";
 import { initials } from "@/components/ui/parts/typeahead";
+import { useAfterPress } from "@/components/ui/parts/use-after-press";
+import { useCloseOnLock } from "@/components/ui/parts/use-close-on-lock";
 import { useFieldValue } from "@/components/ui/parts/use-field-value";
+import { useLeaveOnPress } from "@/components/ui/parts/use-leave-on-press";
 import { useCloseOnBlur, usePopupContainer } from "@/components/ui/platform";
 
 type Common<Value extends string> = FieldTexts & {
@@ -49,7 +55,10 @@ type Common<Value extends string> = FieldTexts & {
 
 type SingleProps<Value extends string> = Common<Value> & {
   multiple?: false;
-  /** 没有选时是 null */
+  /**
+   * 没有选时是 null。换了选中的对象、从外面清空时，给组合框换一个 key：
+   * 值前后一样的话它分不出换过，写错标红的字会留着
+   */
   value?: Value | null;
   defaultValue?: Value | null;
   /** 清空，或者写的字对不上时是 null */
@@ -143,6 +152,19 @@ const isClosedEscape = (details: {
   return true;
 };
 
+/** 外框、弹出来的面板和标题的 id，单选、多选都要 */
+function useParts() {
+  const box = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  return { box, panel, title: useId() };
+}
+
+const holds = (part: RefObject<HTMLElement | null>, target: EventTarget | null) =>
+  target instanceof Node && Boolean(part.current?.contains(target));
+
+/** 正在写、还没选上的字。wrong 是写完了，对不上 */
+type Typing = { text: string; wrong?: boolean };
+
 function Single<Value extends string>({
   options,
   value,
@@ -158,9 +180,11 @@ function Single<Value extends string>({
 }: SingleProps<Value>) {
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current as HTMLInputElement, []);
+  const { box, panel, title } = useParts();
   const [open, setOpen] = useState(false);
   // 开着时被禁用就收起，之后恢复了也不自己弹出来
   if (open && frame.disabled) setOpen(false);
+  useCloseOnLock(open, input, () => setOpen(false));
   useCloseOnBlur(open, () => setOpen(false));
 
   const [chosen, setChosen] = useFieldValue<Value | null>(value, defaultValue, input);
@@ -169,24 +193,27 @@ function Single<Value extends string>({
     all.find((option) => option.value === chosen) ??
     (chosen !== null && missingLabel !== undefined ? { value: chosen, label: missingLabel } : null);
 
-  /** 正在写的字。没有在写时是 undefined，跟着选中的走 */
-  const [draft, setDraft] = useState<string>();
-  /** 写完了，对不上 */
-  const [mismatch, setMismatch] = useState(false);
-  const forget = () => {
-    setDraft(undefined);
-    setMismatch(false);
+  /** 没有在写时是 undefined，跟着选中的走 */
+  const [typing, setTyping] = useState<Typing>();
+  /** 和 typing 一样，不用等重新画完就是最新的 */
+  const work = useRef(typing);
+  const put = (next: Typing | undefined) => {
+    work.current = next;
+    setTyping(next);
   };
   // 外面换了选中的，或者没有接受刚才选的，就不留着写的字
   const [seen, setSeen] = useState(chosen);
   if (seen !== chosen) {
     setSeen(chosen);
-    forget();
+    setTyping(undefined);
   }
+  useLayoutEffect(() => {
+    work.current = typing;
+  }, [typing]);
   // 表单重置后，写了一半的字也不留
   useEffect(() => {
     const reset = (event: Event) => {
-      if (!event.defaultPrevented && input.current?.form === event.target) forget();
+      if (!event.defaultPrevented && input.current?.form === event.target) put(undefined);
     };
     document.addEventListener("reset", reset);
     return () => document.removeEventListener("reset", reset);
@@ -198,18 +225,46 @@ function Single<Value extends string>({
     setChosen(next);
     onValueChange?.(next);
   };
-  /** 写完了：正好是某一项就选上，对不上就留着字、标红。返回能不能用 */
+  const afterPress = useAfterPress();
+  useLeaveOnPress(box);
+  /** 正好是某一项就选上，空的就清掉。返回认不认得出来 */
+  const take = ({ text }: Typing) => {
+    const found = exactOption(all, text, selected);
+    if (!found && text.trim() !== "") return false;
+    put(undefined);
+    choose((found?.value as Value | undefined) ?? null);
+    return true;
+  };
+  /** 写完了：对不上就留着字、标红。返回能不能用 */
   const settle = () => {
-    if (draft === undefined) return true;
-    const found = exactOption(all, draft);
-    if (found || draft.trim() === "") {
-      choose((found?.value as Value | undefined) ?? null);
-      forget();
-      return true;
-    }
+    const now = work.current;
+    if (!now || take(now)) return true;
     choose(null);
-    setMismatch(true);
+    if (!now.wrong)
+      afterPress(() => {
+        // 等的这一会儿里又接着写、换了选中的，就不标了
+        if (work.current === now) put({ ...now, wrong: true });
+      });
     return false;
+  };
+  const latest = useRef(take);
+  useEffect(() => {
+    latest.current = take;
+  });
+  // 选项后来才到，标红的字可能就在里面
+  useEffect(() => {
+    if (work.current?.wrong) latest.current(work.current);
+  }, [all]);
+  // 还没离开就整个被拿掉的，例如收起浮层：认得出来就算数；认不出来就不动原来的，这时标红也没人看得到
+  useEffect(
+    () => () => {
+      if (work.current && !work.current.wrong) latest.current(work.current);
+    },
+    [],
+  );
+  const leave = (to: EventTarget | null) => {
+    // 切到别的应用、点了自己的面板，都不算写完
+    if (document.hasFocus() && !holds(panel, to)) settle();
   };
 
   return (
@@ -219,15 +274,14 @@ function Single<Value extends string>({
       value={selected}
       onValueChange={(next, details) => {
         if (isClosedEscape(details)) return;
-        forget();
+        put(undefined);
         choose((next?.value as Value | undefined) ?? null);
       }}
-      inputValue={draft ?? selected?.label ?? ""}
+      inputValue={typing?.text ?? selected?.label ?? ""}
       onInputValueChange={(next, details) => {
         // 收起面板时 Base UI 会把字改回选中的那一项，写错的字就看不到了，所以只认自己打的
         if (details.reason !== "input-change") return;
-        setDraft(next);
-        setMismatch(false);
+        put({ text: next });
       }}
       open={open}
       onOpenChange={(next) => setOpen(next)}
@@ -235,7 +289,12 @@ function Single<Value extends string>({
       required={frame.required}
       name={name}
     >
-      <Frame {...frame} error={mismatch ? mismatchText : frame.error}>
+      <Frame
+        {...frame}
+        box={box}
+        labelId={title}
+        error={typing?.wrong ? mismatchText : frame.error}
+      >
         <Combobox.Input
           ref={input}
           placeholder={placeholder}
@@ -248,14 +307,19 @@ function Single<Value extends string>({
             // 写错了就不提交表单
             if (!picking && !settle()) event.preventDefault();
           }}
-          onBlur={() => {
-            // 切到别的应用不算写完
-            if (document.hasFocus()) settle();
-          }}
+          onBlur={(event) => leave(event.relatedTarget)}
           className={cx(fieldInput(hintOn(frame.on)), "min-h-8 pl-3")}
         />
       </Frame>
-      <Panel emptyText={emptyText} />
+      <Panel
+        ref={panel}
+        labelId={title}
+        emptyText={emptyText}
+        onBlur={(event) => {
+          // 拖完滚动条，焦点可能停在面板上，从这里离开也算
+          if (!holds(box, event.relatedTarget)) leave(event.relatedTarget);
+        }}
+      />
     </Combobox.Root>
   );
 }
@@ -275,11 +339,18 @@ function Multiple<Value extends string>({
 }: MultipleProps<Value>) {
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current as HTMLInputElement, []);
+  const { box, panel, title } = useParts();
   const [open, setOpen] = useState(false);
   // 开着时被禁用就收起，之后恢复了也不自己弹出来
   if (open && frame.disabled) setOpen(false);
-  useCloseOnBlur(open, () => setOpen(false));
+  useCloseOnLock(open, input, () => setOpen(false));
   const [text, setText] = useState("");
+  /** 切到别的应用才收起的，筛选的字留着，回来接着找 */
+  const away = useRef(false);
+  useCloseOnBlur(open, () => {
+    away.current = true;
+    setOpen(false);
+  });
 
   const [chosen, setChosen] = useFieldValue<readonly Value[]>(value, defaultValue ?? [], input);
   const { items, all } = useItems(options);
@@ -292,9 +363,16 @@ function Multiple<Value extends string>({
   // 多选了一个，或者写了字输入框变宽，换行以后光标可能被挤到看不见的地方
   const chips = useRef<HTMLDivElement>(null);
   const count = selected.length;
+  const last = useRef(count);
+  /** 点叉之前滚到哪里。点完焦点回到输入框，会跟着滚到底，要换回来 */
+  const before = useRef<number>(undefined);
   useLayoutEffect(() => {
-    const box = chips.current;
-    if (box && document.activeElement === input.current) box.scrollTop = box.scrollHeight;
+    const list = chips.current;
+    const fewer = count < last.current;
+    last.current = count;
+    if (!list || document.activeElement !== input.current) return;
+    list.scrollTop = fewer && before.current !== undefined ? before.current : list.scrollHeight;
+    before.current = undefined;
   }, [count, text]);
 
   return (
@@ -307,25 +385,35 @@ function Multiple<Value extends string>({
         if (isClosedEscape(details)) return;
         // 选完把筛选的字清掉，接着找下一个
         if (details.reason === "item-press") setText("");
-        const values = next.map((item) => item.value as Value);
+        const values = mergeChosen(
+          chosen,
+          selected.map((item) => item.value as Value),
+          next.map((item) => item.value as Value),
+        );
         setChosen(values);
         onValueChange?.(values);
       }}
       inputValue={text}
       onInputValueChange={(next, details) => {
-        if (!isClosedEscape(details)) setText(next);
+        if (isClosedEscape(details)) return;
+        if (away.current && details.reason === "input-clear") return;
+        away.current = false;
+        setText(next);
       }}
       open={open}
       onOpenChange={(next, details) => {
         // 筛选时点一项，默认会收起。留着，才能连着选几个
         if (!next && details.reason === "item-press") details.cancel();
-        else setOpen(next);
+        else {
+          away.current = false;
+          setOpen(next);
+        }
       }}
       disabled={frame.disabled}
       required={frame.required}
       name={name}
     >
-      <Frame {...frame}>
+      <Frame {...frame} box={box} labelId={title}>
         <Combobox.Chips
           ref={chips}
           className={cx(
@@ -351,6 +439,9 @@ function Multiple<Value extends string>({
               <span className="min-w-0 truncate">{item.label}</span>
               <Combobox.ChipRemove
                 aria-label={`去掉${item.label}`}
+                onClick={() => {
+                  before.current = chips.current?.scrollTop;
+                }}
                 className={cx(
                   "relative before:absolute before:-inset-1",
                   fieldIcon(frame.disabled),
@@ -370,6 +461,13 @@ function Multiple<Value extends string>({
               if (leaveToIme(event)) return;
               // 写着筛选的字时，回车不提交表单
               if (event.key === "Enter" && text.trim() !== "") event.preventDefault();
+              // 按住退格删筛选的字，删完就停，不接着删标签
+              if (event.key === "Backspace" && event.repeat && text === "")
+                event.preventBaseUIHandler();
+            }}
+            onBlur={({ relatedTarget: to }) => {
+              // 收起以后还留着的筛选的字，真的离开了才清
+              if (document.hasFocus() && !holds(box, to) && !holds(panel, to)) setText("");
             }}
             className={cx(
               fieldInput(hintOn(frame.on)),
@@ -381,7 +479,7 @@ function Multiple<Value extends string>({
           />
         </Combobox.Chips>
       </Frame>
-      <Panel emptyText={emptyText} />
+      <Panel ref={panel} labelId={title} emptyText={emptyText} />
     </Combobox.Root>
   );
 }
@@ -392,13 +490,21 @@ const hintOn = (on: Surface | undefined) => (on === "page" ? "tertiary" : "secon
 /** 标题、外框和右边的箭头 */
 function Frame({
   on,
+  box,
   children,
   ...field
-}: FieldTexts & { on?: Surface; disabled?: boolean; children: ReactNode }) {
+}: FieldTexts & {
+  on?: Surface;
+  disabled?: boolean;
+  box: Ref<HTMLDivElement>;
+  labelId: string;
+  children: ReactNode;
+}) {
   const { error, disabled } = field;
   return (
     <Field {...field}>
       <Combobox.InputGroup
+        ref={box}
         className={cx(
           "group/combo min-h-8 w-full rounded-ui-md",
           fieldBox({ on, error: Boolean(error), disabled }),
@@ -407,6 +513,8 @@ function Frame({
         {children}
         <Combobox.Trigger
           aria-label="展开选项"
+          // 不然会跟着输入框念标题
+          aria-labelledby={undefined}
           className={cx(
             "flex h-8 cursor-default items-center self-start px-2",
             fieldIcon(disabled),
@@ -419,7 +527,17 @@ function Frame({
   );
 }
 
-function Panel({ emptyText }: { emptyText?: string }) {
+function Panel({
+  ref,
+  labelId,
+  emptyText,
+  onBlur,
+}: {
+  ref: Ref<HTMLDivElement>;
+  labelId: string;
+  emptyText?: string;
+  onBlur?: (event: FocusEvent) => void;
+}) {
   return (
     <Combobox.Portal container={usePopupContainer()}>
       <Combobox.Positioner
@@ -428,11 +546,15 @@ function Panel({ emptyText }: { emptyText?: string }) {
         collisionPadding={8}
         className={floatingLayer}
       >
-        <Combobox.Popup render={<OptionPanel className="max-w-80 min-w-(--anchor-width)" />}>
+        <Combobox.Popup
+          ref={ref}
+          onBlur={onBlur}
+          render={<OptionPanel className="max-w-80 min-w-(--anchor-width)" />}
+        >
           <Combobox.Empty>
             <OptionEmpty>{emptyText}</OptionEmpty>
           </Combobox.Empty>
-          <Combobox.List className={optionList}>
+          <Combobox.List aria-labelledby={labelId} className={optionList}>
             {(entry: Item | ItemGroup, index: number) =>
               "items" in entry ? (
                 <Combobox.Group key={entry.label ?? `loose ${index}`} items={entry.items}>

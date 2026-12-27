@@ -37,7 +37,10 @@ export type ColorSwatch = {
 };
 
 export type ColorPanelProps = {
-  /** 写成 #RRGGBB。还没有颜色，或者选中的几个对象不一样时传 null */
+  /**
+   * 写成 #RRGGBB。还没有颜色，或者选中的几个对象不一样时传 null。
+   * 换了选中的对象时，给色板换一个 key：两个颜色一样的话它分不出换过，写错标红的字会留着
+   */
   value: string | null;
   /** 拖动中每变一次触发一次，总是 #RRGGBB，六位大写 */
   onValueChange: (value: string) => void;
@@ -494,7 +497,10 @@ function Codes({
   onOpacityCommit,
 }: AdjustProps) {
   const hint = useId();
+  const codeBox = useRef<HTMLDivElement>(null);
+  const alphaBox = useRef<HTMLDivElement>(null);
   const code = useDraft({
+    box: codeBox,
     value: hex,
     text: hex ?? "",
     read: parseColor,
@@ -504,9 +510,11 @@ function Codes({
     onCommit,
   });
   const alpha = useDraft({
+    box: alphaBox,
     value: opacity ?? null,
     text: `${opacity}%`,
     read: parseOpacity,
+    move: (from, by) => clampPercent(from + by),
     onChange: onOpacityChange,
     onCommit: onOpacityCommit,
   });
@@ -514,7 +522,11 @@ function Codes({
   return (
     <div>
       <div className="flex gap-2">
-        <BaseField.Root onMouseDown={focusFieldInput} className={cx("flex-1", box(code.wrong))}>
+        <BaseField.Root
+          ref={codeBox}
+          onMouseDown={focusFieldInput}
+          className={cx("flex-1", box(code.wrong))}
+        >
           <Input
             {...code.input}
             aria-label="色值"
@@ -527,21 +539,13 @@ function Codes({
           />
         </BaseField.Root>
         {opacity !== undefined && (
-          <BaseField.Root onMouseDown={focusFieldInput} className={cx("w-18", box(false))}>
+          <BaseField.Root
+            ref={alphaBox}
+            onMouseDown={focusFieldInput}
+            className={cx("w-18", box(false))}
+          >
             <Input
               {...alpha.input}
-              onKeyDown={(event) => {
-                alpha.input.onKeyDown(event);
-                const by = event.key === "ArrowUp" ? 1 : event.key === "ArrowDown" ? -1 : 0;
-                if (by === 0) return;
-                event.preventDefault();
-                const next = clampPercent(
-                  (parseOpacity(alpha.input.value) ?? opacity) + by * stepOf(event),
-                );
-                if (next === opacity) return;
-                onOpacityChange(next);
-                onOpacityCommit(next);
-              }}
               aria-label="不透明度"
               inputMode="numeric"
               autoComplete="off"

@@ -92,7 +92,8 @@ export function PropertyGroup({
           </span>
         </Collapsible.Trigger>
       </h3>
-      <Collapsible.Panel className={expandMotion}>
+      {/* 收起时留在页面里，不然不受控的输入框会丢掉写好的字 */}
+      <Collapsible.Panel keepMounted className={expandMotion}>
         <div className="flex flex-col gap-2 px-4 py-2">{children}</div>
       </Collapsible.Panel>
     </Collapsible.Root>
@@ -115,7 +116,11 @@ const CONTROL = "input:not([type=hidden], [aria-hidden=true]), textarea, button,
 
 /** 点标题等于点右边的控件：焦点移过去，不替人改开关 */
 function focusControl(event: MouseEvent<HTMLElement>) {
-  const control = event.currentTarget.nextElementSibling?.querySelector<HTMLElement>(CONTROL);
+  const controls = [
+    ...(event.currentTarget.nextElementSibling?.querySelectorAll<HTMLElement>(CONTROL) ?? []),
+  ];
+  // 一组里只有一个能用 Tab 停上去，例如分段按钮里选中的那段
+  const control = controls.find(({ tabIndex }) => tabIndex >= 0) ?? controls[0];
   if (!control) return;
   event.preventDefault();
   control.focus();
