@@ -1,4 +1,81 @@
-export function ScrollBar() {
-  // 空壳：滚动条 ScrollBar，还没写
-  return null;
+"use client";
+
+import { ScrollArea as Base } from "@base-ui/react/scroll-area";
+import type { ReactNode, Ref, UIEventHandler } from "react";
+import { cx, focusInner } from "@/components/ui/lib";
+
+/** 只滚一边时，另一边藏起来，里面的文字才会截断，不会把内容撑宽 */
+const OVERFLOW = {
+  vertical: "hidden scroll",
+  horizontal: "scroll hidden",
+  both: "scroll",
+} as const;
+
+export type ScrollAreaProps = {
+  /** 往哪边滚 */
+  direction?: keyof typeof OVERFLOW;
+  /** 外框的大小，例如 min-h-0 flex-1、max-h-60 */
+  className?: string;
+  /** 滚动的那个元素：量位置、滚到某一处用 */
+  viewportRef?: Ref<HTMLDivElement>;
+  onScroll?: UIEventHandler<HTMLDivElement>;
+  /** 里面本来就有能停的东西（表格、列表、按钮）时传 false，Tab 不在滚动区上多停一次 */
+  focusable?: boolean;
+  /** 键盘能停上去的要有名称，读屏念它 */
+  label?: string;
+  /** 内边距写在里面的内容上 */
+  children: ReactNode;
+};
+
+/** 滚动条 ScrollBar：平时是细条，鼠标靠近后变宽，内容放得下时不出现。两个平台一样，不占内容的宽度 */
+export function ScrollArea({
+  direction = "vertical",
+  className,
+  viewportRef,
+  onScroll,
+  focusable = true,
+  label,
+  children,
+}: ScrollAreaProps) {
+  return (
+    <Base.Root className={cx("relative flex flex-col", className)}>
+      <Base.Viewport
+        ref={viewportRef}
+        onScroll={onScroll}
+        // 放得下时它自己会改成不能停
+        {...(!focusable && { tabIndex: -1 })}
+        role={focusable && label ? "region" : undefined}
+        aria-label={focusable ? label : undefined}
+        style={{ overflow: OVERFLOW[direction] }}
+        className={cx("relative min-h-0 flex-1 overscroll-contain rounded-[inherit]", focusInner)}
+      >
+        <Base.Content style={direction === "vertical" ? { minWidth: 0 } : undefined}>
+          {children}
+        </Base.Content>
+      </Base.Viewport>
+      {direction !== "horizontal" && <Bar vertical />}
+      {direction !== "vertical" && <Bar />}
+      {direction === "both" && <Base.Corner />}
+    </Base.Root>
+  );
 }
+
+const Bar = ({ vertical = false }: { vertical?: boolean }) => (
+  <Base.Scrollbar
+    orientation={vertical ? "vertical" : "horizontal"}
+    className={cx(
+      "group/bar z-1 flex items-center rounded-ui-full transition-colors duration-ui-fast hover:bg-ui-bg-hover active:bg-ui-bg-hover",
+      vertical ? "w-3 flex-col py-0.5" : "h-3 px-0.5",
+    )}
+  >
+    <Base.Thumb
+      className={cx(
+        "rounded-ui-full bg-ui-text-disabled opacity-70 duration-ui-fast group-hover/bar:opacity-100 group-active/bar:bg-ui-border-strong group-active/bar:opacity-100 forced-colors:bg-[CanvasText]",
+        // 长度跟着内容变，不加过渡，不然会慢半拍
+        vertical
+          ? "w-1 transition-[width,opacity,background-color] group-hover/bar:w-2 group-active/bar:w-2"
+          : "h-1 transition-[height,opacity,background-color] group-hover/bar:h-2 group-active/bar:h-2",
+      )}
+    />
+  </Base.Scrollbar>
+);

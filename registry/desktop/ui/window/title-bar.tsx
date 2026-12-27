@@ -32,30 +32,21 @@ export type TitleBarProps = {
 export function TitleBar({ title, icon, menu, nav, search, end, className }: TitleBarProps) {
   const mac = usePlatform() === "mac";
   const tools = !!nav || !!search;
+  /** 正中间放什么：macOS 只有标题时放标题，有搜索框时放搜索框 */
+  const centered = mac && !tools ? !!title : !!search;
 
   const name = title && (
     <span className="min-w-0 truncate text-ui-sm font-semibold text-ui-text-primary in-data-window-inactive:text-ui-text-disabled">
       {title}
     </span>
   );
-  const back = nav && <div className={cx("flex shrink-0", noDrag)}>{nav}</div>;
-  // 两边一样宽，中间的标题和搜索框才在正中；右边的按钮不能被挤掉
-  const right = (
-    <div
-      className={cx("flex min-w-fit flex-1 items-center justify-end self-stretch", !mac && "gap-2")}
-    >
-      {end && <div className={cx("flex items-center", !mac && "gap-2", noDrag)}>{end}</div>}
-      {!mac && <WindowControls className="self-stretch" />}
-    </div>
-  );
-
   return (
     <header
       data-tauri-drag-region="deep"
       className={cx(
         "flex shrink-0 items-center select-none",
-        tools ? "min-h-12 gap-4" : "min-h-10",
-        mac ? (tools ? "pr-3 pl-4" : "px-4") : "pl-3",
+        tools ? "min-h-12" : "min-h-10",
+        mac ? (tools ? "gap-4 pr-3 pl-4" : "gap-4 px-4") : tools ? "gap-4 pl-3" : "gap-2 pl-3",
         dragArea,
         className,
       )}
@@ -73,7 +64,7 @@ export function TitleBar({ title, icon, menu, nav, search, end, className }: Tit
           <div className="flex min-w-0 flex-1 items-center gap-2">
             {!mac && icon}
             {!mac && menu && <div className={cx("flex shrink-0", noDrag)}>{menu}</div>}
-            {back}
+            {nav && <div className={cx("flex shrink-0", noDrag)}>{nav}</div>}
             {name}
           </div>
           {search && (
@@ -83,7 +74,17 @@ export function TitleBar({ title, icon, menu, nav, search, end, className }: Tit
           )}
         </>
       )}
-      {right}
+      <div
+        className={cx(
+          "flex min-w-fit items-center justify-end self-stretch",
+          // 两边一样宽，中间的才在正中。按钮不能被长标题挤掉，所以最窄是它自己的宽
+          centered && "flex-1",
+          !mac && "gap-2",
+        )}
+      >
+        {end && <div className={cx("flex items-center", !mac && "gap-2", noDrag)}>{end}</div>}
+        {!mac && <WindowControls className="self-stretch" />}
+      </div>
     </header>
   );
 }
