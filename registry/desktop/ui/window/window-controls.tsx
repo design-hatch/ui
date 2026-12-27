@@ -1,4 +1,110 @@
-export function WindowControls() {
-  // 空壳：窗口控制按钮 WindowControls，还没写
-  return null;
+"use client";
+
+import { Copy, Maximize2, Minus, Square, X } from "lucide-react";
+import { cx, focusInner, focusOuter, layer, noDrag } from "@/components/ui/lib";
+import { useWindowState, type WindowActions } from "@/components/ui/parts/window-state";
+import { usePlatform } from "@/components/ui/platform";
+
+export type WindowControlsProps = WindowActions & {
+  /** 已经最大化：Windows 中间的按钮换成“还原” */
+  maximized?: boolean;
+  className?: string;
+};
+
+/**
+ * 窗口控制按钮 WindowControls：macOS 三个圆钮，Windows 三个方按钮，高度跟着标题栏。
+ * TitleBar 和 Sidebar 里已经有了，一般不用单独放。颜色照系统画的写死，不跟主题走
+ */
+export function WindowControls({ className, ...own }: WindowControlsProps) {
+  const { maximized, fullScreen, native, onClose, onMinimize, onMaximizedChange } = {
+    ...useWindowState(),
+    ...own,
+  };
+  const resize = () => onMaximizedChange?.(!maximized);
+
+  if (usePlatform() === "mac") {
+    // 全屏时系统把圆钮藏起来，留的位置也一起收掉
+    if (fullScreen) return null;
+    if (native) return <div className={cx("w-15 shrink-0", className)} />;
+    const lights = [
+      { key: "close", label: "关闭窗口", icon: X, color: "bg-[#ff5f57]", run: onClose },
+      { key: "minimize", label: "最小化", icon: Minus, color: "bg-[#febc2e]", run: onMinimize },
+      { key: "zoom", label: "缩放", icon: Maximize2, color: "bg-[#28c840]", run: resize },
+    ];
+    return (
+      <div
+        role="group"
+        aria-label="窗口"
+        className={cx("group/lights flex shrink-0 items-center gap-[9px]", noDrag, className)}
+      >
+        {lights.map(({ key, label, icon: Icon, color, run }) => (
+          <button
+            key={key}
+            type="button"
+            aria-label={label}
+            onClick={run}
+            className={cx(
+              "flex size-3.5 cursor-default items-center justify-center rounded-ui-full text-ui-bg-media",
+              color,
+              // 和系统一样：窗口没有焦点时是灰的，鼠标移上来就恢复颜色
+              "in-data-window-inactive:not-group-hover/lights:bg-[#cbd2d8]",
+              "in-[.dark]:in-data-window-inactive:not-group-hover/lights:bg-[#4a5661]",
+              layer,
+              "active:after:bg-ui-bg-pressed",
+              focusOuter,
+            )}
+          >
+            {/* 停在任意一个上，三个都显示记号 */}
+            <Icon
+              size={9}
+              className="invisible group-hover/lights:visible group-has-focus-visible/lights:visible"
+            />
+          </button>
+        ))}
+      </div>
+    );
+  }
+
+  // Electron 的 titleBarOverlay 会把按钮画在页面上面，页面只留出它的宽。Tauri 没有，要自己画
+  if (native && !onClose && !onMinimize && !onMaximizedChange)
+    return (
+      <div
+        className={cx(
+          "w-[calc(100vw-env(titlebar-area-x,0px)-env(titlebar-area-width,100vw))] shrink-0",
+          className,
+        )}
+      />
+    );
+  const buttons = [
+    { key: "minimize", label: "最小化", icon: Minus, size: 16, run: onMinimize },
+    maximized
+      ? { key: "resize", label: "还原", icon: Copy, size: 12, run: resize }
+      : { key: "resize", label: "最大化", icon: Square, size: 12, run: resize },
+    { key: "close", label: "关闭窗口", icon: X, size: 16, run: onClose },
+  ];
+  return (
+    <div role="group" aria-label="窗口" className={cx("flex shrink-0", noDrag, className)}>
+      {buttons.map(({ key, label, icon: Icon, size, run }) => (
+        <button
+          key={key}
+          type="button"
+          aria-label={label}
+          onClick={run}
+          className={cx(
+            "flex min-h-10 w-11.5 cursor-default items-center justify-center text-ui-text-primary transition-colors duration-ui-fast",
+            "in-data-window-inactive:not-hover:text-ui-text-disabled",
+            key === "close"
+              ? cx(
+                  layer,
+                  "hover:bg-[#c42b1c] hover:text-ui-control-knob active:after:bg-ui-bg-pressed",
+                )
+              : "hover:bg-ui-bg-hover active:bg-ui-bg-pressed",
+            focusInner,
+          )}
+        >
+          <Icon size={size} />
+        </button>
+      ))}
+    </div>
+  );
 }
