@@ -46,6 +46,8 @@ export function TextField({
   disabled,
   readOnly,
   placeholder,
+  // 不写 type 时，Chrome 在 Windows 高对比度下不会把禁用的字变灰
+  type = "text",
   ...rest
 }: TextFieldProps) {
   const clears = clearable && !disabled && !readOnly;
@@ -67,6 +69,7 @@ export function TextField({
         {Icon && <Icon size={16} className={fieldIcon(disabled)} />}
         <Input
           {...rest}
+          type={type}
           required={required}
           disabled={disabled}
           readOnly={readOnly}

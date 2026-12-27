@@ -14,4 +14,5 @@ export const ChoiceItem = ({
   /** 外面套的标签，例如 <label className="flex" /> */
   render: ReactElement;
   children: ReactNode;
-}) => <Field.Item render={render}>{children}</Field.Item>;
+  // 不用 Field.Item：外面没有 Field.Root 时它会报错
+}) => <Field.Root render={render}>{children}</Field.Root>;

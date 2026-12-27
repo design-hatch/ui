@@ -35,7 +35,8 @@ export function Badge(props: BadgeProps) {
     <span
       className={cx(
         "inline-flex shrink-0 items-center justify-center rounded-ui-full text-ui-2xs font-semibold whitespace-nowrap",
-        type !== "dot" && "forced-colors:border",
+        // 不用 border：高对比度下文字会垫一块底，把它盖掉一截
+        type !== "dot" && "forced-colors:outline",
         LOOKS[type],
         props.className,
       )}

@@ -101,7 +101,10 @@ export function Field({
         >
           <span className="min-w-0 wrap-anywhere">{label}</span>
           {required && (
-            <span aria-hidden className="text-ui-error-text">
+            <span
+              aria-hidden
+              className={disabled ? "" : "text-ui-error-text in-[fieldset:disabled]:text-inherit"}
+            >
               *
             </span>
           )}
