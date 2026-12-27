@@ -16,6 +16,8 @@ export type ScrollAreaProps = {
   direction?: keyof typeof OVERFLOW;
   /** 外框的大小，例如 min-h-0 flex-1、max-h-60 */
   className?: string;
+  /** 顶上吸着表头时写它的高度，竖的滚动条从它下面开始 */
+  coverTop?: number;
   /** 滚动的那个元素：量位置、滚到某一处用 */
   viewportRef?: Ref<HTMLDivElement>;
   onScroll?: UIEventHandler<HTMLDivElement>;
@@ -31,6 +33,7 @@ export type ScrollAreaProps = {
 export function ScrollArea({
   direction = "vertical",
   className,
+  coverTop,
   viewportRef,
   onScroll,
   focusable = true,
@@ -53,16 +56,17 @@ export function ScrollArea({
           {children}
         </Base.Content>
       </Base.Viewport>
-      {direction !== "horizontal" && <Bar vertical />}
+      {direction !== "horizontal" && <Bar vertical coverTop={coverTop} />}
       {direction !== "vertical" && <Bar />}
       {direction === "both" && <Base.Corner />}
     </Base.Root>
   );
 }
 
-const Bar = ({ vertical = false }: { vertical?: boolean }) => (
+const Bar = ({ vertical = false, coverTop }: { vertical?: boolean; coverTop?: number }) => (
   <Base.Scrollbar
     orientation={vertical ? "vertical" : "horizontal"}
+    style={{ marginTop: coverTop }}
     className={cx(
       "group/bar z-1 flex items-center rounded-ui-full transition-colors duration-ui-fast hover:bg-ui-bg-hover active:bg-ui-bg-hover",
       vertical ? "w-3 flex-col py-0.5" : "h-3 px-0.5",

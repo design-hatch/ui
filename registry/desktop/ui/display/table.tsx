@@ -221,7 +221,12 @@ export function Table<Row>({
       <span role="status" className="sr-only">
         {spoken}
       </span>
-      <ScrollArea className="min-h-0 flex-1" focusable={false} viewportRef={viewport}>
+      <ScrollArea
+        className="min-h-0 flex-1"
+        coverTop={cover}
+        focusable={false}
+        viewportRef={viewport}
+      >
         <div {...collection.root}>
           <div
             ref={grid}
