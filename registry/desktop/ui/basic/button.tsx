@@ -2,7 +2,15 @@
 
 import { Button as BaseButton } from "@base-ui/react/button";
 import type { ComponentProps } from "react";
-import { cx, focusOuter, type IconComponent, layer, layerHover } from "@/components/ui/lib";
+import {
+  cx,
+  focusOuter,
+  type IconComponent,
+  layer,
+  layerHover,
+  lockedFill,
+  lockedText,
+} from "@/components/ui/lib";
 import { Spinner, type SpinnerProps } from "@/components/ui/spinner";
 
 export type ButtonVariant = "primary" | "secondary" | "elevated" | "ghost" | "danger";
@@ -51,19 +59,21 @@ type Shape = {
   className?: string;
 };
 
-const shapeClass = (size: ButtonSize) =>
+const shapeClass = (variant: ButtonVariant, size: ButtonSize) =>
   cx(
     "inline-flex shrink-0 cursor-default items-center justify-center font-semibold whitespace-nowrap select-none",
     // 高对比度下没有底色，靠边框看出是按钮
     "forced-colors:border",
     SIZES[size],
     focusOuter,
+    lockedText,
+    variant !== "ghost" && lockedFill,
   );
 
 /** 长得像按钮的链接用它的类名，例如 <NavLink className={buttonClass()} href="/new">新建</NavLink> */
 export function buttonClass({ variant = "primary", size = "md", className }: Shape = {}) {
   const look = LOOKS[variant];
-  return cx(shapeClass(size), look.rest, look.live, className);
+  return cx(shapeClass(variant, size), look.rest, look.live, className);
 }
 
 export type ButtonProps = Omit<
@@ -102,13 +112,13 @@ export function Button({
       className={
         disabled
           ? cx(
-              shapeClass(size),
+              shapeClass(variant, size),
               "text-ui-text-disabled",
               variant !== "ghost" && "bg-ui-bg-disabled",
               className,
             )
           : loading
-            ? cx(shapeClass(size), look.rest, className)
+            ? cx(shapeClass(variant, size), look.rest, className)
             : buttonClass({ variant, size, className })
       }
     >

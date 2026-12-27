@@ -6,11 +6,17 @@ import { type Shortcut, shortcutKeys, shortcutText } from "@/components/ui/short
 
 const TONES = {
   /** 白卡片里 */
-  default: "bg-ui-bg-sunken text-ui-text-secondary",
+  default: { chip: "bg-ui-bg-sunken text-ui-text-secondary", plain: "text-ui-text-tertiary" },
   /** 深色底上，例如文字提示里 */
-  inverse: "border border-ui-border-strong text-ui-text-inverse",
+  inverse: {
+    chip: "border border-ui-border-strong text-ui-text-inverse",
+    plain: "text-ui-text-inverse",
+  },
   /** 窗口底色、凹陷底上 */
-  raised: "bg-ui-bg-raised text-ui-text-secondary shadow-ui-sm",
+  raised: {
+    chip: "bg-ui-bg-raised text-ui-text-secondary shadow-ui-sm",
+    plain: "text-ui-text-secondary",
+  },
 } as const;
 
 export type KbdProps = {
@@ -18,7 +24,7 @@ export type KbdProps = {
   shortcut: Shortcut;
   /** 说明文字、命令面板里用键帽，菜单里用纯文字 */
   type?: "chip" | "plain";
-  /** 键帽放在什么底上 */
+  /** 放在什么底上 */
   tone?: keyof typeof TONES;
   className?: string;
 };
@@ -32,7 +38,8 @@ export function Kbd({ shortcut, type = "chip", tone = "default", className }: Kb
     return (
       <kbd
         className={cx(
-          "shrink-0 font-ui-sans text-ui-xs whitespace-nowrap text-ui-text-tertiary",
+          "shrink-0 font-ui-sans text-ui-xs whitespace-nowrap",
+          TONES[tone].plain,
           className,
         )}
       >
@@ -46,7 +53,7 @@ export function Kbd({ shortcut, type = "chip", tone = "default", className }: Kb
           key={key}
           className={cx(
             "inline-flex h-5 items-center justify-center rounded-ui-sm px-1.5 font-ui-sans text-ui-2xs font-medium whitespace-nowrap forced-colors:border",
-            TONES[tone],
+            TONES[tone].chip,
           )}
         >
           {key}

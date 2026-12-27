@@ -2,7 +2,15 @@
 
 import { Button as BaseButton } from "@base-ui/react/button";
 import type { ComponentProps } from "react";
-import { cx, focusOuter, type IconComponent, layer, layerHover } from "@/components/ui/lib";
+import {
+  cx,
+  focusOuter,
+  type IconComponent,
+  layer,
+  layerHover,
+  lockedFill,
+  lockedText,
+} from "@/components/ui/lib";
 import { usePlatform } from "@/components/ui/platform";
 import { ariaShortcut, type Shortcut } from "@/components/ui/shortcut";
 import { Tooltip, type TooltipProps } from "@/components/ui/tooltip";
@@ -86,6 +94,8 @@ export function IconButton({
           "relative inline-flex shrink-0 cursor-default items-center justify-center select-none",
           box,
           focusOuter,
+          lockedText,
+          variant !== "ghost" && lockedFill,
           disabled
             ? cx("text-ui-text-disabled", variant !== "ghost" && "bg-ui-bg-disabled")
             : selected

@@ -111,9 +111,10 @@ export function SearchField({
         <Kbd
           shortcut={shortcut}
           type="plain"
+          tone={on === "panel" ? "raised" : "default"}
           className={cx(
             "peer-not-placeholder-shown:hidden in-[fieldset:disabled]:opacity-50",
-            disabled ? "opacity-50" : on === "panel" && "text-ui-text-secondary!",
+            disabled && "opacity-50",
           )}
         />
       )}

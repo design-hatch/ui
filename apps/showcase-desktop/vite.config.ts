@@ -5,6 +5,7 @@ import { defineConfig } from "vite";
 
 const BASE_UI = [
   "accordion",
+  "alert-dialog",
   "autocomplete",
   "avatar",
   "button",
@@ -13,12 +14,15 @@ const BASE_UI = [
   "combobox",
   "context-menu",
   "dialog",
+  "field",
   "input",
+  "listbox",
   "menu",
   "menubar",
+  "merge-props",
   "number-field",
+  "password-field",
   "popover",
-  "progress",
   "radio",
   "radio-group",
   "scroll-area",
@@ -27,6 +31,7 @@ const BASE_UI = [
   "switch",
   "tabs",
   "toast",
+  "toolbar",
   "tooltip",
 ];
 

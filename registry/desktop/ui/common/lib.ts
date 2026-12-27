@@ -33,6 +33,15 @@ export const layerHover =
 // 选中分两种：“我在哪里”是实心的，“我选了什么”是浅底的。窗口失去焦点时都变灰。
 // 在 JS 里选类名，不写 data-selected:bg-…：它优先级更高，窗口失去焦点时不会变灰。
 
+/**
+ * 放进 `<fieldset disabled>` 里的按钮：浏览器已经让它点不动，样子要自己变灰。
+ * 没有底色的只用 lockedText，有底色的两个一起用
+ */
+export const lockedText =
+  "in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:text-ui-text-disabled";
+export const lockedFill =
+  "in-[fieldset:disabled]:bg-ui-bg-disabled in-[fieldset:disabled]:shadow-none";
+
 /** 选中的位置：侧边栏、文件树、大纲 */
 export const placeSelected =
   "bg-ui-brand-solid text-ui-brand-on-solid in-data-window-inactive:bg-ui-bg-sunken in-data-window-inactive:text-ui-text-primary";

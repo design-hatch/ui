@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import type { ReactNode } from "react";
+import { cloneElement, type ReactElement, type ReactNode } from "react";
 import { ConfirmHost } from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
 import { toast, Toaster } from "@/components/ui/toast";
@@ -27,6 +27,10 @@ const SCREENS: Readonly<Record<string, ScreenName>> = {
 export const notYet = () => toast.text("这里还没做");
 /** 归桌面外壳管的：关窗口、缩放、全屏，浏览器里做不了 */
 export const needsShell = () => toast.text("装进桌面外壳后才能用");
+
+/** 还没接上弹层的按钮，点了提示一句 */
+const notYetOn = (trigger: ReactElement<{ onClick?: () => void }>) =>
+  cloneElement(trigger, { onClick: notYet });
 
 const SHELL: Actions = {
   "new-window": needsShell,
@@ -67,6 +71,8 @@ export function InWindow({
       nav={nav}
       fullScreen={fullScreen}
       account={ME}
+      accountMenu={notYetOn}
+      bell={notYetOn}
       onSettings={() => go("偏好设置_常规")}
       onClose={needsShell}
       onMinimize={needsShell}

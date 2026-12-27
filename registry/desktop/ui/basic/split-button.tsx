@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { DropdownMenu, type DropdownMenuProps } from "@/components/ui/dropdown-menu";
-import { cx, focusOuter, layer, layerHover } from "@/components/ui/lib";
+import { cx, focusOuter, layer, layerHover, lockedFill, lockedText } from "@/components/ui/lib";
 
 export type SplitButtonProps = Omit<
   ButtonProps,
@@ -33,10 +33,6 @@ const ARROW = {
   secondary: { rest: "bg-ui-brand-muted text-ui-brand-text", live: cx(layer, layerHover) },
 } as const;
 
-/** 放进 `<fieldset disabled>` 时两段一起变灰 */
-const FIELDSET =
-  "in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:bg-ui-bg-disabled in-[fieldset:disabled]:text-ui-text-disabled";
-
 /** 拆分按钮 SplitButton：左边是最常用的操作，右边的箭头展开同类操作。菜单和按钮右对齐 */
 export function SplitButton({
   variant = "primary",
@@ -61,7 +57,7 @@ export function SplitButton({
         disabled={disabled}
         loading={loading}
         // 描边不被旁边那一段盖住
-        className={cx("relative rounded-r-none pr-3 focus-visible:z-1", FIELDSET)}
+        className="relative rounded-r-none pr-3 focus-visible:z-1"
       >
         {children}
       </Button>
@@ -77,7 +73,8 @@ export function SplitButton({
             className={cx(
               "relative inline-flex min-h-8 w-7 shrink-0 cursor-default items-center justify-center rounded-r-ui-md select-none focus-visible:z-1 forced-colors:border",
               focusOuter,
-              FIELDSET,
+              lockedText,
+              lockedFill,
               disabled
                 ? "bg-ui-bg-disabled text-ui-text-disabled"
                 : cx(ARROW[variant].rest, !loading && ARROW[variant].live),
