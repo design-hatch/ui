@@ -85,12 +85,15 @@ export function useCollection({
   items,
   shape,
   cover = 0,
+  root,
   scroller,
 }: CollectionProps & {
   items: readonly CollectionItem[];
   shape: Shape;
   /** 吸在顶上的表头有多高 */
   cover?: number;
+  /** 最外面一层，事件只在这里接一次 */
+  root: RefObject<HTMLElement | null>;
   scroller: RefObject<HTMLElement | null>;
 }) {
   const mac = usePlatform() === "mac";
@@ -161,7 +164,6 @@ export function useCollection({
   if (focusAt >= 0 && focusAt < from) drawn.unshift(focusAt);
   else if (focusAt >= to) drawn.push(focusAt);
 
-  const root = useRef<HTMLDivElement>(null);
   /** 键盘移过去的，画出来以后把焦点放上去 */
   const goal = useRef<string | null>(null);
   useLayoutEffect(() => {
@@ -228,6 +230,17 @@ export function useCollection({
       if (event.pointerType !== "mouse" || (!boxed && waitsForRelease(now, key, heldOf(event))))
         waiting.current = key;
       else select(event, key);
+    },
+    // 点空白处：取消选中，焦点留在行上。滚动条在 scroller 外面，点它不算
+    onMouseDown: (event) => {
+      const target = event.target as Element;
+      if (!scroller.current?.contains(target)) return;
+      if (target.closest("[data-key], [data-collection-off]")) return;
+      event.preventDefault();
+      if (event.button !== 0) return;
+      goal.current = focus;
+      setState({ order, now: { ...now } });
+      if (onSelectedChange) update(clear(now));
     },
     onClick: (event) => {
       const key = rowOf(event)?.dataset["key"];
@@ -300,8 +313,8 @@ export function useCollection({
   };
 
   return {
-    /** 接在外框上，事件只在这里接一次 */
-    root: { ref: root, ...handlers },
+    /** 接在最外面一层上 */
+    handlers,
     /** 接在每一行上 */
     item: (index: number) => {
       const { key = "", disabled = false } = items[index] ?? {};

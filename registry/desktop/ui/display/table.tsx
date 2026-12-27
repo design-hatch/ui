@@ -140,6 +140,7 @@ export function Table<Row>({
     items,
     shape,
     cover,
+    root: box,
     scroller: viewport,
   });
   const filled = items.length > 0;
@@ -217,7 +218,11 @@ export function Table<Row>({
 
   const row = "absolute inset-x-0 grid grid-cols-(--table-columns) rounded-ui-md text-ui-sm";
   return (
-    <div ref={box} className={cx("relative flex min-w-0 flex-col", className)}>
+    <div
+      ref={box}
+      {...collection.handlers}
+      className={cx("relative flex min-w-0 flex-col", className)}
+    >
       <span role="status" className="sr-only">
         {spoken}
       </span>
@@ -227,126 +232,122 @@ export function Table<Row>({
         focusable={false}
         viewportRef={viewport}
       >
-        <div {...collection.root}>
+        <div
+          ref={grid}
+          role="grid"
+          aria-label={label}
+          aria-busy={loading || undefined}
+          aria-multiselectable={onSelectedChange ? true : undefined}
+          aria-rowcount={loading ? undefined : items.length + 1}
+          className={cx("relative", inset && "px-2")}
+          style={{
+            height: filled
+              ? collection.height
+              : cover + (loading ? LOADING_MIN * (height + GAP) : EMPTY),
+          }}
+        >
           <div
-            ref={grid}
-            role="grid"
-            aria-label={label}
-            aria-busy={loading || undefined}
-            aria-multiselectable={onSelectedChange ? true : undefined}
-            aria-rowcount={loading ? undefined : items.length + 1}
-            className={cx("relative", inset && "px-2")}
-            style={{
-              height: filled
-                ? collection.height
-                : cover + (loading ? LOADING_MIN * (height + GAP) : EMPTY),
-            }}
+            role="rowgroup"
+            data-collection-off
+            className={cx(
+              "sticky top-0 z-10 rounded-t-[inherit] bg-ui-bg-surface",
+              inset && "-mx-2 px-2 pt-1",
+            )}
           >
-            <div
-              role="rowgroup"
-              className={cx(
-                "sticky top-0 z-10 rounded-t-[inherit] bg-ui-bg-surface",
-                inset && "-mx-2 px-2 pt-1",
-              )}
-            >
-              <TableHeader
-                columns={shown}
-                sort={sort}
-                onSortChange={onSortChange && changeSort}
-                resize={resize}
-                actions={actions !== undefined}
-                select={
-                  boxes ? (
-                    <Checkbox
-                      aria-label="全选"
-                      tabIndex={-1}
-                      checked={collection.all === "all"}
-                      indeterminate={collection.all === "some"}
-                      onCheckedChange={collection.toggleAll}
-                    />
-                  ) : null
-                }
-              />
-              {/* 表头下面的线，行滚到它下面以后才出现 */}
-              <span
-                aria-hidden
-                className="absolute inset-x-0 bottom-0 border-b border-ui-border-default opacity-0 in-data-overflow-y-start:opacity-100"
-              />
-            </div>
-            <div
-              role="rowgroup"
-              className={cx("absolute top-0", inset ? "inset-x-2" : "inset-x-0")}
-            >
-              {collection.drawn.map((index) => {
-                const data = rows[index];
-                const item = items[index];
-                if (data === undefined || !item) return null;
-                const picked = selected.has(item.key);
-                return (
-                  <div
-                    key={item.key}
-                    role="row"
-                    aria-rowindex={index + 2}
-                    {...collection.item(index)}
-                    className={cx(
-                      row,
-                      "group/row cursor-default select-none",
-                      layer,
-                      // layer 里的 relative 和这里的 absolute 冲突，以这里的为准
-                      "absolute!",
-                      focusInner,
-                      picked ? contentSelected : !item.disabled && "hover:after:bg-ui-bg-hover",
-                      cut.has(item.key) && "opacity-50",
-                      item.disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
-                    )}
-                  >
-                    {boxes && (
-                      <span role="gridcell" data-toggle className="flex items-center px-3">
-                        <CheckMark checked={picked} disabled={item.disabled} />
-                      </span>
-                    )}
-                    {shown.map((column) => {
-                      const content = column.render(data);
-                      const blank = content === null || content === undefined || content === "";
-                      return (
-                        <span
-                          key={column.key}
-                          role={column.key === stretch ? "rowheader" : "gridcell"}
-                          data-column={column.key}
-                          className={cx(
-                            "flex min-w-0 items-center gap-2 overflow-hidden px-3",
-                            column.align === "right" && "justify-end",
-                            column.numeric &&
-                              cx("font-ui-number", !item.disabled && "text-ui-text-secondary"),
-                          )}
-                        >
-                          {blank ? (
-                            <span className="text-ui-text-tertiary">—</span>
-                          ) : typeof content === "string" || typeof content === "number" ? (
-                            <span className="truncate">{content}</span>
-                          ) : (
-                            content
-                          )}
-                        </span>
-                      );
-                    })}
-                    {actions && (
+            <TableHeader
+              columns={shown}
+              sort={sort}
+              onSortChange={onSortChange && changeSort}
+              resize={resize}
+              actions={actions !== undefined}
+              select={
+                boxes ? (
+                  <Checkbox
+                    aria-label="全选"
+                    tabIndex={-1}
+                    checked={collection.all === "all"}
+                    indeterminate={collection.all === "some"}
+                    onCheckedChange={collection.toggleAll}
+                  />
+                ) : null
+              }
+            />
+            {/* 表头下面的线，行滚到它下面以后才出现 */}
+            <span
+              aria-hidden
+              className="absolute inset-x-0 bottom-0 border-b border-ui-border-default opacity-0 in-data-overflow-y-start:opacity-100"
+            />
+          </div>
+          <div role="rowgroup" className={cx("absolute top-0", inset ? "inset-x-2" : "inset-x-0")}>
+            {collection.drawn.map((index) => {
+              const data = rows[index];
+              const item = items[index];
+              if (data === undefined || !item) return null;
+              const picked = selected.has(item.key);
+              return (
+                <div
+                  key={item.key}
+                  role="row"
+                  aria-rowindex={index + 2}
+                  {...collection.item(index)}
+                  className={cx(
+                    row,
+                    "group/row cursor-default select-none",
+                    layer,
+                    // layer 里的 relative 和这里的 absolute 冲突，以这里的为准
+                    "absolute!",
+                    focusInner,
+                    picked ? contentSelected : !item.disabled && "hover:after:bg-ui-bg-hover",
+                    cut.has(item.key) && "opacity-50",
+                    item.disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+                  )}
+                >
+                  {boxes && (
+                    <span role="gridcell" data-toggle className="flex items-center px-3">
+                      <CheckMark checked={picked} disabled={item.disabled} />
+                    </span>
+                  )}
+                  {shown.map((column) => {
+                    const content = column.render(data);
+                    const blank = content === null || content === undefined || content === "";
+                    return (
                       <span
-                        role="gridcell"
-                        data-collection-off
+                        key={column.key}
+                        role={column.key === stretch ? "rowheader" : "gridcell"}
+                        data-column={column.key}
                         className={cx(
-                          "flex items-center justify-end px-3 opacity-0 group-hover/row:opacity-100 group-focus-visible/row:opacity-100 has-focus-visible:opacity-100 has-data-popup-open:opacity-100",
-                          // 其他行的按钮不占 Tab。晚一点才藏，菜单收起时焦点还回得来
-                          "invisible transition-[visibility] duration-ui-slow group-focus-within/row:visible group-hover/row:visible has-data-popup-open:visible",
+                          "flex min-w-0 items-center gap-2 overflow-hidden px-3",
+                          column.align === "right" && "justify-end",
+                          column.numeric &&
+                            cx("font-ui-number", !item.disabled && "text-ui-text-secondary"),
                         )}
                       >
-                        {actions(data)}
+                        {blank ? (
+                          <span className="text-ui-text-tertiary">—</span>
+                        ) : typeof content === "string" || typeof content === "number" ? (
+                          <span className="truncate">{content}</span>
+                        ) : (
+                          content
+                        )}
                       </span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+                    );
+                  })}
+                  {actions && (
+                    <span
+                      role="gridcell"
+                      data-collection-off
+                      className={cx(
+                        "flex items-center justify-end px-3 opacity-0 group-hover/row:opacity-100 group-focus-visible/row:opacity-100 has-focus-visible:opacity-100 has-data-popup-open:opacity-100",
+                        // 其他行的按钮不占 Tab。晚一点才藏，菜单收起时焦点还回得来
+                        "invisible transition-[visibility] duration-ui-slow group-focus-within/row:visible group-hover/row:visible has-data-popup-open:visible",
+                      )}
+                    >
+                      {actions(data)}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </ScrollArea>
