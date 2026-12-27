@@ -1,6 +1,7 @@
 import { TextAlignCenter, TextAlignEnd, TextAlignStart } from "lucide-react";
 import { useState } from "react";
 import { ColorField } from "@/components/ui/color-field";
+import { NumberField } from "@/components/ui/number-field";
 import {
   PropertyEmpty,
   PropertyGroup,
@@ -26,7 +27,7 @@ const PROPERTY_LAYERS = [
   { value: "bottom", label: "置于底层" },
 ];
 
-/** 一行两个数值。数字框写好以后换成它 */
+/** 一行两个数值 */
 const PropertyPair = ({
   label,
   names,
@@ -34,15 +35,15 @@ const PropertyPair = ({
 }: {
   label: string;
   names: readonly [string, string];
-  values?: readonly [string, string];
+  values?: readonly [number, number];
 }) => (
   <PropertyRow label={label}>
     {names.map((name, index) => (
-      <TextField
+      <NumberField
         key={name}
+        plain
         label={name}
-        labelHidden
-        clearable={false}
+        prefix={name}
         placeholder={values ? undefined : "多个值"}
         defaultValue={values?.[index]}
       />
@@ -59,8 +60,8 @@ function PropertySingle() {
         <PropertyRow label="名称">
           <TextField label="名称" labelHidden clearable={false} defaultValue="图层 1" />
         </PropertyRow>
-        <PropertyPair label="位置" names={["X", "Y"]} values={["120", "64"]} />
-        <PropertyPair label="尺寸" names={["宽", "高"]} values={["320", "180"]} />
+        <PropertyPair label="位置" names={["X", "Y"]} values={[120, 64]} />
+        <PropertyPair label="尺寸" names={["宽", "高"]} values={[320, 180]} />
       </PropertyGroup>
       <PropertyGroup title="外观">
         <PropertyRow label="填充">
