@@ -69,7 +69,7 @@ export function FileItem({
           : selected
             ? contentSelected
             : !disabled && "hover:bg-ui-bg-hover",
-        cut && "*:opacity-50",
+        cut && "opacity-50",
         className,
       )}
     >

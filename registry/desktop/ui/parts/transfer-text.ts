@@ -141,7 +141,8 @@ export function bulkKeys(transfers: readonly Transfer[]) {
   const keysOf = (...states: TransferState[]) =>
     transfers.filter(({ state }) => states.includes(state)).map(({ key }) => key);
   return {
-    pause: keysOf("running"),
+    // 排队的也停，不然停下一个，后面的马上顶上来接着传
+    pause: keysOf("waiting", "running"),
     resume: keysOf("paused"),
     retry: keysOf("error"),
     // 失败的不算正在进行，不用取消，一项一项点叉去掉

@@ -104,42 +104,43 @@ function Body({
   /** 还在传的时候点关闭只收成一行，已经收着就没有别的可做 */
   const stuck = collapsed && !over;
 
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const waiting = succeeded && open && !collapsed && !hovered && !focused;
-  const latest = useRef(collapse);
-  useEffect(() => {
-    latest.current = collapse;
-  });
-  useEffect(() => {
-    if (!waiting) return;
-    const timer = setTimeout(() => latest.current(true), REST);
-    return () => clearTimeout(timer);
-  }, [waiting]);
-
   const box = useRef<HTMLElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const back = useFocusReturn(box, open);
   const row = useRowFocus(box, list, toggle);
+
+  const latest = useRef(collapse);
+  useEffect(() => {
+    latest.current = collapse;
+  });
+  const resting = succeeded && open && !collapsed;
+  useEffect(() => {
+    if (!resting) return;
+    // 隔一会儿看一次，不记移进移出：点了菜单里的一项，菜单没了，就收不到移出
+    let since = Date.now();
+    const timer = setInterval(() => {
+      const { current: panel } = box;
+      const used =
+        panel?.matches(":hover") ||
+        panel?.contains(document.activeElement) ||
+        panel?.querySelector("[data-popup-open]");
+      if (used) since = Date.now();
+      else if (Date.now() - since >= REST) latest.current(true);
+    }, 250);
+    return () => clearInterval(timer);
+  }, [resting]);
+
   return (
     <section
       ref={box}
       aria-label={`${verb}进度`}
       inert={!open}
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
       onFocus={(event) => {
         back.onFocus(event);
         row.onFocus(event);
-        setFocused(true);
       }}
-      onBlur={(event) => {
-        row.onBlur(event);
-        // 切到别的应用时焦点还在原处
-        if (document.hasFocus() && !event.currentTarget.contains(event.relatedTarget))
-          setFocused(false);
-      }}
+      onBlur={row.onBlur}
       className={cx(floatingBase, "group/panel overflow-hidden")}
     >
       <Collapsible.Root open={!collapsed} onOpenChange={(next) => collapse(!next)}>
