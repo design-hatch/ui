@@ -230,11 +230,23 @@ export const writeShortcut = (keys: Keys) =>
     .filter(Boolean)
     .join("+");
 
-/** 两个快捷键在这个平台上是不是同一个，查冲突用 */
+/** 按哪些键会触发它，写成同一种样子。mod++ 有两种按法：⌘= 和 ⇧⌘= */
+function waysToPress(shortcut: Shortcut, platform: Platform): string[] {
+  const keys = read(shortcut, platform);
+  if (!keys) return [];
+  if (platform === "windows") {
+    keys.ctrl ||= keys.mod;
+    keys.mod = false;
+  }
+  const key = UNSHIFTED[keys.key];
+  if (!key) return [writeShortcut(keys)];
+  const ways = [{ ...keys, key, shift: true }];
+  if (keys.key === "+" && !keys.shift) ways.push({ ...keys, key });
+  return ways.map(writeShortcut);
+}
+
+/** 有没有一种按法会同时触发两个，查冲突用 */
 export function sameShortcut(a: Shortcut, b: Shortcut, platform: Platform): boolean {
-  const [left, right] = [read(a, platform), read(b, platform)];
-  if (!left || !right) return false;
-  const fold = (keys: Keys): Keys =>
-    platform === "windows" ? { ...keys, ctrl: keys.ctrl || keys.mod, mod: false } : keys;
-  return writeShortcut(fold(left)) === writeShortcut(fold(right));
+  const ways = waysToPress(b, platform);
+  return waysToPress(a, platform).some((way) => ways.includes(way));
 }

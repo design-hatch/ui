@@ -3,8 +3,10 @@ import { WindowContext } from "@/components/ui/platform";
 
 /** 窗口窄于多少时怎么收，数字只写在这里。只差样式的用容器查询，例如 @max-[750px]/window: */
 const LIMITS = {
-  /** 收起检查器 */
-  inspector: 1000,
+  /** 开着检查器时，侧边栏和检查器先压到最窄 */
+  panes: 1024,
+  /** 压到最窄还放不下，收起检查器 */
+  inspector: 968,
   /** 侧边栏收成图标栏 */
   sidebar: 900,
   /** 藏起次要的列，Windows 标题栏的搜索框收窄 */

@@ -63,6 +63,15 @@ test("⌘ 和 Shift 一起按只加不减", () => {
   assert.equal(keysOf(now), "bcdfg");
 });
 
+test("连选以后停在最后点的那一项，取消选中也不动，再按方向键从它接着走", () => {
+  let now = press(selected("b"), "e", SHIFT, ORDER);
+  assert.deepEqual([keysOf(now), now.focus], ["bcde", "e"]);
+  now = clear(now);
+  assert.deepEqual([keysOf(now), now.focus], ["", "e"]);
+  now = move(now, "f", FREE, ORDER);
+  assert.deepEqual([keysOf(now), now.focus], ["f", "f"]);
+});
+
 test("还没点过就按住 Shift，从第一个能选的算起", () => {
   const order = orderOf(LETTERS, new Set(["a", "c"]));
   assert.equal(keysOf(press(NO_SELECTION, "d", SHIFT, order)), "bd");

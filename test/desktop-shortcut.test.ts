@@ -110,6 +110,12 @@ test("查冲突：写法不同、按键相同的算同一个", () => {
   assert.ok(sameShortcut("ctrl+k", "mod+k", "windows"));
   assert.ok(!sameShortcut("ctrl+k", "mod+k", "mac"));
   assert.ok(!sameShortcut({ mac: "enter", windows: "f2" }, { mac: "f2" }, "windows"));
+  // 放大写成 mod++，录进来的是 mod+= 或 mod+shift+=
+  assert.ok(sameShortcut("mod++", "mod+=", "mac"));
+  assert.ok(sameShortcut("mod+shift+=", "mod++", "windows"));
+  assert.ok(sameShortcut("mod+?", "mod+shift+/", "mac"));
+  assert.ok(!sameShortcut("mod+?", "mod+/", "mac"));
+  assert.ok(!sameShortcut("mod+=", "mod+shift+=", "mac"));
 });
 
 test("读屏用的写法", () => {

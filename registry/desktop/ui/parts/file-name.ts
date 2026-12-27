@@ -8,10 +8,13 @@ export type NameParts = {
   extension: string;
 };
 
-/** 改名时只改前半段。文件夹、点开头的（.gitignore）整个都是名称 */
+/** 看起来像后缀：短，只有字母和数字，至少有一个字母。“第 1.5 节的内容”“发布说明 2.0”里的点不是 */
+const EXTENSION = /^\.(?=.*[a-z])[a-z0-9_-]{1,12}$/i;
+
+/** 改名时只改前半段。文件夹、点开头的（.gitignore）、不带后缀的，整个都是名称 */
 export function splitName(name: string, folder = false): NameParts {
   const dot = name.lastIndexOf(".");
-  return folder || dot <= 0 || dot === name.length - 1
+  return folder || dot <= 0 || !EXTENSION.test(name.slice(dot))
     ? { stem: name, extension: "" }
     : { stem: name.slice(0, dot), extension: name.slice(dot) };
 }

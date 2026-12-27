@@ -13,6 +13,13 @@ test("点开头、点结尾、没有点的，都没有后缀", () => {
     assert.deepEqual(splitName(name), { stem: name, extension: "" });
 });
 
+test("名称里的点不当成后缀，数字和字母混着的后缀认得出来", () => {
+  for (const name of ["第 1.5 节的内容", "发布说明 2.0", "版本 3.12", "合同.最终稿"])
+    assert.deepEqual(splitName(name), { stem: name, extension: "" });
+  assert.deepEqual(splitName("备份.7z"), { stem: "备份", extension: ".7z" });
+  assert.deepEqual(splitName("录音 2.MP3"), { stem: "录音 2", extension: ".MP3" });
+});
+
 test("空的、只有点的不能用", () => {
   for (const platform of ["mac", "windows"] as const) {
     assert.ok(nameProblem("  ", platform));
