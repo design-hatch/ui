@@ -5,7 +5,7 @@ import { TitleBar } from "@/components/ui/title-bar";
 import { WindowFrame, type WindowFrameProps } from "@/components/ui/window-frame";
 import { type Actions, CommandScope } from "./commands";
 
-export type SmallWindowProps = Pick<WindowFrameProps, "onClose" | "onMinimize"> & {
+export type SmallWindowProps = Pick<WindowFrameProps, "active" | "onClose" | "onMinimize"> & {
   /** 标题栏里的字。窗口里已经写着大标题的不传 */
   title?: string;
   /**

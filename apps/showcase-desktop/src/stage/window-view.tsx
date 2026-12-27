@@ -63,10 +63,10 @@ export function WindowView({
   /** 盖在窗口上面的，例如能拖的边 */
   children?: ReactNode;
 }) {
-  const frame = useRef<HTMLIFrameElement>(null);
-  useImperativeHandle(frameRef, () => frame.current as HTMLIFrameElement);
   const appearance = useAppearance();
   const { opened, setShowing } = useOpened(name);
+  const frame = useRef<HTMLIFrameElement>(null);
+  useImperativeHandle(frameRef, () => frame.current as HTMLIFrameElement, [opened.round]);
 
   const latest = useRef(onScreen);
   useEffect(() => {
@@ -81,10 +81,11 @@ export function WindowView({
     [opened.round, setShowing],
   );
 
-  /** 打开以后焦点还在外面，里面就全是没有焦点的灰色。里面已经有了就不动，不然会从输入框里抢走 */
+  /** 打开以后焦点还在外面，里面就全是没有焦点的灰色。里面的输入框、上面的菜单已经有了就不抢 */
   const focus = () => {
-    if (!inactive && !frame.current?.contentDocument?.hasFocus())
-      frame.current?.contentWindow?.focus();
+    const box = frame.current;
+    if (!inactive && !box?.contentDocument?.hasFocus() && !box?.hasAttribute("data-menu-open"))
+      box?.contentWindow?.focus();
   };
 
   return (

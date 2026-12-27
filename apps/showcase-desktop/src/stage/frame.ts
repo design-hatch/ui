@@ -1,9 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CommandId, CommandStates } from "../layouts/commands";
 import type { ScreenName } from "../layouts/names";
 
 // 台子和框里的页面怎么通消息。两边同一个来源，页面直接碰得到装着自己的 iframe：
-// 平台、外观、是不是全屏写在 iframe 的属性上；换了哪一屏、点了哪个菜单用事件传，也发在 iframe 上。
+// 平台、外观、是不是全屏这些现在的样子写在 iframe 的属性上；换了哪一屏、点了哪个菜单用事件传，也发在 iframe 上。
 // 单独打开 /layout/… 时没有框，照样能用，只是没有人听。
 
 type FrameEvents = {
@@ -15,7 +15,12 @@ type FrameEvents = {
   "showcase-run": CommandId;
 };
 
-type FrameAttribute = "data-platform" | "data-appearance" | "data-full-screen";
+type FrameAttribute =
+  | "data-platform"
+  | "data-appearance"
+  | "data-full-screen"
+  /** 屏幕顶上的菜单栏展开着，焦点在菜单里 */
+  | "data-menu-open";
 
 /** 装着这一页的框，单独打开时是 null */
 const ownFrame = () => (typeof window === "undefined" ? null : window.frameElement);
@@ -36,6 +41,13 @@ export function listenFrame<Name extends keyof FrameEvents>(
   const run = (event: Event) => listener((event as CustomEvent<FrameEvents[Name]>).detail);
   frame?.addEventListener(name, run);
   return () => frame?.removeEventListener(name, run);
+}
+
+/** 框里各条命令现在的样子，还没报来时是 null。菜单栏在框外面，照着它打勾、置灰 */
+export function useFrameCommands(frame: Element | null): CommandStates | null {
+  const [states, setStates] = useState<CommandStates | null>(null);
+  useEffect(() => listenFrame(frame, "showcase-commands", setStates), [frame]);
+  return states;
 }
 
 // 下面的给框里的页面用
@@ -62,6 +74,16 @@ export const useFullScreen = () =>
     watchFullScreen,
     () => frameAttribute("data-full-screen") !== null,
     () => false,
+  );
+
+const watchMenu = (listener: () => void) => watchFrame("data-menu-open", listener);
+
+/** 传给 WindowFrame 的 active。菜单栏展开时焦点在菜单里，窗口还算有焦点；别的时候让它自己看 */
+export const useWindowActive = (): true | undefined =>
+  useSyncExternalStore(
+    watchMenu,
+    () => frameAttribute("data-menu-open") !== null || undefined,
+    () => undefined,
   );
 
 /** 告诉台子现在是哪一屏，它跟着换大小和网址 */

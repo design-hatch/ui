@@ -5,7 +5,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { toast, Toaster } from "@/components/ui/toast";
 import { NAVIGATION } from "../../samples/navigation";
 import { ME } from "../../samples/people";
-import { useFullScreen, useOuterMenu } from "../../stage/frame";
+import { useFullScreen, useOuterMenu, useWindowActive } from "../../stage/frame";
 import { AppWindow, type AppWindowProps } from "../app-window";
 import { type Actions, useCommandList } from "../commands";
 import type { ScreenName } from "../names";
@@ -58,6 +58,7 @@ export function InWindow({
 }: InWindowProps) {
   const go = useGo();
   const nav = useBackForward();
+  const active = useWindowActive();
   const fullScreen = useFullScreen();
   return (
     <AppWindow
@@ -69,6 +70,7 @@ export function InWindow({
         else notYet();
       }}
       nav={nav}
+      active={active}
       fullScreen={fullScreen}
       account={ME}
       accountMenu={notYetOn}

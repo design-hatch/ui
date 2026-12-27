@@ -33,7 +33,7 @@ export type AppSearch = {
 
 export type AppWindowProps = Pick<
   WindowFrameProps,
-  "maximized" | "fullScreen" | "onClose" | "onMinimize" | "onMaximizedChange"
+  "active" | "maximized" | "fullScreen" | "onClose" | "onMinimize" | "onMaximizedChange"
 > & {
   /** 侧边栏里的几组。文件树、大纲、图层写在组的 content 里 */
   groups: readonly SidebarGroup[];
