@@ -61,8 +61,13 @@ function WindowsMenuBar({ menus, className }: MenuBarProps) {
   const [open, setOpen] = useState<string | null>(null);
   /** 按过 Alt，访问键带下划线 */
   const [marked, setMarked] = useState(false);
-  /** 进菜单之前焦点在哪里，一般是正文。关掉以后回到那里 */
+  /**
+   * 进菜单之前焦点在哪里，一般是正文。关掉以后回到那里；原来哪里都没有的是 null，关掉以后也没有。
+   * 从窗口开头用 Tab 走进来的，记的是菜单名自己，关掉以后留在这一条里
+   */
   const from = useRef<HTMLElement | null>(null);
+  /** 正在用 Alt 或鼠标进来，刚记过了 */
+  const entering = useRef(false);
   const current = menus.find(({ label, disabled }) => label === open && !disabled)?.label ?? null;
 
   const latest = useRef({ menus, current });
@@ -75,11 +80,17 @@ function WindowsMenuBar({ menus, className }: MenuBarProps) {
   const remember = () => {
     const { activeElement } = document;
     if (latest.current.current !== null || inBar(activeElement)) return;
-    from.current = activeElement instanceof HTMLElement ? activeElement : null;
+    from.current =
+      activeElement instanceof HTMLElement && activeElement !== document.body
+        ? activeElement
+        : null;
+    entering.current = true;
+    setTimeout(() => {
+      entering.current = false;
+    });
   };
   const back = () => {
-    const target = from.current;
-    if (target?.isConnected && target !== document.body) target.focus();
+    if (from.current?.isConnected && !inBar(from.current)) from.current.focus();
     else if (inBar(document.activeElement)) (document.activeElement as HTMLElement).blur();
   };
   const leave = () => {
@@ -93,9 +104,30 @@ function WindowsMenuBar({ menus, className }: MenuBarProps) {
     if (current === null && !bar.current?.contains(document.activeElement)) setMarked(false);
   }, [current]);
 
-  const actions = useRef({ remember, leave });
+  /** 用 Alt 加字母打开、用 ← → 换过去的，和 Windows 自己的程序一样停到第一项。Base UI 先把焦点放到面板上，等它放好 */
+  const byKey = useRef(false);
   useEffect(() => {
-    actions.current = { remember, leave };
+    if (current === null || !byKey.current) return;
+    byKey.current = false;
+    const trigger = triggerId(latest.current.menus.findIndex(({ label }) => label === current));
+    let left = 20;
+    let frame = 0;
+    const look = () => {
+      const { activeElement } = document;
+      const isPanel =
+        activeElement?.role === "menu" && activeElement.getAttribute("aria-labelledby") === trigger;
+      if (isPanel) activeElement.querySelector<HTMLElement>(ITEM)?.focus();
+      else if (left-- > 0) frame = requestAnimationFrame(look);
+    };
+    look();
+    return () => cancelAnimationFrame(frame);
+    // 只看换了哪一个菜单
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current]);
+
+  const actions = useRef({ remember, leave, triggerId });
+  useEffect(() => {
+    actions.current = { remember, leave, triggerId };
   });
   useEffect(() => {
     /** Alt 按下以后还没碰过别的 */
@@ -121,6 +153,12 @@ function WindowsMenuBar({ menus, className }: MenuBarProps) {
       event.preventDefault();
       actions.current.remember();
       setMarked(true);
+      byKey.current = latest.current.current !== hit.label;
+      // 先经过菜单名，接着按 ← → 才从这一个算起，不是从上次停的那个
+      if (byKey.current)
+        document
+          .getElementById(actions.current.triggerId(latest.current.menus.indexOf(hit)))
+          ?.focus();
       setOpen(hit.label);
     };
     const onKeyUp = (event: KeyboardEvent) => {
@@ -167,10 +205,14 @@ function WindowsMenuBar({ menus, className }: MenuBarProps) {
         aria-label="应用菜单"
         onPointerDownCapture={remember}
         onFocus={({ relatedTarget, target }) => {
+          // 开着时换到旁边的。Base UI 自己也会换，但刚按 Esc 关过的那一个它这次不开
+          const to = menus.find((_, index) => triggerId(index) === target.id);
+          if (latest.current.current !== null && to && !to.disabled) setOpen(to.label);
           // 用 Tab 走进来的。从自己的菜单里回来时不算
           if (!inBar(target) || inBar(relatedTarget) || latest.current.current !== null) return;
-          if (relatedTarget instanceof HTMLElement && !relatedTarget.closest("[role=menu]"))
-            from.current = relatedTarget;
+          if (relatedTarget instanceof HTMLElement) {
+            if (!relatedTarget.closest("[role=menu]")) from.current = relatedTarget;
+          } else if (!entering.current) from.current = target;
         }}
         onBlur={({ relatedTarget }) => {
           if (latest.current.current === null && !inBar(relatedTarget)) setMarked(false);
@@ -181,7 +223,11 @@ function WindowsMenuBar({ menus, className }: MenuBarProps) {
           leave();
         }}
         // 下级菜单的按键不会传到上一级的面板，在最外面先接住
-        onKeyDownCapture={pressItem}
+        onKeyDownCapture={(event) => {
+          if (current !== null && (event.key === "ArrowLeft" || event.key === "ArrowRight"))
+            byKey.current = true;
+          pressItem(event);
+        }}
         className={cx("flex min-h-8 items-center px-2", className)}
       >
         {menus.map(({ label, content, disabled, width }, index) => (
@@ -190,9 +236,11 @@ function WindowsMenuBar({ menus, className }: MenuBarProps) {
             disabled={disabled}
             open={label === current}
             triggerId={triggerId(index)}
-            onOpenChange={(next) =>
-              setOpen((last) => (next ? label : last === label ? null : last))
-            }
+            onOpenChange={(next, { reason }) => {
+              // ← → 换过去时报的是 trigger-focus，鼠标移过去、点开的先报别的
+              if (next && reason !== "trigger-focus") byKey.current = false;
+              setOpen((last) => (next ? label : last === label ? null : last));
+            }}
           >
             <Menu.Trigger
               id={triggerId(index)}
@@ -224,8 +272,9 @@ function WindowsMenuBar({ menus, className }: MenuBarProps) {
                   activeElement !== document.body &&
                   !inBar(activeElement) &&
                   !activeElement.closest("[role=menu]");
-                if (moved) return false;
-                return from.current?.isConnected ? from.current : true;
+                if (moved || from.current === null) return false;
+                // true 是回到打开它的菜单名
+                return !from.current.isConnected || inBar(from.current) || from.current;
               }}
             >
               {content}
@@ -256,7 +305,8 @@ function pressItem(event: ReactKeyboardEvent) {
   if (!item) return;
   event.preventDefault();
   event.stopPropagation();
-  // 执行时不先停过去：Base UI 会晚一步再把焦点放到停着的那一项，抢走命令自己挪好的焦点
+  // 执行时不先停过去：Base UI 会晚一步再把焦点放到停着的那一项，抢走命令自己挪好的焦点。
+  // 打开下级菜单的要停过去，高亮才跟着走
+  if (!hit.run || item.ariaHasPopup) item.focus();
   if (hit.run) item.click();
-  else item.focus();
 }
