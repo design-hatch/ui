@@ -34,6 +34,7 @@ export function SmallWindow({
     <CommandScope actions={{ close: frame.onClose, minimize: frame.onMinimize, ...actions }}>
       <WindowFrame
         {...frame}
+        resizable={false}
         titleBar={
           mac && sidebar ? undefined : (
             <TitleBar title={title} icon={<BrandLogo type="mark" size={16} />} />
