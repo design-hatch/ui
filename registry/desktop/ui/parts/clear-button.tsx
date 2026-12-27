@@ -3,8 +3,12 @@
 import { X } from "lucide-react";
 import { cx, layer, layerHover } from "@/components/ui/lib";
 
-/** 清空输入框。照用户自己删掉那样发出 input 事件，受控的、不受控的都能收到 */
+/** 清空输入框，等于用户自己全选再删除：受控的、不受控的都能收到，⌘Z、Ctrl+Z 撤得回来 */
 export function clearInput(input: HTMLInputElement) {
+  input.focus();
+  input.select();
+  // 改 value 会丢掉撤销的记录，只有走浏览器自己的删除才留得住
+  if (document.execCommand("delete") && !input.value) return;
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "");
   input.dispatchEvent(new Event("input", { bubbles: true }));
 }

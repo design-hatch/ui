@@ -16,12 +16,15 @@ export type FieldNames = {
 export function FieldProxy({
   value,
   name,
+  required,
   disabled,
   onFocus,
   children,
 }: {
   value: string;
   name?: string;
+  /** 空着时浏览器不让提交，焦点由 onFocus 转过去 */
+  required?: boolean;
   disabled: boolean;
   /** 点了标题：把焦点放到真正的控件上 */
   onFocus: () => void;
@@ -31,12 +34,14 @@ export function FieldProxy({
     <Field.Control
       value={value}
       name={name}
+      required={required}
       disabled={disabled}
       render={({ "aria-labelledby": labelledBy, "aria-describedby": describedBy, ...props }) => (
         <>
           <textarea
             {...props}
-            readOnly
+            // 不能写 readOnly：只读的不参加必填检查
+            autoComplete="off"
             aria-hidden
             tabIndex={-1}
             onFocus={onFocus}

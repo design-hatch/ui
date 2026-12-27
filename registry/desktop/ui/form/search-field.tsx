@@ -2,7 +2,7 @@
 
 import { Input } from "@base-ui/react/input";
 import { Search } from "lucide-react";
-import { type ComponentProps, useImperativeHandle, useRef } from "react";
+import { type ComponentProps, useImperativeHandle, useRef, useState } from "react";
 import { Kbd } from "@/components/ui/kbd";
 import { cx, isComposing } from "@/components/ui/lib";
 import { ClearButton, clearInput } from "@/components/ui/parts/clear-button";
@@ -33,6 +33,8 @@ export type SearchFieldProps = Omit<
   className?: string;
 };
 
+type InputDetails = Parameters<NonNullable<SearchFieldProps["onValueChange"]>>[1];
+
 /** 搜索框 SearchField：输入后立刻筛选，用 onValueChange，不需要按钮。ref 是里面的 <input> */
 export function SearchField({
   placeholder,
@@ -41,6 +43,9 @@ export function SearchField({
   clearOnEscape = true,
   disabled = false,
   readOnly = false,
+  value,
+  onValueChange,
+  onCompositionEnd,
   onFocus,
   onBlur,
   onKeyDown,
@@ -52,6 +57,9 @@ export function SearchField({
   useImperativeHandle(ref, () => input.current as HTMLInputElement, []);
   /** 停进来之前焦点在哪，例如旁边的列表 */
   const from = useRef<HTMLElement | null>(null);
+  /** 正在选拼音时框里的字。选完才告诉外面，不然列表会拿 bei 去找，先空一下 */
+  const [composing, setComposing] = useState<string | null>(null);
+  const details = useRef<InputDetails>(undefined);
 
   useShortcut(
     shortcut,
@@ -59,7 +67,7 @@ export function SearchField({
       input.current?.focus();
       input.current?.select();
     },
-    { disabled },
+    { disabled, within: input },
   );
   const leave = () => {
     from.current?.focus();
@@ -79,6 +87,18 @@ export function SearchField({
         autoComplete="off"
         spellCheck={false}
         {...rest}
+        {...(value !== undefined && { value: composing ?? value })}
+        onValueChange={(text, eventDetails) => {
+          details.current = eventDetails;
+          const picking = (eventDetails.event as InputEvent).isComposing;
+          setComposing(picking ? text : null);
+          if (!picking) onValueChange?.(text, eventDetails);
+        }}
+        onCompositionEnd={(event) => {
+          onCompositionEnd?.(event);
+          setComposing(null);
+          if (details.current) onValueChange?.(event.currentTarget.value, details.current);
+        }}
         ref={input}
         // 不用 type="search"：浏览器会自己画一个清除图标，拼音没选完时按 Esc 也会清空
         type="text"

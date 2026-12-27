@@ -85,6 +85,10 @@ export function SegmentedControl<Value extends string>({
     },
   );
   const current = chosen === null ? null : selectedOf(options, chosen);
+  const pick = (next: Value) => {
+    setChosen(next);
+    onValueChange?.(next);
+  };
   const spot = useSelectedSpot(root, current);
   const look = LOOKS[on];
   const mark = cx(
@@ -99,10 +103,7 @@ export function SegmentedControl<Value extends string>({
       aria-label={label}
       name={name}
       value={current}
-      onValueChange={(next) => {
-        setChosen(next as Value);
-        onValueChange?.(next as Value);
-      }}
+      onValueChange={(next) => pick(next as Value)}
       disabled={disabled}
       className={cx(
         "relative isolate inline-grid max-w-full auto-cols-fr grid-flow-col forced-colors:outline",
@@ -129,6 +130,12 @@ export function SegmentedControl<Value extends string>({
             nativeButton
             render={<button type="button" />}
             data-selected={selected || undefined}
+            // 外面的值不在选项里时画着第一段，点它也要告诉外面
+            onClick={
+              selected && typeof chosen === "string" && chosen !== current
+                ? () => pick(option.value)
+                : undefined
+            }
             className={cx(
               "flex cursor-default items-center justify-center gap-1.5 rounded-ui-md text-ui-sm whitespace-nowrap transition-colors duration-ui-fast select-none",
               "in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:text-ui-text-disabled",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 import { usePlatform } from "@/components/ui/platform";
 import {
   belongsTo,
@@ -26,6 +26,8 @@ function holderOf(target: EventTarget | null): KeyHolder | undefined {
 export type ShortcutOptions = {
   /** 写在对话框里的传 true。其他的在对话框开着时不触发，不然会改到底下的内容 */
   inDialog?: boolean;
+  /** 只给某个控件用的，例如搜索框，传这个控件。它就在开着的对话框里时照常触发，不用写 inDialog */
+  within?: RefObject<Element | null>;
 };
 
 /** 一条能用按键触发的命令 */
@@ -43,7 +45,7 @@ export type KeyCommand = {
  */
 export function useShortcuts(
   commands: readonly KeyCommand[],
-  { inDialog = false }: ShortcutOptions = {},
+  { inDialog = false, within }: ShortcutOptions = {},
 ) {
   const platform = usePlatform();
   const latest = useRef(commands);
@@ -64,13 +66,14 @@ export function useShortcuts(
       if (!hit) return;
       event.preventDefault();
       // 开着对话框时不执行，但要拦下来：漏给外壳的 ⌘W 会把整个窗口关掉
-      if (!inDialog && document.querySelector(MODAL)) return;
+      const dialog = [...document.querySelectorAll(MODAL)].at(-1);
+      if (dialog && !inDialog && !dialog.contains(within?.current ?? null)) return;
       // 按住不放只算一次
       if (!event.repeat) hit.run();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [platform, inDialog]);
+  }, [platform, inDialog, within]);
 }
 
 /** 只有一个快捷键时用。disabled 时暂时不接 */

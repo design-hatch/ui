@@ -186,6 +186,7 @@ export function HotkeyField({
       <FieldProxy
         value={(typeof value === "object" ? value[platform] : value) ?? ""}
         name={name}
+        required={texts.required}
         disabled={disabled}
         onFocus={() => button.current?.focus()}
       >
