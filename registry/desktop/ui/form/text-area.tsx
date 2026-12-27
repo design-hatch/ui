@@ -18,7 +18,7 @@ export type TextAreaProps = Omit<
     onValueChange?: (value: string) => void;
     /** 按预计内容给几行，不写时整个框高 96。右下角可以往下拖高 */
     rows?: number;
-    /** 最多多少字。写到八成变成警告色，超出后变红、写明超了几个字。不截断，提交时自己再检查 */
+    /** 最多多少字。写到八成变成警告色，超出后变红、写明超了几个字。不截断，提交时自己再检查。只读时不显示字数 */
     max?: number;
   };
 
@@ -59,7 +59,9 @@ export function TextArea({
   /** 开始打拼音时的字数。没选完的字母不算，不然快写满时会闪一下红 */
   const [held, setHeld] = useState<number>();
   const length = held ?? Array.from(text).length;
-  const over = max === undefined ? 0 : length - max;
+  // 只读的改不了，不数字数，也不说超了几个
+  const counted = max !== undefined && !readOnly;
+  const over = counted ? length - max : 0;
   const wrong = error || (over > 0 && `超出 ${over} 个字`);
 
   const box = useRef<HTMLDivElement>(null);
@@ -82,7 +84,7 @@ export function TextArea({
       disabled={disabled}
       className={className}
       aside={
-        max !== undefined && (
+        counted && (
           <span
             className={cx(
               "font-ui-number",
