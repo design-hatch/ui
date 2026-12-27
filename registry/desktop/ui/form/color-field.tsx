@@ -90,7 +90,7 @@ export function ColorField({
       disabled={disabled}
       className={className}
     >
-      <Popover.Root open={open} onOpenChange={(next) => setOpen(next)}>
+      <Popover.Root open={open && !disabled} onOpenChange={(next) => setOpen(next)}>
         <div
           ref={box}
           onMouseDown={focusFieldInput}
