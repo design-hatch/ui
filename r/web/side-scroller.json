@@ -7,7 +7,7 @@
   ],
   "files": [
     {
-      "path": "ui/side-scroller.tsx",
+      "path": "ui/parts/side-scroller.tsx",
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport { type ReactNode, useEffect, useRef, useState } from \"react\";\nimport { cx, focusEdge } from \"@/components/ui/lib\";\n\n/**\n * 放得下就是普通的一块，放不下时能横向滚动。真的放不下才停一次 Tab，停住后用方向键滚。\n * 里面直接放块级的内容，例如 <table>：靠它们的大小变化判断还放不放得下\n */\nexport function SideScroller({\n  label,\n  className,\n  children,\n}: {\n  /** 读屏念的名称 */\n  label: string;\n  className?: string;\n  children: ReactNode;\n}) {\n  const box = useRef<HTMLDivElement>(null);\n  const [over, setOver] = useState(true);\n  useEffect(() => {\n    const own = box.current;\n    if (!own) return;\n    const observer = new ResizeObserver(() => setOver(needed(own)));\n    observer.observe(own);\n    for (const child of own.children) observer.observe(child);\n    return () => observer.disconnect();\n  }, []);\n  return (\n    <div\n      ref={box}\n      // 焦点走开以后重新看，刚才为它留着的就能去掉了\n      onBlur={({ currentTarget }) => setOver(needed(currentTarget))}\n      {...(over && { tabIndex: 0, role: \"group\", \"aria-label\": `${label}，可以横向滚动` })}\n      className={cx(\"relative min-w-0 overflow-x-auto overscroll-x-contain\", focusEdge, className)}\n    >\n      {children}\n    </div>\n  );\n}\n\n/** 要不要停一次 Tab：放不下，或者焦点正停在上面。这时去掉，焦点会掉回页面开头 */\nconst needed = (own: HTMLElement) =>\n  own.scrollWidth > own.clientWidth || document.activeElement === own;\n"
     }

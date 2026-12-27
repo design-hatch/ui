@@ -4,7 +4,7 @@ import { after, before, test } from "node:test";
 import { type ComponentType, createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { createServer, type ViteDevServer } from "vite";
-import { watchEnd } from "../../../registry/web/ui/countdown-end.ts";
+import { watchEnd } from "../../../registry/web/ui/parts/countdown-end.ts";
 
 let vite: ViteDevServer;
 before(async () => {

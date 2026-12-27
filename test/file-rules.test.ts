@@ -6,7 +6,7 @@ import {
   explainRejected,
   formatSent,
   formatSize,
-} from "../registry/admin/ui/file-rules.ts";
+} from "../registry/admin/ui/parts/file-rules.ts";
 
 const MB = 1024 * 1024;
 /** 只有名字、类型和大小，不真的占内存 */

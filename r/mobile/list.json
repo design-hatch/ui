@@ -4,8 +4,7 @@
   "type": "registry:ui",
   "title": "列表项 ListItem、列表分组 ListGroup、分割线 Divider",
   "categories": [
-    "列表",
-    "基础"
+    "列表"
   ],
   "registryDependencies": [
     "@ui-mobile/badge",

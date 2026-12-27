@@ -13,7 +13,18 @@
     "module": "preserve",
     "moduleResolution": "bundler",
     "types": [],
-    "paths": { "@/components/ui/*": ["./ui/*"] }
+    "paths": {
+      "@/components/ui/*": [
+        "./ui/basic/*",
+        "./ui/form/*",
+        "./ui/navigation/*",
+        "./ui/display/*",
+        "./ui/marketing/*",
+        "./ui/feedback/*",
+        "./ui/common/*"
+      ],
+      "@/components/ui/parts/*": ["./ui/parts/*"]
+    }
   },
   "include": ["ui", "registry.ts"]
 }

@@ -11,7 +11,7 @@ import {
   parseDateText,
   rangePresets,
   within,
-} from "../registry/admin/ui/date.ts";
+} from "../registry/admin/ui/common/date.ts";
 
 const zone = process.env.TZ;
 afterEach(() => {

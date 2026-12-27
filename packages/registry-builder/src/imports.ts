@@ -1,5 +1,5 @@
 export type Imports = {
-  /** 依赖的部件 */
+  /** 依赖的部件，写在 @/components/ui/ 后面的那一段 */
   local: string[];
   /** 依赖的包 */
   packages: string[];

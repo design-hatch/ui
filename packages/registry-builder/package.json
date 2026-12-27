@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./config": "./src/config.ts"
+    "./config": "./src/config.ts",
+    "./vite": "./src/vite.ts"
   },
   "scripts": {
     "build": "node scripts/build.ts",

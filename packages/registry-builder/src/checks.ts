@@ -1,5 +1,5 @@
 // 清单要守的几条规则。每个函数返回不合规的地方，空数组就是通过。
-import type { RegistryConfig } from "./config.ts";
+import { allComponents, type RegistryConfig } from "./config.ts";
 import type { RegistryItem } from "./items.ts";
 
 /** 清单里的组件和它的源码 */
@@ -52,8 +52,9 @@ export function unknownThemeNames(items: RegistryItem[], css: string): string[] 
 
 /** 颜色不能写死，登记了 officialColors 的除外 */
 export function hardcodedColors(items: RegistryItem[], config: RegistryConfig): string[] {
+  const components = allComponents(config);
   return sources(items)
-    .filter(({ name }) => !config.components[name]?.officialColors)
+    .filter(({ name }) => !components[name]?.officialColors)
     .filter(({ content }) => /#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(content))
     .map(({ name }) => name);
 }
@@ -79,5 +80,12 @@ export function motionMismatches(
 
 /** 对外的组件在展示应用里要有同名的示例；demos 是展示应用里已有的示例名 */
 export function missingDemos(config: RegistryConfig, demos: readonly string[]): string[] {
-  return Object.keys(config.components).filter((name) => !demos.includes(name));
+  return Object.keys(allComponents(config)).filter((name) => !demos.includes(name));
+}
+
+/** 展示应用不能引用只给组件内部用的部件；files 是展示应用的源码，键是路径 */
+export function importedParts(files: ReadonlyMap<string, string>): string[] {
+  return [...files].flatMap(([path, content]) =>
+    [...content.matchAll(/"@\/components\/ui\/(parts\/[^"]+)"/g)].map(([, id]) => `${path}: ${id}`),
+  );
 }

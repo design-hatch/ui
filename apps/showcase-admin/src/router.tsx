@@ -7,7 +7,7 @@ import {
   redirect,
 } from "@tanstack/react-router";
 import { EmptyState } from "@/components/ui/empty-state";
-import { CATEGORIES, componentsIn, findComponent, Gallery } from "./gallery";
+import { CATEGORIES, type Category, componentsIn, findComponent, Gallery } from "./gallery";
 import { LayoutList } from "./layout-list";
 import { SCREENS } from "./layouts/catalog";
 import { Tasks } from "./layouts/screens/tasks";
@@ -28,7 +28,7 @@ const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
   beforeLoad: () => {
-    throw redirect({ to: "/category/$category", params: { category: CATEGORIES[0] } });
+    throw redirect({ to: "/category/$category", params: { category: "基础" satisfies Category } });
   },
 });
 

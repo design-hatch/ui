@@ -7,7 +7,7 @@
   ],
   "files": [
     {
-      "path": "ui/plan-action.tsx",
+      "path": "ui/parts/plan-action.tsx",
       "type": "registry:ui",
       "content": "import { Button } from \"@/components/ui/button\";\n\n/** 选这个方案以后做什么，价格卡和对比表都用它。会跳转的写 href，其余写 onClick */\nexport type PlanAction = { label: string } & (\n  | { href: string; external?: boolean; onClick?: undefined; loading?: undefined }\n  | { onClick: () => void; loading?: boolean; href?: undefined; external?: undefined }\n);\n\n/** 推荐的一档用主要按钮，其余用次要。字比按钮宽时换行，不伸到外面 */\nexport const PlanButton = ({\n  label,\n  featured = false,\n  ...rest\n}: PlanAction & { featured?: boolean; size: \"md\" | \"lg\"; className?: string }) => (\n  <Button {...rest} variant={featured ? \"primary\" : \"secondary\"}>\n    <span className=\"min-w-0 py-2 text-center wrap-anywhere whitespace-normal\">{label}</span>\n  </Button>\n);\n"
     }

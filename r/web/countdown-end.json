@@ -5,7 +5,7 @@
   "registryDependencies": [],
   "files": [
     {
-      "path": "ui/countdown-end.ts",
+      "path": "ui/parts/countdown-end.ts",
       "type": "registry:ui",
       "content": "type Watch = (end: number, left: number) => boolean;\n\n/**\n * 倒计时每看一次钟就问一次：现在要不要执行 onEnd。\n * 之前在倒数、这次到点了才要，截止时间换成已经过去的也算；打开时已经结束的不算。\n * 同一个截止时间只执行一次，到点后校准出来还剩一秒、又倒数一遍时不再执行\n */\nexport function watchEnd(): Watch {\n  let counting = false;\n  let done: number | undefined;\n  return (end, left) => {\n    const reached = counting && left === 0 && end !== done;\n    counting = left > 0;\n    if (reached) done = end;\n    return reached;\n  };\n}\n"
     }

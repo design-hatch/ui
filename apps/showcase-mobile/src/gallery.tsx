@@ -1,17 +1,17 @@
 import type { ComponentType } from "react";
 import { View } from "react-native";
-import registry, { CATEGORIES } from "../../../registry/mobile/registry";
+import registry from "../../../registry/mobile/registry";
 
-export { CATEGORIES };
+const groups = Object.values(registry.groups);
+
+/** 分类名，顺序按 registry.ts */
+export const CATEGORIES = groups.map((group) => group.title);
 export type Category = (typeof CATEGORIES)[number];
 
 /** 对外的组件，顺序按 registry.ts */
-const components = Object.entries(registry.components).map(([name, { title, categories }]) => ({
-  name,
-  title,
-  // 分在两页的只在第一页出现
-  category: categories[0],
-}));
+const components = groups.flatMap(({ title: category, components }) =>
+  Object.entries(components).map(([name, { title }]) => ({ name, title, category })),
+);
 
 export const componentsIn = (category: Category) =>
   components.filter((component) => component.category === category);

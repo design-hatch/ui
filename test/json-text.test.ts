@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findJsonError, formatJson } from "../registry/admin/ui/json-text.ts";
+import { findJsonError, formatJson } from "../registry/admin/ui/parts/json-text.ts";
 
 test("没有错、还没写内容时，不报错", () => {
   for (const source of ["", " \n ", "{}", "[]", "1", '{"a": [1, -2.5e3, true, null, "\\n"]}'])

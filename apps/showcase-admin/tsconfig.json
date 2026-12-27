@@ -10,7 +10,19 @@
     // 页面会被复制到别的项目里，照常见的选项查
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "paths": { "@/components/ui/*": ["../../registry/admin/ui/*"] }
+    "paths": {
+      "@/components/ui/*": [
+        "../../registry/admin/ui/basic/*",
+        "../../registry/admin/ui/form/*",
+        "../../registry/admin/ui/navigation/*",
+        "../../registry/admin/ui/table/*",
+        "../../registry/admin/ui/display/*",
+        "../../registry/admin/ui/chart/*",
+        "../../registry/admin/ui/feedback/*",
+        "../../registry/admin/ui/common/*"
+      ],
+      "@/components/ui/parts/*": ["../../registry/admin/ui/parts/*"]
+    }
   },
   "include": ["src"]
 }

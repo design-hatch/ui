@@ -2,7 +2,17 @@
   "extends": ["expo/tsconfig.base", "../../tsconfig.base.json"],
   "compilerOptions": {
     "paths": {
-      "@/components/ui/*": ["../../registry/mobile/ui/*"]
+      "@/components/ui/*": [
+        "../../registry/mobile/ui/basic/*",
+        "../../registry/mobile/ui/form/*",
+        "../../registry/mobile/ui/navigation/*",
+        "../../registry/mobile/ui/list/*",
+        "../../registry/mobile/ui/display/*",
+        "../../registry/mobile/ui/feedback/*",
+        "../../registry/mobile/ui/scene/*",
+        "../../registry/mobile/ui/common/*"
+      ],
+      "@/components/ui/parts/*": ["../../registry/mobile/ui/parts/*"]
     }
   },
   "include": ["src", "nativewind-env.d.ts"]

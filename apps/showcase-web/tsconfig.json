@@ -7,7 +7,18 @@
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "types": ["vite/client"],
-    "paths": { "@/components/ui/*": ["../../registry/web/ui/*"] }
+    "paths": {
+      "@/components/ui/*": [
+        "../../registry/web/ui/basic/*",
+        "../../registry/web/ui/form/*",
+        "../../registry/web/ui/navigation/*",
+        "../../registry/web/ui/display/*",
+        "../../registry/web/ui/marketing/*",
+        "../../registry/web/ui/feedback/*",
+        "../../registry/web/ui/common/*"
+      ],
+      "@/components/ui/parts/*": ["../../registry/web/ui/parts/*"]
+    }
   },
   "include": ["src"]
 }

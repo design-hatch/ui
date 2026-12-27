@@ -10,7 +10,7 @@ import {
   explainRejected,
   formatNames,
   formatSize,
-} from "../../../registry/web/ui/file-rules.ts";
+} from "../../../registry/web/ui/parts/file-rules.ts";
 
 let vite: ViteDevServer;
 before(async () => {

@@ -8,7 +8,7 @@ import {
   type FilterField,
   type FilterInput,
   type FilterRule,
-} from "../registry/admin/ui/filter-rules.ts";
+} from "../registry/admin/ui/common/filter-rules.ts";
 
 const text: FilterInput = {
   kind: "text",

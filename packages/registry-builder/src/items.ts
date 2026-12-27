@@ -3,8 +3,9 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import source from "@ui/tokens/source.json" with { type: "json" };
-import type { RegistryConfig } from "./config.ts";
+import { allComponents, type RegistryConfig } from "./config.ts";
 import { readImports } from "./imports.ts";
+import { groupMismatches, listSources } from "./sources.ts";
 
 export const root = resolve(import.meta.dirname, "../../..");
 
@@ -61,31 +62,34 @@ export function buildItems({ dir, config }: Registry): RegistryItem[] {
   const dependencies = config.dependencies ?? {};
   const allowed = new Set([...config.peers, ...Object.keys(dependencies)]);
   const meta = { designCommit: source.commit };
-  const files = readdirSync(resolve(dir, "ui"))
-    .filter((file) => /\.tsx?$/.test(file))
-    .sort();
-  const names = new Set(files.map((file) => file.replace(/\.tsx?$/, "")));
-  for (const name of Object.keys(config.components))
-    if (!names.has(name)) throw new Error(`registry.ts 里登记了不存在的组件：${name}`);
+  const sources = listSources(resolve(dir, "ui"));
+  const problems = groupMismatches(sources.values(), config);
+  if (problems.length > 0) throw new Error(problems.join("\n"));
+  const components = allComponents(config);
 
-  const items: RegistryItem[] = files.map((file) => {
-    const name = file.replace(/\.tsx?$/, "");
-    const content = readFileSync(resolve(dir, "ui", file), "utf8");
-    const component = config.components[name];
+  const items: RegistryItem[] = [...sources.values()].map(({ name, path, target }) => {
+    const content = readFileSync(path, "utf8");
+    const component = components[name];
     const { local, packages } = readImports(content, allowed);
     const installed = packages.filter((id) => dependencies[id]);
     return {
       $schema: SCHEMA,
       name,
       type: "registry:ui",
-      // 共用的部件没有登记，不带标题和分类
-      ...(component && { title: component.title, categories: [...component.categories] }),
+      // common/ 和 parts/ 里的没有登记，不带标题和分类
+      ...(component && { title: component.title, categories: [component.category] }),
       ...(installed.length > 0 && {
         dependencies: installed.map((id) => `${id}@${dependencies[id]}`),
       }),
-      registryDependencies: local.map((dep) => `${config.namespace}/${dep}`),
+      registryDependencies: local
+        .map((dep) => {
+          const found = sources.get(dep);
+          if (!found) throw new Error(`${name} 引用了不存在的 @/components/ui/${dep}`);
+          return `${config.namespace}/${found.name}`;
+        })
+        .sort(),
       // 路径从 ui/ 写起：shadcn 按它认出这是 ui 目录里的文件，装到使用方的 ui 目录下
-      files: [{ path: `ui/${file}`, type: "registry:ui", content }],
+      files: [{ path: `ui/${target}`, type: "registry:ui", content }],
       meta,
     };
   });

@@ -56,8 +56,8 @@ test("放在最外层的轻提示在服务端什么都不输出，也不报错",
 
 test("手机上有对话框时，轻提示认得出来，换到顶部不挡按钮", () => {
   const source = (file: string) => readFileSync(join(ui, file), "utf8");
-  assert.match(source("dialog.tsx"), /\bdata-dialog=/);
-  assert.match(source("toast.tsx"), /body:has\(\[data-dialog\]\[data-open\]\)/);
+  assert.match(source("feedback/dialog.tsx"), /\bdata-dialog=/);
+  assert.match(source("feedback/toast.tsx"), /body:has\(\[data-dialog\]\[data-open\]\)/);
 });
 
 test("横幅的说明里能放列表", async () => {

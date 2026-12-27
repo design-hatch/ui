@@ -5,6 +5,7 @@ import { test } from "node:test";
 import design from "@ui/tokens/tokens.json" with { type: "json" };
 import {
   hardcodedColors,
+  importedParts,
   missingDemos,
   missingDependencies,
   motionMismatches,
@@ -55,8 +56,20 @@ for (const registry of registries) {
     assert.deepEqual(missing, [], `${dir} 里缺这些组件的示例：${missing.join("、")}`);
   });
 
-  const motion = resolve(registry.dir, "ui/motion.ts");
-  test(`${name}：动效的时长和缓动与设计变量一致`, { skip: !existsSync(motion) }, () => {
-    assert.deepEqual(motionMismatches(readFileSync(motion, "utf8"), design.tokens), []);
+  test(`${name}：展示应用不引用组件的内部部件`, () => {
+    const dir = resolve(root, `apps/showcase-${name}/src`);
+    const files = readdirSync(dir, { recursive: true, encoding: "utf8" })
+      .filter((file) => /\.tsx?$/.test(file))
+      .map((file) => [file, readFileSync(resolve(dir, file), "utf8")] as const);
+    assert.notDeepEqual(files, []);
+    assert.deepEqual(importedParts(new Map(files)), []);
   });
+
+  // 网页端的动效写在 CSS 类名里，没有 motion.ts
+  if (config.theme.platform === "native")
+    test(`${name}：动效的时长和缓动与设计变量一致`, () => {
+      const motion = items.find((item) => item.name === "motion")?.files[0]?.content;
+      assert.ok(motion, "找不到 motion.ts");
+      assert.deepEqual(motionMismatches(motion, design.tokens), []);
+    });
 }
