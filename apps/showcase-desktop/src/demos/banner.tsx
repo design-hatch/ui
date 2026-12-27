@@ -1,18 +1,19 @@
 import { useState } from "react";
-import { Banner } from "@/components/ui/banner";
+import { Banner, type BannerProps } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
-import type { StatusTone } from "@/components/ui/status-icon";
 import { Row } from "../row";
 
-const BANNERS: { tone: StatusTone; title: string; description: string; action: string }[] = [
+const BANNERS = [
   {
     tone: "info",
+    onClose: () => {},
     title: "新版本已准备好",
     description: "重启后生效，大约需要 1 分钟。",
     action: "立即重启",
   },
   {
     tone: "success",
+    onClose: () => {},
     title: "导入完成",
     description: "60 项已添加到“项目资料”。",
     action: "查看",
@@ -29,7 +30,7 @@ const BANNERS: { tone: StatusTone; title: string; description: string; action: s
     description: "有 3 项没有同步，请检查网络。",
     action: "重试",
   },
-];
+] satisfies BannerProps[];
 
 const BannerAction = ({ children }: { children: string }) => (
   <Button variant="ghost" size="sm">
@@ -74,36 +75,31 @@ export function BannerDemo() {
   return (
     <>
       <Row label="单行">
-        {BANNERS.map(({ tone, title, action }) => (
+        {BANNERS.map(({ description: _, action, ...rest }) => (
           <Banner
-            key={tone}
-            tone={tone}
-            title={title}
+            key={rest.tone}
+            {...rest}
             action={<BannerAction>{action}</BannerAction>}
-            onClose={() => {}}
             className="w-120"
           />
         ))}
       </Row>
       <Row label="带说明">
-        {BANNERS.map(({ tone, title, description, action }) => (
+        {BANNERS.map(({ action, ...rest }) => (
           <Banner
-            key={tone}
-            tone={tone}
-            title={title}
-            description={description}
+            key={rest.tone}
+            {...rest}
             action={<BannerAction>{action}</BannerAction>}
-            onClose={() => {}}
             className="w-120"
           />
         ))}
       </Row>
       <Row label="很窄">
         <Banner
-          tone="warning"
-          title="当前离线，正在用上一次同步下来的内容"
-          description="改动会先存在本机，联网后自动同步。"
-          action={<BannerAction>重新连接</BannerAction>}
+          tone="info"
+          title="新版本已准备好，重启以后就能用上"
+          description="重启后生效，大约需要 1 分钟，没写完的会先存好。"
+          action={<BannerAction>立即重启</BannerAction>}
           onClose={() => {}}
           className="w-70"
         />

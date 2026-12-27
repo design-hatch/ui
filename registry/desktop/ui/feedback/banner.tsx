@@ -14,16 +14,22 @@ const TONES: Record<StatusTone, string> = {
   error: "bg-ui-error-muted",
 };
 
-export type BannerProps = {
-  tone?: StatusTone;
+/** 信息和成功看过就行，可以关；警告和错误处理完才消失，没有关闭 */
+type Closing =
+  | {
+      tone?: "info" | "success";
+      /** 传了才能关，点了由页面把横幅拿掉 */
+      onClose?: () => void;
+    }
+  | { tone: "warning" | "error"; onClose?: undefined };
+
+export type BannerProps = Closing & {
   /** 一句话说清现在怎么了 */
   title: ReactNode;
   /** 写影响什么、要多久 */
   description?: ReactNode;
   /** 能解决问题的操作，用 <Button variant="ghost" size="sm">，写动作，例如“重新连接” */
   action?: ReactNode;
-  /** 传了才能关，点了由页面把横幅拿掉。信息类的可以关，要处理完才消失的不给关 */
-  onClose?: () => void;
   /** 只用来排布 */
   className?: string;
 };
