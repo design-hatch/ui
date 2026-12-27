@@ -6,9 +6,24 @@ import { INSPECTOR, ResizablePane } from "./split-columns";
  * 右边的检查器：打开和收起时宽度滑过去，旁边的内容跟着让；拖宽窄时跟手。
  * 收起以后里面的内容还在，再打开时停在原来的地方
  */
-export function InspectorPane({ shown, children }: { shown: boolean; children: ReactNode }) {
+export function InspectorPane({
+  shown,
+  squeezed,
+  children,
+}: {
+  shown: boolean;
+  squeezed: boolean;
+  children: ReactNode;
+}) {
   return (
-    <ResizablePane name="inspector" label="检查器宽度" widths={INSPECTOR} side="end" fixed={!shown}>
+    <ResizablePane
+      name="inspector"
+      label="检查器宽度"
+      widths={INSPECTOR}
+      side="end"
+      fixed={!shown}
+      squeezed={squeezed}
+    >
       {({ id, width, dragging }) => (
         <div
           id={id}

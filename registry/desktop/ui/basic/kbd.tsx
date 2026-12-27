@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { cx } from "@/components/ui/lib";
 import { usePlatform } from "@/components/ui/platform";
 import { type Shortcut, shortcutKeys, shortcutText } from "@/components/ui/shortcut";
@@ -29,6 +30,21 @@ export type KbdProps = {
   className?: string;
 };
 
+/** 单个键帽。录快捷键时，按下一个亮一个 */
+export const KeyCap = ({
+  tone = "default",
+  children,
+}: Pick<KbdProps, "tone"> & { children: ReactNode }) => (
+  <kbd
+    className={cx(
+      "inline-flex h-5 shrink-0 items-center justify-center rounded-ui-sm px-1.5 font-ui-sans text-ui-2xs font-medium whitespace-nowrap forced-colors:border",
+      TONES[tone].chip,
+    )}
+  >
+    {children}
+  </kbd>
+);
+
 /** 按键提示 Kbd：macOS 写符号，Windows 写全键名。这个平台没有对应的键时不显示 */
 export function Kbd({ shortcut, type = "chip", tone = "default", className }: KbdProps) {
   const platform = usePlatform();
@@ -49,15 +65,9 @@ export function Kbd({ shortcut, type = "chip", tone = "default", className }: Kb
   return (
     <kbd className={cx("inline-flex shrink-0 items-center gap-1 font-ui-sans", className)}>
       {keys.map((key) => (
-        <kbd
-          key={key}
-          className={cx(
-            "inline-flex h-5 items-center justify-center rounded-ui-sm px-1.5 font-ui-sans text-ui-2xs font-medium whitespace-nowrap forced-colors:border",
-            TONES[tone].chip,
-          )}
-        >
+        <KeyCap key={key} tone={tone}>
           {key}
-        </kbd>
+        </KeyCap>
       ))}
     </kbd>
   );

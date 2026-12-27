@@ -53,7 +53,7 @@ export type AppWindowProps = Pick<
   /** 窗口能做的事，例如“偏好设置”。打开、关掉侧边栏和状态栏这里已经接好，页面自己的用 useCommands */
   actions?: Actions;
   onSettings: () => void;
-  /** 右边再加的一张卡，例如 PropertyPanel。窄于 1000 时自己收起 */
+  /** 右边再加的一张卡，例如 PropertyPanel。窗口窄于 968 时自己收起 */
   inspector?: ReactNode;
   /** 盖在整个窗口上面的，例如拖文件进来时 */
   children: ReactNode;
@@ -159,36 +159,43 @@ export function AppWindow({
       }}
     >
       <WindowFrame {...frame} titleBar={titleBar || undefined} menuBar={menuBar}>
-        {sidebarShown && (
-          <SidebarPane
-            rail={rail}
-            searching={searching}
-            onSearchingChange={setSearching}
-            input={input}
-            hasQuery={!!search?.value}
-            onSearch={mac && search ? find : undefined}
-            groups={groups}
-            current={current}
-            onSelect={onSelect}
-            nav={mac && history}
-            search={mac && field("panel")}
-            account={accountMenu(<SidebarAccount {...account} />)}
-            actions={
-              <>
-                {mac && bell(<SidebarAction icon={Bell} label="通知" dot={unread} />)}
-                <SidebarAction
-                  icon={Settings}
-                  label="偏好设置"
-                  shortcut="mod+,"
-                  onClick={onSettings}
-                />
-              </>
-            }
-          />
-        )}
-        <Body inspector={inspector} sidebar={sidebar} statusBar={statusBar}>
+        <Panes
+          sidebar={sidebar}
+          statusBar={statusBar}
+          inspector={inspector}
+          sidebarPane={(squeezed) =>
+            sidebarShown && (
+              <SidebarPane
+                rail={rail}
+                squeezed={squeezed}
+                searching={searching}
+                onSearchingChange={setSearching}
+                input={input}
+                hasQuery={!!search?.value}
+                onSearch={mac && search ? find : undefined}
+                groups={groups}
+                current={current}
+                onSelect={onSelect}
+                nav={mac && history}
+                search={mac && field("panel")}
+                account={accountMenu(<SidebarAccount {...account} />)}
+                actions={
+                  <>
+                    {mac && bell(<SidebarAction icon={Bell} label="通知" dot={unread} />)}
+                    <SidebarAction
+                      icon={Settings}
+                      label="偏好设置"
+                      shortcut="mod+,"
+                      onClick={onSettings}
+                    />
+                  </>
+                }
+              />
+            )
+          }
+        >
           {children}
-        </Body>
+        </Panes>
       </WindowFrame>
     </CommandScope>
   );
@@ -199,6 +206,7 @@ type SidebarPaneProps = Pick<
   "groups" | "current" | "onSelect" | "onSearch" | "nav" | "search" | "account" | "actions"
 > & {
   rail: boolean;
+  squeezed: boolean;
   searching: boolean;
   onSearchingChange: (searching: boolean) => void;
   input: RefObject<HTMLInputElement | null>;
@@ -208,6 +216,7 @@ type SidebarPaneProps = Pick<
 /** 窄窗口里收成图标栏。点了里面的搜索就先展开，写了字的一直展开，不然看不到搜的是什么 */
 function SidebarPane({
   rail,
+  squeezed,
   searching,
   onSearchingChange,
   input,
@@ -243,31 +252,47 @@ function SidebarPane({
         if (event.key === "Escape" && searching) onSearchingChange(false);
       }}
     >
-      <ResizablePane name="sidebar" label="侧边栏宽度" widths={SIDEBAR} fixed={collapsed}>
+      <ResizablePane
+        name="sidebar"
+        label="侧边栏宽度"
+        widths={SIDEBAR}
+        fixed={collapsed}
+        squeezed={squeezed}
+      >
         {({ id, width }) => <Sidebar id={id} width={width} collapsed={collapsed} {...rest} />}
       </ResizablePane>
     </div>
   );
 }
 
-function Body({
-  inspector: panel,
+/** 窗口框里面的几块。窗口多宽要在框里面才量得到，所以单独一层 */
+function Panes({
   sidebar,
   statusBar,
+  inspector: panel,
+  sidebarPane,
   children,
 }: {
-  inspector?: ReactNode;
   sidebar: WindowPart;
   statusBar: WindowPart;
+  inspector?: ReactNode;
+  /** 开着检查器、窗口又不够宽时，侧边栏先压到最窄 */
+  sidebarPane: (squeezed: boolean) => ReactNode;
   children: ReactNode;
 }) {
   const inspector = useInspector();
+  const squeezed = useNarrow("panes") && !!panel && inspector.shown;
   useCommands(panel ? { inspector: { checked: inspector.shown, run: inspector.toggle } } : {});
   const parts = useMemo(() => ({ sidebar, statusBar, inspector }), [sidebar, statusBar, inspector]);
   return (
     <WindowPartsContext value={parts}>
+      {sidebarPane(squeezed)}
       {children}
-      {panel && <InspectorPane shown={inspector.shown}>{panel}</InspectorPane>}
+      {panel && (
+        <InspectorPane shown={inspector.shown} squeezed={squeezed}>
+          {panel}
+        </InspectorPane>
+      )}
     </WindowPartsContext>
   );
 }

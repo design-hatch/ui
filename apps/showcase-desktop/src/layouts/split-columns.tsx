@@ -31,6 +31,7 @@ export function ResizablePane({
   widths,
   side = "start",
   fixed = false,
+  squeezed = false,
   children,
 }: {
   /** 记到本机用的名字，各栏不能重复 */
@@ -42,15 +43,17 @@ export function ResizablePane({
   side?: "start" | "end";
   /** 现在不能拖，例如收成了图标栏。拖拽条不画，中间的缝还在 */
   fixed?: boolean;
+  /** 窗口窄，先压到最窄，这时也不能拖。记着的宽度不变，窗口变宽就回去 */
+  squeezed?: boolean;
   children: (size: PaneSize) => ReactNode;
 }) {
   const [min, normal, max] = widths;
   const [saved, save] = useRemembered(`width-${name}`, normal, within(widths));
   const [live, setLive] = useState<number>();
-  const width = live ?? saved;
+  const width = squeezed ? min : (live ?? saved);
   const id = `pane-${name}`;
   const pane = children({ id, width, dragging: live !== undefined });
-  const splitter = !fixed && (
+  const splitter = !fixed && !squeezed && (
     <Splitter
       label={label}
       controls={id}
