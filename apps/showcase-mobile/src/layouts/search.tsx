@@ -16,6 +16,7 @@ import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
 import { useSides } from "@/components/ui/use-sides";
 import { ArrowUpLeftIcon, SearchXIcon } from "../sample-icons";
+import { LoadFailed } from "./load-failed";
 
 export type SearchResult = {
   image: ImageSourcePropType;
@@ -43,7 +44,10 @@ export type SearchPageProps = {
   popular: readonly string[];
   /** 输入时的建议，每输一个字更新一次 */
   suggest: (keyword: string) => readonly string[];
+  /** 没搜成功就抛出错误 */
   onSearch: (keyword: string) => Promise<SearchResults>;
+  /** 没搜成功是因为没有网络 */
+  offline?: boolean;
   /** 打开时已经写好的字 */
   startKeyword?: string;
   /** 打开时已经搜完的结果，不传就停在输入 */
@@ -59,6 +63,7 @@ export function SearchPage({
   popular,
   suggest,
   onSearch,
+  offline,
   startKeyword = "",
   startResults,
   onBack,
@@ -72,6 +77,7 @@ export function SearchPage({
   /** 搜的是哪个词，和它的结果；还没到就是空的 */
   const [searched, setSearched] = useState(startResults && startKeyword);
   const [results, setResults] = useState(startResults);
+  const [failed, setFailed] = useState(false);
   const [tab, setTab] = useState<SearchTab>("all");
 
   // 等结果时又搜了别的，先前那次的结果就不要了
@@ -91,11 +97,19 @@ export function SearchPage({
     setKeyword(query);
     setSearched(query);
     setResults(undefined);
+    setFailed(false);
     setTab("all");
+    await load(query);
+  };
+  /** 返回搜成功没有 */
+  const load = async (query: string) => {
     latest.current += 1;
     const turn = latest.current;
-    const found = await onSearch(query);
-    if (turn === latest.current) setResults(found);
+    const found = await onSearch(query).catch(() => undefined);
+    if (turn !== latest.current) return true;
+    setResults(found);
+    setFailed(found === undefined);
+    return found !== undefined;
   };
 
   const typed = keyword.trim();
@@ -104,9 +118,11 @@ export function SearchPage({
       ? "before"
       : focused || typed !== searched
         ? "typing"
-        : results?.all.total === 0
-          ? "none"
-          : "results";
+        : failed
+          ? "failed"
+          : results?.all.total === 0
+            ? "none"
+            : "results";
   const words = (title: string, all: readonly string[], onClear?: () => void) => (
     <Words title={title} words={all} onClear={onClear} onPress={(word) => void search(word)} />
   );
@@ -196,6 +212,7 @@ export function SearchPage({
         ) : (
           <ResultsSkeleton />
         ))}
+      {view === "failed" && <LoadFailed offline={offline} onRetry={() => load(typed)} />}
       {view === "none" && (
         <ScrollView
           {...scroller}

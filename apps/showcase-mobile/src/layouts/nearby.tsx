@@ -1,15 +1,12 @@
 import { useState } from "react";
 import { type ImageSourcePropType, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Banner } from "@/components/ui/banner";
-import { PageState } from "@/components/ui/page-state";
 import { PhotoCard } from "@/components/ui/photo-card";
-import { toast } from "@/components/ui/toast";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
 import { useSides } from "@/components/ui/use-sides";
-import { StateArea } from "./state-area";
-import { RETRY, useRetry } from "./use-retry";
+import { LoadFailed } from "./load-failed";
+import { OfflineBanner } from "./offline-banner";
 
 const ACTIVITIES: readonly {
   image: ImageSourcePropType;
@@ -66,17 +63,10 @@ export function NearbyPage({
   const sides = useSides(16);
   const { scrolled, onScroll } = useScrolled();
   const [online, setOnline] = useState(false);
-  const { status, retry } = useRetry(async () => {
+  const retry = async () => {
     const connected = await onRetry();
     if (connected) setOnline(true);
     return connected;
-  });
-  // 横幅上没有地方写进度，用轻提示说明
-  const refresh = async () => {
-    if (status === "loading") return;
-    const task = toast.loading("正在重新加载…");
-    if (await retry()) task.success("已经是最新的内容");
-    else task.error("还没有连上网络");
   };
   return (
     <View className="flex-1 bg-ui-bg-page">
@@ -90,14 +80,7 @@ export function NearbyPage({
             paddingBottom: insets.bottom + 8,
           }}
         >
-          <Banner
-            tone="warning"
-            title="网络连接已断开"
-            message="显示的是上次加载的内容。"
-            action={{ label: "重试", onPress: refresh }}
-            visible={!online}
-            className="mb-4"
-          />
+          <OfflineBanner visible={!online} onRetry={retry} className="mb-4" />
           <View className="gap-3">
             {ACTIVITIES.map((activity) => (
               <PhotoCard key={activity.title} {...activity} onPress={onOpen} />
@@ -105,14 +88,7 @@ export function NearbyPage({
           </View>
         </ScrollView>
       ) : (
-        <StateArea>
-          <PageState
-            type="offline"
-            title="网络已断开"
-            message="检查一下网络，恢复后会自动加载。"
-            primary={{ label: RETRY[status], status, onPress: retry }}
-          />
-        </StateArea>
+        <LoadFailed offline onRetry={retry} />
       )}
     </View>
   );

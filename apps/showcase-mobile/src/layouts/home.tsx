@@ -11,6 +11,8 @@ import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
 import { useSides } from "@/components/ui/use-sides";
 import { BellIcon } from "../sample-icons";
+import { LoadFailed } from "./load-failed";
+import { OfflineBanner } from "./offline-banner";
 
 export type Banner = { image: ImageSourcePropType; label: string };
 
@@ -27,6 +29,12 @@ export type HomePageProps = {
   posts: readonly Post[];
   /** 第一次打开，内容还没到 */
   loading?: boolean;
+  /** 第一次打开就没加载出来，服务那边出错。这时要传 onRetry */
+  failed?: boolean;
+  /** 断网了，显示的是上次的内容。这时要传 onRetry */
+  offline?: boolean;
+  /** 重新加载，返回 false 是又没成功 */
+  onRetry?: () => Promise<boolean>;
   /** 打开时就停在最下面，对照“已滚动到底”用 */
   startAtEnd?: boolean;
   /** 正在看这一页。切走以后轮播图不再自动翻 */
@@ -47,6 +55,9 @@ export function HomePage({
   banners,
   posts,
   loading = false,
+  failed = false,
+  offline = false,
+  onRetry = async () => false,
   startAtEnd = false,
   active = true,
   onSearch,
@@ -78,6 +89,8 @@ export function HomePage({
       />
       {loading ? (
         <HomeSkeleton />
+      ) : failed ? (
+        <LoadFailed onRetry={onRetry} />
       ) : (
         <FlatList
           ref={list}
@@ -91,6 +104,7 @@ export function HomePage({
           ItemSeparatorComponent={Gap}
           ListHeaderComponent={
             <>
+              <OfflineBanner visible={offline} onRetry={onRetry} className="mx-4 mb-4" />
               <Carousel
                 autoPlay={active}
                 items={banners.map((banner) => ({

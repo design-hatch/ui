@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { soon } from "../../soon";
+import { LoadFailedPage } from "../load-failed";
 import type { Screens } from "../names";
 import { NearbyPage } from "../nearby";
 import {
   ActivityDeletedPage,
-  ActivityFailedPage,
   AlbumExportPage,
   AlbumForbiddenPage,
   EmptySavedPage,
@@ -62,7 +62,8 @@ function Failed({ onBack }: { onBack: () => void }) {
   const retry = useSecondTry();
   if (loaded) return <Detail onBack={onBack} />;
   return (
-    <ActivityFailedPage
+    <LoadFailedPage
+      title="活动详情"
       onBack={onBack}
       onRetry={async () => {
         const result = await retry();
