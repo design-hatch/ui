@@ -1,6 +1,7 @@
+const pad = (value: number) => String(value).padStart(2, "0");
+
 // 时、分两列能选哪些。时间都写成 14:30。不依赖界面，测试直接加载这个文件
 
-const pad = (value: number) => String(value).padStart(2, "0");
 export const HOURS = Array.from({ length: 24 }, (_, hour) => pad(hour));
 export const hourOf = (time: string) => time.slice(0, 2);
 export const minuteOf = (time: string) => time.slice(3, 5);

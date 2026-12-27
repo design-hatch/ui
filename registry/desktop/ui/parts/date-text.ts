@@ -1,6 +1,6 @@
-import type { DateType } from "@/components/ui/date";
+type DateType = "date" | "datetime" | "time";
 
-// 日期框里写的字认不出来时，说得出原因。不依赖界面，测试直接加载这个文件
+// 日期框里写的字认不出来时，说得出原因。测试直接加载这个文件，所以类型也不从 date.ts 引
 
 const EXAMPLES: Record<DateType, string> = {
   date: "写成 2026-12-26 这样的日期",
