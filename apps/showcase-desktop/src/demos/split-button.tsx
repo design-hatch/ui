@@ -13,6 +13,13 @@ const SPLIT_BUTTON_MENU = (
   </>
 );
 
+const SPLIT_BUTTON_LOOKS = [
+  { label: "主要", variant: "primary", size: "md" },
+  { label: "次要", variant: "secondary", size: "md" },
+  { label: "主要 40", variant: "primary", size: "lg" },
+  { label: "次要 40", variant: "secondary", size: "lg" },
+] as const;
+
 export function SplitButtonDemo() {
   const [last, setLast] = useState("还没点");
   const [saving, setSaving] = useState(false);
@@ -25,18 +32,18 @@ export function SplitButtonDemo() {
   };
   return (
     <>
-      {(["primary", "secondary"] as const).map((variant) => (
-        <Row key={variant} label={variant === "primary" ? "主要" : "次要"}>
-          <SplitButton variant={variant} menu={SPLIT_BUTTON_MENU}>
+      {SPLIT_BUTTON_LOOKS.map(({ label, ...look }) => (
+        <Row key={label} label={label}>
+          <SplitButton {...look} menu={SPLIT_BUTTON_MENU}>
             保存
           </SplitButton>
-          <SplitButton variant={variant} icon={Plus} menu={SPLIT_BUTTON_MENU}>
+          <SplitButton {...look} icon={Plus} menu={SPLIT_BUTTON_MENU}>
             新建
           </SplitButton>
-          <SplitButton variant={variant} loading menu={SPLIT_BUTTON_MENU}>
+          <SplitButton {...look} loading menu={SPLIT_BUTTON_MENU}>
             正在保存
           </SplitButton>
-          <SplitButton variant={variant} disabled menu={SPLIT_BUTTON_MENU}>
+          <SplitButton {...look} disabled menu={SPLIT_BUTTON_MENU}>
             保存
           </SplitButton>
         </Row>

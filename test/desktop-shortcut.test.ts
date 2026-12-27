@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   ariaShortcut,
+  belongsTo,
   type KeyPress,
   matchesShortcut,
   readKeys,
@@ -122,4 +123,49 @@ test("读屏用的写法", () => {
   assert.equal(ariaShortcut("mod+shift+k", "mac"), "Shift+Meta+K");
   assert.equal(ariaShortcut("mod++", "windows"), "Control+Plus");
   assert.equal(ariaShortcut(undefined, "mac"), undefined);
+});
+
+test("正在写字时，编辑用的键归输入框", () => {
+  for (const own of [
+    "mod+a",
+    "mod+z",
+    "mod+shift+z",
+    "mod+c",
+    "mod+backspace",
+    "mod+left",
+    "r",
+    "enter",
+  ]) {
+    assert.ok(belongsTo("text", own, "mac"), `${own} 在 macOS 上`);
+    assert.ok(belongsTo("text", own, "windows"), `${own} 在 Windows 上`);
+  }
+  assert.ok(belongsTo("text", "alt+left", "mac"));
+  assert.ok(belongsTo("text", { mac: "mod+k", windows: "ctrl+delete" }, "windows"));
+});
+
+test("正在写字时，别的快捷键照样算", () => {
+  // Alt+← 在 Windows 上是后退；⇧⌘A、⇧⌘C 输入框用不到
+  for (const own of [
+    "mod+b",
+    "mod+k",
+    "mod+shift+a",
+    "mod+shift+c",
+    "mod+enter",
+    "mod++",
+    "f2",
+    "shift+f10",
+  ])
+    for (const platform of ["mac", "windows"] as const)
+      assert.ok(!belongsTo("text", own, platform), `${own} 在 ${platform} 上`);
+  assert.ok(!belongsTo("text", "alt+left", "windows"));
+  assert.ok(!belongsTo("text", { mac: "mod+a" }, "windows"));
+});
+
+test("选择框留下字母，滑块只留下挪动的键", () => {
+  assert.ok(belongsTo("select", "r", "mac"));
+  assert.ok(!belongsTo("select", "mod+z", "mac"));
+  assert.ok(belongsTo("slider", "left", "mac"));
+  assert.ok(belongsTo("slider", "shift+pageup", "windows"));
+  assert.ok(!belongsTo("slider", "r", "mac"));
+  assert.ok(!belongsTo("slider", "mod+left", "mac"));
 });

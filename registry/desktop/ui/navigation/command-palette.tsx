@@ -7,7 +7,7 @@ import { memo, type RefObject, useEffect, useLayoutEffect, useRef, useState } fr
 import { Kbd } from "@/components/ui/kbd";
 import { cx, type IconComponent, isComposing, noDrag, thinScroll } from "@/components/ui/lib";
 import { NavLink } from "@/components/ui/nav-link";
-import { searchCommands } from "@/components/ui/parts/command-search";
+import { searchCommands, sinkDisabled } from "@/components/ui/parts/command-search";
 import { useDialogFocus } from "@/components/ui/parts/dialog-focus";
 import {
   floatingMark,
@@ -33,7 +33,7 @@ export type CommandItem = {
   shortcut?: Shortcut;
   /** 不写出来也能搜到的词，用空格隔开，例如拼音“xiangmujihua xmjh” */
   keywords?: string;
-  /** 现在做不了的：看得到，执行不了 */
+  /** 现在做不了的：看得到，执行不了，排在最后 */
   disabled?: boolean;
   /** 应用里有地址的写 href，其余写 onSelect。面板先关上，再执行 */
   href?: string;
@@ -157,9 +157,17 @@ const Content = memo(
     const written = keyword.trim() !== "";
     const shown = error
       ? []
-      : onSearch
-        ? groups.filter(({ items }) => items.length > 0)
-        : searchCommands(written ? all : groups, keyword);
+      : sinkDisabled(
+          onSearch
+            ? groups.filter(({ items }) => items.length > 0)
+            : searchCommands(written ? all : groups, keyword),
+        );
+
+    // 高亮跟着这个字符串走，不跟着位置：命令晚一步多出来几条，停着的还是原来那一条。
+    // 搜完一轮换一批，从第一条看起
+    const [round, setRound] = useState({ busy, count: 0 });
+    if (round.busy !== busy) setRound({ busy, count: round.count + (busy ? 0 : 1) });
+    const idOf = ({ value }: CommandItem) => `${round.count} ${value}`;
 
     // 换了一批结果，从头看起
     useLayoutEffect(() => {
@@ -179,8 +187,7 @@ const Content = memo(
         mode="none"
         autoHighlight="always"
         keepHighlight
-        items={shown}
-        itemToStringValue={(item: CommandItem) => item.label}
+        items={shown.map(({ items }) => ({ items: items.map(idOf) }))}
         value={query}
         onValueChange={(text, { reason, event }) => {
           // 选中一项时不把它的名称填进输入框
@@ -203,6 +210,9 @@ const Content = memo(
             onKeyDown={(event) => {
               // 选拼音时的按键归输入法
               if (isComposing(event)) return event.preventBaseUIHandler();
+              // 什么都没写时，Base UI 把空格当成执行停着的那一条
+              if (event.key === " " && event.currentTarget.value === "")
+                return event.preventBaseUIHandler();
               const enter = event.key === "Enter";
               if (!enter && event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
               // 按住回车打开的，不能接着把第一项也执行了
@@ -243,14 +253,14 @@ const Content = memo(
             )}
           >
             {shown.map((group, index) => (
-              <Autocomplete.Group key={`${index}-${group.label}`} items={group.items}>
+              <Autocomplete.Group key={`${index}-${group.label}`} items={group.items.map(idOf)}>
                 <Autocomplete.GroupLabel className={groupTitle}>
                   {group.label}
                 </Autocomplete.GroupLabel>
                 {group.items.map((item, at) => (
                   <Autocomplete.Item
                     key={item.value}
-                    value={item}
+                    value={idOf(item)}
                     disabled={item.disabled}
                     render={item.href === undefined ? undefined : <NavLink href={item.href} />}
                     onClick={() => run(item)}

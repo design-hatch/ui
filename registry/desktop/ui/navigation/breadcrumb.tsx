@@ -5,10 +5,18 @@ import { Fragment, type ReactNode, useEffect, useLayoutEffect, useRef, useState 
 import { DropdownMenu, MenuItem } from "@/components/ui/dropdown-menu";
 import { useFocusKeep } from "@/components/ui/focus-return";
 import { IconButton } from "@/components/ui/icon-button";
-import { cx, focusInner, type IconComponent, layer, layerHover } from "@/components/ui/lib";
+import {
+  cx,
+  focusInner,
+  type IconComponent,
+  layer,
+  layerHover,
+  lockedText,
+} from "@/components/ui/lib";
 import { NavLink } from "@/components/ui/nav-link";
 import { foldByCount, foldByWidth } from "@/components/ui/parts/crumb-fold";
 import { useCut } from "@/components/ui/parts/use-cut";
+import { useLocked } from "@/components/ui/parts/use-locked";
 import { Tooltip } from "@/components/ui/tooltip";
 
 export type Crumb = {
@@ -145,8 +153,10 @@ function Level({
   here: { current: HTMLSpanElement | null };
 }) {
   const { label, href, onSelect } = item;
+  const select = onSelect && (() => onSelect());
   const text = useRef<HTMLSpanElement>(null);
   const cut = useCut(text, label);
+  const locked = useLocked(text);
   const content: ReactNode = <Text item={item} text={text} />;
   const live = cx(
     crumb,
@@ -154,6 +164,8 @@ function Level({
     layerHover,
     focusInner,
     "text-ui-text-secondary hover:text-ui-text-primary",
+    lockedText,
+    "in-[fieldset:disabled]:[&_svg]:text-ui-text-disabled",
   );
   return (
     <Tooltip label={label} wrap placement="bottom" disabled={!cut}>
@@ -167,12 +179,16 @@ function Level({
         >
           {content}
         </span>
+      ) : href !== undefined && locked ? (
+        <span role="link" aria-disabled className={live}>
+          {content}
+        </span>
       ) : href !== undefined ? (
-        <NavLink href={href} onClick={onSelect} className={live}>
+        <NavLink href={href} onClick={select} className={live}>
           {content}
         </NavLink>
-      ) : onSelect ? (
-        <button type="button" onClick={onSelect} className={live}>
+      ) : select ? (
+        <button type="button" onClick={select} className={live}>
           {content}
         </button>
       ) : (

@@ -207,6 +207,34 @@ export function matchesShortcut(
   return event.shiftKey === keys.shift;
 }
 
+/** 焦点在哪种控件里：能写字的、按字母会跳选项的选择框、滑块 */
+export type KeyHolder = "text" | "select" | "slider";
+
+const EDIT_KEYS = ["left", "right", "up", "down", "home", "end", "backspace", "delete"];
+
+/**
+ * 焦点在这种控件里时，这个快捷键是不是该留给它。写字的地方留下打字和挪光标的键，全选、复制、撤销这些，
+ * 还有按词、按行挪动和删除的，不然想删一行字，删掉的是选中的文件
+ */
+export function belongsTo(
+  holder: KeyHolder,
+  shortcut: Shortcut | undefined,
+  platform: Platform,
+): boolean {
+  const keys = read(shortcut, platform);
+  if (!keys) return false;
+  const { mod, ctrl, alt, shift, key } = keys;
+  // F2 这类打不出字，照样算快捷键
+  const plain = !mod && !ctrl && !alt && !fKey(key);
+  if (holder === "slider")
+    return plain && /^(left|right|up|down|home|end|page(up|down))$/.test(key);
+  if (plain || holder === "select") return plain;
+  // 按词、按行挪动和删除，macOS 用 ⌘ 和 ⌥，Windows 用 Ctrl。Alt+← 在 Windows 上是后退，不归输入框
+  const edits = platform === "mac" ? !ctrl && mod !== alt : !alt;
+  const letters = shift ? /^[vz]$/ : /^[acvxyz]$/;
+  return edits && (EDIT_KEYS.includes(key) || (!alt && letters.test(key)));
+}
+
 const MODIFIERS = new Set(["meta", "control", "alt", "shift", "altgraph", "os", "capslock", "fn"]);
 
 /** 录入快捷键时按着哪些键。只按了修饰键时 key 是空的 */
