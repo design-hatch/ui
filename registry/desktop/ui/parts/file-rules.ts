@@ -105,7 +105,9 @@ function matches(file: File, accept?: string): boolean {
 export function mayDrop(types: readonly string[], accept?: string): boolean {
   const tokens = tokensOf(accept);
   if (tokens.length === 0 || types.length === 0) return true;
-  const known = tokens.map((token) => (token.startsWith(".") ? TYPES[token.slice(1)] : token));
+  const known = tokens.map((token): string | undefined =>
+    token.startsWith(".") ? TYPES[token.slice(1)] : token,
+  );
   // 要的后缀里有换算不出类型的，拿不准
   if (known.includes(undefined)) return true;
   return types.some(
