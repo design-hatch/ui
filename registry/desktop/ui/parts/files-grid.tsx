@@ -16,7 +16,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-bar";
 
 /** 选中、改名、拖动这一套参数，再加上能铺在最外层的属性：右键菜单套在外面时要用 */
-export type CollectionBoxProps = Omit<CollectionProps, "hidden"> &
+export type CollectionBoxProps = CollectionProps &
   Omit<ComponentProps<"div">, keyof CollectionProps | "children" | "role">;
 
 /** 一组：例如一个月的照片。标题滚动时吸在顶上 */

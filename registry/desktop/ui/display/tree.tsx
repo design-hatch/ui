@@ -98,9 +98,10 @@ export function Tree({
     },
     canMove: (keys, folder) =>
       canMoveInto(nodes, keys, folder) && (canMove?.(keys, folder) ?? true),
-    // 收在文件夹里的还算选中；焦点跟着收到看得见的那一层
+    // 收在文件夹里的还算选中，焦点跟着收到看得见的那一层。被搜索去掉的，页面用 hidden 说
     hidden: (key) =>
-      findTreeNode(nodes, key)?.parents.findLast((parent) => byKey.has(parent.key))?.key,
+      findTreeNode(nodes, key)?.parents.findLast((parent) => byKey.has(parent.key))?.key ??
+      options.hidden?.(key),
     items,
     shape: SHAPE,
     role: "tree",
