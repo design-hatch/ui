@@ -1,0 +1,239 @@
+// 快捷键的写法、显示、匹配、录入都在这里，不引用别的文件，Node 能直接测。
+// 写成 mod+shift+k：mod 在 macOS 是 ⌘，在 Windows 是 Ctrl。最后一段是键，mod++ 是放大。
+
+/** 两边的键不一样时写成对象，例如重命名 { mac: "enter", windows: "f2" }。没写的那边没有快捷键 */
+export type Shortcut = string | { mac?: string; windows?: string };
+type Platform = "mac" | "windows";
+
+type Keys = { mod: boolean; ctrl: boolean; alt: boolean; shift: boolean; key: string };
+
+/** KeyboardEvent 里用得到的几项 */
+export type KeyPress = {
+  key: string;
+  code: string;
+  metaKey: boolean;
+  ctrlKey: boolean;
+  altKey: boolean;
+  shiftKey: boolean;
+  getModifierState?: (key: string) => boolean;
+};
+
+/** 键名的另一种写法，存下来只用左边的 */
+const ALIASES: Record<string, string> = {
+  escape: "esc",
+  return: "enter",
+  arrowup: "up",
+  arrowdown: "down",
+  arrowleft: "left",
+  arrowright: "right",
+  del: "delete",
+  " ": "space",
+  spacebar: "space",
+};
+
+/** 两边都写名称的：macOS 上这几个的符号很多人不认识 */
+const NAMED = {
+  esc: "Esc",
+  space: "空格",
+  home: "Home",
+  end: "End",
+  pageup: "Page Up",
+  pagedown: "Page Down",
+  up: "↑",
+  down: "↓",
+  left: "←",
+  right: "→",
+};
+const MAC_KEYS: Record<string, string> = {
+  enter: "⏎",
+  backspace: "⌫",
+  delete: "⌦",
+  tab: "⇥",
+  ...NAMED,
+};
+const WINDOWS_KEYS: Record<string, string> = {
+  enter: "Enter",
+  backspace: "Backspace",
+  delete: "Delete",
+  tab: "Tab",
+  ...NAMED,
+};
+
+/** 键盘上的位置对应的字符。按着 ⌥ 或 ⇧ 时 event.key 会变成 ø、!，要按位置认 */
+const CODES: Record<string, string> = {
+  Minus: "-",
+  Equal: "=",
+  BracketLeft: "[",
+  BracketRight: "]",
+  Backslash: "\\",
+  Semicolon: ";",
+  Quote: "'",
+  Backquote: "`",
+  Comma: ",",
+  Period: ".",
+  Slash: "/",
+  Space: "space",
+};
+
+function parse(text: string): Keys | null {
+  const lower = text.trim().toLowerCase();
+  if (!lower) return null;
+  // mod++ 的最后一个加号是键
+  const plus = lower.endsWith("++") || lower === "+";
+  const parts = (plus ? lower.slice(0, -1) : lower).split("+").filter(Boolean);
+  const last = plus ? "+" : parts.pop();
+  if (!last) return null;
+  return {
+    mod: parts.includes("mod"),
+    ctrl: parts.includes("ctrl"),
+    alt: parts.includes("alt"),
+    shift: parts.includes("shift"),
+    key: ALIASES[last] ?? last,
+  };
+}
+
+/** 这个平台上的写法；这个平台没有时是 undefined */
+export const shortcutOn = (shortcut: Shortcut | undefined, platform: Platform) =>
+  typeof shortcut === "object" ? shortcut[platform] : shortcut;
+
+const read = (shortcut: Shortcut | undefined, platform: Platform) => {
+  const own = shortcutOn(shortcut, platform);
+  return own ? parse(own) : null;
+};
+
+const upper = (key: string) => (key.length === 1 ? key.toUpperCase() : key);
+const fKey = (key: string) => (/^f\d{1,2}$/.test(key) ? key.toUpperCase() : undefined);
+
+/** 要显示的键：macOS 按 ⌃⌥⇧⌘ 排，Windows 按 Ctrl、Alt、Shift 排 */
+export function shortcutKeys(shortcut: Shortcut | undefined, platform: Platform): string[] {
+  const keys = read(shortcut, platform);
+  if (!keys) return [];
+  const mac = platform === "mac";
+  const names = mac ? MAC_KEYS : WINDOWS_KEYS;
+  return [
+    (keys.ctrl || (!mac && keys.mod)) && (mac ? "⌃" : "Ctrl"),
+    keys.alt && (mac ? "⌥" : "Alt"),
+    keys.shift && (mac ? "⇧" : "Shift"),
+    mac && keys.mod && "⌘",
+    names[keys.key] ?? fKey(keys.key) ?? upper(keys.key),
+  ].filter((name) => name !== false);
+}
+
+/** 写成一段字：macOS 是 ⇧⌘K，Windows 是 Ctrl+Shift+K */
+export const shortcutText = (shortcut: Shortcut | undefined, platform: Platform) =>
+  shortcutKeys(shortcut, platform).join(platform === "mac" ? "" : "+");
+
+const ARIA_KEYS: Record<string, string> = {
+  enter: "Enter",
+  esc: "Escape",
+  backspace: "Backspace",
+  delete: "Delete",
+  tab: "Tab",
+  space: "Space",
+  up: "ArrowUp",
+  down: "ArrowDown",
+  left: "ArrowLeft",
+  right: "ArrowRight",
+  home: "Home",
+  end: "End",
+  pageup: "PageUp",
+  pagedown: "PageDown",
+  "+": "Plus",
+};
+
+/** 写进 aria-keyshortcuts，读屏照着念 */
+export function ariaShortcut(shortcut: Shortcut | undefined, platform: Platform) {
+  const keys = read(shortcut, platform);
+  if (!keys) return undefined;
+  const mac = platform === "mac";
+  return [
+    (keys.ctrl || (!mac && keys.mod)) && "Control",
+    keys.alt && "Alt",
+    keys.shift && "Shift",
+    mac && keys.mod && "Meta",
+    ARIA_KEYS[keys.key] ?? fKey(keys.key) ?? upper(keys.key),
+  ]
+    .filter(Boolean)
+    .join("+");
+}
+
+/** 按下的是哪个键。先按位置认字母、数字和符号，换了输入法、按着 ⌥ 也认得 */
+function keyOf(event: KeyPress): string {
+  // 数字小键盘和主键盘算同一个键
+  const pad = /^Numpad(\d)$/.exec(event.code)?.[1];
+  if (pad) return pad;
+  const typed = event.key.toLowerCase();
+  // 键盘布局不是 QWERTY 时，写着什么字母就按那个字母
+  if (/^[a-z]$/.test(typed)) return typed;
+  const letter = /^Key([A-Z])$/.exec(event.code)?.[1];
+  if (letter) return letter.toLowerCase();
+  const digit = /^Digit(\d)$/.exec(event.code)?.[1];
+  if (digit) return digit;
+  // ⌥E 这类先打重音的键是 dead，认不出位置就当没按
+  return CODES[event.code] ?? ALIASES[typed] ?? (typed === "dead" ? "" : typed);
+}
+
+/** 按着 ⇧ 才打得出来的符号，换成不按时的那个 */
+const UNSHIFTED: Record<string, string> = {
+  "+": "=",
+  _: "-",
+  "?": "/",
+  ":": ";",
+  "<": ",",
+  ">": ".",
+};
+
+/** AltGr 在 Windows 上报成 Ctrl+Alt，是在打字，不是快捷键 */
+const isAltGraph = (event: KeyPress, platform: Platform) =>
+  platform === "windows" && (event.getModifierState?.("AltGraph") ?? false);
+
+/** 这次按键是不是这个快捷键 */
+export function matchesShortcut(
+  event: KeyPress,
+  shortcut: Shortcut | undefined,
+  platform: Platform,
+): boolean {
+  const keys = read(shortcut, platform);
+  if (!keys || isAltGraph(event, platform)) return false;
+  const mac = platform === "mac";
+  const ctrl = keys.ctrl || (!mac && keys.mod);
+  if (event.ctrlKey !== ctrl || event.metaKey !== (mac && keys.mod)) return false;
+  if (event.altKey !== keys.alt) return false;
+  const typed = event.key.toLowerCase() === keys.key;
+  if (!typed && keyOf(event) !== (UNSHIFTED[keys.key] ?? keys.key)) return false;
+  // ? 和 + 自己就要按着 ⇧ 才打得出来，不用另写 shift。放大写成 mod++，⌘= 也算
+  if (keys.key in UNSHIFTED && !keys.shift) return typed || event.shiftKey || keys.key === "+";
+  return event.shiftKey === keys.shift;
+}
+
+const MODIFIERS = new Set(["meta", "control", "alt", "shift", "altgraph", "os", "capslock", "fn"]);
+
+/** 录入快捷键时按着哪些键。只按了修饰键时 key 是空的 */
+export function readKeys(event: KeyPress, platform: Platform) {
+  const mac = platform === "mac";
+  const typed = event.key.toLowerCase();
+  return {
+    mod: mac ? event.metaKey : event.ctrlKey,
+    // Windows 上 Ctrl 就是 mod
+    ctrl: mac && event.ctrlKey,
+    alt: event.altKey,
+    shift: event.shiftKey,
+    key:
+      MODIFIERS.has(typed) || typed === "process" || typed === "unidentified" ? "" : keyOf(event),
+  };
+}
+
+/** 把录到的键写成存下来的样子，顺序固定，两个快捷键能直接比是不是一样 */
+export const writeShortcut = (keys: Keys) =>
+  [keys.mod && "mod", keys.ctrl && "ctrl", keys.alt && "alt", keys.shift && "shift", keys.key]
+    .filter(Boolean)
+    .join("+");
+
+/** 两个快捷键在这个平台上是不是同一个，查冲突用 */
+export function sameShortcut(a: Shortcut, b: Shortcut, platform: Platform): boolean {
+  const [left, right] = [read(a, platform), read(b, platform)];
+  if (!left || !right) return false;
+  const fold = (keys: Keys): Keys =>
+    platform === "windows" ? { ...keys, ctrl: keys.ctrl || keys.mod, mod: false } : keys;
+  return writeShortcut(fold(left)) === writeShortcut(fold(right));
+}

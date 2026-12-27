@@ -1,0 +1,66 @@
+import type { ComponentType, KeyboardEvent } from "react";
+
+/** 拼接类名，忽略空值。不做去重：传进组件的 className 只用来排布，例如 flex-1、w-60 */
+export function cx(...names: (string | false | null | undefined)[]): string {
+  return names.filter(Boolean).join(" ");
+}
+
+/** 图标组件，lucide-react 的图标可以直接传 */
+export type IconComponent = ComponentType<{ size?: number | string; className?: string }>;
+
+/** 这次按键归输入法：拼音还没选完，回车和 Esc 不能当成保存、取消。Safari 选完才发按键，只能看 229 */
+export const isComposing = (event: KeyboardEvent) =>
+  event.nativeEvent.isComposing || event.keyCode === 229;
+
+/** 键盘焦点，描在外面、隔 2：有底色的控件用 */
+export const focusOuter =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-border-focus";
+
+/** 键盘焦点，紧贴着外边：卡片用 */
+export const focusEdge = "focus-visible:outline-2 focus-visible:outline-ui-border-focus";
+
+/** 键盘焦点，描在里面：列表行、菜单项、标签这类紧挨着别的东西的用 */
+export const focusInner = cx(focusEdge, "focus-visible:-outline-offset-2");
+
+/** 悬停和按下叠的一层，垫在文字下面、底色上面。只换这一层的颜色，底色不用另配悬停的 */
+export const layer =
+  "relative isolate after:absolute after:inset-0 after:-z-1 after:rounded-[inherit] after:transition-colors after:duration-ui-fast";
+
+/** 配合 layer 用。菜单展开着时，打开它的按钮保持按下的样子 */
+export const layerHover =
+  "hover:after:bg-ui-bg-hover active:after:bg-ui-bg-pressed data-popup-open:after:bg-ui-bg-pressed";
+
+// 选中分两种：“我在哪里”是实心的，“我选了什么”是浅底的。窗口失去焦点时都变灰。
+// 在 JS 里选类名，不写 data-selected:bg-…：它优先级更高，窗口失去焦点时不会变灰。
+
+/** 选中的位置：侧边栏、文件树、大纲 */
+export const placeSelected =
+  "bg-ui-brand-solid text-ui-brand-on-solid in-data-window-inactive:bg-ui-bg-sunken in-data-window-inactive:text-ui-text-primary";
+
+/** 选中的位置里的图标，和 placeSelected 一起用 */
+export const placeSelectedIcon =
+  "text-ui-brand-on-solid in-data-window-inactive:text-ui-text-secondary";
+
+/** 选中的内容：表格行、列表项、文件。同一个元素上另写 data-picked */
+export const contentSelected = "bg-ui-brand-muted in-data-window-inactive:bg-ui-bg-sunken";
+
+/** 选中的内容里的图标，和 contentSelected 一起用 */
+export const contentSelectedIcon =
+  "text-ui-brand-text in-data-window-inactive:text-ui-text-secondary";
+
+/** 选中的行里，头像、有颜色的标签换白底，不然和行的底色混在一起。窗口失去焦点时换回来 */
+export const onPicked = "not-in-data-window-inactive:in-data-picked:bg-ui-bg-surface";
+
+/**
+ * 能拖动窗口的地方，元素上另写 data-tauri-drag-region="deep"。
+ * 这块地方收不到任何鼠标事件：菜单、浮层开着时临时关掉，点标题栏才能把它们收起来
+ */
+export const dragArea =
+  "[app-region:drag] in-[[data-window]:has([data-floating][data-open])]:[app-region:no-drag]";
+
+/** 拖动区里能点的东西，还有会盖到标题栏上的弹层 */
+export const noDrag = "[app-region:no-drag]";
+
+/** 自己滚动、套不进滚动条组件的：多行文本、代码 */
+export const thinScroll =
+  "[scrollbar-width:thin] [scrollbar-color:var(--color-ui-text-disabled)_transparent]";

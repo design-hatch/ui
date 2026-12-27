@@ -1,4 +1,46 @@
-export function Badge() {
-  // 空壳：徽标 Badge，还没写
-  return null;
+import { cx } from "@/components/ui/lib";
+
+const pill = "h-4 min-w-4 px-1.5";
+const LOOKS = {
+  count: cx(pill, "bg-ui-error-solid font-ui-number text-ui-error-on-solid"),
+  // 选中的行、侧边栏选中的一项里换白底。它本来就是灰的，窗口失去焦点时也不换回去
+  muted: cx(
+    pill,
+    "bg-ui-bg-sunken font-ui-number text-ui-text-secondary in-data-picked:bg-ui-bg-surface",
+  ),
+  text: cx(pill, "bg-ui-error-solid text-ui-error-on-solid"),
+  // 高对比度下底色会去掉，指定系统的颜色才看得见
+  dot: "size-2 bg-ui-error-solid forced-colors:bg-[Highlight]",
+};
+
+export type BadgeProps = { className?: string } & (
+  | { /** 只提醒有新内容 */ type: "dot" }
+  | {
+      /** count 是红底，表示没看的有几条，是 0 时不显示；muted 是灰底，只说明有多少 */
+      type?: "count" | "muted";
+      value: number;
+      /** 超过它就写成 99+ 这样，默认 99。要看清一共多少时传 Infinity */
+      max?: number;
+    }
+  | { /** 几个字的提醒，例如“新” */ type: "text"; value: string }
+);
+
+/** 徽标 Badge：旁边要有文字说明是什么的数量，读屏只会念这个数 */
+export function Badge(props: BadgeProps) {
+  const type = props.type ?? "count";
+  const value = "value" in props ? props.value : undefined;
+  const max = "max" in props ? (props.max ?? 99) : 99;
+  if (type === "count" && typeof value === "number" && value <= 0) return null;
+  return (
+    <span
+      className={cx(
+        "inline-flex shrink-0 items-center justify-center rounded-ui-full text-ui-2xs font-semibold whitespace-nowrap",
+        type !== "dot" && "forced-colors:border",
+        LOOKS[type],
+        props.className,
+      )}
+    >
+      {typeof value !== "number" ? value : value > max ? `${max}+` : value.toLocaleString("en-US")}
+    </span>
+  );
 }

@@ -1,4 +1,108 @@
-export function IconButton() {
-  // 空壳：图标按钮 IconButton，还没写
-  return null;
+"use client";
+
+import { Button as BaseButton } from "@base-ui/react/button";
+import type { ComponentProps } from "react";
+import { cx, focusOuter, type IconComponent, layer, layerHover } from "@/components/ui/lib";
+import { usePlatform } from "@/components/ui/platform";
+import { ariaShortcut, type Shortcut } from "@/components/ui/shortcut";
+import { Tooltip, type TooltipProps } from "@/components/ui/tooltip";
+
+export type IconButtonVariant = "ghost" | "subtle" | "elevated" | "primary";
+
+const soft = cx(layer, layerHover);
+const solid =
+  "bg-ui-brand-solid text-ui-brand-on-solid transition-colors duration-ui-fast hover:bg-ui-brand-solid-hover active:bg-ui-brand-solid-pressed";
+const picked = cx("bg-ui-brand-muted text-ui-brand-text", soft);
+
+const LOOKS: Record<IconButtonVariant, { box: string; selected: string }> = {
+  ghost: { box: cx("text-ui-text-secondary", soft), selected: picked },
+  subtle: { box: picked, selected: solid },
+  elevated: {
+    box: cx("bg-ui-bg-raised text-ui-text-primary shadow-ui-sm", soft),
+    selected: picked,
+  },
+  primary: { box: solid, selected: solid },
+};
+
+const SIZES = {
+  md: { box: "size-8 rounded-ui-md", icon: 16, dot: "top-1.5 right-1.5" },
+  sm: { box: "size-6 rounded-ui-md", icon: 16, dot: "top-0.5 right-0.5" },
+  lg: { box: "size-10 rounded-ui-lg", icon: 20, dot: "top-2 right-2" },
+} as const;
+
+export type IconButtonProps = Omit<
+  ComponentProps<typeof BaseButton>,
+  "className" | "style" | "children" | "aria-label"
+> & {
+  icon: IconComponent;
+  /** 名称：读屏念它，悬停时也用文字提示写出来 */
+  label: string;
+  /** 写在文字提示里的快捷键。只负责写出来，按键用 useShortcut 接 */
+  shortcut?: Shortcut;
+  /** 文字提示出现在哪一边；旁边已经写着名称时传 false */
+  tooltip?: TooltipProps["placement"] | false;
+  variant?: IconButtonVariant;
+  size?: keyof typeof SIZES;
+  /** 能切换的按钮传 true 或 false，例如“显示检查器”；不能切换的不传 */
+  selected?: boolean;
+  /** 右上角的圆点，表示有新内容 */
+  dot?: boolean;
+  /** 放在标题栏上的传：窗口失去焦点时变浅，照样能点 */
+  dim?: boolean;
+  className?: string;
+};
+
+/** 图标按钮 IconButton：只用于一看就懂的操作。表格行内用 sm，白底的 elevated 只放在窗口底色上 */
+export function IconButton({
+  icon: Icon,
+  label,
+  shortcut,
+  tooltip = "bottom",
+  variant = "ghost",
+  size = "md",
+  selected,
+  dot = false,
+  dim = false,
+  disabled,
+  className,
+  ...rest
+}: IconButtonProps) {
+  const look = LOOKS[variant];
+  const { box, icon, dot: dotPlace } = SIZES[size];
+  return (
+    <Tooltip
+      label={label}
+      shortcut={shortcut}
+      placement={tooltip || undefined}
+      disabled={tooltip === false}
+    >
+      <BaseButton
+        aria-keyshortcuts={ariaShortcut(shortcut, usePlatform())}
+        {...rest}
+        disabled={disabled}
+        aria-label={dot ? `${label}，有新内容` : label}
+        aria-pressed={selected}
+        className={cx(
+          "relative inline-flex shrink-0 cursor-default items-center justify-center select-none",
+          box,
+          focusOuter,
+          disabled
+            ? cx("text-ui-text-disabled", variant !== "ghost" && "bg-ui-bg-disabled")
+            : selected
+              ? look.selected
+              : look.box,
+          dim && "in-data-window-inactive:text-ui-text-disabled",
+          className,
+        )}
+      >
+        <Icon size={icon} />
+        {dot && (
+          <span
+            aria-hidden
+            className={cx("absolute size-2 rounded-ui-full bg-ui-error-solid", dotPlace)}
+          />
+        )}
+      </BaseButton>
+    </Tooltip>
+  );
 }

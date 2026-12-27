@@ -1,0 +1,119 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  ariaShortcut,
+  type KeyPress,
+  matchesShortcut,
+  readKeys,
+  sameShortcut,
+  shortcutKeys,
+  shortcutText,
+  writeShortcut,
+} from "../registry/desktop/ui/common/shortcut.ts";
+
+const press = (key: string, code: string, held: Partial<KeyPress> = {}): KeyPress => ({
+  key,
+  code,
+  metaKey: false,
+  ctrlKey: false,
+  altKey: false,
+  shiftKey: false,
+  ...held,
+});
+
+test("macOS 按 ⌃⌥⇧⌘ 的顺序写符号，Windows 写全键名", () => {
+  assert.equal(shortcutText("mod+shift+k", "mac"), "⇧⌘K");
+  assert.equal(shortcutText("shift+mod+k", "mac"), "⇧⌘K");
+  assert.equal(shortcutText("mod+ctrl+alt+shift+k", "mac"), "⌃⌥⇧⌘K");
+  assert.equal(shortcutText("mod+shift+k", "windows"), "Ctrl+Shift+K");
+  assert.equal(shortcutText("shift+alt+mod+k", "windows"), "Ctrl+Alt+Shift+K");
+  assert.deepEqual(shortcutKeys("mod+backspace", "mac"), ["⌘", "⌫"]);
+  assert.deepEqual(shortcutKeys("pageup", "mac"), ["Page Up"]);
+  assert.deepEqual(shortcutKeys("f2", "windows"), ["F2"]);
+});
+
+test("最后一个加号是键：放大写成 mod++", () => {
+  assert.deepEqual(shortcutKeys("mod++", "mac"), ["⌘", "+"]);
+  assert.deepEqual(shortcutKeys("mod++", "windows"), ["Ctrl", "+"]);
+  assert.deepEqual(shortcutKeys("+", "mac"), ["+"]);
+  const zoom = "mod++";
+  // 主键盘上要按着 ⇧，也认不按 ⇧ 的 ⌘=；小键盘的加号不用
+  assert.ok(matchesShortcut(press("+", "Equal", { metaKey: true, shiftKey: true }), zoom, "mac"));
+  assert.ok(matchesShortcut(press("=", "Equal", { metaKey: true }), zoom, "mac"));
+  assert.ok(matchesShortcut(press("+", "NumpadAdd", { ctrlKey: true }), zoom, "windows"));
+  assert.ok(!matchesShortcut(press("-", "Minus", { metaKey: true }), zoom, "mac"));
+});
+
+test("两边的键不一样时写成对象，没写的那边没有快捷键", () => {
+  const rename = { mac: "enter", windows: "f2" };
+  assert.equal(shortcutText(rename, "mac"), "⏎");
+  assert.equal(shortcutText(rename, "windows"), "F2");
+  assert.deepEqual(shortcutKeys({ mac: "mod+q" }, "windows"), []);
+  assert.equal(ariaShortcut({ mac: "mod+q" }, "windows"), undefined);
+  assert.ok(!matchesShortcut(press("q", "KeyQ", { ctrlKey: true }), { mac: "mod+q" }, "windows"));
+});
+
+test("mod 按平台认，多按或少按修饰键都不算", () => {
+  const save = "mod+s";
+  assert.ok(matchesShortcut(press("s", "KeyS", { metaKey: true }), save, "mac"));
+  assert.ok(!matchesShortcut(press("s", "KeyS", { ctrlKey: true }), save, "mac"));
+  assert.ok(matchesShortcut(press("s", "KeyS", { ctrlKey: true }), save, "windows"));
+  assert.ok(!matchesShortcut(press("S", "KeyS", { metaKey: true, shiftKey: true }), save, "mac"));
+  assert.ok(matchesShortcut(press("S", "KeyS", { metaKey: true }), save, "mac"), "开着大写锁定");
+});
+
+test("按着 ⌥、⇧ 或者开着中文输入法时按位置认", () => {
+  const open = "mod+alt+o";
+  assert.ok(matchesShortcut(press("ø", "KeyO", { metaKey: true, altKey: true }), open, "mac"));
+  assert.ok(
+    matchesShortcut(press("!", "Digit1", { metaKey: true, shiftKey: true }), "mod+shift+1", "mac"),
+  );
+  assert.ok(
+    matchesShortcut(press("Dead", "KeyE", { metaKey: true, altKey: true }), "mod+alt+e", "mac"),
+  );
+  assert.ok(matchesShortcut(press("，", "Comma", { metaKey: true }), "mod+,", "mac"));
+  // 键盘布局不是 QWERTY 时，写着什么字母就按什么字母
+  assert.ok(matchesShortcut(press("a", "KeyQ", { metaKey: true }), "mod+a", "mac"));
+});
+
+test("? 自己就要按着 ⇧，只按 / 不算", () => {
+  assert.ok(matchesShortcut(press("?", "Slash", { shiftKey: true }), "?", "mac"));
+  assert.ok(!matchesShortcut(press("/", "Slash"), "?", "mac"));
+  assert.ok(matchesShortcut(press("/", "Slash"), "/", "mac"));
+});
+
+test("Windows 上的 AltGr 是在打字，不是 Ctrl+Alt", () => {
+  const altGraph = press("e", "KeyE", {
+    ctrlKey: true,
+    altKey: true,
+    getModifierState: (key) => key === "AltGraph",
+  });
+  assert.ok(!matchesShortcut(altGraph, "mod+alt+e", "windows"));
+});
+
+test("录到的键存成固定的顺序，再显示、再匹配都对得上", () => {
+  const typed = press("K", "KeyK", { metaKey: true, shiftKey: true });
+  const keys = readKeys(typed, "mac");
+  assert.equal(writeShortcut(keys), "mod+shift+k");
+  assert.ok(matchesShortcut(typed, writeShortcut(keys), "mac"));
+  assert.equal(readKeys(press("Shift", "ShiftLeft", { shiftKey: true }), "mac").key, "");
+  assert.equal(readKeys(press("Process", "KeyK"), "mac").key, "");
+  assert.equal(
+    writeShortcut(readKeys(press("ArrowUp", "ArrowUp", { ctrlKey: true }), "windows")),
+    "mod+up",
+  );
+  assert.equal(writeShortcut(readKeys(press("+", "NumpadAdd", { metaKey: true }), "mac")), "mod++");
+});
+
+test("查冲突：写法不同、按键相同的算同一个", () => {
+  assert.ok(sameShortcut("shift+mod+k", "mod+shift+k", "mac"));
+  assert.ok(sameShortcut("ctrl+k", "mod+k", "windows"));
+  assert.ok(!sameShortcut("ctrl+k", "mod+k", "mac"));
+  assert.ok(!sameShortcut({ mac: "enter", windows: "f2" }, { mac: "f2" }, "windows"));
+});
+
+test("读屏用的写法", () => {
+  assert.equal(ariaShortcut("mod+shift+k", "mac"), "Shift+Meta+K");
+  assert.equal(ariaShortcut("mod++", "windows"), "Control+Plus");
+  assert.equal(ariaShortcut(undefined, "mac"), undefined);
+});
