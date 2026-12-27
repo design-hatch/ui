@@ -97,7 +97,11 @@ function TableLive({ all, dense = false }: { all: readonly InboxFile[]; dense?: 
   const [sort, setSort] = useState<TableSort>({ key: "time", direction: "desc" });
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(["notes"]));
   const [last, setLast] = useState("");
-  const rows = useMemo(() => tableSorted(all, sort), [all, sort]);
+  const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
+  const rows = useMemo(
+    () => tableSorted(all, sort).filter(({ id }) => !gone.has(id)),
+    [all, sort, gone],
+  );
   return (
     <div className="w-full">
       <ContextMenu menu={<TableMenu />}>
@@ -116,7 +120,11 @@ function TableLive({ all, dense = false }: { all: readonly InboxFile[]; dense?: 
             selected={selected}
             onSelectedChange={setSelected}
             onOpen={(key) => setLast(`打开了${all.find(({ id }) => id === key)?.name ?? ""}`)}
-            onDelete={(keys) => setLast(`要删除 ${keys.length} 个`)}
+            onDelete={(keys) => {
+              setGone(new Set([...gone, ...keys]));
+              setSelected(new Set());
+              setLast(`删除了 ${keys.length} 个`);
+            }}
             actions={tableActions}
           />
         </div>

@@ -3,8 +3,10 @@ import { BrandLogo } from "@/components/ui/brand-logo";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { cx } from "@/components/ui/lib";
-import { floatingShadow } from "@/components/ui/parts/floating";
 import { usePlatform } from "@/components/ui/platform";
+
+/** 和浮层一样，两层影子叠在一起 */
+const notificationShadow = "shadow-[var(--shadow-ui-lg),0_3px_10px_var(--ui-shadow-lg-color)]";
 
 type SystemNotificationProps = {
   title: string;
@@ -27,7 +29,7 @@ export function SystemNotification({
   actions = ["回复", "查看"],
 }: SystemNotificationProps) {
   const mac = usePlatform() === "mac";
-  const box = cx("flex max-w-full bg-ui-bg-raised text-ui-sm", floatingShadow);
+  const box = cx("flex max-w-full bg-ui-bg-raised text-ui-sm", notificationShadow);
   const content = <p className="line-clamp-2 text-ui-text-secondary">{body}</p>;
   if (mac)
     return (

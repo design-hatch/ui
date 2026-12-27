@@ -1,5 +1,3 @@
-// 表格的列有多宽、窗口变窄时藏哪几列。不依赖界面，测试直接加载这个文件
-
 export type ColumnSize = {
   key: string;
   /** 不写的是名称这一列，撑满剩下的地方 */
@@ -9,6 +7,8 @@ export type ColumnSize = {
   /** 次要的列，放不下时先藏 */
   minor?: boolean;
 };
+
+// 表格的列有多宽、窗口变窄时藏哪几列。不依赖界面，测试直接加载这个文件
 
 /** 一般的列最窄多少，名称这一列最窄多少 */
 export const MIN_WIDTH = 64;

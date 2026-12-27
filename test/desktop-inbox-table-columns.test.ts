@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { columnWidths, dragColumns, stretchOf } from "../registry/desktop/ui/parts/table-columns.ts";
+import {
+  columnWidths,
+  dragColumns,
+  stretchOf,
+} from "../registry/desktop/ui/parts/table-columns.ts";
 
 // 照设计稿的表格：名称撑满，负责人、大小是次要的
 const COLUMNS = [

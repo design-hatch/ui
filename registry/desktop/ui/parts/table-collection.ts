@@ -85,12 +85,15 @@ export function useCollection({
   items,
   shape,
   cover = 0,
+  root,
   scroller,
 }: CollectionProps & {
   items: readonly CollectionItem[];
   shape: Shape;
   /** 吸在顶上的表头有多高 */
   cover?: number;
+  /** 最外面一层，事件只在这里接一次 */
+  root: RefObject<HTMLElement | null>;
   scroller: RefObject<HTMLElement | null>;
 }) {
   const mac = usePlatform() === "mac";
@@ -161,10 +164,17 @@ export function useCollection({
   if (focusAt >= 0 && focusAt < from) drawn.unshift(focusAt);
   else if (focusAt >= to) drawn.push(focusAt);
 
-  const root = useRef<HTMLDivElement>(null);
   /** 键盘移过去的，画出来以后把焦点放上去 */
   const goal = useRef<string | null>(null);
+  /** 焦点在某一行上。那一行被删掉时不会有离开的事件，所以自己记着 */
+  const held = useRef(false);
   useLayoutEffect(() => {
+    if (held.current && document.activeElement === document.body) {
+      goal.current ??= focus;
+      // 一行都没有了，就停到表头上
+      if (focus === null)
+        root.current?.querySelector<HTMLElement>("[data-head][tabindex='0']")?.focus();
+    }
     if (goal.current === null) return;
     const row = root.current?.querySelector<HTMLElement>(
       `[data-key="${CSS.escape(goal.current)}"]`,
@@ -229,6 +239,17 @@ export function useCollection({
         waiting.current = key;
       else select(event, key);
     },
+    // 点空白处：取消选中，焦点留在行上。滚动条在 scroller 外面，点它不算
+    onMouseDown: (event) => {
+      const target = event.target as Element;
+      if (!scroller.current?.contains(target)) return;
+      if (target.closest("[data-key], [data-collection-off]")) return;
+      event.preventDefault();
+      if (event.button !== 0) return;
+      goal.current = focus;
+      setState({ order, now: { ...now } });
+      if (onSelectedChange) update(clear(now));
+    },
     onClick: (event) => {
       const key = rowOf(event)?.dataset["key"];
       if (key !== undefined && waiting.current === key) select(event, key);
@@ -244,7 +265,13 @@ export function useCollection({
       const key = (event.target as Element).closest<HTMLElement>("[data-key]")?.dataset["key"];
       if (key !== undefined) update(contextPress(now, key, order));
     },
+    onBlur: (event) => {
+      // 切到别的应用、这一行被删掉，都不算离开
+      if (event.relatedTarget || (document.hasFocus() && event.target.isConnected))
+        held.current = false;
+    },
     onFocus: (event) => {
+      held.current = "key" in (event.target as HTMLElement).dataset;
       const key = (event.target as HTMLElement).dataset["key"];
       if (key !== undefined && key !== now.focus && canSelect(order, key))
         setState({ order, now: { ...now, focus: key } });
@@ -300,8 +327,8 @@ export function useCollection({
   };
 
   return {
-    /** 接在外框上，事件只在这里接一次 */
-    root: { ref: root, ...handlers },
+    /** 接在最外面一层上 */
+    handlers,
     /** 接在每一行上 */
     item: (index: number) => {
       const { key = "", disabled = false } = items[index] ?? {};
