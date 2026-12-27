@@ -1,9 +1,10 @@
+type Platform = "mac" | "windows";
+
 // 快捷键的写法、显示、匹配、录入都在这里，不引用别的文件，Node 能直接测。
 // 写成 mod+shift+k：mod 在 macOS 是 ⌘，在 Windows 是 Ctrl。最后一段是键，mod++ 是放大。
 
 /** 两边的键不一样时写成对象，例如重命名 { mac: "enter", windows: "f2" }。没写的那边没有快捷键 */
 export type Shortcut = string | { mac?: string; windows?: string };
-type Platform = "mac" | "windows";
 
 type Keys = { mod: boolean; ctrl: boolean; alt: boolean; shift: boolean; key: string };
 

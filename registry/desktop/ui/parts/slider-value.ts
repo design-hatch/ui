@@ -1,5 +1,4 @@
-/** 范围：最小值和最大值 */
-export type SliderRange = readonly [number, number];
+export type SliderRange = readonly [from: number, to: number];
 
 /** 圆钮各在哪：不是数字的算最小值，超出的算最近的一头，写反的换过来。单值只有一个 */
 export function sliderSpots(value: number | SliderRange, min: number, max: number): number[] {

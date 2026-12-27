@@ -7,7 +7,7 @@ import {
   MessageInput,
   type MessageInputProps,
 } from "@/components/ui/message-input";
-import { sizeText } from "@/components/ui/parts/transfer-text";
+import { fileSize } from "../layouts/file-size";
 import { Row } from "../row";
 
 const INPUT_TOOLS = [
@@ -68,7 +68,7 @@ function InputTry() {
       ...added.map((file) => ({
         key: String(nextKey()),
         name: file.name,
-        size: sizeText(file.size),
+        size: fileSize(file.size),
         image: file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined,
       })),
     ]);

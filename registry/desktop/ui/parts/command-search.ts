@@ -1,6 +1,6 @@
-// 命令面板怎么找：名称、说明里有的，或者拼音对得上的
-
 type Searchable = { label: string; detail?: string; keywords?: string };
+
+// 命令面板怎么找：名称、说明里有的，或者拼音对得上的
 
 /** 全角半角、大小写不计较 */
 const plain = (text = "") => text.normalize("NFKC").toLowerCase();

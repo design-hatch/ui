@@ -1,6 +1,7 @@
+type Platform = "mac" | "windows";
+
 // 录入快捷键时哪些组合能用。不引用别的文件，Node 能直接测。写法和 shortcut.ts 存下来的一样。
 
-type Platform = "mac" | "windows";
 type Held = { mod: boolean; ctrl: boolean; alt: boolean };
 
 /** 系统先截走，或者按了会出事的组合，后面是系统拿它做什么 */
