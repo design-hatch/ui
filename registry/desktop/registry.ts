@@ -1,0 +1,122 @@
+import type { RegistryConfig } from "@ui/registry-builder/config";
+
+/** 桌面端（Windows / macOS）的清单配置，pnpm build 按它生成 r/desktop/ */
+export default {
+  namespace: "@ui-desktop",
+  peers: ["react", "react-dom"],
+  dependencies: {
+    // 焦点、键盘、浮层的行为
+    "@base-ui/react": "^1.10.0",
+    "lucide-react": "^1.96.0",
+    // 日历的月份和星期
+    "react-day-picker": "^10.0.3",
+  },
+  // 键是 ui/ 里的目录名，title 是设计稿组件库里的页面名，见 workspace 仓库的 platforms/desktop/README.md。展示应用也按它分页
+  groups: {
+    window: {
+      title: "窗口",
+      components: {
+        "window-frame": { title: "窗口框架 WindowFrame" },
+        "title-bar": { title: "标题栏 TitleBar" },
+        "window-controls": { title: "窗口控制按钮 WindowControls", officialColors: true },
+        toolbar: { title: "工具栏 Toolbar" },
+        "status-bar": { title: "状态栏 StatusBar" },
+        splitter: { title: "分栏拖拽条 Splitter" },
+        "scroll-bar": { title: "滚动条 ScrollBar" },
+        "menu-bar": { title: "菜单栏 MenuBar" },
+        "context-menu": { title: "右键菜单 ContextMenu" },
+        "dropdown-menu": { title: "下拉菜单 DropdownMenu" },
+        "tray-menu": { title: "托盘菜单 TrayMenu" },
+      },
+    },
+    basic: {
+      title: "基础",
+      components: {
+        button: { title: "按钮 Button" },
+        "icon-button": { title: "图标按钮 IconButton" },
+        "split-button": { title: "拆分按钮 SplitButton" },
+        "segmented-control": { title: "分段按钮 SegmentedControl" },
+        kbd: { title: "按键提示 Kbd" },
+        link: { title: "链接 Link" },
+        divider: { title: "分割线 Divider" },
+        "brand-logo": { title: "品牌标志 BrandLogo" },
+        "payment-logo": { title: "支付方式标志 PaymentLogo", officialColors: true },
+      },
+    },
+    form: {
+      title: "表单",
+      components: {
+        "text-field": { title: "文本框 TextField" },
+        "search-field": { title: "搜索框 SearchField" },
+        "text-area": { title: "多行文本 TextArea" },
+        "password-field": { title: "密码框 PasswordField" },
+        "number-field": { title: "数字框 NumberField" },
+        "hotkey-field": { title: "快捷键录入 HotkeyField" },
+        checkbox: { title: "复选 Checkbox" },
+        radio: { title: "单选 Radio" },
+        switch: { title: "开关 Switch" },
+        slider: { title: "滑块 Slider" },
+        "select-field": { title: "选择框 SelectField" },
+        "option-panel": { title: "选项面板 OptionPanel" },
+        "combo-box": { title: "组合框 ComboBox" },
+        "date-field": { title: "日期框 DateField" },
+        calendar: { title: "日历 Calendar" },
+        "color-field": { title: "颜色框 ColorField" },
+        "color-panel": { title: "色板 ColorPanel" },
+      },
+    },
+    navigation: {
+      title: "导航",
+      components: {
+        sidebar: { title: "侧边栏 Sidebar" },
+        tabs: { title: "标签页 Tabs" },
+        "document-tabs": { title: "文档标签 DocumentTabs" },
+        breadcrumb: { title: "面包屑 Breadcrumb" },
+        "command-palette": { title: "命令面板 CommandPalette" },
+      },
+    },
+    display: {
+      title: "展示",
+      components: {
+        "list-item": { title: "列表项 ListItem" },
+        tree: { title: "树 Tree" },
+        table: { title: "表格 Table、表格行 TableRow" },
+        card: { title: "卡片 Card" },
+        "setting-row": { title: "设置项 SettingRow、设置组 SettingGroup" },
+        accordion: { title: "折叠面板 Accordion" },
+        "property-panel": { title: "属性面板 PropertyPanel" },
+        avatar: { title: "头像 Avatar" },
+        "avatar-group": { title: "头像组 AvatarGroup" },
+        tag: { title: "标签 Tag" },
+        badge: { title: "徽标 Badge" },
+        "drop-zone": { title: "拖放区 DropZone" },
+        "file-item": { title: "文件项 FileItem" },
+        "transfer-panel": { title: "传输面板 TransferPanel" },
+        "message-bubble": { title: "消息气泡 MessageBubble" },
+        "message-input": { title: "消息输入栏 MessageInput" },
+      },
+    },
+    feedback: {
+      title: "反馈",
+      components: {
+        toast: { title: "轻提示 Toast" },
+        banner: { title: "横幅 Banner" },
+        dialog: { title: "对话框 Dialog" },
+        popover: { title: "浮层 Popover" },
+        tooltip: { title: "文字提示 Tooltip" },
+        "progress-bar": { title: "进度条 ProgressBar" },
+        "progress-ring": { title: "环形进度 ProgressRing" },
+        spinner: { title: "加载图标 Spinner" },
+        loading: { title: "加载 Loading" },
+        skeleton: { title: "骨架屏 Skeleton" },
+        "status-icon": { title: "状态图标 StatusIcon" },
+        "empty-state": { title: "空状态 EmptyState" },
+      },
+    },
+  },
+  theme: {
+    platform: "web",
+    target: "src/ui-theme.css",
+    docs: '在全局 CSS 里，写在 @import "tailwindcss" 之后：@import "./ui-theme.css";',
+  },
+} as const satisfies RegistryConfig;
