@@ -1,4 +1,166 @@
-export function SelectField() {
-  // 空壳：选择框 SelectField，还没写
-  return null;
+"use client";
+
+import { Select } from "@base-ui/react/select";
+import { ChevronsUpDown } from "lucide-react";
+import { Fragment, type Ref, useImperativeHandle, useRef, useState } from "react";
+import { cx, type IconComponent } from "@/components/ui/lib";
+import {
+  flatOptions,
+  isOptionGroup,
+  type Option,
+  OptionDivider,
+  OptionEmpty,
+  type OptionEntry,
+  OptionItem,
+  optionList,
+  OptionPanel,
+  OptionTitle,
+} from "@/components/ui/option-panel";
+import { Field, type FieldTexts } from "@/components/ui/parts/field";
+import { fieldBox, fieldIcon } from "@/components/ui/parts/field-box";
+import { floatingLayer } from "@/components/ui/parts/floating";
+import { useFieldValue } from "@/components/ui/parts/use-field-value";
+import { useCloseOnBlur, usePopupContainer } from "@/components/ui/platform";
+
+export type SelectFieldProps<Value extends string> = FieldTexts & {
+  /** 选项，要分组就写成 { label, options } */
+  options: readonly OptionEntry<Value>[];
+  /** 没有选时是 null */
+  value?: Value | null;
+  defaultValue?: Value | null;
+  onValueChange?: (value: Value) => void;
+  /** 选中的值不在选项里时显示的字，例如已经卸载的字体。不写就当成没有选，也不提交 */
+  missingLabel?: string;
+  /** 没有选时显示。选了几个对象、值又不一样时写“多个值” */
+  placeholder?: string;
+  /** 框里最前面的图标。不写就用选中那一项的 */
+  icon?: IconComponent;
+  disabled?: boolean;
+  name?: string;
+  /** 能用它把焦点移进来 */
+  ref?: Ref<HTMLButtonElement>;
+};
+
+/**
+ * 选择框 SelectField：选项超过 5 个或位置紧张时用，超过 10 个改用组合框。
+ * 停在上面直接打字就跳到对应的一项，中文按 keywords 里的拼音。可以受控，也可以只写 name 放进 <form>
+ */
+export function SelectField<Value extends string>({
+  label,
+  labelHidden,
+  description,
+  error,
+  required,
+  on,
+  options,
+  value,
+  defaultValue = null,
+  onValueChange,
+  missingLabel,
+  placeholder = "请选择",
+  icon,
+  disabled,
+  name,
+  className,
+  ref,
+}: SelectFieldProps<Value>) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  useImperativeHandle(ref, () => trigger.current as HTMLButtonElement, []);
+  const [open, setOpen] = useState(false);
+  useCloseOnBlur(open, () => setOpen(false));
+  const [chosen, setChosen] = useFieldValue<Value | null>(value, defaultValue, trigger);
+  const all = flatOptions(options);
+  const selected = all.find((option) => option.value === chosen);
+  // 选项换掉以后，原来选的可能不在里面了
+  const text = selected?.label ?? (chosen === null ? undefined : missingLabel);
+  const Icon = icon ?? selected?.icon;
+
+  return (
+    <Field
+      label={label}
+      labelHidden={labelHidden}
+      description={description}
+      error={error}
+      required={required}
+      disabled={disabled}
+      className={className}
+    >
+      <Select.Root<Value>
+        items={all}
+        value={text === undefined ? null : chosen}
+        onValueChange={(next) => {
+          if (next === null || next === chosen) return;
+          setChosen(next);
+          onValueChange?.(next);
+        }}
+        open={open}
+        onOpenChange={(next) => setOpen(next)}
+        modal={false}
+        required={required}
+        disabled={disabled}
+        name={name}
+      >
+        <Select.Trigger
+          ref={trigger}
+          className={cx(
+            "flex min-h-8 w-full cursor-default items-center gap-2 rounded-ui-md pr-2 pl-3 text-left text-ui-sm select-none",
+            fieldBox({
+              on,
+              error: Boolean(error),
+              disabled,
+              empty: text === undefined,
+              focus: "trigger",
+            }),
+          )}
+        >
+          {Icon && <Icon size={16} className={cx("shrink-0", fieldIcon(disabled))} />}
+          <span className="min-w-0 flex-1 truncate">{text ?? placeholder}</span>
+          <ChevronsUpDown size={16} className={cx("shrink-0", fieldIcon(disabled))} />
+        </Select.Trigger>
+        <Select.Portal container={usePopupContainer()}>
+          <Select.Positioner
+            alignItemWithTrigger={false}
+            align="start"
+            sideOffset={4}
+            collisionPadding={8}
+            className={floatingLayer}
+          >
+            <Select.Popup render={<OptionPanel className="max-w-80 min-w-(--anchor-width)" />}>
+              {all.length === 0 && <OptionEmpty>没有可以选的</OptionEmpty>}
+              <Select.List className={optionList}>
+                {options.map((entry, index) =>
+                  isOptionGroup(entry) ? (
+                    <Fragment key={`group ${entry.label}`}>
+                      {index > 0 && <Select.Separator render={<OptionDivider />} />}
+                      <Select.Group>
+                        <Select.GroupLabel render={<OptionTitle />}>
+                          {entry.label}
+                        </Select.GroupLabel>
+                        {entry.options.map(row)}
+                      </Select.Group>
+                    </Fragment>
+                  ) : (
+                    row(entry)
+                  ),
+                )}
+              </Select.List>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </Field>
+  );
 }
+
+const row = ({ value, label, icon, detail, keywords, disabled }: Option) => (
+  <Select.Item
+    key={value}
+    value={value}
+    // 打字时按它跳
+    label={keywords?.trim().split(/\s+/)[0] || label}
+    disabled={disabled}
+    render={<OptionItem icon={icon} detail={detail} />}
+  >
+    {label}
+  </Select.Item>
+);
