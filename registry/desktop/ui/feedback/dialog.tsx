@@ -31,7 +31,7 @@ export {
   type DialogVersion,
 } from "@/components/ui/parts/dialog-blocks";
 
-/** 没成功时返回原因，写在按钮上面；原因自己另外写了的，返回 false。两种都留着对话框让人再试 */
+/** 没成功时返回原因，写在按钮上面；写在出错那一格下面的，返回 false，焦点停到第一个出错的格子。两种都留着对话框让人再试 */
 export type DialogResult = void | boolean | string;
 
 export type DialogAction = {
@@ -133,6 +133,11 @@ export function Dialog(props: DialogProps) {
     setBusy(null);
     if (typeof result === "string") setReason(result);
     else if (result !== false) current.props.onOpenChange(false);
+    // 等页面把出错的格子标出来。这时又打开了别的对话框的，不把焦点抢回来
+    else
+      setTimeout(() => {
+        if (popup.current?.contains(document.activeElement)) firstInvalid(popup.current)?.focus();
+      });
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -222,20 +227,35 @@ const firstWrong = (form: HTMLFormElement | null) =>
     ({ willValidate, validity }) => willValidate && validity.customError,
   );
 
-/** 里面的放不下、要滚动才看得完 */
-function useOverflow(box: RefObject<HTMLElement | null>) {
-  const [over, setOver] = useState(false);
+/** 页面标成出错的第一格 */
+const firstInvalid = (popup: HTMLElement) =>
+  [...popup.querySelectorAll<HTMLElement>("[aria-invalid=true]")].find(
+    (element) => element.tabIndex >= 0 && !element.matches(":disabled") && isVisible(element),
+  );
+
+/** 里面的放不下、要滚动才看得完时，上面、下面还有没有 */
+function useMore(box: RefObject<HTMLElement | null>) {
+  const [more, setMore] = useState({ above: false, below: false });
   useLayoutEffect(() => {
     const element = box.current;
     if (!element) return;
-    const look = () => setOver(element.scrollHeight > element.clientHeight + 1);
+    const look = () => {
+      const { scrollTop, scrollHeight, clientHeight } = element;
+      const above = scrollTop >= 1;
+      const below = scrollHeight - clientHeight - scrollTop > 1;
+      setMore((now) => (now.above === above && now.below === below ? now : { above, below }));
+    };
     look();
+    element.addEventListener("scroll", look, { passive: true });
     const observer = new ResizeObserver(look);
     // 内容变多时，自己可能早就到头了，不再变高
     for (const one of [element, ...element.children]) observer.observe(one);
-    return () => observer.disconnect();
+    return () => {
+      element.removeEventListener("scroll", look);
+      observer.disconnect();
+    };
   });
-  return over;
+  return more;
 }
 
 function firstFocus(popup: HTMLElement | null, danger: boolean) {
@@ -253,6 +273,8 @@ function firstFocus(popup: HTMLElement | null, danger: boolean) {
     popup
   );
 }
+
+const edge = "pointer-events-none absolute inset-x-0 border-t border-ui-border-default";
 
 type ContentProps = DialogProps & {
   form: RefObject<HTMLFormElement | null>;
@@ -280,7 +302,7 @@ const Content = memo(
     const mac = usePlatform() === "mac";
     const hasChildren = Children.toArray(children).length > 0;
     const scroller = useRef<HTMLDivElement>(null);
-    const long = useOverflow(scroller);
+    const { above, below } = useMore(scroller);
     const button = (which: Which, action: DialogAction) => ({
       "data-action": which,
       disabled: action.disabled || (busy !== null && busy !== which),
@@ -307,26 +329,31 @@ const Content = memo(
           </BaseDialog.Title>
         </div>
         {(description || hasChildren) && (
-          // 上下各多留 4，里面控件的焦点描边才不会被裁掉
-          <div
-            ref={scroller}
-            // 放不下时要能停进来，用方向键、PageDown 往下看。里面没有别的能停的也看得完
-            {...(long && { tabIndex: 0, role: "group", "aria-label": "对话框内容" })}
-            className={cx(
-              focusInner,
-              "relative -mb-1 min-h-0 overflow-y-auto overscroll-contain px-6 py-1",
-              thinScroll,
-            )}
-          >
-            {description && (
-              <BaseDialog.Description
-                render={<div />}
-                className={cx("text-ui-sm wrap-anywhere text-ui-text-secondary", tone && "pl-9")}
-              >
-                {description}
-              </BaseDialog.Description>
-            )}
-            {hasChildren && <div className={description ? "pt-5" : "pt-4"}>{children}</div>}
+          <div className="relative mt-1 -mb-1 flex min-h-0 flex-col">
+            <div
+              ref={scroller}
+              // 放不下时要能停进来，用方向键、PageDown 往下看。里面没有别的能停的也看得完
+              {...((above || below) && { tabIndex: 0, role: "group", "aria-label": "对话框内容" })}
+              className={cx(
+                focusInner,
+                // 下面多留 4，最后一个控件的焦点描边才不会被裁掉；Tab 走到的那一格，标题和报错也滚出来
+                "relative min-h-0 scroll-py-8 overflow-y-auto overscroll-contain px-6 pb-1",
+                thinScroll,
+              )}
+            >
+              {description && (
+                <BaseDialog.Description
+                  render={<div />}
+                  className={cx("text-ui-sm wrap-anywhere text-ui-text-secondary", tone && "pl-9")}
+                >
+                  {description}
+                </BaseDialog.Description>
+              )}
+              {hasChildren && <div className={description ? "pt-5" : "pt-4"}>{children}</div>}
+            </div>
+            {/* 触控板上滚动条平时不出现，靠线看出还有没看到的 */}
+            {above && <div className={cx(edge, "top-0")} />}
+            {below && <div className={cx(edge, "bottom-0")} />}
           </div>
         )}
         {reason && (
@@ -381,7 +408,7 @@ export type ConfirmOptions = Pick<
 };
 
 type Request = { options: ConfirmOptions; resolve: (agreed: boolean) => void };
-const { send, useHost } = createHosts<(request: Request) => void>();
+const { send, useHost } = createHosts<(request: Request) => void>("ConfirmHost");
 
 /**
  * 先问一句再做，在任何地方调用：if (await confirm({ title: "清空回收站？", danger: true, primary: { label: "清空" } })) …

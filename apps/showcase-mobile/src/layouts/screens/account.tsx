@@ -152,7 +152,7 @@ function Login(
   );
 }
 
-/** 系统按钮上下各空出这么多没画满，见 demos/social-login-button.tsx */
+/** 系统按钮上下各空出这么多没画满，见 demos/basic/social-login-button.tsx */
 const APPLE_INSET = 4 / 3;
 
 /** Apple 登录用系统提供的按钮，标志和文字都由系统画。这里只看样子，点了不会登录 */

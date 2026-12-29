@@ -85,7 +85,7 @@ export const BRANDS = {
 
 export type BrandName = keyof typeof BRANDS;
 
-/** 换成这套品牌色要覆盖哪些变量，和项目换肤时写的一样，见 README.md 的“装进项目” */
+/** 换成这套品牌色要覆盖哪些变量，和项目换肤时写的一样，见 docs/theming.md */
 export function brandVariables({ palette, bright }: Brand): Record<`--${string}`, string> {
   if (!palette) return {};
   return {

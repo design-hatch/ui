@@ -24,11 +24,21 @@ export function FileLabel({
   const { head, tail } = labelParts(splitName(name, folder), folder);
   return (
     <span
-      className={cx("flex min-w-0 overflow-hidden", className)}
+      className={cx("relative flex min-w-0 overflow-hidden", className)}
       onPointerEnter={showWhole(name)}
     >
-      <span className="truncate whitespace-pre">{head}</span>
-      {tail && <span className="shrink-0 whitespace-pre">{tail}</span>}
+      <span aria-hidden={tail ? true : undefined} className="truncate whitespace-pre">
+        {head}
+      </span>
+      {tail && (
+        <>
+          <span aria-hidden="true" className="shrink-0 whitespace-pre">
+            {tail}
+          </span>
+          {/* 分成两段的，读屏会在中间多念一个空格，所以给它整个的名称 */}
+          <span className="sr-only">{name}</span>
+        </>
+      )}
     </span>
   );
 }

@@ -78,9 +78,18 @@ export function motionMismatches(
   });
 }
 
-/** 对外的组件在展示应用里要有同名的示例；demos 是展示应用里已有的示例名 */
-export function missingDemos(config: RegistryConfig, demos: readonly string[]): string[] {
-  return Object.keys(allComponents(config)).filter((name) => !demos.includes(name));
+/**
+ * 对外的组件在展示应用里都要有示例，分类目录和文件名跟组件的一样；组件删掉了，示例也要删。
+ * files 是示例目录里的文件，例如 basic/button.tsx
+ */
+export function demoMismatches(config: RegistryConfig, files: readonly string[]): string[] {
+  const expected = Object.entries(config.groups).flatMap(([group, { components }]) =>
+    Object.keys(components).map((name) => `${group}/${name}.tsx`),
+  );
+  return [
+    ...expected.filter((file) => !files.includes(file)).map((file) => `缺 ${file}`),
+    ...files.filter((file) => !expected.includes(file)).map((file) => `多出 ${file}`),
+  ];
 }
 
 /** 展示应用不能引用只给组件内部用的部件；files 是展示应用的源码，键是路径 */

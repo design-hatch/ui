@@ -12,15 +12,18 @@ export const CATEGORIES = Object.entries(registry.groups).map(([key, { title, co
 export const findCategory = (key: string) => CATEGORIES.find((category) => category.key === key);
 
 export const findComponent = (name: string) =>
-  CATEGORIES.flatMap(({ components }) => components).find((component) => component.name === name);
+  CATEGORIES.flatMap(({ key, components }) =>
+    components.map((component) => ({ ...component, group: key })),
+  ).find((component) => component.name === name);
 
-/** demos/ 里的示例，每个文件只导出一个组件，文件和组件同名。新增示例不用改这里 */
-const files = import.meta.glob<Record<string, ComponentType>>("./demos/*.tsx");
+/** demos/ 里的示例，分类目录和组件的一样，每个文件只导出一个组件，文件和组件同名。新增示例不用改这里 */
+const files = import.meta.glob<Record<string, ComponentType>>("./demos/*/*.tsx");
 
 /** 打开那一页时才去取：哪个写坏了只有它自己打不开，别的照样能看 */
 async function loadDemo(name: string) {
   try {
-    const [Demo] = Object.values((await files[`./demos/${name}.tsx`]?.()) ?? {});
+    const file = files[`./demos/${findComponent(name)?.group}/${name}.tsx`];
+    const [Demo] = Object.values((await file?.()) ?? {});
     return { name, Demo };
   } catch (error) {
     return { name, problem: String(error) };
