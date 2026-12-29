@@ -51,7 +51,11 @@ export function ScrollArea({
         role={focusable && label ? "region" : undefined}
         aria-label={focusable ? label : undefined}
         style={{ overflow: OVERFLOW[direction] }}
-        className={cx("relative min-h-0 flex-1 overscroll-contain rounded-[inherit]", focusInner)}
+        className={cx(
+          // 滚到头了不带着外面一起滚。自己没有东西可滚的不拦，外面的页面才滚得动
+          "relative min-h-0 flex-1 rounded-[inherit] data-has-overflow-x:overscroll-x-contain data-has-overflow-y:overscroll-y-contain",
+          focusInner,
+        )}
       >
         <Base.Content style={direction === "vertical" ? { minWidth: 0 } : undefined}>
           {children}
