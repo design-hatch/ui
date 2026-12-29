@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { foldByCount, foldByWidth } from "../registry/desktop/ui/parts/crumb-fold.ts";
+import { foldByCount, foldByWidth, leastWidth } from "../registry/desktop/ui/parts/crumb-fold.ts";
 
 const box = { step: 16, more: 28, folded: false };
 
@@ -28,4 +28,11 @@ test("第一级和当前的一级总是留着", () => {
   assert.equal(foldByWidth([100, 100], { ...box, room: 0 }), 0);
   assert.equal(foldByWidth([100], { ...box, room: 0 }), 0);
   assert.equal(foldByWidth([], { ...box, room: 0 }), 0);
+});
+
+test("最窄剩第一级、省略号和当前的一级", () => {
+  assert.equal(leastWidth([56, 36, 36, 56], box), 56 + 16 + 28 + 16 + 56);
+  assert.equal(leastWidth([56, 56], box), 56 + 16 + 56);
+  assert.equal(leastWidth([36], box), 36);
+  assert.equal(leastWidth([], box), 0);
 });

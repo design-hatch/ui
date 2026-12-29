@@ -329,8 +329,14 @@ function createWindow() {
 ipcMain.handle("full-screen", (event) =>
   BrowserWindow.fromWebContents(event.sender)?.isFullScreen(),
 );
-ipcMain.on("move-controls", (event, at: { x: number; y: number }) => {
-  if (mac) BrowserWindow.fromWebContents(event.sender)?.setWindowButtonPosition(at);
+ipcMain.on("move-controls", (event, { x, y }: { x: number; y: number }) => {
+  if (!mac) return;
+  // 圆钮不跟着页面放大，一直是 14 高，对准放大以后那一行的中间
+  const zoom = event.sender.getZoomFactor();
+  BrowserWindow.fromWebContents(event.sender)?.setWindowButtonPosition({
+    x: Math.round(x * zoom),
+    y: Math.round((y + 7) * zoom - 7),
+  });
 });
 
 void app.whenReady().then(() => {

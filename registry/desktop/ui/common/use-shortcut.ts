@@ -9,9 +9,12 @@ import {
   type Shortcut,
 } from "@/components/ui/shortcut";
 
-/** 复选、滑块这些也是 <input>，但写不了字 */
+/** 复选、滑块这些也是 <input>，但写不了字。Monaco 这类编辑器接输入的是写了 role 的 <div> */
 const TEXT =
-  "textarea, [contenteditable]:not([contenteditable=false]), input:not([type=range], [type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=color], [type=file], [type=image])";
+  "textarea, [role=textbox], [contenteditable]:not([contenteditable=false]), input:not([type=range], [type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=color], [type=file], [type=image])";
+/** 用回车、空格按的，和下拉里的选项 */
+const PRESSED =
+  "button, a[href], summary, input, [role=button], [role=link], [role=tab], [role^=menuitem], [role=checkbox], [role=radio], [role=switch], [data-floating] [role=option]";
 /** 开着的对话框、命令面板，见 parts/floating.ts 的 modalMark */
 const MODAL = "[data-modal][data-open]";
 
@@ -19,7 +22,8 @@ const MODAL = "[data-modal][data-open]";
 function holderOf(target: Element): KeyHolder | undefined {
   if (target.closest(TEXT)) return "text";
   if (target.closest("select, [role=combobox]")) return "select";
-  return target.closest("input[type=range], [role=slider]") ? "slider" : undefined;
+  if (target.closest("input[type=range], [role=slider]")) return "slider";
+  return target.closest(PRESSED) ? "button" : undefined;
 }
 
 export type ShortcutOptions = {
@@ -90,7 +94,9 @@ export function useShortcuts(
       // 一页里放了几个窗口：归焦点所在的那一个
       const there = target.closest("[data-window]");
       if (container && there && there !== container.current) return;
-      const holder = holderOf(target);
+      // Shadow DOM 里的，event.target 是外面那一层
+      const [inner] = event.composedPath();
+      const holder = holderOf(inner instanceof Element ? inner : target);
       const hit = latest.current.find(
         ({ shortcut, disabled, idle }) =>
           !disabled &&

@@ -69,11 +69,13 @@ export function useKeepInView(
     observer.observe(box);
     for (const child of box.children) observer.observe(child);
     const stop = () => observer.disconnect();
+    // 自己画的滚动条在滚动的那一层旁边，拖它、点它的轨道也算
+    const area = box.parentElement ?? box;
     const gestures = ["wheel", "touchmove", "pointerdown", "keydown"] as const;
-    for (const name of gestures) box.addEventListener(name, stop, { passive: true });
+    for (const name of gestures) area.addEventListener(name, stop, { passive: true });
     return () => {
       observer.disconnect();
-      for (const name of gestures) box.removeEventListener(name, stop);
+      for (const name of gestures) area.removeEventListener(name, stop);
     };
   }, [scroller, current]);
 }

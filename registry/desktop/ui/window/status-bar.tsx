@@ -2,7 +2,14 @@
 
 import { type ComponentProps, type ReactNode, useImperativeHandle, useRef } from "react";
 import { useFocusReturn } from "@/components/ui/focus-return";
-import { cx, focusInner, type IconComponent, layer, layerHover } from "@/components/ui/lib";
+import {
+  cx,
+  focusInner,
+  type IconComponent,
+  layer,
+  layerHover,
+  lockedText,
+} from "@/components/ui/lib";
 import { ProgressTrack } from "@/components/ui/parts/progress-track";
 
 export type StatusBarProps = {
@@ -39,7 +46,10 @@ export type StatusBarItemProps = ComponentProps<"button"> & {
    * 内容变了让读屏念出来，例如同步状态。这一项要一直在，只换里面的字；数量这类常变的不用传
    */
   live?: boolean;
-  /** 传了才是按钮，悬停有底色，例如“同步失败，点按重试”。也可以直接当 DropdownMenu 的 trigger */
+  /**
+   * 传了才是按钮，悬停有底色，例如“同步失败，点按重试”。也可以直接当 DropdownMenu 的 trigger。
+   * 只有文字的要补充说明时写 title，不包 Tooltip：它会传 onClick 进来，看着就像能点
+   */
   onClick?: ComponentProps<"button">["onClick"];
 };
 
@@ -68,7 +78,9 @@ export function StatusBarItem({
       {content}
     </ItemButton>
   ) : (
-    <div className={look}>{content}</div>
+    <div {...(rest as ComponentProps<"div">)} className={look}>
+      {content}
+    </div>
   );
   // 外面这一层一直在，里面从文字换成按钮时读屏才念得到
   return live ? (
@@ -94,7 +106,14 @@ function ItemButton({ className, onFocus, ref, ...rest }: ComponentProps<"button
         onFocus?.(event);
         leave.onFocus(event);
       }}
-      className={cx(className, "cursor-default select-none", layer, layerHover, focusInner)}
+      className={cx(
+        className,
+        "cursor-default select-none disabled:pointer-events-none disabled:text-ui-text-disabled",
+        layer,
+        layerHover,
+        focusInner,
+        lockedText,
+      )}
     />
   );
 }

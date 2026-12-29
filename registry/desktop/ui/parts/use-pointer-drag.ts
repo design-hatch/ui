@@ -148,7 +148,10 @@ export function usePointerDrag<Item>(handlers: PointerDrag<Item>) {
     listen("contextmenu", (menu) => !mouse && menu.preventDefault());
     // 切到别的应用了，松手也收不到
     listen("blur", lost);
-    if (instant) begin();
+    if (!instant) return;
+    // 光标经过嵌着的网页时，移动和松手也收得到
+    event.currentTarget.setPointerCapture(pointerId);
+    begin();
   };
 
   return {

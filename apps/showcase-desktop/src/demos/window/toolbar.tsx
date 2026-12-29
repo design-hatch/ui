@@ -32,6 +32,7 @@ import { Splitter } from "@/components/ui/splitter";
 import {
   EditorToolbar,
   SelectionToolbar,
+  type ToolAnchor,
   Toolbar,
   type ToolbarTool,
 } from "@/components/ui/toolbar";
@@ -85,7 +86,7 @@ function ToolbarBrowse({ title = "全部项目" }: { title?: string }) {
   const [view, setView] = useState("list");
   const [sort, setSort] = useState<(typeof TOOLBAR_SORTS)[number]["value"]>("date");
   const [inspector, setInspector] = useState(false);
-  const [filterAt, setFilterAt] = useState<HTMLElement | null>(null);
+  const [filterAt, setFilterAt] = useState<ToolAnchor | null>(null);
   const [shared, setShared] = useState(false);
   return (
     <>
