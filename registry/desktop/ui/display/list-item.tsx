@@ -316,7 +316,11 @@ function PickList<Item extends CollectionItem>({
           {collection.band && <SelectionBand rect={collection.band} />}
         </div>
       </ScrollArea>
-      {items.length === 0 && <div className="flex flex-1 items-center justify-center">{empty}</div>}
+      {items.length === 0 && (
+        <div data-collection-blank="" className="flex flex-1 items-center justify-center">
+          {empty}
+        </div>
+      )}
     </div>
   );
 }

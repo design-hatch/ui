@@ -697,7 +697,9 @@ export function useCollection({
     }
     const box = body.current;
     if (!box || (control && root.current.contains(control))) return null;
-    return target.contains(box) || box.contains(target) ? "blank" : null;
+    // 空状态盖在上面，点它就是点空白处
+    const empty = target.closest("[data-collection-blank]");
+    return empty || target.contains(box) || box.contains(target) ? "blank" : null;
   };
   const keyAt = (event: Spot) => {
     const spot = locate(event);
