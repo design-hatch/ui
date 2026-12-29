@@ -61,14 +61,11 @@ export function RateServiceSheet({
     >
       <View pointerEvents={loading ? "none" : "auto"} className="px-4 pb-4 pt-2">
         <View className="items-center gap-1">
-          {/* 评分自己靠左，要居中得在外面包一层 */}
-          <View className="items-center">
-            <Rating
-              label="给这次服务打分"
-              value={score}
-              onValueChange={(next) => change({ score: next })}
-            />
-          </View>
+          <Rating
+            label="给这次服务打分"
+            value={score}
+            onValueChange={(next) => change({ score: next })}
+          />
           <Text className="text-ui-md text-ui-text-secondary">
             {SCORES[score - 1] ?? "点星星打分"}
           </Text>

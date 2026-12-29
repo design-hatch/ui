@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type ComponentRef, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AccessibilityInfo, View } from "react-native";
 import Animated, {
   cancelAnimation,
@@ -63,7 +63,14 @@ export function ScanFrame({
   const mark = useColor(state === "detected" ? "success-solid" : "text-on-media");
 
   // 上面留两份空，下面留三份
+  const ref = useRef<ComponentRef<typeof View>>(null);
   const [area, setArea] = useState<Size>();
+  // 显示出来之前就量好，不然会先看到一下没压暗的画面
+  useLayoutEffect(() => {
+    ref.current?.measure((_x, _y, width, height) => {
+      if (width > 0) setArea({ width, height });
+    });
+  }, []);
   const frame = area && {
     left: Math.round((area.width - FRAME) / 2),
     top: Math.round((area.height - FRAME) * 0.4),
@@ -84,6 +91,7 @@ export function ScanFrame({
   return (
     // 点按留给下面的相机，例如点一下对焦
     <View
+      ref={ref}
       pointerEvents="none"
       testID={testID}
       onLayout={(event) => setArea(event.nativeEvent.layout)}

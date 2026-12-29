@@ -51,7 +51,7 @@ export function Rating({ value, onValueChange, label, className, testID }: Ratin
         if (next >= 1 && next <= 5) onValueChange?.(next);
       }}
       testID={testID}
-      className={cx("flex-row self-start", className)}
+      className={cx("flex-row", className)}
     >
       {STARS.map((star) => (
         <Pressable

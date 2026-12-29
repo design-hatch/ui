@@ -101,6 +101,8 @@ function Panel({
         style={[{ width: "100%", maxWidth: WIDEST, maxHeight: screen * 0.9, flexShrink: 1 }, slide]}
         testID={testID}
       >
+        {/* 往下多铺一截：iOS 27 的键盘上面两个角是圆的，不铺的话角上会露出后面的遮罩 */}
+        <View pointerEvents="none" className="absolute inset-x-0 top-full h-10 bg-ui-bg-raised" />
         <View className="shrink overflow-hidden rounded-t-ui-3xl bg-ui-bg-raised" style={sides}>
           {children(pan)}
           <View style={{ height: insets.bottom }} />
