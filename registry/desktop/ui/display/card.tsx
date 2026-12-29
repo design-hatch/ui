@@ -106,12 +106,7 @@ function CardFace({
     actions && (
       <span
         data-collection-off={stop === undefined ? undefined : ""}
-        className={cx(
-          stop === undefined
-            ? onHover
-            : cx("z-1 flex pointer-coarse:visible pointer-coarse:opacity-100", itemActions(stop)),
-          place,
-        )}
+        className={cx(stop === undefined ? onHover : cx("z-1 flex", itemActions(stop)), place)}
       >
         {actions}
       </span>
