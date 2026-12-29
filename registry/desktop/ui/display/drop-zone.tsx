@@ -112,6 +112,8 @@ export function DropZone({
 export type DropCoverProps = Omit<FilesDrop, "scope"> & {
   /** 加到哪里，例如“会议记录”。不写时标题是“松开即可添加” */
   folder?: string;
+  /** 外壳自己接管了拖放、网页收不到的，正拖着文件时由外面告诉它一共几个。收得到的不用传 */
+  drag?: FileDrag | null;
   /** 只用来排布。默认离四边 8 */
   className?: string;
 };
@@ -120,9 +122,10 @@ export type DropCoverProps = Omit<FilesDrop, "scope"> & {
  * 盖在内容上的放置区：平时看不见，从系统里拖文件到窗口上时才出现。外面要有一个 relative。
  * 拖到能放的文件夹上时它会让开，只亮那个文件夹。没有收下的用 onReject 弹轻提示
  */
-export function DropCover({ folder, className, ...options }: DropCoverProps) {
+export function DropCover({ folder, drag: told = null, className, ...options }: DropCoverProps) {
   const box = useRef<HTMLDivElement>(null);
-  const { drag } = useFilesDrop(box, options, { cover: true });
+  const { drag: own } = useFilesDrop(box, options, { cover: true });
+  const drag = own ?? told;
   // 淡出的时候还写着原来的字
   const [last, setLast] = useState<FileDrag>({ count: undefined });
   if (drag && drag !== last) setLast(drag);
