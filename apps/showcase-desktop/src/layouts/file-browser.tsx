@@ -15,7 +15,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { type RefObject, useLayoutEffect, useRef, useState } from "react";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { ContextMenu } from "@/components/ui/context-menu";
@@ -77,7 +77,8 @@ export function FileBrowser({ title, inspector = false, uploads, ...props }: Fil
   const box = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const pane = useWindowParts().inspector;
-  const panel = useCollapsed();
+  const content = useRef<HTMLDivElement>(null);
+  const panel = useCollapsed(content);
   const { open, remove, star, actionsOf, menu } = useFileActions(
     {
       ...props,
@@ -264,7 +265,7 @@ export function FileBrowser({ title, inspector = false, uploads, ...props }: Fil
         </StatusBar>
       }
     >
-      <div className="relative flex min-h-0 flex-1 flex-col">
+      <div ref={content} className="relative flex min-h-0 flex-1 flex-col">
         <ContextMenu
           menu={() =>
             chosen.length ? (
@@ -371,20 +372,28 @@ export function FileBrowser({ title, inspector = false, uploads, ...props }: Fil
   );
 }
 
-const onResize = (listener: () => void) => {
-  addEventListener("resize", listener);
-  return () => removeEventListener("resize", listener);
-};
+/** 内容矮于多少时，展开的传输面板会盖住大半个文件夹 */
+const SHORT = 440;
 
-/** 传输面板收成一行没有。窗口变矮时自己收起，不然盖住大半个文件夹；之后点开了就开着，直到又变高 */
-function useCollapsed() {
-  const short = useSyncExternalStore(onResize, () => innerHeight < 600);
-  const [collapsed, setCollapsed] = useState(short);
-  const [before, setBefore] = useState(short);
-  if (before !== short) {
-    setBefore(short);
-    setCollapsed(short);
-  }
+/** 传输面板收成一行没有。内容变矮时自己收起，之后点开了就开着，直到又变高 */
+function useCollapsed(content: RefObject<HTMLElement | null>) {
+  const [collapsed, setCollapsed] = useState(false);
+  useLayoutEffect(() => {
+    const { current: box } = content;
+    if (!box) return;
+    let short = false;
+    const measure = () => {
+      const height = box.clientHeight;
+      // 藏起来时量到的是 0，不算变矮
+      if (height === 0 || height < SHORT === short) return;
+      short = height < SHORT;
+      setCollapsed(short);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [content]);
   return { collapsed, onCollapsedChange: setCollapsed };
 }
 
