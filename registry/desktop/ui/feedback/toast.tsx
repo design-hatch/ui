@@ -66,8 +66,8 @@ export const toast = {
 
 export type ToasterProps = {
   /**
-   * 离窗口底边多远，让开最下面的那一块：什么都没有时 24，有状态栏时 60，
-   * 有悬浮工具条、消息输入栏时在它上面 12
+   * 离窗口底边多远。不传时是 24，有状态栏时自己让到 60；
+   * 下面还有悬浮工具条、消息输入栏时才写，在它上面 12
    */
   bottom?: number;
 };
@@ -76,7 +76,7 @@ export type ToasterProps = {
  * 放在窗口最外层，每个窗口只放一个。轻提示出现在底部居中，最多同时 3 条，新的在下面。
  * 鼠标停在上面、切到别的应用时不会消失；对话框开着时让到顶上，也不挡点按。按 F6 能过去，再按一次回来，按 Esc 关掉
  */
-export function Toaster({ bottom = 24 }: ToasterProps) {
+export function Toaster({ bottom }: ToasterProps) {
   const [host] = useState((): Host => ({
     manager: BaseToast.createToastManager(),
     hidden: new Set(),
@@ -94,8 +94,13 @@ export function Toaster({ bottom = 24 }: ToasterProps) {
             event.stopPropagation();
             if (event.target === event.currentTarget) manager.close();
           }}
-          style={{ "--toast-bottom": `${bottom}px` } as CSSProperties}
+          style={
+            bottom === undefined
+              ? undefined
+              : ({ "--toast-bottom": `${bottom}px` } as CSSProperties)
+          }
           className={cx(
+            "[--toast-bottom:24px] in-[[data-window]:has([data-status-bar])]:[--toast-bottom:60px]",
             "pointer-events-none absolute inset-x-6 bottom-(--toast-bottom) z-60 mx-auto flex w-fit max-w-120 flex-col-reverse items-center gap-2 rounded-ui-lg",
             // 对话框的按钮在下面，让到顶上去
             "in-[[data-window]:has([data-modal][data-open])]:top-2 in-[[data-window]:has([data-modal][data-open])]:bottom-auto",

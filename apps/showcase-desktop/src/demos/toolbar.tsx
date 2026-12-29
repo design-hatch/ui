@@ -163,6 +163,7 @@ function ToolbarSelect() {
     <div className="flex w-180 max-w-full flex-col gap-3">
       {count > 1 ? (
         <SelectionToolbar
+          title="收件箱"
           count={count}
           onClear={() => setCount(0)}
           tools={TOOLBAR_BATCH}
@@ -315,6 +316,7 @@ export function ToolbarDemo() {
       <Row label="批量操作">
         <div className="w-180 max-w-full">
           <SelectionToolbar
+            title="收件箱"
             count={3}
             onClear={() => {}}
             tools={TOOLBAR_BATCH}

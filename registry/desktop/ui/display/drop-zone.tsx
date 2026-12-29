@@ -4,7 +4,8 @@ import { ArrowDownToLine, FileX, Upload } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { cx, type IconComponent } from "@/components/ui/lib";
 import { describeRules } from "@/components/ui/parts/file-rules";
-import { type FileDrag, type FilesDrop, useFilesDrop } from "@/components/ui/parts/use-files-drop";
+import type { FileDrag } from "@/components/ui/parts/drop-zones";
+import { type FilesDrop, useFilesDrop } from "@/components/ui/parts/use-files-drop";
 
 const overLook = "border-2 border-dashed border-ui-border-selected bg-ui-brand-subtle";
 const errorLook = "border-2 border-dashed border-ui-error-text bg-ui-error-subtle";

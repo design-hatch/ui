@@ -13,6 +13,24 @@ type Settings<T extends string> = {
   apply?: (value: T) => void;
 };
 
+/** 浏览器不让存的时候，碰一下 localStorage 就报错：当作没有记 */
+const saved = {
+  read(name: string) {
+    try {
+      return localStorage.getItem(name);
+    } catch {
+      return null;
+    }
+  },
+  write(name: string, value: string) {
+    try {
+      localStorage.setItem(name, value);
+    } catch {
+      // 这次照样生效，只是下次不记得
+    }
+  },
+};
+
 /** 展示应用自己的一个开关：深浅色、平台、窗口有没有焦点、台子缩不缩放 */
 export function choiceStore<T extends string>(settings: Settings<T>) {
   const { param, saveAs, options, fallback, apply } = settings;
@@ -25,7 +43,7 @@ export function choiceStore<T extends string>(settings: Settings<T>) {
 
   /** own 是这一屏画板上的样子：点过、网址里写了的不看它，本机以前记的排在它后面 */
   const read = (own?: T): T =>
-    forced ?? picked ?? own ?? known(saveAs ? localStorage.getItem(saveAs) : null) ?? fallback;
+    forced ?? picked ?? own ?? known(saveAs ? saved.read(saveAs) : null) ?? fallback;
 
   const changed = () => {
     apply?.(read());
@@ -59,7 +77,7 @@ export function choiceStore<T extends string>(settings: Settings<T>) {
         url.searchParams.delete(param);
         history.replaceState(history.state, "", url);
       }
-      if (saveAs) localStorage.setItem(saveAs, value);
+      if (saveAs) saved.write(saveAs, value);
       changed();
     },
     /** 外面的台子指定，和写在网址里一样。认不出的不管 */

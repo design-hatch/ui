@@ -22,6 +22,8 @@ const OPTIONS = {
   scale: { type: "string" },
   out: { type: "string" },
   specs: { type: "string", default: process.env["DESKTOP_SPECS"] ?? "" },
+  quick: { type: "boolean", default: false },
+  menus: { type: "boolean", default: false },
 } as const;
 
 /** 命令写错了：只说哪里不对，不打印一长串调用位置 */
@@ -58,7 +60,7 @@ export function readArgs() {
       return fail(`参数写错了：${(error as Error).message}`);
     }
   })();
-  const { port, scheme, platform, inactive, size, scale, out, specs } = values;
+  const { port, scheme, platform, inactive, size, scale, out, specs, quick, menus } = values;
   const [, width, height] = /^(\d+)x(\d+)$/.exec(size ?? "") ?? [];
   if (size && !width) fail(`--size 写成 1104x688 这样，不能是 ${size}`);
   if (scale && !(Number(scale) > 0)) fail(`--scale 是屏幕几倍，不能是 ${scale}`);
@@ -74,6 +76,8 @@ export function readArgs() {
     ...(scale && { scale: Number(scale) }),
     out,
     specs,
+    quick,
+    menus,
   };
 }
 
@@ -94,8 +98,11 @@ export function urlOf(base: string, { kind, name }: Subject, look: Look) {
 /** 设计稿主窗口的大小 */
 const MAIN: Size = { width: 1104, height: 688 };
 
-/** 每一屏的画板多大，从展示应用里读，不在这里另抄一份 */
-async function screenSize(page: Page, base: string, name: string): Promise<Size> {
+/** 一屏的画板。类型在 screen-setup.ts，那边的引用不带后缀，由 Node 运行的脚本引不了 */
+type Board = Size & { resizable: boolean; platformFixed: boolean; platform?: "mac" | "windows" };
+
+/** 每一屏的画板多大、画的是哪个平台，从展示应用里读，不在这里另抄一份 */
+export async function screenSetup(page: Page, base: string, name: string): Promise<Board> {
   // 停在空白页时读不到，先随便开一页
   if ((await page.evaluate(() => location.origin)) !== base) await page.goto(`${base}/layouts`);
   return page.evaluate(
@@ -169,7 +176,7 @@ export async function showScreen(
   size?: Size,
 ): Promise<undefined> {
   const { name } = subject;
-  const { width, height } = size ?? (await screenSize(page, base, name));
+  const { width, height } = size ?? (await screenSetup(page, base, name));
   await page.resize({ width, height });
   await page.goto(urlOf(base, subject, look));
   // 画的是整个桌面时，窗口是一个 iframe，外面自己没有字

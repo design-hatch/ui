@@ -77,6 +77,43 @@ test("按着 ⌥、⇧ 或者开着中文输入法时按位置认", () => {
   assert.ok(matchesShortcut(press("a", "KeyQ", { metaKey: true }), "mod+a", "mac"));
 });
 
+test("键盘布局不是美式的：键帽上写着什么就是什么，不会同时算成美式那个位置上的键", () => {
+  const all = ["w", "m", "v", "e", "q", ",", ".", "/", "-", "+", "]", "[", ";", "'", "1"];
+  for (const [layout, key, code, wanted] of [
+    ["德沃夏克", ",", "KeyW", ","],
+    ["德沃夏克", ".", "KeyE", "."],
+    ["德沃夏克", "-", "Quote", "-"],
+    ["德沃夏克", "w", "Comma", "w"],
+    ["法语", ",", "KeyM", ","],
+    ["法语", "m", "Semicolon", "m"],
+    ["法语", "&", "Digit1", "1"],
+    ["德语", "-", "Slash", "-"],
+    ["德语", "+", "BracketRight", "+"],
+    // 打不出拉丁字母的，按位置认
+    ["俄语", "ц", "KeyW", "w"],
+    // 键帽上两种都印着，要的是拉丁字母
+    ["希腊语", ";", "KeyQ", "q"],
+  ] as const)
+    for (const platform of ["mac", "windows"] as const) {
+      const event = press(key, code, platform === "mac" ? { metaKey: true } : { ctrlKey: true });
+      const hits = all.filter((one) => matchesShortcut(event, `mod+${one}`, platform));
+      if (layout === "希腊语") assert.ok(hits.includes(wanted), layout);
+      else assert.deepEqual(hits, [wanted], `${layout}的 ${key}`);
+      assert.equal(writeShortcut(readKeys(event, platform)), `mod+${wanted}`, layout);
+    }
+});
+
+test("德沃夏克按着 ⇧ 和逗号，不是 ⇧⌘W", () => {
+  const event = press("<", "KeyW", { metaKey: true, shiftKey: true });
+  assert.ok(!matchesShortcut(event, "mod+shift+w", "mac"));
+  assert.ok(matchesShortcut(event, "mod+shift+,", "mac"));
+  // 美式键盘按着 ⇧ 时照旧
+  const comma = press("<", "Comma", { metaKey: true, shiftKey: true });
+  assert.equal(writeShortcut(readKeys(comma, "mac")), "mod+shift+,");
+  const digit = press("!", "Digit1", { metaKey: true, shiftKey: true });
+  assert.equal(writeShortcut(readKeys(digit, "mac")), "mod+shift+1");
+});
+
 test("? 自己就要按着 ⇧，只按 / 不算", () => {
   assert.ok(matchesShortcut(press("?", "Slash", { shiftKey: true }), "?", "mac"));
   assert.ok(!matchesShortcut(press("/", "Slash"), "?", "mac"));

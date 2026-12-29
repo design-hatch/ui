@@ -17,7 +17,6 @@ import {
   type RefObject,
   useContext,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -26,7 +25,6 @@ import { MenuCheck, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu"
 import type { IconComponent } from "@/components/ui/lib";
 import { type Platform, usePlatform } from "@/components/ui/platform";
 import type { Shortcut } from "@/components/ui/shortcut";
-import { type KeyCommand, useShortcuts } from "@/components/ui/use-shortcut";
 
 type About = {
   /** 两个系统叫法不同的写成对象 */
@@ -34,8 +32,12 @@ type About = {
   icon?: IconComponent;
   shortcut?: Shortcut;
   danger?: boolean;
-  /** 按键由列表、输入框或者系统自己接，这里只写出来：在别处按回车不是重命名，输入框里的 ⌘C 归浏览器 */
-  own?: boolean;
+  /**
+   * 按键归谁。不写的归窗口：现在做不了时也拦下，不漏给浏览器和外壳，例如 ⌘S。
+   * list 由列表自己接，在别处按回车不是重命名；shared 是输入框、浏览器和外壳平时自己管的，
+   * 有地方登记了才接过来，例如 ⌘A；system 归系统，这里只写出来
+   */
+  keys?: "list" | "shared" | "system";
   /** Windows 菜单里的访问键，同一个菜单里不能重复 */
   access?: string;
   /** macOS 的应用菜单照系统的习惯，叫法和按钮上的不一样时写 */
@@ -52,25 +54,30 @@ const COMMANDS = {
     access: "F",
   },
   "new-window": { label: "新建窗口", icon: AppWindow, shortcut: "mod+alt+n", access: "W" },
-  open: { label: "打开", icon: FolderOpen, shortcut: "mod+o", own: true, access: "O" },
+  open: { label: "打开", icon: FolderOpen, shortcut: "mod+o", access: "O" },
   "open-window": { label: "在新窗口打开", icon: AppWindow, shortcut: "mod+alt+o" },
   save: { label: "保存", shortcut: "mod+s", access: "S" },
   "save-as": { label: "另存为…", shortcut: "mod+shift+s", access: "A" },
   export: { label: "导出", access: "E" },
-  close: { label: "关闭窗口", shortcut: "mod+w", access: "C" },
-  undo: { label: "撤销", shortcut: "mod+z", own: true, access: "U" },
+  close: { label: "关闭窗口", shortcut: "mod+w", keys: "shared", access: "C" },
+  undo: { label: "撤销", shortcut: "mod+z", keys: "shared", access: "U" },
   redo: {
     label: "重做",
     shortcut: { mac: "mod+shift+z", windows: "mod+y" },
-    own: true,
+    keys: "shared",
     access: "R",
   },
-  cut: { label: "剪切", shortcut: "mod+x", own: true, access: "T" },
-  copy: { label: "复制", shortcut: "mod+c", own: true, access: "C" },
-  paste: { label: "粘贴", shortcut: "mod+v", own: true, access: "P" },
-  "select-all": { label: "全选", shortcut: "mod+a", own: true, access: "A" },
+  cut: { label: "剪切", shortcut: "mod+x", keys: "shared", access: "T" },
+  copy: { label: "复制", shortcut: "mod+c", keys: "shared", access: "C" },
+  paste: { label: "粘贴", shortcut: "mod+v", keys: "shared", access: "P" },
+  "select-all": { label: "全选", shortcut: "mod+a", keys: "shared", access: "A" },
   find: { label: "查找", shortcut: "mod+f", access: "F" },
-  rename: { label: "重命名", icon: Pencil, shortcut: { mac: "enter", windows: "f2" }, own: true },
+  rename: {
+    label: "重命名",
+    icon: Pencil,
+    shortcut: { mac: "enter", windows: "f2" },
+    keys: "list",
+  },
   duplicate: { label: "创建副本", icon: Copy, shortcut: "mod+d" },
   info: { label: "显示简介", icon: Info, shortcut: "mod+i" },
   delete: {
@@ -78,19 +85,20 @@ const COMMANDS = {
     icon: Trash2,
     shortcut: { mac: "mod+backspace", windows: "delete" },
     danger: true,
-    own: true,
+    keys: "list",
   },
   sidebar: { label: "显示侧边栏", shortcut: "mod+b", access: "S" },
   inspector: { label: "显示检查器", shortcut: "mod+alt+i", access: "I" },
   "status-bar": { label: "显示状态栏", access: "B" },
-  "zoom-in": { label: "放大", shortcut: "mod++", access: "Z" },
-  "zoom-out": { label: "缩小", shortcut: "mod+-", access: "O" },
+  "zoom-in": { label: "放大", shortcut: "mod++", keys: "shared", access: "Z" },
+  "zoom-out": { label: "缩小", shortcut: "mod+-", keys: "shared", access: "O" },
   "full-screen": {
     label: { mac: "进入全屏幕", windows: "进入全屏" },
     shortcut: { mac: "mod+ctrl+f", windows: "f11" },
+    keys: "shared",
     access: "F",
   },
-  minimize: { label: "最小化", shortcut: { mac: "mod+m" } },
+  minimize: { label: "最小化", shortcut: { mac: "mod+m" }, keys: "shared" },
   palette: { label: "命令面板", shortcut: "mod+shift+p", access: "P" },
   settings: {
     label: "偏好设置",
@@ -102,20 +110,21 @@ const COMMANDS = {
   help: { label: "使用说明", access: "H" },
   update: { label: "检查更新", access: "U", macMenu: "检查更新…" },
   about: { label: "关于", access: "A", macMenu: "关于应用名" },
-  hide: { label: "隐藏应用名", shortcut: { mac: "mod+h" }, own: true },
-  "hide-others": { label: "隐藏其他", shortcut: { mac: "mod+alt+h" }, own: true },
+  hide: { label: "隐藏应用名", shortcut: { mac: "mod+h" }, keys: "system" },
+  "hide-others": { label: "隐藏其他", shortcut: { mac: "mod+alt+h" }, keys: "system" },
   "show-all": { label: "全部显示" },
   // Windows 上不写 Alt+F4：那是系统管的，关的只是当前这个窗口
   quit: {
     label: "退出",
     shortcut: { mac: "mod+q" },
-    own: true,
+    keys: "system",
     access: "X",
     macMenu: "退出应用名",
   },
 } satisfies Record<string, About>;
 
 export type CommandId = keyof typeof COMMANDS;
+export const COMMAND_IDS = Object.keys(COMMANDS) as readonly CommandId[];
 
 /** 名称、图标和快捷键。按钮的文字提示、命令面板用 */
 export const commandOf = (id: CommandId): About => COMMANDS[id];
@@ -137,6 +146,8 @@ export type CommandState = {
   disabled?: boolean;
   /** 现在的叫法和平时不一样时写，例如已经全屏时是“退出全屏幕” */
   label?: string;
+  /** 作用在光标所在的输入框上，例如“粘贴”。对话框开着时，系统菜单栏里只剩这样的能用 */
+  inField?: boolean;
 };
 type FullAction = CommandState & { run: () => void };
 /** 一条命令现在怎么做 */
@@ -153,35 +164,30 @@ const entries = (actions: Actions) =>
     action ? [[id, action] as const] : [],
   );
 
+const STATE = ["checked", "disabled", "label", "inField"] as const;
 const sameStates = (a: CommandStates, b: CommandStates) => {
-  const keys = Object.keys(a) as CommandId[];
+  const ids = Object.keys(a) as CommandId[];
   return (
-    keys.length === Object.keys(b).length &&
-    keys.every((id) => {
-      const [one, other] = [a[id], b[id]];
-      return (
-        other &&
-        one?.checked === other.checked &&
-        one?.disabled === other.disabled &&
-        one?.label === other.label
-      );
-    })
+    ids.length === Object.keys(b).length &&
+    ids.every((id) => b[id] && STATE.every((what) => a[id]?.[what] === b[id]?.[what]))
   );
 };
 
+/** 哪一处登记的。at 大的先认，窗口自己的是 0 */
+type Source = { at: number; actions: RefObject<Actions> };
+
 /** 一个窗口的命令：各处把自己能做的登记进来，菜单、快捷键和命令面板从这里取 */
 function createCommands(base: RefObject<Actions>) {
-  /** 后来的先认，窗口自己的最后 */
-  const sources: RefObject<Actions>[] = [base];
+  const sources: Source[] = [{ at: 0, actions: base }];
   const listeners = new Set<() => void>();
   let states: CommandStates = {};
   /** 打勾、禁用真的变了才通知，每次重画都来看一眼也不要紧 */
   const refresh = () => {
     const next: CommandStates = {};
-    for (const { current } of sources)
-      for (const [id, action] of entries(current)) {
-        const { checked, disabled, label } = full(action);
-        next[id] = { checked, disabled, label };
+    for (const { actions } of sources)
+      for (const [id, action] of entries(actions.current)) {
+        const { checked, disabled, label, inField } = full(action);
+        next[id] = { checked, disabled, label, inField };
       }
     if (sameStates(states, next)) return;
     states = next;
@@ -189,8 +195,9 @@ function createCommands(base: RefObject<Actions>) {
   };
   return {
     refresh,
-    add(source: RefObject<Actions>) {
+    add(source: Source) {
       sources.push(source);
+      sources.sort((one, other) => one.at - other.at);
       refresh();
       return () => {
         sources.splice(sources.indexOf(source), 1);
@@ -205,7 +212,7 @@ function createCommands(base: RefObject<Actions>) {
       };
     },
     run(id: CommandId) {
-      const action = sources.findLast(({ current }) => current[id])?.current[id];
+      const action = sources.findLast(({ actions }) => actions.current[id])?.actions.current[id];
       if (action && !full(action).disabled) full(action).run();
     },
   };
@@ -222,30 +229,25 @@ export function CommandScope({ actions, children }: { actions: Actions; children
     latest.current = actions;
     commands.refresh();
   });
-  const states = useSyncExternalStore(commands.subscribe, commands.states, commands.states);
-  const keys = useMemo(
-    () =>
-      (Object.keys(states) as CommandId[]).flatMap((id): KeyCommand[] => {
-        const { shortcut, own }: About = COMMANDS[id];
-        return shortcut && !own
-          ? [{ shortcut, run: () => commands.run(id), disabled: states[id]?.disabled }]
-          : [];
-      }),
-    [states, commands],
-  );
-  useShortcuts(keys);
   return <CommandsContext value={commands}>{children}</CommandsContext>;
 }
 
-/** 登记这一处能做的事，离开时自动撤掉。例如有选中的几行时才有“删除” */
-export function useCommands(actions: Actions) {
+let drawn = 0;
+
+/**
+ * 登记这一处能做的事，离开时自动撤掉。例如有选中的几行时才有“删除”。
+ * 几处登记了同一条时，后来画的、画在里面的先认；first 是排在所有人前面
+ */
+export function useCommands(actions: Actions, first = false) {
   const commands = useContext(CommandsContext);
+  const [order] = useState(() => ++drawn);
+  const at = first ? Infinity : order;
   const latest = useRef(actions);
   useLayoutEffect(() => {
     latest.current = actions;
     commands?.refresh();
   });
-  useLayoutEffect(() => commands?.add(latest), [commands]);
+  useLayoutEffect(() => commands?.add({ at, actions: latest }), [commands, at]);
 }
 
 const never = () => () => {};
@@ -258,6 +260,17 @@ export function useCommandList(): { states: CommandStates; run: (id: CommandId) 
   const read = commands?.states ?? noStates;
   const states = useSyncExternalStore(commands?.subscribe ?? never, read, read);
   return { states, run: (id) => commands?.run(id) };
+}
+
+/** 按钮上用的：和菜单里的同一条一起变灰，点了做同一件事 */
+export function useCommand(id: CommandId): { disabled: boolean; onClick: () => void } {
+  const commands = useContext(CommandsContext);
+  const isOff = () => {
+    const state = commands?.states()[id];
+    return !state || !!state.disabled;
+  };
+  const disabled = useSyncExternalStore(commands?.subscribe ?? never, isOff, isOff);
+  return { disabled, onClick: () => commands?.run(id) };
 }
 
 /** 菜单里的几组命令，组和组之间画一条线 */
@@ -327,7 +340,8 @@ const VIEW = [
 
 /**
  * 应用菜单里有哪些，全部功能都放进来，方便查找和记快捷键。Windows 画在标题栏下面，括号里是访问键；
- * macOS 由系统画在屏幕顶部，用外壳的接口照这份设置
+ * macOS 由系统画在屏幕顶部，用外壳的接口照这份设置：撤销、重做、剪切、复制、粘贴和 system 的几条
+ * 用系统自带的，其余的点了把名字发给页面，由 use-system-menu.ts 执行
  */
 export const APP_MENUS: Record<Platform, readonly AppMenu[]> = {
   mac: [

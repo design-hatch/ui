@@ -10,6 +10,7 @@ import {
   type ReactNode,
   type RefObject,
   use,
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -212,7 +213,7 @@ export function Sidebar({
         )}
         {collapsed
           ? onSearch && (
-              <div className={cx("flex shrink-0 pt-2", inset)}>
+              <div data-search="" className={cx("flex shrink-0 pt-2", inset)}>
                 <IconButton
                   size="lg"
                   icon={Search}
@@ -222,7 +223,11 @@ export function Sidebar({
                 />
               </div>
             )
-          : search && <div className={cx("shrink-0 px-2 pt-2")}>{search}</div>}
+          : search && (
+              <div data-search="" className="shrink-0 px-2 pt-2">
+                {search}
+              </div>
+            )}
         <nav aria-label={label} onKeyDown={moveFocus} className="flex min-h-0 flex-1 flex-col">
           {main && (
             // 平时整个露出来，窗口矮到放不下时才缩短，自己滚
@@ -441,20 +446,32 @@ export function SidebarAccount({
 function useSmoothToggle(collapsed: boolean, width: number | string) {
   const [smooth, setSmooth] = useState(false);
   const [before, setBefore] = useState({ collapsed, width });
+  // 窗口框比屏幕窄时，量过以后才知道一打开就该是图标栏，那一下不能滑
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const next = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(next);
+  }, []);
   if (before.collapsed !== collapsed || before.width !== width) {
     setBefore({ collapsed, width });
-    setSmooth(before.collapsed !== collapsed);
+    setSmooth(shown && before.collapsed !== collapsed);
   }
   return [smooth, () => setSmooth(false)] as const;
 }
 
 /**
- * 收起以后有的东西藏起来、有的拿掉，焦点在它们上面时挪到现在的一项。
- * 整个侧边栏关掉时，回到进来之前的地方
+ * 收起以后有的东西藏起来、有的拿掉，焦点在它们上面时挪到现在的一项。搜索框和搜索图标是互相换的，
+ * 焦点也跟着换。整个侧边栏关掉时，回到进来之前的地方
  */
 function useFocusInside(collapsed: boolean) {
   const root = useRef<HTMLDivElement>(null);
-  const place = () => root.current?.querySelector<HTMLElement>('[data-item][tabindex="0"]');
+  /** 焦点最后停在搜索那里 */
+  const inSearch = useRef(false);
+  const place = () => {
+    const find = (what: string) => root.current?.querySelector<HTMLElement>(what);
+    const search = inSearch.current && find("[data-search] :is(input, button)");
+    return search || find('[data-item][tabindex="0"]');
+  };
   const leave = useFocusReturn(root);
   const keep = useFocusKeep(root, place);
   useLayoutEffect(() => {
@@ -464,6 +481,7 @@ function useFocusInside(collapsed: boolean) {
   }, [collapsed]);
   const focusProps = {
     onFocus: (event: FocusEvent) => {
+      inSearch.current = event.target.closest("[data-search]") !== null;
       leave.onFocus(event);
       keep.onFocus();
     },

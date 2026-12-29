@@ -1,12 +1,38 @@
-import { type ReactNode, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useId,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { WindowContext } from "@/components/ui/platform";
 import { Splitter } from "@/components/ui/splitter";
+import { paneMax, type PaneWidths } from "./pane-widths";
+import type { Store } from "./store";
 import { useRemembered } from "./use-remembered";
 
-/** 最窄、默认、最宽，数字照设计说明 */
-export type PaneWidths = readonly [min: number, normal: number, max: number];
-export const SIDEBAR: PaneWidths = [200, 208, 280];
-export const LIST: PaneWidths = [260, 304, 360];
-export const INSPECTOR: PaneWidths = [240, 288, 320];
+/** 侧边栏现在多宽，由 AppWindow 提供。右边的几栏看它还能放多宽 */
+export const SidebarWidthContext = createContext<Store<number> | null>(null);
+
+/** 这一栏现在最宽能到多少，只在这个数变了时重画 */
+function usePaneMax(widths: PaneWidths, rest: number): number {
+  const info = useContext(WindowContext);
+  const sidebar = useContext(SidebarWidthContext);
+  const watch = useCallback(
+    (listener: () => void) => {
+      const stops = [info?.onResize(listener), sidebar?.subscribe(listener)];
+      return () => {
+        for (const stop of stops) stop?.();
+      };
+    },
+    [info, sidebar],
+  );
+  const read = () =>
+    paneMax(widths, { window: info?.width() ?? innerWidth, sidebar: sidebar?.get(), rest });
+  return useSyncExternalStore(watch, read, () => widths[2]);
+}
 
 const within =
   ([min, , max]: PaneWidths) =>
@@ -23,12 +49,13 @@ export type PaneSize = {
 
 /**
  * 能拖宽的一栏和它旁边的拖拽条，放在窗口框、内容这类 gap-3 的一行里。宽度记到本机，双击恢复默认。
- * 拖的时候只重画这一栏，旁边的内容自己让
+ * 拖的时候只重画这一栏，旁边的内容自己让；窗口不够宽时这一栏先让，旁边至少留 rest
  */
 export function ResizablePane({
   name,
   label,
   widths,
+  rest,
   side = "start",
   fixed = false,
   squeezed = false,
@@ -39,6 +66,8 @@ export function ResizablePane({
   /** 拖的是什么，例如“侧边栏宽度” */
   label: string;
   widths: PaneWidths;
+  /** 旁边的内容最少要留多宽，见 pane-widths.ts */
+  rest: number;
   /** 这一栏在拖拽条的哪一边：侧边栏、列表是 start，检查器是 end */
   side?: "start" | "end";
   /** 现在不能拖，例如收成了图标栏。拖拽条不画，中间的缝还在 */
@@ -47,11 +76,12 @@ export function ResizablePane({
   squeezed?: boolean;
   children: (size: PaneSize) => ReactNode;
 }) {
-  const [min, normal, max] = widths;
+  const [min, normal] = widths;
+  const max = usePaneMax(widths, rest);
   const [saved, save] = useRemembered(`width-${name}`, normal, within(widths));
   const [live, setLive] = useState<number>();
-  const width = squeezed ? min : (live ?? saved);
-  const id = `pane-${name}`;
+  const width = squeezed ? min : Math.min(live ?? saved, max);
+  const id = `${useId()}pane-${name}`;
   const pane = children({ id, width, dragging: live !== undefined });
   const splitter = !fixed && !squeezed && (
     <Splitter

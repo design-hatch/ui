@@ -17,11 +17,14 @@ export function useSubmit<Value = void>(onSubmit: Submit<Value>, firstFailure?: 
   const [failures, setFailures] = useState(firstFailure ? 1 : 0);
   // 同一瞬间按两下，第二下还看不到新的 status
   const ready = useRef(true);
+  /** 第几次。reset 以后，之前那一次的结果回来也不算 */
+  const round = useRef(0);
 
   /** 成功时是 true */
   const submit = async (value: Value) => {
     if (!ready.current) return false;
     ready.current = false;
+    const mine = ++round.current;
     setStatus("busy");
     let reason: string | undefined;
     try {
@@ -29,6 +32,7 @@ export function useSubmit<Value = void>(onSubmit: Submit<Value>, firstFailure?: 
     } catch {
       reason = NOT_SENT;
     }
+    if (mine !== round.current) return false;
     if (!reason) {
       setStatus("done");
       return true;
@@ -39,8 +43,9 @@ export function useSubmit<Value = void>(onSubmit: Submit<Value>, firstFailure?: 
     setFailures((before) => before + 1);
     return false;
   };
-  /** 清掉上次的原因。正在提交时不要调，那一次的结果还会回来 */
+  /** 重新开始：清掉上次的原因，正在等的那一次不再算数 */
   const reset = () => {
+    round.current++;
     ready.current = true;
     setStatus("idle");
     setFailure(undefined);

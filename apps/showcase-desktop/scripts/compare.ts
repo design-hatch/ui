@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { COMPONENTS } from "./boards.ts";
 import { open } from "./browser.ts";
 import { drawDifference, drawTogether } from "./pictures.ts";
@@ -13,6 +13,8 @@ const { subjects, looks, base, out, specs, size } = readArgs();
 if (!out) fail("用 --out 写图存到哪个目录");
 if (!specs) fail("用环境变量 DESKTOP_SPECS 或 --specs 写设计稿的图在哪个目录");
 if (!subjects.length) fail("后面写要对照的：组件名，或 layout:<屏名>");
+
+mkdirSync(out, { recursive: true });
 
 /** 设计稿导出的倍数 */
 const BOARD_SCALE = 1.5;

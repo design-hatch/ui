@@ -6,7 +6,9 @@ import { isVisible } from "@/components/ui/lib";
 const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex]";
 const FLOATING = "[data-floating]";
 const MENU_BAR = "[role=menubar]";
-/** 只是路过的：菜单、下拉这类一闪就没的（见 parts/floating.ts 的 floatingMark），和菜单栏 */
+/** 点完就没的：菜单、下拉选项，和菜单栏 */
+const MENUS = `[role=menu], [role=listbox], ${MENU_BAR}`;
+/** 不在窗口自己的内容里：菜单、下拉、浮层（见 parts/floating.ts 的 floatingMark），和菜单栏 */
 const PASSING = `${FLOATING}, ${MENU_BAR}`;
 
 /**
@@ -14,13 +16,21 @@ const PASSING = `${FLOATING}, ${MENU_BAR}`;
  * 整页只记一份：用到时才放进来的对话框，也知道之前停在哪里
  */
 let last: HTMLElement | null = null;
+/** 同上，浮层里的也算：菜单按钮自己在浮层里，浮层还开着时回到它，浮层关了才用 last */
+let near: HTMLElement | null = null;
+const remember = (element: HTMLElement) => {
+  if (!element.closest(MENUS)) near = element;
+  if (!element.closest(PASSING)) last = element;
+};
 if (typeof document !== "undefined") {
   document.addEventListener("focusin", ({ target }) => {
-    if (target instanceof HTMLElement && !target.closest(PASSING)) last = target;
+    if (target instanceof HTMLElement) remember(target);
   });
   // 点了空白，焦点哪里都不在，之前停过的就不算了。切到别的应用的不算
   document.addEventListener("focusout", ({ target, relatedTarget }) => {
-    if (target === last && !relatedTarget && document.hasFocus()) last = null;
+    if (relatedTarget || !document.hasFocus()) return;
+    if (target === last) last = null;
+    if (target === near) near = null;
   });
   // Safari 里点按钮，焦点不会停到按钮上，自己记下来
   document.addEventListener(
@@ -28,7 +38,7 @@ if (typeof document !== "undefined") {
     ({ target }) => {
       if (document.activeElement !== document.body || !(target instanceof Element)) return;
       const pressed = target.closest<HTMLElement>(FOCUSABLE);
-      if (pressed && !pressed.closest(PASSING)) last = pressed;
+      if (pressed) remember(pressed);
     },
     true,
   );
@@ -55,7 +65,7 @@ function look(popup: Opened["popup"]): Opened {
   const { activeElement: active, body } = document;
   const here =
     active instanceof HTMLElement && active !== body && !active.closest(MENU_BAR) ? active : null;
-  const origins = [here, here && !here.closest(FLOATING) ? null : last].filter(
+  const origins = (here && !here.closest(FLOATING) ? [here] : [here, near, last]).filter(
     (element) => element !== null,
   );
   const origin = origins.find((element) => !element.closest(FLOATING));

@@ -385,24 +385,30 @@ const { send, useHost } = createHosts<(request: Request) => void>();
 
 /**
  * 先问一句再做，在任何地方调用：if (await confirm({ title: "清空回收站？", danger: true, primary: { label: "清空" } })) …
- * 点了主要按钮是 true，取消和 Esc 是 false。几个一起问的一个一个来。窗口里要放一个 <ConfirmHost />
+ * 点了主要按钮是 true，取消和 Esc 是 false。几个一起问的一个一个来，正在问的那句再问一遍（快捷键连按两下）直接是 false。
+ * 窗口里要放一个 <ConfirmHost />
  */
 export const confirm = (options: ConfirmOptions): Promise<boolean> =>
   new Promise((resolve) => send((ask) => ask({ options, resolve })));
 
 /** 放在窗口最外层，每个窗口只放一个。confirm() 问的话出现在这里 */
 export function ConfirmHost() {
-  const [requests, setRequests] = useState<Request[]>([]);
+  const [current, setCurrent] = useState<Request>();
   const [closing, setClosing] = useState(false);
   const agreed = useRef(false);
-  const current = requests[0];
-  const [ask] = useState(() => (request: Request) => setRequests((all) => [...all, request]));
+  // 还没答的，第一个正在问。连按两下时第二下比渲染早，要当场看得到，所以不放在状态里
+  const unanswered = useRef<Request[]>([]);
+  const [ask] = useState(() => (request: Request) => {
+    const { title, description } = request.options;
+    const asking = unanswered.current.some(
+      ({ options }) => options.title === title && options.description === description,
+    );
+    if (asking) return request.resolve(false);
+    unanswered.current.push(request);
+    setCurrent((now) => now ?? request);
+  });
   useHost(ask);
 
-  const unanswered = useRef(requests);
-  useEffect(() => {
-    unanswered.current = requests;
-  });
   // 窗口关了，没答的都算取消
   useEffect(
     () => () => {
@@ -421,12 +427,13 @@ export function ConfirmHost() {
       {...options}
       open={current !== undefined && !closing}
       onOpenChange={() => {
+        if (unanswered.current[0] === current) unanswered.current.shift();
         current?.resolve(agreed.current);
         agreed.current = false;
         setClosing(true);
       }}
       onClosed={() => {
-        setRequests((all) => all.slice(1));
+        setCurrent(unanswered.current[0]);
         setClosing(false);
       }}
       primary={{

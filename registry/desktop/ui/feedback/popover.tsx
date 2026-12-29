@@ -4,7 +4,7 @@ import { Popover as BasePopover } from "@base-ui/react/popover";
 import { X } from "lucide-react";
 import { type ComponentProps, type ReactElement, type ReactNode, useRef } from "react";
 import { IconButton } from "@/components/ui/icon-button";
-import { cx, thinScroll } from "@/components/ui/lib";
+import { cx, isVisible, thinScroll } from "@/components/ui/lib";
 import { floatingBox, floatingLayer, floatingMark } from "@/components/ui/parts/floating";
 import { usePopupContainer } from "@/components/ui/platform";
 
@@ -47,7 +47,11 @@ const FIELD = "input, textarea, select, button, a[href], [tabindex]";
 /** 内容里第一个能停的控件 */
 const firstField = (body: HTMLElement | null) =>
   [...(body?.querySelectorAll<HTMLElement>(FIELD) ?? [])].find(
-    (element) => element.tabIndex >= 0 && !element.matches(":disabled, [aria-disabled=true]"),
+    (element) =>
+      element.tabIndex >= 0 &&
+      !element.matches(":disabled, [aria-disabled=true]") &&
+      // 只为提交写的 <input type="hidden"> 停不上去
+      isVisible(element),
   );
 
 /**

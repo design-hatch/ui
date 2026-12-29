@@ -3,12 +3,11 @@ import { useState } from "react";
 const PREFIX = "remembered:";
 
 function read<T>(key: string, valid: (value: unknown) => value is T): T | undefined {
-  // 测试里没有浏览器
-  if (typeof localStorage === "undefined") return undefined;
   try {
     const value: unknown = JSON.parse(localStorage.getItem(PREFIX + key) ?? "null");
     return valid(value) ? value : undefined;
   } catch {
+    // 不让存的时候碰一下 localStorage 就报错；测试里没有浏览器
     return undefined;
   }
 }
@@ -38,6 +37,10 @@ export function useRemembered<T>(
 
 /** 全部忘掉，回到设计稿画的样子 */
 export function forgetRemembered() {
-  for (const key of Object.keys(localStorage))
-    if (key.startsWith(PREFIX)) localStorage.removeItem(key);
+  try {
+    for (const key of Object.keys(localStorage))
+      if (key.startsWith(PREFIX)) localStorage.removeItem(key);
+  } catch {
+    // 不让存，本来就没有记
+  }
 }

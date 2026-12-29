@@ -1,0 +1,92 @@
+# 桌面端：组件清单
+
+设计稿里的都写好了。只有两样由系统画，没有组件：macOS 屏幕顶部的菜单栏，和系统通知。
+
+| 分类 | 组件                                   | 文件                    |
+| ---- | -------------------------------------- | ----------------------- |
+| 窗口 | 窗口框架 WindowFrame                   | `window-frame.tsx`      |
+| 窗口 | 标题栏 TitleBar                        | `title-bar.tsx`         |
+| 窗口 | 窗口控制按钮 WindowControls            | `window-controls.tsx`   |
+| 窗口 | 工具栏 Toolbar                         | `toolbar.tsx`           |
+| 窗口 | 状态栏 StatusBar                       | `status-bar.tsx`        |
+| 窗口 | 分栏拖拽条 Splitter                    | `splitter.tsx`          |
+| 窗口 | 滚动条 ScrollBar                       | `scroll-bar.tsx`        |
+| 窗口 | 菜单栏 MenuBar                         | `menu-bar.tsx`          |
+| 窗口 | 右键菜单 ContextMenu                   | `context-menu.tsx`      |
+| 窗口 | 下拉菜单 DropdownMenu                  | `dropdown-menu.tsx`     |
+| 窗口 | 托盘菜单 TrayMenu                      | `tray-menu.tsx`         |
+| 基础 | 按钮 Button                            | `button.tsx`            |
+| 基础 | 图标按钮 IconButton                    | `icon-button.tsx`       |
+| 基础 | 拆分按钮 SplitButton                   | `split-button.tsx`      |
+| 基础 | 分段按钮 SegmentedControl              | `segmented-control.tsx` |
+| 基础 | 按键提示 Kbd                           | `kbd.tsx`               |
+| 基础 | 链接 Link                              | `link.tsx`              |
+| 基础 | 分割线 Divider                         | `divider.tsx`           |
+| 基础 | 品牌标志 BrandLogo                     | `brand-logo.tsx`        |
+| 基础 | 支付方式标志 PaymentLogo               | `payment-logo.tsx`      |
+| 表单 | 文本框 TextField                       | `text-field.tsx`        |
+| 表单 | 搜索框 SearchField                     | `search-field.tsx`      |
+| 表单 | 多行文本 TextArea                      | `text-area.tsx`         |
+| 表单 | 密码框 PasswordField                   | `password-field.tsx`    |
+| 表单 | 数字框 NumberField                     | `number-field.tsx`      |
+| 表单 | 快捷键录入 HotkeyField                 | `hotkey-field.tsx`      |
+| 表单 | 复选 Checkbox                          | `checkbox.tsx`          |
+| 表单 | 单选 Radio                             | `radio.tsx`             |
+| 表单 | 开关 Switch                            | `switch.tsx`            |
+| 表单 | 滑块 Slider                            | `slider.tsx`            |
+| 表单 | 选择框 SelectField                     | `select-field.tsx`      |
+| 表单 | 选项面板 OptionPanel                   | `option-panel.tsx`      |
+| 表单 | 组合框 ComboBox                        | `combo-box.tsx`         |
+| 表单 | 日期框 DateField                       | `date-field.tsx`        |
+| 表单 | 日历 Calendar                          | `calendar.tsx`          |
+| 表单 | 颜色框 ColorField                      | `color-field.tsx`       |
+| 表单 | 色板 ColorPanel                        | `color-panel.tsx`       |
+| 导航 | 侧边栏 Sidebar                         | `sidebar.tsx`           |
+| 导航 | 标签页 Tabs                            | `tabs.tsx`              |
+| 导航 | 文档标签 DocumentTabs                  | `document-tabs.tsx`     |
+| 导航 | 面包屑 Breadcrumb                      | `breadcrumb.tsx`        |
+| 导航 | 命令面板 CommandPalette                | `command-palette.tsx`   |
+| 展示 | 列表项 ListItem                        | `list-item.tsx`         |
+| 展示 | 树 Tree                                | `tree.tsx`              |
+| 展示 | 表格 Table、表格行 TableRow            | `table.tsx`             |
+| 展示 | 卡片 Card                              | `card.tsx`              |
+| 展示 | 设置项 SettingRow、设置组 SettingGroup | `setting-row.tsx`       |
+| 展示 | 折叠面板 Accordion                     | `accordion.tsx`         |
+| 展示 | 属性面板 PropertyPanel                 | `property-panel.tsx`    |
+| 展示 | 头像 Avatar                            | `avatar.tsx`            |
+| 展示 | 头像组 AvatarGroup                     | `avatar-group.tsx`      |
+| 展示 | 标签 Tag                               | `tag.tsx`               |
+| 展示 | 徽标 Badge                             | `badge.tsx`             |
+| 展示 | 拖放区 DropZone                        | `drop-zone.tsx`         |
+| 展示 | 文件项 FileItem                        | `file-item.tsx`         |
+| 展示 | 传输面板 TransferPanel                 | `transfer-panel.tsx`    |
+| 展示 | 消息气泡 MessageBubble                 | `message-bubble.tsx`    |
+| 展示 | 消息输入栏 MessageInput                | `message-input.tsx`     |
+| 展示 | 会话提示 ChatNotice                    | `chat-notice.tsx`       |
+| 反馈 | 轻提示 Toast                           | `toast.tsx`             |
+| 反馈 | 横幅 Banner                            | `banner.tsx`            |
+| 反馈 | 对话框 Dialog                          | `dialog.tsx`            |
+| 反馈 | 浮层 Popover                           | `popover.tsx`           |
+| 反馈 | 文字提示 Tooltip                       | `tooltip.tsx`           |
+| 反馈 | 进度条 ProgressBar                     | `progress-bar.tsx`      |
+| 反馈 | 环形进度 ProgressRing                  | `progress-ring.tsx`     |
+| 反馈 | 加载图标 Spinner                       | `spinner.tsx`           |
+| 反馈 | 加载 Loading                           | `loading.tsx`           |
+| 反馈 | 骨架屏 Skeleton                        | `skeleton.tsx`          |
+| 反馈 | 状态图标 StatusIcon                    | `status-icon.tsx`       |
+| 反馈 | 空状态 EmptyState                      | `empty-state.tsx`       |
+
+表里没有的文件在 `registry/desktop/ui/` 的 `common/` 和 `parts/`，跟着用到它们的组件一起装。
+
+## 检查过什么
+
+- 只在 Mac 上检查过：Chrome 里看过浅色、深色和键盘操作，Electron 的真窗口里看过圆角、影子、拖动和菜单。
+- Windows 的样子和按键也是在 Mac 上看的，还没在真的 Windows 上跑过。Tauri 和读屏软件也没试过。
+
+## 用之前要知道的
+
+- 组件不知道外面是 Electron、Tauri 还是浏览器。窗口有没有焦点自己看得到，全屏、窗口按钮和 macOS 圆钮的位置通过 `WindowFrame` 的参数接，见[装进项目](install.md)。
+- 表格、列表、树和文件宫格的选中、键盘和拖动是同一套，几千行也不用另加虚拟滚动的库。排序、筛选和改完后的保存由页面做。
+- 拖进来、粘贴进来的文件只检查格式和大小，交给页面的是浏览器的 `File`。要文件在磁盘上的位置，由外壳取。
+- 日期的值是不带时区的字符串，和管理后台[相同](../admin/components.md#用之前要知道的)。
+- 支付方式标志和品牌标志收哪些、怎么换，见[标志和商标](../logos.md)。

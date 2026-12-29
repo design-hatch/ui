@@ -5,7 +5,7 @@ import { type ReactNode, useEffect, useRef } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { cx, dragArea, noDrag } from "@/components/ui/lib";
 import { useDragRegion } from "@/components/ui/parts/window-state";
-import { usePlatform } from "@/components/ui/platform";
+import { usePlatform, usePopupContainer } from "@/components/ui/platform";
 import type { Shortcut } from "@/components/ui/shortcut";
 import { useShortcut } from "@/components/ui/use-shortcut";
 import { WindowControls } from "@/components/ui/window-controls";
@@ -101,8 +101,9 @@ export type BackForwardProps = {
 
 /** 后退和前进，放在 TitleBar 或 Sidebar 的 nav 里。快捷键和鼠标侧键也接好了 */
 export function BackForward({ onBack, onForward }: BackForwardProps) {
-  useShortcut(BACK, () => onBack?.(), { disabled: !onBack });
-  useShortcut(FORWARD, () => onForward?.(), { disabled: !onForward });
+  // 退到头时也接住，不然浏览器会拿去换页
+  useShortcut(BACK, () => onBack?.());
+  useShortcut(FORWARD, () => onForward?.());
   useSideButtons(onBack, onForward);
   return (
     <div className="flex">
@@ -131,6 +132,7 @@ export function BackForward({ onBack, onForward }: BackForwardProps) {
 
 /** 鼠标侧面的两个键 */
 function useSideButtons(onBack?: () => void, onForward?: () => void) {
+  const container = usePopupContainer();
   const latest = useRef([onBack, onForward]);
   useEffect(() => {
     latest.current = [onBack, onForward];
@@ -138,14 +140,13 @@ function useSideButtons(onBack?: () => void, onForward?: () => void) {
   useEffect(() => {
     const onMouseUp = (event: MouseEvent) => {
       if (event.button !== 3 && event.button !== 4) return;
-      const run = latest.current[event.button - 3];
-      // 开着对话框时不换页
-      if (!run || document.querySelector("[data-modal][data-open]")) return;
-      // 网页自己也会用侧键后退，拦下来，不然退两次
+      // 网页自己也会用侧键后退，一直拦着：不然会退两次，开着对话框时也会换页
       event.preventDefault();
-      run();
+      const box = container?.current ?? document.body;
+      if (box.contains(event.target as Node) && !box.querySelector("[data-modal][data-open]"))
+        latest.current[event.button - 3]?.();
     };
     window.addEventListener("mouseup", onMouseUp);
     return () => window.removeEventListener("mouseup", onMouseUp);
-  }, []);
+  }, [container]);
 }

@@ -1,5 +1,6 @@
 import { COMPONENTS } from "./boards.ts";
-import { open, type Point } from "./browser.ts";
+import { open } from "./browser.ts";
+import { findLowContrast, findUnnamed, pressButtons } from "./checks.ts";
 import { fail, type Look, readArgs, showDemo, type Subject } from "./showcase.ts";
 
 // 逐个打开示例，查每个组件都该做到的几样。一个组件打印一行，最后写明细：
@@ -39,237 +40,9 @@ const findOverflow = (id: string) => {
   return `宽出 ${extra}px${culprit ? `，${window.describeElement(culprit)}` : ""}`;
 };
 
-/** 要有名字的角色。前面是标准的，后面几个是 Chrome 给原生控件起的 */
-const CONTROLS = new Set([
-  ...["button", "link", "textbox", "searchbox", "combobox", "listbox", "checkbox", "radio"],
-  ...["switch", "slider", "spinbutton", "menuitem", "menuitemcheckbox", "menuitemradio", "tab"],
-  ...["option", "treeitem", "DisclosureTriangle", "ColorWell", "Date", "DateTime", "InputTime"],
-]);
-
-/** 能用的按钮，按在页面里的顺序 */
-const listButtons = (id: string) =>
-  [...document.querySelectorAll(`#${CSS.escape(id)} :is(button, [role=button])`)].filter(
-    (button) =>
-      button.checkVisibility({ visibilityProperty: true }) &&
-      !button.matches(":disabled, [aria-disabled=true]") &&
-      !button.closest("[inert]"),
-  );
-
-/** 里面用方向键走，所以大多数是 tabindex="-1" */
-const COMPOSITE =
-  "[role=toolbar], [role=tablist], [role=radiogroup], [role=grid], [role=tree], [role=listbox], [role=menubar], [role=menu]";
-
-/**
- * 在页面里执行：先按哪个后按哪个。同一个示例里长得一样的轮着来，
- * 日历的几十天、侧边栏的几十行按不完时，漏掉的都是重复的
- */
-const sortButtons = (buttons: Element[], id: string) => {
-  const rows = [...(document.getElementById(id)?.children ?? [])];
-  const seen = new Map<string, number>();
-  return buttons
-    .map((button, index) => {
-      const key = `${rows.findIndex((row) => row.contains(button))} ${button.className}`;
-      const round = seen.get(key) ?? 0;
-      seen.set(key, round + 1);
-      return { index, round };
-    })
-    .sort((a, b) => a.round - b.round)
-    .map(({ index }) => index);
-};
-
-/** 在页面里执行：现在的样子，按之前和之后不一样就说明按钮起了作用 */
-const snapshot = () =>
-  location.href +
-  document.body.innerHTML.replace(/ (?:tabindex|style|data-focus[\w-]*)="[^"]*"/g, "");
-
-/** 在页面里执行：对比度不够的文字，颜色一样的只列一处 */
-const findLowContrast = (id: string) => {
-  const canvas = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
-  if (!canvas) return [];
-  type Color = [number, number, number, number];
-  const known = new Map<string, Color>();
-  /** 颜色可能写成 oklch()、color-mix()，画出来再读 */
-  const read = (color: string): Color => {
-    let value = known.get(color);
-    if (!value) {
-      canvas.clearRect(0, 0, 1, 1);
-      canvas.fillStyle = color;
-      canvas.fillRect(0, 0, 1, 1);
-      const [r = 0, g = 0, b = 0, a = 0] = canvas.getImageData(0, 0, 1, 1).data;
-      value = [r, g, b, a / 255];
-      known.set(color, value);
-    }
-    return value;
-  };
-  const over = ([r, g, b, a]: Color, [br, bg, bb]: Color): Color => [
-    r * a + br * (1 - a),
-    g * a + bg * (1 - a),
-    b * a + bb * (1 - a),
-    1,
-  ];
-  const luminance = (color: Color) => {
-    const [r = 0, g = 0, b = 0] = color.slice(0, 3).map((value) => {
-      const part = value / 255;
-      return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-  const hex = (color: Color) =>
-    `#${color
-      .slice(0, 3)
-      .map((value) => Math.round(value).toString(16).padStart(2, "0"))
-      .join("")}`;
-
-  const found = new Map<string, string>();
-  const check = (element: Element, color: string, text: string) => {
-    // 底下一层层叠上来，直到不透明的为止。带图片、渐变的算不准，不算
-    const layers: Color[] = [];
-    let opacity = 1;
-    for (let one: Element | null = element; one; one = one.parentElement) {
-      const style = getComputedStyle(one);
-      if (style.backgroundImage !== "none") return;
-      const background = read(style.backgroundColor);
-      layers.push(background);
-      opacity *= Number(style.opacity);
-      if (background[3] === 1) break;
-    }
-    const ground = layers.reduceRight<Color>(
-      (below, layer) => over(layer, below),
-      [255, 255, 255, 1],
-    );
-    const [r, g, b, a] = read(color);
-    if (a === 0) return;
-    const front = over([r, g, b, a * opacity], ground);
-    const [one, two] = [luminance(front), luminance(ground)];
-    const ratio = (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05);
-    const { fontSize, fontWeight } = getComputedStyle(element);
-    const size = parseFloat(fontSize);
-    const isLarge = size >= 24 || (size >= 18.66 && Number(fontWeight) >= 700);
-    if (ratio >= (isLarge ? 3 : 4.5) - 0.01) return;
-    const key = `${hex(front)} 在 ${hex(ground)} 上只有 ${ratio.toFixed(2)}`;
-    if (!found.has(key)) found.set(key, `“${text.trim().replace(/\s+/g, " ").slice(0, 16)}”`);
-  };
-
-  const roots = document.querySelectorAll(`#${CSS.escape(id)}, body > :not(#root)`);
-  const disabled = ":disabled, [aria-disabled=true], [data-disabled], [inert]";
-  /** 禁用的控件，标题和说明也跟着变浅。它们可能写在外面，用 id 指过来 */
-  const words = [...document.querySelectorAll(disabled)].flatMap((control) => [
-    ...((control as HTMLInputElement).labels ?? []),
-    ...["aria-labelledby", "aria-describedby"]
-      .flatMap((name) => control.getAttribute(name)?.split(" ") ?? [])
-      .map((one) => document.getElementById(one)),
-  ]);
-  for (const element of [...roots].flatMap((root) => [root, ...root.querySelectorAll("*")])) {
-    if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
-    if (element.closest(`${disabled}, svg, .sr-only`)) continue;
-    if (words.some((word) => word?.contains(element))) continue;
-    const { width, height } = element.getBoundingClientRect();
-    if (width < 3 || height < 3) continue;
-    if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
-      const isEmpty = !element.value;
-      const style = getComputedStyle(element, isEmpty ? "::placeholder" : undefined);
-      const text = isEmpty ? element.placeholder : element.value;
-      if (text && /text|search|url|tel|email|number|textarea/.test(element.type))
-        check(element, style.color, text);
-      continue;
-    }
-    const text = [...element.childNodes]
-      .filter((node) => node.nodeType === Node.TEXT_NODE)
-      .map((node) => node.nodeValue ?? "")
-      .join("");
-    if (text.trim()) check(element, getComputedStyle(element).color, text);
-  }
-  return [...found].map(([key, where]) => `${where} ${key}`);
-};
-
 const { subjects, looks, base } = readArgs();
 if (subjects.some(({ kind }) => kind === "screen")) fail("只查组件的示例，不查整屏");
 const page = await open(undefined, { scale: 1 });
-
-/** 读屏树里没有名字的控件 */
-async function findUnnamed(): Promise<string[]> {
-  const { nodes } = await page.send("Accessibility.getFullAXTree");
-  const found: string[] = [];
-  for (const { ignored, role, name, backendDOMNodeId } of nodes) {
-    if (ignored || !CONTROLS.has(role?.value) || name?.value?.trim()) continue;
-    const { object } = await page.send("DOM.resolveNode", { backendNodeId: backendDOMNodeId });
-    const { result } = await page.send("Runtime.callFunctionOn", {
-      functionDeclaration: "function () { return window.describeElement(this); }",
-      objectId: object.objectId,
-      returnByValue: true,
-    });
-    found.push(`${role.value} 没有名字：${result.value}`);
-  }
-  return found;
-}
-
-type Note = (kind: Kind, text: string) => void;
-
-/** 逐个按按钮，记下掉了焦点的。返回按了几个、一共几个 */
-async function pressButtons(subject: Subject, look: Look, note: Note): Promise<[number, number]> {
-  const { name } = subject;
-  const { evaluate, settle, press } = page;
-  const buttons = `(${listButtons})(${JSON.stringify(name)})`;
-  /** 焦点在 body 上，等一秒也没有回来 */
-  const isLost = () =>
-    page
-      .waitFor(() => document.activeElement && document.activeElement !== document.body, 1000)
-      .then(
-        () => false,
-        () => true,
-      );
-  const busy = () => evaluate(() => document.querySelectorAll("[aria-busy=true]").length);
-  const order: number[] = await evaluate(`(${sortButtons})(${buttons}, ${JSON.stringify(name)})`);
-  /** 一打开就在的，前面已经记过了 */
-  const unnamed = new Set(await findUnnamed());
-  const start = Date.now();
-  for (const [count, index] of order.entries()) {
-    if (Date.now() - start > LIMIT) return [count, order.length];
-    const [before, busyBefore] = [await evaluate(snapshot), await busy()];
-    const target: { which: string; spot?: Point } | undefined = await evaluate(`(() => {
-      const button = ${buttons}[${index}];
-      button?.focus({ focusVisible: true });
-      if (!button || document.activeElement !== button) return undefined;
-      const which = window.describeElement(button);
-      if (button.tabIndex >= 0 || button.closest("${COMPOSITE}")) return { which };
-      const { x, y, width, height } = button.getBoundingClientRect();
-      return { which, spot: { x: x + width / 2, y: y + height / 2 } };
-    })()`);
-    // 要鼠标移上去才出现的这类，聚焦不上就跳过
-    if (!target) continue;
-    const { which, spot } = target;
-    // 键盘走不到的用鼠标点，例如数字框的加减、输入框里的清除
-    if (spot) await page.click(spot);
-    else await press("Enter");
-    await settle(3000);
-    // 转圈的等它转完，常见的是转完按钮禁用了，焦点就掉了
-    if ((await busy()) > busyBefore)
-      await page
-        .waitFor(
-          (count: number) => document.querySelectorAll("[aria-busy=true]").length <= count,
-          4000,
-          busyBefore,
-        )
-        .then(() => settle(1000))
-        .catch(() => {});
-    const lost = await isLost();
-    if (lost) note("焦点", `${spot ? "点了" : "按回车"}以后掉到 body：${which}`);
-    if ((await evaluate(snapshot)) === before) continue;
-    // 弹出来的里面也要有名字，关掉以后焦点要回来
-    for (const text of await findUnnamed()) {
-      if (!unnamed.has(text)) note("名字", `${text}（按了 ${which} 以后）`);
-      unnamed.add(text);
-    }
-    if (!lost) {
-      await press("Escape");
-      await settle(3000);
-      if (await isLost()) note("焦点", `按了以后再按 Esc，掉到 body：${which}`);
-    }
-    // 弹出来又关掉的，和按之前一样，不用重新打开
-    if ((await evaluate(snapshot)) !== before) await showDemo(page, base, subject, look);
-  }
-  return [order.length, order.length];
-}
 
 type Result = { found: Map<Kind, Set<string>>; pressed: number; total: number };
 /** 有没有该改的。对比度只列出来 */
@@ -281,7 +54,8 @@ async function check(subject: Subject, look: Look): Promise<Result | undefined> 
   const { name } = subject;
   // 同样的话只记一次
   const found = new Map(KINDS.map((kind) => [kind, new Set<string>()]));
-  const note: Note = (kind, text) => void found.get(kind)?.add(text);
+  const note = (kind: Kind, text: string) => void found.get(kind)?.add(text);
+  const root = `#${name}`;
   let [pressed, total] = [0, 0];
   page.errors.length = 0;
   page.logs.length = 0;
@@ -298,13 +72,19 @@ async function check(subject: Subject, look: Look): Promise<Result | undefined> 
       const text = await page.evaluate(findOverflow, name);
       if (text) note("溢出", `${width} 宽时${text}`);
     }
-    for (const text of await findUnnamed()) note("名字", text);
+    for (const text of await findUnnamed(page)) note("名字", text);
     for (const scheme of ["dark", "light"] as const) {
       await showDemo(page, base, subject, { ...look, scheme });
-      for (const text of await page.evaluate(findLowContrast, name))
+      for (const text of await page.evaluate(findLowContrast, root))
         note("对比度", `${scheme === "dark" ? "深色" : "浅色"}，${text}`);
     }
-    [pressed, total] = await pressButtons(subject, look, note);
+    [pressed, total] = await pressButtons(page, {
+      root,
+      limit: LIMIT,
+      reopen: () => showDemo(page, base, subject, look),
+      // 示例里有很多只给人看样子的按钮，按了没反应不算
+      note: (kind, text) => kind !== "没反应" && note(kind, text),
+    });
   } catch (error) {
     note("报错", (error as Error).message);
     // 可能是页面正在重新加载，等它打开，下面才看得出来

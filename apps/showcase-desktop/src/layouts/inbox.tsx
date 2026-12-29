@@ -10,22 +10,25 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { ContextMenu } from "@/components/ui/context-menu";
 import { confirm } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
+import { tabStopIn } from "@/components/ui/focus-return";
 import { StatusBar, StatusBarItem } from "@/components/ui/status-bar";
 import { toast } from "@/components/ui/toast";
 import { SelectionToolbar, Toolbar } from "@/components/ui/toolbar";
-import { type Actions, CommandItems, useCommandList, useCommands } from "./commands";
+import { attempt } from "./attempt";
+import { type Actions, CommandItems, useCommand, useCommands } from "./commands";
 import { ContentColumn } from "./content-column";
 import { type DocumentItem, hasFilter, NO_FILTER } from "./documents";
 import { DocumentMenu, FilterMenu, SortMenu } from "./inbox-menus";
 import { InboxTable } from "./inbox-table";
-import { useInbox } from "./use-inbox";
+import { useHere } from "./use-here";
+import { type InboxChanges, useInbox } from "./use-inbox";
 
-export type InboxProps = {
+export type InboxProps = InboxChanges & {
   documents: readonly DocumentItem[];
   /** 打开时选中哪几份，写它们的 id */
   selected?: readonly string[];
@@ -38,8 +41,6 @@ export type InboxProps = {
   /** 标题行下面的横幅 */
   banner?: ReactNode;
   onOpen: (item: DocumentItem) => void;
-  /** 去服务器删掉，没成功时返回原因 */
-  onRemove: (list: readonly DocumentItem[]) => Promise<string | undefined>;
   /** 还没做的几样：分享、移动、导出、显示简介 */
   onMore: () => void;
 };
@@ -57,25 +58,36 @@ export function Inbox({
   loading = false,
   banner,
   onOpen,
+  onRename,
+  onAdd,
   onRemove,
   onMore,
 }: InboxProps) {
-  const inbox = useInbox({ documents, selected, query, now });
+  const inbox = useInbox({ documents, selected, query, now, onRename, onAdd });
   const { rows, chosen, filter, setFilter, sort, setSort, setSelected } = inbox;
-  const { run } = useCommandList();
+  const create = useCommand("new");
   const filtering = hasFilter({ ...filter, query: "" });
+  const box = useRef<HTMLDivElement>(null);
+  const here = useHere();
 
-  const remove = async (list: readonly DocumentItem[]) => {
-    const agreed = await confirm({
+  const remove = (list: readonly DocumentItem[]) =>
+    void confirm({
       danger: true,
       title: `永久删除${nameOf(list)}？`,
       description: "删除后不能恢复。",
-      primary: { label: "永久删除", onClick: () => onRemove(list) },
+      primary: {
+        label: "永久删除",
+        onClick: async () => {
+          const reason = await attempt(() => onRemove(list));
+          if (!reason) toast.success(`已删除${nameOf(list)}`);
+          // 等结果时去了别的页面，写着原因的确认框也跟着没了
+          else if (!here.current) toast.error(`没有删除${nameOf(list)}：${reason}`);
+          return reason;
+        },
+      },
+      // 选中的几行没了，工具栏也换回来了：停到接上来的那一行
+      focusAfterClose: () => tabStopIn(box.current),
     });
-    if (!agreed) return;
-    inbox.remove(list);
-    toast.success(`已删除${nameOf(list)}`);
-  };
 
   /** 能对这几份做什么。菜单栏、右键菜单和行尾的“更多”都从这里来 */
   const actionsOf = (list: readonly DocumentItem[]): Actions => {
@@ -87,7 +99,7 @@ export function Inbox({
       rename: { run: () => inbox.setRenaming(first.id), disabled: list.length > 1 },
       duplicate: () => inbox.duplicate(list),
       info: onMore,
-      delete: () => void remove(list),
+      delete: () => remove(list),
     };
   };
   useCommands({ ...actionsOf(chosen), "select-all": inbox.selectAll });
@@ -96,9 +108,11 @@ export function Inbox({
     <DocumentMenu actions={actionsOf(list)} onShare={onMore} />
   );
 
+  const title = query ? "搜索结果" : "收件箱";
   const toolbar =
     chosen.length > 1 ? (
       <SelectionToolbar
+        title={title}
         count={chosen.length}
         onClear={() => setSelected(new Set())}
         tools={[
@@ -113,14 +127,14 @@ export function Inbox({
           { key: "export", icon: Download, label: "导出", onSelect: onMore },
         ]}
         action={
-          <Button variant="danger" size="lg" icon={Trash2} onClick={() => void remove(chosen)}>
+          <Button variant="danger" size="lg" icon={Trash2} onClick={() => remove(chosen)}>
             删除
           </Button>
         }
       />
     ) : (
       <Toolbar
-        title={query ? "搜索结果" : "收件箱"}
+        title={title}
         count={loading ? undefined : rows.length}
         tools={[
           {
@@ -140,7 +154,7 @@ export function Inbox({
           { key: "grid", icon: LayoutGrid, label: "宫格", selected: false, onSelect: onMore },
         ]}
         action={
-          <Button size="lg" icon={Plus} onClick={() => run("new")}>
+          <Button size="lg" icon={Plus} {...create}>
             新建
           </Button>
         }
@@ -173,13 +187,13 @@ export function Inbox({
           )
         }
       >
-        <div className="flex min-h-0 flex-1 flex-col">
+        <div ref={box} className="flex min-h-0 flex-1 flex-col">
           <InboxTable
             inbox={inbox}
             now={now}
             loading={loading}
             onOpen={onOpen}
-            onRemove={(list) => void remove(list)}
+            onRemove={remove}
             menu={menu}
             empty={
               query || filtering ? (

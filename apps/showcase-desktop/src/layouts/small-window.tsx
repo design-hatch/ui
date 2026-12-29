@@ -4,8 +4,12 @@ import { usePlatform } from "@/components/ui/platform";
 import { TitleBar } from "@/components/ui/title-bar";
 import { WindowFrame, type WindowFrameProps } from "@/components/ui/window-frame";
 import { type Actions, CommandScope } from "./commands";
+import { WindowCommands } from "./window-commands";
 
-export type SmallWindowProps = Pick<WindowFrameProps, "active" | "onClose" | "onMinimize"> & {
+export type SmallWindowProps = Pick<
+  WindowFrameProps,
+  "active" | "native" | "onClose" | "onMinimize" | "onControlsMove"
+> & {
   /** 标题栏里的字。窗口里已经写着大标题的不传 */
   title?: string;
   /**
@@ -41,6 +45,7 @@ export function SmallWindow({
           )
         }
       >
+        <WindowCommands />
         {sidebar}
         {plain ? (
           children

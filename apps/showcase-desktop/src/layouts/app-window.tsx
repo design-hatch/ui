@@ -4,12 +4,14 @@ import {
   type ReactNode,
   type RefObject,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { IconButton } from "@/components/ui/icon-button";
+import { isComposing } from "@/components/ui/lib";
 import { MenuBar } from "@/components/ui/menu-bar";
 import { usePlatform } from "@/components/ui/platform";
 import { SearchField } from "@/components/ui/search-field";
@@ -18,9 +20,12 @@ import { BackForward, type BackForwardProps, TitleBar } from "@/components/ui/ti
 import { WindowFrame, type WindowFrameProps } from "@/components/ui/window-frame";
 import { type Actions, APP_MENUS, CommandItems, CommandScope, useCommands } from "./commands";
 import { InspectorPane } from "./inspector-pane";
-import { ResizablePane, SIDEBAR } from "./split-columns";
+import { CONTENT, DETAIL, GAP, INSPECTOR, LIST, SIDEBAR } from "./pane-widths";
+import { ResizablePane, SidebarWidthContext } from "./split-columns";
+import { createStore } from "./store";
 import { useRemembered } from "./use-remembered";
 import { useNarrow } from "./use-window-width";
+import { WindowCommands } from "./window-commands";
 import { WindowPartsContext, type WindowPart } from "./window-parts";
 
 /** 应用里的搜索。编辑器没有，⌘F 归查找栏 */
@@ -33,7 +38,15 @@ export type AppSearch = {
 
 export type AppWindowProps = Pick<
   WindowFrameProps,
-  "active" | "maximized" | "fullScreen" | "onClose" | "onMinimize" | "onMaximizedChange"
+  | "active"
+  | "maximized"
+  | "fullScreen"
+  | "native"
+  | "onClose"
+  | "onMinimize"
+  | "onMaximizedChange"
+  | "onControlsMove"
+  | "ref"
 > & {
   /** 侧边栏里的几组。文件树、大纲、图层写在组的 content 里 */
   groups: readonly SidebarGroup[];
@@ -41,6 +54,8 @@ export type AppWindowProps = Pick<
   onSelect?: (key: string) => void;
   /** 侧边栏一直收成图标栏，例如聊天。不传时窗口窄于 900 才收 */
   rail?: boolean;
+  /** 内容自己又分成列表和详情：侧边栏窄于 920 就收，拖宽时也多给它们留一点 */
+  threeColumns?: boolean;
   nav?: BackForwardProps;
   search?: AppSearch;
   account: { name: string; src?: string };
@@ -80,6 +95,7 @@ export function AppWindow({
   current,
   onSelect,
   rail = false,
+  threeColumns = false,
   children,
   ...frame
 }: AppWindowProps) {
@@ -95,11 +111,27 @@ export function AppWindow({
     input.current.focus();
     input.current.select();
   };
+  /** 正在搜索时开关侧边栏：搜索框换了地方，光标跟过去接着写 */
+  const typing = useRef(false);
+  useLayoutEffect(() => {
+    if (!typing.current) return;
+    typing.current = false;
+    const { current } = input;
+    if (!current) return setSearching(true);
+    current.focus();
+    current.setSelectionRange(current.value.length, current.value.length);
+  }, [sidebarShown]);
 
   // 只有真的开关了才换新的，里面的页面才不会跟着重画
   const sidebar = useMemo(
-    () => ({ shown: sidebarShown, toggle: () => setSidebarShown(!sidebarShown) }),
-    [sidebarShown],
+    () => ({
+      shown: sidebarShown,
+      toggle: () => {
+        typing.current = mac && document.activeElement === input.current;
+        setSidebarShown(!sidebarShown);
+      },
+    }),
+    [sidebarShown, mac],
   );
   const statusBar = useMemo(
     () => ({ shown: statusShown, toggle: () => setStatusShown(!statusShown) }),
@@ -118,8 +150,8 @@ export function AppWindow({
       />
     );
   const history = <BackForward {...nav} />;
-  /** 点了标题栏上的“显示侧栏”：那个按钮跟着没了，焦点去侧边栏 */
-  const landing = useRef(false);
+  /** 点的东西跟着没了，侧边栏变好以后焦点去它的哪里 */
+  const landing = useRef<string>(undefined);
   const titleBar = (!mac || !sidebarShown) && (
     <TitleBar
       icon={<BrandLogo type="mark" size={16} />}
@@ -144,7 +176,7 @@ export function AppWindow({
               shortcut="mod+b"
               dim
               onClick={() => {
-                landing.current = true;
+                landing.current = "[aria-current]";
                 sidebar.toggle();
               }}
             />
@@ -177,16 +209,18 @@ export function AppWindow({
           sidebar={sidebar}
           statusBar={statusBar}
           inspector={inspector}
-          sidebarPane={(squeezed) =>
+          threeColumns={threeColumns}
+          sidebarPane={(room) =>
             sidebarShown && (
               <SidebarPane
+                {...room}
                 rail={rail}
-                squeezed={squeezed}
+                collapseAt={threeColumns ? "threeColumns" : "sidebar"}
                 searching={searching}
                 onSearchingChange={setSearching}
                 input={input}
                 landing={landing}
-                hasQuery={!!search?.value}
+                hasQuery={mac && !!search?.value}
                 onSearch={mac && search ? find : undefined}
                 groups={groups}
                 current={current}
@@ -216,24 +250,42 @@ export function AppWindow({
   );
 }
 
-type SidebarPaneProps = Pick<
-  Parameters<typeof Sidebar>[0],
-  "groups" | "current" | "onSelect" | "onSearch" | "nav" | "search" | "account" | "actions"
-> & {
-  rail: boolean;
+/** 旁边的几块给侧边栏留了多少地方 */
+type SidebarRoom = {
+  /** 旁边的内容最少要留多宽 */
+  rest: number;
+  /** 开着检查器、窗口又不够宽时，先压到最窄 */
   squeezed: boolean;
-  searching: boolean;
-  onSearchingChange: (searching: boolean) => void;
-  input: RefObject<HTMLInputElement | null>;
-  /** 刚出现时要不要接住焦点 */
-  landing: RefObject<boolean>;
-  hasQuery: boolean;
+  /** 现在多宽，告诉旁边的几栏 */
+  onWidth: (width: number) => void;
 };
 
-/** 窄窗口里收成图标栏。点了里面的搜索就先展开，写了字的一直展开，不然看不到搜的是什么 */
+type SidebarPaneProps = SidebarRoom &
+  Pick<
+    Parameters<typeof Sidebar>[0],
+    "groups" | "current" | "onSelect" | "onSearch" | "nav" | "search" | "account" | "actions"
+  > & {
+    rail: boolean;
+    /** 窗口窄于多少时收成图标栏，见 use-window-width.ts */
+    collapseAt: "sidebar" | "threeColumns";
+    searching: boolean;
+    onSearchingChange: (searching: boolean) => void;
+    input: RefObject<HTMLInputElement | null>;
+    /** 出现、收起以后焦点去哪里，写选择器 */
+    landing: RefObject<string | undefined>;
+    hasQuery: boolean;
+  };
+
+/**
+ * 窄窗口里收成图标栏。点了里面的搜索就先展开，光标还在搜索框里、写了字的一直展开，
+ * 不然看不到搜的是什么。这样展开时用最窄的宽度，内容才放得下
+ */
 function SidebarPane({
-  rail,
+  rest: contentRoom,
   squeezed,
+  onWidth,
+  rail,
+  collapseAt,
   searching,
   onSearchingChange,
   input,
@@ -241,19 +293,25 @@ function SidebarPane({
   hasQuery,
   ...rest
 }: SidebarPaneProps) {
-  const narrow = useNarrow("sidebar");
-  const collapsed = (rail || narrow) && !searching && !hasQuery;
+  const mac = usePlatform() === "mac";
+  const narrow = useNarrow(collapseAt);
+  const small = rail || narrow;
+  const collapsed = small && !searching && !hasQuery;
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!landing.current) return;
-    landing.current = false;
-    box.current?.querySelector<HTMLElement>("[aria-current]")?.focus();
-  }, [landing]);
+    box.current?.querySelector<HTMLElement>(landing.current)?.focus();
+    landing.current = undefined;
+  }, [landing, collapsed]);
 
   useEffect(() => {
     if (!searching) return;
     input.current?.focus();
+    const leave = () => {
+      // 在里面展开了账号菜单、通知：它们画在侧边栏外面，这时收起，打开它们的按钮就挪走了
+      if (!box.current?.querySelector("[data-popup-open]")) onSearchingChange(false);
+    };
     // 点了、用键盘走到了侧边栏外面，就是搜完了。鼠标要等松开再收：
     // 按着的时候收，里面的内容会挪开，松手时按的已经是别的东西
     const isOutside = ({ target }: Event) =>
@@ -266,10 +324,10 @@ function SidebarPane({
       const left = pressed === "outside";
       pressed = undefined;
       // 松开以后马上还有一下点击，等它过去
-      if (left) setTimeout(() => onSearchingChange(false));
+      if (left) setTimeout(leave);
     };
     const onFocusIn = (event: Event) => {
-      if (!pressed && isOutside(event)) onSearchingChange(false);
+      if (!pressed && isOutside(event)) leave();
     };
     window.addEventListener("pointerdown", onDown, true);
     window.addEventListener("pointerup", onUp, true);
@@ -287,22 +345,43 @@ function SidebarPane({
     <div
       ref={box}
       className="contents"
+      onFocus={({ target }) => {
+        // 光标在里面时把字删光，也不能收起来
+        if (target === input.current) onSearchingChange(true);
+      }}
       onKeyDown={(event) => {
         // 里面的搜索框已经空了，再按 Esc 才会传到这里
-        if (event.key === "Escape" && searching) onSearchingChange(false);
+        if (event.key !== "Escape" || !searching || isComposing(event)) return;
+        // 焦点回不到来的地方时，去换上来的搜索图标
+        if (small && document.activeElement === document.body)
+          landing.current = "[data-search] button";
+        onSearchingChange(false);
       }}
     >
       <ResizablePane
         name="sidebar"
         label="侧边栏宽度"
         widths={SIDEBAR}
+        rest={contentRoom}
         fixed={collapsed}
-        squeezed={squeezed}
+        squeezed={squeezed || small}
       >
-        {({ id, width }) => <Sidebar id={id} width={width} collapsed={collapsed} {...rest} />}
+        {({ id, width }) => (
+          <>
+            <Sidebar id={id} width={width} collapsed={collapsed} {...rest} />
+            <Report width={collapsed ? (mac ? 80 : 72) : width} onWidth={onWidth} />
+          </>
+        )}
       </ResizablePane>
     </div>
   );
+}
+
+/** 把侧边栏现在的宽度说出去，没有了就是 0 */
+function Report({ width, onWidth }: { width: number; onWidth: (width: number) => void }) {
+  useLayoutEffect(() => onWidth(width), [width, onWidth]);
+  useLayoutEffect(() => () => onWidth(0), [onWidth]);
+  return null;
 }
 
 /** 窗口框里面的几块。窗口多宽要在框里面才量得到，所以单独一层 */
@@ -310,29 +389,39 @@ function Panes({
   sidebar,
   statusBar,
   inspector: panel,
+  threeColumns,
   sidebarPane,
   children,
 }: {
   sidebar: WindowPart;
   statusBar: WindowPart;
   inspector?: ReactNode;
-  /** 开着检查器、窗口又不够宽时，侧边栏先压到最窄 */
-  sidebarPane: (squeezed: boolean) => ReactNode;
+  threeColumns: boolean;
+  sidebarPane: (room: SidebarRoom) => ReactNode;
   children: ReactNode;
 }) {
   const inspector = useInspector();
-  const squeezed = useNarrow("panes") && !!panel && inspector.shown;
+  const inspecting = !!panel && inspector.shown;
+  const squeezed = useNarrow("panes") && inspecting;
+  const [sidebarWidth] = useState(() => createStore(0));
+  // 旁边有几栏，就按它们最窄的宽度给它们留着
+  const rest = threeColumns
+    ? DETAIL + GAP + LIST[0]
+    : CONTENT + (inspecting ? GAP + INSPECTOR[0] : 0);
   useCommands(panel ? { inspector: { checked: inspector.shown, run: inspector.toggle } } : {});
   const parts = useMemo(() => ({ sidebar, statusBar, inspector }), [sidebar, statusBar, inspector]);
   return (
     <WindowPartsContext value={parts}>
-      {sidebarPane(squeezed)}
-      {children}
-      {panel && (
-        <InspectorPane shown={inspector.shown} squeezed={squeezed}>
-          {panel}
-        </InspectorPane>
-      )}
+      <WindowCommands />
+      {sidebarPane({ rest, squeezed, onWidth: sidebarWidth.set })}
+      <SidebarWidthContext value={sidebarWidth}>
+        {children}
+        {panel && (
+          <InspectorPane shown={inspector.shown} squeezed={squeezed}>
+            {panel}
+          </InspectorPane>
+        )}
+      </SidebarWidthContext>
     </WindowPartsContext>
   );
 }
