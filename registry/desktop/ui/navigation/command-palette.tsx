@@ -53,6 +53,8 @@ export type CommandPaletteProps = {
   /** 按这个快捷键打开，再按一次关上，一般是 mod+shift+p。已经登记在页面的命令表里时不用写 */
   shortcut?: Shortcut;
   placeholder?: string;
+  /** 打开时已经写着的字，例如从别处带过来的。每次打开都是它 */
+  defaultQuery?: string;
   /** 由页面搜索时传：停下来以后触发，清空和关上时传空字符串；搜到的放进 groups */
   onSearch?: (query: string) => void;
   /** 正在搜。原来的结果先留着，搜到之前按回车和方向键都不动，免得执行旧的 */
@@ -142,12 +144,13 @@ const Content = memo(
     loading = false,
     error,
     emptyHint = "换个说法试试",
+    defaultQuery = "",
     latest,
   }: ContentProps) {
     const list = useRef<HTMLDivElement>(null);
-    const [query, setQuery] = useState("");
+    const [query, setQuery] = useState(defaultQuery);
     /** 用来找的字：拼音还没选完时，先不变 */
-    const [keyword, setKeyword] = useState("");
+    const [keyword, setKeyword] = useState(defaultQuery);
     const { waiting, search } = useSearch(latest);
     const busy = loading || waiting;
 
@@ -155,6 +158,11 @@ const Content = memo(
       setKeyword(text);
       if (onSearch) search(text);
     };
+    // 打开时就写着字的，也要去搜一遍
+    useEffect(() => {
+      if (onSearch && defaultQuery) search(defaultQuery);
+      // 只在刚打开时
+    }, []);
     const written = keyword.trim() !== "";
     const shown = error
       ? []
