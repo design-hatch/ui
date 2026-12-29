@@ -249,6 +249,8 @@ const CONTROL =
 const TEXT = "input:not([type=checkbox], [type=radio]), textarea, [contenteditable=true]";
 /** 从这里打开的菜单、对话框，见 floating.ts */
 const FLOATING = "[data-floating], [data-modal]";
+/** 焦点哪里都不在 */
+const isNowhere = (element: Element | null) => element === null || element === document.body;
 const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock", "Fn"]);
 /** 带着 ⌘、Ctrl 按的快捷键里，会移动焦点的只有这几个 */
 const MOVES_FOCUS = /^(Arrow|Backspace|Delete)/;
@@ -466,9 +468,14 @@ export function useCollection({
     if (row) focusOn(row);
     else goal.current = { key };
   };
-  /** 从这里打开的菜单、对话框里。列表自己就放在对话框里时，那个对话框不算 */
+  /**
+   * 在从这里打开的菜单、对话框里。列表自己就放在对话框里时，那个对话框不算。
+   * 对话框开着、焦点却哪里都不在的也算：窗口嵌在网页的框里，点了框外面就这样
+   */
   const isLayer = (element: Element | null) => {
-    const layer = element?.closest(FLOATING);
+    const layer = isNowhere(element)
+      ? [...document.querySelectorAll("[data-modal][data-open]")].at(-1)
+      : element?.closest(FLOATING);
     return !!layer && !layer.contains(root.current);
   };
   /** 停在整个列表上，或者外面滚动的那一层上，不是哪一项 */
@@ -489,8 +496,9 @@ export function useCollection({
   /** 焦点哪里都不在，是停着的那一项没了；停在整个列表上，是原来空着、现在有了 */
   const recover = () => {
     const { activeElement: active } = document;
-    const lost = active === null || active === document.body;
-    if (lost ? inside.current : stop !== null && isAround(active))
+    const due = isNowhere(active) ? inside.current : stop !== null && active && isAround(active);
+    // 人不在这个窗口里时不把焦点抢过来，切回来再看
+    if (due && !isLayer(active) && document.hasFocus())
       focusOn(stop === null ? root.current : rowOf(stop));
   };
   useLayoutEffect(() => {
@@ -598,6 +606,7 @@ export function useCollection({
     const { signal } = listening;
     const onFocus = ({ timeStamp }: Event) => {
       woke.current = timeStamp;
+      latest.current.recover();
     };
     addEventListener("focus", onFocus, { signal });
     addEventListener("blur", stopSlow, { signal });
