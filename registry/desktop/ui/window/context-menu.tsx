@@ -18,7 +18,7 @@ import { useCloseOnBlur } from "@/components/ui/platform";
 export type ContextMenuProps = {
   /**
    * MenuItem、MenuDivider、MenuSub、MenuCheck，都从 dropdown-menu 引用。
-   * 按选中的内容写的用函数：打开那一刻算一次，开着的时候不再变。
+   * 按选中的内容写的用函数：打开那一刻算一次，开着的时候不再变。什么都不返回就不弹出来。
    * 写成元素的照常跟着变，点了不收起的勾选项（keepOpen）用这一种
    */
   menu: ReactNode | (() => ReactNode);
@@ -84,6 +84,7 @@ export function ContextMenu({
   /** 写成函数的已经算好，定住了 */
   const [fixed, setFixed] = useState(false);
   const trigger = useRef<HTMLDivElement>(null);
+  const [panel, setPanel] = useState<HTMLDivElement | null>(null);
   /** 打开前停在哪里 */
   const from = useRef<HTMLElement | null>(null);
   const change = (next: boolean) => {
@@ -100,7 +101,10 @@ export function ContextMenu({
   // 打开时算好就定住：开着的时候那一项在别处没了，选中的换成了旁边一项，菜单也不会跟着变成对那一项的。
   // 右键刚换的选中还没传回来的，等传回来再定住，不然菜单是对上一项的
   useLayoutEffect(() => {
-    if (open && !fixed && typeof menu === "function" && !isPending(trigger.current)) setFixed(true);
+    if (!open || fixed || !panel || isPending(trigger.current)) return;
+    // 没有内容，例如点在空白处：还没画出来就收起，不然是一条空白
+    if (!panel.hasChildNodes()) change(false);
+    else if (typeof menu === "function") setFixed(true);
   });
   return (
     <BaseContextMenu.Root
@@ -122,6 +126,7 @@ export function ContextMenu({
         onKeyDown={openFromKeyboard}
       />
       <MenuPanel
+        ref={setPanel}
         atPointer
         width={width}
         finalFocus={() => {

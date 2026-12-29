@@ -15,7 +15,7 @@ export type MenuPanelProps = Pick<
   ComponentProps<typeof Menu.Positioner>,
   "side" | "align" | "sideOffset" | "alignOffset" | "anchor"
 > &
-  Pick<ComponentProps<typeof Menu.Popup>, "finalFocus" | "onKeyDown"> & {
+  Pick<ComponentProps<typeof Menu.Popup>, "ref" | "finalFocus" | "onKeyDown"> & {
     width?: MenuWidth;
     /** 在鼠标的位置弹出：直接淡入，不移动 */
     atPointer?: boolean;
@@ -24,6 +24,7 @@ export type MenuPanelProps = Pick<
 
 /** 菜单的面板，放在 Menu.Root 或 ContextMenu.Root 里。下拉菜单、右键菜单、菜单栏、托盘菜单共用 */
 export function MenuPanel({
+  ref,
   width = "md",
   atPointer = false,
   finalFocus,
@@ -41,6 +42,7 @@ export function MenuPanel({
         className={floatingLayer}
       >
         <Menu.Popup
+          ref={ref}
           {...floatingMark}
           finalFocus={finalFocus}
           onKeyDown={onKeyDown}
