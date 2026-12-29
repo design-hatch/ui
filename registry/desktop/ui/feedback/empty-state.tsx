@@ -66,7 +66,7 @@ export function EmptyState({
     <div
       className={cx(
         "flex w-full flex-col items-center justify-center text-center",
-        md ? "min-h-60 gap-4" : "min-h-40 gap-2",
+        md ? "gap-4 [:where(&)]:min-h-60" : "gap-2 [:where(&)]:min-h-40",
         className,
       )}
     >
