@@ -2,6 +2,7 @@
 
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { cx, focusInner, layer } from "@/components/ui/lib";
 import { usePointerDrag } from "@/components/ui/parts/use-pointer-drag";
 import type { TableColumn, TableSort } from "@/components/ui/table";
@@ -204,8 +205,9 @@ function Edge({
       onDoubleClick={() => resize.fit(left)}
       className="group/edge absolute inset-y-0 right-0 z-1 flex w-2 cursor-col-resize touch-none items-center justify-end"
     >
-      {/* 拖的时候光标不变，底下的行也不变色 */}
-      {dragging && <span className="fixed inset-0 cursor-col-resize" />}
+      {/* 拖的时候光标不变，底下的行也不变色。放到最外面，拖出表格也盖得住 */}
+      {dragging &&
+        createPortal(<div className="fixed inset-0 z-50 cursor-col-resize" />, document.body)}
       <span
         className={cx(
           "border-l-2",

@@ -21,7 +21,13 @@ import { FileLabel } from "@/components/ui/parts/file-label";
 import { itemActions, itemDrop, itemFocus, itemPicked } from "@/components/ui/parts/item-look";
 import { RenameField, type RenameFieldProps } from "@/components/ui/parts/rename-field";
 import { SelectionBand } from "@/components/ui/parts/selection-band";
-import { columnWidths, dragColumns, stretchOf } from "@/components/ui/parts/table-columns";
+import {
+  columnWidths,
+  dragColumns,
+  fitColumn,
+  holdColumns,
+  stretchOf,
+} from "@/components/ui/parts/table-columns";
 import { type Resize, TableHeader } from "@/components/ui/parts/table-header";
 import {
   type CollectionProps,
@@ -46,7 +52,7 @@ export type TableColumn<Row> = {
   sortable?: boolean;
   /** 第一次点表头按什么排，默认 asc。时间、大小一般先看新的、大的，写 desc */
   sortFirst?: "asc" | "desc";
-  /** 次要的列，表格变窄时从后往前先藏 */
+  /** 次要的列，表格变窄时从后往前先藏。都放不下时，不标的也会从后往前藏，名称一直留着 */
   minor?: boolean;
   /** 这一格放什么：NameCell、PersonCell、Tag，或者一段字。没有值时返回 null，会写“—” */
   render: (row: Row) => ReactNode;
@@ -196,10 +202,12 @@ export function Table<Row>({
         .join("\n"),
     );
   };
+  /** 正在拖的宽度。拖着的时候数据更新了，重画也照着它放，不跳回去 */
+  const moving = useRef<TableWidths | null>(null);
   const latest = useRef(() => {});
   useLayoutEffect(() => {
-    latest.current = () => place(widths);
-    place(widths);
+    latest.current = () => place(moving.current ?? widths);
+    latest.current();
   });
   useLayoutEffect(() => {
     if (!grid.current) return;
@@ -214,19 +222,32 @@ export function Table<Row>({
   };
   const resize: Resize = {
     move: (left, moved, done) => {
-      const next = { ...widths, ...dragColumns(columns, measure(widths), left, moved) };
+      const now = measure(widths);
+      const next = {
+        ...holdColumns(columns, now, widths),
+        ...dragColumns(columns, now, left, moved),
+      };
+      moving.current = done ? null : next;
       if (done) return changeWidths(next);
       const { scrollTop = 0, clientHeight = 0 } = viewport.current ?? {};
       const end = Math.min(clientHeight, collection.height - scrollTop - (inset ? SIDE : 0));
       box.current?.style.setProperty("--table-line", `${end - (inset ? TOP : 0)}px`);
       place(next);
     },
-    cancel: () => place(widths),
+    cancel: () => {
+      moving.current = null;
+      place(widths);
+    },
     fit: (left) => {
       // 名称本来就撑满剩下的，双击它右边的边，调的是右边那一列
       const key =
         left === stretch ? shown[shown.findIndex((item) => item.key === left) + 1]?.key : left;
-      if (key !== undefined) changeWidths({ ...widths, [key]: contentWidth(box.current, key) });
+      if (key === undefined) return;
+      const now = measure(widths);
+      changeWidths({
+        ...holdColumns(columns, now, widths),
+        [key]: fitColumn(columns, now, key, contentWidth(box.current, key)),
+      });
     },
   };
 
@@ -244,7 +265,8 @@ export function Table<Row>({
       ref={box}
       // 先改好选中，外面的右键菜单再打开
       {...mergeProps<"div">(rest, collection.root)}
-      className={cx("group/table relative flex min-w-0 flex-col outline-none", className)}
+      // isolate：表头的层级只在表格里面算，不盖住外面的放置区
+      className={cx("group/table relative isolate flex min-w-0 flex-col outline-none", className)}
     >
       <span role="status" className="sr-only">
         {loading ? "正在加载" : spoken}
@@ -271,6 +293,13 @@ export function Table<Row>({
           <div
             role="rowgroup"
             data-collection-off
+            // 用鼠标点了排序、全选，焦点还给表格，方向键、删除键接着能用。键盘走到表头的不动。
+            // 拖列边的已经自己拦下了
+            onMouseDown={(event) => {
+              if (event.defaultPrevented || event.button !== 0) return;
+              event.preventDefault();
+              box.current?.focus({ preventScroll: true });
+            }}
             className={cx(
               "sticky top-0 z-10 rounded-t-[inherit] bg-ui-bg-surface",
               inset && "-mx-2 px-2 pt-1",
@@ -427,6 +456,8 @@ export function Table<Row>({
       {/* 骨架、空状态盖在表头下面的整块地方，表格多高就占多高 */}
       {!filled && (
         <div
+          // 点在这里也算点空白处
+          data-collection-blank
           className={cx(
             "absolute bottom-0 overflow-hidden",
             inset ? "inset-x-2 after:bottom-2" : "inset-x-0 after:bottom-0",
