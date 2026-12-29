@@ -1,10 +1,17 @@
 import { Menu } from "@base-ui/react/menu";
 import { Menubar } from "@base-ui/react/menubar";
 import { Check, CircleDashed } from "lucide-react";
-import { Fragment, type ReactElement, type ReactNode, useEffect, useId, useState } from "react";
+import {
+  Fragment,
+  type ReactElement,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { cx } from "@/components/ui/lib";
-import { useCloseOnBlur } from "@/components/ui/platform";
 import { ariaShortcut, shortcutText } from "@/components/ui/shortcut";
 import {
   APP_MENUS,
@@ -76,7 +83,19 @@ function AppMenus({ frame, openMenu }: { frame: HTMLIFrameElement | null; openMe
   const states = useFrameCommands(frame);
   const prefix = useId();
   const [open, setOpen] = useState<string | null>(null);
-  useCloseOnBlur(open !== null, () => setOpen(null));
+  const popup = useRef<HTMLDivElement>(null);
+  // 点了窗口里、切到别的应用时收起
+  useEffect(() => {
+    if (open === null) return;
+    const listening = new AbortController();
+    const { signal } = listening;
+    const close = () => setOpen(null);
+    frame?.contentWindow?.addEventListener("pointerdown", close, { capture: true, signal });
+    // 窗口里原来开着菜单的，它收起时照例把焦点还给原来那一处，不是点了那里：再拿回来
+    const onBlur = () => setTimeout(() => (document.hasFocus() ? popup.current?.focus() : close()));
+    addEventListener("blur", onBlur, { signal });
+    return () => listening.abort();
+  }, [open, frame]);
 
   /** 框里报来了各条命令的样子再展开，不然会先闪一下全是灰的 */
   const ready = states !== null;
@@ -132,6 +151,7 @@ function AppMenus({ frame, openMenu }: { frame: HTMLIFrameElement | null; openMe
                 className="z-50 outline-none"
               >
                 <Menu.Popup
+                  ref={label === open ? popup : undefined}
                   finalFocus={frame ? false : undefined}
                   className="min-w-50 rounded-ui-lg border border-ui-border-default bg-ui-bg-raised p-1 text-ui-sm text-ui-text-primary shadow-[var(--shadow-ui-lg),0_3px_10px_var(--ui-shadow-lg-color)] outline-none select-none"
                 >
