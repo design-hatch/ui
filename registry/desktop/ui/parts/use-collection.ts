@@ -335,25 +335,28 @@ export function useCollection({
   const layout = useMemo(() => layoutOf(shape, view.width, count), [shape, view.width, count]);
   const height = totalHeight(layout);
   const frames = useRef<HTMLElement[]>([]);
-  /** 最近一次量到的，没有取整。换内容时靠它知道原来看着哪一段、滚的是哪一层 */
-  const seen = useRef<{ area: Area; scroller: Element | undefined; at: number }>(undefined);
+  /** 最近一次量到的。area 没有取整，换内容时靠它知道原来看着哪一段、滚的是哪一层 */
+  const seen = useRef<{ area: Area; view: Area; scroller: Element | undefined; at: number }>(
+    undefined,
+  );
 
-  const measure = () => {
+  /** sync 是马上画完，不然会先露出一截空白。只能在事件里用 */
+  const measure = (sync = false) => {
     const area = body.current && areaOf(body.current, frames.current);
     if (!area) return;
     const [scroller] = scrollersOf(frames.current);
-    seen.current = { area, scroller, at: scroller?.scrollTop ?? 0 };
     const next = {
       top: Math.floor(area.top / STRIDE) * STRIDE,
       height: Math.ceil(area.height / STRIDE + 1) * STRIDE,
       // 一行一项的不用知道多宽，窗口变宽时不用重画
       width: grid ? area.width : 0,
     };
-    setView((last) =>
-      last.top === next.top && last.height === next.height && last.width === next.width
-        ? last
-        : next,
-    );
+    const last = seen.current?.view;
+    seen.current = { area, view: next, scroller, at: scroller?.scrollTop ?? 0 };
+    if (last?.top === next.top && last.height === next.height && last.width === next.width) return;
+    // 宫格变宽变窄时，自己的高度也跟着变。马上画的话，外面几层在同一帧里又变一次，浏览器会报错
+    if (sync && last?.width === next.width) flushSync(() => setView(next));
+    else setView(next);
   };
   /** 上一次画的 */
   const past = useRef({ order: current.order, layout });
@@ -379,37 +382,47 @@ export function useCollection({
   // 内容变短，滚到的地方也会跟着变
   useLayoutEffect(measure, [height, grid]);
   useLayoutEffect(() => {
-    const box = body.current;
-    if (!box) return;
+    const [box, outer] = [body.current, root.current];
+    if (!box || !outer) return;
+    frames.current = framesOf(box);
+    latest.current.measure();
     const refresh = () => {
       frames.current = framesOf(box);
-      latest.current.measure();
+      latest.current.measure(true);
     };
-    refresh();
-    // 外框变了，或者同一个滚动区里列表上面的内容收起来了、多出一块。马上画完，不然会先露出一截空白
-    const sizes = new ResizeObserver(() => flushSync(refresh));
+    const sizes = new ResizeObserver(refresh);
+    for (const frame of frames.current) sizes.observe(frame);
+    // 排在列表前面的变高、收起来、拿掉了，列表也跟着挪。装着列表的那几层不看，它们会跟着列表自己变
+    const isAhead = (node: Node): node is Element =>
+      node instanceof Element &&
+      node.compareDocumentPosition(box) === Node.DOCUMENT_POSITION_FOLLOWING;
     const nodes = new MutationObserver((records) => {
-      // 拿掉的不用管，量到的会变成 0
-      for (const node of records.flatMap(({ addedNodes }) => [...addedNodes]))
-        if (node instanceof Element) sizes.observe(node);
+      for (const { addedNodes, removedNodes } of records) {
+        for (const node of addedNodes) if (isAhead(node)) sizes.observe(node);
+        for (const node of removedNodes) if (node instanceof Element) sizes.unobserve(node);
+      }
+      refresh();
     });
-    for (const frame of frames.current) {
-      for (const one of [frame, ...frame.children]) sizes.observe(one);
-      nodes.observe(frame, { childList: true });
+    const edge = frames.current.findLast((frame) => frame.contains(outer)) ?? document.body;
+    for (let at = outer; at !== edge && at.parentElement; at = at.parentElement) {
+      nodes.observe(at.parentElement, { childList: true });
+      for (const one of at.parentElement.children) if (isAhead(one)) sizes.observe(one);
     }
-    addEventListener("resize", refresh);
+    // 改窗口大小时还没轮到上面那个，宽度变了也能马上画完
+    const onResize = () => flushSync(refresh);
+    addEventListener("resize", onResize);
     // 滚动的可能是里面这一层，也可能是整个页面
     const onScroll = ({ target }: Event) => {
-      if (target instanceof Node && target.contains(box)) flushSync(() => latest.current.measure());
+      if (target instanceof Node && target.contains(box)) latest.current.measure(true);
     };
     document.addEventListener("scroll", onScroll, { capture: true, passive: true });
     return () => {
       sizes.disconnect();
       nodes.disconnect();
-      removeEventListener("resize", refresh);
+      removeEventListener("resize", onResize);
       document.removeEventListener("scroll", onScroll, { capture: true });
     };
-  }, [body]);
+  }, [root, body]);
 
   const show = (key: string, scrollers: readonly Element[] = scrollersOf(frames.current)) => {
     const index = order.at.get(key);
