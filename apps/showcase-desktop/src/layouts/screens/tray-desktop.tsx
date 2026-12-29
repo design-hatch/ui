@@ -13,6 +13,7 @@ import { isComposing } from "@/components/ui/lib";
 import { useCloseOnBlur } from "@/components/ui/platform";
 import { Toaster } from "@/components/ui/toast";
 import { DesktopBackdrop } from "../../stage/desktop-backdrop";
+import { useFocusAcrossScreens } from "./use-focus-across-screens";
 
 /**
  * 桌面，托盘图标能点：点了开，再点收起。真的应用里开关小窗口、放在屏幕哪里都归外壳，
@@ -33,6 +34,7 @@ export function TrayDesktop({
   behind?: ReactNode;
   children: ReactNode;
 }) {
+  const desktop = useFocusAcrossScreens();
   /** 按下去的那一刻开没开着。按在图标上时小窗口已经先收起来了，不能再当成要打开 */
   const wasOpen = useRef(open);
   const now = useRef(open);
@@ -54,7 +56,7 @@ export function TrayDesktop({
       },
     });
   return (
-    <DesktopBackdrop tray={tray}>
+    <DesktopBackdrop ref={desktop} tray={tray}>
       {behind}
       {children}
       <Toaster />
