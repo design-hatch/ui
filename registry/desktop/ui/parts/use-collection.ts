@@ -591,8 +591,8 @@ export function useCollection({
   }, []);
   /** 等够了。还选着它、焦点也还在列表里，才改名 */
   const renameSlowly = (key: string) => {
-    if (editing === null && picked.has(key) && canSelect(order, key))
-      if (root.current?.contains(document.activeElement)) rename(key);
+    const here = root.current?.contains(document.activeElement);
+    if (here && editing === null && picked.has(key) && canSelect(order, key)) rename(key);
   };
 
   // ---------- 拖动 ----------
