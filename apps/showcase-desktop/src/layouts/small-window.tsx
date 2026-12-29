@@ -8,7 +8,7 @@ import { WindowCommands } from "./window-commands";
 
 export type SmallWindowProps = Pick<
   WindowFrameProps,
-  "active" | "native" | "onClose" | "onMinimize" | "onControlsMove"
+  "active" | "native" | "onClose" | "onMinimize" | "onControlsMove" | "ref"
 > & {
   /** 标题栏里的字。窗口里已经写着大标题的不传 */
   title?: string;

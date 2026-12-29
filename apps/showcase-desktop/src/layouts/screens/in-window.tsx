@@ -1,10 +1,6 @@
-import { Plus } from "lucide-react";
-import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
+import type { ReactNode } from "react";
 import { ConfirmHost } from "@/components/ui/dialog";
-import { tabStopIn } from "@/components/ui/focus-return";
-import { IconButton } from "@/components/ui/icon-button";
 import { Toaster } from "@/components/ui/toast";
-import { NAVIGATION } from "../../samples/navigation";
 import { useFullScreen, useOuterMenu, useWindowActive } from "../../stage/frame";
 import type { AppPaletteProps } from "../app-palette";
 import { AppWindow, type AppWindowProps } from "../app-window";
@@ -12,9 +8,11 @@ import type { Actions } from "../commands";
 import type { ScreenName } from "../names";
 import { useSystemMenu } from "../use-system-menu";
 import { AccountSwitcher, useAccount } from "./account-switcher";
+import { MAIN_GROUPS } from "./main-groups";
 import { needsShell, notYet } from "./not-here";
 import { NoticeBell, useUnread } from "./notice-bell";
 import { useBackForward } from "./use-back-forward";
+import { useFocusAcrossScreens } from "./use-focus-across-screens";
 import { useGo } from "./use-go";
 import { WindowPalette } from "./window-palette";
 
@@ -23,6 +21,8 @@ export { needsShell, notYet };
 /** 侧边栏每一项打开哪一屏。没写的还没做 */
 const SCREENS: Readonly<Record<string, ScreenName>> = {
   inbox: "主窗口_双栏",
+  mail: "主窗口_三栏",
+  chat: "会话_聊天",
   today: "主窗口_单栏",
   starred: "内容_媒体库",
   plan: "主窗口_带检查器",
@@ -107,45 +107,6 @@ export function InWindow({
     </AppWindow>
   );
 }
-
-/** 换屏时焦点在哪一块 */
-let left: "sidebar" | "main" | undefined;
-
-/**
- * 真的应用里换一页时外框不动，焦点还在侧边栏那一项上。展示应用每一屏是一个新的窗口，
- * 所以走的时候记下，到了新的一屏再放回同一块。返回的写在窗口框的 ref 上
- */
-function useFocusAcrossScreens() {
-  const frame = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const root = frame.current;
-    // 要在这里看：里面的侧边栏也跟着被拿掉，它会先把焦点挪走
-    return () => {
-      const { activeElement } = document;
-      if (!activeElement || !root?.contains(activeElement)) return;
-      left = activeElement.closest("[data-item]") ? "sidebar" : "main";
-    };
-  }, []);
-  useEffect(() => {
-    const from = left;
-    left = undefined;
-    if (!from || document.activeElement !== document.body) return;
-    // 去的那一屏可能没有侧边栏，就停在内容里
-    const item =
-      from === "sidebar" && frame.current?.querySelector<HTMLElement>("[data-item][aria-current]");
-    (item || tabStopIn(frame.current?.querySelector("main")))?.focus();
-  }, []);
-  return frame;
-}
-
-const MAIN_GROUPS: AppWindowProps["groups"] = NAVIGATION.map((group) =>
-  group.key === "projects"
-    ? {
-        ...group,
-        action: <IconButton icon={Plus} label="新建项目" size="sm" onClick={notYet} />,
-      }
-    : group,
-);
 
 /** 每个窗口放一份的：轻提示、确认框，还有窗口外面的菜单栏 */
 export function Hosts({ toastBottom }: { toastBottom?: number }) {

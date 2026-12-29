@@ -447,8 +447,9 @@ export function Table<Row>({
       {/* 骨架、空状态盖在表头下面的整块地方，表格多高就占多高 */}
       {!filled && (
         <div
-          // 点在空状态上也算点空白处。还在加载时不算，不然点一下骨架，选中的就没了
+          // 点在空状态上也算点空白处。还在加载时不算，不然点一下、按一下右键，选中的就没了
           data-collection-blank={loading ? undefined : ""}
+          data-collection-off={loading ? "" : undefined}
           className={cx(
             "absolute bottom-0 overflow-hidden",
             inset ? "inset-x-2 after:bottom-2" : "inset-x-0 after:bottom-0",

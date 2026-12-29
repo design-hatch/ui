@@ -1,0 +1,341 @@
+import { PanelLeft, PanelRight, Square } from "lucide-react";
+import {
+  Fragment,
+  type Ref,
+  type RefObject,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { MenuItem } from "@/components/ui/dropdown-menu";
+import { useFocusKeep } from "@/components/ui/focus-return";
+import { cx } from "@/components/ui/lib";
+import { Splitter } from "@/components/ui/splitter";
+import { type CommandState, useCommandList, useCommands } from "./commands";
+import type { DocumentHandle } from "./document-editor";
+import { toWebPage } from "./document-format";
+import type { Documents } from "./document-store";
+import { type DocumentContent, isBlank } from "./document-text";
+import { EditorPane, type FileView, ZOOMS } from "./editor-pane";
+import {
+  activate,
+  closeTab,
+  joinPanes,
+  openElsewhere,
+  openIn,
+  type Panes,
+  reorder,
+  type Side,
+  splitPane,
+} from "./editor-panes";
+import type { FindText } from "./find-bar";
+import { GAP } from "./pane-widths";
+import { type Asking, SaveDialogs } from "./save-dialogs";
+import { useHere } from "./use-here";
+import type { Point } from "./use-pointer-drag";
+import { useRemembered } from "./use-remembered";
+
+/** 新建的从大标题写起 */
+const EMPTY: DocumentContent = {
+  type: "doc",
+  content: [{ type: "heading", attrs: { level: 1 } }],
+};
+/** 左右两栏各自最窄多少 */
+const NARROWEST = 240;
+
+const isShare = (value: unknown): value is number =>
+  typeof value === "number" && value > 0 && value < 1;
+const isZoom = (value: unknown): value is number => (ZOOMS as readonly unknown[]).includes(value);
+
+export type WorkspaceHandle = {
+  /** 打开一份，已经开着就换过去 */
+  open: (id: string) => void;
+  /** 新建一份空的 */
+  add: () => void;
+  /** 滚到正在看的那一份的第几个标题 */
+  goTo: (heading: number) => void;
+};
+
+export type EditorWorkspaceProps = {
+  documents: Documents;
+  panes: Panes;
+  onPanesChange: (next: (now: Panes) => Panes) => void;
+  /** 表格、图片这些不是正文的，按 id 取 */
+  views: Readonly<Record<string, FileView>>;
+  /** 正在看第几个标题那一节，大纲里亮起来 */
+  onHeadingChange: (heading: number) => void;
+  /** 一打开就在找什么 */
+  defaultFind?: FindText;
+  /** 一打开就在问这一份没保存上的怎么办 */
+  defaultAsking?: string;
+  ref?: Ref<WorkspaceHandle>;
+};
+
+/** 编辑器窗口右边的内容：一栏，或者左右两栏，每栏有自己的标签、纸面和状态栏 */
+export function EditorWorkspace({
+  documents,
+  panes,
+  onPanesChange,
+  views,
+  onHeadingChange,
+  defaultFind,
+  defaultAsking,
+  ref,
+}: EditorWorkspaceProps) {
+  const files = useSyncExternalStore(documents.subscribe, documents.get, documents.get);
+  const find = (id: string) => files.find((file) => file.id === id);
+  const [zoom, setZoom] = useRemembered("editor-zoom", 100, isZoom);
+  const [asking, setAsking] = useState<(Asking & { pane: number }) | null>(() => {
+    const document = defaultAsking === undefined ? undefined : documents.find(defaultAsking);
+    return document ? { why: "failed", document, pane: 0 } : null;
+  });
+  const here = useHere();
+  const main = useRef<HTMLElement>(null);
+  const paper = useRef<DocumentHandle>(null);
+  const tabs = useRef<(HTMLElement | null)[]>([]);
+  const { run } = useCommandList();
+  // 一栏关光了、合并了，焦点去剩下那一栏正在看的标签上
+  const keep = useFocusKeep(main, () => tabs.current[panes.active]);
+
+  const { list, active } = panes;
+  const split = list.length > 1;
+  const current = list[active]?.current;
+  const shown = current === undefined ? undefined : find(current);
+
+  const open = (id: string, pane?: number) => onPanesChange((now) => openIn(now, id, pane));
+  const add = (pane?: number) => open(documents.add(EMPTY), pane);
+  useImperativeHandle(ref, () => ({
+    open,
+    add,
+    goTo: (heading) => paper.current?.goTo(heading),
+  }));
+
+  // 离开这一屏时，还没到时间的马上存
+  useEffect(() => () => documents.flushAll(), [documents]);
+
+  /** 正在等着保存、存好就关的 */
+  const leaving = useRef(new Set<string>());
+  /** 关一个标签。存得上就直接关；没存上、没起过名才问，这时返回 false */
+  const close = async (pane: number, id: string): Promise<boolean> => {
+    const now = documents.find(id);
+    const drop = () => onPanesChange((latest) => closeTab(latest, pane, id));
+    if (!now?.content || openElsewhere(panes, pane, id)) {
+      drop();
+      return true;
+    }
+    if (now.state === "unnamed" && isBlank(now.content)) {
+      drop();
+      documents.discard(id);
+      return true;
+    }
+    if (now.state === "saving") {
+      if (leaving.current.has(id)) return false;
+      leaving.current.add(id);
+      await documents.flush(id);
+      leaving.current.delete(id);
+      if (!here.current) return false;
+    }
+    const after = documents.find(id);
+    if (!after || after.state === "saved") {
+      drop();
+      return true;
+    }
+    if (after.state === "saving") return false;
+    // 问的是哪一份，先让人看到它
+    open(id, pane);
+    setAsking({ why: after.state, document: after, pane });
+    return false;
+  };
+  const closeOthers = async (pane: number, id: string) => {
+    for (const tab of list[pane]?.tabs ?? []) if (tab !== id && !(await close(pane, tab))) return;
+  };
+
+  const save = (id: string) => {
+    const now = documents.find(id);
+    if (now?.state === "unnamed") setAsking({ why: "name", document: now, pane: active });
+    else void documents.retry(id);
+  };
+
+  const text = shown?.content;
+  const zoomBy = (by: 1 | -1): CommandState & { run: () => void } => {
+    const next = ZOOMS[(ZOOMS as readonly number[]).indexOf(zoom) + by];
+    return {
+      disabled: next === undefined || !shown,
+      run: () => next !== undefined && setZoom(next),
+    };
+  };
+  useCommands({
+    new: () => add(),
+    // 搜文件的就是命令面板
+    open: () => run("palette"),
+    save: { disabled: !text, run: () => shown && save(shown.id) },
+    "save-as": {
+      disabled: !text,
+      run: () =>
+        // 还没起过名的，另存就是起名
+        shown?.state === "unnamed"
+          ? save(shown.id)
+          : shown && setAsking({ why: "copy", document: shown, pane: active }),
+    },
+    export: {
+      disabled: !text,
+      run: () => shown && text && download(`${shown.name}.html`, toWebPage(shown.name, text)),
+    },
+    "zoom-in": zoomBy(1),
+    "zoom-out": zoomBy(-1),
+  });
+
+  const [over, setOver] = useState<{ pane: number; side?: Side } | null>(null);
+  /** 拖着标签停在哪一栏的纸面上，只有一栏时是哪一半 */
+  const placeAt = ({ x, y }: Point): { pane: number; side?: Side } | null => {
+    const papers = [...(main.current?.querySelectorAll("[data-paper]") ?? [])];
+    const pane = papers.findIndex((one) => {
+      const { left, right, top, bottom } = one.getBoundingClientRect();
+      return x >= left && x <= right && y >= top && y <= bottom;
+    });
+    const box = papers[pane]?.getBoundingClientRect();
+    if (!box) return null;
+    if (split) return { pane };
+    return { pane, side: x < box.left + box.width / 2 ? "left" : "right" };
+  };
+  const drop = (from: number, id: string, at: Point) => {
+    const place = placeAt(at);
+    if (place?.side) onPanesChange((now) => splitPane(now, id, place.side as Side));
+    else if (place && place.pane !== from) open(id, place.pane);
+  };
+
+  const splitItems = (id: string) =>
+    split ? (
+      <MenuItem
+        icon={Square}
+        onSelect={() => onPanesChange((now) => joinPanes(now, 1 - now.active))}
+      >
+        合并成一栏
+      </MenuItem>
+    ) : (
+      <>
+        <MenuItem
+          icon={PanelLeft}
+          onSelect={() => onPanesChange((now) => splitPane(now, id, "left"))}
+        >
+          在左边分屏
+        </MenuItem>
+        <MenuItem
+          icon={PanelRight}
+          onSelect={() => onPanesChange((now) => splitPane(now, id, "right"))}
+        >
+          在右边分屏
+        </MenuItem>
+      </>
+    );
+
+  const width = useWidth(main);
+  const [share, setShare] = useRemembered("editor-split", 0.5, isShare);
+  const [live, setLive] = useState<number>();
+  const room = width - GAP;
+  const most = room - NARROWEST;
+  const left = Math.max(NARROWEST, Math.min(most, Math.round((live ?? share) * room)));
+
+  return (
+    <main ref={main} {...keep} className="relative flex min-w-0 flex-1 gap-3">
+      <h1 className="sr-only">{shown?.name ?? "编辑器"}</h1>
+      {list.map((pane, index) => (
+        <Fragment key={pane.key}>
+          {index === 1 && width > 0 && (
+            <Splitter
+              label="左边一栏的宽度"
+              value={left}
+              min={NARROWEST}
+              max={most}
+              defaultValue={Math.round(room / 2)}
+              onValueChange={(value) => setLive(value / room)}
+              onValueCommitted={(value) => {
+                setShare(value / room);
+                setLive(undefined);
+              }}
+            />
+          )}
+          <div
+            style={split && index === 0 && width ? { flex: `0 0 ${left}px` } : { flex: "1 1 0" }}
+            className="relative flex min-w-0"
+          >
+            <EditorPane
+              pane={pane}
+              active={index === active}
+              split={split}
+              find={find}
+              views={views}
+              zoom={zoom}
+              onZoomChange={setZoom}
+              onActivate={() => onPanesChange((now) => activate(now, index))}
+              onSelect={(id) => open(id, index)}
+              onClose={(id) => void close(index, id)}
+              onCloseOthers={(id) => void closeOthers(index, id)}
+              onNew={() => add(index)}
+              onEdit={documents.edit}
+              onSave={save}
+              onHeadingChange={onHeadingChange}
+              splitItems={splitItems}
+              tabs={{
+                ref: (tab: HTMLElement | null) => {
+                  tabs.current[index] = tab;
+                },
+                onOrderChange: (order) => onPanesChange((now) => reorder(now, index, order)),
+                onDragOver: (_, at) => {
+                  const place = at && placeAt(at);
+                  setOver(place && (place.side || place.pane !== index) ? place : null);
+                },
+                onDropOver: (id, at) => drop(index, id, at),
+              }}
+              handle={index === active ? paper : undefined}
+              defaultFind={index === 0 ? defaultFind : undefined}
+            />
+            {over?.pane === index && <DropHalf side={over.side} />}
+          </div>
+        </Fragment>
+      ))}
+      <SaveDialogs
+        asking={asking}
+        documents={documents}
+        onOpenChange={(next) => !next && setAsking(null)}
+        onClose={(id) => onPanesChange((now) => closeTab(now, asking?.pane ?? now.active, id))}
+        onCopied={(id) => open(id)}
+        focusAfterClose={() => tabs.current[active]}
+      />
+    </main>
+  );
+}
+
+/** 放下以后会占的地方：左半边、右半边，或者整栏 */
+const DropHalf = ({ side }: { side?: Side }) => (
+  <div
+    className={cx(
+      "pointer-events-none absolute top-13 bottom-0 rounded-ui-xl border-2 border-ui-border-selected bg-ui-brand-muted opacity-60",
+      side === "right" ? "left-1/2" : "left-0",
+      side === "left" ? "right-1/2" : "right-0",
+    )}
+  />
+);
+
+/** 这一块多宽，还没量到时是 0 */
+function useWidth(box: RefObject<HTMLElement | null>): number {
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    if (!box.current) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(entry?.contentRect.width ?? 0));
+    observer.observe(box.current);
+    return () => observer.disconnect();
+  }, [box]);
+  return width;
+}
+
+/** 存成文件，由浏览器或外壳决定放到哪里 */
+function download(name: string, html: string) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href));
+}
