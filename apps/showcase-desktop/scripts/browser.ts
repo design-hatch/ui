@@ -174,7 +174,7 @@ export async function open(
 
   /** 控制台报错、没接住的异常、加载失败的资源，从打开起一直记着。分段看时用 errors.splice(0) 取走 */
   const errors: string[] = [];
-  /** 控制台里写过的每一句，报错也在里面。页面不是 goto 打开、自己重新加载的也记一句 */
+  /** 控制台里写过的每一句，报错也在里面。页面自己重新加载、打开选文件的窗口或新窗口，也记一句 */
   const logs: string[] = [];
   /** 选文件的窗口下一次打开时选哪些 */
   let files: string[] = [];
@@ -205,9 +205,11 @@ export async function open(
     "Page.javascriptDialogOpening": () =>
       void send("Page.handleJavaScriptDialog", { accept: true }).catch(() => {}),
     "Page.fileChooserOpened": ({ backendNodeId }) => {
+      logs.push("打开了选文件的窗口");
       if (files.length) void send("DOM.setFileInputFiles", { files, backendNodeId });
       files = [];
     },
+    "Page.windowOpen": ({ url: address }) => logs.push(`打开了新窗口 ${address}`),
   };
   const once = new Map<string, () => void>();
   chrome.onEvent(({ method, params, sessionId: from }) => {
