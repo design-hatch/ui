@@ -193,6 +193,8 @@
   --leading-ui-tight: 1.2;
   --breakpoint-ui-tablet: 48rem;
   --breakpoint-ui-desktop: 75rem;
+  --text-color-ui-brand-on-solid: var(--color-ui-brand-on-solid);
+  --text-color-ui-text-disabled: var(--color-ui-text-disabled);
   --transition-duration-ui-fast: 100ms;
   --transition-duration-ui-normal: 200ms;
   --transition-duration-ui-slow: 300ms;
@@ -255,4 +257,14 @@
   --ui-shadow-lg-color: #00000099;
   --ui-shadow-md-color: #0000006b;
   --ui-shadow-sm-color: #00000059;
+  --text-color-ui-brand-on-solid: var(--color-ui-brand-on-solid);
+  --text-color-ui-text-disabled: var(--color-ui-text-disabled);
+}
+
+@media (forced-colors: active) {
+  :root,
+  .dark {
+    --text-color-ui-brand-on-solid: CanvasText;
+    --text-color-ui-text-disabled: GrayText;
+  }
 }

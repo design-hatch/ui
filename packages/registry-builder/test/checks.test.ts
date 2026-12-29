@@ -38,17 +38,23 @@ const allows = (check: Check, ...samples: string[]) => {
   for (const sample of samples) assert.deepEqual(check(item(sample)), [], `不该报：${sample}`);
 };
 
-test("outline-none 和焦点描边写在同一处才报", () => {
+test("outline-none 和描边写在同一处才报", () => {
   finds(
     cancelledOutlines,
     '<a className="outline-none focus-visible:outline-2" />',
     '<a className={cx("p-2 outline-none", focusInner)} />',
     'const row = cx("outline-none", active && focusOuter);',
+    '<li className="outline-none forced-colors:data-highlighted:outline-2" />',
+    'const tab = cx("outline-none", selected && "outline");',
   );
   allows(
     cancelledOutlines,
-    // 描边画在 ::after 上，不受影响
+    // 描边画在 ::after 上、画在里面的元素上，不受影响
     '<a className="outline-none focus-visible:after:outline-2" />',
+    '<ul className="outline-none [&_li]:outline-2" />',
+    // 又把样式写回来了
+    '<li className="outline-none data-highlighted:outline-2 data-highlighted:outline-solid" />',
+    '<a className="outline-none -outline-offset-2 outline-ui-border-focus" />',
     '<><a className="outline-none" /><b className={focusInner} /></>',
     "// 不写 outline-none focus-visible:outline-2",
   );

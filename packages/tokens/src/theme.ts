@@ -9,6 +9,12 @@ const HEADER =
   "/* 由 pnpm build:tokens 生成，不要手改。换肤时在项目自己的 CSS 里覆盖 --ui-palette-brand-*。 */\n";
 /** 网站的断点，设计变量里没有，见 workspace 的 platforms/web/README.md“尺寸和断点”。单位和 Tailwind 自带的一样用 rem，混用时先后才不会乱 */
 const BREAKPOINTS = { tablet: "48rem", desktop: "75rem" };
+/**
+ * Windows 高对比度下换成系统色的文字和图标。底色和文字由浏览器换，图标的颜色不换：压在实心底色上的白图标，
+ * 底色换浅以后就看不见了。禁用的字也要用系统的灰色，不然和能用的一个颜色。
+ * 只换 text- 开头的类名：同一个颜色当底色用时，由浏览器去换
+ */
+const HIGH_CONTRAST = { "color-brand-on-solid": "CanvasText", "color-text-disabled": "GrayText" };
 /** 只用来在设计稿里画系统界面，代码里由系统绘制 */
 const DESIGN_ONLY = /^(color-system-|font-family-system$)/;
 
@@ -30,6 +36,7 @@ export function buildTheme(tokens: Tokens, platform: Platform): string {
   const plain: string[] = [];
   const theme: string[] = [];
   const dark: string[] = [];
+  const contrast: string[] = [];
   /** 取不分浅色、深色的变量 */
   const get = (name: string): TokenValue => {
     const value = tokens[name]?.value;
@@ -76,6 +83,14 @@ export function buildTheme(tokens: Tokens, platform: Platform): string {
     // 用法是 ui-tablet:flex、max-ui-tablet:hidden
     for (const [key, width] of Object.entries(BREAKPOINTS))
       theme.push(`--breakpoint-ui-${key}: ${width};`);
+    // Tailwind 的 text- 先找 --text-color-*，再找 --color-*
+    for (const [name, system] of Object.entries(HIGH_CONTRAST)) {
+      if (!tokens[name]) throw new Error(`缺少变量：${name}`);
+      const prop = `--text-${name.replace("color-", "color-ui-")}`;
+      theme.push(`${prop}: var(${cssName(name)});`);
+      dark.push(`${prop}: var(${cssName(name)});`);
+      contrast.push(`${prop}: ${system};`);
+    }
     // 用法是 duration-ui-fast、ease-ui-enter。移动端不生成：那里的动效由 Reanimated 做，读不到 CSS 变量
     for (const name of Object.keys(tokens)) {
       const [, kind, key] = /^(duration|easing)-(.+)$/.exec(name) ?? [];
@@ -90,5 +105,9 @@ export function buildTheme(tokens: Tokens, platform: Platform): string {
     platform === "native"
       ? `@media (prefers-color-scheme: dark) {\n  :root {\n${block(dark, "    ")}  }\n}\n`
       : `.dark {\n${block(dark, "  ")}}\n`;
-  return `${HEADER}:root {\n${block(plain, "  ")}}\n\n@theme static {\n${block(theme, "  ")}}\n\n${darkCss}`;
+  const contrastCss =
+    platform === "native"
+      ? ""
+      : `\n@media (forced-colors: active) {\n  :root,\n  .dark {\n${block(contrast, "    ")}  }\n}\n`;
+  return `${HEADER}:root {\n${block(plain, "  ")}}\n\n@theme static {\n${block(theme, "  ")}}\n\n${darkCss}${contrastCss}`;
 }

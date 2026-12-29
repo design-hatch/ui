@@ -15,7 +15,8 @@
 
 - 选中分两种，颜色在 `lib.ts`：现在在哪里（侧边栏、文件树）用 `placeSelected`，实心品牌色；选中了哪些（表格行、文件）用 `contentSelected`，浅底色。
 - 细线用 `border`、`outline` 画，不用高 1 的色块，也不用 `ring-1`：Windows 缩放到 125%、150% 时会发虚。
-- Windows 的高对比度会去掉所有影子。靠影子才看得出边界的，补一条 `forced-colors:border` 或 `forced-colors:outline`。
+- Windows 的高对比度会去掉所有影子，底色也都变成一样的。靠影子或底色才看得出边界、看得出选中的，补一条 `forced-colors:border` 或 `forced-colors:outline`；同一处写了 `outline-none` 的，再补 `forced-colors:outline-solid`，不然画不出来。
+- 禁用的字和图标都写 `text-ui-text-disabled`，高对比度下主题会换成系统的灰色。
 - 自己写 `<input>` 时写上 `type="text"`，不然 Windows 高对比度下禁用的字不会变灰。
 
 ## 弹层

@@ -269,7 +269,7 @@ function Swatches({
               )}
             >
               <Radio.Indicator
-                className={isLight(color) ? "text-ui-bg-media" : "text-ui-brand-on-solid"}
+                className={isLight(color) ? "text-ui-bg-media" : "text-ui-text-on-media"}
               >
                 <Check size={16} />
               </Radio.Indicator>

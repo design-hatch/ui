@@ -18,7 +18,7 @@ for (const platform of PLATFORMS) {
     for (const name of defined)
       assert.match(
         name,
-        /^--(ui|color-ui|radius-ui|text-ui|shadow-ui|font-ui|leading-ui|breakpoint-ui|ease-ui|transition-duration-ui)-/,
+        /^--(ui|color-ui|text-color-ui|radius-ui|text-ui|shadow-ui|font-ui|leading-ui|breakpoint-ui|ease-ui|transition-duration-ui)-/,
       );
     assert.doesNotMatch(css, /undefined|NaN|\[object/);
   });
@@ -41,4 +41,20 @@ test("web：每个行高、时长和缓动都能写成类名", () => {
       assert.match(css, new RegExp(`--transition-duration-ui-${key}: \\d+ms;`));
     if (kind === "easing") assert.match(css, new RegExp(`--ease-ui-${key}: cubic-bezier\\(`));
   }
+});
+
+test("web：高对比度下，禁用的字和实心底色上的图标换成系统色，写在深色后面", () => {
+  const [normal = "", contrast = ""] = buildTheme(tokens, "web").split(
+    "@media (forced-colors: active)",
+  );
+  for (const [name, system] of [
+    ["text-disabled", "GrayText"],
+    ["brand-on-solid", "CanvasText"],
+  ]) {
+    // 平时和原来的颜色一样，浅色、深色各写一遍
+    assert.equal(normal.split(`--text-color-ui-${name}: var(--color-ui-${name});`).length - 1, 2);
+    assert.match(contrast, new RegExp(`--text-color-ui-${name}: ${system};`));
+  }
+  assert.match(contrast, /:root,\s+\.dark \{/);
+  assert.doesNotMatch(buildTheme(tokens, "native"), /forced-colors|--text-color/);
 });

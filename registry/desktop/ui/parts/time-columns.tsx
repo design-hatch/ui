@@ -128,7 +128,9 @@ function Column({
                   layer,
                   focusInner,
                   "flex min-h-8 shrink-0 cursor-default items-center justify-center rounded-ui-md font-ui-number text-ui-sm select-none",
-                  on && "bg-ui-brand-muted",
+                  // 高对比度下看不出底色，给选中的描边
+                  on &&
+                    "bg-ui-brand-muted forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
                   off
                     ? "text-ui-text-disabled opacity-60"
                     : on

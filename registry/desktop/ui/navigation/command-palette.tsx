@@ -328,7 +328,7 @@ const row = cx(
   "data-disabled:text-ui-text-disabled",
   "not-data-disabled:data-highlighted:bg-ui-brand-muted not-data-disabled:data-highlighted:text-ui-brand-text",
   // 高对比度下看不出底色，给停着的一行描边
-  "forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2",
+  "forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2 forced-colors:data-highlighted:outline-solid",
 );
 
 const quiet = "group-data-disabled/item:text-ui-text-disabled";
