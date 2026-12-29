@@ -38,8 +38,8 @@ export type GridProps<Item> = CollectionBoxProps & {
     | { /** 分组显示，不再传 items */ groups: readonly GridGroup<Item>[]; items?: undefined }
   );
 
-/** 分组标题一行 24，和下面隔 8 */
-const HEADER = 32;
+/** 分组标题一行 21，和下面隔 8 */
+const HEADER = 29;
 
 type FilesGridProps<Item> = GridProps<Item> & {
   role: "grid" | "listbox";
@@ -155,11 +155,11 @@ export function FilesGrid<Item>({
                   {/* 底色少盖 4，不压住下面那一项的焦点描边。点它算点空白处，不能点到被它挡住的 */}
                   <div
                     className={cx(
-                      "pointer-events-auto sticky top-0 h-7",
+                      "pointer-events-auto sticky top-0 h-6.25",
                       bare ? "bg-ui-bg-page px-3" : "bg-ui-bg-surface px-6",
                     )}
                   >
-                    <div className="flex h-6 items-center gap-2">
+                    <div className="flex h-5.25 items-center gap-2">
                       <span className="min-w-0 truncate text-ui-md font-semibold text-ui-text-primary">
                         {shown[index]?.title}
                       </span>
