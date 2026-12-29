@@ -1,6 +1,22 @@
 # 桌面端：展示应用
 
-代码在 `apps/showcase-desktop/src/`，用 Vite + React，分法和移动端相同：`demos/` 放示例，`layouts/` 放页面，照 workspace 的 `desktop-layouts.pen` 拼；`samples/` 是示例数据，只由 `layouts/screens/` 引用，页面里不引用。
+代码在 `apps/showcase-desktop/src/`，用 Vite + React。`demos/` 放示例，`layouts/` 放页面，照 workspace 的 `desktop-layouts.pen` 拼。
+
+## 谁能引用谁
+
+按用处分目录，引用只朝一个方向，`pnpm check` 会查。组件哪里都能引用，表里只写展示应用自己的文件：
+
+| 目录               | 放什么                                                                  | 能引用                         |
+| ------------------ | ----------------------------------------------------------------------- | ------------------------------ |
+| `layouts/`         | 页面，和页面自己的部件、逻辑                                            | 组件、同目录的文件             |
+| `samples/`         | 示例数据，和假装连服务器的 `fake-request.ts`                            | 页面里的类型和常量             |
+| `layouts/screens/` | 每类布局的登记，和 `*-window.tsx`：把示例数据、窗口外框、换屏接到页面上 | 页面、`samples/`、`stage/`     |
+| `stage/`           | 窗口外面的东西，见下面                                                  | 页面里的命令表                 |
+| `demos/`           | 组件示例                                                                | `samples/`、根目录的 `row.tsx` |
+
+根目录放展示应用自己的外壳。
+
+## 页面
 
 命名、登记和不引用路由这几条各端相同，见[共用约定](../conventions.md#展示应用里的页面)。桌面端另外这些：
 

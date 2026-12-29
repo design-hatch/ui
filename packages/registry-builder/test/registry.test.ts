@@ -38,7 +38,7 @@ const DESKTOP_RULES = {
 };
 
 /**
- * 展示应用里谁能引用谁，写法见 DirectionRule。只有移动端分了这几层，见 docs/mobile/showcase.md；
+ * 展示应用里谁能引用谁，写法见 DirectionRule。移动端和桌面端分了这几层，见各自的 docs/<端>/showcase.md；
  * 别的端要查时在这里加
  */
 const DIRECTIONS: Record<string, readonly DirectionRule[]> = {
@@ -55,6 +55,18 @@ const DIRECTIONS: Record<string, readonly DirectionRule[]> = {
     { from: "samples/", not: ["sample-app/", "layouts/screens/", "app/", "demos/", "expo-router"] },
     { from: "sample-app/", not: ["layouts/screens/", "app/", "demos/"] },
     { from: "demos/", not: ["layouts/", "sample-app/", "app/", "expo-router"] },
+  ],
+  desktop: [
+    {
+      from: "layouts/",
+      except: ["layouts/screens/", "layouts/catalog.ts"],
+      only: ["layouts/"],
+      not: ["layouts/screens/", "@tanstack/react-router"],
+    },
+    { from: "layouts/screens/", not: ["demos/"] },
+    { from: "samples/", not: ["layouts/screens/", "stage/", "demos/", "@tanstack/react-router"] },
+    { from: "stage/", not: ["layouts/screens/", "demos/"] },
+    { from: "demos/", not: ["layouts/", "stage/", "@tanstack/react-router"] },
   ],
 };
 
