@@ -70,6 +70,8 @@ export type EditorPaneProps = {
   handle?: Ref<DocumentHandle>;
   /** 刚另存出来的那一份 */
   copied?: string;
+  /** 刚分屏出来的这一栏，光标接着原来那里 */
+  caret?: number | "start";
   /** 一打开就在这一份里找 */
   defaultFind?: FindText;
 };
@@ -99,6 +101,7 @@ export function EditorPane({
   tabs: tabProps,
   handle,
   copied,
+  caret,
   defaultFind,
 }: EditorPaneProps) {
   const { statusBar } = useWindowParts();
@@ -202,9 +205,11 @@ export function EditorPane({
                   autoFocus={
                     state === "unnamed" || id === copied
                       ? "end"
-                      : landing === id
+                      : id === landing
                         ? "start"
-                        : undefined
+                        : id === first
+                          ? caret
+                          : undefined
                   }
                   defaultFind={id === first ? defaultFind : undefined}
                   onHeadingChange={onHeadingChange}

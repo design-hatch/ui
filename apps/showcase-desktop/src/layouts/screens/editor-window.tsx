@@ -96,32 +96,24 @@ export function EditorWindow({
 
   return (
     <InWindow
-      // 分成两栏时没有侧边栏，标题栏里只写应用名
       title="应用名"
-      groups={
-        panes.list.length > 1
-          ? []
-          : [
-              {
-                key: "outline",
-                label: "大纲",
-                items: outline.map(({ index, level, text }) => ({
-                  key: String(index),
-                  label: text,
-                  icon: LEVELS[level - 1] ?? Heading3,
-                })),
-                content: outline.length === 0 && (
-                  <p className="px-3 text-ui-xs text-ui-text-tertiary">
-                    {content
-                      ? "写上标题，这里会列出来"
-                      : current
-                        ? "这一份没有大纲"
-                        : "没有打开的文档"}
-                  </p>
-                ),
-              },
-            ]
-      }
+      split={panes.list.length > 1}
+      groups={[
+        {
+          key: "outline",
+          label: "大纲",
+          items: outline.map(({ index, level, text }) => ({
+            key: String(index),
+            label: text,
+            icon: LEVELS[level - 1] ?? Heading3,
+          })),
+          content: outline.length === 0 && (
+            <p className="px-3 text-ui-xs text-ui-text-tertiary">
+              {content ? "写上标题，这里会列出来" : current ? "这一份没有大纲" : "没有打开的文档"}
+            </p>
+          ),
+        },
+      ]}
       current={String(heading)}
       onSelect={(key) => workspace.current?.goTo(Number(key))}
       palette={{
