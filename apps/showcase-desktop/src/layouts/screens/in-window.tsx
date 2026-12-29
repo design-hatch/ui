@@ -58,8 +58,8 @@ const SHELL: Actions = {
 export type InWindowProps = Partial<Omit<AppWindowProps, "children">> & {
   /** 轻提示离窗口底边多远。状态栏自己会让开，下面有悬浮工具条、消息输入栏时才写 */
   toastBottom?: number;
-  /** 命令面板一开始就打开着，写着什么字 */
-  palette?: Pick<AppPaletteProps, "defaultOpen" | "defaultQuery">;
+  /** 命令面板里要换掉的：一开始就打开着、写着什么字，搜哪些文件 */
+  palette?: Partial<AppPaletteProps>;
   children: ReactNode;
 };
 
