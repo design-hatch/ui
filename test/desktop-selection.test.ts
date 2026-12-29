@@ -2,10 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   allState,
+  catchUp,
   clear,
   contextPress,
   follow,
   FREE,
+  handOver,
+  type Hidden,
   keep,
   move,
   NO_SELECTION,
@@ -18,6 +21,8 @@ import {
   sweep,
   toggle,
   toggleAll,
+  type Tracked,
+  UNSEEN,
   waitsForRelease,
 } from "../registry/desktop/ui/parts/selection.ts";
 
@@ -185,6 +190,139 @@ test("选中的在外面换了，焦点跟过去；还选着的不动", () => {
   assert.equal(follow(selected("b"), new Set("fd"), ORDER).focus, "d");
   assert.equal(follow(selected("b"), new Set("bg"), ORDER).focus, "b");
   assert.equal(follow(selected("b"), new Set(), ORDER).focus, "b");
+});
+
+/** 一张列表在外面看来的样子，一次一次地换 */
+function watching({ keepSelected = false, hidden }: { keepSelected?: boolean; hidden?: Hidden }) {
+  let last: Tracked = UNSEEN;
+  let order = orderOf([]);
+  let keys: ReadonlySet<string> = new Set();
+  const step = () => {
+    last = catchUp(last, { selected: keys, order, hidden, keepSelected, selectable: true });
+    return last;
+  };
+  return {
+    list: (now: string, disabled = "") => {
+      order = orderOf([...now], new Set(disabled));
+      return step();
+    },
+    select: (now: string) => {
+      keys = new Set(now);
+      return step();
+    },
+    /** 人自己点的，外面马上照着传回来 */
+    pick: (now: string) => {
+      last = handOver({ ...last, spot: selected(now) }, new Set(now));
+      keys = new Set(now);
+      return step();
+    },
+    /** 底座说有几个没了，外面照着改 */
+    settle: () => {
+      const { owed } = last;
+      if (!owed) return last;
+      last = handOver({ ...last, owed: undefined }, owed);
+      keys = owed;
+      return step();
+    },
+    act: () => (last = { ...last, replaced: false }),
+  };
+}
+const spotOf = ({ spot: { anchor, end, focus } }: Tracked) => [anchor, end, focus];
+const owedOf = ({ owed }: Tracked) => owed && [...owed].sort().join("");
+
+test("一打开就选着的：连选从它算起，要滚到它；选着禁用的，告诉外面去掉", () => {
+  const list = watching({});
+  list.select("ce");
+  const now = list.list("abcdefgh");
+  assert.deepEqual(spotOf(now), ["c", "c", "c"]);
+  assert.deepEqual(now.shown, { key: "c" });
+  assert.equal(now.owed, undefined);
+
+  const other = watching({});
+  other.select("bc");
+  assert.equal(owedOf(other.list("abcd", "b")), "c");
+  assert.equal(other.settle().owed, undefined);
+  assert.equal(owedOf(other.select("bd")), "d");
+});
+
+test("都没换时还是原来那一份，内容一样的新数组也不算换了", () => {
+  const list = watching({});
+  const first = list.list("abc");
+  assert.equal(list.list("abc"), first);
+  assert.equal(list.select(""), first);
+});
+
+test("数据后到、先选中再刷新出来的，头一次出现时当成外面换了选中", () => {
+  const list = watching({});
+  assert.equal(list.select("f").shown, undefined);
+  assert.deepEqual(list.list("abcdefgh").shown, { key: "f" });
+
+  list.pick("b");
+  const waiting = list.select("x");
+  assert.deepEqual(spotOf(waiting), ["b", "b", "b"]);
+  const came = list.list("abcdefghx");
+  assert.deepEqual(spotOf(came), ["x", "x", "x"]);
+  assert.deepEqual(came.shown, { key: "x" });
+  // 见过的不算头一次，已经有一项看得到的也不算
+  assert.equal(list.list("xabcdefgh").shown, came.shown);
+  const { shown } = list.pick("ay");
+  assert.equal(list.list("xyabcdefgh").shown, shown);
+});
+
+test("自己选的，外面照着传回来时不当成外面换的；慢几拍、一次一次传回来的也一样", () => {
+  const list = watching({});
+  const { shown } = list.list("abcdefgh");
+  assert.equal(list.pick("c").shown, shown);
+  // 连着按两下 ↓，外面先传回来前一次的
+  let last = list.pick("d");
+  last = handOver({ ...last, spot: selected("e") }, new Set("e"));
+  last = handOver({ ...last, spot: selected("f") }, new Set("f"));
+  const outside = { order: last.order, keepSelected: false, selectable: true };
+  last = catchUp(last, { ...outside, selected: new Set("e") });
+  assert.deepEqual([spotOf(last), last.shown], [["f", "f", "f"], shown]);
+  last = catchUp(last, { ...outside, selected: new Set("f") });
+  assert.deepEqual([spotOf(last), last.shown, last.sent], [["f", "f", "f"], shown, []]);
+  // 真的是外面换的
+  last = catchUp(last, { ...outside, selected: new Set("b") });
+  assert.deepEqual([spotOf(last), last.shown], [["b", "b", "b"], { key: "b" }]);
+});
+
+test("一直要选着的：选中的没了换成旁边那一项，人没有再动之前只换一次", () => {
+  const list = watching({ keepSelected: true });
+  list.list("abcdefgh");
+  list.pick("c");
+  // “未读”筛选：选中就标成已读，从列表里去掉
+  assert.equal(owedOf(list.list("abdefgh")), "d");
+  list.settle();
+  assert.equal(owedOf(list.list("abefgh")), "");
+  assert.equal(list.settle().spot.focus, "e");
+  // 人又点了一项，再没了就再换一次
+  list.act();
+  list.pick("b");
+  assert.equal(owedOf(list.list("aefgh")), "e");
+});
+
+test("外面换成了禁用的，一直要选着的就换成它的下一项", () => {
+  const list = watching({ keepSelected: true });
+  list.list("abcdefgh", "cd");
+  list.pick("a");
+  const now = list.select("c");
+  assert.deepEqual([owedOf(now), now.spot.focus, now.shown], ["e", "e", { key: "e" }]);
+});
+
+test("被搜索去掉的还选着；这时候又在别处删了的，下一次换内容时去掉", () => {
+  let data = "abcdefgh";
+  const list = watching({ hidden: (key) => data.includes(key) });
+  list.list(data);
+  list.pick("bc");
+  assert.equal(list.list("bfg").owed, undefined);
+  data = "abdefgh";
+  assert.equal(owedOf(list.list(data)), "b");
+  // 知道收在文件夹里的，展开时出现不算头一次
+  const tree = watching({ hidden: (key) => (key === "x" ? "a" : false) });
+  tree.select("x");
+  tree.list("abc");
+  assert.equal(tree.list("axbc").shown, undefined);
 });
 
 test("操作只对看得到的选中项生效，按显示的先后", () => {

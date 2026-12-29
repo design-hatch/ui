@@ -8,7 +8,9 @@ import {
   place,
   reach,
   rectOf,
+  rowNear,
   scrollToShow,
+  scrollToStay,
   step,
   totalHeight,
   visibleRange,
@@ -196,4 +198,101 @@ test("随机排法：框住的、看得见的、上下键去的，和一个个�
       assert.ok(here.top >= top + 40 && here.top + here.height <= top + viewport);
     });
   }
+});
+
+test("点在两行中间的缝里，算近的那一行；最后一行下面、分组标题那里不算", () => {
+  const rows = layoutOf({ height: 32, gap: 2, top: 4, bottom: 40 }, 300, 3);
+  // 第一行 4 到 36，第二行 38 到 70，第三行 72 到 104
+  assert.equal(rowNear(rows, 36.5), 0);
+  assert.equal(rowNear(rows, 37.5), 1);
+  assert.equal(rowNear(rows, 71.5), 2);
+  assert.equal(rowNear(rows, 104), undefined);
+  assert.equal(rowNear(rows, 140), undefined);
+  assert.equal(rowNear(layoutOf({ height: 32, gap: 2 }, 300, 0), 0), undefined);
+  const grouped = layoutOf(
+    {
+      height: 32,
+      gap: 2,
+      sectionGap: 8,
+      sections: [2, 0, 2].map((count) => ({ header: 28, count })),
+    },
+    300,
+    4,
+  );
+  const [first, , third] = place(grouped);
+  assert.equal(rowNear(grouped, (first?.bottom ?? 0) - 33), 0);
+  assert.equal(rowNear(grouped, (first?.bottom ?? 0) + 4), undefined);
+  assert.equal(rowNear(grouped, (third?.top ?? 0) + 14), undefined);
+  assert.equal(rowNear(grouped, (third?.body ?? 0) + 33.5), 3);
+});
+
+/** 原来是 before 这些项、现在是 after 这些项，滚到了 top，应该再滚到哪里。一行 34，看得见 10 行 */
+const staying =
+  (cover = 0) =>
+  (before: number[], after: number[], top: number) => {
+    const shape = { height: 32, gap: 2 };
+    const [was, now] = [before, after].map(({ length }) => layoutOf(shape, 300, length));
+    const moved = (index: number) => {
+      const at = after.indexOf(before[index] ?? -1);
+      return at < 0 ? undefined : at;
+    };
+    return scrollToStay(was as Layout, now as Layout, moved, top, 340, cover);
+  };
+const HUNDRED = Array.from({ length: 100 }, (_, index) => index);
+const NEW = [-1, -2, -3];
+
+test("上面多了、少了几项，正看着的留在原来的地方", () => {
+  const stay = staying();
+  assert.equal(stay(HUNDRED, [...NEW, ...HUNDRED], 40 * 34 + 7), 43 * 34 + 7);
+  assert.equal(stay(HUNDRED, HUNDRED.slice(5), 40 * 34 + 7), 35 * 34 + 7);
+  assert.equal(stay(HUNDRED, HUNDRED, 40 * 34 + 7), 40 * 34 + 7);
+  // 下面的变了不动
+  assert.equal(stay(HUNDRED, [...HUNDRED, ...NEW], 1360), 1360);
+  // 有吸顶的表头时，看着的第一项是表头下面那一项
+  assert.equal(staying(40)(HUNDRED, HUNDRED.slice(5), 40 * 34 - 40), 35 * 34 - 40);
+});
+
+test("停在最上面时不动，新来的看得到", () => {
+  assert.equal(staying()(HUNDRED, [...NEW, ...HUNDRED], 0), 0);
+  assert.equal(staying(40)(HUNDRED, [...NEW, ...HUNDRED], -40), -40);
+  assert.equal(staying()([], HUNDRED, 0), 0);
+});
+
+test("看着的几项没了，后面的补上来", () => {
+  const stay = staying();
+  const without = (from: number, to: number) => HUNDRED.filter((at) => at < from || at > to);
+  assert.equal(stay(HUNDRED, without(40, 40), 1360), 1360);
+  assert.equal(stay(HUNDRED, without(44, 46), 1360), 1360);
+  assert.equal(stay(HUNDRED, without(38, 60), 1360), 38 * 34);
+});
+
+test("一项挪到最上面，不跟着它走", () => {
+  const stay = staying();
+  const lifted = (key: number) => [key, ...HUNDRED.filter((at) => at !== key)];
+  // 看着的第一项挪走了，后面的补上来；挪走的是中间的，上面几项不动
+  assert.equal(stay(HUNDRED, lifted(40), 1360), 41 * 34);
+  assert.equal(stay(HUNDRED, lifted(45), 1360), 41 * 34);
+  assert.equal(stay(HUNDRED, lifted(20), 1360), 1360);
+});
+
+test("重新排过序的不动，整个换成另一份的从头看起", () => {
+  assert.equal(staying()(HUNDRED, HUNDRED.toReversed(), 1360), 1360);
+  const others = HUNDRED.map((at) => at + 1000);
+  assert.equal(staying()(HUNDRED, others, 1360), 0);
+  assert.equal(staying(40)(HUNDRED, others, 1360), -40);
+  assert.equal(staying()(HUNDRED, [], 1360), 1360);
+});
+
+test("宫格：上面少一两个不动，少了一行才往上挪", () => {
+  const shape = { min: 100, height: 80, gap: 10 };
+  // 一行 4 个，看着的第一行是 40 到 43
+  const stay = (gone: number) =>
+    scrollToStay(
+      layoutOf(shape, 430, 100),
+      layoutOf(shape, 430, 100 - gone),
+      (index) => (index < gone ? undefined : index - gone),
+      900,
+      400,
+    );
+  assert.deepEqual([0, 1, 2, 4, 5].map(stay), [900, 900, 900, 810, 810]);
 });

@@ -198,21 +198,32 @@ export type Hidden = (key: string) => string | boolean | null | undefined;
 
 /**
  * 内容换了。已经没有的、变成禁用的不再选中，只是收起来了的还选着，从来没见过的也不动（可能还没读出来）。
- * 焦点那一项没有了，就移到原来位置的下一项，没有下一项就往前一项；收进了文件夹的，移到那个文件夹
+ * 焦点那一项没有了，就移到原来位置的下一项，没有下一项就往前一项；收进了文件夹的，移到那个文件夹。
+ * away 是换之前就不在列表里、但是见过的
  */
-export function keep(now: Selection, before: Order, after: Order, hidden?: Hidden): Selection {
+export function keep(
+  now: Selection,
+  before: Order,
+  after: Order,
+  hidden?: Hidden,
+  away: ReadonlySet<string> = NOTHING,
+): Selection {
   const stays = (key: string) =>
-    after.at.has(key) ? !after.disabled.has(key) : !!hidden?.(key) || !before.at.has(key);
+    after.at.has(key)
+      ? !after.disabled.has(key)
+      : !(before.at.has(key) || away.has(key)) || !!hidden?.(key);
   const kept = [...now.keys].filter(stays);
   const keys = kept.length === now.keys.size ? now.keys : new Set(kept);
   const near = (key: string | null): string | null => {
     if (key === null || canSelect(after, key)) return key;
     const row = hidden?.(key);
     if (typeof row === "string" && canSelect(after, row)) return row;
-    const at = before.at.get(key) ?? 0;
+    // 变成禁用的还在新的里面，照新的次序找
+    const { keys: list, at } = after.at.has(key) ? after : before;
+    const from = at.get(key) ?? 0;
     return (
-      before.keys.slice(at).find((item) => canSelect(after, item)) ??
-      before.keys.slice(0, at).findLast((item) => canSelect(after, item)) ??
+      list.slice(from).find((item) => canSelect(after, item)) ??
+      list.slice(0, from).findLast((item) => canSelect(after, item)) ??
       null
     );
   };
@@ -234,5 +245,93 @@ export function follow(now: Selection, keys: ReadonlySet<string>, order: Order):
     anchor,
     end: has(now.end) ? now.end : anchor,
     focus: has(now.focus) ? now.focus : (first ?? now.focus),
+  };
+}
+
+/** 底座在两次渲染之间记着的。选中了哪些不记在这里，以外面传的为准 */
+export type Tracked = {
+  /** 连选从哪里算起、键盘停在哪里 */
+  spot: Omit<Selection, "keys">;
+  order: Order;
+  /** 上一次外面传来的 */
+  seen: ReadonlySet<string>;
+  /** 自己交出去、外面还没传回来的，从早到晚。按住方向键时外面可能慢几拍，一次一次地传回来 */
+  sent: readonly ReadonlySet<string>[];
+  /** 选中的里面，不在列表里、但是知道还在的 */
+  away: ReadonlySet<string>;
+  /** 选中的有几个没了，画完以后要告诉外面 */
+  owed?: ReadonlySet<string>;
+  /** 选中的在外面换了，要滚到看得见，焦点也跟过去。每次都是新的对象 */
+  shown?: { key: string };
+  /** 选中的没了，已经替人换到旁边那一项，人还没有再点过、按过键 */
+  replaced: boolean;
+};
+
+/** 还什么都没见过。刚打开就是从它换过来的 */
+export const UNSEEN: Tracked = {
+  spot: { anchor: null, end: null, focus: null },
+  order: orderOf([]),
+  seen: NOTHING,
+  sent: [],
+  away: NOTHING,
+  replaced: false,
+};
+
+/** 外面一直不传回来时，最多记这么多次 */
+const PENDING = 50;
+/** 把新选中的交出去。它传回来时不当成外面自己换的 */
+export const handOver = (last: Tracked, keys: ReadonlySet<string>): Tracked => ({
+  ...last,
+  sent: [...last.sent, keys].slice(-PENDING),
+});
+
+type Outside = {
+  selected: ReadonlySet<string>;
+  order: Order;
+  hidden?: Hidden;
+  keepSelected: boolean;
+  selectable: boolean;
+};
+
+/** 内容或者选中在外面换了，记着的跟上。都没换时返回原来那一份 */
+export function catchUp(
+  last: Tracked,
+  { selected, order, hidden, keepSelected, selectable }: Outside,
+): Tracked {
+  const moved = last.order !== order && !sameOrder(last.order, order);
+  const changed = !sameSet(last.seen, selected);
+  if (!moved && !changed) return last;
+
+  const echo = changed ? last.sent.findIndex((keys) => sameSet(keys, selected)) : -1;
+  const foreign = changed && echo < 0;
+  const known = (key: string) => last.order.at.has(key) || last.away.has(key);
+  // 数据后到、先选中再刷新出来的：选中的头一次出现，也当成外面换的
+  const arrived =
+    moved &&
+    !foreign &&
+    [...selected].some((key) => order.at.has(key)) &&
+    ![...selected].some(known);
+  let now: Selection = { ...last.spot, keys: selected };
+  if (foreign || arrived) now = follow(now, selected, order);
+  if (foreign || moved) now = keep(now, last.order, order, hidden, last.away);
+
+  let { keys } = now;
+  // 右边一直要显示着什么的，选中的没了就换成旁边那一项。人没有再动之前只换这一次：
+  // “未读”这类选中就离开列表的，不拦会一封接一封选下去
+  const emptied = keepSelected && keys.size === 0 && selected.size > 0;
+  const beside = emptied && (foreign || !last.replaced) ? now.focus : null;
+  const replaced = canSelect(order, beside);
+  if (replaced) keys = new Set([beside]);
+
+  const { anchor, end, focus } = now;
+  return {
+    spot: { anchor, end, focus },
+    order,
+    seen: selected,
+    sent: foreign ? [] : last.sent.slice(echo + 1),
+    away: new Set([...keys].filter((key) => !order.at.has(key) && (known(key) || hidden?.(key)))),
+    owed: selectable && keys !== selected ? keys : undefined,
+    shown: (foreign || arrived) && focus !== null && keys.has(focus) ? { key: focus } : last.shown,
+    replaced: replaced || (last.replaced && !foreign),
   };
 }

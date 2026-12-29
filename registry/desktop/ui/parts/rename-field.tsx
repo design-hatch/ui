@@ -17,6 +17,8 @@ export type RenameFieldProps = {
   name: string;
   /** 文件夹没有后缀，整个名称都能改 */
   folder?: boolean;
+  /** 不是文件名，例如会话标题：整个都能改，也不查系统不让用的字符 */
+  plain?: boolean;
   /** 名称真的变了才叫。没改成的框留着，返回 Promise 的先转圈 */
   onSave: (name: string) => Renamed | Promise<Renamed>;
   /** 改好了，或者取消了 */
@@ -36,6 +38,7 @@ const SETTLE = 500;
 export function RenameField({
   name,
   folder = false,
+  plain = false,
   onSave,
   onClose,
   center = false,
@@ -43,7 +46,7 @@ export function RenameField({
 }: RenameFieldProps) {
   const platform = usePlatform();
   const container = usePopupContainer();
-  const { stem, extension } = splitName(name, folder);
+  const { stem, extension } = splitName(name, folder || plain);
   const [draft, setDraft] = useState(stem);
   const [problem, setProblem] = useState<string>();
   const [saving, setSaving] = useState(false);
@@ -94,28 +97,35 @@ export function RenameField({
     if (next === name || (leaving && typed === "")) return onClose();
     const finish = (failed: Renamed) => {
       busy.current = false;
-      if (!alive.current) return;
+      // 框已经不在了，例如去了别的页面：改成了的也要说一声，不然回来时又是改名框
+      if (!alive.current) return failed ? undefined : onClose();
       setSaving(false);
       if (!failed) return onClose();
       setProblem(failed);
       // 写着原因的框要接着改。人已经去别处打字了的，不拉回来
       if (leaving && document.activeElement === document.body) comeBack();
     };
-    const wrong = nameProblem(typed === "" ? "" : next, platform);
+    const wrong = nameProblem(typed === "" ? "" : next, platform, plain);
     if (wrong) {
       setProblem(wrong);
       if (leaving) comeBack();
       return;
     }
-    busy.current = true;
-    try {
-      const result = onSave(next);
-      if (!(result instanceof Promise)) return finish(result);
-      setSaving(true);
-      result.then(finish, () => finish("没有改成，请再试一次"));
-    } catch {
+    const broke = (error: unknown) => {
+      // 照样当成程序出错上报，只是不让框停在转圈
+      reportError(error);
       finish("没有改成，请再试一次");
+    };
+    busy.current = true;
+    let result: ReturnType<typeof onSave>;
+    try {
+      result = onSave(next);
+    } catch (error) {
+      return broke(error);
     }
+    if (!(result instanceof Promise)) return finish(result);
+    setSaving(true);
+    result.then(finish, broke);
   };
 
   return (

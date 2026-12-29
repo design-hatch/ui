@@ -8,6 +8,13 @@ import { cx, focusInner } from "@/components/ui/lib";
  */
 export const itemFocus = cx(focusInner, "in-data-pointer:focus-visible:outline-none");
 
+/**
+ * 高对比度下看不出底色，给选中的描一圈细边。键盘停着的已经有粗的，不用描；
+ * 用鼠标点的那一项也会被算成键盘焦点，itemFocus 又不画，所以正在用鼠标时都描上
+ */
+export const itemPicked =
+  "forced-colors:data-picked:-outline-offset-1 forced-colors:data-picked:not-focus-visible:outline forced-colors:in-data-pointer:data-picked:outline-1 forced-colors:in-data-pointer:data-picked:outline-solid";
+
 /** 正拖着东西停在这个文件夹上，松手就放进来 */
 export const itemDrop = "bg-ui-brand-subtle outline-2 -outline-offset-2 outline-ui-border-selected";
 

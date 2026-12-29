@@ -142,6 +142,13 @@ export function indexesIn(layout: Layout, area: Rect): number[] {
   return hit;
 }
 
+/** 两行中间的缝算哪一行的：离得近的那一行。分组标题那里、最后一行下面都不算 */
+export function rowNear(layout: Layout, y: number): number | undefined {
+  const { left, gapY } = layout;
+  if (y >= (place(layout).at(-1)?.bottom ?? 0)) return undefined;
+  return indexesIn(layout, { left, width: 1, top: y - gapY / 2, height: gapY })[0];
+}
+
 /** 现在要画哪些，从 from 到 to，to 不算。上下各多画 extra */
 export function visibleRange(layout: Layout, top: number, viewport: number, extra = 300) {
   const area = { left: 0, width: WIDE, top: top - extra, height: viewport + extra * 2 };
@@ -239,4 +246,55 @@ export function scrollToShow(
   const roomy = Math.min(Math.max(top, bottom - viewport), start - cover);
   // 比看得见的还高时，先保证看得到上边
   return Math.min(Math.max(roomy, end - viewport), rect.top - cover);
+}
+
+type Link = { index: number; now: number; back: Link | undefined };
+
+/** 没有挪过位置的：从原来的里面挑出最多的几项，它们现在的先后和原来一样 */
+function unmoved(to: readonly (number | undefined)[]): ReadonlySet<number> {
+  /** 第 n 个是接成 n + 1 项时的最后一项，留着排得最靠前的，后面才好接 */
+  const ends: Link[] = [];
+  to.forEach((now, index) => {
+    if (now === undefined) return;
+    let low = 0;
+    for (let high = ends.length; low < high;) {
+      const middle = (low + high) >> 1;
+      if ((ends[middle] as Link).now < now) low = middle + 1;
+      else high = middle;
+    }
+    ends[low] = { index, now, back: ends[low - 1] };
+  });
+  const same = new Set<number>();
+  for (let link = ends.at(-1); link; link = link.back) same.add(link.index);
+  return same;
+}
+
+/**
+ * 内容换了以后滚到哪里，正看着的几项才不会跳。moved 是原来的第几项现在排在第几，没有了的是 undefined。
+ * 看着的第一项没有了，或者单独挪走了，它后面的补上来。一项都不剩的是换了另一份，从头看起
+ */
+export function scrollToStay(
+  before: Layout,
+  after: Layout,
+  moved: (index: number) => number | undefined,
+  top: number,
+  viewport: number,
+  cover = 0,
+): number {
+  const edge = top + cover;
+  const first = rectOf(before, 0);
+  // 停在最上面的不动，新来的才看得到
+  if (!first || edge <= first.top) return top;
+  const to = Array.from({ length: countOf(before) }, (_, index) => moved(index));
+  const left = to.filter((index) => index !== undefined).length;
+  if (left === 0) return scrollToShow(after, 0, top, viewport, cover);
+  const same = unmoved(to);
+  // 重新排过序的，没有哪里还算原来的地方
+  if (same.size * 2 < left) return top;
+  const seen = indexesIn(before, { left: 0, width: WIDE, top: edge, height: viewport - cover });
+  // 宫格看这一行中间的那个：前面少了一个时，不会整行往上挪
+  const from = seen[before.columns >> 1] ?? seen[0] ?? to.length;
+  const next = to.find((_, index) => index >= from && same.has(index));
+  const [was, now] = [rectOf(before, from), rectOf(after, next ?? -1)];
+  return was && now ? top + now.top - was.top : top;
 }

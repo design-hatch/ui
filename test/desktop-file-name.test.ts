@@ -20,6 +20,16 @@ test("名称里的点不当成后缀，数字和字母混着的后缀认得出�
   assert.deepEqual(splitName("录音 2.MP3"), { stem: "录音 2", extension: ".MP3" });
 });
 
+test("不是文件的：里面的点也是名称，除了空的都能用", () => {
+  for (const name of ["学习 Node.js", "example.com"])
+    assert.deepEqual(splitName(name, true), { stem: name, extension: "" });
+  for (const platform of ["mac", "windows"] as const) {
+    for (const name of ["10:30 的会", "是什么?", "A/B 测试", "..", "con", "说明."])
+      assert.equal(nameProblem(name, platform, true), undefined, name);
+    assert.equal(nameProblem("  ", platform, true), "名称不能是空的");
+  }
+});
+
 test("空的、只有点的不能用", () => {
   for (const platform of ["mac", "windows"] as const) {
     assert.ok(nameProblem("  ", platform));
