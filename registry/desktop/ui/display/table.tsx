@@ -318,6 +318,8 @@ export function Table<Row>({
                     tabIndex={-1}
                     checked={collection.all === "all"}
                     indeterminate={collection.all === "some"}
+                    // 一行都没有、还在加载，点了不会有反应
+                    disabled={!filled}
                     onCheckedChange={collection.toggleAll}
                   />
                 ) : null
