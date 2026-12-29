@@ -46,6 +46,9 @@ test("outline-none 和描边写在同一处才报", () => {
     'const row = cx("outline-none", active && focusOuter);',
     '<li className="outline-none forced-colors:data-highlighted:outline-2" />',
     'const tab = cx("outline-none", selected && "outline");',
+    // 样式只在别的条件下写回来，这一条还是画不出来
+    '<a className="outline-none focus-visible:outline-2 forced-colors:outline-solid" />',
+    '<li className="outline outline-none data-highlighted:outline-solid" />',
   );
   allows(
     cancelledOutlines,
@@ -54,6 +57,7 @@ test("outline-none 和描边写在同一处才报", () => {
     '<ul className="outline-none [&_li]:outline-2" />',
     // 又把样式写回来了
     '<li className="outline-none data-highlighted:outline-2 data-highlighted:outline-solid" />',
+    '<li className="outline-none forced-colors:outline-solid forced-colors:focus-visible:outline-2" />',
     '<a className="outline-none -outline-offset-2 outline-ui-border-focus" />',
     '<><a className="outline-none" /><b className={focusInner} /></>',
     "// 不写 outline-none focus-visible:outline-2",
