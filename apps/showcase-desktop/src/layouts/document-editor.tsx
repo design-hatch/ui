@@ -57,8 +57,6 @@ export type DocumentEditorProps = {
   onHeadingChange: (heading: number) => void;
   /** 工具条“更多”里另外的几项 */
   more?: ReactNode;
-  /** 还没做的 */
-  onMissing: () => void;
   ref?: Ref<DocumentHandle>;
 };
 
@@ -135,7 +133,6 @@ function Paper({
   defaultFind,
   onHeadingChange,
   more,
-  onMissing,
 }: Omit<DocumentEditorProps, "ref"> & { editor: Editor; handle?: Ref<DocumentHandle> }) {
   const viewport = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -249,7 +246,6 @@ function Paper({
           more={more}
           onLink={setLinkAt}
           onImage={() => picker.current?.click()}
-          onMissing={onMissing}
         />
       )}
       <LinkPopover editor={editor} anchor={linkAt} onClose={() => setLinkAt(null)} />
