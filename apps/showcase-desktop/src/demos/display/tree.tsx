@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Eye, Folder, Image, Square, Type } from "lucide-react";
+import { Eye, EyeOff, Folder, Image, Square, Type } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-bar";
 import { Tree, type TreeNode, type TreeProps } from "@/components/ui/tree";
 import { Row } from "../../row";
@@ -161,6 +161,11 @@ const TREE_LAYERS: readonly TreeNode[] = [
 
 function TreeLayers() {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(["title", "photo"]));
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set(["text"]));
+  const flip = (key: string) =>
+    setHidden(
+      (last) => new Set(last.has(key) ? [...last].filter((one) => one !== key) : [...last, key]),
+    );
   return (
     <div className={`${treeCard} p-2`}>
       <Tree
@@ -170,7 +175,19 @@ function TreeLayers() {
         selected={selected}
         onSelectedChange={setSelected}
         defaultExpanded={["frame", "bar"]}
-        end={(node) => node.key === "photo" && <Eye size={16} />}
+        end={(node, active) => (
+          <button
+            type="button"
+            aria-label={`隐藏${node.label}`}
+            aria-pressed={hidden.has(node.key)}
+            // 只有键盘停着的那一行能用 Tab 走到
+            tabIndex={active ? 0 : -1}
+            onClick={() => flip(node.key)}
+            className="flex size-5 items-center justify-center rounded-ui-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current"
+          >
+            {hidden.has(node.key) ? <EyeOff size={16} /> : <Eye size={16} />}
+          </button>
+        )}
       />
     </div>
   );

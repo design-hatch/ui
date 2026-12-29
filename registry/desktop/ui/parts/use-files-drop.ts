@@ -37,9 +37,14 @@ function look(data: DataTransfer, { accept, multiple = true }: FilesDrop): FileD
 
 /**
  * 接住从系统里拖进来、粘贴进来和点开选的文件，检查完再交出去。
- * box 是拖放区自己，drag 是现在拖在上面的，没有就是 null
+ * box 是拖放区自己，drag 是现在拖在上面的，没有就是 null。
+ * cover 是盖在内容上的：自己不接鼠标，落在它盖住的那一块里就算它的
  */
-export function useFilesDrop(box: RefObject<HTMLElement | null>, options: FilesDrop) {
+export function useFilesDrop(
+  box: RefObject<HTMLElement | null>,
+  options: FilesDrop,
+  { cover = false }: { cover?: boolean } = {},
+) {
   const [drag, setDrag] = useState<FileDrag | null>(null);
   const [problem, setProblem] = useState<Problem>();
 
@@ -60,6 +65,7 @@ export function useFilesDrop(box: RefObject<HTMLElement | null>, options: FilesD
     () =>
       addZone({
         box,
+        area: () => (cover ? (box.current?.offsetParent ?? null) : box.current),
         now: () => {
           const { scope = "window", disabled = false } = latest.current.options;
           return {
@@ -79,7 +85,7 @@ export function useFilesDrop(box: RefObject<HTMLElement | null>, options: FilesD
           ),
         drop: (files, folders) => latest.current.take(files, folders),
       }),
-    [box],
+    [box, cover],
   );
 
   return { drag: options.disabled ? null : drag, problem, take };

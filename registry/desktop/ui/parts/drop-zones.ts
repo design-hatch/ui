@@ -1,6 +1,7 @@
 "use client";
 
 import { type RefObject, useEffect } from "react";
+import { isVisible } from "@/components/ui/lib";
 
 /** 正拖在窗口上的文件 */
 export type FileDrag = {
@@ -14,6 +15,8 @@ export type Problem = { title: string; reason: string };
 
 export type Zone = {
   box: RefObject<HTMLElement | null>;
+  /** 落在哪一块里算它的：拖放区是它自己，盖在内容上的是它盖住的那一块 */
+  area: () => Element | null;
   now: () => {
     scope: "window" | "self";
     disabled: boolean;
@@ -44,20 +47,25 @@ function light(zone: Zone | undefined, drag?: FileDrag) {
   if (zone && drag) zone.show(drag);
 }
 
-/** 对话框开着时，它后面的不能接 */
-const covered = ({ box }: Zone) =>
-  !box.current || !!box.current.parentElement?.closest("[inert],[aria-hidden=true]");
+/** 看不到的不能接：藏着的标签页里的、开着的对话框后面的 */
+function covered({ box: { current: own } }: Zone) {
+  if (!own || !isVisible(own) || own.closest("[inert]")) return true;
+  const front = [...document.querySelectorAll("[data-modal][data-open]")].at(-1);
+  return front !== undefined && !front.contains(own);
+}
 
 function zoneAt(target: EventTarget | null): Zone | undefined {
   const free = zones.filter((zone) => !covered(zone));
-  const inside = free.filter(({ box }) => target instanceof Node && box.current?.contains(target));
+  const inside = free
+    .map((zone) => ({ zone, area: zone.area() }))
+    .filter(({ area }) => target instanceof Node && area?.contains(target));
+  // 一个套着一个时给最里面的
+  const inner = inside.findLast(
+    ({ area }) => !inside.some((other) => other.area !== area && area?.contains(other.area)),
+  );
   const zone =
-    inside.findLast(
-      ({ box }) =>
-        !inside.some(
-          (other) => box.current !== other.box.current && box.current?.contains(other.box.current),
-        ),
-    ) ?? free.findLast((other) => other.now().scope === "window" && !other.now().disabled);
+    inner?.zone ??
+    free.findLast((other) => other.now().scope === "window" && !other.now().disabled);
   return zone?.now().disabled ? undefined : zone;
 }
 

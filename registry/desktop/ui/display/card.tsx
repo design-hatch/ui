@@ -4,6 +4,7 @@ import { Image } from "lucide-react";
 import { type ComponentProps, type ReactNode, useMemo } from "react";
 import { ActionTarget, stretched, type Target } from "@/components/ui/action-target";
 import { cx, focusOuter, type IconComponent } from "@/components/ui/lib";
+import { showWhole } from "@/components/ui/parts/file-label";
 import { FilesGrid, type GridProps } from "@/components/ui/parts/files-grid";
 import { itemActions, itemDrop } from "@/components/ui/parts/item-look";
 import { RenameField } from "@/components/ui/parts/rename-field";
@@ -45,6 +46,7 @@ export function Card({ href, onClick, selected = false, className, ...content }:
       selected={selected}
       live={live}
       className={cx("relative", className)}
+      name={content.title}
       title={
         <ActionTarget
           href={href}
@@ -66,6 +68,7 @@ export function Card({ href, onClick, selected = false, className, ...content }:
 const onHover =
   "z-1 flex opacity-0 transition-opacity duration-ui-fast group-hover/card:opacity-100 group-has-focus-visible/card:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100";
 function CardFace({
+  name,
   title,
   description,
   actions,
@@ -79,6 +82,9 @@ function CardFace({
   ...rest
 }: Omit<CardContent, "title" | "cover" | "coverHeight" | "icon"> &
   Omit<ComponentProps<"div">, "title" | "children"> & {
+    /** 标题的全文，截断了鼠标停上去时写 */
+    name: string;
+    /** 标题那一格放什么：文字、按钮，或者改名的输入框 */
     title: ReactNode;
     cover?: string | null;
     coverHeight?: number;
@@ -89,7 +95,10 @@ function CardFace({
     stop?: boolean;
   }) {
   const heading = (
-    <span className="flex min-w-0 flex-1 text-ui-sm font-semibold text-ui-text-primary">
+    <span
+      onPointerEnter={showWhole(name)}
+      className="flex min-w-0 flex-1 text-ui-sm font-semibold text-ui-text-primary"
+    >
       {title}
     </span>
   );
@@ -209,6 +218,7 @@ export function CardGrid({ coverHeight = 112, minWidth = 180, actions, ...props 
           actions={disabled ? undefined : actions?.(key)}
           selected={row.picked}
           live={!disabled}
+          name={title}
           stop={row.active}
           className={cx(
             focusOuter,
@@ -220,7 +230,7 @@ export function CardGrid({ coverHeight = 112, minWidth = 180, actions, ...props 
             row.rename ? (
               <RenameField {...row.rename} />
             ) : (
-              <span data-name="" title={title} className="truncate">
+              <span data-name="" className="truncate">
                 {title}
               </span>
             )
