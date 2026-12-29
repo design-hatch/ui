@@ -6,7 +6,7 @@ type Words = Pick<TextLayer, "id" | "name" | "text" | "x" | "y" | "width" | "hei
 
 /** 正文的深色和次要的灰，照设计稿的浅色写死：海报是文档的内容 */
 const INK = "#1B2833";
-const GRAY = "#4A5B69";
+const GRAY = "#4E5E6B";
 
 const words = (layer: Words): TextLayer => ({
   kind: "text",

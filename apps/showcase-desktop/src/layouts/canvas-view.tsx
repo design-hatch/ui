@@ -188,8 +188,9 @@ export function CanvasView({ canvas }: { canvas: Canvas }) {
     const target = event.target as Element;
     if (target.closest("textarea")) return;
     // 改着的字、属性里写到一半的，先写完。选中的一换，那个框就没了
-    if (document.activeElement !== area.current)
-      flushSync(() => area.current?.focus({ preventScroll: true }));
+    const { activeElement } = document;
+    if (activeElement !== area.current && activeElement instanceof HTMLElement)
+      flushSync(() => activeElement.blur());
     // Mac 上按着 Control 点是右键
     if (event.button !== 0 || event.ctrlKey) return;
     if (hand) return instant.press(event, { kind: "pan", view });
@@ -335,7 +336,8 @@ export function CanvasView({ canvas }: { canvas: Canvas }) {
         ) : null,
       )}
       <div
-        className="absolute top-0 left-0 origin-top-left"
+        // 高对比度下也照文档自己的颜色画
+        className="absolute top-0 left-0 origin-top-left forced-color-adjust-none"
         style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})` }}
       >
         <CanvasLayers layers={layers} editing={editing} />
