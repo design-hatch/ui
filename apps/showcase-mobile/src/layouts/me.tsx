@@ -1,17 +1,14 @@
 import type { ComponentRef, Ref } from "react";
 import { type ImageSourcePropType, Pressable, ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Avatar } from "@/components/ui/avatar";
 import { EntryGrid } from "@/components/ui/entry-grid";
 import { ChevronRightIcon, MapPinIcon } from "@/components/ui/icons";
 import { useColor } from "@/components/ui/lib";
 import { ListGroup, ListItem } from "@/components/ui/list";
+import { Page } from "@/components/ui/page";
 import { PressLayer } from "@/components/ui/press-layer";
 import { Stat, StatGroup } from "@/components/ui/stat";
 import { Text } from "@/components/ui/text";
-import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "@/components/ui/use-scrolled";
-import { useSides } from "@/components/ui/use-sides";
 import {
   CalendarCheckIcon,
   CircleQuestionMarkIcon,
@@ -61,61 +58,40 @@ export function MePage({
   /** 再点一次标签时用它回到顶部 */
   ref?: Ref<ComponentRef<typeof ScrollView>>;
 }) {
-  const insets = useSafeAreaInsets();
-  const sides = useSides(16);
-  const { scrolled, onScroll } = useScrolled();
   return (
-    <View className="flex-1 bg-ui-bg-page">
-      <TopBar
-        variant="root"
-        title="我的"
-        scrolled={scrolled}
-        actions={[
+    <Page
+      ref={ref}
+      bar={{
+        variant: "root",
+        title: "我的",
+        actions: [
           { icon: ScanLineIcon, label: "扫一扫", onPress: onScan },
           { icon: SettingsIcon, label: "设置", onPress: onSettings },
-        ]}
-      />
-      <ScrollView
-        ref={ref}
-        onScroll={onScroll}
-        contentContainerStyle={{
-          gap: 20,
-          ...sides,
-          paddingTop: 12,
-          // 标签栏高 72，最后一条停在它上方 16
-          paddingBottom: insets.bottom + 88,
-        }}
-      >
-        <Me name={name} avatar={avatar} onPress={onProfile} />
-        <StatGroup>
-          <Pressable accessibilityRole="button" onPress={onSaved}>
-            {({ pressed }) => (
-              <>
-                <PressLayer pressed={pressed} className="-inset-y-2 rounded-ui-xl" />
-                <Stat label="收藏" value={String(saved)} />
-              </>
-            )}
-          </Pressable>
-          <Stat label="足迹" value="128" />
-        </StatGroup>
-        <EntryGrid items={ENTRIES.map((entry) => ({ ...entry, onPress: onShortcut }))} />
-        <ListGroup divider="inset-icon">
-          <ListItem
-            icon={FilePenLineIcon}
-            title="草稿"
-            value="2"
-            onPress={() => onOpen("drafts")}
-          />
-          <ListItem icon={MapPinIcon} title="地址" onPress={() => onOpen("places")} />
-          <ListItem
-            icon={CircleQuestionMarkIcon}
-            title="帮助与反馈"
-            onPress={() => onOpen("help")}
-          />
-          <ListItem icon={InfoIcon} title="关于" onPress={() => onOpen("about")} />
-        </ListGroup>
-      </ScrollView>
-    </View>
+        ],
+      }}
+      tabs
+      gap={20}
+    >
+      <Me name={name} avatar={avatar} onPress={onProfile} />
+      <StatGroup>
+        <Pressable accessibilityRole="button" onPress={onSaved}>
+          {({ pressed }) => (
+            <>
+              <PressLayer pressed={pressed} className="-inset-y-2 rounded-ui-xl" />
+              <Stat label="收藏" value={String(saved)} />
+            </>
+          )}
+        </Pressable>
+        <Stat label="足迹" value="128" />
+      </StatGroup>
+      <EntryGrid items={ENTRIES.map((entry) => ({ ...entry, onPress: onShortcut }))} />
+      <ListGroup divider="inset-icon">
+        <ListItem icon={FilePenLineIcon} title="草稿" value="2" onPress={() => onOpen("drafts")} />
+        <ListItem icon={MapPinIcon} title="地址" onPress={() => onOpen("places")} />
+        <ListItem icon={CircleQuestionMarkIcon} title="帮助与反馈" onPress={() => onOpen("help")} />
+        <ListItem icon={InfoIcon} title="关于" onPress={() => onOpen("about")} />
+      </ListGroup>
+    </Page>
   );
 }
 

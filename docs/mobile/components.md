@@ -87,7 +87,7 @@
 | 场景 | 地点卡片 PlaceCard                  | `place-card.tsx`             |
 | 场景 | 评论项 CommentItem                  | `comment-item.tsx`           |
 
-表里没有的文件在 `registry/mobile/ui/` 的 `common/` 和 `parts/`，跟着用到它们的组件一起装。
+表里没有的文件在 `registry/mobile/ui/` 的 `common/` 和 `parts/`，跟着用到它们的组件一起装。其中页面外壳 `page.tsx`、整页状态的位置 `state-area.tsx`、`use-leave-guard.ts`、`status-bar.tsx` 和 `use-scrolled.ts` 是给页面用的，要自己装，见[装进项目](install.md#页面外壳)。
 
 已在 iOS 和 Android 模拟器上检查过，也用真机（iPhone 12 Pro Max、Galaxy S24）检查过。宽屏和窄屏只在模拟器上检查过：iPhone Duo 的外屏和内屏，Android 的 320、700 和 950 宽。
 

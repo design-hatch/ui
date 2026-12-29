@@ -10,6 +10,7 @@ import { type IconComponent, useColor } from "@/components/ui/lib";
 import { ListItem } from "@/components/ui/list";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { TAB_BAR_SPACE } from "@/components/ui/use-sides";
 import {
   BellIcon,
   CircleCheckIcon,
@@ -139,8 +140,7 @@ export function FilesPage({
         keyExtractor={(file) => file.name}
         divider="inset-icon"
         onScroll={onScroll}
-        // 标签栏和操作栏都是 72 高，最后一条停在它上方 16
-        contentContainerStyle={{ paddingBottom: insets.bottom + 88 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_SPACE }}
         renderItem={({ item }) => (
           <ContextMenu
             disabled={selecting}

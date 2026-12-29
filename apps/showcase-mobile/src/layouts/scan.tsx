@@ -5,9 +5,9 @@ import { ImageIcon } from "@/components/ui/icons";
 import { PageState } from "@/components/ui/page-state";
 import { ScanFrame, type ScanFrameState } from "@/components/ui/scan-frame";
 import { ScanTool } from "@/components/ui/scan-tool";
+import { StateArea } from "@/components/ui/state-area";
 import { TopBar } from "@/components/ui/top-bar";
 import { CameraOffIcon, FlashlightIcon } from "../sample-icons";
-import { StateArea } from "./state-area";
 
 export type ScanPageProps = {
   /** 相机画面，铺满父级。识别也由外面做，结果写进 state */

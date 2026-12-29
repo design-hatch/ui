@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { BottomBar } from "@/components/ui/bottom-bar";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { IconComponent } from "@/components/ui/lib";
 import { ListGroup, ListItem } from "@/components/ui/list";
@@ -33,18 +32,16 @@ export function DeleteAccountPage({
     <SettingsFrame
       title="注销账号"
       onBack={onBack}
-      footer={
-        <BottomBar
-          primary={{
-            variant: "danger",
-            label: "继续注销",
-            onPress: () => {
-              setChecked(true);
-              if (agreed) onContinue();
-            },
-          }}
-        />
-      }
+      bottom={{
+        primary: {
+          variant: "danger",
+          label: "继续注销",
+          onPress: () => {
+            setChecked(true);
+            if (agreed) onContinue();
+          },
+        },
+      }}
     >
       <View className="gap-4">
         <Text accessibilityRole="header" className="text-ui-2xl font-bold text-ui-text-primary">

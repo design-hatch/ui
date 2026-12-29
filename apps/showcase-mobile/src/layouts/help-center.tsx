@@ -1,14 +1,11 @@
 import { useState } from "react";
 import { Keyboard, ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import type { IconComponent } from "@/components/ui/lib";
 import { ListGroup, ListItem } from "@/components/ui/list";
+import { Page } from "@/components/ui/page";
 import { SearchField } from "@/components/ui/search-field";
 import { SectionHeader } from "@/components/ui/section-header";
-import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "@/components/ui/use-scrolled";
-import { useSides } from "@/components/ui/use-sides";
 
 export type HelpQuestion = { question: string; answer: string };
 
@@ -31,9 +28,6 @@ export type HelpCenterPageProps = {
 
 /** 设计稿“客服_帮助中心”：先自己找答案，第一个默认展开；搜不到就只留下联系方式 */
 export function HelpCenterPage({ questions, contacts, onBack }: HelpCenterPageProps) {
-  const insets = useSafeAreaInsets();
-  const sides = useSides(16);
-  const { scrolled, onScroll } = useScrolled();
   const [text, setText] = useState("");
   const keyword = text.trim().toLowerCase();
   const found = questions.filter(({ question, answer }) =>
@@ -41,56 +35,42 @@ export function HelpCenterPage({ questions, contacts, onBack }: HelpCenterPagePr
   );
 
   return (
-    <View className="flex-1 bg-ui-bg-page">
-      <TopBar title="帮助中心" onBack={onBack} scrolled={scrolled} />
-      <ScrollView
-        onScroll={onScroll}
-        keyboardDismissMode="on-drag"
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
-        contentContainerStyle={{
-          gap: 24,
-          ...sides,
-          paddingTop: 8,
-          paddingBottom: insets.bottom + 16,
-        }}
-      >
-        <SearchField
-          value={text}
-          onChangeText={setText}
-          placeholder="搜索问题"
-          returnKeyType="search"
-        />
-        {found.length > 0 && (
-          <View className="gap-3">
-            <SectionHeader title="常见问题" />
-            {/* 换了关键词就重新排，还是展开第一个 */}
-            <Accordion key={keyword}>
-              {found.map(({ question, answer }, index) => (
-                <AccordionItem key={question} title={question} defaultExpanded={index === 0}>
-                  {answer}
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </View>
-        )}
+    <Page bar={{ title: "帮助中心", onBack }} contentStyle={{ paddingTop: 8 }}>
+      <SearchField
+        value={text}
+        onChangeText={setText}
+        placeholder="搜索问题"
+        returnKeyType="search"
+      />
+      {found.length > 0 && (
         <View className="gap-3">
-          <SectionHeader title="没找到答案" />
-          <ListGroup divider="inset-icon">
-            {contacts.map((contact) => (
-              <ListItem
-                key={contact.title}
-                {...contact}
-                onPress={() => {
-                  // 不先收起，返回时键盘又会弹出来
-                  Keyboard.dismiss();
-                  contact.onPress();
-                }}
-              />
+          <SectionHeader title="常见问题" />
+          {/* 换了关键词就重新排，还是展开第一个 */}
+          <Accordion key={keyword}>
+            {found.map(({ question, answer }, index) => (
+              <AccordionItem key={question} title={question} defaultExpanded={index === 0}>
+                {answer}
+              </AccordionItem>
             ))}
-          </ListGroup>
+          </Accordion>
         </View>
-      </ScrollView>
-    </View>
+      )}
+      <View className="gap-3">
+        <SectionHeader title="没找到答案" />
+        <ListGroup divider="inset-icon">
+          {contacts.map((contact) => (
+            <ListItem
+              key={contact.title}
+              {...contact}
+              onPress={() => {
+                // 不先收起，返回时键盘又会弹出来
+                Keyboard.dismiss();
+                contact.onPress();
+              }}
+            />
+          ))}
+        </ListGroup>
+      </View>
+    </Page>
   );
 }

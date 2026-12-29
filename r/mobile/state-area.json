@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "state-area",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@ui-mobile/keyboard",
+    "@ui-mobile/use-sides"
+  ],
+  "files": [
+    {
+      "path": "ui/state-area.tsx",
+      "type": "registry:ui",
+      "content": "import { type ComponentRef, type ReactNode, useRef } from \"react\";\nimport { View } from \"react-native\";\nimport { useSafeAreaInsets } from \"react-native-safe-area-context\";\nimport { useKeyboardOverlap } from \"@/components/ui/keyboard\";\nimport { useSides } from \"@/components/ui/use-sides\";\n\n/**\n * 顶部栏下面剩余的地方，里面放整页状态 PageState，停在中间偏上：底部除了安全区再多留 48。\n * 键盘开着时停在键盘上面，按钮不会被挡住\n */\nexport function StateArea({ children }: { children: ReactNode }) {\n  const insets = useSafeAreaInsets();\n  const sides = useSides();\n  const ref = useRef<ComponentRef<typeof View>>(null);\n  const keyboard = useKeyboardOverlap(ref, true);\n  return (\n    <View\n      ref={ref}\n      className=\"flex-1 justify-center\"\n      style={{ ...sides, paddingBottom: keyboard || insets.bottom + 48 }}\n    >\n      {children}\n    </View>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

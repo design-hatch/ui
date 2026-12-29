@@ -54,6 +54,26 @@
 
 以后更新、再装别的组件，见[更新装好的组件](../updating.md)。
 
+## 页面外壳
+
+普通页面用 `Page`，顶部栏、滚动、操作栏、安全区、宽屏的边距和键盘都由它管，键盘弹出时正在填的那一项会滚出来。加载失败、空的这类整页状态放进 `StateArea`：
+
+```bash
+npx shadcn@4.24.1 add @ui-mobile/page @ui-mobile/state-area
+```
+
+```tsx
+<Page
+  bar={{ title: "意见反馈", onBack: router.back }}
+  bottom={{ primary: { label: "提交", onPress: submit } }}
+>
+  <TextArea label="问题描述" value={detail} onChangeText={setDetail} />
+  <TextField label="联系方式" value={contact} onChangeText={setContact} />
+</Page>
+```
+
+不是必须用：封面铺到顶的、左右并排的、几页一起滑的自己拼，照 `apps/showcase-mobile/src/layouts/`。会一直加载的长列表用 `FlatList`；有悬浮标签栏的页面，最下面留出 `use-sides.ts` 里的 `TAB_BAR_SPACE`，再加上底部安全区。
+
 ## 导航和状态栏
 
 用 `expo-router` 的项目，还有三个现成的文件，按需要装。组件不依赖它们，用别的导航库就不装前两个，照着写一份：

@@ -9,7 +9,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { SkeletonBlock, SkeletonGroup } from "@/components/ui/skeleton";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
-import { useSides } from "@/components/ui/use-sides";
+import { TAB_BAR_SPACE, useSides } from "@/components/ui/use-sides";
 import { BellIcon } from "../sample-icons";
 import { LoadFailed } from "./load-failed";
 import { OfflineBanner } from "./offline-banner";
@@ -131,8 +131,7 @@ export function HomePage({
           contentContainerStyle={{
             ...sides,
             paddingTop: 8,
-            // 标签栏高 72，最后一条停在它上方 16
-            paddingBottom: insets.bottom + 88,
+            paddingBottom: insets.bottom + TAB_BAR_SPACE,
           }}
         />
       )}

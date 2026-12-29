@@ -1,10 +1,10 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { View } from "react-native";
 import { PageState } from "@/components/ui/page-state";
+import { StateArea } from "@/components/ui/state-area";
 import { TopBar } from "@/components/ui/top-bar";
 import { SCREENS } from "../../layouts/catalog";
 import type { ScreenName } from "../../layouts/names";
-import { StateArea } from "../../layouts/state-area";
 
 /** 设计稿里的一屏，直接停在那个状态，和画板逐项对照用 */
 export default function LayoutScreen() {

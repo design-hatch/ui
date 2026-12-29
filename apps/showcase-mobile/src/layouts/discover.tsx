@@ -11,7 +11,7 @@ import { Card } from "@/components/ui/card";
 import { SearchIcon } from "@/components/ui/icons";
 import { Tabs } from "@/components/ui/tabs";
 import { TopBar } from "@/components/ui/top-bar";
-import { useSides } from "@/components/ui/use-sides";
+import { TAB_BAR_SPACE, useSides } from "@/components/ui/use-sides";
 import { BellIcon, BookmarkFilledIcon, BookmarkIcon } from "../sample-icons";
 
 export type Discovery = {
@@ -173,8 +173,7 @@ function Feed({
         gap: 12,
         ...sides,
         paddingTop: 8,
-        // 标签栏高 72，最后一条停在它上方 16
-        paddingBottom: insets.bottom + 88,
+        paddingBottom: insets.bottom + TAB_BAR_SPACE,
       }}
     >
       {items.map((item) => (

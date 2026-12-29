@@ -1,9 +1,9 @@
 import { View } from "react-native";
 import { PageState } from "@/components/ui/page-state";
 import { formatDay } from "@/components/ui/date";
+import { StateArea } from "@/components/ui/state-area";
 import { TopBar } from "@/components/ui/top-bar";
 import type { Activity } from "./activity-detail";
-import { StateArea } from "./state-area";
 
 /** 设计稿“状态_提交成功”：不放返回按钮，免得回到已经提交的表单 */
 export function SignedUpPage({

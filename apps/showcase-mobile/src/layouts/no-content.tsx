@@ -1,9 +1,9 @@
 import { type ReactNode, useState } from "react";
 import { View } from "react-native";
 import { PageState } from "@/components/ui/page-state";
+import { StateArea } from "@/components/ui/state-area";
 import { TopBar } from "@/components/ui/top-bar";
 import { FileXIcon, StarIcon } from "../sample-icons";
-import { StateArea } from "./state-area";
 
 /** 顶部栏一直留着，随时能返回 */
 function Frame({

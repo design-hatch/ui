@@ -5,6 +5,8 @@ import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-cont
 const WIDE = 600;
 /** 内容最宽多少，包括左右各 16 的边距 */
 export const WIDEST = 560;
+/** 悬浮的底部标签栏盖住多高。内容最下面留出这么多，再加上底部安全区：标签栏高 72，最后一条停在它上方 16 */
+export const TAB_BAR_SPACE = 88;
 
 /**
  * 内容左右各让出多少：宽屏上最宽 560 并居中，系统占着左右两边时也让开，例如 iPhone Duo 展开后右上角的时间。

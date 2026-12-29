@@ -8,17 +8,11 @@ import {
   useRef,
   useState,
 } from "react";
-import { Keyboard, type LayoutRectangle, ScrollView, View } from "react-native";
+import { Keyboard, type LayoutRectangle, type ScrollView, View } from "react-native";
 import { Banner } from "@/components/ui/banner";
-import { BottomBar } from "@/components/ui/bottom-bar";
 import { DURATION } from "@/components/ui/motion";
-import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "@/components/ui/use-scrolled";
-import { useSides } from "@/components/ui/use-sides";
+import { Page } from "@/components/ui/page";
 import { type SubmitResult, type Upload, useSubmit } from "./use-submit";
-
-/** 正在填的那一项，下边离操作栏这么远 */
-const GAP = 24;
 
 /** 有没传上去的，要先重试或删掉。怎么处理由上传组件自己写在下面，这里只算一处错误 */
 export const uploadError = (uploads: readonly Upload[]) =>
@@ -28,9 +22,7 @@ const Form = createContext<{
   /** 正在提交，不能再改 */
   locked: boolean;
   place: (name: string, box: LayoutRectangle) => void;
-  focus: (name: string) => void;
-  blur: (name: string) => void;
-}>({ locked: false, place: () => {}, focus: () => {}, blur: () => {} });
+}>({ locked: false, place: () => {} });
 
 export type FormPageProps<Name extends string> = {
   title: string;
@@ -52,7 +44,7 @@ export type FormPageProps<Name extends string> = {
 
 /**
  * 设计稿“表单”的骨架：内容滚动，提交按钮固定在底部，一直可以点，点了再说哪里没填好。
- * 键盘弹出时，正在填的那一项停在按钮上方；检查出错时，顶部写明还有几处，滚到第一处
+ * 检查出错时，顶部写明还有几处，滚到第一处
  */
 export function FormPage<Name extends string>({
   title,
@@ -70,29 +62,6 @@ export function FormPage<Name extends string>({
 
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const boxes = useRef(new Map<string, LayoutRectangle>());
-  const focused = useRef<string>(undefined);
-  const size = useRef({ offset: 0, viewport: 0, content: 0 });
-  const { scrolled, onScroll } = useScrolled();
-  const sides = useSides(16);
-  // 下面还有内容，操作栏才有上边缘的影子
-  const [covering, setCovering] = useState(false);
-  const measure = (next: Partial<typeof size.current>) => {
-    Object.assign(size.current, next);
-    const { offset, viewport, content } = size.current;
-    setCovering(content - offset > viewport + 1);
-  };
-
-  /** 正在填的那一项整个露出来，已经看得到就不动 */
-  const reveal = () => {
-    const box = boxes.current.get(focused.current ?? "");
-    if (!box) return;
-    const { offset, viewport } = size.current;
-    const y = Math.min(
-      Math.max(offset, box.y + box.height + GAP - viewport),
-      Math.max(0, box.y - 8),
-    );
-    if (y !== offset) scroll.current?.scrollTo({ y });
-  };
 
   // 每次没通过检查就加一。等横幅展开、键盘收起，位置定下来再滚
   const [rejected, setRejected] = useState(0);
@@ -102,8 +71,10 @@ export function FormPage<Name extends string>({
       .sort((a, b) => a.y - b.y);
     if (!first) return;
     // 第一处就在第一屏的话回到最上面，横幅也看得到
-    const near = first.y + first.height <= size.current.viewport;
-    scroll.current?.scrollTo({ y: near ? 0 : first.y - 8 });
+    scroll.current?.measure((_x, _y, _width, viewport) => {
+      const near = first.y + first.height <= viewport;
+      scroll.current?.scrollTo({ y: near ? 0 : first.y - 8 });
+    });
   });
   useEffect(() => {
     if (rejected === 0) return;
@@ -139,90 +110,51 @@ export function FormPage<Name extends string>({
   };
 
   return (
-    <View className="flex-1 bg-ui-bg-page">
-      <TopBar
-        title={title}
-        onBack={onBack}
-        backDisabled={status === "loading"}
-        scrolled={scrolled}
-      />
-      <ScrollView
-        ref={scroll}
-        onScroll={(event) => {
-          onScroll(event);
-          measure({ offset: event.nativeEvent.contentOffset.y });
-        }}
-        onLayout={({ nativeEvent }) => {
-          measure({ viewport: nativeEvent.layout.height });
-          reveal();
-        }}
-        onContentSizeChange={(_width, content) => measure({ content })}
-        keyboardDismissMode="on-drag"
-        keyboardShouldPersistTaps="handled"
-        // 键盘弹出时这一块是慢慢变矮的，iOS 会按还没变矮的高度截住，滚不到位
-        scrollToOverflowEnabled
-        contentContainerStyle={{
-          gap: loose ? 24 : 16,
-          ...sides,
-          paddingTop: 8,
-          paddingBottom: GAP,
-        }}
-      >
-        {/* 收起时不占位置：把和下一项之间的间隔也收回来 */}
-        <View className={loose ? "-mb-6" : "-mb-4"}>
-          <Banner
-            visible={note !== undefined}
-            tone="error"
-            title={banner?.title ?? ""}
-            message={banner?.message}
-            className="mb-4"
-          />
-        </View>
-        <Form
-          value={{
-            locked: status === "loading",
-            place: (name, box) => {
-              boxes.current.set(name, box);
-              // 多行文本越写越高，跟着往上滚
-              if (focused.current === name) reveal();
-            },
-            focus: (name) => {
-              focused.current = name;
-              reveal();
-            },
-            blur: (name) => {
-              if (focused.current === name) focused.current = undefined;
-            },
-          }}
-        >
-          {children(checked ? errors : {})}
-        </Form>
-      </ScrollView>
-      <BottomBar
-        covering={covering}
-        primary={{
+    <Page
+      ref={scroll}
+      bar={{ title, onBack, backDisabled: status === "loading" }}
+      bottom={{
+        primary: {
           label: labels[status],
           status: status === "waiting" ? "loading" : status,
           onPress: () => {
             Keyboard.dismiss();
             void submit();
           },
+        },
+      }}
+      gap={loose ? 24 : 16}
+      contentStyle={{ paddingTop: 8 }}
+    >
+      {/* 收起时不占位置：把和下一项之间的间隔也收回来 */}
+      <View className={loose ? "-mb-6" : "-mb-4"}>
+        <Banner
+          visible={note !== undefined}
+          tone="error"
+          title={banner?.title ?? ""}
+          message={banner?.message}
+          className="mb-4"
+        />
+      </View>
+      <Form
+        value={{
+          locked: status === "loading",
+          place: (name, box) => boxes.current.set(name, box),
         }}
-      />
-    </View>
+      >
+        {children(checked ? errors : {})}
+      </Form>
+    </Page>
   );
 }
 
 /** 表单里的一项，直接放在 FormPage 里。记住它的位置，才知道往哪里滚 */
 export function FormField({ name, children }: { name: string; children: ReactNode }) {
-  const { locked, place, focus, blur } = use(Form);
+  const { locked, place } = use(Form);
   return (
     <View
       pointerEvents={locked ? "none" : "auto"}
       onLayout={({ nativeEvent }) => place(name, nativeEvent.layout)}
-      // 里面哪个输入框得到、失去焦点，都会传到这里
-      onFocus={() => focus(name)}
-      onBlur={() => blur(name)}
     >
       {children}
     </View>

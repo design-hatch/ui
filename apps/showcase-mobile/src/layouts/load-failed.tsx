@@ -1,7 +1,7 @@
 import { View } from "react-native";
 import { PageState } from "@/components/ui/page-state";
+import { StateArea } from "@/components/ui/state-area";
 import { TopBar } from "@/components/ui/top-bar";
-import { StateArea } from "./state-area";
 import { RETRY, useRetry } from "./use-retry";
 
 type LoadFailedProps = {

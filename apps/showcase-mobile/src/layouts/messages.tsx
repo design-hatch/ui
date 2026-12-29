@@ -12,6 +12,7 @@ import { SwipeAction, type SwipeActionProps } from "@/components/ui/swipe-action
 import { Text } from "@/components/ui/text";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
+import { TAB_BAR_SPACE } from "@/components/ui/use-sides";
 import { BellIcon, MailOpenIcon, MessageIcon } from "../sample-icons";
 
 export type Message = {
@@ -102,8 +103,7 @@ export function MessagesPage({
           />
         }
         onScroll={onScroll}
-        // 标签栏高 72，最后一条停在它上方 16
-        contentContainerStyle={{ paddingBottom: insets.bottom + 88 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_SPACE }}
         renderItem={({ item }) => (
           // 左滑里的操作，长按菜单里也有
           <ContextMenu
