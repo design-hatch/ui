@@ -79,8 +79,11 @@ function check(name: string, Content: ComponentType, more?: (html: string) => st
 }
 
 test("每个组件的示例都能渲染，id 不重复，按钮都有名称", async () => {
+  const files = readdirSync(join(root, "src/demos"), { recursive: true, encoding: "utf8" });
+  const demos = files.filter((file) => file.endsWith(".tsx"));
+  assert.notDeepEqual(demos, []);
   const problems: string[] = [];
-  for (const file of readdirSync(join(root, "src/demos"))) {
+  for (const file of demos) {
     const [Demo] = Object.values(await vite.ssrLoadModule(`/src/demos/${file}`));
     problems.push(...check(file, Demo as ComponentType));
   }

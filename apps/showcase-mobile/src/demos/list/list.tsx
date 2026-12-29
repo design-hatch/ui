@@ -1,0 +1,58 @@
+import { useState } from "react";
+import { InboxIcon, LockIcon } from "@/components/ui/icons";
+import { ListGroup, ListItem } from "@/components/ui/list";
+import { Switch } from "@/components/ui/switch";
+import { Section } from "../../section";
+
+export function ListDemo() {
+  const [choice, setChoice] = useState("最新");
+  const [on, setOn] = useState(true);
+  return (
+    <Section title="列表">
+      <ListGroup title="排序方式" footer="只影响这台设备。">
+        {["最新", "最早"].map((item) => (
+          <ListItem
+            key={item}
+            title={item}
+            selected={choice === item}
+            onPress={() => setChoice(item)}
+          />
+        ))}
+      </ListGroup>
+      <ListGroup divider="inset-icon">
+        <ListItem icon={InboxIcon} title="消息" unread={3} onPress={() => {}} />
+        <ListItem
+          icon={LockIcon}
+          title="隐私"
+          description="谁可以看到我的内容"
+          value="所有人"
+          onPress={() => {}}
+        />
+        <ListItem icon={LockIcon} title="不可用" value="详情" disabled onPress={() => {}} />
+      </ListGroup>
+      <ListGroup>
+        <ListItem
+          title="自动下载"
+          description="只在无线网络下"
+          trailing={<Switch label="自动下载" value={on} onValueChange={setOn} />}
+        />
+        <ListItem title="版本" value="1.0.0" />
+      </ListGroup>
+      <ListGroup divider="inset-avatar">
+        <ListItem
+          avatar="名"
+          title="标题文字"
+          description="补充说明文字"
+          unread
+          onPress={() => {}}
+        />
+        <ListItem
+          image={null}
+          title="一段很长很长的标题，用来检查放不下时末尾是不是省略号"
+          value="详情"
+          onPress={() => {}}
+        />
+      </ListGroup>
+    </Section>
+  );
+}

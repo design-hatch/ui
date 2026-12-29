@@ -1,0 +1,47 @@
+# 目录
+
+```text
+packages/tokens/            设计变量：从 workspace 同步 tokens.json，生成各端主题
+packages/registry-builder/  把组件源码生成安装清单，在本机试装
+registry/mobile/            移动端组件源码，React Native + NativeWind
+registry/admin/             管理后台组件源码，React + Tailwind CSS，行为用 Base UI
+registry/web/               网站组件源码，React + Tailwind CSS，能在服务端渲染，行为用 Base UI
+r/                          由源码生成的安装清单，要提交，不手改
+apps/showcase-mobile/       移动端的展示应用，对照设计稿用
+apps/showcase-admin/        管理后台的展示应用，在浏览器里看
+apps/showcase-web/          网站的展示应用，在浏览器里看
+docs/                       文档，怎么分见最后一节
+test/                       针对整个仓库的检查，例如不留 JS 文件；也放组件里不依赖界面的逻辑的测试
+```
+
+- 两个包的结构相同：`src/` 是逻辑，`scripts/` 是命令入口，`test/` 是测试。`packages/tokens` 另有 `design/`（同步来的变量和它取自哪个设计提交）和 `dist/`（生成的主题）。
+- 类型检查的选项写在根目录：`tsconfig.base.json` 是各处共用的，`tsconfig.node.json` 给由 Node 直接运行的脚本和测试用，各目录自己的 `tsconfig.json` 继承其中一份。
+
+## 组件放哪里
+
+- `registry/<端>/ui/` 里的文件都会装进项目，按下面几种目录放，一个组件一个文件，同一个端里不能重名：
+  - 分类目录放对外的组件，一个目录对应设计稿组件库的一页，例如 `basic/` 是“基础”，`form/` 是“表单”。
+  - `common/` 放组件和页面都会用的，例如 `lib.ts`、`icons.tsx`。项目也会直接引用，改名、删掉都算不兼容的改动。
+  - `parts/` 放只给组件内部用的，可以随时改。页面不能引用，`pnpm check` 会查；页面也要用时，先挪到 `common/`。
+- 引用时不写分类：对外的组件和 `common/` 里的写 `@/components/ui/button`，只有内部部件写 `@/components/ui/parts/wheel`，装进项目以后也在这两个位置。这样以后调整分类，装过的项目不用改。
+- `registry.ts` 是这个端的清单配置，登记允许的依赖和对外的组件。组件按分类目录分组登记，和目录里的文件对不上时 `pnpm build` 会报错；`common/` 和 `parts/` 里的不登记。
+- 新增一个组件：文件放进分类目录，在 `registry.ts` 的同一组里登记，再到展示应用的 `src/demos/` 里同一个分类目录写一个同名的示例。新增一个分类目录，还要在 `registry/<端>/tsconfig.json` 和展示应用的 `tsconfig.json` 的 `paths` 里各加一行。
+
+## 展示应用
+
+三个端的分法相同，各自还有什么见[移动端](mobile/showcase.md)、[管理后台](admin/showcase.md)、[网站](web/showcase.md)的展示应用：
+
+- `src/demos/` 放组件示例。分类目录和文件名跟 `registry/<端>/ui/` 里的一样，例如 `demos/basic/button.tsx`，每个文件只导出一个组件。对外的组件都要有示例，组件换分类、改名或删掉时示例跟着改，缺了、放错了、多出来的 `pnpm check` 会报。
+- 应用里的分类和组件按 `registry.ts` 登记的顺序排，新增示例时不用改别的文件。
+- 几个示例共用的部件放在 `src/` 里，不放进 `demos/`。
+- `src/layouts/` 放整页布局。
+
+## 新增一个端
+
+桌面端按 `registry/<端>/` 增加，样式定稿以后再写：按上面的目录建好 `ui/`、`registry.ts` 和 `tsconfig.json`，`pnpm build` 会生成 `r/<端>/`，展示应用放在 `apps/showcase-<端>/`，文档放在 `docs/<端>/`。各端组件各自实现，互相不引用，不为了统一牺牲操作习惯。
+
+## 文档放哪里
+
+- 只和一个端有关的放 `docs/<端>/`，每个端都是同样四篇：`install.md` 装进项目，`components.md` 组件清单，`conventions.md` 约定，`showcase.md` 展示应用。
+- 各端都要看的直接放 `docs/`。同一条规则只写一处，别处用链接。
+- 根目录的 `README.md` 只写定位、进度和文档入口，细节不往里加。

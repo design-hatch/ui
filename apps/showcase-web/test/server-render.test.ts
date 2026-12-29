@@ -39,7 +39,10 @@ async function render(
 }
 
 test("每个组件的示例都能在服务端渲染", async () => {
-  for (const file of readdirSync(join(root, "src/demos"))) {
+  const files = readdirSync(join(root, "src/demos"), { recursive: true, encoding: "utf8" });
+  const demos = files.filter((file) => file.endsWith(".tsx"));
+  assert.notDeepEqual(demos, []);
+  for (const file of demos) {
     const html = await render(`/src/demos/${file}`, (exports) => Object.values(exports)[0]);
     assert.notEqual(html, "", file);
   }

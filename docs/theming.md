@@ -1,0 +1,28 @@
+# 换肤
+
+各端的做法相同：在项目里另建一个 CSS，覆盖 `--ui-palette-brand-50` 到 `--ui-palette-brand-950`，写在主题之后。
+
+黄、橙、浅绿这类亮的品牌色，按钮上的白字会看不清，还要再改四个：
+
+```css
+:root {
+  --color-ui-brand-solid: var(--ui-palette-brand-400);
+  --color-ui-brand-solid-hover: var(--ui-palette-brand-300);
+  --color-ui-brand-solid-pressed: var(--ui-palette-brand-500);
+  --color-ui-brand-on-solid: var(--ui-palette-brand-950);
+}
+```
+
+写在 `:root` 里，不加 `@media`，浅色和深色都生效。
+
+## 核对对比度
+
+改完按 workspace 的 `foundations/README.md` 的“换肤”核对对比度。品牌色接近红、橙时，再看两处分不分得清：操作菜单里红色的危险操作和品牌色的“取消”，输入框的焦点边和出错边。
+
+## 深色的底色
+
+深色的底色是略带蓝的灰，旁边是橙、黄这类暖色时看得出来，不影响使用。想去掉的话，把 `--ui-palette-neutral-0` 到 `--ui-palette-neutral-950` 换成深浅相同、不带颜色的灰；`--color-ui-bg-sunken`、`--color-ui-text-tertiary` 和 `--color-ui-text-disabled` 的深色是单独写的，也要一起换，再核对一遍对比度。
+
+## 移动端改了没有变化
+
+改了主题或换肤的 CSS，界面没有变化是正常的：Metro 不跟踪 `@import` 进来的文件。重启 Metro，或者把全局 CSS 随便改一处再存。更新组件库以后也一样。
