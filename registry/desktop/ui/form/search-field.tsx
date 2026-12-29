@@ -3,6 +3,7 @@
 import { Input } from "@base-ui/react/input";
 import { Search } from "lucide-react";
 import { type ComponentProps, useImperativeHandle, useRef, useState } from "react";
+import { rememberPlace } from "@/components/ui/focus-return";
 import { Kbd } from "@/components/ui/kbd";
 import { cx, isComposing } from "@/components/ui/lib";
 import { ClearButton, clearInput } from "@/components/ui/parts/clear-button";
@@ -55,8 +56,8 @@ export function SearchField({
 }: SearchFieldProps) {
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current as HTMLInputElement, []);
-  /** 停进来之前焦点在哪，例如旁边的列表 */
-  const from = useRef<HTMLElement | null>(null);
+  /** 回到停进来之前的地方，例如旁边的列表 */
+  const back = useRef<() => boolean>(undefined);
   /** 正在选拼音时框里的字。选完才告诉外面，不然列表会拿 bei 去找，先空一下 */
   const [composing, setComposing] = useState<string | null>(null);
   const details = useRef<InputDetails>(undefined);
@@ -70,9 +71,7 @@ export function SearchField({
     { disabled, within: input },
   );
   const leave = () => {
-    from.current?.focus();
-    // 原来的地方已经不在了
-    if (document.activeElement === input.current) input.current?.blur();
+    if (!back.current?.()) input.current?.blur();
   };
 
   return (
@@ -108,12 +107,13 @@ export function SearchField({
         readOnly={readOnly}
         onFocus={(event) => {
           onFocus?.(event);
-          if (event.relatedTarget instanceof HTMLElement) from.current = event.relatedTarget;
+          if (event.relatedTarget instanceof HTMLElement)
+            back.current = rememberPlace(event.relatedTarget);
         }}
         onBlur={(event) => {
           onBlur?.(event);
           // 切到别的应用不算离开，回来还在搜
-          if (document.hasFocus()) from.current = null;
+          if (document.hasFocus()) back.current = undefined;
         }}
         onKeyDown={(event) => {
           onKeyDown?.(event);

@@ -1,4 +1,6 @@
-import { useMemo, useState } from "react";
+import { startTransition, useMemo, useOptimistic, useState } from "react";
+import { toast } from "@/components/ui/toast";
+import { attempt } from "./attempt";
 import {
   copyName,
   type DocumentFilter,
@@ -9,8 +11,19 @@ import {
   NO_FILTER,
   sortDocuments,
 } from "./documents";
+import { useKept } from "./use-kept";
 
-type Options = {
+/** 去服务器改，改好了再返回，这时 documents 里已经是新的。没成功时返回原因 */
+type Change<Args extends unknown[]> = (...args: Args) => Promise<string | undefined>;
+
+export type InboxChanges = {
+  onRename: Change<[id: string, name: string]>;
+  /** 加上这几份副本。id 是新的，服务器要照着用 */
+  onAdd: Change<[copies: readonly DocumentItem[]]>;
+  onRemove: Change<[list: readonly DocumentItem[]]>;
+};
+
+type Options = Pick<InboxChanges, "onRename" | "onAdd"> & {
   documents: readonly DocumentItem[];
   /** 打开时选中哪几份，写它们的 id */
   selected?: readonly string[];
@@ -20,12 +33,26 @@ type Options = {
   now: string;
 };
 
-/** 收件箱的数据和操作，不管长什么样 */
-export function useInbox({ documents, selected: first = [], query = "", now }: Options) {
-  const [items, setItems] = useState(documents);
-  const [sort, setSort] = useState<DocumentSort>({ key: "modified", direction: "desc" });
-  const [filter, setFilter] = useState<Omit<DocumentFilter, "query">>(NO_FILTER);
-  const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set(first));
+/** 服务器收下以后 documents 里也有了，不能出现两份 */
+const withCopies = (all: readonly DocumentItem[], copies: readonly DocumentItem[]) => [
+  ...copies.filter(({ id }) => !all.some((item) => item.id === id)),
+  ...all,
+];
+
+/** 收件箱的数据和操作，不管长什么样。数据归外面，这里只管排序、筛选、选中和怎么改 */
+export function useInbox({
+  documents,
+  selected: first = [],
+  query = "",
+  now,
+  onRename,
+  onAdd,
+}: Options) {
+  /** 副本不等服务器，先显示出来 */
+  const [items, addCopies] = useOptimistic(documents, withCopies);
+  const [sort, setSort] = useKept<DocumentSort>("sort", { key: "modified", direction: "desc" });
+  const [filter, setFilter] = useKept<Omit<DocumentFilter, "query">>("filter", NO_FILTER);
+  const [selected, setSelected] = useKept<ReadonlySet<string>>("selected", () => new Set(first));
   /** 正在改哪一份的名称 */
   const [renaming, setRenaming] = useState<string | null>(null);
 
@@ -35,7 +62,7 @@ export function useInbox({ documents, selected: first = [], query = "", now }: O
   );
   /** 选中的里面看得见的。操作只对它们生效，免得删到搜索去掉的 */
   const chosen = useMemo(() => rows.filter(({ id }) => selected.has(id)), [rows, selected]);
-  const owners = useMemo(() => [...new Set(documents.map(({ owner }) => owner))], [documents]);
+  const owners = useMemo(() => [...new Set(items.map(({ owner }) => owner))], [items]);
 
   return {
     rows,
@@ -47,22 +74,17 @@ export function useInbox({ documents, selected: first = [], query = "", now }: O
     setFilter,
     selected,
     setSelected,
-    /** 被搜索、筛选去掉了，但是还在。清空条件以后照样选中 */
+    /** 数据里还有它。被搜索、筛选去掉的，清空条件以后照样选中 */
     isHidden: (id: string) => items.some((item) => item.id === id),
     selectAll: () => setSelected(new Set(rows.map(({ id }) => id))),
     renaming,
     setRenaming,
-    /** 名称不行时返回原因 */
-    rename(id: string, name: string): string | undefined {
+    /** 名称不行、服务器没改成时返回原因，框留着接着改 */
+    rename(id: string, name: string) {
       const others = items.filter((item) => item.id !== id).map((item) => item.name);
-      const problem = nameProblem(name, others);
-      if (!problem)
-        setItems((all) =>
-          all.map((item) => (item.id === id ? { ...item, name: name.trim() } : item)),
-        );
-      return problem;
+      return nameProblem(name, others) ?? attempt(() => onRename(id, name.trim()));
     },
-    /** 每一份多一个副本，做好以后选中的是副本 */
+    /** 每一份多一个副本，选中的换成副本。没做成的拿掉，选回原来的 */
     duplicate(list: readonly DocumentItem[]) {
       const names = items.map(({ name }) => name);
       const copies = list.map((item) => {
@@ -70,13 +92,16 @@ export function useInbox({ documents, selected: first = [], query = "", now }: O
         names.push(name);
         return { ...item, id: crypto.randomUUID(), name, modified: now };
       });
-      setItems((all) => [...copies, ...all]);
-      setSelected(new Set(copies.map(({ id }) => id)));
-    },
-    remove(list: readonly DocumentItem[]) {
-      const ids = new Set(list.map(({ id }) => id));
-      setItems((all) => all.filter(({ id }) => !ids.has(id)));
-      setSelected((now) => new Set([...now].filter((id) => !ids.has(id))));
+      const made = new Set(copies.map(({ id }) => id));
+      setSelected(made);
+      startTransition(async () => {
+        addCopies(copies);
+        const reason = await attempt(() => onAdd(copies));
+        if (!reason) return;
+        // 等的时候又选了别的，就不动它
+        setSelected((latest) => (latest === made ? selected : latest));
+        toast.error(`没有创建副本：${reason}`);
+      });
     },
   };
 }

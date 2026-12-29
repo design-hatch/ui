@@ -1,7 +1,7 @@
 "use client";
 
-import { type RefObject, useEffect, useRef } from "react";
-import { usePlatform } from "@/components/ui/platform";
+import { type RefObject, useContext, useEffect, useRef, useState } from "react";
+import { usePlatform, WindowContext } from "@/components/ui/platform";
 import {
   belongsTo,
   type KeyHolder,
@@ -16,8 +16,7 @@ const TEXT =
 const MODAL = "[data-modal][data-open]";
 
 /** 焦点在哪种控件里，它自己要用的键不当快捷键 */
-function holderOf(target: EventTarget | null): KeyHolder | undefined {
-  if (!(target instanceof Element)) return undefined;
+function holderOf(target: Element): KeyHolder | undefined {
   if (target.closest(TEXT)) return "text";
   if (target.closest("select, [role=combobox]")) return "select";
   return target.closest("input[type=range], [role=slider]") ? "slider" : undefined;
@@ -28,52 +27,88 @@ export type ShortcutOptions = {
   inDialog?: boolean;
   /** 只给某个控件用的，例如搜索框，传这个控件。它就在开着的对话框里时照常触发，不用写 inDialog */
   within?: RefObject<Element | null>;
+  /** 整个窗口的命令表：别处都不要的键才轮到它 */
+  last?: boolean;
 };
 
 /** 一条能用按键触发的命令 */
 export type KeyCommand = {
   shortcut?: Shortcut;
   run: () => void;
-  /** 暂时不接 */
+  /** 暂时不接，这个键归别人 */
   disabled?: boolean;
+  /** 现在做不了，但这个键还是它的：只拦下，不漏给浏览器和外壳 */
+  blocked?: boolean;
+  /** 平时由列表自己接的，例如回车是重命名。焦点哪里都不在时才替它接 */
+  idle?: boolean;
 };
 
+type Layer = { at: number; onKeyDown: (event: KeyboardEvent) => void };
+/** 整页只听一次。后画的先认：文档标签在窗口里面，⌘W 先关标签，没有标签时才轮到关窗口 */
+const layers: Layer[] = [];
+let drawn = 0;
+
+function listen(event: KeyboardEvent) {
+  // 浏览器自动填充时发的按键没有 key；拼音选字的按键归输入法
+  if (!event.key || event.isComposing) return;
+  // 执行的那一条可能让别的登记撤掉，照按下那一刻的走
+  for (const { onKeyDown } of [...layers]) if (!event.defaultPrevented) onKeyDown(event);
+}
+
+function addLayer(layer: Layer) {
+  if (layers.length === 0) window.addEventListener("keydown", listen);
+  layers.push(layer);
+  layers.sort((one, other) => other.at - one.at);
+  return () => {
+    layers.splice(layers.indexOf(layer), 1);
+    if (layers.length === 0) window.removeEventListener("keydown", listen);
+  };
+}
+
 /**
- * 在窗口任何地方按下快捷键时执行，一次登记一整张命令表。前面的先认。里面的控件已经处理过的
- * （调了 preventDefault）不再执行，例如光标在正文里时 ⌘B 是加粗，不是收起侧边栏。
- * 正在写字时，打字、复制、撤销、删一行这些键也留给输入框，不用自己让开
+ * 在窗口任何地方按下快捷键时执行，一次登记一整张命令表，前面的先认。几处登记了同一个键时，
+ * 后来画的、画在里面的先认。里面的控件已经处理过的（调了 preventDefault）不再执行，
+ * 例如光标在正文里时 ⌘B 是加粗，不是收起侧边栏。
+ * 正在写字时，打字、复制、撤销、删一行这些键也留给输入框，不用自己让开。
+ * 菜单开着时只拦下、不执行：它写的是打开那一刻的内容，不能在它底下换掉
  */
 export function useShortcuts(
   commands: readonly KeyCommand[],
-  { inDialog = false, within }: ShortcutOptions = {},
+  { inDialog = false, within, last = false }: ShortcutOptions = {},
 ) {
   const platform = usePlatform();
+  const container = useContext(WindowContext)?.container;
+  const [order] = useState(() => ++drawn);
+  const at = last ? 0 : order;
   const latest = useRef(commands);
   useEffect(() => {
     latest.current = commands;
   });
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      // 浏览器自动填充时发的按键没有 key；拼音选字的按键归输入法
-      if (!event.key || event.isComposing || event.defaultPrevented) return;
-      const holder = holderOf(event.target);
+      const target = event.target instanceof Element ? event.target : document.body;
+      // 一页里放了几个窗口：归焦点所在的那一个
+      const there = target.closest("[data-window]");
+      if (container && there && there !== container.current) return;
+      const holder = holderOf(target);
       const hit = latest.current.find(
-        ({ shortcut, disabled }) =>
+        ({ shortcut, disabled, idle }) =>
           !disabled &&
+          (!idle || target === document.body) &&
           matchesShortcut(event, shortcut, platform) &&
           !(holder && belongsTo(holder, shortcut, platform)),
       );
       if (!hit) return;
       event.preventDefault();
+      if (hit.blocked || target.closest("[role=menu]")) return;
       // 开着对话框时不执行，但要拦下来：漏给外壳的 ⌘W 会把整个窗口关掉
-      const dialog = [...document.querySelectorAll(MODAL)].at(-1);
+      const dialog = [...(container?.current ?? document).querySelectorAll(MODAL)].at(-1);
       if (dialog && !inDialog && !dialog.contains(within?.current ?? null)) return;
       // 按住不放只算一次
       if (!event.repeat) hit.run();
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [platform, inDialog, within]);
+    return addLayer({ at, onKeyDown });
+  }, [at, platform, inDialog, within, container]);
 }
 
 /** 只有一个快捷键时用。disabled 时暂时不接 */

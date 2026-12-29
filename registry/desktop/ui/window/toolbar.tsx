@@ -87,6 +87,8 @@ export function Toolbar({ title, count, views, tools, action, className }: Toolb
 }
 
 export type SelectionToolbarProps = Pick<ToolbarProps, "tools" | "action" | "className"> & {
+  /** 这一页平时的标题。画面上不出现，读屏还能按标题找到这里 */
+  title: string;
   /** 选了多少 */
   count: number;
   /** 点叉、按 Esc 都会来 */
@@ -95,6 +97,7 @@ export type SelectionToolbarProps = Pick<ToolbarProps, "tools" | "action" | "cla
 
 /** 选中 2 项起换成它，原地淡入。取消以后焦点回到选之前的地方。最右边的 action 一般是 danger 的“删除” */
 export function SelectionToolbar({
+  title,
   count,
   onClear,
   tools,
@@ -126,9 +129,10 @@ export function SelectionToolbar({
         onClick={onClear}
         className={noDrag}
       />
-      <span data-title="" role="status" className={heading}>
-        已选 {count.toLocaleString("en-US")} 项
-      </span>
+      <div data-title="" className={heading}>
+        <h1 className="sr-only">{title}</h1>
+        <span role="status">已选 {count.toLocaleString("en-US")} 项</span>
+      </div>
     </TitleRow>
   );
 }

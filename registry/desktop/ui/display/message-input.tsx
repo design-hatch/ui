@@ -29,7 +29,8 @@ import { focusFieldInput } from "@/components/ui/parts/field-box";
 import { iconOfFile } from "@/components/ui/parts/file-icon";
 import type { FileRules } from "@/components/ui/parts/file-rules";
 import { breaksLine, pastesFiles, tallest } from "@/components/ui/parts/message-text";
-import { type FileDrag, useFilesDrop } from "@/components/ui/parts/use-files-drop";
+import type { FileDrag } from "@/components/ui/parts/drop-zones";
+import { useFilesDrop } from "@/components/ui/parts/use-files-drop";
 import { usePopupContainer } from "@/components/ui/platform";
 
 /** 已经加上、还没发出去的一个文件 */

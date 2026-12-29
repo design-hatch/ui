@@ -12,6 +12,34 @@ function land(element: HTMLElement) {
   return document.activeElement === element;
 }
 
+const LISTS = "[role=grid], [role=listbox], [role=tree]";
+
+/** 里面第一张列表、表格或树现在能用 Tab 停上去的那一行；一行都没有时是列表自己。没有列表时是 null */
+export function tabStopIn(box: Element | null | undefined): HTMLElement | null {
+  const list = box?.matches(LISTS) ? box : box?.querySelector(LISTS);
+  if (!list) return null;
+  const stop = '[tabindex="0"]';
+  return (
+    list.querySelector<HTMLElement>(`[data-key]${stop}`) ??
+    (list.matches(stop) ? (list as HTMLElement) : null)
+  );
+}
+
+/**
+ * 记下一个地方，过一会儿回去，回得去时是 true。它已经不在时，例如搜索时换掉的那一行，
+ * 回到原来那张列表现在能停的一行
+ */
+export function rememberPlace(element: HTMLElement): () => boolean {
+  const around: Element[] = [];
+  for (let box = element.closest(LISTS); box; box = box.matches("main") ? null : box.parentElement)
+    around.push(box);
+  return () => {
+    if (element.isConnected && land(element)) return true;
+    const stop = tabStopIn(around.find(({ isConnected }) => isConnected));
+    return stop !== null && land(stop);
+  };
+}
+
 function leave(box: HTMLElement, from: HTMLElement | null) {
   const { activeElement } = document;
   if (!activeElement || !box.contains(activeElement)) return;

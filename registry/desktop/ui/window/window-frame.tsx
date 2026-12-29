@@ -11,6 +11,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { cx, dragArea } from "@/components/ui/lib";
+import { useFilesGuard } from "@/components/ui/parts/drop-zones";
 import {
   useDragRegion,
   type WindowActions,
@@ -121,6 +122,7 @@ export function WindowFrame({
   children,
 }: WindowFrameProps) {
   const { root, info } = useWindowInfo();
+  useFilesGuard();
   useImperativeHandle(ref, () => root.current as HTMLDivElement, [root]);
   const outer = usePlatform();
   const platform = own ?? outer;

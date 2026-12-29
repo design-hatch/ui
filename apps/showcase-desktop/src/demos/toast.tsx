@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { usePlatform } from "@/components/ui/platform";
+import { StatusBar, StatusBarItem } from "@/components/ui/status-bar";
 import { toast, Toaster } from "@/components/ui/toast";
 import { WindowFrame } from "@/components/ui/window-frame";
 import { Row } from "../row";
@@ -29,8 +30,8 @@ const TOAST_WAITS: [string, () => void][] = [
   ["进行中，直接关掉", toastExport((exporting) => exporting.close())],
 ];
 
-/** 一个小窗口，里面的轻提示只出现在它自己里面 */
-function ToastDemoWindow({ bottom, children }: { bottom?: number; children?: ReactNode }) {
+/** 一个小窗口，里面的轻提示只出现在它自己里面。有状态栏时自己让开 */
+function ToastDemoWindow({ children }: { children?: ReactNode }) {
   return (
     <div className="h-60 w-100">
       <WindowFrame platform={usePlatform()} active>
@@ -38,14 +39,14 @@ function ToastDemoWindow({ bottom, children }: { bottom?: number; children?: Rea
           <div className="flex flex-1 items-center justify-center">
             <Button
               variant="secondary"
-              onClick={() => toast.success(bottom ? "在状态栏上面" : "在窗口底部")}
+              onClick={() => toast.success(children ? "在状态栏上面" : "在窗口底部")}
             >
               在这个窗口里提示
             </Button>
           </div>
           {children}
         </div>
-        <Toaster bottom={bottom} />
+        <Toaster />
       </WindowFrame>
     </div>
   );
@@ -70,10 +71,10 @@ export function ToastDemo() {
       </Row>
       <Row label="窗口里">
         <ToastDemoWindow />
-        <ToastDemoWindow bottom={60}>
-          <div className="flex h-9 items-center border-t border-ui-border-default px-4 text-ui-xs text-ui-text-secondary">
-            128 项
-          </div>
+        <ToastDemoWindow>
+          <StatusBar>
+            <StatusBarItem>128 项</StatusBarItem>
+          </StatusBar>
         </ToastDemoWindow>
       </Row>
       <Toaster />

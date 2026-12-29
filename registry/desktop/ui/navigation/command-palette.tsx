@@ -16,6 +16,7 @@ import {
   modalMark,
   paletteBackdrop,
 } from "@/components/ui/parts/floating";
+import { keepEvents } from "@/components/ui/parts/keep-events";
 import { backdropMotion, centerMotion } from "@/components/ui/parts/transitions";
 import { usePopupContainer } from "@/components/ui/platform";
 import type { Shortcut } from "@/components/ui/shortcut";
@@ -96,7 +97,7 @@ export function CommandPalette(props: CommandPaletteProps) {
       }}
     >
       <Dialog.Portal container={usePopupContainer()}>
-        <div className="pointer-events-none absolute inset-0 z-50">
+        <div {...keepEvents} className="pointer-events-none absolute inset-0 z-50">
           <Dialog.Backdrop
             forceRender
             className={cx(

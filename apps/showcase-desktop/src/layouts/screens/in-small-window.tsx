@@ -8,7 +8,7 @@ export function InSmallWindow({ children, ...rest }: SmallWindowProps) {
   return (
     <SmallWindow active={active} onClose={needsShell} onMinimize={needsShell} {...rest}>
       {children}
-      <Hosts toastBottom={24} />
+      <Hosts />
     </SmallWindow>
   );
 }

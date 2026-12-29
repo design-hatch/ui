@@ -98,5 +98,7 @@ export function useOuterMenu(states: CommandStates, run: (id: CommandId) => void
     latest.current = run;
   });
   useEffect(() => tellFrame(ownFrame(), "showcase-commands", states), [states]);
+  // 换到没有外框的一屏时全部置灰，不留着上一屏的
+  useEffect(() => () => tellFrame(ownFrame(), "showcase-commands", {}), []);
   useEffect(() => listenFrame(ownFrame(), "showcase-run", (id) => latest.current(id)), []);
 }
