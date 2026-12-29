@@ -11,6 +11,8 @@ import { Spinner } from "@/components/ui/spinner";
 
 /** 每深一级缩进多少 */
 const INDENT = 16;
+/** 第一级的箭头离左边多远 */
+const EDGE = 8;
 
 export type TreeItemProps = Omit<ComponentProps<"div">, "children"> & {
   row: TreeRow;
@@ -57,7 +59,7 @@ export function TreeItem({
     <div
       {...rest}
       // 层级很深时最多缩进一半，名称才有地方写
-      style={{ paddingLeft: `min(${4 + level * INDENT}px, 50%)`, ...style }}
+      style={{ paddingLeft: `min(${EDGE + level * INDENT}px, 50%)`, ...style }}
       className={cx(
         "group/tree relative flex min-h-7 min-w-0 items-center gap-1 rounded-ui-md pr-2 text-ui-sm select-none",
         focusEdge,

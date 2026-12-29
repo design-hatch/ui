@@ -25,6 +25,7 @@ const LOOKS = {
     mark: "bg-ui-bg-raised shadow-ui-sm",
     markOff: "bg-ui-bg-raised",
     text: "text-ui-text-primary",
+    segment: "min-w-0 px-3",
   },
   page: {
     box: "min-h-10 rounded-ui-lg bg-ui-bg-raised p-1 shadow-ui-sm",
@@ -32,6 +33,7 @@ const LOOKS = {
     mark: "bg-ui-brand-muted",
     markOff: "bg-ui-bg-disabled",
     text: "text-ui-brand-text",
+    segment: "min-w-14 px-3",
   },
 } as const;
 
@@ -139,7 +141,7 @@ export function SegmentedControl<Value extends string>({
             className={cx(
               "flex cursor-default items-center justify-center gap-1.5 rounded-ui-md text-ui-sm whitespace-nowrap transition-colors duration-ui-fast select-none",
               "in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:text-ui-text-disabled",
-              iconOnly ? "min-w-8 px-2" : "min-w-0 px-3",
+              iconOnly ? "min-w-8 px-2" : look.segment,
               focusInner,
               selected ? "font-semibold" : "font-medium",
               disabled || option.disabled

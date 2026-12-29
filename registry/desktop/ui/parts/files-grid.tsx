@@ -148,8 +148,9 @@ export function FilesGrid<Item>({
                   role="presentation"
                   style={{ top, height: bottom - top }}
                   className={cx(
-                    "pointer-events-none absolute z-2",
-                    bare ? "-right-3 -left-1" : "inset-x-0",
+                    // 不盖住滚动条和窗口右边的描边
+                    "pointer-events-none absolute z-1",
+                    bare ? "-right-2.75 -left-1" : "inset-x-0",
                   )}
                 >
                   {/* 底色少盖 4，不压住下面那一项的焦点描边。点它算点空白处，不能点到被它挡住的 */}

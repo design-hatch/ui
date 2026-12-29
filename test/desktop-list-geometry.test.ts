@@ -50,7 +50,7 @@ test("宫格：一行放得下几个就几个，剩下的宽度平均分", () =>
   assert.equal(columnsThatFit(463, 144, 16), 2);
   assert.equal(columnsThatFit(20, 144, 16), 1);
   assert.equal(GRID.columns, 3);
-  assert.equal(GRID.width, Math.floor((340 - 20) / 3));
+  assert.equal(GRID.width, (340 - 20) / 3);
   // 比最窄的还窄时，一行一个，不会算出负的
   assert.equal(layoutOf({ min: 144, height: 80 }, 0, 4).width, 1);
   assert.equal(layoutOf({ min: 100, height: (width) => width / 2 }, 320, 4).height, 53);

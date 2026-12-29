@@ -62,8 +62,7 @@ export function layoutOf(shape: Shape, width: number, count: number): Layout {
   const { height, gap = 0, min, top = 0, bottom = 0, side = 0, sectionGap = 0 } = shape;
   const room = Math.max(0, width - side * 2);
   const columns = min === undefined ? 1 : columnsThatFit(room, min, gap);
-  const each =
-    min === undefined ? WIDE : Math.max(1, Math.floor((room - gap * (columns - 1)) / columns));
+  const each = min === undefined ? WIDE : Math.max(1, (room - gap * (columns - 1)) / columns);
   return {
     columns,
     width: each,

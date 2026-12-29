@@ -284,7 +284,7 @@ const Content = memo(
           </Autocomplete.List>
           <div
             aria-hidden
-            className="flex min-h-10 shrink-0 items-center gap-4 border-t border-ui-border-default px-4 text-ui-xs text-ui-text-secondary select-none"
+            className="flex min-h-10.25 shrink-0 items-center gap-4 border-t border-ui-border-default px-4 text-ui-xs text-ui-text-secondary select-none"
           >
             <span className="flex items-center gap-1.5">
               <Kbd shortcut="↑↓" />

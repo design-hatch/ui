@@ -121,6 +121,7 @@ export function FileItem({
 /** 宫格里的一项 */
 export type FileEntry = FileContent & {
   key: string;
+  /** 点不了，原因写在 detail 里，例如“联网后可用” */
   disabled?: boolean;
 };
 

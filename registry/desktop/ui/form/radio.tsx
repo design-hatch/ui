@@ -164,7 +164,8 @@ export function RadioGroup<Value extends string>({
                     "block w-full overflow-clip rounded-ui-lg",
                     option.value === selected
                       ? "outline-2 outline-ui-border-selected"
-                      : "outline -outline-offset-1 outline-ui-border-default",
+                      : // 描边画在小图自己身上：固定成浅色、深色的小图，描边也跟着固定
+                        "*:rounded-ui-lg *:outline *:-outline-offset-1 *:outline-ui-border-default forced-colors:outline forced-colors:-outline-offset-1",
                     off && "opacity-50",
                   )}
                 >

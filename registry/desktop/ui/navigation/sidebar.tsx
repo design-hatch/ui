@@ -357,7 +357,7 @@ function Item({
         : selected
           ? cx(
               placeSelected,
-              "font-semibold in-data-window-inactive:font-medium",
+              "font-semibold",
               "forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
             )
           : cx(layerHover, "font-medium text-ui-text-primary"),
