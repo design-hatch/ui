@@ -152,7 +152,8 @@ export function ListItem({
             <span
               data-name=""
               className={cx(
-                "flex min-w-0",
+                // 只和文字一样宽：点在右边的空白上不算点名称
+                "flex max-w-full self-start",
                 (two || selected) && "font-medium",
                 faint || "text-ui-text-primary",
               )}

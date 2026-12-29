@@ -8,6 +8,7 @@ import {
   place,
   reach,
   rectOf,
+  rowNear,
   scrollToShow,
   step,
   totalHeight,
@@ -196,4 +197,30 @@ test("随机排法：框住的、看得见的、上下键去的，和一个个�
       assert.ok(here.top >= top + 40 && here.top + here.height <= top + viewport);
     });
   }
+});
+
+test("点在两行中间的缝里，算近的那一行；最后一行下面、分组标题那里不算", () => {
+  const rows = layoutOf({ height: 32, gap: 2, top: 4, bottom: 40 }, 300, 3);
+  // 第一行 4 到 36，第二行 38 到 70，第三行 72 到 104
+  assert.equal(rowNear(rows, 36.5), 0);
+  assert.equal(rowNear(rows, 37.5), 1);
+  assert.equal(rowNear(rows, 71.5), 2);
+  assert.equal(rowNear(rows, 104), undefined);
+  assert.equal(rowNear(rows, 140), undefined);
+  assert.equal(rowNear(layoutOf({ height: 32, gap: 2 }, 300, 0), 0), undefined);
+  const grouped = layoutOf(
+    {
+      height: 32,
+      gap: 2,
+      sectionGap: 8,
+      sections: [2, 0, 2].map((count) => ({ header: 28, count })),
+    },
+    300,
+    4,
+  );
+  const [first, , third] = place(grouped);
+  assert.equal(rowNear(grouped, (first?.bottom ?? 0) - 33), 0);
+  assert.equal(rowNear(grouped, (first?.bottom ?? 0) + 4), undefined);
+  assert.equal(rowNear(grouped, (third?.top ?? 0) + 14), undefined);
+  assert.equal(rowNear(grouped, (third?.body ?? 0) + 33.5), 3);
 });

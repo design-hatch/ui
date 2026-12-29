@@ -142,6 +142,13 @@ export function indexesIn(layout: Layout, area: Rect): number[] {
   return hit;
 }
 
+/** 两行中间的缝算哪一行的：离得近的那一行。分组标题那里、最后一行下面都不算 */
+export function rowNear(layout: Layout, y: number): number | undefined {
+  const { left, gapY } = layout;
+  if (y >= (place(layout).at(-1)?.bottom ?? 0)) return undefined;
+  return indexesIn(layout, { left, width: 1, top: y - gapY / 2, height: gapY })[0];
+}
+
 /** 现在要画哪些，从 from 到 to，to 不算。上下各多画 extra */
 export function visibleRange(layout: Layout, top: number, viewport: number, extra = 300) {
   const area = { left: 0, width: WIDE, top: top - extra, height: viewport + extra * 2 };

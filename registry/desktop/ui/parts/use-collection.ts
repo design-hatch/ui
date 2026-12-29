@@ -26,6 +26,7 @@ import {
   reach,
   type Rect,
   rectOf,
+  rowNear,
   type Shape,
   totalHeight,
   visibleRange,
@@ -247,6 +248,9 @@ const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock", "F
 /** 带着 ⌘、Ctrl 按的快捷键里，会移动焦点的只有这几个 */
 const MOVES_FOCUS = /^(Arrow|Backspace|Delete)/;
 
+/** 看得出落在哪里的事件。键盘、焦点的没有坐标 */
+type Spot = { target: EventTarget | null; clientX?: number; clientY?: number };
+
 /** 框选从哪里开始，那时选中了哪些、有哪些项 */
 type Sweep = { from: Point; before: Selection; began: Order; held: Held };
 
@@ -457,7 +461,14 @@ export function useCollection({
     const capture = { capture: true, signal: listening.signal };
     /** 现在用的是鼠标还是键盘，写在根元素上，见 item-look.ts 的 itemFocus */
     const mark = (pointer: boolean) => root.current?.toggleAttribute("data-pointer", pointer);
-    addEventListener("pointerdown", () => mark(true), capture);
+    addEventListener(
+      "pointerdown",
+      (event) => {
+        mark(true);
+        presses.current = [...presses.current.slice(-1), latest.current.keyAt(event)];
+      },
+      capture,
+    );
     addEventListener(
       "keydown",
       ({ key, metaKey, ctrlKey }) => {
@@ -509,19 +520,26 @@ export function useCollection({
   /** 切回这个窗口是什么时候 */
   const woke = useRef(-WAKE);
   useEffect(() => {
+    const listening = new AbortController();
+    const { signal } = listening;
     const onFocus = ({ timeStamp }: Event) => {
       woke.current = timeStamp;
     };
-    addEventListener("focus", onFocus);
-    addEventListener("blur", stopSlow);
-    document.addEventListener("scroll", stopSlow, { capture: true, passive: true });
+    addEventListener("focus", onFocus, { signal });
+    addEventListener("blur", stopSlow, { signal });
+    // 等的时候又点了哪里、按了什么键、滚了一下，就不改名了
+    for (const type of ["pointerdown", "keydown", "scroll"])
+      document.addEventListener(type, stopSlow, { capture: true, passive: true, signal });
     return () => {
-      removeEventListener("focus", onFocus);
-      removeEventListener("blur", stopSlow);
-      document.removeEventListener("scroll", stopSlow, { capture: true });
+      listening.abort();
       stopSlow();
     };
   }, []);
+  /** 等够了。还选着它、焦点也还在列表里，才改名 */
+  const renameSlowly = (key: string) => {
+    if (editing === null && picked.has(key) && canSelect(order, key))
+      if (root.current?.contains(document.activeElement)) rename(key);
+  };
 
   // ---------- 拖动 ----------
 
@@ -564,7 +582,10 @@ export function useCollection({
       setBand(rect);
       const hit = indexesIn(layout, rect).map((index) => order.keys[index] ?? "");
       // 框着的时候有几项没了，原来选中的里面也去掉
-      commit(sweep(keep(before, began, order, hidden), hit, held, order));
+      const start = keep(before, began, order, hidden);
+      const next = sweep(start, hit, held, order);
+      // 一直要选着什么的，什么都没框到就还是原来那几项
+      commit(keepSelected && next.keys.size === 0 ? start : next);
     },
     onDrop: () => {
       setBand(null);
@@ -579,11 +600,21 @@ export function useCollection({
 
   // ---------- 鼠标 ----------
 
+  /** 一行一项的，点在两行中间的缝里也算点了近的那一行。宫格里项和项之间是空白，能从那里开始框选 */
+  const rowInGap = ({ target, clientX, clientY }: Spot) => {
+    const box = body.current;
+    if (!box || grid || target !== box || clientX === undefined || clientY === undefined)
+      return null;
+    const index = rowNear(layout, pointIn(box, { x: clientX, y: clientY }).y);
+    const row = index === undefined ? null : rowOf(order.keys[index] ?? "");
+    const { left = 0, right = 0 } = row?.getBoundingClientRect() ?? {};
+    return row && clientX >= left && clientX < right ? row : null;
+  };
   /** 事件落在哪里：某一项、空白处，或者不归这里管（返回 null）。菜单这类浮层里的事件也会传上来，不算 */
-  const locate = (event: { target: EventTarget }) => {
+  const locate = (event: Spot) => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target || !root.current?.contains(target)) return null;
-    const row = target.closest<HTMLElement>("[data-key]");
+    const row = target.closest<HTMLElement>("[data-key]") ?? rowInGap(event);
     const control = target.closest(`${CONTROL}, [data-collection-off]`);
     if (row && root.current.contains(row)) {
       const key = row.dataset["key"] ?? "";
@@ -594,12 +625,18 @@ export function useCollection({
     if (!box || (control && root.current.contains(control))) return null;
     return target.contains(box) || box.contains(target) ? "blank" : null;
   };
+  const keyAt = (event: Spot) => {
+    const spot = locate(event);
+    return spot && spot !== "blank" ? spot.key : null;
+  };
   const heldOf = (event: MouseEvent): Held => ({
     toggle: mac ? event.metaKey : event.ctrlKey,
     range: event.shiftKey,
   });
-  /** 按下时已经选中了几项，或者是手指按的：松手才算 */
-  const waiting = useRef<string | null>(null);
+  /** 最近两下按在哪一项上。都是同一项的才算双击 */
+  const presses = useRef<(string | null)[]>([]);
+  /** 按下时已经选中了几项，或者是手指按的：松手才算。按在空白处的 key 是 null */
+  const waiting = useRef<{ key: string | null } | null>(null);
   const choose = (key: string, held: Held, box: boolean) => {
     if (!canSelect(order, key)) return;
     land(key);
@@ -608,9 +645,12 @@ export function useCollection({
     // 从复选框连选的，是在原来的基础上再加
     else commit(press(now, key, { toggle: held.toggle || box, range: held.range }, order, mode));
   };
+  /** 点了空白处 */
+  const unpick = (held: Held) => {
+    if (selectable && !keepSelected && !held.toggle && !held.range) commit(clear(now));
+  };
 
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
-    stopSlow();
     waiting.current = null;
     const spot = locate(event);
     if (!spot) return;
@@ -620,14 +660,18 @@ export function useCollection({
     const held = heldOf(event);
     const mouse = event.pointerType === "mouse";
     if (spot === "blank") {
-      if (!mouse || onScrollbar(event)) return;
       const box = body.current;
-      if (!box) return;
+      if (!box || onScrollbar(event)) return;
+      // 手指按下的可能是要滚动
+      if (!mouse) {
+        waiting.current = { key: null };
+        return;
+      }
       const from = pointIn(box, { x: event.clientX, y: event.clientY });
       const last = place(layout).at(-1)?.bottom ?? 0;
       if (selectable && multiple && (grid || from.y > last))
         sweeping.press(event, { from, before: now, began: order, held });
-      if (selectable && !keepSelected && !held.toggle && !held.range) commit(clear(now));
+      unpick(held);
       return;
     }
     const { key, own, box, target } = spot;
@@ -642,22 +686,27 @@ export function useCollection({
       root.current?.contains(document.activeElement) &&
       event.timeStamp - woke.current > WAKE;
     if (again) slow.current = { key };
-    if (!mouse || (selectable && !box && waitsForRelease(now, key, held))) waiting.current = key;
+    if (!mouse || (selectable && !box && waitsForRelease(now, key, held)))
+      waiting.current = { key };
     else choose(key, held, box);
   };
   const onClick = (event: MouseEvent<HTMLElement>) => {
     const spot = locate(event);
+    const pressed = waiting.current;
+    waiting.current = null;
+    if (spot === "blank" && pressed?.key === null) unpick(heldOf(event));
     if (!spot || spot === "blank" || !spot.own) return;
     const { key, box } = spot;
-    if (waiting.current === key) choose(key, heldOf(event), box);
-    waiting.current = null;
+    // 读屏替人点的只有这一下，没有按下的那一步，detail 是 0
+    if (pressed?.key === key || event.detail === 0) choose(key, heldOf(event), box);
     if (slow.current?.key === key && event.detail === 1)
-      slow.current.timer = setTimeout(() => rename(key), SLOW_CLICK);
+      slow.current.timer = setTimeout(() => latest.current.renameSlowly(key), SLOW_CLICK);
   };
   const onDoubleClick = (event: MouseEvent<HTMLElement>) => {
-    stopSlow();
     const spot = locate(event);
     if (!spot || spot === "blank" || !spot.own || spot.box) return;
+    // 第一下点的是别处：点完这一行才挪过来，或者点的是刚收起的菜单
+    if (presses.current.some((key) => key !== spot.key)) return;
     if (canSelect(order, spot.key)) onOpen?.(spot.key);
   };
   const onContextMenu = (
@@ -700,21 +749,23 @@ export function useCollection({
     land(key);
     commit(selectable ? move(now, key, held, order, mode) : { ...now, focus: key });
   };
-  /** from 是键盘停在的那一项，还没停过时是 null */
+  /** from 是键盘停在的那一项，还没停过时是 null。返回 false 是没有东西可以打开 */
   const act = (action: ListAction, from: string | null) => {
     const keys = shownOf(picked, order);
     // 选中的优先。什么都没选，但是描边停在一项上的，打开、预览、改名就是它
     const one = from !== null && (keys.length === 0 || picked.has(from)) ? from : keys[0];
     // 会丢东西的只看选中的，不能选的列表才看停在哪里
     const many = keys.length > 0 || selectable ? keys : from === null ? [] : [from];
+    if (action === "open" && one === undefined) return false;
     if (action === "paste") onPaste?.();
     else if (action === "open") one !== undefined && onOpen?.(one);
     else if (action === "preview") one !== undefined && onPreview?.(one);
     else if (action === "rename") one !== undefined && keys.length < 2 && rename(one);
-    else if (many.length === 0) return;
+    else if (many.length === 0) return true;
     else if (action === "delete") onDelete?.(many);
     else if (action === "cut") onCut?.(many);
     else onCopy?.(many);
+    return true;
   };
   /** 一次只退一层。返回 false 是没有可退的，留给外面 */
   const back = () => {
@@ -729,7 +780,6 @@ export function useCollection({
     if (event.defaultPrevented || isComposing(event) || target.closest(TEXT)) return;
     const spot = locate(event);
     if (!spot) return;
-    stopSlow();
     const row = spot === "blank" ? null : spot;
     // 停在“更多”这类按钮上时，回车和空格是按它
     if (row && !row.own && (event.key === "Enter" || event.key === " ")) return;
@@ -779,10 +829,13 @@ export function useCollection({
       go(fresh && near ? from : (order.keys[index] ?? from), held);
       return;
     }
-    event.preventDefault();
     if (command.type === "action") {
-      if (!event.repeat) act(command.action, fresh ? null : from);
-    } else if (!selectable) return;
+      // 没有东西可以打开时不拦，应用自己的“打开”才收得到
+      if (event.repeat || act(command.action, fresh ? null : from)) event.preventDefault();
+      return;
+    }
+    event.preventDefault();
+    if (!selectable) return;
     else if (command.type === "selectAll") multiple && commit(selectAll(now, order));
     else if (from !== null && !event.repeat) commit(toggle(now, from, order, mode));
   };
@@ -830,7 +883,6 @@ export function useCollection({
     if (spot.target.closest(TEXT)) return;
     // 只有整行能拖，行里的图片、选中的文字不能单独拖走
     if (spot.target !== spot.row) return event.preventDefault();
-    stopSlow();
     waiting.current = null;
     const { key, row } = spot;
     const { label: name = "" } = items[order.at.get(key) ?? -1] ?? {};
@@ -845,7 +897,7 @@ export function useCollection({
   };
 
   /** 监听器、定时器里用的，每次画完换成新的 */
-  const later = { measure, recover, remaining };
+  const later = { measure, recover, remaining, renameSlowly, keyAt };
   const latest = useRef(later);
   useLayoutEffect(() => {
     latest.current = later;
