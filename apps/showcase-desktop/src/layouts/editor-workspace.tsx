@@ -52,6 +52,8 @@ const isZoom = (value: unknown): value is number => (ZOOMS as readonly unknown[]
 export type WorkspaceHandle = {
   /** 打开一份，已经开着就换过去 */
   open: (id: string) => void;
+  /** 新建一份空的 */
+  add: () => void;
   /** 滚到正在看的那一份的第几个标题 */
   goTo: (heading: number) => void;
 };
@@ -68,8 +70,6 @@ export type EditorWorkspaceProps = {
   defaultFind?: FindText;
   /** 一打开就在问这一份没保存上的怎么办 */
   defaultAsking?: string;
-  /** 还没做的 */
-  onMissing: () => void;
   ref?: Ref<WorkspaceHandle>;
 };
 
@@ -82,7 +82,6 @@ export function EditorWorkspace({
   onHeadingChange,
   defaultFind,
   defaultAsking,
-  onMissing,
   ref,
 }: EditorWorkspaceProps) {
   const files = useSyncExternalStore(documents.subscribe, documents.get, documents.get);
@@ -106,7 +105,12 @@ export function EditorWorkspace({
   const shown = current === undefined ? undefined : find(current);
 
   const open = (id: string, pane?: number) => onPanesChange((now) => openIn(now, id, pane));
-  useImperativeHandle(ref, () => ({ open, goTo: (heading) => paper.current?.goTo(heading) }));
+  const add = (pane?: number) => open(documents.add(EMPTY), pane);
+  useImperativeHandle(ref, () => ({
+    open,
+    add,
+    goTo: (heading) => paper.current?.goTo(heading),
+  }));
 
   // 离开这一屏时，还没到时间的马上存
   useEffect(() => () => documents.flushAll(), [documents]);
@@ -148,7 +152,6 @@ export function EditorWorkspace({
     for (const tab of list[pane]?.tabs ?? []) if (tab !== id && !(await close(pane, tab))) return;
   };
 
-  const add = (pane?: number) => open(documents.add(EMPTY), pane);
   const save = (id: string) => {
     const now = documents.find(id);
     if (now?.state === "unnamed") setAsking({ why: "name", document: now, pane: active });
@@ -170,7 +173,11 @@ export function EditorWorkspace({
     save: { disabled: !text, run: () => shown && save(shown.id) },
     "save-as": {
       disabled: !text,
-      run: () => shown && setAsking({ why: "copy", document: shown, pane: active }),
+      run: () =>
+        // 还没起过名的，另存就是起名
+        shown?.state === "unnamed"
+          ? save(shown.id)
+          : shown && setAsking({ why: "copy", document: shown, pane: active }),
     },
     export: {
       disabled: !text,
@@ -284,7 +291,6 @@ export function EditorWorkspace({
               }}
               handle={index === active ? paper : undefined}
               defaultFind={index === 0 ? defaultFind : undefined}
-              onMissing={onMissing}
             />
             {over?.pane === index && <DropHalf side={over.side} />}
           </div>

@@ -70,7 +70,6 @@ export type EditorPaneProps = {
   handle?: Ref<DocumentHandle>;
   /** 一打开就在这一份里找 */
   defaultFind?: FindText;
-  onMissing: () => void;
 };
 
 /** 编辑器的一栏：上面是标签，下面是纸面和状态栏 */
@@ -94,7 +93,6 @@ export function EditorPane({
   tabs: tabProps,
   handle,
   defaultFind,
-  onMissing,
 }: EditorPaneProps) {
   const { statusBar } = useWindowParts();
   /** 看过的都留着：换回来时光标、撤销和滚到哪里都还在 */
@@ -172,7 +170,6 @@ export function EditorPane({
                   defaultFind={id === first ? defaultFind : undefined}
                   onHeadingChange={onHeadingChange}
                   more={splitItems(id)}
-                  onMissing={onMissing}
                 />
               ),
           )}
