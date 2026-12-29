@@ -278,7 +278,12 @@ export function FileBrowser({ title, inspector = false, uploads, ...props }: Fil
             ref={box}
             // 看大图时留在原处，回来还停在那里
             inert={!!viewing}
-            className={cx("flex min-h-0 flex-1 flex-col", viewing && "invisible")}
+            className={cx(
+              "flex min-h-0 flex-1 flex-col",
+              viewing && "invisible",
+              // 传输面板收成一行时给它让出地方，滚到底最后一项才露得出来
+              uploads?.open && panel.collapsed && "pb-13",
+            )}
           >
             <FolderView
               files={files}
