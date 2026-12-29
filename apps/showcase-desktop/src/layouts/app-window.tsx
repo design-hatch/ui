@@ -192,8 +192,11 @@ export function AppWindow({
       label={sidebarShown ? "隐藏侧栏" : "显示侧栏"}
       shortcut="mod+b"
       dim
-      onClick={() => {
-        if (mac && !sidebarShown) landing.current = TAB_STOP;
+      // 用鼠标点时不拿走焦点，正在写的字接着写
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={({ currentTarget }) => {
+        if (mac && !sidebarShown && document.activeElement === currentTarget)
+          landing.current = TAB_STOP;
         sidebar.toggle();
       }}
     />
