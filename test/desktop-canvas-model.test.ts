@@ -133,3 +133,14 @@ test("几个不一样时是 null", () => {
     null,
   );
 });
+
+test("框选：画框锁住了，里面的也不算", () => {
+  const some = layers.map((layer) => ({ ...layer, locked: true }));
+  assert.deepEqual(layersIn(some, { x: 0, y: 0, width: 1000, height: 1000 }), []);
+});
+
+test("本来就在最上面的再置于顶层，还是原来的那一份", () => {
+  const top = new Set([layers[0]?.id ?? ""]);
+  assert.equal(arrange(layers, top, "front"), layers);
+  assert.notEqual(arrange(layers, top, "back"), layers);
+});

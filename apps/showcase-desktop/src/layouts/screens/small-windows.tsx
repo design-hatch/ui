@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { usePlatform } from "@/components/ui/platform";
 import { toast } from "@/components/ui/toast";
 import {
@@ -18,6 +18,7 @@ import { QuickEntry } from "../quick-entry";
 import { StickyNote } from "../sticky-note";
 import { AppTrayMenu } from "../tray-menu";
 import { TrayPanel } from "../tray-panel";
+import { useHere } from "../use-here";
 import { useKept } from "../use-kept";
 import { useRemembered } from "../use-remembered";
 import { Floating } from "./floating";
@@ -149,6 +150,11 @@ function QuickEntryScreen() {
   const [place, setPlace] = useKept("place", "inbox");
   const [saving, setSaving] = useKept("saving", false);
   const [error, setError] = useKept<string | undefined>("error", undefined);
+  const here = useHere();
+  const shown = useRef(open);
+  useLayoutEffect(() => {
+    shown.current = open;
+  });
   const save = async () => {
     setSaving(true);
     setError(undefined);
@@ -156,6 +162,8 @@ function QuickEntryScreen() {
     setSaving(false);
     if (reason) {
       setError(`没有保存：${reason}`);
+      // 等的时候已经收起、去了别的屏：红字看不到，字还在草稿里
+      if (!shown.current || !here.current) toast.error(`没有保存：${reason}，内容还在快速输入里`);
       throw new Error(reason);
     }
     setText("");

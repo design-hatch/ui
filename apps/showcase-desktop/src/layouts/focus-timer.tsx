@@ -1,5 +1,5 @@
 import { GripVertical, Maximize2, Pause, Play, Square } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { cx } from "@/components/ui/lib";
 import { clockText, type Countdown, isRunning, leftAt, pause, start } from "./countdown";
@@ -8,7 +8,8 @@ import { floatingWindow } from "./floating-window";
 /** 还剩多少，正好在换秒的那一刻重画 */
 function useLeft(time: Countdown): number {
   const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
+  // 画出来之前就换成现在的时刻：停了一会儿再开始时，不会先闪一下多出来的秒数
+  useLayoutEffect(() => {
     let next: ReturnType<typeof setTimeout>;
     const tick = () => {
       const at = Date.now();
