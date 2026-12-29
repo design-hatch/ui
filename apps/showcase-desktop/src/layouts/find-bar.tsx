@@ -78,7 +78,8 @@ export function FindBar({
       }}
       className="absolute top-3 right-3 z-1 flex w-95 max-w-[calc(100%-24px)] flex-col gap-2 rounded-ui-xl bg-ui-bg-raised p-2 shadow-ui-lg forced-colors:outline"
     >
-      <div className="flex items-center gap-2">
+      {/* 这一栏很窄时，按钮换到下一行 */}
+      <div className="flex flex-wrap items-center gap-2">
         <SearchField
           ref={input}
           autoFocus
@@ -95,35 +96,37 @@ export function FindBar({
             event.preventDefault();
             step(event.shiftKey ? -1 : 1)();
           }}
-          className="flex-1"
+          className="flex-[1_1_160px]"
         />
-        <span
-          role="status"
-          className="shrink-0 font-ui-number text-ui-xs text-ui-text-secondary empty:hidden"
-        >
-          {countText(found)}
-        </span>
-        <IconButton
-          icon={ChevronUp}
-          label="上一个"
-          shortcut="shift+enter"
-          size="sm"
-          disabled={none}
-          focusableWhenDisabled
-          onClick={step(-1)}
-        />
-        <IconButton
-          icon={ChevronDown}
-          label="下一个"
-          shortcut="enter"
-          size="sm"
-          disabled={none}
-          focusableWhenDisabled
-          onClick={step(1)}
-        />
-        <IconButton icon={X} label="关闭" shortcut="escape" size="sm" onClick={onClose} />
+        <div className="ml-auto flex items-center gap-2">
+          <span
+            role="status"
+            className="shrink-0 font-ui-number text-ui-xs text-ui-text-secondary empty:hidden"
+          >
+            {countText(found)}
+          </span>
+          <IconButton
+            icon={ChevronUp}
+            label="上一个"
+            shortcut="shift+enter"
+            size="sm"
+            disabled={none}
+            focusableWhenDisabled
+            onClick={step(-1)}
+          />
+          <IconButton
+            icon={ChevronDown}
+            label="下一个"
+            shortcut="enter"
+            size="sm"
+            disabled={none}
+            focusableWhenDisabled
+            onClick={step(1)}
+          />
+          <IconButton icon={X} label="关闭" shortcut="escape" size="sm" onClick={onClose} />
+        </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <TextField
           label="替换为"
           labelHidden
@@ -135,7 +138,7 @@ export function FindBar({
             event.preventDefault();
             replace();
           }}
-          className="min-w-0 flex-1"
+          className="min-w-0 flex-[1_1_160px]"
         />
         <Button variant="secondary" disabled={none} onClick={replace}>
           替换

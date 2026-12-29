@@ -8,7 +8,7 @@ import {
   RefreshCw,
   Sheet,
 } from "lucide-react";
-import { type ReactNode, type Ref, useState } from "react";
+import { type ReactNode, type Ref, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ContextMenu } from "@/components/ui/context-menu";
 import { DocumentTabs, type DocumentTabsProps } from "@/components/ui/document-tabs";
@@ -24,7 +24,7 @@ import type { Pane } from "./editor-panes";
 import type { FindText } from "./find-bar";
 import { useWindowParts } from "./window-parts";
 
-const ICONS = { text: FileText, sheet: Sheet, image: Image } as const;
+export const FILE_ICONS = { text: FileText, sheet: Sheet, image: Image } as const;
 export const ZOOMS = [50, 75, 90, 100, 110, 125, 150, 175, 200] as const;
 const ZOOM_OPTIONS = ZOOMS.map((zoom) => ({ value: String(zoom), label: `${zoom}%` }));
 
@@ -68,9 +68,15 @@ export type EditorPaneProps = {
   tabs: Pick<DocumentTabsProps, "onOrderChange" | "onDropOver" | "onDragOver" | "ref">;
   /** 正在看的那一份正文 */
   handle?: Ref<DocumentHandle>;
+  /** 刚另存出来的那一份 */
+  copied?: string;
   /** 一打开就在这一份里找 */
   defaultFind?: FindText;
 };
+
+/** 这一块里正看着的正文 */
+export const bodyIn = (box: Element | null | undefined) =>
+  [...(box?.querySelectorAll<HTMLElement>(".tiptap") ?? [])].find((body) => body.offsetWidth > 0);
 
 /** 编辑器的一栏：上面是标签，下面是纸面和状态栏 */
 export function EditorPane({
@@ -92,6 +98,7 @@ export function EditorPane({
   splitItems,
   tabs: tabProps,
   handle,
+  copied,
   defaultFind,
 }: EditorPaneProps) {
   const { statusBar } = useWindowParts();
@@ -100,12 +107,38 @@ export function EditorPane({
   if (current !== undefined && !seen.includes(current)) setSeen([...seen, current]);
   const [pointed, setPointed] = useState<string>();
   const [first] = useState(current);
+  const box = useRef<HTMLDivElement>(null);
+  /** 光标在正文里。用快捷键换标签、关标签以后，接着在新的那一份里写 */
+  const writing = useRef(false);
+  const [landing, setLanding] = useState<string>();
+  useLayoutEffect(() => {
+    if (!box.current) return;
+    const tab = box.current.querySelector<HTMLElement>("[data-tab][aria-current]");
+    if (!writing.current) {
+      // 停在标签上按快捷键换的，焦点跟着走
+      if (
+        document.activeElement?.matches("[data-tab]") &&
+        box.current.contains(document.activeElement)
+      )
+        tab?.focus();
+      return;
+    }
+    const body = bodyIn(box.current);
+    if (body) return body.focus({ preventScroll: true });
+    // 第一次看它，正文还没建好；表格、图片没有正文，停在标签上
+    setLanding(current);
+    tab?.focus();
+  }, [current]);
   const shown = current === undefined ? undefined : find(current);
   const view = current === undefined ? undefined : views[current];
   const open = tabs.flatMap((id) => find(id) ?? []);
 
   return (
     <div
+      ref={box}
+      onFocus={({ target }) => {
+        writing.current = target.matches(".tiptap");
+      }}
       onFocusCapture={onActivate}
       onPointerDownCapture={onActivate}
       className="flex min-w-0 flex-1 flex-col gap-3"
@@ -133,7 +166,7 @@ export function EditorPane({
             items={open.map(({ id, name, kind, state }) => ({
               value: id,
               label: name,
-              icon: ICONS[kind],
+              icon: FILE_ICONS[kind],
               unsaved: state === "failed" || state === "unnamed",
             }))}
             value={current ?? ""}
@@ -166,7 +199,13 @@ export function EditorPane({
                   active={active && id === current}
                   zoom={zoom}
                   compact={split}
-                  autoFocus={state === "unnamed"}
+                  autoFocus={
+                    state === "unnamed" || id === copied
+                      ? "end"
+                      : landing === id
+                        ? "start"
+                        : undefined
+                  }
                   defaultFind={id === first ? defaultFind : undefined}
                   onHeadingChange={onHeadingChange}
                   more={splitItems(id)}

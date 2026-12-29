@@ -79,6 +79,8 @@ export type AppPaletteProps = {
   settings?: readonly CommandItem[];
   /** 还没用过时，“最近使用”里放哪几个，写它们的 value */
   suggested?: readonly string[];
+  /** 这个窗口里不用列的命令，例如“打开”就是打开这个面板时 */
+  without?: readonly Listed[];
   /** 一开始就打开着，写着什么字 */
   defaultOpen?: boolean;
   defaultQuery?: string;
@@ -93,6 +95,7 @@ export function AppPalette({
   commands = [],
   settings = [],
   suggested = [],
+  without = [],
   defaultOpen = false,
   defaultQuery,
 }: AppPaletteProps) {
@@ -124,7 +127,7 @@ export function AppPalette({
   });
   const listed = COMMAND_IDS.filter(isListed).flatMap((id): CommandItem[] => {
     const state = states[id];
-    if (!state) return [];
+    if (!state || without.includes(id)) return [];
     const { icon, shortcut } = commandOf(id);
     return [
       {

@@ -1,3 +1,5 @@
+import type { Transaction } from "@tiptap/pm/state";
+import type { EditorView } from "@tiptap/pm/view";
 import { type Editor, EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import {
   type ReactNode,
@@ -13,10 +15,12 @@ import {
 import { ContextMenu } from "@/components/ui/context-menu";
 import { cx } from "@/components/ui/lib";
 import { ScrollArea } from "@/components/ui/scroll-bar";
+import { toast } from "@/components/ui/toast";
 import type { ToolAnchor } from "@/components/ui/toolbar";
 import { CommandItems, useCommands } from "./commands";
-import { findingOf } from "./document-find";
+import { findingOf, setQuery } from "./document-find";
 import { documentFormats, documentLook } from "./document-format";
+import { syncTo } from "./document-sync";
 import type { DocumentContent } from "./document-text";
 import { DocumentToolbar } from "./document-toolbar";
 import { FindBar, type FindText } from "./find-bar";
@@ -49,8 +53,8 @@ export type DocumentEditorProps = {
   zoom: number;
   /** 分成两栏时：两边留白宽一些，插图矮一些，光标在正文里才有工具条 */
   compact: boolean;
-  /** 一打开光标就在里面，新建的用 */
-  autoFocus?: boolean;
+  /** 一打开光标就在里面：新建的、另存的在最后，写着别的一份时换过来的在开头 */
+  autoFocus?: "start" | "end";
   /** 一打开就在找什么 */
   defaultFind?: FindText;
   /** 正在看第几个标题那一节 */
@@ -77,11 +81,12 @@ export function DocumentEditor({ ref, ...props }: DocumentEditorProps) {
         // 从网页、表格里复制的也常带着一张图，那时要的是文字
         !clipboardData?.types.includes("text/html") &&
         insertImages(holder.current, clipboardData?.files),
-      handleDrop: (_: unknown, event: DragEvent, _slice: unknown, moved: boolean) => {
+      handleDrop: (view: EditorView, event: DragEvent, _slice: unknown, moved: boolean) => {
         if (moved || !event.dataTransfer?.files.length) return false;
         // 不接住的话，浏览器会离开这一页去打开那个文件
         event.preventDefault();
-        insertImages(holder.current, event.dataTransfer.files);
+        const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
+        insertImages(holder.current, event.dataTransfer.files, at?.pos);
         return true;
       },
     }),
@@ -105,17 +110,8 @@ export function DocumentEditor({ ref, ...props }: DocumentEditorProps) {
     if (!editor || content === known.current) return;
     known.current = content;
     const { state, view, schema } = editor;
-    const next = schema.nodeFromJSON(content);
-    const start = state.doc.content.findDiffStart(next.content);
-    const end = state.doc.content.findDiffEnd(next.content);
-    if (start === null || !end) return;
-    const overlap = Math.max(0, start - Math.min(end.a, end.b));
-    view.dispatch(
-      state.tr
-        .replace(start, end.a + overlap, next.slice(start, end.b + overlap))
-        .setMeta("addToHistory", false)
-        .setMeta("preventUpdate", true),
-    );
+    const change = syncTo(state, schema.nodeFromJSON(content));
+    if (change) view.dispatch(change.setMeta("addToHistory", false).setMeta("preventUpdate", true));
   }, [editor, content]);
 
   return editor && <Paper {...props} editor={editor} handle={ref} />;
@@ -138,9 +134,12 @@ function Paper({
   const picker = useRef<HTMLInputElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const [linkAt, setLinkAt] = useState<ToolAnchor | null>(null);
+  // 换到别的标签，按钮藏起来了，贴着它的也收起
+  if (!shown && linkAt) setLinkAt(null);
   const [finding, setFinding] = useState(!!defaultFind);
   const [findText, setFindText] = useState(defaultFind ?? { query: "", replacement: "" });
   const inBody = useInBody(editor);
+  const inside = useInside();
   const idle = useIdle(editor);
 
   const { goTo, look } = useHeadings(viewport, editor, shown && active, onHeadingChange);
@@ -150,15 +149,28 @@ function Paper({
 
   const [focusFirst] = useState(autoFocus);
   useEffect(() => {
-    if (focusFirst) editor.commands.focus("end");
+    if (focusFirst) editor.commands.focus(focusFirst);
   }, [editor, focusFirst]);
 
+  /** 上一次停到某一处时，光标在哪里。后来自己动过的，关掉时就不挪它 */
+  const placed = useRef("");
+  const showMatch = () => {
+    placed.current = selectionOf(editor);
+    // 标出来的要等编辑器画完
+    const mark = editor.view.dom.querySelector("[data-match=current]");
+    if (mark && viewport.current) reveal(viewport.current, mark);
+  };
   const find = () => {
     const { from, to } = editor.state.selection;
     const picked = editor.state.doc.textBetween(from, to, "\n");
     // 选中了一行里的几个字，就找它
-    if (inBody && picked && !picked.includes("\n")) setFindText({ ...findText, query: picked });
+    const wanted = inBody && picked && !picked.includes("\n") ? picked : undefined;
+    if (wanted) setFindText({ ...findText, query: wanted });
     if (!finding) return setFinding(true);
+    if (wanted) {
+      setQuery(editor.state, editor.view.dispatch, wanted);
+      showMatch();
+    }
     search.current?.focus();
     // 等刚换上的字画出来
     setTimeout(() => search.current?.select());
@@ -169,7 +181,7 @@ function Paper({
     setFinding(false);
     const chain = editor.chain();
     // 停在找到的那一处，接着就能改
-    if (at) chain.setTextSelection(at);
+    if (at && placed.current === selectionOf(editor)) chain.setTextSelection(at);
     chain.focus(undefined, { scrollIntoView: false }).run();
   };
 
@@ -185,7 +197,13 @@ function Paper({
   useCommands(active && inBody ? bodyActions(editor, can) : {}, true);
 
   return (
-    <div hidden={!shown} onPointerMove={idle.wake} className="absolute inset-0 flex flex-col">
+    <div
+      hidden={!shown}
+      onPointerMove={idle.wake}
+      onFocus={inside.onFocus}
+      onBlur={inside.onBlur}
+      className="absolute inset-0 flex flex-col"
+    >
       <ContextMenu
         menu={
           <CommandItems
@@ -231,15 +249,11 @@ function Paper({
           text={findText}
           onTextChange={setFindText}
           input={search}
-          onReveal={() => {
-            // 标出来的要等编辑器画完
-            const mark = editor.view.dom.querySelector("[data-match=current]");
-            if (mark && viewport.current) reveal(viewport.current, mark);
-          }}
+          onReveal={showMatch}
           onClose={closeFind}
         />
       )}
-      {(!compact || (active && (inBody || linkAt))) && (
+      {(!compact || (active && (inBody || inside.here))) && (
         <DocumentToolbar
           editor={editor}
           faded={idle.faded}
@@ -272,6 +286,27 @@ function writeAtEnd(editor: Editor) {
   if (doc.lastChild?.type.name !== "paragraph")
     chain.insertContentAt(doc.content.size, { type: "paragraph" });
   chain.focus("end").run();
+}
+
+const selectionOf = ({ state: { selection } }: Editor) => `${selection.from} ${selection.to}`;
+
+/** 焦点在不在这一块里。从里面打开的菜单、选项和浮层也算 */
+function useInside() {
+  const [here, setHere] = useState(false);
+  const leaving = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(leaving.current), []);
+  return {
+    here,
+    onFocus: () => {
+      clearTimeout(leaving.current);
+      setHere(true);
+    },
+    onBlur: () => {
+      clearTimeout(leaving.current);
+      // 等焦点落到新的地方。切到别的应用不算离开
+      leaving.current = setTimeout(() => document.hasFocus() && setHere(false));
+    },
+  };
 }
 
 /** 停止输入几秒以后变淡，动一下鼠标就恢复 */
@@ -354,26 +389,40 @@ function useHeadings(
   return api;
 }
 
-/** 把选好的、粘贴进来的图片放到光标那里。没有图片时返回 false */
-function insertImages(editor: Editor | null, files: FileList | null | undefined): boolean {
+/** 把选好的、粘贴进来的图片放到光标那里，拖进来的放到松手的地方 at。没有图片时返回 false */
+function insertImages(
+  editor: Editor | null,
+  files: FileList | null | undefined,
+  at?: number,
+): boolean {
   const images = [...(files ?? [])].filter(({ type }) => type.startsWith("image/"));
   if (!editor || images.length === 0) return false;
+  let place = at;
+  // 读文件时正文又改了，位置跟着挪
+  const follow = ({ transaction }: { transaction: Transaction }) => {
+    if (place !== undefined) place = transaction.mapping.map(place);
+  };
+  editor.on("transaction", follow);
   void Promise.all(
     images.map(
       (file) =>
-        new Promise<{ src: string; alt: string }>((resolve) => {
+        new Promise<{ src: string; alt: string } | undefined>((resolve) => {
           const reader = new FileReader();
           reader.onload = () => resolve({ src: String(reader.result), alt: file.name });
+          reader.onerror = () => resolve(undefined);
           reader.readAsDataURL(file);
         }),
     ),
   ).then((loaded) => {
+    editor.off("transaction", follow);
     if (editor.isDestroyed) return;
-    editor
-      .chain()
-      .focus()
-      .insertContent(loaded.map((attrs) => ({ type: "image", attrs })))
-      .run();
+    const read = loaded.filter((one) => one !== undefined);
+    if (read.length < loaded.length) toast.error("有图片读不出来，没有放进来");
+    if (read.length === 0) return;
+    const nodes = read.map((attrs) => ({ type: "image", attrs }));
+    const chain = editor.chain().focus();
+    if (place === undefined) chain.insertContent(nodes).run();
+    else chain.insertContentAt(place, nodes).run();
   });
   return true;
 }
