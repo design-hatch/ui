@@ -190,7 +190,7 @@ export function ListItem({
       {(trailing !== undefined || actions !== undefined) && (
         <div
           role={cell}
-          className="grid shrink-0 items-center justify-items-end *:col-start-1 *:row-start-1"
+          className="grid shrink-0 items-center justify-items-end *:col-start-1 *:row-start-1 pointer-coarse:flex pointer-coarse:gap-2"
         >
           {trailing !== undefined && (
             <span

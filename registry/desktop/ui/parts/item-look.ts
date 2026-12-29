@@ -19,14 +19,14 @@ export const itemPicked =
 export const itemDrop = "bg-ui-brand-subtle outline-2 -outline-offset-2 outline-ui-border-selected";
 
 /**
- * 行内的操作，例如“更多”：鼠标移上去、键盘停到这一行、菜单开着时才出现。外面的行写 group/item。
- * 只有键盘停着的那一行能用 Tab 走进来，别的行整个藏起来。同一个元素上写 data-collection-off
+ * 行内的操作，例如“更多”：鼠标移上去、键盘停到这一行、菜单开着时才出现；触屏没有悬停，一直露着。
+ * 外面的行写 group/item。只有键盘停着的那一行能用 Tab 走进来，别的行整个藏起来。同一个元素上写 data-collection-off
  */
 export const itemActions = (active: boolean) =>
   active
-    ? "opacity-0 group-hover/item:opacity-100 not-in-data-pointer:group-focus-visible/item:opacity-100 has-focus-visible:opacity-100 has-data-popup-open:opacity-100"
-    : "invisible group-hover/item:visible has-data-popup-open:visible";
+    ? "opacity-0 pointer-coarse:opacity-100 group-hover/item:opacity-100 not-in-data-pointer:group-focus-visible/item:opacity-100 has-focus-visible:opacity-100 has-data-popup-open:opacity-100"
+    : "invisible pointer-coarse:visible group-hover/item:visible has-data-popup-open:visible";
 
-/** 和行内操作同一个位置的文字，操作出现时让开 */
+/** 和行内操作同一个位置的文字，操作出现时让开。触屏上操作一直在，两个并排放，不用让 */
 export const itemAside =
-  "group-hover/item:invisible not-in-data-pointer:group-focus-visible/item:invisible group-has-data-popup-open/item:invisible group-has-[[data-collection-off]_:focus-visible]/item:invisible";
+  "pointer-coarse:visible! group-hover/item:invisible not-in-data-pointer:group-focus-visible/item:invisible group-has-data-popup-open/item:invisible group-has-[[data-collection-off]_:focus-visible]/item:invisible";
