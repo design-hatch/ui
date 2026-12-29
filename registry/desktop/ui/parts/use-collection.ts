@@ -35,19 +35,20 @@ import type { Renamed, RenameFieldProps } from "@/components/ui/parts/rename-fie
 import {
   allState,
   canSelect,
+  catchUp,
   clear,
   contextPress,
-  follow,
   FREE,
+  handOver,
   type Held,
   type Hidden,
   keep,
   move,
+  NO_SELECTION,
   NOTHING,
   type Order,
   orderOf,
   press,
-  sameOrder,
   sameSet,
   type Selection,
   selectAll,
@@ -55,6 +56,7 @@ import {
   sweep,
   toggle,
   toggleAll,
+  UNSEEN,
   waitsForRelease,
 } from "@/components/ui/parts/selection";
 import { findTyped, isTyping, NOTHING_TYPED, typeLetter } from "@/components/ui/parts/typeahead";
@@ -126,7 +128,10 @@ export type CollectionProps = {
   /** 几处写一样的名字就能互相拖，例如文件宫格和侧边栏的树。不传只能在自己里面拖 */
   dragScope?: string;
 
-  /** 不在列表里、但是还在的：收进文件夹的返回那个文件夹的 key，被搜索去掉的返回 true。它们还算选中 */
+  /**
+   * 不在列表里的还在不在：收进文件夹的返回那个文件夹的 key，被搜索去掉的返回 true，它们还算选中。
+   * 要看数据里还有没有它，不能一直返回 true，不然删掉的也一直选着
+   */
   hidden?: Hidden;
 };
 
@@ -242,21 +247,8 @@ const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock", "F
 /** 带着 ⌘、Ctrl 按的快捷键里，会移动焦点的只有这几个 */
 const MOVES_FOCUS = /^(Arrow|Backspace|Delete)/;
 
-type State = {
-  /** 连选从哪里算起、键盘停在哪里。选中了哪些不记在这里，以外面传的为准 */
-  spot: Omit<Selection, "keys">;
-  order: Order;
-  /** 上一次外面传来的，和自己刚交出去的：两个都对不上，才是外面自己换的 */
-  seen: ReadonlySet<string>;
-  sent?: ReadonlySet<string>;
-  /** 选中的有几个没了，画完以后要告诉外面 */
-  owed?: ReadonlySet<string>;
-  /** 外面换了选中，要滚到看得见。每次都是新的对象 */
-  shown?: { key: string };
-};
-
-/** 框选从哪里开始 */
-type Sweep = { from: Point; before: Selection; held: Held };
+/** 框选从哪里开始，那时选中了哪些、有哪些项 */
+type Sweep = { from: Point; before: Selection; began: Order; held: Held };
 
 export function useCollection({
   label,
@@ -302,39 +294,12 @@ export function useCollection({
 
   // ---------- 选中、焦点。内容或者选中在外面换了，趁这次渲染就改好，不会先画一遍旧的 ----------
 
-  const [state, setState] = useState<State>(() => {
-    const first = order.keys.find((key) => selected.has(key));
-    const spot = { anchor: null, end: null, focus: null };
-    return { spot, order, seen: selected, shown: first === undefined ? undefined : { key: first } };
-  });
-  let current = state;
-  let now: Selection = { ...state.spot, keys: selected };
-  const moved = state.order !== order && !sameOrder(state.order, order);
-  const changed = !sameSet(state.seen, selected);
-  if (moved || changed) {
-    const foreign = changed && !(state.sent && sameSet(state.sent, selected));
-    if (foreign) now = follow(now, selected, order);
-    let { keys } = now;
-    if (moved) {
-      now = keep(now, state.order, order, hidden);
-      ({ keys } = now);
-      // 右边一直要显示着什么的，选中的没了就换成旁边那一项
-      if (keepSelected && keys.size === 0 && selected.size > 0 && canSelect(order, now.focus))
-        keys = new Set([now.focus]);
-      now = { ...now, keys };
-    }
-    const { anchor, end, focus } = now;
-    current = {
-      spot: { anchor, end, focus },
-      order,
-      seen: selected,
-      sent: foreign ? undefined : state.sent,
-      owed: selectable && keys !== selected ? keys : undefined,
-      shown: foreign && focus !== null && selected.has(focus) ? { key: focus } : state.shown,
-    };
-    setState(current);
-  }
+  const outside = { selected, order, hidden, keepSelected, selectable };
+  const [state, setState] = useState(() => catchUp(UNSEEN, outside));
+  const current = catchUp(state, outside);
+  if (current !== state) setState(current);
   const { owed, shown } = current;
+  const now: Selection = { ...current.spot, keys: owed ?? selected };
   const { keys: picked } = now;
 
   /** 按 Tab 停在哪一项：上次停的，没有就是选中的第一项，再没有就是第一项 */
@@ -347,11 +312,8 @@ export function useCollection({
   const commit = (next: Selection) => {
     const { anchor, end, focus } = next;
     const emits = selectable && !sameSet(next.keys, now.keys);
-    setState({
-      ...current,
-      spot: { anchor, end, focus },
-      sent: emits ? next.keys : current.sent,
-    });
+    const spot = { ...current, spot: { anchor, end, focus } };
+    setState(emits ? handOver(spot, next.keys) : spot);
     if (emits) onSelectedChange(next.keys);
   };
 
@@ -382,10 +344,6 @@ export function useCollection({
   };
   // 内容变短，滚到的地方也会跟着变
   useLayoutEffect(measure, [height, grid]);
-  const latest = useRef({ measure, recover: () => {} });
-  useLayoutEffect(() => {
-    latest.current = { measure, recover };
-  });
   useLayoutEffect(() => {
     const box = body.current;
     if (!box) return;
@@ -431,6 +389,8 @@ export function useCollection({
   const goal = useRef<{ key: string; show?: boolean } | null>(null);
   /** 焦点在这里面，或者从这里去了菜单、对话框。停着的那一项被删掉时没有离开的事件，所以自己记着 */
   const inside = useRef(false);
+  /** 外面换选中的时候，焦点在从这里打开的菜单、对话框里：等它们收起来再跟过去 */
+  const behind = useRef(false);
   /** 用键盘走过去的一定要看得到描边：带 ⌘、Ctrl、⌥ 的按键，浏览器不当成在用键盘 */
   const focusOn = (element: HTMLElement | null | undefined) =>
     element?.focus({
@@ -450,6 +410,18 @@ export function useCollection({
   /** 停在整个列表上，或者外面滚动的那一层上，不是哪一项 */
   const isAround = (element: Element) =>
     !!root.current?.contains(element) && element.contains(body.current);
+  /** 停在别的一项上，不是该停的那一项。正在里面打字的不算 */
+  const isElsewhere = (element: Element | null) => {
+    const row = element?.closest(TEXT) ? null : element?.closest<HTMLElement>("[data-key]");
+    return !!row && !!root.current?.contains(row) && row.dataset["key"] !== stop;
+  };
+  // 外面换了选中：焦点在列表里的，跟到新选中的那一项
+  useLayoutEffect(() => {
+    if (!shown || !inside.current || stop === null) return;
+    const { activeElement: active } = document;
+    behind.current = isLayer(active);
+    if (isElsewhere(active)) focusOn(rowOf(stop));
+  }, [shown]);
   /** 焦点哪里都不在，是停着的那一项没了；停在整个列表上，是原来空着、现在有了 */
   const recover = () => {
     const { activeElement: active } = document;
@@ -465,7 +437,7 @@ export function useCollection({
     if (wanted.show) show(wanted.key);
     focusOn(row);
   });
-  // 从菜单、确认框里删掉的，它们收起来以后焦点才掉
+  // 从菜单、对话框里删掉的、换了选中的，等它们收起来，焦点才掉、才回来
   useEffect(() => {
     const timer = setInterval(() => {
       if (isLayer(document.activeElement)) return;
@@ -473,35 +445,47 @@ export function useCollection({
       latest.current.recover();
     }, SETTLE);
     return () => clearInterval(timer);
-  }, [current.order]);
+  }, [current.order, shown]);
   useLayoutEffect(() => {
     if (owed === undefined) return;
     onSelectedChange?.(owed);
-    setState((last) => (last.owed === owed ? { ...last, sent: owed, owed: undefined } : last));
+    setState((last) => (last.owed === owed ? handOver({ ...last, owed: undefined }, owed) : last));
   }, [owed]);
 
-  /** 现在用的是鼠标还是键盘，写在根元素上，见 item-look.ts 的 itemFocus */
   useEffect(() => {
+    const listening = new AbortController();
+    const capture = { capture: true, signal: listening.signal };
+    /** 现在用的是鼠标还是键盘，写在根元素上，见 item-look.ts 的 itemFocus */
     const mark = (pointer: boolean) => root.current?.toggleAttribute("data-pointer", pointer);
-    const onPointer = () => mark(true);
-    const onKey = ({ key, metaKey, ctrlKey }: globalThis.KeyboardEvent) => {
-      if (MODIFIER_KEYS.has(key)) return;
-      if ((metaKey || ctrlKey) && !MOVES_FOCUS.test(key)) return;
-      mark(false);
-    };
+    addEventListener("pointerdown", () => mark(true), capture);
+    addEventListener(
+      "keydown",
+      ({ key, metaKey, ctrlKey }) => {
+        if (MODIFIER_KEYS.has(key)) return;
+        if ((metaKey || ctrlKey) && !MOVES_FOCUS.test(key)) return;
+        mark(false);
+      },
+      capture,
+    );
+    // 人动过了：选中的再没了，可以再替人换一次。读屏替人点的只有 click
+    for (const type of ["pointerdown", "keydown", "click"])
+      addEventListener(
+        type,
+        () => setState((last) => (last.replaced ? { ...last, replaced: false } : last)),
+        capture,
+      );
     // 从菜单、对话框再去了别处，就不归这里管了
-    const onFocusIn = ({ target }: globalThis.FocusEvent) => {
-      if (!(target instanceof Element) || root.current?.contains(target)) return;
-      if (!isLayer(target)) inside.current = false;
-    };
-    addEventListener("pointerdown", onPointer, { capture: true });
-    addEventListener("keydown", onKey, { capture: true });
-    addEventListener("focusin", onFocusIn);
-    return () => {
-      removeEventListener("pointerdown", onPointer, { capture: true });
-      removeEventListener("keydown", onKey, { capture: true });
-      removeEventListener("focusin", onFocusIn);
-    };
+    addEventListener(
+      "focusin",
+      ({ target }) => {
+        if (!(target instanceof Element) || root.current?.contains(target)) return;
+        if (isLayer(target)) return;
+        inside.current = false;
+        behind.current = false;
+      },
+      { signal: listening.signal },
+    );
+    return () => listening.abort();
   }, [root]);
 
   // ---------- 改名 ----------
@@ -551,6 +535,11 @@ export function useCollection({
     onLinger,
     scrollers: () => scrollersOf(frames.current).slice(0, 1),
   });
+  /** 拖着的还剩哪几项。和开始拖时一项都对不上的，是换到了别的文件夹，拖着的都还在 */
+  const remaining = (keys: readonly string[], began: Order) =>
+    began.keys.some((key) => order.at.has(key))
+      ? [...keep({ ...NO_SELECTION, keys: new Set(keys) }, began, order, hidden).keys]
+      : keys;
   const draggable = onMove !== undefined || dragScope !== undefined;
   const droppable = onMove !== undefined || onDropFiles !== undefined;
 
@@ -558,7 +547,7 @@ export function useCollection({
 
   const [band, setBand] = useState<Rect | null>(null);
   const sweeping = usePointerDrag<Sweep>({
-    onMove: ({ from, before, held }, at) => {
+    onMove: ({ from, before, began, held }, at) => {
       const box = body.current;
       const area = box && areaOf(box, frames.current);
       if (!area) return;
@@ -574,15 +563,16 @@ export function useCollection({
       };
       setBand(rect);
       const hit = indexesIn(layout, rect).map((index) => order.keys[index] ?? "");
-      commit(sweep(before, hit, held, order));
+      // 框着的时候有几项没了，原来选中的里面也去掉
+      commit(sweep(keep(before, began, order, hidden), hit, held, order));
     },
     onDrop: () => {
       setBand(null);
       if (now.focus !== null) land(now.focus);
     },
-    onCancel: ({ before }) => {
+    onCancel: ({ before, began }) => {
       setBand(null);
-      commit(before);
+      commit(keep(before, began, order, hidden));
     },
     scrollers: () => scrollersOf(frames.current).slice(0, 1),
   });
@@ -623,8 +613,10 @@ export function useCollection({
     stopSlow();
     waiting.current = null;
     const spot = locate(event);
+    if (!spot) return;
+    behind.current = false;
     // macOS 上 Ctrl 加点按是右键
-    if (!spot || event.button !== 0 || (mac && event.ctrlKey)) return;
+    if (event.button !== 0 || (mac && event.ctrlKey)) return;
     const held = heldOf(event);
     const mouse = event.pointerType === "mouse";
     if (spot === "blank") {
@@ -634,7 +626,7 @@ export function useCollection({
       const from = pointIn(box, { x: event.clientX, y: event.clientY });
       const last = place(layout).at(-1)?.bottom ?? 0;
       if (selectable && multiple && (grid || from.y > last))
-        sweeping.press(event, { from, before: now, held });
+        sweeping.press(event, { from, before: now, began: order, held });
       if (selectable && !keepSelected && !held.toggle && !held.range) commit(clear(now));
       return;
     }
@@ -796,8 +788,13 @@ export function useCollection({
   const onFocus = (event: FocusEvent<HTMLElement>) => {
     inside.current = true;
     const target = event.target as HTMLElement;
-    // 点了空白处、对话框关掉以后回来：转给该停的那一项
-    if (stop !== null && isAround(target)) return rowOf(stop)?.focus({ preventScroll: true });
+    // 行里打开的菜单、对话框里的，也会传到这里
+    if (!root.current?.contains(target)) return;
+    const late = behind.current && isElsewhere(target);
+    behind.current = false;
+    // 点了空白处、对话框关掉以后回来：转给该停的那一项。在对话框里换了选中的，也不回原来那一项
+    if (stop !== null && (late || isAround(target)))
+      return rowOf(stop)?.focus({ preventScroll: true });
     const spot = locate(event);
     if (!spot || spot === "blank" || spot.key === now.focus || !canSelect(order, spot.key)) return;
     // 看不到描边的不算停过，见 onKeyDown 的 fresh
@@ -823,13 +820,22 @@ export function useCollection({
     waiting.current = null;
     const { key, row } = spot;
     const { label: name = "" } = items[order.at.get(key) ?? -1] ?? {};
+    const keys = picked.has(key) ? shownOf(picked, order) : [key];
     drag.start(event, {
       key,
       row,
       label: name,
-      keys: picked.has(key) ? shownOf(picked, order) : [key],
+      keys,
+      left: () => latest.current.remaining(keys, order),
     });
   };
+
+  /** 监听器、定时器里用的，每次画完换成新的 */
+  const later = { measure, recover, remaining };
+  const latest = useRef(later);
+  useLayoutEffect(() => {
+    latest.current = later;
+  });
 
   // ---------- 要画的 ----------
 

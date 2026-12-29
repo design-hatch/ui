@@ -22,7 +22,7 @@ export type ItemDragOptions = {
 // 能放的那一行写 data-drop-key。
 
 /** 松手之前浏览器不让读拖着的是什么，所以自己记着。只在这一个窗口里有用 */
-let dragged: { scope: string; keys: readonly string[] } | null = null;
+let dragged: { scope: string; left: () => readonly string[] } | null = null;
 
 const TYPE = "application/x-ui-items";
 /** 停这么久，收起的文件夹自动展开 */
@@ -92,8 +92,8 @@ export function useItemDrag(options: ItemDragOptions) {
   const isCopy = (event: DragEvent) => (options.mac ? event.altKey : event.ctrlKey);
 
   /** 开始拖。label 和一共几项画在光标旁边 */
-  const start = (event: DragEvent, { row, key, label, keys: moving }: DragStart) => {
-    dragged = { scope: options.scope, keys: moving };
+  const start = (event: DragEvent, { row, key, label, keys: moving, left }: DragStart) => {
+    dragged = { scope: options.scope, left };
     event.dataTransfer.effectAllowed = "copyMove";
     event.dataTransfer.setData(TYPE, JSON.stringify(moving));
     showPreview(event.dataTransfer, row, label, moving.length);
@@ -123,7 +123,7 @@ export function useItemDrag(options: ItemDragOptions) {
     const folder = folderOf(event);
     if (folder !== hover.current?.folder) {
       clearTimeout(linger.current);
-      const moving = dragged?.keys ?? [];
+      const moving = dragged?.left() ?? [];
       const allowed = (into: string) =>
         kind === "files" || (!moving.includes(into) && (options.canMove?.(moving, into) ?? true));
       hover.current = folder === undefined ? null : { folder, allowed: allowed(folder) };
@@ -164,12 +164,12 @@ export function useItemDrag(options: ItemDragOptions) {
       onDrop: (event: DragEvent<HTMLElement>) => {
         const kind = kindOf(event);
         const folder = kind && settle(event, kind);
-        const moving = dragged?.keys ?? [];
+        const moving = dragged?.left() ?? [];
         leave();
         if (folder === null) return;
         event.preventDefault();
-        if (kind === "items") options.onMove?.(moving, folder, isCopy(event));
-        else options.onDropFiles?.(Array.from(event.dataTransfer.files), folder);
+        if (kind === "files") options.onDropFiles?.(Array.from(event.dataTransfer.files), folder);
+        else if (moving.length > 0) options.onMove?.(moving, folder, isCopy(event));
       },
     },
   };
@@ -182,6 +182,8 @@ type DragStart = {
   label: string;
   /** 一起拖走的 */
   keys: readonly string[];
+  /** 拖着的时候别处可能删掉几个，还剩哪些 */
+  left: () => readonly string[];
 };
 
 /** 影子要留出来的地方，不留会被裁掉 */
