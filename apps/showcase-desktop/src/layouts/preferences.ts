@@ -1,7 +1,4 @@
-import type { IconComponent } from "@/components/ui/lib";
-import type { Shortcut } from "@/components/ui/shortcut";
-
-// 偏好设置有哪些、怎么搜。不依赖界面，测试直接加载这个文件
+// 偏好设置有哪些、怎么搜。不引用组件，测试直接加载这个文件
 
 type Base = {
   key: string;
@@ -26,7 +23,6 @@ export type SettingSection = { title?: string; settings: readonly Setting[] };
 export type PreferenceCategory = {
   key: string;
   label: string;
-  icon: IconComponent;
   /** 标题后面的小字 */
   note?: string;
   sections: readonly SettingSection[];
@@ -58,12 +54,12 @@ export function searchPreferences(
     .filter(({ settings }) => settings.length > 0);
 }
 
-export type HotkeyUse = { key: string; label: string; shortcut: Shortcut | undefined };
+export type HotkeyUse = { key: string; label: string; shortcut: string | undefined };
 
 /** 这一组键已经给了排在前面的谁。先设的有效，后面的标成冲突 */
 export function takenBefore(uses: readonly HotkeyUse[], key: string): string | undefined {
   const own = uses.find((one) => one.key === key)?.shortcut;
-  if (typeof own !== "string" || !own) return undefined;
+  if (!own) return undefined;
   const first = uses.find(({ shortcut }) => shortcut === own);
   return first && first.key !== key ? first.label : undefined;
 }

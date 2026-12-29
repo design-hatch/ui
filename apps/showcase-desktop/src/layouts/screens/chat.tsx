@@ -2,10 +2,11 @@ import { CONVERSATIONS, CONVERSATIONS_OFFLINE, DRAFTS } from "../../samples/chat
 import type { Screens } from "../names";
 import { ChatWindow } from "./chat-window";
 import { InboxWindow } from "./inbox-window";
-import { NoticeBell, useUnread } from "./notice-bell";
+import { NoticeBell, useNewNotices, useUnread } from "./notice-bell";
 import { useOpening } from "./use-opening";
 
 function Notifications() {
+  useNewNotices();
   const unread = useUnread();
   const opening = useOpening();
   return (
