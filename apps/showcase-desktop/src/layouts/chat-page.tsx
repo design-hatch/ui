@@ -1,5 +1,13 @@
 import { ListFilter, MessageCircle, PanelRight, Search, SquarePen, Video } from "lucide-react";
-import { type ReactNode, useEffect, useReducer, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { confirm } from "@/components/ui/dialog";
@@ -21,7 +29,7 @@ import { ChatComposer } from "./chat-composer";
 import { ChatFind } from "./chat-find";
 import { ChatInfo } from "./chat-info";
 import { ChatList } from "./chat-list";
-import { ChatThread, type ThreadHandle } from "./chat-thread";
+import { ChatThread, type MessageActions, type ThreadHandle } from "./chat-thread";
 import { useCommands } from "./commands";
 import { ContentColumn } from "./content-column";
 import { InspectorPane } from "./inspector-pane";
@@ -31,6 +39,7 @@ import type { Chat } from "./use-chat";
 import { useHere } from "./use-here";
 import { useKept } from "./use-kept";
 import { useRemembered } from "./use-remembered";
+import { useStay } from "./use-stay";
 import { useNarrow } from "./use-window-width";
 
 const FILTERS: readonly { value: ConversationFilter; label: string }[] = [
@@ -78,8 +87,24 @@ export function ChatPage({
 }: ChatPageProps) {
   const { conversations, conversation, now } = chat;
   const [filter, setFilter] = useKept<ConversationFilter>("filter", "all");
-  const shown = filterConversations(conversations, filter, query);
+  const stay = useStay();
+  const shown = useMemo(
+    () => filterConversations(conversations, filter, query, stay.ids),
+    [conversations, filter, query, stay.ids],
+  );
+  const changeFilter = (next: ConversationFilter) => {
+    stay.clear();
+    setFilter(next);
+  };
   const one = useOneAtATime();
+  useEffect(() => {
+    chat.watch(one.detailShown);
+    return () => chat.watch(false);
+  }, [one.detailShown]);
+  const select = (id: string) => {
+    stay.add(id);
+    chat.select(id);
+  };
   const input = useRef<HTMLTextAreaElement>(null);
   const thread = useRef<ThreadHandle>(null);
   const page = useRef<HTMLDivElement>(null);
@@ -88,6 +113,10 @@ export function ChatPage({
 
   // 打开时、点了一个会话以后，光标在输入框里。换会话时输入框是新的，等画好再过去
   const wanted = useRef(true);
+  useEffect(() => {
+    // 打开时没有选中会话，也就没有输入框：不等了，免得方向键换会话时把光标抢走
+    if (!input.current) wanted.current = false;
+  }, []);
   const [, redraw] = useReducer((times: number) => times + 1, 0);
   useEffect(() => {
     const { current: field } = input;
@@ -110,7 +139,7 @@ export function ChatPage({
       run: () => {
         const next = shown[index];
         if (!next) return;
-        chat.select(next.id);
+        select(next.id);
         write();
       },
     })),
@@ -143,7 +172,7 @@ export function ChatPage({
     });
 
   const removeMessage = (id: string, message: ChatMessage) => {
-    const back = message.mine && !message.state;
+    const back = message.mine && message.state !== "failed";
     void confirm({
       danger: true,
       title: back ? "撤回这条消息？" : "删除这条消息？",
@@ -155,7 +184,7 @@ export function ChatPage({
       primary: {
         label: back ? "撤回" : "删除",
         onClick: async () => {
-          const reason = await chat.removeMessage(id, message);
+          const reason = await chat.removeMessage(id, message.id);
           if (reason && !here.current) toast.error(`没有${back ? "撤回" : "删除"}消息：${reason}`);
           return reason;
         },
@@ -179,6 +208,31 @@ export function ChatPage({
     }
   };
 
+  const run: MessageActions = {
+    onReply: ({ id }) => {
+      if (conversation) chat.setDraft(conversation.id, { replyTo: id });
+      write();
+    },
+    onCopy: (message) => void copy(message),
+    onForward,
+    onRetry: ({ id }) => conversation && chat.retry(conversation.id, id),
+    onRemove: (message) => conversation && removeMessage(conversation.id, message),
+    onOpen,
+  };
+  // 每次都给同一个：打一个字这一页就重画一次，聊天记录不用跟着
+  const latest = useRef(run);
+  useLayoutEffect(() => {
+    latest.current = run;
+  });
+  const [actions] = useState<MessageActions>(() => ({
+    onReply: (message) => latest.current.onReply(message),
+    onCopy: (message) => latest.current.onCopy(message),
+    onForward: (message) => latest.current.onForward(message),
+    onRetry: (message) => latest.current.onRetry(message),
+    onRemove: (message) => latest.current.onRemove(message),
+    onOpen: (message) => latest.current.onOpen(message),
+  }));
+
   const nothing: ReactNode =
     query.trim() || filter !== "all" ? (
       <EmptyState
@@ -191,7 +245,7 @@ export function ChatPage({
             variant="ghost"
             size="sm"
             onClick={() => {
-              setFilter("all");
+              changeFilter("all");
               onClearQuery?.();
             }}
           >
@@ -255,15 +309,7 @@ export function ChatPage({
             messages={conversation.messages}
             now={now}
             typing={typing?.conversation === conversation.id ? typing.who : undefined}
-            onReply={({ id }) => {
-              chat.setDraft(conversation.id, { replyTo: id });
-              write();
-            }}
-            onCopy={(message) => void copy(message)}
-            onForward={onForward}
-            onRetry={({ id }) => chat.retry(conversation.id, id)}
-            onRemove={(message) => removeMessage(conversation.id, message)}
-            onOpen={onOpen}
+            actions={actions}
           />
           <ChatComposer key={`write-${conversation.id}`} chat={chat} input={input} />
           <ChatFind
@@ -309,7 +355,7 @@ export function ChatPage({
                 />
               }
             >
-              <MenuChoices options={FILTERS} value={filter} onValueChange={setFilter} />
+              <MenuChoices options={FILTERS} value={filter} onValueChange={changeFilter} />
             </DropdownMenu>
             <DropdownMenu width="sm" trigger={<IconButton icon={SquarePen} label="发起对话" />}>
               {contacts.map((name) => (
@@ -317,7 +363,7 @@ export function ChatPage({
                   key={name}
                   onSelect={() => {
                     chat.start(name);
-                    setFilter("all");
+                    changeFilter("all");
                     onClearQuery?.();
                     write();
                   }}
@@ -333,7 +379,16 @@ export function ChatPage({
             chat={chat}
             shown={shown}
             empty={nothing}
-            onPick={write}
+            onSelect={select}
+            onPick={(id) => {
+              stay.add(id);
+              chat.read(id);
+              write();
+            }}
+            onUnreadChange={(id, unread) => {
+              stay.add(id);
+              chat.setUnread(id, unread);
+            }}
             onRemove={removeConversation}
           />
         }

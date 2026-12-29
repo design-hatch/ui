@@ -6,18 +6,15 @@ import {
   takenBefore,
 } from "../apps/showcase-desktop/src/layouts/preferences.ts";
 
-const icon = () => null;
 const CATEGORIES: PreferenceCategory[] = [
   {
     key: "notify",
     label: "通知",
-    icon,
     sections: [{ settings: [{ key: "quiet", type: "switch", title: "免打扰" }] }],
   },
   {
     key: "account",
     label: "账号",
-    icon,
     sections: [
       {
         title: "提醒",

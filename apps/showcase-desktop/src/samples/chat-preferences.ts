@@ -7,6 +7,7 @@ import {
   SlidersHorizontal,
   User,
 } from "lucide-react";
+import type { IconComponent } from "@/components/ui/lib";
 import type { PreferenceCategory, PreferenceValues } from "../layouts/preferences";
 import { ME } from "./people";
 
@@ -17,7 +18,7 @@ const options = (...list: readonly (readonly [value: string, label: string])[]) 
  * 常规、快捷键、通知和邮件通知照设计稿，其余几类设计稿没画，放几项常见的。
  * “通知”两个字别再写进别的说明里：搜索设置那一屏正好 4 项
  */
-export const PREFERENCES: readonly PreferenceCategory[] = [
+export const PREFERENCES: readonly (PreferenceCategory & { icon: IconComponent })[] = [
   {
     key: "general",
     label: "常规",

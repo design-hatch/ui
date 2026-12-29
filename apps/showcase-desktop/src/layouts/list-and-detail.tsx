@@ -15,6 +15,8 @@ export function useOneAtATime() {
   return {
     narrow,
     view,
+    /** 详情正看得见 */
+    detailShown: !narrow || view === "detail",
     showDetail: () => setView("detail"),
     /** 详情工具栏最前面的返回，放得下两栏时没有 */
     onBack: narrow ? () => setView("list") : undefined,

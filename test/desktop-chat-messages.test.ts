@@ -4,7 +4,9 @@ import {
   type ChatMessage,
   chatBlocks,
   type Conversation,
+  countAfter,
   filterConversations,
+  lastKept,
   previewText,
   sentText,
   sortConversations,
@@ -85,6 +87,8 @@ test("会话按最近的排，刚发起的在最前；筛选和搜索一起算",
   const names = (some: readonly Conversation[]) => some.map(({ name }) => name);
   assert.deepEqual(names(sortConversations(list)), ["空", "新", "群", "旧"]);
   assert.deepEqual(names(filterConversations(list, "unread")), ["新"]);
+  const stay = new Set(list.filter(({ name }) => name === "群").map(({ id }) => id));
+  assert.deepEqual(names(filterConversations(list, "unread", "", stay)), ["新", "群"]);
   assert.deepEqual(names(filterConversations(list, "group")), ["群"]);
   assert.deepEqual(names(filterConversations(list, "person", " b ")), ["新"]);
   assert.deepEqual(names(filterConversations(list, "all", "李四")), ["群"]);
@@ -114,6 +118,18 @@ test("邮件：新的在前，几个词都要有，能只看未读、有附件�
   const ids = (some: readonly Mail[]) => some.map(({ id }) => id);
   assert.deepEqual(ids(filterMails(mails, "all")), ["二", "一"]);
   assert.deepEqual(ids(filterMails(mails, "unread")), ["一"]);
+  assert.deepEqual(ids(filterMails(mails, "unread", "", new Set(["二"]))), ["二", "一"]);
   assert.deepEqual(ids(filterMails(mails, "files", "街角 plan")), ["二"]);
   assert.deepEqual(ids(filterMails(mails, "all", "街角 没有的")), []);
+});
+
+test("看到的那一条被删了，退到前面还在的，不把全部消息都算成新的", () => {
+  const [a, b, c, d] = ["a", "b", "c", "d"].map((id) => say(id, "李四", "14:20"));
+  assert.ok(a && b && c && d);
+  assert.equal(countAfter([a, b, c], "b"), 1);
+  assert.equal(countAfter([a, b, c], "没有的"), 0);
+  assert.equal(countAfter([a, b, c], undefined), 0);
+  assert.equal(lastKept([a, b, c], [a, b, c, d], "c"), "c");
+  assert.equal(lastKept([a, b, c, d], [a, d], "c"), "a");
+  assert.equal(lastKept([a, b], [b], "a"), undefined);
 });
