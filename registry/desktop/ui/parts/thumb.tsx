@@ -4,7 +4,7 @@ import { useState } from "react";
 import { cx, type IconComponent } from "@/components/ui/lib";
 
 export type ThumbProps = {
-  /** 图片的地址。传 null 时只有渐变的占位 */
+  /** 图片的地址。没有时传 null，只有渐变的占位；空的字符串也算没有 */
   src: string | null;
   /** 没加载出来时换成它 */
   icon: IconComponent;
@@ -13,7 +13,8 @@ export type ThumbProps = {
 };
 
 /** 缩略图：先是渐变的占位，滚到附近才加载，加载不出来换成图标。旁边写着名称，读屏跳过它 */
-export function Thumb({ src, icon: Icon, iconSize = 24, className }: ThumbProps) {
+export function Thumb({ src: given, icon: Icon, iconSize = 24, className }: ThumbProps) {
+  const src = given || null;
   /** 没加载出来的是哪一张：换了图片要重新试 */
   const [broken, setBroken] = useState<string | null>(null);
   return (

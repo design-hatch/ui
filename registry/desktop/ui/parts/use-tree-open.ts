@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   findTreeNode,
   flattenNodes,
@@ -48,19 +48,27 @@ export function useTreeOpen(
   /** 正在读的，和读的时候用的那个 Promise：外面换了数据又重新读时，旧的结果不算 */
   const running = useRef(new Map<string, Promise<unknown>>());
 
+  // 数据晚到：第一次有内容时再展开到已选的那一项
+  const [filled, setFilled] = useState(nodes.length > 0);
+  if (!filled && nodes.length > 0) {
+    setFilled(true);
+    if (!defaultExpanded) setOwn(new Set(parentsOf(nodes, selected)));
+  }
+
   const change = (next: ReadonlySet<string>) => {
+    // 几个一起读失败时，后一个要接着前一个的结果改，等不到重画
+    latest.current.expanded = next;
     setOwn(next);
     onExpandedChange?.(next);
   };
   const latest = useRef({ expanded, change });
-  useEffect(() => {
+  useLayoutEffect(() => {
     latest.current = { expanded, change };
   });
 
   const toggle = (key: string, open: boolean) => {
     const { expanded: now, change: set } = latest.current;
     if (now.has(key) === open) return;
-    if (failed.has(key)) setFailed(without(failed, key));
     set(open ? new Set(now).add(key) : without(now, key));
   };
 
@@ -73,6 +81,15 @@ export function useTreeOpen(
         running.current.delete(key);
         setLoading((last) => without(last, key));
       }
+    // 下级从别处到了、这一项没有了，都不再算没读到
+    if (failed.size > 0)
+      setFailed((last) => {
+        const left = [...last].filter((key) => {
+          const found = findTreeNode(nodes, key);
+          return found && !found.node.children;
+        });
+        return left.length < last.size ? new Set(left) : last;
+      });
     if (!onLoad) return;
     for (const { node } of waiting) {
       const { key } = node;
@@ -81,6 +98,7 @@ export function useTreeOpen(
       const load = Promise.resolve(key).then(onLoad);
       running.current.set(key, load);
       setLoading((last) => new Set(last).add(key));
+      setFailed((last) => (last.has(key) ? without(last, key) : last));
       const fail = () => {
         if (running.current.get(key) !== load) return;
         running.current.delete(key);

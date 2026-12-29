@@ -143,10 +143,18 @@ const toFile = ({ key, name, folder, disabled }: FileEntry) => ({
 export function FileGrid(props: FileGridProps) {
   return (
     <FilesGrid<FileEntry> {...props} role="listbox" shape={FILE_SHAPE} toItem={toFile}>
-      {({ key, disabled, ...content }, { props: place, picked, dropping, faded, rename }) => (
+      {(
+        // 只取用得到的，页面数据里别的字段不能铺到元素上
+        { key, name, detail, folder, src, icon, disabled },
+        { props: place, picked, dropping, faded, rename },
+      ) => (
         <FileItem
           key={key}
-          {...content}
+          name={name}
+          detail={detail}
+          folder={folder}
+          src={src}
+          icon={icon}
           {...place}
           disabled={disabled}
           selected={picked}

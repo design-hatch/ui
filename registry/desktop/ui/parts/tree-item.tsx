@@ -56,7 +56,8 @@ export function TreeItem({
   return (
     <div
       {...rest}
-      style={{ paddingLeft: 4 + level * INDENT, ...style }}
+      // 层级很深时最多缩进一半，名称才有地方写
+      style={{ paddingLeft: `min(${4 + level * INDENT}px, 50%)`, ...style }}
       className={cx(
         "group/tree relative flex min-h-7 min-w-0 items-center gap-1 rounded-ui-md pr-2 text-ui-sm select-none",
         focusEdge,
