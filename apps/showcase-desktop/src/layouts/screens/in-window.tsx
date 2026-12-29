@@ -14,12 +14,14 @@ import { toast, Toaster } from "@/components/ui/toast";
 import { NAVIGATION } from "../../samples/navigation";
 import { ME } from "../../samples/people";
 import { useFullScreen, useOuterMenu, useWindowActive } from "../../stage/frame";
+import type { AppPaletteProps } from "../app-palette";
 import { AppWindow, type AppWindowProps } from "../app-window";
 import type { Actions } from "../commands";
 import type { ScreenName } from "../names";
 import { useSystemMenu } from "../use-system-menu";
 import { useBackForward } from "./use-back-forward";
 import { useGo } from "./use-go";
+import { WindowPalette } from "./window-palette";
 
 /** 侧边栏每一项打开哪一屏。没写的还没做 */
 const SCREENS: Readonly<Record<string, ScreenName>> = {
@@ -56,6 +58,8 @@ const SHELL: Actions = {
 export type InWindowProps = Partial<Omit<AppWindowProps, "children">> & {
   /** 轻提示离窗口底边多远。状态栏自己会让开，下面有悬浮工具条、消息输入栏时才写 */
   toastBottom?: number;
+  /** 命令面板一开始就打开着，写着什么字 */
+  palette?: Pick<AppPaletteProps, "defaultOpen" | "defaultQuery">;
   children: ReactNode;
 };
 
@@ -65,6 +69,7 @@ export function InWindow({
   current = "inbox",
   actions,
   toastBottom,
+  palette,
   children,
   ...rest
 }: InWindowProps) {
@@ -105,6 +110,7 @@ export function InWindow({
       {...rest}
     >
       {children}
+      <WindowPalette {...palette} />
       <Hosts toastBottom={toastBottom} />
     </AppWindow>
   );
