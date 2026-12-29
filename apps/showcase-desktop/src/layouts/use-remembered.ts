@@ -34,13 +34,3 @@ export function useRemembered<T>(
     },
   ];
 }
-
-/** 全部忘掉，回到设计稿画的样子 */
-export function forgetRemembered() {
-  try {
-    for (const key of Object.keys(localStorage))
-      if (key.startsWith(PREFIX)) localStorage.removeItem(key);
-  } catch {
-    // 不让存，本来就没有记
-  }
-}

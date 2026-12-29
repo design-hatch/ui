@@ -31,8 +31,5 @@ export const SCREEN_NAMES = Object.entries(LAYOUTS).flatMap(([layout, states]) =
 export const isScreenName = (name: string): name is ScreenName =>
   (SCREEN_NAMES as readonly string[]).includes(name);
 
-/** 一屏的地址，给侧边栏、面包屑这类链接用 */
-export const layoutHref = (name: ScreenName) => `/layout/${name}`;
-
 /** screens/ 里每个登记文件的默认导出：键是屏名，值是组件 */
 export type Screens = Partial<Record<ScreenName, ComponentType>>;
