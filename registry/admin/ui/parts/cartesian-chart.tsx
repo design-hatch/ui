@@ -265,7 +265,7 @@ function Grid({ chart: { ticks, tickTexts, xTexts, margin } }: { chart: Cartesia
               y={top}
               textAnchor="end"
               dominantBaseline="central"
-              className="fill-ui-text-tertiary font-ui-number text-ui-xs"
+              className="fill-ui-text-tertiary font-ui-number text-ui-xs forced-colors:fill-[CanvasText]"
             >
               {tickTexts[index]}
             </text>
@@ -283,7 +283,7 @@ function Grid({ chart: { ticks, tickTexts, xTexts, margin } }: { chart: Cartesia
             y={area.y + area.height + 15}
             textAnchor="middle"
             dominantBaseline="central"
-            className="fill-ui-text-tertiary text-ui-xs"
+            className="fill-ui-text-tertiary text-ui-xs forced-colors:fill-[CanvasText]"
           >
             {text}
           </text>

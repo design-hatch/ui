@@ -8,7 +8,7 @@
 - 浮层出现和离开的动效用 `transitions.ts` 里的几种，不另写时长和缓动。移动和放大写在 `motion-safe:` 里，打开“减弱动态效果”时只剩淡入淡出。
 - 悬停和按下用 `lib.ts` 的 `layer`、`layerHover` 叠一层；键盘焦点用 `focusOuter`、`focusInner`。
 - Windows 的高对比度会去掉所有影子（`inset-ring` 也算），底色也都变成一样的。靠影子或底色才看得出边界、选中和停在哪一项的，补一条 `forced-colors:border` 或 `forced-colors:outline`；能聚焦的写成 `forced-colors:not-focus-visible:outline`，不盖住焦点框；同一处写了 `outline-none` 的，再补 `forced-colors:outline-solid`，不然画不出来。
-- 用底色画的线和点，高对比度下写 `forced-colors:bg-[CanvasText]`，选中的写 `forced-colors:bg-[Highlight]`；颜色本身就是内容的（图例、色块）写 `forced-colors:forced-color-adjust-none`；只靠红色才知道是哪一个不对的（标签、代码里的一行），画一条波浪线。
+- 用底色画的线和点，高对比度下写 `forced-colors:bg-[CanvasText]`，选中的写 `forced-colors:bg-[Highlight]`；图表里用 `fill-` 画的字写 `forced-colors:fill-[CanvasText]`；颜色本身就是内容的（图例、色块）写 `forced-colors:forced-color-adjust-none`；只靠红色才知道是哪一个不对的（标签、代码里的一行），画一条波浪线。
 
 ## 链接和能点的整块
 
