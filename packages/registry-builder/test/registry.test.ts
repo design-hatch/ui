@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { basename, resolve } from "node:path";
+import { resolve } from "node:path";
 import { test } from "node:test";
 import design from "@ui/tokens/tokens.json" with { type: "json" };
 import {
+  demoMismatches,
   hardcodedColors,
   importedParts,
-  missingDemos,
   missingDependencies,
   motionMismatches,
   unknownThemeNames,
@@ -47,13 +47,11 @@ for (const registry of registries) {
     );
   });
 
-  test(`${name}：对外的组件在展示应用里都有示例`, () => {
-    // 每个端的展示应用在 apps/showcase-<端>/，示例和组件同名
-    const dir = `apps/showcase-${name}/src/demos`;
-    const path = resolve(root, dir);
-    const demos = existsSync(path) ? readdirSync(path).map((file) => basename(file, ".tsx")) : [];
-    const missing = missingDemos(config, demos);
-    assert.deepEqual(missing, [], `${dir} 里缺这些组件的示例：${missing.join("、")}`);
+  test(`${name}：展示应用的示例和对外的组件一一对应，分类也一样`, () => {
+    const dir = resolve(root, `apps/showcase-${name}/src/demos`);
+    const files = existsSync(dir) ? readdirSync(dir, { recursive: true, encoding: "utf8" }) : [];
+    const demos = files.filter((file) => file.endsWith(".tsx"));
+    assert.deepEqual(demoMismatches(config, demos), []);
   });
 
   test(`${name}：展示应用不引用组件的内部部件`, () => {

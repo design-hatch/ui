@@ -25,11 +25,16 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
   - `parts/` 放只给组件内部用的，可以随时改。页面不能引用，`pnpm check` 会查；页面也要用时，先挪到 `common/`。
 - 引用时不写分类：对外的组件和 `common/` 里的写 `@/components/ui/button`，只有内部部件写 `@/components/ui/parts/wheel`，装进项目以后也在这两个位置。这样以后调整分类，装过的项目不用改。
 - `registry.ts` 是这个端的清单配置，登记允许的依赖和对外的组件。组件按分类目录分组登记，和目录里的文件对不上时 `pnpm build` 会报错；`common/` 和 `parts/` 里的不登记。
-- 新增一个组件：文件放进分类目录，在 `registry.ts` 的同一组里登记，再写一个同名的示例。新增一个分类目录，还要在 `registry/<端>/tsconfig.json` 和展示应用的 `tsconfig.json` 的 `paths` 里各加一行。
+- 新增一个组件：文件放进分类目录，在 `registry.ts` 的同一组里登记，再到展示应用的 `src/demos/` 里同一个分类目录写一个同名的示例。新增一个分类目录，还要在 `registry/<端>/tsconfig.json` 和展示应用的 `tsconfig.json` 的 `paths` 里各加一行。
 
 ## 展示应用
 
-三个端的分法相同：`src/demos/` 放组件示例，`src/layouts/` 放整页布局。各自还有什么见[移动端](mobile/showcase.md)、[管理后台](admin/showcase.md)、[网站](web/showcase.md)的展示应用。
+三个端的分法相同，各自还有什么见[移动端](mobile/showcase.md)、[管理后台](admin/showcase.md)、[网站](web/showcase.md)的展示应用：
+
+- `src/demos/` 放组件示例。分类目录和文件名跟 `registry/<端>/ui/` 里的一样，例如 `demos/basic/button.tsx`，每个文件只导出一个组件。对外的组件都要有示例，组件换分类、改名或删掉时示例跟着改，缺了、放错了、多出来的 `pnpm check` 会报。
+- 应用里的分类和组件按 `registry.ts` 登记的顺序排，新增示例时不用改别的文件。
+- 几个示例共用的部件放在 `src/` 里，不放进 `demos/`。
+- `src/layouts/` 放整页布局。
 
 ## 新增一个端
 

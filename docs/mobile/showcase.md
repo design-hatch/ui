@@ -2,7 +2,7 @@
 
 代码在 `apps/showcase-mobile/src/`，有三个入口：
 
-- “组件”逐个看各种样子。示例在 `demos/`，文件和组件同名，只导出一个组件；对外的组件都要有示例，`pnpm check` 会查；目录按 `registry.ts` 的分类和登记的顺序排，新增时不用改别的文件。
+- “组件”逐个看各种样子。示例在 `demos/`，怎么放见[目录](../structure.md#展示应用)。
 - “页面”照 workspace 的 `mobile-layouts.pen` 拼成整屏，写在 `layouts/`。
 - “应用”把页面连成一个能走通的示例应用，打开前可以换品牌色，选从哪开始和网络情形，入口在 `sample-entry.tsx`。
 
