@@ -10,12 +10,15 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, useCallback, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { ContextMenu } from "@/components/ui/context-menu";
 import { confirm } from "@/components/ui/dialog";
+import { DropCover } from "@/components/ui/drop-zone";
 import { EmptyState } from "@/components/ui/empty-state";
-import { tabStopIn } from "@/components/ui/focus-return";
+import { tabStopIn, useFocusKeep } from "@/components/ui/focus-return";
+import type { IconComponent } from "@/components/ui/lib";
+import { Loading } from "@/components/ui/loading";
 import { StatusBar, StatusBarItem } from "@/components/ui/status-bar";
 import { toast } from "@/components/ui/toast";
 import { SelectionToolbar, Toolbar } from "@/components/ui/toolbar";
@@ -23,51 +26,102 @@ import { attempt } from "./attempt";
 import { type Actions, CommandItems, useCommand, useCommands } from "./commands";
 import { ContentColumn } from "./content-column";
 import { type DocumentItem, hasFilter, NO_FILTER } from "./documents";
+import { InboxGrid } from "./inbox-grid";
 import { DocumentMenu, FilterMenu, SortMenu } from "./inbox-menus";
 import { InboxTable } from "./inbox-table";
+import { LoadError, type LoadErrorProps } from "./load-error";
 import { useHere } from "./use-here";
-import { type InboxChanges, useInbox } from "./use-inbox";
+import { type InboxChanges, type InboxFilter, useInbox } from "./use-inbox";
+import { useRemembered } from "./use-remembered";
+
+/** 状态栏右边那一项 */
+export type InboxSync = {
+  icon: IconComponent;
+  label: string;
+  /** 停上去时的说明 */
+  title?: string;
+  /** 能点的，例如“1 项有冲突” */
+  onSelect?: () => void;
+};
+const SYNCED: InboxSync = { icon: CloudCheck, label: "已同步" };
 
 export type InboxProps = InboxChanges & {
   documents: readonly DocumentItem[];
+  /** 收件箱，或者一个项目的名称 */
+  title?: string;
   /** 打开时选中哪几份，写它们的 id */
   selected?: readonly string[];
+  /** 打开时已经勾了哪些筛选 */
+  filter?: InboxFilter;
   /** 搜索框里写的。写了字以后标题是“搜索结果” */
   query?: string;
   onClearQuery?: () => void;
   now: string;
   /** 首次加载，画骨架。标题行和侧边栏这时照样能点 */
   loading?: boolean;
+  /** 没有加载出来，换成说明和“重试” */
+  failed?: LoadErrorProps;
+  /** 没有连接到网络：没下载的几份置灰，别的照样能改 */
+  offline?: boolean;
+  sync?: InboxSync;
   /** 标题行下面的横幅 */
   banner?: ReactNode;
   onOpen: (item: DocumentItem) => void;
+  /** 从系统里拖文件进来。加好了 documents 里就有了，没成功时返回原因。不传就不收 */
+  onUpload?: (files: readonly File[]) => Promise<string | undefined>;
   /** 还没做的几样：分享、移动、导出、显示简介 */
   onMore: () => void;
 };
 
+type View = "list" | "grid";
+const isView = (value: unknown): value is View => value === "list" || value === "grid";
+const NOTHING: readonly DocumentItem[] = [];
+
 const nameOf = (list: readonly DocumentItem[]) =>
   list.length === 1 ? `“${list[0]?.name}”` : ` ${list.length} 个文件`;
 
-/** 收件箱：表格、筛选、排序和批量操作。选中 2 份起，标题行换成批量操作 */
+/** 收件箱：列表和宫格、筛选、排序和批量操作。选中 2 份起，标题行换成批量操作 */
 export function Inbox({
   documents,
+  title: name = "收件箱",
   selected,
+  filter: firstFilter,
   query = "",
   onClearQuery,
   now,
   loading = false,
+  failed,
+  offline = false,
+  sync = SYNCED,
   banner,
   onOpen,
   onRename,
   onAdd,
   onRemove,
+  onUpload,
   onMore,
 }: InboxProps) {
-  const inbox = useInbox({ documents, selected, query, now, onRename, onAdd });
+  const ready = !loading && !failed;
+  const isLocked = useCallback((item: DocumentItem) => offline && !!item.cloudOnly, [offline]);
+  const inbox = useInbox({
+    documents: ready ? documents : NOTHING,
+    selected,
+    query,
+    filter: firstFilter,
+    isLocked,
+    now,
+    onRename,
+    onAdd,
+  });
   const { rows, chosen, filter, setFilter, sort, setSort, setSelected } = inbox;
   const create = useCommand("new");
   const filtering = hasFilter({ ...filter, query: "" });
+  const [view, setView] = useRemembered<View>("inbox-view", "list", isView);
   const box = useRef<HTMLDivElement>(null);
+  /** 焦点停到现在能停的那一行，一行都没有时停在整块上 */
+  const landing = () => tabStopIn(box.current) ?? box.current;
+  // “清空筛选”“重试”点完就没了，换上来的是列表
+  const keep = useFocusKeep(box, landing);
   const here = useHere();
 
   const remove = (list: readonly DocumentItem[]) =>
@@ -86,7 +140,7 @@ export function Inbox({
         },
       },
       // 选中的几行没了，工具栏也换回来了：停到接上来的那一行
-      focusAfterClose: () => tabStopIn(box.current),
+      focusAfterClose: landing,
     });
 
   /** 能对这几份做什么。菜单栏、右键菜单和行尾的“更多”都从这里来 */
@@ -102,13 +156,25 @@ export function Inbox({
       delete: () => remove(list),
     };
   };
-  useCommands({ ...actionsOf(chosen), "select-all": inbox.selectAll });
+  useCommands({
+    ...actionsOf(chosen),
+    "select-all": { run: inbox.selectAll, disabled: rows.length === 0 },
+  });
 
   const menu = (list: readonly DocumentItem[]) => (
-    <DocumentMenu actions={actionsOf(list)} onShare={onMore} />
+    <DocumentMenu actions={actionsOf(list)} offline={offline} onShare={onMore} />
   );
 
-  const title = query ? "搜索结果" : "收件箱";
+  const upload = async (files: readonly File[]) => {
+    if (!onUpload) return;
+    const what = files.length === 1 ? `“${files[0]?.name}”` : ` ${files.length} 个文件`;
+    const progress = toast.loading(`正在添加${what}`);
+    const reason = await attempt(() => onUpload(files));
+    if (reason) progress.error(`没有添加${what}：${reason}`);
+    else progress.success(`已添加${what}`);
+  };
+
+  const title = query ? "搜索结果" : name;
   const toolbar =
     chosen.length > 1 ? (
       <SelectionToolbar
@@ -135,7 +201,7 @@ export function Inbox({
     ) : (
       <Toolbar
         title={title}
-        count={loading ? undefined : rows.length}
+        count={ready ? rows.length : undefined}
         tools={[
           {
             key: "filter",
@@ -150,8 +216,20 @@ export function Inbox({
             label: "排序",
             menu: <SortMenu sort={sort} onSortChange={setSort} />,
           },
-          { key: "list", icon: List, label: "列表", selected: true },
-          { key: "grid", icon: LayoutGrid, label: "宫格", selected: false, onSelect: onMore },
+          {
+            key: "list",
+            icon: List,
+            label: "列表",
+            selected: view === "list",
+            onSelect: () => setView("list"),
+          },
+          {
+            key: "grid",
+            icon: LayoutGrid,
+            label: "宫格",
+            selected: view === "grid",
+            onSelect: () => setView("grid"),
+          },
         ]}
         action={
           <Button size="lg" icon={Plus} {...create}>
@@ -161,21 +239,78 @@ export function Inbox({
       />
     );
 
+  /** 一份都没有时，整块换成说明 */
+  const blank = failed ? (
+    <LoadError {...failed} />
+  ) : loading || rows.length > 0 ? null : filtering ? (
+    // 写了 key：不然点完“清空筛选”，焦点和第二下点击会落在换上来的“清空搜索”上
+    <EmptyState
+      key="filter"
+      type="no-result"
+      announce
+      title={query ? `没有找到“${query}”` : undefined}
+      action={
+        <Button variant="secondary" onClick={() => setFilter(NO_FILTER)}>
+          清空筛选
+        </Button>
+      }
+      className="my-auto shrink-0"
+    />
+  ) : query ? (
+    <EmptyState
+      key="query"
+      type="no-result"
+      announce
+      title={`没有找到“${query}”`}
+      description="换个关键词试试。"
+      action={
+        <Button variant="secondary" onClick={onClearQuery}>
+          清空搜索
+        </Button>
+      }
+      className="my-auto shrink-0"
+    />
+  ) : (
+    <EmptyState
+      key="empty"
+      action={
+        <Button icon={Plus} {...create}>
+          新建文档
+        </Button>
+      }
+      className="my-auto shrink-0"
+    />
+  );
+
+  const lockedReason = (item: DocumentItem) => isLocked(item) && "还没有下载，联网后才能打开";
+  const shared = { inbox, label: title, lockedReason, onOpen, onRemove: remove };
+  const content =
+    view === "list" ? (
+      <InboxTable {...shared} now={now} loading={loading} menu={menu} />
+    ) : loading ? (
+      <Loading type="panel" />
+    ) : (
+      <InboxGrid {...shared} />
+    );
+
   return (
     <ContentColumn
       toolbar={toolbar}
       banner={banner}
       status={
-        <StatusBar
-          end={
-            <StatusBarItem icon={CloudCheck} live>
-              已同步
-            </StatusBarItem>
-          }
-        >
-          {!loading && <StatusBarItem>{rows.length} 项</StatusBarItem>}
-          {chosen.length > 0 && <StatusBarItem>已选 {chosen.length} 项</StatusBarItem>}
-        </StatusBar>
+        ready &&
+        !blank && (
+          <StatusBar
+            end={
+              <StatusBarItem icon={sync.icon} title={sync.title} onClick={sync.onSelect} live>
+                {sync.label}
+              </StatusBarItem>
+            }
+          >
+            <StatusBarItem>{rows.length} 项</StatusBarItem>
+            {chosen.length > 0 && <StatusBarItem>已选 {chosen.length} 项</StatusBarItem>}
+          </StatusBar>
+        )
       }
     >
       <ContextMenu
@@ -187,35 +322,30 @@ export function Inbox({
           )
         }
       >
-        <div ref={box} className="flex min-h-0 flex-1 flex-col">
-          <InboxTable
-            inbox={inbox}
-            now={now}
-            loading={loading}
-            onOpen={onOpen}
-            onRemove={remove}
-            menu={menu}
-            empty={
-              query || filtering ? (
-                <EmptyState
-                  type="no-result"
-                  announce
-                  action={
-                    <Button
-                      variant="secondary"
-                      onClick={() => {
-                        setFilter(NO_FILTER);
-                        onClearQuery?.();
-                      }}
-                    >
-                      清空条件
-                    </Button>
-                  }
-                />
-              ) : (
-                <EmptyState />
-              )
-            }
+        <div
+          ref={box}
+          tabIndex={-1}
+          {...keep}
+          className="relative flex min-h-0 flex-1 flex-col outline-none"
+        >
+          {blank ? (
+            <div
+              // 和点列表的空白处一样，取消选中
+              onMouseDown={({ target, button }) => {
+                if (button === 0 && !(target as Element).closest("button")) setSelected(new Set());
+              }}
+              className="flex min-h-0 flex-1 flex-col overflow-y-auto p-6"
+            >
+              {blank}
+            </div>
+          ) : (
+            content
+          )}
+          <DropCover
+            folder={name}
+            disabled={!onUpload || !ready}
+            onSelect={(files) => void upload(files)}
+            onReject={(_, { title: what, reason }) => toast.error(`${what}：${reason}`)}
           />
         </div>
       </ContextMenu>

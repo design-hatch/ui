@@ -23,15 +23,24 @@ export type InboxChanges = {
   onRemove: Change<[list: readonly DocumentItem[]]>;
 };
 
+/** 筛选菜单里勾的，搜索不算 */
+export type InboxFilter = Omit<DocumentFilter, "query">;
+
 type Options = Pick<InboxChanges, "onRename" | "onAdd"> & {
   documents: readonly DocumentItem[];
   /** 打开时选中哪几份，写它们的 id */
   selected?: readonly string[];
   /** 搜索框里写的 */
   query?: string;
+  /** 打开时已经勾了哪些筛选 */
+  filter?: InboxFilter;
+  /** 现在不能选、不能打开的，例如离线时没下载的 */
+  isLocked?: (item: DocumentItem) => boolean;
   /** 现在的时间，副本的修改时间用它 */
   now: string;
 };
+
+const never = () => false;
 
 /** 服务器收下以后 documents 里也有了，不能出现两份 */
 const withCopies = (all: readonly DocumentItem[], copies: readonly DocumentItem[]) => [
@@ -44,6 +53,8 @@ export function useInbox({
   documents,
   selected: first = [],
   query = "",
+  filter: firstFilter = NO_FILTER,
+  isLocked = never,
   now,
   onRename,
   onAdd,
@@ -51,7 +62,7 @@ export function useInbox({
   /** 副本不等服务器，先显示出来 */
   const [items, addCopies] = useOptimistic(documents, withCopies);
   const [sort, setSort] = useKept<DocumentSort>("sort", { key: "modified", direction: "desc" });
-  const [filter, setFilter] = useKept<Omit<DocumentFilter, "query">>("filter", NO_FILTER);
+  const [filter, setFilter] = useKept<InboxFilter>("filter", firstFilter);
   const [selected, setSelected] = useKept<ReadonlySet<string>>("selected", () => new Set(first));
   /** 正在改哪一份的名称 */
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -60,8 +71,11 @@ export function useInbox({
     () => sortDocuments(filterDocuments(items, { ...filter, query }), sort),
     [items, filter, query, sort],
   );
-  /** 选中的里面看得见的。操作只对它们生效，免得删到搜索去掉的 */
-  const chosen = useMemo(() => rows.filter(({ id }) => selected.has(id)), [rows, selected]);
+  /** 选中的里面看得见、能动的。操作只对它们生效，免得删到搜索去掉的 */
+  const chosen = useMemo(
+    () => rows.filter((item) => selected.has(item.id) && !isLocked(item)),
+    [rows, selected, isLocked],
+  );
   const owners = useMemo(() => [...new Set(items.map(({ owner }) => owner))], [items]);
 
   return {
@@ -76,7 +90,8 @@ export function useInbox({
     setSelected,
     /** 数据里还有它。被搜索、筛选去掉的，清空条件以后照样选中 */
     isHidden: (id: string) => items.some((item) => item.id === id),
-    selectAll: () => setSelected(new Set(rows.map(({ id }) => id))),
+    selectAll: () =>
+      setSelected(new Set(rows.filter((item) => !isLocked(item)).map(({ id }) => id))),
     renaming,
     setRenaming,
     /** 名称不行、服务器没改成时返回原因，框留着接着改 */
