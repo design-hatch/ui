@@ -36,7 +36,7 @@ export const menuRow = cx(
   "not-data-disabled:data-highlighted:after:bg-ui-bg-pressed",
   "data-disabled:text-ui-text-disabled",
   // 高对比度下看不出底色，给停着的一行描边
-  "forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2",
+  "forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2 forced-colors:data-highlighted:outline-solid",
 );
 
 /** 分组的标题 */

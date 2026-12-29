@@ -265,7 +265,11 @@ function RangePanel({
     start === null && value?.from === range.from && value.to === range.to;
   const custom = start !== null || (value !== null && !presets.some(same));
   const row = cx(listRow, months === 1 && "w-auto!");
-  const lit = "bg-ui-brand-muted font-medium text-ui-brand-text";
+  // 高对比度下看不出底色，给选中的描边
+  const lit = cx(
+    "bg-ui-brand-muted font-medium text-ui-brand-text",
+    "forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
+  );
   return (
     <div className={cx("relative flex w-fit gap-3", months === 1 && "flex-col", className)}>
       {presets.length > 0 && (

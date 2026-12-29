@@ -56,7 +56,7 @@ for (const registry of registries) {
     assert.deepEqual(hardcodedColors(items, config), []);
   });
 
-  test(`${name}：聚焦时画得出描边`, () => {
+  test(`${name}：描边画得出来`, () => {
     assert.deepEqual(cancelledOutlines(items), []);
   });
 

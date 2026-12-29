@@ -162,19 +162,23 @@ function nodesIn(source: string, body: string): string[] {
 }
 
 /**
- * outline-none 和焦点描边不能写在同一处。Tailwind 的 outline-none 会把描边的样式整个设成 none，
- * 后面的 focus-visible:outline-2 只有粗细和颜色，聚焦时什么也画不出来
+ * outline-none 和描边不能写在同一处。Tailwind 的 outline-none 会把描边的样式整个设成 none，
+ * 后面的 focus-visible:outline-2 只有粗细，什么也画不出来。真的要一起用，再写一个 focus-visible:outline-solid。
+ * 画在 ::before、::after 或者里面的元素上的不受影响
  */
 export function cancelledOutlines(items: RegistryItem[]): string[] {
   return findIn(items, function* (source) {
-    for (const { index, text } of classLists(source))
-      if (
-        /(?<![\w:-])outline-none(?![\w-])/.test(text) &&
-        /(?<![\w:-])focus(?:-visible|-within)?:outline-(?!none|hidden)|\bfocus(?:Outer|Inner|Ring|Edge)\b/.test(
-          text,
-        )
-      )
-        yield { index, what: "outline-none 会让焦点描边画不出来" };
+    for (const { index, text } of classLists(source)) {
+      if (!/(?<![\w:-])outline-none(?![\w-])/.test(text)) continue;
+      const drawn = [
+        ...text.matchAll(/(?<![^\s"`])((?:[^\s"`:]+:)*)outline(?:-\d+)?(?![\w-])/g),
+      ].some(
+        ([, when = ""]) =>
+          !/(?:before|after|\*):|\[&/.test(when) && !text.includes(`${when}outline-solid`),
+      );
+      if (drawn || /\bfocus(?:Outer|Inner|Ring|Edge)\b/.test(text))
+        yield { index, what: "outline-none 会让描边画不出来" };
+    }
   });
 }
 
