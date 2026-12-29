@@ -1024,6 +1024,8 @@ export function useCollection({
     root: {
       // 能用脚本停过来，例如对话框的 finalFocus，再转给该停的那一项
       tabIndex: -1,
+      // 刚换的选中外面还没传回来，右键菜单要等它，见 context-menu.tsx
+      "data-pending": current.sent.length > 0 ? "" : undefined,
       onPointerDown,
       onClick,
       onClickCapture: sweeping.onClickCapture,

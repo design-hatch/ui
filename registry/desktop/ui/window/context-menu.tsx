@@ -7,6 +7,8 @@ import {
   type ReactElement,
   type ReactNode,
   type SyntheticEvent,
+  useLayoutEffect,
+  useRef,
   useState,
 } from "react";
 import { MenuPanel, type MenuWidth } from "@/components/ui/parts/menu-panel";
@@ -52,22 +54,16 @@ function openFromKeyboard(event: KeyboardEvent) {
   sendContextMenu(event.target, left + Math.min(width / 2, 32), bottom);
 }
 
-/**
- * 写成函数的，放在面板里面，打开时算一次就定住：开着的时候那一项在别处没了，
- * 选中的换成了旁边一项，菜单也不会跟着变成对那一项的
- */
-function Fixed({ menu }: { menu: () => ReactNode }) {
-  const [content] = useState(menu);
-  return content;
-}
+/** 里面的列表刚换了选中，外面还没传回来，见 use-collection.ts。选中的放在路由里的会慢半拍 */
+const PENDING = "[data-pending]";
+const isPending = (element: Element | null) =>
+  !!element && (element.matches(PENDING) || element.querySelector(PENDING) !== null);
 
-/**
- * 写成元素的，开着时跟着变。收起的那一下不再重画：点了“删除”，选中的没了，
- * 不拦的话菜单会先变成别的几项再消失
- */
-const Live = memo(
-  ({ menu }: { menu: ReactNode; open: boolean }) => menu,
-  (_, { open }) => !open,
+/** 菜单的内容，still 以后不再重画 */
+const Content = memo(
+  ({ menu }: Pick<ContextMenuProps, "menu"> & { still: boolean }) =>
+    typeof menu === "function" ? menu() : menu,
+  (_, { still }) => still,
 );
 
 /**
@@ -82,14 +78,20 @@ export function ContextMenu({
   children,
 }: ContextMenuProps) {
   const [open, setOpen] = useState(false);
-  /** 第几次打开。上一次还没收完又点开的，菜单也要重新算 */
-  const [round, setRound] = useState(0);
+  /** 写成函数的已经算好，定住了 */
+  const [fixed, setFixed] = useState(false);
+  const trigger = useRef<HTMLDivElement>(null);
   const change = (next: boolean) => {
     setOpen(next);
-    if (next) setRound(round + 1);
+    if (next) setFixed(false);
     onOpenChange?.(next);
   };
   useCloseOnBlur(open, () => change(false));
+  // 打开时算好就定住：开着的时候那一项在别处没了，选中的换成了旁边一项，菜单也不会跟着变成对那一项的。
+  // 右键刚换的选中还没传回来的，等传回来再定住，不然菜单是对上一项的
+  useLayoutEffect(() => {
+    if (open && !fixed && typeof menu === "function" && !isPending(trigger.current)) setFixed(true);
+  });
   return (
     <BaseContextMenu.Root
       open={open}
@@ -103,17 +105,15 @@ export function ContextMenu({
       disabled={disabled}
     >
       <BaseContextMenu.Trigger
+        ref={trigger}
         render={children}
         onContextMenu={skipLayers}
         onTouchStart={skipLayers}
         onKeyDown={openFromKeyboard}
       />
       <MenuPanel atPointer width={width}>
-        {typeof menu === "function" ? (
-          <Fixed key={round} menu={menu} />
-        ) : (
-          <Live menu={menu} open={open} />
-        )}
+        {/* 收起的那一下也不重画：点了“删除”，选中的没了，不拦的话菜单会先变成别的几项再消失 */}
+        <Content menu={menu} still={fixed || !open} />
       </MenuPanel>
     </BaseContextMenu.Root>
   );
