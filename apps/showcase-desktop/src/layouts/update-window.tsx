@@ -1,0 +1,189 @@
+import { type MouseEvent, type ReactNode, useRef } from "react";
+import { ActionRow } from "@/components/ui/action-row";
+import { Button } from "@/components/ui/button";
+import { useFocusKeep } from "@/components/ui/focus-return";
+import { ProgressBar } from "@/components/ui/progress-bar";
+import { ScrollArea } from "@/components/ui/scroll-bar";
+import { downloadText } from "./download";
+import { type Download, useDownload } from "./use-download";
+import { WindowHeading } from "./window-heading";
+
+export type Release = {
+  /** 例如 2.5.0 */
+  version: string;
+  /** 更新内容，一条一句 */
+  notes: readonly string[];
+};
+
+/** 连点两下时，第二下落在换上来的按钮上，不算 */
+const once = (run: () => void) => (event: MouseEvent) => {
+  if (event.detail < 2) run();
+};
+
+/** 更新窗口的样子：标题、中间的更新内容、最下面一排按钮 */
+function UpdateBody({
+  title,
+  description,
+  notes,
+  progress,
+  actions,
+}: {
+  title: string;
+  description: string;
+  notes: readonly string[];
+  progress?: ReactNode;
+  actions: ReactNode;
+}) {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-5 p-6">
+      <WindowHeading title={title}>{description}</WindowHeading>
+      {progress}
+      <ScrollArea
+        label="更新内容"
+        className="min-h-0 flex-1 rounded-ui-lg bg-ui-bg-page forced-colors:outline"
+      >
+        <div className="flex flex-col gap-2 p-4 text-ui-sm select-text">
+          <h2 className="font-semibold">更新内容</h2>
+          <ul className="flex flex-col gap-2">
+            {notes.map((note) => (
+              <li key={note} className="flex gap-2">
+                <span aria-hidden className="text-ui-text-secondary">
+                  •
+                </span>
+                <span className="min-w-0 wrap-anywhere">{note}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </ScrollArea>
+      <div className="flex shrink-0 items-center gap-2">{actions}</div>
+    </div>
+  );
+}
+
+/** 有新版本。不打断正在做的事：可以晚点再说，也可以跳过这一版 */
+export function UpdateAvailable({
+  release,
+  current,
+  onDownload,
+  onLater,
+  onSkip,
+}: {
+  release: Release;
+  /** 现在用的版本 */
+  current: string;
+  onDownload: () => void;
+  onLater: () => void;
+  /** 这一版以后都不再提醒 */
+  onSkip: () => void;
+}) {
+  return (
+    <UpdateBody
+      title={`有新版本 ${release.version}`}
+      description={`现在用的是 ${current}，安装大约需要 1 分钟。`}
+      notes={release.notes}
+      actions={
+        <>
+          <Button variant="ghost" onClick={onSkip}>
+            跳过这个版本
+          </Button>
+          <ActionRow
+            className="ml-auto"
+            primary={<Button onClick={onDownload}>下载</Button>}
+            cancel={
+              <Button variant="secondary" onClick={onLater}>
+                稍后提醒
+              </Button>
+            }
+          />
+        </>
+      }
+    />
+  );
+}
+
+/** 正在下载，下完换成“下载好了”。断了从断开的地方接着下 */
+export function UpdateDownload({
+  release,
+  total,
+  loaded: first,
+  download,
+  onCancel,
+  onBackground,
+  onInstall,
+}: {
+  release: Release;
+  /** 安装包多大，单位字节 */
+  total: number;
+  /** 打开时已经下了多少 */
+  loaded?: number;
+  download: Download;
+  /** 不下了 */
+  onCancel: () => void;
+  /** 收起窗口，在后台接着下；下载好以后是“稍后安装” */
+  onBackground: () => void;
+  /** 重启应用，装上新版本 */
+  onInstall: () => void;
+}) {
+  const { loaded, speed, status, failure, retry } = useDownload(download, { loaded: first });
+  const { version, notes } = release;
+  const cancelButton = useRef<HTMLButtonElement>(null);
+  const row = useRef<HTMLDivElement>(null);
+  // 停着的按钮换掉了：停到放弃的那一个上，再按回车也不会马上重启
+  const keep = useFocusKeep(row, () => cancelButton.current);
+  const looks = {
+    running: {
+      title: `正在下载 ${version}`,
+      description: "可以继续使用，下载完再决定什么时候安装。",
+      label: downloadText(loaded, total, speed),
+      state: "running",
+      primary: { label: "在后台下载", onClick: onBackground },
+      cancel: { label: "取消", onClick: onCancel },
+    },
+    failed: {
+      title: `没有下载完 ${version}`,
+      description: `${failure}，重试时从断开的地方接着下载。`,
+      label: downloadText(loaded, total),
+      state: "error",
+      primary: { label: "重试", onClick: retry },
+      cancel: { label: "取消", onClick: onCancel },
+    },
+    done: {
+      title: `${version} 下载好了`,
+      description: "重新打开应用后就是新版本，安装大约需要 1 分钟。",
+      label: downloadText(total, total),
+      state: "success",
+      primary: { label: "重启并安装", onClick: onInstall },
+      cancel: { label: "稍后安装", onClick: onBackground },
+    },
+  } as const;
+  const { title, description, label, state, primary, cancel } = looks[status];
+  return (
+    <UpdateBody
+      title={title}
+      description={description}
+      notes={notes}
+      progress={<ProgressBar label={label} value={(loaded / total) * 100} state={state} />}
+      actions={
+        <div ref={row} {...keep} className="ml-auto">
+          <ActionRow
+            primary={
+              <Button
+                key={status}
+                variant={status === "done" ? "primary" : "secondary"}
+                onClick={once(primary.onClick)}
+              >
+                {primary.label}
+              </Button>
+            }
+            cancel={
+              <Button ref={cancelButton} variant="ghost" onClick={once(cancel.onClick)}>
+                {cancel.label}
+              </Button>
+            }
+          />
+        </div>
+      }
+    />
+  );
+}
