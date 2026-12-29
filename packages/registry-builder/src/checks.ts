@@ -1,4 +1,5 @@
 // 清单要守的几条规则。每个函数返回不合规的地方，空数组就是通过。
+import { posix } from "node:path";
 import { allComponents, type RegistryConfig } from "./config.ts";
 import type { RegistryItem } from "./items.ts";
 
@@ -97,4 +98,52 @@ export function importedParts(files: ReadonlyMap<string, string>): string[] {
   return [...files].flatMap(([path, content]) =>
     [...content.matchAll(/"@\/components\/ui\/(parts\/[^"]+)"/g)].map(([, id]) => `${path}: ${id}`),
   );
+}
+
+/** 展示应用里一类文件能引用什么。路径都相对 src/，以 / 结尾的是整个目录，包名照原样写 */
+export type DirectionRule = {
+  /** 管哪些文件，例如 layouts/ */
+  from: string;
+  /** 其中不管的，例如 layouts/screens/ */
+  except?: readonly string[];
+  /** 相对路径只能引用这些，不写就不限 */
+  only?: readonly string[];
+  /** 不能引用的目录、文件或包 */
+  not?: readonly string[];
+};
+
+const within = (target: string, pattern: string) =>
+  pattern.endsWith("/")
+    ? target.startsWith(pattern)
+    : target === pattern || target.startsWith(`${pattern}/`);
+
+/**
+ * 展示应用里的引用方向，例如页面不引用示例数据和路由；files 是展示应用的源码，键是相对 src/ 的路径。
+ * 返回不合规的引用，写成“文件 → 引用的东西”
+ */
+export function wrongDirections(
+  files: ReadonlyMap<string, string>,
+  rules: readonly DirectionRule[],
+): string[] {
+  return [...files].flatMap(([path, content]) => {
+    const applied = rules.filter(
+      ({ from, except = [] }) =>
+        within(path, from) && !except.some((skipped) => within(path, skipped)),
+    );
+    if (applied.length === 0) return [];
+    const ids = [...content.matchAll(/(?:from |require\(|^import )"([^"]+)"/gm)].map(
+      ([, id = ""]) => id,
+    );
+    return [...new Set(ids)].flatMap((id) => {
+      const relative = id.startsWith(".");
+      // 不带扩展名，例如 samples/data；跑到 src/ 外面的以 ../ 开头
+      const target = relative ? posix.join(posix.dirname(path), id) : id;
+      const wrong = applied.some(
+        ({ only, not = [] }) =>
+          not.some((pattern) => within(target, pattern)) ||
+          (relative && only !== undefined && !only.some((pattern) => within(target, pattern))),
+      );
+      return wrong ? [`${path} → ${target}`] : [];
+    });
+  });
 }
