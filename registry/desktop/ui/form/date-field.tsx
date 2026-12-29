@@ -27,7 +27,8 @@ import {
   within,
 } from "@/components/ui/date";
 import { cx, isComposing } from "@/components/ui/lib";
-import { whyNotDate } from "@/components/ui/parts/date-text";
+import { TALLEST } from "@/components/ui/parts/calendar-month";
+import { readPart, whyNotDate } from "@/components/ui/parts/date-text";
 import { Field, type FieldTexts } from "@/components/ui/parts/field";
 import {
   fieldIcon,
@@ -39,7 +40,8 @@ import {
 } from "@/components/ui/parts/field-box";
 import { floatingBox, floatingLayer, floatingMark } from "@/components/ui/parts/floating";
 import { useFieldValue } from "@/components/ui/parts/use-field-value";
-import { usePopupContainer } from "@/components/ui/platform";
+import { useLeaveOnPress } from "@/components/ui/parts/use-leave-on-press";
+import { usePlatform, usePopupContainer } from "@/components/ui/platform";
 
 export type { DateRange, RangePreset } from "@/components/ui/date";
 
@@ -61,7 +63,10 @@ export type DateFieldProps = CalendarBase &
   } & (
     | {
         type?: DateType;
-        /** date 写 2026-12-26，datetime 写 2026-12-26 14:30，time 写 14:30，没有时是 null */
+        /**
+         * date 写 2026-12-26，datetime 写 2026-12-26 14:30，time 写 14:30，没有时是 null。
+         * 写错的时候值也是 null，所以换一条记录、从外面清空时要连 key 一起换，不然写错的字还留在框里
+         */
         value?: string | null;
         defaultValue?: string | null;
         /** 清空或者写错时是 null */
@@ -71,6 +76,7 @@ export type DateFieldProps = CalendarBase &
     | {
         /** 一段日期，开始、结束各写各的 */
         type: "range";
+        /** 没有时是 null。换一条记录、从外面清空时要连 key 一起换，和上面一样 */
         value?: DateRange | null;
         defaultValue?: DateRange | null;
         /** 清空、写错或者只写了一头时是 null */
@@ -109,8 +115,6 @@ export function DateField(props: DateFieldProps) {
     onInvalid,
     name,
     ref,
-    min,
-    max,
     isDateDisabled,
     minuteStep,
     ...rest
@@ -118,6 +122,11 @@ export function DateField(props: DateFieldProps) {
   const kind = rest.type ?? "date";
   const ranged = kind === "range";
   const type = ranged ? "date" : kind;
+  // 限制写成别的样子时换成统一的，才比得出先后。认不出来就当没有
+  const limit = (text: string | undefined) =>
+    (text && readPart(type, text, parseDateText)) || undefined;
+  const min = limit(rest.min);
+  const max = limit(rest.max);
   const { icon: Icon, placeholder, open: openLabel } = KINDS[kind];
 
   const first = useRef<HTMLInputElement>(null);
@@ -134,9 +143,13 @@ export function DateField(props: DateFieldProps) {
   const popup = useRef<HTMLDivElement>(null);
   /** 最后停在哪个输入框，日历收起后回到它 */
   const at = useRef<HTMLInputElement>(null);
+  /** 焦点已经去了别处，日历收起时不要拿回来。按画布时焦点哪儿也不在，看不出来，所以记着 */
+  const left = useRef(false);
   /** 打开后，焦点要不要进到日历里 */
   const enter = useRef(false);
   const popupId = useId();
+  const messageId = useId();
+  const mac = usePlatform() === "mac";
   const [open, setOpen] = useState(false);
   // 开着时被禁用，就收起来，恢复以后也不会自己弹出来
   if (open && disabled) setOpen(false);
@@ -158,6 +171,8 @@ export function DateField(props: DateFieldProps) {
     told.current = wrong;
     onInvalid?.(wrong);
   });
+  // 写错时值是 null，和没填一样。告诉浏览器，提交表单才拦得住
+  useLayoutEffect(() => first.current?.setCustomValidity(wrong ?? ""), [wrong]);
 
   const change = (next: string[] | null) => {
     const [from, to] = next ?? [];
@@ -204,6 +219,13 @@ export function DateField(props: DateFieldProps) {
     setTyped({ of: key, texts, wrong: result.message });
     if (given.some(Boolean)) change(null);
   };
+  // 能选的范围变了，写错的可能就对了，再认一遍。例如“结束”早了，后来把“开始”改早
+  useEffect(() => {
+    if (wrong === null || texts === null) return;
+    const result = read(texts);
+    if ("values" in result || result.message !== wrong) commit();
+  });
+  useLeaveOnPress(box);
 
   const inside = (target: EventTarget | null) =>
     target instanceof Node &&
@@ -212,6 +234,7 @@ export function DateField(props: DateFieldProps) {
     // 切到别的应用再回来，焦点还在这里，不算离开
     if (event.target === document.activeElement || !document.hasFocus()) return;
     if (!inside(event.relatedTarget)) {
+      left.current = true;
       commit();
       setOpen(false);
       return;
@@ -222,20 +245,39 @@ export function DateField(props: DateFieldProps) {
       if (neat.some((text, index) => text !== texts[index])) setTyped({ ...typed, texts: neat });
     }
   };
-  /** 日历里先停在哪：选中的，没有就是今天、现在 */
+  /** 日历里先停在哪：选中的，没有就是上次停过的、今天、现在 */
   const entry = () => {
     const panel = popup.current;
+    const arrow = (step: -1 | 1) =>
+      panel?.querySelector<HTMLElement>(`[data-go="${step}"]:not([data-disabled])`);
     return (
+      panel?.querySelector<HTMLElement>(
+        "[role=gridcell][aria-selected=true]:not([data-outside]) button:enabled",
+      ) ??
       // 焦点不在里面时，浮层把里面的 tabindex 收了起来
       panel?.querySelector<HTMLElement>(
         "[role=gridcell] button:is([tabindex='0'], [data-tabindex='0'])",
-      ) ?? panel?.querySelector<HTMLElement>("[role=option][data-start]")
+      ) ??
+      // 这个月一天都不能选，先停在箭头上，好翻到别的月份
+      arrow(1) ??
+      arrow(-1) ??
+      panel?.querySelector<HTMLElement>("[role=option][data-start]")
     );
+  };
+  /** 按了 ⌘S、Ctrl+S 这样的快捷键：先把写好的交出去，它存下的才是新的。编辑文字的几个不算 */
+  const commitFirst = ({ metaKey, ctrlKey, key }: KeyboardEvent) => {
+    if ((mac ? metaKey : ctrlKey) && /^[^\sacvxyz]$/i.test(key)) commit();
   };
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (isComposing(event)) return;
+    commitFirst(event);
     const plain = !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey;
-    if (event.key === "ArrowDown" && plain) {
+    if (event.key === "Escape" && open) {
+      // 自己接住，只收日历。不然外面的对话框会一起关掉
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
+    } else if (event.key === "ArrowDown" && plain) {
       event.preventDefault();
       if (open) return entry()?.focus();
       enter.current = true;
@@ -254,6 +296,7 @@ export function DateField(props: DateFieldProps) {
   };
   /** 带时间的点了不收起，在日子、时间上按回车才收起。左右箭头这些按钮照常 */
   const onPanelKeyDown = (event: KeyboardEvent) => {
+    commitFirst(event);
     if (event.key !== "Enter" || isComposing(event)) return;
     if (type === "date") return;
     const target = event.target as Element;
@@ -282,6 +325,7 @@ export function DateField(props: DateFieldProps) {
         write(index, event.currentTarget.value),
       onFocus: (event: FocusEvent<HTMLInputElement>) => {
         at.current = event.currentTarget;
+        left.current = false;
       },
       onKeyDown,
       className: cx(
@@ -292,8 +336,11 @@ export function DateField(props: DateFieldProps) {
       ),
     }) as const;
 
-  // 正在写的认得出时，日历跟着翻到那一天
-  const live = texts?.map((text) => parseDateText(type, text) ?? "");
+  // 正在写的认得出时，日历跟着翻到那一天。日期和时间只写好一半的、一段只写好一头的，
+  // 也先给日历，在里面点另一半时写好的才留得住
+  const live = texts?.map((text) => readPart(type, text, parseDateText) ?? "") ?? given;
+  const both = live.every(Boolean);
+  const begun = ranged && !both ? live.find(Boolean) : undefined;
   const limits = { min, max, isDateDisabled, minuteStep };
   return (
     <Field
@@ -303,6 +350,7 @@ export function DateField(props: DateFieldProps) {
       error={wrong ?? error}
       required={required}
       disabled={disabled}
+      messageId={messageId}
       className={className}
     >
       <Popover.Root
@@ -311,6 +359,7 @@ export function DateField(props: DateFieldProps) {
           if (staysOpen(box, next, details)) return;
           // 读屏、键盘点的图标，焦点进到日历里；鼠标点的，留在输入框里接着写
           if (next) enter.current = "detail" in details.event && details.event.detail === 0;
+          if (next) left.current = false;
           setOpen(next);
         }}
       >
@@ -349,7 +398,13 @@ export function DateField(props: DateFieldProps) {
                 <span aria-hidden className={cx(fieldIcon(disabled), "select-none")}>
                   –
                 </span>
-                <input {...input(1)} placeholder="结束" aria-label="结束" />
+                <input
+                  {...input(1)}
+                  placeholder="结束"
+                  aria-label="结束"
+                  aria-invalid={Boolean(wrong ?? error) || undefined}
+                  aria-describedby={(wrong ?? error ?? description) ? messageId : undefined}
+                />
               </>
             )}
           </span>
@@ -357,6 +412,11 @@ export function DateField(props: DateFieldProps) {
             disabled={disabled}
             tabIndex={-1}
             aria-label={openLabel}
+            // 点图标时焦点留在输入框里，好接着写
+            onMouseDown={(event) => {
+              event.preventDefault();
+              (at.current ?? first.current)?.focus();
+            }}
             className={cx(
               "relative cursor-default outline-none after:absolute after:-inset-2",
               fieldIcon(disabled),
@@ -380,12 +440,14 @@ export function DateField(props: DateFieldProps) {
               aria-label={type === "time" ? "选择时间" : "选择日期"}
               initialFocus={() => (enter.current && entry()) || false}
               finalFocus={() => {
+                if (left.current) return false;
                 const now = document.activeElement;
                 const lost = !now || now === document.body || popup.current?.contains(now);
                 return lost ? (at.current ?? first.current) : false;
               }}
               onBlur={onBlur}
               onKeyDown={onPanelKeyDown}
+              render={(own, { side }) => <Panel {...own} side={side} />}
               className={cx(
                 floatingBox,
                 "relative max-h-(--available-height) max-w-(--available-width) overflow-auto p-3 data-ending-style:pointer-events-none",
@@ -396,7 +458,8 @@ export function DateField(props: DateFieldProps) {
                   {...limits}
                   mode="range"
                   presets={rest.presets}
-                  value={live?.every(Boolean) ? liveRange(live) : asRange(value)}
+                  begun={begun}
+                  value={both ? liveRange(live) : begun ? null : asRange(value)}
                   onValueChange={({ from, to }) => {
                     accept([from, to]);
                     setOpen(false);
@@ -406,7 +469,7 @@ export function DateField(props: DateFieldProps) {
                 <Calendar
                   {...limits}
                   mode={type === "date" ? "single" : type}
-                  value={live?.[0] || given[0] || null}
+                  value={live[0] || given[0] || null}
                   onValueChange={(next: string) => {
                     accept([next]);
                     // 只选一天的点了就收起；带时间的还要接着调
@@ -420,6 +483,13 @@ export function DateField(props: DateFieldProps) {
       </Popover.Root>
     </Field>
   );
+}
+
+/** 日历的面板。在输入框上方出现过，就一直留够最高的那个月，翻月时箭头不会从鼠标下面跑掉 */
+function Panel({ side, style, ...rest }: ComponentProps<"div"> & { side: string }) {
+  const [above, setAbove] = useState(false);
+  if (side === "top" && !above) setAbove(true);
+  return <div {...rest} style={above ? { ...style, ...TALLEST } : style} />;
 }
 
 const asRange = (value: string | DateRange | null): DateRange | null =>

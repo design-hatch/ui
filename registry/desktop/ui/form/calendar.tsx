@@ -9,6 +9,7 @@ import {
   monthOf,
   nowTime,
   overlaps,
+  parseDateText,
   type RangePreset,
   rangePresets,
   today,
@@ -16,9 +17,11 @@ import {
 } from "@/components/ui/date";
 import { cx } from "@/components/ui/lib";
 import { MonthView } from "@/components/ui/parts/calendar-month";
+import { readPart } from "@/components/ui/parts/date-text";
 import { listRow } from "@/components/ui/parts/floating";
 import { TimeColumns } from "@/components/ui/parts/time-columns";
 import { closestTime, floorTime } from "@/components/ui/parts/time-steps";
+import { useToday } from "@/components/ui/parts/use-today";
 import { useWindowWidth } from "@/components/ui/platform";
 
 export type { DateRange, RangePreset } from "@/components/ui/date";
@@ -36,7 +39,10 @@ export type CalendarProps = CalendarBase & {
 } & (
     | {
         mode?: "single" | "datetime" | "time";
-        /** single 写 2026-12-26，datetime 写 2026-12-26 14:30，time 写 14:30 */
+        /**
+         * single 写 2026-12-26，datetime 写 2026-12-26 14:30，time 写 14:30。认不出来的当作没有选。
+         * datetime 可以只给日子或者时间，另一半等人来点
+         */
         value: string | null;
         /** 点了就叫，没有“确定” */
         onValueChange: (value: string) => void;
@@ -51,6 +57,8 @@ export type CalendarProps = CalendarBase & {
         presets?: readonly RangePreset[];
         /** 同时露出几个月。不传时看窗口，放不下就只露一个 */
         months?: 1 | 2;
+        /** 已经定下来的一头，再点一下就成一段。例如输入框里只写了开始，这时 value 给 null */
+        begun?: string;
       }
   );
 
@@ -62,11 +70,26 @@ type Range = Extract<CalendarProps, { mode: "range" }>;
  * 自己没有底色和留白，放进浮层、检查器里用；要输入框的用 DateField。
  * 值都是不带时区的文字：选的是哪一天就写哪一天，换了时区也不会变成前一天
  */
-export function Calendar(props: CalendarProps) {
+export function Calendar(given: CalendarProps) {
+  const props = tidy(given);
   if (props.mode === "range") return <RangePanel {...props} />;
   if (props.mode === "datetime") return <DateTimePanel {...props} />;
   if (props.mode === "time") return <TimePanel {...props} />;
   return <DayPanel {...props} />;
+}
+
+/** 外面给的先认一遍：别的写法换成统一的，认不出来就当没有，不然算不出是哪个月，一画就报错 */
+function tidy(props: CalendarProps): CalendarProps {
+  const { mode = "single", min, max } = props;
+  const type = mode === "datetime" || mode === "time" ? mode : "date";
+  const read = (text: string | null | undefined) =>
+    text ? readPart(type, text, parseDateText) : null;
+  const limits = { min: read(min) ?? undefined, max: read(max) ?? undefined };
+  if (props.mode !== "range") return { ...props, ...limits, value: read(props.value) };
+  const from = read(props.value?.from);
+  const to = read(props.value?.to);
+  const begun = read(props.begun) ?? undefined;
+  return { ...props, ...limits, begun, value: from && to ? { from, to } : null };
 }
 
 /** 还没选时先看哪个月：这个月，超出能选的范围就看最近的 */
@@ -125,8 +148,9 @@ function DateTimePanel({
   const limits = { min, max };
   // 先点了时间、今天又不能选时，时间记在这里，等点了日子再一起写
   const [early, setEarly] = useState<string | null>(null);
-  const day = value?.slice(0, 10) ?? null;
-  const time = value?.slice(11) || early;
+  // 只给了一半时，另一半是空的
+  const day = value && value.length >= 10 ? value.slice(0, 10) : null;
+  const time = value?.slice(day ? 11 : 0) || early;
   const [month, setMonth] = useMonth(oneDay(day), 1, limits);
   const dayOff = (other: string) =>
     !overlaps(`${other} 00:00`, `${other} 23:59`, limits) || Boolean(isDateDisabled?.(other));
@@ -208,21 +232,25 @@ function RangePanel({
   min,
   max,
   isDateDisabled,
-  presets = rangePresets(),
+  presets: given,
   months: fixed,
+  begun,
   className,
 }: Range) {
+  const now = useToday();
+  const presets = given ?? rangePresets(now);
   const wide = useWindowWidth() >= WIDE;
   const months = fixed ?? (wide ? 2 : 1);
   const limits = { min, max };
-  const key = value ? `${value.from} ${value.to}` : "";
+  const isOff = (day: string) => !within(day, limits) || Boolean(isDateDisabled?.(day));
+  const first = begun !== undefined && !isOff(begun) ? begun : null;
+  const key = value ? `${value.from} ${value.to}` : (first ?? "");
   /** 点了第一下，还没点第二下。这时外面换了值，就不要点了一半的 */
   const [half, setHalf] = useState<{ key: string; day: string } | null>(null);
-  const start = half?.key === key ? half.day : null;
+  const start = half?.key === key ? half.day : first;
   const [pointed, setPointed] = useState<string | null>(null);
-  const [month, setMonth] = useMonth(value, months, limits);
+  const [month, setMonth] = useMonth(value ?? oneDay(first), months, limits);
 
-  const isOff = (day: string) => !within(day, limits) || Boolean(isDateDisabled?.(day));
   const pick = (day: string) => {
     if (start === null) {
       setHalf({ key, day });
@@ -284,13 +312,14 @@ function RangePanel({
         month={month}
         onMonthChange={setMonth}
         selected={shown}
+        chosen={key}
         limits={limits}
         isDisabled={isOff}
         onPick={pick}
         onPoint={setPointed}
       />
       <span role="status" className="sr-only">
-        {start !== null && `从 ${start} 开始，再选结束的日期`}
+        {start !== null && `已经选了 ${start}，再选另一头的日期`}
       </span>
     </div>
   );
