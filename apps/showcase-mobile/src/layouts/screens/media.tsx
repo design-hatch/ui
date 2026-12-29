@@ -13,11 +13,11 @@ import { useStatusBarStyle } from "@/components/ui/status-bar";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
 import { useSides } from "@/components/ui/use-sides";
+import { LONG_WAIT, wait } from "../../samples/fake-load";
 import { soon } from "../../soon";
 import type { Screens } from "../names";
 import type { Rect } from "../photo-stage";
 import { PhotoViewer, type PhotoViewerProps, type ViewerPhoto } from "../photo-viewer";
-import { LONG_WAIT, wait } from "../sample-load";
 
 export const MEDIA: Screens<"媒体"> = {
   媒体_看图: ({ onBack }) => <Media onBack={onBack} />,

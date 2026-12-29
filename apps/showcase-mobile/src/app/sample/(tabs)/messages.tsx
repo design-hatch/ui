@@ -1,11 +1,11 @@
 import { useRouter, useScrollToTop } from "expo-router";
 import { useRef } from "react";
 import { toast } from "@/components/ui/toast";
-import { useDetails, useOpenDetail } from "../../../details";
 import { MessagesPage } from "../../../layouts/messages";
-import { useNetwork } from "../../../network";
+import { useDetails, useOpenDetail } from "../../../sample-app/details";
+import { useNetwork } from "../../../sample-app/network";
+import { useTalks } from "../../../sample-app/talks";
 import { soon } from "../../../soon";
-import { useTalks } from "../../../talks";
 
 export default function MessagesScreen() {
   const router = useRouter();

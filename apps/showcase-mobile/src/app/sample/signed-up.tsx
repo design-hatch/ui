@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
-import { ACTIVITY, TODAY } from "../../layouts/sample-data";
 import { SignedUpPage } from "../../layouts/submitted";
-import { useSession } from "../../session";
+import { useSession } from "../../sample-app/session";
+import { ACTIVITY, TODAY } from "../../samples/data";
 
 export default function SignedUpScreen() {
   const router = useRouter();

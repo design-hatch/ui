@@ -5,13 +5,12 @@ import { Button } from "@/components/ui/button";
 import { useColor } from "@/components/ui/lib";
 import { ListGroup, ListItem } from "@/components/ui/list";
 import { Text } from "@/components/ui/text";
+import { MoonIcon, UserRoundIcon, WifiIcon } from "../sample-icons";
+import { THEMES, useThemeChoice } from "../theme";
 import { BrandScope, setBrand, useBrand } from "./brand";
 import { BRANDS, type BrandName, brandVariables } from "./brand-colors";
-import { THEMES } from "./layouts/screens/settings";
 import { NETWORKS, useNetworkChoice } from "./network";
-import { MoonIcon, UserRoundIcon, WifiIcon } from "./sample-icons";
 import { STARTS, useStartChoice } from "./session";
-import { useThemeChoice } from "./theme";
 
 /** 示例应用的入口：先选好品牌色、从哪开始和网络情形，再打开。上面的卡片跟着选的品牌色变 */
 export function SampleEntry() {

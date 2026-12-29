@@ -2,13 +2,13 @@ import { useState } from "react";
 import type { UploadFile } from "@/components/ui/file-upload";
 import type { UploadImage } from "@/components/ui/image-upload";
 import { SheetIcon } from "../../sample-icons";
+import { ACTIVITY, NEW_FORM, TODAY } from "../../samples/data";
+import { useSampleForm } from "../../samples/fake-form";
+import { useSampleFiles, useSampleImages } from "../../samples/fake-upload";
 import { soon } from "../../soon";
 import { AttachmentsPage } from "../attachments";
 import type { Screens } from "../names";
 import { type PublishForm, PublishPage, type PublishPageProps } from "../publish";
-import { ACTIVITY, NEW_FORM, TODAY } from "../sample-data";
-import { useSampleForm } from "../sample-form";
-import { useSampleFiles, useSampleImages } from "../sample-upload";
 import { SignUpPage, type SignUpPageProps } from "../sign-up";
 
 const FILLED = { ...NEW_FORM, phone: "13800000000", experience: "走过一两次" };

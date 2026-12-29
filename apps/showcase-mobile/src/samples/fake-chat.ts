@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { formatClock } from "./format-clock";
-import { wait } from "./sample-load";
-import type { ChatContent, ChatMessage, ChatPageProps, ChatPerson } from "./support-chat";
+import { formatClock } from "../layouts/format-clock";
+import type { ChatContent, ChatMessage, ChatPageProps, ChatPerson } from "../layouts/support-chat";
+import { wait } from "./fake-load";
 
 // 假装和客服对话：打开时停在设计稿画的样子，操作以后才往下走
 

@@ -1,8 +1,9 @@
 import { useRouter, useScrollToTop } from "expo-router";
 import { useRef } from "react";
 import { DiscoverPage } from "../../../layouts/discover";
-import { useOpenItem } from "../../../sample-details";
-import { useSaved } from "../../../session";
+import { useOpenItem } from "../../../sample-app/detail-views";
+import { useSaved } from "../../../sample-app/session";
+import { DISCOVERIES } from "../../../samples/discover";
 import { soon } from "../../../soon";
 
 export default function DiscoverScreen() {
@@ -13,6 +14,7 @@ export default function DiscoverScreen() {
   return (
     <DiscoverPage
       ref={ref}
+      items={DISCOVERIES}
       isSaved={isSaved}
       onSearch={() => router.push("/sample/search")}
       onNotifications={soon}

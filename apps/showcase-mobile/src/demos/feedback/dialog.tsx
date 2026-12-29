@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/text-field";
-import { wait } from "../../layouts/sample-load";
+import { wait } from "../../samples/fake-load";
 import { Section } from "../../section";
 
 type OpenDialog = "alert" | "confirm" | "danger" | "input" | "stacked" | "failed" | null;

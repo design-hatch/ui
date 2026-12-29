@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { DeleteAccountPage } from "../../../layouts/delete-account";
-import { EFFECTS } from "../../../layouts/screens/settings";
+import { EFFECTS } from "../../../samples/settings";
 
 export default function DeleteAccountScreen() {
   const router = useRouter();

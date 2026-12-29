@@ -1,8 +1,8 @@
 import { useRouter } from "expo-router";
 import { WechatLogo } from "@/components/ui/social-logo";
 import { AccountSecurityPage } from "../../../layouts/account-security";
-import { useNetwork } from "../../../network";
-import { useSession } from "../../../session";
+import { useNetwork } from "../../../sample-app/network";
+import { useSession } from "../../../sample-app/session";
 import { soon } from "../../../soon";
 
 export default function SecurityScreen() {

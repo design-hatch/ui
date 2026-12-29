@@ -9,31 +9,6 @@ import { useScrolled } from "@/components/ui/use-scrolled";
 import { useSides } from "@/components/ui/use-sides";
 import type { Post } from "./home";
 
-/** 往下接着加载的一页。设计稿没画，内容取自别的几屏 */
-export const OLDER_POSTS: readonly Post[] = [
-  {
-    image: require("../../assets/photos/hiking-gear.jpg"),
-    title: "第一次徒步带什么",
-    description: "一张清单，照着装包就行。",
-    tag: "文章",
-    meta: "12月9日",
-  },
-  {
-    image: require("../../assets/photos/riverside.jpg"),
-    title: "滨江步道",
-    description: "4.8 分，全天开放，从滨江公园走过去 25 分钟。",
-    tag: "地点",
-    meta: "12月7日",
-  },
-  {
-    image: require("../../assets/photos/coffee-pastry.jpg"),
-    title: "周末早餐",
-    description: "十九张照片，都是在家就能做的搭配。",
-    tag: "图集",
-    meta: "12月5日",
-  },
-];
-
 export type RecommendPageProps = {
   items: readonly Post[];
   loadMore: LoadMoreStatus;

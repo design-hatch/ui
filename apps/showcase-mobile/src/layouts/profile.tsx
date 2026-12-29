@@ -17,7 +17,22 @@ import type { Post } from "./home";
 
 type ProfileTab = "updates" | "photos" | "saved";
 
-const NAME = "小林";
+export type ProfilePerson = {
+  name: string;
+  bio: string;
+  /** 关注了多少人 */
+  following: number;
+  /** 有多少人关注。在这一页点了关注，显示的数会加一 */
+  followers: number;
+};
+export type ProfileUpdate = {
+  image: ImageSourcePropType;
+  title: string;
+  text: string;
+  time: string;
+};
+export type ProfilePhoto = { image: ImageSourcePropType; label: string };
+
 const TABS: readonly { value: ProfileTab; label: string }[] = [
   { value: "updates", label: "动态" },
   { value: "photos", label: "相册" },
@@ -27,43 +42,25 @@ const TAB_HEIGHT = 48;
 /** 名字的下边：上边距 4、头像 80、间隔 8、名字 32 */
 const NAME_BOTTOM = 124;
 
-const UPDATES: readonly {
-  image: ImageSourcePropType;
-  title: string;
-  text: string;
-  time: string;
-}[] = [
-  {
-    image: require("../../assets/photos/riverside.jpg"),
-    title: "江边走了一整天",
-    text: "冷是冷，风景真好。",
-    time: "昨天 18:20",
-  },
-  {
-    image: require("../../assets/photos/coffee-pastry.jpg"),
-    title: "第一次烤成功的派",
-    text: "外面脆，里面还是软的。",
-    time: "12月20日",
-  },
-];
-
-/** 设计稿没画“相册”和“收藏”，照片和内容取自其他页面 */
-const PHOTOS: readonly { image: ImageSourcePropType; label: string }[] = [
-  { image: require("../../assets/photos/riverside.jpg"), label: "江边的栏杆" },
-  { image: require("../../assets/photos/coffee-pastry.jpg"), label: "咖啡和派" },
-  { image: require("../../assets/photos/hill-trail.jpg"), label: "山间小路" },
-  { image: require("../../assets/photos/evening-run.jpg"), label: "傍晚的江边" },
-  { image: require("../../assets/photos/window-flowers.jpg"), label: "窗台上的花" },
-];
+/** 每三位加一个逗号，例如 2,046 */
+const grouped = (count: number) => String(count).replace(/\B(?=(\d{3})+$)/g, ",");
 
 /** 设计稿“详情_资料页”：往下滚时标签页停在顶部栏下面，标题换成名字 */
 export function ProfilePage({
+  person,
+  updates,
+  photos,
   saved,
   onBack,
   onMore,
   onMessage,
   onOpen,
 }: {
+  person: ProfilePerson;
+  /** “动态”里的内容 */
+  updates: readonly ProfileUpdate[];
+  /** “相册”里的照片 */
+  photos: readonly ProfilePhoto[];
   /** “收藏”里的内容 */
   saved: readonly Post[];
   onBack: () => void;
@@ -86,7 +83,7 @@ export function ProfilePage({
   return (
     <View className="flex-1 bg-ui-bg-page">
       <TopBar
-        title={named.scrolled ? NAME : undefined}
+        title={named.scrolled ? person.name : undefined}
         // 标签页停住以后，影子换到它下面
         scrolled={away.scrolled && !stuck.scrolled}
         onBack={onBack}
@@ -108,20 +105,18 @@ export function ProfilePage({
           style={sides}
         >
           <View className="items-center gap-2">
-            <Avatar name={NAME} size="xl" />
+            <Avatar name={person.name} size="xl" />
             <Text
               accessibilityRole="header"
               className="text-ui-3xl font-bold leading-8 text-ui-text-primary"
             >
-              {NAME}
+              {person.name}
             </Text>
-            <Text className="text-center text-ui-md text-ui-text-secondary">
-              喜欢走路和做饭，周末多半在路上。
-            </Text>
+            <Text className="text-center text-ui-md text-ui-text-secondary">{person.bio}</Text>
           </View>
           <StatGroup>
-            <Stat label="关注" value="128" />
-            <Stat label="粉丝" value={followed ? "2,047" : "2,046"} />
+            <Stat label="关注" value={grouped(person.following)} />
+            <Stat label="粉丝" value={grouped(person.followers + (followed ? 1 : 0))} />
           </StatGroup>
           <View className="flex-row gap-3">
             <Button
@@ -155,7 +150,7 @@ export function ProfilePage({
           }}
         >
           {tab === "updates" &&
-            UPDATES.map(({ text, time, ...item }) => (
+            updates.map(({ text, time, ...item }) => (
               <PhotoCard
                 key={item.title}
                 {...item}
@@ -166,7 +161,7 @@ export function ProfilePage({
             ))}
           {tab === "photos" && (
             <Grid>
-              {PHOTOS.map(({ image, label }) => (
+              {photos.map(({ image, label }) => (
                 <Image key={label} source={image} accessibilityLabel={label} ratio="1:1" />
               ))}
             </Grid>

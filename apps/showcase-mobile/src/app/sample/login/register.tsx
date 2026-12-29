@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { RegisterPage } from "../../../layouts/register";
-import { useNetwork } from "../../../network";
+import { useNetwork } from "../../../sample-app/network";
 import { soon } from "../../../soon";
 
 export default function RegisterScreen() {

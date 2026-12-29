@@ -1,12 +1,7 @@
 import { useState } from "react";
+import { ACTIVITIES, SAMPLE_FILTER } from "../../samples/activities";
 import { soon } from "../../soon";
-import {
-  ACTIVITIES,
-  ActivitiesPage,
-  type ActivitiesPageProps,
-  type ActivityFilter,
-  SAMPLE_FILTER,
-} from "../activities";
+import { ActivitiesPage, type ActivitiesPageProps, type ActivityFilter } from "../activities";
 import type { Screens } from "../names";
 
 export const FILTER: Screens<"筛选"> = {

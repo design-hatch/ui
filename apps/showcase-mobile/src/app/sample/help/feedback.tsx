@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { Feedback } from "../../../layouts/screens/support";
-import { useNetwork } from "../../../network";
+import { useNetwork } from "../../../sample-app/network";
 
 export default function FeedbackScreen() {
   const router = useRouter();

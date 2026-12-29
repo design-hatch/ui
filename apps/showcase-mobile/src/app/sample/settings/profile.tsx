@@ -1,8 +1,8 @@
 import { useRouter } from "expo-router";
 import { EditProfilePage } from "../../../layouts/edit-profile";
-import { REGIONS } from "../../../layouts/screens/settings";
-import { useNetwork } from "../../../network";
-import { useSession } from "../../../session";
+import { useNetwork } from "../../../sample-app/network";
+import { useSession } from "../../../sample-app/session";
+import { REGIONS } from "../../../samples/settings";
 import { soon } from "../../../soon";
 
 export default function ProfileScreen() {

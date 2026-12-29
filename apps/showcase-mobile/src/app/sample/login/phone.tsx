@@ -1,8 +1,8 @@
 import { useRouter } from "expo-router";
 import { PhoneLoginPage } from "../../../layouts/phone-login";
-import { AREAS } from "../../../layouts/screens/account";
-import { useNetwork } from "../../../network";
-import { useFinishLogin } from "../../../session";
+import { useNetwork } from "../../../sample-app/network";
+import { useFinishLogin } from "../../../sample-app/session";
+import { AREAS } from "../../../samples/account";
 import { soon } from "../../../soon";
 
 /** 手机号、邮箱和注册之间是互相换，不叠上去：点返回都回到选登录方式 */

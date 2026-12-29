@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { toast } from "@/components/ui/toast";
 import { useLeaveGuard } from "@/components/ui/use-leave-guard";
-import { wait } from "./sample-load";
-import { LeaveReminder } from "./sign-up";
-import type { SubmitResult } from "./use-submit";
+import { LeaveReminder } from "../layouts/sign-up";
+import type { SubmitResult } from "../layouts/use-submit";
+import { wait } from "./fake-load";
 
 /** 假装提交表单，几类布局的示例共用：填过内容再离开先问一声，提交时不能离开，成功后说明结果、回上一页 */
 export function useSampleForm({

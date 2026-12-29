@@ -1,8 +1,8 @@
 import { useRouter } from "expo-router";
 import { toast } from "@/components/ui/toast";
 import { NewPasswordPage } from "../../../layouts/new-password";
-import { useNetwork } from "../../../network";
-import { useFinishLogin } from "../../../session";
+import { useNetwork } from "../../../sample-app/network";
+import { useFinishLogin } from "../../../sample-app/session";
 
 export default function NewPasswordScreen() {
   const router = useRouter();

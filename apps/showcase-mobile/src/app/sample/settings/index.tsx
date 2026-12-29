@@ -1,10 +1,9 @@
 import { useRouter } from "expo-router";
-import { THEMES } from "../../../layouts/screens/settings";
 import { SettingsPage } from "../../../layouts/settings";
-import { useNetwork } from "../../../network";
-import { useSession } from "../../../session";
+import { useNetwork } from "../../../sample-app/network";
+import { useSession } from "../../../sample-app/session";
 import { soon } from "../../../soon";
-import { useThemeChoice } from "../../../theme";
+import { THEMES, useThemeChoice } from "../../../theme";
 
 export default function SettingsScreen() {
   const router = useRouter();

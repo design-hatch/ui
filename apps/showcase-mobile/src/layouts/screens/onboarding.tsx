@@ -1,7 +1,7 @@
+import { wait } from "../../samples/fake-load";
 import { soon } from "../../soon";
 import type { Screens } from "../names";
 import { OnboardingPage, type OnboardingPageProps } from "../onboarding";
-import { wait } from "../sample-load";
 
 export const ONBOARDING: Screens<"引导"> = {
   引导_隐私同意: ({ onBack }) => <Onboarding onDone={onBack} initialPrivacy="asking" />,

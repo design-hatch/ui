@@ -1,9 +1,9 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { CloudAlertIcon, HourglassIcon, UserIcon, WifiOffIcon } from "@/components/ui/icons";
 import { SettingsChoicePage } from "../../layouts/settings-choice";
-import { NETWORKS, setNetworkChoice, useNetworkChoice } from "../../network";
+import { NETWORKS, setNetworkChoice, useNetworkChoice } from "../../sample-app/network";
+import { setStartChoice, STARTS, useStartChoice } from "../../sample-app/session";
 import { SmartphoneIcon, UserRoundXIcon, WifiIcon } from "../../sample-icons";
-import { setStartChoice, STARTS, useStartChoice } from "../../session";
 
 const START_OPTIONS = [
   { value: "first", label: STARTS.first, icon: SmartphoneIcon },

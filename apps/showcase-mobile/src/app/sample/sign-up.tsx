@@ -1,10 +1,10 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useLeaveGuard } from "@/components/ui/use-leave-guard";
-import { ACTIVITY, NEW_FORM, TODAY } from "../../layouts/sample-data";
 import { LeaveReminder, SignUpPage } from "../../layouts/sign-up";
-import { useNetwork } from "../../network";
-import { useSession } from "../../session";
+import { useNetwork } from "../../sample-app/network";
+import { useSession } from "../../sample-app/session";
+import { ACTIVITY, NEW_FORM, TODAY } from "../../samples/data";
 
 export default function SignUpScreen() {
   const router = useRouter();

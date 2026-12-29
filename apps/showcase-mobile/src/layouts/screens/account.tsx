@@ -6,6 +6,9 @@ import {
 import { Platform, View } from "react-native";
 import { TabBar } from "@/components/ui/tab-bar";
 import { toast } from "@/components/ui/toast";
+import { AREAS } from "../../samples/account";
+import { LONG_WAIT, wait } from "../../samples/fake-load";
+import { TABS } from "../../samples/tabs";
 import { soon } from "../../soon";
 import { LoginPage, type LoginPageProps } from "../login";
 import { LoginMethodsPage } from "../login-methods";
@@ -13,9 +16,7 @@ import type { Screens } from "../names";
 import { NewPasswordPage } from "../new-password";
 import { PhoneLoginPage } from "../phone-login";
 import { RegisterPage } from "../register";
-import { LONG_WAIT, wait } from "../sample-load";
 import { SignedOutPage } from "../signed-out";
-import { TABS } from "../tabs";
 import { VerifyCodePage } from "../verify-code";
 
 /** 能登录成功的邮箱、密码和验证码。填别的，看得到没成功的样子 */
@@ -23,14 +24,6 @@ const EMAIL = "name@example.com";
 const PASSWORD = "sample2026";
 const CODE = "470369";
 const WRONG = "邮箱或密码不对，请检查后重试";
-
-export const AREAS = [
-  { value: "+86", label: "中国大陆 +86" },
-  { value: "+852", label: "中国香港 +852" },
-  { value: "+853", label: "中国澳门 +853" },
-  { value: "+886", label: "中国台湾 +886" },
-  { value: "+65", label: "新加坡 +65" },
-];
 
 export const ACCOUNT: Screens<"账号"> = {
   账号_登录: ({ onBack }) => <Login onBack={onBack} />,

@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TopBar } from "@/components/ui/top-bar";
 import { useSides } from "@/components/ui/use-sides";
-import { LoadFailedPage } from "./layouts/load-failed";
+import { LoadFailedPage } from "../layouts/load-failed";
 import { useLoad } from "./network";
 
 /** 打开时要等内容的列表页：先显示骨架屏，没拿到换成整页状态。name 是哪一份内容，拿到过的不用再等 */

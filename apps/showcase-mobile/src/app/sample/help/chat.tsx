@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { Chat } from "../../../layouts/screens/support";
-import { Loaded } from "../../../loaded";
+import { Loaded } from "../../../sample-app/loaded";
 
 export default function SupportChatScreen() {
   const router = useRouter();
