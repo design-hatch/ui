@@ -21,6 +21,8 @@ export type DocumentItem = {
   modified: string;
   /** 字节 */
   size: number;
+  /** 只在云端，没有下载到这台电脑，离线时打不开 */
+  cloudOnly?: boolean;
 };
 
 export type SortKey = "name" | "status" | "owner" | "modified" | "size";
@@ -86,6 +88,32 @@ export const toggled = <Value>(list: readonly Value[], value: Value): Value[] =>
 /** 今年的写 12-23 14:30，往年的写 2025-12-23 */
 export const modifiedText = (modified: string, now: string) =>
   modified.slice(0, 4) === now.slice(0, 4) ? modified.slice(5, 16) : modified.slice(0, 10);
+
+/** 今天的写“今天 14:30”，别的和列表里一样 */
+export const dayText = (modified: string, now: string) =>
+  modified.slice(0, 10) === now.slice(0, 10)
+    ? `今天 ${modified.slice(11, 16)}`
+    : modifiedText(modified, now);
+
+const KINDS: Record<string, DocumentItem["kind"]> = {
+  xls: "sheet",
+  xlsx: "sheet",
+  csv: "sheet",
+  numbers: "sheet",
+  ppt: "slides",
+  pptx: "slides",
+  key: "slides",
+};
+
+/** 拖进来的文件叫什么、算哪一种。列表里不写后缀，类型看图标 */
+export function describeFile(fileName: string, type: string): Pick<DocumentItem, "name" | "kind"> {
+  // 点开头的是整个名称，不算后缀
+  const [, base, suffix] = /^(.+)\.([^.]+)$/.exec(fileName) ?? [];
+  return {
+    name: base ?? fileName,
+    kind: type.startsWith("image/") ? "image" : (KINDS[suffix?.toLowerCase() ?? ""] ?? "text"),
+  };
+}
 
 /** 副本的名称：项目计划 副本、项目计划 副本 2 */
 export function copyName(name: string, taken: readonly string[]): string {

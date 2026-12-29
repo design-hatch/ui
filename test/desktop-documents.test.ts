@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   copyName,
+  dayText,
+  describeFile,
   type DocumentItem,
   filterDocuments,
   modifiedText,
@@ -94,4 +96,18 @@ test("改名：空的、带斜杠的、重名的说得出原因", () => {
   assert.match(nameProblem("a/b", []) ?? "", /不能有/);
   assert.match(nameProblem("预算表 ", ["预算表"]) ?? "", /已经有/);
   assert.equal(nameProblem("预算表 2", ["预算表"]), undefined);
+});
+
+test("今天改的写“今天”，别的写日期", () => {
+  const now = "2026-12-23 14:30";
+  assert.equal(dayText("2026-12-23 09:12", now), "今天 09:12");
+  assert.equal(dayText("2026-12-22 18:05", now), "12-22 18:05");
+  assert.equal(dayText("2025-12-23 18:05", now), "2025-12-23");
+});
+
+test("拖进来的文件去掉后缀，按后缀和类型算哪一种", () => {
+  assert.deepEqual(describeFile("报价.XLSX", ""), { name: "报价", kind: "sheet" });
+  assert.deepEqual(describeFile("合影.2.png", "image/png"), { name: "合影.2", kind: "image" });
+  assert.deepEqual(describeFile("说明", ""), { name: "说明", kind: "text" });
+  assert.deepEqual(describeFile(".env", ""), { name: ".env", kind: "text" });
 });

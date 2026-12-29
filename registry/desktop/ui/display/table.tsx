@@ -89,7 +89,7 @@ export type TableProps<Row> = CollectionProps & {
   widths?: TableWidths;
   /** 松手以后叫一次，双击按内容调好时也叫 */
   onWidthsChange?: (widths: TableWidths) => void;
-  /** 首次加载，画骨架，最多 8 行。刷新时不要传，留着旧内容 */
+  /** 首次加载，画骨架，最多 20 行。刷新时不要传，留着旧内容 */
   loading?: boolean;
   /** 没有数据时放什么，默认是小的 EmptyState */
   empty?: ReactNode;
@@ -111,7 +111,7 @@ const SIDE = 8;
 const SELECT = 40;
 const ACTIONS = 48;
 /** 骨架画满表格，最多这么多行；没定高度时画 3 行 */
-const LOADING_ROWS = 8;
+const LOADING_ROWS = 20;
 const LOADING_MIN = 3;
 /** 骨架里名称的条多宽，三行一轮 */
 const LOADING_NAMES = ["w-40", "w-50", "w-30"] as const;

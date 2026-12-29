@@ -88,6 +88,9 @@ export type MessageInputProps = Omit<
   error?: ReactNode;
   /** 不能再发消息。原因写在 placeholder 里 */
   disabled?: boolean;
+  /** 不是聊天时换掉右下角的两处字，例如快速输入写“回车保存”和“保存” */
+  hint?: string;
+  sendLabel?: string;
   /** 只用来排布 */
   className?: string;
 };
@@ -113,6 +116,8 @@ export function MessageInput({
   error,
   disabled = false,
   placeholder = "写点什么…",
+  hint = "回车发送",
+  sendLabel = "发送",
   "aria-label": label = "消息",
   className,
   ref,
@@ -303,10 +308,10 @@ export function MessageInput({
                 ),
           )}
         >
-          {problem || "回车发送"}
+          {problem || hint}
         </div>
         <Button size="sm" disabled={!ready} loading={waiting} onClick={() => void send()}>
-          发送
+          {sendLabel}
         </Button>
       </div>
       {drag && <DropLook {...drag} />}

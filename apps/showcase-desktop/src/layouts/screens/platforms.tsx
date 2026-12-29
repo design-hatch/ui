@@ -4,6 +4,7 @@ import { DesktopBackdrop } from "../../stage/desktop-backdrop";
 import { useFrameCommands } from "../../stage/frame";
 import { WindowView } from "../../stage/window-view";
 import type { Screens } from "../names";
+import { PlatformCompare } from "./platform-compare";
 
 /** 窗口多大、放在桌面的哪里，照画板 */
 const PLACES = {
@@ -41,4 +42,5 @@ function InboxOnDesktop() {
 export default {
   系统差异_macOS: InboxOnDesktop,
   系统差异_Windows: InboxOnDesktop,
+  系统差异_对照: PlatformCompare,
 } satisfies Screens;

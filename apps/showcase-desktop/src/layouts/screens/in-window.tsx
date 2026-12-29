@@ -1,25 +1,24 @@
 import { Plus } from "lucide-react";
-import {
-  cloneElement,
-  type ReactElement,
-  type ReactNode,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-} from "react";
+import type { ReactNode } from "react";
 import { ConfirmHost } from "@/components/ui/dialog";
-import { tabStopIn } from "@/components/ui/focus-return";
 import { IconButton } from "@/components/ui/icon-button";
-import { toast, Toaster } from "@/components/ui/toast";
+import { Toaster } from "@/components/ui/toast";
 import { NAVIGATION } from "../../samples/navigation";
-import { ME } from "../../samples/people";
 import { useFullScreen, useOuterMenu, useWindowActive } from "../../stage/frame";
+import type { AppPaletteProps } from "../app-palette";
 import { AppWindow, type AppWindowProps } from "../app-window";
 import type { Actions } from "../commands";
 import type { ScreenName } from "../names";
 import { useSystemMenu } from "../use-system-menu";
+import { AccountSwitcher, useAccount } from "./account-switcher";
+import { needsShell, notYet } from "./not-here";
+import { NoticeBell, useUnread } from "./notice-bell";
 import { useBackForward } from "./use-back-forward";
+import { useFocusAcrossScreens } from "./use-focus-across-screens";
 import { useGo } from "./use-go";
+import { WindowPalette } from "./window-palette";
+
+export { needsShell, notYet };
 
 /** 侧边栏每一项打开哪一屏。没写的还没做 */
 const SCREENS: Readonly<Record<string, ScreenName>> = {
@@ -29,16 +28,8 @@ const SCREENS: Readonly<Record<string, ScreenName>> = {
   plan: "主窗口_带检查器",
   design: "异常_没有权限",
   meetings: "内容_文件管理",
+  books: "异常_空状态",
 };
-
-/** 展示应用里没做的一步 */
-export const notYet = () => toast.text("这里还没做");
-/** 归桌面外壳管的：关窗口、缩放、全屏，浏览器里做不了 */
-export const needsShell = () => toast.text("装进桌面外壳后才能用");
-
-/** 还没接上弹层的按钮，点了提示一句 */
-const notYetOn = (trigger: ReactElement) =>
-  cloneElement(trigger as ReactElement<{ onClick: () => void }>, { onClick: notYet });
 
 const SHELL: Actions = {
   "new-window": needsShell,
@@ -56,6 +47,8 @@ const SHELL: Actions = {
 export type InWindowProps = Partial<Omit<AppWindowProps, "children">> & {
   /** 轻提示离窗口底边多远。状态栏自己会让开，下面有悬浮工具条、消息输入栏时才写 */
   toastBottom?: number;
+  /** 命令面板里要换掉的：一开始就打开着、写着什么字，搜哪些文件 */
+  palette?: Partial<AppPaletteProps>;
   children: ReactNode;
 };
 
@@ -65,6 +58,7 @@ export function InWindow({
   current = "inbox",
   actions,
   toastBottom,
+  palette,
   children,
   ...rest
 }: InWindowProps) {
@@ -72,6 +66,8 @@ export function InWindow({
   const nav = useBackForward();
   const active = useWindowActive();
   const fullScreen = useFullScreen();
+  const account = useAccount();
+  const unread = useUnread();
   const frame = useFocusAcrossScreens();
   return (
     <AppWindow
@@ -86,9 +82,10 @@ export function InWindow({
       nav={nav}
       active={active}
       fullScreen={fullScreen}
-      account={ME}
-      accountMenu={notYetOn}
-      bell={notYetOn}
+      account={account}
+      accountMenu={(trigger) => <AccountSwitcher trigger={trigger} />}
+      unread={unread}
+      bell={(trigger) => <NoticeBell trigger={trigger} />}
       onSettings={() => go("偏好设置_常规")}
       onClose={needsShell}
       onMinimize={needsShell}
@@ -105,40 +102,10 @@ export function InWindow({
       {...rest}
     >
       {children}
+      <WindowPalette {...palette} />
       <Hosts toastBottom={toastBottom} />
     </AppWindow>
   );
-}
-
-/** 换屏时焦点在哪一块 */
-let left: "sidebar" | "main" | undefined;
-
-/**
- * 真的应用里换一页时外框不动，焦点还在侧边栏那一项上。展示应用每一屏是一个新的窗口，
- * 所以走的时候记下，到了新的一屏再放回同一块。返回的写在窗口框的 ref 上
- */
-function useFocusAcrossScreens() {
-  const frame = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const root = frame.current;
-    // 要在这里看：里面的侧边栏也跟着被拿掉，它会先把焦点挪走
-    return () => {
-      const { activeElement } = document;
-      if (!activeElement || !root?.contains(activeElement)) return;
-      left = activeElement.closest("[data-item]") ? "sidebar" : "main";
-    };
-  }, []);
-  useEffect(() => {
-    const from = left;
-    left = undefined;
-    if (!from || document.activeElement !== document.body) return;
-    const next =
-      from === "sidebar"
-        ? frame.current?.querySelector<HTMLElement>("[data-item][aria-current]")
-        : tabStopIn(frame.current?.querySelector("main"));
-    next?.focus();
-  }, []);
-  return frame;
 }
 
 const MAIN_GROUPS: AppWindowProps["groups"] = NAVIGATION.map((group) =>

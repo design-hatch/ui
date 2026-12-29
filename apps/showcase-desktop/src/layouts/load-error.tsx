@@ -1,0 +1,69 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { EmptyState } from "@/components/ui/empty-state";
+import { toast } from "@/components/ui/toast";
+import { type Submit, useSubmit } from "./use-submit";
+
+export type LoadErrorProps = {
+  /** 再取一次。取到了返回 undefined，外面换成内容 */
+  onRetry: Submit;
+  /** 给客服和开发看的：时间、错误代码、请求编号 */
+  detail: string;
+};
+
+/** 连着几次没加载出来才给看详情 */
+const TIMES = 3;
+
+/** 内容没有加载出来，放在内容卡片里。第一次没成功就算一次，三次以后多一个“查看详情” */
+export function LoadError({ onRetry, detail }: LoadErrorProps) {
+  const { status, failures, submit } = useSubmit(onRetry, "没有加载出来");
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <EmptyState
+        type="error"
+        announce
+        description={
+          failures > 1 ? `重试了 ${failures - 1} 次还是没有成功，请检查网络。` : undefined
+        }
+        action={
+          <Button loading={status === "busy"} onClick={() => void submit()}>
+            重试
+          </Button>
+        }
+        secondaryAction={
+          failures >= TIMES && (
+            <Button variant="ghost" onClick={() => setOpen(true)}>
+              查看详情
+            </Button>
+          )
+        }
+        className="my-auto shrink-0"
+      />
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        wide
+        title="没有加载出来"
+        description="一直不行的话，把下面这段发给客服。"
+        primary={{
+          label: "复制",
+          onClick: async () => {
+            try {
+              await navigator.clipboard.writeText(detail);
+            } catch {
+              return "没有复制成功，请选中文字再复制";
+            }
+            toast.success("已复制");
+          },
+        }}
+        cancel={{ label: "关闭" }}
+      >
+        <pre className="rounded-ui-md bg-ui-bg-sunken p-3 font-ui-sans text-ui-xs wrap-anywhere whitespace-pre-wrap text-ui-text-primary select-text forced-colors:border">
+          {detail}
+        </pre>
+      </Dialog>
+    </>
+  );
+}

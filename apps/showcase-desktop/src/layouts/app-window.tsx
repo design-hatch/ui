@@ -48,8 +48,10 @@ export type AppWindowProps = Pick<
   | "onControlsMove"
   | "ref"
 > & {
-  /** 侧边栏里的几组。文件树、大纲、图层写在组的 content 里 */
+  /** 侧边栏里的几组。文件树、大纲、图层写在组的 content 里。空的 [] 就是没有侧边栏，例如单栏 */
   groups: readonly SidebarGroup[];
+  /** 没有侧边栏时，标题栏里只写这一句，不放前进后退、搜索和铃铛，例如分屏 */
+  title?: string;
   current?: string;
   onSelect?: (key: string) => void;
   /** 侧边栏一直收成图标栏，例如聊天。不传时窗口窄于 900 才收 */
@@ -79,7 +81,7 @@ const asIs = (trigger: ReactElement): ReactNode => trigger;
 
 /**
  * 主窗口的外框：侧边栏、标题栏和菜单栏按平台放好，能开关的几块记到本机。
- * macOS 的圆钮、前进后退和搜索并在侧边栏顶上，侧边栏关掉以后才有标题栏；Windows 一直有标题栏和菜单栏
+ * macOS 的圆钮、前进后退和搜索并在侧边栏顶上，没有侧边栏、关掉以后才有标题栏；Windows 一直有标题栏和菜单栏
  */
 export function AppWindow({
   search,
@@ -92,6 +94,7 @@ export function AppWindow({
   onSettings,
   inspector,
   groups,
+  title,
   current,
   onSelect,
   rail = false,
@@ -101,7 +104,9 @@ export function AppWindow({
 }: AppWindowProps) {
   const platform = usePlatform();
   const mac = platform === "mac";
-  const [sidebarShown, setSidebarShown] = useRemembered("sidebar", true, isFlag);
+  const hasSidebar = groups.length > 0;
+  const [sidebarWanted, setSidebarWanted] = useRemembered("sidebar", true, isFlag);
+  const sidebarShown = hasSidebar && sidebarWanted;
   const [statusShown, setStatusShown] = useRemembered("status-bar", true, isFlag);
   const input = useRef<HTMLInputElement>(null);
   const [searching, setSearching] = useState(false);
@@ -130,7 +135,7 @@ export function AppWindow({
       shown: sidebarShown,
       toggle: () => {
         typing.current = mac && document.activeElement === input.current;
-        setSidebarShown(!sidebarShown);
+        setSidebarWanted(!sidebarShown);
       },
     }),
     [sidebarShown, mac],
@@ -154,38 +159,44 @@ export function AppWindow({
   const history = <BackForward {...nav} />;
   /** 点的东西跟着没了，侧边栏变好以后焦点去它的哪里 */
   const landing = useRef<string>(undefined);
-  const titleBar = (!mac || !sidebarShown) && (
-    <TitleBar
-      icon={<BrandLogo type="mark" size={16} />}
-      nav={history}
-      search={field("page")}
-      end={
-        <>
-          {bell(<IconButton icon={Bell} label="通知" dim dot={unread} />)}
-          {!sidebarShown && (
-            <IconButton
-              icon={Settings}
-              label="偏好设置"
-              shortcut="mod+,"
-              dim
-              onClick={onSettings}
-            />
-          )}
-          {mac && (
-            <IconButton
-              icon={PanelLeft}
-              label="显示侧栏"
-              shortcut="mod+b"
-              dim
-              onClick={() => {
-                landing.current = "[aria-current]";
-                sidebar.toggle();
-              }}
-            />
-          )}
-        </>
-      }
-    />
+  const icon = <BrandLogo type="mark" size={16} />;
+  const onlyTitle = !hasSidebar && title !== undefined;
+  const titleBar = onlyTitle ? (
+    <TitleBar icon={icon} title={title} />
+  ) : (
+    (!mac || !sidebarShown) && (
+      <TitleBar
+        icon={icon}
+        nav={history}
+        search={field("page")}
+        end={
+          <>
+            {bell(<IconButton icon={Bell} label="通知" dim dot={unread} />)}
+            {hasSidebar && !sidebarShown && (
+              <IconButton
+                icon={Settings}
+                label="偏好设置"
+                shortcut="mod+,"
+                dim
+                onClick={onSettings}
+              />
+            )}
+            {hasSidebar && mac && (
+              <IconButton
+                icon={PanelLeft}
+                label="显示侧栏"
+                shortcut="mod+b"
+                dim
+                onClick={() => {
+                  landing.current = "[aria-current]";
+                  sidebar.toggle();
+                }}
+              />
+            )}
+          </>
+        }
+      />
+    )
   );
   const menuBar = (
     <MenuBar
@@ -200,7 +211,7 @@ export function AppWindow({
     <CommandScope
       actions={{
         settings: onSettings,
-        sidebar: { checked: sidebarShown, run: sidebar.toggle },
+        ...(hasSidebar && { sidebar: { checked: sidebarShown, run: sidebar.toggle } }),
         "status-bar": { checked: statusShown, run: statusBar.toggle },
         ...(search && { find }),
         ...actions,
@@ -246,6 +257,8 @@ export function AppWindow({
           }
         >
           {children}
+          {/* 标题栏里不画，⌘[ 和鼠标侧键还要能用 */}
+          {onlyTitle && <div hidden>{history}</div>}
         </Panes>
       </WindowFrame>
     </CommandScope>
