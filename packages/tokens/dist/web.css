@@ -193,8 +193,17 @@
   --leading-ui-tight: 1.2;
   --breakpoint-ui-tablet: 48rem;
   --breakpoint-ui-desktop: 75rem;
-  --text-color-ui-brand-on-solid: var(--color-ui-brand-on-solid);
+  --text-color-ui-text-primary: var(--color-ui-text-primary);
+  --text-color-ui-text-secondary: var(--color-ui-text-secondary);
+  --text-color-ui-text-tertiary: var(--color-ui-text-tertiary);
+  --text-color-ui-text-inverse: var(--color-ui-text-inverse);
   --text-color-ui-text-disabled: var(--color-ui-text-disabled);
+  --text-color-ui-brand-text: var(--color-ui-brand-text);
+  --text-color-ui-brand-on-solid: var(--color-ui-brand-on-solid);
+  --text-color-ui-success-text: var(--color-ui-success-text);
+  --text-color-ui-warning-text: var(--color-ui-warning-text);
+  --text-color-ui-error-text: var(--color-ui-error-text);
+  --text-color-ui-info-text: var(--color-ui-info-text);
   --transition-duration-ui-fast: 100ms;
   --transition-duration-ui-normal: 200ms;
   --transition-duration-ui-slow: 300ms;
@@ -257,14 +266,32 @@
   --ui-shadow-lg-color: #00000099;
   --ui-shadow-md-color: #0000006b;
   --ui-shadow-sm-color: #00000059;
-  --text-color-ui-brand-on-solid: var(--color-ui-brand-on-solid);
+  --text-color-ui-text-primary: var(--color-ui-text-primary);
+  --text-color-ui-text-secondary: var(--color-ui-text-secondary);
+  --text-color-ui-text-tertiary: var(--color-ui-text-tertiary);
+  --text-color-ui-text-inverse: var(--color-ui-text-inverse);
   --text-color-ui-text-disabled: var(--color-ui-text-disabled);
+  --text-color-ui-brand-text: var(--color-ui-brand-text);
+  --text-color-ui-brand-on-solid: var(--color-ui-brand-on-solid);
+  --text-color-ui-success-text: var(--color-ui-success-text);
+  --text-color-ui-warning-text: var(--color-ui-warning-text);
+  --text-color-ui-error-text: var(--color-ui-error-text);
+  --text-color-ui-info-text: var(--color-ui-info-text);
 }
 
 @media (forced-colors: active) {
   :root,
   .dark {
-    --text-color-ui-brand-on-solid: CanvasText;
+    --text-color-ui-text-primary: CanvasText;
+    --text-color-ui-text-secondary: CanvasText;
+    --text-color-ui-text-tertiary: CanvasText;
+    --text-color-ui-text-inverse: CanvasText;
     --text-color-ui-text-disabled: GrayText;
+    --text-color-ui-brand-text: CanvasText;
+    --text-color-ui-brand-on-solid: CanvasText;
+    --text-color-ui-success-text: CanvasText;
+    --text-color-ui-warning-text: CanvasText;
+    --text-color-ui-error-text: CanvasText;
+    --text-color-ui-info-text: CanvasText;
   }
 }

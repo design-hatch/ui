@@ -43,12 +43,14 @@ test("web：每个行高、时长和缓动都能写成类名", () => {
   }
 });
 
-test("web：高对比度下，禁用的字和实心底色上的图标换成系统色，写在深色后面", () => {
+test("web：高对比度下，字和图标换成系统色，写在深色后面", () => {
   const [normal = "", contrast = ""] = buildTheme(tokens, "web").split(
     "@media (forced-colors: active)",
   );
   for (const [name, system] of [
     ["text-disabled", "GrayText"],
+    ["text-secondary", "CanvasText"],
+    ["error-text", "CanvasText"],
     ["brand-on-solid", "CanvasText"],
   ]) {
     // 平时和原来的颜色一样，浅色、深色各写一遍
@@ -56,5 +58,7 @@ test("web：高对比度下，禁用的字和实心底色上的图标换成系�
     assert.match(contrast, new RegExp(`--text-color-ui-${name}: ${system};`));
   }
   assert.match(contrast, /:root,\s+\.dark \{/);
+  // 状态图标自己画了底，上面的符号留着原来的颜色
+  assert.doesNotMatch(contrast, /error-on-solid/);
   assert.doesNotMatch(buildTheme(tokens, "native"), /forced-colors|--text-color/);
 });

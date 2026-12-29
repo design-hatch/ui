@@ -65,7 +65,7 @@ export function Switch({
       nativeButton
       render={<button type="button" />}
       className={cx(
-        "inline-flex h-5 w-9 shrink-0 cursor-default items-center rounded-ui-full p-0.5 transition-colors duration-ui-fast forced-colors:border",
+        "inline-flex h-5 w-9 shrink-0 cursor-default items-center rounded-ui-full p-0.5 transition-colors duration-ui-fast forced-colors:border forced-colors:p-px",
         layer,
         // 点按的范围四周各扩 4
         "before:absolute before:-inset-1",

@@ -17,7 +17,7 @@
 - 页面可能要改的宽高、位置，默认值写成 `[:where(&)]:w-86`。直接写 `w-86`，页面传的 `w-72` 不一定盖得过它：谁赢看样式表里的先后，不看写的先后。
 - 细线用 `border`、`outline` 画，不用高 1 的色块，也不用 `ring-1`：Windows 缩放到 125%、150% 时会发虚。
 - Windows 的高对比度会去掉所有影子，底色也都变成一样的。靠影子或底色才看得出边界、看得出选中的，补一条 `forced-colors:border` 或 `forced-colors:outline`；同一处写了 `outline-none` 的，再补 `forced-colors:outline-solid`，不然画不出来。
-- 禁用的字和图标都写 `text-ui-text-disabled`，高对比度下主题会换成系统的灰色。
+- 图标的颜色写 `text-ui-*` 的字色，禁用的写 `text-ui-text-disabled`，高对比度下由主题换成系统的颜色。浏览器只换文字，不换图标，写死的颜色、拿描边色当图标的颜色都不会跟着换。
 - 自己写 `<input>` 时写上 `type="text"`，不然 Windows 高对比度下禁用的字不会变灰。
 
 ## 弹层

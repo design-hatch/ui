@@ -10,11 +10,24 @@ const HEADER =
 /** 网站的断点，设计变量里没有，见 workspace 的 platforms/web/README.md“尺寸和断点”。单位和 Tailwind 自带的一样用 rem，混用时先后才不会乱 */
 const BREAKPOINTS = { tablet: "48rem", desktop: "75rem" };
 /**
- * Windows 高对比度下换成系统色的文字和图标。底色和文字由浏览器换，图标的颜色不换：压在实心底色上的白图标，
- * 底色换浅以后就看不见了。禁用的字也要用系统的灰色，不然和能用的一个颜色。
+ * Windows 高对比度下换成系统色的文字和图标。底色和文字由浏览器换，图标自己带的颜色不换：压在实心底色上的白图标，
+ * 底色换浅以后就看不见了；深色外观配浅色的高对比度主题时，灰的、彩色的图标都太淡。禁用的字也要用系统的灰色，
+ * 不然和能用的一个颜色。状态图标自己画了底（红圆白叹号），那几种 -on-solid 不换。
  * 只换 text- 开头的类名：同一个颜色当底色用时，由浏览器去换
  */
-const HIGH_CONTRAST = { "color-brand-on-solid": "CanvasText", "color-text-disabled": "GrayText" };
+const HIGH_CONTRAST: Readonly<Record<string, string>> = {
+  "color-text-primary": "CanvasText",
+  "color-text-secondary": "CanvasText",
+  "color-text-tertiary": "CanvasText",
+  "color-text-inverse": "CanvasText",
+  "color-text-disabled": "GrayText",
+  "color-brand-text": "CanvasText",
+  "color-brand-on-solid": "CanvasText",
+  "color-success-text": "CanvasText",
+  "color-warning-text": "CanvasText",
+  "color-error-text": "CanvasText",
+  "color-info-text": "CanvasText",
+};
 /** 只用来在设计稿里画系统界面，代码里由系统绘制 */
 const DESIGN_ONLY = /^(color-system-|font-family-system$)/;
 
