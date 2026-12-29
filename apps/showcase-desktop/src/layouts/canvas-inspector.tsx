@@ -1,0 +1,173 @@
+import { TextAlignCenter, TextAlignEnd, TextAlignStart } from "lucide-react";
+import { ColorField } from "@/components/ui/color-field";
+import type { ColorPanelProps } from "@/components/ui/color-panel";
+import { NumberField } from "@/components/ui/number-field";
+import {
+  PropertyEmpty,
+  PropertyGroup,
+  PropertyPanel,
+  PropertyRow,
+  PropertySwitch,
+} from "@/components/ui/property-panel";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { TextField } from "@/components/ui/text-field";
+import { type Align, KIND_NAMES, type Layer, shared, type TextLayer } from "./canvas-model";
+import type { Canvas } from "./use-canvas";
+
+const ALIGNS = [
+  { value: "start", label: "左对齐", icon: TextAlignStart },
+  { value: "center", label: "居中", icon: TextAlignCenter },
+  { value: "end", label: "右对齐", icon: TextAlignEnd },
+] as const;
+
+const MIXED = "多个值";
+const PLACES = [
+  {
+    label: "位置",
+    fields: [
+      { key: "x", name: "X" },
+      { key: "y", name: "Y" },
+    ],
+  },
+  {
+    label: "尺寸",
+    fields: [
+      { key: "width", name: "宽" },
+      { key: "height", name: "高" },
+    ],
+  },
+] as const;
+
+type Filled = Exclude<Layer, { kind: "image" }>;
+const isFilled = (layer: Layer): layer is Filled => layer.kind !== "image";
+const isText = (layer: Layer): layer is TextLayer => layer.kind === "text";
+
+/** 属性面板：选中一个写它的，选中几个时写一样的那几项，改了就都改 */
+export function CanvasInspector({
+  canvas,
+  swatches,
+}: {
+  canvas: Canvas;
+  swatches: ColorPanelProps["swatches"];
+}) {
+  const layers = canvas.chosen.map(({ layer }) => layer);
+  return (
+    <PropertyPanel className="flex-1">
+      {layers.length === 0 ? (
+        <PropertyEmpty />
+      ) : (
+        <Properties
+          // 换了选中的对象就是新的一份，写了一半的字不会留给下一个
+          key={layers.map(({ id }) => id).join()}
+          canvas={canvas}
+          layers={layers}
+          swatches={swatches}
+        />
+      )}
+    </PropertyPanel>
+  );
+}
+
+function Properties({
+  canvas,
+  layers,
+  swatches,
+}: {
+  canvas: Canvas;
+  layers: readonly Layer[];
+  swatches: ColorPanelProps["swatches"];
+}) {
+  const { selected, change, settle } = canvas;
+  /** tag 一样的连着改几次算一步，写完再算下一步 */
+  const patch = (next: Partial<Layer>, tag?: string) =>
+    change(selected, (layer) => ({ ...layer, ...next }) as Layer, tag);
+  const filled = layers.every(isFilled) ? layers.filter(isFilled) : [];
+  const texts = layers.every(isText) ? layers.filter(isText) : [];
+  const several = layers.length > 1;
+  const name = shared(layers, (layer) => layer.name);
+  const opacity = shared(filled, (layer) => layer.opacity);
+  return (
+    <>
+      <PropertyGroup title={several ? `已选 ${layers.length} 个对象` : "位置和大小"}>
+        <PropertyRow label="名称">
+          <TextField
+            label="名称"
+            labelHidden
+            clearable={false}
+            placeholder={name === null ? MIXED : undefined}
+            value={name ?? ""}
+            onChange={(event) => patch({ name: event.target.value }, "name")}
+            onBlur={() => {
+              // 删光了就离开：写回它是什么，列表里不能有空的
+              change(
+                selected,
+                (layer) => (layer.name.trim() ? layer : { ...layer, name: KIND_NAMES[layer.kind] }),
+                "name",
+              );
+              settle();
+            }}
+          />
+        </PropertyRow>
+        {PLACES.map(({ label, fields }) => (
+          <PropertyRow key={label} label={label}>
+            {fields.map(({ key, name: short }) => (
+              <NumberField
+                key={key}
+                plain
+                label={short}
+                prefix={short}
+                min={label === "尺寸" ? 1 : undefined}
+                placeholder={MIXED}
+                value={shared(layers, (layer) => layer[key])}
+                onValueChange={(value) => {
+                  if (value !== null)
+                    patch(
+                      { [key]: value, ...(key === "width" && texts.length && { wrap: true }) },
+                      key,
+                    );
+                }}
+                onValueCommitted={settle}
+              />
+            ))}
+          </PropertyRow>
+        ))}
+      </PropertyGroup>
+      <PropertyGroup title="外观">
+        {filled.length > 0 && (
+          <PropertyRow label="填充">
+            <ColorField
+              label="填充"
+              labelHidden
+              swatches={swatches}
+              placeholder={MIXED}
+              // 不透明度不一样时也算多个值
+              value={opacity === null ? null : shared(filled, (layer) => layer.fill)}
+              onValueChange={(fill) => patch({ fill }, "fill")}
+              onValueCommitted={settle}
+              opacity={opacity ?? undefined}
+              onOpacityChange={(next) => patch({ opacity: next }, "opacity")}
+            />
+          </PropertyRow>
+        )}
+        {texts.length > 0 && (
+          <PropertyRow label="对齐">
+            <SegmentedControl<Align>
+              label="对齐"
+              iconOnly
+              options={ALIGNS}
+              value={shared(texts, (layer) => layer.align)}
+              onValueChange={(align) => patch({ align })}
+            />
+          </PropertyRow>
+        )}
+        <PropertyRow label="显示" end>
+          <PropertySwitch
+            label="显示"
+            checked={shared(layers, (layer) => !layer.hidden)}
+            onCheckedChange={(shown) => patch({ hidden: !shown })}
+          />
+        </PropertyRow>
+      </PropertyGroup>
+    </>
+  );
+}
