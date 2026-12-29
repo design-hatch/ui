@@ -40,10 +40,9 @@ export function SignIn({
   onRegister,
 }: SignInProps) {
   const [form, setForm] = useState<SignInForm>({
-    email: "",
-    password: "",
-    remember: true,
-    ...initialForm,
+    email: initialForm?.email ?? "",
+    password: initialForm?.password ?? "",
+    remember: initialForm?.remember ?? true,
   });
   /** 原因说的是哪一次填的。改过以后就不再标红 */
   const [tried, setTried] = useState(form);

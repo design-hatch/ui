@@ -24,3 +24,8 @@ test("邮箱只看大概对不对", () => {
   for (const wrong of ["name", "name@", "@example.com", "na me@example.com", "a@b@c"])
     assert.ok(emailProblem(wrong), wrong);
 });
+
+test("服务器没说一共多大时，只写下了多少", () => {
+  assert.equal(downloadText(46 * 1024 * 1024), "已下载 46 MB");
+  assert.equal(downloadText(0, 0, 100), "已下载 0.0 MB");
+});

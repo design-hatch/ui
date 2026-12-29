@@ -1,4 +1,4 @@
-import { useParams } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { ConfirmHost } from "@/components/ui/dialog";
 import { Toaster } from "@/components/ui/toast";
@@ -67,7 +67,7 @@ export function InWindow({
   ...rest
 }: InWindowProps) {
   const go = useGo();
-  const { name: here } = useParams({ strict: false });
+  const router = useRouter();
   const nav = useBackForward();
   const active = useWindowActive();
   const fullScreen = useFullScreen();
@@ -82,7 +82,7 @@ export function InWindow({
       onSelect={(key) => {
         const name = SCREENS[key];
         if (!name) notYet();
-        else if (name === here) onStay?.();
+        else if (router.matchRoute({ to: "/layout/$name", params: { name } })) onStay?.();
         else go(name);
       }}
       nav={nav}

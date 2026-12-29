@@ -9,6 +9,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { cx, focusInner, isComposing } from "@/components/ui/lib";
+import { usePlatform } from "@/components/ui/platform";
 import { CanvasLayers } from "./canvas-layer";
 import {
   type Box,
@@ -20,7 +21,6 @@ import {
   type Layers,
   layersIn,
   type Point,
-  removeLayers,
   resizeBox,
 } from "./canvas-model";
 import { type History, record } from "./canvas-history";
@@ -30,13 +30,17 @@ import type { Canvas } from "./use-canvas";
 import { useCanvasWheel } from "./use-canvas-wheel";
 import { usePointerDrag } from "./use-pointer-drag";
 
-/** 按下去以后在拖什么。before 是按下时的样子，每一下都从它算 */
-type Drag =
+/**
+ * 按下去以后在拖什么。start 是按在画布上的哪一点，拖着时滚动、缩放了也对得上；
+ * before 是按下时的样子，每一下都从它算
+ */
+type Drag = { start: Point } & (
   | { kind: "pan"; view: View }
   | { kind: "draw"; tool: Exclude<Drawn, "text"> }
   | { kind: "resize"; id: string; box: Box; corner: Corner; before: History<Layers> }
   | { kind: "move"; ids: ReadonlySet<string>; before: History<Layers> }
-  | { kind: "marquee"; base: ReadonlySet<string> };
+  | { kind: "marquee"; base: ReadonlySet<string> }
+);
 
 /** 点一下没有拖时画多大 */
 const CLICKED: Record<Exclude<Drawn, "text">, { width: number; height: number }> = {
@@ -89,6 +93,7 @@ function useSpace(area: { current: HTMLElement | null }) {
 export function CanvasView({ canvas }: { canvas: Canvas }) {
   const { layers, placed, selected, chosen, view, tool, editing, setSize } = canvas;
   const area = useRef<HTMLDivElement>(null);
+  const mac = usePlatform() === "mac";
   const space = useSpace(area);
   const hand = tool === "hand" || space;
   const [dragging, setDragging] = useState<Drag["kind"]>();
@@ -114,25 +119,30 @@ export function CanvasView({ canvas }: { canvas: Canvas }) {
     const { left, top } = area.current?.getBoundingClientRect() ?? { left: 0, top: 0 };
     return toCanvas({ x: at.x - left, y: at.y - top }, view);
   };
-  const by = (at: Point, from: Point): Point => ({
-    x: Math.round((at.x - from.x) / view.zoom),
-    y: Math.round((at.y - from.y) / view.zoom),
-  });
 
-  const show = (drag: Drag, at: Point, from: Point) => {
+  /** 正在拖的和光标在哪里 */
+  const active = useRef<{ drag: Drag; at: Point }>(undefined);
+  const show = (drag: Drag, at: Point) => {
+    active.current = { drag, at };
     setDragging(drag.kind);
+    const { start } = drag;
+    const now = pointOf(at);
     if (drag.kind === "pan") {
-      const { x, y, zoom } = drag.view;
-      canvas.setView({ x: x + at.x - from.x, y: y + at.y - from.y, zoom });
+      const { x, y, zoom } = view;
+      canvas.setView({
+        x: Math.round(x + (now.x - start.x) * zoom),
+        y: Math.round(y + (now.y - start.y) * zoom),
+        zoom,
+      });
     } else if (drag.kind === "draw") {
-      setSketch(boxBetween(pointOf(from), pointOf(at), shift.current));
+      setSketch(boxBetween(start, now, shift.current));
     } else if (drag.kind === "marquee") {
-      const box = boxBetween(pointOf(from), pointOf(at));
+      const box = boxBetween(start, now);
       setSketch(box);
       canvas.select([...drag.base, ...layersIn(layers, box)]);
     } else {
       const { before } = drag;
-      const moved = by(at, from);
+      const moved = { x: Math.round(now.x - start.x), y: Math.round(now.y - start.y) };
       if (moved.x === 0 && moved.y === 0) return canvas.setHistory(before);
       const next =
         drag.kind === "move"
@@ -149,21 +159,27 @@ export function CanvasView({ canvas }: { canvas: Canvas }) {
       canvas.setHistory(record(before, next));
     }
   };
+  // 光标没动，底下的滚了、缩放了：拖着的要留在光标下面
+  useLayoutEffect(() => {
+    if (active.current && active.current.drag.kind !== "pan")
+      show(active.current.drag, active.current.at);
+  }, [view]);
   const end = () => {
+    active.current = undefined;
     setDragging(undefined);
     setSketch(undefined);
   };
   const handlers = {
     onMove: show,
     onDrop: (drag: Drag, at: Point, from: Point) => {
-      show(drag, at, from);
+      show(drag, at);
       end();
       if (drag.kind !== "draw") return;
-      const [start, stop] = [pointOf(from), pointOf(at)];
+      const { start } = drag;
       const clicked = Math.hypot(at.x - from.x, at.y - from.y) < 4;
       const box = clicked
         ? { x: Math.round(start.x), y: Math.round(start.y), ...CLICKED[drag.tool] }
-        : boxBetween(start, stop, shift.current);
+        : boxBetween(start, pointOf(at), shift.current);
       // 画框不放进别的画框里
       const inside = drag.tool === "frame" ? undefined : frameAt(layers, start)?.layer.id;
       canvas.draw(drag.tool, box, inside);
@@ -183,7 +199,13 @@ export function CanvasView({ canvas }: { canvas: Canvas }) {
   const layerOf = (target: EventTarget) =>
     (target as Element).closest<HTMLElement>("[data-layer]")?.dataset["layer"];
 
+  /** 按着它点是加选、减选。Mac 上按着 Control 点是右键 */
+  const isMore = (event: MouseEvent) => event.shiftKey || (mac ? event.metaKey : event.ctrlKey);
+  /** 上一下是鼠标按的还是键盘按的，右键菜单要分 */
+  const pointed = useRef(false);
+
   const press = (event: PointerEvent) => {
+    pointed.current = true;
     shift.current = event.shiftKey;
     const target = event.target as Element;
     if (target.closest("textarea")) return;
@@ -191,11 +213,11 @@ export function CanvasView({ canvas }: { canvas: Canvas }) {
     const { activeElement } = document;
     if (activeElement !== area.current && activeElement instanceof HTMLElement)
       flushSync(() => activeElement.blur());
-    // Mac 上按着 Control 点是右键
-    if (event.button !== 0 || event.ctrlKey) return;
-    if (hand) return instant.press(event, { kind: "pan", view });
+    if (event.button !== 0 || (mac && event.ctrlKey)) return;
+    const start = pointOf({ x: event.clientX, y: event.clientY });
+    if (hand) return instant.press(event, { kind: "pan", start, view });
     if (tool === "text") return;
-    if (tool !== "select") return instant.press(event, { kind: "draw", tool });
+    if (tool !== "select") return instant.press(event, { kind: "draw", start, tool });
     const handle = target.closest<HTMLElement>("[data-corner]");
     const [one] = chosen;
     if (handle && one) {
@@ -204,6 +226,7 @@ export function CanvasView({ canvas }: { canvas: Canvas }) {
       if (corner)
         instant.press(event, {
           kind: "resize",
+          start,
           id,
           box: { x, y, width, height },
           corner,
@@ -212,10 +235,10 @@ export function CanvasView({ canvas }: { canvas: Canvas }) {
       return;
     }
     const id = layerOf(target);
-    const more = event.shiftKey || event.metaKey;
+    const more = isMore(event);
     if (id === undefined) {
       if (!more) canvas.select([]);
-      return drag.press(event, { kind: "marquee", base: more ? selected : new Set() });
+      return drag.press(event, { kind: "marquee", start, base: more ? selected : new Set() });
     }
     let next = selected;
     if (more) {
@@ -228,7 +251,12 @@ export function CanvasView({ canvas }: { canvas: Canvas }) {
       canvas.select(next);
     }
     if (next.has(id))
-      drag.press(event, { kind: "move", ids: movable(next), before: canvas.latest.current });
+      drag.press(event, {
+        kind: "move",
+        start,
+        ids: movable(next),
+        before: canvas.latest.current,
+      });
   };
   /** 拖得动的：没锁住的，画框和里面的都选中时只算画框 */
   const movable = (ids: ReadonlySet<string>) =>
@@ -245,21 +273,35 @@ export function CanvasView({ canvas }: { canvas: Canvas }) {
     if (tool === "text") {
       const at = pointOf({ x: event.clientX, y: event.clientY });
       const box = { x: Math.round(at.x), y: Math.round(at.y) - 12, width: 1, height: 24 };
-      canvas.setEditing(canvas.draw("text", box, frameAt(layers, at)?.layer.id));
+      const before = canvas.latest.current;
+      canvas.setEditing({ id: canvas.draw("text", box, frameAt(layers, at)?.layer.id), before });
       return;
     }
     // 选了几个，在其中一个上点一下：只留它
     const id = layerOf(event.target);
-    if (id !== undefined && selected.size > 1 && !event.shiftKey && !event.metaKey)
-      canvas.select([id]);
+    if (id !== undefined && selected.size > 1 && !isMore(event)) canvas.select([id]);
   };
 
   const edit = (id: string | undefined) => {
     const one = placed.find(({ layer }) => layer.id === id);
-    if (one?.layer.kind === "text" && !one.layer.locked) canvas.setEditing(one.layer.id);
+    if (one?.layer.kind === "text" && !one.layer.locked) canvas.setEditing({ id: one.layer.id });
   };
 
+  // 工具条上换了工具，焦点还不在画布上时，按 Esc 也换回选择
+  const { setTool } = canvas;
+  useEffect(() => {
+    if (tool === "select") return;
+    const back = (event: globalThis.KeyboardEvent) => {
+      const target = event.target as Element;
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (target === document.body || target.closest("[role=toolbar]")) setTool("select");
+    };
+    addEventListener("keydown", back);
+    return () => removeEventListener("keydown", back);
+  }, [tool, setTool]);
+
   const onKeyDown = (event: KeyboardEvent) => {
+    pointed.current = false;
     if (event.target !== event.currentTarget || isComposing(event)) return;
     const arrow = ARROWS[event.key];
     if (arrow && !event.metaKey && !event.ctrlKey && !event.altKey) {
@@ -280,7 +322,7 @@ export function CanvasView({ canvas }: { canvas: Canvas }) {
     }
   };
 
-  const editor = placed.find(({ layer }) => layer.id === editing);
+  const editor = placed.find(({ layer }) => layer.id === editing?.id);
   const single = chosen.length === 1 ? chosen[0] : undefined;
   return (
     <div
@@ -302,13 +344,14 @@ export function CanvasView({ canvas }: { canvas: Canvas }) {
         if (!hand && tool === "select") edit(layerOf(event.target));
       }}
       onContextMenuCapture={(event) => {
+        if ((event.target as Element).closest("textarea") || !pointed.current) return;
         const id = layerOf(event.target);
         if (id === undefined) canvas.select([]);
         else if (!selected.has(id)) canvas.select([id]);
       }}
       onKeyDown={onKeyDown}
       onKeyUp={(event) => {
-        if (ARROWS[event.key]) canvas.settle();
+        if (ARROWS[event.key] && event.target === event.currentTarget) canvas.settle();
       }}
       className={cx(
         "absolute inset-0 touch-none overflow-clip rounded-ui-xl select-none",
@@ -340,16 +383,16 @@ export function CanvasView({ canvas }: { canvas: Canvas }) {
         className="absolute top-0 left-0 origin-top-left forced-color-adjust-none"
         style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})` }}
       >
-        <CanvasLayers layers={layers} editing={editing} />
-        {editor?.layer.kind === "text" && (
+        <CanvasLayers layers={layers} editing={editing?.id ?? null} />
+        {editing && editor?.layer.kind === "text" && (
           <CanvasTextEditor
             key={editor.layer.id}
             layer={editor.layer}
             box={editor.box}
-            onDone={(text, size) => {
-              const { id } = editor.layer;
+            onWrite={(text, place) => canvas.write(editing.id, text, place)}
+            onDone={() => {
               canvas.setEditing(null);
-              canvas.setHistory((now) => record(now, writeText(now.now, id, text, size)));
+              canvas.finishWriting(editing);
               // 点到别的框里去的，不把焦点抢回来
               requestAnimationFrame(() => {
                 if (document.activeElement === document.body) area.current?.focus();
@@ -381,22 +424,6 @@ export function CanvasView({ canvas }: { canvas: Canvas }) {
       )}
     </div>
   );
-}
-
-/** 改完字：空的就删掉，没拉过宽度的跟着字变大小，居中和靠右的从那一边变 */
-function writeText(
-  layers: Layers,
-  id: string,
-  text: string,
-  size: { width: number; height: number },
-): Layers {
-  const ids = new Set([id]);
-  if (text.trim() === "") return removeLayers(layers, ids);
-  return changeLayers(layers, ids, (layer) => {
-    if (layer.kind !== "text" || layer.text === text) return layer;
-    const grown = { start: 0, center: 0.5, end: 1 }[layer.align] * (size.width - layer.width);
-    return { ...layer, ...size, text, x: Math.round(layer.x - grown) };
-  });
 }
 
 const place = ({ x: left, y: top, width, height }: Box) => ({ left, top, width, height });

@@ -11,6 +11,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import type { IconComponent } from "@/components/ui/lib";
 import { List, ListItem } from "@/components/ui/list-item";
 import { LinkButton } from "./link-button";
+import { onlyOnRow } from "./only-on-row";
 import { recentTime } from "./recent-time";
 
 export type RecentFile = {
@@ -116,61 +117,66 @@ export function Welcome({
             <LinkButton onClick={() => onForget(recent.map(({ id }) => id))}>清空</LinkButton>
           )}
         </div>
-        <ContextMenu
-          disabled={recent.length === 0}
-          menu={() => {
-            const file = recent.find(({ id }) => selected.has(id));
-            return file && menu(file);
-          }}
+        <div
+          onContextMenuCapture={onlyOnRow("[role=row]")}
+          className="flex min-h-0 flex-1 flex-col"
         >
-          <List
-            label="最近打开"
-            className="min-h-0 flex-1"
-            inset
-            plainNames
-            lines={2}
-            items={items}
-            selected={selected}
-            onSelectedChange={setSelected}
-            onOpen={(id) => {
-              const file = recent.find((one) => one.id === id);
-              if (file) open(file);
+          <ContextMenu
+            menu={() => {
+              const file = recent.find(({ id }) => selected.has(id));
+              return file && menu(file);
             }}
-            onDelete={onForget}
-            empty={
-              <EmptyState
-                size="sm"
-                title="还没有打开过文件"
-                description="打开过的会列在这里，方便接着用。"
-              />
-            }
           >
-            {(file) => (
-              <ListItem
-                title={file.name}
-                icon={file.icon}
-                description={file.missing ? "找不到了，双击重新选位置" : file.place}
-                missing={file.missing}
-                trailing={recentTime(file.opened, now)}
-                actions={
-                  <DropdownMenu
-                    align="end"
-                    trigger={
-                      <IconButton
-                        size="sm"
-                        icon={Ellipsis}
-                        label={`“${file.name}”的更多操作`}
-                        tooltip={false}
-                      />
-                    }
-                  >
-                    {menu(file)}
-                  </DropdownMenu>
-                }
-              />
-            )}
-          </List>
-        </ContextMenu>
+            <List
+              label="最近打开"
+              className="min-h-0 flex-1"
+              inset
+              plainNames
+              lines={2}
+              multiple={false}
+              items={items}
+              selected={selected}
+              onSelectedChange={setSelected}
+              onOpen={(id) => {
+                const file = recent.find((one) => one.id === id);
+                if (file) open(file);
+              }}
+              onDelete={onForget}
+              empty={
+                <EmptyState
+                  size="sm"
+                  title="还没有打开过文件"
+                  description="打开过的会列在这里，方便接着用。"
+                />
+              }
+            >
+              {(file) => (
+                <ListItem
+                  title={file.name}
+                  icon={file.icon}
+                  description={file.missing ? "找不到了，双击重新选位置" : file.place}
+                  missing={file.missing}
+                  trailing={recentTime(file.opened, now)}
+                  actions={
+                    <DropdownMenu
+                      align="end"
+                      trigger={
+                        <IconButton
+                          size="sm"
+                          icon={Ellipsis}
+                          label={`“${file.name}”的更多操作`}
+                          tooltip={false}
+                        />
+                      }
+                    >
+                      {menu(file)}
+                    </DropdownMenu>
+                  }
+                />
+              )}
+            </List>
+          </ContextMenu>
+        </div>
       </section>
     </main>
   );
