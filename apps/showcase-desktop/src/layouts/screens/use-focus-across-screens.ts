@@ -25,7 +25,7 @@ export function useFocusAcrossScreens() {
     return () => {
       const { activeElement } = document;
       if (!activeElement || !root?.contains(activeElement)) return;
-      left = activeElement.closest("[data-item]") ? "sidebar" : "main";
+      left = activeElement.closest("[data-item], nav [role=tree]") ? "sidebar" : "main";
     };
   }, []);
   useEffect(() => {
@@ -35,9 +35,11 @@ export function useFocusAcrossScreens() {
     // 新的一屏自己安排了光标停在哪的，不动
     if (!root || !from || document.activeElement !== document.body) return;
     const main = root.querySelector<HTMLElement>("main");
-    // 去的那一屏可能没有侧边栏，也可能没有列表
+    // 去的那一屏侧边栏里可能是文件树，可能没有侧边栏，也可能没有列表
     const stop =
-      (from === "sidebar" && root.querySelector<HTMLElement>("[data-item][aria-current]")) ||
+      (from === "sidebar" &&
+        (root.querySelector<HTMLElement>("[data-item][aria-current]") ??
+          tabStopIn(root.querySelector("nav [role=tree]")))) ||
       tabStopIn(main);
     if (stop) stop.focus();
     else landOn(main ?? root);

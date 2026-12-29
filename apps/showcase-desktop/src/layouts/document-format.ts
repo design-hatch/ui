@@ -1,9 +1,12 @@
 import { Image } from "@tiptap/extension-image";
+import { TaskList } from "@tiptap/extension-list";
+import { TableKit } from "@tiptap/extension-table";
 import { Placeholder, Selection } from "@tiptap/extensions";
 import { type Editor, Extension, generateHTML } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
 import { cx } from "@/components/ui/lib";
 import { findPlugin } from "./document-find";
+import { DocumentTask } from "./document-task";
 import type { DocumentContent } from "./document-text";
 
 // 正文支持哪些格式、长什么样
@@ -84,6 +87,10 @@ export const documentFormats = () => [
     },
   }),
   ParagraphNote,
+  TaskList,
+  DocumentTask,
+  // 一列最窄 80，放不下时表格自己横着滚动
+  TableKit.configure({ table: { cellMinWidth: 80 } }),
   Image.configure({ allowBase64: true }),
   // 去填链接地址、去查找栏时，选中的字还标着
   Selection,
@@ -93,10 +100,10 @@ export const documentFormats = () => [
 
 /** 正文的样子。段和段之间 16，照设计稿 */
 export const documentLook = cx(
-  "text-ui-md leading-ui-relaxed break-words text-ui-text-primary outline-none [&_*+:is(p,h1,h2,h3,ul,ol,li,blockquote,pre,hr,img)]:mt-4",
+  "text-ui-md leading-ui-relaxed break-words text-ui-text-primary outline-none [&_*+:is(p,h1,h2,h3,ul,ol,li,blockquote,pre,hr,img,.tableWrapper)]:mt-4",
   "[&_h1]:text-ui-4xl [&_h1]:font-bold [&_h2]:text-ui-xl [&_h3]:text-ui-lg [&_:is(h1,h2,h3)]:leading-ui-tight [&_:is(h2,h3)]:font-semibold",
   "[&_[data-note]]:text-ui-sm [&_[data-note]]:leading-ui-normal [&_[data-note]]:text-ui-text-secondary",
-  "[&_li]:relative [&_ul>li]:pl-6.5 [&_ul>li]:before:absolute [&_ul>li]:before:left-0 [&_ul>li]:before:text-ui-text-secondary [&_ul>li]:before:content-['•']",
+  "[&_li]:relative [&_ul:not([data-type])>li]:pl-6.5 [&_ul:not([data-type])>li]:before:absolute [&_ul:not([data-type])>li]:before:left-0 [&_ul:not([data-type])>li]:before:text-ui-text-secondary [&_ul:not([data-type])>li]:before:content-['•']",
   "[&_ol]:list-decimal [&_ol]:pl-6 [&_ol>li]:marker:text-ui-text-secondary",
   "[&_blockquote]:border-l-2 [&_blockquote]:border-ui-border-default [&_blockquote]:pl-4 [&_blockquote]:text-ui-text-secondary",
   "[&_code]:font-ui-mono [&_code]:text-ui-sm [&_:not(pre)>code]:rounded-ui-sm [&_:not(pre)>code]:bg-ui-bg-sunken [&_:not(pre)>code]:px-1",
@@ -105,6 +112,7 @@ export const documentLook = cx(
   "[&_a]:text-ui-brand-text [&_a]:underline [&_a]:underline-offset-4",
   "[&_img]:block [&_img]:w-full [&_img]:rounded-ui-lg [&_img]:object-cover",
   "[&_img.ProseMirror-selectednode]:outline-2 [&_img.ProseMirror-selectednode]:outline-offset-2 [&_img.ProseMirror-selectednode]:outline-ui-border-selected",
+  "[&_.tableWrapper]:overflow-x-auto [&_table]:w-full [&_table]:table-fixed [&_table]:border-collapse [&_:is(td,th)]:relative [&_:is(td,th)]:border [&_:is(td,th)]:border-ui-border-default [&_:is(td,th)]:px-3 [&_:is(td,th)]:py-2 [&_:is(td,th)]:text-left [&_:is(td,th)]:align-top [&_th]:bg-ui-bg-page [&_th]:font-medium [&_.selectedCell]:bg-ui-brand-muted",
   "[&_.is-editor-empty]:before:pointer-events-none [&_.is-editor-empty]:before:float-left [&_.is-editor-empty]:before:h-0 [&_.is-editor-empty]:before:text-ui-text-tertiary [&_.is-editor-empty]:before:content-[attr(data-placeholder)]",
   "[&_.selection]:bg-ui-brand-muted",
   // 找到的都标出来，停着的那一处用实底

@@ -8,10 +8,10 @@ import type { Mail } from "../mails";
 import { createStore } from "../store";
 import { useKept } from "../use-kept";
 import { InWindow, needsShell, notYet } from "./in-window";
-import { navigationWith } from "./navigation-with";
+import { mainGroupsWith } from "./main-groups";
 import { useGo } from "./use-go";
 
-const GROUPS = navigationWith({
+const GROUPS = mainGroupsWith({
   key: "mail",
   label: "邮件",
   icon: MailIcon,

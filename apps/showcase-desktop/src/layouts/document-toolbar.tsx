@@ -33,7 +33,9 @@ const read = (editor: Editor) => ({
   strike: editor.isActive("strike"),
   bullet: editor.isActive("bulletList"),
   ordered: editor.isActive("orderedList"),
+  todo: editor.isActive("taskList"),
   link: editor.isActive("link"),
+  table: editor.isActive("table"),
   undo: editor.can().undo(),
   redo: editor.can().redo(),
 });
@@ -45,7 +47,6 @@ export function DocumentToolbar({
   more,
   onLink,
   onImage,
-  onMissing,
 }: {
   editor: Editor;
   /** 停下来几秒了，变淡 */
@@ -54,8 +55,6 @@ export function DocumentToolbar({
   more?: ReactNode;
   onLink: (from: ToolAnchor) => void;
   onImage: () => void;
-  /** 还没做的 */
-  onMissing: () => void;
 }) {
   const now = useEditorState({ editor, selector: ({ editor: latest }) => read(latest) });
   const chain = () => editor.chain().focus();
@@ -158,7 +157,14 @@ export function DocumentToolbar({
               selected: now.ordered,
               onSelect: () => chain().toggleOrderedList().run(),
             },
-            { key: "todo", icon: ListChecks, label: "待办列表", onSelect: onMissing },
+            {
+              key: "todo",
+              icon: ListChecks,
+              label: "待办列表",
+              shortcut: "mod+shift+9",
+              selected: now.todo,
+              onSelect: () => chain().toggleTaskList().run(),
+            },
           ],
         },
         {
@@ -166,7 +172,16 @@ export function DocumentToolbar({
           tools: [
             { key: "link", icon: Link, label: "链接", selected: now.link, onSelect: onLink },
             { key: "image", icon: Image, label: "图片", onSelect: onImage },
-            { key: "table", icon: Table, label: "表格", onSelect: onMissing },
+            {
+              key: "table",
+              icon: Table,
+              label: "表格",
+              selected: now.table,
+              // 光标在表格里时换成菜单
+              ...(now.table
+                ? { menu: <TableItems editor={editor} /> }
+                : { onSelect: () => chain().insertTable({ rows: 3, cols: 3 }).run() }),
+            },
           ],
         },
       ]}
@@ -192,5 +207,24 @@ export function DocumentToolbar({
         </>
       }
     />
+  );
+}
+
+/** 表格里增减行列 */
+function TableItems({ editor }: { editor: Editor }) {
+  const chain = () => editor.chain().focus();
+  return (
+    <>
+      <MenuItem onSelect={() => chain().addRowBefore().run()}>在上面加一行</MenuItem>
+      <MenuItem onSelect={() => chain().addRowAfter().run()}>在下面加一行</MenuItem>
+      <MenuItem onSelect={() => chain().addColumnBefore().run()}>在左边加一列</MenuItem>
+      <MenuItem onSelect={() => chain().addColumnAfter().run()}>在右边加一列</MenuItem>
+      <MenuDivider />
+      <MenuItem onSelect={() => chain().deleteRow().run()}>删除这一行</MenuItem>
+      <MenuItem onSelect={() => chain().deleteColumn().run()}>删除这一列</MenuItem>
+      <MenuItem danger onSelect={() => chain().deleteTable().run()}>
+        删除表格
+      </MenuItem>
+    </>
   );
 }

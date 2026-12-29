@@ -9,10 +9,10 @@ import type { Conversation } from "../chat";
 import { type Draft, useChat } from "../use-chat";
 import { useKept } from "../use-kept";
 import { InWindow, notYet } from "./in-window";
-import { navigationWith } from "./navigation-with";
+import { mainGroupsWith } from "./main-groups";
 import { useGo } from "./use-go";
 
-const GROUPS = navigationWith({ key: "chat", label: "消息", icon: MessageCircle });
+const GROUPS = mainGroupsWith({ key: "chat", label: "消息", icon: MessageCircle });
 /** 输入栏高 96，加上窗口下边的 12 和中间的 12 */
 const ABOVE_INPUT = 120;
 

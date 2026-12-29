@@ -2,7 +2,7 @@ import { Heading1, Heading2, Heading3 } from "lucide-react";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { Table } from "@/components/ui/table";
 import { EDITOR_BUDGET, EDITOR_DOCUMENTS, EDITOR_UNSAVED } from "../../samples/editor-documents";
-import { PALETTE_FILES } from "../../samples/editor-palette";
+import { PALETTE_COMMANDS, PALETTE_FILES } from "../../samples/editor-palette";
 import { fakeRequest } from "../../samples/fake-request";
 import { NOW } from "../../samples/now";
 import { PHOTOS } from "../../samples/photos";
@@ -14,9 +14,8 @@ import type { Pane, Panes } from "../editor-panes";
 import { EditorWorkspace, type WorkspaceHandle } from "../editor-workspace";
 import type { FindText } from "../find-bar";
 import { useKept } from "../use-kept";
-import { InWindow, notYet } from "./in-window";
+import { InWindow } from "./in-window";
 import { useGo } from "./use-go";
-import { WindowPalette } from "./window-palette";
 
 const LEVELS = [Heading1, Heading2, Heading3] as const;
 
@@ -96,24 +95,47 @@ export function EditorWindow({
 
   return (
     <InWindow
-      groups={[
-        {
-          key: "outline",
-          label: "大纲",
-          items: outline.map(({ index, level, text }) => ({
-            key: String(index),
-            label: text,
-            icon: LEVELS[level - 1] ?? Heading3,
-          })),
-          content: outline.length === 0 && (
-            <p className="px-3 text-ui-xs text-ui-text-tertiary">
-              {content ? "写上标题，这里会列出来" : current ? "这一份没有大纲" : "没有打开的文档"}
-            </p>
-          ),
-        },
-      ]}
+      // 分成两栏时没有侧边栏，标题栏里只写应用名
+      title="应用名"
+      groups={
+        panes.list.length > 1
+          ? []
+          : [
+              {
+                key: "outline",
+                label: "大纲",
+                items: outline.map(({ index, level, text }) => ({
+                  key: String(index),
+                  label: text,
+                  icon: LEVELS[level - 1] ?? Heading3,
+                })),
+                content: outline.length === 0 && (
+                  <p className="px-3 text-ui-xs text-ui-text-tertiary">
+                    {content
+                      ? "写上标题，这里会列出来"
+                      : current
+                        ? "这一份没有大纲"
+                        : "没有打开的文档"}
+                  </p>
+                ),
+              },
+            ]
+      }
       current={String(heading)}
       onSelect={(key) => workspace.current?.goTo(Number(key))}
+      palette={{
+        // 这几份就在这个窗口里打开，别的去它自己的那一屏
+        files: PALETTE_FILES.map(({ screen, ...item }) => ({
+          ...item,
+          onSelect: () =>
+            documents.find(item.value) ? workspace.current?.open(item.value) : go(screen),
+        })),
+        commands: PALETTE_COMMANDS.map(({ screen: _, ...item }) => ({
+          ...item,
+          onSelect: () => workspace.current?.add(),
+        })),
+        ...palette,
+      }}
       // 让开状态栏和悬浮工具条
       toastBottom={120}
     >
@@ -126,16 +148,6 @@ export function EditorWindow({
         onHeadingChange={setHeading}
         defaultFind={find}
         defaultAsking={unsaved ? "plan" : undefined}
-        onMissing={notYet}
-      />
-      <WindowPalette
-        // 这几份就在这个窗口里打开，别的去它自己的那一屏
-        files={PALETTE_FILES.map(({ screen, ...item }) => ({
-          ...item,
-          onSelect: () =>
-            documents.find(item.value) ? workspace.current?.open(item.value) : go(screen),
-        }))}
-        {...palette}
       />
     </InWindow>
   );
