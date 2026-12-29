@@ -1,5 +1,5 @@
 import { Check, Plus, Trash2, Undo2 } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { memo, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ContextMenu } from "@/components/ui/context-menu";
 import { MenuItem } from "@/components/ui/dropdown-menu";
@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { cx, isComposing } from "@/components/ui/lib";
 import { ScrollArea } from "@/components/ui/scroll-bar";
 import { TextField } from "@/components/ui/text-field";
+import { onlyOnRow } from "./only-on-row";
 import { dateText, leftText, type Todo } from "./todos";
 
 export type TodayProps = {
@@ -14,16 +15,20 @@ export type TodayProps = {
   /** 搜索框里写的 */
   query?: string;
   now: string;
-  /** 加一件，返回它的 id，用来滚到看得见的地方 */
+  /** 加一件，返回它的 id，出现以后滚到看得见的地方。晚一点才写进 todos 也行 */
   onAdd: (text: string) => string;
   onDoneChange: (id: string, done: boolean) => void;
   onRemove: (id: string) => void;
 };
 
+// 滚动区自己也有 data-id
+const ROW = "li[data-id]";
+
 /** 今天：中间一列，不宽于 640。写一件事按回车加进去，做完的打勾，留在原处 */
 export function Today({ todos, query = "", now, onAdd, onDoneChange, onRemove }: TodayProps) {
-  const [text, setText] = useState("");
-  const [added, setAdded] = useState<string>();
+  /** 刚加的，还没滚过去 */
+  const added = useRef<string>(undefined);
+  /** 点右键的是哪一件 */
   const [target, setTarget] = useState<string>();
   const field = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -36,8 +41,18 @@ export function Today({ todos, query = "", now, onAdd, onDoneChange, onRemove }:
       (row): row is HTMLElement => row instanceof HTMLElement && row.dataset.id === id,
     );
   useLayoutEffect(() => {
-    if (added) rowOf(added)?.scrollIntoView({ block: "nearest" });
-  }, [added]);
+    const row = added.current && rowOf(added.current);
+    if (!row) return;
+    added.current = undefined;
+    row.scrollIntoView({ block: "nearest" });
+  });
+
+  // 勾一件时只重画那一行
+  const latest = useRef(onDoneChange);
+  useEffect(() => {
+    latest.current = onDoneChange;
+  });
+  const [change] = useState(() => (id: string, done: boolean) => latest.current(id, done));
 
   const remove = (id: string) => {
     const row = rowOf(id);
@@ -60,69 +75,107 @@ export function Today({ todos, query = "", now, onAdd, onDoneChange, onRemove }:
               {dateText(now)}，{leftText(todos)}
             </p>
           </div>
-          <TextField
+          <AddField
             ref={field}
-            label="添加一件事"
-            labelHidden
-            size="lg"
-            on="page"
-            icon={Plus}
-            placeholder="添加一件事，按回车确认"
-            value={text}
-            onChange={({ target: { value } }) => setText(value)}
-            onKeyDown={(event) => {
-              if (event.key !== "Enter" || isComposing(event) || event.repeat) return;
-              event.preventDefault();
-              if (!text.trim()) return;
-              setAdded(onAdd(text.trim()));
-              setText("");
+            onAdd={(text) => {
+              added.current = onAdd(text);
             }}
           />
-          <ContextMenu
-            disabled={shown.length === 0}
-            menu={
-              chosen && (
-                <>
-                  <MenuItem
-                    icon={chosen.done ? Undo2 : Check}
-                    onSelect={() => onDoneChange(chosen.id, !chosen.done)}
-                  >
-                    {chosen.done ? "标为没做完" : "标为做完"}
-                  </MenuItem>
-                  <MenuItem icon={Trash2} danger onSelect={() => remove(chosen.id)}>
-                    删除
-                  </MenuItem>
-                </>
-              )
-            }
+          <div
+            onContextMenuCapture={(event) => {
+              const row = (event.target as Element).closest<HTMLElement>(ROW);
+              if (row) setTarget(row.dataset.id);
+              onlyOnRow(ROW)(event);
+            }}
           >
-            <div className="overflow-clip rounded-ui-xl bg-ui-bg-surface shadow-ui-sm forced-colors:outline">
-              {shown.length ? (
-                <ul ref={list} aria-label="今天的事" className="flex flex-col py-1">
-                  {shown.map(({ id, text: name, done }) => (
-                    <li key={id} data-id={id} onContextMenuCapture={() => setTarget(id)}>
-                      <Checkbox
-                        checked={done}
-                        onCheckedChange={(next) => onDoneChange(id, next)}
-                        className="w-full px-4 py-[calc((44px-1lh)/2)]"
-                      >
-                        <span className={cx(done && "text-ui-text-tertiary")}>{name}</span>
-                      </Checkbox>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <EmptyState
-                  type={word ? "no-result" : "empty"}
-                  title={word ? `没有找到“${query.trim()}”` : "今天还没有安排"}
-                  description={word ? "换个词试试。" : "想到什么就写在上面，按回车加进来。"}
-                  announce
-                />
-              )}
-            </div>
-          </ContextMenu>
+            <ContextMenu
+              menu={
+                chosen && (
+                  <>
+                    <MenuItem
+                      icon={chosen.done ? Undo2 : Check}
+                      onSelect={() => onDoneChange(chosen.id, !chosen.done)}
+                    >
+                      {chosen.done ? "标为没做完" : "标为做完"}
+                    </MenuItem>
+                    <MenuItem icon={Trash2} danger onSelect={() => remove(chosen.id)}>
+                      删除
+                    </MenuItem>
+                  </>
+                )
+              }
+            >
+              <div className="overflow-clip rounded-ui-xl bg-ui-bg-surface shadow-ui-sm forced-colors:outline">
+                {shown.length ? (
+                  <ul ref={list} aria-label="今天的事" className="flex flex-col py-1">
+                    {shown.map((todo) => (
+                      <TodoRow key={todo.id} todo={todo} onDoneChange={change} />
+                    ))}
+                  </ul>
+                ) : (
+                  <EmptyState
+                    type={word ? "no-result" : "empty"}
+                    title={word ? `没有找到“${query.trim()}”` : "今天还没有安排"}
+                    description={word ? "换个词试试。" : "想到什么就写在上面，按回车加进来。"}
+                    announce
+                  />
+                )}
+              </div>
+            </ContextMenu>
+          </div>
         </div>
       </ScrollArea>
     </main>
   );
 }
+
+/** 写的字留在这里，打字时不重画下面的列表 */
+function AddField({
+  ref,
+  onAdd,
+}: {
+  ref: RefObject<HTMLInputElement | null>;
+  onAdd: (text: string) => void;
+}) {
+  const [text, setText] = useState("");
+  return (
+    <TextField
+      ref={ref}
+      label="添加一件事"
+      labelHidden
+      size="lg"
+      on="page"
+      icon={Plus}
+      placeholder="添加一件事，按回车确认"
+      value={text}
+      onValueChange={setText}
+      onKeyDown={(event) => {
+        if (event.key !== "Enter" || isComposing(event) || event.repeat) return;
+        event.preventDefault();
+        if (!text.trim()) return;
+        onAdd(text.trim());
+        setText("");
+      }}
+    />
+  );
+}
+
+const TodoRow = memo(function TodoRow({
+  todo: { id, text, done },
+  onDoneChange,
+}: {
+  todo: Todo;
+  onDoneChange: (id: string, done: boolean) => void;
+}) {
+  return (
+    <li data-id={id}>
+      <Checkbox
+        checked={done}
+        onCheckedChange={(next) => onDoneChange(id, next)}
+        className="w-full px-4 py-[calc((44px-1lh)/2)]"
+      >
+        <span className={cx(done && "text-ui-text-tertiary")}>{text}</span>
+      </Checkbox>
+    </li>
+  );
+});
