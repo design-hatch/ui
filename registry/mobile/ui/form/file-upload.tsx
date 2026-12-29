@@ -12,7 +12,7 @@ import { UploadFileItem, type UploadFileItemProps } from "@/components/ui/upload
 
 export type UploadFile = Pick<
   UploadFileItemProps,
-  "name" | "size" | "state" | "progress" | "reason" | "icon"
+  "name" | "size" | "state" | "progress" | "reason" | "note" | "icon"
 > & { id: string };
 
 export type FileUploadProps = {

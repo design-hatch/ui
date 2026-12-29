@@ -79,6 +79,13 @@ const STATES: { label: string; files: UploadFile[]; error?: string }[] = [
       { ...BUDGET, id: "2", state: "error", reason: "网络已断开" },
     ],
   },
+  {
+    label: "换掉名称下面那一行，没有大小的记录",
+    files: [
+      { ...NOTES, id: "1", note: "断在 0.8 / 2.4 MB，会自己接着传" },
+      { id: "2", name: "三天前的记录.pdf" },
+    ],
+  },
   { label: "提交时检查出错", files: [], error: "至少上传一个文件" },
 ];
 

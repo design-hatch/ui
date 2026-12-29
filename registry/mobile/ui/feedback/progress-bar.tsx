@@ -19,6 +19,8 @@ export type ProgressBarProps = {
   state?: ProgressState;
   /** 完成或失败时右边的文字，写具体结果，例如“上传失败” */
   result?: string;
+  /** 进行中右边的文字，默认是百分比。数得出来的写数量，例如“约 35 箱” */
+  detail?: string;
   /** 只用来排布，例如 flex-1 */
   className?: string;
 };
@@ -29,6 +31,7 @@ export function ProgressBar({
   value,
   state = "running",
   result = state === "error" ? "失败" : "已完成",
+  detail,
   className,
 }: ProgressBarProps) {
   const { percent, animated, accessibility } = useProgress({ value, state, label, result });
@@ -42,7 +45,7 @@ export function ProgressBar({
       <View className="flex-row items-center gap-2">
         <Text className="flex-1 text-ui-sm text-ui-text-primary">{label}</Text>
         {state === "running" ? (
-          <Text className="text-ui-sm text-ui-text-secondary">{percent}%</Text>
+          <Text className="text-ui-sm text-ui-text-secondary">{detail ?? `${percent}%`}</Text>
         ) : (
           <>
             <StatusIcon tone={state} size={16} />

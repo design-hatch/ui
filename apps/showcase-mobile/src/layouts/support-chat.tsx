@@ -7,11 +7,10 @@ import { ChatNotice } from "@/components/ui/chat-notice";
 import { Chip } from "@/components/ui/chip";
 import { dayNumber } from "@/components/ui/date";
 import { EllipsisIcon, FileTextIcon, ImageIcon } from "@/components/ui/icons";
-import { MessageBubble } from "@/components/ui/message-bubble";
+import { MessageBubble, type MessageFile } from "@/components/ui/message-bubble";
 import { MessageInput } from "@/components/ui/message-input";
 import { usePresence } from "@/components/ui/motion";
 import { TopBar } from "@/components/ui/top-bar";
-import type { UploadFileItemProps } from "@/components/ui/upload-file-item";
 import { useSides } from "@/components/ui/use-sides";
 import { formatClock } from "./format-clock";
 
@@ -26,7 +25,7 @@ export type ChatContent =
   | { type?: "text"; text: string }
   /** image 传 null 是还没拿到地址。description 说图里是什么，给读屏念 */
   | { type: "image"; image: ImageSourcePropType | null; description?: string }
-  | { type: "file"; file: Pick<UploadFileItemProps, "name" | "size" | "icon"> };
+  | { type: "file"; file: MessageFile };
 
 export type ChatMessage = {
   id: string;

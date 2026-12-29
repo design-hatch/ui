@@ -41,6 +41,7 @@ export function StepsDemo() {
       <View className="gap-8 pt-3">
         <Steps items={ITEMS} current={current} error={error} />
         <Steps variant="compact" items={ITEMS} current={current} />
+        <Steps variant="compact" items={ITEMS.slice(0, 2)} current={Math.min(current, 1)} />
         <Steps variant="vertical" items={ITEMS} current={current} error={error} />
       </View>
     </Section>

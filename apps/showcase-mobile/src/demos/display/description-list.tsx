@@ -36,6 +36,18 @@ export function DescriptionListDemo() {
           action={{ label: "复制", icon: CopyIcon, onPress: () => toast.text("已复制") }}
         />
       </DescriptionList>
+      <Text className="text-ui-xs text-ui-text-secondary">
+        费用的最后一行用合计；要留意的一项用橙色
+      </Text>
+      <DescriptionList>
+        <DescriptionItem label="场地费" value="¥180.00" />
+        <DescriptionItem label="材料费" value="¥36.00" />
+        <DescriptionItem layout="total" label="合计" value="¥216.00" />
+      </DescriptionList>
+      <DescriptionList>
+        <DescriptionItem label="联系人" value="李四" />
+        <DescriptionItem tone="warning" label="材料" value="还缺一张照片" />
+      </DescriptionList>
       <Text className="text-ui-xs text-ui-text-secondary">放进弹层时，去掉底色和影子</Text>
       <View className="rounded-ui-3xl bg-ui-bg-raised px-4">
         <DescriptionList plain>

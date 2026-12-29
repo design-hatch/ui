@@ -38,6 +38,11 @@ export function ListDemo() {
         />
         <ListItem title="版本" value="1.0.0" />
       </ListGroup>
+      <ListGroup title="尾部文字强调">
+        <ListItem title="活动开始 24 小时前" value="全部退回" />
+        <ListItem title="24 小时以内" value="退一半" valueTone="strong" />
+        <ListItem title="我排在第几个" value="第 3 个" valueTone="brand" />
+      </ListGroup>
       <ListGroup divider="inset-avatar">
         <ListItem
           avatar="名"

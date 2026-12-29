@@ -13,12 +13,18 @@ export function ListGroup({
   title,
   footer,
   divider = "inset",
+  plain = false,
+  sunken = false,
   className,
   children,
 }: {
   title?: string;
   footer?: string;
   divider?: DividerInset;
+  /** 弹层里只放列表时打开：没有底色、影子和圆角，一直铺到弹层两边。弹层要关掉 padded */
+  plain?: boolean;
+  /** 弹层里和文字、按钮放在一起时打开：弹层也是白的，改用凹陷底色，不加影子 */
+  sunken?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -26,13 +32,21 @@ export function ListGroup({
   return (
     <View className={cx("gap-2", className)}>
       {title && (
-        <Text accessibilityRole="header" className="text-ui-sm text-ui-text-secondary">
+        <Text
+          accessibilityRole="header"
+          className={cx("text-ui-sm text-ui-text-secondary", plain && "px-4")}
+        >
           {title}
         </Text>
       )}
       {/* 影子和裁切不能放在同一层，否则 iOS 上影子会被裁掉 */}
-      <View className="rounded-ui-2xl bg-ui-bg-surface shadow-ui-sm">
-        <View className="overflow-hidden rounded-ui-2xl">
+      <View
+        className={cx(
+          !plain && "rounded-ui-2xl",
+          !plain && (sunken ? "bg-ui-bg-sunken" : "bg-ui-bg-surface shadow-ui-sm"),
+        )}
+      >
+        <View className={cx("overflow-hidden", !plain && "rounded-ui-2xl")}>
           {items.map((item, index) => (
             <Fragment key={isValidElement(item) ? item.key : index}>
               {index > 0 && <Divider inset={divider} />}
@@ -41,7 +55,9 @@ export function ListGroup({
           ))}
         </View>
       </View>
-      {footer && <Text className="text-ui-xs text-ui-text-secondary">{footer}</Text>}
+      {footer && (
+        <Text className={cx("text-ui-xs text-ui-text-secondary", plain && "px-4")}>{footer}</Text>
+      )}
     </View>
   );
 }
@@ -65,8 +81,11 @@ export type ListItemProps = Leading & {
   description?: string;
   /** 右侧的文字，例如当前的选择 */
   value?: string;
+  /** 突出其中一行右侧的文字：strong 是现在生效的那一行，brand 是和自己有关的。一组里只突出一两行 */
+  valueTone?: "default" | "strong" | "brand";
   /** 未读：数字显示条数，true 只显示圆点 */
   unread?: number | boolean;
+  /** 从几行里选一个时，选中的那一行：右侧换成对勾。不要在行里放 Radio，它自带文字，会和标题重复 */
   selected?: boolean;
   disabled?: boolean;
   onPress?: () => void;
@@ -74,6 +93,12 @@ export type ListItemProps = Leading & {
   trailing?: ReactNode;
   testID?: string;
 };
+
+const VALUE_TONES = {
+  default: "text-ui-text-secondary",
+  strong: "font-semibold text-ui-text-primary",
+  brand: "font-medium text-ui-brand-text",
+} as const;
 
 /** 列表项 ListItem：自己没有底色，要放进 ListGroup 这类外框里 */
 export function ListItem({
@@ -84,6 +109,7 @@ export function ListItem({
   title,
   description,
   value,
+  valueTone = "default",
   unread,
   selected = false,
   disabled = false,
@@ -101,7 +127,10 @@ export function ListItem({
   const secondary = disabled ? "text-ui-text-disabled" : "text-ui-text-secondary";
 
   const valueText = value !== undefined && !selected && (
-    <Text numberOfLines={1} className={cx("max-w-[50%] shrink text-ui-md", secondary)}>
+    <Text
+      numberOfLines={1}
+      className={cx("max-w-[50%] shrink text-ui-md", disabled ? secondary : VALUE_TONES[valueTone])}
+    >
       {value}
     </Text>
   );

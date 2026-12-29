@@ -23,6 +23,7 @@ export function ProgressBarDemo() {
         />
         <Button variant="elevated" size="sm" label="从头开始" onPress={() => setValue(0)} />
       </View>
+      <ProgressBar label="正在整理" value={35} detail="35 / 100 张" />
       <ProgressBar label="已上传 3 个文件" value={100} state="success" />
       <ProgressBar label="共 3 个文件" value={60} state="error" result="上传失败" />
     </Section>

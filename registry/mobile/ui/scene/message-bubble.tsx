@@ -27,6 +27,9 @@ import {
 } from "@/components/ui/upload-file-item";
 import { useSides } from "@/components/ui/use-sides";
 
+/** 发出去的文件，一定知道大小 */
+export type MessageFile = Pick<UploadFileItemProps, "name" | "icon"> & { size: number };
+
 type MessageContent =
   | { type?: "text"; text: string }
   | {
@@ -40,7 +43,7 @@ type MessageContent =
     }
   | {
       type: "file";
-      file: Pick<UploadFileItemProps, "name" | "size" | "icon">;
+      file: MessageFile;
       /** 点文件，例如打开它 */
       onPress?: () => void;
     };

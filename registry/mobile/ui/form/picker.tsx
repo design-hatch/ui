@@ -37,6 +37,8 @@ type TimeProps = MinuteStep & {
   type: "time";
   /** 没选过不用传，停在现在的时间 */
   value?: PickerTime;
+  /** 现在的时间，默认用手机上的。手机时间不准、以服务器为准时传 */
+  now?: Date;
   onConfirm: (value: PickerTime) => void;
 };
 
@@ -44,6 +46,8 @@ type DateTimeProps = MinuteStep & {
   type: "datetime";
   /** 没选过不用传，停在现在的时间 */
   value?: Date;
+  /** 现在的时间，默认用手机上的。手机时间不准、以服务器为准时传 */
+  now?: Date;
   /** 能选的范围，滚到外面会自己退回来。默认从今天零点起，一年以内；日期上不写年份，更长的先用日历选日期 */
   min?: Date;
   max?: Date;
@@ -153,11 +157,17 @@ function timeOf(date: Date): PickerTime {
   return { hour: date.getHours(), minute: date.getMinutes() };
 }
 
-function TimePicker({ value, minuteStep = 5, onConfirm, ...sheet }: SheetProps & TimeProps) {
+function TimePicker({
+  value,
+  now = new Date(),
+  minuteStep = 5,
+  onConfirm,
+  ...sheet
+}: SheetProps & TimeProps) {
   const [time, setTime] = useDraft(sheet.visible, () =>
     value
       ? { hour: value.hour, minute: value.minute - (value.minute % minuteStep) }
-      : timeOf(snapMinutes(new Date(), minuteStep, true)),
+      : timeOf(snapMinutes(now, minuteStep, true)),
   );
   return (
     <WheelSheet
@@ -170,7 +180,8 @@ function TimePicker({ value, minuteStep = 5, onConfirm, ...sheet }: SheetProps &
 
 function DateTimePicker({
   value,
-  min = addDays(new Date(), 0),
+  now = new Date(),
+  min = addDays(now, 0),
   max = new Date(min.getFullYear() + 1, min.getMonth(), min.getDate(), 0, -1),
   minuteStep = 5,
   onConfirm,
@@ -183,12 +194,12 @@ function DateTimePicker({
         ? snapMinutes(max, minuteStep)
         : date;
   const [date, setDate] = useDraft(sheet.visible, () =>
-    inRange(value ? snapMinutes(value, minuteStep) : snapMinutes(new Date(), minuteStep, true)),
+    inRange(value ? snapMinutes(value, minuteStep) : snapMinutes(now, minuteStep, true)),
   );
   const change = (day: Date, { hour, minute }: PickerTime) =>
     setDate(inRange(new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour, minute)));
 
-  const today = dayNumber(new Date());
+  const today = dayNumber(now);
   const days = Array.from({ length: dayNumber(max) - dayNumber(min) + 1 }, (_, index) =>
     addDays(min, index),
   );

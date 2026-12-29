@@ -25,6 +25,8 @@ export function CalendarDemo() {
   const today = new Date();
   const [day, setDay] = useState<Date | undefined>(() => addDays(new Date(), 1));
   const [range, setRange] = useState<CalendarRange>();
+  // 差三天，看得出今天跟着传进来的走
+  const server = addDays(today, 3);
   return (
     <Section title="日历">
       <View className="flex-row">
@@ -71,6 +73,9 @@ export function CalendarDemo() {
         isDisabled={(date) => date.getDate() === 13}
         testID="calendar-range"
       />
+
+      <Note>{`今天以服务器为准：${formatDay(server)}`}</Note>
+      <Calendar today={server} min={server} testID="calendar-today" />
     </Section>
   );
 }

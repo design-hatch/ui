@@ -12,13 +12,15 @@ export type UploadState = "waiting" | "uploading" | "done" | "error";
 export type UploadFileItemProps = {
   /** 太长时省略中间，保留扩展名 */
   name: string;
-  /** 文件大小，单位是字节 */
-  size: number;
+  /** 文件大小，单位是字节。没有大小的记录不传，不写成 0 */
+  size?: number;
   state?: UploadState;
   /** 已经传了百分之几，0 到 100，上传中才显示 */
   progress?: number;
   /** 失败的原因，例如“网络已断开” */
   reason?: string;
+  /** 代替名称下面那一行，例如会自己接着传时写“断在 0.8 / 2.1 MB，会自己接着传” */
+  note?: string;
   /** 按文件类型换，默认是文档 */
   icon?: IconComponent;
   /** 失败时重试。不传就没有这个按钮 */
@@ -50,6 +52,7 @@ export function UploadFileItem({
   state = "done",
   progress = 0,
   reason,
+  note: customNote,
   icon: Icon = FileTextIcon,
   onRetry,
   onRemove,
@@ -68,12 +71,15 @@ export function UploadFileItem({
   }));
 
   const failed = state === "error";
-  const note = {
-    waiting: `等待上传 · ${formatSize(size)}`,
-    uploading: formatSize(size, (size * percent) / 100),
-    done: formatSize(size),
-    error: reason ? `上传失败，${reason}` : "上传失败",
-  }[state];
+  const total = size === undefined ? undefined : formatSize(size);
+  const note =
+    customNote ??
+    {
+      waiting: total ? `等待上传 · ${total}` : "等待上传",
+      uploading: size === undefined ? `${percent}%` : formatSize(size, (size * percent) / 100),
+      done: total,
+      error: reason ? `上传失败，${reason}` : "上传失败",
+    }[state];
   const retry = failed ? onRetry : undefined;
 
   return (
@@ -87,18 +93,20 @@ export function UploadFileItem({
       <View
         {...(state === "uploading"
           ? accessibility
-          : { accessible: true, accessibilityLabel: `${name}，${note}` })}
+          : { accessible: true, accessibilityLabel: note ? `${name}，${note}` : name })}
         accessibilityLiveRegion={failed ? "polite" : "none"}
         className="flex-1 py-2.5"
       >
         <Text numberOfLines={1} ellipsizeMode="middle" className="text-ui-lg text-ui-text-primary">
           {name}
         </Text>
-        <Text
-          className={cx("text-ui-sm", failed ? "text-ui-error-text" : "text-ui-text-secondary")}
-        >
-          {note}
-        </Text>
+        {note && (
+          <Text
+            className={cx("text-ui-sm", failed ? "text-ui-error-text" : "text-ui-text-secondary")}
+          >
+            {note}
+          </Text>
+        )}
         {state === "uploading" && (
           <View className="pt-1">
             <View className="h-1 overflow-hidden rounded-ui-full bg-ui-border-default">

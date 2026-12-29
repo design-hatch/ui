@@ -14,7 +14,8 @@ import { TopBar } from "@/components/ui/top-bar";
 import { SampleMap } from "../../sample-map";
 import { Section } from "../../section";
 
-type OpenSheet = "basic" | "action" | "reset" | "long" | "input" | "choose" | "map" | null;
+type OpenSheet =
+  "basic" | "action" | "list" | "mixed" | "reset" | "long" | "input" | "choose" | "map" | null;
 
 const SORTS = ["综合排序", "距离最近", "最新发布"];
 
@@ -68,12 +69,23 @@ export function BottomSheetDemo() {
   const [sort, setSort] = useState(SORTS[0]);
   const [name, setName] = useState("会议记录");
   const close = () => setOpen(null);
+  const sorts = SORTS.map((item) => (
+    <ListItem
+      key={item}
+      title={item}
+      selected={item === sort}
+      trailing={item === sort ? undefined : null}
+      onPress={() => setSort(item)}
+    />
+  ));
   return (
     <>
       <Section title="底部弹层">
         <View className="flex-row flex-wrap gap-2">
           <Button variant="elevated" label="只有内容" onPress={() => setOpen("basic")} />
           <Button variant="elevated" label="带底部按钮" onPress={() => setOpen("action")} />
+          <Button variant="elevated" label="只放列表" onPress={() => setOpen("list")} />
+          <Button variant="elevated" label="文字和列表" onPress={() => setOpen("mixed")} />
           <Button variant="elevated" label="带重置" onPress={() => setOpen("reset")} />
           <Button variant="elevated" label="内容很长" onPress={() => setOpen("long")} />
           <Button variant="elevated" label="带输入" onPress={() => setOpen("input")} />
@@ -90,21 +102,27 @@ export function BottomSheetDemo() {
       <BottomSheet
         visible={open === "action"}
         onClose={close}
-        title="排序"
+        title="确认信息"
         primary={{ label: "确定", onPress: close }}
         secondary={{ label: "取消", onPress: close }}
       >
-        <ListGroup>
-          {SORTS.map((item) => (
-            <ListItem
-              key={item}
-              title={item}
-              selected={item === sort}
-              trailing={item === sort ? undefined : null}
-              onPress={() => setSort(item)}
-            />
-          ))}
+        <Text className="text-ui-md text-ui-text-secondary">
+          两个按钮左右各一半，主要的放右边。
+        </Text>
+      </BottomSheet>
+      <BottomSheet visible={open === "list"} onClose={close} title="排序" padded={false}>
+        <ListGroup plain className="pb-4 pt-2">
+          {sorts}
         </ListGroup>
+      </BottomSheet>
+      <BottomSheet
+        visible={open === "mixed"}
+        onClose={close}
+        title="排序"
+        primary={{ label: "确定", onPress: close }}
+      >
+        <Text className="text-ui-md text-ui-text-secondary">只影响这一次的结果。</Text>
+        <ListGroup sunken>{sorts}</ListGroup>
       </BottomSheet>
       <BottomSheet
         visible={open === "reset"}

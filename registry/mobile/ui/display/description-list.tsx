@@ -32,8 +32,13 @@ export function DescriptionList({
 export type DescriptionItemProps = {
   label: string;
   value: string;
-  /** inline 左右排，内容两行放不下时自动改成上下排，不会省略；stacked 一直上下排 */
-  layout?: "inline" | "stacked";
+  /** warning 是要留意的一项，例如“还缺一张照片”，内容用橙色；话要说清楚，不能只靠颜色 */
+  tone?: "default" | "warning";
+  /**
+   * inline 左右排，内容两行放不下时自动改成上下排，不会省略；stacked 一直上下排。
+   * total 是费用这类要加总的最后一行，名称和内容都放大加粗
+   */
+  layout?: "inline" | "stacked" | "total";
   /** 能复制或能点开的才传：尾部多一个图标，整行都能点 */
   action?: {
     /** 点了会怎样，读屏会念，例如“复制” */
@@ -52,6 +57,7 @@ const MAX_HEIGHT = 60;
 export function DescriptionItem({
   label,
   value,
+  tone = "default",
   layout = "inline",
   action,
   testID,
@@ -60,7 +66,8 @@ export function DescriptionItem({
   const content = useRef<ComponentRef<typeof Text>>(null);
   // 记下放不下的是哪一段内容，换了内容再从左右排量起
   const [tooLong, setTooLong] = useState<string>();
-  const inline = layout === "inline" && tooLong !== value;
+  const total = layout === "total";
+  const inline = layout !== "stacked" && tooLong !== value;
   useLayoutEffect(() => {
     if (!inline) return;
     // 这里量是同步的，改成上下排以后才显示出来，不会闪
@@ -71,8 +78,14 @@ export function DescriptionItem({
   const Icon = action && (action.icon ?? ChevronRightIcon);
 
   const row = (pressed: boolean) => (
-    <View className={cx("py-2", inline ? "flex-row gap-4" : "gap-1")}>
-      <Text className={cx("text-ui-lg text-ui-text-secondary", inline && "max-w-[50%]")}>
+    <View className={cx("py-2", inline ? "flex-row gap-4" : "gap-1", total && "items-center")}>
+      <Text
+        className={cx(
+          "text-ui-lg",
+          total ? "font-semibold text-ui-text-primary" : "text-ui-text-secondary",
+          inline && "max-w-[50%]",
+        )}
+      >
         {label}
       </Text>
       <View
@@ -84,7 +97,12 @@ export function DescriptionItem({
       >
         <Text
           ref={content}
-          className={cx("flex-1 text-ui-lg text-ui-text-primary", inline && "text-right")}
+          className={cx(
+            "flex-1",
+            total ? "text-ui-xl font-bold" : "text-ui-lg",
+            tone === "warning" ? "text-ui-warning-text" : "text-ui-text-primary",
+            inline && "text-right",
+          )}
         >
           {value}
         </Text>

@@ -19,6 +19,8 @@ export type CalendarProps = {
   max?: Date;
   /** 单独禁用某些日子，例如已经约满的 */
   isDisabled?: (day: Date) => boolean;
+  /** 今天是哪天，默认用手机上的。手机时间不准、以服务器为准时传 */
+  today?: Date;
   /** 只用来排布 */
   className?: string;
   testID?: string;
@@ -45,7 +47,7 @@ export function Calendar(props: CalendarProps) {
   const from = start && dayNumber(start);
   const to = end && dayNumber(end);
 
-  const now = new Date();
+  const now = props.today ?? new Date();
   const today = dayNumber(now);
   const [month, setMonth] = useState(() =>
     startOfMonth(start ?? (min && min > now ? min : max && max < now ? max : now)),

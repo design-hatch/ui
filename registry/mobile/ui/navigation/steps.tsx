@@ -11,7 +11,7 @@ export type StepItem = {
 };
 
 export type StepsProps = {
-  /** 3 到 5 步 */
+  /** 3 到 5 步。只有 2 步时用 compact */
   items: readonly StepItem[];
   /** 现在是第几步，从 0 开始。等于步数时表示全部完成 */
   current: number;
