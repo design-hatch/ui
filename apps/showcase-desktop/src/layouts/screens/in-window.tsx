@@ -1,7 +1,6 @@
 import { Plus } from "lucide-react";
-import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
+import type { ReactNode } from "react";
 import { ConfirmHost } from "@/components/ui/dialog";
-import { tabStopIn } from "@/components/ui/focus-return";
 import { IconButton } from "@/components/ui/icon-button";
 import { Toaster } from "@/components/ui/toast";
 import { NAVIGATION } from "../../samples/navigation";
@@ -15,6 +14,7 @@ import { AccountSwitcher, useAccount } from "./account-switcher";
 import { needsShell, notYet } from "./not-here";
 import { NoticeBell, useUnread } from "./notice-bell";
 import { useBackForward } from "./use-back-forward";
+import { useFocusAcrossScreens } from "./use-focus-across-screens";
 import { useGo } from "./use-go";
 import { WindowPalette } from "./window-palette";
 
@@ -106,36 +106,6 @@ export function InWindow({
       <Hosts toastBottom={toastBottom} />
     </AppWindow>
   );
-}
-
-/** 换屏时焦点在哪一块 */
-let left: "sidebar" | "main" | undefined;
-
-/**
- * 真的应用里换一页时外框不动，焦点还在侧边栏那一项上。展示应用每一屏是一个新的窗口，
- * 所以走的时候记下，到了新的一屏再放回同一块。返回的写在窗口框的 ref 上
- */
-function useFocusAcrossScreens() {
-  const frame = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const root = frame.current;
-    // 要在这里看：里面的侧边栏也跟着被拿掉，它会先把焦点挪走
-    return () => {
-      const { activeElement } = document;
-      if (!activeElement || !root?.contains(activeElement)) return;
-      left = activeElement.closest("[data-item]") ? "sidebar" : "main";
-    };
-  }, []);
-  useEffect(() => {
-    const from = left;
-    left = undefined;
-    if (!from || document.activeElement !== document.body) return;
-    // 去的那一屏可能没有侧边栏，就停在内容里
-    const item =
-      from === "sidebar" && frame.current?.querySelector<HTMLElement>("[data-item][aria-current]");
-    (item || tabStopIn(frame.current?.querySelector("main")))?.focus();
-  }, []);
-  return frame;
 }
 
 const MAIN_GROUPS: AppWindowProps["groups"] = NAVIGATION.map((group) =>
