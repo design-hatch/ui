@@ -7,7 +7,8 @@ import { InPage } from "./pane";
 
 /**
  * 自己会滚动的组件放在这里看：左右铺满、固定高度。里面的列表要打开 nestedScrollEnabled。
- * iOS 上列表已经在顶上时，再往下拉滚的是展示页，要试下拉刷新就点“整页看”
+ * iOS 上，列表滚到顶后继续下拉，动的是外面的展示页，列表收不到这个手势。
+ * 所以要试下拉刷新，得点“整页看”。
  */
 export function ScrollFrame({ height, children }: { height: number; children: ReactNode }) {
   const [full, setFull] = useState(false);
