@@ -20,6 +20,7 @@ import { flushSync } from "react-dom";
 import { isComposing } from "@/components/ui/lib";
 import {
   indexesIn,
+  type Layout,
   layoutOf,
   place,
   type Placed,
@@ -334,82 +335,103 @@ export function useCollection({
   const count = items.length;
   const layout = useMemo(() => layoutOf(shape, view.width, count), [shape, view.width, count]);
   const height = totalHeight(layout);
+  /** 宫格要先量到有多宽，才知道一行几个、每一项在哪里 */
+  const measured = !grid || view.width > 0;
   const frames = useRef<HTMLElement[]>([]);
-  /** 最近一次量到的，没有取整。换内容时靠它知道原来看着哪一段、滚的是哪一层 */
-  const seen = useRef<{ area: Area; scroller: Element | undefined; at: number }>(undefined);
+  /** 最近一次量到的。area 没有取整，换内容时靠它知道原来看着哪一段、滚的是哪一层 */
+  const seen = useRef<{ area: Area; view: Area; scroller: Element | undefined; at: number }>(
+    undefined,
+  );
 
-  const measure = () => {
+  /** sync 是马上画完，不然会先露出一截空白。只能在事件里用 */
+  const measure = (sync = false) => {
     const area = body.current && areaOf(body.current, frames.current);
     if (!area) return;
     const [scroller] = scrollersOf(frames.current);
-    seen.current = { area, scroller, at: scroller?.scrollTop ?? 0 };
     const next = {
       top: Math.floor(area.top / STRIDE) * STRIDE,
       height: Math.ceil(area.height / STRIDE + 1) * STRIDE,
       // 一行一项的不用知道多宽，窗口变宽时不用重画
       width: grid ? area.width : 0,
     };
-    setView((last) =>
-      last.top === next.top && last.height === next.height && last.width === next.width
-        ? last
-        : next,
-    );
+    const last = seen.current?.view;
+    seen.current = { area, view: next, scroller, at: scroller?.scrollTop ?? 0 };
+    if (last?.top === next.top && last.height === next.height && last.width === next.width) return;
+    // 宫格变宽变窄时，自己的高度也跟着变。马上画的话，外面几层在同一帧里又变一次，浏览器会报错
+    if (sync && last?.width === next.width) flushSync(() => setView(next));
+    else setView(next);
   };
   /** 上一次画的 */
-  const past = useRef({ order: current.order, layout });
-  // 内容换了，正看着的几项留在原来的地方。要赶在重新量之前，量过就不知道原来滚到哪里了
+  const past = useRef<{ order: Order; layout: Layout }>(undefined);
+  // 内容换了，或者重新排过：宫格一行放几个、一项多高变了。正看着的几项都留在原来的地方。
+  // 要赶在重新量之前，量过就不知道原来滚到哪里了
   useLayoutEffect(() => {
+    if (!past.current || !seen.current || !body.current) return;
     const { order: before, layout: from } = past.current;
-    const area = body.current && areaOf(body.current, frames.current);
-    if (before === current.order || !area || !seen.current?.scroller) return;
-    const { area: was, scroller, at } = seen.current;
+    const reflowed = from.columns !== layout.columns || from.height !== layout.height;
+    if (before === current.order && !reflowed) return;
+    // 原来全放得下的，重新排过也可能要滚了
+    const { area: was, at, scroller = scrollersOf(frames.current)[0] } = seen.current;
+    const area = areaOf(body.current, frames.current);
+    if (!area || !scroller) return;
     const { scrollTop, clientHeight, scrollHeight } = scroller;
     // 量过以后又滚了一点的要算上。内容变短、浏览器自己往回收的不算
     const since = scrollTop + clientHeight < scrollHeight - 1 ? scrollTop - at : 0;
     const top = was.top + since;
     const moved = (index: number) => current.order.at.get(before.keys[index] ?? "");
-    const next = scrollToStay(from, layout, moved, top, was.height, cover);
+    const anchor = reflowed ? before.at.get(now.focus ?? "") : undefined;
+    const next = scrollToStay(from, layout, moved, top, was.height, cover, anchor);
     if (next === top) return;
     scroller.scrollBy({ top: next - area.top, behavior: "instant" });
     measure();
-  }, [current.order]);
+  }, [current.order, layout]);
   useLayoutEffect(() => {
-    past.current = { order: current.order, layout };
+    if (measured) past.current = { order: current.order, layout };
   });
   // 内容变短，滚到的地方也会跟着变
   useLayoutEffect(measure, [height, grid]);
   useLayoutEffect(() => {
-    const box = body.current;
-    if (!box) return;
+    const [box, outer] = [body.current, root.current];
+    if (!box || !outer) return;
+    frames.current = framesOf(box);
+    latest.current.measure();
     const refresh = () => {
       frames.current = framesOf(box);
-      latest.current.measure();
+      latest.current.measure(true);
     };
-    refresh();
-    // 外框变了，或者同一个滚动区里列表上面的内容收起来了、多出一块。马上画完，不然会先露出一截空白
-    const sizes = new ResizeObserver(() => flushSync(refresh));
+    const sizes = new ResizeObserver(refresh);
+    for (const frame of frames.current) sizes.observe(frame);
+    // 排在列表前面的变高、收起来、拿掉了，列表也跟着挪。装着列表的那几层不看，它们会跟着列表自己变
+    const isAhead = (node: Node): node is Element =>
+      node instanceof Element &&
+      node.compareDocumentPosition(box) === Node.DOCUMENT_POSITION_FOLLOWING;
     const nodes = new MutationObserver((records) => {
-      // 拿掉的不用管，量到的会变成 0
-      for (const node of records.flatMap(({ addedNodes }) => [...addedNodes]))
-        if (node instanceof Element) sizes.observe(node);
+      for (const { addedNodes, removedNodes } of records) {
+        for (const node of addedNodes) if (isAhead(node)) sizes.observe(node);
+        for (const node of removedNodes) if (node instanceof Element) sizes.unobserve(node);
+      }
+      refresh();
     });
-    for (const frame of frames.current) {
-      for (const one of [frame, ...frame.children]) sizes.observe(one);
-      nodes.observe(frame, { childList: true });
+    const edge = frames.current.findLast((frame) => frame.contains(outer)) ?? document.body;
+    for (let at = outer; at !== edge && at.parentElement; at = at.parentElement) {
+      nodes.observe(at.parentElement, { childList: true });
+      for (const one of at.parentElement.children) if (isAhead(one)) sizes.observe(one);
     }
-    addEventListener("resize", refresh);
+    // 改窗口大小时还没轮到上面那个，宽度变了也能马上画完
+    const onResize = () => flushSync(refresh);
+    addEventListener("resize", onResize);
     // 滚动的可能是里面这一层，也可能是整个页面
     const onScroll = ({ target }: Event) => {
-      if (target instanceof Node && target.contains(box)) flushSync(() => latest.current.measure());
+      if (target instanceof Node && target.contains(box)) latest.current.measure(true);
     };
     document.addEventListener("scroll", onScroll, { capture: true, passive: true });
     return () => {
       sizes.disconnect();
       nodes.disconnect();
-      removeEventListener("resize", refresh);
+      removeEventListener("resize", onResize);
       document.removeEventListener("scroll", onScroll, { capture: true });
     };
-  }, [body]);
+  }, [root, body]);
 
   const show = (key: string, scrollers: readonly Element[] = scrollersOf(frames.current)) => {
     const index = order.at.get(key);
@@ -417,8 +439,6 @@ export function useCollection({
     revealItem(body.current, scrollers, layout, index, cover);
     measure();
   };
-  /** 宫格要先量到有多宽，才知道一行几个、每一项在哪里 */
-  const measured = !grid || view.width > 0;
   // 刚打开、外面换了选中：滚到那一项
   useLayoutEffect(() => {
     const own = measured && shown && body.current && ownScroller(body.current, frames.current);
@@ -1024,6 +1044,8 @@ export function useCollection({
     root: {
       // 能用脚本停过来，例如对话框的 finalFocus，再转给该停的那一项
       tabIndex: -1,
+      // 刚换的选中外面还没传回来，右键菜单要等它，见 context-menu.tsx
+      "data-pending": current.sent.length > 0 ? "" : undefined,
       onPointerDown,
       onClick,
       onClickCapture: sweeping.onClickCapture,
