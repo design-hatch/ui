@@ -160,7 +160,8 @@ export function CascaderPanel({
                   onKeyDown={(event) => goRight(event, level, option)}
                   className={cx(
                     listRow,
-                    on && "bg-ui-brand-muted font-medium text-ui-brand-text",
+                    on &&
+                      "bg-ui-brand-muted font-medium text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
                     !on && !disabled && "text-ui-text-primary",
                   )}
                 >

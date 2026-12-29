@@ -65,7 +65,7 @@ export function tableLayout<Row>(
       "sticky z-1",
       edge &&
         cx(
-          "after:pointer-events-none after:absolute after:top-0 after:-bottom-px after:w-px after:bg-ui-border-default",
+          "after:pointer-events-none after:absolute after:top-0 after:-bottom-px after:w-px after:bg-ui-border-default forced-colors:after:bg-[CanvasText]",
           side === "left" ? "after:right-0" : "after:left-0",
         ),
     ),

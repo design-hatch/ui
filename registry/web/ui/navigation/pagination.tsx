@@ -129,7 +129,7 @@ function Cell({
     stopped
       ? "text-ui-text-disabled"
       : current
-        ? "bg-ui-brand-solid text-ui-brand-on-solid"
+        ? "bg-ui-brand-solid text-ui-brand-on-solid forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
         : "text-ui-text-primary transition-colors duration-ui-fast hover:bg-ui-bg-hover active:bg-ui-bg-pressed",
     // 当前页是实色底，描在里面看不出来
     current ? focusRing : focusInner,

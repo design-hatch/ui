@@ -28,7 +28,9 @@ export function PasswordStrength({ level, hint, className }: PasswordStrengthPro
             key={step}
             className={cx(
               "h-1 flex-1 rounded-ui-full transition-colors duration-ui-fast",
-              step <= filled ? color : "bg-ui-border-subtle",
+              step <= filled
+                ? cx(color, "forced-colors:bg-[CanvasText]")
+                : "bg-ui-border-subtle forced-colors:border",
             )}
           />
         ))}

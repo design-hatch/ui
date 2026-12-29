@@ -21,7 +21,7 @@ type FieldLook = {
 /** 输入框、选择框共用的外框。描边用 inset-ring，不占位置，里面的留白和设计稿一样从外沿算起 */
 export function fieldBox({ size, error, disabled, readOnly, trigger }: FieldLook) {
   return cx(
-    "rounded-ui-md",
+    "rounded-ui-md forced-colors:outline forced-colors:-outline-offset-1",
     size && cx("flex min-w-0 items-center gap-2", SIZES[size]),
     disabled
       ? "bg-ui-bg-disabled text-ui-text-disabled"
@@ -35,8 +35,14 @@ export function fieldBox({ size, error, disabled, readOnly, trigger }: FieldLook
           ),
     !disabled &&
       (trigger
-        ? "outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-ui-border-focus! data-popup-open:inset-ring-2 data-popup-open:inset-ring-ui-border-focus!"
-        : "focus-within:inset-ring-2 focus-within:inset-ring-ui-border-focus!"),
+        ? cx(
+            "outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-ui-border-focus! data-popup-open:inset-ring-2 data-popup-open:inset-ring-ui-border-focus!",
+            "forced-colors:outline-solid forced-colors:focus-visible:outline-2 forced-colors:focus-visible:-outline-offset-2 forced-colors:data-popup-open:outline-2 forced-colors:data-popup-open:-outline-offset-2",
+          )
+        : cx(
+            "focus-within:inset-ring-2 focus-within:inset-ring-ui-border-focus!",
+            "forced-colors:focus-within:outline-2 forced-colors:focus-within:-outline-offset-2",
+          )),
   );
 }
 

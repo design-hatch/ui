@@ -4,12 +4,12 @@ import { cx } from "@/components/ui/lib";
 export type StatusDotTone = "success" | "neutral" | "info" | "warning" | "error";
 
 const DOTS: Record<StatusDotTone, string> = {
-  success: "bg-ui-success-solid",
-  neutral: "bg-ui-control-off",
+  success: "bg-ui-success-solid forced-colors:bg-[CanvasText]",
+  neutral: "bg-ui-control-off forced-colors:bg-[CanvasText]",
   // 进行中是圆环，不只靠颜色区分
   info: "border-2 border-ui-info-solid",
-  warning: "bg-ui-warning-solid",
-  error: "bg-ui-error-solid",
+  warning: "bg-ui-warning-solid forced-colors:bg-[CanvasText]",
+  error: "bg-ui-error-solid forced-colors:bg-[CanvasText]",
 };
 
 /** 状态点 StatusDot：后面一定要写文字。要更醒目时改用标签 */

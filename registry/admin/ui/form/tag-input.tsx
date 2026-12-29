@@ -172,7 +172,16 @@ export function TagInput({
                       }
                 }
               >
-                {tag}
+                {/* 高对比度下没有红色，画波浪线才看得出是哪个不对 */}
+                <span
+                  className={
+                    wrong[index]
+                      ? "forced-colors:underline forced-colors:decoration-wavy forced-colors:underline-offset-0"
+                      : undefined
+                  }
+                >
+                  {tag}
+                </span>
                 {wrong[index] && <span className="sr-only">（格式不对）</span>}
               </Tag>
             </span>

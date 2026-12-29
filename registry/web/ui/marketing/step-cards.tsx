@@ -18,10 +18,10 @@ export function StepCards({ steps }: StepCardsProps) {
             aria-hidden
             className="flex shrink-0 flex-col items-center gap-2 ui-tablet:items-start"
           >
-            <span className="flex size-10 items-center justify-center rounded-ui-full bg-ui-brand-muted font-ui-number text-ui-xl font-bold text-ui-brand-text ui-tablet:size-12 ui-tablet:text-ui-2xl">
+            <span className="flex size-10 items-center justify-center rounded-ui-full bg-ui-brand-muted font-ui-number text-ui-xl font-bold text-ui-brand-text ui-tablet:size-12 ui-tablet:text-ui-2xl forced-colors:border">
               {index + 1}
             </span>
-            <span className="w-0.5 flex-1 bg-ui-border-default group-last/step:hidden ui-tablet:hidden" />
+            <span className="w-0.5 flex-1 bg-ui-border-default group-last/step:hidden ui-tablet:hidden forced-colors:bg-[CanvasText]" />
           </span>
           <div className="flex min-w-0 flex-col gap-1 pt-2 pb-8 ui-tablet:gap-2 ui-tablet:p-0">
             <h3 className="text-ui-xl leading-ui-snug font-bold text-ui-text-primary ui-tablet:text-ui-2xl">

@@ -214,6 +214,7 @@ export function EditCell({
           align === "right" && "flex-row-reverse text-right",
           "group-hover/row:bg-ui-bg-surface group-hover/row:inset-ring group-hover/row:inset-ring-ui-border-default pointer-coarse:bg-ui-bg-surface pointer-coarse:inset-ring pointer-coarse:inset-ring-ui-border-default",
           "hover:inset-ring-ui-brand-border focus-visible:bg-ui-bg-surface",
+          "forced-colors:not-focus-visible:-outline-offset-1 forced-colors:not-focus-visible:group-hover/row:outline forced-colors:not-focus-visible:pointer-coarse:outline",
           focusOuter,
         )}
       >

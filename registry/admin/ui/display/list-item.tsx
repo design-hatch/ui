@@ -49,7 +49,10 @@ export function ListItem({
   const live = target.href !== undefined || !!target.onClick;
   const dot = unread && (
     <>
-      <span aria-hidden className="size-2 shrink-0 rounded-ui-full bg-ui-border-selected" />
+      <span
+        aria-hidden
+        className="size-2 shrink-0 rounded-ui-full bg-ui-border-selected forced-colors:bg-[Highlight]"
+      />
       <span className="sr-only">未读</span>
     </>
   );
@@ -62,7 +65,8 @@ export function ListItem({
           "flex w-full gap-3 rounded-ui-md p-3",
           focusInner,
           live && cx(layer, layerHover),
-          selected && "bg-ui-brand-muted",
+          selected &&
+            "bg-ui-brand-muted forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
         )}
       >
         {avatar && <Avatar {...avatar} tone={selected ? "surface" : "brand"} />}

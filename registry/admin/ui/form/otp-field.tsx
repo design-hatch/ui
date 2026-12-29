@@ -88,7 +88,7 @@ export function OtpField({
           aria-label={index === 0 ? undefined : `第 ${index + 1} 位，共 ${length} 位`}
           aria-invalid={invalid || undefined}
           className={cx(
-            "h-12 w-10 min-w-0 text-center font-ui-number text-ui-2xl font-semibold outline-none",
+            "h-12 w-10 min-w-0 text-center font-ui-number text-ui-2xl font-semibold outline-none forced-colors:outline-solid",
             fieldBox({ error: invalid, disabled }),
           )}
         />

@@ -82,7 +82,7 @@ export function BarRows({
             <div className="relative flex flex-col gap-0.5" style={{ marginRight: reserve }}>
               {min < 0 && (
                 <span
-                  className="absolute -inset-y-2 w-px bg-ui-border-default"
+                  className="absolute -inset-y-2 w-px bg-ui-border-default forced-colors:bg-[CanvasText]"
                   style={{ left: percent(-min) }}
                 />
               )}
@@ -97,7 +97,7 @@ export function BarRows({
                       <span
                         key={order}
                         className={cx(
-                          "absolute inset-y-0 bg-clip-content",
+                          "absolute inset-y-0 bg-clip-content forced-colors:forced-color-adjust-none",
                           outer && (negative ? "rounded-l-ui-sm" : "rounded-r-ui-sm"),
                           // 叠着的两块之间空出 2
                           block.from !== 0 && (negative ? "pr-0.5" : "pl-0.5"),

@@ -44,7 +44,7 @@ export function Switch({
       readOnly={loading}
       aria-busy={loading || undefined}
       className={cx(
-        "relative inline-flex shrink-0 items-center rounded-ui-full p-0.5 transition-colors duration-ui-normal",
+        "relative inline-flex shrink-0 items-center rounded-ui-full p-0.5 transition-colors duration-ui-normal forced-colors:border forced-colors:p-px",
         // 点按的范围上下各扩 4
         "after:absolute after:-inset-1",
         focusOuter,
@@ -64,6 +64,8 @@ export function Switch({
       <BaseSwitch.Thumb
         className={cx(
           "flex items-center justify-center rounded-ui-full bg-ui-control-knob transition-[translate] duration-ui-normal ease-ui-standard motion-reduce:transition-none",
+          // 高对比度下圆钮涂满，里面有转圈时只描边
+          loading && size === "md" ? "forced-colors:border" : "forced-colors:bg-[ButtonText]",
           knob,
         )}
       >

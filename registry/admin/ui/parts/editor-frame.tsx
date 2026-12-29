@@ -13,19 +13,21 @@ export const editorFrame = ({ error, disabled }: { error: boolean; disabled: boo
   cx(
     "relative flex min-w-0 flex-col overflow-hidden rounded-ui-md",
     disabled
-      ? "bg-ui-bg-disabled text-ui-text-disabled"
+      ? "bg-ui-bg-disabled text-ui-text-disabled forced-colors:border"
       : cx(
           "bg-ui-bg-surface text-ui-text-primary",
-          "after:pointer-events-none after:absolute after:inset-0 after:z-1 after:rounded-[inherit] after:inset-ring after:transition-[box-shadow] after:duration-ui-fast",
+          "after:pointer-events-none after:absolute after:inset-0 after:z-1 after:rounded-[inherit] after:inset-ring after:transition-[box-shadow] after:duration-ui-fast forced-colors:after:border",
           error
             ? "after:inset-ring-ui-error-solid"
             : "after:inset-ring-ui-border-default hover:after:inset-ring-ui-brand-border",
-          "has-[[role=textbox]:focus-visible]:after:inset-ring-2 has-[[role=textbox]:focus-visible]:after:inset-ring-ui-border-focus!",
+          "has-[[role=textbox]:focus-visible]:after:inset-ring-2 has-[[role=textbox]:focus-visible]:after:inset-ring-ui-border-focus! forced-colors:has-[[role=textbox]:focus-visible]:after:border-2",
         ),
   );
 
 /** 工具栏、标题行和下面内容之间的线 */
-export const EditorLine = () => <div className="h-px shrink-0 bg-ui-border-subtle" />;
+export const EditorLine = () => (
+  <div className="h-px shrink-0 bg-ui-border-subtle forced-colors:bg-[CanvasText]" />
+);
 
 /** 编辑区下面的一行：哪里写错了，图片传到哪里了 */
 export function EditorNotice({
@@ -44,7 +46,7 @@ export function EditorNotice({
   return (
     <div
       className={cx(
-        "flex items-center gap-2 px-3 py-2 text-ui-xs",
+        "flex items-center gap-2 px-3 py-2 text-ui-xs forced-colors:border-t",
         error ? "bg-ui-error-subtle text-ui-error-text" : "bg-ui-bg-page text-ui-text-secondary",
       )}
     >

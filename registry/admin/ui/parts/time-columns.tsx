@@ -73,7 +73,9 @@ export function TimeColumns({
         onPick={pickHour}
         isDisabled={(hour) => minutes.every((item) => isDisabled(`${hour}:${item}`))}
       />
-      {divided && <span className="w-px shrink-0 bg-ui-border-default" />}
+      {divided && (
+        <span className="w-px shrink-0 bg-ui-border-default forced-colors:bg-[CanvasText]" />
+      )}
       <Column
         label="分"
         items={minutes}
@@ -142,7 +144,8 @@ function Column({
                   layer,
                   focusInner,
                   "flex h-7 shrink-0 cursor-default items-center justify-center rounded-ui-md font-ui-number text-ui-md select-none",
-                  on && "bg-ui-brand-muted",
+                  on &&
+                    "bg-ui-brand-muted forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
                   off
                     ? "text-ui-text-disabled"
                     : on

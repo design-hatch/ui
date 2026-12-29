@@ -79,7 +79,7 @@ export function KanbanCard({
         "group/card relative isolate flex flex-col gap-2 rounded-ui-md p-3",
         placeholder
           ? "bg-ui-brand-subtle outline-1 -outline-offset-1 outline-ui-border-selected outline-dashed *:opacity-0"
-          : "bg-ui-bg-surface inset-ring transition-[box-shadow] duration-ui-fast",
+          : "bg-ui-bg-surface inset-ring transition-[box-shadow] duration-ui-fast forced-colors:border",
         !placeholder &&
           (dragging
             ? "z-10 rotate-2 cursor-grabbing shadow-ui-lg inset-ring-ui-border-default"

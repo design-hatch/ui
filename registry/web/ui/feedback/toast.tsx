@@ -145,7 +145,7 @@ function Toasts() {
         toast={item}
         swipeDirection={[]}
         className={cx(
-          "pointer-events-auto flex min-h-12 max-w-full items-center gap-3 rounded-ui-full bg-ui-bg-raised py-3 pl-5 shadow-ui-lg data-limited:hidden ui-tablet:max-w-120",
+          "pointer-events-auto flex min-h-12 max-w-full items-center gap-3 rounded-ui-full bg-ui-bg-raised py-3 pl-5 shadow-ui-lg data-limited:hidden ui-tablet:max-w-120 forced-colors:border",
           action ? "pr-3" : "pr-5",
           focusRing,
           toastMotion,

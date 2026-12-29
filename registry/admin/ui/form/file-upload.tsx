@@ -122,7 +122,7 @@ export function FileUpload({
         <span
           className={
             disabled
-              ? "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-ui-md bg-ui-bg-disabled px-3 text-ui-md font-medium text-ui-text-disabled"
+              ? "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-ui-md bg-ui-bg-disabled px-3 text-ui-md font-medium text-ui-text-disabled forced-colors:border"
               : cx(
                   buttonClass({ variant: "outline" }),
                   "has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ui-border-focus",
@@ -229,7 +229,7 @@ function FileRow({ file, onRemove, onRetry, onDownload }: Actions & { file: Uplo
       tabIndex={-1}
       className={cx(
         focusInner,
-        "group/file relative flex min-h-12 items-center gap-3 rounded-ui-md px-3 inset-ring transition-colors duration-ui-fast",
+        "group/file relative flex min-h-12 items-center gap-3 rounded-ui-md px-3 inset-ring transition-colors duration-ui-fast forced-colors:border",
         failed
           ? "bg-ui-error-subtle inset-ring-ui-error-border"
           : "bg-ui-bg-surface inset-ring-ui-border-default",

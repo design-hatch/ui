@@ -46,7 +46,7 @@ export function LanguageMenu({
         >
           <Menu.Popup
             className={cx(
-              "flex w-50 flex-col gap-0.5 rounded-ui-2xl bg-ui-bg-raised p-2 shadow-ui-lg outline-none",
+              "flex w-50 flex-col gap-0.5 rounded-ui-2xl bg-ui-bg-raised p-2 shadow-ui-lg outline-none forced-colors:border",
               popMotion,
             )}
           >
@@ -61,6 +61,7 @@ export function LanguageMenu({
                   aria-current={selected || undefined}
                   className={cx(
                     "flex min-h-11 items-center gap-2 rounded-ui-lg px-3 text-ui-lg",
+                    "forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2",
                     selected
                       ? "bg-ui-brand-muted font-medium text-ui-brand-text"
                       : "text-ui-text-primary data-highlighted:bg-ui-bg-hover",

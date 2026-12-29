@@ -59,9 +59,9 @@ export function ObjectCard({
         // 描边盖在图片上面，不然会被图挡住
         "after:pointer-events-none after:absolute after:inset-0 after:z-1 after:rounded-[inherit] after:transition-[box-shadow] after:duration-ui-fast",
         checked
-          ? "after:inset-ring-2 after:inset-ring-ui-border-selected"
+          ? "after:inset-ring-2 after:inset-ring-ui-border-selected forced-colors:after:border-2"
           : cx(
-              "after:inset-ring after:inset-ring-ui-border-default",
+              "after:inset-ring after:inset-ring-ui-border-default forced-colors:after:border",
               live && "hover:after:inset-ring-ui-border-strong",
             ),
         className,

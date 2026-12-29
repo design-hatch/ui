@@ -34,7 +34,7 @@ export function Tag({ tone = "neutral", variant = "subtle", icon, children }: Ta
   return (
     <span
       className={cx(
-        "inline-flex min-h-6 max-w-full shrink-0 items-center gap-1 rounded-ui-full px-2 text-ui-xs font-medium whitespace-nowrap",
+        "inline-flex min-h-6 max-w-full shrink-0 items-center gap-1 rounded-ui-full px-2 text-ui-xs font-medium whitespace-nowrap forced-colors:outline forced-colors:-outline-offset-1",
         variant === "subtle" ? SUBTLE[tone] : cx("inset-ring", OUTLINE[tone]),
       )}
     >

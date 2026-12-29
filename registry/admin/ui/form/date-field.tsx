@@ -286,7 +286,8 @@ export function DateField(props: DateFieldProps) {
         className={cx(
           "group/field relative cursor-text",
           fieldBox({ size, error: invalid, disabled }),
-          open && "inset-ring-2 inset-ring-ui-border-focus!",
+          open &&
+            "inset-ring-2 inset-ring-ui-border-focus! forced-colors:outline-2 forced-colors:-outline-offset-2",
           className,
         )}
       >

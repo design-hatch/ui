@@ -9,13 +9,20 @@ export type Surface = "page" | "panel" | "auto";
 /** 聚焦时描边加粗。输入框点进去就有，按钮只在用键盘时有 */
 const FOCUS = {
   /** 外框里面有一个输入框 */
-  inside:
+  inside: cx(
     "has-[:is(input,textarea):focus]:inset-ring-2 has-[:is(input,textarea):focus]:inset-ring-ui-border-focus",
+    "forced-colors:has-[:is(input,textarea):focus]:outline-2 forced-colors:has-[:is(input,textarea):focus]:-outline-offset-2",
+  ),
   /** 外框自己就是输入框 */
-  self: "outline-none focus:inset-ring-2 focus:inset-ring-ui-border-focus",
+  self: cx(
+    "outline-none focus:inset-ring-2 focus:inset-ring-ui-border-focus",
+    "forced-colors:outline-solid forced-colors:focus:outline-2 forced-colors:focus:-outline-offset-2",
+  ),
   /** 外框是一个按钮，点开一个面板 */
-  trigger:
+  trigger: cx(
     "outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-ui-border-focus data-popup-open:inset-ring-2 data-popup-open:inset-ring-ui-border-focus",
+    "forced-colors:outline-solid forced-colors:focus-visible:outline-2 forced-colors:focus-visible:-outline-offset-2 forced-colors:data-popup-open:outline-2 forced-colors:data-popup-open:-outline-offset-2",
+  ),
 } as const;
 
 /** 白色面板上，平时是凹陷色，聚焦时变白 */
@@ -83,6 +90,9 @@ type FieldLook = {
   focus?: keyof typeof FOCUS;
 };
 
+/** 高对比度下底色和影子都没了，改描一圈边，聚焦时一样加粗 */
+const edge = "forced-colors:outline forced-colors:-outline-offset-1";
+
 /** 输入框、选择框共用的外框：底色、描边和影子。圆角、高度和留白由各组件给。描边用 inset-ring，不占位置 */
 export function fieldBox({
   on = "page",
@@ -92,10 +102,11 @@ export function fieldBox({
   empty = false,
   focus = "inside",
 }: FieldLook) {
-  if (disabled) return "relative bg-ui-bg-disabled text-ui-text-disabled";
+  if (disabled) return cx("relative bg-ui-bg-disabled text-ui-text-disabled", edge);
   const look = SURFACES[on];
   return cx(
     "transition-[background-color,box-shadow] duration-ui-fast",
+    edge,
     empty ? look.empty : "text-ui-text-primary",
     readOnly
       ? cx(look.readOnly, !error && look.readOnlyRing)

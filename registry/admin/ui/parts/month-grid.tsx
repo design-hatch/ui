@@ -92,11 +92,15 @@ export function MonthGrid({
                       "flex h-10 w-full cursor-default items-center justify-center rounded-ui-md text-ui-md",
                       focusOuter,
                       on
-                        ? "bg-ui-brand-solid font-semibold text-ui-brand-on-solid"
+                        ? cx(
+                            "bg-ui-brand-solid font-semibold text-ui-brand-on-solid",
+                            "forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:outline-[color:CanvasText] forced-colors:forced-color-adjust-none",
+                          )
                         : cx(
                             layer,
                             !off && "hover:after:bg-ui-bg-hover",
-                            current && "font-semibold inset-ring inset-ring-ui-border-selected",
+                            current &&
+                              "font-semibold inset-ring inset-ring-ui-border-selected forced-colors:border",
                             off
                               ? "text-ui-text-disabled"
                               : current

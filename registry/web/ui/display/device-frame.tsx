@@ -24,7 +24,7 @@ export function DeviceFrame({
       // 外框和屏幕的圆角照手机的样子定，主题里没有这两个
       <div
         className={cx(
-          "h-136 w-66 shrink-0 rounded-[44px] bg-ui-bg-raised p-2 shadow-ui-lg",
+          "h-136 w-66 shrink-0 rounded-[44px] bg-ui-bg-raised p-2 shadow-ui-lg forced-colors:border",
           className,
         )}
       >
@@ -34,17 +34,20 @@ export function DeviceFrame({
   return (
     <div
       className={cx(
-        "flex flex-col overflow-hidden rounded-ui-2xl bg-ui-bg-raised shadow-ui-lg",
+        "flex flex-col overflow-hidden rounded-ui-2xl bg-ui-bg-raised shadow-ui-lg forced-colors:border",
         className,
       )}
     >
-      <div aria-hidden className="flex h-11 shrink-0 items-center gap-4 bg-ui-bg-sunken px-4">
-        <span className="flex shrink-0 gap-2 *:size-2.5 *:rounded-ui-full *:bg-ui-border-default">
+      <div
+        aria-hidden
+        className="flex h-11 shrink-0 items-center gap-4 bg-ui-bg-sunken px-4 forced-colors:border-b"
+      >
+        <span className="flex shrink-0 gap-2 *:size-2.5 *:rounded-ui-full *:bg-ui-border-default forced-colors:*:border">
           <span />
           <span />
           <span />
         </span>
-        <span className="flex h-7 min-w-0 flex-1 items-center justify-center gap-1 rounded-ui-full bg-ui-bg-surface px-3 text-ui-xs text-ui-text-secondary">
+        <span className="flex h-7 min-w-0 flex-1 items-center justify-center gap-1 rounded-ui-full bg-ui-bg-surface px-3 text-ui-xs text-ui-text-secondary forced-colors:border">
           <Lock size={12} className="shrink-0" />
           <span className="truncate">{url}</span>
         </span>

@@ -4,7 +4,7 @@ import { cx } from "@/components/ui/lib";
 /** 勾选的方框。on 是已选或部分选中 */
 export const checkBox = (on: boolean, disabled: boolean, invalid = false) =>
   cx(
-    "inline-flex size-4 shrink-0 items-center justify-center rounded-ui-sm text-ui-brand-on-solid transition-[background-color,box-shadow] duration-ui-fast",
+    "inline-flex size-4 shrink-0 items-center justify-center rounded-ui-sm text-ui-brand-on-solid transition-[background-color,box-shadow] duration-ui-fast forced-colors:border",
     on
       ? disabled
         ? "bg-ui-control-off"

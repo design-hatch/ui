@@ -31,7 +31,7 @@ export function ButtonGroup({ children, className, ...rest }: ButtonGroupProps) 
       className={cx(
         "relative isolate inline-flex h-8 shrink-0 rounded-ui-md bg-ui-bg-surface",
         // 描边盖在最上面，选中的底色不会遮住它
-        "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-ui-border-default",
+        "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-ui-border-default forced-colors:after:border",
         className,
       )}
     >
@@ -43,7 +43,7 @@ export function ButtonGroup({ children, className, ...rest }: ButtonGroupProps) 
 /** 段和段之间隔一条 1 像素的线。不用 first、last：菜单打开时，触发它的按钮旁边会多出看不见的元素 */
 const part = cx(
   "not-first-of-type:ml-px not-first-of-type:rounded-l-none not-last-of-type:rounded-r-none focus-visible:z-1",
-  "not-first-of-type:before:absolute not-first-of-type:before:inset-y-0 not-first-of-type:before:-left-px not-first-of-type:before:w-px not-first-of-type:before:bg-ui-border-default",
+  "not-first-of-type:before:absolute not-first-of-type:before:inset-y-0 not-first-of-type:before:-left-px not-first-of-type:before:w-px not-first-of-type:before:bg-ui-border-default forced-colors:not-first-of-type:before:bg-[CanvasText]",
 );
 
 export type GroupButtonProps = Omit<

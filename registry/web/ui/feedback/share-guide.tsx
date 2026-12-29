@@ -31,7 +31,7 @@ export function ShareGuide({
           onClick={() => onOpenChange(false)}
           className={cx(
             // 遮罩叠三层，底下的页面几乎看不见，字才读得清
-            "fixed inset-0 z-50 flex flex-col overflow-y-auto bg-ui-bg-overlay bg-[linear-gradient(var(--color-ui-bg-overlay),var(--color-ui-bg-overlay)),linear-gradient(var(--color-ui-bg-overlay),var(--color-ui-bg-overlay))] px-6 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))] outline-none",
+            "fixed inset-0 z-50 flex flex-col overflow-y-auto bg-ui-bg-overlay bg-[linear-gradient(var(--color-ui-bg-overlay),var(--color-ui-bg-overlay)),linear-gradient(var(--color-ui-bg-overlay),var(--color-ui-bg-overlay))] px-6 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))] outline-none forced-colors:bg-[Canvas]",
             coverMotion,
           )}
         >
@@ -45,7 +45,7 @@ export function ShareGuide({
             strokeWidth={3}
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="shrink-0 self-end text-ui-text-on-media"
+            className="shrink-0 self-end text-ui-text-on-media forced-colors:text-[CanvasText]"
           >
             <path d="M8 92c0-40 20-68 54-84m-18-4l20 2-8 20" />
           </svg>

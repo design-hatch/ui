@@ -44,7 +44,7 @@ export function Banner({
       {...focus}
       role={tone === "error" || tone === "warning" ? "alert" : "status"}
       className={cx(
-        "flex gap-2 rounded-ui-md inset-ring",
+        "flex gap-2 rounded-ui-md inset-ring forced-colors:border",
         description ? "p-3" : "items-center px-3 py-2",
         TONES[tone],
         className,

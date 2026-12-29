@@ -73,8 +73,8 @@ const LOOKS = {
     tab: "h-12 rounded-ui-md px-1 pb-0.5 after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-ui-full after:transition-colors after:duration-ui-fast",
     idle: "text-ui-text-secondary hover:text-ui-text-primary hover:after:bg-ui-border-default",
     selected: "text-ui-brand-text",
-    own: "after:bg-ui-border-selected",
-    mark: "after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-ui-full after:bg-ui-border-selected",
+    own: "after:bg-ui-border-selected forced-colors:after:bg-[Highlight]",
+    mark: "after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-ui-full after:bg-ui-border-selected forced-colors:after:bg-[Highlight]",
   },
   pill: {
     frame: "",
@@ -84,8 +84,8 @@ const LOOKS = {
     tab: "h-11 rounded-ui-full px-5",
     idle: "text-ui-text-secondary hover:bg-ui-bg-hover hover:text-ui-text-primary active:bg-ui-bg-pressed",
     selected: "text-ui-brand-on-solid",
-    own: "bg-ui-brand-solid",
-    mark: "rounded-ui-full bg-ui-brand-solid",
+    own: "bg-ui-brand-solid forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
+    mark: "rounded-ui-full bg-ui-brand-solid forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
   },
 } as const;
 

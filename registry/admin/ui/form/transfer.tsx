@@ -222,7 +222,7 @@ function Side({
   return (
     <div
       className={cx(
-        "relative flex h-80 w-full min-w-0 flex-col overflow-hidden rounded-ui-md bg-ui-bg-surface inset-ring @xl:max-w-70",
+        "relative flex h-80 w-full min-w-0 flex-col overflow-hidden rounded-ui-md bg-ui-bg-surface inset-ring @xl:max-w-70 forced-colors:border",
         invalid ? "inset-ring-ui-error-solid" : "inset-ring-ui-border-default",
       )}
     >

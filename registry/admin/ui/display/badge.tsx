@@ -5,7 +5,7 @@ const LOOKS = {
   count: cx(count, "bg-ui-error-solid font-ui-number text-ui-error-on-solid"),
   neutral: cx(count, "bg-ui-bg-sunken font-ui-number text-ui-text-secondary"),
   text: cx(count, "bg-ui-brand-muted text-ui-brand-text"),
-  dot: "size-2 bg-ui-error-solid",
+  dot: "size-2 bg-ui-error-solid forced-colors:bg-[Highlight]",
 };
 
 export type BadgeProps =
@@ -28,6 +28,7 @@ export function Badge(props: BadgeProps) {
       className={cx(
         "inline-flex shrink-0 items-center justify-center rounded-ui-full text-ui-2xs font-semibold",
         LOOKS[type],
+        type !== "dot" && "forced-colors:outline",
         // 一位数是正圆
         type === "count" && typeof value === "number" && value < 10 && "px-0",
       )}

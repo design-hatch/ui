@@ -90,7 +90,7 @@ export function ViewBar({
                 "relative flex h-8 shrink-0 items-center gap-1.5 rounded-ui-md px-3 text-ui-md whitespace-nowrap transition-colors duration-ui-fast",
                 focusInner,
                 selected
-                  ? "bg-ui-brand-muted font-medium text-ui-brand-text"
+                  ? "bg-ui-brand-muted font-medium text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
                   : "text-ui-text-secondary hover:bg-ui-bg-hover active:bg-ui-bg-pressed",
               )}
             >
@@ -108,7 +108,7 @@ export function ViewBar({
               )}
               {selected && modified && (
                 <>
-                  <span className="size-1.5 rounded-ui-full bg-ui-border-selected" />
+                  <span className="size-1.5 rounded-ui-full bg-ui-border-selected forced-colors:bg-[Highlight]" />
                   <span className="sr-only">，有改动</span>
                 </>
               )}

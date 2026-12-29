@@ -129,8 +129,9 @@ export function ColorPanel({
   );
 }
 
-/** 色块的边：很淡的一圈，白色这样的浅色才看得出边界 */
-export const swatchEdge = "rounded-ui-sm inset-ring inset-ring-ui-bg-pressed";
+/** 色块的边：很淡的一圈，白色这样的浅色才看得出边界。高对比度下颜色照样要看得见，只把边加深 */
+export const swatchEdge =
+  "rounded-ui-sm inset-ring inset-ring-ui-bg-pressed forced-colors:border forced-colors:border-[CanvasText] forced-colors:forced-color-adjust-none";
 
 function Presets({
   labelledBy,
@@ -159,13 +160,17 @@ function Presets({
             aria-label={label ?? color}
             style={{ backgroundColor: color }}
             className={cx(
-              "flex size-6 items-center justify-center outline-offset-2",
+              "flex size-6 items-center justify-center outline-offset-2 forced-colors:outline-[color:CanvasText]",
               swatchEdge,
               focusOuter,
             )}
           >
             <Radio.Indicator
-              className={isLight(color) ? "text-ui-bg-media" : "text-ui-brand-on-solid"}
+              className={
+                isLight(color)
+                  ? "text-ui-bg-media"
+                  : "text-ui-brand-on-solid forced-colors:text-ui-text-on-media"
+              }
             >
               <Check size={14} />
             </Radio.Indicator>
@@ -252,7 +257,7 @@ function Area({
       onKeyDown={onKeyDown}
       onKeyUp={onCommit}
       style={{ backgroundColor: pure(hsv.h), backgroundImage: SHADES }}
-      className="relative h-30 cursor-crosshair touch-none rounded-ui-md select-none"
+      className="relative h-30 cursor-crosshair touch-none rounded-ui-md select-none forced-colors:forced-color-adjust-none"
     >
       <span
         style={{ left: at(hsv.s), top: at(100 - hsv.v), backgroundColor: color }}
@@ -298,7 +303,7 @@ function Hue({
       <Slider.Control className="relative flex h-3 touch-none items-center select-none before:absolute before:inset-x-0 before:-inset-y-1.5">
         <Slider.Track
           style={{ backgroundImage: RAINBOW }}
-          className="h-full w-full rounded-ui-full"
+          className="h-full w-full rounded-ui-full forced-colors:forced-color-adjust-none"
         >
           <Slider.Thumb
             aria-label="色相"

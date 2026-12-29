@@ -181,7 +181,7 @@ export function Carousel({ label, children, autoPlay = false, className }: Carou
               // 手机上点露出来的那一条边，就翻到那一张
               onClick={index === current ? undefined : () => turn(index)}
               className={cx(
-                "aspect-4/3 shrink-0 snap-start snap-always overflow-hidden rounded-ui-2xl bg-ui-bg-sunken has-[>*>:focus-visible]:outline-2 has-[>*>:focus-visible]:outline-ui-border-focus",
+                "aspect-4/3 shrink-0 snap-start snap-always overflow-hidden rounded-ui-2xl bg-ui-bg-sunken has-[>*>:focus-visible]:outline-2 has-[>*>:focus-visible]:outline-ui-border-focus forced-colors:border",
                 focusRing,
                 "ui-tablet:aspect-auto ui-tablet:h-90 ui-tablet:w-full ui-tablet:rounded-ui-3xl ui-tablet:shadow-ui-sm ui-desktop:h-110",
                 count > 1 ? "max-ui-tablet:w-[calc(100%-2rem)]" : "max-ui-tablet:w-full",
@@ -221,7 +221,9 @@ export function Carousel({ label, children, autoPlay = false, className }: Carou
                 className={cx(
                   // 圆点只有 8，上下能点的范围扩到 44，左右和旁边的平分
                   "relative h-2 rounded-ui-full before:absolute before:-inset-x-1 before:-top-4 before:-bottom-5",
-                  index === current ? "w-6 bg-ui-border-selected" : "w-2 bg-ui-border-default",
+                  index === current
+                    ? "w-6 bg-ui-border-selected forced-colors:bg-[Highlight]"
+                    : "w-2 bg-ui-border-default forced-colors:bg-[CanvasText]",
                   dotMotion,
                   focusRing,
                 )}

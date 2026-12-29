@@ -38,7 +38,11 @@ export function CalendarEvent({
   ...target
 }: CalendarEventProps) {
   const live = target.href !== undefined || !!target.onClick;
-  const look = cx("bg-ui-bg-page", live && cx(layer, layerHover), focusInner);
+  const look = cx(
+    "bg-ui-bg-page forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
+    live && cx(layer, layerHover),
+    focusInner,
+  );
   // 画出来的会截断、会跟着高度收起几行，所以读屏念另外写的一份完整的
   const spoken = (
     <span className="sr-only">{[time, title, location, calendar].filter(Boolean).join("，")}</span>
@@ -55,7 +59,12 @@ export function CalendarEvent({
         >
           {spoken}
           <span aria-hidden className="contents">
-            <span className={cx("h-3 w-[3px] shrink-0 rounded-ui-xs", TONES[tone])} />
+            <span
+              className={cx(
+                "h-3 w-[3px] shrink-0 rounded-ui-xs forced-colors:forced-color-adjust-none",
+                TONES[tone],
+              )}
+            />
             {time && (
               // 格子很窄时先让出时间，标题要紧
               <span className="shrink-0 font-ui-number text-ui-text-secondary @max-[6rem]:hidden">
@@ -75,7 +84,9 @@ export function CalendarEvent({
       >
         {spoken}
         <span aria-hidden className="contents">
-          <span className={cx("w-1 shrink-0", TONES[tone])} />
+          <span
+            className={cx("w-1 shrink-0 forced-colors:forced-color-adjust-none", TONES[tone])}
+          />
           <span
             className={cx(
               "flex min-w-0 flex-1 flex-col gap-0.5 p-2 text-ui-xs text-ui-text-secondary",

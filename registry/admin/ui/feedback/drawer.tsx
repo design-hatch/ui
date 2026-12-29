@@ -57,7 +57,7 @@ export function Drawer({
           initialFocus={initialFocus}
           finalFocus={() => focusAfterClose?.() ?? true}
           className={cx(
-            "fixed inset-y-0 right-0 z-50 flex max-w-full flex-col bg-ui-bg-raised pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] shadow-ui-lg outline-none max-md:w-full",
+            "fixed inset-y-0 right-0 z-50 flex max-w-full flex-col bg-ui-bg-raised pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] shadow-ui-lg outline-none max-md:w-full forced-colors:border-l",
             size === "md" ? "md:w-120" : "md:w-180",
             drawerMotion,
           )}

@@ -48,6 +48,10 @@ const row = cx(
   focusInner,
 );
 
+/** 高对比度下看不出品牌色，正在看的那一页描一圈边 */
+const edge =
+  "forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1";
+
 /**
  * 移动端菜单 MobileMenu：手机上铺满整屏，平板上从右边滑出 375 宽。
  * SiteHeader 里已经带着，一般不用单独放。打开后焦点在里面循环，按 Esc 关闭，回到打开它的按钮
@@ -87,7 +91,7 @@ export function MobileMenu({
         <Dialog.Popup
           onClick={closeOnLink}
           className={cx(
-            "fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-ui-bg-raised outline-none ui-tablet:w-[375px]",
+            "fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-ui-bg-raised outline-none ui-tablet:w-[375px] forced-colors:ui-tablet:border-l",
             mobileMenuMotion,
           )}
         >
@@ -129,7 +133,7 @@ function Entry({ entry }: { entry: NavEntry }) {
     row,
     "min-h-14 gap-2 px-2 text-ui-xl font-semibold",
     // 有下一级的不变色，正在看的那一页在展开的列表里标出来
-    entry.current && !entry.menu ? "text-ui-brand-text" : "text-ui-text-primary",
+    entry.current && !entry.menu ? cx("text-ui-brand-text", edge) : "text-ui-text-primary",
   );
   if (!entry.menu)
     return (
@@ -188,7 +192,7 @@ const SubLink = ({
       className={cx(
         row,
         "min-h-12 pr-2 pl-5 text-ui-lg",
-        current ? "font-semibold text-ui-brand-text" : "text-ui-text-secondary",
+        current ? cx("font-semibold text-ui-brand-text", edge) : "text-ui-text-secondary",
       )}
     >
       {children}

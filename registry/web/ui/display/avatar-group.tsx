@@ -24,7 +24,7 @@ export function AvatarGroup({ people, max = 3, total = people.length }: AvatarGr
         <Avatar key={`${index}-${name}`} name={name} src={src} size="sm" />
       ))}
       {rest > 0 && (
-        <span className="relative flex h-8 min-w-8 items-center justify-center rounded-ui-full bg-ui-bg-disabled px-1 font-ui-number text-ui-sm font-semibold text-ui-text-secondary">
+        <span className="relative flex h-8 min-w-8 items-center justify-center rounded-ui-full bg-ui-bg-disabled px-1 font-ui-number text-ui-sm font-semibold text-ui-text-secondary forced-colors:border">
           +{rest}
         </span>
       )}

@@ -15,7 +15,7 @@ export type StatHighlightsProps = {
 /** 数据亮点 StatHighlights：用几个数字说明效果，每个都写清楚范围。数字直接显示，不滚动计数 */
 export function StatHighlights({ items }: StatHighlightsProps) {
   return (
-    <dl className="grid grid-cols-2 gap-x-4 gap-y-6 rounded-ui-3xl bg-ui-bg-surface p-5 shadow-ui-sm ui-tablet:auto-cols-fr ui-tablet:grid-flow-col ui-tablet:grid-cols-none ui-tablet:gap-8 ui-tablet:p-10">
+    <dl className="grid grid-cols-2 gap-x-4 gap-y-6 rounded-ui-3xl bg-ui-bg-surface p-5 shadow-ui-sm ui-tablet:auto-cols-fr ui-tablet:grid-flow-col ui-tablet:grid-cols-none ui-tablet:gap-8 ui-tablet:p-10 forced-colors:border">
       {items.map(({ value, unit, name, note }) => (
         <div key={name} className="flex min-w-0 flex-col gap-1">
           <dt className="order-2 text-ui-lg font-medium text-ui-text-primary">{name}</dt>

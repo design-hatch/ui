@@ -176,7 +176,7 @@ function PageTab({
       className={cx(
         "group/page flex h-8 shrink-0 items-center rounded-ui-md",
         selected
-          ? "bg-ui-bg-surface inset-ring inset-ring-ui-border-default"
+          ? "bg-ui-bg-surface inset-ring inset-ring-ui-border-default forced-colors:outline forced-colors:-outline-offset-1"
           : "transition-colors duration-ui-fast hover:bg-ui-bg-hover",
       )}
     >
@@ -203,7 +203,7 @@ function PageTab({
           )}
         >
           {unsaved && (
-            <span className="size-2 rounded-ui-full bg-ui-border-selected group-hover/page:hidden group-focus-visible/close:hidden" />
+            <span className="size-2 rounded-ui-full bg-ui-border-selected group-hover/page:hidden group-focus-visible/close:hidden forced-colors:bg-[Highlight]" />
           )}
           <X
             size={14}

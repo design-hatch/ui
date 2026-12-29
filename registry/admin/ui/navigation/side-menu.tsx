@@ -96,7 +96,7 @@ export function SideMenuDrawer({
             if ((target as Element).closest("a")) onOpenChange(false);
           }}
           className={cx(
-            "fixed inset-y-0 left-0 z-50 box-content w-72 max-w-[85vw] bg-ui-bg-page pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] shadow-ui-lg outline-none",
+            "fixed inset-y-0 left-0 z-50 box-content w-72 max-w-[85vw] bg-ui-bg-page pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] shadow-ui-lg outline-none forced-colors:border-r",
             menuDrawerMotion,
           )}
         >
@@ -226,7 +226,8 @@ function Menu({
 
 const row = cx("flex w-full shrink-0 items-center rounded-ui-md text-left text-ui-md", focusInner);
 const live = "transition-colors duration-ui-fast hover:bg-ui-bg-hover";
-const selectedLook = "bg-ui-brand-solid text-ui-brand-on-solid font-medium";
+const selectedLook =
+  "bg-ui-brand-solid text-ui-brand-on-solid font-medium forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1";
 
 type ItemProps<Item> = { item: Item; current?: string; renderLink?: RenderLink };
 

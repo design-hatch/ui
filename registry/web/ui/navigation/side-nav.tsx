@@ -109,7 +109,7 @@ function SheetNav({
         <Dialog.Popup
           onClick={closeOnLink}
           className={cx(
-            "fixed z-50 flex flex-col bg-ui-bg-raised shadow-ui-lg outline-none",
+            "fixed z-50 flex flex-col bg-ui-bg-raised shadow-ui-lg outline-none forced-colors:border",
             "max-ui-tablet:inset-x-0 max-ui-tablet:bottom-0 max-ui-tablet:max-h-[85dvh] max-ui-tablet:rounded-t-ui-3xl",
             "ui-tablet:inset-0 ui-tablet:m-auto ui-tablet:h-fit ui-tablet:max-h-[80dvh] ui-tablet:w-110 ui-tablet:rounded-ui-3xl",
             dialogMotion,
@@ -213,7 +213,7 @@ function Leaf({
       className={cx(
         row(level, roomy),
         current
-          ? "bg-ui-brand-muted font-semibold text-ui-brand-text"
+          ? "bg-ui-brand-muted font-semibold text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
           : level === 1
             ? cx("font-medium text-ui-text-primary", live)
             : cx("text-ui-text-secondary hover:text-ui-text-primary", live),

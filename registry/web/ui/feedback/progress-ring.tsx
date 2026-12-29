@@ -37,12 +37,15 @@ export function ProgressRing({ className, ...progress }: ProgressRingProps) {
         stroke="currentColor"
         className="absolute inset-0 -rotate-90"
       >
-        <circle {...RING} className="text-ui-border-default" />
+        <circle
+          {...RING}
+          className="text-ui-border-default forced-colors:text-[CanvasText] forced-colors:opacity-30"
+        />
         <circle
           {...RING}
           strokeDasharray="100 100"
           strokeDashoffset={100 - percent}
-          className={cx(progressMotion, ARCS[state])}
+          className={cx("forced-colors:text-[CanvasText]", progressMotion, ARCS[state])}
         />
       </svg>
       {state === "running" ? (

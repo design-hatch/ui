@@ -10,7 +10,7 @@ export type DividerProps = {
 
 /** 分割线 Divider：优先用间距分组，间距不够清楚时再加线 */
 export function Divider({ orientation = "horizontal", children, className }: DividerProps) {
-  const line = "h-px flex-1 bg-ui-border-default";
+  const line = "h-px flex-1 bg-ui-border-default forced-colors:bg-[CanvasText]";
   if (children)
     return (
       <div role="separator" className={cx("flex items-center gap-3", className)}>
@@ -24,7 +24,7 @@ export function Divider({ orientation = "horizontal", children, className }: Div
       role="separator"
       aria-orientation={orientation}
       className={cx(
-        "shrink-0 bg-ui-border-default",
+        "shrink-0 bg-ui-border-default forced-colors:bg-[CanvasText]",
         orientation === "horizontal" ? "h-px" : "h-4 w-px",
         className,
       )}

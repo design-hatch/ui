@@ -71,7 +71,7 @@ export function Countdown({
             <div key={unit} className="flex flex-1 flex-col items-center gap-1">
               <span
                 className={cx(
-                  "flex min-h-16 w-full items-center justify-center rounded-ui-xl px-1 font-ui-number text-ui-4xl leading-ui-tight font-bold tabular-nums",
+                  "flex min-h-16 w-full items-center justify-center rounded-ui-xl px-1 font-ui-number text-ui-4xl leading-ui-tight font-bold tabular-nums forced-colors:border",
                   look.box,
                 )}
               >

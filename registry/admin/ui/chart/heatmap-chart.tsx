@@ -130,16 +130,17 @@ export function HeatmapChart({
                     onClick={() => setActive(index)}
                     className={cx(
                       "relative h-6.5 rounded-ui-sm",
-                      value === null && "inset-ring inset-ring-ui-border-subtle",
+                      value === null &&
+                        "inset-ring inset-ring-ui-border-subtle forced-colors:border",
                       // 描在里面，挨着的格子不会盖住它
                       active === index &&
-                        "after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring-2 after:inset-ring-ui-text-primary",
+                        "after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring-2 after:inset-ring-ui-text-primary forced-colors:after:border-2",
                     )}
                   >
                     {value !== null && (
                       <span
                         className={cx(
-                          "block size-full rounded-[inherit] bg-ui-chart-1",
+                          "block size-full rounded-[inherit] bg-ui-chart-1 forced-colors:forced-color-adjust-none",
                           LEVELS[levelOf(value, min, max)],
                         )}
                       />
@@ -175,7 +176,13 @@ export function HeatmapChart({
         >
           {low}
           {LEVELS.map((level) => (
-            <span key={level} className={cx("h-3 w-5 rounded-ui-xs bg-ui-chart-1", level)} />
+            <span
+              key={level}
+              className={cx(
+                "h-3 w-5 rounded-ui-xs bg-ui-chart-1 forced-colors:forced-color-adjust-none",
+                level,
+              )}
+            />
           ))}
           {high}
         </div>

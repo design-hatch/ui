@@ -98,7 +98,7 @@ export function RadioMark({
       aria-describedby={descriptionId}
       className={cx(
         // 记号只有 16，点按的范围往外扩 8
-        "relative inline-flex size-4 shrink-0 items-center justify-center rounded-ui-full transition-[background-color,box-shadow] duration-ui-fast after:absolute after:-inset-2",
+        "relative inline-flex size-4 shrink-0 items-center justify-center rounded-ui-full transition-[background-color,box-shadow] duration-ui-fast after:absolute after:-inset-2 forced-colors:border",
         focusOuter,
         checked
           ? disabled
@@ -117,7 +117,7 @@ export function RadioMark({
             ),
       )}
     >
-      <BaseRadio.Indicator className="size-1.5 rounded-ui-full bg-ui-brand-on-solid" />
+      <BaseRadio.Indicator className="size-1.5 rounded-ui-full bg-ui-brand-on-solid forced-colors:bg-[CanvasText]" />
     </BaseRadio.Root>
   );
 }

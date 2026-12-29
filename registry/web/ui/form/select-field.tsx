@@ -198,7 +198,7 @@ function SelectPanel({ options, labelId }: { options: readonly SelectOption[]; l
       >
         <Select.Popup
           className={cx(
-            "flex max-h-[min(24rem,var(--available-height))] w-(--anchor-width) flex-col overflow-hidden rounded-ui-2xl bg-ui-bg-raised shadow-ui-lg outline-none",
+            "flex max-h-[min(24rem,var(--available-height))] w-(--anchor-width) flex-col overflow-hidden rounded-ui-2xl bg-ui-bg-raised shadow-ui-lg outline-none forced-colors:border",
             popMotion,
           )}
         >
@@ -216,6 +216,7 @@ function SelectPanel({ options, labelId }: { options: readonly SelectOption[]; l
                   "flex min-h-11 shrink-0 items-center gap-2 rounded-ui-lg px-3 py-2.5 text-ui-lg select-none",
                   layer,
                   "data-highlighted:after:bg-ui-bg-hover",
+                  "forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2",
                   "data-selected:bg-ui-brand-muted data-selected:font-medium data-selected:text-ui-brand-text",
                   disabled ? "text-ui-text-disabled" : "cursor-pointer text-ui-text-primary",
                   focusInner,

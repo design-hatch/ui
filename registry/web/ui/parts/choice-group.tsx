@@ -238,7 +238,7 @@ export function RadioMark({
         <span {...props} aria-describedby={described ? descriptionId : undefined} />
       )}
       className={cx(
-        "inline-flex size-6 shrink-0 items-center justify-center rounded-ui-full inset-ring-2 transition-[background-color,box-shadow] duration-ui-fast",
+        "inline-flex size-6 shrink-0 items-center justify-center rounded-ui-full inset-ring-2 transition-[background-color,box-shadow] duration-ui-fast forced-colors:border-2",
         disabled
           ? "bg-ui-bg-disabled text-ui-text-disabled inset-ring-ui-border-default"
           : cx(
@@ -252,7 +252,7 @@ export function RadioMark({
         className,
       )}
     >
-      <Radio.Indicator className="size-3 rounded-ui-full bg-current" />
+      <Radio.Indicator className="size-3 rounded-ui-full bg-current forced-colors:bg-[CanvasText]" />
     </Radio.Root>
   );
 }

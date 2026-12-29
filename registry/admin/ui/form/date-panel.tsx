@@ -250,7 +250,7 @@ function RangePanel({
                     listRow,
                     months === 1 && "w-auto!",
                     on
-                      ? "bg-ui-brand-muted font-medium text-ui-brand-text"
+                      ? "bg-ui-brand-muted font-medium text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
                       : "not-data-disabled:text-ui-text-primary",
                   )}
                 >

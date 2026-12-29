@@ -40,7 +40,7 @@ export function Avatar({
       aria-label={labelled ? name : undefined}
       aria-hidden={!labelled || undefined}
       className={cx(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-ui-full leading-none font-semibold text-ui-brand-text select-none",
+        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-ui-full leading-none font-semibold text-ui-brand-text select-none forced-colors:border",
         tone === "brand" ? "bg-ui-brand-muted" : "bg-ui-bg-surface",
         box,
       )}

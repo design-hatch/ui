@@ -29,7 +29,7 @@ export function Accordion({ className, ...props }: AccordionProps) {
       className={cx(
         "relative isolate flex flex-col overflow-hidden rounded-ui-md bg-ui-bg-surface",
         // 描边盖在悬停的底色上面
-        "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-ui-border-default",
+        "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-ui-border-default forced-colors:after:border",
         className,
       )}
     />

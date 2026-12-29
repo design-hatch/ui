@@ -58,11 +58,13 @@ export function Slider<Value extends number | SliderRange>({
       className={cx("min-w-0", className)}
     >
       <BaseSlider.Control className="group/slider flex h-6 touch-none items-center select-none">
-        <BaseSlider.Track className="h-1 w-full rounded-ui-full bg-ui-border-default">
+        <BaseSlider.Track className="h-1 w-full rounded-ui-full bg-ui-border-default forced-colors:bg-[GrayText]">
           <BaseSlider.Indicator
             className={cx(
               "rounded-ui-full",
-              disabled ? "bg-ui-control-off" : "bg-ui-border-selected",
+              disabled
+                ? "bg-ui-control-off forced-colors:bg-[GrayText]"
+                : "bg-ui-border-selected forced-colors:bg-[Highlight]",
             )}
           />
           {values.map((current, index) => (
@@ -72,10 +74,10 @@ export function Slider<Value extends number | SliderRange>({
               aria-label={range ? (index === 0 ? "最小值" : "最大值") : label}
               getAriaValueText={(_, now) => formatValue(now)}
               className={cx(
-                "group/thumb size-4 rounded-ui-full bg-ui-control-knob inset-ring-2 transition-shadow duration-ui-fast",
+                "group/thumb size-4 rounded-ui-full bg-ui-control-knob inset-ring-2 transition-shadow duration-ui-fast forced-colors:border-2",
                 "has-focus-visible:outline-2 has-focus-visible:outline-ui-border-focus",
                 disabled
-                  ? "inset-ring-ui-control-off"
+                  ? "inset-ring-ui-control-off forced-colors:border-[GrayText]"
                   : "inset-ring-ui-border-selected group-hover/slider:not-data-dragging:inset-ring-ui-brand-solid-hover",
               )}
             >
@@ -93,7 +95,7 @@ const Current = ({ children }: { children: string }) => (
   <span
     aria-hidden
     className={cx(
-      "pointer-events-none absolute bottom-full left-1/2 mb-2 flex h-7 -translate-x-1/2 items-center rounded-ui-md bg-ui-bg-inverse px-3 font-ui-number text-ui-xs font-medium whitespace-nowrap text-ui-text-inverse",
+      "pointer-events-none absolute bottom-full left-1/2 mb-2 flex h-7 -translate-x-1/2 items-center rounded-ui-md bg-ui-bg-inverse px-3 font-ui-number text-ui-xs font-medium whitespace-nowrap text-ui-text-inverse forced-colors:border",
       "opacity-0 transition-[opacity,translate] duration-ui-fast ease-ui-enter motion-safe:translate-y-1",
       // 拖动时焦点就在正在拖的那个上
       "group-hover/thumb:translate-y-0 group-hover/thumb:opacity-100",

@@ -44,6 +44,7 @@ export function FilterChip({
     <div
       className={cx(
         "flex h-7 max-w-full shrink-0 items-center rounded-ui-md bg-ui-brand-muted text-ui-brand-text has-data-popup-open:inset-ring has-data-popup-open:inset-ring-ui-border-selected",
+        "forced-colors:outline forced-colors:-outline-offset-1 forced-colors:has-data-popup-open:outline-2 forced-colors:has-data-popup-open:-outline-offset-2",
         layer,
         "hover:after:bg-ui-bg-hover has-data-popup-open:after:bg-transparent",
       )}

@@ -43,10 +43,17 @@ export const ProgressTrack = ({
 }: ProgressValue & { className: string }) => {
   const { value, state = "running" } = progress;
   return (
-    <div {...progressProps(progress)} className={cx("overflow-hidden rounded-ui-full", className)}>
+    <div
+      {...progressProps(progress)}
+      className={cx("overflow-hidden rounded-ui-full forced-colors:border", className)}
+    >
       <div
         style={{ width: `${percentOf(value, state)}%` }}
-        className={cx("h-full rounded-ui-full", progressMotion, BARS[state])}
+        className={cx(
+          "h-full rounded-ui-full forced-colors:bg-[CanvasText]",
+          progressMotion,
+          BARS[state],
+        )}
       />
     </div>
   );

@@ -54,7 +54,7 @@ export function seriesColors(series: readonly ChartSeries[]): string[] {
 export const Swatch = ({ color }: { color?: string }) => (
   <span
     aria-hidden
-    className="size-2.5 shrink-0 rounded-ui-xs"
+    className="size-2.5 shrink-0 rounded-ui-xs forced-colors:forced-color-adjust-none"
     style={{ backgroundColor: color }}
   />
 );
