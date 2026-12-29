@@ -119,7 +119,7 @@ const LOADING_NAMES = ["w-40", "w-50", "w-30"] as const;
 const EMPTY = 160;
 
 /**
- * 表格 Table：表头固定，行在下面滚动。选中、方向键、改名、拖动和列表、树是同一套，见 CollectionProps。
+ * 表格 Table：表头固定，行在下面滚动。选中、方向键、改名、拖动和列表、树是同一套，见 parts/use-collection.ts 的 CollectionProps。
  * 右键菜单套在外面，打开时选中已经改好：<ContextMenu …><Table … /></ContextMenu>
  */
 export function Table<Row>({
