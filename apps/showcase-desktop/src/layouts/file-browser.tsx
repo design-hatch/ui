@@ -15,7 +15,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { ContextMenu } from "@/components/ui/context-menu";
@@ -77,6 +77,7 @@ export function FileBrowser({ title, inspector = false, uploads, ...props }: Fil
   const box = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const pane = useWindowParts().inspector;
+  const panel = useCollapsed();
   const { open, remove, star, actionsOf, menu } = useFileActions(
     {
       ...props,
@@ -355,8 +356,7 @@ export function FileBrowser({ title, inspector = false, uploads, ...props }: Fil
               transfers={uploads.transfers}
               // 看大图时让开，它会盖住下面的说明
               open={uploads.open && !viewing}
-              // 窗口矮的时候只露一行，不然盖住大半个文件夹
-              defaultCollapsed={window.innerHeight < 600}
+              {...panel}
               onOpenChange={uploads.onOpenChange}
               onPause={uploads.onPause}
               onResume={uploads.onResume}
@@ -369,6 +369,23 @@ export function FileBrowser({ title, inspector = false, uploads, ...props }: Fil
       </div>
     </ContentColumn>
   );
+}
+
+const onResize = (listener: () => void) => {
+  addEventListener("resize", listener);
+  return () => removeEventListener("resize", listener);
+};
+
+/** 传输面板收成一行没有。窗口变矮时自己收起，不然盖住大半个文件夹；之后点开了就开着，直到又变高 */
+function useCollapsed() {
+  const short = useSyncExternalStore(onResize, () => innerHeight < 600);
+  const [collapsed, setCollapsed] = useState(short);
+  const [before, setBefore] = useState(short);
+  if (before !== short) {
+    setBefore(short);
+    setCollapsed(short);
+  }
+  return { collapsed, onCollapsedChange: setCollapsed };
 }
 
 /** 筛选：几项可以一起勾，勾的时候菜单不收起。只列文件夹里有的种类 */
