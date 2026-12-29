@@ -27,6 +27,7 @@ import {
   type Rect,
   rectOf,
   rowNear,
+  scrollToStay,
   type Shape,
   totalHeight,
   visibleRange,
@@ -334,10 +335,14 @@ export function useCollection({
   const layout = useMemo(() => layoutOf(shape, view.width, count), [shape, view.width, count]);
   const height = totalHeight(layout);
   const frames = useRef<HTMLElement[]>([]);
+  /** 最近一次量到的，没有取整。换内容时靠它知道原来看着哪一段、滚的是哪一层 */
+  const seen = useRef<{ area: Area; scroller: Element | undefined; at: number }>(undefined);
 
   const measure = () => {
     const area = body.current && areaOf(body.current, frames.current);
     if (!area) return;
+    const [scroller] = scrollersOf(frames.current);
+    seen.current = { area, scroller, at: scroller?.scrollTop ?? 0 };
     const next = {
       top: Math.floor(area.top / STRIDE) * STRIDE,
       height: Math.ceil(area.height / STRIDE + 1) * STRIDE,
@@ -350,6 +355,27 @@ export function useCollection({
         : next,
     );
   };
+  /** 上一次画的 */
+  const past = useRef({ order: current.order, layout });
+  // 内容换了，正看着的几项留在原来的地方。要赶在重新量之前，量过就不知道原来滚到哪里了
+  useLayoutEffect(() => {
+    const { order: before, layout: from } = past.current;
+    const area = body.current && areaOf(body.current, frames.current);
+    if (before === current.order || !area || !seen.current?.scroller) return;
+    const { area: was, scroller, at } = seen.current;
+    const { scrollTop, clientHeight, scrollHeight } = scroller;
+    // 量过以后又滚了一点的要算上。内容变短、浏览器自己往回收的不算
+    const since = scrollTop + clientHeight < scrollHeight - 1 ? scrollTop - at : 0;
+    const top = was.top + since;
+    const moved = (index: number) => current.order.at.get(before.keys[index] ?? "");
+    const next = scrollToStay(from, layout, moved, top, was.height, cover);
+    if (next === top) return;
+    scroller.scrollBy({ top: next - area.top, behavior: "instant" });
+    measure();
+  }, [current.order]);
+  useLayoutEffect(() => {
+    past.current = { order: current.order, layout };
+  });
   // 内容变短，滚到的地方也会跟着变
   useLayoutEffect(measure, [height, grid]);
   useLayoutEffect(() => {
@@ -360,16 +386,26 @@ export function useCollection({
       latest.current.measure();
     };
     refresh();
-    const observer = new ResizeObserver(refresh);
-    for (const frame of frames.current) observer.observe(frame);
+    // 外框变了，或者同一个滚动区里列表上面的内容收起来了、多出一块。马上画完，不然会先露出一截空白
+    const sizes = new ResizeObserver(() => flushSync(refresh));
+    const nodes = new MutationObserver((records) => {
+      // 拿掉的不用管，量到的会变成 0
+      for (const node of records.flatMap(({ addedNodes }) => [...addedNodes]))
+        if (node instanceof Element) sizes.observe(node);
+    });
+    for (const frame of frames.current) {
+      for (const one of [frame, ...frame.children]) sizes.observe(one);
+      nodes.observe(frame, { childList: true });
+    }
     addEventListener("resize", refresh);
-    // 滚动的可能是里面这一层，也可能是整个页面。马上画完，不然会先露出一截空白
+    // 滚动的可能是里面这一层，也可能是整个页面
     const onScroll = ({ target }: Event) => {
       if (target instanceof Node && target.contains(box)) flushSync(() => latest.current.measure());
     };
     document.addEventListener("scroll", onScroll, { capture: true, passive: true });
     return () => {
-      observer.disconnect();
+      sizes.disconnect();
+      nodes.disconnect();
       removeEventListener("resize", refresh);
       document.removeEventListener("scroll", onScroll, { capture: true });
     };
@@ -976,6 +1012,8 @@ export function useCollection({
           height: tall,
           left,
           ...(grid ? { width } : { right: left }),
+          // 按 Tab 走过来时浏览器自己会滚，让开吸顶的表头
+          scrollMarginTop: cover || undefined,
         },
       },
     };
