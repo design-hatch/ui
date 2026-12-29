@@ -10,8 +10,12 @@ export function timeLeft(seconds: number): string {
   return `剩余 ${Math.ceil(seconds / 60)} 分钟`;
 }
 
-/** 例如“46 / 77 MB，剩余 12 秒”。speed 是每秒多少字节，还不知道时不写剩余时间 */
-export function downloadText(loaded: number, total: number, speed?: number): string {
+/**
+ * 例如“46 / 77 MB，剩余 12 秒”。total 是一共多大，服务器没说时不传，只写“已下载 46 MB”。
+ * speed 是每秒多少字节，还不知道时不写剩余时间
+ */
+export function downloadText(loaded: number, total?: number, speed?: number): string {
+  if (!total) return `已下载 ${megabytes(loaded)} MB`;
   const sizes = `${megabytes(loaded)} / ${megabytes(total)} MB`;
   return speed && loaded < total ? `${sizes}，${timeLeft((total - loaded) / speed)}` : sizes;
 }

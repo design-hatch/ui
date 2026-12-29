@@ -1,4 +1,4 @@
-import { useLocation } from "@tanstack/react-router";
+import { useState } from "react";
 import { toast } from "@/components/ui/toast";
 import { fakeRequest } from "../../samples/fake-request";
 import { NOW } from "../../samples/now";
@@ -6,23 +6,16 @@ import { PERMISSIONS } from "../../samples/windows-permissions";
 import { RECOVERED } from "../../samples/windows-recovered";
 import { BUILD, RELEASE, UPDATE_SIZE, VERSION } from "../../samples/windows-release";
 import { About } from "../about";
+import { createDownload, type Download, type DownloadTask } from "../download-task";
 import { MB } from "../file-size";
 import type { Screens } from "../names";
 import { type Permission, Permissions } from "../permissions";
 import { Recover } from "../recover";
 import { UpdateAvailable, UpdateDownload } from "../update-window";
-import type { Download } from "../use-download";
 import { useKept } from "../use-kept";
 import { InSmallWindow } from "./in-small-window";
 import { needsShell, notYet } from "./in-window";
 import { useGo } from "./use-go";
-
-declare module "@tanstack/react-router" {
-  interface HistoryState {
-    /** 从“有新版本”点了下载过来的，从头开始下 */
-    fromStart?: boolean;
-  }
-}
 
 function UpdateScreen() {
   const go = useGo();
@@ -32,7 +25,10 @@ function UpdateScreen() {
       <UpdateAvailable
         release={RELEASE}
         current={VERSION}
-        onDownload={() => go("系统_正在下载", { fromStart: true })}
+        onDownload={() => {
+          takeDownload(0);
+          go("系统_正在下载");
+        }}
         onLater={home}
         onSkip={home}
       />
@@ -57,17 +53,24 @@ const download: Download = ({ from, onProgress, signal }) =>
     signal.addEventListener("abort", () => finish());
   });
 
+/** 整个应用只有一个下载。换到别的屏也在下，取消以后才没有 */
+let current: DownloadTask | undefined;
+const takeDownload = (from: number) => (current ??= createDownload(download, { from }));
+
 function DownloadScreen() {
   const go = useGo();
-  const { fromStart } = useLocation().state;
+  // 从目录打开的，照设计稿已经下了 46 MB
+  const [task] = useState(() => takeDownload(46 * MB));
   return (
     <InSmallWindow>
       <UpdateDownload
         release={RELEASE}
         total={UPDATE_SIZE}
-        loaded={fromStart ? 0 : 46 * MB}
-        download={download}
-        onCancel={() => go("系统_有新版本")}
+        task={task}
+        onCancel={() => {
+          current = undefined;
+          go("系统_有新版本");
+        }}
         onBackground={() => go("主窗口_双栏")}
         onInstall={needsShell}
       />

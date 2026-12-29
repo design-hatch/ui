@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { useFocusKeep } from "@/components/ui/focus-return";
 import { cx } from "@/components/ui/lib";
 import { useShortcuts } from "@/components/ui/use-shortcut";
 
@@ -29,6 +30,10 @@ export function Guide({
   /** 看完或者跳过 */
   onDone: () => void;
 }) {
+  const footer = useRef<HTMLDivElement>(null);
+  const next = useRef<HTMLButtonElement>(null);
+  // 翻页以后“上一步”“跳过”可能没了
+  const keep = useFocusKeep(footer, () => next.current);
   const last = at === pages.length - 1;
   useShortcuts([
     { shortcut: "left", run: () => onAtChange(at - 1), disabled: at === 0 },
@@ -65,7 +70,11 @@ export function Guide({
           </div>
           {children}
         </div>
-        <div className={cx("flex h-14 shrink-0 items-center gap-2 pr-2", art ? "pl-10" : "pl-4")}>
+        <div
+          ref={footer}
+          {...keep}
+          className={cx("flex h-14 shrink-0 items-center gap-2 pr-2", art ? "pl-10" : "pl-4")}
+        >
           <span
             aria-label={`第 ${at + 1} 页，共 ${pages.length} 页`}
             role="img"
@@ -85,6 +94,7 @@ export function Guide({
           )}
           <Button
             key="next"
+            ref={next}
             size="lg"
             onClick={(event) => {
               if (!last) onAtChange(at + 1);

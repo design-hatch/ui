@@ -8,7 +8,7 @@ import { ScrollArea } from "@/components/ui/scroll-bar";
 import { toast } from "@/components/ui/toast";
 import { attempt } from "./attempt";
 import { fullTime } from "./recent-time";
-import { type Submit, useSubmit } from "./use-submit";
+import { NOT_SENT, type Submit, useSubmit } from "./use-submit";
 import { WindowHeading } from "./window-heading";
 
 export type RecoveredFile = {
@@ -36,9 +36,14 @@ export function Recover({
   const [off, setOff] = useState<ReadonlySet<string>>(new Set());
   const [report, setReport] = useState(true);
   const { status, submit } = useSubmit(async (choice: RecoverChoice) => {
-    const reason = await attempt(() => onSubmit(choice));
-    if (reason) toast.error(`没有恢复成功：${reason}`);
-    return reason;
+    try {
+      const reason = await onSubmit(choice);
+      if (reason) toast.error(`没有恢复成功：${reason}`);
+      return reason;
+    } catch {
+      toast.error("没有恢复成功，请检查网络后重试");
+      return NOT_SENT;
+    }
   });
   const chosen = files.filter(({ id }) => !off.has(id)).map(({ id }) => id);
   const busy = status !== "idle";
@@ -107,7 +112,7 @@ export function Recover({
   );
 }
 
-/** 整行都能点 */
+/** 整行都能点。名称很长时换行，不截断：几份只差最后几个字，截掉就分不清了 */
 function FileRow({
   file: { name, icon: Icon, saved },
   now,
@@ -133,7 +138,7 @@ function FileRow({
           onCheckedChange={onCheckedChange}
         />
         <Icon size={16} className="shrink-0 text-ui-text-secondary" />
-        <span id={`${id}name`} className="min-w-0 flex-1 truncate font-medium">
+        <span id={`${id}name`} className="min-w-0 flex-1 font-medium wrap-anywhere">
           {name}
         </span>
         <span id={`${id}time`} className="shrink-0 text-ui-xs text-ui-text-secondary tabular-nums">

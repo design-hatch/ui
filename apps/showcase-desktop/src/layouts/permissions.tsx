@@ -40,21 +40,28 @@ export function Permissions({
   const left = permissions.filter(({ state }) => state === "needed").length;
   const box = useRef<HTMLDivElement>(null);
   // 打开一项，它的按钮就没了：停到下一个要打开的，都好了停到“完成”
-  const keep = useFocusKeep(box, () =>
-    box.current?.querySelector<HTMLElement>("li button, [data-done] button:last-child"),
+  const keep = useFocusKeep(
+    box,
+    () =>
+      box.current?.querySelector<HTMLElement>("[data-needed]") ??
+      box.current?.querySelector<HTMLElement>("[data-done] button"),
   );
 
   return (
     <div ref={box} {...keep} className="flex min-h-0 flex-1 flex-col gap-5 p-6">
       <div aria-live="polite" className="flex flex-col gap-1">
         <h1 className="text-ui-xl leading-ui-tight font-bold">
-          {left ? `还需要打开${countWord(left)}项权限` : "权限都打开了"}
+          {left
+            ? `还需要打开${countWord(left)}项权限`
+            : permissions.every(({ state }) => state === "allowed")
+              ? "权限都打开了"
+              : "必须的权限都打开了"}
         </h1>
         <p className="text-ui-sm text-ui-text-secondary">
           {left ? "在系统设置里勾选后，这里会自动更新，不用重启。" : "以后可以在系统设置里修改。"}
         </p>
       </div>
-      <ScrollArea className="min-h-0 flex-1" focusable={false}>
+      <ScrollArea label="权限" className="min-h-0 flex-1">
         <ul className="flex flex-col">
           {permissions.map(({ key, title, description, icon: Icon, state }) => (
             <li key={key} className="flex items-center gap-3 py-3">
@@ -71,6 +78,7 @@ export function Permissions({
               {state === "later" && <Tag>用到时再问</Tag>}
               {state === "needed" && (
                 <Button
+                  data-needed=""
                   variant="secondary"
                   size="sm"
                   aria-label={`去设置：${title}`}
