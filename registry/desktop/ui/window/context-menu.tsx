@@ -1,12 +1,23 @@
 "use client";
 
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
-import { type KeyboardEvent, memo, type ReactElement, type ReactNode, useState } from "react";
+import {
+  type KeyboardEvent,
+  memo,
+  type ReactElement,
+  type ReactNode,
+  type SyntheticEvent,
+  useState,
+} from "react";
 import { MenuPanel, type MenuWidth } from "@/components/ui/parts/menu-panel";
 import { useCloseOnBlur } from "@/components/ui/platform";
 
 export type ContextMenuProps = {
-  /** MenuItem、MenuDivider、MenuSub、MenuCheck，都从 dropdown-menu 引用。写成函数时，打开那一刻才算 */
+  /**
+   * MenuItem、MenuDivider、MenuSub、MenuCheck，都从 dropdown-menu 引用。
+   * 按选中的内容写的用函数：打开那一刻算一次，开着的时候不再变。
+   * 写成元素的照常跟着变，点了不收起的勾选项（keepOpen）用这一种
+   */
   menu: ReactNode | (() => ReactNode);
   /** 最窄多少：sm 200，md 220 */
   width?: MenuWidth;
@@ -17,32 +28,45 @@ export type ContextMenuProps = {
   children: ReactElement;
 };
 
+/** 从里面打开的对话框、菜单，在 React 里也是它的下级，事件会传上来，不归这里管 */
+const isOutside = ({ currentTarget, target }: SyntheticEvent) =>
+  !currentTarget.contains(target as Node);
+const skipLayers = (event: SyntheticEvent & { preventBaseUIHandler?: () => void }) => {
+  if (isOutside(event)) event.preventBaseUIHandler?.();
+};
+
+/** 浏览器没有发 contextmenu 的，补一个，和点右键走同一条路：里面的列表先选中那一项，再弹菜单 */
+const sendContextMenu = (target: EventTarget | null, clientX = 0, clientY = 0) =>
+  target?.dispatchEvent(
+    new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX, clientY }),
+  );
+
 /** Mac 上没有菜单键，浏览器也不认 Shift+F10，自己补上。Windows 上浏览器会发 contextmenu */
 function openFromKeyboard(event: KeyboardEvent) {
   const wanted =
     /Mac/.test(navigator.userAgent) &&
     ((event.shiftKey && event.key === "F10") || (event.ctrlKey && event.key === "Enter"));
-  if (!wanted) return;
+  if (!wanted || isOutside(event)) return;
   event.preventDefault();
-  const target = event.target as HTMLElement;
-  const { left, bottom, width } = target.getBoundingClientRect();
-  target.dispatchEvent(
-    new MouseEvent("contextmenu", {
-      bubbles: true,
-      cancelable: true,
-      clientX: left + Math.min(width / 2, 32),
-      clientY: bottom,
-    }),
-  );
+  const { left, bottom, width } = (event.target as HTMLElement).getBoundingClientRect();
+  sendContextMenu(event.target, left + Math.min(width / 2, 32), bottom);
 }
 
 /**
- * 放在面板里面，打开时才算。收起的那一下不再重画：点了“删除”，选中的没了，
+ * 写成函数的，放在面板里面，打开时算一次就定住：开着的时候那一项在别处没了，
+ * 选中的换成了旁边一项，菜单也不会跟着变成对那一项的
+ */
+function Fixed({ menu }: { menu: () => ReactNode }) {
+  const [content] = useState(menu);
+  return content;
+}
+
+/**
+ * 写成元素的，开着时跟着变。收起的那一下不再重画：点了“删除”，选中的没了，
  * 不拦的话菜单会先变成别的几项再消失
  */
-const Content = memo(
-  ({ menu }: Pick<ContextMenuProps, "menu"> & { open: boolean }) =>
-    typeof menu === "function" ? menu() : menu,
+const Live = memo(
+  ({ menu }: { menu: ReactNode; open: boolean }) => menu,
   (_, { open }) => !open,
 );
 
@@ -58,16 +82,38 @@ export function ContextMenu({
   children,
 }: ContextMenuProps) {
   const [open, setOpen] = useState(false);
+  /** 第几次打开。上一次还没收完又点开的，菜单也要重新算 */
+  const [round, setRound] = useState(0);
   const change = (next: boolean) => {
     setOpen(next);
+    if (next) setRound(round + 1);
     onOpenChange?.(next);
   };
   useCloseOnBlur(open, () => change(false));
   return (
-    <BaseContextMenu.Root open={open} onOpenChange={(next) => change(next)} disabled={disabled}>
-      <BaseContextMenu.Trigger render={children} onKeyDown={openFromKeyboard} />
+    <BaseContextMenu.Root
+      open={open}
+      onOpenChange={(next, details) => {
+        if (!next || details.event.type !== "touchstart") return change(next);
+        // 手指长按直接就要打开，列表还不知道按的是哪一项
+        details.cancel();
+        const { target, touches } = details.event as TouchEvent;
+        sendContextMenu(target, touches[0]?.clientX, touches[0]?.clientY);
+      }}
+      disabled={disabled}
+    >
+      <BaseContextMenu.Trigger
+        render={children}
+        onContextMenu={skipLayers}
+        onTouchStart={skipLayers}
+        onKeyDown={openFromKeyboard}
+      />
       <MenuPanel atPointer width={width}>
-        <Content menu={menu} open={open} />
+        {typeof menu === "function" ? (
+          <Fixed key={round} menu={menu} />
+        ) : (
+          <Live menu={menu} open={open} />
+        )}
       </MenuPanel>
     </BaseContextMenu.Root>
   );

@@ -660,13 +660,27 @@ export function useCollection({
     if (!spot || spot === "blank" || !spot.own || spot.box) return;
     if (canSelect(order, spot.key)) onOpen?.(spot.key);
   };
-  const onContextMenu = (event: MouseEvent<HTMLElement>) => {
+  const onContextMenu = (
+    event: MouseEvent<HTMLElement> & { preventBaseUIHandler?: () => void },
+  ) => {
     stopSlow();
+    const target = event.target as Element;
+    if (!selectable || !root.current?.contains(target)) return;
     const spot = locate(event);
-    if (!spot || !selectable) return;
+    const row = spot && spot !== "blank" ? spot : null;
+    // 表头、不能选的一项：菜单是对选中的那几项的，在这里弹出来会删错，就不弹
+    const off = target.closest("[data-collection-off]");
+    if (row ? !canSelect(order, row.key) : off && root.current.contains(off)) {
+      event.preventDefault();
+      event.preventBaseUIHandler?.();
+      return;
+    }
     // 右键先选中再弹菜单；点空白处是当前文件夹的菜单
-    if (spot !== "blank") commit(contextPress(now, spot.key, order));
-    else if (!keepSelected) commit(clear(now));
+    if (row) {
+      // 手指长按的，焦点还没过来
+      if (!row.row.contains(document.activeElement)) land(row.key);
+      commit(contextPress(now, row.key, order));
+    } else if (!keepSelected) commit(clear(now));
   };
 
   // ---------- 键盘 ----------
