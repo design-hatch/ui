@@ -1,9 +1,4 @@
-import {
-  AppleAuthenticationButton,
-  AppleAuthenticationButtonStyle,
-  AppleAuthenticationButtonType,
-} from "expo-apple-authentication";
-import { Platform, View } from "react-native";
+import { View } from "react-native";
 import { TabBar } from "@/components/ui/tab-bar";
 import { toast } from "@/components/ui/toast";
 import { AREAS } from "../../samples/account";
@@ -101,10 +96,6 @@ export const ACCOUNT: Screens<"账号"> = {
         return "没有打开微信，请重试";
       }}
       onEmail={soon}
-      onApple={async () => {
-        soon();
-      }}
-      AppleButton={Platform.OS === "ios" ? AppleButton : undefined}
     />
   ),
   账号_手机号登录: ({ onBack }) => (
@@ -142,23 +133,5 @@ function Login(
       onUseCode={soon}
       onRegister={soon}
     />
-  );
-}
-
-/** 系统按钮上下各空出这么多没画满，见 demos/basic/social-login-button.tsx */
-const APPLE_INSET = 4 / 3;
-
-/** Apple 登录用系统提供的按钮，标志和文字都由系统画。这里只看样子，点了不会登录 */
-export function AppleButton({ onPress }: { onPress: () => void }) {
-  return (
-    <View className="rounded-ui-full bg-white shadow-ui-sm">
-      <AppleAuthenticationButton
-        buttonType={AppleAuthenticationButtonType.SIGN_IN}
-        buttonStyle={AppleAuthenticationButtonStyle.WHITE}
-        cornerRadius={28}
-        style={{ height: 56 + APPLE_INSET * 2, marginVertical: -APPLE_INSET }}
-        onPress={onPress}
-      />
-    </View>
   );
 }

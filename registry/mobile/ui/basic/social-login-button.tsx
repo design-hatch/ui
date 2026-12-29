@@ -27,7 +27,6 @@ export type SocialLoginButtonProps = {
 
 /**
  * 第三方登录按钮 SocialLoginButton：用别的平台的账号登录。这里只有外壳，标志从 logo 传进来。
- * Apple 登录不用它：要用系统提供的登录按钮，圆角设成胶囊形，高 56。
  * 没有禁用：还没勾选协议时也能点，点了先提示勾选。手机上没装对方的应用时，不显示这个按钮
  */
 export function SocialLoginButton({

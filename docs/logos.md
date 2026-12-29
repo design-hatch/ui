@@ -4,7 +4,7 @@
 
 ## 第三方登录
 
-移动端的“第三方标志 SocialLogo”只带微信：`WechatLogo` 可以传给第三方登录按钮的 `logo`，也可以传给列表项的 `icon`。Apple 的标志不收：它的[设计资源](https://developer.apple.com/design/resources/)协议只许用来画界面稿，不许放进软件，设计稿里也只画占位图形；Apple 登录用系统提供的按钮，Expo 项目用 `expo-apple-authentication`，写法见展示应用的第三方登录按钮示例。其他平台由项目按官方文件做好传进来，几个项目都要用时，先在 workspace 登记官方文件和规则，再加到这里。
+移动端的“第三方标志 SocialLogo”只带微信：`WechatLogo` 可以传给第三方登录按钮的 `logo`，也可以传给列表项的 `icon`。Apple 的标志不收：它的[设计资源](https://developer.apple.com/design/resources/)协议只许用来画界面稿，不许放进软件。其他平台由项目按官方文件做好传进来，几个项目都要用时，先在 workspace 登记官方文件和规则，再加到这里。
 
 ## 支付方式
 

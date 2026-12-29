@@ -1,4 +1,4 @@
-import { type ComponentType, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BrandLogo } from "@/components/ui/brand-logo";
@@ -21,8 +21,6 @@ export function LoginMethodsPage({
   onPhone,
   onWechat,
   onEmail,
-  onApple,
-  AppleButton,
 }: {
   appName: string;
   onClose: () => void;
@@ -31,15 +29,12 @@ export function LoginMethodsPage({
   /** 成功以后由外面离开这一页，用户自己取消也当作成功。手机上没装微信就不传，不显示这个按钮 */
   onWechat?: () => Outcome;
   onEmail: () => void;
-  onApple?: () => Outcome;
-  /** 系统提供的 Apple 登录按钮，高 56。只有 iOS 有，别的系统不传 */
-  AppleButton?: ComponentType<{ onPress: () => void }>;
 }) {
   const insets = useSafeAreaInsets();
   const sides = useSides(16);
   const [agreed, setAgreed] = useState(false);
   const [missing, setMissing] = useState(false);
-  const [waiting, setWaiting] = useState<"wechat" | "apple">();
+  const [waiting, setWaiting] = useState(false);
   const [failure, setFailure] = useState<string>();
 
   /** 没勾选也能点，点了先提示勾选 */
@@ -48,13 +43,13 @@ export function LoginMethodsPage({
     if (agreed) go();
     else setMissing(true);
   };
-  /** 跳到别的应用或系统的登录窗口，等它回来 */
-  const visit = (method: "wechat" | "apple", run: () => Outcome) =>
+  /** 跳到别的应用，等它回来 */
+  const visit = (run: () => Outcome) =>
     pick(async () => {
       setFailure(undefined);
-      setWaiting(method);
+      setWaiting(true);
       setFailure(await attempt(run, "没有登录成功，请重试"));
-      setWaiting(undefined);
+      setWaiting(false);
     });
 
   return (
@@ -82,11 +77,10 @@ export function LoginMethodsPage({
           <SocialLoginButton
             logo={WechatLogo}
             label="微信登录"
-            loading={waiting === "wechat"}
-            onPress={visit("wechat", onWechat)}
+            loading={waiting}
+            onPress={visit(onWechat)}
           />
         )}
-        {AppleButton && onApple && <AppleButton onPress={visit("apple", onApple)} />}
         <Button variant="ghost" label="用邮箱登录" onPress={pick(onEmail)} />
       </View>
     </View>

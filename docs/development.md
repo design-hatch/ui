@@ -21,7 +21,7 @@ ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a pnpm --filter @ui/showcase
 - Android 第一次连接要先在手机上打开“USB 调试”，插上线后点“允许”，没点之前会显示 `unauthorized`。安装时手机可能弹出“Google Play 保护机制”，问要不要把应用发给 Google 检查，在手机上选一项才会继续装。
 - Android 命令最前面那一段是只编手机用的架构，不写会把四种都编一遍，编得更久。
 - Release 版把代码打进应用，动画流畅度接近正式应用，用来看动效、手势和震动；它不需要 Metro，所以加 `--no-bundler`，装完就结束。改了代码要重新运行。
-- 加了带原生代码的依赖，也要重新运行上面的命令；改了 `app.json` 或 `plugins/`，先在 `apps/showcase-mobile` 里运行 `npx expo prebuild`，它会清空并重新生成 `ios/` 和 `android/`。
+- 加了带原生代码的依赖，也要重新运行上面的命令；改了 `app.json`，先在 `apps/showcase-mobile` 里运行 `npx expo prebuild`，它会清空并重新生成 `ios/` 和 `android/`。
 - 想边改边看，就去掉后面两个参数，装 Debug 版，手机和电脑要在同一个 Wi-Fi。
 
 ## 改了设计变量以后

@@ -6,5 +6,5 @@
     "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["metro.config.ts", "plugins", "test"]
+  "include": ["metro.config.ts", "test"]
 }
