@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "avatar-group",
+  "type": "registry:ui",
+  "title": "头像组 AvatarGroup",
+  "categories": [
+    "展示"
+  ],
+  "registryDependencies": [
+    "@ui-desktop/avatar",
+    "@ui-desktop/lib"
+  ],
+  "files": [
+    {
+      "path": "ui/avatar-group.tsx",
+      "type": "registry:ui",
+      "content": "import { Avatar } from \"@/components/ui/avatar\";\nimport { cx } from \"@/components/ui/lib\";\n\n/** 描边要和底下的颜色一样，看起来才像隔开的 */\nconst RINGS = { panel: \"*:ring-ui-bg-surface\", page: \"*:ring-ui-bg-page\" } as const;\n\nexport type AvatarGroupProps = {\n  /** 按重要的先后排 */\n  people: readonly { name: string; src?: string }[];\n  /** 最多露出几个，其余写成 +N */\n  max?: number;\n  /** 一共多少人。people 只取了前几个时才传 */\n  total?: number;\n  /** 放在哪种底上：白色的卡片、表格用 panel，窗口底色上用 page */\n  on?: keyof typeof RINGS;\n  /** 只用来排布，例如 ml-auto */\n  className?: string;\n};\n\n/** 头像组 AvatarGroup：几个人一起负责、一起查看时用。读屏连起来念，例如“张伟、李娜等 8 人” */\nexport function AvatarGroup({\n  people,\n  max = 3,\n  total = people.length,\n  on = \"panel\",\n  className,\n}: AvatarGroupProps) {\n  const shown = people.slice(0, max);\n  const rest = Math.max(0, total - shown.length);\n  if (shown.length + rest === 0) return null;\n  const names = shown.map(({ name }) => name).join(\"、\");\n  return (\n    <span\n      role=\"img\"\n      aria-label={rest === 0 ? names : names ? `${names}等 ${total} 人` : `${total} 人`}\n      className={cx(\"inline-flex shrink-0 -space-x-1 *:ring-2\", RINGS[on], className)}\n    >\n      {shown.map(({ name, src }, index) => (\n        <Avatar key={`${index}-${name}`} name={name} src={src} size=\"sm\" />\n      ))}\n      {rest > 0 && (\n        <span\n          aria-hidden\n          className=\"flex h-6 min-w-6 items-center justify-center rounded-ui-full bg-ui-bg-sunken px-1 text-ui-2xs leading-none font-semibold text-ui-brand-text select-none forced-colors:border\"\n        >\n          {rest > 99 ? \"99+\" : `+${rest}`}\n        </span>\n      )}\n    </span>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

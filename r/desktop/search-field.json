@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "search-field",
+  "type": "registry:ui",
+  "title": "搜索框 SearchField",
+  "categories": [
+    "表单"
+  ],
+  "dependencies": [
+    "@base-ui/react@^1.10.0",
+    "lucide-react@^1.96.0"
+  ],
+  "registryDependencies": [
+    "@ui-desktop/clear-button",
+    "@ui-desktop/field-box",
+    "@ui-desktop/focus-return",
+    "@ui-desktop/folded-search",
+    "@ui-desktop/kbd",
+    "@ui-desktop/lib",
+    "@ui-desktop/platform",
+    "@ui-desktop/shortcut",
+    "@ui-desktop/use-shortcut"
+  ],
+  "files": [
+    {
+      "path": "ui/search-field.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { Input } from \"@base-ui/react/input\";\nimport { Search } from \"lucide-react\";\nimport { type ComponentProps, use, useImperativeHandle, useRef, useState } from \"react\";\nimport { rememberPlace } from \"@/components/ui/focus-return\";\nimport { Kbd } from \"@/components/ui/kbd\";\nimport { cx, isComposing } from \"@/components/ui/lib\";\nimport { ClearButton, clearInput } from \"@/components/ui/parts/clear-button\";\nimport {\n  fieldBox,\n  fieldIcon,\n  fieldInput,\n  focusFieldInput,\n  type Surface,\n} from \"@/components/ui/parts/field-box\";\nimport { FoldedSearch } from \"@/components/ui/parts/folded-search\";\nimport { usePlatform } from \"@/components/ui/platform\";\nimport { ariaShortcut, type Shortcut } from \"@/components/ui/shortcut\";\nimport { useShortcut } from \"@/components/ui/use-shortcut\";\n\nexport type SearchFieldProps = Omit<\n  ComponentProps<typeof Input>,\n  \"type\" | \"size\" | \"placeholder\" | \"className\" | \"style\" | \"render\"\n> & {\n  /** 写清能搜什么，例如“搜索设置”。没有另写 aria-label 时，读屏也念它 */\n  placeholder: string;\n  /** 标题栏里用 page，侧边栏和别的白卡片里用 panel */\n  on?: Surface;\n  /** 按它停进来并全选，没输入时写在右边。一个窗口里只有一个能写 mod+f，编辑器里归查找栏 */\n  shortcut?: Shortcut;\n  /** 按 Esc 先清空，已经空了才离开。编辑器的查找栏传 false：按一次就轮到外面，由外面把它关掉 */\n  clearOnEscape?: boolean;\n  /** 只用来排布，例如 w-70。不写时占满一行 */\n  className?: string;\n};\n\ntype InputDetails = Parameters<NonNullable<SearchFieldProps[\"onValueChange\"]>>[1];\n\n/** 搜索框 SearchField：输入后立刻筛选，用 onValueChange，不需要按钮。ref 是里面的 <input> */\nexport function SearchField({\n  placeholder,\n  on = \"panel\",\n  shortcut,\n  clearOnEscape = true,\n  disabled = false,\n  readOnly = false,\n  value,\n  onValueChange,\n  onCompositionEnd,\n  onFocus,\n  onBlur,\n  onKeyDown,\n  className,\n  ref,\n  ...rest\n}: SearchFieldProps) {\n  const input = useRef<HTMLInputElement>(null);\n  useImperativeHandle(ref, () => input.current as HTMLInputElement, []);\n  /** 回到停进来之前的地方，例如旁边的列表 */\n  const back = useRef<() => boolean>(undefined);\n  /** 正在选拼音时框里的字。选完才告诉外面，不然列表会拿 bei 去找，先空一下 */\n  const [composing, setComposing] = useState<string | null>(null);\n  const details = useRef<InputDetails>(undefined);\n\n  const folded = use(FoldedSearch);\n  useShortcut(\n    shortcut,\n    () => {\n      if (folded) return folded.onSearch?.();\n      input.current?.focus();\n      input.current?.select();\n    },\n    { disabled: disabled || (!!folded && !folded.onSearch), within: input },\n  );\n  const leave = () => {\n    if (!back.current?.()) input.current?.blur();\n  };\n\n  return (\n    <div\n      onMouseDown={focusFieldInput}\n      className={cx(\"gap-2 pr-2\", fieldBox({ size: \"md\", on, disabled, readOnly }), className)}\n    >\n      <Search size={16} className={fieldIcon(disabled)} />\n      <Input\n        aria-label={placeholder}\n        aria-keyshortcuts={ariaShortcut(shortcut, usePlatform())}\n        autoComplete=\"off\"\n        spellCheck={false}\n        {...rest}\n        {...(value !== undefined && { value: composing ?? value })}\n        onValueChange={(text, eventDetails) => {\n          details.current = eventDetails;\n          const picking = (eventDetails.event as InputEvent).isComposing;\n          setComposing(picking ? text : null);\n          if (!picking) onValueChange?.(text, eventDetails);\n        }}\n        onCompositionEnd={(event) => {\n          onCompositionEnd?.(event);\n          setComposing(null);\n          if (details.current) onValueChange?.(event.currentTarget.value, details.current);\n        }}\n        ref={input}\n        // 不用 type=\"search\"：浏览器会自己画一个清除图标，拼音没选完时按 Esc 也会清空\n        type=\"text\"\n        role=\"searchbox\"\n        placeholder={placeholder}\n        disabled={disabled}\n        readOnly={readOnly}\n        onFocus={(event) => {\n          onFocus?.(event);\n          if (event.relatedTarget instanceof HTMLElement)\n            back.current = rememberPlace(event.relatedTarget);\n        }}\n        onBlur={(event) => {\n          onBlur?.(event);\n          // 切到别的应用不算离开，回来还在搜\n          if (document.hasFocus()) back.current = undefined;\n        }}\n        onKeyDown={(event) => {\n          onKeyDown?.(event);\n          if (event.key !== \"Escape\" || event.defaultPrevented || isComposing(event)) return;\n          if (!clearOnEscape) return;\n          if (!event.currentTarget.value || readOnly) return leave();\n          // 先清空，再按一次才轮到外面的弹层\n          event.preventDefault();\n          event.stopPropagation();\n          clearInput(event.currentTarget);\n        }}\n        className={cx(\"peer\", fieldInput(on === \"page\" ? \"tertiary\" : \"secondary\"))}\n      />\n      {shortcut && (\n        <Kbd\n          shortcut={shortcut}\n          type=\"plain\"\n          tone={on === \"panel\" ? \"raised\" : \"default\"}\n          className={cx(\n            \"peer-not-placeholder-shown:hidden in-[fieldset:disabled]:opacity-50\",\n            disabled && \"opacity-50\",\n          )}\n        />\n      )}\n      {!disabled && !readOnly && <ClearButton className=\"peer-placeholder-shown:hidden\" />}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

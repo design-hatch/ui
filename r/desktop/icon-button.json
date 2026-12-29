@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-button",
+  "type": "registry:ui",
+  "title": "图标按钮 IconButton",
+  "categories": [
+    "基础"
+  ],
+  "dependencies": [
+    "@base-ui/react@^1.10.0"
+  ],
+  "registryDependencies": [
+    "@ui-desktop/lib",
+    "@ui-desktop/platform",
+    "@ui-desktop/shortcut",
+    "@ui-desktop/tooltip"
+  ],
+  "files": [
+    {
+      "path": "ui/icon-button.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { Button as BaseButton } from \"@base-ui/react/button\";\nimport type { ComponentProps } from \"react\";\nimport {\n  cx,\n  focusOuter,\n  type IconComponent,\n  layer,\n  layerHover,\n  lockedFill,\n  lockedText,\n} from \"@/components/ui/lib\";\nimport { usePlatform } from \"@/components/ui/platform\";\nimport { ariaShortcut, type Shortcut } from \"@/components/ui/shortcut\";\nimport { Tooltip, type TooltipProps } from \"@/components/ui/tooltip\";\n\nexport type IconButtonVariant = \"ghost\" | \"subtle\" | \"elevated\" | \"primary\";\n\nconst soft = cx(layer, layerHover);\nconst solid =\n  \"bg-ui-brand-solid text-ui-brand-on-solid transition-colors duration-ui-fast hover:bg-ui-brand-solid-hover active:bg-ui-brand-solid-pressed\";\nconst picked = cx(\"bg-ui-brand-muted text-ui-brand-text\", soft);\n\nconst LOOKS: Record<IconButtonVariant, { box: string; selected: string }> = {\n  ghost: { box: cx(\"text-ui-text-secondary\", soft), selected: picked },\n  subtle: { box: picked, selected: solid },\n  elevated: {\n    box: cx(\"bg-ui-bg-raised text-ui-text-primary shadow-ui-sm\", soft),\n    selected: picked,\n  },\n  primary: { box: solid, selected: solid },\n};\n\n// 高对比度下底色和影子都没了：有底色、有影子的画一圈细边，选中的画粗的\nconst edge =\n  \"forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1\";\nconst edgePicked =\n  \"forced-colors:not-focus-visible:outline-2 forced-colors:not-focus-visible:-outline-offset-2\";\n\nconst SIZES = {\n  md: { box: \"size-8 rounded-ui-md\", icon: 16, dot: \"top-1.5 right-1.5\" },\n  sm: { box: \"size-6 rounded-ui-md\", icon: 16, dot: \"top-0.5 right-0.5\" },\n  lg: { box: \"size-10 rounded-ui-lg\", icon: 20, dot: \"top-2 right-2\" },\n} as const;\n\nexport type IconButtonProps = Omit<\n  ComponentProps<typeof BaseButton>,\n  \"className\" | \"style\" | \"children\" | \"aria-label\"\n> & {\n  icon: IconComponent;\n  /** 名称：读屏念它，悬停时也用文字提示写出来 */\n  label: string;\n  /** 写在文字提示里的快捷键。只负责写出来，按键用 useShortcut 接 */\n  shortcut?: Shortcut;\n  /** 文字提示出现在哪一边；旁边已经写着名称时传 false */\n  tooltip?: TooltipProps[\"placement\"] | false;\n  variant?: IconButtonVariant;\n  size?: keyof typeof SIZES;\n  /** 能切换的按钮传 true 或 false，例如“显示检查器”；不能切换的不传 */\n  selected?: boolean;\n  /** 右上角的圆点，表示有新内容 */\n  dot?: boolean;\n  /** 放在标题栏上的传：窗口失去焦点时变浅，照样能点 */\n  dim?: boolean;\n  className?: string;\n};\n\n/** 图标按钮 IconButton：只用于一看就懂的操作。表格行内用 sm，白底的 elevated 只放在窗口底色上 */\nexport function IconButton({\n  icon: Icon,\n  label,\n  shortcut,\n  tooltip = \"bottom\",\n  variant = \"ghost\",\n  size = \"md\",\n  selected,\n  dot = false,\n  dim = false,\n  disabled,\n  className,\n  ...rest\n}: IconButtonProps) {\n  const look = LOOKS[variant];\n  const { box, icon, dot: dotPlace } = SIZES[size];\n  return (\n    <Tooltip\n      label={label}\n      shortcut={shortcut}\n      placement={tooltip || undefined}\n      disabled={tooltip === false}\n    >\n      <BaseButton\n        aria-keyshortcuts={ariaShortcut(shortcut, usePlatform())}\n        {...rest}\n        disabled={disabled}\n        aria-label={dot ? `${label}，有新内容` : label}\n        aria-pressed={selected}\n        className={cx(\n          \"relative inline-flex shrink-0 cursor-default items-center justify-center select-none\",\n          box,\n          focusOuter,\n          lockedText,\n          variant !== \"ghost\" && lockedFill,\n          selected ? edgePicked : variant !== \"ghost\" && edge,\n          disabled\n            ? cx(\n                \"text-ui-text-disabled forced-colors:text-[GrayText]\",\n                variant !== \"ghost\" && \"bg-ui-bg-disabled\",\n              )\n            : selected\n              ? look.selected\n              : look.box,\n          dim && \"in-data-window-inactive:text-ui-text-disabled\",\n          className,\n        )}\n      >\n        <Icon size={icon} />\n        {dot && (\n          <span\n            aria-hidden\n            className={cx(\n              \"absolute size-2 rounded-ui-full bg-ui-error-solid forced-colors:bg-[Highlight]\",\n              dotPlace,\n            )}\n          />\n        )}\n      </BaseButton>\n    </Tooltip>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

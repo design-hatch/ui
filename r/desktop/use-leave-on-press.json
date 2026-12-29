@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-leave-on-press",
+  "type": "registry:ui",
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/parts/use-leave-on-press.ts",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { type RefObject, useEffect } from \"react\";\n\n/**\n * 写到一半直接去按别的地方时，先让输入框失去焦点，再轮到按的那里。给离开时才交出去的输入框用。\n * 画布和表格是按下就换选中的，等浏览器自己移走焦点就晚了：写的字会记到新选中的那个上。\n * box 是这个控件的外框，按里面的加减、箭头不算离开；它展开的面板写着 data-floating，也不算\n */\nexport function useLeaveOnPress(box: RefObject<HTMLElement | null>) {\n  useEffect(() => {\n    const onPointerDown = ({ target }: PointerEvent) => {\n      const own = box.current;\n      const active = document.activeElement;\n      if (!own || !(active instanceof HTMLElement) || !own.contains(active)) return;\n      if (!(target instanceof Element) || own.contains(target)) return;\n      const panel = target.closest(\"[data-floating]\");\n      // 自己就在这个面板里的，按面板里的别处一样算离开\n      if (panel && !panel.contains(own)) return;\n      active.blur();\n    };\n    window.addEventListener(\"pointerdown\", onPointerDown, true);\n    return () => window.removeEventListener(\"pointerdown\", onPointerDown, true);\n  }, [box]);\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

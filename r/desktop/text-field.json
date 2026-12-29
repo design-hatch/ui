@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "text-field",
+  "type": "registry:ui",
+  "title": "文本框 TextField",
+  "categories": [
+    "表单"
+  ],
+  "dependencies": [
+    "@base-ui/react@^1.10.0"
+  ],
+  "registryDependencies": [
+    "@ui-desktop/clear-button",
+    "@ui-desktop/field",
+    "@ui-desktop/field-box",
+    "@ui-desktop/lib"
+  ],
+  "files": [
+    {
+      "path": "ui/text-field.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { Input } from \"@base-ui/react/input\";\nimport type { ComponentProps } from \"react\";\nimport { cx, type IconComponent } from \"@/components/ui/lib\";\nimport { ClearButton } from \"@/components/ui/parts/clear-button\";\nimport { Field, type FieldTexts } from \"@/components/ui/parts/field\";\nimport {\n  fieldBox,\n  fieldIcon,\n  fieldInput,\n  type FieldSize,\n  focusFieldInput,\n} from \"@/components/ui/parts/field-box\";\n\nexport type TextFieldProps = Omit<\n  ComponentProps<typeof Input>,\n  keyof FieldTexts | \"size\" | \"style\" | \"render\"\n> &\n  FieldTexts & {\n    /** md 高 32；lg 高 40，单独放一行、要显眼时用，例如“添加一件事” */\n    size?: FieldSize;\n    icon?: IconComponent;\n    trailingIcon?: IconComponent;\n    /** 正在输入、里面有字时，右边出现清除图标 */\n    clearable?: boolean;\n  };\n\n/**\n * 文本框 TextField。name、type、maxLength、onBlur 这些照原生的 <input> 传，ref 也是那个 <input>。\n * 可以受控，也可以只写 name 放进 <form>。自己接回车、Esc 时，先用 isComposing() 让开拼音选字\n */\nexport function TextField({\n  label,\n  labelHidden,\n  labelEnd,\n  description,\n  error,\n  required,\n  className,\n  size = \"md\",\n  on,\n  icon: Icon,\n  trailingIcon: TrailingIcon,\n  clearable = true,\n  disabled,\n  readOnly,\n  placeholder,\n  // 不写 type 时，Chrome 在 Windows 高对比度下不会把禁用的字变灰\n  type = \"text\",\n  ...rest\n}: TextFieldProps) {\n  const clears = clearable && !disabled && !readOnly;\n  return (\n    <Field\n      label={label}\n      labelHidden={labelHidden}\n      labelEnd={labelEnd}\n      description={description}\n      error={error}\n      required={required}\n      disabled={disabled}\n      className={className}\n    >\n      <div\n        onMouseDown={focusFieldInput}\n        className={cx(\"gap-2\", fieldBox({ size, on, error: Boolean(error), disabled, readOnly }))}\n      >\n        {Icon && <Icon size={16} className={fieldIcon(disabled)} />}\n        <Input\n          {...rest}\n          type={type}\n          required={required}\n          disabled={disabled}\n          readOnly={readOnly}\n          // 清除图标靠占位文字在不在，判断里面有没有字，所以没有占位文字时也要留一个空格\n          placeholder={placeholder || \" \"}\n          className={cx(\"peer\", fieldInput())}\n        />\n        {/* 图标比按钮小一圈，往外让 4，图标离边和文字才正好 */}\n        {clears && (\n          <ClearButton className=\"-mx-1 peer-placeholder-shown:hidden peer-not-focus:hidden\" />\n        )}\n        {TrailingIcon && (\n          <TrailingIcon\n            size={16}\n            className={cx(\n              fieldIcon(disabled),\n              clears && \"peer-[:focus:not(:placeholder-shown)]:hidden\",\n            )}\n          />\n        )}\n      </div>\n    </Field>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

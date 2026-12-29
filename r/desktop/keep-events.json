@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "keep-events",
+  "type": "registry:ui",
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/parts/keep-events.ts",
+      "type": "registry:ui",
+      "content": "import type { SyntheticEvent } from \"react\";\n\nconst stop = (event: SyntheticEvent) => event.stopPropagation();\n\n/**\n * 写在对话框最外层。对话框画在窗口最上面，在 React 里却还是写它的那一行、那张列表的下级：\n * 不挡的话，里面的点按和右键会传过去，选中那一行、弹出它的菜单。\n * 按键不挡：页面写了 inDialog 的快捷键还要收\n */\nexport const keepEvents = {\n  onPointerDown: stop,\n  onMouseDown: stop,\n  onClick: stop,\n  onDoubleClick: stop,\n  onContextMenu: stop,\n};\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

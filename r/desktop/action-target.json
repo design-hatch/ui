@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "action-target",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@ui-desktop/lib",
+    "@ui-desktop/nav-link"
+  ],
+  "files": [
+    {
+      "path": "ui/action-target.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ReactNode, Ref } from \"react\";\nimport { cx } from \"@/components/ui/lib\";\nimport { NavLink } from \"@/components/ui/nav-link\";\n\n/** 点了以后做什么：跳转传 href，别的传 onClick。跳转前还要做点什么时两个都传，例如标为已读 */\nexport type Target = {\n  href?: string;\n  onClick?: () => void;\n};\n\n/**\n * 整块能点时加在 ActionTarget 上：点按范围铺满最近的一个 relative，焦点描边描在它的外面。\n * 块有圆角的，再写上同样的 after:rounded-*；紧挨着排的，加 focus-visible:after:-outline-offset-2 描在里面。\n * 块里另外的按钮、勾选写 relative z-1，浮在上面单独操作，不会套在链接里\n */\nexport const stretched =\n  \"outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-ui-border-focus\";\n\n/** 有 href 时是链接，只有 onClick 时是按钮，都没有时只是文字 */\nexport function ActionTarget({\n  href,\n  onClick,\n  current,\n  pressed,\n  className,\n  children,\n  ref,\n}: Target & {\n  /** 一组里正在看的那一个 */\n  current?: boolean;\n  /** 点了是选中和取消时传 */\n  pressed?: boolean;\n  className?: string;\n  children: ReactNode;\n  ref?: Ref<HTMLElement>;\n}) {\n  if (href !== undefined)\n    return (\n      <NavLink\n        ref={ref as Ref<HTMLAnchorElement>}\n        href={href}\n        onClick={onClick}\n        aria-current={current || undefined}\n        className={className}\n      >\n        {children}\n      </NavLink>\n    );\n  if (onClick)\n    return (\n      <button\n        ref={ref as Ref<HTMLButtonElement>}\n        type=\"button\"\n        onClick={onClick}\n        aria-current={current || undefined}\n        aria-pressed={pressed}\n        className={cx(\"text-left\", className)}\n      >\n        {children}\n      </button>\n    );\n  return <span className={className}>{children}</span>;\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

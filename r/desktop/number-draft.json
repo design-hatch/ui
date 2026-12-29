@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "number-draft",
+  "type": "registry:ui",
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/parts/number-draft.ts",
+      "type": "registry:ui",
+      "content": "export type NumberTarget = {\n  change?: (value: number | null) => void;\n  commit?: (value: number | null) => void;\n  min?: number;\n  max?: number;\n  decimals: number;\n};\n\n// 数字框里还没写完的数，归谁。不依赖界面，测试直接加载这个文件\n\n/** 改到范围里，多出来的小数四舍五入，和离开输入框时一样 */\nexport function tidyNumber(\n  value: number | null,\n  { min = -Infinity, max = Infinity, decimals }: Pick<NumberTarget, \"min\" | \"max\" | \"decimals\">,\n): number | null {\n  if (value === null) return null;\n  const rounded = new Intl.NumberFormat(\"en-US\", {\n    maximumFractionDigits: decimals,\n    useGrouping: false,\n  }).format(value);\n  return Math.min(Math.max(Number(rounded), min), max);\n}\n\n/**\n * 写了一半时，数字框可能换去改另一个对象，也可能整个被拿掉。\n * 所以记下写的时候是给谁的，收尾时交给它，不交给后来换上的那一个\n */\nexport function createNumberDraft() {\n  let draft: { value: number | null; kept?: number | null; target: NumberTarget } | undefined;\n\n  const commit = (value: number | null) => {\n    const { target } = draft ?? {};\n    // 先丢开：回调里可能又引起一次更新\n    draft = undefined;\n    target?.commit?.(value);\n  };\n\n  return {\n    /** 改了一次，还没写完。leaving 是离开时改到范围里的那一次，还是给原来的对象 */\n    change(value: number | null, target: NumberTarget, leaving = false) {\n      const to = (leaving && draft?.target) || target;\n      draft = { value, target: to };\n      to.change?.(value);\n    },\n    /** 写完了。没有改过的不用交 */\n    commit(value: number | null) {\n      if (draft) commit(value);\n    },\n    /** 还有没写完的就替它写完：改到范围里再交 */\n    settle() {\n      if (!draft) return;\n      const { value, target } = draft;\n      const tidy = tidyNumber(value, target);\n      if (tidy !== value) target.change?.(tidy);\n      commit(tidy);\n    },\n    /** 每次画完，看外面的值还是不是交出去的那个。返回 true 是换成别的了，写的字要丢开 */\n    replaced(value: number | null, target: NumberTarget): boolean {\n      if (!draft) return false;\n      if (draft.kept === undefined) {\n        // 刚交出去：外面可能改一改再存，例如空着的存成 0，不算换了。回调也换成看得到新值的\n        draft.kept = value;\n        draft.target = target;\n      } else if (value === draft.value) draft.kept = value;\n      return value !== draft.kept;\n    },\n  };\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-locked",
+  "type": "registry:ui",
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/parts/use-locked.ts",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { type RefObject, useLayoutEffect, useState } from \"react\";\n\n/**\n * 是不是放在 `<fieldset disabled>` 里。浏览器只管按钮和输入框，链接还是停得到、点得动，要自己看。\n * 按钮用不到它，写 lib.ts 的 lockedText 就行\n */\nexport function useLocked(element: RefObject<HTMLElement | null>): boolean {\n  const [locked, setLocked] = useState(false);\n  useLayoutEffect(() => {\n    const boxes: HTMLFieldSetElement[] = [];\n    let box = element.current?.closest(\"fieldset\");\n    while (box) {\n      boxes.push(box);\n      box = box.parentElement?.closest(\"fieldset\");\n    }\n    if (boxes.length === 0) return;\n    const look = () => setLocked(boxes.some(({ disabled }) => disabled));\n    look();\n    const observer = new MutationObserver(look);\n    for (const one of boxes)\n      observer.observe(one, { attributes: true, attributeFilter: [\"disabled\"] });\n    return () => observer.disconnect();\n  }, [element]);\n  return locked;\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

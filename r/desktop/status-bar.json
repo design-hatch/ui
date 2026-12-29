@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "status-bar",
+  "type": "registry:ui",
+  "title": "状态栏 StatusBar",
+  "categories": [
+    "窗口"
+  ],
+  "registryDependencies": [
+    "@ui-desktop/focus-return",
+    "@ui-desktop/lib",
+    "@ui-desktop/progress-track"
+  ],
+  "files": [
+    {
+      "path": "ui/status-bar.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { type ComponentProps, type ReactNode, useImperativeHandle, useRef } from \"react\";\nimport { useFocusReturn } from \"@/components/ui/focus-return\";\nimport {\n  cx,\n  focusInner,\n  type IconComponent,\n  layer,\n  layerHover,\n  lockedText,\n} from \"@/components/ui/lib\";\nimport { ProgressTrack } from \"@/components/ui/parts/progress-track\";\n\nexport type StatusBarProps = {\n  /** 左边的几项：数量、位置 */\n  children?: ReactNode;\n  /** 右边的几项：同步、缩放、进度。放不下时先截左边的 */\n  end?: ReactNode;\n  className?: string;\n};\n\n/**\n * 状态栏 StatusBar：放在内容卡片最下面，上面一条细线，只写随时想知道的信息。\n * 左右下的圆角由卡片裁\n */\nexport const StatusBar = ({ children, end, className }: StatusBarProps) => (\n  <div\n    // 轻提示看它让开\n    data-status-bar=\"\"\n    className={cx(\n      \"flex min-h-9 shrink-0 items-center border-t border-ui-border-subtle px-3\",\n      className,\n    )}\n  >\n    {/* 放不下时先截最后一项，“128 项”这样最短、最常看的留到最后 */}\n    <div className=\"flex min-w-0 flex-1 items-center gap-1 *:last:shrink-999\">{children}</div>\n    {end && <div className=\"flex max-w-full shrink-0 items-center gap-1\">{end}</div>}\n  </div>\n);\n\nexport type StatusBarItemProps = ComponentProps<\"button\"> & {\n  icon?: IconComponent;\n  tone?: \"default\" | \"error\";\n  /**\n   * 内容变了让读屏念出来，例如同步状态。这一项要一直在，只换里面的字；数量这类常变的不用传\n   */\n  live?: boolean;\n  /**\n   * 传了才是按钮，悬停有底色，例如“同步失败，点按重试”。也可以直接当 DropdownMenu 的 trigger。\n   * 只有文字的要补充说明时写 title，不包 Tooltip：它会传 onClick 进来，看着就像能点\n   */\n  onClick?: ComponentProps<\"button\">[\"onClick\"];\n};\n\n/** 状态栏里的一项 */\nexport function StatusBarItem({\n  icon: Icon,\n  tone = \"default\",\n  live = false,\n  className,\n  children,\n  ...rest\n}: StatusBarItemProps) {\n  const look = cx(\n    \"flex min-h-6 min-w-0 items-center gap-1 rounded-ui-sm px-2 text-ui-xs\",\n    tone === \"error\" ? \"text-ui-error-text\" : \"text-ui-text-secondary\",\n    className,\n  );\n  const content = (\n    <>\n      {Icon && <Icon size={12} className=\"shrink-0\" />}\n      <span className=\"truncate\">{children}</span>\n    </>\n  );\n  const item = rest.onClick ? (\n    <ItemButton {...rest} className={look}>\n      {content}\n    </ItemButton>\n  ) : (\n    <div {...(rest as ComponentProps<\"div\">)} className={look}>\n      {content}\n    </div>\n  );\n  // 外面这一层一直在，里面从文字换成按钮时读屏才念得到\n  return live ? (\n    <div role=\"status\" className=\"flex min-w-0\">\n      {item}\n    </div>\n  ) : (\n    item\n  );\n}\n\n/** 重试成功以后按钮会换回文字，单独写一个组件，它没了的时候焦点才有地方去 */\nfunction ItemButton({ className, onFocus, ref, ...rest }: ComponentProps<\"button\">) {\n  const button = useRef<HTMLButtonElement>(null);\n  useImperativeHandle(ref, () => button.current as HTMLButtonElement, []);\n  const leave = useFocusReturn(button);\n  return (\n    <button\n      type=\"button\"\n      {...rest}\n      ref={button}\n      onFocus={(event) => {\n        onFocus?.(event);\n        leave.onFocus(event);\n      }}\n      className={cx(\n        className,\n        \"cursor-default select-none disabled:pointer-events-none disabled:text-ui-text-disabled\",\n        layer,\n        layerHover,\n        focusInner,\n        lockedText,\n      )}\n    />\n  );\n}\n\n/** 状态栏右边那条进度，value 是 0 到 100，算不出来时传 null */\nexport const StatusBarProgress = (props: { label: string; value: number | null }) => (\n  <div className=\"w-30\">\n    <ProgressTrack {...props} />\n  </div>\n);\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

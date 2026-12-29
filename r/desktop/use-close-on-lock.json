@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-close-on-lock",
+  "type": "registry:ui",
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/parts/use-close-on-lock.ts",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { type RefObject, useEffect, useRef } from \"react\";\n\n/**\n * 面板开着时，外面的 <fieldset> 变成禁用就收起来，之后恢复了也不自己弹出来。\n * 面板在 <fieldset> 外面，浏览器禁用不到它，不收就还能改。control 是点开它的那个原生控件\n */\nexport function useCloseOnLock(\n  open: boolean,\n  control: RefObject<HTMLElement | null>,\n  close: () => void,\n) {\n  const latest = useRef(close);\n  useEffect(() => {\n    latest.current = close;\n  });\n  useEffect(() => {\n    if (!open) return;\n    const check = () => {\n      if (control.current?.matches(\":disabled\")) latest.current();\n    };\n    const observer = new MutationObserver(check);\n    let group = control.current?.closest(\"fieldset\");\n    while (group) {\n      observer.observe(group, { attributeFilter: [\"disabled\"] });\n      group = group.parentElement?.closest(\"fieldset\");\n    }\n    check();\n    return () => observer.disconnect();\n  }, [open, control]);\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

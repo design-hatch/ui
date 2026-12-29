@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "action-row",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@ui-desktop/lib",
+    "@ui-desktop/platform"
+  ],
+  "files": [
+    {
+      "path": "ui/action-row.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ReactNode } from \"react\";\nimport { cx } from \"@/components/ui/lib\";\nimport { usePlatform } from \"@/components/ui/platform\";\n\nexport type ActionRowProps = {\n  /** 主要按钮，写清动作，例如“保存” */\n  primary?: ReactNode;\n  /** 放弃这次操作，一般是“取消” */\n  cancel?: ReactNode;\n  /** 第三种选择，例如“不保存”。macOS 单独放在最左边 */\n  other?: ReactNode;\n  className?: string;\n};\n\n/**\n * 一排按钮，先后按平台的习惯：macOS 主要按钮在最右，Windows 主要按钮在左、取消在最右。\n * 换的是真的顺序，不是只换样子：Tab 走过去的先后也跟着变\n */\nexport function ActionRow({ primary, cancel, other, className }: ActionRowProps) {\n  const mac = usePlatform() === \"mac\";\n  return (\n    <div className={cx(\"flex flex-wrap items-center justify-end gap-2\", className)}>\n      {mac ? (\n        <>\n          {other && <div className=\"mr-auto flex\">{other}</div>}\n          {cancel}\n          {primary}\n        </>\n      ) : (\n        <>\n          {primary}\n          {other}\n          {cancel}\n        </>\n      )}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

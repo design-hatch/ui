@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "divider",
+  "type": "registry:ui",
+  "title": "分割线 Divider",
+  "categories": [
+    "基础"
+  ],
+  "registryDependencies": [
+    "@ui-desktop/lib"
+  ],
+  "files": [
+    {
+      "path": "ui/divider.tsx",
+      "type": "registry:ui",
+      "content": "import type { ReactNode } from \"react\";\nimport { cx } from \"@/components/ui/lib\";\n\nexport type DividerProps = {\n  orientation?: \"horizontal\" | \"vertical\";\n  /** 左边缩进 40，和有图标的一行里的文字对齐 */\n  inset?: boolean;\n  /** 放在菜单、浮层里时用 floating，线深一点 */\n  on?: \"panel\" | \"floating\";\n  /** 写在线中间的字，例如“或” */\n  children?: ReactNode;\n  className?: string;\n};\n\n/** 分割线 Divider：优先用留白和底色分组，挤在一起分不清时再加线 */\nexport function Divider({\n  orientation = \"horizontal\",\n  inset = false,\n  on = \"panel\",\n  children,\n  className,\n}: DividerProps) {\n  // 用边框画：放大到 125%、150% 时，1 高的色块会发虚\n  const line = cx(\n    \"border-t\",\n    on === \"panel\" ? \"border-ui-border-subtle\" : \"border-ui-border-default\",\n  );\n  if (orientation === \"vertical\")\n    return (\n      <div\n        role=\"separator\"\n        aria-orientation=\"vertical\"\n        className={cx(\"shrink-0 border-l border-ui-border-default [:where(&)]:h-5\", className)}\n      />\n    );\n  if (children)\n    return (\n      <div className={cx(\"flex items-center gap-3\", className)}>\n        <span className={cx(\"flex-1\", line)} />\n        <span className=\"text-ui-xs text-ui-text-tertiary\">{children}</span>\n        <span className={cx(\"flex-1\", line)} />\n      </div>\n    );\n  return <div role=\"separator\" className={cx(\"shrink-0\", line, inset && \"ml-10\", className)} />;\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

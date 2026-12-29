@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tree-item",
+  "type": "registry:ui",
+  "dependencies": [
+    "lucide-react@^1.96.0"
+  ],
+  "registryDependencies": [
+    "@ui-desktop/file-icon",
+    "@ui-desktop/file-label",
+    "@ui-desktop/item-look",
+    "@ui-desktop/lib",
+    "@ui-desktop/spinner",
+    "@ui-desktop/tree-data"
+  ],
+  "files": [
+    {
+      "path": "ui/parts/tree-item.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { ChevronDown, ChevronRight, CircleAlert, Folder, FolderOpen } from \"lucide-react\";\nimport type { ComponentProps, ReactNode } from \"react\";\nimport { cx, focusEdge, placeSelected, placeSelectedIcon } from \"@/components/ui/lib\";\nimport { iconOfFile } from \"@/components/ui/parts/file-icon\";\nimport { FileLabel } from \"@/components/ui/parts/file-label\";\nimport { itemDrop, itemPicked } from \"@/components/ui/parts/item-look\";\nimport { isFolder, type TreeRow } from \"@/components/ui/parts/tree-data\";\nimport { Spinner } from \"@/components/ui/spinner\";\n\n/** 每深一级缩进多少 */\nconst INDENT = 16;\n/** 第一级的箭头离左边多远 */\nconst EDGE = 8;\n\nexport type TreeItemProps = Omit<ComponentProps<\"div\">, \"children\"> & {\n  row: TreeRow;\n  selected?: boolean;\n  /** 已经剪切还没粘贴，或者正在拖：变淡 */\n  cut?: boolean;\n  /** 正拖着东西停在这个文件夹上，松手就放进来 */\n  dropping?: boolean;\n  /** 下级正在读 */\n  loading?: boolean;\n  /** 下级没有读到，再展开一次就重试 */\n  failed?: boolean;\n  /** 正在改名时，换掉名称的输入框 */\n  field?: ReactNode;\n  /** 行尾的东西，例如图层的显示、锁定 */\n  end?: ReactNode;\n};\n\n/** 树节点 TreeItem：树里的一行。只管样子，展开、选中、改名、拖动由外面的 Tree 管 */\nexport function TreeItem({\n  row: { node, level, expandable, expanded },\n  selected = false,\n  cut = false,\n  dropping = false,\n  loading = false,\n  failed = false,\n  field,\n  end,\n  className,\n  style,\n  ...rest\n}: TreeItemProps) {\n  const folder = isFolder(node);\n  const disabled = node.disabled === true;\n  const Icon = node.icon ?? (folder ? (expanded ? FolderOpen : Folder) : iconOfFile(node.label));\n  const Arrow = expanded ? ChevronDown : ChevronRight;\n  const solid = selected && !dropping && !field;\n  const iconColor = disabled\n    ? \"text-ui-text-disabled\"\n    : solid\n      ? placeSelectedIcon\n      : \"text-ui-text-secondary\";\n  return (\n    <div\n      {...rest}\n      // 层级很深时最多缩进一半，名称才有地方写\n      style={{ paddingLeft: `min(${EDGE + level * INDENT}px, 50%)`, ...style }}\n      className={cx(\n        \"group/tree relative flex min-h-7 min-w-0 items-center gap-1 rounded-ui-md pr-2 text-ui-sm select-none\",\n        focusEdge,\n        \"in-data-pointer:focus-visible:outline-none\",\n        dropping\n          ? itemDrop\n          : field\n            ? \"bg-ui-brand-muted\"\n            : solid\n              ? // 实心底上，焦点画成离边 2 的一圈白线。灰底时换回来\n                cx(\n                  placeSelected,\n                  \"font-medium focus-visible:-outline-offset-4 focus-visible:outline-ui-brand-on-solid in-data-window-inactive:focus-visible:outline-ui-border-focus\",\n                )\n              : cx(\n                  disabled ? \"text-ui-text-disabled\" : \"text-ui-text-primary hover:bg-ui-bg-hover\",\n                  \"focus-visible:-outline-offset-2\",\n                ),\n        itemPicked,\n        cut && \"opacity-50\",\n        className,\n      )}\n    >\n      {/* 点它只展开、收起，不选中。键盘用 ← →，所以不另外停 */}\n      <span\n        data-arrow={expandable ? \"\" : undefined}\n        data-collection-off={expandable ? \"\" : undefined}\n        // 点得到的范围往外扩，比 16 大一圈\n        className={cx(\n          \"relative flex size-4 shrink-0 items-center justify-center\",\n          expandable && \"before:absolute before:-inset-x-1 before:-inset-y-1.5\",\n        )}\n      >\n        {loading ? (\n          <Spinner size={16} tone=\"neutral\" />\n        ) : (\n          expandable && <Arrow size={16} className={iconColor} />\n        )}\n      </span>\n      <Icon size={16} className={cx(\"shrink-0\", field ? \"text-ui-text-secondary\" : iconColor)} />\n      {field ? (\n        <span className=\"flex min-w-0 flex-1 pl-0.5\">{field}</span>\n      ) : (\n        <span data-name=\"\" className=\"flex min-w-0 pl-0.5\">\n          <FileLabel name={node.label} folder={folder} />\n        </span>\n      )}\n      {!field && (failed || end) && (\n        <span data-collection-off=\"\" className=\"ml-auto flex shrink-0 items-center gap-1\">\n          {failed && (\n            <span title=\"没有加载出来，再展开一次重试\" className=\"flex\">\n              <CircleAlert\n                size={16}\n                className={cx(solid ? placeSelectedIcon : \"text-ui-error-text\")}\n              />\n            </span>\n          )}\n          {end}\n        </span>\n      )}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "field-proxy",
+  "type": "registry:ui",
+  "dependencies": [
+    "@base-ui/react@^1.10.0"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/parts/field-proxy.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { Field } from \"@base-ui/react/field\";\nimport type { ReactNode } from \"react\";\n\n/** 写在真正的控件上，读屏念的标题、说明和错误才对得上。外面没有 Field 时都是 undefined */\nexport type FieldNames = {\n  \"aria-labelledby\": string | undefined;\n  \"aria-describedby\": string | undefined;\n};\n\n/**\n * 快捷键录入、颜色框这类不是输入框的控件，用它接到外面的 Field 上：放一个看不见的输入框，\n * 点标题时由它把焦点转过来，在 <form> 里也由它带上值。外面要有一个 relative\n */\nexport function FieldProxy({\n  value,\n  name,\n  required,\n  disabled,\n  onFocus,\n  children,\n}: {\n  value: string;\n  name?: string;\n  /** 空着时浏览器不让提交，焦点由 onFocus 转过去 */\n  required?: boolean;\n  disabled: boolean;\n  /** 点了标题：把焦点放到真正的控件上 */\n  onFocus: () => void;\n  children: (names: FieldNames) => ReactNode;\n}) {\n  return (\n    <Field.Control\n      value={value}\n      name={name}\n      required={required}\n      disabled={disabled}\n      render={({ \"aria-labelledby\": labelledBy, \"aria-describedby\": describedBy, ...props }) => (\n        <>\n          <textarea\n            {...props}\n            // 不能写 readOnly：只读的不参加必填检查\n            autoComplete=\"off\"\n            aria-hidden\n            tabIndex={-1}\n            onFocus={onFocus}\n            className=\"sr-only\"\n          />\n          {children({ \"aria-labelledby\": labelledBy, \"aria-describedby\": describedBy })}\n        </>\n      )}\n    />\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

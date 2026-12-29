@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "progress-bar",
+  "type": "registry:ui",
+  "title": "进度条 ProgressBar",
+  "categories": [
+    "反馈"
+  ],
+  "registryDependencies": [
+    "@ui-desktop/lib",
+    "@ui-desktop/progress-track",
+    "@ui-desktop/status-icon"
+  ],
+  "files": [
+    {
+      "path": "ui/progress-bar.tsx",
+      "type": "registry:ui",
+      "content": "import type { ReactNode } from \"react\";\nimport { cx } from \"@/components/ui/lib\";\nimport { percentOf, ProgressTrack, type ProgressValue } from \"@/components/ui/parts/progress-track\";\nimport { StatusIcon } from \"@/components/ui/status-icon\";\n\nexport type ProgressBarProps = ProgressValue & {\n  /** 写在右边。不传就是百分比；超过 10 秒的写上还剩多久，例如“46 / 77 MB，剩余 12 秒” */\n  detail?: ReactNode;\n  /** 标题用次要的颜色，不抢眼，例如启动画面上的“正在读取资料…” */\n  dim?: boolean;\n  /** 只用来排布，例如 mt-4。宽度默认撑满 */\n  className?: string;\n};\n\n/**\n * 进度条 ProgressBar：算不出进度时 value 传 null。label 跟着状态换，例如“正在导出”“导出完成”“导出失败”。\n * 超过 10 秒的任务要能取消或转到后台，按钮放在它旁边\n */\nexport function ProgressBar({ detail, dim = false, className, ...progress }: ProgressBarProps) {\n  const { label, value, state = \"running\" } = progress;\n  const result = state === \"success\" || state === \"error\" ? state : undefined;\n  const known = value !== null || state === \"success\";\n  return (\n    <div className={cx(\"flex min-w-0 flex-col gap-2 text-ui-sm [:where(&)]:w-full\", className)}>\n      <div className=\"flex gap-1\">\n        {/* 进行中读屏从下面的轨道念名称；有了结果换成一段新的，读屏马上念 */}\n        <div\n          aria-live=\"polite\"\n          className={cx(\n            \"min-w-0 flex-1\",\n            dim && !result ? \"text-ui-text-secondary\" : \"font-medium text-ui-text-primary\",\n          )}\n        >\n          <div key={result} aria-hidden={!result} className=\"flex gap-1\">\n            {result && <StatusIcon tone={result} size={16} className=\"mt-0.5\" />}\n            <span className=\"min-w-0 wrap-anywhere\">{label}</span>\n          </div>\n        </div>\n        {(detail || known) && (\n          <span\n            aria-hidden={!detail}\n            className=\"max-w-2/3 shrink-0 text-right font-ui-number wrap-anywhere text-ui-text-secondary tabular-nums\"\n          >\n            {detail || `${percentOf(value, state)}%`}\n          </span>\n        )}\n      </div>\n      <ProgressTrack {...progress} />\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}

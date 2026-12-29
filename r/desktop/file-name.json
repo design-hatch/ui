@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "file-name",
+  "type": "registry:ui",
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/file-name.ts",
+      "type": "registry:ui",
+      "content": "const WINDOWS_ONLY = /[\\\\/:*?\"<>|\\u0000-\\u001f]/;\n\n// 改名时哪一段能改、什么名称不能用。不依赖界面，测试直接加载这个文件\n\nexport type NameParts = {\n  stem: string;\n  /** 带点，例如 .md。没有后缀时是空的 */\n  extension: string;\n};\n\n/** 看起来像后缀：短，只有字母和数字，至少有一个字母。“第 1.5 节的内容”“发布说明 2.0”里的点不是 */\nconst EXTENSION = /^\\.(?=.*[a-z])[a-z0-9_-]{1,12}$/i;\n\n/**\n * 改名时只改前半段。点开头的（.gitignore）、不带后缀的，整个都是名称。\n * whole 是文件夹、会话标题这类没有后缀的，里面的点也是名称\n */\nexport function splitName(name: string, whole = false): NameParts {\n  const dot = name.lastIndexOf(\".\");\n  return whole || dot <= 0 || !EXTENSION.test(name.slice(dot))\n    ? { stem: name, extension: \"\" }\n    : { stem: name.slice(0, dot), extension: name.slice(dot) };\n}\n\nconst RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\\..*)?$/i;\n\n/**\n * 这个名称能不能用，不能时是写给用户看的原因。重名要看文件夹里别的文件，由页面查。\n * plain 是不会存成文件的，例如会话标题，不是空的就行\n */\nexport function nameProblem(\n  name: string,\n  platform: \"mac\" | \"windows\",\n  plain = false,\n): string | undefined {\n  if (name.trim() === \"\") return \"名称不能是空的\";\n  if (plain) return undefined;\n  if (name === \".\" || name === \"..\") return \"名称不能只有点\";\n  if (platform === \"mac\") return /[/:]/.test(name) ? \"名称里不能有 / 和 :\" : undefined;\n  if (WINDOWS_ONLY.test(name)) return '名称里不能有 \\\\ / : * ? \" < > |';\n  if (RESERVED.test(name)) return \"这个名称由 Windows 保留，请换一个\";\n  return /[. ]$/.test(name) ? \"名称不能以点或空格结尾\" : undefined;\n}\n"
+    }
+  ],
+  "meta": {
+    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
+  }
+}
