@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { type Actions, CommandItems } from "./commands";
 import {
-  type DocumentFilter,
   type DocumentSort,
   firstDirection,
   hasFilter,
@@ -18,8 +17,7 @@ import {
   STATUSES,
   toggled,
 } from "./documents";
-
-type Filter = Omit<DocumentFilter, "query">;
+import type { InboxFilter } from "./use-inbox";
 
 /** 筛选：几项可以一起勾，勾的时候菜单不收起 */
 export function FilterMenu({
@@ -27,8 +25,8 @@ export function FilterMenu({
   onFilterChange,
   owners,
 }: {
-  filter: Filter;
-  onFilterChange: (filter: Filter) => void;
+  filter: InboxFilter;
+  onFilterChange: (filter: InboxFilter) => void;
   owners: readonly string[];
 }) {
   return (
@@ -47,20 +45,23 @@ export function FilterMenu({
           </MenuCheck>
         ))}
       </MenuGroup>
-      <MenuGroup title="负责人">
-        {owners.map((owner) => (
-          <MenuCheck
-            key={owner}
-            keepOpen
-            checked={filter.owners.includes(owner)}
-            onCheckedChange={() =>
-              onFilterChange({ ...filter, owners: toggled(filter.owners, owner) })
-            }
-          >
-            {owner}
-          </MenuCheck>
-        ))}
-      </MenuGroup>
+      {/* 还没加载出来、一份都没有时，不知道有哪些人 */}
+      {owners.length > 0 && (
+        <MenuGroup title="负责人">
+          {owners.map((owner) => (
+            <MenuCheck
+              key={owner}
+              keepOpen
+              checked={filter.owners.includes(owner)}
+              onCheckedChange={() =>
+                onFilterChange({ ...filter, owners: toggled(filter.owners, owner) })
+              }
+            >
+              {owner}
+            </MenuCheck>
+          ))}
+        </MenuGroup>
+      )}
       <MenuDivider />
       <MenuItem
         disabled={!hasFilter({ ...filter, query: "" })}
@@ -119,9 +120,12 @@ export function SortMenu({
 /** 右键和行尾“更多”是同一份。只对选中的那几份，做不了的置灰 */
 export function DocumentMenu({
   actions,
+  offline = false,
   onShare,
 }: {
   actions: Actions;
+  /** 没有连接到网络，分享不了 */
+  offline?: boolean;
   onShare: (to: "link" | "mail" | "chat") => void;
 }) {
   return (
@@ -133,7 +137,13 @@ export function DocumentMenu({
         [
           "rename",
           "duplicate",
-          <MenuSub key="share" icon={Share2} label="分享到">
+          <MenuSub
+            key="share"
+            icon={Share2}
+            label="分享到"
+            disabled={offline}
+            detail={offline ? "联网后可用" : undefined}
+          >
             <MenuItem icon={Link} onSelect={() => onShare("link")}>
               复制链接
             </MenuItem>
