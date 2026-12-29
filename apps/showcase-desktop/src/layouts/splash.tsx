@@ -1,0 +1,73 @@
+import { useEffect, useRef, useState } from "react";
+import { BrandLogo } from "@/components/ui/brand-logo";
+import { Button } from "@/components/ui/button";
+import { useFocusKeep } from "@/components/ui/focus-return";
+import { cx, noDrag } from "@/components/ui/lib";
+import { ProgressBar } from "@/components/ui/progress-bar";
+
+/**
+ * 启动画面：1 秒内能打开的就不显示。没有标题栏，也不能拖动。
+ * 读了很久还没好，换成能重试的提示
+ */
+export function Splash({
+  name,
+  slowAfter = 10_000,
+  onRetry,
+}: {
+  /** 应用的名称 */
+  name: string;
+  /** 等多久还没好就给“重试”，单位毫秒 */
+  slowAfter?: number;
+  /** 重新读一次 */
+  onRetry: () => void;
+}) {
+  const [slow, setSlow] = useState(false);
+  const progress = useRef<HTMLDivElement>(null);
+  // “重试”点完就没了，焦点留在这一块
+  const keep = useFocusKeep(progress, () => progress.current);
+  useEffect(() => {
+    if (slow) return;
+    const timer = setTimeout(() => setSlow(true), slowAfter);
+    return () => clearTimeout(timer);
+  }, [slow, slowAfter]);
+
+  return (
+    <main
+      className={cx(
+        "absolute inset-0 flex flex-col items-center bg-ui-bg-surface p-8 forced-colors:outline",
+        noDrag,
+      )}
+    >
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4">
+        <BrandLogo size={72} />
+        <h1 className="text-ui-2xl leading-ui-tight font-bold">{name}</h1>
+      </div>
+      <div
+        ref={progress}
+        {...keep}
+        tabIndex={-1}
+        aria-live="polite"
+        className="w-full outline-none"
+      >
+        {slow ? (
+          <div className="flex items-center gap-4">
+            <p className="min-w-0 flex-1 text-ui-sm text-ui-text-secondary">
+              资料还没有读完，比平时久
+            </p>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setSlow(false);
+                onRetry();
+              }}
+            >
+              重试
+            </Button>
+          </div>
+        ) : (
+          <ProgressBar dim label="正在读取资料…" value={null} />
+        )}
+      </div>
+    </main>
+  );
+}
