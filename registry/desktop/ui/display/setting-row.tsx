@@ -167,7 +167,7 @@ export function SettingRow({
         )}
       </div>
       {children !== undefined && (
-        <fieldset ref={slot} disabled={disabled} className="flex max-w-1/2 min-w-0 shrink-0">
+        <fieldset ref={slot} disabled={disabled} className="flex max-w-3/5 min-w-0 shrink-0">
           {typeof children === "function" ? children({ ...names, disabled }) : children}
         </fieldset>
       )}

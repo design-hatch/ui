@@ -18,7 +18,7 @@ type Host = {
   hidden: Set<string>;
 };
 
-const { send, useHost } = createHosts<Host>();
+const { send, useHost } = createHosts<Host>("Toaster");
 
 const STAY = 4000;
 

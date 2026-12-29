@@ -37,7 +37,7 @@ export type TableColumn<Row> = {
   title: string;
   /** 宽度，单位像素。名称这一列不写，由它撑满 */
   width?: number;
-  /** 拖列宽时最窄多少，默认 64，名称是 160 */
+  /** 窗口变窄、拖列宽时最窄多少，默认 64，名称是 160。时间这类截断了就看不懂的，写上它要多宽 */
   minWidth?: number;
   /** 数字用 right，表头跟着对齐 */
   align?: "left" | "right";
