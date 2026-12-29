@@ -90,6 +90,8 @@ export function QuickEntry({
       <MessageInput
         ref={input}
         aria-label="要记下的内容"
+        hint="回车保存"
+        sendLabel="保存"
         value={text}
         onValueChange={onTextChange}
         onSend={onSave}
