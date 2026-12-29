@@ -18,6 +18,7 @@ import { useRemembered } from "../use-remembered";
 import { Welcome } from "../welcome";
 import { InSmallWindow } from "./in-small-window";
 import { Hosts, notYet } from "./in-window";
+import { useOpenAtLogin } from "./preference-store";
 import { useGo } from "./use-go";
 
 /** 一直没读完，10 秒后出现“重试”；点了重试，2 秒后打开主窗口 */
@@ -85,7 +86,7 @@ const guideFrom = (start: number) =>
   function GuideScreen() {
     const go = useGo();
     const [at, setAt] = useKept("page", start);
-    const [autoStart, setAutoStart] = useRemembered("auto-start", true, isBoolean);
+    const [autoStart, setAutoStart] = useOpenAtLogin();
     const appearance = useAppearance();
     return (
       <InSmallWindow>

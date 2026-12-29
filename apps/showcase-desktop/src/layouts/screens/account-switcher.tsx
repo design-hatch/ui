@@ -1,4 +1,10 @@
-import { type ReactElement, type ReactNode, useSyncExternalStore } from "react";
+import {
+  createContext,
+  type ReactElement,
+  type ReactNode,
+  useContext,
+  useSyncExternalStore,
+} from "react";
 import { ACCOUNTS, documentsOf } from "../../samples/chat-accounts";
 import { type Account, AccountMenu } from "../account-menu";
 import type { DocumentItem } from "../documents";
@@ -16,6 +22,9 @@ export function useAccount(): Account {
   return ACCOUNTS.find((account) => account.id === id) ?? ACCOUNTS[0];
 }
 
+/** 这一屏的内容会跟着账号换。别的屏示例数据只有一份，换了账号就回到收件箱 */
+const FollowsAccount = createContext(false);
+
 /**
  * 接上示例数据的账号菜单，给外框的 accountMenu：
  * accountMenu={(trigger) => <AccountSwitcher trigger={trigger} />}
@@ -29,13 +38,17 @@ export function AccountSwitcher({
 }) {
   const go = useGo();
   const { id } = useAccount();
+  const follows = useContext(FollowsAccount);
   return (
     <AccountMenu
       trigger={trigger}
       defaultOpen={defaultOpen}
       accounts={ACCOUNTS}
       current={id}
-      onSwitch={store.set}
+      onSwitch={(next) => {
+        store.set(next);
+        if (!follows) go("主窗口_双栏");
+      }}
       onOpenWindow={needsShell}
       onAdd={() => go("账号_登录")}
       onManage={() => go("偏好设置_常规", { preference: "account" })}
@@ -61,8 +74,10 @@ export function PerAccount({
     kept.set(id, own);
   }
   return (
-    <KeptContext key={id} value={own}>
-      {children(documentsOf(id))}
-    </KeptContext>
+    <FollowsAccount value={true}>
+      <KeptContext key={id} value={own}>
+        {children(documentsOf(id))}
+      </KeptContext>
+    </FollowsAccount>
   );
 }

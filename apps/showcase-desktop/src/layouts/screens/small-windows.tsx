@@ -21,13 +21,11 @@ import { AppTrayMenu } from "../tray-menu";
 import { TrayPanel } from "../tray-panel";
 import { useHere } from "../use-here";
 import { useKept } from "../use-kept";
-import { useRemembered } from "../use-remembered";
 import { Floating } from "./floating";
 import { needsShell, notYet } from "./in-window";
+import { useOpenAtLogin } from "./preference-store";
 import { Dismissable, TrayDesktop } from "./tray-desktop";
 import { useGo } from "./use-go";
-
-const isBoolean = (value: unknown): value is boolean => typeof value === "boolean";
 
 /** macOS 从屏幕顶上的图标往下展开，Windows 从右下角往上 */
 function TrayMenuScreen() {
@@ -35,7 +33,7 @@ function TrayMenuScreen() {
   const mac = usePlatform() === "mac";
   const [open, setOpen] = useState(true);
   const [paused, setPaused] = useKept("paused", false);
-  const [openAtLogin, setOpenAtLogin] = useRemembered("open-at-login", true, isBoolean);
+  const [openAtLogin, setOpenAtLogin] = useOpenAtLogin();
   return (
     <TrayDesktop
       attached

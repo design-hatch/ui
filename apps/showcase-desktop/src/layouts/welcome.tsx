@@ -41,6 +41,10 @@ export type WelcomeProps = {
   onLocate: (id: string) => void;
   /** 只从这里去掉，不删文件 */
   onForget: (ids: readonly string[]) => void;
+  /**
+   * “启动时显示这个窗口”。打开应用时先照偏好设置里选的做；选的是“恢复上次的窗口”、
+   * 又没有能恢复的，勾着就出这一页，没勾就打开收件箱
+   */
   showOnStart: boolean;
   onShowOnStartChange: (show: boolean) => void;
 };

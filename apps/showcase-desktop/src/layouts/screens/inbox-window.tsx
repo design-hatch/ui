@@ -4,6 +4,7 @@ import { NOW } from "../../samples/now";
 import type { DocumentItem } from "../documents";
 import { Inbox, type InboxProps } from "../inbox";
 import { useKept } from "../use-kept";
+import { PerAccount } from "./account-switcher";
 import { InWindow, type InWindowProps, notYet } from "./in-window";
 import { useGo } from "./use-go";
 import { useSampleDocuments } from "./use-sample-documents";
@@ -62,11 +63,19 @@ export function InboxView({
   );
 }
 
-/** 用示例数据的收件箱。十几屏都是它，只差开始时的样子。documents 是一开始有哪几份，之后在里面改 */
-export function InboxWindow({
-  documents: samples = DOCUMENTS,
+type InboxWindowProps = Partial<InboxViewProps> & { documents?: readonly DocumentItem[] };
+
+/** 用示例数据的收件箱。十几屏都是它，只差开始时的样子。documents 是一开始有哪几份，不写就跟着账号换 */
+export function InboxWindow({ documents, ...rest }: InboxWindowProps) {
+  if (documents) return <SampleInbox {...rest} documents={documents} />;
+  return <PerAccount>{(own) => <SampleInbox {...rest} documents={own} />}</PerAccount>;
+}
+
+/** documents 只管一开始有哪几份，之后在里面改 */
+function SampleInbox({
+  documents,
   ...rest
-}: Partial<InboxViewProps> & { documents?: readonly DocumentItem[] }) {
-  const { page } = useSampleDocuments(samples);
+}: InboxWindowProps & { documents: readonly DocumentItem[] }) {
+  const { page } = useSampleDocuments(documents);
   return <InboxView {...page} {...rest} />;
 }

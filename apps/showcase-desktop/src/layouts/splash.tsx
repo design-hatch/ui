@@ -11,11 +11,14 @@ import { ProgressBar } from "@/components/ui/progress-bar";
  */
 export function Splash({
   name,
+  doing = "正在读取资料…",
   slowAfter = 10_000,
   onRetry,
 }: {
   /** 应用的名称 */
   name: string;
+  /** 正在做什么。分几步的，做到哪一步就换成哪一句 */
+  doing?: string;
   /** 等多久还没好就给“重试”，单位毫秒 */
   slowAfter?: number;
   /** 重新读一次 */
@@ -62,7 +65,7 @@ export function Splash({
             </Button>
           </div>
         ) : (
-          <ProgressBar dim label="正在读取资料…" value={null} />
+          <ProgressBar dim label={doing} value={null} />
         )}
       </div>
     </main>

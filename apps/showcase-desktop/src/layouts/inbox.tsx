@@ -19,7 +19,6 @@ import { DropCover } from "@/components/ui/drop-zone";
 import { EmptyState } from "@/components/ui/empty-state";
 import { tabStopIn, useFocusKeep } from "@/components/ui/focus-return";
 import type { IconComponent } from "@/components/ui/lib";
-import { Loading } from "@/components/ui/loading";
 import { StatusBar, StatusBarItem } from "@/components/ui/status-bar";
 import { toast } from "@/components/ui/toast";
 import type { TableWidths } from "@/components/ui/table";
@@ -29,7 +28,7 @@ import { attempt } from "./attempt";
 import { type Actions, CommandItems, useCommand, useCommands } from "./commands";
 import { ContentColumn } from "./content-column";
 import { type DocumentItem, hasFilter, NO_FILTER } from "./documents";
-import { InboxGrid } from "./inbox-grid";
+import { InboxGrid, InboxGridSkeleton } from "./inbox-grid";
 import { DocumentMenu, FilterMenu, SortMenu } from "./inbox-menus";
 import { InboxTable } from "./inbox-table";
 import { LoadError, type LoadErrorProps } from "./load-error";
@@ -316,7 +315,7 @@ export function Inbox({
         menu={menu}
       />
     ) : loading ? (
-      <Loading type="panel" />
+      <InboxGridSkeleton />
     ) : (
       <InboxGrid {...shared} />
     );
