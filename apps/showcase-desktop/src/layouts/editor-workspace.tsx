@@ -104,7 +104,19 @@ export function EditorWorkspace({
   const tabs = useRef<(HTMLElement | null)[]>([]);
   const { run } = useCommandList();
   // 一栏关光了、合并了，焦点去剩下那一栏正在看的标签上
-  const keep = useFocusKeep(main, () => tabs.current[panes.active]);
+  // 正在写的，接着在剩下那一栏里写
+  const writing = useRef(false);
+  const body = () => bodyIn(main.current?.querySelectorAll("[data-paper]")[panes.active]);
+  const keep = useFocusKeep(main, () => (writing.current && body()) || tabs.current[panes.active]);
+  /** 刚分屏、合并的，光标到新的那一栏里 */
+  const arranged = useRef(false);
+  const [caret, setCaret] = useState<number | "start">();
+  useLayoutEffect(() => {
+    if (!arranged.current) return;
+    arranged.current = false;
+    // 新的一栏正文还没建好，建好了自己会接过去
+    body()?.focus({ preventScroll: true });
+  }, [panes]);
 
   const { list, active } = panes;
   const split = list.length > 1;
@@ -225,30 +237,32 @@ export function EditorWorkspace({
   };
   const drop = (from: number, id: string, at: Point) => {
     const place = placeAt(at);
-    if (place?.side) onPanesChange((now) => splitPane(now, id, place.side as Side));
+    if (place?.side) splitTo(id, place.side);
     else if (place && place.pane !== from) open(id, place.pane);
   };
 
+  const splitTo = (id: string, side: Side) => {
+    arranged.current = true;
+    setCaret((id === current && paper.current?.caret()) || "start");
+    onPanesChange((now) => splitPane(now, id, side));
+  };
   const splitItems = (id: string) =>
     split ? (
       <MenuItem
         icon={Square}
-        onSelect={() => onPanesChange((now) => joinPanes(now, 1 - now.active))}
+        onSelect={() => {
+          arranged.current = true;
+          onPanesChange((now) => joinPanes(now, 1 - now.active));
+        }}
       >
         合并成一栏
       </MenuItem>
     ) : (
       <>
-        <MenuItem
-          icon={PanelLeft}
-          onSelect={() => onPanesChange((now) => splitPane(now, id, "left"))}
-        >
+        <MenuItem icon={PanelLeft} onSelect={() => splitTo(id, "left")}>
           在左边分屏
         </MenuItem>
-        <MenuItem
-          icon={PanelRight}
-          onSelect={() => onPanesChange((now) => splitPane(now, id, "right"))}
-        >
+        <MenuItem icon={PanelRight} onSelect={() => splitTo(id, "right")}>
           在右边分屏
         </MenuItem>
       </>
@@ -262,7 +276,15 @@ export function EditorWorkspace({
   const left = Math.max(NARROWEST, Math.min(most, Math.round((live ?? share) * room)));
 
   return (
-    <main ref={main} {...keep} className="relative flex min-w-0 flex-1 gap-3">
+    <main
+      ref={main}
+      onFocus={({ target }) => {
+        writing.current = target.matches(".tiptap");
+        keep.onFocus();
+      }}
+      onBlur={keep.onBlur}
+      className="relative flex min-w-0 flex-1 gap-3"
+    >
       <h1 className="sr-only">{shown?.name ?? "编辑器"}</h1>
       {list.map((pane, index) => (
         <Fragment key={pane.key}>
@@ -313,6 +335,7 @@ export function EditorWorkspace({
                 onDropOver: (id, at) => drop(index, id, at),
               }}
               copied={copied}
+              caret={index === active ? caret : undefined}
               handle={index === active ? paper : undefined}
               defaultFind={index === 0 ? defaultFind : undefined}
             />

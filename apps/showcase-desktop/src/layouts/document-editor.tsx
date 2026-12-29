@@ -38,6 +38,8 @@ const READING = 96;
 export type DocumentHandle = {
   /** 滚到第几个标题，光标也过去 */
   goTo: (heading: number) => void;
+  /** 光标在第几个位置 */
+  caret: () => number;
 };
 
 export type DocumentEditorProps = {
@@ -53,8 +55,9 @@ export type DocumentEditorProps = {
   zoom: number;
   /** 分成两栏时：两边留白宽一些，插图矮一些，光标在正文里才有工具条 */
   compact: boolean;
-  /** 一打开光标就在里面：新建的、另存的在最后，写着别的一份时换过来的在开头 */
-  autoFocus?: "start" | "end";
+  /** 一打开光标就在里面：新建的、另存的在最后，写着别的一份时换过来的在开头，
+   * 分屏出来的接着原来那里，写第几个位置 */
+  autoFocus?: "start" | "end" | number;
   /** 一打开就在找什么 */
   defaultFind?: FindText;
   /** 正在看第几个标题那一节 */
@@ -143,13 +146,16 @@ function Paper({
   const idle = useIdle(editor);
 
   const { goTo, look } = useHeadings(viewport, editor, shown && active, onHeadingChange);
-  useImperativeHandle(handle, () => ({ goTo }), [goTo]);
+  useImperativeHandle(handle, () => ({ goTo, caret: () => editor.state.selection.head }), [
+    editor,
+    goTo,
+  ]);
   // 改了标题、换到这一份、缩放以后，正在看的那一节也会变
   useEffect(look, [look, content, zoom, compact]);
 
   const [focusFirst] = useState(autoFocus);
   useEffect(() => {
-    if (focusFirst) editor.commands.focus(focusFirst);
+    if (focusFirst !== undefined) editor.commands.focus(focusFirst);
   }, [editor, focusFirst]);
 
   /** 上一次停到某一处时，光标在哪里。后来自己动过的，关掉时就不挪它 */
