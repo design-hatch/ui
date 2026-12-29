@@ -4,7 +4,7 @@
 
 ## 商标
 
-微信、微信支付、支付宝的名称和标志归各自的公司所有，见 `registry/mobile/ui/` 里的 `basic/social-logo.tsx`、`basic/payment-logo.tsx` 和 `parts/payment-logo-images.ts`。收录它们只是为了在界面里指代对应的登录和支付方式。
+微信、微信支付、支付宝的名称和标志归各自的公司所有。支付方式的标志在各端 `registry/<端>/ui/` 里的 `basic/payment-logo.tsx` 和 `parts/payment-logo-images.ts`，微信登录的在 `registry/mobile/ui/basic/social-logo.tsx`。收录它们只是为了在界面里指代对应的登录和支付方式。
 
 ## Lucide
 

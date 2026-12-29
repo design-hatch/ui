@@ -23,7 +23,43 @@
 ## 地址和台子
 
 - 每一屏有两个地址：`/layout/主窗口_双栏` 只有这一屏，装进项目就是这个样子；`/window/主窗口_双栏` 把它放进一个能拖动大小的窗口，可以换平台、深浅色，看没有焦点时的样子。
+- 地址后面写 `?platform=windows`、`?scheme=dark`、`?inactive=1`，一打开就是那个样子，不看以前选的。
+- 每一屏多大、能不能改大小，写在 `stage/screen-setup.ts`，没写的和主窗口一样。
 - `stage/` 是窗口外面的东西：桌面、任务栏、macOS 屏幕顶部的菜单栏。真的应用里都由系统画，不要抄进项目。
+
+## 窗口外框
+
+- 主窗口用 `app-window.tsx`，登录、更新、偏好设置这类大小固定的用 `small-window.tsx`。各屏从 `screens/` 里的 `in-window.tsx`、`in-small-window.tsx` 开始，只写中间的内容：轻提示和确认框两个都带着，主窗口的还接好了账号、通知和命令面板。启动画面直接放进 `WindowFrame`；托盘菜单、托盘面板、悬浮窗和快速输入自己就是一整个窗口，不套外框。
+- 外框长什么样由参数决定：没有侧边栏传 `groups={[]}`；编辑器、画布这种文档窗口传 `title`，左右放着两份的再传 `split`；内容自己又分成列表和详情的传 `threeColumns`；最右边再加一栏用 `inspector`。
+- 中间从 `content-column.tsx` 开始，标题行、横幅、卡片和状态栏都有位置。左边一列、右边是选中那一项的详情，用 `list-and-detail.tsx`。
+- 窗口窄到多少收起什么，都在 `use-window-width.ts`；每一栏能拖多宽在 `pane-widths.ts`。页面里不另写数字。窗口变窄变宽时，写到一半的内容和焦点都不能丢。
+
+## 命令和快捷键
+
+- 应用里能做的事都写在 `commands.tsx` 的 `COMMANDS` 里，快捷键、应用菜单、命令面板和按钮上的提示都从这里取。加一条时，要进应用菜单的写进 `APP_MENUS`，再到 `app-palette.tsx` 补上拼音，漏了类型检查会报。只在一处接的组合键不进这张表，写进 `OTHER_KEYS`，录快捷键时才知道它已经被占了。
+- 页面用 `useCommands()` 登记现在能做的，离开时自动撤掉；没有登记的，菜单里是灰的。按钮用 `useCommand()`，和菜单里的同一条一起变灰。右键菜单、按钮的菜单用 `CommandItems` 画。只进命令面板的用 `usePaletteEntries()`。
+- 界面上写出来的快捷键用 `useShortcutOf()` 取，不写死：用户可能在偏好设置里改过。
+
+## 换屏和记住的东西
+
+- 换一屏在 `screens/` 里用 `use-go.ts` 的 `useGo()`。要带过去的（搜什么、打开哪个会话）写在第二个参数里，先在 `HistoryState` 里写明；已经在那一屏时又来一次，用 `useCameAgain` 接。
+- 归外壳管的（关窗口、全屏、缩放）点了调 `needsShell`，展示应用里没做的调 `notYet`，都在 `not-here.ts`。不留点了没反应的按钮。
+- 换一屏再回来还要在的，例如搜索词、筛选、选中的，用 `use-kept.ts`；下次打开应用还要在的，例如栏宽、列表还是网格，用 `use-remembered.ts` 记到本机。
+- 几屏共用的状态在 `screens/`：`preference-store.ts` 是偏好设置，`permission-store.ts` 是权限，`update-download.ts` 是正在下载的更新。
+
+## 提交、保存和关窗口
+
+- 交给接口的操作怎么接结果，和[管理后台](../admin/showcase.md#提交和表单)的第一条一样。
+- 文档停下 1 秒自动保存，在 `document-store.ts`；画布停下 0.8 秒，在 `use-canvas-save.ts`。没存上的留着、写明原因，再改一下或者点状态栏就重试；画布联网以后自己会再存一次。
+- 关窗口、退出前先问正在编辑的那一屏：文档调 `editor-workspace.tsx` 的 `leave()`，画布调 `use-canvas-save.ts` 的 `settle()`，存好、问完才真的关。接法见 `screens/editor-window.tsx`、`screens/editor-canvas.tsx`。
+- 不能恢复的操作先问一次，例如删除，写法见 `confirm-remove.ts`；做完就生效，不提供撤销。编辑文字和画布时的撤销不算。
+
+## 示例数据和素材
+
+- 示例里的“今天”是 `samples/now.ts` 的 `NOW`，照设计稿定死。“昨天”“2 小时前”都从它算，前后两次截图才对得上。
+- 假装连服务器的用 `samples/fake-request.ts`。在开发者工具里切到离线，就能看到没成功时的样子。
+- 搜索、排序、缩放这些不依赖界面的，单独放一个 `.ts` 文件，在根目录的 `test/` 里有测试。测试由 Node 直接运行，所以它们互相引用时带 `.ts`。
+- 照片和插画从 workspace 的 `platforms/desktop/assets/` 复制到 `src/assets/`，用到哪张复制哪张。
 
 ## 检查脚本
 

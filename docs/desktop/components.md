@@ -89,12 +89,12 @@
 
 ## 检查过什么
 
-- 只在 Mac 上检查过：Chrome 里看过浅色、深色和键盘操作，Electron 的真窗口里看过圆角、影子、拖动和菜单。
+- 只在 Mac 上检查过：Chrome 里看过浅色、深色、高对比度和键盘操作，Safari 的内核里试过列表、宫格、树和右键菜单，Electron 的真窗口里看过圆角、影子、拖动和菜单。
 - Windows 的样子和按键也是在 Mac 上看的，还没在真的 Windows 上跑过。Tauri 和读屏软件也没试过。
 
 ## 用之前要知道的
 
-- 组件不知道外面是 Electron、Tauri 还是浏览器。窗口有没有焦点自己看得到，全屏、窗口按钮和 macOS 圆钮的位置通过 `WindowFrame` 的参数接，见[装进项目](install.md)。
+- 组件不知道外面是 Electron、Tauri 还是浏览器。窗口有没有焦点自己看得到，全屏、窗口按钮和 macOS 圆钮的位置通过 `WindowFrame` 的参数接，见[接到外壳](shell.md)。
 - 表格、列表、树和文件宫格的选中、改名和拖动是同一套参数，写在 `parts/use-collection.ts` 的 `CollectionProps` 里，几千行也不用另加虚拟滚动的库。排序、筛选和改完后的保存由页面做。
 - 菜单、按钮、工具栏和命令面板里各项的 `shortcut` 只是写出来，按键用 `useShortcut()` 另外接。搜索框、前进后退、打开命令面板的那一个，写了就能按。
 - 对话框里的必填由页面判断：`primary.onClick` 里把报错交给输入框的 `error`，再返回 `false`，对话框留着，焦点停到第一个出错的格子。

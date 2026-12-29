@@ -1,6 +1,6 @@
 # 桌面端：装进项目
 
-下面的步骤在空的 Vite 8 项目里走过一遍，全部组件都装上，能通过类型检查和正式构建，TypeScript 5.9 到 7.1 都试过；示例窗口在 macOS 的 Electron 45 里跑过。真的 Windows 和 Tauri 还没跑过。
+下面的步骤在空的 Vite 8 项目里走过一遍，全部组件都装上，页面也都复制过去，能通过类型检查和正式构建，TypeScript 5.9 到 7.1 都试过。做完以后窗口在浏览器里就能看，装进 Electron 或 Tauri 见[接到外壳](shell.md)。
 
 ## 安装
 
@@ -87,7 +87,7 @@
    }
    ```
 
-   要让人自己选深浅色的，不改这里，见[接到 Electron](#接到-electron)。再在 `src/main.tsx` 里，渲染之前调用一次，最外层套上 `TooltipProvider`：
+   要让人自己选深浅色的，不改这里，见[接到外壳](shell.md#接到-electron)。再在 `src/main.tsx` 里，渲染之前调用一次，最外层套上 `TooltipProvider`：
 
    ```tsx
    import { StrictMode } from "react";
@@ -121,7 +121,7 @@ import { Folder, Inbox, Plus, Settings } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmHost } from "@/components/ui/dialog";
-import { MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
+import { MenuItem } from "@/components/ui/dropdown-menu";
 import { MenuBar } from "@/components/ui/menu-bar";
 import { usePlatform } from "@/components/ui/platform";
 import { ScrollArea } from "@/components/ui/scroll-bar";
@@ -176,13 +176,9 @@ export function App() {
             {
               label: "文件(F)",
               content: (
-                <>
-                  <MenuItem shortcut="mod+n" onSelect={create}>
-                    新建(N)
-                  </MenuItem>
-                  <MenuDivider />
-                  <MenuItem onSelect={() => window.close()}>退出(X)</MenuItem>
-                </>
+                <MenuItem shortcut="mod+n" onSelect={create}>
+                  新建(N)
+                </MenuItem>
               ),
             },
           ]}
@@ -224,12 +220,12 @@ export function App() {
 ```ts
 import { useEffect, useState } from "react";
 
-/** 外壳给页面的，和 electron/preload.cjs 里的一样。在浏览器里打开时没有 */
-type Shell = {
-  moveControls: (at: { x: number; y: number }) => void;
-  onFullScreen: (run: (fullScreen: boolean) => void) => () => void;
-};
 declare global {
+  /** 外壳给页面的，和 electron/preload.cjs 里的一样。在浏览器里打开时没有 */
+  interface Shell {
+    moveControls: (at: { x: number; y: number }) => void;
+    onFullScreen: (run: (fullScreen: boolean) => void) => () => void;
+  }
   interface Window {
     shell?: Shell;
   }
@@ -254,218 +250,21 @@ export function useFullScreen() {
 
 `PlatformProvider` 从 `@/components/ui/platform` 引入。在 Mac 上看 Windows 的样子时，按住 `Ctrl` 点仍然是右键，要选几项就用 `Shift` 或者点复选框。
 
-侧边栏能拖宽、窗口窄了收成图标栏、菜单和快捷键共用一张命令表，这些都接好的完整外框，见 `apps/showcase-desktop/src/layouts/app-window.tsx` 和 `commands.tsx`。要拿来用，连同它们引用的同目录文件一起复制，那些文件不引用别的目录。只要窄窗口收成图标栏的，用 `useWindowWidth()` 判断，给 `Sidebar` 传 `collapsed`；收起以后 macOS 的搜索框不在了，还要传 `onSearch`，点了先展开再搜。
+只要窄窗口里把侧边栏收成图标栏的，用 `useWindowWidth()` 判断，给 `Sidebar` 传 `collapsed`；收起以后 macOS 的搜索框不在了，还要传 `onSearch`，点了先展开再搜。能拖宽、能收起、菜单和快捷键共用一张命令表，这些都要的，直接用下面的 `app-window.tsx`。
 
-## 接到 Electron
+## 复制整页
 
-圆角、影子、macOS 的圆钮和 Windows 右上角的三个按钮都由系统画，页面只留出位置。先装 Electron：
+53 屏页面不在安装清单里。想直接用某一屏，就从 `apps/showcase-desktop/src/layouts/` 复制那个文件和它引用的同目录文件，放进 `src/layouts/`，漏了哪个类型检查会说，再把用到的组件装上。登录、更新、关于这些小窗口只有几个文件，主窗口的几屏要带上十几到二十几个。
 
-```bash
-npm install -D electron
-```
+`screens/` 里是给展示应用接示例数据和换屏的，不用复制，照着它把页面接到自己的接口；`catalog.ts` 和 `names.ts` 是展示应用的目录，也不用。另外要留意：
 
-`package.json` 里写上 `"main": "electron/main.ts"`，再确认有 `"type": "module"`，Vite 的模板自带。Electron 45 能直接运行 `.ts`，不用先编译。`tsconfig.node.json` 的 `include` 加上 `"electron"`，构建时才会检查主进程的类型。
+- 窗口的外框从两个里选：主窗口用 `app-window.tsx`，大小固定的小窗口用 `small-window.tsx`。每个窗口里放一份 `<Toaster />` 和 `<ConfirmHost />`，主窗口再放 `<AppPalette />`。放在哪里照 `screens/in-window.tsx`。
+- 每一屏开多大的窗口，见 `apps/showcase-desktop/src/stage/screen-setup.ts`。
+- 关窗口、缩放、全屏、新建窗口这些归外壳做，接法见[菜单和命令](shell.md#菜单和命令)。
+- 编辑器的几屏另外要装正文编辑器：
 
-主进程 `electron/main.ts`：
+  ```bash
+  npm install @tiptap/react @tiptap/pm @tiptap/starter-kit @tiptap/extensions @tiptap/extension-list @tiptap/extension-table @tiptap/extension-image
+  ```
 
-```ts
-import { join } from "node:path";
-import { app, BrowserWindow, ipcMain, Menu, nativeTheme, shell } from "electron";
-
-const mac = process.platform === "darwin";
-
-/** 和主题里的 bg-page、text-primary、text-disabled 一样，换肤时一起改 */
-const COLORS = {
-  light: { page: "#edf2f6", focused: "#1b2833", blurred: "#8595a1" },
-  dark: { page: "#111a22", focused: "#f6f9fb", blurred: "#71818d" },
-};
-
-function createWindow() {
-  const win = new BrowserWindow({
-    width: 1104,
-    height: 688,
-    minWidth: 720,
-    minHeight: 480,
-    show: false,
-    titleBarStyle: "hidden",
-    trafficLightPosition: { x: 32, y: 25 },
-    titleBarOverlay: !mac,
-    // 窗口在后面时，点一下按钮就算数，不用先点一下切过来
-    acceptFirstMouse: true,
-    webPreferences: { preload: join(import.meta.dirname, "preload.cjs") },
-  });
-
-  // 窗口的底色，和 Windows 右上角由系统画的三个按钮，跟着主题和焦点换。标题栏里只有标题时高度写 40
-  const paint = () => {
-    const { page, focused, blurred } = COLORS[nativeTheme.shouldUseDarkColors ? "dark" : "light"];
-    win.setBackgroundColor(page);
-    if (mac) return;
-    const symbolColor = win.isFocused() ? focused : blurred;
-    win.setTitleBarOverlay({ color: page, symbolColor, height: 48 });
-  };
-  paint();
-  win.on("focus", paint);
-  win.on("blur", paint);
-  nativeTheme.on("updated", paint);
-  win.on("closed", () => nativeTheme.off("updated", paint));
-
-  const tell = () => win.webContents.send("full-screen", win.isFullScreen());
-  win.on("enter-full-screen", tell);
-  win.on("leave-full-screen", tell);
-
-  // 拖一个链接进来、点了网页链接，都不能把应用自己的页面换掉
-  win.webContents.on("will-navigate", (event) => {
-    if (event.url !== win.webContents.getURL()) event.preventDefault();
-  });
-  win.webContents.setWindowOpenHandler(({ url }) => {
-    if (/^https?:/.test(url)) void shell.openExternal(url);
-    return { action: "deny" };
-  });
-
-  win.once("ready-to-show", () => win.show());
-  if (process.env.DEV_URL) void win.loadURL(process.env.DEV_URL);
-  else void win.loadFile(join(import.meta.dirname, "../dist/index.html"));
-}
-
-ipcMain.handle("full-screen", (event) =>
-  BrowserWindow.fromWebContents(event.sender)?.isFullScreen(),
-);
-ipcMain.on("move-controls", (event, { x, y }: { x: number; y: number }) => {
-  if (!mac) return;
-  // 圆钮不跟着页面放大，一直是 14 高，对准放大以后那一行的中间
-  const zoom = event.sender.getZoomFactor();
-  BrowserWindow.fromWebContents(event.sender)?.setWindowButtonPosition({
-    x: Math.round(x * zoom),
-    y: Math.round((y + 7) * zoom - 7),
-  });
-});
-
-void app.whenReady().then(() => {
-  // Windows 的菜单栏画在页面里。系统自带的那份不拿掉，它的 Ctrl+W、Ctrl+R 会抢在页面前面
-  if (!mac) Menu.setApplicationMenu(null);
-  createWindow();
-  app.on("activate", () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
-  });
-});
-app.on("window-all-closed", () => {
-  if (!mac) app.quit();
-});
-```
-
-`electron/preload.cjs`，它只能写成 CommonJS：
-
-```js
-const { contextBridge, ipcRenderer } = require("electron");
-
-contextBridge.exposeInMainWorld("shell", {
-  moveControls: (at) => ipcRenderer.send("move-controls", at),
-  onFullScreen: (run) => {
-    const listen = (_event, fullScreen) => run(fullScreen);
-    ipcRenderer.on("full-screen", listen);
-    void ipcRenderer.invoke("full-screen").then(run);
-    return () => ipcRenderer.off("full-screen", listen);
-  },
-});
-```
-
-开发时先运行 `npm run dev`，再开一个终端，带上 Vite 的地址：
-
-```bash
-DEV_URL=http://localhost:5173 npx electron .
-```
-
-Windows 的 PowerShell 里写成 `$env:DEV_URL="http://localhost:5173"; npx electron .`。不带 `DEV_URL` 时读构建好的文件，`vite.config.ts` 里要写 `base: "./"`，先 `npm run build`，再 `npx electron .`。打成安装包还没试过。
-
-另外要留意：
-
-- macOS 的菜单在屏幕顶部，由系统画，用 `Menu.setApplicationMenu` 设置。不要设成空，不然复制、粘贴、全选的快捷键都没有了。要有哪些，照 `commands.tsx` 的 `APP_MENUS`。
-- 页面和菜单里都有的快捷键，页面先拿到，处理过的菜单就不再触发。录快捷键时（`HotkeyField` 的 `onRecordingChange`）调一次 `webContents.setIgnoreMenuShortcuts(true)`，录完再改回来，不然按到菜单里有的就直接执行了。
-- 要让人自己选深浅色的，在主进程里改 `nativeTheme.themeSource`，值是 `"system"`、`"light"`、`"dark"`。窗口底色、Windows 右上角的按钮和页面会一起换，`followSystem()` 不用改。
-- 小窗口（登录、关于、偏好设置）给 `WindowFrame` 传 `resizable={false}`，`BrowserWindow` 也写 `resizable: false`。标题栏里只有标题时高 40，macOS 圆钮的位置由 `onControlsMove` 告诉外壳，不用自己算。
-- 拖进来的文件要它在磁盘上的位置时，在 preload 里用 `webUtils.getPathForFile(file)`。
-- 系统通知用 Electron 的 `Notification`。macOS 上没签名的应用不显示通知。
-
-## 接到 Tauri
-
-这一节照 Tauri 2 的文档写的，还没跑过。
-
-macOS 写在 `src-tauri/tauri.conf.json` 里，圆钮由系统画：
-
-```json
-{
-  "app": {
-    "windows": [
-      {
-        "width": 1104,
-        "height": 688,
-        "minWidth": 720,
-        "minHeight": 480,
-        "titleBarStyle": "Overlay",
-        "hiddenTitle": true,
-        "trafficLightPosition": { "x": 32, "y": 25 },
-        "acceptFirstMouse": true,
-        "dragDropEnabled": false
-      }
-    ]
-  }
-}
-```
-
-Windows 写在 `tauri.windows.conf.json` 里，去掉系统的标题栏，三个按钮由组件画：
-
-```json
-{
-  "app": {
-    "windows": [
-      {
-        "width": 1104,
-        "height": 688,
-        "minWidth": 720,
-        "minHeight": 480,
-        "decorations": false,
-        "dragDropEnabled": false,
-        "browserAcceleratorKeys": false
-      }
-    ]
-  }
-}
-```
-
-`dragDropEnabled` 不关，Windows 上页面收不到拖进来的文件，列表里的拖动也不动；`browserAcceleratorKeys` 不关，`Ctrl+F`、`Ctrl+P`、`F5` 归 WebView2，页面接不到。
-
-`src-tauri/capabilities/` 里的权限，在 `core:default` 之外再加四条：`core:window:allow-start-dragging`、`core:window:allow-close`、`core:window:allow-minimize`、`core:window:allow-toggle-maximize`。装上 `@tauri-apps/api`，`src/shell.ts` 换成这样：
-
-```ts
-import { isTauri } from "@tauri-apps/api/core";
-import { getCurrentWindow } from "@tauri-apps/api/window";
-import { useEffect, useState } from "react";
-
-/** 在浏览器里打开时没有，窗口的圆角和按钮就由组件自己画 */
-const win = isTauri() ? getCurrentWindow() : undefined;
-
-/** 传给 WindowFrame 的。圆钮在 macOS 上由系统画，三个按钮在 Windows 上由组件画 */
-export function useShell(mac: boolean) {
-  const [state, setState] = useState({ maximized: false, fullScreen: false });
-  useEffect(() => {
-    if (!win) return;
-    const look = async () =>
-      setState({ maximized: await win.isMaximized(), fullScreen: await win.isFullscreen() });
-    void look();
-    const stop = win.onResized(look);
-    return () => void stop.then((off) => off());
-  }, []);
-  if (!win) return {};
-  return {
-    native: true,
-    ...state,
-    ...(!mac && {
-      onClose: () => void win.close(),
-      onMinimize: () => void win.minimize(),
-      onMaximizedChange: () => void win.toggleMaximize(),
-    }),
-  };
-}
-```
-
-`App.tsx` 里不再用 `useFullScreen`，把 `native`、`fullScreen`、`onControlsMove` 三行换成 `{...useShell(mac)}`。已经知道的两处不同：侧边栏收成图标栏时，macOS 的圆钮不会跟着挪，Tauri 没有这个接口；Windows 11 上把鼠标停在最大化按钮上，不会出现贴靠布局。
+- 同目录的引用有的带 `.ts` 后缀，`tsconfig` 里要有 `allowImportingTsExtensions`，Vite 新建的项目默认就开着。

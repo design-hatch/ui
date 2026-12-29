@@ -44,6 +44,6 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 
 ## 文档放哪里
 
-- 只和一个端有关的放 `docs/<端>/`，每个端都是同样四篇：`install.md` 装进项目，`components.md` 组件清单，`conventions.md` 约定，`showcase.md` 展示应用。
+- 只和一个端有关的放 `docs/<端>/`，每个端都是同样四篇：`install.md` 装进项目，`components.md` 组件清单，`conventions.md` 约定，`showcase.md` 展示应用。桌面端多一篇 `shell.md`，写怎么接到 Electron 和 Tauri。
 - 各端都要看的直接放 `docs/`。同一条规则只写一处，别处用链接。
 - 根目录的 `README.md` 只写定位、进度和文档入口，细节不往里加。
