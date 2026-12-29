@@ -22,15 +22,6 @@ export type Message = {
   time: string;
 };
 
-export const MESSAGES: readonly Message[] = [
-  { avatar: "张", name: "张三", text: "周末的安排我发在群里了", time: "10:24" },
-  { avatar: "李", name: "李四", text: "文件已经收到，谢谢", time: "09:51" },
-  { avatar: "王", name: "王五", text: "下周一上午可以吗？", time: "昨天" },
-  { avatar: "赵", name: "赵六", text: "照片我晚点整理好给你", time: "昨天" },
-  { avatar: "陈", name: "陈七", text: "好的，到时候见", time: "12月21日" },
-  { avatar: "周", name: "周八", text: "新地址是南门旁边那栋", time: "12月20日" },
-];
-
 export type MessagesPageProps = {
   messages: readonly Message[];
   onRefresh: () => Promise<unknown>;

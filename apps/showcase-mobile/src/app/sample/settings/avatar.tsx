@@ -1,9 +1,9 @@
 import { Stack, useRouter } from "expo-router";
 import { PictureStatusBar } from "@/components/ui/status-bar";
 import { CropAvatarPage } from "../../../layouts/crop-avatar";
-import { PHOTO, PHOTO_SIZE } from "../../../layouts/screens/settings";
-import { useNetwork } from "../../../network";
-import { useSession } from "../../../session";
+import { useNetwork } from "../../../sample-app/network";
+import { useSession } from "../../../sample-app/session";
+import { PHOTO, PHOTO_SIZE } from "../../../samples/settings";
 import { soon } from "../../../soon";
 
 export default function AvatarScreen() {

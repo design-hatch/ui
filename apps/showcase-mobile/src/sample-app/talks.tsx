@@ -1,7 +1,8 @@
 import { createContext, type ReactNode, useContext, useState } from "react";
-import { formatClock } from "./layouts/format-clock";
-import { type Message, MESSAGES } from "./layouts/messages";
-import type { ChatMessage } from "./layouts/support-chat";
+import { formatClock } from "../layouts/format-clock";
+import type { Message } from "../layouts/messages";
+import type { ChatMessage } from "../layouts/support-chat";
+import { MESSAGES } from "../samples/messages";
 import { useNetwork } from "./network";
 import { useSession } from "./session";
 

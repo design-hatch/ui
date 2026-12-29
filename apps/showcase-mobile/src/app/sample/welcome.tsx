@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { OnboardingPage } from "../../layouts/onboarding";
-import { wait } from "../../layouts/sample-load";
+import { wait } from "../../samples/fake-load";
 import { soon } from "../../soon";
 
 /** 首次打开：先看协议，再看三页介绍。看完换成首页，不能再退回来 */

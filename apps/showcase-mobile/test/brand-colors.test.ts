@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { BRANDS, brandVariables } from "../src/brand-colors.ts";
+import { BRANDS, brandVariables } from "../src/sample-app/brand-colors.ts";
 
 type Mode = "light" | "dark";
 type Variables = Record<string, string | undefined>;

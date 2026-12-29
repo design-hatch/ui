@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { LoginPage } from "../../../layouts/login";
-import { useNetwork } from "../../../network";
-import { useFinishLogin } from "../../../session";
+import { useNetwork } from "../../../sample-app/network";
+import { useFinishLogin } from "../../../sample-app/session";
 
 export default function EmailLoginScreen() {
   const router = useRouter();

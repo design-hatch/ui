@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { toast } from "@/components/ui/toast";
 import { BookOpenIcon, CoffeeIcon, LibraryIcon, TreesIcon } from "../../sample-icons";
+import { wait } from "../../samples/fake-load";
 import { soon } from "../../soon";
 import { type Cluster, MapPage, type MapPageProps, type Place } from "../map";
 import type { Spot } from "../map-canvas";
 import type { Screens } from "../names";
 import { PickPlacePage, type PickPlacePageProps } from "../pick-place";
-import { wait } from "../sample-load";
 
 export const MAP: Screens<"地图"> = {
   地图_附近地点: ({ onBack }) => (

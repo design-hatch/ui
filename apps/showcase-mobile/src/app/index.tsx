@@ -11,7 +11,7 @@ import { useSides } from "@/components/ui/use-sides";
 import { CATEGORIES, componentsIn } from "../gallery";
 import { SCREENS } from "../layouts/catalog";
 import { LAYOUTS } from "../layouts/names";
-import { SampleEntry } from "../sample-entry";
+import { SampleEntry } from "../sample-app/entry";
 import { PaletteIcon } from "../sample-icons";
 
 const ENTRIES = [

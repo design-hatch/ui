@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { CommentsPage, signThread } from "../../layouts/comments";
-import { Loaded } from "../../loaded";
-import { useSession } from "../../session";
+import { Loaded } from "../../sample-app/loaded";
+import { useSession } from "../../sample-app/session";
 import { soon } from "../../soon";
 
 export default function CommentsScreen() {

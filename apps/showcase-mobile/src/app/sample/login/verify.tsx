@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { VerifyCodePage } from "../../../layouts/verify-code";
-import { useNetwork } from "../../../network";
-import { useFinishLogin } from "../../../session";
+import { useNetwork } from "../../../sample-app/network";
+import { useFinishLogin } from "../../../sample-app/session";
 
 /** 注册和找回密码都要验证邮箱。通过以后，注册的直接登录，找回密码的去设新密码 */
 export default function VerifyScreen() {

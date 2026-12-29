@@ -2,12 +2,14 @@ import { useNavigation, useRouter } from "expo-router";
 import { createContext, type ReactNode, useContext, useRef, useState } from "react";
 import type { ImageSourcePropType } from "react-native";
 import { toast } from "@/components/ui/toast";
-import { createChoice } from "./choice";
-import { signThread, THREAD, type Thread } from "./layouts/comments";
-import type { Profile } from "./layouts/edit-profile";
-import { type Favorite, FAVORITES, OLDER_FAVORITES } from "./layouts/favorites";
-import { RECENT } from "./layouts/search";
-import type { NotificationSettings } from "./layouts/settings-notifications";
+import { createChoice } from "../choice";
+import { signThread, type Thread } from "../layouts/comments";
+import type { Profile } from "../layouts/edit-profile";
+import type { Favorite } from "../layouts/favorites";
+import type { NotificationSettings } from "../layouts/settings-notifications";
+import { THREAD } from "../samples/comments";
+import { FAVORITES, OLDER_FAVORITES } from "../samples/favorites";
+import { RECENT } from "../samples/search";
 import { useNetwork } from "./network";
 
 /** 从哪开始，在入口页选 */

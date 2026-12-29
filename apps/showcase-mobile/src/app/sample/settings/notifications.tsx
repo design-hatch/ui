@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { SettingsNotificationsPage } from "../../../layouts/settings-notifications";
-import { useNetwork } from "../../../network";
-import { useSession } from "../../../session";
+import { useNetwork } from "../../../sample-app/network";
+import { useSession } from "../../../sample-app/session";
 
 export default function NotificationSettingsScreen() {
   const router = useRouter();

@@ -1,10 +1,11 @@
+import { BANNERS, POSTS } from "../../samples/data";
+import { DISCOVERIES } from "../../samples/discover";
 import { soon } from "../../soon";
 import { DiscoverPage } from "../discover";
 import { DrawerHomePage } from "../drawer-home";
 import { HomePage, type HomePageProps } from "../home";
 import type { Screens } from "../names";
-import { BANNERS, POSTS } from "../sample-data";
-import { TabFrame } from "../tab-frame";
+import { TabFrame } from "./tab-frame";
 
 export const FRAME: Screens<"框架"> = {
   框架_未滚动: () => <Home />,
@@ -12,6 +13,7 @@ export const FRAME: Screens<"框架"> = {
   框架_带标签页: () => (
     <TabFrame value="discover">
       <DiscoverPage
+        items={DISCOVERIES}
         startScrolled
         onSearch={soon}
         onNotifications={soon}

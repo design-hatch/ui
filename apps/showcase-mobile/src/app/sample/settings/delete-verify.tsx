@@ -1,8 +1,8 @@
 import { useRouter } from "expo-router";
 import { toast } from "@/components/ui/toast";
 import { DeleteAccountVerifyPage } from "../../../layouts/delete-account";
-import { useNetwork } from "../../../network";
-import { useSession } from "../../../session";
+import { useNetwork } from "../../../sample-app/network";
+import { useSession } from "../../../sample-app/session";
 
 export default function DeleteAccountVerifyScreen() {
   const router = useRouter();

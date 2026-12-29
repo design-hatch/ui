@@ -8,7 +8,7 @@ import {
   useEffectEvent,
   useState,
 } from "react";
-import type { SampleTab } from "./layouts/tabs";
+import type { SampleTab } from "../samples/tabs";
 import { useSession } from "./session";
 import { useTwoPanes } from "./two-pane";
 

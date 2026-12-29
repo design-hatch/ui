@@ -1,7 +1,7 @@
 import { getDefaultConfig } from "expo/metro-config";
 import { withNativewind } from "nativewind/metro";
 
-/** 默认会把只声明一次的变量写成固定值，示例应用就没法边用边换品牌色，见 src/brand.tsx */
+/** 默认会把只声明一次的变量写成固定值，示例应用就没法边用边换品牌色，见 src/sample-app/brand.tsx */
 const exclude = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map(
   (step): `--${string}` => `--ui-palette-brand-${step}`,
 );

@@ -2,32 +2,19 @@ import { useState } from "react";
 import { WechatLogo } from "@/components/ui/social-logo";
 import { PictureStatusBar } from "@/components/ui/status-bar";
 import { toast } from "@/components/ui/toast";
-import {
-  CalendarCheckIcon,
-  MessageIcon,
-  MoonIcon,
-  SmartphoneIcon,
-  SunIcon,
-  TicketIcon,
-  UserRoundIcon,
-} from "../../sample-icons";
+import { wait } from "../../samples/fake-load";
+import { EFFECTS, PHOTO, PHOTO_SIZE, REGIONS } from "../../samples/settings";
 import { soon } from "../../soon";
-import { setThemeChoice, type ThemeChoice, useThemeChoice } from "../../theme";
+import { setThemeChoice, THEMES, useThemeChoice } from "../../theme";
 import { AboutPage } from "../about";
 import { AccountSecurityPage } from "../account-security";
 import { CropAvatarPage } from "../crop-avatar";
 import { DeleteAccountPage, DeleteAccountVerifyPage } from "../delete-account";
 import { EditProfilePage } from "../edit-profile";
 import type { Screens } from "../names";
-import { wait } from "../sample-load";
 import { SettingsPage } from "../settings";
 import { SettingsChoicePage } from "../settings-choice";
 import { SettingsNotificationsPage } from "../settings-notifications";
-
-/** 头像用的照片，裁剪的也是这一张 */
-export const PHOTO = require("../../../assets/photos/home-desk.jpg");
-
-export const PHOTO_SIZE = { width: 1344, height: 756 };
 
 /** 假装存到服务器，都会成功 */
 const save = async () => {
@@ -35,47 +22,8 @@ const save = async () => {
   return undefined;
 };
 
-export const THEMES = [
-  { value: "unspecified", label: "跟随系统", icon: SmartphoneIcon },
-  { value: "light", label: "浅色", icon: SunIcon },
-  { value: "dark", label: "深色", icon: MoonIcon },
-] as const satisfies readonly { value: ThemeChoice; label: string; icon: typeof SunIcon }[];
-
-export const REGIONS = [
-  {
-    value: "zhejiang",
-    label: "浙江",
-    children: [
-      { value: "hangzhou", label: "杭州" },
-      { value: "ningbo", label: "宁波" },
-      { value: "wenzhou", label: "温州" },
-    ],
-  },
-  {
-    value: "jiangsu",
-    label: "江苏",
-    children: [
-      { value: "nanjing", label: "南京" },
-      { value: "suzhou", label: "苏州" },
-      { value: "wuxi", label: "无锡" },
-    ],
-  },
-  { value: "shanghai", label: "上海", children: [{ value: "shanghai", label: "上海" }] },
-];
-
 /** 能通过的验证码 */
 const CODE = "470369";
-
-export const EFFECTS = [
-  {
-    icon: UserRoundIcon,
-    title: "个人资料",
-    description: "头像、昵称、手机号和邮箱会删除",
-  },
-  { icon: CalendarCheckIcon, title: "活动和收藏", description: "报名、收藏和足迹会删除" },
-  { icon: TicketIcon, title: "卡券", description: "没用完的会作废，请先用掉" },
-  { icon: MessageIcon, title: "评论", description: "内容保留，名字改成“已注销用户”" },
-];
 
 export const SETTINGS: Screens<"设置"> = {
   设置_设置: ({ onBack }) => <Settings onBack={onBack} />,

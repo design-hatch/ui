@@ -2,8 +2,8 @@ import { useNavigation, useRouter } from "expo-router";
 import { Platform } from "react-native";
 import { LoginMethodsPage } from "../../../layouts/login-methods";
 import { AppleButton } from "../../../layouts/screens/account";
-import { useNetwork } from "../../../network";
-import { useFinishLogin } from "../../../session";
+import { useNetwork } from "../../../sample-app/network";
+import { useFinishLogin } from "../../../sample-app/session";
 import { soon } from "../../../soon";
 
 export default function LoginMethodsScreen() {

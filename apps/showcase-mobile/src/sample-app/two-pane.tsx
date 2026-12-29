@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
-import { Pane } from "./pane";
+import { Pane } from "../pane";
 
 /** 从多宽起，列表和详情并排 */
 const TWO_PANES = 840;

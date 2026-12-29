@@ -6,12 +6,12 @@ import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PictureStatusBar } from "@/components/ui/status-bar";
 import { TabBar } from "@/components/ui/tab-bar";
-import { useDetails } from "../../../details";
-import { type SampleTab, TABS } from "../../../layouts/tabs";
-import { NoDetail, SampleDetail } from "../../../sample-details";
-import { useSession } from "../../../session";
-import { useTalks } from "../../../talks";
-import { TwoPane } from "../../../two-pane";
+import { NoDetail, SampleDetail } from "../../../sample-app/detail-views";
+import { useDetails } from "../../../sample-app/details";
+import { useSession } from "../../../sample-app/session";
+import { useTalks } from "../../../sample-app/talks";
+import { TwoPane } from "../../../sample-app/two-pane";
+import { type SampleTab, TABS } from "../../../samples/tabs";
 
 /** 一级页面。页面由导航库管，标签栏用组件，换页的过渡照 workspace 的动效表配。宽屏上右边一栏放点开的详情 */
 export default function SampleTabsLayout() {

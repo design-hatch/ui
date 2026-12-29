@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { THREAD } from "../../samples/comments";
 import { soon } from "../../soon";
-import { CommentsPage, type CommentsPageProps, THREAD } from "../comments";
+import { CommentsPage, type CommentsPageProps } from "../comments";
 import type { Screens } from "../names";
 import { NotificationsPage } from "../notifications";
 

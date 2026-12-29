@@ -3,7 +3,7 @@ import { type ComponentRef, useRef } from "react";
 import type { ScrollView } from "react-native";
 import { type MeEntry, MePage } from "../../../layouts/me";
 import { SignedOutPage } from "../../../layouts/signed-out";
-import { useSession } from "../../../session";
+import { useSession } from "../../../sample-app/session";
 import { soon } from "../../../soon";
 
 export default function MeScreen() {

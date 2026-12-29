@@ -3,18 +3,23 @@ import { View } from "react-native";
 import { TabBar, type TabBarItem } from "@/components/ui/tab-bar";
 import { toast } from "@/components/ui/toast";
 import { FolderIcon } from "../../sample-icons";
+import { ALBUMS } from "../../samples/albums";
+import { CITIES } from "../../samples/cities";
+import { OLDER_POSTS, POSTS } from "../../samples/data";
+import { LONG_WAIT, useSamplePages, wait } from "../../samples/fake-load";
+import { FAVORITES, OLDER_FAVORITES } from "../../samples/favorites";
+import { FILES } from "../../samples/files";
+import { MESSAGE_GROUPS, MESSAGES } from "../../samples/messages";
+import { TABS } from "../../samples/tabs";
 import { soon } from "../../soon";
-import { ALBUMS, AlbumsPage } from "../albums";
-import { CITIES, CitiesPage } from "../cities";
-import { FAVORITES, FavoritesPage, OLDER_FAVORITES } from "../favorites";
-import { FILES, FilesPage, type FilesPageProps, type SampleFile } from "../files";
-import { MESSAGE_GROUPS, MessageGroupsPage } from "../message-groups";
-import { type Message, MESSAGES, MessagesPage, type MessagesPageProps } from "../messages";
+import { AlbumsPage } from "../albums";
+import { CitiesPage } from "../cities";
+import { FavoritesPage } from "../favorites";
+import { FilesPage, type FilesPageProps, type SampleFile } from "../files";
+import { MessageGroupsPage } from "../message-groups";
+import { type Message, MessagesPage, type MessagesPageProps } from "../messages";
 import type { Screens } from "../names";
-import { OLDER_POSTS, RecommendPage } from "../recommend";
-import { POSTS } from "../sample-data";
-import { LONG_WAIT, useSamplePages, wait } from "../sample-load";
-import { TABS } from "../tabs";
+import { RecommendPage } from "../recommend";
 
 export const LIST: Screens<"列表"> = {
   "列表_通栏 · 加载更多": ({ onBack }) => <Favorites onBack={onBack} />,

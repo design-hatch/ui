@@ -1,15 +1,9 @@
 import { useState } from "react";
+import { wait } from "../../samples/fake-load";
+import { POPULAR, RECENT, searchSample, suggestSample } from "../../samples/search";
 import { soon } from "../../soon";
 import type { Screens } from "../names";
-import { wait } from "../sample-load";
-import {
-  POPULAR,
-  RECENT,
-  SearchPage,
-  type SearchPageProps,
-  searchSample,
-  suggestSample,
-} from "../search";
+import { SearchPage, type SearchPageProps } from "../search";
 
 export const SEARCH: Screens<"搜索"> = {
   搜索_搜索前: ({ onBack }) => <Search onBack={onBack} />,

@@ -5,15 +5,15 @@ import { PageState } from "@/components/ui/page-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { TopBar } from "@/components/ui/top-bar";
+import { ActivityDetailPage } from "../layouts/activity-detail";
+import { LoadFailedPage } from "../layouts/load-failed";
+import { ChatPage } from "../layouts/support-chat";
+import { ACTIVITY, POSTS, TODAY } from "../samples/data";
+import type { SampleTab } from "../samples/tabs";
+import { soon } from "../soon";
 import { type Detail, useDetails, useOpenDetail } from "./details";
-import { ActivityDetailPage } from "./layouts/activity-detail";
-import { LoadFailedPage } from "./layouts/load-failed";
-import { ACTIVITY, POSTS, TODAY } from "./layouts/sample-data";
-import { ChatPage } from "./layouts/support-chat";
-import type { SampleTab } from "./layouts/tabs";
 import { useLoad, useNetwork } from "./network";
 import { useSaved, useSession } from "./session";
-import { soon } from "./soon";
 import { useTalks } from "./talks";
 
 type Actions = {

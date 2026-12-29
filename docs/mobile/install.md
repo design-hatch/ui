@@ -93,4 +93,4 @@ import { useSides } from "@/components/ui/use-sides";
 <ScrollView contentContainerStyle={{ paddingVertical: 16, ...useSides(16) }}>
 ```
 
-列表和详情并排由项目自己做，照 `apps/showcase-mobile/src/two-pane.tsx` 和 `pane.tsx`：每一栏用 `SafeAreaFrameContext` 和 `SafeAreaInsetsContext` 写明自己的宽和安全区，里面的组件就按这一栏排。
+列表和详情并排由项目自己做，照 `apps/showcase-mobile/src/` 里的 `sample-app/two-pane.tsx` 和 `pane.tsx`：每一栏用 `SafeAreaFrameContext` 和 `SafeAreaInsetsContext` 写明自己的宽和安全区，里面的组件就按这一栏排。

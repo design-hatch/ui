@@ -7,8 +7,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { createChoice } from "./choice";
-import { wait } from "./layouts/sample-load";
+import { createChoice } from "../choice";
+import { wait } from "../samples/fake-load";
 
 /** 示例应用的网络情形，在入口页选 */
 export const NETWORKS = {

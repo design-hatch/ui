@@ -1,8 +1,9 @@
 import { useRouter } from "expo-router";
-import { POPULAR, SearchPage, searchSample, suggestSample } from "../../layouts/search";
-import { useNetwork } from "../../network";
-import { useOpenItem } from "../../sample-details";
-import { useSession } from "../../session";
+import { SearchPage } from "../../layouts/search";
+import { useOpenItem } from "../../sample-app/detail-views";
+import { useNetwork } from "../../sample-app/network";
+import { useSession } from "../../sample-app/session";
+import { POPULAR, searchSample, suggestSample } from "../../samples/search";
 
 export default function SearchScreen() {
   const router = useRouter();

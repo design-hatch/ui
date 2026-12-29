@@ -1,7 +1,7 @@
 import { VariableContextProvider } from "nativewind";
 import { type ReactNode, useMemo } from "react";
+import { createChoice } from "../choice";
 import { BRANDS, type BrandName, brandVariables } from "./brand-colors";
-import { createChoice } from "./choice";
 
 const choice = createChoice<BrandName>("blue");
 

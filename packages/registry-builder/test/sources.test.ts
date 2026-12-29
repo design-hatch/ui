@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { type TestContext, test } from "node:test";
-import { demoMismatches, importedParts } from "../src/checks.ts";
+import { demoMismatches, importedParts, wrongDirections } from "../src/checks.ts";
 import type { RegistryConfig } from "../src/config.ts";
 import { groupMismatches, listSources } from "../src/sources.ts";
 
@@ -71,4 +71,52 @@ test("页面引用内部部件时报出来", () => {
     ["b.tsx", 'import { Wheel } from "@/components/ui/parts/wheel";'],
   ]);
   assert.deepEqual(importedParts(files), ["b.tsx: parts/wheel"]);
+});
+
+test("展示应用里引用了不该引用的目录、包，或者 only 以外的文件时报出来", () => {
+  const rules = [
+    {
+      from: "layouts/",
+      except: ["layouts/screens/"],
+      only: ["layouts/", "sample-icons"],
+      not: ["layouts/screens/", "expo-router"],
+    },
+    { from: "layouts/screens/", not: ["sample-app/"] },
+  ];
+  const files = new Map([
+    [
+      "layouts/home.tsx",
+      [
+        'import { View } from "react-native";',
+        'import { Button } from "@/components/ui/button";',
+        'import { BellIcon } from "../sample-icons";',
+        'import { attempt } from "./attempt";',
+      ].join("\n"),
+    ],
+    ["layouts/list.tsx", 'import { POSTS } from "../samples/data";'],
+    ["layouts/photo.tsx", 'const photo = require("../../assets/photos/a.jpg");'],
+    ["layouts/login.tsx", 'import { useRouter } from "expo-router";'],
+    ["layouts/tabs.tsx", 'import { Tabs } from "expo-router/js-tabs";'],
+    ["layouts/detail.tsx", 'import { Detail } from "./screens/detail";'],
+    // 名字只是开头相同的不算
+    ["layouts/icons.tsx", 'import { Row } from "../sample-icons-row";'],
+    [
+      "layouts/screens/home.tsx",
+      [
+        'import { useRouter } from "expo-router";',
+        'import { POSTS } from "../../samples/data";',
+        'import { useSession } from "../../sample-app/session";',
+      ].join("\n"),
+    ],
+    ["app/index.tsx", 'import { useSession } from "../sample-app/session";'],
+  ]);
+  assert.deepEqual(wrongDirections(files, rules), [
+    "layouts/list.tsx → samples/data",
+    "layouts/photo.tsx → ../assets/photos/a.jpg",
+    "layouts/login.tsx → expo-router",
+    "layouts/tabs.tsx → expo-router/js-tabs",
+    "layouts/detail.tsx → layouts/screens/detail",
+    "layouts/icons.tsx → sample-icons-row",
+    "layouts/screens/home.tsx → sample-app/session",
+  ]);
 });

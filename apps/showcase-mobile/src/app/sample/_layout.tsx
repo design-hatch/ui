@@ -1,12 +1,12 @@
 import { Stack } from "expo-router";
 import type { ComponentProps } from "react";
 import { useStatusBarStyle } from "@/components/ui/status-bar";
-import { BrandScope } from "../../brand";
-import { DetailsProvider, useDetails, useMoveDetails } from "../../details";
-import type { SampleTab } from "../../layouts/tabs";
-import { NetworkProvider } from "../../network";
-import { SessionProvider } from "../../session";
-import { TalksProvider } from "../../talks";
+import { BrandScope } from "../../sample-app/brand";
+import { DetailsProvider, useDetails, useMoveDetails } from "../../sample-app/details";
+import { NetworkProvider } from "../../sample-app/network";
+import { SessionProvider } from "../../sample-app/session";
+import { TalksProvider } from "../../sample-app/talks";
+import type { SampleTab } from "../../samples/tabs";
 
 export const unstable_settings = { anchor: "(tabs)" };
 

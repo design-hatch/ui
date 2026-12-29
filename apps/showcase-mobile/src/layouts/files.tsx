@@ -5,39 +5,23 @@ import { BottomBar } from "@/components/ui/bottom-bar";
 import { ContextMenu } from "@/components/ui/context-menu";
 import { Dialog } from "@/components/ui/dialog";
 import { FlatList } from "@/components/ui/flat-list";
-import { FileTextIcon, ImageIcon, SearchIcon, TrashIcon } from "@/components/ui/icons";
+import { SearchIcon, TrashIcon } from "@/components/ui/icons";
 import { type IconComponent, useColor } from "@/components/ui/lib";
 import { ListItem } from "@/components/ui/list";
 import { TopBar } from "@/components/ui/top-bar";
 import { useScrolled } from "@/components/ui/use-scrolled";
 import {
   BellIcon,
-  BookOpenIcon,
   CircleCheckIcon,
   CircleIcon,
-  CookingPotIcon,
-  FolderIcon,
   FolderInputIcon,
   ListChecksIcon,
-  MusicIcon,
   PencilIcon,
   ShareIcon,
-  SheetIcon,
   StarIcon,
 } from "../sample-icons";
 
 export type SampleFile = { icon: IconComponent; name: string; time: string };
-
-export const FILES: readonly SampleFile[] = [
-  { icon: FileTextIcon, name: "会议记录", time: "今天 10:24" },
-  { icon: ImageIcon, name: "旅行照片", time: "昨天 18:02" },
-  { icon: SheetIcon, name: "预算表", time: "12月21日" },
-  { icon: FolderIcon, name: "设计素材", time: "12月20日" },
-  { icon: BookOpenIcon, name: "读书笔记", time: "12月15日" },
-  { icon: ImageIcon, name: "活动海报", time: "12月12日" },
-  { icon: MusicIcon, name: "课程录音", time: "12月8日" },
-  { icon: CookingPotIcon, name: "菜谱合集", time: "12月3日" },
-];
 
 export type FilesPageProps = {
   files: readonly SampleFile[];

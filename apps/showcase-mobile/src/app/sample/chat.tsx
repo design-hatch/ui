@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { SampleDetail } from "../../sample-details";
+import { SampleDetail } from "../../sample-app/detail-views";
 
 export default function ChatScreen() {
   const router = useRouter();

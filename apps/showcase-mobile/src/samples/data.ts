@@ -1,9 +1,9 @@
+import type { Activity } from "../layouts/activity-detail";
+import type { Banner, Post } from "../layouts/home";
+import type { SignUpForm } from "../layouts/sign-up";
 import { CupSodaIcon, FootprintsIcon, ShirtIcon } from "../sample-icons";
-import type { Activity } from "./activity-detail";
-import type { Banner, Post } from "./home";
-import type { SignUpForm } from "./sign-up";
 
-// 只给 screens/ 和 src/app/ 用，页面自己不引用。
+// 几类布局共用的示例内容。页面不引用，由登记文件、示例应用和路由传进去。
 // 示例内容照抄设计稿。照片从 workspace 的 platforms/mobile/assets/photos/ 原样复制，用到哪张复制哪张
 
 /** 设计稿里的“今天”，2026年12月23日 周三。固定不变，画面才能和设计稿逐项对照 */
@@ -65,6 +65,31 @@ export const POSTS: readonly Post[] = [
     description: "周末上午九点到下午五点，有热饮和手作摊位。",
     tag: "活动",
     meta: "12月12日",
+  },
+];
+
+/** 往下接着加载的一页。设计稿没画，内容取自别的几屏 */
+export const OLDER_POSTS: readonly Post[] = [
+  {
+    image: require("../../assets/photos/hiking-gear.jpg"),
+    title: "第一次徒步带什么",
+    description: "一张清单，照着装包就行。",
+    tag: "文章",
+    meta: "12月9日",
+  },
+  {
+    image: require("../../assets/photos/riverside.jpg"),
+    title: "滨江步道",
+    description: "4.8 分，全天开放，从滨江公园走过去 25 分钟。",
+    tag: "地点",
+    meta: "12月7日",
+  },
+  {
+    image: require("../../assets/photos/coffee-pastry.jpg"),
+    title: "周末早餐",
+    description: "十九张照片，都是在家就能做的搭配。",
+    tag: "图集",
+    meta: "12月5日",
   },
 ];
 

@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import type { UploadFile } from "@/components/ui/file-upload";
 import type { UploadImage } from "@/components/ui/image-upload";
+import type { Upload } from "../layouts/use-submit";
 import { SheetIcon } from "../sample-icons";
-import { LONG_WAIT } from "./sample-load";
-import type { Upload } from "./use-submit";
+import { LONG_WAIT } from "./fake-load";
 
 // 假装上传：不打开相册和文件选择，点一次添加一个示例，进度自己走
 

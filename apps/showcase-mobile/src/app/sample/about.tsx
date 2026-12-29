@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { toast } from "@/components/ui/toast";
 import { AboutPage } from "../../layouts/about";
-import { useNetwork } from "../../network";
+import { useNetwork } from "../../sample-app/network";
 import { soon } from "../../soon";
 
 export default function AboutScreen() {

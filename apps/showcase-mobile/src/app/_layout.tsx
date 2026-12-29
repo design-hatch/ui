@@ -9,7 +9,7 @@ import {
 import { useColor } from "@/components/ui/lib";
 import { useStatusBarStyle } from "@/components/ui/status-bar";
 import { Toaster } from "@/components/ui/toast";
-import { BrandScope } from "../brand";
+import { BrandScope } from "../sample-app/brand";
 import { useDark } from "../theme";
 
 /** 从链接直接打开某一屏时，下面也垫着首页，返回才有地方去 */

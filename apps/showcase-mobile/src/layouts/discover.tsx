@@ -20,7 +20,7 @@ export type Discovery = {
   description: string;
   meta: string;
 };
-type DiscoverTab = "recommended" | "nearby" | "following";
+export type DiscoverTab = "recommended" | "nearby" | "following";
 
 const TABS: readonly { value: DiscoverTab; label: string }[] = [
   { value: "recommended", label: "推荐" },
@@ -28,57 +28,12 @@ const TABS: readonly { value: DiscoverTab; label: string }[] = [
   { value: "following", label: "关注" },
 ];
 
-/** 设计稿只画了“推荐”，另外两页的内容取自“状态_断网 · 有内容”和“详情_资料页” */
-const CONTENT: Record<DiscoverTab, readonly Discovery[]> = {
-  recommended: [
-    {
-      image: require("../../assets/photos/window-flowers.jpg"),
-      title: "窗台上的小花园",
-      description: "旧玻璃瓶插几枝野花，就很好看。",
-      meta: "3 小时前",
-    },
-    {
-      image: require("../../assets/photos/coffee-pastry.jpg"),
-      title: "一个人的周末早餐",
-      description: "一杯咖啡一块派，慢慢吃。",
-      meta: "5 小时前",
-    },
-    {
-      image: require("../../assets/photos/old-bookstore.jpg"),
-      title: "雨天也能去的地方",
-      description: "三家旧书店，都在地铁口旁边。",
-      meta: "昨天",
-    },
-  ],
-  nearby: [
-    {
-      image: require("../../assets/photos/winter-market.jpg"),
-      title: "江边的冬日市集",
-      description: "滨江公园南门，步行 6 分钟",
-      meta: "12月26日 09:00",
-    },
-    {
-      image: require("../../assets/photos/pottery-wheel.jpg"),
-      title: "亲子陶艺体验",
-      description: "社区活动中心，步行 9 分钟",
-      meta: "12月26日 14:00",
-    },
-  ],
-  following: [
-    {
-      image: require("../../assets/photos/riverside.jpg"),
-      title: "江边走了一整天",
-      description: "冷是冷，风景真好。",
-      meta: "昨天 18:20",
-    },
-  ],
-};
-
 /** 画板上“推荐”往上滚了这么多 */
 const SCROLLED = 76;
 
 /** 设计稿“框架_带标签页”：标签页和顶部栏一起固定，左右滑动内容切换。底部标签栏由外面放 */
 export function DiscoverPage({
+  items,
   startScrolled = false,
   isSaved = () => false,
   onSearch,
@@ -87,6 +42,8 @@ export function DiscoverPage({
   onSave,
   ref,
 }: {
+  /** 每个标签页里的内容 */
+  items: Record<DiscoverTab, readonly Discovery[]>;
   /** 打开时就滚过一截，对照画板用 */
   startScrolled?: boolean;
   /** 收藏过没有 */
@@ -158,7 +115,7 @@ export function DiscoverPage({
             ref={(feed) => {
               feeds.current[value] = feed;
             }}
-            items={CONTENT[value]}
+            items={items[value]}
             active={value === tab}
             startAt={startScrolled && value === "recommended" ? SCROLLED : undefined}
             onScroll={({ nativeEvent }) => {

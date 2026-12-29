@@ -2,16 +2,16 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { toast } from "@/components/ui/toast";
 import { HeadsetIcon, MessageSquareTextIcon } from "../../sample-icons";
+import { TODAY } from "../../samples/data";
+import { useSampleChat } from "../../samples/fake-chat";
+import { useSampleForm } from "../../samples/fake-form";
+import { wait } from "../../samples/fake-load";
+import { useSampleImages } from "../../samples/fake-upload";
 import { soon } from "../../soon";
 import { type FeedbackForm, FeedbackPage } from "../feedback";
 import { HelpCenterPage, type HelpQuestion } from "../help-center";
 import type { Screens } from "../names";
 import { RateServiceSheet } from "../rate-service-sheet";
-import { useSampleChat } from "../sample-chat";
-import { TODAY } from "../sample-data";
-import { useSampleForm } from "../sample-form";
-import { wait } from "../sample-load";
-import { useSampleImages } from "../sample-upload";
 import { ChatPage, type ChatPageProps } from "../support-chat";
 
 /** 画板上只写了第一个的回答，后两个是补的 */

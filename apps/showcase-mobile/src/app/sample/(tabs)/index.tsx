@@ -1,9 +1,9 @@
 import { useIsFocused, useRouter, useScrollToTop } from "expo-router";
 import { useRef } from "react";
 import { HomePage } from "../../../layouts/home";
-import { BANNERS, POSTS } from "../../../layouts/sample-data";
-import { useLoad } from "../../../network";
-import { useOpenItem } from "../../../sample-details";
+import { useOpenItem } from "../../../sample-app/detail-views";
+import { useLoad } from "../../../sample-app/network";
+import { BANNERS, POSTS } from "../../../samples/data";
 import { soon } from "../../../soon";
 
 export default function HomeScreen() {

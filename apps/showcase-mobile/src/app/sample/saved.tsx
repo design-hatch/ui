@@ -1,12 +1,13 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import type { LoadMoreStatus } from "@/components/ui/load-more";
-import { FAVORITES, FavoritesPage } from "../../layouts/favorites";
+import { FavoritesPage } from "../../layouts/favorites";
 import { EmptySavedPage } from "../../layouts/no-content";
-import { Loaded } from "../../loaded";
-import { useNetwork } from "../../network";
-import { useOpenItem } from "../../sample-details";
-import { useSession } from "../../session";
+import { useOpenItem } from "../../sample-app/detail-views";
+import { Loaded } from "../../sample-app/loaded";
+import { useNetwork } from "../../sample-app/network";
+import { useSession } from "../../sample-app/session";
+import { FAVORITES } from "../../samples/favorites";
 
 /** 一次拿这么多条，剩下的往下滚再拿 */
 const PAGE = FAVORITES.length;

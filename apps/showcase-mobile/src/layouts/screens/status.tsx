@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { ACTIVITIES } from "../../samples/activities";
+import { ACTIVITY, TODAY } from "../../samples/data";
 import { soon } from "../../soon";
 import { LoadFailedPage } from "../load-failed";
 import type { Screens } from "../names";
@@ -9,7 +11,6 @@ import {
   AlbumForbiddenPage,
   EmptySavedPage,
 } from "../no-content";
-import { ACTIVITY, TODAY } from "../sample-data";
 import { SignedUpPage, SignUpFailedPage } from "../submitted";
 import { Detail } from "./detail";
 
@@ -54,7 +55,15 @@ function useSecondTry() {
 }
 
 function Nearby({ onBack, cached }: { onBack: () => void; cached: boolean }) {
-  return <NearbyPage cached={cached} onBack={onBack} onRetry={useSecondTry()} onOpen={soon} />;
+  return (
+    <NearbyPage
+      activities={ACTIVITIES}
+      cached={cached}
+      onBack={onBack}
+      onRetry={useSecondTry()}
+      onOpen={soon}
+    />
+  );
 }
 
 function Failed({ onBack }: { onBack: () => void }) {
