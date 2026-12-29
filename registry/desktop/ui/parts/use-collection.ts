@@ -119,6 +119,8 @@ export type CollectionProps = {
   /** 正在改名的是哪一项。要从外面开始时传，例如菜单里的“重命名”、刚新建的文件夹 */
   renaming?: string | null;
   onRenamingChange?: (key: string | null) => void;
+  /** 名称不是文件名，例如会话、项目的标题：整个都能改，什么字符都能写。不传就按文件名，后缀不动 */
+  plainNames?: boolean;
 
   /** 传了才能拖进文件夹。copy 是按着 ⌥（Windows 是 Ctrl）放下的 */
   onMove?: (keys: readonly string[], folder: string, copy: boolean) => void;
@@ -152,6 +154,7 @@ const OWN: Record<keyof CollectionProps, true> = {
   onRename: true,
   renaming: true,
   onRenamingChange: true,
+  plainNames: true,
   onMove: true,
   canMove: true,
   onDropFiles: true,
@@ -270,6 +273,7 @@ export function useCollection({
   onRename,
   renaming,
   onRenamingChange,
+  plainNames,
   onMove,
   canMove,
   onDropFiles,
@@ -948,6 +952,7 @@ export function useCollection({
           ? {
               name,
               folder,
+              plain: plainNames,
               onSave: (next) => onRename(key, next),
               onClose: () => latest.current.endRename(key),
             }

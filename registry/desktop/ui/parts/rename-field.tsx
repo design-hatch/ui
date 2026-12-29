@@ -17,6 +17,8 @@ export type RenameFieldProps = {
   name: string;
   /** 文件夹没有后缀，整个名称都能改 */
   folder?: boolean;
+  /** 不是文件名，例如会话标题：整个都能改，也不查系统不让用的字符 */
+  plain?: boolean;
   /** 名称真的变了才叫。没改成的框留着，返回 Promise 的先转圈 */
   onSave: (name: string) => Renamed | Promise<Renamed>;
   /** 改好了，或者取消了 */
@@ -36,6 +38,7 @@ const SETTLE = 500;
 export function RenameField({
   name,
   folder = false,
+  plain = false,
   onSave,
   onClose,
   center = false,
@@ -43,7 +46,7 @@ export function RenameField({
 }: RenameFieldProps) {
   const platform = usePlatform();
   const container = usePopupContainer();
-  const { stem, extension } = splitName(name, folder);
+  const { stem, extension } = splitName(name, folder || plain);
   const [draft, setDraft] = useState(stem);
   const [problem, setProblem] = useState<string>();
   const [saving, setSaving] = useState(false);
@@ -102,7 +105,7 @@ export function RenameField({
       // 写着原因的框要接着改。人已经去别处打字了的，不拉回来
       if (leaving && document.activeElement === document.body) comeBack();
     };
-    const wrong = nameProblem(typed === "" ? "" : next, platform);
+    const wrong = nameProblem(typed === "" ? "" : next, platform, plain);
     if (wrong) {
       setProblem(wrong);
       if (leaving) comeBack();
