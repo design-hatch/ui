@@ -4,7 +4,7 @@ import { type Account, AccountMenu } from "../account-menu";
 import type { DocumentItem } from "../documents";
 import { createStore } from "../store";
 import { type Kept, KeptContext, useKept } from "../use-kept";
-import { needsShell } from "./in-window";
+import { needsShell } from "./not-here";
 import { useGo } from "./use-go";
 
 /** 现在用的是哪个账号，每个窗口是同一份 */

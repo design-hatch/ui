@@ -6,7 +6,7 @@ import type { Notice } from "../notices";
 import { NotificationCenter } from "../notification-center";
 import { createStore } from "../store";
 import { useNotices } from "../use-notices";
-import { notYet } from "./in-window";
+import { notYet } from "./not-here";
 import { useGo } from "./use-go";
 
 declare module "@tanstack/react-router" {

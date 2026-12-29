@@ -1,27 +1,24 @@
 import { Plus } from "lucide-react";
-import {
-  cloneElement,
-  type ReactElement,
-  type ReactNode,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-} from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import { ConfirmHost } from "@/components/ui/dialog";
 import { tabStopIn } from "@/components/ui/focus-return";
 import { IconButton } from "@/components/ui/icon-button";
-import { toast, Toaster } from "@/components/ui/toast";
+import { Toaster } from "@/components/ui/toast";
 import { NAVIGATION } from "../../samples/navigation";
-import { ME } from "../../samples/people";
 import { useFullScreen, useOuterMenu, useWindowActive } from "../../stage/frame";
 import type { AppPaletteProps } from "../app-palette";
 import { AppWindow, type AppWindowProps } from "../app-window";
 import type { Actions } from "../commands";
 import type { ScreenName } from "../names";
 import { useSystemMenu } from "../use-system-menu";
+import { AccountSwitcher, useAccount } from "./account-switcher";
+import { needsShell, notYet } from "./not-here";
+import { NoticeBell, useUnread } from "./notice-bell";
 import { useBackForward } from "./use-back-forward";
 import { useGo } from "./use-go";
 import { WindowPalette } from "./window-palette";
+
+export { needsShell, notYet };
 
 /** 侧边栏每一项打开哪一屏。没写的还没做 */
 const SCREENS: Readonly<Record<string, ScreenName>> = {
@@ -31,16 +28,8 @@ const SCREENS: Readonly<Record<string, ScreenName>> = {
   plan: "主窗口_带检查器",
   design: "异常_没有权限",
   meetings: "内容_文件管理",
+  books: "异常_空状态",
 };
-
-/** 展示应用里没做的一步 */
-export const notYet = () => toast.text("这里还没做");
-/** 归桌面外壳管的：关窗口、缩放、全屏，浏览器里做不了 */
-export const needsShell = () => toast.text("装进桌面外壳后才能用");
-
-/** 还没接上弹层的按钮，点了提示一句 */
-const notYetOn = (trigger: ReactElement) =>
-  cloneElement(trigger as ReactElement<{ onClick: () => void }>, { onClick: notYet });
 
 const SHELL: Actions = {
   "new-window": needsShell,
@@ -77,6 +66,8 @@ export function InWindow({
   const nav = useBackForward();
   const active = useWindowActive();
   const fullScreen = useFullScreen();
+  const account = useAccount();
+  const unread = useUnread();
   const frame = useFocusAcrossScreens();
   return (
     <AppWindow
@@ -91,9 +82,10 @@ export function InWindow({
       nav={nav}
       active={active}
       fullScreen={fullScreen}
-      account={ME}
-      accountMenu={notYetOn}
-      bell={notYetOn}
+      account={account}
+      accountMenu={(trigger) => <AccountSwitcher trigger={trigger} />}
+      unread={unread}
+      bell={(trigger) => <NoticeBell trigger={trigger} />}
       onSettings={() => go("偏好设置_常规")}
       onClose={needsShell}
       onMinimize={needsShell}
