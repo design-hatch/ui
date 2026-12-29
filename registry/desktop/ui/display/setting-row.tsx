@@ -1,9 +1,11 @@
 "use client";
 
 import { ChevronRight } from "lucide-react";
-import { type ReactNode, useId, useRef } from "react";
-import { ActionTarget, stretched, type Target } from "@/components/ui/action-target";
-import { cx, type IconComponent, lockedText } from "@/components/ui/lib";
+import { type ReactNode, type RefObject, useEffect, useId, useRef } from "react";
+import { stretched, type Target } from "@/components/ui/action-target";
+import { cx, type IconComponent } from "@/components/ui/lib";
+import { NavLink } from "@/components/ui/nav-link";
+import { useLocked } from "@/components/ui/parts/use-locked";
 
 /** 交给右边的控件，直接展开：读屏念这一行的标题和说明，这一行禁用时控件也禁用 */
 export type SettingControl = {
@@ -49,6 +51,19 @@ const CONTROL =
   "[role=switch], [role=checkbox], [role=combobox], input, select, textarea, button, a[href]";
 const TYPING = "input, textarea, select, [contenteditable]";
 
+/** 这次按下鼠标时，控件的选项是不是开着。选项在按下时就收起来了，要赶在它前面看 */
+function useWasOpen(slot: RefObject<HTMLElement | null>) {
+  const open = useRef(false);
+  useEffect(() => {
+    const onPointerDown = () => {
+      open.current = Boolean(slot.current?.querySelector("[aria-expanded=true]"));
+    };
+    window.addEventListener("pointerdown", onPointerDown, true);
+    return () => window.removeEventListener("pointerdown", onPointerDown, true);
+  }, [slot]);
+  return open;
+}
+
 /** 点标题等于点控件：能打字的停进去，别的替人点一下 */
 function press(slot: HTMLElement | null) {
   const control = [...(slot?.querySelectorAll<HTMLElement>(CONTROL) ?? [])].find(
@@ -75,7 +90,11 @@ export function SettingRow({
   onClick,
 }: SettingRowProps) {
   const id = useId();
+  const row = useRef<HTMLDivElement>(null);
   const slot = useRef<HTMLFieldSetElement>(null);
+  const wasOpen = useWasOpen(slot);
+  // 链接放在 <fieldset disabled> 里，浏览器不会禁用它
+  const locked = useLocked(row);
   const why = disabled && reason;
   const note = why || description;
   const names = {
@@ -92,6 +111,7 @@ export function SettingRow({
       ];
   return (
     <div
+      ref={row}
       {...(!opens && { role: "group", ...names })}
       className={cx(
         "relative isolate flex min-h-14 items-center gap-4 px-4 py-3",
@@ -104,13 +124,30 @@ export function SettingRow({
       {Icon && <Icon size={20} className={cx("shrink-0", secondary)} />}
       <div className="flex min-w-0 flex-1 flex-col items-start">
         {opens ? (
-          <RowName disabled={disabled} href={href} onClick={onClick}>
+          <RowName
+            disabled={disabled || locked}
+            href={href}
+            onClick={onClick}
+            // 名称只有标题，现在的值和说明另外念
+            describedBy={
+              [value !== undefined && `${id}value`, names["aria-describedby"]]
+                .filter(Boolean)
+                .join(" ") || undefined
+            }
+          >
             {title}
           </RowName>
         ) : (
           <span
             id={names["aria-labelledby"]}
-            onClick={children === undefined ? undefined : () => press(slot.current)}
+            onClick={
+              children === undefined
+                ? undefined
+                : () => {
+                    // 按下时选项正开着：这一下是来收起它的，不再替人点一次
+                    if (!wasOpen.current) press(slot.current);
+                  }
+            }
             className={cx(
               "text-ui-sm font-medium wrap-anywhere",
               children !== undefined && "cursor-default select-none",
@@ -136,6 +173,7 @@ export function SettingRow({
       )}
       {value !== undefined && (
         <div
+          id={`${id}value`}
           className={cx(
             "max-w-1/2 shrink-0 text-right font-ui-number text-ui-sm wrap-anywhere",
             secondary,
@@ -149,33 +187,37 @@ export function SettingRow({
   );
 }
 
-const rowName =
-  "text-left text-ui-sm font-medium wrap-anywhere text-ui-text-primary disabled:text-ui-text-disabled";
-
 /** 整行能点时的标题：点按范围铺满整行 */
 function RowName({
   disabled,
+  href,
+  onClick,
+  describedBy,
   children,
-  ...target
-}: Target & { disabled: boolean; children: string }) {
-  if (disabled)
+}: Target & { disabled: boolean; describedBy: string | undefined; children: string }) {
+  const look = {
+    "aria-describedby": describedBy,
+    className: cx(
+      "cursor-default text-left text-ui-sm font-medium wrap-anywhere",
+      disabled
+        ? "text-ui-text-disabled"
+        : cx(
+            "text-ui-text-primary",
+            stretched,
+            "after:inset-x-1 after:rounded-ui-md focus-visible:after:-outline-offset-2",
+          ),
+    ),
+  };
+  if (href !== undefined && !disabled)
     return (
-      <button type="button" disabled className={rowName}>
+      <NavLink {...look} href={href} onClick={onClick}>
         {children}
-      </button>
+      </NavLink>
     );
   return (
-    <ActionTarget
-      {...target}
-      className={cx(
-        rowName,
-        stretched,
-        "cursor-default after:inset-x-1 after:rounded-ui-md focus-visible:after:-outline-offset-2",
-        lockedText,
-      )}
-    >
+    <button {...look} type="button" disabled={disabled} onClick={onClick}>
       {children}
-    </ActionTarget>
+    </button>
   );
 }
 
