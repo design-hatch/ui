@@ -34,7 +34,8 @@ export function Tooltip({
 }: TooltipProps) {
   return (
     <BaseTooltip.Root disabled={disabled}>
-      <BaseTooltip.Trigger delay={300} render={children} />
+      {/* data-popup-open 是菜单展开着的意思，按钮会变成按下的样子。提示出来不算，让给里面的菜单写 */}
+      <BaseTooltip.Trigger delay={300} data-popup-open={undefined} render={children} />
       <BaseTooltip.Portal>
         <BaseTooltip.Positioner
           side={placement}
