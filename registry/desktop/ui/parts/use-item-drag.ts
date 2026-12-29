@@ -123,12 +123,15 @@ export function useItemDrag(options: ItemDragOptions) {
     const folder = folderOf(event);
     if (folder !== hover.current?.folder) {
       clearTimeout(linger.current);
-      const moving = dragged?.left() ?? [];
-      const allowed = (into: string) =>
-        kind === "files" || (!moving.includes(into) && (options.canMove?.(moving, into) ?? true));
-      hover.current = folder === undefined ? null : { folder, allowed: allowed(folder) };
-      if (folder !== undefined)
-        linger.current = setTimeout(() => latest.current.onLinger?.(folder), LINGER);
+      hover.current = null;
+      if (folder !== undefined) {
+        const moving = dragged?.left() ?? [];
+        const own = moving.includes(folder);
+        const allowed = !own && (kind === "files" || (options.canMove?.(moving, folder) ?? true));
+        hover.current = { folder, allowed };
+        // 停在拖着的文件夹自己上面，不展开它
+        if (!own) linger.current = setTimeout(() => latest.current.onLinger?.(folder), LINGER);
+      }
     }
     return hover.current?.allowed ? hover.current.folder : null;
   };
