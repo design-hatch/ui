@@ -1,0 +1,420 @@
+import { Download, Ellipsis, ListFilter, Plus, Share2, Star, StarOff, Trash2 } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { Button } from "@/components/ui/button";
+import { Card, CardGrid } from "@/components/ui/card";
+import { ContextMenu } from "@/components/ui/context-menu";
+import { DropCover } from "@/components/ui/drop-zone";
+import { DropdownMenu, MenuCheck, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
+import { EmptyState } from "@/components/ui/empty-state";
+import { tabStopIn } from "@/components/ui/focus-return";
+import { IconButton } from "@/components/ui/icon-button";
+import { cx } from "@/components/ui/lib";
+import { ScrollArea } from "@/components/ui/scroll-bar";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { toast } from "@/components/ui/toast";
+import { SelectionToolbar, Toolbar } from "@/components/ui/toolbar";
+import { attempt } from "./attempt";
+import { type Actions, CommandItems, useCommands } from "./commands";
+import { confirmRemove } from "./confirm-remove";
+import { ContentColumn } from "./content-column";
+import { toggled } from "./documents";
+import { PhotoViewer } from "./photo-viewer";
+import { highlights, monthLabel, type Photo, PHOTO_VIEWS, photoYears, takenText } from "./photos";
+import { ShareItems, ShareSub } from "./share-items";
+import { useHere } from "./use-here";
+import { type PhotoChanges, useMediaLibrary } from "./use-media-library";
+import { useWheelZoom } from "./use-wheel-zoom";
+
+export type MediaLibraryProps = PhotoChanges & {
+  photos: readonly Photo[];
+  /** 打开时选中哪几张，写它们的 id */
+  selected?: readonly string[];
+  query?: string;
+  onClearQuery?: () => void;
+  now: string;
+  /** 还没做的几样：分享、导出、显示简介 */
+  onMore: () => void;
+};
+
+const TITLE = "已收藏";
+
+/** 媒体库：照片按月分组，月份吸在顶上。双击看大图，⌘ 加滚轮改大小 */
+export function MediaLibrary({
+  photos,
+  selected,
+  query = "",
+  onClearQuery,
+  now,
+  onRename,
+  onUnstar,
+  onRemove,
+  onImport,
+  onMore,
+}: MediaLibraryProps) {
+  const library = useMediaLibrary({ photos, selected, query, onRename, onUnstar });
+  const { view, setView, groups, shown, chosen, months, setMonths, setSelected } = library;
+  const box = useRef<HTMLDivElement>(null);
+  const here = useHere();
+  const [viewing, setViewing] = useState<string | null>(null);
+  const open = viewing === null ? undefined : shown.find(({ id }) => id === viewing);
+
+  /** 正在看的那一张也是选中的那一张，回到宫格时停在它上面 */
+  const show = (id: string) => {
+    setViewing(id);
+    setSelected(new Set([id]));
+  };
+  /** 等宫格露出来，焦点才停得上去，也就滚到了选中的那一张 */
+  const backToGrid = () => requestAnimationFrame(() => tabStopIn(box.current)?.focus());
+  const close = () => {
+    setViewing(null);
+    backToGrid();
+  };
+  /** 看着的这一张要没了，接着看旁边的 */
+  const leave = (list: readonly Photo[]) => {
+    if (!open || !list.includes(open)) return;
+    const at = shown.indexOf(open);
+    const next = shown[at + 1] ?? shown[at - 1];
+    if (next) show(next.id);
+    else close();
+  };
+
+  const canResize = view !== "year" && !open;
+  useWheelZoom(box, (by) => canResize && library.resize(by));
+
+  const remove = (list: readonly Photo[]) =>
+    void confirmRemove({
+      names: list.map(({ name }) => name),
+      unit: "张照片",
+      run: async () => {
+        const reason = await onRemove(list);
+        if (!reason) leave(list);
+        return reason;
+      },
+      here,
+      box,
+    });
+  const unstar = (list: readonly Photo[]) => {
+    leave(list);
+    library.unstar(list);
+  };
+
+  const actionsOf = (list: readonly Photo[]): Actions => {
+    const [first] = list;
+    if (!first) return {};
+    return {
+      open: { run: () => show(first.id), disabled: list.length > 1 || !!open },
+      rename: { run: () => library.setRenaming(first.id), disabled: list.length > 1 || !!open },
+      info: onMore,
+      delete: () => remove(list),
+    };
+  };
+  useCommands({
+    ...actionsOf(chosen),
+    ...(!open && view !== "year" && { "select-all": library.selectAll }),
+    "zoom-in": { run: () => library.resize(1), disabled: !canResize || !library.canGrow },
+    "zoom-out": { run: () => library.resize(-1), disabled: !canResize || !library.canShrink },
+  });
+
+  const menu = (list: readonly Photo[]) => (
+    <CommandItems
+      icons
+      actions={actionsOf(list)}
+      groups={[
+        ["open"],
+        [
+          "rename",
+          <ShareSub key="share" onShare={onMore} />,
+          "info",
+          <MenuItem key="unstar" icon={StarOff} onSelect={() => unstar(list)}>
+            取消收藏
+          </MenuItem>,
+        ],
+        ["delete"],
+      ]}
+    />
+  );
+
+  const picker = useRef<HTMLInputElement>(null);
+  const [importing, setImporting] = useState(false);
+  const take = async (files: readonly File[]) => {
+    if (files.length === 0 || importing) return;
+    setImporting(true);
+    const reason = await attempt(() => onImport(files));
+    setImporting(false);
+    if (reason) toast.error(`没有导入：${reason}`);
+    else toast.success(`已导入 ${files.length} 张照片`);
+  };
+  const pick = () => picker.current?.click();
+
+  const share = {
+    key: "share",
+    icon: Share2,
+    label: "分享",
+    disabled: chosen.length === 0,
+    menu: <ShareItems onShare={onMore} />,
+  };
+  const toolbar = open ? (
+    <Toolbar
+      title={
+        <>
+          <Breadcrumb
+            items={[{ label: TITLE, icon: Star, onSelect: close }, { label: open.name }]}
+          />
+          <h1 className="sr-only">{open.name}</h1>
+        </>
+      }
+      tools={[
+        share,
+        { key: "unstar", icon: StarOff, label: "取消收藏", onSelect: () => unstar([open]) },
+      ]}
+    />
+  ) : chosen.length > 1 ? (
+    <SelectionToolbar
+      title={query ? "搜索结果" : TITLE}
+      count={chosen.length}
+      onClear={() => setSelected(new Set())}
+      tools={[
+        share,
+        { key: "unstar", icon: StarOff, label: "取消收藏", onSelect: () => unstar(chosen) },
+        { key: "export", icon: Download, label: "导出", onSelect: onMore },
+      ]}
+      action={
+        <Button variant="danger" size="lg" icon={Trash2} onClick={() => remove(chosen)}>
+          删除
+        </Button>
+      }
+    />
+  ) : (
+    <Toolbar
+      title={query ? "搜索结果" : TITLE}
+      count={library.count}
+      views={
+        <SegmentedControl
+          on="page"
+          label="怎么分组"
+          options={PHOTO_VIEWS}
+          value={view}
+          onValueChange={setView}
+        />
+      }
+      tools={[
+        {
+          key: "filter",
+          icon: ListFilter,
+          label: "筛选",
+          selected: months.length > 0 || undefined,
+          menu: (
+            <>
+              {library.everyMonth.map((month) => (
+                <MenuCheck
+                  key={month}
+                  keepOpen
+                  checked={months.includes(month)}
+                  onCheckedChange={() => setMonths(toggled(months, month))}
+                >
+                  {monthLabel(month, now)}
+                </MenuCheck>
+              ))}
+              <MenuDivider />
+              <MenuItem disabled={months.length === 0} onSelect={() => setMonths([])}>
+                清空筛选
+              </MenuItem>
+            </>
+          ),
+        },
+        share,
+      ]}
+      action={
+        <Button size="lg" icon={Plus} loading={importing} onClick={pick}>
+          导入
+        </Button>
+      }
+    />
+  );
+
+  const cards = useMemo(
+    () =>
+      groups.map(({ month, photos: all, shown: list }) => ({
+        title: monthLabel(month, now),
+        detail: `${all.length} 张`,
+        items: list.map(({ id, name, taken, src }) => ({
+          key: id,
+          title: name,
+          description: takenText(taken, now),
+          cover: src,
+        })),
+      })),
+    [groups, now],
+  );
+  const empty =
+    query || months.length > 0 ? (
+      <EmptyState
+        type="no-result"
+        announce
+        action={
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setMonths([]);
+              onClearQuery?.();
+            }}
+          >
+            清空条件
+          </Button>
+        }
+      />
+    ) : (
+      <EmptyState
+        icon={Star}
+        title="还没有收藏的照片"
+        description="导入照片，或者把别处的照片收藏进来"
+        action={
+          <Button icon={Plus} loading={importing} onClick={pick}>
+            导入
+          </Button>
+        }
+      />
+    );
+
+  return (
+    <ContentColumn plain toolbar={toolbar}>
+      <input
+        ref={picker}
+        type="file"
+        hidden
+        multiple
+        accept="image/*"
+        onChange={({ currentTarget: input }) => {
+          const files = [...(input.files ?? [])];
+          // 清空才能再选同一张
+          input.value = "";
+          void take(files);
+        }}
+      />
+      <div ref={box} className="relative flex min-h-0 flex-1 flex-col">
+        {view === "year" && library.count > 0 ? (
+          <PhotoYears
+            groups={groups}
+            onOpen={(month) => {
+              setView("month");
+              const [first] = highlights(
+                groups.find((group) => group.month === month)?.photos ?? [],
+              );
+              if (first) setSelected(new Set([first.id]));
+              backToGrid();
+            }}
+          />
+        ) : (
+          <ContextMenu
+            menu={() =>
+              chosen.length ? (
+                menu(chosen)
+              ) : (
+                <>
+                  <MenuItem icon={Plus} onSelect={pick}>
+                    导入
+                  </MenuItem>
+                  <MenuDivider />
+                  <CommandItems icons groups={[["select-all"], ["zoom-in", "zoom-out"]]} />
+                </>
+              )
+            }
+          >
+            <CardGrid
+              label="照片"
+              // 看大图时留在原处，回来还停在那里
+              inert={!!open}
+              className={cx("min-h-0 flex-1", open && "invisible")}
+              groups={cards}
+              coverHeight={library.size.cover}
+              minWidth={library.size.min}
+              selected={library.selected}
+              onSelectedChange={setSelected}
+              hidden={library.isHidden}
+              plainNames
+              onOpen={show}
+              onPreview={show}
+              onDelete={() => remove(chosen)}
+              onRename={library.rename}
+              renaming={library.renaming}
+              onRenamingChange={library.setRenaming}
+              actions={(id) => {
+                const photo = shown.find((one) => one.id === id);
+                return (
+                  photo && (
+                    <DropdownMenu
+                      align="end"
+                      trigger={
+                        <IconButton
+                          icon={Ellipsis}
+                          size="sm"
+                          variant="elevated"
+                          label={`“${photo.name}”的更多操作`}
+                        />
+                      }
+                    >
+                      {menu(library.selected.has(id) ? chosen : [photo])}
+                    </DropdownMenu>
+                  )
+                );
+              }}
+              empty={empty}
+            />
+          </ContextMenu>
+        )}
+        {open && (
+          <PhotoViewer
+            photos={shown.map((photo) => ({ ...photo, detail: takenText(photo.taken, now) }))}
+            current={open.id}
+            onCurrentChange={show}
+            onClose={close}
+          />
+        )}
+        <DropCover
+          folder={TITLE}
+          accept="image/*"
+          onSelect={(files) => void take(files)}
+          onReject={(_, { title, reason }) => toast.error(`${title}，${reason}`)}
+        />
+      </div>
+    </ContentColumn>
+  );
+}
+
+/** 按年看：一个月一张，点了去看那个月 */
+function PhotoYears({
+  groups,
+  onOpen,
+}: {
+  groups: ReturnType<typeof useMediaLibrary>["groups"];
+  onOpen: (month: string) => void;
+}) {
+  return (
+    // 和宫格一样往外多占一点，焦点和影子才不会被切掉
+    <ScrollArea focusable={false} className="-mt-1 -mr-3 -ml-1 min-h-0 flex-1">
+      <div className="flex flex-col gap-4 pt-1 pr-3 pb-3 pl-1">
+        {photoYears(groups).map(({ year, months, count }) => (
+          <section key={year} aria-label={`${year}年`} className="flex flex-col gap-2">
+            <h2 className="flex items-center gap-2 px-2 text-ui-md font-semibold text-ui-text-primary">
+              {year}年
+              <span className="text-ui-xs font-normal text-ui-text-secondary">{count} 张</span>
+            </h2>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3">
+              {months.map(({ month, photos }) => (
+                <Card
+                  key={month}
+                  title={monthLabel(month, year)}
+                  description={`${photos.length} 张`}
+                  cover={photos[0]?.src ?? null}
+                  coverHeight={160}
+                  onClick={() => onOpen(month)}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </ScrollArea>
+  );
+}

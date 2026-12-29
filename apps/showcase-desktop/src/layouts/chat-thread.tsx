@@ -1,0 +1,335 @@
+import { Copy, Ellipsis, Forward, Reply, RotateCw, Trash2 } from "lucide-react";
+import {
+  type ReactElement,
+  type RefObject,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { ChatNotice } from "@/components/ui/chat-notice";
+import { ContextMenu } from "@/components/ui/context-menu";
+import { DropdownMenu, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
+import { EmptyState } from "@/components/ui/empty-state";
+import { IconButton } from "@/components/ui/icon-button";
+import { cx } from "@/components/ui/lib";
+import { MessageBubble } from "@/components/ui/message-bubble";
+import { ScrollArea } from "@/components/ui/scroll-bar";
+import { type ChatMessage, chatBlocks, messageText, sentText } from "./chat";
+import { fileSize } from "./file-size";
+import { fullText } from "./when-text";
+
+/** 一次画多少条，翻到顶再接着往上画 */
+const PAGE = 100;
+/** 离最下面这么近，就当还在看最新的 */
+const NEAR = 24;
+
+export type MessageActions = {
+  onReply: (message: ChatMessage) => void;
+  onCopy: (message: ChatMessage) => void;
+  onForward: (message: ChatMessage) => void;
+  onRetry: (message: ChatMessage) => void;
+  /** 自己发出去的是撤回，没发出去的和别人的是删除 */
+  onRemove: (message: ChatMessage) => void;
+  /** 点文件、点图片 */
+  onOpen: (message: ChatMessage) => void;
+};
+
+export type ThreadHandle = {
+  /** 滚到这一条，让它亮一下 */
+  jumpTo: (id: string) => void;
+};
+
+/**
+ * 聊天记录：最新的一条贴着底。正在看最新的，来了新消息跟着滚；往上翻着旧的，就不动，
+ * 只说有几条新的。换会话时换 key
+ */
+export function ChatThread({
+  messages,
+  now,
+  typing,
+  handle,
+  ...actions
+}: MessageActions & {
+  messages: readonly ChatMessage[];
+  now: string;
+  /** 谁正在写 */
+  typing?: string;
+  handle: RefObject<ThreadHandle | null>;
+}) {
+  const viewport = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  /** 正在看最新的 */
+  const following = useRef(true);
+  const [count, setCount] = useState(PAGE);
+  /** 往上翻的时候看到哪一条为止，它后面的都是新的 */
+  const [seen, setSeen] = useState<string>();
+  const [marked, setMarked] = useState<string>();
+
+  const toBottom = () => {
+    const { current: box } = viewport;
+    if (box) box.scrollTop = box.scrollHeight;
+  };
+
+  // 内容变高、窗口变矮、输入栏长高，都还贴着底
+  useLayoutEffect(() => {
+    toBottom();
+    const observer = new ResizeObserver(() => {
+      if (following.current) toBottom();
+    });
+    for (const element of [viewport.current, content.current])
+      if (element) observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  const last = messages.at(-1);
+  const known = useRef(last?.id);
+  useLayoutEffect(() => {
+    if (known.current === last?.id) return;
+    known.current = last?.id;
+    // 自己刚发的，翻到哪里都回来看
+    if (last?.mine && last.state === "sending") following.current = true;
+    if (!following.current) return;
+    setSeen(undefined);
+    toBottom();
+  }, [last]);
+
+  const onScroll = () => {
+    const { current: box } = viewport;
+    if (!box) return;
+    const near = box.scrollHeight - box.scrollTop - box.clientHeight <= NEAR;
+    if (near) setSeen(undefined);
+    else if (following.current) setSeen(last?.id);
+    following.current = near;
+    if (box.scrollTop < 200 && count < messages.length) showMore(count + PAGE);
+  };
+
+  /** 上面多画一些，正在看的那一条不动 */
+  const fromBottom = useRef<number>(undefined);
+  const showMore = (next: number) => {
+    const { current: box } = viewport;
+    if (box) fromBottom.current = box.scrollHeight - box.scrollTop;
+    setCount(next);
+  };
+  useLayoutEffect(() => {
+    const { current: box } = viewport;
+    if (box && fromBottom.current !== undefined)
+      box.scrollTop = box.scrollHeight - fromBottom.current;
+    fromBottom.current = undefined;
+  }, [count]);
+
+  useImperativeHandle(handle, () => ({
+    jumpTo(id) {
+      const index = messages.findIndex((one) => one.id === id);
+      if (index < 0) return;
+      following.current = false;
+      setSeen(last?.id);
+      setCount(Math.max(count, messages.length - index + 20));
+      setMarked(id);
+    },
+  }));
+  useEffect(() => {
+    if (!marked) return;
+    content.current
+      ?.querySelector(`[data-message="${CSS.escape(marked)}"]`)
+      ?.scrollIntoView({ block: "center" });
+    const timer = setTimeout(() => setMarked(undefined), 1600);
+    return () => clearTimeout(timer);
+  }, [marked]);
+
+  const fresh = seen ? messages.length - 1 - messages.findIndex(({ id }) => id === seen) : 0;
+  const names = new Map(messages.map((message) => [message.id, message]));
+
+  const bubble = (message: ChatMessage, index: number, run: readonly ChatMessage[]) => {
+    const { id, who, mine, at, text, file, image, replyTo, state, reason } = message;
+    const quoted = replyTo ? names.get(replyTo) : undefined;
+    const open = () => actions.onOpen(message);
+    const what = image
+      ? { image, onOpen: open }
+      : file
+        ? { file: { name: file.name, size: fileSize(file.bytes) }, onOpen: open }
+        : {
+            children: text,
+            quote: replyTo
+              ? {
+                  name: quoted?.who ?? "",
+                  text: quoted ? messageText(quoted) : "原来的消息已经删除",
+                  onOpen: quoted && (() => handle.current?.jumpTo(quoted.id)),
+                }
+              : undefined,
+          };
+    const buttons = (
+      <>
+        {!state && (
+          <IconButton
+            icon={Reply}
+            label="回复"
+            size="sm"
+            onClick={() => actions.onReply(message)}
+          />
+        )}
+        {text && (
+          <IconButton icon={Copy} label="复制" size="sm" onClick={() => actions.onCopy(message)} />
+        )}
+        <DropdownMenu
+          width="sm"
+          align={mine ? "end" : "start"}
+          trigger={<IconButton icon={Ellipsis} label="更多" size="sm" />}
+        >
+          <MessageMenu message={message} {...actions} />
+        </DropdownMenu>
+      </>
+    );
+    // 连着发的几条下面写的一样时，只写在最后一条下面
+    const status = sameStatus(message, run[index + 1]) ? undefined : sentText(message);
+    return (
+      <div
+        key={id}
+        data-message={id}
+        className={cx(
+          "rounded-ui-lg transition-colors duration-ui-normal",
+          marked === id && "bg-ui-brand-muted forced-colors:outline",
+          index > 0 && (mine && !sameStatus(run[index - 1], message) ? "mt-4" : "mt-1"),
+        )}
+      >
+        {mine ? (
+          <MessageBubble
+            from="self"
+            state={state ?? "sent"}
+            status={state === "failed" && reason ? `发送失败：${reason}，点图标重试` : status}
+            onRetry={() => actions.onRetry(message)}
+            actions={buttons}
+            {...what}
+          />
+        ) : (
+          <MessageBubble
+            from="other"
+            name={who}
+            time={at.slice(11, 16)}
+            following={index > 0}
+            actions={buttons}
+            {...what}
+          />
+        )}
+      </div>
+    );
+  };
+
+  return (
+    // 量这一块多高，消息少的时候也贴着底
+    <div className="@container-[size] relative flex min-h-0 flex-1 flex-col">
+      <ScrollArea
+        label="聊天记录"
+        viewportRef={viewport}
+        onScroll={onScroll}
+        className="min-h-0 flex-1"
+      >
+        <Menu messages={names} {...actions}>
+          <div
+            ref={content}
+            role="log"
+            aria-label="消息"
+            className="flex min-h-[100cqh] flex-col justify-end gap-4 px-3 pt-2 pb-3"
+          >
+            {messages.length === 0 && (
+              <EmptyState
+                title="还没有消息"
+                description="在下面写点什么，发出去就开始了。"
+                className="flex-1"
+              />
+            )}
+            {chatBlocks(messages.slice(-count)).map((block) =>
+              block.type === "time" ? (
+                <ChatNotice key={block.key} text={fullText(block.at, now)} />
+              ) : block.type === "system" ? (
+                <ChatNotice key={block.key} type="system" text={block.text} />
+              ) : (
+                <div key={block.key} className="flex flex-col">
+                  {block.messages.map((message, index) => bubble(message, index, block.messages))}
+                </div>
+              ),
+            )}
+            {typing && <MessageBubble from="other" name={typing} typing />}
+          </div>
+        </Menu>
+      </ScrollArea>
+      {fresh > 0 && (
+        <ChatNotice
+          type="new"
+          text={`${fresh} 条新消息`}
+          onClick={() => {
+            following.current = true;
+            setSeen(undefined);
+            toBottom();
+          }}
+          className="absolute inset-x-3 bottom-0"
+        />
+      )}
+    </div>
+  );
+}
+
+const sameStatus = (one?: ChatMessage, next?: ChatMessage) =>
+  !!one && !!next && !one.state && sentText(one) === sentText(next);
+
+/** 在一条消息上点右键，和它旁边的“更多”一样 */
+function Menu({
+  messages,
+  children,
+  ...actions
+}: MessageActions & { messages: ReadonlyMap<string, ChatMessage>; children: ReactElement }) {
+  const message = useRef<ChatMessage>(undefined);
+  return (
+    <div
+      onContextMenuCapture={(event) => {
+        const row = (event.target as Element).closest("[data-message]");
+        message.current = messages.get(row?.getAttribute("data-message") ?? "");
+        if (message.current) return;
+        // 空白处没有能做的，也不弹浏览器自己的
+        event.preventDefault();
+        event.stopPropagation();
+      }}
+    >
+      <ContextMenu
+        width="sm"
+        menu={() => message.current && <MessageMenu message={message.current} {...actions} />}
+      >
+        {children}
+      </ContextMenu>
+    </div>
+  );
+}
+
+function MessageMenu({
+  message,
+  onReply,
+  onCopy,
+  onForward,
+  onRetry,
+  onRemove,
+}: MessageActions & { message: ChatMessage }) {
+  const { state, text, mine } = message;
+  return (
+    <>
+      {state === "failed" && (
+        <MenuItem icon={RotateCw} onSelect={() => onRetry(message)}>
+          重新发送
+        </MenuItem>
+      )}
+      <MenuItem icon={Reply} disabled={!!state} onSelect={() => onReply(message)}>
+        回复
+      </MenuItem>
+      <MenuItem icon={Copy} disabled={!text} onSelect={() => onCopy(message)}>
+        复制
+      </MenuItem>
+      <MenuItem icon={Forward} disabled={!!state} onSelect={() => onForward(message)}>
+        转发
+      </MenuItem>
+      <MenuDivider />
+      <MenuItem icon={Trash2} danger onSelect={() => onRemove(message)}>
+        {mine && !state ? "撤回" : "删除"}
+      </MenuItem>
+    </>
+  );
+}

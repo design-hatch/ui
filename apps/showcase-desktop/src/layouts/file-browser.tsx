@@ -1,0 +1,415 @@
+import {
+  ArrowUpDown,
+  CloudCheck,
+  Copy,
+  Download,
+  FolderPlus,
+  House,
+  LayoutGrid,
+  List,
+  ListFilter,
+  PanelRight,
+  Plus,
+  Star,
+  StarOff,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import { useRef } from "react";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { Button } from "@/components/ui/button";
+import { ContextMenu } from "@/components/ui/context-menu";
+import { DropCover, type DropCoverProps } from "@/components/ui/drop-zone";
+import {
+  DropdownMenu,
+  MenuCheck,
+  MenuDivider,
+  MenuGroup,
+  MenuItem,
+} from "@/components/ui/dropdown-menu";
+import { EmptyState } from "@/components/ui/empty-state";
+import { tabStopIn } from "@/components/ui/focus-return";
+import { cx } from "@/components/ui/lib";
+import { StatusBar, StatusBarItem } from "@/components/ui/status-bar";
+import { toast } from "@/components/ui/toast";
+import { SelectionToolbar, Toolbar, type ToolbarTool } from "@/components/ui/toolbar";
+import { TransferPanel, type TransferPanelProps } from "@/components/ui/transfer-panel";
+import { CommandItems, useCommands } from "./commands";
+import { ContentColumn } from "./content-column";
+import { toggled } from "./documents";
+import {
+  entryDetail,
+  FILE_KINDS,
+  type FileFilter,
+  type FileItem,
+  hasFileFilter,
+  kindOf,
+  NO_FILE_FILTER,
+} from "./files";
+import { FileSortMenu, FolderView } from "./folder-view";
+import { PhotoViewer } from "./photo-viewer";
+import { type FileActionProps, useFileActions } from "./use-file-actions";
+import { useWindowParts } from "./window-parts";
+
+/** 上传：真正的传输由外面做，做到哪一步就传哪一个状态。每一项的 key 就是文件的 id */
+export type FileUploads = Pick<
+  TransferPanelProps,
+  "transfers" | "open" | "onOpenChange" | "onPause" | "onResume" | "onRetry"
+> &
+  Pick<DropCoverProps, "drag"> & {
+    onUpload: (files: readonly File[], folder: string | undefined) => void;
+    onCancel: (ids: readonly string[]) => void;
+  };
+
+export type FileBrowserProps = Omit<FileActionProps, "onCancelUpload" | "onInfo"> & {
+  /** 只看一个文件夹时写它的名称。不写时标题是面包屑，能走到别的文件夹 */
+  title?: string;
+  /** 右边有检查器：工具栏里多一个开关，“显示简介”就是打开它 */
+  inspector?: boolean;
+  /** 能不能上传。不传就不接拖进来的文件 */
+  uploads?: FileUploads;
+};
+
+/** 文件夹里的内容：宫格或列表，能新建、改名、移动、上传。选中 2 项起标题行换成批量操作 */
+export function FileBrowser({ title, inspector = false, uploads, ...props }: FileBrowserProps) {
+  const { files, onMore } = props;
+  const { rows, chosen, setSelected, filter, setFilter, sort, setSort, viewing } = files;
+  const box = useRef<HTMLDivElement>(null);
+  const picker = useRef<HTMLInputElement>(null);
+  const pane = useWindowParts().inspector;
+  const { open, remove, star, actionsOf, menu } = useFileActions(
+    {
+      ...props,
+      onCancelUpload: uploads?.onCancel,
+      onInfo: inspector ? () => pane.shown || pane.toggle() : undefined,
+    },
+    "list",
+    box,
+  );
+  useCommands({
+    ...actionsOf(chosen),
+    "new-folder": () => files.createFolder(),
+    paste: { run: files.paste, disabled: !files.canPaste },
+    ...(!viewing && { "select-all": files.selectAll }),
+  });
+
+  const name = title ?? files.path.at(-1)?.name ?? "全部文件";
+  const heading = files.query ? "搜索结果" : name;
+  const filtering = hasFileFilter(filter);
+  const upload = (list: readonly File[], folder: string | undefined) => {
+    if (list.length) uploads?.onUpload(list, folder);
+  };
+  const pick = uploads && (() => picker.current?.click());
+
+  /** 正在看的那一张也是选中的那一张，回到宫格时停在它上面 */
+  const show = (id: string) => {
+    files.setViewing(id);
+    setSelected(new Set([id]));
+  };
+  const closeViewer = () => {
+    files.setViewing(null);
+    // 等宫格重新露出来，焦点才停得上去
+    requestAnimationFrame(() => tabStopIn(box.current)?.focus());
+  };
+
+  const crumbs = [
+    ...(title
+      ? [{ label: title, onSelect: closeViewer }]
+      : [
+          { label: "全部文件", icon: House, onSelect: () => files.openFolder(undefined) },
+          ...files.path.map(({ id, name: label }) => ({
+            label,
+            onSelect: () => (viewing && id === files.folder ? closeViewer() : files.openFolder(id)),
+          })),
+        ]),
+    ...(viewing ? [{ label: viewing.name }] : []),
+  ];
+  const place = (
+    <>
+      <Breadcrumb items={crumbs} />
+      <h1 className="sr-only">{viewing?.name ?? name}</h1>
+    </>
+  );
+
+  const views = {
+    sort: {
+      key: "sort",
+      icon: ArrowUpDown,
+      label: "排序",
+      menu: <FileSortMenu sort={sort} onSortChange={setSort} />,
+    },
+    list: {
+      key: "list",
+      icon: List,
+      label: "列表",
+      selected: files.view === "list",
+      onSelect: () => files.setView("list"),
+    },
+    grid: {
+      key: "grid",
+      icon: LayoutGrid,
+      label: "宫格",
+      selected: files.view === "grid",
+      onSelect: () => files.setView("grid"),
+    },
+  } satisfies Record<string, ToolbarTool>;
+  const inspect: ToolbarTool[] = inspector
+    ? [
+        {
+          key: "inspector",
+          icon: PanelRight,
+          label: "检查器",
+          shortcut: "mod+alt+i",
+          selected: pane.shown,
+          pinned: true,
+          onSelect: pane.toggle,
+        },
+      ]
+    : [];
+  const allStarred = chosen.every((item) => item.starred);
+
+  const toolbar =
+    chosen.length > 1 && !viewing ? (
+      <SelectionToolbar
+        title={heading}
+        count={chosen.length}
+        onClear={() => setSelected(new Set())}
+        tools={[
+          {
+            key: "duplicate",
+            icon: Copy,
+            label: "创建副本",
+            shortcut: "mod+d",
+            onSelect: () => files.duplicate(chosen),
+          },
+          {
+            key: "star",
+            icon: allStarred ? StarOff : Star,
+            label: allStarred ? "取消收藏" : "收藏",
+            onSelect: () => star(chosen, !allStarred),
+          },
+          { key: "export", icon: Download, label: "导出", onSelect: onMore },
+          ...inspect,
+        ]}
+        action={
+          <Button variant="danger" size="lg" icon={Trash2} onClick={() => remove(chosen)}>
+            删除
+          </Button>
+        }
+      />
+    ) : (
+      <Toolbar
+        title={files.query ? heading : title && !viewing ? title : place}
+        count={files.query || (title && !viewing) ? rows.length : undefined}
+        tools={[
+          ...(title
+            ? [
+                {
+                  key: "filter",
+                  icon: ListFilter,
+                  label: "筛选",
+                  selected: filtering || undefined,
+                  menu: <FileFilterMenu files={files.all} filter={filter} onChange={setFilter} />,
+                },
+              ]
+            : []),
+          views.sort,
+          views.list,
+          views.grid,
+          ...inspect,
+        ]}
+        action={
+          <DropdownMenu
+            align="end"
+            trigger={
+              <Button size="lg" icon={Plus}>
+                新建
+              </Button>
+            }
+          >
+            <CommandItems icons groups={[["new-folder", "new"]]} />
+            {pick && (
+              <>
+                <MenuDivider />
+                <MenuItem icon={Upload} onSelect={pick}>
+                  上传文件
+                </MenuItem>
+              </>
+            )}
+          </DropdownMenu>
+        }
+      />
+    );
+
+  const pictures = rows.flatMap((item) =>
+    item.folder || item.src === undefined || item.upload
+      ? []
+      : [{ id: item.id, name: item.name, src: item.src, detail: entryDetail(item) }],
+  );
+
+  return (
+    <ContentColumn
+      toolbar={toolbar}
+      status={
+        <StatusBar
+          end={
+            <StatusBarItem icon={CloudCheck} live>
+              已同步
+            </StatusBarItem>
+          }
+        >
+          <StatusBarItem>{rows.length} 项</StatusBarItem>
+          {chosen.length > 0 && <StatusBarItem>已选 {chosen.length} 项</StatusBarItem>}
+        </StatusBar>
+      }
+    >
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <ContextMenu
+          menu={() =>
+            chosen.length ? (
+              menu(chosen)
+            ) : (
+              <CommandItems
+                icons
+                groups={[
+                  ["new-folder", "new"],
+                  ["paste", "select-all"],
+                ]}
+              />
+            )
+          }
+        >
+          <div
+            ref={box}
+            // 看大图时留在原处，回来还停在那里
+            inert={!!viewing}
+            className={cx("flex min-h-0 flex-1 flex-col", viewing && "invisible")}
+          >
+            <FolderView
+              files={files}
+              label={name}
+              places={!title}
+              onOpen={open}
+              onPreview={open}
+              onRemove={remove}
+              onDropFiles={uploads && upload}
+              menu={menu}
+              empty={
+                files.query || filtering ? (
+                  <EmptyState
+                    type="no-result"
+                    announce
+                    action={
+                      <Button variant="secondary" onClick={files.clearConditions}>
+                        清空条件
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <EmptyState
+                    title="文件夹是空的"
+                    description={uploads ? "把文件拖进来，或者新建一个文件夹" : "新建一个文件夹"}
+                    action={
+                      <Button icon={FolderPlus} onClick={() => files.createFolder()}>
+                        新建文件夹
+                      </Button>
+                    }
+                  />
+                )
+              }
+            />
+          </div>
+        </ContextMenu>
+        {viewing && (
+          <div className="absolute inset-4 z-3 flex">
+            <PhotoViewer
+              photos={pictures}
+              current={viewing.id}
+              onCurrentChange={show}
+              onClose={closeViewer}
+            />
+          </div>
+        )}
+        {uploads && (
+          <>
+            <input
+              ref={picker}
+              type="file"
+              hidden
+              multiple
+              onChange={({ currentTarget: input }) => {
+                const list = [...(input.files ?? [])];
+                // 清空才能再选同一个文件
+                input.value = "";
+                upload(list, files.folder);
+              }}
+            />
+            <DropCover
+              folder={files.path.at(-1)?.name ?? "全部文件"}
+              drag={uploads.drag}
+              onSelect={(list) => upload(list, files.folder)}
+              onReject={(_, problem) => toast.error(`${problem.title}，${problem.reason}`)}
+            />
+            <TransferPanel
+              className="absolute right-3 bottom-3"
+              transfers={uploads.transfers}
+              // 看大图时让开，它会盖住下面的说明
+              open={uploads.open && !viewing}
+              // 窗口矮的时候只露一行，不然盖住大半个文件夹
+              defaultCollapsed={window.innerHeight < 600}
+              onOpenChange={uploads.onOpenChange}
+              onPause={uploads.onPause}
+              onResume={uploads.onResume}
+              onRetry={uploads.onRetry}
+              onCancel={uploads.onCancel}
+              onReveal={files.reveal}
+            />
+          </>
+        )}
+      </div>
+    </ContentColumn>
+  );
+}
+
+/** 筛选：几项可以一起勾，勾的时候菜单不收起。只列文件夹里有的种类 */
+function FileFilterMenu({
+  files,
+  filter,
+  onChange,
+}: {
+  files: readonly FileItem[];
+  filter: FileFilter;
+  onChange: (filter: FileFilter) => void;
+}) {
+  const found = new Set(files.map(kindOf));
+  return (
+    <>
+      <MenuGroup title="种类">
+        {FILE_KINDS.filter(({ value }) => found.has(value) || filter.kinds.includes(value)).map(
+          ({ value, label }) => (
+            <MenuCheck
+              key={value}
+              keepOpen
+              checked={filter.kinds.includes(value)}
+              onCheckedChange={() => onChange({ ...filter, kinds: toggled(filter.kinds, value) })}
+            >
+              {label}
+            </MenuCheck>
+          ),
+        )}
+      </MenuGroup>
+      <MenuDivider />
+      <MenuCheck
+        keepOpen
+        checked={filter.starred}
+        onCheckedChange={(starred) => onChange({ ...filter, starred })}
+      >
+        只看收藏的
+      </MenuCheck>
+      <MenuDivider />
+      <MenuItem disabled={!hasFileFilter(filter)} onSelect={() => onChange(NO_FILE_FILTER)}>
+        清空筛选
+      </MenuItem>
+    </>
+  );
+}

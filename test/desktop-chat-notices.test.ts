@@ -28,6 +28,8 @@ test("会话里一分钟内写刚刚，0 点前后不算今天的不写", () => 
 test("完整写法带上几点", () => {
   assert.equal(fullText("2026-12-23 14:28", NOW), "今天 14:28");
   assert.equal(fullText("2026-12-22 09:12", NOW), "昨天 09:12");
+  assert.equal(fullText("2026-12-05 10:05", NOW), "12 月 5 日 10:05");
+  assert.equal(fullText("2025-12-23 14:28", NOW), "2025 年 12 月 23 日 14:28");
   assert.equal(minutesBetween("2026-12-22 23:50", "2026-12-23 00:10"), 20);
 });
 

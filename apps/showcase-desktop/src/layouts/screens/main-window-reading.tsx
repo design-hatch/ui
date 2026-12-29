@@ -1,4 +1,6 @@
 import type { Screens } from "../names";
+import { MailWindow } from "./mail-window";
 
-// 登记主窗口_三栏
-export default {} satisfies Screens;
+export default {
+  主窗口_三栏: () => <MailWindow />,
+} satisfies Screens;

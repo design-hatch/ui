@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useCallback, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { Banner } from "@/components/ui/banner";
 import { ContextMenu } from "@/components/ui/context-menu";
 import { confirm } from "@/components/ui/dialog";
 import { DropCover } from "@/components/ui/drop-zone";
@@ -21,7 +22,9 @@ import type { IconComponent } from "@/components/ui/lib";
 import { Loading } from "@/components/ui/loading";
 import { StatusBar, StatusBarItem } from "@/components/ui/status-bar";
 import { toast } from "@/components/ui/toast";
+import type { TableWidths } from "@/components/ui/table";
 import { SelectionToolbar, Toolbar } from "@/components/ui/toolbar";
+import { useShortcut } from "@/components/ui/use-shortcut";
 import { attempt } from "./attempt";
 import { type Actions, CommandItems, useCommand, useCommands } from "./commands";
 import { ContentColumn } from "./content-column";
@@ -32,7 +35,9 @@ import { InboxTable } from "./inbox-table";
 import { LoadError, type LoadErrorProps } from "./load-error";
 import { useHere } from "./use-here";
 import { type InboxChanges, type InboxFilter, useInbox } from "./use-inbox";
+import { useKept } from "./use-kept";
 import { useRemembered } from "./use-remembered";
+import { useWindowParts } from "./window-parts";
 
 /** 状态栏右边那一项 */
 export type InboxSync = {
@@ -112,11 +117,15 @@ export function Inbox({
     now,
     onRename,
     onAdd,
+    onRemove,
   });
   const { rows, chosen, filter, setFilter, sort, setSort, setSelected } = inbox;
   const create = useCommand("new");
   const filtering = hasFilter({ ...filter, query: "" });
   const [view, setView] = useRemembered<View>("inbox-view", "list", isView);
+  /** 拖过的列宽。搜不到、换到宫格时表格不在，要在这里记着 */
+  const [widths, setWidths] = useKept<TableWidths>("widths", {});
+  const { statusBar } = useWindowParts();
   const box = useRef<HTMLDivElement>(null);
   /** 焦点停到现在能停的那一行，一行都没有时停在整块上 */
   const landing = () => tabStopIn(box.current) ?? box.current;
@@ -132,7 +141,7 @@ export function Inbox({
       primary: {
         label: "永久删除",
         onClick: async () => {
-          const reason = await attempt(() => onRemove(list));
+          const reason = await inbox.remove(list);
           if (!reason) toast.success(`已删除${nameOf(list)}`);
           // 等结果时去了别的页面，写着原因的确认框也跟着没了
           else if (!here.current) toast.error(`没有删除${nameOf(list)}：${reason}`);
@@ -161,6 +170,9 @@ export function Inbox({
     "select-all": { run: inbox.selectAll, disabled: rows.length === 0 },
   });
 
+  // 焦点不在表格里也能取消。正在写字、开着菜单和对话框时不接
+  useShortcut("escape", () => setSelected(new Set()), { disabled: chosen.length < 2 });
+
   const menu = (list: readonly DocumentItem[]) => (
     <DocumentMenu actions={actionsOf(list)} offline={offline} onShare={onMore} />
   );
@@ -170,8 +182,17 @@ export function Inbox({
     const what = files.length === 1 ? `“${files[0]?.name}”` : ` ${files.length} 个文件`;
     const progress = toast.loading(`正在添加${what}`);
     const reason = await attempt(() => onUpload(files));
-    if (reason) progress.error(`没有添加${what}：${reason}`);
-    else progress.success(`已添加${what}`);
+    // 等的时候去了别的页面，原来那一条可能跟着没了，在现在的窗口里另说一条
+    if (!here.current) progress.close();
+    const tell = here.current ? progress : toast;
+    if (reason) tell.error(`没有添加${what}：${reason}`);
+    else tell.success(`已添加${what}`);
+  };
+
+  const show = (next: View) => {
+    // 改名框跟着这一种样子走，换了以后不再打开
+    if (next !== view) inbox.setRenaming(null);
+    setView(next);
   };
 
   const title = query ? "搜索结果" : name;
@@ -221,14 +242,14 @@ export function Inbox({
             icon: List,
             label: "列表",
             selected: view === "list",
-            onSelect: () => setView("list"),
+            onSelect: () => show("list"),
           },
           {
             key: "grid",
             icon: LayoutGrid,
             label: "宫格",
             selected: view === "grid",
-            onSelect: () => setView("grid"),
+            onSelect: () => show("grid"),
           },
         ]}
         action={
@@ -286,17 +307,37 @@ export function Inbox({
   const shared = { inbox, label: title, lockedReason, onOpen, onRemove: remove };
   const content =
     view === "list" ? (
-      <InboxTable {...shared} now={now} loading={loading} menu={menu} />
+      <InboxTable
+        {...shared}
+        now={now}
+        loading={loading}
+        widths={widths}
+        onWidthsChange={setWidths}
+        menu={menu}
+      />
     ) : loading ? (
       <Loading type="panel" />
     ) : (
       <InboxGrid {...shared} />
     );
 
+  /** 状态栏没画出来时，要处理的事换成横幅，不然没有地方点 */
+  const pending = ready && sync.onSelect && (blank || !statusBar.shown) && (
+    <Banner
+      tone="warning"
+      title={sync.label}
+      action={
+        <Button variant="ghost" size="sm" onClick={sync.onSelect}>
+          处理
+        </Button>
+      }
+    />
+  );
+
   return (
     <ContentColumn
       toolbar={toolbar}
-      banner={banner}
+      banner={banner || pending}
       status={
         ready &&
         !blank && (
