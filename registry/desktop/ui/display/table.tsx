@@ -18,7 +18,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { contentSelected, cx, type IconComponent, layer } from "@/components/ui/lib";
 import { CheckMark } from "@/components/ui/parts/check-mark";
 import { FileLabel } from "@/components/ui/parts/file-label";
-import { itemActions, itemDrop, itemFocus } from "@/components/ui/parts/item-look";
+import { itemActions, itemDrop, itemFocus, itemPicked } from "@/components/ui/parts/item-look";
 import { RenameField, type RenameFieldProps } from "@/components/ui/parts/rename-field";
 import { SelectionBand } from "@/components/ui/parts/selection-band";
 import { columnWidths, dragColumns, stretchOf } from "@/components/ui/parts/table-columns";
@@ -333,8 +333,7 @@ export function Table<Row>({
                     line,
                     "group/item cursor-default select-none",
                     itemFocus,
-                    // 高对比度下看不出底色，给选中的行描边
-                    "forced-colors:data-picked:not-focus-visible:outline forced-colors:data-picked:-outline-offset-1",
+                    itemPicked,
                     row.dropping
                       ? itemDrop
                       : row.rename

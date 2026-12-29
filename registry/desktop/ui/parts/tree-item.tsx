@@ -5,7 +5,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cx, focusEdge, placeSelected, placeSelectedIcon } from "@/components/ui/lib";
 import { iconOfFile } from "@/components/ui/parts/file-icon";
 import { FileLabel } from "@/components/ui/parts/file-label";
-import { itemDrop } from "@/components/ui/parts/item-look";
+import { itemDrop, itemPicked } from "@/components/ui/parts/item-look";
 import { isFolder, type TreeRow } from "@/components/ui/parts/tree-data";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -75,8 +75,7 @@ export function TreeItem({
                   disabled ? "text-ui-text-disabled" : "text-ui-text-primary hover:bg-ui-bg-hover",
                   "focus-visible:-outline-offset-2",
                 ),
-        // 高对比度下看不出底色，给选中的描边
-        "forced-colors:data-picked:not-focus-visible:outline forced-colors:data-picked:-outline-offset-1",
+        itemPicked,
         cut && "opacity-50",
         className,
       )}

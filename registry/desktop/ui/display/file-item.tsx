@@ -6,7 +6,7 @@ import { contentSelected, cx, type IconComponent, placeSelected } from "@/compon
 import { iconOfFile } from "@/components/ui/parts/file-icon";
 import { FileLabel } from "@/components/ui/parts/file-label";
 import { FilesGrid, type GridProps } from "@/components/ui/parts/files-grid";
-import { itemDrop, itemFocus } from "@/components/ui/parts/item-look";
+import { itemDrop, itemFocus, itemPicked } from "@/components/ui/parts/item-look";
 import { RenameField } from "@/components/ui/parts/rename-field";
 import { Thumb } from "@/components/ui/parts/thumb";
 
@@ -68,8 +68,7 @@ export function FileItem({
             : selected
               ? contentSelected
               : !disabled && "hover:bg-ui-bg-hover",
-        // 高对比度下看不出底色，给选中的描边
-        "forced-colors:data-picked:not-focus-visible:outline forced-colors:data-picked:-outline-offset-1",
+        itemPicked,
         cut && "opacity-50",
         className,
       )}

@@ -22,7 +22,13 @@ import {
   layer,
 } from "@/components/ui/lib";
 import { FileLabel } from "@/components/ui/parts/file-label";
-import { itemActions, itemAside, itemDrop, itemFocus } from "@/components/ui/parts/item-look";
+import {
+  itemActions,
+  itemAside,
+  itemDrop,
+  itemFocus,
+  itemPicked,
+} from "@/components/ui/parts/item-look";
 import { RenameField } from "@/components/ui/parts/rename-field";
 import { SelectionBand } from "@/components/ui/parts/selection-band";
 import { Thumb } from "@/components/ui/parts/thumb";
@@ -111,8 +117,7 @@ export function ListItem({
             : selected
               ? contentSelected
               : !disabled && (row || linked) && "hover:after:bg-ui-bg-hover",
-        // 高对比度下看不出底色，给选中的描边
-        "forced-colors:data-picked:not-focus-visible:outline forced-colors:data-picked:-outline-offset-1",
+        itemPicked,
         row?.faded && "opacity-50",
       )}
     >
@@ -185,7 +190,7 @@ export function ListItem({
       {(trailing !== undefined || actions !== undefined) && (
         <div
           role={cell}
-          className="relative z-1 grid shrink-0 items-center justify-items-end *:col-start-1 *:row-start-1"
+          className="grid shrink-0 items-center justify-items-end *:col-start-1 *:row-start-1"
         >
           {trailing !== undefined && (
             <span
@@ -207,7 +212,8 @@ export function ListItem({
             <span
               data-collection-off=""
               className={cx(
-                "flex items-center gap-1",
+                // 整行是一个链接时，只有操作露在链接上面，文字和红点上点的还是链接
+                "relative z-1 flex items-center gap-1",
                 itemActions(row ? row.active : true),
                 linked && tabbedActions,
               )}
@@ -217,7 +223,7 @@ export function ListItem({
           )}
         </div>
       )}
-      {unread && <Badge type="dot" className="relative z-1" />}
+      {unread && <Badge type="dot" />}
     </div>
   );
 }
