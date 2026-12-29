@@ -15,7 +15,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 ```
 
 - 两个包的结构相同：`src/` 是逻辑，`scripts/` 是命令入口，`test/` 是测试。`packages/tokens` 另有 `design/`（同步来的变量和它取自哪个设计提交）和 `dist/`（生成的主题）。
-- 类型检查的选项写在根目录：`tsconfig.base.json` 是各处共用的，`tsconfig.node.json` 给由 Node 直接运行的脚本和测试用，各目录自己的 `tsconfig.json` 继承其中一份。
+- 类型检查的选项写在根目录：`tsconfig.base.json` 是各处共用的，`tsconfig.node.json` 给由 Node 直接运行的脚本和测试用，各目录自己的 `tsconfig.json` 继承其中一份。展示应用的 `test/` 里另有一份 `tsconfig.json`，只给编辑器用：编辑器只认这个文件名，不会去读 `tsconfig.node.json`。
 
 ## 组件放哪里
 
