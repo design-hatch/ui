@@ -1,14 +1,12 @@
-import { CloudOff, Folder, House, Plus, TriangleAlert } from "lucide-react";
+import { CloudOff, Folder, House, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { tabStopIn } from "@/components/ui/focus-return";
-import { IconButton } from "@/components/ui/icon-button";
 import { toast } from "@/components/ui/toast";
 import { DOCUMENTS } from "../../samples/documents";
 import { fakeRequest } from "../../samples/fake-request";
 import { CONFLICT, LOAD_DETAIL, OFFLINE_DOCUMENTS } from "../../samples/inbox-cases";
-import { NAVIGATION } from "../../samples/navigation";
 import { NOW } from "../../samples/now";
 import { ConflictDialog } from "../conflict-dialog";
 import { copyName, NO_FILTER } from "../documents";
@@ -18,15 +16,15 @@ import { useKept } from "../use-kept";
 import { useSubmit } from "../use-submit";
 import { notYet } from "./in-window";
 import { InboxView, InboxWindow } from "./inbox-window";
+import { MAIN_GROUPS } from "./main-groups";
 import { useSampleDocuments } from "./use-sample-documents";
 
 /** 比平时多一个刚建的项目，里面还是空的 */
-const WITH_BOOKS = NAVIGATION.map((group) =>
+const WITH_BOOKS = MAIN_GROUPS.map((group) =>
   group.key === "projects"
     ? {
         ...group,
         items: [...(group.items ?? []), { key: "books", label: "旧书交换", icon: Folder }],
-        action: <IconButton icon={Plus} label="新建项目" size="sm" onClick={notYet} />,
       }
     : group,
 );

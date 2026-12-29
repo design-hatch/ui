@@ -1,9 +1,6 @@
-import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { ConfirmHost } from "@/components/ui/dialog";
-import { IconButton } from "@/components/ui/icon-button";
 import { Toaster } from "@/components/ui/toast";
-import { NAVIGATION } from "../../samples/navigation";
 import { useFullScreen, useOuterMenu, useWindowActive } from "../../stage/frame";
 import type { AppPaletteProps } from "../app-palette";
 import { AppWindow, type AppWindowProps } from "../app-window";
@@ -11,6 +8,7 @@ import type { Actions } from "../commands";
 import type { ScreenName } from "../names";
 import { useSystemMenu } from "../use-system-menu";
 import { AccountSwitcher, useAccount } from "./account-switcher";
+import { MAIN_GROUPS } from "./main-groups";
 import { needsShell, notYet } from "./not-here";
 import { NoticeBell, useUnread } from "./notice-bell";
 import { useBackForward } from "./use-back-forward";
@@ -23,6 +21,8 @@ export { needsShell, notYet };
 /** 侧边栏每一项打开哪一屏。没写的还没做 */
 const SCREENS: Readonly<Record<string, ScreenName>> = {
   inbox: "主窗口_双栏",
+  mail: "主窗口_三栏",
+  chat: "会话_聊天",
   today: "主窗口_单栏",
   starred: "内容_媒体库",
   plan: "主窗口_带检查器",
@@ -107,15 +107,6 @@ export function InWindow({
     </AppWindow>
   );
 }
-
-const MAIN_GROUPS: AppWindowProps["groups"] = NAVIGATION.map((group) =>
-  group.key === "projects"
-    ? {
-        ...group,
-        action: <IconButton icon={Plus} label="新建项目" size="sm" onClick={notYet} />,
-      }
-    : group,
-);
 
 /** 每个窗口放一份的：轻提示、确认框，还有窗口外面的菜单栏 */
 export function Hosts({ toastBottom }: { toastBottom?: number }) {

@@ -59,6 +59,8 @@ export type AppWindowProps = Pick<
   /** 内容自己又分成列表和详情：侧边栏窄于 920 就收，拖宽时也多给它们留一点 */
   threeColumns?: boolean;
   nav?: BackForwardProps;
+  /** 顶上放前进后退。写 false 时换成收起侧栏的按钮，例如换文档靠标签的编辑器，⌘[ 和鼠标侧键照样能用 */
+  history?: boolean;
   search?: AppSearch;
   account: { name: string; src?: string };
   /** 点头像展开什么，把 trigger 交给 DropdownMenu */
@@ -86,6 +88,7 @@ const asIs = (trigger: ReactElement): ReactNode => trigger;
 export function AppWindow({
   search,
   nav = {},
+  history = true,
   account,
   accountMenu = asIs,
   unread = false,
@@ -156,9 +159,22 @@ export function AppWindow({
         onValueChange={search.onValueChange}
       />
     );
-  const history = <BackForward {...nav} />;
+  const backForward = <BackForward {...nav} />;
   /** 点的东西跟着没了，侧边栏变好以后焦点去它的哪里 */
   const landing = useRef<string>(undefined);
+  const toggle = hasSidebar && (
+    <IconButton
+      icon={PanelLeft}
+      label={sidebarShown ? "隐藏侧栏" : "显示侧栏"}
+      shortcut="mod+b"
+      dim
+      onClick={() => {
+        if (mac && !sidebarShown) landing.current = "[aria-current]";
+        sidebar.toggle();
+      }}
+    />
+  );
+  const corner = history ? backForward : toggle;
   const icon = <BrandLogo type="mark" size={16} />;
   const onlyTitle = !hasSidebar && title !== undefined;
   const titleBar = onlyTitle ? (
@@ -167,7 +183,7 @@ export function AppWindow({
     (!mac || !sidebarShown) && (
       <TitleBar
         icon={icon}
-        nav={history}
+        nav={corner}
         search={field("page")}
         end={
           <>
@@ -181,18 +197,7 @@ export function AppWindow({
                 onClick={onSettings}
               />
             )}
-            {hasSidebar && mac && (
-              <IconButton
-                icon={PanelLeft}
-                label="显示侧栏"
-                shortcut="mod+b"
-                dim
-                onClick={() => {
-                  landing.current = "[aria-current]";
-                  sidebar.toggle();
-                }}
-              />
-            )}
+            {mac && history && toggle}
           </>
         }
       />
@@ -238,7 +243,7 @@ export function AppWindow({
                 groups={groups}
                 current={current}
                 onSelect={onSelect}
-                nav={mac && history}
+                nav={mac && corner}
                 search={mac && field("panel")}
                 account={accountMenu(<SidebarAccount {...account} />)}
                 actions={
@@ -257,8 +262,8 @@ export function AppWindow({
           }
         >
           {children}
-          {/* 标题栏里不画，⌘[ 和鼠标侧键还要能用 */}
-          {onlyTitle && <div hidden>{history}</div>}
+          {/* 不画，⌘[ 和鼠标侧键还要能用 */}
+          {(onlyTitle || !history) && <div hidden>{backForward}</div>}
         </Panes>
       </WindowFrame>
     </CommandScope>
@@ -293,7 +298,8 @@ type SidebarPaneProps = SidebarRoom &
 
 /**
  * 窄窗口里收成图标栏。点了里面的搜索就先展开，光标还在搜索框里、写了字的一直展开，
- * 不然看不到搜的是什么。这样展开时用最窄的宽度，内容才放得下
+ * 不然看不到搜的是什么。这样展开时用最窄的宽度，内容才放得下。
+ * 只有文件树、图层的没有图标可画，不收，也是用最窄的宽度
  */
 function SidebarPane({
   rest: contentRoom,
@@ -311,7 +317,8 @@ function SidebarPane({
   const mac = usePlatform() === "mac";
   const narrow = useNarrow(collapseAt);
   const small = rail || narrow;
-  const collapsed = small && !searching && !hasQuery;
+  const hasIcons = rest.groups.some(({ items }) => items);
+  const collapsed = small && hasIcons && !searching && !hasQuery;
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
