@@ -1,4 +1,7 @@
 import type { Screens } from "../names";
+import { ProjectWindow } from "./project-window";
 
-// 登记主窗口_带检查器、窗口缩放_全屏
-export default {} satisfies Screens;
+export default {
+  主窗口_带检查器: () => <ProjectWindow />,
+  窗口缩放_全屏: () => <ProjectWindow />,
+} satisfies Screens;

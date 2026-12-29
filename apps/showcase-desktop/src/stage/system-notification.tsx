@@ -6,7 +6,8 @@ import { cx } from "@/components/ui/lib";
 import { usePlatform } from "@/components/ui/platform";
 
 /** 和浮层一样，两层影子叠在一起 */
-const notificationShadow = "shadow-[var(--shadow-ui-lg),0_3px_10px_var(--ui-shadow-lg-color)]";
+const notificationShadow =
+  "shadow-[var(--shadow-ui-lg),0_3px_10px_var(--ui-shadow-lg-color)] forced-colors:outline";
 
 type SystemNotificationProps = {
   title: string;

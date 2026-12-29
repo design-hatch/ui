@@ -88,12 +88,14 @@ function drop(event: DragEvent) {
   light(undefined);
   if (event.defaultPrevented) return;
   event.preventDefault();
-  const { items, files } = event.dataTransfer;
-  // 拖进来的文件夹在 files 里看起来也是一个文件
-  const folders = Array.from(items, (item) => item.webkitGetAsEntry())
-    .filter((entry) => entry?.isDirectory)
-    .map((entry) => entry?.name ?? "");
-  zoneAt(event.target)?.drop(Array.from(files), new Set(folders));
+  const { files } = event.dataTransfer;
+  zoneAt(event.target)?.drop(Array.from(files), foldersIn(event.dataTransfer));
+}
+
+/** 拖进来的里面哪些是文件夹，写它们的名称：在 files 里看起来也是一个文件 */
+export function foldersIn({ items }: DataTransfer): ReadonlySet<string> {
+  const entries = Array.from(items, (item) => item.webkitGetAsEntry());
+  return new Set(entries.flatMap((entry) => (entry?.isDirectory ? [entry.name] : [])));
 }
 
 function begin() {

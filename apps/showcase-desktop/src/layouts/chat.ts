@@ -14,6 +14,8 @@ export type ChatMessage = {
   /** 文字、文件、图片三选一 */
   text?: string;
   file?: { name: string; bytes: number };
+  /** 自己发的文件、图片，发给接口的就是它。发出去以后去掉 */
+  upload?: File;
   image?: { src: string; alt: string };
   /** 回复的是哪一条，写它的 id */
   replyTo?: string;
@@ -53,20 +55,39 @@ export const sortConversations = (list: readonly Conversation[]): Conversation[]
   return [...list].sort((a, b) => (lastAt(a) < lastAt(b) ? 1 : lastAt(a) > lastAt(b) ? -1 : 0));
 };
 
+/** 这一条后面有几条。它已经不在了就是 0 */
+export function countAfter(messages: readonly ChatMessage[], id: string | undefined): number {
+  const index = messages.findIndex((one) => one.id === id);
+  return index < 0 ? 0 : messages.length - 1 - index;
+}
+
+/** 这一条还在就是它；删掉了，退到它前面离得最近、还在的那一条 */
+export function lastKept(
+  before: readonly ChatMessage[],
+  now: readonly ChatMessage[],
+  id: string,
+): string | undefined {
+  const left = new Set(now.map((one) => one.id));
+  return before
+    .slice(0, before.findIndex((one) => one.id === id) + 1)
+    .findLast((one) => left.has(one.id))?.id;
+}
+
 export type ConversationFilter = "all" | "unread" | "group" | "person";
 
-/** 搜会话的名称、群里的人和消息 */
+/** 搜会话的名称、群里的人和消息。stay 里的刚看过，只看未读时也还留着 */
 export function filterConversations(
   list: readonly Conversation[],
   filter: ConversationFilter,
   query = "",
+  stay: ReadonlySet<string> = new Set(),
 ): readonly Conversation[] {
   const word = query.trim().toLocaleLowerCase();
   const has = (text: string) => text.toLocaleLowerCase().includes(word);
   return list.filter(
-    ({ name, members, messages, unread }) =>
+    ({ id, name, members, messages, unread }) =>
       (filter === "all" ||
-        (filter === "unread" ? unread : filter === "group" ? members : !members)) &&
+        (filter === "unread" ? unread || stay.has(id) : filter === "group" ? members : !members)) &&
       (!word || has(name) || members?.some(has) || messages.some((one) => has(messageText(one)))),
   );
 }

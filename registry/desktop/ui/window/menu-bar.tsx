@@ -16,6 +16,7 @@ import { AccessKeysShown, AccessText } from "@/components/ui/parts/access-text";
 import { MenuPanel, type MenuWidth } from "@/components/ui/parts/menu-panel";
 import { useCloseOnBlur, usePlatform } from "@/components/ui/platform";
 import { readKeys } from "@/components/ui/shortcut";
+import { isTaken } from "@/components/ui/use-shortcut";
 
 export type MenuBarMenu = {
   /** 菜单名，访问键写在最后的括号里，例如“文件(F)”。同一条里不能重名 */
@@ -161,16 +162,16 @@ function WindowsMenuBar({ menus, className }: MenuBarProps) {
     let alone = false;
     const active = () => latest.current.current !== null || inBar(document.activeElement);
     const onKeyDown = (event: KeyboardEvent) => {
-      const { key, altKey, ctrlKey, metaKey, shiftKey, defaultPrevented } = event;
+      const { key, altKey, ctrlKey, metaKey, shiftKey } = event;
       if (key === "Alt") {
-        if (event.repeat || defaultPrevented) return;
+        if (event.repeat || isTaken(event)) return;
         alone = !ctrlKey && !metaKey && !shiftKey && !document.querySelector(MODAL);
         if (alone) setMarked(true);
         return;
       }
       // 停在菜单名上时不用再按 Alt
       const ready = altKey || (latest.current.current === null && inBar(document.activeElement));
-      if (!ready || defaultPrevented || document.querySelector(MODAL)) return;
+      if (!ready || isTaken(event) || document.querySelector(MODAL)) return;
       const letter = pressedLetter(event);
       const hit =
         letter &&

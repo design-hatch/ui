@@ -30,14 +30,19 @@ export function SaveDialogs({
   onClose: (id: string) => void;
   /** 另存好了，新的那一份的 id */
   onCopied: (id: string) => void;
-  focusAfterClose: () => HTMLElement | null | undefined;
+  /** 问完了焦点去哪里 */
+  focusAfterClose: (why: Asking["why"]) => HTMLElement | null | undefined;
 }) {
   // 收起的动画里还要看得到原来的话
   const [last, setLast] = useState(asking);
   if (asking && asking !== last) setLast(asking);
   if (!last) return null;
-  const common = { open: asking !== null, onOpenChange, focusAfterClose };
   const { why, document } = last;
+  const common = {
+    open: asking !== null,
+    onOpenChange,
+    focusAfterClose: () => focusAfterClose(why),
+  };
   const { id, name, reason, savedAt } = document;
   const discard = {
     label: "不保存",

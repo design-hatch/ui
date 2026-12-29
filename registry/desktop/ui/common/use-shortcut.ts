@@ -47,16 +47,36 @@ export type KeyCommand = {
   idle?: boolean;
 };
 
-type Layer = { at: number; onKeyDown: (event: KeyboardEvent) => void };
+/**
+ * 这个键是不是已经有人处理了（调了 preventDefault）。停在点不了的按钮上时不能只看这个，例如加载中的、
+ * 退到头的“后退”：Base UI 把 Tab 以外的键全拦下，带 ⌘、Ctrl、Alt 的和功能键其实还没人用
+ */
+export function isTaken({
+  defaultPrevented,
+  altKey,
+  ctrlKey,
+  metaKey,
+  key,
+  target,
+}: KeyboardEvent) {
+  const swallowed =
+    (altKey || ctrlKey || metaKey || /^F\d/.test(key)) &&
+    target instanceof Element &&
+    target.matches("[aria-disabled=true]");
+  return defaultPrevented && !swallowed;
+}
+
+/** 接住了是 true */
+type Layer = { at: number; onKeyDown: (event: KeyboardEvent) => boolean };
 /** 整页只听一次。后画的先认：文档标签在窗口里面，⌘W 先关标签，没有标签时才轮到关窗口 */
 const layers: Layer[] = [];
 let drawn = 0;
 
 function listen(event: KeyboardEvent) {
   // 浏览器自动填充时发的按键没有 key；拼音选字的按键归输入法
-  if (!event.key || event.isComposing) return;
+  if (!event.key || event.isComposing || isTaken(event)) return;
   // 执行的那一条可能让别的登记撤掉，照按下那一刻的走
-  for (const { onKeyDown } of [...layers]) if (!event.defaultPrevented) onKeyDown(event);
+  for (const { onKeyDown } of [...layers]) if (onKeyDown(event)) return;
 }
 
 function addLayer(layer: Layer) {
@@ -93,7 +113,7 @@ export function useShortcuts(
       const target = event.target instanceof Element ? event.target : document.body;
       // 一页里放了几个窗口：归焦点所在的那一个
       const there = target.closest("[data-window]");
-      if (container && there && there !== container.current) return;
+      if (container && there && there !== container.current) return false;
       // Shadow DOM 里的，event.target 是外面那一层
       const [inner] = event.composedPath();
       const holder = holderOf(inner instanceof Element ? inner : target);
@@ -104,14 +124,15 @@ export function useShortcuts(
           matchesShortcut(event, shortcut, platform) &&
           !(holder && belongsTo(holder, shortcut, platform)),
       );
-      if (!hit) return;
+      if (!hit) return false;
       event.preventDefault();
-      if (hit.blocked || target.closest("[role=menu]")) return;
+      if (hit.blocked || target.closest("[role=menu]")) return true;
       // 开着对话框时不执行，但要拦下来：漏给外壳的 ⌘W 会把整个窗口关掉
       const dialog = [...(container?.current ?? document).querySelectorAll(MODAL)].at(-1);
-      if (dialog && !inDialog && !dialog.contains(within?.current ?? null)) return;
+      if (dialog && !inDialog && !dialog.contains(within?.current ?? null)) return true;
       // 按住不放只算一次
       if (!event.repeat) hit.run();
+      return true;
     };
     return addLayer({ at, onKeyDown });
   }, [at, platform, inDialog, within, container]);

@@ -40,16 +40,17 @@ function LinkForm({ editor, onClose }: { editor: Editor; onClose: () => void }) 
   const save = () => {
     const href = linkAddress(text);
     if (!href) return setWrong(true);
-    const chain = editor.chain().extendMarkRange("link");
+    // 不在链接里时不往外扩，紧挨着的前一个链接会被一起换掉
     if (editor.state.selection.empty && !before)
-      chain
+      editor
+        .chain()
         .insertContent({
           type: "text",
           text: text.trim(),
           marks: [{ type: "link", attrs: { href } }],
         })
         .run();
-    else chain.setLink({ href }).run();
+    else editor.chain().extendMarkRange("link").setLink({ href }).run();
     onClose();
   };
   return (

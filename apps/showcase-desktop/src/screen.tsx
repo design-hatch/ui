@@ -6,7 +6,7 @@ import { type Kept, KeptContext } from "./layouts/use-kept";
 import { useInactive } from "./inactive";
 import { useChosenPlatform } from "./platform";
 import { PlatformScope } from "./platform-scope";
-import { isFramed, useTellScreen } from "./stage/frame";
+import { useTellScreen } from "./stage/frame";
 import { setupOf } from "./stage/screen-setup";
 
 /** 每条历史记录一份，后退、前进回来时搜索词、选中的还在 */
@@ -28,8 +28,7 @@ function KeptScreen({ children }: { children: ReactNode }) {
 export function Screen({ name }: { name: ScreenName }) {
   const setup = setupOf(name);
   const chosen = useChosenPlatform(setup.platform);
-  // 单独打开“主窗口_失去焦点”时浏览器自己有焦点，也照画板上的样子
-  const inactive = useInactive() === "1" || (setup.inactive && !isFramed());
+  const inactive = useInactive() === "1";
   useTellScreen(name);
   const Page = SCREENS[name];
   return (

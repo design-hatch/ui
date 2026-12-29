@@ -5,6 +5,7 @@ import {
   type RefObject,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -18,7 +19,7 @@ import type { DocumentHandle } from "./document-editor";
 import { toWebPage } from "./document-format";
 import type { Documents } from "./document-store";
 import { type DocumentContent, isBlank } from "./document-text";
-import { EditorPane, type FileView, ZOOMS } from "./editor-pane";
+import { bodyIn, EditorPane, type FileView, ZOOMS } from "./editor-pane";
 import {
   activate,
   closeTab,
@@ -91,6 +92,12 @@ export function EditorWorkspace({
     const document = defaultAsking === undefined ? undefined : documents.find(defaultAsking);
     return document ? { why: "failed", document, pane: 0 } : null;
   });
+  const [copied, setCopied] = useState<string>();
+  /** 正在问的时候是 true */
+  const busy = useRef(false);
+  useLayoutEffect(() => {
+    busy.current = asking !== null;
+  });
   const here = useHere();
   const main = useRef<HTMLElement>(null);
   const paper = useRef<DocumentHandle>(null);
@@ -142,7 +149,8 @@ export function EditorWorkspace({
       drop();
       return true;
     }
-    if (after.state === "saving") return false;
+    // 等的时候已经在问另一份了，不去换掉它：这一份留着，标签上看得到没保存
+    if (after.state === "saving" || busy.current) return false;
     // 问的是哪一份，先让人看到它
     open(id, pane);
     setAsking({ why: after.state, document: after, pane });
@@ -186,6 +194,21 @@ export function EditorWorkspace({
     "zoom-in": zoomBy(1),
     "zoom-out": zoomBy(-1),
   });
+
+  // 文件没放进正文，落在别的地方时，浏览器会离开这一页去打开它
+  useEffect(() => {
+    const refuse = (event: DragEvent) => {
+      if (event.defaultPrevented || !event.dataTransfer?.types.includes("Files")) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "none";
+    };
+    window.addEventListener("dragover", refuse);
+    window.addEventListener("drop", refuse);
+    return () => {
+      window.removeEventListener("dragover", refuse);
+      window.removeEventListener("drop", refuse);
+    };
+  }, []);
 
   const [over, setOver] = useState<{ pane: number; side?: Side } | null>(null);
   /** 拖着标签停在哪一栏的纸面上，只有一栏时是哪一半 */
@@ -289,6 +312,7 @@ export function EditorWorkspace({
                 },
                 onDropOver: (id, at) => drop(index, id, at),
               }}
+              copied={copied}
               handle={index === active ? paper : undefined}
               defaultFind={index === 0 ? defaultFind : undefined}
             />
@@ -301,8 +325,16 @@ export function EditorWorkspace({
         documents={documents}
         onOpenChange={(next) => !next && setAsking(null)}
         onClose={(id) => onPanesChange((now) => closeTab(now, asking?.pane ?? now.active, id))}
-        onCopied={(id) => open(id)}
-        focusAfterClose={() => tabs.current[active]}
+        onCopied={(id) => {
+          setCopied(id);
+          open(id);
+        }}
+        focusAfterClose={(why) =>
+          // 起名、另存为，存好了接着写。要关掉的那两种，停在旁边的标签上
+          (why === "name" || why === "copy") && main.current
+            ? bodyIn(main.current.querySelectorAll("[data-paper]")[active])
+            : tabs.current[active]
+        }
       />
     </main>
   );
@@ -337,5 +369,6 @@ function download(name: string, html: string) {
   link.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
   link.download = name;
   link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href));
+  // 太早放掉，有的浏览器会存成空文件
+  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
 }

@@ -128,8 +128,8 @@ export type CollectionProps = {
   onMove?: (keys: readonly string[], folder: string, copy: boolean) => void;
   /** 能不能放进去。放进自己已经挡住了；它的下级、它现在就在的文件夹写在这里 */
   canMove?: (keys: readonly string[], folder: string) => boolean;
-  /** 从系统里拖来的文件，放在了某个文件夹上。放在别处的归 DropZone */
-  onDropFiles?: (files: File[], folder: string) => void;
+  /** 从系统里拖来的文件，放在了某个文件夹上。放在别处的归 DropZone。拖来的文件夹读不出内容，只在 skipped 里写名称 */
+  onDropFiles?: (files: File[], folder: string, skipped: readonly string[]) => void;
   /** 几处写一样的名字就能互相拖，例如文件宫格和侧边栏的树。不传只能在自己里面拖 */
   dragScope?: string;
 

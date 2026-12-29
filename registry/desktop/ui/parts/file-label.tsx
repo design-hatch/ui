@@ -1,7 +1,7 @@
 "use client";
 
 import { cx } from "@/components/ui/lib";
-import { splitName } from "@/components/ui/parts/file-name";
+import { splitName } from "@/components/ui/file-name";
 import { labelParts } from "@/components/ui/parts/label-parts";
 
 /**

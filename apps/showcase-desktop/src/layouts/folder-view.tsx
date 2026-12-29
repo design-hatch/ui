@@ -13,6 +13,7 @@ import {
   firstFileDirection,
   itemDetail,
 } from "./files";
+import { takeDropped } from "./take-dropped";
 import type { FilesState } from "./use-files";
 
 const columnsOf = (
@@ -65,7 +66,7 @@ export type FolderViewProps = {
   onPreview: (item: FileItem) => void;
   onRemove: (list: readonly FileItem[]) => void;
   /** 从系统里拖来的，放在了一个文件夹上 */
-  onDropFiles?: (files: File[], folder: string) => void;
+  onDropFiles?: (files: readonly File[], folder: string) => void;
   /** 列表里行尾“更多”的菜单 */
   menu: (list: readonly FileItem[]) => ReactNode;
   empty: ReactNode;
@@ -107,7 +108,7 @@ export function FolderView({
     onRenamingChange: (id: string | null) => setRenaming(id === null ? null : { id, at: "list" }),
     onMove: files.move,
     canMove: files.canMove,
-    onDropFiles,
+    onDropFiles: onDropFiles && takeDropped(onDropFiles),
     // 和侧边栏的树写一样的名字，两边能互相拖
     dragScope: "files",
   };

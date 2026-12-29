@@ -9,7 +9,7 @@ import { PHOTOS } from "../../samples/photos";
 import type { AppPaletteProps } from "../app-palette";
 import { createDocuments } from "../document-store";
 import { outlineOf } from "../document-text";
-import type { FileView } from "../editor-pane";
+import { FILE_ICONS, type FileView } from "../editor-pane";
 import type { Pane, Panes } from "../editor-panes";
 import { EditorWorkspace, type WorkspaceHandle } from "../editor-workspace";
 import type { FindText } from "../find-bar";
@@ -17,6 +17,7 @@ import { useKept } from "../use-kept";
 import { InWindow } from "./in-window";
 import { useGo } from "./use-go";
 
+const LISTED = new Set(PALETTE_FILES.map(({ value }) => value));
 const LEVELS = [Heading1, Heading2, Heading3] as const;
 
 const VIEWS: Readonly<Record<string, FileView>> = {
@@ -125,11 +126,27 @@ export function EditorWindow({
       onSelect={(key) => workspace.current?.goTo(Number(key))}
       palette={{
         // 这几份就在这个窗口里打开，别的去它自己的那一屏
-        files: PALETTE_FILES.map(({ screen, ...item }) => ({
-          ...item,
-          onSelect: () =>
-            documents.find(item.value) ? workspace.current?.open(item.value) : go(screen),
-        })),
+        files: [
+          ...PALETTE_FILES.map(({ screen, ...item }) => ({
+            ...item,
+            onSelect: () =>
+              documents.find(item.value) ? workspace.current?.open(item.value) : go(screen),
+          })),
+          // 关掉了的也找得回来，开着的看标签就行
+          ...files
+            .filter(
+              ({ id }) => !LISTED.has(id) && !panes.list.some(({ tabs }) => tabs.includes(id)),
+            )
+            .map(({ id, name, kind }) => ({
+              value: id,
+              label: name,
+              detail: "刚关掉的",
+              icon: FILE_ICONS[kind],
+              onSelect: () => workspace.current?.open(id),
+            })),
+        ],
+        // 这里的“打开”就是这个面板
+        without: ["open"],
         commands: PALETTE_COMMANDS.map(({ screen: _, ...item }) => ({
           ...item,
           onSelect: () => workspace.current?.add(),

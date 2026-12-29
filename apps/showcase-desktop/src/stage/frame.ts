@@ -52,9 +52,6 @@ export function useFrameCommands(frame: Element | null): CommandStates | null {
 
 // 下面的给框里的页面用
 
-/** 是不是在台子的框里 */
-export const isFramed = () => ownFrame() !== null;
-
 /** 框上写着什么。没有框、没写时是 null */
 export const frameAttribute = (name: FrameAttribute) => ownFrame()?.getAttribute(name) ?? null;
 

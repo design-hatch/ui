@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef } from "react";
+import { tabStopIn } from "@/components/ui/focus-return";
 import { IconButton } from "@/components/ui/icon-button";
 import { useShortcuts } from "@/components/ui/use-shortcut";
 
@@ -18,10 +19,18 @@ export type PhotoViewerProps = {
   current: string;
   onCurrentChange: (id: string) => void;
   onClose: () => void;
+  /** 按 ⌘⌫（Windows 是 Delete）删掉正在看的这一张，删之前会问的 */
+  onDelete: () => void;
 };
 
 /** 看大图，盖住宫格。左右键换一张，空格和 Esc 回到宫格 */
-export function PhotoViewer({ photos, current, onCurrentChange, onClose }: PhotoViewerProps) {
+export function PhotoViewer({
+  photos,
+  current,
+  onCurrentChange,
+  onClose,
+  onDelete,
+}: PhotoViewerProps) {
   const at = photos.findIndex(({ id }) => id === current);
   const photo = photos[at];
   const [before, after] = [photos[at - 1], photos[at + 1]];
@@ -33,6 +42,7 @@ export function PhotoViewer({ photos, current, onCurrentChange, onClose }: Photo
     { shortcut: "right", run: () => go(after) },
     { shortcut: "esc", run: onClose },
     { shortcut: "space", run: onClose },
+    { shortcut: { mac: "mod+backspace", windows: "delete" }, run: onDelete },
   ]);
   if (!photo) return null;
   return (
@@ -41,7 +51,8 @@ export function PhotoViewer({ photos, current, onCurrentChange, onClose }: Photo
       tabIndex={-1}
       role="group"
       aria-label="看图"
-      className="absolute inset-0 z-3 flex flex-col gap-3 outline-none"
+      // 拖着文件时，放置区要盖在它上面
+      className="absolute inset-0 z-1 flex flex-col gap-3 outline-none"
     >
       <div className="flex min-h-0 flex-1 items-center gap-3">
         <IconButton
@@ -87,4 +98,14 @@ export function PhotoViewer({ photos, current, onCurrentChange, onClose }: Photo
       </p>
     </div>
   );
+}
+
+/** 不管怎么关的：大图没了，焦点没有去别处，就停到宫格里选中的那一项上 */
+export function useFocusAfterViewer(open: boolean, grid: RefObject<HTMLElement | null>) {
+  const before = useRef(open);
+  useEffect(() => {
+    if (before.current && !open && document.activeElement === document.body)
+      tabStopIn(grid.current)?.focus();
+    before.current = open;
+  }, [open, grid]);
 }

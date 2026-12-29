@@ -1,5 +1,6 @@
 import { Copy, Ellipsis, Forward, Reply, RotateCw, Trash2 } from "lucide-react";
 import {
+  memo,
   type ReactElement,
   type RefObject,
   useEffect,
@@ -16,7 +17,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { cx } from "@/components/ui/lib";
 import { MessageBubble } from "@/components/ui/message-bubble";
 import { ScrollArea } from "@/components/ui/scroll-bar";
-import { type ChatMessage, chatBlocks, messageText, sentText } from "./chat";
+import { type ChatMessage, chatBlocks, countAfter, lastKept, messageText, sentText } from "./chat";
 import { fileSize } from "./file-size";
 import { fullText } from "./when-text";
 
@@ -45,13 +46,15 @@ export type ThreadHandle = {
  * 聊天记录：最新的一条贴着底。正在看最新的，来了新消息跟着滚；往上翻着旧的，就不动，
  * 只说有几条新的。换会话时换 key
  */
-export function ChatThread({
+export const ChatThread = memo(function ChatThread({
   messages,
   now,
   typing,
   handle,
-  ...actions
-}: MessageActions & {
+  actions,
+}: {
+  /** 每次给同一个，不然每打一个字所有气泡都重画 */
+  actions: MessageActions;
   messages: readonly ChatMessage[];
   now: string;
   /** 谁正在写 */
@@ -99,11 +102,22 @@ export function ChatThread({
     const { current: box } = viewport;
     if (!box) return;
     const near = box.scrollHeight - box.scrollTop - box.clientHeight <= NEAR;
-    if (near) setSeen(undefined);
-    else if (following.current) setSeen(last?.id);
+    if (near) {
+      setSeen(undefined);
+      // 回到最下面，翻出来的旧消息就收起来
+      setCount(PAGE);
+    } else if (following.current) setSeen(last?.id);
     following.current = near;
+    if (near) return;
     if (box.scrollTop < 200 && count < messages.length) showMore(count + PAGE);
   };
+
+  // 看到的那一条被删了、撤回了，退到它前面还在的
+  const before = useRef(messages);
+  useLayoutEffect(() => {
+    if (seen) setSeen(lastKept(before.current, messages, seen));
+    before.current = messages;
+  }, [messages]);
 
   /** 上面多画一些，正在看的那一条不动 */
   const fromBottom = useRef<number>(undefined);
@@ -134,87 +148,14 @@ export function ChatThread({
     content.current
       ?.querySelector(`[data-message="${CSS.escape(marked)}"]`)
       ?.scrollIntoView({ block: "center" });
+    // 本来就在最下面时不会滚，也就没有滚动事件：自己看一眼是不是还贴着底
+    onScroll();
     const timer = setTimeout(() => setMarked(undefined), 1600);
     return () => clearTimeout(timer);
   }, [marked]);
 
-  const fresh = seen ? messages.length - 1 - messages.findIndex(({ id }) => id === seen) : 0;
+  const fresh = countAfter(messages, seen);
   const names = new Map(messages.map((message) => [message.id, message]));
-
-  const bubble = (message: ChatMessage, index: number, run: readonly ChatMessage[]) => {
-    const { id, who, mine, at, text, file, image, replyTo, state, reason } = message;
-    const quoted = replyTo ? names.get(replyTo) : undefined;
-    const open = () => actions.onOpen(message);
-    const what = image
-      ? { image, onOpen: open }
-      : file
-        ? { file: { name: file.name, size: fileSize(file.bytes) }, onOpen: open }
-        : {
-            children: text,
-            quote: replyTo
-              ? {
-                  name: quoted?.who ?? "",
-                  text: quoted ? messageText(quoted) : "原来的消息已经删除",
-                  onOpen: quoted && (() => handle.current?.jumpTo(quoted.id)),
-                }
-              : undefined,
-          };
-    const buttons = (
-      <>
-        {!state && (
-          <IconButton
-            icon={Reply}
-            label="回复"
-            size="sm"
-            onClick={() => actions.onReply(message)}
-          />
-        )}
-        {text && (
-          <IconButton icon={Copy} label="复制" size="sm" onClick={() => actions.onCopy(message)} />
-        )}
-        <DropdownMenu
-          width="sm"
-          align={mine ? "end" : "start"}
-          trigger={<IconButton icon={Ellipsis} label="更多" size="sm" />}
-        >
-          <MessageMenu message={message} {...actions} />
-        </DropdownMenu>
-      </>
-    );
-    // 连着发的几条下面写的一样时，只写在最后一条下面
-    const status = sameStatus(message, run[index + 1]) ? undefined : sentText(message);
-    return (
-      <div
-        key={id}
-        data-message={id}
-        className={cx(
-          "rounded-ui-lg transition-colors duration-ui-normal",
-          marked === id && "bg-ui-brand-muted forced-colors:outline",
-          index > 0 && (mine && !sameStatus(run[index - 1], message) ? "mt-4" : "mt-1"),
-        )}
-      >
-        {mine ? (
-          <MessageBubble
-            from="self"
-            state={state ?? "sent"}
-            status={state === "failed" && reason ? `发送失败：${reason}，点图标重试` : status}
-            onRetry={() => actions.onRetry(message)}
-            actions={buttons}
-            {...what}
-          />
-        ) : (
-          <MessageBubble
-            from="other"
-            name={who}
-            time={at.slice(11, 16)}
-            following={index > 0}
-            actions={buttons}
-            {...what}
-          />
-        )}
-      </div>
-    );
-  };
 
   return (
     // 量这一块多高，消息少的时候也贴着底
@@ -225,7 +166,7 @@ export function ChatThread({
         onScroll={onScroll}
         className="min-h-0 flex-1"
       >
-        <Menu messages={names} {...actions}>
+        <Menu messages={names} actions={actions}>
           <div
             ref={content}
             role="log"
@@ -246,7 +187,18 @@ export function ChatThread({
                 <ChatNotice key={block.key} type="system" text={block.text} />
               ) : (
                 <div key={block.key} className="flex flex-col">
-                  {block.messages.map((message, index) => bubble(message, index, block.messages))}
+                  {block.messages.map((message, index, run) => (
+                    <Row
+                      key={message.id}
+                      message={message}
+                      quoted={message.replyTo ? names.get(message.replyTo) : undefined}
+                      previous={run[index - 1]}
+                      next={run[index + 1]}
+                      marked={marked === message.id}
+                      handle={handle}
+                      actions={actions}
+                    />
+                  ))}
                 </div>
               ),
             )}
@@ -268,7 +220,95 @@ export function ChatThread({
       )}
     </div>
   );
-}
+});
+
+/** 一条消息。它自己没变就不重画，消息再多，来一条新的也只画那一条 */
+const Row = memo(function Row({
+  message,
+  quoted,
+  previous,
+  next,
+  marked,
+  handle,
+  actions,
+}: {
+  message: ChatMessage;
+  /** 它回复的那一条，删掉了就没有 */
+  quoted?: ChatMessage;
+  /** 同一个人连着发的，前一条和后一条 */
+  previous?: ChatMessage;
+  next?: ChatMessage;
+  /** 正亮着 */
+  marked: boolean;
+  handle: RefObject<ThreadHandle | null>;
+  actions: MessageActions;
+}) {
+  const { id, who, mine, at, text, file, image, replyTo, state, reason } = message;
+  const open = () => actions.onOpen(message);
+  const what = image
+    ? { image, onOpen: open }
+    : file
+      ? { file: { name: file.name, size: fileSize(file.bytes) }, onOpen: open }
+      : {
+          children: text,
+          quote: replyTo
+            ? {
+                name: quoted?.who ?? "",
+                text: quoted ? messageText(quoted) : "原来的消息已经删除",
+                onOpen: quoted && (() => handle.current?.jumpTo(quoted.id)),
+              }
+            : undefined,
+        };
+  const buttons = (
+    <>
+      {!state && (
+        <IconButton icon={Reply} label="回复" size="sm" onClick={() => actions.onReply(message)} />
+      )}
+      {text && (
+        <IconButton icon={Copy} label="复制" size="sm" onClick={() => actions.onCopy(message)} />
+      )}
+      <DropdownMenu
+        width="sm"
+        align={mine ? "end" : "start"}
+        trigger={<IconButton icon={Ellipsis} label="更多" size="sm" />}
+      >
+        <MessageMenu message={message} {...actions} />
+      </DropdownMenu>
+    </>
+  );
+  // 连着发的几条下面写的一样时，只写在最后一条下面
+  const status = sameStatus(message, next) ? undefined : sentText(message);
+  return (
+    <div
+      data-message={id}
+      className={cx(
+        "rounded-ui-lg transition-colors duration-ui-normal",
+        marked && "bg-ui-brand-muted forced-colors:outline",
+        previous && (mine && !sameStatus(previous, message) ? "mt-4" : "mt-1"),
+      )}
+    >
+      {mine ? (
+        <MessageBubble
+          from="self"
+          state={state ?? "sent"}
+          status={state === "failed" && reason ? `发送失败：${reason}，点图标重试` : status}
+          onRetry={() => actions.onRetry(message)}
+          actions={buttons}
+          {...what}
+        />
+      ) : (
+        <MessageBubble
+          from="other"
+          name={who}
+          time={at.slice(11, 16)}
+          following={!!previous}
+          actions={buttons}
+          {...what}
+        />
+      )}
+    </div>
+  );
+});
 
 const sameStatus = (one?: ChatMessage, next?: ChatMessage) =>
   !!one && !!next && !one.state && sentText(one) === sentText(next);
@@ -277,8 +317,12 @@ const sameStatus = (one?: ChatMessage, next?: ChatMessage) =>
 function Menu({
   messages,
   children,
-  ...actions
-}: MessageActions & { messages: ReadonlyMap<string, ChatMessage>; children: ReactElement }) {
+  actions,
+}: {
+  messages: ReadonlyMap<string, ChatMessage>;
+  children: ReactElement;
+  actions: MessageActions;
+}) {
   const message = useRef<ChatMessage>(undefined);
   return (
     <div
@@ -328,7 +372,7 @@ function MessageMenu({
       </MenuItem>
       <MenuDivider />
       <MenuItem icon={Trash2} danger onSelect={() => onRemove(message)}>
-        {mine && !state ? "撤回" : "删除"}
+        {mine && state !== "failed" ? "撤回" : "删除"}
       </MenuItem>
     </>
   );

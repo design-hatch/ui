@@ -19,7 +19,7 @@ import { type Actions, CommandItems, useCommands } from "./commands";
 import { confirmRemove } from "./confirm-remove";
 import { ContentColumn } from "./content-column";
 import { toggled } from "./documents";
-import { PhotoViewer } from "./photo-viewer";
+import { PhotoViewer, useFocusAfterViewer } from "./photo-viewer";
 import { highlights, monthLabel, type Photo, PHOTO_VIEWS, photoYears, takenText } from "./photos";
 import { ShareItems, ShareSub } from "./share-items";
 import { useHere } from "./use-here";
@@ -56,20 +56,20 @@ export function MediaLibrary({
   const { view, setView, groups, shown, chosen, months, setMonths, setSelected } = library;
   const box = useRef<HTMLDivElement>(null);
   const here = useHere();
-  const [viewing, setViewing] = useState<string | null>(null);
-  const open = viewing === null ? undefined : shown.find(({ id }) => id === viewing);
+  /** 看着哪一张，和打开时的搜索词。搜索词改了、它没有了，都回到宫格，之后也不再弹出来 */
+  const [viewing, setViewing] = useState<{ id: string; query: string } | null>(null);
+  const open = viewing?.query === query ? shown.find(({ id }) => id === viewing.id) : undefined;
+  if (viewing && !open) setViewing(null);
+  useFocusAfterViewer(!!open, box);
 
   /** 正在看的那一张也是选中的那一张，回到宫格时停在它上面 */
   const show = (id: string) => {
-    setViewing(id);
+    setViewing({ id, query });
     setSelected(new Set([id]));
   };
   /** 等宫格露出来，焦点才停得上去，也就滚到了选中的那一张 */
   const backToGrid = () => requestAnimationFrame(() => tabStopIn(box.current)?.focus());
-  const close = () => {
-    setViewing(null);
-    backToGrid();
-  };
+  const close = () => setViewing(null);
   /** 看着的这一张要没了，接着看旁边的 */
   const leave = (list: readonly Photo[]) => {
     if (!open || !list.includes(open)) return;
@@ -136,14 +136,18 @@ export function MediaLibrary({
   );
 
   const picker = useRef<HTMLInputElement>(null);
-  const [importing, setImporting] = useState(false);
-  const take = async (files: readonly File[]) => {
-    if (files.length === 0 || importing) return;
-    setImporting(true);
-    const reason = await attempt(() => onImport(files));
-    setImporting(false);
-    if (reason) toast.error(`没有导入：${reason}`);
-    else toast.success(`已导入 ${files.length} 张照片`);
+  /** 前面还有几批没导完。一批一批接着来，导入的时候再拖进来的不会丢 */
+  const [importing, setImporting] = useState(0);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const take = (files: readonly File[]) => {
+    if (files.length === 0) return;
+    setImporting((count) => count + 1);
+    queue.current = queue.current.then(async () => {
+      const reason = await attempt(() => onImport(files));
+      setImporting((count) => count - 1);
+      if (reason) toast.error(`没有导入：${reason}`);
+      else toast.success(`已导入 ${files.length} 张照片`);
+    });
   };
   const pick = () => picker.current?.click();
 
@@ -226,7 +230,7 @@ export function MediaLibrary({
         share,
       ]}
       action={
-        <Button size="lg" icon={Plus} loading={importing} onClick={pick}>
+        <Button size="lg" icon={Plus} loading={importing > 0} onClick={pick}>
           导入
         </Button>
       }
@@ -270,7 +274,7 @@ export function MediaLibrary({
         title="还没有收藏的照片"
         description="导入照片，或者把别处的照片收藏进来"
         action={
-          <Button icon={Plus} loading={importing} onClick={pick}>
+          <Button icon={Plus} loading={importing > 0} onClick={pick}>
             导入
           </Button>
         }
@@ -289,7 +293,7 @@ export function MediaLibrary({
           const files = [...(input.files ?? [])];
           // 清空才能再选同一张
           input.value = "";
-          void take(files);
+          take(files);
         }}
       />
       <div ref={box} className="relative flex min-h-0 flex-1 flex-col">
@@ -369,12 +373,15 @@ export function MediaLibrary({
             current={open.id}
             onCurrentChange={show}
             onClose={close}
+            onDelete={() => remove([open])}
           />
         )}
         <DropCover
           folder={TITLE}
           accept="image/*"
-          onSelect={(files) => void take(files)}
+          // 看大图时下面的说明贴着边，铺满才盖得住
+          className={cx(open && "inset-0")}
+          onSelect={(files) => take(files)}
           onReject={(_, { title, reason }) => toast.error(`${title}，${reason}`)}
         />
       </div>

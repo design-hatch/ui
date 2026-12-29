@@ -9,30 +9,31 @@ type History = { past: readonly Place[]; now: Place; next: readonly Place[] };
  * 在一屏里走过的文件夹，接在窗口的前进和后退前面：先退回上一个文件夹，退完了才离开这一屏。
  * 真的应用里每个文件夹有自己的地址，路由就管了，不用这一份
  */
-export function useFolderHistory(first: Place) {
+export function useFolderHistory(first: Place, exists: (folder: string) => boolean) {
   const outer = useBackForward();
   const [{ past, now, next }, setHistory] = useKept<History>("folder", {
     past: [],
     now: first,
     next: [],
   });
+  /** 去得了的：已经删掉的跳过，和现在同一个的也跳过，不然按了像没反应 */
+  const isOther = (place: Place) => place !== now && (place === undefined || exists(place));
+  const back = past.findLastIndex(isOther);
+  const forward = next.findIndex(isOther);
   const nav: BackForwardProps = {
-    onBack: past.length
-      ? () =>
-          setHistory(({ past, now, next }) => ({
-            past: past.slice(0, -1),
-            now: past.at(-1),
-            next: [now, ...next],
-          }))
-      : outer.onBack,
-    onForward: next.length
-      ? () =>
-          setHistory(({ past, now, next }) => ({
-            past: [...past, now],
-            now: next[0],
-            next: next.slice(1),
-          }))
-      : outer.onForward,
+    onBack:
+      back === -1
+        ? outer.onBack
+        : () => setHistory({ past: past.slice(0, back), now: past[back], next: [now, ...next] }),
+    onForward:
+      forward === -1
+        ? outer.onForward
+        : () =>
+            setHistory({
+              past: [...past, now],
+              now: next[forward],
+              next: next.slice(forward + 1),
+            }),
   };
   return {
     folder: now,

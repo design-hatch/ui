@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { nameProblem, splitName } from "../registry/desktop/ui/parts/file-name.ts";
+import { nameProblem, splitName } from "../registry/desktop/ui/common/file-name.ts";
 
 test("后缀另外放，文件夹整个都是名称", () => {
   assert.deepEqual(splitName("会议记录.md"), { stem: "会议记录", extension: ".md" });

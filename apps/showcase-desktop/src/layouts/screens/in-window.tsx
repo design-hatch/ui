@@ -1,3 +1,4 @@
+import { useRouter } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { ConfirmHost } from "@/components/ui/dialog";
 import { Toaster } from "@/components/ui/toast";
@@ -47,6 +48,8 @@ const SHELL: Actions = {
 export type InWindowProps = Partial<Omit<AppWindowProps, "children">> & {
   /** 轻提示离窗口底边多远。状态栏自己会让开，下面有悬浮工具条、消息输入栏时才写 */
   toastBottom?: number;
+  /** 在侧边栏里点的就是现在这一屏时做什么，例如清空搜索词 */
+  onStay?: () => void;
   /** 命令面板里要换掉的：一开始就打开着、写着什么字，搜哪些文件 */
   palette?: Partial<AppPaletteProps>;
   children: ReactNode;
@@ -58,11 +61,13 @@ export function InWindow({
   current = "inbox",
   actions,
   toastBottom,
+  onStay,
   palette,
   children,
   ...rest
 }: InWindowProps) {
   const go = useGo();
+  const router = useRouter();
   const nav = useBackForward();
   const active = useWindowActive();
   const fullScreen = useFullScreen();
@@ -76,8 +81,9 @@ export function InWindow({
       current={current}
       onSelect={(key) => {
         const name = SCREENS[key];
-        if (name) go(name);
-        else notYet();
+        if (!name) notYet();
+        else if (router.matchRoute({ to: "/layout/$name", params: { name } })) onStay?.();
+        else go(name);
       }}
       nav={nav}
       active={active}

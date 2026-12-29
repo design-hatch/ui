@@ -95,7 +95,7 @@ const SIDES = [
 export const PlatformCompare = () => (
   <main className="h-full overflow-auto rounded-ui-xl border border-ui-border-default bg-ui-bg-surface px-8 py-4">
     <h1 className="sr-only">macOS 和 Windows 的差别</h1>
-    <table className="w-full table-fixed text-left text-ui-sm text-ui-text-primary">
+    <table className="w-full min-w-255 table-fixed text-left text-ui-sm text-ui-text-primary">
       <thead>
         <tr className="border-b border-ui-border-subtle">
           <th scope="col" className="w-26 py-3 font-normal text-ui-text-secondary">
