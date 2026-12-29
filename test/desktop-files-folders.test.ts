@@ -12,10 +12,12 @@ import {
   pathOf,
   sameNameProblem,
   sortFiles,
+  splitFileName,
   treeOf,
   withCounts,
   withInside,
 } from "../apps/showcase-desktop/src/layouts/files.ts";
+import { splitName } from "../registry/desktop/ui/common/file-name.ts";
 
 const folder = (id: string, parent?: string, count?: number): FileItem => ({
   id,
@@ -139,4 +141,22 @@ test("移过去会重名的", () => {
   const all = [...ALL, file("x", "资料"), { ...file("y"), name: "X" }];
   assert.deepEqual(clashes(all, ["y"], "资料"), ["X"]);
   assert.deepEqual(clashes(all, ["说明.md"], "资料"), []);
+  // 从两个文件夹里一起剪切来的，互相重名
+  const twins = [
+    { ...file("a", "会议"), name: "旧版.md" },
+    { ...file("b"), name: "旧版.md" },
+  ];
+  assert.deepEqual(clashes(twins, ["a", "b"], "资料"), ["旧版.md"]);
+});
+
+test("切后缀和组件的一样，小数点不算", () => {
+  for (const name of ["议程.md", "发布说明 2.0", "第 1.5 节的内容", ".gitignore", "a.tar.gz"])
+    assert.deepEqual(splitFileName({ name }), splitName(name));
+  assert.equal(fileCopyName({ name: "发布说明 2.0" }, ["发布说明 2.0"]), "发布说明 2.0 副本");
+});
+
+test("复制出来的不带上传的样子", () => {
+  const all: FileItem[] = [{ ...file("a.md"), upload: "running" }];
+  const { copies } = copiesOf(all, ["a.md"], () => undefined, { now: "", newId: () => "n" });
+  assert.equal(copies[0]?.upload, undefined);
 });

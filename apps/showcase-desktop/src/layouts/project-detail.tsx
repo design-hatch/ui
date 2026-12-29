@@ -1,0 +1,380 @@
+import { Ellipsis, House, Share2, Star } from "lucide-react";
+import { type ReactNode, startTransition, useOptimistic, useRef } from "react";
+import { Avatar } from "@/components/ui/avatar";
+import { AvatarGroup } from "@/components/ui/avatar-group";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Divider } from "@/components/ui/divider";
+import { DropdownMenu } from "@/components/ui/dropdown-menu";
+import { EmptyState } from "@/components/ui/empty-state";
+import { cx } from "@/components/ui/lib";
+import { List, ListItem } from "@/components/ui/list-item";
+import { ScrollArea } from "@/components/ui/scroll-bar";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { SettingRow } from "@/components/ui/setting-row";
+import { Switch } from "@/components/ui/switch";
+import { Tabs } from "@/components/ui/tabs";
+import { Tag, type TagTone } from "@/components/ui/tag";
+import { toast } from "@/components/ui/toast";
+import { Toolbar } from "@/components/ui/toolbar";
+import { attempt, type Request } from "./attempt";
+import { CommandItems } from "./commands";
+import { confirmRemove } from "./confirm-remove";
+import { ContentColumn } from "./content-column";
+import { fileIcon } from "./file-icons";
+import { fileSize } from "./file-size";
+import { ShareItems } from "./share-items";
+import { useHere } from "./use-here";
+import { useKept } from "./use-kept";
+
+const STATUSES = [
+  { value: "waiting", label: "未开始" },
+  { value: "running", label: "进行中" },
+  { value: "done", label: "已完成" },
+] as const;
+type ProjectStatus = (typeof STATUSES)[number]["value"];
+const TONES: Record<ProjectStatus, TagTone> = {
+  waiting: "neutral",
+  running: "info",
+  done: "success",
+};
+
+export type ProjectFile = {
+  id: string;
+  name: string;
+  /** 字节 */
+  size: number;
+  src?: string;
+  /** 也写在概览的“附件”里 */
+  attached?: boolean;
+};
+
+export type Project = {
+  name: string;
+  status: ProjectStatus;
+  starred: boolean;
+  /** 有新动态时通知我 */
+  notify: boolean;
+  description: string;
+  owner: string;
+  facts: readonly { label: string; value: string }[];
+  todos: readonly { id: string; text: string; done: boolean }[];
+  files: readonly ProjectFile[];
+  members: readonly { name: string; role: string }[];
+  /** 新的在前 */
+  activity: readonly { id: string; who: string; what: string; when: string }[];
+};
+
+export type ProjectEdit = Partial<Pick<Project, "status" | "starred" | "notify" | "todos">>;
+
+const TABS = [
+  { value: "overview", label: "概览" },
+  { value: "files", label: "文件" },
+  { value: "members", label: "成员" },
+  { value: "activity", label: "动态" },
+  { value: "settings", label: "设置" },
+] as const;
+type ProjectTab = (typeof TABS)[number]["value"];
+
+export type ProjectDetailProps = {
+  project: Project;
+  /** 在它上面的几级，最前面的带一个房子 */
+  parents: readonly { label: string; onSelect: () => void }[];
+  /** 改好了再返回，这时 project 里已经是新的。没改成时返回原因 */
+  onEdit: Request<[edit: ProjectEdit]>;
+  onRemove: Request;
+  /** 删掉以后去哪里 */
+  onRemoved: () => void;
+  onOpenFile: (file: ProjectFile) => void;
+  /** 搜索框里写的，在这个项目的文件里找 */
+  query?: string;
+  onClearQuery?: () => void;
+  /** 还没做的几样：分享、创建副本、在新窗口打开 */
+  onMore: () => void;
+};
+
+/** 项目详情：左边几个标签页，右边一张信息卡。窗口窄时信息卡收起来，信息写到概览的最上面 */
+export function ProjectDetail({
+  project: saved,
+  parents,
+  onEdit,
+  onRemove,
+  onRemoved,
+  onOpenFile,
+  query = "",
+  onClearQuery,
+  onMore,
+}: ProjectDetailProps) {
+  const [tab, setTab] = useKept<ProjectTab>("project-tab", "overview");
+  /** 搜索时停在“文件”上，清空以后回到原来那一页 */
+  const page = query ? "files" : tab;
+  /** 先改了再说，没改成就退回去 */
+  const [project, show] = useOptimistic(saved, (now, edit: ProjectEdit) => ({ ...now, ...edit }));
+  const here = useHere();
+  const box = useRef<HTMLDivElement>(null);
+  const edit = (change: ProjectEdit) =>
+    startTransition(async () => {
+      show(change);
+      const reason = await attempt(() => onEdit(change));
+      if (reason) toast.error(`没有改成：${reason}`);
+    });
+  const status = STATUSES.find(({ value }) => value === project.status);
+  const { members, activity } = project;
+  const words = query.toLocaleLowerCase();
+  const found = project.files.filter(({ name }) => name.toLocaleLowerCase().includes(words));
+
+  const files = (list: readonly ProjectFile[], label: string) => (
+    <List label={label} className="gap-1">
+      {list.map((file) => (
+        <ListItem
+          key={file.id}
+          icon={fileIcon(file)}
+          title={file.name}
+          trailing={fileSize(file.size)}
+          onClick={() => onOpenFile(file)}
+        />
+      ))}
+    </List>
+  );
+  const facts = <Facts owner={project.owner} facts={project.facts} />;
+
+  const pages: Record<ProjectTab, ReactNode> = {
+    overview: (
+      <div className="flex flex-col gap-5">
+        <Section title="信息" className="@min-[45rem]/detail:hidden">
+          {facts}
+        </Section>
+        <p className="text-ui-md leading-6 wrap-anywhere text-ui-text-primary select-text">
+          {project.description}
+        </p>
+        <Section title="待办">
+          {project.todos.map(({ id, text, done }) => (
+            <div key={id} className="flex min-h-9 items-center">
+              <Checkbox
+                checked={done}
+                onCheckedChange={(checked) =>
+                  edit({
+                    todos: project.todos.map((todo) =>
+                      todo.id === id ? { ...todo, done: checked } : todo,
+                    ),
+                  })
+                }
+              >
+                {text}
+              </Checkbox>
+            </div>
+          ))}
+        </Section>
+        <Section title="附件">
+          {files(
+            project.files.filter(({ attached }) => attached),
+            "附件",
+          )}
+        </Section>
+      </div>
+    ),
+    files: found.length ? (
+      files(found, "文件")
+    ) : !query ? (
+      <EmptyState title="还没有文件" description="项目里的文件会列在这里" />
+    ) : (
+      <EmptyState
+        type="no-result"
+        announce
+        action={
+          <Button variant="secondary" onClick={onClearQuery}>
+            清空条件
+          </Button>
+        }
+      />
+    ),
+    members: (
+      <List label="成员">
+        {members.map(({ name, role }) => (
+          <ListItem key={name} avatar={{ name }} title={name} trailing={role} onClick={onMore} />
+        ))}
+      </List>
+    ),
+    activity: <Activity items={activity} />,
+    settings: (
+      <div className="-mx-4 flex flex-col">
+        <SettingRow title="进度" description="写在名称旁边，大家都看得到">
+          <SegmentedControl
+            label="进度"
+            options={STATUSES}
+            value={project.status}
+            onValueChange={(next) => edit({ status: next })}
+          />
+        </SettingRow>
+        <SettingRow title="有新动态时通知我">
+          {(names) => (
+            <Switch
+              {...names}
+              checked={project.notify}
+              onCheckedChange={(notify) => edit({ notify })}
+            />
+          )}
+        </SettingRow>
+      </div>
+    ),
+  };
+
+  return (
+    <ContentColumn
+      plain
+      toolbar={
+        <Toolbar
+          title={
+            <Breadcrumb
+              items={[
+                ...parents.map((parent, index) => ({ ...parent, icon: index ? undefined : House })),
+                { label: project.name },
+              ]}
+            />
+          }
+          tools={[
+            {
+              key: "star",
+              icon: Star,
+              label: "收藏",
+              selected: project.starred,
+              onSelect: () => edit({ starred: !project.starred }),
+            },
+            {
+              key: "more",
+              icon: Ellipsis,
+              label: "更多操作",
+              menu: (
+                <CommandItems
+                  icons
+                  groups={[["open-window", "duplicate"], ["delete"]]}
+                  actions={{
+                    "open-window": onMore,
+                    duplicate: onMore,
+                    delete: () =>
+                      void confirmRemove({
+                        names: [project.name],
+                        unit: "个项目",
+                        run: async () => {
+                          const reason = await attempt(onRemove);
+                          if (!reason && here.current) onRemoved();
+                          return reason;
+                        },
+                        here,
+                        box,
+                      }),
+                  }}
+                />
+              ),
+            },
+          ]}
+          action={
+            <DropdownMenu
+              align="end"
+              trigger={
+                <Button size="lg" icon={Share2}>
+                  分享
+                </Button>
+              }
+            >
+              <ShareItems onShare={onMore} />
+            </DropdownMenu>
+          }
+        />
+      }
+    >
+      <div ref={box} className="@container/detail flex min-h-0 flex-1">
+        <div className="flex min-w-0 flex-1 gap-3">
+          <section className={cx(CARD, "flex min-w-0 flex-1 flex-col")} aria-label={project.name}>
+            <div className="flex items-center gap-3 px-6 pt-6 pb-3">
+              <h1 className="min-w-0 truncate text-ui-3xl leading-7.25 font-bold text-ui-text-primary select-text">
+                {project.name}
+              </h1>
+              <Tag tone={TONES[project.status]}>{status?.label}</Tag>
+              <AvatarGroup className="ml-auto" people={members} max={3} total={members.length} />
+            </div>
+            <Tabs
+              label={project.name}
+              className="flex-1 [&>:first-child]:mx-6"
+              options={TABS.map((option) =>
+                option.value === "members" ? { ...option, count: members.length } : option,
+              )}
+              value={page}
+              onValueChange={(next) => {
+                if (query) onClearQuery?.();
+                setTab(next);
+              }}
+            >
+              {/* 换一页从头看，不留着上一页滚到的地方 */}
+              <ScrollArea key={page} className="min-h-0 flex-1">
+                <div className="px-6 py-5">{pages[page]}</div>
+              </ScrollArea>
+            </Tabs>
+          </section>
+          <aside
+            aria-label="信息"
+            className={cx(CARD, "hidden w-64 shrink-0 flex-col @min-[45rem]/detail:flex")}
+          >
+            <ScrollArea className="min-h-0 flex-1">
+              <div className="p-4">
+                <Section title="信息">{facts}</Section>
+                <Divider className="my-4" />
+                <Section title="最近动态">
+                  <Activity items={activity.slice(0, 3)} />
+                </Section>
+              </div>
+            </ScrollArea>
+          </aside>
+        </div>
+      </div>
+    </ContentColumn>
+  );
+}
+
+const CARD = "overflow-clip rounded-ui-xl bg-ui-bg-surface shadow-ui-sm forced-colors:outline";
+
+const Section = ({
+  title,
+  className,
+  children,
+}: {
+  title: string;
+  className?: string;
+  children: ReactNode;
+}) => (
+  <section className={cx("flex flex-col gap-1", className)}>
+    <h2 className="text-ui-md font-semibold text-ui-text-primary">{title}</h2>
+    {children}
+  </section>
+);
+
+const Facts = ({ owner, facts }: Pick<Project, "owner" | "facts">) => (
+  <dl className="grid gap-x-6 gap-y-1 @max-[45rem]/detail:grid-cols-2">
+    {[{ label: "负责人", value: owner }, ...facts].map(({ label, value }, index) => (
+      <div key={label} className="flex min-h-8 items-center gap-3">
+        <dt className="w-16 shrink-0 text-ui-xs text-ui-text-secondary">{label}</dt>
+        <dd className="flex min-w-0 items-center gap-2 text-ui-sm wrap-anywhere text-ui-text-primary select-text">
+          {index === 0 && <Avatar name={value} size="sm" />}
+          {value}
+        </dd>
+      </div>
+    ))}
+  </dl>
+);
+
+const Activity = ({ items }: { items: Project["activity"] }) => (
+  <ul className="flex flex-col gap-1">
+    {items.map(({ id, who, what, when }) => (
+      <li key={id} className="flex gap-2 py-1 text-ui-xs select-text">
+        <Avatar name={who} size="sm" />
+        <div className="min-w-0">
+          <p className="wrap-anywhere text-ui-text-primary">
+            {who} {what}
+          </p>
+          <p className="text-ui-text-tertiary">{when}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+);

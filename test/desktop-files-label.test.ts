@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { splitName } from "../registry/desktop/ui/parts/file-name.ts";
+import { splitName } from "../registry/desktop/ui/common/file-name.ts";
 import { labelParts } from "../registry/desktop/ui/parts/label-parts.ts";
 
 const parts = (name: string, folder = false) => labelParts(splitName(name, folder), folder);

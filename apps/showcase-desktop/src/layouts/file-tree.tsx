@@ -4,6 +4,7 @@ import { Tree, type TreeNode } from "@/components/ui/tree";
 import { CommandItems } from "./commands";
 import { fileIcon } from "./file-icons";
 import { type FileNode, treeOf } from "./files";
+import { takeDropped } from "./take-dropped";
 import { type FileActionProps, useFileActions } from "./use-file-actions";
 
 const withIcons = (nodes: readonly FileNode[]): TreeNode[] =>
@@ -17,7 +18,7 @@ const withIcons = (nodes: readonly FileNode[]): TreeNode[] =>
   }));
 
 export type FileTreeProps = FileActionProps & {
-  onDropFiles?: (files: File[], folder: string) => void;
+  onDropFiles?: (files: readonly File[], folder: string) => void;
 };
 
 /** 侧边栏里的文件树，停在现在打开的文件夹上。点文件夹打开它，点文件就到它的文件夹里选中它 */
@@ -56,7 +57,7 @@ export function FileTree({ onDropFiles, ...props }: FileTreeProps) {
         onPaste={files.paste}
         onMove={files.move}
         canMove={files.canMove}
-        onDropFiles={onDropFiles}
+        onDropFiles={onDropFiles && takeDropped(onDropFiles)}
         dragScope="files"
       />
     </ContextMenu>

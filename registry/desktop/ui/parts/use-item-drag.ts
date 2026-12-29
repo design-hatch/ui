@@ -3,6 +3,7 @@
 import { type DragEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cx } from "@/components/ui/lib";
 import { edgeSpeed } from "@/components/ui/parts/drag-edge";
+import { foldersIn } from "@/components/ui/parts/drop-zones";
 
 export type ItemDragOptions = {
   /** 写一样的几处能互相拖 */
@@ -11,7 +12,7 @@ export type ItemDragOptions = {
   /** 放进文件夹。copy 是按着 ⌥ 或 Ctrl 放下的 */
   onMove?: (keys: readonly string[], folder: string, copy: boolean) => void;
   canMove?: (keys: readonly string[], folder: string) => boolean;
-  onDropFiles?: (files: File[], folder: string) => void;
+  onDropFiles?: (files: File[], folder: string, skipped: readonly string[]) => void;
   /** 在一个文件夹上停了一会儿 */
   onLinger?: (folder: string) => void;
   /** 拖到谁的边上，谁就跟着滚 */
@@ -171,8 +172,15 @@ export function useItemDrag(options: ItemDragOptions) {
         leave();
         if (folder === null) return;
         event.preventDefault();
-        if (kind === "files") options.onDropFiles?.(Array.from(event.dataTransfer.files), folder);
-        else if (moving.length > 0) options.onMove?.(moving, folder, isCopy(event));
+        if (kind === "files") {
+          const skipped = foldersIn(event.dataTransfer);
+          const files = Array.from(event.dataTransfer.files);
+          options.onDropFiles?.(
+            files.filter(({ name }) => !skipped.has(name)),
+            folder,
+            [...skipped],
+          );
+        } else if (moving.length > 0) options.onMove?.(moving, folder, isCopy(event));
       },
     },
   };
