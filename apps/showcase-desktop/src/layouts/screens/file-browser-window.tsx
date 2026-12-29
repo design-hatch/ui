@@ -2,17 +2,17 @@ import { Plus } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import type { Transfer } from "@/components/ui/transfer-panel";
-import { fakeRequest } from "../../samples/fake-request";
 import { DROPPED, FOLDERS } from "../../samples/files-folders";
 import { NOW } from "../../samples/now";
 import { FileBrowser } from "../file-browser";
 import { fileIcon } from "../file-icons";
 import { MB } from "../file-size";
 import { FileTree } from "../file-tree";
-import { fileCopyName, type FileItem, kindOf, withInside } from "../files";
-import { type FileChanges, useFiles } from "../use-files";
+import { fileCopyName, type FileItem, kindOf } from "../files";
+import { useFiles } from "../use-files";
 import { useKept } from "../use-kept";
 import { InWindow, notYet } from "./in-window";
+import { useFakeFiles } from "./use-fake-files";
 import { useFakeUploads } from "./use-fake-uploads";
 import { useFolderHistory } from "./use-folder-history";
 import { useGo } from "./use-go";
@@ -48,29 +48,6 @@ const TRANSFERS: readonly Transfer[] = [
     };
   }),
 ];
-
-/** 假装的服务器：等一会儿，成了再改这里的 */
-export function useFakeFiles(first: readonly FileItem[]) {
-  const [items, setItems] = useKept("files", first);
-  const change = async (next: (all: readonly FileItem[]) => readonly FileItem[], wait = 300) => {
-    const reason = await fakeRequest(wait);
-    if (!reason) setItems(next);
-    return reason;
-  };
-  const changes: FileChanges = {
-    onUpdate: (ids, edit) =>
-      change((all) => all.map((item) => (ids.includes(item.id) ? { ...item, ...edit } : item))),
-    onAdd: (added) => change((all) => [...all, ...added]),
-    onRemove: (ids) =>
-      change((all) => {
-        const gone = withInside(all, ids);
-        return all.filter(({ id }) => !gone.has(id));
-      }, 800),
-    onMove: (ids, parent) =>
-      change((all) => all.map((item) => (ids.includes(item.id) ? { ...item, parent } : item))),
-  };
-  return { items, setItems, changes };
-}
 
 /** 文件管理和它的窗口，用示例数据。dragging 是正拖着三个文件，还没松手 */
 export function FileBrowserWindow({ dragging = false }: { dragging?: boolean }) {
