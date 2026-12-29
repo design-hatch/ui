@@ -59,13 +59,16 @@ const DIALOG_TYPES: [string, DialogDemoCase][] = [
   ],
 ];
 
-const DIALOG_UNSAVED: DialogListItem[] = [
-  { icon: FileText, name: "项目计划", detail: "刚刚改过" },
-  { icon: FileText, name: "会议记录", detail: "12 分钟前" },
-  { icon: Sheet, name: "预算表", detail: "昨天 18:05" },
+type DialogDemoFile = DialogListItem & { key: string };
+
+const DIALOG_UNSAVED: DialogDemoFile[] = [
+  { key: "plan", icon: FileText, name: "项目计划", detail: "磁盘空间不足" },
+  { key: "meeting", icon: FileText, name: "会议记录", detail: "磁盘空间不足" },
+  { key: "budget", icon: Sheet, name: "无标题", detail: "还没起名" },
 ];
 
-const DIALOG_UNSAVED_MANY = Array.from({ length: 24 }, (_, index) => ({
+const DIALOG_MANY: DialogDemoFile[] = Array.from({ length: 24 }, (_, index) => ({
+  key: String(index),
   icon: FileText,
   name:
     index === 1
@@ -87,25 +90,13 @@ const DIALOG_VERSIONS = [
 
 const DIALOG_CONTENTS: [string, DialogDemoCase][] = [
   [
-    "清单",
+    "清单，只给人看",
     {
       wide: true,
-      title: "有 3 个文档还没保存",
-      description: "不保存的话，这些改动会丢失。",
-      primary: { label: "全部保存" },
-      other: { label: "不保存" },
-      children: <DialogList items={DIALOG_UNSAVED} />,
-    },
-  ],
-  [
-    "很长的清单",
-    {
-      wide: true,
-      title: "有 24 个文档还没保存",
-      description: "不保存的话，这些改动会丢失。",
-      primary: { label: "全部保存" },
-      other: { label: "不保存" },
-      children: <DialogList items={DIALOG_UNSAVED_MANY} />,
+      title: "把 24 个文件移到回收站？",
+      description: "30 天内可以从回收站找回来。",
+      primary: { label: "移到回收站" },
+      children: <DialogList items={DIALOG_MANY} />,
     },
   ],
   [
@@ -152,6 +143,39 @@ function DialogDemoButton({ label, ...dialog }: DialogDemoCase & { label: string
         {label}
       </Button>
       <Dialog {...dialog} open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+
+/** 清单里一个一个勾，数字写在按钮上 */
+function DialogDemoPick({ label, files }: { label: string; files: readonly DialogDemoFile[] }) {
+  const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  return (
+    <>
+      <Button
+        variant="elevated"
+        onClick={() => {
+          setPicked(new Set(files.map(({ key }) => key)));
+          setOpen(true);
+        }}
+      >
+        {label}
+      </Button>
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        wide
+        title={`有 ${files.length} 个文档还没保存`}
+        description="不保存的话，这些改动会丢失。"
+        primary={{
+          label: picked.size ? `保存 ${picked.size} 份` : "保存",
+          disabled: picked.size === 0,
+        }}
+        other={{ label: "不保存" }}
+      >
+        <DialogList label="要保存哪几份" items={files} picked={picked} onPickedChange={setPicked} />
+      </Dialog>
     </>
   );
 }
@@ -257,6 +281,8 @@ export function DialogDemo() {
         </Dialog>
       </Row>
       <Row label="内容">
+        <DialogDemoPick label="清单" files={DIALOG_UNSAVED} />
+        <DialogDemoPick label="很长的清单" files={DIALOG_MANY} />
         {DIALOG_CONTENTS.map(([label, dialog]) => (
           <DialogDemoButton key={label} label={label} {...dialog} />
         ))}

@@ -11,6 +11,7 @@ import { PreferencesPage } from "../preferences-page";
 import { useKept } from "../use-kept";
 import { InSmallWindow } from "./in-small-window";
 import { needsShell } from "./in-window";
+import { openSystemSettings, usePermissions } from "./permission-store";
 import { preferences, usePreferences } from "./preference-store";
 import { useGo } from "./use-go";
 import { useOpening } from "./use-opening";
@@ -42,6 +43,7 @@ export function PreferencesWindow({
   const [query, setQuery] = useKept("query", first);
   const [special, setSpecial] = useKept("special", shown);
   const values = usePreferences();
+  const { isMissing } = usePermissions();
   const scheme = useAppearance();
   const opening = useOpening();
   const search = useRef<HTMLInputElement>(null);
@@ -99,6 +101,9 @@ export function PreferencesWindow({
           ...OTHER_KEYS,
         ]}
         recordFirst={opening ? recordFirst : undefined}
+        onAllowEverywhere={
+          isMissing("accessibility") ? () => openSystemSettings("accessibility") : undefined
+        }
       />
     </InSmallWindow>
   );

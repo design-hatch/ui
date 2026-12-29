@@ -131,16 +131,19 @@ export function AppPalette({
       },
     })),
   });
+  // 两条命令用同一组键时，归这一处登记的：开着标签时 ⌘W 关的是标签，不是窗口
+  const keys = new Set(entries.flatMap(({ shortcut = [] }) => shortcut));
   const listed = COMMAND_IDS.filter(isListed).flatMap((id): CommandItem[] => {
     const state = states[id];
     if (!state || without.includes(id)) return [];
+    const shortcut = shortcutOf(id);
     return [
       {
         value: paletteCommand(id),
         label: state.label ?? commandLabel(id, platform),
         detail: state.checked === undefined ? undefined : state.checked ? "已打开" : "已关掉",
         icon: commandOf(id).icon,
-        shortcut: shortcutOf(id),
+        shortcut: shortcut && !keys.has(shortcut) ? shortcut : undefined,
         keywords: SPELLED[id],
         disabled: state.disabled,
         onSelect: () => run(id),

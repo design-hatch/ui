@@ -10,7 +10,8 @@ const PAUSE = 800;
 type Saving<Value> = {
   /** 已经存好的那一份 */
   stored: Value;
-  sending: boolean;
+  /** 正在存的那一次，没成功返回原因 */
+  sending?: Promise<string | undefined>;
   /** 没存成的那一份。再改、联网、按 ⌘S 时重试 */
   failed?: { value: Value };
 };
@@ -20,30 +21,38 @@ type Saving<Value> = {
  * 存到哪一份跟着这一屏记住，回来时接着
  */
 export function useCanvasSave<Value>(value: Value, onSave: Request<[Value]>) {
-  const [now, setNow] = useKept<Saving<Value>>("saving", { stored: value, sending: false });
+  const [now, setNow] = useKept<Saving<Value>>("saving", { stored: value });
   const latest = useRef({ value, onSave, now });
   useLayoutEffect(() => {
     latest.current = { value, onSave, now };
   });
   const here = useRef(false);
 
-  const run = useCallback(async () => {
-    const { value: mine, onSave: save, now: before } = latest.current;
+  const run = useCallback((): Promise<string | undefined> | undefined => {
+    const { value: mine, onSave: save } = latest.current;
+    const { stored, sending } = latest.current.now;
     // 一次只存一份，存着的时候又改了，存完再存
-    if (before.sending || mine === before.stored) return;
+    if (sending || mine === stored) return sending;
     const put = (next: Saving<Value>) => {
       latest.current.now = next;
       setNow(next);
     };
-    put({ stored: before.stored, sending: true });
-    const reason = await attempt(() => save(mine));
-    put(
-      reason
-        ? { stored: before.stored, sending: false, failed: { value: mine } }
-        : { stored: mine, sending: false },
-    );
-    if (!reason && !here.current && latest.current.value !== mine) void run();
+    const sent = attempt(() => save(mine)).then((reason) => {
+      put(reason ? { stored, failed: { value: mine } } : { stored: mine });
+      if (!reason && !here.current && latest.current.value !== mine) void run();
+      return reason;
+    });
+    put({ stored, sending: sent });
+    return sent;
   }, [setNow]);
+  /** 要关了：存到没有改动为止。没存成返回原因 */
+  const settle = async (): Promise<string | undefined> => {
+    while (latest.current.value !== latest.current.now.stored) {
+      const reason = await run();
+      if (reason) return reason;
+    }
+    return undefined;
+  };
 
   const { stored, sending, failed } = now;
   const saved = !sending && value === stored;
@@ -66,5 +75,5 @@ export function useCanvasSave<Value>(value: Value, onSave: Request<[Value]>) {
     };
   }, [run]);
   const state: SaveState = saved ? "saved" : waiting ? "failed" : "saving";
-  return { state, save: () => void run() };
+  return { state, save: () => void run(), settle };
 }

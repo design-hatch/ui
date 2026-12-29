@@ -21,7 +21,7 @@ export type ConflictDialogProps = {
   focusAfterClose?: () => HTMLElement | null | undefined;
 };
 
-/** 同步冲突：同一份文档在两处都改过。默认两份都留下，什么都不会丢；按 Esc 先放着 */
+/** 同步冲突：同一份文档在两处都改过。能自动合并的不要走到这里；默认两份都留下，什么都不会丢，按 Esc 先放着 */
 export function ConflictDialog({
   open,
   onOpenChange,

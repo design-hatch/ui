@@ -1,7 +1,7 @@
 import { GripVertical, Maximize2, Pause, Play, Square } from "lucide-react";
 import { useLayoutEffect, useState } from "react";
 import { IconButton } from "@/components/ui/icon-button";
-import { cx } from "@/components/ui/lib";
+import { cx, dragArea, noDrag } from "@/components/ui/lib";
 import { clockText, type Countdown, isRunning, leftAt, pause, start } from "./countdown";
 import { floatingWindow } from "./floating-window";
 
@@ -33,7 +33,7 @@ export type FocusTimerProps = {
   onOpenMain: () => void;
 };
 
-/** 悬浮的计时条，宽 296 */
+/** 悬浮的计时条，按住哪里都能拖着走。宽 296 */
 export function FocusTimer({ task, time, onTimeChange, onEnd, onOpenMain }: FocusTimerProps) {
   const left = useLeft(time);
   const over = left === 0;
@@ -41,9 +41,11 @@ export function FocusTimer({ task, time, onTimeChange, onEnd, onOpenMain }: Focu
   return (
     <section
       aria-label="计时"
+      data-tauri-drag-region="deep"
       className={cx(
         "flex w-74 items-center gap-2 rounded-ui-xl bg-ui-bg-raised py-3 pr-3 pl-2 select-none",
         floatingWindow,
+        dragArea,
       )}
     >
       <GripVertical size={16} aria-hidden className="shrink-0 text-ui-text-tertiary" />
@@ -65,10 +67,11 @@ export function FocusTimer({ task, time, onTimeChange, onEnd, onOpenMain }: Focu
         label={running ? "暂停" : "开始"}
         disabled={over}
         focusableWhenDisabled
+        className={noDrag}
         onClick={() => onTimeChange((running ? pause : start)(time, Date.now()))}
       />
-      <IconButton icon={Square} label="结束" onClick={onEnd} />
-      <IconButton icon={Maximize2} label="回到主窗口" onClick={onOpenMain} />
+      <IconButton icon={Square} label="结束" className={noDrag} onClick={onEnd} />
+      <IconButton icon={Maximize2} label="回到主窗口" className={noDrag} onClick={onOpenMain} />
     </section>
   );
 }

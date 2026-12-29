@@ -1,5 +1,5 @@
-import type { DocumentContent } from "./document-text.ts";
 import { attempt } from "./attempt.ts";
+import { type DocumentContent, isBlank } from "./document-text.ts";
 import { createStore } from "./store.ts";
 
 // 打开过的文档存到哪里了：停下来一会儿就自动保存，没保存上的留着、写明原因。
@@ -84,11 +84,27 @@ export function createDocuments(
     return flush(id);
   }
 
+  const isSaving = (id: string) => find(id)?.state === "saving";
+
   return {
     get: store.get,
     subscribe: store.subscribe,
     find,
     flush,
+    isSaving,
+    /** 要关了：这几份里还没存的现在就存，等到都有结果 */
+    async settle(ids: readonly string[]) {
+      await Promise.all(ids.filter(isSaving).map((id) => flush(id)));
+    },
+    /** 这几份里，关掉就会丢东西的：没保存上的，和写过字还没起名的 */
+    unsaved: (ids: readonly string[]): StoredDocument[] =>
+      store
+        .get()
+        .filter(
+          ({ id, state, content }) =>
+            ids.includes(id) &&
+            (state === "failed" || (state === "unnamed" && !!content && !isBlank(content))),
+        ),
     /** 改了正文。没保存上的先不改口，等真的存好了再说 */
     edit(id: string, content: DocumentContent) {
       const job = jobOf(id);
@@ -161,7 +177,7 @@ export function createDocuments(
     /** 要离开了，还没到时间的马上存 */
     flushAll() {
       for (const [id, { version, saved }] of jobs)
-        if (version !== saved && find(id)?.state === "saving") void flush(id);
+        if (version !== saved && isSaving(id)) void flush(id);
     },
   };
 }

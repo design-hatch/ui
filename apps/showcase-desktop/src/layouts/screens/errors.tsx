@@ -1,5 +1,5 @@
 import { CloudOff, Folder, House, TriangleAlert } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { tabStopIn } from "@/components/ui/focus-return";
@@ -94,6 +94,17 @@ function Offline() {
     }
     return reason;
   });
+  // 系统说连上了就自己试一次，不用等人点“重新连接”
+  const latest = useRef(submit);
+  useLayoutEffect(() => {
+    latest.current = submit;
+  });
+  useEffect(() => {
+    if (!offline) return;
+    const again = () => void latest.current();
+    addEventListener("online", again);
+    return () => removeEventListener("online", again);
+  }, [offline]);
   return (
     <InboxView
       {...page}

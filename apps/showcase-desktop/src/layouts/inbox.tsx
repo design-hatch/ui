@@ -277,6 +277,7 @@ export function Inbox({
     />
   ) : (
     <EmptyState
+      description={`“${title}”里的文档会放在这里。新建一个，或者把文件拖进来。`}
       action={
         <Button icon={Plus} {...create}>
           新建文档

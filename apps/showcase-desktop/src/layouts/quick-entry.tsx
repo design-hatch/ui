@@ -2,7 +2,7 @@ import { AtSign, Image, Paperclip, PenLine, Smile } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { DropdownMenu, MenuChoices } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
-import { cx, focusOuter, layer, layerHover } from "@/components/ui/lib";
+import { cx, dragArea, focusOuter, layer, layerHover, noDrag } from "@/components/ui/lib";
 import { MessageInput } from "@/components/ui/message-input";
 import { Tag } from "@/components/ui/tag";
 import { floatingWindow } from "./floating-window";
@@ -32,7 +32,7 @@ export type QuickEntryProps = {
   onMore: () => void;
 };
 
-/** 按全局快捷键打开的快速输入，宽 560。一打开光标就在里面，回车保存 */
+/** 按全局快捷键打开的快速输入，宽 560。一打开光标就在里面，回车保存；按住第一行拖着走 */
 export function QuickEntry({
   text,
   onTextChange,
@@ -59,7 +59,7 @@ export function QuickEntry({
         floatingWindow,
       )}
     >
-      <div className="flex items-center gap-2">
+      <div data-tauri-drag-region="deep" className={cx("flex items-center gap-2", dragArea)}>
         <PenLine size={16} className="shrink-0 text-ui-brand-text" />
         <h1 className="flex-1 text-ui-sm font-semibold text-ui-text-primary">快速输入</h1>
         <span aria-hidden className="text-ui-xs text-ui-text-secondary">
@@ -78,6 +78,7 @@ export function QuickEntry({
                 // 标签自己有底色，这一层要叠在它上面才看得见
                 "after:z-1",
                 focusOuter,
+                noDrag,
               )}
             >
               <Tag tone="brand">{label}</Tag>

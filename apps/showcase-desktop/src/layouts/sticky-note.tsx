@@ -1,6 +1,6 @@
 import { Pin, PinOff, X } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
-import { cx, thinScroll } from "@/components/ui/lib";
+import { cx, dragArea, noDrag, thinScroll } from "@/components/ui/lib";
 import { floatingWindow } from "./floating-window";
 
 export type StickyNoteProps = {
@@ -12,7 +12,7 @@ export type StickyNoteProps = {
   onClose: () => void;
 };
 
-/** 桌面上的一张便签，直接在上面改。宽 240，高跟着写了几行 */
+/** 桌面上的一张便签，直接在上面改，按住标题那一行拖着走。宽 240，高跟着写了几行 */
 export function StickyNote({
   text,
   onTextChange,
@@ -28,15 +28,19 @@ export function StickyNote({
         floatingWindow,
       )}
     >
-      <div className="flex h-8 items-center pr-1 pl-3">
+      <div
+        data-tauri-drag-region="deep"
+        className={cx("flex h-8 items-center pr-1 pl-3", dragArea)}
+      >
         <h2 className="flex-1 text-ui-xs text-ui-text-secondary">便签</h2>
         <IconButton
           icon={pinned ? Pin : PinOff}
           label={pinned ? "取消置顶" : "置顶"}
           size="sm"
+          className={noDrag}
           onClick={() => onPinnedChange(!pinned)}
         />
-        <IconButton icon={X} label="关闭" size="sm" onClick={onClose} />
+        <IconButton icon={X} label="关闭" size="sm" className={noDrag} onClick={onClose} />
       </div>
       <textarea
         aria-label="便签内容"

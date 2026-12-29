@@ -1,5 +1,6 @@
 import { RotateCcw } from "lucide-react";
-import { type ReactNode, useEffect, useRef } from "react";
+import { Fragment, type ReactNode, useEffect, useRef } from "react";
+import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { confirm } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -38,6 +39,8 @@ export type PreferencesPageProps = {
   onRecordingChange?: (recording: boolean) => void;
   /** 一打开就开始录哪一项 */
   recordFirst?: string;
+  /** 系统没让应用在后台收快捷键时传：全局的那几条上面提示一次，点“去设置”时调用 */
+  onAllowEverywhere?: () => void;
 };
 
 /** 偏好设置右边的内容：每组一张卡片，改了立即生效，没有“保存” */
@@ -52,6 +55,7 @@ export function PreferencesPage({
   taken = [],
   onRecordingChange,
   recordFirst,
+  onAllowEverywhere,
 }: PreferencesPageProps) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -141,9 +145,20 @@ export function PreferencesPage({
       ))
     : category?.sections.map(({ title, settings }, index) => (
         // 一个分类里的几组不会变
-        <SettingGroup key={index} title={title}>
-          {settings.map(row)}
-        </SettingGroup>
+        <Fragment key={index}>
+          {onAllowEverywhere && settings.some((one) => one.type === "hotkey" && one.everywhere) && (
+            <Banner
+              tone="warning"
+              title="没有打开辅助功能，在其他应用里按不出来"
+              action={
+                <Button variant="ghost" size="sm" onClick={onAllowEverywhere}>
+                  去设置
+                </Button>
+              }
+            />
+          )}
+          <SettingGroup title={title}>{settings.map(row)}</SettingGroup>
+        </Fragment>
       ));
 
   const resettable =

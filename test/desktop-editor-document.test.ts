@@ -164,6 +164,32 @@ test("正在保存时选了不保存，等它存完再把原来的存回去", as
   assert.equal(documents.find("a")?.state, "saved");
 });
 
+test("要关窗口了：先等存完，剩下没存上的和写过字没起名的", async () => {
+  const api = slow();
+  const documents = open(api, [file, { ...file, id: "b", state: "failed", reason: "磁盘满了" }]);
+  documents.edit("a", doc(paragraph("二")));
+  const blank = documents.add(doc());
+  const written = documents.add(doc());
+  documents.edit(written, doc(paragraph("三")));
+  const all = documents.get().map(({ id }) => id);
+  assert.equal(all.some(documents.isSaving), true);
+  const settled = documents.settle(all);
+  await later();
+  // 没存上的不自己重试，还没起名的没有地方可存
+  assert.deepEqual(
+    api.saved.map(({ id }) => id),
+    ["a"],
+  );
+  await api.answer();
+  await settled;
+  assert.equal(all.some(documents.isSaving), false);
+  assert.deepEqual(
+    documents.unsaved(all).map(({ id }) => id),
+    ["b", written],
+  );
+  assert.deepEqual(documents.unsaved(["a", blank]), []);
+});
+
 test("新建的没起名不自动保存，起了名才存；没存上名字也不留", async () => {
   const api = slow();
   const documents = open(api);

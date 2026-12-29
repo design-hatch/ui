@@ -23,8 +23,8 @@ import {
 } from "./commands";
 import type { DocumentHandle } from "./document-editor";
 import { toWebPage } from "./document-format";
-import type { Documents } from "./document-store";
-import { type DocumentContent, isBlank } from "./document-text";
+import type { Documents, StoredDocument } from "./document-store";
+import type { DocumentContent } from "./document-text";
 import { bodyIn, EditorPane, type FileView, ZOOMS } from "./editor-pane";
 import {
   activate,
@@ -39,7 +39,7 @@ import {
 } from "./editor-panes";
 import type { FindText } from "./find-bar";
 import { GAP } from "./pane-widths";
-import { type Asking, SaveDialogs } from "./save-dialogs";
+import { type Asking, SaveDialogs, SaveListDialog } from "./save-dialogs";
 import { useHere } from "./use-here";
 import type { Point } from "./use-pointer-drag";
 import { useRemembered } from "./use-remembered";
@@ -63,6 +63,8 @@ export type WorkspaceHandle = {
   add: () => void;
   /** 滚到正在看的那一份的第几个标题 */
   goTo: (heading: number) => void;
+  /** 要关窗口、退出了：没存好的先存好、问完，再做 then。中间取消就不做 */
+  leave: (then: () => void) => void;
 };
 
 export type EditorWorkspaceProps = {
@@ -94,15 +96,23 @@ export function EditorWorkspace({
   const files = useSyncExternalStore(documents.subscribe, documents.get, documents.get);
   const find = (id: string) => files.find((file) => file.id === id);
   const [zoom, setZoom] = useRemembered("editor-zoom", 100, isZoom);
-  const [asking, setAsking] = useState<(Asking & { pane: number }) | null>(() => {
+  const [asking, setAsking] = useState<(Asking & { then?: () => void }) | null>(() => {
     const document = defaultAsking === undefined ? undefined : documents.find(defaultAsking);
-    return document ? { why: "failed", document, pane: 0 } : null;
+    const then = () => document && onPanesChange((now) => closeTab(now, 0, document.id));
+    return document ? { why: "failed", document, then } : null;
   });
+  /** 没存好的有好几份时一次列完。round 是第几次问 */
+  const [listing, setListing] = useState<{
+    round: number;
+    open: boolean;
+    unsaved: readonly StoredDocument[];
+    then: () => void;
+  } | null>(null);
   const [copied, setCopied] = useState<string>();
   /** 正在问的时候是 true */
   const busy = useRef(false);
   useLayoutEffect(() => {
-    busy.current = asking !== null;
+    busy.current = asking !== null || !!listing?.open;
   });
   const here = useHere();
   const main = useRef<HTMLElement>(null);
@@ -135,52 +145,58 @@ export function EditorWorkspace({
     open,
     add,
     goTo: (heading) => paper.current?.goTo(heading),
+    leave: (then) =>
+      void leave(
+        documents.get().map(({ id }) => id),
+        then,
+      ),
   }));
 
   // 离开这一屏时，还没到时间的马上存
   useEffect(() => () => documents.flushAll(), [documents]);
 
+  /** 换到开着它的那一栏，先让人看到问的是哪一份 */
+  const show = (id: string) => {
+    const at = panes.list.findIndex(({ tabs }) => tabs.includes(id));
+    open(id, at < 0 ? undefined : at);
+  };
   /** 正在等着保存、存好就关的 */
   const leaving = useRef(new Set<string>());
-  /** 关一个标签。存得上就直接关；没存上、没起过名才问，这时返回 false */
-  const close = async (pane: number, id: string): Promise<boolean> => {
-    const now = documents.find(id);
-    const drop = () => onPanesChange((latest) => closeTab(latest, pane, id));
-    if (!now?.content || openElsewhere(panes, pane, id)) {
-      drop();
-      return true;
+  /** 要关掉这几份：存得上的先存好，没存上的、没起过名的问完，都有了着落才做 then。中间取消就什么都不关 */
+  const leave = async (ids: readonly string[], then: () => void) => {
+    const key = ids.join(" ");
+    if (leaving.current.has(key)) return;
+    if (ids.some(documents.isSaving)) {
+      leaving.current.add(key);
+      await documents.settle(ids);
+      leaving.current.delete(key);
+      if (!here.current) return;
     }
-    if (now.state === "unnamed" && isBlank(now.content)) {
-      drop();
-      documents.discard(id);
-      return true;
-    }
-    if (now.state === "saving") {
-      if (leaving.current.has(id)) return false;
-      leaving.current.add(id);
-      await documents.flush(id);
-      leaving.current.delete(id);
-      if (!here.current) return false;
-    }
-    const after = documents.find(id);
-    if (!after || after.state === "saved") {
-      drop();
-      return true;
-    }
-    // 等的时候已经在问另一份了，不去换掉它：这一份留着，标签上看得到没保存
-    if (after.state === "saving" || busy.current) return false;
-    // 问的是哪一份，先让人看到它
-    open(id, pane);
-    setAsking({ why: after.state, document: after, pane });
-    return false;
+    const unsaved = documents.unsaved(ids);
+    const [first] = unsaved;
+    if (!first) return then();
+    // 等的时候已经在问别的了，不去换掉它：这几份留着，标签上看得到没保存
+    if (busy.current) return;
+    if (unsaved.length > 1)
+      return setListing({ round: (listing?.round ?? 0) + 1, open: true, unsaved, then });
+    show(first.id);
+    setAsking({ why: first.state === "failed" ? "failed" : "unnamed", document: first, then });
   };
-  const closeOthers = async (pane: number, id: string) => {
-    for (const tab of list[pane]?.tabs ?? []) if (tab !== id && !(await close(pane, tab))) return;
+  /** 关一栏里的几个标签。别的栏还开着的不用问 */
+  const close = (pane: number, ids: readonly string[]) => {
+    const gone = ids.filter((id) => !openElsewhere(panes, pane, id));
+    void leave(gone, () => {
+      onPanesChange((now) => ids.reduce((next, id) => closeTab(next, pane, id), now));
+      // 没写过字的新文档，关了就不留
+      for (const id of gone) if (documents.find(id)?.state === "unnamed") documents.discard(id);
+    });
   };
+  const closeOthers = (pane: number, id: string) =>
+    close(pane, list[pane]?.tabs.filter((tab) => tab !== id) ?? []);
 
   const save = (id: string) => {
     const now = documents.find(id);
-    if (now?.state === "unnamed") setAsking({ why: "name", document: now, pane: active });
+    if (now?.state === "unnamed") setAsking({ why: "name", document: now });
     else void documents.retry(id);
   };
 
@@ -203,7 +219,7 @@ export function EditorWorkspace({
         // 还没起过名的，另存就是起名
         shown?.state === "unnamed"
           ? save(shown.id)
-          : shown && setAsking({ why: "copy", document: shown, pane: active }),
+          : shown && setAsking({ why: "copy", document: shown }),
     },
     export: {
       disabled: !text,
@@ -298,14 +314,14 @@ export function EditorWorkspace({
             label: "关闭标签",
             keywords: "guanbibiaoqian gbbq",
             shortcut: "mod+w",
-            onSelect: () => void close(active, current),
+            onSelect: () => close(active, [current]),
           },
           {
             key: "tab-close-others",
             label: "关闭其他标签",
             keywords: "guanbiqitabiaoqian gbqtbq",
             disabled: (list[active]?.tabs.length ?? 0) < 2,
-            onSelect: () => void closeOthers(active, current),
+            onSelect: () => closeOthers(active, current),
           },
         ],
   );
@@ -358,8 +374,8 @@ export function EditorWorkspace({
               onZoomChange={setZoom}
               onActivate={() => onPanesChange((now) => activate(now, index))}
               onSelect={(id) => open(id, index)}
-              onClose={(id) => void close(index, id)}
-              onCloseOthers={(id) => void closeOthers(index, id)}
+              onClose={(id) => close(index, [id])}
+              onCloseOthers={(id) => closeOthers(index, id)}
               onNew={() => add(index)}
               onEdit={documents.edit}
               onSave={save}
@@ -389,7 +405,7 @@ export function EditorWorkspace({
         asking={asking}
         documents={documents}
         onOpenChange={(next) => !next && setAsking(null)}
-        onClose={(id) => onPanesChange((now) => closeTab(now, asking?.pane ?? now.active, id))}
+        onClose={() => asking?.then?.()}
         onCopied={(id) => {
           setCopied(id);
           open(id);
@@ -401,6 +417,18 @@ export function EditorWorkspace({
             : tabs.current[active]
         }
       />
+      {listing && (
+        <SaveListDialog
+          key={listing.round}
+          open={listing.open}
+          onOpenChange={(next) => setListing({ ...listing, open: next })}
+          unsaved={listing.unsaved}
+          documents={documents}
+          onShow={show}
+          onDone={listing.then}
+          focusAfterClose={() => tabs.current[active]}
+        />
+      )}
     </main>
   );
 }

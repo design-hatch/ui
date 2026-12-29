@@ -54,7 +54,7 @@ export function Recover({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5 p-6">
       <WindowHeading title="上次没有正常退出">
-        找到 {files.length} 份没保存的内容，可以恢复到出问题之前。
+        找到 {files.length} 份没保存的内容，会恢复成新的副本，原来的文件不动。
       </WindowHeading>
       <ScrollArea
         focusable={false}

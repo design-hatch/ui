@@ -14,7 +14,7 @@ import type { Pane, Panes } from "../editor-panes";
 import { EditorWorkspace, type WorkspaceHandle } from "../editor-workspace";
 import type { FindText } from "../find-bar";
 import { useKept } from "../use-kept";
-import { InWindow } from "./in-window";
+import { InWindow, needsShell } from "./in-window";
 import { useGo } from "./use-go";
 
 const LISTED = new Set(PALETTE_FILES.map(({ value }) => value));
@@ -93,10 +93,14 @@ export function EditorWindow({
   const current = panes.list[panes.active]?.current;
   const content = files.find(({ id }) => id === current)?.content;
   const outline = content ? outlineOf(content) : [];
+  // 关窗口、退出应用前，没存好的先问完
+  const leave = () => workspace.current?.leave(needsShell);
 
   return (
     <InWindow
       title="应用名"
+      onClose={leave}
+      actions={{ close: leave, quit: leave }}
       split={panes.list.length > 1}
       groups={[
         {

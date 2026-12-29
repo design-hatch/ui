@@ -91,7 +91,9 @@ export function EmptyState({
           {title}
         </div>
         {description !== null && (
-          <div className={cx("text-ui-text-secondary", md ? "text-ui-sm" : "text-ui-xs")}>
+          <div
+            className={cx("text-pretty text-ui-text-secondary", md ? "text-ui-sm" : "text-ui-xs")}
+          >
             {description}
           </div>
         )}

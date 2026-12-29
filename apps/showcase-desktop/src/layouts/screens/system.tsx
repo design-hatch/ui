@@ -1,19 +1,22 @@
 import { useEffect, useState } from "react";
-import { toast } from "@/components/ui/toast";
 import { fakeRequest } from "../../samples/fake-request";
 import { NOW } from "../../samples/now";
-import { PERMISSIONS } from "../../samples/windows-permissions";
 import { RECOVERED } from "../../samples/windows-recovered";
 import { BUILD, RELEASE, UPDATE_SIZE, VERSION } from "../../samples/windows-release";
 import { About } from "../about";
 import { MB } from "../file-size";
 import type { Screens } from "../names";
-import { type Permission, Permissions } from "../permissions";
+import { Permissions } from "../permissions";
 import { Recover } from "../recover";
 import { UpdateAvailable, UpdateDownload } from "../update-window";
-import { useKept } from "../use-kept";
 import { InSmallWindow } from "./in-small-window";
 import { needsShell, notYet } from "./in-window";
+import {
+  leavePermissions,
+  openSystemSettings,
+  setPermission,
+  usePermissions,
+} from "./permission-store";
 import { dropDownload, takeDownload, updateScreen, watchDownload } from "./update-download";
 import { useGo } from "./use-go";
 
@@ -84,22 +87,19 @@ function AboutScreen() {
 
 function PermissionsScreen() {
   const go = useGo();
-  const [permissions, setPermissions] = useKept("permissions", PERMISSIONS);
-  const change = (key: string, state: Permission["state"]) =>
-    setPermissions((all) => all.map((one) => (one.key === key ? { ...one, state } : one)));
-  const home = () => go("主窗口_双栏");
+  const { permissions } = usePermissions();
+  const leave = () => {
+    leavePermissions();
+    go("主窗口_双栏");
+  };
   return (
     <InSmallWindow>
       <Permissions
         permissions={permissions}
-        onOpenSettings={(key) => {
-          // 假装去系统设置里打开了再回来
-          toast.text("装进桌面外壳后会打开系统设置，这里当作已经打开了");
-          setTimeout(() => change(key, "allowed"), 600);
-        }}
-        onPostpone={(key) => change(key, "later")}
-        onLater={home}
-        onDone={home}
+        onOpenSettings={openSystemSettings}
+        onPostpone={(key) => setPermission(key, "later")}
+        onLater={leave}
+        onDone={leave}
       />
     </InSmallWindow>
   );

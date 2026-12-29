@@ -28,6 +28,7 @@ export {
   type DialogCompareProps,
   DialogList,
   type DialogListItem,
+  type DialogListProps,
   type DialogVersion,
 } from "@/components/ui/parts/dialog-blocks";
 

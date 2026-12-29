@@ -116,7 +116,8 @@ export function EditorPane({
   const writing = useRef(false);
   const [landing, setLanding] = useState<string>();
   useLayoutEffect(() => {
-    if (!box.current) return;
+    // 对话框里正问着这一份，焦点归它
+    if (!box.current || document.activeElement?.closest("[data-modal][data-open]")) return;
     const tab = box.current.querySelector<HTMLElement>("[data-tab][aria-current]");
     if (!writing.current) {
       // 停在标签上按快捷键换的，焦点跟着走
