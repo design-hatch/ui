@@ -270,8 +270,9 @@ function unmoved(to: readonly (number | undefined)[]): ReadonlySet<number> {
 }
 
 /**
- * 内容换了以后滚到哪里，正看着的几项才不会跳。moved 是原来的第几项现在排在第几，没有了的是 undefined。
- * 看着的第一项没有了，或者单独挪走了，它后面的补上来。一项都不剩的是换了另一份，从头看起
+ * 内容换了、排法变了以后滚到哪里，正看着的几项才不会跳。moved 是原来的第几项现在排在第几，没有了的是 undefined。
+ * 看着的第一项没有了，或者单独挪走了，它后面的补上来。一项都不剩的是换了另一份，从头看起。
+ * anchor 也是原来的第几项，它看得见时就按它，变了以后还看得全。宫格变窄时传正停着的那一项
  */
 export function scrollToStay(
   before: Layout,
@@ -280,21 +281,29 @@ export function scrollToStay(
   top: number,
   viewport: number,
   cover = 0,
+  anchor?: number,
 ): number {
   const edge = top + cover;
   const first = rectOf(before, 0);
+  const atTop = !first || edge <= first.top;
+  const seen = indexesIn(before, { left: 0, width: WIDE, top: edge, height: viewport - cover });
+  /** 原来的第 from 项现在排在 to，它还在画面上原来的地方 */
+  const follow = (from: number, to: number) => {
+    const [was, now] = [rectOf(before, from), rectOf(after, to)];
+    return was && now ? top + now.top - was.top : top;
+  };
+  const held = anchor !== undefined && seen.includes(anchor) ? moved(anchor) : undefined;
+  if (anchor !== undefined && held !== undefined)
+    return scrollToShow(after, held, atTop ? top : follow(anchor, held), viewport, cover);
   // 停在最上面的不动，新来的才看得到
-  if (!first || edge <= first.top) return top;
+  if (atTop) return top;
   const to = Array.from({ length: countOf(before) }, (_, index) => moved(index));
   const left = to.filter((index) => index !== undefined).length;
   if (left === 0) return scrollToShow(after, 0, top, viewport, cover);
   const same = unmoved(to);
   // 重新排过序的，没有哪里还算原来的地方
   if (same.size * 2 < left) return top;
-  const seen = indexesIn(before, { left: 0, width: WIDE, top: edge, height: viewport - cover });
   // 宫格看这一行中间的那个：前面少了一个时，不会整行往上挪
   const from = seen[before.columns >> 1] ?? seen[0] ?? to.length;
-  const next = to.find((_, index) => index >= from && same.has(index));
-  const [was, now] = [rectOf(before, from), rectOf(after, next ?? -1)];
-  return was && now ? top + now.top - was.top : top;
+  return follow(from, to.find((_, index) => index >= from && same.has(index)) ?? -1);
 }

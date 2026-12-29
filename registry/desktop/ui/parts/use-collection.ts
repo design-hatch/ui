@@ -20,6 +20,7 @@ import { flushSync } from "react-dom";
 import { isComposing } from "@/components/ui/lib";
 import {
   indexesIn,
+  type Layout,
   layoutOf,
   place,
   type Placed,
@@ -334,6 +335,8 @@ export function useCollection({
   const count = items.length;
   const layout = useMemo(() => layoutOf(shape, view.width, count), [shape, view.width, count]);
   const height = totalHeight(layout);
+  /** 宫格要先量到有多宽，才知道一行几个、每一项在哪里 */
+  const measured = !grid || view.width > 0;
   const frames = useRef<HTMLElement[]>([]);
   /** 最近一次量到的。area 没有取整，换内容时靠它知道原来看着哪一段、滚的是哪一层 */
   const seen = useRef<{ area: Area; view: Area; scroller: Element | undefined; at: number }>(
@@ -359,25 +362,31 @@ export function useCollection({
     else setView(next);
   };
   /** 上一次画的 */
-  const past = useRef({ order: current.order, layout });
-  // 内容换了，正看着的几项留在原来的地方。要赶在重新量之前，量过就不知道原来滚到哪里了
+  const past = useRef<{ order: Order; layout: Layout }>(undefined);
+  // 内容换了，或者重新排过：宫格一行放几个、一项多高变了。正看着的几项都留在原来的地方。
+  // 要赶在重新量之前，量过就不知道原来滚到哪里了
   useLayoutEffect(() => {
+    if (!past.current || !seen.current || !body.current) return;
     const { order: before, layout: from } = past.current;
-    const area = body.current && areaOf(body.current, frames.current);
-    if (before === current.order || !area || !seen.current?.scroller) return;
-    const { area: was, scroller, at } = seen.current;
+    const reflowed = from.columns !== layout.columns || from.height !== layout.height;
+    if (before === current.order && !reflowed) return;
+    // 原来全放得下的，重新排过也可能要滚了
+    const { area: was, at, scroller = scrollersOf(frames.current)[0] } = seen.current;
+    const area = areaOf(body.current, frames.current);
+    if (!area || !scroller) return;
     const { scrollTop, clientHeight, scrollHeight } = scroller;
     // 量过以后又滚了一点的要算上。内容变短、浏览器自己往回收的不算
     const since = scrollTop + clientHeight < scrollHeight - 1 ? scrollTop - at : 0;
     const top = was.top + since;
     const moved = (index: number) => current.order.at.get(before.keys[index] ?? "");
-    const next = scrollToStay(from, layout, moved, top, was.height, cover);
+    const anchor = reflowed ? before.at.get(now.focus ?? "") : undefined;
+    const next = scrollToStay(from, layout, moved, top, was.height, cover, anchor);
     if (next === top) return;
     scroller.scrollBy({ top: next - area.top, behavior: "instant" });
     measure();
-  }, [current.order]);
+  }, [current.order, layout]);
   useLayoutEffect(() => {
-    past.current = { order: current.order, layout };
+    if (measured) past.current = { order: current.order, layout };
   });
   // 内容变短，滚到的地方也会跟着变
   useLayoutEffect(measure, [height, grid]);
@@ -430,8 +439,6 @@ export function useCollection({
     revealItem(body.current, scrollers, layout, index, cover);
     measure();
   };
-  /** 宫格要先量到有多宽，才知道一行几个、每一项在哪里 */
-  const measured = !grid || view.width > 0;
   // 刚打开、外面换了选中：滚到那一项
   useLayoutEffect(() => {
     const own = measured && shown && body.current && ownScroller(body.current, frames.current);

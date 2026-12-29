@@ -296,3 +296,40 @@ test("宫格：上面少一两个不动，少了一行才往上挪", () => {
     );
   assert.deepEqual([0, 1, 2, 4, 5].map(stay), [900, 900, 900, 810, 810]);
 });
+
+const same = (index: number) => index;
+/** 一行 6 个变成 4 个，一项还是高 80、间隔 10；返回滚到哪里 */
+const narrowed = (top: number, anchor?: number) => {
+  const shape = { min: 100, height: 80, gap: 10 };
+  const [wide, narrow] = [layoutOf(shape, 650, 100), layoutOf(shape, 430, 100)];
+  return scrollToStay(wide, narrow, same, top, 400, 0, anchor);
+};
+
+test("宫格变窄：正停着的那一项还在原来的地方", () => {
+  // 80 原来在第 14 行，变窄以后在第 21 行
+  assert.equal(narrowed(907, 80), 907 + 7 * 90);
+  // 停着的那一项看不见，或者没有停过，就按看着的第一行。中间那个是 63，从第 11 行到了第 16 行
+  assert.equal(narrowed(907, 3), 907 + 5 * 90);
+  assert.equal(narrowed(907), 907 + 5 * 90);
+});
+
+test("宫格变窄：正停着的那一项要看得全，外面留 4 画焦点描边", () => {
+  // 停在最上面的，还看得全就不动
+  assert.equal(narrowed(0), 0);
+  assert.equal(narrowed(0, 7), 0);
+  assert.equal(narrowed(0, 24), 6 * 90 + 80 + 4 - 400);
+  // 原来上面、下面被切掉一点的
+  assert.equal(narrowed(907, 60), 15 * 90 - 4);
+  assert.equal(narrowed(907, 84), 21 * 90 + 80 + 4 - 400);
+});
+
+test("换了行高，正看着的几行留在原来的地方", () => {
+  const rows = (height: number) => layoutOf({ height, gap: 2 }, 0, 100);
+  const top = 50 * 46 - 40;
+  assert.equal(scrollToStay(rows(44), rows(36), same, top, 400, 40), 50 * 38 - 40);
+  // 停在往下第 2 行：它不动，它上面的两行各矮了 8
+  assert.equal(scrollToStay(rows(44), rows(36), same, top, 400, 40, 52), 50 * 38 - 40 - 2 * 8);
+  // 停着的那一行同时没有了，还是按看着的第一行
+  const without = (index: number) => (index === 52 ? undefined : index);
+  assert.equal(scrollToStay(rows(44), rows(36), without, top, 400, 40, 52), 50 * 38 - 40);
+});
