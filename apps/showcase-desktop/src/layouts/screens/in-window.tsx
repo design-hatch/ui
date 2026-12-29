@@ -132,11 +132,10 @@ function useFocusAcrossScreens() {
     const from = left;
     left = undefined;
     if (!from || document.activeElement !== document.body) return;
-    const next =
-      from === "sidebar"
-        ? frame.current?.querySelector<HTMLElement>("[data-item][aria-current]")
-        : tabStopIn(frame.current?.querySelector("main"));
-    next?.focus();
+    // 去的那一屏可能没有侧边栏，就停在内容里
+    const item =
+      from === "sidebar" && frame.current?.querySelector<HTMLElement>("[data-item][aria-current]");
+    (item || tabStopIn(frame.current?.querySelector("main")))?.focus();
   }, []);
   return frame;
 }
