@@ -13,12 +13,16 @@ export const InboxGrid = ({ lockedReason, ...view }: InboxGridProps) => (
   <FileGrid
     {...listProps(view)}
     className="min-h-0 flex-1"
-    items={view.inbox.rows.map((item) => ({
-      key: item.id,
-      name: item.name,
-      detail: fileSize(item.size),
-      icon: ICONS[item.kind],
-      disabled: lockedReason(item) !== false,
-    }))}
+    items={view.inbox.rows.map((item) => {
+      const disabled = lockedReason(item) !== false;
+      return {
+        key: item.id,
+        name: item.name,
+        // 一格里放不下整句原因
+        detail: disabled ? "联网后可用" : fileSize(item.size),
+        icon: ICONS[item.kind],
+        disabled,
+      };
+    })}
   />
 );

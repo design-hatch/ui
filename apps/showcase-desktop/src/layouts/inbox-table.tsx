@@ -2,7 +2,13 @@ import { Ellipsis } from "lucide-react";
 import type { ReactNode } from "react";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
-import { NameCell, PersonCell, Table, type TableColumn } from "@/components/ui/table";
+import {
+  NameCell,
+  PersonCell,
+  Table,
+  type TableColumn,
+  type TableProps,
+} from "@/components/ui/table";
 import { Tag } from "@/components/ui/tag";
 import {
   type DocumentItem,
@@ -62,17 +68,26 @@ const columnsAt = (now: string): (TableColumn<DocumentItem> & { key: SortKey })[
 const keyOf = ({ id }: DocumentItem) => id;
 const labelOf = ({ name }: DocumentItem) => name;
 
-export type InboxTableProps = InboxViewProps & {
-  now: string;
-  loading?: boolean;
-  /** 不能选、不能打开的，返回原因 */
-  lockedReason: (item: DocumentItem) => string | false;
-  /** 行尾“更多”里的菜单 */
-  menu: (list: readonly DocumentItem[]) => ReactNode;
-};
+export type InboxTableProps = InboxViewProps &
+  Pick<TableProps<DocumentItem>, "widths" | "onWidthsChange"> & {
+    now: string;
+    loading?: boolean;
+    /** 不能选、不能打开的，返回原因 */
+    lockedReason: (item: DocumentItem) => string | false;
+    /** 行尾“更多”里的菜单 */
+    menu: (list: readonly DocumentItem[]) => ReactNode;
+  };
 
 /** 收件箱的表格。选中、排序、改名的结果都在 useInbox 里 */
-export function InboxTable({ now, loading, lockedReason, menu, ...view }: InboxTableProps) {
+export function InboxTable({
+  now,
+  loading,
+  lockedReason,
+  menu,
+  widths,
+  onWidthsChange,
+  ...view
+}: InboxTableProps) {
   const { rows, chosen, selected, sort, setSort } = view.inbox;
   return (
     <Table
@@ -80,6 +95,8 @@ export function InboxTable({ now, loading, lockedReason, menu, ...view }: InboxT
       inset
       className="min-h-0 flex-1"
       columns={columnsAt(now)}
+      widths={widths}
+      onWidthsChange={onWidthsChange}
       rows={rows}
       rowKey={keyOf}
       rowLabel={labelOf}

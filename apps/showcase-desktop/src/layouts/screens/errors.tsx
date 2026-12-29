@@ -86,8 +86,13 @@ function Offline() {
     if (reason) toast.error("还是没有连接到网络");
     else {
       setOffline(false);
-      setWaiting(0);
-      toast.success(waiting ? `已连接，同步了 ${waiting} 项改动` : "已连接到网络");
+      // 等连接的时候可能又改了几处，按现在的数
+      let synced = 0;
+      setWaiting((count) => {
+        synced = count;
+        return 0;
+      });
+      toast.success(synced ? `已连接，同步了 ${synced} 项改动` : "已连接到网络");
     }
     return reason;
   });
