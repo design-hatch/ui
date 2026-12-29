@@ -56,7 +56,7 @@ export function ContentCard({
   return (
     <article
       className={cx(
-        "group/card relative isolate flex min-w-0 flex-col rounded-ui-3xl bg-ui-bg-surface shadow-ui-sm transition-shadow duration-ui-fast hover:shadow-ui-md",
+        "group/card relative isolate flex min-w-0 flex-col rounded-ui-3xl bg-ui-bg-surface shadow-ui-sm transition-shadow duration-ui-fast hover:shadow-ui-md forced-colors:border",
         variant !== "text" && "p-2",
         feature && "ui-tablet:flex-row ui-tablet:items-center",
         className,

@@ -24,7 +24,7 @@ export function Card({ id, title, description, actions, footer, children, classN
       id={id}
       aria-labelledby={title === undefined ? undefined : titleId}
       className={cx(
-        "flex min-w-0 flex-col rounded-ui-md bg-ui-bg-surface inset-ring inset-ring-ui-border-default outline-none",
+        "flex min-w-0 flex-col rounded-ui-md bg-ui-bg-surface inset-ring inset-ring-ui-border-default outline-none forced-colors:border",
         className,
       )}
     >

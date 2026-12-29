@@ -60,7 +60,7 @@ export function AnnouncementBar({
       render={<section aria-label={open ? "公告" : undefined} className={look.bar} />}
     >
       <Collapsible.Panel className={dismissMotion}>
-        <div className="flex min-h-11 items-center gap-3 px-4 py-3 ui-tablet:px-6 ui-tablet:py-1.5">
+        <div className="flex min-h-11 items-center gap-3 px-4 py-3 ui-tablet:px-6 ui-tablet:py-1.5 forced-colors:border-b">
           {/* 和右边的关闭一样宽，文字才在正中 */}
           {!permanent && <span className="hidden w-8 shrink-0 ui-tablet:block" />}
           <div className="flex min-w-0 flex-1 flex-col items-start gap-x-3 gap-y-0.5 text-ui-md ui-tablet:flex-row ui-tablet:items-center ui-tablet:justify-center">

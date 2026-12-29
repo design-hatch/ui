@@ -28,9 +28,15 @@ export const ProgressTrack = ({
   state?: ProgressState;
   className: string;
 }) => (
-  <BaseProgress.Track className={cx("overflow-hidden bg-ui-bg-sunken", className)}>
+  <BaseProgress.Track
+    className={cx("overflow-hidden bg-ui-bg-sunken forced-colors:border", className)}
+  >
     <BaseProgress.Indicator
-      className={cx("rounded-[inherit] transition-[width]", slide, BARS[state])}
+      className={cx(
+        "rounded-[inherit] transition-[width] forced-colors:bg-[CanvasText]",
+        slide,
+        BARS[state],
+      )}
     />
   </BaseProgress.Track>
 );
@@ -115,12 +121,19 @@ const Ring = ({ value, state }: { value: number; state: ProgressState }) => (
     stroke="currentColor"
     className="absolute inset-0 -rotate-90"
   >
-    <circle {...RING} className="text-ui-bg-sunken" />
+    <circle
+      {...RING}
+      className="text-ui-bg-sunken forced-colors:text-[CanvasText] forced-colors:opacity-30"
+    />
     <circle
       {...RING}
       strokeDasharray="100 100"
       strokeDashoffset={100 - value}
-      className={cx("transition-[stroke-dashoffset]", slide, ARCS[state])}
+      className={cx(
+        "transition-[stroke-dashoffset] forced-colors:text-[CanvasText]",
+        slide,
+        ARCS[state],
+      )}
     />
   </svg>
 );

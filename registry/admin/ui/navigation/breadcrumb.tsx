@@ -56,7 +56,13 @@ export function Breadcrumb({ items, renderLink }: BreadcrumbProps) {
                   <Separator />
                 </>
               )}
-              <li className={cx("min-w-0 truncate", !last && "shrink-0")}>
+              {/* 只有最后一级会截断。高对比度下前面几级不裁，链接的焦点框才画得全 */}
+              <li
+                className={cx(
+                  "min-w-0 truncate",
+                  !last && "shrink-0 forced-colors:overflow-visible",
+                )}
+              >
                 {last ? (
                   <span aria-current="page" className="font-medium text-ui-text-primary">
                     {label}

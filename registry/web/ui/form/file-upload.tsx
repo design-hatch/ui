@@ -277,7 +277,10 @@ const Outline = ({ className }: { className: string }) => (
     <rect
       width="100%"
       height="100%"
-      className={cx("fill-none [rx:var(--radius-ui-2xl)]", className)}
+      className={cx(
+        "fill-none [rx:var(--radius-ui-2xl)] forced-colors:stroke-[CanvasText]",
+        className,
+      )}
     />
   </svg>
 );
@@ -319,7 +322,7 @@ function Row({
       tabIndex={-1}
       aria-labelledby={nameId}
       className={cx(
-        "flex items-center gap-3 rounded-ui-xl bg-ui-bg-surface p-3 shadow-ui-sm",
+        "flex items-center gap-3 rounded-ui-xl bg-ui-bg-surface p-3 shadow-ui-sm forced-colors:border",
         focusEdge,
       )}
     >

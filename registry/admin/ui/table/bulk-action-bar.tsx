@@ -57,7 +57,7 @@ export function BulkActionBar({
       aria-label="批量操作"
       inert={!open}
       className={cx(
-        "flex h-12 w-max items-center gap-3 rounded-ui-md bg-ui-bg-raised pr-2 pl-4 shadow-ui-lg transition-[opacity,translate,visibility]",
+        "flex h-12 w-max items-center gap-3 rounded-ui-md bg-ui-bg-raised pr-2 pl-4 shadow-ui-lg transition-[opacity,translate,visibility] forced-colors:border",
         open
           ? "duration-ui-normal ease-ui-enter"
           : "invisible opacity-0 duration-ui-fast ease-ui-exit motion-safe:translate-y-2",

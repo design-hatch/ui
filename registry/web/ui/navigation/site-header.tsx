@@ -66,9 +66,9 @@ export function SiteHeader({
     <header
       className={cx(
         "sticky top-0 z-40 transition-[background-color,box-shadow] duration-ui-normal ease-ui-standard",
-        raised ? "bg-ui-bg-raised shadow-ui-sm" : "shadow-none",
-        // 压在深色画面上，悬停的颜色按深色主题取
-        media && "dark",
+        raised ? "bg-ui-bg-raised shadow-ui-sm forced-colors:outline" : "shadow-none",
+        // 压在深色画面上，悬停的颜色按深色主题取。高对比度下字换成系统的颜色，要垫上底才看得清
+        media && "dark forced-colors:bg-[Canvas]",
         tone === "media" && "-mb-14 ui-tablet:-mb-18",
       )}
     >
@@ -216,7 +216,10 @@ export function SiteHeader({
 const navItem = (current: boolean | undefined, media: boolean) =>
   cx(
     "group/nav inline-flex min-h-10 items-center gap-1 rounded-ui-full px-4 text-ui-lg whitespace-nowrap transition-colors duration-ui-fast",
-    current ? "font-semibold" : "font-medium",
+    // 高对比度下看不出品牌色，正在看的那一页描一圈边
+    current
+      ? "font-semibold forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
+      : "font-medium",
     media
       ? "text-ui-text-on-media hover:bg-ui-bg-pressed focus-visible:outline-ui-text-on-media data-popup-open:bg-ui-bg-pressed"
       : cx(

@@ -38,13 +38,13 @@ export function Timeline({ items, className }: TimelineProps) {
                   className={cx(
                     "size-2.5 rounded-ui-full",
                     state === "current"
-                      ? "bg-ui-border-selected"
+                      ? "bg-ui-border-selected forced-colors:bg-[Highlight]"
                       : "border-2 border-ui-control-off bg-ui-bg-surface",
                   )}
                 />
               </span>
             )}
-            <span className="w-px flex-1 bg-ui-border-default group-last/item:hidden" />
+            <span className="w-px flex-1 bg-ui-border-default group-last/item:hidden forced-colors:bg-[CanvasText]" />
           </span>
           <div className="min-w-0 flex-1 group-not-last/item:pb-3">
             <p

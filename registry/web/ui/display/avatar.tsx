@@ -49,7 +49,7 @@ export function Avatar({
     >
       <BaseAvatar.Root
         className={cx(
-          "inline-flex items-center justify-center overflow-hidden rounded-ui-full leading-none font-semibold select-none",
+          "inline-flex items-center justify-center overflow-hidden rounded-ui-full leading-none font-semibold select-none forced-colors:border",
           icon
             ? "bg-ui-bg-sunken text-ui-text-secondary inset-ring inset-ring-ui-border-subtle"
             : "bg-ui-brand-muted text-ui-brand-text",
@@ -64,7 +64,7 @@ export function Avatar({
       {online && (
         <span
           className={cx(
-            "absolute right-0 bottom-0 rounded-ui-full bg-ui-success-solid ring-2 ring-ui-bg-surface",
+            "absolute right-0 bottom-0 rounded-ui-full bg-ui-success-solid ring-2 ring-ui-bg-surface forced-colors:bg-[Highlight]",
             look.dot,
           )}
         />

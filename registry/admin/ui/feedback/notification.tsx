@@ -101,7 +101,7 @@ function Notifications() {
         toast={item}
         swipeDirection={[]}
         className={cx(
-          "pointer-events-auto flex gap-3 rounded-ui-md bg-ui-bg-raised p-4 shadow-ui-lg data-limited:hidden",
+          "pointer-events-auto flex gap-3 rounded-ui-md bg-ui-bg-raised p-4 shadow-ui-lg data-limited:hidden forced-colors:border",
           focusOuter,
           dropMotion,
         )}

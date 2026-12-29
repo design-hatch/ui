@@ -91,11 +91,11 @@ function LinkChip({ selected = false, count, className, children, ...rest }: Lin
 const chipClass = (selected: boolean, disabled: boolean, className: string | undefined) =>
   cx(
     // 触屏上高度不到 44，点按的范围往外扩
-    "relative inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-ui-full px-4 py-2 text-ui-md font-medium transition-colors duration-ui-fast pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-0.5",
+    "relative inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-ui-full px-4 py-2 text-ui-md font-medium transition-colors duration-ui-fast pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-0.5 forced-colors:border",
     disabled
       ? "bg-ui-bg-disabled text-ui-text-disabled"
       : selected
-        ? "bg-ui-brand-solid text-ui-brand-on-solid hover:bg-ui-brand-solid-hover active:bg-ui-brand-solid-pressed"
+        ? "bg-ui-brand-solid text-ui-brand-on-solid hover:bg-ui-brand-solid-hover active:bg-ui-brand-solid-pressed forced-colors:not-focus-visible:outline-2 forced-colors:not-focus-visible:-outline-offset-2"
         : cx("bg-ui-bg-raised text-ui-text-primary shadow-ui-sm", layer, layerHover),
     focusRing,
     className,

@@ -22,13 +22,14 @@ const LOOKS: Record<IconButtonVariant, { live: string; disabled: string }> = {
     disabled: gray,
   },
   media: {
-    // 压在照片上，不随深浅色切换。加 dark 是为了取深色下叠的那层白
+    // 压在照片上，不随深浅色切换。加 dark 是为了取深色下叠的那层白。
+    // 高对比度下图标换成系统的颜色，底色也要换成不透明的，深色照片上才看得清
     live: cx(
-      "dark bg-ui-bg-media-overlay text-ui-text-on-media focus-visible:outline-ui-text-on-media",
+      "dark bg-ui-bg-media-overlay text-ui-text-on-media focus-visible:outline-ui-text-on-media forced-colors:bg-[Canvas]",
       layer,
       "hover:after:bg-ui-bg-pressed active:after:bg-ui-text-on-media/22",
     ),
-    disabled: "bg-ui-bg-media-overlay text-ui-text-on-media opacity-40",
+    disabled: "bg-ui-bg-media-overlay text-ui-text-on-media opacity-40 forced-colors:bg-[Canvas]",
   },
 };
 
@@ -70,6 +71,8 @@ export function IconButton(props: IconButtonProps) {
       "inline-flex shrink-0 items-center justify-center rounded-ui-full pointer-coarse:before:absolute",
       disabled ? cx("relative", look.disabled) : look.live,
       variant === "primary" && !disabled && "relative",
+      // 高对比度下没有底色，描一圈边。ghost 平时也没有底，不描
+      variant !== "ghost" && "forced-colors:border",
       SIZES[size].box,
       focusRing,
       className,

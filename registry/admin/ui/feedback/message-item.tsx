@@ -79,7 +79,10 @@ export function MessageItem({
         {actions && <div className="relative z-1 flex w-fit gap-2 pt-1">{actions}</div>}
       </div>
       {unread && (
-        <span aria-hidden className="size-2 shrink-0 rounded-ui-full bg-ui-border-selected" />
+        <span
+          aria-hidden
+          className="size-2 shrink-0 rounded-ui-full bg-ui-border-selected forced-colors:bg-[Highlight]"
+        />
       )}
     </li>
   );

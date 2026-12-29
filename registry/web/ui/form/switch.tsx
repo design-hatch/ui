@@ -60,7 +60,7 @@ export function Switch({
       readOnly={loading}
       aria-busy={loading || undefined}
       className={cx(
-        "inline-flex h-7 w-12 shrink-0 items-center rounded-ui-full p-1 transition-colors duration-ui-fast",
+        "inline-flex h-7 w-12 shrink-0 items-center rounded-ui-full p-1 transition-colors duration-ui-fast forced-colors:border forced-colors:p-[3px]",
         layer,
         // 点按的范围上下各扩 8，凑够 44
         "before:absolute before:inset-x-0 before:-inset-y-2",
@@ -79,6 +79,8 @@ export function Switch({
       <BaseSwitch.Thumb
         className={cx(
           "flex size-5 items-center justify-center rounded-ui-full bg-ui-control-knob shadow-ui-sm data-checked:translate-x-5",
+          // 高对比度下圆钮涂满，里面有转圈时只描边
+          loading ? "forced-colors:border" : "forced-colors:bg-[ButtonText]",
           switchMotion,
         )}
       >

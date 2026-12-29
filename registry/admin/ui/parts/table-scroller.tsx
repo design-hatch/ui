@@ -39,10 +39,15 @@ export function TableScroller({
       <ScrollArea.Viewport
         ref={ref}
         style={padding}
-        className="relative flex min-h-0 flex-1 flex-col [container-type:inline-size] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ui-border-focus"
+        className="peer relative flex min-h-0 flex-1 flex-col [container-type:inline-size] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ui-border-focus"
       >
         <ScrollArea.Content className="flex flex-1 flex-col">{children}</ScrollArea.Content>
       </ScrollArea.Viewport>
+      {/* 焦点框会被单元格盖住，高对比度下在最上面另画一圈 */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-20 hidden forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:peer-focus-visible:block"
+      />
       <ScrollArea.Scrollbar
         orientation="horizontal"
         style={{ position: "relative" }}
@@ -58,4 +63,4 @@ export function TableScroller({
   );
 }
 
-const thumb = "rounded-ui-full bg-ui-control-off";
+const thumb = "rounded-ui-full bg-ui-control-off forced-colors:bg-[CanvasText]";

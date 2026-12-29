@@ -223,7 +223,9 @@ export function RichTextToolbar({
   );
 }
 
-const Line = () => <Toolbar.Separator className="h-4 w-px shrink-0 bg-ui-border-default" />;
+const Line = () => (
+  <Toolbar.Separator className="h-4 w-px shrink-0 bg-ui-border-default forced-colors:bg-[CanvasText]" />
+);
 
 /** 工具栏里的一个按钮 */
 function Tool({

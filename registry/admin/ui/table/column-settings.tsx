@@ -152,7 +152,7 @@ function Columns({ value, onValueChange }: Pick<ColumnSettingsProps, "value" | "
         className={cx(
           "group/column relative flex h-8 shrink-0 items-center gap-2 rounded-ui-md px-2",
           own
-            ? "z-1 bg-ui-bg-raised shadow-ui-lg"
+            ? "z-1 bg-ui-bg-raised shadow-ui-lg forced-colors:outline"
             : drag
               ? "motion-safe:transition-[translate] motion-safe:duration-ui-fast motion-safe:ease-ui-standard"
               : "hover:bg-ui-bg-hover",

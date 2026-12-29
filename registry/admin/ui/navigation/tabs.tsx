@@ -58,7 +58,7 @@ export function Tabs<Value extends string>({
       }}
       className={cx("flex min-h-0 min-w-0 flex-col", className)}
     >
-      <div className="relative isolate shrink-0 after:absolute after:inset-x-0 after:bottom-0 after:-z-1 after:h-px after:bg-ui-border-default">
+      <div className="relative isolate shrink-0 after:absolute after:inset-x-0 after:bottom-0 after:-z-1 after:h-px after:bg-ui-border-default forced-colors:after:bg-[CanvasText]">
         <BaseTabs.List
           ref={scroller}
           aria-label={label}
@@ -95,7 +95,7 @@ export function Tabs<Value extends string>({
               </BaseTabs.Tab>
             );
           })}
-          <BaseTabs.Indicator className="absolute bottom-0 left-0 h-0.5 w-(--active-tab-width) translate-x-(--active-tab-left) bg-ui-border-selected transition-[translate,width] duration-ui-normal ease-ui-standard motion-reduce:transition-none" />
+          <BaseTabs.Indicator className="absolute bottom-0 left-0 h-0.5 w-(--active-tab-width) translate-x-(--active-tab-left) bg-ui-border-selected transition-[translate,width] duration-ui-normal ease-ui-standard motion-reduce:transition-none forced-colors:bg-[Highlight]" />
         </BaseTabs.List>
       </div>
       {children !== undefined && (

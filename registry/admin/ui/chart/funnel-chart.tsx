@@ -59,11 +59,11 @@ export function FunnelChart({
                     {formatValue(value)}
                   </span>
                 </div>
-                <div className="h-3 overflow-hidden rounded-ui-sm bg-ui-bg-sunken">
+                <div className="h-3 overflow-hidden rounded-ui-sm bg-ui-bg-sunken forced-colors:border">
                   {value > 0 && (
                     <div
                       // 再少也看得见一点
-                      className="h-full min-w-0.5 rounded-ui-sm bg-ui-chart-1"
+                      className="h-full min-w-0.5 rounded-ui-sm bg-ui-chart-1 forced-colors:forced-color-adjust-none"
                       style={{ width: `${(value / max) * 100}%` }}
                     />
                   )}

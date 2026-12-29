@@ -124,7 +124,13 @@ function Donut({
           role="img"
           aria-label={label}
           {...plot}
-          className={cx("relative shrink-0 rounded-ui-full", plotFocus)}
+          className={cx(
+            "relative shrink-0 rounded-ui-full",
+            plotFocus,
+            // 全是 0 的那圈底色很淡，高对比度下看不出来
+            total <= 0 &&
+              "forced-colors:[&_path]:fill-[CanvasText] forced-colors:[&_path]:opacity-30",
+          )}
           style={{ width: SIZE, height: SIZE }}
         >
           <PieChart
@@ -252,7 +258,10 @@ function Ring({ value, caption, label, loading, className }: RingDonut) {
       )}
     >
       <svg viewBox="0 0 144 144" fill="none" className="absolute inset-2 -rotate-90">
-        <circle {...RING} className="stroke-ui-bg-sunken" />
+        <circle
+          {...RING}
+          className="stroke-ui-bg-sunken forced-colors:stroke-[CanvasText] forced-colors:opacity-30"
+        />
         {/* 满了就画整圈，不然接头的地方有一条细缝 */}
         {now > 0 && (
           <circle

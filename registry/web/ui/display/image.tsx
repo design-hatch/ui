@@ -38,6 +38,7 @@ export function Image({ children, ratio = "16:9", caption, className }: ImagePro
       <div
         className={cx(
           "relative isolate overflow-hidden rounded-ui-2xl bg-ui-bg-sunken",
+          state !== "loaded" && "forced-colors:border",
           RATIOS[ratio],
         )}
       >

@@ -57,13 +57,15 @@ export function CompareTable({ label = "方案对比", plans, groups }: CompareT
 const line = "border-t border-ui-border-subtle";
 /** 不画线的也留着那 1，文字才和旁边的对齐 */
 const noLine = "border-t border-transparent";
+/** 推荐的那一列。高对比度下没有底色，两边画线框起来 */
+const raised = "bg-ui-brand-subtle forced-colors:border-x";
 
 function FullTable({ label, plans, groups }: Required<CompareTableProps>) {
   const prices = plans.some(({ price }) => price);
   const actions = plans.some(({ action }) => action);
   const lastRow = groups.at(-1)?.rows.at(-1);
   return (
-    <div className="w-full rounded-ui-3xl bg-ui-bg-surface p-8 shadow-ui-sm max-ui-tablet:hidden">
+    <div className="w-full rounded-ui-3xl bg-ui-bg-surface p-8 shadow-ui-sm max-ui-tablet:hidden forced-colors:border">
       {/* 每一列都留了最小的宽度，方案多、按钮的字长时放不下，在里面横向滑动。多出来的 1 给按钮的焦点描边 */}
       <SideScroller label={label} className="-m-1 rounded-ui-md p-1">
         <table className="w-full border-separate border-spacing-0 text-ui-lg wrap-anywhere text-ui-text-primary">
@@ -86,7 +88,7 @@ function FullTable({ label, plans, groups }: Required<CompareTableProps>) {
                   className={cx(
                     "min-w-30 px-4 pt-5 text-ui-xl leading-ui-snug font-bold",
                     !prices && !actions && "pb-5",
-                    plan.featured && "rounded-t-ui-xl bg-ui-brand-subtle",
+                    plan.featured && cx("rounded-t-ui-xl forced-colors:border-t", raised),
                   )}
                 >
                   <PlanName {...plan} />
@@ -104,7 +106,7 @@ function FullTable({ label, plans, groups }: Required<CompareTableProps>) {
                     className={cx(
                       "px-4 pt-3 text-center align-top text-ui-md text-ui-text-secondary",
                       !actions && "pb-5",
-                      featured && "bg-ui-brand-subtle",
+                      featured && raised,
                     )}
                   >
                     {price}
@@ -118,10 +120,7 @@ function FullTable({ label, plans, groups }: Required<CompareTableProps>) {
                   <span className="sr-only">选择方案</span>
                 </th>
                 {plans.map(({ value, action, featured }) => (
-                  <td
-                    key={value}
-                    className={cx("px-4 pt-3 pb-5 text-center", featured && "bg-ui-brand-subtle")}
-                  >
+                  <td key={value} className={cx("px-4 pt-3 pb-5 text-center", featured && raised)}>
                     {action && (
                       // 列跟着按钮变宽，字不换行；长过 212 的才换，桌面上四档都放得下
                       <PlanButton
@@ -144,7 +143,7 @@ function FullTable({ label, plans, groups }: Required<CompareTableProps>) {
                     {name}
                   </th>
                   {plans.map(({ value, featured }) => (
-                    <td key={value} className={cx(featured && "bg-ui-brand-subtle")} />
+                    <td key={value} className={cx(featured && raised)} />
                   ))}
                 </tr>
               )}
@@ -158,8 +157,8 @@ function FullTable({ label, plans, groups }: Required<CompareTableProps>) {
                       key={value}
                       className={cx(
                         "h-14 px-4 py-3 text-center",
-                        featured ? cx(noLine, "bg-ui-brand-subtle") : line,
-                        featured && row === lastRow && "rounded-b-ui-xl",
+                        featured ? cx(noLine, raised) : line,
+                        featured && row === lastRow && "rounded-b-ui-xl forced-colors:border-b",
                       )}
                     >
                       <Value>{row.values[value]}</Value>
@@ -191,7 +190,7 @@ function OneByOne({ label, plans, groups }: Required<CompareTableProps>) {
           fill
         />
       )}
-      <div className="relative rounded-ui-3xl bg-ui-bg-surface px-5 pt-2 pb-4 shadow-ui-sm">
+      <div className="relative rounded-ui-3xl bg-ui-bg-surface px-5 pt-2 pb-4 shadow-ui-sm forced-colors:border">
         {plans.map(({ value, ...plan }) => (
           <FoundPanel key={value} hidden={value !== current} onFound={() => setWanted(value)}>
             <table className="w-full table-fixed border-separate border-spacing-0 text-ui-lg wrap-anywhere text-ui-text-primary">

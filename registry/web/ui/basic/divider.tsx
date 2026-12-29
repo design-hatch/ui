@@ -9,7 +9,7 @@ export type DividerProps = {
   className?: string;
 };
 
-const line = "h-px flex-1 bg-ui-border-default";
+const line = "h-px flex-1 bg-ui-border-default forced-colors:bg-[CanvasText]";
 
 /** 分割线 Divider：优先用留白分开，区块之间不加线 */
 export function Divider({ inset = false, children, className }: DividerProps) {

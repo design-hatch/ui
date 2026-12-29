@@ -79,6 +79,8 @@ type Shape = {
 const shapeClass = (size: ButtonSize) =>
   cx(
     "inline-flex shrink-0 items-center justify-center gap-2 rounded-ui-full font-semibold whitespace-nowrap",
+    // 高对比度下没有底色，描一圈边才看得出是按钮
+    "forced-colors:border",
     SIZES[size].box,
     focusRing,
   );

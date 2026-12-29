@@ -64,7 +64,7 @@ export function CommandPalette({ open, onOpenChange, shortcut, ...rest }: Comman
           aria-label="命令面板"
           className={cx(
             // 上边不动，结果变多变少时只往下长
-            "fixed top-[12dvh] left-1/2 z-50 flex max-h-[76dvh] w-125 max-w-[calc(100vw-48px)] -translate-x-1/2 flex-col rounded-ui-lg bg-ui-bg-raised shadow-ui-lg outline-none",
+            "fixed top-[12dvh] left-1/2 z-50 flex max-h-[76dvh] w-125 max-w-[calc(100vw-48px)] -translate-x-1/2 flex-col rounded-ui-lg bg-ui-bg-raised shadow-ui-lg outline-none forced-colors:border",
             centerMotion,
           )}
         >

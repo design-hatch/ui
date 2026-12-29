@@ -57,7 +57,8 @@ export function SegmentedControl({
   });
   const current = selectedOf(options, chosen);
   const spot = useSelectedSpot(root, current);
-  const mark = "rounded-ui-full bg-ui-bg-raised shadow-ui-sm";
+  const mark =
+    "rounded-ui-full bg-ui-bg-raised shadow-ui-sm forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1";
   return (
     <RadioGroup
       ref={root}
@@ -71,7 +72,7 @@ export function SegmentedControl({
       }}
       disabled={disabled}
       className={cx(
-        "relative isolate h-12 max-w-full rounded-ui-full bg-ui-bg-sunken p-1",
+        "relative isolate h-12 max-w-full rounded-ui-full bg-ui-bg-sunken p-1 forced-colors:outline forced-colors:-outline-offset-1",
         fill ? "flex w-full" : "inline-flex",
         className,
       )}

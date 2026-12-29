@@ -68,6 +68,10 @@ const shapeClass = (size: ButtonSize, flush?: boolean) =>
     SIZES[size].box,
     // 没有留白时，悬停的底色往两边多出 6，不贴着字
     flush ? "rounded-ui-sm after:-inset-x-1.5" : cx("rounded-ui-md", SIZES[size].padding),
+    // 高对比度下没有底色，描一圈边才看得出是按钮。没有留白的描在外面，不贴着字
+    flush
+      ? "forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:outline-offset-2"
+      : "forced-colors:border",
     focusOuter,
   );
 

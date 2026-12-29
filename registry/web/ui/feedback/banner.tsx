@@ -61,7 +61,7 @@ export function Banner({
       <Collapsible.Panel className={dismissMotion}>
         <div
           className={cx(
-            "flex gap-3 rounded-ui-2xl py-4 pr-3 pl-4 ui-tablet:pr-4 ui-tablet:pl-5",
+            "flex gap-3 rounded-ui-2xl py-4 pr-3 pl-4 ui-tablet:pr-4 ui-tablet:pl-5 forced-colors:border",
             TONES[tone],
             className,
           )}

@@ -244,7 +244,7 @@ export function FilterBuilder({
       </div>
       {onApply && (
         <>
-          <div className="h-px shrink-0 bg-ui-border-default" />
+          <div className="h-px shrink-0 bg-ui-border-default forced-colors:bg-[CanvasText]" />
           <div className="flex flex-wrap items-center justify-between gap-2">
             {onSaveView && (
               <Button

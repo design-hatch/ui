@@ -123,8 +123,10 @@ export function MenuItem({
 }
 
 /** 和选中的选项一个样子 */
-const CURRENT =
-  "aria-[current=page]:bg-ui-brand-muted aria-[current=page]:font-medium not-data-disabled:aria-[current=page]:text-ui-brand-text";
+const CURRENT = cx(
+  "aria-[current=page]:bg-ui-brand-muted aria-[current=page]:font-medium not-data-disabled:aria-[current=page]:text-ui-brand-text",
+  "forced-colors:aria-[current=page]:outline forced-colors:aria-[current=page]:-outline-offset-1 forced-colors:aria-[current=page]:outline-solid",
+);
 
 const iconColor =
   "shrink-0 text-ui-text-secondary group-data-disabled/option:text-ui-text-disabled";
@@ -155,6 +157,7 @@ export function MenuSub({
         className={cx(
           optionRow,
           "group/option text-ui-text-primary data-popup-open:after:bg-ui-bg-hover",
+          "forced-colors:data-popup-open:outline-2 forced-colors:data-popup-open:-outline-offset-2 forced-colors:data-popup-open:outline-solid",
         )}
       >
         {Icon && <Icon size={16} className={iconColor} />}
@@ -245,7 +248,7 @@ export function MenuCheck({
       <span
         aria-hidden
         className={cx(
-          "flex size-4 shrink-0 items-center justify-center rounded-ui-sm text-ui-brand-on-solid",
+          "flex size-4 shrink-0 items-center justify-center rounded-ui-sm text-ui-brand-on-solid forced-colors:border",
           checked
             ? disabled
               ? "bg-ui-control-off"

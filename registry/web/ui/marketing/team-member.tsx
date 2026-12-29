@@ -36,14 +36,15 @@ export function TeamMember(props: TeamMemberProps) {
   );
   if (props.variant === "avatar")
     return (
-      <figure className="flex min-w-0 flex-col items-center gap-4 rounded-ui-3xl bg-ui-bg-surface p-6 text-center text-balance shadow-ui-sm">
+      <figure className="flex min-w-0 flex-col items-center gap-4 rounded-ui-3xl bg-ui-bg-surface p-6 text-center text-balance shadow-ui-sm forced-colors:border">
         <Avatar name={name} src={props.avatar} size="xl" />
         {text}
       </figure>
     );
   return (
     <figure className="flex min-w-0 flex-col gap-4">
-      <div className="relative aspect-square overflow-hidden rounded-ui-3xl bg-ui-bg-sunken *:size-full *:object-cover">
+      {/* 高对比度下 Image 没加载出来时会描边，圆角要和外面一样，不然四个角的边会被裁断 */}
+      <div className="relative aspect-square overflow-hidden rounded-ui-3xl bg-ui-bg-sunken *:size-full *:object-cover forced-colors:[&_div]:rounded-ui-3xl">
         {props.image}
       </div>
       {text}

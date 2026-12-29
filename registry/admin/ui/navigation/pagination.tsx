@@ -145,7 +145,7 @@ function Cell({
         disabled
           ? "text-ui-text-disabled"
           : selected
-            ? "bg-ui-brand-muted font-semibold text-ui-brand-text"
+            ? "bg-ui-brand-muted font-semibold text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
             : "text-ui-text-primary transition-colors duration-ui-fast hover:bg-ui-bg-hover",
         className,
       )}

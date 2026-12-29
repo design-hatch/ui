@@ -233,15 +233,18 @@ function Card({
   return (
     <ChoiceLabel
       className={cx(
-        "relative flex min-w-0 gap-4 rounded-ui-2xl p-5 transition-[background-color,box-shadow] duration-ui-fast",
+        "relative flex min-w-0 gap-4 rounded-ui-2xl p-5 transition-[background-color,box-shadow] duration-ui-fast forced-colors:border",
         // 只有一行标题时，和图标、圈对齐中线
         description ? "items-start" : "items-center",
         "has-focus-visible:outline-2 has-focus-visible:outline-ui-border-focus [&_[role=checkbox]]:outline-none!",
+        // 高对比度下选中的描粗一点，焦点离开一点画，两样同时有也分得出来
+        "forced-colors:has-focus-visible:outline-offset-2",
         disabled
           ? "bg-ui-bg-disabled"
           : cx(
               "cursor-pointer bg-ui-bg-surface shadow-ui-sm hover:shadow-ui-md",
-              checked && "inset-ring-2 inset-ring-ui-border-selected",
+              checked &&
+                "inset-ring-2 inset-ring-ui-border-selected forced-colors:not-has-focus-visible:outline-2 forced-colors:not-has-focus-visible:-outline-offset-2",
             ),
       )}
     >

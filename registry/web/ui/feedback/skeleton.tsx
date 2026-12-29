@@ -27,7 +27,7 @@ export const SkeletonBlock = ({ className }: { className: string }) => (
   <span
     aria-hidden
     className={cx(
-      "block max-w-full shrink-0 animate-pulse bg-ui-border-subtle [animation-duration:1.5s] [animation-timing-function:linear] motion-reduce:animate-none",
+      "block max-w-full shrink-0 animate-pulse bg-ui-border-subtle [animation-duration:1.5s] [animation-timing-function:linear] motion-reduce:animate-none forced-colors:border",
       className,
     )}
   />
@@ -64,9 +64,13 @@ export function Skeleton({ type = "text", label, className }: SkeletonProps) {
     return (
       <SkeletonGroup
         label={label}
-        className={cx("overflow-hidden rounded-ui-3xl bg-ui-bg-surface shadow-ui-sm", className)}
+        className={cx(
+          "overflow-hidden rounded-ui-3xl bg-ui-bg-surface shadow-ui-sm forced-colors:border",
+          className,
+        )}
       >
-        <SkeletonBlock className="aspect-video" />
+        {/* 贴着卡片的边，高对比度下只在下面画一条线，不和卡片的边叠成两条 */}
+        <SkeletonBlock className="aspect-video forced-colors:border-x-0 forced-colors:border-t-0" />
         <div className="flex flex-col gap-3 p-6">
           <Bar className="h-5 w-18" />
           <Bar className="h-5.5 w-70" />

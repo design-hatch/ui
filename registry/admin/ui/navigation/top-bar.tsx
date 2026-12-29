@@ -151,6 +151,6 @@ const menuItem = (selected: boolean) =>
     menuBox,
     focusInner,
     selected
-      ? "bg-ui-brand-solid font-medium text-ui-brand-on-solid"
+      ? "bg-ui-brand-solid font-medium text-ui-brand-on-solid forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
       : "text-ui-text-primary transition-colors duration-ui-fast hover:bg-ui-bg-hover data-popup-open:bg-ui-bg-pressed",
   );

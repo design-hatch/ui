@@ -209,7 +209,8 @@ function DayButton({
   }, [focused]);
   const off = Boolean(modifiers["disabled"]);
   const now = !outside && Boolean(modifiers["today"]);
-  const solid = !outside && Boolean(modifiers["selected"]) && !modifiers["range_middle"];
+  const middle = !outside && Boolean(modifiers["range_middle"]);
+  const solid = !outside && Boolean(modifiers["selected"]) && !middle;
   return (
     <button
       {...rest}
@@ -223,11 +224,17 @@ function DayButton({
         "mx-auto flex size-8 cursor-default items-center justify-center rounded-ui-md font-ui-number text-ui-md",
         focusOuter,
         solid
-          ? "bg-ui-brand-solid font-semibold text-ui-brand-on-solid"
+          ? cx(
+              "bg-ui-brand-solid font-semibold text-ui-brand-on-solid",
+              // 高对比度下品牌色没了，换成系统的选中色，不然和今天那一格分不出来
+              "forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:outline-[color:CanvasText] forced-colors:forced-color-adjust-none",
+            )
           : cx(
               layer,
               !off && "hover:after:bg-ui-bg-hover",
-              now && "font-semibold inset-ring inset-ring-ui-border-selected",
+              now && "font-semibold inset-ring inset-ring-ui-border-selected forced-colors:border",
+              // 高对比度下一段的底色没了，用上下两条边连起来
+              middle && "forced-colors:w-full forced-colors:rounded-none forced-colors:border-y",
               off
                 ? "text-ui-text-disabled"
                 : outside

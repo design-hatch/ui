@@ -474,6 +474,10 @@ const THEME = EditorView.theme({
   ".cm-wrongLine, &.cm-focused .cm-wrongLine": {
     backgroundColor: "var(--color-ui-error-muted)",
   },
+  // 高对比度下没有底色，画波浪线才看得出是哪一行
+  "@media (forced-colors: active)": {
+    ".cm-wrongLine": { textDecoration: "underline wavy", textUnderlineOffset: "3px" },
+  },
 });
 
 const COLORS = HighlightStyle.define([

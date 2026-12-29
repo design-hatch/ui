@@ -74,7 +74,7 @@ export function SegmentedControl<Value extends string>({
       onValueChange={(next) => onValueChange(next as Value)}
       disabled={disabled}
       className={cx(
-        "relative isolate inline-flex h-8 max-w-full items-center gap-0.5 rounded-ui-md bg-ui-bg-sunken p-0.5",
+        "relative isolate inline-flex h-8 max-w-full items-center gap-0.5 rounded-ui-md bg-ui-bg-sunken p-0.5 forced-colors:outline",
         className,
       )}
     >
@@ -83,7 +83,7 @@ export function SegmentedControl<Value extends string>({
           aria-hidden
           style={{ width: spot.width, translate: spot.left }}
           className={cx(
-            "absolute inset-y-0.5 left-0 -z-1 rounded-ui-sm bg-ui-bg-raised inset-ring inset-ring-ui-border-default",
+            "absolute inset-y-0.5 left-0 -z-1 rounded-ui-sm bg-ui-bg-raised inset-ring inset-ring-ui-border-default forced-colors:outline forced-colors:-outline-offset-1",
             spot.slide &&
               "transition-[translate,width] duration-ui-normal ease-ui-standard motion-reduce:transition-none",
           )}

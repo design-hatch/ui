@@ -28,7 +28,7 @@ export function ImportResult({ type, title, description, actions, className }: I
   return (
     <div
       role={type === "success" ? "status" : "alert"}
-      className={cx("flex gap-3 rounded-ui-md p-4 inset-ring", box, className)}
+      className={cx("flex gap-3 rounded-ui-md p-4 inset-ring forced-colors:border", box, className)}
     >
       <StatusIcon tone={tone} />
       {/* 窄的时候按钮换到下一行，和文字对齐 */}

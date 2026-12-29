@@ -30,7 +30,7 @@ export function DownloadButton({
     <NavLink
       {...rest}
       className={cx(
-        "flex min-h-17 min-w-0 items-center gap-3 rounded-ui-2xl bg-ui-bg-raised px-5 py-3 text-ui-text-primary shadow-ui-sm transition-shadow duration-ui-fast hover:shadow-ui-md",
+        "flex min-h-17 min-w-0 items-center gap-3 rounded-ui-2xl bg-ui-bg-raised px-5 py-3 text-ui-text-primary shadow-ui-sm transition-shadow duration-ui-fast hover:shadow-ui-md forced-colors:border",
         layer,
         layerHover,
         focusEdge,

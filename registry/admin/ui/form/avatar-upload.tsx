@@ -65,7 +65,7 @@ export function AvatarUpload({
       <div {...picker.zone} className={cx("flex items-center gap-4", className)}>
         <span aria-busy={uploading || undefined} className="flex shrink-0">
           {uploading ? (
-            <span className="flex size-16 items-center justify-center rounded-ui-full bg-ui-bg-sunken">
+            <span className="flex size-16 items-center justify-center rounded-ui-full bg-ui-bg-sunken forced-colors:border">
               <Spinner size={24} />
             </span>
           ) : (
@@ -87,7 +87,7 @@ export function AvatarUpload({
         <span
           className={
             disabled
-              ? "relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-ui-md bg-ui-bg-disabled px-3 text-ui-md font-medium text-ui-text-disabled"
+              ? "relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-ui-md bg-ui-bg-disabled px-3 text-ui-md font-medium text-ui-text-disabled forced-colors:border"
               : cx(
                   buttonClass({ variant: "outline" }),
                   "relative has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ui-border-focus",
@@ -114,7 +114,7 @@ export function AvatarUpload({
         className={cx(
           "group/avatar relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-ui-full transition-colors duration-ui-fast has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ui-border-focus",
           uploading
-            ? "bg-ui-bg-sunken"
+            ? "bg-ui-bg-sunken forced-colors:border"
             : shown
               ? invalid && "ring-2 ring-ui-error-solid"
               : cx(

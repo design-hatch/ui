@@ -32,7 +32,7 @@ export function Testimonial(props: TestimonialProps) {
   const { quote, name, role, avatar } = props;
   if (props.variant === "featured")
     return (
-      <figure className="flex flex-col gap-6 rounded-ui-3xl bg-ui-bg-surface p-3 shadow-ui-sm ui-tablet:flex-row ui-tablet:items-center ui-tablet:gap-8 ui-desktop:gap-12">
+      <figure className="flex flex-col gap-6 rounded-ui-3xl bg-ui-bg-surface p-3 shadow-ui-sm ui-tablet:flex-row ui-tablet:items-center ui-tablet:gap-8 ui-desktop:gap-12 forced-colors:border">
         <div className="relative aspect-square w-full shrink-0 overflow-hidden rounded-ui-2xl bg-ui-bg-sunken *:size-full *:object-cover ui-tablet:w-60 ui-desktop:w-90">
           {props.image}
         </div>
@@ -49,7 +49,8 @@ export function Testimonial(props: TestimonialProps) {
     <figure
       className={cx(
         "flex flex-col gap-6",
-        props.variant !== "plain" && "rounded-ui-3xl bg-ui-bg-surface p-8 shadow-ui-sm",
+        props.variant !== "plain" &&
+          "rounded-ui-3xl bg-ui-bg-surface p-8 shadow-ui-sm forced-colors:border",
       )}
     >
       {/* 同一排的几条一样高，姓名都落在底部 */}

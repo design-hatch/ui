@@ -52,6 +52,12 @@ const SIZES = {
   lg: { box: "size-10", icon: 20 },
 } as const;
 
+// 高对比度下底色和影子都没了：有底色、有影子的画一圈细边，选中的画粗的
+const edge =
+  "forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1";
+const edgePicked =
+  "forced-colors:not-focus-visible:outline-2 forced-colors:not-focus-visible:-outline-offset-2";
+
 export type IconButtonProps = Omit<
   ComponentProps<typeof BaseButton>,
   "className" | "style" | "children" | "aria-label"
@@ -103,6 +109,7 @@ export function IconButton({
           "relative inline-flex shrink-0 items-center justify-center rounded-ui-md",
           SIZES[size].box,
           variant === "primary" ? focusOuter : focusInner,
+          selected ? edgePicked : variant !== "ghost" && variant !== "danger" && edge,
           disabled
             ? cx(
                 "text-ui-text-disabled",

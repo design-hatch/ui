@@ -215,5 +215,5 @@ const side = cx(button, layer, "w-8 not-data-disabled:hover:after:bg-ui-bg-hover
 
 /** 焦点描边粗 2，线让开它 */
 const Line = () => (
-  <span className="my-px w-px shrink-0 bg-ui-border-default group-focus-within/number:my-0.5" />
+  <span className="my-px w-px shrink-0 bg-ui-border-default group-focus-within/number:my-0.5 forced-colors:bg-[CanvasText]" />
 );

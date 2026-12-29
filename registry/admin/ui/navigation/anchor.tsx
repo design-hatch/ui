@@ -86,7 +86,7 @@ export function Anchor({
     <nav
       aria-label={label}
       className={cx(
-        "relative flex w-40 flex-col before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-ui-border-default",
+        "relative flex w-40 flex-col before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-ui-border-default forced-colors:before:bg-[CanvasText]",
         className,
       )}
     >
@@ -107,7 +107,7 @@ export function Anchor({
               "relative flex h-8 shrink-0 items-center px-3 text-ui-sm transition-colors duration-ui-fast",
               focusInner,
               selected
-                ? "font-medium text-ui-brand-text before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-ui-border-selected"
+                ? "font-medium text-ui-brand-text before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-ui-border-selected forced-colors:before:bg-[Highlight]"
                 : "text-ui-text-secondary hover:text-ui-text-primary",
             )}
           >

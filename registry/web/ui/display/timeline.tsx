@@ -47,11 +47,11 @@ export function Timeline({ items, latest = true, level = 3, className }: Timelin
                 className={cx(
                   "size-3 shrink-0 rounded-ui-full",
                   newest
-                    ? "bg-ui-border-selected"
+                    ? "bg-ui-border-selected forced-colors:bg-[Highlight]"
                     : "border-2 border-ui-border-strong bg-ui-bg-surface",
                 )}
               />
-              <span className="w-0.5 flex-1 bg-ui-border-default group-last/item:hidden" />
+              <span className="w-0.5 flex-1 bg-ui-border-default group-last/item:hidden forced-colors:bg-[CanvasText]" />
             </span>
             <div
               className={cx(

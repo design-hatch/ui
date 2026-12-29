@@ -16,7 +16,7 @@ export const overlayClass = cx(overlayBox, backdropMotion);
 
 /** 屏幕正中的一块，四周至少留 24 */
 export const centerBox = cx(
-  "fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-48px)] max-w-[calc(100vw-48px)] -translate-1/2 rounded-ui-lg bg-ui-bg-raised shadow-ui-lg outline-none",
+  "fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-48px)] max-w-[calc(100vw-48px)] -translate-1/2 rounded-ui-lg bg-ui-bg-raised shadow-ui-lg outline-none forced-colors:border",
   centerMotion,
 );
 

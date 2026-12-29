@@ -99,7 +99,7 @@ function Player({ src, title, poster, captions, duration, crossOrigin, className
         if (stage === "loading" || fresh) event.preventDefault();
       }}
       className={cx(
-        "relative aspect-video w-full min-w-0 rounded-ui-2xl bg-ui-bg-media *:rounded-[inherit]",
+        "relative aspect-video w-full min-w-0 rounded-ui-2xl bg-ui-bg-media *:rounded-[inherit] forced-colors:border",
         className,
       )}
     >
@@ -144,11 +144,11 @@ function Player({ src, title, poster, captions, duration, crossOrigin, className
           onClick={start}
           className={cx("group/play absolute inset-0 size-full", focusEdge)}
         >
-          <span className="absolute inset-0 m-auto flex size-18 items-center justify-center rounded-ui-full bg-ui-brand-solid text-ui-brand-on-solid shadow-ui-lg transition-colors duration-ui-fast group-hover/play:bg-ui-brand-solid-hover group-active/play:bg-ui-brand-solid-pressed">
+          <span className="absolute inset-0 m-auto flex size-18 items-center justify-center rounded-ui-full bg-ui-brand-solid text-ui-brand-on-solid shadow-ui-lg transition-colors duration-ui-fast group-hover/play:bg-ui-brand-solid-hover group-active/play:bg-ui-brand-solid-pressed forced-colors:border">
             <Play aria-hidden size={32} />
           </span>
           {length && (
-            <span className="absolute right-3 bottom-3 flex min-h-6.5 items-center rounded-ui-full bg-ui-bg-media-overlay px-2 font-ui-number text-ui-sm font-medium text-ui-text-on-media">
+            <span className="absolute right-3 bottom-3 flex min-h-6.5 items-center rounded-ui-full bg-ui-bg-media-overlay px-2 font-ui-number text-ui-sm font-medium text-ui-text-on-media forced-colors:border forced-colors:bg-[Canvas]">
               {length.clock}
             </span>
           )}

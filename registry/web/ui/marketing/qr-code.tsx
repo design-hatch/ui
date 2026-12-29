@@ -88,7 +88,9 @@ export function QrCode({
         aria-busy={loading || undefined}
         tabIndex={-1}
         className={cx(
-          "size-44 shrink-0 rounded-ui-2xl bg-ui-control-knob text-ui-bg-media shadow-ui-sm",
+          "size-44 shrink-0 rounded-ui-2xl bg-ui-control-knob text-ui-bg-media shadow-ui-sm forced-colors:border",
+          // 二维码要白底黑图才扫得出来，高对比度下也不换颜色
+          !expired && !loading && "forced-colors:forced-color-adjust-none",
           focusRing,
         )}
       >

@@ -43,7 +43,7 @@ export function MonthDayCell({
   const circle = cx(
     "flex size-6 shrink-0 items-center justify-center rounded-ui-full font-ui-number text-ui-sm",
     today
-      ? "bg-ui-brand-solid font-semibold text-ui-brand-on-solid"
+      ? "bg-ui-brand-solid font-semibold text-ui-brand-on-solid forced-colors:border"
       : outside
         ? "text-ui-text-tertiary"
         : "text-ui-text-primary",

@@ -34,7 +34,8 @@ export function Tooltip({
 }: TooltipProps) {
   return (
     <BaseTooltip.Root disabled={disabled}>
-      <BaseTooltip.Trigger delay={300} render={children} />
+      {/* data-popup-open 是菜单展开着的意思，按钮会变成按下的样子。提示出来不算，让给里面的菜单写 */}
+      <BaseTooltip.Trigger delay={300} data-popup-open={undefined} render={children} />
       <BaseTooltip.Portal>
         <BaseTooltip.Positioner
           side={placement}
@@ -44,14 +45,14 @@ export function Tooltip({
         >
           <BaseTooltip.Popup
             className={cx(
-              "flex items-center gap-2 rounded-ui-md bg-ui-bg-inverse px-2 text-ui-xs font-medium text-ui-text-inverse",
+              "flex items-center gap-2 rounded-ui-md bg-ui-bg-inverse px-2 text-ui-xs font-medium text-ui-text-inverse forced-colors:border",
               wrap ? "max-w-80 py-1.5 wrap-anywhere" : "h-7 whitespace-nowrap",
               popMotion,
             )}
           >
             {label}
             {shortcut && <Shortcut keys={shortcut} />}
-            <BaseTooltip.Arrow className="data-[side=bottom]:-top-1.5 data-[side=left]:-right-[9px] data-[side=left]:rotate-90 data-[side=right]:-left-[9px] data-[side=right]:-rotate-90 data-[side=top]:-bottom-1.5 data-[side=top]:rotate-180">
+            <BaseTooltip.Arrow className="data-[side=bottom]:-top-1.5 data-[side=left]:-right-[9px] data-[side=left]:rotate-90 data-[side=right]:-left-[9px] data-[side=right]:-rotate-90 data-[side=top]:-bottom-1.5 data-[side=top]:rotate-180 forced-colors:hidden">
               <svg
                 aria-hidden
                 width={12}

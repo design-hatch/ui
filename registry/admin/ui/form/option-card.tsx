@@ -98,11 +98,11 @@ function Card({
       render={
         <label
           className={cx(
-            "group/check flex min-w-0 gap-3 rounded-ui-md p-4 transition-[background-color,box-shadow] duration-ui-fast",
+            "group/check flex min-w-0 gap-3 rounded-ui-md p-4 transition-[background-color,box-shadow] duration-ui-fast forced-colors:border",
             disabled
               ? "bg-ui-bg-disabled"
               : checked
-                ? "bg-ui-bg-selected inset-ring-2 inset-ring-ui-border-selected"
+                ? "bg-ui-bg-selected inset-ring-2 inset-ring-ui-border-selected forced-colors:outline-2 forced-colors:-outline-offset-2"
                 : "bg-ui-bg-surface inset-ring inset-ring-ui-border-default hover:inset-ring-ui-brand-border",
             className,
           )}

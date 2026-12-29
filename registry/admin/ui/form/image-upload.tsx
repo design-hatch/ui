@@ -174,7 +174,7 @@ function Tile({ image, onView, onRetry, onRemove }: TileProps) {
   const { name, state, progress, error } = image;
   if (state === "done")
     return (
-      <div className="relative size-full overflow-hidden rounded-ui-md bg-ui-bg-sunken">
+      <div className="relative size-full overflow-hidden rounded-ui-md bg-ui-bg-sunken forced-colors:border">
         <Preview image={image} />
         {(onView || onRemove) && (
           <div
@@ -215,7 +215,7 @@ function Tile({ image, onView, onRetry, onRemove }: TileProps) {
     </>
   );
   const look = cx(
-    "flex size-full flex-col items-center justify-center rounded-ui-md text-ui-xs",
+    "flex size-full flex-col items-center justify-center rounded-ui-md text-ui-xs forced-colors:border",
     failed
       ? "gap-1 bg-ui-error-subtle font-medium text-ui-error-text inset-ring inset-ring-ui-error-border"
       : "gap-2 bg-ui-bg-sunken text-ui-text-secondary",

@@ -115,7 +115,12 @@ export function Steps({
             {vertical ? (
               <div className="flex shrink-0 flex-col items-center gap-1">
                 <Mark state={state} index={index} />
-                {!last && <span aria-hidden className={cx("w-px flex-1", line)} />}
+                {!last && (
+                  <span
+                    aria-hidden
+                    className={cx("w-px flex-1 forced-colors:bg-[CanvasText]", line)}
+                  />
+                )}
               </div>
             ) : (
               <Mark state={state} index={index} />
@@ -123,7 +128,7 @@ export function Steps({
             {texts}
             {!vertical && !last && (
               <span aria-hidden className="flex h-6 min-w-4 flex-1 items-center">
-                <span className={cx("h-px flex-1", line)} />
+                <span className={cx("h-px flex-1 forced-colors:bg-[CanvasText]", line)} />
               </span>
             )}
           </li>
@@ -139,11 +144,11 @@ function Mark({ state, index }: { state: State; index: number }) {
     <span
       aria-hidden
       className={cx(
-        "flex size-6 shrink-0 items-center justify-center rounded-ui-full font-ui-number text-ui-xs font-semibold",
+        "flex size-6 shrink-0 items-center justify-center rounded-ui-full font-ui-number text-ui-xs font-semibold forced-colors:border",
         state === "done"
           ? "bg-ui-brand-muted text-ui-brand-text"
           : state === "current"
-            ? "bg-ui-brand-solid text-ui-brand-on-solid"
+            ? "bg-ui-brand-solid text-ui-brand-on-solid forced-colors:border-2"
             : "bg-ui-bg-surface text-ui-text-secondary inset-ring inset-ring-ui-border-default",
       )}
     >

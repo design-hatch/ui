@@ -309,7 +309,7 @@ export function Table<Row>({
                     >
                       <span
                         className={cx(
-                          "block h-3 w-3/5 animate-pulse rounded-ui-sm bg-ui-border-subtle [animation-duration:1.5s] motion-reduce:animate-none",
+                          "block h-3 w-3/5 animate-pulse rounded-ui-sm bg-ui-border-subtle [animation-duration:1.5s] motion-reduce:animate-none forced-colors:border",
                           align === "right" ? "ml-auto" : align === "center" && "mx-auto",
                         )}
                       />
@@ -493,13 +493,13 @@ export function Table<Row>({
 
 const ROW = {
   plain: "hover:bg-ui-bg-hover",
-  selected: "bg-ui-bg-selected",
+  selected: "bg-ui-bg-selected forced-colors:outline forced-colors:-outline-offset-1",
   error: "bg-ui-error-subtle",
 };
 /** 固定的格子盖着下面滚动的内容，要自己再铺一遍整行的颜色 */
 const FIXED = {
   plain: "group-hover/row:before:bg-ui-bg-hover",
-  selected: "before:bg-ui-bg-selected",
+  selected: "before:bg-ui-bg-selected forced-colors:before:border-y",
   error: "before:bg-ui-error-subtle",
 };
 const fixed = (place: Place, look: keyof typeof FIXED = "plain") =>

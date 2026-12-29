@@ -111,7 +111,7 @@ export function Dialog({
             }
             finalFocus={focusAfterClose && (() => focusAfterClose() ?? true)}
             className={cx(
-              "flex max-h-full w-full flex-col rounded-t-ui-3xl bg-ui-bg-raised shadow-ui-lg outline-none ui-tablet:rounded-ui-3xl",
+              "flex max-h-full w-full flex-col rounded-t-ui-3xl bg-ui-bg-raised shadow-ui-lg outline-none ui-tablet:rounded-ui-3xl forced-colors:border",
               form ? "ui-tablet:max-w-130" : "ui-tablet:max-w-110",
               dialogMotion,
             )}
@@ -130,7 +130,7 @@ export function Dialog({
             >
               <span
                 aria-hidden
-                className="mb-6 h-1 w-9 shrink-0 self-center rounded-ui-full bg-ui-border-strong ui-tablet:hidden"
+                className="mb-6 h-1 w-9 shrink-0 self-center rounded-ui-full bg-ui-border-strong ui-tablet:hidden forced-colors:bg-[CanvasText]"
               />
               <div className="flex shrink-0 gap-3 px-4 ui-tablet:px-8">
                 <BaseDialog.Title

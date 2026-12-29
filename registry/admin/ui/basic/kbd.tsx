@@ -52,7 +52,7 @@ export function Kbd({ keys, className }: { keys: string; className?: string }) {
       {useKeyNames(keys).map((name) => (
         <kbd
           key={name}
-          className="inline-flex h-5 items-center justify-center rounded-ui-sm bg-ui-bg-page px-1.5 font-ui-number text-ui-xs font-medium text-ui-text-secondary inset-ring inset-ring-ui-border-default"
+          className="inline-flex h-5 items-center justify-center rounded-ui-sm bg-ui-bg-page px-1.5 font-ui-number text-ui-xs font-medium text-ui-text-secondary inset-ring inset-ring-ui-border-default forced-colors:border"
         >
           {name}
         </kbd>

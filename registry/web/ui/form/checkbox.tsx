@@ -71,7 +71,7 @@ export function Checkbox({
       }}
       disabled={disabled}
       className={cx(
-        "relative inline-flex size-6 shrink-0 items-center justify-center rounded-ui-md transition-[background-color,box-shadow] duration-ui-fast",
+        "relative inline-flex size-6 shrink-0 items-center justify-center rounded-ui-md transition-[background-color,box-shadow] duration-ui-fast forced-colors:border-2",
         // 点按的范围往外扩到 44；焦点描边离方框 2，圆角跟着放大
         "before:absolute before:-inset-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-border-focus",
         "data-unchecked:not-data-indeterminate:inset-ring-2",

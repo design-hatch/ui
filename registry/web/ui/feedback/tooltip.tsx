@@ -30,12 +30,12 @@ export function Tooltip({ label, placement = "top", children }: TooltipProps) {
         >
           <BaseTooltip.Popup
             className={cx(
-              "max-w-70 rounded-ui-lg bg-ui-bg-inverse px-3 py-2 text-ui-md wrap-anywhere text-ui-text-inverse",
+              "max-w-70 rounded-ui-lg bg-ui-bg-inverse px-3 py-2 text-ui-md wrap-anywhere text-ui-text-inverse forced-colors:border",
               popMotion,
             )}
           >
             {label}
-            <BaseTooltip.Arrow className="data-[side=bottom]:-top-1.5 data-[side=left]:-right-[9px] data-[side=left]:rotate-90 data-[side=right]:-left-[9px] data-[side=right]:-rotate-90 data-[side=top]:-bottom-1.5 data-[side=top]:rotate-180">
+            <BaseTooltip.Arrow className="data-[side=bottom]:-top-1.5 data-[side=left]:-right-[9px] data-[side=left]:rotate-90 data-[side=right]:-left-[9px] data-[side=right]:-rotate-90 data-[side=top]:-bottom-1.5 data-[side=top]:rotate-180 forced-colors:hidden">
               <svg
                 aria-hidden
                 width={12}

@@ -409,7 +409,7 @@ const indent = (level: number) => ({ paddingLeft: 8 + level * 20 });
 const rowBox = cx(
   layer,
   focusInner,
-  "group/node flex h-8 w-full shrink-0 cursor-default items-center gap-1 rounded-ui-md pr-2 text-ui-md select-none hover:after:bg-ui-bg-hover data-pointed:after:bg-ui-bg-hover",
+  "group/node flex h-8 w-full shrink-0 cursor-default items-center gap-1 rounded-ui-md pr-2 text-ui-md select-none hover:after:bg-ui-bg-hover data-pointed:after:bg-ui-bg-hover forced-colors:data-pointed:outline-2 forced-colors:data-pointed:-outline-offset-2",
 );
 
 type StopProps = {
@@ -465,7 +465,9 @@ function Row({
       style={indent(level)}
       className={cx(
         rowBox,
-        selected && !disabled && "bg-ui-brand-muted font-medium text-ui-brand-text",
+        selected &&
+          !disabled &&
+          "bg-ui-brand-muted font-medium text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
         disabled ? "text-ui-text-disabled" : !selected && "text-ui-text-primary",
       )}
     >
