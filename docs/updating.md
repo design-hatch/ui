@@ -1,6 +1,6 @@
 # 更新装好的组件
 
-下面以移动端为例，管理后台把 `@ui-mobile` 换成 `@ui-admin`，网站换成 `@ui-web`。
+下面以移动端为例，管理后台把 `@ui-mobile` 换成 `@ui-admin`，网站换成 `@ui-web`，桌面端换成 `@ui-desktop`。
 
 装好的源码归项目所有，可以随便改。更新要加 `--overwrite` 重新安装，它会连依赖的部件一起覆盖：只更新 `dialog`，改过的 `text.tsx`、`button.tsx` 也会还原成原版，没提交过的改动找不回来。所以留一个只放原版的分支，新旧两边由 git 合并。
 
@@ -24,6 +24,8 @@ git switch main && git merge ui-vendor
 ```
 
 两边改了同一处，git 会报冲突，不会悄悄丢掉。
+
+正开着 Vite 的先停掉，装完再开。不停的话，用 pnpm 的项目可能整页空白，控制台报 `MenuRootContext is missing`：缓存里留下了两份 `@base-ui/react`，普通重启没有用，要用 `npx vite --force` 开一次。
 
 ## 全部更新一遍
 

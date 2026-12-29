@@ -8,6 +8,7 @@ pnpm build         # 生成主题和安装清单
 pnpm check         # 格式、生成结果是否最新、类型、测试
 pnpm --filter @ui/showcase-admin dev   # 管理后台的展示应用，打开 http://localhost:5180
 pnpm --filter @ui/showcase-web dev     # 网站的展示应用，打开 http://localhost:5190
+pnpm --filter @ui/showcase-desktop dev # 桌面端的展示应用，打开 http://localhost:5200
 pnpm --filter @ui/showcase-mobile ios
 pnpm --filter @ui/showcase-mobile ios --device Jarvis --configuration Release --no-bundler   # 装到 iPhone 真机
 pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOME 和 ANDROID_HOME
@@ -29,4 +30,4 @@ ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a pnpm --filter @ui/showcase
 
 ## 试装没推送的改动
 
-在本仓库运行 `pnpm serve:registry`，把项目里的清单地址临时换成 `http://localhost:4873/r/mobile/{name}.json`，管理后台是 `r/admin/`，网站是 `r/web/`。
+在本仓库运行 `pnpm serve:registry`，把项目里的清单地址临时换成 `http://localhost:4873/r/mobile/{name}.json`，管理后台是 `r/admin/`，网站是 `r/web/`，桌面端是 `r/desktop/`。

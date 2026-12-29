@@ -6,10 +6,12 @@
 
 1. 项目里要有 React 19 和 Tailwind CSS 4，TypeScript 打开 `strict`，`lib` 写 ES2023 或更新；TypeScript 5 的 `lib` 还要有 `DOM.Iterable`。不支持 `exactOptionalPropertyTypes`。路径别名 `@/` 指向 `src/`，三处都要写，以 Vite 为例：
 
-   | 写在哪里                             | 写什么                                                                          |
-   | ------------------------------------ | ------------------------------------------------------------------------------- |
-   | `tsconfig.json`、`tsconfig.app.json` | `compilerOptions` 里加 `"paths": { "@/*": ["./src/*"] }`                        |
-   | `vite.config.ts`                     | `resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } }` |
+   | 写在哪里                             | 写什么                                                                                                                             |
+   | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+   | `tsconfig.json`、`tsconfig.app.json` | `compilerOptions` 里加 `"paths": { "@/*": ["./src/*"] }`                                                                           |
+   | `vite.config.ts`                     | `resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } }`，开头加 `import { fileURLToPath } from "node:url"` |
+
+   还没有 Tailwind CSS 的 Vite 项目，先 `npm install tailwindcss @tailwindcss/vite`，在 `vite.config.ts` 里 `import tailwindcss from "@tailwindcss/vite"`，`plugins` 里加上 `tailwindcss()`。
 
    安装命令只看根目录的 `tsconfig.json`。那里漏写时不会报错，但组件会装进一个名字就叫 `@` 的文件夹。
 

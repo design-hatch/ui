@@ -6,10 +6,12 @@ packages/registry-builder/  把组件源码生成安装清单，在本机试装
 registry/mobile/            移动端组件源码，React Native + NativeWind
 registry/admin/             管理后台组件源码，React + Tailwind CSS，行为用 Base UI
 registry/web/               网站组件源码，React + Tailwind CSS，能在服务端渲染，行为用 Base UI
+registry/desktop/           桌面端组件源码，React + Tailwind CSS，macOS 和 Windows 同一份，行为用 Base UI
 r/                          由源码生成的安装清单，要提交，不手改
 apps/showcase-mobile/       移动端的展示应用，对照设计稿用
 apps/showcase-admin/        管理后台的展示应用，在浏览器里看
 apps/showcase-web/          网站的展示应用，在浏览器里看
+apps/showcase-desktop/      桌面端的展示应用，在浏览器里看
 docs/                       文档，怎么分见最后一节
 test/                       针对整个仓库的检查，例如不留 JS 文件；也放组件里不依赖界面的逻辑的测试
 ```
@@ -29,7 +31,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 
 ## 展示应用
 
-三个端的分法相同，各自还有什么见[移动端](mobile/showcase.md)、[管理后台](admin/showcase.md)、[网站](web/showcase.md)的展示应用：
+各端的分法相同，各自还有什么见[移动端](mobile/showcase.md)、[管理后台](admin/showcase.md)、[网站](web/showcase.md)、[桌面端](desktop/showcase.md)的展示应用：
 
 - `src/demos/` 放组件示例。分类目录和文件名跟 `registry/<端>/ui/` 里的一样，例如 `demos/basic/button.tsx`，每个文件只导出一个组件。对外的组件都要有示例，组件换分类、改名或删掉时示例跟着改，缺了、放错了、多出来的 `pnpm check` 会报。
 - 应用里的分类和组件按 `registry.ts` 登记的顺序排，新增示例时不用改别的文件。
@@ -38,7 +40,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 
 ## 新增一个端
 
-桌面端按 `registry/<端>/` 增加，样式定稿以后再写：按上面的目录建好 `ui/`、`registry.ts` 和 `tsconfig.json`，`pnpm build` 会生成 `r/<端>/`，展示应用放在 `apps/showcase-<端>/`，文档放在 `docs/<端>/`。各端组件各自实现，互相不引用，不为了统一牺牲操作习惯。
+设计定稿以后，按上面的目录在 `registry/<端>/` 里建好 `ui/`、`registry.ts` 和 `tsconfig.json`，`pnpm build` 会生成 `r/<端>/`，展示应用放在 `apps/showcase-<端>/`，文档放在 `docs/<端>/`。各端组件各自实现，互相不引用，不为了统一牺牲操作习惯。
 
 ## 文档放哪里
 

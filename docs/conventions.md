@@ -1,6 +1,6 @@
 # 共用约定
 
-各端都要遵守。只和一个端有关的见[移动端](mobile/conventions.md)、[管理后台](admin/conventions.md)、[网站](web/conventions.md)的约定。
+各端都要遵守。只和一个端有关的见[移动端](mobile/conventions.md)、[管理后台](admin/conventions.md)、[网站](web/conventions.md)、[桌面端](desktop/conventions.md)的约定。
 
 ## 命名和样式
 

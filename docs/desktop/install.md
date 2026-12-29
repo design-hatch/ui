@@ -86,7 +86,7 @@
    }
    ```
 
-   再在 `src/main.tsx` 里，渲染之前调用一次，最外层套上 `TooltipProvider`：
+   要让人自己选深浅色的，不改这里，见[接到 Electron](#接到-electron)。再在 `src/main.tsx` 里，渲染之前调用一次，最外层套上 `TooltipProvider`：
 
    ```tsx
    import { StrictMode } from "react";
@@ -129,6 +129,7 @@ import { Sidebar, SidebarAction, type SidebarGroup } from "@/components/ui/sideb
 import { BackForward, TitleBar } from "@/components/ui/title-bar";
 import { toast, Toaster } from "@/components/ui/toast";
 import { Toolbar } from "@/components/ui/toolbar";
+import { useShortcut } from "@/components/ui/use-shortcut";
 import { WindowFrame } from "@/components/ui/window-frame";
 import { useFullScreen } from "./shell";
 
@@ -148,6 +149,8 @@ export function App() {
   const [current, setCurrent] = useState("inbox");
   const [query, setQuery] = useState("");
   const create = () => toast.success("已新建");
+  // 菜单、按钮上的 shortcut 只是写出来，按键要另外接。搜索框、前进后退自己接好了
+  useShortcut("mod+n", create);
 
   const nav = <BackForward />;
   const search = (
@@ -238,11 +241,31 @@ export function useFullScreen() {
 }
 ```
 
-侧边栏能拖宽、窗口窄了收成图标栏、菜单和快捷键共用一张命令表，这些都接好的完整外框，见 `apps/showcase-desktop/src/layouts/app-window.tsx` 和 `commands.tsx`。
+在普通浏览器里打开时，`Ctrl+N`、`⌘N` 归浏览器，要到外壳里试。
+
+想看另一个平台的样子，在 `src/main.tsx` 里给 `<App />` 包一层，看完去掉：
+
+```tsx
+<PlatformProvider platform="windows">
+  <App />
+</PlatformProvider>
+```
+
+`PlatformProvider` 从 `@/components/ui/platform` 引入。在 Mac 上看 Windows 的样子时，按住 `Ctrl` 点仍然是右键，要选几项就用 `Shift` 或者点复选框。
+
+侧边栏能拖宽、窗口窄了收成图标栏、菜单和快捷键共用一张命令表，这些都接好的完整外框，见 `apps/showcase-desktop/src/layouts/app-window.tsx` 和 `commands.tsx`。要拿来用，连同它们引用的同目录文件一起复制，那些文件不引用别的目录。只要窄窗口收成图标栏的，用 `useWindowWidth()` 判断，给 `Sidebar` 传 `collapsed`；收起以后 macOS 的搜索框不在了，还要传 `onSearch`，点了先展开再搜。
 
 ## 接到 Electron
 
-圆角、影子、macOS 的圆钮和 Windows 右上角的三个按钮都由系统画，页面只留出位置。主进程 `electron/main.ts`：
+圆角、影子、macOS 的圆钮和 Windows 右上角的三个按钮都由系统画，页面只留出位置。先装 Electron：
+
+```bash
+npm install -D electron
+```
+
+`package.json` 里写上 `"main": "electron/main.ts"`，再确认有 `"type": "module"`，Vite 的模板自带。Electron 45 能直接运行 `.ts`，不用先编译。`tsconfig.node.json` 的 `include` 加上 `"electron"`，构建时才会检查主进程的类型。
+
+主进程 `electron/main.ts`：
 
 ```ts
 import { join } from "node:path";
@@ -339,10 +362,19 @@ contextBridge.exposeInMainWorld("shell", {
 });
 ```
 
-开发时用 `DEV_URL` 指到 Vite 的地址，正式版读打包好的文件，`vite.config.ts` 里要写 `base: "./"`。另外要留意：
+开发时先运行 `npm run dev`，再开一个终端，带上 Vite 的地址：
+
+```bash
+DEV_URL=http://localhost:5173 npx electron .
+```
+
+Windows 的 PowerShell 里写成 `$env:DEV_URL="http://localhost:5173"; npx electron .`。不带 `DEV_URL` 时读构建好的文件，`vite.config.ts` 里要写 `base: "./"`，先 `npm run build`，再 `npx electron .`。打成安装包还没试过。
+
+另外要留意：
 
 - macOS 的菜单在屏幕顶部，由系统画，用 `Menu.setApplicationMenu` 设置。不要设成空，不然复制、粘贴、全选的快捷键都没有了。要有哪些，照 `commands.tsx` 的 `APP_MENUS`。
 - 页面和菜单里都有的快捷键，页面先拿到，处理过的菜单就不再触发。录快捷键时（`HotkeyField` 的 `onRecordingChange`）调一次 `webContents.setIgnoreMenuShortcuts(true)`，录完再改回来，不然按到菜单里有的就直接执行了。
+- 要让人自己选深浅色的，在主进程里改 `nativeTheme.themeSource`，值是 `"system"`、`"light"`、`"dark"`。窗口底色、Windows 右上角的按钮和页面会一起换，`followSystem()` 不用改。
 - 小窗口（登录、关于、偏好设置）给 `WindowFrame` 传 `resizable={false}`，`BrowserWindow` 也写 `resizable: false`。标题栏里只有标题时高 40，macOS 圆钮的位置由 `onControlsMove` 告诉外壳，不用自己算。
 - 拖进来的文件要它在磁盘上的位置时，在 preload 里用 `webUtils.getPathForFile(file)`。
 - 系统通知用 Electron 的 `Notification`。macOS 上没签名的应用不显示通知。
@@ -393,24 +425,30 @@ Windows 写在 `tauri.windows.conf.json` 里，去掉系统的标题栏，三个
 }
 ```
 
-`src-tauri/capabilities/` 里的权限，在 `core:default` 之外再加四条：`core:window:allow-start-dragging`、`core:window:allow-close`、`core:window:allow-minimize`、`core:window:allow-toggle-maximize`。`src/shell.ts` 换成这样：
+`dragDropEnabled` 不关，Windows 上页面收不到拖进来的文件，列表里的拖动也不动；`browserAcceleratorKeys` 不关，`Ctrl+F`、`Ctrl+P`、`F5` 归 WebView2，页面接不到。
+
+`src-tauri/capabilities/` 里的权限，在 `core:default` 之外再加四条：`core:window:allow-start-dragging`、`core:window:allow-close`、`core:window:allow-minimize`、`core:window:allow-toggle-maximize`。装上 `@tauri-apps/api`，`src/shell.ts` 换成这样：
 
 ```ts
+import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect, useState } from "react";
 
-const win = getCurrentWindow();
+/** 在浏览器里打开时没有，窗口的圆角和按钮就由组件自己画 */
+const win = isTauri() ? getCurrentWindow() : undefined;
 
 /** 传给 WindowFrame 的。圆钮在 macOS 上由系统画，三个按钮在 Windows 上由组件画 */
 export function useShell(mac: boolean) {
   const [state, setState] = useState({ maximized: false, fullScreen: false });
   useEffect(() => {
+    if (!win) return;
     const look = async () =>
       setState({ maximized: await win.isMaximized(), fullScreen: await win.isFullscreen() });
     void look();
     const stop = win.onResized(look);
     return () => void stop.then((off) => off());
   }, []);
+  if (!win) return {};
   return {
     native: true,
     ...state,

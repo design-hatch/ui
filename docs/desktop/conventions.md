@@ -4,7 +4,7 @@
 
 ## 平台和窗口
 
-- 现在是哪个平台、弹层挂在哪里、窗口多宽，都从 `platform.tsx` 取，组件不收 `platform` 参数。顺序、文字、键名不同的用 `usePlatform()`，只差几个类名的写 `in-data-[platform=windows]:`。
+- 现在是哪个平台、弹层挂在哪里、窗口多宽，都从 `platform.tsx` 取，除了 `WindowFrame`，组件不收 `platform` 参数。顺序、文字、键名不同的用 `usePlatform()`，只差几个类名的写 `in-data-[platform=windows]:`。
 - 每个 `Portal` 都写 `container={usePopupContainer()}`，弹层才盖在这个窗口里。遮罩和居中也相对窗口框，写 `absolute inset-0`，不写 `fixed`、`100vh`。
 - 宽度看窗口，不看屏幕：只差样式的写 `@max-[750px]/window:`，要换一套内容的用 `useWindowWidth()`。
 - 窗口没有焦点时换颜色写 `in-data-window-inactive:`，不用脚本。切到别的应用时，菜单、选择框、组合框自己收起，用 `useCloseOnBlur`；日期、颜色和浮层留着。
