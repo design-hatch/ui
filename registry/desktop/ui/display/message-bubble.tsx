@@ -1,7 +1,7 @@
 "use client";
 
 import { FileText, ImageOff } from "lucide-react";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ActionTarget, stretched } from "@/components/ui/action-target";
 import { Avatar } from "@/components/ui/avatar";
 import { useFocusKeep } from "@/components/ui/focus-return";
@@ -66,8 +66,8 @@ type SelfMessage = Common & {
   state?: "sent" | "sending" | "failed";
   /** 气泡下面的一行：发出去以后写时间和看没看过，例如“14:30 已读”；没发出去时写原因，默认是“发送失败，点图标重试” */
   status?: ReactNode;
-  /** 没发出去时再发一次，图标和下面那行字都能点 */
-  onRetry?: () => void;
+  /** 没发出去时再发一次，图标和下面那行字都能点。连点两下只算一次；返回 Promise 时，等它有了结果才能再点 */
+  onRetry?: () => unknown;
 } & Content;
 
 export type MessageBubbleProps = OtherMessage | SelfMessage;
@@ -136,6 +136,10 @@ function SelfBubble({
   // 点了重试，图标会换成转圈：焦点留在这条消息上
   const focus = useFocusKeep(box, () => body.current);
   const failed = state === "failed";
+  const retry = useOnce(onRetry, state);
+  // 打开旧会话时早就失败的不打断读屏，在眼前失败的才报
+  const [seen, setSeen] = useState(!failed);
+  if (!failed && !seen) setSeen(true);
   const text =
     status ??
     (failed ? (onRetry ? "发送失败，点图标重试" : "发送失败") : state === "sending" && "发送中");
@@ -151,7 +155,7 @@ function SelfBubble({
               <button
                 type="button"
                 aria-label="重新发送"
-                onClick={onRetry}
+                onClick={retry}
                 className={cx(
                   // 图标 16，点按的范围往外扩 4
                   "relative shrink-0 cursor-default rounded-ui-full before:absolute before:-inset-1",
@@ -173,9 +177,9 @@ function SelfBubble({
         </div>
         {text && (
           <div
-            role={failed ? "alert" : undefined}
+            role={failed && seen ? "alert" : undefined}
             // 键盘和读屏用图标那个按钮，这行字只是多一块能点的地方
-            onClick={failed ? onRetry : undefined}
+            onClick={failed ? retry : undefined}
             className={cx(
               "max-w-[60cqi] cursor-default text-right text-ui-xs wrap-anywhere",
               failed ? "text-ui-error-text" : "text-ui-text-tertiary",
@@ -189,11 +193,29 @@ function SelfBubble({
   );
 }
 
+/** 双击时第二下不算：页面常常要等一下才换成“发送中”，这时按钮还在 */
+function useOnce(run: (() => unknown) | undefined, state: string) {
+  const busy = useRef(false);
+  useEffect(() => {
+    busy.current = false;
+  }, [state]);
+  return () => {
+    if (!run || busy.current) return;
+    const free = () => {
+      busy.current = false;
+    };
+    const result = run();
+    busy.current = true;
+    if (result instanceof Promise) void result.finally(free);
+    else setTimeout(free, 500);
+  };
+}
+
 const bubble = "min-w-0 max-w-[60cqi] rounded-ui-lg forced-colors:border";
 const textPad = "px-3 py-2";
 
 /** 对方的：白底加小影子，左上角小 */
-const OTHER = "rounded-tl-ui-sm bg-ui-bg-surface text-ui-text-primary shadow-ui-sm";
+const OTHER = "rounded-tl-ui-sm bg-ui-bg-surface shadow-ui-sm";
 /** 自己的：实心品牌底，右上角小。选中的文字和链接在实心底上另配颜色，不然看不见 */
 const SELF = cx(
   "rounded-tr-ui-sm bg-ui-brand-solid text-ui-brand-on-solid",
@@ -210,7 +232,7 @@ function Bubble({
   onOpen,
 }: Content & { self?: boolean }) {
   if (image) return <Picture key={image.src} {...image} onOpen={onOpen} />;
-  const look = cx(bubble, self ? SELF : OTHER);
+  const look = cx(bubble, self ? SELF : cx(OTHER, "text-ui-text-primary"));
   if (!file)
     return (
       <div className={cx(look, textPad, "flex flex-col gap-1.5 text-ui-sm")}>
@@ -298,7 +320,8 @@ function Picture({ src, alt, onOpen }: MessageImage & { onOpen?: () => void }) {
     >
       {failed ? (
         <div
-          role="alert"
+          // 点了“重新加载”还是不行才报，打开旧会话时不连着念
+          role={tries > 0 ? "alert" : undefined}
           className="flex size-full flex-col items-center justify-center gap-1 text-ui-xs text-ui-text-secondary"
         >
           <ImageOff size={20} />

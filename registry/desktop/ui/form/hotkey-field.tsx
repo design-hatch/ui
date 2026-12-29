@@ -13,6 +13,7 @@ import {
   reservedFor,
   standsAlone,
 } from "@/components/ui/parts/hotkey-rules";
+import { useAfterPress } from "@/components/ui/parts/use-after-press";
 import { type Platform, usePlatform } from "@/components/ui/platform";
 import {
   ariaShortcut,
@@ -20,6 +21,7 @@ import {
   sameShortcut,
   type Shortcut,
   shortcutKeys,
+  shortcutOn,
   shortcutText,
   writeShortcut,
 } from "@/components/ui/shortcut";
@@ -102,10 +104,11 @@ export function HotkeyField({
   const contentId = useId();
   /** 正在录：按着哪些键，刚才那一下为什么不能用。没在录时是 null */
   const [record, setRecord] = useState<{ held: Keys; problem?: string } | null>(null);
+  /** 这个平台上的写法。value 写成对象时每次重画都是新的，要比里面的字 */
+  const own = shortcutOn(value, platform);
   /** 录到了但是用不了的组合。of 是当时的值，外面换了值就不再显示它 */
-  const [refused, setRefused] = useState<{ shortcut: string; of: Shortcut | undefined } | null>(
-    null,
-  );
+  const [refused, setRefused] = useState<{ shortcut: string; of: string | undefined } | null>(null);
+  const afterPress = useAfterPress();
   const [result, setResult] = useState("");
   // 录到一半被禁用就不录了，恢复以后也不接着录
   if (disabled && record !== null) setRecord(null);
@@ -120,7 +123,9 @@ export function HotkeyField({
     return owner && `已被“${owner.label}”使用`;
   };
   // 占着它的命令换了别的键以后就不冲突了，这时退回原来的，不会看着像是设好了
-  const clash = refused && refused.of === value ? clashOf(refused.shortcut) : undefined;
+  const clash = refused && refused.of === own ? clashOf(refused.shortcut) : undefined;
+  // 不冲突了就忘掉，免得以后又冒出来
+  if (refused && !clash) setRefused(null);
   const shown = clash ? refused?.shortcut : value;
   const filled = shortcutKeys(shown, platform).length > 0;
 
@@ -144,7 +149,7 @@ export function HotkeyField({
     if (problem) return setRecord({ held: { ...keys, key: "" }, problem });
     const shortcut = writeShortcut(keys);
     setRecord(null);
-    if (clashOf(shortcut)) return setRefused({ shortcut, of: value });
+    if (clashOf(shortcut)) return setRefused({ shortcut, of: own });
     setRefused(null);
     setResult(`已设为 ${spoken(shortcut, platform)}`);
     if (!value || !sameShortcut(value, shortcut, platform)) onValueChange(shortcut);
@@ -184,7 +189,7 @@ export function HotkeyField({
   return (
     <Field {...texts} disabled={disabled} error={problem}>
       <FieldProxy
-        value={(typeof value === "object" ? value[platform] : value) ?? ""}
+        value={own ?? ""}
         name={name}
         required={texts.required}
         disabled={disabled}
@@ -192,6 +197,11 @@ export function HotkeyField({
       >
         {(names) => (
           <div
+            // 去做别的事了，没生效的组合就不留着。切到别的应用再回来还在
+            onBlur={({ currentTarget, relatedTarget }) => {
+              if (!document.hasFocus() || currentTarget.contains(relatedTarget)) return;
+              afterPress(() => setRefused(null));
+            }}
             className={cx(
               fieldBox({
                 size: "md",

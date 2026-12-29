@@ -59,8 +59,10 @@ function NewMessages({
     // 铺满一整行时，两边的空处点得到下面的消息
     <div
       ref={box}
+      // macOS 的 WebKit 里点按钮不给它焦点，会往外找能停的：停在这里，才知道是从哪里来的
+      tabIndex={-1}
       {...focus}
-      className={cx("pointer-events-none flex min-w-0 justify-center", className)}
+      className={cx("pointer-events-none flex min-w-0 justify-center outline-none", className)}
     >
       <button
         type="button"

@@ -111,7 +111,10 @@ export const fieldInput = (hint: "secondary" | "tertiary" = "secondary") =>
 
 /** 写在外框的 onMouseDown 上：点到图标、单位和留白，也算点输入框，光标停在近的那一头。点到框里的按钮不算 */
 export function focusFieldInput(event: MouseEvent<HTMLElement>) {
-  if ((event.target as Element).closest("input, textarea, button, a")) return;
+  const target = event.target as Element;
+  // 从框里打开的浮层、菜单，React 会把事件传过来，页面上它们并不在框里
+  if (!event.currentTarget.contains(target)) return;
+  if (target.closest("input, textarea, button, a")) return;
   const input = event.currentTarget.querySelector<HTMLInputElement>("input, textarea");
   if (!input) return;
   event.preventDefault();

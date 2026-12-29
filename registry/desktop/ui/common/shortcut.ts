@@ -158,18 +158,31 @@ export function ariaShortcut(shortcut: Shortcut | undefined, platform: Platform)
     .join("+");
 }
 
-/** 按下的是哪个键。先按位置认字母、数字和符号，换了输入法、按着 ⌥ 也认得 */
+/** ASCII 里的符号，不含字母、数字和空格 */
+const SYMBOL = /^[!-/:-@[-`{-~]$/;
+
+/** 希伯来文、希腊文的 Q 和 W 打出来是符号，键帽上还印着拉丁字母，要的是那个字母 */
+const PRINTED_LETTER: Record<string, string> = { KeyQ: "/;", KeyW: "'" };
+
+/**
+ * 按下的是哪个键。写着什么字母、符号就按那个，键盘布局不是美式的也对得上；
+ * 打出来的不是 ASCII（换了输入法、按着 ⌥）时按位置认。数字一直按位置：法语键盘不按 ⇧ 时打出来的是 &、é
+ */
 function keyOf(event: KeyPress): string {
   // 数字小键盘和主键盘算同一个键
   const pad = /^Numpad(\d)$/.exec(event.code)?.[1];
   if (pad) return pad;
   const typed = event.key.toLowerCase();
-  // 键盘布局不是 QWERTY 时，写着什么字母就按那个字母
   if (/^[a-z]$/.test(typed)) return typed;
-  const letter = /^Key([A-Z])$/.exec(event.code)?.[1];
-  if (letter) return letter.toLowerCase();
   const digit = /^Digit(\d)$/.exec(event.code)?.[1];
   if (digit) return digit;
+  const letter = /^Key([A-Z])$/.exec(event.code)?.[1];
+  if (SYMBOL.test(typed) && !event.altKey && !PRINTED_LETTER[event.code]?.includes(typed)) {
+    if (!event.shiftKey) return typed;
+    // 按着 ⇧ 时符号已经变了，平常按位置认。只有字母的位置上打出符号，才知道布局不是美式的
+    if (letter) return UNSHIFTED[typed] ?? typed;
+  }
+  if (letter) return letter.toLowerCase();
   // ⌥E 这类先打重音的键是 dead，认不出位置就当没按
   return CODES[event.code] ?? ALIASES[typed] ?? (typed === "dead" ? "" : typed);
 }
