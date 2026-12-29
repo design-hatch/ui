@@ -1,4 +1,6 @@
 import type { Screens } from "../names";
+import { MediaLibraryWindow } from "./media-library-window";
 
-// 登记内容_详情、内容_文件管理、内容_拖入文件、内容_媒体库
-export default {} satisfies Screens;
+export default {
+  内容_媒体库: () => <MediaLibraryWindow />,
+} satisfies Screens;
