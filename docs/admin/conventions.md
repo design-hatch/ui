@@ -1,0 +1,31 @@
+# 管理后台：约定
+
+先看[共用约定](../conventions.md)，这里只写管理后台另外要注意的。
+
+## 行为和动效
+
+- 焦点、键盘和浮层的行为用 Base UI，不自己写。动效和键盘操作的规则见 workspace 的 `platforms/admin/README.md`。
+- 浮层出现和离开的动效用 `transitions.ts` 里的几种，不另写时长和缓动。移动和放大写在 `motion-safe:` 里，打开“减弱动态效果”时只剩淡入淡出。
+- 悬停和按下用 `lib.ts` 的 `layer`、`layerHover` 叠一层；键盘焦点用 `focusOuter`、`focusInner`。
+
+## 链接和能点的整块
+
+- 会跳转的地方用 `nav-link.tsx` 的 `NavLink`，不写 `<a>`，也不引用路由库。
+- 卡片、列表项这类整块能点的，用 `action-target.tsx` 的 `ActionTarget`，不在按钮或链接里再套按钮。
+
+## 焦点和快捷键
+
+- 按钮点完会消失或换位置时，要写明焦点去哪里，不然键盘用户会回到页面开头。例子见 `side-menu.tsx`、`confirm-dialog.tsx` 的 `focusAfterConfirm`、`dialog.tsx` 和 `drawer.tsx` 的 `focusAfterClose`。
+- 横幅、任务进度这类整块会消失的，用 `focus-return.ts` 把焦点放回去。
+- 只在悬停时出现的操作，键盘停到那里时也要出现；触屏没有悬停，要一直露着。
+- 全局快捷键用 `use-shortcut.ts`。回车保存、Esc 取消这类按键，先用 `lib.ts` 的 `isComposing` 让开拼音输入。
+
+## 表单和读屏
+
+- 复选、单选和选项卡片都用 `choice-item.tsx` 的 `ChoiceItem` 隔开，读屏才会念每一项自己的文字；几个复选放进一个表单项时，外面再套一层 `role="group"`。
+- 富文本、代码编辑、颜色框这类不是输入框的控件，用 `field-proxy.tsx` 接到表单项，读屏才会念标题、说明和错误。
+- 能滚动的区域写上 `relative`，不然里面只给读屏念的文字会把整个页面撑高。
+
+## 上传和图表
+
+- 几种上传都用 `use-file-picker.tsx` 选文件；几种图表都用 `chart-parts.tsx` 的外框、配色和给读屏的表格，不各写一套。
