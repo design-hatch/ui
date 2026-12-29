@@ -55,6 +55,6 @@ pnpm --filter @ui/showcase-web dev      # 网站，打开 http://localhost:5190
 
 ## 许可
 
-代码用 [MIT 许可证](LICENSE)，可以自由使用、修改和用在商业项目里。图标取自 Lucide 等项目，它们的许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+代码用 [MIT 许可证](LICENSE)，可以自由使用、修改和用在商业项目里。图标取自 Lucide 等项目，它们的许可证见[第三方声明](docs/third-party-notices.md)。
 
 微信、微信支付、支付宝的名称和标志是各自公司的商标，不在 MIT 许可范围内，这里收录它们不表示与这些公司有合作。用在自己的项目里之前，先确认符合对方的品牌规范。
