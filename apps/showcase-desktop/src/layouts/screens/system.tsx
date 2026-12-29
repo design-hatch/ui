@@ -1,11 +1,20 @@
 import { useLocation } from "@tanstack/react-router";
-import { RELEASE, UPDATE_SIZE, VERSION } from "../../samples/windows-release";
+import { toast } from "@/components/ui/toast";
+import { fakeRequest } from "../../samples/fake-request";
+import { NOW } from "../../samples/now";
+import { PERMISSIONS } from "../../samples/windows-permissions";
+import { RECOVERED } from "../../samples/windows-recovered";
+import { BUILD, RELEASE, UPDATE_SIZE, VERSION } from "../../samples/windows-release";
+import { About } from "../about";
 import { MB } from "../file-size";
 import type { Screens } from "../names";
+import { type Permission, Permissions } from "../permissions";
+import { Recover } from "../recover";
 import { UpdateAvailable, UpdateDownload } from "../update-window";
 import type { Download } from "../use-download";
+import { useKept } from "../use-kept";
 import { InSmallWindow } from "./in-small-window";
-import { needsShell } from "./in-window";
+import { needsShell, notYet } from "./in-window";
 import { useGo } from "./use-go";
 
 declare module "@tanstack/react-router" {
@@ -66,8 +75,75 @@ function DownloadScreen() {
   );
 }
 
+function AboutScreen() {
+  const go = useGo();
+  return (
+    <InSmallWindow>
+      <About
+        name="应用名"
+        version={`${VERSION}（${BUILD}）`}
+        copyright="© 2026 应用名"
+        onCheck={async () => {
+          const offline = await fakeRequest();
+          if (offline) throw new Error(offline);
+          go("系统_有新版本");
+          return true;
+        }}
+        links={[
+          { label: "更新说明", onOpen: notYet },
+          { label: "开源许可", onOpen: notYet },
+          { label: "隐私说明", onOpen: notYet },
+        ]}
+      />
+    </InSmallWindow>
+  );
+}
+
+function PermissionsScreen() {
+  const go = useGo();
+  const [permissions, setPermissions] = useKept("permissions", PERMISSIONS);
+  const change = (key: string, state: Permission["state"]) =>
+    setPermissions((all) => all.map((one) => (one.key === key ? { ...one, state } : one)));
+  const home = () => go("主窗口_双栏");
+  return (
+    <InSmallWindow>
+      <Permissions
+        permissions={permissions}
+        onOpenSettings={(key) => {
+          // 假装去系统设置里打开了再回来
+          toast.text("装进桌面外壳后会打开系统设置，这里当作已经打开了");
+          setTimeout(() => change(key, "allowed"), 600);
+        }}
+        onPostpone={(key) => change(key, "later")}
+        onLater={home}
+        onDone={home}
+      />
+    </InSmallWindow>
+  );
+}
+
+function RecoverScreen() {
+  const go = useGo();
+  return (
+    <InSmallWindow>
+      <Recover
+        files={RECOVERED}
+        now={NOW}
+        onSubmit={async () => {
+          const reason = await fakeRequest();
+          if (!reason) go("主窗口_双栏");
+          return reason;
+        }}
+      />
+    </InSmallWindow>
+  );
+}
+
 // 登记系统_有新版本、系统_正在下载、系统_关于、系统_权限引导、系统_恢复
 export default {
   系统_有新版本: UpdateScreen,
   系统_正在下载: DownloadScreen,
+  系统_关于: AboutScreen,
+  系统_权限引导: PermissionsScreen,
+  系统_恢复: RecoverScreen,
 } satisfies Screens;
