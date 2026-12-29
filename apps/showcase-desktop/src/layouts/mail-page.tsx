@@ -72,9 +72,15 @@ export function MailPage({
   onSaveFile,
   ...requests
 }: MailPageProps) {
-  const state = useMails({ store, selected: first, query, ...requests });
-  const { mails, shown, mail, filter, setFilter } = state;
   const one = useOneAtATime();
+  const state = useMails({
+    store,
+    selected: first,
+    query,
+    visible: one.detailShown,
+    ...requests,
+  });
+  const { mails, shown, mail, filter, setFilter } = state;
   const page = useRef<HTMLDivElement>(null);
   const here = useHere();
   const items = useMemo(
@@ -99,6 +105,14 @@ export function MailPage({
       focusAfterClose: () => tabStopIn(page.current),
     });
   useCommands(mail ? { "open-window": () => onOpenWindow(mail), delete: () => remove(mail) } : {});
+
+  // 归档以后马上换成旁边的一封，按钮还在原处：双击的第二下不能把它也归档了
+  const pressed = useRef(0);
+  const archive = (target: Mail) => {
+    const again = performance.now() - pressed.current < 500;
+    pressed.current = performance.now();
+    if (!again) void state.archive(target);
+  };
 
   /** 工具栏的“更多”和右键菜单里都有的 */
   const more = (target: Mail) => (
@@ -128,7 +142,7 @@ export function MailPage({
             </MenuItem>
             {more(mail)}
             <MenuDivider />
-            <MenuItem icon={Archive} onSelect={() => void state.archive(mail)}>
+            <MenuItem icon={Archive} onSelect={() => archive(mail)}>
               归档
             </MenuItem>
             <MenuItem
@@ -146,7 +160,10 @@ export function MailPage({
       <div
         className="flex min-h-0 flex-1 flex-col"
         onClick={({ target }) => {
-          if ((target as Element).closest("[data-key]")) one.showDetail();
+          const id = (target as Element).closest("[data-key]")?.getAttribute("data-key");
+          if (!id) return;
+          state.read(id);
+          one.showDetail();
         }}
       >
         <List
@@ -155,6 +172,7 @@ export function MailPage({
           lines={2}
           inset
           keepSelected
+          multiple={false}
           plainNames
           selected={selected}
           onSelectedChange={([id]) => id && state.select(id)}
@@ -237,7 +255,7 @@ export function MailPage({
                       key: "archive",
                       icon: Archive,
                       label: "归档",
-                      onSelect: () => void state.archive(mail),
+                      onSelect: () => archive(mail),
                     },
                     {
                       key: "delete",
@@ -311,9 +329,10 @@ function MailBody({
         </div>
         {files.length > 0 && (
           <List label="附件" className="w-70 max-w-full">
-            {files.map((file) => (
+            {files.map((file, index) => (
               <ListItem
-                key={file.name}
+                // 同一封里能有两个同名的
+                key={`${index}-${file.name}`}
                 icon={FileText}
                 title={file.name}
                 description={fileSize(file.bytes)}

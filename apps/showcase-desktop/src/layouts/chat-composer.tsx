@@ -5,7 +5,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { MessageInput } from "@/components/ui/message-input";
 import { Popover } from "@/components/ui/popover";
 import { messageText } from "./chat";
-import { fileSize } from "./file-size";
+import { fileSize, MB } from "./file-size";
 import type { Chat } from "./use-chat";
 
 const EMOJI = [..."😀😄😂😊😍🤔😅😭😮😴👍👎👏🙏💪👌🎉❤️🔥✨☕🌧️☀️✅"].reduce<string[]>(
@@ -31,6 +31,7 @@ export function ChatComposer({
 }) {
   const { conversation, me } = chat;
   const [emoji, setEmoji] = useState(false);
+  const [problem, setProblem] = useState<string>();
   const picker = useRef<HTMLInputElement>(null);
   if (!conversation) return null;
   const { id, members, messages } = conversation;
@@ -49,6 +50,12 @@ export function ChatComposer({
     field.accept = accept;
     field.click();
   };
+  /** 点按钮选的不经过 MessageInput，太大的在这里拦 */
+  const choose = (files: readonly File[]) => {
+    const fits = files.filter(({ size }) => size <= MAX_MB * MB);
+    setProblem(fits.length < files.length ? `单个不能超过 ${MAX_MB} MB` : undefined);
+    if (fits.length) add(fits);
+  };
   const add = (files: readonly File[]) =>
     chat.setDraft(id, {
       files: [
@@ -57,6 +64,7 @@ export function ChatComposer({
           key: crypto.randomUUID(),
           name: file.name,
           bytes: file.size,
+          file,
           image: file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined,
         })),
       ],
@@ -68,12 +76,24 @@ export function ChatComposer({
         ref={input}
         aria-label={`发给${conversation.name}的消息`}
         value={draft.text}
-        onValueChange={(text) => chat.setDraft(id, { text })}
-        onSend={(text) => chat.send(id, text)}
+        onValueChange={(text) => {
+          setProblem(undefined);
+          chat.setDraft(id, { text });
+        }}
+        error={problem}
+        onSend={(text) => {
+          setProblem(undefined);
+          chat.send(id, text);
+        }}
         onFiles={add}
         fileRules={{ maxMB: MAX_MB }}
         dropScope="window"
-        attachments={draft.files.map(({ bytes, ...file }) => ({ ...file, size: fileSize(bytes) }))}
+        attachments={draft.files.map(({ key, name, bytes, image }) => ({
+          key,
+          name,
+          image,
+          size: fileSize(bytes),
+        }))}
         onRemoveAttachment={(key) =>
           chat.setDraft(id, { files: draft.files.filter((file) => file.key !== key) })
         }
@@ -146,7 +166,7 @@ export function ChatComposer({
         multiple
         hidden
         onChange={({ currentTarget }) => {
-          add([...(currentTarget.files ?? [])]);
+          choose([...(currentTarget.files ?? [])]);
           currentTarget.value = "";
           input.current?.focus();
         }}

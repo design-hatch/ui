@@ -21,12 +21,20 @@ export type Mail = {
 
 export type MailFilter = "all" | "unread" | "files";
 
-/** 新的在前。搜主题、发件人、收件人、正文和附件的名称，几个词用空格隔开时都要有 */
-export function filterMails(mails: readonly Mail[], filter: MailFilter, query = ""): Mail[] {
+/**
+ * 新的在前。搜主题、发件人、收件人、正文和附件的名称，几个词用空格隔开时都要有。
+ * stay 里的刚看过，只看未读时也还留着
+ */
+export function filterMails(
+  mails: readonly Mail[],
+  filter: MailFilter,
+  query = "",
+  stay: ReadonlySet<string> = new Set(),
+): Mail[] {
   const words = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
   return mails
-    .filter(({ who, subject, preview, to, body, files = [], unread }) => {
-      if (filter === "unread" && !unread) return false;
+    .filter(({ id, who, subject, preview, to, body, files = [], unread }) => {
+      if (filter === "unread" && !unread && !stay.has(id)) return false;
       if (filter === "files" && !files.length) return false;
       const text = [who, subject, preview, ...to, ...body, ...files.map(({ name }) => name)]
         .join("\n")
