@@ -80,7 +80,7 @@ export function EmptyState({
       {/* 只念文字，按钮不跟着念 */}
       <div
         role={announce ? "status" : undefined}
-        className={cx("flex max-w-90 min-w-0 flex-col wrap-anywhere", md ? "gap-1" : "gap-2")}
+        className={cx("flex max-w-100 min-w-0 flex-col wrap-anywhere", md ? "gap-1" : "gap-2")}
       >
         <div
           className={cx(

@@ -62,9 +62,9 @@ const DIALOG_TYPES: [string, DialogDemoCase][] = [
 type DialogDemoFile = DialogListItem & { key: string };
 
 const DIALOG_UNSAVED: DialogDemoFile[] = [
-  { key: "plan", icon: FileText, name: "项目计划", detail: "磁盘空间不足" },
-  { key: "meeting", icon: FileText, name: "会议记录", detail: "磁盘空间不足" },
-  { key: "budget", icon: Sheet, name: "无标题", detail: "还没起名" },
+  { key: "plan", icon: FileText, name: "项目计划", detail: "磁盘空间不够" },
+  { key: "meeting", icon: FileText, name: "会议记录", detail: "磁盘空间不够" },
+  { key: "budget", icon: Sheet, name: "未命名", detail: "还没起名" },
 ];
 
 const DIALOG_MANY: DialogDemoFile[] = Array.from({ length: 24 }, (_, index) => ({

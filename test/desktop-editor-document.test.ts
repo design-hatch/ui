@@ -201,7 +201,7 @@ test("新建的没起名不自动保存，起了名才存；没存上名字也�
   await later();
   await api.answer("网络断开了");
   assert.equal(await first, "网络断开了");
-  assert.equal(documents.find(id)?.name, "无标题");
+  assert.equal(documents.find(id)?.name, "未命名");
   assert.equal(documents.find(id)?.state, "unnamed");
   const second = documents.name(id, "清单");
   await later();

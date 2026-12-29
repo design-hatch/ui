@@ -26,7 +26,7 @@ export type SaveDocument = (document: StoredDocument) => Promise<string | undefi
 
 /** 停止输入多久以后保存，单位毫秒 */
 const PAUSE = 1000;
-const NAMELESS = "无标题";
+const NAMELESS = "未命名";
 
 /** 一份文档存到第几版了 */
 type Job = {
