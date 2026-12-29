@@ -18,9 +18,19 @@ export function whenText(at: string, now: string): string {
 export const recentText = (at: string, now: string) =>
   minutes(now) - minutes(at) <= 1 && isToday(at, now) ? "刚刚" : whenText(at, now);
 
-/** 正文、聊天里的完整写法：今天 14:28、昨天 09:12、12-20 10:05 */
-export const fullText = (at: string, now: string) =>
-  `${isToday(at, now) ? "今天" : whenText(at, now)} ${at.slice(11, 16)}`;
+/** 正文、聊天里的完整写法：今天 14:28、昨天 09:12、12 月 20 日 10:05，往年的带年份 */
+export function fullText(at: string, now: string): string {
+  const [year = "", month, day] = at.slice(0, 10).split("-");
+  const date = `${Number(month)} 月 ${Number(day)} 日`;
+  const dayText = isToday(at, now)
+    ? "今天"
+    : isYesterday(at, now)
+      ? "昨天"
+      : now.startsWith(year)
+        ? date
+        : `${year} 年 ${date}`;
+  return `${dayText} ${at.slice(11, 16)}`;
+}
 
 /** 隔了多少分钟 */
 export const minutesBetween = (from: string, to: string) => minutes(to) - minutes(from);
