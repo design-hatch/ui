@@ -434,11 +434,13 @@ export function useCollection({
       focusOn(stop === null ? root.current : rowOf(stop));
   };
   useLayoutEffect(() => {
-    const wanted = goal.current;
-    const row = wanted && rowOf(wanted.key);
+    const target = goal.current;
+    // 改完名就不符合筛选了：不等它，不然它回来时会把焦点从别处抢过来
+    if (target && !order.at.has(target.key)) goal.current = null;
+    const row = target && rowOf(target.key);
     if (!row) return recover();
     goal.current = null;
-    if (wanted.show) show(wanted.key);
+    if (target.show) show(target.key);
     focusOn(row);
   });
   // 从菜单、对话框里删掉的、换了选中的，等它们收起来，焦点才掉、才回来
@@ -508,9 +510,21 @@ export function useCollection({
     setOwnRenaming(key);
     onRenamingChange?.(key);
   };
+  /** 上一次画的时候在改哪一项 */
+  const edited = useRef<string | null>(null);
   useLayoutEffect(() => {
     if (editing !== null) show(editing);
+    // 改到一半它没了，就算不改了，不然它回来时又是改名框。先说要改、数据后到的，还没改过，接着等
+    else if (wanted !== null && wanted === edited.current) rename(null);
+    edited.current = editing;
   }, [editing]);
+  /** 改好了，或者取消了。结果来得晚、已经在改别的一项的，不能把那一项的关掉 */
+  const endRename = (key: string) => {
+    if (key !== wanted) return;
+    // 用键盘结束的，焦点回到这一项；点了别处的不抢
+    if (rowOf(key)?.contains(document.activeElement)) goal.current = { key, show: true };
+    rename(null);
+  };
   /** 点在已经选中的名称上，等着看是不是双击 */
   const slow = useRef<{ key: string; timer?: ReturnType<typeof setTimeout> } | null>(null);
   const stopSlow = () => {
@@ -896,8 +910,8 @@ export function useCollection({
     });
   };
 
-  /** 监听器、定时器里用的，每次画完换成新的 */
-  const later = { measure, recover, remaining, renameSlowly, keyAt };
+  /** 监听器、定时器、异步的结果里用的，每次画完换成新的 */
+  const later = { measure, recover, remaining, renameSlowly, endRename, keyAt };
   const latest = useRef(later);
   useLayoutEffect(() => {
     latest.current = later;
@@ -935,12 +949,7 @@ export function useCollection({
               name,
               folder,
               onSave: (next) => onRename(key, next),
-              onClose: () => {
-                // 用键盘结束的，焦点回到这一项；点了别处的不抢
-                if (rowOf(key)?.contains(document.activeElement))
-                  goal.current = { key, show: true };
-                rename(null);
-              },
+              onClose: () => latest.current.endRename(key),
             }
           : undefined,
       props: {

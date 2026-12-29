@@ -94,7 +94,8 @@ export function RenameField({
     if (next === name || (leaving && typed === "")) return onClose();
     const finish = (failed: Renamed) => {
       busy.current = false;
-      if (!alive.current) return;
+      // 框已经不在了，例如去了别的页面：改成了的也要说一声，不然回来时又是改名框
+      if (!alive.current) return failed ? undefined : onClose();
       setSaving(false);
       if (!failed) return onClose();
       setProblem(failed);
@@ -107,15 +108,21 @@ export function RenameField({
       if (leaving) comeBack();
       return;
     }
-    busy.current = true;
-    try {
-      const result = onSave(next);
-      if (!(result instanceof Promise)) return finish(result);
-      setSaving(true);
-      result.then(finish, () => finish("没有改成，请再试一次"));
-    } catch {
+    const broke = (error: unknown) => {
+      // 照样当成程序出错上报，只是不让框停在转圈
+      reportError(error);
       finish("没有改成，请再试一次");
+    };
+    busy.current = true;
+    let result: ReturnType<typeof onSave>;
+    try {
+      result = onSave(next);
+    } catch (error) {
+      return broke(error);
     }
+    if (!(result instanceof Promise)) return finish(result);
+    setSaving(true);
+    result.then(finish, broke);
   };
 
   return (
