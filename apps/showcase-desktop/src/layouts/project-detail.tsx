@@ -176,6 +176,8 @@ export function ProjectDetail({
     ),
     files: found.length ? (
       files(found, "文件")
+    ) : !query ? (
+      <EmptyState title="还没有文件" description="项目里的文件会列在这里" />
     ) : (
       <EmptyState
         type="no-result"

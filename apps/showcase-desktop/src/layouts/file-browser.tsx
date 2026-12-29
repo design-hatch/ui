@@ -28,7 +28,6 @@ import {
   MenuItem,
 } from "@/components/ui/dropdown-menu";
 import { EmptyState } from "@/components/ui/empty-state";
-import { tabStopIn } from "@/components/ui/focus-return";
 import { cx } from "@/components/ui/lib";
 import { StatusBar, StatusBarItem } from "@/components/ui/status-bar";
 import { toast } from "@/components/ui/toast";
@@ -47,7 +46,7 @@ import {
   NO_FILE_FILTER,
 } from "./files";
 import { FileSortMenu, FolderView } from "./folder-view";
-import { PhotoViewer } from "./photo-viewer";
+import { PhotoViewer, useFocusAfterViewer } from "./photo-viewer";
 import { type FileActionProps, useFileActions } from "./use-file-actions";
 import { useWindowParts } from "./window-parts";
 
@@ -79,6 +78,7 @@ export function FileBrowser({ title, inspector = false, uploads, ...props }: Fil
   const pane = useWindowParts().inspector;
   const content = useRef<HTMLDivElement>(null);
   const panel = useCollapsed(content);
+  useFocusAfterViewer(!!viewing, box);
   const { open, remove, star, actionsOf, menu } = useFileActions(
     {
       ...props,
@@ -88,8 +88,11 @@ export function FileBrowser({ title, inspector = false, uploads, ...props }: Fil
     "list",
     box,
   );
+  const actions = actionsOf(chosen);
+  const { copy } = actions;
   useCommands({
-    ...actionsOf(chosen),
+    ...actions,
+    ...(typeof copy === "function" && { copy: () => copyText(box) || copy() }),
     "new-folder": () => files.createFolder(),
     paste: { run: files.paste, disabled: !files.canPaste },
     ...(!viewing && { "select-all": files.selectAll }),
@@ -103,25 +106,15 @@ export function FileBrowser({ title, inspector = false, uploads, ...props }: Fil
   };
   const pick = uploads && (() => picker.current?.click());
 
-  /** 正在看的那一张也是选中的那一张，回到宫格时停在它上面 */
-  const show = (id: string) => {
-    files.setViewing(id);
-    setSelected(new Set([id]));
-  };
-  const closeViewer = () => {
-    files.setViewing(null);
-    // 等宫格重新露出来，焦点才停得上去
-    requestAnimationFrame(() => tabStopIn(box.current)?.focus());
-  };
-
   const crumbs = [
     ...(title
-      ? [{ label: title, onSelect: closeViewer }]
+      ? [{ label: title, onSelect: files.closeViewer }]
       : [
           { label: "全部文件", icon: House, onSelect: () => files.openFolder(undefined) },
           ...files.path.map(({ id, name: label }) => ({
             label,
-            onSelect: () => (viewing && id === files.folder ? closeViewer() : files.openFolder(id)),
+            onSelect: () =>
+              viewing && id === files.folder ? files.closeViewer() : files.openFolder(id),
           })),
         ]),
     ...(viewing ? [{ label: viewing.name }] : []),
@@ -323,12 +316,13 @@ export function FileBrowser({ title, inspector = false, uploads, ...props }: Fil
           </div>
         </ContextMenu>
         {viewing && (
-          <div className="absolute inset-4 z-3 flex">
+          <div className="absolute inset-4 z-1 flex">
             <PhotoViewer
               photos={pictures}
               current={viewing.id}
-              onCurrentChange={show}
-              onClose={closeViewer}
+              onCurrentChange={files.show}
+              onClose={files.closeViewer}
+              onDelete={() => remove([viewing])}
             />
           </div>
         )}
@@ -370,6 +364,14 @@ export function FileBrowser({ title, inspector = false, uploads, ...props }: Fil
       </div>
     </ContentColumn>
   );
+}
+
+/** 检查器这类地方选中了一段文字时，⌘C 复制的是它，不是列表里的文件。复制了就是 true */
+function copyText(list: RefObject<HTMLElement | null>) {
+  const selection = getSelection();
+  if (!selection || selection.isCollapsed || list.current?.contains(document.activeElement))
+    return false;
+  return document.execCommand("copy");
 }
 
 /** 内容矮于多少时，展开的传输面板会盖住大半个文件夹 */

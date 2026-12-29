@@ -1,5 +1,6 @@
-import { startTransition, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import { ColorField, type ColorFieldProps } from "@/components/ui/color-field";
+import { nameProblem, splitName } from "@/components/ui/file-name";
 import { isComposing } from "@/components/ui/lib";
 import { NumberField } from "@/components/ui/number-field";
 import {
@@ -10,9 +11,11 @@ import {
   PropertyRow,
   PropertySwitch,
 } from "@/components/ui/property-panel";
+import { usePlatform } from "@/components/ui/platform";
 import { TextField } from "@/components/ui/text-field";
-import { modifiedText, nameProblem } from "./documents";
-import { FILE_KINDS, type FileItem, itemDetail, kindOf, splitFileName } from "./files";
+import { toast } from "@/components/ui/toast";
+import { modifiedText } from "./documents";
+import { FILE_KINDS, type FileItem, itemDetail, kindOf } from "./files";
 import type { FileEdit, FilesState } from "./use-files";
 
 const MANY = "多个值";
@@ -106,22 +109,48 @@ const Fact = ({ children }: { children: string }) => (
   </span>
 );
 
-/** 名称不带后缀写，存的时候接回去。回车、离开时存，Esc 换回原来的。选了几个时不能一起改名 */
+/**
+ * 名称不带后缀写，存的时候接回去。回车、离开时存，Esc 换回原来的。选了几个时不能一起改名。
+ * 没改成的在下面标红；这时已经选了别的，这个框没有了，就用轻提示说
+ */
 function NameField({ item, files }: { item?: FileItem; files: FilesState }) {
-  const { stem, extension } = splitFileName(item ?? { name: "" });
+  const platform = usePlatform();
+  const { stem, extension } = splitName(item?.name ?? "", item?.folder);
   const [draft, setDraft] = useState<string>();
   const [problem, setProblem] = useState<string>();
-  const cancel = () => {
-    setDraft(undefined);
+  /** 框里现在写的，结果回来时要看它变了没有 */
+  const latest = useRef<string>(undefined);
+  /** 标着红、还没改对的，和这个框还在不在 */
+  const wrong = useRef<string>(undefined);
+  const here = useRef(true);
+  const write = (value: string | undefined) => {
+    latest.current = value;
+    wrong.current = undefined;
+    setDraft(value);
     setProblem(undefined);
   };
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+      if (wrong.current) toast.error(wrong.current);
+      wrong.current = undefined;
+    };
+  }, []);
   const save = async () => {
-    if (!item || draft === undefined) return;
-    const name = draft.trim();
-    if (name === stem) return cancel();
-    const reason = nameProblem(name, []) ?? (await files.rename(item.id, name + extension));
+    if (!item || draft === undefined || wrong.current) return;
+    const name = draft.trim() + extension;
+    if (name === item.name) return write(undefined);
+    const reason =
+      (draft.trim() ? nameProblem(name, platform) : "名称不能是空的") ??
+      (await files.rename(item.id, name));
+    // 等的时候又接着写了，以新写的为准
+    if (here.current && latest.current !== draft) return;
+    if (!reason) return write(undefined);
+    const said = `“${item.name}”没有改名：${reason}`;
+    if (!here.current) return toast.error(said);
+    wrong.current = said;
     setProblem(reason);
-    if (!reason) setDraft(undefined);
   };
   return (
     <TextField
@@ -134,17 +163,14 @@ function NameField({ item, files }: { item?: FileItem; files: FilesState }) {
       placeholder={item ? undefined : MANY}
       error={problem}
       value={draft ?? stem}
-      onValueChange={(value: string) => {
-        setDraft(value);
-        setProblem(undefined);
-      }}
+      onValueChange={write}
       onBlur={() => void save()}
       onKeyDown={(event) => {
         if (isComposing(event)) return;
         if (event.key === "Enter") void save();
         if (event.key !== "Escape" || draft === undefined) return;
         event.stopPropagation();
-        cancel();
+        write(undefined);
       }}
     />
   );

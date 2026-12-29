@@ -54,7 +54,11 @@ export function FileBrowserWindow({ dragging = false }: { dragging?: boolean }) 
   const go = useGo();
   const [query, setQuery] = useKept("query", "");
   const { items, setItems, changes } = useFakeFiles(dragging ? FOLDERS : [...FOLDERS, ...ARRIVED]);
-  const { folder, nav, go: openFolder } = useFolderHistory(FOLDER);
+  const {
+    folder,
+    nav,
+    go: openFolder,
+  } = useFolderHistory(FOLDER, (id) => items.some((item) => item.id === id));
   const uploads = useFakeUploads(dragging ? [] : TRANSFERS);
   const [held, setHeld] = useKept("held", dragging);
 

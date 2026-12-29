@@ -3,7 +3,7 @@
 import { Tooltip } from "@base-ui/react/tooltip";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { cx, isComposing, noDrag } from "@/components/ui/lib";
-import { nameProblem, splitName } from "@/components/ui/parts/file-name";
+import { nameProblem, splitName } from "@/components/ui/file-name";
 import { floatingLayer, floatingShadow } from "@/components/ui/parts/floating";
 import { usePlatform, usePopupContainer } from "@/components/ui/platform";
 import { Spinner } from "@/components/ui/spinner";

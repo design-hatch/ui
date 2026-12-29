@@ -193,10 +193,13 @@ export function filterFiles(
   });
 }
 
+/** 短、有字母的才是后缀，“发布说明 2.0”里的点不是。和 @/components/ui/file-name 的 splitName 一样 */
+const EXTENSION = /^\.(?=.*[a-z])[a-z0-9_-]{1,12}$/i;
+
 /** 后缀带点。文件夹、点开头的没有 */
 export function splitFileName({ name, folder }: { name: string; folder?: boolean }) {
   const dot = folder ? -1 : name.lastIndexOf(".");
-  return dot > 0
+  return dot > 0 && EXTENSION.test(name.slice(dot))
     ? { stem: name.slice(0, dot), extension: name.slice(dot) }
     : { stem: name, extension: "" };
 }
@@ -245,7 +248,7 @@ export function copiesOf(
   const copies: FileItem[] = [];
   const copy = (item: FileItem, parent: string | undefined, name: string): string => {
     const id = newId();
-    copies.push({ ...item, id, name, parent, modified: now });
+    copies.push({ ...item, id, name, parent, modified: now, upload: undefined });
     for (const child of folders.get(item.id) ?? []) copy(child, id, child.name);
     return id;
   };
@@ -261,15 +264,21 @@ export function copiesOf(
   return { copies, tops };
 }
 
-/** 移过去以后哪几个会和那里的重名 */
+/** 移过去以后哪几个会重名：和那里本来有的，和一起移过去的 */
 export function clashes(
   all: readonly FileItem[],
   ids: readonly string[],
   parent: string | undefined,
 ): string[] {
-  const taken = all.filter((item) => item.parent === parent && !ids.includes(item.id));
-  const there = taken.map(({ name }) => name);
-  return all.filter(({ id, name }) => ids.includes(id) && has(there, name)).map(({ name }) => name);
+  const there = all.filter((item) => item.parent === parent && !ids.includes(item.id));
+  const taken = there.map(({ name }) => name);
+  return all
+    .filter(({ id }) => ids.includes(id))
+    .flatMap(({ name }) => {
+      if (has(taken, name)) return [name];
+      taken.push(name);
+      return [];
+    });
 }
 
 /** “议程.md”、 3 项 */

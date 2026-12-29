@@ -3,7 +3,7 @@ import type { RefObject } from "react";
 import { MenuItem } from "@/components/ui/dropdown-menu";
 import { type Actions, CommandItems } from "./commands";
 import { confirmRemove } from "./confirm-remove";
-import type { FileItem } from "./files";
+import { type FileItem, withInside } from "./files";
 import { ShareSub } from "./share-items";
 import type { FilesState } from "./use-files";
 import { useHere } from "./use-here";
@@ -35,18 +35,31 @@ export function useFileActions(
     if (item.folder) return onOpenFolder ? onOpenFolder(item) : files.openFolder(item.id);
     if (files.blocked([item])) return;
     if (item.src === undefined) return onOpenFile(item);
-    files.setViewing(item.id);
+    files.show(item.id);
   };
 
   const remove = (list: readonly FileItem[]) => {
-    const uploading = list.filter(({ upload }) => upload).map(({ id }) => id);
-    if (uploading.length) onCancelUpload?.(uploading);
-    const rest = list.filter(({ upload }) => !upload);
-    if (rest.length === 0) return;
+    if (list.length === 0) return;
+    /** 这几项和它们里面正在传的，跟着一起取消 */
+    const cancel = () => {
+      const gone = withInside(
+        files.all,
+        list.map(({ id }) => id),
+      );
+      const uploading = files.all.filter(({ id, upload }) => upload && gone.has(id));
+      if (uploading.length) onCancelUpload?.(uploading.map(({ id }) => id));
+    };
+    const saved = list.filter(({ upload }) => !upload);
+    // 都还没传完，取消就行，没有东西会丢
+    if (saved.length === 0) return cancel();
     void confirmRemove({
-      names: rest.map(({ name }) => name),
+      names: list.map(({ name }) => name),
       unit: "项",
-      run: () => files.remove(rest.map(({ id }) => id)),
+      run: async () => {
+        const reason = await files.remove(saved.map(({ id }) => id));
+        if (!reason) cancel();
+        return reason;
+      },
       here,
       box,
     });

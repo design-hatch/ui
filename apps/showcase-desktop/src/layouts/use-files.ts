@@ -54,6 +54,8 @@ export type FilesOptions = FileChanges & {
 export type FileView = "grid" | "list";
 const isView = (value: unknown): value is FileView => value === "grid" || value === "list";
 
+const idsOf = (list: readonly FileItem[]) => list.map(({ id }) => id);
+
 /** 服务器收下以后数据里也有了，再加一遍也不会多出来 */
 const adding = (items: readonly FileItem[]) => (all: readonly FileItem[]) => [
   ...all,
@@ -101,8 +103,6 @@ export function useFiles({
     "files-expanded",
     () => new Set(pathOf(items, folder).map(({ id }) => id)),
   );
-  /** 正在看大图的是哪一张 */
-  const [viewing, setViewing] = useState<string | null>(null);
   /** 点了树里的一个文件：树上停在它，不停在它的文件夹 */
   const [picked, setPicked] = useState<string>();
 
@@ -113,17 +113,31 @@ export function useFiles({
   /** 选中的里面看得见的。操作只对它们生效 */
   const chosen = useMemo(() => rows.filter(({ id }) => selected.has(id)), [rows, selected]);
   const path = useMemo(() => pathOf(all, folder), [all, folder]);
+
+  /** 正在看大图的是哪一张，在哪里打开的。换了文件夹、改了搜索词、它没有了，都回到宫格，之后也不再弹出来 */
+  const [opened, setOpened] = useState<{ id: string; at: string } | null>(null);
+  const at = `${folder ?? ""}\n${query}`;
+  const viewing = opened?.at === at ? rows.find(({ id }) => id === opened.id) : undefined;
+  if (opened && !viewing) setOpened(null);
   const isPicked = picked !== undefined && selected.size === 1 && selected.has(picked);
 
-  /** 还没加好的几项。这时改名要等一等，不然服务器还不认得 */
+  /** 还没加好的几项。这时改它们、往里面放要等一等，不然服务器还不认得 */
   const arriving = useRef(new Map<string, Promise<unknown>>());
+  const arrived = (ids: readonly (string | undefined)[]) =>
+    Promise.all(ids.map((id) => id !== undefined && arriving.current.get(id)));
   const add = (added: readonly FileItem[], tops: readonly string[], failed: string) => {
     const before = selected;
     const made = new Set(tops);
     setSelected(made);
+    // 看着大图时新加的看不见，先回到宫格
+    setOpened(null);
     startTransition(async () => {
       show(adding(added));
-      const request = attempt(() => onAdd(added));
+      const parents = added.map(({ parent }) => parent);
+      const request = attempt(async () => {
+        await arrived(parents.filter((id) => !added.some((item) => item.id === id)));
+        return onAdd(added);
+      });
       for (const { id } of added) arriving.current.set(id, request);
       const reason = await request;
       for (const { id } of added) arriving.current.delete(id);
@@ -139,9 +153,10 @@ export function useFiles({
   /** 副本用新的 id 和现在的时间 */
   const fresh = { now, newId: () => crypto.randomUUID() };
 
-  /** 没传完的动不了。返回 true 时已经说过原因 */
-  const blocked = (list: readonly FileItem[]) => {
-    const busy = list.filter(({ upload }) => upload);
+  /** 没传完的动不了，要复制的连里面的一起看。返回 true 时已经说过原因 */
+  const blocked = (list: readonly FileItem[], { inside = false } = {}) => {
+    const ids = inside ? withInside(all, idsOf(list)) : new Set(idsOf(list));
+    const busy = all.filter(({ id, upload }) => upload && ids.has(id));
     if (busy.length === 0) return false;
     toast.text(`${itemNames(busy).trim()}还没传完，传完再试`);
     return true;
@@ -150,7 +165,7 @@ export function useFiles({
   const openFolder = (id: string | undefined) => {
     if (query) onClearQuery?.();
     setPicked(undefined);
-    setViewing(null);
+    setOpened(null);
     if (id === folder) return;
     setSelected(new Set());
     // 从别处打开的，树里也要看得到它
@@ -162,22 +177,25 @@ export function useFiles({
   /** 移动或复制到一个文件夹里，动不了时说原因，返回 false */
   const send = (ids: readonly string[], parent: string | undefined, copy: boolean): boolean => {
     const list = ids.flatMap((id) => find(id) ?? []);
-    if (list.length === 0 || blocked(list)) return false;
+    if (list.length === 0 || blocked(list, { inside: copy })) return false;
     if (copy) {
-      const { copies, tops } = copiesOf(all, ids, () => parent, fresh);
+      const { copies, tops } = copiesOf(latest, ids, () => parent, fresh);
       add(copies, parent === folder ? tops : ids, `没有复制${itemNames(list)}`);
       return true;
     }
     const moved = list.filter((item) => item.parent !== parent).map(({ id }) => id);
     const [clash] = clashes(all, moved, parent);
     if (clash) {
-      toast.error(`那里已经有“${clash}”了，改个名称再移动`);
+      toast.error(`移过去以后会有两个“${clash}”，改个名称再移动`);
       return false;
     }
     if (moved.length === 0) return true;
     startTransition(async () => {
       show(editing(moved, { parent }));
-      const reason = await attempt(() => onMove(moved, parent));
+      const reason = await attempt(async () => {
+        await arrived([...moved, parent]);
+        return onMove(moved, parent);
+      });
       if (reason) toast.error(`没有移动${itemNames(list)}：${reason}`);
     });
     return true;
@@ -210,8 +228,13 @@ export function useFiles({
     filter,
     setFilter,
     now,
-    viewing: rows.find((item) => item.id === viewing),
-    setViewing,
+    viewing,
+    /** 看大图。看着的那一张也是选中的那一张，菜单、快捷键和检查器作用在它上面 */
+    show(id: string) {
+      setOpened({ id, at });
+      setSelected(new Set([id]));
+    },
+    closeViewer: () => setOpened(null),
     expanded,
     setExpanded,
 
@@ -248,14 +271,17 @@ export function useFiles({
         others.map((one) => one.name),
       );
       if (problem) return problem;
-      await arriving.current.get(id);
+      await arrived([id]);
       return attempt(() => onUpdate([id], { name: name.trim() }));
     },
     /** 收藏、标记色、尺寸：先改了再说，没改成就退回去 */
     edit(ids: readonly string[], change: Omit<FileEdit, "name">) {
       startTransition(async () => {
         show(editing(ids, change));
-        const reason = await attempt(() => onUpdate(ids, change));
+        const reason = await attempt(async () => {
+          await arrived(ids);
+          return onUpdate(ids, change);
+        });
         if (reason) toast.error(`没有改成：${reason}`);
       });
     },
@@ -270,9 +296,8 @@ export function useFiles({
     },
     /** 每一项旁边多一个副本，选中的换成副本 */
     duplicate(list: readonly FileItem[]) {
-      if (blocked(list)) return;
-      const ids = list.map(({ id }) => id);
-      const { copies, tops } = copiesOf(all, ids, ({ parent }) => parent, fresh);
+      if (blocked(list, { inside: true })) return;
+      const { copies, tops } = copiesOf(latest, idsOf(list), ({ parent }) => parent, fresh);
       add(copies, tops, "没有创建副本");
     },
     move: send,
@@ -299,6 +324,7 @@ export function useFiles({
     blocked,
     /** 确认过以后真的删。打开着的文件夹也在里面时，回到它的上一级 */
     async remove(ids: readonly string[]) {
+      await arrived(ids);
       const reason = await onRemove(ids);
       if (!reason) {
         const gone = withInside(all, ids);
