@@ -14,10 +14,11 @@ const EDGE = 8;
 
 /**
  * 从前往后放，放得下几个。全放得下时不用“更多”；放不下时先给它留 more 那么宽，再从最后一个往前收。
- * “更多”和一个按钮一样宽，所以一收就是两个以上，不会只换掉一个
+ * “更多”和一个按钮一样宽，一收就是两个以上；一共只有一个时，换成它也省不出地方，照样放着
  */
 function countThatFit(widths: readonly number[], room: number, more: number): number {
-  if (widths.reduce((sum, width) => sum + width, 0) <= room) return widths.length;
+  const alone = widths.length === 1 && more > 0;
+  if (alone || widths.reduce((sum, width) => sum + width, 0) <= room) return widths.length;
   let left = room - more;
   const first = widths.findIndex((width) => (left -= width) < 0);
   return first < 0 ? widths.length : first;

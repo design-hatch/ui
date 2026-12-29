@@ -57,7 +57,10 @@ function Waiting({
   const inline = type === "inline";
   return (
     // 位置一开始就占好，出来时旁边的内容不会跳
-    <div role="status" className={cx("flex", inline ? "min-h-8" : "min-h-40 flex-1", className)}>
+    <div
+      role="status"
+      className={cx("flex", inline ? "min-h-8" : "flex-1 [:where(&)]:min-h-40", className)}
+    >
       <div
         className={cx(
           "flex min-w-0 flex-1 items-center text-ui-sm text-ui-text-secondary",

@@ -4,8 +4,11 @@ import { cx } from "@/components/ui/lib";
 import { splitName } from "@/components/ui/parts/file-name";
 import { labelParts } from "@/components/ui/parts/label-parts";
 
-/** 放不下、被截断时才有的系统提示：几百行里不必每行都包一个文字提示 */
-const showWhole = (name: string) => (event: { currentTarget: HTMLElement }) => {
+/**
+ * 放不下、被截断时才有的系统提示：几百行里不必每行都包一个文字提示。
+ * 写在外面一层的 onPointerEnter 上，看的是里面第一个元素截没截断
+ */
+export const showWhole = (name: string) => (event: { currentTarget: HTMLElement }) => {
   const head = event.currentTarget.firstElementChild;
   event.currentTarget.title = head && head.scrollWidth > head.clientWidth ? name : "";
 };
@@ -21,7 +24,9 @@ export function FileLabel({
   folder?: boolean;
   className?: string;
 }) {
-  const { head, tail } = labelParts(splitName(name, folder), folder);
+  // 名称里真的有换行时写成一行，不然只看得到第一行
+  const line = name.replace(/\s*[\r\n]+\s*/g, " ");
+  const { head, tail } = labelParts(splitName(line, folder), folder);
   return (
     <span
       className={cx("relative flex min-w-0 overflow-hidden", className)}
@@ -36,7 +41,7 @@ export function FileLabel({
             {tail}
           </span>
           {/* 分成两段的，读屏会在中间多念一个空格，所以给它整个的名称 */}
-          <span className="sr-only">{name}</span>
+          <span className="sr-only">{line}</span>
         </>
       )}
     </span>

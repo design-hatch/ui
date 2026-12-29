@@ -87,6 +87,8 @@ export function ProgressTrack({ className, ...progress }: ProgressValue & { clas
       )}
     >
       <div
+        // 算不出来和有数字的各是一条，不然会从那一小段的宽度滑过去
+        key={unknown ? "sweep" : "value"}
         ref={bar}
         style={unknown ? undefined : { width: `${percentOf(value, state)}%` }}
         className={cx(

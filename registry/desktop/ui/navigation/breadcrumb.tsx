@@ -14,7 +14,7 @@ import {
   lockedText,
 } from "@/components/ui/lib";
 import { NavLink } from "@/components/ui/nav-link";
-import { foldByCount, foldByWidth } from "@/components/ui/parts/crumb-fold";
+import { foldByCount, foldByWidth, leastWidth } from "@/components/ui/parts/crumb-fold";
 import { useCut } from "@/components/ui/parts/use-cut";
 import { useLocked } from "@/components/ui/parts/use-locked";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -38,6 +38,10 @@ export type BreadcrumbProps = {
 
 /** 分隔的箭头 12，两边各隔 2 */
 const STEP = 16;
+/** 省略号占多宽 */
+const MORE = 28;
+/** 一级最窄多少：再窄也留得下图标和一个字 */
+const leastOf = ({ icon }: Crumb) => (icon ? 56 : 36);
 
 /**
  * 面包屑 Breadcrumb：显示当前位置，点任意一级可以返回。
@@ -79,7 +83,14 @@ export function Breadcrumb({ items, label = "当前位置", className }: Breadcr
   const keep = useFocusKeep(nav, () => here.current);
 
   return (
-    <nav ref={nav} aria-label={label} {...keep} className={cx("relative min-w-0", className)}>
+    <nav
+      ref={nav}
+      aria-label={label}
+      {...keep}
+      // 再窄就会压到旁边的东西，工具栏按它算能放几个工具
+      style={{ minWidth: leastWidth(items.map(leastOf), { step: STEP, more: MORE }) }}
+      className={cx("relative", className)}
+    >
       {/* 尺子：按级数收过的几级排成一行，不显示。它把外框撑到刚好放得下，窗口变宽时才知道能放回来 */}
       <div ref={ruler} aria-hidden className="invisible flex h-0 gap-4 overflow-hidden">
         <span className={cx("order-2 w-7 shrink-0", byCount === 0 && "absolute")} />
@@ -128,8 +139,7 @@ export function Breadcrumb({ items, label = "当前位置", className }: Breadcr
                   <Separator />
                 </>
               )}
-              {/* 再窄也留得下图标和一个字 */}
-              <li className={cx("flex", item.icon ? "min-w-14" : "min-w-9", !last && "shrink-3")}>
+              <li style={{ minWidth: leastOf(item) }} className={cx("flex", !last && "shrink-3")}>
                 <Level item={item} current={last} here={here} />
               </li>
             </Fragment>

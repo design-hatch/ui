@@ -11,8 +11,8 @@ export type WindowActions = {
   /** 最大化和还原。macOS 的绿色圆钮、双击标题栏的空白处也走这里 */
   onMaximizedChange?: (maximized: boolean) => void;
   /**
-   * 写了 native 时，系统的圆钮在 macOS 上该放在哪，是左上角的位置。侧边栏收窄、关掉时会换地方，
-   * 每次都告诉外壳，Electron 用 setWindowButtonPosition
+   * 写了 native 时，系统的圆钮在 macOS 上该放在哪，是左上角的位置。侧边栏收窄、关掉、页面放大时会换地方，
+   * 每次都告诉外壳，Electron 用 setWindowButtonPosition。页面能放大的，外壳要按放大的倍数换算
    */
   onControlsMove?: (at: { x: number; y: number }) => void;
 };
@@ -61,6 +61,10 @@ export function useDragRegion() {
   };
   return {
     "data-tauri-drag-region": "deep",
+    // Tauri 在这里按下就开始拖窗口，浮层等不到松手。开着浮层时，这一下先用来收它
+    onMouseDown: ({ nativeEvent }: MouseEvent) => {
+      if (document.querySelector("[data-floating][data-open]")) nativeEvent.stopPropagation();
+    },
     onDoubleClick: native || fullScreen || !resizable ? undefined : onDoubleClick,
   };
 }

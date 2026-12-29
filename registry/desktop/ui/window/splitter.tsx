@@ -51,7 +51,7 @@ export function Splitter({
   const direction = side === "start" ? 1 : -1;
   const box = useRef<HTMLDivElement>(null);
   const leave = useFocusReturn(box);
-  /** 这一次按下以后已经拖起来了。画面上的 dragging 要等重画，不能拿来判断 */
+  /** 最近一次按下以后拖过。画面上的 dragging 要等重画，不能拿来判断 */
   const moved = useRef(false);
   const [dragging, setDragging] = useState(false);
 
@@ -66,7 +66,6 @@ export function Splitter({
   const shift = (at: Point, from: Point) => direction * (vertical ? at.x - from.x : at.y - from.y);
   const finish = (next: number) => {
     if (!moved.current) return;
-    moved.current = false;
     setDragging(false);
     commit(next);
   };
@@ -114,8 +113,12 @@ export function Splitter({
       onFocus={leave.onFocus}
       // 正在写字时拖一下分栏，光标还留在原处
       onMouseDown={(event) => event.preventDefault()}
-      onPointerDown={(event) => press(event, now)}
-      onDoubleClick={() => commit(defaultValue)}
+      onPointerDown={(event) => {
+        moved.current = false;
+        press(event, now);
+      }}
+      // 点一下马上又拖的，松手时也会报双击，那不是要恢复
+      onDoubleClick={() => !moved.current && commit(defaultValue)}
       onKeyDown={onKeyDown}
       className={cx(
         "group/splitter flex shrink-0 touch-none items-center justify-center outline-none",
@@ -139,7 +142,7 @@ export function Splitter({
               ),
         )}
       />
-      {/* 拖到头以后光标会离开这条缝，盖一层让它一直是左右箭头，也不会掉进网页里嵌的页面 */}
+      {/* 拖到头以后光标会离开这条缝，盖一层让它一直是左右箭头 */}
       {dragging &&
         createPortal(<div className={cx("fixed inset-0 z-50", cursor)} />, document.body)}
     </div>

@@ -30,7 +30,7 @@ export function Divider({
       <div
         role="separator"
         aria-orientation="vertical"
-        className={cx("h-5 shrink-0 border-l border-ui-border-default", className)}
+        className={cx("shrink-0 border-l border-ui-border-default [:where(&)]:h-5", className)}
       />
     );
   if (children)

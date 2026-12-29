@@ -7,12 +7,13 @@ design-hatch 的组件代码。设计在 [workspace](https://github.com/design-h
 | 移动端   | 设计稿里的都写好了 | 98 屏都拼好了 |
 | 管理后台 | 设计稿里的都写好了 | 71 屏都拼好了 |
 | 网站     | 设计稿里的都写好了 | 49 屏都拼好了 |
+| 桌面端   | 设计稿里的都写好了 | 53 屏，在拼   |
 
-都还没在正式项目里用过。管理后台在空的 Vite 项目里、网站在空的 Next.js 项目里试装过。
+都还没在正式项目里用过。管理后台和桌面端在空的 Vite 项目里、网站在空的 Next.js 项目里试装过。
 
 ## 装进项目
 
-组件用 shadcn 的命令安装，装好的源码归项目所有，可以随便改。在项目的 `components.json` 里登记清单地址以后，移动端这样装，管理后台把 `@ui-mobile` 换成 `@ui-admin`，网站换成 `@ui-web`：
+组件用 shadcn 的命令安装，装好的源码归项目所有，可以随便改。在项目的 `components.json` 里登记清单地址以后，移动端这样装，管理后台把 `@ui-mobile` 换成 `@ui-admin`，网站换成 `@ui-web`，桌面端换成 `@ui-desktop`：
 
 ```bash
 npx shadcn@4.24.1 add @ui-mobile/theme @ui-mobile/button
@@ -24,12 +25,12 @@ npx shadcn@4.24.1 add @ui-mobile/theme @ui-mobile/button
 
 按端分的：
 
-|          | 移动端                               | 管理后台                              | 网站                            |
-| -------- | ------------------------------------ | ------------------------------------- | ------------------------------- |
-| 装进项目 | [移动端](docs/mobile/install.md)     | [管理后台](docs/admin/install.md)     | [网站](docs/web/install.md)     |
-| 组件清单 | [移动端](docs/mobile/components.md)  | [管理后台](docs/admin/components.md)  | [网站](docs/web/components.md)  |
-| 约定     | [移动端](docs/mobile/conventions.md) | [管理后台](docs/admin/conventions.md) | [网站](docs/web/conventions.md) |
-| 展示应用 | [移动端](docs/mobile/showcase.md)    | [管理后台](docs/admin/showcase.md)    | [网站](docs/web/showcase.md)    |
+|          | 移动端                               | 管理后台                              | 网站                            | 桌面端                                |
+| -------- | ------------------------------------ | ------------------------------------- | ------------------------------- | ------------------------------------- |
+| 装进项目 | [移动端](docs/mobile/install.md)     | [管理后台](docs/admin/install.md)     | [网站](docs/web/install.md)     | [桌面端](docs/desktop/install.md)     |
+| 组件清单 | [移动端](docs/mobile/components.md)  | [管理后台](docs/admin/components.md)  | [网站](docs/web/components.md)  | [桌面端](docs/desktop/components.md)  |
+| 约定     | [移动端](docs/mobile/conventions.md) | [管理后台](docs/admin/conventions.md) | [网站](docs/web/conventions.md) | [桌面端](docs/desktop/conventions.md) |
+| 展示应用 | [移动端](docs/mobile/showcase.md)    | [管理后台](docs/admin/showcase.md)    | [网站](docs/web/showcase.md)    | [桌面端](docs/desktop/showcase.md)    |
 
 各端共用的：
 
@@ -51,6 +52,7 @@ pnpm install
 pnpm --filter @ui/showcase-mobile ios   # 移动端，在 iOS 模拟器里看
 pnpm --filter @ui/showcase-admin dev    # 管理后台，打开 http://localhost:5180
 pnpm --filter @ui/showcase-web dev      # 网站，打开 http://localhost:5190
+pnpm --filter @ui/showcase-desktop dev  # 桌面端，打开 http://localhost:5200
 ```
 
 ## 许可

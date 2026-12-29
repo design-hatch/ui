@@ -23,7 +23,7 @@ const tokensOf = (accept = "") =>
     .map((token) => token.trim().toLowerCase())
     .filter(Boolean);
 
-/** 常见后缀对应的类型。松手前只知道类型、不知道名称，要靠它换算 */
+/** 常见后缀对应的类型。松手前只知道类型、不知道名称，要靠它换算；类型一样的是同一种文件，例如 .jpg 和 .jpeg */
 const TYPES: Record<string, string> = {
   pdf: "application/pdf",
   png: "image/png",
@@ -33,15 +33,29 @@ const TYPES: Record<string, string> = {
   webp: "image/webp",
   svg: "image/svg+xml",
   avif: "image/avif",
+  heic: "image/heic",
+  tiff: "image/tiff",
+  tif: "image/tiff",
   mp4: "video/mp4",
   mov: "video/quicktime",
   mp3: "audio/mpeg",
   json: "application/json",
   html: "text/html",
+  htm: "text/html",
+  txt: "text/plain",
+  csv: "text/csv",
+  md: "text/markdown",
+  markdown: "text/markdown",
+  zip: "application/zip",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
 };
+
+/** 这几种各个系统报的类型不一样，松手前拿不准 */
+const UNSURE = new Set(["text/csv", "text/markdown", "application/zip", "image/heic"]);
+/** Windows 上装了 Excel，.csv 也报成这个 */
+const EXCEL = "application/vnd.ms-excel";
 
 const KINDS: Record<string, string> = {
   "image/*": "图片",
@@ -91,10 +105,12 @@ function matches(file: File, accept?: string): boolean {
   if (tokens.length === 0) return true;
   const name = file.name.toLowerCase();
   const type = file.type.toLowerCase();
-  // 系统不认识的后缀没有类型，按名称再认一次
-  const guessed = type || TYPES[name.split(".").at(-1) ?? ""] || "";
+  // 系统报的类型可能是空的，也可能和别的系统不一样，按后缀再认一次
+  const usual = TYPES[name.split(".").at(-1) ?? ""];
   return tokens.some((token) =>
-    token.startsWith(".") ? name.endsWith(token) : typeFits(guessed, token),
+    token.startsWith(".")
+      ? name.endsWith(token) || (usual !== undefined && usual === TYPES[token.slice(1)])
+      : typeFits(type, token) || (usual !== undefined && typeFits(usual, token)),
   );
 }
 
@@ -105,14 +121,14 @@ function matches(file: File, accept?: string): boolean {
 export function mayDrop(types: readonly string[], accept?: string): boolean {
   const tokens = tokensOf(accept);
   if (tokens.length === 0 || types.length === 0) return true;
-  const known = tokens.map((token): string | undefined =>
-    token.startsWith(".") ? TYPES[token.slice(1)] : token,
-  );
-  // 要的后缀里有换算不出类型的，拿不准
-  if (known.includes(undefined)) return true;
-  return types.some(
-    (type) => !type || known.some((token) => token && typeFits(type.toLowerCase(), token)),
-  );
+  const wanted = tokens.map((token) => (token.startsWith(".") ? TYPES[token.slice(1)] : token));
+  // 要的里面有换算不出类型的，拿不准
+  if (wanted.some((token) => token === undefined || UNSURE.has(token))) return true;
+  return types.some((given) => {
+    const type = given.toLowerCase();
+    const maybe = type === EXCEL ? [type, "text/csv"] : [type];
+    return !type || wanted.some((token) => token && maybe.some((one) => typeFits(one, token)));
+  });
 }
 
 /** 分出收下的和没有收下的。folders 是拖进来的文件夹的名字：它看起来也像一个文件，但是读不出内容 */

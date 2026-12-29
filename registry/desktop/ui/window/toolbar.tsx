@@ -5,6 +5,7 @@ import { Ellipsis, X } from "lucide-react";
 import {
   type ComponentProps,
   Fragment,
+  type MouseEvent,
   type ReactNode,
   type RefObject,
   useEffect,
@@ -29,6 +30,9 @@ import { fadeMotion } from "@/components/ui/parts/transitions";
 import { useDragRegion, useMergedTitleBar } from "@/components/ui/parts/window-state";
 import type { Shortcut } from "@/components/ui/shortcut";
 
+/** 从工具打开的浮层贴着谁，给 Popover 的 anchor。工具收进、放出“更多”以后，浮层跟着换地方 */
+export type ToolAnchor = { getBoundingClientRect: () => DOMRect; contextElement: Element };
+
 export type ToolbarTool = {
   key: string;
   icon: IconComponent;
@@ -38,8 +42,8 @@ export type ToolbarTool = {
   /** 能切换的传 true 或 false，例如“列表”“加粗” */
   selected?: boolean;
   disabled?: boolean;
-  /** from 是点的按钮，收进“更多”以后是“更多”。要在旁边打开浮层时，拿它当 Popover 的 anchor */
-  onSelect?: (from: HTMLElement) => void;
+  /** 要在旁边打开浮层时，拿 from 当 Popover 的 anchor */
+  onSelect?: (from: ToolAnchor) => void;
   /** 点了展开菜单，例如“排序”：放 MenuChoices、MenuItem。收进“更多”以后变成下一级 */
   menu?: ReactNode;
   /** 一直留在外面，排在最后，例如开关检查器。只用在 Toolbar 和 SelectionToolbar 里 */
@@ -126,7 +130,7 @@ export function SelectionToolbar({
         shortcut="escape"
         variant="elevated"
         size="lg"
-        onClick={onClear}
+        onClick={() => onClear()}
         className={noDrag}
       />
       <div data-title="" className={heading}>
@@ -206,10 +210,34 @@ export function EditorToolbar({
   );
 }
 
-/** 标题最短截到多少，单位像素 */
-const TITLE = 120;
 /** 标题行里各块之间，等于 gap-3 */
 const SPACE = 12;
+
+/** 标题最短截到 120。面包屑自己写了最窄多少，前面还有 8 的留白 */
+function leastTitle(title: HTMLElement) {
+  const inside = title.firstElementChild;
+  const own = inside ? Number.parseFloat(getComputedStyle(inside).minWidth) + 8 : 0;
+  return Math.min(title.scrollWidth, Math.max(120, own || 0));
+}
+
+/**
+ * 两种标题行是原地互换的：在“删除”上连点两下，第二下会落在刚换上来的按钮上。
+ * 没在这一行里点过第一下的，后面几下都不算
+ */
+function useOwnClicks() {
+  const own = useRef(false);
+  const onCapture = (event: MouseEvent) => {
+    if (event.detail === 1) own.current = true;
+    if (event.detail < 2 || own.current) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  return {
+    onMouseDownCapture: onCapture,
+    onClickCapture: onCapture,
+    onDoubleClickCapture: onCapture,
+  };
+}
 
 /** 标题行的骨架。标题上写 data-title，只有它会缩 */
 function TitleRow({
@@ -224,11 +252,12 @@ function TitleRow({
   const dragRegion = useDragRegion();
   const row = useRef<HTMLDivElement>(null);
   const leave = useFocusReturn(row);
+  const ownClicks = useOwnClicks();
   // 别的都放好、标题缩到最短以后，工具还能用多宽
   const room = useRoom(row, (box) => {
     const parts = [...box.children] as HTMLElement[];
     const used = parts.map((part) =>
-      "title" in part.dataset ? Math.min(part.scrollWidth, TITLE) : part.offsetWidth,
+      "title" in part.dataset ? leastTitle(part) : part.offsetWidth,
     );
     const group = box.querySelector<HTMLElement>("[role=toolbar]")?.offsetWidth ?? 0;
     return used.reduce((left, width) => left - width - SPACE, box.clientWidth + SPACE) + group;
@@ -237,6 +266,7 @@ function TitleRow({
   return (
     <div
       {...rest}
+      {...ownClicks}
       ref={row}
       onFocus={leave.onFocus}
       {...(merged && dragRegion)}
@@ -320,12 +350,29 @@ function Tools({
   );
 }
 
+/** 贴着这个工具，它收起来以后贴着“更多” */
+function anchorAt(button: Element, key: string): ToolAnchor {
+  const bar = button.closest("[role=toolbar]") ?? button;
+  const own = `[data-tool="${CSS.escape(key)}"]`;
+  let last = button.getBoundingClientRect();
+  return {
+    contextElement: bar,
+    getBoundingClientRect: () => {
+      const now = bar.querySelector(own) ?? bar.querySelector("[data-more]");
+      // 整排都没了时停在原来的地方
+      if (now?.isConnected) last = now.getBoundingClientRect();
+      return last;
+    },
+  };
+}
+
 function Tool({ tool }: { tool: ToolbarTool }) {
-  const { icon, label, shortcut, selected, disabled, onSelect, menu } = tool;
+  const { key, icon, label, shortcut, selected, disabled, onSelect, menu } = tool;
   const button = (
     <Base.Button
+      data-tool={key}
       disabled={disabled}
-      onClick={(event) => onSelect?.(event.currentTarget)}
+      onClick={({ currentTarget }) => onSelect?.(anchorAt(currentTarget, key))}
       render={
         <IconButton
           icon={icon}
@@ -356,7 +403,7 @@ function More({ hidden, children }: { hidden: readonly ToolbarTool[]; children?:
       }
     >
       {hidden.map(({ key, icon, label, shortcut, selected, disabled, onSelect, menu }) => {
-        const run = () => button.current && onSelect?.(button.current);
+        const run = () => button.current && onSelect?.(anchorAt(button.current, key));
         if (menu)
           return (
             <MenuSub key={key} icon={icon} label={label} disabled={disabled}>

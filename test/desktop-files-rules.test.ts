@@ -18,6 +18,9 @@ function fake(name: string, type = "", size = 1): File {
 const RULES = { accept: ".pdf,.png,.jpg", maxMB: 50 };
 const reasons = (files: File[], rules: Parameters<typeof checkFiles>[1] = RULES) =>
   checkFiles(files, rules).rejected.map(({ reason }) => reason);
+/** 松手前不拦，松手后也收下 */
+const kept = (accept: string, name: string, type = "") =>
+  mayDrop([type], accept) && reasons([fake(name, type)], { accept }).length === 0;
 
 test("限制写成一句话，和设计稿一致", () => {
   assert.equal(describeRules(RULES), "支持 PDF、PNG、JPG，单个不超过 50 MB");
@@ -78,4 +81,30 @@ test("没有收下的说清楚是哪个、为什么", () => {
 test("格式的名字是中文时，前面不空格", () => {
   assert.equal(describeRules({ accept: "image/*" }), "支持图片");
   assert.equal(describeRules({ accept: ".pdf,image/*" }), "支持 PDF、图片");
+});
+
+test("同一种文件的几种后缀都收", () => {
+  assert.ok(kept(".pdf,.jpg", "照片.jpeg", "image/jpeg"));
+  assert.ok(kept(".jpeg", "照片.JPG", "image/jpeg"));
+  assert.ok(kept(".html", "页面.htm", "text/html"));
+  assert.ok(kept(".md", "说明.markdown", "text/markdown"));
+  // 类型一样、后缀不是同一种的不收
+  assert.deepEqual(reasons([fake("日志.log", "text/plain")], { accept: ".txt" }), ["type"]);
+});
+
+test("系统报的类型不一样、报不出来的也收", () => {
+  const excel = "application/vnd.ms-excel";
+  for (const accept of [".csv", "text/csv", "text/*"])
+    assert.ok(kept(accept, "名单.csv", excel), accept);
+  for (const accept of [".zip", "application/zip"])
+    assert.ok(kept(accept, "备份.zip", "application/x-zip-compressed"), accept);
+  assert.ok(kept(".md", "说明.md", "text/plain"));
+  assert.ok(kept("image/*", "截图.heic"));
+  // 真的 Excel 表格不当成 csv
+  assert.deepEqual(reasons([fake("名单.xls", excel)], { accept: ".csv,text/csv" }), ["type"]);
+  assert.equal(mayDrop([excel], RULES.accept), false);
+});
+
+test("类型的名字写成常见的后缀", () => {
+  assert.deepEqual(formatNames("text/plain,text/html,image/tiff"), ["TXT", "HTML", "TIFF"]);
 });

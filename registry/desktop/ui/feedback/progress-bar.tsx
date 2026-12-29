@@ -19,7 +19,7 @@ export function ProgressBar({ detail, className, ...progress }: ProgressBarProps
   const result = state === "success" || state === "error" ? state : undefined;
   const known = value !== null || state === "success";
   return (
-    <div className={cx("flex w-full min-w-0 flex-col gap-2 text-ui-sm", className)}>
+    <div className={cx("flex min-w-0 flex-col gap-2 text-ui-sm [:where(&)]:w-full", className)}>
       <div className="flex gap-1">
         {/* 进行中读屏从下面的轨道念名称；有了结果换成一段新的，读屏马上念 */}
         <div aria-live="polite" className="min-w-0 flex-1 font-medium text-ui-text-primary">

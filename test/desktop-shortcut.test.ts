@@ -198,6 +198,14 @@ test("正在写字时，别的快捷键照样算", () => {
   assert.ok(!belongsTo("text", { mac: "mod+a" }, "windows"));
 });
 
+test("焦点在按钮、链接上时，回车和空格归它们", () => {
+  for (const own of ["enter", "space", "shift+enter"])
+    assert.ok(belongsTo("button", own, "mac"), own);
+  assert.ok(belongsTo("button", { mac: "enter", windows: "f2" }, "mac"));
+  for (const own of ["mod+enter", "r", "f2", "delete", "escape"])
+    assert.ok(!belongsTo("button", own, "mac"), own);
+});
+
 test("选择框留下字母，滑块只留下挪动的键", () => {
   assert.ok(belongsTo("select", "r", "mac"));
   assert.ok(!belongsTo("select", "mod+z", "mac"));

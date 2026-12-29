@@ -260,7 +260,7 @@ export type LinkListProps = BoxProps & {
 };
 
 /**
- * 列表 List：传 items 时能选、能用方向键、能改名和拖动，和表格、树、文件是同一套规则，见 CollectionProps。
+ * 列表 List：传 items 时能选、能用方向键、能改名和拖动，和表格、树、文件是同一套规则，见 parts/use-collection.ts 的 CollectionProps。
  * 右键菜单套在外面：<ContextMenu menu={…}><List … /></ContextMenu>。
  * 不传 items、直接放几个 ListItem 时，是一组点了就去某处的链接
  */

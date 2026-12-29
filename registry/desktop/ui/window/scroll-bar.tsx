@@ -54,6 +54,8 @@ export function ScrollArea({
         className={cx(
           // 滚到头了不带着外面一起滚。自己没有东西可滚的不拦，外面的页面才滚得动
           "relative min-h-0 flex-1 rounded-[inherit] data-has-overflow-x:overscroll-x-contain data-has-overflow-y:overscroll-y-contain",
+          // 藏起系统的滚动条。Base UI 靠临时加的 <style> 藏，有内容安全策略时加不上
+          "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
           focusInner,
         )}
       >

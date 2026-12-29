@@ -5,6 +5,16 @@ const MOST = 4;
 /** 按级数收：超过 4 级只留第一级和最后两级。返回第一级后面收起几级 */
 export const foldByCount = (count: number) => (count > MOST ? count - 3 : 0);
 
+/** 收到只剩第一级、省略号和当前的一级，名称都截到最短时有多宽。each 是每一级最窄多少 */
+export function leastWidth(
+  each: readonly number[],
+  { step, more }: { step: number; more: number },
+): number {
+  const [first = 0] = each;
+  const ends = each.length > 1 ? first + step + (each.at(-1) ?? 0) : first;
+  return each.length > 2 ? ends + step + more : ends;
+}
+
 /**
  * 按宽度再收：放不下时，从第一级后面一级一级收进去，第一级和当前的一级总是留着。
  * widths 是按级数收过以后还露着的几级，返回还要再收几级

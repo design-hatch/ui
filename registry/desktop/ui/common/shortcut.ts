@@ -220,8 +220,8 @@ export function matchesShortcut(
   return event.shiftKey === keys.shift;
 }
 
-/** 焦点在哪种控件里：能写字的、按字母会跳选项的选择框、滑块 */
-export type KeyHolder = "text" | "select" | "slider";
+/** 焦点在哪种控件里：能写字的、按字母会跳选项的选择框、滑块、按钮和链接 */
+export type KeyHolder = "text" | "select" | "slider" | "button";
 
 const EDIT_KEYS = ["left", "right", "up", "down", "home", "end", "backspace", "delete"];
 
@@ -239,6 +239,7 @@ export function belongsTo(
   const { mod, ctrl, alt, shift, key } = keys;
   // F2 这类打不出字，照样算快捷键
   const plain = !mod && !ctrl && !alt && !fKey(key);
+  if (holder === "button") return plain && /^(enter|space)$/.test(key);
   if (holder === "slider")
     return plain && /^(left|right|up|down|home|end|page(up|down))$/.test(key);
   if (plain || holder === "select") return plain;

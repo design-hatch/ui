@@ -20,8 +20,11 @@ export type { TreeNode } from "@/components/ui/parts/tree-data";
 
 export type TreeProps = Omit<CollectionBoxProps, "onLoad"> &
   TreeOpen & {
-    /** 行尾的东西，例如图层的显示、锁定。平时要一直看得到的才放 */
-    end?: (node: TreeNode) => ReactNode;
+    /**
+     * 行尾的东西，例如图层的显示、锁定。平时要一直看得到的才放。
+     * active 是键盘停在这一行：放按钮时写 tabIndex={active ? 0 : -1}，按 Tab 不用走遍每一行
+     */
+    end?: (node: TreeNode, active: boolean) => ReactNode;
     /** 只用来排布 */
     className?: string;
   };
@@ -94,7 +97,8 @@ export function Tree({
     onOpen: (key) => {
       const row = byKey.get(key);
       if (row?.expandable) toggle(key, !row.expanded);
-      else onOpen?.(key);
+      // 空文件夹没有可展开的，也不当成文件打开
+      else if (row && !isFolder(row.node)) onOpen?.(key);
     },
     canMove: (keys, folder) =>
       canMoveInto(nodes, keys, folder) && (canMove?.(keys, folder) ?? true),
@@ -151,7 +155,7 @@ export function Tree({
               loading={loading.has(node.key)}
               failed={failed.has(node.key)}
               field={place.rename && <RenameField {...place.rename} />}
-              end={end?.(node)}
+              end={end?.(node, place.active)}
             />
           );
         })}

@@ -25,6 +25,11 @@ test("差一点放不下时，从最后一个往前收，“更多”占一个�
   assert.deepEqual(fit("abcd", 73), ["", "abcd", ""]);
 });
 
+test("一共只有一个工具时不换成“更多”，两个一样宽", () => {
+  assert.deepEqual(fit("a", 20), ["a", "", ""]);
+  assert.deepEqual(fit("a", 20, "x"), ["a", "", "x"]);
+});
+
 test("留着的不收，它占的宽先扣掉", () => {
   assert.deepEqual(fit("abcd", 176, "x"), ["abcd", "", "x"]);
   assert.deepEqual(fit("abcd", 175, "x"), ["ab", "cd", "x"]);

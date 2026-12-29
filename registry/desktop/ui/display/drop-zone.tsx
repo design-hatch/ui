@@ -58,7 +58,7 @@ export function DropZone({
         take(files);
       }}
       className={cx(
-        "group/drop relative flex min-h-44 min-w-0 flex-col items-center justify-center gap-2 rounded-ui-lg p-4 text-center",
+        "group/drop relative flex min-w-0 [:where(&)]:min-h-44 flex-col items-center justify-center gap-2 rounded-ui-lg p-4 text-center",
         "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ui-border-focus",
         over
           ? overLook
@@ -122,7 +122,7 @@ export type DropCoverProps = Omit<FilesDrop, "scope"> & {
  */
 export function DropCover({ folder, className, ...options }: DropCoverProps) {
   const box = useRef<HTMLDivElement>(null);
-  const { drag } = useFilesDrop(box, options);
+  const { drag } = useFilesDrop(box, options, { cover: true });
   // 淡出的时候还写着原来的字
   const [last, setLast] = useState<FileDrag>({ count: undefined });
   if (drag && drag !== last) setLast(drag);
@@ -132,7 +132,7 @@ export function DropCover({ folder, className, ...options }: DropCoverProps) {
       ref={box}
       aria-hidden
       className={cx(
-        "pointer-events-none absolute inset-2 z-2 flex flex-col items-center justify-center gap-2 rounded-ui-lg p-4 text-center transition-opacity duration-ui-fast",
+        "pointer-events-none absolute z-2 [:where(&)]:inset-2 flex flex-col items-center justify-center gap-2 rounded-ui-lg p-4 text-center transition-opacity duration-ui-fast",
         drag ? "opacity-100 ease-ui-enter" : "opacity-0 ease-ui-exit",
         problem ? errorLook : overLook,
         className,

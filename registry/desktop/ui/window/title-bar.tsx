@@ -37,7 +37,13 @@ export function TitleBar({ title, icon, menu, nav, search, end, className }: Tit
   const centered = mac && !tools ? !!title : !!search;
 
   const name = title && (
-    <span className="min-w-0 truncate text-ui-sm font-semibold text-ui-text-primary in-data-window-inactive:text-ui-text-disabled">
+    <span
+      className={cx(
+        "truncate text-ui-sm font-semibold text-ui-text-primary in-data-window-inactive:text-ui-text-disabled",
+        // 和菜单、前进后退同一行时，先让它截短
+        mac && !tools ? "min-w-0" : "w-0 flex-1",
+      )}
+    >
       {title}
     </span>
   );
@@ -62,7 +68,8 @@ export function TitleBar({ title, icon, menu, nav, search, end, className }: Tit
       ) : (
         <>
           {mac && <WindowControls />}
-          <div className="flex min-w-0 flex-1 items-center gap-2">
+          {/* 最窄是菜单和前进后退的宽，窗口窄时搜索框先收 */}
+          <div className="flex min-w-min flex-1 items-center gap-2">
             {!mac && icon}
             {!mac && menu && <div className={cx("flex shrink-0", noDrag)}>{menu}</div>}
             {nav && <div className={cx("flex shrink-0", noDrag)}>{nav}</div>}
@@ -115,7 +122,7 @@ export function BackForward({ onBack, onForward }: BackForwardProps) {
         disabled={!onBack}
         // 退到头时焦点还在这个按钮上，不能丢
         focusableWhenDisabled
-        onClick={onBack}
+        onClick={() => onBack?.()}
       />
       <IconButton
         icon={ChevronRight}
@@ -124,7 +131,7 @@ export function BackForward({ onBack, onForward }: BackForwardProps) {
         dim
         disabled={!onForward}
         focusableWhenDisabled
-        onClick={onForward}
+        onClick={() => onForward?.()}
       />
     </div>
   );

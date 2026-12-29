@@ -14,15 +14,17 @@ export type Platform = "mac" | "windows";
 
 const PlatformContext = createContext<Platform | null>(null);
 
-/** 要能连着换行的地方 */
-const MULTILINE = "textarea, [contenteditable]:not([contenteditable=false])";
+/** 要能连着换行的地方。Monaco 这类编辑器接输入的是写了 role 的 <div> */
+const MULTILINE =
+  "textarea, [contenteditable]:not([contenteditable=false]), [role=textbox][aria-multiline=true]";
 
 /** 按住回车只算第一下。不拦的话按钮会一直触发，刚打开的菜单会马上执行第一项 */
 function useEnterOnce() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Enter" || !event.repeat || event.isComposing) return;
-      if ((event.target as Element).closest?.(MULTILINE)) return;
+      // Shadow DOM 里的，event.target 是外面那一层
+      if ((event.composedPath()[0] as Element).closest?.(MULTILINE)) return;
       event.preventDefault();
       event.stopPropagation();
     };

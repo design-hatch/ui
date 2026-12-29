@@ -11,7 +11,7 @@ import {
 } from "react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { IconButton } from "@/components/ui/icon-button";
-import { isComposing } from "@/components/ui/lib";
+import { isComposing, isVisible } from "@/components/ui/lib";
 import { MenuBar } from "@/components/ui/menu-bar";
 import { usePlatform } from "@/components/ui/platform";
 import { SearchField } from "@/components/ui/search-field";
@@ -103,23 +103,25 @@ export function AppWindow({
   const mac = platform === "mac";
   const [sidebarShown, setSidebarShown] = useRemembered("sidebar", true, isFlag);
   const [statusShown, setStatusShown] = useRemembered("status-bar", true, isFlag);
-  /** 搜索框和图标栏里的搜索图标只会有一个 */
   const input = useRef<HTMLInputElement>(null);
   const [searching, setSearching] = useState(false);
+  /** 收成图标栏时搜索框是藏着的，要先展开 */
+  const shownInput = () => (input.current && isVisible(input.current) ? input.current : null);
   const find = () => {
-    if (!input.current) return setSearching(true);
-    input.current.focus();
-    input.current.select();
+    const field = shownInput();
+    if (!field) return setSearching(true);
+    field.focus();
+    field.select();
   };
   /** 正在搜索时开关侧边栏：搜索框换了地方，光标跟过去接着写 */
   const typing = useRef(false);
   useLayoutEffect(() => {
     if (!typing.current) return;
     typing.current = false;
-    const { current } = input;
-    if (!current) return setSearching(true);
-    current.focus();
-    current.setSelectionRange(current.value.length, current.value.length);
+    const field = shownInput();
+    if (!field) return setSearching(true);
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
   }, [sidebarShown]);
 
   // 只有真的开关了才换新的，里面的页面才不会跟着重画

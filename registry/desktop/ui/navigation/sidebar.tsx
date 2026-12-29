@@ -7,6 +7,7 @@ import {
   type FocusEvent,
   Fragment,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   type RefObject,
   use,
@@ -34,6 +35,7 @@ import {
   placeSelectedIcon,
 } from "@/components/ui/lib";
 import { NavLink } from "@/components/ui/nav-link";
+import { FoldedSearch } from "@/components/ui/parts/folded-search";
 import { sizeMotion } from "@/components/ui/parts/transitions";
 import { useKeepInView } from "@/components/ui/parts/use-keep-in-view";
 import {
@@ -83,9 +85,9 @@ export type SidebarProps = {
   width?: number | string;
   /** macOS 圆钮右边：BackForward，或者收起侧边栏的按钮。收成图标栏时藏起来，快捷键照样能用 */
   nav?: ReactNode;
-  /** 搜索框，on="panel" */
+  /** 搜索框，on="panel"。收成图标栏时藏起来，不卸载，写着的字还在 */
   search?: ReactNode;
-  /** 收成图标栏时搜索换成一个图标，点了做什么。不传就没有这个图标 */
+  /** 收成图标栏时搜索换成一个图标，点它、按搜索框的快捷键时做什么，例如临时展开。不传就没有这个图标 */
   onSearch?: () => void;
   /** 最下面的账号，用 SidebarAccount，可以直接当 DropdownMenu 的 trigger */
   account?: ReactNode;
@@ -146,7 +148,8 @@ export function Sidebar({
   /** 各项和上面的搜索、窗口按钮隔开多少 */
   const above = !collapsed && (windowRow || search) ? "pt-4" : "pt-2";
 
-  const main = groups.length > 1 && !groups[0]?.label ? groups[0] : undefined;
+  const main = groups[0] && !groups[0].label ? groups[0] : undefined;
+  const others = main ? groups.slice(1) : groups;
   const show = (group: SidebarGroup) => (
     <Group key={group.key} group={group}>
       {group.items?.map((item) => (
@@ -156,7 +159,10 @@ export function Sidebar({
           selected={item.key === current}
           tabStop={item.key === stop}
           onFocus={() => setLast({ key: item.key, current })}
-          onClick={() => onSelect?.(item.key)}
+          onClick={({ metaKey, ctrlKey, shiftKey }) => {
+            // 按着这几个键点链接是在别处打开，这里不换
+            if (item.href === undefined || !(metaKey || ctrlKey || shiftKey)) onSelect?.(item.key);
+          }}
         />
       ))}
     </Group>
@@ -211,23 +217,26 @@ export function Sidebar({
             )}
           </div>
         )}
-        {collapsed
-          ? onSearch && (
-              <div data-search="" className={cx("flex shrink-0 pt-2", inset)}>
-                <IconButton
-                  size="lg"
-                  icon={Search}
-                  label="搜索"
-                  tooltip="right"
-                  onClick={onSearch}
-                />
-              </div>
-            )
-          : search && (
-              <div data-search="" className="shrink-0 px-2 pt-2">
-                {search}
-              </div>
-            )}
+        {search && (
+          <div
+            data-search={collapsed ? undefined : ""}
+            hidden={collapsed}
+            className="shrink-0 px-2 pt-2"
+          >
+            <FoldedSearch value={collapsed ? { onSearch } : null}>{search}</FoldedSearch>
+          </div>
+        )}
+        {collapsed && onSearch && (
+          <div data-search="" className={cx("flex shrink-0 pt-2", inset)}>
+            <IconButton
+              size="lg"
+              icon={Search}
+              label="搜索"
+              tooltip="right"
+              onClick={() => onSearch()}
+            />
+          </div>
+        )}
         <nav aria-label={label} onKeyDown={moveFocus} className="flex min-h-0 flex-1 flex-col">
           {main && (
             // 平时整个露出来，窗口矮到放不下时才缩短，自己滚
@@ -237,7 +246,11 @@ export function Sidebar({
               </div>
             </ScrollArea>
           )}
-          <ScrollArea viewportRef={body} focusable={false} className="min-h-12 flex-1">
+          <ScrollArea
+            viewportRef={body}
+            focusable={false}
+            className={cx("flex-1", others.length > 0 && "min-h-12")}
+          >
             <div
               className={cx(
                 "flex flex-col",
@@ -248,7 +261,7 @@ export function Sidebar({
                 collapsed ? "gap-2 pb-1" : "gap-4 pb-2",
               )}
             >
-              {(main ? groups.slice(1) : groups).map(show)}
+              {others.map(show)}
             </div>
           </ScrollArea>
         </nav>
@@ -324,7 +337,7 @@ function Item({
   selected: boolean;
   tabStop: boolean;
   onFocus: () => void;
-  onClick: () => void;
+  onClick: (event: MouseEvent) => void;
 }) {
   const collapsed = use(CollapsedContext);
   const look = {
@@ -395,7 +408,7 @@ function Item({
   return (
     <Tooltip label={label} placement="right" disabled={!collapsed}>
       {disabled ? (
-        <span aria-disabled {...look} />
+        <span role={href === undefined ? "button" : "link"} aria-disabled {...look} />
       ) : href !== undefined ? (
         <NavLink href={href} aria-current={selected ? "page" : undefined} {...own} />
       ) : (

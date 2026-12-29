@@ -14,7 +14,7 @@ import {
   RotateCw,
   X,
 } from "lucide-react";
-import { type RefObject, useEffect, useId, useRef, useState } from "react";
+import { memo, type RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { DropdownMenu, MenuItem } from "@/components/ui/dropdown-menu";
 import { useFocusKeep, useFocusReturn } from "@/components/ui/focus-return";
 import { IconButton } from "@/components/ui/icon-button";
@@ -48,7 +48,7 @@ type Actions = {
 type Verb = "上传" | "下载" | "导出";
 
 export type TransferPanelProps = Actions & {
-  /** 按先后排。变成空的时候面板自己离开 */
+  /** 按先后排，变成空的时候面板自己离开。没有变的几项传原来的对象，上千项时只重画变了的 */
   transfers: readonly Transfer[];
   /** 在做什么，写进标题。混在一起时另写，例如“传输” */
   verb?: Verb | (string & {});
@@ -76,7 +76,10 @@ export function TransferPanel({ open, transfers, className, ...rest }: TransferP
   if (transfers.length > 0 && transfers !== last) setLast(transfers);
   const shown = open && transfers.length > 0;
   return (
-    <Collapsible.Root open={shown} className={cx("w-86 max-w-full", className)}>
+    <Collapsible.Root
+      open={shown}
+      className={cx("max-w-full [:where(&)]:z-10 [:where(&)]:w-86", className)}
+    >
       <Collapsible.Panel className={cx(riseMotion, "rounded-ui-lg")}>
         <Body {...rest} open={shown} transfers={transfers.length > 0 ? transfers : last} />
       </Collapsible.Panel>
@@ -110,9 +113,9 @@ function Body({
   const back = useFocusReturn(box, open);
   const row = useRowFocus(box, list, toggle);
 
-  const latest = useRef(collapse);
-  useEffect(() => {
-    latest.current = collapse;
+  const latest = useRef({ ...actions, collapse });
+  useLayoutEffect(() => {
+    latest.current = { ...actions, collapse };
   });
   const resting = succeeded && open && !collapsed;
   useEffect(() => {
@@ -126,7 +129,11 @@ function Body({
         panel?.contains(document.activeElement) ||
         panel?.querySelector("[data-popup-open]");
       if (used) since = Date.now();
-      else if (Date.now() - since >= REST) latest.current(true);
+      else if (Date.now() - since >= REST) {
+        // 只说一次：页面管着 collapsed 又不收的，由它
+        clearInterval(timer);
+        latest.current.collapse(true);
+      }
     }, 250);
     return () => clearInterval(timer);
   }, [resting]);
@@ -169,7 +176,12 @@ function Body({
             // 刚收成一行时焦点还在它上面，不能丢
             focusableWhenDisabled
             disabled={stuck}
-            onClick={() => (over ? onOpenChange(false) : collapse(true))}
+            onClick={(event) => {
+              // 取消第一项以后面板矮一截，连点的第二下会落在这里，不算
+              if (event.detail > 1) return;
+              if (over) onOpenChange(false);
+              else collapse(true);
+            }}
           />
         </div>
         <Collapsible.Panel className={expandMotion}>
@@ -183,7 +195,17 @@ function Body({
             )}
           >
             {transfers.map((transfer) => (
-              <TransferItem key={transfer.key} transfer={transfer} verb={verb} {...actions} />
+              <Row
+                key={transfer.key}
+                transfer={transfer}
+                verb={verb}
+                latest={latest}
+                pause={!!actions.onPause}
+                resume={!!actions.onResume}
+                cancel={!!actions.onCancel}
+                retry={!!actions.onRetry}
+                reveal={!!actions.onReveal}
+              />
             ))}
           </ul>
         </Collapsible.Panel>
@@ -191,6 +213,42 @@ function Body({
     </section>
   );
 }
+
+/**
+ * 面板里的一行，这一项没变就不重画。页面传的回调多半每次都是新写的，不拿来比：
+ * 只看有没有，点的时候再从 latest 里取最新的
+ */
+const Row = memo(function Row({
+  transfer,
+  verb,
+  latest,
+  pause,
+  resume,
+  cancel,
+  retry,
+  reveal,
+}: {
+  transfer: Transfer;
+  verb: string;
+  latest: RefObject<Actions>;
+  pause: boolean;
+  resume: boolean;
+  cancel: boolean;
+  retry: boolean;
+  reveal: boolean;
+}) {
+  return (
+    <TransferItem
+      transfer={transfer}
+      verb={verb}
+      onPause={pause ? (keys) => latest.current.onPause?.(keys) : undefined}
+      onResume={resume ? (keys) => latest.current.onResume?.(keys) : undefined}
+      onCancel={cancel ? (keys) => latest.current.onCancel?.(keys) : undefined}
+      onRetry={retry ? (keys) => latest.current.onRetry?.(keys) : undefined}
+      onReveal={reveal ? (key) => latest.current.onReveal?.(key) : undefined}
+    />
+  );
+});
 
 /**
  * 按钮点完会换掉、整行会拿掉：焦点留在同一行上，那一行没了就去顶上来的那一行，都没有就到收起按钮。

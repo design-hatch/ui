@@ -2,7 +2,7 @@
 
 import { Input } from "@base-ui/react/input";
 import { Search } from "lucide-react";
-import { type ComponentProps, useImperativeHandle, useRef, useState } from "react";
+import { type ComponentProps, use, useImperativeHandle, useRef, useState } from "react";
 import { rememberPlace } from "@/components/ui/focus-return";
 import { Kbd } from "@/components/ui/kbd";
 import { cx, isComposing } from "@/components/ui/lib";
@@ -14,6 +14,7 @@ import {
   focusFieldInput,
   type Surface,
 } from "@/components/ui/parts/field-box";
+import { FoldedSearch } from "@/components/ui/parts/folded-search";
 import { usePlatform } from "@/components/ui/platform";
 import { ariaShortcut, type Shortcut } from "@/components/ui/shortcut";
 import { useShortcut } from "@/components/ui/use-shortcut";
@@ -62,13 +63,15 @@ export function SearchField({
   const [composing, setComposing] = useState<string | null>(null);
   const details = useRef<InputDetails>(undefined);
 
+  const folded = use(FoldedSearch);
   useShortcut(
     shortcut,
     () => {
+      if (folded) return folded.onSearch?.();
       input.current?.focus();
       input.current?.select();
     },
-    { disabled, within: input },
+    { disabled: disabled || (!!folded && !folded.onSearch), within: input },
   );
   const leave = () => {
     if (!back.current?.()) input.current?.blur();

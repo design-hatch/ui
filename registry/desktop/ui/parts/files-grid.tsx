@@ -86,6 +86,17 @@ export function FilesGrid<Item>({
     }),
     [base, shown],
   );
+  /** 每一组的标题，按这一组的第一项排在第几个来找 */
+  const titles = useMemo(() => {
+    const found = new Map<number, string>();
+    let first = 0;
+    for (const group of shown ?? []) {
+      found.set(first, group.title);
+      first += group.items.length;
+    }
+    return found;
+  }, [shown]);
+  const blank = items.length === 0 && !!empty;
   const collection = useCollection({
     ...options,
     items,
@@ -100,7 +111,13 @@ export function FilesGrid<Item>({
     <div
       ref={root}
       {...mergeProps<"div">(rest, collection.root, collection.list)}
-      className={cx("relative flex min-w-0 flex-col", itemFocus, className)}
+      // 空的时候里面是说明和按钮，不能放在 listbox、grid 里
+      {...(blank && {
+        role: "group",
+        "aria-multiselectable": undefined,
+        "aria-rowcount": undefined,
+      })}
+      className={cx("relative isolate flex min-w-0 flex-col", itemFocus, className)}
     >
       <ScrollArea
         focusable={false}
@@ -115,13 +132,19 @@ export function FilesGrid<Item>({
           >
             {collection.rows.map((row) => {
               const item = all[row.index];
-              return item === undefined ? null : children(item, row);
+              if (item === undefined) return null;
+              const title = titles.get(row.index);
+              if (title === undefined) return children(item, row);
+              // 标题画在各项后面，读屏走不到，跟着这一组的第一项念
+              const props = { ...row.props, "aria-description": title };
+              return children(item, { ...row, props });
             })}
             {/* 标题吸在自己这一组里，下一组上来时把它顶走 */}
             {shown &&
               collection.sections.map(({ top, bottom }, index) => (
                 <div
-                  key={shown[index]?.title ?? index}
+                  // 两年都有“12月”，标题会相同
+                  key={index}
                   role="presentation"
                   style={{ top, height: bottom - top }}
                   className={cx(
@@ -129,10 +152,10 @@ export function FilesGrid<Item>({
                     bare ? "-right-3 -left-1" : "inset-x-0",
                   )}
                 >
-                  {/* 底色少盖 4，不压住下面那一项的焦点描边 */}
+                  {/* 底色少盖 4，不压住下面那一项的焦点描边。点它算点空白处，不能点到被它挡住的 */}
                   <div
                     className={cx(
-                      "sticky top-0 h-7",
+                      "pointer-events-auto sticky top-0 h-7",
                       bare ? "bg-ui-bg-page px-3" : "bg-ui-bg-surface px-6",
                     )}
                   >
@@ -153,8 +176,11 @@ export function FilesGrid<Item>({
           </div>
         </div>
       </ScrollArea>
-      {items.length === 0 && empty && (
-        <div className="absolute inset-0 flex items-center justify-center overflow-auto">
+      {blank && (
+        <div
+          data-collection-blank=""
+          className="absolute inset-0 flex items-center justify-center overflow-auto"
+        >
           {empty}
         </div>
       )}

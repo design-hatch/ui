@@ -14,6 +14,7 @@
 ## 样子
 
 - 选中分两种，颜色在 `lib.ts`：现在在哪里（侧边栏、文件树）用 `placeSelected`，实心品牌色；选中了哪些（表格行、文件）用 `contentSelected`，浅底色。
+- 页面可能要改的宽高、位置，默认值写成 `[:where(&)]:w-86`。直接写 `w-86`，页面传的 `w-72` 不一定盖得过它：谁赢看样式表里的先后，不看写的先后。
 - 细线用 `border`、`outline` 画，不用高 1 的色块，也不用 `ring-1`：Windows 缩放到 125%、150% 时会发虚。
 - Windows 的高对比度会去掉所有影子，底色也都变成一样的。靠影子或底色才看得出边界、看得出选中的，补一条 `forced-colors:border` 或 `forced-colors:outline`；同一处写了 `outline-none` 的，再补 `forced-colors:outline-solid`，不然画不出来。
 - 禁用的字和图标都写 `text-ui-text-disabled`，高对比度下主题会换成系统的灰色。
