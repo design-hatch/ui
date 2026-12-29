@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { rememberPlace } from "@/components/ui/focus-return";
 import { IconButton } from "@/components/ui/icon-button";
 import { isComposing, isVisible } from "@/components/ui/lib";
 import { MenuBar } from "@/components/ui/menu-bar";
@@ -48,10 +49,18 @@ export type AppWindowProps = Pick<
   | "onControlsMove"
   | "ref"
 > & {
-  /** 侧边栏里的几组。文件树、大纲、图层写在组的 content 里。空的 [] 就是没有侧边栏，例如单栏 */
+  /**
+   * 侧边栏里的几组。文件树、图层写在组的 content 里。空的 [] 就是没有侧边栏，例如单栏。
+   * 每一组都只有 content 的收成图标栏就看不懂了，窗口窄时直接关掉，点“显示侧栏”换回来
+   */
   groups: readonly SidebarGroup[];
-  /** 没有侧边栏时，标题栏里只写这一句，不放前进后退、搜索和铃铛，例如分屏 */
+  /**
+   * 文档窗口的标题，例如编辑器。换文档靠标签，所以顶上不放前进后退和搜索，放收起侧栏的按钮，
+   * ⌘[ 和鼠标侧键照样能用；侧边栏里是大纲、图层，窗口窄时也是直接关掉
+   */
   title?: string;
+  /** 文档窗口里左右放着两份：侧边栏窄于 1208 就关 */
+  split?: boolean;
   current?: string;
   onSelect?: (key: string) => void;
   /** 侧边栏一直收成图标栏，例如聊天。不传时窗口窄于 900 才收 */
@@ -59,8 +68,6 @@ export type AppWindowProps = Pick<
   /** 内容自己又分成列表和详情：侧边栏窄于 920 就收，拖宽时也多给它们留一点 */
   threeColumns?: boolean;
   nav?: BackForwardProps;
-  /** 顶上放前进后退。写 false 时换成收起侧栏的按钮，例如换文档靠标签的编辑器，⌘[ 和鼠标侧键照样能用 */
-  history?: boolean;
   search?: AppSearch;
   account: { name: string; src?: string };
   /** 点头像展开什么，把 trigger 交给 DropdownMenu */
@@ -80,6 +87,8 @@ export type AppWindowProps = Pick<
 
 const isFlag = (value: unknown) => typeof value === "boolean";
 const asIs = (trigger: ReactElement): ReactNode => trigger;
+/** 侧边栏里能用 Tab 停上去的那一项，放的是文件树时就是树的那一行 */
+const TAB_STOP = '[data-item][tabindex="0"], [role=tree] [tabindex="0"]';
 
 /**
  * 主窗口的外框：侧边栏、标题栏和菜单栏按平台放好，能开关的几块记到本机。
@@ -88,7 +97,6 @@ const asIs = (trigger: ReactElement): ReactNode => trigger;
 export function AppWindow({
   search,
   nav = {},
-  history = true,
   account,
   accountMenu = asIs,
   unread = false,
@@ -98,6 +106,7 @@ export function AppWindow({
   inspector,
   groups,
   title,
+  split = false,
   current,
   onSelect,
   rail = false,
@@ -108,8 +117,11 @@ export function AppWindow({
   const platform = usePlatform();
   const mac = platform === "mac";
   const hasSidebar = groups.length > 0;
-  const [sidebarWanted, setSidebarWanted] = useRemembered("sidebar", true, isFlag);
-  const sidebarShown = hasSidebar && sidebarWanted;
+  const named = title !== undefined;
+  const foldable = !named && groups.some(({ items }) => items);
+  const limit = split ? "split" : threeColumns ? "threeColumns" : "sidebar";
+  const part = usePart("sidebar", useNarrow(limit) && !foldable);
+  const sidebarShown = hasSidebar && part.shown;
   const [statusShown, setStatusShown] = useRemembered("status-bar", true, isFlag);
   const input = useRef<HTMLInputElement>(null);
   const [searching, setSearching] = useState(false);
@@ -121,10 +133,12 @@ export function AppWindow({
     field.focus();
     field.select();
   };
-  /** 正在搜索时开关侧边栏：搜索框换了地方，光标跟过去接着写 */
+  /** 光标在搜索框里。侧边栏开了、关了，搜索框会换地方，光标跟过去接着写 */
   const typing = useRef(false);
+  /** 去搜索之前在哪里。换了地方的搜索框自己不知道，按 Esc 时替它回去 */
+  const place = useRef<() => boolean>(undefined);
   useLayoutEffect(() => {
-    if (!typing.current) return;
+    if (!mac || !typing.current) return;
     typing.current = false;
     const field = shownInput();
     if (!field) return setSearching(true);
@@ -136,12 +150,9 @@ export function AppWindow({
   const sidebar = useMemo(
     () => ({
       shown: sidebarShown,
-      toggle: () => {
-        typing.current = mac && document.activeElement === input.current;
-        setSidebarWanted(!sidebarShown);
-      },
+      toggle: part.toggle,
     }),
-    [sidebarShown, mac],
+    [sidebarShown, part],
   );
   const statusBar = useMemo(
     () => ({ shown: statusShown, toggle: () => setStatusShown(!statusShown) }),
@@ -157,6 +168,19 @@ export function AppWindow({
         placeholder={search.placeholder ?? "搜索"}
         value={search.value}
         onValueChange={search.onValueChange}
+        onFocus={({ relatedTarget }) => {
+          typing.current = true;
+          if (relatedTarget instanceof HTMLElement) place.current = rememberPlace(relatedTarget);
+        }}
+        onBlur={() => {
+          typing.current = false;
+          // 切到别的应用不算离开
+          if (document.hasFocus()) place.current = undefined;
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && !isComposing(event) && !event.currentTarget.value)
+            place.current?.();
+        }}
       />
     );
   const backForward = <BackForward {...nav} />;
@@ -169,21 +193,28 @@ export function AppWindow({
       shortcut="mod+b"
       dim
       onClick={() => {
-        if (mac && !sidebarShown) landing.current = "[aria-current]";
+        if (mac && !sidebarShown) landing.current = TAB_STOP;
         sidebar.toggle();
       }}
     />
   );
-  const corner = history ? backForward : toggle;
   const icon = <BrandLogo type="mark" size={16} />;
-  const onlyTitle = !hasSidebar && title !== undefined;
-  const titleBar = onlyTitle ? (
-    <TitleBar icon={icon} title={title} />
-  ) : (
-    (!mac || !sidebarShown) && (
+  const titleBar =
+    mac && sidebarShown ? undefined : named ? (
       <TitleBar
         icon={icon}
-        nav={corner}
+        title={title}
+        end={
+          <>
+            {!mac && bell(<IconButton icon={Bell} label="通知" dim dot={unread} />)}
+            {toggle}
+          </>
+        }
+      />
+    ) : (
+      <TitleBar
+        icon={icon}
+        nav={backForward}
         search={field("page")}
         end={
           <>
@@ -197,12 +228,11 @@ export function AppWindow({
                 onClick={onSettings}
               />
             )}
-            {mac && history && toggle}
+            {!sidebarShown && toggle}
           </>
         }
       />
-    )
-  );
+    );
   const menuBar = (
     <MenuBar
       menus={APP_MENUS.windows.map(({ label, groups: commands }) => ({
@@ -222,18 +252,20 @@ export function AppWindow({
         ...actions,
       }}
     >
-      <WindowFrame {...frame} titleBar={titleBar || undefined} menuBar={menuBar}>
+      <WindowFrame {...frame} titleBar={titleBar} menuBar={menuBar}>
         <Panes
           sidebar={sidebar}
           statusBar={statusBar}
           inspector={inspector}
           threeColumns={threeColumns}
+          split={split}
           sidebarPane={(room) =>
             sidebarShown && (
               <SidebarPane
                 {...room}
                 rail={rail}
-                collapseAt={threeColumns ? "threeColumns" : "sidebar"}
+                foldable={foldable}
+                limit={limit}
                 searching={searching}
                 onSearchingChange={setSearching}
                 input={input}
@@ -243,7 +275,7 @@ export function AppWindow({
                 groups={groups}
                 current={current}
                 onSelect={onSelect}
-                nav={mac && corner}
+                nav={mac && (named ? toggle : backForward)}
                 search={mac && field("panel")}
                 account={accountMenu(<SidebarAccount {...account} />)}
                 actions={
@@ -263,7 +295,7 @@ export function AppWindow({
         >
           {children}
           {/* 不画，⌘[ 和鼠标侧键还要能用 */}
-          {(onlyTitle || !history) && <div hidden>{backForward}</div>}
+          {named && <div hidden>{backForward}</div>}
         </Panes>
       </WindowFrame>
     </CommandScope>
@@ -286,8 +318,10 @@ type SidebarPaneProps = SidebarRoom &
     "groups" | "current" | "onSelect" | "onSearch" | "nav" | "search" | "account" | "actions"
   > & {
     rail: boolean;
-    /** 窗口窄于多少时收成图标栏，见 use-window-width.ts */
-    collapseAt: "sidebar" | "threeColumns";
+    /** 窄的时候能不能收成图标栏。不能的 AppWindow 会关掉，自己又打开时用最窄的宽度 */
+    foldable: boolean;
+    /** 窗口窄于多少算窄，见 use-window-width.ts */
+    limit: "sidebar" | "threeColumns" | "split";
     searching: boolean;
     onSearchingChange: (searching: boolean) => void;
     input: RefObject<HTMLInputElement | null>;
@@ -298,15 +332,15 @@ type SidebarPaneProps = SidebarRoom &
 
 /**
  * 窄窗口里收成图标栏。点了里面的搜索就先展开，光标还在搜索框里、写了字的一直展开，
- * 不然看不到搜的是什么。这样展开时用最窄的宽度，内容才放得下。
- * 只有文件树、图层的没有图标可画，不收，也是用最窄的宽度
+ * 不然看不到搜的是什么。这样展开时用最窄的宽度，内容才放得下
  */
 function SidebarPane({
   rest: contentRoom,
   squeezed,
   onWidth,
   rail,
-  collapseAt,
+  foldable,
+  limit,
   searching,
   onSearchingChange,
   input,
@@ -315,10 +349,9 @@ function SidebarPane({
   ...rest
 }: SidebarPaneProps) {
   const mac = usePlatform() === "mac";
-  const narrow = useNarrow(collapseAt);
+  const narrow = useNarrow(limit);
   const small = rail || narrow;
-  const hasIcons = rest.groups.some(({ items }) => items);
-  const collapsed = small && hasIcons && !searching && !hasQuery;
+  const collapsed = small && foldable && !searching && !hasQuery;
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -412,6 +445,7 @@ function Panes({
   statusBar,
   inspector: panel,
   threeColumns,
+  split,
   sidebarPane,
   children,
 }: {
@@ -419,17 +453,20 @@ function Panes({
   statusBar: WindowPart;
   inspector?: ReactNode;
   threeColumns: boolean;
+  split: boolean;
   sidebarPane: (room: SidebarRoom) => ReactNode;
   children: ReactNode;
 }) {
-  const inspector = useInspector();
+  const inspector = usePart("inspector", useNarrow("inspector"));
   const inspecting = !!panel && inspector.shown;
   const squeezed = useNarrow("panes") && inspecting;
   const [sidebarWidth] = useState(() => createStore(0));
   // 旁边有几栏，就按它们最窄的宽度给它们留着
   const rest = threeColumns
     ? DETAIL + GAP + LIST[0]
-    : CONTENT + (inspecting ? GAP + INSPECTOR[0] : 0);
+    : split
+      ? CONTENT + GAP + CONTENT
+      : CONTENT + (inspecting ? GAP + INSPECTOR[0] : 0);
   useCommands(panel ? { inspector: { checked: inspector.shown, run: inspector.toggle } } : {});
   const parts = useMemo(() => ({ sidebar, statusBar, inspector }), [sidebar, statusBar, inspector]);
   return (
@@ -448,10 +485,9 @@ function Panes({
   );
 }
 
-/** 窗口变窄时先收检查器。窄的时候自己打开过，就留着；再变宽又回到原来记着的 */
-function useInspector(): WindowPart {
-  const narrow = useNarrow("inspector");
-  const [wanted, setWanted] = useRemembered("inspector", true, isFlag);
+/** 能开关的一块，记到本机。窗口窄到放不下时先关上；窄的时候自己打开过，就留着；再变宽又回到原来记着的 */
+function usePart(name: "sidebar" | "inspector", narrow: boolean): WindowPart {
+  const [wanted, setWanted] = useRemembered(name, true, isFlag);
   const [forced, setForced] = useState(false);
   const [before, setBefore] = useState(narrow);
   if (before !== narrow) {

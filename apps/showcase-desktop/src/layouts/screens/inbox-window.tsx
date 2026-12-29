@@ -42,6 +42,7 @@ export function InboxView({
       {...rest}
       // 搜的是全部内容，这时不在侧边栏的哪一项里
       current={searching ? "" : current}
+      onStay={() => setQuery("")}
     >
       {instead && !searching ? (
         instead
