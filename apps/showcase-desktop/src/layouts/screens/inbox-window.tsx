@@ -1,3 +1,4 @@
+import { useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { DOCUMENTS } from "../../samples/documents";
 import { NOW } from "../../samples/now";
@@ -34,7 +35,8 @@ export function InboxView({
   ...page
 }: InboxViewProps) {
   const go = useGo();
-  const [query, setQuery] = useKept("query", first);
+  const asked = useRouterState({ select: ({ location }) => location.state.query });
+  const [query, setQuery] = useKept("query", asked ?? first);
   const searching = query.trim() !== "";
   const { current = "inbox", ...rest } = frame;
   return (

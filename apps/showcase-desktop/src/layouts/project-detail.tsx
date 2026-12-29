@@ -19,12 +19,13 @@ import { Tag, type TagTone } from "@/components/ui/tag";
 import { toast } from "@/components/ui/toast";
 import { Toolbar } from "@/components/ui/toolbar";
 import { attempt, type Request } from "./attempt";
-import { CommandItems } from "./commands";
+import { CommandItems, usePaletteEntries } from "./commands";
 import { confirmRemove } from "./confirm-remove";
 import { ContentColumn } from "./content-column";
 import { fileIcon } from "./file-icons";
 import { fileSize } from "./file-size";
-import { ShareItems } from "./share-items";
+import { NoResult } from "./no-result";
+import { shareEntries, ShareItems } from "./share-items";
 import { useHere } from "./use-here";
 import { useKept } from "./use-kept";
 
@@ -90,6 +91,8 @@ export type ProjectDetailProps = {
   /** 搜索框里写的，在这个项目的文件里找 */
   query?: string;
   onClearQuery?: () => void;
+  /** 这里没有找到时，点了到全部内容里去搜 */
+  onSearchAll?: () => void;
   /** 还没做的几样：分享、创建副本、在新窗口打开 */
   onMore: () => void;
 };
@@ -104,6 +107,7 @@ export function ProjectDetail({
   onOpenFile,
   query = "",
   onClearQuery,
+  onSearchAll,
   onMore,
 }: ProjectDetailProps) {
   const [tab, setTab] = useKept<ProjectTab>("project-tab", "overview");
@@ -119,6 +123,17 @@ export function ProjectDetail({
       const reason = await attempt(() => onEdit(change));
       if (reason) toast.error(`没有改成：${reason}`);
     });
+  const star = () => edit({ starred: !project.starred });
+  usePaletteEntries([
+    {
+      key: "star",
+      label: project.starred ? "取消收藏" : "收藏",
+      icon: Star,
+      keywords: project.starred ? "quxiaoshoucang qxsc" : "shoucang sc",
+      onSelect: star,
+    },
+    ...shareEntries(onMore),
+  ]);
   const status = STATUSES.find(({ value }) => value === project.status);
   const { members, activity } = project;
   const words = query.toLocaleLowerCase();
@@ -176,18 +191,10 @@ export function ProjectDetail({
     ),
     files: found.length ? (
       files(found, "文件")
-    ) : !query ? (
-      <EmptyState title="还没有文件" description="项目里的文件会列在这里" />
+    ) : query ? (
+      <NoResult query={query} onClearQuery={onClearQuery} onSearchAll={onSearchAll} />
     ) : (
-      <EmptyState
-        type="no-result"
-        announce
-        action={
-          <Button variant="secondary" onClick={onClearQuery}>
-            清空条件
-          </Button>
-        }
-      />
+      <EmptyState title="还没有文件" description="项目里的文件会列在这里" />
     ),
     members: (
       <List label="成员">
@@ -239,7 +246,7 @@ export function ProjectDetail({
               icon: Star,
               label: "收藏",
               selected: project.starred,
-              onSelect: () => edit({ starred: !project.starred }),
+              onSelect: star,
             },
             {
               key: "more",

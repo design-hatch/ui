@@ -14,7 +14,13 @@ import { MenuItem } from "@/components/ui/dropdown-menu";
 import { useFocusKeep } from "@/components/ui/focus-return";
 import { cx } from "@/components/ui/lib";
 import { Splitter } from "@/components/ui/splitter";
-import { type CommandState, useCommandList, useCommands } from "./commands";
+import {
+  type CommandState,
+  type PaletteEntry,
+  useCommandList,
+  useCommands,
+  usePaletteEntries,
+} from "./commands";
 import type { DocumentHandle } from "./document-editor";
 import { toWebPage } from "./document-format";
 import type { Documents } from "./document-store";
@@ -246,27 +252,63 @@ export function EditorWorkspace({
     setCaret((id === current && paper.current?.caret()) || "start");
     onPanesChange((now) => splitPane(now, id, side));
   };
+  const splitEntries = (id: string): readonly PaletteEntry[] =>
+    split
+      ? [
+          {
+            key: "join",
+            label: "合并成一栏",
+            icon: Square,
+            keywords: "hebingchengyilan hbcyl fenping fp",
+            onSelect: () => {
+              arranged.current = true;
+              onPanesChange((now) => joinPanes(now, 1 - now.active));
+            },
+          },
+        ]
+      : [
+          {
+            key: "split-left",
+            label: "在左边分屏",
+            icon: PanelLeft,
+            keywords: "zaizuobianfenping zzbfp",
+            onSelect: () => splitTo(id, "left"),
+          },
+          {
+            key: "split-right",
+            label: "在右边分屏",
+            icon: PanelRight,
+            keywords: "zaiyoubianfenping zybfp",
+            onSelect: () => splitTo(id, "right"),
+          },
+        ];
   const splitItems = (id: string) =>
-    split ? (
-      <MenuItem
-        icon={Square}
-        onSelect={() => {
-          arranged.current = true;
-          onPanesChange((now) => joinPanes(now, 1 - now.active));
-        }}
-      >
-        合并成一栏
+    splitEntries(id).map(({ key, label, icon, onSelect }) => (
+      <MenuItem key={key} icon={icon} onSelect={onSelect}>
+        {label}
       </MenuItem>
-    ) : (
-      <>
-        <MenuItem icon={PanelLeft} onSelect={() => splitTo(id, "left")}>
-          在左边分屏
-        </MenuItem>
-        <MenuItem icon={PanelRight} onSelect={() => splitTo(id, "right")}>
-          在右边分屏
-        </MenuItem>
-      </>
-    );
+    ));
+  usePaletteEntries(
+    current === undefined
+      ? []
+      : [
+          ...splitEntries(current),
+          {
+            key: "tab-close",
+            label: "关闭标签",
+            keywords: "guanbibiaoqian gbbq",
+            shortcut: "mod+w",
+            onSelect: () => void close(active, current),
+          },
+          {
+            key: "tab-close-others",
+            label: "关闭其他标签",
+            keywords: "guanbiqitabiaoqian gbqtbq",
+            disabled: (list[active]?.tabs.length ?? 0) < 2,
+            onSelect: () => void closeOthers(active, current),
+          },
+        ],
+  );
 
   const width = useWidth(main);
   const [share, setShare] = useRemembered("editor-split", 0.5, isShare);

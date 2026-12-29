@@ -16,7 +16,7 @@ import { DropdownMenu, MenuChoices, MenuDivider, MenuItem } from "@/components/u
 import { EmptyState } from "@/components/ui/empty-state";
 import { ScrollArea } from "@/components/ui/scroll-bar";
 import { StatusBar, StatusBarItem } from "@/components/ui/status-bar";
-import { commandOf } from "./commands";
+import { useShortcutOf } from "./commands";
 import { DocumentEditor, type DocumentHandle } from "./document-editor";
 import type { SaveState, StoredDocument } from "./document-store";
 import { countWords, type DocumentContent } from "./document-text";
@@ -105,6 +105,7 @@ export function EditorPane({
   defaultFind,
 }: EditorPaneProps) {
   const { statusBar } = useWindowParts();
+  const shortcutOf = useShortcutOf();
   /** 看过的都留着：换回来时光标、撤销和滚到哪里都还在 */
   const [seen, setSeen] = useState<readonly string[]>([]);
   if (current !== undefined && !seen.includes(current)) setSeen([...seen, current]);
@@ -177,7 +178,7 @@ export function EditorPane({
             onClose={(id) => onClose(id)}
             onAdd={onNew}
             addLabel="新建文档"
-            addShortcut={commandOf("new").shortcut}
+            addShortcut={shortcutOf("new")}
             shortcuts={active}
           />
         </div>
@@ -307,9 +308,10 @@ function TabMenu({
   id: string | undefined;
   tabs: readonly string[];
 }) {
+  const shortcutOf = useShortcutOf();
   return (
     <>
-      <MenuItem icon={FilePlus} shortcut={commandOf("new").shortcut} onSelect={onNew}>
+      <MenuItem icon={FilePlus} shortcut={shortcutOf("new")} onSelect={onNew}>
         新建文档
       </MenuItem>
       {id !== undefined && (

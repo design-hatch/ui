@@ -1,7 +1,9 @@
 import { ListFilter, MessageCircle, PanelRight, Search, SquarePen, Video } from "lucide-react";
 import {
   type ReactNode,
+  type Ref,
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useReducer,
@@ -30,10 +32,11 @@ import { ChatFind } from "./chat-find";
 import { ChatInfo } from "./chat-info";
 import { ChatList } from "./chat-list";
 import { ChatThread, type MessageActions, type ThreadHandle } from "./chat-thread";
-import { useCommands } from "./commands";
+import { useCommands, usePaletteEntries } from "./commands";
 import { ContentColumn } from "./content-column";
 import { InspectorPane } from "./inspector-pane";
 import { DetailToolbar, ListAndDetail, useOneAtATime } from "./list-and-detail";
+import { NoResult } from "./no-result";
 import { DETAIL, GAP, INSPECTOR } from "./pane-widths";
 import type { Chat } from "./use-chat";
 import { useHere } from "./use-here";
@@ -53,7 +56,14 @@ const isFlag = (value: unknown): value is boolean => typeof value === "boolean";
 const isNames = (value: unknown): value is readonly string[] =>
   Array.isArray(value) && value.every((one) => typeof one === "string");
 
+/** 外面叫它做的，例如点了一条通知 */
+export type ChatPageHandle = {
+  /** 打开一个会话，光标到输入框里 */
+  open: (id: string) => void;
+};
+
 export type ChatPageProps = {
+  handle?: Ref<ChatPageHandle>;
   /** useChat 返回的那一份 */
   chat: Chat;
   /** 窗口的搜索框里写的，搜会话和消息 */
@@ -74,6 +84,7 @@ export type ChatPageProps = {
 
 /** 聊天：左边是会话，右边是聊天记录和输入栏。断线时多一条横幅，照样能看、能写 */
 export function ChatPage({
+  handle,
   chat,
   query = "",
   onClearQuery,
@@ -132,18 +143,42 @@ export function ChatPage({
     redraw();
   };
 
+  const goTo = (id: string) => {
+    select(id);
+    write();
+  };
+  useImperativeHandle(handle, () => ({ open: goTo }));
+
   // ⌘1 到 ⌘9：列表里的第几个
   useShortcuts(
     Array.from({ length: 9 }, (_, index) => ({
       shortcut: `mod+${index + 1}` as const,
       run: () => {
         const next = shown[index];
-        if (!next) return;
-        select(next.id);
-        write();
+        if (next) goTo(next.id);
       },
     })),
   );
+  usePaletteEntries([
+    ...shown.map(({ id, name }, index) => ({
+      key: `conversation-${id}`,
+      label: `切换到“${name}”`,
+      shortcut: index < 9 ? `mod+${index + 1}` : undefined,
+      keywords: "qiehuanhuihua qhhh",
+      onSelect: () => goTo(id),
+    })),
+    ...(conversation
+      ? [
+          {
+            key: "call",
+            label: "视频通话",
+            icon: Video,
+            keywords: "shipintonghua spth",
+            onSelect: () => onCall(conversation),
+          },
+        ]
+      : []),
+  ]);
 
   // 放不下三样时，打开资料就先收起列表
   const [infoWanted, setInfoWanted] = useRemembered("chat-info", false, isFlag);
@@ -235,23 +270,12 @@ export function ChatPage({
 
   const nothing: ReactNode =
     query.trim() || filter !== "all" ? (
-      <EmptyState
-        type="no-result"
-        size="sm"
-        announce
-        title="没有找到会话"
-        description={
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              changeFilter("all");
-              onClearQuery?.();
-            }}
-          >
-            清空条件
-          </Button>
-        }
+      <NoResult
+        small
+        query={query.trim()}
+        filtering={filter !== "all"}
+        onClearFilter={() => changeFilter("all")}
+        onClearQuery={onClearQuery}
       />
     ) : (
       <EmptyState size="sm" title="还没有会话" description="点右上角的笔发起一个。" />

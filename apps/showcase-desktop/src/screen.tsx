@@ -1,5 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { SCREENS } from "./layouts/catalog";
 import type { ScreenName } from "./layouts/names";
 import { type Kept, KeptContext } from "./layouts/use-kept";
@@ -21,6 +21,14 @@ function KeptScreen({ children }: { children: ReactNode }) {
     visits.set(visit, before);
     return before;
   });
+  // 还在这一屏，只是换掉了这条历史记录，编号跟着变了，例如换平台：回来时还认得这一份
+  useEffect(() => {
+    const { pathname } = history.location;
+    return history.subscribe(({ location, action }) => {
+      if (action.type === "REPLACE" && location.pathname === pathname)
+        visits.set(location.state.__TSR_key ?? "", kept);
+    });
+  }, [history, kept]);
   return <KeptContext value={kept}>{children}</KeptContext>;
 }
 

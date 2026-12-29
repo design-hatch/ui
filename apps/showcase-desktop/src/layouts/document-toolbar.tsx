@@ -17,12 +17,225 @@ import {
   Underline,
   Undo2,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
+import type { IconComponent } from "@/components/ui/lib";
 import { SelectField } from "@/components/ui/select-field";
 import { EditorToolbar, type ToolAnchor } from "@/components/ui/toolbar";
-import { commandOf } from "./commands";
-import { PARAGRAPH_STYLES, paragraphStyleOf, setParagraphStyle } from "./document-format";
+import { commandOf, type PaletteEntry } from "./commands";
+import {
+  PARAGRAPH_STYLES,
+  type ParagraphStyle,
+  paragraphStyleOf,
+  setParagraphStyle,
+} from "./document-format";
+
+/** 正文能做的一件事。工具条、“更多”和命令面板用同一份 */
+type Edit<Key extends string = string> = {
+  key: Key;
+  icon: IconComponent;
+  label: string;
+  shortcut?: string;
+  /** 命令面板里的叫法。单独写“图片”看不出要做什么 */
+  name?: string;
+  /** 用拼音搜 */
+  spelled: string;
+  run: (editor: Editor) => void;
+};
+const from = (editor: Editor) => editor.chain().focus();
+
+const MARKS = [
+  {
+    key: "bold",
+    icon: Bold,
+    label: "粗体",
+    shortcut: "mod+b",
+    spelled: "cuti ct",
+    run: (editor) => from(editor).toggleBold().run(),
+  },
+  {
+    key: "italic",
+    icon: Italic,
+    label: "斜体",
+    shortcut: "mod+i",
+    spelled: "xieti xt",
+    run: (editor) => from(editor).toggleItalic().run(),
+  },
+  {
+    key: "underline",
+    icon: Underline,
+    label: "下划线",
+    shortcut: "mod+u",
+    spelled: "xiahuaxian xhx",
+    run: (editor) => from(editor).toggleUnderline().run(),
+  },
+  {
+    key: "strike",
+    icon: Strikethrough,
+    label: "删除线",
+    shortcut: "mod+shift+x",
+    spelled: "shanchuxian scx",
+    run: (editor) => from(editor).toggleStrike().run(),
+  },
+] as const satisfies readonly Edit[];
+
+const LISTS = [
+  {
+    key: "bullet",
+    icon: List,
+    label: "无序列表",
+    shortcut: "mod+shift+8",
+    spelled: "wuxuliebiao wxlb",
+    run: (editor) => from(editor).toggleBulletList().run(),
+  },
+  {
+    key: "ordered",
+    icon: ListOrdered,
+    label: "有序列表",
+    shortcut: "mod+shift+7",
+    spelled: "youxuliebiao yxlb",
+    run: (editor) => from(editor).toggleOrderedList().run(),
+  },
+  {
+    key: "todo",
+    icon: ListChecks,
+    label: "待办列表",
+    shortcut: "mod+shift+9",
+    spelled: "daibanliebiao dblb",
+    run: (editor) => from(editor).toggleTaskList().run(),
+  },
+] as const satisfies readonly Edit[];
+
+const TABLE: Edit = {
+  key: "table",
+  icon: Table,
+  label: "表格",
+  name: "插入表格",
+  spelled: "charubiaoge crbg biaoge",
+  run: (editor) => from(editor).insertTable({ rows: 3, cols: 3 }).run(),
+};
+
+/** 不常用的几样，在工具条的“更多”里 */
+const BLOCKS: readonly Edit[] = [
+  {
+    key: "quote",
+    icon: Quote,
+    label: "引用",
+    spelled: "yinyong yy",
+    run: (editor) => from(editor).toggleBlockquote().run(),
+  },
+  {
+    key: "code",
+    icon: Code,
+    label: "代码块",
+    spelled: "daimakuai dmk",
+    run: (editor) => from(editor).toggleCodeBlock().run(),
+  },
+  {
+    key: "rule",
+    icon: Minus,
+    label: "分隔线",
+    name: "插入分隔线",
+    spelled: "charufengexian crfgx fengexian",
+    run: (editor) => from(editor).setHorizontalRule().run(),
+  },
+  {
+    key: "clear",
+    icon: RemoveFormatting,
+    label: "清除格式",
+    spelled: "qingchugeshi qcgs",
+    run: (editor) => from(editor).unsetAllMarks().clearNodes().run(),
+  },
+];
+
+type TableEdit = Omit<Edit, "icon"> & { danger?: boolean };
+/** 光标在表格里时，增减行列 */
+const TABLE_EDITS: readonly (readonly TableEdit[])[] = [
+  [
+    {
+      key: "row-above",
+      label: "在上面加一行",
+      spelled: "zaishangmianjiayihang zsmjyh",
+      run: (editor) => from(editor).addRowBefore().run(),
+    },
+    {
+      key: "row-below",
+      label: "在下面加一行",
+      spelled: "zaixiamianjiayihang zxmjyh",
+      run: (editor) => from(editor).addRowAfter().run(),
+    },
+    {
+      key: "column-left",
+      label: "在左边加一列",
+      spelled: "zaizuobianjiayilie zzbjyl",
+      run: (editor) => from(editor).addColumnBefore().run(),
+    },
+    {
+      key: "column-right",
+      label: "在右边加一列",
+      spelled: "zaiyoubianjiayilie zybjyl",
+      run: (editor) => from(editor).addColumnAfter().run(),
+    },
+  ],
+  [
+    {
+      key: "row-delete",
+      label: "删除这一行",
+      spelled: "shanchuzheyihang sczyh",
+      run: (editor) => from(editor).deleteRow().run(),
+    },
+    {
+      key: "column-delete",
+      label: "删除这一列",
+      spelled: "shanchuzheyilie sczyl",
+      run: (editor) => from(editor).deleteColumn().run(),
+    },
+    {
+      key: "table-delete",
+      label: "删除表格",
+      spelled: "shanchubiaoge scbg",
+      danger: true,
+      run: (editor) => from(editor).deleteTable().run(),
+    },
+  ],
+];
+
+const STYLES_SPELLED: Record<ParagraphStyle, string> = {
+  text: "zhengwen zw",
+  1: "biaoti1 bt1",
+  2: "biaoti2 bt2",
+  3: "biaoti3 bt3",
+  note: "shuoming sm",
+};
+
+/** 命令面板里搜得到的，和工具条做的是同一件事。inTable 是光标在表格里 */
+export const documentEntries = (
+  editor: Editor,
+  { inTable, onLink, onImage }: { inTable: boolean; onLink: () => void; onImage: () => void },
+): readonly PaletteEntry[] => [
+  ...PARAGRAPH_STYLES.map(({ value, label }) => ({
+    key: `style-${value}`,
+    label: `换成${label}`,
+    keywords: STYLES_SPELLED[value],
+    onSelect: () => setParagraphStyle(editor, value),
+  })),
+  ...[...MARKS, ...LISTS].map((edit) => entryOf(edit, editor)),
+  { key: "link", label: "插入链接", icon: Link, keywords: "charulianjie crlj", onSelect: onLink },
+  { key: "image", label: "插入图片", icon: Image, keywords: "charutupian crtp", onSelect: onImage },
+  ...(inTable ? TABLE_EDITS.flat() : [TABLE]).map((edit) => entryOf(edit, editor)),
+  ...BLOCKS.map((edit) => entryOf(edit, editor)),
+];
+const entryOf = (
+  { key, label, name = label, icon, shortcut, spelled, run }: Omit<Edit, "icon"> & Partial<Edit>,
+  editor: Editor,
+): PaletteEntry => ({
+  key,
+  label: name,
+  icon,
+  shortcut,
+  keywords: spelled,
+  onSelect: () => run(editor),
+});
 
 /** 光标现在停在哪些格式里 */
 const read = (editor: Editor) => ({
@@ -57,7 +270,14 @@ export function DocumentToolbar({
   onImage: () => void;
 }) {
   const now = useEditorState({ editor, selector: ({ editor: latest }) => read(latest) });
-  const chain = () => editor.chain().focus();
+  const tool = ({ key, icon, label, shortcut, run }: Edit<keyof typeof now>) => ({
+    key,
+    icon,
+    label,
+    shortcut,
+    selected: now[key] === true,
+    onSelect: () => run(editor),
+  });
   return (
     <EditorToolbar
       faded={faded}
@@ -72,7 +292,7 @@ export function DocumentToolbar({
               label: "撤销",
               shortcut: commandOf("undo").shortcut,
               disabled: !now.undo,
-              onSelect: () => chain().undo().run(),
+              onSelect: () => from(editor).undo().run(),
             },
             {
               key: "redo",
@@ -80,7 +300,7 @@ export function DocumentToolbar({
               label: "重做",
               shortcut: commandOf("redo").shortcut,
               disabled: !now.redo,
-              onSelect: () => chain().redo().run(),
+              onSelect: () => from(editor).redo().run(),
             },
           ],
         },
@@ -101,107 +321,33 @@ export function DocumentToolbar({
             />
           ),
         },
-        {
-          key: "marks",
-          tools: [
-            {
-              key: "bold",
-              icon: Bold,
-              label: "粗体",
-              shortcut: "mod+b",
-              selected: now.bold,
-              onSelect: () => chain().toggleBold().run(),
-            },
-            {
-              key: "italic",
-              icon: Italic,
-              label: "斜体",
-              shortcut: "mod+i",
-              selected: now.italic,
-              onSelect: () => chain().toggleItalic().run(),
-            },
-            {
-              key: "underline",
-              icon: Underline,
-              label: "下划线",
-              shortcut: "mod+u",
-              selected: now.underline,
-              onSelect: () => chain().toggleUnderline().run(),
-            },
-            {
-              key: "strike",
-              icon: Strikethrough,
-              label: "删除线",
-              shortcut: "mod+shift+x",
-              selected: now.strike,
-              onSelect: () => chain().toggleStrike().run(),
-            },
-          ],
-        },
-        {
-          key: "lists",
-          tools: [
-            {
-              key: "bullet",
-              icon: List,
-              label: "无序列表",
-              shortcut: "mod+shift+8",
-              selected: now.bullet,
-              onSelect: () => chain().toggleBulletList().run(),
-            },
-            {
-              key: "ordered",
-              icon: ListOrdered,
-              label: "有序列表",
-              shortcut: "mod+shift+7",
-              selected: now.ordered,
-              onSelect: () => chain().toggleOrderedList().run(),
-            },
-            {
-              key: "todo",
-              icon: ListChecks,
-              label: "待办列表",
-              shortcut: "mod+shift+9",
-              selected: now.todo,
-              onSelect: () => chain().toggleTaskList().run(),
-            },
-          ],
-        },
+        { key: "marks", tools: MARKS.map(tool) },
+        { key: "lists", tools: LISTS.map(tool) },
         {
           key: "insert",
           tools: [
             { key: "link", icon: Link, label: "链接", selected: now.link, onSelect: onLink },
             { key: "image", icon: Image, label: "图片", onSelect: onImage },
             {
-              key: "table",
-              icon: Table,
-              label: "表格",
+              key: TABLE.key,
+              icon: TABLE.icon,
+              label: TABLE.label,
               selected: now.table,
               // 光标在表格里时换成菜单
               ...(now.table
                 ? { menu: <TableItems editor={editor} /> }
-                : { onSelect: () => chain().insertTable({ rows: 3, cols: 3 }).run() }),
+                : { onSelect: () => TABLE.run(editor) }),
             },
           ],
         },
       ]}
       more={
         <>
-          <MenuItem icon={Quote} onSelect={() => chain().toggleBlockquote().run()}>
-            引用
-          </MenuItem>
-          <MenuItem icon={Code} onSelect={() => chain().toggleCodeBlock().run()}>
-            代码块
-          </MenuItem>
-          <MenuItem icon={Minus} onSelect={() => chain().setHorizontalRule().run()}>
-            分隔线
-          </MenuItem>
-          <MenuItem
-            icon={RemoveFormatting}
-            onSelect={() => chain().unsetAllMarks().clearNodes().run()}
-          >
-            清除格式
-          </MenuItem>
+          {BLOCKS.map(({ key, icon, label, run }) => (
+            <MenuItem key={key} icon={icon} onSelect={() => run(editor)}>
+              {label}
+            </MenuItem>
+          ))}
           {more && <MenuDivider />}
           {more}
         </>
@@ -211,20 +357,14 @@ export function DocumentToolbar({
 }
 
 /** 表格里增减行列 */
-function TableItems({ editor }: { editor: Editor }) {
-  const chain = () => editor.chain().focus();
-  return (
-    <>
-      <MenuItem onSelect={() => chain().addRowBefore().run()}>在上面加一行</MenuItem>
-      <MenuItem onSelect={() => chain().addRowAfter().run()}>在下面加一行</MenuItem>
-      <MenuItem onSelect={() => chain().addColumnBefore().run()}>在左边加一列</MenuItem>
-      <MenuItem onSelect={() => chain().addColumnAfter().run()}>在右边加一列</MenuItem>
-      <MenuDivider />
-      <MenuItem onSelect={() => chain().deleteRow().run()}>删除这一行</MenuItem>
-      <MenuItem onSelect={() => chain().deleteColumn().run()}>删除这一列</MenuItem>
-      <MenuItem danger onSelect={() => chain().deleteTable().run()}>
-        删除表格
-      </MenuItem>
-    </>
-  );
-}
+const TableItems = ({ editor }: { editor: Editor }) =>
+  TABLE_EDITS.map((edits, index) => (
+    <Fragment key={index}>
+      {index > 0 && <MenuDivider />}
+      {edits.map(({ key, label, danger, run }) => (
+        <MenuItem key={key} danger={danger} onSelect={() => run(editor)}>
+          {label}
+        </MenuItem>
+      ))}
+    </Fragment>
+  ));

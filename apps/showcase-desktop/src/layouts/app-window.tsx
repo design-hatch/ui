@@ -19,7 +19,14 @@ import { SearchField } from "@/components/ui/search-field";
 import { Sidebar, SidebarAccount, SidebarAction, type SidebarGroup } from "@/components/ui/sidebar";
 import { BackForward, type BackForwardProps, TitleBar } from "@/components/ui/title-bar";
 import { WindowFrame, type WindowFrameProps } from "@/components/ui/window-frame";
-import { type Actions, APP_MENUS, CommandItems, CommandScope, useCommands } from "./commands";
+import {
+  type Actions,
+  APP_MENUS,
+  CommandItems,
+  CommandScope,
+  useCommands,
+  useShortcutOf,
+} from "./commands";
 import { InspectorPane } from "./inspector-pane";
 import { CONTENT, DETAIL, GAP, INSPECTOR, LIST, SIDEBAR } from "./pane-widths";
 import { ResizablePane, SidebarWidthContext } from "./split-columns";
@@ -188,13 +195,14 @@ export function AppWindow({
       />
     );
   const backForward = <BackForward {...nav} />;
+  const shortcutOf = useShortcutOf();
   /** 点的东西跟着没了，侧边栏变好以后焦点去它的哪里 */
   const landing = useRef<string>(undefined);
   const toggle = hasSidebar && (
     <IconButton
       icon={PanelLeft}
       label={sidebarShown ? "隐藏侧栏" : "显示侧栏"}
-      shortcut="mod+b"
+      shortcut={shortcutOf("sidebar")}
       dim
       // 用鼠标点时不拿走焦点，正在写的字接着写
       onMouseDown={(event) => event.preventDefault()}

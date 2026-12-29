@@ -13,6 +13,8 @@ import {
   commandOf,
   useCommandList,
   useCommands,
+  usePaletteList,
+  useShortcutOf,
 } from "./commands";
 import { useRemembered } from "./use-remembered";
 
@@ -46,6 +48,7 @@ const SPELLED: Record<Listed, string> = {
   find: "chazhao cz",
   rename: "chongmingming cmm",
   duplicate: "chuangjianfuben cjfb",
+  move: "yidongdao ydd",
   info: "xianshijianjie xsjj",
   delete: "shanchu sc",
   sidebar: "xianshicebianlan xscbl",
@@ -87,7 +90,8 @@ export type AppPaletteProps = {
 };
 
 /**
- * 应用的命令面板，每个窗口里放一个。命令从命令表取，这个窗口现在做不了的不列，禁用的排在最后；
+ * 应用的命令面板，每个窗口里放一个。命令从命令表取，再加上各处用 usePaletteEntries 登记的；
+ * 这个窗口现在做不了的不列，禁用的排在最后；
  * 快捷键、菜单里的“命令面板”都打开它，再按一次关上。用过的记到本机
  */
 export function AppPalette({
@@ -101,7 +105,9 @@ export function AppPalette({
 }: AppPaletteProps) {
   const platform = usePlatform();
   const { states, run } = useCommandList();
+  const shortcutOf = useShortcutOf();
   const [open, setOpen] = useState(defaultOpen);
+  const entries = usePaletteList(open);
   const [query, setQuery] = useState(defaultQuery);
   const [recent, setRecent] = useRemembered("palette-recent", suggested, isList);
 
@@ -110,7 +116,7 @@ export function AppPalette({
     if (next) setQuery(undefined);
   };
   useCommands({ palette: () => change(true) });
-  useShortcut(commandOf("palette").shortcut, () => change(false), {
+  useShortcut(shortcutOf("palette"), () => change(false), {
     disabled: !open,
     inDialog: true,
   });
@@ -128,23 +134,27 @@ export function AppPalette({
   const listed = COMMAND_IDS.filter(isListed).flatMap((id): CommandItem[] => {
     const state = states[id];
     if (!state || without.includes(id)) return [];
-    const { icon, shortcut } = commandOf(id);
     return [
       {
         value: paletteCommand(id),
         label: state.label ?? commandLabel(id, platform),
         detail: state.checked === undefined ? undefined : state.checked ? "已打开" : "已关掉",
-        icon,
-        shortcut,
+        icon: commandOf(id).icon,
+        shortcut: shortcutOf(id),
         keywords: SPELLED[id],
         disabled: state.disabled,
         onSelect: () => run(id),
       },
     ];
   });
+  const others = entries.map(({ key, ...entry }) => ({ ...entry, value: `entry:${key}` }));
   // 关着时不用算
   const all = open
-    ? [ready("文件", files), ready("命令", [...commands, ...listed]), ready("设置", settings)]
+    ? [
+        ready("文件", files),
+        ready("命令", [...commands, ...listed, ...others]),
+        ready("设置", settings),
+      ]
     : [];
   const every = new Map(all.flatMap(({ items }) => items.map((item) => [item.value, item])));
   const used = recent.flatMap((value) => every.get(value) ?? []);

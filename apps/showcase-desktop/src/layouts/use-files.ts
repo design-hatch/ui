@@ -114,8 +114,11 @@ export function useFiles({
   const chosen = useMemo(() => rows.filter(({ id }) => selected.has(id)), [rows, selected]);
   const path = useMemo(() => pathOf(all, folder), [all, folder]);
 
-  /** 正在看大图的是哪一张，在哪里打开的。换了文件夹、改了搜索词、它没有了，都回到宫格，之后也不再弹出来 */
-  const [opened, setOpened] = useState<{ id: string; at: string } | null>(null);
+  /**
+   * 正在看大图的是哪一张，在哪里打开的。换了文件夹、改了搜索词、它没有了，都回到宫格，之后也不再弹出来。
+   * every 是按空格预览：不是图片的也看，左右键翻得到每一项
+   */
+  const [opened, setOpened] = useState<{ id: string; at: string; every: boolean } | null>(null);
   const at = `${folder ?? ""}\n${query}`;
   const viewing = opened?.at === at ? rows.find(({ id }) => id === opened.id) : undefined;
   if (opened && !viewing) setOpened(null);
@@ -210,10 +213,7 @@ export function useFiles({
     /** 在哪个文件夹里，搜索结果里要写明 */
     placeOf: ({ parent }: FileItem) =>
       (parent === undefined ? undefined : find(parent)?.name) ?? "全部文件",
-    clearConditions: () => {
-      setFilter(NO_FILE_FILTER);
-      onClearQuery?.();
-    },
+    clearQuery: () => onClearQuery?.(),
     rows,
     chosen,
     selected,
@@ -229,9 +229,11 @@ export function useFiles({
     setFilter,
     now,
     viewing,
+    /** 看着的是预览，不是看大图 */
+    previewing: opened?.every === true,
     /** 看大图。看着的那一张也是选中的那一张，菜单、快捷键和检查器作用在它上面 */
-    show(id: string) {
-      setOpened({ id, at });
+    show(id: string, every = false) {
+      setOpened({ id, at, every });
       setSelected(new Set([id]));
     },
     closeViewer: () => setOpened(null),

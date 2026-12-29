@@ -14,14 +14,16 @@ import { ScrollArea } from "@/components/ui/scroll-bar";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { toast } from "@/components/ui/toast";
 import { SelectionToolbar, Toolbar } from "@/components/ui/toolbar";
+import { useShortcut } from "@/components/ui/use-shortcut";
 import { attempt } from "./attempt";
-import { type Actions, CommandItems, useCommands } from "./commands";
+import { type Actions, CommandItems, useCommands, usePaletteEntries } from "./commands";
 import { confirmRemove } from "./confirm-remove";
 import { ContentColumn } from "./content-column";
 import { toggled } from "./documents";
+import { NoResult } from "./no-result";
 import { PhotoViewer, useFocusAfterViewer } from "./photo-viewer";
 import { highlights, monthLabel, type Photo, PHOTO_VIEWS, photoYears, takenText } from "./photos";
-import { ShareItems, ShareSub } from "./share-items";
+import { shareEntries, ShareItems, ShareSub } from "./share-items";
 import { useHere } from "./use-here";
 import { type PhotoChanges, useMediaLibrary } from "./use-media-library";
 import { useWheelZoom } from "./use-wheel-zoom";
@@ -32,6 +34,8 @@ export type MediaLibraryProps = PhotoChanges & {
   selected?: readonly string[];
   query?: string;
   onClearQuery?: () => void;
+  /** 这里没有找到时，点了到全部内容里去搜 */
+  onSearchAll?: () => void;
   now: string;
   /** 还没做的几样：分享、导出、显示简介 */
   onMore: () => void;
@@ -45,6 +49,7 @@ export function MediaLibrary({
   selected,
   query = "",
   onClearQuery,
+  onSearchAll,
   now,
   onRename,
   onUnstar,
@@ -105,6 +110,7 @@ export function MediaLibrary({
     return {
       open: { run: () => show(first.id), disabled: list.length > 1 || !!open },
       rename: { run: () => library.setRenaming(first.id), disabled: list.length > 1 || !!open },
+      export: onMore,
       info: onMore,
       delete: () => remove(list),
     };
@@ -125,6 +131,7 @@ export function MediaLibrary({
         [
           "rename",
           <ShareSub key="share" onShare={onMore} />,
+          "export",
           "info",
           <MenuItem key="unstar" icon={StarOff} onSelect={() => unstar(list)}>
             取消收藏
@@ -150,6 +157,29 @@ export function MediaLibrary({
     });
   };
   const pick = () => picker.current?.click();
+  usePaletteEntries([
+    {
+      key: "import",
+      label: "导入照片",
+      icon: Plus,
+      keywords: "daoruzhaopian drzp",
+      onSelect: pick,
+    },
+    ...(chosen.length
+      ? [
+          {
+            key: "unstar",
+            label: "取消收藏",
+            icon: StarOff,
+            keywords: "quxiaoshoucang qxsc",
+            onSelect: () => unstar(chosen),
+          },
+          ...shareEntries(onMore),
+        ]
+      : []),
+  ]);
+  // 焦点不在宫格里也能取消。正在写字、开着菜单和对话框时不接
+  useShortcut("escape", () => setSelected(new Set()), { disabled: chosen.length < 2 });
 
   const share = {
     key: "share",
@@ -253,20 +283,12 @@ export function MediaLibrary({
   );
   const empty =
     query || months.length > 0 ? (
-      <EmptyState
-        type="no-result"
-        announce
-        action={
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setMonths([]);
-              onClearQuery?.();
-            }}
-          >
-            清空条件
-          </Button>
-        }
+      <NoResult
+        query={query}
+        filtering={months.length > 0}
+        onClearFilter={() => setMonths([])}
+        onClearQuery={onClearQuery}
+        onSearchAll={onSearchAll}
       />
     ) : (
       <EmptyState

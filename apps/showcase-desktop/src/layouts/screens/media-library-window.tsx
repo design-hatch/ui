@@ -5,12 +5,14 @@ import { MediaLibrary } from "../media-library";
 import type { Photo } from "../photos";
 import { useKept } from "../use-kept";
 import { InWindow, notYet } from "./in-window";
+import { useGo } from "./use-go";
 
 /** 设计稿里选中的那一张 */
 const SELECTED = PHOTOS.filter(({ name }) => name === "窗台的花").map(({ id }) => id);
 
 /** 媒体库和它的窗口，用示例数据 */
 export function MediaLibraryWindow() {
+  const go = useGo();
   const [query, setQuery] = useKept("query", "");
   const [photos, setPhotos] = useKept("photos", PHOTOS);
   /** 假装去服务器改，成了再改这里的 */
@@ -30,6 +32,7 @@ export function MediaLibraryWindow() {
         selected={SELECTED}
         query={query.trim()}
         onClearQuery={() => setQuery("")}
+        onSearchAll={() => go("主窗口_双栏", { query })}
         now={NOW}
         onRename={(id, name) =>
           change((all) => all.map((photo) => (photo.id === id ? { ...photo, name } : photo)), 300)

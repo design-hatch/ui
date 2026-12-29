@@ -25,13 +25,15 @@ import type { TableWidths } from "@/components/ui/table";
 import { SelectionToolbar, Toolbar } from "@/components/ui/toolbar";
 import { useShortcut } from "@/components/ui/use-shortcut";
 import { attempt } from "./attempt";
-import { type Actions, CommandItems, useCommand, useCommands } from "./commands";
+import { type Actions, CommandItems, useCommand, useCommands, usePaletteEntries } from "./commands";
 import { ContentColumn } from "./content-column";
 import { type DocumentItem, hasFilter, NO_FILTER } from "./documents";
 import { InboxGrid, InboxGridSkeleton } from "./inbox-grid";
 import { DocumentMenu, FilterMenu, SortMenu } from "./inbox-menus";
 import { InboxTable } from "./inbox-table";
 import { LoadError, type LoadErrorProps } from "./load-error";
+import { NoResult } from "./no-result";
+import { shareEntries } from "./share-items";
 import { useHere } from "./use-here";
 import { type InboxChanges, type InboxFilter, useInbox } from "./use-inbox";
 import { useKept } from "./use-kept";
@@ -160,6 +162,8 @@ export function Inbox({
       "open-window": onMore,
       rename: { run: () => inbox.setRenaming(first.id), disabled: list.length > 1 },
       duplicate: () => inbox.duplicate(list),
+      move: onMore,
+      export: onMore,
       info: onMore,
       delete: () => remove(list),
     };
@@ -168,6 +172,7 @@ export function Inbox({
     ...actionsOf(chosen),
     "select-all": { run: inbox.selectAll, disabled: rows.length === 0 },
   });
+  usePaletteEntries(chosen.length ? shareEntries(onMore, offline) : []);
 
   // 焦点不在表格里也能取消。正在写字、开着菜单和对话框时不接
   useShortcut("escape", () => setSelected(new Set()), { disabled: chosen.length < 2 });
@@ -262,37 +267,16 @@ export function Inbox({
   /** 一份都没有时，整块换成说明 */
   const blank = failed ? (
     <LoadError {...failed} />
-  ) : loading || rows.length > 0 ? null : filtering ? (
-    // 写了 key：不然点完“清空筛选”，焦点和第二下点击会落在换上来的“清空搜索”上
-    <EmptyState
-      key="filter"
-      type="no-result"
-      announce
-      title={query ? `没有找到“${query}”` : undefined}
-      action={
-        <Button variant="secondary" onClick={() => setFilter(NO_FILTER)}>
-          清空筛选
-        </Button>
-      }
-      className="my-auto shrink-0"
-    />
-  ) : query ? (
-    <EmptyState
-      key="query"
-      type="no-result"
-      announce
-      title={`没有找到“${query}”`}
-      description="换个关键词试试。"
-      action={
-        <Button variant="secondary" onClick={onClearQuery}>
-          清空搜索
-        </Button>
-      }
+  ) : loading || rows.length > 0 ? null : filtering || query ? (
+    <NoResult
+      query={query}
+      filtering={filtering}
+      onClearFilter={() => setFilter(NO_FILTER)}
+      onClearQuery={onClearQuery}
       className="my-auto shrink-0"
     />
   ) : (
     <EmptyState
-      key="empty"
       action={
         <Button icon={Plus} {...create}>
           新建文档

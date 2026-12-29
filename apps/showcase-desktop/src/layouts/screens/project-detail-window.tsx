@@ -27,6 +27,7 @@ export function ProjectDetailWindow() {
         onRemoved={() => go("主窗口_带检查器")}
         query={query.trim()}
         onClearQuery={() => setQuery("")}
+        onSearchAll={() => go("主窗口_双栏", { query })}
         onOpenFile={notYet}
         onMore={notYet}
       />

@@ -2,10 +2,10 @@ import { Redo2, Share2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ContextMenu } from "@/components/ui/context-menu";
 import { Toolbar } from "@/components/ui/toolbar";
-import { CanvasMenu } from "./canvas-menu";
+import { CanvasMenu, layerEntries } from "./canvas-menu";
 import { CanvasTools } from "./canvas-tools";
 import { CanvasView } from "./canvas-view";
-import { commandOf, useCommands } from "./commands";
+import { commandOf, useCommands, usePaletteEntries } from "./commands";
 import { ContentColumn } from "./content-column";
 import type { Canvas } from "./use-canvas";
 import type { SaveState } from "./use-canvas-save";
@@ -45,6 +45,7 @@ export function CanvasPage({ title, canvas, save, onSave, onShare, onMore }: Can
     "zoom-out": () => canvas.zoomBy("out"),
     save: onSave,
   });
+  usePaletteEntries(layerEntries(canvas).flat());
   return (
     <ContentColumn
       plain

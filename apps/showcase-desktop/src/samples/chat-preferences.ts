@@ -141,7 +141,7 @@ export const PREFERENCES: readonly (PreferenceCategory & { icon: IconComponent }
         title: "全局，应用在后台时也有效",
         settings: [
           { key: "quick-input", type: "hotkey", title: "快速输入", everywhere: true },
-          { key: "toggle-window", type: "hotkey", title: "显示或隐藏窗口", everywhere: true },
+          { key: "toggle-window", type: "hotkey", title: "显示或隐藏主窗口", everywhere: true },
         ],
       },
       {
@@ -219,7 +219,7 @@ export const PREFERENCES: readonly (PreferenceCategory & { icon: IconComponent }
 
 export const HOTKEYS: PreferenceValues = {
   "quick-input": "mod+shift+k",
-  "toggle-window": undefined,
+  "toggle-window": "mod+shift+o",
   palette: "mod+shift+p",
   "new-folder": "mod+shift+n",
   sidebar: "mod+b",

@@ -5,7 +5,7 @@ import { SearchField } from "@/components/ui/search-field";
 import { Sidebar } from "@/components/ui/sidebar";
 import { HOTKEYS, PREFERENCES } from "../../samples/chat-preferences";
 import { type Appearance, setAppearance, useAppearance } from "../../theme";
-import { COMMAND_IDS, commandLabel, commandOf } from "../commands";
+import { COMMAND_IDS, commandLabel, commandOf, OTHER_KEYS } from "../commands";
 import type { PreferenceValues } from "../preferences";
 import { PreferencesPage } from "../preferences-page";
 import { useKept } from "../use-kept";
@@ -91,10 +91,13 @@ export function PreferencesWindow({
           setSpecial(undefined);
           preferences.set({ ...preferences.get(), ...HOTKEYS });
         }}
-        taken={COMMAND_IDS.filter((id) => !hotkeys.includes(id)).map((id) => ({
-          label: commandLabel(id, platform),
-          shortcut: commandOf(id).shortcut,
-        }))}
+        taken={[
+          ...COMMAND_IDS.filter((id) => !hotkeys.includes(id)).map((id) => ({
+            label: commandLabel(id, platform),
+            shortcut: commandOf(id).shortcut,
+          })),
+          ...OTHER_KEYS,
+        ]}
         recordFirst={opening ? recordFirst : undefined}
       />
     </InSmallWindow>

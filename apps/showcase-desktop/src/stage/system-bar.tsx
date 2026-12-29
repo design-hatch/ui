@@ -16,9 +16,9 @@ import { ariaShortcut, shortcutText } from "@/components/ui/shortcut";
 import {
   APP_MENUS,
   type CommandId,
-  commandOf,
   type CommandState,
   menuLabel,
+  useShortcutOf,
 } from "../layouts/commands";
 import { NOW } from "../samples/now";
 import { tellFrame, useFrameCommands } from "./frame";
@@ -199,7 +199,7 @@ function Row({
   onRun: () => void;
 }) {
   const checked = state?.checked;
-  const { shortcut } = commandOf(id);
+  const shortcut = useShortcutOf()(id);
   return (
     <Menu.Item
       disabled={!state || state.disabled}

@@ -1,5 +1,5 @@
 import { type ReactElement, useLayoutEffect } from "react";
-import { NOTICES, noticeScreen } from "../../samples/chat-notices";
+import { NOTICES, noticeTarget } from "../../samples/chat-notices";
 import { fakeRequest } from "../../samples/fake-request";
 import { NOW } from "../../samples/now";
 import type { Notice } from "../notices";
@@ -56,8 +56,8 @@ export function NoticeBell({
       notices={notices}
       now={NOW}
       onOpen={({ about }) => {
-        const screen = noticeScreen(about);
-        if (screen) go(screen);
+        const target = noticeTarget(about);
+        if (target) go(target.to, target.open);
         else notYet();
       }}
       onUnreadChange={(list, unread) => void setUnread(list, unread)}

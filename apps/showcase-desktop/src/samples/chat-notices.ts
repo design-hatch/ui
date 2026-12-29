@@ -1,9 +1,11 @@
 import type { ScreenName } from "../layouts/names";
 import type { Notice } from "../layouts/notices";
 
-type Row = Omit<Notice, "id"> & { to: ScreenName };
+/** 到了那一屏打开哪个会话、选中哪个文件 */
+type Target = { conversation?: string; file?: string };
+type Row = Omit<Notice, "id"> & { to: ScreenName; open?: Target };
 
-/** 设计稿“会话_通知中心”里的六条，和点了各去哪一屏 */
+/** 设计稿“会话_通知中心”里的六条，和点了各去哪一屏、打开什么 */
 const ROWS: readonly Row[] = [
   {
     who: "李四",
@@ -31,6 +33,7 @@ const ROWS: readonly Row[] = [
     unread: true,
     about: "提到:市集筹备组",
     to: "会话_聊天",
+    open: { conversation: "market" },
   },
   {
     who: "周八",
@@ -40,6 +43,7 @@ const ROWS: readonly Row[] = [
     unread: false,
     about: "加入:旧书交换",
     to: "会话_聊天",
+    open: { conversation: "books" },
   },
   {
     who: "孙七",
@@ -58,14 +62,17 @@ const ROWS: readonly Row[] = [
     unread: false,
     about: "更新:发布清单",
     to: "主窗口_带检查器",
+    open: { file: "plan/发布清单.md" },
   },
 ];
 
-export const NOTICES: readonly Notice[] = ROWS.map(({ to: _, ...notice }, index) => ({
-  ...notice,
-  id: `notice-${index + 1}`,
-}));
+export const NOTICES: readonly Notice[] = ROWS.map(
+  ({ to: _to, open: _open, ...notice }, index) => ({
+    ...notice,
+    id: `notice-${index + 1}`,
+  }),
+);
 
-/** 点了去哪一屏 */
-export const noticeScreen = (about: string): ScreenName | undefined =>
-  ROWS.find((row) => row.about === about)?.to;
+/** 点了去哪一屏，到了打开什么 */
+export const noticeTarget = (about: string): { to: ScreenName; open?: Target } | undefined =>
+  ROWS.find((row) => row.about === about);

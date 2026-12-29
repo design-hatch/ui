@@ -23,7 +23,7 @@ import { useHere } from "../use-here";
 import { useKept } from "../use-kept";
 import { Floating } from "./floating";
 import { needsShell, notYet } from "./in-window";
-import { useOpenAtLogin } from "./preference-store";
+import { useGlobalKeys, useOpenAtLogin } from "./preference-store";
 import { Dismissable, TrayDesktop } from "./tray-desktop";
 import { useGo } from "./use-go";
 
@@ -34,6 +34,7 @@ function TrayMenuScreen() {
   const [open, setOpen] = useState(true);
   const [paused, setPaused] = useKept("paused", false);
   const [openAtLogin, setOpenAtLogin] = useOpenAtLogin();
+  const keys = useGlobalKeys();
   return (
     <TrayDesktop
       attached
@@ -55,6 +56,7 @@ function TrayMenuScreen() {
             onSettings={() => go("偏好设置_常规")}
             onQuit={needsShell}
             onClose={() => setOpen(false)}
+            keys={keys}
           />
         </div>
       )}

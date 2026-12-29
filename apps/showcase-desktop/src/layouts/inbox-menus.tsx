@@ -1,11 +1,9 @@
-import { Link, Mail, MessageCircle, Share2 } from "lucide-react";
 import {
   MenuCheck,
   MenuChoices,
   MenuDivider,
   MenuGroup,
   MenuItem,
-  MenuSub,
 } from "@/components/ui/dropdown-menu";
 import { type Actions, CommandItems } from "./commands";
 import {
@@ -17,6 +15,7 @@ import {
   STATUSES,
   toggled,
 } from "./documents";
+import { ShareSub, type ShareTo } from "./share-items";
 import type { InboxFilter } from "./use-inbox";
 
 /** 筛选：几项可以一起勾，勾的时候菜单不收起 */
@@ -126,7 +125,7 @@ export function DocumentMenu({
   actions: Actions;
   /** 没有连接到网络，分享不了 */
   offline?: boolean;
-  onShare: (to: "link" | "mail" | "chat") => void;
+  onShare: (to: ShareTo) => void;
 }) {
   return (
     <CommandItems
@@ -137,23 +136,9 @@ export function DocumentMenu({
         [
           "rename",
           "duplicate",
-          <MenuSub
-            key="share"
-            icon={Share2}
-            label="分享到"
-            disabled={offline}
-            detail={offline ? "联网后可用" : undefined}
-          >
-            <MenuItem icon={Link} onSelect={() => onShare("link")}>
-              复制链接
-            </MenuItem>
-            <MenuItem icon={Mail} onSelect={() => onShare("mail")}>
-              邮件
-            </MenuItem>
-            <MenuItem icon={MessageCircle} onSelect={() => onShare("chat")}>
-              会话
-            </MenuItem>
-          </MenuSub>,
+          "move",
+          <ShareSub key="share" onShare={onShare} offline={offline} />,
+          "export",
           "info",
         ],
         ["delete"],

@@ -33,9 +33,11 @@ import { StatusBar, StatusBarItem } from "@/components/ui/status-bar";
 import { toast } from "@/components/ui/toast";
 import { SelectionToolbar, Toolbar, type ToolbarTool } from "@/components/ui/toolbar";
 import { TransferPanel, type TransferPanelProps } from "@/components/ui/transfer-panel";
-import { CommandItems, useCommands } from "./commands";
+import { useShortcut } from "@/components/ui/use-shortcut";
+import { CommandItems, useCommands, usePaletteEntries } from "./commands";
 import { ContentColumn } from "./content-column";
-import { toggled } from "./documents";
+import { modifiedText, toggled } from "./documents";
+import { fileIcon } from "./file-icons";
 import {
   entryDetail,
   FILE_KINDS,
@@ -46,7 +48,9 @@ import {
   NO_FILE_FILTER,
 } from "./files";
 import { FileSortMenu, FolderView } from "./folder-view";
-import { PhotoViewer, useFocusAfterViewer } from "./photo-viewer";
+import { NoResult } from "./no-result";
+import { PhotoViewer, type Picture, useFocusAfterViewer } from "./photo-viewer";
+import { shareEntries } from "./share-items";
 import { type FileActionProps, useFileActions } from "./use-file-actions";
 import { useWindowParts } from "./window-parts";
 
@@ -67,10 +71,18 @@ export type FileBrowserProps = Omit<FileActionProps, "onCancelUpload" | "onInfo"
   inspector?: boolean;
   /** 能不能上传。不传就不接拖进来的文件 */
   uploads?: FileUploads;
+  /** 只搜这一个文件夹的：没有找到时，点了到全部内容里去搜 */
+  onSearchAll?: () => void;
 };
 
 /** 文件夹里的内容：宫格或列表，能新建、改名、移动、上传。选中 2 项起标题行换成批量操作 */
-export function FileBrowser({ title, inspector = false, uploads, ...props }: FileBrowserProps) {
+export function FileBrowser({
+  title,
+  inspector = false,
+  uploads,
+  onSearchAll,
+  ...props
+}: FileBrowserProps) {
   const { files, onMore } = props;
   const { rows, chosen, setSelected, filter, setFilter, sort, setSort, viewing } = files;
   const box = useRef<HTMLDivElement>(null);
@@ -79,7 +91,7 @@ export function FileBrowser({ title, inspector = false, uploads, ...props }: Fil
   const content = useRef<HTMLDivElement>(null);
   const panel = useCollapsed(content);
   useFocusAfterViewer(!!viewing, box);
-  const { open, remove, star, actionsOf, menu } = useFileActions(
+  const { open, preview, remove, star, actionsOf, menu } = useFileActions(
     {
       ...props,
       onCancelUpload: uploads?.onCancel,
@@ -97,6 +109,34 @@ export function FileBrowser({ title, inspector = false, uploads, ...props }: Fil
     paste: { run: files.paste, disabled: !files.canPaste },
     ...(!viewing && { "select-all": files.selectAll }),
   });
+  const starred = chosen.every((item) => item.starred);
+  usePaletteEntries([
+    ...(uploads
+      ? [
+          {
+            key: "upload",
+            label: "上传文件",
+            icon: Upload,
+            keywords: "shangchuanwenjian scwj",
+            onSelect: () => picker.current?.click(),
+          },
+        ]
+      : []),
+    ...(chosen.length
+      ? [
+          {
+            key: "star",
+            label: starred ? "取消收藏" : "收藏",
+            icon: starred ? StarOff : Star,
+            keywords: starred ? "quxiaoshoucang qxsc" : "shoucang sc",
+            onSelect: () => star(chosen, !starred),
+          },
+          ...shareEntries(onMore),
+        ]
+      : []),
+  ]);
+  // 焦点不在宫格里也能取消。正在写字、开着菜单和对话框时不接
+  useShortcut("escape", () => setSelected(new Set()), { disabled: chosen.length < 2 });
 
   const name = title ?? files.path.at(-1)?.name ?? "全部文件";
   const heading = files.query ? "搜索结果" : name;
@@ -236,11 +276,24 @@ export function FileBrowser({ title, inspector = false, uploads, ...props }: Fil
       />
     );
 
-  const pictures = rows.flatMap((item) =>
-    item.folder || item.src === undefined || item.upload
-      ? []
-      : [{ id: item.id, name: item.name, src: item.src, detail: entryDetail(item) }],
-  );
+  /** 看大图时只翻图片，预览时每一项都翻得到 */
+  const pictures = rows.flatMap((item): Picture[] => {
+    const { id, name: title, upload: arriving } = item;
+    const detail = entryDetail(item);
+    if (arriving) return [];
+    if (!item.folder && item.src !== undefined) return [{ id, name: title, src: item.src, detail }];
+    if (!files.previewing) return [];
+    const modified = modifiedText(item.modified, files.now);
+    return [
+      {
+        id,
+        name: title,
+        icon: fileIcon(item),
+        folder: item.folder,
+        detail: item.folder ? detail : `${detail} · ${modified}`,
+      },
+    ];
+  });
 
   return (
     <ContentColumn
@@ -290,20 +343,18 @@ export function FileBrowser({ title, inspector = false, uploads, ...props }: Fil
               label={name}
               places={!title}
               onOpen={open}
-              onPreview={open}
+              onPreview={preview}
               onRemove={remove}
               onDropFiles={uploads && upload}
               menu={menu}
               empty={
                 files.query || filtering ? (
-                  <EmptyState
-                    type="no-result"
-                    announce
-                    action={
-                      <Button variant="secondary" onClick={files.clearConditions}>
-                        清空条件
-                      </Button>
-                    }
+                  <NoResult
+                    query={files.query}
+                    filtering={filtering}
+                    onClearFilter={() => setFilter(NO_FILE_FILTER)}
+                    onClearQuery={files.clearQuery}
+                    onSearchAll={onSearchAll}
                   />
                 ) : (
                   <EmptyState
@@ -324,9 +375,11 @@ export function FileBrowser({ title, inspector = false, uploads, ...props }: Fil
           <div className="absolute inset-4 z-1 flex">
             <PhotoViewer
               photos={pictures}
+              unit={files.previewing ? "项" : "张"}
               current={viewing.id}
-              onCurrentChange={files.show}
+              onCurrentChange={(id) => files.show(id, files.previewing)}
               onClose={files.closeViewer}
+              onOpen={() => open(viewing)}
               onDelete={() => remove([viewing])}
             />
           </div>

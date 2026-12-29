@@ -1,16 +1,17 @@
+import { useRouterState } from "@tanstack/react-router";
 import { MessageCircle } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { REPLIES, SELECTED_CONVERSATION } from "../../samples/chat-conversations";
 import { fakeRequest } from "../../samples/fake-request";
 import { NOW } from "../../samples/now";
 import { ME, PEOPLE } from "../../samples/people";
-import { ChatPage } from "../chat-page";
+import { ChatPage, type ChatPageHandle } from "../chat-page";
 import type { Conversation } from "../chat";
 import { type Draft, useChat } from "../use-chat";
 import { useKept } from "../use-kept";
 import { InWindow, notYet } from "./in-window";
 import { mainGroupsWith } from "./main-groups";
-import { useGo } from "./use-go";
+import { useCameAgain, useGo } from "./use-go";
 
 const GROUPS = mainGroupsWith({ key: "chat", label: "消息", icon: MessageCircle });
 /** 输入栏高 96，加上窗口下边的 12 和中间的 12 */
@@ -43,6 +44,9 @@ export function ChatWindow({
   disconnected?: boolean;
 }) {
   const go = useGo();
+  const asked = useRouterState({ select: ({ location }) => location.state.conversation });
+  const page = useRef<ChatPageHandle>(null);
+  useCameAgain(({ conversation }) => conversation && page.current?.open(conversation));
   const network = useNetwork();
   const [down, setDown] = useKept("down", disconnected);
   const [connecting, setConnecting] = useState(false);
@@ -84,7 +88,7 @@ export function ChatWindow({
 
   const chat = useChat({
     conversations,
-    selected: SELECTED_CONVERSATION,
+    selected: asked ?? SELECTED_CONVERSATION,
     drafts,
     online: network && !down,
     me: ME.name,
@@ -108,6 +112,7 @@ export function ChatWindow({
       search={{ value: query, onValueChange: setQuery }}
     >
       <ChatPage
+        handle={page}
         chat={chat}
         query={query}
         onClearQuery={() => setQuery("")}

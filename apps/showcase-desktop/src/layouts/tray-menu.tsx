@@ -1,5 +1,6 @@
 import { AppWindow, Pause, Play, Power, RefreshCw, Settings, SquarePen } from "lucide-react";
 import { MenuCheck, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
+import type { Shortcut } from "@/components/ui/shortcut";
 import { TrayMenu } from "@/components/ui/tray-menu";
 
 export type SyncStatus = "synced" | "paused" | "offline";
@@ -21,6 +22,8 @@ export type AppTrayMenuProps = {
   onSettings: () => void;
   onQuit: () => void;
   onClose: () => void;
+  /** 打开主窗口、快速输入的全局快捷键，能在偏好设置里改，这里只写出来 */
+  keys: { main?: Shortcut; entry?: Shortcut };
 };
 
 /** 点托盘图标出来的菜单。大小跟着内容，放在屏幕哪里由外面定 */
@@ -35,14 +38,15 @@ export function AppTrayMenu({
   onSettings,
   onQuit,
   onClose,
+  keys,
 }: AppTrayMenuProps) {
   const paused = status === "paused";
   return (
     <TrayMenu {...STATES[status]} onClose={onClose}>
-      <MenuItem icon={AppWindow} shortcut="mod+shift+o" onSelect={onOpenMain}>
+      <MenuItem icon={AppWindow} shortcut={keys.main} onSelect={onOpenMain}>
         打开主窗口
       </MenuItem>
-      <MenuItem icon={SquarePen} shortcut="mod+shift+k" onSelect={onQuickEntry}>
+      <MenuItem icon={SquarePen} shortcut={keys.entry} onSelect={onQuickEntry}>
         快速输入
       </MenuItem>
       {status === "offline" ? (

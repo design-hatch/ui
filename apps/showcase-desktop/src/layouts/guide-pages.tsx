@@ -7,7 +7,7 @@ import { RadioGroup } from "@/components/ui/radio";
 import { SettingRow } from "@/components/ui/setting-row";
 import { StatusIcon } from "@/components/ui/status-icon";
 import { Switch } from "@/components/ui/switch";
-import { commandOf } from "./commands";
+import { useShortcutOf } from "./commands";
 import { floatingWindow } from "./floating-window";
 import type { GuidePage } from "./guide";
 
@@ -27,50 +27,52 @@ export const guidePages = ({
 }: GuideSettings & {
   /** 第一页插图里的照片 */
   photo: string;
-}): readonly GuidePage[] => {
-  const { shortcut } = commandOf("palette");
-  return [
-    {
-      title: "把文件拖进来就能保存",
-      description: "文档、图片和表格都放在一个地方，换一台电脑登录也能看到。",
-      art: (
-        <>
-          <FileItem
-            name="封面图.png"
-            detail="8.6 MB"
-            src={photo}
-            className="pointer-events-none w-38 bg-ui-bg-surface shadow-ui-md forced-colors:outline"
-          />
-          <div
-            className={cx(
-              // 文件那张卡片写了定位，这里也写，不然会被它的影子盖住
-              "relative flex min-h-10 items-center gap-2 rounded-ui-lg bg-ui-bg-raised py-2 pr-4 pl-3 text-ui-sm font-medium",
-              floatingWindow,
-            )}
-          >
-            <StatusIcon tone="success" />
-            已保存
-          </div>
-        </>
-      ),
-    },
-    {
-      title: "想找什么，写几个字",
-      description: (
-        <>
-          在哪里都能按 {shortcut && <Kbd shortcut={shortcut} className="align-middle" />}{" "}
-          打开命令面板，找文档、换设置都不用离开键盘。
-        </>
-      ),
-      art: <PaletteArt />,
-    },
-    {
-      title: "选一个喜欢的外观",
-      description: "以后可以在偏好设置里修改。",
-      children: <Preferences {...settings} />,
-    },
-  ];
-};
+}): readonly GuidePage[] => [
+  {
+    title: "把文件拖进来就能保存",
+    description: "文档、图片和表格都放在一个地方，换一台电脑登录也能看到。",
+    art: (
+      <>
+        <FileItem
+          name="封面图.png"
+          detail="8.6 MB"
+          src={photo}
+          className="pointer-events-none w-38 bg-ui-bg-surface shadow-ui-md forced-colors:outline"
+        />
+        <div
+          className={cx(
+            // 文件那张卡片写了定位，这里也写，不然会被它的影子盖住
+            "relative flex min-h-10 items-center gap-2 rounded-ui-lg bg-ui-bg-raised py-2 pr-4 pl-3 text-ui-sm font-medium",
+            floatingWindow,
+          )}
+        >
+          <StatusIcon tone="success" />
+          已保存
+        </div>
+      </>
+    ),
+  },
+  {
+    title: "想找什么，写几个字",
+    description: (
+      <>
+        在哪里都能按 <PaletteKeys /> 打开命令面板，找文档、换设置都不用离开键盘。
+      </>
+    ),
+    art: <PaletteArt />,
+  },
+  {
+    title: "选一个喜欢的外观",
+    description: "以后可以在偏好设置里修改。",
+    children: <Preferences {...settings} />,
+  },
+];
+
+/** 打开命令面板的快捷键，改过的写改过的 */
+function PaletteKeys() {
+  const shortcut = useShortcutOf()("palette");
+  return shortcut && <Kbd shortcut={shortcut} className="align-middle" />;
+}
 
 const FOUND = [
   { icon: FileText, name: "项目计划" },

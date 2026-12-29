@@ -1,6 +1,6 @@
 import type { Transaction } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
-import { type Editor, EditorContent, useEditor, useEditorState } from "@tiptap/react";
+import { type Editor, EditorContent, posToDOMRect, useEditor, useEditorState } from "@tiptap/react";
 import {
   type ReactNode,
   type Ref,
@@ -13,18 +13,19 @@ import {
   useState,
 } from "react";
 import { ContextMenu } from "@/components/ui/context-menu";
-import { cx } from "@/components/ui/lib";
+import { cx, isComposing } from "@/components/ui/lib";
 import { ScrollArea } from "@/components/ui/scroll-bar";
 import { toast } from "@/components/ui/toast";
 import type { ToolAnchor } from "@/components/ui/toolbar";
-import { CommandItems, useCommands } from "./commands";
+import { CommandItems, useCommands, usePaletteEntries } from "./commands";
 import { findingOf, setQuery } from "./document-find";
 import { documentFormats, documentLook } from "./document-format";
 import { syncTo } from "./document-sync";
 import type { DocumentContent } from "./document-text";
-import { DocumentToolbar } from "./document-toolbar";
+import { documentEntries, DocumentToolbar } from "./document-toolbar";
 import { FindBar, type FindText } from "./find-bar";
 import { LinkPopover } from "./link-popover";
+import { GAP } from "./pane-widths";
 import { bodyActions, useInBody } from "./use-in-body";
 
 /** 停止输入多久以后工具条变淡，单位毫秒 */
@@ -164,7 +165,11 @@ function Paper({
     placed.current = selectionOf(editor);
     // 标出来的要等编辑器画完
     const mark = editor.view.dom.querySelector("[data-match=current]");
-    if (mark && viewport.current) reveal(viewport.current, mark);
+    if (!mark || !viewport.current) return;
+    // 查找栏浮在纸面上，停着的那一处不能藏在它后面。栏窄时它会折成几行，所以现量
+    const bar = search.current?.closest("[role=search]");
+    const under = bar && bar.getBoundingClientRect().bottom + GAP;
+    reveal(viewport.current, mark, under ?? viewport.current.getBoundingClientRect().top + ABOVE);
   };
   const find = () => {
     const { from, to } = editor.state.selection;
@@ -197,15 +202,39 @@ function Paper({
       undo: now.can().undo(),
       redo: now.can().redo(),
       selected: !now.state.selection.empty,
+      inTable: now.isActive("table"),
     }),
   });
   useCommands(active ? { find } : {});
   useCommands(active && inBody ? bodyActions(editor, can) : {}, true);
+  // 命令面板打开时光标已经不在正文里了，所以看的是这一份在不在用
+  usePaletteEntries(
+    active
+      ? documentEntries(editor, {
+          inTable: can.inTable,
+          // 没有按钮可以贴，贴着光标
+          onLink: () => setLinkAt(caretIn(editor)),
+          onImage: () => picker.current?.click(),
+        })
+      : [],
+  );
 
   return (
     <div
       hidden={!shown}
       onPointerMove={idle.wake}
+      onKeyDown={(event) => {
+        if (!finding || event.key !== "Escape" || isComposing(event)) return;
+        const at = event.target as Node;
+        // 光标已经点回正文里了，按一次 Esc 也关查找栏。编辑器总把 Esc 拦下来，正文里的不看有没有人用过。
+        // 从这里打开的菜单也会传到这里，那是要关菜单
+        const mine = editor.view.dom.contains(at)
+          ? true
+          : event.currentTarget.contains(at) && !event.defaultPrevented;
+        if (!mine) return;
+        event.preventDefault();
+        closeFind();
+      }}
       onFocus={inside.onFocus}
       onBlur={inside.onBlur}
       className="absolute inset-0 flex flex-col"
@@ -235,7 +264,12 @@ function Paper({
                 if (event.clientY > bottom) writeAtEnd(editor);
                 else editor.commands.focus(undefined, { scrollIntoView: false });
               }}
-              className={cx("cursor-text pt-12 pb-24 select-text", compact ? "px-8" : "px-6")}
+              className={cx(
+                "cursor-text pb-24 select-text",
+                // 分屏时查找栏占了大半宽，标题要能滚到它下面
+                compact && finding ? "pt-28" : "pt-12",
+                compact ? "px-8" : "px-6",
+              )}
             >
               <EditorContent
                 editor={editor}
@@ -296,6 +330,12 @@ function writeAtEnd(editor: Editor) {
 
 const selectionOf = ({ state: { selection } }: Editor) => `${selection.from} ${selection.to}`;
 
+/** 光标、选中的字在哪里，给贴着它的浮层用 */
+const caretIn = ({ view, state }: Editor): ToolAnchor => ({
+  getBoundingClientRect: () => posToDOMRect(view, state.selection.from, state.selection.to),
+  contextElement: view.dom,
+});
+
 /** 焦点在不在这一块里。从里面打开的菜单、选项和浮层也算 */
 function useInside() {
   const [here, setHere] = useState(false);
@@ -334,11 +374,11 @@ function useIdle(editor: Editor) {
   return { faded, wake: () => setFaded(false) };
 }
 
-/** 离得远就滚到中间，本来看得见就不动 */
-function reveal(box: HTMLElement, target: Element) {
+/** 离得远就滚到中间，本来看得见就不动。from 是从哪里往下才算看得见 */
+function reveal(box: HTMLElement, target: Element, from: number) {
   const frame = box.getBoundingClientRect();
   const { top, bottom, height } = target.getBoundingClientRect();
-  if (top >= frame.top + ABOVE && bottom <= frame.bottom - BELOW) return;
+  if (top >= from && bottom <= frame.bottom - BELOW) return;
   box.scrollTop += top - frame.top - (frame.height - height) / 2;
 }
 

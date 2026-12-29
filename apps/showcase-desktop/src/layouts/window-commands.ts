@@ -1,5 +1,5 @@
 import { type KeyCommand, useShortcuts } from "@/components/ui/use-shortcut";
-import { COMMAND_IDS, commandOf, useCommandList } from "./commands";
+import { COMMAND_IDS, commandOf, useCommandList, useShortcutOf } from "./commands";
 import { useEditCommands } from "./edit-commands";
 
 /**
@@ -8,8 +8,10 @@ import { useEditCommands } from "./edit-commands";
  */
 export function WindowCommands() {
   const { states, run } = useCommandList();
+  const shortcutOf = useShortcutOf();
   const keys = COMMAND_IDS.flatMap((id): KeyCommand[] => {
-    const { shortcut, keys: owner } = commandOf(id);
+    const { keys: owner } = commandOf(id);
+    const shortcut = shortcutOf(id);
     const off = !states[id] || !!states[id]?.disabled;
     if (!shortcut || owner === "system" || (owner && off)) return [];
     return [{ shortcut, run: () => run(id), blocked: off, idle: owner === "list" }];

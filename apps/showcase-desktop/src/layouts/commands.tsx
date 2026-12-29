@@ -1,7 +1,9 @@
 import {
   AppWindow,
   Copy,
+  Download,
   FilePlus,
+  FolderInput,
   FolderOpen,
   FolderPlus,
   Info,
@@ -25,6 +27,7 @@ import { MenuCheck, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu"
 import type { IconComponent } from "@/components/ui/lib";
 import { type Platform, usePlatform } from "@/components/ui/platform";
 import type { Shortcut } from "@/components/ui/shortcut";
+import { createStore } from "./store";
 
 type About = {
   /** 两个系统叫法不同的写成对象 */
@@ -58,7 +61,7 @@ const COMMANDS = {
   "open-window": { label: "在新窗口打开", icon: AppWindow, shortcut: "mod+alt+o" },
   save: { label: "保存", shortcut: "mod+s", access: "S" },
   "save-as": { label: "另存为…", shortcut: "mod+shift+s", access: "A" },
-  export: { label: "导出", access: "E" },
+  export: { label: "导出", icon: Download, access: "E" },
   close: { label: "关闭窗口", shortcut: "mod+w", keys: "shared", access: "C" },
   undo: { label: "撤销", shortcut: "mod+z", keys: "shared", access: "U" },
   redo: {
@@ -79,6 +82,7 @@ const COMMANDS = {
     keys: "list",
   },
   duplicate: { label: "创建副本", icon: Copy, shortcut: "mod+d" },
+  move: { label: "移动到…", icon: FolderInput },
   info: { label: "显示简介", icon: Info, shortcut: "mod+i" },
   delete: {
     label: "删除",
@@ -126,8 +130,40 @@ const COMMANDS = {
 export type CommandId = keyof typeof COMMANDS;
 export const COMMAND_IDS = Object.keys(COMMANDS) as readonly CommandId[];
 
-/** 名称、图标和快捷键。按钮的文字提示、命令面板用 */
+/** 名称、图标和本来的快捷键。现在是哪组键用 useShortcutOf 取，用户可能改过 */
 export const commandOf = (id: CommandId): About => COMMANDS[id];
+
+/**
+ * 不在命令表里、只在一处接的几组键。录快捷键时也要和它们比，不然会录成同一组。
+ * 单键不用写：全局的快捷键至少带一个 ⌘ 或 Ctrl
+ */
+export const OTHER_KEYS: readonly { label: string; shortcut: Shortcut }[] = [
+  { label: "后退", shortcut: { mac: "mod+[", windows: "alt+left" } },
+  { label: "前进", shortcut: { mac: "mod+]", windows: "alt+right" } },
+  { label: "下一个标签", shortcut: "ctrl+tab" },
+  { label: "上一个标签", shortcut: "ctrl+shift+tab" },
+  { label: "下划线", shortcut: "mod+u" },
+  { label: "删除线", shortcut: "mod+shift+x" },
+  { label: "有序列表", shortcut: "mod+shift+7" },
+  { label: "无序列表", shortcut: "mod+shift+8" },
+  { label: "待办列表", shortcut: "mod+shift+9" },
+  { label: "回到 100%", shortcut: "mod+0" },
+  ...Array.from({ length: 9 }, (_, index) => ({
+    label: `切换到第 ${index + 1} 个会话`,
+    shortcut: `mod+${index + 1}`,
+  })),
+];
+
+type Keys = Readonly<Partial<Record<CommandId, Shortcut | undefined>>>;
+const changedKeys = createStore<Keys>({});
+/** 用户在偏好设置里改了几条，undefined 是不要快捷键。马上管用；存到哪里、几个窗口怎么同步由项目定 */
+export const changeShortcuts = (keys: Keys) => changedKeys.set({ ...changedKeys.get(), ...keys });
+/** 一条命令现在是哪组键。按键、菜单、命令面板和文字提示都从这里取，改了一起变 */
+export function useShortcutOf(): (id: CommandId) => Shortcut | undefined {
+  const keys = useSyncExternalStore(changedKeys.subscribe, changedKeys.get, changedKeys.get);
+  return (id) => (id in keys ? keys[id] : commandOf(id).shortcut);
+}
+
 export const commandLabel = (id: CommandId, platform: Platform): string => {
   const { label }: About = COMMANDS[id];
   return typeof label === "string" ? label : label[platform];
@@ -173,6 +209,23 @@ const sameStates = (a: CommandStates, b: CommandStates) => {
   );
 };
 
+/**
+ * 只列进命令面板的一条，例如粗体、分屏：应用菜单里没有，按键由做它的那一处接，这里只写出来。
+ * 和按钮、菜单用同一份数据
+ */
+export type PaletteEntry = {
+  /** 一个窗口里不重复 */
+  key: string;
+  /** 单独看也要看得懂，例如“插入图片”，不只写“图片” */
+  label: string;
+  icon?: IconComponent;
+  shortcut?: Shortcut;
+  /** 用拼音也搜得到：全拼和每个字的第一个字母 */
+  keywords?: string;
+  disabled?: boolean;
+  onSelect: () => void;
+};
+
 /** 哪一处登记的。at 大的先认，窗口自己的是 0 */
 type Source = { at: number; actions: RefObject<Actions> };
 
@@ -193,7 +246,21 @@ function createCommands(base: RefObject<Actions>) {
     states = next;
     for (const listener of listeners) listener();
   };
+  const lists: RefObject<readonly PaletteEntry[]>[] = [];
+  const listed = createStore<readonly PaletteEntry[]>([]);
+  const relist = () => listed.set(lists.flatMap(({ current }) => current));
   return {
+    /** 只进命令面板的那些 */
+    listed,
+    relist,
+    addList(list: RefObject<readonly PaletteEntry[]>) {
+      lists.push(list);
+      relist();
+      return () => {
+        lists.splice(lists.indexOf(list), 1);
+        relist();
+      };
+    },
     refresh,
     add(source: Source) {
       sources.push(source);
@@ -250,7 +317,28 @@ export function useCommands(actions: Actions, first = false) {
   useLayoutEffect(() => commands?.add({ at, actions: latest }), [commands, at]);
 }
 
+/** 登记只进命令面板的几条，离开时自动撤掉。现在做不了的传空的 [] */
+export function usePaletteEntries(entries: readonly PaletteEntry[]) {
+  const commands = useContext(CommandsContext);
+  const latest = useRef(entries);
+  useLayoutEffect(() => {
+    latest.current = entries;
+    commands?.relist();
+  });
+  useLayoutEffect(() => commands?.addList(latest), [commands]);
+}
+
 const never = () => () => {};
+const NOTHING: readonly PaletteEntry[] = [];
+const nothing = () => NOTHING;
+
+/** 命令面板用。关着时不用跟着变 */
+export function usePaletteList(open: boolean): readonly PaletteEntry[] {
+  const listed = useContext(CommandsContext)?.listed;
+  const read = (open && listed?.get) || nothing;
+  return useSyncExternalStore((open && listed?.subscribe) || never, read, read);
+}
+
 const NONE: CommandStates = {};
 const noStates = () => NONE;
 
@@ -291,13 +379,15 @@ export function CommandItems({
 }) {
   const platform = usePlatform();
   const { states, run } = useCommandList();
+  const shortcutOf = useShortcutOf();
   return groups.map((items, index) => (
     // 组的先后不会变
     <Fragment key={index}>
       {index > 0 && <MenuDivider />}
       {items.map((id) => {
         if (typeof id !== "string") return id;
-        const { icon, shortcut, danger }: About = COMMANDS[id];
+        const { icon, danger }: About = COMMANDS[id];
+        const shortcut = shortcutOf(id);
         const own = actions?.[id];
         const state = actions ? own && full(own) : states[id];
         const select = () => (own ? full(own).run() : run(id));

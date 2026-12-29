@@ -182,7 +182,7 @@ export function PreferencesPage({
           <EmptyState
             type="no-result"
             announce
-            title="没有找到设置"
+            title={`没有找到“${word}”`}
             description="换个词试试，例如“通知”“语言”。"
           />
         </div>

@@ -25,11 +25,12 @@ import { IconButton } from "@/components/ui/icon-button";
 import { List, ListItem } from "@/components/ui/list-item";
 import { ScrollArea } from "@/components/ui/scroll-bar";
 import { toast } from "@/components/ui/toast";
-import { useCommands } from "./commands";
+import { useCommands, usePaletteEntries } from "./commands";
 import { ContentColumn } from "./content-column";
 import { fileSize } from "./file-size";
 import { DetailToolbar, ListAndDetail, useOneAtATime } from "./list-and-detail";
 import type { Mail, MailFile, MailFilter } from "./mails";
+import { NoResult } from "./no-result";
 import type { Store } from "./store";
 import { useHere } from "./use-here";
 import { type MailRequests, useMails } from "./use-mails";
@@ -114,6 +115,48 @@ export function MailPage({
     if (!again) void state.archive(target);
   };
 
+  usePaletteEntries([
+    {
+      key: "write",
+      label: "写邮件",
+      icon: SquarePen,
+      keywords: "xieyoujian xyj",
+      onSelect: onWrite,
+    },
+    ...(mail
+      ? [
+          {
+            key: "reply",
+            label: "回复",
+            icon: Reply,
+            keywords: "huifu hf",
+            onSelect: () => onReply(mail),
+          },
+          {
+            key: "forward",
+            label: "转发",
+            icon: Forward,
+            keywords: "zhuanfa zf",
+            onSelect: () => onForward(mail),
+          },
+          {
+            key: "archive",
+            label: "归档",
+            icon: Archive,
+            keywords: "guidang gd",
+            onSelect: () => archive(mail),
+          },
+          {
+            key: "unread",
+            label: mail.unread ? "标为已读" : "标为未读",
+            icon: mail.unread ? MailOpen : MailIcon,
+            keywords: mail.unread ? "biaoweiyidu bwyd" : "biaoweiweidu bwwd",
+            onSelect: () => void state.setUnread(mail, !mail.unread),
+          },
+        ]
+      : []),
+  ]);
+
   /** 工具栏的“更多”和右键菜单里都有的 */
   const more = (target: Mail) => (
     <>
@@ -181,23 +224,12 @@ export function MailPage({
           hidden={(key) => mails.some(({ id }) => id === key)}
           empty={
             query.trim() || filter !== "all" ? (
-              <EmptyState
-                type="no-result"
-                size="sm"
-                announce
-                title="没有找到邮件"
-                description={
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setFilter("all");
-                      onClearQuery?.();
-                    }}
-                  >
-                    清空条件
-                  </Button>
-                }
+              <NoResult
+                small
+                query={query.trim()}
+                filtering={filter !== "all"}
+                onClearFilter={() => setFilter("all")}
+                onClearQuery={onClearQuery}
               />
             ) : (
               <EmptyState type="done" size="sm" description="新来的邮件会显示在这里。" />

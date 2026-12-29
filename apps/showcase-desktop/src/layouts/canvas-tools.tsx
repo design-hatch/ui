@@ -14,15 +14,22 @@ import { IconButton } from "@/components/ui/icon-button";
 import { cx, focusOuter, layer, layerHover } from "@/components/ui/lib";
 import { EditorToolbar, type ToolbarTool } from "@/components/ui/toolbar";
 import { useShortcuts } from "@/components/ui/use-shortcut";
+import { usePaletteEntries } from "./commands";
 import type { Canvas, Tool } from "./use-canvas";
 
-const TOOLS: readonly (Pick<ToolbarTool, "icon" | "label"> & { key: Tool; shortcut: string })[] = [
-  { key: "select", icon: MousePointer2, label: "选择", shortcut: "v" },
-  { key: "hand", icon: Hand, label: "移动画布", shortcut: "h" },
-  { key: "frame", icon: Frame, label: "画框", shortcut: "f" },
-  { key: "rect", icon: Square, label: "矩形", shortcut: "r" },
-  { key: "ellipse", icon: Circle, label: "圆形", shortcut: "o" },
-  { key: "text", icon: Type, label: "文字", shortcut: "t" },
+type CanvasTool = Pick<ToolbarTool, "icon" | "label"> & {
+  key: Tool;
+  shortcut: string;
+  /** 在命令面板里用拼音搜 */
+  spelled: string;
+};
+const TOOLS: readonly CanvasTool[] = [
+  { key: "select", icon: MousePointer2, label: "选择", shortcut: "v", spelled: "xuanze xz" },
+  { key: "hand", icon: Hand, label: "移动画布", shortcut: "h", spelled: "yidonghuabu ydhb" },
+  { key: "frame", icon: Frame, label: "画框", shortcut: "f", spelled: "huakuang hk" },
+  { key: "rect", icon: Square, label: "矩形", shortcut: "r", spelled: "juxing jx" },
+  { key: "ellipse", icon: Circle, label: "圆形", shortcut: "o", spelled: "yuanxing yx" },
+  { key: "text", icon: Type, label: "文字", shortcut: "t", spelled: "wenzi wz" },
 ];
 
 /** 画布下面悬浮的工具条：左边换工具，右边缩放 */
@@ -42,9 +49,28 @@ export function CanvasTools({
     ...TOOLS.map(({ key, shortcut }) => ({ shortcut, run: () => setTool(key) })),
     { shortcut: "mod+0", run: () => canvas.zoomTo(1) },
   ]);
-  const own = TOOLS.map(({ key, ...rest }): ToolbarTool => ({
-    ...rest,
+  usePaletteEntries([
+    ...TOOLS.map(({ key, icon, label, shortcut, spelled }) => ({
+      key: `tool-${key}`,
+      label: key === "hand" ? label : `${label}工具`,
+      icon,
+      shortcut,
+      keywords: spelled,
+      onSelect: () => setTool(key),
+    })),
+    {
+      key: "zoom-100",
+      label: "回到 100%",
+      shortcut: "mod+0",
+      keywords: "huidao hd",
+      onSelect: () => canvas.zoomTo(1),
+    },
+  ]);
+  const own = TOOLS.map(({ key, icon, label, shortcut }): ToolbarTool => ({
     key,
+    icon,
+    label,
+    shortcut,
     selected: tool === key,
     onSelect: () => setTool(key),
   }));

@@ -6,7 +6,7 @@ export default {
   偏好设置_快捷键: () => (
     <PreferencesWindow
       category="hotkeys"
-      // 新建文件夹和快速输入冲突，正在录“显示或隐藏窗口”
+      // 新建文件夹和快速输入冲突，正在录“显示或隐藏主窗口”
       values={{ "new-folder": "mod+shift+k" }}
       recordFirst="toggle-window"
     />

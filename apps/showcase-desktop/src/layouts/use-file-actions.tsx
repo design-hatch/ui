@@ -37,6 +37,8 @@ export function useFileActions(
     if (item.src === undefined) return onOpenFile(item);
     files.show(item.id);
   };
+  /** 在原处看一眼，不离开这一页。文件夹和不是图片的也能看 */
+  const preview = (item: FileItem) => files.blocked([item]) || files.show(item.id, true);
 
   const remove = (list: readonly FileItem[]) => {
     if (list.length === 0) return;
@@ -85,6 +87,7 @@ export function useFileActions(
         disabled: list.length > 1,
       },
       duplicate: () => files.duplicate(list),
+      export: onMore,
       info: onInfo ?? onMore,
       delete: () => remove(list),
     };
@@ -121,6 +124,7 @@ export function useFileActions(
               {starred ? "取消收藏" : "收藏"}
             </MenuItem>,
             <ShareSub key="share" onShare={onMore} />,
+            "export",
             "info",
           ],
           ["delete"],
@@ -129,5 +133,5 @@ export function useFileActions(
     );
   };
 
-  return { open, remove, star, actionsOf, menu };
+  return { open, preview, remove, star, actionsOf, menu };
 }
