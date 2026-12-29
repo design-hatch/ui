@@ -48,10 +48,16 @@ export function Banner({
 }: BannerProps) {
   const box = useRef<HTMLDivElement>(null);
   const back = useFocusReturn(box);
-  // 点完“重新连接”，按钮会跟着换掉：焦点留在横幅里
+  /** 上一次是用鼠标按的 */
+  const byMouse = useRef(false);
+  // 点完“重新连接”，按钮会跟着换掉：焦点留在横幅里。用键盘的停到下一个按钮上，
+  // 用鼠标的停在外框上：停在“关闭”上看不出来，再按空格就误关了
   const keep = useFocusKeep(
     box,
-    () => box.current?.querySelector<HTMLElement>("button:not(:disabled), a[href]") ?? box.current,
+    () =>
+      (!byMouse.current &&
+        box.current?.querySelector<HTMLElement>("button:not(:disabled), a[href]")) ||
+      box.current,
   );
   return (
     <div
@@ -62,6 +68,12 @@ export function Banner({
         keep.onFocus();
       }}
       onBlur={keep.onBlur}
+      onPointerDown={() => {
+        byMouse.current = true;
+      }}
+      onKeyDown={() => {
+        byMouse.current = false;
+      }}
       role={tone === "error" || tone === "warning" ? "alert" : "status"}
       className={cx(
         "flex items-center gap-2 rounded-ui-lg pl-4 forced-colors:border",
