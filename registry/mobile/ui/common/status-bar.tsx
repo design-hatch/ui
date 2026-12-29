@@ -9,7 +9,10 @@ export function useStatusBarStyle(onPicture = false) {
   return dark || onPicture ? "light" : "dark";
 }
 
-/** 图铺到屏幕最上边的页面，由路由放一个，图滚走以后把 onPicture 改成 false */
+/**
+ * 图铺到屏幕最上边的页面，由路由放一个，图滚走以后把 onPicture 改成 false。
+ * 这样的页面不要一进来就打开弹层：Android 的弹层在弹出那一刻抄走状态栏的字色，页面还没切完就抄到上一页的
+ */
 export function PictureStatusBar({ onPicture }: { onPicture: boolean }) {
   return <Stack.Screen options={{ statusBarStyle: useStatusBarStyle(onPicture) }} />;
 }
