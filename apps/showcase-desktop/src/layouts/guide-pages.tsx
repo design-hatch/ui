@@ -133,12 +133,12 @@ const LIGHT = {
   "--color-ui-bg-surface": "var(--ui-palette-neutral-0)",
 } as CSSProperties;
 
-/** 露出左上角的一个小窗口 */
+/** 露出左上角的一个小窗口。这几块颜色就是内容，高对比度下不换掉 */
 const Preview = ({ scheme }: { scheme?: "light" | "dark" }) => (
   <div
     style={scheme === "light" ? LIGHT : undefined}
     className={cx(
-      "h-22 pt-4 pl-4",
+      "h-22 pt-4 pl-4 forced-color-adjust-none",
       scheme ? "bg-ui-bg-page" : "bg-ui-bg-sunken",
       scheme === "dark" && "dark",
     )}
