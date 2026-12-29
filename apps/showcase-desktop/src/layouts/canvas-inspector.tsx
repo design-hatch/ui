@@ -13,6 +13,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TextField } from "@/components/ui/text-field";
 import { type Align, KIND_NAMES, type Layer, shared, type TextLayer } from "./canvas-model";
 import type { Canvas } from "./use-canvas";
+import { useOnLeave } from "./use-on-leave";
 
 const ALIGNS = [
   { value: "start", label: "左对齐", icon: TextAlignStart },
@@ -81,6 +82,14 @@ function Properties({
   /** tag 一样的连着改几次算一步，写完再算下一步 */
   const patch = (next: Partial<Layer>, tag?: string) =>
     change(selected, (layer) => ({ ...layer, ...next }) as Layer, tag);
+  /** 名称删光了就离开：写回它是什么，列表里不能有空的 */
+  const fillName = () =>
+    change(
+      selected,
+      (layer) => (layer.name.trim() ? layer : { ...layer, name: KIND_NAMES[layer.kind] }),
+      "name",
+    );
+  useOnLeave(fillName);
   const filled = layers.every(isFilled) ? layers.filter(isFilled) : [];
   const texts = layers.every(isText) ? layers.filter(isText) : [];
   const several = layers.length > 1;
@@ -98,12 +107,7 @@ function Properties({
             value={name ?? ""}
             onChange={(event) => patch({ name: event.target.value }, "name")}
             onBlur={() => {
-              // 删光了就离开：写回它是什么，列表里不能有空的
-              change(
-                selected,
-                (layer) => (layer.name.trim() ? layer : { ...layer, name: KIND_NAMES[layer.kind] }),
-                "name",
-              );
+              fillName();
               settle();
             }}
           />
@@ -146,6 +150,7 @@ function Properties({
               onValueCommitted={settle}
               opacity={opacity ?? undefined}
               onOpacityChange={(next) => patch({ opacity: next }, "opacity")}
+              onOpacityCommitted={settle}
             />
           </PropertyRow>
         )}

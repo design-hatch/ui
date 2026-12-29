@@ -33,6 +33,7 @@ function CanvasWindow() {
   ];
   return (
     <InWindow
+      history={false}
       groups={groups}
       inspector={<CanvasInspector canvas={canvas} swatches={SWATCHES} />}
       toastBottom={ABOVE_TOOLS}

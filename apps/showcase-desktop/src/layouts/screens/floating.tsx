@@ -3,6 +3,7 @@ import {
   type PointerEvent,
   type ReactNode,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -54,7 +55,9 @@ export function Floating({
     clearTimeout(wait.current);
     wait.current = setTimeout(() => {
       // 鼠标点过的按钮也有焦点，那不算正在用；写字的框和键盘停着的才算
-      if (!box.current?.querySelector(":focus-visible")) setResting(true);
+      if (box.current?.querySelector(":focus-visible")) return;
+      // 点着点着焦点没了，光标可能还停在上面
+      if (!box.current?.matches(":hover")) setResting(true);
     }, REST);
   };
 
@@ -68,8 +71,23 @@ export function Floating({
       right: desktop.clientWidth,
       bottom: desktop.clientHeight - bottom,
     };
-    setPlace(put(next, { width, height }, area));
+    const { x, y } = put(next, { width, height }, area);
+    // 没动就不记，还照画板的位置
+    setPlace((last) => (x === (last ?? place).x && y === (last ?? place).y ? last : { x, y }));
   };
+  // 便签越写越高，伸出屏幕以前往上让
+  const grow = useRef(() => {});
+  useLayoutEffect(() => {
+    grow.current = () => {
+      if (!dragging) fit(keepIn, now);
+    };
+  });
+  useEffect(() => {
+    if (!box.current) return;
+    const observer = new ResizeObserver(() => grow.current());
+    observer.observe(box.current);
+    return () => observer.disconnect();
+  }, []);
   const drag = usePointerDrag<Place>({
     onMove: (start, at, from) => {
       setDragging(true);

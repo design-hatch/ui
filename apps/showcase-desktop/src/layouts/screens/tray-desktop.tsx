@@ -86,6 +86,8 @@ export function Dismissable({
     const press = ({ target }: PointerEvent) => {
       // 从这里展开的菜单画在外面，这一下是给它的
       if (document.querySelector("[data-floating][data-open]")) return;
+      // 点轻提示也不算点别处
+      if ((target as Element).closest('[aria-label="提示"]')) return;
       if (!element?.contains(target as Node)) latest.current();
     };
     addEventListener("pointerdown", press, { capture: true });

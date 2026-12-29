@@ -100,15 +100,18 @@ export function addLayers(layers: Layers, added: Layers, frame?: string): Layers
   );
 }
 
-/** 在各自的画框里挪到最前面或最后面，几个一起挪时先后不变 */
+/** 在各自的画框里挪到最前面或最后面，几个一起挪时先后不变。本来就在那里的，还是原来的那一份 */
 export function arrange(layers: Layers, ids: ReadonlySet<string>, to: "front" | "back"): Layers {
   const moved = layers.filter(({ id }) => ids.has(id));
   const rest = layers
     .filter(({ id }) => !ids.has(id))
-    .map((layer) =>
-      layer.kind === "frame" ? { ...layer, children: arrange(layer.children, ids, to) } : layer,
-    );
-  return to === "front" ? [...moved, ...rest] : [...rest, ...moved];
+    .map((layer) => {
+      if (layer.kind !== "frame") return layer;
+      const children = arrange(layer.children, ids, to);
+      return children === layer.children ? layer : { ...layer, children };
+    });
+  const next = to === "front" ? [...moved, ...rest] : [...rest, ...moved];
+  return next.every((layer, index) => layer === layers[index]) ? layers : next;
 }
 
 let made = 0;
@@ -192,13 +195,13 @@ export const frameAt = (layers: Layers, at: Point): Placed | undefined =>
       layer.kind === "frame" && !parent && !layer.hidden && !layer.locked && holds(box, at),
   );
 
-/** 框住了哪几层。画框要整个框住才算，算了它就不再算里面的 */
+/** 框住了哪几层。画框要整个框住才算，算了它就不再算里面的；画框锁住了，里面的也不算 */
 export function layersIn(layers: Layers, area: Box, from: Point = { x: 0, y: 0 }): string[] {
   return layers.flatMap((layer) => {
-    if (layer.hidden) return [];
+    if (layer.hidden || layer.locked) return [];
     const box = { ...layer, x: from.x + layer.x, y: from.y + layer.y };
-    if (layer.kind !== "frame") return !layer.locked && touches(area, box) ? [layer.id] : [];
-    if (!layer.locked && contains(area, box)) return [layer.id];
+    if (layer.kind !== "frame") return touches(area, box) ? [layer.id] : [];
+    if (contains(area, box)) return [layer.id];
     return touches(area, box) ? layersIn(layer.children, area, box) : [];
   });
 }
