@@ -51,10 +51,13 @@ function rowOf(notices: NoticeRow["notices"]): NoticeRow {
 export function noticeSections(notices: readonly Notice[], now: string): NoticeSection[] {
   const sorted = [...notices].sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
   const section = (key: NoticeSection["key"], label: string, list: readonly Notice[]) => {
-    const rows = [...Map.groupBy(list, ({ about }) => about).values()].map((same) =>
-      rowOf(same as [Notice, ...Notice[]]),
-    );
-    return { key, label, rows };
+    const same = new Map<string, [Notice, ...Notice[]]>();
+    for (const notice of list) {
+      const before = same.get(notice.about);
+      if (before) before.push(notice);
+      else same.set(notice.about, [notice]);
+    }
+    return { key, label, rows: [...same.values()].map(rowOf) };
   };
   return [
     section(

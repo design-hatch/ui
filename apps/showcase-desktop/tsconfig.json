@@ -2,7 +2,8 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "jsx": "react-jsx",
-    "lib": ["esnext", "dom", "dom.iterable"],
+    // 新建的 Vite 项目默认是 ES2023，页面复制过去也要过得了类型检查
+    "lib": ["es2023", "dom", "dom.iterable"],
     "module": "preserve",
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,

@@ -85,7 +85,8 @@ export function DocumentEditor({ ref, ...props }: DocumentEditorProps) {
         // 从网页、表格里复制的也常带着一张图，那时要的是文字
         !clipboardData?.types.includes("text/html") &&
         insertImages(holder.current, clipboardData?.files),
-      handleDrop: (view: EditorView, event: DragEvent, _slice: unknown, moved: boolean) => {
+      // moved 新旧两版的类型不一样，这里只看是不是在正文里拖
+      handleDrop: (view: EditorView, event: DragEvent, _slice: unknown, moved: unknown) => {
         if (moved || !event.dataTransfer?.files.length) return false;
         // 不接住的话，浏览器会离开这一页去打开那个文件
         event.preventDefault();
