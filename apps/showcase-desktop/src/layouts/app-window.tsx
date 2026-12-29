@@ -33,8 +33,6 @@ import { WindowPartsContext, type WindowPart } from "./window-parts";
 export type AppSearch = {
   value: string;
   onValueChange: (value: string) => void;
-  /** 写清能搜什么 */
-  placeholder?: string;
 };
 
 export type AppWindowProps = Pick<
@@ -81,12 +79,17 @@ export type AppWindowProps = Pick<
   onSettings: () => void;
   /** 右边再加的一张卡，例如 PropertyPanel。窗口窄于 968 时自己收起 */
   inspector?: ReactNode;
+  /** 应用自己的横幅，例如新版本已准备好。由 ContentColumn 放在标题行和内容中间 */
+  notice?: ReactNode;
   /** 盖在整个窗口上面的，例如拖文件进来时 */
   children: ReactNode;
 };
 
 const isFlag = (value: unknown) => typeof value === "boolean";
 const asIs = (trigger: ReactElement): ReactNode => trigger;
+/** 通知面板开着时，铃铛是选中的样子。打开菜单的按钮只是按下的样子 */
+const openBell =
+  "data-popup-open:bg-ui-brand-muted data-popup-open:text-ui-brand-text data-popup-open:after:hidden";
 /** 侧边栏里能用 Tab 停上去的那一项，放的是文件树时就是树的那一行 */
 const TAB_STOP = '[data-item][tabindex="0"], [role=tree] [tabindex="0"]';
 
@@ -104,6 +107,7 @@ export function AppWindow({
   actions,
   onSettings,
   inspector,
+  notice,
   groups,
   title,
   split = false,
@@ -165,7 +169,7 @@ export function AppWindow({
         ref={input}
         on={on}
         shortcut="mod+f"
-        placeholder={search.placeholder ?? "搜索"}
+        placeholder="搜索"
         value={search.value}
         onValueChange={search.onValueChange}
         onFocus={({ relatedTarget }) => {
@@ -209,7 +213,8 @@ export function AppWindow({
         title={title}
         end={
           <>
-            {!mac && bell(<IconButton icon={Bell} label="通知" dim dot={unread} />)}
+            {!mac &&
+              bell(<IconButton icon={Bell} label="通知" dim dot={unread} className={openBell} />)}
             {toggle}
           </>
         }
@@ -221,7 +226,7 @@ export function AppWindow({
         search={field("page")}
         end={
           <>
-            {bell(<IconButton icon={Bell} label="通知" dim dot={unread} />)}
+            {bell(<IconButton icon={Bell} label="通知" dim dot={unread} className={openBell} />)}
             {hasSidebar && !sidebarShown && (
               <IconButton
                 icon={Settings}
@@ -260,6 +265,7 @@ export function AppWindow({
           sidebar={sidebar}
           statusBar={statusBar}
           inspector={inspector}
+          notice={notice}
           threeColumns={threeColumns}
           split={split}
           sidebarPane={(room) =>
@@ -283,7 +289,15 @@ export function AppWindow({
                 account={accountMenu(<SidebarAccount {...account} />)}
                 actions={
                   <>
-                    {mac && bell(<SidebarAction icon={Bell} label="通知" dot={unread} />)}
+                    {mac &&
+                      bell(
+                        <SidebarAction
+                          icon={Bell}
+                          label="通知"
+                          dot={unread}
+                          className={openBell}
+                        />,
+                      )}
                     <SidebarAction
                       icon={Settings}
                       label="偏好设置"
@@ -447,6 +461,7 @@ function Panes({
   sidebar,
   statusBar,
   inspector: panel,
+  notice,
   threeColumns,
   split,
   sidebarPane,
@@ -455,6 +470,7 @@ function Panes({
   sidebar: WindowPart;
   statusBar: WindowPart;
   inspector?: ReactNode;
+  notice?: ReactNode;
   threeColumns: boolean;
   split: boolean;
   sidebarPane: (room: SidebarRoom) => ReactNode;
@@ -471,7 +487,10 @@ function Panes({
       ? CONTENT + GAP + CONTENT
       : CONTENT + (inspecting ? GAP + INSPECTOR[0] : 0);
   useCommands(panel ? { inspector: { checked: inspector.shown, run: inspector.toggle } } : {});
-  const parts = useMemo(() => ({ sidebar, statusBar, inspector }), [sidebar, statusBar, inspector]);
+  const parts = useMemo(
+    () => ({ sidebar, statusBar, inspector, notice }),
+    [sidebar, statusBar, inspector, notice],
+  );
   return (
     <WindowPartsContext value={parts}>
       <WindowCommands />

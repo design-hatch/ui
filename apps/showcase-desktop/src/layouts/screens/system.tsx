@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "@/components/ui/toast";
 import { fakeRequest } from "../../samples/fake-request";
 import { NOW } from "../../samples/now";
@@ -6,7 +6,6 @@ import { PERMISSIONS } from "../../samples/windows-permissions";
 import { RECOVERED } from "../../samples/windows-recovered";
 import { BUILD, RELEASE, UPDATE_SIZE, VERSION } from "../../samples/windows-release";
 import { About } from "../about";
-import { createDownload, type Download, type DownloadTask } from "../download-task";
 import { MB } from "../file-size";
 import type { Screens } from "../names";
 import { type Permission, Permissions } from "../permissions";
@@ -15,6 +14,7 @@ import { UpdateAvailable, UpdateDownload } from "../update-window";
 import { useKept } from "../use-kept";
 import { InSmallWindow } from "./in-small-window";
 import { needsShell, notYet } from "./in-window";
+import { dropDownload, takeDownload, updateScreen, watchDownload } from "./update-download";
 import { useGo } from "./use-go";
 
 function UpdateScreen() {
@@ -36,31 +36,11 @@ function UpdateScreen() {
   );
 }
 
-/** 假装在下载，每秒 2.6 MB。断网时停下来，在开发者工具里切到离线就能看到 */
-const download: Download = ({ from, onProgress, signal }) =>
-  new Promise((resolve) => {
-    let loaded = from;
-    const timer = setInterval(() => {
-      if (!navigator.onLine) return finish("网络断开了");
-      loaded = Math.min(UPDATE_SIZE, loaded + 0.65 * MB);
-      onProgress(loaded);
-      if (loaded === UPDATE_SIZE) finish();
-    }, 250);
-    const finish = (reason?: string) => {
-      clearInterval(timer);
-      resolve(reason);
-    };
-    signal.addEventListener("abort", () => finish());
-  });
-
-/** 整个应用只有一个下载。换到别的屏也在下，取消以后才没有 */
-let current: DownloadTask | undefined;
-const takeDownload = (from: number) => (current ??= createDownload(download, { from }));
-
 function DownloadScreen() {
   const go = useGo();
   // 从目录打开的，照设计稿已经下了 46 MB
   const [task] = useState(() => takeDownload(46 * MB));
+  useEffect(watchDownload, []);
   return (
     <InSmallWindow>
       <UpdateDownload
@@ -68,7 +48,7 @@ function DownloadScreen() {
         total={UPDATE_SIZE}
         task={task}
         onCancel={() => {
-          current = undefined;
+          dropDownload();
           go("系统_有新版本");
         }}
         onBackground={() => go("主窗口_双栏")}
@@ -89,7 +69,7 @@ function AboutScreen() {
         onCheck={async () => {
           const offline = await fakeRequest();
           if (offline) throw new Error(offline);
-          go("系统_有新版本");
+          go(updateScreen());
           return true;
         }}
         links={[

@@ -2,11 +2,9 @@ import { useId, useState } from "react";
 import { ActionRow } from "@/components/ui/action-row";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { confirm } from "@/components/ui/dialog";
 import type { IconComponent } from "@/components/ui/lib";
 import { ScrollArea } from "@/components/ui/scroll-bar";
 import { toast } from "@/components/ui/toast";
-import { attempt } from "./attempt";
 import { fullTime } from "./recent-time";
 import { NOT_SENT, type Submit, useSubmit } from "./use-submit";
 import { WindowHeading } from "./window-heading";
@@ -19,10 +17,13 @@ export type RecoveredFile = {
   saved: string;
 };
 
-/** recovered 是要恢复的几份，别的丢掉；report 是要不要发错误报告 */
+/** recovered 是要恢复的几份，别的留 30 天；report 是要不要发错误报告 */
 export type RecoverChoice = { recovered: readonly string[]; report: boolean };
 
-/** 上次没有正常退出，打开时先问。默认全部恢复；不恢复的会丢掉，先确认 */
+/**
+ * 上次没有正常退出，打开时先问。默认全部恢复成新的副本；不恢复的还会留 30 天，所以不用再确认，
+ * 这段时间从哪里再打开由项目定，例如在“文件”菜单里加一项
+ */
 export function Recover({
   files,
   now,
@@ -38,7 +39,9 @@ export function Recover({
   const { status, submit } = useSubmit(async (choice: RecoverChoice) => {
     try {
       const reason = await onSubmit(choice);
+      const left = files.length - choice.recovered.length;
       if (reason) toast.error(`没有恢复成功：${reason}`);
+      else if (left) toast.text(`没恢复的 ${left} 份会保留 30 天`);
       return reason;
     } catch {
       toast.error("没有恢复成功，请检查网络后重试");
@@ -47,23 +50,6 @@ export function Recover({
   });
   const chosen = files.filter(({ id }) => !off.has(id)).map(({ id }) => id);
   const busy = status !== "idle";
-
-  /** 要丢掉几份时先问，没成功时原因写在确认框里 */
-  const drop = (count: number, recovered: readonly string[]) =>
-    void confirm({
-      danger: true,
-      title: recovered.length ? `另外 ${count} 份不恢复？` : `不恢复这 ${count} 份内容？`,
-      description: "没保存的改动会丢掉，不能找回。",
-      primary: {
-        label: recovered.length ? `只恢复 ${recovered.length} 份` : "不恢复",
-        onClick: () => attempt(() => onSubmit({ recovered, report })),
-      },
-    });
-  const recover = () => {
-    const dropped = files.length - chosen.length;
-    if (dropped) drop(dropped, chosen);
-    else void submit({ recovered: chosen, report });
-  };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5 p-6">
@@ -96,13 +82,21 @@ export function Recover({
         把错误报告发给我们，不包含文件内容
       </Checkbox>
       <div className="flex shrink-0 items-center gap-2">
-        <Button variant="ghost" disabled={busy} onClick={() => drop(files.length, [])}>
+        <Button
+          variant="ghost"
+          disabled={busy}
+          onClick={() => void submit({ recovered: [], report })}
+        >
           不恢复
         </Button>
         <ActionRow
           className="ml-auto"
           primary={
-            <Button disabled={chosen.length === 0} loading={busy} onClick={recover}>
+            <Button
+              disabled={chosen.length === 0}
+              loading={busy}
+              onClick={() => void submit({ recovered: chosen, report })}
+            >
               {chosen.length ? `恢复 ${chosen.length} 份` : "恢复"}
             </Button>
           }

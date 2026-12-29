@@ -105,7 +105,7 @@ export function ChatWindow({
       groups={GROUPS}
       current="chat"
       toastBottom={ABOVE_INPUT}
-      search={{ value: query, onValueChange: setQuery, placeholder: "搜索会话和消息" }}
+      search={{ value: query, onValueChange: setQuery }}
     >
       <ChatPage
         chat={chat}

@@ -32,12 +32,9 @@ export function Splash({
   }, [slow, slowAfter]);
 
   return (
-    <main
-      className={cx(
-        "absolute inset-0 flex flex-col items-center bg-ui-bg-surface p-8 forced-colors:outline",
-        noDrag,
-      )}
-    >
+    <main className={cx("absolute inset-0 flex flex-col items-center p-8", noDrag)}>
+      {/* 白底垫在窗口的描边下面，直接写在上一层会盖住它 */}
+      <div aria-hidden className="absolute inset-0 -z-1 bg-ui-bg-surface" />
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4">
         <BrandLogo size={72} />
         <h1 className="text-ui-2xl leading-ui-tight font-bold">{name}</h1>

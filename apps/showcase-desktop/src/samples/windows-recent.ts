@@ -1,4 +1,4 @@
-import { FileText, FileX, Image, Table } from "lucide-react";
+import { FileText, FileX, Image, Sheet } from "lucide-react";
 import type { RecentFile } from "../layouts/welcome";
 
 /** 最近打开的。最后一份已经不在原来的地方 */
@@ -20,7 +20,7 @@ export const RECENT: readonly RecentFile[] = [
   {
     id: "budget",
     name: "预算表",
-    icon: Table,
+    icon: Sheet,
     place: "文稿 / 工作 / 财务",
     opened: "2026-12-22 16:40",
   },

@@ -1,4 +1,4 @@
-import { FileText, Film, Image, Table } from "lucide-react";
+import { FileText, Film, Image, Sheet } from "lucide-react";
 import type { SyncedFile } from "../layouts/tray-panel";
 
 /** 最近同步的几个，第一个还在传 */
@@ -6,7 +6,7 @@ export const SYNCED_FILES: readonly SyncedFile[] = [
   { id: "video", name: "演示视频.mp4", icon: Film, detail: "19.2 / 32 MB" },
   { id: "notes", name: "会议记录.md", icon: FileText, detail: "刚刚" },
   { id: "cover", name: "封面图.png", icon: Image, detail: "14:20" },
-  { id: "budget", name: "预算表.csv", icon: Table, detail: "11:05" },
+  { id: "budget", name: "预算表.csv", icon: Sheet, detail: "11:05" },
 ];
 
 /** 19.2 / 32 MB */

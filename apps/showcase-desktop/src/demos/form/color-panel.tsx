@@ -3,7 +3,8 @@ import { ColorPanel } from "@/components/ui/color-panel";
 import { Row } from "../../row";
 import { LIGHT_SWATCHES, SWATCHES } from "../../samples/canvas-colors";
 
-const COLOR_PANEL_CARD = "rounded-ui-lg bg-ui-bg-raised shadow-ui-lg";
+const COLOR_PANEL_CARD =
+  "rounded-ui-lg bg-ui-bg-raised shadow-[var(--shadow-ui-lg),0_3px_10px_var(--ui-shadow-lg-color)] forced-colors:outline";
 
 export function ColorPanelDemo() {
   const [color, setColor] = useState<string | null>("#257DE0");

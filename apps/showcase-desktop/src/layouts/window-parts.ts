@@ -1,8 +1,14 @@
-import { createContext, useContext } from "react";
+import { createContext, type ReactNode, useContext } from "react";
 
 /** 窗口里能开关的一块 */
 export type WindowPart = { shown: boolean; toggle: () => void };
-export type WindowParts = { sidebar: WindowPart; inspector: WindowPart; statusBar: WindowPart };
+export type WindowParts = {
+  sidebar: WindowPart;
+  inspector: WindowPart;
+  statusBar: WindowPart;
+  /** 应用自己的横幅，放在标题行和内容中间，例如新版本已准备好。页面自己有横幅时先让它 */
+  notice?: ReactNode;
+};
 
 const always: WindowPart = { shown: true, toggle: () => {} };
 

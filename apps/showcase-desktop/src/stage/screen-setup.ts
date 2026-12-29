@@ -6,7 +6,7 @@ export type Size = { width: number; height: number };
 export type ScreenSetup = Size & {
   /** 能不能拖边改大小。登录、更新、偏好设置这类窗口大小是固定的 */
   resizable: boolean;
-  /** 画的是整个桌面，窗口放在上面。桌面自己没有描边和影子 */
+  /** 不是一个窗口：整个桌面，窗口放在上面；或者一张对照表。没有窗口的描边和影子 */
   desktop: boolean;
   /** 设计稿按哪个平台画。没写的跟着平台开关，开关没动过时是 macOS */
   platform?: Platform;
@@ -59,7 +59,7 @@ const SETUPS: Partial<Record<ScreenName, Partial<ScreenSetup>>> = {
     platformFixed: true,
   },
   // 两边并排，各自定平台。外面只能是 macOS：Windows 的样子会一直管到里面
-  系统差异_对照: { ...fixed(1104, 688), platform: "mac", platformFixed: true },
+  系统差异_对照: { ...fixed(1104, 688), desktop: true, platform: "mac", platformFixed: true },
   启动_启动画面: fixed(480, 300),
   启动_欢迎页: GUIDE,
   启动_首次引导_1: GUIDE,

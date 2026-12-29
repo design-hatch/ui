@@ -1,17 +1,20 @@
 import { useRouter } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { ConfirmHost } from "@/components/ui/dialog";
+import { usePlatform } from "@/components/ui/platform";
 import { Toaster } from "@/components/ui/toast";
 import { useFullScreen, useOuterMenu, useWindowActive } from "../../stage/frame";
 import type { AppPaletteProps } from "../app-palette";
 import { AppWindow, type AppWindowProps } from "../app-window";
 import type { Actions } from "../commands";
 import type { ScreenName } from "../names";
+import { UpdateReady } from "../update-window";
 import { useSystemMenu } from "../use-system-menu";
 import { AccountSwitcher, useAccount } from "./account-switcher";
 import { MAIN_GROUPS } from "./main-groups";
 import { needsShell, notYet } from "./not-here";
 import { NoticeBell, useUnread } from "./notice-bell";
+import { closeUpdateReady, updateScreen, useUpdateReady } from "./update-download";
 import { useBackForward } from "./use-back-forward";
 import { useFocusAcrossScreens } from "./use-focus-across-screens";
 import { useGo } from "./use-go";
@@ -45,11 +48,15 @@ const SHELL: Actions = {
   quit: needsShell,
 };
 
-export type InWindowProps = Partial<Omit<AppWindowProps, "children">> & {
+export type InWindowProps = Partial<
+  Omit<AppWindowProps, "children" | "maximized" | "fullScreen">
+> & {
   /** 轻提示离窗口底边多远。状态栏自己会让开，下面有悬浮工具条、消息输入栏时才写 */
   toastBottom?: number;
   /** 在侧边栏里点的就是现在这一屏时做什么，例如清空搜索词 */
   onStay?: () => void;
+  /** 不放在台子里、单独打开时，这一屏就是铺满的 */
+  fullScreen?: boolean;
   /** 命令面板里要换掉的：一开始就打开着、写着什么字，搜哪些文件 */
   palette?: Partial<AppPaletteProps>;
   children: ReactNode;
@@ -62,6 +69,7 @@ export function InWindow({
   actions,
   toastBottom,
   onStay,
+  fullScreen = false,
   palette,
   children,
   ...rest
@@ -70,9 +78,11 @@ export function InWindow({
   const router = useRouter();
   const nav = useBackForward();
   const active = useWindowActive();
-  const fullScreen = useFullScreen();
+  const filled = useFullScreen(fullScreen);
+  const mac = usePlatform() === "mac";
   const account = useAccount();
   const unread = useUnread();
+  const updated = useUpdateReady();
   const frame = useFocusAcrossScreens();
   return (
     <AppWindow
@@ -87,11 +97,17 @@ export function InWindow({
       }}
       nav={nav}
       active={active}
-      fullScreen={fullScreen}
+      // Windows 上铺满就是最大化，中间的窗口按钮换成“还原”
+      maximized={filled && !mac}
+      fullScreen={filled && mac}
       account={account}
       accountMenu={(trigger) => <AccountSwitcher trigger={trigger} />}
       unread={unread}
       bell={(trigger) => <NoticeBell trigger={trigger} />}
+      // 只放在主窗口：写东西、画画的窗口带标题，不去打断
+      notice={
+        updated && !rest.title && <UpdateReady onRestart={needsShell} onClose={closeUpdateReady} />
+      }
       onSettings={() => go("偏好设置_常规")}
       onClose={needsShell}
       onMinimize={needsShell}
@@ -101,7 +117,7 @@ export function InWindow({
         new: () => go("编辑器_文档"),
         "new-folder": notYet,
         help: notYet,
-        update: () => go("系统_有新版本"),
+        update: () => go(updateScreen()),
         about: () => go("系统_关于"),
         ...actions,
       }}

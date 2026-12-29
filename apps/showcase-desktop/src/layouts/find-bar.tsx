@@ -3,7 +3,7 @@ import { ChevronDown, ChevronUp, X } from "lucide-react";
 import { type RefObject, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
-import { isComposing } from "@/components/ui/lib";
+import { cx, isComposing } from "@/components/ui/lib";
 import { SearchField } from "@/components/ui/search-field";
 import { TextField } from "@/components/ui/text-field";
 import { toast } from "@/components/ui/toast";
@@ -15,6 +15,7 @@ import {
   setQuery,
   stepMatch,
 } from "./document-find";
+import { floatingWindow } from "./floating-window";
 
 export type FindText = { query: string; replacement: string };
 
@@ -76,7 +77,10 @@ export function FindBar({
         event.stopPropagation();
         onClose();
       }}
-      className="absolute top-3 right-3 z-1 flex w-95 max-w-[calc(100%-24px)] flex-col gap-2 rounded-ui-xl bg-ui-bg-raised p-2 shadow-ui-lg forced-colors:outline"
+      className={cx(
+        "absolute top-3 right-3 z-1 flex w-95 max-w-[calc(100%-24px)] flex-col gap-2 rounded-ui-xl bg-ui-bg-raised p-2",
+        floatingWindow,
+      )}
     >
       {/* 这一栏很窄时，按钮换到下一行 */}
       <div className="flex flex-wrap items-center gap-2">

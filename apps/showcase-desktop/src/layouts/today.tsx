@@ -9,6 +9,7 @@ import { ScrollArea } from "@/components/ui/scroll-bar";
 import { TextField } from "@/components/ui/text-field";
 import { onlyOnRow } from "./only-on-row";
 import { dateText, leftText, type Todo } from "./todos";
+import { useWindowParts } from "./window-parts";
 
 export type TodayProps = {
   todos: readonly Todo[];
@@ -32,6 +33,7 @@ export function Today({ todos, query = "", now, onAdd, onDoneChange, onRemove }:
   const [target, setTarget] = useState<string>();
   const field = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  const { notice } = useWindowParts();
   const word = query.trim().toLowerCase();
   const shown = word ? todos.filter((todo) => todo.text.toLowerCase().includes(word)) : todos;
   const chosen = todos.find(({ id }) => id === target);
@@ -75,6 +77,7 @@ export function Today({ todos, query = "", now, onAdd, onDoneChange, onRemove }:
               {dateText(now)}，{leftText(todos)}
             </p>
           </div>
+          {notice}
           <AddField
             ref={field}
             onAdd={(text) => {

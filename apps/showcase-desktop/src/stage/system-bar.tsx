@@ -139,7 +139,7 @@ function AppMenus({ frame, openMenu }: { frame: HTMLIFrameElement | null; openMe
             {/* 第一个是应用自己的名字，比别的粗 */}
             <Menu.Trigger
               id={`${prefix}-${label}`}
-              className={cx(CELL, order === 0 && "font-semibold")}
+              className={cx(CELL, order === 0 && "font-bold")}
             >
               {label}
             </Menu.Trigger>

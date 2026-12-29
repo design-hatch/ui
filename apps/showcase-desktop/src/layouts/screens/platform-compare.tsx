@@ -93,7 +93,8 @@ const SIDES = [
 
 /** 两个平台不一样的几处，一行一样，左右对着看。都只是样子，点不了 */
 export const PlatformCompare = () => (
-  <main className="h-full overflow-auto rounded-ui-xl border border-ui-border-default bg-ui-bg-surface px-8 py-4">
+  // 描边画在里面，内边距少写 1，内容才停在 32 和 16
+  <main className="h-full overflow-auto rounded-ui-lg border border-ui-border-default bg-ui-bg-surface px-7.75 py-3.75">
     <h1 className="sr-only">macOS 和 Windows 的差别</h1>
     <table className="w-full min-w-255 table-fixed text-left text-ui-sm text-ui-text-primary">
       <thead>

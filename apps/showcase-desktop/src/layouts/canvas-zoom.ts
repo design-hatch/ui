@@ -29,7 +29,7 @@ export const nextZoom = (zoom: number, to: "in" | "out"): number =>
 
 /** 下面的工具条和它上面的名称占的地方 */
 const TOOLS = 44;
-const AROUND = { x: 48, y: 112 };
+const AROUND = { x: 48, y: 104 };
 
 /** 放在正中，太大时缩小到放得下，不会放大 */
 export function fitView(box: Box, size: Size): View {

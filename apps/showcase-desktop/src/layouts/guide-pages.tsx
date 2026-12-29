@@ -1,4 +1,4 @@
-import { FileText, Image, Search, Table } from "lucide-react";
+import { FileText, Image, Search, Sheet } from "lucide-react";
 import type { CSSProperties } from "react";
 import { FileItem } from "@/components/ui/file-item";
 import { Kbd } from "@/components/ui/kbd";
@@ -8,6 +8,7 @@ import { SettingRow } from "@/components/ui/setting-row";
 import { StatusIcon } from "@/components/ui/status-icon";
 import { Switch } from "@/components/ui/switch";
 import { commandOf } from "./commands";
+import { floatingWindow } from "./floating-window";
 import type { GuidePage } from "./guide";
 
 export type Appearance = "system" | "light" | "dark";
@@ -40,7 +41,13 @@ export const guidePages = ({
             src={photo}
             className="pointer-events-none w-38 bg-ui-bg-surface shadow-ui-md forced-colors:outline"
           />
-          <div className="flex min-h-10 items-center gap-2 rounded-ui-lg bg-ui-bg-raised py-2 pr-4 pl-3 text-ui-sm font-medium shadow-ui-lg forced-colors:outline">
+          <div
+            className={cx(
+              // 文件那张卡片写了定位，这里也写，不然会被它的影子盖住
+              "relative flex min-h-10 items-center gap-2 rounded-ui-lg bg-ui-bg-raised py-2 pr-4 pl-3 text-ui-sm font-medium",
+              floatingWindow,
+            )}
+          >
             <StatusIcon tone="success" />
             已保存
           </div>
@@ -67,7 +74,7 @@ export const guidePages = ({
 
 const FOUND = [
   { icon: FileText, name: "项目计划" },
-  { icon: Table, name: "项目预算" },
+  { icon: Sheet, name: "项目预算" },
   { icon: Image, name: "项目封面图" },
 ];
 
@@ -131,6 +138,7 @@ function Preferences({
 const LIGHT = {
   "--color-ui-bg-page": "var(--ui-palette-neutral-100)",
   "--color-ui-bg-surface": "var(--ui-palette-neutral-0)",
+  "--color-ui-border-default": "var(--ui-palette-neutral-300)",
 } as CSSProperties;
 
 /** 露出左上角的一个小窗口。这几块颜色就是内容，高对比度下不换掉 */

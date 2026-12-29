@@ -22,11 +22,11 @@ export function ContentColumn({
   plain?: boolean;
   children: ReactNode;
 }) {
-  const { statusBar } = useWindowParts();
+  const { statusBar, notice } = useWindowParts();
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-3">
       {toolbar}
-      {banner}
+      {banner || notice}
       {plain ? (
         children
       ) : (

@@ -43,7 +43,7 @@ export function NotificationCenter({
       bare
       aria-label="通知"
       side="top"
-      sideOffset={12}
+      sideOffset={8}
       trigger={trigger}
       open={open}
       onOpenChange={setOpen}

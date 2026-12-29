@@ -65,12 +65,12 @@ export function watchFrame(name: FrameAttribute, listener: () => void) {
 
 const watchFullScreen = (listener: () => void) => watchFrame("data-full-screen", listener);
 
-/** 窗口现在是不是全屏。以后真的外壳里由外壳告诉页面，这里由台子告诉 */
-export const useFullScreen = () =>
+/** 窗口现在是不是铺满屏幕。以后真的外壳里由外壳告诉页面，这里由台子告诉；没有台子、单独打开时照 alone */
+export const useFullScreen = (alone = false) =>
   useSyncExternalStore(
     watchFullScreen,
-    () => frameAttribute("data-full-screen") !== null,
-    () => false,
+    () => (ownFrame() ? frameAttribute("data-full-screen") !== null : alone),
+    () => alone,
   );
 
 const watchMenu = (listener: () => void) => watchFrame("data-menu-open", listener);

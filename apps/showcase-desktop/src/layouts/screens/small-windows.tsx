@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { cx } from "@/components/ui/lib";
 import { usePlatform } from "@/components/ui/platform";
 import { toast } from "@/components/ui/toast";
 import {
@@ -72,7 +73,7 @@ function TrayPanelScreen() {
     <TrayDesktop attached open={open} onOpenChange={setOpen}>
       {open ? (
         <Dismissable
-          className={mac ? "top-10.25 right-4" : "top-21 right-4"}
+          className={mac ? "top-10.25 right-4" : "right-4 bottom-15"}
           onClose={() => setOpen(false)}
         >
           <TrayPanel
@@ -145,6 +146,7 @@ function FloatingScreen() {
 
 /** 存好就收起，点托盘图标再打开。没写完的下次还在 */
 function QuickEntryScreen() {
+  const mac = usePlatform() === "mac";
   const [open, setOpen] = useState(true);
   const [text, setText] = useKept("text", DRAFT);
   const [place, setPlace] = useKept("place", "inbox");
@@ -174,7 +176,8 @@ function QuickEntryScreen() {
     <TrayDesktop
       open={open}
       onOpenChange={setOpen}
-      behind={<OtherApp className="absolute top-18 left-22 h-100 w-160" />}
+      // Windows 上画板那个高度正好顶到任务栏
+      behind={<OtherApp className={cx("absolute top-18 left-22 w-160", mac ? "h-100" : "h-95")} />}
     >
       {open ? (
         <Dismissable className="top-44 left-32" onClose={() => setOpen(false)}>

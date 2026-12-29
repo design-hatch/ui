@@ -116,7 +116,7 @@ export const documentLook = cx(
   "[&_.is-editor-empty]:before:pointer-events-none [&_.is-editor-empty]:before:float-left [&_.is-editor-empty]:before:h-0 [&_.is-editor-empty]:before:text-ui-text-tertiary [&_.is-editor-empty]:before:content-[attr(data-placeholder)]",
   "[&_.selection]:bg-ui-brand-muted",
   // 找到的都标出来，停着的那一处用实底
-  "[&_[data-match]]:rounded-ui-sm [&_[data-match]]:py-px [&_[data-match='']]:bg-ui-warning-muted [&_[data-match=current]]:bg-ui-warning-solid [&_[data-match=current]]:text-ui-warning-on-solid forced-colors:[&_[data-match]]:underline forced-colors:[&_[data-match=current]]:outline-2",
+  "[&_[data-match]]:rounded-ui-sm [&_[data-match]]:py-0.5 [&_[data-match='']]:bg-ui-warning-muted [&_[data-match=current]]:bg-ui-warning-solid [&_[data-match=current]]:text-ui-warning-on-solid forced-colors:[&_[data-match]]:underline forced-colors:[&_[data-match=current]]:outline-2",
 );
 
 /**

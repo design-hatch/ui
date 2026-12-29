@@ -1,6 +1,5 @@
 import {
   CalendarPlus,
-  FileSpreadsheet,
   FileText,
   Folder,
   Image,
@@ -9,6 +8,7 @@ import {
   Moon,
   Power,
   RefreshCw,
+  Sheet,
 } from "lucide-react";
 import type { CommandItem } from "@/components/ui/command-palette";
 import type { ScreenName } from "../layouts/names";
@@ -46,7 +46,7 @@ export const PALETTE_FILES: readonly PaletteSample[] = [
     value: "budget",
     label: "预算表",
     detail: PLACE,
-    icon: FileSpreadsheet,
+    icon: Sheet,
     keywords: "yusuanbiao ysb",
     screen: "内容_详情",
   },

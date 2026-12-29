@@ -11,7 +11,7 @@ import { useFakeFiles } from "./use-fake-files";
 import { useGo } from "./use-go";
 
 /** 项目计划和它的窗口，右边是检查器，用示例数据。带检查器和全屏两屏都是它 */
-export function ProjectWindow() {
+export function ProjectWindow({ fullScreen }: { fullScreen?: boolean }) {
   const go = useGo();
   const [query, setQuery] = useKept("query", "");
   const { items, changes } = useFakeFiles(PLAN);
@@ -27,6 +27,7 @@ export function ProjectWindow() {
   return (
     <InWindow
       current="plan"
+      fullScreen={fullScreen}
       search={{ value: query, onValueChange: setQuery }}
       inspector={<FileInspector files={files} swatches={SWATCHES} className="h-full w-full!" />}
     >

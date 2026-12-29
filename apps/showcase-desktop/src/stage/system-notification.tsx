@@ -5,10 +5,6 @@ import { IconButton } from "@/components/ui/icon-button";
 import { cx } from "@/components/ui/lib";
 import { usePlatform } from "@/components/ui/platform";
 
-/** 和浮层一样，两层影子叠在一起 */
-const notificationShadow =
-  "shadow-[var(--shadow-ui-lg),0_3px_10px_var(--ui-shadow-lg-color)] forced-colors:outline";
-
 type SystemNotificationProps = {
   title: string;
   /** 最多两行 */
@@ -30,7 +26,8 @@ export function SystemNotification({
   actions = ["回复", "查看"],
 }: SystemNotificationProps) {
   const mac = usePlatform() === "mac";
-  const box = cx("flex max-w-full bg-ui-bg-raised text-ui-sm", notificationShadow);
+  // 平放在表格里，影子只用一层；真的浮在桌面上时更重，由系统画
+  const box = "flex max-w-full bg-ui-bg-raised text-ui-sm shadow-ui-md forced-colors:outline";
   const content = <p className="line-clamp-2 text-ui-text-secondary">{body}</p>;
   if (mac)
     return (

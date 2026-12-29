@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
 import { ActionRow } from "@/components/ui/action-row";
+import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { useFocusKeep } from "@/components/ui/focus-return";
 import { ProgressBar } from "@/components/ui/progress-bar";
@@ -203,6 +204,28 @@ export function UpdateDownload({
           />
         </div>
       }
+    />
+  );
+}
+
+/** 换到别的窗口以后才下载好的，放在主窗口顶部，关掉或者重启以前一直在 */
+export function UpdateReady({
+  onRestart,
+  onClose,
+}: {
+  onRestart: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <Banner
+      title="新版本已准备好"
+      description="重启后生效，大约需要 1 分钟。"
+      action={
+        <Button variant="ghost" size="sm" onClick={onRestart}>
+          立即重启
+        </Button>
+      }
+      onClose={onClose}
     />
   );
 }
