@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { tabStopIn } from "@/components/ui/focus-return";
 import { MenuPanel, type MenuWidth } from "@/components/ui/parts/menu-panel";
 import { useCloseOnBlur } from "@/components/ui/platform";
 
@@ -59,6 +60,8 @@ const PENDING = "[data-pending]";
 const isPending = (element: Element | null) =>
   !!element && (element.matches(PENDING) || element.querySelector(PENDING) !== null);
 
+const isInMenu = (element: Element | null) => !!element?.closest("[role=menu]");
+
 /** 菜单的内容，still 以后不再重画 */
 const Content = memo(
   ({ menu }: Pick<ContextMenuProps, "menu"> & { still: boolean }) =>
@@ -81,9 +84,16 @@ export function ContextMenu({
   /** 写成函数的已经算好，定住了 */
   const [fixed, setFixed] = useState(false);
   const trigger = useRef<HTMLDivElement>(null);
+  /** 打开前停在哪里 */
+  const from = useRef<HTMLElement | null>(null);
   const change = (next: boolean) => {
     setOpen(next);
-    if (next) setFixed(false);
+    if (next) {
+      setFixed(false);
+      // 上一次的还没收完就又点开了，焦点还在菜单里，照旧回原来的地方
+      const active = document.activeElement as HTMLElement | null;
+      if (!isInMenu(active)) from.current = active;
+    }
     onOpenChange?.(next);
   };
   useCloseOnBlur(open, () => change(false));
@@ -111,7 +121,19 @@ export function ContextMenu({
         onTouchStart={skipLayers}
         onKeyDown={openFromKeyboard}
       />
-      <MenuPanel atPointer width={width}>
+      <MenuPanel
+        atPointer
+        width={width}
+        finalFocus={() => {
+          const { activeElement: active } = document;
+          const { current: place } = from;
+          // 选的那一项自己挪走了焦点，例如“重命名”，不抢回来。原来哪里都没停的也不动
+          const moved = active !== document.body && !isInMenu(active);
+          if (moved || !place || place === document.body) return false;
+          // 那一行从菜单里删掉了，去列表现在停着的那一行。不写的话会回到更早开过菜单的那一行
+          return place.isConnected ? place : (tabStopIn(trigger.current) ?? false);
+        }}
+      >
         {/* 收起的那一下也不重画：点了“删除”，选中的没了，不拦的话菜单会先变成别的几项再消失 */}
         <Content menu={menu} still={fixed || !open} />
       </MenuPanel>
