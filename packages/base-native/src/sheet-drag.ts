@@ -1,12 +1,18 @@
-import type { LayoutChangeEvent, ViewStyle } from "react-native";
-import type { PanGesture } from "react-native-gesture-handler";
-import type { AnimatedStyle, SharedValue } from "react-native-reanimated";
+import { useContext } from "react";
+import { type LayoutChangeEvent, useWindowDimensions, type ViewStyle } from "react-native";
+import { type PanGesture, usePanGesture } from "react-native-gesture-handler";
+import {
+  type AnimatedStyle,
+  type SharedValue,
+  useAnimatedStyle,
+  useSharedValue,
+} from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 import type { Motion } from "./motion";
+import { OverlayOpen } from "./overlay-open";
+import { isSideways, outward, type SheetEdge, shouldClose } from "./sheet-release";
 
-// 这里现在只有类型。阶段 3 的 3A 在本文件里实现 useSheetDrag，规格见 docs/mobile/behavior.md。
-
-/** 面板贴着屏幕的哪条边，也就是从哪条边滑入、往哪条边拖是关闭 */
-export type SheetEdge = "bottom" | "top" | "left" | "right";
+export type { SheetEdge } from "./sheet-release";
 
 export type SheetDragOptions = {
   /** 所在组件库的那一份动效：松手后没关掉时用它的 move 归位 */
@@ -35,5 +41,66 @@ export type SheetDrag = {
   dragged: SharedValue<number>;
 };
 
-/** 3A 实现的 useSheetDrag 是这个类型，要写在 Overlay 的 children 里面；实现以后删掉这一行 */
-export type UseSheetDrag = (options: SheetDragOptions) => SheetDrag;
+/** 手指移动超过这么多才算拖动，不到的留给点按 */
+const SLOP = 10;
+
+/**
+ * 从屏幕边缘滑入的面板怎么跟手、松手以后去哪。写在 Overlay 的 children 里面：
+ * 使用方有没有真的关掉，要问所在的浮层
+ */
+export function useSheetDrag({
+  motion,
+  progress,
+  onClose,
+  edge = "bottom",
+  enabled = true,
+}: SheetDragOptions): SheetDrag {
+  const stillOpen = useContext(OverlayOpen);
+  const window = useWindowDimensions();
+  const sideways = isSideways(edge);
+  // 量出大小之前当作一整屏，先停在屏幕外面
+  const size = useSharedValue(sideways ? window.width : window.height);
+  const dragged = useSharedValue(0);
+  // 只取 move：整个 motion 带进 worklet 的话，里面的 hook 也会被带过去
+  const { move } = motion;
+
+  const release = () => {
+    onClose();
+    // 使用方可能先问一句“要离开吗”而没有关掉，这时回到原位
+    requestAnimationFrame(() => {
+      if (stillOpen()) dragged.set(move(0));
+    });
+  };
+  const gesture = usePanGesture({
+    enabled,
+    // 左右滑的面板，上下滑留给里面的列表。这里不能用展开的写法：Worklets 的 Babel 插件不认，一打包就报错
+    activeOffsetX: sideways ? [-SLOP, SLOP] : undefined,
+    activeOffsetY: sideways ? undefined : [-SLOP, SLOP],
+    failOffsetY: sideways ? [-SLOP, SLOP] : undefined,
+    onUpdate: (event) => {
+      "worklet";
+      dragged.set(Math.max(0, outward(edge, event.translationX, event.translationY)));
+    },
+    onDeactivate: (event) => {
+      "worklet";
+      const close = shouldClose({
+        distance: outward(edge, event.translationX, event.translationY),
+        velocity: outward(edge, event.velocityX, event.velocityY),
+        size: size.get(),
+      });
+      if (close) scheduleOnRN(release);
+      else dragged.set(move(0));
+    },
+  });
+
+  const style = useAnimatedStyle(() => {
+    const out = (1 - progress.get()) * size.get() + dragged.get();
+    const offset = outward(edge, out, out);
+    return { transform: [sideways ? { translateX: offset } : { translateY: offset }] };
+  });
+  const onLayout = ({ nativeEvent: { layout } }: LayoutChangeEvent) => {
+    size.set(sideways ? layout.width : layout.height);
+  };
+
+  return { gesture, onLayout, style, dragged };
+}

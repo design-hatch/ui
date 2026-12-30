@@ -14,20 +14,19 @@
 
 按文件引用，不带目录，例如 `@ui/base-native/motion`。没实现的入口现在只有类型，引用不到函数，不会出现“能调用、一用就报错”。
 
-| 入口            | 对外的                                                                  | 现在                                 |
-| --------------- | ----------------------------------------------------------------------- | ------------------------------------ |
-| `motion`        | `createMotion`，类型 `Motion`、`MotionConfig`、`Presence`               | 已实现                               |
-| `spoken`        | `spokenState`、`setSpokenText`                                          | 已实现                               |
-| `keyboard`      | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`、`KeyboardReady` | 已实现                               |
-| `overlay-queue` | `whenClear`、`startLeaving`、`cancelLeaving`、`finishLeaving`           | 已实现；`Overlay` 搬进来以后不再对外 |
-| `crossfade`     | `Crossfade`                                                             | 已实现                               |
-| `overlay`       | `Overlay`                                                               | 只有类型，阶段 3 实现                |
-| `sheet-drag`    | `useSheetDrag`                                                          | 只有类型，阶段 3 实现                |
-| `pressable`     | `usePressable`                                                          | 已实现                               |
-| `text-input`    | `useTextInput`、`isLabelCollapsed`                                      | 已实现                               |
-| `row-actions`   | `RowActions`、`useRowActions`                                           | 只有类型，阶段 3 搬来                |
-| `haptics`       | `haptic`、`setHaptics`                                                  | 只有类型，还在组件库里               |
-| `leave-guard`   | `useLeaveGuard`                                                         | 只有类型，还在组件库里               |
+| 入口          | 对外的                                                                  | 现在                   |
+| ------------- | ----------------------------------------------------------------------- | ---------------------- |
+| `motion`      | `createMotion`，类型 `Motion`、`MotionConfig`、`Presence`               | 已实现                 |
+| `spoken`      | `spokenState`、`setSpokenText`                                          | 已实现                 |
+| `keyboard`    | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`、`KeyboardReady` | 已实现                 |
+| `crossfade`   | `Crossfade`                                                             | 已实现                 |
+| `overlay`     | `Overlay`                                                               | 已实现                 |
+| `sheet-drag`  | `useSheetDrag`                                                          | 已实现                 |
+| `pressable`   | `usePressable`                                                          | 已实现                 |
+| `text-input`  | `useTextInput`、`isLabelCollapsed`                                      | 已实现                 |
+| `row-actions` | `RowActions`、`useRowActions`                                           | 只有类型，阶段 3 搬来  |
+| `haptics`     | `haptic`、`setHaptics`                                                  | 只有类型，还在组件库里 |
+| `leave-guard` | `useLeaveGuard`                                                         | 只有类型，还在组件库里 |
 
 `packages/base-native/examples/` 里每个接口有一份用法示例，第一套和第二套各写一遍，只做类型检查，不打进包。
 
@@ -85,11 +84,11 @@
   - 出现时键盘已经开着，也要算上。
 - **`isKeyboardOpen(metrics)`**：键盘是不是真的开着。iOS 上没开也会报“出现”：转屏、折叠时报的是原来的位置，没贴着屏幕底边；打开“首选交叉淡出过渡效果”以后位置会报成 0。这两种都算没开。Android 上报了就是开着。
 - **`useAutoFocus(ref, autoFocus)`**：一出现就开始输入。返回值传给输入框的 `autoFocus`，不直接传使用方给的那个：Android 上浮层刚出现时系统不给它键盘，只有光标，要等窗口能弹键盘了再聚焦。只看刚出现的那一下，之后 `autoFocus` 再变不管。
-- **`KeyboardReady`**：所在的窗口能不能弹键盘了，由 `Overlay` 提供，写在页面里的一直是能。
+- **`KeyboardReady`**：所在的窗口能不能弹键盘了，由 `Overlay` 提供，见“浮层”；写在页面里的一直是能。
 
 ## 浮层排队
 
-文件：`overlay-queue.ts`。
+文件：`overlay-queue.ts`，只给 `Overlay` 用，不对外。
 
 iOS 上一个弹窗还没撤掉时，另一个弹不出来，之后也不会补上。所以：
 
@@ -98,43 +97,43 @@ iOS 上一个弹窗还没撤掉时，另一个弹不出来，之后也不会补�
 - 等的时候被取消了（使用方又把它关掉），就不再出现。
 - 离开到一半又打开，后面等着的接着等，到它下次真的撤完。
 
-`Overlay` 搬进基础库以后，这个文件只给它用，不再对外。
-
 测试：`test/overlay-queue.test.ts`。
 
 ## 浮层
 
-文件：`overlay.tsx`。现在只有类型，实现还在各套组件库的 `common/overlay.tsx` 里，阶段 3 搬进来。
+文件：`overlay.tsx`。组件库各包一层，传自己的 `motion` 和遮罩。
 
-盖住整个屏幕的一层：弹层、对话框、抽屉、菜单都放在它里面。它管排队、嵌套、返回键、键盘和读屏焦点，出现和离开的进度由它计时；遮罩画成什么样、里面的内容怎么动由组件库定。实现时要保持现在的这些行为：
+盖住整个屏幕的一层：弹层、对话框、抽屉、菜单都放在它里面。它管排队、嵌套、返回键、键盘和读屏焦点，出现和离开的进度由它计时；遮罩画成什么样、里面的内容怎么动由组件库定：
 
 - **排队**：见上一节。要叠在一个开着的浮层上面，就写在那个浮层的 `children` 里面。
 - **嵌套**：外层关了，里面的跟着关；里面的撤完了，外层的窗口才撤。iOS 上先撤外层的话，系统撤掉的是它上面的那个，外层会留在屏幕上挡住操作。
 - **遮罩**：跟着进度淡入淡出，读屏不念它。点遮罩调用 `onDismiss`；没传 `backdrop` 时看不见遮罩，点别处照样调用。
-- **返回**：Android 返回键和读屏的返回手势调用 `onBack`，默认和 `onDismiss` 一样。一次只退一步：几层浮层时只有最上面那层收到。
+- **返回**：Android 返回键和读屏的返回手势调用 `onBack`，默认和 `onDismiss` 一样。一次只退一步：键盘开着时先收键盘，再按才轮到浮层；几层浮层时只有最上面那层收到。
 - **键盘**：`avoidKeyboard` 打开时内容让开键盘。Android 的窗口显示出来以后还要一小会儿才能弹键盘，这段时间 `KeyboardReady` 是假；等多久是固定的 300 毫秒，不跟组件库的时长走。
 - **读屏**：浮层开着时，读屏只在它里面走。
 - **内容**：离开的过程里沿用最后一次打开时的内容，使用方关闭时同时清掉数据也不会闪成空的。离开时盖住内容，按钮不会被点第二次；离开完就整个看不见，不会在窗口撤掉、键盘收起的那一下露出来。
-- **收完**：完全收起、内容卸载以后调用 `onClosed`。要接着弹系统的相册、分享面板时放在这里。
+- **收完**：完全收起、内容卸载以后调用 `onClosed`，用的是最新传进来的那个。要接着弹系统的相册、分享面板时放在这里。没轮到出现就被关掉的，不会调用；浮层开着时整个组件被卸载，也算收完。
+- **窗口撤完**：内容卸载以后，再等界面线程画完两帧，才算系统撤完了窗口，这时才放行后面等着的。不用 `Modal` 的 `onDismiss`：Android 没有，iOS 上可能发给另一个窗口。
 - **手势**：浮层是单独的窗口，里面的手势有自己的根，组件库不用再包一层。
-
-阶段 3 实现后在这里补：窗口撤完怎么判断、和状态栏的关系、展示应用里的演示页。
+- **系统栏**：Android 上铺到状态栏和导航栏后面，遮罩盖得住它们；安全区由里面的内容自己让开。
 
 ## 拖动关闭
 
-文件：`sheet-drag.ts`。现在只有类型，实现还在组件库的 `parts/sheet.tsx` 和 `drawer.tsx` 里，阶段 3 抽出来。
+文件：`sheet-drag.ts`，能算的部分在 `sheet-release.ts`。底部弹层和操作菜单已经用上；侧边抽屉还是自己的一份，在组件库的 `drawer.tsx` 里。
 
 `useSheetDrag` 管从屏幕边缘滑入的面板怎么跟手、松手以后去哪，写在 `Overlay` 的 `children` 里面。它返回手势、量大小的 `onLayout` 和面板的位移样式；面板长什么样、哪一块能拖由组件库定。
 
 - **出现和离开**：面板按 `progress` 从 `edge` 那条边滑入、滑出。量出大小之前当作一整屏，面板先停在屏幕外。
 - **跟手**：手指移动超过 10 才算拖动。面板只能往 `edge` 那边拖，往里拖不动。
-- **松手**：拖过面板大小的三分之一，或者往外甩的速度超过每秒 800，就调用 `onClose`；不到就用 `normal` 归位。
+- **松手**：拖过面板大小的三分之一，或者往外甩的速度超过每秒 800，就调用 `onClose`；不到就用 `normal` 归位。面板没往外动过的，甩得再快也不关。
 - **没有真的关掉**：使用方收到 `onClose` 可以不关，例如先问一句“要离开吗”。下一帧浮层还开着，面板就回到原位。
 - **和滚动**：左右两边的面板，上下滑留给里面的列表；`enabled` 为假时整个手势不响应。
 - 打开“减弱动态效果”以后，跟手不变。
 - 拖动不震。
 
-阶段 3 实现后在这里补：松手该不该关的测试、四条边的演示页。地图上能停在三档的弹层不用它，那是另一种手势。
+地图上能停在三档的弹层不用它，那是另一种手势。
+
+测试：`test/sheet-release.test.ts`。
 
 ## 原位换内容
 
