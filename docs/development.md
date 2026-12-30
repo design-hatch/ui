@@ -6,7 +6,7 @@
 pnpm build         # 生成主题和安装清单
 pnpm check         # 格式、生成结果是否最新、类型、测试
 pnpm gen:exports   # 增删移动端对外的文件后，更新组件库的 exports
-pnpm --filter @ui/mobile-soft pack:local   # 打成本地包，放在 node_modules/.cache/ui-packages/
+pnpm --filter @ui/base-native --filter @ui/mobile-soft pack:local   # 移动端的基础库和组件库打成本地包，放在 node_modules/.cache/ui-packages/
 pnpm --filter @ui/showcase-admin dev   # 管理后台的展示应用，打开 http://localhost:5180
 pnpm --filter @ui/showcase-web dev     # 网站的展示应用，打开 http://localhost:5190
 pnpm --filter @ui/showcase-desktop dev # 桌面端的展示应用，打开 http://localhost:5200

@@ -1,6 +1,6 @@
 # 移动端：约定
 
-先看[共用约定](../conventions.md)，这里只写移动端另外要注意的。
+先看[共用约定](../conventions.md)，这里只写移动端另外要注意的。不随风格变的行为写在[行为规格](behavior.md)，由基础库 `@ui/base-native` 实现；组件里要用时从基础库引用，不在组件库里另写一份。
 
 ## 样式和排版
 
@@ -13,7 +13,7 @@
 
 ## 动效和底色
 
-- 动效：按下和选中只换颜色，写类名 `transition-colors duration-100`，按下时叠一层的用 `press-layer.tsx`，时有时无的底色用 `fade-layer.tsx`；其他的用 `motion.ts` 里的时长和缓动，不另写数值。`withTiming` 会自动跟随“减弱动态效果”，循环的动画要自己停。
+- 动效：按下和选中只换颜色，写类名 `transition-colors duration-100`，按下时叠一层的用 `press-layer.tsx`，时有时无的底色用 `fade-layer.tsx`；其他的用 `motion.ts` 里的 `move`、`usePresence` 和时长、缓动，不另写数值；怎么计时在基础库的 `createMotion` 里，`motion.ts` 只传这一套的数值。`withTiming` 会自动跟随“减弱动态效果”，循环的动画要自己停。
 - `Animated.View` 不认类名：动画写在它的 `style` 里，样式写在它里面的 `View` 上。
 - 不用 `transition-colors` 在“没有底色”和“有底色”之间过渡，`bg-transparent` 和 `/0` 也不行：iOS 会从透明的黑色开始，中间闪一下灰色。描边也一样，会先闪一下黑色，所以描边一直写着，不要时换成和底色相同的颜色。
 - Android 上，会从没有底色变成有底色的圆角 `View` 要加 `collapsable={false}`，不然变过去时圆角会丢；底色放在 `fade-layer.tsx` 里的不用加。不要用 `text-transparent`，它在那里等于没设颜色，会显示成黑色。
@@ -24,11 +24,11 @@
 - 底部标签栏换页的过渡用 `tab-bar.tsx` 里的 `TabPages`，它只管几页之间怎么换，页面由项目自己画。用导航库管页面的项目不用它，在导航库里按[设计](../../design/mobile/README.md)里动效表的数值配。
 - 点底部标签栏先判断能不能换，再换：要先登录这类条件写在 `onValueChange` 里，不满足就不改 `value`，选中的底色和页面都不会动。用导航库的，在 `tabPress` 里判断并拦下，不要等页面打开了再退回去。
 - 盖住整个屏幕的（弹层、对话框、抽屉、菜单）都放进 `overlay.tsx`，不直接用 `Modal`：iOS 上一个还没收完时另一个弹不出来，由它排队。要叠在开着的弹层上面，就写在那个弹层里面。震动只用 `haptics.ts` 里列出的几种时机。
-- 能传 `autoFocus` 的输入组件，先用 `keyboard.ts` 的 `useAutoFocus` 接住，再传给 `TextInput`：Android 的浮层刚出现时弹不出键盘，要等一下。
+- 能传 `autoFocus` 的输入组件，先用基础库 `keyboard` 的 `useAutoFocus` 接住，再传给 `TextInput`：Android 的浮层刚出现时弹不出键盘，要等一下。
 
 ## 读屏
 
-- 读屏的状态用 `lib.ts` 的 `spokenState`：iOS 上 React Native 会把“忙碌”“展开”和复选、单选念成英文。
+- 读屏的状态用基础库 `spoken` 的 `spokenState`：iOS 上 React Native 会把“忙碌”“展开”和复选、单选念成英文。
 - 列表条目用 `row-actions.tsx` 的 `useRowActions` 接住左滑、长按的操作，读屏才用得到。
 
 ## 日期
