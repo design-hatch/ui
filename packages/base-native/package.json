@@ -14,7 +14,6 @@
     "./leave-guard": "./src/leave-guard.ts",
     "./motion": "./src/motion.ts",
     "./overlay": "./src/overlay.tsx",
-    "./overlay-queue": "./src/overlay-queue.ts",
     "./pressable": "./src/pressable.ts",
     "./row-actions": "./src/row-actions.tsx",
     "./sheet-drag": "./src/sheet-drag.ts",
@@ -47,10 +46,6 @@
       "./overlay": {
         "types": "./dist/overlay.d.ts",
         "default": "./dist/overlay.js"
-      },
-      "./overlay-queue": {
-        "types": "./dist/overlay-queue.d.ts",
-        "default": "./dist/overlay-queue.js"
       },
       "./pressable": {
         "types": "./dist/pressable.d.ts",

@@ -1,15 +1,12 @@
-import { type ReactNode, type RefObject, useEffect, useRef } from "react";
+import { useSheetDrag } from "@ui/base-native/sheet-drag";
+import type { ReactNode } from "react";
 import { useWindowDimensions, View } from "react-native";
-import { type PanGesture, usePanGesture } from "react-native-gesture-handler";
-import Animated, {
-  type SharedValue,
-  useAnimatedStyle,
-  useSharedValue,
-} from "react-native-reanimated";
+import type { PanGesture } from "react-native-gesture-handler";
+import Animated, { type SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { scheduleOnRN } from "react-native-worklets";
-import { move } from "../common/motion";
+import { motion } from "../common/motion";
 import { Overlay } from "../common/overlay";
+import { Text } from "../common/text";
 import { useSheetSides, WIDEST } from "../common/use-sides";
 
 type SheetProps = {
@@ -32,62 +29,32 @@ type SheetProps = {
 
 /** 从屏幕底部滑入的面板，能往下拖着关闭。底部弹层和操作菜单共用，里面放什么由它们决定 */
 export function Sheet({ visible, onClose, onClosed, avoidKeyboard, ...panel }: SheetProps) {
-  // 面板离开时不再更新，要用最新的值就从这里读
-  const latest = useRef({ visible, onClosed });
-  useEffect(() => {
-    latest.current = { visible, onClosed };
-  }, [visible, onClosed]);
   return (
-    <Overlay visible={visible} onDismiss={onClose} speed="slow" avoidKeyboard={avoidKeyboard}>
-      {(progress) => <Panel {...panel} latest={latest} onClose={onClose} progress={progress} />}
+    <Overlay
+      visible={visible}
+      onDismiss={onClose}
+      onClosed={onClosed}
+      speed="slow"
+      avoidKeyboard={avoidKeyboard}
+    >
+      {(progress) => <Panel {...panel} onClose={onClose} progress={progress} />}
     </Overlay>
   );
 }
 
 function Panel({
-  latest,
   onClose,
-  draggable = true,
+  draggable,
   progress,
   children,
   testID,
 }: Pick<SheetProps, "onClose" | "draggable" | "children" | "testID"> & {
-  latest: RefObject<Pick<SheetProps, "visible" | "onClosed">>;
   progress: SharedValue<number>;
 }) {
   const insets = useSafeAreaInsets();
   const { height: screen } = useWindowDimensions();
   const sides = useSheetSides();
-  // 量出高度之前当作一整屏，先停在屏幕外面
-  const height = useSharedValue(screen);
-  const drag = useSharedValue(0);
-  // 弹窗收完才会卸载里面的内容
-  useEffect(() => () => latest.current.onClosed?.(), [latest]);
-
-  const release = () => {
-    onClose();
-    // 使用方可能先问一句“要离开吗”而没有关掉，这时回到原位
-    requestAnimationFrame(() => {
-      if (latest.current.visible) drag.set(move(0));
-    });
-  };
-  const pan = usePanGesture({
-    enabled: draggable,
-    activeOffsetY: [-10, 10],
-    onUpdate: (event) => {
-      "worklet";
-      drag.set(Math.max(0, event.translationY));
-    },
-    onDeactivate: (event) => {
-      "worklet";
-      const far = event.translationY > height.get() / 3 || event.velocityY > 800;
-      if (far && event.translationY > 0) scheduleOnRN(release);
-      else drag.set(move(0));
-    },
-  });
-  const slide = useAnimatedStyle(() => ({
-    transform: [{ translateY: (1 - progress.get()) * height.get() + drag.get() }],
-  }));
+  const drag = useSheetDrag({ motion, progress, onClose, enabled: draggable });
 
   return (
     <View
@@ -97,17 +64,49 @@ function Panel({
     >
       {/* 键盘弹出、屏幕又矮时跟着变矮，标题和关闭按钮不会顶到屏幕外面 */}
       <Animated.View
-        onLayout={(event) => height.set(event.nativeEvent.layout.height)}
-        style={[{ width: "100%", maxWidth: WIDEST, maxHeight: screen * 0.9, flexShrink: 1 }, slide]}
+        onLayout={drag.onLayout}
+        style={[
+          { width: "100%", maxWidth: WIDEST, maxHeight: screen * 0.9, flexShrink: 1 },
+          drag.style,
+        ]}
         testID={testID}
       >
         {/* 往下多铺一截：iOS 27 的键盘上面两个角是圆的，不铺的话角上会露出后面的遮罩 */}
         <View pointerEvents="none" className="absolute inset-x-0 top-full h-10 bg-soft-bg-raised" />
         <View className="shrink overflow-hidden rounded-t-soft-3xl bg-soft-bg-raised" style={sides}>
-          {children(pan)}
+          {children(drag.gesture)}
           <View style={{ height: insets.bottom }} />
         </View>
       </Animated.View>
     </View>
+  );
+}
+
+/** 弹层最上面的拖动条和标题行，children 是标题右边的按钮。底部弹层和地图上的弹层共用 */
+export function SheetHeader({
+  title,
+  handle = true,
+  children,
+}: {
+  title: string;
+  /** 不能下拉收起时不画拖动条，位置照样留着 */
+  handle?: boolean;
+  children?: ReactNode;
+}) {
+  return (
+    <>
+      <View className="h-5 items-center justify-center">
+        {handle && <View className="h-1 w-9 rounded-soft-full bg-soft-border-default" />}
+      </View>
+      <View className="min-h-12 flex-row items-center pl-4 pr-1">
+        <Text
+          accessibilityRole="header"
+          className="flex-1 text-soft-xl font-semibold text-soft-text-primary"
+        >
+          {title}
+        </Text>
+        {children}
+      </View>
+    </>
   );
 }

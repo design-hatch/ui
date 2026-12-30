@@ -56,6 +56,7 @@
     "./loading": "./src/feedback/loading.tsx",
     "./locate-button": "./src/scene/locate-button.tsx",
     "./map-marker": "./src/scene/map-marker.tsx",
+    "./map-sheet": "./src/common/map-sheet.tsx",
     "./map-view": "./src/scene/map-view.tsx",
     "./message-bubble": "./src/scene/message-bubble.tsx",
     "./message-input": "./src/scene/message-input.tsx",
@@ -303,6 +304,10 @@
       "./map-marker": {
         "types": "./dist/scene/map-marker.d.ts",
         "default": "./dist/scene/map-marker.js"
+      },
+      "./map-sheet": {
+        "types": "./dist/common/map-sheet.d.ts",
+        "default": "./dist/common/map-sheet.js"
       },
       "./map-view": {
         "types": "./dist/scene/map-view.d.ts",

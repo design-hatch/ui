@@ -3,12 +3,10 @@ import { Text, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import type { Motion } from "../src/motion";
-import type { OverlayComponent } from "../src/overlay";
-import type { UseSheetDrag } from "../src/sheet-drag";
+import { Overlay } from "../src/overlay";
+import { useSheetDrag } from "../src/sheet-drag";
 
-// 用法示例，只做类型检查，不打进包。3A 实现以后把下面三行换成真的引用。
-declare const Overlay: OverlayComponent;
-declare const useSheetDrag: UseSheetDrag;
+// 用法示例，只做类型检查，不打进包。
 /** 组件库自己的那一份，来自它的 motion.ts */
 declare const motion: Motion;
 
