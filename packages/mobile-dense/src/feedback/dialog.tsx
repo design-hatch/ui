@@ -37,7 +37,7 @@ export type DialogProps = {
     panel?: string;
     title?: string;
     message?: string;
-    /** 标题到原因这一段的间隔 */
+    /** 面板里放内容的那一块：四周的留白，和按钮那一行之间的间隔 */
     content?: string;
     /** 放按钮的那一行 */
     actions?: string;
@@ -89,9 +89,9 @@ export function Dialog({
                 showsVerticalScrollIndicator={false}
                 // 描边占了 1，往外让回来，留白才是从面板边上算的 20
                 style={{ flexGrow: 0, margin: -1 }}
-                contentContainerStyle={{ padding: 20, gap: 20 }}
+                contentContainerClassName={mergeClasses("gap-5 p-5", classNames.content)}
               >
-                <View className={mergeClasses(children ? "gap-3" : "gap-1", classNames.content)}>
+                <View className={children ? "gap-3" : "gap-1"}>
                   <Text
                     accessibilityRole="header"
                     className={mergeClasses(

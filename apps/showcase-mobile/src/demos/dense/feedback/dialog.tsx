@@ -105,7 +105,7 @@ export function DialogDemo() {
           panel: "max-w-72 rounded-2xl border-transparent",
           title: "text-center text-dense-xl",
           message: "text-center",
-          content: "gap-2",
+          content: "gap-4 p-4",
           actions: "justify-center",
         }}
       />
