@@ -1,5 +1,9 @@
 # 移动端：组件清单
 
+有两套组件库：`packages/mobile-soft/` 是完整的一套，`packages/mobile-dense/` 是第二套，只有几个组件。行为都来自 `@ui/base-native`，规格见[行为](behavior.md)。
+
+## 第一套 soft
+
 | 分类 | 组件                                | 文件                         |
 | ---- | ----------------------------------- | ---------------------------- |
 | 基础 | 按钮 Button                         | `button.tsx`                 |
@@ -96,3 +100,27 @@
 Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写的是 `GESTURE_THRESHOLD_ACTIVATE`，`expo-haptics` 没有这一种，用了相近的 `GESTURE_START`。
 
 第三方标志、支付方式标志和品牌标志收哪些、怎么换，见[标志和商标](../logos.md)。
+
+## 第二套 dense
+
+| 分类 | 组件                                                | 文件               |
+| ---- | --------------------------------------------------- | ------------------ |
+| 基础 | 按钮 Button                                         | `button.tsx`       |
+| 基础 | 分割线 Divider                                      | `divider.tsx`      |
+| 表单 | 文本框 TextField                                    | `text-field.tsx`   |
+| 列表 | 列表行 ListRow、列表项 ListItem、列表分组 ListGroup | `list.tsx`         |
+| 反馈 | 对话框 Dialog                                       | `dialog.tsx`       |
+| 反馈 | 底部弹层 BottomSheet                                | `bottom-sheet.tsx` |
+| 反馈 | 加载图标 Spinner                                    | `spinner.tsx`      |
+
+引用时用 `@ui/mobile-dense/button` 这样的名字。参数名和第一套相同，设计不一样的地方才不同：
+
+- `Button` 默认 `size="md"`，高 40，按文字定宽；`lg` 高 48，用于一屏底部单独一个的主操作。没有 `elevated`、`xl` 和 `tight`。
+- `TextField` 没有 `sunken`、`hideLabel`，标签一直显示。
+- `ListGroup` 左右铺满，分割线不缩进，所以没有 `divider`、`sunken`；`plain` 用在弹层里，去掉底色和上下两条线。
+- `Dialog` 的两个按钮按文字定宽、靠右排，一行放不下时自己改成上下排，`stacked` 只在想直接上下排时传。
+- `Spinner` 只有 16 和 20，没有轨道，所以没有 `onSolid`；`Divider` 没有参数。
+
+`className` 只管最外层的排布，局部的样子用 `classNames` 按部位改，例如 `classNames={{ shape: "rounded-full" }}`，写在后面的类名会盖掉组件自己的。对话框和弹层没有 `className`。图标不跟着 `label`、`title` 的颜色变；写了 `background` 的颜色，禁用、按下和出错时也是它。
+
+高度读 `--height-dense-*` 变量，项目在主题里改了，点按区域跟着算。用 `classNames.box` 只改一处的高度时，点按区域仍按变量算：改高了没有影响，改得比原来矮，可点的范围可能不到 48。

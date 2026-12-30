@@ -8,7 +8,7 @@ import { SegmentedControl } from "@ui/mobile-soft/segmented-control";
 import { TopBar } from "@ui/mobile-soft/top-bar";
 import { useScrolled } from "@ui/mobile-soft/use-scrolled";
 import { useSides } from "@ui/mobile-soft/use-sides";
-import { CATEGORIES, componentsIn } from "../gallery";
+import { categoriesOf, componentsIn, type Style, STYLES } from "../gallery";
 import { SCREENS } from "../layouts/catalog";
 import { LAYOUTS } from "../layouts/names";
 import { SampleEntry } from "../sample-app/entry";
@@ -66,24 +66,35 @@ export default function IndexScreen() {
 
 function Components() {
   const router = useRouter();
-  return CATEGORIES.map((category) => (
-    <View key={category} className="gap-3">
-      <SectionHeader
-        title={category}
-        action={{ label: "排在一页看", onPress: () => router.push(`/category/${category}`) }}
-      />
-      <ListGroup>
-        {componentsIn(category).map(({ name, title }) => (
-          <ListItem
-            key={name}
-            title={title}
-            onPress={() => router.push(`/component/${name}`)}
-            testID={name}
+  const [style, setStyle] = useState<Style>("soft");
+  // 第一套的地址不带参数
+  const query = style === "soft" ? "" : `?style=${style}`;
+  return (
+    <>
+      <SegmentedControl items={STYLES} value={style} onValueChange={setStyle} />
+      {categoriesOf(style).map((category) => (
+        <View key={category} className="gap-3">
+          <SectionHeader
+            title={category}
+            action={{
+              label: "排在一页看",
+              onPress: () => router.push(`/category/${category}${query}`),
+            }}
           />
-        ))}
-      </ListGroup>
-    </View>
-  ));
+          <ListGroup>
+            {componentsIn(category, style).map(({ name, title }) => (
+              <ListItem
+                key={name}
+                title={title}
+                onPress={() => router.push(`/component/${name}${query}`)}
+                testID={name}
+              />
+            ))}
+          </ListGroup>
+        </View>
+      ))}
+    </>
+  );
 }
 
 function Layouts() {
