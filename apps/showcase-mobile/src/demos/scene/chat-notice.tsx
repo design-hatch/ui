@@ -1,5 +1,5 @@
-import { ChatNotice } from "@/components/ui/chat-notice";
-import { toast } from "@/components/ui/toast";
+import { ChatNotice } from "@ui/mobile-soft/chat-notice";
+import { toast } from "@ui/mobile-soft/toast";
 import { Section } from "../../section";
 
 export function ChatNoticeDemo() {

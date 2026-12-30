@@ -23,8 +23,31 @@ import {
   wrongDirections,
 } from "../src/checks.ts";
 import { buildItems, loadRegistries, readTheme, root } from "../src/items.ts";
+import { buildLibraryItems, libraryExports, loadLibraries } from "../src/libraries.ts";
 
 const registries = await loadRegistries();
+const libraries = await loadLibraries();
+
+/** 要查的每一套组件：装源码的端和打成包的组件库查同样的几条 */
+const targets = [
+  ...registries.map((registry) => ({
+    name: registry.name,
+    platform: registry.name,
+    catalog: registry.config,
+    items: buildItems(registry),
+    namespace: registry.config.namespace as string,
+    theme: registry.config.theme.platform,
+  })),
+  ...libraries.map((library) => ({
+    name: library.name,
+    platform: library.platform,
+    catalog: library.catalog,
+    items: buildLibraryItems(library),
+    namespace: library.manifest.name,
+    // 打成包的只有移动端
+    theme: "native" as const,
+  })),
+];
 
 /** 桌面端从头就照着写。别的端有旧的写法，或者没有窗口框，不查这几条 */
 const DESKTOP_RULES = {
@@ -80,17 +103,24 @@ function showcaseSources(name: string) {
   return new Map(files);
 }
 
-test("找得到各端的清单配置", () => {
+test("找得到各端的清单配置和组件库", () => {
   assert.notDeepEqual(registries, []);
+  assert.notDeepEqual(libraries, []);
 });
 
-for (const registry of registries) {
-  const { name, config } = registry;
-  const items = buildItems(registry);
-  const css = readTheme(config.theme.platform).content;
+for (const library of libraries)
+  test(`${library.name}：package.json 的 exports 和 catalog.ts、common/ 一致`, () => {
+    const { exports, publishExports } = libraryExports(library);
+    const hint = "运行 pnpm gen:exports 更新";
+    assert.deepEqual(library.manifest.exports, exports, hint);
+    assert.deepEqual(library.manifest.publishConfig.exports, publishExports, hint);
+  });
+
+for (const { name, platform, catalog, items, namespace, theme } of targets) {
+  const css = readTheme(theme).content;
 
   test(`${name}：依赖的部件都在同一份清单里`, () => {
-    assert.deepEqual(missingDependencies(items, config.namespace), []);
+    assert.deepEqual(missingDependencies(items, namespace), []);
   });
 
   test(`${name}：组件用到的颜色、圆角、字号、影子都在主题里`, () => {
@@ -98,7 +128,7 @@ for (const registry of registries) {
   });
 
   test(`${name}：不写死颜色`, () => {
-    assert.deepEqual(hardcodedColors(items, config), []);
+    assert.deepEqual(hardcodedColors(items, catalog), []);
   });
 
   test(`${name}：描边画得出来`, () => {
@@ -109,7 +139,7 @@ for (const registry of registries) {
     assert.deepEqual(trappedWheels(items), []);
   });
 
-  if (name === "desktop")
+  if (platform === "desktop")
     for (const [title, check] of Object.entries(DESKTOP_RULES))
       test(`${name}：${title}`, () => {
         assert.deepEqual(check(items), []);
@@ -127,24 +157,24 @@ for (const registry of registries) {
   });
 
   test(`${name}：展示应用的示例和对外的组件一一对应，分类也一样`, () => {
-    const dir = resolve(root, `apps/showcase-${name}/src/demos`);
+    const dir = resolve(root, `apps/showcase-${platform}/src/demos`);
     const files = existsSync(dir) ? readdirSync(dir, { recursive: true, encoding: "utf8" }) : [];
     const demos = files.filter((file) => file.endsWith(".tsx"));
-    assert.deepEqual(demoMismatches(config, demos), []);
+    assert.deepEqual(demoMismatches(catalog, demos), []);
   });
 
   test(`${name}：展示应用不引用组件的内部部件`, () => {
-    assert.deepEqual(importedParts(showcaseSources(name)), []);
+    assert.deepEqual(importedParts(showcaseSources(platform)), []);
   });
 
-  const directions = DIRECTIONS[name];
+  const directions = DIRECTIONS[platform];
   if (directions)
     test(`${name}：展示应用里页面、示例数据和示例应用按规定的方向引用`, () => {
-      assert.deepEqual(wrongDirections(showcaseSources(name), directions), []);
+      assert.deepEqual(wrongDirections(showcaseSources(platform), directions), []);
     });
 
   // 网页端的动效写在 CSS 类名里，没有 motion.ts
-  if (config.theme.platform === "native")
+  if (theme === "native")
     test(`${name}：动效的时长和缓动与设计变量一致`, () => {
       const motion = items.find((item) => item.name === "motion")?.files[0]?.content;
       assert.ok(motion, "找不到 motion.ts");

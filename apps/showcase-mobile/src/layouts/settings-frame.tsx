@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { BottomBarProps } from "@/components/ui/bottom-bar";
-import { Page } from "@/components/ui/page";
+import type { BottomBarProps } from "@ui/mobile-soft/bottom-bar";
+import { Page } from "@ui/mobile-soft/page";
 
 /** 设置类页面共用的骨架：一组一组的列表，点了立即生效，没有“保存” */
 export function SettingsFrame({

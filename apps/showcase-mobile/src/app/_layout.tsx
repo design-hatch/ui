@@ -6,9 +6,9 @@ import {
   GestureHandlerRootView,
   useTapGesture,
 } from "react-native-gesture-handler";
-import { useColor } from "@/components/ui/lib";
-import { useStatusBarStyle } from "@/components/ui/status-bar";
-import { Toaster } from "@/components/ui/toast";
+import { useColor } from "@ui/mobile-soft/lib";
+import { useStatusBarStyle } from "@ui/mobile-soft/status-bar";
+import { Toaster } from "@ui/mobile-soft/toast";
 import { BrandScope } from "../sample-app/brand";
 import { useDark } from "../theme";
 

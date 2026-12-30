@@ -1,8 +1,8 @@
 import { View } from "react-native";
-import { DescriptionItem, DescriptionList } from "@/components/ui/description-list";
-import { CopyIcon } from "@/components/ui/icons";
-import { Text } from "@/components/ui/text";
-import { toast } from "@/components/ui/toast";
+import { DescriptionItem, DescriptionList } from "@ui/mobile-soft/description-list";
+import { CopyIcon } from "@ui/mobile-soft/icons";
+import { Text } from "@ui/mobile-soft/text";
+import { toast } from "@ui/mobile-soft/toast";
 import { Section } from "../../section";
 
 export function DescriptionListDemo() {

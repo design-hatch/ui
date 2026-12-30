@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PhotoCard } from "@/components/ui/photo-card";
+import { PhotoCard } from "@ui/mobile-soft/photo-card";
 import { SAMPLE_IMAGE } from "../../sample-image";
 import { Section } from "../../section";
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { ListGroup } from "@/components/ui/list";
-import { PhotoItem } from "@/components/ui/photo-item";
+import { ListGroup } from "@ui/mobile-soft/list";
+import { PhotoItem } from "@ui/mobile-soft/photo-item";
 import { SAMPLE_IMAGE } from "../../sample-image";
 import { Section } from "../../section";
 

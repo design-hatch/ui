@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { FileUpload, type UploadFile } from "@/components/ui/file-upload";
-import { Text } from "@/components/ui/text";
+import { FileUpload, type UploadFile } from "@ui/mobile-soft/file-upload";
+import { Text } from "@ui/mobile-soft/text";
 import { SheetIcon } from "../../sample-icons";
 import { Section } from "../../section";
 

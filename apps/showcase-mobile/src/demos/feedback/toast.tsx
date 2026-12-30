@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { View } from "react-native";
-import { Button } from "@/components/ui/button";
-import { toast, type ToastTask } from "@/components/ui/toast";
+import { Button } from "@ui/mobile-soft/button";
+import { toast, type ToastTask } from "@ui/mobile-soft/toast";
 import { Section } from "../../section";
 
 export function ToastDemo() {

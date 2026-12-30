@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/mobile-soft/toast";
 import { BookOpenIcon, CoffeeIcon, LibraryIcon, TreesIcon } from "../../sample-icons";
 import { wait } from "../../samples/fake-load";
 import { soon } from "../../soon";

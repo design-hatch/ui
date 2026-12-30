@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Button } from "@/components/ui/button";
-import { Drawer } from "@/components/ui/drawer";
-import { InboxIcon, TrashIcon } from "@/components/ui/icons";
-import { Text } from "@/components/ui/text";
+import { Button } from "@ui/mobile-soft/button";
+import { Drawer } from "@ui/mobile-soft/drawer";
+import { InboxIcon, TrashIcon } from "@ui/mobile-soft/icons";
+import { Text } from "@ui/mobile-soft/text";
 import {
   BookmarkIcon,
   CalendarIcon,

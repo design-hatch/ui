@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { WechatLogo } from "@/components/ui/social-logo";
-import { PictureStatusBar } from "@/components/ui/status-bar";
-import { toast } from "@/components/ui/toast";
+import { WechatLogo } from "@ui/mobile-soft/social-logo";
+import { PictureStatusBar } from "@ui/mobile-soft/status-bar";
+import { toast } from "@ui/mobile-soft/toast";
 import { wait } from "../../samples/fake-load";
 import { EFFECTS, PHOTO, PHOTO_SIZE, REGIONS } from "../../samples/settings";
 import { soon } from "../../soon";

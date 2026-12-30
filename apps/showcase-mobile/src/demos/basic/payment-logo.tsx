@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { ListGroup, ListItem } from "@/components/ui/list";
-import { PaymentLogo, type PaymentMethod } from "@/components/ui/payment-logo";
+import { ListGroup, ListItem } from "@ui/mobile-soft/list";
+import { PaymentLogo, type PaymentMethod } from "@ui/mobile-soft/payment-logo";
 import { Section } from "../../section";
 
 /** 名称照官方的写法 */

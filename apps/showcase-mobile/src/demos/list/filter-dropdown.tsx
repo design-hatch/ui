@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Chip } from "@/components/ui/chip";
-import { FilterDropdown, FilterGroup, FilterOption } from "@/components/ui/filter-dropdown";
-import { cx } from "@/components/ui/lib";
-import { ListGroup, ListItem } from "@/components/ui/list";
+import { Chip } from "@ui/mobile-soft/chip";
+import { FilterDropdown, FilterGroup, FilterOption } from "@ui/mobile-soft/filter-dropdown";
+import { cx } from "@ui/mobile-soft/lib";
+import { ListGroup, ListItem } from "@ui/mobile-soft/list";
 import { InPage } from "../../pane";
 import { Section } from "../../section";
 

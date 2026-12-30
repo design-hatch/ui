@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Button } from "@/components/ui/button";
-import { ListGroup, ListItem } from "@/components/ui/list";
-import { PhotoItem } from "@/components/ui/photo-item";
-import { closeSwipeAction, SwipeAction } from "@/components/ui/swipe-action";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/mobile-soft/button";
+import { ListGroup, ListItem } from "@ui/mobile-soft/list";
+import { PhotoItem } from "@ui/mobile-soft/photo-item";
+import { closeSwipeAction, SwipeAction } from "@ui/mobile-soft/swipe-action";
+import { toast } from "@ui/mobile-soft/toast";
 import { MailOpenIcon, PinIcon } from "../../sample-icons";
 import { SAMPLE_IMAGE } from "../../sample-image";
 import { Section } from "../../section";

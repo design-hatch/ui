@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { type ImageSourcePropType, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { Chip } from "@/components/ui/chip";
-import { FadeLayer } from "@/components/ui/fade-layer";
-import { FilterDropdown, FilterGroup, FilterOption } from "@/components/ui/filter-dropdown";
-import { PhotoCard } from "@/components/ui/photo-card";
-import { Slider } from "@/components/ui/slider";
-import { Switch } from "@/components/ui/switch";
-import { Text } from "@/components/ui/text";
-import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "@/components/ui/use-scrolled";
-import { useSides } from "@/components/ui/use-sides";
+import { BottomSheet } from "@ui/mobile-soft/bottom-sheet";
+import { Chip } from "@ui/mobile-soft/chip";
+import { FadeLayer } from "@ui/mobile-soft/fade-layer";
+import { FilterDropdown, FilterGroup, FilterOption } from "@ui/mobile-soft/filter-dropdown";
+import { PhotoCard } from "@ui/mobile-soft/photo-card";
+import { Slider } from "@ui/mobile-soft/slider";
+import { Switch } from "@ui/mobile-soft/switch";
+import { Text } from "@ui/mobile-soft/text";
+import { TopBar } from "@ui/mobile-soft/top-bar";
+import { useScrolled } from "@ui/mobile-soft/use-scrolled";
+import { useSides } from "@ui/mobile-soft/use-sides";
 import { MapIcon, SlidersHorizontalIcon } from "../sample-icons";
 
 export type Activity = {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Slider, type SliderRange } from "@/components/ui/slider";
+import { Slider, type SliderRange } from "@ui/mobile-soft/slider";
 import { Section } from "../../section";
 
 export function SliderDemo() {

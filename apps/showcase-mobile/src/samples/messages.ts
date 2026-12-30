@@ -1,4 +1,4 @@
-import type { FlatListSection } from "@/components/ui/flat-list";
+import type { FlatListSection } from "@ui/mobile-soft/flat-list";
 import type { Message } from "../layouts/messages";
 
 export const MESSAGES: readonly Message[] = [

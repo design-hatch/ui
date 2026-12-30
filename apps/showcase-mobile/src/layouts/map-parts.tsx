@@ -8,10 +8,10 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { LocateButton, type LocateButtonProps } from "@/components/ui/locate-button";
-import { DURATION, EASING } from "@/components/ui/motion";
-import { TopBar } from "@/components/ui/top-bar";
-import { useSides } from "@/components/ui/use-sides";
+import { LocateButton, type LocateButtonProps } from "@ui/mobile-soft/locate-button";
+import { DURATION, EASING } from "@ui/mobile-soft/motion";
+import { TopBar } from "@ui/mobile-soft/top-bar";
+import { useSides } from "@ui/mobile-soft/use-sides";
 
 /** 地图上的搜索栏占多高，不算安全区 */
 export const MAP_BAR = 56;

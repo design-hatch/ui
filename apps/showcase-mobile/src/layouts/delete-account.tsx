@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Checkbox } from "@/components/ui/checkbox";
-import type { IconComponent } from "@/components/ui/lib";
-import { ListGroup, ListItem } from "@/components/ui/list";
-import { StatusIcon } from "@/components/ui/status-icon";
-import { Text } from "@/components/ui/text";
+import { Checkbox } from "@ui/mobile-soft/checkbox";
+import type { IconComponent } from "@ui/mobile-soft/lib";
+import { ListGroup, ListItem } from "@ui/mobile-soft/list";
+import { StatusIcon } from "@ui/mobile-soft/status-icon";
+import { Text } from "@ui/mobile-soft/text";
 import { ConfirmDialog } from "./confirm-dialog";
 import { SettingsFrame } from "./settings-frame";
 import type { Outcome } from "./attempt";

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { toast } from "@/components/ui/toast";
-import { useLeaveGuard } from "@/components/ui/use-leave-guard";
+import { toast } from "@ui/mobile-soft/toast";
+import { useLeaveGuard } from "@ui/mobile-soft/use-leave-guard";
 import { LeaveReminder } from "../layouts/sign-up";
 import type { SubmitResult } from "../layouts/use-submit";
 import { wait } from "./fake-load";

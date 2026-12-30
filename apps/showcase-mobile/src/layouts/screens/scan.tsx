@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useWindowDimensions, View } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
-import { QrCodeIcon } from "@/components/ui/icons";
-import { type IconComponent, useColor } from "@/components/ui/lib";
-import type { ScanFrameState } from "@/components/ui/scan-frame";
-import { PictureStatusBar } from "@/components/ui/status-bar";
+import { QrCodeIcon } from "@ui/mobile-soft/icons";
+import { type IconComponent, useColor } from "@ui/mobile-soft/lib";
+import type { ScanFrameState } from "@ui/mobile-soft/scan-frame";
+import { PictureStatusBar } from "@ui/mobile-soft/status-bar";
 import { BarcodeIcon } from "../../sample-icons";
 import { soon } from "../../soon";
 import type { Screens } from "../names";

@@ -2,16 +2,16 @@ import { type ComponentRef, type ComponentType, useMemo, useRef, useState } from
 import { ScrollView, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaFrame } from "react-native-safe-area-context";
-import { BottomBar } from "@/components/ui/bottom-bar";
-import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { Dialog } from "@/components/ui/dialog";
-import { Divider } from "@/components/ui/divider";
-import { FileTextIcon } from "@/components/ui/icons";
-import { ListItem } from "@/components/ui/list";
-import { PageIndicator } from "@/components/ui/page-indicator";
-import { Text } from "@/components/ui/text";
-import { TopBar } from "@/components/ui/top-bar";
-import { useSides } from "@/components/ui/use-sides";
+import { BottomBar } from "@ui/mobile-soft/bottom-bar";
+import { BottomSheet } from "@ui/mobile-soft/bottom-sheet";
+import { Dialog } from "@ui/mobile-soft/dialog";
+import { Divider } from "@ui/mobile-soft/divider";
+import { FileTextIcon } from "@ui/mobile-soft/icons";
+import { ListItem } from "@ui/mobile-soft/list";
+import { PageIndicator } from "@ui/mobile-soft/page-indicator";
+import { Text } from "@ui/mobile-soft/text";
+import { TopBar } from "@ui/mobile-soft/top-bar";
+import { useSides } from "@ui/mobile-soft/use-sides";
 import { ShieldCheckIcon } from "../sample-icons";
 import { GatherArt, RemindArt, TogetherArt } from "./onboarding-art";
 

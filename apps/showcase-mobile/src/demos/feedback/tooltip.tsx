@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
-import { Tooltip, type TooltipPlacement } from "@/components/ui/tooltip";
+import { Button } from "@ui/mobile-soft/button";
+import { IconButton } from "@ui/mobile-soft/icon-button";
+import { Tooltip, type TooltipPlacement } from "@ui/mobile-soft/tooltip";
 import { BookmarkIcon, SettingsIcon } from "../../sample-icons";
 import { Section } from "../../section";
 

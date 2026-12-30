@@ -1,14 +1,14 @@
 import type { ComponentRef, Ref } from "react";
 import { type ImageSourcePropType, Pressable, ScrollView, View } from "react-native";
-import { Avatar } from "@/components/ui/avatar";
-import { EntryGrid } from "@/components/ui/entry-grid";
-import { ChevronRightIcon, MapPinIcon } from "@/components/ui/icons";
-import { useColor } from "@/components/ui/lib";
-import { ListGroup, ListItem } from "@/components/ui/list";
-import { Page } from "@/components/ui/page";
-import { PressLayer } from "@/components/ui/press-layer";
-import { Stat, StatGroup } from "@/components/ui/stat";
-import { Text } from "@/components/ui/text";
+import { Avatar } from "@ui/mobile-soft/avatar";
+import { EntryGrid } from "@ui/mobile-soft/entry-grid";
+import { ChevronRightIcon, MapPinIcon } from "@ui/mobile-soft/icons";
+import { useColor } from "@ui/mobile-soft/lib";
+import { ListGroup, ListItem } from "@ui/mobile-soft/list";
+import { Page } from "@ui/mobile-soft/page";
+import { PressLayer } from "@ui/mobile-soft/press-layer";
+import { Stat, StatGroup } from "@ui/mobile-soft/stat";
+import { Text } from "@ui/mobile-soft/text";
 import {
   CalendarCheckIcon,
   CircleQuestionMarkIcon,

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Button } from "@/components/ui/button";
-import { PageIndicator } from "@/components/ui/page-indicator";
-import { Text } from "@/components/ui/text";
+import { Button } from "@ui/mobile-soft/button";
+import { PageIndicator } from "@ui/mobile-soft/page-indicator";
+import { Text } from "@ui/mobile-soft/text";
 import { Section } from "../../section";
 
 /** 5 页以内是圆点，更多时自动换成数字 */

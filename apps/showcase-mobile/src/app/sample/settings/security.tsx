@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { WechatLogo } from "@/components/ui/social-logo";
+import { WechatLogo } from "@ui/mobile-soft/social-logo";
 import { AccountSecurityPage } from "../../../layouts/account-security";
 import { useNetwork } from "../../../sample-app/network";
 import { useSession } from "../../../sample-app/session";

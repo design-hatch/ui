@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { SearchField } from "@/components/ui/search-field";
+import { SearchField } from "@ui/mobile-soft/search-field";
 import { Section } from "../../section";
 
 export function SearchFieldDemo() {

@@ -1,6 +1,6 @@
 // 清单要守的几条规则。每个函数返回不合规的地方，空数组就是通过。
 import { posix } from "node:path";
-import { allComponents, type RegistryConfig } from "./config.ts";
+import { allComponents, type Catalog } from "./config.ts";
 import type { RegistryItem } from "./items.ts";
 
 /** 清单里的组件和它的源码 */
@@ -52,8 +52,8 @@ export function unknownThemeNames(items: RegistryItem[], css: string): string[] 
 }
 
 /** 颜色不能写死，登记了 officialColors 的除外 */
-export function hardcodedColors(items: RegistryItem[], config: RegistryConfig): string[] {
-  const components = allComponents(config);
+export function hardcodedColors(items: RegistryItem[], catalog: Catalog): string[] {
+  const components = allComponents(catalog);
   return sources(items)
     .filter(({ name }) => !components[name]?.officialColors)
     .filter(({ content }) => /#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(content))
@@ -83,8 +83,8 @@ export function motionMismatches(
  * 对外的组件在展示应用里都要有示例，分类目录和文件名跟组件的一样；组件删掉了，示例也要删。
  * files 是示例目录里的文件，例如 basic/button.tsx
  */
-export function demoMismatches(config: RegistryConfig, files: readonly string[]): string[] {
-  const expected = Object.entries(config.groups).flatMap(([group, { components }]) =>
+export function demoMismatches(catalog: Catalog, files: readonly string[]): string[] {
+  const expected = Object.entries(catalog.groups).flatMap(([group, { components }]) =>
     Object.keys(components).map((name) => `${group}/${name}.tsx`),
   );
   return [
@@ -93,10 +93,17 @@ export function demoMismatches(config: RegistryConfig, files: readonly string[])
   ];
 }
 
-/** 展示应用不能引用只给组件内部用的部件；files 是展示应用的源码，键是路径 */
+/**
+ * 展示应用不能引用只给组件内部用的部件；files 是展示应用的源码，键是路径。
+ * 按装进项目后的路径、组件库的包名和指到组件库目录里的相对路径三种写法查
+ */
 export function importedParts(files: ReadonlyMap<string, string>): string[] {
   return [...files].flatMap(([path, content]) =>
-    [...content.matchAll(/"@\/components\/ui\/(parts\/[^"]+)"/g)].map(([, id]) => `${path}: ${id}`),
+    [
+      ...content.matchAll(
+        /"(?:@\/components\/ui|@ui\/[\w-]+|(?:\.\.\/)+packages\/[\w-]+\/src)\/(parts\/[^"]+)"/g,
+      ),
+    ].map(([, id]) => `${path}: ${id}`),
   );
 }
 

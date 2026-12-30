@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Radio } from "@/components/ui/radio";
+import { Radio } from "@ui/mobile-soft/radio";
 import { Section } from "../../section";
 
 const OPTIONS = ["选项一", "选项二", "选项三"];

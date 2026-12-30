@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import type { LocateButtonState } from "@/components/ui/locate-button";
-import { toast } from "@/components/ui/toast";
+import type { LocateButtonState } from "@ui/mobile-soft/locate-button";
+import { toast } from "@ui/mobile-soft/toast";
 import type { Spot } from "./map-canvas";
 
 /** 取我现在的位置。没成功时返回原因，页面用轻提示写出来 */

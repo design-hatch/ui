@@ -1,20 +1,20 @@
 import { type ReactNode, useState } from "react";
 import { Keyboard, ScrollView, View } from "react-native";
-import { Banner } from "@/components/ui/banner";
-import { BottomBar } from "@/components/ui/bottom-bar";
-import { Calendar } from "@/components/ui/calendar";
-import { addDays, dayNumber, formatDay } from "@/components/ui/date";
-import { DescriptionItem, DescriptionList } from "@/components/ui/description-list";
-import { Dialog } from "@/components/ui/dialog";
-import { Picker } from "@/components/ui/picker";
-import { QuickDate } from "@/components/ui/quick-date";
-import { SectionHeader } from "@/components/ui/section-header";
-import { SelectField } from "@/components/ui/select-field";
-import { Steps } from "@/components/ui/steps";
-import { TextField } from "@/components/ui/text-field";
-import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "@/components/ui/use-scrolled";
-import { useSides } from "@/components/ui/use-sides";
+import { Banner } from "@ui/mobile-soft/banner";
+import { BottomBar } from "@ui/mobile-soft/bottom-bar";
+import { Calendar } from "@ui/mobile-soft/calendar";
+import { addDays, dayNumber, formatDay } from "@ui/mobile-soft/date";
+import { DescriptionItem, DescriptionList } from "@ui/mobile-soft/description-list";
+import { Dialog } from "@ui/mobile-soft/dialog";
+import { Picker } from "@ui/mobile-soft/picker";
+import { QuickDate } from "@ui/mobile-soft/quick-date";
+import { SectionHeader } from "@ui/mobile-soft/section-header";
+import { SelectField } from "@ui/mobile-soft/select-field";
+import { Steps } from "@ui/mobile-soft/steps";
+import { TextField } from "@ui/mobile-soft/text-field";
+import { TopBar } from "@ui/mobile-soft/top-bar";
+import { useScrolled } from "@ui/mobile-soft/use-scrolled";
+import { useSides } from "@ui/mobile-soft/use-sides";
 import type { Activity } from "./activity-detail";
 
 export type SignUpForm = {

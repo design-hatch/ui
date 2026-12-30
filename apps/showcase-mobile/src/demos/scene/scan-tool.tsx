@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { ImageIcon } from "@/components/ui/icons";
-import { ScanTool } from "@/components/ui/scan-tool";
+import { ImageIcon } from "@ui/mobile-soft/icons";
+import { ScanTool } from "@ui/mobile-soft/scan-tool";
 import { ScanIcon, FlashlightIcon } from "../../sample-icons";
 import { Section } from "../../section";
 

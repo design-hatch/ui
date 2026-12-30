@@ -5,7 +5,7 @@ import {
   finishLeaving,
   startLeaving,
   whenClear,
-} from "../registry/mobile/ui/parts/overlay-queue.ts";
+} from "../packages/mobile-soft/src/parts/overlay-queue.ts";
 
 /** 记下有没有轮到它 */
 function wait() {

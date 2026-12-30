@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState } from "react";
-import type { UploadState } from "@/components/ui/upload-file-item";
+import type { UploadState } from "@ui/mobile-soft/upload-file-item";
 
 /** 没提交成功的原因 */
 export type SubmitFailure = { title: string; message?: string };

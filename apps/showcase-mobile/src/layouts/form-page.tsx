@@ -9,9 +9,9 @@ import {
   useState,
 } from "react";
 import { Keyboard, type LayoutRectangle, type ScrollView, View } from "react-native";
-import { Banner } from "@/components/ui/banner";
-import { DURATION } from "@/components/ui/motion";
-import { Page } from "@/components/ui/page";
+import { Banner } from "@ui/mobile-soft/banner";
+import { DURATION } from "@ui/mobile-soft/motion";
+import { Page } from "@ui/mobile-soft/page";
 import { type SubmitResult, type Upload, useSubmit } from "./use-submit";
 
 /** 有没传上去的，要先重试或删掉。怎么处理由上传组件自己写在下面，这里只算一处错误 */

@@ -1,10 +1,10 @@
 import { FlatList, type ImageSourcePropType, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Card } from "@/components/ui/card";
-import { PlusIcon } from "@/components/ui/icons";
-import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "@/components/ui/use-scrolled";
-import { useSides } from "@/components/ui/use-sides";
+import { Card } from "@ui/mobile-soft/card";
+import { PlusIcon } from "@ui/mobile-soft/icons";
+import { TopBar } from "@ui/mobile-soft/top-bar";
+import { useScrolled } from "@ui/mobile-soft/use-scrolled";
+import { useSides } from "@ui/mobile-soft/use-sides";
 
 export type Album = { image: ImageSourcePropType; title: string; count: number };
 

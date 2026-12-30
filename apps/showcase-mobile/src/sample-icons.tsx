@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Svg, { Circle, Line, Path, Rect } from "react-native-svg";
 
-/** 示例用的业务图标，取自 Lucide。组件自带的图标在 registry/mobile/ui/common/icons.tsx，不要混用 */
+/** 示例用的业务图标，取自 Lucide。组件自带的图标在 packages/mobile-soft/src/common/icons.tsx，不要混用 */
 type IconProps = { size?: number; color?: string };
 
 function icon(name: string, children: ReactNode, strokeWidth = 2) {

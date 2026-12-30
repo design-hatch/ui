@@ -1,6 +1,6 @@
 import { View } from "react-native";
-import { BrandLogo } from "@/components/ui/brand-logo";
-import { Text } from "@/components/ui/text";
+import { BrandLogo } from "@ui/mobile-soft/brand-logo";
+import { Text } from "@ui/mobile-soft/text";
 import { Section } from "../../section";
 
 export function BrandLogoDemo() {

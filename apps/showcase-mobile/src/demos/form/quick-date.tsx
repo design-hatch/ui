@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { QuickDate } from "@/components/ui/quick-date";
+import { QuickDate } from "@ui/mobile-soft/quick-date";
 import { Section } from "../../section";
 
 const DAYS = [

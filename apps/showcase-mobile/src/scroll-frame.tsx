@@ -2,7 +2,7 @@ import { type ReactNode, useState } from "react";
 import { Modal, ScrollView, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ui/mobile-soft/button";
 import { InPage } from "./pane";
 
 /**

@@ -10,6 +10,7 @@
     "build:tokens": "pnpm --filter @ui/tokens build",
     "build:registry": "pnpm --filter @ui/registry-builder build",
     "build": "pnpm -r build",
+    "gen:exports": "pnpm --filter @ui/registry-builder gen:exports",
     "serve:registry": "pnpm --filter @ui/registry-builder serve",
     "typecheck": "tsc --noEmit && pnpm -r typecheck",
     "test": "node --test test/*.test.ts && pnpm -r test",

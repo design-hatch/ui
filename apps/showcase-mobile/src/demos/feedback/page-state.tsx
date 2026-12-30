@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Button, type ButtonStatus } from "@/components/ui/button";
-import { PageState, type PageStateType } from "@/components/ui/page-state";
+import { Button, type ButtonStatus } from "@ui/mobile-soft/button";
+import { PageState, type PageStateType } from "@ui/mobile-soft/page-state";
 import { Section } from "../../section";
 
 const STATES: {

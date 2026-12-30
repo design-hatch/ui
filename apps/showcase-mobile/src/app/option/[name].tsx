@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { CloudAlertIcon, HourglassIcon, UserIcon, WifiOffIcon } from "@/components/ui/icons";
+import { CloudAlertIcon, HourglassIcon, UserIcon, WifiOffIcon } from "@ui/mobile-soft/icons";
 import { SettingsChoicePage } from "../../layouts/settings-choice";
 import { NETWORKS, setNetworkChoice, useNetworkChoice } from "../../sample-app/network";
 import { setStartChoice, STARTS, useStartChoice } from "../../sample-app/session";

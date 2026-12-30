@@ -1,6 +1,6 @@
 import { useRef } from "react";
-import { Banner } from "@/components/ui/banner";
-import { toast } from "@/components/ui/toast";
+import { Banner } from "@ui/mobile-soft/banner";
+import { toast } from "@ui/mobile-soft/toast";
 
 /** 设计稿“状态_断网 · 有内容”：断网前加载过的内容照样能看，只在最上面放一条横幅 */
 export function OfflineBanner({

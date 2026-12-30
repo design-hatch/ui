@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Button } from "@/components/ui/button";
-import { ProgressBar } from "@/components/ui/progress-bar";
+import { Button } from "@ui/mobile-soft/button";
+import { ProgressBar } from "@ui/mobile-soft/progress-bar";
 import { Section } from "../../section";
 
 export function ProgressBarDemo() {

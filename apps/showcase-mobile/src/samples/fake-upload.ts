@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { UploadFile } from "@/components/ui/file-upload";
-import type { UploadImage } from "@/components/ui/image-upload";
+import type { UploadFile } from "@ui/mobile-soft/file-upload";
+import type { UploadImage } from "@ui/mobile-soft/image-upload";
 import type { Upload } from "../layouts/use-submit";
 import { SheetIcon } from "../sample-icons";
 import { LONG_WAIT } from "./fake-load";

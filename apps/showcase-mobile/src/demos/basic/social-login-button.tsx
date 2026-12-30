@@ -1,8 +1,8 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { View } from "react-native";
-import { SocialLoginButton } from "@/components/ui/social-login-button";
-import { WechatLogo } from "@/components/ui/social-logo";
-import { Text } from "@/components/ui/text";
+import { SocialLoginButton } from "@ui/mobile-soft/social-login-button";
+import { WechatLogo } from "@ui/mobile-soft/social-logo";
+import { Text } from "@ui/mobile-soft/text";
 import { Section } from "../../section";
 
 function Labeled({ label, children }: { label: string; children: ReactNode }) {

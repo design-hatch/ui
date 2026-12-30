@@ -1,6 +1,6 @@
 # 更新装好的组件
 
-下面以移动端为例，管理后台把 `@ui-mobile` 换成 `@ui-admin`，网站换成 `@ui-web`，桌面端换成 `@ui-desktop`。
+这篇说装源码的三个端，移动端是包，升级换版本就行，见[移动端的装进项目](mobile/install.md)。下面以管理后台为例，网站把 `@ui-admin` 换成 `@ui-web`，桌面端换成 `@ui-desktop`。
 
 装好的源码归项目所有，可以随便改。更新要加 `--overwrite` 重新安装，它会连依赖的部件一起覆盖：只更新 `dialog`，改过的 `text.tsx`、`button.tsx` 也会还原成原版，没提交过的改动找不回来。所以留一个只放原版的分支，新旧两边由 git 合并。
 
@@ -18,7 +18,7 @@ git branch ui-vendor
 
 ```bash
 git switch ui-vendor
-npx shadcn@4.24.1 add @ui-mobile/dialog --overwrite
+npx shadcn@4.24.1 add @ui-admin/dialog --overwrite
 git add -A && git commit -m "更新组件库"
 git switch main && git merge ui-vendor
 ```
@@ -32,7 +32,7 @@ git switch main && git merge ui-vendor
 要把装过的全部更新一遍，还是在 `ui-vendor` 分支上，把上面的 `add` 换成下面这条。它按 `src/components/ui/` 里的文件名列出装过的，所以这个分支的这个目录里只能有组件库的文件：
 
 ```bash
-npx shadcn@4.24.1 add @ui-mobile/theme $(find src/components/ui -name '*.ts*' | sed -E 's|.*/(.*)\.tsx?$|@ui-mobile/\1|') --overwrite
+npx shadcn@4.24.1 add @ui-admin/theme $(find src/components/ui -name '*.ts*' | sed -E 's|.*/(.*)\.tsx?$|@ui-admin/\1|') --overwrite
 ```
 
 ## 2026-12-27 以前装的项目
@@ -42,5 +42,3 @@ npx shadcn@4.24.1 add @ui-mobile/theme $(find src/components/ui -name '*.ts*' | 
 ```bash
 for file in src/components/ui/parts/*; do rm -f "src/components/ui/$(basename "$file")"; done
 ```
-
-移动端的 `Divider` 同时从 `list.tsx` 拆了出来，改从 `@/components/ui/divider` 引入。

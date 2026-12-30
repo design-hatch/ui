@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { MapPinIcon } from "@/components/ui/icons";
-import { Picker } from "@/components/ui/picker";
-import { SelectField } from "@/components/ui/select-field";
+import { MapPinIcon } from "@ui/mobile-soft/icons";
+import { Picker } from "@ui/mobile-soft/picker";
+import { SelectField } from "@ui/mobile-soft/select-field";
 import { CalendarIcon } from "../../sample-icons";
 import { Section } from "../../section";
 

@@ -5,6 +5,8 @@
 ```bash
 pnpm build         # 生成主题和安装清单
 pnpm check         # 格式、生成结果是否最新、类型、测试
+pnpm gen:exports   # 增删移动端对外的文件后，更新组件库的 exports
+pnpm --filter @ui/mobile-soft pack:local   # 打成本地包，放在 node_modules/.cache/ui-packages/
 pnpm --filter @ui/showcase-admin dev   # 管理后台的展示应用，打开 http://localhost:5180
 pnpm --filter @ui/showcase-web dev     # 网站的展示应用，打开 http://localhost:5190
 pnpm --filter @ui/showcase-desktop dev # 桌面端的展示应用，打开 http://localhost:5200
@@ -29,4 +31,4 @@ ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a pnpm --filter @ui/showcase
 
 ## 试装没推送的改动
 
-在本仓库运行 `pnpm serve:registry`，把项目里的清单地址临时换成 `http://localhost:4873/r/mobile/{name}.json`，管理后台是 `r/admin/`，网站是 `r/web/`，桌面端是 `r/desktop/`。
+在本仓库运行 `pnpm serve:registry`，把项目里的清单地址临时换成 `http://localhost:4873/r/admin/{name}.json`，网站是 `r/web/`，桌面端是 `r/desktop/`。移动端是包，用上面的 `pack:local`。

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { ListGroup, ListItem } from "@/components/ui/list";
-import { PullRefresh } from "@/components/ui/pull-refresh";
-import { Switch } from "@/components/ui/switch";
+import { ListGroup, ListItem } from "@ui/mobile-soft/list";
+import { PullRefresh } from "@ui/mobile-soft/pull-refresh";
+import { Switch } from "@ui/mobile-soft/switch";
 import { ScrollFrame } from "../../scroll-frame";
 import { Section } from "../../section";
 

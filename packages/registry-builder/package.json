@@ -10,6 +10,7 @@
   "scripts": {
     "build": "node scripts/build.ts",
     "serve": "node scripts/serve.ts",
+    "gen:exports": "node scripts/exports.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts"
   },

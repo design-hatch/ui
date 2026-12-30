@@ -1,10 +1,10 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { View } from "react-native";
-import type { ContextMenuProps } from "@/components/ui/context-menu";
-import { CopyIcon, TrashIcon } from "@/components/ui/icons";
-import { MessageBubble } from "@/components/ui/message-bubble";
-import { Text } from "@/components/ui/text";
-import { toast } from "@/components/ui/toast";
+import type { ContextMenuProps } from "@ui/mobile-soft/context-menu";
+import { CopyIcon, TrashIcon } from "@ui/mobile-soft/icons";
+import { MessageBubble } from "@ui/mobile-soft/message-bubble";
+import { Text } from "@ui/mobile-soft/text";
+import { toast } from "@ui/mobile-soft/toast";
 import { SheetIcon } from "../../sample-icons";
 import { BROKEN_IMAGE, SAMPLE_IMAGE } from "../../sample-image";
 import { Section } from "../../section";

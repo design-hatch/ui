@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { SegmentedControl } from "@ui/mobile-soft/segmented-control";
 import { GridIcon, ListIcon } from "../../sample-icons";
 import { Section } from "../../section";
 

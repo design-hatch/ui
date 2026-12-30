@@ -4,8 +4,8 @@ import {
   SkeletonBlock,
   SkeletonGroup,
   type SkeletonType,
-} from "@/components/ui/skeleton";
-import { Text } from "@/components/ui/text";
+} from "@ui/mobile-soft/skeleton";
+import { Text } from "@ui/mobile-soft/text";
 import { Section } from "../../section";
 
 const TYPES: [SkeletonType, string][] = [

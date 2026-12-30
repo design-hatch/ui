@@ -1,8 +1,8 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { View } from "react-native";
-import { PageState } from "@/components/ui/page-state";
-import { StateArea } from "@/components/ui/state-area";
-import { TopBar } from "@/components/ui/top-bar";
+import { PageState } from "@ui/mobile-soft/page-state";
+import { StateArea } from "@ui/mobile-soft/state-area";
+import { TopBar } from "@ui/mobile-soft/top-bar";
 import { SCREENS } from "../../layouts/catalog";
 import type { ScreenName } from "../../layouts/names";
 

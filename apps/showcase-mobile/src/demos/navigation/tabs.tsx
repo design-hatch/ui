@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Tabs } from "@/components/ui/tabs";
+import { Tabs } from "@ui/mobile-soft/tabs";
 import { Section } from "../../section";
 
 const FEW = [

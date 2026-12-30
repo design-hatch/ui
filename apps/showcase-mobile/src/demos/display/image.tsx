@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { Button } from "@/components/ui/button";
-import { Image, type ImageRatio } from "@/components/ui/image";
-import { Text } from "@/components/ui/text";
+import { Button } from "@ui/mobile-soft/button";
+import { Image, type ImageRatio } from "@ui/mobile-soft/image";
+import { Text } from "@ui/mobile-soft/text";
 import { BROKEN_IMAGE, SAMPLE_IMAGE } from "../../sample-image";
 import { Section } from "../../section";
 

@@ -1,6 +1,6 @@
 import { View } from "react-native";
-import { useColor } from "@/components/ui/lib";
-import { Spinner } from "@/components/ui/spinner";
+import { useColor } from "@ui/mobile-soft/lib";
+import { Spinner } from "@ui/mobile-soft/spinner";
 import { Section } from "../../section";
 import { SizeHeader, SizeRow } from "../../size-row";
 

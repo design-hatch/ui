@@ -1,5 +1,5 @@
-import { FileUpload, type FileUploadProps } from "@/components/ui/file-upload";
-import { ImageUpload, type ImageUploadProps } from "@/components/ui/image-upload";
+import { FileUpload, type FileUploadProps } from "@ui/mobile-soft/file-upload";
+import { ImageUpload, type ImageUploadProps } from "@ui/mobile-soft/image-upload";
 import { FormField, FormPage, uploadError } from "./form-page";
 import type { SubmitResult } from "./use-submit";
 

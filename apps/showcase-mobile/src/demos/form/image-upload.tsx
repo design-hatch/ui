@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ImageUpload, type UploadImage } from "@/components/ui/image-upload";
+import { ImageUpload, type UploadImage } from "@ui/mobile-soft/image-upload";
 import { SAMPLE_IMAGE } from "../../sample-image";
 import { Section } from "../../section";
 

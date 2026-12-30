@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Keyboard, View } from "react-native";
-import { Banner } from "@/components/ui/banner";
-import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { Collapse } from "@/components/ui/collapse";
-import { Rating } from "@/components/ui/rating";
-import { Text } from "@/components/ui/text";
-import { TextArea } from "@/components/ui/text-area";
+import { Banner } from "@ui/mobile-soft/banner";
+import { BottomSheet } from "@ui/mobile-soft/bottom-sheet";
+import { Button } from "@ui/mobile-soft/button";
+import { Chip } from "@ui/mobile-soft/chip";
+import { Collapse } from "@ui/mobile-soft/collapse";
+import { Rating } from "@ui/mobile-soft/rating";
+import { Text } from "@ui/mobile-soft/text";
+import { TextArea } from "@ui/mobile-soft/text-area";
 import { type SubmitResult, useSubmit } from "./use-submit";
 
 export type ServiceRating = {

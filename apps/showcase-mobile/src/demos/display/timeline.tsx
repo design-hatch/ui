@@ -1,5 +1,5 @@
-import { Text } from "@/components/ui/text";
-import { Timeline, TimelineItem } from "@/components/ui/timeline";
+import { Text } from "@ui/mobile-soft/text";
+import { Timeline, TimelineItem } from "@ui/mobile-soft/timeline";
 import { Section } from "../../section";
 
 export function TimelineDemo() {

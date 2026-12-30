@@ -2,8 +2,7 @@
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css";
 @import "nativewind/theme";
-@import "@ui/tokens/native.css";
-@source "../../../registry/mobile/ui";
+@import "@ui/mobile-soft/theme.css";
 
 /* NativeWind 默认把 1rem 当作 14，设计稿按 16 计 */
 :root {

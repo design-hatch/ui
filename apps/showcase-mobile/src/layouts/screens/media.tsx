@@ -9,10 +9,10 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaFrame } from "react-native-safe-area-context";
-import { useStatusBarStyle } from "@/components/ui/status-bar";
-import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "@/components/ui/use-scrolled";
-import { useSides } from "@/components/ui/use-sides";
+import { useStatusBarStyle } from "@ui/mobile-soft/status-bar";
+import { TopBar } from "@ui/mobile-soft/top-bar";
+import { useScrolled } from "@ui/mobile-soft/use-scrolled";
+import { useSides } from "@ui/mobile-soft/use-sides";
 import { LONG_WAIT, wait } from "../../samples/fake-load";
 import { soon } from "../../soon";
 import type { Screens } from "../names";

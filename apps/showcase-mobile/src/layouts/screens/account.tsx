@@ -1,6 +1,6 @@
 import { View } from "react-native";
-import { TabBar } from "@/components/ui/tab-bar";
-import { toast } from "@/components/ui/toast";
+import { TabBar } from "@ui/mobile-soft/tab-bar";
+import { toast } from "@ui/mobile-soft/toast";
 import { AREAS } from "../../samples/account";
 import { LONG_WAIT, wait } from "../../samples/fake-load";
 import { TABS } from "../../samples/tabs";

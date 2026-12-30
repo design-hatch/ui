@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Dialog } from "@/components/ui/dialog";
+import { Dialog } from "@ui/mobile-soft/dialog";
 import { attempt, type Outcome } from "./attempt";
 
 /** 不能恢复的操作，最后确认一次。没成功时不关，原因写在对话框里 */

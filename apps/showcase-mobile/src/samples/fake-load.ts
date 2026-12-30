@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { LoadMoreStatus } from "@/components/ui/load-more";
+import type { LoadMoreStatus } from "@ui/mobile-soft/load-more";
 
 /** 假装去服务器拿数据，time 是要等多久，单位毫秒 */
 export const wait = (time: number) => new Promise<void>((resolve) => setTimeout(resolve, time));

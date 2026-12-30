@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Chip } from "@/components/ui/chip";
+import { Chip } from "@ui/mobile-soft/chip";
 import { SettingsIcon } from "../../sample-icons";
 import { Section } from "../../section";
 

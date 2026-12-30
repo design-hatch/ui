@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { CameraIcon, MapPinIcon } from "@/components/ui/icons";
-import { ListGroup } from "@/components/ui/list";
-import { PermissionItem } from "@/components/ui/permission-item";
-import { toast } from "@/components/ui/toast";
+import { CameraIcon, MapPinIcon } from "@ui/mobile-soft/icons";
+import { ListGroup } from "@ui/mobile-soft/list";
+import { PermissionItem } from "@ui/mobile-soft/permission-item";
+import { toast } from "@ui/mobile-soft/toast";
 import { BellIcon } from "../../sample-icons";
 import { Section } from "../../section";
 

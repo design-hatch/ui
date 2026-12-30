@@ -1,6 +1,6 @@
 import { useState } from "react";
-import type { UploadFile } from "@/components/ui/file-upload";
-import type { UploadImage } from "@/components/ui/image-upload";
+import type { UploadFile } from "@ui/mobile-soft/file-upload";
+import type { UploadImage } from "@ui/mobile-soft/image-upload";
 import { SheetIcon } from "../../sample-icons";
 import { ACTIVITY, NEW_FORM, TODAY } from "../../samples/data";
 import { useSampleForm } from "../../samples/fake-form";

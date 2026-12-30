@@ -1,6 +1,6 @@
 import { View } from "react-native";
-import { Stat, StatGroup } from "@/components/ui/stat";
-import { Text } from "@/components/ui/text";
+import { Stat, StatGroup } from "@ui/mobile-soft/stat";
+import { Text } from "@ui/mobile-soft/text";
 import { Section } from "../../section";
 
 export function StatDemo() {

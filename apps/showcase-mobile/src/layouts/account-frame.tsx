@@ -1,16 +1,16 @@
 import { type ComponentRef, type ReactNode, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Banner } from "@/components/ui/banner";
-import { Checkbox } from "@/components/ui/checkbox";
-import { useKeyboardOverlap } from "@/components/ui/keyboard";
-import { cx } from "@/components/ui/lib";
-import { Link } from "@/components/ui/link";
-import { StatusIcon } from "@/components/ui/status-icon";
-import { Text } from "@/components/ui/text";
-import { LargeTitle, TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "@/components/ui/use-scrolled";
-import { useSides } from "@/components/ui/use-sides";
+import { Banner } from "@ui/mobile-soft/banner";
+import { Checkbox } from "@ui/mobile-soft/checkbox";
+import { useKeyboardOverlap } from "@ui/mobile-soft/keyboard";
+import { cx } from "@ui/mobile-soft/lib";
+import { Link } from "@ui/mobile-soft/link";
+import { StatusIcon } from "@ui/mobile-soft/status-icon";
+import { Text } from "@ui/mobile-soft/text";
+import { LargeTitle, TopBar } from "@ui/mobile-soft/top-bar";
+import { useScrolled } from "@ui/mobile-soft/use-scrolled";
+import { useSides } from "@ui/mobile-soft/use-sides";
 import type { Agreement } from "./onboarding";
 
 // 登录、注册、验证码、找回密码共用的骨架和检查

@@ -1,6 +1,6 @@
 import { View } from "react-native";
-import { Fab } from "@/components/ui/fab";
-import { PlusIcon } from "@/components/ui/icons";
+import { Fab } from "@ui/mobile-soft/fab";
+import { PlusIcon } from "@ui/mobile-soft/icons";
 import { Section } from "../../section";
 
 export function FabDemo() {

@@ -1,0 +1,104 @@
+// 打成包的组件库：packages/ 下带 catalog.ts 的目录。检查和对外路径都从这里读。
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, relative, resolve, sep } from "node:path";
+import { pathToFileURL } from "node:url";
+import { allComponents, type Catalog } from "./config.ts";
+import { readImports } from "./imports.ts";
+import { type RegistryItem, root } from "./items.ts";
+import { COMMON, groupMismatches, listSources, type Source } from "./sources.ts";
+
+export type Library = {
+  /** 目录名，写成“端-风格”，例如 mobile-soft */
+  name: string;
+  /** 端的名字，对应 apps/showcase-<端> */
+  platform: string;
+  dir: string;
+  catalog: Catalog;
+  manifest: {
+    name: string;
+    exports: Record<string, string>;
+    publishConfig: { exports: Record<string, unknown> };
+    dependencies?: Record<string, string>;
+    peerDependencies?: Record<string, string>;
+  };
+};
+
+export async function loadLibraries(): Promise<Library[]> {
+  const base = resolve(root, "packages");
+  const libraries: Library[] = [];
+  for (const name of readdirSync(base).sort()) {
+    const dir = resolve(base, name);
+    const file = resolve(dir, "catalog.ts");
+    if (!existsSync(file)) continue;
+    const loaded: { default: Catalog } = await import(pathToFileURL(file).href);
+    const manifest = JSON.parse(readFileSync(resolve(dir, "package.json"), "utf8"));
+    const [platform = name] = name.split("-");
+    libraries.push({ name, platform, dir, catalog: loaded.default, manifest });
+  }
+  return libraries;
+}
+
+/** 从库的目录写起的路径，用 / 分隔 */
+const within = (dir: string, path: string) => relative(dir, path).split(sep).join("/");
+
+/**
+ * package.json 里应有的两份 exports：仓库里指向源码，发布时指向 dist。
+ * 登记的组件和 common/ 里的对外，路径不带分类；parts/ 不对外
+ */
+export function libraryExports({ dir, catalog }: Pick<Library, "dir" | "catalog">) {
+  const components = allComponents(catalog);
+  const open = [...listSources(resolve(dir, "src")).values()]
+    .filter(({ name, group }) => group === COMMON || components[name])
+    .sort((a, b) => (a.name < b.name ? -1 : 1));
+  const files: [string, string][] = [
+    ...open.map(({ name, path }): [string, string] => [`./${name}`, `./${within(dir, path)}`]),
+    ["./theme.css", "./src/theme.css"],
+    ["./package.json", "./package.json"],
+  ];
+  const published = files.map(([key, file]) => {
+    const built = file.replace(/^\.\/src\//, "./dist/");
+    const script = built.replace(/\.tsx?$/, "");
+    return [key, script === built ? built : { types: `${script}.d.ts`, default: `${script}.js` }];
+  });
+  return {
+    exports: Object.fromEntries(files),
+    publishExports: Object.fromEntries(published) as Record<string, unknown>,
+  };
+}
+
+/**
+ * 把组件库的源码整理成和安装清单一样的形状，好用同一套检查。
+ * 登记和目录对不上、引用了没写进 package.json 的包、相对路径指不到 src/ 里的源码，都直接报错
+ */
+export function buildLibraryItems({ dir, catalog, manifest }: Library): RegistryItem[] {
+  const allowed = new Set(Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies }));
+  const sources = listSources(resolve(dir, "src"));
+  const problems = groupMismatches(sources.values(), catalog, {
+    file: "catalog.ts",
+    dir: "src",
+  });
+  if (problems.length > 0) throw new Error(problems.join("\n"));
+  const components = allComponents(catalog);
+  /** 不带扩展名的路径 → 引用时的名字 */
+  const keys = new Map([...sources].map(([key, { path }]) => [path.replace(/\.tsx?$/, ""), key]));
+  const localName = (from: Source) => (id: string) => {
+    if (!id.startsWith(".")) return undefined;
+    const key = keys.get(resolve(dirname(from.path), id));
+    if (!key) throw new Error(`${from.name} 引用了不存在的 ${id}`);
+    return key;
+  };
+
+  return [...sources.values()].map((source) => {
+    const content = readFileSync(source.path, "utf8");
+    const component = components[source.name];
+    const { local } = readImports(content, allowed, localName(source));
+    return {
+      $schema: "",
+      name: source.name,
+      type: "registry:ui",
+      ...(component && { title: component.title, categories: [component.category] }),
+      registryDependencies: local.map((key) => `${manifest.name}/${sources.get(key)?.name}`),
+      files: [{ path: within(root, source.path), type: "registry:ui", content }],
+    };
+  });
+}

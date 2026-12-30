@@ -1,8 +1,8 @@
 import { View } from "react-native";
-import { PageState } from "@/components/ui/page-state";
-import { formatDay } from "@/components/ui/date";
-import { StateArea } from "@/components/ui/state-area";
-import { TopBar } from "@/components/ui/top-bar";
+import { PageState } from "@ui/mobile-soft/page-state";
+import { formatDay } from "@ui/mobile-soft/date";
+import { StateArea } from "@ui/mobile-soft/state-area";
+import { TopBar } from "@ui/mobile-soft/top-bar";
 import type { Activity } from "./activity-detail";
 
 /** 设计稿“状态_提交成功”：不放返回按钮，免得回到已经提交的表单 */

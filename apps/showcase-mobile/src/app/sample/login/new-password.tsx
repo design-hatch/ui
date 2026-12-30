@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/mobile-soft/toast";
 import { NewPasswordPage } from "../../../layouts/new-password";
 import { useNetwork } from "../../../sample-app/network";
 import { useFinishLogin } from "../../../sample-app/session";

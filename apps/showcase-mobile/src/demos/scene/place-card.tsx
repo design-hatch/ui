@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { Button } from "@/components/ui/button";
-import { PlaceCard } from "@/components/ui/place-card";
-import { Text } from "@/components/ui/text";
+import { Button } from "@ui/mobile-soft/button";
+import { PlaceCard } from "@ui/mobile-soft/place-card";
+import { Text } from "@ui/mobile-soft/text";
 import { Section } from "../../section";
 
 const nothing = () => {};

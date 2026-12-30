@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from "react";
 import { View } from "react-native";
-import { Stepper } from "@/components/ui/stepper";
-import { Text } from "@/components/ui/text";
+import { Stepper } from "@ui/mobile-soft/stepper";
+import { Text } from "@ui/mobile-soft/text";
 import { Section } from "../../section";
 
 function Row({ label, children }: { label: string; children: ReactNode }) {

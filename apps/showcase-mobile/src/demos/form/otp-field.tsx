@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { OtpField } from "@/components/ui/otp-field";
+import { OtpField } from "@ui/mobile-soft/otp-field";
 import { Section } from "../../section";
 
 export function OtpFieldDemo() {

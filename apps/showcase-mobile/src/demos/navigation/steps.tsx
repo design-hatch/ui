@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Button } from "@/components/ui/button";
-import { Steps } from "@/components/ui/steps";
+import { Button } from "@ui/mobile-soft/button";
+import { Steps } from "@ui/mobile-soft/steps";
 import { Section } from "../../section";
 
 const ITEMS = ["填写资料", "验证身份", "确认信息", "完成"].map((title) => ({

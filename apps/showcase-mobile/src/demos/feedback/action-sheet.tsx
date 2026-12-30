@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { ActionSheet } from "@/components/ui/action-sheet";
-import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
-import { TrashIcon } from "@/components/ui/icons";
-import { Text } from "@/components/ui/text";
+import { ActionSheet } from "@ui/mobile-soft/action-sheet";
+import { Button } from "@ui/mobile-soft/button";
+import { Dialog } from "@ui/mobile-soft/dialog";
+import { TrashIcon } from "@ui/mobile-soft/icons";
+import { Text } from "@ui/mobile-soft/text";
 import { FolderInputIcon, PencilIcon, ShareIcon } from "../../sample-icons";
 import { Section } from "../../section";
 

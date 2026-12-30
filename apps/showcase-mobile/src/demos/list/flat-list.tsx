@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { FlatList } from "@/components/ui/flat-list";
-import { ListItem } from "@/components/ui/list";
-import type { LoadMoreStatus } from "@/components/ui/load-more";
-import { PageState } from "@/components/ui/page-state";
+import { FlatList } from "@ui/mobile-soft/flat-list";
+import { ListItem } from "@ui/mobile-soft/list";
+import type { LoadMoreStatus } from "@ui/mobile-soft/load-more";
+import { PageState } from "@ui/mobile-soft/page-state";
 import { ScrollFrame } from "../../scroll-frame";
 import { Section } from "../../section";
 

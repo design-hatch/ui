@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 import { BackHandler, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BottomBar } from "@/components/ui/bottom-bar";
-import { ContextMenu } from "@/components/ui/context-menu";
-import { Dialog } from "@/components/ui/dialog";
-import { FlatList } from "@/components/ui/flat-list";
-import { SearchIcon, TrashIcon } from "@/components/ui/icons";
-import { type IconComponent, useColor } from "@/components/ui/lib";
-import { ListItem } from "@/components/ui/list";
-import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "@/components/ui/use-scrolled";
-import { TAB_BAR_SPACE } from "@/components/ui/use-sides";
+import { BottomBar } from "@ui/mobile-soft/bottom-bar";
+import { ContextMenu } from "@ui/mobile-soft/context-menu";
+import { Dialog } from "@ui/mobile-soft/dialog";
+import { FlatList } from "@ui/mobile-soft/flat-list";
+import { SearchIcon, TrashIcon } from "@ui/mobile-soft/icons";
+import { type IconComponent, useColor } from "@ui/mobile-soft/lib";
+import { ListItem } from "@ui/mobile-soft/list";
+import { TopBar } from "@ui/mobile-soft/top-bar";
+import { useScrolled } from "@ui/mobile-soft/use-scrolled";
+import { TAB_BAR_SPACE } from "@ui/mobile-soft/use-sides";
 import {
   BellIcon,
   CircleCheckIcon,

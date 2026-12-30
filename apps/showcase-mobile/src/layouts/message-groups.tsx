@@ -1,9 +1,9 @@
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { FlatList, type FlatListSection } from "@/components/ui/flat-list";
-import { ListItem } from "@/components/ui/list";
-import { LargeTitle, TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "@/components/ui/use-scrolled";
+import { FlatList, type FlatListSection } from "@ui/mobile-soft/flat-list";
+import { ListItem } from "@ui/mobile-soft/list";
+import { LargeTitle, TopBar } from "@ui/mobile-soft/top-bar";
+import { useScrolled } from "@ui/mobile-soft/use-scrolled";
 import { SquarePenIcon } from "../sample-icons";
 import type { Message } from "./messages";
 
