@@ -9,8 +9,5 @@
       "type": "registry:ui",
       "content": "type IsDisabled = (day: string) => boolean;\n\n/**\n * 日历里按 Page Down、End 这些键时落在哪一天：从排好先后的日子里，找离 wanted 最近的能选的，\n * 一样近时要前面的，一天都不能选时是 null。不依赖界面，测试直接加载这个文件\n */\nexport function nearestDay(\n  days: readonly string[],\n  wanted: string,\n  isDisabled: IsDisabled,\n): string | null {\n  const last = days.length - 1;\n  const goal = days.findIndex((day) => day >= wanted);\n  const at = goal < 0 ? last : goal;\n  for (let far = 0; far <= last; far++) {\n    for (const day of [days[at - far], days[at + far]])\n      if (day !== undefined && !isDisabled(day)) return day;\n  }\n  return null;\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

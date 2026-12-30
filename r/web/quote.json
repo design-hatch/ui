@@ -18,8 +18,5 @@
       "type": "registry:ui",
       "content": "import { Quote as QuoteIcon } from \"lucide-react\";\nimport type { ReactNode } from \"react\";\nimport { cx } from \"@/components/ui/lib\";\n\nexport type QuoteProps = {\n  /** inline 是正文里引别人的话，featured 在一节里强调一句话 */\n  variant?: \"inline\" | \"featured\";\n  /** 照原话写 */\n  children: ReactNode;\n  /** 说话的人和身份，例如“周宁，项目经理”。没有出处的观点直接写进正文，不用它 */\n  source: ReactNode;\n  /** 只用来排布，例如 my-6 */\n  className?: string;\n};\n\n/** 引用 Quote：正文里引别人的话，写明是谁说的 */\nexport function Quote({ variant = \"inline\", children, source, className }: QuoteProps) {\n  const featured = variant === \"featured\";\n  return (\n    <figure\n      className={cx(\n        \"flex flex-col\",\n        featured\n          ? \"items-center gap-5 py-8 text-center\"\n          : \"gap-3 border-l-4 border-ui-border-selected py-1 pl-5\",\n        className,\n      )}\n    >\n      {featured && <QuoteIcon aria-hidden size={32} className=\"shrink-0 text-ui-brand-text\" />}\n      <blockquote\n        className={cx(\n          \"text-ui-text-primary\",\n          featured ? \"text-ui-4xl leading-ui-snug font-bold\" : \"text-ui-xl leading-ui-relaxed\",\n        )}\n      >\n        {children}\n      </blockquote>\n      <figcaption className=\"text-ui-md text-ui-text-secondary\">{source}</figcaption>\n    </figure>\n  );\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

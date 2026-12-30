@@ -11,8 +11,5 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport { useSyncExternalStore } from \"react\";\nimport { today } from \"@/components/ui/date\";\n\nconst DAY = 86_400_000;\n\n/** 过了半夜说一声。电脑睡着时定时器不走，所以回到窗口时也看一眼 */\nfunction subscribe(changed: () => void) {\n  let timer = 0;\n  const wait = () => {\n    const now = new Date();\n    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();\n    timer = window.setTimeout(\n      () => {\n        changed();\n        wait();\n      },\n      Math.min(Math.max(next - now.getTime(), 1000), DAY),\n    );\n  };\n  wait();\n  window.addEventListener(\"focus\", changed);\n  document.addEventListener(\"visibilitychange\", changed);\n  return () => {\n    window.clearTimeout(timer);\n    window.removeEventListener(\"focus\", changed);\n    document.removeEventListener(\"visibilitychange\", changed);\n  };\n}\n\n/** 今天是哪一天。桌面应用常常开着过夜，到了第二天会跟着换 */\nexport const useToday = () => useSyncExternalStore(subscribe, today, today);\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

@@ -4,7 +4,9 @@ import { test } from "node:test";
 import { parseTokens } from "../src/schema.ts";
 import { buildTheme, PLATFORMS } from "../src/theme.ts";
 
-const tokens = parseTokens(readFileSync(new URL("../design/tokens.json", import.meta.url), "utf8"));
+const tokens = parseTokens(
+  readFileSync(new URL("../../../design/foundations/tokens.json", import.meta.url), "utf8"),
+);
 
 /** 取出每处匹配里括号圈住的那一段 */
 const captures = (text: string, pattern: RegExp): string[] =>

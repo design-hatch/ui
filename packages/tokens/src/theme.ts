@@ -7,7 +7,7 @@ export type Platform = (typeof PLATFORMS)[number];
 
 const HEADER =
   "/* 由 pnpm build:tokens 生成，不要手改。换肤时在项目自己的 CSS 里覆盖 --ui-palette-brand-*。 */\n";
-/** 网站的断点，设计变量里没有，见 workspace 的 platforms/web/README.md“尺寸和断点”。单位和 Tailwind 自带的一样用 rem，混用时先后才不会乱 */
+/** 网站的断点，设计变量里没有，见 design/web/README.md“尺寸和断点”。单位和 Tailwind 自带的一样用 rem，混用时先后才不会乱 */
 const BREAKPOINTS = { tablet: "48rem", desktop: "75rem" };
 /**
  * Windows 高对比度下换成系统色的文字和图标。底色和文字由浏览器换，图标自己带的颜色不换：压在实心底色上的白图标，

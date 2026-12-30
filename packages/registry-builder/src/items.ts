@@ -2,7 +2,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import source from "@ui/tokens/source.json" with { type: "json" };
 import { allComponents, type RegistryConfig } from "./config.ts";
 import { readImports } from "./imports.ts";
 import { groupMismatches, listSources } from "./sources.ts";
@@ -35,7 +34,6 @@ export type RegistryItem = {
   dependencies?: string[];
   registryDependencies?: string[];
   files: RegistryFile[];
-  meta: { designCommit: string };
 };
 
 /** 找出所有的端：registry/ 下带 registry.ts 的目录 */
@@ -61,7 +59,6 @@ export function readTheme(platform: RegistryConfig["theme"]["platform"]) {
 export function buildItems({ dir, config }: Registry): RegistryItem[] {
   const dependencies = config.dependencies ?? {};
   const allowed = new Set([...config.peers, ...Object.keys(dependencies)]);
-  const meta = { designCommit: source.commit };
   const sources = listSources(resolve(dir, "ui"));
   const problems = groupMismatches(sources.values(), config);
   if (problems.length > 0) throw new Error(problems.join("\n"));
@@ -90,7 +87,6 @@ export function buildItems({ dir, config }: Registry): RegistryItem[] {
         .sort(),
       // 路径从 ui/ 写起：shadcn 按它认出这是 ui 目录里的文件，装到使用方的 ui 目录下
       files: [{ path: `ui/${target}`, type: "registry:ui", content }],
-      meta,
     };
   });
 
@@ -109,7 +105,6 @@ export function buildItems({ dir, config }: Registry): RegistryItem[] {
         content: theme.content,
       },
     ],
-    meta,
   });
   return items;
 }

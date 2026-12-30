@@ -11,8 +11,5 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport { useState } from \"react\";\nimport { cx, type IconComponent } from \"@/components/ui/lib\";\n\nexport type ThumbProps = {\n  /** 图片的地址。没有时传 null，只有渐变的占位；空的字符串也算没有 */\n  src: string | null;\n  /** 没加载出来时换成它 */\n  icon: IconComponent;\n  iconSize?: number;\n  className?: string;\n};\n\n/** 缩略图：先是渐变的占位，滚到附近才加载，加载不出来换成图标。旁边写着名称，读屏跳过它 */\nexport function Thumb({ src: given, icon: Icon, iconSize = 24, className }: ThumbProps) {\n  const src = given || null;\n  /** 没加载出来的是哪一张：换了图片要重新试 */\n  const [broken, setBroken] = useState<string | null>(null);\n  return (\n    <span\n      aria-hidden\n      className={cx(\n        \"relative flex items-center justify-center overflow-hidden rounded-ui-md bg-linear-to-bl from-ui-border-default to-ui-brand-muted\",\n        className,\n      )}\n    >\n      {/* 一直都在：拖动时跟着光标的图标从这里取 */}\n      <Icon\n        data-icon=\"\"\n        size={iconSize}\n        className={cx(\"text-ui-text-secondary\", (src === null || broken !== src) && \"hidden\")}\n      />\n      {src !== null && broken !== src && (\n        <img\n          key={src}\n          src={src}\n          alt=\"\"\n          loading=\"lazy\"\n          decoding=\"async\"\n          // 不然拖的是这张图，不是这个文件\n          draggable={false}\n          onError={() => setBroken(src)}\n          className=\"absolute inset-0 size-full object-cover\"\n        />\n      )}\n    </span>\n  );\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

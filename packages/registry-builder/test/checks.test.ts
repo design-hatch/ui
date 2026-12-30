@@ -20,7 +20,6 @@ const item = (content: string): RegistryItem[] => [
     name: "sample",
     type: "registry:ui",
     files: [{ path: "ui/sample.tsx", type: "registry:ui", content: `\n${content}` }],
-    meta: { designCommit: "" },
   },
 ];
 

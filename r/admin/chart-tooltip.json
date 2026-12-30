@@ -16,8 +16,5 @@
       "type": "registry:ui",
       "content": "import { Swatch } from \"@/components/ui/chart-parts\";\nimport { cx } from \"@/components/ui/lib\";\n\nexport type ChartTooltipProps = {\n  /** 这一刻是什么时候、哪一类，例如“2026-12” */\n  title: string;\n  /** 一行一个系列 */\n  items: readonly {\n    key: string;\n    name: string;\n    /** 排好格式的数值 */\n    value: string;\n    /** 和图上一样的颜色，用 var(--color-ui-chart-1) 这样的主题变量。不传就没有色块 */\n    color?: string;\n  }[];\n  className?: string;\n};\n\n/**\n * 图表提示框 ChartTooltip：列出这一刻所有系列的数值。\n * 这里的图表已经带着它，自己另画图表时才单独用；跟着鼠标走由图表负责\n */\nexport function ChartTooltip({ title, items, className }: ChartTooltipProps) {\n  return (\n    <div\n      className={cx(\n        \"flex w-max max-w-70 min-w-40 flex-col gap-1.5 rounded-ui-md bg-ui-bg-raised p-3 shadow-ui-lg forced-colors:border\",\n        className,\n      )}\n    >\n      <p className=\"text-ui-xs break-words text-ui-text-secondary\">{title}</p>\n      {items.map(({ key, name, value, color }) => (\n        <div key={key} className=\"flex items-center gap-2\">\n          {color && <Swatch color={color} />}\n          <span className=\"min-w-0 flex-1 truncate text-ui-xs text-ui-text-secondary\">{name}</span>\n          <span className=\"shrink-0 font-ui-number text-ui-sm font-semibold text-ui-text-primary\">\n            {value}\n          </span>\n        </div>\n      ))}\n    </div>\n  );\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

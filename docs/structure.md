@@ -1,7 +1,8 @@
 # 目录
 
 ```text
-packages/tokens/            设计变量：从 workspace 同步 tokens.json，生成各端主题
+design/                     设计稿：共用变量和各端的组件库、布局，说明见 design/README.md
+packages/tokens/            读 design/foundations/tokens.json，生成各端主题
 packages/registry-builder/  把组件源码生成安装清单，在本机试装
 registry/mobile/            移动端组件源码，React Native + NativeWind
 registry/admin/             管理后台组件源码，React + Tailwind CSS，行为用 Base UI
@@ -16,7 +17,7 @@ docs/                       文档，怎么分见最后一节
 test/                       针对整个仓库的检查，例如不留 JS 文件；也放组件里不依赖界面的逻辑的测试
 ```
 
-- 两个包的结构相同：`src/` 是逻辑，`scripts/` 是命令入口，`test/` 是测试。`packages/tokens` 另有 `design/`（同步来的变量和它取自哪个设计提交）和 `dist/`（生成的主题）。
+- 两个包的结构相同：`src/` 是逻辑，`scripts/` 是命令入口，`test/` 是测试。`packages/tokens` 另有 `dist/`（生成的主题）。
 - 类型检查的选项写在根目录：`tsconfig.base.json` 是各处共用的，`tsconfig.node.json` 给由 Node 直接运行的脚本和测试用，各目录自己的 `tsconfig.json` 继承其中一份。展示应用的 `test/` 里另有一份 `tsconfig.json`，只给编辑器用：编辑器只认这个文件名，不会去读 `tsconfig.node.json`。
 
 ## 组件放哪里
@@ -40,10 +41,21 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 
 ## 新增一个端
 
-设计定稿以后，按上面的目录在 `registry/<端>/` 里建好 `ui/`、`registry.ts` 和 `tsconfig.json`，`pnpm build` 会生成 `r/<端>/`，展示应用放在 `apps/showcase-<端>/`，文档放在 `docs/<端>/`。各端组件各自实现，互相不引用，不为了统一牺牲操作习惯。
+设计在 `design/<端>/` 定稿以后，按上面的目录在 `registry/<端>/` 里建好 `ui/`、`registry.ts` 和 `tsconfig.json`，`pnpm build` 会生成 `r/<端>/`，展示应用放在 `apps/showcase-<端>/`，文档放在 `docs/<端>/`。各端组件各自实现，互相不引用，不为了统一牺牲操作习惯。
 
 ## 文档放哪里
 
+- 设计的说明和覆盖清单放在 `design/`，下面几条说的是代码的文档。
 - 只和一个端有关的放 `docs/<端>/`，每个端都是同样四篇：`install.md` 装进项目，`components.md` 组件清单，`conventions.md` 约定，`showcase.md` 展示应用。桌面端多一篇 `shell.md`，写怎么接到 Electron 和 Tauri。
 - 各端都要看的直接放 `docs/`。同一条规则只写一处，别处用链接。
 - 根目录的 `README.md` 只写定位、进度和文档入口，细节不往里加。
+
+## 组织下的仓库
+
+下面的命名规则适用于 design-hatch 组织下的所有仓库：
+
+1. 全小写，单词用 `-` 连接。
+2. 不带 `design` 或 `hatch`，组织名已经说明了。
+3. 公共仓库用用途命名，如 `ui`、`tokens`、`assets`、`showcase`。
+
+设计和代码默认都放在本仓库。素材太大、用了 Git LFS 仍拖慢仓库时，才把它拆出去，且不按端拆。

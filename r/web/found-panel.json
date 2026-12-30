@@ -9,8 +9,5 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport { type ComponentProps, useEffect, useRef } from \"react\";\n\n/** 几块里只显示一块时，没显示的用浏览器的页内查找也能找到，找到时自动切过去。标签页、手机上的对比表用它 */\nexport function FoundPanel({\n  hidden,\n  onFound,\n  ...rest\n}: ComponentProps<\"div\"> & { onFound: () => void }) {\n  const panel = useRef<HTMLDivElement>(null);\n  const found = useRef(onFound);\n  useEffect(() => {\n    found.current = onFound;\n    // React 只认开和关，写不了 until-found\n    if (hidden) panel.current?.setAttribute(\"hidden\", \"until-found\");\n  });\n  useEffect(() => {\n    const own = panel.current;\n    // 里面的折叠面板找到时也会冒泡上来，那时自己已经开着\n    const reveal = (event: Event) => event.target === own && found.current();\n    own?.addEventListener(\"beforematch\", reveal);\n    return () => own?.removeEventListener(\"beforematch\", reveal);\n  }, []);\n  // inert 会让浏览器查不到，藏起来的内容本来就点不到、停不进去\n  return <div {...rest} ref={panel} hidden={hidden} inert={false} />;\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

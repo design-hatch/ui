@@ -9,8 +9,5 @@
       "type": "registry:ui",
       "content": "const MOST = 4;\n\n// 面包屑收起哪几级，不依赖界面，测试直接加载这个文件\n\n/** 按级数收：超过 4 级只留第一级和最后两级。返回第一级后面收起几级 */\nexport const foldByCount = (count: number) => (count > MOST ? count - 3 : 0);\n\n/** 收到只剩第一级、省略号和当前的一级，名称都截到最短时有多宽。each 是每一级最窄多少 */\nexport function leastWidth(\n  each: readonly number[],\n  { step, more }: { step: number; more: number },\n): number {\n  const [first = 0] = each;\n  const ends = each.length > 1 ? first + step + (each.at(-1) ?? 0) : first;\n  return each.length > 2 ? ends + step + more : ends;\n}\n\n/**\n * 按宽度再收：放不下时，从第一级后面一级一级收进去，第一级和当前的一级总是留着。\n * widths 是按级数收过以后还露着的几级，返回还要再收几级\n */\nexport function foldByWidth(\n  widths: readonly number[],\n  {\n    room,\n    step,\n    more,\n    folded,\n  }: {\n    room: number;\n    /** 两级之间的分隔占多宽 */\n    step: number;\n    /** 省略号占多宽 */\n    more: number;\n    /** 已经有省略号了 */\n    folded: boolean;\n  },\n): number {\n  const most = Math.max(widths.length - 2, 0);\n  for (let hidden = 0; hidden < most; hidden += 1) {\n    const shown = [widths[0] ?? 0, ...widths.slice(1 + hidden)];\n    if (folded || hidden > 0) shown.push(more);\n    const whole = shown.reduce((sum, width) => sum + width, 0) + (shown.length - 1) * step;\n    // 量出来的宽度有小数，差一点点不算放不下\n    if (whole <= room + 1) return hidden;\n  }\n  return most;\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

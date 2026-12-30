@@ -1,6 +1,6 @@
 # ui
 
-design-hatch 的组件代码。设计在 [workspace](https://github.com/design-hatch/workspace) 仓库，这里把它写成各端能直接用的源码，不放任何业务内容。
+design-hatch 的设计稿和组件代码。设计在 [`design/`](design/README.md)，代码把它写成各端能直接用的源码，都不放任何业务内容。
 
 | 端       | 组件               | 整页布局      |
 | -------- | ------------------ | ------------- |
@@ -39,10 +39,11 @@ npx shadcn@4.24.1 add @ui-mobile/theme @ui-mobile/button
 | ------------------------------- | ------------------------------------------------ |
 | [换肤](docs/theming.md)         | 换成自己的品牌色                                 |
 | [更新](docs/updating.md)        | 更新装好的组件，又不丢自己的改动                 |
+| [设计稿](design/README.md)      | 看设计原则，或把组件库取到项目里                 |
 | [标志和商标](docs/logos.md)     | 用到第三方登录、支付方式的标志，或换成自己的商标 |
 | [目录](docs/structure.md)       | 找文件放在哪里，新增组件、分类或一个端           |
 | [共用约定](docs/conventions.md) | 改这个仓库的代码之前                             |
-| [开发](docs/development.md)     | 查命令、装到真机、同步设计变量、试装没推送的改动 |
+| [开发](docs/development.md)     | 查命令、装到真机、导出设计变量、试装没推送的改动 |
 
 ## 在本地看
 
@@ -58,6 +59,6 @@ pnpm --filter @ui/showcase-desktop dev  # 桌面端，打开 http://localhost:52
 
 ## 许可
 
-代码用 [MIT 许可证](LICENSE)，可以自由使用、修改和用在商业项目里。图标取自 Lucide 等项目，它们的许可证见[第三方声明](docs/third-party-notices.md)。
+代码和设计稿用 [MIT 许可证](LICENSE)，可以自由使用、修改和用在商业项目里。图标取自 Lucide 等项目，它们的许可证见[第三方声明](docs/third-party-notices.md)。
 
 微信、微信支付、支付宝的名称和标志是各自公司的商标，不在 MIT 许可范围内，这里收录它们不表示与这些公司有合作。用在自己的项目里之前，先确认符合对方的品牌规范。

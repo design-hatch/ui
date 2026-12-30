@@ -3,7 +3,6 @@
 ## 常用命令
 
 ```bash
-pnpm sync:tokens   # 从同级的 workspace 仓库取最新变量，记下设计提交
 pnpm build         # 生成主题和安装清单
 pnpm check         # 格式、生成结果是否最新、类型、测试
 pnpm --filter @ui/showcase-admin dev   # 管理后台的展示应用，打开 http://localhost:5180
@@ -26,7 +25,7 @@ ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a pnpm --filter @ui/showcase
 
 ## 改了设计变量以后
 
-在 workspace 里导出 `tokens.json` 并提交，再到这里依次运行 `sync:tokens` 和 `build`。展示应用不会自动更新主题，要用 `expo start --clear` 重启。
+在 Pencil MCP 里对 `design/foundations/foundations.pen` 运行 `eval(ReadAsset("export-tokens.js"))` 导出 `tokens.json`，再运行 `pnpm build`，设计稿和生成结果一次提交。展示应用不会自动更新主题，要用 `expo start --clear` 重启。
 
 ## 试装没推送的改动
 

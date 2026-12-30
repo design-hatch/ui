@@ -30,7 +30,7 @@
 
 ## 导出给代码
 
-`tokens.json` 是 `foundations.pen` 里变量的副本，供 `ui` 仓库生成代码主题，不手改。改完变量并同步到各端组件库以后，在 Pencil MCP 里对 `foundations.pen` 运行 `eval(ReadAsset("export-tokens.js"))` 重新导出，和 `foundations.pen` 一起提交。
+`tokens.json` 是 `foundations.pen` 里变量的副本，`packages/tokens` 直接读它生成代码主题，不手改。改完变量并同步到各端组件库以后，在 Pencil MCP 里对 `foundations.pen` 运行 `eval(ReadAsset("export-tokens.js"))` 重新导出，再运行 `pnpm build`，和 `foundations.pen`、生成结果一起提交。
 
 项目换过品牌色以后，不用手抄：在 Pencil MCP 里对项目自己的 `<端>.lib.pen` 运行 `export-brand.js` 的全部内容，把打印出来的 CSS 存成项目的 `brand.css`，写在主题之后。它只导出 `palette-brand-` 和下面“换肤”里要确认的四个语义色。
 
@@ -69,7 +69,7 @@
 - 弱化文字 `color-text-tertiary` 不用于重要信息；禁用文字不要求达到对比度标准。
 - 移动端点击区域不小于 `size-touch-min`（44）。
 - `color-system-` 开头的颜色和 `font-family-system` 只用来画系统的界面，由系统决定，换品牌色时不改，应用自己的界面不使用：`color-system-bar`、`color-system-island` 和系统字体画手机状态栏和底部指示条，`color-system-bar` 也画 macOS 屏幕顶部的菜单栏，其余几个画桌面窗口的关闭、最小化和缩放按钮。
-- 图标统一用 Lucide，颜色跟随同一处的文字。表示成功、失败、警告、信息的图标例外：用实色底加 `-on-solid` 的记号，各端做成一个共用组件。移动端的勾和展开、收起的箭头也例外，见 `platforms/mobile/README.md`。
+- 图标统一用 Lucide，颜色跟随同一处的文字。表示成功、失败、警告、信息的图标例外：用实色底加 `-on-solid` 的记号，各端做成一个共用组件。移动端的勾和展开、收起的箭头也例外，见 `mobile/README.md`。
 - 微信、支付宝等第三方的标志不用图标库，也不自己画，见下面的“第三方标志”。
 
 Pencil 的宽高不能绑定变量，所以 `size-` 是规格值：在组件里直接写对应数字，修改时要逐个组件改。时长和缓动也只作为规格，画板上看不到效果。

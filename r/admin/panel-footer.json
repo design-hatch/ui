@@ -11,8 +11,5 @@
       "type": "registry:ui",
       "content": "import type { ReactNode } from \"react\";\nimport { Button } from \"@/components/ui/button\";\n\n/**\n * 能多选的面板底部：选了几项、清空、确定。按钮不抢搜索框的焦点。\n * 勾选马上生效的，“确定”只是把面板收起来，用键盘时按 Esc 也一样，所以不占 Tab\n */\nexport function PanelFooter({\n  count,\n  canClear,\n  onClear,\n  onDone,\n  confirm = false,\n}: {\n  count: number;\n  /** 选的都不能去掉时是 false */\n  canClear: boolean;\n  onClear: () => void;\n  onDone: () => void;\n  /** 点“确定”才生效时传，键盘也能停到两个按钮上 */\n  confirm?: boolean;\n}): ReactNode {\n  const tabIndex = confirm ? 0 : -1;\n  return (\n    <div\n      onMouseDown={(event) => event.preventDefault()}\n      // 焦点在按钮上时，回车、空格和字母归按钮，不去动上面的选项\n      onKeyDown={(event) => {\n        if (event.key !== \"Escape\" && event.key !== \"Tab\") event.stopPropagation();\n      }}\n      className=\"flex items-center justify-between gap-2 pt-2 pr-1 pb-1 pl-2\"\n    >\n      <span role=\"status\" className=\"text-ui-xs text-ui-text-secondary\">\n        已选 {count} 项\n      </span>\n      <span className=\"flex gap-1\">\n        <Button\n          variant=\"ghost\"\n          size=\"sm\"\n          tabIndex={tabIndex}\n          disabled={!canClear}\n          onClick={({ currentTarget }) => {\n            // 清空以后它就不能点了，焦点原来在它上面的，移到“确定”上\n            const next = currentTarget.nextElementSibling;\n            if (document.activeElement === currentTarget && next instanceof HTMLElement)\n              next.focus();\n            onClear();\n          }}\n        >\n          清空\n        </Button>\n        <Button size=\"sm\" tabIndex={tabIndex} onClick={onDone}>\n          确定\n        </Button>\n      </span>\n    </div>\n  );\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

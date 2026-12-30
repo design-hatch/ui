@@ -25,7 +25,7 @@
 
 ## 动效和焦点
 
-- 动效用 `transitions.ts` 里的几种，移动和放大写在 `motion-safe:` 里。往下滚时内容不逐块淡入，数字不滚动计数。规则和键盘操作见 workspace 的 `platforms/web/README.md`。
+- 动效用 `transitions.ts` 里的几种，移动和放大写在 `motion-safe:` 里。往下滚时内容不逐块淡入，数字不滚动计数。规则和键盘操作见 `design/web/README.md`。
 - 键盘焦点用 `lib.ts` 的 `focusRing`（按钮、链接）、`focusEdge`（卡片、输入框）、`focusInner`（菜单项）；悬停和按下用 `layer`、`layerHover`。
 - Windows 的高对比度会去掉所有影子（`inset-ring` 也算），底色也都变成一样的。靠影子或底色才看得出边界、选中和停在哪一项的，补一条 `forced-colors:border` 或 `forced-colors:outline`；能聚焦的写成 `forced-colors:not-focus-visible:outline`，不盖住焦点框；同一处写了 `outline-none` 的，再补 `forced-colors:outline-solid`，不然画不出来。
 - 用底色画的线和点，高对比度下写 `forced-colors:bg-[CanvasText]`，选中的写 `forced-colors:bg-[Highlight]`；颜色本身就是内容的（二维码）写 `forced-colors:forced-color-adjust-none`。

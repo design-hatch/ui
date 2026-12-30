@@ -4,7 +4,7 @@
 
 ## 行为和动效
 
-- 焦点、键盘和浮层的行为用 Base UI，不自己写。动效和键盘操作的规则见 workspace 的 `platforms/admin/README.md`。
+- 焦点、键盘和浮层的行为用 Base UI，不自己写。动效和键盘操作的规则见 `design/admin/README.md`。
 - 浮层出现和离开的动效用 `transitions.ts` 里的几种，不另写时长和缓动。移动和放大写在 `motion-safe:` 里，打开“减弱动态效果”时只剩淡入淡出。
 - 悬停和按下用 `lib.ts` 的 `layer`、`layerHover` 叠一层；键盘焦点用 `focusOuter`、`focusInner`。
 - Windows 的高对比度会去掉所有影子（`inset-ring` 也算），底色也都变成一样的。靠影子或底色才看得出边界、选中和停在哪一项的，补一条 `forced-colors:border` 或 `forced-colors:outline`；能聚焦的写成 `forced-colors:not-focus-visible:outline`，不盖住焦点框；同一处写了 `outline-none` 的，再补 `forced-colors:outline-solid`，不然画不出来。

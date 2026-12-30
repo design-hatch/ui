@@ -16,8 +16,5 @@
       "type": "registry:ui",
       "content": "import { View } from \"react-native\";\nimport { cx } from \"@/components/ui/lib\";\nimport { Text } from \"@/components/ui/text\";\n\n/** 分割线从文字开始：前面没有东西用 inset，图标用 inset-icon，头像、小图和支付方式标志用 inset-avatar */\nexport type DividerInset = \"full\" | \"inset\" | \"inset-icon\" | \"inset-avatar\" | \"inset-image\";\n\nconst INSETS: Record<DividerInset, string> = {\n  full: \"\",\n  inset: \"ml-4\",\n  \"inset-icon\": \"ml-[50px]\",\n  \"inset-avatar\": \"ml-[68px]\",\n  \"inset-image\": \"ml-[100px]\",\n};\n\nexport type DividerProps =\n  | { inset?: DividerInset; label?: undefined }\n  /** 线中间的文字，用于切换方式，例如“或” */\n  | { label: string; inset?: undefined };\n\n/** 分割线 Divider */\nexport function Divider({ inset = \"full\", label }: DividerProps) {\n  if (label === undefined) {\n    return <View className={cx(\"h-px bg-ui-border-default\", INSETS[inset])} />;\n  }\n  return (\n    <View className=\"flex-row items-center gap-3\">\n      <View className=\"h-px flex-1 bg-ui-border-default\" />\n      <Text className=\"shrink text-center text-ui-sm text-ui-text-secondary\">{label}</Text>\n      <View className=\"h-px flex-1 bg-ui-border-default\" />\n    </View>\n  );\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

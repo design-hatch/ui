@@ -1,6 +1,6 @@
 # 桌面端：展示应用
 
-代码在 `apps/showcase-desktop/src/`，用 Vite + React。`demos/` 放示例，`layouts/` 放页面，照 workspace 的 `desktop-layouts.pen` 拼。
+代码在 `apps/showcase-desktop/src/`，用 Vite + React。`demos/` 放示例，`layouts/` 放页面，照 `design/desktop/desktop-layouts.pen` 拼。
 
 ## 谁能引用谁
 
@@ -60,7 +60,7 @@
 - 示例里的“今天”是 `samples/now.ts` 的 `NOW`，照设计稿定死。“昨天”“2 小时前”都从它算，前后两次截图才对得上。
 - 假装连服务器的用 `samples/fake-request.ts`。在开发者工具里切到离线，就能看到没成功时的样子。
 - 搜索、排序、缩放这些不依赖界面的，单独放一个 `.ts` 文件，在根目录的 `test/` 里有测试。测试由 Node 直接运行，所以它们互相引用时带 `.ts`。
-- 照片和插画从 workspace 的 `platforms/desktop/assets/` 复制到 `src/assets/`，用到哪张复制哪张。
+- 照片和插画从 `design/desktop/assets/` 复制到 `src/assets/`，用到哪张复制哪张。
 
 ## 检查脚本
 
@@ -72,4 +72,4 @@ node scripts/check-screens.ts layout:主窗口_双栏       # 整屏：裁掉的
 node scripts/shot.ts --out /tmp/图 --scheme both --platform both button layout:主窗口_双栏   # 截图
 ```
 
-`compare.ts` 把截图和设计稿拼在一起对照，设计稿的图要先从 workspace 导出。每个脚本开头写了参数和查什么。
+`compare.ts` 把截图和设计稿拼在一起对照，设计稿的图要先从 `design/desktop/` 导出。每个脚本开头写了参数和查什么。

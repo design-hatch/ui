@@ -14,8 +14,5 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport { Field } from \"@base-ui/react/field\";\nimport { useRender } from \"@base-ui/react/use-render\";\nimport { type ReactElement, type ReactNode, useContext } from \"react\";\nimport { InFormItem } from \"@/components/ui/parts/form-item-context\";\n\ntype ChoiceItemProps = {\n  /** 外面套的标签，例如 <label className=\"flex\" /> */\n  render: ReactElement;\n  children: ReactNode;\n};\n\n/**\n * 一组选项里的一项。放在表单项里时，用 Field.Item 把每一项隔开：\n * 不隔开的话，读屏会把每一项都念成整组的标签，点整组的标签还会选中第一项\n */\nexport function ChoiceItem({ render, children }: ChoiceItemProps) {\n  const inside = useContext(InFormItem);\n  return inside ? (\n    <Field.Item render={render}>{children}</Field.Item>\n  ) : (\n    <Plain render={render}>{children}</Plain>\n  );\n}\n\nconst Plain = ({ render, children }: ChoiceItemProps) => useRender({ render, props: { children } });\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

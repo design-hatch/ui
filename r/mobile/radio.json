@@ -17,8 +17,5 @@
       "type": "registry:ui",
       "content": "import { View } from \"react-native\";\nimport { ChoiceRow, type ChoiceRowProps } from \"@/components/ui/parts/choice-row\";\nimport { cx } from \"@/components/ui/lib\";\nimport { PressLayer } from \"@/components/ui/press-layer\";\n\nexport type RadioProps = ChoiceRowProps & {\n  selected: boolean;\n  onPress?: () => void;\n  /** 没通过检查，例如必选的一组还没选。原因要另外用文字写出来 */\n  error?: boolean;\n};\n\n/** 单选 Radio：从少量选项里选一个，超过五个时改用选择器。一组外面套一层 accessibilityRole=\"radiogroup\" 的 View */\nexport function Radio({ selected, onPress, error = false, ...row }: RadioProps) {\n  const { disabled } = row;\n  const border = disabled\n    ? selected\n      ? \"border-ui-text-disabled\"\n      : \"border-ui-border-default\"\n    : error\n      ? \"border-ui-error-text\"\n      : selected\n        ? \"border-ui-border-selected\"\n        : \"border-ui-border-strong\";\n  const dot = disabled\n    ? \"bg-ui-text-disabled\"\n    : error\n      ? \"bg-ui-error-text\"\n      : \"bg-ui-border-selected\";\n\n  return (\n    <ChoiceRow\n      {...row}\n      role=\"radio\"\n      checked={selected}\n      onPress={() => onPress?.()}\n      mark={(pressed) => (\n        <View\n          className={cx(\n            \"h-6 w-6 items-center justify-center overflow-hidden rounded-ui-full border-2 transition-colors duration-100\",\n            disabled ? \"bg-ui-bg-disabled\" : \"bg-ui-bg-surface\",\n            border,\n          )}\n        >\n          <PressLayer pressed={pressed} />\n          <View\n            className={cx(\n              \"h-3 w-3 rounded-ui-full transition-opacity duration-100\",\n              dot,\n              selected ? \"opacity-100\" : \"opacity-0\",\n            )}\n          />\n        </View>\n      )}\n    />\n  );\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

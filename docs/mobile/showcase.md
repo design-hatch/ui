@@ -3,10 +3,10 @@
 代码在 `apps/showcase-mobile/src/`，有三个入口：
 
 - “组件”逐个看各种样子。示例在 `demos/`，怎么放见[目录](../structure.md#展示应用)。
-- “页面”照 workspace 的 `mobile-layouts.pen` 拼成整屏，写在 `layouts/`。
+- “页面”照 `design/mobile/mobile-soft-layouts.pen` 拼成整屏，写在 `layouts/`。
 - “应用”把页面连成一个能走通的示例应用，打开前可以换品牌色，选从哪开始和网络情形，入口在 `sample-app/entry.tsx`。
 
-`src/app/` 是 `expo-router` 的路由，只管换页和传数据。应用图标是 `assets/icon.png` 和 `assets/icon-foreground.png`（Android 用，透明底），照 workspace 的 `foundations/logos/brand/` 画，商标或品牌色变了要重做。
+`src/app/` 是 `expo-router` 的路由，只管换页和传数据。应用图标是 `assets/icon.png` 和 `assets/icon-foreground.png`（Android 用，透明底），照 `design/foundations/logos/brand/` 画，商标或品牌色变了要重做。
 
 ## 谁能引用谁
 
@@ -40,7 +40,7 @@
 - 页面里不写示例数据，也不引用 `samples/`：内容都从参数传进来，类型写在页面文件里，`samples/` 再从页面引用类型。
 - 假装加载、上传、对话和提交的写在 `samples/fake-*`，例如 `fake-load.ts` 的 `wait`。
 - 示例内容照抄设计稿，“今天”固定是 2026 年 12 月 23 日。只有日历上的小圆点跟着真实日期走。
-- 照片从 workspace 的 `platforms/mobile/assets/photos/` 复制到 `assets/photos/`，用到哪张复制哪张。只在 `samples/` 和登记文件里引用，页面里不引用。
+- 照片从 `design/mobile/assets/photos/` 复制到 `assets/photos/`，用到哪张复制哪张。只在 `samples/` 和登记文件里引用，页面里不引用。
 
 ## 示例应用
 

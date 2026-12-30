@@ -9,8 +9,5 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport { useCallback, useEffect, useRef } from \"react\";\n\nconst ENDS = [\"pointerup\", \"pointercancel\", \"contextmenu\"] as const;\n\n/**\n * 鼠标正按着时，等这次点按结束再做；没按着就马上做。\n * 按别处才离开输入框的，红字这时冒出来会把下面的按钮顶走，松开时就点不到了。\n * 和 useLeaveOnPress 一起用时写在它前面，先知道按下了\n */\nexport function useAfterPress() {\n  const pressed = useRef(false);\n  const waiting = useRef<() => void>(undefined);\n  useEffect(() => {\n    const onDown = () => {\n      pressed.current = true;\n    };\n    const onEnd = () => {\n      pressed.current = false;\n      const run = waiting.current;\n      waiting.current = undefined;\n      // 松开以后才轮到 click\n      if (run) setTimeout(run);\n    };\n    window.addEventListener(\"pointerdown\", onDown, true);\n    for (const name of ENDS) window.addEventListener(name, onEnd, true);\n    return () => {\n      window.removeEventListener(\"pointerdown\", onDown, true);\n      for (const name of ENDS) window.removeEventListener(name, onEnd, true);\n    };\n  }, []);\n  return useCallback((run: () => void) => {\n    if (pressed.current) waiting.current = run;\n    else run();\n  }, []);\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

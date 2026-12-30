@@ -11,8 +11,5 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport { createContext, useContext } from \"react\";\nimport { splitAccessKey } from \"@/components/ui/parts/access-keys\";\n\n/** 现在要不要给访问键加下划线，由 MenuBar 提供：按了 Alt 以后才加 */\nexport const AccessKeysShown = createContext(false);\n\n/** 菜单里的名称。“文件(F)”里的 F 是访问键，按 Alt 以后加下划线；没写访问键时原样显示 */\nexport function AccessText({ children }: { children: string }) {\n  const parts = splitAccessKey(children);\n  if (!useContext(AccessKeysShown) || !parts) return children;\n  return (\n    <>\n      {parts.before}\n      <span className=\"underline underline-offset-2\">{parts.key}</span>\n      {parts.after}\n    </>\n  );\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

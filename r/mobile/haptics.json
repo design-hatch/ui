@@ -9,8 +9,5 @@
       "type": "registry:ui",
       "content": "import {\n  AndroidHaptics,\n  impactAsync,\n  ImpactFeedbackStyle,\n  notificationAsync,\n  NotificationFeedbackType,\n  performAndroidHapticsAsync,\n  selectionAsync,\n} from \"expo-haptics\";\nimport { Platform } from \"react-native\";\n\n/** 每种时机在两个系统上各用哪种预设的震动。普通按钮、切换页面、滚动和打字都不震 */\nconst HAPTICS = {\n  /** 选择器滚过一格、索引条换字母 */\n  tick: { ios: selectionAsync, android: AndroidHaptics.Segment_Tick },\n  /** 下拉到可以松手、左滑过一半 */\n  threshold: {\n    ios: () => impactAsync(ImpactFeedbackStyle.Light),\n    // expo-haptics 没有 GESTURE_THRESHOLD_ACTIVATE，用同一组里的 GESTURE_START\n    android: AndroidHaptics.Gesture_Start,\n  },\n  /** 长按弹出菜单 */\n  \"long-press\": {\n    ios: () => impactAsync(ImpactFeedbackStyle.Medium),\n    android: AndroidHaptics.Long_Press,\n  },\n  /** 扫到码 */\n  detect: {\n    ios: () => impactAsync(ImpactFeedbackStyle.Light),\n    android: AndroidHaptics.Confirm,\n  },\n  /** 重要的提交成功 */\n  success: {\n    ios: () => notificationAsync(NotificationFeedbackType.Success),\n    android: AndroidHaptics.Confirm,\n  },\n  /** 重要的提交失败 */\n  error: {\n    ios: () => notificationAsync(NotificationFeedbackType.Error),\n    android: AndroidHaptics.Reject,\n  },\n} as const;\n\n/** 震一下，跟随手机的震动开关。项目有自己的震动封装时，把本文件改成转发即可 */\nexport function haptic(moment: keyof typeof HAPTICS): void {\n  const { ios, android } = HAPTICS[moment];\n  // 震动只是附加的反馈，设备不支持时忽略\n  (Platform.OS === \"ios\" ? ios() : performAndroidHapticsAsync(android)).catch(() => {});\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

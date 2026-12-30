@@ -16,8 +16,5 @@
       "type": "registry:ui",
       "content": "import type { ReactNode } from \"react\";\nimport { cx } from \"@/components/ui/lib\";\nimport { StatusIcon, type StatusTone } from \"@/components/ui/status-icon\";\n\nconst TONES: Record<StatusTone, string> = {\n  info: \"bg-ui-info-muted\",\n  success: \"bg-ui-success-muted\",\n  warning: \"bg-ui-warning-muted\",\n  error: \"bg-ui-error-muted\",\n};\n\nexport type CalloutProps = {\n  tone?: StatusTone;\n  title: ReactNode;\n  /** 一两句话，里面能放链接 */\n  children: ReactNode;\n  /** 只用来排布 */\n  className?: string;\n};\n\n/** 提示块 Callout：在正文里提醒读者，一篇不超过三处。它是正文的一部分，不能关；页面级的通知用横幅 Banner */\nexport function Callout({ tone = \"info\", title, children, className }: CalloutProps) {\n  return (\n    <div\n      role=\"note\"\n      className={cx(\"flex gap-3 rounded-ui-2xl p-5 forced-colors:border\", TONES[tone], className)}\n    >\n      <StatusIcon tone={tone} className=\"mt-0.5\" />\n      <div className=\"flex min-w-0 flex-1 flex-col gap-1 text-ui-lg wrap-anywhere text-ui-text-primary\">\n        <p className=\"font-semibold\">{title}</p>\n        <div className=\"leading-ui-relaxed\">{children}</div>\n      </div>\n    </div>\n  );\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

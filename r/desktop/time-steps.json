@@ -9,8 +9,5 @@
       "type": "registry:ui",
       "content": "const pad = (value: number) => String(value).padStart(2, \"0\");\n\n// 时、分两列能选哪些。时间都写成 14:30。不依赖界面，测试直接加载这个文件\n\nexport const HOURS = Array.from({ length: 24 }, (_, hour) => pad(hour));\nexport const hourOf = (time: string) => time.slice(0, 2);\nexport const minuteOf = (time: string) => time.slice(3, 5);\nconst inMinutes = (time: string) => Number(hourOf(time)) * 60 + Number(minuteOf(time));\n\n/** 能选的分钟。现在的值不在这些里面时补进去，例如自己写的 14:32，免得看不出是几分 */\nexport function minutesOf(step: number, current: string | undefined): string[] {\n  const every = Number.isFinite(step) && step >= 1 ? Math.floor(step) : 1;\n  const minutes = Array.from({ length: Math.ceil(60 / every) }, (_, index) => pad(index * every));\n  return current && !minutes.includes(current) ? [...minutes, current].sort() : minutes;\n}\n\n/** 在能选的时间里，找离想要的最近的。一个都不能选时是 null */\nexport function closestTime(\n  wanted: string,\n  step: number,\n  isDisabled: (time: string) => boolean,\n  hours: readonly string[] = HOURS,\n): string | null {\n  const far = (time: string) => Math.abs(inMinutes(time) - inMinutes(wanted));\n  return hours\n    .flatMap((hour) => minutesOf(step, minuteOf(wanted)).map((minute) => `${hour}:${minute}`))\n    .filter((time) => !isDisabled(time))\n    .reduce<string | null>((best, time) => (best && far(best) <= far(time) ? best : time), null);\n}\n\n/** 时间往前取到分钟的间隔上，例如 14:33 是 14:30 */\nexport function floorTime(step: number, now: string): string {\n  const minute = minutesOf(step, undefined).findLast((item) => item <= minuteOf(now)) ?? \"00\";\n  return `${hourOf(now)}:${minute}`;\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

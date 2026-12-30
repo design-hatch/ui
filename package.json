@@ -7,7 +7,6 @@
     "node": ">=24"
   },
   "scripts": {
-    "sync:tokens": "pnpm --filter @ui/tokens sync",
     "build:tokens": "pnpm --filter @ui/tokens build",
     "build:registry": "pnpm --filter @ui/registry-builder build",
     "build": "pnpm -r build",

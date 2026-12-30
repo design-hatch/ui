@@ -1,4 +1,4 @@
-// tokens.json 的结构：workspace 仓库从 foundations.pen 导出的变量。
+// tokens.json 的结构：design/foundations/ 里从 foundations.pen 导出的变量。
 export type TokenValue = string | number;
 
 /** 分浅色、深色的变量 */
@@ -14,7 +14,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isValue = (value: unknown): value is TokenValue =>
   typeof value === "string" || typeof value === "number";
 
-/** 读入 tokens.json 的内容。这个文件来自另一个仓库，格式不对就在这里报出来 */
+/** 读入 tokens.json 的内容。这个文件由 Pencil 里的脚本导出，格式不对就在这里报出来 */
 export function parseTokens(json: string): Tokens {
   const file: unknown = JSON.parse(json);
   if (!isRecord(file) || !isRecord(file.tokens)) throw new Error("tokens.json 里没有 tokens");

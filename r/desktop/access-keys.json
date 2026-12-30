@@ -9,8 +9,5 @@
       "type": "registry:ui",
       "content": "const ACCESS_KEY = /^(.*\\()([a-z0-9])(\\)(?:…|\\.{3})?)$/i;\n\n// Windows 菜单的访问键：写在名称最后的括号里，例如“文件(F)”。不依赖界面，测试直接加载这个文件\n\n/** 把名称拆成字母和它前后的字；没有写访问键时是 null */\nexport function splitAccessKey(text: string) {\n  const found = ACCESS_KEY.exec(text.trim());\n  if (!found) return null;\n  const [, before = \"\", key = \"\", after = \"\"] = found;\n  return { before, key, after };\n}\n\n/** 名称里的访问键，一律小写；没有写时是空的 */\nexport const accessKeyOf = (text: string) => splitAccessKey(text)?.key.toLowerCase() ?? \"\";\n\n/**\n * 按下字母以后轮到哪一项：从现在停着的往后找，找到头再从头来。\n * 只有一项用这个字母时直接执行，几项撞在一起时只停过去，再按就到下一项\n */\nexport function matchAccessKey(\n  keys: readonly string[],\n  pressed: string,\n  /** 现在停在第几项，没有停时是 -1 */\n  current: number,\n): { index: number; run: boolean } | null {\n  if (!pressed) return null;\n  const found = keys.flatMap((key, index) => (key === pressed ? [index] : []));\n  const index = found.find((at) => at > current) ?? found[0];\n  return index === undefined ? null : { index, run: found.length === 1 };\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

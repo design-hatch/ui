@@ -16,8 +16,5 @@
       "type": "registry:ui",
       "content": "import { Platform, View } from \"react-native\";\nimport { cx } from \"@/components/ui/lib\";\nimport { Text } from \"@/components/ui/text\";\n\nexport type BadgeProps = {\n  /** 数字。超过 99 显示 99+，0 和负数不显示 */\n  count?: number;\n  /** 文字，例如“新”。count 和 text 都不传就是圆点 */\n  text?: string;\n  /** 读屏念的话，例如“3 条未读”；圆点没有文字，要靠它说明 */\n  accessibilityLabel?: string;\n  /** 只用来排布，例如 absolute -right-1 -top-1 */\n  className?: string;\n};\n\n/** 徽标 Badge：放在图标或头像右上角，也用作列表项的未读标记 */\nexport function Badge({ count, text, accessibilityLabel, className }: BadgeProps) {\n  if (count !== undefined && count <= 0) return null;\n  const content = count === undefined ? text || undefined : count > 99 ? \"99+\" : String(count);\n  return (\n    // 外面套一层：容器把这一层拉宽、拉高时，里面的徽标还是自己的大小\n    <View className={cx(\"flex-row items-start\", className)}>\n      {content === undefined ? (\n        <View\n          // 和文字一样：iOS 上带了说明才会被读屏单独念到。Android 不用设，设了在列表项里会变成单独一站\n          accessible={Platform.OS === \"ios\" && accessibilityLabel !== undefined}\n          accessibilityLabel={accessibilityLabel}\n          className=\"h-2 w-2 rounded-ui-full bg-ui-error-solid\"\n        />\n      ) : (\n        <View className=\"min-h-[18px] min-w-[18px] items-center justify-center rounded-ui-full bg-ui-error-solid px-1.5\">\n          <Text\n            accessibilityLabel={accessibilityLabel}\n            className=\"text-ui-2xs font-semibold text-ui-error-on-solid\"\n          >\n            {content}\n          </Text>\n        </View>\n      )}\n    </View>\n  );\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

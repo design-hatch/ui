@@ -9,8 +9,5 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport { createContext, useContext } from \"react\";\n\n/** 外面的表单项现在有没有错误。没有放在表单项里时是 false */\nexport const FormItemError = createContext(false);\n\n/** 是不是放在表单项里 */\nexport const InFormItem = createContext(false);\n\n/** 外面的表单项是不是禁用了。没有放在表单项里时是 false */\nexport const FormItemDisabled = createContext(false);\n\n/** 表单项禁用了，里面的控件都禁用；没有禁用时看控件自己的 */\nexport function useFieldDisabled(disabled = false): boolean {\n  return useContext(FormItemDisabled) || disabled;\n}\n\n/** 控件自己传了 error 就用自己的，没传就跟着表单项 */\nexport function useFieldError(error?: boolean): boolean {\n  const outer = useContext(FormItemError);\n  return error ?? outer;\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

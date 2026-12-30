@@ -1,6 +1,6 @@
 # 桌面端：约定
 
-先看[共用约定](../conventions.md)，这里只写桌面端另外要注意的。写法和[管理后台](../admin/conventions.md)最像，动效和键盘操作的规则见 workspace 的 `platforms/desktop/README.md`。
+先看[共用约定](../conventions.md)，这里只写桌面端另外要注意的。写法和[管理后台](../admin/conventions.md)最像，动效和键盘操作的规则见 `design/desktop/README.md`。
 
 ## 平台和窗口
 

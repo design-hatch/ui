@@ -6,8 +6,8 @@ iOS / Android 应用的组件和布局。关注触控操作、单列布局、安
 
 | 文件 | 内容 |
 |---|---|
-| `mobile.lib.pen` | 组件库：全部组件和一份共用变量。项目取用这一个，再带上 `assets/logos/`，里面是支付宝的标志 |
-| `mobile-layouts.pen` | 布局，组件和变量都引用 `mobile.lib.pen`，要和组件库、`assets/` 放在同一个目录 |
+| `mobile-soft.lib.pen` | 组件库：全部组件和一份共用变量。项目取用这一个，再带上 `assets/logos/`，里面是支付宝的标志 |
+| `mobile-soft-layouts.pen` | 布局，组件和变量都引用 `mobile-soft.lib.pen`，要和组件库、`assets/` 放在同一个目录 |
 | `assets/` | 移动端用到的图片：封面、照片和支付宝的标志，见下面的“图片” |
 
 ## 组件库里的页面

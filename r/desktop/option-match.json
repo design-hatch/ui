@@ -9,8 +9,5 @@
       "type": "registry:ui",
       "content": "type Searchable = { label: string; keywords?: string; disabled?: boolean };\n\n// 组合框怎么找选项：按文字，或者按 keywords 里的拼音\n\n/** 全角半角、大小写、空格都不计较 */\nconst plain = (text: string) => text.normalize(\"NFKC\").toLowerCase().replaceAll(/\\s+/g, \"\");\n\nconst words = ({ keywords = \"\" }: Searchable) => keywords.split(/\\s+/).filter(Boolean).map(plain);\n\n/** 写的字能不能找到这一项。文字里有就算，拼音要从头对上：写 h 找到杭州，不找到上海 */\nexport function matchesOption(option: Searchable, text: string): boolean {\n  const query = plain(text);\n  return (\n    plain(option.label).includes(query) || words(option).some((word) => word.startsWith(query))\n  );\n}\n\n/**\n * 写的字正好是哪一项。写了完整的文字，或者只有一项的拼音正好是它；几项都对得上就不替人选。\n * current 是原来选的，写的就是它的名字时不变：同名的几个里，不会换成另一个\n */\nexport function exactOption<Item extends Searchable>(\n  options: readonly Item[],\n  text: string,\n  current?: Item | null,\n): Item | undefined {\n  const query = plain(text);\n  if (!query) return undefined;\n  if (current && plain(current.label) === query) return current;\n  const usable = options.filter(({ disabled }) => !disabled);\n  const named = usable.filter(({ label }) => plain(label) === query);\n  const hits = named.length > 0 ? named : usable.filter((option) => words(option).includes(query));\n  return hits.length === 1 ? hits[0] : undefined;\n}\n\n/**\n * 多选改完以后要交出去的值。before 是原来的全部，shown 是其中显示成标签的，next 是改完以后的标签。\n * 没显示的是选项里没有的，例如归档了的，留在原来的位置，不能跟着丢\n */\nexport function mergeChosen<Value>(\n  before: readonly Value[],\n  shown: readonly Value[],\n  next: readonly Value[],\n): Value[] {\n  const kept = before.filter((value) => !shown.includes(value) || next.includes(value));\n  return [...new Set([...kept, ...next])];\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

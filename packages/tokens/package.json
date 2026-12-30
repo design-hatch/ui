@@ -5,12 +5,9 @@
   "type": "module",
   "exports": {
     "./native.css": "./dist/native.css",
-    "./web.css": "./dist/web.css",
-    "./source.json": "./design/source.json",
-    "./tokens.json": "./design/tokens.json"
+    "./web.css": "./dist/web.css"
   },
   "scripts": {
-    "sync": "node scripts/sync.ts",
     "build": "node scripts/build.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts"

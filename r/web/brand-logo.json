@@ -15,8 +15,5 @@
       "type": "registry:ui",
       "content": "import { cx } from \"@/components/ui/lib\";\n\nexport type BrandLogoProps = {\n  /** 品牌名 */\n  name: string;\n  /** 只画图形，名称留给读屏念 */\n  markOnly?: boolean;\n  /** 白色的，用在照片和深色画面上 */\n  inverse?: boolean;\n};\n\n/**\n * 品牌标志 BrandLogo：用在顶部导航、移动端菜单和页脚。\n * 现在画的是共享库默认的商标，照 workspace 的 foundations/logos/brand/symbol.svg。\n * 项目换成自己的商标时改这个文件，用到它的地方会一起变\n */\nexport function BrandLogo({ name, markOnly = false, inverse = false }: BrandLogoProps) {\n  return (\n    <span className=\"inline-flex shrink-0 items-center gap-2\">\n      <span\n        aria-hidden\n        className={cx(\n          \"inline-flex size-8 shrink-0 items-center justify-center rounded-ui-md\",\n          inverse\n            ? \"bg-ui-text-on-media text-ui-bg-media\"\n            : \"bg-ui-brand-solid text-ui-brand-on-solid\",\n        )}\n      >\n        <svg viewBox=\"0 0 100 100\" fill=\"currentColor\" className=\"size-4.5\">\n          <path d=\"M22 0H38A8 8 0 0 1 46 8V46A8 8 0 0 0 54 54H92A8 8 0 0 1 100 62V78A22 22 0 0 1 78 100H22A22 22 0 0 1 0 78V22A22 22 0 0 1 22 0Z\" />\n          <circle cx={77} cy={23} r={23} />\n        </svg>\n      </span>\n      <span\n        className={cx(\n          \"text-ui-xl font-bold whitespace-nowrap\",\n          inverse ? \"text-ui-text-on-media\" : \"text-ui-text-primary\",\n          markOnly && \"sr-only\",\n        )}\n      >\n        {name}\n      </span>\n    </span>\n  );\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

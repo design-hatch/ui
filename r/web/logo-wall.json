@@ -15,8 +15,5 @@
       "type": "registry:ui",
       "content": "import type { ReactNode } from \"react\";\nimport { IconSlot } from \"@/components/ui/parts/icon-slot\";\n\nexport type LogoWallProps = {\n  /** 标志上面的一句话，例如“这些团队每天都在用” */\n  description?: string;\n  /** 六个左右，先取得对方同意 */\n  logos: readonly {\n    name: string;\n    /** 对方的标志，写好的图片，单色，高 24 到 32，例如 <img src=\"…\" alt=\"远山\" /> */\n    image?: ReactNode;\n    /** 没有标志图片时，用一个图标加名称占位 */\n    icon?: ReactNode;\n  }[];\n};\n\n/** 合作标志墙 LogoWall：放在首屏下面，说明谁在用。标志用同一种灰，不抢首屏的颜色 */\nexport function LogoWall({ description, logos }: LogoWallProps) {\n  return (\n    <div className=\"flex flex-col gap-4 ui-tablet:gap-6\">\n      {description && (\n        <p className=\"text-center text-ui-md text-ui-text-secondary\">{description}</p>\n      )}\n      <ul className=\"grid grid-cols-2 gap-4 ui-tablet:auto-cols-fr ui-tablet:grid-flow-col ui-tablet:grid-cols-none ui-tablet:gap-6\">\n        {logos.map(({ name, image, icon }) => (\n          <li\n            key={name}\n            className=\"relative flex h-12 min-w-0 items-center justify-center gap-2 text-ui-xl font-bold text-ui-text-tertiary\"\n          >\n            {image ?? (\n              <>\n                {icon && <IconSlot size={24}>{icon}</IconSlot>}\n                <span className=\"truncate\">{name}</span>\n              </>\n            )}\n          </li>\n        ))}\n      </ul>\n    </div>\n  );\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

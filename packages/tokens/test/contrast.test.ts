@@ -3,7 +3,9 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { parseTokens, type Token } from "../src/schema.ts";
 
-const tokens = parseTokens(readFileSync(new URL("../design/tokens.json", import.meta.url), "utf8"));
+const tokens = parseTokens(
+  readFileSync(new URL("../../../design/foundations/tokens.json", import.meta.url), "utf8"),
+);
 
 /** 按浅色或深色算出变量的最终色值 */
 function resolveColor(
@@ -47,7 +49,7 @@ test("正文和按钮文字在浅色、深色下都达到 4.5:1", () => {
 });
 
 test("品牌色画的细线在各层底色上达到 3:1，亮的品牌色也一样", () => {
-  // 一套橙色，属于 workspace 的 foundations/README.md“换肤”里亮的品牌色
+  // 一套橙色，属于 design/foundations/README.md“换肤”里亮的品牌色
   const orange = { "palette-brand-400": "#ff8a3d", "palette-brand-600": "#d95408" };
   for (const palette of [{}, orange])
     for (const mode of ["light", "dark"] as const)

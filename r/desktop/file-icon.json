@@ -14,8 +14,5 @@
       "type": "registry:ui",
       "content": "import {\n  File as FileIcon,\n  FileArchive,\n  FileCode,\n  FileImage,\n  FileMusic,\n  FileSpreadsheet,\n  FileText,\n  FileVideoCamera,\n} from \"lucide-react\";\nimport type { IconComponent } from \"@/components/ui/lib\";\n\nconst ICONS: readonly [IconComponent, string][] = [\n  [FileSpreadsheet, \"xlsx xls csv numbers ods tsv\"],\n  [FileText, \"pdf doc docx pages txt md rtf odt ppt pptx key\"],\n  [FileImage, \"jpg jpeg png gif webp svg bmp heic avif tiff\"],\n  [FileVideoCamera, \"mp4 mov avi mkv webm m4v\"],\n  [FileMusic, \"mp3 wav m4a flac aac ogg\"],\n  [FileArchive, \"zip rar 7z tar gz\"],\n  [FileCode, \"json xml html css js ts yaml yml sql\"],\n];\n\n/** 文件的图标，按后缀分，颜色都一样。认不出来的用一张白纸 */\nexport function iconOfFile(name: string): IconComponent {\n  const suffix = name.split(\".\").at(-1)?.toLowerCase() ?? \"\";\n  return ICONS.find(([, suffixes]) => suffixes.split(\" \").includes(suffix))?.[0] ?? FileIcon;\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

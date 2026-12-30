@@ -11,8 +11,5 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport { useEffect, useRef } from \"react\";\nimport { usePopupContainer } from \"@/components/ui/platform\";\n\ntype Host<T> = { value: T; holds: (element: Element | null) => boolean };\n\n/** 等了这么久还没有组件来接，多半是窗口里漏放了 */\nconst LATE = 3000;\n\n/**\n * 轻提示、confirm() 这类在任何地方都能调、由窗口里的一个组件画出来的，用它对上：\n * 交给正在用的那个窗口；还没有组件在接时先排着，有了再发。name 是那个组件的名字\n */\nexport function createHosts<T>(name: string) {\n  const hosts: Host<T>[] = [];\n  const waiting: ((host: T) => void)[] = [];\n\n  const flush = () => {\n    const host = hosts.find(({ holds }) => holds(document.activeElement)) ?? hosts.at(-1);\n    if (host) for (const run of waiting.splice(0)) run(host.value);\n  };\n\n  return {\n    send(run: (host: T) => void) {\n      // 排队的变量在服务器上是所有人共用的，所以只在浏览器里存\n      if (typeof window === \"undefined\") return;\n      waiting.push(run);\n      // 等这次操作引起的更新都画完：在画的途中调用也没问题\n      setTimeout(flush);\n      setTimeout(() => {\n        if (waiting.includes(run)) console.error(`窗口里没有放 <${name} />，看不到也点不了`);\n      }, LATE);\n    },\n    /** 由窗口里的那个组件调用。value 要一直是同一个 */\n    useHost(value: T) {\n      const container = useRef(usePopupContainer());\n      useEffect(() => {\n        const window = container.current;\n        const host = {\n          value,\n          holds: (element: Element | null) => window?.current?.contains(element) ?? false,\n        };\n        hosts.push(host);\n        flush();\n        return () => void hosts.splice(hosts.indexOf(host), 1);\n      }, [value]);\n    },\n  };\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

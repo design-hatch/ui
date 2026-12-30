@@ -15,8 +15,5 @@
       "type": "registry:ui",
       "content": "import type { ReactNode } from \"react\";\nimport { Avatar } from \"@/components/ui/avatar\";\n\nexport type TeamMemberProps = {\n  name: string;\n  /** 职位，例如“产品设计” */\n  role: string;\n} & (\n  | {\n      variant?: \"photo\";\n      /**\n       * 写好的照片，例如 <img src=\"…\" alt=\"\" />，会裁成方形铺满。姓名写在下面，alt 留空就好。\n       * 照片可能加载失败时包一层 <Image ratio=\"fill\">，加载中有占位，失败了会写明，不露出裂图\n       */\n      image: ReactNode;\n    }\n  | {\n      /** 没有照片时用，有底，姓名居中 */\n      variant: \"avatar\";\n      /** 头像的地址，不写时用姓名的第一个字 */\n      avatar?: string;\n    }\n);\n\n/**\n * 团队成员 TeamMember：用在“关于”页。宽度跟着外面的格子，手机上两个一排，桌面四个一排。\n * 照片用同样的角度、光线和裁切。有人没有照片时，一组全部换成头像，不要混着放\n */\nexport function TeamMember(props: TeamMemberProps) {\n  const { name, role } = props;\n  const text = (\n    <figcaption className=\"flex min-w-0 flex-col gap-0.5 wrap-anywhere\">\n      <span className=\"text-ui-xl font-semibold text-ui-text-primary\">{name}</span>\n      <span className=\"text-ui-md text-ui-text-secondary\">{role}</span>\n    </figcaption>\n  );\n  if (props.variant === \"avatar\")\n    return (\n      <figure className=\"flex min-w-0 flex-col items-center gap-4 rounded-ui-3xl bg-ui-bg-surface p-6 text-center text-balance shadow-ui-sm forced-colors:border\">\n        <Avatar name={name} src={props.avatar} size=\"xl\" />\n        {text}\n      </figure>\n    );\n  return (\n    <figure className=\"flex min-w-0 flex-col gap-4\">\n      {/* 高对比度下 Image 没加载出来时会描边，圆角要和外面一样，不然四个角的边会被裁断 */}\n      <div className=\"relative aspect-square overflow-hidden rounded-ui-3xl bg-ui-bg-sunken *:size-full *:object-cover forced-colors:[&_div]:rounded-ui-3xl\">\n        {props.image}\n      </div>\n      {text}\n    </figure>\n  );\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

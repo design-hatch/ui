@@ -1,4 +1,5 @@
 r/
 packages/tokens/dist/
-packages/tokens/design/tokens.json
+design/**
+!design/README.md
 pnpm-lock.yaml

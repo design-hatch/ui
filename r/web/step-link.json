@@ -11,8 +11,5 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport { type ComponentProps, useLayoutEffect, useRef } from \"react\";\nimport { NavLink } from \"@/components/ui/nav-link\";\n\n/**\n * 分页的上一页、下一页。到头时没有地方可去，从链接换成一段变灰的字。\n * 用键盘翻到头时，焦点跟着留在原处，不会掉回页面开头\n */\nexport function StepLink({\n  off,\n  href,\n  rel,\n  ...shared\n}: ComponentProps<\"a\"> & { off: boolean; href: string }) {\n  const own = useRef<HTMLElement | null>(null);\n  const focused = useRef(false);\n  useLayoutEffect(() => {\n    if (focused.current && document.activeElement !== own.current)\n      own.current?.focus({ preventScroll: true });\n  }, [off]);\n\n  const props = {\n    ...shared,\n    ref: (node: HTMLElement | null) => {\n      own.current = node;\n    },\n    onFocus: () => {\n      focused.current = true;\n    },\n    onBlur: () => {\n      focused.current = false;\n    },\n  };\n  return off ? (\n    <span role=\"link\" aria-disabled tabIndex={-1} {...props} />\n  ) : (\n    <NavLink {...props} href={href} rel={rel} />\n  );\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

@@ -1,6 +1,6 @@
 # 网站：展示应用
 
-代码在 `apps/showcase-web/src/`，也用 Vite + React，分法和移动端相同，页面照 workspace 的 `web-layouts.pen` 拼。`layouts/section.tsx` 是区块的留白和白色面板。外壳用的就是这里的顶部导航。
+代码在 `apps/showcase-web/src/`，也用 Vite + React，分法和移动端相同，页面照 `design/web/web-layouts.pen` 拼。`layouts/section.tsx` 是区块的留白和白色面板。外壳用的就是这里的顶部导航。
 
 命名、登记和不引用路由这几条各端相同，见[共用约定](../conventions.md#展示应用里的页面)。网站另外这些：
 
@@ -13,7 +13,7 @@
 - 要用状态的部分单独写成一个 `"use client"` 的小组件，例如 `contact-form.tsx`，页面本身留给服务端渲染。整页都跟着一个状态变的才整页写，例如价格页。
 - 长文的正文直接写 `<h2>`、`<p>`、`<ul>`，外面套 `blocks/prose.tsx` 的 `Prose`，MDX 出来的内容也能用；后台富文本给的是一段 HTML，传给它的 `html`，不要自己再包一层 `<div>`，也要先在服务端过滤。标题写上 `id`，和页内目录一致。提示块、写明出处的引用、带复制的代码、列多的表格，放对应的组件。
 - 分类、页码和搜的词写在网址里，页面只管收现在的值和生成网址的函数，返回和分享才对得上。
-- 照片和插画从 workspace 的 `platforms/web/assets/` 复制到 `src/assets/`，用到哪张复制哪张。
+- 照片和插画从 `design/web/assets/` 复制到 `src/assets/`，用到哪张复制哪张。
 
 ## 表单和提交
 

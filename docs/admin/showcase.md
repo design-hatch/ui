@@ -1,6 +1,6 @@
 # 管理后台：展示应用
 
-代码在 `apps/showcase-admin/src/`，用 Vite + React，分法和移动端相同：`demos/` 放示例，`layouts/` 放页面，照 workspace 的 `admin-layouts.pen` 拼；`samples/` 是示例数据，只由 `layouts/screens/` 引用，页面里不引用。外壳用的就是这里的侧边菜单和顶部栏。
+代码在 `apps/showcase-admin/src/`，用 Vite + React，分法和移动端相同：`demos/` 放示例，`layouts/` 放页面，照 `design/admin/admin-layouts.pen` 拼；`samples/` 是示例数据，只由 `layouts/screens/` 引用，页面里不引用。外壳用的就是这里的侧边菜单和顶部栏。
 
 命名、登记和不引用路由这几条各端相同，见[共用约定](../conventions.md#展示应用里的页面)。管理后台另外这些：
 
@@ -30,4 +30,4 @@
 ## 逻辑和素材
 
 - 筛选、检查和时间的写法这些不依赖界面的，单独放一个 `.ts` 文件，在 `test/` 里有测试。
-- 插画和照片从 workspace 的 `platforms/admin/assets/` 复制到 `src/assets/`，用到哪张复制哪张。
+- 插画和照片从 `design/admin/assets/` 复制到 `src/assets/`，用到哪张复制哪张。

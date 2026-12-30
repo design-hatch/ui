@@ -14,8 +14,5 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport { CircleX } from \"lucide-react\";\nimport { cx } from \"@/components/ui/lib\";\n\n/** 输入框里的清除图标。用键盘时直接全选删除就行，所以不占一次 Tab */\nexport function ClearButton({ onClear, className }: { onClear: () => void; className?: string }) {\n  return (\n    <button\n      type=\"button\"\n      tabIndex={-1}\n      aria-label=\"清除\"\n      // 不让输入框失去焦点\n      onMouseDown={(event) => event.preventDefault()}\n      onClick={onClear}\n      className={cx(\n        \"relative shrink-0 text-ui-text-tertiary transition-colors duration-ui-fast after:absolute after:-inset-1.5 hover:text-ui-text-secondary\",\n        className,\n      )}\n    >\n      <CircleX size={16} />\n    </button>\n  );\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

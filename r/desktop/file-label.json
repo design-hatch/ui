@@ -13,8 +13,5 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport { cx } from \"@/components/ui/lib\";\nimport { splitName } from \"@/components/ui/file-name\";\nimport { labelParts } from \"@/components/ui/parts/label-parts\";\n\n/**\n * 放不下、被截断时才有的系统提示：几百行里不必每行都包一个文字提示。\n * 写在外面一层的 onPointerEnter 上，看的是里面第一个元素截没截断\n */\nexport const showWhole = (name: string) => (event: { currentTarget: HTMLElement }) => {\n  const head = event.currentTarget.firstElementChild;\n  event.currentTarget.title = head && head.scrollWidth > head.clientWidth ? name : \"\";\n};\n\n/** 文件名：一行放不下时截掉中间，留着最后两个字和后缀，例如“新版首页…终稿.docx”。鼠标停上去写全名 */\nexport function FileLabel({\n  name,\n  folder = false,\n  className,\n}: {\n  name: string;\n  /** 文件夹没有后缀，名称里有点也不拆 */\n  folder?: boolean;\n  className?: string;\n}) {\n  // 名称里真的有换行时写成一行，不然只看得到第一行\n  const line = name.replace(/\\s*[\\r\\n]+\\s*/g, \" \");\n  const { head, tail } = labelParts(splitName(line, folder), folder);\n  return (\n    <span\n      className={cx(\"relative flex min-w-0 overflow-hidden\", className)}\n      onPointerEnter={showWhole(name)}\n    >\n      <span aria-hidden={tail ? true : undefined} className=\"truncate whitespace-pre\">\n        {head}\n      </span>\n      {tail && (\n        <>\n          <span aria-hidden=\"true\" className=\"shrink-0 whitespace-pre\">\n            {tail}\n          </span>\n          {/* 分成两段的，读屏会在中间多念一个空格，所以给它整个的名称 */}\n          <span className=\"sr-only\">{line}</span>\n        </>\n      )}\n    </span>\n  );\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

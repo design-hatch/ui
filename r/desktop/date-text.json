@@ -9,8 +9,5 @@
       "type": "registry:ui",
       "content": "type DateType = \"date\" | \"datetime\" | \"time\";\n\n// 日期框里写了一半的先认出一半，认不出来时说得出原因。测试直接加载这个文件，所以类型也不从 date.ts 引\n\ntype Parse = (type: DateType, text: string) => string | null;\n\nconst EXAMPLES: Record<DateType, string> = {\n  date: \"写成 2026-12-26 这样的日期\",\n  datetime: \"写成 2026-12-26 14:30 这样的日期和时间\",\n  time: \"写成 14:30 这样的时间\",\n};\n\n/** 看着像一个日期、一个时间，只是没有这一天、没有这个点 */\nconst DATE_LIKE = /^\\d{4}\\s*[-/.年]\\s*\\d{1,2}\\s*[-/.月]\\s*\\d{1,2}\\s*日?$|^\\d{8}$/;\nconst TIME_LIKE = /^\\d{1,2}:\\d{2}$|^\\d{4}$/;\n\n/**\n * 认不出来的原因。text 是已经知道认不出来的字，parseDate 用来分清错在日期还是时间，\n * 传 date.ts 的 parseDateText\n */\nexport function whyNotDate(type: DateType, text: string, parseDate: Parse): string {\n  const clean = text.normalize(\"NFKC\").trim();\n  if (type === \"date\") return DATE_LIKE.test(clean) ? \"没有这个日期\" : EXAMPLES.date;\n  if (type === \"time\") return TIME_LIKE.test(clean) ? \"没有这个时间\" : EXAMPLES.time;\n  const [, day = \"\", time = \"\"] =\n    /^(.+?)(?:\\s+|T)(\\S+)$/.exec(clean) ?? /^(\\d{8})(\\d{4})$/.exec(clean) ?? [];\n  if (!day && DATE_LIKE.test(clean) && parseDate(\"date\", clean)) return \"还要写上时间，例如 14:30\";\n  if (!DATE_LIKE.test(day) || !TIME_LIKE.test(time)) return EXAMPLES.datetime;\n  return parseDate(\"date\", day) === null ? \"没有这个日期\" : \"没有这个时间\";\n}\n\n/**\n * 给日历看的：能认多少算多少，认不出来是 null。日期和时间只写好一半时，给认得出的那一半，\n * 例如 2026-12-30 或者 14:30，在日历里点另一半时，写好的才留得住\n */\nexport function readPart(type: DateType, text: string, parseDate: Parse): string | null {\n  const whole = parseDate(type, text);\n  if (whole !== null || type !== \"datetime\") return whole;\n  const [head = \"\"] = /^.+?(?=\\s|T|$)/.exec(text.normalize(\"NFKC\").trim()) ?? [];\n  // 时间才写了一两个字的，日子已经写好了\n  return parseDate(\"date\", text) ?? parseDate(\"date\", head) ?? parseDate(\"time\", text);\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

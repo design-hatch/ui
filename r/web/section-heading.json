@@ -15,8 +15,5 @@
       "type": "registry:ui",
       "content": "import type { ReactNode } from \"react\";\nimport { cx } from \"@/components/ui/lib\";\n\nexport type SectionHeadingProps = {\n  /** 写用户得到什么，不写功能名 */\n  title: ReactNode;\n  /** 一两句话说完 */\n  description?: ReactNode;\n  /** 标题上面的小字，用来分类，例如“一起编辑” */\n  eyebrow?: ReactNode;\n  /** 一组内容上面用居中，左右图文里用靠左 */\n  align?: \"center\" | \"start\";\n  /** 第几级标题，按页面的层级传，样子不变 */\n  level?: 1 | 2 | 3;\n  /** 只用来排布 */\n  className?: string;\n};\n\n/** 区块标题 SectionHeading：放在每个区块的最上面，直接放在页面底色上 */\nexport function SectionHeading({\n  title,\n  description,\n  eyebrow,\n  align = \"center\",\n  level = 2,\n  className,\n}: SectionHeadingProps) {\n  const Title = `h${level}` as const;\n  return (\n    <div\n      className={cx(\n        \"flex w-full flex-col gap-3 ui-tablet:gap-4\",\n        align === \"center\" ? \"mx-auto max-w-180 text-center\" : \"text-left\",\n        className,\n      )}\n    >\n      {eyebrow && <p className=\"text-ui-md font-semibold text-ui-brand-text\">{eyebrow}</p>}\n      <Title className=\"text-ui-3xl leading-ui-snug font-bold text-balance text-ui-text-primary ui-tablet:text-ui-5xl\">\n        {title}\n      </Title>\n      {description && (\n        <p className=\"text-ui-lg leading-ui-relaxed text-pretty text-ui-text-secondary ui-tablet:text-ui-xl\">\n          {description}\n        </p>\n      )}\n    </div>\n  );\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

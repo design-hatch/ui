@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
-import design from "@ui/tokens/tokens.json" with { type: "json" };
+import design from "../../../design/foundations/tokens.json" with { type: "json" };
 import {
   blurryLines,
   cancelledOutlines,

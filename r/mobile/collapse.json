@@ -11,8 +11,5 @@
       "type": "registry:ui",
       "content": "import { type ReactNode, useState } from \"react\";\nimport { View } from \"react-native\";\nimport Animated, { useAnimatedStyle, useSharedValue } from \"react-native-reanimated\";\nimport { usePresence } from \"@/components/ui/motion\";\n\n/** 向下展开、向上收起，下面的内容跟着让位。横幅、折叠面板用它。一开始就展开的直接显示，不放动画 */\nexport function Collapse({ visible, children }: { visible: boolean; children: ReactNode }) {\n  const [still, setStill] = useState(visible);\n  if (still && !visible) setStill(false);\n  const { mounted, progress } = usePresence(visible);\n  const height = useSharedValue(0);\n  // 一开始就展开的，第一次收起前量到的高度。动画样式接上去的第一帧还是 0，靠它顶住，不然内容会闪一下\n  const [measured, setMeasured] = useState<number>();\n  const grow = useAnimatedStyle(() => ({ height: progress.get() * height.get() }));\n  if (!mounted && measured !== undefined) setMeasured(undefined);\n  if (!mounted) return null;\n\n  return (\n    <Animated.View style={still ? undefined : [grow, { overflow: \"hidden\", height: measured }]}>\n      {/* 收起时内容保持原来的高度，靠外面这层裁掉 */}\n      <View\n        onLayout={(event) => {\n          height.set(event.nativeEvent.layout.height);\n          if (still) setMeasured(event.nativeEvent.layout.height);\n        }}\n        className={still ? undefined : \"absolute inset-x-0 top-0\"}\n      >\n        {children}\n      </View>\n    </Animated.View>\n  );\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

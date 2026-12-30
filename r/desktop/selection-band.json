@@ -11,8 +11,5 @@
       "type": "registry:ui",
       "content": "import type { Rect } from \"@/components/ui/parts/list-geometry\";\n\n/** 框选的框。放在 body 里面，跟着内容一起滚 */\nexport const SelectionBand = ({ rect }: { rect: Rect }) => (\n  <div\n    aria-hidden\n    className=\"pointer-events-none absolute z-2 border border-ui-border-selected bg-ui-brand-solid/10\"\n    style={rect}\n  />\n);\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

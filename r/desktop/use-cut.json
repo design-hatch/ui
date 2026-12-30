@@ -9,8 +9,5 @@
       "type": "registry:ui",
       "content": "\"use client\";\n\nimport { type RefObject, useEffect, useState } from \"react\";\n\n/** 一行文字放不放得下，放不下才要用提示写出全文。平时就量好：等鼠标停上去再量，提示已经错过了 */\nexport function useCut(\n  text: RefObject<HTMLElement | null>,\n  /** 写的是什么，换了就重新量 */\n  label: string,\n  /** 鼠标停上去以后还要让出多宽，例如这时才出现的按钮 */\n  less = 0,\n) {\n  const [cut, setCut] = useState(false);\n  useEffect(() => {\n    const element = text.current;\n    if (!element) return;\n    const range = document.createRange();\n    range.selectNodeContents(element);\n    // 差不到半个像素是量出来的零头，不算\n    const look = () =>\n      setCut(\n        range.getBoundingClientRect().width > element.getBoundingClientRect().width - less + 0.5,\n      );\n    look();\n    const observer = new ResizeObserver(look);\n    observer.observe(element);\n    return () => observer.disconnect();\n  }, [text, label, less]);\n  return cut;\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

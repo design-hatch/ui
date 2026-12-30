@@ -15,8 +15,5 @@
       "type": "registry:ui",
       "content": "import type { ReactNode } from \"react\";\nimport { cx } from \"@/components/ui/lib\";\n\nexport type StatusDotTone = \"success\" | \"neutral\" | \"info\" | \"warning\" | \"error\";\n\nconst DOTS: Record<StatusDotTone, string> = {\n  success: \"bg-ui-success-solid forced-colors:bg-[CanvasText]\",\n  neutral: \"bg-ui-control-off forced-colors:bg-[CanvasText]\",\n  // 进行中是圆环，不只靠颜色区分\n  info: \"border-2 border-ui-info-solid\",\n  warning: \"bg-ui-warning-solid forced-colors:bg-[CanvasText]\",\n  error: \"bg-ui-error-solid forced-colors:bg-[CanvasText]\",\n};\n\n/** 状态点 StatusDot：后面一定要写文字。要更醒目时改用标签 */\nexport function StatusDot({ tone, children }: { tone: StatusDotTone; children: ReactNode }) {\n  return (\n    <span className=\"inline-flex min-w-0 items-center gap-2 text-ui-md text-ui-text-primary\">\n      <span aria-hidden className={cx(\"size-2 shrink-0 rounded-ui-full\", DOTS[tone])} />\n      <span className=\"truncate\">{children}</span>\n    </span>\n  );\n}\n"
     }
-  ],
-  "meta": {
-    "designCommit": "101145c37b20851299fdccd33f051afd3fa89f10"
-  }
+  ]
 }

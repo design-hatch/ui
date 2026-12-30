@@ -6,6 +6,12 @@ import { pathToFileURL } from "node:url";
 
 const root = resolve(import.meta.dirname, "..");
 
+// 要在 Pencil 里运行，不能写成 TypeScript
+const PENCIL_SCRIPTS = new Set([
+  "design/foundations/export-tokens.js",
+  "design/foundations/export-brand.js",
+]);
+
 test("脚本和配置都用 TypeScript，仓库里不留 JS 文件", () => {
   // 已提交的和新建还没提交的都算；哪些目录不用看，按 .gitignore 来
   const listed = execFileSync(
@@ -23,7 +29,9 @@ test("脚本和配置都用 TypeScript，仓库里不留 JS 文件", () => {
     ],
     { cwd: root, encoding: "utf8" },
   );
-  const files = listed.split("\n").filter((file) => file !== "" && existsSync(resolve(root, file)));
+  const files = listed
+    .split("\n")
+    .filter((file) => file !== "" && !PENCIL_SCRIPTS.has(file) && existsSync(resolve(root, file)));
   if (files.length > 0) {
     // 不用 assert：它会附带 diff 和错误对象的字段，把文件名淹没
     Error.stackTraceLimit = 1;
