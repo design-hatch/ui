@@ -386,6 +386,10 @@ importers:
         version: 6.0.3
 
   packages/mobile-dense:
+    dependencies:
+      tailwind-merge:
+        specifier: ^3.0.0
+        version: 3.7.3
     devDependencies:
       '@types/react':
         specifier: ~19.3.0
@@ -437,6 +441,10 @@ importers:
         version: 6.0.3
 
   packages/mobile-soft:
+    dependencies:
+      tailwind-merge:
+        specifier: ^3.0.0
+        version: 3.7.3
     devDependencies:
       '@types/react':
         specifier: ~19.3.0
@@ -4657,6 +4665,9 @@ packages:
     engines: {node: '>=10.0.0'}
     os: [darwin, linux, win32, freebsd, openbsd, netbsd, sunos, android]
     hasBin: true
+
+  tailwind-merge@3.7.3:
+    resolution: {integrity: sha512-mso1nJGehpi+6B8vjy21KqSBRiH07O2gTohSaf7TjbNTYRtT8CHqKJ+6IykDEhfE8e1UpKX7Cx5WjL3QI7jbrQ==}
 
   tailwindcss-safe-area@1.4.0:
     resolution: {integrity: sha512-G6Ydm1vVLaDse8qe/taf8Bp4ZqAII9lhXD4DNcZu9nreMTBdr584UYfyUPuzxzPOakdRviU3GzjsyQOYGKH8AQ==}
@@ -9586,6 +9597,8 @@ snapshots:
   supports-preserve-symlinks-flag@1.0.0: {}
 
   systeminformation@5.33.40: {}
+
+  tailwind-merge@3.7.3: {}
 
   tailwindcss-safe-area@1.4.0(tailwindcss@4.1.12):
     dependencies:

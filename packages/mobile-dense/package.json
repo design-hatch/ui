@@ -23,6 +23,9 @@
     "pack:local": "node ../registry-builder/scripts/pack.ts mobile-dense",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "tailwind-merge": "^3.0.0"
+  },
   "peerDependencies": {
     "@ui/base-native": "workspace:^",
     "expo-haptics": "^58.0.8",
