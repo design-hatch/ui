@@ -149,22 +149,18 @@ export const MenuGroup = ({ title, children }: { title: string; children: ReactN
   </Menu.Group>
 );
 
-/** 带下级的一项：鼠标停上去或按 → 展开 */
-export function MenuSub({
-  icon: Icon,
-  label,
-  detail,
-  disabled,
-  width,
-  children,
-}: {
+export type MenuSubProps = {
   icon?: IconComponent;
   label: string;
+  /** 右侧的文字，例如当前的选择 */
   detail?: string;
   disabled?: boolean;
   width?: MenuWidth;
   children: ReactNode;
-}) {
+};
+
+/** 带下级的一项：鼠标停上去或按 → 展开 */
+export function MenuSub({ icon: Icon, label, detail, disabled, width, children }: MenuSubProps) {
   return (
     <Menu.SubmenuRoot disabled={disabled}>
       <Menu.SubmenuTrigger
@@ -211,19 +207,21 @@ const CheckMark = ({ checked }: { checked: boolean }) => (
   />
 );
 
+export type MenuChoicesProps<Value extends string> = {
+  title?: string;
+  options: readonly { value: Value; label: string; shortcut?: Shortcut; disabled?: boolean }[];
+  /** 哪一项都没选中时是 undefined */
+  value: Value | undefined;
+  onValueChange: (value: Value) => void;
+};
+
 /** 几项里选一项，选中的打勾，例如排序方式、外观。选完菜单收起 */
 export function MenuChoices<Value extends string>({
   title,
   options,
   value,
   onValueChange,
-}: {
-  title?: string;
-  options: readonly { value: Value; label: string; shortcut?: Shortcut; disabled?: boolean }[];
-  /** 哪一项都没选中时是 undefined */
-  value: Value | undefined;
-  onValueChange: (value: Value) => void;
-}) {
+}: MenuChoicesProps<Value>) {
   return (
     <Menu.RadioGroup
       value={value ?? null}
@@ -248,6 +246,16 @@ export function MenuChoices<Value extends string>({
   );
 }
 
+export type MenuCheckProps = {
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+  shortcut?: Shortcut;
+  disabled?: boolean;
+  /** 点了菜单不收起：接连勾几项的用，例如显示哪些列 */
+  keepOpen?: boolean;
+  children: ReactNode;
+};
+
 /** 能打开和关掉的一项，打开时打勾，例如“显示侧边栏” */
 export function MenuCheck({
   checked,
@@ -256,15 +264,7 @@ export function MenuCheck({
   disabled,
   keepOpen = false,
   children,
-}: {
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-  shortcut?: Shortcut;
-  disabled?: boolean;
-  /** 点了菜单不收起：接连勾几项的用，例如显示哪些列 */
-  keepOpen?: boolean;
-  children: ReactNode;
-}) {
+}: MenuCheckProps) {
   return (
     <Menu.CheckboxItem
       {...lead}
