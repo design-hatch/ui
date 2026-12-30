@@ -26,7 +26,7 @@ ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a pnpm --filter @ui/showcase
 - 包里有 `@/` 开头的引用；
 - 组件库的包里带着基础库：抄进来的源码、指到包外面的引用、`node_modules`，或没把它写在 `peerDependencies`。
 
-`pnpm check` 会把全部的包打一遍。移动端基础库和组件库的边界也在那里查，规则见[目录](structure.md#组件放哪里)。
+`pnpm check` 会把全部的包打一遍，还会用展示应用的 Babel 转换（`babel-preset-expo`，带 worklets 插件）把基础库和各套组件库的源码编译一遍：有些错只在这一步出现，例如手势配置里写展开。移动端基础库和组件库的边界也在那里查，规则见[目录](structure.md#组件放哪里)。
 
 ## 装到真机
 
