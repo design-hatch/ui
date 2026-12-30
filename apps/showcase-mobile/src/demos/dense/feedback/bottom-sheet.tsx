@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
+import { GestureDetector } from "react-native-gesture-handler";
 import { BottomSheet } from "@ui/mobile-dense/bottom-sheet";
 import { Button } from "@ui/mobile-dense/button";
 import { Dialog } from "@ui/mobile-dense/dialog";
 import { ListGroup, ListItem } from "@ui/mobile-dense/list";
+import { Sheet, SheetHeader } from "@ui/mobile-dense/sheet";
 import { Text } from "@ui/mobile-dense/text";
 import { TextField } from "@ui/mobile-dense/text-field";
 import { Section } from "../../../section";
@@ -18,6 +20,7 @@ const OPENERS = {
   choose: "必须选一个",
   ask: "关闭前先问",
   custom: "改过样子",
+  shell: "用外壳拼",
 } as const;
 type OpenSheet = keyof typeof OPENERS | null;
 
@@ -154,6 +157,44 @@ export function BottomSheetDemo() {
           圆角、标题、留白和按钮的位置用 classNames 改。
         </Text>
       </BottomSheet>
+      <MemberSheet visible={open === "shell"} onClose={close} />
     </>
+  );
+}
+
+const MEMBERS = Array.from({ length: 30 }, (_, index) => `成员 ${index + 1}`);
+
+/** BottomSheet 的结构放不下时，用 Sheet、SheetHeader 自己拼：这里是搜索框固定在上面，下面的列表滚动 */
+function MemberSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const [query, setQuery] = useState("");
+  const members = MEMBERS.filter((member) => member.includes(query.trim()));
+  return (
+    <Sheet visible={visible} onClose={onClose} onClosed={() => setQuery("")} avoidKeyboard>
+      {(pan) => (
+        <>
+          <GestureDetector gesture={pan}>
+            <View collapsable={false}>
+              <SheetHeader title="选择成员">
+                <Button variant="ghost" label="完成" onPress={onClose} />
+              </SheetHeader>
+            </View>
+          </GestureDetector>
+          <View className="px-4 py-3">
+            <TextField label="搜索" value={query} onChangeText={setQuery} />
+          </View>
+          <ScrollView
+            bounces={false}
+            keyboardShouldPersistTaps="handled"
+            style={{ flexGrow: 0, flexShrink: 1 }}
+          >
+            <ListGroup plain>
+              {members.map((member) => (
+                <ListItem key={member} title={member} onPress={onClose} />
+              ))}
+            </ListGroup>
+          </ScrollView>
+        </>
+      )}
+    </Sheet>
   );
 }

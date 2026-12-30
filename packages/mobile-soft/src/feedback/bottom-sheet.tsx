@@ -38,6 +38,11 @@ export type BottomSheetProps = {
    * 不传就是必须选下面的一个按钮，例如请用户看隐私政策：没有关闭按钮和拖动条，点别处也不收起
    */
   onClose?: () => void;
+  /**
+   * 完全收起以后调用一次。要接着弹系统的相册、分享面板时放在这里：iOS 上没收完它们弹不出来。
+   * 接着弹别的浮层不用等；没轮到出现就被关掉的不会调用
+   */
+  onClosed?: () => void;
   title: string;
   /** 标题右边的文字操作，例如“重置”。传了就代替关闭按钮，这时下面只放一个主要按钮 */
   action?: { label: string; onPress: () => void; disabled?: boolean };
@@ -55,6 +60,7 @@ export type BottomSheetProps = {
 export function BottomSheet({
   visible,
   onClose,
+  onClosed,
   title,
   action,
   primary,
@@ -78,6 +84,7 @@ export function BottomSheet({
     <Sheet
       visible={visible}
       onClose={() => onClose?.()}
+      onClosed={onClosed}
       draggable={onClose !== undefined}
       avoidKeyboard
       className={classNames?.panel}

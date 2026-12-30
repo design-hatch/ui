@@ -10,6 +10,21 @@ import { Text, TextInput } from "../common/text";
 /** 从外面让它开始输入，例如键盘上点了“下一项” */
 export type FieldRef = TextInputHandle;
 
+export type TextFieldClassNames = {
+  /** 框的高度、左右留白，里面几样的间隔 */
+  box?: string;
+  /** 框的圆角 */
+  shape?: string;
+  /** 框的底色和平时的描边 */
+  background?: string;
+  /** 框上方的标签 */
+  label?: string;
+  /** 输入的文字 */
+  input?: string;
+  /** 框下面的说明和错误文字 */
+  note?: string;
+};
+
 export type TextFieldProps = Omit<
   ComponentProps<typeof TextInput>,
   "value" | "onChangeText" | "editable" | "readOnly" | "className" | "style" | "multiline" | "ref"
@@ -36,20 +51,7 @@ export type TextFieldProps = Omit<
   /** 最外层，用来排布 */
   className?: string;
   /** 改局部的样子。写了颜色的，禁用、出错时也是它；输入中的描边改不了颜色 */
-  classNames?: {
-    /** 框的高度、左右留白，里面几样的间隔 */
-    box?: string;
-    /** 框的圆角 */
-    shape?: string;
-    /** 框的底色和平时的描边 */
-    background?: string;
-    /** 框上方的标签 */
-    label?: string;
-    /** 输入的文字 */
-    input?: string;
-    /** 框下面的说明和错误文字 */
-    note?: string;
-  };
+  classNames?: TextFieldClassNames;
 };
 
 /** 文本框 TextField：标签固定在框上方，填写前后都不动 */

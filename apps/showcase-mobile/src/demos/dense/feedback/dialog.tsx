@@ -2,6 +2,9 @@ import { useState } from "react";
 import { View } from "react-native";
 import { Button } from "@ui/mobile-dense/button";
 import { Dialog } from "@ui/mobile-dense/dialog";
+import { ListGroup, ListItem } from "@ui/mobile-dense/list";
+import { Popup } from "@ui/mobile-dense/popup";
+import { Text } from "@ui/mobile-dense/text";
 import { TextField } from "@ui/mobile-dense/text-field";
 import { wait } from "../../../samples/fake-load";
 import { Section } from "../../../section";
@@ -15,6 +18,7 @@ const OPENERS = {
   fit: "按钮字太长",
   failed: "没成功",
   custom: "改过样子",
+  shell: "用外壳拼",
 } as const;
 type OpenDialog = keyof typeof OPENERS | null;
 
@@ -109,6 +113,20 @@ export function DialogDemo() {
           actions: "justify-center",
         }}
       />
+      {/* Dialog 的结构放不下时，用 Popup 自己拼。点遮罩能不能关由传不传 onDismiss 决定 */}
+      <Popup visible={open === "shell"} onDismiss={close}>
+        <Text
+          accessibilityRole="header"
+          className="px-4 pb-2 pt-4 font-dense-semibold text-dense-lg text-dense-text-primary"
+        >
+          移动到
+        </Text>
+        <ListGroup plain>
+          {["工作", "个人", "归档"].map((folder) => (
+            <ListItem key={folder} title={folder} onPress={close} />
+          ))}
+        </ListGroup>
+      </Popup>
     </>
   );
 }

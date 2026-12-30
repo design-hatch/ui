@@ -1,10 +1,9 @@
 import { useRef, useState } from "react";
 import { View } from "react-native";
 import { Button } from "@ui/mobile-soft/button";
-import type { FieldRef } from "@ui/mobile-soft/field";
 import { Link } from "@ui/mobile-soft/link";
 import { PasswordField } from "@ui/mobile-soft/password-field";
-import { TextField } from "@ui/mobile-soft/text-field";
+import { type FieldRef, TextField } from "@ui/mobile-soft/text-field";
 import { AccountFrame, checkEmail, FailureBanner, LinkPair, SwitchLine } from "./account-frame";
 import { type Outcome, useAttempt } from "./attempt";
 

@@ -1,11 +1,10 @@
 import { useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { usePressable } from "@ui/base-native/pressable";
-import type { FieldRef } from "@ui/mobile-soft/field";
 import { ExpandIcon } from "@ui/mobile-soft/icons";
 import { cx, useColor } from "@ui/mobile-soft/lib";
 import { Text } from "@ui/mobile-soft/text";
-import { TextField } from "@ui/mobile-soft/text-field";
+import { type FieldRef, TextField } from "@ui/mobile-soft/text-field";
 import { Section } from "../../../section";
 
 export function TextFieldDemo() {

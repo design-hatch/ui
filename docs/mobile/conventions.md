@@ -18,7 +18,7 @@
 - 控件高度写 `min-h-soft-control-xs…xl`、`min-h-soft-field`、`min-h-soft-row`、`min-h-soft-row-lg`，不写 `min-h-12`；字重写 `font-soft-regular`、`-medium`、`-semibold`、`-bold`，不写 `font-semibold`。图标大小、文字行高这类不用变量。点按区域不用自己算，`usePressable` 按画出来的实际高度补到 48。
 - 文字和输入框从 `text.tsx` 引入：项目覆盖过 `regular` 那两个变量时，没写任何 `font-` 类名的补上 `font-soft-regular`，嵌在另一段文字里的不补，继承外层的；没覆盖时什么都不补。应用有自己的 `Text`、`TextInput` 时，启动时用基础库 `text` 的 `setTextComponents` 登记一次，几套组件库都用它们。
 - `field` 低于 58 不起作用：框里两行内容高 42，加上下各 8 的留白。
-- `className` 是组件最外层，用来排布，例如 `flex-1`。盖住整个屏幕的 `Dialog`、`BottomSheet` 没有。
+- `className` 是组件最外层，用来排布，例如 `flex-1`。盖住整个屏幕的 `Dialog`、`BottomSheet` 没有。外壳 `Sheet`、`Popup` 的 `className` 指面板本身。
 - 局部样式用 `classNames` 指到部位，值只收字符串。内部拼类名用 `cx`（只拼接）；接外面传来的 `className`、`classNames` 用 `mergeClasses`，冲突时后传入的生效。
 
 | 组件          | 能指定的部位                                           |
@@ -34,10 +34,19 @@
 - `box` 是看得见的那一块：最小高、留白、间隔。`shape` 只写圆角，分几层画的会一起变。`background` 是底色、影子和固定的描边。`content` 是放内容的那一块的留白和间隔；`Dialog` 的是面板四周的留白和按钮上面的间隔，`ListRow`、`ListItem` 的是中间那块。
 - 状态的颜色（禁用、出错、按下）会被 `background`、`label` 里写的颜色盖住，要保留就别写颜色。`background` 里的影子一直写着，不要随状态拿掉，原因见下面的“动效和底色”。
 - `TextField` 的 `label` 缩小前后用同一组类名，不要改字号。
-- `panel` 的宽度：`Dialog` 默认最宽 311，可以改宽改窄；`BottomSheet` 只能改窄，最宽 560。`BottomSheet` 关掉 `padded` 时，写了 `content` 会多包一层。
+- `panel` 的宽度：`Dialog` 默认最宽 311（第二套 320），可以改宽改窄；`BottomSheet` 只能用 `max-w-*` 改窄，最宽 560。第一套的 `BottomSheet` 关掉 `padded` 时，写了 `content` 会多包一层。
 - 加载图标、拖动条、关闭按钮、分割线没有口子。要改这些，在应用里用零件拼自己的组件。
 
 零件按包名引用，和组件一样算对外接口：`text`、`icons`、`press-layer`、`fade-layer`、`lib`（`cx`、`mergeClasses`、`useColor`）；弹层外壳是 `sheet`（`Sheet`、`SheetHeader`，从底部滑入、能拖着关闭）和 `popup`（`Popup`，屏幕中间弹出的面板）。
+
+### 几套组件库的参数
+
+同名组件、同名参数是同一个意思，应用换一套时用法不用改；长相由各套自己定：
+
+- `selected`（`ListRow`、`ListItem`）：读屏念出选中，两套一样。画不画底色是外观：第二套整行铺选中的底色，第一套不铺。
+- `handle`（`SheetHeader`）：第二套没有拖动条，收下也不画。
+- `onClosed`（`BottomSheet`、`Dialog`、`Sheet`、`Popup`）：和基础库 `Overlay` 的同名参数一个意思，见[行为规格](behavior.md#浮层)。
+- 从外面让文本框开始输入的 `FieldRef`：从 `text-field` 引用。
 
 ## 动效和底色
 
