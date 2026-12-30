@@ -403,9 +403,6 @@ importers:
       '@ui/tokens':
         specifier: workspace:*
         version: link:../tokens
-      expo-haptics:
-        specifier: ~58.0.8
-        version: 58.0.8(expo@58.0.26)
       expo-router:
         specifier: ~58.0.30
         version: 58.0.35(edwmi4mqk6llimrw5a6uil6mnu)
