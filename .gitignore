@@ -6,3 +6,6 @@ apps/*/android/
 *.log
 expo-env.d.ts
 .claude/worktrees/
+
+# 只留在本机的文档和文件夹，名字以 _local- 开头
+_local-*
