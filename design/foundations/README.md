@@ -28,6 +28,16 @@
 
 浅色和深色通过主题 `mode` 切换，取值 `light`、`dark`。组件和布局只画浅色；要看深色效果，把画板的 `mode` 临时改成 `dark`，看完改回。`颜色_深色` 画板只用来查看深色变量的取值。
 
+### 移动端库自己的变量
+
+这里的变量各端一致。移动端的两套组件库在这一份之外，各有几个自己的，不放进 `foundations.pen`，核对时不算不一致：
+
+- 两套同名、值不同：`size-field`、`size-row`、`size-row-lg`，文本框和列表的高度，随风格变。
+- 两套同名：`font-family-sans-regular`、`-medium`、`-semibold`、`-bold`，按字重分的字体名，只有 React Native 需要。
+- 只有 `dense` 有：`radius-control`、`radius-panel`、`color-border-control`。
+
+值和原因见 `mobile/README.md` 的“移动端自己的变量”和“第二套：dense”。几个端都用得到的，仍然加在这里。
+
 ## 导出给代码
 
 `tokens.json` 是 `foundations.pen` 里变量的副本，`packages/tokens` 直接读它生成代码主题，不手改。改完变量并同步到各端组件库以后，在 Pencil MCP 里对 `foundations.pen` 运行 `eval(ReadAsset("export-tokens.js"))` 重新导出，再运行 `pnpm build`，和 `foundations.pen`、生成结果一起提交。
@@ -35,6 +45,8 @@
 项目换过品牌色以后，不用手抄：在 Pencil MCP 里对项目自己的 `<端>.lib.pen` 运行 `export-brand.js` 的全部内容（移动端先把开头的 `prefix` 改成组件库的风格名，例如 `soft`），把打印出来的 CSS 存成项目的 `brand.css`，写在主题之后。它只导出 `palette-brand-` 和下面“换肤”里要确认的四个语义色。
 
 ## 视觉基调
+
+移动端的第二套 `dense` 不照这一节，它靠描边和细线分层，见 `mobile/README.md` 的“第二套：dense”。
 
 冷白底、白卡片、柔和的影子，靠底色和影子分层，不靠描边。默认品牌色是蓝色，主要用在主操作和选中状态上，其余保持中性。
 
