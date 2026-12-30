@@ -48,7 +48,7 @@ export type DialogProps = {
 
 /**
  * 对话框 Dialog：点遮罩不关闭。
- * 要叠在一个开着的弹层上面，就写在那个弹层里面；写在外面的话，iOS 上不会出现
+ * 要叠在一个开着的弹层上面，就写在那个弹层里面；写在外面的话，要等弹层收完才出现
  */
 export function Dialog({
   visible,

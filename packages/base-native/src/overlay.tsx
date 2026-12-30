@@ -15,7 +15,7 @@ import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
 import { KeyboardReady } from "./keyboard";
 import type { Motion, PresenceSpeed } from "./motion";
 import { OverlayOpen } from "./overlay-open";
-import { cancelLeaving, finishLeaving, startLeaving, whenClear } from "./overlay-queue";
+import { cancelLeaving, gone, startLeaving, waitTurn } from "./overlay-queue";
 
 export type OverlayProps = {
   visible: boolean;
@@ -37,7 +37,7 @@ export type OverlayProps = {
   onBack?: () => void;
   /**
    * 完全收起、里面的内容卸载以后调用一次。要接着弹系统的相册、分享面板时放在这里：iOS 上浮层没收完它们弹不出来。
-   * 接着弹别的 Overlay 不用等，它们自己会排队
+   * 接着弹别的 Overlay 不用等，它们自己会排队。没轮到出现就被关掉的不会调用
    */
   onClosed?: () => void;
   /** 里面有输入框时打开，内容会让开键盘 */
@@ -53,9 +53,11 @@ export type OverlayProps = {
 /** 外面那层浮层：外层关了，里面的跟着关；里面的撤完了，外层才能撤 */
 const Outer = createContext<{
   open: boolean;
+  /** 外面有没有浮层。最外层的要一个一个来，写在浮层里面的不用等外层 */
+  nested: boolean;
   /** 里面还有几个没撤完的 */
   setInner: (update: (count: number) => number) => void;
-}>({ open: true, setInner: () => {} });
+}>({ open: true, nested: false, setInner: () => {} });
 
 /** 等系统撤完窗口：先等 React 把改动交出去，再等界面线程画完两帧。返回的函数用来取消 */
 function afterWindowGone(run: () => void): () => void {
@@ -83,12 +85,20 @@ function WindowEnd({ onEnd }: { onEnd: () => void }) {
   return null;
 }
 
+/** 前面那个还开着，这一个要等它收完：多半是写错了地方，开发版里提醒 */
+function warnBlocked() {
+  if (!__DEV__) return;
+  console.warn(
+    "有一个浮层正开着，后打开的这个要等它收完才会出现。要叠在它上面，就写到它的 children 里面；要换成这个，先关掉前一个。",
+  );
+}
+
 /** Android 的窗口显示出来以后，等多久才能弹键盘，单位毫秒。系统不通知，实际要几十毫秒，留足余量 */
 const KEYBOARD_WAIT = 300;
 
 /**
  * 浮层：盖住整个屏幕的一层，弹层、对话框、抽屉、菜单都放在它里面，出现和离开由它计时。
- * 别的浮层正在离开时，等它撤完再出现。要叠在一个开着的浮层上面，就写在那个浮层里面
+ * 不嵌套的同一时间只有一个，后打开的等前一个撤完再出现。要叠在一个开着的浮层上面，就写在那个浮层里面
  */
 export function Overlay({
   visible,
@@ -102,9 +112,9 @@ export function Overlay({
   children,
 }: OverlayProps): ReactNode {
   const [key] = useState(() => ({}));
-  const outer = useContext(Outer);
-  const wanted = visible && outer.open;
-  // 轮到它了没有：前面的还在离开时，先不打开
+  const { open: outerOpen, nested, setInner: setOuterInner } = useContext(Outer);
+  const wanted = visible && outerOpen;
+  // 轮到它了没有：前面的还没撤完时，先不打开
   const [turn, setTurn] = useState(false);
   const open = wanted && turn;
   // Modal 显示出来以后才开始动画，不然开头几帧看不到
@@ -144,14 +154,17 @@ export function Overlay({
     return () => startLeaving(key);
   }, [open, key]);
   useEffect(() => {
-    if (!up) finishLeaving(key);
+    if (!up) gone(key);
   }, [up, key]);
+  // 轮到了、还没打开就又被关掉的，up 没有变过，也要让给后面的
+  useEffect(() => {
+    if (!up && !wanted) gone(key);
+  }, [up, wanted, key]);
   // 从没显示出来过的，系统不会通知撤完，自己放行
   useEffect(() => {
     if (!up || needed || shown) return;
     return afterWindowGone(() => setUp(false));
   }, [up, needed, shown]);
-  const setOuterInner = outer.setInner;
   useEffect(() => {
     if (!up) return;
     setOuterInner((count) => count + 1);
@@ -159,23 +172,24 @@ export function Overlay({
       afterWindowGone(() => setOuterInner((count) => count - 1));
     };
   }, [up, setOuterInner]);
-  // 整个组件被卸载时 up 不再变化，自己放行
-  useEffect(
-    () => () => {
-      afterWindowGone(() => finishLeaving(key));
-    },
-    [key],
-  );
+  // 整个组件被卸载时 up 不再变化，自己放行。严格模式会假装卸载再装回来，装回来就不放行了
+  const cancelUnmount = useRef(() => {});
+  useEffect(() => {
+    cancelUnmount.current();
+    return () => {
+      cancelUnmount.current = afterWindowGone(() => gone(key));
+    };
+  }, [key]);
   useEffect(() => {
     if (!wanted) return;
-    return whenClear(() => setTurn(true));
-  }, [wanted]);
+    return waitTurn(key, { nested, onTurn: () => setTurn(true), onBlocked: warnBlocked });
+  }, [wanted, nested, key]);
 
   // 离开的动画里沿用最后一次打开时的内容：使用方关闭时常会同时清掉数据
   const [content, setContent] = useState(() => children);
   if (open && content !== children) setContent(() => children);
 
-  const context = useMemo(() => ({ open, setInner }), [open]);
+  const context = useMemo(() => ({ open, nested: true, setInner }), [open]);
   const fade = useAnimatedStyle(() => ({ opacity: progress.get() }));
   // 离开完就看不见。弹层只滑到键盘后面，窗口撤掉时键盘先收，不藏起来会露出一下
   const inside = useAnimatedStyle(() => ({ opacity: progress.get() === 0 ? 0 : 1 }));

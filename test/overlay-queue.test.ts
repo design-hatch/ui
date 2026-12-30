@@ -2,62 +2,184 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   cancelLeaving,
-  finishLeaving,
+  gone,
   startLeaving,
-  whenClear,
+  waitTurn,
 } from "../packages/base-native/src/overlay-queue.ts";
 
-/** 记下有没有轮到它 */
-function wait() {
-  const state = { shown: 0, cancel: () => {} };
-  state.cancel = whenClear(() => {
-    state.shown += 1;
-  });
+/** 一个要出现的浮层。shown 是轮到过几次，blocked 是被一个开着的挡住、要提示几次 */
+function overlay({ nested = false } = {}) {
+  const key = {};
+  const state = {
+    key,
+    shown: 0,
+    blocked: 0,
+    cancel: () => {},
+    ask: () => {
+      state.cancel = waitTurn(key, {
+        nested,
+        onTurn: () => {
+          state.shown += 1;
+        },
+        onBlocked: () => {
+          state.blocked += 1;
+        },
+      });
+    },
+    /** 收起并撤完 */
+    close: () => {
+      state.cancel();
+      startLeaving(key);
+      gone(key);
+    },
+  };
+  state.ask();
   return state;
 }
 
-test("没有正在离开的浮层，马上出现", () => {
-  assert.equal(wait().shown, 1);
+test("前面没有浮层，马上出现", () => {
+  const sheet = overlay();
+  assert.equal(sheet.shown, 1);
+  assert.equal(sheet.blocked, 0);
+  sheet.close();
 });
 
-test("有正在离开的，等它撤完再出现，只出现一次", () => {
-  const sheet = {};
-  startLeaving(sheet);
-  const dialog = wait();
+test("并排同时开：第二个等第一个撤完再出现，只出现一次", () => {
+  const sheet = overlay();
+  const dialog = overlay();
   assert.equal(dialog.shown, 0);
-  finishLeaving(sheet);
-  finishLeaving(sheet);
+  startLeaving(sheet.key);
+  assert.equal(dialog.shown, 0);
+  gone(sheet.key);
+  gone(sheet.key);
   assert.equal(dialog.shown, 1);
+  dialog.close();
+});
+
+test("并排开了三个，按先后一个一个出现", () => {
+  const [first, second, third] = [overlay(), overlay(), overlay()];
+  first.close();
+  assert.deepEqual([second.shown, third.shown], [1, 0]);
+  second.close();
+  assert.equal(third.shown, 1);
+  third.close();
+});
+
+test("嵌套的不受开着的影响", () => {
+  const sheet = overlay();
+  const dialog = overlay({ nested: true });
+  const menu = overlay({ nested: true });
+  assert.deepEqual([dialog.shown, menu.shown], [1, 1]);
+  assert.deepEqual([dialog.blocked, menu.blocked], [0, 0]);
+  menu.close();
+  dialog.close();
+  sheet.close();
+});
+
+test("嵌套的撤完，外面等着的还不能出现，要等最外层的也撤完", () => {
+  const sheet = overlay();
+  const dialog = overlay({ nested: true });
+  const waiting = overlay();
+  dialog.close();
+  assert.equal(waiting.shown, 0);
+  sheet.close();
+  assert.equal(waiting.shown, 1);
+  waiting.close();
+});
+
+test("嵌套的也要等正在离开的撤完", () => {
+  const sheet = overlay();
+  const first = overlay({ nested: true });
+  startLeaving(first.key);
+  const second = overlay({ nested: true });
+  assert.equal(second.shown, 0);
+  gone(first.key);
+  assert.equal(second.shown, 1);
+  second.close();
+  sheet.close();
 });
 
 test("几个一起离开，等最后一个撤完", () => {
-  const [outer, inner] = [{}, {}];
-  startLeaving(outer);
-  startLeaving(inner);
-  const dialog = wait();
-  finishLeaving(inner);
+  const sheet = overlay();
+  const inner = overlay({ nested: true });
+  startLeaving(sheet.key);
+  startLeaving(inner.key);
+  const dialog = overlay();
+  gone(sheet.key);
   assert.equal(dialog.shown, 0);
-  finishLeaving(outer);
+  gone(inner.key);
   assert.equal(dialog.shown, 1);
+  dialog.close();
 });
 
-test("等的时候取消了，就不再出现", () => {
-  const sheet = {};
-  startLeaving(sheet);
-  const dialog = wait();
+test("等的时候被关掉，就不再出现，也不挡后面的", () => {
+  const sheet = overlay();
+  const dialog = overlay();
+  const next = overlay();
   dialog.cancel();
-  finishLeaving(sheet);
+  gone(dialog.key);
+  assert.equal(next.shown, 0);
+  sheet.close();
   assert.equal(dialog.shown, 0);
+  assert.equal(next.shown, 1);
+  next.close();
+});
+
+test("轮到了、还没显示就被关掉，后面的接着出现", () => {
+  const sheet = overlay();
+  const next = overlay();
+  sheet.cancel();
+  gone(sheet.key);
+  assert.equal(next.shown, 1);
+  next.close();
+});
+
+test("开着的整个被卸载，后面的照样出现", () => {
+  const sheet = overlay();
+  const dialog = overlay();
+  sheet.cancel();
+  startLeaving(sheet.key);
+  assert.equal(dialog.shown, 0);
+  gone(sheet.key);
+  assert.equal(dialog.shown, 1);
+  dialog.close();
 });
 
 test("离开到一半又打开，后面的接着等，等到它下次撤完", () => {
-  const sheet = {};
-  startLeaving(sheet);
-  const dialog = wait();
-  cancelLeaving(sheet);
-  finishLeaving(sheet);
+  const sheet = overlay();
+  startLeaving(sheet.key);
+  const dialog = overlay();
+  cancelLeaving(sheet.key);
+  sheet.ask();
+  assert.equal(sheet.shown, 2);
   assert.equal(dialog.shown, 0);
-  startLeaving(sheet);
-  finishLeaving(sheet);
+  sheet.close();
   assert.equal(dialog.shown, 1);
+  dialog.close();
+});
+
+test("内容已经卸载、窗口还没撤完时又打开，排到等着的后面", () => {
+  const sheet = overlay();
+  startLeaving(sheet.key);
+  const dialog = overlay();
+  sheet.ask();
+  assert.equal(sheet.shown, 1);
+  gone(sheet.key);
+  assert.deepEqual([dialog.shown, sheet.shown], [1, 1]);
+  dialog.close();
+  assert.equal(sheet.shown, 2);
+  sheet.close();
+});
+
+test("被开着的挡住才提示，前面的正在离开时不提示", () => {
+  const sheet = overlay();
+  const blocked = overlay();
+  assert.equal(blocked.blocked, 1);
+  blocked.cancel();
+  startLeaving(sheet.key);
+  const next = overlay();
+  assert.equal(next.blocked, 0);
+  gone(sheet.key);
+  assert.deepEqual([blocked.shown, next.shown], [0, 1]);
+  next.close();
 });
