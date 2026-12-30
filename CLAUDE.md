@@ -18,7 +18,7 @@
 - 开始设计前，先读 `design/foundations/` 和对应的 `design/<端>/README.md`。
 - 以覆盖清单为准：清单里没有的先补清单，设计完成并检查过再勾选。
 - 颜色、字体、间距、圆角引用 `design/foundations/` 的变量，不写死数值；颜色只用 `color-` 语义色，不直接用 `palette-`。
-- 变量只在 `design/foundations/foundations.pen` 里改，改完同步到各端的组件库 `*.lib.pen`，并核对两边一致；再按 `docs/development.md` 导出给代码。
+- 各端共用的变量只在 `design/foundations/foundations.pen` 里改（移动端某一套库独有的除外，例如输入框高、列表行高，放在那一套的 `*.lib.pen` 里），改完同步到各端的组件库 `*.lib.pen`，并核对两边一致；再按 `docs/development.md` 导出给代码。
 - 组件只放在 `*.lib.pen`，布局只放在 `*-layouts.pen`，布局引用组件库里的组件和变量，不复制、不另建。
 - 组件用 `variants` 组织类型、尺寸和状态；同一部件在各变体里保持同名，实例切换变体时内容才不会丢。
 - Pencil 的宽高不能绑定变量，按 `design/foundations/README.md` 的 `size-` 规格写数值。
