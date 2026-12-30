@@ -1,10 +1,12 @@
-import { type ReactElement, type Ref, useCallback, useEffect, useMemo, useRef } from "react";
+import { type Ref, useCallback, useEffect, useMemo, useRef } from "react";
 import {
   SectionList,
   type SectionListProps,
   type SectionListRenderItem,
+  type StyleProp,
   StyleSheet,
   View,
+  type ViewStyle,
 } from "react-native";
 import { Divider, type DividerInset } from "@/components/ui/divider";
 import { cx } from "@/components/ui/lib";
@@ -15,8 +17,8 @@ import { Text } from "@/components/ui/text";
 import { useSides } from "@/components/ui/use-sides";
 
 /** 标题行的高度。固定下来，不让字撑开：一行字实际是 19.67，几十组加起来就跳不准了 */
-const TITLE = 40;
-const LINE = 1;
+const TITLE_HEIGHT = 40;
+const DIVIDER_HEIGHT = 1;
 
 export type FlatListSection<Item> = {
   /** 组标题，例如“今天”、字母。不传就不显示 */
@@ -98,50 +100,33 @@ export function FlatList<Item>({
   className,
   ...props
 }: FlatListProps<Item>) {
-  const sides = useSides();
-  const own = StyleSheet.flatten(contentContainerStyle);
   // 有一组就不算空，哪怕组里没有条目。一条都没有时不传组，ListEmptyComponent 才会显示
   const groups = useMemo(() => {
     const all = sections ?? [{ data }];
     return all.some((group) => group.data.length > 0) ? all : [];
   }, [sections, data]);
+  const getItemLayout = useItemLayout(groups, itemHeight);
+  const sidePadding = useSidePadding(contentContainerStyle);
+  const onEndReached = useEndReached(loadMore, onLoadMore);
   const Separator = useCallback(() => <Divider inset={divider} />, [divider]);
-  const layouts = useMemo(
-    () => (itemHeight === undefined ? undefined : measure(groups, itemHeight)),
-    [groups, itemHeight],
-  );
-
-  // 滚到底时上一页还没加载完：先记下，加载完马上接着来。同样长的内容，到底的通知只来一次
-  const missed = useRef(false);
-  useEffect(() => {
-    if (loadMore === "loading") return;
-    if (loadMore === "idle" && missed.current) onLoadMore?.();
-    missed.current = false;
-  }, [loadMore, onLoadMore]);
 
   return (
     // 点在展开的左滑操作以外，把它收回
     <View onTouchStart={closeOpenRow} className={cx("flex-1 bg-ui-bg-surface", className)}>
       <SectionList<Item, FlatListSection<Item>>
-        getItemLayout={layouts && ((_, index) => layouts[index] ?? { length: 0, offset: 0, index })}
+        // props 前面的是默认值，使用方可以换掉；后面的由组件决定
+        getItemLayout={getItemLayout}
         onEndReachedThreshold={1}
         ListFooterComponent={loadMore && <LoadMore status={loadMore} onRetry={onLoadMore} />}
         {...props}
-        contentContainerStyle={[
-          contentContainerStyle,
-          {
-            paddingLeft: sides.paddingLeft + number(own?.paddingLeft),
-            paddingRight: sides.paddingRight + number(own?.paddingRight),
-          },
-        ]}
+        contentContainerStyle={[contentContainerStyle, sidePadding]}
         sections={groups}
-        renderSectionHeader={renderTitle}
+        renderSectionHeader={({ section: { title } }) =>
+          title === undefined ? null : <SectionTitle title={title} />
+        }
         stickySectionHeadersEnabled={stickyTitles}
         ItemSeparatorComponent={Separator}
-        onEndReached={() => {
-          if (loadMore === "idle") onLoadMore?.();
-          else missed.current = loadMore === "loading";
-        }}
+        onEndReached={onEndReached}
         onScrollBeginDrag={(event) => {
           closeOpenRow();
           onScrollBeginDrag?.(event);
@@ -157,18 +142,9 @@ export function FlatList<Item>({
   );
 }
 
-/** 使用方自己加的左右边距，例如右边给索引条留的。只认数字 */
-const number = (padding: unknown) => (typeof padding === "number" ? padding : 0);
-
-type TitleInfo = {
-  /** 要画标题的那一组 */
-  section: FlatListSection<unknown>;
-};
-
-function renderTitle({ section: { title } }: TitleInfo): ReactElement | null {
-  if (title === undefined) return null;
+function SectionTitle({ title }: { title: string }) {
   return (
-    <View style={{ height: TITLE }} className="justify-end bg-ui-bg-surface px-4 pb-1">
+    <View style={{ height: TITLE_HEIGHT }} className="justify-end bg-ui-bg-surface px-4 pb-1">
       <Text
         accessibilityRole="header"
         numberOfLines={1}
@@ -180,18 +156,57 @@ function renderTitle({ section: { title } }: TitleInfo): ReactElement | null {
   );
 }
 
-/** 虚拟列表把每组排成：标题、各个条目、一个空的结尾。分割线算在它上面那一条里 */
-function measure(groups: readonly FlatListSection<unknown>[], itemHeight: number) {
-  const layouts: { length: number; offset: number; index: number }[] = [];
-  let offset = 0;
-  const add = (length: number) => {
-    layouts.push({ length, offset, index: layouts.length });
-    offset += length;
+/** 左右边距：宽屏居中、避开安全区要让出的，加上使用方自己写的，例如右边给索引条留的。使用方的只认数字 */
+function useSidePadding(style: StyleProp<ViewStyle>) {
+  const sides = useSides();
+  const own = StyleSheet.flatten(style);
+  const toNumber = (padding: unknown) => (typeof padding === "number" ? padding : 0);
+  return {
+    paddingLeft: sides.paddingLeft + toNumber(own?.paddingLeft),
+    paddingRight: sides.paddingRight + toNumber(own?.paddingRight),
   };
-  for (const { title, data } of groups) {
-    add(title === undefined ? 0 : TITLE);
-    data.forEach((_, index) => add(itemHeight + (index < data.length - 1 ? LINE : 0)));
-    add(0);
-  }
-  return layouts;
+}
+
+/** 快滚到底时加载下一页。同样长的内容，到底的通知只来一次，所以上一页还没加载完时先记下，加载完马上接着来 */
+function useEndReached(status: LoadMoreStatus | undefined, onLoadMore: (() => void) | undefined) {
+  const missed = useRef(false);
+  useEffect(() => {
+    if (status === "loading") return;
+    if (status === "idle" && missed.current) onLoadMore?.();
+    missed.current = false;
+  }, [status, onLoadMore]);
+
+  return () => {
+    if (status === "idle") onLoadMore?.();
+    else missed.current = status === "loading";
+  };
+}
+
+/** 条目高度固定时，提前算好每一行的位置，才能直接跳到很远的一组 */
+function useItemLayout(
+  groups: readonly FlatListSection<unknown>[],
+  itemHeight: number | undefined,
+) {
+  const layouts = useMemo(
+    () => (itemHeight === undefined ? undefined : measure(groups, itemHeight)),
+    [groups, itemHeight],
+  );
+  return (
+    layouts && ((_: unknown, index: number) => layouts[index] ?? { length: 0, offset: 0, index })
+  );
+}
+
+/** 虚拟列表把每组排成：标题、各个条目、一个空的结尾。分割线算在它上面那一条里，最后一条没有 */
+function measure(groups: readonly FlatListSection<unknown>[], itemHeight: number) {
+  const heights = groups.flatMap(({ title, data }) => [
+    title === undefined ? 0 : TITLE_HEIGHT,
+    ...data.map((_, index) => itemHeight + (index < data.length - 1 ? DIVIDER_HEIGHT : 0)),
+    0,
+  ]);
+  let offset = 0;
+  return heights.map((length, index) => {
+    const layout = { length, offset, index };
+    offset += length;
+    return layout;
+  });
 }
