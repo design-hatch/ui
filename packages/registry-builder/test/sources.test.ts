@@ -158,6 +158,7 @@ test("组件库对外的是登记的组件和 common，路径不带分类", (t) 
     "basic/link.tsx": "",
     "common/lib.ts": "",
     "parts/wheel.tsx": "",
+    "theme.css": "",
   });
   const { exports, publishExports } = libraryExports(library);
   assert.deepEqual(exports, {
@@ -172,6 +173,12 @@ test("组件库对外的是登记的组件和 common，路径不带分类", (t) 
     default: "./dist/common/lib.js",
   });
   assert.equal(publishExports["./theme.css"], "./dist/theme.css");
+});
+
+test("还没做主题和组件的库只对外 package.json", (t) => {
+  const library = makeLibrary(t, {});
+  mkdirSync(join(library.dir, "src"));
+  assert.deepEqual(libraryExports(library).exports, { "./package.json": "./package.json" });
 });
 
 test("组件库里引用没写进 package.json 的包、指不到源码的路径都报错", (t) => {

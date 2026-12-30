@@ -3,8 +3,9 @@
 ```text
 design/                     设计稿：共用变量和各端的组件库、布局，说明见 design/README.md
 packages/tokens/            读 design/foundations/tokens.json，生成各端主题
-packages/registry-builder/  把组件源码生成安装清单、在本机试装，也做各套组件的检查
+packages/registry-builder/  把组件源码生成安装清单、在本机试装，打移动端的包，也做各套组件的检查
 packages/mobile-soft/       移动端组件库，React Native + NativeWind，打成包安装
+packages/mobile-dense/      移动端第二套组件库，现在还没有组件
 packages/base-native/       移动端的行为基础库，只放行为，几套组件库共用，打成包安装
 registry/admin/             管理后台组件源码，React + Tailwind CSS，行为用 Base UI
 registry/web/               网站组件源码，React + Tailwind CSS，能在服务端渲染，行为用 Base UI
@@ -19,7 +20,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 ```
 
 - `packages/tokens` 和 `packages/registry-builder` 结构相同：`src/` 是逻辑，`scripts/` 是命令入口，`test/` 是测试。`packages/tokens` 另有 `dist/`（生成的主题）。
-- `packages/base-native` 的 `src/` 不分目录，一个文件一个入口；`examples/` 是接口的用法示例，只做类型检查；`scripts/pack.ts` 是打包命令，组件库也用它。它的测试放在根目录的 `test/`。
+- `packages/base-native` 的 `src/` 不分目录，一个文件一个入口；`examples/` 是接口的用法示例，只做类型检查。它的测试放在根目录的 `test/`。移动端几个包共用的打包命令是 `packages/registry-builder/scripts/pack.ts`。
 - 类型检查的选项写在根目录：`tsconfig.base.json` 是各处共用的，`tsconfig.node.json` 给由 Node 直接运行的脚本和测试用，各目录自己的 `tsconfig.json` 继承其中一份。展示应用的 `test/` 里另有一份 `tsconfig.json`，只给编辑器用：编辑器只认这个文件名，不会去读 `tsconfig.node.json`。
 
 ## 组件放哪里
@@ -36,7 +37,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 移动端组件库：
 
 - 在 `catalog.ts` 里登记。源码之间用相对路径引用；应用按包名引用，例如 `@ui/mobile-soft/button`，`common/` 里的也一样，`parts/` 不对外。
-- 目录名里的风格名（`mobile-soft` 的 `soft`）是这套的类名和变量前缀。新增一套时，把风格名登记到 `packages/tokens/src/theme.ts` 的 `MOBILE_STYLES`，`pnpm build` 生成 `dist/native-<风格名>.css`，由它的 `src/theme.css` 引入。
+- 目录名里的风格名（`mobile-soft` 的 `soft`）是这套的类名和变量前缀。新增一套时，把风格名登记到 `packages/tokens/src/theme.ts` 的 `MOBILE_STYLES`，`pnpm build` 生成 `dist/native-<风格名>.css`，由它的 `src/theme.css` 引入。刚建好、还没有组件和主题的库，`catalog.ts` 的 `groups` 留空，不放 `src/theme.css`。
 - `package.json` 的两份 `exports` 由 `catalog.ts` 和 `common/` 生成：增删、改名对外的文件后运行 `pnpm gen:exports`，过期了 `pnpm check` 会报。
 - 能引用的包写在 `package.json` 的 `peerDependencies` 里，由应用安装。基础库 `@ui/base-native` 也写在这里：整个应用只能有一份，弹层才排同一个队。
 - `src/theme.css` 引入主题变量，并写明要扫描的位置，应用只引这一个文件。
@@ -46,6 +47,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 - 基础库 `packages/base-native/` 放行为：弹层排队、键盘、手势、输入状态、读屏。不出现类名、颜色值和字号，不引用 `nativewind`，也不引用任何组件库。只返回状态和要展开的属性，不替组件库决定结构。
 - 组件库 `packages/mobile-<风格名>/` 放一套完整的外观和这套外观的变量：结构、类名、时长和缓动、宽度上限。引用基础库，组件库之间不互相引用。
 - 拿不准时看换一套风格要不要改：要改的留在组件库，不用改的进基础库。基础库对外的名字、参数和返回值改了算不兼容，每套组件库都要跟着改，所以先改[行为规格](mobile/behavior.md)，再改代码。
+- `pnpm check` 查这几条边界（`packages/registry-builder/src/boundaries.ts`）：基础库里没有类名、颜色值、字号和组件库的前缀，不引用 `nativewind`；基础库不引用组件库，组件库之间不互相引用；`button`、`text-field`、`list`、`dialog`、`bottom-sheet` 不直接用 `Modal`、`Keyboard`、`usePanGesture`，它们顺着相对引用用到的库内文件也一样。改完其余组件后，把那里的 `THROUGH_BASE` 换成 `"all"`。
 - 应用按文件引用基础库，例如 `@ui/base-native/keyboard`；入口手写在它 `package.json` 的两份 `exports` 里，对不上时打包会报错。
 
 装源码的三个端：

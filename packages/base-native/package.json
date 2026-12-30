@@ -76,8 +76,8 @@
     }
   },
   "scripts": {
-    "pack:local": "node scripts/pack.ts",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json"
+    "pack:local": "node ../registry-builder/scripts/pack.ts base-native",
+    "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
     "react": ">=19",

@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit && pnpm -r typecheck",
     "test": "node --test test/*.test.ts && pnpm -r test",
     "check": "prettier --check . && pnpm build && git diff --exit-code -- packages/tokens/dist r && pnpm typecheck && pnpm test",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "pack:local": "node packages/registry-builder/scripts/pack.ts"
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",

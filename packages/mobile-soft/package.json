@@ -545,7 +545,7 @@
     }
   },
   "scripts": {
-    "pack:local": "node ../base-native/scripts/pack.ts",
+    "pack:local": "node ../registry-builder/scripts/pack.ts mobile-soft",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {

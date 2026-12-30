@@ -47,8 +47,10 @@ const targets = [
     items: buildLibraryItems(library),
     namespace: library.manifest.name,
     prefix: library.style,
-    // 打成包的只有移动端
-    theme: `native-${library.style}` as const,
+    // 打成包的只有移动端。刚建好的库还没有主题
+    theme: existsSync(resolve(library.dir, "src/theme.css"))
+      ? (`native-${library.style}` as const)
+      : undefined,
   })),
 ];
 
@@ -143,7 +145,9 @@ for (const platform of new Set(libraries.map((library) => library.platform)))
   });
 
 for (const { name, platform, catalog, items, namespace, prefix, theme } of targets) {
-  const css = readTheme(theme).content;
+  const css = theme ? readTheme(theme).content : "";
+  // 还没有组件的库：没有示例要对，也还没有 motion.ts
+  const isEmpty = items.length === 0;
 
   test(`${name}：依赖的部件都在同一份清单里`, () => {
     assert.deepEqual(missingDependencies(items, namespace), []);
@@ -182,7 +186,7 @@ for (const { name, platform, catalog, items, namespace, prefix, theme } of targe
     );
   });
 
-  test(`${name}：展示应用的示例和对外的组件一一对应，分类也一样`, () => {
+  test(`${name}：展示应用的示例和对外的组件一一对应，分类也一样`, { skip: isEmpty }, () => {
     const dir = resolve(root, `apps/showcase-${platform}/src/demos`);
     const files = existsSync(dir) ? readdirSync(dir, { recursive: true, encoding: "utf8" }) : [];
     const demos = files.filter((file) => file.endsWith(".tsx"));
@@ -201,7 +205,7 @@ for (const { name, platform, catalog, items, namespace, prefix, theme } of targe
 
   // 网页端的动效写在 CSS 类名里，没有 motion.ts
   if (theme !== "web")
-    test(`${name}：动效的时长和缓动与设计变量一致`, () => {
+    test(`${name}：动效的时长和缓动与设计变量一致`, { skip: isEmpty }, () => {
       const motion = items.find((item) => item.name === "motion")?.files[0]?.content;
       assert.ok(motion, "找不到 motion.ts");
       assert.deepEqual(motionMismatches(motion, design.tokens), []);
