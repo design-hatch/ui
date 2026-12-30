@@ -1,16 +1,7 @@
-import {
-  type ComponentProps,
-  type ComponentRef,
-  type ReactNode,
-  type Ref,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from "react";
+import { type TextInputHandle, useTextInput } from "@ui/base-native/text-input";
+import { type ComponentProps, type ReactNode, type Ref, useEffect } from "react";
 import { Pressable, type PressableProps, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { useAutoFocus } from "@ui/base-native/keyboard";
 import { cx, useColor } from "./lib";
 import { move } from "./motion";
 import { StatusIcon } from "../feedback/status-icon";
@@ -18,6 +9,10 @@ import { Text, TextInput } from "./text";
 
 // 几种输入框共用的部分：框、标签、描边、说明。文本框、密码框、选择框用 Field，
 // 多行文本、搜索框、验证码的结构不同，只取其中的几样。
+// 焦点、读屏和标签要不要收起在基础库的 useTextInput 里，这里只管画。
+
+/** 没填时标签当作提示文字，留在原位。出错和禁用时，如果有提示文字就让出位置给它 */
+export { isLabelCollapsed as isCollapsed } from "@ui/base-native/text-input";
 
 /** 系统输入框的属性原样传下去；这里列出的由组件自己管 */
 export type InputProps = Omit<
@@ -59,17 +54,6 @@ export function fieldBackground({ disabled, sunken }: { disabled?: boolean; sunk
     : sunken
       ? "bg-soft-bg-sunken shadow-none"
       : "bg-soft-bg-surface shadow-soft-sm";
-}
-
-/** 没填时标签当作提示文字，留在原位。出错和禁用时，如果有提示文字就让出位置给它 */
-export function isCollapsed({
-  empty,
-  active,
-  error,
-  disabled,
-  placeholder,
-}: FieldState & { empty: boolean; placeholder?: string }) {
-  return empty && !active && !((error || disabled) && placeholder);
 }
 
 /** 描边画在框里面，变粗时内容不会跟着动。放在内容后面，圆角和框一致 */
@@ -278,7 +262,7 @@ export function Field({
 }
 
 /** 从外面让它开始输入，例如键盘上点了“下一项” */
-export type FieldRef = { focus: () => void };
+export type FieldRef = TextInputHandle;
 
 export type InputFieldProps = InputProps &
   FieldProps & {
@@ -292,7 +276,7 @@ export type InputFieldProps = InputProps &
 
 /** 单行输入：文本框和密码框都是它，只有左右两边放的东西不同 */
 export function InputField({
-  ref: outerRef,
+  ref,
   label,
   value,
   onChangeText,
@@ -309,70 +293,59 @@ export function InputField({
   placeholder,
   onFocus,
   onBlur,
-  autoFocus: wantsFocus,
-  ...input
+  autoFocus,
+  ...rest
 }: InputFieldProps & {
   leading?: ReactNode;
   trailing?: (focused: boolean) => ReactNode;
 }) {
-  const ref = useRef<ComponentRef<typeof TextInput>>(null);
-  useImperativeHandle(outerRef, () => ({ focus: () => ref.current?.focus() }), []);
-  const autoFocus = useAutoFocus(ref, wantsFocus);
-  const [focused, setFocused] = useState(false);
-  const editable = !disabled && !readOnly;
-  const collapsed = isCollapsed({
-    empty: value === "",
-    active: focused,
+  const input = useTextInput({
+    ref,
+    label,
+    value,
+    onChangeText,
+    helper,
     error,
     disabled,
+    readOnly,
     placeholder,
+    autoFocus,
+    onFocus,
+    onBlur,
   });
+  // 标签正占着输入的位置
+  const covered = input.collapsed && !hideLabel;
   const placeholderColor = useColor(disabled ? "text-disabled" : "text-tertiary");
   const caretColor = useColor("border-focus");
 
   return (
     <Field
-      accessible={false}
-      onPress={() => ref.current?.focus()}
+      {...input.box}
       label={label}
       hideLabel={hideLabel}
-      collapsed={collapsed}
-      active={focused}
+      collapsed={input.collapsed}
+      active={input.focused}
       helper={helper}
       error={error}
+      // 禁用和只读的底色不同，分开传，不用 box 里合在一起的 disabled
       disabled={disabled}
       readOnly={readOnly}
       requirement={requirement}
       sunken={sunken}
       leading={leading}
-      trailing={trailing?.(focused)}
+      trailing={trailing?.(input.focused)}
       className={className}
     >
       {/* 标签在中间时，输入框透明地盖在上面，点按、自动填充和读屏都照常 */}
       <TextInput
-        {...input}
-        ref={ref}
-        autoFocus={autoFocus}
-        accessibilityLabel={label}
-        accessibilityState={{ disabled: !editable }}
-        accessibilityHint={error ?? helper}
-        editable={editable}
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={collapsed && !hideLabel ? undefined : placeholder}
+        {...rest}
+        {...input.field}
+        placeholder={covered ? undefined : placeholder}
         placeholderTextColor={placeholderColor}
         selectionColor={caretColor}
-        onFocus={(event) => {
-          setFocused(true);
-          onFocus?.(event);
-        }}
-        onBlur={(event) => {
-          setFocused(false);
-          onBlur?.(event);
-        }}
         className={cx(
           "p-0 text-soft-lg",
-          collapsed && !hideLabel ? "absolute inset-0" : "min-h-6",
+          covered ? "absolute inset-0" : "min-h-6",
           disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
         )}
       />

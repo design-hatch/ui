@@ -1,7 +1,9 @@
-import type { ComponentRef, Ref } from "react";
+import { type ComponentRef, type Ref, useImperativeHandle, useRef, useState } from "react";
 import type { PressableProps, TextInput, TextInputProps, TextProps, ViewProps } from "react-native";
+import { useAutoFocus } from "./keyboard";
+import { isLabelCollapsed } from "./label-state";
 
-// 这里现在只有类型。阶段 3 的 3B 在本文件里实现 useTextInput，规格见 docs/mobile/behavior.md。
+export { isLabelCollapsed, type LabelState } from "./label-state";
 
 /** 从外面让它开始输入，例如键盘上点了“下一项” */
 export type TextInputHandle = { focus: () => void };
@@ -65,20 +67,59 @@ export type TextInputState = {
   note: Pick<ViewProps, "accessibilityLiveRegion">;
 };
 
-/** collapsed 是按什么判断的。active 是正在填，选择框这类没有输入框的传“正在选” */
-export type LabelState = {
-  empty: boolean;
-  active: boolean;
-  error?: string;
-  disabled?: boolean;
-  placeholder?: string;
-};
-
 /**
- * 3B 把 collapsed 的判断写成同名的纯函数 isLabelCollapsed 并对外：选择框没有输入框，用不了 useTextInput，
- * 但标签的规则是同一条。实现以后删掉这一行
+ * 一个单行或多行输入框的焦点和读屏。规格见 docs/mobile/behavior.md。
+ * 标签放在哪里、描边怎么画、提示文字什么时候显示由组件库定
  */
-export type IsLabelCollapsed = (state: LabelState) => boolean;
+export function useTextInput({
+  ref: outerRef,
+  label,
+  value,
+  onChangeText,
+  helper,
+  error,
+  disabled = false,
+  readOnly = false,
+  placeholder,
+  autoFocus: wantsFocus,
+  onFocus,
+  onBlur,
+}: TextInputOptions): TextInputState {
+  const ref = useRef<ComponentRef<typeof TextInput>>(null);
+  const focus = () => ref.current?.focus();
+  useImperativeHandle(outerRef, () => ({ focus: () => ref.current?.focus() }), []);
+  const autoFocus = useAutoFocus(ref, wantsFocus);
+  const [focused, setFocused] = useState(false);
+  const empty = value === "";
+  const editable = !disabled && !readOnly;
 
-/** 3B 实现的 useTextInput 是这个类型；实现以后删掉这一行 */
-export type UseTextInput = (options: TextInputOptions) => TextInputState;
+  return {
+    focused,
+    empty,
+    editable,
+    collapsed: isLabelCollapsed({ empty, active: focused, error, disabled, placeholder }),
+    focus,
+    blur: () => ref.current?.blur(),
+    box: { accessible: false, disabled: !editable, onPress: focus },
+    field: {
+      ref,
+      autoFocus,
+      accessibilityLabel: label,
+      accessibilityState: { disabled: !editable },
+      accessibilityHint: error ?? helper,
+      editable,
+      value,
+      onChangeText,
+      onFocus: (event) => {
+        setFocused(true);
+        onFocus?.(event);
+      },
+      onBlur: (event) => {
+        setFocused(false);
+        onBlur?.(event);
+      },
+    },
+    label: { accessible: false, importantForAccessibility: "no" },
+    note: { accessibilityLiveRegion: "polite" },
+  };
+}

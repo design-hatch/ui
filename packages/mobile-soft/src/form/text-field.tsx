@@ -1,6 +1,7 @@
-import { Pressable, View } from "react-native";
+import type { ReactNode } from "react";
+import { Pressable } from "react-native";
 import { InputField, type InputFieldProps } from "../common/field";
-import { CheckIcon, CloseIcon, ExpandIcon } from "../common/icons";
+import { CheckIcon, CloseIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { Text } from "../common/text";
 
@@ -8,8 +9,8 @@ export type TextFieldProps = InputFieldProps & {
   /** 已通过校验，右侧显示勾 */
   ok?: boolean;
   icon?: IconComponent;
-  /** 填手机号时左边的区号，例如“+86”，点按时打开选择器 */
-  areaCode?: { value: string; onPress: () => void };
+  /** 左侧放的内容，排在 icon 后面，例如能点开选择器的区号。禁用和只读时要自己变淡、自己不能点 */
+  leading?: ReactNode;
   /** 右侧的文字操作，例如“获取验证码” */
   action?: { label: string; onPress: () => void; disabled?: boolean };
 };
@@ -18,7 +19,7 @@ export type TextFieldProps = InputFieldProps & {
 export function TextField({
   ok = false,
   icon: LeadingIcon,
-  areaCode,
+  leading,
   action,
   ...field
 }: TextFieldProps) {
@@ -32,38 +33,7 @@ export function TextField({
       leading={
         <>
           {LeadingIcon && <LeadingIcon size={20} color={iconColor} />}
-          {areaCode && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`区号 ${areaCode.value}`}
-              accessibilityState={{ disabled: disabled || readOnly }}
-              disabled={disabled || readOnly}
-              hitSlop={{ top: 18, bottom: 18, left: 16, right: 6 }}
-              onPress={areaCode.onPress}
-            >
-              {({ pressed }) => (
-                <View className="flex-row items-center gap-1.5">
-                  <View
-                    className={cx(
-                      "flex-row items-center gap-1.5 transition-opacity duration-100",
-                      pressed ? "opacity-60" : "opacity-100",
-                    )}
-                  >
-                    <Text
-                      className={cx(
-                        "text-soft-lg",
-                        disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
-                      )}
-                    >
-                      {areaCode.value}
-                    </Text>
-                    <ExpandIcon size={16} color={iconColor} />
-                  </View>
-                  <View className="h-5 w-px bg-soft-border-default" />
-                </View>
-              )}
-            </Pressable>
-          )}
+          {leading}
         </>
       }
       trailing={(focused) => (

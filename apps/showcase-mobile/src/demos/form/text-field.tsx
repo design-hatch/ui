@@ -1,5 +1,10 @@
 import { useRef, useState } from "react";
+import { Pressable, View } from "react-native";
+import { usePressable } from "@ui/base-native/pressable";
 import type { FieldRef } from "@ui/mobile-soft/field";
+import { ExpandIcon } from "@ui/mobile-soft/icons";
+import { cx, useColor } from "@ui/mobile-soft/lib";
+import { Text } from "@ui/mobile-soft/text";
 import { TextField } from "@ui/mobile-soft/text-field";
 import { Section } from "../../section";
 
@@ -37,10 +42,7 @@ export function TextFieldDemo() {
         label="手机号"
         value={phone}
         onChangeText={setPhone}
-        areaCode={{
-          value: area,
-          onPress: () => setArea(area === "+86" ? "+852" : "+86"),
-        }}
+        leading={<DialCode value={area} onPress={() => setArea(area === "+86" ? "+852" : "+86")} />}
         keyboardType="phone-pad"
         testID="phone"
       />
@@ -48,11 +50,36 @@ export function TextFieldDemo() {
         label="手机号"
         value=""
         placeholder="请输入手机号"
-        areaCode={{ value: "+86", onPress: () => {} }}
+        leading={<DialCode value="+86" onPress={() => {}} />}
         error="请填写手机号"
       />
       <TextField label="邮箱" value="name@example.com" disabled />
       <TextField label="邮箱" value="name@example.com" readOnly />
     </Section>
+  );
+}
+
+/** 手机号左边的区号，点按时打开选择器。区号是业务内容，由应用自己拼，放进文本框的 leading */
+function DialCode({ value, onPress }: { value: string; onPress: () => void }) {
+  const button = usePressable({ label: `区号 ${value}`, onPress });
+  const iconColor = useColor("text-secondary");
+  return (
+    // 往框的边上补满，右边少补一些，不挡住输入框
+    <Pressable {...button.props} hitSlop={{ top: 18, bottom: 18, left: 16, right: 6 }}>
+      {({ pressed }) => (
+        <View className="flex-row items-center gap-1.5">
+          <View
+            className={cx(
+              "flex-row items-center gap-1.5 transition-opacity duration-100",
+              pressed ? "opacity-60" : "opacity-100",
+            )}
+          >
+            <Text className="text-soft-lg text-soft-text-primary">{value}</Text>
+            <ExpandIcon size={16} color={iconColor} />
+          </View>
+          <View className="h-5 w-px bg-soft-border-default" />
+        </View>
+      )}
+    </Pressable>
   );
 }
