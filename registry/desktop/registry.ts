@@ -11,7 +11,7 @@ export default {
     // 日历的月份和星期
     "react-day-picker": "^10.0.3",
   },
-  // 键是 ui/ 里的目录名，title 是设计稿组件库里的页面名，见 workspace 仓库的 platforms/desktop/README.md。展示应用也按它分页
+  // 键是 ui/ 里的目录名，title 是设计稿组件库里的页面名，见 design/desktop/README.md。展示应用也按它分页
   groups: {
     window: {
       title: "窗口",

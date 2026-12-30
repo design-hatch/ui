@@ -6,7 +6,7 @@ export type PaymentMethod = "wechatpay" | "alipay";
 /** 名称照官方的写法 */
 const NAMES: Record<PaymentMethod, string> = { wechatpay: "微信支付", alipay: "支付宝" };
 
-/** 照 workspace 的 foundations/logos/，不改颜色、比例和造型，换品牌色和深色下也一样，所以颜色写死 */
+/** 照 design/foundations/logos/，不改颜色、比例和造型，换品牌色和深色下也一样，所以颜色写死 */
 const LOGOS: Record<PaymentMethod, ReactElement> = {
   wechatpay: (
     <svg width={28} height={24.704} viewBox="0 0 86.312 76.153">

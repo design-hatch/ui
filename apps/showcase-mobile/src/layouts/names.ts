@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** 设计稿 mobile-layouts.pen 里的全部布局和状态，名字和画板一致 */
+/** 设计稿 design/mobile/mobile-soft-layouts.pen 里的全部布局和状态，名字和画板一致 */
 export const LAYOUTS = {
   框架: ["未滚动", "已滚动到底", "带标签页", "首次加载", "侧边抽屉"],
   引导: ["隐私同意", "不同意", "第 1 页", "第 2 页", "最后一页"],

@@ -2,7 +2,7 @@ import { cx } from "@/components/ui/lib";
 
 /**
  * 品牌标志 BrandLogo：32 用在顶部栏和组织切换，40 用在登录等账号页，旁边写组织或产品的名称。
- * 现在画的是共享库默认的商标，照 workspace 的 foundations/logos/brand/symbol.svg。
+ * 现在画的是共享库默认的商标，照 design/foundations/logos/brand/symbol.svg。
  * 项目换成自己的商标时改这个文件，用到它的地方会一起变
  */
 export function BrandLogo({ size = 32 }: { size?: 32 | 40 }) {

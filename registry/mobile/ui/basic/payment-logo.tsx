@@ -6,7 +6,7 @@ import { ALIPAY_LOGO } from "@/components/ui/parts/payment-logo-images";
 export type PaymentMethod = "wechatpay" | "alipay";
 
 /**
- * 照 workspace 的 foundations/logos/，不改颜色、比例和造型，换品牌色和深色下也一样，所以颜色写死。
+ * 照 design/foundations/logos/，不改颜色、比例和造型，换品牌色和深色下也一样，所以颜色写死。
  * 微信支付实际高 24.7：Svg 会把宽高的小数去掉，写 24.7 整个标志会缩小一圈，所以写 25，标志在里面居中
  */
 const LOGOS: Record<PaymentMethod, ReactElement> = {

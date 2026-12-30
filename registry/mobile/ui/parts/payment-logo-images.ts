@@ -2,7 +2,7 @@ import type { ImageURISource } from "react-native";
 
 /**
  * 画不成矢量的支付标志：支付宝的带渐变。安装清单只能装文本，所以把图写成 base64。
- * 由 workspace 的 foundations/logos/ 里的原图等比缩小，是显示大小的 4 倍，颜色和造型没有动。
+ * 由 design/foundations/logos/ 里的原图等比缩小，是显示大小的 4 倍，颜色和造型没有动。
  * 原图更新后照同样的大小重做，不在这里手改
  */
 

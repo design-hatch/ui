@@ -29,7 +29,7 @@ export default {
     "@codemirror/view": "^6.44.5",
     "@lezer/highlight": "^1.2.5",
   },
-  // 键是 ui/ 里的目录名，title 是设计稿组件库里的页面名，见 workspace 仓库的 platforms/admin/README.md。展示应用也按它分页
+  // 键是 ui/ 里的目录名，title 是设计稿组件库里的页面名，见 design/admin/README.md。展示应用也按它分页
   groups: {
     basic: {
       title: "基础",

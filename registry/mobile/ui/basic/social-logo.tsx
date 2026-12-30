@@ -3,7 +3,7 @@ import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
 
 /**
  * 第三方标志 SocialLogo：各平台的官方标志，传给第三方登录按钮的 logo，或者列表项的 icon（表示已绑定的账号）。
- * 路径和颜色照 workspace 的 foundations/logos/，不改颜色、比例和造型，换品牌色和深色下也一样，所以颜色写死。
+ * 路径和颜色照 design/foundations/logos/，不改颜色、比例和造型，换品牌色和深色下也一样，所以颜色写死。
  * 只带微信，其他平台由项目按官方文件做
  */
 

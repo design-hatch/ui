@@ -11,7 +11,7 @@ type Brand = {
 
 /**
  * 示例应用能换的几套品牌色。绿、紫每一级的明度和默认的蓝色相同，只换了色相；橙色和 ui-demo 用的是同一套。
- * 改了以后运行 pnpm test，会按 workspace 的 foundations/README.md“换肤”检查对比度
+ * 改了以后运行 pnpm test，会按 design/foundations/README.md“换肤”检查对比度
  */
 export const BRANDS = {
   blue: { title: "蓝色（默认）" },

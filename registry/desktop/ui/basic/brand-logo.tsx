@@ -32,7 +32,7 @@ export type BrandLogoProps = {
 
 /**
  * 品牌标志 BrandLogo：旁边要写应用的名称，所以读屏跳过标志本身。
- * 现在画的是共享库默认的商标，照 workspace 的 foundations/logos/brand/symbol.svg。
+ * 现在画的是共享库默认的商标，照 design/foundations/logos/brand/symbol.svg。
  * 项目换成自己的应用图标时改这个文件，用到它的地方会一起变
  */
 export function BrandLogo(props: BrandLogoProps) {

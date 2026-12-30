@@ -3,6 +3,6 @@ export const ALIPAY_LOGO =
 
 /*
  * 画不成矢量的支付标志：支付宝的带渐变。安装清单只能装文本，所以把图写成 base64。
- * 这是 workspace 的 foundations/logos/alipay/symbol-color.png 等比缩小到 112 × 96，和移动端是同一张，
+ * 这是 design/foundations/logos/alipay/symbol-color.png 等比缩小到 112 × 96，和移动端是同一张，
  * 颜色和造型没有动。原图更新后照同样的大小重做，不在这里手改
  */

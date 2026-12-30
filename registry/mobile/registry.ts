@@ -18,7 +18,7 @@ export default {
     // 只在 use-leave-guard.ts 和 status-bar.tsx 里用，组件不引用它们，不用这个导航库的项目也能装组件
     "expo-router",
   ],
-  // 键是 ui/ 里的目录名，title 是设计稿组件库里的页面名，见 workspace 仓库的 platforms/mobile/README.md。展示应用也按它分页
+  // 键是 ui/ 里的目录名，title 是设计稿组件库里的页面名，见 design/mobile/README.md。展示应用也按它分页
   groups: {
     basic: {
       title: "基础",

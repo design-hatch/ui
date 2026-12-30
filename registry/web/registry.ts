@@ -9,7 +9,7 @@ export default {
     "@base-ui/react": "^1.10.0",
     "lucide-react": "^1.96.0",
   },
-  // 键是 ui/ 里的目录名，title 是设计稿组件库里的页面名，见 workspace 仓库的 platforms/web/README.md。展示应用也按它分页
+  // 键是 ui/ 里的目录名，title 是设计稿组件库里的页面名，见 design/web/README.md。展示应用也按它分页
   groups: {
     basic: {
       title: "基础",

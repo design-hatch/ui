@@ -4,7 +4,7 @@ import { useColor } from "@/components/ui/lib";
 
 /**
  * 品牌标志 BrandLogo：放在登录方式页和关于页，宽高 72，下面隔 12 写应用名称。
- * 现在画的是共享库默认的商标，照 workspace 的 foundations/logos/brand/symbol.svg。
+ * 现在画的是共享库默认的商标，照 design/foundations/logos/brand/symbol.svg。
  * 项目换成自己的商标时改这个文件，用到它的地方会一起变
  */
 export function BrandLogo() {

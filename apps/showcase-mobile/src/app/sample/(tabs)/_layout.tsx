@@ -13,7 +13,7 @@ import { useTalks } from "../../../sample-app/talks";
 import { TwoPane } from "../../../sample-app/two-pane";
 import { type SampleTab, TABS } from "../../../samples/tabs";
 
-/** 一级页面。页面由导航库管，标签栏用组件，换页的过渡照 workspace 的动效表配。宽屏上右边一栏放点开的详情 */
+/** 一级页面。页面由导航库管，标签栏用组件，换页的过渡照 design/mobile/README.md 的动效表配。宽屏上右边一栏放点开的详情 */
 export default function SampleTabsLayout() {
   const still = useReducedMotion();
   const current = useCurrentTab();

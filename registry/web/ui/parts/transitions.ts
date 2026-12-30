@@ -1,6 +1,6 @@
 import { cx } from "@/components/ui/lib";
 
-// 出现和离开的动效，照 workspace 的 platforms/web/README.md“动效”。
+// 出现和离开的动效，照 design/web/README.md“动效”。
 // Base UI 出现前加 data-starting-style，离开时加 data-ending-style，动画放完才移除。
 // 移动和放大只写在 motion-safe 里：打开“减弱动态效果”时只剩淡入淡出。
 

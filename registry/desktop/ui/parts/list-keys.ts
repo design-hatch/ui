@@ -1,6 +1,6 @@
 export type ListAction = "open" | "preview" | "rename" | "cut" | "copy" | "paste" | "delete";
 
-// 列表、表格、树、文件宫格共用的按键，照 workspace 的 platforms/desktop/README.md“键盘操作”。
+// 列表、表格、树、文件宫格共用的按键，照 design/desktop/README.md“键盘操作”。
 // 两个系统的差别都写在这里。不依赖界面，测试直接加载这个文件
 
 /** 一次按键里用得到的几样，React 和浏览器的 KeyboardEvent 都能直接传 */

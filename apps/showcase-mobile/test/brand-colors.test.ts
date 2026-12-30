@@ -40,7 +40,7 @@ const luminance = (hex: string) => {
 const brand = (step: number) => `--ui-palette-brand-${step}`;
 const color = (name: string) => `--color-ui-${name}`;
 const BOTH = ["light", "dark"] as const;
-/** workspace 的 foundations/README.md“换肤”那张清单：哪种外观、字或线、底色、至少几比一 */
+/** design/foundations/README.md“换肤”那张清单：哪种外观、字或线、底色、至少几比一 */
 const CHECKS: [Mode, string, string, number][] = [
   ...BOTH.flatMap((mode) =>
     ["brand-solid", "brand-solid-hover", "brand-solid-pressed"].map(
