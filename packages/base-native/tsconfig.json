@@ -13,5 +13,5 @@
     "customConditions": ["react-native"],
     "types": []
   },
-  "include": ["src"]
+  "include": ["src", "examples"]
 }

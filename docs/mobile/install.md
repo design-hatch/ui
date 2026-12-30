@@ -4,10 +4,15 @@
 
 1. 项目里要有 NativeWind 5、Tailwind CSS 4、`react-native-svg`，和 `react-native` 0.88.2 或更新：0.88.1 在 Android 15 以上，刚好放满的文字会少掉最后一个字。组件还要用到 `react-native-reanimated`、`react-native-worklets`、`react-native-gesture-handler`、`react-native-safe-area-context` 和 `expo-haptics`，版本范围见 `packages/mobile-soft/package.json` 的 `peerDependencies`；应用最外层套上 `GestureHandlerRootView` 和 `SafeAreaProvider`，用轻提示的话，在它们里面的最后放一个 `<Toaster />`。
 
-2. 包还没发布。在本仓库运行 `pnpm --filter @ui/mobile-soft pack:local`，把 `node_modules/.cache/ui-packages/` 里打出的 `.tgz` 复制到项目的 `vendor/`，在项目的 `package.json` 里加依赖，再安装。版本号没变、内容变了时，锁文件里的校验值对不上，要改版本号或删掉锁文件再装：
+2. 包还没发布。要装两个：组件库 `@ui/mobile-soft`，和它用的行为基础库 `@ui/base-native`。基础库由应用安装，整个应用只能有一份，弹层才排同一个队；以后再装别的组件库，用的也是这一份。在本仓库运行 `pnpm --filter @ui/base-native --filter @ui/mobile-soft pack:local`，把 `node_modules/.cache/ui-packages/` 里打出的两个 `.tgz` 复制到项目的 `vendor/`，在项目的 `package.json` 里加依赖，再安装。版本号没变、内容变了时，锁文件里的校验值对不上，要改版本号或删掉锁文件再装：
 
    ```json
-   { "dependencies": { "@ui/mobile-soft": "file:vendor/ui-mobile-soft-0.1.0.tgz" } }
+   {
+     "dependencies": {
+       "@ui/base-native": "file:vendor/ui-base-native-0.1.0.tgz",
+       "@ui/mobile-soft": "file:vendor/ui-mobile-soft-0.1.0.tgz"
+     }
+   }
    ```
 
    用 pnpm 12 的话，安装可能以 `ERR_PNPM_IGNORED_BUILDS: @tailwindcss/oxide` 结尾。包已经装好了，它的安装脚本只在缺少现成的二进制文件时才有用。在 `pnpm-workspace.yaml` 里写明不运行，就不再报错：
@@ -31,9 +36,10 @@
    }
    ```
 
-4. 按包名引用组件，不带分类：
+4. 按包名引用组件，不带分类。键盘、读屏这类不带外观的行为从基础库引用，有哪些见[行为规格](behavior.md)：
 
    ```tsx
+   import { useKeyboardOverlap } from "@ui/base-native/keyboard";
    import { Button } from "@ui/mobile-soft/button";
    ```
 

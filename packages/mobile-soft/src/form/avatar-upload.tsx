@@ -1,7 +1,8 @@
 import { type ImageSourcePropType, Pressable, View } from "react-native";
 import { Avatar } from "../display/avatar";
 import { CameraIcon, RotateCwIcon } from "../common/icons";
-import { cx, spokenState, useColor } from "../common/lib";
+import { spokenState } from "@ui/base-native/spoken";
+import { cx, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
 import { Spinner } from "../feedback/spinner";
 import { Text } from "../common/text";

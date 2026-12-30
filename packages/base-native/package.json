@@ -8,29 +8,69 @@
     "dist"
   ],
   "exports": {
-    "./pulse": "./src/pulse.tsx",
-    "./swap": "./src/swap.tsx",
-    "./tally": "./src/tally.ts",
-    "./wave": "./src/wave.ts",
+    "./crossfade": "./src/crossfade.tsx",
+    "./haptics": "./src/haptics.ts",
+    "./keyboard": "./src/keyboard.ts",
+    "./leave-guard": "./src/leave-guard.ts",
+    "./motion": "./src/motion.ts",
+    "./overlay": "./src/overlay.tsx",
+    "./overlay-queue": "./src/overlay-queue.ts",
+    "./pressable": "./src/pressable.ts",
+    "./row-actions": "./src/row-actions.tsx",
+    "./sheet-drag": "./src/sheet-drag.ts",
+    "./spoken": "./src/spoken.ts",
+    "./text-input": "./src/text-input.ts",
     "./package.json": "./package.json"
   },
   "publishConfig": {
     "exports": {
-      "./pulse": {
-        "types": "./dist/pulse.d.ts",
-        "default": "./dist/pulse.js"
+      "./crossfade": {
+        "types": "./dist/crossfade.d.ts",
+        "default": "./dist/crossfade.js"
       },
-      "./swap": {
-        "types": "./dist/swap.d.ts",
-        "default": "./dist/swap.js"
+      "./haptics": {
+        "types": "./dist/haptics.d.ts",
+        "default": "./dist/haptics.js"
       },
-      "./tally": {
-        "types": "./dist/tally.d.ts",
-        "default": "./dist/tally.js"
+      "./keyboard": {
+        "types": "./dist/keyboard.d.ts",
+        "default": "./dist/keyboard.js"
       },
-      "./wave": {
-        "types": "./dist/wave.d.ts",
-        "default": "./dist/wave.js"
+      "./leave-guard": {
+        "types": "./dist/leave-guard.d.ts",
+        "default": "./dist/leave-guard.js"
+      },
+      "./motion": {
+        "types": "./dist/motion.d.ts",
+        "default": "./dist/motion.js"
+      },
+      "./overlay": {
+        "types": "./dist/overlay.d.ts",
+        "default": "./dist/overlay.js"
+      },
+      "./overlay-queue": {
+        "types": "./dist/overlay-queue.d.ts",
+        "default": "./dist/overlay-queue.js"
+      },
+      "./pressable": {
+        "types": "./dist/pressable.d.ts",
+        "default": "./dist/pressable.js"
+      },
+      "./row-actions": {
+        "types": "./dist/row-actions.d.ts",
+        "default": "./dist/row-actions.js"
+      },
+      "./sheet-drag": {
+        "types": "./dist/sheet-drag.d.ts",
+        "default": "./dist/sheet-drag.js"
+      },
+      "./spoken": {
+        "types": "./dist/spoken.d.ts",
+        "default": "./dist/spoken.js"
+      },
+      "./text-input": {
+        "types": "./dist/text-input.d.ts",
+        "default": "./dist/text-input.js"
       },
       "./package.json": "./package.json"
     }
@@ -42,6 +82,7 @@
   "peerDependencies": {
     "react": ">=19",
     "react-native": ">=0.88",
+    "react-native-gesture-handler": "^3.3.0",
     "react-native-reanimated": "^4.7.1",
     "react-native-worklets": ">=0.13.3"
   },
@@ -50,6 +91,7 @@
     "@types/react": "~19.3.0",
     "react": "19.3.0",
     "react-native": "0.88.2",
+    "react-native-gesture-handler": "~3.3.0",
     "react-native-reanimated": "4.7.1",
     "react-native-worklets": "0.13.3",
     "typescript": "~6.0.3"

@@ -1,6 +1,7 @@
 import { Pressable, View } from "react-native";
 import { LocateFixedIcon, LocateIcon, LocateOffIcon } from "../common/icons";
-import { cx, type IconComponent, spokenState, useColor } from "../common/lib";
+import { spokenState } from "@ui/base-native/spoken";
+import { cx, type IconComponent, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
 import { Spinner } from "../feedback/spinner";
 

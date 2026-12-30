@@ -3,7 +3,7 @@ import { Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FieldOutline, type InputProps } from "../common/field";
 import { ArrowUpIcon, PlusIcon } from "../common/icons";
-import { useAutoFocus, useKeyboardOverlap } from "../common/keyboard";
+import { useAutoFocus, useKeyboardOverlap } from "@ui/base-native/keyboard";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
 import { TextInput } from "../common/text";

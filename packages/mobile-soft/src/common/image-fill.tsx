@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Image, type ImageSourcePropType, Pressable, StyleSheet, View } from "react-native";
 import { ImageIcon, ImageOffIcon } from "./icons";
-import { spokenState, useColor } from "./lib";
+import { spokenState } from "@ui/base-native/spoken";
+import { useColor } from "./lib";
 import { PressLayer } from "./press-layer";
 import { Text } from "./text";
 

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, type ButtonProps } from "../basic/button";
 import { FadeLayer } from "../common/fade-layer";
 import { FloatingBar } from "../parts/floating-bar";
-import { useKeyboardOverlap } from "../common/keyboard";
+import { useKeyboardOverlap } from "@ui/base-native/keyboard";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { usePresence } from "../common/motion";
 import { PressLayer } from "../common/press-layer";

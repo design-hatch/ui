@@ -13,7 +13,7 @@ design-hatch 的设计稿和组件代码。设计在 [`design/`](design/README.m
 
 ## 装进项目
 
-移动端装包 `@ui/mobile-soft`，还没发布，先用本地打出的包。管理后台、网站、桌面端用 shadcn 的命令安装，装好的源码归项目所有，可以随便改。在项目的 `components.json` 里登记清单地址以后，管理后台这样装，网站把 `@ui-admin` 换成 `@ui-web`，桌面端换成 `@ui-desktop`：
+移动端装包 `@ui/mobile-soft` 和它用的行为基础库 `@ui/base-native`，还没发布，先用本地打出的包。管理后台、网站、桌面端用 shadcn 的命令安装，装好的源码归项目所有，可以随便改。在项目的 `components.json` 里登记清单地址以后，管理后台这样装，网站把 `@ui-admin` 换成 `@ui-web`，桌面端换成 `@ui-desktop`：
 
 ```bash
 npx shadcn@4.24.1 add @ui-admin/theme @ui-admin/button
@@ -31,6 +31,7 @@ npx shadcn@4.24.1 add @ui-admin/theme @ui-admin/button
 | 接到外壳 |                                      |                                       |                                 | [桌面端](docs/desktop/shell.md)       |
 | 组件清单 | [移动端](docs/mobile/components.md)  | [管理后台](docs/admin/components.md)  | [网站](docs/web/components.md)  | [桌面端](docs/desktop/components.md)  |
 | 约定     | [移动端](docs/mobile/conventions.md) | [管理后台](docs/admin/conventions.md) | [网站](docs/web/conventions.md) | [桌面端](docs/desktop/conventions.md) |
+| 行为规格 | [移动端](docs/mobile/behavior.md)    |                                       |                                 |                                       |
 | 展示应用 | [移动端](docs/mobile/showcase.md)    | [管理后台](docs/admin/showcase.md)    | [网站](docs/web/showcase.md)    | [桌面端](docs/desktop/showcase.md)    |
 
 各端共用的：

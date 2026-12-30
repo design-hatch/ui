@@ -3,7 +3,7 @@ import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { fieldBackground, FieldOutline, type InputProps } from "../common/field";
 import { CircleXIcon, SearchIcon } from "../common/icons";
-import { useAutoFocus } from "../common/keyboard";
+import { useAutoFocus } from "@ui/base-native/keyboard";
 import { cx, useColor } from "../common/lib";
 import { usePresence } from "../common/motion";
 import { Text, TextInput } from "../common/text";

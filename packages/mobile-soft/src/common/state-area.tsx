@@ -1,7 +1,7 @@
 import { type ComponentRef, type ReactNode, useRef } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useKeyboardOverlap } from "./keyboard";
+import { useKeyboardOverlap } from "@ui/base-native/keyboard";
 import { useSides } from "./use-sides";
 
 /**
