@@ -36,19 +36,18 @@ const SHAPES = {
   },
 } as const;
 
+export type SpinnerProps = {
+  size?: keyof typeof SHAPES;
+  color: string;
+  /** 用在品牌色、红色这类实色底上时打开：轨道深一些 */
+  onSolid?: boolean;
+};
+
 /**
  * 加载图标 Spinner：转圈都用它，不另画。onSolid 用在品牌色、红色这类实色底上，轨道深一些。
  * 打开“减弱动态效果”时停住不转，所以旁边要有文字，例如“正在加载…”
  */
-export function Spinner({
-  size = 20,
-  color,
-  onSolid = false,
-}: {
-  size?: keyof typeof SHAPES;
-  color: string;
-  onSolid?: boolean;
-}) {
+export function Spinner({ size = 20, color, onSolid = false }: SpinnerProps) {
   const still = useReducedMotion();
   const angle = useSharedValue(0);
   const spin = useAnimatedStyle(() => ({ transform: [{ rotate: `${angle.get()}deg` }] }));

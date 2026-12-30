@@ -4,18 +4,16 @@ import { ChevronRightIcon } from "@/components/ui/icons";
 import { cx, type IconComponent, useColor } from "@/components/ui/lib";
 import { Text } from "@/components/ui/text";
 
-/** 描述列表 DescriptionList：成对写出名称和内容，只看不改；能改的用列表项 */
-export function DescriptionList({
-  plain = false,
-  className,
-  children,
-}: {
+export type DescriptionListProps = {
   /** 放进弹层时打开：去掉底色、影子和左右的留白 */
   plain?: boolean;
   /** 只用来排布 */
   className?: string;
   children: ReactNode;
-}) {
+};
+
+/** 描述列表 DescriptionList：成对写出名称和内容，只看不改；能改的用列表项 */
+export function DescriptionList({ plain = false, className, children }: DescriptionListProps) {
   return (
     <View
       className={cx(
