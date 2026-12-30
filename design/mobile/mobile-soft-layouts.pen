@@ -38129,7 +38129,7 @@
     }
   ],
   "imports": {
-    "j": "mobile.lib.pen"
+    "j": "mobile-soft.lib.pen"
   },
   "fileToken": "88ae17ad-b5f6-4476-8d10-aa2ed0e4cc28"
 }
