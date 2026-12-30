@@ -109,6 +109,17 @@ const SIZES = {
   sm: { box: "min-h-dense-control-sm px-3", text: "text-dense-sm", icon: 16 },
 } as const;
 
+export type ButtonClassNames = {
+  /** 高度、左右留白，图标和文字的间隔 */
+  box?: string;
+  /** 圆角 */
+  shape?: string;
+  /** 底色和描边 */
+  background?: string;
+  /** 按钮上的字 */
+  label?: string;
+};
+
 export type ButtonProps = {
   /** 按钮文字。加载、完成、没成功时由调用方换成对应的话，例如“正在报名”“已报名” */
   label: string;
@@ -123,16 +134,7 @@ export type ButtonProps = {
   /** 最外层，用来排布，例如 flex-1、self-start */
   className?: string;
   /** 改局部的样子。写了 background 的颜色，禁用、按下、完成时也是它；图标不跟着 label 变色 */
-  classNames?: {
-    /** 高度、左右留白，图标和文字的间隔 */
-    box?: string;
-    /** 圆角 */
-    shape?: string;
-    /** 底色和描边 */
-    background?: string;
-    /** 按钮上的字 */
-    label?: string;
-  };
+  classNames?: ButtonClassNames;
   testID?: string;
 };
 

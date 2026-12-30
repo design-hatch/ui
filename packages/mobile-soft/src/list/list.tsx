@@ -118,7 +118,7 @@ export type ListRowProps = {
   trailing?: ReactNode;
   /** 中间有两行时打开：最小高度从 56 变成 80（变量 row、row-lg） */
   tall?: boolean;
-  /** 只让读屏念出选中，对勾这类画面由里面的内容画 */
+  /** 读屏念出选中。这一套不铺底色，对勾这类由里面的内容画 */
   selected?: boolean;
   /** 不能点，读屏念成不可用。里面的内容不会跟着变淡，由传进来的自己处理 */
   disabled?: boolean;
@@ -128,6 +128,8 @@ export type ListRowProps = {
    * 右边只是文字、图标时打开
    */
   readAsOne?: boolean;
+  /** 最外层，用来排布 */
+  className?: string;
   testID?: string;
 };
 
@@ -141,6 +143,7 @@ export function ListRow({
   disabled = false,
   onPress,
   readAsOne = !trailing,
+  className,
   classNames,
   testID,
 }: ListRowProps) {
@@ -166,13 +169,13 @@ export function ListRow({
 
   if (!onPress) {
     return (
-      <View accessible={readAsOne} {...view} {...rowActions} testID={testID}>
+      <View accessible={readAsOne} {...view} {...rowActions} className={className} testID={testID}>
         {row(false)}
       </View>
     );
   }
   return (
-    <Pressable {...props} {...rowActions} testID={testID}>
+    <Pressable {...props} {...rowActions} className={className} testID={testID}>
       {({ pressed }) => row(pressed)}
     </Pressable>
   );
@@ -205,6 +208,8 @@ export type ListItemProps = Leading & {
   onPress?: () => void;
   /** 替换右侧的箭头，例如放开关；传 null 不显示 */
   trailing?: ReactNode;
+  /** 最外层，用来排布 */
+  className?: string;
   testID?: string;
 };
 
@@ -226,6 +231,7 @@ export function ListItem({
   disabled = false,
   onPress,
   trailing,
+  className,
   classNames,
   testID,
 }: ListItemProps) {
@@ -274,6 +280,7 @@ export function ListItem({
       onPress={onPress}
       // 右侧放了开关这类控件时，标题和控件分开念，其余的整行合成一句
       readAsOne={!trailing}
+      className={className}
       classNames={{ box: classNames?.box, content: classNames?.content }}
       testID={testID}
     >

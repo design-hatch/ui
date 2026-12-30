@@ -29,6 +29,11 @@ export type DialogClassNames = {
 export type DialogProps = {
   classNames?: DialogClassNames;
   visible: boolean;
+  /**
+   * 完全收起以后调用一次。要接着弹系统的相册、分享面板时放在这里：iOS 上没收完它们弹不出来。
+   * 接着弹别的浮层不用等；没轮到出现就被关掉的不会调用
+   */
+  onClosed?: () => void;
   title: string;
   message?: string;
   primary: DialogAction;
@@ -53,6 +58,7 @@ export type DialogProps = {
  */
 export function Dialog({
   visible,
+  onClosed,
   title,
   message,
   primary,
@@ -97,6 +103,7 @@ export function Dialog({
     <Popup
       visible={visible}
       onBack={busy ? undefined : (onRequestClose ?? secondary?.onPress)}
+      onClosed={onClosed}
       avoidKeyboard
       className={classNames?.panel}
       testID={testID}

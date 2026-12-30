@@ -9,6 +9,15 @@ import { type IconComponent, mergeClasses, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
 import { Text } from "../common/text";
 
+export type ListGroupClassNames = {
+  /** 放条目的那一块的留白 */
+  box?: string;
+  /** 放条目的那一块的底色 */
+  background?: string;
+  title?: string;
+  footer?: string;
+};
+
 export type ListGroupProps = {
   /** 条目上方的标题条，读屏会当作标题念 */
   title?: string;
@@ -19,14 +28,7 @@ export type ListGroupProps = {
   /** 最外层，用来排布 */
   className?: string;
   /** 改局部的样子 */
-  classNames?: {
-    /** 放条目的那一块的留白 */
-    box?: string;
-    /** 放条目的那一块的底色 */
-    background?: string;
-    title?: string;
-    footer?: string;
-  };
+  classNames?: ListGroupClassNames;
   children: ReactNode;
 };
 
@@ -84,8 +86,7 @@ export function ListGroup({
   );
 }
 
-/** ListRow 和 ListItem 都能改的部位 */
-type RowClassNames = {
+export type ListRowClassNames = {
   /** 整行的最小高度、留白，左中右的间隔 */
   box?: string;
   /** 中间那一块 */
@@ -114,7 +115,7 @@ export type ListRowProps = {
   /** 最外层，用来排布 */
   className?: string;
   /** 改局部的样子 */
-  classNames?: RowClassNames;
+  classNames?: ListRowClassNames;
   testID?: string;
 };
 
@@ -171,6 +172,14 @@ type Leading =
   /** 替换图标，例如放头像、小图。占 32 宽，居中；禁用时不会变淡，由传进来的自己处理 */
   | { leading: ReactNode; icon?: undefined };
 
+export type ListItemClassNames = ListRowClassNames & {
+  title?: string;
+  /** 第二行的说明 */
+  description?: string;
+  /** 右侧的文字 */
+  value?: string;
+};
+
 export type ListItemProps = Leading & {
   title: string;
   description?: string;
@@ -187,7 +196,7 @@ export type ListItemProps = Leading & {
   /** 最外层，用来排布 */
   className?: string;
   /** 改局部的样子。写了文字颜色的，禁用、选中时也是它；图标不跟着变色 */
-  classNames?: RowClassNames & { title?: string; description?: string; value?: string };
+  classNames?: ListItemClassNames;
   testID?: string;
 };
 

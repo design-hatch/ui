@@ -1,10 +1,9 @@
 import { useAnnounce } from "@ui/base-native/announce";
 import { type ReactNode, useState } from "react";
 import { ScrollView, View } from "react-native";
-import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { Button } from "../basic/button";
 import { mergeClasses } from "../common/lib";
-import { Overlay } from "../common/overlay";
+import { Popup } from "../common/popup";
 import { Text } from "../common/text";
 
 type DialogAction = {
@@ -15,8 +14,24 @@ type DialogAction = {
   disabled?: boolean;
 };
 
+export type DialogClassNames = {
+  /** 整块面板：底色、描边、圆角、最大宽度 */
+  panel?: string;
+  title?: string;
+  message?: string;
+  /** 面板里放内容的那一块：四周的留白，和按钮那一行之间的间隔 */
+  content?: string;
+  /** 放按钮的那一行 */
+  actions?: string;
+};
+
 export type DialogProps = {
   visible: boolean;
+  /**
+   * 完全收起以后调用一次。要接着弹系统的相册、分享面板时放在这里：iOS 上没收完它们弹不出来。
+   * 接着弹别的浮层不用等；没轮到出现就被关掉的不会调用
+   */
+  onClosed?: () => void;
   title: string;
   message?: string;
   primary: DialogAction;
@@ -33,16 +48,7 @@ export type DialogProps = {
   /** 没做成的原因，写在按钮上面，例如“没有删除成功，请再试一次”。对话框开着时轻提示会被盖住，不要用它说 */
   error?: string;
   /** 改局部的样子 */
-  classNames?: {
-    /** 整块面板：底色、描边、圆角、最大宽度 */
-    panel?: string;
-    title?: string;
-    message?: string;
-    /** 面板里放内容的那一块：四周的留白，和按钮那一行之间的间隔 */
-    content?: string;
-    /** 放按钮的那一行 */
-    actions?: string;
-  };
+  classNames?: DialogClassNames;
   testID?: string;
 };
 
@@ -52,6 +58,7 @@ export type DialogProps = {
  */
 export function Dialog({
   visible,
+  onClosed,
   title,
   message,
   primary,
@@ -66,69 +73,55 @@ export function Dialog({
 }: DialogProps) {
   const busy = primary.loading === true;
   return (
-    <Overlay
+    <Popup
       visible={visible}
       onBack={busy ? undefined : (onRequestClose ?? secondary?.onPress)}
+      onClosed={onClosed}
       avoidKeyboard
+      className={classNames.panel}
+      testID={testID}
     >
-      {(progress) => (
-        <View
-          pointerEvents="box-none"
-          className="flex-1 items-center justify-center px-4 py-12"
-          testID={testID}
-        >
-          <PopIn progress={progress}>
-            <View
+      <ScrollView
+        bounces={false}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        // 描边占了 1，往外让回来，留白才是从面板边上算的 20
+        style={{ flexGrow: 0, margin: -1 }}
+        contentContainerClassName={mergeClasses("gap-5 p-5", classNames.content)}
+      >
+        <View className={children ? "gap-3" : "gap-1"}>
+          <Text
+            accessibilityRole="header"
+            className={mergeClasses(
+              "font-dense-semibold text-dense-lg text-dense-text-primary",
+              classNames.title,
+            )}
+          >
+            {title}
+          </Text>
+          {message && (
+            <Text
               className={mergeClasses(
-                "w-full max-w-80 shrink rounded-dense-panel border border-dense-border-default bg-dense-bg-raised",
-                classNames.panel,
+                "text-dense-md text-dense-text-secondary",
+                classNames.message,
               )}
             >
-              <ScrollView
-                bounces={false}
-                keyboardShouldPersistTaps="handled"
-                showsVerticalScrollIndicator={false}
-                // 描边占了 1，往外让回来，留白才是从面板边上算的 20
-                style={{ flexGrow: 0, margin: -1 }}
-                contentContainerClassName={mergeClasses("gap-5 p-5", classNames.content)}
-              >
-                <View className={children ? "gap-3" : "gap-1"}>
-                  <Text
-                    accessibilityRole="header"
-                    className={mergeClasses(
-                      "font-dense-semibold text-dense-lg text-dense-text-primary",
-                      classNames.title,
-                    )}
-                  >
-                    {title}
-                  </Text>
-                  {message && (
-                    <Text
-                      className={mergeClasses(
-                        "text-dense-md text-dense-text-secondary",
-                        classNames.message,
-                      )}
-                    >
-                      {message}
-                    </Text>
-                  )}
-                  {children}
-                  {error !== undefined && <DialogError text={error} />}
-                </View>
-                <DialogActions
-                  primary={primary}
-                  secondary={secondary}
-                  danger={danger}
-                  stacked={stacked}
-                  className={classNames.actions}
-                  testID={testID}
-                />
-              </ScrollView>
-            </View>
-          </PopIn>
+              {message}
+            </Text>
+          )}
+          {children}
+          {error !== undefined && <DialogError text={error} />}
         </View>
-      )}
-    </Overlay>
+        <DialogActions
+          primary={primary}
+          secondary={secondary}
+          danger={danger}
+          stacked={stacked}
+          className={classNames.actions}
+          testID={testID}
+        />
+      </ScrollView>
+    </Popup>
   );
 }
 
@@ -179,22 +172,6 @@ function DialogActions({
     <View className={mergeClasses("gap-2", !stacked && "flex-row justify-end", className)}>
       {stacked ? [primaryButton, secondaryButton] : [secondaryButton, primaryButton]}
     </View>
-  );
-}
-
-/** 淡入，同时从 95% 放大；离开时反过来 */
-function PopIn({ progress, children }: { progress: SharedValue<number>; children: ReactNode }) {
-  const pop = useAnimatedStyle(() => ({
-    opacity: progress.get(),
-    transform: [{ scale: 0.95 + progress.get() * 0.05 }],
-  }));
-  return (
-    <Animated.View
-      pointerEvents="box-none"
-      style={[{ width: "100%", maxHeight: "100%", alignItems: "center" }, pop]}
-    >
-      {children}
-    </Animated.View>
   );
 }
 

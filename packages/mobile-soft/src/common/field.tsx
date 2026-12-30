@@ -301,12 +301,9 @@ export function Field({
   );
 }
 
-/** 从外面让它开始输入，例如键盘上点了“下一项” */
-export type FieldRef = TextInputHandle;
-
 export type InputFieldProps = InputProps &
   FieldProps & {
-    ref?: Ref<FieldRef>;
+    ref?: Ref<TextInputHandle>;
     value: string;
     onChangeText?: (value: string) => void;
     readOnly?: boolean;

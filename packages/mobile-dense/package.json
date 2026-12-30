@@ -20,7 +20,9 @@
     "./list": "./src/list/list.tsx",
     "./motion": "./src/common/motion.ts",
     "./overlay": "./src/common/overlay.tsx",
+    "./popup": "./src/common/popup.tsx",
     "./press-layer": "./src/common/press-layer.tsx",
+    "./sheet": "./src/common/sheet.tsx",
     "./spinner": "./src/feedback/spinner.tsx",
     "./text": "./src/common/text.tsx",
     "./text-field": "./src/form/text-field.tsx",
@@ -69,9 +71,17 @@
         "types": "./dist/common/overlay.d.ts",
         "default": "./dist/common/overlay.js"
       },
+      "./popup": {
+        "types": "./dist/common/popup.d.ts",
+        "default": "./dist/common/popup.js"
+      },
       "./press-layer": {
         "types": "./dist/common/press-layer.d.ts",
         "default": "./dist/common/press-layer.js"
+      },
+      "./sheet": {
+        "types": "./dist/common/sheet.d.ts",
+        "default": "./dist/common/sheet.js"
       },
       "./spinner": {
         "types": "./dist/feedback/spinner.d.ts",
