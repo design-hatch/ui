@@ -55,7 +55,10 @@ export function libraryExports({ dir, catalog }: Pick<Library, "dir" | "catalog"
     .sort((a, b) => (a.name < b.name ? -1 : 1));
   const files: [string, string][] = [
     ...open.map(({ name, path }): [string, string] => [`./${name}`, `./${within(dir, path)}`]),
-    ["./theme.css", "./src/theme.css"],
+    // 还没做主题的库没有这个文件
+    ...(existsSync(resolve(dir, "src/theme.css"))
+      ? [["./theme.css", "./src/theme.css"] as [string, string]]
+      : []),
     ["./package.json", "./package.json"],
   ];
   const published = files.map(([key, file]) => {

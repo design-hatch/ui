@@ -6,7 +6,8 @@
 pnpm build         # 生成主题和安装清单
 pnpm check         # 格式、生成结果是否最新、类型、测试
 pnpm gen:exports   # 增删移动端对外的文件后，更新组件库的 exports
-pnpm --filter @ui/base-native --filter @ui/mobile-soft pack:local   # 移动端的基础库和组件库打成本地包，放在 node_modules/.cache/ui-packages/
+pnpm pack:local    # 移动端的基础库和各套组件库打成本地包，放在 node_modules/.cache/ui-packages/
+pnpm pack:local mobile-soft   # 只打一个，写 packages/ 下的目录名
 pnpm --filter @ui/showcase-admin dev   # 管理后台的展示应用，打开 http://localhost:5180
 pnpm --filter @ui/showcase-web dev     # 网站的展示应用，打开 http://localhost:5190
 pnpm --filter @ui/showcase-desktop dev # 桌面端的展示应用，打开 http://localhost:5200
@@ -15,6 +16,17 @@ pnpm --filter @ui/showcase-mobile ios --device Jarvis --configuration Release --
 pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOME 和 ANDROID_HOME
 ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a pnpm --filter @ui/showcase-mobile android --device SM_S921U --variant release --no-bundler   # 装到 Android 真机
 ```
+
+## 打包
+
+`pnpm pack:local` 打 `packages/` 下要发布的包（`package.json` 里写了 `publishConfig.exports` 的），`--out <目录>` 换放 `.tgz` 的地方。编译在系统临时目录里做，仓库里不出现 `dist/`。打好以后解开来查，有下面的情况就不留包：
+
+- `exports` 和 `publishConfig.exports` 对不上，或指向的文件没生成；
+- 编译后少了字符串（类名都是字符串），或 `"worklet"` 没有单独占一行；
+- 包里有 `@/` 开头的引用；
+- 组件库的包里带着基础库：抄进来的源码、指到包外面的引用、`node_modules`，或没把它写在 `peerDependencies`。
+
+`pnpm check` 会把全部的包打一遍，还会用展示应用的 Babel 转换（`babel-preset-expo`，带 worklets 插件）把基础库和各套组件库的源码编译一遍：有些错只在这一步出现，例如手势配置里写展开。移动端基础库和组件库的边界也在那里查，规则见[目录](structure.md#组件放哪里)。
 
 ## 装到真机
 
@@ -31,4 +43,4 @@ ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a pnpm --filter @ui/showcase
 
 ## 试装没推送的改动
 
-在本仓库运行 `pnpm serve:registry`，把项目里的清单地址临时换成 `http://localhost:4873/r/admin/{name}.json`，网站是 `r/web/`，桌面端是 `r/desktop/`。移动端是包，用上面的 `pack:local`。
+在本仓库运行 `pnpm serve:registry`，把项目里的清单地址临时换成 `http://localhost:4873/r/admin/{name}.json`，网站是 `r/web/`，桌面端是 `r/desktop/`。移动端是包，用上面的 `pnpm pack:local`。
