@@ -122,7 +122,7 @@ export function PickPlacePage({
           <Animated.View style={landing}>
             {/* 宽 16、高 8 的椭圆，由圆压扁 */}
             <View
-              className="h-4 w-4 rounded-ui-full bg-ui-bg-overlay"
+              className="h-4 w-4 rounded-soft-full bg-soft-bg-overlay"
               style={{ transform: [{ scaleY: 0.5 }] }}
             />
           </Animated.View>

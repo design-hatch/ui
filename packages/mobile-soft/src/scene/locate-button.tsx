@@ -43,8 +43,8 @@ export function LocateButton({ state = "default", onPress, className, testID }: 
       className={cx("h-12 w-12", className)}
     >
       {({ pressed }) => (
-        <View className="flex-1 items-center justify-center rounded-ui-full bg-ui-bg-raised shadow-ui-md">
-          <PressLayer pressed={pressed} className="rounded-ui-full" />
+        <View className="flex-1 items-center justify-center rounded-soft-full bg-soft-bg-raised shadow-soft-md">
+          <PressLayer pressed={pressed} className="rounded-soft-full" />
           {loading ? (
             <Spinner size={24} color={spinnerColor} />
           ) : (

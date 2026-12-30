@@ -66,7 +66,7 @@ export function RateServiceSheet({
             value={score}
             onValueChange={(next) => change({ score: next })}
           />
-          <Text className="text-ui-md text-ui-text-secondary">
+          <Text className="text-soft-md text-soft-text-secondary">
             {SCORES[score - 1] ?? "点星星打分"}
           </Text>
         </View>

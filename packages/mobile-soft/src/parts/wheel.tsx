@@ -218,7 +218,7 @@ export function Wheel({ label, items, index, onChange, unit, width, edge }: Whee
         </View>
         {unit !== undefined && (
           <View style={{ width: UNIT }} className="justify-center">
-            <Text className="text-ui-md text-ui-brand-text">{unit}</Text>
+            <Text className="text-soft-md text-soft-brand-text">{unit}</Text>
           </View>
         )}
       </View>
@@ -264,8 +264,8 @@ const Row = memo(function Row({
         <Text
           numberOfLines={1}
           className={cx(
-            "text-center text-ui-2xl",
-            far ? "text-ui-text-tertiary" : "text-ui-text-secondary",
+            "text-center text-soft-2xl",
+            far ? "text-soft-text-tertiary" : "text-soft-text-secondary",
           )}
         >
           {text}
@@ -274,7 +274,7 @@ const Row = memo(function Row({
       <Animated.View style={[StyleSheet.absoluteFill, strong]}>
         <Text
           numberOfLines={1}
-          className="text-center text-ui-2xl font-semibold text-ui-brand-text"
+          className="text-center text-soft-2xl font-semibold text-soft-brand-text"
         >
           {text}
         </Text>

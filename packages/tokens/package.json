@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./native.css": "./dist/native.css",
+    "./native-*.css": "./dist/native-*.css",
     "./web.css": "./dist/web.css"
   },
   "scripts": {

@@ -51,10 +51,10 @@ export function Steps({
     return (
       <View accessible testID={testID} className={cx("gap-2", className)}>
         <View className="flex-row items-center justify-between gap-3">
-          <Text className="shrink text-ui-lg font-semibold text-ui-text-primary">
+          <Text className="shrink text-soft-lg font-semibold text-soft-text-primary">
             {items[index]?.title}
           </Text>
-          <Text className="text-ui-sm text-ui-text-secondary">
+          <Text className="text-soft-sm text-soft-text-secondary">
             {`第 ${index + 1} 步，共 ${items.length} 步`}
           </Text>
         </View>
@@ -63,7 +63,7 @@ export function Steps({
             <Line
               key={item.title}
               filled={step <= current}
-              className="h-1 flex-1 rounded-ui-full"
+              className="h-1 flex-1 rounded-soft-full"
             />
           ))}
         </View>
@@ -92,18 +92,18 @@ export function Steps({
 type StepProps = StepItem & { index: number; last: boolean; state: StepState };
 
 const TITLES: Record<StepState, string> = {
-  done: "text-ui-text-primary",
-  current: "font-semibold text-ui-text-primary",
-  upcoming: "text-ui-text-secondary",
-  error: "text-ui-error-text",
+  done: "text-soft-text-primary",
+  current: "font-semibold text-soft-text-primary",
+  upcoming: "text-soft-text-secondary",
+  error: "text-soft-error-text",
 };
 
 // 描边和底色一直都有，没有描边的写成和底色相同：从没有变成有，iOS 会从黑色开始过渡。出错时被图标盖满
 const CIRCLES: Record<StepState, string> = {
-  done: "border-ui-brand-muted bg-ui-brand-muted",
-  current: "border-ui-brand-solid bg-ui-brand-solid",
-  upcoming: "border-ui-border-strong bg-ui-bg-surface",
-  error: "border-ui-error-solid bg-ui-error-solid",
+  done: "border-soft-brand-muted bg-soft-brand-muted",
+  current: "border-soft-brand-solid bg-soft-brand-solid",
+  upcoming: "border-soft-border-strong bg-soft-bg-surface",
+  error: "border-soft-error-solid bg-soft-error-solid",
 };
 
 const spoken = ({ index, title, state }: StepProps) =>
@@ -122,7 +122,7 @@ function HorizontalStep(step: StepProps) {
         <Circle index={index} state={state} />
         <Line filled={state === "done"} className={cx("h-0.5 flex-1", last && "opacity-0")} />
       </View>
-      <Text className={cx("px-1 text-center text-ui-sm", TITLES[state])}>{title}</Text>
+      <Text className={cx("px-1 text-center text-soft-sm", TITLES[state])}>{title}</Text>
     </View>
   );
 }
@@ -140,9 +140,9 @@ function VerticalStep(step: StepProps) {
         <Line filled={state === "done"} className={cx("w-0.5 flex-1", last && "opacity-0")} />
       </View>
       <View className="flex-1 py-0.5">
-        <Text className={cx("text-ui-lg", TITLES[state])}>{title}</Text>
+        <Text className={cx("text-soft-lg", TITLES[state])}>{title}</Text>
         {description !== undefined && (
-          <Text className="text-ui-sm text-ui-text-secondary">{description}</Text>
+          <Text className="text-soft-sm text-soft-text-secondary">{description}</Text>
         )}
       </View>
     </View>
@@ -154,7 +154,7 @@ function Line({ filled, className }: { filled: boolean; className: string }) {
     <View
       className={cx(
         "transition-colors duration-100",
-        filled ? "bg-ui-border-selected" : "bg-ui-border-default",
+        filled ? "bg-soft-border-selected" : "bg-soft-border-default",
         className,
       )}
     />
@@ -166,7 +166,7 @@ function Circle({ index, state }: { index: number; state: StepState }) {
   return (
     <View
       className={cx(
-        "h-7 w-7 items-center justify-center rounded-ui-full border transition-colors duration-100",
+        "h-7 w-7 items-center justify-center rounded-soft-full border transition-colors duration-100",
         CIRCLES[state],
       )}
     >
@@ -177,8 +177,8 @@ function Circle({ index, state }: { index: number; state: StepState }) {
       ) : (
         <Text
           className={cx(
-            "text-ui-sm font-semibold",
-            state === "current" ? "text-ui-brand-on-solid" : "text-ui-text-secondary",
+            "text-soft-sm font-semibold",
+            state === "current" ? "text-soft-brand-on-solid" : "text-soft-text-secondary",
           )}
         >
           {index + 1}

@@ -109,7 +109,7 @@ export function MessageBubble(props: MessageBubbleProps) {
               accessible={false}
               importantForAccessibility="no"
               numberOfLines={1}
-              className="text-ui-xs text-ui-text-secondary"
+              className="text-soft-xs text-soft-text-secondary"
             >
               {props.name}
             </Text>
@@ -133,7 +133,7 @@ export function MessageBubble(props: MessageBubbleProps) {
         <Text
           accessible={false}
           importantForAccessibility="no"
-          className="text-ui-xs text-ui-text-secondary"
+          className="text-soft-xs text-soft-text-secondary"
         >
           已读
         </Text>
@@ -159,7 +159,7 @@ function Content(props: MessageBubbleProps) {
         accessible
         accessibilityLabel={`${props.name}正在输入`}
         accessibilityLiveRegion="polite"
-        className="h-10 flex-row items-center gap-1 rounded-ui-2xl rounded-tl-ui-sm bg-ui-bg-surface px-4 shadow-ui-sm"
+        className="h-10 flex-row items-center gap-1 rounded-soft-2xl rounded-tl-soft-sm bg-soft-bg-surface px-4 shadow-soft-sm"
       >
         <TypingDots />
       </View>
@@ -192,7 +192,7 @@ function Content(props: MessageBubbleProps) {
             label={spoken(`文件 ${props.file.name}，${formatSize(props.file.size)}`)}
             progress={sending ? (props.progress ?? 0) : undefined}
             onPress={props.onPress}
-            rounded="rounded-ui-2xl"
+            rounded="rounded-soft-2xl"
           >
             <View
               importantForAccessibility="no-hide-descendants"
@@ -215,13 +215,13 @@ function Content(props: MessageBubbleProps) {
           <View
             style={{ maxWidth: max }}
             className={cx(
-              "min-h-10 rounded-ui-2xl px-4 py-2",
+              "min-h-10 rounded-soft-2xl px-4 py-2",
               self
-                ? "rounded-br-ui-sm bg-ui-brand-muted"
-                : "rounded-tl-ui-sm bg-ui-bg-surface shadow-ui-sm",
+                ? "rounded-br-soft-sm bg-soft-brand-muted"
+                : "rounded-tl-soft-sm bg-soft-bg-surface shadow-soft-sm",
             )}
           >
-            <Text className="text-ui-lg text-ui-text-primary">{props.text}</Text>
+            <Text className="text-soft-lg text-soft-text-primary">{props.text}</Text>
           </View>
         </Bubble>
       );
@@ -249,7 +249,7 @@ function ImageContent({
       <Bubble
         label={failed ? `${label}，加载失败` : label}
         onPress={onPress}
-        rounded="rounded-ui-xl"
+        rounded="rounded-soft-xl"
       >
         <View style={{ width }}>
           <Image
@@ -315,7 +315,7 @@ function Resend({ onPress }: { onPress?: () => void }) {
           )}
         >
           <StatusIcon tone="error" size={16} />
-          <Text className="text-ui-sm text-ui-error-text">没发出去，点这里重发</Text>
+          <Text className="text-soft-sm text-soft-error-text">没发出去，点这里重发</Text>
         </View>
       )}
     </Pressable>
@@ -343,7 +343,7 @@ function Dot({ index, turn }: { index: number; turn: SharedValue<number> }) {
   }));
   return (
     <Animated.View style={fade}>
-      <View className="h-2 w-2 rounded-ui-full bg-ui-text-tertiary" />
+      <View className="h-2 w-2 rounded-soft-full bg-soft-text-tertiary" />
     </Animated.View>
   );
 }

@@ -83,7 +83,7 @@ export function Tabs<Value extends string>({
         pointerEvents="none"
         style={[{ position: "absolute", left: -10, bottom: 6 }, slide]}
       >
-        <View className="h-[3px] w-5 rounded-ui-full bg-ui-border-selected" />
+        <View className="h-[3px] w-5 rounded-soft-full bg-soft-border-selected" />
       </Animated.View>
     </>
   );
@@ -135,13 +135,13 @@ function Tab({
         <Text
           numberOfLines={1}
           className={cx(
-            "shrink text-ui-md transition-colors duration-100",
+            "shrink text-soft-md transition-colors duration-100",
             selected && "font-semibold",
             disabled
-              ? "text-ui-text-disabled"
+              ? "text-soft-text-disabled"
               : selected
-                ? "text-ui-text-primary"
-                : "text-ui-text-secondary",
+                ? "text-soft-text-primary"
+                : "text-soft-text-secondary",
           )}
         >
           {label}
@@ -149,12 +149,12 @@ function Tab({
         {count !== undefined && (
           <Text
             className={cx(
-              "text-ui-xs transition-colors duration-100",
+              "text-soft-xs transition-colors duration-100",
               disabled
-                ? "text-ui-text-disabled"
+                ? "text-soft-text-disabled"
                 : selected
-                  ? "text-ui-brand-text"
-                  : "text-ui-text-tertiary",
+                  ? "text-soft-brand-text"
+                  : "text-soft-text-tertiary",
             )}
           >
             {count}

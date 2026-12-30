@@ -72,7 +72,7 @@ export function FileUpload({
 
   return (
     <View className={className} testID={testID}>
-      <Text className="mb-2 text-ui-md font-medium text-ui-text-primary">{label}</Text>
+      <Text className="mb-2 text-soft-md font-medium text-soft-text-primary">{label}</Text>
       <View className={cx(files.length > 0 && "pb-1")}>
         {rows.map((file) => (
           <Row
@@ -108,7 +108,7 @@ export function FileUpload({
         />
         <Text
           accessibilityLabel={`已添加 ${files.length} 个，最多 ${max} 个`}
-          className="ml-auto text-ui-sm text-ui-text-secondary"
+          className="ml-auto text-soft-sm text-soft-text-secondary"
         >
           {files.length}/{max}
         </Text>

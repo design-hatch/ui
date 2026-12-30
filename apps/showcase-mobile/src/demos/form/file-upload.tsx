@@ -95,7 +95,7 @@ export function FileUploadDemo() {
       <Interactive />
       {STATES.map(({ label, files, error }) => (
         <View key={label} className="gap-2 pt-2">
-          <Text className="text-ui-xs text-ui-text-secondary">{label}</Text>
+          <Text className="text-soft-xs text-soft-text-secondary">{label}</Text>
           <FileUpload
             label="附件"
             files={files}

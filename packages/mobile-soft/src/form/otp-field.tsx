@@ -68,12 +68,12 @@ export function OtpField({
             return (
               <View
                 key={index}
-                className="min-h-14 flex-1 items-center justify-center rounded-ui-xl bg-ui-bg-surface shadow-ui-sm"
+                className="min-h-14 flex-1 items-center justify-center rounded-soft-xl bg-soft-bg-surface shadow-soft-sm"
               >
                 {current ? (
                   <Caret />
                 ) : (
-                  <Text className="text-ui-3xl font-semibold leading-tight text-ui-text-primary">
+                  <Text className="text-soft-3xl font-semibold leading-tight text-soft-text-primary">
                     {value[index]}
                   </Text>
                 )}
@@ -106,7 +106,7 @@ export function OtpField({
             onBlur?.(event);
           }}
           // Android 会把透明的文字颜色当成没有设置，显示成黑色，所以把整层调淡。不能调到 0，那样读屏和自动填充会跳过它
-          className="absolute inset-0 p-0 text-ui-lg text-transparent android:opacity-1"
+          className="absolute inset-0 p-0 text-soft-lg text-transparent android:opacity-1"
         />
       </View>
       <FieldNote helper={helper} error={error} className="" />
@@ -132,7 +132,7 @@ function Caret() {
   const blink = useAnimatedStyle(() => ({ opacity: opacity.get() }));
   return (
     <Animated.View style={blink}>
-      <View className="h-6 w-0.5 bg-ui-border-focus" />
+      <View className="h-6 w-0.5 bg-soft-border-focus" />
     </Animated.View>
   );
 }

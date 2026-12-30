@@ -30,7 +30,7 @@ export default function IndexScreen() {
   const { scrolled, onScroll, reset } = useScrolled();
   const Content = CONTENT[entry];
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <TopBar
         variant="root"
         title="组件展示"

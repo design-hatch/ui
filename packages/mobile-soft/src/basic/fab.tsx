@@ -28,14 +28,14 @@ export function Fab({ icon: Icon, label, extended = false, onPress, className, t
       {({ pressed }) => (
         <View
           className={cx(
-            "min-h-14 flex-row items-center justify-center gap-2 rounded-ui-full shadow-ui-md transition-colors duration-100",
+            "min-h-14 flex-row items-center justify-center gap-2 rounded-soft-full shadow-soft-md transition-colors duration-100",
             extended ? "px-5" : "w-14",
-            pressed ? "bg-ui-brand-solid-pressed" : "bg-ui-brand-solid",
+            pressed ? "bg-soft-brand-solid-pressed" : "bg-soft-brand-solid",
           )}
         >
           <Icon size={24} color={color} />
           {extended && (
-            <Text className="text-ui-lg font-semibold text-ui-brand-on-solid">{label}</Text>
+            <Text className="text-soft-lg font-semibold text-soft-brand-on-solid">{label}</Text>
           )}
         </View>
       )}

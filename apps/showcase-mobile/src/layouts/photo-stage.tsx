@@ -398,7 +398,7 @@ function Stage<Photo extends Size & { id: string }>({
   return (
     <>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, backdrop]}>
-        <View className="flex-1 bg-ui-bg-media" />
+        <View className="flex-1 bg-soft-bg-media" />
       </Animated.View>
       <GestureDetector gesture={gesture}>
         <View

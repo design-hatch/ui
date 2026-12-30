@@ -141,12 +141,12 @@ function SheetHeader({
   return (
     <>
       <View className="h-5 items-center justify-center">
-        {handle && <View className="h-1 w-9 rounded-ui-full bg-ui-border-default" />}
+        {handle && <View className="h-1 w-9 rounded-soft-full bg-soft-border-default" />}
       </View>
       <View className="min-h-12 flex-row items-center pl-4 pr-1">
         <Text
           accessibilityRole="header"
-          className="flex-1 text-ui-xl font-semibold text-ui-text-primary"
+          className="flex-1 text-soft-xl font-semibold text-soft-text-primary"
         >
           {title}
         </Text>
@@ -175,11 +175,11 @@ function TextAction({
     >
       {({ pressed }) => (
         <View className="min-h-12 items-center justify-center px-3">
-          <PressLayer pressed={pressed} className="rounded-ui-full" />
+          <PressLayer pressed={pressed} className="rounded-soft-full" />
           <Text
             className={cx(
-              "text-ui-lg font-medium",
-              disabled ? "text-ui-text-disabled" : "text-ui-brand-text",
+              "text-soft-lg font-medium",
+              disabled ? "text-soft-text-disabled" : "text-soft-brand-text",
             )}
           >
             {label}
@@ -349,7 +349,7 @@ function MapPanel({
       <GestureDetector gesture={pan}>
         {/* 影子不往下偏，露在上边的才够明显 */}
         <View
-          className="flex-1 rounded-t-ui-3xl bg-ui-bg-raised shadow-[0_0_40px_var(--ui-shadow-lg-color)]"
+          className="flex-1 rounded-t-soft-3xl bg-soft-bg-raised shadow-[0_0_40px_var(--soft-shadow-lg-color)]"
           style={sides}
         >
           <View

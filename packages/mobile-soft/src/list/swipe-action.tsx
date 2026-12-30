@@ -31,12 +31,12 @@ const TONES: Record<
   SwipeButtonTone,
   { box: string; pressed?: string; text: string; icon: string }
 > = {
-  neutral: { box: "bg-ui-bg-sunken", text: "text-ui-text-primary", icon: "text-primary" },
-  brand: { box: "bg-ui-brand-muted", text: "text-ui-brand-text", icon: "brand-text" },
+  neutral: { box: "bg-soft-bg-sunken", text: "text-soft-text-primary", icon: "text-primary" },
+  brand: { box: "bg-soft-brand-muted", text: "text-soft-brand-text", icon: "brand-text" },
   danger: {
-    box: "bg-ui-error-solid",
-    pressed: "bg-ui-error-solid-pressed",
-    text: "text-ui-error-on-solid",
+    box: "bg-soft-error-solid",
+    pressed: "bg-soft-error-solid-pressed",
+    text: "text-soft-error-on-solid",
     icon: "error-on-solid",
   },
 };
@@ -64,7 +64,7 @@ export function SwipeButton({ label, icon: Icon, onPress, tone = "neutral" }: Sw
         >
           {!look.pressed && <PressLayer pressed={pressed} />}
           <Icon size={20} color={color} />
-          <Text numberOfLines={1} className={cx("text-ui-xs font-medium", look.text)}>
+          <Text numberOfLines={1} className={cx("text-soft-xs font-medium", look.text)}>
             {label}
           </Text>
         </View>

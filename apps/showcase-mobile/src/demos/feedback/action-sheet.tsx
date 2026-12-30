@@ -29,7 +29,7 @@ export function ActionSheetDemo() {
           <Button variant="elevated" label="带标题" onPress={() => setOpen("titled")} />
           <Button variant="elevated" label="选项很多" onPress={() => setOpen("long")} />
         </View>
-        <Text className="text-ui-sm text-ui-text-secondary">上次选的：{chosen}</Text>
+        <Text className="text-soft-sm text-soft-text-secondary">上次选的：{chosen}</Text>
       </Section>
 
       <ActionSheet visible={open === "plain"} onClose={close} items={items} />

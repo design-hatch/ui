@@ -40,10 +40,12 @@ export function ChatNotice(props: ChatNoticeProps) {
           className="shrink"
         >
           {({ pressed }) => (
-            <View className="flex-row items-center gap-2 rounded-ui-full bg-ui-bg-raised px-3 py-1 shadow-ui-sm">
-              <PressLayer pressed={pressed} className="rounded-ui-full" />
-              <Text className="shrink text-ui-sm text-ui-text-secondary">{text}</Text>
-              <Text className="text-ui-sm font-semibold text-ui-brand-text">{props.action}</Text>
+            <View className="flex-row items-center gap-2 rounded-soft-full bg-soft-bg-raised px-3 py-1 shadow-soft-sm">
+              <PressLayer pressed={pressed} className="rounded-soft-full" />
+              <Text className="shrink text-soft-sm text-soft-text-secondary">{text}</Text>
+              <Text className="text-soft-sm font-semibold text-soft-brand-text">
+                {props.action}
+              </Text>
             </View>
           )}
         </Pressable>
@@ -53,11 +55,11 @@ export function ChatNotice(props: ChatNoticeProps) {
   return (
     <View className={cx("flex-row justify-center", className)} testID={testID}>
       {props.type === "system" ? (
-        <View className="shrink rounded-ui-full bg-ui-bg-sunken px-3 py-1">
-          <Text className="text-center text-ui-sm text-ui-text-secondary">{text}</Text>
+        <View className="shrink rounded-soft-full bg-soft-bg-sunken px-3 py-1">
+          <Text className="text-center text-soft-sm text-soft-text-secondary">{text}</Text>
         </View>
       ) : (
-        <Text className="text-ui-xs text-ui-text-secondary">{text}</Text>
+        <Text className="text-soft-xs text-soft-text-secondary">{text}</Text>
       )}
     </View>
   );

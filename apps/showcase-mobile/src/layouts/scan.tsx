@@ -34,7 +34,7 @@ export function ScanPage({
 }: ScanPageProps) {
   const insets = useSafeAreaInsets();
   return (
-    <View className="flex-1 bg-ui-bg-media">
+    <View className="flex-1 bg-soft-bg-media">
       <View className="absolute inset-0">{camera}</View>
       <ScanFrame
         state={state}
@@ -71,7 +71,7 @@ export type ScanForbiddenPageProps = {
 /** 设计稿“扫码 · 没有相机权限”：没有画面可看，换成普通页面，还能从相册选图 */
 export function ScanForbiddenPage({ onOpenSettings, onPickImage, onBack }: ScanForbiddenPageProps) {
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <TopBar title="扫一扫" onBack={onBack} />
       <StateArea>
         <PageState

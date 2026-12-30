@@ -14,8 +14,8 @@ const PLACES = [
 function Cell({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View className="flex-1 gap-2">
-      <Text className="text-ui-xs text-ui-text-secondary">{label}</Text>
-      <View className="h-28 items-center justify-center rounded-ui-xl bg-ui-bg-sunken">
+      <Text className="text-soft-xs text-soft-text-secondary">{label}</Text>
+      <View className="h-28 items-center justify-center rounded-soft-xl bg-soft-bg-sunken">
         {children}
       </View>
     </View>
@@ -27,8 +27,8 @@ export function MapMarkerDemo() {
   const [count, setCount] = useState(12);
   return (
     <Section title="地图标记">
-      <Text className="text-ui-xs text-ui-text-secondary">点一个选中，再点一次取消</Text>
-      <View className="h-28 flex-row items-center justify-around rounded-ui-xl bg-ui-bg-sunken">
+      <Text className="text-soft-xs text-soft-text-secondary">点一个选中，再点一次取消</Text>
+      <View className="h-28 flex-row items-center justify-around rounded-soft-xl bg-soft-bg-sunken">
         {PLACES.map(({ id, label, icon }) => (
           <MapMarker
             key={id}

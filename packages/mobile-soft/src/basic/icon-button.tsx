@@ -6,23 +6,23 @@ export type IconButtonSize = "lg" | "sm";
 
 /** pressed 是按下时叠在底色上面的一层 */
 const LOOKS: Record<IconButtonVariant, { box: string; icon: string; pressed: string }> = {
-  ghost: { box: "", icon: "text-primary", pressed: "bg-ui-bg-pressed" },
-  subtle: { box: "bg-ui-brand-muted", icon: "brand-text", pressed: "bg-ui-bg-pressed" },
+  ghost: { box: "", icon: "text-primary", pressed: "bg-soft-bg-pressed" },
+  subtle: { box: "bg-soft-brand-muted", icon: "brand-text", pressed: "bg-soft-bg-pressed" },
   elevated: {
-    box: "bg-ui-bg-raised shadow-ui-sm",
+    box: "bg-soft-bg-raised shadow-soft-sm",
     icon: "text-primary",
-    pressed: "bg-ui-bg-pressed",
+    pressed: "bg-soft-bg-pressed",
   },
   primary: {
-    box: "bg-ui-brand-solid",
+    box: "bg-soft-brand-solid",
     icon: "brand-on-solid",
-    pressed: "bg-ui-brand-solid-pressed",
+    pressed: "bg-soft-brand-solid-pressed",
   },
   // 画面上：盖在照片和相机画面上，按下时再压暗一层
   media: {
-    box: "bg-ui-bg-media-overlay",
+    box: "bg-soft-bg-media-overlay",
     icon: "text-on-media",
-    pressed: "bg-ui-bg-media-overlay",
+    pressed: "bg-soft-bg-media-overlay",
   },
 };
 
@@ -80,15 +80,15 @@ export function IconButton({
           // 没有底色的 View 在 Android 上会被省掉，后来变成有底色的样式时圆角会丢
           collapsable={false}
           className={cx(
-            "flex-1 items-center justify-center rounded-ui-full",
-            greyed ? variant !== "ghost" && "bg-ui-bg-disabled" : look.box,
+            "flex-1 items-center justify-center rounded-soft-full",
+            greyed ? variant !== "ghost" && "bg-soft-bg-disabled" : look.box,
             (greyed || variant !== "elevated") && "shadow-none",
           )}
         >
           <View
             pointerEvents="none"
             className={cx(
-              "absolute inset-0 rounded-ui-full transition-opacity duration-100",
+              "absolute inset-0 rounded-soft-full transition-opacity duration-100",
               look.pressed,
               pressed ? "opacity-100" : "opacity-0",
             )}
@@ -96,7 +96,7 @@ export function IconButton({
           <View className={cx(faded && "opacity-40")}>
             <Icon size={size === "lg" ? 24 : 20} color={color} />
             {dot && (
-              <View className="absolute -top-[3px] left-3 h-3.5 w-3.5 rounded-ui-full border-2 border-ui-bg-page bg-ui-error-solid" />
+              <View className="absolute -top-[3px] left-3 h-3.5 w-3.5 rounded-soft-full border-2 border-soft-bg-page bg-soft-error-solid" />
             )}
           </View>
         </View>

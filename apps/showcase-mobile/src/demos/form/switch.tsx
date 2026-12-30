@@ -35,7 +35,7 @@ export function SwitchDemo() {
       </ListGroup>
       {[false, true].map((value) => (
         <View key={String(value)} className="flex-row items-center gap-4">
-          <Text className="w-6 text-ui-xs text-ui-text-secondary">{value ? "开" : "关"}</Text>
+          <Text className="w-6 text-soft-xs text-soft-text-secondary">{value ? "开" : "关"}</Text>
           <Switch label="默认" value={value} />
           <Switch label="禁用" value={value} disabled />
           <Switch label="加载" value={value} loading />

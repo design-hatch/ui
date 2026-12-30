@@ -121,7 +121,7 @@ export function ScanFrame({
             className="absolute inset-x-0 flex-row items-center justify-center gap-1.5 px-4 pt-6"
           >
             {state === "error" && <StatusIcon tone="error" size={20} />}
-            <Text className="shrink text-center text-ui-md text-ui-text-on-media">{hint}</Text>
+            <Text className="shrink text-center text-soft-md text-soft-text-on-media">{hint}</Text>
           </View>
         </>
       )}
@@ -146,7 +146,7 @@ function ScanLine({ paused }: { paused: boolean }) {
 
   return (
     <Animated.View style={[{ position: "absolute", top: 0, left: INSET, right: INSET }, slide]}>
-      <View style={{ height: LINE }} className="rounded-ui-full bg-ui-brand-solid" />
+      <View style={{ height: LINE }} className="rounded-soft-full bg-soft-brand-solid" />
     </Animated.View>
   );
 }

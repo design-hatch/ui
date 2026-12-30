@@ -24,16 +24,16 @@ export function SampleEntry() {
     <>
       <View className="gap-2">
         <BrandScope>
-          <View className="items-center gap-4 rounded-ui-3xl bg-ui-bg-surface p-5 shadow-ui-sm">
+          <View className="items-center gap-4 rounded-soft-3xl bg-soft-bg-surface p-5 shadow-soft-sm">
             <BrandLogo />
             <View className="items-center gap-1">
               <Text
                 accessibilityRole="header"
-                className="text-ui-xl font-semibold text-ui-text-primary"
+                className="text-soft-xl font-semibold text-soft-text-primary"
               >
                 示例应用
               </Text>
-              <Text className="text-center text-ui-md text-ui-text-secondary">
+              <Text className="text-center text-soft-md text-soft-text-secondary">
                 登录、搜索、报名、收藏和设置都能走通
               </Text>
             </View>
@@ -45,7 +45,7 @@ export function SampleEntry() {
             />
           </View>
         </BrandScope>
-        <Text className="text-ui-xs text-ui-text-secondary">
+        <Text className="text-soft-xs text-soft-text-secondary">
           打开后，从屏幕左边缘往右滑，或者用系统的返回键，就能回到这里。
         </Text>
       </View>
@@ -60,7 +60,7 @@ export function SampleEntry() {
             key={name}
             leading={
               <View
-                className="h-6 w-6 rounded-ui-full"
+                className="h-6 w-6 rounded-soft-full"
                 style={{ backgroundColor: solidOf(name) ?? blue }}
               />
             }
@@ -103,5 +103,5 @@ export function SampleEntry() {
 /** 按钮用的底色。默认的蓝色在主题里，这里没有 */
 function solidOf(name: BrandName) {
   const variables = brandVariables(BRANDS[name]);
-  return variables["--color-ui-brand-solid"] ?? variables["--ui-palette-brand-600"];
+  return variables["--color-soft-brand-solid"] ?? variables["--soft-palette-brand-600"];
 }

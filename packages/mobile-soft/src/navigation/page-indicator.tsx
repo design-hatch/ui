@@ -42,8 +42,8 @@ export function PageIndicator({
           ))}
         </View>
       ) : (
-        <View className="min-h-6 justify-center rounded-ui-full bg-ui-bg-inverse px-2">
-          <Text className="text-ui-xs font-medium text-ui-text-inverse">
+        <View className="min-h-6 justify-center rounded-soft-full bg-soft-bg-inverse px-2">
+          <Text className="text-soft-xs font-medium text-soft-text-inverse">
             {`${index + 1} / ${count}`}
           </Text>
         </View>
@@ -64,9 +64,9 @@ function Dot({ active }: { active: boolean }) {
   const highlight = useAnimatedStyle(() => ({ opacity: progress.get() }));
   return (
     <Animated.View style={[{ height: DOT.side }, stretch]}>
-      <View className="flex-1 rounded-ui-full bg-ui-border-default" />
+      <View className="flex-1 rounded-soft-full bg-soft-border-default" />
       <Animated.View style={[StyleSheet.absoluteFill, highlight]}>
-        <View className="flex-1 rounded-ui-full bg-ui-border-selected" />
+        <View className="flex-1 rounded-soft-full bg-soft-border-selected" />
       </Animated.View>
     </Animated.View>
   );

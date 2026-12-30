@@ -78,7 +78,7 @@ export function CommentItem(props: CommentItemProps) {
         </View>
         <View pointerEvents="box-none" className="flex-1 gap-2">
           <View {...VISUAL} className="min-h-10 justify-center">
-            <Text className="text-ui-lg text-ui-text-secondary">这条评论已删除</Text>
+            <Text className="text-soft-lg text-soft-text-secondary">这条评论已删除</Text>
           </View>
           <Replies {...props} />
         </View>
@@ -105,7 +105,7 @@ export function CommentItem(props: CommentItemProps) {
             <View {...VISUAL} className="flex-1 flex-row items-center gap-2">
               <Text
                 numberOfLines={1}
-                className="shrink text-ui-md font-medium text-ui-text-secondary"
+                className="shrink text-soft-md font-medium text-soft-text-secondary"
               >
                 {name}
               </Text>
@@ -114,22 +114,22 @@ export function CommentItem(props: CommentItemProps) {
             {!failed && <Like liked={props.liked} likes={props.likes} onPress={props.onLike} />}
           </View>
           <View {...VISUAL}>
-            <Text className="text-ui-lg text-ui-text-primary">{text}</Text>
+            <Text className="text-soft-lg text-soft-text-primary">{text}</Text>
           </View>
           {failed ? (
             <TextButton onPress={props.onResend} className="self-start">
               <StatusIcon tone="error" size={16} />
-              <Text className="text-ui-sm text-ui-error-text">没发出去，点这里重发</Text>
+              <Text className="text-soft-sm text-soft-error-text">没发出去，点这里重发</Text>
             </TextButton>
           ) : (
             <View pointerEvents="box-none" className="flex-row items-center gap-4">
               <View {...VISUAL}>
-                <Text className="text-ui-sm text-ui-text-secondary">{props.time}</Text>
+                <Text className="text-soft-sm text-soft-text-secondary">{props.time}</Text>
               </View>
               {props.onReply && (
                 // 和点文字是同一件事，读屏不重复念
                 <TextButton silent onPress={props.onReply}>
-                  <Text className="text-ui-sm font-medium text-ui-text-secondary">回复</Text>
+                  <Text className="text-soft-sm font-medium text-soft-text-secondary">回复</Text>
                 </TextButton>
               )}
             </View>
@@ -194,8 +194,8 @@ function Like({
           {likes > 0 && (
             <Text
               className={cx(
-                "text-ui-sm transition-colors duration-100",
-                liked ? "text-ui-error-text" : "text-ui-text-secondary",
+                "text-soft-sm transition-colors duration-100",
+                liked ? "text-soft-error-text" : "text-soft-text-secondary",
               )}
             >
               {likes}
@@ -260,7 +260,7 @@ function Replies({
   if (replies.length === 0) return null;
   const rest = replies.slice(SHOWN);
   return (
-    <View className="rounded-ui-lg bg-ui-bg-sunken p-3">
+    <View className="rounded-soft-lg bg-soft-bg-sunken p-3">
       <View className="gap-2">
         {replies.slice(0, SHOWN).map((reply) => (
           <ReplyItem key={reply.id} {...reply} />
@@ -275,7 +275,7 @@ function Replies({
       </Collapse>
       <Collapse visible={!expanded && replyCount > SHOWN}>
         <TextButton onPress={onExpand} gap="gap-0.5" className="self-start pt-2">
-          <Text className="text-ui-md font-medium text-ui-brand-text">{`查看全部 ${replyCount} 条回复`}</Text>
+          <Text className="text-soft-md font-medium text-soft-brand-text">{`查看全部 ${replyCount} 条回复`}</Text>
           <ChevronRightIcon size={16} color={chevronColor} />
         </TextButton>
       </Collapse>
@@ -287,10 +287,13 @@ function Replies({
 export function ReplyItem({ name, text }: Omit<CommentReply, "id">) {
   return (
     <View accessible accessibilityLabel={`${name}回复，${text}`} className="flex-row gap-2">
-      <Text numberOfLines={1} className="max-w-[40%] text-ui-md font-medium text-ui-text-secondary">
+      <Text
+        numberOfLines={1}
+        className="max-w-[40%] text-soft-md font-medium text-soft-text-secondary"
+      >
         {name}
       </Text>
-      <Text className="flex-1 text-ui-md text-ui-text-primary">{text}</Text>
+      <Text className="flex-1 text-soft-md text-soft-text-primary">{text}</Text>
     </View>
   );
 }

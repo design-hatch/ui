@@ -55,10 +55,10 @@ type FieldState = {
  */
 export function fieldBackground({ disabled, sunken }: { disabled?: boolean; sunken?: boolean }) {
   return disabled
-    ? "bg-ui-bg-disabled shadow-none"
+    ? "bg-soft-bg-disabled shadow-none"
     : sunken
-      ? "bg-ui-bg-sunken shadow-none"
-      : "bg-ui-bg-surface shadow-ui-sm";
+      ? "bg-soft-bg-sunken shadow-none"
+      : "bg-soft-bg-surface shadow-soft-sm";
 }
 
 /** 没填时标签当作提示文字，留在原位。出错和禁用时，如果有提示文字就让出位置给它 */
@@ -76,7 +76,7 @@ export function isCollapsed({
 export function FieldOutline({
   active,
   error = false,
-  className = "rounded-ui-xl",
+  className = "rounded-soft-xl",
 }: {
   active: boolean;
   error?: boolean;
@@ -96,8 +96,8 @@ export function FieldOutline({
   );
   return (
     <>
-      {layer(active && !error, "border-2 border-ui-border-focus")}
-      {layer(error, "border-[1.5px] border-ui-error-text")}
+      {layer(active && !error, "border-2 border-soft-border-focus")}
+      {layer(error, "border-[1.5px] border-soft-error-text")}
     </>
   );
 }
@@ -134,14 +134,14 @@ export function FieldLabel({
   }));
 
   const color = disabled
-    ? "text-ui-text-disabled"
+    ? "text-soft-text-disabled"
     : error
-      ? "text-ui-error-text"
+      ? "text-soft-error-text"
       : active
-        ? "text-ui-brand-text"
+        ? "text-soft-brand-text"
         : readOnly || sunken
-          ? "text-ui-text-secondary"
-          : "text-ui-text-tertiary";
+          ? "text-soft-text-secondary"
+          : "text-soft-text-tertiary";
   const text = (size: string, numberOfLines?: number) => (
     <Text
       accessible={false}
@@ -154,7 +154,7 @@ export function FieldLabel({
   );
   return (
     <>
-      <Animated.View style={small}>{text("text-ui-xs", collapsed ? 1 : undefined)}</Animated.View>
+      <Animated.View style={small}>{text("text-soft-xs", collapsed ? 1 : undefined)}</Animated.View>
       <Animated.View
         pointerEvents="none"
         style={[
@@ -162,7 +162,7 @@ export function FieldLabel({
           large,
         ]}
       >
-        {text("text-ui-lg", 1)}
+        {text("text-soft-lg", 1)}
       </Animated.View>
     </>
   );
@@ -171,7 +171,12 @@ export function FieldLabel({
 /** 没填时右侧的“必填”“选填” */
 export function FieldRequirement({ sunken, children }: { sunken?: boolean; children: string }) {
   return (
-    <Text className={cx("text-ui-xs", sunken ? "text-ui-text-secondary" : "text-ui-text-tertiary")}>
+    <Text
+      className={cx(
+        "text-soft-xs",
+        sunken ? "text-soft-text-secondary" : "text-soft-text-tertiary",
+      )}
+    >
       {children}
     </Text>
   );
@@ -195,12 +200,12 @@ export function FieldNote({
       )}
       <Text
         className={cx(
-          "flex-1 text-ui-sm",
+          "flex-1 text-soft-sm",
           disabled
-            ? "text-ui-text-disabled"
+            ? "text-soft-text-disabled"
             : error
-              ? "text-ui-error-text"
-              : "text-ui-text-secondary",
+              ? "text-soft-error-text"
+              : "text-soft-text-secondary",
         )}
       >
         {note}
@@ -240,7 +245,7 @@ export function Field({
         {...pressable}
         disabled={disabled || readOnly}
         className={cx(
-          "min-h-[60px] flex-row items-center gap-3 rounded-ui-xl px-4 py-2",
+          "min-h-[60px] flex-row items-center gap-3 rounded-soft-xl px-4 py-2",
           fieldBackground({ disabled, sunken: sunken || readOnly }),
         )}
       >
@@ -366,9 +371,9 @@ export function InputField({
           onBlur?.(event);
         }}
         className={cx(
-          "p-0 text-ui-lg",
+          "p-0 text-soft-lg",
           collapsed && !hideLabel ? "absolute inset-0" : "min-h-6",
-          disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+          disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
         )}
       />
     </Field>

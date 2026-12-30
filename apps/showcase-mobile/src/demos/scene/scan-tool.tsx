@@ -11,8 +11,8 @@ export function ScanToolDemo() {
   return (
     <Section title="扫码工具">
       {/* 代替压暗的相机画面 */}
-      <View className="overflow-hidden rounded-ui-2xl bg-ui-bg-disabled">
-        <View className="flex-row justify-center gap-16 bg-ui-bg-media-overlay p-5">
+      <View className="overflow-hidden rounded-soft-2xl bg-soft-bg-disabled">
+        <View className="flex-row justify-center gap-16 bg-soft-bg-media-overlay p-5">
           <ScanTool
             icon={FlashlightIcon}
             label="手电筒"
@@ -23,8 +23,8 @@ export function ScanToolDemo() {
           <ScanTool icon={ImageIcon} label="相册" onPress={() => {}} />
         </View>
       </View>
-      <View className="overflow-hidden rounded-ui-2xl bg-ui-bg-disabled">
-        <View className="flex-row justify-around bg-ui-bg-media-overlay p-5">
+      <View className="overflow-hidden rounded-soft-2xl bg-soft-bg-disabled">
+        <View className="flex-row justify-around bg-soft-bg-media-overlay p-5">
           <ScanTool
             icon={FlashlightIcon}
             label="手电筒"

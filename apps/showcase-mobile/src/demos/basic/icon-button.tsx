@@ -16,7 +16,7 @@ const VARIANTS: [IconButtonVariant, string][] = [
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View className="flex-row items-center gap-4">
-      <Text className="w-12 text-ui-xs text-ui-text-secondary">{label}</Text>
+      <Text className="w-12 text-soft-xs text-soft-text-secondary">{label}</Text>
       {children}
     </View>
   );
@@ -44,7 +44,7 @@ export function IconButtonDemo() {
       ))}
       <Row label="画面上">
         {/* 盖在照片上才看得出压暗的效果 */}
-        <View className="flex-row items-center gap-4 overflow-hidden rounded-ui-lg p-2">
+        <View className="flex-row items-center gap-4 overflow-hidden rounded-soft-lg p-2">
           <Image
             source={SAMPLE_IMAGE}
             style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}

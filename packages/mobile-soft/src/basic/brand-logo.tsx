@@ -14,7 +14,7 @@ export function BrandLogo() {
       // 下面写着名称，标志只是装饰，读屏跳过
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      className="h-18 w-18 items-center justify-center rounded-ui-2xl bg-ui-brand-solid"
+      className="h-18 w-18 items-center justify-center rounded-soft-2xl bg-soft-brand-solid"
     >
       <Svg width={40} height={40} viewBox="0 0 100 100">
         <Path

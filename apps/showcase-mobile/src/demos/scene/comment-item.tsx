@@ -54,7 +54,7 @@ export function CommentItemDemo() {
   const [failed, setFailed] = useState(true);
   return (
     <Section title="评论项">
-      <View className="-mx-4 bg-ui-bg-surface">
+      <View className="-mx-4 bg-soft-bg-surface">
         <Sample />
         <Divider inset="inset-avatar" />
         <Sample author replies />

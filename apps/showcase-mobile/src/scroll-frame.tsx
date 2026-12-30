@@ -15,7 +15,10 @@ export function ScrollFrame({ height, children }: { height: number; children: Re
   const insets = useSafeAreaInsets();
   return (
     <>
-      <View className="-mx-4 overflow-hidden border-y border-ui-border-default" style={{ height }}>
+      <View
+        className="-mx-4 overflow-hidden border-y border-soft-border-default"
+        style={{ height }}
+      >
         {/* 虚拟列表发现外面也是竖着滚的会报错。这里高度固定，没有那个问题，所以不让它知道 */}
         <ScrollView.Context value={null}>{!full && <InPage>{children}</InPage>}</ScrollView.Context>
       </View>
@@ -23,7 +26,7 @@ export function ScrollFrame({ height, children }: { height: number; children: Re
       <Modal visible={full} animationType="slide" onRequestClose={() => setFull(false)}>
         {/* Modal 是单独的窗口，Android 上里面的手势要有自己的根 */}
         <GestureHandlerRootView style={{ flex: 1 }}>
-          <View className="flex-1 bg-ui-bg-page" style={{ paddingTop: insets.top }}>
+          <View className="flex-1 bg-soft-bg-page" style={{ paddingTop: insets.top }}>
             <Button
               variant="ghost"
               size="sm"

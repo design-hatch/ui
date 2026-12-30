@@ -16,14 +16,14 @@ export type PageStateType =
   "empty" | "offline" | "error" | "timeout" | "forbidden" | "success" | "failed" | "processing";
 
 const LOOKS: Record<PageStateType, { box: string; color: string; icon?: IconComponent }> = {
-  empty: { box: "bg-ui-brand-muted", color: "brand-text", icon: InboxIcon },
-  offline: { box: "bg-ui-bg-sunken", color: "text-secondary", icon: WifiOffIcon },
-  error: { box: "bg-ui-bg-sunken", color: "text-secondary", icon: CloudAlertIcon },
-  timeout: { box: "bg-ui-bg-sunken", color: "text-secondary", icon: ClockAlertIcon },
-  forbidden: { box: "bg-ui-bg-sunken", color: "text-secondary", icon: LockIcon },
-  success: { box: "bg-ui-success-muted", color: "success-text" },
-  failed: { box: "bg-ui-error-muted", color: "error-text" },
-  processing: { box: "bg-ui-brand-muted", color: "brand-text", icon: HourglassIcon },
+  empty: { box: "bg-soft-brand-muted", color: "brand-text", icon: InboxIcon },
+  offline: { box: "bg-soft-bg-sunken", color: "text-secondary", icon: WifiOffIcon },
+  error: { box: "bg-soft-bg-sunken", color: "text-secondary", icon: CloudAlertIcon },
+  timeout: { box: "bg-soft-bg-sunken", color: "text-secondary", icon: ClockAlertIcon },
+  forbidden: { box: "bg-soft-bg-sunken", color: "text-secondary", icon: LockIcon },
+  success: { box: "bg-soft-success-muted", color: "success-text" },
+  failed: { box: "bg-soft-error-muted", color: "error-text" },
+  processing: { box: "bg-soft-brand-muted", color: "brand-text", icon: HourglassIcon },
 };
 
 export type PageStateProps = {
@@ -53,7 +53,7 @@ export function PageState({
   const Icon = icon ?? look.icon;
   return (
     <View className={cx("items-center gap-6 px-4 py-6", className)}>
-      <View className={cx("h-24 w-24 items-center justify-center rounded-ui-full", look.box)}>
+      <View className={cx("h-24 w-24 items-center justify-center rounded-soft-full", look.box)}>
         {type === "success" || type === "failed" ? (
           <StatusIcon tone={type === "success" ? "success" : "error"} size={56} />
         ) : (
@@ -63,12 +63,12 @@ export function PageState({
       <View className="w-full gap-2 px-4" accessibilityLiveRegion="polite">
         <Text
           accessibilityRole="header"
-          className="text-center text-ui-xl font-semibold text-ui-text-primary"
+          className="text-center text-soft-xl font-semibold text-soft-text-primary"
         >
           {title}
         </Text>
         {message && (
-          <Text className="text-center text-ui-md text-ui-text-secondary">{message}</Text>
+          <Text className="text-center text-soft-md text-soft-text-secondary">{message}</Text>
         )}
       </View>
       {(primary || secondary) && (

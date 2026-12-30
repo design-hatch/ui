@@ -81,7 +81,7 @@ export function ProfilePage({
   const stuck = useScrolled(above - 1);
 
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <TopBar
         title={named.scrolled ? person.name : undefined}
         // 标签页停住以后，影子换到它下面
@@ -108,11 +108,11 @@ export function ProfilePage({
             <Avatar name={person.name} size="xl" />
             <Text
               accessibilityRole="header"
-              className="text-ui-3xl font-bold leading-8 text-ui-text-primary"
+              className="text-soft-3xl font-bold leading-8 text-soft-text-primary"
             >
               {person.name}
             </Text>
-            <Text className="text-center text-ui-md text-ui-text-secondary">{person.bio}</Text>
+            <Text className="text-center text-soft-md text-soft-text-secondary">{person.bio}</Text>
           </View>
           <StatGroup>
             <Stat label="关注" value={grouped(person.following)} />
@@ -128,8 +128,8 @@ export function ProfilePage({
             <Button variant="elevated" label="发消息" onPress={onMessage} className="flex-1" />
           </View>
         </View>
-        <View className="bg-ui-bg-page" style={useSides()}>
-          <FadeLayer visible={stuck.scrolled} className="bg-ui-bg-page shadow-ui-sm" />
+        <View className="bg-soft-bg-page" style={useSides()}>
+          <FadeLayer visible={stuck.scrolled} className="bg-soft-bg-page shadow-soft-sm" />
           <Tabs
             items={TABS}
             value={tab}

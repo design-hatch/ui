@@ -52,8 +52,8 @@ export function Stepper({
     <View
       testID={testID}
       className={cx(
-        "min-h-12 flex-row items-center self-start rounded-ui-full px-1",
-        disabled ? "bg-ui-bg-disabled" : "bg-ui-bg-sunken",
+        "min-h-12 flex-row items-center self-start rounded-soft-full px-1",
+        disabled ? "bg-soft-bg-disabled" : "bg-soft-bg-sunken",
         className,
       )}
     >
@@ -69,7 +69,7 @@ export function Stepper({
         <Text
           accessible={false}
           importantForAccessibility="no"
-          className="text-ui-lg font-medium opacity-0"
+          className="text-soft-lg font-medium opacity-0"
         >
           {shown}
         </Text>
@@ -95,8 +95,8 @@ export function Stepper({
           }}
           selectionColor={caretColor}
           className={cx(
-            "absolute -inset-y-3 inset-x-0 p-0 text-center text-ui-lg font-medium",
-            disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+            "absolute -inset-y-3 inset-x-0 p-0 text-center text-soft-lg font-medium",
+            disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
           )}
         />
       </View>
@@ -140,12 +140,12 @@ function StepButton({
       {({ pressed }) => (
         <View
           className={cx(
-            "h-10 w-10 items-center justify-center rounded-ui-full",
+            "h-10 w-10 items-center justify-center rounded-soft-full",
             // 去掉阴影要写 shadow-none，否则里面的图标会重新挂载
-            disabled ? "shadow-none" : "bg-ui-bg-raised shadow-ui-sm",
+            disabled ? "shadow-none" : "bg-soft-bg-raised shadow-soft-sm",
           )}
         >
-          <PressLayer pressed={pressed} className="rounded-ui-full" />
+          <PressLayer pressed={pressed} className="rounded-soft-full" />
           <Icon size={20} color={color} />
         </View>
       )}

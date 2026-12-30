@@ -7,7 +7,7 @@ import { Section } from "../../section";
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View className="flex-row items-center justify-between gap-3">
-      <Text className="shrink text-ui-md text-ui-text-secondary">{label}</Text>
+      <Text className="shrink text-soft-md text-soft-text-secondary">{label}</Text>
       {children}
     </View>
   );

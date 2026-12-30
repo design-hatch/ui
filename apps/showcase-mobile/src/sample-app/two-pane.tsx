@@ -28,9 +28,12 @@ export function TwoPane({ list, detail }: { list: ReactNode; detail: ReactNode }
       </View>
       {two && (
         <>
-          <View className="bg-ui-border-default" style={{ width: LINE }} />
+          <View className="bg-soft-border-default" style={{ width: LINE }} />
           {/* 状态栏横跨两栏，只能用一种颜色的字，所以右边的封面图不铺到它下面 */}
-          <View className="flex-1 overflow-hidden bg-ui-bg-page" style={{ paddingTop: insets.top }}>
+          <View
+            className="flex-1 overflow-hidden bg-soft-bg-page"
+            style={{ paddingTop: insets.top }}
+          >
             <Pane width={half} insets={{ ...insets, top: 0, left: 0 }}>
               {detail}
             </Pane>

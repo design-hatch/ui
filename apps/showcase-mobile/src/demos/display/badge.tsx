@@ -8,7 +8,7 @@ import { Section } from "../../section";
 function Cell({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View className="w-16 gap-2">
-      <Text className="text-ui-xs text-ui-text-secondary">{label}</Text>
+      <Text className="text-soft-xs text-soft-text-secondary">{label}</Text>
       {/* 圆点比数字矮，放在一样高的格子里上下居中 */}
       <View className="h-[18px] justify-center">{children}</View>
     </View>

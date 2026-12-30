@@ -51,15 +51,15 @@ export function TextField({
                   >
                     <Text
                       className={cx(
-                        "text-ui-lg",
-                        disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+                        "text-soft-lg",
+                        disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
                       )}
                     >
                       {areaCode.value}
                     </Text>
                     <ExpandIcon size={16} color={iconColor} />
                   </View>
-                  <View className="h-5 w-px bg-ui-border-default" />
+                  <View className="h-5 w-px bg-soft-border-default" />
                 </View>
               )}
             </Pressable>
@@ -91,12 +91,12 @@ export function TextField({
               {({ pressed }) => (
                 <Text
                   className={cx(
-                    "text-ui-md transition-opacity duration-100",
+                    "text-soft-md transition-opacity duration-100",
                     disabled
-                      ? "font-medium text-ui-text-disabled"
+                      ? "font-medium text-soft-text-disabled"
                       : action.disabled
-                        ? "text-ui-text-secondary"
-                        : "font-medium text-ui-brand-text",
+                        ? "text-soft-text-secondary"
+                        : "font-medium text-soft-brand-text",
                     pressed ? "opacity-60" : "opacity-100",
                   )}
                 >

@@ -18,7 +18,7 @@ export function DescriptionList({ plain = false, className, children }: Descript
     <View
       className={cx(
         "py-2",
-        !plain && "rounded-ui-2xl bg-ui-bg-surface px-4 shadow-ui-sm",
+        !plain && "rounded-soft-2xl bg-soft-bg-surface px-4 shadow-soft-sm",
         className,
       )}
     >
@@ -48,7 +48,7 @@ export type DescriptionItemProps = {
   testID?: string;
 };
 
-/** 左右排时内容最高到这里：text-ui-lg 一行高 24，两行 48，多出半行就是第三行了 */
+/** 左右排时内容最高到这里：text-soft-lg 一行高 24，两行 48，多出半行就是第三行了 */
 const MAX_HEIGHT = 60;
 
 /** 描述项 DescriptionItem：放进 DescriptionList */
@@ -79,8 +79,8 @@ export function DescriptionItem({
     <View className={cx("py-2", inline ? "flex-row gap-4" : "gap-1", total && "items-center")}>
       <Text
         className={cx(
-          "text-ui-lg",
-          total ? "font-semibold text-ui-text-primary" : "text-ui-text-secondary",
+          "text-soft-lg",
+          total ? "font-semibold text-soft-text-primary" : "text-soft-text-secondary",
           inline && "max-w-[50%]",
         )}
       >
@@ -97,8 +97,8 @@ export function DescriptionItem({
           ref={content}
           className={cx(
             "flex-1",
-            total ? "text-ui-xl font-bold" : "text-ui-lg",
-            tone === "warning" ? "text-ui-warning-text" : "text-ui-text-primary",
+            total ? "text-soft-xl font-bold" : "text-soft-lg",
+            tone === "warning" ? "text-soft-warning-text" : "text-soft-text-primary",
             inline && "text-right",
           )}
         >

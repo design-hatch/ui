@@ -43,8 +43,8 @@ export function PermissionItem(props: PermissionItemProps) {
     <>
       <Icon size={22} color={iconColor} />
       <View className="flex-1">
-        <Text className="text-ui-lg text-ui-text-primary">{title}</Text>
-        <Text className="text-ui-sm text-ui-text-secondary">{description}</Text>
+        <Text className="text-soft-lg text-soft-text-primary">{title}</Text>
+        <Text className="text-soft-sm text-soft-text-secondary">{description}</Text>
       </View>
     </>
   );
@@ -64,7 +64,7 @@ export function PermissionItem(props: PermissionItemProps) {
             <PressLayer pressed={pressed} />
             {info}
             <View className="flex-row items-center gap-1">
-              <Text className="text-ui-sm text-ui-text-secondary">去设置</Text>
+              <Text className="text-soft-sm text-soft-text-secondary">去设置</Text>
               <ChevronRightIcon size={16} color={chevronColor} />
             </View>
           </View>
@@ -78,7 +78,7 @@ export function PermissionItem(props: PermissionItemProps) {
         {info}
         <View className="flex-row items-center gap-1">
           <StatusIcon tone="success" size={16} />
-          <Text className="text-ui-sm text-ui-success-text">已允许</Text>
+          <Text className="text-soft-sm text-soft-success-text">已允许</Text>
         </View>
       </View>
     );

@@ -14,7 +14,7 @@ const useNativeVariable = useUnstableNativeVariable as unknown as (
 
 /** 取当前明暗下的色值，给 SVG、占位文字这类不能写类名的地方用，例如 useColor("brand-text") */
 export function useColor(token: string): string {
-  return useNativeVariable(`--color-ui-${token}`) ?? "transparent";
+  return useNativeVariable(`--color-soft-${token}`) ?? "transparent";
 }
 
 /** 图标组件，lucide-react-native 的图标可以直接传 */

@@ -74,7 +74,7 @@ export function MessagesPage({
     setAsking(true);
   };
   return (
-    <View className="flex-1 bg-ui-bg-surface">
+    <View className="flex-1 bg-soft-bg-surface">
       <TopBar
         surface
         variant="root"
@@ -121,7 +121,9 @@ export function MessagesPage({
                 avatar={item.avatar}
                 title={item.name}
                 description={item.text}
-                trailing={<Text className="text-ui-xs text-ui-text-secondary">{item.time}</Text>}
+                trailing={
+                  <Text className="text-soft-xs text-soft-text-secondary">{item.time}</Text>
+                }
                 onPress={() => onOpen(item)}
               />
             </SwipeAction>

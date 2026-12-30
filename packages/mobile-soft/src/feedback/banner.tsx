@@ -7,10 +7,10 @@ import { StatusIcon, type StatusTone } from "./status-icon";
 import { Text } from "../common/text";
 
 const LOOKS: Record<StatusTone, { box: string; action: string }> = {
-  info: { box: "bg-ui-info-muted", action: "text-ui-info-text" },
-  success: { box: "bg-ui-success-muted", action: "text-ui-success-text" },
-  warning: { box: "bg-ui-warning-muted", action: "text-ui-warning-text" },
-  error: { box: "bg-ui-error-muted", action: "text-ui-error-text" },
+  info: { box: "bg-soft-info-muted", action: "text-soft-info-text" },
+  success: { box: "bg-soft-success-muted", action: "text-soft-success-text" },
+  warning: { box: "bg-soft-warning-muted", action: "text-soft-warning-text" },
+  error: { box: "bg-soft-error-muted", action: "text-soft-error-text" },
 };
 
 export type BannerProps = {
@@ -48,16 +48,16 @@ export function Banner({
 
   return (
     <Collapse visible={visible}>
-      <View className={cx("flex-row gap-2 rounded-ui-2xl p-4", look.box, className)}>
+      <View className={cx("flex-row gap-2 rounded-soft-2xl p-4", look.box, className)}>
         <View className="h-[21px] justify-center">
           <StatusIcon tone={tone} size={20} />
         </View>
         <View className="flex-1 gap-1">
-          <Text className={cx("text-ui-md text-ui-text-primary", detailed && "font-semibold")}>
+          <Text className={cx("text-soft-md text-soft-text-primary", detailed && "font-semibold")}>
             {title}
           </Text>
           {message !== undefined && (
-            <Text className="text-ui-md text-ui-text-secondary">{message}</Text>
+            <Text className="text-soft-md text-soft-text-secondary">{message}</Text>
           )}
           {action && (
             <Pressable
@@ -70,7 +70,7 @@ export function Banner({
               {({ pressed }) => (
                 <Text
                   className={cx(
-                    "text-ui-md font-semibold transition-opacity duration-100",
+                    "text-soft-md font-semibold transition-opacity duration-100",
                     look.action,
                     pressed ? "opacity-60" : "opacity-100",
                   )}

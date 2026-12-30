@@ -7,7 +7,7 @@ export function PressLayer({ pressed, className }: { pressed: boolean; className
     <View
       pointerEvents="none"
       className={cx(
-        "absolute inset-0 bg-ui-bg-pressed transition-opacity duration-100",
+        "absolute inset-0 bg-soft-bg-pressed transition-opacity duration-100",
         pressed ? "opacity-100" : "opacity-0",
         className,
       )}

@@ -124,10 +124,10 @@ export function ActivitiesPage({
     />
   ));
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       {/* 展开下拉时，顶部栏和筛选条换成面板的底色，连成一块 */}
       <View className="z-10">
-        <FadeLayer visible={dropped} className="bg-ui-bg-raised" />
+        <FadeLayer visible={dropped} className="bg-soft-bg-raised" />
         <TopBar
           title="附近活动"
           scrolled={scrolled && !dropped}
@@ -191,7 +191,9 @@ export function ActivitiesPage({
             paddingBottom: insets.bottom + 16,
           }}
         >
-          <Text className="text-ui-md text-ui-text-secondary">{countResults(filter)} 个结果</Text>
+          <Text className="text-soft-md text-soft-text-secondary">
+            {countResults(filter)} 个结果
+          </Text>
           {activities.map((activity) => (
             <PhotoCard key={activity.title} {...activity} onPress={() => onOpen(activity)} />
           ))}
@@ -268,7 +270,9 @@ export function ActivitiesPage({
             formatValue={(distance) => `${distance} 公里以内`}
           />
           <View className="min-h-11 flex-row items-center justify-between gap-3">
-            <Text className="shrink text-ui-lg font-semibold text-ui-text-primary">只看免费</Text>
+            <Text className="shrink text-soft-lg font-semibold text-soft-text-primary">
+              只看免费
+            </Text>
             <Switch
               label="只看免费"
               value={draft.free}

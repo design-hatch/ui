@@ -14,7 +14,7 @@ export function PageIndicatorDemo() {
     <Section title="分页指示器">
       {COUNTS.map((count) => (
         <View key={count} className="flex-row items-center gap-3">
-          <Text className="w-10 text-ui-xs text-ui-text-secondary">{`${count} 页`}</Text>
+          <Text className="w-10 text-soft-xs text-soft-text-secondary">{`${count} 页`}</Text>
           <PageIndicator index={index % count} count={count} />
         </View>
       ))}

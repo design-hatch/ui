@@ -26,7 +26,7 @@ export function SpinnerDemo() {
       {/* 反色只用在品牌色底上 */}
       <SizeRow label="反色" sizes={SIZES}>
         {SIZES.map((size) => (
-          <View key={size} className="rounded-ui-md bg-ui-brand-solid p-2">
+          <View key={size} className="rounded-soft-md bg-soft-brand-solid p-2">
             <Spinner size={size} color={inverse} onSolid />
           </View>
         ))}

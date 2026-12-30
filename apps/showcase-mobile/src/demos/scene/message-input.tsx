@@ -21,7 +21,7 @@ const nothing = () => {};
 function State({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View className="gap-2">
-      <Text className="text-ui-xs text-ui-text-secondary">{label}</Text>
+      <Text className="text-soft-xs text-soft-text-secondary">{label}</Text>
       <InPage>
         <View className="-mx-4">{children}</View>
       </InPage>
@@ -117,7 +117,7 @@ function Chat({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <TopBar
         variant="chat"
         title="小林"

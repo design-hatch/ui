@@ -24,7 +24,7 @@ export function ImageDemo() {
     <Section title="图片">
       {RATIOS.map(([ratio, width]) => (
         <View key={ratio} className="gap-2">
-          <Text className="text-ui-xs text-ui-text-secondary">
+          <Text className="text-soft-xs text-soft-text-secondary">
             {`${ratio}：已加载、加载中、加载失败`}
           </Text>
           <Image ratio={ratio} source={SAMPLE_IMAGE} className={width} />

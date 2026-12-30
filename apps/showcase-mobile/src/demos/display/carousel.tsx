@@ -37,14 +37,14 @@ export function CarouselDemo() {
     <Section title="轮播">
       {/* 轮播左右自己留了 16，这里抵消展示页的边距 */}
       <View className="-mx-4 gap-4">
-        <Text className="mx-4 text-ui-xs text-ui-text-secondary">
+        <Text className="mx-4 text-soft-xs text-soft-text-secondary">
           {`整张，能点开${opened && `。点了：${opened}`}`}
         </Text>
         <Carousel
           items={ITEMS.map((item) => ({ ...item, onPress: () => setOpened(item.label) }))}
           testID="carousel-full"
         />
-        <Text className="mx-4 text-ui-xs text-ui-text-secondary">
+        <Text className="mx-4 text-soft-xs text-soft-text-secondary">
           露出下一张；超过 5 张用数字，有一张还没拿到地址、一张加载不了
         </Text>
         <Carousel
@@ -57,7 +57,7 @@ export function CarouselDemo() {
           testID="carousel-peek"
         />
         <View className="mx-4 flex-row items-center gap-3">
-          <Text className="flex-1 text-ui-xs text-ui-text-secondary">
+          <Text className="flex-1 text-soft-xs text-soft-text-secondary">
             自动播放，5 秒一张；自己翻过以后就停下
           </Text>
           <Button

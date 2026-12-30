@@ -31,7 +31,7 @@ export function ImageFill({ source, accessibilityLabel, onStateChange }: ImageFi
   const errorColor = useColor("text-secondary");
 
   return (
-    <View className="flex-1 bg-ui-bg-disabled">
+    <View className="flex-1 bg-soft-bg-disabled">
       {source !== null && (
         <Image
           key={key}
@@ -57,7 +57,7 @@ export function ImageFill({ source, accessibilityLabel, onStateChange }: ImageFi
             <View className="flex-1 items-center justify-center gap-1">
               <PressLayer pressed={pressed} />
               <ImageOffIcon size={24} color={errorColor} />
-              <Text className="text-ui-xs text-ui-text-secondary">点按重试</Text>
+              <Text className="text-soft-xs text-soft-text-secondary">点按重试</Text>
             </View>
           )}
         </Pressable>

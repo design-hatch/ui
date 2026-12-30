@@ -19,7 +19,7 @@ const more = { icon: EllipsisIcon, label: "更多", onPress: nothing };
 function State({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View className="gap-2">
-      <Text className="text-ui-xs text-ui-text-secondary">{label}</Text>
+      <Text className="text-soft-xs text-soft-text-secondary">{label}</Text>
       <InPage>
         <View className="-mx-4">{children}</View>
       </InPage>
@@ -31,8 +31,8 @@ function Lines({ count }: { count: number }) {
   return (
     <View className="gap-3 px-4">
       {Array.from({ length: count }, (_, index) => (
-        <View key={index} className="rounded-ui-2xl bg-ui-bg-surface p-4 shadow-ui-sm">
-          <Text className="text-ui-md text-ui-text-primary">第 {index + 1} 条内容</Text>
+        <View key={index} className="rounded-soft-2xl bg-soft-bg-surface p-4 shadow-soft-sm">
+          <Text className="text-soft-md text-soft-text-primary">第 {index + 1} 条内容</Text>
         </View>
       ))}
     </View>
@@ -54,7 +54,7 @@ function Page({ name, onClose }: { name: PageName; onClose: () => void }) {
     cover: cover ? { variant: "cover", actions: [more] } : { title: "图滚走以后", actions: [more] },
   };
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <TopBar
         {...bars[name]}
         {...(name !== "tabs" && { onBack: onClose })}
@@ -88,7 +88,7 @@ function Page({ name, onClose }: { name: PageName; onClose: () => void }) {
         }}
       >
         {name === "large" && <LargeTitle>大标题</LargeTitle>}
-        {name === "cover" && <View className="h-64 bg-ui-border-default" />}
+        {name === "cover" && <View className="h-64 bg-soft-border-default" />}
         <Lines count={20} />
         <Button variant="secondary" label="关闭" onPress={onClose} className="mx-4" />
       </ScrollView>
@@ -168,7 +168,7 @@ export function TopBarDemo() {
           />
         </State>
         <State label="封面图上">
-          <View className="bg-ui-border-default">
+          <View className="bg-soft-border-default">
             <TopBar
               variant="cover"
               onBack={nothing}
@@ -180,7 +180,7 @@ export function TopBarDemo() {
           </View>
         </State>
         <State label="画面上">
-          <View className="bg-ui-bg-disabled">
+          <View className="bg-soft-bg-disabled">
             <TopBar variant="media" title="标题" onBack={nothing} actions={[more]} />
           </View>
         </State>

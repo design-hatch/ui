@@ -20,7 +20,7 @@ export default function AppearanceScreen() {
   const { scrolled, onScroll } = useScrolled();
   const sides = useSides(16);
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <TopBar title="外观" onBack={router.back} scrolled={scrolled} />
       <ScrollView
         onScroll={onScroll}

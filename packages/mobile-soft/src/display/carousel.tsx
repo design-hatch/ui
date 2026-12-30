@@ -141,7 +141,11 @@ export function Carousel({
         contentContainerStyle={{ paddingHorizontal: MARGIN, gap }}
       >
         {items.map((each, page) => (
-          <View key={page} style={{ width: slide }} className="h-45 overflow-hidden rounded-ui-3xl">
+          <View
+            key={page}
+            style={{ width: slide }}
+            className="h-45 overflow-hidden rounded-soft-3xl"
+          >
             <Slide {...each} />
           </View>
         ))}

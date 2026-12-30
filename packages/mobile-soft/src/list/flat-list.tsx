@@ -82,7 +82,7 @@ export type FlatListProps<Item> = Omit<SectionListProps<Item, FlatListSection<It
   OwnProps<Item>;
 
 /**
- * 通栏列表 FlatList：左右铺满屏幕，条目很多或者会继续加载时用，整屏底色换成 bg-ui-bg-surface。宽屏上条目最宽 560，居中。
+ * 通栏列表 FlatList：左右铺满屏幕，条目很多或者会继续加载时用，整屏底色换成 bg-soft-bg-surface。宽屏上条目最宽 560，居中。
  * 条目固定的几条用 ListGroup。自己会滚动，要放在有固定高度的地方，不要放进 ScrollView
  */
 export function FlatList<Item>({
@@ -112,7 +112,7 @@ export function FlatList<Item>({
 
   return (
     // 点在展开的左滑操作以外，把它收回
-    <View onTouchStart={closeOpenRow} className={cx("flex-1 bg-ui-bg-surface", className)}>
+    <View onTouchStart={closeOpenRow} className={cx("flex-1 bg-soft-bg-surface", className)}>
       <SectionList<Item, FlatListSection<Item>>
         // props 前面的是默认值，使用方可以换掉；后面的由组件决定
         getItemLayout={getItemLayout}
@@ -144,11 +144,11 @@ export function FlatList<Item>({
 
 function SectionTitle({ title }: { title: string }) {
   return (
-    <View style={{ height: TITLE_HEIGHT }} className="justify-end bg-ui-bg-surface px-4 pb-1">
+    <View style={{ height: TITLE_HEIGHT }} className="justify-end bg-soft-bg-surface px-4 pb-1">
       <Text
         accessibilityRole="header"
         numberOfLines={1}
-        className="text-ui-sm font-medium text-ui-text-secondary"
+        className="text-soft-sm font-medium text-soft-text-secondary"
       >
         {title}
       </Text>

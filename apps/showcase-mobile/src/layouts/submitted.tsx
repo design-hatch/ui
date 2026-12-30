@@ -22,7 +22,7 @@ export function SignedUpPage({
 }) {
   const [day = ""] = formatDay(date, today).split(" ");
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       {/* 空的顶部栏占住位置，内容和其他整页状态停在一样的高度 */}
       <TopBar />
       <StateArea>
@@ -49,7 +49,7 @@ export function SignUpFailedPage({
   onEdit: () => void;
 }) {
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <TopBar title="报名" onBack={onBack} />
       <StateArea>
         <PageState

@@ -55,21 +55,21 @@ export function Switch({
       {({ pressed }) => (
         <View
           className={cx(
-            "flex-1 justify-center rounded-ui-full px-1 transition-colors duration-100",
+            "flex-1 justify-center rounded-soft-full px-1 transition-colors duration-100",
             disabled
               ? value
-                ? "bg-ui-brand-muted"
-                : "bg-ui-bg-disabled"
+                ? "bg-soft-brand-muted"
+                : "bg-soft-bg-disabled"
               : value
                 ? pressed
-                  ? "bg-ui-brand-solid-pressed"
-                  : "bg-ui-brand-solid"
-                : "bg-ui-control-off",
+                  ? "bg-soft-brand-solid-pressed"
+                  : "bg-soft-brand-solid"
+                : "bg-soft-control-off",
           )}
         >
-          <PressLayer pressed={pressed && !value} className="rounded-ui-full" />
+          <PressLayer pressed={pressed && !value} className="rounded-soft-full" />
           <Animated.View style={[{ width: 24 }, slide]}>
-            <View className="h-6 w-6 items-center justify-center rounded-ui-full bg-ui-control-knob shadow-ui-sm">
+            <View className="h-6 w-6 items-center justify-center rounded-soft-full bg-soft-control-knob shadow-soft-sm">
               {loading && !disabled && <Spinner size={16} color={spinnerColor} />}
             </View>
           </Animated.View>

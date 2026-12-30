@@ -78,7 +78,7 @@ export function OnboardingPage({
   };
 
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       {/* 最后一页没有“跳过”，顶部栏还占着位置，内容不会往上跳 */}
       <TopBar variant="select" action={last ? undefined : { label: "跳过", onPress: onDone }} />
       <ScrollView
@@ -107,11 +107,11 @@ export function OnboardingPage({
             <View className="gap-2">
               <Text
                 accessibilityRole="header"
-                className="text-center text-ui-3xl font-bold leading-8 text-ui-text-primary"
+                className="text-center text-soft-3xl font-bold leading-8 text-soft-text-primary"
               >
                 {title}
               </Text>
-              <Text className="text-center text-ui-lg text-ui-text-secondary">{text}</Text>
+              <Text className="text-center text-soft-lg text-soft-text-secondary">{text}</Text>
             </View>
           </View>
         ))}
@@ -140,7 +140,7 @@ export function OnboardingPage({
         secondary={{ label: "不同意", onPress: () => setPrivacy("declined") }}
       >
         <View className="pb-4 pt-2">
-          <Text className="px-4 text-ui-lg text-ui-text-secondary">
+          <Text className="px-4 text-soft-lg text-soft-text-secondary">
             登录会用到手机号或邮箱，看附近的活动会用到位置，都等用到时再向你申请。具体怎么用，写在这两份文件里。
           </Text>
           <ListItem icon={FileTextIcon} title="用户协议" onPress={() => read("terms")} />

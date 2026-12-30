@@ -27,11 +27,11 @@ export function FilterDropdownDemo() {
   return (
     <Section title="下拉筛选">
       <InPage>
-        <View className="-mx-4 h-[480px] overflow-hidden border-y border-ui-border-default">
+        <View className="-mx-4 h-[480px] overflow-hidden border-y border-soft-border-default">
           <View
             className={cx(
               "z-10 flex-row gap-2 px-4 py-3 transition-colors duration-200",
-              open ? "bg-ui-bg-raised" : "bg-ui-bg-page",
+              open ? "bg-soft-bg-raised" : "bg-soft-bg-page",
             )}
           >
             <Chip

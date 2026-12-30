@@ -92,7 +92,7 @@ export function Dialog({
           testID={testID}
         >
           <PopIn progress={progress} style={{ width: "100%", maxWidth: 311, maxHeight: "100%" }}>
-            <View className="shrink rounded-ui-3xl bg-ui-bg-raised shadow-ui-lg">
+            <View className="shrink rounded-soft-3xl bg-soft-bg-raised shadow-soft-lg">
               <ScrollView
                 bounces={false}
                 keyboardShouldPersistTaps="handled"
@@ -108,12 +108,14 @@ export function Dialog({
                 <View className={children ? "gap-4" : "gap-2"}>
                   <Text
                     accessibilityRole="header"
-                    className="text-center text-ui-xl font-semibold text-ui-text-primary"
+                    className="text-center text-soft-xl font-semibold text-soft-text-primary"
                   >
                     {title}
                   </Text>
                   {message && (
-                    <Text className="text-center text-ui-md text-ui-text-secondary">{message}</Text>
+                    <Text className="text-center text-soft-md text-soft-text-secondary">
+                      {message}
+                    </Text>
                   )}
                   {children}
                   {error !== undefined && <DialogError text={error} />}
@@ -135,5 +137,5 @@ function DialogError({ text }: { text: string }) {
   useEffect(() => {
     AccessibilityInfo.announceForAccessibilityWithOptions(text, { queue: true });
   }, [text]);
-  return <Text className="text-center text-ui-md text-ui-error-text">{text}</Text>;
+  return <Text className="text-center text-soft-md text-soft-error-text">{text}</Text>;
 }

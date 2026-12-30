@@ -140,6 +140,7 @@ function makeLibrary(t: TestContext, files: Record<string, string>): Library {
   return {
     name: "mobile-test",
     platform: "mobile",
+    style: "test",
     dir,
     catalog: { groups: { basic: config.groups.basic } },
     manifest: {

@@ -30,7 +30,7 @@ function Stage({ children }: { children: ReactNode }) {
       importantForAccessibility="no-hide-descendants"
       pointerEvents="none"
       onLayout={({ nativeEvent: { layout } }) => setArea(layout)}
-      className="flex-1 items-center justify-center overflow-hidden rounded-ui-3xl bg-ui-brand-muted"
+      className="flex-1 items-center justify-center overflow-hidden rounded-soft-3xl bg-soft-brand-muted"
     >
       {/* 不许它跟着压扁，不然缩小会算两遍 */}
       <View className="shrink-0" style={{ ...STAGE, transform: [{ scale }] }}>
@@ -49,7 +49,7 @@ function Card({
 }: ListItemProps & Record<"left" | "top" | "width", number>) {
   return (
     <View
-      className="absolute rounded-ui-2xl bg-ui-bg-surface shadow-ui-sm"
+      className="absolute rounded-soft-2xl bg-soft-bg-surface shadow-soft-sm"
       style={{ left, top, width }}
     >
       <ListItem {...item} />
@@ -60,7 +60,7 @@ function Card({
 export function GatherArt() {
   return (
     <Stage>
-      <View className="absolute left-[41px] top-[69px] h-[262px] w-[262px] rounded-ui-full bg-ui-bg-surface opacity-50" />
+      <View className="absolute left-[41px] top-[69px] h-[262px] w-[262px] rounded-soft-full bg-soft-bg-surface opacity-50" />
       <Card
         left={20}
         top={72}
@@ -93,7 +93,7 @@ export function RemindArt() {
   const bell = useColor("brand-text");
   return (
     <Stage>
-      <View className="absolute left-[91px] top-9 h-40 w-40 items-center justify-center rounded-ui-full bg-ui-bg-surface">
+      <View className="absolute left-[91px] top-9 h-40 w-40 items-center justify-center rounded-soft-full bg-soft-bg-surface">
         <BellRingIcon size={72} color={bell} />
       </View>
       <Card
@@ -157,11 +157,11 @@ function OnTint({ solid = false, children }: { solid?: boolean; children: ReactN
       value={
         solid
           ? {
-              "--color-ui-brand-muted": brand,
-              "--color-ui-brand-text": onBrand,
-              "--color-ui-text-primary": onBrand,
+              "--color-soft-brand-muted": brand,
+              "--color-soft-brand-text": onBrand,
+              "--color-soft-text-primary": onBrand,
             }
-          : { "--color-ui-brand-muted": surface }
+          : { "--color-soft-brand-muted": surface }
       }
     >
       {children}

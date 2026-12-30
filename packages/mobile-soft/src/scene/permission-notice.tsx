@@ -62,14 +62,14 @@ function Notice({
           accessibilityLabel={`${title}，${description}`}
           accessibilityLiveRegion="polite"
           testID={testID}
-          className="flex-row gap-3 rounded-ui-2xl bg-ui-bg-raised p-4 shadow-ui-lg"
+          className="flex-row gap-3 rounded-soft-2xl bg-soft-bg-raised p-4 shadow-soft-lg"
         >
-          <View className="h-10 w-10 items-center justify-center rounded-ui-lg bg-ui-brand-muted">
+          <View className="h-10 w-10 items-center justify-center rounded-soft-lg bg-soft-brand-muted">
             <Icon size={20} color={iconColor} />
           </View>
           <View className="flex-1 gap-0.5">
-            <Text className="text-ui-lg font-semibold text-ui-text-primary">{title}</Text>
-            <Text className="text-ui-sm text-ui-text-secondary">{description}</Text>
+            <Text className="text-soft-lg font-semibold text-soft-text-primary">{title}</Text>
+            <Text className="text-soft-sm text-soft-text-secondary">{description}</Text>
           </View>
         </View>
       </PopIn>

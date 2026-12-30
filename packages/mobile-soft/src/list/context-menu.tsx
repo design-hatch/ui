@@ -204,8 +204,8 @@ function Menu({
           fade,
         ]}
       >
-        <View className={cx(framed && "rounded-ui-2xl bg-ui-bg-surface shadow-ui-sm")}>
-          <View className={cx(framed && "overflow-hidden rounded-ui-2xl")}>{item}</View>
+        <View className={cx(framed && "rounded-soft-2xl bg-soft-bg-surface shadow-soft-sm")}>
+          <View className={cx(framed && "overflow-hidden rounded-soft-2xl")}>{item}</View>
         </View>
       </Animated.View>
       <PopIn
@@ -219,8 +219,8 @@ function Menu({
         }}
       >
         {/* 影子和裁切不能放在同一层，否则 iOS 上影子会被裁掉 */}
-        <View className="shrink rounded-ui-2xl bg-ui-bg-raised shadow-ui-lg">
-          <View className="shrink overflow-hidden rounded-ui-2xl">
+        <View className="shrink rounded-soft-2xl bg-soft-bg-raised shadow-soft-lg">
+          <View className="shrink overflow-hidden rounded-soft-2xl">
             <ScrollView
               bounces={false}
               scrollEnabled={content > size + 1}
@@ -230,7 +230,7 @@ function Menu({
             >
               {groups.map((items, index) => (
                 <Fragment key={index}>
-                  {index > 0 && <View className="mx-4 my-1 h-px bg-ui-border-default" />}
+                  {index > 0 && <View className="mx-4 my-1 h-px bg-soft-border-default" />}
                   {items.map((each) => (
                     <ContextMenuItem
                       key={each.label}
@@ -275,12 +275,12 @@ export function ContextMenuItem({
           {Icon && <Icon size={20} color={iconColor} />}
           <Text
             className={cx(
-              "flex-1 text-ui-lg",
+              "flex-1 text-soft-lg",
               disabled
-                ? "text-ui-text-disabled"
+                ? "text-soft-text-disabled"
                 : danger
-                  ? "text-ui-error-text"
-                  : "text-ui-text-primary",
+                  ? "text-soft-error-text"
+                  : "text-soft-text-primary",
             )}
           >
             {label}

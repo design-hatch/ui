@@ -32,7 +32,10 @@ export function EntryGrid({ items, columns = 4, className, testID }: EntryGridPr
   return (
     <View
       testID={testID}
-      className={cx("gap-4 rounded-ui-2xl bg-ui-bg-surface px-2 py-4 shadow-ui-sm", className)}
+      className={cx(
+        "gap-4 rounded-soft-2xl bg-soft-bg-surface px-2 py-4 shadow-soft-sm",
+        className,
+      )}
     >
       {rows.map((row) => (
         <View key={row[0]?.label} className="flex-row">
@@ -62,18 +65,18 @@ function EntryItem({ label, icon: Icon, onPress, unread, disabled = false }: Ent
         <View className="items-center gap-1.5">
           <View
             className={cx(
-              "h-12 w-12 items-center justify-center rounded-ui-full",
-              disabled ? "bg-ui-bg-disabled" : "bg-ui-brand-muted",
+              "h-12 w-12 items-center justify-center rounded-soft-full",
+              disabled ? "bg-soft-bg-disabled" : "bg-soft-brand-muted",
             )}
           >
-            <PressLayer pressed={pressed} className="rounded-ui-full" />
+            <PressLayer pressed={pressed} className="rounded-soft-full" />
             <Icon size={24} color={iconColor} />
           </View>
           <Text
             numberOfLines={1}
             className={cx(
-              "text-ui-sm",
-              disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+              "text-soft-sm",
+              disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
             )}
           >
             {label}

@@ -76,13 +76,13 @@ function SignIn({ onPress }: { onPress: () => void }) {
     <Pressable accessibilityRole="button" onPress={onPress}>
       {({ pressed }) => (
         <View className="flex-row items-center gap-4">
-          <PressLayer pressed={pressed} className="-inset-x-2 -inset-y-1 rounded-ui-2xl" />
+          <PressLayer pressed={pressed} className="-inset-x-2 -inset-y-1 rounded-soft-2xl" />
           <Avatar size="lg" />
           <View className="flex-1">
-            <Text numberOfLines={1} className="text-ui-2xl font-bold text-ui-text-primary">
+            <Text numberOfLines={1} className="text-soft-2xl font-bold text-soft-text-primary">
               登录 / 注册
             </Text>
-            <Text numberOfLines={1} className="text-ui-md text-ui-text-secondary">
+            <Text numberOfLines={1} className="text-soft-md text-soft-text-secondary">
               登录后能看到报名和收藏
             </Text>
           </View>

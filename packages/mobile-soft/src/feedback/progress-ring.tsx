@@ -9,9 +9,9 @@ import { Text } from "../common/text";
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const SIZES = {
-  64: { text: "text-ui-sm", status: 28 },
-  44: { text: "text-ui-xs", status: 20 },
-  36: { text: "text-ui-2xs", status: 16 },
+  64: { text: "text-soft-sm", status: 28 },
+  44: { text: "text-soft-xs", status: 20 },
+  36: { text: "text-soft-2xs", status: 16 },
 } as const;
 
 const COLORS: Record<ProgressState, string> = {
@@ -83,7 +83,7 @@ export function ProgressRing({
       ) : Icon ? (
         <Icon size={size / 2} color={iconColor} />
       ) : (
-        <Text className={cx("font-semibold text-ui-text-primary", SIZES[size].text)}>
+        <Text className={cx("font-semibold text-soft-text-primary", SIZES[size].text)}>
           {percent}%
         </Text>
       )}

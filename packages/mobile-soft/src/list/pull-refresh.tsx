@@ -61,7 +61,7 @@ export type PullRefreshProps = Omit<ScrollViewProps, "refreshControl" | "bounces
   /** 一打开就刷新一次：先显示上次的内容，同时去拿新的 */
   defaultRefreshing?: boolean;
   ref?: Ref<ScrollRef>;
-  /** 外框的排布和底色，例如 bg-ui-bg-surface */
+  /** 外框的排布和底色，例如 bg-soft-bg-surface */
   className?: string;
 };
 

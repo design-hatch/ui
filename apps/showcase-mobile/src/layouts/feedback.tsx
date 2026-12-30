@@ -63,7 +63,7 @@ export function FeedbackPage({
         <>
           <FormField name="kind">
             <View className="gap-1.5">
-              <Text className="text-ui-md font-medium text-ui-text-primary">问题类型</Text>
+              <Text className="text-soft-md font-medium text-soft-text-primary">问题类型</Text>
               <View className="flex-row flex-wrap gap-2">
                 {kinds.map((kind) => (
                   <Chip

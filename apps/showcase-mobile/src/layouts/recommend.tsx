@@ -39,7 +39,7 @@ export function RecommendPage({
   // 只在第一页时停到最下面，后面接上新的一页，滚动位置不跳
   const [firstPage] = useState(items);
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <TopBar
         title="为你推荐"
         scrolled={scrolled}

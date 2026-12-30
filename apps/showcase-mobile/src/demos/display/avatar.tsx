@@ -17,7 +17,7 @@ export function AvatarDemo() {
   return (
     <Section title="头像">
       {/* 在线圆点和头像组的描边用的是卡片的底色，所以放在白卡片上看 */}
-      <View className="gap-3 rounded-ui-2xl bg-ui-bg-surface p-4 shadow-ui-sm">
+      <View className="gap-3 rounded-soft-2xl bg-soft-bg-surface p-4 shadow-soft-sm">
         <SizeHeader sizes={SIDES} />
         <SizeRow label="文字" sizes={SIDES}>
           {SIZES.map(([size]) => (
@@ -42,7 +42,7 @@ export function AvatarDemo() {
         <View className="flex-row items-center gap-3">
           <Avatar name="王五" image={BROKEN_IMAGE} />
           <Avatar name="小林" />
-          <Text className="flex-1 text-ui-sm text-ui-text-secondary">
+          <Text className="flex-1 text-soft-sm text-soft-text-secondary">
             图片加载不了时，显示名字里的一个字；“小林”显示“林”
           </Text>
         </View>
@@ -52,7 +52,7 @@ export function AvatarDemo() {
             <Avatar name="李四" />
             <Avatar name="王五" />
           </AvatarGroup>
-          <Text className="flex-1 text-ui-sm text-ui-text-secondary">头像组，一共 8 人</Text>
+          <Text className="flex-1 text-soft-sm text-soft-text-secondary">头像组，一共 8 人</Text>
         </View>
       </View>
     </Section>

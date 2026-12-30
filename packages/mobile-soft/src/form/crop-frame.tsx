@@ -68,7 +68,7 @@ export function CropFrame({ className, testID, ...props }: CropFrameProps) {
     <View
       testID={testID}
       onLayout={(event) => setArea(event.nativeEvent.layout)}
-      className={cx("overflow-hidden bg-ui-bg-media", className)}
+      className={cx("overflow-hidden bg-soft-bg-media", className)}
     >
       {area && (
         <Cropper
@@ -315,14 +315,14 @@ function Cropper({
           <Grid circle={circle} />
         </Animated.View>
         <View
-          className={cx("flex-1 border-2 border-ui-text-on-media", circle && "rounded-ui-full")}
+          className={cx("flex-1 border-2 border-soft-text-on-media", circle && "rounded-soft-full")}
         />
       </View>
       <View
         pointerEvents="none"
         style={[styles.fixed, { left: MARGIN, right: MARGIN, top: frame.top + height + 24 }]}
       >
-        <Text className="text-center text-ui-md text-ui-text-on-media">{hint}</Text>
+        <Text className="text-center text-soft-md text-soft-text-on-media">{hint}</Text>
       </View>
     </>
   );
@@ -331,11 +331,11 @@ function Cropper({
 /** 横竖各两条，把框分成三等份 */
 function Grid({ circle }: { circle: boolean }) {
   return (
-    <View className={cx("flex-1 overflow-hidden", circle && "rounded-ui-full")}>
-      <View className="absolute inset-y-0 left-1/3 w-px bg-ui-text-on-media opacity-60" />
-      <View className="absolute inset-y-0 left-2/3 w-px bg-ui-text-on-media opacity-60" />
-      <View className="absolute inset-x-0 top-1/3 h-px bg-ui-text-on-media opacity-60" />
-      <View className="absolute inset-x-0 top-2/3 h-px bg-ui-text-on-media opacity-60" />
+    <View className={cx("flex-1 overflow-hidden", circle && "rounded-soft-full")}>
+      <View className="absolute inset-y-0 left-1/3 w-px bg-soft-text-on-media opacity-60" />
+      <View className="absolute inset-y-0 left-2/3 w-px bg-soft-text-on-media opacity-60" />
+      <View className="absolute inset-x-0 top-1/3 h-px bg-soft-text-on-media opacity-60" />
+      <View className="absolute inset-x-0 top-2/3 h-px bg-soft-text-on-media opacity-60" />
     </View>
   );
 }

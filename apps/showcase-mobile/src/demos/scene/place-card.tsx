@@ -24,7 +24,7 @@ export function PlaceCardDemo() {
   }, [locating]);
   return (
     <Section title="地点卡片">
-      <Text className="text-ui-xs text-ui-text-secondary">查看地点</Text>
+      <Text className="text-soft-xs text-soft-text-secondary">查看地点</Text>
       <PlaceCard
         title="滨江图书馆"
         description="滨江路 18 号"
@@ -34,7 +34,9 @@ export function PlaceCardDemo() {
         testID="place-card"
       />
       <View className="flex-row items-center gap-3">
-        <Text className="flex-1 text-ui-xs text-ui-text-secondary">选位置，换一处时先取地址</Text>
+        <Text className="flex-1 text-soft-xs text-soft-text-secondary">
+          选位置，换一处时先取地址
+        </Text>
         <Button
           variant="elevated"
           size="sm"
@@ -48,7 +50,7 @@ export function PlaceCardDemo() {
         locating={locating}
         primary={{ label: "使用这个位置", onPress: nothing }}
       />
-      <Text className="text-ui-xs text-ui-text-secondary">正在获取地址；名称和地址很长</Text>
+      <Text className="text-soft-xs text-soft-text-secondary">正在获取地址；名称和地址很长</Text>
       <PlaceCard locating primary={{ label: "使用这个位置" }} />
       <PlaceCard
         title="滨江区江湾街道社区文化活动中心一层多功能厅东侧入口"

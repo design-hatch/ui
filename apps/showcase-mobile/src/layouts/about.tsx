@@ -40,11 +40,11 @@ export function AboutPage({
         <View className="items-center">
           <Text
             accessibilityRole="header"
-            className="text-center text-ui-2xl font-bold text-ui-text-primary"
+            className="text-center text-soft-2xl font-bold text-soft-text-primary"
           >
             {appName}
           </Text>
-          <Text className="text-ui-md text-ui-text-secondary">{`版本 ${version}`}</Text>
+          <Text className="text-soft-md text-soft-text-secondary">{`版本 ${version}`}</Text>
         </View>
       </View>
       <ListGroup divider="inset-icon">
@@ -60,7 +60,7 @@ export function AboutPage({
       </ListGroup>
       <View className="mt-auto items-center gap-1 py-2">
         {notices.map((notice) => (
-          <Text key={notice} className="text-center text-ui-xs text-ui-text-secondary">
+          <Text key={notice} className="text-center text-soft-xs text-soft-text-secondary">
             {notice}
           </Text>
         ))}

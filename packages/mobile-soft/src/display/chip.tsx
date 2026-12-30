@@ -60,29 +60,29 @@ export function Chip({
         {({ pressed }) => (
           <View
             className={cx(
-              "min-h-9 flex-row items-center gap-1 rounded-ui-full px-3 transition-colors duration-100",
+              "min-h-9 flex-row items-center gap-1 rounded-soft-full px-3 transition-colors duration-100",
               // 没有影子时也要写 shadow-none：去掉影子类会重新挂载，颜色就没有过渡了
               disabled
-                ? "bg-ui-bg-disabled shadow-none"
+                ? "bg-soft-bg-disabled shadow-none"
                 : highlighted
-                  ? "bg-ui-brand-muted shadow-none"
+                  ? "bg-soft-brand-muted shadow-none"
                   : sunken
-                    ? "bg-ui-bg-sunken shadow-none"
-                    : "bg-ui-bg-surface shadow-ui-sm",
+                    ? "bg-soft-bg-sunken shadow-none"
+                    : "bg-soft-bg-surface shadow-soft-sm",
             )}
           >
-            <PressLayer pressed={pressed} className="rounded-ui-full" />
+            <PressLayer pressed={pressed} className="rounded-soft-full" />
             {LeadingIcon && <LeadingIcon size={16} color={iconColor} />}
             <Text
               numberOfLines={1}
               className={cx(
-                "shrink text-ui-md",
+                "shrink text-soft-md",
                 highlighted && "font-medium",
                 disabled
-                  ? "text-ui-text-disabled"
+                  ? "text-soft-text-disabled"
                   : highlighted
-                    ? "text-ui-brand-text"
-                    : "text-ui-text-primary",
+                    ? "text-soft-brand-text"
+                    : "text-soft-text-primary",
               )}
             >
               {label}

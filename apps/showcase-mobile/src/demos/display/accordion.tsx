@@ -26,7 +26,7 @@ export function AccordionDemo() {
           禁用时不能展开。
         </AccordionItem>
       </Accordion>
-      <Text className="text-ui-xs text-ui-text-secondary">由外面控制：同时只展开一项</Text>
+      <Text className="text-soft-xs text-soft-text-secondary">由外面控制：同时只展开一项</Text>
       <Accordion>
         {QUESTIONS.map((title) => (
           <AccordionItem

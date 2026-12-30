@@ -157,14 +157,14 @@ function Bubble({
         bubble,
       ]}
     >
-      <FloatingPanel rounded="rounded-ui-xl" className="bg-ui-brand-solid px-4 py-3">
+      <FloatingPanel rounded="rounded-soft-xl" className="bg-soft-brand-solid px-4 py-3">
         <View
           accessible
           // 读屏点不到旁边的空白，在文字上点两下就关闭
           accessibilityActions={[{ name: "activate", label: "关闭" }]}
           onAccessibilityAction={onClose}
         >
-          <Text className="text-ui-sm font-medium text-ui-brand-on-solid">{text}</Text>
+          <Text className="text-soft-sm font-medium text-soft-brand-on-solid">{text}</Text>
         </View>
         <View style={[{ position: "absolute" }, arrow]}>
           <Svg

@@ -47,7 +47,7 @@ export function ReportSheet({
       padded={false}
     >
       <View className="gap-3 px-4 pb-4 pt-2">
-        <Text className="text-ui-md text-ui-text-secondary">{`${value.name}：${value.text}`}</Text>
+        <Text className="text-soft-md text-soft-text-secondary">{`${value.name}：${value.text}`}</Text>
         <View accessibilityRole="radiogroup">
           {REASONS.map((reason) => (
             <Radio

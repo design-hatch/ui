@@ -31,70 +31,70 @@ type Look = {
 
 const LOOKS: Record<ButtonVariant | "disabled" | "disabled-ghost" | "done" | "failed", Look> = {
   primary: {
-    box: "bg-ui-brand-solid",
-    pressed: "bg-ui-brand-solid-pressed",
-    text: "text-ui-brand-on-solid",
+    box: "bg-soft-brand-solid",
+    pressed: "bg-soft-brand-solid-pressed",
+    text: "text-soft-brand-on-solid",
     icon: "brand-on-solid",
     spinner: "brand-on-solid",
     onSolid: true,
   },
   secondary: {
-    box: "bg-ui-brand-muted",
-    text: "text-ui-brand-text",
+    box: "bg-soft-brand-muted",
+    text: "text-soft-brand-text",
     icon: "brand-text",
     spinner: "border-selected",
   },
   elevated: {
-    box: "bg-ui-bg-raised shadow-ui-sm",
-    text: "text-ui-text-primary",
+    box: "bg-soft-bg-raised shadow-soft-sm",
+    text: "text-soft-text-primary",
     icon: "text-primary",
     spinner: "text-secondary",
   },
-  ghost: { box: "", text: "text-ui-brand-text", icon: "brand-text", spinner: "border-selected" },
+  ghost: { box: "", text: "text-soft-brand-text", icon: "brand-text", spinner: "border-selected" },
   danger: {
-    box: "bg-ui-error-muted",
-    text: "text-ui-error-text",
+    box: "bg-soft-error-muted",
+    text: "text-soft-error-text",
     icon: "error-text",
     spinner: "error-text",
   },
   "danger-solid": {
-    box: "bg-ui-error-solid",
-    pressed: "bg-ui-error-solid-pressed",
-    text: "text-ui-error-on-solid",
+    box: "bg-soft-error-solid",
+    pressed: "bg-soft-error-solid-pressed",
+    text: "text-soft-error-on-solid",
     icon: "error-on-solid",
     spinner: "error-on-solid",
     onSolid: true,
   },
   disabled: {
-    box: "bg-ui-bg-disabled",
-    text: "text-ui-text-disabled",
+    box: "bg-soft-bg-disabled",
+    text: "text-soft-text-disabled",
     icon: "text-disabled",
     spinner: "text-disabled",
   },
   "disabled-ghost": {
     box: "",
-    text: "text-ui-text-disabled",
+    text: "text-soft-text-disabled",
     icon: "text-disabled",
     spinner: "text-disabled",
   },
   done: {
-    box: "bg-ui-success-muted",
-    text: "text-ui-success-text",
+    box: "bg-soft-success-muted",
+    text: "text-soft-success-text",
     icon: "success-text",
     spinner: "success-text",
   },
   failed: {
-    box: "bg-ui-error-muted",
-    text: "text-ui-error-text",
+    box: "bg-soft-error-muted",
+    text: "text-soft-error-text",
     icon: "error-text",
     spinner: "error-text",
   },
 };
 
 const SIZES = {
-  lg: { box: "min-h-12", content: "px-5", text: "text-ui-lg", icon: 20 },
-  xl: { box: "min-h-14", content: "px-6", text: "text-ui-lg", icon: 20 },
-  sm: { box: "min-h-8", content: "px-3", text: "text-ui-sm", icon: 16 },
+  lg: { box: "min-h-12", content: "px-5", text: "text-soft-lg", icon: 20 },
+  xl: { box: "min-h-14", content: "px-6", text: "text-soft-lg", icon: 20 },
+  sm: { box: "min-h-8", content: "px-3", text: "text-soft-sm", icon: 16 },
 } as const;
 
 export type ButtonProps = {
@@ -183,16 +183,16 @@ export function Button({
           <View
             pointerEvents="none"
             className={cx(
-              "absolute inset-0 rounded-ui-full transition-[background-color,opacity]",
+              "absolute inset-0 rounded-soft-full transition-[background-color,opacity]",
               // 按下和变回原样用 100，换成加载、完成、没成功用 200
               status === "idle" ? "duration-100" : "duration-200",
               // 没有底色的也要写一个颜色，只是看不见
-              look.box ? "opacity-100" : "bg-ui-brand-muted opacity-0",
+              look.box ? "opacity-100" : "bg-soft-brand-muted opacity-0",
               pressed && look.pressed ? look.pressed : look.box,
               key !== "elevated" && "shadow-none",
             )}
           />
-          {!look.pressed && <PressLayer pressed={pressed} className="rounded-ui-full" />}
+          {!look.pressed && <PressLayer pressed={pressed} className="rounded-soft-full" />}
           <Swap status={status}>{content}</Swap>
         </View>
       )}

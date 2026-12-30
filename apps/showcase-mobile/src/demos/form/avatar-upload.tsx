@@ -31,7 +31,7 @@ export function AvatarUploadDemo() {
         <AvatarUpload image={SAMPLE_IMAGE} state="uploading" onPress={nothing} onRetry={nothing} />
         <AvatarUpload image={SAMPLE_IMAGE} state="error" onPress={nothing} onRetry={nothing} />
       </View>
-      <Text className="text-ui-xs text-ui-text-secondary">点一点：第一次会失败，再点重试</Text>
+      <Text className="text-soft-xs text-soft-text-secondary">点一点：第一次会失败，再点重试</Text>
       <AvatarUpload
         image={image}
         state={state}

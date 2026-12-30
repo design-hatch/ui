@@ -92,10 +92,10 @@ export function BottomBar(props: BottomBarProps) {
         // 影子朝上，主题里没有朝上的，只取它的颜色和模糊
         className={
           variant === "info"
-            ? "rounded-t-ui-3xl bg-ui-bg-surface shadow-[0_-4px_16px_var(--ui-shadow-sm-color)]"
+            ? "rounded-t-soft-3xl bg-soft-bg-surface shadow-[0_-4px_16px_var(--soft-shadow-sm-color)]"
             : cx(
-                "shadow-[0_0_10px_var(--ui-shadow-sm-color)]",
-                surface ? "bg-ui-bg-surface" : "bg-ui-bg-page",
+                "shadow-[0_0_10px_var(--soft-shadow-sm-color)]",
+                surface ? "bg-soft-bg-surface" : "bg-soft-bg-page",
               )
         }
       />
@@ -147,11 +147,11 @@ function Content(props: BottomBarProps) {
       return (
         <View className="flex-row items-center gap-4 px-4 py-3.5">
           <View className="shrink grow">
-            <Text numberOfLines={1} className="text-ui-xl font-semibold text-ui-text-primary">
+            <Text numberOfLines={1} className="text-soft-xl font-semibold text-soft-text-primary">
               {props.title}
             </Text>
             {props.description !== undefined && (
-              <Text numberOfLines={1} className="text-ui-xs text-ui-text-secondary">
+              <Text numberOfLines={1} className="text-soft-xs text-soft-text-secondary">
                 {props.description}
               </Text>
             )}
@@ -193,16 +193,18 @@ function Select({ items, confirm }: { items: readonly BottomBarItemProps[]; conf
         )}
         {card.mounted && content && (
           <Layer leaving={!confirm} progress={card.progress}>
-            <View className="gap-3 rounded-ui-3xl bg-ui-bg-raised p-4 shadow-ui-lg">
+            <View className="gap-3 rounded-soft-3xl bg-soft-bg-raised p-4 shadow-soft-lg">
               <View>
                 <Text
                   accessibilityRole="header"
-                  className="text-ui-lg font-semibold text-ui-text-primary"
+                  className="text-soft-lg font-semibold text-soft-text-primary"
                 >
                   {content.title}
                 </Text>
                 {content.description !== undefined && (
-                  <Text className="text-ui-sm text-ui-text-secondary">{content.description}</Text>
+                  <Text className="text-soft-sm text-soft-text-secondary">
+                    {content.description}
+                  </Text>
                 )}
               </View>
               <View className="flex-row gap-3">
@@ -264,17 +266,17 @@ function BottomBarItem({
     >
       {({ pressed }) => (
         <View className="min-h-13 items-center justify-center gap-0.5">
-          <PressLayer pressed={pressed} className="rounded-ui-full" />
+          <PressLayer pressed={pressed} className="rounded-soft-full" />
           <Icon size={24} color={iconColor} />
           <Text
             numberOfLines={1}
             className={cx(
-              "text-ui-2xs font-medium",
+              "text-soft-2xs font-medium",
               disabled
-                ? "text-ui-text-disabled"
+                ? "text-soft-text-disabled"
                 : danger
-                  ? "text-ui-error-text"
-                  : "text-ui-text-primary",
+                  ? "text-soft-error-text"
+                  : "text-soft-text-primary",
             )}
           >
             {label}

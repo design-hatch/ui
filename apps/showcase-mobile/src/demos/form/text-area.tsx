@@ -33,7 +33,7 @@ export function TextAreaDemo() {
         helper="写得越具体，解决得越快。不限字数时不显示计数"
       />
       {/* 弹层里的白底 */}
-      <View className="-mx-4 bg-ui-bg-raised px-4 py-4">
+      <View className="-mx-4 bg-soft-bg-raised px-4 py-4">
         <TextArea
           sunken
           label="想说的话"

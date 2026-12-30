@@ -222,7 +222,7 @@ export function CommentsPage({
   const covering = content - pad + 8 - bottom > viewport + 1;
 
   return (
-    <View className="flex-1 bg-ui-bg-surface">
+    <View className="flex-1 bg-soft-bg-surface">
       <TopBar surface title={`评论 ${total}`} scrolled={scrolled} onBack={onBack} />
       <View
         // 回复时只留下被回复的那条，读屏也跳过其余的
@@ -394,7 +394,7 @@ function ReplyingTo({
         accessibilityRole="button"
         accessibilityLabel="收起键盘"
         onPress={() => Keyboard.dismiss()}
-        className="flex-1 bg-ui-bg-overlay"
+        className="flex-1 bg-soft-bg-overlay"
       />
       {content && (
         <Animated.View
@@ -405,7 +405,7 @@ function ReplyingTo({
             place,
           ]}
         >
-          <View className="rounded-ui-2xl bg-ui-bg-surface shadow-ui-sm">
+          <View className="rounded-soft-2xl bg-soft-bg-surface shadow-soft-sm">
             <CommentItem {...named(content, me)} replies={undefined} onReply={() => {}} />
           </View>
         </Animated.View>

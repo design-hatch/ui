@@ -15,9 +15,9 @@ const TRENDS = {
 } as const;
 
 const TONES: Record<StatTone, { text: string; icon: string }> = {
-  success: { text: "text-ui-success-text", icon: "success-text" },
-  error: { text: "text-ui-error-text", icon: "error-text" },
-  neutral: { text: "text-ui-text-secondary", icon: "text-secondary" },
+  success: { text: "text-soft-success-text", icon: "success-text" },
+  error: { text: "text-soft-error-text", icon: "error-text" },
+  neutral: { text: "text-soft-text-secondary", icon: "text-secondary" },
 };
 
 export type StatProps = {
@@ -48,12 +48,12 @@ export function Stat({ label, value, unit, trend = "none", change, tone, classNa
       className={cx("items-center", className)}
     >
       <View className="flex-row items-end gap-1">
-        <Text className="shrink text-center text-ui-2xl font-bold leading-6 text-ui-text-primary">
+        <Text className="shrink text-center text-soft-2xl font-bold leading-6 text-soft-text-primary">
           {value}
         </Text>
-        {unit && <Text className="text-ui-sm text-ui-text-secondary">{unit}</Text>}
+        {unit && <Text className="text-soft-sm text-soft-text-secondary">{unit}</Text>}
       </View>
-      <Text className="text-center text-ui-xs text-ui-text-secondary">{label}</Text>
+      <Text className="text-center text-soft-xs text-soft-text-secondary">{label}</Text>
       {trend !== "none" && change && (
         <Change trend={trend} tone={tone ?? TRENDS[trend].tone} text={change} />
       )}
@@ -75,7 +75,7 @@ function Change({
   return (
     <View className="flex-row items-center gap-1">
       <Icon size={16} color={color} />
-      <Text className={cx("shrink text-ui-xs", TONES[tone].text)}>{text}</Text>
+      <Text className={cx("shrink text-soft-xs", TONES[tone].text)}>{text}</Text>
     </View>
   );
 }
@@ -84,7 +84,10 @@ function Change({
 export function StatGroup({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <View
-      className={cx("flex-row rounded-ui-2xl bg-ui-bg-surface px-2 py-3.5 shadow-ui-sm", className)}
+      className={cx(
+        "flex-row rounded-soft-2xl bg-soft-bg-surface px-2 py-3.5 shadow-soft-sm",
+        className,
+      )}
     >
       {Children.toArray(children).map((item, index) => (
         <View key={isValidElement(item) ? item.key : index} className="flex-1">

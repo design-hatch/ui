@@ -134,7 +134,7 @@ export function SearchPage({
   } as const;
 
   return (
-    <View className={view === "results" ? "flex-1 bg-ui-bg-surface" : "flex-1 bg-ui-bg-page"}>
+    <View className={view === "results" ? "flex-1 bg-soft-bg-surface" : "flex-1 bg-soft-bg-page"}>
       <TopBar
         variant="search"
         surface={view === "results"}
@@ -319,15 +319,15 @@ function ResultsSkeleton() {
     <View style={useSides(16)}>
       <SkeletonGroup>
         <View className="h-10 justify-end pb-1">
-          <SkeletonBlock className="h-3.5 w-16 rounded-ui-sm" />
+          <SkeletonBlock className="h-3.5 w-16 rounded-soft-sm" />
         </View>
         {ROWS.map(([title, description, meta]) => (
           <View key={title} className="h-26 flex-row items-center gap-3">
-            <SkeletonBlock className="h-18 w-18 rounded-ui-lg" />
+            <SkeletonBlock className="h-18 w-18 rounded-soft-lg" />
             <View className="flex-1 gap-2.5">
-              <SkeletonBlock className={`h-4 rounded-ui-sm ${title}`} />
-              <SkeletonBlock className={`h-3 rounded-ui-sm ${description}`} />
-              <SkeletonBlock className={`h-2.5 rounded-ui-sm ${meta}`} />
+              <SkeletonBlock className={`h-4 rounded-soft-sm ${title}`} />
+              <SkeletonBlock className={`h-3 rounded-soft-sm ${description}`} />
+              <SkeletonBlock className={`h-2.5 rounded-soft-sm ${meta}`} />
             </View>
           </View>
         ))}

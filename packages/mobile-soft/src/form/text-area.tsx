@@ -61,7 +61,7 @@ export function TextArea({
         disabled={disabled}
         onPress={() => ref.current?.focus()}
         className={cx(
-          "min-h-32 gap-0.5 rounded-ui-xl px-4 py-3",
+          "min-h-32 gap-0.5 rounded-soft-xl px-4 py-3",
           fieldBackground({ disabled, sunken }),
         )}
       >
@@ -104,22 +104,22 @@ export function TextArea({
           style={{ maxHeight: maxLines * LINE }}
           className={cx(
             // iOS 的多行输入框把字压在行的底部，整体上移 2 才和设计稿一样高
-            "min-h-16 grow p-0 text-ui-lg ios:-top-0.5",
-            disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+            "min-h-16 grow p-0 text-soft-lg ios:-top-0.5",
+            disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
           )}
         />
         {maxLength !== undefined && (
           <Text
             accessibilityLabel={`已写 ${value.length} 个字，最多 ${maxLength} 个`}
             className={cx(
-              "text-right text-ui-xs",
+              "text-right text-soft-xs",
               disabled
-                ? "text-ui-text-disabled"
+                ? "text-soft-text-disabled"
                 : error
-                  ? "text-ui-error-text"
+                  ? "text-soft-error-text"
                   : sunken
-                    ? "text-ui-text-secondary"
-                    : "text-ui-text-tertiary",
+                    ? "text-soft-text-secondary"
+                    : "text-soft-text-tertiary",
             )}
           >
             {value.length}/{maxLength}

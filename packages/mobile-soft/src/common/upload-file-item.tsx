@@ -85,9 +85,9 @@ export function UploadFileItem({
   return (
     <View
       testID={testID}
-      className="min-h-18 flex-row items-center gap-3 rounded-ui-2xl bg-ui-bg-surface pl-4 pr-3 shadow-ui-sm"
+      className="min-h-18 flex-row items-center gap-3 rounded-soft-2xl bg-soft-bg-surface pl-4 pr-3 shadow-soft-sm"
     >
-      <View className="h-10 w-10 items-center justify-center rounded-ui-lg bg-ui-brand-muted">
+      <View className="h-10 w-10 items-center justify-center rounded-soft-lg bg-soft-brand-muted">
         <Icon size={20} color={iconColor} />
       </View>
       <View
@@ -97,21 +97,28 @@ export function UploadFileItem({
         accessibilityLiveRegion={failed ? "polite" : "none"}
         className="flex-1 py-2.5"
       >
-        <Text numberOfLines={1} ellipsizeMode="middle" className="text-ui-lg text-ui-text-primary">
+        <Text
+          numberOfLines={1}
+          ellipsizeMode="middle"
+          className="text-soft-lg text-soft-text-primary"
+        >
           {name}
         </Text>
         {note && (
           <Text
-            className={cx("text-ui-sm", failed ? "text-ui-error-text" : "text-ui-text-secondary")}
+            className={cx(
+              "text-soft-sm",
+              failed ? "text-soft-error-text" : "text-soft-text-secondary",
+            )}
           >
             {note}
           </Text>
         )}
         {state === "uploading" && (
           <View className="pt-1">
-            <View className="h-1 overflow-hidden rounded-ui-full bg-ui-border-default">
+            <View className="h-1 overflow-hidden rounded-soft-full bg-soft-border-default">
               <Animated.View style={[{ height: "100%" }, slide]}>
-                <View className="flex-1 rounded-ui-full bg-ui-border-selected" />
+                <View className="flex-1 rounded-soft-full bg-soft-border-selected" />
               </Animated.View>
             </View>
           </View>
@@ -173,7 +180,7 @@ function ItemAction({
     >
       {({ pressed }) => (
         <View className="h-8 w-8 items-center justify-center">
-          <PressLayer pressed={pressed} className="rounded-ui-full" />
+          <PressLayer pressed={pressed} className="rounded-soft-full" />
           <Icon size={20} color={iconColor} />
         </View>
       )}

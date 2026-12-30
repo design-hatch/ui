@@ -39,36 +39,36 @@ export function QuickDate({
       {({ pressed }) => (
         <View
           className={cx(
-            "min-h-14 items-center justify-center rounded-ui-xl transition-colors duration-100",
+            "min-h-14 items-center justify-center rounded-soft-xl transition-colors duration-100",
             // 没有影子时也要写 shadow-none：去掉影子类会重新挂载，颜色就没有过渡了
             disabled
-              ? "bg-ui-bg-disabled shadow-none"
+              ? "bg-soft-bg-disabled shadow-none"
               : selected
-                ? "bg-ui-brand-muted shadow-none"
-                : "bg-ui-bg-surface shadow-ui-sm",
+                ? "bg-soft-brand-muted shadow-none"
+                : "bg-soft-bg-surface shadow-soft-sm",
           )}
         >
-          <PressLayer pressed={pressed} className="rounded-ui-xl" />
+          <PressLayer pressed={pressed} className="rounded-soft-xl" />
           <Text
             className={cx(
-              "text-ui-md font-semibold",
+              "text-soft-md font-semibold",
               disabled
-                ? "text-ui-text-disabled"
+                ? "text-soft-text-disabled"
                 : selected
-                  ? "text-ui-brand-text"
-                  : "text-ui-text-primary",
+                  ? "text-soft-brand-text"
+                  : "text-soft-text-primary",
             )}
           >
             {label}
           </Text>
           <Text
             className={cx(
-              "text-ui-xs",
+              "text-soft-xs",
               disabled
-                ? "text-ui-text-disabled"
+                ? "text-soft-text-disabled"
                 : selected
-                  ? "text-ui-brand-text"
-                  : "text-ui-text-tertiary",
+                  ? "text-soft-brand-text"
+                  : "text-soft-text-tertiary",
             )}
           >
             {date}

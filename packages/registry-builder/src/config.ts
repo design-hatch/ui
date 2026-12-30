@@ -38,7 +38,7 @@ export type RegistryConfig = Catalog & {
   dependencies?: Readonly<Record<string, string>>;
   theme: {
     /** 用 @ui/tokens 生成的哪一份主题 */
-    platform: "native" | "web";
+    platform: "web";
     /** 装到使用方项目的哪个位置 */
     target: string;
     /** 装好以后怎么引入 */

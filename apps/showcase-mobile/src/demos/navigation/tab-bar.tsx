@@ -28,7 +28,7 @@ function Page({ onClose }: { onClose: () => void }) {
   const sides = useSides(16);
   const label = (page: string) => PAGES.find((item) => item.value === page)?.label ?? "";
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <TopBar variant="root" title={label(value)} />
       <TabPages values={PAGES.map((item) => item.value)} value={value} className="flex-1">
         {(page) => (
@@ -45,8 +45,8 @@ function Page({ onClose }: { onClose: () => void }) {
             }}
           >
             {Array.from({ length: 20 }, (_, index) => (
-              <View key={index} className="rounded-ui-2xl bg-ui-bg-surface p-4 shadow-ui-sm">
-                <Text className="text-ui-md text-ui-text-primary">
+              <View key={index} className="rounded-soft-2xl bg-soft-bg-surface p-4 shadow-soft-sm">
+                <Text className="text-soft-md text-soft-text-primary">
                   {label(page)} · 第 {index + 1} 条内容
                 </Text>
               </View>

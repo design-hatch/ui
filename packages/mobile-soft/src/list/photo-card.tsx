@@ -40,25 +40,25 @@ export function PhotoCard({
   testID,
 }: PhotoCardProps) {
   const rowActions = useRowActions();
-  const secondary = disabled ? "text-ui-text-disabled" : "text-ui-text-secondary";
+  const secondary = disabled ? "text-soft-text-disabled" : "text-soft-text-secondary";
 
   const card = (pressed: boolean) => (
-    <View className="min-h-32 flex-row gap-3 rounded-ui-2xl bg-ui-bg-surface p-4 shadow-ui-sm">
-      <PressLayer pressed={pressed} className="rounded-ui-2xl" />
+    <View className="min-h-32 flex-row gap-3 rounded-soft-2xl bg-soft-bg-surface p-4 shadow-soft-sm">
+      <PressLayer pressed={pressed} className="rounded-soft-2xl" />
       <Photo source={image} size={96} disabled={disabled} />
       <View className="flex-1 justify-between gap-2">
         <View>
           <Text
             numberOfLines={1}
             className={cx(
-              "text-ui-lg font-semibold",
-              disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+              "text-soft-lg font-semibold",
+              disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
             )}
           >
             {title}
           </Text>
           {description !== undefined && (
-            <Text numberOfLines={2} className={cx("text-ui-sm", secondary)}>
+            <Text numberOfLines={2} className={cx("text-soft-sm", secondary)}>
               {description}
             </Text>
           )}
@@ -77,9 +77,9 @@ export function PhotoCard({
               <Text
                 numberOfLines={1}
                 className={cx(
-                  "shrink text-ui-xs transition-colors duration-100",
+                  "shrink text-soft-xs transition-colors duration-100",
                   // 按下时底色变深，文字也深一级才看得清
-                  disabled || pressed ? secondary : "text-ui-text-tertiary",
+                  disabled || pressed ? secondary : "text-soft-text-tertiary",
                 )}
               >
                 {meta}
@@ -92,7 +92,7 @@ export function PhotoCard({
       <View
         pointerEvents="none"
         className={cx(
-          "absolute inset-0 rounded-ui-2xl border-2 border-ui-border-selected transition-opacity duration-100",
+          "absolute inset-0 rounded-soft-2xl border-2 border-soft-border-selected transition-opacity duration-100",
           selected ? "opacity-100" : "opacity-0",
         )}
       />

@@ -42,7 +42,7 @@ export function PhotoItem({
 }: PhotoItemProps) {
   const checkColor = useColor("brand-text");
   const rowActions = useRowActions();
-  const secondary = disabled ? "text-ui-text-disabled" : "text-ui-text-secondary";
+  const secondary = disabled ? "text-soft-text-disabled" : "text-soft-text-secondary";
 
   const row = (pressed: boolean) => (
     <View className="min-h-26 flex-row items-center gap-3 p-4">
@@ -53,8 +53,8 @@ export function PhotoItem({
           <Text
             numberOfLines={1}
             className={cx(
-              "flex-1 text-ui-lg font-semibold",
-              disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+              "flex-1 text-soft-lg font-semibold",
+              disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
             )}
           >
             {title}
@@ -68,7 +68,7 @@ export function PhotoItem({
           )}
         </View>
         {description !== undefined && (
-          <Text numberOfLines={1} className={cx("text-ui-sm", secondary)}>
+          <Text numberOfLines={1} className={cx("text-soft-sm", secondary)}>
             {description}
           </Text>
         )}
@@ -76,9 +76,9 @@ export function PhotoItem({
           <Text
             numberOfLines={1}
             className={cx(
-              "text-ui-xs transition-colors duration-100",
+              "text-soft-xs transition-colors duration-100",
               // 按下时底色变深，文字也深一级才看得清
-              disabled || pressed ? secondary : "text-ui-text-tertiary",
+              disabled || pressed ? secondary : "text-soft-text-tertiary",
             )}
           >
             {meta}

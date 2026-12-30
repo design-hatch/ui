@@ -54,7 +54,7 @@ function Page({ onClose }: { onClose: () => void }) {
   const [step, setStep] = useState(0);
   const [torch, setTorch] = useState(false);
   return (
-    <View className="flex-1 bg-ui-bg-media">
+    <View className="flex-1 bg-soft-bg-media">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="换一种状态"
@@ -91,7 +91,7 @@ export function ScanFrameDemo() {
     <>
       <Section title="扫码框">
         <SegmentedControl items={STATES} value={state} onValueChange={setState} />
-        <View className="h-90 overflow-hidden rounded-ui-2xl">
+        <View className="h-90 overflow-hidden rounded-soft-2xl">
           <Camera />
           {/* 整页打开时这里看不见，停住 */}
           <ScanFrame state={state} paused={paused || open} testID="scan-frame" />
