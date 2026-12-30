@@ -3,8 +3,10 @@ import { FlatList } from "@ui/mobile-soft/flat-list";
 import { ListItem } from "@ui/mobile-soft/list";
 import type { LoadMoreStatus } from "@ui/mobile-soft/load-more";
 import { PageState } from "@ui/mobile-soft/page-state";
+import { Initial } from "../../list-leading";
 import { ScrollFrame } from "../../scroll-frame";
 import { Section } from "../../section";
+import { UnreadRow } from "../../unread-row";
 
 const PAGE = 15;
 const wait = (time: number) => new Promise((resolve) => setTimeout(resolve, time));
@@ -65,17 +67,26 @@ function Filled() {
             { title: "更早", data: items.slice(3) },
           ]}
           keyExtractor={String}
-          divider="inset-avatar"
-          renderItem={({ item }) => (
-            <ListItem
-              avatar="名"
-              title={`标题文字 ${item}`}
-              description="补充说明文字"
-              unread={item === 1}
-              disabled={item === 3}
-              onPress={() => {}}
-            />
-          )}
+          divider="inset-media"
+          renderItem={({ item }) =>
+            item === 1 ? (
+              <UnreadRow
+                leading={<Initial text="名" />}
+                title={`标题文字 ${item}`}
+                description="补充说明文字"
+                unread
+                onPress={() => {}}
+              />
+            ) : (
+              <ListItem
+                leading={<Initial text="名" disabled={item === 3} />}
+                title={`标题文字 ${item}`}
+                description="补充说明文字"
+                disabled={item === 3}
+                onPress={() => {}}
+              />
+            )
+          }
           onRefresh={refresh}
           loadMore={status}
           onLoadMore={load}

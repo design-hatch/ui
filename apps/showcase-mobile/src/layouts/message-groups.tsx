@@ -5,6 +5,7 @@ import { ListItem } from "@ui/mobile-soft/list";
 import { LargeTitle, TopBar } from "@ui/mobile-soft/top-bar";
 import { useScrolled } from "@ui/mobile-soft/use-scrolled";
 import { SquarePenIcon } from "../sample-icons";
+import { Initial } from "./list-leading";
 import type { Message } from "./messages";
 
 export type MessageGroupsPageProps = {
@@ -32,11 +33,11 @@ export function MessageGroupsPage({ groups, onBack, onWrite, onOpen }: MessageGr
       <FlatList
         sections={groups}
         keyExtractor={(message) => message.name}
-        divider="inset-avatar"
+        divider="inset-media"
         ListHeaderComponent={<LargeTitle>消息</LargeTitle>}
         renderItem={({ item }) => (
           <ListItem
-            avatar={item.avatar}
+            leading={<Initial text={item.avatar} />}
             title={item.name}
             description={item.text}
             value={item.time}

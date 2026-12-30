@@ -53,7 +53,7 @@ export function SampleEntry() {
       <ListGroup
         title="品牌色"
         footer="只换示例应用的颜色。“组件”和“页面”一直是默认的蓝色，方便和设计稿对照。"
-        divider="inset-avatar"
+        divider="inset-media"
       >
         {(Object.keys(BRANDS) as BrandName[]).map((name) => (
           <ListItem

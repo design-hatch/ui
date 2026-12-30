@@ -24,7 +24,7 @@
 | `sheet-drag`  | `useSheetDrag`                                                          | 已实现                 |
 | `pressable`   | `usePressable`                                                          | 已实现                 |
 | `text-input`  | `useTextInput`、`isLabelCollapsed`                                      | 已实现                 |
-| `row-actions` | `RowActions`、`useRowActions`                                           | 只有类型，阶段 3 搬来  |
+| `row-actions` | `RowActions`、`useRowActions`                                           | 已实现                 |
 | `haptics`     | `haptic`、`setHaptics`                                                  | 只有类型，还在组件库里 |
 | `leave-guard` | `useLeaveGuard`                                                         | 只有类型，还在组件库里 |
 
@@ -186,7 +186,7 @@ iOS 上一个弹窗还没撤掉时，另一个弹不出来，之后也不会补�
 
 ## 列表条目的读屏操作
 
-文件：`row-actions.tsx`。现在只有类型，实现还在组件库的 `common/row-actions.tsx` 里，阶段 3 搬进来。
+文件：`row-actions.tsx`。第一套的 `ListRow`、`PhotoItem`、`PhotoCard`、`CommentItem`、`MessageBubble` 用它接操作。
 
 左滑、长按这些手势，读屏时做不了，要把等价的操作放进条目的读屏操作里：
 

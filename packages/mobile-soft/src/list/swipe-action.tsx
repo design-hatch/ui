@@ -9,7 +9,7 @@ import { cx, type IconComponent, useColor } from "../common/lib";
 import { DURATION, EASING, move } from "../common/motion";
 import { claimRow, closeOpenRow, type OpenRow, releaseRow, touchRow } from "../parts/open-row";
 import { PressLayer } from "../common/press-layer";
-import { type RowAction, RowActions } from "../common/row-actions";
+import { type RowAction, RowActions } from "@ui/base-native/row-actions";
 import { Text } from "../common/text";
 
 /** 每个按钮的宽度 */

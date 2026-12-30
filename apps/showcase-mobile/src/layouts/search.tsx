@@ -8,7 +8,7 @@ import { useColor } from "@ui/mobile-soft/lib";
 import { ListGroup, ListItem } from "@ui/mobile-soft/list";
 import { PageState } from "@ui/mobile-soft/page-state";
 import { PhotoItem } from "@ui/mobile-soft/photo-item";
-import { RowActions } from "@ui/mobile-soft/row-actions";
+import { RowActions } from "@ui/base-native/row-actions";
 import { SectionHeader } from "@ui/mobile-soft/section-header";
 import { SkeletonBlock, SkeletonGroup } from "@ui/mobile-soft/skeleton";
 import { Tabs } from "@ui/mobile-soft/tabs";

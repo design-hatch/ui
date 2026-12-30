@@ -1,11 +1,11 @@
 import { Children, Fragment, isValidElement, type ReactNode } from "react";
-import { Image, type ImageSourcePropType, Pressable, View } from "react-native";
-import { Badge } from "../display/badge";
+import { Pressable, View } from "react-native";
 import { Divider, type DividerInset } from "../basic/divider";
-import { CheckIcon, ChevronRightIcon, ImageIcon } from "../common/icons";
+import { CheckIcon, ChevronRightIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
-import { useRowActions } from "../common/row-actions";
+import { usePressable } from "@ui/base-native/pressable";
+import { useRowActions } from "@ui/base-native/row-actions";
 import { Text } from "../common/text";
 
 export type ListGroupProps = {
@@ -13,7 +13,7 @@ export type ListGroupProps = {
   title?: string;
   /** 卡片下方的补充说明 */
   footer?: string;
-  /** 分割线从哪里开始，要和条目前面放的东西对应：图标用 inset-icon，头像用 inset-avatar */
+  /** 分割线从哪里开始，要和条目前面放的东西对应：图标用 inset-icon，头像和小图用 inset-media */
   divider?: DividerInset;
   /** 弹层里只放列表时打开：没有底色、影子和圆角，一直铺到弹层两边。弹层要关掉 padded */
   plain?: boolean;
@@ -69,19 +69,76 @@ export function ListGroup({
   );
 }
 
+export type ListRowProps = {
+  /** 左边，例如图标、头像、小图。不包一层，占多宽由它自己定 */
+  leading?: ReactNode;
+  /** 中间，占满剩下的宽度，几样从上往下排 */
+  children: ReactNode;
+  /** 右边，例如时间、徽标、箭头。不包一层，几样之间和别处一样隔开 */
+  trailing?: ReactNode;
+  /** 中间有两行时打开：最小高度从 56 变成 80 */
+  tall?: boolean;
+  /** 只让读屏念出选中，对勾这类画面由里面的内容画 */
+  selected?: boolean;
+  /** 不能点，读屏念成不可用。里面的内容不会跟着变淡，由传进来的自己处理 */
+  disabled?: boolean;
+  onPress?: () => void;
+  /**
+   * 不能点的行整行念成一句。右边有内容时默认分开念，不然读屏操作不到开关这类控件；
+   * 右边只是文字、图标时打开
+   */
+  readAsOne?: boolean;
+  testID?: string;
+};
+
+/** 列表行 ListRow：左、中、右三块自己放内容的一行。常见的样子直接用 ListItem */
+export function ListRow({
+  leading,
+  children,
+  trailing,
+  tall = false,
+  selected = false,
+  disabled = false,
+  onPress,
+  readAsOne = !trailing,
+  testID,
+}: ListRowProps) {
+  const { props } = usePressable({ onPress, disabled, selected });
+  const rowActions = useRowActions();
+
+  const row = (pressed: boolean) => (
+    <View className={cx("flex-row items-center gap-3 px-4 py-2", tall ? "min-h-20" : "min-h-14")}>
+      {onPress && <PressLayer pressed={pressed} />}
+      {leading}
+      {/* 窄屏上右边的文字很长时，中间至少留出四个字 */}
+      <View className="min-w-18 flex-1 gap-0.5">{children}</View>
+      {trailing}
+    </View>
+  );
+
+  if (!onPress) {
+    return (
+      <View
+        accessible={readAsOne}
+        accessibilityState={{ disabled, selected }}
+        {...rowActions}
+        testID={testID}
+      >
+        {row(false)}
+      </View>
+    );
+  }
+  return (
+    <Pressable {...props} {...rowActions} testID={testID}>
+      {({ pressed }) => row(pressed)}
+    </Pressable>
+  );
+}
+
 type Leading =
-  | { icon?: IconComponent; avatar?: undefined; image?: undefined; leading?: undefined }
-  /** 头像里的一个字；读屏不念它 */
-  | { avatar: string; icon?: undefined; image?: undefined; leading?: undefined }
-  /** 图片；传 null 显示占位 */
-  | {
-      image: ImageSourcePropType | null;
-      icon?: undefined;
-      avatar?: undefined;
-      leading?: undefined;
-    }
-  /** 替换头像，例如放支付方式标志。和头像一样占 40 宽，居中；禁用时不会变淡 */
-  | { leading: ReactNode; icon?: undefined; avatar?: undefined; image?: undefined };
+  | { icon?: IconComponent; leading?: undefined }
+  /** 替换图标，例如放头像、小图、支付方式标志。占 40 宽，居中；禁用时不会变淡，由传进来的自己处理 */
+  | { leading: ReactNode; icon?: undefined };
 
 export type ListItemProps = Leading & {
   title: string;
@@ -90,8 +147,6 @@ export type ListItemProps = Leading & {
   value?: string;
   /** 突出其中一行右侧的文字：strong 是现在生效的那一行，brand 是和自己有关的。一组里只突出一两行 */
   valueTone?: "default" | "strong" | "brand";
-  /** 未读：数字显示条数，true 只显示圆点 */
-  unread?: number | boolean;
   /** 从几行里选一个时，选中的那一行：右侧换成对勾。不要在行里放 Radio，它自带文字，会和标题重复 */
   selected?: boolean;
   disabled?: boolean;
@@ -110,14 +165,11 @@ const VALUE_TONES = {
 /** 列表项 ListItem：自己没有底色，要放进 ListGroup 这类外框里 */
 export function ListItem({
   icon: LeadingIcon,
-  avatar,
-  image,
   leading,
   title,
   description,
   value,
   valueTone = "default",
-  unread,
   selected = false,
   disabled = false,
   onPress,
@@ -129,8 +181,6 @@ export function ListItem({
   );
   const chevronColor = useColor(disabled ? "text-disabled" : "text-tertiary");
   const checkColor = useColor("brand-text");
-  const rowActions = useRowActions();
-  const hasUnread = unread === true || (typeof unread === "number" && unread > 0);
   const secondary = disabled ? "text-soft-text-disabled" : "text-soft-text-secondary";
 
   const valueText = value !== undefined && !selected && (
@@ -145,104 +195,48 @@ export function ListItem({
     </Text>
   );
 
-  const row = (pressed: boolean) => (
-    <View
-      className={cx(
-        "flex-row items-center gap-3 px-4 py-2",
-        description === undefined ? "min-h-14" : "min-h-20",
-      )}
-    >
-      {onPress && <PressLayer pressed={pressed} />}
-      {LeadingIcon && <LeadingIcon size={22} color={iconColor} />}
-      {avatar !== undefined && (
-        <View
-          // 头像里的字只是装饰，是谁看标题。读屏跳过，不然每一行都要先念这个字
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          className={cx(
-            "h-10 w-10 items-center justify-center rounded-soft-full",
-            disabled ? "bg-soft-bg-disabled" : "bg-soft-brand-muted",
-          )}
-        >
-          <Text
-            className={cx(
-              "text-soft-md font-semibold",
-              disabled ? "text-soft-text-disabled" : "text-soft-brand-text",
-            )}
-          >
-            {avatar}
-          </Text>
-        </View>
-      )}
-      {image !== undefined && (
-        <View
-          className={cx(
-            "h-10 w-10 items-center justify-center overflow-hidden rounded-soft-lg bg-soft-bg-sunken",
-            disabled && "opacity-40",
-          )}
-        >
-          {image ? (
-            <Image source={image} style={{ width: 40, height: 40 }} />
-          ) : (
-            <ImageIcon size={20} color={chevronColor} />
-          )}
-        </View>
-      )}
-      {leading !== undefined && <View className="w-10 items-center">{leading}</View>}
-      {/* 窄屏上右边的值很长时，标题至少留出四个字 */}
-      <View className={cx("flex-1 gap-0.5", value !== undefined && "min-w-18")}>
-        <Text
-          numberOfLines={1}
-          className={cx(
-            "text-soft-lg",
-            hasUnread && "font-semibold",
-            disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
-          )}
-        >
-          {title}
-        </Text>
-        {description !== undefined && (
-          <Text numberOfLines={1} className={cx("text-soft-sm", secondary)}>
-            {description}
-          </Text>
-        )}
-      </View>
-      {valueText}
-      {hasUnread && (
-        <Badge
-          count={typeof unread === "number" ? unread : undefined}
-          accessibilityLabel={unread === true ? "未读" : `${unread} 条未读`}
-        />
-      )}
-      {trailing !== undefined ? (
-        trailing
-      ) : selected ? (
-        <CheckIcon size={20} color={checkColor} />
-      ) : (
-        onPress && <ChevronRightIcon size={20} color={chevronColor} />
-      )}
-    </View>
-  );
-  const state = { disabled, selected };
-
-  if (!onPress) {
-    // 右侧放了开关这类控件时，标题和控件分开念，不然读屏操作不到控件；其余的整行合成一句
-    return (
-      <View accessible={!trailing} accessibilityState={state} {...rowActions} testID={testID}>
-        {row(false)}
-      </View>
-    );
-  }
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={state}
-      {...rowActions}
+    <ListRow
+      leading={
+        <>
+          {LeadingIcon && <LeadingIcon size={22} color={iconColor} />}
+          {leading !== undefined && <View className="w-10 items-center">{leading}</View>}
+        </>
+      }
+      trailing={
+        <>
+          {valueText}
+          {trailing !== undefined ? (
+            trailing
+          ) : selected ? (
+            <CheckIcon size={20} color={checkColor} />
+          ) : (
+            onPress && <ChevronRightIcon size={20} color={chevronColor} />
+          )}
+        </>
+      }
+      tall={description !== undefined}
+      selected={selected}
       disabled={disabled}
       onPress={onPress}
+      // 右侧放了开关这类控件时，标题和控件分开念，其余的整行合成一句
+      readAsOne={!trailing}
       testID={testID}
     >
-      {({ pressed }) => row(pressed)}
-    </Pressable>
+      <Text
+        numberOfLines={1}
+        className={cx(
+          "text-soft-lg",
+          disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
+        )}
+      >
+        {title}
+      </Text>
+      {description !== undefined && (
+        <Text numberOfLines={1} className={cx("text-soft-sm", secondary)}>
+          {description}
+        </Text>
+      )}
+    </ListRow>
   );
 }

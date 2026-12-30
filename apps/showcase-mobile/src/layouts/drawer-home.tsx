@@ -8,6 +8,7 @@ import { ListItem } from "@ui/mobile-soft/list";
 import { TopBar } from "@ui/mobile-soft/top-bar";
 import { useScrolled } from "@ui/mobile-soft/use-scrolled";
 import { CalendarIcon, FolderIcon, HouseIcon, MenuIcon, SettingsIcon } from "../sample-icons";
+import { Initial, Thumbnail } from "./list-leading";
 
 type Update = {
   /** 没有头像的是文件夹，前面放小图 */
@@ -70,13 +71,13 @@ export function DrawerHomePage({
       />
       <FlatList
         sections={SECTIONS}
-        divider="inset-avatar"
+        divider="inset-media"
         keyExtractor={({ title }) => title}
         onScroll={onScroll}
         contentContainerStyle={{ paddingBottom: insets.bottom }}
         renderItem={({ item: { avatar, time, ...item } }) => (
           <ListItem
-            {...(avatar === undefined ? { image: null } : { avatar })}
+            leading={avatar === undefined ? <Thumbnail /> : <Initial text={avatar} />}
             {...item}
             value={time}
             trailing={null}

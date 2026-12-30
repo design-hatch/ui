@@ -3,7 +3,7 @@ import { CheckIcon } from "../common/icons";
 import { cx, useColor } from "../common/lib";
 import { Photo } from "../parts/photo";
 import { PressLayer } from "../common/press-layer";
-import { useRowActions } from "../common/row-actions";
+import { useRowActions } from "@ui/base-native/row-actions";
 import { Tag, type TagTone } from "../display/tag";
 import { Text } from "../common/text";
 

@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
-import type { RowActionsComponent, UseRowActions } from "../src/row-actions";
+import { RowActions, useRowActions } from "../src/row-actions";
 
-// 用法示例，只做类型检查，不打进包。3C 搬来以后把下面两行换成真的引用。
-declare const RowActions: RowActionsComponent;
-declare const useRowActions: UseRowActions;
+// 用法示例，只做类型检查，不打进包。
 
 /** 带手势的外壳：把左滑露出来的“已读”“删除”也交给读屏 */
 export function Swipeable({
