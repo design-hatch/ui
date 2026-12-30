@@ -8,6 +8,21 @@ import { PressLayer } from "@/components/ui/press-layer";
 import { useRowActions } from "@/components/ui/row-actions";
 import { Text } from "@/components/ui/text";
 
+export type ListGroupProps = {
+  /** 卡片上方的小标题，读屏会当作标题念 */
+  title?: string;
+  /** 卡片下方的补充说明 */
+  footer?: string;
+  /** 分割线从哪里开始，要和条目前面放的东西对应：图标用 inset-icon，头像用 inset-avatar */
+  divider?: DividerInset;
+  /** 弹层里只放列表时打开：没有底色、影子和圆角，一直铺到弹层两边。弹层要关掉 padded */
+  plain?: boolean;
+  /** 弹层里和文字、按钮放在一起时打开：弹层也是白的，改用凹陷底色，不加影子 */
+  sunken?: boolean;
+  className?: string;
+  children: ReactNode;
+};
+
 /** 列表分组 ListGroup：固定的几条合成一张白卡片，条目之间自动插分割线。会继续加载的列表不要用它 */
 export function ListGroup({
   title,
@@ -17,17 +32,7 @@ export function ListGroup({
   sunken = false,
   className,
   children,
-}: {
-  title?: string;
-  footer?: string;
-  divider?: DividerInset;
-  /** 弹层里只放列表时打开：没有底色、影子和圆角，一直铺到弹层两边。弹层要关掉 padded */
-  plain?: boolean;
-  /** 弹层里和文字、按钮放在一起时打开：弹层也是白的，改用凹陷底色，不加影子 */
-  sunken?: boolean;
-  className?: string;
-  children: ReactNode;
-}) {
+}: ListGroupProps) {
   const items = Children.toArray(children);
   return (
     <View className={cx("gap-2", className)}>
