@@ -29,9 +29,9 @@ web/             官网和 H5
 
 统一使用 [Pencil](https://pen.dev)，设计源文件为 `.pen`，随仓库提交：
 
-- 共用变量放 `foundations/foundations.pen`，这是变量的唯一来源。
-- 每个端两个文件，放在同一个目录。`<库名>` 一般就是端名；移动端按风格分，现在是 `mobile-soft`：
-  - `<端>/<库名>.lib.pen` 是组件库，只有组件和一份共用变量，不放布局。
+- 共用变量放 `foundations/foundations.pen`，这是共用变量的唯一来源。移动端第二套另有几个自己的变量，只放在它的组件库里，见 `mobile/README.md`。
+- 每个端两个文件，放在同一个目录。`<库名>` 一般就是端名；移动端按风格分，有 `mobile-soft` 和 `mobile-dense` 两套，见 [mobile/README.md](mobile/README.md)：
+  - `<端>/<库名>.lib.pen` 是组件库，只有组件和一份共用变量（`mobile-dense` 再加自己的几个），不放布局。
   - `<端>/<库名>-layouts.pen` 是布局，导入组件库，组件和变量都引用它，自己不建组件、不建变量。
 - 图片放在使用它的端自己的目录里：`<端>/assets/`，封面是 `cover.png`，插画和照片分别放 `illustrations/`、`photos/`。只有布局引用图片，组件库不引用，支付宝的标志除外，见下一条。
 - 第三方标志各端都会用到，统一放 `foundations/logos/`。组件库把它画成矢量，不引用文件。支付宝的标志带渐变画不了，各端在 `assets/logos/alipay.png` 放一份一样的原图给组件库引用，这样组件库复制到别的仓库也不缺图；换了官方文件要一起换。不许分发的标志不收录，例如 Apple 和银联，规则见 `foundations/README.md`。
