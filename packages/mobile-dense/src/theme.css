@@ -1,0 +1,5 @@
+@import "@ui/tokens/native-dense.css";
+
+/* 位置从本文件算起：仓库里是 src/，装进应用后是包里的 dist/，应用不用另外配置 */
+@source "./**/*.{js,ts,tsx}";
+@source not "./**/*.d.ts";

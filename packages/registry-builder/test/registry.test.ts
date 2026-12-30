@@ -39,6 +39,7 @@ const targets = [
     namespace: registry.config.namespace as string,
     prefix: "ui",
     theme: registry.config.theme.platform,
+    demos: "demos",
   })),
   ...libraries.map((library) => ({
     name: library.name,
@@ -47,6 +48,8 @@ const targets = [
     items: buildLibraryItems(library),
     namespace: library.manifest.name,
     prefix: library.style,
+    // 一个端有几套组件库，示例按风格名分开放
+    demos: `demos/${library.style}`,
     // 打成包的只有移动端。刚建好的库还没有主题
     theme: existsSync(resolve(library.dir, "src/theme.css"))
       ? (`native-${library.style}` as const)
@@ -144,7 +147,7 @@ for (const platform of new Set(libraries.map((library) => library.platform)))
     assert.deepEqual(foreignPrefixes(textFiles(`apps/showcase-${platform}`), ["ui"]), []);
   });
 
-for (const { name, platform, catalog, items, namespace, prefix, theme } of targets) {
+for (const { name, platform, catalog, items, namespace, prefix, theme, demos: folder } of targets) {
   const css = theme ? readTheme(theme).content : "";
   // 还没有组件的库：没有示例要对，也还没有 motion.ts
   const isEmpty = items.length === 0;
@@ -187,7 +190,7 @@ for (const { name, platform, catalog, items, namespace, prefix, theme } of targe
   });
 
   test(`${name}：展示应用的示例和对外的组件一一对应，分类也一样`, { skip: isEmpty }, () => {
-    const dir = resolve(root, `apps/showcase-${platform}/src/demos`);
+    const dir = resolve(root, `apps/showcase-${platform}/src/${folder}`);
     const files = existsSync(dir) ? readdirSync(dir, { recursive: true, encoding: "utf8" }) : [];
     const demos = files.filter((file) => file.endsWith(".tsx"));
     assert.deepEqual(demoMismatches(catalog, demos), []);

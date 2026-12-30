@@ -220,6 +220,9 @@ importers:
       '@ui/base-native':
         specifier: workspace:*
         version: link:../../packages/base-native
+      '@ui/mobile-dense':
+        specifier: workspace:*
+        version: link:../../packages/mobile-dense
       '@ui/mobile-soft':
         specifier: workspace:*
         version: link:../../packages/mobile-soft

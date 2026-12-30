@@ -9,6 +9,7 @@ import {
   loosePortals,
   nodesInParagraphs,
   trappedWheels,
+  unknownThemeNames,
   untypedButtons,
   viewportSizes,
 } from "../src/checks.ts";
@@ -62,6 +63,17 @@ test("outline-none 和描边写在同一处才报", () => {
     '<><a className="outline-none" /><b className={focusInner} /></>',
     "// 不写 outline-none focus-visible:outline-2",
   );
+});
+
+test("高度和字重的类名要在主题里", () => {
+  const css = "--height-soft-control-lg: 48px;\n@utility font-soft-semibold {";
+  const check = (content: string) => unknownThemeNames(item(content), css, "soft");
+  assert.deepEqual(check('"min-h-soft-control-lg h-soft-control-lg font-soft-semibold"'), []);
+  assert.deepEqual(check('"min-h-soft-control-big h-soft-field font-soft-heavy"'), [
+    "sample: min-h-soft-control-big",
+    "sample: h-soft-field",
+    "sample: font-soft-heavy",
+  ]);
 });
 
 test("sticky 的滚动区写了 overscroll-contain 要报，弹层里的不报", () => {

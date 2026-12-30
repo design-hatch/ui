@@ -40,9 +40,9 @@
 
 ## 导出给代码
 
-`tokens.json` 是 `foundations.pen` 里变量的副本，`packages/tokens` 直接读它生成代码主题，不手改。改完变量并同步到各端组件库以后，在 Pencil MCP 里对 `foundations.pen` 运行 `eval(ReadAsset("export-tokens.js"))` 重新导出，再运行 `pnpm build`，和 `foundations.pen`、生成结果一起提交。
+`tokens.json` 是 `foundations.pen` 里变量的副本，`packages/tokens` 直接读它生成代码主题，不手改。改完变量并同步到各端组件库以后，在 Pencil MCP 里对 `foundations.pen` 运行 `eval(ReadAsset("export-tokens.js"))` 重新导出，再运行 `pnpm build`，和 `foundations.pen`、生成结果一起提交。移动端每套组件库还要在自己的 `*.lib.pen` 里各导一份，做法见脚本开头的说明，结果是 `design/mobile/tokens-<风格名>.json`。
 
-项目换过品牌色以后，不用手抄：在 Pencil MCP 里对项目自己的 `<端>.lib.pen` 运行 `export-brand.js` 的全部内容（移动端先把开头的 `prefix` 改成组件库的风格名，例如 `soft`），把打印出来的 CSS 存成项目的 `brand.css`，写在主题之后。它只导出 `palette-brand-` 和下面“换肤”里要确认的四个语义色。
+项目换过品牌色以后，不用手抄：在 Pencil MCP 里对项目自己的 `<端>.lib.pen` 运行 `export-brand.js` 的全部内容（移动端先把开头的 `prefix` 改成组件库的风格名，`soft` 或 `dense`），把打印出来的 CSS 存成项目的 `brand.css`，写在主题之后。它只导出 `palette-brand-` 和下面“换肤”里要确认的四个语义色。
 
 ## 视觉基调
 

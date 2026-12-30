@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@ui/base-native": "workspace:*",
+    "@ui/mobile-dense": "workspace:*",
     "@ui/mobile-soft": "workspace:*",
     "@ui/tokens": "workspace:*",
     "expo": "~58.0.23",

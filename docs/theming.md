@@ -17,6 +17,30 @@
 
 写在 `:root` 里，不加 `@media`，浅色和深色都生效。
 
+## 移动端的高度和字体
+
+移动端另外有几个能改的，同样写在 `:root` 里。下面是第一套的名字，别的一套换掉 `soft`：
+
+```css
+:root {
+  --height-soft-control-lg: 52px;
+  --height-soft-field: 64px;
+  --height-soft-row: 60px;
+
+  --soft-font-family-regular: "Inter-Regular";
+  --soft-font-family-medium: "Inter-Medium";
+  --soft-font-family-semibold: "Inter-SemiBold";
+  --soft-font-family-bold: "Inter-Bold";
+  --soft-font-weight-regular: 400;
+  --soft-font-weight-medium: 400;
+  --soft-font-weight-semibold: 400;
+  --soft-font-weight-bold: 400;
+}
+```
+
+- 高度有 `control-xs` 到 `control-xl`（按钮这类控件）、`field`（文本框）、`row` 和 `row-lg`（列表的单行和双行），都是最小高度。
+- 字体名是应用里注册的名字，四种字重各写一个，字重同时都改成 400：字体文件本身已经是粗的，再写字重，Android 可能又加粗一次。不写字体名就用系统字体。
+
 ## 核对对比度
 
 改完按[设计里换肤的那一节](../design/foundations/README.md#换肤)核对对比度。品牌色接近红、橙时，再看两处分不分得清：红色的危险操作和品牌色的“取消”（移动端在操作菜单里，桌面端在删除的确认框里），输入框的焦点边和出错边。分不清就换一个离红远一点的品牌色。

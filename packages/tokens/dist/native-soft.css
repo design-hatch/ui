@@ -70,6 +70,14 @@
   --soft-shadow-lg-color: #4663803d;
   --soft-shadow-md-color: #56779426;
   --soft-shadow-sm-color: #5677942e;
+  --soft-font-family-bold: initial;
+  --soft-font-weight-bold: 700;
+  --soft-font-family-medium: initial;
+  --soft-font-weight-medium: 500;
+  --soft-font-family-regular: initial;
+  --soft-font-weight-regular: 400;
+  --soft-font-family-semibold: initial;
+  --soft-font-weight-semibold: 600;
 }
 
 @theme static {
@@ -157,6 +165,14 @@
   --radius-soft-sm: 4px;
   --radius-soft-xl: 16px;
   --radius-soft-xs: 2px;
+  --height-soft-control-lg: 48px;
+  --height-soft-control-md: 40px;
+  --height-soft-control-sm: 32px;
+  --height-soft-control-xl: 56px;
+  --height-soft-control-xs: 24px;
+  --height-soft-field: 60px;
+  --height-soft-row: var(--height-soft-control-xl);
+  --height-soft-row-lg: 80px;
   --text-soft-2xl: 20px;
   --text-soft-2xl--line-height: 1.5;
   --text-soft-2xs: 11px;
@@ -184,6 +200,26 @@
   --shadow-soft-sm: 0px 3px 10px var(--soft-shadow-sm-color);
   --shadow-soft-md: 0px 8px 24px var(--soft-shadow-md-color);
   --shadow-soft-lg: 0px 16px 40px var(--soft-shadow-lg-color);
+}
+
+@utility font-soft-bold {
+  font-family: var(--soft-font-family-bold);
+  font-weight: var(--soft-font-weight-bold);
+}
+
+@utility font-soft-medium {
+  font-family: var(--soft-font-family-medium);
+  font-weight: var(--soft-font-weight-medium);
+}
+
+@utility font-soft-regular {
+  font-family: var(--soft-font-family-regular);
+  font-weight: var(--soft-font-weight-regular);
+}
+
+@utility font-soft-semibold {
+  font-family: var(--soft-font-family-semibold);
+  font-weight: var(--soft-font-weight-semibold);
 }
 
 @media (prefers-color-scheme: dark) {

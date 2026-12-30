@@ -28,22 +28,27 @@ const THEME_PREFIXES: Record<string, string[]> = {
   leading: ["leading"],
   ease: ["ease"],
   duration: ["transition-duration"],
+  h: ["height"],
+  "min-h": ["height"],
 };
 
-/** 组件用到的颜色、圆角、字号、影子要在主题里。prefix 是这套组件的类名前缀，移动端是风格名，其他端是 ui */
+/** 组件用到的颜色、圆角、字号、影子、高度、字重要在主题里。prefix 是这套组件的类名前缀，移动端是风格名，其他端是 ui */
 export function unknownThemeNames(items: RegistryItem[], css: string, prefix: string): string[] {
   const unknown: string[] = [];
   for (const { name: item, content } of sources(items)) {
     for (const [, kind = "", name] of content.matchAll(
       // 中间可以带方向，例如 rounded-t-ui-3xl
       new RegExp(
-        `\\b(bg|text|border|rounded|shadow|outline|ring|fill|stroke|divide|caret|font|leading|ease|duration)(?:-[trblxyse]{1,2})?-${prefix}-([a-z0-9-]+)`,
+        `\\b(bg|text|border|rounded|shadow|outline|ring|fill|stroke|divide|caret|font|leading|ease|duration|min-h|h)(?:-[trblxyse]{1,2})?-${prefix}-([a-z0-9-]+)`,
         "g",
       ),
     )) {
       const groups = THEME_PREFIXES[kind] ?? ["color"];
-      if (!groups.some((group) => css.includes(`--${group}-${prefix}-${name}:`)))
-        unknown.push(`${item}: ${kind}-${prefix}-${name}`);
+      const known =
+        groups.some((group) => css.includes(`--${group}-${prefix}-${name}:`)) ||
+        // 移动端的 font-soft-semibold 这类，字体和字重一起换，是主题里的 @utility
+        css.includes(`@utility ${kind}-${prefix}-${name} {`);
+      if (!known) unknown.push(`${item}: ${kind}-${prefix}-${name}`);
     }
     // 任意值里直接写变量的，例如 shadow-[inset_0_0_0_2px_var(--color-ui-bg-surface)]
     for (const [, name] of content.matchAll(

@@ -39,7 +39,7 @@ ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a pnpm --filter @ui/showcase
 
 ## 改了设计变量以后
 
-在 Pencil MCP 里对 `design/foundations/foundations.pen` 运行 `eval(ReadAsset("export-tokens.js"))` 导出 `tokens.json`，再运行 `pnpm build`，设计稿和生成结果一次提交。展示应用不会自动更新主题，要用 `expo start --clear` 重启。
+在 Pencil MCP 里对 `design/foundations/foundations.pen` 运行 `eval(ReadAsset("export-tokens.js"))` 导出 `tokens.json`。移动端每套组件库另有一份 `design/mobile/tokens-<风格名>.json`，里面是这套的全部变量，包括从 `foundations.pen` 同步过去的：对 `mobile-<风格名>.lib.pen` 运行同一个脚本，把整个文件的内容贴进 `input`，开头的 `style` 改成风格名。两边的共用变量不一致时 `pnpm check` 会报。再运行 `pnpm build`，设计稿和生成结果一次提交。展示应用不会自动更新主题，要用 `expo start --clear` 重启。
 
 ## 试装没推送的改动
 

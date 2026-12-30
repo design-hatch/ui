@@ -10,10 +10,12 @@
     "dist"
   ],
   "exports": {
+    "./theme.css": "./src/theme.css",
     "./package.json": "./package.json"
   },
   "publishConfig": {
     "exports": {
+      "./theme.css": "./dist/theme.css",
       "./package.json": "./package.json"
     }
   },

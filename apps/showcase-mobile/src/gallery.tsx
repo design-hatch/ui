@@ -19,8 +19,8 @@ export const componentsIn = (category: Category) =>
 export const findComponent = (name: string) =>
   components.find((component) => component.name === name);
 
-/** demos/ 里的示例，分类目录和组件的一样，每个文件只导出一个组件，文件和组件同名。新增示例不用改这里 */
-const demos = require.context("./demos", true, /\.tsx$/);
+/** demos/soft/ 里的示例，分类目录和组件的一样，每个文件只导出一个组件，文件和组件同名。新增示例不用改这里 */
+const demos = require.context("./demos/soft", true, /\.tsx$/);
 
 /** 逐个排出组件的示例 */
 export function Gallery({ names }: { names: readonly string[] }) {

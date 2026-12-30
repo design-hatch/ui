@@ -6,16 +6,25 @@ import type { Tokens, TokenValue } from "./schema.ts";
 export type Platform = "native" | "web";
 
 /** 移动端组件库的风格名，也是它的前缀，对应 packages/mobile-<风格名>/。新增一套时只在这里登记 */
-export const MOBILE_STYLES = ["soft"] as const;
+export const MOBILE_STYLES = ["soft", "dense"] as const;
 
-/** 要生成的全部主题，file 是 dist/ 里的文件名 */
-export const THEMES: readonly { file: string; platform: Platform; prefix: string }[] = [
+/**
+ * 要生成的全部主题。file 是 dist/ 里的文件名，source 是变量从哪里读，相对 design/：
+ * 移动端每套组件库除了共用变量还有自己的，所以各读各的一份
+ */
+export const THEMES: readonly {
+  file: string;
+  platform: Platform;
+  prefix: string;
+  source: string;
+}[] = [
   ...MOBILE_STYLES.map((style) => ({
     file: `native-${style}`,
     platform: "native" as const,
     prefix: style,
+    source: `mobile/tokens-${style}.json`,
   })),
-  { file: "web", platform: "web", prefix: "ui" },
+  { file: "web", platform: "web", prefix: "ui", source: "foundations/tokens.json" },
 ];
 /** 网站的断点，设计变量里没有，见 design/web/README.md“尺寸和断点”。单位和 Tailwind 自带的一样用 rem，混用时先后才不会乱 */
 const BREAKPOINTS = { tablet: "48rem", desktop: "75rem" };
@@ -44,16 +53,22 @@ const DESIGN_ONLY = /^(color-system-|font-family-system$)/;
 const cssName = (name: string, prefix: string): string | undefined => {
   if (name.startsWith("palette-") || /^shadow-(sm|md|lg)-color$/.test(name))
     return `--${prefix}-${name}`;
+  // 用法是 min-h-soft-control-lg。图标和点按区域的尺寸不生成：代码里写的是数字
+  const height = /^size-((?:control|field|row)(?:-.+)?)$/.exec(name)?.[1];
+  if (height) return `--height-${prefix}-${height}`;
   const m = /^(color|radius)-(.+)$/.exec(name);
   return m ? `--${m[1]}-${prefix}-${m[2]}` : undefined;
 };
 
-/** #RRGGBBAA 等色值统一小写；{变量名} 转成 var() */
-const cssValue = (value: TokenValue, tokens: Tokens, prefix: string): string => {
-  const ref = /^\{(.+)\}$/.exec(String(value))?.[1];
-  if (ref === undefined) return String(value).toLowerCase();
-  if (!tokens[ref]) throw new Error(`引用了不存在的变量：${ref}`);
-  return `var(${cssName(ref, prefix)})`;
+const refOf = (value: TokenValue): string | undefined => /^\{(.+)\}$/.exec(String(value))?.[1];
+
+/** #RRGGBBAA 等色值统一小写，数字带上单位；{变量名} 转成 var()，单位在被引用的那个里 */
+const cssValue = (value: TokenValue, tokens: Tokens, prefix: string, unit = ""): string => {
+  const ref = refOf(value);
+  if (ref === undefined) return String(value).toLowerCase() + unit;
+  const prop = tokens[ref] && cssName(ref, prefix);
+  if (!prop) throw new Error(`引用了不存在或不导出的变量：${ref}`);
+  return `var(${prop})`;
 };
 
 export function buildTheme(tokens: Tokens, platform: Platform, prefix: string): string {
@@ -71,15 +86,21 @@ export function buildTheme(tokens: Tokens, platform: Platform, prefix: string): 
 
   for (const [name, { value }] of Object.entries(tokens)) {
     if (DESIGN_ONLY.test(name)) continue;
+    // 网页端的高度直接用 Tailwind 自带的
+    if (platform === "web" && name.startsWith("size-")) continue;
     const prop = cssName(name, prefix);
     if (!prop) continue;
-    const isThemed = typeof value === "object";
-    const unit = name.startsWith("radius-") ? "px" : "";
-    const light = cssValue(isThemed ? value.light : value, tokens, prefix) + unit;
-    (prop.startsWith(`--${prefix}-`) ? plain : theme).push(`${prop}: ${light};`);
-    // NativeWind 会把只声明一次的变量内联并删掉，useColor 就读不到了，所以移动端深浅相同也要写两遍
-    if (isThemed && (platform === "native" || value.dark !== value.light))
-      dark.push(`${prop}: ${cssValue(value.dark, tokens, prefix)};`);
+    const { light, dark: night } =
+      typeof value === "object" ? value : { light: value, dark: value };
+    const isColor = name.startsWith("color-") || typeof value === "object";
+    const unit = /^(radius|size)-/.test(name) ? "px" : "";
+    (prop.startsWith(`--${prefix}-`) ? plain : theme).push(
+      `${prop}: ${cssValue(light, tokens, prefix, unit)};`,
+    );
+    // NativeWind 会把只声明一次的变量内联并删掉，useColor 就读不到了，所以移动端深浅相同也要写两遍。
+    // 高度和圆角只写一遍：内联以后类名照样生效，项目覆盖时等于声明了第二次，会改回变量
+    if (isColor && (platform === "native" || night !== light))
+      dark.push(`${prop}: ${cssValue(night, tokens, prefix)};`);
   }
 
   for (const name of Object.keys(tokens)) {
@@ -92,6 +113,22 @@ export function buildTheme(tokens: Tokens, platform: Platform, prefix: string): 
     theme.push(
       `--shadow-${prefix}-${size}: 0px ${get(`shadow-${size}-y`)}px ${get(`shadow-${size}-blur`)}px var(--${prefix}-shadow-${size}-color);`,
     );
+  }
+  const utilities: string[] = [];
+  if (platform === "native") {
+    // 用法是 font-soft-semibold，字体和字重一起换：React Native 里自定义字体通常每种字重是一个文件。
+    // 设计稿的字体名只用来画图，四档还指着 font-family-sans 时用系统字体，所以写 initial，不会生成 fontFamily
+    for (const name of Object.keys(tokens)) {
+      const weight = /^font-weight-(.+)$/.exec(name)?.[1];
+      if (!weight) continue;
+      const family = get(`font-family-sans-${weight}`);
+      const isDefault = refOf(family) === "font-family-sans";
+      plain.push(`--${prefix}-font-family-${weight}: ${isDefault ? "initial" : `"${family}"`};`);
+      plain.push(`--${prefix}-font-weight-${weight}: ${get(name)};`);
+      utilities.push(
+        `@utility font-${prefix}-${weight} {\n  font-family: var(--${prefix}-font-family-${weight});\n  font-weight: var(--${prefix}-font-weight-${weight});\n}\n`,
+      );
+    }
   }
   if (platform === "web") {
     for (const family of ["sans", "number", "mono"]) {
@@ -135,5 +172,5 @@ export function buildTheme(tokens: Tokens, platform: Platform, prefix: string): 
       ? ""
       : `\n@media (forced-colors: active) {\n  :root,\n  .dark {\n${block(contrast, "    ")}  }\n}\n`;
   const header = `/* 由 pnpm build:tokens 生成，不要手改。换肤时在项目自己的 CSS 里覆盖 --${prefix}-palette-brand-*。 */\n`;
-  return `${header}:root {\n${block(plain, "  ")}}\n\n@theme static {\n${block(theme, "  ")}}\n\n${darkCss}${contrastCss}`;
+  return `${header}:root {\n${block(plain, "  ")}}\n\n@theme static {\n${block(theme, "  ")}}\n\n${utilities.map((css) => `${css}\n`).join("")}${darkCss}${contrastCss}`;
 }

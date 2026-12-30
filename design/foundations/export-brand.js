@@ -1,7 +1,7 @@
 // 换过品牌色的组件库，把和默认不同的品牌色打印成 CSS，存成项目里的 brand.css，不用手抄。
 // 在 Pencil MCP 的 execute 里对项目自己的 <端>.lib.pen 运行，把整个文件的内容贴进 input。
 (() => {
-  // 变量名的前缀。管理后台、网站、桌面端用 ui；移动端改成组件库的风格名，例如 soft
+  // 变量名的前缀。管理后台、网站、桌面端用 ui；移动端改成组件库的风格名，soft 或 dense
   const prefix = "ui";
   const { variables } = GetVariables();
   const css = (value) =>

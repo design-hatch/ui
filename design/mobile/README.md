@@ -9,6 +9,7 @@ iOS / Android 应用的组件和布局。关注触控操作、单列布局、安
 | `mobile-soft.lib.pen` | 组件库：全部组件、一份共用变量和它自己的几个变量。项目取用这一个，再带上 `assets/logos/`，里面是支付宝的标志 |
 | `mobile-soft-layouts.pen` | 布局，组件和变量都引用 `mobile-soft.lib.pen`，要和组件库、`assets/` 放在同一个目录 |
 | `mobile-dense.lib.pen` | 第二套组件库：试点的 5 个组件和它自己的一份变量，见“第二套：dense”。没有布局文件 |
+| `tokens-soft.json`、`tokens-dense.json` | 两套组件库各自变量的副本，由脚本导出，代码按它生成主题，不手改 |
 | `assets/` | 移动端用到的图片：封面、照片和支付宝的标志，见下面的“图片” |
 
 ## 两套怎么分

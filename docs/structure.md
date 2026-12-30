@@ -2,10 +2,10 @@
 
 ```text
 design/                     设计稿：共用变量和各端的组件库、布局，说明见 design/README.md
-packages/tokens/            读 design/foundations/tokens.json，生成各端主题
+packages/tokens/            读 design/ 里导出的变量，生成各端主题
 packages/registry-builder/  把组件源码生成安装清单、在本机试装，打移动端的包，也做各套组件的检查
 packages/mobile-soft/       移动端组件库，React Native + NativeWind，打成包安装
-packages/mobile-dense/      移动端第二套组件库，现在还没有组件
+packages/mobile-dense/      移动端第二套组件库，现在只有主题，还没有组件
 packages/base-native/       移动端的行为基础库，只放行为，几套组件库共用，打成包安装
 registry/admin/             管理后台组件源码，React + Tailwind CSS，行为用 Base UI
 registry/web/               网站组件源码，React + Tailwind CSS，能在服务端渲染，行为用 Base UI
@@ -31,13 +31,13 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
   - 分类目录放对外的组件，一个目录对应设计稿组件库的一页，例如 `basic/` 是“基础”，`form/` 是“表单”。
   - `common/` 放组件和页面都会用的，例如 `lib.ts`、`icons.tsx`。项目也会直接引用，改名、删掉都算不兼容的改动。
   - `parts/` 放只给组件内部用的，可以随时改。页面不能引用，`pnpm check` 会查；页面也要用时，先挪到 `common/`。
-- 对外的组件按分类目录分组登记，和目录里的文件对不上时 `pnpm check` 会报错；`common/` 和 `parts/` 里的不登记。新增一个组件：文件放进分类目录，登记到同一组，再到展示应用的 `src/demos/` 里同一个分类目录写一个同名的示例。
+- 对外的组件按分类目录分组登记，和目录里的文件对不上时 `pnpm check` 会报错；`common/` 和 `parts/` 里的不登记。新增一个组件：文件放进分类目录，登记到同一组，再到展示应用的 `src/demos/`（移动端是 `src/demos/<风格名>/`）里同一个分类目录写一个同名的示例。
 - 引用时不写分类。这样以后调整分类，装过的项目不用改。
 
 移动端组件库：
 
 - 在 `catalog.ts` 里登记。源码之间用相对路径引用；应用按包名引用，例如 `@ui/mobile-soft/button`，`common/` 里的也一样，`parts/` 不对外。
-- 目录名里的风格名（`mobile-soft` 的 `soft`）是这套的类名和变量前缀。新增一套时，把风格名登记到 `packages/tokens/src/theme.ts` 的 `MOBILE_STYLES`，`pnpm build` 生成 `dist/native-<风格名>.css`，由它的 `src/theme.css` 引入。刚建好、还没有组件和主题的库，`catalog.ts` 的 `groups` 留空，不放 `src/theme.css`。
+- 目录名里的风格名（`mobile-soft` 的 `soft`）是这套的类名和变量前缀。新增一套时，把风格名登记到 `packages/tokens/src/theme.ts` 的 `MOBILE_STYLES`，从它的设计稿导出 `design/mobile/tokens-<风格名>.json`（见[开发](development.md#改了设计变量以后)），`pnpm build` 生成 `dist/native-<风格名>.css`，由它的 `src/theme.css` 引入。刚建好、还没有组件和主题的库，`catalog.ts` 的 `groups` 留空，不放 `src/theme.css`。
 - `package.json` 的两份 `exports` 由 `catalog.ts` 和 `common/` 生成：增删、改名对外的文件后运行 `pnpm gen:exports`，过期了 `pnpm check` 会报。
 - 能引用的包写在 `package.json` 的 `peerDependencies` 里，由应用安装。基础库 `@ui/base-native` 也写在这里：整个应用只能有一份，弹层才排同一个队。
 - `src/theme.css` 引入主题变量，并写明要扫描的位置，应用只引这一个文件。
@@ -59,7 +59,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 
 各端的分法相同，各自还有什么见[移动端](mobile/showcase.md)、[管理后台](admin/showcase.md)、[网站](web/showcase.md)、[桌面端](desktop/showcase.md)的展示应用：
 
-- `src/demos/` 放组件示例。分类目录和文件名跟组件源码里的一样，例如 `demos/basic/button.tsx`，每个文件只导出一个组件。对外的组件都要有示例，组件换分类、改名或删掉时示例跟着改，缺了、放错了、多出来的 `pnpm check` 会报。
+- `src/demos/` 放组件示例。分类目录和文件名跟组件源码里的一样，例如 `demos/basic/button.tsx`，每个文件只导出一个组件。移动端有几套组件库，外面多一层风格名，例如 `demos/soft/basic/button.tsx`。对外的组件都要有示例，组件换分类、改名或删掉时示例跟着改，缺了、放错了、多出来的 `pnpm check` 会报。
 - 应用里的分类和组件按 `catalog.ts` 或 `registry.ts` 登记的顺序排，新增示例时不用改别的文件。
 - 几个示例共用的部件放在 `src/` 里，不放进 `demos/`。
 - `src/layouts/` 放整页布局，`src/samples/` 放示例数据。谁能引用示例数据各端不同，见各端的展示应用。
