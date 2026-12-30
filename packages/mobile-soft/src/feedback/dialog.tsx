@@ -1,5 +1,6 @@
-import { type ReactNode, useEffect } from "react";
-import { AccessibilityInfo, ScrollView, View } from "react-native";
+import { useAnnounce } from "@ui/base-native/announce";
+import type { ReactNode } from "react";
+import { ScrollView, View } from "react-native";
 import { Button } from "../basic/button";
 import { Popup } from "../common/popup";
 import { Text } from "../common/text";
@@ -139,9 +140,6 @@ export function Dialog({
 }
 
 function DialogError({ text }: { text: string }) {
-  // 出现时念一遍，等读屏把手头的念完再念
-  useEffect(() => {
-    AccessibilityInfo.announceForAccessibilityWithOptions(text, { queue: true });
-  }, [text]);
+  useAnnounce(text);
   return <Text className="text-center text-soft-md text-soft-error-text">{text}</Text>;
 }

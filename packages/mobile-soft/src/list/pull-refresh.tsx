@@ -1,3 +1,4 @@
+import { useAnnounce } from "@ui/base-native/announce";
 import {
   type ComponentRef,
   type ReactNode,
@@ -8,7 +9,6 @@ import {
   useState,
 } from "react";
 import {
-  AccessibilityInfo,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   Platform,
@@ -116,9 +116,9 @@ export function PullRefresh({
     if (enough) haptic("threshold");
   };
 
+  useAnnounce(phase === "success" || phase === "error" ? LABELS[phase] : undefined);
   useEffect(() => {
     if (phase !== "success" && phase !== "error") return;
-    AccessibilityInfo.announceForAccessibilityWithOptions(LABELS[phase], { queue: true });
     const close = setTimeout(() => held.set(move(0)), STAY);
     const reset = setTimeout(() => {
       busy.set(false);

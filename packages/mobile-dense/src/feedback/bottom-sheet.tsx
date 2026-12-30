@@ -1,5 +1,6 @@
 import { usePressable } from "@ui/base-native/pressable";
 import { useSheetDrag } from "@ui/base-native/sheet-drag";
+import { useSheetFrame } from "@ui/base-native/sheet-frame";
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
@@ -149,8 +150,6 @@ export function BottomSheet({
 
 /** 宽屏上最宽多少，居中 */
 const WIDEST = 560;
-/** 往屏幕下面多铺多高：iOS 27 的键盘上面两个角是圆的，不铺的话角上会露出后面的遮罩 */
-const BELOW = 40;
 
 /** 从屏幕底部滑入的面板。只有标题栏能拖，内容照常滚动 */
 function Panel({
@@ -166,9 +165,8 @@ function Panel({
   className?: string;
 }) {
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
-  // 居中以后已经让开的不再多让，只有碰到左右安全区时才要，例如合上的 iPhone Duo
-  const spare = Math.max(0, (width - WIDEST) / 2);
+  const { width } = useWindowDimensions();
+  const frame = useSheetFrame({ insets, widest: WIDEST });
   const drag = useSheetDrag({
     motion,
     progress,
@@ -177,19 +175,11 @@ function Panel({
   });
 
   return (
-    <View
-      pointerEvents="box-none"
-      className="flex-1 items-center justify-end"
-      style={{ paddingTop: insets.top }}
-    >
-      {/* 键盘弹出、屏幕又矮时跟着变矮，标题和关闭按钮不会顶到屏幕外面 */}
+    <View {...frame.container}>
       <Animated.View
         onLayout={drag.onLayout}
         pointerEvents="box-none"
-        style={[
-          { width: "100%", maxHeight: height * 0.9, flexShrink: 1, alignItems: "center" },
-          drag.style,
-        ]}
+        style={[frame.slide, { alignItems: "center" }, drag.style]}
         testID={testID}
       >
         <View
@@ -201,10 +191,10 @@ function Panel({
             // 只要上沿一条线，但四边都画，左右两条推到屏幕外面：
             // Android 上只画一边时，左右两侧会露出 1 像素半透明的缝
             width: width + 2,
-            marginBottom: -BELOW,
-            paddingBottom: insets.bottom + BELOW,
-            paddingLeft: Math.max(0, insets.left - spare),
-            paddingRight: Math.max(0, insets.right - spare),
+            // 面板自己往屏幕下面伸，左右两条描边才接得上
+            marginBottom: -frame.below,
+            paddingBottom: insets.bottom + frame.below,
+            ...frame.panel,
           }}
         >
           <GestureDetector gesture={drag.gesture}>

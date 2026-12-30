@@ -1,4 +1,4 @@
-import type { AccessibilityRole, PressableProps } from "react-native";
+import type { AccessibilityRole, PressableProps, ViewProps } from "react-native";
 import { isInactive, type PressStatus, touchSlop } from "./press-state";
 import { spokenState } from "./spoken";
 
@@ -37,6 +37,11 @@ export type PressableState = {
     | "hitSlop"
     | "onPress"
   >;
+  /**
+   * 没传 onPress 时不用 Pressable，把它展开到 View 上：读屏照样念名字和状态，但不念成按钮。
+   * 整块念成一句还是分开念，由组件库写 accessible
+   */
+  view: Pick<ViewProps, "accessibilityLabel" | "accessibilityState" | "accessibilityValue">;
 };
 
 /**
@@ -55,12 +60,16 @@ export function usePressable({
   height,
 }: PressableOptions): PressableState {
   const inactive = isInactive({ disabled, status, pressable: onPress !== undefined });
+  const spoken = {
+    accessibilityLabel: label,
+    ...spokenState({ disabled: inactive, busy: status === "loading", selected, expanded }, value),
+  };
   return {
     inactive,
+    view: spoken,
     props: {
+      ...spoken,
       accessibilityRole: role,
-      accessibilityLabel: label,
-      ...spokenState({ disabled: inactive, busy: status === "loading", selected, expanded }, value),
       disabled: inactive,
       hitSlop: touchSlop(height),
       onPress,

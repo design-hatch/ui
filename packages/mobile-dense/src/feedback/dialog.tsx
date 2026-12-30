@@ -1,5 +1,6 @@
-import { type ReactNode, useEffect, useState } from "react";
-import { AccessibilityInfo, ScrollView, View } from "react-native";
+import { useAnnounce } from "@ui/base-native/announce";
+import { type ReactNode, useState } from "react";
+import { ScrollView, View } from "react-native";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { Button } from "../basic/button";
 import { mergeClasses } from "../common/lib";
@@ -198,9 +199,6 @@ function PopIn({ progress, children }: { progress: SharedValue<number>; children
 }
 
 function DialogError({ text }: { text: string }) {
-  // 出现时念一遍，等读屏把手头的念完再念
-  useEffect(() => {
-    AccessibilityInfo.announceForAccessibilityWithOptions(text, { queue: true });
-  }, [text]);
+  useAnnounce(text);
   return <Text className="text-dense-md text-dense-error-text">{text}</Text>;
 }

@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { AccessibilityInfo, Pressable, View } from "react-native";
+import { useAnnounce } from "@ui/base-native/announce";
+import { Pressable, View } from "react-native";
 import { Collapse } from "../common/collapse";
 import { CloseIcon } from "../common/icons";
 import { cx, useColor } from "../common/lib";
@@ -40,11 +40,8 @@ export function Banner({
   const closeColor = useColor("text-secondary");
   const detailed = message !== undefined || action !== undefined;
 
-  // 出现时念一遍，等读屏把手头的念完再念
   const spoken = message === undefined ? title : `${title}，${message}`;
-  useEffect(() => {
-    if (visible) AccessibilityInfo.announceForAccessibilityWithOptions(spoken, { queue: true });
-  }, [visible, spoken]);
+  useAnnounce(visible ? spoken : undefined);
 
   return (
     <Collapse visible={visible}>

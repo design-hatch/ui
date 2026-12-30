@@ -1,13 +1,14 @@
 import { useSheetDrag } from "@ui/base-native/sheet-drag";
+import { useSheetFrame } from "@ui/base-native/sheet-frame";
 import type { ReactNode } from "react";
-import { useWindowDimensions, View } from "react-native";
+import { View } from "react-native";
 import type { PanGesture } from "react-native-gesture-handler";
 import Animated, { type SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { motion } from "./motion";
 import { Overlay } from "./overlay";
 import { Text } from "./text";
-import { useSheetSides, WIDEST } from "./use-sides";
+import { WIDEST } from "./use-sides";
 import { cx } from "./lib";
 import { backgroundOf, withClasses } from "../parts/classes";
 
@@ -57,32 +58,20 @@ function Panel({
   progress: SharedValue<number>;
 }) {
   const insets = useSafeAreaInsets();
-  const { height: screen } = useWindowDimensions();
-  const sides = useSheetSides();
+  const frame = useSheetFrame({ insets, widest: WIDEST });
   const drag = useSheetDrag({ motion, progress, onClose, enabled: draggable });
 
   return (
-    <View
-      pointerEvents="box-none"
-      className="flex-1 items-center justify-end"
-      style={{ paddingTop: insets.top }}
-    >
-      {/* 键盘弹出、屏幕又矮时跟着变矮，标题和关闭按钮不会顶到屏幕外面 */}
-      <Animated.View
-        onLayout={drag.onLayout}
-        style={[
-          { width: "100%", maxWidth: WIDEST, maxHeight: screen * 0.9, flexShrink: 1 },
-          drag.style,
-        ]}
-        testID={testID}
-      >
-        {/* 往下多铺一截：iOS 27 的键盘上面两个角是圆的，不铺的话角上会露出后面的遮罩 */}
+    <View {...frame.container}>
+      <Animated.View onLayout={drag.onLayout} style={[frame.slide, drag.style]} testID={testID}>
+        {/* 往屏幕下面多铺的一截 */}
         <View
           pointerEvents="none"
           className={withClasses(
-            "absolute inset-x-0 top-full h-10 bg-soft-bg-raised",
+            "absolute inset-x-0 top-full bg-soft-bg-raised",
             backgroundOf(className),
           )}
+          style={{ height: frame.below }}
         />
         <View
           // 项目把面板改窄时要居中
@@ -93,7 +82,7 @@ function Panel({
             ),
             className,
           )}
-          style={sides}
+          style={frame.panel}
         >
           {children(drag.gesture)}
           <View style={{ height: insets.bottom }} />

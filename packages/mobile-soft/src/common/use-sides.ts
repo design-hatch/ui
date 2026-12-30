@@ -1,4 +1,4 @@
-import { useWindowDimensions } from "react-native";
+import { useSheetFrame } from "@ui/base-native/sheet-frame";
 import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 
 /** 从多宽起不再铺满 */
@@ -21,12 +21,9 @@ export function useSides(gap = 0) {
 }
 
 /**
- * 底部弹出的一层最宽 560 并居中，这里算里面的内容还要让出多少：只有碰到左右安全区时才要，例如合上的 iPhone Duo。
- * 弹层盖在整个屏幕上，按屏幕的宽算，不看自己在哪一栏
+ * 底部弹出的一层最宽 560 并居中，这里取里面的内容还要让出多少：只有碰到左右安全区时才要，例如合上的 iPhone Duo。
+ * 从 Sheet 弹出的不用管，自己排布的用，例如地图上的弹层
  */
 export function useSheetSides() {
-  const { width } = useWindowDimensions();
-  const { left, right } = useSafeAreaInsets();
-  const spare = Math.max(0, (width - WIDEST) / 2);
-  return { paddingLeft: Math.max(0, left - spare), paddingRight: Math.max(0, right - spare) };
+  return useSheetFrame({ insets: useSafeAreaInsets(), widest: WIDEST }).panel;
 }
