@@ -5,7 +5,7 @@ import { Collapse } from "../common/collapse";
 import { ChevronRightIcon, HeartFilledIcon, HeartIcon } from "../common/icons";
 import { cx, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
-import { useRowActions } from "../common/row-actions";
+import { useRowActions } from "@ui/base-native/row-actions";
 import { StatusIcon } from "../feedback/status-icon";
 import { Tag } from "../display/tag";
 import { Text } from "../common/text";
@@ -64,7 +64,7 @@ const VISUAL = {
 
 /**
  * 评论项 CommentItem：点文字回复，长按的操作用 ContextMenu 包在外面。
- * 自己没有底色，放进 FlatList，中间用 inset-avatar 的分割线
+ * 自己没有底色，放进 FlatList，中间用 inset-media 的分割线
  */
 export function CommentItem(props: CommentItemProps) {
   const { testID } = props;

@@ -8,7 +8,7 @@
 
 ## 支付方式
 
-“支付方式标志 PaymentLogo”带微信支付、支付宝，只放项目已经接通的几种。移动端传给列表项的 `leading`，分割线用 `inset-avatar`。支付宝的标志带渐变，画不成矢量，安装清单又只能装文本，所以把官方的图缩到显示大小的 4 倍，写成 base64 放在 `payment-logo-images.ts`。
+“支付方式标志 PaymentLogo”带微信支付、支付宝，只放项目已经接通的几种。移动端传给列表项的 `leading`，分割线用 `inset-media`。支付宝的标志带渐变，画不成矢量，安装清单又只能装文本，所以把官方的图缩到显示大小的 4 倍，写成 base64 放在 `payment-logo-images.ts`。
 
 银联、云闪付和 Apple Pay 的标志不收，由项目接通以后自己取得官方文件，移动端按宽 40 以内传给 `leading`：银联和云闪付的标识要有银联的[书面授权](https://cn.unionpay.com/upowhtml/cn/templates/websiteTerms/websiteTerms.html)才能用；Apple 的素材不许随源码分发，标志从 [Apple Pay 营销指南](https://developer.apple.com/apple-pay/marketing/)下载。
 

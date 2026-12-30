@@ -29,7 +29,7 @@
 ## 读屏
 
 - 读屏的状态用基础库 `spoken` 的 `spokenState`：iOS 上 React Native 会把“忙碌”“展开”和复选、单选念成英文。
-- 列表条目用 `row-actions.tsx` 的 `useRowActions` 接住左滑、长按的操作，读屏才用得到。
+- 列表条目用基础库 `row-actions` 的 `useRowActions` 接住左滑、长按的操作，读屏才用得到；用 `ListRow` 拼的行已经接好。
 
 ## 日期
 

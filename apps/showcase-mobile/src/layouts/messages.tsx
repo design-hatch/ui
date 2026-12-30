@@ -14,6 +14,7 @@ import { TopBar } from "@ui/mobile-soft/top-bar";
 import { useScrolled } from "@ui/mobile-soft/use-scrolled";
 import { TAB_BAR_SPACE } from "@ui/mobile-soft/use-sides";
 import { BellIcon, MailOpenIcon, MessageIcon } from "../sample-icons";
+import { Initial } from "./list-leading";
 
 export type Message = {
   /** 头像里的一个字 */
@@ -89,7 +90,7 @@ export function MessagesPage({
         ref={list}
         data={messages}
         keyExtractor={(message) => message.name}
-        divider="inset-avatar"
+        divider="inset-media"
         onRefresh={onRefresh}
         defaultRefreshing={startRefreshing}
         loadMore={messages.length > 0 ? loadMore : undefined}
@@ -118,7 +119,7 @@ export function MessagesPage({
               defaultStage={open?.name === item.name ? open.stage : undefined}
             >
               <ListItem
-                avatar={item.avatar}
+                leading={<Initial text={item.avatar} />}
                 title={item.name}
                 description={item.text}
                 trailing={

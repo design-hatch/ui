@@ -13,7 +13,7 @@ export function PaymentLogoDemo() {
   const [chosen, setChosen] = useState<PaymentMethod>("wechatpay");
   return (
     <Section title="支付方式标志">
-      <ListGroup title="支付方式" divider="inset-avatar">
+      <ListGroup title="支付方式" divider="inset-media">
         {METHODS.map(([method, name]) => (
           <ListItem
             key={method}

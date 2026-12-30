@@ -56,9 +56,9 @@ export function CommentItemDemo() {
     <Section title="评论项">
       <View className="-mx-4 bg-soft-bg-surface">
         <Sample />
-        <Divider inset="inset-avatar" />
+        <Divider inset="inset-media" />
         <Sample author replies />
-        <Divider inset="inset-avatar" />
+        <Divider inset="inset-media" />
         <CommentItem
           name="名字特别长特别长特别长特别长特别长的一个人"
           author="发起人"
@@ -70,15 +70,15 @@ export function CommentItemDemo() {
           onLike={() => {}}
           onReply={() => toast.text("回复")}
         />
-        <Divider inset="inset-avatar" />
+        <Divider inset="inset-media" />
         {failed ? (
           <CommentItem name="小林" text={SHORT} state="failed" onResend={() => setFailed(false)} />
         ) : (
           <CommentItem name="小林" text={SHORT} time="刚刚" onLike={() => {}} onReply={() => {}} />
         )}
-        <Divider inset="inset-avatar" />
+        <Divider inset="inset-media" />
         <CommentItem state="deleted" replies={REPLIES.slice(0, 1)} />
-        <Divider inset="inset-avatar" />
+        <Divider inset="inset-media" />
         <CommentItem state="deleted" />
       </View>
     </Section>

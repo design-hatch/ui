@@ -2,12 +2,15 @@ import { useState } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Banner } from "@ui/mobile-soft/banner";
+import { Badge } from "@ui/mobile-soft/badge";
 import { FlatList } from "@ui/mobile-soft/flat-list";
 import { type IconComponent, useColor } from "@ui/mobile-soft/lib";
-import { ListItem } from "@ui/mobile-soft/list";
+import { ListRow } from "@ui/mobile-soft/list";
+import { Text } from "@ui/mobile-soft/text";
 import { TopBar } from "@ui/mobile-soft/top-bar";
 import { useScrolled } from "@ui/mobile-soft/use-scrolled";
 import { CalendarClockIcon, CheckCheckIcon, HeadsetIcon, ShieldCheckIcon } from "../sample-icons";
+import { Initial } from "./list-leading";
 
 type Notice = {
   title: string;
@@ -90,7 +93,7 @@ export function NotificationsPage({
       />
       <FlatList
         sections={SECTIONS}
-        divider="inset-avatar"
+        divider="inset-media"
         keyExtractor={({ title }) => title}
         onScroll={onScroll}
         contentContainerStyle={{ paddingTop: 8, paddingBottom: insets.bottom + 8 }}
@@ -104,13 +107,10 @@ export function NotificationsPage({
             className="mx-4"
           />
         }
-        renderItem={({ item: { icon, avatar, time, ...item } }) => (
-          <ListItem
-            {...(icon ? { leading: <IconBase icon={icon} /> } : { avatar })}
-            {...item}
-            value={time}
+        renderItem={({ item }) => (
+          <NoticeRow
+            notice={item}
             unread={unread.includes(item.title)}
-            trailing={null}
             onPress={() => {
               setUnread(unread.filter((title) => title !== item.title));
               onOpen();
@@ -119,6 +119,46 @@ export function NotificationsPage({
         )}
       />
     </View>
+  );
+}
+
+/** 右边是时间，没看过的标题加粗、时间后面带红点 */
+function NoticeRow({
+  notice: { icon, avatar, title, description, time },
+  unread,
+  onPress,
+}: {
+  notice: Notice;
+  unread: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <ListRow
+      leading={icon ? <IconBase icon={icon} /> : <Initial text={avatar} />}
+      trailing={
+        <>
+          <Text
+            numberOfLines={1}
+            className="max-w-[50%] shrink text-soft-md text-soft-text-secondary"
+          >
+            {time}
+          </Text>
+          {unread && <Badge accessibilityLabel="未读" />}
+        </>
+      }
+      tall
+      onPress={onPress}
+    >
+      <Text
+        numberOfLines={1}
+        className={`text-soft-lg text-soft-text-primary ${unread ? "font-semibold" : ""}`}
+      >
+        {title}
+      </Text>
+      <Text numberOfLines={1} className="text-soft-sm text-soft-text-secondary">
+        {description}
+      </Text>
+    </ListRow>
   );
 }
 

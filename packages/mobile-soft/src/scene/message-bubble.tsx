@@ -16,7 +16,7 @@ import { ContextMenu, type ContextMenuProps } from "../list/context-menu";
 import { Image } from "../display/image";
 import { cx, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
-import { RowActions, useRowActions } from "../common/row-actions";
+import { RowActions, useRowActions } from "@ui/base-native/row-actions";
 import { Spinner } from "../feedback/spinner";
 import { StatusIcon } from "../feedback/status-icon";
 import { Text } from "../common/text";

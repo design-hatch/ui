@@ -10,7 +10,7 @@ export function DividerDemo() {
         <Divider />
         <Divider inset="inset" />
         <Divider inset="inset-icon" />
-        <Divider inset="inset-avatar" />
+        <Divider inset="inset-media" />
         <Divider inset="inset-image" />
         <Divider label="或" />
       </View>

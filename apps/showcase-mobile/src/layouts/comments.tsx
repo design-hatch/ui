@@ -233,7 +233,7 @@ export function CommentsPage({
         <FlatList
           ref={list}
           data={shown}
-          divider="inset-avatar"
+          divider="inset-media"
           keyExtractor={({ id }) => id}
           keyboardDismissMode="on-drag"
           keyboardShouldPersistTaps="handled"

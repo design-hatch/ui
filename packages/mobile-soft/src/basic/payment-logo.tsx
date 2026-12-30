@@ -22,7 +22,7 @@ const LOGOS: Record<PaymentMethod, ReactElement> = {
 };
 
 /**
- * 支付方式标志 PaymentLogo：放在支付方式的名称前面，传给列表项的 leading，分割线用 inset-avatar。
+ * 支付方式标志 PaymentLogo：放在支付方式的名称前面，传给列表项的 leading，分割线用 inset-media。
  * 名称照官方的写法：微信支付、支付宝。只放项目已经接通的几种。
  * 没有银联、云闪付和 Apple Pay：它们的素材不许随源码分发，接通以后由项目取得官方文件，按宽 40 以内传给 leading
  */

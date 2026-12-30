@@ -2,7 +2,7 @@ import { type ImageSourcePropType, Pressable, View } from "react-native";
 import { cx } from "../common/lib";
 import { Photo } from "../parts/photo";
 import { PressLayer } from "../common/press-layer";
-import { useRowActions } from "../common/row-actions";
+import { useRowActions } from "@ui/base-native/row-actions";
 import { Tag, type TagTone } from "../display/tag";
 import { Text } from "../common/text";
 

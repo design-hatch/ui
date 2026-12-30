@@ -18,7 +18,7 @@ import { closeOpenRow } from "../parts/open-row";
 import { Overlay } from "../common/overlay";
 import { PopIn } from "../parts/pop-in";
 import { PressLayer } from "../common/press-layer";
-import { RowActions } from "../common/row-actions";
+import { RowActions } from "@ui/base-native/row-actions";
 import { Text } from "../common/text";
 
 const WIDTH = 240;

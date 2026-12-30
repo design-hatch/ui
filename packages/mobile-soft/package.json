@@ -82,7 +82,6 @@
     "./quick-date": "./src/form/quick-date.tsx",
     "./radio": "./src/form/radio.tsx",
     "./rating": "./src/form/rating.tsx",
-    "./row-actions": "./src/common/row-actions.tsx",
     "./scan-frame": "./src/scene/scan-frame.tsx",
     "./scan-tool": "./src/scene/scan-tool.tsx",
     "./search-field": "./src/form/search-field.tsx",
@@ -408,10 +407,6 @@
       "./rating": {
         "types": "./dist/form/rating.d.ts",
         "default": "./dist/form/rating.js"
-      },
-      "./row-actions": {
-        "types": "./dist/common/row-actions.d.ts",
-        "default": "./dist/common/row-actions.js"
       },
       "./scan-frame": {
         "types": "./dist/scene/scan-frame.d.ts",
