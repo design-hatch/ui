@@ -35,7 +35,7 @@ export function StatDemo() {
           change="和上周持平"
         />
       </View>
-      <Text className="text-ui-xs text-ui-text-secondary">统计组</Text>
+      <Text className="text-soft-xs text-soft-text-secondary">统计组</Text>
       <StatGroup>
         <Stat label="浏览" value="1,284" unit="次" trend="up" change="比上周多 12%" />
         <Stat label="收藏" value="96" unit="次" trend="down" change="比上周少 8%" />
@@ -45,7 +45,7 @@ export function StatDemo() {
         <Stat label="收藏" value="2,046" />
         <Stat label="足迹" value="36" />
       </StatGroup>
-      <Text className="text-ui-xs text-ui-text-secondary">上升不是好事时，换颜色</Text>
+      <Text className="text-soft-xs text-soft-text-secondary">上升不是好事时，换颜色</Text>
       <StatGroup>
         <Stat label="出错" value="12" unit="次" trend="up" tone="error" change="比上周多 3 次" />
         <Stat

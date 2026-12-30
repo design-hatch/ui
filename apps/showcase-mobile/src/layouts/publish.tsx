@@ -134,8 +134,8 @@ export function PublishPage({
                   importantForAccessibility="no-hide-descendants"
                   className="shrink"
                 >
-                  <Text className="text-ui-md font-medium text-ui-text-primary">人数上限</Text>
-                  <Text className="text-ui-sm text-ui-text-secondary">包括自己</Text>
+                  <Text className="text-soft-md font-medium text-soft-text-primary">人数上限</Text>
+                  <Text className="text-soft-sm text-soft-text-secondary">包括自己</Text>
                 </View>
                 <Stepper
                   label="人数上限，包括自己"

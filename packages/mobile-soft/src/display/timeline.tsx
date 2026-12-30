@@ -49,30 +49,30 @@ export function TimelineItem({ title, description, time, state = "past" }: Timel
         ) : (
           <View
             className={cx(
-              "h-3 w-3 rounded-ui-full",
+              "h-3 w-3 rounded-soft-full",
               state === "current"
-                ? "bg-ui-border-selected"
-                : "border-2 border-ui-border-strong bg-ui-bg-surface",
+                ? "bg-soft-border-selected"
+                : "border-2 border-soft-border-strong bg-soft-bg-surface",
             )}
           />
         )}
-        {!last && <View className="w-0.5 flex-1 bg-ui-border-default" />}
+        {!last && <View className="w-0.5 flex-1 bg-soft-border-default" />}
       </View>
       {/* 文字换行时跟着长高，和下一项之间照样留空 */}
       <View className={cx("flex-1", !last && "pb-5")}>
         <Text
           className={cx(
-            "text-ui-lg",
+            "text-soft-lg",
             state === "current" && "font-semibold",
-            state === "error" ? "text-ui-error-text" : "text-ui-text-primary",
+            state === "error" ? "text-soft-error-text" : "text-soft-text-primary",
           )}
         >
           {title}
         </Text>
         {description !== undefined && (
-          <Text className="text-ui-md text-ui-text-secondary">{description}</Text>
+          <Text className="text-soft-md text-soft-text-secondary">{description}</Text>
         )}
-        <Text className="text-ui-xs text-ui-text-secondary">{time}</Text>
+        <Text className="text-soft-xs text-soft-text-secondary">{time}</Text>
       </View>
     </View>
   );

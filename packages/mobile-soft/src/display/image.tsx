@@ -20,7 +20,7 @@ export type ImageProps = ImageFillProps & {
 /** 图片 Image：加载中显示占位，加载失败时可以点按重试 */
 export function Image({ ratio = "4:3", className, ...image }: ImageProps) {
   return (
-    <View className={cx("overflow-hidden rounded-ui-xl", RATIOS[ratio], className)}>
+    <View className={cx("overflow-hidden rounded-soft-xl", RATIOS[ratio], className)}>
       <ImageFill {...image} />
     </View>
   );

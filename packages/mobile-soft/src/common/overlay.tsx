@@ -160,7 +160,7 @@ export function Overlay({
             accessible={false}
             importantForAccessibility="no"
             onPress={onDismiss}
-            className={cx("flex-1", dim && "bg-ui-bg-overlay")}
+            className={cx("flex-1", dim && "bg-soft-bg-overlay")}
           />
         </Animated.View>
         <KeyboardAvoidingView

@@ -18,9 +18,11 @@ export function FloatingPanel({
   children: ReactNode;
 }) {
   return (
-    <View className={cx("shadow-ui-lg", rounded)}>
+    <View className={cx("shadow-soft-lg", rounded)}>
       {/* 小影子只取它的偏移和模糊，颜色用大影子的 */}
-      <View className={cx("shadow-ui-sm shadow-(color:--ui-shadow-lg-color)", rounded, className)}>
+      <View
+        className={cx("shadow-soft-sm shadow-(color:--soft-shadow-lg-color)", rounded, className)}
+      >
         {children}
       </View>
     </View>

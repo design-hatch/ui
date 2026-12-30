@@ -18,7 +18,7 @@ const STATES: [string, DayState, boolean?][] = [
 ];
 
 function Note({ children }: { children: ReactNode }) {
-  return <Text className="text-ui-xs text-ui-text-secondary">{children}</Text>;
+  return <Text className="text-soft-xs text-soft-text-secondary">{children}</Text>;
 }
 
 export function CalendarDemo() {

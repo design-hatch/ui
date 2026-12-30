@@ -155,7 +155,7 @@ function Media({
   };
 
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <Stack.Screen
         options={{
           statusBarStyle,

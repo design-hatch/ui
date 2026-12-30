@@ -107,7 +107,7 @@ export function FilesPage({
   const [asking, setAsking] = useState(false);
 
   return (
-    <View className="flex-1 bg-ui-bg-surface">
+    <View className="flex-1 bg-soft-bg-surface">
       {selecting ? (
         <TopBar
           surface

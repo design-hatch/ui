@@ -91,10 +91,16 @@ export function Calendar(props: CalendarProps) {
   return (
     <View
       testID={testID}
-      className={cx("gap-1 rounded-ui-2xl bg-ui-bg-surface px-3.5 py-3 shadow-ui-sm", className)}
+      className={cx(
+        "gap-1 rounded-soft-2xl bg-soft-bg-surface px-3.5 py-3 shadow-soft-sm",
+        className,
+      )}
     >
       <View className="min-h-11 flex-row items-center justify-between">
-        <Text accessibilityRole="header" className="text-ui-lg font-semibold text-ui-text-primary">
+        <Text
+          accessibilityRole="header"
+          className="text-soft-lg font-semibold text-soft-text-primary"
+        >
           {formatMonth(month)}
         </Text>
         <View className="flex-row gap-3">
@@ -122,7 +128,7 @@ export function Calendar(props: CalendarProps) {
       >
         {WEEKDAYS.map((name) => (
           <View key={name} className="min-h-7 flex-1 items-center justify-center">
-            <Text className="text-ui-sm text-ui-text-secondary">{name}</Text>
+            <Text className="text-soft-sm text-soft-text-secondary">{name}</Text>
           </View>
         ))}
       </View>
@@ -184,15 +190,15 @@ function dayText(state: DayState, today: boolean): string {
     case "selected":
     case "range-start":
     case "range-end":
-      return "font-semibold text-ui-brand-on-solid";
+      return "font-semibold text-soft-brand-on-solid";
     case "in-range":
-      return "text-ui-brand-text";
+      return "text-soft-brand-text";
     case "disabled":
-      return "text-ui-text-disabled";
+      return "text-soft-text-disabled";
     case "outside":
-      return "text-ui-text-tertiary";
+      return "text-soft-text-tertiary";
     case "default":
-      return today ? "font-semibold text-ui-brand-text" : "text-ui-text-primary";
+      return today ? "font-semibold text-soft-brand-text" : "text-soft-text-primary";
   }
 }
 
@@ -217,18 +223,18 @@ export function DayCell({ day, state = "default", today = false, onPress }: DayC
     >
       {({ pressed }) => (
         <View className="items-center">
-          {bar && <View className={cx("absolute inset-y-0 bg-ui-brand-muted", bar)} />}
+          {bar && <View className={cx("absolute inset-y-0 bg-soft-brand-muted", bar)} />}
           {/* 屏幕窄、格子不到 40 宽时，圆跟着缩小。限制宽度的要单独一层，和长宽比写在一起会变成椭圆 */}
           <View className="w-full max-w-10">
             <View className="aspect-square items-center justify-center">
-              <FadeLayer visible={filled} className="rounded-ui-full bg-ui-brand-solid" />
-              <PressLayer pressed={pressed} className="rounded-ui-full" />
-              <Text className={cx("text-ui-lg", dayText(state, today))}>{day.getDate()}</Text>
+              <FadeLayer visible={filled} className="rounded-soft-full bg-soft-brand-solid" />
+              <PressLayer pressed={pressed} className="rounded-soft-full" />
+              <Text className={cx("text-soft-lg", dayText(state, today))}>{day.getDate()}</Text>
               {today && !filled && (
                 <View
                   className={cx(
-                    "absolute bottom-[3px] h-1 w-1 rounded-ui-full",
-                    state === "disabled" ? "bg-ui-text-disabled" : "bg-ui-brand-text",
+                    "absolute bottom-[3px] h-1 w-1 rounded-soft-full",
+                    state === "disabled" ? "bg-soft-text-disabled" : "bg-soft-brand-text",
                   )}
                 />
               )}

@@ -28,7 +28,7 @@ function MapPage({ onClose }: { onClose: () => void }) {
     transform: [{ translateY: -Math.max(insets.bottom + 8, height.get() + 12) }],
   }));
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <View className="absolute inset-0">
         <SampleMap area="320 540 375 812" />
       </View>
@@ -95,7 +95,7 @@ export function BottomSheetDemo() {
       </Section>
 
       <BottomSheet visible={open === "basic"} onClose={close} title="弹层标题">
-        <Text className="text-ui-md text-ui-text-secondary">
+        <Text className="text-soft-md text-soft-text-secondary">
           放补充内容或少量选项，下拉、点遮罩或点关闭都能收起。
         </Text>
       </BottomSheet>
@@ -106,7 +106,7 @@ export function BottomSheetDemo() {
         primary={{ label: "确定", onPress: close }}
         secondary={{ label: "取消", onPress: close }}
       >
-        <Text className="text-ui-md text-ui-text-secondary">
+        <Text className="text-soft-md text-soft-text-secondary">
           两个按钮左右各一半，主要的放右边。
         </Text>
       </BottomSheet>
@@ -121,7 +121,7 @@ export function BottomSheetDemo() {
         title="排序"
         primary={{ label: "确定", onPress: close }}
       >
-        <Text className="text-ui-md text-ui-text-secondary">只影响这一次的结果。</Text>
+        <Text className="text-soft-md text-soft-text-secondary">只影响这一次的结果。</Text>
         <ListGroup sunken>{sorts}</ListGroup>
       </BottomSheet>
       <BottomSheet
@@ -131,7 +131,7 @@ export function BottomSheetDemo() {
         action={{ label: "重置", onPress: () => setSort(SORTS[0]) }}
         primary={{ label: "查看 12 个结果", onPress: close }}
       >
-        <Text className="text-ui-md text-ui-text-secondary">当前排序：{sort}</Text>
+        <Text className="text-soft-md text-soft-text-secondary">当前排序：{sort}</Text>
       </BottomSheet>
       <BottomSheet
         visible={open === "long"}
@@ -140,7 +140,7 @@ export function BottomSheetDemo() {
         primary={{ label: "知道了", onPress: close }}
       >
         {Array.from({ length: 30 }, (_, index) => (
-          <Text key={index} className="text-ui-md text-ui-text-primary">
+          <Text key={index} className="text-soft-md text-soft-text-primary">
             第 {index + 1} 条，超出的部分在里面滚动
           </Text>
         ))}
@@ -159,7 +159,7 @@ export function BottomSheetDemo() {
         primary={{ label: "同意并继续", onPress: close }}
         secondary={{ label: "不同意", onPress: close }}
       >
-        <Text className="text-ui-md text-ui-text-secondary">
+        <Text className="text-soft-md text-soft-text-secondary">
           没有关闭按钮，点遮罩、下拉都不会收起。
         </Text>
       </BottomSheet>

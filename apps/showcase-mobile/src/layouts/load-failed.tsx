@@ -45,7 +45,7 @@ export function LoadFailedPage({
   onBack?: () => void;
 }) {
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <TopBar title={title} onBack={onBack} />
       <LoadFailed {...props} />
     </View>

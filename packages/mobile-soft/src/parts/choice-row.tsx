@@ -62,8 +62,8 @@ export function ChoiceRow({
           <Text
             className={cx(
               "shrink",
-              size === "lg" ? "text-ui-lg" : "text-ui-md",
-              disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+              size === "lg" ? "text-soft-lg" : "text-soft-md",
+              disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
             )}
           >
             {label}

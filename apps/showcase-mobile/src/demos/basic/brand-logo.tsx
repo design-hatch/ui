@@ -10,8 +10,8 @@ export function BrandLogoDemo() {
       <View className="items-center gap-3 pb-2 pt-4">
         <BrandLogo />
         <View className="items-center">
-          <Text className="text-ui-2xl font-bold text-ui-text-primary">应用名称</Text>
-          <Text className="text-ui-md text-ui-text-secondary">版本 2.4.0</Text>
+          <Text className="text-soft-2xl font-bold text-soft-text-primary">应用名称</Text>
+          <Text className="text-soft-md text-soft-text-secondary">版本 2.4.0</Text>
         </View>
       </View>
     </Section>

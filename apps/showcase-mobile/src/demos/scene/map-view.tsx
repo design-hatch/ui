@@ -110,7 +110,7 @@ function Page({ picking, onClose }: { picking: boolean; onClose: () => void }) {
   const ground = useAnimatedStyle(() => ({ opacity: lift.get() }));
 
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <MapView fullScreen className="absolute inset-0">
         <GestureDetector gesture={pan}>
           <Animated.View style={[SAMPLE_MAP, slide]}>
@@ -149,7 +149,7 @@ function Page({ picking, onClose }: { picking: boolean; onClose: () => void }) {
         <View pointerEvents="none" className="absolute inset-0">
           <Animated.View style={[StyleSheet.absoluteFill, ground]}>
             <View
-              className="absolute h-2 w-4 rounded-ui-full bg-ui-bg-overlay"
+              className="absolute h-2 w-4 rounded-soft-full bg-soft-bg-overlay"
               style={{ left: screen.width / 2 - 8, top: screen.height / 2 - 5 }}
             />
           </Animated.View>
@@ -205,7 +205,7 @@ export function MapViewDemo() {
     <>
       <Section title="地图">
         <SegmentedControl items={STATES} value={state} onValueChange={setState} />
-        <Text className="text-ui-xs text-ui-text-secondary">
+        <Text className="text-soft-xs text-soft-text-secondary">
           小图，整块可以点；加载中停 2.5 秒，失败时点按重试
         </Text>
         <MapView

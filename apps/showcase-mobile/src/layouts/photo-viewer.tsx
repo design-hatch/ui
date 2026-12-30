@@ -162,8 +162,12 @@ export function PhotoViewer({
             style={{ ...sides, paddingBottom: insets.bottom + 16 }}
           >
             <View pointerEvents="none" className="gap-0.5">
-              <Text className="text-ui-lg font-semibold text-ui-text-on-media">{photo.title}</Text>
-              <Text className="text-ui-sm text-ui-text-on-media opacity-80">{photo.credit}</Text>
+              <Text className="text-soft-lg font-semibold text-soft-text-on-media">
+                {photo.title}
+              </Text>
+              <Text className="text-soft-sm text-soft-text-on-media opacity-80">
+                {photo.credit}
+              </Text>
             </View>
             <View pointerEvents="box-none" className="flex-row justify-between">
               <Tool
@@ -331,14 +335,14 @@ function Status({
 }) {
   const color = useColor("text-on-media");
   const box =
-    "h-9 flex-row items-center gap-2 overflow-hidden rounded-ui-full bg-ui-bg-media-overlay";
+    "h-9 flex-row items-center gap-2 overflow-hidden rounded-soft-full bg-soft-bg-media-overlay";
   if (failure !== undefined) {
     return (
       <Pressable accessibilityRole="button" hitSlop={6} onPress={onRetry}>
         {({ pressed }) => (
           <View className={`${box} px-4`}>
             <PressLayer pressed={pressed} />
-            <Text className="text-ui-sm text-ui-text-on-media">{failure}，点按重试</Text>
+            <Text className="text-soft-sm text-soft-text-on-media">{failure}，点按重试</Text>
           </View>
         )}
       </Pressable>
@@ -352,7 +356,7 @@ function Status({
       className={`${box} pl-3 pr-4`}
     >
       <Spinner size={20} color={color} />
-      <Text className="text-ui-sm text-ui-text-on-media">
+      <Text className="text-soft-sm text-soft-text-on-media">
         正在加载原图{progress !== undefined && ` ${Math.round(progress * 100)}%`}
       </Text>
     </View>

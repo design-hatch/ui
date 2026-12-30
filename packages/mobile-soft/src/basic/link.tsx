@@ -63,15 +63,15 @@ function BlockLink({
       {({ pressed }) => (
         <View
           className={cx(
-            "flex-row items-center gap-1 rounded-ui-xs border-b",
-            disabled ? "border-ui-text-disabled" : "border-ui-brand-text",
+            "flex-row items-center gap-1 rounded-soft-xs border-b",
+            disabled ? "border-soft-text-disabled" : "border-soft-brand-text",
           )}
         >
-          <PressLayer pressed={pressed} className="rounded-ui-xs" />
+          <PressLayer pressed={pressed} className="rounded-soft-xs" />
           <Text
             className={cx(
-              size === "lg" ? "text-ui-lg" : "text-ui-md",
-              disabled ? "text-ui-text-disabled" : "text-ui-brand-text",
+              size === "lg" ? "text-soft-lg" : "text-soft-md",
+              disabled ? "text-soft-text-disabled" : "text-soft-brand-text",
             )}
           >
             {label}
@@ -98,8 +98,8 @@ function InlineLink({ label, onPress, disabled = false, testID }: LinkBase) {
       testID={testID}
       className={cx(
         "underline",
-        disabled ? "text-ui-text-disabled" : "text-ui-brand-text",
-        pressed && "bg-ui-bg-pressed",
+        disabled ? "text-soft-text-disabled" : "text-soft-brand-text",
+        pressed && "bg-soft-bg-pressed",
       )}
     >
       {label}

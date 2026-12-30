@@ -10,7 +10,7 @@ export function PermissionNoticeDemo() {
   return (
     <>
       <Section title="权限提示条">
-        <Text className="text-ui-xs text-ui-text-secondary">
+        <Text className="text-soft-xs text-soft-text-secondary">
           只用于 Android，和系统授权框一起出现、一起消失。示例里没有授权框，停 3 秒
         </Text>
         <Button

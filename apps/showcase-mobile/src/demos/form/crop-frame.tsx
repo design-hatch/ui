@@ -34,7 +34,7 @@ function Example({ shape, className }: { shape: "circle" | "rect"; className: st
       {area && (
         <View className="flex-row items-center gap-3">
           <Cropped area={area} round={shape === "circle"} />
-          <Text className="flex-1 text-ui-xs text-ui-text-secondary">
+          <Text className="flex-1 text-soft-xs text-soft-text-secondary">
             {`照这个范围裁出来的样子。位置 ${area.x}, ${area.y}，大小 ${area.width}×${area.height}，原图 ${SIZE.width}×${SIZE.height}`}
           </Text>
         </View>
@@ -48,7 +48,7 @@ function Cropped({ area, round }: { area: CropArea; round: boolean }) {
   const scale = 72 / area.height;
   return (
     <View
-      className={round ? "overflow-hidden rounded-ui-full" : "overflow-hidden"}
+      className={round ? "overflow-hidden rounded-soft-full" : "overflow-hidden"}
       style={{ width: area.width * scale, height: 72 }}
     >
       <Image

@@ -57,7 +57,7 @@ export function SearchField({
         disabled={disabled}
         onPress={() => ref.current?.focus()}
         className={cx(
-          "min-h-12 flex-1 flex-row items-center gap-2 rounded-ui-full px-4",
+          "min-h-12 flex-1 flex-row items-center gap-2 rounded-soft-full px-4",
           fieldBackground({ disabled, sunken }),
         )}
       >
@@ -86,8 +86,8 @@ export function SearchField({
             onBlur?.(event);
           }}
           className={cx(
-            "min-h-12 flex-1 p-0 text-ui-lg",
-            disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+            "min-h-12 flex-1 p-0 text-soft-lg",
+            disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
           )}
         />
         {value !== "" && !disabled && (
@@ -103,7 +103,7 @@ export function SearchField({
             <CircleXIcon size={20} color={iconColor} />
           </Pressable>
         )}
-        <FieldOutline active={focused} className="rounded-ui-full" />
+        <FieldOutline active={focused} className="rounded-soft-full" />
       </Pressable>
       {cancel.mounted && (
         <Animated.View style={[{ flexDirection: "row", overflow: "hidden" }, reveal]}>
@@ -122,7 +122,7 @@ export function SearchField({
               <Text
                 numberOfLines={1}
                 className={cx(
-                  "text-ui-lg text-ui-brand-text transition-opacity duration-100",
+                  "text-soft-lg text-soft-brand-text transition-opacity duration-100",
                   pressed ? "opacity-60" : "opacity-100",
                 )}
               >

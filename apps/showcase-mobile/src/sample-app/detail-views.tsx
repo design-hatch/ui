@@ -35,7 +35,7 @@ export function SampleDetail({ detail, ...actions }: Actions & { detail: Detail 
 /** 右边一栏还没有内容 */
 export function NoDetail() {
   return (
-    <View className="flex-1 justify-center bg-ui-bg-page">
+    <View className="flex-1 justify-center bg-soft-bg-page">
       <PageState type="empty" title="还没有打开内容" message="在左边选一条，会显示在这里。" />
     </View>
   );
@@ -68,7 +68,7 @@ function SampleActivity({ onBack, onCoverChange = () => {} }: Actions) {
     return <LoadFailedPage title="活动详情" offline={offline} onBack={onBack} onRetry={load} />;
   if (!ready)
     return (
-      <View className="flex-1 bg-ui-bg-page">
+      <View className="flex-1 bg-soft-bg-page">
         <Skeleton type="detail" />
         <TopBar variant="cover" onBack={onBack} className="absolute inset-x-0 top-0" />
       </View>

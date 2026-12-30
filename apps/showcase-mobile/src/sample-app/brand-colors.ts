@@ -90,13 +90,13 @@ export function brandVariables({ palette, bright }: Brand): Record<`--${string}`
   if (!palette) return {};
   return {
     ...Object.fromEntries(
-      Object.entries(palette).map(([step, color]) => [`--ui-palette-brand-${step}`, color]),
+      Object.entries(palette).map(([step, color]) => [`--soft-palette-brand-${step}`, color]),
     ),
     ...(bright && {
-      "--color-ui-brand-solid": palette[400],
-      "--color-ui-brand-solid-hover": palette[300],
-      "--color-ui-brand-solid-pressed": palette[500],
-      "--color-ui-brand-on-solid": palette[950],
+      "--color-soft-brand-solid": palette[400],
+      "--color-soft-brand-solid-hover": palette[300],
+      "--color-soft-brand-solid-pressed": palette[500],
+      "--color-soft-brand-on-solid": palette[950],
     }),
   };
 }

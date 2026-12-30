@@ -66,9 +66,9 @@ export function MessageInput({
       // 停在键盘上面时紧贴着它；没有底部安全区的机型，输入区下面至少留 16
       style={{ ...sides, paddingBottom: keyboard > 0 ? keyboard : Math.max(insets.bottom, 12) }}
       className={cx(
-        "bg-ui-bg-page",
+        "bg-soft-bg-page",
         // 影子朝上，主题里没有朝上的，只取它的颜色和模糊
-        covering ? "shadow-[0_0_10px_var(--ui-shadow-sm-color)]" : "shadow-none",
+        covering ? "shadow-[0_0_10px_var(--soft-shadow-sm-color)]" : "shadow-none",
         className,
       )}
     >
@@ -78,8 +78,8 @@ export function MessageInput({
           disabled={disabled}
           onPress={() => field.current?.focus()}
           className={cx(
-            "min-h-12 flex-row items-end gap-1 rounded-ui-3xl p-1",
-            disabled ? "bg-ui-bg-disabled shadow-none" : "bg-ui-bg-raised shadow-ui-sm",
+            "min-h-12 flex-row items-end gap-1 rounded-soft-3xl p-1",
+            disabled ? "bg-soft-bg-disabled shadow-none" : "bg-soft-bg-raised shadow-soft-sm",
           )}
         >
           {onAdd && (
@@ -112,8 +112,8 @@ export function MessageInput({
               style={{ maxHeight: 5 * LINE }}
               className={cx(
                 // iOS 的多行输入框把字压在行的底部，整体上移 2 才和设计稿一样高
-                "min-h-6 p-0 text-ui-lg ios:-top-0.5",
-                disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+                "min-h-6 p-0 text-soft-lg ios:-top-0.5",
+                disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
               )}
             />
           </View>
@@ -124,7 +124,7 @@ export function MessageInput({
             disabled={disabled || value.trim() === ""}
             onPress={onSend}
           />
-          <FieldOutline active={focused} className="rounded-ui-3xl" />
+          <FieldOutline active={focused} className="rounded-soft-3xl" />
         </Pressable>
       </View>
     </View>
@@ -164,16 +164,16 @@ function RoundButton({
           // 没有底色的 View 在 Android 上会被省掉，后来变成有底色的样式时圆角会丢
           collapsable={false}
           className={cx(
-            "h-10 w-10 items-center justify-center rounded-ui-full transition-colors duration-100",
+            "h-10 w-10 items-center justify-center rounded-soft-full transition-colors duration-100",
             primary &&
               (disabled
-                ? "bg-ui-bg-disabled"
+                ? "bg-soft-bg-disabled"
                 : pressed
-                  ? "bg-ui-brand-solid-pressed"
-                  : "bg-ui-brand-solid"),
+                  ? "bg-soft-brand-solid-pressed"
+                  : "bg-soft-brand-solid"),
           )}
         >
-          {!primary && <PressLayer pressed={pressed} className="rounded-ui-full" />}
+          {!primary && <PressLayer pressed={pressed} className="rounded-soft-full" />}
           <Icon size={24} color={color} />
         </View>
       )}

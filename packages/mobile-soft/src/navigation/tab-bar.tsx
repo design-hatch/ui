@@ -85,7 +85,7 @@ export function TabBar<Value extends string>({
             // 四周的留白是 6，右边只让 4，另外 2 是最后一项后面的间隔
             <View pointerEvents="none" className="absolute inset-y-1.5 left-1.5 right-1">
               <Animated.View style={[{ flex: 1, width: `${100 / items.length}%` }, slide]}>
-                <View className="mr-0.5 flex-1 rounded-ui-full bg-ui-brand-muted" />
+                <View className="mr-0.5 flex-1 rounded-soft-full bg-soft-brand-muted" />
               </Animated.View>
             </View>
           )}
@@ -157,7 +157,7 @@ function Item({
           >
             {/* 选中时描一圈 2 的底色，把标记和图标分开 */}
             <Animated.View style={[StyleSheet.absoluteFill, covered]}>
-              <View className="flex-1 rounded-ui-full bg-ui-brand-muted" />
+              <View className="flex-1 rounded-soft-full bg-soft-brand-muted" />
             </Animated.View>
             <UnreadBadge unread={unread} />
           </View>
@@ -181,8 +181,8 @@ function Face({
       <Text
         numberOfLines={1}
         className={cx(
-          "text-ui-2xs",
-          selected ? "font-semibold text-ui-brand-text" : "font-medium text-ui-text-secondary",
+          "text-soft-2xs",
+          selected ? "font-semibold text-soft-brand-text" : "font-medium text-soft-text-secondary",
         )}
       >
         {label}

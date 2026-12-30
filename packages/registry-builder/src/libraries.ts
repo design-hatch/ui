@@ -12,6 +12,8 @@ export type Library = {
   name: string;
   /** 端的名字，对应 apps/showcase-<端> */
   platform: string;
+  /** 风格名，也是类名和变量的前缀 */
+  style: string;
   dir: string;
   catalog: Catalog;
   manifest: {
@@ -32,8 +34,9 @@ export async function loadLibraries(): Promise<Library[]> {
     if (!existsSync(file)) continue;
     const loaded: { default: Catalog } = await import(pathToFileURL(file).href);
     const manifest = JSON.parse(readFileSync(resolve(dir, "package.json"), "utf8"));
-    const [platform = name] = name.split("-");
-    libraries.push({ name, platform, dir, catalog: loaded.default, manifest });
+    const [platform = name, ...rest] = name.split("-");
+    const style = rest.join("-");
+    libraries.push({ name, platform, style, dir, catalog: loaded.default, manifest });
   }
   return libraries;
 }

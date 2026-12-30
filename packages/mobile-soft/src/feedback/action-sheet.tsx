@@ -54,15 +54,15 @@ export function ActionSheet({ visible, onClose, title, message, items, testID }:
         <GestureDetector gesture={pan}>
           <View collapsable={false} className="shrink pt-2">
             {title !== undefined && (
-              <View className="border-b border-ui-border-default px-4 pb-3 pt-2">
+              <View className="border-b border-soft-border-default px-4 pb-3 pt-2">
                 <Text
                   accessibilityRole="header"
-                  className="text-ui-lg font-semibold text-ui-text-primary"
+                  className="text-soft-lg font-semibold text-soft-text-primary"
                 >
                   {title}
                 </Text>
                 {message !== undefined && (
-                  <Text className="text-ui-sm text-ui-text-secondary">{message}</Text>
+                  <Text className="text-soft-sm text-soft-text-secondary">{message}</Text>
                 )}
               </View>
             )}
@@ -118,12 +118,12 @@ export function ActionSheetItem({
           {Icon && <Icon size={24} color={iconColor} />}
           <Text
             className={cx(
-              "flex-1 text-ui-lg",
+              "flex-1 text-soft-lg",
               disabled
-                ? "text-ui-text-disabled"
+                ? "text-soft-text-disabled"
                 : danger
-                  ? "text-ui-error-text"
-                  : "text-ui-text-primary",
+                  ? "text-soft-error-text"
+                  : "text-soft-text-primary",
             )}
           >
             {label}

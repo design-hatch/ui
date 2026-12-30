@@ -8,7 +8,7 @@ type Variables = Record<string, string | undefined>;
 
 /** 移动端的主题：深色只有一段 @media，写在文件最后，没写到的和浅色相同 */
 const [base = "", night = ""] = readFileSync(
-  new URL("../../../packages/tokens/dist/native.css", import.meta.url),
+  new URL("../../../packages/tokens/dist/native-soft.css", import.meta.url),
   "utf8",
 ).split("@media (prefers-color-scheme: dark)");
 const read = (css: string) =>
@@ -37,8 +37,8 @@ const luminance = (hex: string) => {
   return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
 };
 
-const brand = (step: number) => `--ui-palette-brand-${step}`;
-const color = (name: string) => `--color-ui-${name}`;
+const brand = (step: number) => `--soft-palette-brand-${step}`;
+const color = (name: string) => `--color-soft-${name}`;
 const BOTH = ["light", "dark"] as const;
 /** design/foundations/README.md“换肤”那张清单：哪种外观、字或线、底色、至少几比一 */
 const CHECKS: [Mode, string, string, number][] = [

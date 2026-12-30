@@ -46,8 +46,8 @@ export function MapView({
     <View
       testID={testID}
       className={cx(
-        "overflow-hidden bg-ui-bg-sunken",
-        !fullScreen && "min-h-45 rounded-ui-2xl",
+        "overflow-hidden bg-soft-bg-sunken",
+        !fullScreen && "min-h-45 rounded-soft-2xl",
         className,
       )}
     >
@@ -74,7 +74,7 @@ export function MapView({
   );
 }
 
-const COVER = "absolute inset-0 items-center justify-center gap-2 bg-ui-bg-disabled px-4";
+const COVER = "absolute inset-0 items-center justify-center gap-2 bg-soft-bg-disabled px-4";
 
 function Loading() {
   const color = useColor("text-secondary");
@@ -86,7 +86,7 @@ function Loading() {
       className={COVER}
     >
       <Spinner size={24} color={color} />
-      <Text className="text-ui-sm text-ui-text-secondary">正在加载地图…</Text>
+      <Text className="text-soft-sm text-soft-text-secondary">正在加载地图…</Text>
     </View>
   );
 }
@@ -105,7 +105,7 @@ function Failed({ onRetry }: { onRetry?: () => void }) {
         <View className={COVER}>
           <PressLayer pressed={pressed} />
           <MapPinOffIcon size={24} color={color} />
-          <Text className="text-center text-ui-sm text-ui-text-secondary">
+          <Text className="text-center text-soft-sm text-soft-text-secondary">
             地图没有加载出来，点按重试
           </Text>
         </View>

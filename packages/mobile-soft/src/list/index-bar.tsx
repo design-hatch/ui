@@ -108,7 +108,7 @@ export function IndexBar({
           className="max-h-full w-12 items-end pr-1"
         >
           <View style={{ paddingVertical: PADDING }} className="w-6 shrink items-center">
-            <FadeLayer visible={dragging} className="rounded-ui-full bg-ui-bg-sunken" />
+            <FadeLayer visible={dragging} className="rounded-soft-full bg-soft-bg-sunken" />
             {letters.map((letter) => (
               <IndexLetter key={letter} letter={letter} active={letter === current} />
             ))}
@@ -129,11 +129,13 @@ export function IndexLetter({ letter, active = false }: { letter: string; active
   return (
     <View className="h-4.5 w-6 shrink items-center justify-center">
       <View className="h-4.5 w-4.5 items-center justify-center">
-        <FadeLayer visible={active} className="rounded-ui-full bg-ui-brand-solid" />
+        <FadeLayer visible={active} className="rounded-soft-full bg-soft-brand-solid" />
         <Text
           className={cx(
-            "text-ui-2xs",
-            active ? "font-semibold text-ui-brand-on-solid" : "font-medium text-ui-text-secondary",
+            "text-soft-2xs",
+            active
+              ? "font-semibold text-soft-brand-on-solid"
+              : "font-medium text-soft-text-secondary",
           )}
         >
           {letter}
@@ -167,8 +169,8 @@ function Bubble({ letter, at, count }: { letter?: string; at: number; count: num
       >
         <Animated.View style={[{ position: "absolute", right: 0 }, follow]}>
           <PopIn progress={progress} style={{ marginTop: -BUBBLE / 2 }}>
-            <View className="h-14 w-14 items-center justify-center rounded-ui-full bg-ui-brand-solid shadow-ui-lg">
-              <Text className="text-ui-3xl font-semibold text-ui-brand-on-solid">{shown}</Text>
+            <View className="h-14 w-14 items-center justify-center rounded-soft-full bg-soft-brand-solid shadow-soft-lg">
+              <Text className="text-soft-3xl font-semibold text-soft-brand-on-solid">{shown}</Text>
             </View>
           </PopIn>
         </Animated.View>

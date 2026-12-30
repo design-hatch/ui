@@ -17,7 +17,7 @@ export function TagDemo() {
   return (
     <Section title="标签">
       {/* 标签一般用在白卡片上的列表项和卡片里 */}
-      <View className="gap-3 rounded-ui-2xl bg-ui-bg-surface p-4 shadow-ui-sm">
+      <View className="gap-3 rounded-soft-2xl bg-soft-bg-surface p-4 shadow-soft-sm">
         {VARIANTS.map((variant) => (
           <View key={variant} className="flex-row flex-wrap gap-2">
             {TONES.map(([tone, label]) => (

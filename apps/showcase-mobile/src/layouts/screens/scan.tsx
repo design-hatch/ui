@@ -73,7 +73,7 @@ function SampleCamera({ code: Code = QrCodeIcon }: { code?: IconComponent }) {
           width: PAPER,
           height: PAPER,
         }}
-        className="items-center justify-center rounded-ui-md bg-ui-text-on-media"
+        className="items-center justify-center rounded-soft-md bg-soft-text-on-media"
       >
         <Code size={152} color={ink} />
       </View>

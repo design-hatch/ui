@@ -23,18 +23,21 @@ export function Checkbox({ value, onValueChange, error = false, ...row }: Checkb
 
   const look = (pressed: boolean) => {
     if (!filled) {
-      if (disabled) return "border-ui-border-default bg-ui-bg-disabled";
-      return cx("bg-ui-bg-surface", error ? "border-ui-error-text" : "border-ui-border-strong");
+      if (disabled) return "border-soft-border-default bg-soft-bg-disabled";
+      return cx(
+        "bg-soft-bg-surface",
+        error ? "border-soft-error-text" : "border-soft-border-strong",
+      );
     }
     // 选中后没有描边：描边一直留着，颜色和底色相同，切换时框里的内容不会跳
-    if (disabled) return "border-ui-text-disabled bg-ui-text-disabled";
+    if (disabled) return "border-soft-text-disabled bg-soft-text-disabled";
     if (error)
       return pressed
-        ? "border-ui-error-solid-pressed bg-ui-error-solid-pressed"
-        : "border-ui-error-solid bg-ui-error-solid";
+        ? "border-soft-error-solid-pressed bg-soft-error-solid-pressed"
+        : "border-soft-error-solid bg-soft-error-solid";
     return pressed
-      ? "border-ui-brand-solid-pressed bg-ui-brand-solid-pressed"
-      : "border-ui-brand-solid bg-ui-brand-solid";
+      ? "border-soft-brand-solid-pressed bg-soft-brand-solid-pressed"
+      : "border-soft-brand-solid bg-soft-brand-solid";
   };
 
   return (
@@ -46,7 +49,7 @@ export function Checkbox({ value, onValueChange, error = false, ...row }: Checkb
       mark={(pressed) => (
         <View
           className={cx(
-            "h-6 w-6 items-center justify-center overflow-hidden rounded-ui-md border-2 transition-colors duration-100",
+            "h-6 w-6 items-center justify-center overflow-hidden rounded-soft-md border-2 transition-colors duration-100",
             look(pressed),
           )}
         >

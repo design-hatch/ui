@@ -97,7 +97,7 @@ export function TopBar(props: TopBarProps) {
     >
       <FadeLayer
         visible={scrolled && !onPicture}
-        className={cx("shadow-ui-sm", surface ? "bg-ui-bg-surface" : "bg-ui-bg-page")}
+        className={cx("shadow-soft-sm", surface ? "bg-soft-bg-surface" : "bg-soft-bg-page")}
       />
       <Row {...props} />
       {children}
@@ -110,7 +110,7 @@ export function LargeTitle({ children }: { children: string }) {
   return (
     <Text
       accessibilityRole="header"
-      className="px-4 pb-5 text-ui-3xl font-bold leading-8 text-ui-text-primary"
+      className="px-4 pb-5 text-soft-3xl font-bold leading-8 text-soft-text-primary"
     >
       {children}
     </Text>
@@ -125,7 +125,7 @@ function Row(props: TopBarProps) {
           <Text
             accessibilityRole="header"
             numberOfLines={1}
-            className="flex-1 text-ui-3xl font-bold text-ui-text-primary"
+            className="flex-1 text-soft-3xl font-bold text-soft-text-primary"
           >
             {props.title}
           </Text>
@@ -169,12 +169,12 @@ function Row(props: TopBarProps) {
             <Text
               accessibilityRole="header"
               numberOfLines={1}
-              className="text-ui-lg font-semibold text-ui-text-primary"
+              className="text-soft-lg font-semibold text-soft-text-primary"
             >
               {props.title}
             </Text>
             {props.description !== undefined && (
-              <Text numberOfLines={1} className="text-ui-xs text-ui-text-secondary">
+              <Text numberOfLines={1} className="text-soft-xs text-soft-text-secondary">
                 {props.description}
               </Text>
             )}
@@ -204,11 +204,11 @@ function Row(props: TopBarProps) {
           </View>
           <View pointerEvents="none" className="flex-1 items-center px-2">
             {props.title && (
-              <View className="rounded-ui-full bg-ui-bg-media-overlay px-4 py-1">
+              <View className="rounded-soft-full bg-soft-bg-media-overlay px-4 py-1">
                 <Text
                   accessibilityRole="header"
                   numberOfLines={1}
-                  className="text-ui-lg font-semibold text-ui-text-on-media"
+                  className="text-soft-lg font-semibold text-soft-text-on-media"
                 >
                   {props.title}
                 </Text>
@@ -247,7 +247,7 @@ function Title({ title, className }: { title?: string; className?: string }) {
     <Text
       accessibilityRole="header"
       numberOfLines={1}
-      className={cx("flex-1 text-ui-xl font-semibold text-ui-text-primary", className)}
+      className={cx("flex-1 text-soft-xl font-semibold text-soft-text-primary", className)}
     >
       {title}
     </Text>

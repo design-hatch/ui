@@ -70,8 +70,8 @@ export function PermissionSheet(props: PermissionSheetProps) {
           <View collapsable={false} className="items-center gap-6 px-4 pb-3 pt-8">
             <View
               className={cx(
-                "h-16 w-16 items-center justify-center rounded-ui-full",
-                denied ? "bg-ui-bg-sunken" : "bg-ui-brand-muted",
+                "h-16 w-16 items-center justify-center rounded-soft-full",
+                denied ? "bg-soft-bg-sunken" : "bg-soft-brand-muted",
               )}
             >
               <Icon size={32} color={iconColor} />
@@ -79,11 +79,13 @@ export function PermissionSheet(props: PermissionSheetProps) {
             <View className="w-full gap-2 px-4">
               <Text
                 accessibilityRole="header"
-                className="text-center text-ui-xl font-semibold text-ui-text-primary"
+                className="text-center text-soft-xl font-semibold text-soft-text-primary"
               >
                 {title}
               </Text>
-              <Text className="text-center text-ui-md text-ui-text-secondary">{description}</Text>
+              <Text className="text-center text-soft-md text-soft-text-secondary">
+                {description}
+              </Text>
             </View>
             <View className="w-full flex-row gap-3">
               {props.state === "denied" ? (

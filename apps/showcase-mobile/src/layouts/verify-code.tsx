@@ -76,7 +76,7 @@ export function VerifyCodePage({
     <AccountFrame title="输入验证码" onBack={onBack}>
       <View className="gap-6 px-4 pt-2">
         <View className="items-start gap-1">
-          <Text className="text-ui-lg text-ui-text-secondary">
+          <Text className="text-soft-lg text-soft-text-secondary">
             {`${LENGTH} 位验证码已发送到 ${target}`}
           </Text>
           {change && <Link size="md" label={change.label} onPress={change.onPress} />}

@@ -72,7 +72,7 @@ function LoadingArea({
             className={cx("items-center", inline ? "flex-row gap-2" : "gap-3")}
           >
             <Spinner size={inline ? 20 : 40} color={color} />
-            <Text className="text-ui-md text-ui-text-secondary">{label}</Text>
+            <Text className="text-soft-md text-soft-text-secondary">{label}</Text>
           </View>
         </Animated.View>
       )}
@@ -88,7 +88,7 @@ function LoadingOverlay({ visible, label = "正在加载…" }: { visible: boole
       {(progress) => (
         <View className="flex-1 items-center justify-center">
           <PopIn progress={progress}>
-            <FloatingPanel rounded="rounded-ui-3xl" className="bg-ui-bg-raised">
+            <FloatingPanel rounded="rounded-soft-3xl" className="bg-soft-bg-raised">
               <View
                 accessible
                 accessibilityRole="progressbar"
@@ -96,7 +96,7 @@ function LoadingOverlay({ visible, label = "正在加载…" }: { visible: boole
                 className="min-h-32 w-32 items-center justify-center gap-3 p-3"
               >
                 <Spinner size={40} color={color} />
-                <Text className="text-center text-ui-md font-medium text-ui-text-primary">
+                <Text className="text-center text-soft-md font-medium text-soft-text-primary">
                   {label}
                 </Text>
               </View>

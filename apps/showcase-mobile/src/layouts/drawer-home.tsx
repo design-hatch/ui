@@ -60,7 +60,7 @@ export function DrawerHomePage({
   const [open, setOpen] = useState(startOpen);
   const { scrolled, onScroll } = useScrolled();
   return (
-    <View className="flex-1 bg-ui-bg-surface">
+    <View className="flex-1 bg-soft-bg-surface">
       <TopBar
         surface
         title="首页"

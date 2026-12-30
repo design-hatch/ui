@@ -15,18 +15,18 @@ export function Radio({ selected, onPress, error = false, ...row }: RadioProps) 
   const { disabled } = row;
   const border = disabled
     ? selected
-      ? "border-ui-text-disabled"
-      : "border-ui-border-default"
+      ? "border-soft-text-disabled"
+      : "border-soft-border-default"
     : error
-      ? "border-ui-error-text"
+      ? "border-soft-error-text"
       : selected
-        ? "border-ui-border-selected"
-        : "border-ui-border-strong";
+        ? "border-soft-border-selected"
+        : "border-soft-border-strong";
   const dot = disabled
-    ? "bg-ui-text-disabled"
+    ? "bg-soft-text-disabled"
     : error
-      ? "bg-ui-error-text"
-      : "bg-ui-border-selected";
+      ? "bg-soft-error-text"
+      : "bg-soft-border-selected";
 
   return (
     <ChoiceRow
@@ -37,15 +37,15 @@ export function Radio({ selected, onPress, error = false, ...row }: RadioProps) 
       mark={(pressed) => (
         <View
           className={cx(
-            "h-6 w-6 items-center justify-center overflow-hidden rounded-ui-full border-2 transition-colors duration-100",
-            disabled ? "bg-ui-bg-disabled" : "bg-ui-bg-surface",
+            "h-6 w-6 items-center justify-center overflow-hidden rounded-soft-full border-2 transition-colors duration-100",
+            disabled ? "bg-soft-bg-disabled" : "bg-soft-bg-surface",
             border,
           )}
         >
           <PressLayer pressed={pressed} />
           <View
             className={cx(
-              "h-3 w-3 rounded-ui-full transition-opacity duration-100",
+              "h-3 w-3 rounded-soft-full transition-opacity duration-100",
               dot,
               selected ? "opacity-100" : "opacity-0",
             )}

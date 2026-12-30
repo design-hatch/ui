@@ -54,11 +54,11 @@ export function SocialLoginButton({
       {({ pressed }) => (
         <View
           className={cx(
-            "flex-row items-center justify-center gap-3 rounded-ui-full bg-ui-bg-raised shadow-ui-sm",
+            "flex-row items-center justify-center gap-3 rounded-soft-full bg-soft-bg-raised shadow-soft-sm",
             iconOnly ? "flex-1" : "min-h-14 px-6",
           )}
         >
-          <PressLayer pressed={pressed} className="rounded-ui-full" />
+          <PressLayer pressed={pressed} className="rounded-soft-full" />
           {/* 转圈比标志窄，占一样宽，换过去时文字不会挪 */}
           <View className={cx("items-center", !iconOnly && "w-6")}>
             {loading ? (
@@ -68,7 +68,7 @@ export function SocialLoginButton({
             )}
           </View>
           {!iconOnly && (
-            <Text className="shrink py-1 text-center text-ui-lg font-semibold text-ui-text-primary">
+            <Text className="shrink py-1 text-center text-soft-lg font-semibold text-soft-text-primary">
               {label}
             </Text>
           )}

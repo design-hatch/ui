@@ -98,9 +98,9 @@ export function RatingSummary({ score, description, className }: RatingSummaryPr
       className={cx("flex-row items-center gap-1", className)}
     >
       <Star size={16} color={solid} />
-      <Text className="text-ui-md font-semibold text-ui-text-primary">{text}</Text>
+      <Text className="text-soft-md font-semibold text-soft-text-primary">{text}</Text>
       {description && (
-        <Text numberOfLines={1} className="shrink text-ui-sm text-ui-text-secondary">
+        <Text numberOfLines={1} className="shrink text-soft-sm text-soft-text-secondary">
           {description}
         </Text>
       )}

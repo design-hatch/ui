@@ -13,7 +13,7 @@ export function DemoPage({ title, names }: { title: string; names: readonly stri
   const dark = useDark();
   const { scrolled, onScroll } = useScrolled();
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <TopBar
         title={title}
         onBack={router.back}

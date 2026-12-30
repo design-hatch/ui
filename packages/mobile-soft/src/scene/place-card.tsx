@@ -39,7 +39,7 @@ export function PlaceCard({
   return (
     <View
       testID={testID}
-      className={cx("gap-4 rounded-ui-3xl bg-ui-bg-raised p-4 shadow-ui-lg", className)}
+      className={cx("gap-4 rounded-soft-3xl bg-soft-bg-raised p-4 shadow-soft-lg", className)}
     >
       {/* 名称加地址正好高 46，加载时占一样高，卡片不会跳 */}
       <View accessibilityLiveRegion="polite" className="min-h-[46px] justify-center">
@@ -51,16 +51,16 @@ export function PlaceCard({
             className="flex-row items-center gap-2"
           >
             <Spinner size={20} color={spinnerColor} />
-            <Text className="shrink text-ui-md text-ui-text-secondary">正在获取地址…</Text>
+            <Text className="shrink text-soft-md text-soft-text-secondary">正在获取地址…</Text>
           </View>
         ) : (
           <View accessible className="gap-0.5">
-            <Text className="text-ui-lg font-semibold text-ui-text-primary">{title}</Text>
+            <Text className="text-soft-lg font-semibold text-soft-text-primary">{title}</Text>
             {description !== undefined && (
-              <Text className="text-ui-sm text-ui-text-secondary">{description}</Text>
+              <Text className="text-soft-sm text-soft-text-secondary">{description}</Text>
             )}
             {distance !== undefined && (
-              <Text className="text-ui-sm text-ui-text-secondary">{distance}</Text>
+              <Text className="text-soft-sm text-soft-text-secondary">{distance}</Text>
             )}
           </View>
         )}

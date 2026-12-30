@@ -4,6 +4,7 @@ import {
   blurryLines,
   cancelledOutlines,
   comparedLetters,
+  foreignPrefixes,
   handlesWithoutDeps,
   loosePortals,
   nodesInParagraphs,
@@ -152,4 +153,28 @@ test("相对浏览器的位置和大小要报", () => {
     'const box = make("fixed top-0 left-0 -z-50 p-6");',
     '<table className="table-fixed" />',
   );
+});
+
+test("别的前缀的类名、变量名要报，包名和系统字体名不报", () => {
+  const find = (line: string) => foreignPrefixes(new Map([["a.tsx", line]]), ["ui"]);
+  assert.deepEqual(find('cx("p-2 bg-ui-bg-page")'), ["a.tsx:1 bg-ui-bg-page"]);
+  for (const line of [
+    '"bg-ui-bg-page"',
+    '"active:rounded-t-ui-3xl"',
+    "`rounded-ui-${size}`",
+    "`${kind}-ui-sm`",
+    '"shadow-(color:--ui-shadow-lg-color)"',
+    "var(--color-ui-brand-solid)",
+    "`--ui-palette-brand-${step}`",
+    'const radius = "ui-full";',
+  ])
+    assert.equal(find(line).length, 1, `应该查出一处：${line}`);
+  for (const line of [
+    '"bg-soft-bg-page --soft-palette-brand-50"',
+    'import { Button } from "@ui/mobile-soft/button";',
+    "ui-monospace, ui-sans-serif, system-ui",
+    '"scheme": "ui-showcase"',
+    "和 ui-demo 用的是同一套",
+  ])
+    assert.deepEqual(find(line), [], `不该报：${line}`);
 });

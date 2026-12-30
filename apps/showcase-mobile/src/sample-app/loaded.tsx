@@ -24,7 +24,7 @@ export function Loaded({
   if (status === "failed")
     return <LoadFailedPage title={title} offline={offline} onBack={onBack} onRetry={load} />;
   return (
-    <View className="flex-1 bg-ui-bg-surface">
+    <View className="flex-1 bg-soft-bg-surface">
       <TopBar surface title={title} onBack={onBack} />
       <View className="pt-4" style={sides}>
         <Skeleton type="list" />

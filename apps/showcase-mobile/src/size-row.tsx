@@ -14,7 +14,7 @@ export function SizeRow({
 }) {
   return (
     <View className="flex-row items-center gap-1">
-      <Text className="w-7 text-ui-xs text-ui-text-secondary">{label}</Text>
+      <Text className="w-7 text-soft-xs text-soft-text-secondary">{label}</Text>
       {Children.map(children, (child, index) => (
         <View className="shrink grow items-center" style={{ flexBasis: sizes[index] }}>
           {child}
@@ -29,7 +29,7 @@ export function SizeHeader({ sizes }: { sizes: readonly number[] }) {
   return (
     <SizeRow label="尺寸" sizes={sizes}>
       {sizes.map((size) => (
-        <Text key={size} className="text-ui-xs text-ui-text-secondary">
+        <Text key={size} className="text-soft-xs text-soft-text-secondary">
           {size}
         </Text>
       ))}

@@ -8,7 +8,7 @@ import { Section } from "../../section";
 function Labeled({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View className="gap-2">
-      <Text className="text-ui-xs text-ui-text-secondary">{label}</Text>
+      <Text className="text-soft-xs text-soft-text-secondary">{label}</Text>
       {children}
     </View>
   );

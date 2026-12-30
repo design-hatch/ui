@@ -119,7 +119,7 @@ function Panel({
       <GestureDetector gesture={pan}>
         <Animated.View style={[{ width }, slide]} testID={testID}>
           <View
-            className="flex-1 gap-2 rounded-r-ui-3xl bg-ui-bg-raised pr-4 shadow-ui-lg"
+            className="flex-1 gap-2 rounded-r-soft-3xl bg-soft-bg-raised pr-4 shadow-soft-lg"
             // 设计稿上是 64 和 40，减去 iPhone 17 的安全区 62 和 34。iPhone Duo 上边没有安全区，至少留 16
             style={{
               paddingTop: Math.max(insets.top + 2, 16),
@@ -131,11 +131,14 @@ function Panel({
               <View accessible className="flex-row items-center gap-3 px-3 pb-4">
                 <Avatar name={user.name} image={user.image} />
                 <View className="flex-1">
-                  <Text numberOfLines={1} className="text-ui-lg font-semibold text-ui-text-primary">
+                  <Text
+                    numberOfLines={1}
+                    className="text-soft-lg font-semibold text-soft-text-primary"
+                  >
                     {user.name}
                   </Text>
                   {user.description !== undefined && (
-                    <Text numberOfLines={1} className="text-ui-sm text-ui-text-secondary">
+                    <Text numberOfLines={1} className="text-soft-sm text-soft-text-secondary">
                       {user.description}
                     </Text>
                   )}
@@ -165,14 +168,14 @@ function DrawerItem({ label, icon: Icon, count, selected = false, onPress }: Dra
     <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress}>
       {({ pressed }) => (
         <View className="min-h-12 flex-row items-center gap-3 px-3">
-          <FadeLayer visible={selected} className="rounded-ui-xl bg-ui-brand-muted" />
-          <PressLayer pressed={pressed} className="rounded-ui-xl" />
+          <FadeLayer visible={selected} className="rounded-soft-xl bg-soft-brand-muted" />
+          <PressLayer pressed={pressed} className="rounded-soft-xl" />
           <Icon size={24} color={iconColor} />
           <Text
             numberOfLines={1}
             className={cx(
-              "flex-1 text-ui-lg",
-              selected ? "font-semibold text-ui-brand-text" : "text-ui-text-primary",
+              "flex-1 text-soft-lg",
+              selected ? "font-semibold text-soft-brand-text" : "text-soft-text-primary",
             )}
           >
             {label}
@@ -180,8 +183,8 @@ function DrawerItem({ label, icon: Icon, count, selected = false, onPress }: Dra
           {count !== undefined && (
             <Text
               className={cx(
-                "text-ui-sm",
-                selected ? "text-ui-brand-text" : "text-ui-text-secondary",
+                "text-soft-sm",
+                selected ? "text-soft-brand-text" : "text-soft-text-secondary",
               )}
             >
               {count}

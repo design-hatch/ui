@@ -138,7 +138,7 @@ function Pin({ look, icon: Icon }: { look: keyof typeof PINS; icon: IconComponen
     <View style={{ width, height }}>
       {/* 影子只能加在方形和圆形上，所以垫一个和圆头一样大的圆 */}
       <View
-        className="absolute rounded-ui-full shadow-ui-md"
+        className="absolute rounded-soft-full shadow-soft-md"
         style={{ top: edge, left: edge, right: edge, height: width - edge * 2 }}
       />
       <View className="absolute inset-0">
@@ -164,8 +164,8 @@ function Cluster({ count, onPress, testID }: ClusterProps & { testID?: string })
       onPress={onPress}
       testID={testID}
     >
-      <View className="min-h-11 min-w-11 items-center justify-center rounded-ui-full bg-ui-bg-raised px-2 shadow-ui-md">
-        <Text className="text-ui-lg font-bold text-ui-brand-text">{count}</Text>
+      <View className="min-h-11 min-w-11 items-center justify-center rounded-soft-full bg-soft-bg-raised px-2 shadow-soft-md">
+        <Text className="text-soft-lg font-bold text-soft-brand-text">{count}</Text>
       </View>
     </Pressable>
   );
@@ -182,9 +182,9 @@ function Me({ testID }: { testID?: string }) {
       className="h-18 w-18 items-center justify-center"
     >
       {/* 定位的精度范围 */}
-      <View className="absolute inset-0 rounded-ui-full bg-ui-brand-solid opacity-16" />
-      <View className="h-6 w-6 items-center justify-center rounded-ui-full bg-ui-control-knob shadow-ui-sm">
-        <View className="h-4 w-4 rounded-ui-full bg-ui-brand-solid" />
+      <View className="absolute inset-0 rounded-soft-full bg-soft-brand-solid opacity-16" />
+      <View className="h-6 w-6 items-center justify-center rounded-soft-full bg-soft-control-knob shadow-soft-sm">
+        <View className="h-4 w-4 rounded-soft-full bg-soft-brand-solid" />
       </View>
     </View>
   );

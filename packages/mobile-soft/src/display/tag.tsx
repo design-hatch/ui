@@ -7,39 +7,39 @@ export type TagTone = "neutral" | "brand" | "success" | "warning" | "error" | "i
 
 const TONES: Record<TagTone, { subtle: string; outline: string; text: string; icon: string }> = {
   neutral: {
-    subtle: "bg-ui-bg-disabled",
-    outline: "border-ui-border-strong",
-    text: "text-ui-text-secondary",
+    subtle: "bg-soft-bg-disabled",
+    outline: "border-soft-border-strong",
+    text: "text-soft-text-secondary",
     icon: "text-secondary",
   },
   brand: {
-    subtle: "bg-ui-brand-muted",
-    outline: "border-ui-brand-text",
-    text: "text-ui-brand-text",
+    subtle: "bg-soft-brand-muted",
+    outline: "border-soft-brand-text",
+    text: "text-soft-brand-text",
     icon: "brand-text",
   },
   success: {
-    subtle: "bg-ui-success-muted",
-    outline: "border-ui-success-text",
-    text: "text-ui-success-text",
+    subtle: "bg-soft-success-muted",
+    outline: "border-soft-success-text",
+    text: "text-soft-success-text",
     icon: "success-text",
   },
   warning: {
-    subtle: "bg-ui-warning-muted",
-    outline: "border-ui-warning-text",
-    text: "text-ui-warning-text",
+    subtle: "bg-soft-warning-muted",
+    outline: "border-soft-warning-text",
+    text: "text-soft-warning-text",
     icon: "warning-text",
   },
   error: {
-    subtle: "bg-ui-error-muted",
-    outline: "border-ui-error-text",
-    text: "text-ui-error-text",
+    subtle: "bg-soft-error-muted",
+    outline: "border-soft-error-text",
+    text: "text-soft-error-text",
     icon: "error-text",
   },
   info: {
-    subtle: "bg-ui-info-muted",
-    outline: "border-ui-info-text",
-    text: "text-ui-info-text",
+    subtle: "bg-soft-info-muted",
+    outline: "border-soft-info-text",
+    text: "text-soft-info-text",
     icon: "info-text",
   },
 };
@@ -69,13 +69,13 @@ export function Tag({
     <View className={cx("flex-row items-start", className)}>
       <View
         className={cx(
-          "min-h-6 shrink flex-row items-center gap-1 rounded-ui-full",
+          "min-h-6 shrink flex-row items-center gap-1 rounded-soft-full",
           // 描边画在里面，左右各让出 1，两种样式一样宽
           variant === "outline" ? cx("border px-[7px]", look.outline) : cx("px-2", look.subtle),
         )}
       >
         {Icon && <Icon size={12} color={iconColor} />}
-        <Text numberOfLines={1} className={cx("shrink text-ui-xs font-medium", look.text)}>
+        <Text numberOfLines={1} className={cx("shrink text-soft-xs font-medium", look.text)}>
           {label}
         </Text>
       </View>

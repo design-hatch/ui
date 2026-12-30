@@ -13,7 +13,7 @@ export default function LayoutScreen() {
   const Screen = SCREENS[name];
   if (Screen) return <Screen onBack={router.back} />;
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <TopBar title={name} onBack={router.back} />
       <StateArea>
         <PageState type="empty" title="这一屏还没做" />

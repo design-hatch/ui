@@ -20,19 +20,19 @@ export function SkeletonDemo() {
     <Section title="骨架屏">
       {TYPES.map(([type, label]) => (
         <View key={type} className="gap-2">
-          <Text className="text-ui-xs text-ui-text-secondary">{label}</Text>
+          <Text className="text-soft-xs text-soft-text-secondary">{label}</Text>
           <Skeleton type={type} />
         </View>
       ))}
-      <Text className="text-ui-xs text-ui-text-secondary">详情，铺满整页</Text>
+      <Text className="text-soft-xs text-soft-text-secondary">详情，铺满整页</Text>
       <Skeleton type="detail" className="-mx-4" />
-      <Text className="text-ui-xs text-ui-text-secondary">自己拼形状</Text>
-      <SkeletonGroup className="rounded-ui-2xl bg-ui-bg-surface p-3 shadow-ui-sm">
+      <Text className="text-soft-xs text-soft-text-secondary">自己拼形状</Text>
+      <SkeletonGroup className="rounded-soft-2xl bg-soft-bg-surface p-3 shadow-soft-sm">
         <View className="flex-row items-center gap-3">
-          <SkeletonBlock className="h-16 w-16 rounded-ui-lg" />
+          <SkeletonBlock className="h-16 w-16 rounded-soft-lg" />
           <View className="flex-1 gap-2">
-            <SkeletonBlock className="h-4 w-35 rounded-ui-sm" />
-            <SkeletonBlock className="h-3 w-50 rounded-ui-sm" />
+            <SkeletonBlock className="h-4 w-35 rounded-soft-sm" />
+            <SkeletonBlock className="h-3 w-50 rounded-soft-sm" />
           </View>
         </View>
       </SkeletonGroup>

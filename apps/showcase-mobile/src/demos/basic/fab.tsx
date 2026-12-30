@@ -11,7 +11,7 @@ export function FabDemo() {
         <Fab icon={PlusIcon} label="新建" extended onPress={() => {}} />
       </View>
       {/* 页面里固定在右下角，离边缘 16 */}
-      <View className="h-32 rounded-ui-2xl bg-ui-bg-surface">
+      <View className="h-32 rounded-soft-2xl bg-soft-bg-surface">
         <Fab
           icon={PlusIcon}
           label="新建"

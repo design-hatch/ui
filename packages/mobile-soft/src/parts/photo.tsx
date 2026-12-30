@@ -16,7 +16,7 @@ export function Photo({
   const color = useColor("text-tertiary");
   return (
     <View
-      className={cx("overflow-hidden rounded-ui-lg bg-ui-bg-sunken", disabled && "opacity-50")}
+      className={cx("overflow-hidden rounded-soft-lg bg-soft-bg-sunken", disabled && "opacity-50")}
       style={{ width: size, height: size }}
     >
       {source ? (

@@ -54,7 +54,7 @@ export function DrawerDemo() {
           <Button variant="elevated" label="打开抽屉" onPress={() => setOpen("few")} />
           <Button variant="elevated" label="入口很多" onPress={() => setOpen("many")} />
         </View>
-        <Text className="text-ui-sm text-ui-text-secondary">当前页面：{page}</Text>
+        <Text className="text-soft-sm text-soft-text-secondary">当前页面：{page}</Text>
       </Section>
       <Drawer visible={open === "few"} items={FEW.map(link)} {...shared} />
       <Drawer visible={open === "many"} items={MANY.map(link)} {...shared} />

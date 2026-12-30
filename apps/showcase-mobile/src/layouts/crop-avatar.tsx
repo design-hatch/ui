@@ -46,7 +46,7 @@ export function CropAvatarPage({
   };
 
   return (
-    <View className="flex-1 bg-ui-bg-media">
+    <View className="flex-1 bg-soft-bg-media">
       <CropFrame
         key={round}
         image={image}
@@ -90,8 +90,8 @@ function OnMedia({ children }: { children: ReactNode }) {
   return (
     <VariableContextProvider
       value={{
-        "--color-ui-text-primary": useColor("text-on-media"),
-        "--color-ui-bg-pressed": "#ffffff1e",
+        "--color-soft-text-primary": useColor("text-on-media"),
+        "--color-soft-bg-pressed": "#ffffff1e",
       }}
     >
       {children}

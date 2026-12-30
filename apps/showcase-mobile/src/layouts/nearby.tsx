@@ -35,7 +35,7 @@ export function NearbyPage({
     return connected;
   };
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <TopBar title="附近活动" scrolled={scrolled} onBack={onBack} />
       {cached || online ? (
         <ScrollView

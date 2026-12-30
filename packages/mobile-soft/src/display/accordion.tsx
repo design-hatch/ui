@@ -69,9 +69,9 @@ export function AccordionItem({
             <PressLayer pressed={pressed} />
             <Text
               className={cx(
-                "flex-1 text-ui-lg",
+                "flex-1 text-soft-lg",
                 expanded && "font-semibold",
-                disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+                disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
               )}
             >
               {title}
@@ -85,7 +85,7 @@ export function AccordionItem({
       <Collapse visible={expanded}>
         <View className="px-4 pb-4">
           {typeof children === "string" ? (
-            <Text className="text-ui-md text-ui-text-secondary">{children}</Text>
+            <Text className="text-soft-md text-soft-text-secondary">{children}</Text>
           ) : (
             children
           )}

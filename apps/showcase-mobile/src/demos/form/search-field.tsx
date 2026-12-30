@@ -20,7 +20,7 @@ export function SearchFieldDemo() {
       />
       <SearchField value="" disabled />
       {/* 白色页面上用凹陷底色 */}
-      <View className="rounded-ui-2xl bg-ui-bg-surface p-4">
+      <View className="rounded-soft-2xl bg-soft-bg-surface p-4">
         <SearchField value={sunken} onChangeText={setSunken} placeholder="搜索城市或拼音" sunken />
       </View>
     </Section>

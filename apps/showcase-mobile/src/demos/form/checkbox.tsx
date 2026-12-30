@@ -46,7 +46,7 @@ export function CheckboxDemo() {
       {/* 同意条款：小一号，后面接别的文字 */}
       <View className="flex-row items-center">
         <Checkbox size="md" label="我已阅读并同意" value={agreed} onValueChange={setAgreed} />
-        <Text className="text-ui-md text-ui-text-primary">后面的条款</Text>
+        <Text className="text-soft-md text-soft-text-primary">后面的条款</Text>
       </View>
       <Checkbox
         label="文字很长放不下时会换行，这一行跟着长高，框停在中间"

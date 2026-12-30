@@ -293,7 +293,7 @@ function WheelSheet({
       }}
     >
       <View className="flex-row overflow-hidden">
-        <View className="absolute inset-x-0 top-20 h-13 rounded-ui-full bg-ui-brand-muted" />
+        <View className="absolute inset-x-0 top-20 h-13 rounded-soft-full bg-soft-brand-muted" />
         {wheels.map(({ id = "", ...wheel }, index) => (
           <Wheel
             key={`${index} ${id}`}

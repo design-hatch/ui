@@ -140,7 +140,7 @@ export function SignUpPage({
   };
 
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <TopBar title="报名" onBack={onBack} backDisabled={status === "loading"} scrolled={scrolled}>
         <Steps variant="compact" items={STEPS} current={step} className="px-4 pb-3 pt-2" />
       </TopBar>

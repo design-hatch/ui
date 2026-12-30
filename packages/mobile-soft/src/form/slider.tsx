@@ -201,16 +201,16 @@ export function Slider<Value extends number | SliderRange>({
         <Text
           className={cx(
             "shrink",
-            heading ? "text-ui-lg font-semibold" : "text-ui-md font-medium",
-            disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+            heading ? "text-soft-lg font-semibold" : "text-soft-md font-medium",
+            disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
           )}
         >
           {label}
         </Text>
         <Text
           className={cx(
-            "text-ui-md",
-            disabled ? "text-ui-text-disabled" : "text-ui-text-secondary",
+            "text-soft-md",
+            disabled ? "text-soft-text-disabled" : "text-soft-text-secondary",
           )}
         >
           {text}
@@ -230,10 +230,10 @@ export function Slider<Value extends number | SliderRange>({
                 to={index < count ? ratios[index] : undefined}
                 className={
                   index < count - 1 || index === count
-                    ? "bg-ui-border-default"
+                    ? "bg-soft-border-default"
                     : disabled
-                      ? "bg-ui-text-disabled"
-                      : "bg-ui-border-selected"
+                      ? "bg-soft-text-disabled"
+                      : "bg-soft-border-selected"
                 }
               />
             </Lane>
@@ -284,7 +284,7 @@ function Segment({
   }));
   return (
     <Animated.View pointerEvents="none" style={[{ position: "absolute" }, ends]}>
-      <View className={cx("h-1.5 rounded-ui-full", className)} />
+      <View className={cx("h-1.5 rounded-soft-full", className)} />
     </Animated.View>
   );
 }
@@ -307,15 +307,15 @@ function Knob({
     >
       <View
         className={cx(
-          "h-7 w-7 rounded-ui-full border-[1.5px] bg-ui-control-knob",
-          disabled ? "border-ui-text-disabled" : "border-ui-border-selected",
-          pressed ? "shadow-ui-md" : "shadow-ui-sm",
+          "h-7 w-7 rounded-soft-full border-[1.5px] bg-soft-control-knob",
+          disabled ? "border-soft-text-disabled" : "border-soft-border-selected",
+          pressed ? "shadow-soft-md" : "shadow-soft-sm",
         )}
       >
         {/* 拖动时描边变粗，盖住原来的描边 */}
         <View
           className={cx(
-            "absolute -inset-[1.5px] rounded-ui-full border-[7px] border-ui-border-selected transition-opacity duration-100",
+            "absolute -inset-[1.5px] rounded-soft-full border-[7px] border-soft-border-selected transition-opacity duration-100",
             pressed ? "opacity-100" : "opacity-0",
           )}
         />

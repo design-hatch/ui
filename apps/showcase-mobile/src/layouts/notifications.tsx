@@ -73,7 +73,7 @@ export function NotificationsPage({
   const [unread, setUnread] = useState<readonly string[]>(UNREAD);
   const [closed, setClosed] = useState(false);
   return (
-    <View className="flex-1 bg-ui-bg-surface">
+    <View className="flex-1 bg-soft-bg-surface">
       <TopBar
         surface
         title="通知"
@@ -126,7 +126,7 @@ export function NotificationsPage({
 function IconBase({ icon: Icon }: { icon: IconComponent }) {
   const color = useColor("text-secondary");
   return (
-    <View className="h-10 w-10 items-center justify-center rounded-ui-full bg-ui-bg-sunken">
+    <View className="h-10 w-10 items-center justify-center rounded-soft-full bg-soft-bg-sunken">
       <Icon size={22} color={color} />
     </View>
   );

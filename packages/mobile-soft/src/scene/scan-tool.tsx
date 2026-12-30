@@ -31,20 +31,20 @@ export function ScanTool({ icon: Icon, label, onPress, on, className, testID }: 
         <View className="items-center gap-2">
           <View
             className={cx(
-              "h-14 w-14 items-center justify-center rounded-ui-full transition-colors duration-100",
-              on ? "bg-ui-text-on-media" : "bg-ui-bg-media-overlay",
+              "h-14 w-14 items-center justify-center rounded-soft-full transition-colors duration-100",
+              on ? "bg-soft-text-on-media" : "bg-soft-bg-media-overlay",
             )}
           >
             {/* 不用 PressLayer：画面上的颜色不随深浅色变，按下时再压暗一层。白底只压一点，图标才看得清 */}
             <View
               className={cx(
-                "absolute inset-0 rounded-ui-full bg-ui-bg-media-overlay transition-opacity duration-100",
+                "absolute inset-0 rounded-soft-full bg-soft-bg-media-overlay transition-opacity duration-100",
                 pressed ? (on ? "opacity-20" : "opacity-100") : "opacity-0",
               )}
             />
             <Icon size={24} color={color} />
           </View>
-          <Text numberOfLines={1} className="text-center text-ui-xs text-ui-text-on-media">
+          <Text numberOfLines={1} className="text-center text-soft-xs text-soft-text-on-media">
             {on ? "关闭" : label}
           </Text>
         </View>

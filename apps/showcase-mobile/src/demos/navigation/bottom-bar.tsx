@@ -24,7 +24,7 @@ const TOOLS = [
 function State({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View className="gap-2">
-      <Text className="text-ui-xs text-ui-text-secondary">{label}</Text>
+      <Text className="text-soft-xs text-soft-text-secondary">{label}</Text>
       <InPage>
         <View className="-mx-4">{children}</View>
       </InPage>
@@ -75,7 +75,7 @@ function Page({ name, onClose }: { name: PageName; onClose: () => void }) {
   const sides = useSides(16);
   const [text, setText] = useState("");
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <TopBar title={name === "input" ? "带输入" : "批量选择"} onBack={onClose} />
       {/* 多套一层，顶部栏以下才是它的父级 */}
       <View className="flex-1">
@@ -91,8 +91,8 @@ function Page({ name, onClose }: { name: PageName; onClose: () => void }) {
         >
           {name === "input" && <TextField label="名称" value={text} onChangeText={setText} />}
           {Array.from({ length: 16 }, (_, index) => (
-            <View key={index} className="rounded-ui-2xl bg-ui-bg-surface p-4 shadow-ui-sm">
-              <Text className="text-ui-md text-ui-text-primary">第 {index + 1} 条内容</Text>
+            <View key={index} className="rounded-soft-2xl bg-soft-bg-surface p-4 shadow-soft-sm">
+              <Text className="text-soft-md text-soft-text-primary">第 {index + 1} 条内容</Text>
             </View>
           ))}
         </ScrollView>

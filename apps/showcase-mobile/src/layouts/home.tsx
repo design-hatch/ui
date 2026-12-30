@@ -77,7 +77,7 @@ export function HomePage({
     [],
   );
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <TopBar
         variant="root"
         title="首页"
@@ -152,16 +152,16 @@ function HomeSkeleton() {
     <View style={useSides(16)}>
       <SkeletonGroup className="pt-2">
         <View className="gap-4">
-          <SkeletonBlock className="h-40 rounded-ui-2xl" />
-          <SkeletonBlock className="h-4.5 w-50 rounded-ui-sm" />
-          <SkeletonBlock className="h-3.5 rounded-ui-sm" />
-          <View className="gap-[25px] rounded-ui-2xl bg-ui-bg-surface p-3 shadow-ui-sm">
+          <SkeletonBlock className="h-40 rounded-soft-2xl" />
+          <SkeletonBlock className="h-4.5 w-50 rounded-soft-sm" />
+          <SkeletonBlock className="h-3.5 rounded-soft-sm" />
+          <View className="gap-[25px] rounded-soft-2xl bg-soft-bg-surface p-3 shadow-soft-sm">
             {ROWS.map(([title, description]) => (
               <View key={title} className="flex-row items-center gap-3">
-                <SkeletonBlock className="h-16 w-16 rounded-ui-lg" />
+                <SkeletonBlock className="h-16 w-16 rounded-soft-lg" />
                 <View className="flex-1 gap-2">
-                  <SkeletonBlock className={`h-4 rounded-ui-sm ${title}`} />
-                  <SkeletonBlock className={`h-3 rounded-ui-sm ${description}`} />
+                  <SkeletonBlock className={`h-4 rounded-soft-sm ${title}`} />
+                  <SkeletonBlock className={`h-3 rounded-soft-sm ${description}`} />
                 </View>
               </View>
             ))}

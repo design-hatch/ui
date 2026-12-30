@@ -20,7 +20,7 @@ export function MessageGroupsPage({ groups, onBack, onWrite, onOpen }: MessageGr
   // 滚过 32，大标题就看不见了
   const { scrolled, onScroll } = useScrolled(32);
   return (
-    <View className="flex-1 bg-ui-bg-surface">
+    <View className="flex-1 bg-soft-bg-surface">
       <TopBar
         surface
         variant="large"

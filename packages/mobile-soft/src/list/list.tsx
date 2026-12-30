@@ -39,7 +39,7 @@ export function ListGroup({
       {title && (
         <Text
           accessibilityRole="header"
-          className={cx("text-ui-sm text-ui-text-secondary", plain && "px-4")}
+          className={cx("text-soft-sm text-soft-text-secondary", plain && "px-4")}
         >
           {title}
         </Text>
@@ -47,11 +47,11 @@ export function ListGroup({
       {/* 影子和裁切不能放在同一层，否则 iOS 上影子会被裁掉 */}
       <View
         className={cx(
-          !plain && "rounded-ui-2xl",
-          !plain && (sunken ? "bg-ui-bg-sunken" : "bg-ui-bg-surface shadow-ui-sm"),
+          !plain && "rounded-soft-2xl",
+          !plain && (sunken ? "bg-soft-bg-sunken" : "bg-soft-bg-surface shadow-soft-sm"),
         )}
       >
-        <View className={cx("overflow-hidden", !plain && "rounded-ui-2xl")}>
+        <View className={cx("overflow-hidden", !plain && "rounded-soft-2xl")}>
           {items.map((item, index) => (
             <Fragment key={isValidElement(item) ? item.key : index}>
               {index > 0 && <Divider inset={divider} />}
@@ -61,7 +61,9 @@ export function ListGroup({
         </View>
       </View>
       {footer && (
-        <Text className={cx("text-ui-xs text-ui-text-secondary", plain && "px-4")}>{footer}</Text>
+        <Text className={cx("text-soft-xs text-soft-text-secondary", plain && "px-4")}>
+          {footer}
+        </Text>
       )}
     </View>
   );
@@ -100,9 +102,9 @@ export type ListItemProps = Leading & {
 };
 
 const VALUE_TONES = {
-  default: "text-ui-text-secondary",
-  strong: "font-semibold text-ui-text-primary",
-  brand: "font-medium text-ui-brand-text",
+  default: "text-soft-text-secondary",
+  strong: "font-semibold text-soft-text-primary",
+  brand: "font-medium text-soft-brand-text",
 } as const;
 
 /** 列表项 ListItem：自己没有底色，要放进 ListGroup 这类外框里 */
@@ -129,12 +131,15 @@ export function ListItem({
   const checkColor = useColor("brand-text");
   const rowActions = useRowActions();
   const hasUnread = unread === true || (typeof unread === "number" && unread > 0);
-  const secondary = disabled ? "text-ui-text-disabled" : "text-ui-text-secondary";
+  const secondary = disabled ? "text-soft-text-disabled" : "text-soft-text-secondary";
 
   const valueText = value !== undefined && !selected && (
     <Text
       numberOfLines={1}
-      className={cx("max-w-[50%] shrink text-ui-md", disabled ? secondary : VALUE_TONES[valueTone])}
+      className={cx(
+        "max-w-[50%] shrink text-soft-md",
+        disabled ? secondary : VALUE_TONES[valueTone],
+      )}
     >
       {value}
     </Text>
@@ -155,14 +160,14 @@ export function ListItem({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           className={cx(
-            "h-10 w-10 items-center justify-center rounded-ui-full",
-            disabled ? "bg-ui-bg-disabled" : "bg-ui-brand-muted",
+            "h-10 w-10 items-center justify-center rounded-soft-full",
+            disabled ? "bg-soft-bg-disabled" : "bg-soft-brand-muted",
           )}
         >
           <Text
             className={cx(
-              "text-ui-md font-semibold",
-              disabled ? "text-ui-text-disabled" : "text-ui-brand-text",
+              "text-soft-md font-semibold",
+              disabled ? "text-soft-text-disabled" : "text-soft-brand-text",
             )}
           >
             {avatar}
@@ -172,7 +177,7 @@ export function ListItem({
       {image !== undefined && (
         <View
           className={cx(
-            "h-10 w-10 items-center justify-center overflow-hidden rounded-ui-lg bg-ui-bg-sunken",
+            "h-10 w-10 items-center justify-center overflow-hidden rounded-soft-lg bg-soft-bg-sunken",
             disabled && "opacity-40",
           )}
         >
@@ -189,15 +194,15 @@ export function ListItem({
         <Text
           numberOfLines={1}
           className={cx(
-            "text-ui-lg",
+            "text-soft-lg",
             hasUnread && "font-semibold",
-            disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+            disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
           )}
         >
           {title}
         </Text>
         {description !== undefined && (
-          <Text numberOfLines={1} className={cx("text-ui-sm", secondary)}>
+          <Text numberOfLines={1} className={cx("text-soft-sm", secondary)}>
             {description}
           </Text>
         )}

@@ -32,7 +32,7 @@ export type FilterDropdownProps = {
 
 /**
  * 下拉筛选 FilterDropdown：从筛选条下沿展开。放在筛选条下面的内容区里、写在内容后面，会自己铺满内容区，所以点得到上面的标签。
- * 展开时由页面把顶部栏和筛选条换成 bg-ui-bg-raised、去掉影子，没选中的标签打开 sunken，和面板连成一块。
+ * 展开时由页面把顶部栏和筛选条换成 bg-soft-bg-raised、去掉影子，没选中的标签打开 sunken，和面板连成一块。
  * 筛选条要叠在内容区上面，例如写 z-10。
  * 展开时给下面的内容写 importantForAccessibility="no-hide-descendants"，收起时写 "auto"：Android 读屏才不会念到被盖住的
  */
@@ -92,12 +92,12 @@ export function FilterDropdown({
           accessible={false}
           importantForAccessibility="no"
           onPress={onClose}
-          className="flex-1 bg-ui-bg-overlay"
+          className="flex-1 bg-soft-bg-overlay"
         />
       </Animated.View>
       {/* 往上多伸 1，压在筛选条下面，接缝处不会露出细线 */}
       <Animated.View style={[{ position: "absolute", top: -1, left: 0, right: 0 }, expand]}>
-        <View className="flex-1 overflow-hidden rounded-b-ui-3xl bg-ui-bg-raised">
+        <View className="flex-1 overflow-hidden rounded-b-soft-3xl bg-soft-bg-raised">
           <View
             // 内容一开始就按完整的高度排好，靠外面这层裁掉
             onLayout={({ nativeEvent: { layout } }) => {
@@ -171,17 +171,17 @@ export function FilterOption({
     >
       {({ pressed }) => (
         <View className="min-h-12 flex-row items-center gap-3 px-4">
-          <FadeLayer visible={highlighted} className="rounded-ui-xl bg-ui-brand-muted" />
-          <PressLayer pressed={pressed} className="rounded-ui-xl" />
+          <FadeLayer visible={highlighted} className="rounded-soft-xl bg-soft-brand-muted" />
+          <PressLayer pressed={pressed} className="rounded-soft-xl" />
           <Text
             className={cx(
-              "flex-1 text-ui-lg",
+              "flex-1 text-soft-lg",
               highlighted && "font-semibold",
               disabled
-                ? "text-ui-text-disabled"
+                ? "text-soft-text-disabled"
                 : selected
-                  ? "text-ui-brand-text"
-                  : "text-ui-text-primary",
+                  ? "text-soft-brand-text"
+                  : "text-soft-text-primary",
             )}
           >
             {label}
@@ -197,7 +197,10 @@ export function FilterOption({
 export function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View className="gap-3">
-      <Text accessibilityRole="header" className="text-ui-lg font-semibold text-ui-text-primary">
+      <Text
+        accessibilityRole="header"
+        className="text-soft-lg font-semibold text-soft-text-primary"
+      >
         {title}
       </Text>
       <View className="flex-row flex-wrap gap-2">{children}</View>

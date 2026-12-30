@@ -63,8 +63,8 @@ export function ContextMenuDemo() {
         className="max-w-[75%] self-end"
         groups={[[item("复制", CopyIcon), item("回复", ReplyIcon), item("转发", ForwardIcon)]]}
       >
-        <View className="rounded-ui-2xl bg-ui-brand-solid px-4 py-3">
-          <Text className="text-ui-lg text-ui-brand-on-solid">长按靠右的一句话</Text>
+        <View className="rounded-soft-2xl bg-soft-brand-solid px-4 py-3">
+          <Text className="text-soft-lg text-soft-brand-on-solid">长按靠右的一句话</Text>
         </View>
       </ContextMenu>
     </Section>

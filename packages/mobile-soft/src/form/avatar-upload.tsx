@@ -60,18 +60,18 @@ export function AvatarUpload({
             <View className={cx(state && "opacity-65")}>
               <Avatar size="xl" image={image} />
             </View>
-            <PressLayer pressed={pressed} className="rounded-ui-full" />
+            <PressLayer pressed={pressed} className="rounded-soft-full" />
             {uploading ? (
               <View className="absolute inset-0 items-center justify-center">
                 <Spinner size={24} color={spinnerColor} />
               </View>
             ) : (
               // 按钮是 32，描边在外面，贴着头像的右下角。描边用外面一层画：写成 border 会在外沿漏出一丝按钮的颜色
-              <View className="absolute -bottom-0.5 -right-0.5 rounded-ui-full bg-ui-bg-page p-0.5">
+              <View className="absolute -bottom-0.5 -right-0.5 rounded-soft-full bg-soft-bg-page p-0.5">
                 <View
                   className={cx(
-                    "h-8 w-8 items-center justify-center rounded-ui-full",
-                    failed ? "bg-ui-error-solid" : "bg-ui-brand-solid",
+                    "h-8 w-8 items-center justify-center rounded-soft-full",
+                    failed ? "bg-soft-error-solid" : "bg-soft-brand-solid",
                   )}
                 >
                   <Icon size={16} color={iconColor} />
@@ -80,7 +80,10 @@ export function AvatarUpload({
             )}
           </View>
           <Text
-            className={cx("text-ui-sm", failed ? "text-ui-error-text" : "text-ui-text-secondary")}
+            className={cx(
+              "text-soft-sm",
+              failed ? "text-soft-error-text" : "text-soft-text-secondary",
+            )}
           >
             {text}
           </Text>

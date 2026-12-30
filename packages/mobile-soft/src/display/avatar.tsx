@@ -8,10 +8,10 @@ export type AvatarSize = "sm" | "md" | "lg" | "xl";
 
 /** 边长 32、40、56、80，字号、图标和在线圆点跟着变 */
 const SIZES = {
-  sm: { side: 32, box: "h-8 w-8", text: "text-ui-sm", icon: 16, dot: "h-3 w-3" },
-  md: { side: 40, box: "h-10 w-10", text: "text-ui-lg", icon: 20, dot: "h-3 w-3" },
-  lg: { side: 56, box: "h-14 w-14", text: "text-ui-2xl", icon: 28, dot: "h-4 w-4" },
-  xl: { side: 80, box: "h-20 w-20", text: "text-ui-4xl", icon: 40, dot: "h-4 w-4" },
+  sm: { side: 32, box: "h-8 w-8", text: "text-soft-sm", icon: 16, dot: "h-3 w-3" },
+  md: { side: 40, box: "h-10 w-10", text: "text-soft-lg", icon: 20, dot: "h-3 w-3" },
+  lg: { side: 56, box: "h-14 w-14", text: "text-soft-2xl", icon: 28, dot: "h-4 w-4" },
+  xl: { side: 80, box: "h-20 w-20", text: "text-soft-4xl", icon: 40, dot: "h-4 w-4" },
 } as const;
 
 /** 传了说明就当成一张图念出来；没传就是装饰，读屏跳过，连里面的字也不念 */
@@ -73,12 +73,12 @@ export function Avatar({
       {!(image && loaded) && (
         <View
           className={cx(
-            "absolute inset-0 items-center justify-center rounded-ui-full",
-            initial ? "bg-ui-brand-muted" : "border border-ui-border-subtle bg-ui-bg-sunken",
+            "absolute inset-0 items-center justify-center rounded-soft-full",
+            initial ? "bg-soft-brand-muted" : "border border-soft-border-subtle bg-soft-bg-sunken",
           )}
         >
           {initial ? (
-            <Text className={cx("font-semibold text-ui-brand-text", dimension.text)}>
+            <Text className={cx("font-semibold text-soft-brand-text", dimension.text)}>
               {initial}
             </Text>
           ) : (
@@ -87,7 +87,7 @@ export function Avatar({
         </View>
       )}
       {image && (
-        <View className="absolute inset-0 overflow-hidden rounded-ui-full">
+        <View className="absolute inset-0 overflow-hidden rounded-soft-full">
           <Image
             key={key}
             source={image}
@@ -100,7 +100,7 @@ export function Avatar({
       {online && (
         <View
           className={cx(
-            "absolute bottom-0 right-0 rounded-ui-full border-2 border-ui-bg-surface bg-ui-success-solid",
+            "absolute bottom-0 right-0 rounded-soft-full border-2 border-soft-bg-surface bg-soft-success-solid",
             dimension.dot,
           )}
         />
@@ -139,9 +139,9 @@ export function AvatarGroup({
           ...shown,
           <View
             key="rest"
-            className="h-10 w-10 items-center justify-center rounded-ui-full bg-ui-bg-disabled"
+            className="h-10 w-10 items-center justify-center rounded-soft-full bg-soft-bg-disabled"
           >
-            <Text className="text-ui-sm font-semibold text-ui-text-secondary">{`+${rest}`}</Text>
+            <Text className="text-soft-sm font-semibold text-soft-text-secondary">{`+${rest}`}</Text>
           </View>,
         ]
       : shown;
@@ -153,7 +153,7 @@ export function AvatarGroup({
         <View
           key={isValidElement(item) ? item.key : index}
           className={cx(
-            "-my-0.5 -mr-0.5 rounded-ui-full border-2 border-ui-bg-surface",
+            "-my-0.5 -mr-0.5 rounded-soft-full border-2 border-soft-bg-surface",
             index === 0 ? "-ml-0.5" : "-ml-2.5",
           )}
         >

@@ -131,7 +131,7 @@ export function Page({
   };
 
   return (
-    <View ref={page} className="flex-1 bg-ui-bg-page" style={{ paddingBottom: keyboard }}>
+    <View ref={page} className="flex-1 bg-soft-bg-page" style={{ paddingBottom: keyboard }}>
       <TopBar {...bar} scrolled={scrolled} />
       {onRefresh ? (
         <PullRefresh {...scroll} ref={attach} onRefresh={onRefresh}>

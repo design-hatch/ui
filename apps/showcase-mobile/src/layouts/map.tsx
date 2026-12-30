@@ -255,12 +255,15 @@ function TurnOnLocation({
   onOpenSettings: () => void;
 }) {
   return (
-    <View className="gap-4 rounded-ui-3xl bg-ui-bg-raised p-4 shadow-ui-md">
+    <View className="gap-4 rounded-soft-3xl bg-soft-bg-raised p-4 shadow-soft-md">
       <View className="gap-1">
-        <Text accessibilityRole="header" className="text-ui-lg font-semibold text-ui-text-primary">
+        <Text
+          accessibilityRole="header"
+          className="text-soft-lg font-semibold text-soft-text-primary"
+        >
           打开定位，看看附近有什么
         </Text>
-        <Text className="text-ui-md text-ui-text-secondary">
+        <Text className="text-soft-md text-soft-text-secondary">
           现在显示的是城市中心，也可以直接搜索地点。
         </Text>
       </View>

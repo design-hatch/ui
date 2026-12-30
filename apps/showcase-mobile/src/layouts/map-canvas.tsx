@@ -208,7 +208,7 @@ function Canvas({
               <SampleMap area={`0 0 ${SAMPLE_MAP.width} ${SAMPLE_MAP.height}`} />
               {/* 底图右边是江，往外接着画，拖到头不会断开 */}
               <View
-                className="absolute inset-y-0 bg-ui-info-muted"
+                className="absolute inset-y-0 bg-soft-info-muted"
                 style={{ left: SAMPLE_MAP.width - 1, width: EDGE / MIN_ZOOM + 1 }}
               />
             </Animated.View>

@@ -44,13 +44,13 @@ export function SegmentedControl<Value extends string>({
   return (
     <View
       testID={testID}
-      className={cx("min-h-12 flex-row gap-0.5 rounded-ui-full bg-ui-bg-sunken p-1", className)}
+      className={cx("min-h-12 flex-row gap-0.5 rounded-soft-full bg-soft-bg-sunken p-1", className)}
     >
       {active >= 0 && (
         // 四周的留白是 4，右边只让 2，另外 2 是最后一段后面的间隔
         <View pointerEvents="none" className="absolute inset-y-1 left-1 right-0.5">
           <Animated.View style={[{ flex: 1, width: `${100 / items.length}%` }, slide]}>
-            <View className="mr-0.5 flex-1 rounded-ui-full bg-ui-bg-raised shadow-ui-sm" />
+            <View className="mr-0.5 flex-1 rounded-soft-full bg-soft-bg-raised shadow-soft-sm" />
           </Animated.View>
         </View>
       )}
@@ -92,13 +92,13 @@ function Segment({
         <Text
           numberOfLines={1}
           className={cx(
-            "shrink text-ui-md transition-colors duration-100",
+            "shrink text-soft-md transition-colors duration-100",
             selected && "font-semibold",
             disabled
-              ? "text-ui-text-disabled"
+              ? "text-soft-text-disabled"
               : selected
-                ? "text-ui-text-primary"
-                : "text-ui-text-secondary",
+                ? "text-soft-text-primary"
+                : "text-soft-text-secondary",
           )}
         >
           {label}

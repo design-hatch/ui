@@ -146,9 +146,9 @@ function Pill({ item, visible, onGone }: { item: Item; visible: boolean; onGone:
       style={[{ position: "absolute", left: 0, right: 0, bottom: 0, alignItems: "center" }, rise]}
     >
       <FloatingPanel
-        rounded="rounded-ui-full"
+        rounded="rounded-soft-full"
         className={cx(
-          "min-h-12 flex-row items-center gap-2 bg-ui-bg-raised py-3",
+          "min-h-12 flex-row items-center gap-2 bg-soft-bg-raised py-3",
           item.type === "text" ? "px-6" : "pl-3 pr-5",
         )}
       >
@@ -157,7 +157,9 @@ function Pill({ item, visible, onGone }: { item: Item; visible: boolean; onGone:
         ) : (
           item.type !== "text" && <StatusIcon tone={item.type} size={24} />
         )}
-        <Text className="shrink text-ui-md font-medium text-ui-text-primary">{item.message}</Text>
+        <Text className="shrink text-soft-md font-medium text-soft-text-primary">
+          {item.message}
+        </Text>
       </FloatingPanel>
     </Animated.View>
   );

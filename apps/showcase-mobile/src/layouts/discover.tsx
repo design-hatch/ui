@@ -72,7 +72,7 @@ export function DiscoverPage({
     if (next) setTab(next.value);
   };
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <TopBar
         variant="root"
         title="发现"

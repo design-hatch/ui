@@ -46,12 +46,12 @@ export function SelectField({
       {!collapsed && (
         <Text
           className={cx(
-            "text-ui-lg",
+            "text-soft-lg",
             disabled
-              ? "text-ui-text-disabled"
+              ? "text-soft-text-disabled"
               : empty
-                ? "text-ui-text-tertiary"
-                : "text-ui-text-primary",
+                ? "text-soft-text-tertiary"
+                : "text-soft-text-primary",
           )}
         >
           {value || placeholder}

@@ -62,8 +62,8 @@ export function ImageUpload({
     <View testID={testID} className={cx("gap-2", className)}>
       <Text
         className={cx(
-          "text-ui-md font-medium",
-          disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+          "text-soft-md font-medium",
+          disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
         )}
       >
         {label}
@@ -96,8 +96,8 @@ export function ImageUpload({
         <Text
           accessibilityLabel={`已添加 ${images.length} 张，最多 ${max} 张`}
           className={cx(
-            "ml-auto text-ui-sm",
-            disabled ? "text-ui-text-disabled" : "text-ui-text-secondary",
+            "ml-auto text-soft-sm",
+            disabled ? "text-soft-text-disabled" : "text-soft-text-secondary",
           )}
         >
           {images.length}/{max}
@@ -119,16 +119,16 @@ function AddImage({ disabled, onPress }: { disabled: boolean; onPress: () => voi
       {({ pressed }) => (
         <View
           className={cx(
-            "aspect-square items-center justify-center gap-1 rounded-ui-xl",
-            disabled ? "bg-ui-bg-disabled shadow-none" : "bg-ui-bg-surface shadow-ui-sm",
+            "aspect-square items-center justify-center gap-1 rounded-soft-xl",
+            disabled ? "bg-soft-bg-disabled shadow-none" : "bg-soft-bg-surface shadow-soft-sm",
           )}
         >
-          <PressLayer pressed={pressed} className="rounded-ui-xl" />
+          <PressLayer pressed={pressed} className="rounded-soft-xl" />
           <PlusIcon size={24} color={color} />
           <Text
             className={cx(
-              "text-ui-xs",
-              disabled ? "text-ui-text-disabled" : "text-ui-text-secondary",
+              "text-soft-xs",
+              disabled ? "text-soft-text-disabled" : "text-soft-text-secondary",
             )}
           >
             添加图片
@@ -170,8 +170,8 @@ export function UploadImageItem({
   return (
     <View
       className={cx(
-        "aspect-square rounded-ui-xl bg-ui-bg-surface",
-        done ? "shadow-none" : "shadow-ui-sm",
+        "aspect-square rounded-soft-xl bg-soft-bg-surface",
+        done ? "shadow-none" : "shadow-soft-sm",
       )}
     >
       <Animated.View
@@ -181,7 +181,7 @@ export function UploadImageItem({
         importantForAccessibility={done ? "auto" : "no-hide-descendants"}
         style={[StyleSheet.absoluteFill, fade]}
       >
-        <View className="flex-1 overflow-hidden rounded-ui-xl">
+        <View className="flex-1 overflow-hidden rounded-soft-xl">
           <ImageFill source={source} accessibilityLabel={name} />
         </View>
       </Animated.View>
@@ -194,7 +194,7 @@ export function UploadImageItem({
               <Text
                 accessible={false}
                 importantForAccessibility="no"
-                className="text-ui-xs text-ui-text-secondary"
+                className="text-soft-xs text-soft-text-secondary"
               >
                 等待中
               </Text>
@@ -213,10 +213,10 @@ export function UploadImageItem({
           className="flex-1"
         >
           {({ pressed }) => (
-            <View className="flex-1 items-center justify-center gap-1 rounded-ui-xl border-[1.5px] border-ui-error-text">
+            <View className="flex-1 items-center justify-center gap-1 rounded-soft-xl border-[1.5px] border-soft-error-text">
               <PressLayer pressed={pressed} className="rounded-[14.5px]" />
               <RotateCwIcon size={20} color={errorColor} />
-              <Text className="text-ui-xs text-ui-error-text">点按重试</Text>
+              <Text className="text-soft-xs text-soft-error-text">点按重试</Text>
             </View>
           )}
         </Pressable>
@@ -231,8 +231,8 @@ export function UploadImageItem({
           className="absolute right-1.5 top-1.5"
         >
           {({ pressed }) => (
-            <View className="h-6 w-6 items-center justify-center rounded-ui-full bg-ui-bg-raised shadow-ui-sm">
-              <PressLayer pressed={pressed} className="rounded-ui-full" />
+            <View className="h-6 w-6 items-center justify-center rounded-soft-full bg-soft-bg-raised shadow-soft-sm">
+              <PressLayer pressed={pressed} className="rounded-soft-full" />
               <CloseIcon size={14} color={removeColor} />
             </View>
           )}

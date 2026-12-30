@@ -38,7 +38,7 @@ export function LocateButtonDemo() {
         {STATES.map((each) => (
           <View key={each.state} className="flex-1 items-center gap-2">
             <LocateButton state={each.state} onPress={() => {}} />
-            <Text className="text-ui-xs text-ui-text-secondary">{each.label}</Text>
+            <Text className="text-soft-xs text-soft-text-secondary">{each.label}</Text>
           </View>
         ))}
       </View>
@@ -58,7 +58,9 @@ export function LocateButtonDemo() {
           }
           testID="locate-button"
         />
-        <Text className="flex-1 text-ui-xs text-ui-text-secondary">点了定位 1.5 秒，再出结果</Text>
+        <Text className="flex-1 text-soft-xs text-soft-text-secondary">
+          点了定位 1.5 秒，再出结果
+        </Text>
       </View>
     </Section>
   );

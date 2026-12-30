@@ -133,7 +133,7 @@ export function ActivityDetailPage({
   ];
 
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <ScrollView
         ref={scroll}
         onScroll={(event) => {
@@ -155,7 +155,7 @@ export function ActivityDetailPage({
           <CoverShade />
         </View>
         <View
-          className="gap-6 rounded-t-ui-3xl bg-ui-bg-page pt-5"
+          className="gap-6 rounded-t-soft-3xl bg-soft-bg-page pt-5"
           // 底下多留一份：操作栏的圆角也盖住一截正文
           style={{ ...sides, marginTop: -OVERLAP, paddingBottom: OVERLAP * 2 }}
         >
@@ -167,7 +167,7 @@ export function ActivityDetailPage({
             </View>
             <Text
               accessibilityRole="header"
-              className="text-ui-3xl font-bold leading-8 text-ui-text-primary"
+              className="text-soft-3xl font-bold leading-8 text-soft-text-primary"
             >
               {activity.title}
             </Text>
@@ -194,7 +194,9 @@ export function ActivityDetailPage({
           </View>
           <View className="gap-1">
             <SectionHeader title="活动介绍" />
-            <Text className="text-ui-lg leading-[27px] text-ui-text-primary">{activity.intro}</Text>
+            <Text className="text-soft-lg leading-[27px] text-soft-text-primary">
+              {activity.intro}
+            </Text>
           </View>
           <View className="gap-3">
             <SectionHeader title="需要带什么" />
@@ -291,7 +293,7 @@ function BringRow({ icon: Icon, text }: Activity["bring"][number]) {
   return (
     <View className="flex-row items-center gap-3">
       <Icon size={20} color={color} />
-      <Text className="flex-1 text-ui-lg text-ui-text-primary">{text}</Text>
+      <Text className="flex-1 text-soft-lg text-soft-text-primary">{text}</Text>
     </View>
   );
 }

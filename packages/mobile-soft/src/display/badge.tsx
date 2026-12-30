@@ -25,13 +25,13 @@ export function Badge({ count, text, accessibilityLabel, className }: BadgeProps
           // 和文字一样：iOS 上带了说明才会被读屏单独念到。Android 不用设，设了在列表项里会变成单独一站
           accessible={Platform.OS === "ios" && accessibilityLabel !== undefined}
           accessibilityLabel={accessibilityLabel}
-          className="h-2 w-2 rounded-ui-full bg-ui-error-solid"
+          className="h-2 w-2 rounded-soft-full bg-soft-error-solid"
         />
       ) : (
-        <View className="min-h-[18px] min-w-[18px] items-center justify-center rounded-ui-full bg-ui-error-solid px-1.5">
+        <View className="min-h-[18px] min-w-[18px] items-center justify-center rounded-soft-full bg-soft-error-solid px-1.5">
           <Text
             accessibilityLabel={accessibilityLabel}
-            className="text-ui-2xs font-semibold text-ui-error-on-solid"
+            className="text-soft-2xs font-semibold text-soft-error-on-solid"
           >
             {content}
           </Text>

@@ -35,7 +35,7 @@ export function AccountFrame({
   const bottom = useRef<ComponentRef<typeof View>>(null);
   const keyboard = useKeyboardOverlap(bottom, true);
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <TopBar variant="large" title={title} onBack={onBack} scrolled={scrolled} />
       <ScrollView
         onScroll={onScroll}
@@ -85,7 +85,7 @@ export function SwitchLine({
 }) {
   return (
     <View className="min-h-11 flex-row items-center justify-center gap-1">
-      <Text className="text-ui-md text-ui-text-secondary">{question}</Text>
+      <Text className="text-soft-md text-soft-text-secondary">{question}</Text>
       <Link size="md" label={label} onPress={onPress} />
     </View>
   );
@@ -118,13 +118,13 @@ export function AgreementRow({
           error={missing}
         />
         <Link size="md" label="用户协议" onPress={() => onOpen("terms")} />
-        <Text className="text-ui-md text-ui-text-primary">和</Text>
+        <Text className="text-soft-md text-soft-text-primary">和</Text>
         <Link size="md" label="隐私政策" onPress={() => onOpen("privacy")} />
       </View>
       {missing && (
         <View accessibilityLiveRegion="polite" className={cx("flex-row items-center gap-1", align)}>
           <StatusIcon tone="error" size={16} />
-          <Text className="text-ui-sm text-ui-error-text">请先看过这两份文件，再勾选同意</Text>
+          <Text className="text-soft-sm text-soft-error-text">请先看过这两份文件，再勾选同意</Text>
         </View>
       )}
     </View>

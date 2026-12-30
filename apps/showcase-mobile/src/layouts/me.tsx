@@ -77,7 +77,7 @@ export function MePage({
         <Pressable accessibilityRole="button" onPress={onSaved}>
           {({ pressed }) => (
             <>
-              <PressLayer pressed={pressed} className="-inset-y-2 rounded-ui-xl" />
+              <PressLayer pressed={pressed} className="-inset-y-2 rounded-soft-xl" />
               <Stat label="收藏" value={String(saved)} />
             </>
           )}
@@ -109,13 +109,13 @@ function Me({
     <Pressable accessibilityRole="button" onPress={onPress}>
       {({ pressed }) => (
         <View className="flex-row items-center gap-4">
-          <PressLayer pressed={pressed} className="-inset-x-2 -inset-y-1 rounded-ui-2xl" />
+          <PressLayer pressed={pressed} className="-inset-x-2 -inset-y-1 rounded-soft-2xl" />
           <Avatar name={name} image={avatar} size="lg" />
           <View className="flex-1">
-            <Text numberOfLines={1} className="text-ui-2xl font-bold text-ui-text-primary">
+            <Text numberOfLines={1} className="text-soft-2xl font-bold text-soft-text-primary">
               {name}
             </Text>
-            <Text numberOfLines={1} className="text-ui-md text-ui-text-secondary">
+            <Text numberOfLines={1} className="text-soft-md text-soft-text-secondary">
               查看个人主页
             </Text>
           </View>

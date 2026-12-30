@@ -186,7 +186,7 @@ export function ChatPage({
   const unread = messages.slice(seen).filter(({ from }) => from !== "self").length;
 
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <TopBar
         variant="chat"
         title={agent.name}

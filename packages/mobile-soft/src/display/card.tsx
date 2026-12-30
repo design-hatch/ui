@@ -47,7 +47,7 @@ export function Card({
   testID,
 }: CardProps) {
   const content = (pressed: boolean) => (
-    <View className="overflow-hidden rounded-ui-2xl">
+    <View className="overflow-hidden rounded-soft-2xl">
       <PressLayer pressed={pressed} />
       {image !== undefined && (
         <View style={{ height: imageHeight }}>
@@ -56,16 +56,16 @@ export function Card({
       )}
       <View className={cx("gap-1 px-4 pb-4", image === undefined ? "pt-4" : "pt-3")}>
         {tag && <Tag label={tag} tone="brand" />}
-        <Text className="text-ui-lg font-semibold text-ui-text-primary">{title}</Text>
+        <Text className="text-soft-lg font-semibold text-soft-text-primary">{title}</Text>
         {description !== undefined && (
-          <Text numberOfLines={2} className="text-ui-md text-ui-text-secondary">
+          <Text numberOfLines={2} className="text-soft-md text-soft-text-secondary">
             {description}
           </Text>
         )}
         {(meta !== undefined || action) && (
           // 右边给操作图标让出位置
           <View className={cx("min-h-6 justify-center pt-1", action && "pr-7")}>
-            <Text className="text-ui-xs text-ui-text-secondary">{meta}</Text>
+            <Text className="text-soft-xs text-soft-text-secondary">{meta}</Text>
           </View>
         )}
       </View>
@@ -73,7 +73,7 @@ export function Card({
       <View
         pointerEvents="none"
         className={cx(
-          "absolute inset-0 rounded-ui-2xl border-2 border-ui-border-selected transition-opacity duration-100",
+          "absolute inset-0 rounded-soft-2xl border-2 border-soft-border-selected transition-opacity duration-100",
           selected ? "opacity-100" : "opacity-0",
         )}
       />
@@ -84,7 +84,7 @@ export function Card({
   const spoken = [tag, title, description, meta].filter(Boolean).join("，");
   return (
     // 影子和裁切不能放在同一层，否则 iOS 上影子会被裁掉
-    <View className={cx("rounded-ui-2xl bg-ui-bg-surface shadow-ui-sm", className)}>
+    <View className={cx("rounded-soft-2xl bg-soft-bg-surface shadow-soft-sm", className)}>
       {onPress ? (
         <Pressable
           accessibilityRole="button"

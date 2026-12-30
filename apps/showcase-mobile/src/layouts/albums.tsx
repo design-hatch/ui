@@ -23,7 +23,7 @@ export function AlbumsPage({ albums, onBack, onAdd, onOpen }: AlbumsPageProps) {
   const sides = useSides(16);
   const { scrolled, onScroll } = useScrolled();
   return (
-    <View className="flex-1 bg-ui-bg-page">
+    <View className="flex-1 bg-soft-bg-page">
       <TopBar
         title="相册"
         scrolled={scrolled}

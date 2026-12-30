@@ -29,7 +29,7 @@ export function SectionHeader({ title, action, className, testID }: SectionHeade
     <View testID={testID} className={cx("min-h-8 flex-row items-center gap-2", className)}>
       <Text
         accessibilityRole="header"
-        className="flex-1 text-ui-xl font-semibold text-ui-text-primary"
+        className="flex-1 text-soft-xl font-semibold text-soft-text-primary"
       >
         {title}
       </Text>
@@ -55,11 +55,11 @@ export function SectionHeader({ title, action, className, testID }: SectionHeade
             {({ pressed }) => (
               <View className="min-h-8 flex-row items-center gap-0.5">
                 {/* 文字要和内容的右边对齐，所以按下的底色往两边多出一点 */}
-                <PressLayer pressed={pressed} className="-inset-x-2 rounded-ui-full" />
+                <PressLayer pressed={pressed} className="-inset-x-2 rounded-soft-full" />
                 <Text
                   className={cx(
-                    "text-ui-md",
-                    action.disabled ? "text-ui-text-disabled" : "text-ui-text-secondary",
+                    "text-soft-md",
+                    action.disabled ? "text-soft-text-disabled" : "text-soft-text-secondary",
                   )}
                 >
                   {action.label}

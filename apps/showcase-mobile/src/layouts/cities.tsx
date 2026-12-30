@@ -63,7 +63,7 @@ export function CitiesPage({ cities, startLetter, onBack, onSelect }: CitiesPage
     <ListItem title={city.name} trailing={null} onPress={() => onSelect(city)} />
   );
   return (
-    <View className="flex-1 bg-ui-bg-surface">
+    <View className="flex-1 bg-soft-bg-surface">
       <TopBar
         surface
         title="选择城市"

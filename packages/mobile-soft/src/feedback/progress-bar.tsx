@@ -6,9 +6,9 @@ import { StatusIcon } from "./status-icon";
 import { Text } from "../common/text";
 
 const FILLS: Record<ProgressState, string> = {
-  running: "bg-ui-border-selected",
-  success: "bg-ui-success-solid",
-  error: "bg-ui-error-solid",
+  running: "bg-soft-border-selected",
+  success: "bg-soft-success-solid",
+  error: "bg-soft-error-solid",
 };
 
 export type ProgressBarProps = {
@@ -43,16 +43,16 @@ export function ProgressBar({
   return (
     <View {...accessibility} className={cx("gap-2", className)}>
       <View className="flex-row items-center gap-2">
-        <Text className="flex-1 text-ui-sm text-ui-text-primary">{label}</Text>
+        <Text className="flex-1 text-soft-sm text-soft-text-primary">{label}</Text>
         {state === "running" ? (
-          <Text className="text-ui-sm text-ui-text-secondary">{detail ?? `${percent}%`}</Text>
+          <Text className="text-soft-sm text-soft-text-secondary">{detail ?? `${percent}%`}</Text>
         ) : (
           <>
             <StatusIcon tone={state} size={16} />
             <Text
               className={cx(
-                "text-ui-sm",
-                state === "success" ? "text-ui-success-text" : "text-ui-error-text",
+                "text-soft-sm",
+                state === "success" ? "text-soft-success-text" : "text-soft-error-text",
               )}
             >
               {result}
@@ -60,10 +60,10 @@ export function ProgressBar({
           </>
         )}
       </View>
-      <View className="h-1.5 overflow-hidden rounded-ui-full bg-ui-border-default">
+      <View className="h-1.5 overflow-hidden rounded-soft-full bg-soft-border-default">
         <Animated.View style={[{ height: "100%" }, slide]}>
           <View
-            className={cx("flex-1 rounded-ui-full transition-colors duration-100", FILLS[state])}
+            className={cx("flex-1 rounded-soft-full transition-colors duration-100", FILLS[state])}
           />
         </Animated.View>
       </View>

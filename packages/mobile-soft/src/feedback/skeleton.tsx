@@ -41,9 +41,9 @@ export function SkeletonGroup({
   );
 }
 
-/** 骨架屏里的一个色块，大小和圆角由 className 决定，照着真实内容写，例如 h-16 w-16 rounded-ui-lg */
+/** 骨架屏里的一个色块，大小和圆角由 className 决定，照着真实内容写，例如 h-16 w-16 rounded-soft-lg */
 export function SkeletonBlock({ className }: { className: string }) {
-  return <View className={cx("max-w-full bg-ui-bg-pressed", className)} />;
+  return <View className={cx("max-w-full bg-soft-bg-pressed", className)} />;
 }
 
 export type SkeletonType = "text" | "list" | "card" | "grid" | "detail";
@@ -58,20 +58,20 @@ const ROWS = [
 const SHAPES: Record<SkeletonType, ReactNode> = {
   text: (
     <View className="gap-3">
-      <SkeletonBlock className="h-5 w-40 rounded-ui-sm" />
-      <SkeletonBlock className="h-3.5 rounded-ui-sm" />
-      <SkeletonBlock className="h-3.5 rounded-ui-sm" />
-      <SkeletonBlock className="h-3.5 w-55 rounded-ui-sm" />
+      <SkeletonBlock className="h-5 w-40 rounded-soft-sm" />
+      <SkeletonBlock className="h-3.5 rounded-soft-sm" />
+      <SkeletonBlock className="h-3.5 rounded-soft-sm" />
+      <SkeletonBlock className="h-3.5 w-55 rounded-soft-sm" />
     </View>
   ),
   list: (
     <View className="gap-4">
       {ROWS.map(([title, description]) => (
         <View key={title} className="flex-row items-center gap-3">
-          <SkeletonBlock className="h-10 w-10 rounded-ui-full" />
+          <SkeletonBlock className="h-10 w-10 rounded-soft-full" />
           <View className="flex-1 gap-2">
-            <SkeletonBlock className={cx("h-4 rounded-ui-sm", title)} />
-            <SkeletonBlock className={cx("h-3 rounded-ui-sm", description)} />
+            <SkeletonBlock className={cx("h-4 rounded-soft-sm", title)} />
+            <SkeletonBlock className={cx("h-3 rounded-soft-sm", description)} />
           </View>
         </View>
       ))}
@@ -79,17 +79,17 @@ const SHAPES: Record<SkeletonType, ReactNode> = {
   ),
   card: (
     <View className="gap-4">
-      <SkeletonBlock className="h-40 rounded-ui-2xl" />
-      <SkeletonBlock className="h-4.5 w-50 rounded-ui-sm" />
-      <SkeletonBlock className="h-3.5 rounded-ui-sm" />
+      <SkeletonBlock className="h-40 rounded-soft-2xl" />
+      <SkeletonBlock className="h-4.5 w-50 rounded-soft-sm" />
+      <SkeletonBlock className="h-3.5 rounded-soft-sm" />
     </View>
   ),
   grid: (
     <View className="gap-4">
       {[0, 1].map((row) => (
         <View key={row} className="flex-row gap-3">
-          <SkeletonBlock className="h-26 flex-1 rounded-ui-2xl" />
-          <SkeletonBlock className="h-26 flex-1 rounded-ui-2xl" />
+          <SkeletonBlock className="h-26 flex-1 rounded-soft-2xl" />
+          <SkeletonBlock className="h-26 flex-1 rounded-soft-2xl" />
         </View>
       ))}
     </View>
@@ -98,20 +98,20 @@ const SHAPES: Record<SkeletonType, ReactNode> = {
   detail: (
     <View>
       <SkeletonBlock className="h-80" />
-      <View className="-mt-6 gap-6 rounded-t-ui-3xl bg-ui-bg-page px-4 pt-5">
+      <View className="-mt-6 gap-6 rounded-t-soft-3xl bg-soft-bg-page px-4 pt-5">
         <View className="gap-3">
           <View className="flex-row gap-2">
-            <SkeletonBlock className="h-6 w-10 rounded-ui-full" />
-            <SkeletonBlock className="h-6 w-10 rounded-ui-full" />
+            <SkeletonBlock className="h-6 w-10 rounded-soft-full" />
+            <SkeletonBlock className="h-6 w-10 rounded-soft-full" />
           </View>
-          <SkeletonBlock className="h-8 w-60 rounded-ui-sm" />
-          <SkeletonBlock className="h-60 rounded-ui-2xl" />
+          <SkeletonBlock className="h-8 w-60 rounded-soft-sm" />
+          <SkeletonBlock className="h-60 rounded-soft-2xl" />
         </View>
         <View className="gap-3">
-          <SkeletonBlock className="h-5 w-20 rounded-ui-sm" />
-          <SkeletonBlock className="h-3.5 rounded-ui-sm" />
-          <SkeletonBlock className="h-3.5 rounded-ui-sm" />
-          <SkeletonBlock className="h-3.5 w-55 rounded-ui-sm" />
+          <SkeletonBlock className="h-5 w-20 rounded-soft-sm" />
+          <SkeletonBlock className="h-3.5 rounded-soft-sm" />
+          <SkeletonBlock className="h-3.5 rounded-soft-sm" />
+          <SkeletonBlock className="h-3.5 w-55 rounded-soft-sm" />
         </View>
       </View>
     </View>

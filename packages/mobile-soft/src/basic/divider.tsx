@@ -21,13 +21,13 @@ export type DividerProps =
 /** 分割线 Divider */
 export function Divider({ inset = "full", label }: DividerProps) {
   if (label === undefined) {
-    return <View className={cx("h-px bg-ui-border-default", INSETS[inset])} />;
+    return <View className={cx("h-px bg-soft-border-default", INSETS[inset])} />;
   }
   return (
     <View className="flex-row items-center gap-3">
-      <View className="h-px flex-1 bg-ui-border-default" />
-      <Text className="shrink text-center text-ui-sm text-ui-text-secondary">{label}</Text>
-      <View className="h-px flex-1 bg-ui-border-default" />
+      <View className="h-px flex-1 bg-soft-border-default" />
+      <Text className="shrink text-center text-soft-sm text-soft-text-secondary">{label}</Text>
+      <View className="h-px flex-1 bg-soft-border-default" />
     </View>
   );
 }
