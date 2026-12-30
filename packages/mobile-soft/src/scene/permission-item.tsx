@@ -1,10 +1,10 @@
 import { Pressable, View } from "react-native";
-import { Button } from "@/components/ui/button";
-import { ChevronRightIcon } from "@/components/ui/icons";
-import { type IconComponent, useColor } from "@/components/ui/lib";
-import { PressLayer } from "@/components/ui/press-layer";
-import { StatusIcon } from "@/components/ui/status-icon";
-import { Text } from "@/components/ui/text";
+import { Button } from "../basic/button";
+import { ChevronRightIcon } from "../common/icons";
+import { type IconComponent, useColor } from "../common/lib";
+import { PressLayer } from "../common/press-layer";
+import { StatusIcon } from "../feedback/status-icon";
+import { Text } from "../common/text";
 
 export type PermissionItemProps = {
   icon: IconComponent;

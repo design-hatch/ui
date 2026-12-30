@@ -14,15 +14,15 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
-import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
-import { CloseIcon } from "@/components/ui/icons";
-import { cx } from "@/components/ui/lib";
-import { DURATION, EASING, move } from "@/components/ui/motion";
-import { PressLayer } from "@/components/ui/press-layer";
-import { Sheet } from "@/components/ui/parts/sheet";
-import { Text } from "@/components/ui/text";
-import { useSheetSides, WIDEST } from "@/components/ui/use-sides";
+import { Button } from "../basic/button";
+import { IconButton } from "../basic/icon-button";
+import { CloseIcon } from "../common/icons";
+import { cx } from "../common/lib";
+import { DURATION, EASING, move } from "../common/motion";
+import { PressLayer } from "../common/press-layer";
+import { Sheet } from "../parts/sheet";
+import { Text } from "../common/text";
+import { useSheetSides, WIDEST } from "../common/use-sides";
 
 type SheetAction = {
   /** 写具体动作，例如“查看 12 个结果” */

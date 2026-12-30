@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/mobile-soft/toast";
 import { HeadsetIcon, MessageSquareTextIcon } from "../../sample-icons";
 import { TODAY } from "../../samples/data";
 import { useSampleChat } from "../../samples/fake-chat";

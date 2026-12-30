@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { Skeleton } from "@/components/ui/skeleton";
-import { TopBar } from "@/components/ui/top-bar";
-import { useSides } from "@/components/ui/use-sides";
+import { Skeleton } from "@ui/mobile-soft/skeleton";
+import { TopBar } from "@ui/mobile-soft/top-bar";
+import { useSides } from "@ui/mobile-soft/use-sides";
 import { LoadFailedPage } from "../layouts/load-failed";
 import { useLoad } from "./network";
 

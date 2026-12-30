@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Button } from "@/components/ui/button";
-import { MapPinIcon, MapPinOffIcon } from "@/components/ui/icons";
-import { PermissionSheet } from "@/components/ui/permission-sheet";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/mobile-soft/button";
+import { MapPinIcon, MapPinOffIcon } from "@ui/mobile-soft/icons";
+import { PermissionSheet } from "@ui/mobile-soft/permission-sheet";
+import { toast } from "@ui/mobile-soft/toast";
 import { Section } from "../../section";
 
 export function PermissionSheetDemo() {

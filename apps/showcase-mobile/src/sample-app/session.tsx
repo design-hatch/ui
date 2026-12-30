@@ -1,7 +1,7 @@
 import { useNavigation, useRouter } from "expo-router";
 import { createContext, type ReactNode, useContext, useRef, useState } from "react";
 import type { ImageSourcePropType } from "react-native";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/mobile-soft/toast";
 import { createChoice } from "../choice";
 import { signThread, type Thread } from "../layouts/comments";
 import type { Profile } from "../layouts/edit-profile";

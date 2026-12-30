@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { formatDay } from "@/components/ui/date";
-import { ListGroup, ListItem } from "@/components/ui/list";
-import { Picker, type PickerNode, type PickerTime } from "@/components/ui/picker";
-import { SelectField } from "@/components/ui/select-field";
-import { Switch } from "@/components/ui/switch";
+import { formatDay } from "@ui/mobile-soft/date";
+import { ListGroup, ListItem } from "@ui/mobile-soft/list";
+import { Picker, type PickerNode, type PickerTime } from "@ui/mobile-soft/picker";
+import { SelectField } from "@ui/mobile-soft/select-field";
+import { Switch } from "@ui/mobile-soft/switch";
 import { CalendarIcon } from "../../sample-icons";
 import { Section } from "../../section";
 

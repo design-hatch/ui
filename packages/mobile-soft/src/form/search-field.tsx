@@ -1,12 +1,12 @@
 import { type ComponentRef, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { fieldBackground, FieldOutline, type InputProps } from "@/components/ui/field";
-import { CircleXIcon, SearchIcon } from "@/components/ui/icons";
-import { useAutoFocus } from "@/components/ui/keyboard";
-import { cx, useColor } from "@/components/ui/lib";
-import { usePresence } from "@/components/ui/motion";
-import { Text, TextInput } from "@/components/ui/text";
+import { fieldBackground, FieldOutline, type InputProps } from "../common/field";
+import { CircleXIcon, SearchIcon } from "../common/icons";
+import { useAutoFocus } from "../common/keyboard";
+import { cx, useColor } from "../common/lib";
+import { usePresence } from "../common/motion";
+import { Text, TextInput } from "../common/text";
 
 /** 按键盘上的“搜索”时调用 onSubmitEditing */
 export type SearchFieldProps = InputProps & {

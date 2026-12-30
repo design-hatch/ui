@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { cx } from "@/components/ui/lib";
+import { cx } from "./lib";
 
 /**
  * 时有时无的底色，单独一层淡入淡出，影子也写在这里。放在内容前面，圆角和父级一致。

@@ -1,6 +1,6 @@
 import { Pressable, View } from "react-native";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { Text } from "@/components/ui/text";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { Text } from "../common/text";
 
 export type FabProps = {
   icon: IconComponent;

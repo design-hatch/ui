@@ -1,9 +1,9 @@
 import { View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
-import { cx } from "@/components/ui/lib";
-import { type ProgressState, useProgress } from "@/components/ui/parts/progress";
-import { StatusIcon } from "@/components/ui/status-icon";
-import { Text } from "@/components/ui/text";
+import { cx } from "../common/lib";
+import { type ProgressState, useProgress } from "../parts/progress";
+import { StatusIcon } from "./status-icon";
+import { Text } from "../common/text";
 
 const FILLS: Record<ProgressState, string> = {
   running: "bg-ui-border-selected",

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import type { AccessibilityProps } from "react-native";
 import { type SharedValue, useSharedValue } from "react-native-reanimated";
-import { move } from "@/components/ui/motion";
+import { move } from "../common/motion";
 
 /** 进行中、完成、失败。失败时停在原来的进度上 */
 export type ProgressState = "running" | "success" | "error";

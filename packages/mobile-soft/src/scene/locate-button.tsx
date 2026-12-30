@@ -1,8 +1,8 @@
 import { Pressable, View } from "react-native";
-import { LocateFixedIcon, LocateIcon, LocateOffIcon } from "@/components/ui/icons";
-import { cx, type IconComponent, spokenState, useColor } from "@/components/ui/lib";
-import { PressLayer } from "@/components/ui/press-layer";
-import { Spinner } from "@/components/ui/spinner";
+import { LocateFixedIcon, LocateIcon, LocateOffIcon } from "../common/icons";
+import { cx, type IconComponent, spokenState, useColor } from "../common/lib";
+import { PressLayer } from "../common/press-layer";
+import { Spinner } from "../feedback/spinner";
 
 /** active 地图中间就是我的位置，loading 正在定位，denied 没有定位权限 */
 export type LocateButtonState = "default" | "active" | "loading" | "denied";

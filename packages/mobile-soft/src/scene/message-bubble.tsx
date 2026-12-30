@@ -11,21 +11,17 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaFrame } from "react-native-safe-area-context";
-import { Avatar } from "@/components/ui/avatar";
-import { ContextMenu, type ContextMenuProps } from "@/components/ui/context-menu";
-import { Image } from "@/components/ui/image";
-import { cx, useColor } from "@/components/ui/lib";
-import { PressLayer } from "@/components/ui/press-layer";
-import { RowActions, useRowActions } from "@/components/ui/row-actions";
-import { Spinner } from "@/components/ui/spinner";
-import { StatusIcon } from "@/components/ui/status-icon";
-import { Text } from "@/components/ui/text";
-import {
-  formatSize,
-  UploadFileItem,
-  type UploadFileItemProps,
-} from "@/components/ui/upload-file-item";
-import { useSides } from "@/components/ui/use-sides";
+import { Avatar } from "../display/avatar";
+import { ContextMenu, type ContextMenuProps } from "../list/context-menu";
+import { Image } from "../display/image";
+import { cx, useColor } from "../common/lib";
+import { PressLayer } from "../common/press-layer";
+import { RowActions, useRowActions } from "../common/row-actions";
+import { Spinner } from "../feedback/spinner";
+import { StatusIcon } from "../feedback/status-icon";
+import { Text } from "../common/text";
+import { formatSize, UploadFileItem, type UploadFileItemProps } from "../common/upload-file-item";
+import { useSides } from "../common/use-sides";
 
 /** 发出去的文件，一定知道大小 */
 export type MessageFile = Pick<UploadFileItemProps, "name" | "icon"> & { size: number };

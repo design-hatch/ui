@@ -1,10 +1,10 @@
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
-import { CloseIcon, FileTextIcon, RotateCwIcon, TrashIcon } from "@/components/ui/icons";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { PressLayer } from "@/components/ui/press-layer";
-import { useProgress } from "@/components/ui/parts/progress";
-import { Text } from "@/components/ui/text";
+import { CloseIcon, FileTextIcon, RotateCwIcon, TrashIcon } from "./icons";
+import { cx, type IconComponent, useColor } from "./lib";
+import { PressLayer } from "./press-layer";
+import { useProgress } from "../parts/progress";
+import { Text } from "./text";
 
 /** 等待中、上传中、已上传、失败 */
 export type UploadState = "waiting" | "uploading" | "done" | "error";

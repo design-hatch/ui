@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { TextArea } from "@/components/ui/text-area";
+import { TextArea } from "@ui/mobile-soft/text-area";
 import { Section } from "../../section";
 
 export function TextAreaDemo() {

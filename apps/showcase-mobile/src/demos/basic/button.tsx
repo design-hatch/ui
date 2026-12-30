@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
-import { Button, type ButtonStatus, type ButtonVariant } from "@/components/ui/button";
-import { toast } from "@/components/ui/toast";
+import { Button, type ButtonStatus, type ButtonVariant } from "@ui/mobile-soft/button";
+import { toast } from "@ui/mobile-soft/toast";
 import { Section } from "../../section";
 
 const VARIANTS: [ButtonVariant, string][] = [

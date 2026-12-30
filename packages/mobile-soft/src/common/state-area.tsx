@@ -1,8 +1,8 @@
 import { type ComponentRef, type ReactNode, useRef } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useKeyboardOverlap } from "@/components/ui/keyboard";
-import { useSides } from "@/components/ui/use-sides";
+import { useKeyboardOverlap } from "./keyboard";
+import { useSides } from "./use-sides";
 
 /**
  * 顶部栏下面剩余的地方，里面放整页状态 PageState，停在中间偏上：底部除了安全区再多留 48。

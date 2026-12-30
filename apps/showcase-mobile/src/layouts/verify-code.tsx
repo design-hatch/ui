@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Keyboard, View } from "react-native";
-import { Link } from "@/components/ui/link";
-import { OtpField } from "@/components/ui/otp-field";
-import { Text } from "@/components/ui/text";
+import { Link } from "@ui/mobile-soft/link";
+import { OtpField } from "@ui/mobile-soft/otp-field";
+import { Text } from "@ui/mobile-soft/text";
 import { AccountFrame } from "./account-frame";
 import { useCountdown } from "./use-countdown";
 import { attempt, type Outcome } from "./attempt";

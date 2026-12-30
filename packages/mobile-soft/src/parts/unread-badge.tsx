@@ -1,4 +1,4 @@
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "../display/badge";
 
 /** 未读：数字显示条数，true 只显示圆点 */
 export type Unread = number | boolean;

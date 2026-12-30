@@ -1,10 +1,10 @@
 import { VariableContextProvider } from "nativewind";
 import { type ReactNode, useState } from "react";
 import { View } from "react-native";
-import { Avatar } from "@/components/ui/avatar";
-import { useColor } from "@/components/ui/lib";
-import { ListItem, type ListItemProps } from "@/components/ui/list";
-import { MessageBubble } from "@/components/ui/message-bubble";
+import { Avatar } from "@ui/mobile-soft/avatar";
+import { useColor } from "@ui/mobile-soft/lib";
+import { ListItem, type ListItemProps } from "@ui/mobile-soft/list";
+import { MessageBubble } from "@ui/mobile-soft/message-bubble";
 import {
   BellRingIcon,
   CalendarIcon,

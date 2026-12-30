@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import type { FieldRef } from "@/components/ui/field";
-import { TextField } from "@/components/ui/text-field";
+import type { FieldRef } from "@ui/mobile-soft/field";
+import { TextField } from "@ui/mobile-soft/text-field";
 import { Section } from "../../section";
 
 export function TextFieldDemo() {

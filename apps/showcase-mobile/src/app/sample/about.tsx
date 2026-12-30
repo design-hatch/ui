@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/mobile-soft/toast";
 import { AboutPage } from "../../layouts/about";
 import { useNetwork } from "../../sample-app/network";
 import { soon } from "../../soon";

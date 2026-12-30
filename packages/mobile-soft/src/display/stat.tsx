@@ -1,8 +1,8 @@
 import { Children, isValidElement, type ReactNode } from "react";
 import { View } from "react-native";
-import { MinusIcon, TrendingDownIcon, TrendingUpIcon } from "@/components/ui/icons";
-import { cx, useColor } from "@/components/ui/lib";
-import { Text } from "@/components/ui/text";
+import { MinusIcon, TrendingDownIcon, TrendingUpIcon } from "../common/icons";
+import { cx, useColor } from "../common/lib";
+import { Text } from "../common/text";
 
 /** 和上一段时间比：没有对比、上升、下降、持平 */
 export type StatTrend = "none" | "up" | "down" | "flat";

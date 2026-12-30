@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from "react";
 import { View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { usePresence } from "@/components/ui/motion";
+import { usePresence } from "./motion";
 
 /** 向下展开、向上收起，下面的内容跟着让位。横幅、折叠面板用它。一开始就展开的直接显示，不放动画 */
 export function Collapse({ visible, children }: { visible: boolean; children: ReactNode }) {

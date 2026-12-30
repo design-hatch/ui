@@ -1,11 +1,11 @@
 import { useEffect } from "react";
 import { AccessibilityInfo } from "react-native";
-import { Button } from "@/components/ui/button";
-import { ArrowUpIcon } from "@/components/ui/icons";
-import { useColor } from "@/components/ui/lib";
-import { ListStatus } from "@/components/ui/parts/list-status";
-import { Spinner } from "@/components/ui/spinner";
-import { StatusIcon } from "@/components/ui/status-icon";
+import { Button } from "../basic/button";
+import { ArrowUpIcon } from "../common/icons";
+import { useColor } from "../common/lib";
+import { ListStatus } from "../parts/list-status";
+import { Spinner } from "../feedback/spinner";
+import { StatusIcon } from "../feedback/status-icon";
 
 /** idle 还能继续加载，loading 正在加载，end 没有更多，error 这次没加载出来 */
 export type LoadMoreStatus = "idle" | "loading" | "end" | "error";

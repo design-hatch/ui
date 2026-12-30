@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { LocateButton, type LocateButtonState } from "@/components/ui/locate-button";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { Text } from "@/components/ui/text";
-import { toast } from "@/components/ui/toast";
+import { LocateButton, type LocateButtonState } from "@ui/mobile-soft/locate-button";
+import { SegmentedControl } from "@ui/mobile-soft/segmented-control";
+import { Text } from "@ui/mobile-soft/text";
+import { toast } from "@ui/mobile-soft/toast";
 import { Section } from "../../section";
 
 const STATES: { state: LocateButtonState; label: string }[] = [

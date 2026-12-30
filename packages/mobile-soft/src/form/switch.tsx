@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { cx, useColor } from "@/components/ui/lib";
-import { move } from "@/components/ui/motion";
-import { PressLayer } from "@/components/ui/press-layer";
-import { Spinner } from "@/components/ui/spinner";
+import { cx, useColor } from "../common/lib";
+import { move } from "../common/motion";
+import { PressLayer } from "../common/press-layer";
+import { Spinner } from "../feedback/spinner";
 
 /** 圆钮从关到开走多远：宽 52，左右各留 4，圆钮 24 */
 const TRAVEL = 20;

@@ -1,5 +1,5 @@
 import Svg, { Path } from "react-native-svg";
-import { useColor } from "@/components/ui/lib";
+import { useColor } from "@ui/mobile-soft/lib";
 
 /** 整张底图的大小 */
 export const SAMPLE_MAP = { width: 800, height: 1500 } as const;

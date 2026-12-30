@@ -1,10 +1,10 @@
 import { type ImageSourcePropType, Pressable, View } from "react-native";
-import { Avatar } from "@/components/ui/avatar";
-import { CameraIcon, RotateCwIcon } from "@/components/ui/icons";
-import { cx, spokenState, useColor } from "@/components/ui/lib";
-import { PressLayer } from "@/components/ui/press-layer";
-import { Spinner } from "@/components/ui/spinner";
-import { Text } from "@/components/ui/text";
+import { Avatar } from "../display/avatar";
+import { CameraIcon, RotateCwIcon } from "../common/icons";
+import { cx, spokenState, useColor } from "../common/lib";
+import { PressLayer } from "../common/press-layer";
+import { Spinner } from "../feedback/spinner";
+import { Text } from "../common/text";
 
 export type AvatarUploadProps = {
   /** 当前的头像。选好以后马上换成裁好的那张，不用等上传完；没有就不传 */

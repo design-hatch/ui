@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ImageIcon } from "@/components/ui/icons";
-import { PageState } from "@/components/ui/page-state";
-import { ScanFrame, type ScanFrameState } from "@/components/ui/scan-frame";
-import { ScanTool } from "@/components/ui/scan-tool";
-import { StateArea } from "@/components/ui/state-area";
-import { TopBar } from "@/components/ui/top-bar";
+import { ImageIcon } from "@ui/mobile-soft/icons";
+import { PageState } from "@ui/mobile-soft/page-state";
+import { ScanFrame, type ScanFrameState } from "@ui/mobile-soft/scan-frame";
+import { ScanTool } from "@ui/mobile-soft/scan-tool";
+import { StateArea } from "@ui/mobile-soft/state-area";
+import { TopBar } from "@ui/mobile-soft/top-bar";
 import { CameraOffIcon, FlashlightIcon } from "../sample-icons";
 
 export type ScanPageProps = {

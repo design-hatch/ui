@@ -1,6 +1,6 @@
 import { useRouter, useScrollToTop } from "expo-router";
 import { useRef } from "react";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/mobile-soft/toast";
 import { MessagesPage } from "../../../layouts/messages";
 import { useDetails, useOpenDetail } from "../../../sample-app/details";
 import { useNetwork } from "../../../sample-app/network";

@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { AccessibilityInfo, Pressable, View } from "react-native";
-import { dayNumber, formatDay, formatMonth, startOfMonth, weeksOf } from "@/components/ui/date";
-import { FadeLayer } from "@/components/ui/fade-layer";
-import { IconButton } from "@/components/ui/icon-button";
-import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
-import { cx, spokenState } from "@/components/ui/lib";
-import { PressLayer } from "@/components/ui/press-layer";
-import { Text } from "@/components/ui/text";
+import { dayNumber, formatDay, formatMonth, startOfMonth, weeksOf } from "../common/date";
+import { FadeLayer } from "../common/fade-layer";
+import { IconButton } from "../basic/icon-button";
+import { ChevronLeftIcon, ChevronRightIcon } from "../common/icons";
+import { cx, spokenState } from "../common/lib";
+import { PressLayer } from "../common/press-layer";
+import { Text } from "../common/text";
 
 const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
 

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Platform, Pressable, View } from "react-native";
-import { cx } from "@/components/ui/lib";
-import { Text } from "@/components/ui/text";
+import { cx } from "../common/lib";
+import { Text } from "../common/text";
 
 /** 复选和单选共用的部分 */
 export type ChoiceRowProps = {

@@ -3,8 +3,9 @@
 ```text
 design/                     设计稿：共用变量和各端的组件库、布局，说明见 design/README.md
 packages/tokens/            读 design/foundations/tokens.json，生成各端主题
-packages/registry-builder/  把组件源码生成安装清单，在本机试装
-registry/mobile/            移动端组件源码，React Native + NativeWind
+packages/registry-builder/  把组件源码生成安装清单、在本机试装，也做各套组件的检查
+packages/mobile-soft/       移动端组件库，React Native + NativeWind，打成包安装
+packages/base-native/       移动端的行为基础库，只放行为
 registry/admin/             管理后台组件源码，React + Tailwind CSS，行为用 Base UI
 registry/web/               网站组件源码，React + Tailwind CSS，能在服务端渲染，行为用 Base UI
 registry/desktop/           桌面端组件源码，React + Tailwind CSS，macOS 和 Windows 同一份，行为用 Base UI
@@ -17,25 +18,38 @@ docs/                       文档，怎么分见最后一节
 test/                       针对整个仓库的检查，例如不留 JS 文件；也放组件里不依赖界面的逻辑的测试
 ```
 
-- 两个包的结构相同：`src/` 是逻辑，`scripts/` 是命令入口，`test/` 是测试。`packages/tokens` 另有 `dist/`（生成的主题）。
+- `packages/tokens` 和 `packages/registry-builder` 结构相同：`src/` 是逻辑，`scripts/` 是命令入口，`test/` 是测试。`packages/tokens` 另有 `dist/`（生成的主题）。
 - 类型检查的选项写在根目录：`tsconfig.base.json` 是各处共用的，`tsconfig.node.json` 给由 Node 直接运行的脚本和测试用，各目录自己的 `tsconfig.json` 继承其中一份。展示应用的 `test/` 里另有一份 `tsconfig.json`，只给编辑器用：编辑器只认这个文件名，不会去读 `tsconfig.node.json`。
 
 ## 组件放哪里
 
-- `registry/<端>/ui/` 里的文件都会装进项目，按下面几种目录放，一个组件一个文件，同一个端里不能重名：
+移动端的组件在 `packages/mobile-soft/src/`，打成包安装；管理后台、网站、桌面端在 `registry/<端>/ui/`，把源码装进项目。两种的目录分法相同：
+
+- 按下面几种目录放，一个组件一个文件，同一套里不能重名：
   - 分类目录放对外的组件，一个目录对应设计稿组件库的一页，例如 `basic/` 是“基础”，`form/` 是“表单”。
   - `common/` 放组件和页面都会用的，例如 `lib.ts`、`icons.tsx`。项目也会直接引用，改名、删掉都算不兼容的改动。
   - `parts/` 放只给组件内部用的，可以随时改。页面不能引用，`pnpm check` 会查；页面也要用时，先挪到 `common/`。
-- 引用时不写分类：对外的组件和 `common/` 里的写 `@/components/ui/button`，只有内部部件写 `@/components/ui/parts/wheel`，装进项目以后也在这两个位置。这样以后调整分类，装过的项目不用改。
-- `registry.ts` 是这个端的清单配置，登记允许的依赖和对外的组件。组件按分类目录分组登记，和目录里的文件对不上时 `pnpm build` 会报错；`common/` 和 `parts/` 里的不登记。
-- 新增一个组件：文件放进分类目录，在 `registry.ts` 的同一组里登记，再到展示应用的 `src/demos/` 里同一个分类目录写一个同名的示例。新增一个分类目录，还要在 `registry/<端>/tsconfig.json` 和展示应用的 `tsconfig.json` 的 `paths` 里各加一行。
+- 对外的组件按分类目录分组登记，和目录里的文件对不上时 `pnpm check` 会报错；`common/` 和 `parts/` 里的不登记。新增一个组件：文件放进分类目录，登记到同一组，再到展示应用的 `src/demos/` 里同一个分类目录写一个同名的示例。
+- 引用时不写分类。这样以后调整分类，装过的项目不用改。
+
+移动端组件库：
+
+- 在 `catalog.ts` 里登记。源码之间用相对路径引用；应用按包名引用，例如 `@ui/mobile-soft/button`，`common/` 里的也一样，`parts/` 不对外。
+- `package.json` 的两份 `exports` 由 `catalog.ts` 和 `common/` 生成：增删、改名对外的文件后运行 `pnpm gen:exports`，过期了 `pnpm check` 会报。
+- 能引用的包写在 `package.json` 的 `peerDependencies` 里，由应用安装。
+- `src/theme.css` 引入主题变量，并写明要扫描的位置，应用只引这一个文件。
+
+装源码的三个端：
+
+- 引用时对外的组件和 `common/` 里的写 `@/components/ui/button`，内部部件写 `@/components/ui/parts/wheel`，装进项目以后也在这两个位置。
+- `registry.ts` 是这个端的清单配置，登记允许的依赖和对外的组件。新增一个分类目录，还要在 `registry/<端>/tsconfig.json` 和展示应用的 `tsconfig.json` 的 `paths` 里各加一行。
 
 ## 展示应用
 
 各端的分法相同，各自还有什么见[移动端](mobile/showcase.md)、[管理后台](admin/showcase.md)、[网站](web/showcase.md)、[桌面端](desktop/showcase.md)的展示应用：
 
-- `src/demos/` 放组件示例。分类目录和文件名跟 `registry/<端>/ui/` 里的一样，例如 `demos/basic/button.tsx`，每个文件只导出一个组件。对外的组件都要有示例，组件换分类、改名或删掉时示例跟着改，缺了、放错了、多出来的 `pnpm check` 会报。
-- 应用里的分类和组件按 `registry.ts` 登记的顺序排，新增示例时不用改别的文件。
+- `src/demos/` 放组件示例。分类目录和文件名跟组件源码里的一样，例如 `demos/basic/button.tsx`，每个文件只导出一个组件。对外的组件都要有示例，组件换分类、改名或删掉时示例跟着改，缺了、放错了、多出来的 `pnpm check` 会报。
+- 应用里的分类和组件按 `catalog.ts` 或 `registry.ts` 登记的顺序排，新增示例时不用改别的文件。
 - 几个示例共用的部件放在 `src/` 里，不放进 `demos/`。
 - `src/layouts/` 放整页布局，`src/samples/` 放示例数据。谁能引用示例数据各端不同，见各端的展示应用。
 

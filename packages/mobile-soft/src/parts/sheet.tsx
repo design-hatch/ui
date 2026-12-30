@@ -8,9 +8,9 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
-import { move } from "@/components/ui/motion";
-import { Overlay } from "@/components/ui/overlay";
-import { useSheetSides, WIDEST } from "@/components/ui/use-sides";
+import { move } from "../common/motion";
+import { Overlay } from "../common/overlay";
+import { useSheetSides, WIDEST } from "../common/use-sides";
 
 type SheetProps = {
   visible: boolean;

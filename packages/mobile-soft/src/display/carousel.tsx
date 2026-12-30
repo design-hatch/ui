@@ -9,9 +9,9 @@ import {
   View,
 } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
-import { ImageFill } from "@/components/ui/image-fill";
-import { PageIndicator } from "@/components/ui/page-indicator";
-import { PressLayer } from "@/components/ui/press-layer";
+import { ImageFill } from "../common/image-fill";
+import { PageIndicator } from "../navigation/page-indicator";
+import { PressLayer } from "../common/press-layer";
 
 /** 第一张离左边、最后一张离右边的距离 */
 const MARGIN = 16;

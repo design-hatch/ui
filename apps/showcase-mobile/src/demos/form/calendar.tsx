@@ -1,9 +1,9 @@
 import { type ReactNode, useState } from "react";
 import { View } from "react-native";
-import { Calendar, type CalendarRange, DayCell, type DayState } from "@/components/ui/calendar";
-import { addDays, dayNumber, formatDay } from "@/components/ui/date";
-import { QuickDate } from "@/components/ui/quick-date";
-import { Text } from "@/components/ui/text";
+import { Calendar, type CalendarRange, DayCell, type DayState } from "@ui/mobile-soft/calendar";
+import { addDays, dayNumber, formatDay } from "@ui/mobile-soft/date";
+import { QuickDate } from "@ui/mobile-soft/quick-date";
+import { Text } from "@ui/mobile-soft/text";
 import { Section } from "../../section";
 
 const STATES: [string, DayState, boolean?][] = [

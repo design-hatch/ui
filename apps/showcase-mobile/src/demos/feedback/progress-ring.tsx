@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Button } from "@/components/ui/button";
-import { EllipsisIcon } from "@/components/ui/icons";
-import { ProgressRing } from "@/components/ui/progress-ring";
+import { Button } from "@ui/mobile-soft/button";
+import { EllipsisIcon } from "@ui/mobile-soft/icons";
+import { ProgressRing } from "@ui/mobile-soft/progress-ring";
 import { Section } from "../../section";
 
 export function ProgressRingDemo() {

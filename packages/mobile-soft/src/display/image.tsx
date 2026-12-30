@@ -1,6 +1,6 @@
 import { View } from "react-native";
-import { ImageFill, type ImageFillProps } from "@/components/ui/image-fill";
-import { cx } from "@/components/ui/lib";
+import { ImageFill, type ImageFillProps } from "../common/image-fill";
+import { cx } from "../common/lib";
 
 export type ImageRatio = "1:1" | "4:3" | "16:9";
 

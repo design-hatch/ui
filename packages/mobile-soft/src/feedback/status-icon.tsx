@@ -1,5 +1,5 @@
 import Svg, { Path } from "react-native-svg";
-import { useColor } from "@/components/ui/lib";
+import { useColor } from "../common/lib";
 
 export type StatusTone = "success" | "error" | "warning" | "info";
 

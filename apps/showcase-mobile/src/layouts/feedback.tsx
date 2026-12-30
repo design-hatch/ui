@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Chip } from "@/components/ui/chip";
-import { ImageUpload, type ImageUploadProps } from "@/components/ui/image-upload";
-import { Text } from "@/components/ui/text";
-import { TextArea } from "@/components/ui/text-area";
-import { TextField } from "@/components/ui/text-field";
+import { Chip } from "@ui/mobile-soft/chip";
+import { ImageUpload, type ImageUploadProps } from "@ui/mobile-soft/image-upload";
+import { Text } from "@ui/mobile-soft/text";
+import { TextArea } from "@ui/mobile-soft/text-area";
+import { TextField } from "@ui/mobile-soft/text-field";
 import { FormField, FormPage, uploadError } from "./form-page";
 import type { SubmitResult } from "./use-submit";
 

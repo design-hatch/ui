@@ -1,6 +1,6 @@
 import { View } from "react-native";
-import { Avatar, AvatarGroup, type AvatarSize } from "@/components/ui/avatar";
-import { Text } from "@/components/ui/text";
+import { Avatar, AvatarGroup, type AvatarSize } from "@ui/mobile-soft/avatar";
+import { Text } from "@ui/mobile-soft/text";
 import { BROKEN_IMAGE, SAMPLE_IMAGE } from "../../sample-image";
 import { Section } from "../../section";
 import { SizeHeader, SizeRow } from "../../size-row";

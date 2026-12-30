@@ -2,13 +2,13 @@ import { type ReactNode, useEffect, useState } from "react";
 import { View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { Button } from "@/components/ui/button";
-import { FieldNote } from "@/components/ui/field";
-import { UploadIcon } from "@/components/ui/icons";
-import { cx } from "@/components/ui/lib";
-import { DURATION, EASING } from "@/components/ui/motion";
-import { Text } from "@/components/ui/text";
-import { UploadFileItem, type UploadFileItemProps } from "@/components/ui/upload-file-item";
+import { Button } from "../basic/button";
+import { FieldNote } from "../common/field";
+import { UploadIcon } from "../common/icons";
+import { cx } from "../common/lib";
+import { DURATION, EASING } from "../common/motion";
+import { Text } from "../common/text";
+import { UploadFileItem, type UploadFileItemProps } from "../common/upload-file-item";
 
 export type UploadFile = Pick<
   UploadFileItemProps,

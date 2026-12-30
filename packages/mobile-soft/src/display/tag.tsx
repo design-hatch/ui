@@ -1,6 +1,6 @@
 import { View } from "react-native";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { Text } from "@/components/ui/text";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { Text } from "../common/text";
 
 export type TagVariant = "subtle" | "outline";
 export type TagTone = "neutral" | "brand" | "success" | "warning" | "error" | "info";

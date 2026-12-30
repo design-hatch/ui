@@ -21,8 +21,8 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { MapView } from "@/components/ui/map-view";
-import { DURATION, EASING } from "@/components/ui/motion";
+import { MapView } from "@ui/mobile-soft/map-view";
+import { DURATION, EASING } from "@ui/mobile-soft/motion";
 import { SAMPLE_MAP, SampleMap } from "../sample-map";
 
 /** 地图上的一处。这里是占位底图上的坐标，换成真的地图就是经纬度 */

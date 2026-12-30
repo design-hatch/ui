@@ -2,12 +2,12 @@ import { type ReactNode, useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { CheckIcon, RefreshIcon } from "@/components/ui/icons";
-import { cx, type IconComponent, spokenState, useColor } from "@/components/ui/lib";
-import { DURATION, EASING } from "@/components/ui/motion";
-import { PressLayer } from "@/components/ui/press-layer";
-import { Spinner } from "@/components/ui/spinner";
-import { Text } from "@/components/ui/text";
+import { CheckIcon, RefreshIcon } from "../common/icons";
+import { cx, type IconComponent, spokenState, useColor } from "../common/lib";
+import { DURATION, EASING } from "../common/motion";
+import { PressLayer } from "../common/press-layer";
+import { Spinner } from "../feedback/spinner";
+import { Text } from "../common/text";
 
 export type ButtonVariant =
   "primary" | "secondary" | "elevated" | "ghost" | "danger" | "danger-solid";

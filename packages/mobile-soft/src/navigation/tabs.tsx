@@ -5,9 +5,9 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
 } from "react-native-reanimated";
-import { cx } from "@/components/ui/lib";
-import { move } from "@/components/ui/motion";
-import { Text } from "@/components/ui/text";
+import { cx } from "../common/lib";
+import { move } from "../common/motion";
+import { Text } from "../common/text";
 
 export type TabItem<Value extends string = string> = {
   value: Value;

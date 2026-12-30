@@ -2,11 +2,11 @@ import { View } from "react-native";
 import { type SharedValue, useAnimatedReaction } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
-import { type IconComponent, useColor } from "@/components/ui/lib";
-import { Overlay } from "@/components/ui/overlay";
-import { PopIn } from "@/components/ui/parts/pop-in";
-import { Text } from "@/components/ui/text";
-import { WIDEST } from "@/components/ui/use-sides";
+import { type IconComponent, useColor } from "../common/lib";
+import { Overlay } from "../common/overlay";
+import { PopIn } from "../parts/pop-in";
+import { Text } from "../common/text";
+import { WIDEST } from "../common/use-sides";
 
 export type PermissionNoticeProps = {
   /** 用户在系统授权框里选完以后改成 false，不管有没有允许 */

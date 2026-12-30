@@ -1,8 +1,8 @@
 import { View } from "react-native";
-import { Button } from "@/components/ui/button";
-import { cx, useColor } from "@/components/ui/lib";
-import { Spinner } from "@/components/ui/spinner";
-import { Text } from "@/components/ui/text";
+import { Button } from "../basic/button";
+import { cx, useColor } from "../common/lib";
+import { Spinner } from "../feedback/spinner";
+import { Text } from "../common/text";
 
 type Action = { label: string; onPress?: () => void };
 

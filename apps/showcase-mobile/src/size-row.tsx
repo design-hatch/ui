@@ -1,6 +1,6 @@
 import { Children, type ReactNode } from "react";
 import { View } from "react-native";
-import { Text } from "@/components/ui/text";
+import { Text } from "@ui/mobile-soft/text";
 
 /** 按尺寸排开的一行：左边是这一行的名字，后面每格先占自己的尺寸，剩下的平分，上下几行的格子对齐 */
 export function SizeRow({

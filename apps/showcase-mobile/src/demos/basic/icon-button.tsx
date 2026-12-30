@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { Image, View } from "react-native";
-import { IconButton, type IconButtonVariant } from "@/components/ui/icon-button";
-import { InboxIcon, RefreshIcon } from "@/components/ui/icons";
-import { Text } from "@/components/ui/text";
+import { IconButton, type IconButtonVariant } from "@ui/mobile-soft/icon-button";
+import { InboxIcon, RefreshIcon } from "@ui/mobile-soft/icons";
+import { Text } from "@ui/mobile-soft/text";
 import { SAMPLE_IMAGE } from "../../sample-image";
 import { Section } from "../../section";
 

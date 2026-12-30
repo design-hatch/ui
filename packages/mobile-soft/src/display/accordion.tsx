@@ -1,13 +1,13 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { Collapse } from "@/components/ui/collapse";
-import { ExpandIcon } from "@/components/ui/icons";
-import { cx, spokenState, useColor } from "@/components/ui/lib";
-import { ListGroup } from "@/components/ui/list";
-import { move } from "@/components/ui/motion";
-import { PressLayer } from "@/components/ui/press-layer";
-import { Text } from "@/components/ui/text";
+import { Collapse } from "../common/collapse";
+import { ExpandIcon } from "../common/icons";
+import { cx, spokenState, useColor } from "../common/lib";
+import { ListGroup } from "../list/list";
+import { move } from "../common/motion";
+import { PressLayer } from "../common/press-layer";
+import { Text } from "../common/text";
 
 /** 折叠面板 Accordion：收起次要的内容，例如常见问题。几个 AccordionItem 合成一张卡片，中间自动插分割线 */
 export function Accordion({ className, children }: { className?: string; children: ReactNode }) {

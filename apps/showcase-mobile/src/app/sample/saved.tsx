@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import type { LoadMoreStatus } from "@/components/ui/load-more";
+import type { LoadMoreStatus } from "@ui/mobile-soft/load-more";
 import { FavoritesPage } from "../../layouts/favorites";
 import { EmptySavedPage } from "../../layouts/no-content";
 import { useOpenItem } from "../../sample-app/detail-views";

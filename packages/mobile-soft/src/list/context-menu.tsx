@@ -12,14 +12,14 @@ import { GestureDetector, useLongPressGesture } from "react-native-gesture-handl
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
-import { haptic } from "@/components/ui/haptics";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { closeOpenRow } from "@/components/ui/parts/open-row";
-import { Overlay } from "@/components/ui/overlay";
-import { PopIn } from "@/components/ui/parts/pop-in";
-import { PressLayer } from "@/components/ui/press-layer";
-import { RowActions } from "@/components/ui/row-actions";
-import { Text } from "@/components/ui/text";
+import { haptic } from "../common/haptics";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { closeOpenRow } from "../parts/open-row";
+import { Overlay } from "../common/overlay";
+import { PopIn } from "../parts/pop-in";
+import { PressLayer } from "../common/press-layer";
+import { RowActions } from "../common/row-actions";
+import { Text } from "../common/text";
 
 const WIDTH = 240;
 /** 菜单和条目之间空 8，离屏幕左右边缘至少 16 */

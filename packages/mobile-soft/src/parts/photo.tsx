@@ -1,7 +1,7 @@
 import { type ImageSourcePropType, View } from "react-native";
-import { ImageIcon } from "@/components/ui/icons";
-import { ImageFill } from "@/components/ui/image-fill";
-import { cx, useColor } from "@/components/ui/lib";
+import { ImageIcon } from "../common/icons";
+import { ImageFill } from "../common/image-fill";
+import { cx, useColor } from "../common/lib";
 
 /** 条目左边的方图，图文列表项和图文卡片共用。没有图片时显示占位；加载不出来时点图重试 */
 export function Photo({

@@ -1,7 +1,7 @@
 import { Pressable, View } from "react-native";
-import { cx } from "@/components/ui/lib";
-import { PressLayer } from "@/components/ui/press-layer";
-import { Text } from "@/components/ui/text";
+import { cx } from "../common/lib";
+import { PressLayer } from "../common/press-layer";
+import { Text } from "../common/text";
 
 export type QuickDateProps = {
   /** 今天、明天，或者星期几 */

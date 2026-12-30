@@ -1,8 +1,8 @@
 import { View } from "react-native";
-import { CheckIcon } from "@/components/ui/icons";
-import { cx, useColor } from "@/components/ui/lib";
-import { StatusIcon } from "@/components/ui/status-icon";
-import { Text } from "@/components/ui/text";
+import { CheckIcon } from "../common/icons";
+import { cx, useColor } from "../common/lib";
+import { StatusIcon } from "../feedback/status-icon";
+import { Text } from "../common/text";
 
 export type StepItem = {
   title: string;

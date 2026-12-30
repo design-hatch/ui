@@ -3,15 +3,10 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } fr
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
-import { KeyboardReady } from "@/components/ui/keyboard";
-import { cx } from "@/components/ui/lib";
-import { DURATION, usePresence } from "@/components/ui/motion";
-import {
-  cancelLeaving,
-  finishLeaving,
-  startLeaving,
-  whenClear,
-} from "@/components/ui/parts/overlay-queue";
+import { KeyboardReady } from "./keyboard";
+import { cx } from "./lib";
+import { DURATION, usePresence } from "./motion";
+import { cancelLeaving, finishLeaving, startLeaving, whenClear } from "../parts/overlay-queue";
 
 /** 外面那层浮层：外层关了，里面的跟着关；里面的撤完了，外层才能撤 */
 const Outer = createContext<{

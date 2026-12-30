@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { MapPinIcon } from "@/components/ui/icons";
-import { PermissionNotice } from "@/components/ui/permission-notice";
-import { Text } from "@/components/ui/text";
+import { Button } from "@ui/mobile-soft/button";
+import { MapPinIcon } from "@ui/mobile-soft/icons";
+import { PermissionNotice } from "@ui/mobile-soft/permission-notice";
+import { Text } from "@ui/mobile-soft/text";
 import { Section } from "../../section";
 
 export function PermissionNoticeDemo() {

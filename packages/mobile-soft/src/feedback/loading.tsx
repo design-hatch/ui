@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
-import { FloatingPanel } from "@/components/ui/parts/floating-panel";
-import { cx, useColor } from "@/components/ui/lib";
-import { usePresence } from "@/components/ui/motion";
-import { Overlay } from "@/components/ui/overlay";
-import { PopIn } from "@/components/ui/parts/pop-in";
-import { Spinner } from "@/components/ui/spinner";
-import { Text } from "@/components/ui/text";
+import { FloatingPanel } from "../parts/floating-panel";
+import { cx, useColor } from "../common/lib";
+import { usePresence } from "../common/motion";
+import { Overlay } from "../common/overlay";
+import { PopIn } from "../parts/pop-in";
+import { Spinner } from "./spinner";
+import { Text } from "../common/text";
 
 /** 等待超过这么久才显示，单位毫秒。很快就好的不闪一下 */
 const DELAY = 1000;

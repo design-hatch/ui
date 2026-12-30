@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { cx } from "@/components/ui/lib";
-import { Text } from "@/components/ui/text";
+import { cx } from "../common/lib";
+import { Text } from "../common/text";
 
 const TONES = {
   secondary: "text-ui-text-secondary",

@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Dialog } from "@/components/ui/dialog";
-import { ListGroup, ListItem } from "@/components/ui/list";
-import type { LogoComponent } from "@/components/ui/social-login-button";
-import { toast } from "@/components/ui/toast";
+import { Dialog } from "@ui/mobile-soft/dialog";
+import { ListGroup, ListItem } from "@ui/mobile-soft/list";
+import type { LogoComponent } from "@ui/mobile-soft/social-login-button";
+import { toast } from "@ui/mobile-soft/toast";
 import {
   LockKeyholeIcon,
   MailIcon,

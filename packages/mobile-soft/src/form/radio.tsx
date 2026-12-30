@@ -1,7 +1,7 @@
 import { View } from "react-native";
-import { ChoiceRow, type ChoiceRowProps } from "@/components/ui/parts/choice-row";
-import { cx } from "@/components/ui/lib";
-import { PressLayer } from "@/components/ui/press-layer";
+import { ChoiceRow, type ChoiceRowProps } from "../parts/choice-row";
+import { cx } from "../common/lib";
+import { PressLayer } from "../common/press-layer";
 
 export type RadioProps = ChoiceRowProps & {
   selected: boolean;

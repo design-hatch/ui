@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import { type ImageSourcePropType, Pressable, View } from "react-native";
-import { Avatar } from "@/components/ui/avatar";
-import { Collapse } from "@/components/ui/collapse";
-import { ChevronRightIcon, HeartFilledIcon, HeartIcon } from "@/components/ui/icons";
-import { cx, useColor } from "@/components/ui/lib";
-import { PressLayer } from "@/components/ui/press-layer";
-import { useRowActions } from "@/components/ui/row-actions";
-import { StatusIcon } from "@/components/ui/status-icon";
-import { Tag } from "@/components/ui/tag";
-import { Text } from "@/components/ui/text";
+import { Avatar } from "../display/avatar";
+import { Collapse } from "../common/collapse";
+import { ChevronRightIcon, HeartFilledIcon, HeartIcon } from "../common/icons";
+import { cx, useColor } from "../common/lib";
+import { PressLayer } from "../common/press-layer";
+import { useRowActions } from "../common/row-actions";
+import { StatusIcon } from "../feedback/status-icon";
+import { Tag } from "../display/tag";
+import { Text } from "../common/text";
 
 /** 收着的时候露出几条回复 */
 const SHOWN = 2;

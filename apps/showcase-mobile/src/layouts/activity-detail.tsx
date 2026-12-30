@@ -2,20 +2,20 @@ import { type ComponentRef, type RefObject, useEffect, useRef, useState } from "
 import { type ImageSourcePropType, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
-import { ActionSheet } from "@/components/ui/action-sheet";
-import { BottomBar } from "@/components/ui/bottom-bar";
-import { formatDay } from "@/components/ui/date";
-import { CircleXIcon, EllipsisIcon, MapPinIcon } from "@/components/ui/icons";
-import { ImageFill } from "@/components/ui/image-fill";
-import { type IconComponent, useColor } from "@/components/ui/lib";
-import { ListGroup, ListItem } from "@/components/ui/list";
-import { PhotoItem } from "@/components/ui/photo-item";
-import { SectionHeader } from "@/components/ui/section-header";
-import { Tag, type TagTone } from "@/components/ui/tag";
-import { Text } from "@/components/ui/text";
-import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "@/components/ui/use-scrolled";
-import { useSides } from "@/components/ui/use-sides";
+import { ActionSheet } from "@ui/mobile-soft/action-sheet";
+import { BottomBar } from "@ui/mobile-soft/bottom-bar";
+import { formatDay } from "@ui/mobile-soft/date";
+import { CircleXIcon, EllipsisIcon, MapPinIcon } from "@ui/mobile-soft/icons";
+import { ImageFill } from "@ui/mobile-soft/image-fill";
+import { type IconComponent, useColor } from "@ui/mobile-soft/lib";
+import { ListGroup, ListItem } from "@ui/mobile-soft/list";
+import { PhotoItem } from "@ui/mobile-soft/photo-item";
+import { SectionHeader } from "@ui/mobile-soft/section-header";
+import { Tag, type TagTone } from "@ui/mobile-soft/tag";
+import { Text } from "@ui/mobile-soft/text";
+import { TopBar } from "@ui/mobile-soft/top-bar";
+import { useScrolled } from "@ui/mobile-soft/use-scrolled";
+import { useSides } from "@ui/mobile-soft/use-sides";
 import {
   BookmarkFilledIcon,
   BookmarkIcon,

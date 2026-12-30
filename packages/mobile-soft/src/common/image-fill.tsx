@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Image, type ImageSourcePropType, Pressable, StyleSheet, View } from "react-native";
-import { ImageIcon, ImageOffIcon } from "@/components/ui/icons";
-import { spokenState, useColor } from "@/components/ui/lib";
-import { PressLayer } from "@/components/ui/press-layer";
-import { Text } from "@/components/ui/text";
+import { ImageIcon, ImageOffIcon } from "./icons";
+import { spokenState, useColor } from "./lib";
+import { PressLayer } from "./press-layer";
+import { Text } from "./text";
 
 export type ImageState = "loading" | "loaded" | "error";
 

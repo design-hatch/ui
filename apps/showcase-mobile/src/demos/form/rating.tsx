@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Rating, RatingSummary } from "@/components/ui/rating";
-import { Text } from "@/components/ui/text";
+import { Rating, RatingSummary } from "@ui/mobile-soft/rating";
+import { Text } from "@ui/mobile-soft/text";
 import { Section } from "../../section";
 
 export function RatingDemo() {

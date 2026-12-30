@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
-import { ExternalLinkIcon } from "@/components/ui/icons";
-import { cx, useColor } from "@/components/ui/lib";
-import { PressLayer } from "@/components/ui/press-layer";
-import { Text } from "@/components/ui/text";
+import { ExternalLinkIcon } from "../common/icons";
+import { cx, useColor } from "../common/lib";
+import { PressLayer } from "../common/press-layer";
+import { Text } from "../common/text";
 
 type LinkBase = {
   /** 写清楚去哪里，例如“查看详情” */

@@ -1,5 +1,5 @@
-import { UserIcon } from "@/components/ui/icons";
-import type { TabBarItem } from "@/components/ui/tab-bar";
+import { UserIcon } from "@ui/mobile-soft/icons";
+import type { TabBarItem } from "@ui/mobile-soft/tab-bar";
 import { CompassIcon, HouseIcon, MessageIcon } from "../sample-icons";
 
 export type SampleTab = "index" | "discover" | "messages" | "me";

@@ -1,6 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { useColor } from "@/components/ui/lib";
+import { useColor } from "../common/lib";
 
 export type Size = { width: number; height: number };
 export type Frame = Size & { left: number; top: number };

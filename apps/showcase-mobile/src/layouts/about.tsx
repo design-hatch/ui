@@ -1,8 +1,8 @@
 import { View } from "react-native";
-import { BrandLogo } from "@/components/ui/brand-logo";
-import { FileTextIcon, RefreshIcon } from "@/components/ui/icons";
-import { ListGroup, ListItem } from "@/components/ui/list";
-import { Text } from "@/components/ui/text";
+import { BrandLogo } from "@ui/mobile-soft/brand-logo";
+import { FileTextIcon, RefreshIcon } from "@ui/mobile-soft/icons";
+import { ListGroup, ListItem } from "@ui/mobile-soft/list";
+import { Text } from "@ui/mobile-soft/text";
 import { FileLockIcon, MailIcon } from "../sample-icons";
 import type { Agreement } from "./onboarding";
 import { SettingsFrame } from "./settings-frame";

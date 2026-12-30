@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Accordion, AccordionItem } from "@/components/ui/accordion";
-import { Tag } from "@/components/ui/tag";
-import { Text } from "@/components/ui/text";
+import { Accordion, AccordionItem } from "@ui/mobile-soft/accordion";
+import { Tag } from "@ui/mobile-soft/tag";
+import { Text } from "@ui/mobile-soft/text";
 import { Section } from "../../section";
 
 const QUESTIONS = ["怎么换手机号？", "收不到验证码怎么办？"];

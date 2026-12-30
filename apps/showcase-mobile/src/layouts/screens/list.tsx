@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { TabBar, type TabBarItem } from "@/components/ui/tab-bar";
-import { toast } from "@/components/ui/toast";
+import { TabBar, type TabBarItem } from "@ui/mobile-soft/tab-bar";
+import { toast } from "@ui/mobile-soft/toast";
 import { FolderIcon } from "../../sample-icons";
 import { ALBUMS } from "../../samples/albums";
 import { CITIES } from "../../samples/cities";

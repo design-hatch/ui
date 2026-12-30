@@ -12,9 +12,9 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { cx } from "@/components/ui/lib";
-import { move } from "@/components/ui/motion";
-import { Text } from "@/components/ui/text";
+import { cx } from "../common/lib";
+import { move } from "../common/motion";
+import { Text } from "../common/text";
 
 /** 圆钮的直径 */
 const KNOB = 28;

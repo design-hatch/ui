@@ -3,20 +3,14 @@ import { AccessibilityInfo, Pressable, StyleSheet, useWindowDimensions, View } f
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { haptic } from "@/components/ui/haptics";
-import { TrashIcon } from "@/components/ui/icons";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { DURATION, EASING, move } from "@/components/ui/motion";
-import {
-  claimRow,
-  closeOpenRow,
-  type OpenRow,
-  releaseRow,
-  touchRow,
-} from "@/components/ui/parts/open-row";
-import { PressLayer } from "@/components/ui/press-layer";
-import { type RowAction, RowActions } from "@/components/ui/row-actions";
-import { Text } from "@/components/ui/text";
+import { haptic } from "../common/haptics";
+import { TrashIcon } from "../common/icons";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { DURATION, EASING, move } from "../common/motion";
+import { claimRow, closeOpenRow, type OpenRow, releaseRow, touchRow } from "../parts/open-row";
+import { PressLayer } from "../common/press-layer";
+import { type RowAction, RowActions } from "../common/row-actions";
+import { Text } from "../common/text";
 
 /** 每个按钮的宽度 */
 const BUTTON = 72;

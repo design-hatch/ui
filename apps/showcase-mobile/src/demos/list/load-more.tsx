@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { LoadMore, type LoadMoreStatus } from "@/components/ui/load-more";
+import { LoadMore, type LoadMoreStatus } from "@ui/mobile-soft/load-more";
 import { Section } from "../../section";
 
 export function LoadMoreDemo() {

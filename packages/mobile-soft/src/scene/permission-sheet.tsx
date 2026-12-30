@@ -1,10 +1,10 @@
 import { useRef } from "react";
 import { Platform, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
-import { Button } from "@/components/ui/button";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { Sheet } from "@/components/ui/parts/sheet";
-import { Text } from "@/components/ui/text";
+import { Button } from "../basic/button";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { Sheet } from "../parts/sheet";
+import { Text } from "../common/text";
 
 export type PermissionSheetProps = {
   visible: boolean;

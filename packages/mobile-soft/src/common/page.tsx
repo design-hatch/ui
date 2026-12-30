@@ -1,12 +1,12 @@
 import { type ComponentRef, type ReactNode, type Ref, useCallback, useRef, useState } from "react";
 import { ScrollView, type ScrollViewProps, TextInput, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BottomBar, type BottomBarProps } from "@/components/ui/bottom-bar";
-import { useKeyboardOverlap } from "@/components/ui/keyboard";
-import { PullRefresh } from "@/components/ui/pull-refresh";
-import { TopBar, type TopBarProps } from "@/components/ui/top-bar";
-import { useScrolled } from "@/components/ui/use-scrolled";
-import { TAB_BAR_SPACE, useSides } from "@/components/ui/use-sides";
+import { BottomBar, type BottomBarProps } from "../navigation/bottom-bar";
+import { useKeyboardOverlap } from "./keyboard";
+import { PullRefresh } from "../list/pull-refresh";
+import { TopBar, type TopBarProps } from "../navigation/top-bar";
+import { useScrolled } from "./use-scrolled";
+import { TAB_BAR_SPACE, useSides } from "./use-sides";
 
 /** 正在填的那一项，下边离操作栏或键盘这么远 */
 const GAP = 24;

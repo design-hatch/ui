@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Keyboard, ScrollView, View } from "react-native";
-import { Accordion, AccordionItem } from "@/components/ui/accordion";
-import type { IconComponent } from "@/components/ui/lib";
-import { ListGroup, ListItem } from "@/components/ui/list";
-import { Page } from "@/components/ui/page";
-import { SearchField } from "@/components/ui/search-field";
-import { SectionHeader } from "@/components/ui/section-header";
+import { Accordion, AccordionItem } from "@ui/mobile-soft/accordion";
+import type { IconComponent } from "@ui/mobile-soft/lib";
+import { ListGroup, ListItem } from "@ui/mobile-soft/list";
+import { Page } from "@ui/mobile-soft/page";
+import { SearchField } from "@ui/mobile-soft/search-field";
+import { SectionHeader } from "@ui/mobile-soft/section-header";
 
 export type HelpQuestion = { question: string; answer: string };
 

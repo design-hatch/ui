@@ -1,8 +1,8 @@
 import { Pressable, View } from "react-native";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { PressLayer } from "@/components/ui/press-layer";
-import { Text } from "@/components/ui/text";
-import { type Unread, UnreadBadge } from "@/components/ui/parts/unread-badge";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { PressLayer } from "../common/press-layer";
+import { Text } from "../common/text";
+import { type Unread, UnreadBadge } from "../parts/unread-badge";
 
 export type EntryItemProps = {
   /** 最多 4 个字 */

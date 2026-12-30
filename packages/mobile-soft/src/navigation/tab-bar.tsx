@@ -10,12 +10,12 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
-import { FloatingBar } from "@/components/ui/parts/floating-bar";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { DURATION, EASING, move } from "@/components/ui/motion";
-import { Text } from "@/components/ui/text";
-import { type Unread, UnreadBadge, unreadText } from "@/components/ui/parts/unread-badge";
-import { useSides } from "@/components/ui/use-sides";
+import { FloatingBar } from "../parts/floating-bar";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { DURATION, EASING, move } from "../common/motion";
+import { Text } from "../common/text";
+import { type Unread, UnreadBadge, unreadText } from "../parts/unread-badge";
+import { useSides } from "../common/use-sides";
 
 export type TabBarItem<Value extends string = string> = {
   value: Value;

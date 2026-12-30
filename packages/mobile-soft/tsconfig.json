@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "jsx": "react-native",
-    // 装进项目的是源码，跟着项目的类型检查走，所以查得比本仓库其他地方严
+    // 应用的类型检查可能开得很严，发出去的类型要过得了，所以查得比本仓库其他地方严
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noImplicitReturns": true,
@@ -12,20 +12,7 @@
     "module": "preserve",
     "moduleResolution": "bundler",
     "customConditions": ["react-native"],
-    "types": ["react-native-css/types"],
-    "paths": {
-      "@/components/ui/*": [
-        "./ui/basic/*",
-        "./ui/form/*",
-        "./ui/navigation/*",
-        "./ui/list/*",
-        "./ui/display/*",
-        "./ui/feedback/*",
-        "./ui/scene/*",
-        "./ui/common/*"
-      ],
-      "@/components/ui/parts/*": ["./ui/parts/*"]
-    }
+    "types": ["react-native-css/types"]
   },
-  "include": ["ui", "registry.ts"]
+  "include": ["src", "catalog.ts"]
 }

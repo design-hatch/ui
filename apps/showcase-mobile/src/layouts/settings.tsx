@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ListGroup, ListItem } from "@/components/ui/list";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/mobile-soft/button";
+import { ListGroup, ListItem } from "@ui/mobile-soft/list";
+import { toast } from "@ui/mobile-soft/toast";
 import {
   BellIcon,
   BrushCleaningIcon,

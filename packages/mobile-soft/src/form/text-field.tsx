@@ -1,8 +1,8 @@
 import { Pressable, View } from "react-native";
-import { InputField, type InputFieldProps } from "@/components/ui/field";
-import { CheckIcon, CloseIcon, ExpandIcon } from "@/components/ui/icons";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { Text } from "@/components/ui/text";
+import { InputField, type InputFieldProps } from "../common/field";
+import { CheckIcon, CloseIcon, ExpandIcon } from "../common/icons";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { Text } from "../common/text";
 
 export type TextFieldProps = InputFieldProps & {
   /** 已通过校验，右侧显示勾 */

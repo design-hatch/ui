@@ -6,7 +6,7 @@ import {
   useSafeAreaFrame,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-import { WIDEST } from "@/components/ui/use-sides";
+import { WIDEST } from "@ui/mobile-soft/use-sides";
 
 /** 屏幕上的一块：里面的组件按这里写的宽和安全区排，不按整个屏幕 */
 export function Pane({

@@ -1,10 +1,10 @@
 import { useRouter } from "expo-router";
 import { View } from "react-native";
-import { BrandLogo } from "@/components/ui/brand-logo";
-import { Button } from "@/components/ui/button";
-import { useColor } from "@/components/ui/lib";
-import { ListGroup, ListItem } from "@/components/ui/list";
-import { Text } from "@/components/ui/text";
+import { BrandLogo } from "@ui/mobile-soft/brand-logo";
+import { Button } from "@ui/mobile-soft/button";
+import { useColor } from "@ui/mobile-soft/lib";
+import { ListGroup, ListItem } from "@ui/mobile-soft/list";
+import { Text } from "@ui/mobile-soft/text";
 import { MoonIcon, UserRoundIcon, WifiIcon } from "../sample-icons";
 import { THEMES, useThemeChoice } from "../theme";
 import { BrandScope, setBrand, useBrand } from "./brand";

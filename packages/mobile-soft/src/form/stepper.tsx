@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
-import { MinusIcon, PlusIcon } from "@/components/ui/icons";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { PressLayer } from "@/components/ui/press-layer";
-import { Text, TextInput } from "@/components/ui/text";
+import { MinusIcon, PlusIcon } from "../common/icons";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { PressLayer } from "../common/press-layer";
+import { Text, TextInput } from "../common/text";
 
 export type StepperProps = {
   /** 读屏念的名称，例如“人数上限” */

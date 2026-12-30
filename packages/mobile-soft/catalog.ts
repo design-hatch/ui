@@ -1,24 +1,8 @@
-import type { RegistryConfig } from "@ui/registry-builder/config";
+import type { Catalog } from "@ui/registry-builder/config";
 
-/** 移动端的清单配置，pnpm build 按它生成 r/mobile/ */
+/** 对外的组件，展示应用按它分类和排序，检查和对外路径也从它读 */
 export default {
-  namespace: "@ui-mobile",
-  peers: [
-    "react",
-    "react-native",
-    "nativewind",
-    "react-native-svg",
-    // 动画和手势
-    "react-native-reanimated",
-    "react-native-worklets",
-    "react-native-gesture-handler",
-    "react-native-safe-area-context",
-    // 只在 haptics.ts 里用
-    "expo-haptics",
-    // 只在 use-leave-guard.ts 和 status-bar.tsx 里用，组件不引用它们，不用这个导航库的项目也能装组件
-    "expo-router",
-  ],
-  // 键是 ui/ 里的目录名，title 是设计稿组件库里的页面名，见 design/mobile/README.md。展示应用也按它分页
+  // 键是 src/ 里的目录名，title 是设计稿组件库里的页面名，见 design/mobile/README.md。展示应用也按它分页
   groups: {
     basic: {
       title: "基础",
@@ -141,9 +125,4 @@ export default {
       },
     },
   },
-  theme: {
-    platform: "native",
-    target: "src/ui-theme.css",
-    docs: '在全局 CSS 里，写在 Tailwind 和 NativeWind 主题之后：@import "./ui-theme.css";',
-  },
-} as const satisfies RegistryConfig;
+} as const satisfies Catalog;

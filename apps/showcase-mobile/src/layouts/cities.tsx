@@ -1,14 +1,14 @@
 import { type ComponentRef, useMemo, useRef, useState } from "react";
 import { type SectionList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { FlatList, type FlatListSection } from "@/components/ui/flat-list";
-import { IndexBar } from "@/components/ui/index-bar";
-import { ListItem } from "@/components/ui/list";
-import { PageState } from "@/components/ui/page-state";
-import { SearchField } from "@/components/ui/search-field";
-import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "@/components/ui/use-scrolled";
-import { useSides } from "@/components/ui/use-sides";
+import { FlatList, type FlatListSection } from "@ui/mobile-soft/flat-list";
+import { IndexBar } from "@ui/mobile-soft/index-bar";
+import { ListItem } from "@ui/mobile-soft/list";
+import { PageState } from "@ui/mobile-soft/page-state";
+import { SearchField } from "@ui/mobile-soft/search-field";
+import { TopBar } from "@ui/mobile-soft/top-bar";
+import { useScrolled } from "@ui/mobile-soft/use-scrolled";
+import { useSides } from "@ui/mobile-soft/use-sides";
 import { SearchXIcon } from "../sample-icons";
 
 export type City = { name: string; pinyin: string };

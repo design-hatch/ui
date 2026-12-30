@@ -20,7 +20,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { DURATION, EASING, move } from "@/components/ui/motion";
+import { DURATION, EASING, move } from "@ui/mobile-soft/motion";
 
 /** 两张图之间的空隙 */
 const GAP = 16;

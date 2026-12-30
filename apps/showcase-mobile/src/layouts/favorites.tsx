@@ -2,12 +2,12 @@ import { type ComponentRef, useRef, useState } from "react";
 import type { ImageSourcePropType, SectionList } from "react-native";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { FlatList, type FlatListSection } from "@/components/ui/flat-list";
-import { SearchIcon } from "@/components/ui/icons";
-import type { LoadMoreStatus } from "@/components/ui/load-more";
-import { PhotoItem } from "@/components/ui/photo-item";
-import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "@/components/ui/use-scrolled";
+import { FlatList, type FlatListSection } from "@ui/mobile-soft/flat-list";
+import { SearchIcon } from "@ui/mobile-soft/icons";
+import type { LoadMoreStatus } from "@ui/mobile-soft/load-more";
+import { PhotoItem } from "@ui/mobile-soft/photo-item";
+import { TopBar } from "@ui/mobile-soft/top-bar";
+import { useScrolled } from "@ui/mobile-soft/use-scrolled";
 
 export type Favorite = {
   image: ImageSourcePropType;

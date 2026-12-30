@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { cx } from "@/components/ui/lib";
+import { cx } from "../common/lib";
 
 /**
  * 浮在内容上方的小面板：大影子再叠一层小影子，压在白卡片上才看得清边缘。

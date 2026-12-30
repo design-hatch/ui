@@ -9,10 +9,10 @@ import {
   FieldRequirement,
   type InputProps,
   isCollapsed,
-} from "@/components/ui/field";
-import { useAutoFocus } from "@/components/ui/keyboard";
-import { cx, useColor } from "@/components/ui/lib";
-import { Text, TextInput } from "@/components/ui/text";
+} from "../common/field";
+import { useAutoFocus } from "../common/keyboard";
+import { cx, useColor } from "../common/lib";
+import { Text, TextInput } from "../common/text";
 
 /** 一行的高度 */
 const LINE = 24;

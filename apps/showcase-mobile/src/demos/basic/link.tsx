@@ -1,6 +1,6 @@
 import { View } from "react-native";
-import { Link } from "@/components/ui/link";
-import { Text } from "@/components/ui/text";
+import { Link } from "@ui/mobile-soft/link";
+import { Text } from "@ui/mobile-soft/text";
 import { Section } from "../../section";
 
 export function LinkDemo() {

@@ -1,10 +1,10 @@
 import { View } from "react-native";
 import Animated, { useAnimatedProps } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { type ProgressState, useProgress } from "@/components/ui/parts/progress";
-import { StatusIcon } from "@/components/ui/status-icon";
-import { Text } from "@/components/ui/text";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { type ProgressState, useProgress } from "../parts/progress";
+import { StatusIcon } from "./status-icon";
+import { Text } from "../common/text";
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 

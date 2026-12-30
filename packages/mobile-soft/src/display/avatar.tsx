@@ -1,8 +1,8 @@
 import { Children, isValidElement, type ReactNode, useState } from "react";
 import { Image, type ImageSourcePropType, View } from "react-native";
-import { UserIcon } from "@/components/ui/icons";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { Text } from "@/components/ui/text";
+import { UserIcon } from "../common/icons";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { Text } from "../common/text";
 
 export type AvatarSize = "sm" | "md" | "lg" | "xl";
 

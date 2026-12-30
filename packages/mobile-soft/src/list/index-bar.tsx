@@ -3,12 +3,12 @@ import { type AccessibilityActionEvent, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { FadeLayer } from "@/components/ui/fade-layer";
-import { haptic } from "@/components/ui/haptics";
-import { cx } from "@/components/ui/lib";
-import { move, usePresence } from "@/components/ui/motion";
-import { PopIn } from "@/components/ui/parts/pop-in";
-import { Text } from "@/components/ui/text";
+import { FadeLayer } from "../common/fade-layer";
+import { haptic } from "../common/haptics";
+import { cx } from "../common/lib";
+import { move, usePresence } from "../common/motion";
+import { PopIn } from "../parts/pop-in";
+import { Text } from "../common/text";
 
 /** 字母上下各留的空 */
 const PADDING = 8;

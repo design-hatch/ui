@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 import { AccessibilityInfo, Pressable, View } from "react-native";
-import { Collapse } from "@/components/ui/collapse";
-import { CloseIcon } from "@/components/ui/icons";
-import { cx, useColor } from "@/components/ui/lib";
-import { StatusIcon, type StatusTone } from "@/components/ui/status-icon";
-import { Text } from "@/components/ui/text";
+import { Collapse } from "../common/collapse";
+import { CloseIcon } from "../common/icons";
+import { cx, useColor } from "../common/lib";
+import { StatusIcon, type StatusTone } from "./status-icon";
+import { Text } from "../common/text";
 
 const LOOKS: Record<StatusTone, { box: string; action: string }> = {
   info: { box: "bg-ui-info-muted", action: "text-ui-info-text" },

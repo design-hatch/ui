@@ -8,7 +8,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
-import { cx } from "@/components/ui/lib";
+import { cx } from "../common/lib";
 
 /** 1.5 秒明暗一次，暗下去和亮回来各一半 */
 const HALF_CYCLE = 750;

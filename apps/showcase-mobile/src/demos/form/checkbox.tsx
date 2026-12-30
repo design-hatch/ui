@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Checkbox, type CheckboxValue } from "@/components/ui/checkbox";
-import { Text } from "@/components/ui/text";
+import { Checkbox, type CheckboxValue } from "@ui/mobile-soft/checkbox";
+import { Text } from "@ui/mobile-soft/text";
 import { Section } from "../../section";
 
 const OPTIONS = ["选项一", "选项二", "选项三"];

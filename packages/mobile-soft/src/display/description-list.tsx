@@ -1,8 +1,8 @@
 import { type ComponentRef, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
-import { ChevronRightIcon } from "@/components/ui/icons";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { Text } from "@/components/ui/text";
+import { ChevronRightIcon } from "../common/icons";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { Text } from "../common/text";
 
 export type DescriptionListProps = {
   /** 放进弹层时打开：去掉底色、影子和左右的留白 */

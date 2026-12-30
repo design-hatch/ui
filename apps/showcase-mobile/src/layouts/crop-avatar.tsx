@@ -2,11 +2,11 @@ import { VariableContextProvider } from "nativewind";
 import { type ReactNode, useState } from "react";
 import { type ImageSourcePropType, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BottomBar } from "@/components/ui/bottom-bar";
-import { type CropArea, CropFrame } from "@/components/ui/crop-frame";
-import { useColor } from "@/components/ui/lib";
-import { toast } from "@/components/ui/toast";
-import { TopBar } from "@/components/ui/top-bar";
+import { BottomBar } from "@ui/mobile-soft/bottom-bar";
+import { type CropArea, CropFrame } from "@ui/mobile-soft/crop-frame";
+import { useColor } from "@ui/mobile-soft/lib";
+import { toast } from "@ui/mobile-soft/toast";
+import { TopBar } from "@ui/mobile-soft/top-bar";
 import { RotateCcwSquareIcon, Undo2Icon } from "../sample-icons";
 import { attempt, type Outcome } from "./attempt";
 

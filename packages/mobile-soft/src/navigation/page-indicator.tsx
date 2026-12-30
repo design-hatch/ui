@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { cx } from "@/components/ui/lib";
-import { move } from "@/components/ui/motion";
-import { Text } from "@/components/ui/text";
+import { cx } from "../common/lib";
+import { move } from "../common/motion";
+import { Text } from "../common/text";
 
 /** 超过这么多页，圆点就不好数了，改用数字 */
 const MAX_DOTS = 5;

@@ -1,4 +1,4 @@
-import { FileTextIcon, ImageIcon } from "@/components/ui/icons";
+import { FileTextIcon, ImageIcon } from "@ui/mobile-soft/icons";
 import type { SampleFile } from "../layouts/files";
 import { BookOpenIcon, CookingPotIcon, FolderIcon, MusicIcon, SheetIcon } from "../sample-icons";
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { TabBar } from "@/components/ui/tab-bar";
+import { TabBar } from "@ui/mobile-soft/tab-bar";
 import { type SampleTab, TABS } from "../../samples/tabs";
 import { soon } from "../../soon";
 

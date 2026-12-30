@@ -1,5 +1,5 @@
 import { Stack, useRouter } from "expo-router";
-import { PictureStatusBar } from "@/components/ui/status-bar";
+import { PictureStatusBar } from "@ui/mobile-soft/status-bar";
 import { CropAvatarPage } from "../../../layouts/crop-avatar";
 import { useNetwork } from "../../../sample-app/network";
 import { useSession } from "../../../sample-app/session";

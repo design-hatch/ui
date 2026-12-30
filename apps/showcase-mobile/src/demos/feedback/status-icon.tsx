@@ -1,4 +1,4 @@
-import { StatusIcon, type StatusTone } from "@/components/ui/status-icon";
+import { StatusIcon, type StatusTone } from "@ui/mobile-soft/status-icon";
 import { Section } from "../../section";
 import { SizeHeader, SizeRow } from "../../size-row";
 

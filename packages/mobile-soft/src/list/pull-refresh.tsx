@@ -32,13 +32,13 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { haptic } from "@/components/ui/haptics";
-import { ArrowDownIcon, ArrowUpIcon } from "@/components/ui/icons";
-import { cx, useColor } from "@/components/ui/lib";
-import { ListStatus } from "@/components/ui/parts/list-status";
-import { DURATION, move } from "@/components/ui/motion";
-import { Spinner } from "@/components/ui/spinner";
-import { StatusIcon } from "@/components/ui/status-icon";
+import { haptic } from "../common/haptics";
+import { ArrowDownIcon, ArrowUpIcon } from "../common/icons";
+import { cx, useColor } from "../common/lib";
+import { ListStatus } from "../parts/list-status";
+import { DURATION, move } from "../common/motion";
+import { Spinner } from "../feedback/spinner";
+import { StatusIcon } from "../feedback/status-icon";
 
 /** 拉开超过这么多就可以松手，也是提示那一行的高度 */
 const OPEN = 56;

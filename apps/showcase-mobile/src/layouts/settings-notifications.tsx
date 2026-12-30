@@ -1,8 +1,8 @@
 import { useState } from "react";
-import type { IconComponent } from "@/components/ui/lib";
-import { ListGroup, ListItem } from "@/components/ui/list";
-import { Switch } from "@/components/ui/switch";
-import { toast } from "@/components/ui/toast";
+import type { IconComponent } from "@ui/mobile-soft/lib";
+import { ListGroup, ListItem } from "@ui/mobile-soft/list";
+import { Switch } from "@ui/mobile-soft/switch";
+import { toast } from "@ui/mobile-soft/toast";
 import { BellIcon, CalendarClockIcon, ClipboardListIcon, MessageIcon } from "../sample-icons";
 import { SettingsFrame } from "./settings-frame";
 import { attempt, type Outcome } from "./attempt";

@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { InboxIcon, LockIcon } from "@/components/ui/icons";
-import { ListGroup, ListItem } from "@/components/ui/list";
-import { Switch } from "@/components/ui/switch";
+import { InboxIcon, LockIcon } from "@ui/mobile-soft/icons";
+import { ListGroup, ListItem } from "@ui/mobile-soft/list";
+import { Switch } from "@ui/mobile-soft/switch";
 import { Section } from "../../section";
 
 export function ListDemo() {

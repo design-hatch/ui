@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Divider } from "@/components/ui/divider";
-import { Radio } from "@/components/ui/radio";
-import { Text } from "@/components/ui/text";
+import { BottomSheet } from "@ui/mobile-soft/bottom-sheet";
+import { Button } from "@ui/mobile-soft/button";
+import { Checkbox } from "@ui/mobile-soft/checkbox";
+import { Divider } from "@ui/mobile-soft/divider";
+import { Radio } from "@ui/mobile-soft/radio";
+import { Text } from "@ui/mobile-soft/text";
 
 export type Report = {
   /** 被举报的人和那条评论 */

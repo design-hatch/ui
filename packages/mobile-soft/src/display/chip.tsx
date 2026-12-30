@@ -1,8 +1,8 @@
 import { Pressable, View } from "react-native";
-import { CheckIcon, CloseIcon, CollapseIcon, ExpandIcon } from "@/components/ui/icons";
-import { cx, type IconComponent, spokenState, useColor } from "@/components/ui/lib";
-import { PressLayer } from "@/components/ui/press-layer";
-import { Text } from "@/components/ui/text";
+import { CheckIcon, CloseIcon, CollapseIcon, ExpandIcon } from "../common/icons";
+import { cx, type IconComponent, spokenState, useColor } from "../common/lib";
+import { PressLayer } from "../common/press-layer";
+import { Text } from "../common/text";
 
 export type ChipProps = {
   label: string;

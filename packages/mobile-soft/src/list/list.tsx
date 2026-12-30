@@ -1,12 +1,12 @@
 import { Children, Fragment, isValidElement, type ReactNode } from "react";
 import { Image, type ImageSourcePropType, Pressable, View } from "react-native";
-import { Badge } from "@/components/ui/badge";
-import { Divider, type DividerInset } from "@/components/ui/divider";
-import { CheckIcon, ChevronRightIcon, ImageIcon } from "@/components/ui/icons";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { PressLayer } from "@/components/ui/press-layer";
-import { useRowActions } from "@/components/ui/row-actions";
-import { Text } from "@/components/ui/text";
+import { Badge } from "../display/badge";
+import { Divider, type DividerInset } from "../basic/divider";
+import { CheckIcon, ChevronRightIcon, ImageIcon } from "../common/icons";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { PressLayer } from "../common/press-layer";
+import { useRowActions } from "../common/row-actions";
+import { Text } from "../common/text";
 
 export type ListGroupProps = {
   /** 卡片上方的小标题，读屏会当作标题念 */

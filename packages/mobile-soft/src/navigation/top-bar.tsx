@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button } from "@/components/ui/button";
-import { FadeLayer } from "@/components/ui/fade-layer";
-import { IconButton } from "@/components/ui/icon-button";
-import { ArrowLeftIcon, CloseIcon } from "@/components/ui/icons";
-import { cx, type IconComponent } from "@/components/ui/lib";
-import { SearchField, type SearchFieldProps } from "@/components/ui/search-field";
-import { Text } from "@/components/ui/text";
-import { useSides } from "@/components/ui/use-sides";
+import { Button } from "../basic/button";
+import { FadeLayer } from "../common/fade-layer";
+import { IconButton } from "../basic/icon-button";
+import { ArrowLeftIcon, CloseIcon } from "../common/icons";
+import { cx, type IconComponent } from "../common/lib";
+import { SearchField, type SearchFieldProps } from "../form/search-field";
+import { Text } from "../common/text";
+import { useSides } from "../common/use-sides";
 
 export type TopBarAction = {
   icon: IconComponent;

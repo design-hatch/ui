@@ -1,5 +1,5 @@
 import { Stack } from "expo-router";
-import { useStatusBarStyle } from "@/components/ui/status-bar";
+import { useStatusBarStyle } from "@ui/mobile-soft/status-bar";
 
 export const unstable_settings = { anchor: "index" };
 

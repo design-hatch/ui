@@ -7,11 +7,11 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
-import { Card } from "@/components/ui/card";
-import { SearchIcon } from "@/components/ui/icons";
-import { Tabs } from "@/components/ui/tabs";
-import { TopBar } from "@/components/ui/top-bar";
-import { TAB_BAR_SPACE, useSides } from "@/components/ui/use-sides";
+import { Card } from "@ui/mobile-soft/card";
+import { SearchIcon } from "@ui/mobile-soft/icons";
+import { Tabs } from "@ui/mobile-soft/tabs";
+import { TopBar } from "@ui/mobile-soft/top-bar";
+import { TAB_BAR_SPACE, useSides } from "@ui/mobile-soft/use-sides";
 import { BellIcon, BookmarkFilledIcon, BookmarkIcon } from "../sample-icons";
 
 export type Discovery = {

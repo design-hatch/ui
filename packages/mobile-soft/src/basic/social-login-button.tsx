@@ -1,9 +1,9 @@
 import type { ComponentType } from "react";
 import { Pressable, View } from "react-native";
-import { cx, spokenState, useColor } from "@/components/ui/lib";
-import { PressLayer } from "@/components/ui/press-layer";
-import { Spinner } from "@/components/ui/spinner";
-import { Text } from "@/components/ui/text";
+import { cx, spokenState, useColor } from "../common/lib";
+import { PressLayer } from "../common/press-layer";
+import { Spinner } from "../feedback/spinner";
+import { Text } from "../common/text";
 
 /**
  * 平台的标志。微信用 social-logo.tsx 的 WechatLogo，其他平台由项目按官方文件自己做。

@@ -1,7 +1,7 @@
 import { type AccessibilityActionEvent, Pressable, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { cx, useColor } from "@/components/ui/lib";
-import { Text } from "@/components/ui/text";
+import { cx, useColor } from "../common/lib";
+import { Text } from "../common/text";
 
 const STARS = [1, 2, 3, 4, 5] as const;
 

@@ -10,11 +10,11 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
-import { Cutout, type Size } from "@/components/ui/parts/cutout";
-import { haptic } from "@/components/ui/haptics";
-import { useColor } from "@/components/ui/lib";
-import { StatusIcon } from "@/components/ui/status-icon";
-import { Text } from "@/components/ui/text";
+import { Cutout, type Size } from "../parts/cutout";
+import { haptic } from "../common/haptics";
+import { useColor } from "../common/lib";
+import { StatusIcon } from "../feedback/status-icon";
+import { Text } from "../common/text";
 
 /** 取景框的边长 */
 const FRAME = 248;

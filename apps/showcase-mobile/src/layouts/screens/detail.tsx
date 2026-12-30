@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PictureStatusBar } from "@/components/ui/status-bar";
+import { PictureStatusBar } from "@ui/mobile-soft/status-bar";
 import { THREAD } from "../../samples/comments";
 import { ACTIVITY, POSTS, TODAY } from "../../samples/data";
 import { wait } from "../../samples/fake-load";

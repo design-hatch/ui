@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { ListGroup, ListItem } from "@/components/ui/list";
-import { Switch } from "@/components/ui/switch";
-import { Text } from "@/components/ui/text";
+import { ListGroup, ListItem } from "@ui/mobile-soft/list";
+import { Switch } from "@ui/mobile-soft/switch";
+import { Text } from "@ui/mobile-soft/text";
 import { Section } from "../../section";
 
 /** 点了先等 1.5 秒，再切换过去 */

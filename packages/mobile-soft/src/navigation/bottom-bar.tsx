@@ -2,15 +2,15 @@ import { type ComponentRef, type ReactNode, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, type ButtonProps } from "@/components/ui/button";
-import { FadeLayer } from "@/components/ui/fade-layer";
-import { FloatingBar } from "@/components/ui/parts/floating-bar";
-import { useKeyboardOverlap } from "@/components/ui/keyboard";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { usePresence } from "@/components/ui/motion";
-import { PressLayer } from "@/components/ui/press-layer";
-import { Text } from "@/components/ui/text";
-import { useSides } from "@/components/ui/use-sides";
+import { Button, type ButtonProps } from "../basic/button";
+import { FadeLayer } from "../common/fade-layer";
+import { FloatingBar } from "../parts/floating-bar";
+import { useKeyboardOverlap } from "../common/keyboard";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { usePresence } from "../common/motion";
+import { PressLayer } from "../common/press-layer";
+import { Text } from "../common/text";
+import { useSides } from "../common/use-sides";
 
 /** 和 Button 一样写，大小、宽度和左右留白由操作栏决定 */
 type PrimaryAction = Omit<ButtonProps, "size" | "tight" | "className">;

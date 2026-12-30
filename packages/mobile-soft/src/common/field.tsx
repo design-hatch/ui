@@ -10,11 +10,11 @@ import {
 } from "react";
 import { Pressable, type PressableProps, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { useAutoFocus } from "@/components/ui/keyboard";
-import { cx, useColor } from "@/components/ui/lib";
-import { move } from "@/components/ui/motion";
-import { StatusIcon } from "@/components/ui/status-icon";
-import { Text, TextInput } from "@/components/ui/text";
+import { useAutoFocus } from "./keyboard";
+import { cx, useColor } from "./lib";
+import { move } from "./motion";
+import { StatusIcon } from "../feedback/status-icon";
+import { Text, TextInput } from "./text";
 
 // 几种输入框共用的部分：框、标签、描边、说明。文本框、密码框、选择框用 Field，
 // 多行文本、搜索框、验证码的结构不同，只取其中的几样。

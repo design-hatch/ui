@@ -1,9 +1,9 @@
 import { type ImageSourcePropType, Pressable, View } from "react-native";
-import { ImageFill } from "@/components/ui/image-fill";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { PressLayer } from "@/components/ui/press-layer";
-import { Tag } from "@/components/ui/tag";
-import { Text } from "@/components/ui/text";
+import { ImageFill } from "../common/image-fill";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { PressLayer } from "../common/press-layer";
+import { Tag } from "./tag";
+import { Text } from "../common/text";
 
 export type CardProps = {
   title: string;

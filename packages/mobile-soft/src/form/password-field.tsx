@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Pressable } from "react-native";
-import { InputField, type InputFieldProps } from "@/components/ui/field";
-import { EyeIcon, EyeOffIcon } from "@/components/ui/icons";
-import { useColor } from "@/components/ui/lib";
+import { InputField, type InputFieldProps } from "../common/field";
+import { EyeIcon, EyeOffIcon } from "../common/icons";
+import { useColor } from "../common/lib";
 
 /** 可以粘贴，也认得密码管理器。注册和改密码时把 autoComplete 改成 new-password */
 export type PasswordFieldProps = Omit<InputFieldProps, "secureTextEntry" | "readOnly">;

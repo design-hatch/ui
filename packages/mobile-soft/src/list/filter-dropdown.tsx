@@ -8,14 +8,14 @@ import {
   View,
 } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { Button } from "@/components/ui/button";
-import { FadeLayer } from "@/components/ui/fade-layer";
-import { CheckIcon } from "@/components/ui/icons";
-import { cx, useColor } from "@/components/ui/lib";
-import { move, usePresence } from "@/components/ui/motion";
-import { PressLayer } from "@/components/ui/press-layer";
-import { Text } from "@/components/ui/text";
-import { useSides } from "@/components/ui/use-sides";
+import { Button } from "../basic/button";
+import { FadeLayer } from "../common/fade-layer";
+import { CheckIcon } from "../common/icons";
+import { cx, useColor } from "../common/lib";
+import { move, usePresence } from "../common/motion";
+import { PressLayer } from "../common/press-layer";
+import { Text } from "../common/text";
+import { useSides } from "../common/use-sides";
 
 export type FilterDropdownProps = {
   visible: boolean;

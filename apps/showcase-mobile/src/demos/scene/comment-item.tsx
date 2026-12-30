@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { CommentItem, type CommentReply } from "@/components/ui/comment-item";
-import { ContextMenu } from "@/components/ui/context-menu";
-import { Divider } from "@/components/ui/divider";
-import { CopyIcon, TrashIcon } from "@/components/ui/icons";
-import { toast } from "@/components/ui/toast";
+import { CommentItem, type CommentReply } from "@ui/mobile-soft/comment-item";
+import { ContextMenu } from "@ui/mobile-soft/context-menu";
+import { Divider } from "@ui/mobile-soft/divider";
+import { CopyIcon, TrashIcon } from "@ui/mobile-soft/icons";
+import { toast } from "@ui/mobile-soft/toast";
 import { SAMPLE_IMAGE } from "../../sample-image";
 import { Section } from "../../section";
 

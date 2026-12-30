@@ -13,8 +13,20 @@ export type RegistryGroup = {
   components: Readonly<Record<string, RegistryComponent>>;
 };
 
+/**
+ * 一套组件里对外的组件。打成包的组件库写在 packages/<端>-<风格>/catalog.ts 里默认导出，
+ * 用 as const satisfies Catalog 检查
+ */
+export type Catalog = {
+  /**
+   * 对外的组件，键是源码里的目录名，登记的要和目录里的文件一致。
+   * common/ 和 parts/ 里的不登记
+   */
+  groups: Readonly<Record<string, RegistryGroup>>;
+};
+
 /** 一个端的清单配置。写在 registry/<端>/registry.ts 里默认导出，用 as const satisfies RegistryConfig 检查 */
-export type RegistryConfig = {
+export type RegistryConfig = Catalog & {
   /** 使用方在 components.json 里登记的名字 */
   namespace: `@${string}`;
   /** 组件可以引用的包，由使用方的项目提供。要用新的包，先在这里登记 */
@@ -24,11 +36,6 @@ export type RegistryConfig = {
    * 只有用到它的组件才会带上。带原生代码、要重新编译的包不放这里，放 peers
    */
   dependencies?: Readonly<Record<string, string>>;
-  /**
-   * 对外的组件，键是 ui/ 里的目录名，登记的要和目录里的文件一致。
-   * common/ 和 parts/ 里的不登记，别的组件 import 了它，安装时会一起带上
-   */
-  groups: Readonly<Record<string, RegistryGroup>>;
   theme: {
     /** 用 @ui/tokens 生成的哪一份主题 */
     platform: "native" | "web";
@@ -41,10 +48,10 @@ export type RegistryConfig = {
 
 /** 所有对外的组件，键是组件名，category 是所在分类的页面名 */
 export const allComponents = (
-  config: RegistryConfig,
+  catalog: Catalog,
 ): Record<string, RegistryComponent & { category: string }> =>
   Object.fromEntries(
-    Object.values(config.groups).flatMap(({ title: category, components }) =>
+    Object.values(catalog.groups).flatMap(({ title: category, components }) =>
       Object.entries(components).map(([name, component]) => [name, { ...component, category }]),
     ),
   );

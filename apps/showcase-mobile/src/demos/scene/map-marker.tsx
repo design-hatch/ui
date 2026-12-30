@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from "react";
 import { View } from "react-native";
-import { MapMarker } from "@/components/ui/map-marker";
-import { Text } from "@/components/ui/text";
+import { MapMarker } from "@ui/mobile-soft/map-marker";
+import { Text } from "@ui/mobile-soft/text";
 import { BuildingIcon, HouseIcon, StarIcon } from "../../sample-icons";
 import { Section } from "../../section";
 

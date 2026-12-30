@@ -1,14 +1,14 @@
 import { useEffect } from "react";
 import { type ImageSourcePropType, Pressable, StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { FieldNote } from "@/components/ui/field";
-import { CloseIcon, EllipsisIcon, PlusIcon, RotateCwIcon } from "@/components/ui/icons";
-import { ImageFill } from "@/components/ui/image-fill";
-import { cx, useColor } from "@/components/ui/lib";
-import { move } from "@/components/ui/motion";
-import { PressLayer } from "@/components/ui/press-layer";
-import { ProgressRing } from "@/components/ui/progress-ring";
-import { Text } from "@/components/ui/text";
+import { FieldNote } from "../common/field";
+import { CloseIcon, EllipsisIcon, PlusIcon, RotateCwIcon } from "../common/icons";
+import { ImageFill } from "../common/image-fill";
+import { cx, useColor } from "../common/lib";
+import { move } from "../common/motion";
+import { PressLayer } from "../common/press-layer";
+import { ProgressRing } from "../feedback/progress-ring";
+import { Text } from "../common/text";
 
 /** 等待中、上传中、已上传、失败 */
 export type UploadImageState = "waiting" | "uploading" | "done" | "error";

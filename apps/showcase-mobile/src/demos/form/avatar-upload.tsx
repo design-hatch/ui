@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import type { ImageSourcePropType } from "react-native";
 import { View } from "react-native";
-import { AvatarUpload } from "@/components/ui/avatar-upload";
-import { Text } from "@/components/ui/text";
+import { AvatarUpload } from "@ui/mobile-soft/avatar-upload";
+import { Text } from "@ui/mobile-soft/text";
 import { SAMPLE_IMAGE } from "../../sample-image";
 import { Section } from "../../section";
 

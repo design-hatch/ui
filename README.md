@@ -1,6 +1,6 @@
 # ui
 
-design-hatch 的设计稿和组件代码。设计在 [`design/`](design/README.md)，代码把它写成各端能直接用的源码，都不放任何业务内容。
+design-hatch 的设计稿和组件代码。设计在 [`design/`](design/README.md)，代码把它写成各端能直接用的组件，都不放任何业务内容。
 
 | 端       | 组件               | 整页布局      |
 | -------- | ------------------ | ------------- |
@@ -13,10 +13,10 @@ design-hatch 的设计稿和组件代码。设计在 [`design/`](design/README.m
 
 ## 装进项目
 
-组件用 shadcn 的命令安装，装好的源码归项目所有，可以随便改。在项目的 `components.json` 里登记清单地址以后，移动端这样装，管理后台把 `@ui-mobile` 换成 `@ui-admin`，网站换成 `@ui-web`，桌面端换成 `@ui-desktop`：
+移动端装包 `@ui/mobile-soft`，还没发布，先用本地打出的包。管理后台、网站、桌面端用 shadcn 的命令安装，装好的源码归项目所有，可以随便改。在项目的 `components.json` 里登记清单地址以后，管理后台这样装，网站把 `@ui-admin` 换成 `@ui-web`，桌面端换成 `@ui-desktop`：
 
 ```bash
-npx shadcn@4.24.1 add @ui-mobile/theme @ui-mobile/button
+npx shadcn@4.24.1 add @ui-admin/theme @ui-admin/button
 ```
 
 登记的写法、字体和主题怎么接，各端不一样，照下面“装进项目”那一行的文档做。

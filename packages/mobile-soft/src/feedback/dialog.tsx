@@ -1,10 +1,10 @@
 import { type ReactNode, useEffect } from "react";
 import { AccessibilityInfo, ScrollView, View } from "react-native";
-import { Button } from "@/components/ui/button";
-import { cx } from "@/components/ui/lib";
-import { Overlay } from "@/components/ui/overlay";
-import { PopIn } from "@/components/ui/parts/pop-in";
-import { Text } from "@/components/ui/text";
+import { Button } from "../basic/button";
+import { cx } from "../common/lib";
+import { Overlay } from "../common/overlay";
+import { PopIn } from "../parts/pop-in";
+import { Text } from "../common/text";
 
 type DialogAction = {
   /** 写具体动作，例如“删除”，不写“确定” */

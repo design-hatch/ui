@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Image, View } from "react-native";
-import { type CropArea, CropFrame } from "@/components/ui/crop-frame";
-import { Text } from "@/components/ui/text";
+import { type CropArea, CropFrame } from "@ui/mobile-soft/crop-frame";
+import { Text } from "@ui/mobile-soft/text";
 import { SAMPLE_IMAGE } from "../../sample-image";
 import { Section } from "../../section";
 

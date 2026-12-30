@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { useLeaveGuard } from "@/components/ui/use-leave-guard";
+import { useLeaveGuard } from "@ui/mobile-soft/use-leave-guard";
 import { LeaveReminder, SignUpPage } from "../../layouts/sign-up";
 import { useNetwork } from "../../sample-app/network";
 import { useSession } from "../../sample-app/session";

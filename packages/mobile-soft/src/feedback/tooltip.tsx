@@ -3,11 +3,11 @@ import { useWindowDimensions, View } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
-import { FloatingPanel } from "@/components/ui/parts/floating-panel";
-import { cx, useColor } from "@/components/ui/lib";
-import { Overlay } from "@/components/ui/overlay";
-import { PopIn } from "@/components/ui/parts/pop-in";
-import { Text } from "@/components/ui/text";
+import { FloatingPanel } from "../parts/floating-panel";
+import { cx, useColor } from "../common/lib";
+import { Overlay } from "../common/overlay";
+import { PopIn } from "../parts/pop-in";
+import { Text } from "../common/text";
 
 /** 气泡在目标的哪一边 */
 export type TooltipPlacement = "top" | "bottom" | "left" | "right";

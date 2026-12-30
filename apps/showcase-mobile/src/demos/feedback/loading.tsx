@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { Button } from "@/components/ui/button";
-import { Loading, type LoadingType } from "@/components/ui/loading";
+import { Button } from "@ui/mobile-soft/button";
+import { Loading, type LoadingType } from "@ui/mobile-soft/loading";
 import { Section } from "../../section";
 
 export function LoadingDemo() {

@@ -1,6 +1,6 @@
 import { View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
-import { useColor } from "@/components/ui/lib";
+import { useColor } from "../common/lib";
 
 /**
  * 品牌标志 BrandLogo：放在登录方式页和关于页，宽高 72，下面隔 12 写应用名称。

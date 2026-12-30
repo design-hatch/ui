@@ -1,9 +1,9 @@
 import { Pressable, View } from "react-native";
-import { IconButton } from "@/components/ui/icon-button";
-import { ChevronRightIcon } from "@/components/ui/icons";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { PressLayer } from "@/components/ui/press-layer";
-import { Text } from "@/components/ui/text";
+import { IconButton } from "../basic/icon-button";
+import { ChevronRightIcon } from "../common/icons";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { PressLayer } from "../common/press-layer";
+import { Text } from "../common/text";
 
 export type SectionHeaderProps = {
   title: string;

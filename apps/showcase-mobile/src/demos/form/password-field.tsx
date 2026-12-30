@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PasswordField } from "@/components/ui/password-field";
+import { PasswordField } from "@ui/mobile-soft/password-field";
 import { Section } from "../../section";
 
 export function PasswordFieldDemo() {

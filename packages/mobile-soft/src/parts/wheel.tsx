@@ -13,10 +13,10 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { haptic } from "@/components/ui/haptics";
-import { cx } from "@/components/ui/lib";
-import { move } from "@/components/ui/motion";
-import { Text } from "@/components/ui/text";
+import { haptic } from "../common/haptics";
+import { cx } from "../common/lib";
+import { move } from "../common/motion";
+import { Text } from "../common/text";
 
 /** 滚轮的高度：选中的一行 52，上下各两行，44 和 36 */
 const HEIGHT = 212;

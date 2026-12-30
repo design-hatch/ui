@@ -1,8 +1,8 @@
 import { type ComponentRef, useRef, useState } from "react";
 import { type SectionList, View } from "react-native";
-import { FlatList, type FlatListSection } from "@/components/ui/flat-list";
-import { IndexBar } from "@/components/ui/index-bar";
-import { ListItem } from "@/components/ui/list";
+import { FlatList, type FlatListSection } from "@ui/mobile-soft/flat-list";
+import { IndexBar } from "@ui/mobile-soft/index-bar";
+import { ListItem } from "@ui/mobile-soft/list";
 import { ScrollFrame } from "../../scroll-frame";
 import { Section } from "../../section";
 

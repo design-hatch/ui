@@ -6,13 +6,13 @@ import {
   StyleSheet,
   View,
 } from "react-native";
-import { Divider, type DividerInset } from "@/components/ui/divider";
-import { cx } from "@/components/ui/lib";
-import { LoadMore, type LoadMoreStatus } from "@/components/ui/load-more";
-import { closeOpenRow } from "@/components/ui/parts/open-row";
-import { PullRefresh } from "@/components/ui/pull-refresh";
-import { Text } from "@/components/ui/text";
-import { useSides } from "@/components/ui/use-sides";
+import { Divider, type DividerInset } from "../basic/divider";
+import { cx } from "../common/lib";
+import { LoadMore, type LoadMoreStatus } from "./load-more";
+import { closeOpenRow } from "../parts/open-row";
+import { PullRefresh } from "./pull-refresh";
+import { Text } from "../common/text";
+import { useSides } from "../common/use-sides";
 
 /** 标题行的高度。固定下来，不让字撑开：一行字实际是 19.67，几十组加起来就跳不准了 */
 const TITLE = 40;

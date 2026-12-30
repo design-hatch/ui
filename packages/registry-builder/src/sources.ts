@@ -1,10 +1,10 @@
-// 找出 registry/<端>/ui/ 里的源码。里面只有一层目录：对外的组件按分类放，另有两个不登记的目录。
+// 找出 registry/<端>/ui/ 或组件库 src/ 里的源码。里面只有一层目录：对外的组件按分类放，另有两个不登记的目录。
 import { readdirSync } from "node:fs";
-import { resolve } from "node:path";
-import type { RegistryConfig } from "./config.ts";
+import { basename, resolve } from "node:path";
+import type { Catalog } from "./config.ts";
 
 /** 组件和页面都会用的 */
-const COMMON = "common";
+export const COMMON = "common";
 /** 只给组件内部用的，页面不能引用 */
 export const PARTS = "parts";
 
@@ -26,7 +26,7 @@ export function listSources(ui: string): Map<string, Source> {
   for (const entry of readdirSync(ui, { withFileTypes: true })) {
     if (!entry.isDirectory()) {
       if (/\.tsx?$/.test(entry.name))
-        throw new Error(`ui/${entry.name} 要放进分类目录、${COMMON}/ 或 ${PARTS}/`);
+        throw new Error(`${basename(ui)}/${entry.name} 要放进分类目录、${COMMON}/ 或 ${PARTS}/`);
       continue;
     }
     const group = entry.name;
@@ -48,19 +48,26 @@ export function listSources(ui: string): Map<string, Source> {
   return sources;
 }
 
-/** registry.ts 里登记的和目录里的文件对不上的地方，空数组就是一致 */
-export function groupMismatches(sources: Iterable<Source>, config: RegistryConfig): string[] {
+/**
+ * 登记的和目录里的文件对不上的地方，空数组就是一致。
+ * file 是登记组件的文件，dir 是源码目录，只用在提示里
+ */
+export function groupMismatches(
+  sources: Iterable<Source>,
+  catalog: Catalog,
+  { file = "registry.ts", dir = "ui" } = {},
+): string[] {
   const found = new Set<string>();
   const problems: string[] = [];
   for (const { name, group } of sources) {
     if (group === COMMON || group === PARTS) continue;
     found.add(`${group}/${name}`);
-    if (!config.groups[group]?.components[name])
-      problems.push(`ui/${group}/${name} 没有在 registry.ts 的 ${group} 里登记`);
+    if (!catalog.groups[group]?.components[name])
+      problems.push(`${dir}/${group}/${name} 没有在 ${file} 的 ${group} 里登记`);
   }
-  for (const [group, { components }] of Object.entries(config.groups))
+  for (const [group, { components }] of Object.entries(catalog.groups))
     for (const name of Object.keys(components))
       if (!found.has(`${group}/${name}`))
-        problems.push(`registry.ts 的 ${group} 里登记了 ${name}，ui/${group}/ 里没有`);
+        problems.push(`${file} 的 ${group} 里登记了 ${name}，${dir}/${group}/ 里没有`);
   return problems;
 }

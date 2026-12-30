@@ -8,11 +8,11 @@ import Animated, {
   withRepeat,
   withSequence,
 } from "react-native-reanimated";
-import { FieldNote, FieldOutline, type InputProps } from "@/components/ui/field";
-import { useAutoFocus } from "@/components/ui/keyboard";
-import { cx } from "@/components/ui/lib";
-import { move } from "@/components/ui/motion";
-import { Text, TextInput } from "@/components/ui/text";
+import { FieldNote, FieldOutline, type InputProps } from "../common/field";
+import { useAutoFocus } from "../common/keyboard";
+import { cx } from "../common/lib";
+import { move } from "../common/motion";
+import { Text, TextInput } from "../common/text";
 
 export type OtpFieldProps = Omit<InputProps, "maxLength" | "placeholder"> & {
   /** 读屏念的名称 */

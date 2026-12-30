@@ -13,17 +13,17 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { CommentItem, type CommentReply } from "@/components/ui/comment-item";
-import { ContextMenu } from "@/components/ui/context-menu";
-import { FlatList, type FlatListSection } from "@/components/ui/flat-list";
-import { CopyIcon } from "@/components/ui/icons";
-import { MessageInput } from "@/components/ui/message-input";
-import { move, usePresence } from "@/components/ui/motion";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { toast } from "@/components/ui/toast";
-import { TopBar } from "@/components/ui/top-bar";
-import { useScrolled } from "@/components/ui/use-scrolled";
-import { useSides } from "@/components/ui/use-sides";
+import { CommentItem, type CommentReply } from "@ui/mobile-soft/comment-item";
+import { ContextMenu } from "@ui/mobile-soft/context-menu";
+import { FlatList, type FlatListSection } from "@ui/mobile-soft/flat-list";
+import { CopyIcon } from "@ui/mobile-soft/icons";
+import { MessageInput } from "@ui/mobile-soft/message-input";
+import { move, usePresence } from "@ui/mobile-soft/motion";
+import { SegmentedControl } from "@ui/mobile-soft/segmented-control";
+import { toast } from "@ui/mobile-soft/toast";
+import { TopBar } from "@ui/mobile-soft/top-bar";
+import { useScrolled } from "@ui/mobile-soft/use-scrolled";
+import { useSides } from "@ui/mobile-soft/use-sides";
 import { FlagIcon } from "../sample-icons";
 import { type Report, ReportSheet } from "./report-sheet";
 

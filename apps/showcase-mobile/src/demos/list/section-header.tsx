@@ -1,6 +1,6 @@
-import { CloseIcon } from "@/components/ui/icons";
-import { SectionHeader } from "@/components/ui/section-header";
-import { toast } from "@/components/ui/toast";
+import { CloseIcon } from "@ui/mobile-soft/icons";
+import { SectionHeader } from "@ui/mobile-soft/section-header";
+import { toast } from "@ui/mobile-soft/toast";
 import { Section } from "../../section";
 
 export function SectionHeaderDemo() {

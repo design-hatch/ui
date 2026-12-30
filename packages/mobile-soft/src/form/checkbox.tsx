@@ -1,8 +1,8 @@
 import { View } from "react-native";
-import { ChoiceRow, type ChoiceRowProps } from "@/components/ui/parts/choice-row";
-import { CheckIcon, MinusIcon } from "@/components/ui/icons";
-import { cx, useColor } from "@/components/ui/lib";
-import { PressLayer } from "@/components/ui/press-layer";
+import { ChoiceRow, type ChoiceRowProps } from "../parts/choice-row";
+import { CheckIcon, MinusIcon } from "../common/icons";
+import { cx, useColor } from "../common/lib";
+import { PressLayer } from "../common/press-layer";
 
 /** mixed 是部分选中，用在“全选”上：下面只选了一部分 */
 export type CheckboxValue = boolean | "mixed";

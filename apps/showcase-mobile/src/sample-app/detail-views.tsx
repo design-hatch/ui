@@ -1,10 +1,10 @@
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
 import { View } from "react-native";
-import { PageState } from "@/components/ui/page-state";
-import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "@/components/ui/toast";
-import { TopBar } from "@/components/ui/top-bar";
+import { PageState } from "@ui/mobile-soft/page-state";
+import { Skeleton } from "@ui/mobile-soft/skeleton";
+import { toast } from "@ui/mobile-soft/toast";
+import { TopBar } from "@ui/mobile-soft/top-bar";
 import { ActivityDetailPage } from "../layouts/activity-detail";
 import { LoadFailedPage } from "../layouts/load-failed";
 import { ChatPage } from "../layouts/support-chat";

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { Avatar } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { Text } from "@/components/ui/text";
+import { Avatar } from "@ui/mobile-soft/avatar";
+import { Badge } from "@ui/mobile-soft/badge";
+import { Text } from "@ui/mobile-soft/text";
 import { Section } from "../../section";
 
 function Cell({ label, children }: { label: string; children: ReactNode }) {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Card } from "@/components/ui/card";
-import { toast } from "@/components/ui/toast";
+import { Card } from "@ui/mobile-soft/card";
+import { toast } from "@ui/mobile-soft/toast";
 import { BookmarkIcon } from "../../sample-icons";
 import { BROKEN_IMAGE, SAMPLE_IMAGE } from "../../sample-image";
 import { Section } from "../../section";

@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
 import type { ComponentProps } from "react";
-import { useStatusBarStyle } from "@/components/ui/status-bar";
+import { useStatusBarStyle } from "@ui/mobile-soft/status-bar";
 import { BrandScope } from "../../sample-app/brand";
 import { DetailsProvider, useDetails, useMoveDetails } from "../../sample-app/details";
 import { NetworkProvider } from "../../sample-app/network";

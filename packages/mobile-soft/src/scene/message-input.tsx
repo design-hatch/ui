@@ -1,13 +1,13 @@
 import { type ComponentRef, type Ref, useImperativeHandle, useRef, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { FieldOutline, type InputProps } from "@/components/ui/field";
-import { ArrowUpIcon, PlusIcon } from "@/components/ui/icons";
-import { useAutoFocus, useKeyboardOverlap } from "@/components/ui/keyboard";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { PressLayer } from "@/components/ui/press-layer";
-import { TextInput } from "@/components/ui/text";
-import { useSides } from "@/components/ui/use-sides";
+import { FieldOutline, type InputProps } from "../common/field";
+import { ArrowUpIcon, PlusIcon } from "../common/icons";
+import { useAutoFocus, useKeyboardOverlap } from "../common/keyboard";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { PressLayer } from "../common/press-layer";
+import { TextInput } from "../common/text";
+import { useSides } from "../common/use-sides";
 
 /** 一行的高度 */
 const LINE = 24;

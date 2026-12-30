@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { Image, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { ALIPAY_LOGO } from "@/components/ui/parts/payment-logo-images";
+import { ALIPAY_LOGO } from "../parts/payment-logo-images";
 
 export type PaymentMethod = "wechatpay" | "alipay";
 

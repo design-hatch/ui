@@ -1,9 +1,9 @@
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
-import { type IconComponent, useColor } from "@/components/ui/lib";
-import { usePresence } from "@/components/ui/motion";
-import { Text } from "@/components/ui/text";
+import { type IconComponent, useColor } from "../common/lib";
+import { usePresence } from "../common/motion";
+import { Text } from "../common/text";
 
 /** 水滴形，画在 40×48 里，尖端在下边的正中间 */
 const PIN =

@@ -1,7 +1,7 @@
-import { Field, type FieldProps, isCollapsed } from "@/components/ui/field";
-import { CollapseIcon, ExpandIcon } from "@/components/ui/icons";
-import { cx, type IconComponent, spokenState, useColor } from "@/components/ui/lib";
-import { Text } from "@/components/ui/text";
+import { Field, type FieldProps, isCollapsed } from "../common/field";
+import { CollapseIcon, ExpandIcon } from "../common/icons";
+import { cx, type IconComponent, spokenState, useColor } from "../common/lib";
+import { Text } from "../common/text";
 
 export type SelectFieldProps = FieldProps & {
   /** 选好的内容，直接显示出来；没选时传空字符串 */

@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { move } from "@/components/ui/motion";
-import { Text } from "@/components/ui/text";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { move } from "../common/motion";
+import { Text } from "../common/text";
 
 export type SegmentItem<Value extends string = string> = {
   value: Value;

@@ -1,5 +1,5 @@
-import { EntryGrid } from "@/components/ui/entry-grid";
-import { MapPinIcon } from "@/components/ui/icons";
+import { EntryGrid } from "@ui/mobile-soft/entry-grid";
+import { MapPinIcon } from "@ui/mobile-soft/icons";
 import {
   BellIcon,
   CalendarIcon,

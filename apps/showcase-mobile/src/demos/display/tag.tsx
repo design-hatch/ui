@@ -1,6 +1,6 @@
 import { View } from "react-native";
-import { CheckIcon } from "@/components/ui/icons";
-import { Tag, type TagTone, type TagVariant } from "@/components/ui/tag";
+import { CheckIcon } from "@ui/mobile-soft/icons";
+import { Tag, type TagTone, type TagVariant } from "@ui/mobile-soft/tag";
 import { Section } from "../../section";
 
 const VARIANTS: TagVariant[] = ["subtle", "outline"];

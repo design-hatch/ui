@@ -1,5 +1,5 @@
-import { ListGroup, ListItem } from "@/components/ui/list";
-import { WechatLogo } from "@/components/ui/social-logo";
+import { ListGroup, ListItem } from "@ui/mobile-soft/list";
+import { WechatLogo } from "@ui/mobile-soft/social-logo";
 import { Section } from "../../section";
 
 export function SocialLogoDemo() {

@@ -1,5 +1,5 @@
-import { ListGroup, ListItem } from "@/components/ui/list";
-import type { IconComponent } from "@/components/ui/lib";
+import { ListGroup, ListItem } from "@ui/mobile-soft/list";
+import type { IconComponent } from "@ui/mobile-soft/lib";
 import { SettingsFrame } from "./settings-frame";
 
 /** 设计稿“设置_选一项”：点哪一项就立即生效，不用保存。外观、语言都用它 */

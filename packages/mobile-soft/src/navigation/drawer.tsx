@@ -14,13 +14,13 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
-import { Avatar } from "@/components/ui/avatar";
-import { FadeLayer } from "@/components/ui/fade-layer";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { move } from "@/components/ui/motion";
-import { Overlay } from "@/components/ui/overlay";
-import { PressLayer } from "@/components/ui/press-layer";
-import { Text } from "@/components/ui/text";
+import { Avatar } from "../display/avatar";
+import { FadeLayer } from "../common/fade-layer";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { move } from "../common/motion";
+import { Overlay } from "../common/overlay";
+import { PressLayer } from "../common/press-layer";
+import { Text } from "../common/text";
 
 export type DrawerItemProps = {
   label: string;

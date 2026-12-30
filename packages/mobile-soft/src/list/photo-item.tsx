@@ -1,11 +1,11 @@
 import { type ImageSourcePropType, Pressable, View } from "react-native";
-import { CheckIcon } from "@/components/ui/icons";
-import { cx, useColor } from "@/components/ui/lib";
-import { Photo } from "@/components/ui/parts/photo";
-import { PressLayer } from "@/components/ui/press-layer";
-import { useRowActions } from "@/components/ui/row-actions";
-import { Tag, type TagTone } from "@/components/ui/tag";
-import { Text } from "@/components/ui/text";
+import { CheckIcon } from "../common/icons";
+import { cx, useColor } from "../common/lib";
+import { Photo } from "../parts/photo";
+import { PressLayer } from "../common/press-layer";
+import { useRowActions } from "../common/row-actions";
+import { Tag, type TagTone } from "../display/tag";
+import { Text } from "../common/text";
 
 export type PhotoItemProps = {
   /** 传 null 显示占位 */

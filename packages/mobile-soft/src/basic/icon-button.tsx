@@ -1,5 +1,5 @@
 import { Pressable, View } from "react-native";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
+import { cx, type IconComponent, useColor } from "../common/lib";
 
 export type IconButtonVariant = "ghost" | "subtle" | "elevated" | "primary" | "media";
 export type IconButtonSize = "lg" | "sm";

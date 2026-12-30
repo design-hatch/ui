@@ -18,11 +18,11 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { Cutout, type Frame, type Size } from "@/components/ui/parts/cutout";
-import { cx } from "@/components/ui/lib";
-import { move } from "@/components/ui/motion";
-import { Text } from "@/components/ui/text";
-import { WIDEST } from "@/components/ui/use-sides";
+import { Cutout, type Frame, type Size } from "../parts/cutout";
+import { cx } from "../common/lib";
+import { move } from "../common/motion";
+import { Text } from "../common/text";
+import { WIDEST } from "../common/use-sides";
 
 /** 框离屏幕左右的距离 */
 const MARGIN = 16;

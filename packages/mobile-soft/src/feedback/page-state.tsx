@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { Button, type ButtonStatus } from "@/components/ui/button";
+import { Button, type ButtonStatus } from "../basic/button";
 import {
   ClockAlertIcon,
   CloudAlertIcon,
@@ -7,10 +7,10 @@ import {
   InboxIcon,
   LockIcon,
   WifiOffIcon,
-} from "@/components/ui/icons";
-import { cx, type IconComponent, useColor } from "@/components/ui/lib";
-import { StatusIcon } from "@/components/ui/status-icon";
-import { Text } from "@/components/ui/text";
+} from "../common/icons";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { StatusIcon } from "./status-icon";
+import { Text } from "../common/text";
 
 export type PageStateType =
   "empty" | "offline" | "error" | "timeout" | "forbidden" | "success" | "failed" | "processing";

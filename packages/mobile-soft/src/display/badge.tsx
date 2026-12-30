@@ -1,6 +1,6 @@
 import { Platform, View } from "react-native";
-import { cx } from "@/components/ui/lib";
-import { Text } from "@/components/ui/text";
+import { cx } from "../common/lib";
+import { Text } from "../common/text";
 
 export type BadgeProps = {
   /** 数字。超过 99 显示 99+，0 和负数不显示 */

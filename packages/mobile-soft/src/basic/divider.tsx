@@ -1,6 +1,6 @@
 import { View } from "react-native";
-import { cx } from "@/components/ui/lib";
-import { Text } from "@/components/ui/text";
+import { cx } from "../common/lib";
+import { Text } from "../common/text";
 
 /** 分割线从文字开始：前面没有东西用 inset，图标用 inset-icon，头像、小图和支付方式标志用 inset-avatar */
 export type DividerInset = "full" | "inset" | "inset-icon" | "inset-avatar" | "inset-image";

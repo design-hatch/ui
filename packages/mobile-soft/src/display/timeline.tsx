@@ -1,8 +1,8 @@
 import { Children, createContext, isValidElement, type ReactNode, useContext } from "react";
 import { View } from "react-native";
-import { cx } from "@/components/ui/lib";
-import { StatusIcon } from "@/components/ui/status-icon";
-import { Text } from "@/components/ui/text";
+import { cx } from "../common/lib";
+import { StatusIcon } from "../feedback/status-icon";
+import { Text } from "../common/text";
 
 /** 是不是最后一项：最后一项下面没有连线 */
 const Last = createContext(false);

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import type { StatusTone } from "@/components/ui/status-icon";
+import { Banner } from "@ui/mobile-soft/banner";
+import { Button } from "@ui/mobile-soft/button";
+import type { StatusTone } from "@ui/mobile-soft/status-icon";
 import { Section } from "../../section";
 
 const BANNERS: { tone: StatusTone; title: string; message: string; action: string }[] = [
