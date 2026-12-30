@@ -77387,6 +77387,34 @@
           }
         }
       ]
+    },
+    "size-field": {
+      "type": "number",
+      "value": 60
+    },
+    "size-row": {
+      "type": "number",
+      "value": "$size-control-xl"
+    },
+    "size-row-lg": {
+      "type": "number",
+      "value": 80
+    },
+    "font-family-sans-regular": {
+      "type": "string",
+      "value": "$font-family-sans"
+    },
+    "font-family-sans-medium": {
+      "type": "string",
+      "value": "$font-family-sans"
+    },
+    "font-family-sans-semibold": {
+      "type": "string",
+      "value": "$font-family-sans"
+    },
+    "font-family-sans-bold": {
+      "type": "string",
+      "value": "$font-family-sans"
     }
   },
   "fileToken": "383be54c-ad70-4959-98e6-13ebbaae08de"

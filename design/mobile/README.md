@@ -6,7 +6,7 @@ iOS / Android 应用的组件和布局。关注触控操作、单列布局、安
 
 | 文件 | 内容 |
 |---|---|
-| `mobile-soft.lib.pen` | 组件库：全部组件和一份共用变量。项目取用这一个，再带上 `assets/logos/`，里面是支付宝的标志 |
+| `mobile-soft.lib.pen` | 组件库：全部组件、一份共用变量和它自己的几个变量。项目取用这一个，再带上 `assets/logos/`，里面是支付宝的标志 |
 | `mobile-soft-layouts.pen` | 布局，组件和变量都引用 `mobile-soft.lib.pen`，要和组件库、`assets/` 放在同一个目录 |
 | `mobile-dense.lib.pen` | 第二套组件库：试点的 5 个组件和它自己的一份变量，见“第二套：dense”。没有布局文件 |
 | `assets/` | 移动端用到的图片：封面、照片和支付宝的标志，见下面的“图片” |
@@ -29,6 +29,22 @@ iOS / Android 应用的组件和布局。关注触控操作、单列布局、安
 - 两套只有长相不同。什么时候能点、读屏怎么念、怎么关闭都一样，写在[行为规格](../../docs/mobile/behavior.md)，这里不另定。
 - 只改颜色、圆角、字体，形态和排法不变的，是同一套里换肤，不另开一套。
 - 除了“第二套：dense”一节，下面写的都是第一套；“系统差异”“屏幕适配”“动效”里和长相无关的规则，两套都适用。
+
+### 移动端自己的变量
+
+颜色、字号、间距这些共用变量在 `foundations/foundations.pen`，各端一致，两套里的值也一样。下面几个只有移动端用得到，放在每套自己的组件库里：两套名字相同、值各定各的，在各自的 `*.lib.pen` 里改。
+
+| 变量 | `soft` | `dense` | 用在哪里 |
+|---|---|---|---|
+| `size-field` | 60 | 40，引用 `size-control-md` | 文本框的框高 |
+| `size-row` | 56，引用 `size-control-xl` | 48 | 列表单行的最小高 |
+| `size-row-lg` | 80 | 60 | 列表双行的最小高 |
+| `font-family-sans-regular`、`-medium`、`-semibold`、`-bold` | 引用 `font-family-sans` | 引用 `font-family-sans` | 每种字重各用哪个字体 |
+
+- **为什么不放共用的**：高度随风格变，两套不一样；按字重分字体是 React Native 才需要的，管理后台、网站和桌面端一个字体名配不同字重就行。
+- **按钮高度不另设变量**：直接用共用的 `size-control-`，`soft` 默认 `lg`（48），`dense` 默认 `md`（40）。字重用共用的 `font-weight-`。
+- **字体和字重成对使用**：`font-weight-medium` 的文字，字体用 `font-family-sans-medium`。自定义字体在 React Native 里通常每种字重是一个文件，换字体时把四个 `font-family-sans-` 分别改成对应的文件名，再把四个 `font-weight-` 都改成 400，不然 Android 可能在已经加粗的字体上再加粗一次。
+- `soft` 的设计稿里，文字仍然引用 `font-family-sans`；四档目前都指向它，画面一样，代码按字重取对应的那一个。`dense` 的设计稿直接引用四档。
 
 ## 组件库里的页面
 
@@ -530,19 +546,13 @@ Natural soft daylight, muted cool-neutral colors, gentle contrast, 35mm lens, ev
 
 ### 变量
 
-库里先放一份和 `foundations.pen` 相同的共用变量，再加下面几个自己的。自己的只在 `mobile-dense.lib.pen` 里改，不放进 `foundations/`；共用的照旧先改 `foundations.pen` 再同步过来。
+库里有一份和 `foundations.pen` 相同的共用变量，有两套同名的那几个（见“移动端自己的变量”），另外还有三个只有这一套用的：
 
 | 变量 | 值 | 用在哪里 |
 |---|---|---|
 | `radius-control` | 6 | 按钮、文本框、方形头像 |
 | `radius-panel` | 8，引用 `radius-md` | 对话框、底部弹层上边两角 |
 | `color-border-control` | `#7A8A96`，浅色和深色相同 | 文本框和次要按钮的描边，在各种底色上都到 3:1 |
-| `size-field` | 40，引用 `size-control-md` | 文本框的框高 |
-| `size-row`、`size-row-lg` | 48、60 | 列表单行、双行的最小高 |
-| `font-family-sans-regular`、`-medium`、`-semibold`、`-bold` | 都引用 `font-family-sans` | 每种字重各用哪个字体 |
-
-- 按钮的高度用共用的 `size-control-md`（40）、`size-control-lg`（48）、`size-control-sm`（32）。
-- 字体和字重成对使用：写 `font-weight-medium` 的文字，字体就用 `font-family-sans-medium`。自定义字体在 React Native 里通常每种字重是一个文件，换字体时把四个 `font-family-sans-` 分别改成对应的文件名，再把四个 `font-weight-` 都改成 400，不然 Android 可能在已经加粗的字体上再加粗一次。
 
 ### 样式约定
 
