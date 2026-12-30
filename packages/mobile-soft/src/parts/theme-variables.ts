@@ -5,13 +5,6 @@ import { useUnstableNativeVariable } from "nativewind";
 /** 类型声明按网页端写成无参函数，原生端实际接收变量名 */
 const useNativeVariable = useUnstableNativeVariable as unknown as (name: string) => unknown;
 
-/** 控件高度现在是多少，算点按区域用。项目没覆盖时用 fallback */
-export function useControlHeight(size: "sm" | "lg" | "xl", fallback: number): number {
-  const value = useNativeVariable(`--height-soft-control-${size}`);
-  const height = typeof value === "number" ? value : Number.parseFloat(String(value));
-  return Number.isFinite(height) ? height : fallback;
-}
-
 /** 项目换没换 regular 这一档的字体或字重 */
 export function useCustomRegularFont(): boolean {
   const family = useNativeVariable("--soft-font-family-regular");

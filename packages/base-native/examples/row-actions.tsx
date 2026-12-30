@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
+import { usePressable } from "../src/pressable";
 import { RowActions, useRowActions } from "../src/row-actions";
 
 // 用法示例，只做类型检查，不打进包。
@@ -29,15 +30,16 @@ export function Swipeable({
 /** 条目：两套的 ListRow 长得不一样，接操作的写法一样，展开到读屏会念的那个元素上 */
 export function Row({ title, onPress }: { title: string; onPress?: () => void }) {
   const actions = useRowActions();
+  const { props, view } = usePressable({ onPress });
   if (!onPress) {
     return (
-      <View accessible {...actions}>
+      <View accessible {...view} {...actions}>
         <Text>{title}</Text>
       </View>
     );
   }
   return (
-    <Pressable accessibilityRole="button" {...actions} onPress={onPress}>
+    <Pressable {...props} {...actions}>
       <Text>{title}</Text>
     </Pressable>
   );

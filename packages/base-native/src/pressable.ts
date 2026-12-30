@@ -1,5 +1,6 @@
-import type { AccessibilityRole, PressableProps } from "react-native";
-import { isInactive, type PressStatus, touchSlop } from "./press-state";
+import { useState } from "react";
+import type { AccessibilityRole, LayoutChangeEvent, PressableProps, ViewProps } from "react-native";
+import { allSides, isInactive, type PressStatus, touchSlop } from "./press-state";
 import { spokenState } from "./spoken";
 
 export type { PressStatus } from "./press-state";
@@ -19,14 +20,15 @@ export type PressableOptions = {
   expanded?: boolean;
   /** 读屏接着念的当前内容，例如选择框里选好的值 */
   value?: string;
-  /** 画出来有多高。不到 48 时，四边的点按区域各往外补上差的一半 */
-  height?: number;
 };
 
 export type PressableState = {
   /** 现在点了没有反应：禁用、正在做，或者做完了又没传 onPress。画成什么样由组件库定，正在做不等于禁用的样子 */
   inactive: boolean;
-  /** 展开到 Pressable 上：读屏的角色、名字和状态，能不能点，点按区域，点了做什么 */
+  /**
+   * 展开到 Pressable 上：读屏的角色、名字和状态，能不能点，点了做什么，量高度和按它补到 48 的点按区域。
+   * 要自己写 hitSlop 或 onLayout 时写在后面盖掉；盖掉 onLayout 就量不到高度，hitSlop 也要一起写
+   */
   props: Pick<
     PressableProps,
     | "accessibilityRole"
@@ -35,8 +37,14 @@ export type PressableState = {
     | "accessibilityValue"
     | "disabled"
     | "hitSlop"
+    | "onLayout"
     | "onPress"
   >;
+  /**
+   * 没传 onPress 时不用 Pressable，把它展开到 View 上：读屏照样念名字和状态，但不念成按钮。
+   * 整块念成一句还是分开念，由组件库写 accessible
+   */
+  view: Pick<ViewProps, "accessibilityLabel" | "accessibilityState" | "accessibilityValue">;
 };
 
 /**
@@ -52,17 +60,26 @@ export function usePressable({
   selected,
   expanded,
   value,
-  height,
 }: PressableOptions): PressableState {
+  // 存补多少，不存高度：够高的内容再变高变矮，不用重新渲染
+  const [slop, setSlop] = useState(() => touchSlop());
+  const [measure] = useState(() => ({ nativeEvent }: LayoutChangeEvent) => {
+    setSlop(touchSlop(nativeEvent.layout.height));
+  });
   const inactive = isInactive({ disabled, status, pressable: onPress !== undefined });
+  const spoken = {
+    accessibilityLabel: label,
+    ...spokenState({ disabled: inactive, busy: status === "loading", selected, expanded }, value),
+  };
   return {
     inactive,
+    view: spoken,
     props: {
+      ...spoken,
       accessibilityRole: role,
-      accessibilityLabel: label,
-      ...spokenState({ disabled: inactive, busy: status === "loading", selected, expanded }, value),
       disabled: inactive,
-      hitSlop: touchSlop(height),
+      hitSlop: allSides(slop),
+      onLayout: measure,
       onPress,
     },
   };

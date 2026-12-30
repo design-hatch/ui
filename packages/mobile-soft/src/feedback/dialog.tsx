@@ -1,5 +1,6 @@
-import { type ReactNode, useEffect } from "react";
-import { AccessibilityInfo, ScrollView, View } from "react-native";
+import { useAnnounce } from "@ui/base-native/announce";
+import type { ReactNode } from "react";
+import { ScrollView, View } from "react-native";
 import { Button } from "../basic/button";
 import { Popup } from "../common/popup";
 import { Text } from "../common/text";
@@ -48,7 +49,7 @@ export type DialogProps = {
 
 /**
  * 对话框 Dialog：点遮罩不关闭。
- * 要叠在一个开着的弹层上面，就写在那个弹层里面；写在外面的话，iOS 上不会出现
+ * 要叠在一个开着的弹层上面，就写在那个弹层里面；写在外面的话，要等弹层收完才出现
  */
 export function Dialog({
   visible,
@@ -139,9 +140,6 @@ export function Dialog({
 }
 
 function DialogError({ text }: { text: string }) {
-  // 出现时念一遍，等读屏把手头的念完再念
-  useEffect(() => {
-    AccessibilityInfo.announceForAccessibilityWithOptions(text, { queue: true });
-  }, [text]);
+  useAnnounce(text);
   return <Text className="text-center text-soft-md text-soft-error-text">{text}</Text>;
 }

@@ -8,6 +8,7 @@
     "dist"
   ],
   "exports": {
+    "./announce": "./src/announce.ts",
     "./crossfade": "./src/crossfade.tsx",
     "./haptics": "./src/haptics.ts",
     "./keyboard": "./src/keyboard.ts",
@@ -17,12 +18,18 @@
     "./pressable": "./src/pressable.ts",
     "./row-actions": "./src/row-actions.tsx",
     "./sheet-drag": "./src/sheet-drag.ts",
+    "./sheet-frame": "./src/sheet-frame.ts",
     "./spoken": "./src/spoken.ts",
+    "./text": "./src/text.tsx",
     "./text-input": "./src/text-input.ts",
     "./package.json": "./package.json"
   },
   "publishConfig": {
     "exports": {
+      "./announce": {
+        "types": "./dist/announce.d.ts",
+        "default": "./dist/announce.js"
+      },
       "./crossfade": {
         "types": "./dist/crossfade.d.ts",
         "default": "./dist/crossfade.js"
@@ -59,9 +66,17 @@
         "types": "./dist/sheet-drag.d.ts",
         "default": "./dist/sheet-drag.js"
       },
+      "./sheet-frame": {
+        "types": "./dist/sheet-frame.d.ts",
+        "default": "./dist/sheet-frame.js"
+      },
       "./spoken": {
         "types": "./dist/spoken.d.ts",
         "default": "./dist/spoken.js"
+      },
+      "./text": {
+        "types": "./dist/text.d.ts",
+        "default": "./dist/text.js"
       },
       "./text-input": {
         "types": "./dist/text-input.d.ts",

@@ -7,7 +7,7 @@
 - 类名和变量名的前缀是组件库的风格名，第一套是 `soft-`，例如 `bg-soft-bg-page`、`--soft-palette-brand-600`，组件库和展示应用都这样写。漏成 `ui-` 的类名不会生成样式，`pnpm check` 会报。
 - 不能写类名的地方（SVG、占位文字）用 `useColor("brand-text")` 取色。
 - `Svg` 的宽高写整数：它会去掉小数，带 `viewBox` 时里面的图会跟着缩小。算出来有小数就用 `Math.ceil` 往上取整。
-- 字号固定，不跟随系统的字号设置：文字和输入框都从 `text.tsx` 引入，在那里统一关掉缩放。
+- 字号固定，不跟随系统的字号设置：文字和输入框都从 `text.tsx` 引入，基础库在那里统一关掉缩放。
 - 左右边距不写死 16，用 `use-sides.ts` 的 `useSides(16)`：600 宽以上时内容最宽 560 并居中，左右有安全区时也让开。滚动的页面写在 `contentContainerStyle` 里，两边的空处才滚得动。宽度用 `useSafeAreaFrame()` 取，不用 `useWindowDimensions()`，放进并排的一栏时才对；盖住整个屏幕的弹层相反。
 - 会按内容定宽的组件（例如带 `self-start` 的按钮）里面不写竖着的 `grow`：放在滚动页面里会把高度撑得很高。要居中就在外层写 `justify-center`。
 
@@ -15,8 +15,8 @@
 
 包里的文件应用改不了，组件留的口子是变量、插槽和类名。高度和字重的变量怎么覆盖见[换肤](../theming.md#移动端的高度和字体)。
 
-- 控件高度写 `min-h-soft-control-xs…xl`、`min-h-soft-field`、`min-h-soft-row`、`min-h-soft-row-lg`，不写 `min-h-12`；字重写 `font-soft-regular`、`-medium`、`-semibold`、`-bold`，不写 `font-semibold`。图标大小、文字行高这类不用变量。在 JS 里要知道控件高度时（算点按区域）读变量，读不到用默认值。
-- 文字和输入框从 `text.tsx` 引入：项目覆盖过 `regular` 那两个变量时，没写任何 `font-` 类名的补上 `font-soft-regular`，嵌在另一段文字里的不补，继承外层的；没覆盖时什么都不补。应用有自己的 `Text`、`TextInput` 时，启动时用 `setTextComponents` 登记一次。
+- 控件高度写 `min-h-soft-control-xs…xl`、`min-h-soft-field`、`min-h-soft-row`、`min-h-soft-row-lg`，不写 `min-h-12`；字重写 `font-soft-regular`、`-medium`、`-semibold`、`-bold`，不写 `font-semibold`。图标大小、文字行高这类不用变量。点按区域不用自己算，`usePressable` 按画出来的实际高度补到 48。
+- 文字和输入框从 `text.tsx` 引入：项目覆盖过 `regular` 那两个变量时，没写任何 `font-` 类名的补上 `font-soft-regular`，嵌在另一段文字里的不补，继承外层的；没覆盖时什么都不补。应用有自己的 `Text`、`TextInput` 时，启动时用基础库 `text` 的 `setTextComponents` 登记一次，几套组件库都用它们。
 - `field` 低于 58 不起作用：框里两行内容高 42，加上下各 8 的留白。
 - `className` 是组件最外层，用来排布，例如 `flex-1`。盖住整个屏幕的 `Dialog`、`BottomSheet` 没有。
 - 局部样式用 `classNames` 指到部位，值只收字符串。内部拼类名用 `cx`（只拼接）；接外面传来的 `className`、`classNames` 用 `mergeClasses`，冲突时后传入的生效。
@@ -51,11 +51,12 @@
 
 - 底部标签栏换页的过渡用 `tab-bar.tsx` 里的 `TabPages`，它只管几页之间怎么换，页面由项目自己画。用导航库管页面的项目不用它，在导航库里按[设计](../../design/mobile/README.md)里动效表的数值配。
 - 点底部标签栏先判断能不能换，再换：要先登录这类条件写在 `onValueChange` 里，不满足就不改 `value`，选中的底色和页面都不会动。用导航库的，在 `tabPress` 里判断并拦下，不要等页面打开了再退回去。
-- 盖住整个屏幕的（弹层、对话框、抽屉、菜单）都放进 `overlay.tsx`，不直接用 `Modal`：iOS 上一个还没收完时另一个弹不出来，由它排队。要叠在开着的弹层上面，就写在那个弹层里面。震动只用 `haptics.ts` 里列出的几种时机。
+- 盖住整个屏幕的（弹层、对话框、抽屉、菜单）都放进 `overlay.tsx`，不直接用 `Modal`：iOS 上一个还没收完时另一个弹不出来，由它排队，不嵌套的同一时间只有一个。要叠在开着的弹层上面，就写在那个弹层里面。震动只用 `haptics.ts` 里列出的几种时机。
 - 能传 `autoFocus` 的输入组件，先用基础库 `keyboard` 的 `useAutoFocus` 接住，再传给 `TextInput`：Android 的浮层刚出现时弹不出键盘，要等一下。
 
 ## 读屏
 
+- 画面上出现一段话要念出来的（出错的原因、横幅），用基础库 `announce` 的 `useAnnounce`，不自己写。
 - 读屏的状态用基础库 `spoken` 的 `spokenState`：iOS 上 React Native 会把“忙碌”“展开”和复选、单选念成英文。
 - 列表条目用基础库 `row-actions` 的 `useRowActions` 接住左滑、长按的操作，读屏才用得到；用 `ListRow` 拼的行已经接好。
 

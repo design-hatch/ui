@@ -25,9 +25,9 @@ export function SoftButton({ label, onPress, status, disabled }: ButtonProps) {
   );
 }
 
-/** 第二套：小圆角，高 40。把高度告诉它，点按区域自动补到 48，别的写法一样 */
+/** 第二套：小圆角，高 40。写法一样，点按区域按量到的高度自动补到 48 */
 export function DenseButton({ label, onPress, status, disabled }: ButtonProps) {
-  const button = usePressable({ label, onPress, status, disabled, height: 40 });
+  const button = usePressable({ label, onPress, status, disabled });
   return (
     <Pressable {...button.props}>
       <Text>{label}</Text>
