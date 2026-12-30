@@ -5,17 +5,15 @@ import { ActionTarget, type Target } from "@/components/ui/action-target";
 import { Avatar } from "@/components/ui/avatar";
 import { cx, focusInner, type IconComponent, layer, layerHover } from "@/components/ui/lib";
 
-/** 列表项的外框，里面放 ListItem */
-export function ListGroup({
-  label,
-  className,
-  children,
-}: {
+export type ListGroupProps = {
   /** 读屏念的名称，例如“待审批” */
   label: string;
   className?: string;
   children: ReactNode;
-}) {
+};
+
+/** 列表项的外框，里面放 ListItem */
+export function ListGroup({ label, className, children }: ListGroupProps) {
   return (
     <ul aria-label={label} className={cx("flex flex-col gap-0.5", className)}>
       {children}

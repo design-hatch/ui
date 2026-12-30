@@ -21,16 +21,15 @@ const Description = ({ children }: { children: ReactNode }) => (
   <span className="block truncate text-ui-xs text-ui-text-secondary">{children}</span>
 );
 
-/** 第一列的名称。能点进详情时，render 传路由的链接，例如 <Link to="/items/1" /> */
-export function NameCell({
-  children,
-  description,
-  render,
-}: {
+export type NameCellProps = {
   children: string;
   description?: ReactNode;
+  /** 能点进详情时传路由的链接，例如 <Link to="/items/1" /> */
   render?: ReactElement;
-}) {
+};
+
+/** 第一列的名称。能点进详情时，render 传路由的链接，例如 <Link to="/items/1" /> */
+export function NameCell({ children, description, render }: NameCellProps) {
   const name = useRender({
     defaultTagName: "span",
     render,
@@ -65,15 +64,13 @@ export const DateCell = ({ children }: { children: string }) => (
   <span className="truncate font-ui-number text-ui-text-secondary tabular-nums">{children}</span>
 );
 
-export const PersonCell = ({
-  name,
-  description,
-  src,
-}: {
+export type PersonCellProps = {
   name: string;
   description?: string;
   src?: string;
-}) => (
+};
+
+export const PersonCell = ({ name, description, src }: PersonCellProps) => (
   <span className="flex items-center gap-2">
     <Avatar name={name} src={src} size="sm" />
     <span className="min-w-0">

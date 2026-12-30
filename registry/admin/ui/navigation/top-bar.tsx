@@ -76,16 +76,15 @@ export type TopMenuItem = {
 /** 最多露出几个，多的收进“更多” */
 const MAX = 7;
 
-/** 顶部导航和混合导航的一级菜单 */
-export function TopMenu({
-  items,
-  current,
-  renderLink,
-}: {
+export type TopMenuProps = {
   items: readonly TopMenuItem[];
+  /** 当前那一项的 key */
   current?: string;
   renderLink?: RenderLink;
-}) {
+};
+
+/** 顶部导航和混合导航的一级菜单 */
+export function TopMenu({ items, current, renderLink }: TopMenuProps) {
   const shown = items.length > MAX ? items.slice(0, MAX - 1) : items;
   const rest = items.slice(shown.length);
   const inRest = rest.some(({ key }) => key === current);

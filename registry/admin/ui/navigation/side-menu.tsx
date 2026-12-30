@@ -65,6 +65,13 @@ export type SideMenuProps = {
 /** 侧边菜单 SideMenu：展开宽 240，收起后 64，最多两级。底色和页面相同，不描线。手机上用 SideMenuDrawer */
 export const SideMenu = (props: SideMenuProps) => <Menu {...props} />;
 
+export type SideMenuDrawerProps = Omit<SideMenuProps, "collapsed" | "onCollapsedChange"> & {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** 打开它的按钮不在了时，关掉以后焦点去哪里。不传或没有返回，就回到那个按钮 */
+  focusAfterClose?: () => HTMLElement | null | undefined;
+};
+
 /**
  * 手机上的侧边菜单：从左边滑出来，宽 288。选了一页就收起；点遮罩、按 Esc、点收起按钮也收起，
  * 焦点回到打开它的按钮
@@ -74,12 +81,7 @@ export function SideMenuDrawer({
   onOpenChange,
   focusAfterClose,
   ...menu
-}: Omit<SideMenuProps, "collapsed" | "onCollapsedChange"> & {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  /** 打开它的按钮不在了时，关掉以后焦点去哪里。不传或没有返回，就回到那个按钮 */
-  focusAfterClose?: () => HTMLElement | null | undefined;
-}) {
+}: SideMenuDrawerProps) {
   const popup = useRef<HTMLDivElement>(null);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>

@@ -139,18 +139,16 @@ const Shortcut = ({ keys }: { keys: string }) => (
 /** 组和组之间的线 */
 export const MenuDivider = () => <Menu.Separator className={groupLine} />;
 
-/** 带下级的一项：鼠标停上去或按 → 展开 */
-export function MenuSub({
-  icon: Icon,
-  label,
-  detail,
-  children,
-}: {
+export type MenuSubProps = {
   icon?: IconComponent;
   label: string;
+  /** 右侧的文字，例如当前的选择 */
   detail?: string;
   children: ReactNode;
-}) {
+};
+
+/** 带下级的一项：鼠标停上去或按 → 展开 */
+export function MenuSub({ icon: Icon, label, detail, children }: MenuSubProps) {
   return (
     <Menu.SubmenuRoot>
       <Menu.SubmenuTrigger
@@ -185,19 +183,21 @@ export function MenuAccount({ name, email, src }: { name: string; email: string;
   );
 }
 
+export type MenuChoicesProps<Value extends string> = {
+  title?: string;
+  options: readonly { value: Value; label: string; icon?: IconComponent }[];
+  /** 哪一项都没选中时是 undefined */
+  value: Value | undefined;
+  onValueChange: (value: Value) => void;
+};
+
 /** 几项里选一项，选中的打勾，例如行高、外观 */
 export function MenuChoices<Value extends string>({
   title,
   options,
   value,
   onValueChange,
-}: {
-  title?: string;
-  options: readonly { value: Value; label: string; icon?: IconComponent }[];
-  /** 哪一项都没选中时是 undefined */
-  value: Value | undefined;
-  onValueChange: (value: Value) => void;
-}) {
+}: MenuChoicesProps<Value>) {
   return (
     <Menu.RadioGroup
       value={value ?? null}
@@ -226,18 +226,15 @@ export function MenuChoices<Value extends string>({
   );
 }
 
-/** 能打开和关掉的一项，点了菜单不收起，例如显示哪些列 */
-export function MenuCheck({
-  checked,
-  onCheckedChange,
-  disabled,
-  children,
-}: {
+export type MenuCheckProps = {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   disabled?: boolean;
   children: ReactNode;
-}) {
+};
+
+/** 能打开和关掉的一项，点了菜单不收起，例如显示哪些列 */
+export function MenuCheck({ checked, onCheckedChange, disabled, children }: MenuCheckProps) {
   return (
     <Menu.CheckboxItem
       checked={checked}

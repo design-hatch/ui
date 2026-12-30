@@ -64,18 +64,16 @@ const isEmpty = (value: ReactNode) => value === null || value === undefined || v
 /** 复制好以后，图标换成勾停这么久 */
 const DONE = 2000;
 
-/** 后面带一个复制。描述列表以外也能用，例如页头里的编号 */
-export function Copyable({
-  label,
-  text,
-  children,
-}: {
+export type CopyableProps = {
   /** 复制的是什么，例如“编号” */
   label: string;
   /** 要复制的文字 */
   text: string;
   children: ReactNode;
-}) {
+};
+
+/** 后面带一个复制。描述列表以外也能用，例如页头里的编号 */
+export function Copyable({ label, text, children }: CopyableProps) {
   const value = useRef<HTMLSpanElement>(null);
   const [copied, setCopied] = useState(false);
   useEffect(() => {

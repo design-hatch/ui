@@ -1,19 +1,18 @@
 import type { ReactNode } from "react";
 import { cx } from "@/components/ui/lib";
 
+export type SkeletonGroupProps = {
+  /** 只给读屏念，画面上看不到。传 false 不念 */
+  label?: string | false;
+  className?: string;
+  children: ReactNode;
+};
+
 /**
  * 骨架屏的外框，自己拼形状时用它包住几个 SkeletonBlock。读屏只念一次 label，里面的色块都跳过。
  * 一页有几块骨架时，只留一块念，其余传 false
  */
-export function SkeletonGroup({
-  label = "正在加载",
-  className,
-  children,
-}: {
-  label?: string | false;
-  className?: string;
-  children: ReactNode;
-}) {
+export function SkeletonGroup({ label = "正在加载", className, children }: SkeletonGroupProps) {
   return (
     <div role={label ? "status" : undefined} className={className}>
       {label && <span className="sr-only">{label}</span>}

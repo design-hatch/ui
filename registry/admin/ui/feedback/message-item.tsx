@@ -6,16 +6,15 @@ import { Avatar } from "@/components/ui/avatar";
 import { useFocusKeep } from "@/components/ui/focus-return";
 import { cx, type IconComponent } from "@/components/ui/lib";
 
-/** 消息项的外框，里面放 MessageItem，从新到旧 */
-export function MessageList({
-  label = "消息",
-  className,
-  children,
-}: {
+export type MessageListProps = {
+  /** 读屏念的名称 */
   label?: string;
   className?: string;
   children: ReactNode;
-}) {
+};
+
+/** 消息项的外框，里面放 MessageItem，从新到旧 */
+export function MessageList({ label = "消息", className, children }: MessageListProps) {
   return (
     <ul aria-label={label} className={cx("flex flex-col gap-0.5", className)}>
       {children}
