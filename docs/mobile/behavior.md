@@ -20,11 +20,11 @@
 | `spoken`        | `spokenState`、`setSpokenText`                                          | 已实现                               |
 | `keyboard`      | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`、`KeyboardReady` | 已实现                               |
 | `overlay-queue` | `whenClear`、`startLeaving`、`cancelLeaving`、`finishLeaving`           | 已实现；`Overlay` 搬进来以后不再对外 |
-| `crossfade`     | `Crossfade`                                                             | 已实现，组件库还没用上               |
+| `crossfade`     | `Crossfade`                                                             | 已实现                               |
 | `overlay`       | `Overlay`                                                               | 只有类型，阶段 3 实现                |
 | `sheet-drag`    | `useSheetDrag`                                                          | 只有类型，阶段 3 实现                |
-| `pressable`     | `usePressable`                                                          | 只有类型，阶段 3 实现                |
-| `text-input`    | `useTextInput`、`isLabelCollapsed`                                      | 只有类型，阶段 3 实现                |
+| `pressable`     | `usePressable`                                                          | 已实现                               |
+| `text-input`    | `useTextInput`、`isLabelCollapsed`                                      | 已实现                               |
 | `row-actions`   | `RowActions`、`useRowActions`                                           | 只有类型，阶段 3 搬来                |
 | `haptics`       | `haptic`、`setHaptics`                                                  | 只有类型，还在组件库里               |
 | `leave-guard`   | `useLeaveGuard`                                                         | 只有类型，还在组件库里               |
