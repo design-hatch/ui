@@ -1,12 +1,8 @@
 import type { AccessibilityRole, PressableProps } from "react-native";
+import { isInactive, type PressStatus, touchSlop } from "./press-state";
+import { spokenState } from "./spoken";
 
-// 这里现在只有类型。阶段 3 的 3B 在本文件里实现 usePressable，规格见 docs/mobile/behavior.md。
-
-/**
- * 点了以后事情做到哪一步：idle 是平时，loading 是正在做，done 是做完了，failed 是没做成。
- * 只有会把结果写在自己身上的控件用得到，例如主要按钮；别的一直是 idle
- */
-export type PressStatus = "idle" | "loading" | "done" | "failed";
+export type { PressStatus } from "./press-state";
 
 export type PressableOptions = {
   onPress?: () => void;
@@ -43,5 +39,31 @@ export type PressableState = {
   >;
 };
 
-/** 3B 实现的 usePressable 是这个类型；实现以后删掉这一行 */
-export type UsePressable = (options: PressableOptions) => PressableState;
+/**
+ * 一个能点的控件现在能不能点、读屏怎么念。规格见 docs/mobile/behavior.md。
+ * 按下时画成什么样由组件库用 Pressable 自己的按下状态做
+ */
+export function usePressable({
+  onPress,
+  disabled,
+  status = "idle",
+  label,
+  role = "button",
+  selected,
+  expanded,
+  value,
+  height,
+}: PressableOptions): PressableState {
+  const inactive = isInactive({ disabled, status, pressable: onPress !== undefined });
+  return {
+    inactive,
+    props: {
+      accessibilityRole: role,
+      accessibilityLabel: label,
+      ...spokenState({ disabled: inactive, busy: status === "loading", selected, expanded }, value),
+      disabled: inactive,
+      hitSlop: touchSlop(height),
+      onPress,
+    },
+  };
+}

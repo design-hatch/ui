@@ -1,8 +1,7 @@
 import { Pressable, Text, View } from "react-native";
-import type { PressStatus, UsePressable } from "../src/pressable";
+import { type PressStatus, usePressable } from "../src/pressable";
 
-// 用法示例，只做类型检查，不打进包。3B 实现以后把下面这一行换成真的引用。
-declare const usePressable: UsePressable;
+// 用法示例，只做类型检查，不打进包。
 
 type ButtonProps = {
   label: string;

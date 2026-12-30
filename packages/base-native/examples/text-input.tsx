@@ -1,9 +1,8 @@
 import type { Ref } from "react";
 import { Pressable, Text, TextInput, type TextInputProps, View } from "react-native";
-import type { TextInputHandle, UseTextInput } from "../src/text-input";
+import { type TextInputHandle, useTextInput } from "../src/text-input";
 
-// 用法示例，只做类型检查，不打进包。3B 实现以后把下面这一行换成真的引用。
-declare const useTextInput: UseTextInput;
+// 用法示例，只做类型检查，不打进包。
 
 type FieldProps = Omit<
   TextInputProps,

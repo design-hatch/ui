@@ -1,11 +1,9 @@
-import { type ReactNode, useEffect, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import { scheduleOnRN } from "react-native-worklets";
+import { Crossfade } from "@ui/base-native/crossfade";
+import { type PressStatus, usePressable } from "@ui/base-native/pressable";
+import { Pressable, View } from "react-native";
 import { CheckIcon, RefreshIcon } from "../common/icons";
-import { spokenState } from "@ui/base-native/spoken";
 import { cx, type IconComponent, useColor } from "../common/lib";
-import { DURATION, EASING } from "../common/motion";
+import { motion } from "../common/motion";
 import { PressLayer } from "../common/press-layer";
 import { Spinner } from "../feedback/spinner";
 import { Text } from "../common/text";
@@ -17,7 +15,7 @@ export type ButtonSize = "lg" | "xl" | "sm";
  * done、failed 只用于主要按钮：结果直接写在按钮上，failed 时再点就是重试。
  * done 留在页面上时，onPress 换成查看或取消，例如点“已报名”看凭证；没有可做的就不传 onPress，点了没有反应
  */
-export type ButtonStatus = "idle" | "loading" | "done" | "failed";
+export type ButtonStatus = PressStatus;
 
 type Look = {
   box: string;
@@ -92,10 +90,11 @@ const LOOKS: Record<ButtonVariant | "disabled" | "disabled-ghost" | "done" | "fa
   },
 };
 
+/** height 和 box 里写的最小高度一致，用来算点按区域 */
 const SIZES = {
-  lg: { box: "min-h-12", content: "px-5", text: "text-soft-lg", icon: 20 },
-  xl: { box: "min-h-14", content: "px-6", text: "text-soft-lg", icon: 20 },
-  sm: { box: "min-h-8", content: "px-3", text: "text-soft-sm", icon: 16 },
+  lg: { height: 48, box: "min-h-12", content: "px-5", text: "text-soft-lg", icon: 20 },
+  xl: { height: 56, box: "min-h-14", content: "px-6", text: "text-soft-lg", icon: 20 },
+  sm: { height: 32, box: "min-h-8", content: "px-3", text: "text-soft-sm", icon: 16 },
 } as const;
 
 export type ButtonProps = {
@@ -141,7 +140,7 @@ export function Button({
   const iconColor = useColor(look.icon);
   const spinnerColor = useColor(look.spinner);
   const LeadingIcon = status === "done" ? CheckIcon : status === "failed" ? RefreshIcon : icon;
-  const inactive = disabled || status === "loading" || (status === "done" && !onPress);
+  const button = usePressable({ label, onPress, status, disabled, height: dimension.height });
 
   // 写在 Pressable 外面：按下时内容不变，不用跟着重新渲染
   const content = (
@@ -166,18 +165,7 @@ export function Button({
   );
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      // 换内容时新旧两份文字会同时在，读屏只念新的
-      accessibilityLabel={label}
-      {...spokenState({ disabled: inactive, busy: status === "loading" })}
-      disabled={inactive}
-      // 32 高的按钮，点按区域扩大到 48
-      hitSlop={size === "sm" ? 8 : undefined}
-      onPress={onPress}
-      testID={testID}
-      className={className}
-    >
+    <Pressable {...button.props} testID={testID} className={className}>
       {({ pressed }) => (
         <View className={cx("justify-center", dimension.box)}>
           {/* 底色单独一层，颜色和不透明度一起过渡，原因见 fade-layer.tsx */}
@@ -194,74 +182,13 @@ export function Button({
             )}
           />
           {!look.pressed && <PressLayer pressed={pressed} className="rounded-soft-full" />}
-          <Swap status={status}>{content}</Swap>
+          <View>
+            <Crossfade id={status} motion={motion}>
+              {content}
+            </Crossfade>
+          </View>
         </View>
       )}
     </Pressable>
   );
 }
-
-/** status 变了就原位换内容：旧的淡出，新的同时淡入，大小由新的决定 */
-function Swap({ status, children }: { status: ButtonStatus; children: ReactNode }) {
-  const [shown, setShown] = useState<{
-    id: number;
-    status: ButtonStatus;
-    children: ReactNode;
-    old?: { id: number; children: ReactNode };
-  }>({ id: 0, status, children });
-  if (children !== shown.children) {
-    const { id, old } = shown;
-    setShown(
-      status === shown.status
-        ? { id, status, children, old }
-        : { id: id + 1, status, children, old: { id, children: shown.children } },
-    );
-  }
-  const clear = () => setShown(({ old: _, ...rest }) => rest);
-
-  return (
-    <>
-      {shown.old && (
-        <Layer key={shown.old.id} leaving onGone={clear}>
-          {shown.old.children}
-        </Layer>
-      )}
-      <Layer key={shown.id} fadeIn={shown.id > 0}>
-        {shown.children}
-      </Layer>
-    </>
-  );
-}
-
-function Layer({
-  fadeIn = false,
-  leaving = false,
-  onGone,
-  children,
-}: {
-  fadeIn?: boolean;
-  leaving?: boolean;
-  onGone?: () => void;
-  children: ReactNode;
-}) {
-  const progress = useSharedValue(fadeIn ? 0 : 1);
-  const fade = useAnimatedStyle(() => ({ opacity: progress.get() }));
-  useEffect(() => {
-    if (leaving) {
-      progress.set(
-        withTiming(0, { duration: DURATION.fast, easing: EASING.exit }, (finished) => {
-          if (finished && onGone) scheduleOnRN(onGone);
-        }),
-      );
-    } else if (fadeIn) {
-      progress.set(withTiming(1, { duration: DURATION.normal, easing: EASING.enter }));
-    }
-    // onGone 每次渲染都是新的，不能让它把淡出从头再放一遍
-  }, [leaving, fadeIn, progress]);
-  return <Animated.View style={[leaving && styles.leaving, fade]}>{children}</Animated.View>;
-}
-
-const styles = StyleSheet.create({
-  // 不占位置，在按钮正中间淡出
-  leaving: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, justifyContent: "center" },
-});

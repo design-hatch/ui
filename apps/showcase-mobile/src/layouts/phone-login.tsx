@@ -1,13 +1,17 @@
 import { useRef, useState } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
+import { usePressable } from "@ui/base-native/pressable";
 import { Button } from "@ui/mobile-soft/button";
 import { Divider } from "@ui/mobile-soft/divider";
 import type { FieldRef } from "@ui/mobile-soft/field";
+import { ExpandIcon } from "@ui/mobile-soft/icons";
 import { IconButton } from "@ui/mobile-soft/icon-button";
+import { cx, useColor } from "@ui/mobile-soft/lib";
 import { Link } from "@ui/mobile-soft/link";
 import { Picker, type PickerOption } from "@ui/mobile-soft/picker";
 import { SocialLoginButton } from "@ui/mobile-soft/social-login-button";
 import { WechatLogo } from "@ui/mobile-soft/social-logo";
+import { Text } from "@ui/mobile-soft/text";
 import { TextField } from "@ui/mobile-soft/text-field";
 import { MailIcon } from "../sample-icons";
 import { AccountFrame, AgreementRow, FailureBanner, LinkPair } from "./account-frame";
@@ -121,7 +125,7 @@ export function PhoneLoginPage({
           <TextField
             label="手机号"
             helper="没注册过的手机号会自动创建账号"
-            areaCode={{ value: form.area, onPress: () => setPicking(true) }}
+            leading={<DialCode value={form.area} onPress={() => setPicking(true)} />}
             value={form.phone}
             onChangeText={(phone) => change({ phone })}
             onBlur={() => setLeft(true)}
@@ -179,5 +183,30 @@ export function PhoneLoginPage({
         onConfirm={(area) => change({ area })}
       />
     </AccountFrame>
+  );
+}
+
+/** 手机号左边的区号，点按时打开选择器 */
+function DialCode({ value, onPress }: { value: string; onPress: () => void }) {
+  const button = usePressable({ label: `区号 ${value}`, onPress });
+  const iconColor = useColor("text-secondary");
+  return (
+    // 往框的边上补满，右边少补一些，不挡住输入框
+    <Pressable {...button.props} hitSlop={{ top: 18, bottom: 18, left: 16, right: 6 }}>
+      {({ pressed }) => (
+        <View className="flex-row items-center gap-1.5">
+          <View
+            className={cx(
+              "flex-row items-center gap-1.5 transition-opacity duration-100",
+              pressed ? "opacity-60" : "opacity-100",
+            )}
+          >
+            <Text className="text-soft-lg text-soft-text-primary">{value}</Text>
+            <ExpandIcon size={16} color={iconColor} />
+          </View>
+          <View className="h-5 w-px bg-soft-border-default" />
+        </View>
+      )}
+    </Pressable>
   );
 }
