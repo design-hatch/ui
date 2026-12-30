@@ -9,7 +9,7 @@ import Animated, {
   withSequence,
 } from "react-native-reanimated";
 import { FieldNote, FieldOutline, type InputProps } from "../common/field";
-import { useAutoFocus } from "../common/keyboard";
+import { useAutoFocus } from "@ui/base-native/keyboard";
 import { cx } from "../common/lib";
 import { move } from "../common/motion";
 import { Text, TextInput } from "../common/text";

@@ -49,7 +49,6 @@
     "./image-fill": "./src/common/image-fill.tsx",
     "./image-upload": "./src/form/image-upload.tsx",
     "./index-bar": "./src/list/index-bar.tsx",
-    "./keyboard": "./src/common/keyboard.ts",
     "./lib": "./src/common/lib.ts",
     "./link": "./src/basic/link.tsx",
     "./list": "./src/list/list.tsx",
@@ -276,10 +275,6 @@
       "./index-bar": {
         "types": "./dist/list/index-bar.d.ts",
         "default": "./dist/list/index-bar.js"
-      },
-      "./keyboard": {
-        "types": "./dist/common/keyboard.d.ts",
-        "default": "./dist/common/keyboard.js"
       },
       "./lib": {
         "types": "./dist/common/lib.d.ts",
@@ -554,6 +549,7 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
+    "@ui/base-native": "workspace:^",
     "expo-haptics": "^58.0.8",
     "expo-router": "^58.0.30",
     "nativewind": "^5.0.0-rc.1",
@@ -572,6 +568,7 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "@ui/base-native": "workspace:*",
     "@ui/registry-builder": "workspace:*",
     "@ui/tokens": "workspace:*",
     "expo-haptics": "~58.0.8",

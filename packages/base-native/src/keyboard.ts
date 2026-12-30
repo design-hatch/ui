@@ -73,7 +73,7 @@ export function useKeyboardOverlap(
   return overlap;
 }
 
-/** 所在的窗口能不能弹键盘了。只有浮层是单独的窗口，由 overlay.tsx 传；写在页面里的一直能 */
+/** 所在的窗口能不能弹键盘了。只有浮层是单独的窗口，由 Overlay 传；写在页面里的一直能 */
 export const KeyboardReady = createContext(true);
 
 /**

@@ -1,6 +1,7 @@
 import { Field, type FieldProps, isCollapsed } from "../common/field";
 import { CollapseIcon, ExpandIcon } from "../common/icons";
-import { cx, type IconComponent, spokenState, useColor } from "../common/lib";
+import { spokenState } from "@ui/base-native/spoken";
+import { cx, type IconComponent, useColor } from "../common/lib";
 import { Text } from "../common/text";
 
 export type SelectFieldProps = FieldProps & {

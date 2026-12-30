@@ -3,7 +3,7 @@ import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Banner } from "@ui/mobile-soft/banner";
 import { Checkbox } from "@ui/mobile-soft/checkbox";
-import { useKeyboardOverlap } from "@ui/mobile-soft/keyboard";
+import { useKeyboardOverlap } from "@ui/base-native/keyboard";
 import { cx } from "@ui/mobile-soft/lib";
 import { Link } from "@ui/mobile-soft/link";
 import { StatusIcon } from "@ui/mobile-soft/status-icon";

@@ -10,7 +10,7 @@ import {
   type InputProps,
   isCollapsed,
 } from "../common/field";
-import { useAutoFocus } from "../common/keyboard";
+import { useAutoFocus } from "@ui/base-native/keyboard";
 import { cx, useColor } from "../common/lib";
 import { Text, TextInput } from "../common/text";
 

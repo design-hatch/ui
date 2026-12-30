@@ -3,7 +3,7 @@ import { AccessibilityInfo, Keyboard, Platform } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FloatingPanel } from "../parts/floating-panel";
-import { isKeyboardOpen } from "../common/keyboard";
+import { isKeyboardOpen } from "@ui/base-native/keyboard";
 import { cx, useColor } from "../common/lib";
 import { move, usePresence } from "../common/motion";
 import { Spinner } from "./spinner";

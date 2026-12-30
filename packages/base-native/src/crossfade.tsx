@@ -1,29 +1,27 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { StyleSheet } from "react-native";
-import Animated, {
-  type EasingFunction,
-  type EasingFunctionFactory,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
+import type { Motion } from "./motion";
+import { presenceTiming } from "./presence-timing";
 
-export type SwapTiming = { duration: number; easing: EasingFunction | EasingFunctionFactory };
-
-export type SwapProps = {
-  /** 变了就换内容；没变时只更新内容，不放动画 */
-  id: string;
-  enter: SwapTiming;
-  exit: SwapTiming;
+export type CrossfadeProps = {
+  /** 这次显示的是哪一份内容。变了就放动画换掉；没变时只更新内容，不放动画 */
+  id: string | number;
+  /** 所在组件库的那一份动效：新的用 normal 淡入，旧的用 fast 淡出 */
+  motion: Motion;
+  /** 当前的内容。旧的内容由它自己留着，淡出完才卸载 */
   children: ReactNode;
 };
 
-/** 原位换内容：旧的淡出，新的同时淡入，大小由新的决定。由 registry/mobile 的 Button 里的同名部分搬来 */
-export function Swap({ id, enter, exit, children }: SwapProps) {
+/**
+ * 原位换内容：旧的淡出，新的同时淡入。占多大由新的决定，旧的不占位置，在同一块里上下居中淡出。
+ * 例如按钮从“报名”换成转圈加“正在报名”。第一次出现不放动画
+ */
+export function Crossfade({ id, motion, children }: CrossfadeProps) {
   const [shown, setShown] = useState<{
     key: number;
-    id: string;
+    id: string | number;
     children: ReactNode;
     old?: { key: number; children: ReactNode };
   }>({ key: 0, id, children });
@@ -40,11 +38,11 @@ export function Swap({ id, enter, exit, children }: SwapProps) {
   return (
     <>
       {shown.old && (
-        <Layer key={shown.old.key} leaving onGone={clear} enter={enter} exit={exit}>
+        <Layer key={shown.old.key} motion={motion} leaving onGone={clear}>
           {shown.old.children}
         </Layer>
       )}
-      <Layer key={shown.key} fadeIn={shown.key > 0} enter={enter} exit={exit}>
+      <Layer key={shown.key} motion={motion} fadeIn={shown.key > 0}>
         {shown.children}
       </Layer>
     </>
@@ -52,18 +50,16 @@ export function Swap({ id, enter, exit, children }: SwapProps) {
 }
 
 function Layer({
+  motion,
   fadeIn = false,
   leaving = false,
   onGone,
-  enter,
-  exit,
   children,
 }: {
+  motion: Motion;
   fadeIn?: boolean;
   leaving?: boolean;
   onGone?: () => void;
-  enter: SwapTiming;
-  exit: SwapTiming;
   children: ReactNode;
 }) {
   const progress = useSharedValue(fadeIn ? 0 : 1);
@@ -71,14 +67,14 @@ function Layer({
   useEffect(() => {
     if (leaving) {
       progress.set(
-        withTiming(0, exit, (finished) => {
+        withTiming(0, presenceTiming(motion, "normal", false), (finished) => {
           if (finished && onGone) scheduleOnRN(onGone);
         }),
       );
     } else if (fadeIn) {
-      progress.set(withTiming(1, enter));
+      progress.set(withTiming(1, presenceTiming(motion, "normal", true)));
     }
-    // onGone 和时长每次渲染都可能是新的，不能让它们把动画从头再放一遍
+    // onGone 和 motion 每次渲染都可能是新的，不能让它们把动画从头再放一遍
   }, [leaving, fadeIn, progress]);
   return <Animated.View style={[leaving && styles.leaving, fade]}>{children}</Animated.View>;
 }

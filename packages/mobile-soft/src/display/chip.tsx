@@ -1,6 +1,7 @@
 import { Pressable, View } from "react-native";
 import { CheckIcon, CloseIcon, CollapseIcon, ExpandIcon } from "../common/icons";
-import { cx, type IconComponent, spokenState, useColor } from "../common/lib";
+import { spokenState } from "@ui/base-native/spoken";
+import { cx, type IconComponent, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
 import { Text } from "../common/text";
 

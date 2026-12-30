@@ -10,7 +10,7 @@ import {
 } from "react";
 import { Pressable, type PressableProps, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { useAutoFocus } from "./keyboard";
+import { useAutoFocus } from "@ui/base-native/keyboard";
 import { cx, useColor } from "./lib";
 import { move } from "./motion";
 import { StatusIcon } from "../feedback/status-icon";
