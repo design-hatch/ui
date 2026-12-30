@@ -10,11 +10,81 @@
     "dist"
   ],
   "exports": {
+    "./bottom-sheet": "./src/feedback/bottom-sheet.tsx",
+    "./button": "./src/basic/button.tsx",
+    "./dialog": "./src/feedback/dialog.tsx",
+    "./divider": "./src/basic/divider.tsx",
+    "./fade-layer": "./src/common/fade-layer.tsx",
+    "./icons": "./src/common/icons.tsx",
+    "./lib": "./src/common/lib.ts",
+    "./list": "./src/list/list.tsx",
+    "./motion": "./src/common/motion.ts",
+    "./overlay": "./src/common/overlay.tsx",
+    "./press-layer": "./src/common/press-layer.tsx",
+    "./spinner": "./src/feedback/spinner.tsx",
+    "./text": "./src/common/text.tsx",
+    "./text-field": "./src/form/text-field.tsx",
     "./theme.css": "./src/theme.css",
     "./package.json": "./package.json"
   },
   "publishConfig": {
     "exports": {
+      "./bottom-sheet": {
+        "types": "./dist/feedback/bottom-sheet.d.ts",
+        "default": "./dist/feedback/bottom-sheet.js"
+      },
+      "./button": {
+        "types": "./dist/basic/button.d.ts",
+        "default": "./dist/basic/button.js"
+      },
+      "./dialog": {
+        "types": "./dist/feedback/dialog.d.ts",
+        "default": "./dist/feedback/dialog.js"
+      },
+      "./divider": {
+        "types": "./dist/basic/divider.d.ts",
+        "default": "./dist/basic/divider.js"
+      },
+      "./fade-layer": {
+        "types": "./dist/common/fade-layer.d.ts",
+        "default": "./dist/common/fade-layer.js"
+      },
+      "./icons": {
+        "types": "./dist/common/icons.d.ts",
+        "default": "./dist/common/icons.js"
+      },
+      "./lib": {
+        "types": "./dist/common/lib.d.ts",
+        "default": "./dist/common/lib.js"
+      },
+      "./list": {
+        "types": "./dist/list/list.d.ts",
+        "default": "./dist/list/list.js"
+      },
+      "./motion": {
+        "types": "./dist/common/motion.d.ts",
+        "default": "./dist/common/motion.js"
+      },
+      "./overlay": {
+        "types": "./dist/common/overlay.d.ts",
+        "default": "./dist/common/overlay.js"
+      },
+      "./press-layer": {
+        "types": "./dist/common/press-layer.d.ts",
+        "default": "./dist/common/press-layer.js"
+      },
+      "./spinner": {
+        "types": "./dist/feedback/spinner.d.ts",
+        "default": "./dist/feedback/spinner.js"
+      },
+      "./text": {
+        "types": "./dist/common/text.d.ts",
+        "default": "./dist/common/text.js"
+      },
+      "./text-field": {
+        "types": "./dist/form/text-field.d.ts",
+        "default": "./dist/form/text-field.js"
+      },
       "./theme.css": "./dist/theme.css",
       "./package.json": "./package.json"
     }

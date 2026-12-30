@@ -1,10 +1,17 @@
 import { useLocalSearchParams } from "expo-router";
 import { DemoPage } from "../../demo-page";
-import { findComponent } from "../../gallery";
+import { findComponent, styleFrom } from "../../gallery";
 
-/** 单独看一个组件 */
+/** 单独看一个组件。看第二套时地址后面加 ?style=dense */
 export default function ComponentScreen() {
-  const { name } = useLocalSearchParams<{ name: string }>();
-  const component = findComponent(name);
-  return <DemoPage title={component?.title ?? name} names={component ? [name] : []} />;
+  const params = useLocalSearchParams<{ name: string; style?: string }>();
+  const style = styleFrom(params.style);
+  const component = findComponent(params.name, style);
+  return (
+    <DemoPage
+      title={component?.title ?? params.name}
+      names={component ? [component.name] : []}
+      style={style}
+    />
+  );
 }

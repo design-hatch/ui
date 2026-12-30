@@ -2,11 +2,18 @@
 
 代码在 `apps/showcase-mobile/src/`，有三个入口：
 
-- “组件”逐个看各种样子。示例在 `demos/`，怎么放见[目录](../structure.md#展示应用)。
+- “组件”逐个看各种样子，两套组件库在这里切换，见[两套组件库](#两套组件库)。示例在 `demos/`，怎么放见[目录](../structure.md#展示应用)。
 - “页面”照 `design/mobile/mobile-soft-layouts.pen` 拼成整屏，写在 `layouts/`。
 - “应用”把页面连成一个能走通的示例应用，打开前可以换品牌色，选从哪开始和网络情形，入口在 `sample-app/entry.tsx`。
 
 `src/app/` 是 `expo-router` 的路由，只管换页和传数据。应用图标是 `assets/icon.png` 和 `assets/icon-foreground.png`（Android 用，透明底），照 `design/foundations/logos/brand/` 画，商标或品牌色变了要重做。
+
+## 两套组件库
+
+- “组件”最上面选看哪一套，只列那一套有的。打开应用时是第一套 `soft`；第二套 `dense` 只有几个组件，用来验证两套能共用 `@ui/base-native` 里的行为。
+- 从链接打开时，第二套在后面加 `?style=dense`，例如 `ui-showcase://component/button?style=dense`、`ui-showcase://category/反馈?style=dense`（中文要先编码）。不加就是第一套。
+- “页面”和“应用”只有第一套。展示应用自己的顶部栏、目录和示例标题也一直用第一套，看第二套时只换页面底色和组件。
+- 新增一套：在 `gallery.tsx` 的 `STYLES`、`styleFrom` 和 `components` 里加上，示例放进 `demos/<风格名>/`，`global.css` 引入它的主题。
 
 ## 谁能引用谁
 

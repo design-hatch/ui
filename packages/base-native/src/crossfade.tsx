@@ -15,9 +15,10 @@ export type CrossfadeProps = {
 };
 
 /**
- * 原位换内容：旧的淡出，新的同时淡入。占多大由新的决定，旧的不占位置，在同一块里上下居中淡出。
+ * 原位换内容：旧的淡出，新的同时淡入。占多大由新的决定，旧的不占位置，保持原来的宽度，在正中间淡出：
+ * 容器按内容定宽时，长字换成短字，旧的那份不会被挤得折行，但会比容器宽，不想露出来就在容器上裁切。
  * 例如按钮从“报名”换成转圈加“正在报名”。第一次出现不放动画。
- * 它自己不带容器：旧的那份铺满最近的父级，所以要放在只装它的容器里，例如按钮的内容区
+ * 它自己不带容器：旧的那份按最近的父级居中，所以要放在只装它的容器里，例如按钮的内容区
  */
 export function Crossfade({ id, motion, children }: CrossfadeProps) {
   const [shown, setShown] = useState<{
@@ -64,6 +65,8 @@ function Layer({
   children: ReactNode;
 }) {
   const progress = useSharedValue(fadeIn ? 0 : 1);
+  // 还在显示时量好的宽度，离开时用。离开以后不再量，那时的宽度是下面写死的
+  const [width, setWidth] = useState<number>();
   const fade = useAnimatedStyle(() => ({ opacity: progress.get() }));
   useEffect(() => {
     if (leaving) {
@@ -77,10 +80,22 @@ function Layer({
     }
     // onGone 和 motion 每次渲染都可能是新的，不能让它们把动画从头再放一遍
   }, [leaving, fadeIn, progress]);
-  return <Animated.View style={[leaving && styles.leaving, fade]}>{children}</Animated.View>;
+  return (
+    <Animated.View
+      onLayout={leaving ? undefined : ({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
+      style={[
+        leaving && styles.leaving,
+        leaving &&
+          width !== undefined && { left: "50%", right: "auto", width, marginLeft: -width / 2 },
+        fade,
+      ]}
+    >
+      {children}
+    </Animated.View>
+  );
 }
 
 const styles = StyleSheet.create({
-  // 不占位置，在正中间淡出
+  // 不占位置，在正中间淡出。还没量到宽度时铺满父级
   leaving: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, justifyContent: "center" },
 });
