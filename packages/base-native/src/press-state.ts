@@ -23,7 +23,19 @@ export function isInactive({
   return disabled || status === "loading" || (status === "done" && !pressable);
 }
 
-/** 四边的点按区域各往外补多少，补到 48。够大或者没说多高时不补 */
-export function touchSlop(height?: number): number | undefined {
-  return height !== undefined && height < MIN_TOUCH ? (MIN_TOUCH - height) / 2 : undefined;
+/**
+ * 四边的点按区域各往外补多少，补到 48，够大时不补。height 是量到的高度，还没量到时按最矮的补，只会多不会少。
+ * 系统按像素取整，量出来会差一点点，差不到 0.1 的不算
+ */
+export function touchSlop(height = 0): number | undefined {
+  const lacking = MIN_TOUCH - height;
+  return lacking >= 0.1 ? lacking / 2 : undefined;
+}
+
+/**
+ * 把补多少写成四边，不直接给数字：iOS 上 React Native 按四边比较有没有变，
+ * 从一个数字换成另一个会当作没变，系统还用旧的
+ */
+export function allSides(slop: number | undefined) {
+  return slop === undefined ? slop : { top: slop, bottom: slop, left: slop, right: slop };
 }

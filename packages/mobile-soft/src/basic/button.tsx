@@ -4,7 +4,6 @@ import { Pressable, View } from "react-native";
 import { CheckIcon, RefreshIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { backgroundOf, splitSpacing, withClasses } from "../parts/classes";
-import { useControlHeight } from "../parts/theme-variables";
 import { motion } from "../common/motion";
 import { PressLayer } from "../common/press-layer";
 import { Spinner } from "../feedback/spinner";
@@ -92,11 +91,10 @@ const LOOKS: Record<ButtonVariant | "disabled" | "disabled-ghost" | "done" | "fa
   },
 };
 
-/** height 是变量的默认值，项目没覆盖时用它算点按区域 */
 const SIZES = {
-  lg: { height: 48, box: "min-h-soft-control-lg", content: "px-5", text: "text-soft-lg", icon: 20 },
-  xl: { height: 56, box: "min-h-soft-control-xl", content: "px-6", text: "text-soft-lg", icon: 20 },
-  sm: { height: 32, box: "min-h-soft-control-sm", content: "px-3", text: "text-soft-sm", icon: 16 },
+  lg: { box: "min-h-soft-control-lg", content: "px-5", text: "text-soft-lg", icon: 20 },
+  xl: { box: "min-h-soft-control-xl", content: "px-6", text: "text-soft-lg", icon: 20 },
+  sm: { box: "min-h-soft-control-sm", content: "px-3", text: "text-soft-sm", icon: 16 },
 } as const;
 
 export type ButtonClassNames = {
@@ -155,8 +153,7 @@ export function Button({
   const iconColor = useColor(look.icon);
   const spinnerColor = useColor(look.spinner);
   const LeadingIcon = status === "done" ? CheckIcon : status === "failed" ? RefreshIcon : icon;
-  const height = useControlHeight(size, dimension.height);
-  const button = usePressable({ label, onPress, status, disabled, height });
+  const button = usePressable({ label, onPress, status, disabled });
   // box 里的留白和间隔要写在放内容的那一层，其余写在外面撑高度的那一层
   const [spacing, box] = splitSpacing(classNames?.box);
   const background = classNames?.background;

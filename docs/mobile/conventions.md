@@ -15,7 +15,7 @@
 
 包里的文件应用改不了，组件留的口子是变量、插槽和类名。高度和字重的变量怎么覆盖见[换肤](../theming.md#移动端的高度和字体)。
 
-- 控件高度写 `min-h-soft-control-xs…xl`、`min-h-soft-field`、`min-h-soft-row`、`min-h-soft-row-lg`，不写 `min-h-12`；字重写 `font-soft-regular`、`-medium`、`-semibold`、`-bold`，不写 `font-semibold`。图标大小、文字行高这类不用变量。在 JS 里要知道控件高度时（算点按区域）读变量，读不到用默认值。
+- 控件高度写 `min-h-soft-control-xs…xl`、`min-h-soft-field`、`min-h-soft-row`、`min-h-soft-row-lg`，不写 `min-h-12`；字重写 `font-soft-regular`、`-medium`、`-semibold`、`-bold`，不写 `font-semibold`。图标大小、文字行高这类不用变量。点按区域不用自己算，`usePressable` 按画出来的实际高度补到 48。
 - 文字和输入框从 `text.tsx` 引入：项目覆盖过 `regular` 那两个变量时，没写任何 `font-` 类名的补上 `font-soft-regular`，嵌在另一段文字里的不补，继承外层的；没覆盖时什么都不补。应用有自己的 `Text`、`TextInput` 时，启动时用基础库 `text` 的 `setTextComponents` 登记一次，几套组件库都用它们。
 - `field` 低于 58 不起作用：框里两行内容高 42，加上下各 8 的留白。
 - `className` 是组件最外层，用来排布，例如 `flex-1`。盖住整个屏幕的 `Dialog`、`BottomSheet` 没有。

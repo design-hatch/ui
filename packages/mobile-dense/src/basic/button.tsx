@@ -3,7 +3,7 @@ import { type PressStatus, usePressable } from "@ui/base-native/pressable";
 import { Pressable, View } from "react-native";
 import { FadeLayer } from "../common/fade-layer";
 import { CheckIcon, RefreshIcon } from "../common/icons";
-import { cx, type IconComponent, mergeClasses, useColor, useHeight } from "../common/lib";
+import { cx, type IconComponent, mergeClasses, useColor } from "../common/lib";
 import { motion } from "../common/motion";
 import { Text } from "../common/text";
 import { Spinner } from "../feedback/spinner";
@@ -103,11 +103,10 @@ const DISABLED_LOOKS = {
   "danger-solid": "disabled-solid",
 } as const satisfies Record<ButtonVariant, keyof typeof LOOKS>;
 
-/** height 是高度变量的默认值，用来算点按区域 */
 const SIZES = {
-  md: { height: 40, box: "min-h-dense-control-md px-4", text: "text-dense-md", icon: 16 },
-  lg: { height: 48, box: "min-h-dense-control-lg px-5", text: "text-dense-lg", icon: 20 },
-  sm: { height: 32, box: "min-h-dense-control-sm px-3", text: "text-dense-sm", icon: 16 },
+  md: { box: "min-h-dense-control-md px-4", text: "text-dense-md", icon: 16 },
+  lg: { box: "min-h-dense-control-lg px-5", text: "text-dense-lg", icon: 20 },
+  sm: { box: "min-h-dense-control-sm px-3", text: "text-dense-sm", icon: 16 },
 } as const;
 
 export type ButtonProps = {
@@ -162,9 +161,8 @@ export function Button({
   const dimension = SIZES[size];
   const iconColor = useColor(look.icon);
   const spinnerColor = useColor(look.spinner);
-  const height = useHeight(`control-${size}`, dimension.height);
   const LeadingIcon = status === "done" ? CheckIcon : status === "failed" ? RefreshIcon : icon;
-  const button = usePressable({ label, onPress, status, disabled, height });
+  const button = usePressable({ label, onPress, status, disabled });
 
   // 写在 Pressable 外面：按下时内容不变，不用跟着重新渲染
   const content = (

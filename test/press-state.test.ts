@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isInactive, touchSlop } from "../packages/base-native/src/press-state.ts";
+import { allSides, isInactive, touchSlop } from "../packages/base-native/src/press-state.ts";
 
 test("平时和没做成时能点", () => {
   assert.equal(isInactive({ pressable: true }), false);
@@ -32,5 +32,24 @@ test("点按区域补到 48", () => {
   assert.equal(touchSlop(40), 4);
   assert.equal(touchSlop(48), undefined);
   assert.equal(touchSlop(56), undefined);
-  assert.equal(touchSlop(), undefined);
+});
+
+test("项目把控件改矮，按实际高度补", () => {
+  assert.equal(touchSlop(24), 12);
+  assert.equal(touchSlop(43.5), 2.25);
+});
+
+test("还没量到高度时，补得不比任何高度少", () => {
+  const before = touchSlop() ?? 0;
+  for (const height of [0, 24, 32, 40, 48]) assert.ok(before >= (touchSlop(height) ?? 0));
+});
+
+test("取整差一点点的当作够高", () => {
+  assert.equal(touchSlop(47.95), undefined);
+  assert.equal(touchSlop(48.05), undefined);
+});
+
+test("补多少写成四边，换一个大小时 React Native 才认得出变了", () => {
+  assert.deepEqual(allSides(8), { top: 8, bottom: 8, left: 8, right: 8 });
+  assert.equal(allSides(undefined), undefined);
 });
