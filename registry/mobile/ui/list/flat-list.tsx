@@ -21,11 +21,12 @@ const LINE = 1;
 export type FlatListSection<Item> = {
   /** 组标题，例如“今天”、字母。不传就不显示 */
   title?: string;
+  /** 这一组的条目 */
   data: readonly Item[];
 };
 
-export type FlatListProps<Item> = Omit<
-  SectionListProps<Item, FlatListSection<Item>>,
+/** 组件接管了的 SectionList 属性，不让使用方传；renderItem、onRefresh 在下面另外声明 */
+type TakenOver =
   | "sections"
   | "renderItem"
   | "renderSectionHeader"
@@ -34,33 +35,49 @@ export type FlatListProps<Item> = Omit<
   | "refreshing"
   | "onRefresh"
   | "refreshControl"
-  | "onEndReached"
-> &
-  (
-    | { data: readonly Item[]; sections?: undefined }
-    /** 按时间或字母分组，组和组连着 */
-    | { sections: readonly FlatListSection<Item>[]; data?: undefined }
-  ) & {
-    /** 一般是 ListItem 或 PhotoItem，左滑操作、长按菜单包在它们外面 */
-    renderItem: SectionListRenderItem<Item, FlatListSection<Item>>;
-    /** 条目之间的分割线从哪里开始 */
-    divider?: DividerInset;
-    /** 传了才有下拉刷新，返回值见 PullRefresh */
-    onRefresh?: () => Promise<unknown>;
-    /** 一打开就刷新一次，和 onRefresh 一起用 */
-    defaultRefreshing?: boolean;
-    /** 传了才有上拉加载，显示在最后一条下面 */
-    loadMore?: LoadMoreStatus;
-    /** 离底部还有一屏时调用，loadMore 是 idle 才会；失败后点“重试”也调用它 */
-    onLoadMore?: () => void;
-    /** 组标题滚到最上面时停住，配合索引条用 */
-    stickyTitles?: boolean;
-    /** 每一条的高度都相同时传，例如单行的 ListItem 是 56。跳到很远的一组要靠它，不传跳不过去 */
-    itemHeight?: number;
-    ref?: Ref<SectionList<Item, FlatListSection<Item>>>;
-    /** 只用来排布 */
-    className?: string;
-  };
+  | "onEndReached";
+
+/** data 和 sections 传一个 */
+type Source<Item> =
+  | {
+      /** 不分组时的全部条目 */
+      data: readonly Item[];
+      /** 传了 data 就不能传 */
+      sections?: undefined;
+    }
+  | {
+      /** 按时间或字母分组，组和组连着 */
+      sections: readonly FlatListSection<Item>[];
+      /** 传了 sections 就不能传 */
+      data?: undefined;
+    };
+
+type OwnProps<Item> = {
+  /** 一般是 ListItem 或 PhotoItem，左滑操作、长按菜单包在它们外面 */
+  renderItem: SectionListRenderItem<Item, FlatListSection<Item>>;
+  /** 条目之间的分割线从哪里开始 */
+  divider?: DividerInset;
+  /** 传了才有下拉刷新，返回值见 PullRefresh */
+  onRefresh?: () => Promise<unknown>;
+  /** 一打开就刷新一次，和 onRefresh 一起用 */
+  defaultRefreshing?: boolean;
+  /** 传了才有上拉加载，显示在最后一条下面 */
+  loadMore?: LoadMoreStatus;
+  /** 离底部还有一屏时调用，loadMore 是 idle 才会；失败后点“重试”也调用它 */
+  onLoadMore?: () => void;
+  /** 组标题滚到最上面时停住，配合索引条用 */
+  stickyTitles?: boolean;
+  /** 每一条的高度都相同时传，例如单行的 ListItem 是 56。跳到很远的一组要靠它，不传跳不过去 */
+  itemHeight?: number;
+  /** 拿到里面的 SectionList，用来滚动到某一组、某一条 */
+  ref?: Ref<SectionList<Item, FlatListSection<Item>>>;
+  /** 只用来排布 */
+  className?: string;
+};
+
+export type FlatListProps<Item> = Omit<SectionListProps<Item, FlatListSection<Item>>, TakenOver> &
+  Source<Item> &
+  OwnProps<Item>;
 
 /**
  * 通栏列表 FlatList：左右铺满屏幕，条目很多或者会继续加载时用，整屏底色换成 bg-ui-bg-surface。宽屏上条目最宽 560，居中。
@@ -143,11 +160,12 @@ export function FlatList<Item>({
 /** 使用方自己加的左右边距，例如右边给索引条留的。只认数字 */
 const number = (padding: unknown) => (typeof padding === "number" ? padding : 0);
 
-function renderTitle({
-  section: { title },
-}: {
+type TitleInfo = {
+  /** 要画标题的那一组 */
   section: FlatListSection<unknown>;
-}): ReactElement | null {
+};
+
+function renderTitle({ section: { title } }: TitleInfo): ReactElement | null {
   if (title === undefined) return null;
   return (
     <View style={{ height: TITLE }} className="justify-end bg-ui-bg-surface px-4 pb-1">
