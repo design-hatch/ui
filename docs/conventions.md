@@ -5,7 +5,7 @@
 ## 命名和样式
 
 - 组件、变体和状态的英文名与设计稿一致。
-- 颜色、圆角、字号、影子只用主题里的类名，不写死数值。只有第三方标志和支付方式标志例外，颜色照官方文件写死，在 `registry.ts`（移动端是 `catalog.ts`）里标上 `officialColors`。类名都带 `ui-` 前缀，例如 `color-brand-solid` 对应 `bg-ui-brand-solid`、`radius-xl` 对应 `rounded-ui-xl`，这样装进已有项目时不会和它的主题重名。间距和字重直接用 Tailwind 自带的，数值相同。
+- 颜色、圆角、字号、影子只用主题里的类名，不写死数值。只有第三方标志和支付方式标志例外，颜色照官方文件写死，在 `registry.ts`（移动端是 `catalog.ts`）里标上 `officialColors`。类名都带前缀：管理后台、网站、桌面端是 `ui-`，移动端是组件库的风格名，第一套是 `soft-`。例如 `color-brand-solid` 对应 `bg-ui-brand-solid`（移动端是 `bg-soft-brand-solid`）、`radius-xl` 对应 `rounded-ui-xl`，这样装进已有项目时不会和它的主题重名，移动端的两套组件库也能装进同一个应用。间距和字重直接用 Tailwind 自带的，数值相同。
 - 用品牌色画的细线、小圆点，上面没有文字时用 `border-selected`，例如 `bg-ui-border-selected`，不用 `brand-solid`：它在深色下、换成亮的品牌色以后都太淡。
 - 高度写成最小高度，文字换行时跟着长高。
 - 传进组件的 `className` 只用来排布，例如 `flex-1`。

@@ -35,6 +35,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 移动端组件库：
 
 - 在 `catalog.ts` 里登记。源码之间用相对路径引用；应用按包名引用，例如 `@ui/mobile-soft/button`，`common/` 里的也一样，`parts/` 不对外。
+- 目录名里的风格名（`mobile-soft` 的 `soft`）是这套的类名和变量前缀。新增一套时，把风格名登记到 `packages/tokens/src/theme.ts` 的 `MOBILE_STYLES`，`pnpm build` 生成 `dist/native-<风格名>.css`，由它的 `src/theme.css` 引入。
 - `package.json` 的两份 `exports` 由 `catalog.ts` 和 `common/` 生成：增删、改名对外的文件后运行 `pnpm gen:exports`，过期了 `pnpm check` 会报。
 - 能引用的包写在 `package.json` 的 `peerDependencies` 里，由应用安装。
 - `src/theme.css` 引入主题变量，并写明要扫描的位置，应用只引这一个文件。
