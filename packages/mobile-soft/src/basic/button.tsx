@@ -182,7 +182,8 @@ export function Button({
             )}
           />
           {!look.pressed && <PressLayer pressed={pressed} className="rounded-soft-full" />}
-          <View>
+          {/* 换成短字时，淡出的旧文字比按钮宽，裁掉超出的部分 */}
+          <View className="overflow-hidden">
             <Crossfade id={status} motion={motion}>
               {content}
             </Crossfade>
