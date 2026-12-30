@@ -16,7 +16,8 @@ export type CrossfadeProps = {
 
 /**
  * 原位换内容：旧的淡出，新的同时淡入。占多大由新的决定，旧的不占位置，在同一块里上下居中淡出。
- * 例如按钮从“报名”换成转圈加“正在报名”。第一次出现不放动画
+ * 例如按钮从“报名”换成转圈加“正在报名”。第一次出现不放动画。
+ * 它自己不带容器：旧的那份铺满最近的父级，所以要放在只装它的容器里，例如按钮的内容区
  */
 export function Crossfade({ id, motion, children }: CrossfadeProps) {
   const [shown, setShown] = useState<{
