@@ -1,11 +1,14 @@
 import type { ReactNode } from "react";
 import { Pressable } from "react-native";
-import { InputField, type InputFieldProps } from "../common/field";
+import { type FieldClassNames, InputField, type InputFieldProps } from "../common/field";
 import { CheckIcon, CloseIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { Text } from "../common/text";
 
+export type TextFieldClassNames = FieldClassNames;
+
 export type TextFieldProps = InputFieldProps & {
+  classNames?: TextFieldClassNames;
   /** 已通过校验，右侧显示勾 */
   ok?: boolean;
   icon?: IconComponent;
@@ -63,10 +66,10 @@ export function TextField({
                   className={cx(
                     "text-soft-md transition-opacity duration-100",
                     disabled
-                      ? "font-medium text-soft-text-disabled"
+                      ? "font-soft-medium text-soft-text-disabled"
                       : action.disabled
                         ? "text-soft-text-secondary"
-                        : "font-medium text-soft-brand-text",
+                        : "font-soft-medium text-soft-brand-text",
                     pressed ? "opacity-60" : "opacity-100",
                   )}
                 >

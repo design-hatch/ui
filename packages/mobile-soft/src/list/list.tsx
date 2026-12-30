@@ -7,8 +7,23 @@ import { PressLayer } from "../common/press-layer";
 import { usePressable } from "@ui/base-native/pressable";
 import { useRowActions } from "@ui/base-native/row-actions";
 import { Text } from "../common/text";
+import { withClasses } from "../parts/classes";
+
+export type ListGroupClassNames = {
+  /** 卡片里面放条目的那一块：最小高、留白、间隔 */
+  box?: string;
+  /** 卡片的圆角 */
+  shape?: string;
+  /** 卡片的底色、影子、描边 */
+  background?: string;
+  /** 卡片上方的小标题 */
+  title?: string;
+  /** 卡片下方的补充说明 */
+  footer?: string;
+};
 
 export type ListGroupProps = {
+  classNames?: ListGroupClassNames;
   /** 卡片上方的小标题，读屏会当作标题念 */
   title?: string;
   /** 卡片下方的补充说明 */
@@ -31,27 +46,39 @@ export function ListGroup({
   plain = false,
   sunken = false,
   className,
+  classNames,
   children,
 }: ListGroupProps) {
   const items = Children.toArray(children);
   return (
-    <View className={cx("gap-2", className)}>
+    <View className={withClasses("gap-2", className)}>
       {title && (
         <Text
           accessibilityRole="header"
-          className={cx("text-soft-sm text-soft-text-secondary", plain && "px-4")}
+          className={withClasses(
+            cx("text-soft-sm text-soft-text-secondary", plain && "px-4"),
+            classNames?.title,
+          )}
         >
           {title}
         </Text>
       )}
       {/* 影子和裁切不能放在同一层，否则 iOS 上影子会被裁掉 */}
       <View
-        className={cx(
-          !plain && "rounded-soft-2xl",
-          !plain && (sunken ? "bg-soft-bg-sunken" : "bg-soft-bg-surface shadow-soft-sm"),
+        className={withClasses(
+          cx(
+            !plain && "rounded-soft-2xl",
+            !plain && (sunken ? "bg-soft-bg-sunken" : "bg-soft-bg-surface shadow-soft-sm"),
+          ),
+          cx(classNames?.shape, classNames?.background),
         )}
       >
-        <View className={cx("overflow-hidden", !plain && "rounded-soft-2xl")}>
+        <View
+          className={withClasses(
+            cx("overflow-hidden", !plain && "rounded-soft-2xl"),
+            cx(classNames?.shape, classNames?.box),
+          )}
+        >
           {items.map((item, index) => (
             <Fragment key={isValidElement(item) ? item.key : index}>
               {index > 0 && <Divider inset={divider} />}
@@ -61,7 +88,12 @@ export function ListGroup({
         </View>
       </View>
       {footer && (
-        <Text className={cx("text-soft-xs text-soft-text-secondary", plain && "px-4")}>
+        <Text
+          className={withClasses(
+            cx("text-soft-xs text-soft-text-secondary", plain && "px-4"),
+            classNames?.footer,
+          )}
+        >
           {footer}
         </Text>
       )}
@@ -69,14 +101,22 @@ export function ListGroup({
   );
 }
 
+export type ListRowClassNames = {
+  /** 整行：最小高、留白、间隔 */
+  box?: string;
+  /** 中间那一块：留白、间隔 */
+  content?: string;
+};
+
 export type ListRowProps = {
+  classNames?: ListRowClassNames;
   /** 左边，例如图标、头像、小图。不包一层，占多宽由它自己定 */
   leading?: ReactNode;
   /** 中间，占满剩下的宽度，几样从上往下排 */
   children: ReactNode;
   /** 右边，例如时间、徽标、箭头。不包一层，几样之间和别处一样隔开 */
   trailing?: ReactNode;
-  /** 中间有两行时打开：最小高度从 56 变成 80 */
+  /** 中间有两行时打开：最小高度从 56 变成 80（变量 row、row-lg） */
   tall?: boolean;
   /** 只让读屏念出选中，对勾这类画面由里面的内容画 */
   selected?: boolean;
@@ -101,17 +141,25 @@ export function ListRow({
   disabled = false,
   onPress,
   readAsOne = !trailing,
+  classNames,
   testID,
 }: ListRowProps) {
   const { props } = usePressable({ onPress, disabled, selected });
   const rowActions = useRowActions();
 
   const row = (pressed: boolean) => (
-    <View className={cx("flex-row items-center gap-3 px-4 py-2", tall ? "min-h-20" : "min-h-14")}>
+    <View
+      className={withClasses(
+        cx("flex-row items-center gap-3 px-4 py-2", tall ? "min-h-soft-row-lg" : "min-h-soft-row"),
+        classNames?.box,
+      )}
+    >
       {onPress && <PressLayer pressed={pressed} />}
       {leading}
       {/* 窄屏上右边的文字很长时，中间至少留出四个字 */}
-      <View className="min-w-18 flex-1 gap-0.5">{children}</View>
+      <View className={withClasses("min-w-18 flex-1 gap-0.5", classNames?.content)}>
+        {children}
+      </View>
       {trailing}
     </View>
   );
@@ -140,7 +188,16 @@ type Leading =
   /** 替换图标，例如放头像、小图、支付方式标志。占 40 宽，居中；禁用时不会变淡，由传进来的自己处理 */
   | { leading: ReactNode; icon?: undefined };
 
+export type ListItemClassNames = ListRowClassNames & {
+  title?: string;
+  /** 第二行的说明 */
+  description?: string;
+  /** 右侧的文字 */
+  value?: string;
+};
+
 export type ListItemProps = Leading & {
+  classNames?: ListItemClassNames;
   title: string;
   description?: string;
   /** 右侧的文字，例如当前的选择 */
@@ -158,8 +215,8 @@ export type ListItemProps = Leading & {
 
 const VALUE_TONES = {
   default: "text-soft-text-secondary",
-  strong: "font-semibold text-soft-text-primary",
-  brand: "font-medium text-soft-brand-text",
+  strong: "font-soft-semibold text-soft-text-primary",
+  brand: "font-soft-medium text-soft-brand-text",
 } as const;
 
 /** 列表项 ListItem：自己没有底色，要放进 ListGroup 这类外框里 */
@@ -174,6 +231,7 @@ export function ListItem({
   disabled = false,
   onPress,
   trailing,
+  classNames,
   testID,
 }: ListItemProps) {
   const iconColor = useColor(
@@ -186,9 +244,9 @@ export function ListItem({
   const valueText = value !== undefined && !selected && (
     <Text
       numberOfLines={1}
-      className={cx(
-        "max-w-[50%] shrink text-soft-md",
-        disabled ? secondary : VALUE_TONES[valueTone],
+      className={withClasses(
+        cx("max-w-[50%] shrink text-soft-md", disabled ? secondary : VALUE_TONES[valueTone]),
+        classNames?.value,
       )}
     >
       {value}
@@ -221,19 +279,23 @@ export function ListItem({
       onPress={onPress}
       // 右侧放了开关这类控件时，标题和控件分开念，其余的整行合成一句
       readAsOne={!trailing}
+      classNames={{ box: classNames?.box, content: classNames?.content }}
       testID={testID}
     >
       <Text
         numberOfLines={1}
-        className={cx(
-          "text-soft-lg",
-          disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
+        className={withClasses(
+          cx("text-soft-lg", disabled ? "text-soft-text-disabled" : "text-soft-text-primary"),
+          classNames?.title,
         )}
       >
         {title}
       </Text>
       {description !== undefined && (
-        <Text numberOfLines={1} className={cx("text-soft-sm", secondary)}>
+        <Text
+          numberOfLines={1}
+          className={withClasses(cx("text-soft-sm", secondary), classNames?.description)}
+        >
           {description}
         </Text>
       )}

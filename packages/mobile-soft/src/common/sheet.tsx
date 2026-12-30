@@ -4,12 +4,14 @@ import { useWindowDimensions, View } from "react-native";
 import type { PanGesture } from "react-native-gesture-handler";
 import Animated, { type SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { motion } from "../common/motion";
-import { Overlay } from "../common/overlay";
-import { Text } from "../common/text";
-import { useSheetSides, WIDEST } from "../common/use-sides";
+import { motion } from "./motion";
+import { Overlay } from "./overlay";
+import { Text } from "./text";
+import { useSheetSides, WIDEST } from "./use-sides";
+import { cx } from "./lib";
+import { backgroundOf, withClasses } from "../parts/classes";
 
-type SheetProps = {
+export type SheetProps = {
   visible: boolean;
   /** 点遮罩、下拉和 Android 返回键都会调用 */
   onClose: () => void;
@@ -24,10 +26,12 @@ type SheetProps = {
   draggable?: boolean;
   /** 参数是下拉关闭的手势，用 GestureDetector 接在能拖的那一块上 */
   children: (pan: PanGesture) => ReactNode;
+  /** 面板的类名：底色、圆角、宽度。宽度只能改窄，最宽 560 */
+  className?: string;
   testID?: string;
 };
 
-/** 从屏幕底部滑入的面板，能往下拖着关闭。底部弹层和操作菜单共用，里面放什么由它们决定 */
+/** 从屏幕底部滑入的面板，能往下拖着关闭。底部弹层和操作菜单都用它，应用自己的弹层也可以用 */
 export function Sheet({ visible, onClose, onClosed, avoidKeyboard, ...panel }: SheetProps) {
   return (
     <Overlay
@@ -47,8 +51,9 @@ function Panel({
   draggable,
   progress,
   children,
+  className,
   testID,
-}: Pick<SheetProps, "onClose" | "draggable" | "children" | "testID"> & {
+}: Pick<SheetProps, "onClose" | "draggable" | "children" | "className" | "testID"> & {
   progress: SharedValue<number>;
 }) {
   const insets = useSafeAreaInsets();
@@ -72,8 +77,24 @@ function Panel({
         testID={testID}
       >
         {/* 往下多铺一截：iOS 27 的键盘上面两个角是圆的，不铺的话角上会露出后面的遮罩 */}
-        <View pointerEvents="none" className="absolute inset-x-0 top-full h-10 bg-soft-bg-raised" />
-        <View className="shrink overflow-hidden rounded-t-soft-3xl bg-soft-bg-raised" style={sides}>
+        <View
+          pointerEvents="none"
+          className={withClasses(
+            "absolute inset-x-0 top-full h-10 bg-soft-bg-raised",
+            backgroundOf(className),
+          )}
+        />
+        <View
+          // 项目把面板改窄时要居中
+          className={withClasses(
+            cx(
+              "shrink overflow-hidden rounded-t-soft-3xl bg-soft-bg-raised",
+              className && "w-full self-center",
+            ),
+            className,
+          )}
+          style={sides}
+        >
           {children(drag.gesture)}
           <View style={{ height: insets.bottom }} />
         </View>
@@ -82,26 +103,37 @@ function Panel({
   );
 }
 
-/** 弹层最上面的拖动条和标题行，children 是标题右边的按钮。底部弹层和地图上的弹层共用 */
+export type SheetHeaderProps = {
+  title: string;
+  /** 不能下拉收起时不画拖动条，位置照样留着 */
+  handle?: boolean;
+  /** 标题右边的按钮 */
+  children?: ReactNode;
+  /** 标题那一行的类名 */
+  className?: string;
+  titleClassName?: string;
+};
+
+/** 弹层最上面的拖动条和标题行。底部弹层和地图上的弹层共用 */
 export function SheetHeader({
   title,
   handle = true,
   children,
-}: {
-  title: string;
-  /** 不能下拉收起时不画拖动条，位置照样留着 */
-  handle?: boolean;
-  children?: ReactNode;
-}) {
+  className,
+  titleClassName,
+}: SheetHeaderProps) {
   return (
     <>
       <View className="h-5 items-center justify-center">
         {handle && <View className="h-1 w-9 rounded-soft-full bg-soft-border-default" />}
       </View>
-      <View className="min-h-12 flex-row items-center pl-4 pr-1">
+      <View className={withClasses("min-h-12 flex-row items-center pl-4 pr-1", className)}>
         <Text
           accessibilityRole="header"
-          className="flex-1 text-soft-xl font-semibold text-soft-text-primary"
+          className={withClasses(
+            "flex-1 text-soft-xl font-soft-semibold text-soft-text-primary",
+            titleClassName,
+          )}
         >
           {title}
         </Text>

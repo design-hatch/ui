@@ -6,8 +6,9 @@ import { IconButton } from "../basic/icon-button";
 import { CloseIcon } from "../common/icons";
 import { cx } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
-import { Sheet, SheetHeader } from "../parts/sheet";
+import { Sheet, SheetHeader } from "../common/sheet";
 import { Text } from "../common/text";
+import { withClasses } from "../parts/classes";
 
 type SheetAction = {
   /** 写具体动作，例如“查看 12 个结果” */
@@ -17,7 +18,20 @@ type SheetAction = {
   disabled?: boolean;
 };
 
+export type BottomSheetClassNames = {
+  /** 整块面板：底色、圆角、宽度（只能改窄） */
+  panel?: string;
+  /** 标题那一行 */
+  header?: string;
+  title?: string;
+  /** 放内容的那一块：留白和间隔 */
+  content?: string;
+  /** 放底部按钮的那一行 */
+  actions?: string;
+};
+
 export type BottomSheetProps = {
+  classNames?: BottomSheetClassNames;
   visible: boolean;
   /**
    * 点关闭、点遮罩、下拉和 Android 返回键都会调用。
@@ -48,9 +62,17 @@ export function BottomSheet({
   padded = true,
   scrollable = true,
   children,
+  classNames,
   testID,
 }: BottomSheetProps) {
-  const body = padded ? <View className="gap-4 px-4 pb-4 pt-2">{children}</View> : children;
+  const body =
+    padded || classNames?.content ? (
+      <View className={withClasses(padded ? "gap-4 px-4 pb-4 pt-2" : "", classNames?.content)}>
+        {children}
+      </View>
+    ) : (
+      children
+    );
 
   return (
     <Sheet
@@ -58,13 +80,19 @@ export function BottomSheet({
       onClose={() => onClose?.()}
       draggable={onClose !== undefined}
       avoidKeyboard
+      className={classNames?.panel}
       testID={testID}
     >
       {(pan) => (
         <>
           <GestureDetector gesture={pan}>
             <View collapsable={false}>
-              <SheetHeader title={title} handle={onClose !== undefined}>
+              <SheetHeader
+                title={title}
+                handle={onClose !== undefined}
+                className={classNames?.header}
+                titleClassName={classNames?.title}
+              >
                 {action ? (
                   <TextAction {...action} />
                 ) : (
@@ -85,7 +113,7 @@ export function BottomSheet({
             body
           )}
           {(primary || secondary) && (
-            <View className="flex-row gap-3 px-4 py-3">
+            <View className={withClasses("flex-row gap-3 px-4 py-3", classNames?.actions)}>
               {secondary && (
                 <Button
                   variant="secondary"
@@ -130,11 +158,11 @@ function TextAction({
       onPress={onPress}
     >
       {({ pressed }) => (
-        <View className="min-h-12 items-center justify-center px-3">
+        <View className="min-h-soft-control-lg items-center justify-center px-3">
           <PressLayer pressed={pressed} className="rounded-soft-full" />
           <Text
             className={cx(
-              "text-soft-lg font-medium",
+              "text-soft-lg font-soft-medium",
               disabled ? "text-soft-text-disabled" : "text-soft-brand-text",
             )}
           >

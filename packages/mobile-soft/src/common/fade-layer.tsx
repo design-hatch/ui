@@ -1,5 +1,6 @@
 import { View } from "react-native";
 import { cx } from "./lib";
+import { withClasses } from "../parts/classes";
 
 /**
  * 时有时无的底色，单独一层淡入淡出，影子也写在这里。放在内容前面，圆角和父级一致。
@@ -16,9 +17,11 @@ export function FadeLayer({
   return (
     <View
       pointerEvents="none"
-      className={cx(
-        "absolute inset-0 transition-opacity duration-100",
-        visible ? "opacity-100" : "opacity-0",
+      className={withClasses(
+        cx(
+          "absolute inset-0 transition-opacity duration-100",
+          visible ? "opacity-100" : "opacity-0",
+        ),
         className,
       )}
     />

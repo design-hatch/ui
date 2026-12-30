@@ -6,7 +6,7 @@ import { TextField } from "@ui/mobile-soft/text-field";
 import { wait } from "../../../samples/fake-load";
 import { Section } from "../../../section";
 
-type OpenDialog = "alert" | "confirm" | "danger" | "input" | "stacked" | "failed" | null;
+type OpenDialog = "alert" | "confirm" | "danger" | "input" | "stacked" | "failed" | "custom" | null;
 
 export function DialogDemo() {
   const [open, setOpen] = useState<OpenDialog>(null);
@@ -28,6 +28,7 @@ export function DialogDemo() {
           <Button variant="elevated" label="带输入" onPress={() => setOpen("input")} />
           <Button variant="elevated" label="上下排" onPress={() => setOpen("stacked")} />
           <Button variant="elevated" label="没成功" onPress={() => setOpen("failed")} />
+          <Button variant="elevated" label="用类名定制" onPress={() => setOpen("custom")} />
         </View>
       </Section>
 
@@ -60,6 +61,20 @@ export function DialogDemo() {
       >
         <TextField label="名称" hideLabel sunken value={name} onChangeText={setName} />
       </Dialog>
+      <Dialog
+        visible={open === "custom"}
+        title="宽一些的对话框"
+        message="宽度、圆角、对齐和留白都是传进来的。"
+        primary={{ label: "知道了", onPress: close }}
+        secondary={{ label: "取消", onPress: close }}
+        classNames={{
+          panel: "max-w-96 rounded-soft-lg",
+          title: "text-left",
+          message: "text-left",
+          content: "p-6",
+          actions: "gap-2",
+        }}
+      />
       <Dialog
         visible={open === "stacked"}
         stacked

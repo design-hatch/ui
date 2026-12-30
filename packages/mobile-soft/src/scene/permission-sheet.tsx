@@ -3,7 +3,7 @@ import { Platform, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import { Button } from "../basic/button";
 import { cx, type IconComponent, useColor } from "../common/lib";
-import { Sheet } from "../parts/sheet";
+import { Sheet } from "../common/sheet";
 import { Text } from "../common/text";
 
 export type PermissionSheetProps = {

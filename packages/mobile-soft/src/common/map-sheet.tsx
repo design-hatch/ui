@@ -14,7 +14,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
-import { SheetHeader } from "../parts/sheet";
+import { SheetHeader } from "./sheet";
 import { DURATION, EASING, move } from "./motion";
 import { useSheetSides, WIDEST } from "./use-sides";
 

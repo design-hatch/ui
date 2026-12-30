@@ -27,6 +27,11 @@ export function ButtonDemo() {
       <Button label="已报名" status="done" onPress={() => toast.text("可以看凭证或取消")} />
       <Button label="没成功，点这里重试" status="failed" onPress={() => {}} />
       <Submit />
+      <Button
+        label="用类名定制"
+        onPress={() => {}}
+        classNames={{ box: "min-h-16 px-8", shape: "rounded-soft-md", label: "text-soft-xl" }}
+      />
     </Section>
   );
 }
