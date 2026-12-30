@@ -47,6 +47,23 @@ export function ListDemo() {
         />
         <ListItem title="版本" value="1.0.0" />
       </ListGroup>
+      <ListGroup
+        title="用类名定制"
+        footer="圆角、底色和字都是传进来的。"
+        classNames={{
+          shape: "rounded-soft-md",
+          background: "bg-soft-brand-muted shadow-none",
+          title: "font-soft-bold text-soft-brand-text",
+          footer: "text-center",
+        }}
+      >
+        <ListItem
+          title="加粗的标题"
+          value="品牌色"
+          onPress={() => {}}
+          classNames={{ title: "font-soft-bold", value: "text-soft-brand-text", box: "min-h-18" }}
+        />
+      </ListGroup>
       <ListGroup title="尾部文字强调">
         <ListItem title="活动开始 24 小时前" value="全部退回" />
         <ListItem title="24 小时以内" value="退一半" valueTone="strong" />

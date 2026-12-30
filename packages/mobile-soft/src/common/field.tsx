@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanima
 import { cx, useColor } from "./lib";
 import { move } from "./motion";
 import { StatusIcon } from "../feedback/status-icon";
+import { withClasses } from "../parts/classes";
 import { Text, TextInput } from "./text";
 
 // 几种输入框共用的部分：框、标签、描边、说明。文本框、密码框、选择框用 Field，
@@ -32,6 +33,22 @@ export type FieldProps = {
   /** 放在白色面板或对话框里：改用凹陷底色，不加影子 */
   sunken?: boolean;
   className?: string;
+};
+
+/** 框里和框下面能指定类名的部位 */
+export type FieldClassNames = {
+  /** 框：最小高、留白、间隔 */
+  box?: string;
+  /** 圆角 */
+  shape?: string;
+  /** 底色、影子、固定的描边。写了底色会盖住禁用、只读的底色 */
+  background?: string;
+  /** 标签，缩小前后是同一组类名，所以不要改字号。写了颜色会盖住出错、禁用这些状态的颜色 */
+  label?: string;
+  /** 输入的文字 */
+  input?: string;
+  /** 框下面的说明和错误文字 */
+  note?: string;
 };
 
 type FieldState = {
@@ -102,7 +119,8 @@ export function FieldLabel({
   disabled,
   readOnly,
   sunken,
-}: FieldState & { label: string; collapsed: boolean; offset?: number }) {
+  className,
+}: FieldState & { label: string; collapsed: boolean; offset?: number; className?: string }) {
   const progress = useSharedValue(collapsed ? 0 : 1);
   useEffect(() => {
     progress.set(move(collapsed ? 0 : 1, "fast"));
@@ -131,7 +149,7 @@ export function FieldLabel({
       accessible={false}
       importantForAccessibility="no"
       numberOfLines={numberOfLines}
-      className={cx("transition-colors duration-100", size, color)}
+      className={withClasses(cx("transition-colors duration-100", size, color), className)}
     >
       {label}
     </Text>
@@ -172,7 +190,11 @@ export function FieldNote({
   error,
   disabled = false,
   className = "px-1",
-}: Pick<FieldProps, "helper" | "error" | "disabled" | "className">) {
+  textClassName,
+}: Pick<FieldProps, "helper" | "error" | "disabled" | "className"> & {
+  /** 说明和错误文字的类名 */
+  textClassName?: string;
+}) {
   const note = error ?? helper;
   if (!note) return null;
   return (
@@ -183,13 +205,16 @@ export function FieldNote({
         </View>
       )}
       <Text
-        className={cx(
-          "flex-1 text-soft-sm",
-          disabled
-            ? "text-soft-text-disabled"
-            : error
-              ? "text-soft-error-text"
-              : "text-soft-text-secondary",
+        className={withClasses(
+          cx(
+            "flex-1 text-soft-sm",
+            disabled
+              ? "text-soft-text-disabled"
+              : error
+                ? "text-soft-error-text"
+                : "text-soft-text-secondary",
+          ),
+          textClassName,
         )}
       >
         {note}
@@ -198,7 +223,7 @@ export function FieldNote({
   );
 }
 
-/** 高 60 的框：左边 leading，中间标签和内容，右边填写要求和 trailing。其余属性传给可点的那一块 */
+/** 默认高 60 的框（变量 field；低于 58 不起作用，里面的两行和留白撑着）：左边 leading，中间标签和内容，右边填写要求和 trailing。其余属性传给可点的那一块 */
 export function Field({
   label,
   hideLabel = false,
@@ -214,9 +239,11 @@ export function Field({
   trailing,
   children,
   className,
+  classNames,
   ...pressable
 }: FieldProps &
   FieldState & {
+    classNames?: FieldClassNames;
     collapsed: boolean;
     hideLabel?: boolean;
     leading?: ReactNode;
@@ -224,13 +251,16 @@ export function Field({
     children: ReactNode;
   } & Omit<PressableProps, "children" | "className" | "style" | "disabled">) {
   return (
-    <View className={cx("gap-1.5", className)}>
+    <View className={withClasses("gap-1.5", className)}>
       <Pressable
         {...pressable}
         disabled={disabled || readOnly}
-        className={cx(
-          "min-h-[60px] flex-row items-center gap-3 rounded-soft-xl px-4 py-2",
-          fieldBackground({ disabled, sunken: sunken || readOnly }),
+        className={withClasses(
+          cx(
+            "min-h-soft-field flex-row items-center gap-3 rounded-soft-xl px-4 py-2",
+            fieldBackground({ disabled, sunken: sunken || readOnly }),
+          ),
+          cx(classNames?.box, classNames?.shape, classNames?.background),
         )}
       >
         {leading}
@@ -246,6 +276,7 @@ export function Field({
               disabled={disabled}
               readOnly={readOnly}
               sunken={sunken}
+              className={classNames?.label}
             />
           )}
           {children}
@@ -254,9 +285,18 @@ export function Field({
           <FieldRequirement sunken={sunken}>{requirement}</FieldRequirement>
         )}
         {trailing}
-        <FieldOutline active={active} error={Boolean(error)} />
+        <FieldOutline
+          active={active}
+          error={Boolean(error)}
+          className={withClasses("rounded-soft-xl", classNames?.shape)}
+        />
       </Pressable>
-      <FieldNote helper={helper} error={error} disabled={disabled} />
+      <FieldNote
+        helper={helper}
+        error={error}
+        disabled={disabled}
+        textClassName={classNames?.note}
+      />
     </View>
   );
 }
@@ -288,6 +328,7 @@ export function InputField({
   sunken,
   hideLabel = false,
   className,
+  classNames,
   leading,
   trailing,
   placeholder,
@@ -296,6 +337,7 @@ export function InputField({
   autoFocus,
   ...rest
 }: InputFieldProps & {
+  classNames?: FieldClassNames;
   leading?: ReactNode;
   trailing?: (focused: boolean) => ReactNode;
 }) {
@@ -335,6 +377,7 @@ export function InputField({
       leading={leading}
       trailing={trailing?.(input.focused)}
       className={className}
+      classNames={classNames}
     >
       {/* 标签在中间时，输入框透明地盖在上面，点按、自动填充和读屏都照常 */}
       <TextInput
@@ -343,10 +386,13 @@ export function InputField({
         placeholder={covered ? undefined : placeholder}
         placeholderTextColor={placeholderColor}
         selectionColor={caretColor}
-        className={cx(
-          "p-0 text-soft-lg",
-          covered ? "absolute inset-0" : "min-h-6",
-          disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
+        className={withClasses(
+          cx(
+            "p-0 text-soft-lg",
+            covered ? "absolute inset-0" : "min-h-6",
+            disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
+          ),
+          classNames?.input,
         )}
       />
     </Field>

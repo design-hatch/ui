@@ -1,10 +1,9 @@
 import { type ReactNode, useEffect } from "react";
 import { AccessibilityInfo, ScrollView, View } from "react-native";
 import { Button } from "../basic/button";
-import { cx } from "../common/lib";
-import { Overlay } from "../common/overlay";
-import { PopIn } from "../parts/pop-in";
+import { Popup } from "../common/popup";
 import { Text } from "../common/text";
+import { withClasses } from "../parts/classes";
 
 type DialogAction = {
   /** 写具体动作，例如“删除”，不写“确定” */
@@ -14,7 +13,20 @@ type DialogAction = {
   disabled?: boolean;
 };
 
+export type DialogClassNames = {
+  /** 整块面板：底色、圆角、宽度 */
+  panel?: string;
+  title?: string;
+  /** 标题下面的一段话 */
+  message?: string;
+  /** 面板里放内容的那一块：四周的留白，和按钮那一行之间的间隔 */
+  content?: string;
+  /** 放按钮的那一行 */
+  actions?: string;
+};
+
 export type DialogProps = {
+  classNames?: DialogClassNames;
   visible: boolean;
   title: string;
   message?: string;
@@ -49,6 +61,7 @@ export function Dialog({
   onRequestClose,
   children,
   error,
+  classNames,
   testID,
 }: DialogProps) {
   const busy = primary.loading === true;
@@ -80,55 +93,48 @@ export function Dialog({
   );
 
   return (
-    <Overlay
+    <Popup
       visible={visible}
       onBack={busy ? undefined : (onRequestClose ?? secondary?.onPress)}
       avoidKeyboard
+      className={classNames?.panel}
+      testID={testID}
     >
-      {(progress) => (
-        <View
-          pointerEvents="box-none"
-          className="flex-1 items-center justify-center px-4 py-12"
-          testID={testID}
-        >
-          <PopIn progress={progress} style={{ width: "100%", maxWidth: 311, maxHeight: "100%" }}>
-            <View className="shrink rounded-soft-3xl bg-soft-bg-raised shadow-soft-lg">
-              <ScrollView
-                bounces={false}
-                keyboardShouldPersistTaps="handled"
-                showsVerticalScrollIndicator={false}
-                style={{ flexGrow: 0 }}
-                contentContainerStyle={{
-                  paddingTop: 24,
-                  paddingHorizontal: 20,
-                  paddingBottom: 20,
-                  gap: 20,
-                }}
-              >
-                <View className={children ? "gap-4" : "gap-2"}>
-                  <Text
-                    accessibilityRole="header"
-                    className="text-center text-soft-xl font-semibold text-soft-text-primary"
-                  >
-                    {title}
-                  </Text>
-                  {message && (
-                    <Text className="text-center text-soft-md text-soft-text-secondary">
-                      {message}
-                    </Text>
-                  )}
-                  {children}
-                  {error !== undefined && <DialogError text={error} />}
-                </View>
-                <View className={cx(stacked ? "gap-2" : "flex-row gap-3")}>
-                  {stacked ? [primaryButton, secondaryButton] : [secondaryButton, primaryButton]}
-                </View>
-              </ScrollView>
-            </View>
-          </PopIn>
+      <ScrollView
+        bounces={false}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        style={{ flexGrow: 0 }}
+        contentContainerClassName={withClasses("gap-5 px-5 pb-5 pt-6", classNames?.content)}
+      >
+        <View className={children ? "gap-4" : "gap-2"}>
+          <Text
+            accessibilityRole="header"
+            className={withClasses(
+              "text-center text-soft-xl font-soft-semibold text-soft-text-primary",
+              classNames?.title,
+            )}
+          >
+            {title}
+          </Text>
+          {message && (
+            <Text
+              className={withClasses(
+                "text-center text-soft-md text-soft-text-secondary",
+                classNames?.message,
+              )}
+            >
+              {message}
+            </Text>
+          )}
+          {children}
+          {error !== undefined && <DialogError text={error} />}
         </View>
-      )}
-    </Overlay>
+        <View className={withClasses(stacked ? "gap-2" : "flex-row gap-3", classNames?.actions)}>
+          {stacked ? [primaryButton, secondaryButton] : [secondaryButton, primaryButton]}
+        </View>
+      </ScrollView>
+    </Popup>
   );
 }
 

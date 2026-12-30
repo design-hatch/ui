@@ -75,6 +75,7 @@
     "./photo-item": "./src/list/photo-item.tsx",
     "./picker": "./src/form/picker.tsx",
     "./place-card": "./src/scene/place-card.tsx",
+    "./popup": "./src/common/popup.tsx",
     "./press-layer": "./src/common/press-layer.tsx",
     "./progress-bar": "./src/feedback/progress-bar.tsx",
     "./progress-ring": "./src/feedback/progress-ring.tsx",
@@ -88,6 +89,7 @@
     "./section-header": "./src/list/section-header.tsx",
     "./segmented-control": "./src/form/segmented-control.tsx",
     "./select-field": "./src/form/select-field.tsx",
+    "./sheet": "./src/common/sheet.tsx",
     "./skeleton": "./src/feedback/skeleton.tsx",
     "./slider": "./src/form/slider.tsx",
     "./social-login-button": "./src/basic/social-login-button.tsx",
@@ -380,6 +382,10 @@
         "types": "./dist/scene/place-card.d.ts",
         "default": "./dist/scene/place-card.js"
       },
+      "./popup": {
+        "types": "./dist/common/popup.d.ts",
+        "default": "./dist/common/popup.js"
+      },
       "./press-layer": {
         "types": "./dist/common/press-layer.d.ts",
         "default": "./dist/common/press-layer.js"
@@ -431,6 +437,10 @@
       "./select-field": {
         "types": "./dist/form/select-field.d.ts",
         "default": "./dist/form/select-field.js"
+      },
+      "./sheet": {
+        "types": "./dist/common/sheet.d.ts",
+        "default": "./dist/common/sheet.js"
       },
       "./skeleton": {
         "types": "./dist/feedback/skeleton.d.ts",

@@ -16,7 +16,17 @@ import { SampleMap } from "../../../sample-map";
 import { Section } from "../../../section";
 
 type OpenSheet =
-  "basic" | "action" | "list" | "mixed" | "reset" | "long" | "input" | "choose" | "map" | null;
+  | "basic"
+  | "action"
+  | "list"
+  | "mixed"
+  | "reset"
+  | "long"
+  | "input"
+  | "choose"
+  | "map"
+  | "custom"
+  | null;
 
 const SORTS = ["综合排序", "距离最近", "最新发布"];
 
@@ -92,6 +102,7 @@ export function BottomSheetDemo() {
           <Button variant="elevated" label="带输入" onPress={() => setOpen("input")} />
           <Button variant="elevated" label="必须选一个" onPress={() => setOpen("choose")} />
           <Button variant="elevated" label="地图上" onPress={() => setOpen("map")} />
+          <Button variant="elevated" label="用类名定制" onPress={() => setOpen("custom")} />
         </View>
       </Section>
 
@@ -162,6 +173,23 @@ export function BottomSheetDemo() {
       >
         <Text className="text-soft-md text-soft-text-secondary">
           没有关闭按钮，点遮罩、下拉都不会收起。
+        </Text>
+      </BottomSheet>
+      <BottomSheet
+        visible={open === "custom"}
+        onClose={close}
+        title="定制的弹层"
+        primary={{ label: "知道了", onPress: close }}
+        classNames={{
+          panel: "rounded-t-soft-lg bg-soft-bg-sunken",
+          header: "pl-6",
+          title: "text-soft-brand-text",
+          content: "px-6",
+          actions: "px-6",
+        }}
+      >
+        <Text className="text-soft-md text-soft-text-secondary">
+          圆角、底色、标题颜色和左右留白都是传进来的。
         </Text>
       </BottomSheet>
       <Overlay visible={open === "map"} onDismiss={close}>

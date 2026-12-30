@@ -44,7 +44,16 @@
    ```
 
 5. 换成自己的品牌色，见[换肤](../theming.md)。
-6. 包里的文件改不了。项目自己的 `Text`、`TextInput` 和震动封装目前接不进组件；品牌标志在应用里写自己的组件，不用包里的 `brand-logo`。
+6. 包里的文件改不了，局部样式用 `classNames` 传，见[约定](conventions.md#从外面定制)。项目有自己的 `Text`、`TextInput` 时，在应用入口登记一次，组件里的文字就交给它们（`ref` 要传到里面的系统组件上）：
+
+   ```tsx
+   import { setTextComponents } from "@ui/mobile-soft/text";
+
+   setTextComponents({ Text: AppText, TextInput: AppTextInput });
+   ```
+
+   震动封装目前接不进组件；品牌标志在应用里写自己的组件，不用包里的 `brand-logo`。
+
 7. 用左滑操作 `SwipeAction` 的话，在 `GestureHandlerRootView` 里的最前面放一个 `<PressCanceller />`。没有它，iOS 上刚打开应用时左滑一行，松手会同时打开这一行：
 
    ```tsx

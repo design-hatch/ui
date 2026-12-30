@@ -13,6 +13,7 @@ export function TextFieldDemo() {
   const [phone, setPhone] = useState("138 0000 0000");
   // 选区号的弹层还没做，点一下换一个
   const [area, setArea] = useState("+86");
+  const [code, setCode] = useState("");
   const next = useRef<FieldRef>(null);
   return (
     <Section title="文本框">
@@ -55,6 +56,18 @@ export function TextFieldDemo() {
       />
       <TextField label="邮箱" value="name@example.com" disabled />
       <TextField label="邮箱" value="name@example.com" readOnly />
+      <TextField
+        label="用类名定制"
+        value={code}
+        onChangeText={setCode}
+        helper="圆角、底色和说明都是传进来的"
+        classNames={{
+          box: "min-h-18 px-6",
+          shape: "rounded-soft-full",
+          background: "bg-soft-brand-muted shadow-none",
+          note: "text-center",
+        }}
+      />
     </Section>
   );
 }
