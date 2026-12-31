@@ -216,14 +216,11 @@ export function crossReferences(files: Files, packages: readonly Package[]): str
 
 // 三、组件不直接碰弹层、键盘和手势
 
-/** 要经过基础库的组件。阶段 6 改完其余组件后换成 "all"，整个组件库的源码都查 */
-export const THROUGH_BASE: readonly string[] | "all" = [
-  "button",
-  "text-field",
-  "list",
-  "dialog",
-  "bottom-sheet",
-];
+/**
+ * 还没经过基础库的文件，每套组件库的 src/ 里按文件名认，不带后缀。
+ * map-sheet 的拖动自己处理，跟着地图一起搬到功能模块时再改
+ */
+export const NOT_THROUGH_BASE: readonly string[] = ["map-sheet"];
 
 /** 不许直接用的东西：从哪个包来，换成基础库的什么 */
 const RESTRICTED: Record<string, { from: string; instead: string }> = {
@@ -305,46 +302,17 @@ function restrictedUses(file: ts.SourceFile) {
   return uses;
 }
 
-/**
- * files 是一套组件库 src/ 里的源码。从 components 里的组件出发，顺着库里的相对引用一起查：
- * 经过 common/、parts/ 绕一道，用的还是库里自己的那份行为
- */
-export function bypassedBase(
-  files: Files,
-  components: readonly string[] | "all" = THROUGH_BASE,
-): string[] {
+/** files 是一套组件库 src/ 里的源码，除了 except 里的都查 */
+export function bypassedBase(files: Files, except: readonly string[] = NOT_THROUGH_BASE): string[] {
   const name = (path: string) => posix.basename(path).replace(/\.tsx?$/, "");
-  const scripts = [...files].filter(([path]) => /\.tsx?$/.test(path));
-  const sources = new Map(scripts.map(([path, content]) => [path, parse(path, content)]));
-  const starts = [...sources.keys()].filter(
-    (path) => components === "all" || components.includes(name(path)),
-  );
-
-  /** 文件 → 哪些组件引到了它 */
-  const reached = new Map<string, Set<string>>();
-  for (const start of starts) {
-    const todo = [start];
-    while (todo.length > 0) {
-      const path = todo.pop() as string;
-      const seen = reached.get(path) ?? new Set();
-      if (seen.has(name(start))) continue;
-      reached.set(path, seen.add(name(start)));
-      for (const { specifier, typeOnly } of references(sources.get(path) as ts.SourceFile)) {
-        if (typeOnly || !specifier.startsWith(".")) continue;
-        const base = posix.join(posix.dirname(path), specifier);
-        const target = [base, `${base}.ts`, `${base}.tsx`].find((file) => sources.has(file));
-        if (target) todo.push(target);
-      }
-    }
-  }
-
-  return [...reached].sort().flatMap(([path, by]) =>
-    restrictedUses(sources.get(path) as ts.SourceFile).map(({ name: used, line }) => {
-      const via = [...by].filter((component) => component !== name(path)).sort();
-      const note = via.length > 0 && components !== "all" ? `（${via.join("、")} 引到了这里）` : "";
-      return `${path}:${line} 直接用了 ${used}${note}；改用 ${RESTRICTED[used]?.instead}`;
-    }),
-  );
+  return [...files]
+    .filter(([path]) => /\.tsx?$/.test(path) && !except.includes(name(path)))
+    .flatMap(([path, content]) =>
+      restrictedUses(parse(path, content)).map(
+        ({ name: used, line }) =>
+          `${path}:${line} 直接用了 ${used}；改用 ${RESTRICTED[used]?.instead}`,
+      ),
+    );
 }
 
 // 四、打好的包

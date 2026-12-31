@@ -8,10 +8,10 @@ import {
   BASE_DIR,
   bypassedBase,
   crossReferences,
+  NOT_THROUGH_BASE,
   type Package,
   type Packed,
   packedProblems,
-  THROUGH_BASE,
 } from "../src/boundaries.ts";
 import { root } from "../src/items.ts";
 import { loadLibraries } from "../src/libraries.ts";
@@ -134,10 +134,9 @@ test("引用基础库、引用自己、注释里提到别的库不报", () => {
 // 三、经过基础库
 
 /** 一套只有这几个文件的库 */
-const bypass = (files: Record<string, string>, components?: "all") =>
-  bypassedBase(new Map(Object.entries(files)), components);
+const bypass = (files: Record<string, string>) => bypassedBase(new Map(Object.entries(files)));
 
-test("试点组件直接用 Modal、Keyboard、usePanGesture 查得出", () => {
+test("组件直接用 Modal、Keyboard、usePanGesture 查得出", () => {
   const samples: [string, RegExp][] = [
     ['import { Modal, View } from "react-native";', /用了 Modal/],
     ['import { Modal as Sheet } from "react-native";', /用了 Modal/],
@@ -159,17 +158,12 @@ test("试点组件直接用 Modal、Keyboard、usePanGesture 查得出", () => {
     );
 });
 
-test("经过库里别的文件绕一道也查得出，报在用的那一行并写明谁引到的", () => {
-  const found = bypass({
-    "src/feedback/dialog.tsx": 'import { Shell } from "../common/shell";',
-    "src/common/shell.tsx": 'export * from "../parts/window";',
-    "src/parts/window.tsx": '\nimport { Modal } from "react-native";',
-  });
-  assert.equal(found.length, 1);
-  reports(found, "src/parts/window.tsx:2", /（dialog 引到了这里）/);
+test("common/、parts/ 里的也查", () => {
+  const found = bypass({ "src/parts/window.tsx": '\nimport { Modal } from "react-native";' });
+  reports(found, "src/parts/window.tsx:2", /用了 Modal/);
 });
 
-test("经过基础库的写法、别的组件、同名的别的东西不报", () => {
+test("经过基础库的写法、例外的文件、同名的别的东西不报", () => {
   const fine = [
     'import { KeyboardAvoidingView, type ModalProps } from "react-native";',
     'import type { Keyboard } from "react-native";',
@@ -183,18 +177,10 @@ test("经过基础库的写法、别的组件、同名的别的东西不报", ()
     bypass({
       "src/feedback/dialog.tsx": fine,
       "src/parts/modal.tsx": "export const Modal = () => null;",
-      // 阶段 6 以前不查
-      "src/form/slider.tsx": 'import { usePanGesture } from "react-native-gesture-handler";',
+      "src/common/map-sheet.tsx": 'import { usePanGesture } from "react-native-gesture-handler";',
     }),
     [],
   );
-});
-
-test('换成 "all" 以后整套库都查', () => {
-  const files = {
-    "src/form/slider.tsx": '\nimport { usePanGesture } from "react-native-gesture-handler";',
-  };
-  reports(bypass(files, "all"), "src/form/slider.tsx:2", /usePanGesture/);
 });
 
 // 四、打好的包
@@ -276,14 +262,10 @@ test("基础库不引用组件库，组件库之间不互相引用", () => {
   assert.deepEqual(crossReferences(files, packages), []);
 });
 
-test("第一套登记了全部要经过基础库的组件", () => {
-  const soft = libraries.find(({ name }) => name === "mobile-soft");
-  const registered = Object.values(soft?.catalog.groups ?? {}).flatMap(({ components }) =>
-    Object.keys(components),
-  );
-  assert.ok(THROUGH_BASE !== "all");
+test("例外的文件还在直接用，改好了就从例外里去掉", () => {
+  const found = libraries.flatMap(({ name }) => bypassedBase(filesOf(`packages/${name}`), []));
   assert.deepEqual(
-    THROUGH_BASE.filter((name) => !registered.includes(name)),
+    NOT_THROUGH_BASE.filter((file) => !found.some((text) => text.includes(`/${file}.ts`))),
     [],
   );
 });

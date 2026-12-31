@@ -48,7 +48,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 - 基础库 `packages/base-native/` 放行为：弹层排队、键盘、手势、输入状态、读屏。不出现类名、颜色值和字号，不引用 `nativewind`，也不引用任何组件库。只返回状态和要展开的属性，不替组件库决定结构。
 - 组件库 `packages/mobile-<风格名>/` 放一套完整的外观和这套外观的变量：结构、类名、时长和缓动、宽度上限。引用基础库，组件库之间不互相引用。
 - 拿不准时看换一套风格要不要改：要改的留在组件库，不用改的进基础库。基础库对外的名字、参数和返回值改了算不兼容，每套组件库都要跟着改，所以先改[行为规格](mobile/behavior.md)，再改代码。
-- `pnpm check` 查这几条边界（`packages/registry-builder/src/boundaries.ts`）：基础库里没有类名、颜色值、字号和组件库的前缀，不引用 `nativewind`；基础库不引用组件库，组件库之间不互相引用；`button`、`text-field`、`list`、`dialog`、`bottom-sheet` 不直接用 `Modal`、`Keyboard`、`usePanGesture`，它们顺着相对引用用到的库内文件也一样。改完其余组件后，把那里的 `THROUGH_BASE` 换成 `"all"`。
+- `pnpm check` 查这几条边界（`packages/registry-builder/src/boundaries.ts`）：基础库里没有类名、颜色值、字号和组件库的前缀，不引用 `nativewind`；基础库不引用组件库，组件库之间不互相引用；组件库不直接用 `Modal`、`Keyboard`、`usePanGesture`，例外只有地图用的 `map-sheet`，写在那里的 `NOT_THROUGH_BASE`。
 - 应用按文件引用基础库，例如 `@ui/base-native/keyboard`；入口手写在它 `package.json` 的两份 `exports` 里，对不上时打包会报错。
 
 装源码的三个端：
