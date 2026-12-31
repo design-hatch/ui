@@ -1,9 +1,10 @@
-import { useSegments } from "expo-router";
+import { useIsFocused, useSegments } from "expo-router";
 import { type BottomTabBarProps, type BottomTabNavigationOptions, Tabs } from "expo-router/js-tabs";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Easing } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { OverlayScope } from "@ui/base-native/overlay";
 import { PictureStatusBar } from "@ui/mobile-soft/status-bar";
 import { TabBar } from "@ui/mobile-soft/tab-bar";
 import { NoDetail, SampleDetail } from "../../../sample-app/detail-views";
@@ -29,6 +30,7 @@ export default function SampleTabsLayout() {
         list={
           <Tabs
             tabBar={(props) => <SampleTabBar {...props} />}
+            screenLayout={({ children }) => <TabScope>{children}</TabScope>}
             screenOptions={({ route, navigation }) => ({
               headerShown: false,
               transitionSpec: {
@@ -49,6 +51,11 @@ export default function SampleTabsLayout() {
       />
     </>
   );
+}
+
+/** 换到别的标签、打开别的页面时，先收起这一页开着的浮层 */
+function TabScope({ children }: { children: ReactNode }) {
+  return <OverlayScope active={useIsFocused()}>{children}</OverlayScope>;
 }
 
 /** 正在看哪个标签。上面盖着别的页面时，还是原来那一个 */

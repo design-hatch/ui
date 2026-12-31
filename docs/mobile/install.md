@@ -284,6 +284,23 @@ import { useStatusBarStyle } from "@ui/mobile-soft/status-bar";
 />;
 ```
 
+标签页由导航库管的，用 `OverlayScope` 包住每一页，换页时先收起旧页面开着的弹层、抽屉。不包的话，程序自己换页时，iOS 上旧的会盖着新页面，新页面的弹层也出不来：
+
+```tsx
+import { OverlayScope } from "@ui/base-native/overlay";
+import { useIsFocused } from "expo-router";
+import { Tabs } from "expo-router/js-tabs";
+import type { ReactNode } from "react";
+
+function TabScope({ children }: { children: ReactNode }) {
+  return <OverlayScope active={useIsFocused()}>{children}</OverlayScope>;
+}
+
+<Tabs screenLayout={({ children }) => <TabScope>{children}</TabScope>} />;
+```
+
+在标签页上面打开别的页面时也会收起。回来时，`visible` 还是真的会再出现，不想要就在换页时一起关掉。
+
 离开提醒这样接。正在提交时传 `block`，返回按钮也要同时变灰：
 
 ```tsx

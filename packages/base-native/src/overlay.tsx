@@ -15,7 +15,7 @@ import { KeyboardReady } from "./keyboard-ready";
 import type { Motion, PresenceSpeed } from "./motion";
 import { OverlayOpen } from "./overlay-open";
 import { cancelLeaving, gone, startLeaving, waitTurn } from "./overlay-queue";
-import { Outer } from "./overlay-scope";
+import { Outer, useOverlayScope } from "./overlay-scope";
 
 export type OverlayProps = {
   visible: boolean;
@@ -49,6 +49,21 @@ export type OverlayProps = {
    */
   children: (progress: SharedValue<number>) => ReactNode;
 };
+
+export type OverlayScopeProps = {
+  /** 是不是正在看的那一页，用导航库时传它的 useIsFocused() */
+  active: boolean;
+  children: ReactNode;
+};
+
+/**
+ * 包住导航库管的一页：不在看的时候，里面的浮层都收起来，回来时还没关的再出现。
+ * 不包的话，换页后旧页面的浮层在 iOS 上仍盖着新页面，新页面的浮层出不来。用 TabScenes 换页的已经包好了
+ */
+export function OverlayScope({ active, children }: OverlayScopeProps): ReactNode {
+  const { scope } = useOverlayScope(active);
+  return <Outer value={scope}>{children}</Outer>;
+}
 
 /** 等系统撤完窗口：先等 React 把改动交出去，再等界面线程画完两帧。返回的函数用来取消 */
 function afterWindowGone(run: () => void): () => void {
