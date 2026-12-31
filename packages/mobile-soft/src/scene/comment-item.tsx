@@ -105,7 +105,7 @@ export function CommentItem(props: CommentItemProps) {
             <View {...VISUAL} className="flex-1 flex-row items-center gap-2">
               <Text
                 numberOfLines={1}
-                className="shrink text-soft-md font-medium text-soft-text-secondary"
+                className="shrink text-soft-md font-soft-medium text-soft-text-secondary"
               >
                 {name}
               </Text>
@@ -129,7 +129,9 @@ export function CommentItem(props: CommentItemProps) {
               {props.onReply && (
                 // 和点文字是同一件事，读屏不重复念
                 <TextButton silent onPress={props.onReply}>
-                  <Text className="text-soft-sm font-medium text-soft-text-secondary">回复</Text>
+                  <Text className="text-soft-sm font-soft-medium text-soft-text-secondary">
+                    回复
+                  </Text>
                 </TextButton>
               )}
             </View>
@@ -275,7 +277,7 @@ function Replies({
       </Collapse>
       <Collapse visible={!expanded && replyCount > SHOWN}>
         <TextButton onPress={onExpand} gap="gap-0.5" className="self-start pt-2">
-          <Text className="text-soft-md font-medium text-soft-brand-text">{`查看全部 ${replyCount} 条回复`}</Text>
+          <Text className="text-soft-md font-soft-medium text-soft-brand-text">{`查看全部 ${replyCount} 条回复`}</Text>
           <ChevronRightIcon size={16} color={chevronColor} />
         </TextButton>
       </Collapse>
@@ -289,7 +291,7 @@ export function ReplyItem({ name, text }: Omit<CommentReply, "id">) {
     <View accessible accessibilityLabel={`${name}回复，${text}`} className="flex-row gap-2">
       <Text
         numberOfLines={1}
-        className="max-w-[40%] text-soft-md font-medium text-soft-text-secondary"
+        className="max-w-[40%] text-soft-md font-soft-medium text-soft-text-secondary"
       >
         {name}
       </Text>

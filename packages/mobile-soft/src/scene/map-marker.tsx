@@ -165,7 +165,7 @@ function Cluster({ count, onPress, testID }: ClusterProps & { testID?: string })
       testID={testID}
     >
       <View className="min-h-11 min-w-11 items-center justify-center rounded-soft-full bg-soft-bg-raised px-2 shadow-soft-md">
-        <Text className="text-soft-lg font-bold text-soft-brand-text">{count}</Text>
+        <Text className="text-soft-lg font-soft-bold text-soft-brand-text">{count}</Text>
       </View>
     </Pressable>
   );

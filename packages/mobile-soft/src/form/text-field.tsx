@@ -1,3 +1,4 @@
+import { usePressable } from "@ui/base-native/pressable";
 import type { TextInputHandle } from "@ui/base-native/text-input";
 import type { ReactNode } from "react";
 import { Pressable } from "react-native";
@@ -46,44 +47,63 @@ export function TextField({
       trailing={(focused) => (
         <>
           {focused && value !== "" && !disabled && !readOnly ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`清空${label}`}
-              hitSlop={14}
+            <ClearButton
+              label={`清空${label}`}
+              color={iconColor}
               onPress={() => onChangeText?.("")}
-            >
-              <CloseIcon size={20} color={iconColor} />
-            </Pressable>
+            />
           ) : (
             ok && !error && <CheckIcon size={20} color={successColor} />
           )}
-          {action && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ disabled: disabled || action.disabled }}
-              disabled={disabled || action.disabled}
-              hitSlop={14}
-              onPress={action.onPress}
-            >
-              {({ pressed }) => (
-                <Text
-                  className={cx(
-                    "text-soft-md transition-opacity duration-100",
-                    disabled
-                      ? "font-soft-medium text-soft-text-disabled"
-                      : action.disabled
-                        ? "text-soft-text-secondary"
-                        : "font-soft-medium text-soft-brand-text",
-                    pressed ? "opacity-60" : "opacity-100",
-                  )}
-                >
-                  {action.label}
-                </Text>
-              )}
-            </Pressable>
-          )}
+          {action && <ActionButton {...action} fieldDisabled={disabled} />}
         </>
       )}
     />
+  );
+}
+
+function ClearButton({
+  label,
+  color,
+  onPress,
+}: {
+  label: string;
+  color: string;
+  onPress: () => void;
+}) {
+  const button = usePressable({ label, onPress });
+  return (
+    <Pressable {...button.props}>
+      <CloseIcon size={20} color={color} />
+    </Pressable>
+  );
+}
+
+/** 右侧的文字操作。只有它自己不能点时（例如倒数）用次要的颜色，整个框禁用时才变灰 */
+function ActionButton({
+  label,
+  onPress,
+  disabled = false,
+  fieldDisabled,
+}: NonNullable<TextFieldProps["action"]> & { fieldDisabled: boolean }) {
+  const button = usePressable({ disabled: disabled || fieldDisabled, onPress });
+  return (
+    <Pressable {...button.props}>
+      {({ pressed }) => (
+        <Text
+          className={cx(
+            "text-soft-md transition-opacity duration-100",
+            fieldDisabled
+              ? "font-soft-medium text-soft-text-disabled"
+              : disabled
+                ? "text-soft-text-secondary"
+                : "font-soft-medium text-soft-brand-text",
+            pressed ? "opacity-60" : "opacity-100",
+          )}
+        >
+          {label}
+        </Text>
+      )}
+    </Pressable>
   );
 }

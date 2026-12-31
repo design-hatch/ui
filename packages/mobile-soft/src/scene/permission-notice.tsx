@@ -69,7 +69,7 @@ function Notice({
             <Icon size={20} color={iconColor} />
           </View>
           <View className="flex-1 gap-0.5">
-            <Text className="text-soft-lg font-semibold text-soft-text-primary">{title}</Text>
+            <Text className="text-soft-lg font-soft-semibold text-soft-text-primary">{title}</Text>
             <Text className="text-soft-sm text-soft-text-secondary">{description}</Text>
           </View>
         </View>

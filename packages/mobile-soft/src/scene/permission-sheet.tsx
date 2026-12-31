@@ -79,7 +79,7 @@ export function PermissionSheet(props: PermissionSheetProps) {
             <View className="w-full gap-2 px-4">
               <Text
                 accessibilityRole="header"
-                className="text-center text-soft-xl font-semibold text-soft-text-primary"
+                className="text-center text-soft-xl font-soft-semibold text-soft-text-primary"
               >
                 {title}
               </Text>

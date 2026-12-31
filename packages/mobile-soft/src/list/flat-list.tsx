@@ -148,7 +148,7 @@ function SectionTitle({ title }: { title: string }) {
       <Text
         accessibilityRole="header"
         numberOfLines={1}
-        className="text-soft-sm font-medium text-soft-text-secondary"
+        className="text-soft-sm font-soft-medium text-soft-text-secondary"
       >
         {title}
       </Text>
