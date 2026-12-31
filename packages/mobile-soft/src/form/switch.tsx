@@ -1,8 +1,9 @@
-import { useEffect } from "react";
 import { Pressable, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
+import { useFollow } from "@ui/base-native/follow";
+import { useSwitch } from "@ui/base-native/switch";
 import { cx, useColor } from "../common/lib";
-import { move } from "../common/motion";
+import { motion } from "../common/motion";
 import { PressLayer } from "../common/press-layer";
 import { Spinner } from "../feedback/spinner";
 
@@ -33,25 +34,12 @@ export function Switch({
   testID,
 }: SwitchProps) {
   const spinnerColor = useColor(value ? "brand-solid" : "control-off");
-  const inactive = disabled || loading;
-  const offset = useSharedValue(value ? TRAVEL : 0);
-  useEffect(() => {
-    offset.set(move(value ? TRAVEL : 0));
-  }, [value, offset]);
-  const slide = useAnimatedStyle(() => ({ transform: [{ translateX: offset.get() }] }));
+  const control = useSwitch({ value, onValueChange, label, loading, disabled });
+  const position = useFollow({ motion, to: value ? 1 : 0 });
+  const slide = useAnimatedStyle(() => ({ transform: [{ translateX: position.get() * TRAVEL }] }));
 
   return (
-    <Pressable
-      accessibilityRole="switch"
-      accessibilityLabel={label}
-      accessibilityState={{ checked: value, disabled: inactive, busy: loading }}
-      disabled={inactive}
-      // 高 32，点按区域扩大到 48
-      hitSlop={{ top: 8, bottom: 8 }}
-      onPress={() => onValueChange?.(!value)}
-      testID={testID}
-      className={cx("h-8 w-[52px]", className)}
-    >
+    <Pressable {...control.props} testID={testID} className={cx("h-8 w-[52px]", className)}>
       {({ pressed }) => (
         <View
           className={cx(

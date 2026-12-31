@@ -1,5 +1,6 @@
-import { useState } from "react";
 import { Pressable, View } from "react-native";
+import { usePressable } from "@ui/base-native/pressable";
+import { useStepper } from "@ui/base-native/stepper";
 import { MinusIcon, PlusIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
@@ -32,27 +33,22 @@ export function Stepper({
   className,
   testID,
 }: StepperProps) {
-  /** 输到一半的文字；还没改过时是 null，显示 value */
-  const [draft, setDraft] = useState<string | null>(null);
+  const { current, shown, canDecrease, canIncrease, decrease, increase, input } = useStepper({
+    label,
+    value,
+    onChange,
+    min,
+    max,
+    step,
+    disabled,
+  });
   const caretColor = useColor("border-focus");
-  const clamp = (number: number) => Math.min(max, Math.max(min, number));
-  // 输到一半就点加减时，从刚输入的数算起
-  const current = draft ? clamp(Number(draft)) : value;
-  const shown = draft ?? String(value);
-
-  const update = (next: number) => {
-    if (next !== value) onChange?.(next);
-  };
-  const shift = (by: number) => {
-    setDraft(null);
-    update(clamp(current + by));
-  };
 
   return (
     <View
       testID={testID}
       className={cx(
-        "min-h-12 flex-row items-center self-start rounded-soft-full px-1",
+        "min-h-soft-control-lg flex-row items-center self-start rounded-soft-full px-1",
         disabled ? "bg-soft-bg-disabled" : "bg-soft-bg-sunken",
         className,
       )}
@@ -61,41 +57,27 @@ export function Stepper({
         icon={MinusIcon}
         label={`减少${label}`}
         value={current}
-        disabled={disabled || current <= min}
-        onPress={() => shift(-step)}
+        disabled={!canDecrease}
+        onPress={decrease}
       />
       <View className="min-w-12 items-center px-1">
         {/* 看不见，只用来撑开宽度：输入框自己不会随数字变宽 */}
         <Text
           accessible={false}
           importantForAccessibility="no"
-          className="text-soft-lg font-medium opacity-0"
+          className="text-soft-lg font-soft-medium opacity-0"
         >
           {shown}
         </Text>
         <TextInput
-          accessibilityLabel={label}
-          accessibilityState={{ disabled }}
-          editable={!disabled}
+          {...input.field}
           // 不设 returnKeyType：iOS 会因此在数字键盘上方多出一条工具栏
           keyboardType="number-pad"
           maxLength={String(max).length}
           selectTextOnFocus
-          value={shown}
-          onChangeText={(text) => {
-            const digits = text.replace(/\D/g, "");
-            setDraft(digits);
-            // 在范围内就马上交出去：Android 收起键盘后焦点还在，等离开才交的话，直接点保存会拿到旧的数
-            if (digits && clamp(Number(digits)) === Number(digits)) update(Number(digits));
-          }}
-          onBlur={() => {
-            // 超出范围的收回来；清空后离开，保留原来的数
-            update(current);
-            setDraft(null);
-          }}
           selectionColor={caretColor}
           className={cx(
-            "absolute -inset-y-3 inset-x-0 p-0 text-center text-soft-lg font-medium",
+            "absolute -inset-y-3 inset-x-0 p-0 text-center text-soft-lg font-soft-medium",
             disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
           )}
         />
@@ -104,8 +86,8 @@ export function Stepper({
         icon={PlusIcon}
         label={`增加${label}`}
         value={current}
-        disabled={disabled || current >= max}
-        onPress={() => shift(step)}
+        disabled={!canIncrease}
+        onPress={increase}
       />
     </View>
   );
@@ -125,18 +107,10 @@ function StepButton({
   onPress: () => void;
 }) {
   const color = useColor(disabled ? "text-disabled" : "text-primary");
+  // 点过以后读屏会念出新的数
+  const button = usePressable({ label, value: String(value), disabled, onPress });
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      // 点过以后读屏会念出新的数
-      accessibilityValue={{ text: String(value) }}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      // 按钮是 40，点按区域扩大到 48
-      hitSlop={4}
-      onPress={onPress}
-    >
+    <Pressable {...button.props}>
       {({ pressed }) => (
         <View
           className={cx(

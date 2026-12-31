@@ -1,9 +1,10 @@
 import { type ComponentRef, type Ref, useImperativeHandle, useRef, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { FieldOutline, type InputProps } from "../parts/field";
+import { FieldOutline, FieldSurface, type InputProps } from "../parts/field";
 import { ArrowUpIcon, PlusIcon } from "../common/icons";
 import { useAutoFocus, useKeyboardOverlap } from "@ui/base-native/keyboard";
+import { usePressable } from "@ui/base-native/pressable";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
 import { TextInput } from "../common/text";
@@ -77,15 +78,13 @@ export function MessageInput({
           accessible={false}
           disabled={disabled}
           onPress={() => field.current?.focus()}
-          className={cx(
-            "min-h-12 flex-row items-end gap-1 rounded-soft-3xl p-1",
-            disabled ? "bg-soft-bg-disabled shadow-none" : "bg-soft-bg-raised shadow-soft-sm",
-          )}
+          className="min-h-soft-control-lg flex-row items-end gap-1 p-1"
         >
+          <FieldSurface raised disabled={disabled} className="rounded-soft-3xl" />
           {onAdd && (
             <RoundButton icon={PlusIcon} label="添加" disabled={disabled} onPress={onAdd} />
           )}
-          <View className="min-h-10 flex-1 justify-center px-2 py-2">
+          <View className="min-h-soft-control-md flex-1 justify-center px-2 py-2">
             <TextInput
               // 没写字时，iOS 的多行输入框会自己接着念占位文字，再传就念两遍
               accessibilityLabel={Platform.OS === "ios" && value === "" ? undefined : placeholder}
@@ -149,16 +148,9 @@ function RoundButton({
   const color = useColor(
     disabled ? "text-disabled" : primary ? "brand-on-solid" : "text-secondary",
   );
+  const button = usePressable({ label, disabled, onPress });
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      // 点按区域扩大到 48
-      hitSlop={4}
-      onPress={onPress}
-    >
+    <Pressable {...button.props}>
       {({ pressed }) => (
         <View
           // 没有底色的 View 在 Android 上会被省掉，后来变成有底色的样式时圆角会丢

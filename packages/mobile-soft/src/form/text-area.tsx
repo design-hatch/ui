@@ -1,17 +1,14 @@
-import { type ComponentRef, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import {
-  fieldBackground,
   FieldLabel,
   FieldNote,
   FieldOutline,
   type FieldProps,
   FieldRequirement,
+  FieldSurface,
   type InputProps,
-  isCollapsed,
 } from "../parts/field";
-import { useAutoFocus } from "@ui/base-native/keyboard";
-import { spokenLabel } from "@ui/base-native/text-input";
+import { useTextInput } from "@ui/base-native/text-input";
 import { cx, useColor } from "../common/lib";
 import { Text, TextInput } from "../common/text";
 
@@ -45,27 +42,33 @@ export function TextArea({
   onFocus,
   onBlur,
   autoFocus: wantsFocus,
-  ...input
+  ...rest
 }: TextAreaProps) {
-  const ref = useRef<ComponentRef<typeof TextInput>>(null);
-  const autoFocus = useAutoFocus(ref, wantsFocus);
-  const [focused, setFocused] = useState(false);
+  const input = useTextInput({
+    label,
+    requirement,
+    value,
+    onChangeText,
+    helper,
+    error,
+    disabled,
+    placeholder,
+    autoFocus: wantsFocus,
+    onFocus,
+    onBlur,
+  });
+  const { focused, collapsed } = input;
   const state = { active: focused, error, disabled, sunken };
-  const collapsed = isCollapsed({ ...state, empty: value === "", placeholder });
-  const placeholderColor = useColor(disabled ? "text-disabled" : "text-tertiary");
+  // 凹陷底色上的占位文字深一档，不然对比度不到 4.5
+  const placeholderColor = useColor(
+    disabled ? "text-disabled" : sunken ? "text-secondary" : "text-tertiary",
+  );
   const caretColor = useColor("border-focus");
 
   return (
     <View className={cx("gap-1.5", className)}>
-      <Pressable
-        accessible={false}
-        disabled={disabled}
-        onPress={() => ref.current?.focus()}
-        className={cx(
-          "min-h-32 gap-0.5 rounded-soft-xl px-4 py-3",
-          fieldBackground({ disabled, sunken }),
-        )}
-      >
+      <Pressable {...input.box} className="min-h-32 gap-0.5 px-4 py-3">
+        <FieldSurface disabled={disabled} sunken={sunken} error={Boolean(error)} />
         <View className="flex-row items-start gap-3">
           <View className="flex-1">
             <FieldLabel label={label} collapsed={collapsed} {...state} />
@@ -78,30 +81,15 @@ export function TextArea({
           )}
         </View>
         <TextInput
-          {...input}
-          ref={ref}
-          autoFocus={autoFocus}
+          {...rest}
+          {...input.field}
           multiline
-          accessibilityLabel={spokenLabel(label, requirement)}
-          accessibilityState={{ disabled }}
-          accessibilityHint={error ?? helper}
-          editable={!disabled}
-          value={value}
-          onChangeText={onChangeText}
           maxLength={maxLength}
           // 一直传着，只换颜色：iOS 的多行输入框不会为后来才有的提示文字重新排版，那样看不到
           placeholder={placeholder}
           placeholderTextColor={collapsed ? "transparent" : placeholderColor}
           selectionColor={caretColor}
           textAlignVertical="top"
-          onFocus={(event) => {
-            setFocused(true);
-            onFocus?.(event);
-          }}
-          onBlur={(event) => {
-            setFocused(false);
-            onBlur?.(event);
-          }}
           style={{ maxHeight: maxLines * LINE }}
           className={cx(
             // iOS 的多行输入框把字压在行的底部，整体上移 2 才和设计稿一样高

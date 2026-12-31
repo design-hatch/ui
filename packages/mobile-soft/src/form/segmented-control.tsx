@@ -1,8 +1,9 @@
-import { useEffect } from "react";
+import { useFollow } from "@ui/base-native/follow";
+import { usePackedPressable } from "@ui/base-native/packed-pressable";
 import { Pressable, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { cx, type IconComponent, useColor } from "../common/lib";
-import { move } from "../common/motion";
+import { motion } from "../common/motion";
 import { Text } from "../common/text";
 
 export type SegmentItem<Value extends string = string> = {
@@ -32,10 +33,7 @@ export function SegmentedControl<Value extends string>({
   testID,
 }: SegmentedControlProps<Value>) {
   const active = items.findIndex((item) => item.value === value);
-  const position = useSharedValue(active);
-  useEffect(() => {
-    position.set(move(active));
-  }, [active, position]);
+  const position = useFollow({ motion, to: active });
   // 百分比按自己的宽度算，自己的宽度正好是一段加一个间隔
   const slide = useAnimatedStyle(() => ({
     transform: [{ translateX: `${position.get() * 100}%` }],
@@ -44,7 +42,10 @@ export function SegmentedControl<Value extends string>({
   return (
     <View
       testID={testID}
-      className={cx("min-h-12 flex-row gap-0.5 rounded-soft-full bg-soft-bg-sunken p-1", className)}
+      className={cx(
+        "min-h-soft-control-lg flex-row gap-0.5 rounded-soft-full bg-soft-bg-sunken p-1",
+        className,
+      )}
     >
       {active >= 0 && (
         // 四周的留白是 4，右边只让 2，另外 2 是最后一段后面的间隔
@@ -76,24 +77,18 @@ function Segment({
   const iconColor = useColor(
     disabled ? "text-disabled" : selected ? "text-primary" : "text-secondary",
   );
+  // 不用 tab：iOS 上读屏念不出它能点
+  const button = usePackedPressable({ selected, disabled, onPress });
   return (
-    <Pressable
-      // 不用 tab：iOS 上读屏念不出它能点
-      accessibilityRole="button"
-      accessibilityState={{ selected, disabled }}
-      disabled={disabled}
-      // 高 40，加上四周的留白，点按区域是 48
-      hitSlop={{ top: 4, bottom: 4 }}
-      onPress={onPress}
-      className="flex-1"
-    >
-      <View className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 px-2">
+    // 高 40，加上四周的留白，点按区域是 48；左右挨着，只补上下
+    <Pressable {...button.props} className="flex-1">
+      <View className="min-h-soft-control-md flex-1 flex-row items-center justify-center gap-1.5 px-2">
         {Icon && <Icon size={16} color={iconColor} />}
         <Text
           numberOfLines={1}
           className={cx(
             "shrink text-soft-md transition-colors duration-100",
-            selected && "font-semibold",
+            selected && "font-soft-semibold",
             disabled
               ? "text-soft-text-disabled"
               : selected

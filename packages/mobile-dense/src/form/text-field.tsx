@@ -106,7 +106,13 @@ export function TextField({
   return (
     <View className={mergeClasses("gap-1.5", className)}>
       {!hideLabel && (
-        <View className="flex-row items-center gap-1.5">
+        // 点标签和点框一样开始输入；读屏不停在这里，标签已经在输入框的名字里
+        <Pressable
+          accessible={false}
+          disabled={!input.editable}
+          onPress={input.focus}
+          className="flex-row items-center gap-1.5"
+        >
           <Text
             {...input.label}
             className={mergeClasses(
@@ -125,7 +131,7 @@ export function TextField({
               {requirement}
             </Text>
           )}
-        </View>
+        </Pressable>
       )}
       <Pressable
         {...input.box}
@@ -148,6 +154,8 @@ export function TextField({
                   : "border-dense-border-control bg-dense-bg-surface",
             classNames.shape,
             classNames.background,
+            // 使用方在 background 里写的描边会盖住出错的颜色，出错时换回来
+            failed && classNames.background && "border border-dense-error-text",
           )}
         />
         <FadeLayer

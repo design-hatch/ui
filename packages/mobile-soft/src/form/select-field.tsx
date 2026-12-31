@@ -1,6 +1,6 @@
 import { Field, type FieldProps, isCollapsed } from "../parts/field";
 import { CollapseIcon, ExpandIcon } from "../common/icons";
-import { spokenState } from "@ui/base-native/spoken";
+import { usePressable } from "@ui/base-native/pressable";
 import { spokenLabel } from "@ui/base-native/text-input";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { Text } from "../common/text";
@@ -32,15 +32,19 @@ export function SelectField({
   const collapsed = isCollapsed({ empty, active: open, error, disabled, placeholder });
   const iconColor = useColor(disabled ? "text-disabled" : "text-secondary");
   const Icon = icon ?? (open ? CollapseIcon : ExpandIcon);
+  const button = usePressable({
+    label: spokenLabel(label, field.requirement),
+    value: value || placeholder,
+    expanded: open,
+    disabled,
+    onPress,
+  });
 
   return (
     <Field
       {...field}
-      accessibilityRole="button"
-      accessibilityLabel={spokenLabel(label, field.requirement)}
+      {...button.props}
       accessibilityHint={error ?? helper}
-      {...spokenState({ disabled, expanded: open }, value || placeholder)}
-      onPress={onPress}
       collapsed={collapsed}
       active={open}
       trailing={<Icon size={20} color={iconColor} />}
@@ -52,7 +56,10 @@ export function SelectField({
             disabled
               ? "text-soft-text-disabled"
               : empty
-                ? "text-soft-text-tertiary"
+                ? // 凹陷底色上的占位文字深一档，不然对比度不到 4.5
+                  field.sunken
+                  ? "text-soft-text-secondary"
+                  : "text-soft-text-tertiary"
                 : "text-soft-text-primary",
           )}
         >

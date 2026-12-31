@@ -1,4 +1,6 @@
-import { type AccessibilityActionEvent, Pressable, View } from "react-native";
+import { usePackedPressable } from "@ui/base-native/packed-pressable";
+import { ratingAccessibility } from "@ui/base-native/rating";
+import { Pressable, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { cx, useColor } from "../common/lib";
 import { Text } from "../common/text";
@@ -35,46 +37,56 @@ export function Rating({ value, onValueChange, label, className, testID }: Ratin
   return (
     <View
       // 读屏把五颗星当成一个，上下滑动调整
-      accessible
-      accessibilityRole="adjustable"
-      accessibilityLabel={label}
-      accessibilityValue={{
-        min: 0,
-        max: 5,
-        now: value,
+      {...ratingAccessibility({
+        value,
+        onValueChange,
+        max: STARS.length,
+        label,
         text: value > 0 ? `${value} 星` : "未评分",
-      }}
-      accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
-      onAccessibilityAction={({ nativeEvent }: AccessibilityActionEvent) => {
-        // 打过分以后只能改，不能退回未评分
-        const next = nativeEvent.actionName === "increment" ? value + 1 : value - 1;
-        if (next >= 1 && next <= 5) onValueChange?.(next);
-      }}
+      })}
       testID={testID}
       className={cx("flex-row", className)}
     >
       {STARS.map((star) => (
-        <Pressable
+        <StarButton
           key={star}
-          accessible={false}
-          importantForAccessibility="no-hide-descendants"
-          // 高 44，点按区域扩大到 48；星星挨着，左右不扩大
-          hitSlop={{ top: 2, bottom: 2 }}
+          filled={star <= value}
+          colors={{ solid, empty }}
           onPress={() => star !== value && onValueChange?.(star)}
-          className="h-11 w-11 items-center justify-center"
-        >
-          <Star size={32} color={empty} />
-          <View
-            className={cx(
-              "absolute transition-opacity duration-100",
-              star <= value ? "opacity-100" : "opacity-0",
-            )}
-          >
-            <Star size={32} color={solid} />
-          </View>
-        </Pressable>
+        />
       ))}
     </View>
+  );
+}
+
+function StarButton({
+  filled,
+  colors,
+  onPress,
+}: {
+  filled: boolean;
+  colors: { solid: string; empty: string };
+  onPress: () => void;
+}) {
+  // 星星挨着，点按区域只补上下
+  const button = usePackedPressable({ onPress });
+  return (
+    <Pressable
+      {...button.props}
+      accessible={false}
+      importantForAccessibility="no-hide-descendants"
+      className="h-11 w-11 items-center justify-center"
+    >
+      <Star size={32} color={colors.empty} />
+      <View
+        className={cx(
+          "absolute transition-opacity duration-100",
+          filled ? "opacity-100" : "opacity-0",
+        )}
+      >
+        <Star size={32} color={colors.solid} />
+      </View>
+    </Pressable>
   );
 }
 
@@ -98,7 +110,7 @@ export function RatingSummary({ score, description, className }: RatingSummaryPr
       className={cx("flex-row items-center gap-1", className)}
     >
       <Star size={16} color={solid} />
-      <Text className="text-soft-md font-semibold text-soft-text-primary">{text}</Text>
+      <Text className="text-soft-md font-soft-semibold text-soft-text-primary">{text}</Text>
       {description && (
         <Text numberOfLines={1} className="shrink text-soft-sm text-soft-text-secondary">
           {description}

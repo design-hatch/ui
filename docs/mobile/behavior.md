@@ -14,50 +14,57 @@
 
 按文件引用，不带目录，例如 `@ui/base-native/motion`。`haptics` 用到 `expo-haptics`，只有引用它的应用才要装。
 
-| 入口              | 对外的                                                                                       |
-| ----------------- | -------------------------------------------------------------------------------------------- |
-| `motion`          | `createMotion`，类型 `Motion`、`MotionConfig`、`Presence`                                    |
-| `spoken`          | `spokenState`、`setSpokenText`                                                               |
-| `announce`        | `useAnnounce`                                                                                |
-| `text`            | `setTextComponents`、`Text`、`TextInput`                                                     |
-| `keyboard`        | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`                                       |
-| `pressable`       | `usePressable`                                                                               |
-| `text-input`      | `useTextInput`、`isLabelCollapsed`、`spokenLabel`                                            |
-| `crossfade`       | `Crossfade`                                                                                  |
-| `collapse`        | `Collapse`                                                                                   |
-| `overlay`         | `Overlay`                                                                                    |
-| `sheet-drag`      | `useSheetDrag`                                                                               |
-| `sheet-frame`     | `useSheetFrame`                                                                              |
-| `sides`           | `contentSides`                                                                               |
-| `sheet-list`      | `useSheetList`，类型 `SheetList`                                                             |
-| `menu-choice`     | `useMenuChoice`                                                                              |
-| `dropdown`        | `useDropdown`                                                                                |
-| `bubble`          | `useBubbleAnchor`、`useBubble`，类型 `BubbleShape`、`BubbleSide`、`BubbleTarget`             |
-| `toast`           | `toast`、`Toasts`，类型 `ToastActions`、`ToastItem`、`ToastTask`、`ToastType`                |
-| `delayed`         | `useDelayed`                                                                                 |
-| `kept`            | `useKept`                                                                                    |
-| `follow`          | `useFollow`                                                                                  |
-| `tab-strip`       | `useTabStrip`                                                                                |
-| `tab-scenes`      | `TabScenes`                                                                                  |
-| `swap-layer`      | `SwapLayer`                                                                                  |
-| `carousel`        | `useCarousel`                                                                                |
-| `page-scroll`     | `usePageScroll`                                                                              |
-| `scrolled`        | `useScrolled`                                                                                |
-| `row-actions`     | `RowActions`、`useRowActions`                                                                |
-| `open-row`        | `claimRow`、`releaseRow`、`touchRow`、`closeOpenRow`                                         |
-| `slider`          | `useSlider`，类型 `SliderRange`                                                              |
-| `wheel`           | `useWheel`、`useWheelRow`，类型 `WheelRows`、`ByDistance`                                    |
-| `picker`          | `usePicker`，类型 `PickerSource`、`PickerNode`、`PickerTime`                                 |
-| `crop`            | `useCrop`，类型 `CropArea`                                                                   |
-| `swipe-row`       | `useSwipeRow`，类型 `SwipeStage`、`SwipeTexts`                                               |
-| `long-press-menu` | `useLongPressMenu`、`placeMenu`，类型 `Box`、`MenuAlign`、`MenuSize`                         |
-| `index-bar`       | `useIndexBar`                                                                                |
-| `pull-refresh`    | `PullRefresh`，类型 `PullPhase`                                                              |
-| `progress`        | `useProgress`                                                                                |
-| `image-load`      | `useImageLoad`                                                                               |
-| `file-size`       | `formatSize`                                                                                 |
-| `date`            | `addDays`、`startOfMonth`、`dayNumber`、`weeksOf`、`snapMinutes`、`formatMonth`、`formatDay` |
-| `haptics`         | `haptic`、`setHaptics`                                                                       |
+| 入口               | 对外的                                                                                       |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| `motion`           | `createMotion`，类型 `Motion`、`MotionConfig`、`Presence`                                    |
+| `spoken`           | `spokenState`、`setSpokenText`                                                               |
+| `announce`         | `useAnnounce`                                                                                |
+| `text`             | `setTextComponents`、`Text`、`TextInput`                                                     |
+| `keyboard`         | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`                                       |
+| `pressable`        | `usePressable`                                                                               |
+| `text-input`       | `useTextInput`、`isLabelCollapsed`、`spokenLabel`                                            |
+| `packed-pressable` | `usePackedPressable`                                                                         |
+| `switch`           | `useSwitch`                                                                                  |
+| `rating`           | `ratingAccessibility`                                                                        |
+| `stepper`          | `useStepper`                                                                                 |
+| `otp`              | `useOtpField`                                                                                |
+| `search-field`     | `useSearchField`                                                                             |
+| `calendar`         | `useCalendar`，类型 `CalendarRange`、`DayState`                                              |
+| `crossfade`        | `Crossfade`                                                                                  |
+| `collapse`         | `Collapse`                                                                                   |
+| `overlay`          | `Overlay`                                                                                    |
+| `sheet-drag`       | `useSheetDrag`                                                                               |
+| `sheet-frame`      | `useSheetFrame`                                                                              |
+| `sides`            | `contentSides`                                                                               |
+| `sheet-list`       | `useSheetList`，类型 `SheetList`                                                             |
+| `menu-choice`      | `useMenuChoice`                                                                              |
+| `dropdown`         | `useDropdown`                                                                                |
+| `bubble`           | `useBubbleAnchor`、`useBubble`，类型 `BubbleShape`、`BubbleSide`、`BubbleTarget`             |
+| `toast`            | `toast`、`Toasts`，类型 `ToastActions`、`ToastItem`、`ToastTask`、`ToastType`                |
+| `delayed`          | `useDelayed`                                                                                 |
+| `kept`             | `useKept`                                                                                    |
+| `follow`           | `useFollow`                                                                                  |
+| `tab-strip`        | `useTabStrip`                                                                                |
+| `tab-scenes`       | `TabScenes`                                                                                  |
+| `swap-layer`       | `SwapLayer`                                                                                  |
+| `carousel`         | `useCarousel`                                                                                |
+| `page-scroll`      | `usePageScroll`                                                                              |
+| `scrolled`         | `useScrolled`                                                                                |
+| `row-actions`      | `RowActions`、`useRowActions`                                                                |
+| `open-row`         | `claimRow`、`releaseRow`、`touchRow`、`closeOpenRow`                                         |
+| `slider`           | `useSlider`，类型 `SliderRange`                                                              |
+| `wheel`            | `useWheel`、`useWheelRow`，类型 `WheelRows`、`ByDistance`                                    |
+| `picker`           | `usePicker`，类型 `PickerSource`、`PickerNode`、`PickerTime`                                 |
+| `crop`             | `useCrop`，类型 `CropArea`                                                                   |
+| `swipe-row`        | `useSwipeRow`，类型 `SwipeStage`、`SwipeTexts`                                               |
+| `long-press-menu`  | `useLongPressMenu`、`placeMenu`，类型 `Box`、`MenuAlign`、`MenuSize`                         |
+| `index-bar`        | `useIndexBar`                                                                                |
+| `pull-refresh`     | `PullRefresh`，类型 `PullPhase`                                                              |
+| `progress`         | `useProgress`                                                                                |
+| `image-load`       | `useImageLoad`                                                                               |
+| `file-size`        | `formatSize`                                                                                 |
+| `date`             | `addDays`、`startOfMonth`、`dayNumber`、`weeksOf`、`snapMinutes`、`formatMonth`、`formatDay` |
+| `haptics`          | `haptic`、`setHaptics`                                                                       |
 
 只有一套组件库用过的入口，写第二套时可能会改名字和参数，在各节里注明。
 
@@ -326,9 +333,58 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 - **框里自己的按钮**（清空、显示密码、区号）是单独的一站，自己写角色和名字；框禁用或只读时要不要跟着不能点，由放按钮的一方决定。区号这类业务内容由应用拼好放进来，名字要念全，例如“区号 +86”，不能只念数字。
 - **多行**：用法一样，`multiline` 由组件库写在输入框上，点框里空白的地方也能输入。
-- **验证码**：一格一个数字、真正的输入框透明地盖在格子上面时，不用 `box`，只展开 `field`。只留数字、填满时提交这些在传进来的 `onChangeText` 里做。
+- **验证码**：一格一个数字、真正的输入框透明地盖在格子上面时，不用 `box`，只展开 `field`，见“验证码的输入”。
 
 测试：`test/label-state.test.ts`。
+
+## 一排紧挨着的控件
+
+文件：`packed-pressable.ts`。分段控件的每一段、日历的一天、评分的星星用它。
+
+`usePackedPressable` 和 `usePressable` 一样，只是点按区域只补上下：左右紧挨着，补了会伸进旁边那一个。宽度不到 48 的，宽度就是点按区域。
+
+## 开关
+
+文件：`switch.ts`。
+
+`useSwitch` 返回展开到 `Pressable` 上的属性：读屏念成开关和开没开；`loading` 时不能点，念成忙碌。圆钮怎么走由组件库用“选中的标记跟着走”做。
+
+## 评分
+
+文件：`rating.ts`，能算的部分在 `rating-value.ts`。
+
+`ratingAccessibility` 让读屏把一排星星当成一个，上下滑动一次调一档；打过分以后只能改，不能退回未评分。里面的每一颗读屏不停。
+
+## 数字步进器
+
+文件：`stepper.ts`，能算的部分在 `stepper-value.ts`。
+
+- 中间的数字能直接输入，只认数字。输到范围内马上交出去：Android 收起键盘后焦点还在，等离开才交的话，直接点保存会拿到旧的数。超出范围的离开时收回来；清空后离开，保留原来的数。
+- 输到一半就点加减，从刚输入的数算起。到了上下限，那一边不能点。
+- 加减按钮读屏接着念当前的数。
+
+## 验证码的输入
+
+文件：`otp.ts`，能算的部分在 `otp-digits.ts`。
+
+`useOtpField` 在 `useTextInput` 上再管几样：只留数字、不超过位数（粘贴的内容可能带空格和文字），填满时调用一次 `onComplete`，出错时保留已填的；光标一直在最后，删除从最后一格删起。`current` 是光标在第几格，没在填或已经填满时没有。
+
+## 搜索框
+
+文件：`search-field.ts`。
+
+有字并且能改时显示清除，清空以后接着输入；正在输入时显示取消，点了先清空、收起键盘，再调用 `onCancel`。
+
+## 日历
+
+文件：`calendar.ts`，能算的部分在 `calendar-days.ts`。
+
+- 一开始看选中那天所在的月；没选时看今天，今天在范围外就看离它近的那一头。选中的从外面换到别的月份时翻过去。
+- 超出 `min`、`max` 的日子不能选，也翻不过去；`isDisabled` 单独禁用某些天。
+- 一段日期：先点开始，再点结束；第三次点、点了开始以前的日子，重新开始。中间禁用的日子也算在里面。
+- 翻月以后读屏念翻到的月份。
+
+测试：`test/calendar-days.test.ts`、`test/form-values.test.ts`（步进器、验证码、评分）。
 
 ## 文字
 

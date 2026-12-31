@@ -1,3 +1,4 @@
+import { usePressable } from "@ui/base-native/pressable";
 import { useState } from "react";
 import { Pressable } from "react-native";
 import { InputField, type InputFieldProps } from "../parts/field";
@@ -13,6 +14,11 @@ export function PasswordField(props: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
   const iconColor = useColor(disabled ? "text-disabled" : "text-secondary");
   const Icon = visible ? EyeIcon : EyeOffIcon;
+  const toggle = usePressable({
+    label: `${visible ? "隐藏" : "显示"}${label}`,
+    disabled,
+    onPress: () => setVisible(!visible),
+  });
 
   return (
     <InputField
@@ -22,14 +28,7 @@ export function PasswordField(props: PasswordFieldProps) {
       {...props}
       secureTextEntry={!visible}
       trailing={() => (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${visible ? "隐藏" : "显示"}${label}`}
-          accessibilityState={{ disabled }}
-          disabled={disabled}
-          hitSlop={14}
-          onPress={() => setVisible(!visible)}
-        >
+        <Pressable {...toggle.props}>
           <Icon size={20} color={iconColor} />
         </Pressable>
       )}

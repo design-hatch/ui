@@ -1,9 +1,9 @@
-import { type ComponentRef, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { fieldBackground, FieldOutline, type InputProps } from "../parts/field";
+import { FieldOutline, FieldSurface, type InputProps } from "../parts/field";
 import { CircleXIcon, SearchIcon } from "../common/icons";
-import { useAutoFocus } from "@ui/base-native/keyboard";
+import { usePressable } from "@ui/base-native/pressable";
+import { useSearchField } from "@ui/base-native/search-field";
 import { cx, useColor } from "../common/lib";
 import { usePresence } from "../common/motion";
 import { Text, TextInput } from "../common/text";
@@ -35,103 +35,109 @@ export function SearchField({
   onFocus,
   onBlur,
   autoFocus: wantsFocus,
-  ...input
+  accessibilityLabel,
+  accessibilityHint,
+  ...rest
 }: SearchFieldProps) {
-  const ref = useRef<ComponentRef<typeof TextInput>>(null);
-  const autoFocus = useAutoFocus(ref, wantsFocus);
-  const [focused, setFocused] = useState(false);
-  const cancel = usePresence(focused && cancelable);
+  const { input, clearable, cancelling, clear, cancel } = useSearchField({
+    label: accessibilityLabel ?? placeholder,
+    value,
+    onChangeText,
+    helper: accessibilityHint,
+    disabled,
+    autoFocus: wantsFocus,
+    onFocus,
+    onBlur,
+    cancelable,
+    onCancel,
+  });
+  const presence = usePresence(cancelling);
   const cancelWidth = useSharedValue(0);
   const reveal = useAnimatedStyle(() => ({
-    width: cancel.progress.get() * cancelWidth.get(),
-    opacity: cancel.progress.get(),
+    width: presence.progress.get() * cancelWidth.get(),
+    opacity: presence.progress.get(),
   }));
   const iconColor = useColor(disabled ? "text-disabled" : "text-secondary");
-  const placeholderColor = useColor(disabled ? "text-disabled" : "text-tertiary");
+  // 凹陷底色上的占位文字深一档，不然对比度不到 4.5
+  const placeholderColor = useColor(
+    disabled ? "text-disabled" : sunken ? "text-secondary" : "text-tertiary",
+  );
   const caretColor = useColor("border-focus");
 
   return (
     <View className={cx("flex-row", className)}>
       <Pressable
-        accessible={false}
-        disabled={disabled}
-        onPress={() => ref.current?.focus()}
-        className={cx(
-          "min-h-12 flex-1 flex-row items-center gap-2 rounded-soft-full px-4",
-          fieldBackground({ disabled, sunken }),
-        )}
+        {...input.box}
+        className="min-h-soft-control-lg flex-1 flex-row items-center gap-2 px-4"
       >
+        <FieldSurface disabled={disabled} sunken={sunken} className="rounded-soft-full" />
         <SearchIcon size={20} color={iconColor} />
         <TextInput
           accessibilityRole="search"
-          accessibilityLabel={placeholder}
           returnKeyType="search"
           autoCapitalize="none"
-          {...input}
-          ref={ref}
-          autoFocus={autoFocus}
-          accessibilityState={{ disabled }}
-          editable={!disabled}
-          value={value}
-          onChangeText={onChangeText}
+          {...rest}
+          {...input.field}
           placeholder={placeholder}
           placeholderTextColor={placeholderColor}
           selectionColor={caretColor}
-          onFocus={(event) => {
-            setFocused(true);
-            onFocus?.(event);
-          }}
-          onBlur={(event) => {
-            setFocused(false);
-            onBlur?.(event);
-          }}
           className={cx(
-            "min-h-12 flex-1 p-0 text-soft-lg",
+            "min-h-soft-control-lg flex-1 p-0 text-soft-lg",
             disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
           )}
         />
-        {value !== "" && !disabled && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="清除"
-            hitSlop={14}
-            onPress={() => {
-              onChangeText?.("");
-              ref.current?.focus();
-            }}
-          >
-            <CircleXIcon size={20} color={iconColor} />
-          </Pressable>
-        )}
-        <FieldOutline active={focused} className="rounded-soft-full" />
+        {clearable && <ClearButton color={iconColor} onPress={clear} />}
+        <FieldOutline active={input.focused} className="rounded-soft-full" />
       </Pressable>
-      {cancel.mounted && (
+      {presence.mounted && (
         <Animated.View style={[{ flexDirection: "row", overflow: "hidden" }, reveal]}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="取消"
-            onLayout={(event) => cancelWidth.set(event.nativeEvent.layout.width)}
-            onPress={() => {
-              onChangeText?.("");
-              ref.current?.blur();
-              onCancel?.();
-            }}
-            className="absolute inset-y-0 left-0 justify-center pl-3"
-          >
-            {({ pressed }) => (
-              <Text
-                numberOfLines={1}
-                className={cx(
-                  "text-soft-lg text-soft-brand-text transition-opacity duration-100",
-                  pressed ? "opacity-60" : "opacity-100",
-                )}
-              >
-                取消
-              </Text>
-            )}
-          </Pressable>
+          <CancelButton onWidth={(width) => cancelWidth.set(width)} onPress={cancel} />
         </Animated.View>
       )}
     </View>
+  );
+}
+
+function ClearButton({ color, onPress }: { color: string; onPress: () => void }) {
+  const button = usePressable({ label: "清除", onPress });
+  return (
+    <Pressable {...button.props}>
+      <CircleXIcon size={20} color={color} />
+    </Pressable>
+  );
+}
+
+/** 靠左放着、宽度按自己的文字算：外面那层从 0 展开到这么宽 */
+function CancelButton({
+  onWidth,
+  onPress,
+}: {
+  onWidth: (width: number) => void;
+  onPress: () => void;
+}) {
+  const button = usePressable({ label: "取消", onPress });
+  return (
+    <Pressable
+      {...button.props}
+      onLayout={(event) => {
+        button.props.onLayout?.(event);
+        onWidth(event.nativeEvent.layout.width);
+      }}
+      // 文字加左边的留白不到 48 宽，右边补一点
+      hitSlop={{ right: 4 }}
+      className="absolute inset-y-0 left-0 justify-center pl-3"
+    >
+      {({ pressed }) => (
+        <Text
+          numberOfLines={1}
+          className={cx(
+            "text-soft-lg text-soft-brand-text transition-opacity duration-100",
+            pressed ? "opacity-60" : "opacity-100",
+          )}
+        >
+          取消
+        </Text>
+      )}
+    </Pressable>
   );
 }
