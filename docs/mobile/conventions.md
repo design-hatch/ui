@@ -32,7 +32,7 @@
 | `BottomSheet` | `panel`、`header`、`title`、`content`、`actions`       |
 
 - `box` 是看得见的那一块：最小高、留白、间隔。`shape` 只写圆角，分几层画的会一起变。`background` 是底色、影子和固定的描边。`content` 是放内容的那一块的留白和间隔；`Dialog` 的是面板四周的留白和按钮上面的间隔，`ListRow`、`ListItem` 的是中间那块。
-- 状态的颜色（禁用、出错、按下）会被 `background`、`label` 里写的颜色盖住，要保留就别写颜色。`background` 里的影子一直写着，不要随状态拿掉，原因见下面的“动效和底色”。
+- 状态的颜色（禁用、出错、按下）会被 `background`、`label` 里写的颜色盖住，要保留就别写颜色。只有 `TextField` 例外：`background` 里写了描边，出错时仍换成出错的描边。`background` 里的影子一直写着，不要随状态拿掉，原因见下面的“动效和底色”。
 - `TextField` 的 `label` 缩小前后用同一组类名，不要改字号。
 - `panel` 的宽度：`Dialog` 默认最宽 311（第二套 320），可以改宽改窄；`BottomSheet` 只能用 `max-w-*` 改窄，最宽 560。第一套的 `BottomSheet` 关掉 `padded` 时，写了 `content` 会多包一层。
 - 加载图标、拖动条、关闭按钮、分割线没有口子。要改这些，在应用里用零件拼自己的组件。
