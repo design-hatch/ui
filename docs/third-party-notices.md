@@ -18,7 +18,7 @@
 
 ## Lucide
 
-设计文件按名称引用 Lucide 的图标，`design/mobile/explorations/tabbar-transitions.html` 里写了几个图标的路径。`packages/mobile-soft/src/common/icons.tsx` 和 `apps/showcase-mobile/src/sample-icons.tsx` 里的图标大多取自 [Lucide](https://lucide.dev)。勾和展开、收起的箭头是照 [Material Symbols](https://github.com/google/material-design-icons)（Apache 2.0 许可）的样子另画的。
+设计文件按名称引用 Lucide 的图标，`design/mobile/explorations/tabbar-transitions.html` 里写了几个图标的路径。`packages/mobile-soft/src/common/icons.tsx`、`packages/mobile-dense/src/common/icons.tsx` 和 `apps/showcase-mobile/src/sample-icons.tsx` 里的图标大多取自 [Lucide](https://lucide.dev)。勾和展开、收起的箭头是照 [Material Symbols](https://github.com/google/material-design-icons)（Apache 2.0 许可）的样子另画的。
 
 ```text
 ISC License

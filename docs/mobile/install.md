@@ -1,75 +1,196 @@
 # 移动端：装进项目
 
+组件库是包，不是源码：装 `@ui/mobile-soft`，和它用的行为基础库 `@ui/base-native`。第二套 `@ui/mobile-dense` 只有几个组件，装法相同，把下面的 `soft` 换成 `dense`；两套可以装进同一个应用。有哪些组件见[组件清单](components.md)。
+
 ## 安装
 
-1. 项目里要有 NativeWind 5、Tailwind CSS 4、`react-native-svg`，和 `react-native` 0.88.2 或更新：0.88.1 在 Android 15 以上，刚好放满的文字会少掉最后一个字。组件还要用到 `react-native-reanimated`、`react-native-worklets`、`react-native-gesture-handler`、`react-native-safe-area-context` 和 `expo-haptics`，版本范围见 `packages/mobile-soft/package.json` 的 `peerDependencies`；应用最外层套上 `GestureHandlerRootView` 和 `SafeAreaProvider`，用轻提示的话，在它们里面的最后放一个 `<Toaster />`。
+已经在用 NativeWind 5 的项目，从第 3 步开始。
 
-2. 包还没发布。要装两个：组件库 `@ui/mobile-soft`，和它用的行为基础库 `@ui/base-native`。基础库由应用安装，整个应用只能有一份，弹层才排同一个队；以后再装别的组件库，用的也是这一份。在本仓库运行 `pnpm --filter @ui/base-native --filter @ui/mobile-soft pack:local`，把 `node_modules/.cache/ui-packages/` 里打出的两个 `.tgz` 复制到项目的 `vendor/`，在项目的 `package.json` 里加依赖，再安装。版本号没变、内容变了时，锁文件里的校验值对不上，要改版本号或删掉锁文件再装：
+### 1. 建项目，装依赖
 
-   ```json
-   {
-     "dependencies": {
-       "@ui/base-native": "file:vendor/ui-base-native-0.1.0.tgz",
-       "@ui/mobile-soft": "file:vendor/ui-mobile-soft-0.1.0.tgz"
-     }
-   }
-   ```
+以 Expo 58 为例，其他版本按 `packages/mobile-soft/package.json` 里 `peerDependencies` 的范围选。`react-native` 要 0.88.2 或更新：0.88.1 在 Android 15 以上，刚好放满的文字会少掉最后一个字。
 
-   用 pnpm 12 的话，安装可能以 `ERR_PNPM_IGNORED_BUILDS: @tailwindcss/oxide` 结尾。包已经装好了，它的安装脚本只在缺少现成的二进制文件时才有用。在 `pnpm-workspace.yaml` 里写明不运行，就不再报错：
+```bash
+npx create-expo-app@latest my-app --template blank-typescript@sdk-58
+```
 
-   ```yaml
-   allowBuilds:
-     "@tailwindcss/oxide": false
-   ```
+进到项目里，装运行时的依赖，再装生成样式用的：
 
-3. 在全局 CSS 里引入主题，写在 Tailwind 和 NativeWind 之后，并把 `:root` 的 `font-size` 设为 16px。组件用到的类名由 `theme.css` 自己指明扫描位置，不用另外配置：
+```bash
+npx expo install expo-router expo-constants expo-linking expo-haptics react-native-gesture-handler react-native-reanimated react-native-worklets react-native-safe-area-context react-native-screens react-native-svg
+```
 
-   ```css
-   @import "tailwindcss/theme.css" layer(theme);
-   @import "tailwindcss/preflight.css" layer(base);
-   @import "tailwindcss/utilities.css";
-   @import "nativewind/theme";
-   @import "@ui/mobile-soft/theme.css";
+```bash
+npm install --save-exact nativewind@5.0.0-rc.1 react-native-css@3.1.0-rc.1
+```
 
-   :root {
-     font-size: 16px;
-   }
-   ```
+```bash
+npm install --save-exact --save-dev tailwindcss@4.1.12 @tailwindcss/postcss@4.1.12 lightningcss@1.30.1 postcss @types/node
+```
 
-4. 按包名引用组件，不带分类。键盘、读屏这类不带外观的行为从基础库引用，有哪些见[行为规格](behavior.md)：
+NativeWind 5 还是预览版，上面几个写死的版本是一起测过的，不要单独升。
 
-   ```tsx
-   import { useKeyboardOverlap } from "@ui/base-native/keyboard";
-   import { Button } from "@ui/mobile-soft/button";
-   ```
+### 2. 配置 NativeWind
 
-5. 换成自己的品牌色，见[换肤](../theming.md)。
-6. 包里的文件改不了，局部样式用 `classNames` 传，见[约定](conventions.md#从外面定制)。项目有自己的 `Text`、`TextInput` 时，在应用入口登记一次，几套组件库里的文字都交给它们（`ref` 要传到里面的系统组件上）：
+`postcss.config.json`：
 
-   ```tsx
-   import { setTextComponents } from "@ui/base-native/text";
+```json
+{ "plugins": { "@tailwindcss/postcss": {} } }
+```
 
-   setTextComponents({ Text: AppText, TextInput: AppTextInput });
-   ```
+`metro.config.ts`（已有 `metro.config.js` 的话删掉它）：
 
-   震动封装目前接不进组件；包里没有品牌标志，在应用里写自己的组件。
+```ts
+import { getDefaultConfig } from "expo/metro-config";
+import { withNativewind } from "nativewind/metro";
 
-7. 用左滑操作 `SwipeAction` 的话，在 `GestureHandlerRootView` 里的最前面放一个 `<PressCanceller />`。没有它，iOS 上刚打开应用时左滑一行，松手会同时打开这一行：
+// @ts-expect-error Expo 和 react-native 带的 Metro 类型版本不同，运行时是同一个对象
+export default withNativewind(getDefaultConfig(__dirname));
+```
 
-   ```tsx
-   import { View } from "react-native";
-   import { GestureDetector, useTapGesture } from "react-native-gesture-handler";
+`nativewind-env.d.ts`，并把它写进 `tsconfig.json` 的 `include`。没有它，类型检查不认 `className`：
 
-   /** 一个碰不到的空手势，一启动就在，手势库靠它才能在左滑开始后取消这一下点击 */
-   function PressCanceller() {
-     const tap = useTapGesture({});
-     return (
-       <GestureDetector gesture={tap}>
-         <View collapsable={false} pointerEvents="none" style={{ position: "absolute" }} />
-       </GestureDetector>
-     );
-   }
-   ```
+```ts
+/// <reference types="expo/types" />
+/// <reference types="react-native-css/types" />
+```
+
+用 `expo-router` 的话，`package.json` 的 `main` 写 `expo-router/entry`，`app.json` 里写好 `scheme`，`plugins` 加上 `expo-router`；页面放在 `src/app/`，删掉模板带的 `App.tsx` 和 `index.ts`。组件支持深色，`app.json` 的 `userInterfaceStyle` 写 `automatic` 才会跟着系统变。
+
+### 3. 装组件库
+
+包还没发布，先用本地打出的。在本仓库运行：
+
+```bash
+pnpm install
+```
+
+```bash
+pnpm --silent pack:local base-native mobile-soft
+```
+
+把 `node_modules/.cache/ui-packages/` 里的两个 `.tgz` 复制到项目的 `vendor/`，在项目的 `package.json` 里加依赖，再安装：
+
+```json
+{
+  "dependencies": {
+    "@ui/base-native": "file:vendor/ui-base-native-0.1.0.tgz",
+    "@ui/mobile-soft": "file:vendor/ui-mobile-soft-0.1.0.tgz"
+  }
+}
+```
+
+基础库由应用安装，整个应用只能有一份，弹层才排同一个队；以后再装别的组件库，用的也是这一份。
+
+用 pnpm 12 的话，安装可能以 `ERR_PNPM_IGNORED_BUILDS: @tailwindcss/oxide` 结尾。包已经装好了，它的安装脚本只在缺少现成的二进制文件时才有用。在 `pnpm-workspace.yaml` 里写明不运行，就不再报错：
+
+```yaml
+allowBuilds:
+  "@tailwindcss/oxide": false
+```
+
+### 4. 引入主题
+
+新建 `src/global.css`，主题写在 Tailwind 和 NativeWind 之后，并把 `:root` 的 `font-size` 设为 16px。组件用到的类名由 `theme.css` 自己指明扫描位置，不用另外配置：
+
+```css
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+@import "nativewind/theme";
+@import "@ui/mobile-soft/theme.css";
+
+:root {
+  font-size: 16px;
+}
+```
+
+换成自己的品牌色，见[换肤](../theming.md)。
+
+### 5. 最外层
+
+`src/app/_layout.tsx` 引入 CSS，套上 `GestureHandlerRootView`；不用 `expo-router` 的，还要在里面套 `SafeAreaProvider`。用轻提示的话，最后放一个 `<Toaster />`：
+
+```tsx
+import "../global.css";
+import { Toaster } from "@ui/mobile-soft/toast";
+import { Stack } from "expo-router";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+
+export default function RootLayout() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <Stack screenOptions={{ headerShown: false }} />
+      <Toaster />
+    </GestureHandlerRootView>
+  );
+}
+```
+
+### 6. 用组件
+
+按包名引用，不带分类。键盘、读屏这类不带外观的行为从基础库引用，例如 `@ui/base-native/keyboard`，有哪些见[行为规格](behavior.md)。`src/app/index.tsx`：
+
+```tsx
+import { Button } from "@ui/mobile-soft/button";
+import { Page } from "@ui/mobile-soft/page";
+import { toast } from "@ui/mobile-soft/toast";
+
+export default function Home() {
+  return (
+    <Page bar={{ variant: "root", title: "首页" }}>
+      <Button label="试一下" onPress={() => toast.success("装好了")} />
+    </Page>
+  );
+}
+```
+
+编译并打开。改了依赖要重新编译，只改了 CSS 或主题用 `npx expo start --clear` 重启：
+
+```bash
+npx expo run:ios
+```
+
+```bash
+npx expo run:android
+```
+
+## 按需要接上的
+
+### 左滑操作
+
+用 `SwipeAction` 的话，在 `GestureHandlerRootView` 里的最前面放一个 `<PressCanceller />`。没有它，iOS 上刚打开应用时左滑一行，松手会同时打开这一行：
+
+```tsx
+import { View } from "react-native";
+import { GestureDetector, useTapGesture } from "react-native-gesture-handler";
+
+/** 一个碰不到的空手势，一启动就在，手势库靠它才能在左滑开始后取消这一下点击 */
+function PressCanceller() {
+  const tap = useTapGesture({});
+  return (
+    <GestureDetector gesture={tap}>
+      <View collapsable={false} pointerEvents="none" style={{ position: "absolute" }} />
+    </GestureDetector>
+  );
+}
+```
+
+### 自己的文字组件和震动
+
+项目有自己的 `Text`、`TextInput` 或震动封装时，在应用入口登记一次，几套组件库都交给它们。`TextInput` 的 `ref` 要传到里面的系统组件上：
+
+```tsx
+import { setHaptics } from "@ui/base-native/haptics";
+import { setTextComponents } from "@ui/base-native/text";
+
+setTextComponents({ Text: AppText, TextInput: AppTextInput });
+setHaptics((moment) => vibrate(moment));
+```
+
+震动有哪几种时机见[行为规格](behavior.md#震动)。
+
+### 读取本地文件的库
 
 NativeWind 会把 `react-native` 换成自己包的一层，5.0.0-rc.1 的那一层少了 `AssetRegistry`，`expo-asset` 一用就报错，`expo-audio` 这类要读本地文件的库也跟着报错。用到它们时，在 `metro.config.ts` 里让 `expo-asset` 直接用原来的 `react-native`：
 
@@ -93,6 +214,21 @@ const resolver = {
 
 export default { ...config, resolver };
 ```
+
+自定义字体也受这个影响：没有这样配时，`expo-font` 的 `useFonts` 会报错，把字体文件直接放进原生工程就不用它。
+
+## 改成自己的样子
+
+包里的文件改不了，从上往下选，前一种够用就不用后一种：
+
+| 要改什么                   | 怎么改                                         |
+| -------------------------- | ---------------------------------------------- |
+| 整个应用的颜色、高度、字体 | 覆盖变量，见[换肤](../theming.md)              |
+| 组件里放什么               | 用插槽传入，例如 `leading`、`heading`          |
+| 某一处的局部样式           | 传 `className`、`classNames`                   |
+| 结构或交互和组件库差别大   | 在应用里写自己的组件，用基础库和组件库的零件拼 |
+
+`classNames` 有哪些部位、哪些零件能引用，见[约定](conventions.md#从外面定制)。最后一种由应用自己维护，组件库升级不会覆盖它，它用到的零件照常跟着升级。组件库里没有品牌标志，也这样写自己的。
 
 ## 页面外壳
 
@@ -177,3 +313,43 @@ import { useSides } from "@ui/mobile-soft/use-sides";
 ```
 
 列表和详情并排由项目自己做，照 `apps/showcase-mobile/src/` 里的 `sample-app/two-pane.tsx` 和 `pane.tsx`：每一栏用 `SafeAreaFrameContext` 和 `SafeAreaInsetsContext` 写明自己的宽和安全区，里面的组件就按这一栏排。
+
+## 升级
+
+换掉版本号重新安装。基础库和组件库各有各的版本，组件库要求的基础库版本写在它的 `peerDependencies` 里，两个一起升。怎样算不兼容见[开发](../development.md#版本怎么算)。
+
+现在用的是本地包，版本号没变、内容变了时，锁文件里的校验值对不上：删掉 `node_modules/@ui` 和锁文件里的这几项再装，用 pnpm 的还要删掉 `node_modules/.modules.yaml`。升级后用 `npx expo start --clear` 重启，主题才会更新。
+
+## 从装源码的旧版本换过来
+
+移动端以前是把源码装进 `src/components/ui/`，那个安装地址已经去掉。装好的源码照常能用，只是不能再更新。换成包：
+
+1. 先查改过哪些装进来的文件：改动要换成上面“改成自己的样子”里的做法。
+2. 照[安装](#安装)的第 3、4 步装上包、换掉主题。
+3. 把 `@/components/ui/` 的引用改成 `@ui/mobile-soft/`，再删掉装进来的源码和 `components.json` 里移动端的登记。下面几个换了地方：
+
+   | 以前                                         | 现在                                                                                  |
+   | -------------------------------------------- | ------------------------------------------------------------------------------------- |
+   | `haptics`、`date`、`keyboard`、`row-actions` | `@ui/base-native/` 里同名的文件                                                       |
+   | `use-scrolled`、`lib` 的 `spokenState`       | `@ui/base-native/scrolled`、`@ui/base-native/spoken`                                  |
+   | `upload-file-item` 的 `formatSize`           | `@ui/base-native/file-size`；`UploadFileItem` 不再对外                                |
+   | `field` 的 `FieldRef`                        | `@ui/mobile-soft/text-field`；`field` 里其余的不再对外，自己拼输入框用 `useTextInput` |
+   | `bottom-sheet` 的 `MapSheet`                 | `@ui/mobile-soft/map-sheet`                                                           |
+   | `brand-logo`                                 | 没有了，把项目自己的那一份移到应用里                                                  |
+
+4. 自己写的类名和变量前缀由 `ui-` 换成 `soft-`，例如 `bg-ui-bg-page` 换成 `bg-soft-bg-page`。
+5. 运行类型检查，按报错改掉旧参数：
+
+   | 组件            | 以前                                      | 现在                                                                    |
+   | --------------- | ----------------------------------------- | ----------------------------------------------------------------------- |
+   | `TextField`     | `areaCode`                                | `leading`，放应用自己拼的区号按钮                                       |
+   | `ListItem`      | `avatar`、`image`                         | `leading`                                                               |
+   | `ListItem`      | `unread`                                  | 用 `ListRow` 拼                                                         |
+   | `ListGroup`     | `divider="inset-avatar"`                  | `divider="inset-media"`                                                 |
+   | `TopBar`        | `variant="chat"`、`avatar`、`description` | `heading`，里面放 `TopBarHeading`                                       |
+   | `Drawer`        | `user`                                    | `header`                                                                |
+   | `MessageBubble` | 对方消息的 `name`、`initial`、`grouped`   | `speaker` 给读屏念，每条都传；`header` 是画面上的名字，同组第二条起不传 |
+   | `MessageBubble` | `avatar` 传图片                           | `avatar` 是插槽，传 `<Avatar />`                                        |
+   | `Overlay`       | `dim`                                     | 去掉                                                                    |
+
+   这几种写法照 `apps/showcase-mobile/src/` 里的示例和页面。

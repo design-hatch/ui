@@ -28,6 +28,10 @@ ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a pnpm --filter @ui/showcase
 
 `pnpm check` 会把全部的包打一遍，还会用展示应用的 Babel 转换（`babel-preset-expo`，带 worklets 插件）把基础库和各套组件库的源码编译一遍：有些错只在这一步出现，例如手势配置里写展开。移动端基础库和组件库的边界也在那里查，规则见[目录](structure.md#组件放哪里)。
 
+### 版本怎么算
+
+移动端的基础库和每套组件库各有各的版本号，每次发布都写更新说明。对外的组件、参数、插槽、变量名和 `classNames` 的部位，改名或删掉都算不兼容；加一个可以不传的不算。只有画面变化也不算，但要在说明里写清楚。基础库里规格注明“只有一套用过”的接口，以后可能会改。
+
 ## 装到真机
 
 - `Jarvis` 和 `SM_S921U` 是手机的设备名，换成自己的。Android 的设备名看 `adb devices -l` 里 `model:` 后面那一段。
