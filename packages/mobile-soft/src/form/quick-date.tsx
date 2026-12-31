@@ -1,3 +1,4 @@
+import { usePressable } from "@ui/base-native/pressable";
 import { Pressable, View } from "react-native";
 import { cx } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
@@ -27,19 +28,13 @@ export function QuickDate({
   className,
   testID,
 }: QuickDateProps) {
+  const { props } = usePressable({ onPress, selected, disabled });
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected, disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      testID={testID}
-      className={className}
-    >
+    <Pressable {...props} testID={testID} className={className}>
       {({ pressed }) => (
         <View
           className={cx(
-            "min-h-14 items-center justify-center rounded-soft-xl transition-colors duration-100",
+            "min-h-soft-control-xl items-center justify-center rounded-soft-xl transition-colors duration-100",
             // 没有影子时也要写 shadow-none：去掉影子类会重新挂载，颜色就没有过渡了
             disabled
               ? "bg-soft-bg-disabled shadow-none"
@@ -51,7 +46,7 @@ export function QuickDate({
           <PressLayer pressed={pressed} className="rounded-soft-xl" />
           <Text
             className={cx(
-              "text-soft-md font-semibold",
+              "text-soft-md font-soft-semibold",
               disabled
                 ? "text-soft-text-disabled"
                 : selected

@@ -12,7 +12,6 @@
 | 基础 | 第三方登录按钮 SocialLoginButton    | `social-login-button.tsx`    |
 | 基础 | 第三方标志 SocialLogo               | `social-logo.tsx`            |
 | 基础 | 支付方式标志 PaymentLogo            | `payment-logo.tsx`           |
-| 基础 | 品牌标志 BrandLogo                  | `brand-logo.tsx`             |
 | 基础 | 链接 Link                           | `link.tsx`                   |
 | 基础 | 分割线 Divider                      | `divider.tsx`                |
 | 表单 | 文本框 TextField                    | `text-field.tsx`             |
@@ -61,7 +60,7 @@
 | 展示 | 图片 Image                          | `image.tsx`                  |
 | 展示 | 统计数值 Stat、统计组 StatGroup     | `stat.tsx`                   |
 | 展示 | 描述列表 DescriptionList            | `description-list.tsx`       |
-| 展示 | 卡片 Card                           | `card.tsx`                   |
+| 展示 | 卡片 Card、CardFrame                | `card.tsx`                   |
 | 展示 | 轮播 Carousel                       | `carousel.tsx`               |
 | 展示 | 折叠面板 Accordion                  | `accordion.tsx`              |
 | 展示 | 时间线 Timeline                     | `timeline.tsx`               |

@@ -90,7 +90,7 @@ export function ProgressRing({
       ) : Icon ? (
         <Icon size={size / 2} color={iconColor} />
       ) : (
-        <Text className={cx("font-semibold text-soft-text-primary", SIZES[size].text)}>
+        <Text className={cx("font-soft-semibold text-soft-text-primary", SIZES[size].text)}>
           {percent}%
         </Text>
       )}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Card } from "@ui/mobile-soft/card";
+import { Card, CardFrame } from "@ui/mobile-soft/card";
+import { Text } from "@ui/mobile-soft/text";
 import { toast } from "@ui/mobile-soft/toast";
 import { BookmarkIcon } from "../../../sample-icons";
 import { BROKEN_IMAGE, SAMPLE_IMAGE } from "../../../sample-image";
@@ -54,6 +55,21 @@ export function CardDemo() {
         />
         <Card className="flex-1" image={null} imageHeight={132} title="图片还没到" meta="26 张" />
       </View>
+      {/* 用外框拼：内容和最下面一行自己放 */}
+      <CardFrame
+        action={bookmark}
+        onPress={() => toast.text("点了卡片")}
+        footer={
+          <>
+            <Text className="text-soft-lg font-soft-semibold text-soft-brand-text">¥128</Text>
+            <Text className="text-soft-xs text-soft-text-secondary">起</Text>
+          </>
+        }
+        testID="card-frame"
+      >
+        <Text className="text-soft-lg font-soft-semibold text-soft-text-primary">自己拼的卡片</Text>
+        <Text className="text-soft-md text-soft-text-secondary">最下面一行放价格。</Text>
+      </CardFrame>
     </Section>
   );
 }

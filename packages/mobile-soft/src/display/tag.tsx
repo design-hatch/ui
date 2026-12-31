@@ -75,7 +75,7 @@ export function Tag({
         )}
       >
         {Icon && <Icon size={12} color={iconColor} />}
-        <Text numberOfLines={1} className={cx("shrink text-soft-xs font-medium", look.text)}>
+        <Text numberOfLines={1} className={cx("shrink text-soft-xs font-soft-medium", look.text)}>
           {label}
         </Text>
       </View>

@@ -78,7 +78,7 @@ export function Avatar({
           )}
         >
           {initial ? (
-            <Text className={cx("font-semibold text-soft-brand-text", dimension.text)}>
+            <Text className={cx("font-soft-semibold text-soft-brand-text", dimension.text)}>
               {initial}
             </Text>
           ) : (
@@ -141,7 +141,7 @@ export function AvatarGroup({
             key="rest"
             className="h-10 w-10 items-center justify-center rounded-soft-full bg-soft-bg-disabled"
           >
-            <Text className="text-soft-sm font-semibold text-soft-text-secondary">{`+${rest}`}</Text>
+            <Text className="text-soft-sm font-soft-semibold text-soft-text-secondary">{`+${rest}`}</Text>
           </View>,
         ]
       : shown;

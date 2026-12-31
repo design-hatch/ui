@@ -51,7 +51,7 @@ export function Steps({
     return (
       <View accessible testID={testID} className={cx("gap-2", className)}>
         <View className="flex-row items-center justify-between gap-3">
-          <Text className="shrink text-soft-lg font-semibold text-soft-text-primary">
+          <Text className="shrink text-soft-lg font-soft-semibold text-soft-text-primary">
             {items[index]?.title}
           </Text>
           <Text className="text-soft-sm text-soft-text-secondary">
@@ -93,7 +93,7 @@ type StepProps = StepItem & { index: number; last: boolean; state: StepState };
 
 const TITLES: Record<StepState, string> = {
   done: "text-soft-text-primary",
-  current: "font-semibold text-soft-text-primary",
+  current: "font-soft-semibold text-soft-text-primary",
   upcoming: "text-soft-text-secondary",
   error: "text-soft-error-text",
 };
@@ -177,7 +177,7 @@ function Circle({ index, state }: { index: number; state: StepState }) {
       ) : (
         <Text
           className={cx(
-            "text-soft-sm font-semibold",
+            "text-soft-sm font-soft-semibold",
             state === "current" ? "text-soft-brand-on-solid" : "text-soft-text-secondary",
           )}
         >

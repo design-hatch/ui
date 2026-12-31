@@ -1,3 +1,4 @@
+import { usePressable } from "@ui/base-native/pressable";
 import { Pressable, View } from "react-native";
 import { IconButton } from "../basic/icon-button";
 import { ChevronRightIcon } from "../common/icons";
@@ -25,11 +26,19 @@ export type SectionHeaderProps = {
 /** 区块标题 SectionHeader：放在一段内容的上面，说明这一段是什么。设置这类成组的列表用 ListGroup 的 title */
 export function SectionHeader({ title, action, className, testID }: SectionHeaderProps) {
   const color = useColor(action?.disabled ? "text-disabled" : "text-secondary");
+  const link = usePressable({
+    onPress: action?.onPress,
+    disabled: action?.disabled,
+    label: action && `${title}，${action.label}`,
+  });
   return (
-    <View testID={testID} className={cx("min-h-8 flex-row items-center gap-2", className)}>
+    <View
+      testID={testID}
+      className={cx("min-h-soft-control-sm flex-row items-center gap-2", className)}
+    >
       <Text
         accessibilityRole="header"
-        className="flex-1 text-soft-xl font-semibold text-soft-text-primary"
+        className="flex-1 text-soft-xl font-soft-semibold text-soft-text-primary"
       >
         {title}
       </Text>
@@ -43,17 +52,9 @@ export function SectionHeader({ title, action, className, testID }: SectionHeade
             onPress={action.onPress}
           />
         ) : (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${title}，${action.label}`}
-            accessibilityState={{ disabled: action.disabled }}
-            disabled={action.disabled}
-            // 高 32，点按区域扩大到 48
-            hitSlop={8}
-            onPress={action.onPress}
-          >
+          <Pressable {...link.props}>
             {({ pressed }) => (
-              <View className="min-h-8 flex-row items-center gap-0.5">
+              <View className="min-h-soft-control-sm flex-row items-center gap-0.5">
                 {/* 文字要和内容的右边对齐，所以按下的底色往两边多出一点 */}
                 <PressLayer pressed={pressed} className="-inset-x-2 rounded-soft-full" />
                 <Text

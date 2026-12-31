@@ -1,3 +1,4 @@
+import { usePressable } from "@ui/base-native/pressable";
 import { useAnnounce } from "@ui/base-native/announce";
 import { Pressable, View } from "react-native";
 import { Collapse } from "../common/collapse";
@@ -42,6 +43,8 @@ export function Banner({
 
   const spoken = message === undefined ? title : `${title}，${message}`;
   useAnnounce(visible ? spoken : undefined);
+  const main = usePressable({ onPress: action?.onPress });
+  const close = usePressable({ onPress: onClose, label: "关闭" });
 
   return (
     <Collapse visible={visible}>
@@ -50,7 +53,9 @@ export function Banner({
           <StatusIcon tone={tone} size={20} />
         </View>
         <View className="flex-1 gap-1">
-          <Text className={cx("text-soft-md text-soft-text-primary", detailed && "font-semibold")}>
+          <Text
+            className={cx("text-soft-md text-soft-text-primary", detailed && "font-soft-semibold")}
+          >
             {title}
           </Text>
           {message !== undefined && (
@@ -58,16 +63,15 @@ export function Banner({
           )}
           {action && (
             <Pressable
-              accessibilityRole="button"
+              {...main.props}
               // 一行字高 21，点按区域扩大到 48
               hitSlop={{ top: 14, bottom: 14, left: 12, right: 12 }}
-              onPress={action.onPress}
               className="self-start"
             >
               {({ pressed }) => (
                 <Text
                   className={cx(
-                    "text-soft-md font-semibold transition-opacity duration-100",
+                    "text-soft-md font-soft-semibold transition-opacity duration-100",
                     look.action,
                     pressed ? "opacity-60" : "opacity-100",
                   )}
@@ -80,11 +84,9 @@ export function Banner({
         </View>
         {onClose && (
           <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="关闭"
+            {...close.props}
             // 24 宽、21 高，点按区域扩大到 48
             hitSlop={{ top: 14, bottom: 14, left: 12, right: 12 }}
-            onPress={onClose}
             className="h-[21px] w-6 items-center justify-center"
           >
             {({ pressed }) => (

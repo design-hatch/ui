@@ -3,7 +3,7 @@ import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { Collapse } from "../common/collapse";
 import { ExpandIcon } from "../common/icons";
-import { spokenState } from "@ui/base-native/spoken";
+import { usePressable } from "@ui/base-native/pressable";
 import { cx, useColor } from "../common/lib";
 import { ListGroup } from "../list/list";
 import { move } from "../common/motion";
@@ -42,6 +42,15 @@ export function AccordionItem({
   const [own, setOwn] = useState(defaultExpanded);
   const expanded = !disabled && (controlled ?? own);
   const iconColor = useColor(disabled ? "text-disabled" : "text-secondary");
+  const { props } = usePressable({
+    label: title,
+    disabled,
+    expanded,
+    onPress: () => {
+      setOwn(!expanded);
+      onExpandedChange?.(!expanded);
+    },
+  });
 
   const turn = useSharedValue(expanded ? 1 : 0);
   useEffect(() => {
@@ -54,24 +63,14 @@ export function AccordionItem({
 
   return (
     <View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={title}
-        {...spokenState({ disabled, expanded })}
-        disabled={disabled}
-        onPress={() => {
-          setOwn(!expanded);
-          onExpandedChange?.(!expanded);
-        }}
-        testID={testID}
-      >
+      <Pressable {...props} testID={testID}>
         {({ pressed }) => (
-          <View className="min-h-14 flex-row items-center gap-3 px-4 py-2">
+          <View className="min-h-soft-row flex-row items-center gap-3 px-4 py-2">
             <PressLayer pressed={pressed} />
             <Text
               className={cx(
                 "flex-1 text-soft-lg",
-                expanded && "font-semibold",
+                expanded && "font-soft-semibold",
                 disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
               )}
             >

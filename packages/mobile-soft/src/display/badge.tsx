@@ -31,7 +31,7 @@ export function Badge({ count, text, accessibilityLabel, className }: BadgeProps
         <View className="min-h-[18px] min-w-[18px] items-center justify-center rounded-soft-full bg-soft-error-solid px-1.5">
           <Text
             accessibilityLabel={accessibilityLabel}
-            className="text-soft-2xs font-semibold text-soft-error-on-solid"
+            className="text-soft-2xs font-soft-semibold text-soft-error-on-solid"
           >
             {content}
           </Text>
