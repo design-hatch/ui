@@ -26,6 +26,7 @@
     "./spinner": "./src/feedback/spinner.tsx",
     "./text": "./src/common/text.tsx",
     "./text-field": "./src/form/text-field.tsx",
+    "./use-sides": "./src/common/use-sides.ts",
     "./theme.css": "./src/theme.css",
     "./package.json": "./package.json"
   },
@@ -94,6 +95,10 @@
       "./text-field": {
         "types": "./dist/form/text-field.d.ts",
         "default": "./dist/form/text-field.js"
+      },
+      "./use-sides": {
+        "types": "./dist/common/use-sides.d.ts",
+        "default": "./dist/common/use-sides.js"
       },
       "./theme.css": "./dist/theme.css",
       "./package.json": "./package.json"

@@ -1,7 +1,8 @@
 import { View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { cx } from "../common/lib";
-import { type ProgressState, useProgress } from "../parts/progress";
+import { motion } from "../common/motion";
+import { type ProgressState, useProgress } from "@ui/base-native/progress";
 import { StatusIcon } from "./status-icon";
 import { Text } from "../common/text";
 
@@ -34,7 +35,13 @@ export function ProgressBar({
   detail,
   className,
 }: ProgressBarProps) {
-  const { percent, animated, accessibility } = useProgress({ value, state, label, result });
+  const { percent, animated, accessibility } = useProgress({
+    motion,
+    value,
+    state,
+    label,
+    result,
+  });
   // 填充和轨道一样长，往左移出去没完成的部分，这样右端一直是圆的
   const slide = useAnimatedStyle(() => ({
     transform: [{ translateX: `${animated.get() - 100}%` }],

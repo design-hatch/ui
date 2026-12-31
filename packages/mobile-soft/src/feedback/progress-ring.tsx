@@ -2,7 +2,8 @@ import { View } from "react-native";
 import Animated, { useAnimatedProps } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 import { cx, type IconComponent, useColor } from "../common/lib";
-import { type ProgressState, useProgress } from "../parts/progress";
+import { motion } from "../common/motion";
+import { type ProgressState, useProgress } from "@ui/base-native/progress";
 import { StatusIcon } from "./status-icon";
 import { Text } from "../common/text";
 
@@ -45,7 +46,13 @@ export function ProgressRing({
   result = state === "error" ? "失败" : "已完成",
   className,
 }: ProgressRingProps) {
-  const { percent, animated, accessibility } = useProgress({ value, state, label, result });
+  const { percent, animated, accessibility } = useProgress({
+    motion,
+    value,
+    state,
+    label,
+    result,
+  });
   const track = useColor("border-default");
   const fill = useColor(COLORS[state]);
   const iconColor = useColor("text-secondary");

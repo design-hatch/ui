@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable } from "react-native";
-import { InputField, type InputFieldProps } from "../common/field";
+import { InputField, type InputFieldProps } from "../parts/field";
 import { EyeIcon, EyeOffIcon } from "../common/icons";
 import { useColor } from "../common/lib";
 

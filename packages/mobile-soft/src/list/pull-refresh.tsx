@@ -32,7 +32,7 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { haptic } from "../common/haptics";
+import { haptic } from "@ui/base-native/haptics";
 import { ArrowDownIcon, ArrowUpIcon } from "../common/icons";
 import { cx, useColor } from "../common/lib";
 import { ListStatus } from "../parts/list-status";

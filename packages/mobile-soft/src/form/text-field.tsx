@@ -1,7 +1,7 @@
 import type { TextInputHandle } from "@ui/base-native/text-input";
 import type { ReactNode } from "react";
 import { Pressable } from "react-native";
-import { type FieldClassNames, InputField, type InputFieldProps } from "../common/field";
+import { type FieldClassNames, InputField, type InputFieldProps } from "../parts/field";
 import { CheckIcon, CloseIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { Text } from "../common/text";

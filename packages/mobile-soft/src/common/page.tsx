@@ -1,11 +1,10 @@
-import { type ComponentRef, type ReactNode, type Ref, useCallback, useRef, useState } from "react";
-import { ScrollView, type ScrollViewProps, TextInput, View, type ViewStyle } from "react-native";
+import { usePageScroll } from "@ui/base-native/page-scroll";
+import type { ComponentRef, ReactNode, Ref } from "react";
+import { ScrollView, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BottomBar, type BottomBarProps } from "../navigation/bottom-bar";
-import { useKeyboardOverlap } from "@ui/base-native/keyboard";
 import { PullRefresh } from "../list/pull-refresh";
 import { TopBar, type TopBarProps } from "../navigation/top-bar";
-import { useScrolled } from "./use-scrolled";
 import { TAB_BAR_SPACE, useSides } from "./use-sides";
 
 /** 正在填的那一项，下边离操作栏或键盘这么远 */
@@ -50,75 +49,17 @@ export function Page({
 }: PageProps) {
   const insets = useSafeAreaInsets();
   const sides = useSides(16);
-  const page = useRef<ComponentRef<typeof View>>(null);
-  // 有操作栏时，由它让开键盘
-  const keyboard = useKeyboardOverlap(page, !bottom);
-  const { scrolled, onScroll } = useScrolled(bar.variant === "large" ? LARGE_TITLE : 0);
-
-  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
-  const attach = useCallback(
-    (instance: ComponentRef<typeof ScrollView> | null) => {
-      scroller.current = instance;
-      if (typeof ref === "function") ref(instance);
-      else if (ref) ref.current = instance;
-    },
-    [ref],
-  );
-  const inside = useRef<ComponentRef<typeof View>>(null);
-  const size = useRef({ offset: 0, viewport: 0, content: 0 });
-  // 下面还有内容，操作栏才有上边缘的影子
-  const [covering, setCovering] = useState(false);
-  const measure = (next: Partial<typeof size.current>) => {
-    Object.assign(size.current, next);
-    const { offset, viewport, content } = size.current;
-    setCovering(content - offset > viewport + 1);
-  };
-
-  /** 正在填的那一项整个露出来，已经看得到就不动。一项太高时只管输入框 */
-  const reveal = () => {
-    const content = inside.current;
-    const input = TextInput.State.currentlyFocusedInput();
-    if (!content || !input) return;
-    let item: typeof input.parentElement = input;
-    while (item.parentElement !== content) {
-      // 不在这一页里，例如在弹层里
-      if (!item.parentElement) return;
-      item = item.parentElement;
-    }
-    const { offset, viewport } = size.current;
-    const start = content.getBoundingClientRect().y;
-    const whole = item.getBoundingClientRect();
-    const fits = whole.height + GAP + 8 <= viewport;
-    const { y, height } = fits ? whole : input.getBoundingClientRect();
-    const top = y - start;
-    const next = Math.min(
-      Math.max(offset, top + height + (fits ? GAP : REVEAL) - viewport),
-      Math.max(0, top - 8),
-    );
-    if (next !== offset) scroller.current?.scrollTo({ y: next });
-  };
-
-  const scroll: Omit<ScrollViewProps, "ref"> = {
-    innerViewRef: inside,
-    keyboardDismissMode: "on-drag",
-    keyboardShouldPersistTaps: "handled",
-    // 键盘弹出时这一块是慢慢变矮的，iOS 会按还没变矮的高度截住，滚不到位
-    scrollToOverflowEnabled: true,
-    onScroll: (event) => {
-      onScroll(event);
-      measure({ offset: event.nativeEvent.contentOffset.y });
-    },
-    onLayout: ({ nativeEvent }) => {
-      measure({ viewport: nativeEvent.layout.height });
-      reveal();
-    },
-    // 多行文本越写越高，跟着往上滚
-    onContentSizeChange: (_width, content) => {
-      measure({ content });
-      reveal();
-    },
-    // 键盘开着时换到另一项
-    onFocus: reveal,
+  const { page, keyboard, scrolled, covering, attach, scroll } = usePageScroll({
+    ref,
+    // 有操作栏时，由它让开键盘
+    avoidKeyboard: !bottom,
+    scrolledAfter: bar.variant === "large" ? LARGE_TITLE : 0,
+    clearance: GAP,
+    inputClearance: REVEAL,
+  });
+  const area = {
+    ...scroll,
+    ref: attach,
     contentContainerStyle: {
       // 内容少时也占满，页尾才贴得到底
       flexGrow: 1,
@@ -134,11 +75,11 @@ export function Page({
     <View ref={page} className="flex-1 bg-soft-bg-page" style={{ paddingBottom: keyboard }}>
       <TopBar {...bar} scrolled={scrolled} />
       {onRefresh ? (
-        <PullRefresh {...scroll} ref={attach} onRefresh={onRefresh}>
+        <PullRefresh {...area} onRefresh={onRefresh}>
           {children}
         </PullRefresh>
       ) : (
-        <ScrollView {...scroll} ref={attach} className="flex-1">
+        <ScrollView {...area} className="flex-1">
           {children}
         </ScrollView>
       )}

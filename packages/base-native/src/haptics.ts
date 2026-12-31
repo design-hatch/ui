@@ -1,20 +1,68 @@
-/**
- * 什么时候震：tick 是选择器滚过一格、索引条换字母；threshold 是下拉到可以松手、左滑过一半；
- * long-press 是长按弹出菜单；detect 是扫到码；success、error 是重要的提交成功和失败
- */
-export type HapticMoment = "tick" | "threshold" | "long-press" | "detect" | "success" | "error";
+import {
+  AndroidHaptics,
+  impactAsync,
+  ImpactFeedbackStyle,
+  notificationAsync,
+  NotificationFeedbackType,
+  performAndroidHapticsAsync,
+  selectionAsync,
+} from "expo-haptics";
+import { Platform } from "react-native";
 
-// 这里现在只有类型。震动还在各套组件库的 haptics.ts 里，以后搬进本文件，规格见 docs/mobile/behavior.md。
 // 单独一个入口：只有引用了它的应用才需要装 expo-haptics。
+
+/** 每种时机在两个系统上各用哪种预设的震动。普通按钮、切换页面、滚动和打字都不震 */
+const HAPTICS = {
+  /** 选择器滚过一格、索引条换字母 */
+  tick: { ios: selectionAsync, android: AndroidHaptics.Segment_Tick },
+  /** 下拉到可以松手、左滑过一半 */
+  threshold: {
+    ios: () => impactAsync(ImpactFeedbackStyle.Light),
+    // expo-haptics 没有 GESTURE_THRESHOLD_ACTIVATE，用同一组里的 GESTURE_START
+    android: AndroidHaptics.Gesture_Start,
+  },
+  /** 长按弹出菜单 */
+  "long-press": {
+    ios: () => impactAsync(ImpactFeedbackStyle.Medium),
+    android: AndroidHaptics.Long_Press,
+  },
+  /** 扫到码 */
+  detect: {
+    ios: () => impactAsync(ImpactFeedbackStyle.Light),
+    android: AndroidHaptics.Confirm,
+  },
+  /** 重要的提交成功 */
+  success: {
+    ios: () => notificationAsync(NotificationFeedbackType.Success),
+    android: AndroidHaptics.Confirm,
+  },
+  /** 重要的提交失败 */
+  error: {
+    ios: () => notificationAsync(NotificationFeedbackType.Error),
+    android: AndroidHaptics.Reject,
+  },
+} as const;
+
+/** 什么时候震，每一种的意思写在上面的表里 */
+export type HapticMoment = keyof typeof HAPTICS;
 
 /** 项目自己的震动封装：收到时机，自己决定怎么震 */
 export type HapticHandler = (moment: HapticMoment) => void;
 
-/**
- * haptic(moment)：震一下。组件库在该震的时候调用；基础库里的手势自己不震，只通过回调告诉组件库到了时机。
- * 没登记过就用默认的：按规格里的表调用 expo-haptics 的系统预设，跟随手机的震动开关，设备不支持时忽略
- */
-export type Haptic = (moment: HapticMoment) => void;
+let registered: HapticHandler | null = null;
 
-/** setHaptics(handler)：应用启动时登记自己的震动封装，之后 haptic 都交给它；传 null 换回默认的 */
-export type SetHaptics = (handler: HapticHandler | null) => void;
+/** 应用启动时登记自己的震动封装，之后都交给它，几套组件库一起换；传 null 换回默认的 */
+export function setHaptics(handler: HapticHandler | null): void {
+  registered = handler;
+}
+
+/**
+ * 震一下，跟随手机的震动开关。组件库在该震的时候调用；
+ * 基础库里的手势自己不震，只通过回调告诉组件库到了时机
+ */
+export function haptic(moment: HapticMoment): void {
+  if (registered) return registered(moment);
+  const { ios, android } = HAPTICS[moment];
+  // 震动只是附加的反馈，设备不支持时忽略
+  (Platform.OS === "ios" ? ios() : performAndroidHapticsAsync(android)).catch(() => {});
+}

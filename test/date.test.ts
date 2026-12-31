@@ -8,7 +8,7 @@ import {
   snapMinutes,
   startOfMonth,
   weeksOf,
-} from "../packages/mobile-soft/src/common/date.ts";
+} from "../packages/base-native/src/date.ts";
 
 const zone = process.env.TZ;
 afterEach(() => {

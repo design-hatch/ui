@@ -12,7 +12,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } fr
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
-import { KeyboardReady } from "./keyboard";
+import { KeyboardReady } from "./keyboard-ready";
 import type { Motion, PresenceSpeed } from "./motion";
 import { OverlayOpen } from "./overlay-open";
 import { cancelLeaving, gone, startLeaving, waitTurn } from "./overlay-queue";

@@ -46,12 +46,14 @@ const within = (dir: string, path: string) => relative(dir, path).split(sep).joi
 
 /**
  * package.json 里应有的两份 exports：仓库里指向源码，发布时指向 dist。
- * 登记的组件和 common/ 里的对外，路径不带分类；parts/ 不对外
+ * 登记的组件和零件对外，路径不带分类；parts/ 不对外
  */
 export function libraryExports({ dir, catalog }: Pick<Library, "dir" | "catalog">) {
   const components = allComponents(catalog);
   const open = [...listSources(resolve(dir, "src")).values()]
-    .filter(({ name, group }) => group === COMMON || components[name])
+    .filter(({ name, group }) =>
+      group === COMMON ? catalog.shared?.includes(name) : components[name],
+    )
     .sort((a, b) => (a.name < b.name ? -1 : 1));
   const files: [string, string][] = [
     ...open.map(({ name, path }): [string, string] => [`./${name}`, `./${within(dir, path)}`]),
@@ -72,6 +74,24 @@ export function libraryExports({ dir, catalog }: Pick<Library, "dir" | "catalog"
   };
 }
 
+/** common/ 里的文件和 catalog.ts 的 shared 对不上的地方：不想对外的放 parts/，不留在 common/ 里 */
+export function sharedMismatches(sources: Iterable<Source>, { shared = [] }: Catalog): string[] {
+  const found = new Set(
+    [...sources].filter(({ group }) => group === COMMON).map(({ name }) => name),
+  );
+  return [
+    ...[...found]
+      .filter((name) => !shared.includes(name))
+      .map(
+        (name) =>
+          `src/common/${name} 没有登记：要对外就写进 catalog.ts 的 shared，不对外就挪到 parts/`,
+      ),
+    ...shared
+      .filter((name) => !found.has(name))
+      .map((name) => `catalog.ts 的 shared 里登记了 ${name}，src/common/ 里没有`),
+  ];
+}
+
 /**
  * 把组件库的源码整理成和安装清单一样的形状，好用同一套检查。
  * 登记和目录对不上、引用了没写进 package.json 的包、相对路径指不到 src/ 里的源码，都直接报错
@@ -83,6 +103,7 @@ export function buildLibraryItems({ dir, catalog, manifest }: Library): Registry
     file: "catalog.ts",
     dir: "src",
   });
+  problems.push(...sharedMismatches(sources.values(), catalog));
   if (problems.length > 0) throw new Error(problems.join("\n"));
   const components = allComponents(catalog);
   /** 不带扩展名的路径 → 引用时的名字 */

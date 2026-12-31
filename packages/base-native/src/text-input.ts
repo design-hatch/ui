@@ -1,9 +1,10 @@
 import { type ComponentRef, type Ref, useImperativeHandle, useRef, useState } from "react";
 import type { PressableProps, TextInput, TextInputProps, TextProps, ViewProps } from "react-native";
 import { useAutoFocus } from "./keyboard";
-import { isLabelCollapsed } from "./label-state";
+import { isLabelCollapsed, spokenLabel } from "./label-state";
+import { useTouchArea } from "./touch-area";
 
-export { isLabelCollapsed, type LabelState } from "./label-state";
+export { isLabelCollapsed, type LabelState, spokenLabel } from "./label-state";
 
 /** 从外面让它开始输入，例如键盘上点了“下一项” */
 export type TextInputHandle = { focus: () => void };
@@ -13,6 +14,8 @@ export type TextInputOptions = {
   ref?: Ref<TextInputHandle>;
   /** 读屏念的名字。画面上显不显示、放在哪里由组件库定 */
   label: string;
+  /** 填写的要求，例如“必填”，读屏接在 label 后面念。画面上显不显示、放在哪里由组件库定 */
+  requirement?: string;
   value: string;
   onChangeText?: (value: string) => void;
   /** 框下面的说明，读屏当作提示念 */
@@ -46,8 +49,11 @@ export type TextInputState = {
   /** 开始输入、结束输入，给框里自己的按钮用，例如清除以后接着输入 */
   focus: () => void;
   blur: () => void;
-  /** 展开到包住整个框的 Pressable 上：点框里任何地方都开始输入，读屏不把框当成一个元素 */
-  box: Pick<PressableProps, "accessible" | "disabled" | "onPress">;
+  /**
+   * 展开到包住整个框的 Pressable 上：点框里任何地方都开始输入，读屏不把框当成一个元素；
+   * 量高度，不到 48 时上下补够点按区域。要自己写 onLayout 时，hitSlop 也要一起写
+   */
+  box: Pick<PressableProps, "accessible" | "disabled" | "hitSlop" | "onLayout" | "onPress">;
   /** 展开到 TextInput 上，写在使用方传来的其余属性后面。不带提示文字、颜色和样式 */
   field: Pick<
     TextInputProps,
@@ -61,7 +67,7 @@ export type TextInputState = {
     | "onFocus"
     | "onBlur"
   > & { ref: Ref<ComponentRef<typeof TextInput>> };
-  /** 展开到画面上那份标签文字上：读屏不单独念它，名字已经在输入框上 */
+  /** 展开到画面上的标签和“必填”这类要求上：读屏不单独念它们，已经在输入框的名字里 */
   label: Pick<TextProps, "accessible" | "importantForAccessibility">;
   /** 展开到框下面那一行（说明或错误）的容器上：文字变了，Android 读屏会念出来 */
   note: Pick<ViewProps, "accessibilityLiveRegion">;
@@ -74,6 +80,7 @@ export type TextInputState = {
 export function useTextInput({
   ref: outerRef,
   label,
+  requirement,
   value,
   onChangeText,
   helper,
@@ -89,6 +96,7 @@ export function useTextInput({
   const focus = () => ref.current?.focus();
   useImperativeHandle(outerRef, () => ({ focus: () => ref.current?.focus() }), []);
   const autoFocus = useAutoFocus(ref, wantsFocus);
+  const { slop, measure } = useTouchArea();
   const [focused, setFocused] = useState(false);
   const empty = value === "";
   const editable = !disabled && !readOnly;
@@ -100,11 +108,18 @@ export function useTextInput({
     collapsed: isLabelCollapsed({ empty, active: focused, error, disabled, placeholder }),
     focus,
     blur: () => ref.current?.blur(),
-    box: { accessible: false, disabled: !editable, onPress: focus },
+    box: {
+      accessible: false,
+      disabled: !editable,
+      // 左右已经够宽，只补上下
+      hitSlop: slop === undefined ? undefined : { top: slop, bottom: slop },
+      onLayout: measure,
+      onPress: focus,
+    },
     field: {
       ref,
       autoFocus,
-      accessibilityLabel: label,
+      accessibilityLabel: spokenLabel(label, requirement),
       accessibilityState: { disabled: !editable },
       accessibilityHint: error ?? helper,
       editable,

@@ -11,7 +11,7 @@ import { PageState } from "@ui/mobile-soft/page-state";
 import { SwipeAction, type SwipeActionProps } from "@ui/mobile-soft/swipe-action";
 import { Text } from "@ui/mobile-soft/text";
 import { TopBar } from "@ui/mobile-soft/top-bar";
-import { useScrolled } from "@ui/mobile-soft/use-scrolled";
+import { useScrolled } from "@ui/base-native/scrolled";
 import { TAB_BAR_SPACE } from "@ui/mobile-soft/use-sides";
 import { BellIcon, MailOpenIcon, MessageIcon } from "../sample-icons";
 import { Initial } from "./list-leading";

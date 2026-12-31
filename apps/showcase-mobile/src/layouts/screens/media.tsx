@@ -11,7 +11,7 @@ import {
 import { useSafeAreaFrame } from "react-native-safe-area-context";
 import { useStatusBarStyle } from "@ui/mobile-soft/status-bar";
 import { TopBar } from "@ui/mobile-soft/top-bar";
-import { useScrolled } from "@ui/mobile-soft/use-scrolled";
+import { useScrolled } from "@ui/base-native/scrolled";
 import { useSides } from "@ui/mobile-soft/use-sides";
 import { LONG_WAIT, wait } from "../../samples/fake-load";
 import { soon } from "../../soon";

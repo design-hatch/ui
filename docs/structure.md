@@ -29,17 +29,18 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 
 - 按下面几种目录放，一个组件一个文件，同一套里不能重名：
   - 分类目录放对外的组件，一个目录对应设计稿组件库的一页，例如 `basic/` 是“基础”，`form/` 是“表单”。
-  - `common/` 放组件和页面都会用的，例如 `lib.ts`、`icons.tsx`。项目也会直接引用，改名、删掉都算不兼容的改动。
+  - `common/` 放组件和页面都会用的，例如 `lib.ts`、`icons.tsx`。项目也会直接引用，改名、删掉都算不兼容的改动。移动端要逐个登记在 `catalog.ts` 的 `shared`，没登记的 `pnpm check` 会报。
   - `parts/` 放只给组件内部用的，可以随时改。页面不能引用，`pnpm check` 会查；页面也要用时，先挪到 `common/`。
-- 对外的组件按分类目录分组登记，和目录里的文件对不上时 `pnpm check` 会报错；`common/` 和 `parts/` 里的不登记。新增一个组件：文件放进分类目录，登记到同一组，再到展示应用的 `src/demos/`（移动端是 `src/demos/<风格名>/`）里同一个分类目录写一个同名的示例。
+- 对外的组件按分类目录分组登记，和目录里的文件对不上时 `pnpm check` 会报错；`common/`（移动端除外）和 `parts/` 里的不登记。新增一个组件：文件放进分类目录，登记到同一组，再到展示应用的 `src/demos/`（移动端是 `src/demos/<风格名>/`）里同一个分类目录写一个同名的示例。
 - 引用时不写分类。这样以后调整分类，装过的项目不用改。
 
 移动端组件库：
 
-- 在 `catalog.ts` 里登记。源码之间用相对路径引用；应用按包名引用，例如 `@ui/mobile-soft/button`，`common/` 里的也一样，`parts/` 不对外。
+- 在 `catalog.ts` 里登记。源码之间用相对路径引用；应用按包名引用，例如 `@ui/mobile-soft/button`，`shared` 里登记的 `common/` 文件也一样，`parts/` 不对外。
 - 目录名里的风格名（`mobile-soft` 的 `soft`）是这套的类名和变量前缀。新增一套时，把风格名登记到 `packages/tokens/src/theme.ts` 的 `MOBILE_STYLES`，从它的设计稿导出 `design/mobile/tokens-<风格名>.json`（见[开发](development.md#改了设计变量以后)），`pnpm build` 生成 `dist/native-<风格名>.css`，由它的 `src/theme.css` 引入。刚建好、还没有组件和主题的库，`catalog.ts` 的 `groups` 留空，不放 `src/theme.css`。
-- `package.json` 的两份 `exports` 由 `catalog.ts` 和 `common/` 生成：增删、改名对外的文件后运行 `pnpm gen:exports`，过期了 `pnpm check` 会报。
+- `package.json` 的两份 `exports` 由 `catalog.ts` 生成：增删、改名对外的文件后运行 `pnpm gen:exports`，过期了 `pnpm check` 会报。
 - 能引用的包写在 `package.json` 的 `peerDependencies` 里，由应用安装。基础库 `@ui/base-native` 也写在这里：整个应用只能有一份，弹层才排同一个队。
+- 几套组件库里同名的组件和零件，参数、哪些必填、`classNames` 的部位要一样，`pnpm check` 会比。有意不同的写进 `packages/registry-builder/src/parity.ts` 的 `EXCEPTIONS`，写明原因；不再不同时要删掉，不然也会报。取值和类型不比。
 - `src/theme.css` 引入主题变量，并写明要扫描的位置，应用只引这一个文件。
 
 移动端的基础库和组件库这样分：

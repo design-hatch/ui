@@ -1,11 +1,4 @@
-import {
-  type ComponentRef,
-  createContext,
-  type RefObject,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import { type ComponentRef, type RefObject, useContext, useEffect, useState } from "react";
 import {
   Dimensions,
   Keyboard,
@@ -16,6 +9,7 @@ import {
   type TextInput,
   type View,
 } from "react-native";
+import { KeyboardReady } from "./keyboard-ready";
 
 /**
  * 键盘是不是真的开着。iOS 上没开也会报“出现”：转屏、折叠时报的是原来的位置，没贴着屏幕底边；
@@ -72,9 +66,6 @@ export function useKeyboardOverlap(
 
   return overlap;
 }
-
-/** 所在的窗口能不能弹键盘了。只有浮层是单独的窗口，由 Overlay 传；写在页面里的一直能 */
-export const KeyboardReady = createContext(true);
 
 /**
  * 一出现就开始输入。返回值传给 TextInput 的 autoFocus，不要直接传使用方给的那个：

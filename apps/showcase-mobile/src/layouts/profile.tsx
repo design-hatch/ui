@@ -11,7 +11,7 @@ import { Stat, StatGroup } from "@ui/mobile-soft/stat";
 import { Tabs } from "@ui/mobile-soft/tabs";
 import { Text } from "@ui/mobile-soft/text";
 import { TopBar } from "@ui/mobile-soft/top-bar";
-import { useScrolled } from "@ui/mobile-soft/use-scrolled";
+import { useScrolled } from "@ui/base-native/scrolled";
 import { useSides } from "@ui/mobile-soft/use-sides";
 import type { Post } from "./home";
 

@@ -4,7 +4,7 @@ import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-cont
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { ActionSheet } from "@ui/mobile-soft/action-sheet";
 import { BottomBar } from "@ui/mobile-soft/bottom-bar";
-import { formatDay } from "@ui/mobile-soft/date";
+import { formatDay } from "@ui/base-native/date";
 import { CircleXIcon, EllipsisIcon, MapPinIcon } from "@ui/mobile-soft/icons";
 import { ImageFill } from "@ui/mobile-soft/image-fill";
 import { type IconComponent, useColor } from "@ui/mobile-soft/lib";
@@ -14,7 +14,7 @@ import { SectionHeader } from "@ui/mobile-soft/section-header";
 import { Tag, type TagTone } from "@ui/mobile-soft/tag";
 import { Text } from "@ui/mobile-soft/text";
 import { TopBar } from "@ui/mobile-soft/top-bar";
-import { useScrolled } from "@ui/mobile-soft/use-scrolled";
+import { useScrolled } from "@ui/base-native/scrolled";
 import { useSides } from "@ui/mobile-soft/use-sides";
 import {
   BookmarkFilledIcon,

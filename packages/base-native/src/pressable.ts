@@ -1,7 +1,7 @@
-import { useState } from "react";
-import type { AccessibilityRole, LayoutChangeEvent, PressableProps, ViewProps } from "react-native";
-import { allSides, isInactive, type PressStatus, touchSlop } from "./press-state";
+import type { AccessibilityRole, PressableProps, ViewProps } from "react-native";
+import { allSides, isInactive, type PressStatus } from "./press-state";
 import { spokenState } from "./spoken";
+import { useTouchArea } from "./touch-area";
 
 export type { PressStatus } from "./press-state";
 
@@ -61,11 +61,7 @@ export function usePressable({
   expanded,
   value,
 }: PressableOptions): PressableState {
-  // 存补多少，不存高度：够高的内容再变高变矮，不用重新渲染
-  const [slop, setSlop] = useState(() => touchSlop());
-  const [measure] = useState(() => ({ nativeEvent }: LayoutChangeEvent) => {
-    setSlop(touchSlop(nativeEvent.layout.height));
-  });
+  const { slop, measure } = useTouchArea();
   const inactive = isInactive({ disabled, status, pressable: onPress !== undefined });
   const spoken = {
     accessibilityLabel: label,

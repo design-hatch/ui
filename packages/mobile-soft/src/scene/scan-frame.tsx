@@ -11,7 +11,7 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 import { Cutout, type Size } from "../parts/cutout";
-import { haptic } from "../common/haptics";
+import { haptic } from "@ui/base-native/haptics";
 import { useColor } from "../common/lib";
 import { StatusIcon } from "../feedback/status-icon";
 import { Text } from "../common/text";

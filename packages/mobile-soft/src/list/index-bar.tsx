@@ -4,7 +4,7 @@ import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { FadeLayer } from "../common/fade-layer";
-import { haptic } from "../common/haptics";
+import { haptic } from "@ui/base-native/haptics";
 import { cx } from "../common/lib";
 import { move, usePresence } from "../common/motion";
 import { PopIn } from "../parts/pop-in";

@@ -4,7 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanima
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ActionSheet } from "@ui/mobile-soft/action-sheet";
 import { Dialog } from "@ui/mobile-soft/dialog";
-import { haptic } from "@ui/mobile-soft/haptics";
+import { haptic } from "@ui/base-native/haptics";
 import { IconButton } from "@ui/mobile-soft/icon-button";
 import { EllipsisIcon, HeartFilledIcon, HeartIcon, TrashIcon } from "@ui/mobile-soft/icons";
 import { type IconComponent, useColor } from "@ui/mobile-soft/lib";

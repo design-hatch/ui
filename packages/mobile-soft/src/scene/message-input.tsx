@@ -1,7 +1,7 @@
 import { type ComponentRef, type Ref, useImperativeHandle, useRef, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { FieldOutline, type InputProps } from "../common/field";
+import { FieldOutline, type InputProps } from "../parts/field";
 import { ArrowUpIcon, PlusIcon } from "../common/icons";
 import { useAutoFocus, useKeyboardOverlap } from "@ui/base-native/keyboard";
 import { cx, type IconComponent, useColor } from "../common/lib";

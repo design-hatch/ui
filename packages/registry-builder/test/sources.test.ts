@@ -142,7 +142,7 @@ function makeLibrary(t: TestContext, files: Record<string, string>): Library {
     platform: "mobile",
     style: "test",
     dir,
-    catalog: { groups: { basic: config.groups.basic } },
+    catalog: { groups: { basic: config.groups.basic }, shared: ["lib"] },
     manifest: {
       name: "@ui/mobile-test",
       exports: {},
@@ -152,7 +152,7 @@ function makeLibrary(t: TestContext, files: Record<string, string>): Library {
   };
 }
 
-test("组件库对外的是登记的组件和 common，路径不带分类", (t) => {
+test("组件库对外的是登记的组件和零件，路径不带分类", (t) => {
   const library = makeLibrary(t, {
     "basic/button.tsx": "",
     "basic/link.tsx": "",
@@ -196,4 +196,11 @@ test("组件库里引用没写进 package.json 的包、指不到源码的路径
   assert.throws(() => build('import { x } from "@/components/ui/button";'), /没有登记/);
   assert.throws(() => build('import { x } from "../parts/gone";'), /不存在/);
   assert.throws(() => build('import { x } from "../../catalog";'), /不存在/);
+});
+
+test("common 里的零件要登记，登记了的要有文件", (t) => {
+  const components = { "basic/button.tsx": "", "basic/link.tsx": "" };
+  const extra = { ...components, "common/lib.ts": "", "common/field.tsx": "" };
+  assert.throws(() => buildLibraryItems(makeLibrary(t, extra)), /common\/field 没有登记/);
+  assert.throws(() => buildLibraryItems(makeLibrary(t, components)), /登记了 lib/);
 });

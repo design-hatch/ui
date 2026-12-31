@@ -1,6 +1,6 @@
 import { View } from "react-native";
 import { PageState } from "@ui/mobile-soft/page-state";
-import { formatDay } from "@ui/mobile-soft/date";
+import { formatDay } from "@ui/base-native/date";
 import { StateArea } from "@ui/mobile-soft/state-area";
 import { TopBar } from "@ui/mobile-soft/top-bar";
 import type { Activity } from "./activity-detail";

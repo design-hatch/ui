@@ -46,11 +46,5 @@ export function useColor(token: string): string {
   return typeof value === "string" ? value : "transparent";
 }
 
-/** 取高度变量，用来算点按区域。项目没有覆盖这个变量时读不到，用 fallback，要和设计里的数值一致 */
-export function useHeight(token: string, fallback: number): number {
-  const value = useNativeVariable(`--height-dense-${token}`);
-  return typeof value === "number" ? value : fallback;
-}
-
 /** 图标组件，lucide-react-native 的图标可以直接传 */
 export type IconComponent = ComponentType<{ size?: number; color?: string }>;

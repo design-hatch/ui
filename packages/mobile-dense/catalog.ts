@@ -31,4 +31,17 @@ export default {
       },
     },
   },
+  // common/ 里对外的零件
+  shared: [
+    "fade-layer",
+    "icons",
+    "lib",
+    "motion",
+    "overlay",
+    "popup",
+    "press-layer",
+    "sheet",
+    "text",
+    "use-sides",
+  ],
 } as const satisfies Catalog;

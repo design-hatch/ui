@@ -1,7 +1,7 @@
 import { type ComponentRef, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { fieldBackground, FieldOutline, type InputProps } from "../common/field";
+import { fieldBackground, FieldOutline, type InputProps } from "../parts/field";
 import { CircleXIcon, SearchIcon } from "../common/icons";
 import { useAutoFocus } from "@ui/base-native/keyboard";
 import { cx, useColor } from "../common/lib";

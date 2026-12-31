@@ -20,9 +20,14 @@ export type RegistryGroup = {
 export type Catalog = {
   /**
    * 对外的组件，键是源码里的目录名，登记的要和目录里的文件一致。
-   * common/ 和 parts/ 里的不登记
+   * common/ 里的登记在 shared，parts/ 里的不登记
    */
   groups: Readonly<Record<string, RegistryGroup>>;
+  /**
+   * common/ 里对外的零件，写文件名。只有打成包的组件库写：和组件一样算对外接口，改名、删掉都不兼容，
+   * 所以要一个一个登记。只给组件内部用的放 parts/
+   */
+  shared?: readonly string[];
 };
 
 /** 一个端的清单配置。写在 registry/<端>/registry.ts 里默认导出，用 as const satisfies RegistryConfig 检查 */

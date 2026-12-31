@@ -6,7 +6,7 @@ import { ListGroup, ListItem } from "@ui/mobile-soft/list";
 import { SectionHeader } from "@ui/mobile-soft/section-header";
 import { SegmentedControl } from "@ui/mobile-soft/segmented-control";
 import { TopBar } from "@ui/mobile-soft/top-bar";
-import { useScrolled } from "@ui/mobile-soft/use-scrolled";
+import { useScrolled } from "@ui/base-native/scrolled";
 import { useSides } from "@ui/mobile-soft/use-sides";
 import { categoriesOf, componentsIn, type Style, STYLES } from "../gallery";
 import { SCREENS } from "../layouts/catalog";

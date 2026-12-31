@@ -12,9 +12,9 @@ import { GestureDetector, useLongPressGesture } from "react-native-gesture-handl
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
-import { haptic } from "../common/haptics";
+import { haptic } from "@ui/base-native/haptics";
 import { cx, type IconComponent, useColor } from "../common/lib";
-import { closeOpenRow } from "../parts/open-row";
+import { closeOpenRow } from "@ui/base-native/open-row";
 import { Overlay } from "../common/overlay";
 import { PopIn } from "../parts/pop-in";
 import { PressLayer } from "../common/press-layer";

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AccessibilityInfo, Pressable, View } from "react-native";
-import { dayNumber, formatDay, formatMonth, startOfMonth, weeksOf } from "../common/date";
+import { dayNumber, formatDay, formatMonth, startOfMonth, weeksOf } from "@ui/base-native/date";
 import { FadeLayer } from "../common/fade-layer";
 import { IconButton } from "../basic/icon-button";
 import { ChevronLeftIcon, ChevronRightIcon } from "../common/icons";

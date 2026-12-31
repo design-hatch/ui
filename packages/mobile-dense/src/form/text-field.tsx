@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode, Ref } from "react";
 import { Pressable, View } from "react-native";
 import { FadeLayer } from "../common/fade-layer";
 import { CheckIcon, CircleAlertIcon, CloseIcon } from "../common/icons";
-import { cx, type IconComponent, mergeClasses, useColor, useHeight } from "../common/lib";
+import { cx, type IconComponent, mergeClasses, useColor } from "../common/lib";
 import { Text, TextInput } from "../common/text";
 
 /** 从外面让它开始输入，例如键盘上点了“下一项” */
@@ -43,8 +43,10 @@ export type TextFieldProps = Omit<
   readOnly?: boolean;
   /** 标签后面的要求，例如“必填” */
   requirement?: string;
+  /** 不显示标签和后面的要求，例如对话框里标题已经说明了要填什么；读屏仍会念出来 */
+  hideLabel?: boolean;
   icon?: IconComponent;
-  /** 左侧放的内容，排在 icon 前面，例如区号、单位。禁用和只读时要自己变淡、自己不能点 */
+  /** 左侧放的内容，排在 icon 后面，例如区号、单位。禁用和只读时要自己变淡、自己不能点 */
   leading?: ReactNode;
   /** 右侧的文字操作，例如“获取验证码” */
   action?: { label: string; onPress: () => void; disabled?: boolean };
@@ -66,6 +68,7 @@ export function TextField({
   disabled = false,
   readOnly = false,
   requirement,
+  hideLabel = false,
   icon: LeadingIcon,
   leading,
   action,
@@ -79,6 +82,7 @@ export function TextField({
   const input = useTextInput({
     ref,
     label,
+    requirement,
     value,
     onChangeText,
     helper,
@@ -94,8 +98,6 @@ export function TextField({
   const errorColor = useColor("error-text");
   const placeholderColor = useColor(disabled ? "text-disabled" : "text-tertiary");
   const caretColor = useColor("border-focus");
-  // 点按区域上下补到 48，左右已经够宽
-  const slop = Math.max(0, (48 - useHeight("field", 40)) / 2);
 
   const failed = Boolean(error);
   const note = error || helper;
@@ -103,26 +105,30 @@ export function TextField({
 
   return (
     <View className={mergeClasses("gap-1.5", className)}>
-      <View className="flex-row items-center gap-1.5">
-        <Text
-          {...input.label}
-          className={mergeClasses(
-            "shrink font-dense-medium text-dense-sm",
-            faint || "text-dense-text-primary",
-            classNames.label,
-          )}
-        >
-          {label}
-        </Text>
-        {requirement && (
-          <Text className={cx("text-dense-xs", faint || "text-dense-text-secondary")}>
-            {requirement}
+      {!hideLabel && (
+        <View className="flex-row items-center gap-1.5">
+          <Text
+            {...input.label}
+            className={mergeClasses(
+              "shrink font-dense-medium text-dense-sm",
+              faint || "text-dense-text-primary",
+              classNames.label,
+            )}
+          >
+            {label}
           </Text>
-        )}
-      </View>
+          {requirement && (
+            <Text
+              {...input.label}
+              className={cx("text-dense-xs", faint || "text-dense-text-secondary")}
+            >
+              {requirement}
+            </Text>
+          )}
+        </View>
+      )}
       <Pressable
         {...input.box}
-        hitSlop={{ top: slop, bottom: slop }}
         className={mergeClasses(
           "min-h-dense-field flex-row items-center gap-2 px-3",
           classNames.box,
@@ -152,8 +158,8 @@ export function TextField({
             classNames.shape,
           )}
         />
-        {leading}
         {LeadingIcon && <LeadingIcon size={16} color={iconColor} />}
+        {leading}
         <TextInput
           {...rest}
           {...input.field}

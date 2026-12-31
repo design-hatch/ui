@@ -9,8 +9,9 @@ import {
   FieldRequirement,
   type InputProps,
   isCollapsed,
-} from "../common/field";
+} from "../parts/field";
 import { useAutoFocus } from "@ui/base-native/keyboard";
+import { spokenLabel } from "@ui/base-native/text-input";
 import { cx, useColor } from "../common/lib";
 import { Text, TextInput } from "../common/text";
 
@@ -81,7 +82,7 @@ export function TextArea({
           ref={ref}
           autoFocus={autoFocus}
           multiline
-          accessibilityLabel={label}
+          accessibilityLabel={spokenLabel(label, requirement)}
           accessibilityState={{ disabled }}
           accessibilityHint={error ?? helper}
           editable={!disabled}

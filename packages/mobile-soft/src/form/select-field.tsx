@@ -1,6 +1,7 @@
-import { Field, type FieldProps, isCollapsed } from "../common/field";
+import { Field, type FieldProps, isCollapsed } from "../parts/field";
 import { CollapseIcon, ExpandIcon } from "../common/icons";
 import { spokenState } from "@ui/base-native/spoken";
+import { spokenLabel } from "@ui/base-native/text-input";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { Text } from "../common/text";
 
@@ -36,7 +37,7 @@ export function SelectField({
     <Field
       {...field}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={spokenLabel(label, field.requirement)}
       accessibilityHint={error ?? helper}
       {...spokenState({ disabled, expanded: open }, value || placeholder)}
       onPress={onPress}

@@ -5,7 +5,7 @@ import { ActionSheet } from "@ui/mobile-soft/action-sheet";
 import { Avatar } from "@ui/mobile-soft/avatar";
 import { ChatNotice } from "@ui/mobile-soft/chat-notice";
 import { Chip } from "@ui/mobile-soft/chip";
-import { dayNumber } from "@ui/mobile-soft/date";
+import { dayNumber } from "@ui/base-native/date";
 import { EllipsisIcon, FileTextIcon, ImageIcon } from "@ui/mobile-soft/icons";
 import { MessageBubble, type MessageFile } from "@ui/mobile-soft/message-bubble";
 import { MessageInput } from "@ui/mobile-soft/message-input";

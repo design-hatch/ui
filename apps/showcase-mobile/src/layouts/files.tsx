@@ -9,7 +9,7 @@ import { SearchIcon, TrashIcon } from "@ui/mobile-soft/icons";
 import { type IconComponent, useColor } from "@ui/mobile-soft/lib";
 import { ListItem } from "@ui/mobile-soft/list";
 import { TopBar } from "@ui/mobile-soft/top-bar";
-import { useScrolled } from "@ui/mobile-soft/use-scrolled";
+import { useScrolled } from "@ui/base-native/scrolled";
 import { TAB_BAR_SPACE } from "@ui/mobile-soft/use-sides";
 import {
   BellIcon,

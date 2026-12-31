@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import type { AccessibilityProps } from "react-native";
 import { type SharedValue, useSharedValue } from "react-native-reanimated";
-import { move } from "../common/motion";
+import type { Motion } from "./motion";
 
 /** 进行中、完成、失败。失败时停在原来的进度上 */
 export type ProgressState = "running" | "success" | "error";
@@ -15,23 +15,31 @@ export type Progress = {
   accessibility: AccessibilityProps;
 };
 
-/** 进度条和环形进度共用：算出百分比，变化时滑过去；刚显示时直接停在当前进度上 */
+export type ProgressOptions = {
+  /** 所在组件库的那一份动效 */
+  motion: Motion;
+  /** 0 到 100，超出的按两头算 */
+  value: number;
+  state: ProgressState;
+  /** 读屏念的名字 */
+  label: string;
+  /** 完成或失败以后念的结果 */
+  result: string;
+};
+
+/** 算出百分比，变化时滑过去；刚显示时直接停在当前进度上。进度条、环形进度、上传的一行都用它 */
 export function useProgress({
+  motion: { move },
   value,
   state,
   label,
   result,
-}: {
-  value: number;
-  state: ProgressState;
-  label: string;
-  result: string;
-}): Progress {
+}: ProgressOptions): Progress {
   const percent = state === "success" ? 100 : Math.round(Math.min(100, Math.max(0, value)));
   const animated = useSharedValue(percent);
   useEffect(() => {
     animated.set(move(percent));
-  }, [percent, animated]);
+  }, [percent, animated, move]);
 
   return {
     percent,

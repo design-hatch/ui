@@ -1,4 +1,5 @@
 import { useSheetFrame } from "@ui/base-native/sheet-frame";
+import { contentSides } from "@ui/base-native/sides";
 import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 
 /** 从多宽起不再铺满 */
@@ -15,9 +16,7 @@ export const TAB_BAR_SPACE = 88;
  */
 export function useSides(gap = 0) {
   const { width } = useSafeAreaFrame();
-  const { left, right } = useSafeAreaInsets();
-  const spare = width < WIDE ? 0 : (width - WIDEST) / 2;
-  return { paddingLeft: Math.max(left, spare) + gap, paddingRight: Math.max(right, spare) + gap };
+  return contentSides({ width, insets: useSafeAreaInsets(), wide: WIDE, widest: WIDEST, gap });
 }
 
 /**

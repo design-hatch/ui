@@ -10,9 +10,7 @@ import { mergeClasses } from "./lib";
 import { motion } from "./motion";
 import { Overlay } from "./overlay";
 import { Text } from "./text";
-
-/** 宽屏上最宽多少，居中 */
-const WIDEST = 560;
+import { WIDEST } from "./use-sides";
 
 export type SheetProps = {
   visible: boolean;

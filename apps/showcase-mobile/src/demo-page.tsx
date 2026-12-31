@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { TopBar } from "@ui/mobile-soft/top-bar";
-import { useScrolled } from "@ui/mobile-soft/use-scrolled";
+import { useScrolled } from "@ui/base-native/scrolled";
 import { useSides } from "@ui/mobile-soft/use-sides";
 import { Gallery, type Style } from "./gallery";
 import { MoonIcon, SunIcon } from "./sample-icons";

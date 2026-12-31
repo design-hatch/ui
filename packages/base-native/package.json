@@ -9,16 +9,24 @@
   ],
   "exports": {
     "./announce": "./src/announce.ts",
+    "./collapse": "./src/collapse.tsx",
     "./crossfade": "./src/crossfade.tsx",
+    "./date": "./src/date.ts",
+    "./file-size": "./src/file-size.ts",
     "./haptics": "./src/haptics.ts",
+    "./image-load": "./src/image-load.ts",
     "./keyboard": "./src/keyboard.ts",
-    "./leave-guard": "./src/leave-guard.ts",
     "./motion": "./src/motion.ts",
+    "./open-row": "./src/open-row.ts",
     "./overlay": "./src/overlay.tsx",
+    "./page-scroll": "./src/page-scroll.ts",
     "./pressable": "./src/pressable.ts",
+    "./progress": "./src/progress.ts",
     "./row-actions": "./src/row-actions.tsx",
+    "./scrolled": "./src/scrolled.ts",
     "./sheet-drag": "./src/sheet-drag.ts",
     "./sheet-frame": "./src/sheet-frame.ts",
+    "./sides": "./src/sides.ts",
     "./spoken": "./src/spoken.ts",
     "./text": "./src/text.tsx",
     "./text-input": "./src/text-input.ts",
@@ -30,37 +38,65 @@
         "types": "./dist/announce.d.ts",
         "default": "./dist/announce.js"
       },
+      "./collapse": {
+        "types": "./dist/collapse.d.ts",
+        "default": "./dist/collapse.js"
+      },
       "./crossfade": {
         "types": "./dist/crossfade.d.ts",
         "default": "./dist/crossfade.js"
+      },
+      "./date": {
+        "types": "./dist/date.d.ts",
+        "default": "./dist/date.js"
+      },
+      "./file-size": {
+        "types": "./dist/file-size.d.ts",
+        "default": "./dist/file-size.js"
       },
       "./haptics": {
         "types": "./dist/haptics.d.ts",
         "default": "./dist/haptics.js"
       },
+      "./image-load": {
+        "types": "./dist/image-load.d.ts",
+        "default": "./dist/image-load.js"
+      },
       "./keyboard": {
         "types": "./dist/keyboard.d.ts",
         "default": "./dist/keyboard.js"
-      },
-      "./leave-guard": {
-        "types": "./dist/leave-guard.d.ts",
-        "default": "./dist/leave-guard.js"
       },
       "./motion": {
         "types": "./dist/motion.d.ts",
         "default": "./dist/motion.js"
       },
+      "./open-row": {
+        "types": "./dist/open-row.d.ts",
+        "default": "./dist/open-row.js"
+      },
       "./overlay": {
         "types": "./dist/overlay.d.ts",
         "default": "./dist/overlay.js"
+      },
+      "./page-scroll": {
+        "types": "./dist/page-scroll.d.ts",
+        "default": "./dist/page-scroll.js"
       },
       "./pressable": {
         "types": "./dist/pressable.d.ts",
         "default": "./dist/pressable.js"
       },
+      "./progress": {
+        "types": "./dist/progress.d.ts",
+        "default": "./dist/progress.js"
+      },
       "./row-actions": {
         "types": "./dist/row-actions.d.ts",
         "default": "./dist/row-actions.js"
+      },
+      "./scrolled": {
+        "types": "./dist/scrolled.d.ts",
+        "default": "./dist/scrolled.js"
       },
       "./sheet-drag": {
         "types": "./dist/sheet-drag.d.ts",
@@ -69,6 +105,10 @@
       "./sheet-frame": {
         "types": "./dist/sheet-frame.d.ts",
         "default": "./dist/sheet-frame.js"
+      },
+      "./sides": {
+        "types": "./dist/sides.d.ts",
+        "default": "./dist/sides.js"
       },
       "./spoken": {
         "types": "./dist/spoken.d.ts",
@@ -90,15 +130,22 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
+    "expo-haptics": "^58.0.8",
     "react": ">=19",
     "react-native": ">=0.88",
     "react-native-gesture-handler": "^3.3.0",
     "react-native-reanimated": "^4.7.1",
     "react-native-worklets": ">=0.13.3"
   },
+  "peerDependenciesMeta": {
+    "expo-haptics": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@types/node": "^24.0.0",
     "@types/react": "~19.3.0",
+    "expo-haptics": "~58.0.8",
     "react": "19.3.0",
     "react-native": "0.88.2",
     "react-native-gesture-handler": "~3.3.0",

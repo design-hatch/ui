@@ -1,10 +1,12 @@
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
-import { CloseIcon, FileTextIcon, RotateCwIcon, TrashIcon } from "./icons";
-import { cx, type IconComponent, useColor } from "./lib";
-import { PressLayer } from "./press-layer";
-import { useProgress } from "../parts/progress";
-import { Text } from "./text";
+import { CloseIcon, FileTextIcon, RotateCwIcon, TrashIcon } from "../common/icons";
+import { cx, type IconComponent, useColor } from "../common/lib";
+import { PressLayer } from "../common/press-layer";
+import { formatSize } from "@ui/base-native/file-size";
+import { useProgress } from "@ui/base-native/progress";
+import { motion } from "../common/motion";
+import { Text } from "../common/text";
 
 /** 等待中、上传中、已上传、失败 */
 export type UploadState = "waiting" | "uploading" | "done" | "error";
@@ -30,21 +32,6 @@ export type UploadFileItemProps = {
   testID?: string;
 };
 
-const UNITS = ["B", "KB", "MB", "GB"] as const;
-
-/** 写成“2.4 MB”；传了 sent 就连已经传了多少一起写，例如“1.4 / 2.4 MB”。和手机自带的文件管理一样，满 1000 进一位 */
-export function formatSize(bytes: number, sent?: number): string {
-  let unit = 0;
-  let scale = 1;
-  while (bytes / scale >= 999.5 && unit < UNITS.length - 1) {
-    scale *= 1000;
-    unit += 1;
-  }
-  const digits = unit >= 2 && bytes / scale < 9.95 ? 1 : 0;
-  const total = `${(bytes / scale).toFixed(digits)} ${UNITS[unit]}`;
-  return sent === undefined ? total : `${(sent / scale).toFixed(digits)} / ${total}`;
-}
-
 /** 上传文件项 UploadFileItem：一个文件一行，显示名称、大小和进度。文件上传和消息气泡共用 */
 export function UploadFileItem({
   name,
@@ -60,6 +47,7 @@ export function UploadFileItem({
 }: UploadFileItemProps) {
   const iconColor = useColor("brand-text");
   const { percent, animated, accessibility } = useProgress({
+    motion,
     value: progress,
     state: "running",
     label: name,

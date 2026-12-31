@@ -3,7 +3,7 @@ import { Keyboard, ScrollView, View } from "react-native";
 import { Banner } from "@ui/mobile-soft/banner";
 import { BottomBar } from "@ui/mobile-soft/bottom-bar";
 import { Calendar } from "@ui/mobile-soft/calendar";
-import { addDays, dayNumber, formatDay } from "@ui/mobile-soft/date";
+import { addDays, dayNumber, formatDay } from "@ui/base-native/date";
 import { DescriptionItem, DescriptionList } from "@ui/mobile-soft/description-list";
 import { Dialog } from "@ui/mobile-soft/dialog";
 import { Picker } from "@ui/mobile-soft/picker";
@@ -13,7 +13,7 @@ import { SelectField } from "@ui/mobile-soft/select-field";
 import { Steps } from "@ui/mobile-soft/steps";
 import { TextField } from "@ui/mobile-soft/text-field";
 import { TopBar } from "@ui/mobile-soft/top-bar";
-import { useScrolled } from "@ui/mobile-soft/use-scrolled";
+import { useScrolled } from "@ui/base-native/scrolled";
 import { useSides } from "@ui/mobile-soft/use-sides";
 import type { Activity } from "./activity-detail";
 

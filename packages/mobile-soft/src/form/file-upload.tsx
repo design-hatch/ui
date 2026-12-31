@@ -3,12 +3,14 @@ import { View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { Button } from "../basic/button";
-import { FieldNote } from "../common/field";
+import { FieldNote } from "../parts/field";
 import { UploadIcon } from "../common/icons";
 import { cx } from "../common/lib";
 import { DURATION, EASING } from "../common/motion";
 import { Text } from "../common/text";
-import { UploadFileItem, type UploadFileItemProps } from "../common/upload-file-item";
+import { UploadFileItem, type UploadFileItemProps } from "../parts/upload-file-item";
+
+export type { UploadState } from "../parts/upload-file-item";
 
 export type UploadFile = Pick<
   UploadFileItemProps,

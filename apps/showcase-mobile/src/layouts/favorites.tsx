@@ -7,7 +7,7 @@ import { SearchIcon } from "@ui/mobile-soft/icons";
 import type { LoadMoreStatus } from "@ui/mobile-soft/load-more";
 import { PhotoItem } from "@ui/mobile-soft/photo-item";
 import { TopBar } from "@ui/mobile-soft/top-bar";
-import { useScrolled } from "@ui/mobile-soft/use-scrolled";
+import { useScrolled } from "@ui/base-native/scrolled";
 
 export type Favorite = {
   image: ImageSourcePropType;

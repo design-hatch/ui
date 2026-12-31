@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from "react";
 import { View } from "react-native";
 import { Calendar, type CalendarRange, DayCell, type DayState } from "@ui/mobile-soft/calendar";
-import { addDays, dayNumber, formatDay } from "@ui/mobile-soft/date";
+import { addDays, dayNumber, formatDay } from "@ui/base-native/date";
 import { QuickDate } from "@ui/mobile-soft/quick-date";
 import { Text } from "@ui/mobile-soft/text";
 import { Section } from "../../../section";

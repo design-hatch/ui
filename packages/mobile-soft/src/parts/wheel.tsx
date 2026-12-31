@@ -13,7 +13,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { haptic } from "../common/haptics";
+import { haptic } from "@ui/base-native/haptics";
 import { cx } from "../common/lib";
 import { move } from "../common/motion";
 import { Text } from "../common/text";

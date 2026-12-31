@@ -2,11 +2,11 @@ import { type TextInputHandle, useTextInput } from "@ui/base-native/text-input";
 import { type ComponentProps, type ReactNode, type Ref, useEffect } from "react";
 import { Pressable, type PressableProps, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { cx, useColor } from "./lib";
-import { move } from "./motion";
+import { cx, useColor } from "../common/lib";
+import { move } from "../common/motion";
 import { StatusIcon } from "../feedback/status-icon";
-import { withClasses } from "../parts/classes";
-import { Text, TextInput } from "./text";
+import { withClasses } from "./classes";
+import { Text, TextInput } from "../common/text";
 
 // 几种输入框共用的部分：框、标签、描边、说明。文本框、密码框、选择框用 Field，
 // 多行文本、搜索框、验证码的结构不同，只取其中的几样。
@@ -170,10 +170,12 @@ export function FieldLabel({
   );
 }
 
-/** 没填时右侧的“必填”“选填” */
+/** 没填时右侧的“必填”“选填”。读屏不单独念，控件的名字用基础库的 spokenLabel 接上它 */
 export function FieldRequirement({ sunken, children }: { sunken?: boolean; children: string }) {
   return (
     <Text
+      accessible={false}
+      importantForAccessibility="no"
       className={cx(
         "text-soft-xs",
         sunken ? "text-soft-text-secondary" : "text-soft-text-tertiary",
@@ -341,6 +343,7 @@ export function InputField({
   const input = useTextInput({
     ref,
     label,
+    requirement,
     value,
     onChangeText,
     helper,

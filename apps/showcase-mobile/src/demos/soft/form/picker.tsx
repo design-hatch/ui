@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { formatDay } from "@ui/mobile-soft/date";
+import { formatDay } from "@ui/base-native/date";
 import { ListGroup, ListItem } from "@ui/mobile-soft/list";
 import { Picker, type PickerNode, type PickerTime } from "@ui/mobile-soft/picker";
 import { SelectField } from "@ui/mobile-soft/select-field";

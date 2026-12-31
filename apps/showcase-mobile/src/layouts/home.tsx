@@ -8,7 +8,7 @@ import { PhotoCard } from "@ui/mobile-soft/photo-card";
 import { SectionHeader } from "@ui/mobile-soft/section-header";
 import { SkeletonBlock, SkeletonGroup } from "@ui/mobile-soft/skeleton";
 import { TopBar } from "@ui/mobile-soft/top-bar";
-import { useScrolled } from "@ui/mobile-soft/use-scrolled";
+import { useScrolled } from "@ui/base-native/scrolled";
 import { TAB_BAR_SPACE, useSides } from "@ui/mobile-soft/use-sides";
 import { BellIcon } from "../sample-icons";
 import { LoadFailed } from "./load-failed";

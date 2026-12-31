@@ -5,7 +5,7 @@ import { SearchIcon } from "@ui/mobile-soft/icons";
 import { LoadMore, type LoadMoreStatus } from "@ui/mobile-soft/load-more";
 import { PhotoCard } from "@ui/mobile-soft/photo-card";
 import { TopBar } from "@ui/mobile-soft/top-bar";
-import { useScrolled } from "@ui/mobile-soft/use-scrolled";
+import { useScrolled } from "@ui/base-native/scrolled";
 import { useSides } from "@ui/mobile-soft/use-sides";
 import type { Post } from "./home";
 

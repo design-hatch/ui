@@ -115,13 +115,14 @@ import { StateArea } from "@ui/mobile-soft/state-area";
 
 ## 导航和状态栏
 
-用 `expo-router` 的项目，还有三个现成的文件，按需要引用。组件不依赖它们，用别的导航库就不引用前两个（`expo-router` 是可选的依赖），照着写一份：
+用 `expo-router` 的项目，还有两个现成的文件，按需要引用。组件不依赖它们，用别的导航库就不引用（`expo-router` 是可选的依赖），照着写一份：
 
 | 文件              | 用途                                                                                                               |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `use-leave-guard` | 离开前先问一声，或者正在提交时不让走。点返回、从左边缘右滑、按 Android 返回键都会拦下来，配合 `Dialog` 用          |
 | `status-bar`      | 状态栏的字跟着明暗变；图铺到屏幕最上边的页面放一个 `PictureStatusBar`，换成白字。不要再用 `expo-status-bar` 的组件 |
-| `use-scrolled`    | 内容滚过没有，传给 `TopBar` 的 `scrolled`。不依赖导航库                                                            |
+
+内容滚过没有，用基础库 `@ui/base-native/scrolled` 的 `useScrolled`，传给 `TopBar` 的 `scrolled`，不依赖导航库。
 
 最外层的导航这样配：
 

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { type ImageSourcePropType, Pressable, StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { FieldNote } from "../common/field";
+import { FieldNote } from "../parts/field";
 import { CloseIcon, EllipsisIcon, PlusIcon, RotateCwIcon } from "../common/icons";
 import { ImageFill } from "../common/image-fill";
 import { cx, useColor } from "../common/lib";

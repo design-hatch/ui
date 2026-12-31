@@ -30,7 +30,6 @@
     "./comment-item": "./src/scene/comment-item.tsx",
     "./context-menu": "./src/list/context-menu.tsx",
     "./crop-frame": "./src/form/crop-frame.tsx",
-    "./date": "./src/common/date.ts",
     "./description-list": "./src/display/description-list.tsx",
     "./dialog": "./src/feedback/dialog.tsx",
     "./divider": "./src/basic/divider.tsx",
@@ -38,11 +37,9 @@
     "./entry-grid": "./src/navigation/entry-grid.tsx",
     "./fab": "./src/basic/fab.tsx",
     "./fade-layer": "./src/common/fade-layer.tsx",
-    "./field": "./src/common/field.tsx",
     "./file-upload": "./src/form/file-upload.tsx",
     "./filter-dropdown": "./src/list/filter-dropdown.tsx",
     "./flat-list": "./src/list/flat-list.tsx",
-    "./haptics": "./src/common/haptics.ts",
     "./icon-button": "./src/basic/icon-button.tsx",
     "./icons": "./src/common/icons.tsx",
     "./image": "./src/display/image.tsx",
@@ -113,9 +110,7 @@
     "./toast": "./src/feedback/toast.tsx",
     "./tooltip": "./src/feedback/tooltip.tsx",
     "./top-bar": "./src/navigation/top-bar.tsx",
-    "./upload-file-item": "./src/common/upload-file-item.tsx",
     "./use-leave-guard": "./src/common/use-leave-guard.ts",
-    "./use-scrolled": "./src/common/use-scrolled.ts",
     "./use-sides": "./src/common/use-sides.ts",
     "./theme.css": "./src/theme.css",
     "./package.json": "./package.json"
@@ -202,10 +197,6 @@
         "types": "./dist/form/crop-frame.d.ts",
         "default": "./dist/form/crop-frame.js"
       },
-      "./date": {
-        "types": "./dist/common/date.d.ts",
-        "default": "./dist/common/date.js"
-      },
       "./description-list": {
         "types": "./dist/display/description-list.d.ts",
         "default": "./dist/display/description-list.js"
@@ -234,10 +225,6 @@
         "types": "./dist/common/fade-layer.d.ts",
         "default": "./dist/common/fade-layer.js"
       },
-      "./field": {
-        "types": "./dist/common/field.d.ts",
-        "default": "./dist/common/field.js"
-      },
       "./file-upload": {
         "types": "./dist/form/file-upload.d.ts",
         "default": "./dist/form/file-upload.js"
@@ -249,10 +236,6 @@
       "./flat-list": {
         "types": "./dist/list/flat-list.d.ts",
         "default": "./dist/list/flat-list.js"
-      },
-      "./haptics": {
-        "types": "./dist/common/haptics.d.ts",
-        "default": "./dist/common/haptics.js"
       },
       "./icon-button": {
         "types": "./dist/basic/icon-button.d.ts",
@@ -534,17 +517,9 @@
         "types": "./dist/navigation/top-bar.d.ts",
         "default": "./dist/navigation/top-bar.js"
       },
-      "./upload-file-item": {
-        "types": "./dist/common/upload-file-item.d.ts",
-        "default": "./dist/common/upload-file-item.js"
-      },
       "./use-leave-guard": {
         "types": "./dist/common/use-leave-guard.d.ts",
         "default": "./dist/common/use-leave-guard.js"
-      },
-      "./use-scrolled": {
-        "types": "./dist/common/use-scrolled.d.ts",
-        "default": "./dist/common/use-scrolled.js"
       },
       "./use-sides": {
         "types": "./dist/common/use-sides.d.ts",

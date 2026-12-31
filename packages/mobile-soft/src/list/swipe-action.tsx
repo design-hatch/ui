@@ -3,11 +3,17 @@ import { AccessibilityInfo, Pressable, StyleSheet, useWindowDimensions, View } f
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { haptic } from "../common/haptics";
+import { haptic } from "@ui/base-native/haptics";
 import { TrashIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { DURATION, EASING, move } from "../common/motion";
-import { claimRow, closeOpenRow, type OpenRow, releaseRow, touchRow } from "../parts/open-row";
+import {
+  claimRow,
+  closeOpenRow,
+  type OpenRow,
+  releaseRow,
+  touchRow,
+} from "@ui/base-native/open-row";
 import { PressLayer } from "../common/press-layer";
 import { type RowAction, RowActions } from "@ui/base-native/row-actions";
 import { Text } from "../common/text";

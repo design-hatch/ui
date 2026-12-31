@@ -20,7 +20,8 @@ import { RowActions, useRowActions } from "@ui/base-native/row-actions";
 import { Spinner } from "../feedback/spinner";
 import { StatusIcon } from "../feedback/status-icon";
 import { Text } from "../common/text";
-import { formatSize, UploadFileItem, type UploadFileItemProps } from "../common/upload-file-item";
+import { formatSize } from "@ui/base-native/file-size";
+import { UploadFileItem, type UploadFileItemProps } from "../parts/upload-file-item";
 import { useSides } from "../common/use-sides";
 
 /** 发出去的文件，一定知道大小 */
