@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { Collapse } from "../common/collapse";
@@ -24,6 +24,7 @@ export type AccordionItemProps = {
   defaultExpanded?: boolean;
   /** 要由外面决定展不展开时才传，例如同时只展开一项 */
   expanded?: boolean;
+  /** 每点一下调用一次，连点也不会漏 */
   onExpandedChange?: (expanded: boolean) => void;
   disabled?: boolean;
   testID?: string;
@@ -41,14 +42,26 @@ export function AccordionItem({
 }: AccordionItemProps) {
   const [own, setOwn] = useState(defaultExpanded);
   const expanded = !disabled && (controlled ?? own);
+
+  // 连点得比画面更新还快时，第二下看到的 expanded 还是旧的，所以按最后一次要变成的那个来算
+  const latest = useRef(expanded);
+  // 点了总要重新渲染一次：由外面控制又没有采纳时，下面才会改回外面传的
+  const [, refresh] = useReducer((count: number) => count + 1, 0);
+  useLayoutEffect(() => {
+    latest.current = expanded;
+  });
+
   const iconColor = useColor(disabled ? "text-disabled" : "text-secondary");
   const { props } = usePressable({
     label: title,
     disabled,
     expanded,
     onPress: () => {
-      setOwn(!expanded);
-      onExpandedChange?.(!expanded);
+      const next = !latest.current;
+      latest.current = next;
+      refresh();
+      setOwn(next);
+      onExpandedChange?.(next);
     },
   });
 
