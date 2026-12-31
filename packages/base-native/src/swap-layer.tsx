@@ -1,0 +1,31 @@
+import type { ReactNode } from "react";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
+import { useKept } from "./kept";
+import type { Motion } from "./motion";
+
+export type SwapLayerProps = {
+  /** 所在组件库的那一份动效 */
+  motion: Motion;
+  /** 现在是不是该显示这一个。同一个父级里同时只有一个是真的 */
+  visible: boolean;
+  children: ReactNode;
+};
+
+/**
+ * 原位换成另一块，例如批量选择的操作换成“确认删除”：几块各包一层，放在同一个只装它们的父级里。
+ * 出现的淡入、占位置；离开的淡出、不占位置，贴着父级的底边，也不能再点。规格见 docs/mobile/behavior.md
+ */
+export function SwapLayer({ motion, visible, children }: SwapLayerProps) {
+  const { mounted, progress } = motion.usePresence(visible);
+  const content = useKept(visible, children);
+  const fade = useAnimatedStyle(() => ({ opacity: progress.get() }));
+  if (!mounted) return null;
+  return (
+    <Animated.View
+      pointerEvents={visible ? "auto" : "none"}
+      style={[!visible && { position: "absolute", left: 0, right: 0, bottom: 0 }, fade]}
+    >
+      {content}
+    </Animated.View>
+  );
+}

@@ -1,8 +1,8 @@
-import { useEffect } from "react";
+import { useFollow } from "@ui/base-native/follow";
 import { StyleSheet, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { cx } from "../common/lib";
-import { move } from "../common/motion";
+import { motion } from "../common/motion";
 import { Text } from "../common/text";
 
 /** 超过这么多页，圆点就不好数了，改用数字 */
@@ -43,7 +43,7 @@ export function PageIndicator({
         </View>
       ) : (
         <View className="min-h-6 justify-center rounded-soft-full bg-soft-bg-inverse px-2">
-          <Text className="text-soft-xs font-medium text-soft-text-inverse">
+          <Text className="text-soft-xs font-soft-medium text-soft-text-inverse">
             {`${index + 1} / ${count}`}
           </Text>
         </View>
@@ -54,10 +54,7 @@ export function PageIndicator({
 
 /** 换页时，旧的缩短、新的拉长，总宽度不变 */
 function Dot({ active }: { active: boolean }) {
-  const progress = useSharedValue(active ? 1 : 0);
-  useEffect(() => {
-    progress.set(move(active ? 1 : 0));
-  }, [active, progress]);
+  const progress = useFollow({ motion, to: active ? 1 : 0 });
   const stretch = useAnimatedStyle(() => ({
     width: DOT.side + (DOT.active - DOT.side) * progress.get(),
   }));

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useDelayed } from "@ui/base-native/delayed";
 import { View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { FloatingPanel } from "../parts/floating-panel";
@@ -29,15 +29,7 @@ export type LoadingProps = {
  * overlay 在显示出来以前挡不住操作，触发它的按钮要自己先禁用
  */
 export function Loading({ type = "inline", visible = true, ...content }: LoadingProps) {
-  const [waited, setWaited] = useState(false);
-  if (!visible && waited) setWaited(false);
-  useEffect(() => {
-    if (!visible) return;
-    const timer = setTimeout(() => setWaited(true), DELAY);
-    return () => clearTimeout(timer);
-  }, [visible]);
-
-  const shown = visible && waited;
+  const shown = useDelayed(visible, DELAY);
   if (type === "overlay") return <LoadingOverlay visible={shown} label={content.label} />;
   return visible && <LoadingArea type={type} shown={shown} {...content} />;
 }
@@ -96,7 +88,7 @@ function LoadingOverlay({ visible, label = "正在加载…" }: { visible: boole
                 className="min-h-32 w-32 items-center justify-center gap-3 p-3"
               >
                 <Spinner size={40} color={color} />
-                <Text className="text-center text-soft-md font-medium text-soft-text-primary">
+                <Text className="text-center text-soft-md font-soft-medium text-soft-text-primary">
                   {label}
                 </Text>
               </View>

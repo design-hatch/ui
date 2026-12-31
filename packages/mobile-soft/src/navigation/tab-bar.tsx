@@ -1,21 +1,16 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useFollow } from "@ui/base-native/follow";
+import { usePressable } from "@ui/base-native/pressable";
+import { TabScenes } from "@ui/base-native/tab-scenes";
+import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import Animated, {
-  ReduceMotion,
-  type SharedValue,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
+import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { scheduleOnRN } from "react-native-worklets";
-import { FloatingBar } from "../parts/floating-bar";
 import { cx, type IconComponent, useColor } from "../common/lib";
-import { DURATION, EASING, move } from "../common/motion";
+import { motion } from "../common/motion";
 import { Text } from "../common/text";
-import { type Unread, UnreadBadge, unreadText } from "../parts/unread-badge";
 import { useSides } from "../common/use-sides";
+import { FloatingBar } from "../parts/floating-bar";
+import { type Unread, UnreadBadge, unreadText } from "../parts/unread-badge";
 
 export type TabBarItem<Value extends string = string> = {
   value: Value;
@@ -56,14 +51,7 @@ export function TabBar<Value extends string>({
   const active = items.findIndex((item) => item.value === value);
 
   // 底色在第几项上，滑动途中是小数
-  const position = useSharedValue(active);
-  const previous = useRef(active);
-  useEffect(() => {
-    if (previous.current === active) return;
-    // 原来没有选中的，直接放好
-    position.set(previous.current < 0 || active < 0 ? active : move(active));
-    previous.current = active;
-  }, [active, position]);
+  const position = useFollow({ motion, to: active });
 
   // 百分比按自己的宽度算，自己的宽度正好是一项加一个间隔
   const slide = useAnimatedStyle(() => ({
@@ -131,16 +119,15 @@ function Item({
   // 颜色跟着底色走：选中和未选中的各画一层，底色盖住多少，选中的那层就露出多少
   const covered = useAnimatedStyle(() => ({ opacity: coverage(position.get(), index) }));
   const uncovered = useAnimatedStyle(() => ({ opacity: 1 - coverage(position.get(), index) }));
+  const tab = usePressable({
+    onPress,
+    selected,
+    // 文字画了两层，自己写一遍，读屏才不会念两次
+    label: unread ? `${label}，${unreadText(unread)}` : label,
+  });
   return (
-    <Pressable
-      // 不用 tab：iOS 上读屏念不出它能点
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      // 文字画了两层，自己写一遍，读屏才不会念两次
-      accessibilityLabel={unread ? `${label}，${unreadText(unread)}` : label}
-      onPress={onPress}
-      className="flex-1"
-    >
+    // 角色是按钮，不用 tab：iOS 上读屏念不出它能点
+    <Pressable {...tab.props} className="flex-1">
       <View className="min-h-13">
         <Animated.View style={[{ flexGrow: 1, justifyContent: "center" }, uncovered]}>
           <Face label={label} icon={icon} selected={false} />
@@ -182,7 +169,9 @@ function Face({
         numberOfLines={1}
         className={cx(
           "text-soft-2xs",
-          selected ? "font-semibold text-soft-brand-text" : "font-medium text-soft-text-secondary",
+          selected
+            ? "font-soft-semibold text-soft-brand-text"
+            : "font-soft-medium text-soft-text-secondary",
         )}
       >
         {label}
@@ -213,83 +202,11 @@ export function TabPages<Value extends string>({
   className,
   testID,
 }: TabPagesProps<Value>) {
-  const [opened, setOpened] = useState<readonly Value[]>([value]);
-  if (!opened.includes(value)) setOpened([...opened, value]);
-  // 一开始就在的那一页直接显示，换过一次以后才有过渡
-  const [shown, setShown] = useState({ value, direction: 0, moved: false });
-  if (shown.value !== value) {
-    const direction = Math.sign(values.indexOf(value) - values.indexOf(shown.value));
-    setShown({ value, direction, moved: true });
-  }
   return (
     <View testID={testID} className={className}>
-      {values
-        .filter((page) => opened.includes(page))
-        .map((page) => (
-          <Scene
-            key={page}
-            active={page === value}
-            direction={shown.direction}
-            animated={shown.moved}
-          >
-            {children(page)}
-          </Scene>
-        ))}
+      <TabScenes motion={motion} values={values} value={value} enterFrom={16} leaveTo={8}>
+        {children}
+      </TabScenes>
     </View>
-  );
-}
-
-function Scene({
-  active,
-  direction,
-  animated,
-  children,
-}: {
-  active: boolean;
-  /** 1 是换到了右边的一项，-1 是左边 */
-  direction: number;
-  animated: boolean;
-  children: ReactNode;
-}) {
-  // 减弱动态效果时只淡入淡出，不移动
-  const still = useReducedMotion();
-  const opacity = useSharedValue(active && !animated ? 1 : 0);
-  const shift = useSharedValue(0);
-  // 淡出放完才收起来；收起来的页面还留着，只是不画
-  const [hidden, setHidden] = useState(!active);
-  if (active && hidden) setHidden(false);
-
-  useEffect(() => {
-    if (!animated) return;
-    // 透明度不跟随“减弱动态效果”：那时也要淡入淡出
-    const fade = { reduceMotion: ReduceMotion.Never };
-    if (active) {
-      const enter = { duration: DURATION.normal, easing: EASING.enter };
-      shift.set(still ? 0 : direction * 16);
-      shift.set(withTiming(0, enter));
-      opacity.set(withTiming(1, { ...enter, ...fade }));
-    } else {
-      const exit = { duration: DURATION.fast, easing: EASING.exit };
-      if (!still) shift.set(withTiming(-direction * 8, exit));
-      opacity.set(
-        withTiming(0, { ...exit, ...fade }, (finished) => {
-          if (finished) scheduleOnRN(setHidden, true);
-        }),
-      );
-    }
-  }, [active, animated, direction, still, opacity, shift]);
-
-  const style = useAnimatedStyle(() => ({
-    opacity: opacity.get(),
-    transform: [{ translateX: shift.get() }],
-  }));
-  return (
-    <Animated.View
-      pointerEvents={active ? "auto" : "none"}
-      // 不写 zIndex：外层的 View 会被原生合并掉，页面会跑到标签栏上面
-      style={[StyleSheet.absoluteFill, { display: hidden ? "none" : "flex" }, style]}
-    >
-      {children}
-    </Animated.View>
   );
 }

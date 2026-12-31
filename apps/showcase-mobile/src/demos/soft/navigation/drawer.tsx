@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
+import { Avatar } from "@ui/mobile-soft/avatar";
 import { Button } from "@ui/mobile-soft/button";
 import { Drawer } from "@ui/mobile-soft/drawer";
 import { InboxIcon, TrashIcon } from "@ui/mobile-soft/icons";
@@ -44,7 +45,22 @@ export function DrawerDemo() {
   });
   const shared = {
     onClose: () => setOpen(null),
-    user: { name: "张三", description: "name@example.com" },
+    header: (
+      <View accessible className="flex-row items-center gap-3">
+        <Avatar name="张三" />
+        <View className="flex-1">
+          <Text
+            numberOfLines={1}
+            className="text-soft-lg font-soft-semibold text-soft-text-primary"
+          >
+            张三
+          </Text>
+          <Text numberOfLines={1} className="text-soft-sm text-soft-text-secondary">
+            name@example.com
+          </Text>
+        </View>
+      </View>
+    ),
     footer: [link({ label: "设置", icon: SettingsIcon })],
   };
   return (

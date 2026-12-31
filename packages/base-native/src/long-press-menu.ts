@@ -2,6 +2,7 @@ import { type ComponentRef, type RefObject, useEffect, useRef, useState } from "
 import { Keyboard, type View } from "react-native";
 import { type LongPressGesture, useLongPressGesture } from "react-native-gesture-handler";
 import { scheduleOnRN } from "react-native-worklets";
+import { useMenuChoice } from "./menu-choice";
 import type { Box } from "./menu-place";
 import { closeOpenRow } from "./open-row";
 import type { RowAction } from "./row-actions";
@@ -45,8 +46,8 @@ export function useLongPressMenu({
   const ref = useRef<ComponentRef<typeof View>>(null);
   const [visible, setVisible] = useState(false);
   const [target, setTarget] = useState<Box | null>(null);
-  // 选中的操作等菜单收完再执行：它可能要弹系统的分享面板，那些不会自己排队
-  const chosen = useRef<(() => void) | null>(null);
+  const close = () => setVisible(false);
+  const { choose, onClosed } = useMenuChoice({ visible, onClose: close });
 
   const open = () => {
     closeOpenRow();
@@ -85,23 +86,14 @@ export function useLongPressMenu({
     },
   });
 
-  const close = () => setVisible(false);
   return {
     gesture,
     ref,
     visible,
     target,
     close,
-    choose: (run) => {
-      if (chosen.current) return;
-      chosen.current = run;
-      close();
-    },
-    onClosed: () => {
-      const run = chosen.current;
-      chosen.current = null;
-      run?.();
-    },
+    choose,
+    onClosed,
     rowActions: disabled ? [] : [{ name: "longpress", label, onPress: open }],
   };
 }

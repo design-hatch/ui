@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Avatar } from "@ui/mobile-soft/avatar";
 import { Drawer } from "@ui/mobile-soft/drawer";
 import { FlatList } from "@ui/mobile-soft/flat-list";
 import { InboxIcon, SearchIcon, TrashIcon } from "@ui/mobile-soft/icons";
 import { ListItem } from "@ui/mobile-soft/list";
+import { Text } from "@ui/mobile-soft/text";
 import { TopBar } from "@ui/mobile-soft/top-bar";
 import { useScrolled } from "@ui/base-native/scrolled";
 import { CalendarIcon, FolderIcon, HouseIcon, MenuIcon, SettingsIcon } from "../sample-icons";
@@ -88,7 +90,22 @@ export function DrawerHomePage({
       <Drawer
         visible={open}
         onClose={() => setOpen(false)}
-        user={{ name: "张三", description: "name@example.com" }}
+        header={
+          <View accessible className="flex-row items-center gap-3">
+            <Avatar name="张三" />
+            <View className="flex-1">
+              <Text
+                numberOfLines={1}
+                className="text-soft-lg font-soft-semibold text-soft-text-primary"
+              >
+                张三
+              </Text>
+              <Text numberOfLines={1} className="text-soft-sm text-soft-text-secondary">
+                name@example.com
+              </Text>
+            </View>
+          </View>
+        }
         items={ENTRIES.map((entry, index) => ({
           ...entry,
           selected: index === 0,

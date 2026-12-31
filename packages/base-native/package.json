@@ -9,16 +9,23 @@
   ],
   "exports": {
     "./announce": "./src/announce.ts",
+    "./bubble": "./src/bubble.ts",
+    "./carousel": "./src/carousel.ts",
     "./collapse": "./src/collapse.tsx",
     "./crop": "./src/crop.ts",
     "./crossfade": "./src/crossfade.tsx",
     "./date": "./src/date.ts",
+    "./delayed": "./src/delayed.ts",
+    "./dropdown": "./src/dropdown.ts",
     "./file-size": "./src/file-size.ts",
+    "./follow": "./src/follow.ts",
     "./haptics": "./src/haptics.ts",
     "./image-load": "./src/image-load.ts",
     "./index-bar": "./src/index-bar.ts",
+    "./kept": "./src/kept.ts",
     "./keyboard": "./src/keyboard.ts",
     "./long-press-menu": "./src/long-press-menu.ts",
+    "./menu-choice": "./src/menu-choice.ts",
     "./motion": "./src/motion.ts",
     "./open-row": "./src/open-row.ts",
     "./overlay": "./src/overlay.tsx",
@@ -31,12 +38,17 @@
     "./scrolled": "./src/scrolled.ts",
     "./sheet-drag": "./src/sheet-drag.ts",
     "./sheet-frame": "./src/sheet-frame.ts",
+    "./sheet-list": "./src/sheet-list.ts",
     "./sides": "./src/sides.ts",
     "./slider": "./src/slider.ts",
     "./spoken": "./src/spoken.ts",
+    "./swap-layer": "./src/swap-layer.tsx",
     "./swipe-row": "./src/swipe-row.ts",
+    "./tab-scenes": "./src/tab-scenes.tsx",
+    "./tab-strip": "./src/tab-strip.ts",
     "./text": "./src/text.tsx",
     "./text-input": "./src/text-input.ts",
+    "./toast": "./src/toast.tsx",
     "./wheel": "./src/wheel.ts",
     "./package.json": "./package.json"
   },
@@ -45,6 +57,14 @@
       "./announce": {
         "types": "./dist/announce.d.ts",
         "default": "./dist/announce.js"
+      },
+      "./bubble": {
+        "types": "./dist/bubble.d.ts",
+        "default": "./dist/bubble.js"
+      },
+      "./carousel": {
+        "types": "./dist/carousel.d.ts",
+        "default": "./dist/carousel.js"
       },
       "./collapse": {
         "types": "./dist/collapse.d.ts",
@@ -62,9 +82,21 @@
         "types": "./dist/date.d.ts",
         "default": "./dist/date.js"
       },
+      "./delayed": {
+        "types": "./dist/delayed.d.ts",
+        "default": "./dist/delayed.js"
+      },
+      "./dropdown": {
+        "types": "./dist/dropdown.d.ts",
+        "default": "./dist/dropdown.js"
+      },
       "./file-size": {
         "types": "./dist/file-size.d.ts",
         "default": "./dist/file-size.js"
+      },
+      "./follow": {
+        "types": "./dist/follow.d.ts",
+        "default": "./dist/follow.js"
       },
       "./haptics": {
         "types": "./dist/haptics.d.ts",
@@ -78,6 +110,10 @@
         "types": "./dist/index-bar.d.ts",
         "default": "./dist/index-bar.js"
       },
+      "./kept": {
+        "types": "./dist/kept.d.ts",
+        "default": "./dist/kept.js"
+      },
       "./keyboard": {
         "types": "./dist/keyboard.d.ts",
         "default": "./dist/keyboard.js"
@@ -85,6 +121,10 @@
       "./long-press-menu": {
         "types": "./dist/long-press-menu.d.ts",
         "default": "./dist/long-press-menu.js"
+      },
+      "./menu-choice": {
+        "types": "./dist/menu-choice.d.ts",
+        "default": "./dist/menu-choice.js"
       },
       "./motion": {
         "types": "./dist/motion.d.ts",
@@ -134,6 +174,10 @@
         "types": "./dist/sheet-frame.d.ts",
         "default": "./dist/sheet-frame.js"
       },
+      "./sheet-list": {
+        "types": "./dist/sheet-list.d.ts",
+        "default": "./dist/sheet-list.js"
+      },
       "./sides": {
         "types": "./dist/sides.d.ts",
         "default": "./dist/sides.js"
@@ -146,9 +190,21 @@
         "types": "./dist/spoken.d.ts",
         "default": "./dist/spoken.js"
       },
+      "./swap-layer": {
+        "types": "./dist/swap-layer.d.ts",
+        "default": "./dist/swap-layer.js"
+      },
       "./swipe-row": {
         "types": "./dist/swipe-row.d.ts",
         "default": "./dist/swipe-row.js"
+      },
+      "./tab-scenes": {
+        "types": "./dist/tab-scenes.d.ts",
+        "default": "./dist/tab-scenes.js"
+      },
+      "./tab-strip": {
+        "types": "./dist/tab-strip.d.ts",
+        "default": "./dist/tab-strip.js"
       },
       "./text": {
         "types": "./dist/text.d.ts",
@@ -157,6 +213,10 @@
       "./text-input": {
         "types": "./dist/text-input.d.ts",
         "default": "./dist/text-input.js"
+      },
+      "./toast": {
+        "types": "./dist/toast.d.ts",
+        "default": "./dist/toast.js"
       },
       "./wheel": {
         "types": "./dist/wheel.d.ts",

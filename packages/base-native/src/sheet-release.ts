@@ -36,3 +36,27 @@ export function shouldClose({
   // 往里推过了头再往外甩，面板其实没动过，不算
   return distance > 0 && (distance > size * FAR || velocity > FAST);
 }
+
+/** 一次拖动里已经分到哪了 */
+export type SheetPull = {
+  /** 手指往外走的里面，有多少是列表在滚，不算在面板上。只在按着列表拖时才会变 */
+  taken: number;
+  /** 面板被往外拖了多远，不小于 0 */
+  pulled: number;
+};
+
+/**
+ * 手指按着面板里的列表拖时，走过的路怎么分给列表和面板：
+ * 列表没滚到顶、或者手指往里推，归列表；滚到顶以后再往外走的归面板。
+ * 面板已经拖出来的，手指往回推先收面板，收完才轮到列表。
+ * moved 是手指从按下起往外一共走了多远，往里是负的；onList 为假是按在列表外面，例如标题栏，全归面板
+ */
+export function splitPull(
+  { taken, pulled }: SheetPull,
+  { moved, onList, atTop }: { moved: number; onList: boolean; atTop: boolean },
+): SheetPull {
+  "worklet";
+  const list = onList && pulled <= 0 && (!atTop || moved < taken);
+  const next = list ? moved : taken;
+  return { taken: next, pulled: Math.max(0, moved - next) };
+}

@@ -28,6 +28,7 @@ export default {
       components: {
         dialog: { title: "对话框 Dialog" },
         "bottom-sheet": { title: "底部弹层 BottomSheet" },
+        "action-sheet": { title: "操作菜单 ActionSheet" },
         spinner: { title: "加载图标 Spinner" },
       },
     },

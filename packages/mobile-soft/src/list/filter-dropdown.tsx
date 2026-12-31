@@ -1,18 +1,14 @@
-import { type ReactNode, useEffect, useState } from "react";
-import {
-  BackHandler,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { useDropdown } from "@ui/base-native/dropdown";
+import { useKept } from "@ui/base-native/kept";
+import { usePressable } from "@ui/base-native/pressable";
+import type { ReactNode } from "react";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import Animated from "react-native-reanimated";
 import { Button } from "../basic/button";
 import { FadeLayer } from "../common/fade-layer";
 import { CheckIcon } from "../common/icons";
 import { cx, useColor } from "../common/lib";
-import { move, usePresence } from "../common/motion";
+import { motion } from "../common/motion";
 import { PressLayer } from "../common/press-layer";
 import { Text } from "../common/text";
 import { useSides } from "../common/use-sides";
@@ -44,49 +40,20 @@ export function FilterDropdown({
   secondary,
   testID,
 }: FilterDropdownProps) {
-  const { height: screen } = useWindowDimensions();
   const sides = useSides();
-  const [area, setArea] = useState(screen);
-  const { mounted, progress } = usePresence(visible);
-
-  // 收起的动画里沿用最后一次打开时的内容：使用方关闭时常会同时清掉
-  const next = { children, primary, secondary };
-  const [content, setContent] = useState(next);
-  if (
-    visible &&
-    (content.children !== children ||
-      content.primary !== primary ||
-      content.secondary !== secondary)
-  ) {
-    setContent(next);
-  }
-
-  useEffect(() => {
-    if (!visible) return;
-    const back = BackHandler.addEventListener("hardwareBackPress", () => {
-      onClose();
-      return true;
-    });
-    return () => back.remove();
-  }, [visible, onClose]);
-
-  const height = useSharedValue(0);
-  const fade = useAnimatedStyle(() => ({ opacity: progress.get() }));
-  const expand = useAnimatedStyle(() => ({ height: progress.get() * height.get() }));
+  const { mounted, root, fade, expand, content } = useDropdown({
+    motion,
+    visible,
+    onClose,
+    tallest: 0.6,
+  });
+  const body = useKept(visible, children);
+  const main = useKept(visible, primary);
+  const other = useKept(visible, secondary);
   if (!mounted) return null;
 
-  const multiple = content.primary !== undefined;
   return (
-    <View
-      // 收起时不再响应，免得点两次
-      pointerEvents={visible ? "auto" : "none"}
-      // 下面的列表读屏先不念；筛选条在外面，照样能选。只对 iOS 有用，Android 由页面自己藏
-      accessibilityViewIsModal
-      onAccessibilityEscape={onClose}
-      onLayout={(event) => setArea(event.nativeEvent.layout.height)}
-      testID={testID}
-      className="absolute inset-0"
-    >
+    <View {...root} testID={testID} className="absolute inset-0">
       <Animated.View style={[StyleSheet.absoluteFill, fade]}>
         <Pressable
           accessible={false}
@@ -100,36 +67,34 @@ export function FilterDropdown({
         <View className="flex-1 overflow-hidden rounded-b-soft-3xl bg-soft-bg-raised">
           <View
             // 内容一开始就按完整的高度排好，靠外面这层裁掉
-            onLayout={({ nativeEvent: { layout } }) => {
-              height.set(progress.get() === 0 ? layout.height : move(layout.height));
-            }}
-            style={{ ...sides, maxHeight: Math.min(screen * 0.6, area) }}
+            onLayout={content.onLayout}
+            style={{ ...sides, maxHeight: content.maxHeight }}
             className="absolute inset-x-0 top-0"
           >
             <ScrollView
               bounces={false}
               nestedScrollEnabled
               style={{ flexGrow: 0, flexShrink: 1 }}
-              contentContainerStyle={multiple ? styles.multiple : styles.single}
+              contentContainerStyle={main ? styles.multiple : styles.single}
             >
-              {content.children}
+              {body}
             </ScrollView>
-            {content.primary && (
+            {main && (
               <View className="flex-row gap-2 px-4 pb-4 pt-6">
-                {content.secondary && (
+                {other && (
                   <Button
                     variant="secondary"
-                    label={content.secondary.label}
-                    onPress={content.secondary.onPress}
-                    disabled={content.secondary.disabled}
+                    label={other.label}
+                    onPress={other.onPress}
+                    disabled={other.disabled}
                     className="min-w-22"
                   />
                 )}
                 <Button
-                  label={content.primary.label}
-                  onPress={content.primary.onPress}
-                  status={content.primary.loading ? "loading" : "idle"}
-                  disabled={content.primary.disabled}
+                  label={main.label}
+                  onPress={main.onPress}
+                  status={main.loading ? "loading" : "idle"}
+                  disabled={main.disabled}
                   className="flex-1"
                 />
               </View>
@@ -162,21 +127,17 @@ export function FilterOption({
 }: FilterOptionProps) {
   const checkColor = useColor(disabled ? "text-disabled" : "brand-text");
   const highlighted = selected && !disabled;
+  const option = usePressable({ onPress, selected, disabled });
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected, disabled }}
-      disabled={disabled}
-      onPress={onPress}
-    >
+    <Pressable {...option.props}>
       {({ pressed }) => (
-        <View className="min-h-12 flex-row items-center gap-3 px-4">
+        <View className="min-h-soft-control-lg flex-row items-center gap-3 px-4">
           <FadeLayer visible={highlighted} className="rounded-soft-xl bg-soft-brand-muted" />
           <PressLayer pressed={pressed} className="rounded-soft-xl" />
           <Text
             className={cx(
               "flex-1 text-soft-lg",
-              highlighted && "font-semibold",
+              highlighted && "font-soft-semibold",
               disabled
                 ? "text-soft-text-disabled"
                 : selected
@@ -199,7 +160,7 @@ export function FilterGroup({ title, children }: { title: string; children: Reac
     <View className="gap-3">
       <Text
         accessibilityRole="header"
-        className="text-soft-lg font-semibold text-soft-text-primary"
+        className="text-soft-lg font-soft-semibold text-soft-text-primary"
       >
         {title}
       </Text>
