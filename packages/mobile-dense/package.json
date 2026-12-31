@@ -24,6 +24,7 @@
     "./press-layer": "./src/common/press-layer.tsx",
     "./sheet": "./src/common/sheet.tsx",
     "./spinner": "./src/feedback/spinner.tsx",
+    "./swipe-action": "./src/list/swipe-action.tsx",
     "./text": "./src/common/text.tsx",
     "./text-field": "./src/form/text-field.tsx",
     "./use-sides": "./src/common/use-sides.ts",
@@ -87,6 +88,10 @@
       "./spinner": {
         "types": "./dist/feedback/spinner.d.ts",
         "default": "./dist/feedback/spinner.js"
+      },
+      "./swipe-action": {
+        "types": "./dist/list/swipe-action.d.ts",
+        "default": "./dist/list/swipe-action.js"
       },
       "./text": {
         "types": "./dist/common/text.d.ts",

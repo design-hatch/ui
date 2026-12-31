@@ -5,7 +5,7 @@ design/                     设计稿：共用变量和各端的组件库、布�
 packages/tokens/            读 design/ 里导出的变量，生成各端主题
 packages/registry-builder/  把组件源码生成安装清单、在本机试装，打移动端的包，也做各套组件的检查
 packages/mobile-soft/       移动端组件库，React Native + NativeWind，打成包安装
-packages/mobile-dense/      移动端第二套组件库，现在只有主题，还没有组件
+packages/mobile-dense/      移动端第二套组件库，只有几个组件
 packages/base-native/       移动端的行为基础库，只放行为，几套组件库共用，打成包安装
 registry/admin/             管理后台组件源码，React + Tailwind CSS，行为用 Base UI
 registry/web/               网站组件源码，React + Tailwind CSS，能在服务端渲染，行为用 Base UI
