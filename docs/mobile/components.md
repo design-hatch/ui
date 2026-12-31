@@ -44,8 +44,8 @@
 | 导航 | 侧边抽屉 Drawer                     | `drawer.tsx`                 |
 | 导航 | 宫格入口 EntryGrid                  | `entry-grid.tsx`             |
 | 列表 | 列表项 ListItem、列表分组 ListGroup | `list.tsx`                   |
-| 列表 | 图文列表项 PhotoItem                | `photo-item.tsx`             |
-| 列表 | 图文卡片 PhotoCard                  | `photo-card.tsx`             |
+| 列表 | 图文列表项 PhotoItem、PhotoRow      | `photo-item.tsx`             |
+| 列表 | 图文卡片 PhotoCard、PhotoCardFrame  | `photo-card.tsx`             |
 | 列表 | 通栏列表 FlatList                   | `flat-list.tsx`              |
 | 列表 | 区块标题 SectionHeader              | `section-header.tsx`         |
 | 列表 | 下拉刷新 PullRefresh                | `pull-refresh.tsx`           |
@@ -109,6 +109,7 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 | 基础 | 分割线 Divider                                      | `divider.tsx`      |
 | 表单 | 文本框 TextField                                    | `text-field.tsx`   |
 | 列表 | 列表行 ListRow、列表项 ListItem、列表分组 ListGroup | `list.tsx`         |
+| 列表 | 左滑操作 SwipeAction                                | `swipe-action.tsx` |
 | 反馈 | 对话框 Dialog                                       | `dialog.tsx`       |
 | 反馈 | 底部弹层 BottomSheet                                | `bottom-sheet.tsx` |
 | 反馈 | 加载图标 Spinner                                    | `spinner.tsx`      |
@@ -116,8 +117,9 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 引用时用 `@ui/mobile-dense/button` 这样的名字。参数名和第一套相同，设计不一样的地方才不同：
 
 - `Button` 默认 `size="md"`，高 40，按文字定宽；`lg` 高 48，用于一屏底部单独一个的主操作。没有 `elevated`、`xl` 和 `tight`。
-- `TextField` 没有 `sunken`、`hideLabel`，标签一直显示。
+- `TextField` 没有 `sunken`；标签固定在框的上方，`hideLabel` 只留给读屏念。
 - `ListGroup` 左右铺满，分割线不缩进，所以没有 `divider`、`sunken`；`plain` 用在弹层里，去掉底色和上下两条线。
+- `SwipeAction` 的参数和第一套完全相同。`SwipeButton` 的 `danger` 是浅红，多一个实心红的 `danger-solid`，只给“确认删除”用。
 - `Dialog` 的两个按钮按文字定宽、靠右排，一行放不下时自己改成上下排，`stacked` 只在想直接上下排时传。
 - `Spinner` 只有 16 和 20，没有轨道，所以没有 `onSolid`；`Divider` 没有参数。
 

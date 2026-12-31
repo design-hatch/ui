@@ -11,7 +11,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaFrame } from "react-native-safe-area-context";
-import { Avatar } from "../display/avatar";
+import { usePressable } from "@ui/base-native/pressable";
 import { ContextMenu, type ContextMenuProps } from "../list/context-menu";
 import { Image } from "../display/image";
 import { cx, useColor } from "../common/lib";
@@ -56,12 +56,15 @@ type MessageBase = {
 /** 对方的消息，在左边 */
 type OtherMessage = MessageBase & {
   side: "other";
-  name: string;
-  avatar?: ImageSourcePropType;
-  /** 没有头像图片时显示的一个字，默认取自名称。不是人名时才传，例如“智能助手”传“助” */
-  initial?: string;
-  /** 同一个人接着发的第二条起打开：不重复头像和名称。中间隔了自己的消息、时间或系统提示，就算新的一组 */
-  grouped?: boolean;
+  /** 是谁说的，只给读屏念，每一条都要传。画面上的名字写在 header */
+  speaker: string;
+  /**
+   * 气泡左边，一般是 md 的 Avatar，宽 40。同一个人接着发的第二条起不传：位置留着，气泡才对得齐。
+   * 中间隔了自己的消息、时间或系统提示，就算新的一组。整个对话都不放头像时传 null，不留位置
+   */
+  avatar?: ReactNode;
+  /** 气泡上面，一般是名字，传文字就按名字的样子画；同一组的第二条起不传。读屏不念，念 speaker */
+  header?: ReactNode;
 } & (MessageContent | { type: "typing" });
 
 /** 自己的消息，在右边 */
@@ -98,22 +101,19 @@ export function MessageBubble(props: MessageBubbleProps) {
   if (props.side === "other") {
     return (
       <View className={cx("flex-row gap-2", className)} testID={testID}>
-        {props.grouped ? (
-          <View className="w-10" />
-        ) : (
-          <Avatar name={props.initial ?? props.name} image={props.avatar} />
-        )}
+        {props.avatar !== null && <View className="w-10">{props.avatar}</View>}
         <View className="shrink items-start gap-1">
-          {!props.grouped && (
-            <Text
-              // 是谁说的，和气泡一起念
-              accessible={false}
-              importantForAccessibility="no"
-              numberOfLines={1}
-              className="text-soft-xs text-soft-text-secondary"
-            >
-              {props.name}
-            </Text>
+          {props.header !== undefined && (
+            // 是谁说的，和气泡一起念
+            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              {typeof props.header === "string" ? (
+                <Text numberOfLines={1} className="text-soft-xs text-soft-text-secondary">
+                  {props.header}
+                </Text>
+              ) : (
+                props.header
+              )}
+            </View>
           )}
           {bubble}
         </View>
@@ -158,7 +158,7 @@ function Content(props: MessageBubbleProps) {
     return (
       <View
         accessible
-        accessibilityLabel={`${props.name}正在输入`}
+        accessibilityLabel={`${props.speaker}正在输入`}
         accessibilityLiveRegion="polite"
         className="h-10 flex-row items-center gap-1 rounded-soft-2xl rounded-tl-soft-sm bg-soft-bg-surface px-4 shadow-soft-sm"
       >
@@ -169,7 +169,7 @@ function Content(props: MessageBubbleProps) {
 
   const status = self && state === "sent" && props.read ? "已读" : STATES[state];
   const spoken = (what: string) =>
-    [self ? "我" : props.name, what, status].filter(Boolean).join("，");
+    [self ? "我" : props.speaker, what, status].filter(Boolean).join("，");
 
   switch (props.type) {
     case "image":
@@ -279,16 +279,22 @@ function Bubble({
   rounded?: string;
   children: ReactNode;
 }) {
+  const { props, view } = usePressable({ onPress, label });
   const spoken = {
     accessible: true,
-    accessibilityLabel: label,
     accessibilityValue:
       progress === undefined ? undefined : { min: 0, max: 100, now: Math.round(progress) },
     ...useRowActions(),
   };
-  if (!onPress) return <View {...spoken}>{children}</View>;
+  if (!onPress) {
+    return (
+      <View {...view} {...spoken}>
+        {children}
+      </View>
+    );
+  }
   return (
-    <Pressable {...spoken} accessibilityRole="button" onPress={onPress}>
+    <Pressable {...props} {...spoken}>
       {({ pressed }) => (
         <>
           {children}
@@ -301,12 +307,12 @@ function Bubble({
 }
 
 function Resend({ onPress }: { onPress?: () => void }) {
+  const { props } = usePressable({ onPress });
   return (
     <Pressable
-      accessibilityRole="button"
-      // 高 20，点按区域扩大到 48。主要往下扩，免得盖住气泡
-      hitSlop={{ top: 8, bottom: 20, left: 16, right: 16 }}
-      onPress={onPress}
+      {...props}
+      // 高 20，点按区域扩大到 48。离气泡只有 4，其余的往下扩，免得抢走气泡下沿的点击
+      hitSlop={{ top: 4, bottom: 24, left: 16, right: 16 }}
     >
       {({ pressed }) => (
         <View

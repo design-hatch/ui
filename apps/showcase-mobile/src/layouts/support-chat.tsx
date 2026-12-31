@@ -227,14 +227,7 @@ export function ChatPage({
           ListHeaderComponent={
             <View>
               {typing && (
-                <MessageBubble
-                  side="other"
-                  type="typing"
-                  name={agent.name}
-                  initial={agent.initial}
-                  avatar={agent.avatar}
-                  className="pt-4"
-                />
+                <MessageBubble side="other" type="typing" {...introduce(agent)} className="pt-4" />
               )}
               {notice &&
                 (notice.action ? (
@@ -294,6 +287,11 @@ export function ChatPage({
   );
 }
 
+/** 一组里的第一条：带头像和名字 */
+function introduce({ name, initial = name, avatar }: ChatPerson) {
+  return { speaker: name, avatar: <Avatar name={initial} image={avatar} />, header: name };
+}
+
 function Message({
   message,
   grouped,
@@ -326,7 +324,11 @@ function Message({
   }
   return (
     <>
-      <MessageBubble {...content} {...message.from} side="other" grouped={grouped} />
+      <MessageBubble
+        {...content}
+        {...(grouped ? { speaker: message.from.name } : introduce(message.from))}
+        side="other"
+      />
       {message.questions && (
         <View className="gap-2 pl-12 pt-4">
           {message.questions.map((question) => (

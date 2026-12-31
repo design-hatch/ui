@@ -1,6 +1,6 @@
 import type { Catalog } from "@ui/registry-builder/config";
 
-/** 对外的组件，写法同 mobile-soft 的 catalog.ts。这一套是试点，只有 5 个组件和它们要用的分割线、加载图标 */
+/** 对外的组件，写法同 mobile-soft 的 catalog.ts。这一套只有几个组件，先用来验证两套能共用基础库 */
 export default {
   groups: {
     basic: {
@@ -20,6 +20,7 @@ export default {
       title: "列表",
       components: {
         list: { title: "列表行 ListRow、列表项 ListItem、列表分组 ListGroup" },
+        "swipe-action": { title: "左滑操作 SwipeAction" },
       },
     },
     feedback: {
