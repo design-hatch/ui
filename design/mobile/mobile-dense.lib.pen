@@ -5506,16 +5506,6 @@
                         "state": "disabled"
                       },
                       "width": 240
-                    },
-                    {
-                      "id": "zGP2A",
-                      "type": "ref",
-                      "ref": "C58J7",
-                      "name": "selected",
-                      "variant": {
-                        "state": "selected"
-                      },
-                      "width": 240
                     }
                   ]
                 },
@@ -19424,7 +19414,7 @@
                   "fontSize": "$font-size-md",
                   "fontWeight": "$font-weight-regular",
                   "lineHeight": "$line-height-normal",
-                  "content": "外形和底部弹层一样：上边两角 8，上沿一条细线，没有拖动条。每项高 48，左右铺满，中间用细线分开；危险操作放最后，用错误色的字。选中的铺选中底色，右侧再加对勾。“取消”用描边按钮，高 40、撑满宽度。选项放不下时只有中间滚动，标题和“取消”不动。",
+                  "content": "只放操作；要选一项时用底部弹层。外形和底部弹层一样：上边两角 8，上沿一条细线，没有拖动条。每项高 48，左右铺满，中间用细线分开；危险操作放最后，用错误色的字。“取消”用描边按钮，高 40、撑满宽度。选项放不下时只有中间滚动，标题和“取消”不动。",
                   "textGrowth": "fixed-width"
                 }
               ]
@@ -19439,8 +19429,7 @@
                   "default",
                   "pressed",
                   "danger",
-                  "disabled",
-                  "selected"
+                  "disabled"
                 ]
               },
               "children": [
@@ -19694,79 +19683,6 @@
                           "lineHeight": "$line-height-normal",
                           "content": "操作名称",
                           "textGrowth": "fixed-width"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "befy1",
-                  "name": "格 选中",
-                  "width": 240,
-                  "layout": "vertical",
-                  "gap": "$space-3",
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "OWHjX",
-                      "name": "状态",
-                      "fill": "$color-text-secondary",
-                      "fontFamily": "$font-family-sans-regular",
-                      "fontSize": "$font-size-xs",
-                      "fontWeight": "$font-weight-regular",
-                      "lineHeight": "$line-height-normal",
-                      "content": "选中"
-                    },
-                    {
-                      "type": "frame",
-                      "id": "lFSi5",
-                      "name": "selected",
-                      "width": "fill_container",
-                      "height": 48,
-                      "fill": "$color-bg-selected",
-                      "reusable": {
-                        "state": "selected"
-                      },
-                      "gap": "$space-3",
-                      "padding": [
-                        "$space-2",
-                        "$space-4"
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "OBq9c",
-                          "name": "图标",
-                          "width": 20,
-                          "height": 20,
-                          "library": "lucide",
-                          "icon": "share",
-                          "fill": "$color-brand-text"
-                        },
-                        {
-                          "type": "text",
-                          "id": "AKRiV",
-                          "name": "文字",
-                          "width": "fill_container",
-                          "fill": "$color-brand-text",
-                          "fontFamily": "$font-family-sans-medium",
-                          "fontSize": "$font-size-md",
-                          "fontWeight": "$font-weight-medium",
-                          "lineHeight": "$line-height-normal",
-                          "content": "操作名称",
-                          "textGrowth": "fixed-width"
-                        },
-                        {
-                          "type": "icon",
-                          "id": "tsdmo",
-                          "name": "尾部图标",
-                          "width": 16,
-                          "height": 16,
-                          "library": "lucide",
-                          "icon": "check",
-                          "fill": "$color-brand-text"
                         }
                       ]
                     }
@@ -20216,7 +20132,7 @@
                 {
                   "type": "frame",
                   "id": "ZOqaN",
-                  "name": "格 选中项",
+                  "name": "格 只有标题",
                   "width": 375,
                   "layout": "vertical",
                   "gap": "$space-3",
@@ -20230,13 +20146,13 @@
                       "fontSize": "$font-size-xs",
                       "fontWeight": "$font-weight-regular",
                       "lineHeight": "$line-height-normal",
-                      "content": "选中项；只有标题时标题区高 48"
+                      "content": "只有标题：标题区高 48"
                     },
                     {
                       "id": "R1Vpjo",
                       "type": "ref",
                       "ref": "kYTcx",
-                      "name": "选中项",
+                      "name": "只有标题",
                       "variant": {
                         "type": "titled"
                       },
@@ -20250,7 +20166,7 @@
                           "height": 48
                         },
                         "ICrZ8": {
-                          "content": "排序方式"
+                          "content": "添加附件"
                         },
                         "mZRGo": {
                           "enabled": false
@@ -20258,32 +20174,32 @@
                         "Cq04f": {
                           "children": [
                             {
-                              "id": "yzI7X",
+                              "id": "zkDAH",
                               "type": "ref",
                               "ref": "C58J7",
                               "name": "操作 1",
                               "width": "fill_container",
                               "variant": {
-                                "state": "selected"
+                                "state": "default"
                               },
                               "descendants": {
-                                "OBq9c": {
-                                  "icon": "refresh-cw"
+                                "FzqlS": {
+                                  "icon": "camera"
                                 },
-                                "AKRiV": {
-                                  "content": "最近更新"
+                                "V2Sy37": {
+                                  "content": "拍照"
                                 }
                               }
                             },
                             {
-                              "id": "I7Izj",
+                              "id": "f18IGY",
                               "type": "ref",
                               "ref": "lx1xq",
                               "name": "分割线",
                               "width": "fill_container"
                             },
                             {
-                              "id": "l2Llw",
+                              "id": "Wfc0s",
                               "type": "ref",
                               "ref": "C58J7",
                               "name": "操作 2",
@@ -20293,22 +20209,22 @@
                               },
                               "descendants": {
                                 "FzqlS": {
-                                  "icon": "calendar"
+                                  "icon": "image"
                                 },
                                 "V2Sy37": {
-                                  "content": "创建时间"
+                                  "content": "从相册添加"
                                 }
                               }
                             },
                             {
-                              "id": "d8rs6",
+                              "id": "M5AR2",
                               "type": "ref",
                               "ref": "lx1xq",
                               "name": "分割线",
                               "width": "fill_container"
                             },
                             {
-                              "id": "XU2UY",
+                              "id": "weYHg",
                               "type": "ref",
                               "ref": "C58J7",
                               "name": "操作 3",
@@ -20318,10 +20234,10 @@
                               },
                               "descendants": {
                                 "FzqlS": {
-                                  "icon": "arrow-down-a-z"
+                                  "icon": "file-text"
                                 },
                                 "V2Sy37": {
-                                  "content": "名称"
+                                  "content": "添加文件"
                                 }
                               }
                             }
@@ -20497,41 +20413,41 @@
                       "width": 375,
                       "descendants": {
                         "ICrZ8": {
-                          "content": "移动到"
+                          "content": "会议记录"
                         },
                         "mZRGo": {
-                          "content": "选一个文件夹"
+                          "content": "昨天 18:20 更新"
                         },
                         "Cq04f": {
                           "height": 318,
                           "children": [
                             {
-                              "id": "e9wdJn",
+                              "id": "qUaei",
                               "type": "ref",
                               "ref": "C58J7",
                               "name": "操作 1",
                               "width": "fill_container",
                               "variant": {
-                                "state": "selected"
+                                "state": "default"
                               },
                               "descendants": {
-                                "OBq9c": {
-                                  "enabled": false
+                                "FzqlS": {
+                                  "icon": "share"
                                 },
-                                "AKRiV": {
-                                  "content": "活动资料"
+                                "V2Sy37": {
+                                  "content": "分享"
                                 }
                               }
                             },
                             {
-                              "id": "bHMZp",
+                              "id": "htV4P",
                               "type": "ref",
                               "ref": "lx1xq",
                               "name": "分割线",
                               "width": "fill_container"
                             },
                             {
-                              "id": "J27GQ",
+                              "id": "OZhSd",
                               "type": "ref",
                               "ref": "C58J7",
                               "name": "操作 2",
@@ -20541,22 +20457,22 @@
                               },
                               "descendants": {
                                 "FzqlS": {
-                                  "enabled": false
+                                  "icon": "download"
                                 },
                                 "V2Sy37": {
-                                  "content": "会议记录"
+                                  "content": "下载"
                                 }
                               }
                             },
                             {
-                              "id": "S4eVw",
+                              "id": "t6GNH",
                               "type": "ref",
                               "ref": "lx1xq",
                               "name": "分割线",
                               "width": "fill_container"
                             },
                             {
-                              "id": "q3gk8n",
+                              "id": "M6g28",
                               "type": "ref",
                               "ref": "C58J7",
                               "name": "操作 3",
@@ -20566,22 +20482,22 @@
                               },
                               "descendants": {
                                 "FzqlS": {
-                                  "enabled": false
+                                  "icon": "pencil"
                                 },
                                 "V2Sy37": {
-                                  "content": "照片"
+                                  "content": "重命名"
                                 }
                               }
                             },
                             {
-                              "id": "K4lu9C",
+                              "id": "aoQ2V",
                               "type": "ref",
                               "ref": "lx1xq",
                               "name": "分割线",
                               "width": "fill_container"
                             },
                             {
-                              "id": "p8mcV1",
+                              "id": "m0Z4m",
                               "type": "ref",
                               "ref": "C58J7",
                               "name": "操作 4",
@@ -20591,22 +20507,22 @@
                               },
                               "descendants": {
                                 "FzqlS": {
-                                  "enabled": false
+                                  "icon": "copy"
                                 },
                                 "V2Sy37": {
-                                  "content": "报名表"
+                                  "content": "复制一份"
                                 }
                               }
                             },
                             {
-                              "id": "hlbKc",
+                              "id": "x9p1fz",
                               "type": "ref",
                               "ref": "lx1xq",
                               "name": "分割线",
                               "width": "fill_container"
                             },
                             {
-                              "id": "dmdKp",
+                              "id": "JN5ng",
                               "type": "ref",
                               "ref": "C58J7",
                               "name": "操作 5",
@@ -20616,22 +20532,22 @@
                               },
                               "descendants": {
                                 "FzqlS": {
-                                  "enabled": false
+                                  "icon": "folder-input"
                                 },
                                 "V2Sy37": {
-                                  "content": "场地"
+                                  "content": "移动到…"
                                 }
                               }
                             },
                             {
-                              "id": "kGciR",
+                              "id": "cuMcb",
                               "type": "ref",
                               "ref": "lx1xq",
                               "name": "分割线",
                               "width": "fill_container"
                             },
                             {
-                              "id": "SkTGH",
+                              "id": "pLpi0",
                               "type": "ref",
                               "ref": "C58J7",
                               "name": "操作 6",
@@ -20641,22 +20557,22 @@
                               },
                               "descendants": {
                                 "FzqlS": {
-                                  "enabled": false
+                                  "icon": "printer"
                                 },
                                 "V2Sy37": {
-                                  "content": "费用"
+                                  "content": "打印"
                                 }
                               }
                             },
                             {
-                              "id": "UcD4T",
+                              "id": "TvAOA",
                               "type": "ref",
                               "ref": "lx1xq",
                               "name": "分割线",
                               "width": "fill_container"
                             },
                             {
-                              "id": "MyMLr",
+                              "id": "UEoc9",
                               "type": "ref",
                               "ref": "C58J7",
                               "name": "操作 7",
@@ -20666,35 +20582,35 @@
                               },
                               "descendants": {
                                 "FzqlS": {
-                                  "enabled": false
+                                  "icon": "history"
                                 },
                                 "V2Sy37": {
-                                  "content": "合同"
+                                  "content": "查看历史版本"
                                 }
                               }
                             },
                             {
-                              "id": "DGqpD",
+                              "id": "s1krv",
                               "type": "ref",
                               "ref": "lx1xq",
                               "name": "分割线",
                               "width": "fill_container"
                             },
                             {
-                              "id": "p03Pks",
+                              "id": "JZwDm",
                               "type": "ref",
                               "ref": "C58J7",
                               "name": "操作 8",
                               "width": "fill_container",
                               "variant": {
-                                "state": "default"
+                                "state": "danger"
                               },
                               "descendants": {
-                                "FzqlS": {
-                                  "enabled": false
+                                "m1Mti": {
+                                  "icon": "trash-2"
                                 },
-                                "V2Sy37": {
-                                  "content": "往期归档"
+                                "QPiiK": {
+                                  "content": "删除"
                                 }
                               }
                             }
