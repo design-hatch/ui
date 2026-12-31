@@ -17,13 +17,13 @@ import {
 import { scheduleOnRN } from "react-native-worklets";
 import type { Motion } from "./motion";
 import { claimRow, type OpenRow, releaseRow, touchRow } from "./open-row";
+import { sweptSideways } from "./press-state";
 import type { RowAction } from "./row-actions";
 import {
   pastEnd,
   pastHalf,
   restOffset,
   startsAtEdge,
-  sweptSideways,
   type SwipeStage,
   swipeOffset,
   swipeRelease,

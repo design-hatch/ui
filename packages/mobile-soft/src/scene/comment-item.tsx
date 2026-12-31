@@ -5,6 +5,7 @@ import { Collapse } from "../common/collapse";
 import { ChevronRightIcon, HeartFilledIcon, HeartIcon } from "../common/icons";
 import { cx, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
+import { usePressable } from "@ui/base-native/pressable";
 import { useRowActions } from "@ui/base-native/row-actions";
 import { StatusIcon } from "../feedback/status-icon";
 import { Tag } from "../display/tag";
@@ -148,17 +149,12 @@ export function CommentItem(props: CommentItemProps) {
  * 和点赞、回复并列，不包住它们：读屏会把可点的一块念成一整句，里面的操作就点不到了
  */
 function Whole({ label, onPress }: { label: string; onPress?: () => void }) {
-  const spoken = { accessible: true, accessibilityLabel: label, ...useRowActions() };
-  if (!onPress) return <View {...spoken} className="absolute inset-0" />;
+  const { props, view, swept } = usePressable({ onPress, label, row: true });
+  const rowActions = useRowActions();
+  if (!onPress) return <View accessible {...view} {...rowActions} className="absolute inset-0" />;
   return (
-    <Pressable
-      {...spoken}
-      accessibilityRole="button"
-      accessibilityHint="回复"
-      onPress={onPress}
-      className="absolute inset-0"
-    >
-      {({ pressed }) => <PressLayer pressed={pressed} />}
+    <Pressable {...props} {...rowActions} accessibilityHint="回复" className="absolute inset-0">
+      {({ pressed }) => <PressLayer pressed={pressed && !swept} />}
     </Pressable>
   );
 }

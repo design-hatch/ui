@@ -43,7 +43,7 @@ export function PhotoRow({
   readAsOne = !trailing,
   testID,
 }: PhotoRowProps) {
-  const { props, view } = usePressable({ onPress, disabled, selected });
+  const { props, view, swept } = usePressable({ onPress, disabled, selected, row: true });
   const rowActions = useRowActions();
 
   const row = (pressed: boolean) => (
@@ -66,7 +66,7 @@ export function PhotoRow({
   }
   return (
     <Pressable {...props} {...rowActions} testID={testID}>
-      {({ pressed }) => row(pressed)}
+      {({ pressed }) => row(pressed && !swept)}
     </Pressable>
   );
 }

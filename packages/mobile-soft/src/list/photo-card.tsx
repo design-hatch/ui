@@ -42,7 +42,7 @@ export function PhotoCardFrame({
   className,
   testID,
 }: PhotoCardFrameProps) {
-  const { props, view } = usePressable({ onPress, disabled, selected });
+  const { props, view, swept } = usePressable({ onPress, disabled, selected, row: true });
   const rowActions = useRowActions();
 
   const card = (pressed: boolean) => (
@@ -77,7 +77,7 @@ export function PhotoCardFrame({
   }
   return (
     <Pressable {...props} {...rowActions} className={className} testID={testID}>
-      {({ pressed }) => card(pressed)}
+      {({ pressed }) => card(pressed && !swept)}
     </Pressable>
   );
 }

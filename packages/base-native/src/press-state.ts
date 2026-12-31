@@ -8,6 +8,8 @@ export type PressStatus = "idle" | "loading" | "done" | "failed";
 
 /** 点按区域最小多大，两个系统一样 */
 const MIN_TOUCH = 48;
+/** 条目上横着走过这么多，就不再是点击 */
+const SIDEWAYS = 10;
 
 /** 现在点了没有反应：禁用、正在做，或者做完了又没有可做的。没做成时能点，再点就是重试 */
 export function isInactive({
@@ -38,4 +40,9 @@ export function touchSlop(height = 0): number | undefined {
  */
 export function allSides(slop: number | undefined) {
   return slop === undefined ? slop : { top: slop, bottom: slop, left: slop, right: slop };
+}
+
+/** 手指从按下算起走了 x、y：是横着划过，不是点击，也不是竖着滚动 */
+export function sweptSideways(x: number, y: number): boolean {
+  return Math.abs(x) > SIDEWAYS && Math.abs(x) > Math.abs(y);
 }

@@ -133,7 +133,7 @@ export function ListRow({
   classNames = {},
   testID,
 }: ListRowProps) {
-  const { props, view } = usePressable({ onPress, disabled, selected });
+  const { props, view, swept } = usePressable({ onPress, disabled, selected, row: true });
   const rowActions = useRowActions();
 
   const row = (pressed: boolean) => (
@@ -162,7 +162,7 @@ export function ListRow({
   }
   return (
     <Pressable {...props} {...rowActions} className={className} testID={testID}>
-      {({ pressed }) => row(pressed)}
+      {({ pressed }) => row(pressed && !swept)}
     </Pressable>
   );
 }

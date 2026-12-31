@@ -1,6 +1,7 @@
 import type { AccessibilityRole, PressableProps, ViewProps } from "react-native";
 import { allSides, isInactive, type PressStatus } from "./press-state";
 import { spokenState } from "./spoken";
+import { useSwept } from "./swept";
 import { useTouchArea } from "./touch-area";
 
 export type { PressStatus } from "./press-state";
@@ -20,11 +21,15 @@ export type PressableOptions = {
   expanded?: boolean;
   /** 读屏接着念的当前内容，例如选择框里选好的值 */
   value?: string;
+  /** 列表里的一条：横着划过再松手不算点击。按下的样子也要跟着去掉，见 swept */
+  row?: boolean;
 };
 
 export type PressableState = {
   /** 现在点了没有反应：禁用、正在做，或者做完了又没传 onPress。画成什么样由组件库定，正在做不等于禁用的样子 */
   inactive: boolean;
+  /** 传了 row 才会变：这一下已经横着划过，不算点击了。按下的样子写成 pressed && !swept */
+  swept: boolean;
   /**
    * 展开到 Pressable 上：读屏的角色、名字和状态，能不能点，点了做什么，量高度和按它补到 48 的点按区域。
    * 要自己写 hitSlop 或 onLayout 时写在后面盖掉；盖掉 onLayout 就量不到高度，hitSlop 也要一起写
@@ -39,6 +44,10 @@ export type PressableState = {
     | "hitSlop"
     | "onLayout"
     | "onPress"
+    | "onTouchStart"
+    | "onTouchMove"
+    | "onTouchEnd"
+    | "onTouchCancel"
   >;
   /**
    * 没传 onPress 时不用 Pressable，把它展开到 View 上：读屏照样念名字和状态，但不念成按钮。
@@ -60,8 +69,10 @@ export function usePressable({
   selected,
   expanded,
   value,
+  row = false,
 }: PressableOptions): PressableState {
   const { slop, measure } = useTouchArea();
+  const sweep = useSwept(onPress);
   const inactive = isInactive({ disabled, status, pressable: onPress !== undefined });
   const spoken = {
     accessibilityLabel: label,
@@ -69,6 +80,7 @@ export function usePressable({
   };
   return {
     inactive,
+    swept: row && sweep.swept,
     view: spoken,
     props: {
       ...spoken,
@@ -76,7 +88,7 @@ export function usePressable({
       disabled: inactive,
       hitSlop: allSides(slop),
       onLayout: measure,
-      onPress,
+      ...(row ? sweep.props : { onPress }),
     },
   };
 }

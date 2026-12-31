@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { allSides, isInactive, touchSlop } from "../packages/base-native/src/press-state.ts";
+import {
+  allSides,
+  isInactive,
+  sweptSideways,
+  touchSlop,
+} from "../packages/base-native/src/press-state.ts";
 
 test("平时和没做成时能点", () => {
   assert.equal(isInactive({ pressable: true }), false);
@@ -52,4 +57,12 @@ test("取整差一点点的当作够高", () => {
 test("补多少写成四边，换一个大小时 React Native 才认得出变了", () => {
   assert.deepEqual(allSides(8), { top: 8, bottom: 8, left: 8, right: 8 });
   assert.equal(allSides(undefined), undefined);
+});
+
+test("条目横着走过 10 不算点击；斜着更偏竖的留给滚动", () => {
+  assert.equal(sweptSideways(-10, 0), false);
+  assert.equal(sweptSideways(-11, 0), true);
+  assert.equal(sweptSideways(11, 10), true);
+  assert.equal(sweptSideways(-20, 20), false);
+  assert.equal(sweptSideways(-20, 30), false);
 });

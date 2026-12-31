@@ -30,7 +30,7 @@ export function Swipeable({
 /** 条目：两套的 ListRow 长得不一样，接操作的写法一样，展开到读屏会念的那个元素上 */
 export function Row({ title, onPress }: { title: string; onPress?: () => void }) {
   const actions = useRowActions();
-  const { props, view } = usePressable({ onPress });
+  const { props, view } = usePressable({ onPress, row: true });
   if (!onPress) {
     return (
       <View accessible {...view} {...actions}>

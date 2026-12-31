@@ -279,7 +279,7 @@ function Bubble({
   rounded?: string;
   children: ReactNode;
 }) {
-  const { props, view } = usePressable({ onPress, label });
+  const { props, view, swept } = usePressable({ onPress, label, row: true });
   const spoken = {
     accessible: true,
     accessibilityValue:
@@ -299,7 +299,7 @@ function Bubble({
         <>
           {children}
           {/* 图片和文件铺满了气泡，按下的一层要盖在它们上面 */}
-          <PressLayer pressed={pressed} className={rounded} />
+          <PressLayer pressed={pressed && !swept} className={rounded} />
         </>
       )}
     </Pressable>

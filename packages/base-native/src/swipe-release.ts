@@ -10,8 +10,6 @@ const EDGE = 30;
 const FLING = 500;
 /** 认出是横滑之前，手指一般已经走了这么多。这一段不算，不然这一行会突然跳一下 */
 const SLOP = 20;
-/** 横着走过这么多，就不再是点击 */
-const SIDEWAYS = 10;
 /** 没有删除时，滑过全部按钮以后越拉越紧 */
 const RESISTANCE = 0.2;
 
@@ -67,9 +65,4 @@ export function swipeRelease({
   "worklet";
   const opening = Math.abs(velocity) > FLING ? velocity < 0 : half;
   return !opening ? "closed" : full ? "confirm" : "open";
-}
-
-/** 手指从按下算起走了 x、y：是横着划过，不是点击，也不是竖着滚动 */
-export function sweptSideways(x: number, y: number): boolean {
-  return Math.abs(x) > SIDEWAYS && Math.abs(x) > Math.abs(y);
 }
