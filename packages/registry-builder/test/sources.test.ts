@@ -5,7 +5,12 @@ import { dirname, join } from "node:path";
 import { type TestContext, test } from "node:test";
 import { demoMismatches, importedParts, wrongDirections } from "../src/checks.ts";
 import type { RegistryConfig } from "../src/config.ts";
-import { buildLibraryItems, type Library, libraryExports } from "../src/libraries.ts";
+import {
+  buildLibraryItems,
+  type Library,
+  libraryExports,
+  publishedExports,
+} from "../src/libraries.ts";
 import { groupMismatches, listSources } from "../src/sources.ts";
 
 /** 临时建一个 ui/ 目录，测完删掉 */
@@ -146,7 +151,6 @@ function makeLibrary(t: TestContext, files: Record<string, string>): Library {
     manifest: {
       name: "@ui/mobile-test",
       exports: {},
-      publishConfig: { exports: {} },
       peerDependencies: { react: ">=19" },
     },
   };
@@ -160,25 +164,36 @@ test("组件库对外的是登记的组件和零件，路径不带分类", (t) =
     "parts/wheel.tsx": "",
     "theme.css": "",
   });
-  const { exports, publishExports } = libraryExports(library);
-  assert.deepEqual(exports, {
+  assert.deepEqual(libraryExports(library), {
     "./button": "./src/basic/button.tsx",
     "./lib": "./src/common/lib.ts",
     "./link": "./src/basic/link.tsx",
     "./theme.css": "./src/theme.css",
     "./package.json": "./package.json",
   });
-  assert.deepEqual(publishExports["./lib"], {
-    types: "./dist/common/lib.d.ts",
-    default: "./dist/common/lib.js",
-  });
-  assert.equal(publishExports["./theme.css"], "./dist/theme.css");
+});
+
+test("发布出去的 exports 指向编译后的文件，样式和 package.json 照原样", () => {
+  assert.deepEqual(
+    publishedExports({
+      "./button": "./src/basic/button.tsx",
+      "./lib": "./src/common/lib.ts",
+      "./theme.css": "./src/theme.css",
+      "./package.json": "./package.json",
+    }),
+    {
+      "./button": { types: "./dist/basic/button.d.ts", default: "./dist/basic/button.js" },
+      "./lib": { types: "./dist/common/lib.d.ts", default: "./dist/common/lib.js" },
+      "./theme.css": "./dist/theme.css",
+      "./package.json": "./package.json",
+    },
+  );
 });
 
 test("还没做主题和组件的库只对外 package.json", (t) => {
   const library = makeLibrary(t, {});
   mkdirSync(join(library.dir, "src"));
-  assert.deepEqual(libraryExports(library).exports, { "./package.json": "./package.json" });
+  assert.deepEqual(libraryExports(library), { "./package.json": "./package.json" });
 });
 
 test("组件库里引用没写进 package.json 的包、指不到源码的路径都报错", (t) => {

@@ -118,10 +118,8 @@ test("找得到各端的清单配置和组件库", () => {
 
 for (const library of libraries)
   test(`${library.name}：package.json 的 exports 和 catalog.ts、common/ 一致`, () => {
-    const { exports, publishExports } = libraryExports(library);
     const hint = "运行 pnpm gen:exports 更新";
-    assert.deepEqual(library.manifest.exports, exports, hint);
-    assert.deepEqual(library.manifest.publishConfig.exports, publishExports, hint);
+    assert.deepEqual(library.manifest.exports, libraryExports(library), hint);
   });
 
 /** 一个目录下能写类名、变量名的文件，键是相对仓库根目录的路径。装的包和编出来的原生工程不算 */

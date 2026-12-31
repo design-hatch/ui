@@ -38,7 +38,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 
 - 在 `catalog.ts` 里登记。源码之间用相对路径引用；应用按包名引用，例如 `@ui/mobile-soft/button`，`shared` 里登记的 `common/` 文件也一样，`parts/` 不对外。
 - 目录名里的风格名（`mobile-soft` 的 `soft`）是这套的类名和变量前缀。新增一套时，把风格名登记到 `packages/tokens/src/theme.ts` 的 `MOBILE_STYLES`，从它的设计稿导出 `design/mobile/tokens-<风格名>.json`（见[开发](development.md#改了设计变量以后)），`pnpm build` 生成 `dist/native-<风格名>.css`，由它的 `src/theme.css` 引入。刚建好、还没有组件和主题的库，`catalog.ts` 的 `groups` 留空，不放 `src/theme.css`。
-- `package.json` 的两份 `exports` 由 `catalog.ts` 生成：增删、改名对外的文件后运行 `pnpm gen:exports`，过期了 `pnpm check` 会报。
+- `package.json` 的 `exports` 由 `catalog.ts` 生成：增删、改名对外的文件后运行 `pnpm gen:exports`，过期了 `pnpm check` 会报。
 - 能引用的包写在 `package.json` 的 `peerDependencies` 里，由应用安装。基础库 `@ui/base-native` 也写在这里：整个应用只能有一份，弹层才排同一个队。
 - 几套组件库里同名的组件和零件，参数、哪些必填、`classNames` 的部位要一样，`pnpm check` 会比。有意不同的写进 `packages/registry-builder/src/parity.ts` 的 `EXCEPTIONS`，写明原因；不再不同时要删掉，不然也会报。取值和类型不比。
 - `src/theme.css` 引入主题变量，并写明要扫描的位置，应用只引这一个文件。
@@ -61,7 +61,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 - 组件库 `packages/mobile-<风格名>/` 放一套完整的外观和这套外观的变量：结构、类名、时长和缓动、宽度上限。引用基础库，组件库之间不互相引用。
 - 拿不准时看换一套风格要不要改：要改的留在组件库，不用改的进基础库。基础库对外的名字、参数和返回值改了算不兼容，每套组件库都要跟着改，所以先改[行为规格](mobile/behavior.md)，再改代码。
 - `pnpm check` 查这几条边界（`packages/registry-builder/src/boundaries.ts`）：基础库里没有类名、颜色值、字号和组件库的前缀，不引用 `nativewind`；基础库不引用组件库，组件库之间不互相引用；组件库不直接用 `Modal`、`Keyboard`、`usePanGesture`，例外只有地图用的 `map-sheet`，写在那里的 `NOT_THROUGH_BASE`。
-- 应用按文件引用基础库，例如 `@ui/base-native/keyboard`；入口手写在它 `package.json` 的两份 `exports` 里，对不上时打包会报错。
+- 应用按文件引用基础库，例如 `@ui/base-native/keyboard`；入口手写在它 `package.json` 的 `exports` 里，指向的文件没有时打包会报错。
 
 装源码的三个端：
 

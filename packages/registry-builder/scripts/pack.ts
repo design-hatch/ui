@@ -14,24 +14,23 @@ import {
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
-import { isDeepStrictEqual, parseArgs } from "node:util";
+import { parseArgs } from "node:util";
 import ts from "typescript";
 import { BASE, BASE_DIR, packedProblems } from "../src/boundaries.ts";
 import { root } from "../src/items.ts";
+import { publishedExports } from "../src/libraries.ts";
 
 // 把 packages/ 下发布的包编译成 JS 和类型声明，打成 .tgz。在仓库根目录运行：
 //   pnpm pack:local [目录名…] [--out 放 .tgz 的目录]
-// 不写目录名就全部打。要发布的包是 package.json 里写了 publishConfig.exports 的。
+// 不写目录名就全部打。要发布的包是带 tsconfig.build.json 的。
 // 用 tsc 编译：它只去掉类型、转换 JSX，类名和 "worklet" 标记原样留着。
 // worklet 由应用自己的 Babel 插件编译，和 Reanimated 发布自己的代码是同一个做法：
 // 提前编译的话，包里的结果和应用装的插件版本可能对不上。
 // 编译和打包都在系统临时目录里的副本上做，仓库里不出现 dist/，可以和检查同时跑。
 
-type Exports = Record<string, unknown>;
 type Manifest = {
   name: string;
   exports: Record<string, string>;
-  publishConfig?: { exports?: Exports };
 };
 
 const packages = resolve(root, "packages");
@@ -40,10 +39,7 @@ const readManifest = (dir: string): Manifest =>
 
 const publishable = readdirSync(packages)
   .sort()
-  .filter((name) => {
-    const dir = join(packages, name);
-    return existsSync(join(dir, "package.json")) && readManifest(dir).publishConfig?.exports;
-  });
+  .filter((name) => existsSync(join(packages, name, "tsconfig.build.json")));
 
 const { values, positionals } = parseArgs({
   options: { out: { type: "string" } },
@@ -57,30 +53,17 @@ if (unknown.length > 0) {
   process.exit(1);
 }
 
-/** 仓库里指向源码，发布时指向 dist，两份要对得上 */
-function checkExports(dir: string, manifest: Manifest): string[] {
-  const problems: string[] = [];
-  const expected: Exports = Object.fromEntries(
-    Object.entries(manifest.exports).map(([name, file]) => {
-      const built = file.replace(/^\.\/src\//, "./dist/");
-      const script = built.replace(/\.tsx?$/, "");
-      return [
-        name,
-        script === built ? built : { types: `${script}.d.ts`, default: `${script}.js` },
-      ];
-    }),
+/** 仓库里的 exports 指向源码，这里把副本里的换成指向 dist，返回没生成的文件 */
+function publishExports(dir: string, manifest: Manifest): string[] {
+  const exports = publishedExports(manifest.exports);
+  writeFileSync(
+    join(dir, "package.json"),
+    JSON.stringify({ ...manifest, exports }, null, 2) + "\n",
   );
-  if (!isDeepStrictEqual(expected, manifest.publishConfig?.exports)) {
-    problems.push(
-      `publishConfig.exports 和 exports 对不上，应该是：\n${JSON.stringify(expected, null, 2)}`,
-    );
-  }
-  for (const target of Object.values(expected).flatMap((entry) =>
-    typeof entry === "string" ? [entry] : Object.values(entry as Record<string, string>),
-  )) {
-    if (!existsSync(join(dir, target))) problems.push(`exports 里的文件没有生成：${target}`);
-  }
-  return problems;
+  return Object.values(exports)
+    .flatMap((entry) => (typeof entry === "string" ? [entry] : Object.values(entry)))
+    .filter((target) => !existsSync(join(dir, target)))
+    .map((target) => `exports 里的文件没有生成：${target}`);
 }
 
 /** 别的包的样式直接写进来，应用只要引入这一个文件；@source 按样式文件的位置算，不用改 */
@@ -188,12 +171,12 @@ function pack(name: string, work: string) {
     });
   }
   buildStyles(dir);
-  const problems = [...checkExports(dir, manifest), ...checkOutput(dir, sources)];
+  const problems = [...publishExports(dir, manifest), ...checkOutput(dir, sources)];
   if (problems.length > 0) return fail(problems);
 
   const packed = join(work, "packed");
   mkdirSync(packed);
-  // pnpm 会把 publishConfig 里的 exports 换上去，把 workspace: 换成版本号
+  // pnpm 会把 workspace: 换成版本号
   execFileSync("pnpm", ["pack", "--pack-destination", packed], { cwd: dir, stdio: "inherit" });
   const [tarball = ""] = readdirSync(packed);
 

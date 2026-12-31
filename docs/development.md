@@ -19,9 +19,9 @@ ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a pnpm --filter @ui/showcase
 
 ## 打包
 
-`pnpm pack:local` 打 `packages/` 下要发布的包（`package.json` 里写了 `publishConfig.exports` 的），`--out <目录>` 换放 `.tgz` 的地方。编译在系统临时目录里做，仓库里不出现 `dist/`。打好以后解开来查，有下面的情况就不留包：
+`pnpm pack:local` 打 `packages/` 下要发布的包（带 `tsconfig.build.json` 的），`--out <目录>` 换放 `.tgz` 的地方。编译在系统临时目录里做，仓库里不出现 `dist/`；`package.json` 的 `exports` 在仓库里指向源码，打包时换成指向 `dist/`，所以不要直接在包目录里 `pnpm publish`。打好以后解开来查，有下面的情况就不留包：
 
-- `exports` 和 `publishConfig.exports` 对不上，或指向的文件没生成；
+- `exports` 指向的文件没生成；
 - 编译后少了字符串（类名都是字符串），或 `"worklet"` 没有单独占一行；
 - 包里有 `@/` 开头的引用；
 - 组件库的包里带着基础库：抄进来的源码、指到包外面的引用、`node_modules`，或没把它写在 `peerDependencies`。

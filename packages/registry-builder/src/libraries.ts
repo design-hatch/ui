@@ -19,7 +19,6 @@ export type Library = {
   manifest: {
     name: string;
     exports: Record<string, string>;
-    publishConfig: { exports: Record<string, unknown> };
     dependencies?: Record<string, string>;
     peerDependencies?: Record<string, string>;
   };
@@ -45,10 +44,13 @@ export async function loadLibraries(): Promise<Library[]> {
 const within = (dir: string, path: string) => relative(dir, path).split(sep).join("/");
 
 /**
- * package.json 里应有的两份 exports：仓库里指向源码，发布时指向 dist。
+ * package.json 里应有的 exports，指向源码；发布时由 publishedExports 换成指向 dist。
  * 登记的组件和零件对外，路径不带分类；parts/ 不对外
  */
-export function libraryExports({ dir, catalog }: Pick<Library, "dir" | "catalog">) {
+export function libraryExports({
+  dir,
+  catalog,
+}: Pick<Library, "dir" | "catalog">): Record<string, string> {
   const components = allComponents(catalog);
   const open = [...listSources(resolve(dir, "src")).values()]
     .filter(({ name, group }) =>
@@ -63,15 +65,20 @@ export function libraryExports({ dir, catalog }: Pick<Library, "dir" | "catalog"
       : []),
     ["./package.json", "./package.json"],
   ];
-  const published = files.map(([key, file]) => {
-    const built = file.replace(/^\.\/src\//, "./dist/");
-    const script = built.replace(/\.tsx?$/, "");
-    return [key, script === built ? built : { types: `${script}.d.ts`, default: `${script}.js` }];
-  });
-  return {
-    exports: Object.fromEntries(files),
-    publishExports: Object.fromEntries(published) as Record<string, unknown>,
-  };
+  return Object.fromEntries(files);
+}
+
+/** 发布出去的 exports：指向源码的换成编译后的 JS 和类型声明 */
+export function publishedExports(
+  exports: Record<string, string>,
+): Record<string, string | { types: string; default: string }> {
+  return Object.fromEntries(
+    Object.entries(exports).map(([key, file]) => {
+      const built = file.replace(/^\.\/src\//, "./dist/");
+      const script = built.replace(/\.tsx?$/, "");
+      return [key, script === built ? built : { types: `${script}.d.ts`, default: `${script}.js` }];
+    }),
+  );
 }
 
 /** common/ 里的文件和 catalog.ts 的 shared 对不上的地方：不想对外的放 parts/，不留在 common/ 里 */
