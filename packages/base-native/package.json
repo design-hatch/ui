@@ -56,6 +56,7 @@
     "./text": "./src/text.tsx",
     "./text-input": "./src/text-input.ts",
     "./toast": "./src/toast.tsx",
+    "./toggle": "./src/toggle.ts",
     "./wheel": "./src/wheel.ts",
     "./package.json": "./package.json"
   },
@@ -252,6 +253,10 @@
       "./toast": {
         "types": "./dist/toast.d.ts",
         "default": "./dist/toast.js"
+      },
+      "./toggle": {
+        "types": "./dist/toggle.d.ts",
+        "default": "./dist/toggle.js"
       },
       "./wheel": {
         "types": "./dist/wheel.d.ts",

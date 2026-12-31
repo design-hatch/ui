@@ -1,9 +1,10 @@
-import { type ReactNode, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { Collapse } from "../common/collapse";
 import { ExpandIcon } from "../common/icons";
 import { usePressable } from "@ui/base-native/pressable";
+import { useToggle } from "@ui/base-native/toggle";
 import { cx, useColor } from "../common/lib";
 import { ListGroup } from "../list/list";
 import { move } from "../common/motion";
@@ -42,27 +43,16 @@ export function AccordionItem({
 }: AccordionItemProps) {
   const [own, setOwn] = useState(defaultExpanded);
   const expanded = !disabled && (controlled ?? own);
-
-  // 连点得比画面更新还快时，第二下看到的 expanded 还是旧的，所以按最后一次要变成的那个来算
-  const latest = useRef(expanded);
-  // 点了总要重新渲染一次：由外面控制又没有采纳时，下面才会改回外面传的
-  const [, refresh] = useReducer((count: number) => count + 1, 0);
-  useLayoutEffect(() => {
-    latest.current = expanded;
+  const toggle = useToggle(expanded, (next) => {
+    setOwn(next);
+    onExpandedChange?.(next);
   });
-
   const iconColor = useColor(disabled ? "text-disabled" : "text-secondary");
   const { props } = usePressable({
     label: title,
     disabled,
     expanded,
-    onPress: () => {
-      const next = !latest.current;
-      latest.current = next;
-      refresh();
-      setOwn(next);
-      onExpandedChange?.(next);
-    },
+    onPress: toggle,
   });
 
   const turn = useSharedValue(expanded ? 1 : 0);

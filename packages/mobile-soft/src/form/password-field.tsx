@@ -1,6 +1,7 @@
 import { usePressable } from "@ui/base-native/pressable";
+import { useToggle } from "@ui/base-native/toggle";
 import { useState } from "react";
-import { Pressable } from "react-native";
+import { Pressable, View } from "react-native";
 import { InputField, type InputFieldProps } from "../parts/field";
 import { EyeIcon, EyeOffIcon } from "../common/icons";
 import { useColor } from "../common/lib";
@@ -14,10 +15,11 @@ export function PasswordField(props: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
   const iconColor = useColor(disabled ? "text-disabled" : "text-secondary");
   const Icon = visible ? EyeIcon : EyeOffIcon;
-  const toggle = usePressable({
+  const toggle = useToggle(visible, setVisible);
+  const eye = usePressable({
     label: `${visible ? "隐藏" : "显示"}${label}`,
     disabled,
-    onPress: () => setVisible(!visible),
+    onPress: toggle,
   });
 
   return (
@@ -28,8 +30,11 @@ export function PasswordField(props: PasswordFieldProps) {
       {...props}
       secureTextEntry={!visible}
       trailing={() => (
-        <Pressable {...toggle.props}>
-          <Icon size={20} color={iconColor} />
+        <Pressable {...eye.props}>
+          {/* 图标不接触摸：睁眼和闭眼是两个图标，按着时换掉，Android 上这一下就丢了 */}
+          <View pointerEvents="none">
+            <Icon size={20} color={iconColor} />
+          </View>
         </Pressable>
       )}
     />

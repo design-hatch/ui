@@ -1,3 +1,4 @@
+import { useToggle } from "@ui/base-native/toggle";
 import { View } from "react-native";
 import { ChoiceRow, type ChoiceRowProps } from "../parts/choice-row";
 import { CheckIcon, MinusIcon } from "../common/icons";
@@ -18,6 +19,8 @@ export type CheckboxProps = ChoiceRowProps & {
 /** 复选 Checkbox：用于多选或同意条款 */
 export function Checkbox({ value, onValueChange, error = false, ...row }: CheckboxProps) {
   const { disabled } = row;
+  // 部分选中当作没全选，点一下变成已选
+  const toggle = useToggle(value === true, (next) => onValueChange?.(next));
   const filled = value !== false;
   const iconColor = useColor(disabled ? "bg-surface" : error ? "error-on-solid" : "brand-on-solid");
 
@@ -45,7 +48,7 @@ export function Checkbox({ value, onValueChange, error = false, ...row }: Checkb
       {...row}
       role="checkbox"
       checked={value}
-      onPress={() => onValueChange?.(value !== true)}
+      onPress={toggle}
       mark={(pressed) => (
         <View
           className={cx(

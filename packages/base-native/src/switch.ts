@@ -1,5 +1,6 @@
 import type { PressableProps } from "react-native";
 import { usePressable } from "./pressable";
+import { useToggle } from "./toggle";
 
 export type SwitchOptions = {
   value: boolean;
@@ -26,12 +27,13 @@ export function useSwitch({
   loading = false,
   disabled = false,
 }: SwitchOptions): SwitchState {
+  const toggle = useToggle(value, (next) => onValueChange?.(next));
   const { inactive, props } = usePressable({
     label,
     role: "switch",
     disabled,
     status: loading ? "loading" : "idle",
-    onPress: () => onValueChange?.(!value),
+    onPress: toggle,
   });
   return {
     inactive,
