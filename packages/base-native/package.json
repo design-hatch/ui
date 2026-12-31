@@ -10,26 +10,34 @@
   "exports": {
     "./announce": "./src/announce.ts",
     "./collapse": "./src/collapse.tsx",
+    "./crop": "./src/crop.ts",
     "./crossfade": "./src/crossfade.tsx",
     "./date": "./src/date.ts",
     "./file-size": "./src/file-size.ts",
     "./haptics": "./src/haptics.ts",
     "./image-load": "./src/image-load.ts",
+    "./index-bar": "./src/index-bar.ts",
     "./keyboard": "./src/keyboard.ts",
+    "./long-press-menu": "./src/long-press-menu.ts",
     "./motion": "./src/motion.ts",
     "./open-row": "./src/open-row.ts",
     "./overlay": "./src/overlay.tsx",
     "./page-scroll": "./src/page-scroll.ts",
+    "./picker": "./src/picker.ts",
     "./pressable": "./src/pressable.ts",
     "./progress": "./src/progress.ts",
+    "./pull-refresh": "./src/pull-refresh.tsx",
     "./row-actions": "./src/row-actions.tsx",
     "./scrolled": "./src/scrolled.ts",
     "./sheet-drag": "./src/sheet-drag.ts",
     "./sheet-frame": "./src/sheet-frame.ts",
     "./sides": "./src/sides.ts",
+    "./slider": "./src/slider.ts",
     "./spoken": "./src/spoken.ts",
+    "./swipe-row": "./src/swipe-row.ts",
     "./text": "./src/text.tsx",
     "./text-input": "./src/text-input.ts",
+    "./wheel": "./src/wheel.ts",
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -41,6 +49,10 @@
       "./collapse": {
         "types": "./dist/collapse.d.ts",
         "default": "./dist/collapse.js"
+      },
+      "./crop": {
+        "types": "./dist/crop.d.ts",
+        "default": "./dist/crop.js"
       },
       "./crossfade": {
         "types": "./dist/crossfade.d.ts",
@@ -62,9 +74,17 @@
         "types": "./dist/image-load.d.ts",
         "default": "./dist/image-load.js"
       },
+      "./index-bar": {
+        "types": "./dist/index-bar.d.ts",
+        "default": "./dist/index-bar.js"
+      },
       "./keyboard": {
         "types": "./dist/keyboard.d.ts",
         "default": "./dist/keyboard.js"
+      },
+      "./long-press-menu": {
+        "types": "./dist/long-press-menu.d.ts",
+        "default": "./dist/long-press-menu.js"
       },
       "./motion": {
         "types": "./dist/motion.d.ts",
@@ -82,6 +102,10 @@
         "types": "./dist/page-scroll.d.ts",
         "default": "./dist/page-scroll.js"
       },
+      "./picker": {
+        "types": "./dist/picker.d.ts",
+        "default": "./dist/picker.js"
+      },
       "./pressable": {
         "types": "./dist/pressable.d.ts",
         "default": "./dist/pressable.js"
@@ -89,6 +113,10 @@
       "./progress": {
         "types": "./dist/progress.d.ts",
         "default": "./dist/progress.js"
+      },
+      "./pull-refresh": {
+        "types": "./dist/pull-refresh.d.ts",
+        "default": "./dist/pull-refresh.js"
       },
       "./row-actions": {
         "types": "./dist/row-actions.d.ts",
@@ -110,9 +138,17 @@
         "types": "./dist/sides.d.ts",
         "default": "./dist/sides.js"
       },
+      "./slider": {
+        "types": "./dist/slider.d.ts",
+        "default": "./dist/slider.js"
+      },
       "./spoken": {
         "types": "./dist/spoken.d.ts",
         "default": "./dist/spoken.js"
+      },
+      "./swipe-row": {
+        "types": "./dist/swipe-row.d.ts",
+        "default": "./dist/swipe-row.js"
       },
       "./text": {
         "types": "./dist/text.d.ts",
@@ -121,6 +157,10 @@
       "./text-input": {
         "types": "./dist/text-input.d.ts",
         "default": "./dist/text-input.js"
+      },
+      "./wheel": {
+        "types": "./dist/wheel.d.ts",
+        "default": "./dist/wheel.js"
       },
       "./package.json": "./package.json"
     }

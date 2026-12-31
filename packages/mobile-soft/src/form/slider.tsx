@@ -1,26 +1,16 @@
-import { type ReactNode, useEffect, useState } from "react";
-import { type AccessibilityActionEvent, View } from "react-native";
-import {
-  GestureDetector,
-  useCompetingGestures,
-  usePanGesture,
-  useTapGesture,
-} from "react-native-gesture-handler";
-import Animated, {
-  type SharedValue,
-  useAnimatedStyle,
-  useSharedValue,
-} from "react-native-reanimated";
-import { scheduleOnRN } from "react-native-worklets";
+import type { ReactNode } from "react";
+import { View, type ViewProps } from "react-native";
+import { GestureDetector } from "react-native-gesture-handler";
+import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
+import { type SliderRange, useSlider } from "@ui/base-native/slider";
 import { cx } from "../common/lib";
-import { move } from "../common/motion";
+import { motion } from "../common/motion";
 import { Text } from "../common/text";
+
+export type { SliderRange } from "@ui/base-native/slider";
 
 /** 圆钮的直径 */
 const KNOB = 28;
-
-/** 范围：最小值和最大值 */
-export type SliderRange = [number, number];
 
 export type SliderProps<Value extends number | SliderRange> = {
   label: string;
@@ -41,16 +31,6 @@ export type SliderProps<Value extends number | SliderRange> = {
   className?: string;
   testID?: string;
 };
-
-type Scale = { min: number; max: number; step: number };
-
-/** 落到最近的一格 */
-function snap(value: number, { min, max, step }: Scale) {
-  "worklet";
-  const stepped = min + Math.round((value - min) / step) * step;
-  // 去掉 0.1 + 0.2 这类小数误差
-  return Math.min(max, Math.max(min, Math.round(stepped * 1e6) / 1e6));
-}
 
 /**
  * 滑块 Slider：对精度要求不高的范围调整，旁边始终显示当前值。
@@ -73,135 +53,30 @@ export function Slider<Value extends number | SliderRange>({
     "value" | "onValueChange" | "formatValue"
   >;
   const values = typeof value === "number" ? [value] : value;
-  const [first = min, second = max] = values;
   const count = values.length;
-  const scale = { min, max, step };
-
-  const [pressed, setPressed] = useState(false);
-  const ratioOf = (at: number) => (max > min ? (at - min) / (max - min) : 0);
-  /** 每个圆钮走到了哪里，从 0 到 1 */
-  const ratios = [useSharedValue(ratioOf(first)), useSharedValue(ratioOf(second))] as const;
-  const [firstRatio, secondRatio] = ratios;
-  const firstTarget = ratioOf(first);
-  const secondTarget = ratioOf(second);
-  // 拖动时跟着手指走；松手后停到最近的一格，使用方没有采用新的值时回到原位
-  useEffect(() => {
-    if (pressed) return;
-    firstRatio.set(move(firstTarget));
-    secondRatio.set(move(secondTarget));
-  }, [pressed, firstTarget, secondTarget, firstRatio, secondRatio]);
-
-  /** 第 index 个圆钮最多能到哪里：范围的两个可以靠在一起，不能互相越过 */
-  const limits = (index: number, all: readonly number[], from: number, to: number) => {
-    "worklet";
-    return [index > 0 ? (all[index - 1] ?? from) : from, all[index + 1] ?? to] as const;
-  };
-  const report = (index: number, next: number) => {
-    if (next === values[index]) return;
-    onValueChange?.(
-      typeof value === "number" ? next : index === 0 ? [next, value[1]] : [value[0], next],
-    );
-  };
-
-  const width = useSharedValue(0);
-  const active = useSharedValue(0);
-  const grab = useSharedValue(0);
-  const reported = useSharedValue(0);
-  const centerOf = (index: number) => {
-    "worklet";
-    const travel = width.get() - count * KNOB;
-    return (index + 0.5) * KNOB + (ratios[index]?.get() ?? 0) * travel;
-  };
-  const nearest = (x: number) => {
-    "worklet";
-    return count > 1 && Math.abs(x - centerOf(1)) < Math.abs(x - centerOf(0)) ? 1 : 0;
-  };
-  /** 圆钮的中心放到 x 时走到了哪里 */
-  const ratioAt = (index: number, x: number) => {
-    "worklet";
-    const all = ratios.slice(0, count).map((ratio) => ratio.get());
-    const [from, to] = limits(index, all, 0, 1);
-    const ratio = (x - (index + 0.5) * KNOB) / Math.max(1, width.get() - count * KNOB);
-    return Math.min(to, Math.max(from, ratio));
-  };
-  const valueAt = (ratio: number) => {
-    "worklet";
-    return snap(min + ratio * (max - min), scale);
-  };
-
-  const pan = usePanGesture({
-    enabled: !disabled,
-    // 横着拖才响应，竖着滑留给页面滚动
-    activeOffsetX: [-6, 6],
-    failOffsetY: [-10, 10],
-    hitSlop: { vertical: 2 },
-    onBegin: (event) => {
-      "worklet";
-      const index = nearest(event.x);
-      active.set(index);
-      reported.set(values[index] ?? min);
-      scheduleOnRN(setPressed, true);
-    },
-    onActivate: (event) => {
-      "worklet";
-      // 从圆钮上开始拖，圆钮和手指的距离不变；从别处开始，圆钮跳到手指下面
-      const distance = event.x - centerOf(active.get());
-      grab.set(Math.abs(distance) <= KNOB ? distance : 0);
-    },
-    onUpdate: (event) => {
-      "worklet";
-      const index = active.get();
-      const ratio = ratioAt(index, event.x - grab.get());
-      ratios[index]?.set(ratio);
-      const next = valueAt(ratio);
-      if (next === reported.get()) return;
-      reported.set(next);
-      scheduleOnRN(report, index, next);
-    },
-    onFinalize: () => {
-      "worklet";
-      scheduleOnRN(setPressed, false);
-    },
-  });
-  const tap = useTapGesture({
-    enabled: !disabled,
-    hitSlop: { vertical: 2 },
-    onActivate: (event) => {
-      "worklet";
-      const index = nearest(event.x);
-      // 点在圆钮上不动
-      if (Math.abs(event.x - centerOf(index)) <= KNOB / 2) return;
-      scheduleOnRN(report, index, valueAt(ratioAt(index, event.x)));
-    },
-  });
-
-  const gesture = useCompetingGestures(pan, tap);
-
-  // 读屏一次调一成，格子更大时调一格
-  const jump = Math.max(step, Math.round((max - min) / 10 / step) * step);
-  const adjustable = (index: number, name: string, text: string) => ({
-    accessible: true,
-    accessibilityRole: "adjustable" as const,
-    accessibilityLabel: name,
-    accessibilityState: { disabled },
-    accessibilityValue: { min, max, now: values[index], text },
-    accessibilityActions: disabled ? [] : [{ name: "increment" }, { name: "decrement" }],
-    onAccessibilityAction: ({ nativeEvent }: AccessibilityActionEvent) => {
-      const [from, to] = limits(index, values, min, max);
-      const change = nativeEvent.actionName === "increment" ? jump : -jump;
-      const next = snap((values[index] ?? min) + change, scale);
-      report(index, Math.min(to, Math.max(from, next)));
-    },
-  });
-
   const text = formatValue ? formatValue(value) : values.join("–");
+  const slider = useSlider({
+    motion,
+    value,
+    onValueChange,
+    min,
+    max,
+    step,
+    knob: KNOB,
+    disabled,
+    label,
+    text,
+    knobLabels: ["最小值", "最大值"],
+  });
+  const { pressed, ratios } = slider;
+
   return (
-    <View {...(count === 1 && adjustable(0, label, text))} testID={testID} className={className}>
+    <View {...slider.root} testID={testID} className={className}>
       <View className="flex-row justify-between gap-3">
         <Text
           className={cx(
             "shrink",
-            heading ? "text-soft-lg font-semibold" : "text-soft-md font-medium",
+            heading ? "text-soft-lg font-soft-semibold" : "text-soft-md font-soft-medium",
             disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
           )}
         >
@@ -216,15 +91,11 @@ export function Slider<Value extends number | SliderRange>({
           {text}
         </Text>
       </View>
-      <GestureDetector gesture={gesture}>
-        <View
-          collapsable={false}
-          onLayout={(event) => width.set(event.nativeEvent.layout.width)}
-          className="h-11"
-        >
+      <GestureDetector gesture={slider.gesture}>
+        <View {...slider.track} className="h-11">
           {/* 轨道被圆钮分成几段，靠圆钮的一头也是圆的 */}
           {Array.from({ length: count + 1 }, (_, index) => (
-            <Lane key={index} index={index} count={count}>
+            <Lane key={index} sides={slider.lane(index)}>
               <Segment
                 from={ratios[index - 1]}
                 to={index < count ? ratios[index] : undefined}
@@ -238,14 +109,13 @@ export function Slider<Value extends number | SliderRange>({
               />
             </Lane>
           ))}
-          {values.map((at, index) => (
-            <Lane key={index} index={index} count={count}>
+          {ratios.map((ratio, index) => (
+            <Lane key={index} sides={slider.lane(index)}>
               <Knob
-                ratio={ratios[index] ?? firstRatio}
+                ratio={ratio}
                 pressed={pressed}
                 disabled={disabled}
-                {...(count > 1 &&
-                  adjustable(index, `${label}，${index === 0 ? "最小值" : "最大值"}`, String(at)))}
+                accessibility={slider.knobs[index]}
               />
             </Lane>
           ))}
@@ -255,14 +125,16 @@ export function Slider<Value extends number | SliderRange>({
   );
 }
 
-/** 去掉所有圆钮以后剩下的长度，就是能走的距离。第 index 段和第 index 个圆钮，左边让出前面几个圆钮的位置 */
-function Lane({ index, count, children }: { index: number; count: number; children: ReactNode }) {
+/** 能走的距离：轨道去掉所有圆钮的位置 */
+function Lane({
+  sides,
+  children,
+}: {
+  sides: { left: number; right: number };
+  children: ReactNode;
+}) {
   return (
-    <View
-      pointerEvents="box-none"
-      className="absolute inset-y-0 justify-center"
-      style={{ left: index * KNOB, right: (count - index) * KNOB }}
-    >
+    <View pointerEvents="box-none" className="absolute inset-y-0 justify-center" style={sides}>
       {children}
     </View>
   );
@@ -293,11 +165,12 @@ function Knob({
   ratio,
   pressed,
   disabled,
-  ...accessibility
+  accessibility,
 }: {
   ratio: SharedValue<number>;
   pressed: boolean;
   disabled: boolean;
+  accessibility?: ViewProps;
 }) {
   const place = useAnimatedStyle(() => ({ left: `${ratio.get() * 100}%` }));
   return (

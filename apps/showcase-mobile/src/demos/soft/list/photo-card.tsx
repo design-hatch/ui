@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { PhotoCard } from "@ui/mobile-soft/photo-card";
+import { PhotoCard, PhotoCardFrame } from "@ui/mobile-soft/photo-card";
+import { Tag } from "@ui/mobile-soft/tag";
+import { Text } from "@ui/mobile-soft/text";
 import { SAMPLE_IMAGE } from "../../../sample-image";
 import { Section } from "../../../section";
 
@@ -35,6 +37,18 @@ export function PhotoCardDemo() {
         onPress={() => {}}
       />
       <PhotoCard image={null} title="只有标题，不能点" />
+      <PhotoCardFrame
+        image={SAMPLE_IMAGE}
+        footer={
+          <>
+            <Text className="flex-1 text-soft-lg text-soft-text-primary">左下角</Text>
+            <Tag label="标签" tone="info" />
+          </>
+        }
+        onPress={() => {}}
+      >
+        <Text className="text-soft-lg font-semibold text-soft-text-primary">自己拼的内容</Text>
+      </PhotoCardFrame>
     </Section>
   );
 }

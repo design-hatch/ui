@@ -14,30 +14,38 @@
 
 按文件引用，不带目录，例如 `@ui/base-native/motion`。`haptics` 用到 `expo-haptics`，只有引用它的应用才要装。
 
-| 入口          | 对外的                                                                                       |
-| ------------- | -------------------------------------------------------------------------------------------- |
-| `motion`      | `createMotion`，类型 `Motion`、`MotionConfig`、`Presence`                                    |
-| `spoken`      | `spokenState`、`setSpokenText`                                                               |
-| `announce`    | `useAnnounce`                                                                                |
-| `text`        | `setTextComponents`、`Text`、`TextInput`                                                     |
-| `keyboard`    | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`                                       |
-| `pressable`   | `usePressable`                                                                               |
-| `text-input`  | `useTextInput`、`isLabelCollapsed`、`spokenLabel`                                            |
-| `crossfade`   | `Crossfade`                                                                                  |
-| `collapse`    | `Collapse`                                                                                   |
-| `overlay`     | `Overlay`                                                                                    |
-| `sheet-drag`  | `useSheetDrag`                                                                               |
-| `sheet-frame` | `useSheetFrame`                                                                              |
-| `sides`       | `contentSides`                                                                               |
-| `page-scroll` | `usePageScroll`                                                                              |
-| `scrolled`    | `useScrolled`                                                                                |
-| `row-actions` | `RowActions`、`useRowActions`                                                                |
-| `open-row`    | `claimRow`、`releaseRow`、`touchRow`、`closeOpenRow`                                         |
-| `progress`    | `useProgress`                                                                                |
-| `image-load`  | `useImageLoad`                                                                               |
-| `file-size`   | `formatSize`                                                                                 |
-| `date`        | `addDays`、`startOfMonth`、`dayNumber`、`weeksOf`、`snapMinutes`、`formatMonth`、`formatDay` |
-| `haptics`     | `haptic`、`setHaptics`                                                                       |
+| 入口              | 对外的                                                                                       |
+| ----------------- | -------------------------------------------------------------------------------------------- |
+| `motion`          | `createMotion`，类型 `Motion`、`MotionConfig`、`Presence`                                    |
+| `spoken`          | `spokenState`、`setSpokenText`                                                               |
+| `announce`        | `useAnnounce`                                                                                |
+| `text`            | `setTextComponents`、`Text`、`TextInput`                                                     |
+| `keyboard`        | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`                                       |
+| `pressable`       | `usePressable`                                                                               |
+| `text-input`      | `useTextInput`、`isLabelCollapsed`、`spokenLabel`                                            |
+| `crossfade`       | `Crossfade`                                                                                  |
+| `collapse`        | `Collapse`                                                                                   |
+| `overlay`         | `Overlay`                                                                                    |
+| `sheet-drag`      | `useSheetDrag`                                                                               |
+| `sheet-frame`     | `useSheetFrame`                                                                              |
+| `sides`           | `contentSides`                                                                               |
+| `page-scroll`     | `usePageScroll`                                                                              |
+| `scrolled`        | `useScrolled`                                                                                |
+| `row-actions`     | `RowActions`、`useRowActions`                                                                |
+| `open-row`        | `claimRow`、`releaseRow`、`touchRow`、`closeOpenRow`                                         |
+| `slider`          | `useSlider`，类型 `SliderRange`                                                              |
+| `wheel`           | `useWheel`、`useWheelRow`，类型 `WheelRows`、`ByDistance`                                    |
+| `picker`          | `usePicker`，类型 `PickerSource`、`PickerNode`、`PickerTime`                                 |
+| `crop`            | `useCrop`，类型 `CropArea`                                                                   |
+| `swipe-row`       | `useSwipeRow`，类型 `SwipeStage`、`SwipeTexts`                                               |
+| `long-press-menu` | `useLongPressMenu`、`placeMenu`，类型 `Box`、`MenuAlign`、`MenuSize`                         |
+| `index-bar`       | `useIndexBar`                                                                                |
+| `pull-refresh`    | `PullRefresh`，类型 `PullPhase`                                                              |
+| `progress`        | `useProgress`                                                                                |
+| `image-load`      | `useImageLoad`                                                                               |
+| `file-size`       | `formatSize`                                                                                 |
+| `date`            | `addDays`、`startOfMonth`、`dayNumber`、`weeksOf`、`snapMinutes`、`formatMonth`、`formatDay` |
+| `haptics`         | `haptic`、`setHaptics`                                                                       |
 
 `packages/base-native/examples/` 里是主要接口的用法示例，第一套和第二套各写一遍，只做类型检查，不打进包。
 
@@ -48,6 +56,7 @@
 - **动效的数值由组件库传**：每套组件库用 `createMotion` 做出自己的一份动效，基础库里要放动画的部件都有一个 `motion` 参数收它。基础库里没有全局的动效设置，两套组件库装在同一个应用里各用各的。
 - **整个应用只有一份基础库**：弹层排队、默认念的文字这类状态是共用的。组件库把基础库写在 `peerDependencies` 里，由应用安装。
 - **默认的文字能换**：基础库自己念的文字只有读屏用的几个，用 `setSpokenText` 换，见“读屏状态”。画面上的文字都在组件库里。
+- **手势的返回值先取再用**：带手势的 hook 返回的整个对象不要写进动画样式里，先把要读的那个值取出来，例如 `const { touching } = crop`。整个带进去会把手势也复制到界面线程，开发版会打警告。
 - **worklet**：标记 `"worklet"` 单独占一行；`useAnimatedStyle` 这类调用不改名、不包一层再调用。应用的 Babel 插件靠这些认出要编译的函数，认不出来正式版才会崩。
 
 ## 动效
@@ -249,7 +258,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 列表条目的读屏操作
 
-文件：`row-actions.tsx`。第一套的 `ListRow`、`PhotoItem`、`PhotoCard`、`CommentItem`、`MessageBubble` 用它接操作。
+文件：`row-actions.tsx`。第一套的 `ListRow`、`PhotoRow`、`PhotoCardFrame`、`CommentItem`、`MessageBubble` 用它接操作。
 
 左滑、长按这些手势，读屏时做不了，要把等价的操作放进条目的读屏操作里：
 
@@ -308,6 +317,135 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 - **两条栏**：滚过 `scrolledAfter` 以后 `scrolled` 是真，顶部栏换样子；下面还有内容时 `covering` 是真，底部的栏画上边缘。
 - 只要“滚过没有”的页面单独用 `useScrolled`；换掉滚动的内容时调用 `reset`。
 
+## 手势的共同规则
+
+下面八节是手势。除了左滑，其余目前只有第一套在用，第二套用上时接口可能还会改。
+
+- **基础库管什么**：怎么认出手势、跟到哪里、松手去哪、读屏怎么代替手势。多大、什么颜色、按下时变成什么样由组件库定；尺寸要参与计算的，例如圆钮的直径、按钮的宽度，由组件库传进来。
+- **跟手的动作不跟随“减弱动态效果”**，松手以后的归位用这一套的 `move`，会跟随。
+- **震动**：只通过回调告诉组件库到了时机，见“震动”。推回去再过一次线，会再调用一次。
+- **读屏能做一样的事**：能调大小的念成可调节，上下轻扫调整；其余的放进读屏操作。
+
+## 滑块
+
+文件：`slider.ts`，能算的部分在 `slider-scale.ts`。
+
+`useSlider` 管单值和范围两种滑块，`value` 是一个数还是两个数决定是哪一种。
+
+- **拖动**：横着拖才响应，竖着滑留给页面滚动。圆钮跟着手指连续走，值只在跨过一格时才变，`onValueChange` 也只在这时调用；松手后圆钮停到那一格。
+- **从哪开始拖**：从圆钮上开始，圆钮和手指的距离不变；从别处开始，圆钮跳到手指下面。
+- **点轨道**：圆钮走到点的地方最近的一格；点在圆钮上不动。
+- **范围**：动的是离手指近的那个圆钮，一样近时是前一个。两个可以靠在一起，靠在一起时值相等，不能互相越过。
+- **没被采用**：使用方没有换成拖到的值，圆钮回到它给的值。
+- **点按区域**：上下补到 48，按量到的高度算。
+- **读屏**：单值念成一项；范围分成两项，名字后面接“最小值”“最大值”。调一次走全程的一成，一格比这更大时走一格。
+
+测试：`test/slider-scale.test.ts`。
+
+## 滚轮
+
+文件：`wheel.ts`，能算的部分在 `wheel-math.ts`。选择器的每一列是一个滚轮。
+
+`useWheel` 管一列怎么滚，`useWheelRow` 管其中一行画在哪。看得见 5 行，三种行高和每一行缩小、变淡多少由组件库传。
+
+- **跟手**：一按下就算，正在滚的马上停住。滚到两头以后越拉越紧，松手回到头尾那一项。
+- **松手**：按松手时的速度再滑一段，停在一整项上；快到头时刹得急一些，不会冲出去。
+- **点按**：没在滚的时候点一行，那一行滚到中间；正在滚时点一下只是停住。
+- **项目很多**：只画 15 行，滚出去的从另一头再进来，几百天的日期也不慢。
+- **`onChange`** 只在停下来定了哪一项时调用；**`onTick`** 是手拨动时每经过一项调用一次，从外面改值时不调用。
+- **没被采用**：使用方没有换成滚到的那一项，就回到它给的那一项。
+- **读屏**：念成可调节，一次换一项。数字开头的 0 不念，单位接在后面，例如“9时”。
+
+测试：`test/wheel-math.test.ts`。
+
+## 选择器
+
+文件：`picker.ts`，能算的部分在 `picker-columns.ts`。
+
+`usePicker` 管选择器有哪几列、滚到哪里算选了什么，写在弹层里面，每一列接一个滚轮。`source` 的 `type` 有四种：`list` 单列、`time` 时间、`datetime` 日期和时间、`cascade` 几级联动。
+
+- **点确定才交出去**：滚动时只记着，关掉弹层就不算；每次打开都从传进来的值重新开始。
+- **没选过**：单列和联动停在第一项，时间停在现在，不是整格时往后进到下一格，不会默认选到已经过去的。
+- **日期和时间**：默认从今天起一年以内。滚到范围外面，松手后退回最近的能选的一格。今天写成组件库给的文字，其余写日期和星期。
+- **联动**：最多三级。换了上一级，后面几级从第一项重新开始；值里有找不到的，从那一级起停在第一项。
+- 开着的时候不能换 `type`，要换就给组件换一个 key。
+
+测试：`test/picker-columns.test.ts`。
+
+## 裁剪
+
+文件：`crop.ts`，能算的部分在 `crop-math.ts`。
+
+`useCrop` 管框不动、图片在下面拖动和缩放。框放在哪、多大由组件库算好传进来。
+
+- **拖动和双指缩放可以一起**：缩放时两指中间的那一点不动。
+- **松手后图片始终铺满框**：倍数在 1 到 `maxZoom` 之间，1 是刚好铺满；拖过头、缩过头时越拉越紧，松手回到最近的合适的位置。
+- **交出去的范围**按原图的像素算，都是整数，不超出原图。一出现就调用一次 `onCropChange`，不拖也能直接用；之后每次松手调用。
+- **`touching`**：手指按着时走到 1，松开回到 0，网格线跟着它出现。
+- **读屏**：念放大到几倍，操作有放大、缩小和往四个方向移动；一次放大 1.25 倍，或者挪动框的十分之一。
+- 换图、换比例要换 key 重新开始。
+
+测试：`test/crop-math.test.ts`。
+
+## 左滑
+
+文件：`swipe-row.ts`，能算的部分在 `swipe-release.ts`。同一时间只展开一行，见“同一时间只展开一行”。
+
+`useSwipeRow` 管一行往左滑出几个操作。删除永远是最右边的一个，要点两次；一行停在收着、展开、确认删除三个地方。
+
+- **和别的手势**：横着滑过 10 才算，竖着滑留给列表。从屏幕左右边缘 30 以内开始的留给系统返回。收着时往右滑不管。
+- **松手**：往左甩得快（每秒 500 以上）就展开，往右甩得快就收回；不然看有没有滑过全部按钮的一半，过了展开，没过收回。过一半时调用 `onThreshold`。
+- **滑到底**：有删除时，滑过这一行的六成、并且按钮全露出来以后又滑了 40，删除按钮盖住别的按钮，换成“确认删除”；这时松手停在这一步，不会直接删。没有删除时，滑过全部按钮以后越拉越紧。
+- **点操作**：先收回，再执行。
+- **删除**：第一次点换成“确认删除”，再点一次才删。删的时候这一行先收起高度、淡出，放完再调用 `onDelete`。返回的 Promise 出错，或者做完以后这一行还在，就恢复原样；为什么没删掉由使用方提示。
+- **收回**：点这一行露出来的部分、点别处、滚动、展开另一行都会收回。
+- **读屏**：几个操作放进条目的读屏操作，不用滑。选“删除”以后念一句提醒，操作换成确认和取消。
+
+测试：`test/swipe-release.test.ts`。
+
+## 长按菜单
+
+文件：`long-press-menu.ts`，能算的部分在 `menu-place.ts`。
+
+`useLongPressMenu` 管什么时候弹、选中以后什么时候执行；`placeMenu` 算菜单放在哪。菜单放在 `Overlay` 里面，被长按的条目再画一份在遮罩上面，由组件库画。
+
+- **打开**：长按时先调用 `onLongPress`，展开的左滑收回，再量条目在屏幕上的位置。键盘开着时先收键盘，停稳了再量，不然亮起的那条和原来的对不上。
+- **放在哪**：优先在条目下面，放不下改到上面，都放不下就贴着安全区的底边，盖住一部分条目。左右不指定时，条目的中间在屏幕右半边就和它的右边对齐，否则和左边对齐；离屏幕左右至少留 `margin`。
+- **选中**：先收菜单，收完再执行，这时可以弹系统的分享面板或者另一个浮层。正在收起时又点了别的，只算第一次。
+- **读屏**：条目上多一个长按的操作，直接打开菜单，不震。
+
+测试：`test/menu-place.test.ts`。
+
+## 索引条
+
+文件：`index-bar.ts`，能算的部分在 `index-at.ts`。
+
+`useIndexBar` 管通讯录右边那一列字母。
+
+- **按下就算**：不等手指移动，外面的滚动也抢不走。拖到哪个字母，`onValueChange` 就给哪个；拖出两头按头尾算。
+- **以手指为准**：按着时当前字母跟着手指，列表慢一点跟上来；松手以后跟列表。
+- **`onTick`**：换到另一个字母时调用，刚按下的那一个不算。
+- **点按区域**：整条宽度不小于 48。字母排得密，每个不到 48 高，但挨着不重叠，按错了能直接拖过去。
+- **读屏**：整条念成一项，念当前字母，上下轻扫一次换一个。
+
+测试：`test/index-at.test.ts`。
+
+## 下拉刷新
+
+文件：`pull-refresh.tsx`，能算的部分在 `pull-distance.ts`。
+
+`PullRefresh` 是能下拉的 `ScrollView`，状态那一行画成什么样由组件库的 `status` 决定。不用系统的下拉刷新：两个系统长得不一样，也写不了文字。
+
+- **阶段**：拉着（`pulling`）、可以松手（`ready`）、正在刷新、成功、失败。拉开超过状态那一行的高度才算可以松手，这时调用 `onReady`；推回去又变回拉着。
+- **松手**：可以松手时停在一行的高度，开始刷新；不到就收起，不刷新。
+- **跟手**：iOS 用系统自己的回弹；Android 滚到头拉不动，由基础库撑开，手指走两份、内容走一份。拉开以后往回推，先收起空出来的这一截，列表不跟着滚。
+- **惯性滚到头弹出来的不算下拉**，要手指拖着才算。
+- **结果**停 1 秒再收起。正在刷新和显示结果时再拉，不会重来。
+- **`defaultRefreshing`**：一打开就刷新一次，之后再改不算。
+- **读屏**：没拉开时状态那一行读不到；刷新完念结果。读屏没有等价的下拉操作，页面要另外给一个能刷新的地方，或者自己更新。
+
+测试：`test/pull-distance.test.ts`。
+
 ## 同一时间只展开一行
 
 文件：`open-row.ts`。左滑操作用它，整个应用共用一份，几套组件库混着放也只展开一行。
@@ -347,4 +485,4 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 ## 不在基础库里的
 
 - **离开提醒** `use-leave-guard`：依赖 `expo-router`，留在组件库的单独入口，用别的导航库的应用不引用它，照着写一份。`allow` 直接走；`ask` 先拦下，`asking` 变成真，页面显示“要离开吗”的对话框，选留下调用 `stay`，选离开调用 `leave`；`block` 是现在不能走，不会有任何提示，页面上的返回按钮要同时画成禁用。不用再问、直接去别的页面用 `leaveBy`。
-- **还在组件库里的**：滚轮、滑块、裁剪、下拉刷新、左滑、长按菜单、索引条这些手势，改到哪个组件就把不随风格变的部分搬进来，并在这里加一节。移动端[设计说明](../../design/mobile/README.md)的“系统差异”“屏幕适配”“动效”几节里不随风格变的规则也挪到这里，设计说明只留外观并链接过来。
+- **还在组件库里的**：侧边抽屉、轮播、地图弹层的三档、看图这些，改到哪个组件就把不随风格变的部分搬进来，并在这里加一节。移动端[设计说明](../../design/mobile/README.md)的“系统差异”“屏幕适配”“动效”几节里不随风格变的规则也挪到这里，设计说明只留外观并链接过来。

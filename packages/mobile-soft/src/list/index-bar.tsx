@@ -1,10 +1,10 @@
-import { startTransition, useEffect, useState } from "react";
-import { type AccessibilityActionEvent, View } from "react-native";
-import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
+import { useEffect, useState } from "react";
+import { View } from "react-native";
+import { GestureDetector } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { scheduleOnRN } from "react-native-worklets";
-import { FadeLayer } from "../common/fade-layer";
 import { haptic } from "@ui/base-native/haptics";
+import { useIndexBar } from "@ui/base-native/index-bar";
+import { FadeLayer } from "../common/fade-layer";
 import { cx } from "../common/lib";
 import { move, usePresence } from "../common/motion";
 import { PopIn } from "../parts/pop-in";
@@ -38,71 +38,21 @@ export function IndexBar({
   defaultDragging = false,
   testID,
 }: IndexBarProps) {
-  const count = letters.length;
-  const [dragging, setDragging] = useState(defaultDragging);
-  // 拖动时以手指为准，列表跟上来要一点时间
-  const [picked, setPicked] = useState(value);
-  const current = dragging ? picked : value;
-
-  const height = useSharedValue(0);
-  const index = useSharedValue(-1);
-  const pick = (next: number) => {
-    const letter = letters[next];
-    if (letter === undefined) return;
-    setPicked(letter);
-    setDragging(true);
-    // 字母先跟上手指，使用方重新渲染整张列表的事往后放，不拖慢字母
-    if (letter !== value) startTransition(() => onValueChange?.(letter));
-  };
-  // 和上面排在一起，免得松手时先闪回原来的字母
-  const release = () => startTransition(() => setDragging(false));
-  const follow = (y: number) => {
-    "worklet";
-    const each = (height.get() - PADDING * 2) / count;
-    const next = Math.min(count - 1, Math.max(0, Math.floor((y - PADDING) / each)));
-    if (next === index.get()) return;
-    if (index.get() >= 0) scheduleOnRN(haptic, "tick");
-    index.set(next);
-    scheduleOnRN(pick, next);
-  };
-  const pan = usePanGesture({
-    enabled: count > 0,
-    // 一按下就算，不等手指移动，也不让外面的滚动抢走
-    minDistance: 0,
-    onBegin: (event) => {
-      "worklet";
-      index.set(-1);
-      follow(event.y);
-    },
-    onUpdate: (event) => {
-      "worklet";
-      follow(event.y);
-    },
-    onFinalize: () => {
-      "worklet";
-      scheduleOnRN(release);
-    },
+  const { gesture, bar, dragging, picked, current } = useIndexBar({
+    letters,
+    value,
+    onValueChange,
+    onTick: () => haptic("tick"),
+    padding: PADDING,
+    defaultDragging,
+    label: "字母索引",
   });
-
-  // 读屏上下轻扫，一次换一个字母
-  const step = ({ nativeEvent }: AccessibilityActionEvent) => {
-    const at = value === undefined ? -1 : letters.indexOf(value);
-    const next = letters[at + (nativeEvent.actionName === "increment" ? 1 : -1)];
-    if (next !== undefined) onValueChange?.(next);
-  };
 
   return (
     <View pointerEvents="box-none" className="absolute inset-y-0 right-0 justify-center">
-      <GestureDetector gesture={pan}>
+      <GestureDetector gesture={gesture}>
         <View
-          collapsable={false}
-          accessible
-          accessibilityRole="adjustable"
-          accessibilityLabel="字母索引"
-          accessibilityValue={{ text: value }}
-          accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
-          onAccessibilityAction={step}
-          onLayout={(event) => height.set(event.nativeEvent.layout.height)}
+          {...bar}
           testID={testID}
           // 索引条宽 24、离右边 4，点按区域往左扩大到 48
           className="max-h-full w-12 items-end pr-1"
@@ -116,7 +66,7 @@ export function IndexBar({
           <Bubble
             letter={dragging ? picked : undefined}
             at={picked === undefined ? 0 : letters.indexOf(picked)}
-            count={count}
+            count={letters.length}
           />
         </View>
       </GestureDetector>
@@ -134,8 +84,8 @@ export function IndexLetter({ letter, active = false }: { letter: string; active
           className={cx(
             "text-soft-2xs",
             active
-              ? "font-semibold text-soft-brand-on-solid"
-              : "font-medium text-soft-text-secondary",
+              ? "font-soft-semibold text-soft-brand-on-solid"
+              : "font-soft-medium text-soft-text-secondary",
           )}
         >
           {letter}
@@ -170,7 +120,9 @@ function Bubble({ letter, at, count }: { letter?: string; at: number; count: num
         <Animated.View style={[{ position: "absolute", right: 0 }, follow]}>
           <PopIn progress={progress} style={{ marginTop: -BUBBLE / 2 }}>
             <View className="h-14 w-14 items-center justify-center rounded-soft-full bg-soft-brand-solid shadow-soft-lg">
-              <Text className="text-soft-3xl font-semibold text-soft-brand-on-solid">{shown}</Text>
+              <Text className="text-soft-3xl font-soft-semibold text-soft-brand-on-solid">
+                {shown}
+              </Text>
             </View>
           </PopIn>
         </Animated.View>

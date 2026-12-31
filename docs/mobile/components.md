@@ -44,8 +44,8 @@
 | 导航 | 侧边抽屉 Drawer                     | `drawer.tsx`                 |
 | 导航 | 宫格入口 EntryGrid                  | `entry-grid.tsx`             |
 | 列表 | 列表项 ListItem、列表分组 ListGroup | `list.tsx`                   |
-| 列表 | 图文列表项 PhotoItem                | `photo-item.tsx`             |
-| 列表 | 图文卡片 PhotoCard                  | `photo-card.tsx`             |
+| 列表 | 图文列表项 PhotoItem、PhotoRow      | `photo-item.tsx`             |
+| 列表 | 图文卡片 PhotoCard、PhotoCardFrame  | `photo-card.tsx`             |
 | 列表 | 通栏列表 FlatList                   | `flat-list.tsx`              |
 | 列表 | 区块标题 SectionHeader              | `section-header.tsx`         |
 | 列表 | 下拉刷新 PullRefresh                | `pull-refresh.tsx`           |

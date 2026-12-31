@@ -134,13 +134,25 @@ export function TogetherArt() {
       </View>
       <View className="absolute inset-x-5 top-[152px] gap-4">
         <OnTint>
-          <MessageBubble side="other" name="妈妈" text="今晚回家吃饭吗？" />
+          <MessageBubble
+            side="other"
+            speaker="妈妈"
+            avatar={<Avatar name="妈妈" />}
+            header="妈妈"
+            text="今晚回家吃饭吗？"
+          />
         </OnTint>
         <OnTint solid>
           <MessageBubble side="self" text="回，我带水果回来。" />
         </OnTint>
         <OnTint>
-          <MessageBubble side="other" name="小林" text="太好了，等你！" />
+          <MessageBubble
+            side="other"
+            speaker="小林"
+            avatar={<Avatar name="小林" />}
+            header="小林"
+            text="太好了，等你！"
+          />
         </OnTint>
       </View>
     </Stage>

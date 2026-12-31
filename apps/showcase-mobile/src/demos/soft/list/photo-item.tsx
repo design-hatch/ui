@@ -1,6 +1,9 @@
 import { useState } from "react";
+import { View } from "react-native";
 import { ListGroup } from "@ui/mobile-soft/list";
-import { PhotoItem } from "@ui/mobile-soft/photo-item";
+import { PhotoItem, PhotoRow } from "@ui/mobile-soft/photo-item";
+import { Tag } from "@ui/mobile-soft/tag";
+import { Text } from "@ui/mobile-soft/text";
 import { SAMPLE_IMAGE } from "../../../sample-image";
 import { Section } from "../../../section";
 
@@ -45,6 +48,18 @@ export function PhotoItemDemo() {
           description="一段很长很长的说明，用来检查放不下时末尾是不是省略号"
           onPress={() => {}}
         />
+        <PhotoRow
+          image={SAMPLE_IMAGE}
+          trailing={<Text className="text-soft-lg text-soft-text-primary">右边</Text>}
+          readAsOne
+          onPress={() => {}}
+        >
+          <Text className="text-soft-lg font-semibold text-soft-text-primary">自己拼的内容</Text>
+          <View className="flex-row gap-1">
+            <Tag label="标签一" tone="info" />
+            <Tag label="标签二" />
+          </View>
+        </PhotoRow>
       </ListGroup>
     </Section>
   );

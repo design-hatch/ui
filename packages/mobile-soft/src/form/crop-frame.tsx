@@ -1,41 +1,31 @@
-import { useEffect, useState } from "react";
-import {
-  type AccessibilityActionEvent,
-  Image,
-  type ImageSourcePropType,
-  StyleSheet,
-  View,
-} from "react-native";
-import {
-  GestureDetector,
-  usePanGesture,
-  usePinchGesture,
-  useSimultaneousGestures,
-} from "react-native-gesture-handler";
-import Animated, {
-  cancelAnimation,
-  useAnimatedStyle,
-  useSharedValue,
-} from "react-native-reanimated";
-import { scheduleOnRN } from "react-native-worklets";
+import { useState } from "react";
+import { Image, type ImageSourcePropType, StyleSheet, View } from "react-native";
+import { GestureDetector } from "react-native-gesture-handler";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
+import { type CropArea, type CropTexts, useCrop } from "@ui/base-native/crop";
 import { Cutout, type Frame, type Size } from "../parts/cutout";
 import { cx } from "../common/lib";
-import { move } from "../common/motion";
+import { motion } from "../common/motion";
 import { Text } from "../common/text";
 import { WIDEST } from "../common/use-sides";
+
+export type { CropArea } from "@ui/base-native/crop";
 
 /** 框离屏幕左右的距离 */
 const MARGIN = 16;
 /** 框下面的提示占多高：间隔 24，一行字 21 */
 const HINT = 45;
-/** 拖过了边、缩放过了头以后，越拉越紧 */
-const RESISTANCE = 0.3;
-/** 读屏每次放大、缩小多少倍，挪动框的几分之一 */
-const ZOOM_STEP = 1.25;
-const MOVE_STEP = 0.1;
 
-/** 裁剪范围：在原图上的位置和大小，单位和 imageSize 相同，都是整数 */
-export type CropArea = Size & { x: number; y: number };
+const TEXTS: CropTexts = {
+  label: "裁剪图片",
+  zoomed: (zoom) => `放大到 ${zoom} 倍`,
+  zoomIn: "放大",
+  zoomOut: "缩小",
+  left: "图片左移",
+  right: "图片右移",
+  up: "图片上移",
+  down: "图片下移",
+};
 
 export type CropFrameProps = {
   image: ImageSourcePropType;
@@ -81,18 +71,6 @@ export function CropFrame({ className, testID, ...props }: CropFrameProps) {
   );
 }
 
-function clamp(value: number, min: number, max: number) {
-  "worklet";
-  return Math.min(max, Math.max(min, value));
-}
-
-/** 超出范围的部分打折 */
-function resist(value: number, min: number, max: number) {
-  "worklet";
-  const inside = clamp(value, min, max);
-  return inside + (value - inside) * RESISTANCE;
-}
-
 function Cropper({
   image,
   imageSize,
@@ -120,185 +98,17 @@ function Cropper({
     width,
     height,
   };
-  const middle = { x: frame.left + width / 2, y: frame.top + height / 2 };
 
-  // 下面都按原图的单位算：没放大时框住多大一块，放大 zoom 倍就除以 zoom
-  const whole = Math.min(imageSize.width, imageSize.height * aspect);
-  /** 没放大时，原图的 1 在屏幕上是多少 */
-  const unit = width / whole;
-  /** 框的中心对着原图的哪一点。手指拖过头时会超出范围，显示时再打折 */
-  const x = useSharedValue(imageSize.width / 2);
-  const y = useSharedValue(imageSize.height / 2);
-  const zoom = useSharedValue(1);
+  const crop = useCrop({ motion, imageSize, frame, aspect, maxZoom, onCropChange, texts: TEXTS });
+  // 先取出来：整个 crop 带进动画样式，会把手势也复制到界面线程
+  const { touching } = crop;
+  const lines = useAnimatedStyle(() => ({ opacity: touching.get() }));
 
-  /** 放大 by 倍时，框的中心能到的范围：离图片的边至少半个框 */
-  const reach = (by: number) => {
-    "worklet";
-    const halfX = whole / by / 2;
-    const halfY = whole / aspect / by / 2;
-    return {
-      left: halfX,
-      right: imageSize.width - halfX,
-      top: halfY,
-      bottom: imageSize.height - halfY,
-    };
-  };
-
-  const [zoomed, setZoomed] = useState(1);
-  const report = (by: number, centerX: number, centerY: number) => {
-    setZoomed(by);
-    const cropWidth = Math.min(imageSize.width, Math.round(whole / by));
-    const cropHeight = Math.min(imageSize.height, Math.round(whole / aspect / by));
-    onCropChange({
-      x: clamp(Math.round(centerX - cropWidth / 2), 0, imageSize.width - cropWidth),
-      y: clamp(Math.round(centerY - cropHeight / 2), 0, imageSize.height - cropHeight),
-      width: cropWidth,
-      height: cropHeight,
-    });
-  };
-  // 不拖也有一个范围，马上就能用。换了图会重新挂载，所以只在一开始调用
-  useEffect(() => report(1, imageSize.width / 2, imageSize.height / 2), []);
-
-  /** 归位到最近的、图片铺满框的地方，并交出范围 */
-  const settle = (toZoom: number, toX: number, toY: number) => {
-    "worklet";
-    const by = clamp(toZoom, 1, maxZoom);
-    const { left, right, top: up, bottom: down } = reach(by);
-    const centerX = clamp(toX, left, right);
-    const centerY = clamp(toY, up, down);
-    zoom.set(move(by));
-    x.set(move(centerX));
-    y.set(move(centerY));
-    scheduleOnRN(report, by, centerX, centerY);
-  };
-
-  /** 几个手势正在进行：拖动和缩放可以一起 */
-  const active = useSharedValue(0);
-  /** 两指中间离框的中心多远 */
-  const focus = useSharedValue({ x: 0, y: 0 });
-  const grab = () => {
-    "worklet";
-    active.set(active.get() + 1);
-    cancelAnimation(zoom);
-    cancelAnimation(x);
-    cancelAnimation(y);
-  };
-  /** 现在原图的 1 在屏幕上是多少 */
-  const scaleAt = (by: number) => {
-    "worklet";
-    return unit * resist(by, 1, maxZoom);
-  };
-  /** 缩放到 next 倍时，框的中心该对着哪里：两指中间的那一点不动 */
-  const around = (next: number) => {
-    "worklet";
-    const shift = 1 / scaleAt(zoom.get()) - 1 / scaleAt(next);
-    return { x: x.get() + focus.get().x * shift, y: y.get() + focus.get().y * shift };
-  };
-  const release = () => {
-    "worklet";
-    active.set(active.get() - 1);
-    if (active.get() > 0) return;
-    const by = clamp(zoom.get(), 1, maxZoom);
-    const to = around(by);
-    settle(by, to.x, to.y);
-  };
-
-  const grid = useSharedValue(0);
-  const pan = usePanGesture({
-    // 一按下就算，外面能滚动时也不让它抢走
-    minDistance: 0,
-    onBegin: () => {
-      "worklet";
-      grid.set(move(1, "fast"));
-    },
-    onActivate: grab,
-    onUpdate: (event) => {
-      "worklet";
-      const scale = scaleAt(zoom.get());
-      x.set(x.get() - event.changeX / scale);
-      y.set(y.get() - event.changeY / scale);
-    },
-    onDeactivate: release,
-    onFinalize: () => {
-      "worklet";
-      grid.set(move(0, "fast"));
-    },
-  });
-  const pinch = usePinchGesture({
-    onActivate: grab,
-    onUpdate: (event) => {
-      "worklet";
-      focus.set({ x: event.focalX - middle.x, y: event.focalY - middle.y });
-      const next = zoom.get() * event.scaleChange;
-      const to = around(next);
-      zoom.set(next);
-      x.set(to.x);
-      y.set(to.y);
-    },
-    onDeactivate: release,
-  });
-  const gesture = useSimultaneousGestures(pan, pinch);
-
-  const picture = useAnimatedStyle(() => {
-    const by = resist(zoom.get(), 1, maxZoom);
-    const { left, right, top: up, bottom: down } = reach(by);
-    const scale = unit * by;
-    return {
-      transform: [
-        { translateX: (imageSize.width / 2 - resist(x.get(), left, right)) * scale },
-        { translateY: (imageSize.height / 2 - resist(y.get(), up, down)) * scale },
-        { scale: by },
-      ],
-    };
-  });
-  const lines = useAnimatedStyle(() => ({ opacity: grid.get() }));
-
-  // 读屏时不能拖，换成几个操作
-  const act = ({ nativeEvent: { actionName } }: AccessibilityActionEvent) => {
-    const by = zoom.get();
-    const step = (whole / by) * MOVE_STEP;
-    if (actionName === "increment") settle(by * ZOOM_STEP, x.get(), y.get());
-    else if (actionName === "decrement") settle(by / ZOOM_STEP, x.get(), y.get());
-    else if (actionName === "left") settle(by, x.get() + step, y.get());
-    else if (actionName === "right") settle(by, x.get() - step, y.get());
-    else if (actionName === "up") settle(by, x.get(), y.get() + step);
-    else if (actionName === "down") settle(by, x.get(), y.get() - step);
-  };
-
-  const imageWidth = imageSize.width * unit;
-  const imageHeight = imageSize.height * unit;
   return (
     <>
-      <GestureDetector gesture={gesture}>
-        <View
-          collapsable={false}
-          accessible
-          accessibilityRole="adjustable"
-          accessibilityLabel="裁剪图片"
-          accessibilityValue={{ text: `放大到 ${Math.round(zoomed * 10) / 10} 倍` }}
-          accessibilityActions={[
-            { name: "increment", label: "放大" },
-            { name: "decrement", label: "缩小" },
-            { name: "left", label: "图片左移" },
-            { name: "right", label: "图片右移" },
-            { name: "up", label: "图片上移" },
-            { name: "down", label: "图片下移" },
-          ]}
-          onAccessibilityAction={act}
-          style={StyleSheet.absoluteFill}
-        >
-          <Animated.View
-            style={[
-              {
-                position: "absolute",
-                left: middle.x - imageWidth / 2,
-                top: middle.y - imageHeight / 2,
-                width: imageWidth,
-                height: imageHeight,
-              },
-              picture,
-            ]}
-          >
+      <GestureDetector gesture={crop.gesture}>
+        <View {...crop.surface} style={StyleSheet.absoluteFill}>
+          <Animated.View style={crop.picture}>
             <Image
               source={image}
               fadeDuration={0}

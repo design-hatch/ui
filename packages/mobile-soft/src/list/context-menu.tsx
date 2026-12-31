@@ -1,46 +1,27 @@
-import {
-  type ComponentRef,
-  Fragment,
-  type ReactNode,
-  type RefObject,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import { Keyboard, Pressable, ScrollView, useWindowDimensions, View } from "react-native";
-import { GestureDetector, useLongPressGesture } from "react-native-gesture-handler";
+import { Fragment, type ReactNode, useState } from "react";
+import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
+import { GestureDetector } from "react-native-gesture-handler";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { scheduleOnRN } from "react-native-worklets";
 import { haptic } from "@ui/base-native/haptics";
+import {
+  type Box,
+  type MenuAlign,
+  placeMenu,
+  useLongPressMenu,
+} from "@ui/base-native/long-press-menu";
+import { usePressable } from "@ui/base-native/pressable";
+import { RowActions } from "@ui/base-native/row-actions";
 import { cx, type IconComponent, useColor } from "../common/lib";
-import { closeOpenRow } from "@ui/base-native/open-row";
 import { Overlay } from "../common/overlay";
 import { PopIn } from "../parts/pop-in";
 import { PressLayer } from "../common/press-layer";
-import { RowActions } from "@ui/base-native/row-actions";
 import { Text } from "../common/text";
 
 const WIDTH = 240;
 /** 菜单和条目之间空 8，离屏幕左右边缘至少 16 */
 const GAP = 8;
 const MARGIN = 16;
-
-type Box = { x: number; y: number; width: number; height: number };
-type Screen = { width: number; height: number; top: number; bottom: number };
-type Align = "left" | "right";
-
-/** 优先放在条目下方，放不下改到上方；上下都放不下就贴着安全区的底边，盖住一部分条目 */
-function place(target: Box, height: number, screen: Screen, align?: Align) {
-  const below = target.y + target.height + GAP;
-  const above = target.y - GAP - height;
-  const lowest = screen.height - screen.bottom - height;
-  const top = below <= lowest ? below : above >= screen.top ? above : Math.max(screen.top, lowest);
-  // 没指定时看条目的中间在屏幕哪一半，靠右的和它的右边对齐
-  const right = align ? align === "right" : target.x + target.width / 2 > screen.width / 2 + 1;
-  const left = right ? target.x + target.width - WIDTH : target.x;
-  return { top, left: Math.min(screen.width - MARGIN - WIDTH, Math.max(MARGIN, left)) };
-}
 
 export type ContextMenuItemProps = {
   label: string;
@@ -58,7 +39,7 @@ export type ContextMenuProps = {
   /** 条目自己有底色和圆角时关掉，例如图文卡片、消息气泡。默认给亮起的条目补上白底、圆角和影子 */
   framed?: boolean;
   /** 菜单和条目的哪一边对齐。默认看条目在屏幕哪一半；对方的消息很长时会算成靠右，要指定 */
-  align?: Align;
+  align?: MenuAlign;
   /** 一开始就打开菜单，用来告诉用户这里能长按 */
   defaultOpen?: boolean;
   /** 例如正在批量选择 */
@@ -81,68 +62,31 @@ export function ContextMenu({
   className,
   testID,
 }: ContextMenuProps) {
-  const ref = useRef<ComponentRef<typeof View>>(null);
-  const [visible, setVisible] = useState(false);
-  const [target, setTarget] = useState<Box | null>(null);
-  // 选中的操作等菜单收完再执行：它可能要弹系统的分享面板，那些不会自己排队
-  const chosen = useRef<(() => void) | null>(null);
-
-  const open = () => {
-    closeOpenRow();
-    const show = () =>
-      ref.current?.measureInWindow((x, y, width, height) => {
-        setTarget({ x, y, width, height });
-        setVisible(true);
-      });
-    if (!Keyboard.isVisible()) {
-      show();
-      return;
-    }
-    // 弹窗一出来系统就会收起键盘，聊天页的列表跟着下移，亮起的条目和原来那条就对不上。先收键盘，停稳了再量
-    const hidden = Keyboard.addListener("keyboardDidHide", () => {
-      hidden.remove();
-      requestAnimationFrame(show);
-    });
-    Keyboard.dismiss();
-  };
-  const opened = useRef(!defaultOpen);
-  useEffect(() => {
-    if (opened.current) return;
-    opened.current = true;
-    open();
-  });
-  const press = useLongPressGesture({
-    enabled: !disabled,
-    onActivate: () => {
-      "worklet";
-      scheduleOnRN(haptic, "long-press");
-      scheduleOnRN(open);
-    },
+  const menu = useLongPressMenu({
+    disabled,
+    defaultOpen,
+    onLongPress: () => haptic("long-press"),
+    label: "更多操作",
   });
 
   return (
     <>
-      <GestureDetector gesture={press}>
-        <View ref={ref} collapsable={false} className={className} testID={testID}>
-          <RowActions
-            actions={disabled ? [] : [{ name: "longpress", label: "更多操作", onPress: open }]}
-          >
-            {children}
-          </RowActions>
+      <GestureDetector gesture={menu.gesture}>
+        <View ref={menu.ref} collapsable={false} className={className} testID={testID}>
+          <RowActions actions={menu.rowActions}>{children}</RowActions>
         </View>
       </GestureDetector>
-      <Overlay visible={visible} onDismiss={() => setVisible(false)}>
+      <Overlay visible={menu.visible} onDismiss={menu.close} onClosed={menu.onClosed}>
         {(progress) =>
-          target && (
+          menu.target && (
             <Menu
               groups={groups}
               item={children}
               framed={framed}
               align={align}
-              target={target}
+              target={menu.target}
               progress={progress}
-              chosen={chosen}
-              onClose={() => setVisible(false)}
+              onChoose={menu.choose}
             />
           )
         }
@@ -158,17 +102,16 @@ function Menu({
   align,
   target,
   progress,
-  chosen,
-  onClose,
+  onChoose,
 }: {
   groups: ContextMenuProps["groups"];
   item: ReactNode;
   framed: boolean;
-  align?: Align;
+  align?: MenuAlign;
   target: Box;
   progress: SharedValue<number>;
-  chosen: RefObject<(() => void) | null>;
-  onClose: () => void;
+  /** 菜单收完以后才执行 */
+  onChoose: (run: () => void) => void;
 }) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -179,18 +122,13 @@ function Menu({
   const right = target.x + target.width;
   const lit = { ...target, x, width: (framed ? Math.min(width - MARGIN, right) : right) - x };
   const screen = { width, height, top: insets.top, bottom: insets.bottom };
-  const spot = place(lit, size, screen, align);
-  const fade = useAnimatedStyle(() => ({ opacity: progress.get() }));
-
-  // 菜单收完才会卸载
-  useEffect(
-    () => () => {
-      const run = chosen.current;
-      chosen.current = null;
-      run?.();
-    },
-    [chosen],
+  const spot = placeMenu(
+    lit,
+    { width: WIDTH, height: size, gap: GAP, margin: MARGIN },
+    screen,
+    align,
   );
+  const fade = useAnimatedStyle(() => ({ opacity: progress.get() }));
 
   return (
     <>
@@ -235,12 +173,7 @@ function Menu({
                     <ContextMenuItem
                       key={each.label}
                       {...each}
-                      onPress={() => {
-                        // 正在收起时又点了别的，只算第一次
-                        if (chosen.current) return;
-                        chosen.current = each.onPress;
-                        onClose();
-                      }}
+                      onPress={() => onChoose(each.onPress)}
                     />
                   ))}
                 </Fragment>
@@ -262,15 +195,11 @@ export function ContextMenuItem({
   disabled = false,
 }: ContextMenuItemProps) {
   const iconColor = useColor(disabled ? "text-disabled" : danger ? "error-text" : "text-secondary");
+  const { props } = usePressable({ onPress, disabled });
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-    >
+    <Pressable {...props}>
       {({ pressed }) => (
-        <View className="min-h-12 flex-row items-center gap-3 px-4">
+        <View className="min-h-soft-control-lg flex-row items-center gap-3 px-4">
           <PressLayer pressed={pressed} />
           {Icon && <Icon size={20} color={iconColor} />}
           <Text

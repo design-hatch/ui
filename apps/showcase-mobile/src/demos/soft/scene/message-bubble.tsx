@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { View } from "react-native";
 import type { ContextMenuProps } from "@ui/mobile-soft/context-menu";
 import { CopyIcon, TrashIcon } from "@ui/mobile-soft/icons";
+import { Avatar } from "@ui/mobile-soft/avatar";
 import { MessageBubble } from "@ui/mobile-soft/message-bubble";
 import { Text } from "@ui/mobile-soft/text";
 import { toast } from "@ui/mobile-soft/toast";
@@ -65,11 +66,17 @@ export function MessageBubbleDemo() {
     <Section title="消息气泡">
       <Group label="对方：第一条带头像和名称，接着发的不重复。长按文字、图片、文件都有菜单">
         <View className="gap-2">
-          <MessageBubble side="other" name="小林" text="你好，请问有什么可以帮你？" menu={MENU} />
           <MessageBubble
             side="other"
-            grouped
-            name="小林"
+            speaker="小林"
+            avatar={<Avatar name="小林" />}
+            header="小林"
+            text="你好，请问有什么可以帮你？"
+            menu={MENU}
+          />
+          <MessageBubble
+            side="other"
+            speaker="小林"
             type="image"
             image={SAMPLE_IMAGE}
             description="示例图片"
@@ -78,8 +85,7 @@ export function MessageBubbleDemo() {
           />
           <MessageBubble
             side="other"
-            grouped
-            name="小林"
+            speaker="小林"
             type="file"
             file={FILE}
             onPress={() => toast.text("打开文件")}
@@ -87,14 +93,25 @@ export function MessageBubbleDemo() {
           />
           <MessageBubble
             side="other"
-            grouped
-            name="小林"
+            speaker="小林"
             text="很长的消息会换行，气泡最宽是屏幕的四分之三，超过一行时左边对齐。"
             menu={MENU}
           />
         </View>
-        <MessageBubble side="other" name="小林" avatar={SAMPLE_IMAGE} type="typing" />
-        <MessageBubble side="other" name="智能助手" initial="助" text="头像里的字可以指定" />
+        <MessageBubble
+          side="other"
+          speaker="小林"
+          avatar={<Avatar name="小林" image={SAMPLE_IMAGE} />}
+          header="小林"
+          type="typing"
+        />
+        <MessageBubble
+          side="other"
+          speaker="智能助手"
+          avatar={<Avatar name="助" />}
+          header="智能助手"
+          text="头像和名字自己放"
+        />
       </Group>
       <Group label="自己：已发送、已读、发送中">
         <MessageBubble side="self" text="我想修改预约时间" menu={MENU} testID="self-sent" />
@@ -117,8 +134,15 @@ export function MessageBubbleDemo() {
       </Group>
       <Group label="图片加载中、加载失败">
         <View className="gap-2">
-          <MessageBubble side="other" name="小林" type="image" image={null} />
-          <MessageBubble side="other" grouped name="小林" type="image" image={BROKEN_IMAGE} />
+          <MessageBubble
+            side="other"
+            speaker="小林"
+            avatar={<Avatar name="小林" />}
+            header="小林"
+            type="image"
+            image={null}
+          />
+          <MessageBubble side="other" speaker="小林" type="image" image={BROKEN_IMAGE} />
         </View>
       </Group>
     </Section>
