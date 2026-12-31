@@ -4,6 +4,7 @@ import {
   pastEnd,
   pastHalf,
   startsAtEdge,
+  sweptSideways,
   swipeOffset,
   swipeRelease,
   swipeStart,
@@ -50,4 +51,12 @@ test("认出横滑之前走的一段最多扣掉 20", () => {
   assert.equal(swipeStart(0, -12), 12);
   assert.equal(swipeStart(0, -60), 20);
   assert.equal(swipeStart(-144, 60), -164);
+});
+
+test("横着走过 10 不算点击；斜着更偏竖的留给滚动", () => {
+  assert.equal(sweptSideways(-10, 0), false);
+  assert.equal(sweptSideways(-11, 0), true);
+  assert.equal(sweptSideways(11, 10), true);
+  assert.equal(sweptSideways(-20, 20), false);
+  assert.equal(sweptSideways(-20, 30), false);
 });

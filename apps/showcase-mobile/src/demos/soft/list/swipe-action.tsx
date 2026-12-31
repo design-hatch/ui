@@ -63,7 +63,7 @@ export function SwipeActionDemo() {
             />
           </SwipeAction>
           <SwipeAction actions={[READ]} disabled>
-            <ListItem title="不能左滑" onPress={() => {}} />
+            <ListItem title="不能左滑" onPress={() => toast.text("打开不能左滑")} />
           </SwipeAction>
         </ListGroup>
         {removed.length > 0 && (

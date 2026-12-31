@@ -23,6 +23,7 @@ import {
   pastHalf,
   restOffset,
   startsAtEdge,
+  sweptSideways,
   type SwipeStage,
   swipeOffset,
   swipeRelease,
@@ -70,7 +71,10 @@ export type SwipeRow = {
   /** 接在 frame 里面的那个 View 上 */
   gesture: PanGesture;
   /** 展开到手势里面的那个 View 上 */
-  row: Pick<ViewProps, "collapsable" | "onLayout" | "onTouchStart">;
+  row: Pick<
+    ViewProps,
+    "collapsable" | "onLayout" | "onTouchStart" | "onMoveShouldSetResponderCapture"
+  >;
   /** 放条目的 Animated.View 的 style */
   slide: AnimatedStyle<ViewStyle>;
   /** 传给包住条目的 RowActions */
@@ -245,6 +249,9 @@ export function useSwipeRow({
     );
   };
 
+  /** 手指按下的位置，用来判断是不是横着划过 */
+  const touch = useRef({ x: 0, y: 0 });
+
   const slide = useAnimatedStyle(() => ({ transform: [{ translateX: offset.get() }] }));
   const shown = useAnimatedStyle(() => ({ width: Math.max(0, -offset.get()) }));
   const danger = useAnimatedStyle(() => {
@@ -282,7 +289,14 @@ export function useSwipeRow({
     gesture,
     row: {
       collapsable: false,
-      onTouchStart: () => touchRow(row),
+      onTouchStart: ({ nativeEvent: { pageX, pageY } }) => {
+        touch.current = { x: pageX, y: pageY };
+        touchRow(row);
+      },
+      // 横着划过就由这一行接过触摸，取消条目的按压，不然松手会打开条目。不能只靠手势来取消：
+      // 收着时往右滑、不能左滑时都没有手势，让手势也管这两种又会抢走外层的左右翻页
+      onMoveShouldSetResponderCapture: ({ nativeEvent: { pageX, pageY } }) =>
+        sweptSideways(pageX - touch.current.x, pageY - touch.current.y),
       onLayout: ({ nativeEvent: { layout } }) => {
         width.set(layout.width);
         // 外层收到 0 时，这里也会报 0，不能记下来
