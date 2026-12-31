@@ -10,6 +10,7 @@
   "exports": {
     "./announce": "./src/announce.ts",
     "./bubble": "./src/bubble.ts",
+    "./calendar": "./src/calendar.ts",
     "./carousel": "./src/carousel.ts",
     "./collapse": "./src/collapse.tsx",
     "./crop": "./src/crop.ts",
@@ -28,22 +29,28 @@
     "./menu-choice": "./src/menu-choice.ts",
     "./motion": "./src/motion.ts",
     "./open-row": "./src/open-row.ts",
+    "./otp": "./src/otp.ts",
     "./overlay": "./src/overlay.tsx",
+    "./packed-pressable": "./src/packed-pressable.ts",
     "./page-scroll": "./src/page-scroll.ts",
     "./picker": "./src/picker.ts",
     "./pressable": "./src/pressable.ts",
     "./progress": "./src/progress.ts",
     "./pull-refresh": "./src/pull-refresh.tsx",
+    "./rating": "./src/rating.ts",
     "./row-actions": "./src/row-actions.tsx",
     "./scrolled": "./src/scrolled.ts",
+    "./search-field": "./src/search-field.ts",
     "./sheet-drag": "./src/sheet-drag.ts",
     "./sheet-frame": "./src/sheet-frame.ts",
     "./sheet-list": "./src/sheet-list.ts",
     "./sides": "./src/sides.ts",
     "./slider": "./src/slider.ts",
     "./spoken": "./src/spoken.ts",
+    "./stepper": "./src/stepper.ts",
     "./swap-layer": "./src/swap-layer.tsx",
     "./swipe-row": "./src/swipe-row.ts",
+    "./switch": "./src/switch.ts",
     "./tab-scenes": "./src/tab-scenes.tsx",
     "./tab-strip": "./src/tab-strip.ts",
     "./text": "./src/text.tsx",
@@ -61,6 +68,10 @@
       "./bubble": {
         "types": "./dist/bubble.d.ts",
         "default": "./dist/bubble.js"
+      },
+      "./calendar": {
+        "types": "./dist/calendar.d.ts",
+        "default": "./dist/calendar.js"
       },
       "./carousel": {
         "types": "./dist/carousel.d.ts",
@@ -134,9 +145,17 @@
         "types": "./dist/open-row.d.ts",
         "default": "./dist/open-row.js"
       },
+      "./otp": {
+        "types": "./dist/otp.d.ts",
+        "default": "./dist/otp.js"
+      },
       "./overlay": {
         "types": "./dist/overlay.d.ts",
         "default": "./dist/overlay.js"
+      },
+      "./packed-pressable": {
+        "types": "./dist/packed-pressable.d.ts",
+        "default": "./dist/packed-pressable.js"
       },
       "./page-scroll": {
         "types": "./dist/page-scroll.d.ts",
@@ -158,6 +177,10 @@
         "types": "./dist/pull-refresh.d.ts",
         "default": "./dist/pull-refresh.js"
       },
+      "./rating": {
+        "types": "./dist/rating.d.ts",
+        "default": "./dist/rating.js"
+      },
       "./row-actions": {
         "types": "./dist/row-actions.d.ts",
         "default": "./dist/row-actions.js"
@@ -165,6 +188,10 @@
       "./scrolled": {
         "types": "./dist/scrolled.d.ts",
         "default": "./dist/scrolled.js"
+      },
+      "./search-field": {
+        "types": "./dist/search-field.d.ts",
+        "default": "./dist/search-field.js"
       },
       "./sheet-drag": {
         "types": "./dist/sheet-drag.d.ts",
@@ -190,6 +217,10 @@
         "types": "./dist/spoken.d.ts",
         "default": "./dist/spoken.js"
       },
+      "./stepper": {
+        "types": "./dist/stepper.d.ts",
+        "default": "./dist/stepper.js"
+      },
       "./swap-layer": {
         "types": "./dist/swap-layer.d.ts",
         "default": "./dist/swap-layer.js"
@@ -197,6 +228,10 @@
       "./swipe-row": {
         "types": "./dist/swipe-row.d.ts",
         "default": "./dist/swipe-row.js"
+      },
+      "./switch": {
+        "types": "./dist/switch.d.ts",
+        "default": "./dist/switch.js"
       },
       "./tab-scenes": {
         "types": "./dist/tab-scenes.d.ts",

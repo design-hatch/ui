@@ -1,4 +1,4 @@
-import { type ComponentRef, useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { View } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -8,8 +8,8 @@ import Animated, {
   withRepeat,
   withSequence,
 } from "react-native-reanimated";
-import { FieldNote, FieldOutline, type InputProps } from "../parts/field";
-import { useAutoFocus } from "@ui/base-native/keyboard";
+import { FieldNote, FieldOutline, FieldSurface, type InputProps } from "../parts/field";
+import { useOtpField } from "@ui/base-native/otp";
 import { cx } from "../common/lib";
 import { move } from "../common/motion";
 import { Text, TextInput } from "../common/text";
@@ -41,19 +41,20 @@ export function OtpField({
   onFocus,
   onBlur,
   autoFocus: wantsFocus,
-  ...input
+  ...rest
 }: OtpFieldProps) {
-  const ref = useRef<ComponentRef<typeof TextInput>>(null);
-  const autoFocus = useAutoFocus(ref, wantsFocus);
-  const [focused, setFocused] = useState(false);
-
-  const change = (text: string) => {
-    // 粘贴的内容可能带空格或文字，只取数字
-    const next = text.replace(/\D/g, "").slice(0, length);
-    if (next === value) return;
-    onChangeText?.(next);
-    if (next.length === length) onComplete?.(next);
-  };
+  const otp = useOtpField({
+    label,
+    value,
+    onChangeText,
+    onComplete,
+    length,
+    helper,
+    error,
+    autoFocus: wantsFocus,
+    onFocus,
+    onBlur,
+  });
 
   return (
     <View className={cx("gap-1.5", className)}>
@@ -64,16 +65,17 @@ export function OtpField({
           className="flex-row gap-2"
         >
           {Array.from({ length }, (_, index) => {
-            const current = focused && index === value.length;
+            const current = otp.current === index;
             return (
               <View
                 key={index}
-                className="min-h-14 flex-1 items-center justify-center rounded-soft-xl bg-soft-bg-surface shadow-soft-sm"
+                className="min-h-soft-control-xl flex-1 items-center justify-center"
               >
+                <FieldSurface error={Boolean(error)} />
                 {current ? (
                   <Caret />
                 ) : (
-                  <Text className="text-soft-3xl font-semibold leading-tight text-soft-text-primary">
+                  <Text className="text-soft-3xl font-soft-semibold leading-tight text-soft-text-primary">
                     {value[index]}
                   </Text>
                 )}
@@ -86,25 +88,9 @@ export function OtpField({
         <TextInput
           autoComplete="one-time-code"
           keyboardType="number-pad"
-          {...input}
-          ref={ref}
-          autoFocus={autoFocus}
-          accessibilityLabel={label}
-          accessibilityHint={error ?? helper}
-          value={value}
-          onChangeText={change}
-          // 光标一直在最后，删除时从最后一格删起
-          selection={{ start: value.length, end: value.length }}
-          caretHidden
+          {...rest}
+          {...otp.field}
           selectionColor="transparent"
-          onFocus={(event) => {
-            setFocused(true);
-            onFocus?.(event);
-          }}
-          onBlur={(event) => {
-            setFocused(false);
-            onBlur?.(event);
-          }}
           // Android 会把透明的文字颜色当成没有设置，显示成黑色，所以把整层调淡。不能调到 0，那样读屏和自动填充会跳过它
           className="absolute inset-0 p-0 text-soft-lg text-transparent android:opacity-1"
         />

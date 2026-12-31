@@ -1,18 +1,17 @@
-import { useState } from "react";
-import { AccessibilityInfo, Pressable, View } from "react-native";
-import { dayNumber, formatDay, formatMonth, startOfMonth, weeksOf } from "@ui/base-native/date";
+import { type CalendarRange, type DayState, useCalendar } from "@ui/base-native/calendar";
+import { formatDay, formatMonth } from "@ui/base-native/date";
+import { usePackedPressable } from "@ui/base-native/packed-pressable";
+import { Pressable, View } from "react-native";
 import { FadeLayer } from "../common/fade-layer";
 import { IconButton } from "../basic/icon-button";
 import { ChevronLeftIcon, ChevronRightIcon } from "../common/icons";
-import { spokenState } from "@ui/base-native/spoken";
 import { cx } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
 import { Text } from "../common/text";
 
 const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
 
-/** 只选了开始、还没选结束时，没有 end。只选一天时两个是同一天 */
-export type CalendarRange = { start: Date; end?: Date };
+export type { CalendarRange, DayState } from "@ui/base-native/calendar";
 
 export type CalendarProps = {
   /** 最早和最晚能选哪天，外面的日子禁用，也翻不过去 */
@@ -42,52 +41,9 @@ export type CalendarProps = {
 
 /** 日历 Calendar：看着日期选一天或一段。value 从外面换到别的月份时会翻过去，例如点了快选日期 */
 export function Calendar(props: CalendarProps) {
-  const { min, max, isDisabled, className, testID } = props;
-  const start = props.mode === "range" ? props.value?.start : props.value;
-  const end = props.mode === "range" ? props.value?.end : props.value;
-  const from = start && dayNumber(start);
-  const to = end && dayNumber(end);
-
-  const now = props.today ?? new Date();
-  const today = dayNumber(now);
-  const [month, setMonth] = useState(() =>
-    startOfMonth(start ?? (min && min > now ? min : max && max < now ? max : now)),
-  );
-  // 选中的变了就翻到它那个月
-  const [seen, setSeen] = useState({ from, to });
-  if (seen.from !== from || seen.to !== to) {
-    setSeen({ from, to });
-    const changed = seen.from !== from ? start : end;
-    if (changed) setMonth(startOfMonth(changed));
-  }
-  const turn = (by: number) => {
-    const next = startOfMonth(month, by);
-    setMonth(next);
-    AccessibilityInfo.announceForAccessibility(formatMonth(next));
-  };
-
-  const selectable = (day: Date) =>
-    !(min && dayNumber(day) < dayNumber(min)) &&
-    !(max && dayNumber(day) > dayNumber(max)) &&
-    !isDisabled?.(day);
-  const choose = (day: Date) => {
-    if (props.mode !== "range") props.onValueChange?.(day);
-    else if (start && !end && dayNumber(day) >= dayNumber(start)) {
-      props.onValueChange?.({ start, end: day });
-    } else props.onValueChange?.({ start: day });
-  };
-  const stateOf = (day: Date): DayState => {
-    const at = dayNumber(day);
-    if (from !== undefined) {
-      const until = to ?? from;
-      if (at === from || at === until) {
-        return from === until ? "selected" : at === from ? "range-start" : "range-end";
-      }
-      if (at > from && at < until) return "in-range";
-    }
-    if (!selectable(day)) return "disabled";
-    return day.getMonth() === month.getMonth() ? "default" : "outside";
-  };
+  const { className, testID } = props;
+  const calendar = useCalendar(props);
+  const { month } = calendar;
 
   return (
     <View
@@ -100,7 +56,7 @@ export function Calendar(props: CalendarProps) {
       <View className="min-h-11 flex-row items-center justify-between">
         <Text
           accessibilityRole="header"
-          className="text-soft-lg font-semibold text-soft-text-primary"
+          className="text-soft-lg font-soft-semibold text-soft-text-primary"
         >
           {formatMonth(month)}
         </Text>
@@ -109,15 +65,15 @@ export function Calendar(props: CalendarProps) {
             icon={ChevronLeftIcon}
             label="上个月"
             size="sm"
-            disabled={min && dayNumber(month) <= dayNumber(min)}
-            onPress={() => turn(-1)}
+            disabled={!calendar.canPrevious}
+            onPress={() => calendar.turn(-1)}
           />
           <IconButton
             icon={ChevronRightIcon}
             label="下个月"
             size="sm"
-            disabled={max && dayNumber(startOfMonth(month, 1)) > dayNumber(max)}
-            onPress={() => turn(1)}
+            disabled={!calendar.canNext}
+            onPress={() => calendar.turn(1)}
           />
         </View>
       </View>
@@ -133,15 +89,15 @@ export function Calendar(props: CalendarProps) {
           </View>
         ))}
       </View>
-      {weeksOf(month).map((week) => (
+      {calendar.weeks.map((week) => (
         <View key={week[0]?.getTime()} className="flex-row">
           {week.map((day) => (
             <DayCell
               key={day.getTime()}
               day={day}
-              state={stateOf(day)}
-              today={dayNumber(day) === today}
-              onPress={selectable(day) ? () => choose(day) : undefined}
+              state={calendar.stateOf(day)}
+              today={calendar.isToday(day)}
+              onPress={calendar.selectable(day) ? () => calendar.choose(day) : undefined}
             />
           ))}
         </View>
@@ -149,16 +105,6 @@ export function Calendar(props: CalendarProps) {
     </View>
   );
 }
-
-export type DayState =
-  | "default"
-  | "selected"
-  | "in-range"
-  | "range-start"
-  | "range-end"
-  | "disabled"
-  /** 上个月和下个月的，也能选 */
-  | "outside";
 
 export type DayCellProps = {
   day: Date;
@@ -191,7 +137,7 @@ function dayText(state: DayState, today: boolean): string {
     case "selected":
     case "range-start":
     case "range-end":
-      return "font-semibold text-soft-brand-on-solid";
+      return "font-soft-semibold text-soft-brand-on-solid";
     case "in-range":
       return "text-soft-brand-text";
     case "disabled":
@@ -199,7 +145,7 @@ function dayText(state: DayState, today: boolean): string {
     case "outside":
       return "text-soft-text-tertiary";
     case "default":
-      return today ? "font-semibold text-soft-brand-text" : "text-soft-text-primary";
+      return today ? "font-soft-semibold text-soft-brand-text" : "text-soft-text-primary";
   }
 }
 
@@ -207,21 +153,17 @@ function dayText(state: DayState, today: boolean): string {
 export function DayCell({ day, state = "default", today = false, onPress }: DayCellProps) {
   const filled = state === "selected" || state === "range-start" || state === "range-end";
   const bar = BARS[state];
+  const cell = usePackedPressable({
+    // 上面的标题已经写了哪一年，每一格不再念年份
+    label: `${formatDay(day, day)}${today ? "，今天" : ""}`,
+    selected: filled || state === "in-range",
+    disabled: !onPress,
+    value: SPOKEN[state],
+    onPress,
+  });
   return (
-    <Pressable
-      accessibilityRole="button"
-      // 上面的标题已经写了哪一年，每一格不再念年份
-      accessibilityLabel={`${formatDay(day, day)}${today ? "，今天" : ""}`}
-      {...spokenState(
-        { selected: filled || state === "in-range", disabled: !onPress },
-        SPOKEN[state],
-      )}
-      disabled={!onPress}
-      // 两周之间隔 4，点按区域上下各占一半
-      hitSlop={{ top: 2, bottom: 2 }}
-      onPress={onPress}
-      className="h-11 flex-1 justify-center"
-    >
+    // 两周之间隔 4，点按区域上下各占一半
+    <Pressable {...cell.props} className="h-11 flex-1 justify-center">
       {({ pressed }) => (
         <View className="items-center">
           {bar && <View className={cx("absolute inset-y-0 bg-soft-brand-muted", bar)} />}

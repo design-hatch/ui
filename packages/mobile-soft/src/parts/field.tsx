@@ -2,7 +2,7 @@ import { type TextInputHandle, useTextInput } from "@ui/base-native/text-input";
 import { type ComponentProps, type ReactNode, type Ref, useEffect } from "react";
 import { Pressable, type PressableProps, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { cx, useColor } from "../common/lib";
+import { cx, mergeClasses, useColor } from "../common/lib";
 import { move } from "../common/motion";
 import { StatusIcon } from "../feedback/status-icon";
 import { withClasses } from "./classes";
@@ -62,15 +62,53 @@ type FieldState = {
 };
 
 /**
- * 框的底色。只读用凹陷底色，和 sunken 一样。
- * 没有阴影时也要写 shadow-none：阴影类带变量，去掉它会让里面的输入框重新挂载、丢掉焦点
+ * 框的底色、影子和平时的那圈描边，单独一层放在内容下面。
+ * 描边一直写着，不能填时换成和底色一样的颜色盖住，iOS 切换状态时才不会闪。
+ * 没有阴影时也要写 shadow-none：阴影类带变量，去掉它会让里面的内容重新挂载
  */
-export function fieldBackground({ disabled, sunken }: { disabled?: boolean; sunken?: boolean }) {
-  return disabled
-    ? "bg-soft-bg-disabled shadow-none"
-    : sunken
-      ? "bg-soft-bg-sunken shadow-none"
-      : "bg-soft-bg-surface shadow-soft-sm";
+export function FieldSurface({
+  disabled = false,
+  readOnly = false,
+  sunken = false,
+  raised = false,
+  error = false,
+  className = "rounded-soft-xl",
+  background,
+}: {
+  disabled?: boolean;
+  /** 只读用凹陷底色 */
+  readOnly?: boolean;
+  /** 放在白色面板里：改用凹陷底色，不加影子 */
+  sunken?: boolean;
+  /** 消息输入栏：深色下比面板再亮一层 */
+  raised?: boolean;
+  error?: boolean;
+  /** 圆角 */
+  className?: string;
+  /** 使用方写的底色、影子、描边 */
+  background?: string;
+}) {
+  const fill = disabled
+    ? "border-soft-bg-disabled bg-soft-bg-disabled shadow-none"
+    : readOnly
+      ? "border-soft-bg-sunken bg-soft-bg-sunken shadow-none"
+      : sunken
+        ? "border-soft-border-strong bg-soft-bg-sunken shadow-none"
+        : raised
+          ? "border-soft-border-strong bg-soft-bg-raised shadow-soft-sm"
+          : "border-soft-border-strong bg-soft-bg-surface shadow-soft-sm";
+  const own = cx("absolute inset-0 border", fill, className);
+  return (
+    <View
+      pointerEvents="none"
+      className={
+        background
+          ? // 使用方自己写了描边的，出错时换成出错的那圈，不然会看到两圈
+            mergeClasses(own, background, error && "border-[1.5px] border-soft-error-text")
+          : own
+      }
+    />
+  );
 }
 
 /** 描边画在框里面，变粗时内容不会跟着动。放在内容后面，圆角和框一致 */
@@ -258,13 +296,18 @@ export function Field({
         {...pressable}
         disabled={disabled || readOnly}
         className={withClasses(
-          cx(
-            "min-h-soft-field flex-row items-center gap-3 rounded-soft-xl px-4 py-2",
-            fieldBackground({ disabled, sunken: sunken || readOnly }),
-          ),
-          cx(classNames?.box, classNames?.shape, classNames?.background),
+          "min-h-soft-field flex-row items-center gap-3 px-4 py-2",
+          classNames?.box,
         )}
       >
+        <FieldSurface
+          disabled={disabled}
+          readOnly={readOnly}
+          sunken={sunken}
+          error={Boolean(error)}
+          className={withClasses("rounded-soft-xl", classNames?.shape)}
+          background={classNames?.background}
+        />
         {leading}
         {/* 有标签时固定留出两行的高度，标签在 42 里上移，框不会跟着动 */}
         <View className={cx("flex-1 justify-center", !hideLabel && "min-h-[42px]")}>
@@ -357,7 +400,10 @@ export function InputField({
   });
   // 标签正占着输入的位置
   const covered = input.collapsed && !hideLabel;
-  const placeholderColor = useColor(disabled ? "text-disabled" : "text-tertiary");
+  // 凹陷底色上的占位文字深一档，不然对比度不到 4.5
+  const placeholderColor = useColor(
+    disabled ? "text-disabled" : sunken || readOnly ? "text-secondary" : "text-tertiary",
+  );
   const caretColor = useColor("border-focus");
 
   return (
