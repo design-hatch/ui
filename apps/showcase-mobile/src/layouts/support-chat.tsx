@@ -10,7 +10,7 @@ import { EllipsisIcon, FileTextIcon, ImageIcon } from "@ui/mobile-soft/icons";
 import { MessageBubble, type MessageFile } from "@ui/mobile-soft/message-bubble";
 import { MessageInput } from "@ui/mobile-soft/message-input";
 import { usePresence } from "@ui/mobile-soft/motion";
-import { TopBar } from "@ui/mobile-soft/top-bar";
+import { TopBar, TopBarHeading } from "@ui/mobile-soft/top-bar";
 import { useSides } from "@ui/mobile-soft/use-sides";
 import { formatClock } from "./format-clock";
 
@@ -188,10 +188,13 @@ export function ChatPage({
   return (
     <View className="flex-1 bg-soft-bg-page">
       <TopBar
-        variant="chat"
-        title={agent.name}
-        description={agent.status}
-        avatar={<Avatar name={agent.initial ?? agent.name} image={agent.avatar} />}
+        heading={
+          <TopBarHeading
+            leading={<Avatar name={agent.initial ?? agent.name} image={agent.avatar} />}
+            title={agent.name}
+            description={agent.status}
+          />
+        }
         scrolled={above}
         onBack={onBack}
         actions={[{ icon: EllipsisIcon, label: "更多", onPress: onMore }]}

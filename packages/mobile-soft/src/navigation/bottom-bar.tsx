@@ -1,13 +1,14 @@
-import { type ComponentRef, type ReactNode, useRef, useState } from "react";
+import { useKeyboardOverlap } from "@ui/base-native/keyboard";
+import { usePressable } from "@ui/base-native/pressable";
+import { SwapLayer } from "@ui/base-native/swap-layer";
+import { type ComponentRef, useRef } from "react";
 import { Pressable, View } from "react-native";
-import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, type ButtonProps } from "../basic/button";
 import { FadeLayer } from "../common/fade-layer";
 import { FloatingBar } from "../parts/floating-bar";
-import { useKeyboardOverlap } from "@ui/base-native/keyboard";
 import { cx, type IconComponent, useColor } from "../common/lib";
-import { usePresence } from "../common/motion";
+import { motion } from "../common/motion";
 import { PressLayer } from "../common/press-layer";
 import { Text } from "../common/text";
 import { useSides } from "../common/use-sides";
@@ -147,7 +148,10 @@ function Content(props: BottomBarProps) {
       return (
         <View className="flex-row items-center gap-4 px-4 py-3.5">
           <View className="shrink grow">
-            <Text numberOfLines={1} className="text-soft-xl font-semibold text-soft-text-primary">
+            <Text
+              numberOfLines={1}
+              className="text-soft-xl font-soft-semibold text-soft-text-primary"
+            >
               {props.title}
             </Text>
             {props.description !== undefined && (
@@ -173,76 +177,49 @@ function Content(props: BottomBarProps) {
 
 /** 批量选择和它的确认：在原位一个淡出、一个淡入，都贴着底边 */
 function Select({ items, confirm }: { items: readonly BottomBarItemProps[]; confirm?: Confirm }) {
-  const bar = usePresence(!confirm);
-  const card = usePresence(confirm !== undefined);
-  // 淡出时沿用最后一次的内容：使用方关掉确认时会同时清掉它
-  const [content, setContent] = useState(confirm);
-  if (confirm && content !== confirm) setContent(confirm);
-
   return (
     <View pointerEvents="box-none" className="px-4 pb-2">
       <View pointerEvents="box-none">
-        {bar.mounted && (
-          <Layer leaving={confirm !== undefined} progress={bar.progress}>
-            <FloatingBar>
-              {items.map((item) => (
-                <BottomBarItem key={item.label} {...item} className="flex-1" />
-              ))}
-            </FloatingBar>
-          </Layer>
-        )}
-        {card.mounted && content && (
-          <Layer leaving={!confirm} progress={card.progress}>
-            <View className="gap-3 rounded-soft-3xl bg-soft-bg-raised p-4 shadow-soft-lg">
-              <View>
-                <Text
-                  accessibilityRole="header"
-                  className="text-soft-lg font-semibold text-soft-text-primary"
-                >
-                  {content.title}
-                </Text>
-                {content.description !== undefined && (
-                  <Text className="text-soft-sm text-soft-text-secondary">
-                    {content.description}
-                  </Text>
-                )}
-              </View>
-              <View className="flex-row gap-3">
-                <Button
-                  variant="secondary"
-                  label="取消"
-                  onPress={content.onCancel}
-                  disabled={content.primary.status === "loading"}
-                  className="flex-1"
-                />
-                <Button variant="danger-solid" {...content.primary} className="flex-1" />
-              </View>
-            </View>
-          </Layer>
-        )}
+        <SwapLayer motion={motion} visible={!confirm}>
+          <FloatingBar>
+            {items.map((item) => (
+              <BottomBarItem key={item.label} {...item} className="flex-1" />
+            ))}
+          </FloatingBar>
+        </SwapLayer>
+        <SwapLayer motion={motion} visible={confirm !== undefined}>
+          {confirm && <ConfirmCard {...confirm} />}
+        </SwapLayer>
       </View>
     </View>
   );
 }
 
-function Layer({
-  leaving,
-  progress,
-  children,
-}: {
-  leaving: boolean;
-  progress: SharedValue<number>;
-  children: ReactNode;
-}) {
-  const fade = useAnimatedStyle(() => ({ opacity: progress.get() }));
+function ConfirmCard({ title, description, primary, onCancel }: Confirm) {
   return (
-    <Animated.View
-      // 正在离开的不占位置，也不能再点
-      pointerEvents={leaving ? "none" : "auto"}
-      style={[leaving && { position: "absolute", left: 0, right: 0, bottom: 0 }, fade]}
-    >
-      {children}
-    </Animated.View>
+    <View className="gap-3 rounded-soft-3xl bg-soft-bg-raised p-4 shadow-soft-lg">
+      <View>
+        <Text
+          accessibilityRole="header"
+          className="text-soft-lg font-soft-semibold text-soft-text-primary"
+        >
+          {title}
+        </Text>
+        {description !== undefined && (
+          <Text className="text-soft-sm text-soft-text-secondary">{description}</Text>
+        )}
+      </View>
+      <View className="flex-row gap-3">
+        <Button
+          variant="secondary"
+          label="取消"
+          onPress={onCancel}
+          disabled={primary.status === "loading"}
+          className="flex-1"
+        />
+        <Button variant="danger-solid" {...primary} className="flex-1" />
+      </View>
+    </View>
   );
 }
 
@@ -256,14 +233,9 @@ function BottomBarItem({
   className,
 }: BottomBarItemProps & { className: string }) {
   const iconColor = useColor(disabled ? "text-disabled" : danger ? "error-text" : "text-primary");
+  const item = usePressable({ onPress, disabled });
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      className={className}
-    >
+    <Pressable {...item.props} className={className}>
       {({ pressed }) => (
         <View className="min-h-13 items-center justify-center gap-0.5">
           <PressLayer pressed={pressed} className="rounded-soft-full" />
@@ -271,7 +243,7 @@ function BottomBarItem({
           <Text
             numberOfLines={1}
             className={cx(
-              "text-soft-2xs font-medium",
+              "text-soft-2xs font-soft-medium",
               disabled
                 ? "text-soft-text-disabled"
                 : danger

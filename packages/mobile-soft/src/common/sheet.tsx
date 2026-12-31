@@ -1,5 +1,6 @@
 import { useSheetDrag } from "@ui/base-native/sheet-drag";
 import { useSheetFrame } from "@ui/base-native/sheet-frame";
+import { type SheetList, useSheetList } from "@ui/base-native/sheet-list";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import type { PanGesture } from "react-native-gesture-handler";
@@ -23,10 +24,14 @@ export type SheetProps = {
   onClosed?: () => void;
   /** 里面有输入框时打开，内容会让开键盘 */
   avoidKeyboard?: boolean;
-  /** 不能拖动时关掉，例如内容正在自己滚动 */
+  /** 不能拖动时关掉，例如必须选里面的一个按钮 */
   draggable?: boolean;
-  /** 参数是下拉关闭的手势，用 GestureDetector 接在能拖的那一块上 */
-  children: (pan: PanGesture) => ReactNode;
+  /**
+   * pan 是下拉关闭的手势，用 GestureDetector 接在能拖的那一块上，只能接一处：可以只是标题栏，也可以是整个面板。
+   * 接在整个面板上、里面又有滚动列表时，把 list.gesture 接到滚动区，list.scroll 展开到 Animated.ScrollView 上：
+   * 列表滚到顶以后再往下拖才关，标题栏一直能拖。别的情况不用管 list
+   */
+  children: (pan: PanGesture, list: SheetList) => ReactNode;
   /** 面板的类名：底色、圆角、宽度。宽度只能改窄，最宽 560 */
   className?: string;
   testID?: string;
@@ -59,7 +64,8 @@ function Panel({
 }) {
   const insets = useSafeAreaInsets();
   const frame = useSheetFrame({ insets, widest: WIDEST });
-  const drag = useSheetDrag({ motion, progress, onClose, enabled: draggable });
+  const list = useSheetList();
+  const drag = useSheetDrag({ motion, progress, onClose, enabled: draggable, list });
 
   return (
     <View {...frame.container}>
@@ -84,7 +90,7 @@ function Panel({
           )}
           style={frame.panel}
         >
-          {children(drag.gesture)}
+          {children(drag.gesture, list)}
           <View style={{ height: insets.bottom }} />
         </View>
       </Animated.View>

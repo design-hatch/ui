@@ -9,7 +9,7 @@ import { MessageBubble } from "@ui/mobile-soft/message-bubble";
 import { MessageInput } from "@ui/mobile-soft/message-input";
 import { Overlay } from "@ui/mobile-soft/overlay";
 import { Text } from "@ui/mobile-soft/text";
-import { TopBar } from "@ui/mobile-soft/top-bar";
+import { TopBar, TopBarHeading } from "@ui/mobile-soft/top-bar";
 import { useSides } from "@ui/mobile-soft/use-sides";
 import { SAMPLE_IMAGE } from "../../../sample-image";
 import { InPage } from "../../../pane";
@@ -119,10 +119,13 @@ function Chat({ onClose }: { onClose: () => void }) {
   return (
     <View className="flex-1 bg-soft-bg-page">
       <TopBar
-        variant="chat"
-        title="小林"
-        description="人工客服，在线"
-        avatar={<Avatar name="小林" />}
+        heading={
+          <TopBarHeading
+            leading={<Avatar name="小林" />}
+            title="小林"
+            description="人工客服，在线"
+          />
+        }
         onBack={onClose}
       />
       <FlatList

@@ -44,7 +44,9 @@ export type TopBarProps = {
   className?: string;
   testID?: string;
 } & (
-  | (Left & Right & { variant?: "page"; title?: string })
+  | (Left & Right & { variant?: "page"; title?: string; heading?: undefined })
+  /** 标题的位置放别的，例如头像、名字和状态，常用的排法是 TopBarHeading。占满中间，按钮照样靠右 */
+  | (Left & Right & { variant?: "page"; heading: ReactNode; title?: undefined })
   | (Right & { variant: "root"; title: string })
   /** 大标题：没滚动时标题是滚动内容里的第一块 LargeTitle，滚走以后才显示在这里 */
   | (Left & Right & { variant: "large"; title: string })
@@ -60,16 +62,6 @@ export type TopBarProps = {
       /** 右边的文字按钮，例如“全选” */
       action?: { label: string; onPress?: () => void; disabled?: boolean };
     }
-  | (Left &
-      Right & {
-        variant: "chat";
-        /** 对方的名称，代替页面标题 */
-        title: string;
-        /** 对方的状态，例如“人工客服，在线” */
-        description?: string;
-        /** 对方的头像，放 Avatar */
-        avatar: ReactNode;
-      })
   /** 封面图上：图滚走以后换成 page */
   | (Left & Right & { variant: "cover" })
   /** 画面上：相机和全屏看图。右边最多放一个，标题才居中 */
@@ -110,10 +102,41 @@ export function LargeTitle({ children }: { children: string }) {
   return (
     <Text
       accessibilityRole="header"
-      className="px-4 pb-5 text-soft-3xl font-bold leading-8 text-soft-text-primary"
+      className="px-4 pb-5 text-soft-3xl font-soft-bold leading-8 text-soft-text-primary"
     >
       {children}
     </Text>
+  );
+}
+
+export type TopBarHeadingProps = {
+  title: string;
+  /** 标题下面的一行，例如对方在不在线、共几个人 */
+  description?: string;
+  /** 标题左边的，例如头像。旁边写了名字，读屏念不念它由使用方决定 */
+  leading?: ReactNode;
+};
+
+/** 顶部栏 heading 的常用排法 TopBarHeading：左边一个头像或图标，右边标题和一行说明 */
+export function TopBarHeading({ title, description, leading }: TopBarHeadingProps) {
+  return (
+    <View className="flex-row items-center">
+      {leading && <View className="pr-2">{leading}</View>}
+      <View className="flex-1">
+        <Text
+          accessibilityRole="header"
+          numberOfLines={1}
+          className="text-soft-lg font-soft-semibold text-soft-text-primary"
+        >
+          {title}
+        </Text>
+        {description !== undefined && (
+          <Text numberOfLines={1} className="text-soft-xs text-soft-text-secondary">
+            {description}
+          </Text>
+        )}
+      </View>
+    </View>
   );
 }
 
@@ -125,7 +148,7 @@ function Row(props: TopBarProps) {
           <Text
             accessibilityRole="header"
             numberOfLines={1}
-            className="flex-1 text-soft-3xl font-bold text-soft-text-primary"
+            className="flex-1 text-soft-3xl font-soft-bold text-soft-text-primary"
           >
             {props.title}
           </Text>
@@ -159,29 +182,6 @@ function Row(props: TopBarProps) {
           {props.action && <Button variant="ghost" {...props.action} />}
         </View>
       );
-    case "chat":
-      return (
-        <View className="min-h-14 flex-row items-center px-1">
-          <Leading {...props} />
-          {/* 旁边写了名字，头像由使用方决定念不念 */}
-          <View className={cx("pr-2", !hasLeading(props) && "pl-3")}>{props.avatar}</View>
-          <View className="flex-1">
-            <Text
-              accessibilityRole="header"
-              numberOfLines={1}
-              className="text-soft-lg font-semibold text-soft-text-primary"
-            >
-              {props.title}
-            </Text>
-            {props.description !== undefined && (
-              <Text numberOfLines={1} className="text-soft-xs text-soft-text-secondary">
-                {props.description}
-              </Text>
-            )}
-          </View>
-          <Actions actions={props.actions} />
-        </View>
-      );
     case "cover":
       return (
         <View
@@ -208,7 +208,7 @@ function Row(props: TopBarProps) {
                 <Text
                   accessibilityRole="header"
                   numberOfLines={1}
-                  className="text-soft-lg font-semibold text-soft-text-on-media"
+                  className="text-soft-lg font-soft-semibold text-soft-text-on-media"
                 >
                   {props.title}
                 </Text>
@@ -221,6 +221,15 @@ function Row(props: TopBarProps) {
         </View>
       );
     default:
+      if (props.variant !== "large" && props.heading !== undefined) {
+        return (
+          <View className="min-h-14 flex-row items-center px-1">
+            <Leading {...props} />
+            <View className={cx("flex-1", !hasLeading(props) && "pl-3")}>{props.heading}</View>
+            <Actions actions={props.actions} />
+          </View>
+        );
+      }
       return (
         <View className="min-h-14 flex-row items-center gap-1 px-1">
           <Leading {...props} />
@@ -247,7 +256,7 @@ function Title({ title, className }: { title?: string; className?: string }) {
     <Text
       accessibilityRole="header"
       numberOfLines={1}
-      className={cx("flex-1 text-soft-xl font-semibold text-soft-text-primary", className)}
+      className={cx("flex-1 text-soft-xl font-soft-semibold text-soft-text-primary", className)}
     >
       {title}
     </Text>

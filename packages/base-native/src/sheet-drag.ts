@@ -10,7 +10,8 @@ import {
 import { scheduleOnRN } from "react-native-worklets";
 import type { Motion } from "./motion";
 import { OverlayOpen } from "./overlay-open";
-import { isSideways, outward, type SheetEdge, shouldClose } from "./sheet-release";
+import type { SheetList } from "./sheet-list";
+import { isSideways, outward, type SheetEdge, shouldClose, splitPull } from "./sheet-release";
 
 export type { SheetEdge } from "./sheet-release";
 
@@ -26,8 +27,13 @@ export type SheetDragOptions = {
   onClose: () => void;
   /** 默认 bottom，底部弹层；侧边抽屉用 left */
   edge?: SheetEdge;
-  /** 不能拖时关掉，例如必须选一个按钮才能走，或者内容正在自己滚动。默认 true */
+  /** 不能拖时关掉，例如必须选一个按钮才能走。默认 true */
   enabled?: boolean;
+  /**
+   * 能拖的那一块里面有会滚动的列表时，把 useSheetList 的返回值传进来：列表滚到顶以后再往下拖，才拖动面板。
+   * 只用在贴底边的面板上。没有列表、或者列表不在能拖的那一块里面，都不用传
+   */
+  list?: SheetList;
 };
 
 export type SheetDrag = {
@@ -54,13 +60,24 @@ export function useSheetDrag({
   onClose,
   edge = "bottom",
   enabled = true,
+  list,
 }: SheetDragOptions): SheetDrag {
   const stillOpen = useContext(OverlayOpen);
   const window = useWindowDimensions();
   const sideways = isSideways(edge);
   // 量出大小之前当作一整屏，先停在屏幕外面
   const size = useSharedValue(sideways ? window.width : window.height);
-  const dragged = useSharedValue(0);
+  const ownDragged = useSharedValue(0);
+  // 列表也要知道面板拖出来没有，有列表时两边用同一个
+  const dragged = list ? list.dragged : ownDragged;
+  /** 这一次拖动里，手指走过的有多少归了列表 */
+  const taken = useSharedValue(0);
+  /** 这一次拖动里，面板被拖出了多远。不直接读 dragged：上一次松手后还在归位时，它不是 0 */
+  const pulled = useSharedValue(0);
+  /** 这一次拖动里，列表滚过没有 */
+  const scrolled = useSharedValue(false);
+  const touching = list?.touching;
+  const offset = list?.offset;
   // 只取 move：整个 motion 带进 worklet 的话，里面的 hook 也会被带过去
   const { move } = motion;
 
@@ -77,15 +94,33 @@ export function useSheetDrag({
     activeOffsetX: sideways ? [-SLOP, SLOP] : undefined,
     activeOffsetY: sideways ? undefined : [-SLOP, SLOP],
     failOffsetY: sideways ? [-SLOP, SLOP] : undefined,
+    // 列表自己也要滚，两个手势一起响应，走过的路由 splitPull 分
+    simultaneousWith: list?.gesture,
+    onBegin: () => {
+      "worklet";
+      taken.set(0);
+      pulled.set(0);
+      scrolled.set(false);
+    },
     onUpdate: (event) => {
       "worklet";
-      dragged.set(Math.max(0, outward(edge, event.translationX, event.translationY)));
+      const onList = touching !== undefined && touching.get();
+      const atTop = offset === undefined || offset.get() <= 0;
+      if (onList && !atTop) scrolled.set(true);
+      const next = splitPull(
+        { taken: taken.get(), pulled: pulled.get() },
+        { moved: outward(edge, event.translationX, event.translationY), onList, atTop },
+      );
+      taken.set(next.taken);
+      pulled.set(next.pulled);
+      dragged.set(next.pulled);
     },
     onDeactivate: (event) => {
       "worklet";
       const close = shouldClose({
-        distance: outward(edge, event.translationX, event.translationY),
-        velocity: outward(edge, event.velocityX, event.velocityY),
+        distance: outward(edge, event.translationX, event.translationY) - taken.get(),
+        // 用力把列表甩回顶上不算甩面板，这时只看拖了多远
+        velocity: scrolled.get() ? 0 : outward(edge, event.velocityX, event.velocityY),
         size: size.get(),
       });
       if (close) scheduleOnRN(release);

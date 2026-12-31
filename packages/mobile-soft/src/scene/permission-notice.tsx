@@ -1,9 +1,10 @@
+import { Overlay } from "@ui/base-native/overlay";
 import { View } from "react-native";
 import { type SharedValue, useAnimatedReaction } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import { type IconComponent, useColor } from "../common/lib";
-import { Overlay } from "../common/overlay";
+import { motion } from "../common/motion";
 import { PopIn } from "../parts/pop-in";
 import { Text } from "../common/text";
 import { WIDEST } from "../common/use-sides";
@@ -31,7 +32,7 @@ export type PermissionNoticeProps = {
 export function PermissionNotice({ visible, ...notice }: PermissionNoticeProps) {
   return (
     // 说明时不响应点按和返回键，等用户在系统授权框里选
-    <Overlay visible={visible} dim={false}>
+    <Overlay visible={visible} motion={motion}>
       {(progress) => <Notice {...notice} progress={progress} />}
     </Overlay>
   );

@@ -1,6 +1,8 @@
-import { useRef, useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { useMenuChoice } from "@ui/base-native/menu-choice";
+import { usePressable } from "@ui/base-native/pressable";
+import { Pressable, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
+import Animated from "react-native-reanimated";
 import { Button } from "../basic/button";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
@@ -29,35 +31,20 @@ export type ActionSheetProps = {
   testID?: string;
 };
 
-/** 操作菜单 ActionSheet：列出对当前内容能做的操作，选了一项就收起 */
+/** 操作菜单 ActionSheet：列出对当前内容能做的操作，选了一项就收起。整块都能往下拖着关，选项很多时在里面滚动 */
 export function ActionSheet({ visible, onClose, title, message, items, testID }: ActionSheetProps) {
-  const [box, setBox] = useState(0);
-  const [content, setContent] = useState(0);
-  // 选项多到要滚动时，手指上下滑留给滚动，不再拖动面板
-  const scrolls = content > box + 1;
-  // 选中的操作等菜单收完再执行：它可能要弹系统的相册、分享面板，那些不会自己排队
-  const chosen = useRef<(() => void) | null>(null);
+  const { choose, onClosed } = useMenuChoice({ visible, onClose });
 
   return (
-    <Sheet
-      visible={visible}
-      onClose={onClose}
-      draggable={!scrolls}
-      testID={testID}
-      onClosed={() => {
-        const run = chosen.current;
-        chosen.current = null;
-        run?.();
-      }}
-    >
-      {(pan) => (
+    <Sheet visible={visible} onClose={onClose} onClosed={onClosed} testID={testID}>
+      {(pan, list) => (
         <GestureDetector gesture={pan}>
           <View collapsable={false} className="shrink pt-2">
             {title !== undefined && (
               <View className="border-b border-soft-border-default px-4 pb-3 pt-2">
                 <Text
                   accessibilityRole="header"
-                  className="text-soft-lg font-semibold text-soft-text-primary"
+                  className="text-soft-lg font-soft-semibold text-soft-text-primary"
                 >
                   {title}
                 </Text>
@@ -66,26 +53,17 @@ export function ActionSheet({ visible, onClose, title, message, items, testID }:
                 )}
               </View>
             )}
-            <ScrollView
-              bounces={false}
-              scrollEnabled={scrolls}
-              onLayout={(event) => setBox(event.nativeEvent.layout.height)}
-              onContentSizeChange={(_, height) => setContent(height)}
-              style={{ flexGrow: 0, flexShrink: 1 }}
-            >
-              {items.map((item) => (
-                <ActionSheetItem
-                  key={item.label}
-                  {...item}
-                  onPress={() => {
-                    // 正在收起时又点了别的，只算第一次
-                    if (chosen.current) return;
-                    chosen.current = item.onPress;
-                    onClose();
-                  }}
-                />
-              ))}
-            </ScrollView>
+            <GestureDetector gesture={list.gesture}>
+              <Animated.ScrollView {...list.scroll} style={{ flexGrow: 0, flexShrink: 1 }}>
+                {items.map((item) => (
+                  <ActionSheetItem
+                    key={item.label}
+                    {...item}
+                    onPress={() => choose(item.onPress)}
+                  />
+                ))}
+              </Animated.ScrollView>
+            </GestureDetector>
             <View className="px-4 py-2">
               <Button variant="secondary" label="取消" onPress={onClose} />
             </View>
@@ -105,15 +83,11 @@ export function ActionSheetItem({
   disabled = false,
 }: ActionSheetItemProps) {
   const iconColor = useColor(disabled ? "text-disabled" : danger ? "error-text" : "text-secondary");
+  const item = usePressable({ onPress, disabled });
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-    >
+    <Pressable {...item.props}>
       {({ pressed }) => (
-        <View className="min-h-14 flex-row items-center gap-3 px-4 py-2">
+        <View className="min-h-soft-row flex-row items-center gap-3 px-4 py-2">
           <PressLayer pressed={pressed} />
           {Icon && <Icon size={24} color={iconColor} />}
           <Text

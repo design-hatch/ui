@@ -1,17 +1,9 @@
-import { type ComponentRef, useEffect, useRef, useState } from "react";
-import {
-  AccessibilityInfo,
-  AppState,
-  type ImageSourcePropType,
-  Pressable,
-  ScrollView,
-  useWindowDimensions,
-  View,
-} from "react-native";
-import { useReducedMotion } from "react-native-reanimated";
+import { useCarousel } from "@ui/base-native/carousel";
+import { usePressable } from "@ui/base-native/pressable";
+import { type ImageSourcePropType, Pressable, ScrollView, View } from "react-native";
 import { ImageFill } from "../common/image-fill";
-import { PageIndicator } from "../navigation/page-indicator";
 import { PressLayer } from "../common/press-layer";
+import { PageIndicator } from "../navigation/page-indicator";
 
 /** 第一张离左边、最后一张离右边的距离 */
 const MARGIN = 16;
@@ -53,92 +45,28 @@ export function Carousel({
   className,
   testID,
 }: CarouselProps) {
-  const screen = useWindowDimensions();
-  const box = useRef<ComponentRef<typeof View>>(null);
-  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
-  // 量出来之前先当成和屏幕一样宽
-  const [width, setWidth] = useState(screen.width);
-  const [reached, setReached] = useState(0);
-
-  const last = items.length - 1;
-  const index = Math.max(0, Math.min(reached, last));
-  const slide = type === "full" ? width - MARGIN * 2 : Math.round(width * 0.8);
-  const gap = GAPS[type];
-  const step = slide + gap;
-  // 露出下一张时，最后一张靠右停，不会在右边留一块空
-  const end = Math.max(0, MARGIN * 2 + step * last + slide - width);
-  const offsets = items.map((_, page) => Math.min(page * step, end));
-
-  const [held, setHeld] = useState(false);
-  const [swiped, setSwiped] = useState(false);
-  const still = useReducedMotion();
-  const screenReader = useScreenReader();
-  const playing = autoPlay && last > 0 && !held && !swiped && !still && !screenReader;
-  const next = offsets[index === last ? 0 : index + 1] ?? 0;
-  useEffect(() => {
-    if (!playing) return;
-    const timer = setInterval(() => {
-      if (AppState.currentState !== "active") return;
-      box.current?.measureInWindow((x, y, boxWidth, height) => {
-        const visible = x < screen.width && x + boxWidth > 0 && y < screen.height && y + height > 0;
-        if (visible) scroller.current?.scrollTo({ x: next, animated: true });
-      });
-    }, STAY);
-    return () => clearInterval(timer);
-  }, [playing, next, screen.width, screen.height]);
-
-  const turn = (page: number) => {
-    if (page < 0 || page > last) return;
-    // 直接翻过去，读屏马上能念出新的一张
-    setReached(page);
-    scroller.current?.scrollTo({ x: offsets[page], animated: false });
-  };
-  const item = items[index];
-  if (!item) return null;
+  const count = items.length;
+  const { index, slide, box, scroller } = useCarousel({
+    count,
+    slideWidth: (width) => (type === "full" ? width - MARGIN * 2 : Math.round(width * 0.8)),
+    gap: GAPS[type],
+    margin: MARGIN,
+    stay: autoPlay ? STAY : undefined,
+    spoken: {
+      label: accessibilityLabel,
+      value: (page) => `第 ${page + 1} 张，共 ${count} 张，${items[page]?.label}`,
+      next: "下一张",
+      previous: "上一张",
+    },
+    onOpen: (page) => items[page]?.onPress,
+  });
+  if (count === 0) return null;
 
   return (
-    <View
-      ref={box}
-      // 读屏把整个轮播当成一个，上下滑动翻页，点两下打开当前这张
-      accessible
-      accessibilityRole="adjustable"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityValue={{ text: `第 ${index + 1} 张，共 ${items.length} 张，${item.label}` }}
-      accessibilityActions={[
-        { name: "increment", label: "下一张" },
-        { name: "decrement", label: "上一张" },
-        ...(item.onPress ? [{ name: "activate" }] : []),
-      ]}
-      onAccessibilityAction={({ nativeEvent: { actionName } }) => {
-        if (actionName === "activate") item.onPress?.();
-        else turn(actionName === "increment" ? index + 1 : index - 1);
-      }}
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-      testID={testID}
-      className={className}
-    >
+    <View {...box} testID={testID} className={className}>
       <ScrollView
-        ref={scroller}
-        importantForAccessibility="no-hide-descendants"
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        // 滑得再快也只翻一张。不用 snapToOffsets：iOS 上它不理会 disableIntervalMomentum
-        snapToInterval={step}
-        disableIntervalMomentum
-        decelerationRate="fast"
-        scrollEventThrottle={16}
-        onScroll={({ nativeEvent: { contentOffset } }) =>
-          setReached(Math.max(0, Math.min(Math.round(contentOffset.x / step), last)))
-        }
-        // 宽度变了（转屏、展开折叠屏）还停在原来那张
-        onContentSizeChange={() =>
-          scroller.current?.scrollTo({ x: offsets[index], animated: false })
-        }
-        onTouchStart={() => setHeld(true)}
-        onTouchEnd={() => setHeld(false)}
-        onTouchCancel={() => setHeld(false)}
-        onScrollBeginDrag={() => setSwiped(true)}
-        contentContainerStyle={{ paddingHorizontal: MARGIN, gap }}
+        {...scroller}
+        contentContainerStyle={{ paddingHorizontal: MARGIN, gap: GAPS[type] }}
       >
         {items.map((each, page) => (
           <View
@@ -150,9 +78,9 @@ export function Carousel({
           </View>
         ))}
       </ScrollView>
-      {last > 0 && (
+      {count > 1 && (
         <View importantForAccessibility="no-hide-descendants" className="mt-2 items-center">
-          <PageIndicator index={index} count={items.length} />
+          <PageIndicator index={index} count={count} />
         </View>
       )}
     </View>
@@ -160,9 +88,10 @@ export function Carousel({
 }
 
 function Slide({ image, onPress }: CarouselItem) {
+  const button = usePressable({ onPress });
   if (!onPress) return <ImageFill source={image} />;
   return (
-    <Pressable onPress={onPress} className="flex-1">
+    <Pressable {...button.props} className="flex-1">
       {({ pressed }) => (
         <>
           <ImageFill source={image} />
@@ -172,15 +101,4 @@ function Slide({ image, onPress }: CarouselItem) {
       )}
     </Pressable>
   );
-}
-
-/** 读屏开着没有 */
-function useScreenReader(): boolean {
-  const [enabled, setEnabled] = useState(false);
-  useEffect(() => {
-    AccessibilityInfo.isScreenReaderEnabled().then(setEnabled);
-    const listener = AccessibilityInfo.addEventListener("screenReaderChanged", setEnabled);
-    return () => listener.remove();
-  }, []);
-  return enabled;
 }

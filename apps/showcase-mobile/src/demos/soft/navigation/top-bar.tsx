@@ -6,7 +6,7 @@ import { CloseIcon, EllipsisIcon, SearchIcon } from "@ui/mobile-soft/icons";
 import { Overlay } from "@ui/mobile-soft/overlay";
 import { Tabs } from "@ui/mobile-soft/tabs";
 import { Text } from "@ui/mobile-soft/text";
-import { LargeTitle, TopBar, type TopBarProps } from "@ui/mobile-soft/top-bar";
+import { LargeTitle, TopBar, TopBarHeading, type TopBarProps } from "@ui/mobile-soft/top-bar";
 import { useSides } from "@ui/mobile-soft/use-sides";
 import { InPage } from "../../../pane";
 import { BellIcon, BookmarkIcon, Share2Icon } from "../../../sample-icons";
@@ -159,10 +159,13 @@ export function TopBarDemo() {
         </State>
         <State label="聊天">
           <TopBar
-            variant="chat"
-            title="小林"
-            description="人工客服，在线"
-            avatar={<Avatar name="林" />}
+            heading={
+              <TopBarHeading
+                leading={<Avatar name="林" />}
+                title="小林"
+                description="人工客服，在线"
+              />
+            }
             onBack={nothing}
             actions={[more]}
           />
