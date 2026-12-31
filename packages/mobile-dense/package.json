@@ -118,6 +118,7 @@
   },
   "peerDependencies": {
     "@ui/base-native": "workspace:^",
+    "expo-haptics": "^58.0.8",
     "expo-router": "^58.0.30",
     "nativewind": "^5.0.0-rc.1",
     "react": ">=19",
@@ -138,6 +139,7 @@
     "@ui/base-native": "workspace:*",
     "@ui/registry-builder": "workspace:*",
     "@ui/tokens": "workspace:*",
+    "expo-haptics": "~58.0.8",
     "expo-router": "~58.0.30",
     "nativewind": "5.0.0-rc.1",
     "react": "19.3.0",

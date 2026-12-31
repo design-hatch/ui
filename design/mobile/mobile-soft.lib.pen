@@ -13530,7 +13530,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "normal",
               "lineHeight": "$line-height-normal",
-              "content": "标签写在框里：没填时是 16 号大字，点进去或填好后缩到上面，一直看得到。必填项在右边写“必填”，填好后不再提示；选填项写“选填”。离开输入框就检查，通过了在右边打勾；错误写清原因和改法，放在框的下方。放进白色面板时，底色改用凹陷色并去掉影子。区号和右侧的文字操作默认隐藏。",
+              "content": "标签写在框里：没填时是 16 号大字，点进去或填好后缩到上面，一直看得到。平时有一圈 1 的描边，和周围的底色至少 3:1；禁用和只读没有描边。必填项在右边写“必填”，填好后不再提示；选填项写“选填”。离开输入框就检查，通过了在右边打勾；错误写清原因和改法，放在框的下方。放进白色面板时，底色改用凹陷色并去掉影子，描边不变。区号和右侧的文字操作默认隐藏。",
               "textGrowth": "fixed-width"
             },
             {
@@ -13603,6 +13603,9 @@
                                 },
                                 "blur": "$shadow-sm-blur"
                               },
+                              "stroke": "$color-border-strong",
+                              "strokeWidth": "$border-width-thin",
+                              "strokeAlignment": "inner",
                               "fill": "$color-bg-surface",
                               "cornerRadius": "$radius-xl",
                               "gap": "$space-3",
@@ -14072,6 +14075,9 @@
                                 },
                                 "blur": "$shadow-sm-blur"
                               },
+                              "stroke": "$color-border-strong",
+                              "strokeWidth": "$border-width-thin",
+                              "strokeAlignment": "inner",
                               "fill": "$color-bg-surface",
                               "cornerRadius": "$radius-xl",
                               "gap": "$space-3",
@@ -14537,6 +14543,9 @@
                                 },
                                 "blur": "$shadow-sm-blur"
                               },
+                              "stroke": "$color-border-strong",
+                              "strokeWidth": "$border-width-thin",
+                              "strokeAlignment": "inner",
                               "fill": "$color-bg-surface",
                               "cornerRadius": "$radius-xl",
                               "gap": "$space-3",
@@ -15335,6 +15344,192 @@
                   ]
                 }
               ]
+            },
+            {
+              "type": "frame",
+              "id": "J0y7pz",
+              "name": "放在白色底上",
+              "gap": "$space-8",
+              "padding": [
+                "$space-4",
+                0,
+                0,
+                0
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "C3783",
+                  "name": "格 白底的屏（通栏列表）",
+                  "width": 343,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "cNyaj",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "白底的屏（通栏列表）"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "F5CBuJ",
+                      "name": "底",
+                      "width": "fill_container",
+                      "fill": "$color-bg-surface",
+                      "cornerRadius": "$radius-2xl",
+                      "layout": "vertical",
+                      "gap": "$space-4",
+                      "padding": "$space-4",
+                      "children": [
+                        {
+                          "id": "oxgvk",
+                          "type": "ref",
+                          "ref": "roYta",
+                          "name": "搜索框",
+                          "variant": {
+                            "state": "empty"
+                          },
+                          "width": "fill_container",
+                          "descendants": {
+                            "f3r41": {
+                              "fill": "$color-bg-sunken",
+                              "effect": {
+                                "type": "shadow",
+                                "shadowType": "outer",
+                                "enabled": false,
+                                "color": "$shadow-sm-color",
+                                "offset": {
+                                  "x": 0,
+                                  "y": "$shadow-sm-y"
+                                },
+                                "blur": "$shadow-sm-blur"
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "id": "GXjEk",
+                          "type": "ref",
+                          "ref": "krU8l",
+                          "name": "文本框",
+                          "variant": {
+                            "state": "filled"
+                          },
+                          "width": "fill_container",
+                          "descendants": {
+                            "FH6Xr": {
+                              "fill": "$color-bg-sunken",
+                              "effect": {
+                                "type": "shadow",
+                                "shadowType": "outer",
+                                "enabled": false,
+                                "color": "$shadow-sm-color",
+                                "offset": {
+                                  "x": 0,
+                                  "y": "$shadow-sm-y"
+                                },
+                                "blur": "$shadow-sm-blur"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "r4ahKE",
+                  "name": "格 底部弹层、对话框",
+                  "width": 343,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "U9os7",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "底部弹层、对话框"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "hq1Ts",
+                      "name": "底",
+                      "width": "fill_container",
+                      "fill": "$color-bg-raised",
+                      "cornerRadius": "$radius-2xl",
+                      "layout": "vertical",
+                      "gap": "$space-4",
+                      "padding": "$space-4",
+                      "children": [
+                        {
+                          "id": "VH9HW",
+                          "type": "ref",
+                          "ref": "krU8l",
+                          "name": "文本框",
+                          "variant": {
+                            "state": "empty"
+                          },
+                          "width": "fill_container",
+                          "descendants": {
+                            "I4eE3f": {
+                              "fill": "$color-bg-sunken",
+                              "effect": {
+                                "type": "shadow",
+                                "shadowType": "outer",
+                                "enabled": false,
+                                "color": "$shadow-sm-color",
+                                "offset": {
+                                  "x": 0,
+                                  "y": "$shadow-sm-y"
+                                },
+                                "blur": "$shadow-sm-blur"
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "id": "vU09k",
+                          "type": "ref",
+                          "ref": "krU8l",
+                          "name": "文本框",
+                          "variant": {
+                            "state": "filled"
+                          },
+                          "width": "fill_container",
+                          "descendants": {
+                            "FH6Xr": {
+                              "fill": "$color-bg-sunken",
+                              "effect": {
+                                "type": "shadow",
+                                "shadowType": "outer",
+                                "enabled": false,
+                                "color": "$shadow-sm-color",
+                                "offset": {
+                                  "x": 0,
+                                  "y": "$shadow-sm-y"
+                                },
+                                "blur": "$shadow-sm-blur"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -15446,6 +15641,9 @@
                                 },
                                 "blur": "$shadow-sm-blur"
                               },
+                              "stroke": "$color-border-strong",
+                              "strokeWidth": "$border-width-thin",
+                              "strokeAlignment": "inner",
                               "fill": "$color-bg-surface",
                               "cornerRadius": "$radius-xl",
                               "layout": "vertical",
@@ -15788,6 +15986,9 @@
                                 },
                                 "blur": "$shadow-sm-blur"
                               },
+                              "stroke": "$color-border-strong",
+                              "strokeWidth": "$border-width-thin",
+                              "strokeAlignment": "inner",
                               "fill": "$color-bg-surface",
                               "cornerRadius": "$radius-xl",
                               "layout": "vertical",
@@ -16326,6 +16527,9 @@
                                 },
                                 "blur": "$shadow-sm-blur"
                               },
+                              "stroke": "$color-border-strong",
+                              "strokeWidth": "$border-width-thin",
+                              "strokeAlignment": "inner",
                               "fill": "$color-bg-surface",
                               "cornerRadius": "$radius-full",
                               "gap": "$space-2",
@@ -16571,6 +16775,9 @@
                                 },
                                 "blur": "$shadow-sm-blur"
                               },
+                              "stroke": "$color-border-strong",
+                              "strokeWidth": "$border-width-thin",
+                              "strokeAlignment": "inner",
                               "fill": "$color-bg-surface",
                               "cornerRadius": "$radius-full",
                               "gap": "$space-2",
@@ -16865,6 +17072,9 @@
                                 },
                                 "blur": "$shadow-sm-blur"
                               },
+                              "stroke": "$color-border-strong",
+                              "strokeWidth": "$border-width-thin",
+                              "strokeAlignment": "inner",
                               "fill": "$color-bg-surface",
                               "cornerRadius": "$radius-xl",
                               "gap": "$space-3",
@@ -17032,6 +17242,9 @@
                                 },
                                 "blur": "$shadow-sm-blur"
                               },
+                              "stroke": "$color-border-strong",
+                              "strokeWidth": "$border-width-thin",
+                              "strokeAlignment": "inner",
                               "fill": "$color-bg-surface",
                               "cornerRadius": "$radius-xl",
                               "gap": "$space-3",
@@ -17183,6 +17396,9 @@
                                 },
                                 "blur": "$shadow-sm-blur"
                               },
+                              "stroke": "$color-border-strong",
+                              "strokeWidth": "$border-width-thin",
+                              "strokeAlignment": "inner",
                               "fill": "$color-bg-surface",
                               "cornerRadius": "$radius-xl",
                               "gap": "$space-3",
@@ -17571,6 +17787,9 @@
                                     },
                                     "blur": "$shadow-sm-blur"
                                   },
+                                  "stroke": "$color-border-strong",
+                                  "strokeWidth": "$border-width-thin",
+                                  "strokeAlignment": "inner",
                                   "fill": "$color-bg-surface",
                                   "cornerRadius": "$radius-xl",
                                   "gap": "$space-2",
@@ -17593,6 +17812,9 @@
                                     },
                                     "blur": "$shadow-sm-blur"
                                   },
+                                  "stroke": "$color-border-strong",
+                                  "strokeWidth": "$border-width-thin",
+                                  "strokeAlignment": "inner",
                                   "fill": "$color-bg-surface",
                                   "cornerRadius": "$radius-xl",
                                   "gap": "$space-2",
@@ -17615,6 +17837,9 @@
                                     },
                                     "blur": "$shadow-sm-blur"
                                   },
+                                  "stroke": "$color-border-strong",
+                                  "strokeWidth": "$border-width-thin",
+                                  "strokeAlignment": "inner",
                                   "fill": "$color-bg-surface",
                                   "cornerRadius": "$radius-xl",
                                   "gap": "$space-2",
@@ -17637,6 +17862,9 @@
                                     },
                                     "blur": "$shadow-sm-blur"
                                   },
+                                  "stroke": "$color-border-strong",
+                                  "strokeWidth": "$border-width-thin",
+                                  "strokeAlignment": "inner",
                                   "fill": "$color-bg-surface",
                                   "cornerRadius": "$radius-xl",
                                   "gap": "$space-2",
@@ -17659,6 +17887,9 @@
                                     },
                                     "blur": "$shadow-sm-blur"
                                   },
+                                  "stroke": "$color-border-strong",
+                                  "strokeWidth": "$border-width-thin",
+                                  "strokeAlignment": "inner",
                                   "fill": "$color-bg-surface",
                                   "cornerRadius": "$radius-xl",
                                   "gap": "$space-2",
@@ -17681,6 +17912,9 @@
                                     },
                                     "blur": "$shadow-sm-blur"
                                   },
+                                  "stroke": "$color-border-strong",
+                                  "strokeWidth": "$border-width-thin",
+                                  "strokeAlignment": "inner",
                                   "fill": "$color-bg-surface",
                                   "cornerRadius": "$radius-xl",
                                   "gap": "$space-2",
@@ -17769,6 +18003,9 @@
                                     },
                                     "blur": "$shadow-sm-blur"
                                   },
+                                  "stroke": "$color-border-strong",
+                                  "strokeWidth": "$border-width-thin",
+                                  "strokeAlignment": "inner",
                                   "fill": "$color-bg-surface",
                                   "cornerRadius": "$radius-xl",
                                   "gap": "$space-2",
@@ -17804,6 +18041,9 @@
                                     },
                                     "blur": "$shadow-sm-blur"
                                   },
+                                  "stroke": "$color-border-strong",
+                                  "strokeWidth": "$border-width-thin",
+                                  "strokeAlignment": "inner",
                                   "fill": "$color-bg-surface",
                                   "cornerRadius": "$radius-xl",
                                   "gap": "$space-2",
@@ -17839,6 +18079,9 @@
                                     },
                                     "blur": "$shadow-sm-blur"
                                   },
+                                  "stroke": "$color-border-strong",
+                                  "strokeWidth": "$border-width-thin",
+                                  "strokeAlignment": "inner",
                                   "fill": "$color-bg-surface",
                                   "cornerRadius": "$radius-xl",
                                   "gap": "$space-2",
@@ -17909,6 +18152,9 @@
                                     },
                                     "blur": "$shadow-sm-blur"
                                   },
+                                  "stroke": "$color-border-strong",
+                                  "strokeWidth": "$border-width-thin",
+                                  "strokeAlignment": "inner",
                                   "fill": "$color-bg-surface",
                                   "cornerRadius": "$radius-xl",
                                   "gap": "$space-2",
@@ -17931,6 +18177,9 @@
                                     },
                                     "blur": "$shadow-sm-blur"
                                   },
+                                  "stroke": "$color-border-strong",
+                                  "strokeWidth": "$border-width-thin",
+                                  "strokeAlignment": "inner",
                                   "fill": "$color-bg-surface",
                                   "cornerRadius": "$radius-xl",
                                   "gap": "$space-2",
@@ -18019,6 +18268,9 @@
                                     },
                                     "blur": "$shadow-sm-blur"
                                   },
+                                  "stroke": "$color-border-strong",
+                                  "strokeWidth": "$border-width-thin",
+                                  "strokeAlignment": "inner",
                                   "fill": "$color-bg-surface",
                                   "cornerRadius": "$radius-xl",
                                   "gap": "$space-2",
@@ -18054,6 +18306,9 @@
                                     },
                                     "blur": "$shadow-sm-blur"
                                   },
+                                  "stroke": "$color-border-strong",
+                                  "strokeWidth": "$border-width-thin",
+                                  "strokeAlignment": "inner",
                                   "fill": "$color-bg-surface",
                                   "cornerRadius": "$radius-xl",
                                   "gap": "$space-2",
@@ -18089,6 +18344,9 @@
                                     },
                                     "blur": "$shadow-sm-blur"
                                   },
+                                  "stroke": "$color-border-strong",
+                                  "strokeWidth": "$border-width-thin",
+                                  "strokeAlignment": "inner",
                                   "fill": "$color-bg-surface",
                                   "cornerRadius": "$radius-xl",
                                   "gap": "$space-2",
@@ -18124,6 +18382,9 @@
                                     },
                                     "blur": "$shadow-sm-blur"
                                   },
+                                  "stroke": "$color-border-strong",
+                                  "strokeWidth": "$border-width-thin",
+                                  "strokeAlignment": "inner",
                                   "fill": "$color-bg-surface",
                                   "cornerRadius": "$radius-xl",
                                   "gap": "$space-2",
@@ -18159,6 +18420,9 @@
                                     },
                                     "blur": "$shadow-sm-blur"
                                   },
+                                  "stroke": "$color-border-strong",
+                                  "strokeWidth": "$border-width-thin",
+                                  "strokeAlignment": "inner",
                                   "fill": "$color-bg-surface",
                                   "cornerRadius": "$radius-xl",
                                   "gap": "$space-2",
@@ -18194,6 +18458,9 @@
                                     },
                                     "blur": "$shadow-sm-blur"
                                   },
+                                  "stroke": "$color-border-strong",
+                                  "strokeWidth": "$border-width-thin",
+                                  "strokeAlignment": "inner",
                                   "fill": "$color-bg-surface",
                                   "cornerRadius": "$radius-xl",
                                   "gap": "$space-2",
@@ -23832,6 +24099,9 @@
                                 },
                                 "blur": "$shadow-sm-blur"
                               },
+                              "stroke": "$color-border-strong",
+                              "strokeWidth": "$border-width-thin",
+                              "strokeAlignment": "inner",
                               "fill": "$color-bg-surface",
                               "cornerRadius": "$radius-xl",
                               "gap": "$space-3",
@@ -24154,6 +24424,9 @@
                                 },
                                 "blur": "$shadow-sm-blur"
                               },
+                              "stroke": "$color-border-strong",
+                              "strokeWidth": "$border-width-thin",
+                              "strokeAlignment": "inner",
                               "fill": "$color-bg-surface",
                               "cornerRadius": "$radius-xl",
                               "gap": "$space-3",
@@ -69545,6 +69818,9 @@
                                     },
                                     "blur": "$shadow-sm-blur"
                                   },
+                                  "stroke": "$color-border-strong",
+                                  "strokeWidth": "$border-width-thin",
+                                  "strokeAlignment": "inner",
                                   "fill": "$color-bg-raised",
                                   "cornerRadius": "$radius-3xl",
                                   "gap": "$space-1",
