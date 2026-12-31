@@ -19,7 +19,7 @@ import { cancelLeaving, gone, startLeaving, waitTurn } from "@/components/ui/par
 /** 外面那层浮层：外层关了，里面的跟着关；里面的撤完了，外层才能撤 */
 const Outer = createContext<{
   open: boolean;
-  /** 外面有没有浮层。最外层的要一个一个来，写在浮层里面的不用等外层 */
+  /** 外面有没有浮层。iOS 上最外层的要一个一个来，写在浮层里面的不用等外层 */
   nested: boolean;
   /** 里面还有几个没撤完的 */
   setInner: (update: (count: number) => number) => void;
@@ -51,7 +51,7 @@ function WindowEnd({ onEnd }: { onEnd: () => void }) {
   return null;
 }
 
-/** 前面那个还开着，这一个要等它收完：多半是写错了地方，开发版里提醒 */
+/** 前面那个还开着，这一个要等它收完，只在 iOS 上会这样：多半是写错了地方，开发版里提醒 */
 function warnBlocked() {
   if (!__DEV__) return;
   console.warn(
@@ -61,7 +61,8 @@ function warnBlocked() {
 
 /**
  * 浮层：盖住整个屏幕的一层，默认带遮罩。弹层、对话框、抽屉、菜单都放在它里面，出现和离开的动画由它计时。
- * 不嵌套的同一时间只有一个，后打开的等前一个撤完再出现。要叠在一个开着的浮层上面，就写在那个浮层里面
+ * 要叠在一个开着的浮层上面，就写在那个浮层里面；要换成另一个，先关掉前一个，后一个会等它撤完再出现。
+ * 写在外面又不关前一个的，两个系统不一样：iOS 上要等前一个撤完才出现，Android 上直接叠上去
  */
 export function Overlay({
   visible,
@@ -151,7 +152,12 @@ export function Overlay({
   }, [key]);
   useEffect(() => {
     if (!wanted) return;
-    return waitTurn(key, { nested, onTurn: () => setTurn(true), onBlocked: warnBlocked });
+    return waitTurn(key, {
+      nested,
+      stacks: Platform.OS === "android",
+      onTurn: () => setTurn(true),
+      onBlocked: warnBlocked,
+    });
   }, [wanted, nested, key]);
 
   // 离开的动画里沿用最后一次打开时的内容：使用方关闭时常会同时清掉数据
