@@ -92,7 +92,7 @@
 
 组件在 `packages/mobile-soft/src/`，引用时用包名加文件名，不带分类，例如 `@ui/mobile-soft/button`。表里没有的文件在 `common/` 和 `parts/`：`common/` 里的同样能按包名引用，例如页面外壳 `page`、整页状态的位置 `state-area`、`use-leave-guard` 和 `status-bar`，见[装进项目](install.md#页面外壳)；`parts/` 只给组件内部用。
 
-已在 iOS 和 Android 模拟器上检查过。真机（iPhone 12 Pro Max、Galaxy S24）只检查过改成包以前的版本，拆出基础库以后还没有在真机上看过。宽屏和窄屏只在模拟器上检查过：iPhone Duo 的外屏和内屏，Android 的 320、700 和 950 宽。
+已在 iOS 和 Android 模拟器上检查过。拆出基础库以后，用正式版在 iPhone 12 Pro Max 上看过；Android 真机（Galaxy S24）只检查过改成包以前的版本。宽屏和窄屏只在模拟器上检查过：iPhone Duo 的外屏和内屏，Android 的 320、700 和 950 宽。
 
 选图、选文件、裁图、相机和扫码识别、地图、定位、系统权限都由项目负责，组件只管界面，不带这些原生依赖。
 
