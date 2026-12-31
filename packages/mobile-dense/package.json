@@ -10,6 +10,7 @@
     "dist"
   ],
   "exports": {
+    "./action-sheet": "./src/feedback/action-sheet.tsx",
     "./bottom-sheet": "./src/feedback/bottom-sheet.tsx",
     "./button": "./src/basic/button.tsx",
     "./dialog": "./src/feedback/dialog.tsx",
@@ -32,6 +33,10 @@
   },
   "publishConfig": {
     "exports": {
+      "./action-sheet": {
+        "types": "./dist/feedback/action-sheet.d.ts",
+        "default": "./dist/feedback/action-sheet.js"
+      },
       "./bottom-sheet": {
         "types": "./dist/feedback/bottom-sheet.d.ts",
         "default": "./dist/feedback/bottom-sheet.js"

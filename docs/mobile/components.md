@@ -111,6 +111,7 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 | 列表 | 列表行 ListRow、列表项 ListItem、列表分组 ListGroup | `list.tsx`         |
 | 反馈 | 对话框 Dialog                                       | `dialog.tsx`       |
 | 反馈 | 底部弹层 BottomSheet                                | `bottom-sheet.tsx` |
+| 反馈 | 操作菜单 ActionSheet                                | `action-sheet.tsx` |
 | 反馈 | 加载图标 Spinner                                    | `spinner.tsx`      |
 
 引用时用 `@ui/mobile-dense/button` 这样的名字。参数名和第一套相同，设计不一样的地方才不同：
@@ -119,6 +120,7 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 - `TextField` 没有 `sunken`、`hideLabel`，标签一直显示。
 - `ListGroup` 左右铺满，分割线不缩进，所以没有 `divider`、`sunken`；`plain` 用在弹层里，去掉底色和上下两条线。
 - `Dialog` 的两个按钮按文字定宽、靠右排，一行放不下时自己改成上下排，`stacked` 只在想直接上下排时传。
+- `ActionSheet` 和第一套一样只放操作，没有选中；要从几项里选一个时，用 `BottomSheet` 放 `ListItem`。
 - `Spinner` 只有 16 和 20，没有轨道，所以没有 `onSolid`；`Divider` 没有参数。
 
 `className` 只管最外层的排布，局部的样子用 `classNames` 按部位改，例如 `classNames={{ shape: "rounded-full" }}`，写在后面的类名会盖掉组件自己的。对话框和弹层没有 `className`。图标不跟着 `label`、`title` 的颜色变；写了 `background` 的颜色，禁用、按下和出错时也是它。

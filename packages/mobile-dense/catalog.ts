@@ -1,6 +1,6 @@
 import type { Catalog } from "@ui/registry-builder/config";
 
-/** 对外的组件，写法同 mobile-soft 的 catalog.ts。这一套是试点，只有 5 个组件和它们要用的分割线、加载图标 */
+/** 对外的组件，写法同 mobile-soft 的 catalog.ts。这一套是试点，只有几个组件和它们要用的分割线、加载图标 */
 export default {
   groups: {
     basic: {
@@ -27,6 +27,7 @@ export default {
       components: {
         dialog: { title: "对话框 Dialog" },
         "bottom-sheet": { title: "底部弹层 BottomSheet" },
+        "action-sheet": { title: "操作菜单 ActionSheet" },
         spinner: { title: "加载图标 Spinner" },
       },
     },
