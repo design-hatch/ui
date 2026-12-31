@@ -9,6 +9,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import type { Motion } from "./motion";
+import { Outer, useOverlayScope } from "./overlay-scope";
 import { presenceTiming } from "./presence-timing";
 import { sceneDirection } from "./scene-direction";
 
@@ -26,7 +27,7 @@ export type TabScenesProps<Value extends string> = {
 };
 
 /**
- * 几页之间怎么换。打开过的页面一直留着，只是不画。几页都铺满父级，父级由组件库写。
+ * 几页之间怎么换。打开过的页面一直留着，只是不画，里面开着的浮层先收起来。几页都铺满父级，父级由组件库写。
  * 规格见 docs/mobile/behavior.md
  */
 export function TabScenes<Value extends string>({
@@ -84,6 +85,7 @@ function Scene({
   // 淡出放完才收起来；收起来的页面还留着，只是不画
   const [hidden, setHidden] = useState(!active);
   if (active && hidden) setHidden(false);
+  const { scope, busy } = useOverlayScope(active);
 
   useEffect(() => {
     if (!animated) return;
@@ -112,9 +114,9 @@ function Scene({
     <Animated.View
       pointerEvents={active ? "auto" : "none"}
       // 不写 zIndex：外层的 View 会被原生合并掉，页面会跑到标签栏上面
-      style={[StyleSheet.absoluteFill, { display: hidden ? "none" : "flex" }, style]}
+      style={[StyleSheet.absoluteFill, { display: hidden && !busy ? "none" : "flex" }, style]}
     >
-      {children}
+      <Outer value={scope}>{children}</Outer>
     </Animated.View>
   );
 }

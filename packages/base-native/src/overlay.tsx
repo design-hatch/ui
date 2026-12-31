@@ -1,5 +1,4 @@
 import {
-  createContext,
   type ReactNode,
   useContext,
   useEffect,
@@ -16,6 +15,7 @@ import { KeyboardReady } from "./keyboard-ready";
 import type { Motion, PresenceSpeed } from "./motion";
 import { OverlayOpen } from "./overlay-open";
 import { cancelLeaving, gone, startLeaving, waitTurn } from "./overlay-queue";
+import { Outer } from "./overlay-scope";
 
 export type OverlayProps = {
   visible: boolean;
@@ -49,15 +49,6 @@ export type OverlayProps = {
    */
   children: (progress: SharedValue<number>) => ReactNode;
 };
-
-/** 外面那层浮层：外层关了，里面的跟着关；里面的撤完了，外层才能撤 */
-const Outer = createContext<{
-  open: boolean;
-  /** 外面有没有浮层。iOS 上最外层的要一个一个来，写在浮层里面的不用等外层 */
-  nested: boolean;
-  /** 里面还有几个没撤完的 */
-  setInner: (update: (count: number) => number) => void;
-}>({ open: true, nested: false, setInner: () => {} });
 
 /** 等系统撤完窗口：先等 React 把改动交出去，再等界面线程画完两帧。返回的函数用来取消 */
 function afterWindowGone(run: () => void): () => void {
