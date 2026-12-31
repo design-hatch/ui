@@ -1,9 +1,9 @@
 import { View } from "react-native";
-import { BrandLogo } from "@ui/mobile-soft/brand-logo";
 import { FileTextIcon, RefreshIcon } from "@ui/mobile-soft/icons";
 import { ListGroup, ListItem } from "@ui/mobile-soft/list";
 import { Text } from "@ui/mobile-soft/text";
 import { FileLockIcon, MailIcon } from "../sample-icons";
+import { BrandLogo } from "./brand-logo";
 import type { Agreement } from "./onboarding";
 import { SettingsFrame } from "./settings-frame";
 

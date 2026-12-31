@@ -52,7 +52,7 @@
    setTextComponents({ Text: AppText, TextInput: AppTextInput });
    ```
 
-   震动封装目前接不进组件；品牌标志在应用里写自己的组件，不用包里的 `brand-logo`。
+   震动封装目前接不进组件；包里没有品牌标志，在应用里写自己的组件。
 
 7. 用左滑操作 `SwipeAction` 的话，在 `GestureHandlerRootView` 里的最前面放一个 `<PressCanceller />`。没有它，iOS 上刚打开应用时左滑一行，松手会同时打开这一行：
 

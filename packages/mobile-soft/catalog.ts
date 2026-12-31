@@ -13,7 +13,6 @@ export default {
         "social-login-button": { title: "第三方登录按钮 SocialLoginButton" },
         "social-logo": { title: "第三方标志 SocialLogo", officialColors: true },
         "payment-logo": { title: "支付方式标志 PaymentLogo", officialColors: true },
-        "brand-logo": { title: "品牌标志 BrandLogo" },
         link: { title: "链接 Link" },
         divider: { title: "分割线 Divider" },
       },

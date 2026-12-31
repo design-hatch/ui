@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { type ImageSourcePropType, Pressable, StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { usePressable } from "@ui/base-native/pressable";
 import { FieldNote } from "../parts/field";
 import { CloseIcon, EllipsisIcon, PlusIcon, RotateCwIcon } from "../common/icons";
 import { ImageFill } from "../common/image-fill";
@@ -62,7 +63,7 @@ export function ImageUpload({
     <View testID={testID} className={cx("gap-2", className)}>
       <Text
         className={cx(
-          "text-soft-md font-medium",
+          "text-soft-md font-soft-medium",
           disabled ? "text-soft-text-disabled" : "text-soft-text-primary",
         )}
       >
@@ -109,13 +110,9 @@ export function ImageUpload({
 
 function AddImage({ disabled, onPress }: { disabled: boolean; onPress: () => void }) {
   const color = useColor(disabled ? "text-disabled" : "brand-text");
+  const { props } = usePressable({ onPress, disabled });
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-    >
+    <Pressable {...props}>
       {({ pressed }) => (
         <View
           className={cx(
@@ -157,8 +154,6 @@ export function UploadImageItem({
   onRemove,
 }: UploadImageItemProps) {
   const done = state === "done";
-  const errorColor = useColor("error-text");
-  const removeColor = useColor("text-primary");
 
   // 没传完的图片变淡，上面的文字才看得清
   const shown = useSharedValue(done ? 1 : 0.3);
@@ -204,40 +199,42 @@ export function UploadImageItem({
           )}
         </View>
       )}
-      {state === "error" && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${name}，上传失败`}
-          accessibilityHint="点按重试"
-          onPress={onRetry}
-          className="flex-1"
-        >
-          {({ pressed }) => (
-            <View className="flex-1 items-center justify-center gap-1 rounded-soft-xl border-[1.5px] border-soft-error-text">
-              <PressLayer pressed={pressed} className="rounded-[14.5px]" />
-              <RotateCwIcon size={20} color={errorColor} />
-              <Text className="text-soft-xs text-soft-error-text">点按重试</Text>
-            </View>
-          )}
-        </Pressable>
-      )}
-      {onRemove && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`删除${name}`}
-          // 按钮是 24，点按区域扩大到 48
-          hitSlop={12}
-          onPress={onRemove}
-          className="absolute right-1.5 top-1.5"
-        >
-          {({ pressed }) => (
-            <View className="h-6 w-6 items-center justify-center rounded-soft-full bg-soft-bg-raised shadow-soft-sm">
-              <PressLayer pressed={pressed} className="rounded-soft-full" />
-              <CloseIcon size={14} color={removeColor} />
-            </View>
-          )}
-        </Pressable>
-      )}
+      {state === "error" && <Retry name={name} onPress={onRetry} />}
+      {onRemove && <Remove name={name} onPress={onRemove} />}
     </View>
+  );
+}
+
+/** 传失败时盖满整格，点一下重试 */
+function Retry({ name, onPress }: { name: string; onPress: () => void }) {
+  const color = useColor("error-text");
+  const { props } = usePressable({ onPress, label: `${name}，上传失败` });
+  return (
+    <Pressable {...props} accessibilityHint="点按重试" className="flex-1">
+      {({ pressed }) => (
+        <View className="flex-1 items-center justify-center gap-1 rounded-soft-xl border-[1.5px] border-soft-error-text">
+          <PressLayer pressed={pressed} className="rounded-[14.5px]" />
+          <RotateCwIcon size={20} color={color} />
+          <Text className="text-soft-xs text-soft-error-text">点按重试</Text>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+/** 右上角的删除按钮 */
+function Remove({ name, onPress }: { name: string; onPress: () => void }) {
+  const color = useColor("text-primary");
+  // 按钮是 24，点按区域按量到的高度补到 48
+  const { props } = usePressable({ onPress, label: `删除${name}` });
+  return (
+    <Pressable {...props} className="absolute right-1.5 top-1.5">
+      {({ pressed }) => (
+        <View className="h-6 w-6 items-center justify-center rounded-soft-full bg-soft-bg-raised shadow-soft-sm">
+          <PressLayer pressed={pressed} className="rounded-soft-full" />
+          <CloseIcon size={14} color={color} />
+        </View>
+      )}
+    </Pressable>
   );
 }

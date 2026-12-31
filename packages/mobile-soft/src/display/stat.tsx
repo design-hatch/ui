@@ -48,7 +48,7 @@ export function Stat({ label, value, unit, trend = "none", change, tone, classNa
       className={cx("items-center", className)}
     >
       <View className="flex-row items-end gap-1">
-        <Text className="shrink text-center text-soft-2xl font-bold leading-6 text-soft-text-primary">
+        <Text className="shrink text-center text-soft-2xl font-soft-bold leading-6 text-soft-text-primary">
           {value}
         </Text>
         {unit && <Text className="text-soft-sm text-soft-text-secondary">{unit}</Text>}

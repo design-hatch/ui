@@ -1,6 +1,6 @@
 import { Pressable, View } from "react-native";
 import { CheckIcon, CloseIcon, CollapseIcon, ExpandIcon } from "../common/icons";
-import { spokenState } from "@ui/base-native/spoken";
+import { usePressable } from "@ui/base-native/pressable";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
 import { Text } from "../common/text";
@@ -43,18 +43,21 @@ export function Chip({
   const LeadingIcon = icon ?? (selected && !expanded ? CheckIcon : undefined);
   const TrailingIcon =
     expanded !== undefined ? (expanded ? CollapseIcon : ExpandIcon) : removable && CloseIcon;
+  const { props } = usePressable({
+    onPress,
+    disabled,
+    selected,
+    expanded,
+    label: removable ? `移除${label}` : undefined,
+  });
 
   return (
     // 外面套一层：容器把这一层拉宽、拉高时，里面的标签还是自己的大小；放不下时文字末尾变省略号
     <View className={cx("flex-row items-start", className)}>
       <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={removable ? `移除${label}` : undefined}
-        {...spokenState({ disabled, selected, expanded })}
-        disabled={disabled}
-        // 高 36，点按区域扩大到 48
+        {...props}
+        // 高 36，只往上下扩大到 48：左右也扩大的话，并排的两个会重叠
         hitSlop={{ top: 6, bottom: 6 }}
-        onPress={onPress}
         testID={testID}
         className="shrink"
       >
@@ -78,7 +81,7 @@ export function Chip({
               numberOfLines={1}
               className={cx(
                 "shrink text-soft-md",
-                highlighted && "font-medium",
+                highlighted && "font-soft-medium",
                 disabled
                   ? "text-soft-text-disabled"
                   : highlighted

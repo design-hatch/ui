@@ -18,7 +18,6 @@
     "./banner": "./src/feedback/banner.tsx",
     "./bottom-bar": "./src/navigation/bottom-bar.tsx",
     "./bottom-sheet": "./src/feedback/bottom-sheet.tsx",
-    "./brand-logo": "./src/basic/brand-logo.tsx",
     "./button": "./src/basic/button.tsx",
     "./calendar": "./src/form/calendar.tsx",
     "./card": "./src/display/card.tsx",
@@ -148,10 +147,6 @@
       "./bottom-sheet": {
         "types": "./dist/feedback/bottom-sheet.d.ts",
         "default": "./dist/feedback/bottom-sheet.js"
-      },
-      "./brand-logo": {
-        "types": "./dist/basic/brand-logo.d.ts",
-        "default": "./dist/basic/brand-logo.js"
       },
       "./button": {
         "types": "./dist/basic/button.d.ts",

@@ -63,7 +63,7 @@ export function TimelineItem({ title, description, time, state = "past" }: Timel
         <Text
           className={cx(
             "text-soft-lg",
-            state === "current" && "font-semibold",
+            state === "current" && "font-soft-semibold",
             state === "error" ? "text-soft-error-text" : "text-soft-text-primary",
           )}
         >

@@ -1,5 +1,6 @@
 import { type ComponentRef, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
+import { usePressable } from "@ui/base-native/pressable";
 import { ChevronRightIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { Text } from "../common/text";
@@ -74,13 +75,16 @@ export function DescriptionItem({
     });
   }, [inline, label, value]);
   const Icon = action && (action.icon ?? ChevronRightIcon);
+  const spoken = `${label}，${value}`;
+  // 一行高 40，点按区域按量到的高度补到 48
+  const { props } = usePressable({ onPress: action?.onPress, label: spoken });
 
   const row = (pressed: boolean) => (
     <View className={cx("py-2", inline ? "flex-row gap-4" : "gap-1", total && "items-center")}>
       <Text
         className={cx(
           "text-soft-lg",
-          total ? "font-semibold text-soft-text-primary" : "text-soft-text-secondary",
+          total ? "font-soft-semibold text-soft-text-primary" : "text-soft-text-secondary",
           inline && "max-w-[50%]",
         )}
       >
@@ -97,7 +101,7 @@ export function DescriptionItem({
           ref={content}
           className={cx(
             "flex-1",
-            total ? "text-soft-xl font-bold" : "text-soft-lg",
+            total ? "text-soft-xl font-soft-bold" : "text-soft-lg",
             tone === "warning" ? "text-soft-warning-text" : "text-soft-text-primary",
             inline && "text-right",
           )}
@@ -108,7 +112,6 @@ export function DescriptionItem({
       </View>
     </View>
   );
-  const spoken = `${label}，${value}`;
 
   if (!action) {
     return (
@@ -118,15 +121,7 @@ export function DescriptionItem({
     );
   }
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={spoken}
-      accessibilityHint={action.label}
-      // 一行高 40，点按区域扩大到 48
-      hitSlop={{ top: 4, bottom: 4 }}
-      onPress={action.onPress}
-      testID={testID}
-    >
+    <Pressable {...props} accessibilityHint={action.label} testID={testID}>
       {({ pressed }) => row(pressed)}
     </Pressable>
   );

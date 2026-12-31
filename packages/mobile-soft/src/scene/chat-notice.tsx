@@ -1,3 +1,4 @@
+import { usePressable } from "@ui/base-native/pressable";
 import { Pressable, View } from "react-native";
 import { cx } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
@@ -26,24 +27,19 @@ export type ChatNoticeProps = {
 /** 会话提示 ChatNotice：居中显示时间和系统消息，不算任何一方发的 */
 export function ChatNotice(props: ChatNoticeProps) {
   const { text, className, testID } = props;
+  const action = usePressable(
+    props.type === "action" ? { onPress: props.onPress, label: `${text}，${props.action}` } : {},
+  );
 
   if (props.type === "action") {
     return (
       <View className={cx("flex-row justify-center", className)}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${text}，${props.action}`}
-          // 高 28，点按区域扩大到 48
-          hitSlop={10}
-          onPress={props.onPress}
-          testID={testID}
-          className="shrink"
-        >
+        <Pressable {...action.props} testID={testID} className="shrink">
           {({ pressed }) => (
             <View className="flex-row items-center gap-2 rounded-soft-full bg-soft-bg-raised px-3 py-1 shadow-soft-sm">
               <PressLayer pressed={pressed} className="rounded-soft-full" />
               <Text className="shrink text-soft-sm text-soft-text-secondary">{text}</Text>
-              <Text className="text-soft-sm font-semibold text-soft-brand-text">
+              <Text className="text-soft-sm font-soft-semibold text-soft-brand-text">
                 {props.action}
               </Text>
             </View>

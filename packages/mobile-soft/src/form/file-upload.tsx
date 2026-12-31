@@ -74,7 +74,7 @@ export function FileUpload({
 
   return (
     <View className={className} testID={testID}>
-      <Text className="mb-2 text-soft-md font-medium text-soft-text-primary">{label}</Text>
+      <Text className="mb-2 text-soft-md font-soft-medium text-soft-text-primary">{label}</Text>
       <View className={cx(files.length > 0 && "pb-1")}>
         {rows.map((file) => (
           <Row

@@ -1,3 +1,4 @@
+import { usePressable } from "@ui/base-native/pressable";
 import { Pressable, View } from "react-native";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { Text } from "../common/text";
@@ -17,25 +18,22 @@ export type FabProps = {
 /** 悬浮按钮 Fab：页面里最重要的新建类操作，一页最多一个 */
 export function Fab({ icon: Icon, label, extended = false, onPress, className, testID }: FabProps) {
   const color = useColor("brand-on-solid");
+  const { props } = usePressable({ onPress, label });
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      testID={testID}
-      className={className}
-    >
+    <Pressable {...props} testID={testID} className={className}>
       {({ pressed }) => (
         <View
           className={cx(
-            "min-h-14 flex-row items-center justify-center gap-2 rounded-soft-full shadow-soft-md transition-colors duration-100",
-            extended ? "px-5" : "w-14",
+            "flex-row items-center justify-center gap-2 rounded-soft-full shadow-soft-md transition-colors duration-100",
+            extended ? "min-h-soft-control-xl px-5" : "min-h-14 w-14",
             pressed ? "bg-soft-brand-solid-pressed" : "bg-soft-brand-solid",
           )}
         >
           <Icon size={24} color={color} />
           {extended && (
-            <Text className="text-soft-lg font-semibold text-soft-brand-on-solid">{label}</Text>
+            <Text className="text-soft-lg font-soft-semibold text-soft-brand-on-solid">
+              {label}
+            </Text>
           )}
         </View>
       )}

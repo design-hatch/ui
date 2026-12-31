@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { Pressable, View } from "react-native";
-import { spokenState } from "@ui/base-native/spoken";
+import { usePressable } from "@ui/base-native/pressable";
 import { cx, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
 import { Spinner } from "../feedback/spinner";
@@ -41,22 +41,15 @@ export function SocialLoginButton({
 }: SocialLoginButtonProps) {
   const spinnerColor = useColor("text-secondary");
   const iconOnly = type === "icon";
+  const { props } = usePressable({ onPress, label, status: loading ? "loading" : "idle" });
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      {...spokenState({ disabled: loading, busy: loading })}
-      disabled={loading}
-      onPress={onPress}
-      testID={testID}
-      className={cx(iconOnly && "h-12 w-12", className)}
-    >
+    <Pressable {...props} testID={testID} className={cx(iconOnly && "h-12 w-12", className)}>
       {({ pressed }) => (
         <View
           className={cx(
             "flex-row items-center justify-center gap-3 rounded-soft-full bg-soft-bg-raised shadow-soft-sm",
-            iconOnly ? "flex-1" : "min-h-14 px-6",
+            iconOnly ? "flex-1" : "min-h-soft-control-xl px-6",
           )}
         >
           <PressLayer pressed={pressed} className="rounded-soft-full" />
@@ -69,7 +62,7 @@ export function SocialLoginButton({
             )}
           </View>
           {!iconOnly && (
-            <Text className="shrink py-1 text-center text-soft-lg font-semibold text-soft-text-primary">
+            <Text className="shrink py-1 text-center text-soft-lg font-soft-semibold text-soft-text-primary">
               {label}
             </Text>
           )}

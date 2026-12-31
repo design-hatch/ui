@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BrandLogo } from "@ui/mobile-soft/brand-logo";
 import { Button } from "@ui/mobile-soft/button";
 import { CloseIcon } from "@ui/mobile-soft/icons";
 import { SocialLoginButton } from "@ui/mobile-soft/social-login-button";
@@ -10,6 +9,7 @@ import { Text } from "@ui/mobile-soft/text";
 import { TopBar } from "@ui/mobile-soft/top-bar";
 import { useSides } from "@ui/mobile-soft/use-sides";
 import { AgreementRow, FailureBanner } from "./account-frame";
+import { BrandLogo } from "./brand-logo";
 import type { Agreement } from "./onboarding";
 import { attempt, type Outcome } from "./attempt";
 
