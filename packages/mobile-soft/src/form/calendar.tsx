@@ -39,6 +39,13 @@ export type CalendarProps = {
     }
 );
 
+/**
+ * 翻月的两个按钮宽 32、隔 12，点按区域在正中间分开：相邻的一侧补 6，外侧补 10，仍然是 48 宽。
+ * 改了按钮之间的 gap-3，这里要跟着改
+ */
+const PREVIOUS_SLOP = { top: 8, bottom: 8, left: 10, right: 6 };
+const NEXT_SLOP = { top: 8, bottom: 8, left: 6, right: 10 };
+
 /** 日历 Calendar：看着日期选一天或一段。value 从外面换到别的月份时会翻过去，例如点了快选日期 */
 export function Calendar(props: CalendarProps) {
   const { className, testID } = props;
@@ -65,6 +72,7 @@ export function Calendar(props: CalendarProps) {
             icon={ChevronLeftIcon}
             label="上个月"
             size="sm"
+            hitSlop={PREVIOUS_SLOP}
             disabled={!calendar.canPrevious}
             onPress={() => calendar.turn(-1)}
           />
@@ -72,6 +80,7 @@ export function Calendar(props: CalendarProps) {
             icon={ChevronRightIcon}
             label="下个月"
             size="sm"
+            hitSlop={NEXT_SLOP}
             disabled={!calendar.canNext}
             onPress={() => calendar.turn(1)}
           />

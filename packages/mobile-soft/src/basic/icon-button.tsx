@@ -1,4 +1,4 @@
-import { Pressable, View } from "react-native";
+import { Pressable, type PressableProps, View } from "react-native";
 import { cx, type IconComponent, useColor } from "../common/lib";
 
 export type IconButtonVariant = "ghost" | "subtle" | "elevated" | "primary" | "media";
@@ -32,6 +32,11 @@ export type IconButtonProps = {
   label: string;
   onPress?: () => void;
   disabled?: boolean;
+  /**
+   * 点按区域往外补多少，默认补到 48：sm 四边各 8。两个 sm 之间不到 16 时要写，
+   * 相邻的一侧各补间隔的一半，少补的加到外侧，不然两个的点按区域会重叠
+   */
+  hitSlop?: PressableProps["hitSlop"];
   /** 只用来排布，例如 self-end */
   className?: string;
   testID?: string;
@@ -54,6 +59,7 @@ export function IconButton({
   size = "lg",
   disabled = false,
   dot = false,
+  hitSlop = size === "sm" ? 8 : undefined,
   className,
   testID,
 }: IconButtonProps) {
@@ -69,8 +75,7 @@ export function IconButton({
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      // 32 的按钮，点按区域扩大到 48
-      hitSlop={size === "sm" ? 8 : undefined}
+      hitSlop={hitSlop}
       onPress={onPress}
       testID={testID}
       className={cx(size === "lg" ? "h-12 w-12" : "h-8 w-8", className)}
