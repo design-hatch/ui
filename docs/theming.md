@@ -2,7 +2,7 @@
 
 各端的做法相同：在项目里另建一个 CSS，覆盖 `--ui-palette-brand-50` 到 `--ui-palette-brand-950`，写在主题之后。
 
-这一篇的名字按管理后台、网站、桌面端写。移动端把其中的 `ui` 换成组件库的风格名，例如第一套是 `--soft-palette-brand-50`、`--color-soft-brand-solid`。
+这一篇的名字按管理后台、网站、桌面端写。移动端把其中的 `ui` 换成组件库的风格名，例如第一套是 `--soft-palette-brand-50`、`--color-soft-brand-solid`：写成 `ui` 的不起作用，也不报错。
 
 黄、橙、浅绿这类亮的品牌色，按钮上的白字会看不清，还要再改四个：
 

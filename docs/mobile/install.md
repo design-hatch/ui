@@ -17,7 +17,7 @@ npx create-expo-app@latest my-app --template blank-typescript@sdk-58
 进到项目里，装运行时的依赖，再装生成样式用的：
 
 ```bash
-npx expo install expo-router expo-constants expo-linking expo-haptics react-native-gesture-handler react-native-reanimated react-native-worklets react-native-safe-area-context react-native-screens react-native-svg
+npx expo install react-dom expo-router expo-constants expo-linking expo-haptics react-native-gesture-handler react-native-reanimated react-native-worklets react-native-safe-area-context react-native-screens react-native-svg
 ```
 
 ```bash
@@ -27,6 +27,8 @@ npm install --save-exact nativewind@5.0.0-rc.1 react-native-css@3.1.0-rc.1
 ```bash
 npm install --save-exact --save-dev tailwindcss@4.1.12 @tailwindcss/postcss@4.1.12 lightningcss@1.30.1 postcss @types/node
 ```
+
+`react-dom` 在手机上用不到，只是为了让 npm 装和 `react` 同一版：不写的话，`expo-router` 会带来更新的一版，后面两条以 `ERESOLVE` 失败。
 
 NativeWind 5 还是预览版，上面几个写死的版本是一起测过的，不要单独升。
 
@@ -44,11 +46,11 @@ NativeWind 5 还是预览版，上面几个写死的版本是一起测过的，�
 import { getDefaultConfig } from "expo/metro-config";
 import { withNativewind } from "nativewind/metro";
 
-// @ts-expect-error Expo 和 react-native 带的 Metro 类型版本不同，运行时是同一个对象
+// @ts-ignore 有的装法里 Expo 和 react-native 带的 Metro 类型版本不同，运行时是同一个对象
 export default withNativewind(getDefaultConfig(__dirname));
 ```
 
-`nativewind-env.d.ts`，并把它写进 `tsconfig.json` 的 `include`。没有它，类型检查不认 `className`：
+`nativewind-env.d.ts`，没有它，类型检查不认 `className`。模板的 `tsconfig.json` 没有 `include`，不用改；已经有 `include` 的，把它追加进去，不要只写它一个，不然别的文件都不检查了：
 
 ```ts
 /// <reference types="expo/types" />
@@ -82,7 +84,7 @@ pnpm --silent pack:local base-native mobile-soft
 
 基础库由应用安装，整个应用只能有一份，弹层才排同一个队；以后再装别的组件库，用的也是这一份。
 
-用 pnpm 12 的话，安装可能以 `ERR_PNPM_IGNORED_BUILDS: @tailwindcss/oxide` 结尾。包已经装好了，它的安装脚本只在缺少现成的二进制文件时才有用。在 `pnpm-workspace.yaml` 里写明不运行，就不再报错：
+npm 会提示 `@tailwindcss/oxide` 的安装脚本没有批准，不用管。用 pnpm 12 的话，安装可能以 `ERR_PNPM_IGNORED_BUILDS: @tailwindcss/oxide` 结尾。包已经装好了，它的安装脚本只在缺少现成的二进制文件时才有用。在 `pnpm-workspace.yaml` 里写明不运行，就不再报错：
 
 ```yaml
 allowBuilds:
@@ -105,7 +107,11 @@ allowBuilds:
 }
 ```
 
-换成自己的品牌色，见[换肤](../theming.md)。
+换成自己的品牌色时，另建 `src/brand.css`，在 `theme.css` 的下一行引入。能改哪些、亮的品牌色要多改什么，见[换肤](../theming.md)：
+
+```css
+@import "./brand.css";
+```
 
 ### 5. 最外层
 
@@ -155,6 +161,8 @@ npx expo run:ios
 npx expo run:android
 ```
 
+每个组件有哪些参数，看编辑器里的提示：类型和中文说明都在包的 `.d.ts` 里，例如 `node_modules/@ui/mobile-soft/dist/list/swipe-action.d.ts`。用法的例子在本仓库的 `apps/showcase-mobile/src/demos/soft/`，一个组件一个文件。
+
 ## 按需要接上的
 
 ### 左滑操作
@@ -178,7 +186,7 @@ function PressCanceller() {
 
 ### 自己的文字组件和震动
 
-项目有自己的 `Text`、`TextInput` 或震动封装时，在应用入口登记一次，几套组件库都交给它们。`TextInput` 的 `ref` 要传到里面的系统组件上：
+项目有自己的 `Text`、`TextInput` 或震动封装时，在应用入口登记一次，几套组件库都交给它们。`TextInput` 要把 `ref` 传到里面的系统组件上，参数的类型用 `ComponentPropsWithRef<typeof TextInput>`，自己写 `Ref<TextInput>` 对不上：
 
 ```tsx
 import { setHaptics } from "@ui/base-native/haptics";
@@ -192,14 +200,14 @@ setHaptics((moment) => vibrate(moment));
 
 ### 读取本地文件的库
 
-NativeWind 会把 `react-native` 换成自己包的一层，5.0.0-rc.1 的那一层少了 `AssetRegistry`，`expo-asset` 一用就报错，`expo-audio` 这类要读本地文件的库也跟着报错。用到它们时，在 `metro.config.ts` 里让 `expo-asset` 直接用原来的 `react-native`：
+NativeWind 会把 `react-native` 换成自己包的一层，5.0.0-rc.1 的那一层少了 `AssetRegistry`，`expo-asset` 一用就报 `Cannot read property 'getAssetByID' of undefined`，`expo-audio` 这类要读本地文件的库也跟着报错。用到它们时，在 `metro.config.ts` 里让 `expo-asset` 直接用原来的 `react-native`：
 
 ```ts
 import { sep } from "node:path";
 import { getDefaultConfig } from "expo/metro-config";
 import { withNativewind } from "nativewind/metro";
 
-// @ts-expect-error Expo 和 react-native 带的 Metro 类型版本不同，运行时是同一个对象
+// @ts-ignore 有的装法里 Expo 和 react-native 带的 Metro 类型版本不同，运行时是同一个对象
 const config = withNativewind(getDefaultConfig(__dirname));
 const nativewind = config.resolver?.resolveRequest;
 const resolver = {
@@ -232,11 +240,12 @@ export default { ...config, resolver };
 
 ## 页面外壳
 
-普通页面用 `Page`，顶部栏、滚动、操作栏、安全区、宽屏的边距和键盘都由它管，键盘弹出时正在填的那一项会滚出来。加载失败、空的这类整页状态放进 `StateArea`：
+普通页面用 `Page`，顶部栏、滚动、操作栏、安全区、宽屏的边距和键盘都由它管，键盘弹出时正在填的那一项会滚出来。加载失败、空的这类整页状态放进 `state-area` 的 `StateArea`：
 
 ```tsx
 import { Page } from "@ui/mobile-soft/page";
-import { StateArea } from "@ui/mobile-soft/state-area";
+import { TextArea } from "@ui/mobile-soft/text-area";
+import { TextField } from "@ui/mobile-soft/text-field";
 
 <Page
   bar={{ title: "意见反馈", onBack: router.back }}
@@ -247,7 +256,7 @@ import { StateArea } from "@ui/mobile-soft/state-area";
 </Page>;
 ```
 
-不是必须用：封面铺到顶的、左右并排的、几页一起滑的自己拼，照 `apps/showcase-mobile/src/layouts/`。会一直加载的长列表用 `FlatList`；有悬浮标签栏的页面，最下面留出 `use-sides.ts` 里的 `TAB_BAR_SPACE`，再加上底部安全区。
+不是必须用：封面铺到顶的、左右并排的、几页一起滑的自己拼，照本仓库的 `apps/showcase-mobile/src/layouts/`；它们没有 `Page` 铺好的底色，要自己写 `bg-soft-bg-page`。会一直加载的长列表用 `FlatList`；有悬浮标签栏的页面，最下面留出 `use-sides.ts` 里的 `TAB_BAR_SPACE`，再加上底部安全区。
 
 ## 导航和状态栏
 
@@ -260,9 +269,11 @@ import { StateArea } from "@ui/mobile-soft/state-area";
 
 内容滚过没有，用基础库 `@ui/base-native/scrolled` 的 `useScrolled`，传给 `TopBar` 的 `scrolled`，不依赖导航库。
 
-最外层的导航这样配：
+最外层的导航在 `src/app/_layout.tsx` 里这样配：
 
 ```tsx
+import { useStatusBarStyle } from "@ui/mobile-soft/status-bar";
+
 <Stack
   screenOptions={{
     headerShown: false,
@@ -270,10 +281,29 @@ import { StateArea } from "@ui/mobile-soft/state-area";
     // iOS 26 起默认在哪里右滑都能返回，会抢走滑块、左滑操作的拖动，只认左边缘
     fullScreenGestureEnabled: false,
   }}
-/>
+/>;
 ```
 
-页面怎么接这几个文件，照 `apps/showcase-mobile/src/app/sample/`。
+离开提醒这样接。正在提交时传 `block`，返回按钮也要同时变灰：
+
+```tsx
+import { Dialog } from "@ui/mobile-soft/dialog";
+import { useLeaveGuard } from "@ui/mobile-soft/use-leave-guard";
+
+const guard = useLeaveGuard(submitting ? "block" : changed ? "ask" : "allow");
+
+<Dialog
+  visible={guard.asking}
+  title="离开这个页面？"
+  message="已经填写的内容不会保存。"
+  primary={{ label: "继续编辑", onPress: guard.stay }}
+  secondary={{ label: "离开", onPress: guard.leave }}
+  // 不传的话，Android 返回键等同“离开”
+  onRequestClose={guard.stay}
+/>;
+```
+
+图铺到最上边的页面放一个 `<PictureStatusBar onPicture={!scrolled} />`。更多接法照本仓库的 `apps/showcase-mobile/src/app/sample/`。
 
 图铺到最上边的页面不要一进来就打开弹层，等页面切完再打开：Android 的弹层在弹出那一刻抄走状态栏的字色，早了会抄到上一页的。
 
@@ -304,12 +334,15 @@ const lift = () => {
 
 ## 宽屏和折叠屏
 
-组件自己会居中、让开左右的安全区。页面里自己写的内容，左右边距用 `useSides`，不写死 16：
+组件自己会居中、让开左右的安全区。页面里自己写的内容，左右边距用 `useSides`，不写死 16，底色也要自己给：
 
 ```tsx
 import { useSides } from "@ui/mobile-soft/use-sides";
 
-<ScrollView contentContainerStyle={{ paddingVertical: 16, ...useSides(16) }}>
+<ScrollView
+  className="flex-1 bg-soft-bg-page"
+  contentContainerStyle={{ paddingVertical: 16, ...useSides(16) }}
+>
 ```
 
 列表和详情并排由项目自己做，照 `apps/showcase-mobile/src/` 里的 `sample-app/two-pane.tsx` 和 `pane.tsx`：每一栏用 `SafeAreaFrameContext` 和 `SafeAreaInsetsContext` 写明自己的宽和安全区，里面的组件就按这一栏排。
