@@ -193,7 +193,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 从菜单里选一项
 
-文件：`menu-choice.ts`，能算的部分在 `choice-once.ts`。操作菜单用它；只有一套用过，以后可能会改。
+文件：`menu-choice.ts`，能算的部分在 `choice-once.ts`。两套的操作菜单用它。
 
 `useMenuChoice` 返回点了一项时调用的 `choose` 和传给 `Overlay` 的 `onClosed`：
 
