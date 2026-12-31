@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
-import { usePressable } from "../src/pressable";
-import { RowActions, useRowActions } from "../src/row-actions";
+import { usePressable } from "@ui/base-native/pressable";
+import { RowActions, useRowActions } from "@ui/base-native/row-actions";
 
 // 用法示例，只做类型检查，不打进包。
 

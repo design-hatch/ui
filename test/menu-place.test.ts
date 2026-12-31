@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { placeMenu } from "../packages/base-native/src/menu-place.ts";
+import { placeMenu } from "../packages/base-native/src/overlay/internal/menu-place.ts";
 
 const screen = { width: 390, height: 844, top: 62, bottom: 34 };
 const size = { width: 240, height: 200, gap: 8, margin: 16 };

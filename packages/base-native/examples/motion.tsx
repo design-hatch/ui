@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect } from "react";
 import Animated, { Easing, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { Crossfade } from "../src/crossfade";
-import { createMotion } from "../src/motion";
+import { Crossfade } from "@ui/base-native/crossfade";
+import { createMotion } from "@ui/base-native/motion";
 
 // 用法示例，只做类型检查，不打进包。每套组件库在自己的 motion.ts 里写一次，数值来自这一套的设计变量。
 

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import Animated, { type SharedValue } from "react-native-reanimated";
-import type { Motion } from "../src/motion";
-import { useSheetDrag } from "../src/sheet-drag";
-import { type SheetInsets, useSheetFrame } from "../src/sheet-frame";
+import type { Motion } from "@ui/base-native/motion";
+import { useSheetDrag } from "@ui/base-native/sheet-drag";
+import { type SheetInsets, useSheetFrame } from "@ui/base-native/sheet-frame";
 
 // 用法示例，只做类型检查，不打进包。写在 Overlay 的 children 里面。
 

@@ -1,0 +1,86 @@
+import { useEffect, useState } from "react";
+import { type SharedValue, useSharedValue, withTiming } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
+import {
+  type MotionConfig,
+  type MotionSpeed,
+  type PresenceSpeed,
+  presenceTiming,
+} from "./internal/presence-timing";
+
+// 动效怎么计时在这里，时长和缓动由每套组件库传进来：组件库里写一次 createMotion，组件都用它返回的那一份。
+// withTiming 默认跟随系统的“减弱动态效果”：打开以后直接到终点，不用另外处理；循环的动画要自己停。
+
+export type {
+  MotionConfig,
+  MotionEasing,
+  MotionSpeed,
+  PresenceSpeed,
+} from "./internal/presence-timing";
+
+export type Presence = {
+  /** 要不要渲染：离开的动画放完才变成 false */
+  mounted: boolean;
+  /** 0 是没出现，1 是完全出现 */
+  progress: SharedValue<number>;
+};
+
+export type PresenceOptions = {
+  /** 出现用哪一档，默认 normal；离开自动快一档 */
+  speed?: PresenceSpeed;
+  /** 为 false 时先不开始出现，用来等窗口显示出来。默认 true */
+  ready?: boolean;
+};
+
+/** createMotion 返回的一份动效。基础库里要放动画的部件都收它，例如 Overlay 的 motion 参数 */
+export type Motion = MotionConfig & {
+  /**
+   * 原地变化，例如开关的圆钮滑到新位置、松手后归位：用 standard 缓动走到 to，speed 默认 normal。
+   * 返回值交给 shared value 的 set。是 worklet，手势回调里也能直接调用
+   */
+  move: (to: number, speed?: MotionSpeed) => number;
+  /**
+   * 出现和离开。visible 变成 true 时 progress 用 enter 缓动走到 1，变成 false 时用 exit 缓动回到 0，
+   * 离开比出现快一档；离开的动画放完 mounted 才变成 false
+   */
+  usePresence: (visible: boolean, options?: PresenceOptions) => Presence;
+};
+
+/**
+ * 收下一套组件库的时长和缓动，返回按这套数值计时的 move 和 usePresence。
+ * 每套组件库在模块最外层调用一次，不要写在组件里：返回的 usePresence 是 hook，每次渲染都得是同一个
+ */
+export function createMotion(config: MotionConfig): Motion {
+  const { duration, easing } = config;
+
+  function move(to: number, speed: MotionSpeed = "normal") {
+    "worklet";
+    return withTiming(to, { duration: duration[speed], easing: easing.standard });
+  }
+
+  function usePresence(
+    visible: boolean,
+    { speed = "normal", ready = true }: PresenceOptions = {},
+  ): Presence {
+    const [mounted, setMounted] = useState(visible);
+    const progress = useSharedValue(0);
+    if (visible && !mounted) setMounted(true);
+
+    useEffect(() => {
+      const timing = presenceTiming(config, speed, visible);
+      if (visible) {
+        if (ready) progress.set(withTiming(1, timing));
+        return;
+      }
+      progress.set(
+        withTiming(0, timing, (finished) => {
+          if (finished) scheduleOnRN(setMounted, false);
+        }),
+      );
+    }, [visible, ready, speed, progress]);
+
+    return { mounted, progress };
+  }
+
+  return { duration, easing, move, usePresence };
+}

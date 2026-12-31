@@ -1,5 +1,5 @@
 import { Pressable, Text, View } from "react-native";
-import { type PressStatus, usePressable } from "../src/pressable";
+import { type PressStatus, usePressable } from "@ui/base-native/pressable";
 
 // 用法示例，只做类型检查，不打进包。
 

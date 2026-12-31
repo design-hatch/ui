@@ -5,7 +5,7 @@ import {
   type BubbleSide,
   bubbleWidest,
   placeBubble,
-} from "../packages/base-native/src/bubble-place.ts";
+} from "../packages/base-native/src/overlay/internal/bubble-place.ts";
 
 /** 箭头露在外面 7，再空 4，气泡离目标 11 */
 const shape: BubbleShape = {

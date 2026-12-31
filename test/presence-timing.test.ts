@@ -5,7 +5,7 @@ import {
   type MotionConfig,
   type MotionEasing,
   presenceTiming,
-} from "../packages/base-native/src/presence-timing.ts";
+} from "../packages/base-native/src/motion/internal/presence-timing.ts";
 
 /** 只用来认出是哪一条缓动 */
 const curve = (name: string) => Object.assign((t: number) => t, { curve: name }) as MotionEasing;

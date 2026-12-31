@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { carouselStops, clampPage } from "../packages/base-native/src/carousel-stops.ts";
+import {
+  carouselStops,
+  clampPage,
+} from "../packages/base-native/src/page/internal/carousel-stops.ts";
 
 test("一次一张：每张停在边距后面，左右正好露不出别的", () => {
   assert.deepEqual(

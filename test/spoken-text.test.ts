@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { setSpokenText, spokenStateOn } from "../packages/base-native/src/spoken-text.ts";
+import {
+  setSpokenText,
+  spokenStateOn,
+} from "../packages/base-native/src/accessibility/internal/spoken-text.ts";
 
 afterEach(() => setSpokenText({}));
 

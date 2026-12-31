@@ -6,7 +6,7 @@ import {
   type OpenRow,
   releaseRow,
   touchRow,
-} from "../packages/base-native/src/open-row.ts";
+} from "../packages/base-native/src/list/open-row.ts";
 
 /** 收回时像真的一行那样让出位置 */
 function makeRow() {

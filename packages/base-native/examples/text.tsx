@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { Text as RNText } from "react-native";
-import { useAnnounce } from "../src/announce";
-import { setTextComponents, Text } from "../src/text";
+import { useAnnounce } from "@ui/base-native/announce";
+import { setTextComponents, Text } from "@ui/base-native/text";
 
 // 用法示例，只做类型检查，不打进包。
 

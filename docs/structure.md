@@ -20,7 +20,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 ```
 
 - `packages/tokens` 和 `packages/registry-builder` 结构相同：`src/` 是逻辑，`scripts/` 是命令入口，`test/` 是测试。`packages/tokens` 另有 `dist/`（生成的主题）。
-- `packages/base-native` 的 `src/` 不分目录，一个文件一个入口；`examples/` 是接口的用法示例，只做类型检查。它的测试放在根目录的 `test/`。移动端几个包共用的打包命令是 `packages/registry-builder/scripts/pack.ts`。
+- `packages/base-native` 的 `src/` 按行为分目录，见[基础库的源码](#基础库的源码)；`examples/` 是接口的用法示例，只做类型检查。它的测试放在根目录的 `test/`。移动端几个包共用的打包命令是 `packages/registry-builder/scripts/pack.ts`。
 - 类型检查的选项写在根目录：`tsconfig.base.json` 是各处共用的，`tsconfig.node.json` 给由 Node 直接运行的脚本和测试用，各目录自己的 `tsconfig.json` 继承其中一份。展示应用的 `test/` 里另有一份 `tsconfig.json`，只给编辑器用：编辑器只认这个文件名，不会去读 `tsconfig.node.json`。
 
 ## 组件放哪里
@@ -61,7 +61,29 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 - 组件库 `packages/mobile-<风格名>/` 放一套完整的外观和这套外观的变量：结构、类名、时长和缓动、宽度上限。引用基础库，组件库之间不互相引用。
 - 拿不准时看换一套风格要不要改：要改的留在组件库，不用改的进基础库。基础库对外的名字、参数和返回值改了算不兼容，每套组件库都要跟着改，所以先改[行为规格](mobile/behavior.md)，再改代码。
 - `pnpm check` 查这几条边界（`packages/registry-builder/src/boundaries.ts`）：基础库里没有类名、颜色值、字号和组件库的前缀，不引用 `nativewind`；基础库不引用组件库，组件库之间不互相引用；组件库不直接用 `Modal`、`Keyboard`、`usePanGesture`，例外只有地图用的 `map-sheet`，写在那里的 `NOT_THROUGH_BASE`。
-- 应用按文件引用基础库，例如 `@ui/base-native/keyboard`；入口手写在它 `package.json` 的 `exports` 里，指向的文件没有时打包会报错。
+- 应用按文件引用基础库，例如 `@ui/base-native/keyboard`，不带目录。
+
+### 基础库的源码
+
+`packages/base-native/src/` 按行为分目录，一个目录一类行为：
+
+| 目录             | 放什么                                         |
+| ---------------- | ---------------------------------------------- |
+| `motion/`        | 动效：出现和离开、原位换内容、跟着数值走       |
+| `accessibility/` | 读屏：念什么、什么时候念、条目上的操作         |
+| `press/`         | 按压：点按、切换、震动                         |
+| `input/`         | 输入：文字、输入框、键盘                       |
+| `picker/`        | 选值：评分、滑块、滚轮、选择器、日历和日期     |
+| `overlay/`       | 浮层：排队、拖动关闭、面板、菜单、气泡、轻提示 |
+| `page/`          | 页面：滚动、宽屏的边距、标签页、轮播           |
+| `list/`          | 列表：左滑、下拉刷新、索引条                   |
+| `media/`         | 图片和文件：加载、裁剪、文件大小               |
+
+- 目录里直接放的文件就是对外的入口，一个文件一个入口，有哪些见[行为规格](mobile/behavior.md#入口)。
+- 只给基础库自己用的放进那一类的 `internal/`，不对外：能算的部分（不引用界面的包，`test/` 里直接测）和只在基础库里传的东西。别的分类也可以引用；不属于哪一类、几类共用的放 `src/internal/`。
+- 分类目录里除了 `internal/` 不再分层，`src/` 下不直接放文件。文件名在整个 `src/` 里不重复：引用时不带目录，测试也按文件名找。
+- 包内用相对路径引用，`examples/` 和组件库一样按包名引用。
+- `package.json` 的 `exports` 按目录生成：增删、挪动、改名以后运行 `pnpm gen:exports`，过期了 `pnpm check` 会报。调整分类只挪文件，组件库和应用不用改。
 
 装源码的三个端：
 

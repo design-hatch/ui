@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
-import type { Motion } from "../src/motion";
-import { Overlay } from "../src/overlay";
-import { useSheetDrag } from "../src/sheet-drag";
+import type { Motion } from "@ui/base-native/motion";
+import { Overlay } from "@ui/base-native/overlay";
+import { useSheetDrag } from "@ui/base-native/sheet-drag";
 
 // 用法示例，只做类型检查，不打进包。
 /** 组件库自己的那一份，来自它的 motion.ts */

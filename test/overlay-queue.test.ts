@@ -5,7 +5,7 @@ import {
   gone,
   startLeaving,
   waitTurn,
-} from "../packages/base-native/src/overlay-queue.ts";
+} from "../packages/base-native/src/overlay/internal/overlay-queue.ts";
 
 /** 一个要出现的浮层。shown 是轮到过几次，blocked 是被一个开着的挡住、要提示几次 */
 function overlay({ nested = false, stacks = false } = {}) {

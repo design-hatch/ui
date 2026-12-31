@@ -7,64 +7,65 @@
 - **写什么**：每项行为在什么情况下发生什么，例如返回键一次退几步、拖过多少松手才关闭、键盘弹出后谁让位、读屏念什么。换一套风格也不变的才写进来。
 - **不写什么**：时长、缓动、宽度上限、颜色这类每套可以不同的数值，留在各套的设计说明里，由组件库传给基础库。
 - **怎么核对**：能算的写成测试，放在 `test/`，例如出现和离开各用哪一档时长；要看的在展示应用里用没有样式的方块演示，不依赖任何一套组件库。
-- **参数的说明**写在源码的类型上，这里不重复，只写行为。每一节开头列出它在哪个文件。
+- **参数的说明**写在源码的类型上，这里不重复，只写行为。每一节开头列出它在哪个文件，从 `packages/base-native/src/` 写起。
 - **改接口**：对外的名字、参数和返回值，改名或删掉都算不兼容，几套组件库要一起改。加一个可以不传的参数不算。
 
 ## 入口
 
-按文件引用，不带目录，例如 `@ui/base-native/motion`。`haptics` 用到 `expo-haptics`，只有引用它的应用才要装。
+源码在 `packages/base-native/src/`，按行为分目录，怎么分见[目录](../structure.md#基础库的源码)。引用时按文件名，不带目录，例如 `@ui/base-native/motion`。`haptics` 用到 `expo-haptics`，只有引用它的应用才要装。
 
-| 入口               | 对外的                                                                                       |
-| ------------------ | -------------------------------------------------------------------------------------------- |
-| `motion`           | `createMotion`，类型 `Motion`、`MotionConfig`、`Presence`                                    |
-| `spoken`           | `spokenState`、`setSpokenText`                                                               |
-| `announce`         | `useAnnounce`                                                                                |
-| `text`             | `setTextComponents`、`Text`、`TextInput`                                                     |
-| `keyboard`         | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`                                       |
-| `pressable`        | `usePressable`                                                                               |
-| `text-input`       | `useTextInput`、`isLabelCollapsed`、`spokenLabel`                                            |
-| `packed-pressable` | `usePackedPressable`                                                                         |
-| `switch`           | `useSwitch`                                                                                  |
-| `rating`           | `ratingAccessibility`                                                                        |
-| `stepper`          | `useStepper`                                                                                 |
-| `otp`              | `useOtpField`                                                                                |
-| `search-field`     | `useSearchField`                                                                             |
-| `calendar`         | `useCalendar`，类型 `CalendarRange`、`DayState`                                              |
-| `crossfade`        | `Crossfade`                                                                                  |
-| `collapse`         | `Collapse`                                                                                   |
-| `overlay`          | `Overlay`、`OverlayScope`                                                                    |
-| `sheet-drag`       | `useSheetDrag`                                                                               |
-| `sheet-frame`      | `useSheetFrame`                                                                              |
-| `sides`            | `contentSides`                                                                               |
-| `sheet-list`       | `useSheetList`，类型 `SheetList`                                                             |
-| `menu-choice`      | `useMenuChoice`                                                                              |
-| `dropdown`         | `useDropdown`                                                                                |
-| `bubble`           | `useBubbleAnchor`、`useBubble`，类型 `BubbleShape`、`BubbleSide`、`BubbleTarget`             |
-| `toast`            | `toast`、`Toasts`，类型 `ToastActions`、`ToastItem`、`ToastTask`、`ToastType`                |
-| `delayed`          | `useDelayed`                                                                                 |
-| `kept`             | `useKept`                                                                                    |
-| `follow`           | `useFollow`                                                                                  |
-| `tab-strip`        | `useTabStrip`                                                                                |
-| `tab-scenes`       | `TabScenes`                                                                                  |
-| `swap-layer`       | `SwapLayer`                                                                                  |
-| `carousel`         | `useCarousel`                                                                                |
-| `page-scroll`      | `usePageScroll`                                                                              |
-| `scrolled`         | `useScrolled`                                                                                |
-| `row-actions`      | `RowActions`、`useRowActions`                                                                |
-| `open-row`         | `claimRow`、`releaseRow`、`touchRow`、`closeOpenRow`                                         |
-| `slider`           | `useSlider`，类型 `SliderRange`                                                              |
-| `wheel`            | `useWheel`、`useWheelRow`，类型 `WheelRows`、`ByDistance`                                    |
-| `picker`           | `usePicker`，类型 `PickerSource`、`PickerNode`、`PickerTime`                                 |
-| `crop`             | `useCrop`，类型 `CropArea`                                                                   |
-| `swipe-row`        | `useSwipeRow`，类型 `SwipeStage`、`SwipeTexts`                                               |
-| `long-press-menu`  | `useLongPressMenu`、`placeMenu`，类型 `Box`、`MenuAlign`、`MenuSize`                         |
-| `index-bar`        | `useIndexBar`                                                                                |
-| `pull-refresh`     | `PullRefresh`，类型 `PullPhase`                                                              |
-| `progress`         | `useProgress`                                                                                |
-| `image-load`       | `useImageLoad`                                                                               |
-| `file-size`        | `formatSize`                                                                                 |
-| `date`             | `addDays`、`startOfMonth`、`dayNumber`、`weeksOf`、`snapMinutes`、`formatMonth`、`formatDay` |
-| `haptics`          | `haptic`、`setHaptics`                                                                       |
+| 目录             | 入口               | 对外的                                                                                       |
+| ---------------- | ------------------ | -------------------------------------------------------------------------------------------- |
+| `motion/`        | `motion`           | `createMotion`，类型 `Motion`、`MotionConfig`、`Presence`                                    |
+| `motion/`        | `crossfade`        | `Crossfade`                                                                                  |
+| `motion/`        | `collapse`         | `Collapse`                                                                                   |
+| `motion/`        | `delayed`          | `useDelayed`                                                                                 |
+| `motion/`        | `kept`             | `useKept`                                                                                    |
+| `motion/`        | `follow`           | `useFollow`                                                                                  |
+| `motion/`        | `swap-layer`       | `SwapLayer`                                                                                  |
+| `motion/`        | `progress`         | `useProgress`                                                                                |
+| `accessibility/` | `spoken`           | `spokenState`、`setSpokenText`                                                               |
+| `accessibility/` | `announce`         | `useAnnounce`                                                                                |
+| `accessibility/` | `row-actions`      | `RowActions`、`useRowActions`                                                                |
+| `press/`         | `pressable`        | `usePressable`                                                                               |
+| `press/`         | `packed-pressable` | `usePackedPressable`                                                                         |
+| `press/`         | `toggle`           | `useToggle`                                                                                  |
+| `press/`         | `switch`           | `useSwitch`                                                                                  |
+| `press/`         | `haptics`          | `haptic`、`setHaptics`                                                                       |
+| `input/`         | `text`             | `setTextComponents`、`Text`、`TextInput`                                                     |
+| `input/`         | `keyboard`         | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`                                       |
+| `input/`         | `text-input`       | `useTextInput`、`isLabelCollapsed`、`spokenLabel`                                            |
+| `input/`         | `stepper`          | `useStepper`                                                                                 |
+| `input/`         | `otp`              | `useOtpField`                                                                                |
+| `input/`         | `search-field`     | `useSearchField`                                                                             |
+| `picker/`        | `rating`           | `ratingAccessibility`                                                                        |
+| `picker/`        | `calendar`         | `useCalendar`，类型 `CalendarRange`、`DayState`                                              |
+| `picker/`        | `slider`           | `useSlider`，类型 `SliderRange`                                                              |
+| `picker/`        | `wheel`            | `useWheel`、`useWheelRow`，类型 `WheelRows`、`ByDistance`                                    |
+| `picker/`        | `picker`           | `usePicker`，类型 `PickerSource`、`PickerNode`、`PickerTime`                                 |
+| `picker/`        | `date`             | `addDays`、`startOfMonth`、`dayNumber`、`weeksOf`、`snapMinutes`、`formatMonth`、`formatDay` |
+| `overlay/`       | `overlay`          | `Overlay`、`OverlayScope`                                                                    |
+| `overlay/`       | `sheet-drag`       | `useSheetDrag`                                                                               |
+| `overlay/`       | `sheet-frame`      | `useSheetFrame`                                                                              |
+| `overlay/`       | `sheet-list`       | `useSheetList`，类型 `SheetList`                                                             |
+| `overlay/`       | `menu-choice`      | `useMenuChoice`                                                                              |
+| `overlay/`       | `dropdown`         | `useDropdown`                                                                                |
+| `overlay/`       | `bubble`           | `useBubbleAnchor`、`useBubble`，类型 `BubbleShape`、`BubbleSide`、`BubbleTarget`             |
+| `overlay/`       | `toast`            | `toast`、`Toasts`，类型 `ToastActions`、`ToastItem`、`ToastTask`、`ToastType`                |
+| `overlay/`       | `long-press-menu`  | `useLongPressMenu`、`placeMenu`，类型 `Box`、`MenuAlign`、`MenuSize`                         |
+| `page/`          | `sides`            | `contentSides`                                                                               |
+| `page/`          | `tab-strip`        | `useTabStrip`                                                                                |
+| `page/`          | `tab-scenes`       | `TabScenes`                                                                                  |
+| `page/`          | `carousel`         | `useCarousel`                                                                                |
+| `page/`          | `page-scroll`      | `usePageScroll`                                                                              |
+| `page/`          | `scrolled`         | `useScrolled`                                                                                |
+| `list/`          | `open-row`         | `claimRow`、`releaseRow`、`touchRow`、`closeOpenRow`                                         |
+| `list/`          | `swipe-row`        | `useSwipeRow`，类型 `SwipeStage`、`SwipeTexts`                                               |
+| `list/`          | `index-bar`        | `useIndexBar`                                                                                |
+| `list/`          | `pull-refresh`     | `PullRefresh`，类型 `PullPhase`                                                              |
+| `media/`         | `crop`             | `useCrop`，类型 `CropArea`                                                                   |
+| `media/`         | `image-load`       | `useImageLoad`                                                                               |
+| `media/`         | `file-size`        | `formatSize`                                                                                 |
 
 只有一套组件库用过的入口，写第二套时可能会改名字和参数，在各节里注明。
 
@@ -82,7 +83,7 @@
 
 ## 动效
 
-文件：`motion.ts`，能算的部分在 `presence-timing.ts`。
+文件：`motion/motion.ts`，能算的部分在 `motion/internal/presence-timing.ts`。
 
 每套组件库在自己的 `motion.ts` 里调用一次 `createMotion`，传入三档时长（`fast`、`normal`、`slow`）和三条缓动（`standard`、`enter`、`exit`），数值来自这一套的设计变量。返回的那一份里有：
 
@@ -105,7 +106,7 @@
 
 ## 读屏状态
 
-文件：`spoken.ts`，能算的部分在 `spoken-text.ts`。
+文件：`accessibility/spoken.ts`，能算的部分在 `accessibility/internal/spoken-text.ts`。
 
 `spokenState(state, value)` 返回要展开到控件上的 `accessibilityState` 和 `accessibilityValue`，`value` 是控件当前的内容，例如选择框里选好的值。
 
@@ -117,7 +118,7 @@
 
 ## 键盘
 
-文件：`keyboard.ts`。
+文件：`input/keyboard.ts`。
 
 - **`useKeyboardOverlap(ref, enabled)`**：键盘盖住 `ref` 这一块多高，没盖住是 0。固定在页面底部的栏用它让开键盘。
   - 按屏幕上的位置算，不看它在父级里的位置：父级不从屏幕顶部开始时也不会少让一截。
@@ -129,7 +130,7 @@
 
 ## 浮层排队
 
-文件：`overlay-queue.ts`，只给 `Overlay` 用，不对外。
+文件：`overlay/internal/overlay-queue.ts`，只给 `Overlay` 用，不对外。
 
 iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，之后也不会补上；关掉前一个以后，它还会以看不见的样子盖住页面，整页点不动。所以浮层要排队。Android 上并排的能叠起来，只等正在离开的，不等开着的。
 
@@ -150,7 +151,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 浮层
 
-文件：`overlay.tsx`。组件库各包一层，传自己的 `motion` 和遮罩。
+文件：`overlay/overlay.tsx`。组件库各包一层，传自己的 `motion` 和遮罩。
 
 盖住整个屏幕的一层：弹层、对话框、抽屉、菜单都放在它里面。它管排队、嵌套、返回键、键盘和读屏焦点，出现和离开的进度由它计时；遮罩画成什么样、里面的内容怎么动由组件库定：
 
@@ -169,7 +170,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 拖动关闭
 
-文件：`sheet-drag.ts`、`sheet-list.ts`，能算的部分在 `sheet-release.ts`。底部弹层、操作菜单和侧边抽屉用它。
+文件：`overlay/sheet-drag.ts`、`overlay/sheet-list.ts`，能算的部分在 `overlay/internal/sheet-release.ts`。底部弹层、操作菜单和侧边抽屉用它。
 
 `useSheetDrag` 管从屏幕边缘滑入的面板怎么跟手、松手以后去哪，写在 `Overlay` 的 `children` 里面。它返回手势、量大小的 `onLayout` 和面板的位移样式；面板长什么样、哪一块能拖由组件库定。
 
@@ -194,7 +195,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 底部面板的排布
 
-文件：`sheet-frame.ts`，能算的部分在 `sheet-size.ts`。底部弹层和操作菜单用它，地图上的弹层只用左右让位的部分。
+文件：`overlay/sheet-frame.ts`，能算的部分在 `overlay/internal/sheet-size.ts`。底部弹层和操作菜单用它，地图上的弹层只用左右让位的部分。
 
 `useSheetFrame` 管从底部滑入的面板放在哪、最大多大，写在 `Overlay` 的 `children` 里面，和 `useSheetDrag` 一起用。它返回三层的属性：铺满浮层的 `container`、滑动的 `slide`、画出来的面板 `panel`。
 
@@ -210,7 +211,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 从菜单里选一项
 
-文件：`menu-choice.ts`，能算的部分在 `choice-once.ts`。两套的操作菜单用它。
+文件：`overlay/menu-choice.ts`，能算的部分在 `overlay/internal/choice-once.ts`。两套的操作菜单用它。
 
 `useMenuChoice` 返回点了一项时调用的 `choose` 和传给 `Overlay` 的 `onClosed`：
 
@@ -223,7 +224,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 下拉面板
 
-文件：`dropdown.ts`。下拉筛选用它；只有一套用过，以后可能会改。
+文件：`overlay/dropdown.ts`。下拉筛选用它；只有一套用过，以后可能会改。
 
 `useDropdown` 管从一条栏的下沿往下展开的面板。它不是浮层，不用 `Overlay`：只盖住内容区，上面那条栏露着，照样能点，换一项时面板不用先收起。
 
@@ -235,7 +236,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 气泡
 
-文件：`bubble.ts`，能算的部分在 `bubble-place.ts`。气泡提示用它；只有一套用过，以后可能会改。
+文件：`overlay/bubble.ts`，能算的部分在 `overlay/internal/bubble-place.ts`。气泡提示用它；只有一套用过，以后可能会改。
 
 `useBubbleAnchor` 在打开时量目标在屏幕上的位置，量到了才打开浮层；`useBubble` 算气泡放在哪、箭头指着哪。箭头多大、离边多远由组件库用 `shape` 传。
 
@@ -248,7 +249,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 轻提示
 
-文件：`toast.tsx`，能算的部分在 `toast-queue.ts`。只有一套用过，以后可能会改。
+文件：`overlay/toast.tsx`，能算的部分在 `overlay/internal/toast-queue.ts`。只有一套用过，以后可能会改。
 
 `toast` 在任意地方触发，`Toasts` 是显示的地方，整个应用只放一个。几套组件库混着用也是同一个 `toast`。
 
@@ -262,7 +263,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 等一会儿才出现
 
-文件：`delayed.ts`。整页加载用它；只有一套用过，以后可能会改。
+文件：`motion/delayed.ts`。整页加载用它；只有一套用过，以后可能会改。
 
 `useDelayed(value, delay)` 等够时间才变成真，变回假不用等：很快就好的加载不闪一下。中途变回假再变成真，重新计时。等多久由组件库定。
 
@@ -276,7 +277,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 原位换内容
 
-文件：`crossfade.tsx`。第一套的 `Button` 用它换加载、完成、没成功的内容。
+文件：`motion/crossfade.tsx`。第一套的 `Button` 用它换加载、完成、没成功的内容。
 
 `Crossfade` 在 `id` 变了的时候把里面的内容换掉：
 
@@ -289,7 +290,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 原位换成另一块
 
-文件：`swap-layer.tsx`、`kept.ts`。底部栏的批量操作换成“确认删除”时用它；只有一套用过，以后可能会改。
+文件：`motion/swap-layer.tsx`、`motion/kept.ts`。底部栏的批量操作换成“确认删除”时用它；只有一套用过，以后可能会改。
 
 和“原位换内容”的区别：那个是同一块里换字、换图标，这个是整块换掉，两块的高度可以差很多。
 
@@ -302,7 +303,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 按压
 
-文件：`pressable.ts`，能算的部分在 `press-state.ts`。
+文件：`press/pressable.ts`，能算的部分在 `press/internal/press-state.ts`。
 
 `usePressable` 管一个能点的控件现在能不能点、读屏怎么念，返回 `inactive` 和要展开到 `Pressable` 上的属性。按下时画成什么样由组件库用 `Pressable` 自己的按下状态做，基础库不管；Android 不加水波纹。
 
@@ -322,7 +323,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 输入
 
-文件：`text-input.ts`，能算的部分在 `label-state.ts`。
+文件：`input/text-input.ts`，能算的部分在 `input/internal/label-state.ts`。
 
 `useTextInput` 管一个单行或多行输入框的焦点和读屏，返回几个状态和分给四个部件的属性：`box` 给包住整个框的 `Pressable`，`field` 给输入框，`label` 给画面上的标签文字，`note` 给框下面那一行。标签放在哪里、描边怎么画、提示文字什么时候显示由组件库定。
 
@@ -341,31 +342,31 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 一排紧挨着的控件
 
-文件：`packed-pressable.ts`。分段控件的每一段、日历的一天、评分的星星用它。
+文件：`press/packed-pressable.ts`。分段控件的每一段、日历的一天、评分的星星用它。
 
 `usePackedPressable` 和 `usePressable` 一样，只是点按区域只补上下：左右紧挨着，补了会伸进旁边那一个。宽度不到 48 的，宽度就是点按区域。
 
 ## 点一下换一次
 
-文件：`toggle.ts`。开关、复选、折叠面板、密码框的眼睛用它。
+文件：`press/toggle.ts`。开关、复选、折叠面板、密码框的眼睛用它。
 
 `useToggle(on, onToggle)` 返回写在 `onPress` 上的函数，每点一下把要变成的那个交给 `onToggle`。不要自己写 `onPress={() => onValueChange(!value)}`：连点得比画面更新还快时，第二下看到的还是旧的，两次都往同一边切，就少算一次。外面没有采纳时，下一次仍从画面上的算。
 
 ## 开关
 
-文件：`switch.ts`。
+文件：`press/switch.ts`。
 
 `useSwitch` 返回展开到 `Pressable` 上的属性：读屏念成开关和开没开；`loading` 时不能点，念成忙碌。圆钮怎么走由组件库用“选中的标记跟着走”做。
 
 ## 评分
 
-文件：`rating.ts`，能算的部分在 `rating-value.ts`。
+文件：`picker/rating.ts`，能算的部分在 `picker/internal/rating-value.ts`。
 
 `ratingAccessibility` 让读屏把一排星星当成一个，上下滑动一次调一档；打过分以后只能改，不能退回未评分。里面的每一颗读屏不停。
 
 ## 数字步进器
 
-文件：`stepper.ts`，能算的部分在 `stepper-value.ts`。
+文件：`input/stepper.ts`，能算的部分在 `input/internal/stepper-value.ts`。
 
 - 中间的数字能直接输入，只认数字。输到范围内马上交出去：Android 收起键盘后焦点还在，等离开才交的话，直接点保存会拿到旧的数。超出范围的离开时收回来；清空后离开，保留原来的数。
 - 输到一半就点加减，从刚输入的数算起。到了上下限，那一边不能点。
@@ -373,19 +374,19 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 验证码的输入
 
-文件：`otp.ts`，能算的部分在 `otp-digits.ts`。
+文件：`input/otp.ts`，能算的部分在 `input/internal/otp-digits.ts`。
 
 `useOtpField` 在 `useTextInput` 上再管几样：只留数字、不超过位数（粘贴的内容可能带空格和文字），填满时调用一次 `onComplete`，出错时保留已填的；光标一直在最后，删除从最后一格删起。`current` 是光标在第几格，没在填或已经填满时没有。
 
 ## 搜索框
 
-文件：`search-field.ts`。
+文件：`input/search-field.ts`。
 
 有字并且能改时显示清除，清空以后接着输入；正在输入时显示取消，点了先清空、收起键盘，再调用 `onCancel`。
 
 ## 日历
 
-文件：`calendar.ts`，能算的部分在 `calendar-days.ts`。
+文件：`picker/calendar.ts`，能算的部分在 `picker/internal/calendar-days.ts`。
 
 - 一开始看选中那天所在的月；没选时看今天，今天在范围外就看离它近的那一头。选中的从外面换到别的月份时翻过去。
 - 超出 `min`、`max` 的日子不能选，也翻不过去；`isDisabled` 单独禁用某些天。
@@ -396,7 +397,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 文字
 
-文件：`text.tsx`。组件库包一层加上自己的样式再用，应用用组件库的那一个。
+文件：`input/text.tsx`。组件库包一层加上自己的样式再用，应用用组件库的那一个。
 
 - **字号固定**：文字和输入框都不跟随系统的字号设置。
 - **用应用自己的组件**：应用启动时 `setTextComponents({ Text, TextInput })` 登记一次，几套组件库里的都换成它们。组件库已经写好的属性原样传过去；只登记一个时另一个还用系统的，传 `null` 换回默认的。第一次渲染之后再登记，已经在画面上的要等下次重新渲染才换。
@@ -404,7 +405,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 念出画面上的文字
 
-文件：`announce.ts`。
+文件：`accessibility/announce.ts`。
 
 `useAnnounce(text)` 在画面上出现一段话时让读屏念一遍，例如对话框里没做成的原因、横幅：
 
@@ -414,7 +415,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 列表条目的读屏操作
 
-文件：`row-actions.tsx`。第一套的 `ListRow`、`PhotoRow`、`PhotoCardFrame`、`CommentItem`、`MessageBubble` 用它接操作。
+文件：`accessibility/row-actions.tsx`。第一套的 `ListRow`、`PhotoRow`、`PhotoCardFrame`、`CommentItem`、`MessageBubble` 用它接操作。
 
 左滑、长按这些手势，读屏时做不了，要把等价的操作放进条目的读屏操作里：
 
@@ -427,7 +428,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 震动
 
-文件：`haptics.ts`，单独一个入口。
+文件：`press/haptics.ts`，单独一个入口。
 
 - 只在这几种时机震，普通按钮、切换页面、滚动和打字都不震：
 
@@ -447,7 +448,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 原位展开
 
-文件：`collapse.tsx`。折叠面板、横幅用它。
+文件：`motion/collapse.tsx`。折叠面板、横幅用它。
 
 - 展开时高度从 0 长到内容那么高，收起时反过来，下面的内容跟着让位；用 `normal` 出现、`fast` 离开。
 - 内容一直是原来的高度，靠外面裁掉，不会被压扁或重新折行。收起放完以后内容卸载。
@@ -455,7 +456,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 宽屏时的边距
 
-文件：`sides.ts`。
+文件：`page/sides.ts`。
 
 `contentSides` 算内容左右各让出多少：所在的那一块不到 `wide` 宽时铺满，够宽时最宽 `widest` 并居中；有左右安全区时让开，居中已经让够的不再多让；最后加上内容自己的边距。按所在的那一栏算，不看整个窗口。两个宽度由组件库定，安全区由组件库读好传进来。
 
@@ -463,19 +464,19 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 选中的标记跟着走
 
-文件：`follow.ts`。标签栏的底色、标签页的指示条和分页指示器用它；只有一套用过，以后可能会改。
+文件：`motion/follow.ts`。标签栏的底色、标签页的指示条和分页指示器用它；只有一套用过，以后可能会改。
 
 `useFollow` 返回标记现在的位置：第一次、和原来没有选中时直接放好，之后换到别处才滑过去。位置还没量出来（`undefined`）先不动；负数是没有选中的。标记只跟选中的值走，按下时不抢跑，切换被拦下时才不会滑过去又退回来。
 
 ## 一排标签
 
-文件：`tab-strip.ts`。标签页用它；只有一套用过，以后可能会改。
+文件：`page/tab-strip.ts`。标签页用它；只有一套用过，以后可能会改。
 
 `useTabStrip` 量每一项的位置，指示条按上一节的规则走到选中那一项的正中间。一排放不下、能横向滚动时，把选中的滚到中间，两边的都露出来；第一次直接放好，之后滑过去。标签的文字变长变短，指示条跟着调整。
 
 ## 标签栏换页
 
-文件：`tab-scenes.tsx`，能算的部分在 `scene-direction.ts`。第一套的 `TabPages` 用它；只有一套用过，以后可能会改。
+文件：`page/tab-scenes.tsx`，能算的部分在 `page/internal/scene-direction.ts`。第一套的 `TabPages` 用它；只有一套用过，以后可能会改。
 
 - 换到右边的一项，新页面从右边移入并淡入，旧页面往左让开并淡出；换到左边的反过来。各移多远由组件库定。
 - 打开过的页面一直留着，只是不画，滚动位置和填了一半的内容不丢；没打开过的不先渲染。
@@ -490,7 +491,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 轮播
 
-文件：`carousel.ts`，能算的部分在 `carousel-stops.ts`。只有一套用过，以后可能会改。
+文件：`page/carousel.ts`，能算的部分在 `page/internal/carousel-stops.ts`。只有一套用过，以后可能会改。
 
 - **翻页**：左右滑，滑得再快也只翻一张，停下时对齐。最后一张不够宽时停在滚得到的最右边。转屏、展开折叠屏以后还停在原来那张；图片变少了停在最后一张。
 - **自动翻**：传了 `stay` 才翻，翻到最后回到第一张。手指按着时停；自己翻过一次以后就不再自动翻。应用在后台、轮播滚出屏幕、只有一张、开着读屏或“减弱动态效果”时不翻。
@@ -500,7 +501,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 滚动的页面
 
-文件：`page-scroll.ts`、`scrolled.ts`。
+文件：`page/page-scroll.ts`、`page/scrolled.ts`。
 
 `usePageScroll` 管“上面一条栏、中间滚动、下面一条栏”的页面怎么滚，两条栏和页面长什么样由组件库画：
 
@@ -521,7 +522,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 滑块
 
-文件：`slider.ts`，能算的部分在 `slider-scale.ts`。
+文件：`picker/slider.ts`，能算的部分在 `picker/internal/slider-scale.ts`。
 
 `useSlider` 管单值和范围两种滑块，`value` 是一个数还是两个数决定是哪一种。
 
@@ -537,7 +538,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 滚轮
 
-文件：`wheel.ts`，能算的部分在 `wheel-math.ts`。选择器的每一列是一个滚轮。
+文件：`picker/wheel.ts`，能算的部分在 `picker/internal/wheel-math.ts`。选择器的每一列是一个滚轮。
 
 `useWheel` 管一列怎么滚，`useWheelRow` 管其中一行画在哪。看得见 5 行，三种行高和每一行缩小、变淡多少由组件库传。
 
@@ -553,7 +554,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 选择器
 
-文件：`picker.ts`，能算的部分在 `picker-columns.ts`。
+文件：`picker/picker.ts`，能算的部分在 `picker/internal/picker-columns.ts`。
 
 `usePicker` 管选择器有哪几列、滚到哪里算选了什么，写在弹层里面，每一列接一个滚轮。`source` 的 `type` 有四种：`list` 单列、`time` 时间、`datetime` 日期和时间、`cascade` 几级联动。
 
@@ -567,7 +568,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 裁剪
 
-文件：`crop.ts`，能算的部分在 `crop-math.ts`。
+文件：`media/crop.ts`，能算的部分在 `media/internal/crop-math.ts`。
 
 `useCrop` 管框不动、图片在下面拖动和缩放。框放在哪、多大由组件库算好传进来。
 
@@ -582,7 +583,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 左滑
 
-文件：`swipe-row.ts`，能算的部分在 `swipe-release.ts`。同一时间只展开一行，见“同一时间只展开一行”。
+文件：`list/swipe-row.ts`，能算的部分在 `list/internal/swipe-release.ts`。同一时间只展开一行，见“同一时间只展开一行”。
 
 `useSwipeRow` 管一行往左滑出几个操作。删除永远是最右边的一个，要点两次；一行停在收着、展开、确认删除三个地方。
 
@@ -599,7 +600,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 长按菜单
 
-文件：`long-press-menu.ts`，能算的部分在 `menu-place.ts`。
+文件：`overlay/long-press-menu.ts`，能算的部分在 `overlay/internal/menu-place.ts`。
 
 `useLongPressMenu` 管什么时候弹、选中以后什么时候执行；`placeMenu` 算菜单放在哪。菜单放在 `Overlay` 里面，被长按的条目再画一份在遮罩上面，由组件库画。
 
@@ -612,7 +613,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 索引条
 
-文件：`index-bar.ts`，能算的部分在 `index-at.ts`。
+文件：`list/index-bar.ts`，能算的部分在 `list/internal/index-at.ts`。
 
 `useIndexBar` 管通讯录右边那一列字母。
 
@@ -626,7 +627,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 下拉刷新
 
-文件：`pull-refresh.tsx`，能算的部分在 `pull-distance.ts`。
+文件：`list/pull-refresh.tsx`，能算的部分在 `list/internal/pull-distance.ts`。
 
 `PullRefresh` 是能下拉的 `ScrollView`，状态那一行画成什么样由组件库的 `status` 决定。不用系统的下拉刷新：两个系统长得不一样，也写不了文字。
 
@@ -642,7 +643,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 同一时间只展开一行
 
-文件：`open-row.ts`。左滑操作用它，整个应用共用一份，几套组件库混着放也只展开一行。
+文件：`list/open-row.ts`。左滑操作用它，整个应用共用一份，几套组件库混着放也只展开一行。
 
 - 展开一行时，别的行收回（`claimRow`）；一行收回或卸载以后让出位置（`releaseRow`）。
 - 手指按在别的行上（`touchRow`）、点别处或者开始滚动（列表和页面调用 `closeOpenRow`）时，展开的收回；按在展开的那一行里不收。
@@ -651,7 +652,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 进度
 
-文件：`progress.ts`。
+文件：`motion/progress.ts`。
 
 - 进度取 0 到 100 的整数，超出的按两头算；完成时固定是 100，失败时停在原来的位置。
 - 变化时滑过去，刚显示时直接停在当前进度上。
@@ -659,20 +660,20 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 图片加载
 
-文件：`image-load.ts`。
+文件：`media/image-load.ts`。
 
 - `useImageLoad` 分三步：`loading`、`loaded`、`error`。换了图或重试时回到 `loading` 并重新加载；地址还没拿到（`null`）一直算 `loading`。
 - 占位和失败时画什么由组件库定。读屏不停在图上，图里是什么由外面念；失败时要能重试。
 
 ## 文件大小
 
-文件：`file-size.ts`。满 1000 进一位，和手机自带的文件管理一样；从 MB 起不到 10 的带一位小数。同时写已经传了多少时，两个数用同一个单位。
+文件：`media/file-size.ts`。满 1000 进一位，和手机自带的文件管理一样；从 MB 起不到 10 的带一位小数。同时写已经传了多少时，两个数用同一个单位。
 
 测试：`test/file-size.test.ts`。
 
 ## 日期
 
-文件：`date.ts`。按手机所在时区的年、月、日算，不加减毫秒：有夏令时的地方一天不一定是 24 小时。日历从周一开始。
+文件：`picker/date.ts`。按手机所在时区的年、月、日算，不加减毫秒：有夏令时的地方一天不一定是 24 小时。日历从周一开始。
 
 测试：`test/date.test.ts`。
 

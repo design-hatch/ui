@@ -1,10 +1,19 @@
-// 按 catalog.ts 和 common/ 重写各组件库 package.json 里的 exports。加、删、挪组件以后运行。
-import { writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+// 重写移动端各个包 package.json 里的 exports：组件库按 catalog.ts 和 common/，基础库按 src/ 的目录。
+// 加、删、挪对外的文件以后运行。
+import { readFileSync, writeFileSync } from "node:fs";
+import { relative, resolve } from "node:path";
+import { baseExports } from "../src/base.ts";
+import { BASE_DIR } from "../src/boundaries.ts";
+import { root } from "../src/items.ts";
 import { libraryExports, loadLibraries } from "../src/libraries.ts";
 
-for (const library of await loadLibraries()) {
-  const manifest = { ...library.manifest, exports: libraryExports(library) };
-  writeFileSync(resolve(library.dir, "package.json"), JSON.stringify(manifest, null, 2) + "\n");
-  console.log(`已更新 packages/${library.name}/package.json 的 exports`);
+function write(dir: string, manifest: object, exports: Record<string, string>) {
+  const file = resolve(dir, "package.json");
+  writeFileSync(file, JSON.stringify({ ...manifest, exports }, null, 2) + "\n");
+  console.log(`已更新 ${relative(root, file)} 的 exports`);
 }
+
+const base = resolve(root, BASE_DIR);
+write(base, JSON.parse(readFileSync(resolve(base, "package.json"), "utf8")), baseExports(base));
+for (const library of await loadLibraries())
+  write(library.dir, library.manifest, libraryExports(library));

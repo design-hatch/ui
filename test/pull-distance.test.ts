@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pullDown } from "../packages/base-native/src/pull-distance.ts";
+import { pullDown } from "../packages/base-native/src/list/internal/pull-distance.ts";
 
 test("手指走两份，内容走一份", () => {
   assert.deepEqual(pullDown({ translation: 90, from: 10, held: 0, offset: 0 }), {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { indexAt } from "../packages/base-native/src/index-at.ts";
+import { indexAt } from "../packages/base-native/src/list/internal/index-at.ts";
 
 const bar = { height: 196, padding: 8, count: 10 };
 

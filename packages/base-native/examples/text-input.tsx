@@ -1,6 +1,6 @@
 import type { Ref } from "react";
 import { Pressable, Text, TextInput, type TextInputProps, View } from "react-native";
-import { type TextInputHandle, useTextInput } from "../src/text-input";
+import { type TextInputHandle, useTextInput } from "@ui/base-native/text-input";
 
 // 用法示例，只做类型检查，不打进包。
 

@@ -5,7 +5,7 @@ import {
   isInactive,
   sweptSideways,
   touchSlop,
-} from "../packages/base-native/src/press-state.ts";
+} from "../packages/base-native/src/press/internal/press-state.ts";
 
 test("平时和没做成时能点", () => {
   assert.equal(isInactive({ pressable: true }), false);

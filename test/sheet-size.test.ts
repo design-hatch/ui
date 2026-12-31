@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { sheetSize } from "../packages/base-native/src/sheet-size.ts";
+import { sheetSize } from "../packages/base-native/src/overlay/internal/sheet-size.ts";
 
 const NONE = { top: 0, left: 0, right: 0 };
 const sides = (width: number, insets: { left?: number; right?: number }) => {

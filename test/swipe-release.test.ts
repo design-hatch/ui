@@ -7,7 +7,7 @@ import {
   swipeOffset,
   swipeRelease,
   swipeStart,
-} from "../packages/base-native/src/swipe-release.ts";
+} from "../packages/base-native/src/list/internal/swipe-release.ts";
 
 test("从屏幕左右边缘 30 以内开始的留给系统返回", () => {
   assert.equal(startsAtEdge(29, 390), true);
