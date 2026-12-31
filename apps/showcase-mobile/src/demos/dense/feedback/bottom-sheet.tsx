@@ -124,7 +124,7 @@ export function BottomSheetDemo() {
         <Text className="text-dense-md text-dense-text-secondary">
           往下拖或点关闭，先在上面打开对话框；选“继续编辑”，弹层回到原位。
         </Text>
-        {/* 写在弹层里面才能叠在它上面 */}
+        {/* 写在弹层里面，两个系统上才都能叠在它上面 */}
         <Dialog
           visible={asking}
           title="放弃修改？"

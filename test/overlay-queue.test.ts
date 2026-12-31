@@ -8,7 +8,7 @@ import {
 } from "../packages/base-native/src/overlay-queue.ts";
 
 /** 一个要出现的浮层。shown 是轮到过几次，blocked 是被一个开着的挡住、要提示几次 */
-function overlay({ nested = false } = {}) {
+function overlay({ nested = false, stacks = false } = {}) {
   const key = {};
   const state = {
     key,
@@ -18,6 +18,7 @@ function overlay({ nested = false } = {}) {
     ask: () => {
       state.cancel = waitTurn(key, {
         nested,
+        stacks,
         onTurn: () => {
           state.shown += 1;
         },
@@ -182,4 +183,51 @@ test("被开着的挡住才提示，前面的正在离开时不提示", () => {
   gone(sheet.key);
   assert.deepEqual([blocked.shown, next.shown], [0, 1]);
   next.close();
+});
+
+// 下面是能叠起来的系统（Android）
+
+test("能叠：一个一直开着，后面最外层的马上出现，也不提示", () => {
+  const left = overlay({ stacks: true });
+  const [sheet, dialog] = [overlay({ stacks: true }), overlay({ stacks: true })];
+  assert.deepEqual([sheet.shown, dialog.shown], [1, 1]);
+  assert.deepEqual([sheet.blocked, dialog.blocked], [0, 0]);
+  dialog.close();
+  sheet.close();
+  const again = overlay({ stacks: true });
+  assert.equal(again.shown, 1);
+  again.close();
+  left.close();
+});
+
+test("能叠：仍要等正在离开的撤完，几个一起离开就等最后一个", () => {
+  const left = overlay({ stacks: true });
+  const [first, second] = [overlay({ stacks: true }), overlay({ stacks: true })];
+  startLeaving(first.key);
+  startLeaving(second.key);
+  const next = overlay({ stacks: true });
+  gone(first.key);
+  assert.equal(next.shown, 0);
+  gone(second.key);
+  assert.equal(next.shown, 1);
+  assert.equal(next.blocked, 0);
+  next.close();
+  left.close();
+});
+
+test("能叠：几个一起等的，撤完以后都出现；等的时候被关掉的不出现", () => {
+  const sheet = overlay({ stacks: true });
+  startLeaving(sheet.key);
+  const [first, canceled, last] = [
+    overlay({ stacks: true }),
+    overlay({ stacks: true }),
+    overlay({ stacks: true }),
+  ];
+  canceled.cancel();
+  gone(canceled.key);
+  assert.deepEqual([first.shown, last.shown], [0, 0]);
+  gone(sheet.key);
+  assert.deepEqual([first.shown, canceled.shown, last.shown], [1, 0, 1]);
+  first.close();
+  last.close();
 });
