@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Button } from "@ui/web/button";
 import { PageState, type PageStateProps } from "@ui/web/page-state";
 import type { SiteFooterProps } from "@ui/web/site-footer";
 import type { SiteHeaderProps } from "@ui/web/site-header";
@@ -35,11 +36,16 @@ export const NotFound = ({
 }: Frame & { illustration: ReactNode; homeHref: string; contactHref: string }) => (
   <StatusPage
     {...rest}
-    type="notfound"
     title="这个页面不存在"
-    description="链接可能已经失效，或者地址输错了。"
-    primary={{ label: "回到首页", href: homeHref }}
-    secondary={{ label: "联系我们", href: contactHref }}
+    message="链接可能已经失效，或者地址输错了。"
+    actions={
+      <>
+        <Button href={homeHref}>回到首页</Button>
+        <Button variant="secondary" href={contactHref}>
+          联系我们
+        </Button>
+      </>
+    }
   />
 );
 
@@ -51,11 +57,16 @@ export const NoAccess = ({
 }: Frame & { illustration: ReactNode; signInHref: string; homeHref: string }) => (
   <StatusPage
     {...rest}
-    type="denied"
     title="没有查看权限"
-    description="页面只对受邀的人开放，请联系分享的人。"
-    primary={{ label: "换个账号登录", href: signInHref }}
-    secondary={{ label: "回到首页", href: homeHref }}
+    message="页面只对受邀的人开放，请联系分享的人。"
+    actions={
+      <>
+        <Button href={signInHref}>换个账号登录</Button>
+        <Button variant="secondary" href={homeHref}>
+          回到首页
+        </Button>
+      </>
+    }
   />
 );
 
@@ -74,11 +85,10 @@ export const Maintenance = ({
   <SimplePage>
     <Middle>
       <PageState
-        type="maintenance"
         illustration={illustration}
         title={`正在维护，${until} 恢复`}
-        description="暂时不能访问，已保存的内容不受影响。"
-        primary={{ label: "查看进度", href: progressHref }}
+        message="暂时不能访问，已保存的内容不受影响。"
+        actions={<Button href={progressHref}>查看进度</Button>}
       />
     </Middle>
   </SimplePage>

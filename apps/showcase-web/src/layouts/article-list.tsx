@@ -1,3 +1,5 @@
+import { Inbox } from "lucide-react";
+import { Button } from "@ui/web/button";
 import { Chip, ChipGroup } from "@ui/web/chip";
 import { cx } from "@ui/web/lib";
 import { PageState } from "@ui/web/page-state";
@@ -66,18 +68,18 @@ export function ArticleList({
           </ul>
         ) : (
           <PageState
-            type="empty"
+            icon={<Inbox />}
             level={2}
             {...(newest
               ? {
                   title: "这里还没有文章",
-                  description: "换一类看看，或者从最新的开始读。",
-                  primary: categories[0] && { label: "看全部文章", href: categories[0].href },
+                  message: "换一类看看，或者从最新的开始读。",
+                  actions: categories[0] && <Button href={categories[0].href}>看全部文章</Button>,
                 }
               : {
                   title: "没有这一页",
-                  description: "后面没有更多文章了。",
-                  primary: { label: "回到第一页", href: pageHref(1) },
+                  message: "后面没有更多文章了。",
+                  actions: <Button href={pageHref(1)}>回到第一页</Button>,
                 })}
             className="py-10"
           />

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Button } from "@ui/web/button";
 import { Chip, ChipGroup } from "@ui/web/chip";
 import { cx, pageWidth } from "@ui/web/lib";
 import { NavLink } from "@ui/web/nav-link";
@@ -134,12 +135,11 @@ export function SiteSearch({
         {empty && (
           <div className="flex flex-1 flex-col justify-center gap-6 py-10 ui-tablet:pb-20">
             <PageState
-              type="search"
               level={2}
               title={`没有找到“${query}”`}
-              description="换一个更短的词，或者从下面的分类里找。"
+              message="换一个更短的词，或者从下面的分类里找。"
               illustration={nothing.illustration}
-              primary={{ label: "清空搜索", href: nothing.clearHref }}
+              actions={<Button href={nothing.clearHref}>清空搜索</Button>}
             />
             <ChipGroup label="从分类里找" centered>
               {nothing.topics.map(({ label, href }) => (

@@ -27,7 +27,7 @@ export const EventSignUpDone = ({
 }: EventSignUpDoneProps) => (
   <H5Page>
     <div className="flex flex-col gap-8 px-4 pt-16 pb-8">
-      <PageState type="success" title="报名成功" description="活动前一天会发短信提醒你。" />
+      <PageState tone="success" title="报名成功" message="活动前一天会发短信提醒你。" />
       <Card>
         <dl className="flex flex-col gap-4 text-ui-md">
           {[

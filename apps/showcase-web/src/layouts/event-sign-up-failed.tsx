@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@ui/web/button";
 import { PageState } from "@ui/web/page-state";
 import { toast } from "@ui/web/toast";
 import { H5Middle } from "./h5-page";
@@ -27,11 +28,19 @@ export function EventSignUpFailed({ onRetry, onEdit }: EventSignUpFailedProps) {
   return (
     <H5Middle>
       <PageState
-        type="failed"
+        tone="error"
         title="没有提交成功"
-        description="填写的内容还在，请检查网络后再提交一次。"
-        primary={{ label: "重新提交", onClick: () => void submit(), loading: busy }}
-        secondary={{ label: "返回修改", onClick: () => !busy && onEdit() }}
+        message="填写的内容还在，请检查网络后再提交一次。"
+        actions={
+          <>
+            <Button loading={busy} onClick={() => void submit()}>
+              重新提交
+            </Button>
+            <Button variant="secondary" onClick={() => !busy && onEdit()}>
+              返回修改
+            </Button>
+          </>
+        }
       />
     </H5Middle>
   );

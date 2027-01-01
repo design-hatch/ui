@@ -49,10 +49,10 @@ export function ContactForm({ sizes, privacyHref, replyTime, onSend }: ContactFo
     return (
       <div ref={done} tabIndex={-1} className="py-10 outline-none ui-tablet:py-20">
         <PageState
-          type="success"
+          tone="success"
           level={2}
           title="已经收到"
-          description={`我们会在${replyTime}回复到 ${sentTo}。`}
+          message={`我们会在${replyTime}回复到 ${sentTo}。`}
         />
       </div>
     );
