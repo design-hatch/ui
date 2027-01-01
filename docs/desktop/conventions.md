@@ -16,8 +16,10 @@
 - 选中分两种：现在在哪里（侧边栏、文件树）用 `lib.ts` 的 `currentSelected`，实心品牌色；选中了哪些（表格行、文件）用 `parts/selected.ts` 的 `contentSelected`，浅底色。
 - 组件里的样式和外面传的 `className`、`classNames` 用 `mergeClasses` 接，外面写的生效。它也会去掉组件自己写重了的：同一处先写 `pr-2` 又写 `px-3`，只剩后一个，要把更具体的写在后面。
 - 图标按钮排成一排、放不下要收进“更多”的，用 `parts/tools.tsx`，只收数组：每一个在外面是按钮，收进去是菜单项，要排在一起才算得出收几个。
-- 放在哪种底上由容器的 `ground-ui-*` 说，见[放在哪种底上](../conventions.md#放在哪种底上)。桌面端在 `theme.css` 里多加了两组：键帽读 `--ui-kbd-*`，分割线读 `--ui-divider`；输入框里的键帽换成 `--ui-field-kbd-*`，由 `field-box.ts` 换。次要按钮和 `subtle` 的图标按钮读 `--ui-soft-*`，所以没有“白底”这种变体；卡片封面上的操作由 `Card` 写 `ground-ui-image`。分段按钮的 `elevated` 高度、圆角都不同，是另一种样子，不跟着底色换。
-- 标题栏上的图标按钮，窗口失去焦点时自己变浅：标题栏那一条写了 `data-title-bar`。
+- 放在哪种底上由容器的 `ground-ui-*` 说，见[放在哪种底上](../conventions.md#放在哪种底上)。桌面端在 `theme.css` 里多加了几个变量：键帽读 `--ui-kbd-*`，灰标签、灰徽标这类本来就是灰的小块读 `--ui-neutral-bg`，有颜色的标签读 `--ui-tag-bg`，进度条和滑块的轨道读 `--ui-track-bg`，线读 `--ui-divider`。次要按钮和 `subtle` 的图标按钮读 `--ui-soft-*`，所以没有“白底”这种变体；卡片封面上的操作由 `Card` 写 `ground-ui-image`。分段按钮的 `elevated` 高度、圆角都不同，是另一种样子，不跟着底色换。
+- 选中的内容、输入框里面也是一种底：`ground-ui-picked` 是选中的浅品牌色，`ground-ui-idle` 是窗口没有焦点时换成的灰底，两个都由 `contentSelected` 带上；输入框里面是 `ground-ui-field`、正在改时 `ground-ui-field-white`、禁用时 `ground-ui-field-gray`，由 `field-box.ts` 换。要跟着换色的部件只读变量，不判断自己在不在选中的行里。加一种底时每个变量都要写到，不然会留下外面那层的值。
+- 标题栏上的字和图标，窗口失去焦点时自己变浅，写 `lib.ts` 的 `titleBarDim`：标题栏那一条写了 `data-title-bar`。
+- 禁用往里传用 `<fieldset disabled>`，里面的写 `in-[fieldset:disabled]:`，现成的有 `lib.ts` 的 `lockedText`、`lockedFill`。容器自己有 `disabled` 参数、里面又能放按钮的（文本框的前后、多行文本框的上下），把插槽包进 `<fieldset role="presentation" disabled>`。
 - 细线用 `border`、`outline` 画，不用高 1 的色块，也不用 `ring-1`：Windows 缩放到 125%、150% 时会发虚。
 - Windows 的高对比度会去掉所有影子，底色也都变成一样的。靠影子或底色才看得出边界、看得出选中的，补一条 `forced-colors:border` 或 `forced-colors:outline`；同一处写了 `outline-none` 的，再补 `forced-colors:outline-solid`，不然画不出来。
 - 图标的颜色写 `text-ui-*` 的字色，禁用的写 `text-ui-text-disabled`，高对比度下由主题换成系统的颜色。浏览器只换文字，不换图标，写死的颜色、拿描边色当图标的颜色都不会跟着换。

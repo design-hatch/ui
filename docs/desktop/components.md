@@ -148,7 +148,7 @@
 - 跟着窗口宽度、焦点变的那一份各算各的：外面写了 `w-80`，组件里 `@max-[750px]/window:w-50` 还在，窄窗口也要改就一起写。
 - 标题栏高 40、48，没有做成变量：Windows 右上角三个按钮、macOS 圆钮的位置由外壳画，要和 `electron/main.ts` 里的 `height` 一起改，见[接到外壳](shell.md)。
 - 层级都在窗口框里面算：遮罩 40，弹层 50，轻提示 60。页面自己盖在内容上的写到 39 以内。
-- 窗口框上有两个属性，页面可以跟着换样子：`data-platform` 是 `mac` 或 `windows`，`data-window-inactive` 是窗口没有焦点。选中的行写着 `data-picked`，里面的东西要反色时用 `in-data-picked:`。别的 `data-` 属性是组件自己用的，不要靠它们找元素。
+- 窗口框上有两个属性，页面可以跟着换样子：`data-platform` 是 `mac` 或 `windows`，`data-window-inactive` 是窗口没有焦点。选中的行写着 `data-picked`，里面自己拼的东西要换颜色时用 `in-data-picked:`；组件库的头像、标签、按钮、键帽自己会换。别的 `data-` 属性是组件自己用的，不要靠它们找元素。
 
 ## 看得见的字
 
