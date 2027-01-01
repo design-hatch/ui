@@ -443,7 +443,7 @@ import { useSides } from "@ui/mobile/use-sides";
   | `packed-pressable` 的 `usePackedPressable`                                     | `pressable` 的 `usePressable({ packed: true })`                                                             |
   | `sheet-list` 的 `useSheetList`                                                 | 从 `sheet-drag` 引用                                                                                        |
   | `switch` 的 `useSwitch`                                                        | `Switch`；自己画的用 `useToggle` 加 `usePressable`                                                          |
-  | `progress` 的 `useProgress`                                                    | `@ui/mobile/use-progress`                                                                                   |
+  | `progress` 的 `useProgress`                                                    | `@ui/mobile/use-progress`，不用传 `motion`                                                                  |
   | `environment`                                                                  | `@ui/mobile/environment`                                                                                    |
   | `toast`                                                                        | `@ui/mobile/toast`                                                                                          |
   | `sides` 的 `contentSides`                                                      | `@ui/mobile/use-sides` 的 `useSides`                                                                        |
