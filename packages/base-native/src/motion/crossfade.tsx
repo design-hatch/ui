@@ -40,11 +40,11 @@ export function Crossfade({ id, motion, children }: CrossfadeProps) {
   return (
     <>
       {shown.old && (
-        <Layer key={shown.old.key} motion={motion} leaving onGone={clear}>
+        <Layer key={shown.old.key} motion={motion} phase="leave" onGone={clear}>
           {shown.old.children}
         </Layer>
       )}
-      <Layer key={shown.key} motion={motion} fadeIn={shown.key > 0}>
+      <Layer key={shown.key} motion={motion} phase={shown.key > 0 ? "enter" : "static"}>
         {shown.children}
       </Layer>
     </>
@@ -54,33 +54,45 @@ export function Crossfade({ id, motion, children }: CrossfadeProps) {
 type LayerProps = {
   /** 所在组件库的那一份动效 */
   motion: Motion;
-  /** 出现时要不要淡入。第一次显示的那一份不用 */
-  fadeIn?: boolean;
-  /** 正在离开：不占位置，在正中间淡出 */
-  leaving?: boolean;
-  /** 淡出完调用，由外面把它卸载 */
-  onGone?: () => void;
   /** 这一份内容 */
   children: ReactNode;
-};
+} & (
+  | {
+      /**
+       * 怎么出现：
+       * - `static`：直接出现，第一次显示的那一份用
+       * - `enter`：淡入
+       */
+      phase: "static" | "enter";
+      /** 只有离开时才有 */
+      onGone?: never;
+    }
+  | {
+      /** 淡出离开：不占位置，在正中间 */
+      phase: "leave";
+      /** 淡出完调用，由外面把它卸载 */
+      onGone: () => void;
+    }
+);
 
-function Layer({ motion, fadeIn = false, leaving = false, onGone, children }: LayerProps) {
-  const progress = useSharedValue(fadeIn ? 0 : 1);
+function Layer({ motion, phase, onGone, children }: LayerProps) {
+  const leaving = phase === "leave";
+  const progress = useSharedValue(phase === "enter" ? 0 : 1);
   // 还在显示时量好的宽度，离开时用。离开以后不再量，那时的宽度是下面写死的
   const [width, setWidth] = useState<number>();
   const fade = useAnimatedStyle(() => ({ opacity: progress.get() }));
   useEffect(() => {
-    if (leaving) {
+    if (phase === "leave") {
       progress.set(
         withTiming(0, presenceTiming(motion, "normal", false), (finished) => {
           if (finished && onGone) scheduleOnRN(onGone);
         }),
       );
-    } else if (fadeIn) {
+    } else if (phase === "enter") {
       progress.set(withTiming(1, presenceTiming(motion, "normal", true)));
     }
     // onGone 和 motion 每次渲染都可能是新的，不能让它们把动画从头再放一遍
-  }, [leaving, fadeIn, progress]);
+  }, [phase, progress]);
   return (
     <Animated.View
       onLayout={leaving ? undefined : ({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
