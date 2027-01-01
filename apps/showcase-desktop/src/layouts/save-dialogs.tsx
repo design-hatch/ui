@@ -211,7 +211,7 @@ export function SaveListDialog({
       open={open}
       onOpenChange={onOpenChange}
       focusAfterClose={focusAfterClose}
-      wide
+      classNames={{ panel: "w-110" }}
       title={`有 ${left.length} 个文档还没保存`}
       message="不保存的话，这些改动会丢失。"
       onSubmit={save}

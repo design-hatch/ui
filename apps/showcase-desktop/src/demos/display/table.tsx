@@ -5,6 +5,7 @@ import {
   Folder,
   FolderOpen,
   Image,
+  Inbox,
   Pencil,
   Sheet,
   Trash2,
@@ -14,6 +15,7 @@ import { Button } from "@ui/desktop/button";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
 import { IconButton } from "@ui/desktop/icon-button";
+import { PageState } from "@ui/desktop/page-state";
 import { NameCell, Table, type TableColumn, type TableSort } from "@ui/desktop/table";
 import { Tag } from "@ui/desktop/tag";
 import { PersonCell } from "../../components/person-cell";
@@ -129,7 +131,7 @@ function TableLive({
       <div className={tableCard}>
         <ContextMenu menu={<TableMenu />}>
           <Table
-            inset
+            padded
             label="文件"
             className={all.length > 10 ? "h-80" : undefined}
             density={dense ? "sm" : "md"}
@@ -205,7 +207,7 @@ function TableFolders() {
       <div className={tableCard}>
         <ContextMenu menu={menu}>
           <Table
-            inset
+            padded
             label="项目文件"
             columns={TABLE_COLUMNS}
             rows={files}
@@ -267,7 +269,7 @@ const tableMany = inboxManyFiles(5000);
 
 export function TableDemo() {
   const shared = {
-    inset: true,
+    padded: true,
     label: "文件",
     columns: TABLE_COLUMNS,
     rowKey: tableKey,
@@ -289,13 +291,24 @@ export function TableDemo() {
       </Row>
       <Row label="没有数据">
         <div className={tableCard}>
-          <Table {...shared} rows={[]} />
+          <Table
+            {...shared}
+            rows={[]}
+            empty={
+              <PageState
+                icon={Inbox}
+                size="sm"
+                title="还没有内容"
+                message="新建或拖入文件后会显示在这里"
+              />
+            }
+          />
         </div>
       </Row>
       <Row label="不能选">
         <div className={tableCard}>
           <Table
-            inset
+            padded
             label="文件"
             columns={TABLE_COLUMNS}
             rows={inboxFiles.slice(0, 3)}

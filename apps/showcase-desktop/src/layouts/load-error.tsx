@@ -49,7 +49,7 @@ export function LoadError({ onRetry, detail }: LoadErrorProps) {
       <Dialog
         open={open}
         onOpenChange={setOpen}
-        wide
+        classNames={{ panel: "w-110" }}
         title="没有加载出来"
         message="一直不行的话，把下面这段发给客服。"
         onSubmit={async () => {

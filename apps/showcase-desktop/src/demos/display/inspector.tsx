@@ -2,33 +2,29 @@ import { TextAlignCenter, TextAlignEnd, TextAlignStart } from "lucide-react";
 import { useState } from "react";
 import { ColorField } from "@ui/desktop/color-field";
 import { NumberField } from "@ui/desktop/number-field";
-import {
-  PropertyGroup,
-  PropertyPanel,
-  PropertyRow,
-  PropertySwitch,
-} from "@ui/desktop/property-panel";
+import { InspectorGroup, Inspector, InspectorRow } from "@ui/desktop/inspector";
 import { SegmentedControl } from "@ui/desktop/segmented-control";
 import { SelectField } from "@ui/desktop/select-field";
+import { Switch } from "@ui/desktop/switch";
 import { TextField } from "@ui/desktop/text-field";
-import { PropertyEmpty } from "../../components/property-empty";
+import { InspectorEmpty } from "../../components/inspector-empty";
 import { Row } from "../../row";
 import { SWATCHES } from "../../samples/canvas-colors";
 
-const PROPERTY_ALIGNS = [
+const INSPECTOR_ALIGNS = [
   { value: "start", label: "左对齐", icon: TextAlignStart },
   { value: "center", label: "居中", icon: TextAlignCenter },
   { value: "end", label: "右对齐", icon: TextAlignEnd },
 ] as const;
-type PropertyAlign = (typeof PROPERTY_ALIGNS)[number]["value"];
+type InspectorAlign = (typeof INSPECTOR_ALIGNS)[number]["value"];
 
-const PROPERTY_LAYERS = [
+const INSPECTOR_LAYERS = [
   { value: "top", label: "置于顶层" },
   { value: "bottom", label: "置于底层" },
 ];
 
 /** 一行两个数值 */
-const PropertyPair = ({
+const InspectorPair = ({
   label,
   names,
   values,
@@ -37,7 +33,7 @@ const PropertyPair = ({
   names: readonly [string, string];
   values?: readonly [number, number];
 }) => (
-  <PropertyRow label={label}>
+  <InspectorRow label={label}>
     {names.map((name, index) => (
       <NumberField
         key={name}
@@ -48,23 +44,23 @@ const PropertyPair = ({
         defaultValue={values?.[index]}
       />
     ))}
-  </PropertyRow>
+  </InspectorRow>
 );
 
-function PropertySingle() {
+function InspectorSingle() {
   const [opacity, setOpacity] = useState(100);
   const [shown, setShown] = useState(true);
   return (
     <>
-      <PropertyGroup title="位置和大小">
-        <PropertyRow label="名称">
+      <InspectorGroup title="位置和大小">
+        <InspectorRow label="名称">
           <TextField label="名称" hideLabel clearable={false} defaultValue="图层 1" />
-        </PropertyRow>
-        <PropertyPair label="位置" names={["X", "Y"]} values={[120, 64]} />
-        <PropertyPair label="尺寸" names={["宽", "高"]} values={[320, 180]} />
-      </PropertyGroup>
-      <PropertyGroup title="外观">
-        <PropertyRow label="填充">
+        </InspectorRow>
+        <InspectorPair label="位置" names={["X", "Y"]} values={[120, 64]} />
+        <InspectorPair label="尺寸" names={["宽", "高"]} values={[320, 180]} />
+      </InspectorGroup>
+      <InspectorGroup title="外观">
+        <InspectorRow label="填充">
           <ColorField
             label="填充"
             hideLabel
@@ -73,41 +69,42 @@ function PropertySingle() {
             opacity={opacity}
             onOpacityChange={setOpacity}
           />
-        </PropertyRow>
-        <PropertyRow label="对齐">
-          <SegmentedControl label="对齐" iconOnly options={PROPERTY_ALIGNS} />
-        </PropertyRow>
-        <PropertyRow label="显示" end>
-          <PropertySwitch label="显示" checked={shown} onCheckedChange={setShown} />
-        </PropertyRow>
-      </PropertyGroup>
+        </InspectorRow>
+        <InspectorRow label="对齐">
+          <SegmentedControl label="对齐" iconOnly options={INSPECTOR_ALIGNS} />
+        </InspectorRow>
+        <InspectorRow
+          label="显示"
+          trailing={<Switch aria-label="显示" checked={shown} onCheckedChange={setShown} />}
+        />
+      </InspectorGroup>
     </>
   );
 }
 
-function PropertyMultiple() {
+function InspectorMultiple() {
   const [fill, setFill] = useState<string | null>(null);
-  const [align, setAlign] = useState<PropertyAlign | null>(null);
+  const [align, setAlign] = useState<InspectorAlign | null>(null);
   const [layer, setLayer] = useState<string | null>(null);
   /** 有的显示、有的没显示 */
   const [shown, setShown] = useState<boolean | null>(null);
   return (
-    <PropertyGroup title="已选 3 个对象">
-      <PropertyRow label="名称">
+    <InspectorGroup title="已选 3 个对象">
+      <InspectorRow label="名称">
         <TextField label="名称" hideLabel clearable={false} placeholder="多个值" />
-      </PropertyRow>
-      <PropertyPair label="位置" names={["X", "Y"]} />
-      <PropertyRow label="层级">
+      </InspectorRow>
+      <InspectorPair label="位置" names={["X", "Y"]} />
+      <InspectorRow label="层级">
         <SelectField
           label="层级"
           hideLabel
-          options={PROPERTY_LAYERS}
+          options={INSPECTOR_LAYERS}
           placeholder="多个值"
           value={layer}
           onValueChange={setLayer}
         />
-      </PropertyRow>
-      <PropertyRow label="填充">
+      </InspectorRow>
+      <InspectorRow label="填充">
         <ColorField
           label="填充"
           hideLabel
@@ -116,46 +113,47 @@ function PropertyMultiple() {
           value={fill}
           onValueChange={setFill}
         />
-      </PropertyRow>
-      <PropertyRow label="对齐">
+      </InspectorRow>
+      <InspectorRow label="对齐">
         <SegmentedControl
           label="对齐"
           iconOnly
-          options={PROPERTY_ALIGNS}
+          options={INSPECTOR_ALIGNS}
           value={align}
           onValueChange={setAlign}
         />
-      </PropertyRow>
-      <PropertyRow label="显示" end>
-        <PropertySwitch label="显示" checked={shown} onCheckedChange={setShown} />
-      </PropertyRow>
-    </PropertyGroup>
+      </InspectorRow>
+      <InspectorRow
+        label="显示"
+        trailing={<Switch aria-label="显示" checked={shown} onCheckedChange={setShown} />}
+      />
+    </InspectorGroup>
   );
 }
 
-export function PropertyPanelDemo() {
+export function InspectorDemo() {
   return (
     <>
       <Row label="选中一个">
-        <PropertyPanel>
-          <PropertySingle />
-        </PropertyPanel>
+        <Inspector>
+          <InspectorSingle />
+        </Inspector>
       </Row>
       <Row label="选中几个">
-        <PropertyPanel>
-          <PropertyMultiple />
-        </PropertyPanel>
+        <Inspector>
+          <InspectorMultiple />
+        </Inspector>
       </Row>
       <Row label="没有选中">
-        <PropertyPanel>
-          <PropertyEmpty />
-        </PropertyPanel>
+        <Inspector>
+          <InspectorEmpty />
+        </Inspector>
       </Row>
       <Row label="最窄，放不下">
         <div className="h-60">
-          <PropertyPanel width={240}>
-            <PropertySingle />
-          </PropertyPanel>
+          <Inspector width={240}>
+            <InspectorSingle />
+          </Inspector>
         </div>
       </Row>
     </>

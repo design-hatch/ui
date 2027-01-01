@@ -32,7 +32,7 @@ import { StatusIcon, type StatusTone } from "./status-icon.tsx";
 export type DialogResult = void | boolean | string;
 
 export type DialogClassNames = {
-  /** 整块面板，例如改宽度 */
+  /** 整块面板。默认宽 400，放列表、对比时写 w-110 */
   panel?: string;
   title?: string;
   message?: string;
@@ -63,8 +63,6 @@ export type DialogProps = {
    * 填写的内容从 data 里按输入框的 name 取，例如 data.get("name")
    */
   onSubmit?: (data: FormData) => DialogResult | Promise<DialogResult>;
-  /** 宽 440，放列表、对比时用。平时宽 400 */
-  wide?: boolean;
   /** 关掉时，打开它的地方可能已经没了时用（例如删掉的那一行）：返回焦点放到哪里。不传就放到它后面的那一个上 */
   focusAfterClose?: () => HTMLElement | null | undefined;
   /** 关好了：动画放完，焦点也还回去了 */
@@ -93,7 +91,7 @@ const FAILED = "没有完成，请重试";
  * （不能恢复的操作），焦点在“取消”上，回车等于取消。关掉后回到打开它的地方。点遮罩不关。只是先问一句的，用下面的 confirm()
  */
 export function Dialog(props: DialogProps) {
-  const { open, onOpenChange, wide = false, focusAfterClose, onClosed, classNames } = props;
+  const { open, onOpenChange, focusAfterClose, onClosed, classNames } = props;
   const popup = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -215,8 +213,7 @@ export function Dialog(props: DialogProps) {
               initialFocus={() => firstFocus(popup.current)}
               finalFocus={finalFocus}
               className={mergeClasses(
-                "pointer-events-auto flex max-h-full max-w-full rounded-ui-2xl bg-ui-bg-raised ground-ui-raised shadow-ui-lg outline-none forced-colors:border",
-                wide ? "w-110" : "w-100",
+                "pointer-events-auto flex max-h-full max-w-full rounded-ui-2xl bg-ui-bg-raised ground-ui-raised shadow-ui-lg outline-none forced-colors:border w-100",
                 centerMotion,
                 noDrag,
                 classNames?.panel,

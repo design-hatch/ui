@@ -185,7 +185,7 @@ function TreeLayers() {
         selected={selected}
         onSelectedChange={setSelected}
         defaultExpanded={["frame", "bar"]}
-        end={(node, active) => (
+        trailing={(node, active) => (
           <button
             type="button"
             aria-label={`隐藏${node.label}`}

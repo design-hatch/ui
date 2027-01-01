@@ -22,8 +22,7 @@ export type TreeProps = Omit<CollectionBoxProps, "onLoad"> &
      * 行尾的东西，例如图层的显示、锁定。平时要一直看得到的才放。
      * active 是键盘停在这一行：放按钮时写 tabIndex={active ? 0 : -1}，按 Tab 不用走遍每一行
      */
-    end?: (node: TreeNode, active: boolean) => ReactNode;
-    /** 只用来排布 */
+    trailing?: (node: TreeNode, active: boolean) => ReactNode;
     className?: string;
   };
 
@@ -41,7 +40,7 @@ export function Tree({
   defaultExpanded,
   onExpandedChange,
   onLoad,
-  end,
+  trailing,
   className,
   ref,
   ...props
@@ -153,7 +152,7 @@ export function Tree({
               loading={loading.has(node.key)}
               failed={failed.has(node.key)}
               field={place.rename && <RenameField {...place.rename} />}
-              end={end?.(node, place.active)}
+              trailing={trailing?.(node, place.active)}
             />
           );
         })}

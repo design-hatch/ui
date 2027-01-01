@@ -39,7 +39,7 @@ const NOBODY: ReadonlySet<string> = new Set();
 const writing = (id: string) => `text:${id}`;
 
 /**
- * 画布上的全部状态：图层、选中的、工具、看哪里。图层列表、画布和属性面板用的是同一份，
+ * 画布上的全部状态：图层、选中的、工具、看哪里。图层列表、画布和检查器用的是同一份，
  * 改了哪边都一起变
  */
 export function useCanvas({ initial, selected: first }: { initial: Layers; selected: string[] }) {
@@ -92,7 +92,7 @@ export function useCanvas({ initial, selected: first }: { initial: Layers; selec
   };
   const update = (change: (layers: Layers) => Layers, tag?: string) =>
     setHistory((now) => record(now, change(now.now), tag));
-  /** 改几层。锁住的照样能在属性面板里改，画布上拖的由外面先去掉 */
+  /** 改几层。锁住的照样能在检查器里改，画布上拖的由外面先去掉 */
   const change = (ids: ReadonlySet<string>, patch: (layer: Layer) => Layer, tag?: string) =>
     update((all) => changeLayers(all, ids, patch), tag && `${tag}:${[...ids].join()}`);
 

@@ -33,8 +33,11 @@ export type BreadcrumbProps = {
   items: readonly Crumb[];
   /** 读屏念的名称 */
   label?: string;
-  /** 只用来排布 */
   className?: string;
+  classNames?: {
+    /** 每一级。默认最宽 240 */
+    item?: string;
+  };
 };
 
 /** 分隔的箭头 12，两边各隔 2 */
@@ -48,7 +51,8 @@ const leastOf = ({ icon }: Crumb) => (icon ? 56 : 36);
  * 面包屑 Breadcrumb：显示当前位置，点任意一级可以返回。
  * 超过 4 级，或者一行放不下时，中间的收进“…”，点开可以选；还放不下时名称截断
  */
-export function Breadcrumb({ items, label = "当前位置", className }: BreadcrumbProps) {
+export function Breadcrumb({ items, label = "当前位置", className, classNames }: BreadcrumbProps) {
+  const crumb = mergeClasses(CRUMB, classNames?.item);
   const nav = useRef<HTMLElement>(null);
   const ruler = useRef<HTMLDivElement>(null);
   const here = useRef<HTMLSpanElement>(null);
@@ -141,7 +145,7 @@ export function Breadcrumb({ items, label = "当前位置", className }: Breadcr
                 </>
               )}
               <li style={{ minWidth: leastOf(item) }} className={cx("flex", !last && "shrink-3")}>
-                <Level item={item} current={last} here={here} />
+                <Level item={item} current={last} here={here} crumb={crumb} />
               </li>
             </Fragment>
           );
@@ -151,16 +155,18 @@ export function Breadcrumb({ items, label = "当前位置", className }: Breadcr
   );
 }
 
-const crumb =
+const CRUMB =
   "flex min-h-6 max-w-60 min-w-0 cursor-default items-center gap-1 rounded-ui-sm px-1.5 text-ui-sm select-none";
 
 type LevelProps = {
   item: Crumb;
   current: boolean;
   here: { current: HTMLSpanElement | null };
+  /** 一级的样子 */
+  crumb: string;
 };
 
-function Level({ item, current, here }: LevelProps) {
+function Level({ item, current, here, crumb }: LevelProps) {
   const { label, href, onSelect } = item;
   const select = onSelect && (() => onSelect());
   const text = useRef<HTMLSpanElement>(null);

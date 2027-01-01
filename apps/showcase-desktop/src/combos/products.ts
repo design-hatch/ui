@@ -24,8 +24,8 @@ export const PRODUCTS = {
     "pick-list": "勾选清单 PickList",
     "conflict-dialog": "同步冲突 ConflictDialog",
   },
-  表格和属性面板: {
+  表格和检查器: {
     "person-cell": "人这一格 PersonCell",
-    "property-empty": "没有选中 PropertyEmpty",
+    "inspector-empty": "没有选中 InspectorEmpty",
   },
 } as const satisfies Record<string, Record<string, string>>;

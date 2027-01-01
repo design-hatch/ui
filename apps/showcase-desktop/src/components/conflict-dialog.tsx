@@ -41,7 +41,7 @@ export function ConflictDialog({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      wide
+      classNames={{ panel: "w-110" }}
       title={`“${name}”有两个不同的版本`}
       message="保留两份时，会多出一个名字带“副本”的文件。"
       onSubmit={() => onResolve("both")}

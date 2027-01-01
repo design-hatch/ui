@@ -4,7 +4,7 @@ import { FloatingPanel } from "@ui/desktop/floating-panel";
 import { Kbd } from "@ui/desktop/kbd";
 import { cx } from "@ui/desktop/lib";
 import { RadioGroup } from "@ui/desktop/radio";
-import { SettingRow } from "@ui/desktop/setting-row";
+import { ControlRow } from "@ui/desktop/control-row";
 import { StatusIcon } from "@ui/desktop/status-icon";
 import { Switch } from "@ui/desktop/switch";
 import { FileItem } from "../components/file-item";
@@ -118,7 +118,7 @@ function Preferences({
           { value: "dark", label: "深色", picture: <Preview scheme="dark" /> },
         ]}
       />
-      <SettingRow
+      <ControlRow
         title="开机时启动"
         description="登录系统后在后台运行，不弹出窗口"
         className="rounded-ui-lg bg-ui-bg-page ground-ui-page forced-colors:outline"
@@ -126,7 +126,7 @@ function Preferences({
         {(control) => (
           <Switch {...control} checked={autoStart} onCheckedChange={onAutoStartChange} />
         )}
-      </SettingRow>
+      </ControlRow>
     </>
   );
 }

@@ -15,10 +15,16 @@ export type DropZoneProps = FilesDrop & {
   title?: string;
   /** 平时的说明，默认按格式和大小写成“支持 PDF、PNG、JPG，单个不超过 50 MB” */
   description?: string;
+  /** 文件拖在上面、松开就能收下时的标题，默认写一共几个：“松开即可添加 3 个文件” */
+  draggingTitle?: string;
+  /** 禁用时的标题 */
+  disabledTitle?: string;
   /** 不能上传的原因，禁用时替换说明，例如“当前没有上传权限” */
   disabledReason?: string;
   /** 另外查出来的错误，例如“表头和模板不一致”。格式、大小不对时组件自己会写 */
   error?: string;
+  /** 有 error 时的标题 */
+  errorTitle?: string;
   /**
    * 里面的图标和两行字全换掉，例如一张封面。写成函数能知道文件是不是正拖在上面。
    * 点哪里都会打开选文件，里面另有按钮时写 relative z-1
@@ -40,8 +46,11 @@ export type DropZoneState = {
 export function DropZone({
   title = "拖入文件，或点按选择",
   description,
+  draggingTitle,
+  disabledTitle = "暂时不能上传",
   disabledReason,
   error,
+  errorTitle = "没有加上",
   children,
   className,
   ...options
@@ -89,10 +98,10 @@ export function DropZone({
           look={disabled ? "disabled" : over ? "over" : failed ? "error" : "usual"}
           title={
             disabled
-              ? "暂时不能上传"
+              ? disabledTitle
               : over
-                ? dropTitle(drag)
-                : (wrong?.title ?? (error && !drag ? "没有加上" : title))
+                ? (draggingTitle ?? dropTitle(drag))
+                : (wrong?.title ?? (error && !drag ? errorTitle : title))
           }
           reason={reason}
           id={id}

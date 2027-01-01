@@ -27,6 +27,7 @@ export type LoadingProps =
       label: string;
       /** 点“取消”或按 Esc，每次打开只叫一次。在这里停掉任务，再把 open 改成 false */
       onCancel: () => void;
+      cancelLabel?: string;
     };
 
 /** 从出现算起等满 1 秒了没有，很快就好的不闪一下 */
@@ -40,7 +41,7 @@ function useWaited(): boolean {
 }
 
 /**
- * 加载 Loading：不知道进度时用，等待超过 1 秒才显示。首次加载优先用骨架屏 Skeleton。
+ * 加载 Loading：不知道进度时用，等待超过 1 秒才显示。首次加载优先用骨架屏 SkeletonGroup。
  * blocking 一打开就挡住操作，满 1 秒才看得见
  */
 export function Loading(props: LoadingProps) {
@@ -78,7 +79,7 @@ function Waiting({
 
 type BlockingProps = Extract<LoadingProps, { type: "blocking" }>;
 
-function Blocking({ open, label, onCancel }: BlockingProps) {
+function Blocking({ open, label, onCancel, cancelLabel = "取消" }: BlockingProps) {
   const popup = useRef<HTMLDivElement>(null);
   const { finalFocus, settle } = useDialogFocus(popup, open, undefined);
   /** 停掉任务也要一会儿，这中间再点、再按 Esc 不再叫 */
@@ -116,6 +117,7 @@ function Blocking({ open, label, onCancel }: BlockingProps) {
           label={label}
           cancelling={cancelling}
           onCancel={cancel}
+          cancelLabel={cancelLabel}
         />
       </AlertDialog.Portal>
     </AlertDialog.Root>
@@ -123,13 +125,14 @@ function Blocking({ open, label, onCancel }: BlockingProps) {
 }
 
 type CoverProps = Pick<BlockingProps, "label" | "onCancel"> & {
+  cancelLabel: string;
   cancelling: boolean;
   popup: RefObject<HTMLDivElement | null>;
   finalFocus: () => HTMLElement | false;
 };
 
 /** 每次打开都是新的，重新等 1 秒 */
-function Cover({ popup, finalFocus, label, cancelling, onCancel }: CoverProps) {
+function Cover({ popup, finalFocus, label, cancelling, onCancel, cancelLabel }: CoverProps) {
   const waited = useWaited();
   return (
     <div {...keepEvents} className="pointer-events-none absolute inset-0 z-50">
@@ -167,7 +170,7 @@ function Cover({ popup, finalFocus, label, cancelling, onCancel }: CoverProps) {
               {label}
             </AlertDialog.Title>
             <Button variant="secondary" loading={cancelling} onClick={onCancel}>
-              取消
+              {cancelLabel}
             </Button>
           </div>
         </AlertDialog.Popup>

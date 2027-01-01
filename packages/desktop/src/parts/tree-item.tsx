@@ -28,7 +28,7 @@ export type TreeItemProps = Omit<ComponentProps<"div">, "children"> & {
   /** 正在改名时，换掉名称的输入框 */
   field?: ReactNode;
   /** 行尾的东西，例如图层的显示、锁定 */
-  end?: ReactNode;
+  trailing?: ReactNode;
 };
 
 /** 树节点 TreeItem：树里的一行。只管样子，展开、选中、改名、拖动由外面的 Tree 管 */
@@ -40,7 +40,7 @@ export function TreeItem({
   loading = false,
   failed = false,
   field,
-  end,
+  trailing,
   className,
   style,
   ...rest
@@ -107,7 +107,7 @@ export function TreeItem({
           <FileLabel name={node.label} folder={folder} />
         </span>
       )}
-      {!field && (failed || end) && (
+      {!field && (failed || trailing) && (
         <span data-collection-off="" className="ml-auto flex shrink-0 items-center gap-1">
           {failed && (
             <span title="没有加载出来，再展开一次重试" className="flex">
@@ -117,7 +117,7 @@ export function TreeItem({
               />
             </span>
           )}
-          {end}
+          {trailing}
         </span>
       )}
     </div>

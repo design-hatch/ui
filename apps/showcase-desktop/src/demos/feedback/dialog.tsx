@@ -132,7 +132,7 @@ const DIALOG_CONTENTS: [string, DialogDemoCase][] = [
   [
     "清单，只给人看",
     {
-      wide: true,
+      classNames: { panel: "w-110" },
       title: "把 24 个文件移到回收站？",
       message: "30 天内可以从回收站找回来。",
       actions: dialogActions(<DialogSubmit>移到回收站</DialogSubmit>),
@@ -197,7 +197,7 @@ function DialogDemoPick({ label, files }: { label: string; files: readonly Dialo
       <Dialog
         open={open}
         onOpenChange={setOpen}
-        wide
+        classNames={{ panel: "w-110" }}
         title={`有 ${files.length} 个文档还没保存`}
         message="不保存的话，这些改动会丢失。"
         actions={dialogActions(

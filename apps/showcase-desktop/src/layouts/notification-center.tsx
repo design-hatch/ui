@@ -42,8 +42,8 @@ export function NotificationCenter({
   const list = useRef<HTMLDivElement>(null);
   return (
     <Popover
-      bare
       aria-label="通知"
+      classNames={{ panel: "w-auto rounded-ui-xl", content: "gap-0 overflow-hidden p-0" }}
       side="top"
       sideOffset={8}
       trigger={trigger}

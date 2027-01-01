@@ -8,23 +8,29 @@ import { NavLink } from "../common/nav-link.tsx";
 import { useLocked } from "../parts/use-locked.ts";
 
 /** 交给右边的控件，直接展开：读屏念这一行的标题和说明，这一行禁用时控件也禁用 */
-export type SettingControl = {
+export type RowControl = {
   "aria-labelledby": string;
   "aria-describedby": string | undefined;
   disabled: boolean;
 };
 
+export type ControlRowClassNames = {
+  /** 标题和说明那一块 */
+  content?: string;
+};
+
 type RowBase = {
-  title: string;
-  /** 打开后会怎样。要重启才生效的写在这里 */
+  title: ReactNode;
+  /**
+   * 打开后会怎样，要重启才生效的也写在这里。禁用时跟着变灰；换成不能改的原因时不该变灰，
+   * 自己包一层写颜色：<span className="text-ui-text-tertiary">由管理员统一设置</span>
+   */
   description?: ReactNode;
   icon?: IconComponent;
   /** 整行变灰，右边的控件也点不动 */
   disabled?: boolean;
-  /** 不能改的原因，例如“由管理员统一设置，不能在这里改”。禁用时写在说明的位置，不跟着变灰 */
-  reason?: ReactNode;
-  /** 只用来排布 */
   className?: string;
+  classNames?: ControlRowClassNames;
 };
 
 type RowRight =
@@ -34,18 +40,18 @@ type RowRight =
        * {(control) => <Switch {...control} checked={…} />}。有文字的按钮、
        * 自己带标题的 SelectField（写 hideLabel）直接放
        */
-      children: ReactNode | ((control: SettingControl) => ReactNode);
-      value?: undefined;
+      children: ReactNode | ((control: RowControl) => ReactNode);
+      trailing?: undefined;
       href?: undefined;
       onClick?: undefined;
     }
   | (Target & {
       children?: undefined;
-      /** 只显示的内容，例如版本号。和 href、onClick 一起传时，写在箭头前面 */
-      value?: ReactNode;
+      /** 右边只给人看的内容，例如版本号。和 href、onClick 一起传时，写在箭头前面 */
+      trailing?: ReactNode;
     });
 
-export type SettingRowProps = RowBase & RowRight;
+export type ControlRowProps = RowBase & RowRight;
 
 const CONTROL =
   "[role=switch], [role=checkbox], [role=combobox], input, select, textarea, button, a[href]";
@@ -74,32 +80,30 @@ function press(slot: HTMLElement | null) {
 }
 
 /**
- * 设置项 SettingRow：左边写清是什么，右边放控件，改动立刻生效。几项放进一个 SettingGroup。
+ * 控件行 ControlRow：左边写清是什么，右边放控件，改动立刻生效。点标题等于点控件。几行放进一个 ControlGroup。
  * 传了 href 或 onClick 时，整行点了进入下一级
  */
-export function SettingRow({
+export function ControlRow({
   title,
   description,
   icon: Icon,
   disabled = false,
-  reason,
   className,
+  classNames = {},
   children,
-  value,
+  trailing,
   href,
   onClick,
-}: SettingRowProps) {
+}: ControlRowProps) {
   const id = useId();
   const row = useRef<HTMLDivElement>(null);
   const slot = useRef<HTMLFieldSetElement>(null);
   const wasOpen = useWasOpen(slot);
   // 链接放在 <fieldset disabled> 里，浏览器不会禁用它
   const locked = useLocked(row);
-  const why = disabled && reason;
-  const note = why || description;
   const names = {
     "aria-labelledby": `${id}title`,
-    "aria-describedby": note ? `${id}description` : undefined,
+    "aria-describedby": description ? `${id}description` : undefined,
   };
   const opens = href !== undefined || onClick !== undefined;
   // 两个颜色不能一起写，后写的不一定盖得住前面的
@@ -122,7 +126,7 @@ export function SettingRow({
       )}
     >
       {Icon && <Icon size={20} className={cx("shrink-0", secondary)} />}
-      <div className="flex min-w-0 flex-1 flex-col items-start">
+      <div className={mergeClasses("flex min-w-0 flex-1 flex-col items-start", classNames.content)}>
         {opens ? (
           <RowName
             disabled={disabled || locked}
@@ -130,7 +134,7 @@ export function SettingRow({
             onClick={onClick}
             // 名称只有标题，现在的值和说明另外念
             describedBy={
-              [value !== undefined && `${id}value`, names["aria-describedby"]]
+              [trailing !== undefined && `${id}trailing`, names["aria-describedby"]]
                 .filter(Boolean)
                 .join(" ") || undefined
             }
@@ -157,12 +161,9 @@ export function SettingRow({
             {title}
           </span>
         )}
-        {note && (
-          <div
-            id={names["aria-describedby"]}
-            className={cx("text-ui-xs wrap-anywhere", why ? "text-ui-text-tertiary" : secondary)}
-          >
-            {note}
+        {description && (
+          <div id={names["aria-describedby"]} className={cx("text-ui-xs wrap-anywhere", secondary)}>
+            {description}
           </div>
         )}
       </div>
@@ -171,15 +172,15 @@ export function SettingRow({
           {typeof children === "function" ? children({ ...names, disabled }) : children}
         </fieldset>
       )}
-      {value !== undefined && (
+      {trailing !== undefined && (
         <div
-          id={`${id}value`}
+          id={`${id}trailing`}
           className={cx(
             "max-w-1/2 shrink-0 text-right font-ui-number text-ui-sm wrap-anywhere",
             secondary,
           )}
         >
-          {value}
+          {trailing}
         </div>
       )}
       {opens && <ChevronRight size={16} className={cx("shrink-0", secondary)} />}
@@ -194,7 +195,7 @@ function RowName({
   onClick,
   describedBy,
   children,
-}: Target & { disabled: boolean; describedBy: string | undefined; children: string }) {
+}: Target & { disabled: boolean; describedBy: string | undefined; children: ReactNode }) {
   const look = {
     "aria-describedby": describedBy,
     className: cx(
@@ -221,16 +222,21 @@ function RowName({
   );
 }
 
-export type SettingGroupProps = {
+export type ControlGroupProps = {
   /** 组名，写在卡片上方 */
-  title?: string;
-  /** 几个 SettingRow */
+  title?: ReactNode;
+  /** 几个 ControlRow */
   children: ReactNode;
   className?: string;
+  classNames?: {
+    title?: string;
+    /** 放着几行的白卡片 */
+    content?: string;
+  };
 };
 
-/** 设置组 SettingGroup：同类的设置放进一张白卡片，直接放在窗口底色上 */
-export function SettingGroup({ title, children, className }: SettingGroupProps) {
+/** 一组控件行 ControlGroup：同类的几行放进一张白卡片，直接放在窗口底色上 */
+export function ControlGroup({ title, children, className, classNames = {} }: ControlGroupProps) {
   const id = useId();
   return (
     <div
@@ -241,12 +247,20 @@ export function SettingGroup({ title, children, className }: SettingGroupProps) 
       {title && (
         <div
           id={id}
-          className="px-2 text-ui-sm font-ui-semibold wrap-anywhere text-ui-text-secondary"
+          className={mergeClasses(
+            "px-2 text-ui-sm font-ui-semibold wrap-anywhere text-ui-text-secondary",
+            classNames.title,
+          )}
         >
           {title}
         </div>
       )}
-      <div className="flex flex-col rounded-ui-xl bg-ui-bg-surface ground-ui-surface py-1 shadow-ui-sm forced-colors:border">
+      <div
+        className={mergeClasses(
+          "flex flex-col rounded-ui-xl bg-ui-bg-surface ground-ui-surface py-1 shadow-ui-sm forced-colors:border",
+          classNames.content,
+        )}
+      >
         {children}
       </div>
     </div>

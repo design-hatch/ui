@@ -7,7 +7,7 @@ import { PageState } from "@ui/desktop/page-state";
 import { HotkeyField, type TakenShortcut } from "@ui/desktop/hotkey-field";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { SelectField } from "@ui/desktop/select-field";
-import { SettingGroup, SettingRow } from "@ui/desktop/setting-row";
+import { ControlGroup, ControlRow } from "@ui/desktop/control-row";
 import { Switch } from "@ui/desktop/switch";
 import { Toolbar } from "@ui/desktop/toolbar";
 import { ContentColumn } from "./content-column";
@@ -84,16 +84,20 @@ export function PreferencesPage({
     const master = off && titleOf(categories, needs);
     const base = {
       title,
-      description,
+      // 不能改的原因不跟着变灰
+      description: master ? (
+        <span className="text-ui-text-tertiary">先打开“{master}”</span>
+      ) : (
+        description
+      ),
       disabled: off,
-      reason: master ? `先打开“${master}”` : undefined,
     };
-    if (setting.type === "value") return <SettingRow key={key} {...base} value={setting.text} />;
+    if (setting.type === "value") return <ControlRow key={key} {...base} trailing={setting.text} />;
     if (setting.type === "link")
-      return <SettingRow key={key} {...base} value={setting.text} onClick={() => onOpen(key)} />;
+      return <ControlRow key={key} {...base} trailing={setting.text} onClick={() => onOpen(key)} />;
     if (setting.type === "switch")
       return (
-        <SettingRow key={key} {...base}>
+        <ControlRow key={key} {...base}>
           {(control) => (
             <Switch
               {...control}
@@ -101,11 +105,11 @@ export function PreferencesPage({
               onCheckedChange={(on) => onChange(key, on)}
             />
           )}
-        </SettingRow>
+        </ControlRow>
       );
     if (setting.type === "select")
       return (
-        <SettingRow key={key} {...base}>
+        <ControlRow key={key} {...base}>
           <SelectField
             label={title}
             hideLabel
@@ -115,12 +119,12 @@ export function PreferencesPage({
             disabled={off}
             className="w-40"
           />
-        </SettingRow>
+        </ControlRow>
       );
     const used = takenBefore(hotkeys, key);
     return (
       <div key={key} data-setting={key} className="contents">
-        <SettingRow {...base}>
+        <ControlRow {...base}>
           <HotkeyField
             label={title}
             hideLabel
@@ -132,16 +136,16 @@ export function PreferencesPage({
             onRecordingChange={onRecordingChange}
             className="w-50"
           />
-        </SettingRow>
+        </ControlRow>
       </div>
     );
   };
 
   const groups: ReactNode = word
     ? found.map(({ key, label, settings }) => (
-        <SettingGroup key={key} title={label}>
+        <ControlGroup key={key} title={label}>
           {settings.map(row)}
-        </SettingGroup>
+        </ControlGroup>
       ))
     : category?.sections.map(({ title, settings }, index) => (
         // 一个分类里的几组不会变
@@ -157,7 +161,7 @@ export function PreferencesPage({
               }
             />
           )}
-          <SettingGroup title={title}>{settings.map(row)}</SettingGroup>
+          <ControlGroup title={title}>{settings.map(row)}</ControlGroup>
         </Fragment>
       ));
 

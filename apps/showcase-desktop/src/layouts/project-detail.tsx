@@ -13,7 +13,7 @@ import { cx } from "@ui/desktop/lib";
 import { List, ListItem, ListRow, ListTitle } from "@ui/desktop/list-item";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { SegmentedControl } from "@ui/desktop/segmented-control";
-import { SettingRow } from "@ui/desktop/setting-row";
+import { ControlRow } from "@ui/desktop/control-row";
 import { Switch } from "@ui/desktop/switch";
 import { Tabs } from "@ui/desktop/tabs";
 import { Tag, type TagTone } from "@ui/desktop/tag";
@@ -214,15 +214,15 @@ export function ProjectDetail({
     activity: <Activity items={activity} />,
     settings: (
       <div className="-mx-4 flex flex-col">
-        <SettingRow title="进度" description="写在名称旁边，大家都看得到">
+        <ControlRow title="进度" description="写在名称旁边，大家都看得到">
           <SegmentedControl
             label="进度"
             options={STATUSES}
             value={project.status}
             onValueChange={(next) => edit({ status: next })}
           />
-        </SettingRow>
-        <SettingRow title="有新动态时通知我">
+        </ControlRow>
+        <ControlRow title="有新动态时通知我">
           {(names) => (
             <Switch
               {...names}
@@ -230,7 +230,7 @@ export function ProjectDetail({
               onCheckedChange={(notify) => edit({ notify })}
             />
           )}
-        </SettingRow>
+        </ControlRow>
       </div>
     ),
   };

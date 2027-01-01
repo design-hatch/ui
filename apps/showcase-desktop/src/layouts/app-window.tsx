@@ -92,7 +92,7 @@ export type AppWindowProps = Pick<
   /** 窗口能做的事，例如“偏好设置”。打开、关掉侧边栏和状态栏这里已经接好，页面自己的用 useCommands */
   actions?: Actions;
   onSettings: () => void;
-  /** 右边再加的一张卡，例如 PropertyPanel。窗口窄于 968 时自己收起 */
+  /** 右边再加的一张卡，例如 Inspector。窗口窄于 968 时自己收起 */
   inspector?: ReactNode;
   /** 应用自己的横幅，例如新版本已准备好。由 ContentColumn 放在标题行和内容中间 */
   notice?: ReactNode;

@@ -87,7 +87,7 @@ export function InboxTable({
   return (
     <Table
       {...listProps(view)}
-      inset
+      padded
       className="min-h-0 flex-1"
       columns={columnsAt(now)}
       widths={widths}

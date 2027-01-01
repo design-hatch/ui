@@ -116,7 +116,7 @@ export function FolderView({
     return (
       <Table
         {...common}
-        inset
+        padded
         columns={columnsOf(files, places)}
         rows={rows}
         rowKey={keyOf}
