@@ -3,7 +3,8 @@ import { Button } from "@ui/desktop/button";
 import { NumberField } from "@ui/desktop/number-field";
 import { Row } from "../../row";
 
-const NUMBER_CARD = "flex max-w-180 flex-col gap-5 rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm";
+const NUMBER_CARD =
+  "flex max-w-180 flex-col gap-5 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm";
 const NUMBER_WIDTH = { label: "宽度", unit: "px", min: 1, max: 200, description: "1 到 200" };
 
 export function NumberFieldDemo() {
@@ -103,7 +104,7 @@ export function NumberFieldDemo() {
         <output className="text-ui-xs text-ui-text-secondary">{sent}</output>
       </form>
       <div className="flex">
-        <NumberField label="窗口底色上" on="page" defaultValue={120} className="w-50" />
+        <NumberField label="窗口底色上" defaultValue={120} className="w-50" />
       </div>
     </>
   );

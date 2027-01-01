@@ -232,7 +232,7 @@ export function MessageInput({
         disabled
           ? "bg-ui-bg-disabled"
           : cx(
-              "cursor-text bg-ui-bg-surface shadow-ui-sm",
+              "cursor-text bg-ui-bg-surface ground-ui-surface shadow-ui-sm",
               lockedFill,
               "has-[textarea:focus]:outline-2 has-[textarea:focus]:-outline-offset-2 has-[textarea:focus]:outline-ui-border-focus",
             ),

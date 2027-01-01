@@ -186,7 +186,7 @@ function SidebarResizable({ platform, name }: { platform: Platform; name: string
           onValueChange={setWidth}
         />
       )}
-      <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 rounded-ui-xl bg-ui-bg-surface p-4 shadow-ui-sm">
+      <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-4 shadow-ui-sm">
         <Button variant="secondary" onClick={() => setCollapsed(!collapsed)}>
           {collapsed ? "展开" : "收成图标栏"}
         </Button>

@@ -29,7 +29,7 @@ function TitleBarWindow({
       className={`h-26 max-w-full ${className}`}
       titleBar={<TitleBar icon={<BrandLogo type="mark" size={16} />} {...bar} />}
     >
-      <p className="flex flex-1 items-center justify-center rounded-ui-xl bg-ui-bg-surface text-ui-xs text-ui-text-secondary shadow-ui-sm">
+      <p className="flex flex-1 items-center justify-center rounded-ui-xl bg-ui-bg-surface ground-ui-surface text-ui-xs text-ui-text-secondary shadow-ui-sm">
         {label}
       </p>
     </WindowFrame>
@@ -39,8 +39,8 @@ function TitleBarWindow({
 function TitleBarTools() {
   return (
     <>
-      <IconButton icon={Bell} label="通知" dim />
-      <IconButton icon={Settings} label="设置" dim />
+      <IconButton icon={Bell} label="通知" />
+      <IconButton icon={Settings} label="设置" />
     </>
   );
 }
@@ -61,7 +61,7 @@ export function TitleBarDemo() {
                 active={active}
                 label={`${name}，标题${focus}`}
                 title="窗口标题"
-                end={platform === "mac" && <IconButton icon={PanelLeft} label="显示侧边栏" dim />}
+                end={platform === "mac" && <IconButton icon={PanelLeft} label="显示侧边栏" />}
               />
               <TitleBarWindow
                 platform={platform}
@@ -69,7 +69,7 @@ export function TitleBarDemo() {
                 label={`${name}，带工具${focus}`}
                 title="窗口标题"
                 nav={<BackForward onBack={() => {}} />}
-                search={<SearchField on="page" placeholder="搜索" shortcut="mod+f" />}
+                search={<SearchField placeholder="搜索" shortcut="mod+f" />}
                 end={<TitleBarTools />}
               />
             </div>
@@ -83,7 +83,7 @@ export function TitleBarDemo() {
             className="w-105"
             label={`${name}，标题太长`}
             title="第三季度市场部与设计部联合推进的线下活动复盘和下一步安排（最终版）"
-            end={platform === "mac" && <IconButton icon={PanelLeft} label="显示侧边栏" dim />}
+            end={platform === "mac" && <IconButton icon={PanelLeft} label="显示侧边栏" />}
           />
           <TitleBarWindow
             platform={platform}
@@ -91,7 +91,7 @@ export function TitleBarDemo() {
             label={`${name}，宽 700，标题太长`}
             title="第三季度市场部与设计部联合推进的线下活动复盘和下一步安排（最终版）"
             nav={<BackForward />}
-            search={<SearchField on="page" placeholder="搜索" />}
+            search={<SearchField placeholder="搜索" />}
             end={<TitleBarTools />}
           />
           <TitleBarWindow
@@ -119,7 +119,7 @@ export function TitleBarDemo() {
             ]}
           />
         }
-        search={<SearchField on="page" placeholder="搜索" />}
+        search={<SearchField placeholder="搜索" />}
       />
     </div>
   );

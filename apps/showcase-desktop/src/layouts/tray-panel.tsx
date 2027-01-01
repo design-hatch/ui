@@ -47,7 +47,7 @@ export function TrayPanel({
   return (
     <main
       className={cx(
-        "flex w-90 flex-col overflow-clip rounded-ui-xl bg-ui-bg-raised select-none",
+        "flex w-90 flex-col overflow-clip rounded-ui-xl bg-ui-bg-raised ground-ui-raised select-none",
         floatingWindow,
       )}
     >

@@ -128,7 +128,6 @@ export function MenuBarDemo() {
           ref={search}
           label="查找"
           description="选“编辑”里的“查找”，焦点到这里"
-          on="page"
           className="w-60"
         />
         <span className="text-ui-sm text-ui-text-secondary">刚才选了：{last}</span>

@@ -4,7 +4,7 @@ import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { Row } from "../../row";
 
 const scrollBarRows = (count: number) => Array.from({ length: count }, (_, index) => index + 1);
-const scrollBarCard = "rounded-ui-xl bg-ui-bg-surface shadow-ui-sm";
+const scrollBarCard = "rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm";
 
 export function ScrollBarDemo() {
   const [count, setCount] = useState(3);
@@ -54,7 +54,7 @@ export function ScrollBarDemo() {
             ))}
           </div>
         </ScrollArea>
-        <Button variant="elevated" onClick={() => setCount(count < 9 ? count + 3 : 3)}>
+        <Button variant="secondary" onClick={() => setCount(count < 9 ? count + 3 : 3)}>
           {count < 9 ? "再加 3 条" : "只留 3 条"}
         </Button>
       </Row>

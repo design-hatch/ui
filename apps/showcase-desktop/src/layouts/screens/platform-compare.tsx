@@ -21,7 +21,7 @@ function CommandRow({ id }: { id: CommandId }) {
 
 /** 对话框同一时间只能开一个，两个平台要并排，所以照着画一份。按钮的先后是真的组件排的 */
 const SaveDialog = () => (
-  <div className="w-100 rounded-ui-2xl bg-ui-bg-raised p-6 shadow-ui-md forced-colors:border">
+  <div className="w-100 rounded-ui-2xl bg-ui-bg-raised ground-ui-raised p-6 shadow-ui-md forced-colors:border">
     <p className="text-ui-lg font-semibold text-ui-text-primary">要保存对“项目计划”的更改吗？</p>
     <p className="mt-1 text-ui-sm text-ui-text-secondary">不保存的话，这次的改动会丢失。</p>
     <ActionRow
@@ -94,7 +94,7 @@ const SIDES = [
 /** 两个平台不一样的几处，一行一样，左右对着看。都只是样子，点不了 */
 export const PlatformCompare = () => (
   // 描边画在里面，内边距少写 1，内容才停在 32 和 16
-  <main className="h-full overflow-auto rounded-ui-lg border border-ui-border-default bg-ui-bg-surface px-7.75 py-3.75">
+  <main className="h-full overflow-auto rounded-ui-lg border border-ui-border-default bg-ui-bg-surface ground-ui-surface px-7.75 py-3.75">
     <h1 className="sr-only">macOS 和 Windows 的差别</h1>
     <table className="w-full min-w-255 table-fixed text-left text-ui-sm text-ui-text-primary">
       <thead>

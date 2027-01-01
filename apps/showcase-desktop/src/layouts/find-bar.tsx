@@ -78,7 +78,7 @@ export function FindBar({
         onClose();
       }}
       className={cx(
-        "absolute top-3 right-3 z-1 flex w-95 max-w-[calc(100%-24px)] flex-col gap-2 rounded-ui-xl bg-ui-bg-raised p-2",
+        "absolute top-3 right-3 z-1 flex w-95 max-w-[calc(100%-24px)] flex-col gap-2 rounded-ui-xl bg-ui-bg-raised ground-ui-raised p-2",
         floatingWindow,
       )}
     >

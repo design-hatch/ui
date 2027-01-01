@@ -27,9 +27,7 @@ export const SkeletonBlock = ({ className }: { className: string }) => (
   <span
     aria-hidden
     className={cx(
-      "block max-w-full shrink-0 animate-pulse bg-ui-bg-sunken [animation-duration:1.5s] [animation-timing-function:linear] motion-reduce:animate-none forced-colors:border",
-      // 放在浮层里时深一点，不然和浮层的底太近
-      "in-[.bg-ui-bg-raised]:bg-ui-border-default",
+      "block max-w-full shrink-0 animate-pulse bg-(--ui-skeleton-bg) [animation-duration:1.5s] [animation-timing-function:linear] motion-reduce:animate-none forced-colors:border",
       className,
     )}
   />

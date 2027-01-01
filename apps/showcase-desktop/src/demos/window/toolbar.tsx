@@ -177,7 +177,7 @@ function ToolbarSelect() {
       ) : (
         <ToolbarBrowse />
       )}
-      <div className="flex items-center gap-3 rounded-ui-xl bg-ui-bg-surface p-4 shadow-ui-sm">
+      <div className="flex items-center gap-3 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-4 shadow-ui-sm">
         <Button variant="secondary" onClick={() => setCount(count + 1)}>
           再选一项
         </Button>
@@ -298,7 +298,7 @@ export function ToolbarDemo() {
             count="3 项没开始"
             views={
               <SegmentedControl
-                on="page"
+                variant="elevated"
                 label="范围"
                 options={TOOLBAR_SPANS}
                 value={span}

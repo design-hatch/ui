@@ -527,7 +527,7 @@ function Codes({
             placeholder="未设置"
             autoComplete="off"
             spellCheck={false}
-            className={fieldInput()}
+            className={fieldInput}
           />
         </BaseField.Root>
         {opacity !== undefined && (
@@ -541,7 +541,7 @@ function Codes({
               aria-label="不透明度"
               inputMode="numeric"
               autoComplete="off"
-              className={fieldInput()}
+              className={fieldInput}
             />
           </BaseField.Root>
         )}

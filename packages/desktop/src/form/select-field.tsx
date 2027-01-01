@@ -17,7 +17,7 @@ import {
   OptionTitle,
 } from "./option-panel.tsx";
 import { Field, type FieldTexts } from "../parts/field.tsx";
-import { fieldBox, fieldIcon, type Surface } from "../parts/field-box.ts";
+import { fieldBox, fieldIcon } from "../parts/field-box.ts";
 import { floatingLayer } from "../parts/floating.ts";
 import { initials } from "../parts/typeahead.ts";
 import { useCloseOnLock } from "../parts/use-close-on-lock.ts";
@@ -37,8 +37,6 @@ export type SelectFieldProps<Value extends string> = FieldTexts & {
   placeholder?: string;
   /** 框里最前面的图标。不写就用选中那一项的 */
   icon?: IconComponent;
-  /** 直接放在窗口底色上时用 page，不然和背景太近 */
-  on?: Surface;
   disabled?: boolean;
   name?: string;
   /** 能用它把焦点移进来 */
@@ -56,7 +54,6 @@ export function SelectField<Value extends string>({
   description,
   error,
   required,
-  on,
   options,
   value,
   defaultValue = null,
@@ -117,7 +114,6 @@ export function SelectField<Value extends string>({
             "w-full gap-2 pr-2 text-left select-none",
             fieldBox({
               size: "md",
-              on,
               error: Boolean(error),
               disabled,
               empty: text === undefined,

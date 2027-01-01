@@ -243,7 +243,7 @@ export function SettingGroup({ title, children, className }: SettingGroupProps) 
           {title}
         </div>
       )}
-      <div className="flex flex-col rounded-ui-xl bg-ui-bg-surface py-1 shadow-ui-sm forced-colors:border">
+      <div className="flex flex-col rounded-ui-xl bg-ui-bg-surface ground-ui-surface py-1 shadow-ui-sm forced-colors:border">
         {children}
       </div>
     </div>

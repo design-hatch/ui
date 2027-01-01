@@ -61,8 +61,6 @@ export type IconButtonProps = Omit<
   selected?: boolean;
   /** 右上角的圆点，表示有新内容 */
   dot?: boolean;
-  /** 放在标题栏上的传：窗口失去焦点时变浅，照样能点 */
-  dim?: boolean;
   className?: string;
 };
 
@@ -76,7 +74,6 @@ export function IconButton({
   size = "md",
   selected,
   dot = false,
-  dim = false,
   disabled,
   className,
   ...rest
@@ -111,7 +108,8 @@ export function IconButton({
             : selected
               ? look.selected
               : look.box,
-          dim && "in-data-window-inactive:text-ui-text-disabled",
+          // 标题栏上的，窗口失去焦点时变浅，照样能点
+          "in-data-title-bar:in-data-window-inactive:text-ui-text-disabled",
           className,
         )}
       >

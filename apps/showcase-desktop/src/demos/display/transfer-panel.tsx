@@ -99,7 +99,7 @@ function TransferLive() {
   return (
     <div className="relative flex h-96 w-full items-start gap-3">
       <Button onClick={() => start([])}>全部传得完</Button>
-      <Button variant="elevated" onClick={() => start(["2", "4"])}>
+      <Button variant="secondary" onClick={() => start(["2", "4"])}>
         有两个会失败
       </Button>
       <Button variant="ghost" onClick={() => setOpen(true)} disabled={open || items.length === 0}>
@@ -129,7 +129,7 @@ export function TransferPanelDemo() {
   return (
     <>
       <Row label="传输项">
-        <ul className="flex flex-wrap gap-6 rounded-ui-xl bg-ui-bg-surface p-3 shadow-ui-sm">
+        <ul className="flex flex-wrap gap-6 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-3 shadow-ui-sm">
           {TRANSFER_STATES.map(([label, transfer]) => (
             <TransferItem key={label} transfer={transfer} className="w-86" {...TRANSFER_ACTIONS} />
           ))}

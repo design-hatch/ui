@@ -9,7 +9,7 @@ export const floatingShadow =
 
 /** 浮层的底，不带动效 */
 export const floatingBase = cx(
-  "rounded-ui-lg bg-ui-bg-raised outline-none",
+  "rounded-ui-lg bg-ui-bg-raised ground-ui-raised outline-none",
   floatingShadow,
   noDrag,
 );

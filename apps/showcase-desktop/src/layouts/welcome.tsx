@@ -94,13 +94,13 @@ export function Welcome({
           </div>
         </div>
         <div className="flex flex-col gap-3">
-          <Button ref={first} variant="elevated" size="lg" icon={FilePlus} onClick={onNew}>
+          <Button ref={first} variant="secondary" size="lg" icon={FilePlus} onClick={onNew}>
             新建文档
           </Button>
-          <Button variant="elevated" size="lg" icon={FolderOpen} onClick={onOpenFile}>
+          <Button variant="secondary" size="lg" icon={FolderOpen} onClick={onOpenFile}>
             打开文件…
           </Button>
-          <Button variant="elevated" size="lg" icon={LayoutTemplate} onClick={onTemplate}>
+          <Button variant="secondary" size="lg" icon={LayoutTemplate} onClick={onTemplate}>
             从模板创建
           </Button>
         </div>
@@ -113,7 +113,7 @@ export function Welcome({
       <section
         ref={card}
         {...keep}
-        className="flex min-w-0 flex-1 flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface shadow-ui-sm forced-colors:outline"
+        className="flex min-w-0 flex-1 flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm forced-colors:outline"
       >
         <div className="flex h-11 shrink-0 items-center gap-3 px-5 pt-1">
           <h2 className="min-w-0 flex-1 text-ui-sm font-semibold">最近打开</h2>

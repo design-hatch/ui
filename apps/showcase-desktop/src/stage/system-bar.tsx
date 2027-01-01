@@ -153,7 +153,7 @@ function AppMenus({ frame, openMenu }: { frame: HTMLIFrameElement | null; openMe
                 <Menu.Popup
                   ref={label === open ? popup : undefined}
                   finalFocus={frame ? false : undefined}
-                  className="min-w-50 rounded-ui-lg border border-ui-border-default bg-ui-bg-raised p-1 text-ui-sm text-ui-text-primary shadow-[var(--shadow-ui-lg),0_3px_10px_var(--ui-shadow-lg-color)] outline-none select-none"
+                  className="min-w-50 rounded-ui-lg border border-ui-border-default bg-ui-bg-raised ground-ui-raised p-1 text-ui-sm text-ui-text-primary shadow-[var(--shadow-ui-lg),0_3px_10px_var(--ui-shadow-lg-color)] outline-none select-none"
                 >
                   {groups.map((ids, index) => (
                     <Fragment key={ids[0]}>

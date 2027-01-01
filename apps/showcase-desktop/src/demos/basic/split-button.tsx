@@ -32,29 +32,39 @@ export function SplitButtonDemo() {
   };
   return (
     <>
-      {SPLIT_BUTTON_LOOKS.map(({ label, ...look }) => (
-        <Row key={label} label={label}>
-          <SplitButton {...look} menu={SPLIT_BUTTON_MENU}>
-            保存
-          </SplitButton>
-          <SplitButton {...look} icon={Plus} menu={SPLIT_BUTTON_MENU}>
-            新建
-          </SplitButton>
-          <SplitButton {...look} loading menu={SPLIT_BUTTON_MENU}>
-            正在保存
-          </SplitButton>
-          <SplitButton {...look} disabled menu={SPLIT_BUTTON_MENU}>
-            保存
-          </SplitButton>
+      <div className="flex flex-col gap-4 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm">
+        {SPLIT_BUTTON_LOOKS.map(({ label, ...look }) => (
+          <Row key={label} label={label}>
+            <SplitButton {...look} menu={SPLIT_BUTTON_MENU}>
+              保存
+            </SplitButton>
+            <SplitButton {...look} icon={Plus} menu={SPLIT_BUTTON_MENU}>
+              新建
+            </SplitButton>
+            <SplitButton {...look} loading menu={SPLIT_BUTTON_MENU}>
+              正在保存
+            </SplitButton>
+            <SplitButton {...look} disabled menu={SPLIT_BUTTON_MENU}>
+              保存
+            </SplitButton>
+          </Row>
+        ))}
+        <Row label="整块禁用">
+          <fieldset disabled className="flex gap-3">
+            <SplitButton menu={SPLIT_BUTTON_MENU}>保存</SplitButton>
+            <SplitButton variant="secondary" menu={SPLIT_BUTTON_MENU}>
+              保存
+            </SplitButton>
+          </fieldset>
         </Row>
-      ))}
-      <Row label="整块禁用">
-        <fieldset disabled className="flex gap-3">
-          <SplitButton menu={SPLIT_BUTTON_MENU}>保存</SplitButton>
-          <SplitButton variant="secondary" menu={SPLIT_BUTTON_MENU}>
-            保存
-          </SplitButton>
-        </fieldset>
+      </div>
+      <Row label="窗口底色上">
+        <SplitButton variant="secondary" menu={SPLIT_BUTTON_MENU}>
+          保存
+        </SplitButton>
+        <SplitButton variant="secondary" disabled menu={SPLIT_BUTTON_MENU}>
+          保存
+        </SplitButton>
       </Row>
       <Row label="走一遍">
         <span className="w-40 text-ui-sm text-ui-text-secondary">刚才：{last}</span>

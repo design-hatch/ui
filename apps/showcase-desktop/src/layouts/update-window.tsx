@@ -39,7 +39,7 @@ function UpdateBody({
       {progress}
       <ScrollArea
         label="更新内容"
-        className="min-h-0 flex-1 rounded-ui-lg bg-ui-bg-page forced-colors:outline"
+        className="min-h-0 flex-1 rounded-ui-lg bg-ui-bg-page ground-ui-page forced-colors:outline"
       >
         <div className="flex flex-col gap-2 p-4 text-ui-sm select-text">
           <h2 className="font-semibold">更新内容</h2>

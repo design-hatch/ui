@@ -73,7 +73,7 @@ export function DocumentTabsDemo() {
           onDropOver={(value) => setDropped(`${value} 放在了内容上`)}
           onDragOver={(_, at) => setOver(at !== null)}
         />
-        <div className="flex h-24 w-full items-center justify-center rounded-ui-xl bg-ui-bg-surface text-ui-sm text-ui-text-secondary shadow-ui-sm">
+        <div className="flex h-24 w-full items-center justify-center rounded-ui-xl bg-ui-bg-surface ground-ui-surface text-ui-sm text-ui-text-secondary shadow-ui-sm">
           {over ? "放在这里" : dropped}
         </div>
       </Row>

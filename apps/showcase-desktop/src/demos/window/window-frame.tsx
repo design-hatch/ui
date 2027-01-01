@@ -16,7 +16,7 @@ import { Toolbar } from "@ui/desktop/toolbar";
 import { WindowFrame, type WindowFrameProps } from "@ui/desktop/window-frame";
 import { NAVIGATION } from "../../samples/navigation";
 
-const windowFrameCard = "rounded-ui-xl bg-ui-bg-surface shadow-ui-sm";
+const windowFrameCard = "rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm";
 
 const WindowFrameMenus = () => (
   <MenuBar
@@ -63,7 +63,6 @@ function WindowFrameApp({ platform }: { platform: Platform }) {
     <IconButton
       icon={PanelLeft}
       label={sidebar ? "隐藏侧边栏" : "显示侧边栏"}
-      dim
       onClick={() => setSidebar(!sidebar)}
     />
   );
@@ -77,7 +76,7 @@ function WindowFrameApp({ platform }: { platform: Platform }) {
           <TitleBar
             icon={<BrandLogo type="mark" size={16} />}
             nav={<BackForward onBack={() => {}} />}
-            search={<SearchField on="page" placeholder="搜索" />}
+            search={<SearchField placeholder="搜索" />}
             end={toggle}
           />
         )

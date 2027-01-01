@@ -5,7 +5,7 @@ import { Link } from "@ui/desktop/link";
 import { Row } from "../../row";
 
 const CHECKBOX_CARD =
-  "flex max-w-180 flex-col gap-4 rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm";
+  "flex max-w-180 flex-col gap-4 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm";
 const CHECKBOX_NOTICES = ["有人回复我", "文件传完了", "每周小结"];
 
 export function CheckboxDemo() {

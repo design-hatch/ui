@@ -3,7 +3,8 @@ import { Button } from "@ui/desktop/button";
 import { RadioGroup, type RadioOption } from "@ui/desktop/radio";
 import { Row } from "../../row";
 
-const RADIO_CARD = "flex max-w-180 flex-col gap-4 rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm";
+const RADIO_CARD =
+  "flex max-w-180 flex-col gap-4 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm";
 const RADIO_PAIR = [
   { value: "off", label: "选项文字" },
   { value: "on", label: "选项文字" },

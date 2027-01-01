@@ -55,7 +55,7 @@ export function QuickEntry({
   return (
     <main
       className={cx(
-        "flex w-140 flex-col gap-3 rounded-ui-2xl bg-ui-bg-raised p-4 select-none",
+        "flex w-140 flex-col gap-3 rounded-ui-2xl bg-ui-bg-raised ground-ui-raised p-4 select-none",
         floatingWindow,
       )}
     >

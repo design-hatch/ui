@@ -46,7 +46,6 @@ export function PasswordField({
   required,
   className,
   size = "md",
-  on,
   disabled,
   readOnly,
   ref,
@@ -97,7 +96,7 @@ export function PasswordField({
             onMouseDown={focusFieldInput}
             className={cx(
               "gap-2",
-              fieldBox({ size, on, error: Boolean(error), disabled, readOnly }),
+              fieldBox({ size, error: Boolean(error), disabled, readOnly }),
               size === "md" ? "pr-1" : "pr-2",
             )}
           >
@@ -122,7 +121,7 @@ export function PasswordField({
                 setCapsLock(false);
                 onBlur?.(event);
               }}
-              className={fieldInput()}
+              className={fieldInput}
             />
             <Tooltip label={revealed ? "隐藏密码" : "显示密码"} placement="bottom">
               <BasePasswordField.Toggle

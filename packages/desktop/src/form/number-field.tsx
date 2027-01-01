@@ -14,13 +14,7 @@ import {
 import { flushSync } from "react-dom";
 import { cx, isComposing, layer, lockedText } from "../common/lib.ts";
 import { Field, type FieldTexts } from "../parts/field.tsx";
-import {
-  fieldBox,
-  fieldIcon,
-  fieldInput,
-  focusFieldInput,
-  type Surface,
-} from "../parts/field-box.ts";
+import { fieldBox, fieldIcon, fieldInput, focusFieldInput } from "../parts/field-box.ts";
 import { createNumberDraft } from "../parts/number-draft.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
 import { useLeaveOnPress } from "../parts/use-leave-on-press.ts";
@@ -46,7 +40,6 @@ type NumberProps = {
   prefix?: ReactNode;
   /** 写在后面的单位，例如“px”“%” */
   unit?: ReactNode;
-  on?: Surface;
   disabled?: boolean;
   readOnly?: boolean;
   name?: string;
@@ -89,7 +82,6 @@ export function NumberField(props: NumberFieldProps) {
     placeholder,
     prefix,
     unit,
-    on,
     disabled = false,
     readOnly = false,
     name,
@@ -141,7 +133,7 @@ export function NumberField(props: NumberFieldProps) {
         if (target === input.current && !away.current) draft.settle();
       }}
       className={cx(
-        fieldBox({ on, error: Boolean(error), disabled, readOnly }),
+        fieldBox({ error: Boolean(error), disabled, readOnly }),
         "min-h-8 rounded-ui-md",
         plain ? "gap-2 px-2" : cx("gap-1 pl-3", readOnly ? "pr-3" : "pr-1"),
       )}
@@ -173,7 +165,7 @@ export function NumberField(props: NumberFieldProps) {
             currentTarget.focus();
           });
         }}
-        className={cx("peer", fieldInput(), "font-ui-number placeholder:font-ui-sans")}
+        className={cx("peer", fieldInput, "font-ui-number placeholder:font-ui-sans")}
       />
       {unit && (
         <span className={cx("text-ui-xs peer-focus:text-ui-text-tertiary", fieldIcon(disabled))}>

@@ -6,17 +6,14 @@ import { usePlatform } from "../common/platform.tsx";
 import { type Shortcut, shortcutKeys, shortcutText } from "../common/shortcut.ts";
 
 const TONES = {
-  /** 白卡片里 */
-  default: { chip: "bg-ui-bg-sunken text-ui-text-secondary", plain: "text-ui-text-tertiary" },
+  default: {
+    chip: "bg-(--ui-kbd-bg) text-ui-text-secondary shadow-(--ui-kbd-shadow)",
+    plain: "text-(color:--ui-kbd-text)",
+  },
   /** 深色底上，例如文字提示里 */
   inverse: {
     chip: "border border-ui-border-strong text-ui-text-inverse",
     plain: "text-ui-text-inverse",
-  },
-  /** 窗口底色、凹陷底上 */
-  raised: {
-    chip: "bg-ui-bg-raised text-ui-text-secondary shadow-ui-sm",
-    plain: "text-ui-text-secondary",
   },
 } as const;
 
@@ -25,7 +22,7 @@ export type KbdProps = {
   shortcut: Shortcut;
   /** 说明文字、命令面板里用键帽，菜单里用纯文字 */
   type?: "chip" | "plain";
-  /** 放在什么底上 */
+  /** 颜色跟着放在哪种底上走，只有深色的底要传 inverse */
   tone?: keyof typeof TONES;
   className?: string;
 };

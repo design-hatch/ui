@@ -71,7 +71,7 @@ const TABLE_COLUMNS: readonly TableColumn<InboxFile>[] = [
 
 const tableKey = ({ id }: InboxFile) => id;
 const tableLabel = ({ name }: InboxFile) => name;
-const tableCard = "w-full overflow-hidden rounded-ui-xl bg-ui-bg-surface";
+const tableCard = "w-full overflow-hidden rounded-ui-xl bg-ui-bg-surface ground-ui-surface";
 
 const tableSorted = (rows: readonly InboxFile[], { key, direction }: TableSort) => {
   const by = (a: InboxFile, b: InboxFile) =>

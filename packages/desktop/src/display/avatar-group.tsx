@@ -1,9 +1,6 @@
 import { Avatar } from "./avatar.tsx";
 import { cx } from "../common/lib.ts";
 
-/** 描边要和底下的颜色一样，看起来才像隔开的 */
-const RINGS = { panel: "*:ring-ui-bg-surface", page: "*:ring-ui-bg-page" } as const;
-
 export type AvatarGroupProps = {
   /** 按重要的先后排 */
   people: readonly { name: string; src?: string }[];
@@ -11,8 +8,6 @@ export type AvatarGroupProps = {
   max?: number;
   /** 一共多少人。people 只取了前几个时才传 */
   total?: number;
-  /** 放在哪种底上：白色的卡片、表格用 panel，窗口底色上用 page */
-  on?: keyof typeof RINGS;
   /** 只用来排布，例如 ml-auto */
   className?: string;
 };
@@ -22,7 +17,6 @@ export function AvatarGroup({
   people,
   max = 3,
   total = people.length,
-  on = "panel",
   className,
 }: AvatarGroupProps) {
   const shown = people.slice(0, max);
@@ -33,7 +27,11 @@ export function AvatarGroup({
     <span
       role="img"
       aria-label={rest === 0 ? names : names ? `${names}等 ${total} 人` : `${total} 人`}
-      className={cx("inline-flex shrink-0 -space-x-1 *:ring-2", RINGS[on], className)}
+      // 描边和底下的颜色一样，看起来才像隔开的
+      className={cx(
+        "inline-flex shrink-0 -space-x-1 *:ring-2 *:ring-(color:--ui-ground)",
+        className,
+      )}
     >
       {shown.map(({ name, src }, index) => (
         <Avatar key={`${index}-${name}`} name={name} src={src} size="sm" />

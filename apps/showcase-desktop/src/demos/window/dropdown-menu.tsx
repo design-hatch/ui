@@ -73,7 +73,7 @@ export function DropdownMenuDemo() {
         <DropdownMenu
           width="sm"
           trigger={
-            <Button variant="elevated" icon={ArrowDownUp}>
+            <Button variant="secondary" icon={ArrowDownUp}>
               排序
             </Button>
           }
@@ -96,7 +96,7 @@ export function DropdownMenuDemo() {
         <DropdownMenu
           width="sm"
           trigger={
-            <Button variant="elevated" icon={Columns3}>
+            <Button variant="secondary" icon={Columns3}>
               列
             </Button>
           }

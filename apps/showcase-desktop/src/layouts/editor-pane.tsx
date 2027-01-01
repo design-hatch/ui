@@ -187,7 +187,7 @@ export function EditorPane({
       <section
         aria-label={shown?.name ?? "没有打开的文档"}
         data-paper=""
-        className="flex min-h-0 flex-1 flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface shadow-ui-sm forced-colors:outline"
+        className="flex min-h-0 flex-1 flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm forced-colors:outline"
       >
         <div className="relative flex min-h-0 flex-1 flex-col">
           {open.map(

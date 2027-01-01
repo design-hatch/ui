@@ -139,7 +139,7 @@ function DialogDemoButton({ label, ...dialog }: DialogDemoCase & { label: string
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="elevated" onClick={() => setOpen(true)}>
+      <Button variant="secondary" onClick={() => setOpen(true)}>
         {label}
       </Button>
       <Dialog {...dialog} open={open} onOpenChange={setOpen} />
@@ -154,7 +154,7 @@ function DialogDemoPick({ label, files }: { label: string; files: readonly Dialo
   return (
     <>
       <Button
-        variant="elevated"
+        variant="secondary"
         onClick={() => {
           setPicked(new Set(files.map(({ key }) => key)));
           setOpen(true);
@@ -188,7 +188,7 @@ function DialogDemoChoose() {
   return (
     <>
       <Button
-        variant="elevated"
+        variant="secondary"
         onClick={() => {
           setVersion(null);
           setOpen(true);
@@ -257,7 +257,7 @@ export function DialogDemo() {
           <DialogDemoButton key={label} label={label} {...dialog} />
         ))}
         <Button
-          variant="elevated"
+          variant="secondary"
           onClick={() => {
             setError("");
             setCreating(true);
@@ -300,7 +300,7 @@ export function DialogDemo() {
         ))}
       </Row>
       <Row label="一层套一层">
-        <Button variant="elevated" onClick={() => setOuter(true)}>
+        <Button variant="secondary" onClick={() => setOuter(true)}>
           打开
         </Button>
         <Dialog
@@ -322,7 +322,7 @@ export function DialogDemo() {
       </Row>
       <Row label="先问一句">
         <Button
-          variant="elevated"
+          variant="secondary"
           onClick={async () => {
             const agreed = await confirm({
               title: "移到“归档”？",

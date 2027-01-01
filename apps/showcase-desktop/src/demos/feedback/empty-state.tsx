@@ -4,7 +4,7 @@ import { Button } from "@ui/desktop/button";
 import { EmptyState } from "@ui/desktop/empty-state";
 import { Row } from "../../row";
 
-const emptyStateCard = "w-90 rounded-ui-xl bg-ui-bg-surface";
+const emptyStateCard = "w-90 rounded-ui-xl bg-ui-bg-surface ground-ui-surface";
 
 function EmptyStateRetry() {
   const [times, setTimes] = useState(0);

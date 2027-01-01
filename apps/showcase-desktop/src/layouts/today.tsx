@@ -108,7 +108,7 @@ export function Today({ todos, query = "", now, onAdd, onDoneChange, onRemove }:
                 )
               }
             >
-              <div className="overflow-clip rounded-ui-xl bg-ui-bg-surface shadow-ui-sm forced-colors:outline">
+              <div className="overflow-clip rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm forced-colors:outline">
                 {shown.length ? (
                   <ul ref={list} aria-label="今天的事" className="flex flex-col py-1">
                     {shown.map((todo) => (
@@ -147,7 +147,6 @@ function AddField({
       label="添加一件事"
       labelHidden
       size="lg"
-      on="page"
       icon={Plus}
       placeholder="添加一件事，按回车确认"
       value={text}

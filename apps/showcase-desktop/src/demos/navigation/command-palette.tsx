@@ -99,19 +99,19 @@ export function CommandPaletteDemo() {
   return (
     <>
       <Row label="命令面板">
-        <Button variant="elevated" onClick={() => setOpen("all")}>
+        <Button variant="secondary" onClick={() => setOpen("all")}>
           打开命令面板
         </Button>
-        <Button variant="elevated" onClick={() => setOpen("cloud")}>
+        <Button variant="secondary" onClick={() => setOpen("cloud")}>
           到云端去搜
         </Button>
-        <Button variant="elevated" onClick={() => setOpen("many")}>
+        <Button variant="secondary" onClick={() => setOpen("many")}>
           很多条
         </Button>
         <span className="text-ui-sm text-ui-text-secondary">刚才执行：{last}</span>
       </Row>
       <Row label="试焦点">
-        <TextField ref={find} label="在文档里查找" className="w-60" on="page" />
+        <TextField ref={find} label="在文档里查找" className="w-60" />
       </Row>
       <CommandPalette
         open={open === "all"}

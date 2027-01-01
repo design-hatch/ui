@@ -88,8 +88,8 @@ export function DateFieldDemo() {
         </div>
       </Row>
       <Row label="放在窗口底色上">
-        <DateField className="w-54" label="截止日期" on="page" defaultValue="2026-12-25" />
-        <DateField className="w-54" label="截止日期" on="page" size="lg" required />
+        <DateField className="w-54" label="截止日期" defaultValue="2026-12-25" />
+        <DateField className="w-54" label="截止日期" size="lg" required />
       </Row>
       <Row label="表单">
         <DateFieldForm />

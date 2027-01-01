@@ -339,7 +339,8 @@ export function ProjectDetail({
   );
 }
 
-const CARD = "overflow-clip rounded-ui-xl bg-ui-bg-surface shadow-ui-sm forced-colors:outline";
+const CARD =
+  "overflow-clip rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm forced-colors:outline";
 
 const Section = ({
   title,

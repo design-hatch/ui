@@ -68,7 +68,7 @@ export function DropZone({
                 "border border-dashed border-ui-border-default",
                 disabled
                   ? "bg-ui-bg-disabled"
-                  : "bg-ui-bg-page in-[fieldset:disabled]:bg-ui-bg-disabled",
+                  : "bg-ui-bg-page ground-ui-page in-[fieldset:disabled]:bg-ui-bg-disabled",
               ),
         className,
       )}

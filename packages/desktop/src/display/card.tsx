@@ -115,7 +115,7 @@ function CardFace({
       </span>
     );
   const box = cx(
-    "group/card group/item flex min-w-0 flex-col rounded-ui-xl bg-ui-bg-surface shadow-ui-sm select-none forced-colors:border",
+    "group/card group/item flex min-w-0 flex-col rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm select-none forced-colors:border",
     live && "transition-shadow duration-ui-fast hover:shadow-ui-md",
     selected &&
       "before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:border-2 before:border-ui-border-selected in-data-window-inactive:before:border-ui-border-strong",

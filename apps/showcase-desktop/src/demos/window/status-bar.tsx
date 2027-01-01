@@ -15,7 +15,7 @@ const StatusBarCard = ({
 }) => (
   <div
     style={{ width }}
-    className="flex flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface shadow-ui-sm"
+    className="flex flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm"
   >
     <p className="p-4 text-ui-xs text-ui-text-secondary">{label}</p>
     {children}

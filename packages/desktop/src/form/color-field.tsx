@@ -49,7 +49,6 @@ export function ColorField({
   description,
   error,
   required,
-  on,
   className,
   value,
   defaultValue = null,
@@ -117,7 +116,7 @@ export function ColorField({
           onMouseDown={focusFieldInput}
           className={cx(
             "min-h-8 gap-2 rounded-ui-md pr-2 pl-1.5",
-            fieldBox({ on, error: Boolean(wrong), disabled, active: open }),
+            fieldBox({ error: Boolean(wrong), disabled, active: open }),
           )}
         >
           <Popover.Trigger
@@ -139,7 +138,7 @@ export function ColorField({
             placeholder={placeholder}
             autoComplete="off"
             spellCheck={false}
-            className={cx("placeholder:font-ui-sans font-ui-number", fieldInput())}
+            className={cx("placeholder:font-ui-sans font-ui-number", fieldInput)}
           />
           {hex !== null && opacity !== undefined && (
             <span className={cx("font-ui-number text-ui-xs", fieldIcon(disabled))}>

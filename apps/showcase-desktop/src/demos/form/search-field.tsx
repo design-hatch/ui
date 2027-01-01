@@ -8,18 +8,18 @@ export function SearchFieldDemo() {
   const found = SEARCH_FIELD_CITIES.filter((city) => city.includes(text.trim()));
   return (
     <>
-      <div className="flex flex-wrap gap-4 rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm">
+      <div className="flex flex-wrap gap-4 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm">
         <SearchField className="w-60" placeholder="搜索" shortcut="mod+f" />
         <SearchField className="w-60" placeholder="搜索" defaultValue="项目资料" />
         <SearchField className="w-60" placeholder="搜索" shortcut="mod+g" disabled />
         <SearchField className="w-60" placeholder="搜索" defaultValue="项目资料" disabled />
       </div>
       <div className="flex flex-wrap gap-4 px-6">
-        <SearchField on="page" className="w-60" placeholder="搜索" shortcut="mod+shift+f" />
-        <SearchField on="page" className="w-60" placeholder="搜索" defaultValue="项目资料" />
-        <SearchField on="page" className="w-60" placeholder="搜索" shortcut="mod+g" disabled />
+        <SearchField className="w-60" placeholder="搜索" shortcut="mod+shift+f" />
+        <SearchField className="w-60" placeholder="搜索" defaultValue="项目资料" />
+        <SearchField className="w-60" placeholder="搜索" shortcut="mod+g" disabled />
       </div>
-      <div className="flex w-72 flex-col gap-3 rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm">
+      <div className="flex w-72 flex-col gap-3 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm">
         <SearchField placeholder="搜索城市" value={text} onValueChange={setText} />
         <ul className="flex flex-col gap-1 text-ui-sm">
           {found.map((city) => (

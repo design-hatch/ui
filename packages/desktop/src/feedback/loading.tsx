@@ -151,7 +151,7 @@ function Cover({ popup, finalFocus, label, cancelling, onCancel }: CoverProps) {
           initialFocus={popup}
           finalFocus={finalFocus}
           className={cx(
-            "w-70 max-w-full rounded-ui-xl bg-ui-bg-raised p-6 outline-none",
+            "w-70 max-w-full rounded-ui-xl bg-ui-bg-raised ground-ui-raised p-6 outline-none",
             floatingShadow,
             centerMotion,
             noDrag,

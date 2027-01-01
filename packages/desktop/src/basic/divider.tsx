@@ -5,26 +5,20 @@ export type DividerProps = {
   orientation?: "horizontal" | "vertical";
   /** 左边缩进 40，和有图标的一行里的文字对齐 */
   inset?: boolean;
-  /** 放在菜单、浮层里时用 floating，线深一点 */
-  on?: "panel" | "floating";
   /** 写在线中间的字，例如“或” */
   children?: ReactNode;
   className?: string;
 };
 
-/** 分割线 Divider：优先用留白和底色分组，挤在一起分不清时再加线 */
+/** 分割线 Divider：优先用留白和底色分组，挤在一起分不清时再加线。在菜单、浮层里自己深一点 */
 export function Divider({
   orientation = "horizontal",
   inset = false,
-  on = "panel",
   children,
   className,
 }: DividerProps) {
   // 用边框画：放大到 125%、150% 时，1 高的色块会发虚
-  const line = cx(
-    "border-t",
-    on === "panel" ? "border-ui-border-subtle" : "border-ui-border-default",
-  );
+  const line = "border-t border-(--ui-divider)";
   if (orientation === "vertical")
     return (
       <div

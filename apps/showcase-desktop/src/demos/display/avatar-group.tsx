@@ -12,7 +12,7 @@ const AVATAR_GROUP_PHOTO = `data:image/svg+xml,${encodeURIComponent(
 export function AvatarGroupDemo() {
   return (
     <>
-      <div className="flex flex-col gap-4 rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm">
+      <div className="flex flex-col gap-4 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm">
         <Row label="合成数字">
           <AvatarGroup people={AVATAR_GROUP_PEOPLE} />
         </Row>
@@ -39,7 +39,7 @@ export function AvatarGroupDemo() {
         </Row>
       </div>
       <Row label="窗口底色上">
-        <AvatarGroup people={AVATAR_GROUP_PEOPLE} on="page" />
+        <AvatarGroup people={AVATAR_GROUP_PEOPLE} />
       </Row>
     </>
   );

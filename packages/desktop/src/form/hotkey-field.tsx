@@ -91,7 +91,6 @@ export function HotkeyField({
   name,
   disabled = false,
   error,
-  on,
   ...texts
 }: HotkeyFieldProps) {
   const platform = usePlatform();
@@ -200,7 +199,6 @@ export function HotkeyField({
             className={cx(
               fieldBox({
                 size: "md",
-                on,
                 error: Boolean(problem),
                 disabled,
                 active: recording,
@@ -229,9 +227,7 @@ export function HotkeyField({
                 {recording ? (
                   <>
                     {held.map((key) => (
-                      <KeyCap key={key} tone="raised">
-                        {key}
-                      </KeyCap>
+                      <KeyCap key={key}>{key}</KeyCap>
                     ))}
                     <span className="min-w-0 truncate text-ui-text-tertiary">
                       {held.length > 0 ? "请继续按键…" : "请按下快捷键…"}
@@ -246,7 +242,7 @@ export function HotkeyField({
                         disabled ? "opacity-50" : "in-[fieldset:disabled]:opacity-50",
                       )}
                     >
-                      <Kbd shortcut={shown} tone="raised" className="max-w-full flex-wrap" />
+                      <Kbd shortcut={shown} className="max-w-full flex-wrap" />
                     </span>
                     <span className="sr-only">{spoken(shown, platform)}</span>
                   </>

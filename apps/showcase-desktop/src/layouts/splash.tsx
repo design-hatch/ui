@@ -35,7 +35,9 @@ export function Splash({
   }, [slow, slowAfter]);
 
   return (
-    <main className={cx("absolute inset-0 flex flex-col items-center p-8", noDrag)}>
+    <main
+      className={cx("ground-ui-surface absolute inset-0 flex flex-col items-center p-8", noDrag)}
+    >
       {/* 白底垫在窗口的描边下面，直接写在上一层会盖住它 */}
       <div aria-hidden className="absolute inset-0 -z-1 bg-ui-bg-surface" />
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4">

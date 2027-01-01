@@ -27,7 +27,8 @@ export function SystemNotification({
 }: SystemNotificationProps) {
   const mac = usePlatform() === "mac";
   // 平放在表格里，影子只用一层；真的浮在桌面上时更重，由系统画
-  const box = "flex max-w-full bg-ui-bg-raised text-ui-sm shadow-ui-md forced-colors:outline";
+  const box =
+    "flex max-w-full bg-ui-bg-raised ground-ui-raised text-ui-sm shadow-ui-md forced-colors:outline";
   const content = <p className="line-clamp-2 text-ui-text-secondary">{body}</p>;
   if (mac)
     return (

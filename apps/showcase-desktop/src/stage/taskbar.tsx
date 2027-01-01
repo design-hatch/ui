@@ -15,7 +15,7 @@ export function Taskbar({
 }) {
   const icon = <BrandLogo type="glyph" />;
   return (
-    <div className="absolute inset-x-0 bottom-0 flex h-12 items-center justify-between border-t border-ui-border-subtle bg-ui-bg-surface px-4 text-ui-text-secondary select-none">
+    <div className="absolute inset-x-0 bottom-0 flex h-12 items-center justify-between border-t border-ui-border-subtle bg-ui-bg-surface ground-ui-surface px-4 text-ui-text-secondary select-none">
       <span className="w-40" />
       <div aria-hidden className="flex gap-4">
         {APPS.map((Icon, index) => (

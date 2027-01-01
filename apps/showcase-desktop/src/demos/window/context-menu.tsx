@@ -19,7 +19,7 @@ import { MenuDivider, MenuItem, MenuSub } from "@ui/desktop/dropdown-menu";
 import { Row } from "../../row";
 
 const contextMenuArea =
-  "flex h-28 w-72 items-center justify-center rounded-ui-lg bg-ui-bg-surface text-ui-sm text-ui-text-secondary shadow-ui-sm outline-none focus-visible:outline-2 focus-visible:outline-ui-border-focus";
+  "flex h-28 w-72 items-center justify-center rounded-ui-lg bg-ui-bg-surface ground-ui-surface text-ui-sm text-ui-text-secondary shadow-ui-sm outline-none focus-visible:outline-2 focus-visible:outline-ui-border-focus";
 
 export function ContextMenuDemo() {
   const [last, setLast] = useState("");

@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Calendar, type DateRange } from "@ui/desktop/calendar";
 import { Row } from "../../row";
 
-const calendarCard = "max-w-full overflow-x-auto rounded-ui-lg bg-ui-bg-raised p-3 shadow-ui-sm";
+const calendarCard =
+  "max-w-full overflow-x-auto rounded-ui-lg bg-ui-bg-raised ground-ui-raised p-3 shadow-ui-sm";
 const calendarWeekend = (day: string) => [0, 6].includes(new Date(`${day}T00:00`).getDay());
 
 export function CalendarDemo() {

@@ -50,7 +50,7 @@ export function SmallWindow({
         {plain ? (
           children
         ) : (
-          <main className="flex min-w-0 flex-1 flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface shadow-ui-sm forced-colors:outline">
+          <main className="flex min-w-0 flex-1 flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm forced-colors:outline">
             {children}
           </main>
         )}

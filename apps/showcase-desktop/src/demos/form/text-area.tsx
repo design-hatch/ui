@@ -4,7 +4,7 @@ import { TextArea } from "@ui/desktop/text-area";
 
 const TEXT_AREA_TEXT = "这是一段较长的说明，用来展示多行内容换行后的效果。";
 const TEXT_AREA_LONG = Array.from({ length: 8 }, (_, line) => `第 ${line + 1} 行内容`).join("\n");
-const TEXT_AREA_CARD = "rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm";
+const TEXT_AREA_CARD = "rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm";
 
 export function TextAreaDemo() {
   const [note, setNote] = useState(TEXT_AREA_TEXT);
@@ -44,7 +44,7 @@ export function TextAreaDemo() {
         <TextArea label="写了 rows，按 8 行给" rows={8} defaultValue={TEXT_AREA_LONG} />
       </div>
       <div className="max-w-80">
-        <TextArea on="page" label="放在窗口底色上" placeholder="补充说明" />
+        <TextArea label="放在窗口底色上" placeholder="补充说明" />
       </div>
       <form
         className={`${TEXT_AREA_CARD} flex max-w-90 flex-col gap-5`}

@@ -3,7 +3,7 @@ import { Row } from "../../row";
 
 export function DividerDemo() {
   return (
-    <div className="flex max-w-140 flex-col gap-4 rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm">
+    <div className="flex max-w-140 flex-col gap-4 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm">
       <Row label="通栏">
         <div className="flex-1 py-4">
           <Divider />
@@ -27,8 +27,8 @@ export function DividerDemo() {
         </div>
       </Row>
       <Row label="菜单、浮层里">
-        <div className="flex-1 py-4">
-          <Divider on="floating" />
+        <div className="ground-ui-raised flex-1 py-4">
+          <Divider />
         </div>
       </Row>
     </div>

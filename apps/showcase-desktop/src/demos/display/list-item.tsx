@@ -24,7 +24,7 @@ import { List, ListItem, type ListItemProps } from "@ui/desktop/list-item";
 import { usePlatform } from "@ui/desktop/platform";
 import { Row } from "../../row";
 
-const LIST_CARD = "w-76 rounded-ui-xl bg-ui-bg-surface p-2 shadow-ui-sm";
+const LIST_CARD = "w-76 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-2 shadow-ui-sm";
 
 const LIST_LEADINGS: [string, Omit<ListItemProps, "title">][] = [
   ["没有前置", {}],
@@ -193,7 +193,7 @@ function ListFilesDemo() {
           label="文件"
           items={items}
           inset
-          className="h-100 rounded-ui-xl bg-ui-bg-surface pt-2 shadow-ui-sm"
+          className="h-100 rounded-ui-xl bg-ui-bg-surface ground-ui-surface pt-2 shadow-ui-sm"
           selected={selected}
           onSelectedChange={setSelected}
           onOpen={open}
@@ -278,7 +278,7 @@ function ListChatsDemo() {
         keepSelected
         selected={selected}
         onSelectedChange={setSelected}
-        className="w-76 rounded-ui-xl bg-ui-bg-surface pt-2 shadow-ui-sm"
+        className="w-76 rounded-ui-xl bg-ui-bg-surface ground-ui-surface pt-2 shadow-ui-sm"
       >
         {({ label, last, time }) => (
           <ListItem
@@ -290,7 +290,7 @@ function ListChatsDemo() {
           />
         )}
       </List>
-      <div className="flex min-w-0 flex-1 items-center justify-center rounded-ui-xl bg-ui-bg-surface text-ui-sm text-ui-text-secondary shadow-ui-sm">
+      <div className="flex min-w-0 flex-1 items-center justify-center rounded-ui-xl bg-ui-bg-surface ground-ui-surface text-ui-sm text-ui-text-secondary shadow-ui-sm">
         {`和${[...selected].join()}的会话`}
       </div>
     </div>
@@ -312,7 +312,7 @@ function ListLongDemo() {
         inset
         selected={selected}
         onSelectedChange={setSelected}
-        className="h-80 rounded-ui-xl bg-ui-bg-surface pt-2 shadow-ui-sm"
+        className="h-80 rounded-ui-xl bg-ui-bg-surface ground-ui-surface pt-2 shadow-ui-sm"
       >
         {({ key, label }) => (
           <ListItem title={label} icon={FileText} trailing={`${Number(key) + 1}`} />

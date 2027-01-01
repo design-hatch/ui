@@ -5,7 +5,7 @@ import { Link } from "@ui/desktop/link";
 import { TextField } from "@ui/desktop/text-field";
 
 const TEXT_FIELD_SIZES = ["md", "lg"] as const;
-const TEXT_FIELD_CARD = "rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm";
+const TEXT_FIELD_CARD = "rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm";
 const TEXT_FIELD_GRID =
   "grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] items-start gap-x-6 gap-y-5";
 
@@ -64,7 +64,6 @@ export function TextFieldDemo() {
       ))}
       <div className="max-w-160">
         <TextField
-          on="page"
           size="lg"
           icon={Plus}
           label="添加一件事"

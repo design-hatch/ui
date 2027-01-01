@@ -45,7 +45,7 @@ export function SelectFieldDemo() {
   return (
     <>
       <Row label="各种状态">
-        <div className="grid w-full max-w-200 grid-cols-3 gap-6 rounded-ui-xl bg-ui-bg-surface p-6">
+        <div className="grid w-full max-w-200 grid-cols-3 gap-6 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6">
           <SelectField {...SELECT_TEXT} />
           <SelectField {...SELECT_TEXT} defaultValue="system" />
           <SelectField {...SELECT_TEXT} required error="请选择一项" />
@@ -58,7 +58,7 @@ export function SelectFieldDemo() {
       </Row>
       <Row label="能操作的">
         <form
-          className="grid w-full max-w-200 grid-cols-3 gap-6 rounded-ui-xl bg-ui-bg-surface p-6"
+          className="grid w-full max-w-200 grid-cols-3 gap-6 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6"
           onSubmit={(event) => {
             event.preventDefault();
             setSent(new URLSearchParams([...new FormData(event.currentTarget)] as string[][]) + "");
@@ -107,7 +107,6 @@ export function SelectFieldDemo() {
         <SelectField
           label="字号"
           labelHidden
-          on="page"
           options={SELECT_SIZES}
           defaultValue="14"
           className="w-28"
@@ -115,7 +114,6 @@ export function SelectFieldDemo() {
         <SelectField
           label="对齐"
           labelHidden
-          on="page"
           placeholder="多个值"
           options={SELECT_SIZES}
           className="w-28"

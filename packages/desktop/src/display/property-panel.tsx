@@ -36,7 +36,7 @@ export function PropertyPanel({
       aria-label={label}
       style={{ width: Math.min(320, Math.max(240, width)) }}
       className={cx(
-        "flex max-h-full shrink-0 flex-col overflow-hidden rounded-ui-xl bg-ui-bg-surface shadow-ui-sm forced-colors:border",
+        "flex max-h-full shrink-0 flex-col overflow-hidden rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm forced-colors:border",
         className,
       )}
     >

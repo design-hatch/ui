@@ -170,30 +170,28 @@ export function AppWindow({
     [statusShown],
   );
 
-  const field = (on: "panel" | "page") =>
-    search && (
-      <SearchField
-        ref={input}
-        on={on}
-        shortcut="mod+f"
-        placeholder="搜索"
-        value={search.value}
-        onValueChange={search.onValueChange}
-        onFocus={({ relatedTarget }) => {
-          typing.current = true;
-          if (relatedTarget instanceof HTMLElement) place.current = rememberPlace(relatedTarget);
-        }}
-        onBlur={() => {
-          typing.current = false;
-          // 切到别的应用不算离开
-          if (document.hasFocus()) place.current = undefined;
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && !isComposing(event) && !event.currentTarget.value)
-            place.current?.();
-        }}
-      />
-    );
+  const field = search && (
+    <SearchField
+      ref={input}
+      shortcut="mod+f"
+      placeholder="搜索"
+      value={search.value}
+      onValueChange={search.onValueChange}
+      onFocus={({ relatedTarget }) => {
+        typing.current = true;
+        if (relatedTarget instanceof HTMLElement) place.current = rememberPlace(relatedTarget);
+      }}
+      onBlur={() => {
+        typing.current = false;
+        // 切到别的应用不算离开
+        if (document.hasFocus()) place.current = undefined;
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && !isComposing(event) && !event.currentTarget.value)
+          place.current?.();
+      }}
+    />
+  );
   const backForward = <BackForward {...nav} />;
   const shortcutOf = useShortcutOf();
   /** 点的东西跟着没了，侧边栏变好以后焦点去它的哪里 */
@@ -203,7 +201,6 @@ export function AppWindow({
       icon={PanelLeft}
       label={sidebarShown ? "隐藏侧栏" : "显示侧栏"}
       shortcut={shortcutOf("sidebar")}
-      dim
       // 用鼠标点时不拿走焦点，正在写的字接着写
       onMouseDown={(event) => event.preventDefault()}
       onClick={({ currentTarget }) => {
@@ -222,7 +219,7 @@ export function AppWindow({
         end={
           <>
             {!mac &&
-              bell(<IconButton icon={Bell} label="通知" dim dot={unread} className={openBell} />)}
+              bell(<IconButton icon={Bell} label="通知" dot={unread} className={openBell} />)}
             {toggle}
           </>
         }
@@ -231,18 +228,12 @@ export function AppWindow({
       <TitleBar
         icon={icon}
         nav={backForward}
-        search={field("page")}
+        search={field}
         end={
           <>
-            {bell(<IconButton icon={Bell} label="通知" dim dot={unread} className={openBell} />)}
+            {bell(<IconButton icon={Bell} label="通知" dot={unread} className={openBell} />)}
             {hasSidebar && !sidebarShown && (
-              <IconButton
-                icon={Settings}
-                label="偏好设置"
-                shortcut="mod+,"
-                dim
-                onClick={onSettings}
-              />
+              <IconButton icon={Settings} label="偏好设置" shortcut="mod+," onClick={onSettings} />
             )}
             {!sidebarShown && toggle}
           </>
@@ -293,7 +284,7 @@ export function AppWindow({
                 current={current}
                 onSelect={onSelect}
                 nav={mac && (named ? toggle : backForward)}
-                search={mac && field("panel")}
+                search={mac && field}
                 account={accountMenu(<SidebarAccount {...account} />)}
                 actions={
                   <>

@@ -23,7 +23,10 @@ export function LayoutList() {
                 </span>
               );
               return (
-                <li key={state} className="flex rounded-ui-md bg-ui-bg-surface text-ui-md">
+                <li
+                  key={state}
+                  className="flex rounded-ui-md bg-ui-bg-surface ground-ui-surface text-ui-md"
+                >
                   {name in SCREENS ? (
                     <>
                       <Link

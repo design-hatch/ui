@@ -10,10 +10,11 @@ import {
   layerHover,
   lockedFill,
   lockedText,
+  mergeClasses,
 } from "../common/lib.ts";
 import { Spinner, type SpinnerProps } from "../feedback/spinner.tsx";
 
-export type ButtonVariant = "primary" | "secondary" | "elevated" | "ghost" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "md" | "sm" | "lg";
 
 type Look = {
@@ -33,14 +34,9 @@ const LOOKS: Record<ButtonVariant, Look> = {
     spinner: "inverse",
   },
   secondary: {
-    rest: "bg-ui-brand-muted text-ui-brand-text",
+    rest: "bg-(--ui-soft-bg) text-(color:--ui-soft-text) shadow-(--ui-soft-shadow)",
     live: softLive,
-    spinner: "brand",
-  },
-  elevated: {
-    rest: "bg-ui-bg-raised text-ui-text-primary shadow-ui-sm",
-    live: softLive,
-    spinner: "neutral",
+    spinner: "soft",
   },
   ghost: { rest: "text-ui-brand-text", live: softLive, spinner: "brand" },
   danger: { rest: "bg-ui-error-muted text-ui-error-text", live: softLive, spinner: "error" },
@@ -73,7 +69,7 @@ const shapeClass = (variant: ButtonVariant, size: ButtonSize) =>
 /** 长得像按钮的链接用它的类名，例如 <NavLink className={buttonClass()} href="/new">新建</NavLink> */
 export function buttonClass({ variant = "primary", size = "md", className }: Shape = {}) {
   const look = LOOKS[variant];
-  return cx(shapeClass(variant, size), look.rest, look.live, className);
+  return mergeClasses(shapeClass(variant, size), look.rest, look.live, className);
 }
 
 export type ButtonProps = Omit<
@@ -89,7 +85,7 @@ export type ButtonProps = Omit<
 
 /**
  * 按钮 Button。一个窗口只放一个 primary。常规用 md；窗口底色上的工具栏、登录这类大留白页面用 lg；
- * 表格行内用 sm。白底的 elevated 只放在窗口底色上，白卡片里用 secondary
+ * 表格行内用 sm。secondary 在白卡片里是浅蓝的，直接放在窗口底色上、图片上时自己换成白底
  */
 export function Button({
   variant = "primary",
@@ -111,14 +107,14 @@ export function Button({
       aria-busy={loading || undefined}
       className={
         disabled
-          ? cx(
+          ? mergeClasses(
               shapeClass(variant, size),
               "text-ui-text-disabled",
               variant !== "ghost" && "bg-ui-bg-disabled",
               className,
             )
           : loading
-            ? cx(shapeClass(variant, size), look.rest, className)
+            ? mergeClasses(shapeClass(variant, size), look.rest, className)
             : buttonClass({ variant, size, className })
       }
     >

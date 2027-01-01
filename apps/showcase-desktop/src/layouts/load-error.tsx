@@ -60,7 +60,7 @@ export function LoadError({ onRetry, detail }: LoadErrorProps) {
         }}
         cancel={{ label: "关闭" }}
       >
-        <pre className="rounded-ui-md bg-ui-bg-sunken p-3 font-ui-sans text-ui-xs wrap-anywhere whitespace-pre-wrap text-ui-text-primary select-text forced-colors:border">
+        <pre className="rounded-ui-md bg-ui-bg-sunken ground-ui-sunken p-3 font-ui-sans text-ui-xs wrap-anywhere whitespace-pre-wrap text-ui-text-primary select-text forced-colors:border">
           {detail}
         </pre>
       </Dialog>

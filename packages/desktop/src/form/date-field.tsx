@@ -36,7 +36,6 @@ import {
   fieldInput,
   type FieldSize,
   focusFieldInput,
-  type Surface,
 } from "../parts/field-box.ts";
 import { floatingBox, floatingLayer, floatingMark } from "../parts/floating.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
@@ -48,8 +47,6 @@ export type { DateRange, RangePreset } from "../common/date.ts";
 export type DateFieldProps = CalendarBase &
   Omit<FieldTexts, "labelEnd"> & {
     size?: FieldSize;
-    /** 直接放在窗口底色上时用 page，不然和背景太近 */
-    on?: Surface;
     disabled?: boolean;
     /**
      * 写错时给出原因，例如“没有这个日期”，改对了给 null。原因已经写在框下面，
@@ -110,7 +107,6 @@ export function DateField(props: DateFieldProps) {
     required,
     className,
     size = "md",
-    on,
     disabled = false,
     onInvalid,
     name,
@@ -329,7 +325,7 @@ export function DateField(props: DateFieldProps) {
       },
       onKeyDown,
       className: cx(
-        fieldInput(),
+        fieldInput,
         // 开始那一个不占满，“–”紧跟在它后面
         ranged && index === 0 && (shown[0] ? "max-w-17.5" : "max-w-7"),
         shown[index] && "font-ui-number",
@@ -372,7 +368,7 @@ export function DateField(props: DateFieldProps) {
           onBlur={onBlur}
           className={cx(
             "gap-2 pr-2!",
-            fieldBox({ size, on, error: Boolean(wrong ?? error), disabled, active: open }),
+            fieldBox({ size, error: Boolean(wrong ?? error), disabled, active: open }),
           )}
         >
           <span className="flex min-w-0 flex-1 items-center gap-1 self-stretch">

@@ -58,7 +58,7 @@ export function Recover({
       </WindowHeading>
       <ScrollArea
         focusable={false}
-        className="min-h-0 flex-1 rounded-ui-lg bg-ui-bg-page forced-colors:outline"
+        className="min-h-0 flex-1 rounded-ui-lg bg-ui-bg-page ground-ui-page forced-colors:outline"
       >
         <ul aria-label="没保存的内容" className="flex flex-col p-1">
           {files.map((file) => (

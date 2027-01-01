@@ -152,7 +152,6 @@ export function App() {
   const nav = <BackForward />;
   const search = (
     <SearchField
-      on={mac ? "panel" : "page"}
       shortcut="mod+f"
       placeholder="搜索"
       value={query}
@@ -198,7 +197,7 @@ export function App() {
             </Button>
           }
         />
-        <section className="flex min-h-0 flex-1 flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface shadow-ui-sm forced-colors:outline">
+        <section className="flex min-h-0 flex-1 flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm forced-colors:outline">
           <ScrollArea className="min-h-0 flex-1" label="内容">
             <p className="p-6">内容放在这里，只有这张卡片滚动。</p>
           </ScrollArea>

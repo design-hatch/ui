@@ -42,7 +42,7 @@ export const guidePages = ({
         <div
           className={cx(
             // 文件那张卡片写了定位，这里也写，不然会被它的影子盖住
-            "relative flex min-h-10 items-center gap-2 rounded-ui-lg bg-ui-bg-raised py-2 pr-4 pl-3 text-ui-sm font-medium",
+            "relative flex min-h-10 items-center gap-2 rounded-ui-lg bg-ui-bg-raised ground-ui-raised py-2 pr-4 pl-3 text-ui-sm font-medium",
             floatingWindow,
           )}
         >
@@ -82,7 +82,7 @@ const FOUND = [
 
 /** 画一个小的命令面板 */
 const PaletteArt = () => (
-  <div className="flex w-64 flex-col rounded-ui-lg bg-ui-bg-raised text-ui-sm shadow-ui-md forced-colors:outline">
+  <div className="flex w-64 flex-col rounded-ui-lg bg-ui-bg-raised ground-ui-raised text-ui-sm shadow-ui-md forced-colors:outline">
     <div className="flex h-11 items-center gap-2 border-b border-ui-border-subtle px-4">
       <Search size={16} className="text-ui-text-tertiary" />
       项目
@@ -126,7 +126,7 @@ function Preferences({
       <SettingRow
         title="开机时启动"
         description="登录系统后在后台运行，不弹出窗口"
-        className="rounded-ui-lg bg-ui-bg-page forced-colors:outline"
+        className="rounded-ui-lg bg-ui-bg-page ground-ui-page forced-colors:outline"
       >
         {(control) => (
           <Switch {...control} checked={autoStart} onCheckedChange={onAutoStartChange} />

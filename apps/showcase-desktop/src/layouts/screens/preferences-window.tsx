@@ -69,7 +69,6 @@ export function PreferencesWindow({
           search={
             <SearchField
               ref={search}
-              on="panel"
               placeholder="搜索设置"
               value={query}
               onValueChange={setQuery}

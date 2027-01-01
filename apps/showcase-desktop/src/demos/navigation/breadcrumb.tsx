@@ -40,13 +40,16 @@ export function BreadcrumbDemo() {
       </Row>
       <Row label="放不下">
         {["w-80", "w-56", "w-40"].map((width) => (
-          <div key={width} className={`${width} rounded-ui-md bg-ui-bg-surface p-2`}>
+          <div
+            key={width}
+            className={`${width} rounded-ui-md bg-ui-bg-surface ground-ui-surface p-2`}
+          >
             <Breadcrumb items={crumbs(BREADCRUMB_PATH.slice(0, 4))} />
           </div>
         ))}
       </Row>
       <Row label="名字很长">
-        <div className="w-80 rounded-ui-md bg-ui-bg-surface p-2">
+        <div className="w-80 rounded-ui-md bg-ui-bg-surface ground-ui-surface p-2">
           <Breadcrumb items={crumbs(BREADCRUMB_LONG)} />
         </div>
         <Breadcrumb

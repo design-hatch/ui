@@ -68,7 +68,7 @@ const treeChange = (
         : node,
   );
 
-const treeCard = "h-72 w-60 rounded-ui-xl bg-ui-bg-surface shadow-ui-sm";
+const treeCard = "h-72 w-60 rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm";
 
 function TreeFiles() {
   const [nodes, setNodes] = useState(FILES_TREE);
@@ -205,7 +205,7 @@ export function TreeDemo() {
       </Row>
       <Row label="各种状态">
         {TREE_STATES.map(([label, state]) => (
-          <div key={label} className="w-60 rounded-ui-lg bg-ui-bg-surface p-2">
+          <div key={label} className="w-60 rounded-ui-lg bg-ui-bg-surface ground-ui-surface p-2">
             <Tree
               label={label}
               multiple

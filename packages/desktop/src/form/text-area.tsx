@@ -33,7 +33,6 @@ export function TextArea({
   description,
   error,
   required,
-  on,
   className,
   value,
   defaultValue,
@@ -111,7 +110,7 @@ export function TextArea({
         style={{ height, minHeight: LOWEST }}
         className={cx(
           "rounded-ui-md pt-2 pr-1 pb-3 pl-3",
-          fieldBox({ on, error: Boolean(wrong), disabled, readOnly }),
+          fieldBox({ error: Boolean(wrong), disabled, readOnly }),
         )}
       >
         <BaseField.Control
@@ -139,7 +138,7 @@ export function TextArea({
               }}
             />
           }
-          className={cx("resize-none overscroll-contain", fieldInput(), thinScroll)}
+          className={cx("resize-none overscroll-contain", fieldInput, thinScroll)}
         />
         {!disabled && (
           <span

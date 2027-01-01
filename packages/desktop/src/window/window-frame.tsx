@@ -163,7 +163,7 @@ export function WindowFrame({
             data-window-inactive={(active ?? focused) ? undefined : ""}
             className={cx(
               // 裁剪用 clip：hidden 会被里面的焦点带着滚动，整个窗口的内容就错位了
-              "@container/window relative isolate flex size-full flex-col overflow-clip bg-ui-bg-page text-ui-text-primary",
+              "@container/window relative isolate flex size-full flex-col overflow-clip bg-ui-bg-page ground-ui-page text-ui-text-primary",
               !bare &&
                 cx(
                   "shadow-ui-lg outline -outline-offset-1 outline-ui-border-default",

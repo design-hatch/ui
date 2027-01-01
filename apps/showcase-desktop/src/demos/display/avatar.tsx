@@ -12,44 +12,46 @@ const AVATAR_PHOTO = `data:image/svg+xml,${encodeURIComponent(
 export function AvatarDemo() {
   return (
     <>
-      <Row label="文字">
-        {AVATAR_SIZES.map((size) => (
-          <Avatar key={size} name="张三" size={size} />
-        ))}
-      </Row>
-      <Row label="图标">
-        {AVATAR_SIZES.map((size) => (
-          <Avatar key={size} name="" size={size} />
-        ))}
-        <Avatar name="设计小组" icon={Users} />
-        <Avatar name="自动回复" icon={Bot} />
-      </Row>
-      <Row label="图片">
-        {AVATAR_SIZES.map((size) => (
-          <Avatar key={size} name="张三" src={AVATAR_PHOTO} size={size} />
-        ))}
-        <Avatar name="李四" src="/missing.png" />
-        <span className="text-ui-sm text-ui-text-secondary">没加载出来时写姓名</span>
-      </Row>
-      <Row label="别的姓名">
-        <Avatar name="Morgan" />
-        <Avatar name="  带空格" />
-        <Avatar name="👨‍👩‍👧 一家人" />
-      </Row>
+      <div className="flex flex-col gap-4 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm">
+        <Row label="文字">
+          {AVATAR_SIZES.map((size) => (
+            <Avatar key={size} name="张三" size={size} />
+          ))}
+        </Row>
+        <Row label="图标">
+          {AVATAR_SIZES.map((size) => (
+            <Avatar key={size} name="" size={size} />
+          ))}
+          <Avatar name="设计小组" icon={Users} />
+          <Avatar name="自动回复" icon={Bot} />
+        </Row>
+        <Row label="图片">
+          {AVATAR_SIZES.map((size) => (
+            <Avatar key={size} name="张三" src={AVATAR_PHOTO} size={size} />
+          ))}
+          <Avatar name="李四" src="/missing.png" />
+          <span className="text-ui-sm text-ui-text-secondary">没加载出来时写姓名</span>
+        </Row>
+        <Row label="别的姓名">
+          <Avatar name="Morgan" />
+          <Avatar name="  带空格" />
+          <Avatar name="👨‍👩‍👧 一家人" />
+        </Row>
+        <Row label="选中的行里">
+          <div
+            data-picked
+            className={`flex h-12 w-60 items-center gap-2 rounded-ui-md px-2 text-ui-sm ${contentSelected}`}
+          >
+            <Avatar name="张三" size="sm" />
+            <Avatar name="设计小组" icon={Users} size="sm" />
+            <Avatar name="张三" src={AVATAR_PHOTO} size="sm" />
+            张三
+          </div>
+        </Row>
+      </div>
       <Row label="窗口底色上">
-        <Avatar name="李四" tone="surface" />
-        <Avatar name="设计小组" icon={Users} tone="surface" />
-      </Row>
-      <Row label="选中的行里">
-        <div
-          data-picked
-          className={`flex h-12 w-60 items-center gap-2 rounded-ui-md px-2 text-ui-sm ${contentSelected}`}
-        >
-          <Avatar name="张三" size="sm" />
-          <Avatar name="设计小组" icon={Users} size="sm" />
-          <Avatar name="张三" src={AVATAR_PHOTO} size="sm" />
-          张三
-        </div>
+        <Avatar name="李四" />
+        <Avatar name="设计小组" icon={Users} />
       </Row>
     </>
   );

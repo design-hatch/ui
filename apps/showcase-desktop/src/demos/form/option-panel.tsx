@@ -20,7 +20,7 @@ export function OptionPanelDemo() {
   return (
     <>
       <Row label="选项">
-        <div className="grid w-full max-w-180 grid-cols-2 gap-2 rounded-ui-lg bg-ui-bg-surface p-3">
+        <div className="grid w-full max-w-180 grid-cols-2 gap-2 rounded-ui-lg bg-ui-bg-surface ground-ui-surface p-3">
           <OptionItem>选项文字</OptionItem>
           <OptionItem {...active}>停着的一项</OptionItem>
           <OptionItem {...selected}>已选</OptionItem>

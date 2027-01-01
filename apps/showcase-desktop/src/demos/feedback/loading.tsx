@@ -61,7 +61,7 @@ export function LoadingDemo() {
         </Button>
       </Row>
       <Row label="整块面板">
-        <div className="flex w-80 rounded-ui-xl bg-ui-bg-surface shadow-ui-sm">
+        <div className="flex w-80 rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm">
           <Loading key={round} type="panel" />
         </div>
       </Row>
@@ -71,7 +71,7 @@ export function LoadingDemo() {
       <Row label="只盖住窗口">
         <div className="h-80 w-120">
           <WindowFrame platform={usePlatform()} active>
-            <div className="flex flex-1 flex-wrap content-center items-center justify-center gap-2 rounded-ui-xl bg-ui-bg-surface p-4 shadow-ui-sm">
+            <div className="flex flex-1 flex-wrap content-center items-center justify-center gap-2 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-4 shadow-ui-sm">
               <LoadingDemoBlocking />
             </div>
           </WindowFrame>

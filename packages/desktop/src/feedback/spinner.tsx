@@ -26,6 +26,8 @@ const SHAPES = {
 const TONES = {
   brand: "text-ui-border-selected",
   neutral: "text-ui-text-secondary",
+  /** 次要按钮加载中，颜色跟着放在哪种底上走 */
+  soft: "text-(color:--ui-soft-spinner)",
   /** 危险按钮加载中 */
   error: "text-ui-error-text",
   inverse: "text-ui-brand-on-solid",

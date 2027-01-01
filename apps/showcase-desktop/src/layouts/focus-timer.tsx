@@ -43,7 +43,7 @@ export function FocusTimer({ task, time, onTimeChange, onEnd, onOpenMain }: Focu
       aria-label="计时"
       data-tauri-drag-region="deep"
       className={cx(
-        "flex w-74 items-center gap-2 rounded-ui-xl bg-ui-bg-raised py-3 pr-3 pl-2 select-none",
+        "flex w-74 items-center gap-2 rounded-ui-xl bg-ui-bg-raised ground-ui-raised py-3 pr-3 pl-2 select-none",
         floatingWindow,
         dragArea,
       )}

@@ -15,7 +15,7 @@ export function OtherApp({ className }: { className: string }) {
           />
         }
       >
-        <div className="flex min-w-0 flex-1 flex-col gap-4 rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm">
+        <div className="flex min-w-0 flex-1 flex-col gap-4 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm">
           <div className="flex items-center gap-3">
             <div className="size-10 rounded-ui-md bg-ui-bg-sunken" />
             <div className="flex flex-col gap-2">

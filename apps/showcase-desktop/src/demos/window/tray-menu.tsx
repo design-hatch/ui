@@ -70,7 +70,7 @@ export function TrayMenuDemo() {
         <button
           type="button"
           onClick={() => setShown(!shown)}
-          className="rounded-ui-md bg-ui-bg-surface px-3 py-1.5 text-ui-sm shadow-ui-sm"
+          className="rounded-ui-md bg-ui-bg-surface ground-ui-surface px-3 py-1.5 text-ui-sm shadow-ui-sm"
         >
           托盘图标
         </button>

@@ -90,11 +90,7 @@ function OtherBubble({
   return (
     <div className={cx("group/message @container w-full min-w-0", className)}>
       <div className="flex gap-2">
-        {following ? (
-          <span className="w-8 shrink-0" />
-        ) : (
-          <Avatar name={name} src={avatar} tone="surface" />
-        )}
+        {following ? <span className="w-8 shrink-0" /> : <Avatar name={name} src={avatar} />}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           {following ? (
             <span className="sr-only">{name}</span>
@@ -215,7 +211,7 @@ const bubble = "min-w-0 max-w-[60cqi] rounded-ui-lg forced-colors:border";
 const textPad = "px-3 py-2";
 
 /** 对方的：白底加小影子，左上角小 */
-const OTHER = "rounded-tl-ui-sm bg-ui-bg-surface shadow-ui-sm";
+const OTHER = "rounded-tl-ui-sm bg-ui-bg-surface ground-ui-surface shadow-ui-sm";
 /** 自己的：实心品牌底，右上角小。选中的文字和链接在实心底上另配颜色，不然看不见 */
 const SELF = cx(
   "rounded-tr-ui-sm bg-ui-brand-solid text-ui-brand-on-solid",

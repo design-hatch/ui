@@ -49,7 +49,7 @@ export type ToolbarProps = {
   title: ReactNode;
   /** 标题后面的小字：128、“5 人”、“已保存” */
   count?: ReactNode;
-  /** 工具前面的分段按钮，on="page" */
+  /** 工具前面的分段按钮，用 variant="elevated" */
   views?: ReactNode;
   tools?: readonly ToolbarTool[];
   /** 最右边的主要按钮，用 size="lg" 的 Button，最多一个 */
@@ -180,7 +180,7 @@ export function EditorToolbar({
             event.preventDefault();
         }}
         className={cx(
-          "pointer-events-auto flex min-h-12 items-center gap-2 rounded-ui-xl bg-ui-bg-raised px-2 transition-opacity duration-ui-normal",
+          "pointer-events-auto flex min-h-12 items-center gap-2 rounded-ui-xl bg-ui-bg-raised ground-ui-raised px-2 transition-opacity duration-ui-normal",
           floatingShadow,
           noDrag,
           faded &&
@@ -276,7 +276,7 @@ function TitleRow({
         {tools.length > 0 && (
           <Tools
             label="工具"
-            className="flex items-center gap-0.5 rounded-ui-lg bg-ui-bg-raised p-1 shadow-ui-sm forced-colors:outline"
+            className="flex items-center gap-0.5 rounded-ui-lg bg-ui-bg-raised ground-ui-raised p-1 shadow-ui-sm forced-colors:outline"
           >
             {shown.map((tool) => (
               <Tool key={tool.key} tool={tool} />

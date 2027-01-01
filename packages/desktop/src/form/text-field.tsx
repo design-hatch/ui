@@ -39,7 +39,6 @@ export function TextField({
   required,
   className,
   size = "md",
-  on,
   icon: Icon,
   trailingIcon: TrailingIcon,
   clearable = true,
@@ -64,7 +63,7 @@ export function TextField({
     >
       <div
         onMouseDown={focusFieldInput}
-        className={cx("gap-2", fieldBox({ size, on, error: Boolean(error), disabled, readOnly }))}
+        className={cx("gap-2", fieldBox({ size, error: Boolean(error), disabled, readOnly }))}
       >
         {Icon && <Icon size={16} className={fieldIcon(disabled)} />}
         <Input
@@ -75,7 +74,7 @@ export function TextField({
           readOnly={readOnly}
           // 清除图标靠占位文字在不在，判断里面有没有字，所以没有占位文字时也要留一个空格
           placeholder={placeholder || " "}
-          className={cx("peer", fieldInput())}
+          className={cx("peer", fieldInput)}
         />
         {/* 图标比按钮小一圈，往外让 4，图标离边和文字才正好 */}
         {clears && (

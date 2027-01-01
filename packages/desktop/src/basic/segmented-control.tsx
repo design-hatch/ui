@@ -18,7 +18,7 @@ export type SegmentOption<Value extends string = string> = {
 };
 
 const LOOKS = {
-  panel: {
+  sunken: {
     box: "min-h-8 rounded-ui-md bg-ui-bg-sunken p-0.5",
     /** 选中的那块离上下边多远 */
     inset: "inset-y-0.5",
@@ -27,7 +27,7 @@ const LOOKS = {
     text: "text-ui-text-primary",
     segment: "min-w-0 px-3",
   },
-  page: {
+  elevated: {
     box: "min-h-10 rounded-ui-lg bg-ui-bg-raised p-1 shadow-ui-sm",
     inset: "inset-y-1",
     mark: "bg-ui-brand-muted",
@@ -47,8 +47,8 @@ export type SegmentedControlProps<Value extends string> = {
   /** 一开始选中哪个，不写时是第一个没禁用的。选中的那段后来没有了，也回到它 */
   defaultValue?: NoInfer<Value>;
   onValueChange?: (value: Value) => void;
-  /** 白卡片里用 panel，直接放在窗口底色上用 page，和工具栏里的工具组一样高 */
-  on?: keyof typeof LOOKS;
+  /** sunken 是凹陷的底，高 32；elevated 是白底加影子，高 40，和工具栏里的工具组一样高 */
+  variant?: keyof typeof LOOKS;
   /** 只显示图标，名称用文字提示写出来 */
   iconOnly?: boolean;
   /** 放在表单里时写，提交时带上选中的 value */
@@ -66,7 +66,7 @@ export function SegmentedControl<Value extends string>({
   value,
   defaultValue,
   onValueChange,
-  on = "panel",
+  variant = "sunken",
   iconOnly = false,
   name,
   disabled = false,
@@ -92,7 +92,7 @@ export function SegmentedControl<Value extends string>({
     onValueChange?.(next);
   };
   const spot = useSelectedSpot(root, current);
-  const look = LOOKS[on];
+  const look = LOOKS[variant];
   const mark = cx(
     "rounded-ui-md forced-colors:outline",
     disabled ? look.markOff : look.mark,

@@ -15,7 +15,7 @@ const SplitterPane = ({
   <div
     id={id}
     style={{ [vertical ? "width" : "height"]: size }}
-    className={`flex items-center justify-center overflow-clip rounded-ui-xl bg-ui-bg-surface text-ui-sm text-ui-text-secondary tabular-nums shadow-ui-sm ${size === undefined ? "min-h-0 min-w-0 flex-1" : "shrink-0"}`}
+    className={`flex items-center justify-center overflow-clip rounded-ui-xl bg-ui-bg-surface ground-ui-surface text-ui-sm text-ui-text-secondary tabular-nums shadow-ui-sm ${size === undefined ? "min-h-0 min-w-0 flex-1" : "shrink-0"}`}
   >
     {children}
   </div>

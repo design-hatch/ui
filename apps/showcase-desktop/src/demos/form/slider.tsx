@@ -14,7 +14,7 @@ export function SliderDemo() {
   const [length, setLength] = useState(0);
   const [sent, setSent] = useState("");
   return (
-    <div className="flex max-w-180 flex-col gap-6 rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm">
+    <div className="flex max-w-180 flex-col gap-6 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm">
       <Row label="单值">
         <Slider label="音量" defaultValue={40} className="w-60" />
         <Slider label="音量" defaultValue={40} disabled className="w-60" />
@@ -83,7 +83,7 @@ export function SliderDemo() {
           defaultValue={0}
           className="w-60"
         />
-        <Button variant="elevated" onClick={() => setLength(length ? 0 : 215)}>
+        <Button variant="secondary" onClick={() => setLength(length ? 0 : 215)}>
           {length ? "清掉" : "读出长度"}
         </Button>
       </Row>
@@ -98,7 +98,7 @@ export function SliderDemo() {
         >
           <Slider label="价格" name="price" defaultValue={[20, 60]} className="w-60" />
           <Button type="submit">提交</Button>
-          <Button type="reset" variant="elevated">
+          <Button type="reset" variant="secondary">
             重置
           </Button>
         </form>

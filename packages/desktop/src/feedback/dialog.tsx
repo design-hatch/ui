@@ -204,7 +204,7 @@ export function Dialog(props: DialogProps) {
               initialFocus={() => firstFocus(popup.current, danger)}
               finalFocus={finalFocus}
               className={cx(
-                "pointer-events-auto flex max-h-full max-w-full rounded-ui-2xl bg-ui-bg-raised shadow-ui-lg outline-none forced-colors:border",
+                "pointer-events-auto flex max-h-full max-w-full rounded-ui-2xl bg-ui-bg-raised ground-ui-raised shadow-ui-lg outline-none forced-colors:border",
                 wide ? "w-110" : "w-100",
                 centerMotion,
                 noDrag,

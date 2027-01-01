@@ -3,3 +3,92 @@
 /* 位置从本文件算起：仓库里是 src/，装进应用后是包里的 dist/，应用不用另外配置 */
 @source "./**/*.{js,ts,tsx}";
 @source not "./**/*.d.ts";
+
+/*
+ * 只有桌面端用的底色变量：键帽、框里的键帽、分割线。
+ *
+ * 和 packages/tokens 生成的 ground-ui-* 同名，两份同时生效。每种底都要写全，不然会留下外面那层的值。
+ * 框在白卡片里是凹陷的，在窗口底色上是白的，和它所在的底正好相反，所以框里的键帽另有一组，由 fieldBox 换上。
+ */
+@layer base {
+  :root,
+  .dark {
+    --ui-kbd-bg: var(--color-ui-bg-raised);
+    --ui-kbd-shadow: var(--shadow-ui-sm);
+    --ui-kbd-text: var(--text-color-ui-text-secondary);
+    --ui-field-kbd-bg: var(--color-ui-bg-sunken);
+    --ui-field-kbd-shadow: 0 0 #0000;
+    --ui-field-kbd-text: var(--text-color-ui-text-tertiary);
+    --ui-divider: var(--color-ui-border-subtle);
+  }
+}
+
+@utility ground-ui-page {
+  --ui-kbd-bg: var(--color-ui-bg-raised);
+  --ui-kbd-shadow: var(--shadow-ui-sm);
+  --ui-kbd-text: var(--text-color-ui-text-secondary);
+  --ui-field-kbd-bg: var(--color-ui-bg-sunken);
+  --ui-field-kbd-shadow: 0 0 #0000;
+  --ui-field-kbd-text: var(--text-color-ui-text-tertiary);
+  --ui-divider: var(--color-ui-border-subtle);
+}
+
+@utility ground-ui-surface {
+  --ui-kbd-bg: var(--color-ui-bg-sunken);
+  --ui-kbd-shadow: 0 0 #0000;
+  --ui-kbd-text: var(--text-color-ui-text-tertiary);
+  --ui-field-kbd-bg: var(--color-ui-bg-raised);
+  --ui-field-kbd-shadow: var(--shadow-ui-sm);
+  --ui-field-kbd-text: var(--text-color-ui-text-secondary);
+  --ui-divider: var(--color-ui-border-subtle);
+}
+
+@utility ground-ui-raised {
+  --ui-kbd-bg: var(--color-ui-bg-sunken);
+  --ui-kbd-shadow: 0 0 #0000;
+  --ui-kbd-text: var(--text-color-ui-text-tertiary);
+  --ui-field-kbd-bg: var(--color-ui-bg-raised);
+  --ui-field-kbd-shadow: var(--shadow-ui-sm);
+  --ui-field-kbd-text: var(--text-color-ui-text-secondary);
+  --ui-divider: var(--color-ui-border-default);
+}
+
+@utility ground-ui-sunken {
+  --ui-kbd-bg: var(--color-ui-bg-raised);
+  --ui-kbd-shadow: var(--shadow-ui-sm);
+  --ui-kbd-text: var(--text-color-ui-text-secondary);
+  --ui-field-kbd-bg: var(--color-ui-bg-sunken);
+  --ui-field-kbd-shadow: 0 0 #0000;
+  --ui-field-kbd-text: var(--text-color-ui-text-tertiary);
+  --ui-divider: var(--color-ui-border-subtle);
+}
+
+@utility ground-ui-image {
+  --ui-kbd-bg: var(--color-ui-bg-raised);
+  --ui-kbd-shadow: var(--shadow-ui-sm);
+  --ui-kbd-text: var(--text-color-ui-text-secondary);
+  --ui-field-kbd-bg: var(--color-ui-bg-sunken);
+  --ui-field-kbd-shadow: 0 0 #0000;
+  --ui-field-kbd-text: var(--text-color-ui-text-tertiary);
+  --ui-divider: var(--color-ui-border-subtle);
+}
+
+@utility ground-ui-media {
+  --ui-kbd-bg: var(--color-ui-bg-raised);
+  --ui-kbd-shadow: var(--shadow-ui-sm);
+  --ui-kbd-text: var(--text-color-ui-text-secondary);
+  --ui-field-kbd-bg: var(--color-ui-bg-sunken);
+  --ui-field-kbd-shadow: 0 0 #0000;
+  --ui-field-kbd-text: var(--text-color-ui-text-tertiary);
+  --ui-divider: var(--color-ui-border-subtle);
+}
+
+@utility ground-ui-brand {
+  --ui-kbd-bg: var(--color-ui-bg-raised);
+  --ui-kbd-shadow: var(--shadow-ui-sm);
+  --ui-kbd-text: var(--text-color-ui-text-secondary);
+  --ui-field-kbd-bg: var(--color-ui-bg-sunken);
+  --ui-field-kbd-shadow: 0 0 #0000;
+  --ui-field-kbd-text: var(--text-color-ui-text-tertiary);
+  --ui-divider: var(--color-ui-border-subtle);
+}

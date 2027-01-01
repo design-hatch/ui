@@ -1,7 +1,7 @@
 import { Skeleton, SkeletonBlock, SkeletonGroup } from "@ui/desktop/skeleton";
 import { Row } from "../../row";
 
-const skeletonCard = "w-90 rounded-ui-xl bg-ui-bg-surface p-5";
+const skeletonCard = "w-90 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-5";
 
 export function SkeletonDemo() {
   return (
@@ -35,7 +35,7 @@ export function SkeletonDemo() {
         </div>
       </Row>
       <Row label="放在浮层里">
-        <div className="w-90 rounded-ui-lg bg-ui-bg-raised p-5 shadow-ui-sm">
+        <div className="w-90 rounded-ui-lg bg-ui-bg-raised ground-ui-raised p-5 shadow-ui-sm">
           <Skeleton />
         </div>
       </Row>

@@ -68,7 +68,7 @@ export type CommandPaletteProps = {
 /** 停下来多久才搜，单位毫秒 */
 const PAUSE = 300;
 
-const card = cx("rounded-ui-xl bg-ui-bg-raised", floatingShadow, noDrag);
+const card = cx("rounded-ui-xl bg-ui-bg-raised ground-ui-raised", floatingShadow, noDrag);
 /** 外框是透明的，点两张卡片中间的空当等于点遮罩；正在关的时候都点不到 */
 const touch = "pointer-events-auto in-data-ending-style:pointer-events-none";
 

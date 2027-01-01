@@ -225,7 +225,7 @@ export function MediaLibrary({
       count={library.count}
       views={
         <SegmentedControl
-          on="page"
+          variant="elevated"
           label="怎么分组"
           options={PHOTO_VIEWS}
           value={view}

@@ -81,7 +81,7 @@ export type SidebarProps = {
   width?: number | string;
   /** macOS 圆钮右边：BackForward，或者收起侧边栏的按钮。收成图标栏时藏起来，快捷键照样能用 */
   nav?: ReactNode;
-  /** 搜索框，on="panel"。收成图标栏时藏起来，不卸载，写着的字还在 */
+  /** 搜索框。收成图标栏时藏起来，不卸载，写着的字还在 */
   search?: ReactNode;
   /** 收成图标栏时搜索换成一个图标，点它、按搜索框的快捷键时做什么，例如临时展开。不传就没有这个图标 */
   onSearch?: () => void;
@@ -187,7 +187,7 @@ export function Sidebar({
         }
         style={collapsed ? undefined : { width }}
         className={cx(
-          "flex shrink-0 flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface shadow-ui-sm forced-colors:outline",
+          "flex shrink-0 flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm forced-colors:outline",
           collapsed && (mac ? "w-20" : "w-18"),
           smooth && sizeMotion,
           className,
@@ -195,6 +195,7 @@ export function Sidebar({
       >
         {(lights || nav) && (
           <div
+            data-title-bar=""
             hidden={!windowRow}
             {...(merged && dragRegion)}
             className={cx(

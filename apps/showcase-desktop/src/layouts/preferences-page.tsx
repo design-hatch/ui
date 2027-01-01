@@ -184,7 +184,7 @@ export function PreferencesPage({
           }
           action={
             resettable && (
-              <Button variant="elevated" size="lg" icon={RotateCcw} onClick={reset}>
+              <Button variant="secondary" size="lg" icon={RotateCcw} onClick={reset}>
                 全部恢复默认
               </Button>
             )

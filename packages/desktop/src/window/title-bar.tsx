@@ -19,9 +19,9 @@ export type TitleBarProps = {
   menu?: ReactNode;
   /** 前进后退，用 BackForward */
   nav?: ReactNode;
-  /** 搜索框，on="page"。宽度在这里定 */
+  /** 搜索框。宽度在这里定 */
   search?: ReactNode;
-  /** 右边的按钮，例如通知、设置。IconButton 都传 dim，窗口失去焦点时跟着变浅 */
+  /** 右边的按钮，例如通知、设置。窗口失去焦点时 IconButton 自己变浅 */
   end?: ReactNode;
   className?: string;
 };
@@ -50,6 +50,7 @@ export function TitleBar({ title, icon, menu, nav, search, end, className }: Tit
   return (
     <header
       {...useDragRegion()}
+      data-title-bar=""
       className={cx(
         "flex shrink-0 items-center select-none",
         tools ? "min-h-12" : "min-h-10",
@@ -118,7 +119,6 @@ export function BackForward({ onBack, onForward }: BackForwardProps) {
         icon={ChevronLeft}
         label="后退"
         shortcut={BACK}
-        dim
         disabled={!onBack}
         // 退到头时焦点还在这个按钮上，不能丢
         focusableWhenDisabled
@@ -128,7 +128,6 @@ export function BackForward({ onBack, onForward }: BackForwardProps) {
         icon={ChevronRight}
         label="前进"
         shortcut={FORWARD}
-        dim
         disabled={!onForward}
         focusableWhenDisabled
         onClick={() => onForward?.()}

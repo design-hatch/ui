@@ -18,7 +18,7 @@ export function FileItemDemo() {
     <>
       {FILE_ITEM_KINDS.map(([label, file]) => (
         <Row key={label} label={label}>
-          <div className="flex flex-wrap gap-4 rounded-ui-xl bg-ui-bg-surface p-4 shadow-ui-sm *:w-36">
+          <div className="flex flex-wrap gap-4 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-4 shadow-ui-sm *:w-36">
             <FileItem {...file} />
             <FileItem {...file} selected />
             <FileItem {...file} cut />
@@ -28,7 +28,7 @@ export function FileItemDemo() {
         </Row>
       ))}
       <Row label="按后缀换图标">
-        <div className="flex flex-wrap gap-4 rounded-ui-xl bg-ui-bg-surface p-4 shadow-ui-sm *:w-36">
+        <div className="flex flex-wrap gap-4 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-4 shadow-ui-sm *:w-36">
           <FileItem name="预算.xlsx" detail="640 KB" />
           <FileItem name="录音.m4a" detail="24 MB" />
           <FileItem name="演示视频.mp4" detail="32 MB" />
@@ -38,7 +38,7 @@ export function FileItemDemo() {
         </div>
       </Row>
       <Row label="特殊情况">
-        <div className="flex flex-wrap gap-4 rounded-ui-xl bg-ui-bg-surface p-4 shadow-ui-sm *:w-36">
+        <div className="flex flex-wrap gap-4 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-4 shadow-ui-sm *:w-36">
           <FileItem name="山.png" detail="3.1 MB" src={FILES_PICTURES.noon} />
           <FileItem name="没加载出来.png" detail="3.1 MB" src={FILES_BROKEN} />
           <FileItem name="2026 年第四季度产品发布会记录.docx" detail="1.2 MB" selected />
@@ -90,7 +90,7 @@ function FileGridLive() {
       >
         <FileGrid
           label="会议记录"
-          className="h-110 w-full rounded-ui-xl bg-ui-bg-surface shadow-ui-sm"
+          className="h-110 w-full rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm"
           items={files}
           selected={selected}
           onSelectedChange={setSelected}
@@ -138,7 +138,7 @@ function FileGridMany() {
   return (
     <FileGrid
       label="扫描件"
-      className="h-80 w-full rounded-ui-xl bg-ui-bg-surface shadow-ui-sm"
+      className="h-80 w-full rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm"
       items={FILES_MANY}
       selected={selected}
       onSelectedChange={setSelected}

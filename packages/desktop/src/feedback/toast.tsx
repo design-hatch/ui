@@ -135,7 +135,7 @@ function Toasts({ hidden }: Pick<Host, "hidden">) {
       toast={item}
       swipeDirection={[]}
       className={cx(
-        "pointer-events-auto flex min-h-10 max-w-full items-center gap-2 rounded-ui-lg bg-ui-bg-raised py-2 pr-4 data-limited:hidden",
+        "pointer-events-auto flex min-h-10 max-w-full items-center gap-2 rounded-ui-lg bg-ui-bg-raised ground-ui-raised py-2 pr-4 data-limited:hidden",
         "in-[[data-window]:has([data-modal][data-open])]:pointer-events-none",
         item.type === "text" ? "pl-4" : "pl-3",
         floatingShadow,

@@ -45,7 +45,7 @@ export function DropZoneDemo() {
         </fieldset>
       </Row>
       <Row label="盖在内容上">
-        <div className="relative flex h-60 w-185 items-center justify-center rounded-ui-xl bg-ui-bg-surface p-4 shadow-ui-sm">
+        <div className="relative flex h-60 w-185 items-center justify-center rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-4 shadow-ui-sm">
           <span className="text-ui-sm text-ui-text-secondary">
             {told || "从系统里拖文件到窗口上任何地方，这里会盖上一层"}
           </span>

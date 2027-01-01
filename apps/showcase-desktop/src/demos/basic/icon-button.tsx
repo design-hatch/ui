@@ -37,9 +37,6 @@ export function IconButtonDemo() {
           onClick={() => setInspector(!inspector)}
         />
       </Row>
-      <Row label="标题栏上的">
-        <IconButton icon={PanelRight} label="失去焦点时变浅" dim />
-      </Row>
     </>
   );
 }
