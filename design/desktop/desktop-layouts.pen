@@ -3261,7 +3261,7 @@
                               "id": "VvpPq",
                               "type": "ref",
                               "ref": "w:uoO6l",
-                              "name": "属性面板",
+                              "name": "检查器",
                               "variant": {
                                 "state": "single"
                               },
@@ -5685,7 +5685,7 @@
                               "id": "GBQ1D",
                               "type": "ref",
                               "ref": "w:uoO6l",
-                              "name": "属性面板",
+                              "name": "检查器",
                               "variant": {
                                 "state": "single"
                               },
@@ -19002,7 +19002,7 @@
                               "id": "qJl8B",
                               "type": "ref",
                               "ref": "w:uoO6l",
-                              "name": "属性面板",
+                              "name": "检查器",
                               "variant": {
                                 "state": "single"
                               },
@@ -20613,7 +20613,7 @@
                                       "id": "SsCrA",
                                       "type": "ref",
                                       "ref": "w:e1rS0",
-                                      "name": "设置组 启动",
+                                      "name": "控件组 启动",
                                       "width": "fill_container",
                                       "descendants": {
                                         "w:em9Lb": {
@@ -20670,7 +20670,7 @@
                                       "id": "K8K1Xf",
                                       "type": "ref",
                                       "ref": "w:e1rS0",
-                                      "name": "设置组 语言和地区",
+                                      "name": "控件组 语言和地区",
                                       "width": "fill_container",
                                       "descendants": {
                                         "w:em9Lb": {
@@ -20730,7 +20730,7 @@
                                       "id": "EjVQ3",
                                       "type": "ref",
                                       "ref": "w:e1rS0",
-                                      "name": "设置组 更新",
+                                      "name": "控件组 更新",
                                       "width": "fill_container",
                                       "descendants": {
                                         "w:em9Lb": {
@@ -21062,7 +21062,7 @@
                                       "id": "a1Ndsf",
                                       "type": "ref",
                                       "ref": "w:e1rS0",
-                                      "name": "设置组 全局，应用在后台时也有效",
+                                      "name": "控件组 全局，应用在后台时也有效",
                                       "width": "fill_container",
                                       "descendants": {
                                         "w:em9Lb": {
@@ -21177,7 +21177,7 @@
                                       "id": "Uq3p1",
                                       "type": "ref",
                                       "ref": "w:e1rS0",
-                                      "name": "设置组 应用内",
+                                      "name": "控件组 应用内",
                                       "width": "fill_container",
                                       "descendants": {
                                         "w:em9Lb": {
@@ -21614,7 +21614,7 @@
                                       "id": "fvbia",
                                       "type": "ref",
                                       "ref": "w:e1rS0",
-                                      "name": "设置组 通知",
+                                      "name": "控件组 通知",
                                       "width": "fill_container",
                                       "descendants": {
                                         "w:em9Lb": {
@@ -21690,7 +21690,7 @@
                                       "id": "M4Mw5",
                                       "type": "ref",
                                       "ref": "w:e1rS0",
-                                      "name": "设置组 账号",
+                                      "name": "控件组 账号",
                                       "width": "fill_container",
                                       "descendants": {
                                         "w:em9Lb": {
@@ -21937,11 +21937,8 @@
                         {
                           "id": "W7ImY6",
                           "type": "ref",
-                          "ref": "w:Dn1Dl",
+                          "ref": "w:HUADZ",
                           "name": "托盘菜单",
-                          "variant": {
-                            "state": "online"
-                          },
                           "x": 505,
                           "y": 34
                         }
