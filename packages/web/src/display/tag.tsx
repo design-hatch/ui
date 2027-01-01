@@ -35,8 +35,9 @@ export type TagProps = {
 export function Tag({ tone = "neutral", variant = "subtle", icon, children, className }: TagProps) {
   return (
     <span
+      // w-fit：外面竖着排时不被拉成一整条
       className={mergeClasses(
-        "inline-flex min-h-6 max-w-full shrink-0 items-center gap-1 rounded-ui-full px-2 text-ui-xs font-ui-medium whitespace-nowrap forced-colors:outline forced-colors:-outline-offset-1",
+        "inline-flex min-h-6 w-fit max-w-full shrink-0 items-center gap-1 rounded-ui-full px-2 text-ui-xs font-ui-medium whitespace-nowrap forced-colors:outline forced-colors:-outline-offset-1",
         variant === "subtle" ? SUBTLE[tone] : cx("inset-ring", OUTLINE[tone]),
         className,
       )}

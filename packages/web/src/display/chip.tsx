@@ -91,7 +91,7 @@ function LinkChip({ selected = false, badge, className, children, ...rest }: Lin
 const chipClass = (selected: boolean, disabled: boolean, className: string | undefined) =>
   mergeClasses(
     // 触屏上高度不到 44，点按的范围往外扩
-    "relative inline-flex min-h-ui-control-md max-w-full items-center gap-1.5 rounded-ui-full px-4 py-2 text-ui-md font-ui-medium transition-colors duration-ui-fast pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-0.5 forced-colors:border",
+    "relative inline-flex min-h-ui-control-md w-fit max-w-full items-center gap-1.5 rounded-ui-full px-4 py-2 text-ui-md font-ui-medium transition-colors duration-ui-fast pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-0.5 forced-colors:border",
     disabled
       ? "bg-ui-bg-disabled text-ui-text-disabled"
       : selected

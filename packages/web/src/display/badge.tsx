@@ -25,8 +25,9 @@ export function Badge({ count, text, tone = "error", className }: BadgeProps) {
   const content = count === undefined ? text : count > 99 ? "99+" : count;
   return (
     <span
+      // w-fit：外面竖着排时不被拉成一整条
       className={mergeClasses(
-        "inline-flex shrink-0 items-center justify-center rounded-ui-full",
+        "inline-flex w-fit shrink-0 items-center justify-center rounded-ui-full",
         TONES[tone],
         // 高对比度下底色会去掉：圆点换成系统的颜色，有字的描一圈。不用 border，它会占掉字的位置
         content
