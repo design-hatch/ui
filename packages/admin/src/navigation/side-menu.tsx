@@ -42,7 +42,7 @@ export type SideMenuProps = {
   current?: string;
   /** 顶部栏里已经有一级菜单时，这里只放它下面的二级，最上面写一级的名称 */
   title?: string;
-  /** 放在最上面，一般是 OrgSwitcher */
+  /** 放在最上面，例如组织切换、应用的名称 */
   header?: ReactNode;
   account?: {
     name: string;

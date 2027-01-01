@@ -50,7 +50,7 @@ export type TableColumn<Row> = {
   menu?: ReactNode;
   /** 固定在左侧或右侧，横向滚动时不动。固定的列要写 width */
   pin?: "left" | "right";
-  /** 这一格放什么，用 table-cells 里的 NameCell、PersonCell 等。没有值时返回 null，会写“—” */
+  /** 这一格放什么，用 table-cells 里的 NameCell、NumberCell 等。没有值时返回 null，会写“—” */
   render: (row: Row) => ReactNode;
   /** 整行在编辑时，这一格换成什么，一般是 sm 的 TextField、SelectField。不写就还是 render 的 */
   edit?: (row: Row) => ReactNode;
