@@ -291,22 +291,8 @@ export function ContentList({
   return (
     <>
       <PageHeader
-        type="list"
+        variant="bar"
         title="全部内容"
-        views={
-          list.views.length > 0 && (
-            <ViewBar
-              views={list.views}
-              value={list.view ?? ""}
-              onValueChange={list.showView}
-              modified={list.modified}
-              onReset={list.resetView}
-              onSave={list.canSaveView ? saveView : undefined}
-              saving={savingView}
-              onCreate={() => setNamingView(true)}
-            />
-          )
-        }
         actions={
           !phone && (
             <>
@@ -322,7 +308,20 @@ export function ContentList({
             </>
           )
         }
-      />
+      >
+        {list.views.length > 0 && (
+          <ViewBar
+            views={list.views}
+            value={list.view ?? ""}
+            onValueChange={list.showView}
+            modified={list.modified}
+            onReset={list.resetView}
+            onSave={list.canSaveView ? saveView : undefined}
+            saving={savingView}
+            onCreate={() => setNamingView(true)}
+          />
+        )}
+      </PageHeader>
       {tabs}
       <ContentToolbar
         ref={search}

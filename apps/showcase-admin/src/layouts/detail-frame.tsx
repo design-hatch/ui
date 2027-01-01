@@ -1,6 +1,8 @@
 import { type ReactNode, useState } from "react";
 import { cx } from "@ui/admin/lib";
 import { PageHeader } from "@ui/admin/page-header";
+import { BackButton } from "../components/back-button";
+import { MetaLine } from "../components/meta-line";
 import { BottomBar } from "./bottom-bar";
 import { useScreen } from "./use-screen";
 
@@ -50,23 +52,25 @@ export function DetailFrame({
             )}
           >
             <PageHeader
-              type="detail"
-              onBack={phone ? undefined : onBack}
+              leading={!phone && <BackButton onClick={onBack} />}
               title={title}
-              status={status}
-              meta={
-                phone ? (
-                  meta
-                ) : (
-                  <span
-                    onFocus={() => setInMeta(true)}
-                    onBlur={() => setInMeta(false)}
-                    className="contents"
-                  >
-                    {meta}
-                  </span>
-                )
+              badge={status}
+              description={
+                <MetaLine>
+                  {phone ? (
+                    meta
+                  ) : (
+                    <span
+                      onFocus={() => setInMeta(true)}
+                      onBlur={() => setInMeta(false)}
+                      className="contents"
+                    >
+                      {meta}
+                    </span>
+                  )}
+                </MetaLine>
               }
+              classNames={{ title: "max-md:text-ui-2xl" }}
               actions={
                 <>
                   {more}

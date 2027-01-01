@@ -5,6 +5,8 @@ import { IconButton } from "@ui/admin/icon-button";
 import { PageHeader } from "@ui/admin/page-header";
 import { Tag } from "@ui/admin/tag";
 import { ViewBar } from "@ui/admin/view-bar";
+import { BackButton } from "../../components/back-button";
+import { MetaLine } from "../../components/meta-line";
 
 const back = () => {};
 const VIEWS = [
@@ -19,7 +21,7 @@ export function PageHeaderDemo() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        type="list"
+        variant="bar"
         title="全部内容"
         actions={
           <>
@@ -29,40 +31,34 @@ export function PageHeaderDemo() {
           </>
         }
       />
-      <PageHeader
-        type="list"
-        title="全部内容"
-        views={
-          <ViewBar
-            views={VIEWS}
-            value={view}
-            onValueChange={(next) => {
-              setView(next);
-              setModified(true);
-            }}
-            modified={modified}
-            onReset={() => setModified(false)}
-            onSave={() => setModified(false)}
-            onCreate={back}
-          />
-        }
-        actions={<Button icon={Plus}>新建</Button>}
-      />
+      <PageHeader variant="bar" title="全部内容" actions={<Button icon={Plus}>新建</Button>}>
+        <ViewBar
+          views={VIEWS}
+          value={view}
+          onValueChange={(next) => {
+            setView(next);
+            setModified(true);
+          }}
+          modified={modified}
+          onReset={() => setModified(false)}
+          onSave={() => setModified(false)}
+          onCreate={back}
+        />
+      </PageHeader>
       <PageHeader
         title="系统设置"
         description="改了以后对整个组织生效。"
         actions={<Button variant="outline">查看记录</Button>}
       />
       <PageHeader
-        type="detail"
         title="季度经营报表"
-        onBack={back}
-        status={<Tag tone="success">已启用</Tag>}
-        meta={
-          <>
+        leading={<BackButton onClick={back} />}
+        badge={<Tag tone="success">已启用</Tag>}
+        description={
+          <MetaLine>
             <span>编号 A-1024</span>
             <span>张三 创建于 2026-12-01</span>
-          </>
+          </MetaLine>
         }
         actions={
           <>
@@ -73,10 +69,9 @@ export function PageHeaderDemo() {
         }
       />
       <PageHeader
-        type="form"
         title="编辑内容"
-        onBack={back}
-        saved="14:32 已自动保存"
+        leading={<BackButton onClick={back} />}
+        badge={<span className="text-ui-sm text-ui-text-secondary">14:32 已自动保存</span>}
         actions={
           <>
             <Button variant="outline">存草稿</Button>

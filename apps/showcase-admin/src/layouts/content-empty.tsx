@@ -15,7 +15,7 @@ export type ContentEmptyProps = {
 export function ContentEmpty({ illustration, onCreate, onImport }: ContentEmptyProps) {
   return (
     <>
-      <PageHeader type="list" title="全部内容" />
+      <PageHeader variant="bar" title="全部内容" />
       <div className="relative min-h-0 flex-1 overflow-y-auto">
         <div className="flex min-h-full flex-col items-center justify-center">
           <PageState

@@ -14,6 +14,7 @@ import { Steps } from "@ui/admin/steps";
 import { TextArea } from "@ui/admin/text-area";
 import { TextField } from "@ui/admin/text-field";
 import { toast } from "@ui/admin/toast";
+import { BackButton } from "../components/back-button";
 import { atMost, need, type Rules } from "./form-check.ts";
 import { useUnloadWarning } from "./leave-dialog";
 import { PageBody } from "./page-body";
@@ -200,16 +201,15 @@ export function NewTeam({
         !phone && (
           <div className="mx-auto max-w-190">
             <PageHeader
-              type="form"
               title="新建团队"
-              onBack={() => !busy && onBack()}
+              leading={<BackButton onClick={() => !busy && onBack()} />}
               actions={!done && leave}
             />
           </div>
         )
       }
     >
-      {phone && <PageHeader type="form" title="新建团队" />}
+      {phone && <PageHeader title="新建团队" />}
       <div ref={box} className="mx-auto flex max-w-190 flex-col gap-4 max-md:gap-3">
         <div inert={busy !== undefined}>
           <Steps steps={STEPS} current={at} onSelect={done ? undefined : go} />

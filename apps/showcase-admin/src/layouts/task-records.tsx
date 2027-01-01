@@ -126,7 +126,7 @@ export function TaskRecords({ tasks, ...actions }: TaskActions & { tasks: readon
 
   return (
     <>
-      <PageHeader type="list" title="任务记录" />
+      <PageHeader variant="bar" title="任务记录" />
       <Tabs
         band
         label="任务状态"

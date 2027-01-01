@@ -184,7 +184,7 @@ export function RolePermissions({
   return (
     <>
       <PageHeader
-        type="list"
+        variant="bar"
         title="角色权限"
         actions={
           <>

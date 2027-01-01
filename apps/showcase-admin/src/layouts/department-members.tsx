@@ -242,7 +242,7 @@ export function DepartmentMembers({
   return (
     <>
       <PageHeader
-        type="list"
+        variant="bar"
         title="部门和成员"
         actions={
           <>

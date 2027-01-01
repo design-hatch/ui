@@ -422,7 +422,7 @@ export function OrgMembers({
   return (
     <>
       <PageHeader
-        type="list"
+        variant="bar"
         title="成员"
         actions={
           <>

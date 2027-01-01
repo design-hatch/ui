@@ -137,7 +137,7 @@ export function OperationLogs({
   return (
     <>
       <PageHeader
-        type="list"
+        variant="bar"
         title="操作日志"
         actions={
           <Button variant="outline" disabled={logs.length === 0} onClick={() => setExporting(true)}>

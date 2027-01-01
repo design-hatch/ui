@@ -141,7 +141,7 @@ export function KanbanPage({
   return (
     <>
       <PageHeader
-        type="list"
+        variant="bar"
         title={title}
         actions={
           <>

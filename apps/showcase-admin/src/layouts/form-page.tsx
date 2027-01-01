@@ -5,6 +5,7 @@ import { nowTime, today } from "@ui/admin/date";
 import { cx, focusOuter } from "@ui/admin/lib";
 import { PageHeader } from "@ui/admin/page-header";
 import { toast } from "@ui/admin/toast";
+import { BackButton } from "../components/back-button";
 import { useUnloadWarning } from "./leave-dialog";
 import { PageBody } from "./page-body";
 import { type SaveResult, useDraft } from "./use-draft";
@@ -146,10 +147,9 @@ export function FormPage<Form>({
         !phone && (
           <div className={cx(width)}>
             <PageHeader
-              type="form"
               title={title}
-              saved={saved}
-              onBack={() => !publishing && onBack()}
+              badge={saved && <span className="text-ui-sm text-ui-text-secondary">{saved}</span>}
+              leading={<BackButton onClick={() => !publishing && onBack()} />}
               actions={
                 <>
                   <Button variant="outline" disabled={locked} onClick={onPreview}>
@@ -166,7 +166,7 @@ export function FormPage<Form>({
         )
       }
     >
-      {phone && <PageHeader type="form" title={title} />}
+      {phone && <PageHeader title={title} />}
       <div
         ref={top}
         inert={locked}

@@ -15,6 +15,7 @@ import { StatusDot } from "@ui/admin/status-dot";
 import { Steps } from "@ui/admin/steps";
 import { Table, type TableColumn } from "@ui/admin/table";
 import { toast } from "@ui/admin/toast";
+import { BackButton } from "../components/back-button";
 import { NoContent } from "../components/page-states";
 import { attempt, type Request } from "./attempt";
 import { downloadCsv } from "./download-csv";
@@ -151,7 +152,7 @@ export function ImportMembers({
     <PageBody
       header={
         <div className={step === 1 ? undefined : narrow}>
-          <PageHeader type="form" title="导入成员" onBack={onBack} />
+          <PageHeader title="导入成员" leading={<BackButton onClick={onBack} />} />
         </div>
       }
     >
