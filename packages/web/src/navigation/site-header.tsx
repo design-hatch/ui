@@ -76,7 +76,7 @@ export function SiteHeader({
   return (
     <header
       className={mergeClasses(
-        "sticky top-0 z-40 transition-[background-color,box-shadow] duration-ui-normal ease-ui-standard",
+        "sticky top-0 z-40 text-(--ui-ground-text) transition-[background-color,box-shadow] duration-ui-normal ease-ui-standard",
         raised
           ? "ground-ui-raised bg-ui-bg-raised shadow-ui-sm forced-colors:outline"
           : "shadow-none",
