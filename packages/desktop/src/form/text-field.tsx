@@ -23,7 +23,7 @@ export type TextFieldProps = Omit<
     size?: FieldSize;
     /** 框里最前面的图标 */
     icon?: IconComponent;
-    /** 框里的前面，在图标后面，例如“https://” */
+    /** 框里的前面，在图标后面，例如“https://”。框禁用时，里面的按钮跟着禁用，后面的也一样 */
     leading?: ReactNode;
     /** 框里的后面，例如单位、一个小图标。清除图标出来时让给它，要一直看得到就把 clearable 关掉 */
     trailing?: ReactNode;
@@ -79,7 +79,11 @@ export function TextField({
         )}
       >
         {Icon && <Icon size={16} className={fieldIcon(disabled)} />}
-        {leading && <span className={fieldSlot(disabled)}>{leading}</span>}
+        {leading && (
+          <fieldset role="presentation" disabled={disabled} className={fieldSlot(disabled)}>
+            {leading}
+          </fieldset>
+        )}
         <Input
           {...rest}
           type={type}
@@ -95,14 +99,16 @@ export function TextField({
           <ClearButton className="-mx-1 peer-placeholder-shown:hidden peer-not-focus:hidden" />
         )}
         {trailing && (
-          <span
+          <fieldset
+            role="presentation"
+            disabled={disabled}
             className={cx(
               fieldSlot(disabled),
               clears && "peer-[:focus:not(:placeholder-shown)]:hidden",
             )}
           >
             {trailing}
-          </span>
+          </fieldset>
         )}
       </div>
     </FieldFrame>

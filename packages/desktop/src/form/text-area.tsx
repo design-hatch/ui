@@ -32,7 +32,7 @@ export type TextAreaProps = Omit<
     value?: string;
     defaultValue?: string;
     onValueChange?: (value: string) => void;
-    /** 写在框里、文字上面，例如附件 */
+    /** 写在框里、文字上面，例如附件。框禁用时，里面的按钮跟着禁用，下面的也一样 */
     header?: ReactNode;
     /** 写在框里、文字下面，例如几个图标按钮和“发送” */
     footer?: ReactNode;
@@ -171,7 +171,11 @@ export function TextArea({
           classNames.box,
         )}
       >
-        {header}
+        {header && (
+          <fieldset role="presentation" disabled={disabled} className="contents">
+            {header}
+          </fieldset>
+        )}
         <BaseField.Control
           {...(rest as ComponentProps<typeof BaseField.Control>)}
           ref={area}
@@ -206,7 +210,11 @@ export function TextArea({
             classNames.input,
           )}
         />
-        {footer}
+        {footer && (
+          <fieldset role="presentation" disabled={disabled} className="contents">
+            {footer}
+          </fieldset>
+        )}
         {!disabled && !grow && (
           <span
             aria-hidden
