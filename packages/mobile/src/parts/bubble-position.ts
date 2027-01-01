@@ -1,7 +1,7 @@
 /*
  * 气泡和箭头摆在哪里，放不下时怎么换到对面。
  *
- * 只有计算，不引用会在 Node 里加载不了的包，所以 test/ 里能直接测。位置都按整个屏幕算，尺寸由组件库传。
+ * 只有计算，不引用会在 Node 里加载不了的包，所以 test/ 里能直接测。位置都按整个屏幕算，尺寸由组件传。
  */
 
 /**
@@ -33,7 +33,7 @@ export type BubbleSize = {
   height: number;
 };
 
-/** 气泡和箭头的尺寸，由组件库按自己的设计传 */
+/** 气泡和箭头的尺寸，由组件传 */
 export type BubbleShape = {
   /** 箭头的尺寸 */
   arrow: {
@@ -74,7 +74,7 @@ export function bubbleWidest(
   return Math.max(x, screen.width - x - width) - reachOf(shape) - shape.margin;
 }
 
-export type PlaceBubbleParams = {
+export type BubblePositionParams = {
   /** 想放在目标的哪一边 */
   wanted: BubbleSide;
   /** 目标在屏幕上的位置和大小 */
@@ -92,7 +92,7 @@ export type PlaceBubbleParams = {
   shape: BubbleShape;
 };
 
-export type PlaceBubbleResult = {
+export type BubblePosition = {
   /** 最后放在了哪一边，放不下时会和 wanted 相反 */
   side: BubbleSide;
   /** 气泡在屏幕上的位置 */
@@ -102,13 +102,13 @@ export type PlaceBubbleResult = {
 };
 
 /** 算出气泡放在哪里、箭头在气泡边上的哪个位置。想放的那一边放不下、对面放得下，就换到对面 */
-export function placeBubble({
+export function bubblePosition({
   wanted,
   target,
   bubble,
   screen,
   shape,
-}: PlaceBubbleParams): PlaceBubbleResult {
+}: BubblePositionParams): BubblePosition {
   const { arrow, margin } = shape;
   const reach = reachOf(shape);
   const room: Record<BubbleSide, boolean> = {

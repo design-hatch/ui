@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { contentSides } from "../packages/base-native/src/page/sides.ts";
+import { contentSides } from "../packages/mobile/src/parts/content-sides.ts";
 
 const sides = (width: number, insets: { left?: number; right?: number } = {}, gap = 16) => {
   const { paddingLeft, paddingRight } = contentSides({

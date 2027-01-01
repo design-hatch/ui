@@ -2,18 +2,18 @@ import { type ComponentRef, type RefObject, useEffect, useRef, useState } from "
 import { Keyboard, type View } from "react-native";
 import { type LongPressGesture, useLongPressGesture } from "react-native-gesture-handler";
 import { scheduleOnRN } from "react-native-worklets";
-import { useMenuChoice } from "./menu-choice";
-import type { Box } from "./internal/menu-place";
-import { closeOpenRow } from "../list/open-row";
+import { useMenuChoice } from "@ui/base-native/menu-choice";
+import type { Box } from "./menu-position";
+import { closeOpenRow } from "@ui/base-native/open-row";
 
-export { type Box, type MenuAlign, type MenuSize, placeMenu } from "./internal/menu-place";
+export { type Box, type MenuAlign, type MenuSize, menuPosition } from "./menu-position";
 
 export type LongPressMenuOptions = {
   /** 禁用：长按不弹菜单。默认不禁用 */
   disabled?: boolean;
   /** 一开始就打开菜单，用来告诉用户这里能长按 */
   defaultOpen?: boolean;
-  /** 长按到了、菜单要弹出时调用，组件库在这里震一下 */
+  /** 长按到了、菜单要弹出时调用，组件在这里震一下 */
   onLongPress?: () => void;
 };
 

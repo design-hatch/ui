@@ -29,8 +29,8 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import type { Motion } from "../motion/motion";
-import { pullDown } from "./internal/pull-distance";
+import type { Motion } from "@ui/base-native/motion";
+import { pullDown } from "./pull-distance";
 
 /** 结果停多久，单位毫秒 */
 const STAY = 1000;
@@ -40,7 +40,7 @@ const BOUNCES = Platform.OS === "ios";
 type ScrollRef = ComponentRef<typeof ScrollView>;
 
 /**
- * 下拉刷新到哪一步，每一步那一行画什么由组件库定
+ * 下拉刷新到哪一步，每一步那一行画什么由组件定
  *
  * - `pulling`：正在往下拉，还没拉够，松手就收回去
  * - `ready`：拉够了，松手就开始刷新
@@ -51,7 +51,7 @@ type ScrollRef = ComponentRef<typeof ScrollView>;
 export type PullPhase = "pulling" | "ready" | "refreshing" | "success" | "error";
 
 export type PullRefreshProps = Omit<ScrollViewProps, "refreshControl" | "bounces" | "ref"> & {
-  /** 所在组件库的那一份动效：松手后停住、收起时用 */
+  /** 动效：松手后停住、收起时用 */
   motion: Motion;
   /** 松手以后调用。返回的 Promise 完成是 success，出错是 error */
   onRefresh: () => Promise<unknown>;
@@ -61,7 +61,7 @@ export type PullRefreshProps = Omit<ScrollViewProps, "refreshControl" | "bounces
   statusHeight: number;
   /** 每个阶段的那一行画成什么样，高度是 statusHeight */
   status: (phase: PullPhase) => ReactNode;
-  /** 拉到可以松手时调用，组件库在这里震一下。推回去再拉过来会再调用 */
+  /** 拉到可以松手时调用，组件在这里震一下。推回去再拉过来会再调用 */
   onReady?: () => void;
   /** 里面那个滚动区的引用，用来从外面滚动，例如回到顶部 */
   ref?: Ref<ScrollRef>;

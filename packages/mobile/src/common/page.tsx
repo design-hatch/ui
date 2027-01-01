@@ -1,5 +1,5 @@
 import { PageBars } from "@ui/base-native/page-bars";
-import { usePageScroll } from "@ui/base-native/page-scroll";
+import { usePageScroll } from "../parts/use-page-scroll";
 import type { ComponentRef, ReactNode, Ref } from "react";
 import { ScrollView, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

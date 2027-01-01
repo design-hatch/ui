@@ -4,7 +4,7 @@
  * 只有计算，不含界面，test/ 里直接测。滚轮怎么滚在 wheel.ts。
  */
 
-import { addDays, dayNumber, formatDay, snapMinutes } from "../date";
+import { addDays, dayNumber, formatDay, snapMinutes } from "@ui/base-native/date";
 
 export type PickerOption = {
   /** 选中后交出去的值，同一级里不能重复 */
@@ -86,7 +86,7 @@ export type PickerColumn<Draft> = {
   /** 用作 key。变了就整列重来：上一级换了，后面的从第一项开始 */
   id: string;
   /**
-   * 是哪一种列，宽度、名称和单位由组件库按它定
+   * 是哪一种列，宽度、名称和单位由组件按它定
    *
    * - `option`：一列普通的选项
    * - `day`：日期

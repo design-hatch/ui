@@ -8,18 +8,18 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { type Motion, presenceTiming } from "../motion/motion";
-import { OverlayScope } from "../overlay/overlay";
-import { sceneDirection } from "./internal/scene-direction";
+import { type Motion, presenceTiming } from "@ui/base-native/motion";
+import { OverlayScope } from "@ui/base-native/overlay";
+import { sceneDirection } from "./scene-direction";
 
 export type TabScenesProps<Value extends string> = {
-  /** 所在组件库的那一份动效 */
+  /** 动效 */
   motion: Motion;
   /** 各页的顺序，和标签栏一致，用来判断新页面从哪边进来 */
   values: readonly Value[];
   /** 现在显示哪一页。改了就换过去 */
   value: Value;
-  /** 新页面从多远移进来，由组件库的设计定 */
+  /** 新页面从多远移进来，由设计定 */
   enterFrom: number;
   /** 旧页面让开多远 */
   leaveTo: number;
@@ -28,7 +28,7 @@ export type TabScenesProps<Value extends string> = {
 };
 
 /**
- * 几页之间怎么换。打开过的页面一直留着，只是不画，里面开着的浮层先收起来。几页都铺满父级，父级由组件库写。
+ * 几页之间怎么换。打开过的页面一直留着，只是不画，里面开着的浮层先收起来。几页都铺满父级，父级由组件写。
  * 规格见 docs/mobile/behavior.md
  */
 export function TabScenes<Value extends string>({
@@ -63,7 +63,7 @@ export function TabScenes<Value extends string>({
 }
 
 type SceneProps = {
-  /** 所在组件库的那一份动效 */
+  /** 动效 */
   motion: Motion;
   /** 是不是现在显示的那一页 */
   active: boolean;

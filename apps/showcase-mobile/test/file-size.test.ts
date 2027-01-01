@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatSize } from "../packages/base-native/src/media/file-size.ts";
+import { formatSize } from "../src/components/file-size.ts";
 
 test("满 1000 进一位，从 MB 起不到 10 的带一位小数", () => {
   assert.equal(formatSize(0), "0 B");

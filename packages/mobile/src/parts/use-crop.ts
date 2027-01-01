@@ -21,18 +21,18 @@ import {
   cropReach,
   settleCrop,
   type Size,
-} from "./internal/crop-math";
-import type { Motion } from "../motion/motion";
-import { clamp, resist } from "../internal/range";
+} from "./crop-math";
+import type { Motion } from "@ui/base-native/motion";
+import { clamp, resist } from "./range";
 
-export type { CropArea, Size } from "./internal/crop-math";
+export type { CropArea, Size } from "./crop-math";
 
 export type CropOptions = {
-  /** 所在组件库的那一份动效：松手后归位、拖动时显出网格线 */
+  /** 动效：松手后归位、拖动时显出网格线 */
   motion: Motion;
   /** 原图的宽和高 */
   imageSize: Size;
-  /** 框在屏幕上的位置和大小，相对手势所在的那一块。放哪里由组件库定 */
+  /** 框在屏幕上的位置和大小，相对手势所在的那一块。放哪里由组件定 */
   frame: Size & {
     /** 框的左边离那一块的左边多远 */
     left: number;

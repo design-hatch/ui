@@ -14,9 +14,9 @@ import {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import type { Motion } from "../motion/motion";
-import { claimRow, type OpenRow, releaseRow, touchRow } from "./open-row";
-import { sweptSideways } from "../press/internal/press-state";
+import type { Motion } from "@ui/base-native/motion";
+import { claimRow, type OpenRow, releaseRow, touchRow } from "@ui/base-native/open-row";
+import { sweptSideways } from "@ui/base-native/pressable";
 import {
   pastEnd,
   pastHalf,
@@ -26,12 +26,12 @@ import {
   swipeOffset,
   swipeRelease,
   swipeStart,
-} from "./internal/swipe-release";
+} from "./swipe-release";
 
-export type { SwipeStage } from "./internal/swipe-release";
+export type { SwipeStage } from "./swipe-release";
 
 export type SwipeRowOptions = {
-  /** 所在组件库的那一份动效：松手后归位、删掉以后收起这一行 */
+  /** 动效：松手后归位、删掉以后收起这一行 */
   motion: Motion;
   /** 每个按钮多宽，都一样 */
   button: number;
@@ -53,7 +53,7 @@ export type SwipeRowOptions = {
   defaultStage?: "open" | "confirm";
   /** 禁用：不能左滑，例如正在批量选择。默认不禁用 */
   disabled?: boolean;
-  /** 手指滑过一半、松手就会展开时调用，组件库在这里震一下。滑回去再滑过来会再调用 */
+  /** 手指滑过一半、松手就会展开时调用，组件在这里震一下。滑回去再滑过来会再调用 */
   onThreshold?: () => void;
 };
 
@@ -76,7 +76,7 @@ export type SwipeRow = {
   /** 放条目的 Animated.View 的 style */
   slide: AnimatedStyle<ViewStyle>;
   /** 展开时盖在条目上的一层 Pressable，点了是收回，不是打开条目。收着时没有 */
-  cover: PressableProps | undefined;
+  shield: PressableProps | undefined;
   /** 展开到放按钮的那一条 Animated.View 上：贴着右边，跟着露出来 */
   strip: {
     /** 按钮那一条的位置和宽度 */
@@ -284,7 +284,7 @@ export function useSwipeRow({
       },
     },
     slide,
-    cover: closed
+    shield: closed
       ? undefined
       : {
           onPress: () => go("closed"),

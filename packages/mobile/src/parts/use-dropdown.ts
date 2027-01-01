@@ -7,16 +7,16 @@ import {
   type ViewStyle,
 } from "react-native";
 import { type AnimatedStyle, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import type { Motion } from "../motion/motion";
+import type { Motion } from "@ui/base-native/motion";
 
 export type DropdownOptions = {
-  /** 所在组件库的那一份动效 */
+  /** 动效 */
   motion: Motion;
   /** 是不是展开着，由使用方控制 */
   visible: boolean;
   /** 点遮罩、按 Android 返回键都会调用 */
   onClose: () => void;
-  /** 面板最高占屏幕几分之几，由组件库的设计定 */
+  /** 面板最高占屏幕几分之几，由设计定 */
   tallest: number;
 };
 

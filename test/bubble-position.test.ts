@@ -4,8 +4,8 @@ import {
   type BubbleShape,
   type BubbleSide,
   bubbleWidest,
-  placeBubble,
-} from "../packages/base-native/src/overlay/internal/bubble-place.ts";
+  bubblePosition,
+} from "../packages/mobile/src/parts/bubble-position.ts";
 
 /** 箭头露在外面 7，再空 4，气泡离目标 11 */
 const shape: BubbleShape = {
@@ -17,7 +17,7 @@ const shape: BubbleShape = {
 const screen = { width: 400, height: 800, top: 60, bottom: 30 };
 const bubble = { width: 100, height: 44 };
 const place = (wanted: BubbleSide, x: number, y: number, size = bubble) =>
-  placeBubble({
+  bubblePosition({
     wanted,
     target: { x, y, width: 40, height: 40 },
     bubble: size,

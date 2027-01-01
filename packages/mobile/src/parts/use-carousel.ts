@@ -8,7 +8,7 @@ import {
   type ViewProps,
 } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
-import { carouselStops, clampPage } from "./internal/carousel-stops";
+import { carouselStops, clampPage } from "./carousel-stops";
 
 export type CarouselOptions = {
   /** 一共几张 */
@@ -33,7 +33,7 @@ export type Carousel = {
     /** 写在同一个 View 上，用来判断轮播还在不在屏幕里 */
     ref: RefObject<ComponentRef<typeof View> | null>;
   };
-  /** 展开到横着滚的 ScrollView 上。左右留白和间隔由组件库写在 contentContainerStyle 里 */
+  /** 展开到横着滚的 ScrollView 上。左右留白和间隔由组件写在 contentContainerStyle 里 */
   scroller: Omit<ScrollViewProps, "ref"> & {
     /** 滚动区的引用，自动翻页时用它滚动 */
     ref: RefObject<ComponentRef<typeof ScrollView> | null>;

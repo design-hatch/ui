@@ -2,7 +2,7 @@ import {
   PullRefresh as BasePullRefresh,
   type PullPhase,
   type PullRefreshProps as BasePullRefreshProps,
-} from "@ui/base-native/pull-refresh";
+} from "../parts/pull-refresh-base";
 import { View } from "react-native";
 import { haptic } from "@ui/base-native/haptics";
 import { ArrowDownIcon, ArrowUpIcon } from "../common/icons";

@@ -1,11 +1,11 @@
 import { type ComponentRef, type RefObject, useEffect, useRef, useState } from "react";
 import type { LayoutChangeEvent, LayoutRectangle, ScrollView, ScrollViewProps } from "react-native";
 import { type SharedValue, useReducedMotion } from "react-native-reanimated";
-import { useFollow } from "../motion/follow";
-import type { Motion } from "../motion/motion";
+import { useFollow } from "@ui/base-native/follow";
+import type { Motion } from "@ui/base-native/motion";
 
 export type TabStripOptions<Value extends string> = {
-  /** 所在组件库的那一份动效 */
+  /** 动效 */
   motion: Motion;
   /** 选中的那一项 */
   value: Value;

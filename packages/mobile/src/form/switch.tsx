@@ -1,7 +1,8 @@
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { useFollow } from "@ui/base-native/follow";
-import { useSwitch } from "@ui/base-native/switch";
+import { usePressable } from "@ui/base-native/pressable";
+import { useToggle } from "@ui/base-native/toggle";
 import { cx, useColor } from "../common/lib";
 import { motion } from "../common/motion";
 import { PressLayer } from "../common/press-layer";
@@ -37,7 +38,8 @@ export function Switch({
 }: SwitchProps) {
   const disabled = useDisabled(wantsDisabled);
   const spinnerColor = useColor(value ? "brand-solid" : "control-off");
-  const control = useSwitch({ value, onValueChange, loading, disabled });
+  const toggle = useToggle(value, (next) => onValueChange?.(next));
+  const control = usePressable({ disabled, loading, onPress: toggle });
   const position = useFollow({ motion, to: value ? 1 : 0 });
   const slide = useAnimatedStyle(() => ({ transform: [{ translateX: position.get() * TRAVEL }] }));
 

@@ -3,7 +3,7 @@ import type { ViewProps } from "react-native";
 import { type PanGesture, usePanGesture } from "react-native-gesture-handler";
 import { useSharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { indexAt } from "./internal/index-at";
+import { indexAt } from "./index-at";
 
 export type IndexBarOptions = {
   /** 从上到下的字母，一样高 */
@@ -12,7 +12,7 @@ export type IndexBarOptions = {
   value?: string;
   /** 按到或者拖到另一个字母时调用，列表马上跳到那一组 */
   onValueChange?: (letter: string) => void;
-  /** 手指换到另一个字母时调用，组件库在这里震一下。刚按下的那一个不算 */
+  /** 手指换到另一个字母时调用，组件在这里震一下。刚按下的那一个不算 */
   onTick?: () => void;
   /** 字母上下各留的空 */
   padding: number;
@@ -23,7 +23,7 @@ export type IndexBarOptions = {
 export type IndexBarState = {
   /** 按住上下拖的手势，用 GestureDetector 接在整条索引上 */
   gesture: PanGesture;
-  /** 展开到手势里面的那个 View 上，高度就是整条的高度；宽度由组件库定，不小于 48 */
+  /** 展开到手势里面的那个 View 上，高度就是整条的高度；宽度由组件定，不小于 48 */
   bar: ViewProps;
   /** 手指正按在索引条上。放大的字母只在这时显示 */
   dragging: boolean;

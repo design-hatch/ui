@@ -5,7 +5,7 @@
  * 除了框的大小，都按原图的单位算，不是屏幕上的点。
  */
 
-import { clamp } from "../../internal/range";
+import { clamp } from "./range";
 
 export type Size = {
   /** 宽 */

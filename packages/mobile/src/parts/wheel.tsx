@@ -9,7 +9,7 @@ import {
   useWheelRow,
   type WheelOptions,
   type WheelRows,
-} from "@ui/base-native/wheel";
+} from "./use-wheel";
 import { cx } from "../common/lib";
 import { motion } from "../common/motion";
 import { Text } from "../common/text";

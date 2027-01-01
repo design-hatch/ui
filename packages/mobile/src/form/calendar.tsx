@@ -1,4 +1,4 @@
-import { type CalendarRange, type DayState, useCalendar } from "@ui/base-native/calendar";
+import { type CalendarRange, type DayState, useCalendar } from "../parts/use-calendar";
 import { formatMonth } from "@ui/base-native/date";
 import { usePressable } from "@ui/base-native/pressable";
 import { Pressable, View } from "react-native";
@@ -11,7 +11,7 @@ import { Text } from "../common/text";
 
 const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
 
-export type { CalendarRange, DayState } from "@ui/base-native/calendar";
+export type { CalendarRange, DayState } from "../parts/use-calendar";
 
 export type CalendarProps = {
   /** 最早和最晚能选哪天，外面的日子禁用，也翻不过去 */

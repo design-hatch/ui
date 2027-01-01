@@ -5,7 +5,7 @@
  * 位置都按“第几项”算，不是像素，停下来是整数。
  */
 
-import { clamp } from "../../internal/range";
+import { clamp } from "./range";
 
 /**
  * 不管有多少项，只画这么几行，滚出去的从另一头再进来。

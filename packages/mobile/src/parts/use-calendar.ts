@@ -6,10 +6,10 @@ import {
   dayState,
   isSelectable,
   nextRange,
-} from "./internal/calendar-days";
-import { dayNumber, startOfMonth, weeksOf } from "./date";
+} from "./calendar-days";
+import { dayNumber, startOfMonth, weeksOf } from "@ui/base-native/date";
 
-export type { CalendarRange, DayState } from "./internal/calendar-days";
+export type { CalendarRange, DayState } from "./calendar-days";
 
 export type CalendarOptions = DayLimits & {
   /** 今天是哪天，默认用手机上的 */

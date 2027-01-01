@@ -220,7 +220,10 @@ export function librariesInBase(files: Files, libraries: readonly Package[]): st
 // 三、组件不直接碰系统的弹层和键盘
 
 /** 可以不经过基础库的文件，组件库的 src/ 里按文件名认，不带后缀。加进来要写明原因 */
-export const NOT_THROUGH_BASE: readonly string[] = [];
+export const NOT_THROUGH_BASE: readonly string[] = [
+  // 弹出菜单前先收键盘，只调用一次 dismiss，没有要抹平的系统差异
+  "use-long-press-menu",
+];
 
 /** 不许直接用的东西：从哪个包来，换成基础库的什么 */
 const RESTRICTED: Record<string, { from: string; instead: string }> = {

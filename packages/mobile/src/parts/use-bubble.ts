@@ -11,10 +11,10 @@ import {
   type BubbleSize,
   type BubbleTarget,
   bubbleWidest,
-  placeBubble,
-} from "./internal/bubble-place";
+  bubblePosition,
+} from "./bubble-position";
 
-export type { BubbleShape, BubbleSide, BubbleTarget } from "./internal/bubble-place";
+export type { BubbleShape, BubbleSide, BubbleTarget } from "./bubble-position";
 
 export type BubbleAnchor = {
   /** 写在包住目标的 View 上，它要写 collapsable={false} */
@@ -39,9 +39,9 @@ export type BubbleOptions = {
   target: BubbleTarget;
   /** 想放在哪一边，放不下时自动换到对面 */
   placement: BubbleSide;
-  /** 气泡和箭头的尺寸，由组件库按自己的设计传 */
+  /** 气泡和箭头的尺寸，由组件传 */
   shape: BubbleShape;
-  /** 屏幕上下的安全区，由组件库读好传进来 */
+  /** 屏幕上下的安全区，由组件读好传进来 */
   insets: {
     /** 屏幕上边的安全区 */
     top: number;
@@ -65,7 +65,7 @@ export type Bubble = {
 export function useBubble({ target, placement, shape, insets }: BubbleOptions): Bubble {
   const { width, height } = useWindowDimensions();
   const [size, setSize] = useState<BubbleSize>({ width: 0, height: 0 });
-  const { side, bubble, arrow } = placeBubble({
+  const { side, bubble, arrow } = bubblePosition({
     wanted: placement,
     target,
     bubble: size,

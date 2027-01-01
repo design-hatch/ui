@@ -1,7 +1,7 @@
 import { type ComponentRef, type Ref, type RefObject, useCallback, useRef, useState } from "react";
 import { type ScrollView, type ScrollViewProps, TextInput, type View } from "react-native";
-import { useKeyboardOverlap } from "../input/keyboard";
-import { useScrolled } from "./scrolled";
+import { useKeyboardOverlap } from "@ui/base-native/keyboard";
+import { useScrolled } from "@ui/base-native/scrolled";
 
 type Scroller = ComponentRef<typeof ScrollView>;
 

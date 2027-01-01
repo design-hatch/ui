@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { type PickerColumn, pickerMachine, type PickerSource } from "./internal/picker-columns";
+import { type PickerColumn, pickerMachine, type PickerSource } from "./picker-columns";
 
-export type { PickerNode, PickerOption, PickerSource, PickerTime } from "./internal/picker-columns";
+export type { PickerNode, PickerOption, PickerSource, PickerTime } from "./picker-columns";
 
 export type PickerOptions = {
   /** 弹层开着没有。每次打开都从 source 的 value 重新开始 */
@@ -20,7 +20,7 @@ export type PickerWheel = Omit<PickerColumn<unknown>, "pick"> & {
 export type PickerState = {
   /** 从左到右的几列 */
   columns: readonly PickerWheel[];
-  /** 点确定时调用，交出选好的值。关弹层由组件库做 */
+  /** 点确定时调用，交出选好的值。关弹层由组件做 */
   confirm: () => void;
 };
 

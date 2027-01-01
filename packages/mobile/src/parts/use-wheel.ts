@@ -14,8 +14,8 @@ import {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import type { Motion } from "../motion/motion";
-import { clamp, resist } from "../internal/range";
+import type { Motion } from "@ui/base-native/motion";
+import { clamp, resist } from "./range";
 import {
   itemAt,
   rowOffsets,
@@ -25,12 +25,12 @@ import {
   wheelLanding,
   type WheelRows,
   wheelSpin,
-} from "./internal/wheel-math";
+} from "./wheel-math";
 
-export type { WheelRows } from "./internal/wheel-math";
+export type { WheelRows } from "./wheel-math";
 
 export type WheelOptions = {
-  /** 所在组件库的那一份动效：点一行、从外面换值时用它的 move */
+  /** 动效：点一行、从外面换值时用它的 move */
   motion: Motion;
   /** 每一行画多高，写成模块里的常量。手指走过旁边一行的高度，就滚过一项 */
   rows: WheelRows;
@@ -40,7 +40,7 @@ export type WheelOptions = {
   index: number;
   /** 松手就调用，不等滚轮停下：这时已经知道会停在哪一项 */
   onChange: (index: number) => void;
-  /** 用手滚过一项时调用，组件库在这里震一下。从外面换值引起的不算 */
+  /** 用手滚过一项时调用，组件在这里震一下。从外面换值引起的不算 */
   onTick?: () => void;
 };
 
