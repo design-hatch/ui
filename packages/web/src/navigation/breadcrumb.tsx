@@ -1,14 +1,14 @@
 "use client";
 
 import { ArrowLeft, ChevronRight, Ellipsis } from "lucide-react";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { IconButton } from "../basic/icon-button.tsx";
 import { cx, focusRing } from "../common/lib.ts";
 import { NavLink } from "../common/nav-link.tsx";
 
 export type BreadcrumbItem = {
-  label: string;
+  label: ReactNode;
   /** 只用来分类、没有自己页面的一级不写 */
   href?: string;
 };
@@ -85,7 +85,7 @@ export function Breadcrumb({ items, variant = "full", className }: BreadcrumbPro
               ),
               // 收起的几级也留在页面里，搜索引擎读得到
               <li
-                key={`${index}-${label}`}
+                key={index}
                 hidden={collapsed && middle}
                 data-middle={middle || undefined}
                 className={step}

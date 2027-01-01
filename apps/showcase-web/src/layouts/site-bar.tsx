@@ -1,19 +1,41 @@
 import { Menu, Search } from "lucide-react";
+import type { ReactNode } from "react";
 import { BrandLogo } from "../components/brand-logo";
 import { Button } from "@ui/web/button";
+import { Card, CardTitle } from "@ui/web/card";
 import { Drawer, DrawerGroup, DrawerItem, DrawerMenu } from "@ui/web/drawer";
+import { FeatureIcon } from "@ui/web/feature-icon";
 import { IconButton } from "@ui/web/icon-button";
 import { cx, focusRing } from "@ui/web/lib";
-import { MegaMenu, type MegaMenuContent } from "@ui/web/mega-menu";
+import { CardMore } from "@ui/web/link";
+import { MegaMenu, MegaMenuGroup, MegaMenuLink } from "@ui/web/mega-menu";
 import { NavLink } from "@ui/web/nav-link";
 import { HeaderNav, HeaderNavItem, SiteHeader, type SiteHeaderProps } from "@ui/web/site-header";
+
+/** 菜单里的一条 */
+type MenuLink = {
+  label: string;
+  /** 一句话说明，移动端菜单里不显示 */
+  description?: string;
+  href: string;
+  icon?: ReactNode;
+  current?: boolean;
+  external?: boolean;
+};
+
+/** 一个一级入口下面的菜单。只有一组、没有推荐时是一列，其余分栏 */
+export type NavMenu = {
+  groups: readonly { title?: string; links: readonly MenuLink[] }[];
+  /** 右边的推荐，整块能点 */
+  feature?: { image: ReactNode; title: string; description: string; href: string };
+};
 
 /** 一级入口：直接跳转的写 href，有下一级的写 menu */
 export type NavEntry = {
   label: string;
   /** 正在看的页面，或者它下面的某一页 */
   current?: boolean;
-} & ({ href: string; menu?: undefined } | { menu: MegaMenuContent; href?: undefined });
+} & ({ href: string; menu?: undefined } | { menu: NavMenu; href?: undefined });
 
 /** 顶部导航和抽屉底部的行动，两边是同一句文案 */
 export type NavAction = { label: string; href: string };
@@ -140,9 +162,7 @@ export const SiteBar = ({
               key={label}
               label={label}
               current={current}
-              menu={<MegaMenu content={menu} />}
-              // 只有一组、没有推荐的是单列，跟着这一项；分栏的和页面内容一样宽
-              menuAlign={menu.groups.length === 1 && !menu.feature ? "item" : "page"}
+              menu={<NavPanel {...menu} />}
             />
           ) : (
             <HeaderNavItem key={label} label={label} current={current} href={href} />
@@ -152,3 +172,43 @@ export const SiteBar = ({
     </SiteHeader>
   );
 };
+
+const NavPanel = ({ groups, feature }: NavMenu) => (
+  <MegaMenu variant={groups.length === 1 && !feature ? "list" : "columns"}>
+    {groups.map(({ title, links }, index) => (
+      <MegaMenuGroup key={title ?? index} title={title}>
+        {links.map(({ label, description, icon, ...link }) => (
+          <MegaMenuLink
+            key={link.href}
+            {...link}
+            leading={icon && <FeatureIcon icon={icon} size="sm" />}
+          >
+            {label}
+            {description && (
+              <span className="text-ui-md font-ui-regular text-ui-text-secondary">
+                {description}
+              </span>
+            )}
+          </MegaMenuLink>
+        ))}
+      </MegaMenuGroup>
+    ))}
+    {feature && (
+      <Card
+        href={feature.href}
+        header={feature.image}
+        className="ml-2 w-80 shrink-0 rounded-ui-2xl ground-ui-page bg-ui-bg-page shadow-none"
+        classNames={{
+          header: "m-4 mb-0 h-32 rounded-ui-lg *:size-full *:object-cover",
+          content: "p-4",
+        }}
+      >
+        <div className="flex flex-col gap-0.5">
+          <CardTitle className="text-ui-lg font-ui-semibold">{feature.title}</CardTitle>
+          <p className="text-ui-md text-ui-text-secondary">{feature.description}</p>
+        </div>
+        <CardMore>了解更多</CardMore>
+      </Card>
+    )}
+  </MegaMenu>
+);

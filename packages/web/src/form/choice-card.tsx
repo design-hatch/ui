@@ -2,11 +2,8 @@
 
 import { Toolbar } from "@base-ui/react/toolbar";
 import {
-  Children,
   type ComponentProps,
   createContext,
-  Fragment,
-  isValidElement,
   type KeyboardEvent,
   type ReactNode,
   use,
@@ -24,6 +21,7 @@ import {
   type SingleValueProps,
   useChoiceRoot,
 } from "../parts/choice-group.tsx";
+import { elementsOf } from "../parts/elements.ts";
 import { FieldFrame } from "../parts/field-frame.tsx";
 import { cx, mergeClasses } from "../common/lib.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
@@ -80,11 +78,11 @@ const listClass = (columns: keyof typeof COLUMNS) =>
 type Option<Value extends string> = { value: Value; disabled?: boolean; card: ReactNode };
 
 const optionsOf = <Value extends string>(children: ReactNode): Option<Value>[] =>
-  Children.toArray(children).flatMap((card) => {
-    if (!isValidElement<ChoiceCardProps<Value>>(card)) return [];
-    if (card.type === Fragment) return optionsOf<Value>(card.props.children);
-    return { value: card.props.value, disabled: card.props.disabled, card };
-  });
+  elementsOf<ChoiceCardProps<Value>>(children).map((card) => ({
+    value: card.props.value,
+    disabled: card.props.disabled,
+    card,
+  }));
 
 type CardState = ChoiceState & {
   /** 右上角的圈或方框。described 是这一张有没有说明 */

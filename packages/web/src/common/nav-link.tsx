@@ -1,6 +1,7 @@
 "use client";
 
 import { type ComponentProps, createContext, type ElementType, type ReactNode, use } from "react";
+import { MenuLinkContext } from "../parts/menu-link.ts";
 
 type AnchorProps = ComponentProps<"a"> & { href: string };
 
@@ -31,10 +32,11 @@ export type NavLinkProps = AnchorProps & {
  */
 export function NavLink({ href, external = false, children, ...rest }: NavLinkProps) {
   const Component = use(LinkContext);
+  const InMenu = use(MenuLinkContext);
   // 路由库会把安装包当成页面去打开。download 可以是空的，写了就算
   const file = (rest.download ?? false) !== false;
   const Anchor = !external && !file && /^\/(?!\/)/.test(href) ? Component : "a";
-  return (
+  const anchor = (
     <Anchor
       {...rest}
       {...(external && { target: "_blank", rel: "noopener noreferrer" })}
@@ -44,4 +46,5 @@ export function NavLink({ href, external = false, children, ...rest }: NavLinkPr
       {external && <span className="sr-only">（在新窗口打开）</span>}
     </Anchor>
   );
+  return InMenu ? <InMenu render={anchor} /> : anchor;
 }

@@ -105,10 +105,10 @@ export function SiteSearch({
               <Tabs
                 label="按来源筛选"
                 links={[
-                  { label: "全部", count: total, href: kindHref(), current: !kind },
+                  { label: "全部", badge: total, href: kindHref(), current: !kind },
                   ...kinds.map((one) => ({
                     label: KINDS[one],
-                    count: counts[one],
+                    badge: counts[one],
                     href: kindHref(one),
                     current: kind === one,
                   })),

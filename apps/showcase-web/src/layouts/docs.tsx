@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import { Breadcrumb, type BreadcrumbItem } from "@ui/web/breadcrumb";
 import { cx, pageWidth } from "@ui/web/lib";
 import { PrevNext, type PrevNextProps } from "../components/prev-next";
-import { SideNav, type SideNavGroup } from "@ui/web/side-nav";
 import type { SiteFooterProps } from "../components/site-footer";
 import { Toc, type TocItem } from "@ui/web/toc";
 import { Prose } from "./blocks/prose";
 import { DocsFeedback } from "./docs-feedback";
+import { type DocsGroup, DocsNav, DocsNavButton } from "./docs-nav";
 import type { SiteBarProps } from "./site-bar";
 import { SitePage } from "./site-page";
 import type { Submit } from "./use-submit";
@@ -16,7 +16,7 @@ export type DocsProps = {
   /** 文档的页脚只有一行 */
   footer: SiteFooterProps;
   /** 全部目录，正在看的那一页写 current */
-  groups: readonly SideNavGroup[];
+  groups: readonly DocsGroup[];
   /** 从“文档”到这一页 */
   path: readonly BreadcrumbItem[];
   title: string;
@@ -54,12 +54,10 @@ export function Docs({
           "pt-6 pb-12 ui-tablet:pt-10 ui-tablet:pb-16 ui-desktop:grid ui-desktop:grid-cols-[15rem_minmax(0,41.25rem)_11.25rem] ui-desktop:justify-between ui-desktop:pt-12 ui-desktop:pb-20",
         )}
       >
-        <SideNav groups={groups} />
+        <DocsNav groups={groups} />
         <article className="mx-auto flex w-full max-w-165 min-w-0 flex-col items-start gap-5 *:w-full ui-desktop:col-start-2">
           <Breadcrumb items={path} />
-          <div className="ui-desktop:hidden">
-            <SideNav groups={groups} variant="button" />
-          </div>
+          <DocsNavButton groups={groups} className="ui-desktop:hidden" />
           <h1 className="text-ui-4xl leading-ui-snug font-ui-bold wrap-anywhere ui-tablet:text-ui-5xl">
             {title}
           </h1>

@@ -45,9 +45,9 @@ export type DialogProps = {
   error?: ReactNode;
   /**
    * 最下面的按钮，次要的写在前面，主要的在最后。提交用 DialogSubmit，关闭用 DialogClose，文字写具体动作，不写“确定”。
-   * 手机上从下往上排、铺满，平板起靠右排成一行
+   * 手机上从下往上排、铺满，平板起靠右排成一行。只是看一眼、选一个就走的可以不写，例如手机上的目录
    */
-  actions: ReactNode;
+  actions?: ReactNode;
   /**
    * 点了 DialogSubmit。返回 Promise 时等它完成再关，中间转圈、关不掉。
    * 填写的内容从 data 里按输入框的 name 取，例如 data.get("phone")，不用每个输入框都受控。
@@ -209,15 +209,17 @@ export function Dialog({
                   </div>
                 )}
               </div>
-              <div
-                ref={buttons}
-                className={mergeClasses(
-                  "flex shrink-0 flex-col-reverse gap-3 px-4 pt-6 ui-tablet:flex-row ui-tablet:justify-end ui-tablet:px-8",
-                  classNames?.actions,
-                )}
-              >
-                <DialogContext value={{ busy, close }}>{actions}</DialogContext>
-              </div>
+              {actions && (
+                <div
+                  ref={buttons}
+                  className={mergeClasses(
+                    "flex shrink-0 flex-col-reverse gap-3 px-4 pt-6 ui-tablet:flex-row ui-tablet:justify-end ui-tablet:px-8",
+                    classNames?.actions,
+                  )}
+                >
+                  <DialogContext value={{ busy, close }}>{actions}</DialogContext>
+                </div>
+              )}
             </Box>
           </BaseDialog.Popup>
         </BaseDialog.Viewport>

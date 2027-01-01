@@ -4,9 +4,11 @@ import { NavigationMenu } from "@base-ui/react/navigation-menu";
 import { ChevronDown } from "lucide-react";
 import {
   createContext,
+  type ReactElement,
   type ReactNode,
   type RefObject,
   use,
+  useCallback,
   useLayoutEffect,
   useRef,
   useState,
@@ -15,6 +17,8 @@ import {
 import { buttonClass } from "../basic/button.tsx";
 import { cx, focusInner, mergeClasses, pageWidth } from "../common/lib.ts";
 import { NavLink } from "../common/nav-link.tsx";
+import { type MenuAlign, MenuAlignContext } from "../parts/menu-align.ts";
+import { MenuLinkContext } from "../parts/menu-link.ts";
 import { megaMenuMotion } from "../parts/transitions.ts";
 
 type Header = {
@@ -102,9 +106,6 @@ export function SiteHeader({
   );
 }
 
-/** 展开的菜单和谁对齐：page 和页面内容一样宽，item 跟着这一项 */
-type MenuAlign = "page" | "item";
-
 /** 每一项的菜单怎么对齐，由各项自己登记 */
 const AlignContext = createContext<Map<string, MenuAlign>>(new Map());
 /** 现在展开的是哪一项，没有时是 null */
@@ -190,12 +191,13 @@ export type HeaderNavItemProps = {
   label: string;
   /** 正在看的页面，或者它下面的某一页 */
   current?: boolean;
+  /** 例如留白。箭头大小写 [&>svg]:size-5 */
+  className?: string;
 } & (
-  | { href: string; menu?: undefined; menuAlign?: undefined }
+  | { href: string; menu?: undefined }
   | {
-      /** 展开的菜单，自己带底色和影子，例如 <MegaMenu /> */
+      /** 展开的菜单，放 MegaMenu，怎么对齐由它的 variant 定。放自己写的面板时和页面内容对齐，里面的链接用 NavLink */
       menu: ReactNode;
-      menuAlign?: MenuAlign;
       href?: undefined;
     }
 );
@@ -206,14 +208,17 @@ export function HeaderNavItem({
   current = false,
   href,
   menu,
-  menuAlign = "page",
+  className,
 }: HeaderNavItemProps) {
   const { media } = use(HeaderContext);
   const aligns = use(AlignContext);
   const open = use(OpenContext);
-  useLayoutEffect(() => {
-    aligns.set(label, menuAlign);
-  }, [aligns, label, menuAlign]);
+  const alignTo = useCallback(
+    (align: MenuAlign) => {
+      aligns.set(label, align);
+    },
+    [aligns, label],
+  );
   return (
     <NavigationMenu.Item
       value={label}
@@ -225,18 +230,22 @@ export function HeaderNavItem({
     >
       {href === undefined ? (
         <>
-          <NavigationMenu.Trigger className={navItem(current, media)}>
+          <NavigationMenu.Trigger className={navItem(current, media, className)}>
             {label}
             <ChevronDown size={16} className="shrink-0 group-data-popup-open/nav:rotate-180" />
           </NavigationMenu.Trigger>
           {/* 收起时也留在页面里，搜索引擎才读得到这些链接 */}
-          <NavigationMenu.Content keepMounted>{menu}</NavigationMenu.Content>
+          <NavigationMenu.Content keepMounted>
+            <MenuAlignContext value={alignTo}>
+              <MenuLinkContext value={MenuLink}>{menu}</MenuLinkContext>
+            </MenuAlignContext>
+          </NavigationMenu.Content>
         </>
       ) : (
         <NavigationMenu.Link
           active={current}
           render={<NavLink href={href} />}
-          className={navItem(current, media)}
+          className={navItem(current, media, className)}
         >
           {label}
         </NavigationMenu.Link>
@@ -245,8 +254,13 @@ export function HeaderNavItem({
   );
 }
 
-const navItem = (current: boolean, media: boolean) =>
-  cx(
+/** 菜单里的链接，样子和去哪里都由 NavLink 自己定 */
+const MenuLink = ({ render }: { render: ReactElement }) => (
+  <NavigationMenu.Link closeOnClick render={render} />
+);
+
+const navItem = (current: boolean, media: boolean, className: string | undefined) =>
+  mergeClasses(
     "group/nav inline-flex min-h-ui-control-md items-center gap-1 rounded-ui-full px-4 text-ui-lg whitespace-nowrap transition-colors duration-ui-fast",
     // 高对比度下看不出品牌色，正在看的那一页描一圈边
     current
@@ -257,6 +271,7 @@ const navItem = (current: boolean, media: boolean) =>
       ? "hover:bg-ui-bg-pressed data-popup-open:bg-ui-bg-pressed"
       : "hover:bg-ui-bg-hover data-popup-open:bg-ui-bg-hover",
     focusInner,
+    className,
   );
 
 function subscribeScroll(listener: () => void) {

@@ -44,7 +44,7 @@ export function TabsDemo() {
         items={RESULTS.map(({ value, label, count }) => ({
           value,
           label,
-          count,
+          badge: count,
           content: text(`${label}：找到 ${count} 条。`),
         }))}
       />

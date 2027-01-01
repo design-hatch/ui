@@ -163,7 +163,7 @@ const edge =
   "forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1";
 
 export type DrawerMenuProps = {
-  /** 一开始展开哪一组，写那一组的 label */
+  /** 一开始展开哪一组，写那一组的 label，另外写了 value 的写 value */
   defaultExpanded?: string;
   /** 放 DrawerItem、DrawerGroup */
   children: ReactNode;
@@ -185,23 +185,26 @@ export type DrawerItemProps = Target & {
   /** 正在看的页面 */
   current?: boolean;
   children: ReactNode;
+  /** 写在这一行上：高度、留白、字号 */
+  className?: string;
 };
 
 /** 抽屉里的一行，放在 DrawerGroup 里时缩进、变小 */
-export function DrawerItem({ current = false, children, ...target }: DrawerItemProps) {
+export function DrawerItem({ current = false, children, className, ...target }: DrawerItemProps) {
   const inside = use(NestedContext);
   return (
     <li>
       <ActionTarget
         {...target}
         current={current ? "page" : undefined}
-        className={cx(
+        className={mergeClasses(
           inside ? nested : top,
           current
             ? cx("text-ui-brand-text", inside && "font-ui-semibold", edge)
             : inside
               ? "text-ui-text-secondary"
               : "text-ui-text-primary",
+          className,
         )}
       >
         {children}
@@ -211,16 +214,27 @@ export function DrawerItem({ current = false, children, ...target }: DrawerItemP
 }
 
 export type DrawerGroupProps = {
-  label: string;
+  label: ReactNode;
+  /** 给 DrawerMenu 的 defaultExpanded 认的，label 不是文字时写。不写就是 label */
+  value?: string;
   /** 下一级，放 DrawerItem */
   children: ReactNode;
+  /** 写在这一行上：高度、留白、字号 */
+  className?: string;
 };
 
 /** 有下一级的一行，点了展开 */
-export const DrawerGroup = ({ label, children }: DrawerGroupProps) => (
-  <Accordion.Item value={label} render={<li />}>
+export const DrawerGroup = ({
+  label,
+  value = typeof label === "string" ? label : undefined,
+  children,
+  className,
+}: DrawerGroupProps) => (
+  <Accordion.Item value={value} render={<li />}>
     <Accordion.Header>
-      <Accordion.Trigger className={cx("group/entry", top, "text-ui-text-primary")}>
+      <Accordion.Trigger
+        className={mergeClasses("group/entry", top, "text-ui-text-primary", className)}
+      >
         <span className="flex-1">{label}</span>
         <ChevronDown
           size={20}
