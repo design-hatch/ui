@@ -1,4 +1,4 @@
-import { useCarousel } from "@ui/base-native/carousel";
+import { useCarousel } from "../parts/use-carousel";
 import { Children, isValidElement, type ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { PageIndicator } from "../navigation/page-indicator";

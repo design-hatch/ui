@@ -126,17 +126,14 @@ test("引用自己、名字开头相同的包、注释里提到组件库不报",
 // 三、经过基础库
 
 /** 只有这几个文件的组件库 */
-const bypass = (files: Record<string, string>) => bypassedBase(new Map(Object.entries(files)));
+const bypass = (files: Record<string, string>, except?: string[]) =>
+  bypassedBase(new Map(Object.entries(files)), except);
 
-test("组件直接用 Modal、Keyboard、usePanGesture 查得出", () => {
+test("组件直接用 Modal、Keyboard 查得出", () => {
   const samples: [string, RegExp][] = [
     ['import { Modal, View } from "react-native";', /用了 Modal/],
     ['import { Modal as Sheet } from "react-native";', /用了 Modal/],
     ['import { Keyboard } from "react-native";', /用了 Keyboard/],
-    [
-      'import { usePanGesture } from "react-native-gesture-handler";',
-      /usePanGesture.*useSheetDrag/,
-    ],
     ['export { Modal } from "react-native";', /用了 Modal/],
     ['import * as RN from "react-native"; const a = <RN.Modal />;', /用了 Modal/],
     ['const { Keyboard } = require("react-native");', /用了 Keyboard/],
@@ -162,15 +159,19 @@ test("经过基础库的写法、例外的文件、同名的别的东西不报",
     'import { Overlay } from "@ui/base-native/overlay";',
     'import { useKeyboardOverlap } from "@ui/base-native/keyboard";',
     'import { Modal } from "../parts/modal";',
-    "// 不直接用 Modal、Keyboard、usePanGesture",
+    'import { usePanGesture } from "react-native-gesture-handler";',
+    "// 不直接用 Modal、Keyboard",
     'const a = <Bar avoidKeyboard title="Modal" />;',
   ].join("\n");
   assert.deepEqual(
-    bypass({
-      "src/feedback/dialog.tsx": fine,
-      "src/parts/modal.tsx": "export const Modal = () => null;",
-      "src/common/snap-sheet.tsx": 'import { usePanGesture } from "react-native-gesture-handler";',
-    }),
+    bypass(
+      {
+        "src/feedback/dialog.tsx": fine,
+        "src/parts/modal.tsx": "export const Modal = () => null;",
+        "src/parts/toasts.tsx": 'import { Keyboard } from "react-native";',
+      },
+      ["toasts"],
+    ),
     [],
   );
 });
@@ -345,6 +346,6 @@ for (const { name } of libraries.filter((library) => !NOT_REFINED.includes(libra
   });
 
 for (const { name } of libraries)
-  test(`${name}：组件经过基础库，不直接用 Modal、Keyboard、usePanGesture`, () => {
+  test(`${name}：组件经过基础库，不直接用 Modal、Keyboard`, () => {
     assert.deepEqual(bypassedBase(filesOf(`packages/${name}`)), []);
   });

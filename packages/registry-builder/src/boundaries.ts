@@ -217,22 +217,20 @@ export function librariesInBase(files: Files, libraries: readonly Package[]): st
   });
 }
 
-// 三、组件不直接碰弹层、键盘和手势
+// 三、组件不直接碰系统的弹层和键盘
 
-/**
- * 还没经过基础库的文件，组件库的 src/ 里按文件名认，不带后缀。
- * snap-sheet 的拖动自己处理：它要同时管面板的位置和里面列表的滚动，基础库里还没有对应的行为
- */
-export const NOT_THROUGH_BASE: readonly string[] = ["snap-sheet"];
+/** 可以不经过基础库的文件，组件库的 src/ 里按文件名认，不带后缀。加进来要写明原因 */
+export const NOT_THROUGH_BASE: readonly string[] = [
+  // 弹出菜单前先收键盘，只调用一次 dismiss，没有要抹平的系统差异
+  "use-long-press-menu",
+  // 轻提示要让到键盘上面，听系统的弹出、收起事件拿键盘高度
+  "toasts",
+];
 
 /** 不许直接用的东西：从哪个包来，换成基础库的什么 */
 const RESTRICTED: Record<string, { from: string; instead: string }> = {
   Modal: { from: "react-native", instead: `${NATIVE.name}/overlay 的 Overlay` },
   Keyboard: { from: "react-native", instead: `${NATIVE.name}/keyboard` },
-  usePanGesture: {
-    from: "react-native-gesture-handler",
-    instead: `${NATIVE.name}/sheet-drag 的 useSheetDrag，别的手势先在基础库里加`,
-  },
 };
 
 const RESTRICTED_FROM = new Set(Object.values(RESTRICTED).map(({ from }) => from));

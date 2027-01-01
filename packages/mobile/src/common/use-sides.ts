@@ -1,5 +1,5 @@
-import { useSheetFrame } from "@ui/base-native/sheet-frame";
-import { contentSides } from "@ui/base-native/sides";
+import { useSheetFrame } from "../parts/sheet-frame";
+import { contentSides } from "../parts/content-sides";
 import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 
 /** 从多宽起不再铺满 */

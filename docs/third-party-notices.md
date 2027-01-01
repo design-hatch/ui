@@ -4,7 +4,7 @@
 
 ## 商标
 
-微信、微信支付、支付宝的名称和标志归各自的公司所有。官方文件在 `design/foundations/logos/`，支付宝的标志在 `design/<端>/assets/logos/` 另有一份，组件库里也画了它们（移动端画在布局文件的“拼好的组件”页），来源和使用规则见 `design/foundations/README.md` 的“第三方标志”。代码里，支付方式的标志在管理后台、网站、桌面端组件库 `packages/<端>/src/` 的 `basic/payment-logo.tsx` 和 `parts/payment-logo-images.ts`；移动端的包里不带标志，支付方式和微信登录的标志在展示应用 `apps/showcase-mobile/src/components/` 的 `payment-logo.tsx`、`payment-logo-images.ts` 和 `social-logo.tsx`。收录它们只是为了在界面里指代对应的登录和支付方式。
+微信、微信支付、支付宝的名称和标志归各自的公司所有。官方文件在 `design/foundations/logos/`，支付宝的标志在 `design/<端>/assets/logos/` 另有一份，各端的布局文件里也画了它们，在“拼好的组件”页，来源和使用规则见 `design/foundations/README.md` 的“第三方标志”。代码里，组件库的包都不带标志：支付方式的标志在各端展示应用 `apps/showcase-<端>/src/components/` 的 `payment-logo.tsx` 和 `payment-logo-images.ts`，微信登录的标志在移动端的 `social-logo.tsx`。收录它们只是为了在界面里指代对应的登录和支付方式。
 
 文字里提到的 Apple、macOS、Windows、Android 等名称也归各自的公司所有。
 

@@ -2,7 +2,7 @@ import { View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { cx } from "../common/lib";
 import { motion } from "../common/motion";
-import { type ProgressState, useProgress } from "@ui/base-native/progress";
+import { type ProgressState, useProgress } from "../common/use-progress";
 import { StatusIcon } from "./status-icon";
 import { Text } from "../common/text";
 

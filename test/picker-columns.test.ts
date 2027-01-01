@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadBase } from "./base-native-source.ts";
+import { loadNative } from "./native-source.ts";
 
-const { pickerMachine } = await loadBase("picker-columns");
+const { pickerMachine } = await loadNative("picker-columns");
 
 type Column = { id: string; items: string[]; index: number; pick: (index: number) => unknown };
 /** 写法同基础库的 PickerSource，这里不核对类型 */

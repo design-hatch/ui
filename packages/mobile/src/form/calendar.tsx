@@ -1,6 +1,6 @@
-import { type CalendarRange, type DayState, useCalendar } from "@ui/base-native/calendar";
+import { type CalendarRange, type DayState, useCalendar } from "../parts/use-calendar";
 import { formatMonth } from "@ui/base-native/date";
-import { usePackedPressable } from "@ui/base-native/packed-pressable";
+import { usePressable } from "@ui/base-native/pressable";
 import { Pressable, View } from "react-native";
 import { FadeLayer } from "../common/fade-layer";
 import { IconButton } from "../basic/icon-button";
@@ -11,7 +11,7 @@ import { Text } from "../common/text";
 
 const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
 
-export type { CalendarRange, DayState } from "@ui/base-native/calendar";
+export type { CalendarRange, DayState } from "../parts/use-calendar";
 
 export type CalendarProps = {
   /** 最早和最晚能选哪天，外面的日子禁用，也翻不过去 */
@@ -150,7 +150,8 @@ function dayText(state: DayState, today: boolean): string {
 export function DayCell({ day, state = "default", today = false, onPress }: DayCellProps) {
   const filled = state === "selected" || state === "range-start" || state === "range-end";
   const bar = BARS[state];
-  const cell = usePackedPressable({
+  const cell = usePressable({
+    packed: true,
     disabled: !onPress,
     onPress,
   });

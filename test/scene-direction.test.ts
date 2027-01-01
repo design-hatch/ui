@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { sceneDirection } from "../packages/base-native/src/page/internal/scene-direction.ts";
+import { sceneDirection } from "../packages/mobile/src/parts/scene-direction.ts";
 
 const values = ["首页", "发现", "我的"];
 

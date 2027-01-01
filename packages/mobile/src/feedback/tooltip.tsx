@@ -4,7 +4,7 @@ import {
   type BubbleTarget,
   useBubble,
   useBubbleAnchor,
-} from "@ui/base-native/bubble";
+} from "../parts/use-bubble";
 import { Overlay } from "@ui/base-native/overlay";
 import type { ReactNode } from "react";
 import { View } from "react-native";

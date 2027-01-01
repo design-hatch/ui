@@ -1,5 +1,4 @@
 import { usePressable } from "@ui/base-native/pressable";
-import type { TextInputHandle } from "@ui/base-native/text-input";
 import type { ReactNode } from "react";
 import { Pressable } from "react-native";
 import { type FieldClassNames, InputField, type InputCommonProps } from "../parts/field-box";
@@ -7,8 +6,7 @@ import { CheckIcon, CloseIcon } from "../common/icons";
 import { Environment, useDisabled } from "../common/environment";
 import { type IconComponent, useColor } from "../common/lib";
 
-/** 从外面让它开始输入，例如键盘上点了“下一项” */
-export type FieldRef = TextInputHandle;
+export type { FieldRef } from "../parts/field-box";
 
 export type TextFieldClassNames = FieldClassNames;
 

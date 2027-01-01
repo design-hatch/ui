@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadBase } from "./base-native-source.ts";
+import { loadNative } from "./native-source.ts";
 
 const { itemAt, rowOffsets, rowUnder, SLOTS, wheelHeight, wheelLanding, wheelSpin } =
-  await loadBase("wheel-math");
+  await loadNative("wheel-math");
 
 const rows = [52, 44, 36] as const;
 

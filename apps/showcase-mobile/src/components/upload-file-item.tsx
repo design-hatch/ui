@@ -3,8 +3,8 @@ import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { CloseIcon, FileTextIcon, RotateCwIcon, TrashIcon } from "@ui/mobile/icons";
 import { cx, type IconComponent, useColor } from "@ui/mobile/lib";
 import { PressLayer } from "@ui/mobile/press-layer";
-import { formatSize } from "@ui/base-native/file-size";
-import { useProgress } from "@ui/base-native/progress";
+import { formatSize } from "./file-size";
+import { useProgress } from "@ui/mobile/use-progress";
 import { motion } from "@ui/mobile/motion";
 import { Text } from "@ui/mobile/text";
 

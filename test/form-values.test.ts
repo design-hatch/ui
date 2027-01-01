@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadBase } from "./base-native-source.ts";
+import { loadNative } from "./native-source.ts";
 
-const { committedValue, digitsOf } = await loadBase("stepper-value");
-const { otpDigits } = await loadBase("otp-digits");
+const { committedValue, digitsOf } = await loadNative("stepper-value");
+const { otpDigits } = await loadNative("otp-digits");
 
 test("步进器只认数字，超出范围的收回来，清空了保留原来的数", () => {
   assert.equal(digitsOf("1a 2.-"), "12");

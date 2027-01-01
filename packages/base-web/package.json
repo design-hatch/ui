@@ -12,6 +12,8 @@
     "./composing": "./src/input/composing.ts",
     "./date": "./src/picker/date.ts",
     "./field-value": "./src/input/field-value.ts",
+    "./file-check": "./src/media/file-check.ts",
+    "./focus-return": "./src/focus/focus-return.ts",
     "./selected-spot": "./src/list/selected-spot.ts",
     "./package.json": "./package.json"
   },

@@ -11,7 +11,7 @@ import {
 import { Divider } from "../basic/divider";
 import { cx } from "../common/lib";
 import { LoadMore, type LoadMoreStatus } from "./load-more";
-import { closeOpenRow } from "@ui/base-native/open-row";
+import { closeOpenRow } from "../parts/open-row";
 import { PullRefresh } from "./pull-refresh";
 import { Text } from "../common/text";
 import { useSides } from "../common/use-sides";

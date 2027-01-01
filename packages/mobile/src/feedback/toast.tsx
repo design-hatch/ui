@@ -1,4 +1,4 @@
-import { toast as baseToast, type ToastItem, Toasts } from "@ui/base-native/toast";
+import { toast as baseToast, type ToastItem, Toasts } from "../parts/toasts";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { cx, useColor } from "../common/lib";
@@ -8,7 +8,7 @@ import { FloatingPanel } from "../parts/floating-panel";
 import { Spinner } from "./spinner";
 import { StatusIcon } from "./status-icon";
 
-export type { ToastTask, ToastType } from "@ui/base-native/toast";
+export type { ToastTask, ToastType } from "../parts/toasts";
 
 /**
  * 在任意页面触发轻提示，应用最外层要放一个 <Toaster />。

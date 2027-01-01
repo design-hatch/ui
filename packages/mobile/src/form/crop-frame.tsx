@@ -2,14 +2,14 @@ import { useState } from "react";
 import { Image, type ImageSourcePropType, StyleSheet, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
-import { type CropArea, useCrop } from "@ui/base-native/crop";
+import { type CropArea, useCrop } from "../parts/use-crop";
 import { Cutout, type Frame, type Size } from "../common/cutout";
 import { cx } from "../common/lib";
 import { motion } from "../common/motion";
 import { Text } from "../common/text";
 import { WIDEST } from "../common/use-sides";
 
-export type { CropArea } from "@ui/base-native/crop";
+export type { CropArea } from "../parts/use-crop";
 
 /** 框离屏幕左右的距离 */
 const MARGIN = 16;

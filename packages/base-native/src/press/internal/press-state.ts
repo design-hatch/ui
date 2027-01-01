@@ -26,6 +26,11 @@ export function allSides(slop: number | undefined) {
   return slop === undefined ? slop : { top: slop, bottom: slop, left: slop, right: slop };
 }
 
+/** 只补上下，左右紧挨着别的控件时用 */
+export function upAndDown(slop: number | undefined) {
+  return slop === undefined ? slop : { top: slop, bottom: slop };
+}
+
 /** 手指从按下算起走了 x、y：是横着划过，不是点击，也不是竖着滚动 */
 export function sweptSideways(x: number, y: number): boolean {
   return Math.abs(x) > SIDEWAYS && Math.abs(x) > Math.abs(y);

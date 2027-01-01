@@ -1,6 +1,6 @@
 # 移动端：约定
 
-先看[共用约定](../conventions.md)，这里只写移动端另外要注意的。不带外观的行为写在[行为规格](behavior.md)，由基础库 `@ui/base-native` 实现；组件里要用时从基础库引用，不在组件库里另写一份。
+先看[共用约定](../conventions.md)，这里只写移动端另外要注意的。行为的规则写在[行为规格](behavior.md)。基础库 `@ui/base-native` 已经有的能力直接引用，不在组件库里另写一份；组件自己的逻辑写在组件库，怎么分见[移动端的基础库放什么](../structure.md#移动端的基础库放什么)。
 
 ## 组件的参数
 
@@ -120,7 +120,7 @@ import { Platform } from "react-native";
 包里的文件应用改不了，组件留的口子是变量、插槽和类名。高度和字重的变量怎么覆盖见[换肤](../theming.md#移动端的高度和字体)。
 
 - 控件高度写 `min-h-ui-control-xs…xl`、`min-h-ui-field`、`min-h-ui-row`、`min-h-ui-row-lg`，不写 `min-h-12`；字重写 `font-ui-regular`、`-medium`、`-semibold`、`-bold`，不写 `font-semibold`。图标大小、文字行高这类不用变量。点按区域不用自己算，`usePressable` 按画出来的实际高度补到 48。
-- 文字和输入框从 `text.tsx` 引入：项目覆盖过 `regular` 那两个变量时，没写任何 `font-` 类名的补上 `font-ui-regular`，嵌在另一段文字里的不补，继承外层的；没覆盖时什么都不补。应用有自己的 `Text`、`TextInput` 时，启动时用基础库 `text` 的 `setTextComponents` 登记一次，组件库都用它们。
+- 文字和输入框从 `text.tsx` 引入：项目覆盖过 `regular` 那两个变量时，没写任何 `font-` 类名的补上 `font-ui-regular`，嵌在另一段文字里的不补，继承外层的；没覆盖时什么都不补。
 - `field` 低于 58 不起作用：框里两行内容高 42，加上下各 8 的留白。
 - `className` 是组件最外层，用来排布，例如 `flex-1`。盖住整个屏幕的 `Dialog`、`BottomSheet` 没有。外壳 `Sheet`、`Popup` 的 `className` 指面板本身。
 - 局部样式用 `classNames` 指到部位，值只收字符串。内部拼类名用 `cx`（只拼接）；接外面传来的 `className`、`classNames` 用 `mergeClasses`，冲突时后传入的生效。
@@ -169,7 +169,7 @@ import { Platform } from "react-native";
 - 底部标签栏换页的过渡用 `tab-bar.tsx` 里的 `TabPages`，它只管几页之间怎么换，页面由项目自己画。用导航库管页面的项目不用它，在导航库里按[设计](../../design/mobile/README.md)里动效表的数值配。
 - 点底部标签栏先判断能不能换，再换：要先登录这类条件写在 `onValueChange` 里，不满足就不改 `value`，选中的底色和页面都不会动。用导航库的，在 `tabPress` 里判断并拦下，不要等页面打开了再退回去。
 - 盖住整个屏幕的（弹层、对话框、抽屉、菜单）都放进 `overlay.tsx`，不直接用 `Modal`：iOS 上一个还没收完时另一个弹不出来，由它排队。要叠在开着的弹层上面，就写在那个弹层里面，整页加载也一样；要换成另一个，先关掉前一个。写在外面又不关前一个的，iOS 上要等前一个收完才出现，Android 上会直接叠上去，不要靠这个；换页前最好也先关掉，或者让它自己收起来：`TabPages` 已经会收，导航库管的标签页用基础库的 `OverlayScope` 包住，写法见[接入说明](install.md)。都没有做的话，Android 上旧页面的弹层会跟着看不见，返回时又出现，iOS 上它仍盖在新页面上；同一个弹层里面并排写的两个不排队，不要同时打开。震动用基础库 `haptics` 的 `haptic`，只有那里列出的几种时机。
-- 能传 `autoFocus` 的输入组件，先用基础库 `keyboard` 的 `useAutoFocus` 接住，再传给 `TextInput`：Android 的浮层刚出现时弹不出键盘，要等一下。
+- 输入框用 `text.tsx` 的 `TextInput`，`autoFocus` 直接写在它上面：Android 的浮层刚出现时弹不出键盘，它会等一下。框里还有标签、图标、按钮时，外面包基础库 `text-input` 的 `InputBox`，点框里任何地方都能开始输入。
 
 ## 不做读屏
 
