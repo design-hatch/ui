@@ -34,22 +34,22 @@ const targets = [
   ...registries.map((registry) => ({
     name: registry.name,
     platform: registry.name,
+    app: `showcase-${registry.name}`,
     catalog: registry.config,
     items: buildItems(registry),
     namespace: registry.config.namespace as string,
     prefix: "ui",
     theme: registry.config.theme.platform,
-    demos: "demos",
   })),
   ...libraries.map((library) => ({
     name: library.name,
     platform: library.platform,
+    // 一套组件库一个展示应用
+    app: `showcase-${library.name}`,
     catalog: library.catalog,
     items: buildLibraryItems(library),
     namespace: library.manifest.name,
     prefix: library.style,
-    // 一个端有几套组件库，示例按风格名分开放
-    demos: `demos/${library.style}`,
     // 打成包的只有移动端。刚建好的库还没有主题
     theme: existsSync(resolve(library.dir, "src/theme.css"))
       ? (`native-${library.style}` as const)
@@ -74,11 +74,17 @@ const DESKTOP_RULES = {
  */
 const DIRECTIONS: Record<string, readonly DirectionRule[]> = {
   mobile: [
-    // 页面只引用组件和同目录的文件；sample-icons、sample-map 代替的是图标库和地图控件，也可以
+    // 用组件库拼的成品：只引用组件库和同目录的文件，换个项目能原样拿走
+    {
+      from: "components/",
+      only: ["components/", "sample-icons"],
+      not: ["expo-router"],
+    },
+    // 页面只引用组件、拼好的成品和同目录的文件；sample-icons、sample-map 代替的是图标库和地图控件，也可以
     {
       from: "layouts/",
       except: ["layouts/screens/", "layouts/catalog.ts"],
-      only: ["layouts/", "sample-icons", "sample-map"],
+      only: ["layouts/", "components/", "sample-icons", "sample-map"],
       not: ["layouts/screens/", "expo-router"],
     },
     // 登记文件要换一屏时可以用路由，管理后台也是这样
@@ -86,6 +92,8 @@ const DIRECTIONS: Record<string, readonly DirectionRule[]> = {
     { from: "samples/", not: ["sample-app/", "layouts/screens/", "app/", "demos/", "expo-router"] },
     { from: "sample-app/", not: ["layouts/screens/", "app/", "demos/"] },
     { from: "demos/", not: ["layouts/", "sample-app/", "app/", "expo-router"] },
+    // 成品的示例和组件的示例一样，不碰页面和路由
+    { from: "combos/", not: ["layouts/", "sample-app/", "app/", "demos/", "expo-router"] },
   ],
   desktop: [
     {
@@ -101,9 +109,9 @@ const DIRECTIONS: Record<string, readonly DirectionRule[]> = {
   ],
 };
 
-/** 展示应用的源码，键是相对 src/ 的路径 */
-function showcaseSources(name: string) {
-  const dir = resolve(root, `apps/showcase-${name}/src`);
+/** 展示应用的源码，键是相对 src/ 的路径。app 是 apps/ 里的目录名 */
+function showcaseSources(app: string) {
+  const dir = resolve(root, `apps/${app}/src`);
   const files = readdirSync(dir, { recursive: true, encoding: "utf8" })
     .filter((file) => /\.tsx?$/.test(file))
     .map((file) => [file, readFileSync(resolve(dir, file), "utf8")] as const);
@@ -132,20 +140,17 @@ function textFiles(dir: string) {
   return new Map(files.map((file) => [file, readFileSync(resolve(root, file), "utf8")]));
 }
 
-// 移动端每套组件库只能用自己的前缀；展示应用里各套都能用，网页端的 ui- 不能出现
+// 移动端每套组件库和它的展示应用只能用自己的前缀，别的几套的和网页端的 ui- 都不能出现
 const styles = libraries.map((library) => library.style);
-for (const { name, style } of libraries)
-  test(`${name}：类名和变量名只用 ${style}- 前缀`, () => {
-    const foreign = ["ui", ...styles.filter((other) => other !== style)];
-    assert.deepEqual(foreignPrefixes(textFiles(`packages/${name}`), foreign), []);
-  });
+for (const { name, style } of libraries) {
+  const foreign = ["ui", ...styles.filter((other) => other !== style)];
+  for (const dir of [`packages/${name}`, `apps/showcase-${name}`])
+    test(`${dir}：类名和变量名只用 ${style}- 前缀`, () => {
+      assert.deepEqual(foreignPrefixes(textFiles(dir), foreign), []);
+    });
+}
 
-for (const platform of new Set(libraries.map((library) => library.platform)))
-  test(`showcase-${platform}：类名和变量名不用 ui- 前缀`, () => {
-    assert.deepEqual(foreignPrefixes(textFiles(`apps/showcase-${platform}`), ["ui"]), []);
-  });
-
-for (const { name, platform, catalog, items, namespace, prefix, theme, demos: folder } of targets) {
+for (const { name, platform, app, catalog, items, namespace, prefix, theme } of targets) {
   const css = theme ? readTheme(theme).content : "";
   // 还没有组件的库：没有示例要对，也还没有 motion.ts
   const isEmpty = items.length === 0;
@@ -188,20 +193,46 @@ for (const { name, platform, catalog, items, namespace, prefix, theme, demos: fo
   });
 
   test(`${name}：展示应用的示例和对外的组件一一对应，分类也一样`, { skip: isEmpty }, () => {
-    const dir = resolve(root, `apps/showcase-${platform}/src/${folder}`);
+    const dir = resolve(root, `apps/${app}/src/demos`);
     const files = existsSync(dir) ? readdirSync(dir, { recursive: true, encoding: "utf8" }) : [];
     const demos = files.filter((file) => file.endsWith(".tsx"));
     assert.deepEqual(demoMismatches(catalog, demos), []);
   });
 
+  // 用组件库拼的成品不在组件库里，登记在展示应用的 combos/products.ts。有这个文件的应用才查
+  const products = resolve(root, `apps/${app}/src/combos/products.ts`);
+  if (existsSync(products))
+    test(`${name}：展示应用里登记的成品，源码和示例都在，不和组件重名`, async () => {
+      const src = resolve(root, `apps/${app}/src`);
+      const { PRODUCTS } = (await import(products)) as {
+        PRODUCTS: Record<string, Record<string, string>>;
+      };
+      const names = Object.values(PRODUCTS).flatMap((group) => Object.keys(group));
+      const demos = readdirSync(resolve(src, "combos/products")).map((file) =>
+        file.replace(/\.tsx$/, ""),
+      );
+      assert.deepEqual(demos.toSorted(), names.toSorted(), "示例和登记的对不上");
+      assert.deepEqual(
+        names.filter((item) => !existsSync(resolve(src, `components/${item}.tsx`))),
+        [],
+        "components/ 里找不到源码",
+      );
+      const taken = new Set(items.map((item) => item.name));
+      assert.deepEqual(
+        names.filter((item) => taken.has(item)),
+        [],
+        "和组件库里的文件重名",
+      );
+    });
+
   test(`${name}：展示应用不引用组件的内部部件`, () => {
-    assert.deepEqual(importedParts(showcaseSources(platform)), []);
+    assert.deepEqual(importedParts(showcaseSources(app)), []);
   });
 
   const directions = DIRECTIONS[platform];
   if (directions)
     test(`${name}：展示应用里页面、示例数据和示例应用按规定的方向引用`, () => {
-      assert.deepEqual(wrongDirections(showcaseSources(platform), directions), []);
+      assert.deepEqual(wrongDirections(showcaseSources(app), directions), []);
     });
 
   // 网页端的动效写在 CSS 类名里，没有 motion.ts

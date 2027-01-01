@@ -8,7 +8,7 @@ import {
   View,
   type ViewStyle,
 } from "react-native";
-import { Divider, type DividerInset } from "../basic/divider";
+import { Divider } from "../basic/divider";
 import { cx } from "../common/lib";
 import { LoadMore, type LoadMoreStatus } from "./load-more";
 import { closeOpenRow } from "@ui/base-native/open-row";
@@ -55,10 +55,10 @@ type Source<Item> =
     };
 
 type OwnProps<Item> = {
-  /** 一般是 ListItem 或 PhotoItem，左滑操作、长按菜单包在它们外面 */
+  /** 一般是 ListItem，或者用 ListRow 拼的条目，左滑操作、长按菜单包在它们外面 */
   renderItem: SectionListRenderItem<Item, FlatListSection<Item>>;
-  /** 条目之间的分割线从哪里开始 */
-  divider?: DividerInset;
+  /** 条目之间的分割线左边缩进多少，要和条目的文字对齐，默认 16。算法见 ListGroup 的 divider */
+  divider?: number;
   /** 传了才有下拉刷新，返回值见 PullRefresh */
   onRefresh?: () => Promise<unknown>;
   /** 一打开就刷新一次，和 onRefresh 一起用 */
@@ -88,7 +88,7 @@ export type FlatListProps<Item> = Omit<SectionListProps<Item, FlatListSection<It
 export function FlatList<Item>({
   data,
   sections,
-  divider = "inset",
+  divider = 16,
   onRefresh,
   defaultRefreshing,
   loadMore,

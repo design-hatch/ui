@@ -1,6 +1,7 @@
 import { Children, Fragment, isValidElement, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
-import { Divider, type DividerInset } from "../basic/divider";
+import { Divider } from "../basic/divider";
+import { Environment, useSurface } from "../common/environment";
 import { CheckIcon, ChevronRightIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
@@ -24,15 +25,21 @@ export type ListGroupClassNames = {
 
 export type ListGroupProps = {
   classNames?: ListGroupClassNames;
-  /** 卡片上方的小标题，读屏会当作标题念 */
-  title?: string;
-  /** 卡片下方的补充说明 */
-  footer?: string;
-  /** 分割线从哪里开始，要和条目前面放的东西对应：图标用 inset-icon，头像和小图用 inset-media */
-  divider?: DividerInset;
+  /** 卡片上方的小标题。传文字用默认的字样，读屏当作标题念；传节点原样放 */
+  title?: ReactNode;
+  /** 卡片下方的补充说明。传文字用默认的字样，传节点原样放 */
+  footer?: ReactNode;
+  /**
+   * 分割线左边缩进多少，要和条目的文字对齐，默认 16。条目前面放了东西时加上它的宽度和 12 的间隔：
+   * 22 的图标是 50，40 的头像是 68
+   */
+  divider?: number;
   /** 弹层里只放列表时打开：没有底色、影子和圆角，一直铺到弹层两边。弹层要关掉 padded */
   plain?: boolean;
-  /** 弹层里和文字、按钮放在一起时打开：弹层也是白的，改用凹陷底色，不加影子 */
+  /**
+   * 改用凹陷底色，不加影子。放在卡片、弹层、对话框这些白色的容器里会自己换，不用传；
+   * 传了就按传的
+   */
   sunken?: boolean;
   className?: string;
   children: ReactNode;
@@ -42,17 +49,19 @@ export type ListGroupProps = {
 export function ListGroup({
   title,
   footer,
-  divider = "inset",
+  divider = 16,
   plain = false,
-  sunken = false,
+  sunken: wantsSunken,
   className,
   classNames,
   children,
 }: ListGroupProps) {
   const items = Children.toArray(children);
+  const surface = useSurface();
+  const sunken = wantsSunken ?? surface === "surface";
   return (
     <View className={withClasses("gap-2", className)}>
-      {title && (
+      {typeof title === "string" ? (
         <Text
           accessibilityRole="header"
           className={withClasses(
@@ -62,6 +71,8 @@ export function ListGroup({
         >
           {title}
         </Text>
+      ) : (
+        title
       )}
       {/* 影子和裁切不能放在同一层，否则 iOS 上影子会被裁掉 */}
       <View
@@ -79,15 +90,18 @@ export function ListGroup({
             cx(classNames?.shape, classNames?.box),
           )}
         >
-          {items.map((item, index) => (
-            <Fragment key={isValidElement(item) ? item.key : index}>
-              {index > 0 && <Divider inset={divider} />}
-              {item}
-            </Fragment>
-          ))}
+          {/* 里面的输入框、筛选标签据此换底色。铺满弹层的那种没有自己的底色，沿用外面的 */}
+          <Environment surface={plain ? undefined : sunken ? "sunken" : "surface"}>
+            {items.map((item, index) => (
+              <Fragment key={isValidElement(item) ? item.key : index}>
+                {index > 0 && <Divider inset={divider} />}
+                {item}
+              </Fragment>
+            ))}
+          </Environment>
         </View>
       </View>
-      {footer && (
+      {typeof footer === "string" ? (
         <Text
           className={withClasses(
             cx("text-soft-xs text-soft-text-secondary", plain && "px-4"),
@@ -96,6 +110,8 @@ export function ListGroup({
         >
           {footer}
         </Text>
+      ) : (
+        footer
       )}
     </View>
   );
@@ -110,17 +126,20 @@ export type ListRowClassNames = {
 
 export type ListRowProps = {
   classNames?: ListRowClassNames;
-  /** 左边，例如图标、头像、小图。不包一层，占多宽由它自己定 */
+  /** 左边，放什么都行。不包一层，占多宽由它自己定 */
   leading?: ReactNode;
   /** 中间，占满剩下的宽度，几样从上往下排 */
   children: ReactNode;
-  /** 右边，例如时间、徽标、箭头。不包一层，几样之间和别处一样隔开 */
+  /** 右边，放什么都行。不包一层，几样之间和别处一样隔开 */
   trailing?: ReactNode;
   /** 中间有两行时打开：最小高度从 56 变成 80（变量 row、row-lg） */
   tall?: boolean;
   /** 读屏念出选中。这一套不铺底色，对勾这类由里面的内容画 */
   selected?: boolean;
-  /** 不能点，读屏念成不可用。里面的内容不会跟着变淡，由传进来的自己处理 */
+  /**
+   * 不能点，读屏念成不可用。里面带 tone 的文字、用 useToneColor 取色的图标自己变淡，
+   * 别的内容用 useDisabled 读了自己处理
+   */
   disabled?: boolean;
   onPress?: () => void;
   /**
@@ -133,7 +152,10 @@ export type ListRowProps = {
   testID?: string;
 };
 
-/** 列表行 ListRow：左、中、右三块自己放内容的一行。常见的样子直接用 ListItem */
+/**
+ * 列表行 ListRow：左、中、右三块自己放内容的一行，只有文字和图标时可以用简写 ListItem。
+ * 被按着、禁用时会告诉里面的内容：带 tone 的文字自己换颜色，见 Text
+ */
 export function ListRow({
   leading,
   children,
@@ -147,7 +169,12 @@ export function ListRow({
   classNames,
   testID,
 }: ListRowProps) {
-  const { props, view, swept } = usePressable({ onPress, disabled, selected, row: true });
+  const { props, view, swept } = usePressable({
+    onPress,
+    disabled,
+    selected,
+    row: true,
+  });
   const rowActions = useRowActions();
 
   const row = (pressed: boolean) => (
@@ -158,12 +185,14 @@ export function ListRow({
       )}
     >
       {onPress && <PressLayer pressed={pressed} />}
-      {leading}
-      {/* 窄屏上右边的文字很长时，中间至少留出四个字 */}
-      <View className={withClasses("min-w-18 flex-1 gap-0.5", classNames?.content)}>
-        {children}
-      </View>
-      {trailing}
+      <Environment pressed={pressed} disabled={disabled}>
+        {leading}
+        {/* 窄屏上右边的文字很长时，中间至少留出四个字 */}
+        <View className={withClasses("min-w-18 flex-1 gap-0.5", classNames?.content)}>
+          {children}
+        </View>
+        {trailing}
+      </Environment>
     </View>
   );
 
@@ -181,11 +210,6 @@ export function ListRow({
   );
 }
 
-type Leading =
-  | { icon?: IconComponent; leading?: undefined }
-  /** 替换图标，例如放头像、小图、支付方式标志。占 40 宽，居中；禁用时不会变淡，由传进来的自己处理 */
-  | { leading: ReactNode; icon?: undefined };
-
 export type ListItemClassNames = ListRowClassNames & {
   title?: string;
   /** 第二行的说明 */
@@ -194,8 +218,10 @@ export type ListItemClassNames = ListRowClassNames & {
   value?: string;
 };
 
-export type ListItemProps = Leading & {
+export type ListItemProps = {
   classNames?: ListItemClassNames;
+  /** 左边的图标，大小 22。要放别的东西改用 ListRow */
+  icon?: IconComponent;
   title: string;
   description?: string;
   /** 右侧的文字，例如当前的选择 */
@@ -219,10 +245,12 @@ const VALUE_TONES = {
   brand: "font-soft-medium text-soft-brand-text",
 } as const;
 
-/** 列表项 ListItem：自己没有底色，要放进 ListGroup 这类外框里 */
+/**
+ * 列表项 ListItem：只有文字和图标的一行，是 ListRow 的简写。左边要放图标以外的东西、中间要多放一样时，
+ * 改用 ListRow 自己拼，不往这里加参数。自己没有底色，要放进 ListGroup 这类外框里
+ */
 export function ListItem({
   icon: LeadingIcon,
-  leading,
   title,
   description,
   value,
@@ -256,12 +284,7 @@ export function ListItem({
 
   return (
     <ListRow
-      leading={
-        <>
-          {LeadingIcon && <LeadingIcon size={22} color={iconColor} />}
-          {leading !== undefined && <View className="w-10 items-center">{leading}</View>}
-        </>
-      }
+      leading={LeadingIcon && <LeadingIcon size={22} color={iconColor} />}
       trailing={
         <>
           {valueText}
@@ -285,18 +308,17 @@ export function ListItem({
       testID={testID}
     >
       <Text
+        tone="primary"
         numberOfLines={1}
-        className={withClasses(
-          cx("text-soft-lg", disabled ? "text-soft-text-disabled" : "text-soft-text-primary"),
-          classNames?.title,
-        )}
+        className={withClasses("text-soft-lg", classNames?.title)}
       >
         {title}
       </Text>
       {description !== undefined && (
         <Text
+          tone="secondary"
           numberOfLines={1}
-          className={withClasses(cx("text-soft-sm", secondary), classNames?.description)}
+          className={withClasses("text-soft-sm", classNames?.description)}
         >
           {description}
         </Text>

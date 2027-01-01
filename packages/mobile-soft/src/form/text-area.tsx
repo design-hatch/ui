@@ -3,12 +3,13 @@ import {
   FieldLabel,
   FieldNote,
   FieldOutline,
-  type FieldProps,
+  type FieldBoxProps,
   FieldRequirement,
   FieldSurface,
   type InputProps,
-} from "../parts/field";
+} from "../parts/field-box";
 import { useTextInput } from "@ui/base-native/text-input";
+import { useSunken } from "../common/environment";
 import { cx, useColor } from "../common/lib";
 import { Text, TextInput } from "../common/text";
 
@@ -16,7 +17,7 @@ import { Text, TextInput } from "../common/text";
 const LINE = 24;
 
 export type TextAreaProps = Omit<InputProps, "maxLength" | "numberOfLines"> &
-  FieldProps & {
+  FieldBoxProps & {
     value: string;
     onChangeText?: (value: string) => void;
     /** 最多几个字，传了就在右下角显示字数 */
@@ -34,7 +35,7 @@ export function TextArea({
   error,
   disabled = false,
   requirement,
-  sunken,
+  sunken: wantsSunken,
   maxLength,
   maxLines = 6,
   className,
@@ -58,6 +59,7 @@ export function TextArea({
     onBlur,
   });
   const { focused, collapsed } = input;
+  const sunken = useSunken(wantsSunken);
   const state = { active: focused, error, disabled, sunken };
   // 凹陷底色上的占位文字深一档，不然对比度不到 4.5
   const placeholderColor = useColor(

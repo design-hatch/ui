@@ -13,7 +13,7 @@ export type ImageFillProps = {
   source: ImageLoadOptions["source"];
   /** 图里是什么。不传就是装饰，读屏跳过 */
   accessibilityLabel?: string;
-  /** 图片外面整块念成一句时用，例如消息气泡：里面的“点按重试”读屏点不到，要在外面说明并给出操作 */
+  /** 图片外面整块念成一句时用，例如图片放在一条能长按的条目里：里面的“点按重试”读屏点不到，要在外面说明并给出操作 */
   onStateChange?: ImageLoadOptions["onStateChange"];
 };
 

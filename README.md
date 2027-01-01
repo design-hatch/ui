@@ -52,7 +52,7 @@ npx shadcn@4.24.1 add @ui-admin/theme @ui-admin/button
 
 ```bash
 pnpm install
-pnpm --filter @ui/showcase-mobile ios   # 移动端，在 iOS 模拟器里看
+pnpm --filter @ui/showcase-mobile-soft ios   # 移动端，在 iOS 模拟器里看
 pnpm --filter @ui/showcase-admin dev    # 管理后台，打开 http://localhost:5180
 pnpm --filter @ui/showcase-web dev      # 网站，打开 http://localhost:5190
 pnpm --filter @ui/showcase-desktop dev  # 桌面端，打开 http://localhost:5200

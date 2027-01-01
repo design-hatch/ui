@@ -1,9 +1,10 @@
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { FieldOutline, FieldSurface, type InputProps } from "../parts/field";
+import { FieldOutline, FieldSurface, type InputProps } from "../parts/field-box";
 import { CircleXIcon, SearchIcon } from "../common/icons";
 import { usePressable } from "@ui/base-native/pressable";
 import { useSearchField } from "@ui/base-native/search-field";
+import { useSunken } from "../common/environment";
 import { cx, useColor } from "../common/lib";
 import { usePresence } from "../common/motion";
 import { Text, TextInput } from "../common/text";
@@ -17,7 +18,7 @@ export type SearchFieldProps = InputProps & {
   /** 旁边已经有返回时关掉，不再显示“取消” */
   cancelable?: boolean;
   disabled?: boolean;
-  /** 放在白色页面上：改用凹陷底色，不加影子 */
+  /** 改用凹陷底色，不加影子。放在白色的顶部栏、卡片、弹层里会自己换，不用传；传了就按传的 */
   sunken?: boolean;
   className?: string;
 };
@@ -29,7 +30,7 @@ export function SearchField({
   onCancel,
   cancelable = true,
   disabled = false,
-  sunken,
+  sunken: wantsSunken,
   className,
   placeholder = "搜索",
   onFocus,
@@ -51,6 +52,7 @@ export function SearchField({
     cancelable,
     onCancel,
   });
+  const sunken = useSunken(wantsSunken);
   const presence = usePresence(cancelling);
   const cancelWidth = useSharedValue(0);
   const reveal = useAnimatedStyle(() => ({

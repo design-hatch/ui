@@ -6,6 +6,7 @@ import { View } from "react-native";
 import type { PanGesture } from "react-native-gesture-handler";
 import Animated, { type SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Environment } from "./environment";
 import { motion } from "./motion";
 import { Overlay } from "./overlay";
 import { Text } from "./text";
@@ -90,7 +91,8 @@ function Panel({
           )}
           style={frame.panel}
         >
-          {children(drag.gesture, list)}
+          {/* 面板是白的，里面的输入框、筛选标签、列表分组据此换成凹陷底色 */}
+          <Environment surface="surface">{children(drag.gesture, list)}</Environment>
           <View style={{ height: insets.bottom }} />
         </View>
       </Animated.View>

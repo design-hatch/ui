@@ -1,27 +1,22 @@
 import { View } from "react-native";
-import { cx } from "../common/lib";
 import { Text } from "../common/text";
 
-/** 分割线从文字开始：前面没有东西用 inset，图标用 inset-icon，头像、小图和支付方式标志用 inset-media */
-export type DividerInset = "full" | "inset" | "inset-icon" | "inset-media" | "inset-image";
-
-const INSETS: Record<DividerInset, string> = {
-  full: "",
-  inset: "ml-4",
-  "inset-icon": "ml-[50px]",
-  "inset-media": "ml-[68px]",
-  "inset-image": "ml-[100px]",
-};
-
 export type DividerProps =
-  | { inset?: DividerInset; label?: undefined }
+  | {
+      /**
+       * 左边缩进多少，默认 0，从边上开始。列表里要从文字开始：前面没有东西是 16；
+       * 有东西再加上它的宽度和 12 的间隔，例如 22 的图标是 50
+       */
+      inset?: number;
+      label?: undefined;
+    }
   /** 线中间的文字，用于切换方式，例如“或” */
   | { label: string; inset?: undefined };
 
 /** 分割线 Divider */
-export function Divider({ inset = "full", label }: DividerProps) {
+export function Divider({ inset = 0, label }: DividerProps) {
   if (label === undefined) {
-    return <View className={cx("h-px bg-soft-border-default", INSETS[inset])} />;
+    return <View className="h-px bg-soft-border-default" style={{ marginLeft: inset }} />;
   }
   return (
     <View className="flex-row items-center gap-3">

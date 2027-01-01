@@ -14,6 +14,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
+import { Environment } from "./environment";
 import { SheetHeader } from "./sheet";
 import { DURATION, EASING, move } from "./motion";
 import { useSheetSides, WIDEST } from "./use-sides";
@@ -207,7 +208,7 @@ function MapPanel({
               style={{ flex: 1 }}
               contentContainerStyle={{ paddingBottom: insets.bottom }}
             >
-              {children}
+              <Environment surface="surface">{children}</Environment>
             </Animated.ScrollView>
           </GestureDetector>
         </View>

@@ -2,6 +2,66 @@
 
 先看[共用约定](../conventions.md)，这里只写移动端另外要注意的。不随风格变的行为写在[行为规格](behavior.md)，由基础库 `@ui/base-native` 实现；组件里要用时从基础库引用，不在组件库里另写一份。
 
+## 组件的参数
+
+组件库只放控件和容器，标准见[什么能进组件库](../structure.md#什么能进组件库)。这一节写参数怎么设计，放在一起才拼得出各种样子。现有组件还没有都改到这个写法，哪些要改见[组件清单](components.md#还要调整的)；新写的和改到的都照这里写。
+
+### 插槽
+
+容器里每个放东西的位置都是插槽，类型是 `ReactNode`，放什么都行。位置的名字各组件统一：
+
+| 名字                  | 位置                                                   |
+| --------------------- | ------------------------------------------------------ |
+| `children`            | 主体                                                   |
+| `leading`、`trailing` | 一行的开头和结尾                                       |
+| `header`、`footer`    | 一块的上边和下边                                       |
+| `actions`             | 一组操作。容器定它们的排法和宽度，例如对话框里等宽并排 |
+| `badge`               | 角标，叠在右上角                                       |
+
+- 文字的位置（`title`、`description`、`value`）也收 `ReactNode`：传字符串用这个位置默认的字样，传节点原样放。传了节点、读屏念不出整句的，另外传 `accessibilityLabel`。
+- 控件自己的名字 `label` 一直是字符串，读屏要念它。
+- 不收替应用造组件的配置对象：不写 `primary={{ label, onPress }}`，写 `actions={<Button … />}`。按钮的状态、图标、变体，应用直接写在 `Button` 上，容器不用一样样转交。
+- 选项型的控件可以收数组：分段控件、标签页、底部标签栏、选择器、索引条。选项是控件自己的一部分，不是放进去的内容。每一项只有 `value`、`label`、`icon`、`disabled` 和 `badge`。
+- 简写可以留，只收文字和图标，例如 `ListItem` 的 `title`、`description`、`icon`。简写要能用对外的容器原样拼出来：`ListItem` 就是 `ListRow` 加几行字。应用要多放一样东西时换成容器，不给简写加参数。
+
+### 名字和变体
+
+- 参数的名字和取值说位置和长相，不说内容：角标叫 `badge`，不叫 `unread`、`online`；分割线的缩进写数值，不叫 `inset-media`。
+- `variant` 只列长相，例如实心和描边、固定宽度和横向滚动。列的是使用场景的（聊天、搜索、多选；断网、超时），去掉，由应用用插槽拼。
+
+### 放在一起
+
+容器把环境告诉里面的组件，里面的组件自己适应，应用不用一处处传开关。一共三件事，怎么传见[行为规格](behavior.md#容器告诉内容的三件事)：
+
+| 环境 | 谁给                                                                                              | 谁用                                                                                   |
+| ---- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| 底色 | `Card`、`ListGroup`、`TopBar`、`BottomBar`、`FloatingBar`，弹层和对话框的面板（`Sheet`、`Popup`） | 输入框、搜索框、选择框、筛选标签、列表分组在白色上换成凹陷底色；图标按钮在图片上垫上底 |
+| 按下 | `ListRow`、`Card`                                                                                 | 带 `tone` 的文字：最浅的一级加深，在变深的底色上才看得清                               |
+| 禁用 | `ListRow`、`Card`                                                                                 | 带 `tone` 的文字变淡                                                                   |
+
+底色有五种，名字是 `Surface` 的取值：
+
+| 取值      | 是什么                           | 里面的组件                                                       |
+| --------- | -------------------------------- | ---------------------------------------------------------------- |
+| `page`    | 页面色，最外面默认是它           | 输入框这些是白色带影子                                           |
+| `surface` | 白色的面板                       | 输入框、搜索框、选择框、筛选标签、列表分组换成凹陷底色，没有影子 |
+| `sunken`  | 凹陷的底色，例如白色上的列表分组 | 和 `page` 一样                                                   |
+| `image`   | 封面图、地图这类还要看的图       | 图标按钮垫白色的底（`elevated`）                                 |
+| `media`   | 相机、全屏看图这类整屏的画面     | 图标按钮垫半透明的深色（`media`），顶部栏的文字标题垫深色        |
+
+- 从 `environment` 引用：`Environment` 给出，`useSurface`、`usePressed`、`useDisabled` 读。应用自己写的容器也能给出环境，自己写的内容也能读到。
+- 文字跟着环境变用 `Text` 的 `tone`（`primary`、`secondary`、`tertiary`），不写颜色的类名：禁用时变淡，按下时 `tertiary` 加深一级。不在行和卡片里的文字照旧写类名。颜色要用在图标上时用 `useToneColor`。
+- `sunken`、`variant` 这类参数留着，用来强行指定，传了就不看环境。`TopBar`、`BottomBar` 的 `surface` 也是：不传就沿用外面的，页面是白色时传 `surface="surface"`。
+- 页面把“滚过没有”“下面还有没有内容”告诉两条栏，也是这样往下传的：`Page` 的 `header`、`footer` 里放的 `TopBar`、`BottomBar` 不用传 `scrolled`、`covering`。
+- 试点的 5 个组件（`top-bar`、`bottom-bar`、`list`、`card`、`dialog`）和上表里列的已经接上。别的容器和控件还没接的，仍然手动传 `sunken`、`surface`、`plain`，改到它们时接上，见[组件](components.md#还要调整的)。
+
+其余几条：
+
+- **间距归容器**：组件最外层不带外边距，插槽里几样东西的间隔由容器给。
+- **大小归内容**：插槽里的东西自己定宽高，容器只给最小高度和对齐方式，不把内容包进固定大小的框。
+- **点按和读屏不打架**：容器里放了能点的控件时，各占各的点按区域，都补到 48，互不重叠。不能点的容器，右边有控件时分开念，只有文字和图标时用 `readAsOne` 合成一句，见[行为规格](behavior.md#按压)。
+- **都能按部位改样式**：容器都有 `classNames`，部位的名字见[从外面定制](#从外面定制)。
+
 ## 样式和排版
 
 - 类名和变量名的前缀是组件库的风格名，第一套是 `soft-`，例如 `bg-soft-bg-page`、`--soft-palette-brand-600`，组件库和展示应用都这样写。漏成 `ui-` 的类名不会生成样式，`pnpm check` 会报。
@@ -30,6 +90,9 @@
 | `ListItem`    | `box`、`content`、`title`、`description`、`value`      |
 | `Dialog`      | `panel`、`title`、`message`、`content`、`actions`      |
 | `BottomSheet` | `panel`、`header`、`title`、`content`、`actions`       |
+| `Card`        | `content`、`footer`、`shape`、`background`             |
+| `TopBar`      | `box`、`title`                                         |
+| `BottomBar`   | `box`                                                  |
 
 - `box` 是看得见的那一块：最小高、留白、间隔。`shape` 只写圆角，分几层画的会一起变。`background` 是底色、影子和固定的描边。`content` 是放内容的那一块的留白和间隔；`Dialog` 的是面板四周的留白和按钮上面的间隔，`ListRow`、`ListItem` 的是中间那块。
 - 状态的颜色（禁用、出错、按下）会被 `background`、`label` 里写的颜色盖住，要保留就别写颜色。只有 `TextField` 例外：`background` 里写了描边，出错时仍换成出错的描边。`background` 里的影子一直写着，不要随状态拿掉，原因见下面的“动效和底色”。
@@ -37,11 +100,11 @@
 - `panel` 的宽度：`Dialog` 默认最宽 311（第二套 320），可以改宽改窄；`BottomSheet` 只能用 `max-w-*` 改窄，最宽 560。第一套的 `BottomSheet` 关掉 `padded` 时，写了 `content` 会多包一层。
 - 加载图标、拖动条、关闭按钮、分割线没有口子。要改这些，在应用里用零件拼自己的组件。
 
-零件按包名引用，和组件一样算对外接口：`text`、`icons`、`press-layer`、`fade-layer`、`lib`（`cx`、`mergeClasses`、`useColor`）；弹层外壳是 `sheet`（`Sheet`、`SheetHeader`，从底部滑入、能拖着关闭）和 `popup`（`Popup`，屏幕中间弹出的面板）。
+零件按包名引用，和组件一样算对外接口：`text`、`icons`、`press-layer`、`fade-layer`、`lib`（`cx`、`mergeClasses`、`useColor`）；弹层外壳是 `sheet`（`Sheet`、`SheetHeader`，从底部滑入、能拖着关闭）和 `popup`（`Popup`，屏幕中间弹出的面板）；自己拼表单项用 `field`（`Field`、`FieldNote`、`FieldSurface`、`FieldOutline`），压暗并挖出一个框用 `cutout`，不从边缘滑入的出现方式用 `pop-in`。
 
 ### 几套组件库的参数
 
-同名组件、同名参数是同一个意思，应用换一套时用法不用改；长相由各套自己定：
+每套是独立的一个系统，同名组件的参数不要求一样，`pnpm check` 也不比：一套改参数不用等另一套。下面这些现在两套是一个意思，长相由各套自己定：
 
 - `selected`（`ListRow`、`ListItem`）：读屏念出选中，两套一样。画不画底色是外观：第二套整行铺选中的底色，第一套不铺。
 - `handle`（`SheetHeader`）：第二套没有拖动条，收下也不画。
@@ -68,7 +131,7 @@
 
 - 画面上出现一段话要念出来的（出错的原因、横幅），用基础库 `announce` 的 `useAnnounce`，不自己写。
 - 读屏的状态用基础库 `spoken` 的 `spokenState`：iOS 上 React Native 会把“忙碌”“展开”和复选、单选念成英文。
-- 列表条目用基础库 `row-actions` 的 `useRowActions` 接住左滑、长按的操作，读屏才用得到；能点的条目给 `usePressable` 传 `row`，横着划过才不会误点。用 `ListRow` 拼的行两样都已经接好。
+- 列表条目用基础库 `row-actions` 的 `useRowActions` 接住左滑、长按的操作，读屏才用得到；能点的条目给 `usePressable` 传 `row`，横着划过才不会误点。用 `ListRow` 拼的行两样都已经接好，`Card` 接了后一样。
 
 ## 日期
 

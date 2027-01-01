@@ -10,7 +10,7 @@ import { COMMON, groupMismatches, listSources, type Source } from "./sources.ts"
 export type Library = {
   /** 目录名，写成“端-风格”，例如 mobile-soft */
   name: string;
-  /** 端的名字，对应 apps/showcase-<端> */
+  /** 端的名字。展示应用一套一个，在 apps/showcase-<目录名> */
   platform: string;
   /** 风格名，也是类名和变量的前缀 */
   style: string;

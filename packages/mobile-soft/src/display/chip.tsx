@@ -1,6 +1,7 @@
 import { Pressable, View } from "react-native";
 import { CheckIcon, CloseIcon, CollapseIcon, ExpandIcon } from "../common/icons";
 import { usePressable } from "@ui/base-native/pressable";
+import { useSunken } from "../common/environment";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
 import { Text } from "../common/text";
@@ -16,7 +17,7 @@ export type ChipProps = {
   /** 前面的图标，一直显示。不传时，选中后显示勾 */
   icon?: IconComponent;
   disabled?: boolean;
-  /** 放在白色面板里：改用凹陷底色，不加影子 */
+  /** 改用凹陷底色，不加影子。放在卡片、弹层这些白色的容器里会自己换，不用传；传了就按传的 */
   sunken?: boolean;
   /** 只用来排布，例如 self-center */
   className?: string;
@@ -32,10 +33,11 @@ export function Chip({
   removable = false,
   icon,
   disabled = false,
-  sunken = false,
+  sunken: wantsSunken,
   className,
   testID,
 }: ChipProps) {
+  const sunken = useSunken(wantsSunken);
   const highlighted = !disabled && (selected || expanded === true);
   const iconColor = useColor(
     disabled ? "text-disabled" : highlighted ? "brand-text" : "text-primary",

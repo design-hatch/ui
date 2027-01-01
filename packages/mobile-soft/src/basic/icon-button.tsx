@@ -1,4 +1,5 @@
 import { Pressable, type PressableProps, View } from "react-native";
+import { useSurface } from "../common/environment";
 import { cx, type IconComponent, useColor } from "../common/lib";
 
 export type IconButtonVariant = "ghost" | "subtle" | "elevated" | "primary" | "media";
@@ -42,27 +43,40 @@ export type IconButtonProps = {
   testID?: string;
 } & (
   | {
+      /**
+       * 不传时看放在什么上面：平时是透明的 ghost；盖在封面图、地图上换成垫白底的 elevated，
+       * 盖在相机、全屏看图上换成垫深色的 media，不然看不清
+       */
       variant?: "ghost";
       size?: "lg";
-      /** 红点：有新消息时用，不写数量。只有 48 的透明按钮可以带 */
+      /** 红点：有新消息时用，不写数量。只有 48 的透明按钮可以带，垫了底的不显示 */
       dot?: boolean;
     }
   | { variant?: IconButtonVariant; size?: IconButtonSize; dot?: false }
 );
+
+/** 没写 variant 时，放在这些上面的换一种样子 */
+const ON_PICTURE: Partial<Record<string, IconButtonVariant>> = {
+  image: "elevated",
+  media: "media",
+};
 
 /** 图标按钮 IconButton：只在图标含义明确时使用。lg 是 48，sm 是 32 */
 export function IconButton({
   icon: Icon,
   label,
   onPress,
-  variant = "ghost",
+  variant: wantsVariant,
   size = "lg",
   disabled = false,
-  dot = false,
+  dot: wantsDot = false,
   hitSlop = size === "sm" ? 8 : undefined,
   className,
   testID,
 }: IconButtonProps) {
+  const surface = useSurface();
+  const variant = wantsVariant ?? ON_PICTURE[surface] ?? "ghost";
+  const dot = wantsDot && variant === "ghost";
   const look = LOOKS[variant];
   // 画面上的按钮禁用时底色不变，只把图标变淡
   const faded = disabled && variant === "media";

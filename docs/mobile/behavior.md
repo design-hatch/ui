@@ -59,6 +59,8 @@
 | `page/`          | `carousel`         | `useCarousel`                                                                                |
 | `page/`          | `page-scroll`      | `usePageScroll`                                                                              |
 | `page/`          | `scrolled`         | `useScrolled`                                                                                |
+| `page/`          | `page-bars`        | `PageBars`、`usePageBars`，类型 `PageBarsState`                                              |
+| `page/`          | `environment`      | `Environment`、`useSurface`、`usePressed`、`useDisabled`，类型 `Surface`                     |
 | `list/`          | `open-row`         | `claimRow`、`releaseRow`、`touchRow`、`closeOpenRow`                                         |
 | `list/`          | `swipe-row`        | `useSwipeRow`，类型 `SwipeStage`、`SwipeTexts`                                               |
 | `list/`          | `index-bar`        | `useIndexBar`                                                                                |
@@ -415,7 +417,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 列表条目的读屏操作
 
-文件：`accessibility/row-actions.tsx`。第一套的 `ListRow`、`PhotoRow`、`PhotoCardFrame`、`CommentItem`、`MessageBubble` 用它接操作。
+文件：`accessibility/row-actions.tsx`。第一套的 `ListRow` 用它接操作；应用完全自己写的条目也要用，例如展示应用里的评论项和消息气泡。
 
 左滑、长按这些手势，读屏时做不了，要把等价的操作放进条目的读屏操作里：
 
@@ -510,6 +512,26 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 - **键盘**：底部没有固定的栏时页面自己让开；有的话由那条栏让开。拖动内容就收起键盘，键盘开着时点里面的按钮一次就生效。
 - **两条栏**：滚过 `scrolledAfter` 以后 `scrolled` 是真，顶部栏换样子；下面还有内容时 `covering` 是真，底部的栏画上边缘。
 - 只要“滚过没有”的页面单独用 `useScrolled`；换掉滚动的内容时调用 `reset`。
+
+文件：`page/page-bars.tsx`。
+
+页面的两条栏是使用方自己放进去的，页面不知道里面是哪个组件，`scrolled`、`covering` 这两件事经 `PageBars` 往下传：
+
+- 页面用 `PageBars` 把上面那一块、下面那一块分别包起来，各传各的：上面传 `scrolled`，下面传 `covering`。
+- 栏用 `usePageBars` 读。使用方自己传了 `scrolled` 或 `covering` 的以传的为准；外面没有 `PageBars` 时两样都是 `undefined`，栏当作没滚过、下面没有内容。
+- 只管这两样。标题怎么淡入、底色是什么由组件库画。
+
+## 容器告诉内容的三件事
+
+文件：`page/environment.tsx`。
+
+容器里放什么由使用方定，放进去的东西要知道自己在什么上面，才不用使用方一个个去传。`Environment` 往下传三件事，各走各的，里面的用 `useSurface`、`usePressed`、`useDisabled` 读：
+
+- **底色 `surface`**：`page` 是页面色，`surface` 是白色的面板，`sunken` 是凹陷的底色，`image` 是封面图、地图这类还要看的图，`media` 是相机、全屏看图这类整屏的画面。最外面没有 `Environment` 时是 `page`。不传就沿用外面的。
+- **按下 `pressed`**：整块能点的容器按下时是真。不传就沿用外面的。
+- **禁用 `disabled`**：容器禁用时是真。外面已经禁用的，里面传 `false` 也还是禁用。
+- 基础库只管传，不决定拿它做什么。哪种底色上换成什么样、按下和禁用时变成什么颜色，由各套组件库定。
+- 浮层的内容画在另一处，读不到打开它的那个容器的环境：弹层、对话框的面板自己给出底色。
 
 ## 手势的共同规则
 

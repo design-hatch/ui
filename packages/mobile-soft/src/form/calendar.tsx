@@ -46,7 +46,7 @@ export type CalendarProps = {
 const PREVIOUS_SLOP = { top: 8, bottom: 8, left: 10, right: 6 };
 const NEXT_SLOP = { top: 8, bottom: 8, left: 6, right: 10 };
 
-/** 日历 Calendar：看着日期选一天或一段。value 从外面换到别的月份时会翻过去，例如点了快选日期 */
+/** 日历 Calendar：看着日期选一天或一段。value 从外面换到别的月份时会翻过去，例如点了日历上面应用自己放的快捷选项 */
 export function Calendar(props: CalendarProps) {
   const { className, testID } = props;
   const calendar = useCalendar(props);

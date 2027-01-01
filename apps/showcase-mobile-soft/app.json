@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "soft 展示",
+    "slug": "ui-showcase-mobile-soft",
+    "scheme": "ui-showcase-soft",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "ios": { "bundleIdentifier": "dev.ui.showcase.soft", "supportsTablet": false },
+    "android": {
+      "package": "dev.ui.showcase.soft",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon-foreground.png",
+        "monochromeImage": "./assets/icon-foreground.png",
+        "backgroundColor": "#0067DF"
+      }
+    },
+    "plugins": ["expo-router"]
+  }
+}

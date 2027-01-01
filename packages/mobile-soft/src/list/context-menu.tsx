@@ -14,7 +14,7 @@ import { usePressable } from "@ui/base-native/pressable";
 import { RowActions } from "@ui/base-native/row-actions";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { Overlay } from "../common/overlay";
-import { PopIn } from "../parts/pop-in";
+import { PopIn } from "../common/pop-in";
 import { PressLayer } from "../common/press-layer";
 import { Text } from "../common/text";
 
@@ -36,7 +36,7 @@ export type ContextMenuItemProps = {
 export type ContextMenuProps = {
   /** 菜单里的操作，一组或几组，组之间有分隔线。这些操作在别处也要能找到 */
   groups: readonly (readonly ContextMenuItemProps[])[];
-  /** 条目自己有底色和圆角时关掉，例如图文卡片、消息气泡。默认给亮起的条目补上白底、圆角和影子 */
+  /** 条目自己有底色和圆角时关掉，例如卡片。默认给亮起的条目补上白底、圆角和影子 */
   framed?: boolean;
   /** 菜单和条目的哪一边对齐。默认看条目在屏幕哪一半；对方的消息很长时会算成靠右，要指定 */
   align?: MenuAlign;

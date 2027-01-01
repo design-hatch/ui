@@ -2,7 +2,7 @@ import { usePressable } from "@ui/base-native/pressable";
 import { useToggle } from "@ui/base-native/toggle";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
-import { InputField, type InputFieldProps } from "../parts/field";
+import { InputField, type InputFieldProps } from "../parts/field-box";
 import { EyeIcon, EyeOffIcon } from "../common/icons";
 import { useColor } from "../common/lib";
 

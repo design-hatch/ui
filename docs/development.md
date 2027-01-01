@@ -11,11 +11,13 @@ pnpm pack:local mobile-soft   # 只打一个，写 packages/ 下的目录名
 pnpm --filter @ui/showcase-admin dev   # 管理后台的展示应用，打开 http://localhost:5180
 pnpm --filter @ui/showcase-web dev     # 网站的展示应用，打开 http://localhost:5190
 pnpm --filter @ui/showcase-desktop dev # 桌面端的展示应用，打开 http://localhost:5200
-pnpm --filter @ui/showcase-mobile ios
-pnpm --filter @ui/showcase-mobile ios --device Jarvis --configuration Release --no-bundler   # 装到 iPhone 真机
-pnpm --filter @ui/showcase-mobile android   # 需要 JDK 17，并设好 JAVA_HOME 和 ANDROID_HOME
-ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a pnpm --filter @ui/showcase-mobile android --device SM_S921U --variant release --no-bundler   # 装到 Android 真机
+pnpm --filter @ui/showcase-mobile-soft ios
+pnpm --filter @ui/showcase-mobile-soft ios --device Jarvis --configuration Release --no-bundler   # 装到 iPhone 真机
+pnpm --filter @ui/showcase-mobile-soft android   # 需要 JDK 17，并设好 JAVA_HOME 和 ANDROID_HOME
+ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a pnpm --filter @ui/showcase-mobile-soft android --device SM_S921U --variant release --no-bundler   # 装到 Android 真机
 ```
+
+移动端的展示应用一套组件库一个。上面写的是第一套，看第二套把 `showcase-mobile-soft` 换成 `showcase-mobile-dense`。两个应用的包名不同，可以同时装在一台手机上；同时开着调试时各用一个 Metro 端口，后面加 `--port 8082` 这样的参数。
 
 ## 打包
 
@@ -38,7 +40,7 @@ ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a pnpm --filter @ui/showcase
 - Android 第一次连接要先在手机上打开“USB 调试”，插上线后点“允许”，没点之前会显示 `unauthorized`。安装时手机可能弹出“Google Play 保护机制”，问要不要把应用发给 Google 检查，在手机上选一项才会继续装。
 - Android 命令最前面那一段是只编手机用的架构，不写会把四种都编一遍，编得更久。
 - Release 版把代码打进应用，动画流畅度接近正式应用，用来看动效、手势和震动；它不需要 Metro，所以加 `--no-bundler`，装完就结束。改了代码要重新运行。
-- 加了带原生代码的依赖，也要重新运行上面的命令；改了 `app.json`，先在 `apps/showcase-mobile` 里运行 `npx expo prebuild`，它会清空并重新生成 `ios/` 和 `android/`。
+- 加了带原生代码的依赖，也要重新运行上面的命令；改了 `app.json`，先在那个展示应用的目录里（例如 `apps/showcase-mobile-soft`）运行 `npx expo prebuild`，它会清空并重新生成 `ios/` 和 `android/`。
 - 想边改边看，就去掉后面两个参数，装 Debug 版，手机和电脑要在同一个 Wi-Fi。
 
 ## 改了设计变量以后

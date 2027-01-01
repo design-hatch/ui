@@ -1,8 +1,9 @@
 import { Text as BaseText, TextInput as BaseTextInput } from "@ui/base-native/text";
 import { type ComponentProps, use } from "react";
 import { unstable_TextAncestorContext as TextAncestorContext } from "react-native";
+import { type Tone, useToneToken } from "./environment";
 import { cx } from "./lib";
-import { hasFont } from "../parts/classes";
+import { hasFont, withClasses } from "../parts/classes";
 import { useCustomRegularFont } from "../parts/theme-variables";
 
 /** 组件里的文字都从这里引入。字号固定、换成应用自己登记的组件，都在基础库里，这里只加字重 */
@@ -16,11 +17,45 @@ function useRegular(className: string | undefined) {
   return custom && !hasFont(className) ? cx("font-soft-regular", className) : className;
 }
 
-export function Text(props: ComponentProps<typeof BaseText>) {
+const TONES = {
+  "text-primary": "text-soft-text-primary",
+  "text-secondary": "text-soft-text-secondary",
+  "text-tertiary": "text-soft-text-tertiary",
+  "text-disabled": "text-soft-text-disabled",
+} as const;
+
+export type TextProps = ComponentProps<typeof BaseText> & {
+  /**
+   * 深浅。传了就由它定颜色：放在禁用的行或卡片里自己变淡，行被按着时最浅的一档自己深一级。
+   * className 里再写颜色会盖住它。不传就只看 className，不跟环境变
+   */
+  tone?: Tone;
+};
+
+export function Text({ tone, ...props }: TextProps) {
+  return tone ? <TonedText tone={tone} {...props} /> : <PlainText {...props} />;
+}
+
+function PlainText(props: ComponentProps<typeof BaseText>) {
   // 嵌在另一段文字里的继承外层的字重，写上 regular 会把加粗改回常规
   const nested = use(TextAncestorContext);
   const regular = useRegular(props.className);
   return <BaseText {...props} className={nested ? props.className : regular} />;
+}
+
+function TonedText({ tone, className, ...props }: TextProps & { tone: Tone }) {
+  const token = useToneToken(tone);
+  return (
+    <PlainText
+      {...props}
+      // 外面写了颜色的照外面的，和别的部位一样
+      className={withClasses(
+        // 只有最浅的一档会在按下时换颜色
+        cx(TONES[token], tone === "tertiary" && "transition-colors duration-100"),
+        className,
+      )}
+    />
+  );
 }
 
 export function TextInput(props: ComponentProps<typeof BaseTextInput>) {

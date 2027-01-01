@@ -86,7 +86,7 @@ export type SwipeActionProps = {
   defaultStage?: "open" | "confirm";
   /** 例如正在批量选择 */
   disabled?: boolean;
-  /** 一条 ListItem 或 PhotoItem。自己写的条目要用 useRowActions，读屏才用得到这些操作 */
+  /** 一条 ListItem，或者用 ListRow 拼的条目。自己写的条目要用 useRowActions，读屏才用得到这些操作 */
   children: ReactNode;
   testID?: string;
 };

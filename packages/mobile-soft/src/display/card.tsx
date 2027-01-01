@@ -1,75 +1,109 @@
 import type { ReactNode } from "react";
-import { type ImageSourcePropType, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { usePressable } from "@ui/base-native/pressable";
-import { ImageFill } from "../common/image-fill";
-import { cx, type IconComponent, useColor } from "../common/lib";
+import { Environment } from "../common/environment";
+import { cx } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
-import { Tag } from "./tag";
-import { Text } from "../common/text";
+import { withClasses } from "../parts/classes";
 
-export type CardFrameProps = {
-  /** 传了就是上图下文，图铺满卡片上边。传 null 表示还没拿到地址，显示占位 */
-  image?: ImageSourcePropType | null;
-  /** 图片的高度。一行放两张卡片时用 132 */
-  imageHeight?: number;
-  /** 图片下面的内容，例如分类、标题和说明，从上往下排，间隔 4 */
+export type CardClassNames = {
+  /** 放内容的那一块：四周的留白、几样之间的间隔 */
+  content?: string;
+  /** 最下面的一行：最小高、间隔 */
+  footer?: string;
+  /** 圆角 */
+  shape?: string;
+  /** 底色、影子 */
+  background?: string;
+};
+
+export type CardProps = {
+  classNames?: CardClassNames;
+  /** 卡片的上边，铺到卡片的三条边，被圆角裁切，例如一张图。高度由放进来的自己定 */
+  header?: ReactNode;
+  /** 主体，从上往下排，间隔 4 */
   children: ReactNode;
-  /** 最下面的一行，从左往右排，最矮 24。有 action 时右边给它让出位置 */
+  /** 最下面的一行，从左往右排，最矮 24。有 actions 时右边给它让出位置 */
   footer?: ReactNode;
-  /** 右下角的一个操作，例如收藏。一张卡片最多一个 */
-  action?: {
-    icon: IconComponent;
-    /** 读屏念的名称 */
-    label: string;
-    onPress: () => void;
-  };
-  /** 点整张卡片时调用。不传就只展示，不能点 */
+  /**
+   * 右下角的操作，例如一个 sm 的 IconButton。和卡片并列，不在可点的那一块里面：
+   * 读屏会把可点的卡片念成一整块，放在里面就点不到了
+   */
+  actions?: ReactNode;
+  /** 点整张卡片时调用。不传就只是一块面板，里面可以放按钮这些能点的 */
   onPress?: () => void;
+  /** 选中：描一圈边，读屏念出选中 */
   selected?: boolean;
-  /** 读屏念整张卡片的话。不传就念里面的文字 */
+  /** 不能点，读屏念成不可用。里面带 tone 的文字自己变淡，别的内容用 useDisabled 读了自己处理 */
+  disabled?: boolean;
+  /**
+   * 读屏念整张卡片的话。能点的卡片不传就念里面的文字；
+   * 不能点的卡片传了才合成一块念，不传就里面的各念各的，放在里面的按钮才点得到
+   */
   accessibilityLabel?: string;
   /** 只用来排布，例如 flex-1 */
   className?: string;
   testID?: string;
 };
 
-/** 卡片的外框 CardFrame：上图下内容，里面放什么自己定。常见的样子直接用 Card */
-export function CardFrame({
-  image,
-  imageHeight = 172,
+/**
+ * 卡片 Card：一块白色的圆角面板，上边、主体、底下一行和右下角的操作都自己放。整张卡片是一个点击目标。
+ * 里面的输入框、筛选标签、列表分组知道自己在白色上，会换成凹陷底色
+ */
+export function Card({
+  header,
   children,
   footer,
-  action,
+  actions,
   onPress,
   selected = false,
+  disabled = false,
   accessibilityLabel,
   className,
+  classNames,
   testID,
-}: CardFrameProps) {
-  const { props, view } = usePressable({ onPress, selected, label: accessibilityLabel });
+}: CardProps) {
+  // 卡片常当列表里的一条用，外面可能包着左滑操作：横着划过不算点击
+  const { props, view, swept } = usePressable({
+    onPress,
+    disabled,
+    selected,
+    label: accessibilityLabel,
+    row: true,
+  });
+  const shape = withClasses("rounded-soft-2xl", classNames?.shape);
 
   const content = (pressed: boolean) => (
-    <View className="overflow-hidden rounded-soft-2xl">
+    <View className={cx("overflow-hidden", shape)}>
       <PressLayer pressed={pressed} />
-      {image !== undefined && (
-        <View style={{ height: imageHeight }}>
-          <ImageFill source={image} />
+      <Environment surface="surface" pressed={pressed} disabled={disabled}>
+        {header}
+        <View
+          className={withClasses(
+            cx("gap-1 px-4 pb-4", header === undefined ? "pt-4" : "pt-3"),
+            classNames?.content,
+          )}
+        >
+          {children}
+          {(footer !== undefined || actions !== undefined) && (
+            // 右边给右下角的操作让出位置：32 的控件露出 20 的图标，再隔开 8
+            <View
+              className={withClasses(
+                cx("min-h-6 flex-row items-center gap-2 pt-1", actions !== undefined && "pr-7"),
+                classNames?.footer,
+              )}
+            >
+              {footer}
+            </View>
+          )}
         </View>
-      )}
-      <View className={cx("gap-1 px-4 pb-4", image === undefined ? "pt-4" : "pt-3")}>
-        {children}
-        {(footer || action) && (
-          // 右边给操作图标让出位置
-          <View className={cx("min-h-6 flex-row items-center gap-2 pt-1", action && "pr-7")}>
-            {footer}
-          </View>
-        )}
-      </View>
-      {/* 描边画在最上面，盖住图片的边 */}
+      </Environment>
+      {/* 描边画在最上面，盖住上边那张图的边 */}
       <View
         pointerEvents="none"
         className={cx(
-          "absolute inset-0 rounded-soft-2xl border-2 border-soft-border-selected transition-opacity duration-100",
+          "absolute inset-0 border-2 border-soft-border-selected transition-opacity duration-100",
+          shape,
           selected ? "opacity-100" : "opacity-0",
         )}
       />
@@ -78,73 +112,30 @@ export function CardFrame({
 
   return (
     // 影子和裁切不能放在同一层，否则 iOS 上影子会被裁掉
-    <View className={cx("rounded-soft-2xl bg-soft-bg-surface shadow-soft-sm", className)}>
+    <View
+      className={withClasses(
+        withClasses(cx("bg-soft-bg-surface shadow-soft-sm", shape), classNames?.background),
+        className,
+      )}
+    >
       {onPress ? (
         <Pressable {...props} testID={testID}>
-          {({ pressed }) => content(pressed)}
+          {({ pressed }) => content(pressed && !swept)}
         </Pressable>
       ) : (
-        <View accessible {...view} testID={testID}>
+        // 不能点的卡片里可能放着按钮：没给整张的念法就不合成一块，里面的各念各的
+        <View accessible={accessibilityLabel !== undefined} {...view} testID={testID}>
           {content(false)}
         </View>
       )}
-      {/* 和卡片并列，不放在里面：读屏会把可点的卡片念成一整块，里面的操作就点不到了 */}
-      {action && <CardAction {...action} />}
-    </View>
-  );
-}
-
-export type CardProps = Omit<CardFrameProps, "children" | "footer" | "accessibilityLabel"> & {
-  title: string;
-  /** 一两句话，最多显示两行 */
-  description?: string;
-  /** 标题上面的分类 */
-  tag?: string;
-  /** 左下角的小字，例如“3 天前” */
-  meta?: string;
-};
-
-/**
- * 卡片 Card：以图片为主、一屏只看两三条时用。整张卡片是一个点击目标。
- * 要放别的内容用 CardFrame 拼
- */
-export function Card({ title, description, tag, meta, ...frame }: CardProps) {
-  // 图片只是配图，念出来的只有文字
-  const spoken = [tag, title, description, meta].filter(Boolean).join("，");
-  return (
-    <CardFrame
-      {...frame}
-      accessibilityLabel={spoken}
-      footer={
-        meta !== undefined ? (
-          <Text className="flex-1 text-soft-xs text-soft-text-secondary">{meta}</Text>
-        ) : undefined
-      }
-    >
-      {tag && <Tag label={tag} tone="brand" />}
-      <Text className="text-soft-lg font-soft-semibold text-soft-text-primary">{title}</Text>
-      {description !== undefined && (
-        <Text numberOfLines={2} className="text-soft-md text-soft-text-secondary">
-          {description}
-        </Text>
-      )}
-    </CardFrame>
-  );
-}
-
-function CardAction({ icon: Icon, label, onPress }: NonNullable<CardFrameProps["action"]>) {
-  const color = useColor("text-secondary");
-  // 图标是 20，点按区域按量到的高度补到 48
-  const { props } = usePressable({ onPress, label });
-  return (
-    <Pressable {...props} className="absolute bottom-4 right-4">
-      {({ pressed }) => (
-        <View
-          className={cx("transition-opacity duration-100", pressed ? "opacity-60" : "opacity-100")}
-        >
-          <Icon size={20} color={color} />
+      {actions !== undefined && (
+        // 32 的控件离右边和下边各 10，里面 20 的图标正好离边 16，和内容的留白对齐
+        <View className="absolute bottom-2.5 right-2.5 flex-row">
+          <Environment surface="surface" disabled={disabled}>
+            {actions}
+          </Environment>
         </View>
       )}
-    </Pressable>
+    </View>
   );
 }

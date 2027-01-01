@@ -15,7 +15,7 @@ import { cx, useColor } from "../common/lib";
 import { motion } from "../common/motion";
 import { Text } from "../common/text";
 import { FloatingPanel } from "../parts/floating-panel";
-import { PopIn } from "../parts/pop-in";
+import { PopIn } from "../common/pop-in";
 
 /** 气泡在目标的哪一边 */
 export type TooltipPlacement = BubbleSide;

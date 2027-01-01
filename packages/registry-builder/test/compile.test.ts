@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { test } from "node:test";
-import { APP, compileError } from "../src/compile.ts";
+import { compileError } from "../src/compile.ts";
 import { root } from "../src/items.ts";
 
 const path = "packages/base-native/src/sample.ts";
@@ -39,9 +39,12 @@ test("逐个写出属性，以及别处的展开，都能过", () => {
   );
 });
 
-test("展示应用没有自己的 Babel 配置", () => {
+test("移动端的展示应用都没有自己的 Babel 配置", () => {
   // 加了以后，compileError 也要读它，不然查的就不是应用实际用的转换
-  assert.deepEqual(globSync(["babel.config.*", ".babelrc*"], { cwd: APP }), []);
+  const apps = globSync("apps/showcase-mobile-*/package.json", { cwd: root });
+  assert.ok(apps.length > 1, `只找到 ${apps.length} 个展示应用`);
+  const configs = ["babel.config.*", ".babelrc*"].map((name) => `apps/showcase-mobile-*/${name}`);
+  assert.deepEqual(globSync(configs, { cwd: root }), []);
 });
 
 test("基础库和各套组件库的源码都编译得过", () => {

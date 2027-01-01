@@ -1,241 +1,139 @@
 import { useKeyboardOverlap } from "@ui/base-native/keyboard";
+import { usePageBars } from "@ui/base-native/page-bars";
 import { usePressable } from "@ui/base-native/pressable";
-import { SwapLayer } from "@ui/base-native/swap-layer";
-import { type ComponentRef, useRef } from "react";
+import { type ComponentRef, type ReactNode, useRef } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, type ButtonProps } from "../basic/button";
+import { Environment, type Surface, useSurface } from "../common/environment";
 import { FadeLayer } from "../common/fade-layer";
-import { FloatingBar } from "../parts/floating-bar";
 import { cx, type IconComponent, useColor } from "../common/lib";
-import { motion } from "../common/motion";
 import { PressLayer } from "../common/press-layer";
 import { Text } from "../common/text";
 import { useSides } from "../common/use-sides";
+import { withClasses } from "../parts/classes";
 
-/** 和 Button 一样写，大小、宽度和左右留白由操作栏决定 */
-type PrimaryAction = Omit<ButtonProps, "size" | "tight" | "className">;
-/** 主要按钮在加载时，它跟着禁用 */
-type SecondaryAction = Omit<PrimaryAction, "variant" | "status">;
+/**
+ * flat 平时没有底色，内容滚到它下面时才加上；raised 一直是白色的面板，上边圆角；
+ * floating 没有底色，两边和下面的空处留给内容，里面放悬浮的东西，例如 FloatingBar
+ */
+export type BottomBarVariant = "flat" | "raised" | "floating";
+
+/** 放内容的那一块四周的留白，和它下面至少再留多少：按钮下面一共不少于 16 */
+const BOXES = {
+  flat: { box: "px-4 pb-1 pt-3", rest: 12 },
+  raised: { box: "px-4 py-3.5", rest: 2 },
+  floating: { box: "px-4 pb-2", rest: 8 },
+} as const;
+
+export type BottomBarClassNames = {
+  /** 放内容的那一块：上边和左右的留白、里面怎么排。下边的留白和安全区一起算，不要改 */
+  box?: string;
+};
+
+export type BottomBarProps = {
+  classNames?: BottomBarClassNames;
+  /** 里面放什么都行，默认从上往下排。要并排就在 classNames.box 里写 flex-row 和间隔 */
+  children: ReactNode;
+  variant?: BottomBarVariant;
+  /** 内容会滚到它下面：flat 加上底色和上边缘的影子。放在 Page 里不用传，页面会告诉它 */
+  covering?: boolean;
+  /** 放在什么上面，不传就看外面的环境。surface 是白色页面，遮住内容时底色跟着换成白色 */
+  surface?: Surface;
+  /** 弹出键盘时停在键盘上面。要让键盘盖住，或者外面已经让开了键盘，就关掉 */
+  avoidKeyboard?: boolean;
+  /** 只用来排布。盖在内容上面：absolute inset-x-0 bottom-0 */
+  className?: string;
+  testID?: string;
+};
+
+/**
+ * 底部操作栏 BottomBar：固定在页面底部的一块，放当前页面的主要操作，一级页面不用。
+ * 只管位置和外形：自己让出底部安全区和宽屏的两边，键盘弹出时停在键盘上面
+ */
+export function BottomBar({
+  children,
+  variant = "flat",
+  covering: wantsCovering,
+  surface: wantsSurface,
+  avoidKeyboard = true,
+  className,
+  classNames,
+  testID,
+}: BottomBarProps) {
+  const insets = useSafeAreaInsets();
+  const sides = useSides();
+  const outer = useSurface();
+  const page = usePageBars();
+  const ref = useRef<ComponentRef<typeof View>>(null);
+  const keyboard = useKeyboardOverlap(ref, avoidKeyboard);
+  const surface = wantsSurface ?? outer;
+  const covering = wantsCovering ?? page.covering ?? false;
+  const { box, rest } = BOXES[variant];
+  const floating = variant === "floating";
+
+  return (
+    <View
+      ref={ref}
+      testID={testID}
+      pointerEvents={floating ? "box-none" : "auto"}
+      style={{
+        ...sides,
+        // 没有底部安全区的机型，或者停在键盘上面时，下面也要留够
+        paddingBottom: keyboard > 0 ? keyboard + rest : Math.max(insets.bottom, rest),
+      }}
+      className={className}
+    >
+      <FadeLayer
+        visible={variant === "raised" || (covering && !floating)}
+        // 影子朝上，主题里没有朝上的，只取它的颜色和模糊
+        className={
+          variant === "raised"
+            ? "rounded-t-soft-3xl bg-soft-bg-surface shadow-[0_-4px_16px_var(--soft-shadow-sm-color)]"
+            : cx(
+                "shadow-[0_0_10px_var(--soft-shadow-sm-color)]",
+                surface === "surface" ? "bg-soft-bg-surface" : "bg-soft-bg-page",
+              )
+        }
+      />
+      <Environment surface={variant === "raised" ? "surface" : surface}>
+        <View
+          pointerEvents={floating ? "box-none" : "auto"}
+          className={withClasses(box, classNames?.box)}
+        >
+          {children}
+        </View>
+      </Environment>
+    </View>
+  );
+}
 
 export type BottomBarItemProps = {
   icon: IconComponent;
   /** 始终显示，尽量两个字 */
   label: string;
   onPress?: () => void;
-  /** 删除这类危险操作，用红色，放在最后一项 */
+  /** 用红色，例如删除。放在最后一项 */
   danger?: boolean;
   disabled?: boolean;
-};
-
-type Confirm = {
-  /** 写明删几项，例如“删除这 3 项？” */
-  title: string;
-  /** 能不能恢复 */
-  description?: string;
-  /** 默认是实心红的确认按钮 */
-  primary: PrimaryAction;
-  onCancel: () => void;
-};
-
-export type BottomBarProps = {
-  /** 内容会滚到它下面：加上底色和上边缘的影子。说明加按钮、批量选择本来就有底色，不用传 */
-  covering?: boolean;
-  /** 放在白色页面上：遮住内容时底色跟着换成白色 */
-  surface?: boolean;
-  /** 弹出键盘时停在键盘上面。要让键盘盖住，或者外面已经让开了键盘，就关掉 */
-  avoidKeyboard?: boolean;
-  /** 只用来排布。盖在内容上面：absolute inset-x-0 bottom-0 */
+  /** 只用来排布：并排平分写 flex-1，固定宽写 w-13 */
   className?: string;
   testID?: string;
-} & (
-  | { variant?: "single"; primary: PrimaryAction }
-  /** double 是左右两个，stacked 是上下两个 */
-  | { variant: "double" | "stacked"; primary: PrimaryAction; secondary: SecondaryAction }
-  /** 图标加按钮：左边最多两个图标 */
-  | { variant: "tools"; items: readonly BottomBarItemProps[]; primary: PrimaryAction }
-  /** 说明加按钮：价格、名额、已选的日期这类做决定要看的信息 */
-  | { variant: "info"; title: string; description?: string; primary: PrimaryAction }
-  /** 批量选择：悬浮的一条，代替底部标签栏。传了 confirm 就原位换成确认 */
-  | { variant: "select"; items: readonly BottomBarItemProps[]; confirm?: Confirm }
-);
+};
 
-/** 操作栏自己在按钮下面留的空 */
-const PADDING = { single: 4, double: 4, stacked: 4, tools: 4, info: 14, select: 8 } as const;
-
-/** 底部操作栏 BottomBar：固定在页面底部，放当前页面的主要操作，一级页面不用。自己让出底部安全区 */
-export function BottomBar(props: BottomBarProps) {
-  const { covering = false, surface = false, avoidKeyboard = true, className, testID } = props;
-  const variant = props.variant ?? "single";
-  const insets = useSafeAreaInsets();
-  const sides = useSides();
-  const ref = useRef<ComponentRef<typeof View>>(null);
-  const keyboard = useKeyboardOverlap(ref, avoidKeyboard);
-  // 按钮下面至少留 16：没有底部安全区的机型，或者停在键盘上面时
-  const rest = 16 - PADDING[variant];
-  // 批量选择的底色在悬浮的那一条上
-  const filled = variant === "info" || (covering && variant !== "select");
-
-  return (
-    <View
-      ref={ref}
-      testID={testID}
-      // 批量选择是悬浮的，两边和下面的空处留给内容
-      pointerEvents={variant === "select" ? "box-none" : "auto"}
-      style={{
-        ...sides,
-        paddingBottom: keyboard > 0 ? keyboard + rest : Math.max(insets.bottom, rest),
-      }}
-      className={className}
-    >
-      <FadeLayer
-        visible={filled}
-        // 影子朝上，主题里没有朝上的，只取它的颜色和模糊
-        className={
-          variant === "info"
-            ? "rounded-t-soft-3xl bg-soft-bg-surface shadow-[0_-4px_16px_var(--soft-shadow-sm-color)]"
-            : cx(
-                "shadow-[0_0_10px_var(--soft-shadow-sm-color)]",
-                surface ? "bg-soft-bg-surface" : "bg-soft-bg-page",
-              )
-        }
-      />
-      <Content {...props} />
-    </View>
-  );
-}
-
-function Content(props: BottomBarProps) {
-  switch (props.variant) {
-    case "double":
-      return (
-        <View className="flex-row items-center gap-3 px-4 pb-1 pt-3">
-          <Button
-            {...props.secondary}
-            variant="elevated"
-            disabled={props.secondary.disabled || props.primary.status === "loading"}
-            tight
-            className="max-w-28 shrink-0 grow-[1000]"
-          />
-          {/* 和别的东西并排的都用 tight。“没成功，点这里重试”放进一行要 198：左边宽 112，
-              320 宽的手机上不够时先缩左边 */}
-          <Button {...props.primary} tight className="shrink grow basis-[198px]" />
-        </View>
-      );
-    case "stacked":
-      return (
-        <View className="gap-2 px-4 pb-1 pt-3">
-          <Button {...props.primary} size="xl" />
-          <Button
-            {...props.secondary}
-            variant="ghost"
-            disabled={props.secondary.disabled || props.primary.status === "loading"}
-          />
-        </View>
-      );
-    case "tools":
-      return (
-        <View className="flex-row items-center gap-3 px-4 pb-1 pt-2">
-          <View className="flex-row gap-1">
-            {props.items.map((item) => (
-              <BottomBarItem key={item.label} {...item} className="w-13" />
-            ))}
-          </View>
-          <Button {...props.primary} tight className="flex-1" />
-        </View>
-      );
-    case "info":
-      return (
-        <View className="flex-row items-center gap-4 px-4 py-3.5">
-          <View className="shrink grow">
-            <Text
-              numberOfLines={1}
-              className="text-soft-xl font-soft-semibold text-soft-text-primary"
-            >
-              {props.title}
-            </Text>
-            {props.description !== undefined && (
-              <Text numberOfLines={1} className="text-soft-xs text-soft-text-secondary">
-                {props.description}
-              </Text>
-            )}
-          </View>
-          {/* 按钮宽 200。说明放不下时先缩按钮，缩到 128 才缩说明 */}
-          <Button {...props.primary} tight className="w-50 min-w-32 shrink-[1000]" />
-        </View>
-      );
-    case "select":
-      return <Select items={props.items} confirm={props.confirm} />;
-    default:
-      return (
-        <View className="px-4 pb-1 pt-3">
-          <Button {...props.primary} size="xl" />
-        </View>
-      );
-  }
-}
-
-/** 批量选择和它的确认：在原位一个淡出、一个淡入，都贴着底边 */
-function Select({ items, confirm }: { items: readonly BottomBarItemProps[]; confirm?: Confirm }) {
-  return (
-    <View pointerEvents="box-none" className="px-4 pb-2">
-      <View pointerEvents="box-none">
-        <SwapLayer motion={motion} visible={!confirm}>
-          <FloatingBar>
-            {items.map((item) => (
-              <BottomBarItem key={item.label} {...item} className="flex-1" />
-            ))}
-          </FloatingBar>
-        </SwapLayer>
-        <SwapLayer motion={motion} visible={confirm !== undefined}>
-          {confirm && <ConfirmCard {...confirm} />}
-        </SwapLayer>
-      </View>
-    </View>
-  );
-}
-
-function ConfirmCard({ title, description, primary, onCancel }: Confirm) {
-  return (
-    <View className="gap-3 rounded-soft-3xl bg-soft-bg-raised p-4 shadow-soft-lg">
-      <View>
-        <Text
-          accessibilityRole="header"
-          className="text-soft-lg font-soft-semibold text-soft-text-primary"
-        >
-          {title}
-        </Text>
-        {description !== undefined && (
-          <Text className="text-soft-sm text-soft-text-secondary">{description}</Text>
-        )}
-      </View>
-      <View className="flex-row gap-3">
-        <Button
-          variant="secondary"
-          label="取消"
-          onPress={onCancel}
-          disabled={primary.status === "loading"}
-          className="flex-1"
-        />
-        <Button variant="danger-solid" {...primary} className="flex-1" />
-      </View>
-    </View>
-  );
-}
-
-/** 操作栏里的一项 BottomBarItem */
-function BottomBarItem({
+/** 操作栏里的一项 BottomBarItem：上面图标、下面两个字，高 52。几项并排放在 BottomBar 或 FloatingBar 里 */
+export function BottomBarItem({
   icon: Icon,
   label,
   onPress,
   danger = false,
   disabled = false,
   className,
-}: BottomBarItemProps & { className: string }) {
+  testID,
+}: BottomBarItemProps) {
   const iconColor = useColor(disabled ? "text-disabled" : danger ? "error-text" : "text-primary");
   const item = usePressable({ onPress, disabled });
   return (
-    <Pressable {...item.props} className={className}>
+    <Pressable {...item.props} className={className} testID={testID}>
       {({ pressed }) => (
         <View className="min-h-13 items-center justify-center gap-0.5">
           <PressLayer pressed={pressed} className="rounded-soft-full" />

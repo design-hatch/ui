@@ -1,11 +1,12 @@
-import { Field, type FieldProps, isCollapsed } from "../parts/field";
+import { FieldBox, type FieldBoxProps, isCollapsed } from "../parts/field-box";
 import { CollapseIcon, ExpandIcon } from "../common/icons";
 import { usePressable } from "@ui/base-native/pressable";
 import { spokenLabel } from "@ui/base-native/text-input";
+import { useSunken } from "../common/environment";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { Text } from "../common/text";
 
-export type SelectFieldProps = FieldProps & {
+export type SelectFieldProps = FieldBoxProps & {
   /** 选好的内容，直接显示出来；没选时传空字符串 */
   value: string;
   /** 点按时调用，由使用方打开选择器或日历 */
@@ -28,6 +29,7 @@ export function SelectField({
   ...field
 }: SelectFieldProps) {
   const { label, helper, error, disabled = false } = field;
+  const sunken = useSunken(field.sunken);
   const empty = value === "";
   const collapsed = isCollapsed({ empty, active: open, error, disabled, placeholder });
   const iconColor = useColor(disabled ? "text-disabled" : "text-secondary");
@@ -41,8 +43,9 @@ export function SelectField({
   });
 
   return (
-    <Field
+    <FieldBox
       {...field}
+      sunken={sunken}
       {...button.props}
       accessibilityHint={error ?? helper}
       collapsed={collapsed}
@@ -57,7 +60,7 @@ export function SelectField({
               ? "text-soft-text-disabled"
               : empty
                 ? // 凹陷底色上的占位文字深一档，不然对比度不到 4.5
-                  field.sunken
+                  sunken
                   ? "text-soft-text-secondary"
                   : "text-soft-text-tertiary"
                 : "text-soft-text-primary",
@@ -66,6 +69,6 @@ export function SelectField({
           {value || placeholder}
         </Text>
       )}
-    </Field>
+    </FieldBox>
   );
 }

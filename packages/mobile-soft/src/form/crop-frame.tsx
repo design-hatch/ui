@@ -3,7 +3,7 @@ import { Image, type ImageSourcePropType, StyleSheet, View } from "react-native"
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { type CropArea, type CropTexts, useCrop } from "@ui/base-native/crop";
-import { Cutout, type Frame, type Size } from "../parts/cutout";
+import { Cutout, type Frame, type Size } from "../common/cutout";
 import { cx } from "../common/lib";
 import { motion } from "../common/motion";
 import { Text } from "../common/text";

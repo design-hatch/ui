@@ -141,10 +141,11 @@ export default function RootLayout() {
 import { Button } from "@ui/mobile-soft/button";
 import { Page } from "@ui/mobile-soft/page";
 import { toast } from "@ui/mobile-soft/toast";
+import { TopBar } from "@ui/mobile-soft/top-bar";
 
 export default function Home() {
   return (
-    <Page bar={{ variant: "root", title: "首页" }}>
+    <Page header={<TopBar size="lg" title="首页" />}>
       <Button label="试一下" onPress={() => toast.success("装好了")} />
     </Page>
   );
@@ -161,7 +162,7 @@ npx expo run:ios
 npx expo run:android
 ```
 
-每个组件有哪些参数，看编辑器里的提示：类型和中文说明都在包的 `.d.ts` 里，例如 `node_modules/@ui/mobile-soft/dist/list/swipe-action.d.ts`。用法的例子在本仓库的 `apps/showcase-mobile/src/demos/soft/`，一个组件一个文件。
+每个组件有哪些参数，看编辑器里的提示：类型和中文说明都在包的 `.d.ts` 里，例如 `node_modules/@ui/mobile-soft/dist/list/swipe-action.d.ts`。用法的例子在本仓库的 `apps/showcase-mobile-soft/src/demos/`，一个组件一个文件。
 
 ## 按需要接上的
 
@@ -232,7 +233,7 @@ export default { ...config, resolver };
 | 要改什么                   | 怎么改                                         |
 | -------------------------- | ---------------------------------------------- |
 | 整个应用的颜色、高度、字体 | 覆盖变量，见[换肤](../theming.md)              |
-| 组件里放什么               | 用插槽传入，例如 `leading`、`heading`          |
+| 组件里放什么               | 用插槽传入，例如 `leading`、`trailing`         |
 | 某一处的局部样式           | 传 `className`、`classNames`                   |
 | 结构或交互和组件库差别大   | 在应用里写自己的组件，用基础库和组件库的零件拼 |
 
@@ -240,23 +241,32 @@ export default { ...config, resolver };
 
 ## 页面外壳
 
-普通页面用 `Page`，顶部栏、滚动、操作栏、安全区、宽屏的边距和键盘都由它管，键盘弹出时正在填的那一项会滚出来。加载失败、空的这类整页状态放进 `state-area` 的 `StateArea`：
+普通页面用 `Page`：上面固定一块、中间滚动、下面固定一块，滚动、安全区、宽屏的边距和键盘都由它管，键盘弹出时正在填的那一项会滚出来。上下两块自己放，一般是 `TopBar` 和 `BottomBar`，里面的返回、按钮也是自己放的；内容滚没滚过、下面还有没有内容，页面会告诉它们，不用传 `scrolled`、`covering`。加载失败、空的这类整页状态放进 `state-area` 的 `StateArea`：
 
 ```tsx
+import { BottomBar } from "@ui/mobile-soft/bottom-bar";
+import { Button } from "@ui/mobile-soft/button";
 import { Page } from "@ui/mobile-soft/page";
 import { TextArea } from "@ui/mobile-soft/text-area";
 import { TextField } from "@ui/mobile-soft/text-field";
+import { TopBar, TopBarBack } from "@ui/mobile-soft/top-bar";
 
 <Page
-  bar={{ title: "意见反馈", onBack: router.back }}
-  bottom={{ primary: { label: "提交", onPress: submit } }}
+  header={<TopBar title="意见反馈" leading={<TopBarBack onPress={router.back} />} />}
+  footer={
+    <BottomBar>
+      <Button size="xl" label="提交" onPress={submit} />
+    </BottomBar>
+  }
 >
   <TextArea label="问题描述" value={detail} onChangeText={setDetail} />
   <TextField label="联系方式" value={contact} onChangeText={setContact} />
 </Page>;
 ```
 
-不是必须用：封面铺到顶的、左右并排的、几页一起滑的自己拼，照本仓库的 `apps/showcase-mobile/src/layouts/`；它们没有 `Page` 铺好的底色，要自己写 `bg-soft-bg-page`。会一直加载的长列表用 `FlatList`；有悬浮标签栏的页面，最下面留出 `use-sides.ts` 里的 `TAB_BAR_SPACE`，再加上底部安全区。
+最前面放 `LargeTitle` 的页面，给 `Page` 传 `scrolledAfter={32}`，顶部栏传 `titleOnScroll`，大标题滚走了栏里的标题才出现。几个页面的栏长得一样时，在项目的 `components/` 里包一层自己的，照本仓库的 `apps/showcase-mobile-soft/src/components/`。
+
+不是必须用：封面铺到顶的、左右并排的、几页一起滑的自己拼，照本仓库的 `apps/showcase-mobile-soft/src/layouts/`；它们没有 `Page` 铺好的底色，要自己写 `bg-soft-bg-page`。会一直加载的长列表用 `FlatList`；有悬浮标签栏的页面，最下面留出 `use-sides.ts` 里的 `TAB_BAR_SPACE`，再加上底部安全区。
 
 ## 导航和状态栏
 
@@ -304,6 +314,7 @@ function TabScope({ children }: { children: ReactNode }) {
 离开提醒这样接。正在提交时传 `block`，返回按钮也要同时变灰：
 
 ```tsx
+import { Button } from "@ui/mobile-soft/button";
 import { Dialog } from "@ui/mobile-soft/dialog";
 import { useLeaveGuard } from "@ui/mobile-soft/use-leave-guard";
 
@@ -313,14 +324,18 @@ const guard = useLeaveGuard(submitting ? "block" : changed ? "ask" : "allow");
   visible={guard.asking}
   title="离开这个页面？"
   message="已经填写的内容不会保存。"
-  primary={{ label: "继续编辑", onPress: guard.stay }}
-  secondary={{ label: "离开", onPress: guard.leave }}
-  // 不传的话，Android 返回键等同“离开”
+  // Android 返回键：不传就不响应
   onRequestClose={guard.stay}
+  actions={
+    <>
+      <Button variant="secondary" label="离开" onPress={guard.leave} />
+      <Button label="继续编辑" onPress={guard.stay} />
+    </>
+  }
 />;
 ```
 
-图铺到最上边的页面放一个 `<PictureStatusBar onPicture={!scrolled} />`。更多接法照本仓库的 `apps/showcase-mobile/src/app/sample/`。
+图铺到最上边的页面放一个 `<PictureStatusBar onPicture={!scrolled} />`。更多接法照本仓库的 `apps/showcase-mobile-soft/src/app/sample/`。
 
 图铺到最上边的页面不要一进来就打开弹层，等页面切完再打开：Android 的弹层在弹出那一刻抄走状态栏的字色，早了会抄到上一页的。
 
@@ -362,7 +377,7 @@ import { useSides } from "@ui/mobile-soft/use-sides";
 >
 ```
 
-列表和详情并排由项目自己做，照 `apps/showcase-mobile/src/` 里的 `sample-app/two-pane.tsx` 和 `pane.tsx`：每一栏用 `SafeAreaFrameContext` 和 `SafeAreaInsetsContext` 写明自己的宽和安全区，里面的组件就按这一栏排。
+列表和详情并排由项目自己做，照 `apps/showcase-mobile-soft/src/` 里的 `sample-app/two-pane.tsx` 和 `pane.tsx`：每一栏用 `SafeAreaFrameContext` 和 `SafeAreaInsetsContext` 写明自己的宽和安全区，里面的组件就按这一栏排。
 
 ## 升级
 
@@ -378,28 +393,32 @@ import { useSides } from "@ui/mobile-soft/use-sides";
 2. 照[安装](#安装)的第 3、4 步装上包、换掉主题。
 3. 把 `@/components/ui/` 的引用改成 `@ui/mobile-soft/`，再删掉装进来的源码和 `components.json` 里移动端的登记。下面几个换了地方：
 
-   | 以前                                         | 现在                                                                                  |
-   | -------------------------------------------- | ------------------------------------------------------------------------------------- |
-   | `haptics`、`date`、`keyboard`、`row-actions` | `@ui/base-native/` 里同名的文件                                                       |
-   | `use-scrolled`、`lib` 的 `spokenState`       | `@ui/base-native/scrolled`、`@ui/base-native/spoken`                                  |
-   | `upload-file-item` 的 `formatSize`           | `@ui/base-native/file-size`；`UploadFileItem` 不再对外                                |
-   | `field` 的 `FieldRef`                        | `@ui/mobile-soft/text-field`；`field` 里其余的不再对外，自己拼输入框用 `useTextInput` |
-   | `bottom-sheet` 的 `MapSheet`                 | `@ui/mobile-soft/map-sheet`                                                           |
-   | `brand-logo`                                 | 没有了，把项目自己的那一份移到应用里                                                  |
+   | 以前                                         | 现在                                                                                                      |
+   | -------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+   | `haptics`、`date`、`keyboard`、`row-actions` | `@ui/base-native/` 里同名的文件                                                                           |
+   | `use-scrolled`、`lib` 的 `spokenState`       | `@ui/base-native/scrolled`、`@ui/base-native/spoken`                                                      |
+   | `upload-file-item` 的 `formatSize`           | `@ui/base-native/file-size`；`UploadFileItem` 不在包里，见下面第 6 步                                     |
+   | `field` 的 `FieldRef`                        | `@ui/mobile-soft/text-field`；`field` 只对外标签和说明的外框、框的底和描边，自己拼输入框用 `useTextInput` |
+   | `bottom-sheet` 的 `MapSheet`                 | `@ui/mobile-soft/map-sheet`                                                                               |
+   | `brand-logo`                                 | 没有了，把项目自己的那一份移到应用里                                                                      |
 
 4. 自己写的类名和变量前缀由 `ui-` 换成 `soft-`，例如 `bg-ui-bg-page` 换成 `bg-soft-bg-page`。
 5. 运行类型检查，按报错改掉旧参数：
 
-   | 组件            | 以前                                      | 现在                                                                    |
-   | --------------- | ----------------------------------------- | ----------------------------------------------------------------------- |
-   | `TextField`     | `areaCode`                                | `leading`，放应用自己拼的区号按钮                                       |
-   | `ListItem`      | `avatar`、`image`                         | `leading`                                                               |
-   | `ListItem`      | `unread`                                  | 用 `ListRow` 拼                                                         |
-   | `ListGroup`     | `divider="inset-avatar"`                  | `divider="inset-media"`                                                 |
-   | `TopBar`        | `variant="chat"`、`avatar`、`description` | `heading`，里面放 `TopBarHeading`                                       |
-   | `Drawer`        | `user`                                    | `header`                                                                |
-   | `MessageBubble` | 对方消息的 `name`、`initial`、`grouped`   | `speaker` 给读屏念，每条都传；`header` 是画面上的名字，同组第二条起不传 |
-   | `MessageBubble` | `avatar` 传图片                           | `avatar` 是插槽，传 `<Avatar />`                                        |
-   | `Overlay`       | `dim`                                     | 去掉                                                                    |
+   | 组件        | 以前                                      | 现在                                                          |
+   | ----------- | ----------------------------------------- | ------------------------------------------------------------- |
+   | `TextField` | `areaCode`                                | `leading`，放应用自己拼的区号按钮                             |
+   | `ListItem`  | `avatar`、`image`、`leading`              | 用 `ListRow` 拼，头像、图片放进它的 `leading`                 |
+   | `ListItem`  | `unread`                                  | 用 `ListRow` 拼                                               |
+   | `ListGroup` | `divider="inset-avatar"` 这类名字         | 数值，前面的东西多宽就缩多少：图标 50，头像 68                |
+   | `TopBar`    | `variant`、`onBack`、`actions`、`search`  | `leading`、`title`、`trailing`、`footer` 四个插槽，自己放内容 |
+   | `BottomBar` | `primary`、`secondary`、`items`           | `children`，放 `Button`、`BottomBarItem`                      |
+   | `Card`      | `image`、`title`、`tag`、`meta`、`action` | `header`、`children`、`footer`、`actions` 四个插槽            |
+   | `Dialog`    | `primary`、`secondary`、`danger`          | `actions`，放 `Button`                                        |
+   | `Page`      | `bar`、`bottom`                           | `header`、`footer`，放 `TopBar`、`BottomBar`                  |
+   | `Drawer`    | `user`                                    | `header`                                                      |
+   | `Overlay`   | `dim`                                     | 去掉                                                          |
 
-   这几种写法照 `apps/showcase-mobile/src/` 里的示例和页面。
+6. 包里没有了的组件，从展示应用复制到项目自己的 `components/`：名字说的是内容的 23 个（第三方登录按钮和标志、支付方式标志、三种上传、快选日期、宫格入口、图文列表项和图文卡片，以及权限、对话、评论、扫码、地图那些）都移到了 `apps/showcase-mobile-soft/src/components/`，清单见[组件清单](components.md#不在组件库里的成品)。它们只引用包里对外的东西，复制过去改引用路径就能用，之后归项目自己改。
+
+这几种写法照 `apps/showcase-mobile-soft/src/` 里的示例和页面。

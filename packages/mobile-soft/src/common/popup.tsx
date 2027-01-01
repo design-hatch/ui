@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { View, type ViewStyle } from "react-native";
+import { Environment } from "./environment";
 import { Overlay } from "./overlay";
-import { PopIn } from "../parts/pop-in";
+import { PopIn } from "./pop-in";
 import { withClasses } from "../parts/classes";
 
 export type PopupProps = {
@@ -41,7 +42,8 @@ export function Popup({ className, children, testID, ...overlay }: PopupProps) {
                 className,
               )}
             >
-              {children}
+              {/* 面板是白的，里面的输入框、筛选标签、列表分组据此换成凹陷底色 */}
+              <Environment surface="surface">{children}</Environment>
             </View>
           </PopIn>
         </View>

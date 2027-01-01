@@ -9,7 +9,7 @@ import { cx, type IconComponent, useColor } from "../common/lib";
 import { motion } from "../common/motion";
 import { Text } from "../common/text";
 import { useSides } from "../common/use-sides";
-import { FloatingBar } from "../parts/floating-bar";
+import { FloatingBar } from "../common/floating-bar";
 import { type Unread, UnreadBadge, unreadText } from "../parts/unread-badge";
 
 export type TabBarItem<Value extends string = string> = {

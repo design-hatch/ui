@@ -5,7 +5,7 @@ import { FloatingPanel } from "../parts/floating-panel";
 import { cx, useColor } from "../common/lib";
 import { usePresence } from "../common/motion";
 import { Overlay } from "../common/overlay";
-import { PopIn } from "../parts/pop-in";
+import { PopIn } from "../common/pop-in";
 import { Spinner } from "./spinner";
 import { Text } from "../common/text";
 

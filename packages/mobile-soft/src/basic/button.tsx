@@ -3,6 +3,7 @@ import { type PressStatus, usePressable } from "@ui/base-native/pressable";
 import { Pressable, View } from "react-native";
 import { CheckIcon, RefreshIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
+import { useTightActions } from "../parts/action-row";
 import { backgroundOf, splitSpacing, withClasses } from "../parts/classes";
 import { motion } from "../common/motion";
 import { PressLayer } from "../common/press-layer";
@@ -118,7 +119,10 @@ export type ButtonProps = {
   disabled?: boolean;
   icon?: IconComponent;
   trailingIcon?: IconComponent;
-  /** 左右留白收到 12。宽度由外面定死、又很窄时用，例如对话框里两个并排：加载时转圈和四个字才放得下 */
+  /**
+   * 左右留白收到 12。宽度由外面定死、又很窄时用：加载时转圈和四个字才放得下。
+   * 放在对话框并排的 actions 里会自己收，不用传
+   */
   tight?: boolean;
   /** 最外层，用来排布，例如 flex-1、self-start */
   className?: string;
@@ -136,11 +140,13 @@ export function Button({
   disabled = false,
   icon,
   trailingIcon: TrailingIcon,
-  tight = false,
+  tight: wantsTight,
   className,
   classNames,
   testID,
 }: ButtonProps) {
+  const packed = useTightActions();
+  const tight = wantsTight ?? packed;
   const key = disabled
     ? variant === "ghost"
       ? "disabled-ghost"

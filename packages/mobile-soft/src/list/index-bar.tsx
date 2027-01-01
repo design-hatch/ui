@@ -7,7 +7,7 @@ import { useIndexBar } from "@ui/base-native/index-bar";
 import { FadeLayer } from "../common/fade-layer";
 import { cx } from "../common/lib";
 import { move, usePresence } from "../common/motion";
-import { PopIn } from "../parts/pop-in";
+import { PopIn } from "../common/pop-in";
 import { Text } from "../common/text";
 
 /** 字母上下各留的空 */

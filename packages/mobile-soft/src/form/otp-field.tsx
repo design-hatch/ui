@@ -8,7 +8,7 @@ import Animated, {
   withRepeat,
   withSequence,
 } from "react-native-reanimated";
-import { FieldNote, FieldOutline, FieldSurface, type InputProps } from "../parts/field";
+import { FieldNote, FieldOutline, FieldSurface, type InputProps } from "../parts/field-box";
 import { useOtpField } from "@ui/base-native/otp";
 import { cx } from "../common/lib";
 import { move } from "../common/motion";
