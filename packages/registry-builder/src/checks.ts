@@ -18,22 +18,34 @@ const THEME_PREFIXES: Record<string, string[]> = {
   rounded: ["radius"],
   shadow: ["shadow"],
   text: ["text", "color"],
-  font: ["font"],
+  font: ["font", "font-weight"],
   leading: ["leading"],
   ease: ["ease"],
   duration: ["transition-duration"],
   h: ["height"],
   "min-h": ["height"],
+  "max-h": ["height"],
+  w: ["width", "container"],
+  "min-w": ["container"],
+  "max-w": ["container"],
+  // 说明放在哪种底上，都是 @utility
+  ground: [],
 };
 
-/** 组件用到的颜色、圆角、字号、影子、高度、字重要在主题里 */
+/**
+ * 组件用到的颜色、圆角、字号、影子、高度、字重要在主题里，用到的 --ui- 变量要么在主题里，要么由组件自己给值。
+ * css 是共用的主题加上这个端自己的 theme.css
+ */
 export function unknownThemeNames(items: LibraryItem[], css: string): string[] {
   const unknown: string[] = [];
+  const sources = items.map(({ content }) => content).join("\n");
+  /** 组件自己给值的：style 里的 "--ui-x"，类名里的 [--ui-x:…] */
+  const isSet = (name: string) => new RegExp(`["'\`]${name}["'\`]|${name}:`).test(sources);
   for (const { name: item, content } of items) {
     for (const [, kind = "", name] of content.matchAll(
       // 中间可以带方向，例如 rounded-t-ui-3xl
       new RegExp(
-        `\\b(bg|text|border|rounded|shadow|outline|ring|fill|stroke|divide|caret|font|leading|ease|duration|min-h|h)(?:-[trblxyse]{1,2})?-ui-([a-z0-9-]+)`,
+        `\\b(bg|text|border|rounded|shadow|outline|ring|fill|stroke|divide|caret|font|leading|ease|duration|ground|(?:min-|max-)?[hw])(?:-[trblxyse]{1,2})?-ui-([a-z0-9-]+)`,
         "g",
       ),
     )) {
@@ -47,6 +59,9 @@ export function unknownThemeNames(items: LibraryItem[], css: string): string[] {
     // 任意值里直接写变量的，例如 shadow-[inset_0_0_0_2px_var(--color-ui-bg-surface)]
     for (const [, name] of content.matchAll(new RegExp(`var\\((--[a-z-]+-ui-[a-z0-9-]+)\\)`, "g")))
       if (!css.includes(`${name}:`)) unknown.push(`${item}: ${name}`);
+    // 写成 bg-(--ui-field-bg) 的，错一个字母类名照样生成，只是没有颜色
+    for (const [, name = ""] of content.matchAll(/\((--ui-[a-z0-9-]+)(?=[,)])/g))
+      if (!css.includes(`${name}:`) && !isSet(name)) unknown.push(`${item}: ${name}`);
     for (const [, token] of content.matchAll(/useColor\("([a-z-]+)"\)/g))
       if (!css.includes(`--color-ui-${token}:`)) unknown.push(`${item}: ${token}`);
   }
