@@ -4,10 +4,10 @@ import { BulkActionBar } from "@ui/admin/bulk-action-bar";
 import { Button } from "@ui/admin/button";
 import { ConfirmDialog, type ConfirmDialogProps } from "@ui/admin/confirm-dialog";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/admin/dropdown-menu";
-import { EmptyState } from "@ui/admin/empty-state";
 import { useFocusKeep } from "@ui/admin/focus-return";
 import { IconButton } from "@ui/admin/icon-button";
 import { PageHeader } from "@ui/admin/page-header";
+import { PageState } from "@ui/admin/page-state";
 import { Pagination } from "@ui/admin/pagination";
 import { SearchField } from "@ui/admin/search-field";
 import { SelectField } from "@ui/admin/select-field";
@@ -18,6 +18,7 @@ import { TableToolbar } from "@ui/admin/table-toolbar";
 import { Tabs } from "@ui/admin/tabs";
 import { Tag } from "@ui/admin/tag";
 import { toast } from "@ui/admin/toast";
+import { NoResult } from "../components/page-states";
 import { attempt, type Request } from "./attempt";
 import { dayText } from "./day-text.ts";
 import { ExportDialog, type ExportField, type ExportRequest } from "./export-dialog";
@@ -483,18 +484,17 @@ export function OrgMembers({
           scrollKey={scrollKey}
           empty={
             found.length > 0 ? undefined : inTab > 0 ? (
-              <EmptyState
-                type="noresult"
+              <NoResult
                 title="没有符合条件的成员"
                 description="换个条件，或清空筛选后再看。"
-                action={
+                actions={
                   <Button variant="outline" onClick={() => clear()}>
                     清空筛选
                   </Button>
                 }
               />
             ) : (
-              <EmptyState
+              <PageState
                 icon={Users}
                 title={filter.show === "pending" ? "没有待加入的成员" : "没有停用的成员"}
                 description={

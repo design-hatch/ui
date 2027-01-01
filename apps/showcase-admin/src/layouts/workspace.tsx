@@ -4,7 +4,6 @@ import { ActionTarget, type Target } from "@ui/admin/action-target";
 import { Button } from "@ui/admin/button";
 import { CalendarEvent, type CalendarEventProps } from "@ui/admin/calendar-event";
 import { Card } from "@ui/admin/card";
-import { EmptyState } from "@ui/admin/empty-state";
 import { cx, focusInner, type IconComponent, layer, layerHover } from "@ui/admin/lib";
 import { ListGroup, ListItem } from "@ui/admin/list-item";
 import { PageHeader } from "@ui/admin/page-header";
@@ -12,6 +11,7 @@ import { Table, type TableColumn } from "@ui/admin/table";
 import { ActionsCell, DateCell, NameCell, PersonCell } from "@ui/admin/table-cells";
 import { Tabs } from "@ui/admin/tabs";
 import { Tag } from "@ui/admin/tag";
+import { NoContent } from "../components/page-states";
 import { dayText, greeting } from "./day-text";
 import { HandleTodoDialog, KINDS, type Todo, type TodoResult } from "./handle-todo-dialog";
 import { PageBody } from "./page-body";
@@ -211,13 +211,12 @@ export function Workspace({
                         density={phone ? "lg" : undefined}
                       />
                     ) : (
-                      <EmptyState
+                      <NoContent
                         size="sm"
                         title={tab === "done" ? "还没有处理过的" : "都处理完了"}
                         description={
                           tab === "done" ? "处理完的会移到这里。" : "有新的会出现在这里。"
                         }
-                        className="self-center"
                       />
                     )}
                   </div>
@@ -274,12 +273,7 @@ export function Workspace({
                   ))}
                 </ul>
               ) : (
-                <EmptyState
-                  size="sm"
-                  title="今天没有会议"
-                  description="有了会显示在这里。"
-                  className="self-center"
-                />
+                <NoContent size="sm" title="今天没有会议" description="有了会显示在这里。" />
               )}
             </Card>
           </div>

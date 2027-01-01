@@ -8,7 +8,6 @@ import { addDays, type DateRange, rangePresets } from "@ui/admin/date";
 import { DateField } from "@ui/admin/date-field";
 import type { DonutItem } from "@ui/admin/donut-chart";
 import { DropdownMenu, MenuItem } from "@ui/admin/dropdown-menu";
-import { EmptyState } from "@ui/admin/empty-state";
 import { useFocusKeep } from "@ui/admin/focus-return";
 import { FunnelChart, type FunnelStep } from "@ui/admin/funnel-chart";
 import { IconButton } from "@ui/admin/icon-button";
@@ -23,6 +22,7 @@ import { StatCard, type StatTrend } from "@ui/admin/stat-card";
 import { Table } from "@ui/admin/table";
 import { DateCell, NameCell, NumberCell } from "@ui/admin/table-cells";
 import { toast } from "@ui/admin/toast";
+import { LoadFailed, NoContent } from "../components/page-states";
 import { PageBody } from "./page-body";
 import { type Part, type PartState, usePart } from "./use-part";
 
@@ -426,12 +426,7 @@ function PartCard<Data>({
         {failed ? (
           <NotLoaded loading={loading} onRetry={reload} />
         ) : data === null ? (
-          <EmptyState
-            size="sm"
-            title="还没有数据"
-            description={empty ?? "有了数据会显示在这里。"}
-            className="self-center"
-          />
+          <NoContent size="sm" title="还没有数据" description={empty ?? "有了数据会显示在这里。"} />
         ) : data === undefined ? (
           <Loading title={title} height={height} />
         ) : (
@@ -500,17 +495,16 @@ function WithCharts({
 }
 
 const NotLoaded = ({ loading, onRetry }: { loading: boolean; onRetry: () => void }) => (
-  <EmptyState
-    type="error"
+  <LoadFailed
     size="sm"
     title="没有加载出来"
     description="网络有点慢，其他内容不受影响。"
-    action={
+    actions={
       <Button variant="outline" size="sm" loading={loading} onClick={onRetry}>
         重试
       </Button>
     }
-    className="m-auto"
+    className="my-auto"
   />
 );
 

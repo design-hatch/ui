@@ -4,8 +4,8 @@ import { Button } from "@ui/admin/button";
 import { Card } from "@ui/admin/card";
 import { Copyable, type DescriptionItem, DescriptionList } from "@ui/admin/description-list";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/admin/dropdown-menu";
-import { EmptyState } from "@ui/admin/empty-state";
 import { IconButton } from "@ui/admin/icon-button";
+import { PageState } from "@ui/admin/page-state";
 import { Steps } from "@ui/admin/steps";
 import { Tag } from "@ui/admin/tag";
 import { toast } from "@ui/admin/toast";
@@ -96,16 +96,16 @@ export function ApprovalPage({
         />
       ) : (
         <DetailFrame title="待审批" onBack={onBack}>
-          <EmptyState
+          <PageState
             icon={CircleCheck}
             title="都处理完了"
             description="有新的申请时，会出现在这里和工作台。"
-            action={
+            actions={
               <Button variant="outline" onClick={() => list.show(approvals[0]?.id)}>
                 看处理过的
               </Button>
             }
-            className="mx-auto mt-16"
+            className="mt-16"
           />
         </DetailFrame>
       )}

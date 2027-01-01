@@ -2,9 +2,9 @@ import { CheckCheck } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import { Card } from "@ui/admin/card";
-import { EmptyState } from "@ui/admin/empty-state";
 import { useFocusKeep } from "@ui/admin/focus-return";
 import { PageHeader } from "@ui/admin/page-header";
+import { PageState } from "@ui/admin/page-state";
 import { Tabs } from "@ui/admin/tabs";
 import { toast } from "@ui/admin/toast";
 import { attempt, type Request } from "./attempt";
@@ -111,7 +111,7 @@ export function MessageCenter({
                     className="gap-1"
                   />
                 ) : (
-                  <EmptyState size="sm" {...NO_MESSAGE[tab]} className="self-center" />
+                  <PageState size="sm" {...NO_MESSAGE[tab]} />
                 )}
                 {found.length > limit && (
                   <Button

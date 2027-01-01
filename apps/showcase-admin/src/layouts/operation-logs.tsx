@@ -2,7 +2,6 @@ import { useMemo, useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import { rangePresets } from "@ui/admin/date";
 import { DateField } from "@ui/admin/date-field";
-import { EmptyState } from "@ui/admin/empty-state";
 import { useFocusKeep } from "@ui/admin/focus-return";
 import { PageHeader } from "@ui/admin/page-header";
 import { Pagination } from "@ui/admin/pagination";
@@ -12,6 +11,7 @@ import { Table, type TableColumn } from "@ui/admin/table";
 import { ActionsCell, DateCell, PersonCell } from "@ui/admin/table-cells";
 import { TableToolbar } from "@ui/admin/table-toolbar";
 import { Tag } from "@ui/admin/tag";
+import { NoResult } from "../components/page-states";
 import { neighbours, pageAt } from "./content-filter";
 import { ExportDialog, type ExportField, type ExportRequest } from "./export-dialog";
 import { LOG_TONES, LogDrawer, LogResult } from "./log-drawer";
@@ -190,11 +190,10 @@ export function OperationLogs({
           scrollKey={scrollKey}
           empty={
             found.length > 0 ? undefined : (
-              <EmptyState
-                type="noresult"
+              <NoResult
                 title="没有符合条件的日志"
                 description="换个条件，或者恢复成最近 7 天再看。"
-                action={
+                actions={
                   <Button variant="outline" onClick={reset}>
                     恢复默认条件
                   </Button>

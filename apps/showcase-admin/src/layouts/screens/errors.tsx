@@ -18,13 +18,15 @@ import { useBack } from "./use-back";
 import { useGo } from "./use-go";
 
 /** 旁边的文字已经说清楚了，插画不用读屏念 */
-const picture = (src: string) => <img src={src} alt="" />;
+const picture = (src: string, className = "size-36") => (
+  <img src={src} alt="" className={className} />
+);
 
 function ContentEmptyScreen() {
   const go = useGo();
   return (
     <ContentEmpty
-      illustration={picture(empty)}
+      illustration={picture(empty, "size-26")}
       onCreate={() => go("表单_单页")}
       onImport={() => toast.text("这里还没做")}
     />

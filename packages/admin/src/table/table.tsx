@@ -105,7 +105,7 @@ export type TableProps<Row> = {
   scrollKey?: string | number;
   /** 正在读取，画几行骨架 */
   loading?: boolean;
-  /** 没有数据、没有结果或加载失败时放的 EmptyState。传了就不画数据行 */
+  /** 没有数据、没有结果或加载失败时放的 PageState。传了就不画数据行 */
   empty?: ReactNode;
   /** 放在留白页面里时带线框。列表页里通到板的两边，不要线框 */
   framed?: boolean;

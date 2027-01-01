@@ -6,7 +6,7 @@ import {
   Outlet,
   redirect,
 } from "@tanstack/react-router";
-import { EmptyState } from "@ui/admin/empty-state";
+import { NoResult } from "./components/page-states";
 import { CATEGORIES, type Category, componentsIn, findComponent, Gallery } from "./gallery";
 import { LayoutList } from "./layout-list";
 import { SCREENS } from "./layouts/catalog";
@@ -15,7 +15,7 @@ import { Shell } from "./shell";
 
 const NotFound = () => (
   <div className="flex min-h-dvh items-center justify-center">
-    <EmptyState type="noresult" title="没有这一页" description="从左边的菜单里重新选。" />
+    <NoResult title="没有这一页" description="从左边的菜单里重新选。" />
   </div>
 );
 

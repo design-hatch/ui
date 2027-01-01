@@ -4,10 +4,10 @@ import { Banner } from "@ui/admin/banner";
 import { Button } from "@ui/admin/button";
 import { Card } from "@ui/admin/card";
 import { DescriptionList } from "@ui/admin/description-list";
-import { EmptyState } from "@ui/admin/empty-state";
 import { MultiSelect } from "@ui/admin/multi-select";
 import { OptionCard } from "@ui/admin/option-card";
 import { PageHeader } from "@ui/admin/page-header";
+import { PageState } from "@ui/admin/page-state";
 import { RadioGroup } from "@ui/admin/radio";
 import { SelectField } from "@ui/admin/select-field";
 import { Steps } from "@ui/admin/steps";
@@ -224,7 +224,7 @@ export function NewTeam({
         )}
         {done ? (
           <Card title="团队已创建">
-            <EmptyState
+            <PageState
               icon={CircleCheck}
               title={`“${values.name.trim()}”可以用了`}
               description={
@@ -232,8 +232,7 @@ export function NewTeam({
                   ? `已经邀请 ${values.members.length} 位成员，等他们同意。`
                   : "还没有邀请成员，随时可以在成员页里邀请。"
               }
-              action={<Button onClick={onDone}>查看成员</Button>}
-              className="self-center"
+              actions={<Button onClick={onDone}>查看成员</Button>}
             />
           </Card>
         ) : (

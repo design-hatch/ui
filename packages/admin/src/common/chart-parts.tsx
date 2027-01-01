@@ -1,5 +1,6 @@
 "use client";
 
+import { Inbox } from "lucide-react";
 import {
   type KeyboardEvent,
   type MouseEvent,
@@ -8,7 +9,7 @@ import {
   useLayoutEffect,
   useState,
 } from "react";
-import { EmptyState } from "../feedback/empty-state.tsx";
+import { PageState } from "../feedback/page-state.tsx";
 import { cx } from "./lib.ts";
 import { Skeleton } from "../feedback/skeleton.tsx";
 
@@ -67,7 +68,7 @@ export type ChartBaseProps = {
   formatValue?: (value: number) => string;
   /** 第一次加载时传 true，换成骨架屏。之后更新数据不用传，图会直接换 */
   loading?: boolean;
-  /** 没有数据时显示什么，默认是小的空状态。加载失败时传 <EmptyState type="error" size="sm" action={…} /> */
+  /** 没有数据时显示什么，默认写“还没有数据”。加载失败时传 size 是 sm 的 PageState，带上重试 */
   empty?: ReactNode;
   /** 图的高度 */
   height?: number;
@@ -112,7 +113,12 @@ export function ChartFrame({
       ) : isEmpty ? (
         <div className="flex flex-col items-center justify-center" style={{ minHeight: height }}>
           {empty ?? (
-            <EmptyState size="sm" title="还没有数据" description="有了数据会显示在这里。" />
+            <PageState
+              size="sm"
+              icon={Inbox}
+              title="还没有数据"
+              description="有了数据会显示在这里。"
+            />
           )}
         </div>
       ) : (

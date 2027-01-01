@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import { Dialog } from "@ui/admin/dialog";
 import { DropdownMenu, MenuChoices } from "@ui/admin/dropdown-menu";
-import { EmptyState } from "@ui/admin/empty-state";
 import { useFocusKeep } from "@ui/admin/focus-return";
 import { FormItem } from "@ui/admin/form-item";
 import { MultiSelect } from "@ui/admin/multi-select";
@@ -15,6 +14,7 @@ import { Table, type TableColumn } from "@ui/admin/table";
 import { ActionsCell, DateCell, PersonCell } from "@ui/admin/table-cells";
 import { Tag } from "@ui/admin/tag";
 import { toast } from "@ui/admin/toast";
+import { NoResult } from "../components/page-states";
 import { attempt, type Request, wait } from "./attempt";
 import { useLeaveGuard } from "./leave-dialog";
 import { matchesPerson } from "./members";
@@ -237,11 +237,10 @@ export function DetailMembers({
           rowKey={({ id }) => id}
           empty={
             found.length === 0 && (
-              <EmptyState
-                type="noresult"
+              <NoResult
                 title="没有符合条件的成员"
                 description="换个条件，或清空筛选后再看。"
-                action={
+                actions={
                   <Button variant="outline" onClick={model.clear}>
                     清空筛选
                   </Button>

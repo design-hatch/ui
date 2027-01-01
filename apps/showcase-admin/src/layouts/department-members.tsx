@@ -4,10 +4,10 @@ import { BulkActionBar } from "@ui/admin/bulk-action-bar";
 import { Button } from "@ui/admin/button";
 import { ConfirmDialog } from "@ui/admin/confirm-dialog";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/admin/dropdown-menu";
-import { EmptyState } from "@ui/admin/empty-state";
 import { useFocusKeep } from "@ui/admin/focus-return";
 import { IconButton } from "@ui/admin/icon-button";
 import { PageHeader } from "@ui/admin/page-header";
+import { PageState } from "@ui/admin/page-state";
 import { Pagination } from "@ui/admin/pagination";
 import { SearchField } from "@ui/admin/search-field";
 import { SelectField } from "@ui/admin/select-field";
@@ -17,6 +17,7 @@ import { ActionsCell, DateCell, PersonCell } from "@ui/admin/table-cells";
 import { Tag } from "@ui/admin/tag";
 import { toast } from "@ui/admin/toast";
 import { Tree, type TreeNode } from "@ui/admin/tree";
+import { NoResult } from "../components/page-states";
 import { attempt, wait } from "./attempt";
 import { ExportDialog, type ExportField, type ExportRequest } from "./export-dialog";
 import { EditMemberDialog, MoveMembersDialog } from "./member-dialogs";
@@ -303,22 +304,21 @@ export function DepartmentMembers({
               scrollKey={scrollKey}
               empty={
                 found.length > 0 ? undefined : inside.length > 0 ? (
-                  <EmptyState
-                    type="noresult"
+                  <NoResult
                     title="没有符合条件的成员"
                     description="换个条件，或清空筛选后再看。"
-                    action={
+                    actions={
                       <Button variant="outline" onClick={clear}>
                         清空筛选
                       </Button>
                     }
                   />
                 ) : (
-                  <EmptyState
+                  <PageState
                     icon={Users}
                     title="这个部门还没有成员"
                     description="邀请成员加入，或从别的部门移过来。"
-                    action={
+                    actions={
                       <Button icon={Plus} onClick={onInvite}>
                         邀请成员
                       </Button>

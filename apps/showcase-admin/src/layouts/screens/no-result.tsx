@@ -11,7 +11,7 @@ export const noResultScreen = () =>
     <ContentList
       {...COMMON}
       contents={WITHOUT_FINANCE_TODO}
-      noResultImage={<img src={noResult} alt="" />}
+      noResultImage={<img src={noResult} alt="" className="size-26" />}
       initial={{
         filter: {
           ...NO_FILTER,

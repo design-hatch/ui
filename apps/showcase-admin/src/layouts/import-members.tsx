@@ -4,7 +4,6 @@ import { Banner } from "@ui/admin/banner";
 import { Button } from "@ui/admin/button";
 import { Card } from "@ui/admin/card";
 import { DropZone } from "@ui/admin/drop-zone";
-import { EmptyState } from "@ui/admin/empty-state";
 import { UploadFileList } from "@ui/admin/file-upload";
 import { FormItem } from "@ui/admin/form-item";
 import { ImportResult } from "@ui/admin/import-result";
@@ -16,6 +15,7 @@ import { StatusDot } from "@ui/admin/status-dot";
 import { Steps } from "@ui/admin/steps";
 import { Table, type TableColumn } from "@ui/admin/table";
 import { toast } from "@ui/admin/toast";
+import { NoContent } from "../components/page-states";
 import { attempt, type Request } from "./attempt";
 import { downloadCsv } from "./download-csv";
 import {
@@ -406,7 +406,7 @@ function CheckStep({
         scrollKey={scrollKey}
         empty={
           found.length === 0 ? (
-            <EmptyState title="没有有问题的行" description="每一行都能导入。" />
+            <NoContent title="没有有问题的行" description="每一行都能导入。" />
           ) : undefined
         }
         footer={

@@ -1,9 +1,9 @@
 import { Bell, Settings } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button, buttonClass } from "@ui/admin/button";
-import { EmptyState } from "@ui/admin/empty-state";
 import { IconButton } from "@ui/admin/icon-button";
 import { NavLink } from "@ui/admin/nav-link";
+import { PageState } from "@ui/admin/page-state";
 import { Popover } from "@ui/admin/popover";
 import { Tabs } from "@ui/admin/tabs";
 import { toast } from "@ui/admin/toast";
@@ -109,7 +109,7 @@ function Recent({
               onDeciding={keep}
             />
           ) : (
-            <EmptyState size="sm" {...NO_MESSAGE[tab]} className="mx-auto" />
+            <PageState size="sm" {...NO_MESSAGE[tab]} />
           )}
         </div>
       </Tabs>

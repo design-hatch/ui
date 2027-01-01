@@ -3,9 +3,9 @@ import { useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import { DescriptionList } from "@ui/admin/description-list";
 import { Dialog } from "@ui/admin/dialog";
-import { EmptyState } from "@ui/admin/empty-state";
 import { useFocusKeep } from "@ui/admin/focus-return";
 import { PageHeader } from "@ui/admin/page-header";
+import { PageState } from "@ui/admin/page-state";
 import { Pagination } from "@ui/admin/pagination";
 import { Progress } from "@ui/admin/progress";
 import { StatusDot, type StatusDotTone } from "@ui/admin/status-dot";
@@ -148,7 +148,7 @@ export function TaskRecords({ tasks, ...actions }: TaskActions & { tasks: readon
           scrollKey={scrollKey}
           empty={
             found.length === 0 ? (
-              <EmptyState
+              <PageState
                 icon={History}
                 title={show === "failed" ? "没有失败的任务" : "没有正在进行的任务"}
                 description="导入和导出的进度会列在这里。"

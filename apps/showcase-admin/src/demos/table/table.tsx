@@ -3,7 +3,6 @@ import { useState } from "react";
 import { Button } from "@ui/admin/button";
 import { Card } from "@ui/admin/card";
 import { Checkbox } from "@ui/admin/checkbox";
-import { EmptyState } from "@ui/admin/empty-state";
 import { HeaderMenu } from "@ui/admin/header-menu";
 import { IconButton } from "@ui/admin/icon-button";
 import { Pagination } from "@ui/admin/pagination";
@@ -21,6 +20,7 @@ import {
 } from "@ui/admin/table-cells";
 import { TextField } from "@ui/admin/text-field";
 import { toast } from "@ui/admin/toast";
+import { LoadFailed, NoContent, NoResult } from "../../components/page-states";
 import {
   type Content,
   CONTENTS,
@@ -72,9 +72,9 @@ const DENSITIES = [
 ] as const;
 
 const EMPTY = {
-  empty: <EmptyState action={<Button>新建</Button>} />,
-  noresult: <EmptyState type="noresult" action={<Button variant="outline">清空筛选</Button>} />,
-  error: <EmptyState type="error" action={<Button variant="outline">重试</Button>} />,
+  empty: <NoContent actions={<Button>新建</Button>} />,
+  noresult: <NoResult actions={<Button variant="outline">清空筛选</Button>} />,
+  error: <LoadFailed actions={<Button variant="outline">重试</Button>} />,
 };
 
 export function TableDemo() {

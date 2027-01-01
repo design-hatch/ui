@@ -2,12 +2,13 @@ import { ArrowLeft, CircleCheck, MousePointerClick } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import { DescriptionList } from "@ui/admin/description-list";
-import { EmptyState } from "@ui/admin/empty-state";
 import { cx } from "@ui/admin/lib";
 import { ListGroup, ListItem } from "@ui/admin/list-item";
+import { PageState } from "@ui/admin/page-state";
 import { SearchField } from "@ui/admin/search-field";
 import { Tag } from "@ui/admin/tag";
 import { toast } from "@ui/admin/toast";
+import { NoResult } from "../components/page-states";
 import type { Approval } from "./approval";
 import { type Decision, verbOf } from "./approval-progress.ts";
 import { attempt, type Request, wait } from "./attempt";
@@ -157,13 +158,7 @@ export function ApprovalInbox({
             </ListGroup>
           ) : (
             items.length > 0 && (
-              <EmptyState
-                type="noresult"
-                size="sm"
-                title="没有找到"
-                description="换个标题或提交人试试。"
-                className="mx-auto"
-              />
+              <NoResult size="sm" title="没有找到" description="换个标题或提交人试试。" />
             )
           )}
         </div>
@@ -233,13 +228,13 @@ export function ApprovalInbox({
         ) : (
           <div className="flex flex-1 items-center justify-center">
             {items.length > 0 ? (
-              <EmptyState
+              <PageState
                 icon={MousePointerClick}
                 title="选一条查看"
                 description="从左边选一条申请，在这里看详情和处理。"
               />
             ) : (
-              <EmptyState
+              <PageState
                 icon={CircleCheck}
                 title="都处理完了"
                 description="有新的申请时，会出现在列表里。"
