@@ -24,6 +24,7 @@ import { TopActions, TopBar, TopMenu, type TopMenuItem } from "@ui/admin/top-bar
 import { type Org, OrgSwitcher } from "../components/org-switcher";
 import { TopBrand } from "../components/brand-logo";
 import { AvatarButton, MenuAccount } from "../components/account-button";
+import { SideAccount } from "../components/side-account";
 import { APPEARANCES, setAppearance, useAppearance } from "../theme";
 import { useScreen } from "./use-screen";
 
@@ -136,15 +137,8 @@ export function AdminFrame({
         {...(top
           ? { title: top.items.find(({ key }) => key === top.current)?.label ?? "" }
           : {
-              header: (
-                <OrgSwitcher
-                  orgs={orgs}
-                  value={org}
-                  onValueChange={onOrgChange}
-                  collapsed={collapsed}
-                />
-              ),
-              account: { ...account, menu: accountMenu() },
+              header: <OrgSwitcher orgs={orgs} value={org} onValueChange={onOrgChange} />,
+              footer: <SideAccount {...account} menu={accountMenu()} />,
             })}
         collapsed={collapsed}
         onCollapsedChange={(next) => {
@@ -157,7 +151,8 @@ export function AdminFrame({
   const bar = !phone && (
     <div key="bar" className={cx("min-w-0", top && "col-span-2")}>
       <TopBar
-        end={
+        leading={top && <TopBrand name={orgs.find(({ id }) => id === org)?.name ?? ""} />}
+        trailing={
           <>
             {!tight && (
               <SearchButton
@@ -190,22 +185,29 @@ export function AdminFrame({
           </>
         }
       >
-        {top ? (
-          <>
-            <TopBrand name={orgs.find(({ id }) => id === org)?.name ?? ""} />
-            <TopMenu {...top} />
-          </>
-        ) : (
-          <Breadcrumb items={crumbs} />
-        )}
+        {top ? <TopMenu {...top} /> : <Breadcrumb items={crumbs} />}
       </TopBar>
     </div>
   );
   const phoneBar = phone && (
     <div key="phone-bar" className="col-span-2 min-w-0">
       <TopBar
-        narrow
-        end={
+        leading={
+          back === undefined ? (
+            <IconButton
+              icon={Menu}
+              label="打开菜单"
+              tooltip={false}
+              aria-haspopup="dialog"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(true)}
+            />
+          ) : (
+            <IconButton href={back} icon={ArrowLeft} label="返回" tooltip={false} />
+          )
+        }
+        title={title}
+        trailing={
           <div className="flex shrink-0">
             <IconButton
               icon={Search}
@@ -218,21 +220,7 @@ export function AdminFrame({
             </DropdownMenu>
           </div>
         }
-      >
-        {back === undefined ? (
-          <IconButton
-            icon={Menu}
-            label="打开菜单"
-            tooltip={false}
-            aria-haspopup="dialog"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(true)}
-          />
-        ) : (
-          <IconButton href={back} icon={ArrowLeft} label="返回" tooltip={false} />
-        )}
-        <p className="min-w-0 truncate text-ui-lg font-ui-semibold text-ui-text-primary">{title}</p>
-      </TopBar>
+      />
     </div>
   );
   return (
@@ -261,7 +249,7 @@ export function AdminFrame({
         groups={phoneMenu}
         current={current}
         header={<OrgSwitcher orgs={orgs} value={org} onValueChange={onOrgChange} />}
-        account={{ ...account, menu: accountMenu(() => setMenuOpen(false)) }}
+        footer={<SideAccount {...account} menu={accountMenu(() => setMenuOpen(false))} />}
       />
       <CommandPalette
         open={searching}
@@ -349,7 +337,7 @@ function AccountMenu({
       <MenuSub
         icon={Sun}
         label="外观"
-        detail={APPEARANCES.find(({ value }) => value === appearance)?.label}
+        trailing={APPEARANCES.find(({ value }) => value === appearance)?.label}
       >
         <MenuChoices options={APPEARANCES} value={appearance} onValueChange={setAppearance} />
       </MenuSub>

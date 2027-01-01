@@ -51,7 +51,7 @@ export function TableToolbarDemo() {
         </Button>
       </TableToolbar>
       <TableToolbar
-        framed
+        variant="plain"
         actions={
           <>
             {icons}

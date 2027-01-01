@@ -1,7 +1,7 @@
 import { History } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
-import { DescriptionList } from "@ui/admin/description-list";
+import { DescriptionItem, DescriptionList } from "@ui/admin/description-list";
 import { Dialog, DialogClose } from "@ui/admin/dialog";
 import { useFocusKeep } from "@ui/base-web/focus-return";
 import { PageHeader } from "@ui/admin/page-header";
@@ -9,7 +9,7 @@ import { PageState } from "@ui/admin/page-state";
 import { Pagination } from "@ui/admin/pagination";
 import { ProgressBar } from "@ui/admin/progress-bar";
 import { StatusDot, type StatusDotTone } from "@ui/admin/status-dot";
-import { Table, type TableColumn } from "@ui/admin/table";
+import { Table, TableFooter, type TableColumn } from "@ui/admin/table";
 import { ActionsCell, DateCell, NameCell } from "@ui/admin/table-cells";
 import { Tabs } from "@ui/admin/tabs";
 import { Tag } from "@ui/admin/tag";
@@ -129,7 +129,7 @@ export function TaskRecords({ tasks, ...actions }: TaskActions & { tasks: readon
     <>
       <PageHeader variant="bar" title="任务记录" />
       <Tabs
-        band
+        variant="bar"
         label="任务状态"
         items={[
           { value: "all", label: "全部", badge: tasks.length },
@@ -160,7 +160,7 @@ export function TaskRecords({ tasks, ...actions }: TaskActions & { tasks: readon
         />
       </div>
       {found.length > 0 && (
-        <div className="shrink-0 border-t border-ui-border-default px-6 py-3">
+        <TableFooter>
           <Pagination
             page={page}
             onPageChange={setPage}
@@ -168,7 +168,7 @@ export function TaskRecords({ tasks, ...actions }: TaskActions & { tasks: readon
             pageSize={pageSize}
             onPageSizeChange={setPageSize}
           />
-        </div>
+        </TableFooter>
       )}
       <Dialog
         open={reading}
@@ -193,18 +193,14 @@ export function TaskRecords({ tasks, ...actions }: TaskActions & { tasks: readon
         }
       >
         {asked && (
-          <DescriptionList
-            columns={1}
-            items={[
-              { label: "原因", value: asked.reason },
-              {
-                label: "做到哪了",
-                value: `${asked.done.toLocaleString("en-US")} / ${asked.total.toLocaleString("en-US")} 行`,
-              },
-              { label: "发起人", value: asked.by },
-              { label: "开始时间", value: asked.started },
-            ]}
-          />
+          <DescriptionList columns={1}>
+            <DescriptionItem label="原因">{asked.reason}</DescriptionItem>
+            <DescriptionItem label="做到哪了">
+              {asked.done.toLocaleString("en-US")} / {asked.total.toLocaleString("en-US")} 行
+            </DescriptionItem>
+            <DescriptionItem label="发起人">{asked.by}</DescriptionItem>
+            <DescriptionItem label="开始时间">{asked.started}</DescriptionItem>
+          </DescriptionList>
         )}
       </Dialog>
     </>

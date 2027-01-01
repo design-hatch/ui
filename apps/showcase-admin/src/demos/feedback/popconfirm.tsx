@@ -46,7 +46,7 @@ export function PopconfirmDemo() {
         <Table
           ref={table}
           label="成员"
-          framed
+          variant="outline"
           className="w-120"
           rowKey={(name) => name}
           rows={members}

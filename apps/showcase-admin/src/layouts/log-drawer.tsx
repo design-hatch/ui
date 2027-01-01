@@ -1,5 +1,5 @@
 import { Banner } from "@ui/admin/banner";
-import { DescriptionList } from "@ui/admin/description-list";
+import { Copyable, DescriptionItem, DescriptionList } from "@ui/admin/description-list";
 import { Drawer } from "@ui/admin/drawer";
 import { StatusDot } from "@ui/admin/status-dot";
 import { Table, type TableColumn } from "@ui/admin/table";
@@ -89,33 +89,32 @@ export function LogDrawer({
       {entry && (
         <>
           {entry.failure && <Banner tone="error" title="没有成功" message={entry.failure} />}
-          <DescriptionList
-            columns={1}
-            items={[
-              {
-                label: "时间",
-                value: <span className="font-ui-number">{entry.time}</span>,
-              },
-              { label: "操作人", value: entry.by },
-              {
-                label: "动作",
-                value: (
-                  <Tag size="sm" tone={LOG_TONES[entry.action]}>
-                    {entry.action}
-                  </Tag>
-                ),
-              },
-              { label: "对象", value: entry.target },
-              { label: "来源", value: sourceOf(entry) },
-              { label: "结果", value: <LogResult entry={entry} /> },
-              { label: "编号", value: entry.id, copy: entry.id },
-            ]}
-          />
+          <DescriptionList columns={1}>
+            <DescriptionItem label="时间">
+              <span className="font-ui-number">{entry.time}</span>
+            </DescriptionItem>
+            <DescriptionItem label="操作人">{entry.by}</DescriptionItem>
+            <DescriptionItem label="动作">
+              <Tag size="sm" tone={LOG_TONES[entry.action]}>
+                {entry.action}
+              </Tag>
+            </DescriptionItem>
+            <DescriptionItem label="对象">{entry.target}</DescriptionItem>
+            <DescriptionItem label="来源">{sourceOf(entry)}</DescriptionItem>
+            <DescriptionItem label="结果">
+              <LogResult entry={entry} />
+            </DescriptionItem>
+            <DescriptionItem label="编号">
+              <Copyable label="编号" text={entry.id}>
+                {entry.id}
+              </Copyable>
+            </DescriptionItem>
+          </DescriptionList>
           {section && entry.changes && (
             <section className="flex flex-col gap-3">
               <h3 className="text-ui-md font-ui-medium text-ui-text-primary">{section.title}</h3>
               <Table
-                framed
+                variant="outline"
                 label={section.title}
                 columns={section.columns}
                 rows={entry.changes}

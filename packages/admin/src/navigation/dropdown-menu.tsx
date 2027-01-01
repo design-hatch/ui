@@ -5,7 +5,7 @@ import { Check, ChevronRight } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 import { floatingBox, floatingLayer, groupLine, groupTitle, optionRow } from "../parts/floating.ts";
 import { useKeyText } from "../parts/shortcut-keys.ts";
-import { cx, type IconComponent } from "../common/lib.ts";
+import { cx, type IconComponent, mergeClasses } from "../common/lib.ts";
 
 type Side = "top" | "bottom" | "left" | "right";
 const WIDTHS = { sm: "min-w-45", md: "min-w-50", lg: "min-w-60" } as const;
@@ -19,6 +19,8 @@ export type DropdownMenuProps = {
   width?: keyof typeof WIDTHS;
   /** MenuHeader、MenuItem、MenuDivider、MenuSub、MenuChoices、MenuCheck */
   children: ReactNode;
+  /** panel 是点开的面板，例如改最大高度 */
+  classNames?: { panel?: string };
 };
 
 /** 下拉菜单 DropdownMenu：收起次要操作。危险操作放最后，用 MenuDivider 隔开 */
@@ -28,11 +30,12 @@ export function DropdownMenu({
   align = "start",
   width = "md",
   children,
+  classNames,
 }: DropdownMenuProps) {
   return (
     <Menu.Root>
       <Menu.Trigger render={trigger} />
-      <Panel side={side} align={align} width={width}>
+      <Panel side={side} align={align} width={width} className={classNames?.panel}>
         {children}
       </Panel>
     </Menu.Root>
@@ -44,7 +47,10 @@ function Panel({
   align,
   width,
   children,
-}: Required<Pick<DropdownMenuProps, "side" | "align" | "width" | "children">>) {
+  className,
+}: Required<Pick<DropdownMenuProps, "side" | "align" | "width" | "children">> & {
+  className?: string;
+}) {
   return (
     <Menu.Portal>
       <Menu.Positioner
@@ -55,10 +61,11 @@ function Panel({
         className={floatingLayer}
       >
         <Menu.Popup
-          className={cx(
+          className={mergeClasses(
             floatingBox,
             "flex max-h-(--available-height) flex-col gap-0.5 overflow-y-auto p-1",
             WIDTHS[width],
+            className,
           )}
         >
           {children}
@@ -72,8 +79,8 @@ export type MenuItemProps = {
   icon?: IconComponent;
   /** 只负责写出来，例如 mod+d；按键由页面自己接 */
   shortcut?: string;
-  /** 右边补充的字，例如“外观”现在是“浅色” */
-  detail?: string;
+  /** 右边一直在的内容，例如“外观”现在是“浅色” */
+  trailing?: ReactNode;
   /** 红色，只给删除这类操作 */
   danger?: boolean;
   disabled?: boolean;
@@ -86,7 +93,7 @@ export type MenuItemProps = {
 export function MenuItem({
   icon: Icon,
   shortcut,
-  detail,
+  trailing,
   danger = false,
   disabled,
   onSelect,
@@ -109,7 +116,7 @@ export function MenuItem({
     >
       {Icon && <Icon size={16} className={danger ? "shrink-0" : iconColor} />}
       <span className="min-w-0 flex-1 truncate">{children}</span>
-      {detail && <span className={aside}>{detail}</span>}
+      {trailing && <span className={aside}>{trailing}</span>}
       {shortcut && <Shortcut keys={shortcut} />}
     </Menu.Item>
   );
@@ -134,14 +141,14 @@ export const MenuDivider = () => <Menu.Separator className={groupLine} />;
 
 export type MenuSubProps = {
   icon?: IconComponent;
-  label: string;
-  /** 右侧的文字，例如当前的选择 */
-  detail?: string;
+  label: ReactNode;
+  /** 右边一直在的内容，例如当前的选择 */
+  trailing?: ReactNode;
   children: ReactNode;
 };
 
 /** 带下级的一项：鼠标停上去或按 → 展开 */
-export function MenuSub({ icon: Icon, label, detail, children }: MenuSubProps) {
+export function MenuSub({ icon: Icon, label, trailing, children }: MenuSubProps) {
   return (
     <Menu.SubmenuRoot>
       <Menu.SubmenuTrigger
@@ -153,7 +160,7 @@ export function MenuSub({ icon: Icon, label, detail, children }: MenuSubProps) {
       >
         {Icon && <Icon size={16} className={iconColor} />}
         <span className="min-w-0 flex-1 truncate">{label}</span>
-        {detail && <span className={aside}>{detail}</span>}
+        {trailing && <span className={aside}>{trailing}</span>}
         <ChevronRight size={16} className={iconColor} />
       </Menu.SubmenuTrigger>
       <Panel side="right" align="start" width="md">

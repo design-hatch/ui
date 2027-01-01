@@ -12,7 +12,7 @@ import { Pagination } from "@ui/admin/pagination";
 import { SearchField } from "@ui/admin/search-field";
 import { SelectField } from "@ui/admin/select-field";
 import { StatusDot } from "@ui/admin/status-dot";
-import { Table, type TableColumn } from "@ui/admin/table";
+import { Table, TableFooter, type TableColumn } from "@ui/admin/table";
 import { ActionsCell, DateCell } from "@ui/admin/table-cells";
 import { TableToolbar } from "@ui/admin/table-toolbar";
 import { Tabs } from "@ui/admin/tabs";
@@ -439,7 +439,7 @@ export function OrgMembers({
         }
       />
       <Tabs
-        band
+        variant="bar"
         label="成员状态"
         items={[
           { value: "all", label: "全部", badge: people.length },
@@ -509,33 +509,32 @@ export function OrgMembers({
         />
       </div>
       {found.length > 0 && (
-        <div className="relative shrink-0 border-t border-ui-border-default px-6 py-3">
-          <BulkActionBar
-            count={chosen.length}
-            onClear={() => setSelected(NONE)}
-            className="absolute bottom-[calc(100%+17px)] left-1/2 z-20 -translate-x-1/2"
-          >
-            {filter.show === "pending" ? (
-              <>
-                {bulk("重新发送", () => resend(chosen))}
-                {bulk("撤回邀请", () => askWithdraw(chosen), true)}
-              </>
-            ) : filter.show === "stopped" ? (
-              <>
-                {bulk("导出", () => setOpen("export"))}
-                {bulk("启用", () => start(chosen))}
-              </>
-            ) : (
-              <>
-                {bulk("导出", () => setOpen("export"))}
-                {bulk("停用", () =>
-                  enabled.length > 0
-                    ? askStop(enabled, true)
-                    : toast.text("选中的成员都没有在用，不用停用"),
-                )}
-              </>
-            )}
-          </BulkActionBar>
+        <TableFooter
+          bulkActions={
+            <BulkActionBar count={chosen.length} onClear={() => setSelected(NONE)}>
+              {filter.show === "pending" ? (
+                <>
+                  {bulk("重新发送", () => resend(chosen))}
+                  {bulk("撤回邀请", () => askWithdraw(chosen), true)}
+                </>
+              ) : filter.show === "stopped" ? (
+                <>
+                  {bulk("导出", () => setOpen("export"))}
+                  {bulk("启用", () => start(chosen))}
+                </>
+              ) : (
+                <>
+                  {bulk("导出", () => setOpen("export"))}
+                  {bulk("停用", () =>
+                    enabled.length > 0
+                      ? askStop(enabled, true)
+                      : toast.text("选中的成员都没有在用，不用停用"),
+                  )}
+                </>
+              )}
+            </BulkActionBar>
+          }
+        >
           <Pagination
             page={page}
             onPageChange={setPage}
@@ -543,7 +542,7 @@ export function OrgMembers({
             pageSize={pageSize}
             onPageSizeChange={setPageSize}
           />
-        </div>
+        </TableFooter>
       )}
       <InviteDialog
         open={open === "invite"}

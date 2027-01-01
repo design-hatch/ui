@@ -7,7 +7,7 @@ import { PageHeader } from "@ui/admin/page-header";
 import { Pagination } from "@ui/admin/pagination";
 import { SearchField } from "@ui/admin/search-field";
 import { SelectField } from "@ui/admin/select-field";
-import { Table, type TableColumn } from "@ui/admin/table";
+import { Table, TableFooter, type TableColumn } from "@ui/admin/table";
 import { ActionsCell, DateCell } from "@ui/admin/table-cells";
 import { TableToolbar } from "@ui/admin/table-toolbar";
 import { Tag } from "@ui/admin/tag";
@@ -205,7 +205,7 @@ export function OperationLogs({
         />
       </div>
       {found.length > 0 && (
-        <div className="relative shrink-0 border-t border-ui-border-default px-6 py-3">
+        <TableFooter>
           <Pagination
             page={page}
             onPageChange={setPage}
@@ -213,7 +213,7 @@ export function OperationLogs({
             pageSize={pageSize}
             onPageSizeChange={setPageSize}
           />
-        </div>
+        </TableFooter>
       )}
       <LogDrawer
         open={open}

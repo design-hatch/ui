@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Button } from "@ui/admin/button";
 import { Card } from "@ui/admin/card";
 import { ConfirmDialog } from "@ui/admin/confirm-dialog";
-import { DescriptionList } from "@ui/admin/description-list";
+import { DescriptionItem, DescriptionList } from "@ui/admin/description-list";
 import { NumberField } from "@ui/admin/number-field";
 import { SelectField } from "@ui/admin/select-field";
 import { TextField } from "@ui/admin/text-field";
@@ -371,13 +371,13 @@ export function OrgSettings({
               </Button>
             }
           >
-            <DescriptionList
-              items={[
-                { label: "方案", value: facts.plan.name },
-                { label: "成员", value: `${facts.members} / ${facts.plan.seats} 位` },
-                { label: "到期", value: facts.plan.until },
-              ]}
-            />
+            <DescriptionList>
+              <DescriptionItem label="方案">{facts.plan.name}</DescriptionItem>
+              <DescriptionItem label="成员">
+                {facts.members} / {facts.plan.seats} 位
+              </DescriptionItem>
+              <DescriptionItem label="到期">{facts.plan.until}</DescriptionItem>
+            </DescriptionList>
           </Card>
           <SaveCard
             title="开票信息"

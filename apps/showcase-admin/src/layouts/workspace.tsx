@@ -85,17 +85,19 @@ export function Workspace({
 
   const phone = useScreen() === "phone";
   const handle = (todo: Todo) => (
-    <Button
-      variant="ghost"
-      size="sm"
-      aria-label={`处理${todo.title}`}
-      onClick={() => {
-        row.current = list.indexOf(todo);
-        setHandling(todo);
-      }}
-    >
-      处理
-    </Button>
+    <ActionsCell>
+      <Button
+        variant="ghost"
+        size="sm"
+        aria-label={`处理${todo.title}`}
+        onClick={() => {
+          row.current = list.indexOf(todo);
+          setHandling(todo);
+        }}
+      >
+        处理
+      </Button>
+    </ActionsCell>
   );
   const resultOf = ({ kind, done }: Todo) =>
     done && (done.passed ? KINDS[kind].passed : KINDS[kind].rejected);
@@ -154,7 +156,7 @@ export function Workspace({
             key: "actions",
             title: "操作",
             width: 112,
-            render: (todo: Todo) => <ActionsCell>{handle(todo)}</ActionsCell>,
+            render: handle,
           },
         ]),
   ];
@@ -205,7 +207,7 @@ export function Workspace({
                     {list.length > 0 ? (
                       <Table
                         label="待我处理"
-                        bare
+                        variant="plain"
                         rows={list}
                         rowKey={({ id }) => id}
                         columns={phone ? phoneColumns : columns}

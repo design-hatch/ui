@@ -17,7 +17,7 @@ import { IconButton } from "@ui/admin/icon-button";
 import { PageHeader } from "@ui/admin/page-header";
 import { Pagination } from "@ui/admin/pagination";
 import { SegmentedControl } from "@ui/admin/segmented-control";
-import { Table, type TableSort } from "@ui/admin/table";
+import { Table, TableFooter, type TableSort } from "@ui/admin/table";
 import { toast } from "@ui/admin/toast";
 import { ViewBar } from "../components/view-bar";
 import { NoContent, NoResult } from "../components/page-states";
@@ -448,33 +448,35 @@ export function ContentList({
       )}
       {/* 一条都没有时不用翻页 */}
       {!phone && found.length > 0 && (
-        <div className="relative shrink-0 border-t border-ui-border-default px-6 py-3">
-          <BulkActionBar
-            count={selected.size}
-            total={found.length}
-            all={all}
-            onSelectAll={() => list.setSelected(new Set(found.map(({ id }) => id)))}
-            onSelectPage={() => list.setSelected(new Set(rows.map(({ id }) => id)))}
-            onClear={() => list.setSelected(new Set())}
-            className="absolute bottom-[calc(100%+17px)] left-1/2 z-20 -translate-x-1/2"
-          >
-            <Button variant="outline" size="sm" onClick={notYet}>
-              修改状态
-            </Button>
-            <Button variant="outline" size="sm" onClick={notYet}>
-              移动
-            </Button>
-            <Button variant="outline" size="sm" onClick={askExport}>
-              导出
-            </Button>
-            <Button
-              variant="danger"
-              size="sm"
-              onClick={() => askDelete(found.filter(({ id }) => selected.has(id)))}
+        <TableFooter
+          bulkActions={
+            <BulkActionBar
+              count={selected.size}
+              total={found.length}
+              all={all}
+              onSelectAll={() => list.setSelected(new Set(found.map(({ id }) => id)))}
+              onSelectPage={() => list.setSelected(new Set(rows.map(({ id }) => id)))}
+              onClear={() => list.setSelected(new Set())}
             >
-              删除
-            </Button>
-          </BulkActionBar>
+              <Button variant="outline" size="sm" onClick={notYet}>
+                修改状态
+              </Button>
+              <Button variant="outline" size="sm" onClick={notYet}>
+                移动
+              </Button>
+              <Button variant="outline" size="sm" onClick={askExport}>
+                导出
+              </Button>
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={() => askDelete(found.filter(({ id }) => selected.has(id)))}
+              >
+                删除
+              </Button>
+            </BulkActionBar>
+          }
+        >
           <Pagination
             page={page}
             onPageChange={list.setPage}
@@ -484,7 +486,7 @@ export function ContentList({
             // 卡片一行 4 张，8 张正好两行
             {...(switchable && { pageSizes: [8, 20, 40, 100] })}
           />
-        </div>
+        </TableFooter>
       )}
       <ConfirmDialog
         open={confirming}

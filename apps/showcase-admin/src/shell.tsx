@@ -92,7 +92,6 @@ export function Shell() {
             orgs={[{ id: "admin", name: "管理后台组件", plan: "组件和页面" }]}
             value="admin"
             onValueChange={() => {}}
-            collapsed={collapsed}
           />
         }
         groups={GROUPS}
@@ -102,7 +101,7 @@ export function Shell() {
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar
-          end={
+          trailing={
             <TopActions>
               <DropdownMenu
                 align="end"

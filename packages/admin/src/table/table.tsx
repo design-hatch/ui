@@ -84,7 +84,7 @@ export type TableProps<Row> = {
     expanded: ReadonlySet<string>;
     onChange: (expanded: ReadonlySet<string>) => void;
     rowLabel: (row: Row) => string;
-    /** 展开以后放什么，字段多时用 DetailFields */
+    /** 展开以后放什么，字段多时用 columns="auto" 的 DescriptionList */
     render: (row: Row) => ReactNode;
     /** 有的行没有详情时用，返回 false 就没有箭头 */
     canExpand?: (row: Row) => boolean;
@@ -116,13 +116,16 @@ export type TableProps<Row> = {
   loading?: boolean;
   /** 没有数据、没有结果或加载失败时放的 PageState。传了就不画数据行 */
   empty?: ReactNode;
-  /** 放在留白页面里时带线框。列表页里通到板的两边，不要线框 */
-  framed?: boolean;
-  /** 放在卡片里时用：不要线框，两端也不另外留白。整个露出来，不在里面滚动 */
-  bare?: boolean;
-  /** 线框里，数据下面的一行，一般是分页 */
+  /**
+   * full 通到两边，两端留 24，列表页里用；outline 带线框和圆角，放在留白的页面里；
+   * plain 没有线框，两端也不另外留白，放在卡片里用
+   */
+  variant?: "full" | "outline" | "plain";
+  /** 数据下面的一行，一般是分页。要放批量操作栏的用 TableFooter，写在表格外面 */
   footer?: ReactNode;
   className?: string;
+  /** head 是每个表头，cell 是每个数据格子，不含勾选和展开那两列 */
+  classNames?: { head?: string; cell?: string; footer?: string };
   /** 删掉行以后用来放焦点，见 ConfirmDialog 的 focusAfterConfirm */
   ref?: Ref<HTMLTableElement>;
 };
@@ -154,10 +157,10 @@ export function Table<Row>({
   scrollKey,
   loading = false,
   empty,
-  framed = false,
-  bare = false,
+  variant = "full",
   footer,
   className,
+  classNames,
   ref,
 }: TableProps<Row>) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -173,7 +176,7 @@ export function Table<Row>({
   const shift = useRef(false);
   const height = HEIGHTS[density];
   /** 列表页里的表格通到板的两边，第一格和最后一格往里让到 24 */
-  const wide = !framed && !bare;
+  const wide = variant === "full";
   const selectWidth = selection ? (wide ? 56 : 48) : 0;
   const layout = tableLayout(columns, selectWidth, Boolean(expansion), wide ? 12 : 0);
   const { ordered } = layout;
@@ -227,7 +230,7 @@ export function Table<Row>({
       className={mergeClasses(
         "flex min-h-0 min-w-0 flex-col",
         // 固定的表头和列要盖住滚过去的内容，底色和所在的地方一样
-        framed
+        variant === "outline"
           ? "overflow-hidden rounded-ui-md border border-ui-border-default bg-ui-bg-surface ground-ui-surface"
           : "bg-(--ui-ground)",
         className,
@@ -297,6 +300,7 @@ export function Table<Row>({
                     index === ordered.length - 1 && wide && "pr-6",
                   )}
                   place={layout.of(column.key)}
+                  className={classNames?.head}
                 />
               ))}
             </tr>
@@ -416,12 +420,13 @@ export function Table<Row>({
                           key={column.key}
                           scope={column.rowHeader ? "row" : undefined}
                           style={place.style}
-                          className={cx(
+                          className={mergeClasses(
                             bodyCell,
                             column.rowHeader && "text-left font-ui-regular",
                             height,
                             edges,
                             fixed(place, look),
+                            classNames?.cell,
                           )}
                         >
                           {tree && node && index === 0 ? (
@@ -502,10 +507,36 @@ export function Table<Row>({
           </div>
         )}
       </TableScroller>
-      {footer && <div className="shrink-0 px-4 py-3">{footer}</div>}
+      {footer && (
+        <div className={mergeClasses("shrink-0 px-4 py-3", classNames?.footer)}>{footer}</div>
+      )}
     </div>
   );
 }
+
+export type TableFooterProps = {
+  /** 一般是 Pagination */
+  children: ReactNode;
+  /** BulkActionBar：勾选后浮在这一行上边居中，离它 16 */
+  bulkActions?: ReactNode;
+  className?: string;
+};
+
+/** 列表页最下面的一行 TableFooter：通到两边，上面有线。数据换成卡片时也在，所以不放进 Table */
+export const TableFooter = ({ children, bulkActions, className }: TableFooterProps) => (
+  <div
+    className={mergeClasses(
+      "relative shrink-0 border-t border-ui-border-default px-6 py-3",
+      className,
+    )}
+  >
+    {/* 操作栏收起时还占着这块地方，不能挡住下面的行 */}
+    <div className="pointer-events-none absolute bottom-[calc(100%+17px)] left-1/2 z-20 w-max -translate-x-1/2 *:pointer-events-auto">
+      {bulkActions}
+    </div>
+    {children}
+  </div>
+);
 
 const ROW = {
   plain: "hover:bg-ui-bg-hover",

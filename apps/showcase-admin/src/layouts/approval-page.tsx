@@ -2,14 +2,14 @@ import { CircleCheck, Ellipsis } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import { Card } from "@ui/admin/card";
-import { Copyable, type DescriptionItem, DescriptionList } from "@ui/admin/description-list";
+import { Copyable, DescriptionItem, DescriptionList } from "@ui/admin/description-list";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/admin/dropdown-menu";
 import { IconButton } from "@ui/admin/icon-button";
 import { PageState } from "@ui/admin/page-state";
 import { Steps } from "@ui/admin/steps";
 import { Tag } from "@ui/admin/tag";
 import { toast } from "@ui/admin/toast";
-import type { Approval } from "./approval";
+import type { Approval, ApprovalField } from "./approval";
 import { progressOf } from "./approval-progress.ts";
 import { CommentForm } from "./comment-form";
 import { ContentRecords } from "./content-records";
@@ -23,8 +23,8 @@ import { useControlSize, useScreen } from "./use-screen";
 const notYet = () => toast.text("这里还没做");
 
 /** 编号已经写在页头。金额是最先要看的，提到第一行 */
-const fieldsOf = ({ by, department, fields }: Approval): readonly DescriptionItem[] => {
-  const isTotal = ({ label }: DescriptionItem) => label === "合计金额";
+const fieldsOf = ({ by, department, fields }: Approval): readonly ApprovalField[] => {
+  const isTotal = ({ label }: ApprovalField) => label === "合计金额";
   return [
     { label: "申请人", value: by },
     { label: "部门", value: department },
@@ -202,7 +202,13 @@ function Shown({
       <div className="grid items-start gap-4 max-md:gap-3 xl:grid-cols-[minmax(0,762fr)_minmax(20rem,374fr)]">
         <div className="flex min-w-0 flex-col gap-4 max-md:gap-3">
           <Card title="申请内容">
-            <DescriptionList items={fieldsOf(item)} />
+            <DescriptionList>
+              {fieldsOf(item).map(({ label, value }) => (
+                <DescriptionItem key={label} label={label}>
+                  {value}
+                </DescriptionItem>
+              ))}
+            </DescriptionList>
           </Card>
           {item.expenses && (
             <Card title="费用明细">
@@ -215,9 +221,9 @@ function Shown({
         <div className="flex min-w-0 flex-col gap-4 max-md:gap-3">
           <Card title="审批进度">
             <Steps
-              orientation="vertical"
+              variant="vertical"
               label="审批进度"
-              steps={steps}
+              items={steps}
               current={current}
               error={error}
             />

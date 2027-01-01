@@ -18,7 +18,7 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
-import { cx, focusInner, focusOuter, isComposing } from "../common/lib.ts";
+import { cx, focusInner, focusOuter, isComposing, mergeClasses } from "../common/lib.ts";
 import { Spinner } from "../feedback/spinner.tsx";
 import type { TableColumn, TableSort } from "../table/table.tsx";
 import { Tooltip } from "../feedback/tooltip.tsx";
@@ -142,6 +142,7 @@ export type HeaderCellProps<Row> = {
   onSortChange?: (sort: TableSort | undefined) => void;
   inset: string;
   place: Place;
+  className?: string;
 };
 
 export function HeaderCell<Row>({
@@ -150,6 +151,7 @@ export function HeaderCell<Row>({
   onSortChange,
   inset,
   place,
+  className,
 }: HeaderCellProps<Row>) {
   const hasMenu = Boolean(menu);
   const box = cx(
@@ -173,7 +175,12 @@ export function HeaderCell<Row>({
   const cell = {
     scope: "col",
     style: place.style,
-    className: cx(headCell, place.className || (hasMenu && "relative"), hasMenu && "group/head"),
+    className: mergeClasses(
+      headCell,
+      place.className || (hasMenu && "relative"),
+      hasMenu && "group/head",
+      className,
+    ),
   };
   // 放在文字的另一边：数字列靠右，菜单就在左边，标题不会被挤动
   const actions = hasMenu && (

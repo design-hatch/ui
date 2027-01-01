@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
-import { DescriptionList } from "@ui/admin/description-list";
+import { Copyable, DescriptionItem, DescriptionList } from "@ui/admin/description-list";
 import { Divider } from "@ui/admin/divider";
 import { Drawer } from "@ui/admin/drawer";
 import { Tag } from "@ui/admin/tag";
@@ -81,18 +81,19 @@ export function ContentDrawer({
       focusAfterClose={() => focusAfterClose(shown)}
     >
       <div ref={top}>
-        <DescriptionList
-          columns={1}
-          items={[
-            { label: "编号", value: shown.id, copy: shown.id },
-            { label: "负责人", value: shown.owner },
-            { label: "部门", value: shown.department },
-            { label: "金额", value: `${formatAmount(shown.amount)} 元` },
-            { label: "创建时间", value: shown.created },
-            { label: "更新时间", value: shown.updated },
-            { label: "备注", value: shown.remark },
-          ]}
-        />
+        <DescriptionList columns={1}>
+          <DescriptionItem label="编号">
+            <Copyable label="编号" text={shown.id}>
+              {shown.id}
+            </Copyable>
+          </DescriptionItem>
+          <DescriptionItem label="负责人">{shown.owner}</DescriptionItem>
+          <DescriptionItem label="部门">{shown.department}</DescriptionItem>
+          <DescriptionItem label="金额">{formatAmount(shown.amount)} 元</DescriptionItem>
+          <DescriptionItem label="创建时间">{shown.created}</DescriptionItem>
+          <DescriptionItem label="更新时间">{shown.updated}</DescriptionItem>
+          <DescriptionItem label="备注">{shown.remark}</DescriptionItem>
+        </DescriptionList>
       </div>
       <Divider />
       <h3 className="text-ui-md font-ui-semibold text-ui-text-primary">操作记录</h3>

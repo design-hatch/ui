@@ -277,7 +277,7 @@ export function RolePermissions({
           <div className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-5">
             {current.locked && <Banner tone="info" title={current.locked} />}
             <Table
-              bare
+              variant="plain"
               label={`${current.name}的权限`}
               columns={columns}
               rows={modules}

@@ -8,14 +8,8 @@ import { Pagination } from "@ui/admin/pagination";
 import { SelectField } from "@ui/admin/select-field";
 import { StatusDot } from "@ui/admin/status-dot";
 import { Table, type TableColumn, type TableProps, type TableSort } from "@ui/admin/table";
-import {
-  ActionsCell,
-  DateCell,
-  DetailFields,
-  EditCell,
-  NameCell,
-  NumberCell,
-} from "@ui/admin/table-cells";
+import { DescriptionItem, DescriptionList } from "@ui/admin/description-list";
+import { ActionsCell, DateCell, EditCell, NameCell, NumberCell } from "@ui/admin/table-cells";
 import { TextField } from "@ui/admin/text-field";
 import { toast } from "@ui/admin/toast";
 import { HeaderMenu } from "../../components/header-menu";
@@ -114,7 +108,7 @@ export function TableDemo() {
         />
       </Row>
       <Table
-        framed
+        variant="outline"
         label="内容"
         columns={COLUMNS}
         rows={rows}
@@ -201,7 +195,7 @@ function Pinned(shown: Pick<TableProps<Content>, "loading" | "empty">) {
     <>
       {title("固定列、合计")}
       <Table
-        framed
+        variant="outline"
         label="固定列的表格"
         className="h-100"
         columns={columns}
@@ -227,7 +221,7 @@ function InCard() {
       {title("放在卡片里，标出正在看的")}
       <Card title="最近更新" className="max-w-180">
         <Table
-          bare
+          variant="plain"
           label="最近更新"
           columns={[
             {
@@ -257,7 +251,7 @@ function Expandable() {
     <>
       {title("展开一行")}
       <Table
-        framed
+        variant="outline"
         label="能展开的表格"
         columns={pick("name", "status", "owner", "amount", "updated")}
         rows={CONTENTS.slice(0, 4)}
@@ -268,14 +262,12 @@ function Expandable() {
           rowLabel,
           canExpand: ({ status }) => status !== "待处理",
           render: ({ id, department, owner }) => (
-            <DetailFields
-              items={[
-                { label: "编号", value: id },
-                { label: "创建人", value: owner },
-                { label: "部门", value: department },
-                { label: "说明", value: "每季度第一周更新" },
-              ]}
-            />
+            <DescriptionList columns="auto">
+              <DescriptionItem label="编号">{id}</DescriptionItem>
+              <DescriptionItem label="创建人">{owner}</DescriptionItem>
+              <DescriptionItem label="部门">{department}</DescriptionItem>
+              <DescriptionItem label="说明">每季度第一周更新</DescriptionItem>
+            </DescriptionList>
           ),
         }}
       />
@@ -307,7 +299,7 @@ function Tree() {
     <>
       {title("树形")}
       <Table
-        framed
+        variant="outline"
         label="部门"
         columns={[
           { key: "name", title: "名称", render: ({ name }) => <NameCell>{name}</NameCell> },
@@ -436,7 +428,7 @@ function RowEditing() {
     <>
       {title("整行编辑")}
       <Table
-        framed
+        variant="outline"
         label="能整行编辑的表格"
         columns={columns.map((column) => ({ ...column, ...edits[column.key] }))}
         rows={rows}
@@ -492,7 +484,13 @@ function Editable() {
   return (
     <>
       {title("点一格改一格")}
-      <Table framed label="能直接改的表格" columns={columns} rows={rows} rowKey={rowKey} />
+      <Table
+        variant="outline"
+        label="能直接改的表格"
+        columns={columns}
+        rows={rows}
+        rowKey={rowKey}
+      />
     </>
   );
 }
@@ -538,7 +536,7 @@ function Matrix() {
         ]}
         rows={MODULES}
         rowKey={(name) => name}
-        framed
+        variant="outline"
       />
     </>
   );

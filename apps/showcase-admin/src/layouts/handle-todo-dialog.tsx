@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Banner } from "@ui/admin/banner";
 import { Button } from "@ui/admin/button";
-import { DescriptionList } from "@ui/admin/description-list";
+import { DescriptionItem, DescriptionList } from "@ui/admin/description-list";
 import { Dialog } from "@ui/admin/dialog";
 import { Field } from "@ui/admin/field";
 import type { TagTone } from "@ui/admin/tag";
@@ -167,10 +167,14 @@ export function HandleTodoDialog({
             onClose={() => setProblem(undefined)}
           />
         )}
-        <DescriptionList
-          columns={1}
-          items={[{ label: "提交人", value: shown.from }, ...shown.details]}
-        />
+        <DescriptionList columns={1}>
+          <DescriptionItem label="提交人">{shown.from}</DescriptionItem>
+          {shown.details.map(({ label, value }) => (
+            <DescriptionItem key={label} label={label}>
+              {value}
+            </DescriptionItem>
+          ))}
+        </DescriptionList>
         <Field
           label={words.note}
           required={!words.reject}

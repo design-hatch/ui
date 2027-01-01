@@ -109,7 +109,7 @@ export function ContentToolbar({
         panelCount(filter, (rule) => isBasic(rule) && (screen === "desktop" || !isDate(rule)));
   const statuses = pickedOf(filter, "status");
   const toolbar = (
-    <TableToolbar framed={phone} actions={!narrow && actions}>
+    <TableToolbar variant={phone ? "plain" : "full"} actions={!narrow && actions}>
       <SearchField
         ref={search}
         placeholder="搜索名称或编号"

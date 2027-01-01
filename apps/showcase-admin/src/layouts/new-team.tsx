@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Banner } from "@ui/admin/banner";
 import { Button } from "@ui/admin/button";
 import { Card } from "@ui/admin/card";
-import { DescriptionList } from "@ui/admin/description-list";
+import { DescriptionItem, DescriptionList } from "@ui/admin/description-list";
 import { MultiSelect } from "@ui/admin/multi-select";
 import { OptionCard } from "@ui/admin/option-card";
 import { PageHeader } from "@ui/admin/page-header";
@@ -212,7 +212,7 @@ export function NewTeam({
       {phone && <PageHeader title="新建团队" />}
       <div ref={box} className="mx-auto flex max-w-190 flex-col gap-4 max-md:gap-3">
         <div inert={busy !== undefined}>
-          <Steps steps={STEPS} current={at} onSelect={done ? undefined : go} />
+          <Steps items={STEPS} current={at} onSelect={done ? undefined : go} />
         </div>
         {problem && (
           <Banner
@@ -352,23 +352,25 @@ export function NewTeam({
                   </FormField>
                 )}
                 {step === LAST && (
-                  <DescriptionList
-                    columns={2}
-                    items={[
-                      { label: "团队名称", value: values.name.trim() },
-                      { label: "所属部门", value: values.department },
-                      { label: "团队介绍", value: values.note.trim() },
-                      {
-                        label: "谁能加入",
-                        value: JOINS.find(({ value }) => value === values.join)?.label,
-                      },
-                      { label: "新成员的角色", value: values.role },
-                      { label: "管理员", value: values.admin },
-                      { label: "成员可以邀请别人", value: values.canInvite ? "可以" : "不可以" },
-                      { label: "对外共享", value: values.shared ? "已打开" : "没有打开" },
-                      { label: "邀请的成员", value: values.members.join("、") },
-                    ]}
-                  />
+                  <DescriptionList columns={2}>
+                    <DescriptionItem label="团队名称">{values.name.trim()}</DescriptionItem>
+                    <DescriptionItem label="所属部门">{values.department}</DescriptionItem>
+                    <DescriptionItem label="团队介绍">{values.note.trim()}</DescriptionItem>
+                    <DescriptionItem label="谁能加入">
+                      {JOINS.find(({ value }) => value === values.join)?.label}
+                    </DescriptionItem>
+                    <DescriptionItem label="新成员的角色">{values.role}</DescriptionItem>
+                    <DescriptionItem label="管理员">{values.admin}</DescriptionItem>
+                    <DescriptionItem label="成员可以邀请别人">
+                      {values.canInvite ? "可以" : "不可以"}
+                    </DescriptionItem>
+                    <DescriptionItem label="对外共享">
+                      {values.shared ? "已打开" : "没有打开"}
+                    </DescriptionItem>
+                    <DescriptionItem label="邀请的成员">
+                      {values.members.join("、")}
+                    </DescriptionItem>
+                  </DescriptionList>
                 )}
               </div>
             </Card>

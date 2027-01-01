@@ -35,7 +35,7 @@ import { type ImportFile, type ReadFile, useImportFile } from "./use-import-file
 import { usePaged } from "./use-paged";
 import { useSubmit } from "./use-submit";
 
-const STEPS = [{ label: "上传文件" }, { label: "核对数据" }, { label: "完成" }];
+const STEPS = [{ title: "上传文件" }, { title: "核对数据" }, { title: "完成" }];
 const MAX_MB = 20;
 /** 结果里先列出几行，其余的下载后看 */
 const FEW = 4;
@@ -159,7 +159,7 @@ export function ImportMembers({
       <div ref={box} className="flex flex-col gap-4">
         <div inert={busy} className={narrow}>
           <Steps
-            steps={STEPS}
+            items={STEPS}
             current={step}
             onSelect={step === 1 ? (index) => index === 0 && go(0) : undefined}
           />
@@ -398,7 +398,7 @@ function CheckStep({
         </div>
       </div>
       <Table
-        framed
+        variant="outline"
         label="要导入的成员"
         columns={COLUMNS}
         rows={shown}
@@ -472,7 +472,7 @@ function ResultStep({
               actions={[{ label: "下载失败的行", onClick: () => downloadWrong(rows) }]}
             />
             <Table
-              bare
+              variant="plain"
               density="sm"
               label="没有导入的行"
               columns={WRONG_COLUMNS}

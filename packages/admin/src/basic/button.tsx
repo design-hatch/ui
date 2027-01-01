@@ -88,7 +88,7 @@ const FLUSH =
   "rounded-ui-sm px-0 after:-inset-x-1.5 forced-colors:border-0 forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:outline-offset-2";
 /** 同上，在表格的 ActionsCell 里时 */
 const FLUSH_IN_ACTIONS =
-  "in-data-actions:rounded-ui-sm in-data-actions:px-0 in-data-actions:after:-inset-x-1.5 in-data-actions:forced-colors:border-0 in-data-actions:forced-colors:not-focus-visible:outline in-data-actions:forced-colors:not-focus-visible:outline-offset-2";
+  "in-data-action-cell:rounded-ui-sm in-data-action-cell:px-0 in-data-action-cell:after:-inset-x-1.5 in-data-action-cell:forced-colors:border-0 in-data-action-cell:forced-colors:not-focus-visible:outline in-data-action-cell:forced-colors:not-focus-visible:outline-offset-2";
 
 const flushClass = (variant: ButtonVariant, flush?: boolean) =>
   flush ? FLUSH : variant === "ghost" && FLUSH_IN_ACTIONS;

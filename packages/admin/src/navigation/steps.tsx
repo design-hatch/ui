@@ -1,18 +1,19 @@
 "use client";
 
 import { Check } from "lucide-react";
+import type { ReactNode } from "react";
 import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 import { StatusIcon } from "../feedback/status-icon.tsx";
 
 export type StepItem = {
   /** 写做什么，例如“设置权限”，不写“第一步” */
-  label: string;
-  description?: string;
+  title: ReactNode;
+  description?: ReactNode;
 };
 
 export type StepsProps = {
   /** 3 到 5 步 */
-  steps: readonly StepItem[];
+  items: readonly StepItem[];
   /** 正在做第几步，从 0 开始。等于步数时，全部已经完成 */
   current: number;
   /** 正在做的这一步出错了 */
@@ -20,7 +21,7 @@ export type StepsProps = {
   /** 传了以后，已经完成的步骤能点回去。点完它就不再是按钮，焦点由页面放到那一步的内容上 */
   onSelect?: (index: number) => void;
   /** 流程进度这类每步都有说明的用 vertical */
-  orientation?: "horizontal" | "vertical";
+  variant?: "horizontal" | "vertical";
   /** 读屏念的名称 */
   label?: string;
   className?: string;
@@ -44,30 +45,30 @@ const TEXTS: Record<State, string> = {
 
 /** 步骤条 Steps：分步填写和流程进度用，说明走到哪一步。手机上横着放不下，只写正在做的那一步叫什么 */
 export function Steps({
-  steps,
+  items,
   current,
   error = false,
   onSelect,
-  orientation = "horizontal",
+  variant = "horizontal",
   label = "步骤",
   className,
 }: StepsProps) {
-  const vertical = orientation === "vertical";
+  const vertical = variant === "vertical";
   return (
     <ol
       aria-label={label}
       className={mergeClasses("flex", vertical ? "flex-col" : "gap-3", className)}
     >
-      {steps.map(({ label: text, description }, index) => {
+      {items.map(({ title, description }, index) => {
         const state: State =
           index < current ? "done" : index > current ? "upcoming" : error ? "error" : "current";
-        const last = index === steps.length - 1;
+        const last = index === items.length - 1;
         /** 手机上只剩记号，文字留给读屏 */
         const away = !vertical && index !== current;
         const line = state === "done" ? "bg-ui-brand-border" : "bg-ui-border-default";
         const name = (
           <>
-            <span className={cx("truncate", away && "max-md:sr-only")}>{text}</span>
+            <span className={cx("truncate", away && "max-md:sr-only")}>{title}</span>
             <span className="sr-only">，{SPOKEN[state]}</span>
           </>
         );

@@ -66,7 +66,7 @@ export function HeaderMenuDemo() {
   return (
     <>
       <Table
-        framed
+        variant="outline"
         label="带表头菜单的表格"
         columns={columns.filter(({ key }) => !hidden.has(key))}
         rows={rows}

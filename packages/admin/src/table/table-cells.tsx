@@ -76,7 +76,7 @@ export const DateCell = ({ children }: { children: string }) => (
 
 /** 最后一列的操作：最多露出两个 <Button variant="ghost" size="sm">，其余收进更多。里面的按钮没有左右留白，和列头对齐 */
 export const ActionsCell = ({ children }: { children: ReactNode }) => (
-  <span data-actions="" className="flex items-center gap-3">
+  <span data-action-cell="" className="flex items-center gap-3">
     {children}
   </span>
 );
@@ -224,19 +224,3 @@ export function EditCell({
     </span>
   );
 }
-
-export type DetailFieldsProps = {
-  items: readonly { label: string; value: ReactNode }[];
-};
-
-/** 展开一行后的几个字段，放在 Table 的 expansion.render 里 */
-export const DetailFields = ({ items }: DetailFieldsProps) => (
-  <dl className="flex flex-wrap gap-x-12 gap-y-4">
-    {items.map(({ label, value }) => (
-      <div key={label} className="flex min-w-0 flex-col gap-0.5">
-        <dt className="text-ui-xs text-ui-text-secondary">{label}</dt>
-        <dd className="text-ui-md text-ui-text-primary">{value}</dd>
-      </div>
-    ))}
-  </dl>
-);

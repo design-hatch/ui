@@ -1,61 +1,78 @@
 "use client";
 
 import { Check, Copy } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { createContext, type ReactNode, use, useEffect, useRef, useState } from "react";
 import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 import { Tooltip } from "../feedback/tooltip.tsx";
 
-export type DescriptionItem = {
-  label: string;
-  /** 没有值时不传，会写“—” */
-  value?: ReactNode;
-  /** 编号、链接这类要拿去别处用的，传要复制的文字，后面多一个复制 */
-  copy?: string;
+const LISTS = {
+  1: "grid grid-cols-1 gap-y-3",
+  2: "grid grid-cols-1 gap-y-3 md:grid-cols-2 md:gap-x-6 md:gap-y-5",
+  3: "grid grid-cols-1 gap-y-3 md:grid-cols-3 md:gap-x-6 md:gap-y-5",
+  auto: "flex flex-wrap gap-x-12 gap-y-4",
+} as const;
+/** 手机上名称都在左边，排成 1 列。auto 的字少，照旧上下排 */
+const ABOVE = { item: "md:flex-col md:gap-1", label: "md:w-auto md:text-ui-sm" };
+const ITEMS: Record<keyof typeof LISTS, { item?: string; label?: string }> = {
+  1: {},
+  2: ABOVE,
+  3: ABOVE,
+  auto: { item: "flex-col gap-0.5", label: "w-auto text-ui-xs" },
 };
 
+const Columns = createContext<keyof typeof LISTS>(3);
+
 export type DescriptionListProps = {
-  items: readonly DescriptionItem[];
-  /** 2 和 3 列名称在上，1 列名称在左，放在抽屉这类窄的地方。手机上都排成 1 列 */
-  columns?: 1 | 2 | 3;
+  /**
+   * 2 和 3 列名称在上，1 列名称在左，放在抽屉这类窄的地方。手机上都排成 1 列。
+   * auto 是几个短的挨着排，宽度跟着内容，用在表格展开的一行里
+   */
+  columns?: keyof typeof LISTS;
+  /** 几个 DescriptionItem */
+  children: ReactNode;
   className?: string;
 };
 
-const COLUMNS = {
-  1: "gap-y-3",
-  2: "gap-y-3 md:grid-cols-2 md:gap-x-6 md:gap-y-5",
-  3: "gap-y-3 md:grid-cols-3 md:gap-x-6 md:gap-y-5",
-} as const;
-
 /** 描述列表 DescriptionList：成组写出只读的信息。能改的用表单 */
-export function DescriptionList({ items, columns = 3, className }: DescriptionListProps) {
-  const aside = columns === 1;
+export const DescriptionList = ({ columns = 3, children, className }: DescriptionListProps) => (
+  <dl className={mergeClasses(LISTS[columns], className)}>
+    <Columns value={columns}>{children}</Columns>
+  </dl>
+);
+
+export type DescriptionItemProps = {
+  label: ReactNode;
+  /** 文字、标签、链接都行。没有值时不传，会写“—”。编号这类要拿去别处用的，用 Copyable 包着 */
+  children?: ReactNode;
+  className?: string;
+  /** content 是值 */
+  classNames?: { label?: string; content?: string };
+};
+
+/** 描述列表的一项 DescriptionItem：名称和值 */
+export function DescriptionItem({ label, children, className, classNames }: DescriptionItemProps) {
+  const look = ITEMS[use(Columns)];
   return (
-    <dl className={mergeClasses("grid grid-cols-1", COLUMNS[columns], className)}>
-      {items.map(({ label, value, copy }) => (
-        <div key={label} className={cx("flex min-w-0 gap-3", !aside && "md:flex-col md:gap-1")}>
-          <dt
-            className={cx(
-              "w-22 shrink-0 text-ui-md text-ui-text-secondary",
-              !aside && "md:w-auto md:text-ui-sm",
-            )}
-          >
-            {label}
-          </dt>
-          {/* 状态点、标签按基线对齐会把行撑高，所以靠上 */}
-          <dd className="min-w-0 flex-1 text-ui-md break-words text-ui-text-primary *:align-top">
-            {isEmpty(value) ? (
-              <span className="text-ui-text-tertiary">—</span>
-            ) : copy === undefined ? (
-              value
-            ) : (
-              <Copyable label={label} text={copy}>
-                {value}
-              </Copyable>
-            )}
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <div className={mergeClasses("flex min-w-0 gap-3", look.item, className)}>
+      <dt
+        className={mergeClasses(
+          "w-22 shrink-0 text-ui-md text-ui-text-secondary",
+          look.label,
+          classNames?.label,
+        )}
+      >
+        {label}
+      </dt>
+      {/* 状态点、标签按基线对齐会把行撑高，所以靠上 */}
+      <dd
+        className={mergeClasses(
+          "min-w-0 flex-1 text-ui-md break-words text-ui-text-primary *:align-top",
+          classNames?.content,
+        )}
+      >
+        {isEmpty(children) ? <span className="text-ui-text-tertiary">—</span> : children}
+      </dd>
+    </div>
   );
 }
 

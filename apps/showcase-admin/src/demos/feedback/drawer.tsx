@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Bot } from "lucide-react";
 import { Button } from "@ui/admin/button";
-import { DescriptionList } from "@ui/admin/description-list";
+import { Copyable, DescriptionItem, DescriptionList } from "@ui/admin/description-list";
 import { Divider } from "@ui/admin/divider";
 import { DialogClose, DialogSubmit } from "@ui/admin/dialog";
 import { Drawer } from "@ui/admin/drawer";
@@ -57,16 +57,19 @@ function ViewDrawer({
         </>
       }
     >
-      <DescriptionList
-        columns={1}
-        items={[
-          { label: "编号", value: now?.id, copy: now?.id },
-          { label: "负责人", value: now?.owner },
-          { label: "部门", value: "产品部" },
-          { label: "金额", value: now?.amount },
-          { label: "备注" },
-        ]}
-      />
+      <DescriptionList columns={1}>
+        <DescriptionItem label="编号">
+          {now && (
+            <Copyable label="编号" text={now.id}>
+              {now.id}
+            </Copyable>
+          )}
+        </DescriptionItem>
+        <DescriptionItem label="负责人">{now?.owner}</DescriptionItem>
+        <DescriptionItem label="部门">产品部</DescriptionItem>
+        <DescriptionItem label="金额">{now?.amount}</DescriptionItem>
+        <DescriptionItem label="备注" />
+      </DescriptionList>
       <Divider />
       <h3 className="text-ui-md font-ui-semibold text-ui-text-primary">操作记录</h3>
       <ActivityList>

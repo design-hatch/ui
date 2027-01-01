@@ -8,7 +8,7 @@ export const AccountButtonDemo = () => (
     <DropdownMenu width="lg" trigger={<AvatarButton name="张三" />}>
       <MenuAccount name="张三" email="zhangsan@example.com" />
       <MenuItem icon={User}>个人设置</MenuItem>
-      <MenuItem icon={Sun} detail="浅色">
+      <MenuItem icon={Sun} trailing="浅色">
         外观
       </MenuItem>
       <MenuDivider />

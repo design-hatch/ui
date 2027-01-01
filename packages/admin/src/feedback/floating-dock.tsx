@@ -23,7 +23,7 @@ export type FloatingDockProps = {
 
 /** 批量操作栏露出来时，往上让开它：它高 48，再留 12 */
 const avoidBar =
-  "transition-[translate] duration-ui-normal ease-ui-standard motion-reduce:transition-none in-[body:has([role=toolbar][aria-label=批量操作]:not([inert]))]:-translate-y-15";
+  "transition-[translate] duration-ui-normal ease-ui-standard motion-reduce:transition-none in-[body:has([data-bulk-actions]:not([inert]))]:-translate-y-15";
 
 /**
  * 浮动停靠 FloatingDock：右下角、分页行上方的一块地方，浮在页面上面，不挡住下面的按钮，批量操作栏露出来时往上让开。

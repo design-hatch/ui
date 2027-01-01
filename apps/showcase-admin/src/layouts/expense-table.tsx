@@ -86,7 +86,15 @@ export function ExpenseTable({
     align: "right",
     render: (one) => number(formatAmount(amountOf(one))),
   });
-  return <Table label="费用明细" bare columns={columns} rows={expenses} rowKey={({ id }) => id} />;
+  return (
+    <Table
+      label="费用明细"
+      variant="plain"
+      columns={columns}
+      rows={expenses}
+      rowKey={({ id }) => id}
+    />
+  );
 }
 
 const ExpenseItems = ({ expenses }: { expenses: readonly Expense[] }) => (

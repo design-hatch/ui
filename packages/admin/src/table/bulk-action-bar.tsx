@@ -22,13 +22,12 @@ export type BulkActionBarProps = {
   onClear: () => void;
   /** 操作，用 sm 按钮；删除放最后，用 danger */
   children: ReactNode;
-  /** 只用来定位：浮在表格底部居中，离分页行上边 16 */
   className?: string;
 };
 
 const format = (value: number) => value.toLocaleString("en-US");
 
-/** 批量操作栏 BulkActionBar：勾选后出现，先写选了多少，再放操作 */
+/** 批量操作栏 BulkActionBar：勾选后出现，先写选了多少，再放操作。放进 TableFooter 的 bulkActions */
 export function BulkActionBar({
   count,
   total,
@@ -55,6 +54,8 @@ export function BulkActionBar({
       onFocus={focus.onFocus}
       role="toolbar"
       aria-label="批量操作"
+      // FloatingDock 靠它知道要不要让开
+      data-bulk-actions=""
       inert={!open}
       className={mergeClasses(
         "flex h-ui-bar w-max items-center gap-3 rounded-ui-md bg-ui-bg-raised ground-ui-raised pr-2 pl-4 shadow-ui-lg transition-[opacity,translate,visibility] forced-colors:border",

@@ -231,7 +231,7 @@ export function DetailMembers({
         <Table
           ref={table}
           label="成员"
-          framed
+          variant="outline"
           density="lg"
           columns={columns}
           rows={paged.shown}

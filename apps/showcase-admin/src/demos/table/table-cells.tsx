@@ -4,14 +4,8 @@ import { useState } from "react";
 import { Avatar } from "@ui/admin/avatar";
 import { Button } from "@ui/admin/button";
 import { IconButton } from "@ui/admin/icon-button";
-import {
-  ActionsCell,
-  DateCell,
-  DetailFields,
-  EditCell,
-  NameCell,
-  NumberCell,
-} from "@ui/admin/table-cells";
+import { DescriptionItem, DescriptionList } from "@ui/admin/description-list";
+import { ActionsCell, DateCell, EditCell, NameCell, NumberCell } from "@ui/admin/table-cells";
 import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 
@@ -91,13 +85,11 @@ export function TableCellsDemo() {
         </div>
       </Row>
       <Row label="展开的详情">
-        <DetailFields
-          items={[
-            { label: "编号", value: "A-1024" },
-            { label: "创建人", value: "张三" },
-            { label: "说明", value: "每季度第一周更新" },
-          ]}
-        />
+        <DescriptionList columns="auto">
+          <DescriptionItem label="编号">A-1024</DescriptionItem>
+          <DescriptionItem label="创建人">张三</DescriptionItem>
+          <DescriptionItem label="说明">每季度第一周更新</DescriptionItem>
+        </DescriptionList>
       </Row>
     </>
   );

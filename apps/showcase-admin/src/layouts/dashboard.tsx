@@ -318,7 +318,7 @@ export function Dashboard({
                 {(rows) => (
                   <Table
                     label="内容排行"
-                    bare
+                    variant="plain"
                     density="sm"
                     rows={rows}
                     rowKey={({ id }) => id}

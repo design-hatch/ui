@@ -76,7 +76,7 @@ export function TabsDemo() {
         />
       </Row>
       <div className="-mx-6">
-        <Tabs band label="通到两边" items={ITEMS} value={value} onValueChange={setValue} />
+        <Tabs variant="bar" label="通到两边" items={ITEMS} value={value} onValueChange={setValue} />
       </div>
     </>
   );

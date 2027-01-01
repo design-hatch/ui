@@ -12,7 +12,7 @@ import { Pagination } from "@ui/admin/pagination";
 import { SearchField } from "@ui/admin/search-field";
 import { SelectField } from "@ui/admin/select-field";
 import { StatusDot } from "@ui/admin/status-dot";
-import { Table, type TableColumn } from "@ui/admin/table";
+import { Table, TableFooter, type TableColumn } from "@ui/admin/table";
 import { ActionsCell, DateCell } from "@ui/admin/table-cells";
 import { Tag } from "@ui/admin/tag";
 import { toast } from "@ui/admin/toast";
@@ -329,23 +329,22 @@ export function DepartmentMembers({
             />
           </div>
           {found.length > 0 && (
-            <div className="relative shrink-0 border-t border-ui-border-default px-6 py-3">
-              <BulkActionBar
-                count={chosen.length}
-                onClear={() => setSelected(NONE)}
-                className="absolute bottom-[calc(100%+17px)] left-1/2 z-20 -translate-x-1/2"
-              >
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => openFrom(() => setMoving(chosen))}
-                >
-                  移动
-                </Button>
-                <Button variant="danger" size="sm" onClick={() => askRemove(chosen)}>
-                  移除
-                </Button>
-              </BulkActionBar>
+            <TableFooter
+              bulkActions={
+                <BulkActionBar count={chosen.length} onClear={() => setSelected(NONE)}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => openFrom(() => setMoving(chosen))}
+                  >
+                    移动
+                  </Button>
+                  <Button variant="danger" size="sm" onClick={() => askRemove(chosen)}>
+                    移除
+                  </Button>
+                </BulkActionBar>
+              }
+            >
               <Pagination
                 page={page}
                 onPageChange={setPage}
@@ -353,7 +352,7 @@ export function DepartmentMembers({
                 pageSize={pageSize}
                 onPageSizeChange={setPageSize}
               />
-            </div>
+            </TableFooter>
           )}
         </div>
       </div>

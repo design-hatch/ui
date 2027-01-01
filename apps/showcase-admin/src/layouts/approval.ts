@@ -1,8 +1,10 @@
-import type { DescriptionItem } from "@ui/admin/description-list";
 import type { UploadFile } from "../components/file-upload";
 import { type Decided, verbOf } from "./approval-progress.ts";
 import type { ContentRecord } from "./content-records";
 import type { Expense } from "./expense-table";
+
+/** 申请里填的一项 */
+export type ApprovalField = { label: string; /** 没填时不传 */ value?: string };
 
 /** 一条审批。时间都写成 2026-12-23 14:30 */
 export type Approval = {
@@ -20,7 +22,7 @@ export type Approval = {
   summary: string;
   unread?: boolean;
   /** 编号、申请人和部门以外的 */
-  fields: readonly DescriptionItem[];
+  fields: readonly ApprovalField[];
   expenses?: readonly Expense[];
   attachments?: readonly UploadFile[];
   /** 从旧到新 */

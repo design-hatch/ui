@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { BrandLogo } from "./brand-logo";
 import { DropdownMenu, MenuChoices } from "@ui/admin/dropdown-menu";
 import { cx, focusInner } from "@ui/admin/lib";
+import { useSideMenuCollapsed } from "@ui/admin/side-menu";
 
 export type Org = { id: string; name: string; /** 版本，例如“专业版” */ plan?: string };
 
@@ -13,18 +14,16 @@ export type OrgSwitcherProps = {
   onValueChange: (id: string) => void;
   /** 组织自己的标志，宽高 32。不传时用品牌标志 */
   logo?: ReactNode;
-  /** 侧边菜单收起时只留标志 */
-  collapsed?: boolean;
 };
 
-/** 组织切换 OrgSwitcher：放在侧边菜单顶部。只有一个组织时不能点，也没有箭头 */
+/** 组织切换 OrgSwitcher：放进 SideMenu 的 header，侧栏收起时只留标志。只有一个组织时不能点，也没有箭头 */
 export function OrgSwitcher({
   orgs,
   value,
   onValueChange,
   logo = <BrandLogo />,
-  collapsed = false,
 }: OrgSwitcherProps) {
+  const collapsed = useSideMenuCollapsed();
   const org = orgs.find(({ id }) => id === value) ?? orgs[0];
   if (!org) return null;
   const single = orgs.length < 2;

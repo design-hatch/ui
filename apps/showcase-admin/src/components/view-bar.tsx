@@ -89,7 +89,7 @@ export function ViewBar({
           </>
         }
         // 手机上“保存到视图”放到下一行，不挤掉视图
-        classNames={{ bar: "max-md:flex-wrap", list: "max-md:flex-1" }}
+        classNames={{ header: "max-md:flex-wrap", list: "max-md:flex-1" }}
       />
     </div>
   );

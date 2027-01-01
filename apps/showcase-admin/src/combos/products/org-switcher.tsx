@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SideMenu } from "@ui/admin/side-menu";
 import { OrgSwitcher } from "../../components/org-switcher";
 import { Row } from "../../row";
 
@@ -15,7 +16,14 @@ export function OrgSwitcherDemo() {
         <div className="w-54">
           <OrgSwitcher orgs={ORGS} value={org} onValueChange={setOrg} />
         </div>
-        <OrgSwitcher orgs={ORGS} value={org} onValueChange={setOrg} collapsed />
+        {/* 侧栏收起时只留标志 */}
+        <div className="overflow-hidden rounded-ui-lg">
+          <SideMenu
+            collapsed
+            groups={[]}
+            header={<OrgSwitcher orgs={ORGS} value={org} onValueChange={setOrg} />}
+          />
+        </div>
       </Row>
       <Row label="只有一个">
         <div className="w-54">

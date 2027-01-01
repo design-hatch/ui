@@ -1,5 +1,5 @@
 import { Card } from "@ui/admin/card";
-import { DescriptionList } from "@ui/admin/description-list";
+import { DescriptionItem, DescriptionList } from "@ui/admin/description-list";
 import { toast } from "@ui/admin/toast";
 import { UploadFileList } from "../components/file-upload";
 import { formatAmount } from "./content";
@@ -19,23 +19,21 @@ export const BasicCard = ({
   brief?: boolean;
 }) => (
   <Card title={titled ? "基本信息" : undefined}>
-    <DescriptionList
-      items={[
-        { label: "负责人", value: content.owner },
-        { label: "部门", value: content.department },
-        { label: "金额", value: `${formatAmount(content.amount)} 元` },
-        { label: "更新时间", value: content.updated },
-        ...(brief ? [] : [{ label: "来源", value: source }]),
-        { label: "可见范围", value: visibility },
-        ...(brief
-          ? []
-          : [
-              { label: "开始日期", value: content.start },
-              { label: "截止日期", value: content.end },
-            ]),
-        { label: "备注", value: content.remark },
-      ]}
-    />
+    <DescriptionList>
+      <DescriptionItem label="负责人">{content.owner}</DescriptionItem>
+      <DescriptionItem label="部门">{content.department}</DescriptionItem>
+      <DescriptionItem label="金额">{formatAmount(content.amount)} 元</DescriptionItem>
+      <DescriptionItem label="更新时间">{content.updated}</DescriptionItem>
+      {!brief && <DescriptionItem label="来源">{source}</DescriptionItem>}
+      <DescriptionItem label="可见范围">{visibility}</DescriptionItem>
+      {!brief && (
+        <>
+          <DescriptionItem label="开始日期">{content.start}</DescriptionItem>
+          <DescriptionItem label="截止日期">{content.end}</DescriptionItem>
+        </>
+      )}
+      <DescriptionItem label="备注">{content.remark}</DescriptionItem>
+    </DescriptionList>
   </Card>
 );
 

@@ -31,12 +31,16 @@ export function AccordionDemo() {
       </Row>
       <Row label="能展开几项">
         <Accordion multiple defaultValue={["remind"]} className="w-130">
-          <AccordionItem value="remind" title="提醒方式" extra={mail ? "已开启 1 项" : "没有开启"}>
+          <AccordionItem
+            value="remind"
+            title="提醒方式"
+            trailing={mail ? "已开启 1 项" : "没有开启"}
+          >
             <Checkbox checked={mail} onCheckedChange={setMail}>
               每天 9:00 发到邮箱
             </Checkbox>
           </AccordionItem>
-          <AccordionItem value="more" title="更多选项" extra="补充">
+          <AccordionItem value="more" title="更多选项" trailing="补充">
             第二段内容。
           </AccordionItem>
         </Accordion>

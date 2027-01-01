@@ -1,7 +1,7 @@
 import { ArrowLeft, CircleCheck, MousePointerClick } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
-import { DescriptionList } from "@ui/admin/description-list";
+import { Copyable, DescriptionItem, DescriptionList } from "@ui/admin/description-list";
 import { cx } from "@ui/admin/lib";
 import { ListGroup } from "@ui/admin/list-item";
 import { PageState } from "@ui/admin/page-state";
@@ -208,13 +208,19 @@ export function ApprovalInbox({
               key={item.id}
               className="relative flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6 max-md:px-4 max-md:py-4"
             >
-              <DescriptionList
-                items={[
-                  { label: "申请编号", value: item.code, copy: item.code },
-                  { label: "部门", value: item.department },
-                  ...item.fields,
-                ]}
-              />
+              <DescriptionList>
+                <DescriptionItem label="申请编号">
+                  <Copyable label="申请编号" text={item.code}>
+                    {item.code}
+                  </Copyable>
+                </DescriptionItem>
+                <DescriptionItem label="部门">{item.department}</DescriptionItem>
+                {item.fields.map(({ label, value }) => (
+                  <DescriptionItem key={label} label={label}>
+                    {value}
+                  </DescriptionItem>
+                ))}
+              </DescriptionList>
               {item.expenses && (
                 <>
                   <h3 className="text-ui-md font-ui-semibold text-ui-text-primary">费用明细</h3>
