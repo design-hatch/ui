@@ -112,7 +112,13 @@ export function Table({ label, columns, rows, className, classNames }: TableProp
                     <span className="max-w-1/2 shrink-0 font-ui-regular text-ui-text-secondary ui-tablet:hidden">
                       {title}
                     </span>
-                    <div className={cx("min-w-0 wrap-anywhere max-ui-tablet:text-end", narrow)}>
+                    <div
+                      className={cx(
+                        // 直接放进来的图标、转圈也跟着文字靠右
+                        "min-w-0 wrap-anywhere max-ui-tablet:text-end [&>svg]:inline-block [&>svg]:align-middle",
+                        narrow,
+                      )}
+                    >
                       {value}
                     </div>
                   </td>

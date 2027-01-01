@@ -64,6 +64,8 @@ export function CompareTable({ groups, ...table }: CompareTableProps) {
 const line = "border-t border-ui-border-subtle";
 /** 不画线的也留着那 1，文字才和旁边的对齐 */
 const noLine = "border-t border-transparent";
+/** 直接放进来的图标、转圈也跟着文字居中、靠右，不然都停在最左边 */
+const icons = "[&>svg]:inline-block [&>svg]:align-middle";
 /** 突出的那一列。高对比度下没有底色，两边画线框起来 */
 const raised = "bg-ui-brand-subtle forced-colors:border-x";
 
@@ -173,6 +175,7 @@ function FullTable({ label, columns, groups, className, classNames }: CompareTab
                       key={value}
                       className={mergeClasses(
                         "h-14 px-4 py-3 text-center",
+                        icons,
                         highlighted ? cx(noLine, raised) : line,
                         highlighted && row === lastRow && "rounded-b-ui-xl forced-colors:border-b",
                         classNames?.cell,
@@ -255,6 +258,7 @@ function OneByOne({ label, columns, groups, className, classNames }: CompareTabl
                         <td
                           className={mergeClasses(
                             "h-12 py-2.5 text-right font-ui-medium",
+                            icons,
                             border,
                             classNames?.cell,
                           )}
@@ -290,13 +294,7 @@ function Value({ children }: { children: ReactNode }) {
     const Icon = children ? Check : Minus;
     return (
       <>
-        <Icon
-          size={20}
-          className={cx(
-            "inline-block align-middle",
-            children ? "text-ui-brand-text" : "text-ui-text-tertiary",
-          )}
-        />
+        <Icon size={20} className={children ? "text-ui-brand-text" : "text-ui-text-tertiary"} />
         <span className="sr-only">{children ? "包含" : "不包含"}</span>
       </>
     );
