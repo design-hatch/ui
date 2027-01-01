@@ -117,7 +117,12 @@ export function MenuItem({
         danger
           ? "not-data-disabled:text-ui-error-text not-data-disabled:data-highlighted:after:bg-ui-error-muted"
           : "not-data-disabled:text-ui-text-primary",
-        selected && "bg-ui-brand-muted ground-ui-picked",
+        selected &&
+          cx(
+            "bg-ui-brand-muted ground-ui-picked",
+            // 高对比度下看不出底色，描一圈细的；停着的那一行已经有粗的
+            "forced-colors:not-data-highlighted:outline forced-colors:not-data-highlighted:-outline-offset-1",
+          ),
         className,
       )}
     >

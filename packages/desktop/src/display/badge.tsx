@@ -48,9 +48,9 @@ export function Badge({ count, max = 99, text, tone = "error", className }: Badg
     <span
       className={mergeClasses(
         "inline-flex shrink-0 items-center justify-center rounded-ui-full text-ui-2xs font-ui-semibold whitespace-nowrap",
-        // 不用 border：高对比度下文字会垫一块底，把它盖掉一截
+        // 不用 border：高对比度下文字会垫一块底，把它盖掉一截。画在里面，放进会截断的一行里也不会被裁掉
         filled
-          ? cx(pill, "forced-colors:outline", look.box)
+          ? cx(pill, "forced-colors:outline forced-colors:-outline-offset-1", look.box)
           : cx(dot, look.dot),
         count !== undefined && "font-ui-number",
         filled &&
