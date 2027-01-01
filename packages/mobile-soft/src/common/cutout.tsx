@@ -16,22 +16,20 @@ export type Frame = Size & {
   top: number;
 };
 
-/**
- * 压暗层 Cutout：盖在画面上，中间挖出一个框。裁剪框用它，应用自己做取景框这类也用它。
- * 画成一整块：用几块半透明的底色拼起来，Android 上接缝处会叠出一条线
- */
-export function Cutout({
-  area,
-  frame: { left, top, width, height },
-  radius = 0,
-}: {
+export type CutoutProps = {
   /** 整块画面的大小 */
   area: Size;
   /** 挖出来的框，在画面里的位置和大小 */
   frame: Frame;
   /** 框的圆角，圆形就是宽的一半 */
   radius?: number;
-}) {
+};
+
+/**
+ * 压暗层 Cutout：盖在画面上，中间挖出一个框。裁剪框用它，应用自己做取景框这类也用它。
+ * 画成一整块：用几块半透明的底色拼起来，Android 上接缝处会叠出一条线
+ */
+export function Cutout({ area, frame: { left, top, width, height }, radius = 0 }: CutoutProps) {
   const color = useColor("bg-media-overlay");
   // Android 上画布的大小会舍去零头，右边和下边会漏出一条 1 像素的线
   const fullWidth = Math.ceil(area.width);

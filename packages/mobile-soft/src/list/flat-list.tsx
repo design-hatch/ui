@@ -142,12 +142,12 @@ export function FlatList<Item>({
   );
 }
 
-function SectionTitle({
-  title,
-}: {
+type SectionTitleProps = {
   /** 这一组的标题 */
   title: string;
-}) {
+};
+
+function SectionTitle({ title }: SectionTitleProps) {
   return (
     <View style={{ height: TITLE_HEIGHT }} className="justify-end bg-soft-bg-surface px-4 pb-1">
       <Text numberOfLines={1} className="text-soft-sm font-soft-medium text-soft-text-secondary">

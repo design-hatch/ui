@@ -73,6 +73,11 @@ export function CropFrame({ className, testID, ...props }: CropFrameProps) {
   );
 }
 
+type CropperProps = Omit<CropFrameProps, "className" | "testID"> & {
+  /** 整块画面有多大，量出来以后才画 */
+  area: Size;
+};
+
 function Cropper({
   image,
   imageSize,
@@ -83,10 +88,7 @@ function Cropper({
   insets,
   hint = "拖动或双指缩放，调整到合适的位置",
   area,
-}: Omit<CropFrameProps, "className" | "testID"> & {
-  /** 整块画面有多大，量出来以后才画 */
-  area: Size;
-}) {
+}: CropperProps) {
   const circle = shape === "circle";
   const aspect = circle ? 1 : ratio;
 
@@ -142,13 +144,13 @@ function Cropper({
   );
 }
 
-/** 横竖各两条，把框分成三等份 */
-function Grid({
-  circle,
-}: {
+type GridProps = {
   /** 框是不是圆形，网格线要裁在圆里面 */
   circle: boolean;
-}) {
+};
+
+/** 横竖各两条，把框分成三等份 */
+function Grid({ circle }: GridProps) {
   return (
     <View className={cx("flex-1 overflow-hidden", circle && "rounded-soft-full")}>
       <View className="absolute inset-y-0 left-1/3 w-px bg-soft-text-on-media opacity-60" />

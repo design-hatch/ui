@@ -28,7 +28,7 @@ export type InputProps = Omit<
 >;
 
 /** 几种框都有的属性 */
-export type FieldBoxProps = {
+export type FieldCommonProps = {
   /** 标签，写要填什么，例如“手机号” */
   label: string;
   /** 框下面的说明；有 error 时换成错误文字 */
@@ -77,6 +77,17 @@ type FieldState = {
 /** 大字是 16，缩小后是 12 */
 const SMALL = 12 / 16;
 
+export type FieldLabelProps = FieldState & {
+  /** 标签的文字 */
+  label: string;
+  /** 标签留在输入的位置上，没有缩到上面 */
+  collapsed: boolean;
+  /** 标签留在原位时离顶部多远，默认 0 */
+  offset?: number;
+  /** 使用方给标签写的类名 */
+  className?: string;
+};
+
 /**
  * 会缩到上面的标签。移动时缩放大字，停下来换成真正的 12 号字，所以有两份，同一时刻只看得到一份。
  * offset 是标签留在原位时离顶部多远
@@ -91,16 +102,7 @@ export function FieldLabel({
   readOnly,
   sunken,
   className,
-}: FieldState & {
-  /** 标签的文字 */
-  label: string;
-  /** 标签留在输入的位置上，没有缩到上面 */
-  collapsed: boolean;
-  /** 标签留在原位时离顶部多远，默认 0 */
-  offset?: number;
-  /** 使用方给标签写的类名 */
-  className?: string;
-}) {
+}: FieldLabelProps) {
   const progress = useSharedValue(collapsed ? 0 : 1);
   useEffect(() => {
     progress.set(move(collapsed ? 0 : 1, "fast"));
@@ -148,16 +150,15 @@ export function FieldLabel({
   );
 }
 
-/** 没填时右侧的“必填”“选填” */
-export function FieldRequirement({
-  sunken,
-  children,
-}: {
+export type FieldRequirementProps = {
   /** 在凹陷底色上：字深一档才看得清 */
   sunken?: boolean;
   /** 填写要求，例如“必填” */
   children: string;
-}) {
+};
+
+/** 没填时右侧的“必填”“选填” */
+export function FieldRequirement({ sunken, children }: FieldRequirementProps) {
   return (
     <Text
       className={cx(
@@ -169,6 +170,22 @@ export function FieldRequirement({
     </Text>
   );
 }
+
+export type FieldBoxProps = FieldCommonProps &
+  FieldState & {
+    /** 按部位加类名，改局部的样子 */
+    classNames?: FieldClassNames;
+    /** 标签留在输入的位置上，没有缩到上面。这时右侧显示填写要求 */
+    collapsed: boolean;
+    /** 不显示标签，默认显示 */
+    hideLabel?: boolean;
+    /** 框里左边放的内容 */
+    leading?: ReactNode;
+    /** 框里右边放的内容 */
+    trailing?: ReactNode;
+    /** 标签下面的内容，例如输入框、选好的文字 */
+    children: ReactNode;
+  } & Omit<PressableProps, "children" | "className" | "style" | "disabled">;
 
 /** 默认高 60 的框（变量 field；低于 58 不起作用，里面的两行和留白撑着）：左边 leading，中间标签和内容，右边填写要求和 trailing。其余属性传给可点的那一块 */
 export function FieldBox({
@@ -188,21 +205,7 @@ export function FieldBox({
   className,
   classNames,
   ...pressable
-}: FieldBoxProps &
-  FieldState & {
-    /** 按部位加类名，改局部的样子 */
-    classNames?: FieldClassNames;
-    /** 标签留在输入的位置上，没有缩到上面。这时右侧显示填写要求 */
-    collapsed: boolean;
-    /** 不显示标签，默认显示 */
-    hideLabel?: boolean;
-    /** 框里左边放的内容 */
-    leading?: ReactNode;
-    /** 框里右边放的内容 */
-    trailing?: ReactNode;
-    /** 标签下面的内容，例如输入框、选好的文字 */
-    children: ReactNode;
-  } & Omit<PressableProps, "children" | "className" | "style" | "disabled">) {
+}: FieldBoxProps) {
   const disabled = useDisabled(wantsDisabled);
   return (
     <View className={withClasses("gap-1.5", className)}>
@@ -260,8 +263,9 @@ export function FieldBox({
   );
 }
 
-export type InputFieldProps = InputProps &
-  FieldBoxProps & {
+/** 文本框和密码框都有的属性 */
+export type InputCommonProps = InputProps &
+  FieldCommonProps & {
     /** 从外面让它开始输入，拿到的是带 focus 的 TextInputHandle */
     ref?: Ref<TextInputHandle>;
     /** 输入框里的文字，由使用方保存 */
@@ -273,6 +277,15 @@ export type InputFieldProps = InputProps &
     /** 不显示标签，例如对话框里标题已经说明了要填什么 */
     hideLabel?: boolean;
   };
+
+export type InputFieldProps = InputCommonProps & {
+  /** 按部位加类名，改局部的样子 */
+  classNames?: FieldClassNames;
+  /** 框里左边放的内容 */
+  leading?: ReactNode;
+  /** 框里右边放的内容，参数是现在是不是正在输入 */
+  trailing?: (focused: boolean) => ReactNode;
+};
 
 /** 单行输入：文本框和密码框都是它，只有左右两边放的东西不同 */
 export function InputField({
@@ -296,14 +309,7 @@ export function InputField({
   onBlur,
   autoFocus,
   ...rest
-}: InputFieldProps & {
-  /** 按部位加类名，改局部的样子 */
-  classNames?: FieldClassNames;
-  /** 框里左边放的内容 */
-  leading?: ReactNode;
-  /** 框里右边放的内容，参数是现在是不是正在输入 */
-  trailing?: (focused: boolean) => ReactNode;
-}) {
+}: InputFieldProps) {
   const disabled = useDisabled(wantsDisabled);
   const input = useTextInput({
     ref,

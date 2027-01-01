@@ -88,15 +88,7 @@ export function Tabs<Value extends string>({
   );
 }
 
-function Tab({
-  label,
-  count,
-  disabled: wantsDisabled,
-  selected,
-  onPress,
-  onLayout,
-  className,
-}: TabItem & {
+type TabProps = TabItem & {
   /** 是不是选中的那一项 */
   selected: boolean;
   /** 点了这一项时调用 */
@@ -105,7 +97,17 @@ function Tab({
   onLayout: (event: LayoutChangeEvent) => void;
   /** 这一项的宽度，等分时用 */
   className?: string;
-}) {
+};
+
+function Tab({
+  label,
+  count,
+  disabled: wantsDisabled,
+  selected,
+  onPress,
+  onLayout,
+  className,
+}: TabProps) {
   const disabled = useDisabled(wantsDisabled);
   const tab = usePressable({ onPress, disabled });
   return (

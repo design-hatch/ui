@@ -3,7 +3,7 @@ import {
   FieldLabel,
   FieldNote,
   FieldOutline,
-  type FieldBoxProps,
+  type FieldCommonProps,
   FieldRequirement,
   FieldSurface,
   type InputProps,
@@ -17,7 +17,7 @@ import { Text, TextInput } from "../common/text";
 const LINE = 24;
 
 export type TextAreaProps = Omit<InputProps, "maxLength" | "numberOfLines"> &
-  FieldBoxProps & {
+  FieldCommonProps & {
     /** 输入框里的文字，由使用方保存 */
     value: string;
     /** 文字变了就调用，参数是改完以后的全部文字 */

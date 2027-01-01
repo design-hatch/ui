@@ -5,7 +5,7 @@ import { Text } from "../common/text";
 import { useDisabled } from "../common/environment";
 
 /** 复选和单选共用的部分 */
-export type ChoiceRowProps = {
+export type ChoiceProps = {
   /** 框或圈后面的文字，点它也能选中 */
   label: string;
   /**
@@ -23,6 +23,13 @@ export type ChoiceRowProps = {
   testID?: string;
 };
 
+export type ChoiceRowProps = ChoiceProps & {
+  /** 点整行时调用 */
+  onPress: () => void;
+  /** 画出框或圈 */
+  mark: (pressed: boolean) => ReactNode;
+};
+
 /** 前面是框或圈，后面是文字，点文字也能选中。放在竖排里时整行都能点 */
 export function ChoiceRow({
   onPress,
@@ -32,12 +39,7 @@ export function ChoiceRow({
   disabled: wantsDisabled,
   className,
   testID,
-}: ChoiceRowProps & {
-  /** 点整行时调用 */
-  onPress: () => void;
-  /** 画出框或圈 */
-  mark: (pressed: boolean) => ReactNode;
-}) {
+}: ChoiceRowProps) {
   const disabled = useDisabled(wantsDisabled);
   return (
     <Pressable

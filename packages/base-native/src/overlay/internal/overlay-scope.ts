@@ -17,17 +17,19 @@ export type OverlayOuter = {
 
 export const Outer = createContext<OverlayOuter>({ open: true, nested: false, setInner: () => {} });
 
+export type OverlayScopeResult = {
+  /** 传给 Outer，里面的浮层据此知道外面还开没开 */
+  scope: OverlayOuter;
+  /** 里面还有浮层没撤完，这时不能把这一页设成不显示 */
+  busy: boolean;
+};
+
 /**
  * 换页以后还留着、只是不画的一页：active 变成假时，里面的浮层都收起来，换回来时还没关的再出现。
  * 不收的话，它们看不见了却还占着位置，iOS 上别的页面的浮层出不来。
  * scope 传给 Outer；busy 是真时还有浮层没撤完，这时不能把这一页设成不显示：iOS 上窗口会跟着被拿掉，等不到撤完的通知
  */
-export function useOverlayScope(active: boolean): {
-  /** 传给 Outer，里面的浮层据此知道外面还开没开 */
-  scope: OverlayOuter;
-  /** 里面还有浮层没撤完，这时不能把这一页设成不显示 */
-  busy: boolean;
-} {
+export function useOverlayScope(active: boolean): OverlayScopeResult {
   const { open, nested, setInner: setOuterInner } = useContext(Outer);
   const [inner, setCount] = useState(0);
   const setInner = useCallback<OverlayOuter["setInner"]>(

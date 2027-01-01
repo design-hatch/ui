@@ -6,16 +6,15 @@ import { Text } from "../common/text";
 /** 是不是最后一项：最后一项下面没有连线 */
 const Last = createContext(false);
 
-/** 时间线 Timeline：从上往下排的几步，左边一条线串起来。按时间排时最新的在最上面 */
-export function Timeline({
-  className,
-  children,
-}: {
+export type TimelineProps = {
   /** 只用来排布，例如 px-4 */
   className?: string;
   /** 几个 TimelineItem，从上往下排 */
   children: ReactNode;
-}) {
+};
+
+/** 时间线 Timeline：从上往下排的几步，左边一条线串起来。按时间排时最新的在最上面 */
+export function Timeline({ className, children }: TimelineProps) {
   const items = Children.toArray(children);
   return (
     <View className={className}>

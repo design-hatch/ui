@@ -124,11 +124,7 @@ export function Slider<Value extends number | SliderRange>({
   );
 }
 
-/** 能走的距离：轨道去掉所有圆钮的位置 */
-function Lane({
-  sides,
-  children,
-}: {
+type LaneProps = {
   /** 左右各让出多少，给圆钮留位置 */
   sides: {
     /** 左边让出多少 */
@@ -138,7 +134,10 @@ function Lane({
   };
   /** 放在这一段距离里的东西 */
   children: ReactNode;
-}) {
+};
+
+/** 能走的距离：轨道去掉所有圆钮的位置 */
+function Lane({ sides, children }: LaneProps) {
   return (
     <View pointerEvents="box-none" className="absolute inset-y-0 justify-center" style={sides}>
       {children}
@@ -146,19 +145,17 @@ function Lane({
   );
 }
 
-/** 一段轨道。from、to 是两头的圆钮，没有圆钮的一头到底 */
-function Segment({
-  from,
-  to,
-  className,
-}: {
+type SegmentProps = {
   /** 左边那个圆钮走到了哪里，从 0 到 1。不传就从最左边开始 */
   from?: SharedValue<number>;
   /** 右边那个圆钮走到了哪里，从 0 到 1。不传就到最右边 */
   to?: SharedValue<number>;
   /** 这一段的颜色 */
   className: string;
-}) {
+};
+
+/** 一段轨道。from、to 是两头的圆钮，没有圆钮的一头到底 */
+function Segment({ from, to, className }: SegmentProps) {
   const ends = useAnimatedStyle(() => ({
     left: `${(from ? from.get() : 0) * 100}%`,
     right: `${(1 - (to ? to.get() : 1)) * 100}%`,
@@ -170,18 +167,16 @@ function Segment({
   );
 }
 
-function Knob({
-  ratio,
-  pressed,
-  disabled,
-}: {
+type KnobProps = {
   /** 圆钮走到了哪里，从 0 到 1 */
   ratio: SharedValue<number>;
   /** 手指是不是按着，按着时换成按下的样子 */
   pressed: boolean;
   /** 禁用的样子 */
   disabled: boolean;
-}) {
+};
+
+function Knob({ ratio, pressed, disabled }: KnobProps) {
   const place = useAnimatedStyle(() => ({ left: `${ratio.get() * 100}%` }));
   return (
     <Animated.View style={[{ position: "absolute", width: KNOB, height: KNOB }, place]}>

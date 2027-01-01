@@ -9,14 +9,7 @@ export function clampPage(page: number, count: number): number {
   return Math.max(0, Math.min(page, count - 1));
 }
 
-/** 每一张停住时滚到哪里。最后一张靠右停，右边不留一块空 */
-export function carouselStops({
-  count,
-  width,
-  slide,
-  gap,
-  margin,
-}: {
+export type CarouselStopsParams = {
   /** 一共几张 */
   count: number;
   /** 整个轮播多宽 */
@@ -27,7 +20,10 @@ export function carouselStops({
   gap: number;
   /** 第一张离左边、最后一张离右边的距离 */
   margin: number;
-}): number[] {
+};
+
+/** 每一张停住时滚到哪里。最后一张靠右停，右边不留一块空 */
+export function carouselStops({ count, width, slide, gap, margin }: CarouselStopsParams): number[] {
   const step = slide + gap;
   const end = Math.max(0, margin * 2 + step * (count - 1) + slide - width);
   return Array.from({ length: count }, (_, page) => Math.min(page * step, end));

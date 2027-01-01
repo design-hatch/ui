@@ -35,17 +35,12 @@ export function Drawer({ visible, onClose, ...panel }: DrawerProps) {
   );
 }
 
-function Panel({
-  onClose,
-  progress,
-  header,
-  children,
-  footer,
-  testID,
-}: Omit<DrawerProps, "visible"> & {
+type PanelProps = Omit<DrawerProps, "visible"> & {
   /** 出现的进度：0 是没出现，1 是完全出现 */
   progress: SharedValue<number>;
-}) {
+};
+
+function Panel({ onClose, progress, header, children, footer, testID }: PanelProps) {
   const insets = useSafeAreaInsets();
   const { width: screen } = useWindowDimensions();
   const width = Math.min(screen - 56, 304 + insets.left);

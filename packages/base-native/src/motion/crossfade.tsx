@@ -51,13 +51,7 @@ export function Crossfade({ id, motion, children }: CrossfadeProps) {
   );
 }
 
-function Layer({
-  motion,
-  fadeIn = false,
-  leaving = false,
-  onGone,
-  children,
-}: {
+type LayerProps = {
   /** 所在组件库的那一份动效 */
   motion: Motion;
   /** 出现时要不要淡入。第一次显示的那一份不用 */
@@ -68,7 +62,9 @@ function Layer({
   onGone?: () => void;
   /** 这一份内容 */
   children: ReactNode;
-}) {
+};
+
+function Layer({ motion, fadeIn = false, leaving = false, onGone, children }: LayerProps) {
   const progress = useSharedValue(fadeIn ? 0 : 1);
   // 还在显示时量好的宽度，离开时用。离开以后不再量，那时的宽度是下面写死的
   const [width, setWidth] = useState<number>();

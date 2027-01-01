@@ -84,16 +84,16 @@ function afterWindowGone(run: () => void): () => void {
   };
 }
 
+type WindowEndProps = {
+  /** 窗口里的内容卸载时调用 */
+  onEnd: () => void;
+};
+
 /**
  * 放在 Modal 里面，Modal 不再渲染内容时通知。
  * 不用 Modal 的 onDismiss：Android 没有；iOS 上原生视图会复用，上一个窗口的通知可能发给下一个，自己的反而收不到
  */
-function WindowEnd({
-  onEnd,
-}: {
-  /** 窗口里的内容卸载时调用 */
-  onEnd: () => void;
-}) {
+function WindowEnd({ onEnd }: WindowEndProps) {
   useEffect(() => onEnd, [onEnd]);
   return null;
 }

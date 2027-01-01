@@ -67,24 +67,14 @@ const reachOf = ({ arrow, gap }: BubbleShape) => arrow.height - arrow.overlap + 
 export function bubbleWidest(
   side: BubbleSide,
   { x, width }: BubbleTarget,
-  screen: {
-    /** 屏幕的宽 */
-    width: number;
-  },
+  screen: Pick<BubbleSize, "width">,
   shape: BubbleShape,
 ): number {
   if (side === "top" || side === "bottom") return screen.width - shape.margin * 2;
   return Math.max(x, screen.width - x - width) - reachOf(shape) - shape.margin;
 }
 
-/** 算出气泡放在哪里、箭头在气泡边上的哪个位置。想放的那一边放不下、对面放得下，就换到对面 */
-export function placeBubble({
-  wanted,
-  target,
-  bubble,
-  screen,
-  shape,
-}: {
+export type PlaceBubbleParams = {
   /** 想放在目标的哪一边 */
   wanted: BubbleSide;
   /** 目标在屏幕上的位置和大小 */
@@ -100,14 +90,25 @@ export function placeBubble({
   };
   /** 气泡和箭头的尺寸 */
   shape: BubbleShape;
-}): {
+};
+
+export type PlaceBubbleResult = {
   /** 最后放在了哪一边，放不下时会和 wanted 相反 */
   side: BubbleSide;
   /** 气泡在屏幕上的位置 */
   bubble: Position;
   /** 箭头在气泡边上的位置 */
   arrow: Position;
-} {
+};
+
+/** 算出气泡放在哪里、箭头在气泡边上的哪个位置。想放的那一边放不下、对面放得下，就换到对面 */
+export function placeBubble({
+  wanted,
+  target,
+  bubble,
+  screen,
+  shape,
+}: PlaceBubbleParams): PlaceBubbleResult {
   const { arrow, margin } = shape;
   const reach = reachOf(shape);
   const room: Record<BubbleSide, boolean> = {

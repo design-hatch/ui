@@ -1,11 +1,11 @@
-import { FieldBox, type FieldBoxProps, isCollapsed } from "../parts/field-box";
+import { FieldBox, type FieldCommonProps, isCollapsed } from "../parts/field-box";
 import { CollapseIcon, ExpandIcon } from "../common/icons";
 import { usePressable } from "@ui/base-native/pressable";
 import { useDisabled, useSunken } from "../common/environment";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { Text } from "../common/text";
 
-export type SelectFieldProps = FieldBoxProps & {
+export type SelectFieldProps = FieldCommonProps & {
   /** 选好的内容，直接显示出来；没选时传空字符串 */
   value: string;
   /** 点按时调用，由使用方打开选择器或日历 */

@@ -69,6 +69,11 @@ export function SnapSheet(props: SnapSheetProps) {
   );
 }
 
+type SnapPanelProps = SnapSheetProps & {
+  /** 父级有多高，用来算三档各停在哪里 */
+  area: number;
+};
+
 function SnapPanel({
   title,
   half,
@@ -79,10 +84,7 @@ function SnapPanel({
   children,
   testID,
   area,
-}: SnapSheetProps & {
-  /** 父级有多高，用来算三档各停在哪里 */
-  area: number;
-}) {
+}: SnapPanelProps) {
   const insets = useSafeAreaInsets();
   const sides = useSheetSides();
   const [level, setLevel] = useState(defaultLevel);

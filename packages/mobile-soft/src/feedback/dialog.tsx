@@ -119,11 +119,11 @@ export function Dialog({
   );
 }
 
-function DialogError({
-  text,
-}: {
+type DialogErrorProps = {
   /** 没做成的原因 */
   text: string;
-}) {
+};
+
+function DialogError({ text }: DialogErrorProps) {
   return <Text className="text-center text-soft-md text-soft-error-text">{text}</Text>;
 }

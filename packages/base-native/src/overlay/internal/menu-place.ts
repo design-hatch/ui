@@ -46,18 +46,20 @@ export type MenuSize = {
   margin: number;
 };
 
+export type PlaceMenuResult = {
+  /** 菜单的上边离屏幕上边多远 */
+  top: number;
+  /** 菜单的左边离屏幕左边多远 */
+  left: number;
+};
+
 /** 优先放在条目下方，放不下改到上方；上下都放不下就贴着安全区的底边，盖住一部分条目 */
 export function placeMenu(
   target: Box,
   { width, height, gap, margin }: MenuSize,
   screen: MenuScreen,
   align?: MenuAlign,
-): {
-  /** 菜单的上边离屏幕上边多远 */
-  top: number;
-  /** 菜单的左边离屏幕左边多远 */
-  left: number;
-} {
+): PlaceMenuResult {
   const below = target.y + target.height + gap;
   const above = target.y - gap - height;
   const lowest = screen.height - screen.bottom - height;

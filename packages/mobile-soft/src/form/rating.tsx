@@ -37,11 +37,7 @@ export function Rating({ value, onValueChange, className, testID }: RatingProps)
   );
 }
 
-function StarButton({
-  filled,
-  colors,
-  onPress,
-}: {
+type StarButtonProps = {
   /** 这颗星是不是点亮的 */
   filled: boolean;
   /** 两种状态的颜色 */
@@ -53,7 +49,9 @@ function StarButton({
   };
   /** 点了这颗星时调用 */
   onPress: () => void;
-}) {
+};
+
+function StarButton({ filled, colors, onPress }: StarButtonProps) {
   // 星星挨着，点按区域只补上下
   const button = usePackedPressable({ onPress });
   return (

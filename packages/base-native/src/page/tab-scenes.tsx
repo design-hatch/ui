@@ -63,14 +63,7 @@ export function TabScenes<Value extends string>({
     ));
 }
 
-function Scene({
-  motion,
-  active,
-  from,
-  to,
-  animated,
-  children,
-}: {
+type SceneProps = {
   /** 所在组件库的那一份动效 */
   motion: Motion;
   /** 是不是现在显示的那一页 */
@@ -83,7 +76,9 @@ function Scene({
   animated: boolean;
   /** 这一页的内容 */
   children: ReactNode;
-}) {
+};
+
+function Scene({ motion, active, from, to, animated, children }: SceneProps) {
   // 减弱动态效果时只淡入淡出，不移动
   const still = useReducedMotion();
   const opacity = useSharedValue(active && !animated ? 1 : 0);

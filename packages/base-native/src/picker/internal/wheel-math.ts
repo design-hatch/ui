@@ -48,15 +48,7 @@ export function rowUnder(away: number, [middle, near]: WheelRows): number {
   return Math.sign(away) * rows;
 }
 
-/** 松手以后停在哪一项。没在滚的时候点一下，选中点到的那一行；拖了、甩了就按速度滑一段 */
-export function wheelLanding({
-  grabbed,
-  travel,
-  row,
-  position,
-  speed,
-  last,
-}: {
+export type WheelLandingParams = {
   /** 按下时滚到了哪里 */
   grabbed: number;
   /** 手指最远离开按下的地方多少 */
@@ -69,34 +61,44 @@ export function wheelLanding({
   speed: number;
   /** 最后一项是第几项 */
   last: number;
-}): {
+};
+
+export type WheelLandingResult = {
   /** 停在第几项 */
   to: number;
   /** 这一下是点按，不是拖动 */
   tapped: boolean;
-} {
+};
+
+/** 松手以后停在哪一项。没在滚的时候点一下，选中点到的那一行；拖了、甩了就按速度滑一段 */
+export function wheelLanding({
+  grabbed,
+  travel,
+  row,
+  position,
+  speed,
+  last,
+}: WheelLandingParams): WheelLandingResult {
   "worklet";
   const tapped = travel < TAP && Number.isInteger(grabbed);
   const landing = tapped ? grabbed + row : position + speed / FRICTION;
   return { to: clamp(Math.round(landing), 0, last), tapped };
 }
 
-/**
- * 松手后滑到 to 要减速多快、滑几秒，开头接着手指的速度。
- * 剩下不到一行，或者要往回走时返回 undefined，直接归位
- */
-export function wheelSpin(
-  distance: number,
-  speed: number,
-  rowHeight: number,
-):
+export type WheelSpinResult =
   | {
       /** 减速有多快，越大停得越快 */
       friction: number;
       /** 滑几秒停下 */
       seconds: number;
     }
-  | undefined {
+  | undefined;
+
+/**
+ * 松手后滑到 to 要减速多快、滑几秒，开头接着手指的速度。
+ * 剩下不到一行，或者要往回走时返回 undefined，直接归位
+ */
+export function wheelSpin(distance: number, speed: number, rowHeight: number): WheelSpinResult {
   "worklet";
   if (Math.abs(distance) < 1 || distance * speed <= 0) return undefined;
   const friction = clamp(speed / distance, FRICTION, MAX_FRICTION);

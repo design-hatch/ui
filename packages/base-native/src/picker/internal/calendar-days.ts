@@ -45,23 +45,17 @@ export function isSelectable(day: Date, { min, max, isDisabled }: DayLimits): bo
   );
 }
 
+export type DayStateParams = DayLimits & {
+  /** 选中的那天，选一段时是开始日 */
+  start?: Date;
+  /** 结束日，只选一天时不传 */
+  end?: Date;
+  /** 正在看的那个月里的任意一天 */
+  month: Date;
+};
+
 /** month 是正在看的那个月里的任意一天。选中的和范围里的盖过禁用 */
-export function dayState(
-  day: Date,
-  {
-    start,
-    end,
-    month,
-    ...limits
-  }: DayLimits & {
-    /** 选中的那天，选一段时是开始日 */
-    start?: Date;
-    /** 结束日，只选一天时不传 */
-    end?: Date;
-    /** 正在看的那个月里的任意一天 */
-    month: Date;
-  },
-): DayState {
+export function dayState(day: Date, { start, end, month, ...limits }: DayStateParams): DayState {
   const at = dayNumber(day);
   if (start) {
     const from = dayNumber(start);

@@ -1,6 +1,6 @@
 import { useToggle } from "@ui/base-native/toggle";
 import { View } from "react-native";
-import { ChoiceRow, type ChoiceRowProps } from "../parts/choice-row";
+import { ChoiceRow, type ChoiceProps } from "../parts/choice-row";
 import { CheckIcon, MinusIcon } from "../common/icons";
 import { cx, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
@@ -15,7 +15,7 @@ import { useDisabled } from "../common/environment";
  */
 export type CheckboxValue = boolean | "mixed";
 
-export type CheckboxProps = ChoiceRowProps & {
+export type CheckboxProps = ChoiceProps & {
   /** 选没选中，由使用方保存 */
   value: CheckboxValue;
   /** 部分选中时点一下，变成已选 */

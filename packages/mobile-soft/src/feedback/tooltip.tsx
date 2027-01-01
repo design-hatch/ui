@@ -78,12 +78,7 @@ export function Tooltip({
   );
 }
 
-function Bubble({
-  text,
-  target,
-  placement,
-  progress,
-}: {
+type BubbleProps = {
   /** 气泡里的文字 */
   text: string;
   /** 目标在屏幕上的位置和大小 */
@@ -92,7 +87,9 @@ function Bubble({
   placement: TooltipPlacement;
   /** 出现的进度：0 是没出现，1 是完全出现 */
   progress: SharedValue<number>;
-}) {
+};
+
+function Bubble({ text, target, placement, progress }: BubbleProps) {
   const color = useColor("brand-solid");
   const insets = useSafeAreaInsets();
   const { side, onLayout, style, arrow } = useBubble({ target, placement, shape: SHAPE, insets });

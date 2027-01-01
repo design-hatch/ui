@@ -79,18 +79,16 @@ export function Stepper({
   );
 }
 
-function StepButton({
-  icon: Icon,
-  disabled,
-  onPress,
-}: {
+type StepButtonProps = {
   /** 加号或减号 */
   icon: IconComponent;
   /** 到头了，或者整个禁用了 */
   disabled: boolean;
   /** 点按时加或减一次 */
   onPress: () => void;
-}) {
+};
+
+function StepButton({ icon: Icon, disabled, onPress }: StepButtonProps) {
   const color = useColor(disabled ? "text-disabled" : "text-primary");
   const button = usePressable({ disabled, onPress });
   return (

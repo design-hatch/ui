@@ -74,18 +74,14 @@ export function SegmentedControl<Value extends string>({
   );
 }
 
-function Segment({
-  label,
-  icon: Icon,
-  disabled: wantsDisabled,
-  selected,
-  onPress,
-}: SegmentItem & {
+type SegmentProps = SegmentItem & {
   /** 是不是选中的那一段 */
   selected: boolean;
   /** 点了这一段时调用 */
   onPress: () => void;
-}) {
+};
+
+function Segment({ label, icon: Icon, disabled: wantsDisabled, selected, onPress }: SegmentProps) {
   const disabled = useDisabled(wantsDisabled);
   const iconColor = useColor(
     disabled ? "text-disabled" : selected ? "text-primary" : "text-secondary",

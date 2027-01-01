@@ -33,19 +33,17 @@ export function outward(edge: SheetEdge, x: number, y: number): number {
   return edge === "bottom" || edge === "right" ? along : -along;
 }
 
-/** 松手以后该不该关。distance、velocity 是往外的，size 是面板在这个方向上有多大 */
-export function shouldClose({
-  distance,
-  velocity,
-  size,
-}: {
+export type ShouldCloseParams = {
   /** 往外拖了多远 */
   distance: number;
   /** 松手时往外的速度，往里是负的 */
   velocity: number;
   /** 面板在拖动的方向上有多大 */
   size: number;
-}): boolean {
+};
+
+/** 松手以后该不该关。distance、velocity 是往外的，size 是面板在这个方向上有多大 */
+export function shouldClose({ distance, velocity, size }: ShouldCloseParams): boolean {
   "worklet";
   // 往里推过了头再往外甩，面板其实没动过，不算
   return distance > 0 && (distance > size * FAR || velocity > FAST);
@@ -59,6 +57,15 @@ export type SheetPull = {
   pulled: number;
 };
 
+export type SplitPullParams = {
+  /** 手指从按下起往外一共走了多远，往里是负的 */
+  moved: number;
+  /** 手指按在列表上。按在标题栏这些地方是假 */
+  onList: boolean;
+  /** 列表正好滚到顶 */
+  atTop: boolean;
+};
+
 /**
  * 手指按着面板里的列表拖时，走过的路怎么分给列表和面板：
  * 列表没滚到顶、或者手指往里推，归列表；滚到顶以后再往外走的归面板。
@@ -67,18 +74,7 @@ export type SheetPull = {
  */
 export function splitPull(
   { taken, pulled }: SheetPull,
-  {
-    moved,
-    onList,
-    atTop,
-  }: {
-    /** 手指从按下起往外一共走了多远，往里是负的 */
-    moved: number;
-    /** 手指按在列表上。按在标题栏这些地方是假 */
-    onList: boolean;
-    /** 列表正好滚到顶 */
-    atTop: boolean;
-  },
+  { moved, onList, atTop }: SplitPullParams,
 ): SheetPull {
   "worklet";
   const list = onList && pulled <= 0 && (!atTop || moved < taken);

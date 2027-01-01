@@ -37,16 +37,15 @@ export function Stat({ label, value, unit, footer, className }: StatProps) {
   );
 }
 
-/** 统计组 StatGroup：几个 Stat 合成一张卡片，平分宽度 */
-export function StatGroup({
-  className,
-  children,
-}: {
+export type StatGroupProps = {
   /** 只用来排布，例如 mx-4 */
   className?: string;
   /** 几个 Stat，平分宽度 */
   children: ReactNode;
-}) {
+};
+
+/** 统计组 StatGroup：几个 Stat 合成一张卡片，平分宽度 */
+export function StatGroup({ className, children }: StatGroupProps) {
   return (
     <View
       className={cx(

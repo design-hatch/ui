@@ -53,13 +53,13 @@ export function PageIndicator({
   );
 }
 
-/** 换页时，旧的缩短、新的拉长，总宽度不变 */
-function Dot({
-  active,
-}: {
+type DotProps = {
   /** 是不是当前那一页 */
   active: boolean;
-}) {
+};
+
+/** 换页时，旧的缩短、新的拉长，总宽度不变 */
+function Dot({ active }: DotProps) {
   const progress = useFollow({ motion, to: active ? 1 : 0 });
   const stretch = useAnimatedStyle(() => ({
     width: DOT.side + (DOT.active - DOT.side) * progress.get(),

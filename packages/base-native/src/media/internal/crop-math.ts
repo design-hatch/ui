@@ -42,20 +42,18 @@ export function cropReach(image: Size, aspect: number, zoom: number) {
   };
 }
 
+/** 放大了几倍、框对着原图的哪里。可以是想要的，也可以是归位以后的 */
+export type CropPosition = {
+  /** 放大到几倍，1 是刚好铺满框 */
+  zoom: number;
+  /** 框的中心对着原图的哪里，横向 */
+  x: number;
+  /** 框的中心对着原图的哪里，纵向 */
+  y: number;
+};
+
 /** 归位：倍数在 1 到 maxZoom 之间，中心挪到最近的、图片铺满框的地方 */
-export function settleCrop(
-  image: Size,
-  aspect: number,
-  maxZoom: number,
-  wanted: {
-    /** 想放大到几倍，1 是刚好铺满框 */
-    zoom: number;
-    /** 框的中心想对着原图的哪里，横向 */
-    x: number;
-    /** 框的中心想对着原图的哪里，纵向 */
-    y: number;
-  },
-) {
+export function settleCrop(image: Size, aspect: number, maxZoom: number, wanted: CropPosition) {
   "worklet";
   const zoom = clamp(wanted.zoom, 1, maxZoom);
   const { left, right, top, bottom } = cropReach(image, aspect, zoom);
@@ -63,22 +61,7 @@ export function settleCrop(
 }
 
 /** 交给使用方去裁的范围，取整以后也不超出原图。x、y 是框的中心 */
-export function cropAreaOf(
-  image: Size,
-  aspect: number,
-  {
-    zoom,
-    x,
-    y,
-  }: {
-    /** 放大了几倍，1 是刚好铺满框 */
-    zoom: number;
-    /** 框的中心对着原图的哪里，横向 */
-    x: number;
-    /** 框的中心对着原图的哪里，纵向 */
-    y: number;
-  },
-): CropArea {
+export function cropAreaOf(image: Size, aspect: number, { zoom, x, y }: CropPosition): CropArea {
   const covered = coveredWidth(image, aspect);
   const width = Math.min(image.width, Math.round(covered / zoom));
   const height = Math.min(image.height, Math.round(covered / aspect / zoom));

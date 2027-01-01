@@ -2,12 +2,12 @@ import { usePressable } from "@ui/base-native/pressable";
 import { useToggle } from "@ui/base-native/toggle";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
-import { InputField, type InputFieldProps } from "../parts/field-box";
+import { InputField, type InputCommonProps } from "../parts/field-box";
 import { EyeIcon, EyeOffIcon } from "../common/icons";
 import { useColor } from "../common/lib";
 
 /** 可以粘贴，也认得密码管理器。注册和改密码时把 autoComplete 改成 new-password */
-export type PasswordFieldProps = Omit<InputFieldProps, "secureTextEntry" | "readOnly">;
+export type PasswordFieldProps = Omit<InputCommonProps, "secureTextEntry" | "readOnly">;
 
 /** 密码框 PasswordField：默认隐藏，点右侧的眼睛切换 */
 export function PasswordField(props: PasswordFieldProps) {

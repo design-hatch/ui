@@ -12,16 +12,15 @@ import { PressLayer } from "../common/press-layer";
 import { Text } from "../common/text";
 import { useDisabled } from "../common/environment";
 
-/** 折叠面板 Accordion：收起次要的内容。几个 AccordionItem 合成一张卡片，中间自动插分割线 */
-export function Accordion({
-  className,
-  children,
-}: {
+export type AccordionProps = {
   /** 只用来排布，例如 mx-4 */
   className?: string;
   /** 几个 AccordionItem */
   children: ReactNode;
-}) {
+};
+
+/** 折叠面板 Accordion：收起次要的内容。几个 AccordionItem 合成一张卡片，中间自动插分割线 */
+export function Accordion({ className, children }: AccordionProps) {
   return <ListGroup className={className}>{children}</ListGroup>;
 }
 

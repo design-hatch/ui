@@ -28,15 +28,14 @@ export function Toaster() {
   );
 }
 
-function Pill({
-  item,
-  progress,
-}: {
+type PillProps = {
   /** 要显示的那一条 */
   item: ToastItem;
   /** 出现的进度：0 是没出现，1 是完全出现 */
   progress: SharedValue<number>;
-}) {
+};
+
+function Pill({ item, progress }: PillProps) {
   const spinnerColor = useColor("border-selected");
   const rise = useAnimatedStyle(() => ({
     opacity: progress.get(),

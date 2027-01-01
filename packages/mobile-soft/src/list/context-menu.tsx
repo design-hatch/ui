@@ -97,15 +97,7 @@ export function ContextMenu({
   );
 }
 
-function Menu({
-  groups,
-  item,
-  framed,
-  align,
-  target,
-  progress,
-  onChoose,
-}: {
+type MenuProps = {
   /** 菜单里的操作，一组或几组 */
   groups: ContextMenuProps["groups"];
   /** 长按的条目，在遮罩上面再画一份，看起来是亮起来的 */
@@ -120,7 +112,9 @@ function Menu({
   progress: SharedValue<number>;
   /** 菜单收完以后才执行 */
   onChoose: (run: () => void) => void;
-}) {
+};
+
+function Menu({ groups, item, framed, align, target, progress, onChoose }: MenuProps) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [size, setSize] = useState(0);

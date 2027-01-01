@@ -162,12 +162,12 @@ export function BottomSheet({
   );
 }
 
-function CloseButton({
-  onPress,
-}: {
+type CloseButtonProps = {
   /** 点按时关闭弹层 */
   onPress: () => void;
-}) {
+};
+
+function CloseButton({ onPress }: CloseButtonProps) {
   const button = usePressable({ onPress });
   const color = useColor("text-secondary");
   return (

@@ -1,10 +1,10 @@
 import { View } from "react-native";
-import { ChoiceRow, type ChoiceRowProps } from "../parts/choice-row";
+import { ChoiceRow, type ChoiceProps } from "../parts/choice-row";
 import { cx } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
 import { useDisabled } from "../common/environment";
 
-export type RadioProps = ChoiceRowProps & {
+export type RadioProps = ChoiceProps & {
   /** 是不是选中，由使用方保存 */
   selected: boolean;
   /** 点按时调用，由使用方把选中的换成这一个 */

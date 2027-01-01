@@ -11,13 +11,7 @@ const TONES = {
   error: "text-soft-error-text",
 } as const;
 
-/** 列表头尾的一行状态：图标加一句话，居中，高 56。下拉刷新和上拉加载共用 */
-export function ListStatus({
-  icon,
-  label,
-  tone = "secondary",
-  children,
-}: {
+export type ListStatusProps = {
   /** 大小是 20 */
   icon?: ReactNode;
   /** 这一行写的话，例如“正在加载…” */
@@ -26,7 +20,10 @@ export function ListStatus({
   tone?: keyof typeof TONES;
   /** 文字后面的操作，例如“重试” */
   children?: ReactNode;
-}) {
+};
+
+/** 列表头尾的一行状态：图标加一句话，居中，高 56。下拉刷新和上拉加载共用 */
+export function ListStatus({ icon, label, tone = "secondary", children }: ListStatusProps) {
   return (
     <View className="min-h-14 flex-row items-center justify-center gap-2 px-4">
       {icon}

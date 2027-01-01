@@ -20,11 +20,7 @@ const MARKS: Record<StatusTone, string> = {
   info: "M12 7.4v0.1m0 3.9v5.4",
 };
 
-/** 状态图标 StatusIcon：成功、出错、要留意、一般提示各一个图形，颜色跟着状态走 */
-export function StatusIcon({
-  tone,
-  size = 20,
-}: {
+export type StatusIconProps = {
   /** 哪一种状态，决定形状和颜色 */
   tone: StatusTone;
   /**
@@ -37,7 +33,10 @@ export function StatusIcon({
    * - `56`：整页状态
    */
   size?: 16 | 20 | 24 | 28 | 56;
-}) {
+};
+
+/** 状态图标 StatusIcon：成功、出错、要留意、一般提示各一个图形，颜色跟着状态走 */
+export function StatusIcon({ tone, size = 20 }: StatusIconProps) {
   const solid = useColor(`${tone}-solid`);
   const onSolid = useColor(`${tone}-on-solid`);
   const warning = tone === "warning";

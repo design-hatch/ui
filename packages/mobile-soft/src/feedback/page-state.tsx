@@ -90,15 +90,14 @@ export function PageState({
   );
 }
 
-function Mark({
-  icon,
-  color,
-}: {
+type MarkProps = {
   /** 圆底上放的东西，和 PageState 的 icon 一样 */
   icon: IconComponent | ReactElement;
   /** 图标颜色的变量名 */
   color: string;
-}) {
+};
+
+function Mark({ icon, color }: MarkProps) {
   if (isValidElement(icon)) return icon;
   const Icon = icon;
   return <Icon size={40} color={color} />;

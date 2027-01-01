@@ -91,14 +91,7 @@ export function Field({
   );
 }
 
-/** 框下面的一行：说明，出错时换成错误文字 */
-export function FieldNote({
-  helper,
-  error,
-  disabled = false,
-  className = "px-1",
-  textClassName,
-}: {
+export type FieldNoteProps = {
   /** 说明；有 error 时换成错误文字 */
   helper?: string;
   /** 出错的原因，用错误色显示，代替 helper */
@@ -109,7 +102,16 @@ export function FieldNote({
   className?: string;
   /** 说明和错误文字的类名 */
   textClassName?: string;
-}) {
+};
+
+/** 框下面的一行：说明，出错时换成错误文字 */
+export function FieldNote({
+  helper,
+  error,
+  disabled = false,
+  className = "px-1",
+  textClassName,
+}: FieldNoteProps) {
   const note = error ?? helper;
   if (!note) return null;
   return (
@@ -138,20 +140,7 @@ export function FieldNote({
   );
 }
 
-/**
- * 框的底色、影子和平时的那圈描边，单独一层放在内容下面。
- * 描边一直写着，不能填时换成和底色一样的颜色盖住，iOS 切换状态时才不会闪。
- * 没有阴影时也要写 shadow-none：阴影类带变量，去掉它会让里面的内容重新挂载
- */
-export function FieldSurface({
-  disabled = false,
-  readOnly = false,
-  sunken = false,
-  raised = false,
-  error = false,
-  className = "rounded-soft-xl",
-  background,
-}: {
+export type FieldSurfaceProps = {
   /** 禁用：换成禁用的底色，去掉影子。默认不禁用 */
   disabled?: boolean;
   /** 只读用凹陷底色 */
@@ -166,7 +155,22 @@ export function FieldSurface({
   className?: string;
   /** 使用方写的底色、影子、描边 */
   background?: string;
-}) {
+};
+
+/**
+ * 框的底色、影子和平时的那圈描边，单独一层放在内容下面。
+ * 描边一直写着，不能填时换成和底色一样的颜色盖住，iOS 切换状态时才不会闪。
+ * 没有阴影时也要写 shadow-none：阴影类带变量，去掉它会让里面的内容重新挂载
+ */
+export function FieldSurface({
+  disabled = false,
+  readOnly = false,
+  sunken = false,
+  raised = false,
+  error = false,
+  className = "rounded-soft-xl",
+  background,
+}: FieldSurfaceProps) {
   const fill = disabled
     ? "border-soft-bg-disabled bg-soft-bg-disabled shadow-none"
     : readOnly
@@ -190,19 +194,21 @@ export function FieldSurface({
   );
 }
 
-/** 描边画在框里面，变粗时内容不会跟着动。放在内容后面，圆角和框一致 */
-export function FieldOutline({
-  active,
-  error = false,
-  className = "rounded-soft-xl",
-}: {
+export type FieldOutlineProps = {
   /** 正在填或正在选，描边变粗、换成聚焦的颜色 */
   active: boolean;
   /** 出错了，描边换成错误色 */
   error?: boolean;
   /** 圆角，和框一致 */
   className?: string;
-}) {
+};
+
+/** 描边画在框里面，变粗时内容不会跟着动。放在内容后面，圆角和框一致 */
+export function FieldOutline({
+  active,
+  error = false,
+  className = "rounded-soft-xl",
+}: FieldOutlineProps) {
   // 两种描边各画一层，淡入淡出时颜色不会变脏
   const layer = (visible: boolean, border: string) => (
     <View

@@ -55,17 +55,15 @@ export function Sheet({ visible, onClose, onClosed, avoidKeyboard, ...panel }: S
   );
 }
 
-function Panel({
-  onClose,
-  draggable,
-  progress,
-  children,
-  className,
-  testID,
-}: Pick<SheetProps, "onClose" | "draggable" | "children" | "className" | "testID"> & {
+type PanelProps = Pick<
+  SheetProps,
+  "onClose" | "draggable" | "children" | "className" | "testID"
+> & {
   /** 出现的进度：0 是没出现，1 是完全出现 */
   progress: SharedValue<number>;
-}) {
+};
+
+function Panel({ onClose, draggable, progress, children, className, testID }: PanelProps) {
   const insets = useSafeAreaInsets();
   const frame = useSheetFrame({ insets, widest: WIDEST });
   const list = useSheetList();

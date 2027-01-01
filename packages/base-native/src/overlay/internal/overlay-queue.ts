@@ -34,6 +34,11 @@ const leaving = new Set<object>();
 /** 轮到了、还没撤完的那个最外层浮层。能叠起来时不记 */
 let outermost: object | undefined;
 
+export type WaitTurnParams = Waiting & {
+  /** 前面那个最外层的还开着、不知道要等多久时调用一次。它正在离开时不调用 */
+  onBlocked?: () => void;
+};
+
 /**
  * 要出现时调用，轮到了执行 onTurn，可能马上执行。返回的函数用来取消等待。
  * 所有的都等正在离开的撤完；最外层的（nested 为假）在不能叠的系统上，还要等前一个最外层的撤完。
@@ -41,15 +46,7 @@ let outermost: object | undefined;
  */
 export function waitTurn(
   key: object,
-  {
-    nested,
-    stacks = false,
-    onTurn,
-    onBlocked,
-  }: Waiting & {
-    /** 前面那个最外层的还开着、不知道要等多久时调用一次。它正在离开时不调用 */
-    onBlocked?: () => void;
-  },
+  { nested, stacks = false, onTurn, onBlocked }: WaitTurnParams,
 ): () => void {
   const free = nested || stacks;
   if (!free && outermost && outermost !== key && !leaving.has(outermost)) onBlocked?.();

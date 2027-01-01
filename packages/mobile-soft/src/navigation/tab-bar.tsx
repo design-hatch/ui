@@ -108,21 +108,16 @@ function coverage(position: number, index: number) {
   return Math.max(0, 1 - Math.abs(position - index) / 0.9);
 }
 
-function Item({
-  label,
-  icon,
-  badge,
-  index,
-  position,
-  onPress,
-}: TabBarItem & {
+type ItemProps = TabBarItem & {
   /** 这是第几项 */
   index: number;
   /** 选中的底色现在走到了第几项，滑动时是小数 */
   position: SharedValue<number>;
   /** 点了这一项时调用 */
   onPress: () => void;
-}) {
+};
+
+function Item({ label, icon, badge, index, position, onPress }: ItemProps) {
   // 颜色跟着底色走：选中和未选中的各画一层，底色盖住多少，选中的那层就露出多少
   const covered = useAnimatedStyle(() => ({ opacity: coverage(position.get(), index) }));
   const uncovered = useAnimatedStyle(() => ({ opacity: 1 - coverage(position.get(), index) }));
@@ -157,14 +152,12 @@ function Item({
   );
 }
 
-function Face({
-  label,
-  icon: Icon,
-  selected,
-}: Pick<TabBarItem, "label" | "icon"> & {
+type FaceProps = Pick<TabBarItem, "label" | "icon"> & {
   /** 画成选中的样子 */
   selected: boolean;
-}) {
+};
+
+function Face({ label, icon: Icon, selected }: FaceProps) {
   const color = useColor(selected ? "brand-text" : "text-secondary");
   return (
     <View className="items-center gap-0.5">

@@ -39,17 +39,19 @@ export function leaveSpeed(speed: PresenceSpeed): MotionSpeed {
   return speed === "slow" ? "normal" : "fast";
 }
 
+export type PresenceTimingResult = {
+  /** 时长，单位毫秒 */
+  duration: number;
+  /** 缓动 */
+  easing: MotionEasing;
+};
+
 /** 出现或离开这一下用的时长和缓动，直接传给 withTiming */
 export function presenceTiming(
   { duration, easing }: MotionConfig,
   speed: PresenceSpeed,
   visible: boolean,
-): {
-  /** 时长，单位毫秒 */
-  duration: number;
-  /** 缓动 */
-  easing: MotionEasing;
-} {
+): PresenceTimingResult {
   return visible
     ? { duration: duration[speed], easing: easing.enter }
     : { duration: duration[leaveSpeed(speed)], easing: easing.exit };

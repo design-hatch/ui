@@ -49,16 +49,15 @@ export function Popup({ className, children, testID, ...overlay }: PopupProps) {
   );
 }
 
-/** 淡入，同时从 95% 放大；离开时反过来 */
-function PopIn({
-  progress,
-  children,
-}: {
+type PopInProps = {
   /** 出现的进度：0 是没出现，1 是完全出现 */
   progress: SharedValue<number>;
   /** 要淡入放大的内容 */
   children: ReactNode;
-}) {
+};
+
+/** 淡入，同时从 95% 放大；离开时反过来 */
+function PopIn({ progress, children }: PopInProps) {
   const pop = useAnimatedStyle(() => ({
     opacity: progress.get(),
     transform: [{ scale: 0.95 + progress.get() * 0.05 }],

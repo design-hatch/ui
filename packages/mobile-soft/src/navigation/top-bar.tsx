@@ -158,14 +158,7 @@ export function TopBar({
   );
 }
 
-function Middle({
-  title,
-  size,
-  centered,
-  floating,
-  hidden,
-  className,
-}: {
+type MiddleProps = {
   /** 中间放的内容，文字用标题的字样 */
   title: ReactNode;
   /** 文字标题的大小 */
@@ -178,7 +171,9 @@ function Middle({
   hidden: boolean | undefined;
   /** 使用方给标题写的类名 */
   className: string | undefined;
-}) {
+};
+
+function Middle({ title, size, centered, floating, hidden, className }: MiddleProps) {
   const surface = useSurface();
   // 传了 titleOnScroll 才写过渡：不透明度的类带变量，中途加上会让标题重新挂载
   const fade =
@@ -243,16 +238,16 @@ export function TopBarBack(button: TopBarBackProps) {
   return <IconButton {...(button as IconButtonProps)} icon={ArrowLeftIcon} />;
 }
 
+export type LargeTitleProps = {
+  /** 标题的文字，和顶部栏的 title 一样 */
+  children: string;
+};
+
 /**
  * 大标题 LargeTitle：放在滚动内容的最前面，顶部栏用同样的 title，再传 titleOnScroll。
  * 滚过 32 以后大标题就看不见了，这时才算 scrolled：放在 Page 里给它传 scrolledAfter={32}
  */
-export function LargeTitle({
-  children,
-}: {
-  /** 标题的文字，和顶部栏的 title 一样 */
-  children: string;
-}) {
+export function LargeTitle({ children }: LargeTitleProps) {
   return (
     <Text className="px-4 pb-5 text-soft-3xl font-soft-bold leading-8 text-soft-text-primary">
       {children}

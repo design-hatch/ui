@@ -226,15 +226,7 @@ export function PullRefresh({
   );
 }
 
-/** Android 用：列表滚到顶以后继续往下拖，跟着手指撑开 */
-function DragDown({
-  offset,
-  held,
-  busy,
-  onPull,
-  onRelease,
-  children,
-}: {
+type DragDownProps = {
   /** 列表滚了多少 */
   offset: SharedValue<number>;
   /** 已经撑开多少 */
@@ -247,7 +239,10 @@ function DragDown({
   onRelease: () => void;
   /** 能滚动的内容 */
   children: ReactNode;
-}) {
+};
+
+/** Android 用：列表滚到顶以后继续往下拖，跟着手指撑开 */
+function DragDown({ offset, held, busy, onPull, onRelease, children }: DragDownProps) {
   /** 从手指走到哪里开始算下拉 */
   const from = useSharedValue(0);
   const scroll = useNativeGesture({ disallowInterruption: true, shouldCancelWhenOutside: false });
@@ -282,15 +277,17 @@ function DragDown({
 
 type ScrollListener = ((event: NativeSyntheticEvent<NativeScrollEvent>) => void) | undefined;
 
-/** 动画用的滚动事件会占掉 onScroll 这几个属性，使用方和虚拟列表自己的监听从 listeners 传进来 */
-const Scroller = Animated.createAnimatedComponent(function Scroller({
-  listeners,
-  ...props
-}: Omit<ScrollViewProps, "ref"> & {
+type ScrollerProps = Omit<ScrollViewProps, "ref"> & {
   /** 滚动区的引用 */
   ref?: Ref<ScrollRef>;
   /** 使用方和虚拟列表自己的滚动监听，按事件名传 */
   listeners: Record<"onScroll" | "onScrollBeginDrag" | "onScrollEndDrag", ScrollListener>;
-}) {
+};
+
+/** 动画用的滚动事件会占掉 onScroll 这几个属性，使用方和虚拟列表自己的监听从 listeners 传进来 */
+const Scroller = Animated.createAnimatedComponent(function Scroller({
+  listeners,
+  ...props
+}: ScrollerProps) {
   return <ScrollView {...props} {...listeners} />;
 });

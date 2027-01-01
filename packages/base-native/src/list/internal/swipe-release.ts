@@ -61,19 +61,17 @@ export function pastEnd(wanted: number, total: number, width: number): boolean {
   return -wanted > Math.max(width * 0.6, total + 40);
 }
 
-/** 松手以后去哪。half、full 是松手时过没过一半、到没到底 */
-export function swipeRelease({
-  velocity,
-  half,
-  full,
-}: {
+export type SwipeReleaseParams = {
   /** 往左是负的 */
   velocity: number;
   /** 松手时有没有滑过一半 */
   half: boolean;
   /** 松手时有没有滑到底 */
   full: boolean;
-}): SwipeStage {
+};
+
+/** 松手以后去哪。half、full 是松手时过没过一半、到没到底 */
+export function swipeRelease({ velocity, half, full }: SwipeReleaseParams): SwipeStage {
   "worklet";
   const opening = Math.abs(velocity) > FLING ? velocity < 0 : half;
   return !opening ? "closed" : full ? "confirm" : "open";

@@ -100,15 +100,14 @@ export function SearchField({
   );
 }
 
-function ClearButton({
-  color,
-  onPress,
-}: {
+type ClearButtonProps = {
   /** 图标的颜色 */
   color: string;
   /** 点按时清空文字 */
   onPress: () => void;
-}) {
+};
+
+function ClearButton({ color, onPress }: ClearButtonProps) {
   const button = usePressable({ onPress });
   return (
     <Pressable {...button.props}>
@@ -117,16 +116,15 @@ function ClearButton({
   );
 }
 
-/** 靠左放着、宽度按自己的文字算：外面那层从 0 展开到这么宽 */
-function CancelButton({
-  onWidth,
-  onPress,
-}: {
+type CancelButtonProps = {
   /** 量出自己多宽以后调用 */
   onWidth: (width: number) => void;
   /** 点按时取消搜索 */
   onPress: () => void;
-}) {
+};
+
+/** 靠左放着、宽度按自己的文字算：外面那层从 0 展开到这么宽 */
+function CancelButton({ onWidth, onPress }: CancelButtonProps) {
   const button = usePressable({ onPress });
   return (
     <Pressable

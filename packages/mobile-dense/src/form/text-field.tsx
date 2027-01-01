@@ -219,11 +219,7 @@ export function TextField({
   );
 }
 
-function ClearButton({
-  color,
-  beside,
-  onPress,
-}: {
+type ClearButtonProps = {
   /** 按钮的名字，只描述用途，画面上不显示 */
   label: string;
   /** 图标的颜色 */
@@ -232,7 +228,9 @@ function ClearButton({
   beside: boolean;
   /** 点按时清空文字 */
   onPress: () => void;
-}) {
+};
+
+function ClearButton({ color, beside, onPress }: ClearButtonProps) {
   const button = usePressable({ onPress });
   return (
     <Pressable
@@ -250,12 +248,7 @@ function ClearButton({
   );
 }
 
-function FieldAction({
-  label,
-  onPress,
-  disabled = false,
-  fieldDisabled,
-}: {
+type FieldActionProps = {
   /** 操作的文字 */
   label: string;
   /** 点按时调用 */
@@ -264,7 +257,9 @@ function FieldAction({
   disabled?: boolean;
   /** 整个输入框禁用了，文字跟着变淡 */
   fieldDisabled: boolean;
-}) {
+};
+
+function FieldAction({ label, onPress, disabled = false, fieldDisabled }: FieldActionProps) {
   const button = usePressable({ onPress, disabled: disabled || fieldDisabled });
   return (
     <Pressable {...button.props} hitSlop={{ top: 14, bottom: 14, left: 4, right: 12 }}>

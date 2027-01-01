@@ -82,13 +82,7 @@ export function Wheel({ items, index, onChange, unit, width, edge }: WheelProps)
   );
 }
 
-/** 一行有灰字和选中的蓝字两份，按位置切换。不等 React 换类名：滚得快时会慢半拍，蓝字落在底色外面 */
-const Row = memo(function Row({
-  slot,
-  position,
-  text,
-  far,
-}: {
+type RowProps = {
   /** 第几行，来自 WheelSlot */
   slot: number;
   /** 滚到了第几项，来自 useWheel */
@@ -97,7 +91,10 @@ const Row = memo(function Row({
   text: string | undefined;
   /** 最上和最下的一行，颜色更淡 */
   far: boolean;
-}) {
+};
+
+/** 一行有灰字和选中的蓝字两份，按位置切换。不等 React 换类名：滚得快时会慢半拍，蓝字落在底色外面 */
+const Row = memo(function Row({ slot, position, text, far }: RowProps) {
   const { row, chosen } = useWheelRow({
     slot,
     position,

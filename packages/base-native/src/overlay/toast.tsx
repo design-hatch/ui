@@ -80,12 +80,7 @@ export function Toasts({ motion, rest, side, clear, bottom, children }: ToastsPr
   );
 }
 
-function Toast({
-  motion,
-  visible,
-  onGone,
-  children,
-}: {
+type ToastProps = {
   /** 所在组件库的那一份动效 */
   motion: Motion;
   /** 是不是现在该显示的那一条，变成假就淡出 */
@@ -94,7 +89,9 @@ function Toast({
   onGone: () => void;
   /** 画出这一条，progress 从 0 到 1 是出现，回到 0 是离开 */
   children: (progress: SharedValue<number>) => ReactNode;
-}) {
+};
+
+function Toast({ motion, visible, onGone, children }: ToastProps) {
   const { mounted, progress } = motion.usePresence(visible);
   useEffect(() => {
     if (!mounted) onGone();

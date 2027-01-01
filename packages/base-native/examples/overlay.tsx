@@ -44,14 +44,13 @@ export function Dialog({ visible, title, onCancel, children }: DialogProps) {
   );
 }
 
-/** 怎么出现由组件库写：这里是淡入，同时从 95% 放大 */
-function DialogCard({
-  progress,
-  children,
-}: {
+type DialogCardProps = {
   progress: SharedValue<number>;
   children: ReactNode;
-}) {
+};
+
+/** 怎么出现由组件库写：这里是淡入，同时从 95% 放大 */
+function DialogCard({ progress, children }: DialogCardProps) {
   const pop = useAnimatedStyle(() => ({
     opacity: progress.get(),
     transform: [{ scale: 0.95 + progress.get() * 0.05 }],
@@ -90,12 +89,11 @@ export function BottomSheet({ visible, onClose, onClosed, title, children }: She
   );
 }
 
-function SheetPanel({
-  progress,
-  title,
-  onClose,
-  children,
-}: Pick<SheetProps, "title" | "onClose" | "children"> & { progress: SharedValue<number> }) {
+type SheetPanelProps = Pick<SheetProps, "title" | "onClose" | "children"> & {
+  progress: SharedValue<number>;
+};
+
+function SheetPanel({ progress, title, onClose, children }: SheetPanelProps) {
   const drag = useSheetDrag({
     motion,
     progress,
@@ -117,16 +115,14 @@ function SheetPanel({
   );
 }
 
-/** 侧边抽屉用同一个 hook，换一条边；整个面板都能拖 */
-export function DrawerPanel({
-  progress,
-  onClose,
-  children,
-}: {
+export type DrawerPanelProps = {
   progress: SharedValue<number>;
   onClose: () => void;
   children: ReactNode;
-}) {
+};
+
+/** 侧边抽屉用同一个 hook，换一条边；整个面板都能拖 */
+export function DrawerPanel({ progress, onClose, children }: DrawerPanelProps) {
   const drag = useSheetDrag({ motion, progress, onClose, edge: "left" });
   return (
     <GestureDetector gesture={drag.gesture}>

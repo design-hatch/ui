@@ -22,13 +22,21 @@ export type SidesOptions = {
   gap?: number;
 };
 
-/** 内容左右各让出多少：宽屏上居中，系统占着左右两边时也让开，两个里取大的，再加上 gap */
-export function contentSides({ width, insets, wide, widest, gap = 0 }: SidesOptions): {
+export type ContentSidesResult = {
   /** 左边让出多少 */
   paddingLeft: number;
   /** 右边让出多少 */
   paddingRight: number;
-} {
+};
+
+/** 内容左右各让出多少：宽屏上居中，系统占着左右两边时也让开，两个里取大的，再加上 gap */
+export function contentSides({
+  width,
+  insets,
+  wide,
+  widest,
+  gap = 0,
+}: SidesOptions): ContentSidesResult {
   const spare = width < wide ? 0 : (width - widest) / 2;
   return {
     paddingLeft: Math.max(insets.left, spare) + gap,

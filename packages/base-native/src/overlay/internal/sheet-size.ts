@@ -16,12 +16,7 @@ export type SheetInsets = {
   right: number;
 };
 
-/** 面板最高多少，里面的内容左右还要让出多少。window 是整个窗口的大小 */
-export function sheetSize({
-  window,
-  insets,
-  widest,
-}: {
+export type SheetSizeParams = {
   /** 整个窗口的大小 */
   window: {
     /** 窗口的宽 */
@@ -33,7 +28,10 @@ export function sheetSize({
   insets: SheetInsets;
   /** 面板最宽多少，由这一套的设计定 */
   widest: number;
-}) {
+};
+
+/** 面板最高多少，里面的内容左右还要让出多少。window 是整个窗口的大小 */
+export function sheetSize({ window, insets, widest }: SheetSizeParams) {
   // 居中以后已经让开的不再多让，只有碰到左右安全区时才要，例如合上的 iPhone Duo
   const spare = Math.max(0, (window.width - widest) / 2);
   return {

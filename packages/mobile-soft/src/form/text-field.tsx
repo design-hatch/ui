@@ -2,7 +2,7 @@ import { usePressable } from "@ui/base-native/pressable";
 import type { TextInputHandle } from "@ui/base-native/text-input";
 import type { ReactNode } from "react";
 import { Pressable } from "react-native";
-import { type FieldClassNames, InputField, type InputFieldProps } from "../parts/field-box";
+import { type FieldClassNames, InputField, type InputCommonProps } from "../parts/field-box";
 import { CheckIcon, CloseIcon } from "../common/icons";
 import { Environment, useDisabled } from "../common/environment";
 import { type IconComponent, useColor } from "../common/lib";
@@ -12,7 +12,7 @@ export type FieldRef = TextInputHandle;
 
 export type TextFieldClassNames = FieldClassNames;
 
-export type TextFieldProps = InputFieldProps & {
+export type TextFieldProps = InputCommonProps & {
   /** 按部位加类名，改局部的样子 */
   classNames?: TextFieldClassNames;
   /** 已通过校验，右侧显示勾 */
@@ -64,15 +64,14 @@ export function TextField({
   );
 }
 
-function ClearButton({
-  color,
-  onPress,
-}: {
+type ClearButtonProps = {
   /** 图标的颜色 */
   color: string;
   /** 点按时清空文字 */
   onPress: () => void;
-}) {
+};
+
+function ClearButton({ color, onPress }: ClearButtonProps) {
   const button = usePressable({ onPress });
   return (
     <Pressable {...button.props}>

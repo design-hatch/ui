@@ -29,16 +29,15 @@ export function Picker({ visible, onClose, title, testID, ...source }: PickerPro
   );
 }
 
-/** 弹层里并排的几列滚轮，收拢到中间 */
-function WheelSheet({
-  sheet,
-  source,
-}: {
+type WheelSheetProps = {
   /** 传给弹层的参数：显示、关闭、标题和测试标识 */
   sheet: SheetProps;
   /** 选什么：列表、时间、日期时间或者多级 */
   source: PickerSource;
-}) {
+};
+
+/** 弹层里并排的几列滚轮，收拢到中间 */
+function WheelSheet({ sheet, source }: WheelSheetProps) {
   const { visible, onClose } = sheet;
   const { columns, confirm } = usePicker({ visible, source, today: "今天" });
   return (

@@ -133,6 +133,14 @@ export function Dialog({
   );
 }
 
+type DialogActionsProps = Pick<
+  DialogProps,
+  "primary" | "secondary" | "danger" | "stacked" | "testID"
+> & {
+  /** 使用方给放按钮的那一行写的类名 */
+  className?: string;
+};
+
 /** 按文字定宽、靠右排；一行放不下就改成上下排，直到对话框关掉 */
 function DialogActions({
   primary,
@@ -141,10 +149,7 @@ function DialogActions({
   stacked: wantsStacked,
   className,
   testID,
-}: Pick<DialogProps, "primary" | "secondary" | "danger" | "stacked" | "testID"> & {
-  /** 使用方给放按钮的那一行写的类名 */
-  className?: string;
-}) {
+}: DialogActionsProps) {
   const [overflowing, setOverflowing] = useState(false);
   const stacked = wantsStacked || overflowing;
   const busy = primary.loading === true;
@@ -184,11 +189,11 @@ function DialogActions({
   );
 }
 
-function DialogError({
-  text,
-}: {
+type DialogErrorProps = {
   /** 没做成的原因 */
   text: string;
-}) {
+};
+
+function DialogError({ text }: DialogErrorProps) {
   return <Text className="text-dense-md text-dense-error-text">{text}</Text>;
 }

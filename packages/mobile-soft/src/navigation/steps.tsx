@@ -162,15 +162,14 @@ function VerticalStep(step: StepProps) {
   );
 }
 
-function Line({
-  filled,
-  className,
-}: {
+type LineProps = {
   /** 这一段走过了没有，走过的换成品牌色 */
   filled: boolean;
   /** 线的大小和位置 */
   className: string;
-}) {
+};
+
+function Line({ filled, className }: LineProps) {
   return (
     <View
       className={cx(
@@ -182,15 +181,14 @@ function Line({
   );
 }
 
-function Circle({
-  index,
-  state,
-}: {
+type CircleProps = {
   /** 第几步，从 0 开始，圆圈里的数字比它大 1 */
   index: number;
   /** 这一步的状态，决定圆圈的样子 */
   state: StepState;
-}) {
+};
+
+function Circle({ index, state }: CircleProps) {
   const checkColor = useColor("brand-text");
   return (
     <View

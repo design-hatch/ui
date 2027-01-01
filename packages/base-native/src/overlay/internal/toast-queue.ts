@@ -108,21 +108,19 @@ export function createToastQueue() {
   };
 }
 
-/**
- * 键盘弹出时要往上抬多少：停在键盘上面 clear，本来就在那上面的不动。
- * covered 是键盘从屏幕底边算起占了多高，rest 是平时离屏幕底边多远
- */
-export function toastRaise({
-  covered,
-  rest,
-  clear,
-}: {
+export type ToastRaiseParams = {
   /** 键盘从屏幕底边算起占了多高，没弹出时是 0 */
   covered: number;
   /** 平时离屏幕底边多远 */
   rest: number;
   /** 停在键盘上面多远 */
   clear: number;
-}): number {
+};
+
+/**
+ * 键盘弹出时要往上抬多少：停在键盘上面 clear，本来就在那上面的不动。
+ * covered 是键盘从屏幕底边算起占了多高，rest 是平时离屏幕底边多远
+ */
+export function toastRaise({ covered, rest, clear }: ToastRaiseParams): number {
   return Math.max(0, covered + clear - rest);
 }

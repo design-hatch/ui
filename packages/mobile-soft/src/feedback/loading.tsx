@@ -42,13 +42,7 @@ export function Loading({ type = "inline", visible = true, ...content }: Loading
   return visible && <LoadingArea type={type} shown={shown} {...content} />;
 }
 
-/** 列表底部和整页：一开始就占好位置，转圈出来时下面的内容不会跳 */
-function LoadingArea({
-  type,
-  shown,
-  label = "正在加载…",
-  className,
-}: {
+type LoadingAreaProps = {
   /** 接在列表底部，还是占住整页的内容区 */
   type: Exclude<LoadingType, "overlay">;
   /** 转圈和文字要不要显示。位置一直占着 */
@@ -57,7 +51,10 @@ function LoadingArea({
   label?: string;
   /** 只用来排布，例如 flex-1 */
   className?: string;
-}) {
+};
+
+/** 列表底部和整页：一开始就占好位置，转圈出来时下面的内容不会跳 */
+function LoadingArea({ type, shown, label = "正在加载…", className }: LoadingAreaProps) {
   const inline = type === "inline";
   const color = useColor(inline ? "text-secondary" : "border-selected");
   const { mounted, progress } = usePresence(shown);
@@ -78,16 +75,15 @@ function LoadingArea({
   );
 }
 
-/** 遮挡操作：遮罩点了没有反应，Android 返回键也关不掉，等任务结束 */
-function LoadingOverlay({
-  visible,
-  label = "正在加载…",
-}: {
+type LoadingOverlayProps = {
   /** 现在要不要盖住屏幕 */
   visible: boolean;
   /** 写正在做什么，默认“正在加载…” */
   label?: string;
-}) {
+};
+
+/** 遮挡操作：遮罩点了没有反应，Android 返回键也关不掉，等任务结束 */
+function LoadingOverlay({ visible, label = "正在加载…" }: LoadingOverlayProps) {
   const color = useColor("border-selected");
   return (
     <Overlay visible={visible}>
