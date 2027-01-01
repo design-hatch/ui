@@ -2,7 +2,15 @@
 
 import { Select } from "@base-ui/react/select";
 import { ChevronsUpDown } from "lucide-react";
-import { Fragment, type Ref, useId, useImperativeHandle, useRef, useState } from "react";
+import {
+  Fragment,
+  type ReactNode,
+  type Ref,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { type IconComponent, mergeClasses } from "../common/lib.ts";
 import {
   type Option,
@@ -33,6 +41,8 @@ export type SelectFieldProps<Value extends string> = FieldTexts & {
   missingLabel?: string;
   /** 没有选时显示。选了几个对象、值又不一样时写“多个值” */
   placeholder?: string;
+  /** 一个选项都没有时，写在面板里 */
+  emptyText?: ReactNode;
   /** 框里最前面的图标。不写就用选中那一项的 */
   icon?: IconComponent;
   disabled?: boolean;
@@ -59,6 +69,7 @@ export function SelectField<Value extends string>({
   onValueChange,
   missingLabel,
   placeholder = "请选择",
+  emptyText = "没有可以选的",
   icon,
   disabled,
   name,
@@ -142,7 +153,7 @@ export function SelectField<Value extends string>({
                 />
               }
             >
-              {all.length === 0 && <OptionEmpty>没有可以选的</OptionEmpty>}
+              {all.length === 0 && <OptionEmpty>{emptyText}</OptionEmpty>}
               <Select.List aria-labelledby={title} className={optionList}>
                 {options.map((entry, index) =>
                   isOptionGroup(entry) ? (

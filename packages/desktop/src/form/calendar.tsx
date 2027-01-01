@@ -192,15 +192,24 @@ function DateTimePanel({
   );
 }
 
-function TimePanel({ value, onValueChange, min, max, minuteStep = 5, className }: Single) {
+function TimePanel({
+  value,
+  onValueChange,
+  min,
+  max,
+  minuteStep = 5,
+  hourLabel = "时",
+  minuteLabel = "分",
+  className,
+}: Single) {
   return (
     <div className={mergeClasses("relative flex w-28 flex-col gap-1", className)}>
       <div
         aria-hidden
         className="flex min-h-6 items-center gap-1 text-center text-ui-xs text-ui-text-tertiary select-none *:flex-1"
       >
-        <span>时</span>
-        <span>分</span>
+        <span>{hourLabel}</span>
+        <span>{minuteLabel}</span>
       </div>
       <div className="flex h-40">
         <TimeColumns
@@ -229,6 +238,7 @@ function RangePanel({
   presets: given,
   months: fixed,
   begun,
+  customLabel = "自定义",
   className,
 }: Range) {
   const now = useToday();
@@ -302,7 +312,7 @@ function RangePanel({
               custom ? lit : "text-ui-text-primary",
             )}
           >
-            自定义
+            {customLabel}
           </span>
         </div>
       )}

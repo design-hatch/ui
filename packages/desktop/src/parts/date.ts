@@ -25,6 +25,11 @@ export type CalendarBase = DateLimits & {
   isDateDisabled?: (day: string) => boolean;
   /** 分钟隔几分一档，默认 5。其他分钟在日期框里直接写 */
   minuteStep?: number;
+  /** 选的一段和常用范围都不一样时，左侧亮着的字 */
+  customLabel?: string;
+  /** 只选时间时，两列上面的字 */
+  hourLabel?: string;
+  minuteLabel?: string;
 };
 
 export type RangePreset = { label: string; range: DateRange };

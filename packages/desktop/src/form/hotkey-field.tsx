@@ -46,6 +46,13 @@ export type HotkeyFieldProps = FieldTexts & {
    * Electron 用 setIgnoreMenuShortcuts，Tauri 把菜单项的快捷键先去掉
    */
   onRecordingChange?: (recording: boolean) => void;
+  /** 没有设置时 */
+  placeholder?: string;
+  /** 正在录、还没按键时；已经按着几个修饰键时 */
+  recordingText?: string;
+  heldText?: string;
+  /** 正在录时，最右边的小字 */
+  cancelText?: string;
   /** 放在 <form> 里提交时的名字 */
   name?: string;
   disabled?: boolean;
@@ -91,6 +98,10 @@ export function HotkeyField({
   everywhere = false,
   allowPlain = false,
   onRecordingChange,
+  placeholder = "点按后按下快捷键",
+  recordingText = "请按下快捷键…",
+  heldText = "请继续按键…",
+  cancelText = "Esc 取消",
   name,
   disabled = false,
   error,
@@ -234,7 +245,7 @@ export function HotkeyField({
                       <KeyCap key={key}>{key}</KeyCap>
                     ))}
                     <span className="min-w-0 truncate text-ui-text-tertiary">
-                      {held.length > 0 ? "请继续按键…" : "请按下快捷键…"}
+                      {held.length > 0 ? heldText : recordingText}
                     </span>
                   </>
                 ) : filled && shown ? (
@@ -259,12 +270,12 @@ export function HotkeyField({
                         : "text-ui-text-secondary in-[fieldset:disabled]:text-ui-text-disabled",
                     )}
                   >
-                    点按后按下快捷键
+                    {placeholder}
                   </span>
                 )}
               </span>
               {recording && (
-                <span className="shrink-0 pr-2 text-ui-xs text-ui-text-tertiary">Esc 取消</span>
+                <span className="shrink-0 pr-2 text-ui-xs text-ui-text-tertiary">{cancelText}</span>
               )}
             </button>
             {!recording && filled && !disabled && (

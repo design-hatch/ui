@@ -81,6 +81,9 @@ export type DateFieldProps = CalendarBase &
         defaultValue?: DateRange | null;
         /** 清空、写错或者只写了一头时是 null */
         onValueChange?: (value: DateRange | null) => void;
+        /** 两个输入框空着时各写什么 */
+        placeholder?: string;
+        endPlaceholder?: string;
         /** 左侧的常用范围，不传就是今天、最近 7 天这些，传空的就没有 */
         presets?: readonly RangePreset[];
       }
@@ -117,6 +120,9 @@ export function DateField(props: DateFieldProps) {
     ref,
     isDateDisabled,
     minuteStep,
+    customLabel,
+    hourLabel,
+    minuteLabel,
     ...rest
   } = props;
   const kind = rest.type ?? "date";
@@ -127,7 +133,8 @@ export function DateField(props: DateFieldProps) {
     (text && readPart(type, text, parseDateText)) || undefined;
   const min = limit(rest.min);
   const max = limit(rest.max);
-  const { icon: Icon, placeholder, open: openLabel } = KINDS[kind];
+  const { icon: Icon, open: openLabel } = KINDS[kind];
+  const placeholder = rest.placeholder || KINDS[kind].placeholder;
 
   const first = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => first.current as HTMLInputElement, []);
@@ -341,7 +348,15 @@ export function DateField(props: DateFieldProps) {
   const live = texts?.map((text) => readPart(type, text, parseDateText) ?? "") ?? given;
   const both = live.every(Boolean);
   const begun = ranged && !both ? live.find(Boolean) : undefined;
-  const limits = { min, max, isDateDisabled, minuteStep };
+  const limits = {
+    min,
+    max,
+    isDateDisabled,
+    minuteStep,
+    customLabel,
+    hourLabel,
+    minuteLabel,
+  };
   return (
     <FieldFrame
       label={label}
@@ -382,7 +397,7 @@ export function DateField(props: DateFieldProps) {
               {...input(0)}
               name={name}
               ref={first}
-              placeholder={(rest.type !== "range" && rest.placeholder) || placeholder}
+              placeholder={placeholder}
               render={({ name: field, ...own }: ComponentProps<"input">) => (
                 <>
                   <input {...own} />
@@ -402,7 +417,7 @@ export function DateField(props: DateFieldProps) {
                 </span>
                 <input
                   {...input(1)}
-                  placeholder="结束"
+                  placeholder={(rest.type === "range" && rest.endPlaceholder) || "结束"}
                   aria-label="结束"
                   aria-invalid={Boolean(wrong ?? error) || undefined}
                   aria-describedby={(wrong ?? error ?? description) ? messageId : undefined}

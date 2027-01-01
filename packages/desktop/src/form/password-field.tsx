@@ -31,6 +31,8 @@ export type PasswordFieldProps = Omit<
     disabled?: boolean;
     /** md 高 32；lg 高 40 */
     size?: FieldSize;
+    /** 大写锁定开着时，写在框下面 */
+    capsLockText?: string;
     classNames?: FieldBoxClassNames;
   };
 
@@ -48,6 +50,7 @@ export function PasswordField({
   className,
   classNames,
   size = "md",
+  capsLockText = "大写锁定已打开",
   disabled,
   readOnly,
   ref,
@@ -155,7 +158,7 @@ export function PasswordField({
             )}
           >
             <StatusIcon tone="warning" size={16} />
-            大写锁定已打开
+            {capsLockText}
           </div>
         )}
       </div>
