@@ -22,7 +22,7 @@ import {
 } from "../common/lib.ts";
 import { FileLabel } from "../common/file-label.tsx";
 import { itemActions, itemAside, itemDrop, itemFocus, itemPicked } from "../parts/item-look.ts";
-import { RenameField } from "../parts/rename-field.tsx";
+import { RenameField } from "../common/rename-field.tsx";
 import { SelectionBand } from "../parts/selection-band.tsx";
 import {
   type CollectionItem,

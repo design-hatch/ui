@@ -1,9 +1,8 @@
 "use client";
 
-import { ChevronDown, ChevronRight, CircleAlert, Folder, FolderOpen } from "lucide-react";
+import { ChevronDown, ChevronRight, CircleAlert, File, Folder, FolderOpen } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { cx, focusEdge, placeSelected, placeSelectedIcon } from "../common/lib.ts";
-import { iconOfFile } from "./file-icon.ts";
 import { FileLabel } from "../common/file-label.tsx";
 import { itemDrop, itemPicked } from "./item-look.ts";
 import { isFolder, type TreeRow } from "./tree-data.ts";
@@ -47,7 +46,7 @@ export function TreeItem({
 }: TreeItemProps) {
   const folder = isFolder(node);
   const disabled = node.disabled === true;
-  const Icon = node.icon ?? (folder ? (expanded ? FolderOpen : Folder) : iconOfFile(node.label));
+  const Icon = node.icon ?? (folder ? (expanded ? FolderOpen : Folder) : File);
   const Arrow = expanded ? ChevronDown : ChevronRight;
   const solid = selected && !dropping && !field;
   const iconColor = disabled

@@ -30,7 +30,7 @@ import { iconOfFile } from "../parts/file-icon.ts";
 import type { FileRules } from "../parts/file-rules.ts";
 import { breaksLine, pastesFiles, tallest } from "../parts/message-text.ts";
 import type { FileDrag } from "../parts/drop-zones.ts";
-import { useFilesDrop } from "../parts/use-files-drop.ts";
+import { useFilesDrop } from "../common/use-files-drop.ts";
 import { usePopupContainer } from "../common/platform.tsx";
 
 /** 已经加上、还没发出去的一个文件 */

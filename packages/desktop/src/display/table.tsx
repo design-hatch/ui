@@ -20,7 +20,7 @@ import { contentSelected, cx, type IconComponent, layer } from "../common/lib.ts
 import { CheckMark } from "../parts/check-mark.tsx";
 import { FileLabel } from "../common/file-label.tsx";
 import { itemActions, itemDrop, itemFocus, itemPicked } from "../parts/item-look.ts";
-import { RenameField, type RenameFieldProps } from "../parts/rename-field.tsx";
+import { RenameField, type RenameFieldProps } from "../common/rename-field.tsx";
 import { SelectionBand } from "../parts/selection-band.tsx";
 import {
   columnWidths,

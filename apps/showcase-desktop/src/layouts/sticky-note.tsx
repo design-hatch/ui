@@ -1,7 +1,7 @@
 import { Pin, PinOff, X } from "lucide-react";
+import { FloatingPanel } from "@ui/desktop/floating-panel";
 import { IconButton } from "@ui/desktop/icon-button";
 import { cx, dragArea, noDrag, thinScroll } from "@ui/desktop/lib";
-import { floatingWindow } from "./floating-window";
 
 export type StickyNoteProps = {
   text: string;
@@ -21,12 +21,9 @@ export function StickyNote({
   onClose,
 }: StickyNoteProps) {
   return (
-    <section
+    <FloatingPanel
       aria-label="便签"
-      className={cx(
-        "w-60 overflow-clip rounded-ui-xl bg-ui-warning-subtle select-none",
-        floatingWindow,
-      )}
+      className="w-60 overflow-clip rounded-ui-xl bg-ui-warning-subtle select-none"
     >
       <div
         data-tauri-drag-region="deep"
@@ -54,6 +51,6 @@ export function StickyNote({
           thinScroll,
         )}
       />
-    </section>
+    </FloatingPanel>
   );
 }

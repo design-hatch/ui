@@ -1,6 +1,7 @@
 import { FileText, Image, Search, Sheet } from "lucide-react";
 import type { CSSProperties } from "react";
 import { FileItem } from "@ui/desktop/file-item";
+import { FloatingPanel } from "@ui/desktop/floating-panel";
 import { Kbd } from "@ui/desktop/kbd";
 import { cx } from "@ui/desktop/lib";
 import { RadioGroup } from "@ui/desktop/radio";
@@ -8,7 +9,6 @@ import { SettingRow } from "@ui/desktop/setting-row";
 import { StatusIcon } from "@ui/desktop/status-icon";
 import { Switch } from "@ui/desktop/switch";
 import { useShortcutOf } from "./commands";
-import { floatingWindow } from "./floating-window";
 import type { GuidePage } from "./guide";
 
 export type Appearance = "system" | "light" | "dark";
@@ -39,16 +39,11 @@ export const guidePages = ({
           src={photo}
           className="pointer-events-none w-38 bg-ui-bg-surface shadow-ui-md forced-colors:outline"
         />
-        <div
-          className={cx(
-            // 文件那张卡片写了定位，这里也写，不然会被它的影子盖住
-            "relative flex min-h-10 items-center gap-2 rounded-ui-lg bg-ui-bg-raised ground-ui-raised py-2 pr-4 pl-3 text-ui-sm font-ui-medium",
-            floatingWindow,
-          )}
-        >
+        {/* 文件那张卡片写了定位，这里也写，不然会被它的影子盖住 */}
+        <FloatingPanel className="relative flex min-h-10 items-center gap-2 py-2 pr-4 pl-3 text-ui-sm font-ui-medium">
           <StatusIcon tone="success" />
           已保存
-        </div>
+        </FloatingPanel>
       </>
     ),
   },

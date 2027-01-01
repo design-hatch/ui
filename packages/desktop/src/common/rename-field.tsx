@@ -2,10 +2,10 @@
 
 import { Tooltip } from "@base-ui/react/tooltip";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { cx, isComposing, noDrag } from "../common/lib.ts";
-import { nameProblem, splitName } from "../common/file-name.ts";
-import { floatingLayer, floatingShadow } from "./floating.ts";
-import { usePlatform, usePopupContainer } from "../common/platform.tsx";
+import { cx, isComposing, noDrag } from "./lib.ts";
+import { nameProblem, splitName } from "./file-name.ts";
+import { floatingLayer, floatingShadow } from "../parts/floating.ts";
+import { usePlatform, usePopupContainer } from "./platform.tsx";
 import { Spinner } from "../feedback/spinner.tsx";
 import { StatusIcon } from "../feedback/status-icon.tsx";
 

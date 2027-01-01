@@ -2,8 +2,9 @@ import { type Editor, useEditorState } from "@tiptap/react";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
 import { type RefObject, useEffect, useState } from "react";
 import { Button } from "@ui/desktop/button";
+import { FloatingPanel } from "@ui/desktop/floating-panel";
 import { IconButton } from "@ui/desktop/icon-button";
-import { cx, isComposing } from "@ui/desktop/lib";
+import { isComposing } from "@ui/desktop/lib";
 import { SearchField } from "@ui/desktop/search-field";
 import { TextField } from "@ui/desktop/text-field";
 import { toast } from "@ui/desktop/toast";
@@ -15,7 +16,6 @@ import {
   setQuery,
   stepMatch,
 } from "./document-find";
-import { floatingWindow } from "./floating-window";
 
 export type FindText = { query: string; replacement: string };
 
@@ -68,7 +68,7 @@ export function FindBar({
 
   const none = found.matches.length === 0;
   return (
-    <div
+    <FloatingPanel
       role="search"
       aria-label="查找和替换"
       onKeyDown={(event) => {
@@ -77,10 +77,7 @@ export function FindBar({
         event.stopPropagation();
         onClose();
       }}
-      className={cx(
-        "absolute top-3 right-3 z-1 flex w-95 max-w-[calc(100%-24px)] flex-col gap-2 rounded-ui-xl bg-ui-bg-raised ground-ui-raised p-2",
-        floatingWindow,
-      )}
+      className="absolute top-3 right-3 z-1 flex w-95 max-w-[calc(100%-24px)] flex-col gap-2 rounded-ui-xl p-2"
     >
       {/* 这一栏很窄时，按钮换到下一行 */}
       <div className="flex flex-wrap items-center gap-2">
@@ -158,6 +155,6 @@ export function FindBar({
           全部替换
         </Button>
       </div>
-    </div>
+    </FloatingPanel>
   );
 }

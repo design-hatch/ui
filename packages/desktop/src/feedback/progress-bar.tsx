@@ -4,6 +4,8 @@ import { percentOf, ProgressTrack, type ProgressValue } from "../parts/progress-
 import { StatusIcon } from "./status-icon.tsx";
 
 export type ProgressBarProps = ProgressValue & {
+  /** 只剩一条线，名称给读屏念。旁边已经写着在做什么时用，例如列表的一行里 */
+  labelHidden?: boolean;
   /** 写在右边。不传就是百分比；超过 10 秒的写上还剩多久，例如“46 / 77 MB，剩余 12 秒” */
   detail?: ReactNode;
   /** 标题用次要的颜色，不抢眼，例如启动画面上的“正在读取资料…” */
@@ -16,10 +18,17 @@ export type ProgressBarProps = ProgressValue & {
  * 进度条 ProgressBar：算不出进度时 value 传 null。label 跟着状态换，例如“正在导出”“导出完成”“导出失败”。
  * 超过 10 秒的任务要能取消或转到后台，按钮放在它旁边
  */
-export function ProgressBar({ detail, dim = false, className, ...progress }: ProgressBarProps) {
+export function ProgressBar({
+  labelHidden = false,
+  detail,
+  dim = false,
+  className,
+  ...progress
+}: ProgressBarProps) {
   const { label, value, state = "running" } = progress;
   const result = state === "success" || state === "error" ? state : undefined;
   const known = value !== null || state === "success";
+  if (labelHidden) return <ProgressTrack {...progress} className={className} />;
   return (
     <div className={cx("flex min-w-0 flex-col gap-2 text-ui-sm [:where(&)]:w-full", className)}>
       <div className="flex gap-1">

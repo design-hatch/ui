@@ -1,13 +1,21 @@
 import { useState } from "react";
-import { Eye, EyeOff, Folder, Image, Square, Type } from "lucide-react";
+import { Eye, EyeOff, FileText, Folder, Image, Square, Type } from "lucide-react";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { Tree, type TreeNode, type TreeProps } from "@ui/desktop/tree";
 import { Row } from "../../row";
 import { FILES_TREE } from "../../samples/files-list";
 
 const TREE_SAMPLE: readonly TreeNode[] = [
-  { key: "closed", label: "收起的文件夹", children: [{ key: "inside", label: "说明.md" }] },
-  { key: "open", label: "展开的文件夹", children: [{ key: "leaf", label: "文档.md" }] },
+  {
+    key: "closed",
+    label: "收起的文件夹",
+    children: [{ key: "inside", label: "说明.md", icon: FileText }],
+  },
+  {
+    key: "open",
+    label: "展开的文件夹",
+    children: [{ key: "leaf", label: "文档.md", icon: FileText }],
+  },
 ];
 const TREE_ALL: ReadonlySet<string> = new Set(["closed", "open", "leaf"]);
 
@@ -123,7 +131,9 @@ function TreeLazy() {
       treeChange(now, key, (node) => ({
         ...node,
         children:
-          key === "none" ? [] : [1, 2].map((n) => ({ key: `${key}-${n}`, label: `文件 ${n}.md` })),
+          key === "none"
+            ? []
+            : [1, 2].map((n) => ({ key: `${key}-${n}`, label: `文件 ${n}.md`, icon: FileText })),
       })),
     );
   };

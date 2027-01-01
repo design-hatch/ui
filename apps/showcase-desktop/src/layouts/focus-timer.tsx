@@ -1,9 +1,9 @@
 import { GripVertical, Maximize2, Pause, Play, Square } from "lucide-react";
 import { useLayoutEffect, useState } from "react";
+import { FloatingPanel } from "@ui/desktop/floating-panel";
 import { IconButton } from "@ui/desktop/icon-button";
 import { cx, dragArea, noDrag } from "@ui/desktop/lib";
 import { clockText, type Countdown, isRunning, leftAt, pause, start } from "./countdown";
-import { floatingWindow } from "./floating-window";
 
 /** 还剩多少，正好在换秒的那一刻重画 */
 function useLeft(time: Countdown): number {
@@ -39,12 +39,11 @@ export function FocusTimer({ task, time, onTimeChange, onEnd, onOpenMain }: Focu
   const over = left === 0;
   const running = isRunning(time) && !over;
   return (
-    <section
+    <FloatingPanel
       aria-label="计时"
       data-tauri-drag-region="deep"
       className={cx(
-        "flex w-74 items-center gap-2 rounded-ui-xl bg-ui-bg-raised ground-ui-raised py-3 pr-3 pl-2 select-none",
-        floatingWindow,
+        "flex w-74 items-center gap-2 rounded-ui-xl py-3 pr-3 pl-2 select-none",
         dragArea,
       )}
     >
@@ -72,6 +71,6 @@ export function FocusTimer({ task, time, onTimeChange, onEnd, onOpenMain }: Focu
       />
       <IconButton icon={Square} label="结束" className={noDrag} onClick={onEnd} />
       <IconButton icon={Maximize2} label="回到主窗口" className={noDrag} onClick={onOpenMain} />
-    </section>
+    </FloatingPanel>
   );
 }

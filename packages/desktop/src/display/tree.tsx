@@ -4,7 +4,7 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { type ReactNode, useImperativeHandle, useMemo, useRef } from "react";
 import { cx } from "../common/lib.ts";
 import { itemFocus } from "../parts/item-look.ts";
-import { RenameField } from "../parts/rename-field.tsx";
+import { RenameField } from "../common/rename-field.tsx";
 import { canMoveInto, findTreeNode, isFolder, type TreeNode } from "../parts/tree-data.ts";
 import { TreeItem } from "../parts/tree-item.tsx";
 import {

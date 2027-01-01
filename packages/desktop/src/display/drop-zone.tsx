@@ -5,7 +5,7 @@ import { useId, useRef, useState } from "react";
 import { cx, type IconComponent } from "../common/lib.ts";
 import { describeRules } from "../parts/file-rules.ts";
 import type { FileDrag } from "../parts/drop-zones.ts";
-import { type FilesDrop, useFilesDrop } from "../parts/use-files-drop.ts";
+import { type FilesDrop, useFilesDrop } from "../common/use-files-drop.ts";
 
 const overLook = "border-2 border-dashed border-ui-border-selected bg-ui-brand-subtle";
 const errorLook = "border-2 border-dashed border-ui-error-text bg-ui-error-subtle";

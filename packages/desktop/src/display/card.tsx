@@ -6,7 +6,7 @@ import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 import { showWhole } from "../parts/show-whole.ts";
 import { GridRowContext } from "../parts/grid-row.ts";
 import { itemActions, itemDrop } from "../parts/item-look.ts";
-import { RenameField } from "../parts/rename-field.tsx";
+import { RenameField } from "../common/rename-field.tsx";
 
 export type CardClassNames = {
   header?: string;

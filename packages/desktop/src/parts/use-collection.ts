@@ -35,7 +35,7 @@ import {
   visibleRange,
 } from "./list-geometry.ts";
 import { commandOf, type ListAction } from "./list-keys.ts";
-import type { Renamed, RenameFieldProps } from "./rename-field.tsx";
+import type { Renamed, RenameFieldProps } from "../common/rename-field.tsx";
 import {
   allState,
   canSelect,

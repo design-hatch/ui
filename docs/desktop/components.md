@@ -9,6 +9,7 @@
 | 窗口 | 窗口控制按钮 WindowControls            | `window-controls.tsx`   |
 | 窗口 | 工具栏 Toolbar                         | `toolbar.tsx`           |
 | 窗口 | 悬浮工具条 FloatingBar                 | `floating-bar.tsx`      |
+| 窗口 | 悬浮面板 FloatingPanel                 | `floating-panel.tsx`    |
 | 窗口 | 状态栏 StatusBar                       | `status-bar.tsx`        |
 | 窗口 | 分栏拖拽条 Splitter                    | `splitter.tsx`          |
 | 窗口 | 滚动条 ScrollBar                       | `scroll-bar.tsx`        |
@@ -90,6 +91,8 @@
 | 今天是哪天，日期怎么加减   | `date`                                                                |
 | 铺满一块的图，没有图时占位 | `image-fill` 的 `ImageFill`                                           |
 | 文件名，太长时截掉中间     | `file-label` 的 `FileLabel`                                           |
+| 改名的输入框               | `rename-field` 的 `RenameField`                                       |
+| 接住拖进来、粘贴的文件     | `use-files-drop` 的 `useFilesDrop()`                                  |
 
 ## 检查过什么
 
@@ -101,11 +104,14 @@
 - 组件不知道外面是 Electron、Tauri 还是浏览器。窗口有没有焦点自己看得到，全屏、窗口按钮和 macOS 圆钮的位置通过 `WindowFrame` 的参数接，见[接到外壳](shell.md)。
 - 表格、列表、树和宫格的选中、改名和拖动是同一套参数，写在 `parts/use-collection.ts` 的 `CollectionProps` 里，几千行也不用另加虚拟滚动的库。排序、筛选和改完后的保存由页面做。
 - 列表里的一行，只有图标和文字的用 `ListItem`；要放头像、图片、徽标的用 `ListRow`，里面写 `ListTitle` 和 `ListDescription`，改名、整行能点都由 `ListTitle` 接。
+- 树里的文件自己传 `icon`，不传都是一张白纸；文件夹的图标跟着展开、收起换，由树画。
 - 卡片的名称写 `CardTitle`，整张能点时链接就是它。一批里能选、能拖的放进 `Grid`，格子里放 `Card` 或 `GridItem`，选中、改名的样子它们自己从 `Grid` 读，不用传。
 - 菜单、按钮、工具栏和命令面板里各项的 `shortcut` 只是写出来，按键用 `useShortcut()` 另外接。搜索框、前进后退、打开命令面板的那一个，写了就能按。
 - 侧边栏由 `SidebarGroup` 和 `SidebarItem` 拼成：一直看得到的主导航放 `pinned`，其余的放在里面一起滚动。收成图标栏时，项、组和徽标自己换样子；自己写的部件用 `useSidebarCollapsed()` 判断。
 - 对话框的按钮放 `actions`，用 `ActionRow` 排：提交的写 `DialogSubmit`，点了执行 `onSubmit`；别的写 `DialogClose`。转圈、等结果时锁住由它们自己做。`DialogSubmit` 写了 `variant="danger"` 的，焦点先停在“取消”上，回车也等于取消。
 - 对话框里的必填由页面判断：`onSubmit` 里把报错交给输入框的 `error`，再返回 `false`，对话框留着，焦点停到第一个出错的格子。
+- 多行文本的框里还能放东西：`header` 在文字上面，`footer` 在下面，写了 `grow` 就跟着内容变高。聊天的输入栏就是这样拼的。
+- 浮在内容上面的一块用 `FloatingPanel`：传了 `header` 就能收成一行，收起按钮用 `FloatingPanelToggle`；一会儿有一会儿没有的传 `open`，出现、离开和焦点它自己管。没有标题栏的小窗口，例如托盘面板、便签，最外面一层也是它。
 - 拖进来、粘贴进来的文件只检查格式和大小，交给页面的是浏览器的 `File`。要文件在磁盘上的位置，由外壳取。
 - 日期的值是不带时区的字符串，和管理后台[相同](../admin/components.md#用之前要知道的)。
 - 支付方式标志和品牌标志收哪些、怎么换，见[标志和商标](../logos.md)。

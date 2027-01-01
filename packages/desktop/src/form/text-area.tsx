@@ -1,12 +1,28 @@
 "use client";
 
 import { Field as BaseField } from "@base-ui/react/field";
-import { type ComponentProps, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
-import { cx, thinScroll } from "../common/lib.ts";
+import {
+  type ComponentProps,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { cx, mergeClasses, thinScroll } from "../common/lib.ts";
 import { Field, type FieldTexts } from "../parts/field.tsx";
 import { fieldBox, fieldInput, focusFieldInput } from "../parts/field-box.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
 import { usePointerDrag } from "../parts/use-pointer-drag.ts";
+
+export type TextAreaClassNames = {
+  /** 有底色和描边的那个框 */
+  box?: string;
+  /** 框里的 <textarea> */
+  input?: string;
+};
 
 export type TextAreaProps = Omit<
   ComponentProps<"textarea">,
@@ -16,14 +32,45 @@ export type TextAreaProps = Omit<
     value?: string;
     defaultValue?: string;
     onValueChange?: (value: string) => void;
+    /** 写在框里、文字上面，例如附件 */
+    header?: ReactNode;
+    /** 写在框里、文字下面，例如几个图标按钮和“发送” */
+    footer?: ReactNode;
     /** 按预计内容给几行，不写时整个框高 96。右下角可以往下拖高 */
     rows?: number;
+    /** 跟着写了多少变高，右下角不能再拖。最高多少写在 classNames.input 里，例如 max-h-60，再多就自己滚 */
+    grow?: boolean;
     /** 最多多少字。写到八成变成警告色，超出后变红、写明超了几个字。不截断，提交时自己再检查。只读时不显示字数 */
     max?: number;
+    classNames?: TextAreaClassNames;
   };
 
 /** 整个框最矮多高，拖动时也不会更矮 */
 const LOWEST = 96;
+
+const GROWS = typeof CSS !== "undefined" && CSS.supports("field-sizing", "content");
+
+/** 跟着内容变高。一般交给 CSS，旧的 WebKit 不认，每次画完自己量 */
+function useGrow(area: RefObject<HTMLTextAreaElement | null>, on: boolean) {
+  const fit = useRef(() => {
+    const { current: element } = area;
+    if (!element) return;
+    const { scrollTop } = element;
+    element.style.height = "0";
+    element.style.height = `${element.scrollHeight}px`;
+    element.scrollTop = scrollTop;
+  });
+  const measured = on && !GROWS;
+  useLayoutEffect(() => {
+    if (measured) fit.current();
+  });
+  useEffect(() => {
+    if (!measured) return;
+    const again = () => fit.current();
+    window.addEventListener("resize", again);
+    return () => window.removeEventListener("resize", again);
+  }, [measured]);
+}
 
 /** 多行文本 TextArea。可以受控，也可以只写 name 放进 <form>，ref 是那个 <textarea> */
 export function TextArea({
@@ -37,8 +84,12 @@ export function TextArea({
   value,
   defaultValue,
   onValueChange,
+  header,
+  footer,
   rows,
+  grow = false,
   max,
+  classNames = {},
   disabled,
   readOnly,
   onCompositionStart,
@@ -54,6 +105,10 @@ export function TextArea({
     const written = area.current?.value ?? "";
     if (value === undefined && written !== text) setText(written);
   });
+
+  useGrow(area, grow);
+  /** 文字上面、下面还有东西，从上往下排 */
+  const stacked = Boolean(header || footer);
 
   /** 开始打拼音时的字数。没选完的字母不算，不然快写满时会闪一下红 */
   const [held, setHeld] = useState<number>();
@@ -108,11 +163,14 @@ export function TextArea({
         ref={box}
         onMouseDown={focusFieldInput}
         style={{ height, minHeight: LOWEST }}
-        className={cx(
+        className={mergeClasses(
           "rounded-ui-md pt-2 pr-1 pb-3 pl-3",
           fieldBox({ error: Boolean(wrong), disabled, readOnly }),
+          stacked && "flex-col items-stretch gap-2 pr-3",
+          classNames.box,
         )}
       >
+        {header}
         <BaseField.Control
           {...(rest as ComponentProps<typeof BaseField.Control>)}
           ref={area}
@@ -138,9 +196,17 @@ export function TextArea({
               }}
             />
           }
-          className={cx("resize-none overscroll-contain", fieldInput, thinScroll)}
+          className={mergeClasses(
+            "resize-none overscroll-contain",
+            fieldInput,
+            thinScroll,
+            stacked && "min-h-10",
+            grow && cx("field-sizing-content", stacked && "flex-none"),
+            classNames.input,
+          )}
         />
-        {!disabled && (
+        {footer}
+        {!disabled && !grow && (
           <span
             aria-hidden
             onPointerDown={(event) => {

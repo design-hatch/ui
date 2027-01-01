@@ -12,6 +12,7 @@ export default {
         "window-controls": { title: "窗口控制按钮 WindowControls", officialColors: true },
         "toolbar": { title: "工具栏 Toolbar" },
         "floating-bar": { title: "悬浮工具条 FloatingBar" },
+        "floating-panel": { title: "悬浮面板 FloatingPanel" },
         "status-bar": { title: "状态栏 StatusBar" },
         "splitter": { title: "分栏拖拽条 Splitter" },
         "scroll-bar": { title: "滚动条 ScrollBar" },
@@ -119,7 +120,9 @@ export default {
     "lib",
     "nav-link",
     "platform",
+    "rename-field",
     "shortcut",
+    "use-files-drop",
     "use-shortcut",
   ],
 } as const satisfies Catalog;

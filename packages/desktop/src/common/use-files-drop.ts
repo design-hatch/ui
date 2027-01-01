@@ -1,14 +1,16 @@
 "use client";
 
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { addZone, type FileDrag, type Problem } from "./drop-zones.ts";
+import { addZone, type FileDrag, foldersIn, type Problem } from "../parts/drop-zones.ts";
 import {
   checkFiles,
   explainRejected,
   type FileRules,
   mayDrop,
   type RejectedFile,
-} from "./file-rules.ts";
+} from "../parts/file-rules.ts";
+
+export type { FileDrag, FileRules, RejectedFile };
 
 export type FilesDrop = FileRules & {
   /** 一次能不能放几个 */
@@ -36,7 +38,7 @@ function look(data: DataTransfer, { accept, multiple = true }: FilesDrop): FileD
 }
 
 /**
- * 接住从系统里拖进来、粘贴进来和点开选的文件，检查完再交出去。
+ * 接住从系统里拖进来、粘贴进来和点开选的文件，检查完再交出去。拖进来的自己接，点开选的交给 take，粘贴的交给 paste。
  * box 是拖放区自己，drag 是现在拖在上面的，没有就是 null。
  * cover 是盖在内容上的：自己不接鼠标，落在它盖住的那一块里就算它的
  */
@@ -56,6 +58,9 @@ export function useFilesDrop(
     if (accepted.length > 0) options.onSelect(accepted);
     if (message) options.onReject?.(rejected, message);
   };
+
+  /** 里面的文件夹不收：它在 files 里看起来也像一个文件 */
+  const paste = (data: DataTransfer) => take(Array.from(data.files), foldersIn(data));
 
   const latest = useRef({ options, take });
   useLayoutEffect(() => {
@@ -88,5 +93,5 @@ export function useFilesDrop(
     [box, cover],
   );
 
-  return { drag: options.disabled ? null : drag, problem, take };
+  return { drag: options.disabled ? null : drag, problem, take, paste };
 }

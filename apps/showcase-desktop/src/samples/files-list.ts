@@ -1,3 +1,4 @@
+import { FileImage, FileText } from "lucide-react";
 import type { FileEntry } from "@ui/desktop/file-item";
 import type { TreeNode } from "@ui/desktop/tree";
 import { FILES_BROKEN, FILES_PICTURES } from "./files-pictures";
@@ -53,15 +54,23 @@ export const FILES_TREE: readonly TreeNode[] = [
         key: "meetings",
         label: "会议记录",
         children: [
-          { key: "tree-first", label: "第一次会议.md" },
-          { key: "tree-second", label: "第二次会议.md" },
+          { key: "tree-first", label: "第一次会议.md", icon: FileText },
+          { key: "tree-second", label: "第二次会议.md", icon: FileText },
         ],
       },
-      { key: "design", label: "设计稿", children: [{ key: "home", label: "首页.png" }] },
-      { key: "readme", label: "说明.md" },
+      {
+        key: "design",
+        label: "设计稿",
+        children: [{ key: "home", label: "首页.png", icon: FileImage }],
+      },
+      { key: "readme", label: "说明.md", icon: FileText },
     ],
   },
-  { key: "archive", label: "归档", children: [{ key: "old", label: "去年的合同.pdf" }] },
+  {
+    key: "archive",
+    label: "归档",
+    children: [{ key: "old", label: "去年的合同.pdf", icon: FileText }],
+  },
   { key: "empty", label: "空的文件夹", folder: true, children: [] },
   { key: "private", label: "没有权限", folder: true, disabled: true },
 ];
