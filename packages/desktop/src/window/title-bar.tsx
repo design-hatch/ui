@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
 import { IconButton } from "../basic/icon-button.tsx";
-import { cx, dragArea, noDrag } from "../common/lib.ts";
+import { cx, dragArea, mergeClasses, noDrag } from "../common/lib.ts";
 import { useDragRegion } from "../parts/window-state.ts";
 import { usePlatform, usePopupContainer } from "../common/platform.tsx";
 import type { Shortcut } from "../common/shortcut.ts";
@@ -51,7 +51,7 @@ export function TitleBar({ title, icon, menu, nav, search, end, className }: Tit
     <header
       {...useDragRegion()}
       data-title-bar=""
-      className={cx(
+      className={mergeClasses(
         "flex shrink-0 items-center select-none",
         tools ? "min-h-12" : "min-h-10",
         mac ? (tools ? "gap-4 pr-3 pl-4" : "gap-4 px-4") : tools ? "gap-4 pl-3" : "gap-2 pl-3",

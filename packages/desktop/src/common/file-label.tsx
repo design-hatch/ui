@@ -3,7 +3,7 @@
 import { labelParts } from "../parts/label-parts.ts";
 import { showWhole } from "../parts/show-whole.ts";
 import { splitName } from "./file-name.ts";
-import { cx } from "./lib.ts";
+import { mergeClasses } from "./lib.ts";
 
 export type FileLabelProps = {
   name: string;
@@ -19,7 +19,7 @@ export function FileLabel({ name, folder = false, className }: FileLabelProps) {
   const { head, tail } = labelParts(splitName(line, folder), folder);
   return (
     <span
-      className={cx("relative flex min-w-0 overflow-hidden", className)}
+      className={mergeClasses("relative flex min-w-0 overflow-hidden", className)}
       onPointerEnter={showWhole(name)}
     >
       <span aria-hidden={tail ? true : undefined} className="truncate whitespace-pre">

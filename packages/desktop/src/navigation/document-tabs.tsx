@@ -15,7 +15,14 @@ import {
 import { createPortal } from "react-dom";
 import { DropdownMenu, MenuChoices } from "../window/dropdown-menu.tsx";
 import { IconButton } from "../basic/icon-button.tsx";
-import { cx, type IconComponent, lockedFill, lockedText, noDrag } from "../common/lib.ts";
+import {
+  cx,
+  type IconComponent,
+  lockedFill,
+  lockedText,
+  mergeClasses,
+  noDrag,
+} from "../common/lib.ts";
 import { cycleTab, dragTab, giveWay, moveTab, nextTab, type TabBox } from "../parts/tab-order.ts";
 import { useCut } from "../parts/use-cut.ts";
 import { useKeepInView } from "../parts/use-keep-in-view.ts";
@@ -282,7 +289,7 @@ export function DocumentTabs({
     <div
       ref={box}
       {...keep}
-      className={cx("relative flex min-h-10 min-w-0 items-center gap-1", className)}
+      className={mergeClasses("relative flex min-h-10 min-w-0 items-center gap-1", className)}
     >
       {arrows.shown && (
         <Arrow icon={ChevronLeft} label="往左滚" disabled={!arrows.left} onClick={arrows.back} />

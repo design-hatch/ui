@@ -2,7 +2,7 @@
 
 import { ChevronDown, ChevronRight, CircleAlert, File, Folder, FolderOpen } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
-import { cx, focusEdge, placeSelected, placeSelectedIcon } from "../common/lib.ts";
+import { cx, focusEdge, mergeClasses, placeSelected, placeSelectedIcon } from "../common/lib.ts";
 import { FileLabel } from "../common/file-label.tsx";
 import { itemDrop, itemPicked } from "./item-look.ts";
 import { isFolder, type TreeRow } from "./tree-data.ts";
@@ -59,7 +59,7 @@ export function TreeItem({
       {...rest}
       // 层级很深时最多缩进一半，名称才有地方写
       style={{ paddingLeft: `min(${EDGE + level * INDENT}px, 50%)`, ...style }}
-      className={cx(
+      className={mergeClasses(
         "group/tree relative flex min-h-7 min-w-0 items-center gap-1 rounded-ui-md pr-2 text-ui-sm select-none",
         focusEdge,
         "in-data-pointer:focus-visible:outline-none",

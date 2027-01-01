@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cx, type IconComponent, onPicked } from "../common/lib.ts";
+import { cx, type IconComponent, mergeClasses, onPicked } from "../common/lib.ts";
 
 export type TagTone = "neutral" | "brand" | "success" | "warning" | "error" | "info";
 
@@ -48,7 +48,7 @@ export function Tag({
 }: TagProps) {
   return (
     <span
-      className={cx(
+      className={mergeClasses(
         // 描边一直在，浅底的看不见，Windows 高对比度下才出现
         "inline-flex min-h-5 max-w-full shrink-0 items-center gap-1 rounded-ui-sm border px-[5px] text-ui-xs font-ui-medium whitespace-nowrap",
         TEXT[tone],

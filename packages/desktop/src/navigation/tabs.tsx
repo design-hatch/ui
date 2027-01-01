@@ -3,7 +3,7 @@
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { type ReactNode, useRef } from "react";
 import { Badge } from "../display/badge.tsx";
-import { cx, type IconComponent, lockedText } from "../common/lib.ts";
+import { cx, type IconComponent, lockedText, mergeClasses } from "../common/lib.ts";
 import { slideMotion } from "../parts/transitions.ts";
 import { useKeepInView } from "../parts/use-keep-in-view.ts";
 import { selectedOf, useSelectedSpot } from "@ui/base-web/selected-spot";
@@ -54,7 +54,7 @@ export function Tabs<Value extends string>({
     <BaseTabs.Root
       value={current}
       onValueChange={(next: Value) => next !== current && onValueChange(next)}
-      className={cx("flex min-h-0 min-w-0 flex-col", className)}
+      className={mergeClasses("flex min-h-0 min-w-0 flex-col", className)}
     >
       {/* 下面的线盖在滚动的一层外面画，下划线才能压在它上面 */}
       <div className="relative isolate shrink-0 after:absolute after:inset-x-0 after:bottom-0 after:-z-1 after:border-b after:border-ui-border-subtle">

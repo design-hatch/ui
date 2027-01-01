@@ -10,7 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { cx, focusInner, layer, layerHover, noDrag } from "../common/lib.ts";
+import { cx, focusInner, layer, layerHover, mergeClasses, noDrag } from "../common/lib.ts";
 import { accessKeyOf, matchAccessKey } from "../parts/access-keys.ts";
 import { AccessKeysShown, AccessText } from "../parts/access-text.tsx";
 import { MenuPanel, type MenuWidth } from "../parts/menu-panel.tsx";
@@ -266,7 +266,7 @@ function WindowsMenuBar({ menus, className }: MenuBarProps) {
           const trigger = triggerId(menus.findIndex(({ label }) => label === current));
           pressItem(event, current === null ? null : panelOf(trigger));
         }}
-        className={cx("flex min-h-8 items-center px-2", className)}
+        className={mergeClasses("flex min-h-8 items-center px-2", className)}
       >
         {menus.map(({ label, content, disabled, width }, index) => (
           <Menu.Root

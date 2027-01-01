@@ -2,7 +2,7 @@
 
 import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
 import { User } from "lucide-react";
-import { cx, type IconComponent, onPicked } from "../common/lib.ts";
+import { cx, type IconComponent, mergeClasses, onPicked } from "../common/lib.ts";
 
 const SIZES = {
   md: { box: "size-8 text-ui-sm", icon: 16 },
@@ -39,7 +39,7 @@ export function Avatar({ name, src, icon, size = "md", labelled = false, classNa
       role={labelled ? "img" : undefined}
       aria-label={labelled ? name : undefined}
       aria-hidden={!labelled || undefined}
-      className={cx(
+      className={mergeClasses(
         "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-ui-full leading-none font-ui-semibold select-none forced-colors:border",
         letter ? "text-ui-brand-text" : "text-ui-text-secondary",
         letter

@@ -2,7 +2,7 @@
 
 import { Check } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
-import { cx, type IconComponent } from "../common/lib.ts";
+import { type IconComponent, mergeClasses } from "../common/lib.ts";
 import { floatingBox, floatingMark, groupLine, groupTitle, menuRow } from "../parts/floating.ts";
 
 /** 选择框、组合框的一个选项 */
@@ -44,7 +44,11 @@ export const flatOptions = <Value extends string>(entries: readonly OptionEntry<
  */
 export function OptionPanel({ className, ...rest }: Omit<ComponentProps<"div">, "style">) {
   return (
-    <div {...floatingMark} {...rest} className={cx(floatingBox, "flex flex-col p-1", className)} />
+    <div
+      {...floatingMark}
+      {...rest}
+      className={mergeClasses(floatingBox, "flex flex-col p-1", className)}
+    />
   );
 }
 
@@ -65,7 +69,7 @@ export function OptionItem({ icon: Icon, detail, className, children, ...rest }:
   return (
     <div
       {...rest}
-      className={cx(
+      className={mergeClasses(
         menuRow,
         "group/option not-data-disabled:text-ui-text-primary data-selected:font-ui-medium",
         className,
@@ -95,12 +99,12 @@ export function OptionItem({ icon: Icon, detail, className, children, ...rest }:
 
 /** 一组选项的标题 */
 export const OptionTitle = ({ className, ...rest }: Omit<ComponentProps<"div">, "style">) => (
-  <div {...rest} className={cx(groupTitle, "shrink-0 select-none", className)} />
+  <div {...rest} className={mergeClasses(groupTitle, "shrink-0 select-none", className)} />
 );
 
 /** 组和组之间的线 */
 export const OptionDivider = ({ className, ...rest }: Omit<ComponentProps<"div">, "style">) => (
-  <div {...rest} className={cx(groupLine, className)} />
+  <div {...rest} className={mergeClasses(groupLine, className)} />
 );
 
 /** 一项都没有时写的字 */

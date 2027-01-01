@@ -10,6 +10,7 @@ import {
   layerHover,
   lockedFill,
   lockedText,
+  mergeClasses,
 } from "../common/lib.ts";
 import { usePlatform } from "../common/platform.tsx";
 import { ariaShortcut, type Shortcut } from "../common/shortcut.ts";
@@ -105,7 +106,7 @@ export function IconButton({
         disabled={disabled}
         aria-label={dot ? `${label}，有新内容` : label}
         aria-pressed={selected}
-        className={cx(
+        className={mergeClasses(
           "relative inline-flex shrink-0 cursor-default items-center justify-center select-none",
           box,
           focusOuter,

@@ -12,6 +12,7 @@ import {
   layer,
   layerHover,
   lockedText,
+  mergeClasses,
 } from "../common/lib.ts";
 import { NavLink } from "../common/nav-link.tsx";
 import { foldByCount, foldByWidth, leastWidth } from "../parts/crumb-fold.ts";
@@ -89,7 +90,7 @@ export function Breadcrumb({ items, label = "当前位置", className }: Breadcr
       {...keep}
       // 再窄就会压到旁边的东西，工具栏按它算能放几个工具
       style={{ minWidth: leastWidth(items.map(leastOf), { step: STEP, more: MORE }) }}
-      className={cx("relative", className)}
+      className={mergeClasses("relative", className)}
     >
       {/* 尺子：按级数收过的几级排成一行，不显示。它把外框撑到刚好放得下，窗口变宽时才知道能放回来 */}
       <div ref={ruler} aria-hidden className="invisible flex h-0 gap-4 overflow-hidden">

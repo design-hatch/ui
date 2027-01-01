@@ -1,4 +1,4 @@
-import { cx } from "../common/lib.ts";
+import { mergeClasses } from "../common/lib.ts";
 
 const SHAPES = {
   16: {
@@ -56,7 +56,11 @@ export function Spinner({ tone = "brand", size = 20, className }: SpinnerProps) 
       stroke="currentColor"
       strokeWidth={shape.width}
       strokeLinecap="round"
-      className={cx("shrink-0 animate-spin motion-reduce:animate-none", TONES[tone], className)}
+      className={mergeClasses(
+        "shrink-0 animate-spin motion-reduce:animate-none",
+        TONES[tone],
+        className,
+      )}
     >
       <path d={shape.track} opacity={tone === "inverse" ? 0.3 : 0.2} />
       <path d={shape.arc} />

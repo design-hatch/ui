@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 
 export type SkeletonGroupProps = {
   /** 只给读屏念，画面上看不到。传 false 不念 */
@@ -15,7 +15,7 @@ export type SkeletonGroupProps = {
 export function SkeletonGroup({ label = "正在加载", className, children }: SkeletonGroupProps) {
   return (
     // relative：里面给读屏念的字是绝对定位的，不能跑到外面把滚动区撑高
-    <div role={label ? "status" : undefined} className={cx("relative", className)}>
+    <div role={label ? "status" : undefined} className={mergeClasses("relative", className)}>
       {label && <span className="sr-only">{label}</span>}
       {children}
     </div>
@@ -26,7 +26,7 @@ export function SkeletonGroup({ label = "正在加载", className, children }: S
 export const SkeletonBlock = ({ className }: { className: string }) => (
   <span
     aria-hidden
-    className={cx(
+    className={mergeClasses(
       "block max-w-full shrink-0 animate-pulse bg-(--ui-skeleton-bg) [animation-duration:1.5s] [animation-timing-function:linear] motion-reduce:animate-none forced-colors:border",
       className,
     )}
@@ -57,7 +57,7 @@ const times = (count: number, render: (index: number) => ReactNode) =>
 export function Skeleton({ type = "text", count, label, className }: SkeletonProps) {
   if (type === "list")
     return (
-      <SkeletonGroup label={label} className={cx("flex flex-col", className)}>
+      <SkeletonGroup label={label} className={mergeClasses("flex flex-col", className)}>
         {times(count ?? 3, (index) => {
           const [title, detail] = LINES[index % LINES.length] ?? LINES[0];
           return (
@@ -74,7 +74,7 @@ export function Skeleton({ type = "text", count, label, className }: SkeletonPro
     );
   if (type === "card")
     return (
-      <SkeletonGroup label={label} className={cx("flex gap-4", className)}>
+      <SkeletonGroup label={label} className={mergeClasses("flex gap-4", className)}>
         {times(count ?? 2, (index) => (
           <div key={index} className="flex min-w-0 flex-1 flex-col gap-3">
             <SkeletonBlock className="h-24 rounded-ui-lg" />
@@ -86,7 +86,7 @@ export function Skeleton({ type = "text", count, label, className }: SkeletonPro
     );
   if (type === "detail")
     return (
-      <SkeletonGroup label={label} className={cx("flex flex-col gap-4", className)}>
+      <SkeletonGroup label={label} className={mergeClasses("flex flex-col gap-4", className)}>
         <div className="flex items-center gap-3">
           <SkeletonBlock className="size-10 rounded-ui-md" />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -98,7 +98,7 @@ export function Skeleton({ type = "text", count, label, className }: SkeletonPro
       </SkeletonGroup>
     );
   return (
-    <SkeletonGroup label={label} className={cx("flex flex-col gap-3", className)}>
+    <SkeletonGroup label={label} className={mergeClasses("flex flex-col gap-3", className)}>
       <SkeletonBlock className="h-5 w-40 rounded-ui-sm" />
       <SkeletonBlock className="h-3 rounded-ui-sm" />
       <SkeletonBlock className="h-3 rounded-ui-sm" />

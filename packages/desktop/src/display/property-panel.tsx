@@ -4,7 +4,7 @@ import { Collapsible } from "@base-ui/react/collapsible";
 import { ChevronDown } from "lucide-react";
 import { Children, type MouseEvent, type ReactNode, useLayoutEffect, useRef } from "react";
 import { Checkbox } from "../form/checkbox.tsx";
-import { cx, layer } from "../common/lib.ts";
+import { cx, layer, mergeClasses } from "../common/lib.ts";
 import { expandMotion } from "../parts/transitions.ts";
 import { ScrollArea } from "../window/scroll-bar.tsx";
 import { Switch } from "../form/switch.tsx";
@@ -35,7 +35,7 @@ export function PropertyPanel({
     <section
       aria-label={label}
       style={{ width: Math.min(320, Math.max(240, width)) }}
-      className={cx(
+      className={mergeClasses(
         "flex max-h-full shrink-0 flex-col overflow-hidden rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm forced-colors:border",
         className,
       )}

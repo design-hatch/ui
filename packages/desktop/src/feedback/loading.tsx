@@ -3,7 +3,7 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../basic/button.tsx";
-import { cx, noDrag } from "../common/lib.ts";
+import { cx, mergeClasses, noDrag } from "../common/lib.ts";
 import { useDialogFocus } from "../parts/dialog-focus.ts";
 import { backdrop, floatingShadow, modalMark } from "../parts/floating.ts";
 import { keepEvents } from "../parts/keep-events.ts";
@@ -59,7 +59,11 @@ function Waiting({
     // 位置一开始就占好，出来时旁边的内容不会跳
     <div
       role="status"
-      className={cx("flex", inline ? "min-h-8" : "flex-1 [:where(&)]:min-h-40", className)}
+      className={mergeClasses(
+        "flex",
+        inline ? "min-h-8" : "flex-1 min-h-40",
+        className,
+      )}
     >
       <div
         className={cx(

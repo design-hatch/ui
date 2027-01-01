@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { ActionPlace } from "../parts/action-place.ts";
-import { cx } from "./lib.ts";
+import { mergeClasses } from "./lib.ts";
 import { usePlatform } from "./platform.tsx";
 
 export type ActionRowProps = {
@@ -23,7 +23,7 @@ export function ActionRow({ primary, cancel, other, className }: ActionRowProps)
   const mac = usePlatform() === "mac";
   const third = other && <ActionPlace value="other">{other}</ActionPlace>;
   return (
-    <div className={cx("flex flex-wrap items-center justify-end gap-2", className)}>
+    <div className={mergeClasses("flex flex-wrap items-center justify-end gap-2", className)}>
       {mac ? (
         <>
           {third && <div className="mr-auto flex">{third}</div>}

@@ -15,7 +15,7 @@ import {
   today,
   within,
 } from "../common/date.ts";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { MonthView } from "../parts/calendar-month.tsx";
 import { readPart } from "../parts/date-text.ts";
 import { listRow } from "../parts/floating.ts";
@@ -122,7 +122,7 @@ function DayPanel({ value, onValueChange, min, max, isDateDisabled, className }:
   const limits = { min, max };
   const [month, setMonth] = useMonth(oneDay(value), 1, limits);
   return (
-    <div className={cx("relative w-fit", className)}>
+    <div className={mergeClasses("relative w-fit", className)}>
       <MonthView
         months={1}
         month={month}
@@ -171,7 +171,7 @@ function DateTimePanel({
     else onValueChange(`${on} ${next}`);
   };
   return (
-    <div className={cx("relative flex w-fit gap-3", className)}>
+    <div className={mergeClasses("relative flex w-fit gap-3", className)}>
       <MonthView
         months={1}
         month={month}
@@ -200,7 +200,7 @@ function DateTimePanel({
 
 function TimePanel({ value, onValueChange, min, max, minuteStep = 5, className }: Single) {
   return (
-    <div className={cx("relative flex w-28 flex-col gap-1", className)}>
+    <div className={mergeClasses("relative flex w-28 flex-col gap-1", className)}>
       <div
         aria-hidden
         className="flex min-h-6 items-center gap-1 text-center text-ui-xs text-ui-text-tertiary select-none *:flex-1"
@@ -271,7 +271,9 @@ function RangePanel({
     "forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
   );
   return (
-    <div className={cx("relative flex w-fit gap-3", months === 1 && "flex-col", className)}>
+    <div
+      className={mergeClasses("relative flex w-fit gap-3", months === 1 && "flex-col", className)}
+    >
       {presets.length > 0 && (
         <div
           role="group"

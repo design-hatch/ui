@@ -3,7 +3,7 @@
 import { ChevronRight } from "lucide-react";
 import { type ReactNode, type RefObject, useEffect, useId, useRef } from "react";
 import { stretched, type Target } from "../common/action-target.tsx";
-import { cx, type IconComponent } from "../common/lib.ts";
+import { cx, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { NavLink } from "../common/nav-link.tsx";
 import { useLocked } from "../parts/use-locked.ts";
 
@@ -113,7 +113,7 @@ export function SettingRow({
     <div
       ref={row}
       {...(!opens && { role: "group", ...names })}
-      className={cx(
+      className={mergeClasses(
         "relative isolate flex min-h-14 items-center gap-4 px-4 py-3",
         opens &&
           !disabled &&
@@ -236,7 +236,7 @@ export function SettingGroup({ title, children, className }: SettingGroupProps) 
     <div
       role="group"
       aria-labelledby={title ? id : undefined}
-      className={cx("flex min-w-0 flex-col gap-2", className)}
+      className={mergeClasses("flex min-w-0 flex-col gap-2", className)}
     >
       {title && (
         <div

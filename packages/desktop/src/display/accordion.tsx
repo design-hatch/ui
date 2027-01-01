@@ -3,7 +3,7 @@
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { cx, focusInner, layer } from "../common/lib.ts";
+import { cx, focusInner, layer, mergeClasses } from "../common/lib.ts";
 import { accordionMotion } from "../parts/transitions.ts";
 
 export type AccordionProps = {
@@ -28,7 +28,7 @@ export function Accordion({ single = false, className, ...props }: AccordionProp
     <BaseAccordion.Root
       {...props}
       multiple={!single}
-      className={cx("flex min-w-0 flex-col", className)}
+      className={mergeClasses("flex min-w-0 flex-col", className)}
     />
   );
 }

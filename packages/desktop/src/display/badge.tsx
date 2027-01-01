@@ -1,7 +1,7 @@
 "use client";
 
 import { use } from "react";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { BadgePlace } from "../parts/badge-place.ts";
 
 const pill = "h-4 min-w-4 px-1.5";
@@ -40,14 +40,14 @@ export function Badge(props: BadgeProps) {
     if (type === "muted") return null;
     return (
       <>
-        <span className={cx("shrink-0 rounded-ui-full", LOOKS.dot, props.className)} />
+        <span className={mergeClasses("shrink-0 rounded-ui-full", LOOKS.dot, props.className)} />
         <span className="sr-only">有新内容</span>
       </>
     );
   }
   return (
     <span
-      className={cx(
+      className={mergeClasses(
         "inline-flex shrink-0 items-center justify-center rounded-ui-full text-ui-2xs font-ui-semibold whitespace-nowrap",
         // 不用 border：高对比度下文字会垫一块底，把它盖掉一截
         type !== "dot" && "forced-colors:outline",

@@ -2,7 +2,7 @@
 
 import { Field as BaseField } from "@base-ui/react/field";
 import type { ReactNode } from "react";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { StatusIcon } from "../feedback/status-icon.tsx";
 
 /** 带标题的表单控件都有的参数 */
@@ -72,7 +72,7 @@ export function Field({
       disabled={disabled}
       invalid={Boolean(error)}
       // relative：不然只给读屏念的文字会把外面撑出滚动条
-      className={cx("relative flex min-w-0 flex-col", className)}
+      className={mergeClasses("relative flex min-w-0 flex-col", className)}
     >
       <div
         className={cx(

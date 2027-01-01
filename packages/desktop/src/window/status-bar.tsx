@@ -9,6 +9,7 @@ import {
   layer,
   layerHover,
   lockedText,
+  mergeClasses,
 } from "../common/lib.ts";
 import { ProgressTrack } from "../parts/progress-track.tsx";
 
@@ -28,7 +29,7 @@ export const StatusBar = ({ children, end, className }: StatusBarProps) => (
   <div
     // 轻提示看它让开
     data-status-bar=""
-    className={cx(
+    className={mergeClasses(
       "flex min-h-9 shrink-0 items-center border-t border-ui-border-subtle px-3",
       className,
     )}
@@ -62,7 +63,7 @@ export function StatusBarItem({
   children,
   ...rest
 }: StatusBarItemProps) {
-  const look = cx(
+  const look = mergeClasses(
     "flex min-h-6 min-w-0 items-center gap-1 rounded-ui-sm px-2 text-ui-xs",
     tone === "error" ? "text-ui-error-text" : "text-ui-text-secondary",
     className,

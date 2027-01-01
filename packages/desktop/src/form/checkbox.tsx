@@ -11,7 +11,7 @@ import {
   useMemo,
   useRef,
 } from "react";
-import { cx, focusOuter, layer } from "../common/lib.ts";
+import { cx, focusOuter, layer, mergeClasses } from "../common/lib.ts";
 import { checkBox, CheckGlyph } from "../parts/check-mark.tsx";
 import { ChoiceItem } from "../parts/choice-item.tsx";
 import { ErrorText, Field, type FieldTexts } from "../parts/field.tsx";
@@ -120,12 +120,13 @@ export function Checkbox({
     </BaseCheckbox.Root>
   );
   const frame = "group/check relative w-fit in-[fieldset:disabled]:pointer-events-none";
-  if (children === undefined) return <span className={cx("flex", frame, className)}>{box}</span>;
+  if (children === undefined)
+    return <span className={mergeClasses("flex", frame, className)}>{box}</span>;
   return (
     <ChoiceItem
       render={
         <label
-          className={cx(
+          className={mergeClasses(
             "flex max-w-full cursor-default items-start gap-2 text-ui-sm select-none",
             frame,
             className,

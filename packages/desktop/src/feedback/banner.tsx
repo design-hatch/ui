@@ -4,7 +4,7 @@ import { useFocusKeep, useFocusReturn } from "@ui/base-web/focus-return";
 import { X } from "lucide-react";
 import { type FocusEvent, type ReactNode, useRef } from "react";
 import { IconButton } from "../basic/icon-button.tsx";
-import { cx, focusEdge } from "../common/lib.ts";
+import { focusEdge, mergeClasses } from "../common/lib.ts";
 import { StatusIcon, type StatusTone } from "./status-icon.tsx";
 
 const TONES: Record<StatusTone, string> = {
@@ -75,7 +75,7 @@ export function Banner({
         byMouse.current = false;
       }}
       role={tone === "error" || tone === "warning" ? "alert" : "status"}
-      className={cx(
+      className={mergeClasses(
         "flex items-center gap-2 rounded-ui-lg pl-4 forced-colors:border",
         message ? "min-h-16 py-3 pr-3" : "min-h-10 py-2 pr-2",
         TONES[tone],

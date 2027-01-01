@@ -2,7 +2,7 @@
 
 import { ArrowDownToLine, FileX, Upload } from "lucide-react";
 import { useId, useRef, useState } from "react";
-import { cx, type IconComponent } from "../common/lib.ts";
+import { cx, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { describeRules } from "../parts/file-rules.ts";
 import type { FileDrag } from "../parts/drop-zones.ts";
 import { type FilesDrop, useFilesDrop } from "../common/use-files-drop.ts";
@@ -57,8 +57,8 @@ export function DropZone({
         event.preventDefault();
         take(files);
       }}
-      className={cx(
-        "group/drop relative flex min-w-0 [:where(&)]:min-h-44 flex-col items-center justify-center gap-2 rounded-ui-lg p-4 text-center",
+      className={mergeClasses(
+        "group/drop relative flex min-w-0 min-h-44 flex-col items-center justify-center gap-2 rounded-ui-lg p-4 text-center",
         "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ui-border-focus",
         over
           ? overLook
@@ -134,8 +134,8 @@ export function DropCover({ folder, drag: told = null, className, ...options }: 
     <div
       ref={box}
       aria-hidden
-      className={cx(
-        "pointer-events-none absolute z-2 [:where(&)]:inset-2 flex flex-col items-center justify-center gap-2 rounded-ui-lg p-4 text-center transition-opacity duration-ui-fast",
+      className={mergeClasses(
+        "pointer-events-none absolute z-2 inset-2 flex flex-col items-center justify-center gap-2 rounded-ui-lg p-4 text-center transition-opacity duration-ui-fast",
         drag ? "opacity-100 ease-ui-enter" : "opacity-0 ease-ui-exit",
         problem ? errorLook : overLook,
         className,

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { percentOf, ProgressTrack, type ProgressValue } from "../parts/progress-track.tsx";
 import { StatusIcon } from "./status-icon.tsx";
 
@@ -30,7 +30,12 @@ export function ProgressBar({
   const known = value !== null || state === "success";
   if (labelHidden) return <ProgressTrack {...progress} className={className} />;
   return (
-    <div className={cx("flex min-w-0 flex-col gap-2 text-ui-sm [:where(&)]:w-full", className)}>
+    <div
+      className={mergeClasses(
+        "flex min-w-0 flex-col gap-2 text-ui-sm w-full",
+        className,
+      )}
+    >
       <div className="flex gap-1">
         {/* 进行中读屏从下面的轨道念名称；有了结果换成一段新的，读屏马上念 */}
         <div

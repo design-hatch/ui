@@ -5,7 +5,7 @@ import { rememberPlace } from "@ui/base-web/focus-return";
 import { Search } from "lucide-react";
 import { type ComponentProps, use, useImperativeHandle, useRef, useState } from "react";
 import { Kbd } from "../basic/kbd.tsx";
-import { cx, isComposing } from "../common/lib.ts";
+import { cx, isComposing, mergeClasses } from "../common/lib.ts";
 import { ClearButton, clearInput } from "../parts/clear-button.tsx";
 import { fieldBox, fieldIcon, fieldInput, focusFieldInput } from "../parts/field-box.ts";
 import { FoldedSearch } from "../parts/folded-search.ts";
@@ -71,7 +71,11 @@ export function SearchField({
   return (
     <div
       onMouseDown={focusFieldInput}
-      className={cx("gap-2 pr-2", fieldBox({ size: "md", disabled, readOnly }), className)}
+      className={mergeClasses(
+        "gap-2 pr-2",
+        fieldBox({ size: "md", disabled, readOnly }),
+        className,
+      )}
     >
       <Search size={16} className={fieldIcon(disabled)} />
       <Input

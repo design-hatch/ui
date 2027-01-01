@@ -1,7 +1,7 @@
 "use client";
 
 import { type RefObject, useEffect, useRef } from "react";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { progressMotion } from "./transitions.ts";
 
 export type ProgressState = "running" | "paused" | "success" | "error";
@@ -81,7 +81,7 @@ export function ProgressTrack({ className, ...progress }: ProgressValue & { clas
   return (
     <div
       {...progressProps(progress)}
-      className={cx(
+      className={mergeClasses(
         "relative h-1 w-full shrink-0 overflow-hidden rounded-ui-full bg-ui-bg-sunken forced-colors:border",
         className,
       )}

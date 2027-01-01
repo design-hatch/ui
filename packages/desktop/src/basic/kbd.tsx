@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { usePlatform } from "../common/platform.tsx";
 import { type Shortcut, shortcutKeys, shortcutText } from "../common/shortcut.ts";
 
@@ -50,7 +50,7 @@ export function Kbd({ shortcut, type = "chip", tone = "default", className }: Kb
   if (type === "plain")
     return (
       <kbd
-        className={cx(
+        className={mergeClasses(
           "shrink-0 font-ui-sans text-ui-xs whitespace-nowrap",
           TONES[tone].plain,
           className,
@@ -61,7 +61,7 @@ export function Kbd({ shortcut, type = "chip", tone = "default", className }: Kb
     );
   return (
     <kbd
-      className={cx(
+      className={mergeClasses(
         "inline-flex shrink-0 items-center font-ui-sans",
         tone === "inverse" ? "gap-0.5" : "gap-1",
         className,

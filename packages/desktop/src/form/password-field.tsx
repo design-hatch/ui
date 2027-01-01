@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { cx, focusOuter, layer, layerHover, lockedText } from "../common/lib.ts";
+import { cx, focusOuter, layer, layerHover, lockedText, mergeClasses } from "../common/lib.ts";
 import { Field, type FieldTexts } from "../parts/field.tsx";
 import {
   fieldBox,
@@ -71,7 +71,7 @@ export function PasswordField({
   }, [revealed]);
 
   return (
-    <div className={cx("flex min-w-0 flex-col", className)}>
+    <div className={mergeClasses("flex min-w-0 flex-col", className)}>
       <Field
         label={label}
         labelHidden={labelHidden}

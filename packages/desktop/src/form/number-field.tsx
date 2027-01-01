@@ -12,7 +12,7 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
-import { cx, isComposing, layer, lockedText } from "../common/lib.ts";
+import { cx, isComposing, layer, lockedText, mergeClasses } from "../common/lib.ts";
 import { Field, type FieldTexts } from "../parts/field.tsx";
 import { fieldBox, fieldIcon, fieldInput, focusFieldInput } from "../parts/field-box.ts";
 import { createNumberDraft } from "../parts/number-draft.ts";
@@ -242,7 +242,7 @@ export function NumberField(props: NumberFieldProps) {
     <BaseField.Root
       disabled={disabled}
       invalid={Boolean(error)}
-      className={cx("relative min-w-0", className)}
+      className={mergeClasses("relative min-w-0", className)}
     >
       <BaseField.Label className="sr-only">{props.label}</BaseField.Label>
       <Tooltip label={error} wrap disabled={!error}>

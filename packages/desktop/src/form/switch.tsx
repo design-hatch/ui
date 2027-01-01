@@ -2,7 +2,7 @@
 
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import { type ComponentProps, useImperativeHandle, useRef } from "react";
-import { cx, focusOuter, layer } from "../common/lib.ts";
+import { cx, focusOuter, layer, mergeClasses } from "../common/lib.ts";
 import { switchMotion } from "../parts/transitions.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
 import { Spinner } from "../feedback/spinner.tsx";
@@ -64,7 +64,7 @@ export function Switch({
       // 用真的按钮：放在 <fieldset disabled> 里时，浏览器会一起禁用
       nativeButton
       render={<button type="button" />}
-      className={cx(
+      className={mergeClasses(
         "inline-flex h-5 w-9 shrink-0 cursor-default items-center rounded-ui-full p-0.5 transition-colors duration-ui-fast forced-colors:border forced-colors:p-px",
         layer,
         // 点按的范围四周各扩 4

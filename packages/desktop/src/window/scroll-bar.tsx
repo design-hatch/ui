@@ -2,7 +2,7 @@
 
 import { ScrollArea as Base } from "@base-ui/react/scroll-area";
 import type { ReactNode, Ref, UIEventHandler } from "react";
-import { cx, focusInner } from "../common/lib.ts";
+import { cx, focusInner, mergeClasses } from "../common/lib.ts";
 
 /** 只滚一边时，另一边藏起来，里面的文字才会截断，不会把内容撑宽 */
 const OVERFLOW = {
@@ -42,7 +42,7 @@ export function ScrollArea({
 }: ScrollAreaProps) {
   return (
     // 自己就是一张圆角卡片时，滚动条的底不会露到圆角外面
-    <Base.Root className={cx("relative flex flex-col overflow-clip", className)}>
+    <Base.Root className={mergeClasses("relative flex flex-col overflow-clip", className)}>
       <Base.Viewport
         ref={viewportRef}
         onScroll={onScroll}

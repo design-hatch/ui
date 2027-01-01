@@ -15,7 +15,7 @@ import {
 } from "react";
 import { Checkbox } from "../form/checkbox.tsx";
 import { PageState } from "../feedback/page-state.tsx";
-import { contentSelected, cx, type IconComponent, layer } from "../common/lib.ts";
+import { contentSelected, cx, type IconComponent, layer, mergeClasses } from "../common/lib.ts";
 import { CheckMark } from "../parts/check-mark.tsx";
 import { FileLabel } from "../common/file-label.tsx";
 import { itemActions, itemDrop, itemFocus, itemPicked } from "../parts/item-look.ts";
@@ -265,7 +265,10 @@ export function Table<Row>({
       // 先改好选中，外面的右键菜单再打开
       {...mergeProps<"div">(rest, collection.root)}
       // isolate：表头的层级只在表格里面算，不盖住外面的放置区
-      className={cx("group/table relative isolate flex min-w-0 flex-col outline-none", className)}
+      className={mergeClasses(
+        "group/table relative isolate flex min-w-0 flex-col outline-none",
+        className,
+      )}
     >
       <span role="status" className="sr-only">
         {loading ? "正在加载" : spoken}

@@ -3,7 +3,7 @@
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { type Ref, useImperativeHandle, useRef } from "react";
-import { cx, focusInner, type IconComponent } from "../common/lib.ts";
+import { cx, focusInner, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { ChoiceItem } from "../parts/choice-item.tsx";
 import { slideMotion } from "../parts/transitions.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
@@ -107,7 +107,7 @@ export function SegmentedControl<Value extends string>({
       value={current}
       onValueChange={(next) => pick(next as Value)}
       disabled={disabled}
-      className={cx(
+      className={mergeClasses(
         "relative isolate inline-grid max-w-full auto-cols-fr grid-flow-col forced-colors:outline",
         look.box,
         className,

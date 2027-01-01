@@ -2,7 +2,7 @@
 
 import { Check, RotateCw } from "lucide-react";
 import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
-import { cx, focusOuter, layer, layerHover } from "../common/lib.ts";
+import { cx, focusOuter, layer, layerHover, mergeClasses } from "../common/lib.ts";
 import {
   percentOf,
   progressProps,
@@ -63,7 +63,7 @@ export function ProgressRing({ onRetry, className, ...progress }: ProgressRingPr
     </svg>
   );
   return (
-    <div className={cx("relative shrink-0", className)}>
+    <div className={mergeClasses("relative shrink-0", className)}>
       <div
         ref={root}
         {...(!retry && progressProps(progress))}

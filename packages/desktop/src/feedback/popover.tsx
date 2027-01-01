@@ -4,7 +4,7 @@ import { Popover as BasePopover } from "@base-ui/react/popover";
 import { X } from "lucide-react";
 import { type ComponentProps, type ReactElement, type ReactNode, useRef } from "react";
 import { IconButton } from "../basic/icon-button.tsx";
-import { cx, isVisible, thinScroll } from "../common/lib.ts";
+import { cx, isVisible, mergeClasses, thinScroll } from "../common/lib.ts";
 import { floatingBox, floatingLayer, floatingMark } from "../parts/floating.ts";
 import { usePopupContainer } from "../common/platform.tsx";
 
@@ -153,7 +153,7 @@ export type PopoverTitleProps = {
 
 /** bare 时内容自己写的标题，读屏拿它当浮层的名称 */
 export const PopoverTitle = ({ className, children }: PopoverTitleProps) => (
-  <BasePopover.Title className={cx("text-ui-text-primary", className)}>
+  <BasePopover.Title className={mergeClasses("text-ui-text-primary", className)}>
     {children}
   </BasePopover.Title>
 );

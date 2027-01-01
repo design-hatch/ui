@@ -2,7 +2,7 @@
 
 import { Tooltip } from "@base-ui/react/tooltip";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { cx, isComposing, noDrag } from "./lib.ts";
+import { cx, isComposing, mergeClasses, noDrag } from "./lib.ts";
 import { nameProblem, splitName } from "./file-name.ts";
 import { floatingLayer, floatingShadow } from "../parts/floating.ts";
 import { usePlatform, usePopupContainer } from "./platform.tsx";
@@ -130,7 +130,7 @@ export function RenameField({
 
   return (
     <span
-      className={cx(
+      className={mergeClasses(
         "relative block min-w-0 flex-1 text-ui-sm font-ui-regular",
         center ? "h-6 w-full" : "h-[1lh]",
         className,

@@ -2,7 +2,7 @@
 
 import { ArrowUpRight } from "lucide-react";
 import { type ReactNode, type RefObject, useImperativeHandle, useRef } from "react";
-import { cx, focusEdge } from "../common/lib.ts";
+import { cx, focusEdge, mergeClasses } from "../common/lib.ts";
 import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
 import { useLocked } from "../parts/use-locked.ts";
 
@@ -35,7 +35,7 @@ export function Link({
   const locked = useLocked(own);
   const off = disabled || locked;
   useImperativeHandle(ref, () => own.current as HTMLAnchorElement, [off]);
-  const look = cx(
+  const look = mergeClasses(
     "cursor-default rounded-ui-xs font-ui-medium",
     inline ? "wrap-anywhere" : "inline-flex max-w-full items-center gap-1 text-ui-sm",
     off

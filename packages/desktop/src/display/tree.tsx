@@ -2,7 +2,7 @@
 
 import { mergeProps } from "@base-ui/react/merge-props";
 import { type ReactNode, useImperativeHandle, useMemo, useRef } from "react";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { itemFocus } from "../parts/item-look.ts";
 import { RenameField } from "../common/rename-field.tsx";
 import { canMoveInto, findTreeNode, isFolder, type TreeNode } from "../parts/tree-data.ts";
@@ -124,7 +124,7 @@ export function Tree({
     <div
       ref={root}
       {...mergeProps<"div">(rest, collection.root, { onClick: onArrowClick })}
-      className={cx("relative min-w-0 outline-none", className)}
+      className={mergeClasses("relative min-w-0 outline-none", className)}
     >
       <div
         {...collection.list}

@@ -2,7 +2,7 @@
 
 import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { type Ref, useImperativeHandle, useRef } from "react";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { Field, type FieldTexts } from "../parts/field.tsx";
 import { canSlide, type SliderRange, sliderLeap, sliderSpots } from "../parts/slider-value.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
@@ -80,7 +80,7 @@ export function Slider<Value extends number | SliderRange>({
       disabled={disabled}
       gap={8}
       onLabelClick={() => input.current?.focus()}
-      className={cx("group/slider", className)}
+      className={mergeClasses("group/slider", className)}
       labelEnd={
         !valueHidden && (
           // 读屏念圆钮自己的值，跳过它

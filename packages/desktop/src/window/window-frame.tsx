@@ -10,7 +10,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { cx, dragArea } from "../common/lib.ts";
+import { cx, dragArea, mergeClasses } from "../common/lib.ts";
 import { useFilesGuard } from "../parts/drop-zones.ts";
 import { useDragRegion, type WindowActions, WindowStateContext } from "../parts/window-state.ts";
 import {
@@ -161,7 +161,7 @@ export function WindowFrame({
             data-window=""
             data-platform={platform}
             data-window-inactive={(active ?? focused) ? undefined : ""}
-            className={cx(
+            className={mergeClasses(
               // 裁剪用 clip：hidden 会被里面的焦点带着滚动，整个窗口的内容就错位了
               "@container/window relative isolate flex size-full flex-col overflow-clip bg-ui-bg-page ground-ui-page text-ui-text-primary",
               !bare &&

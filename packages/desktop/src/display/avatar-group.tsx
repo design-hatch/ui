@@ -1,5 +1,5 @@
 import { Avatar } from "./avatar.tsx";
-import { cx } from "../common/lib.ts";
+import { mergeClasses } from "../common/lib.ts";
 
 export type AvatarGroupProps = {
   /** 按重要的先后排 */
@@ -28,7 +28,7 @@ export function AvatarGroup({
       role="img"
       aria-label={rest === 0 ? names : names ? `${names}等 ${total} 人` : `${total} 人`}
       // 描边和底下的颜色一样，看起来才像隔开的
-      className={cx(
+      className={mergeClasses(
         "inline-flex shrink-0 -space-x-1 *:ring-2 *:ring-(color:--ui-ground)",
         className,
       )}
