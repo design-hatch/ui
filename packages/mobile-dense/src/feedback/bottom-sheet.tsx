@@ -148,7 +148,7 @@ export function BottomSheet({
                   <Button
                     label={primary.label}
                     onPress={primary.onPress}
-                    status={primary.loading ? "loading" : "idle"}
+                    loading={primary.loading}
                     disabled={primary.disabled}
                     className="shrink"
                   />

@@ -14,6 +14,7 @@ import { DURATION } from "@ui/mobile-soft/motion";
 import { Page } from "@ui/mobile-soft/page";
 import { TopBar, TopBarBack } from "@ui/mobile-soft/top-bar";
 import { ActionBar } from "../components/action-bars";
+import { resultLook } from "./result-look";
 import { type SubmitResult, type Upload, useSubmit } from "./use-submit";
 
 /** 有没传上去的，要先重试或删掉。怎么处理由上传组件自己写在下面，这里只算一处错误 */
@@ -124,7 +125,7 @@ export function FormPage<Name extends string>({
         <ActionBar
           primary={{
             label: labels[status],
-            status: status === "waiting" ? "loading" : status,
+            ...resultLook(status),
             onPress: () => {
               Keyboard.dismiss();
               void submit();

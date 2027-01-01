@@ -28,5 +28,5 @@ export function useSwitch({
   disabled = false,
 }: SwitchOptions): SwitchState {
   const toggle = useToggle(value, (next) => onValueChange?.(next));
-  return usePressable({ disabled, status: loading ? "loading" : "idle", onPress: toggle });
+  return usePressable({ disabled, loading, onPress: toggle });
 }

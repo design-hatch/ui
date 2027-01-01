@@ -5,7 +5,13 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { ActionSheet, ActionSheetItem } from "@ui/mobile-soft/action-sheet";
 import { formatDay } from "@ui/base-native/date";
 import { IconButton } from "@ui/mobile-soft/icon-button";
-import { ChevronRightIcon, CircleXIcon, EllipsisIcon, MapPinIcon } from "@ui/mobile-soft/icons";
+import {
+  CheckIcon,
+  ChevronRightIcon,
+  CircleXIcon,
+  EllipsisIcon,
+  MapPinIcon,
+} from "@ui/mobile-soft/icons";
 import { ImageFill } from "@ui/mobile-soft/image-fill";
 import { type IconComponent, useColor } from "@ui/mobile-soft/lib";
 import { ListGroup, ListItem } from "@ui/mobile-soft/list";
@@ -257,7 +263,12 @@ export function ActivityDetailPage({
         description={joined ? `${activity.time} 集合` : `还剩 ${activity.seats} 个名额`}
         primary={
           joined
-            ? { label: "已报名", status: "done", onPress: () => setSheet("joined") }
+            ? {
+                label: "已报名",
+                variant: "secondary",
+                icon: CheckIcon,
+                onPress: () => setSheet("joined"),
+              }
             : { label: "报名参加", onPress: onSignUp }
         }
         // 往上叠一截，圆角外面露出的才是正文

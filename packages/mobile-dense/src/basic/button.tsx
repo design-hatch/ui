@@ -1,8 +1,7 @@
 import { Crossfade } from "@ui/base-native/crossfade";
-import { type PressStatus, usePressable } from "@ui/base-native/pressable";
+import { usePressable } from "@ui/base-native/pressable";
 import { Pressable, View } from "react-native";
 import { FadeLayer } from "../common/fade-layer";
-import { CheckIcon, RefreshIcon } from "../common/icons";
 import { cx, type IconComponent, mergeClasses, useColor } from "../common/lib";
 import { motion } from "../common/motion";
 import { Text } from "../common/text";
@@ -28,17 +27,6 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "dang
  */
 export type ButtonSize = "md" | "lg" | "sm";
 
-/**
- * done、failed 只用于主要按钮：结果直接写在按钮上，failed 时再点就是重试。
- * done 留在页面上时，onPress 换成查看或取消，例如点“已报名”看凭证；没有可做的就不传 onPress，点了没有反应
- *
- * - `idle`：平时，能点
- * - `loading`：正在做，不能点
- * - `done`：做完了。传了 onPress 才能点，没传就点了没有反应
- * - `failed`：没做成，能点，再点就是重试
- */
-export type ButtonStatus = PressStatus;
-
 type Look = {
   /** 底色和描边。实心的也写描边，颜色和底色一样：描边从无到有时 iOS 会先闪一下黑色 */
   surface: string;
@@ -61,7 +49,7 @@ const DISABLED = {
 };
 
 const LOOKS: Record<
-  ButtonVariant | "disabled-solid" | "disabled-outline" | "disabled-ghost" | "done" | "failed",
+  ButtonVariant | "disabled-solid" | "disabled-outline" | "disabled-ghost",
   Look
 > = {
   primary: {
@@ -106,18 +94,6 @@ const LOOKS: Record<
     ...DISABLED,
   },
   "disabled-ghost": { surface: "", ...DISABLED },
-  done: {
-    surface: "border border-dense-success-text bg-dense-success-subtle",
-    text: "text-dense-success-text",
-    icon: "success-text",
-    spinner: "success-text",
-  },
-  failed: {
-    surface: "border border-dense-error-text bg-dense-error-subtle",
-    text: "text-dense-error-text",
-    icon: "error-text",
-    spinner: "error-text",
-  },
 };
 
 const DISABLED_LOOKS = {
@@ -146,7 +122,7 @@ export type ButtonClassNames = {
 };
 
 export type ButtonProps = {
-  /** 按钮文字。加载、完成、没成功时由调用方换成对应的话，例如“正在报名”“已报名” */
+  /** 按钮文字。加载时由调用方换成对应的话，例如“正在报名” */
   label: string;
   /** 点按时调用。禁用和加载时不会调用 */
   onPress?: () => void;
@@ -154,17 +130,17 @@ export type ButtonProps = {
   variant?: ButtonVariant;
   /** 按钮的高度，留白、字号和图标跟着变。默认 md */
   size?: ButtonSize;
-  /** 事情做到哪一步，默认 idle。done、failed 只用于主要按钮 */
-  status?: ButtonStatus;
+  /** 正在做：文字前面换成转圈，不能点。做完、没成功不归按钮管，由使用方换 variant、icon 和 label。默认不是 */
+  loading?: boolean;
   /** 禁用：变灰，不能点。默认不禁用 */
   disabled?: boolean;
   /** 文字前面的图标，颜色和文字一致。加载时换成转圈 */
   icon?: IconComponent;
-  /** 文字后面的图标，例如向右的箭头。只在平时（idle）显示 */
+  /** 文字后面的图标，例如向右的箭头。加载时不显示 */
   trailingIcon?: IconComponent;
   /** 最外层，用来排布，例如 flex-1、self-start */
   className?: string;
-  /** 改局部的样子。写了 background 的颜色，禁用、按下、完成时也是它；图标不跟着 label 变色 */
+  /** 改局部的样子。写了 background 的颜色，禁用、按下时也是它；图标不跟着 label 变色 */
   classNames?: ButtonClassNames;
   /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
@@ -176,27 +152,19 @@ export function Button({
   onPress,
   variant = "primary",
   size = "md",
-  status = "idle",
+  loading = false,
   disabled = false,
-  icon,
+  icon: LeadingIcon,
   trailingIcon: TrailingIcon,
   className,
   classNames = {},
   testID,
 }: ButtonProps) {
-  const look =
-    LOOKS[
-      disabled
-        ? DISABLED_LOOKS[variant]
-        : status === "done" || status === "failed"
-          ? status
-          : variant
-    ];
+  const look = LOOKS[disabled ? DISABLED_LOOKS[variant] : variant];
   const dimension = SIZES[size];
   const iconColor = useColor(look.icon);
   const spinnerColor = useColor(look.spinner);
-  const LeadingIcon = status === "done" ? CheckIcon : status === "failed" ? RefreshIcon : icon;
-  const button = usePressable({ onPress, status, disabled });
+  const button = usePressable({ onPress, loading, disabled });
 
   // 写在 Pressable 外面：按下时内容不变，不用跟着重新渲染
   const content = (
@@ -207,7 +175,7 @@ export function Button({
         classNames.box,
       )}
     >
-      {status === "loading" && !disabled ? (
+      {loading && !disabled ? (
         <Spinner size={dimension.icon} color={spinnerColor} />
       ) : (
         LeadingIcon && <LeadingIcon size={dimension.icon} color={iconColor} />
@@ -222,9 +190,7 @@ export function Button({
       >
         {label}
       </Text>
-      {TrailingIcon && status === "idle" && (
-        <TrailingIcon size={dimension.icon} color={iconColor} />
-      )}
+      {TrailingIcon && !loading && <TrailingIcon size={dimension.icon} color={iconColor} />}
     </View>
   );
 
@@ -238,8 +204,8 @@ export function Button({
             collapsable={false}
             className={mergeClasses(
               "absolute inset-0 overflow-hidden rounded-dense-control transition-colors",
-              // 按下和变回原样用 100，换成加载、完成、没成功用 200
-              status === "idle" ? "duration-100" : "duration-200",
+              // 按下和变回原样用 100，换成加载用 200
+              loading ? "duration-200" : "duration-100",
               pressed && look.pressed ? look.pressed : look.surface,
               classNames.shape,
               classNames.background,
@@ -252,9 +218,10 @@ export function Button({
               />
             )}
           </View>
-          {/* 换成短字时，淡出的旧文字比按钮宽，裁掉超出的部分 */}
+          {/* 开始、结束加载和换类型时，旧的内容淡出、新的淡入；只换文字不过渡，倒计时才不会一直闪。
+              换成短字时，淡出的旧文字比按钮宽，裁掉超出的部分 */}
           <View className="overflow-hidden">
-            <Crossfade id={status} motion={motion}>
+            <Crossfade id={loading ? "loading" : variant} motion={motion}>
               {content}
             </Crossfade>
           </View>

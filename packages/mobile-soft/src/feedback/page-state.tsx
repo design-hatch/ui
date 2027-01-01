@@ -42,7 +42,7 @@ export type PageStateProps = {
   message?: ReactNode;
   /**
    * 下面的操作，从上往下排，放 Button：主要的在前，次要的用 ghost。
-   * 进度和结果直接写在按钮上，用 Button 的 status
+   * 进度和结果直接写在按钮上：加载用 Button 的 loading，结果换它的 variant、icon 和 label
    */
   actions?: ReactNode;
   /** 只用来排布，例如 flex-1 */

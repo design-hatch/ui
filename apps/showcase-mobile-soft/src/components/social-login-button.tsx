@@ -41,7 +41,7 @@ export function SocialLoginButton({
 }: SocialLoginButtonProps) {
   const spinnerColor = useColor("text-secondary");
   const iconOnly = type === "icon";
-  const { props } = usePressable({ onPress, status: loading ? "loading" : "idle" });
+  const { props } = usePressable({ onPress, loading });
 
   return (
     <Pressable {...props} testID={testID} className={cx(iconOnly && "h-12 w-12", className)}>

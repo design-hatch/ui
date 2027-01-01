@@ -8,6 +8,7 @@ import { Collapse } from "@ui/mobile-soft/collapse";
 import { Rating } from "@ui/mobile-soft/rating";
 import { Text } from "@ui/mobile-soft/text";
 import { TextArea } from "@ui/mobile-soft/text-area";
+import { resultLook } from "./result-look";
 import { type SubmitResult, useSubmit } from "./use-submit";
 
 export type ServiceRating = {
@@ -90,7 +91,7 @@ export function RateServiceSheet({
             <Button
               size="xl"
               label={loading ? "正在提交" : status === "failed" ? "没成功，点这里重试" : "提交评价"}
-              status={status === "failed" ? "failed" : loading ? "loading" : "idle"}
+              {...resultLook(status)}
               onPress={() => {
                 Keyboard.dismiss();
                 void submit();

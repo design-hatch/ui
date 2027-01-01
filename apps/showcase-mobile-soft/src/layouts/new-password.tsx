@@ -74,7 +74,7 @@ export function NewPasswordPage({
           <Button
             size="xl"
             label={busy ? "正在保存" : "保存"}
-            status={busy ? "loading" : "idle"}
+            loading={busy}
             onPress={() => save(again)}
             className="mt-2"
           />

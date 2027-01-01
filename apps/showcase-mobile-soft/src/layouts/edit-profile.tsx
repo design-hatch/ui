@@ -267,11 +267,7 @@ function TextSheet({
       title={title}
       onClose={onClose}
       actions={
-        <Button
-          label={busy ? "正在保存" : "保存"}
-          onPress={() => save(draft)}
-          status={busy ? "loading" : "idle"}
-        />
+        <Button label={busy ? "正在保存" : "保存"} onPress={() => save(draft)} loading={busy} />
       }
     >
       {children({

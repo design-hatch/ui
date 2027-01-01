@@ -48,7 +48,7 @@ export function ConfirmDialog({
               setFailure(await attempt(onConfirm, "没有成功，请检查网络后重试"));
               setBusy(false);
             }}
-            status={busy ? "loading" : "idle"}
+            loading={busy}
           />
         </>
       }

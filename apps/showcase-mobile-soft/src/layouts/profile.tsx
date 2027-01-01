@@ -5,7 +5,7 @@ import { Avatar } from "@ui/mobile-soft/avatar";
 import { Button } from "@ui/mobile-soft/button";
 import { FadeLayer } from "@ui/mobile-soft/fade-layer";
 import { IconButton } from "@ui/mobile-soft/icon-button";
-import { EllipsisIcon } from "@ui/mobile-soft/icons";
+import { CheckIcon, EllipsisIcon } from "@ui/mobile-soft/icons";
 import { Image } from "@ui/mobile-soft/image";
 import { PhotoCard } from "../components/photo-card";
 import { Stat, StatGroup } from "@ui/mobile-soft/stat";
@@ -119,7 +119,8 @@ export function ProfilePage({
           <View className="flex-row gap-3">
             <Button
               label={followed ? "已关注" : "关注"}
-              status={followed ? "done" : "idle"}
+              variant={followed ? "secondary" : "primary"}
+              icon={followed ? CheckIcon : undefined}
               onPress={() => setFollowed(!followed)}
               className="flex-1"
             />

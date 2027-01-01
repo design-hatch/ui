@@ -98,7 +98,7 @@ export function RegisterPage({
           <Button
             size="xl"
             label={busy ? "正在注册" : "注册"}
-            status={busy ? "loading" : "idle"}
+            loading={busy}
             onPress={register}
             className="mt-2"
           />

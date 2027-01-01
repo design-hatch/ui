@@ -17,7 +17,7 @@ import { View } from "react-native";
 /** 和 Button 一样写，大小、宽度和左右留白由这里的排法决定 */
 type Action = Omit<ButtonProps, "size" | "tight" | "className">;
 /** 主要按钮在加载时，它跟着禁用 */
-type SecondAction = Omit<Action, "variant" | "status">;
+type SecondAction = Omit<Action, "variant" | "loading">;
 type Bar = Pick<BottomBarProps, "covering" | "surface" | "avoidKeyboard" | "className" | "testID">;
 
 /** 只有一个主要按钮，占满一行 */
@@ -40,7 +40,7 @@ export function DoubleActionBar({
       <Button
         {...secondary}
         variant="elevated"
-        disabled={secondary.disabled || primary.status === "loading"}
+        disabled={secondary.disabled || primary.loading}
         tight
         className="max-w-28 shrink-0 grow-[1000]"
       />
@@ -60,11 +60,7 @@ export function StackedActionBar({
   return (
     <BottomBar {...bar} classNames={{ box: "gap-2" }}>
       <Button {...primary} size="xl" />
-      <Button
-        {...secondary}
-        variant="ghost"
-        disabled={secondary.disabled || primary.status === "loading"}
-      />
+      <Button {...secondary} variant="ghost" disabled={secondary.disabled || primary.loading} />
     </BottomBar>
   );
 }
@@ -161,7 +157,7 @@ function ConfirmCard({ title, description, primary, onCancel }: SelectConfirm) {
           variant="secondary"
           label="取消"
           onPress={onCancel}
-          disabled={primary.status === "loading"}
+          disabled={primary.loading}
           className="flex-1"
         />
         <Button variant="danger-solid" {...primary} className="flex-1" />

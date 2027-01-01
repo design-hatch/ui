@@ -19711,12 +19711,18 @@
                                   "name": "主要按钮",
                                   "width": 200,
                                   "variant": {
-                                    "type": "primary",
+                                    "type": "secondary",
                                     "size": "lg",
-                                    "state": "done"
+                                    "state": "default"
                                   },
                                   "descendants": {
-                                    "j:PUK3E": {
+                                    "j:UxlJJ": {
+                                      "enabled": true,
+                                      "library": "Material Symbols Rounded",
+                                      "icon": "check",
+                                      "weight": 600
+                                    },
+                                    "j:y2hYp": {
                                       "content": "已报名"
                                     }
                                   }
@@ -24512,13 +24518,17 @@
                                   "ref": "j:skIh6",
                                   "name": "主要按钮",
                                   "variant": {
-                                    "type": "primary",
+                                    "type": "danger",
                                     "size": "lg",
-                                    "state": "failed"
+                                    "state": "default"
                                   },
                                   "width": "fill_container",
                                   "descendants": {
-                                    "j:d3PgTb": {
+                                    "j:adqnd": {
+                                      "enabled": true,
+                                      "icon": "refresh-cw"
+                                    },
+                                    "j:e7gXEr": {
                                       "content": "没成功，点这里重试"
                                     }
                                   }

@@ -18,6 +18,7 @@ import { useSides } from "@ui/mobile-soft/use-sides";
 import { TextButton } from "@ui/mobile-soft/text-button";
 import { DoubleActionBar, InfoActionBar } from "../components/action-bars";
 import type { Activity } from "./activity-detail";
+import { resultLook } from "./result-look";
 
 export type SignUpForm = {
   date: Date;
@@ -176,7 +177,7 @@ export function SignUpPage({
               primary={
                 status === "failed" && failure?.final
                   ? { label: "查看活动", onPress: onViewActivity }
-                  : { label: SUBMIT[status], status, onPress: submit }
+                  : { label: SUBMIT[status], ...resultLook(status), onPress: submit }
               }
               secondary={{ label: "上一步", onPress: () => go(1) }}
             />

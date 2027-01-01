@@ -3,9 +3,10 @@ import { View } from "react-native";
 import { PageState } from "@ui/mobile-soft/page-state";
 import { StateArea } from "@ui/mobile-soft/state-area";
 import { TopBar, TopBarBack } from "@ui/mobile-soft/top-bar";
-import { HourglassIcon, LockIcon } from "@ui/mobile-soft/icons";
+import { CheckIcon, HourglassIcon, LockIcon } from "@ui/mobile-soft/icons";
 import { Button } from "@ui/mobile-soft/button";
 import { FileXIcon, StarIcon } from "../sample-icons";
+import { resultLook } from "./result-look";
 
 /** 顶部栏一直留着，随时能返回 */
 function Frame({
@@ -92,8 +93,9 @@ export function AlbumForbiddenPage({
           <>
             <Button
               label={APPLY[status]}
-              status={status}
-              onPress={status === "done" ? undefined : apply}
+              // 申请过了没有可做的，变灰留在原处
+              {...(status === "done" ? { icon: CheckIcon, disabled: true } : resultLook(status))}
+              onPress={apply}
             />
             <Button variant="ghost" label="返回" onPress={onBack} />
           </>

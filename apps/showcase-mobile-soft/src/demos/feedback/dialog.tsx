@@ -124,7 +124,7 @@ export function DialogDemo() {
               variant="danger-solid"
               label={retrying ? "正在删除" : "删除"}
               onPress={retry}
-              status={retrying ? "loading" : "idle"}
+              loading={retrying}
             />
           </>
         }

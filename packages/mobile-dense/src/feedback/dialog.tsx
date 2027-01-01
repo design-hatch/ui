@@ -155,7 +155,7 @@ function DialogActions({
       label={primary.label}
       onPress={primary.onPress}
       variant={danger ? "danger-solid" : "primary"}
-      status={busy ? "loading" : "idle"}
+      loading={busy}
       disabled={primary.disabled}
       testID={testID && `${testID}-primary`}
     />

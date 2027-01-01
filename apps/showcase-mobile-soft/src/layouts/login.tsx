@@ -95,7 +95,7 @@ export function LoginPage({
             <Button
               size="xl"
               label={busy ? "正在登录" : "登录"}
-              status={busy ? "loading" : "idle"}
+              loading={busy}
               onPress={() => login(form)}
             />
             <LinkPair>

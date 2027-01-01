@@ -143,7 +143,7 @@ export function BottomBarDemo() {
             />
             <Button
               label={saving ? "正在提交" : "提交"}
-              status={saving ? "loading" : "idle"}
+              loading={saving}
               onPress={save}
               tight
               className="shrink grow basis-[198px]"

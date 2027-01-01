@@ -79,7 +79,7 @@
 
 - 每个状态能单独打开，直接停在画板画的样子，和设计稿并排对照；从链接也能打开，例如 `ui-showcase-soft://layout/框架_首次加载`，中文要先编码。
 - 普通页面外面用组件库的 `Page`，顶部栏和底部的栏放进它的 `header`、`footer`；整页状态放进 `StateArea`；几页一起滑、封面铺到顶、分步切换的自己拼。
-- 提交类的回调没成功时返回原因，页面用横幅写出来，照 `sign-up.tsx` 的 `SignUpFailure`；抛出错误也要接住，不能让按钮停在加载。
+- 提交类的回调没成功时返回原因，页面用横幅写出来，照 `sign-up.tsx` 的 `SignUpFailure`；抛出错误也要接住，不能让按钮停在加载。按钮上的“没成功”用 `layouts/result-look.ts` 拼，组件库的按钮只有加载。
 - 会一直加载的长列表：通栏的用组件 `FlatList`；一条一张卡片的用 React Native 的 `FlatList`，照 `recommend.tsx`，要下拉刷新就在 `renderScrollComponent` 里换成 `PullRefresh`。
 
 ## 示例数据和照片

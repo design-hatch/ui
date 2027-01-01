@@ -75,7 +75,7 @@ export function CropAvatarPage({
           ]}
           primary={{
             label: busy ? "正在处理" : "用这张",
-            status: busy ? "loading" : "idle",
+            loading: busy,
             onPress: use,
           }}
           className="absolute inset-x-0 bottom-0"

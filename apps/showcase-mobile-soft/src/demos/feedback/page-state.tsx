@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { Button, type ButtonStatus } from "@ui/mobile-soft/button";
+import { Button, type ButtonProps } from "@ui/mobile-soft/button";
 import { PageState, type PageStateProps } from "@ui/mobile-soft/page-state";
 import {
+  CheckIcon,
   ClockAlertIcon,
   CloudAlertIcon,
   InboxIcon,
   LockIcon,
+  RefreshIcon,
   WifiOffIcon,
 } from "@ui/mobile-soft/icons";
 import { StatusIcon } from "@ui/mobile-soft/status-icon";
@@ -69,16 +71,18 @@ const STATES: (Pick<PageStateProps, "icon" | "tone"> & {
   },
 ];
 
-/** 点主按钮以后写在按钮上的话，依次点能看到没成功、重试、已完成 */
-const RESULTS: Record<Exclude<ButtonStatus, "idle">, string> = {
-  loading: "正在处理",
-  failed: "没成功，点这里重试",
-  done: "已完成",
+type Status = "idle" | "loading" | "failed" | "done";
+
+/** 点主按钮以后按钮换成的样子，依次点能看到没成功、重试、已完成 */
+const RESULTS: Record<Exclude<Status, "idle">, ButtonProps> = {
+  loading: { label: "正在处理", loading: true },
+  failed: { label: "没成功，点这里重试", variant: "danger", icon: RefreshIcon },
+  done: { label: "已完成", icon: CheckIcon, disabled: true },
 };
 
 export function PageStateDemo() {
   const [state, setState] = useState(0);
-  const [status, setStatus] = useState<ButtonStatus>("idle");
+  const [status, setStatus] = useState<Status>("idle");
   const current = STATES[state % STATES.length]!;
   const run = () => {
     const next = status === "failed" ? "done" : "failed";
@@ -95,9 +99,8 @@ export function PageStateDemo() {
         actions={
           <>
             <Button
-              label={status === "idle" ? current.primary : RESULTS[status]}
-              status={status}
-              onPress={status === "done" ? undefined : run}
+              {...(status === "idle" ? { label: current.primary } : RESULTS[status])}
+              onPress={run}
             />
             {current.secondary && (
               <Button variant="ghost" label={current.secondary} onPress={() => {}} />

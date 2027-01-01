@@ -67,7 +67,7 @@ export function ReportSheet({
         <Button
           size="xl"
           label={submitting ? "正在提交" : "提交举报"}
-          status={submitting ? "loading" : "idle"}
+          loading={submitting}
           disabled={value.reason === undefined}
           onPress={submit}
         />

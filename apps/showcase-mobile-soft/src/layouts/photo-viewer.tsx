@@ -209,12 +209,7 @@ export function PhotoViewer({
               onPress={() => setAsking(false)}
               disabled={deleting}
             />
-            <Button
-              variant="danger-solid"
-              label="删除"
-              onPress={remove}
-              status={deleting ? "loading" : "idle"}
-            />
+            <Button variant="danger-solid" label="删除" onPress={remove} loading={deleting} />
           </>
         }
       />

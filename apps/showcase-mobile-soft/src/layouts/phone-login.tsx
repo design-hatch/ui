@@ -161,12 +161,7 @@ export function PhoneLoginPage({
             onOpen={onOpenAgreement}
           />
           <View className="gap-1">
-            <Button
-              size="xl"
-              label={busy ? "正在登录" : "登录"}
-              status={busy ? "loading" : "idle"}
-              onPress={login}
-            />
+            <Button size="xl" label={busy ? "正在登录" : "登录"} loading={busy} onPress={login} />
             <LinkPair>
               <Link size="md" label="收不到验证码？" onPress={onNoCode} />
               <Link size="md" label="用密码登录" onPress={onUsePassword} />

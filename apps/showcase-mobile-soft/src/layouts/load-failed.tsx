@@ -4,6 +4,7 @@ import { StateArea } from "@ui/mobile-soft/state-area";
 import { TopBar, TopBarBack } from "@ui/mobile-soft/top-bar";
 import { CloudAlertIcon, WifiOffIcon } from "@ui/mobile-soft/icons";
 import { Button } from "@ui/mobile-soft/button";
+import { resultLook } from "./result-look";
 import { RETRY, useRetry } from "./use-retry";
 
 type LoadFailedProps = {
@@ -32,7 +33,7 @@ export function LoadFailed({ offline = false, onRetry }: LoadFailedProps) {
               title: "内容没有加载出来",
               message: "可能是服务繁忙，请稍后重试。",
             })}
-        actions={<Button label={RETRY[status]} status={status} onPress={retry} />}
+        actions={<Button label={RETRY[status]} {...resultLook(status)} onPress={retry} />}
       />
     </StateArea>
   );
