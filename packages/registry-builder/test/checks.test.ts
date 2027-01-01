@@ -70,6 +70,25 @@ test("高度和字重的类名要在主题里", () => {
   ]);
 });
 
+test("网页端的字重、说明底色的类名和变量，主题里没有的要报", () => {
+  const css =
+    "--font-weight-ui-medium: 500;\n--width-ui-side: 1px;\n--ui-field-bg: red;\n@utility ground-ui-page {\n}";
+  const check = (content: string) => unknownThemeNames(item(content), css);
+  assert.deepEqual(
+    check('"font-ui-medium w-ui-side ui-tablet:ground-ui-page bg-(--ui-field-bg)"'),
+    [],
+  );
+  assert.deepEqual(check('"font-ui-heavy max-w-ui-side ground-ui-paper bg-(--ui-field-bgg,red)"'), [
+    "sample: font-ui-heavy",
+    "sample: max-w-ui-side",
+    "sample: ground-ui-paper",
+    "sample: --ui-field-bgg",
+  ]);
+  // 组件自己给值的不用在主题里
+  assert.deepEqual(check('style={{ "--ui-own": 1 }} className="w-(--ui-own)"'), []);
+  assert.deepEqual(check('"[--ui-own:1px] w-(--ui-own)"'), []);
+});
+
 test("sticky 的滚动区写了 overscroll-contain 要报，弹层里的不报", () => {
   finds(trappedWheels, '<nav className="sticky top-0 overflow-y-auto overscroll-contain" />');
   allows(trappedWheels, '<ul className="absolute overflow-y-auto overscroll-contain" />');

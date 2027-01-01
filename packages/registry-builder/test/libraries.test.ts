@@ -112,7 +112,9 @@ for (const library of libraries)
   });
 
 for (const { name, app, catalog, items, theme } of targets) {
-  const css = readTheme(theme);
+  // 只有一个端用的变量写在它自己的 theme.css 里
+  const own = resolve(root, `packages/${name}/src/theme.css`);
+  const css = readTheme(theme) + (existsSync(own) ? readFileSync(own, "utf8") : "");
 
   test(`${name}：组件用到的颜色、圆角、字号、影子都在主题里`, () => {
     assert.deepEqual(unknownThemeNames(items, css), []);
