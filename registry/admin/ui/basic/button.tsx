@@ -23,23 +23,23 @@ const solidFocus =
 const softLive = cx(layer, layerHover);
 
 const LOOKS: Record<ButtonVariant, Look> = {
-  primary: {
+  "primary": {
     rest: "bg-ui-brand-solid text-ui-brand-on-solid",
     live: cx("hover:bg-ui-brand-solid-hover active:bg-ui-brand-solid-pressed", solidFocus),
     spinner: "inverse",
   },
-  secondary: {
+  "secondary": {
     rest: "bg-ui-brand-muted text-ui-brand-text",
     live: softLive,
     spinner: "brand",
   },
-  outline: {
+  "outline": {
     rest: "bg-ui-bg-surface text-ui-text-primary inset-ring inset-ring-ui-border-default",
     live: cx(softLive, "focus-visible:-outline-offset-2"),
     spinner: "neutral",
   },
-  ghost: { rest: "text-ui-brand-text", live: softLive, spinner: "brand" },
-  danger: { rest: "bg-ui-error-muted text-ui-error-text", live: softLive, spinner: "neutral" },
+  "ghost": { rest: "text-ui-brand-text", live: softLive, spinner: "brand" },
+  "danger": { rest: "bg-ui-error-muted text-ui-error-text", live: softLive, spinner: "neutral" },
   "danger-solid": {
     rest: "bg-ui-error-solid text-ui-error-on-solid",
     live: cx("hover:bg-ui-error-solid-hover active:bg-ui-error-solid-pressed", solidFocus),

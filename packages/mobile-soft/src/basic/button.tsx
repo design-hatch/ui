@@ -48,7 +48,7 @@ type Look = {
 };
 
 const LOOKS: Record<ButtonVariant | "disabled" | "disabled-ghost", Look> = {
-  primary: {
+  "primary": {
     box: "bg-soft-brand-solid",
     pressed: "bg-soft-brand-solid-pressed",
     text: "text-soft-brand-on-solid",
@@ -56,20 +56,25 @@ const LOOKS: Record<ButtonVariant | "disabled" | "disabled-ghost", Look> = {
     spinner: "brand-on-solid",
     onSolid: true,
   },
-  secondary: {
+  "secondary": {
     box: "bg-soft-brand-muted",
     text: "text-soft-brand-text",
     icon: "brand-text",
     spinner: "border-selected",
   },
-  elevated: {
+  "elevated": {
     box: "bg-soft-bg-raised shadow-soft-sm",
     text: "text-soft-text-primary",
     icon: "text-primary",
     spinner: "text-secondary",
   },
-  ghost: { box: "", text: "text-soft-brand-text", icon: "brand-text", spinner: "border-selected" },
-  danger: {
+  "ghost": {
+    box: "",
+    text: "text-soft-brand-text",
+    icon: "brand-text",
+    spinner: "border-selected",
+  },
+  "danger": {
     box: "bg-soft-error-muted",
     text: "text-soft-error-text",
     icon: "error-text",
@@ -83,7 +88,7 @@ const LOOKS: Record<ButtonVariant | "disabled" | "disabled-ghost", Look> = {
     spinner: "error-on-solid",
     onSolid: true,
   },
-  disabled: {
+  "disabled": {
     box: "bg-soft-bg-disabled",
     text: "text-soft-text-disabled",
     icon: "text-disabled",

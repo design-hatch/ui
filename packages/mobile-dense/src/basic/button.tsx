@@ -52,26 +52,26 @@ const LOOKS: Record<
   ButtonVariant | "disabled-solid" | "disabled-outline" | "disabled-ghost",
   Look
 > = {
-  primary: {
+  "primary": {
     surface: "border border-dense-brand-solid bg-dense-brand-solid",
     pressed: "border border-dense-brand-solid-pressed bg-dense-brand-solid-pressed",
     text: "text-dense-brand-on-solid",
     icon: "brand-on-solid",
     spinner: "brand-on-solid",
   },
-  secondary: {
+  "secondary": {
     surface: "border border-dense-border-control bg-dense-bg-raised",
     text: "text-dense-text-primary",
     icon: "text-primary",
     spinner: "text-secondary",
   },
-  ghost: {
+  "ghost": {
     surface: "",
     text: "text-dense-brand-text",
     icon: "brand-text",
     spinner: "border-selected",
   },
-  danger: {
+  "danger": {
     surface: "border border-dense-error-text bg-dense-bg-raised",
     pressLayer: "bg-dense-error-muted",
     text: "text-dense-error-text",
@@ -97,10 +97,10 @@ const LOOKS: Record<
 };
 
 const DISABLED_LOOKS = {
-  primary: "disabled-solid",
-  secondary: "disabled-outline",
-  ghost: "disabled-ghost",
-  danger: "disabled-outline",
+  "primary": "disabled-solid",
+  "secondary": "disabled-outline",
+  "ghost": "disabled-ghost",
+  "danger": "disabled-outline",
   "danger-solid": "disabled-solid",
 } as const satisfies Record<ButtonVariant, keyof typeof LOOKS>;
 
