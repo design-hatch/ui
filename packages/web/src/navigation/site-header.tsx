@@ -287,11 +287,17 @@ const useScrolled = () =>
     () => false,
   );
 
+export type SkipLinkProps = {
+  href?: string;
+  /** 按钮上的字 */
+  children?: ReactNode;
+};
+
 /**
  * 跳到正文 SkipLink：放在页面的最前面，公告条也在它后面。
  * 平时看不见，键盘第一次按 Tab 停在这里，按回车越过导航。正文写 <main id="main" tabIndex={-1}>
  */
-export function SkipLink({ href = "#main" }: { href?: string }) {
+export function SkipLink({ href = "#main", children = "跳到正文" }: SkipLinkProps) {
   return (
     <a
       href={href}
@@ -300,7 +306,7 @@ export function SkipLink({ href = "#main" }: { href?: string }) {
         "not-focus:sr-only focus:fixed! focus:top-4 focus:left-4 focus:z-60",
       )}
     >
-      跳到正文
+      {children}
     </a>
   );
 }

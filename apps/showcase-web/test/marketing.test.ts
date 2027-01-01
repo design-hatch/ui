@@ -79,29 +79,30 @@ test("倒计时：同一个截止时间只执行一次，换了新的再算", ()
   assert.deepEqual([reached(200, 1), reached(200, 0)], [false, true]);
 });
 
-const plans = [
-  { value: "free", name: "免费版" },
-  { value: "team", name: "团队版", featured: true },
+const columns = [
+  { value: "free", title: "免费版" },
+  { value: "team", title: "团队版", highlighted: true },
 ];
 const table = (props: object) =>
   render("compare-table", "CompareTable", {
-    plans,
-    groups: [{ name: "协作", rows: [{ name: "成员权限", values: { free: false, team: true } }] }],
+    label: "方案对比",
+    columns,
+    groups: [{ title: "协作", rows: [{ title: "成员权限", values: { free: false, team: true } }] }],
     ...props,
   });
 
 test("对比表：打勾和横线都有给读屏的字，没写的不当成不包含", async () => {
-  // 完整的表格和手机上一次看一档的各写一遍
+  // 完整的表格和手机上一次看一列的各写一遍
   const html = await table({});
   assert.equal(count(html, ">不包含<"), 2);
   assert.equal(count(html, ">包含<"), 2);
-  const missing = await table({ groups: [{ rows: [{ name: "成员权限", values: { free: 0 } }] }] });
+  const missing = await table({ groups: [{ rows: [{ title: "成员权限", values: { free: 0 } }] }] });
   assert.equal(count(missing, ">没有说明<"), 2);
   assert.equal(count(missing, ">不包含<"), 0);
   assert.equal(count(missing, ">0</td>"), 2);
 });
 
-test("对比表：手机上先看推荐的一档，其余的也在 HTML 里", async () => {
+test("对比表：手机上先看突出的一列，其余的也在 HTML 里", async () => {
   const shown = (html: string) =>
     [
       ...html.matchAll(
@@ -112,9 +113,9 @@ test("对比表：手机上先看推荐的一档，其余的也在 HTML 里", as
     ["方案对比：免费版", false],
     ["方案对比：团队版（推荐）", true],
   ]);
-  // 没有推荐的看第一档
+  // 没有突出的看第一列
   assert.deepEqual(
-    shown(await table({ plans: plans.map(({ value, name }) => ({ value, name })) })),
+    shown(await table({ columns: columns.map(({ value, title }) => ({ value, title })) })),
     [
       ["方案对比：免费版", true],
       ["方案对比：团队版", false],
@@ -122,18 +123,18 @@ test("对比表：手机上先看推荐的一档，其余的也在 HTML 里", as
   );
 });
 
-test("对比表：只剩一档时不用切换，没有方案或没有要比的项目时不显示", async () => {
+test("对比表：只剩一列时不用切换，没有列或没有要比的项目时不显示", async () => {
   assert.equal(count(await table({}), 'role="radiogroup"'), 1);
-  assert.equal(count(await table({ plans: plans.slice(1) }), 'role="radiogroup"'), 0);
-  assert.equal(await table({ plans: [] }), "");
-  for (const groups of [[], [{ name: "协作", rows: [] }]])
+  assert.equal(count(await table({ columns: columns.slice(1) }), 'role="radiogroup"'), 0);
+  assert.equal(await table({ columns: [] }), "");
+  for (const groups of [[], [{ title: "协作", rows: [] }]])
     assert.equal(await table({ groups }), "");
 });
 
-test("对比表：都没写价格和按钮时，不留空的行", async () => {
-  assert.ok(!words(await table({})).includes("选择方案"));
-  const html = await table({ plans: [{ ...plans[0], price: "¥0" }, plans[1]] });
-  assert.ok(html.includes(">价格<") && !html.includes(">选择方案<"));
+test("对比表：都没写说明和按钮时，不留空的行", async () => {
+  assert.ok(!words(await table({})).includes("操作"));
+  const html = await table({ columns: [{ ...columns[0], description: "¥0" }, columns[1]] });
+  assert.ok(html.includes(">说明<") && !html.includes(">操作<"));
 });
 
 const qr = (props: object) =>

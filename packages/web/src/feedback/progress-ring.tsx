@@ -18,7 +18,7 @@ const ARCS: Record<ProgressState, string> = {
 const RING = { cx: 32, cy: 32, r: 29.44, strokeWidth: 5.12, pathLength: 100 };
 
 export type ProgressRingProps = ProgressValue & {
-  /** 只用来排布 */
+  /** 例如 mx-auto。默认 64 见方，要改写 size-20 */
   className?: string;
 };
 
@@ -38,7 +38,7 @@ export function ProgressRing({ className, ...progress }: ProgressRingProps) {
         viewBox="0 0 64 64"
         fill="none"
         stroke="currentColor"
-        className="absolute inset-0 -rotate-90"
+        className="absolute inset-0 size-full -rotate-90"
       >
         <circle
           {...RING}

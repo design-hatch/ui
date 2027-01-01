@@ -44,14 +44,13 @@ test("筛选标签：传 href 是链接，不传是按钮，选中的都念得�
   assert.match(await chip({ selected: false, defaultSelected: true }), /aria-pressed="false"/);
 });
 
-test("筛选标签：数量是 0 也显示，不是数字时不显示", async () => {
+test("筛选标签：数量是 0 也显示，没写就不留位置", async () => {
   for (const [value, text] of [
     [0, "案例0"],
-    [1280, "案例1,280"],
-    [Number.NaN, "案例"],
+    ["1,280", "案例1,280"],
     [undefined, "案例"],
   ] as const)
-    assert.equal(words(await render("chip", "Chip", { count: value }, "案例")), text);
+    assert.equal(words(await render("chip", "Chip", { badge: value }, "案例")), text);
 });
 
 /** 里面放一个标题 */
@@ -142,20 +141,42 @@ test("表格：空的格子写“—”，0 照样显示，多出来的格子不
   assert.equal(count(html, /role="columnheader"/g), 3);
 });
 
-const timeline = (items: object[], more: object = {}) =>
-  render("timeline", "Timeline", { items, ...more });
+test("时间线：没有内容时不显示，没写左边一列就不留位置", async () => {
+  assert.equal(await render("timeline", "Timeline", {}, null, false), "");
+  const item = (props: object) =>
+    render("timeline", "TimelineItem", props, createElement("p", null, "说明"));
+  const full = await item({ id: "b", variant: "solid", aside: "12月" });
+  assert.match(full, /^<li id="b"/);
+  assert.equal(count(full, /bg-ui-border-selected/g), 1);
+  // 内容里能放段落，外面不能是 <p>
+  assert.doesNotMatch(full, /<p[^>]*><p/);
+  assert.match(full, /7rem/);
+  const bare = await item({});
+  assert.equal(count(bare, /bg-ui-border-selected/g), 0);
+  assert.doesNotMatch(bare, /7rem|row-span-2/);
+});
 
-test("时间线：没有内容时不显示，只有第一条能是最新的", async () => {
-  assert.equal(await timeline([]), "");
-  const items = [
-    { id: "b", date: "12月", title: "乙" },
-    { date: "11月", title: "甲", description: createElement("p", null, "说明") },
-  ];
-  const html = await timeline(items);
-  assert.equal(count(html, /bg-ui-border-selected/g), 1);
-  assert.match(html, /<li id="b"/);
-  assert.doesNotMatch(html, /<p[^>]*><p/);
-  assert.equal(count(await timeline(items, { latest: false }), /bg-ui-border-selected/g), 0);
+test("头像组：读屏念露出来的几个人和总数，片段里的也算", async () => {
+  const { Avatar } = (await vite.ssrLoadModule("@ui/web/avatar")) as {
+    Avatar: ComponentType<{ name: string }>;
+  };
+  const people = ["陆远", "林晓", "许然", "周宁"].map((name) =>
+    createElement(Avatar, { key: name, name }),
+  );
+  const group = (props: object, ...children: ReactNode[]) =>
+    render("avatar-group", "AvatarGroup", props, ...children);
+  assert.match(await group({}, people.slice(0, 2)), /role="img" aria-label="陆远、林晓"/);
+  const more = await group({}, createElement(Fragment, null, people));
+  assert.match(more, /aria-label="陆远、林晓、许然等 4 人"/);
+  assert.ok(words(more).endsWith("+1"));
+  assert.match(await group({ max: 1, total: 128 }, people), /aria-label="陆远等 128 人"/);
+});
+
+test("头像：没有旁边的姓名时才念，角标要念的写在整句里", async () => {
+  const avatar = (props: object) => render("avatar", "Avatar", { name: "陆远", ...props });
+  assert.match(await avatar({}), /^<span aria-hidden="true"/);
+  assert.match(await avatar({ labelled: true }), /role="img" aria-label="陆远"/);
+  assert.match(await avatar({ labelled: "陆远，在线" }), /aria-label="陆远，在线"/);
 });
 
 test("图片：服务端先不说失败，也不盖住图片；没有图注时不念成插图", async () => {

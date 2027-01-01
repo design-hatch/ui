@@ -1,5 +1,6 @@
-import type { CompareGroup, ComparePlan } from "@ui/web/compare-table";
+import type { CompareGroup } from "@ui/web/compare-table";
 import type { PricingCardProps } from "../components/pricing-card";
+import type { Plan } from "../layouts/blocks/plan-column";
 
 // 照抄设计稿 web.lib.pen 的价格卡和对比表
 export type Period = "month" | "year";
@@ -58,7 +59,7 @@ export const pricing = (period: Period): PricingCardProps[] => [
   },
 ];
 
-export const PLANS: ComparePlan[] = [
+export const PLANS: Plan[] = [
   {
     value: "free",
     name: "免费版",
@@ -82,27 +83,27 @@ export const PLANS: ComparePlan[] = [
 
 export const COMPARE: CompareGroup[] = [
   {
-    name: "用量",
+    title: "用量",
     rows: [
-      { name: "成员上限", values: { free: "5 人", team: "50 人", business: "不限" } },
-      { name: "存储空间", values: { free: "2 GB", team: "200 GB", business: "按需" } },
-      { name: "历史记录", values: { free: "30 天", team: "1 年", business: "不限" } },
+      { title: "成员上限", values: { free: "5 人", team: "50 人", business: "不限" } },
+      { title: "存储空间", values: { free: "2 GB", team: "200 GB", business: "按需" } },
+      { title: "历史记录", values: { free: "30 天", team: "1 年", business: "不限" } },
     ],
   },
   {
-    name: "协作",
+    title: "协作",
     rows: [
-      { name: "多人同时编辑", values: { free: true, team: true, business: true } },
-      { name: "成员权限", values: { free: false, team: true, business: true } },
-      { name: "外部访客", values: { free: "2 人", team: "不限", business: "不限" } },
+      { title: "多人同时编辑", values: { free: true, team: true, business: true } },
+      { title: "成员权限", values: { free: false, team: true, business: true } },
+      { title: "外部访客", values: { free: "2 人", team: "不限", business: "不限" } },
     ],
   },
   {
-    name: "安全和支持",
+    title: "安全和支持",
     rows: [
-      { name: "单点登录", values: { free: false, team: false, business: true } },
-      { name: "操作记录", values: { free: false, team: true, business: true } },
-      { name: "客服响应", values: { free: "工作日", team: "4 小时内", business: "专属顾问" } },
+      { title: "单点登录", values: { free: false, team: false, business: true } },
+      { title: "操作记录", values: { free: false, team: true, business: true } },
+      { title: "客服响应", values: { free: "工作日", team: "4 小时内", business: "专属顾问" } },
     ],
   },
 ];

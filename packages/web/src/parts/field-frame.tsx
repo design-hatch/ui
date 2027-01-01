@@ -15,7 +15,7 @@ export type FieldTexts = {
   description?: ReactNode;
   /** 错误文字，出现时替换说明。写清原因和改法，例如“邮箱格式不完整，请检查后重试” */
   error?: ReactNode;
-  /** 只用来排布，例如 mt-4。宽度默认撑满 */
+  /** 例如 mt-4。宽度默认撑满 */
   className?: string;
 };
 

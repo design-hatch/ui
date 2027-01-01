@@ -10,7 +10,7 @@ import {
   useImperativeHandle,
   useRef,
 } from "react";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
 
 export type CheckboxProps = Omit<
@@ -20,7 +20,7 @@ export type CheckboxProps = Omit<
   error?: boolean;
   /** 选项文字，可以带链接，例如“我已阅读并同意《服务条款》”。只要方框时不写，另外传 aria-label */
   children?: ReactNode;
-  /** 只用来排布，例如 mt-2 */
+  /** 改最外层，例如 mt-2、gap-2 */
   className?: string;
 };
 
@@ -92,9 +92,10 @@ export function Checkbox({
       </BaseCheckbox.Indicator>
     </BaseCheckbox.Root>
   );
-  if (!children) return <span className={cx("group/check flex w-fit", className)}>{box}</span>;
+  if (!children)
+    return <span className={mergeClasses("group/check flex w-fit", className)}>{box}</span>;
   return (
-    <label className={cx("group/check flex w-fit items-start gap-3 py-1.5", className)}>
+    <label className={mergeClasses("group/check flex w-fit items-start gap-3 py-1.5", className)}>
       {box}
       <span
         id={labelId}

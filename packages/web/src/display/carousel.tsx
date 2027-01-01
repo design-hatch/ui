@@ -15,7 +15,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { IconButton } from "../basic/icon-button.tsx";
-import { cx, focusRing } from "../common/lib.ts";
+import { cx, focusRing, mergeClasses } from "../common/lib.ts";
 import { dotMotion } from "../parts/transitions.ts";
 
 export type CarouselProps = {
@@ -31,8 +31,12 @@ export type CarouselProps = {
    * 访客打开“减弱动态效果”时不自动翻
    */
   autoPlay?: boolean;
-  /** 只用来排布 */
+  /** 例如 max-w-200 */
   className?: string;
+  classNames?: {
+    /** 每一张：高度、圆角 */
+    page?: string;
+  };
 };
 
 /** 自动播放时每张停多久，单位毫秒 */
@@ -44,7 +48,13 @@ const TICK = 250;
  * 轮播 Carousel：截图和案例。多数人只看第一张，重要的信息不放在里面。
  * 手机上跟手滑，露出的下一张一直伸到屏幕边，所以外面左右至少要留 16，例如放在 pageWidth 里；平板和桌面用箭头，翻到头接着从另一头来
  */
-export function Carousel({ label, children, autoPlay = false, className }: CarouselProps) {
+export function Carousel({
+  label,
+  children,
+  autoPlay = false,
+  className,
+  classNames,
+}: CarouselProps) {
   const slides = Children.toArray(children);
   const count = slides.length;
   const box = useRef<HTMLElement>(null);
@@ -124,7 +134,7 @@ export function Carousel({ label, children, autoPlay = false, className }: Carou
       aria-roledescription="轮播"
       aria-label={label}
       {...holding}
-      className={cx("relative flex min-w-0 flex-col gap-4 ui-tablet:gap-5", className)}
+      className={mergeClasses("relative flex min-w-0 flex-col gap-4 ui-tablet:gap-5", className)}
     >
       <div className="flex min-w-0 items-center ui-tablet:gap-5">
         {count > 1 && (
@@ -180,11 +190,12 @@ export function Carousel({ label, children, autoPlay = false, className }: Carou
               tabIndex={-1}
               // 手机上点露出来的那一条边，就翻到那一张
               onClick={index === current ? undefined : () => turn(index)}
-              className={cx(
+              className={mergeClasses(
                 "aspect-4/3 shrink-0 snap-start snap-always overflow-hidden rounded-ui-2xl bg-ui-bg-sunken has-[>*>:focus-visible]:outline-2 has-[>*>:focus-visible]:outline-ui-border-focus forced-colors:border",
                 focusRing,
                 "ui-tablet:aspect-auto ui-tablet:h-90 ui-tablet:w-full ui-tablet:rounded-ui-3xl ui-tablet:shadow-ui-sm ui-desktop:h-110",
                 count > 1 ? "max-ui-tablet:w-[calc(100%-2rem)]" : "max-ui-tablet:w-full",
+                classNames?.page,
               )}
             >
               <div

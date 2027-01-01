@@ -3,7 +3,7 @@
 import { Clock3 } from "lucide-react";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { watchEnd } from "../parts/countdown-end.ts";
-import { cx } from "../common/lib.ts";
+import { mergeClasses } from "../common/lib.ts";
 
 type Moment = Date | string | number;
 
@@ -28,12 +28,31 @@ export type CountdownProps = {
   onEnd?: () => void;
   /** 读屏念的开头，例如“离报名截止还有” */
   label?: string;
-  /** 只用来排布，例如 mx-auto */
+  /** 每一格下面的单位，从天到秒。读屏念的是另外一句 */
+  units?: readonly [day: ReactNode, hour: ReactNode, minute: ReactNode, second: ReactNode];
+  /** 例如 mx-auto。宽度默认 292 */
   className?: string;
+  classNames?: {
+    /** 放数字的方块：大小、底色、字号 */
+    box?: string;
+    /** 方块下面的单位 */
+    label?: string;
+  };
 };
 
+const UNITS = ["天", "时", "分", "秒"] as const;
+
 /** 倒计时 Countdown：只用在真的会截止的活动上。到点后换成结束说明，不重新开始 */
-export function Countdown({ to, now, ended, onEnd, label = "还剩", className }: CountdownProps) {
+export function Countdown({
+  to,
+  now,
+  ended,
+  onEnd,
+  label = "还剩",
+  units = UNITS,
+  className,
+  classNames,
+}: CountdownProps) {
   const end = new Date(to).getTime();
   const left = useSecondsLeft(end, now === undefined ? Number.NaN : new Date(now).getTime(), onEnd);
   // 时间写错了，不显示数字，也不说成已经结束
@@ -41,16 +60,28 @@ export function Countdown({ to, now, ended, onEnd, label = "还剩", className }
   const over = left === 0;
   const parts = split(left);
   return (
-    <div className={cx("relative max-w-full", !over && "w-73", className)}>
+    <div className={mergeClasses("relative max-w-full", !over && "w-73", className)}>
       {!over && (
         // 数字每秒都变，读屏念下面的一份
         <div aria-hidden className="flex gap-3">
-          {parts.map(([unit, value]) => (
-            <div key={unit} className="flex flex-1 flex-col items-center gap-1">
-              <span className="flex min-h-16 w-full items-center justify-center rounded-ui-xl bg-(--ui-tile-bg) px-1 font-ui-number text-ui-4xl leading-ui-tight font-ui-bold text-(--ui-tile-text) tabular-nums shadow-(--ui-tile-shadow) forced-colors:border">
+          {parts.map((value, index) => (
+            <div key={index} className="flex flex-1 flex-col items-center gap-1">
+              <span
+                className={mergeClasses(
+                  "flex min-h-16 w-full items-center justify-center rounded-ui-xl bg-(--ui-tile-bg) px-1 font-ui-number text-ui-4xl leading-ui-tight font-ui-bold text-(--ui-tile-text) tabular-nums shadow-(--ui-tile-shadow) forced-colors:border",
+                  classNames?.box,
+                )}
+              >
                 {value === undefined ? "--" : String(value).padStart(2, "0")}
               </span>
-              <span className="text-ui-sm text-(--ui-ground-text-secondary)">{unit}</span>
+              <span
+                className={mergeClasses(
+                  "text-ui-sm text-(--ui-ground-text-secondary)",
+                  classNames?.label,
+                )}
+              >
+                {units[index]}
+              </span>
             </div>
           ))}
         </div>
@@ -78,17 +109,18 @@ export function Countdown({ to, now, ended, onEnd, label = "还剩", className }
   );
 }
 
+/** 天、时、分、秒 */
 const split = (left: number | undefined) =>
   [
-    ["天", left && Math.floor(left / 86_400)],
-    ["时", left && Math.floor(left / 3600) % 24],
-    ["分", left && Math.floor(left / 60) % 60],
-    ["秒", left && left % 60],
+    left && Math.floor(left / 86_400),
+    left && Math.floor(left / 3600) % 24,
+    left && Math.floor(left / 60) % 60,
+    left && left % 60,
   ] as const;
 
 /** 只念到分钟，一分钟才变一次 */
 function spoken(left: number) {
-  const [[, days], [, hours], [, minutes]] = split(left);
+  const [days, hours, minutes] = split(left);
   return (
     [days && `${days} 天`, hours && `${hours} 小时`, minutes && `${minutes} 分钟`]
       .filter(Boolean)

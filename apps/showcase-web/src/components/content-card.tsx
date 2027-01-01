@@ -61,7 +61,7 @@ export function ContentCard({
       footer={
         (author || meta) && (
           <>
-            {author && <Avatar name={author} src={avatar} size="sm" />}
+            {author && <Avatar name={author} image={avatar} size="sm" />}
             <div className="flex min-w-0 flex-wrap gap-x-2 wrap-anywhere">
               {author && <span className="font-ui-medium text-ui-text-primary">{author}</span>}
               {meta && <div className="text-ui-text-tertiary">{meta}</div>}

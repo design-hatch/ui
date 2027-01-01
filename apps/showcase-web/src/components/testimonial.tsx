@@ -70,7 +70,10 @@ const Person = ({
   avatar,
   large = false,
 }: Pick<Common, "name" | "role" | "avatar"> & { large?: boolean }) => (
-  <ListRow as="figcaption" leading={<Avatar name={name} src={avatar} size={large ? "lg" : "md"} />}>
+  <ListRow
+    as="figcaption"
+    leading={<Avatar name={name} image={avatar} size={large ? "lg" : "md"} />}
+  >
     <span
       className={cx("font-ui-semibold text-ui-text-primary", large ? "text-ui-lg" : "text-ui-md")}
     >

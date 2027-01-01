@@ -39,7 +39,7 @@ export function TeamMember(props: TeamMemberProps) {
     return (
       <Card>
         <figure className="flex flex-col items-center gap-4 text-center text-balance">
-          <Avatar name={name} src={props.avatar} size="xl" />
+          <Avatar name={name} image={props.avatar} size="xl" />
           {text}
         </figure>
       </Card>

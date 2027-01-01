@@ -3,53 +3,60 @@
 import { Check, Minus } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { FoundPanel } from "../parts/found-panel.tsx";
-import { cx } from "../common/lib.ts";
-import { type PlanAction, PlanButton } from "../parts/plan-action.tsx";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { SegmentedControl } from "../form/segmented-control.tsx";
 import { SideScroller } from "../parts/side-scroller.tsx";
 
-export type ComparePlan = {
-  /** 方案的代号，values 里用它对应 */
+export type CompareColumn = {
+  /** 这一列的代号，rows 里用它对应 */
   value: string;
-  /** 手机上写在分段控件里，四档时每个最多三个字，再长会被省略 */
-  name: string;
-  /** 写好的价格，例如“¥36 / 人 / 月” */
-  price?: ReactNode;
-  action?: PlanAction;
-  /** 推荐的一档，用浅底标出来，手机上先看它。最多一个 */
-  featured?: boolean;
+  /** 列的标题。手机上写在分段控件里，四列时每个最多三个字，再长会被省略 */
+  title: ReactNode;
+  /** 标题下面的一行，例如价格 */
+  description?: ReactNode;
+  /** 再下面的一行，放一个 md 的按钮。只在平板和桌面上显示 */
+  action?: ReactNode;
+  /** 突出的一列，用浅底标出来，手机上先看它。最多一列 */
+  highlighted?: boolean;
 };
 
 export type CompareGroup = {
   /** 这一组的主题，例如“用量” */
-  name?: string;
+  title?: ReactNode;
   rows: readonly {
-    name: ReactNode;
-    /** 按方案的 value 写。true 是包含，false 是不包含；能写数量就不要只打勾，例如“50 人” */
+    title: ReactNode;
+    /** 按列的 value 写。true 打勾，false 是横线；能写数量就不要只打勾，例如“50 人” */
     values: Readonly<Record<string, ReactNode>>;
   }[];
 };
 
 export type CompareTableProps = {
-  /** 读屏念的表格名称 */
-  label?: string;
-  /** 两到四档，顺序和上面的价格卡一样 */
-  plans: readonly ComparePlan[];
+  /** 读屏念的名称，例如“三个方案逐项对比” */
+  label: string;
+  /** 两到四列 */
+  columns: readonly CompareColumn[];
   groups: readonly CompareGroup[];
+  className?: string;
+  classNames?: {
+    /** 平板和桌面上，每一列最上面的标题 */
+    head?: string;
+    /** 每一格，写高度、留白。手机上的也是 */
+    cell?: string;
+  };
 };
 
 /**
- * 对比表 CompareTable：放在价格卡下面，给要细看的人。平板和桌面是完整的表格，
- * 手机上一次看一档，用分段控件切换；没显示的几档也在页面里，页内查找找到时会自动切过去
+ * 对比表 CompareTable：几样东西逐项对比，例如几个方案、几个版本。平板和桌面是完整的表格，
+ * 手机上一次看一列，用分段控件切换；没显示的几列也在页面里，页内查找找到时会自动切过去
  */
-export function CompareTable({ label = "方案对比", plans, groups }: CompareTableProps) {
+export function CompareTable({ groups, ...table }: CompareTableProps) {
   const filled = groups.filter(({ rows }) => rows.length > 0);
   // 没有要比的，不留一张空卡片
-  if (plans.length === 0 || filled.length === 0) return null;
+  if (table.columns.length === 0 || filled.length === 0) return null;
   return (
     <>
-      <FullTable label={label} plans={plans} groups={filled} />
-      <OneByOne label={label} plans={plans} groups={filled} />
+      <FullTable {...table} groups={filled} />
+      <OneByOne {...table} groups={filled} />
     </>
   );
 }
@@ -57,59 +64,66 @@ export function CompareTable({ label = "方案对比", plans, groups }: CompareT
 const line = "border-t border-ui-border-subtle";
 /** 不画线的也留着那 1，文字才和旁边的对齐 */
 const noLine = "border-t border-transparent";
-/** 推荐的那一列。高对比度下没有底色，两边画线框起来 */
+/** 突出的那一列。高对比度下没有底色，两边画线框起来 */
 const raised = "bg-ui-brand-subtle forced-colors:border-x";
 
-function FullTable({ label, plans, groups }: Required<CompareTableProps>) {
-  const prices = plans.some(({ price }) => price);
-  const actions = plans.some(({ action }) => action);
+function FullTable({ label, columns, groups, className, classNames }: CompareTableProps) {
+  const descriptions = columns.some(({ description }) => description);
+  const actions = columns.some(({ action }) => action);
   const lastRow = groups.at(-1)?.rows.at(-1);
   return (
-    <div className="w-full rounded-ui-3xl ground-ui-surface bg-ui-bg-surface p-8 shadow-ui-sm max-ui-tablet:hidden forced-colors:border">
-      {/* 每一列都留了最小的宽度，方案多、按钮的字长时放不下，在里面横向滑动。多出来的 1 给按钮的焦点描边 */}
+    <div
+      className={mergeClasses(
+        "w-full rounded-ui-3xl ground-ui-surface bg-ui-bg-surface p-8 shadow-ui-sm forced-colors:border",
+        className,
+        "max-ui-tablet:hidden",
+      )}
+    >
+      {/* 每一列都留了最小的宽度，列多、按钮的字长时放不下，在里面横向滑动。多出来的 1 给按钮的焦点描边 */}
       <SideScroller label={label} className="-m-1 rounded-ui-md p-1">
         <table className="w-full border-separate border-spacing-0 text-ui-lg wrap-anywhere text-ui-text-primary">
           <caption className="sr-only">{label}</caption>
           <colgroup>
-            {[undefined, ...plans].map((plan) => (
-              <col key={plan?.value ?? ""} style={{ width: `${100 / (plans.length + 1)}%` }} />
+            {[undefined, ...columns].map((column) => (
+              <col key={column?.value ?? ""} style={{ width: `${100 / (columns.length + 1)}%` }} />
             ))}
           </colgroup>
           <thead>
-            {/* 名称、价格、按钮各占一行：读屏走到每一格都会念列的标题，不能连价格和按钮一起念 */}
+            {/* 标题、说明、按钮各占一行：读屏走到每一格都会念列的标题，不能连说明和按钮一起念 */}
             <tr>
               <th scope="col" className="min-w-36">
                 <span className="sr-only">项目</span>
               </th>
-              {plans.map((plan) => (
+              {columns.map((column) => (
                 <th
-                  key={plan.value}
+                  key={column.value}
                   scope="col"
-                  className={cx(
+                  className={mergeClasses(
                     "min-w-30 px-4 pt-5 text-ui-xl leading-ui-snug font-ui-bold",
-                    !prices && !actions && "pb-5",
-                    plan.featured && cx("rounded-t-ui-xl forced-colors:border-t", raised),
+                    !descriptions && !actions && "pb-5",
+                    column.highlighted && cx("rounded-t-ui-xl forced-colors:border-t", raised),
+                    classNames?.head,
                   )}
                 >
-                  <PlanName {...plan} />
+                  <ColumnTitle {...column} />
                 </th>
               ))}
             </tr>
-            {prices && (
+            {descriptions && (
               <tr>
                 <th scope="row">
-                  <span className="sr-only">价格</span>
+                  <span className="sr-only">说明</span>
                 </th>
-                {plans.map(({ value, price, featured }) => (
+                {columns.map(({ value, description, highlighted }) => (
                   <td
                     key={value}
                     className={cx(
                       "px-4 pt-3 text-center align-top text-ui-md text-ui-text-secondary",
                       !actions && "pb-5",
-                      featured && raised,
+                      highlighted && raised,
                     )}
                   >
-                    {price}
+                    {description}
                   </td>
                 ))}
               </tr>
@@ -117,48 +131,51 @@ function FullTable({ label, plans, groups }: Required<CompareTableProps>) {
             {actions && (
               <tr>
                 <th scope="row">
-                  <span className="sr-only">选择方案</span>
+                  <span className="sr-only">操作</span>
                 </th>
-                {plans.map(({ value, action, featured }) => (
-                  <td key={value} className={cx("px-4 pt-3 pb-5 text-center", featured && raised)}>
-                    {action && (
-                      // 列跟着按钮变宽，字不换行；长过 212 的才换，桌面上四档都放得下
-                      <PlanButton
-                        {...action}
-                        featured={featured}
-                        size="md"
-                        className="w-max max-w-53"
-                      />
-                    )}
+                {columns.map(({ value, action, highlighted }) => (
+                  <td
+                    key={value}
+                    className={cx("px-4 pt-3 pb-5 text-center", highlighted && raised)}
+                  >
+                    {action}
                   </td>
                 ))}
               </tr>
             )}
           </thead>
-          {groups.map(({ name, rows }, index) => (
+          {groups.map(({ title, rows }, index) => (
             <tbody key={index}>
-              {name && (
+              {title && (
                 <tr>
                   <th scope="rowgroup" className={cx("pt-6", groupName)}>
-                    {name}
+                    {title}
                   </th>
-                  {plans.map(({ value, featured }) => (
-                    <td key={value} className={cx(featured && raised)} />
+                  {columns.map(({ value, highlighted }) => (
+                    <td key={value} className={cx(highlighted && raised)} />
                   ))}
                 </tr>
               )}
               {rows.map((row, rowIndex) => (
                 <tr key={rowIndex}>
-                  <th scope="row" className={cx("h-14 py-3 pr-4 text-left font-ui-regular", line)}>
-                    {row.name}
+                  <th
+                    scope="row"
+                    className={mergeClasses(
+                      "h-14 py-3 pr-4 text-left font-ui-regular",
+                      line,
+                      classNames?.cell,
+                    )}
+                  >
+                    {row.title}
                   </th>
-                  {plans.map(({ value, featured }) => (
+                  {columns.map(({ value, highlighted }) => (
                     <td
                       key={value}
-                      className={cx(
+                      className={mergeClasses(
                         "h-14 px-4 py-3 text-center",
-                        featured ? cx(noLine, raised) : line,
-                        featured && row === lastRow && "rounded-b-ui-xl forced-colors:border-b",
+                        highlighted ? cx(noLine, raised) : line,
+                        highlighted && row === lastRow && "rounded-b-ui-xl forced-colors:border-b",
+                        classNames?.cell,
                       )}
                     >
                       <Value>{row.values[value]}</Value>
@@ -174,29 +191,37 @@ function FullTable({ label, plans, groups }: Required<CompareTableProps>) {
   );
 }
 
-function OneByOne({ label, plans, groups }: Required<CompareTableProps>) {
+function OneByOne({ label, columns, groups, className, classNames }: CompareTableProps) {
   const [wanted, setWanted] = useState<string>();
-  const has = (plan: ComparePlan) => plan.value === wanted;
-  // 选的那档后来没有了，回到推荐的
-  const current = (plans.find(has) ?? plans.find(({ featured }) => featured) ?? plans[0])?.value;
+  // 选的那一列后来没有了，回到突出的
+  const current = (
+    columns.find(({ value }) => value === wanted) ??
+    columns.find(({ highlighted }) => highlighted) ??
+    columns[0]
+  )?.value;
   return (
     <div className="flex w-full flex-col gap-4 ui-tablet:hidden">
-      {plans.length > 1 && (
+      {columns.length > 1 && (
         <SegmentedControl
           label={label}
-          options={plans.map(({ value, name }) => ({ value, label: name }))}
+          options={columns.map(({ value, title }) => ({ value, label: title }))}
           value={current}
           onValueChange={setWanted}
           fill
         />
       )}
-      <div className="relative rounded-ui-3xl ground-ui-surface bg-ui-bg-surface px-5 pt-2 pb-4 shadow-ui-sm forced-colors:border">
-        {plans.map(({ value, ...plan }) => (
+      <div
+        className={mergeClasses(
+          "relative rounded-ui-3xl ground-ui-surface bg-ui-bg-surface px-5 pt-2 pb-4 shadow-ui-sm forced-colors:border",
+          className,
+        )}
+      >
+        {columns.map(({ value, title, highlighted }) => (
           <FoundPanel key={value} hidden={value !== current} onFound={() => setWanted(value)}>
             <table className="w-full table-fixed border-separate border-spacing-0 text-ui-lg wrap-anywhere text-ui-text-primary">
               <caption className="sr-only">
                 {label}：
-                <PlanName {...plan} />
+                <ColumnTitle title={title} highlighted={highlighted} />
               </caption>
               {/* 不按字数分宽窄：项目的字很长时，“50 人”这样短的也会被挤成两行 */}
               <colgroup>
@@ -205,25 +230,35 @@ function OneByOne({ label, plans, groups }: Required<CompareTableProps>) {
               </colgroup>
               {groups.map((group, index) => (
                 <tbody key={index}>
-                  {group.name && (
+                  {group.title && (
                     <tr>
                       <th colSpan={2} scope="rowgroup" className={cx("pt-4", groupName)}>
-                        {group.name}
+                        {group.title}
                       </th>
                     </tr>
                   )}
                   {group.rows.map((row, rowIndex) => {
                     // 最上面没有组名时不画线，离卡片的边太近
-                    const border = index + rowIndex === 0 && !group.name ? noLine : line;
+                    const border = index + rowIndex === 0 && !group.title ? noLine : line;
                     return (
                       <tr key={rowIndex}>
                         <th
                           scope="row"
-                          className={cx("h-12 py-2.5 pr-4 text-left font-ui-regular", border)}
+                          className={mergeClasses(
+                            "h-12 py-2.5 pr-4 text-left font-ui-regular",
+                            border,
+                            classNames?.cell,
+                          )}
                         >
-                          {row.name}
+                          {row.title}
                         </th>
-                        <td className={cx("h-12 py-2.5 text-right font-ui-medium", border)}>
+                        <td
+                          className={mergeClasses(
+                            "h-12 py-2.5 text-right font-ui-medium",
+                            border,
+                            classNames?.cell,
+                          )}
+                        >
                           <Value>{row.values[value]}</Value>
                         </td>
                       </tr>
@@ -241,11 +276,11 @@ function OneByOne({ label, plans, groups }: Required<CompareTableProps>) {
 
 const groupName = "pb-2 text-left text-ui-md font-ui-semibold text-ui-text-tertiary";
 
-/** 推荐的一档只有浅底，读屏听不出来，补一句 */
-const PlanName = ({ name, featured }: Pick<ComparePlan, "name" | "featured">) => (
+/** 突出的一列只有浅底，读屏听不出来，补一句 */
+const ColumnTitle = ({ title, highlighted }: Pick<CompareColumn, "title" | "highlighted">) => (
   <>
-    {name}
-    {featured && <span className="sr-only">（推荐）</span>}
+    {title}
+    {highlighted && <span className="sr-only">（推荐）</span>}
   </>
 );
 

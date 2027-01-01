@@ -10,7 +10,7 @@ import { selectedOf, useSelectedSpot } from "@ui/base-web/selected-spot";
 
 export type SegmentOption = {
   value: string;
-  label: string;
+  label: ReactNode;
   /** 跟在后面的，例如“省 20%”、一个数量。字小一号，颜色自己写，不能选时变灰 */
   badge?: ReactNode;
   disabled?: boolean;

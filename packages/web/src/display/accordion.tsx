@@ -3,7 +3,7 @@
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
 import { Minus, Plus } from "lucide-react";
 import type { ReactNode } from "react";
-import { cx, focusInner } from "../common/lib.ts";
+import { focusInner, mergeClasses } from "../common/lib.ts";
 import { accordionMotion } from "../parts/transitions.ts";
 
 export type AccordionProps = {
@@ -16,7 +16,7 @@ export type AccordionProps = {
   single?: boolean;
   /** 几个 AccordionItem */
   children: ReactNode;
-  /** 只用来排布，例如 max-w-200 */
+  /** 例如 max-w-200。放进已经是白底的卡片、对话框时去掉自己的底：rounded-none bg-transparent p-0 shadow-none */
   className?: string;
 };
 
@@ -30,7 +30,7 @@ export function Accordion({ single = false, className, ...props }: AccordionProp
       {...props}
       multiple={!single}
       hiddenUntilFound
-      className={cx(
+      className={mergeClasses(
         "flex w-full flex-col rounded-ui-3xl ground-ui-surface bg-ui-bg-surface px-6 py-2 shadow-ui-sm forced-colors:border",
         className,
       )}
@@ -41,23 +41,45 @@ export function Accordion({ single = false, className, ...props }: AccordionProp
 export type AccordionItemProps = {
   value: string;
   /** 照用户的说法写，例如“随时可以取消吗？” */
-  title: string;
+  title: ReactNode;
+  /** 标题右边、加号前面，例如一个 Tag。它也算在按钮里，不能再放能点的 */
+  trailing?: ReactNode;
   /** 一段文字，可以带链接 */
   children: ReactNode;
+  /** 改这一项：分割线、左右的留白 */
+  className?: string;
+  classNames?: {
+    /** 能点的整行：高度、字号 */
+    title?: string;
+    /** 展开后的内容：留白、字号 */
+    content?: string;
+  };
 };
 
 /** 折叠项 AccordionItem：点整行标题展开或收起，放进 Accordion */
-export function AccordionItem({ value, title, children }: AccordionItemProps) {
+export function AccordionItem({
+  value,
+  title,
+  trailing,
+  children,
+  className,
+  classNames,
+}: AccordionItemProps) {
   return (
-    <BaseAccordion.Item value={value} className="border-ui-border-subtle px-2 not-last:border-b">
+    <BaseAccordion.Item
+      value={value}
+      className={mergeClasses("border-ui-border-subtle px-2 not-last:border-b", className)}
+    >
       <BaseAccordion.Header>
         <BaseAccordion.Trigger
-          className={cx(
+          className={mergeClasses(
             "group/item flex w-full items-center gap-4 rounded-ui-lg py-5 text-left text-ui-xl font-ui-semibold text-ui-text-primary transition-colors duration-ui-fast hover:text-ui-brand-text",
             focusInner,
+            classNames?.title,
           )}
         >
           <span className="min-w-0 flex-1">{title}</span>
+          {trailing}
           <span className="shrink-0 text-ui-text-secondary transition-colors duration-ui-fast group-hover/item:text-ui-brand-text">
             <Plus size={24} className="group-data-panel-open/item:hidden" />
             <Minus size={24} className="hidden group-data-panel-open/item:block" />
@@ -65,7 +87,12 @@ export function AccordionItem({ value, title, children }: AccordionItemProps) {
         </BaseAccordion.Trigger>
       </BaseAccordion.Header>
       <BaseAccordion.Panel className={accordionMotion}>
-        <div className="pr-10 pb-5 text-ui-lg leading-ui-relaxed text-ui-text-secondary">
+        <div
+          className={mergeClasses(
+            "pr-10 pb-5 text-ui-lg leading-ui-relaxed text-ui-text-secondary",
+            classNames?.content,
+          )}
+        >
           {children}
         </div>
       </BaseAccordion.Panel>

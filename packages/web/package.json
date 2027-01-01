@@ -63,7 +63,7 @@
     "./site-header": "./src/navigation/site-header.tsx",
     "./skeleton": "./src/feedback/skeleton.tsx",
     "./spinner": "./src/feedback/spinner.tsx",
-    "./stat-highlights": "./src/display/stat-highlights.tsx",
+    "./stat": "./src/display/stat.tsx",
     "./status-icon": "./src/feedback/status-icon.tsx",
     "./step-cards": "./src/display/step-cards.tsx",
     "./switch": "./src/form/switch.tsx",

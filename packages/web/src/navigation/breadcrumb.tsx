@@ -21,7 +21,7 @@ export type BreadcrumbProps = {
    * back 只留“返回上一级”，用在文章详情这类层级浅的页面
    */
   variant?: "full" | "back";
-  /** 只用来排布，例如 mb-4 */
+  /** 例如 mb-4 */
   className?: string;
 };
 

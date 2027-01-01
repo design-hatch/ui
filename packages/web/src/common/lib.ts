@@ -4,7 +4,7 @@ export { isComposing } from "@ui/base-web/composing";
 
 type ClassName = string | false | null | undefined;
 
-/** 拼接类名，忽略空值。不做去重：传进组件的 className 只用来排布，例如 flex-1、w-60 */
+/** 拼接类名，忽略空值。不管冲突，所以只拼自己写的，外面传进来的用 mergeClasses 接 */
 export function cx(...names: ClassName[]): string {
   return names.filter(Boolean).join(" ");
 }

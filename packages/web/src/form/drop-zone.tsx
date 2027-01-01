@@ -50,7 +50,7 @@ export type DropZoneProps = FileRules & {
   disabled?: boolean;
   /** 写在 <form> 外面时，传那个表单的 id */
   form?: string;
-  /** 只用来排布 */
+  /** 例如 mt-4 */
   className?: string;
   classNames?: {
     /** 虚线框：最小高、留白、间隔 */

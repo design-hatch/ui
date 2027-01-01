@@ -2,7 +2,7 @@
 
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import { type ComponentProps, useImperativeHandle, useLayoutEffect, useRef } from "react";
-import { cx, focusRing, layer } from "../common/lib.ts";
+import { cx, focusRing, layer, mergeClasses } from "../common/lib.ts";
 import { Spinner } from "../feedback/spinner.tsx";
 import { switchMotion } from "../parts/transitions.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
@@ -13,7 +13,7 @@ export type SwitchProps = Omit<
 > & {
   /** 正在保存，不能再点，焦点还在 */
   loading?: boolean;
-  /** 只用来排布，例如 ml-auto */
+  /** 例如 ml-auto */
   className?: string;
 };
 
@@ -59,7 +59,7 @@ export function Switch({
       disabled={disabled}
       readOnly={loading}
       aria-busy={loading || undefined}
-      className={cx(
+      className={mergeClasses(
         "inline-flex h-7 w-12 shrink-0 items-center rounded-ui-full p-1 transition-colors duration-ui-fast forced-colors:border forced-colors:p-[3px]",
         layer,
         // 点按的范围上下各扩 8，凑够 44

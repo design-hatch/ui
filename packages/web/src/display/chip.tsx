@@ -3,16 +3,16 @@
 import { Toggle } from "@base-ui/react/toggle";
 import { Check } from "lucide-react";
 import { type ComponentProps, type ReactNode, useLayoutEffect, useRef, useState } from "react";
-import { cx, focusRing, layer, layerHover } from "../common/lib.ts";
+import { cx, focusRing, layer, layerHover, mergeClasses } from "../common/lib.ts";
 import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
 import { useKeepInView } from "../parts/use-keep-in-view.ts";
 
 type Face = {
   /** 这一类的名称 */
   children: ReactNode;
-  /** 写在名称后面的数量，例如这一类有几篇。不是数字时不显示 */
-  count?: number;
-  /** 只用来排布 */
+  /** 写在名称后面，字小一号，例如这一类有几篇。数字很大时自己加千分位 */
+  badge?: ReactNode;
+  /** 改这一个：高度、留白、圆角 */
   className?: string;
 };
 
@@ -47,7 +47,7 @@ function ToggleChip({
   defaultSelected = false,
   onSelectedChange,
   disabled = false,
-  count,
+  badge,
   className,
   children,
   ...rest
@@ -66,14 +66,14 @@ function ToggleChip({
       data-selected={current || undefined}
       className={chipClass(current, disabled, className)}
     >
-      <ChipFace selected={current} count={count}>
+      <ChipFace selected={current} badge={badge}>
         {children}
       </ChipFace>
     </Toggle>
   );
 }
 
-function LinkChip({ selected = false, count, className, children, ...rest }: LinkProps) {
+function LinkChip({ selected = false, badge, className, children, ...rest }: LinkProps) {
   return (
     <NavLink
       {...rest}
@@ -81,7 +81,7 @@ function LinkChip({ selected = false, count, className, children, ...rest }: Lin
       data-selected={selected || undefined}
       className={chipClass(selected, false, className)}
     >
-      <ChipFace selected={selected} count={count}>
+      <ChipFace selected={selected} badge={badge}>
         {children}
       </ChipFace>
     </NavLink>
@@ -89,7 +89,7 @@ function LinkChip({ selected = false, count, className, children, ...rest }: Lin
 }
 
 const chipClass = (selected: boolean, disabled: boolean, className: string | undefined) =>
-  cx(
+  mergeClasses(
     // 触屏上高度不到 44，点按的范围往外扩
     "relative inline-flex min-h-ui-control-md max-w-full items-center gap-1.5 rounded-ui-full px-4 py-2 text-ui-md font-ui-medium transition-colors duration-ui-fast pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-0.5 forced-colors:border",
     disabled
@@ -104,16 +104,14 @@ const chipClass = (selected: boolean, disabled: boolean, className: string | und
 /** 选中的带对勾，不只靠颜色 */
 const ChipFace = ({
   selected,
-  count,
+  badge,
   children,
-}: Pick<Face, "count" | "children"> & { selected: boolean }) => (
+}: Pick<Face, "badge" | "children"> & { selected: boolean }) => (
   <>
     {selected && <Check aria-hidden size={16} className="shrink-0" />}
     <span className="min-w-0 wrap-anywhere">{children}</span>
-    {count !== undefined && Number.isFinite(count) && (
-      <span className="font-ui-number text-ui-sm font-ui-regular">
-        {count.toLocaleString("en-US")}
-      </span>
+    {badge !== undefined && badge !== null && (
+      <span className="font-ui-number text-ui-sm font-ui-regular">{badge}</span>
     )}
   </>
 );
@@ -125,7 +123,7 @@ export type ChipGroupProps = {
   centered?: boolean;
   /** 几个 Chip */
   children: ReactNode;
-  /** 只用来排布，例如 mt-8 */
+  /** 例如 mt-8 */
   className?: string;
 };
 
@@ -148,7 +146,7 @@ export function ChipGroup({ label, centered = false, children, className }: Chip
   });
   useKeepInView(row, `:scope > :nth-child(${latest})`, latest);
   return (
-    <div role="group" aria-label={label} className={cx("min-w-0", className)}>
+    <div role="group" aria-label={label} className={mergeClasses("min-w-0", className)}>
       <div
         ref={row}
         className={cx(

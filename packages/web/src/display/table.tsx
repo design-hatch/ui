@@ -1,9 +1,9 @@
 import type { CSSProperties, ReactNode } from "react";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { SideScroller } from "../parts/side-scroller.tsx";
 
 export type TableColumn = {
-  title: string;
+  title: ReactNode;
   /** 数字用 end，表头跟着靠右 */
   align?: "start" | "end";
   /** 占几份宽，默认都是 1。说明这类字多的列写 2 或 3 */
@@ -17,8 +17,14 @@ export type TableProps = {
   columns: readonly TableColumn[];
   /** 一行一项，里面的顺序和 columns 一样。没有内容的格子显示“—”，一行都没有时整个不显示 */
   rows: readonly (readonly ReactNode[])[];
-  /** 只用来排布，例如 my-6 */
+  /** 例如 my-6 */
   className?: string;
+  classNames?: {
+    /** 平板和桌面上，最上面的一行表头 */
+    head?: string;
+    /** 每一格：留白、字号、对齐 */
+    cell?: string;
+  };
 };
 
 /** 一份宽最少多少，单位 rem。再窄就横向滚动，不把字挤成一竖条 */
@@ -28,14 +34,14 @@ const LEAST = 7.5;
  * 表格 Table：文章里的参数和说明，不带排序和筛选，要操作数据的表格属于管理后台。
  * 手机上一行变成一张卡片，表头写在每一项前面
  */
-export function Table({ label, columns, rows, className }: TableProps) {
+export function Table({ label, columns, rows, className, classNames }: TableProps) {
   if (columns.length === 0 || rows.length === 0) return null;
   const total = columns.reduce((sum, { width = 1 }) => sum + width, 0);
   return (
     // 手机上换了排法，浏览器可能不再当成表格，所以把 role 写明
     <SideScroller
       label={label}
-      className={cx(
+      className={mergeClasses(
         "rounded-ui-2xl max-ui-tablet:overflow-visible ui-tablet:ground-ui-surface ui-tablet:bg-ui-bg-surface ui-tablet:shadow-ui-sm forced-colors:ui-tablet:border",
         className,
       )}
@@ -54,9 +60,10 @@ export function Table({ label, columns, rows, className }: TableProps) {
                 role="columnheader"
                 scope="col"
                 style={{ width: `${(width / total) * 100}%` }}
-                className={cx(
+                className={mergeClasses(
                   "bg-ui-bg-sunken px-5 py-3 align-bottom font-ui-medium text-ui-text-secondary forced-colors:border-b",
                   align === "end" ? "text-end" : "text-start",
+                  classNames?.head,
                 )}
               >
                 {title}
@@ -81,11 +88,12 @@ export function Table({ label, columns, rows, className }: TableProps) {
                     key={at}
                     role="rowheader"
                     scope="row"
-                    className={cx(
+                    className={mergeClasses(
                       narrow,
                       "wrap-anywhere text-ui-text-primary max-ui-tablet:text-ui-lg max-ui-tablet:font-ui-semibold ui-tablet:font-ui-medium",
                       cell,
                       align === "end" ? "text-start ui-tablet:text-end" : "text-start",
+                      classNames?.cell,
                     )}
                   >
                     {value}
@@ -94,10 +102,11 @@ export function Table({ label, columns, rows, className }: TableProps) {
                   <td
                     key={at}
                     role="cell"
-                    className={cx(
+                    className={mergeClasses(
                       "text-ui-text-primary max-ui-tablet:flex max-ui-tablet:justify-between max-ui-tablet:gap-4 max-ui-tablet:font-ui-medium",
                       cell,
                       align === "end" ? "ui-tablet:text-end" : "ui-tablet:text-start",
+                      classNames?.cell,
                     )}
                   >
                     <span className="max-w-1/2 shrink-0 font-ui-regular text-ui-text-secondary ui-tablet:hidden">

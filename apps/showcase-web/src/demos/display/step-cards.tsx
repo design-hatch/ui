@@ -1,11 +1,11 @@
-import { StepCards } from "@ui/web/step-cards";
+import { StepItems } from "../../layouts/blocks/steps";
 import { White } from "../../row";
 import { STEPS } from "../../samples/home";
 
 export function StepCardsDemo() {
   return (
     <White>
-      <StepCards steps={STEPS} />
+      <StepItems steps={STEPS} />
     </White>
   );
 }

@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { type CompareGroup, type ComparePlan, CompareTable } from "@ui/web/compare-table";
+import { type CompareGroup, CompareTable } from "@ui/web/compare-table";
 import { PricingCard, type PricingCardProps, PricingCards } from "../components/pricing-card";
 import { SectionHeader } from "@ui/web/section-header";
 import { SegmentedControl } from "@ui/web/segmented-control";
 import { CallToAction, type CallToActionProps } from "./blocks/call-to-action";
 import { PageTitle } from "./blocks/page-title";
+import { type Plan, planColumn } from "./blocks/plan-column";
 import { Questions, type QuestionsProps } from "./blocks/questions";
 import { Section } from "./section";
 import type { SiteBarProps } from "./site-bar";
@@ -18,7 +19,7 @@ export type Period = {
   /** 这个周期的三档价格 */
   cards: readonly PricingCardProps[];
   /** 逐项对比最上面一行的价格，和价格卡对得上 */
-  plans: readonly ComparePlan[];
+  plans: readonly Plan[];
 };
 
 /** 官网 · 价格：切换付费周期时只变数字，卡片不跳。手机上推荐的一档排在最前面，对比表用分段控件切换方案 */
@@ -67,7 +68,11 @@ export function Pricing({
         <Section joined gap="gap-6 ui-tablet:gap-10">
           <SectionHeader title="逐项对比" />
           <div className="w-full">
-            <CompareTable label="逐项对比" plans={period?.plans ?? []} groups={compare} />
+            <CompareTable
+              label="逐项对比"
+              columns={period?.plans.map(planColumn) ?? []}
+              groups={compare}
+            />
           </div>
         </Section>
       )}

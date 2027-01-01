@@ -11,7 +11,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "../basic/button.tsx";
-import { cx, focusEdge } from "../common/lib.ts";
+import { cx, focusEdge, mergeClasses } from "../common/lib.ts";
 import { Spinner } from "../feedback/spinner.tsx";
 import { StatusIcon } from "../feedback/status-icon.tsx";
 
@@ -37,7 +37,11 @@ export type VideoProps = {
   duration?: number;
   /** 视频和字幕放在别的域名时要写 anonymous，那边也要允许跨域，不然字幕加载不了 */
   crossOrigin?: "anonymous" | "use-credentials";
-  /** 只用来排布和定宽度，高度按 16:9 算 */
+  /** 减弱动态效果时转圈停住，写在它下面的字，平时只给读屏念 */
+  loadingText?: ReactNode;
+  failedText?: ReactNode;
+  retryLabel?: ReactNode;
+  /** 排布、定宽度和圆角，高度按 16:9 算 */
   className?: string;
 };
 
@@ -52,7 +56,18 @@ type Stage = "cover" | "loading" | "playing" | "failed";
 /** 双击的第二下最晚隔多久，单位毫秒，和系统默认的一样 */
 const DOUBLE = 500;
 
-function Player({ src, title, poster, captions, duration, crossOrigin, className }: VideoProps) {
+function Player({
+  src,
+  title,
+  poster,
+  captions,
+  duration,
+  crossOrigin,
+  loadingText = "正在加载视频",
+  failedText = "视频无法播放，请稍后重试",
+  retryLabel = "重试",
+  className,
+}: VideoProps) {
   const [stage, setStage] = useState<Stage>("cover");
   const video = useRef<HTMLVideoElement>(null);
   const retry = useRef<HTMLElement>(null);
@@ -98,7 +113,7 @@ function Player({ src, title, poster, captions, duration, crossOrigin, className
         // 按在封面和遮罩上，焦点仍留在播放器
         if (stage === "loading" || fresh) event.preventDefault();
       }}
-      className={cx(
+      className={mergeClasses(
         "relative aspect-video w-full min-w-0 rounded-ui-2xl ground-ui-media bg-ui-bg-media *:rounded-[inherit] forced-colors:border",
         className,
       )}
@@ -162,17 +177,17 @@ function Player({ src, title, poster, captions, duration, crossOrigin, className
         >
           <Spinner size={40} />
           {/* 减弱动态效果时转圈停住，要有字才看得出在等 */}
-          <span className="sr-only motion-reduce:not-sr-only">正在加载视频</span>
+          <span className="sr-only motion-reduce:not-sr-only">{loadingText}</span>
         </div>
       )}
       {stage === "failed" && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
           <StatusIcon tone="error" size={28} />
           <p role="alert" className="text-ui-md text-ui-text-on-media">
-            视频无法播放，请稍后重试
+            {failedText}
           </p>
           <Button ref={retry} size="md" onClick={start}>
-            重试
+            {retryLabel}
           </Button>
         </div>
       )}
