@@ -4,6 +4,7 @@ import { useSurface } from "../common/environment";
 import { UserIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { Text } from "../common/text";
+import { hasBadge } from "../parts/badge-slot";
 
 export type AvatarSize = "sm" | "md" | "lg" | "xl";
 
@@ -38,7 +39,10 @@ export type AvatarProps = {
   /** 名字和图片都没有时显示的图标，默认是人形 */
   icon?: IconComponent;
   size?: AvatarSize;
-  /** 角标，叠在头像的角上，一般放 Badge。外面自动描一圈 2 的底色，把它和头像分开 */
+  /**
+   * 角标，叠在头像的角上，一般放 Badge。外面自动描一圈 2 的底色，把它和头像分开。
+   * Badge 的数字是 0 时连这一圈都不画，可以一直写着；放别的东西时，没有要画的就不传
+   */
   badge?: ReactNode;
   /** 角标放在右上角还是右下角，默认右上角 */
   badgePosition?: "top" | "bottom";
@@ -95,7 +99,7 @@ export function Avatar({
           />
         </View>
       )}
-      {badge !== undefined && badge !== null && badge !== false && (
+      {hasBadge(badge) && (
         // 比头像宽的一块，右边对齐：小头像上的“99+”比头像还宽，直接叠在头像上会被挤成两行
         <View
           pointerEvents="none"

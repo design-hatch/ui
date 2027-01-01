@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Pressable, type PressableProps, View } from "react-native";
 import { useDisabled, useSurface } from "../common/environment";
 import { cx, type IconComponent, useColor } from "../common/lib";
+import { hasBadge } from "../parts/badge-slot";
 
 export type IconButtonVariant = "ghost" | "subtle" | "elevated" | "primary" | "media";
 export type IconButtonSize = "lg" | "sm";
@@ -126,7 +127,7 @@ export function IconButton({
           />
           <View className={cx(faded && "opacity-40")}>
             <Icon size={size === "lg" ? 24 : 20} color={color} />
-            {badge !== undefined && badge !== null && badge !== false && (
+            {hasBadge(badge) && (
               // 和按钮一样大的一块，中心对着图标右上角往里一点的地方，角标在里面居中
               <View
                 pointerEvents="none"

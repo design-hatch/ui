@@ -14,7 +14,10 @@ import { Axis, Case, Swatch } from "../matrix";
 
 const nothing = () => {};
 
-/** 每一行都放这几种角标：圆点、一位数、超过 99、两个字、另外两种颜色的圆点 */
+/**
+ * 每一行都放这几种角标：圆点、一位数、超过 99、两个字、另外两种颜色的。
+ * 最后一个数字是 0：角标不画，外面垫的那一圈也不该留下，看起来和没放一样
+ */
 const BADGES: ReactNode[] = [
   <Badge key="dot" />,
   <Badge key="one" count={3} />,
@@ -22,6 +25,7 @@ const BADGES: ReactNode[] = [
   <Badge key="text" text="新" />,
   <Badge key="success" tone="success" />,
   <Badge key="brand" tone="brand" count={8} />,
+  <Badge key="zero" count={0} />,
 ];
 
 function Row({ label, children }: { label: string; children: (badge: ReactNode) => ReactNode }) {

@@ -10,6 +10,7 @@ import { motion } from "../common/motion";
 import { Text } from "../common/text";
 import { useSides } from "../common/use-sides";
 import { FloatingBar } from "../common/floating-bar";
+import { hasBadge } from "../parts/badge-slot";
 
 export type TabBarItem<Value extends string = string> = {
   value: Value;
@@ -130,7 +131,7 @@ function Item({
         <Animated.View style={[StyleSheet.absoluteFill, { justifyContent: "center" }, covered]}>
           <Face label={label} icon={icon} selected />
         </Animated.View>
-        {badge !== undefined && badge !== null && badge !== false && (
+        {hasBadge(badge) && (
           <View
             pointerEvents="none"
             className="absolute -top-0.5 left-1/2 ml-0.5 min-h-[22px] min-w-[22px] items-center justify-center"
