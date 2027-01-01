@@ -9,19 +9,20 @@ export type IconButtonVariant = "ghost" | "subtle" | "elevated" | "primary";
 
 const softLive = cx(layer, layerHover);
 const gray = "bg-ui-bg-disabled text-ui-text-disabled";
+const grayRing = "ring-ui-bg-disabled";
 
 type Style = {
   live: string;
   disabled: string;
-  /** 角标外面那一圈，和按钮的底色一样 */
-  ring: string;
+  /** 角标外面那一圈，和按钮的底色一样。禁用时底色换了，也跟着换 */
+  ring: { live: string; disabled: string };
 };
 
 const LOOKS: Record<IconButtonVariant, Style> = {
   ghost: {
     live: cx("text-(--ui-ground-text)", softLive),
     disabled: "text-ui-text-disabled",
-    ring: "ring-(--ui-ground)",
+    ring: { live: "ring-(--ui-ground)", disabled: "ring-(--ui-ground)" },
   },
   subtle: {
     live: cx(
@@ -30,17 +31,17 @@ const LOOKS: Record<IconButtonVariant, Style> = {
       "hover:after:bg-(--ui-subtle-hover) active:after:bg-(--ui-subtle-pressed)",
     ),
     disabled: "bg-(--ui-subtle-disabled-bg) text-(--ui-subtle-disabled-text)",
-    ring: "ring-(--ui-subtle-bg)",
+    ring: { live: "ring-(--ui-subtle-bg)", disabled: "ring-(--ui-subtle-disabled-bg)" },
   },
   elevated: {
     live: cx("bg-ui-bg-raised text-ui-text-primary shadow-ui-sm", softLive),
     disabled: gray,
-    ring: "ring-ui-bg-raised",
+    ring: { live: "ring-ui-bg-raised", disabled: grayRing },
   },
   primary: {
     live: "bg-ui-brand-solid text-ui-brand-on-solid transition-colors duration-ui-fast hover:bg-ui-brand-solid-hover active:bg-ui-brand-solid-pressed",
     disabled: gray,
-    ring: "ring-ui-brand-solid",
+    ring: { live: "ring-ui-brand-solid", disabled: grayRing },
   },
 };
 
@@ -100,7 +101,7 @@ export function IconButton(props: IconButtonProps) {
           <span
             className={cx(
               "pointer-events-none absolute bottom-[calc(50%+2px)] left-[calc(50%+2px)] flex rounded-ui-full ring-2 empty:hidden",
-              look.ring,
+              disabled ? look.ring.disabled : look.ring.live,
             )}
           >
             {badge}
