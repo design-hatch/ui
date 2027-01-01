@@ -14,6 +14,7 @@ import { flushSync } from "react-dom";
 import { ClearButton } from "./clear-button.tsx";
 import { fieldAside, fieldBox, type FieldSize } from "./field-box.ts";
 import { cx, mergeClasses } from "../common/lib.ts";
+import { InBox } from "./in-box.ts";
 import { Tag } from "../display/tag.tsx";
 import { Tooltip } from "../feedback/tooltip.tsx";
 
@@ -163,14 +164,15 @@ type FieldTagProps = {
 
 function FieldTag({ tag: { value, label, fixed }, disabled, onRemove }: FieldTagProps) {
   return (
-    <Tag
-      inField
-      disabled={disabled}
-      removeLabel={`移除${label}`}
-      onRemove={disabled || fixed || !onRemove ? undefined : () => onRemove(value)}
-    >
-      {label}
-    </Tag>
+    <InBox value={true}>
+      <Tag
+        disabled={disabled}
+        removeLabel={`移除${label}`}
+        onRemove={disabled || fixed || !onRemove ? undefined : () => onRemove(value)}
+      >
+        {label}
+      </Tag>
+    </InBox>
   );
 }
 

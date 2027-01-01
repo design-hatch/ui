@@ -16,10 +16,10 @@ export function SpinnerDemo() {
           <Spinner key={size} size={size} tone="neutral" />
         ))}
       </Row>
-      <Row label="反色">
-        <span className="flex items-center gap-3 rounded-ui-md bg-ui-brand-solid p-3">
+      <Row label="跟着旁边的字">
+        <span className="flex items-center gap-3 rounded-ui-md bg-ui-brand-solid p-3 text-ui-brand-on-solid">
           {SIZES.map((size) => (
-            <Spinner key={size} size={size} tone="inverse" />
+            <Spinner key={size} size={size} tone="current" />
           ))}
         </span>
       </Row>

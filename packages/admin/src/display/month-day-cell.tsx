@@ -62,7 +62,7 @@ export function MonthDayCell({
       aria-current={today ? "date" : undefined}
       className={mergeClasses(
         "relative flex min-h-30 min-w-0 flex-col gap-1 border-r border-b border-ui-border-subtle p-2",
-        outside ? "bg-ui-bg-page" : "bg-ui-bg-surface",
+        outside ? "bg-ui-bg-page" : "bg-(--ui-ground)",
         className,
       )}
     >

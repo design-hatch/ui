@@ -1,8 +1,9 @@
 "use client";
 
 import { X } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useContext } from "react";
 import { cx, focusInner, type IconComponent, mergeClasses } from "../common/lib.ts";
+import { InBox } from "../parts/in-box.ts";
 
 export type TagTone = "neutral" | "brand" | "success" | "warning" | "error" | "info";
 
@@ -34,8 +35,6 @@ export type TagProps = {
   onRemove?: () => void;
   /** 读屏念的叉的名称，例如“移除设计组” */
   removeLabel?: string;
-  /** 放在输入框、选择框里：叉不占 Tab，按下时不抢走焦点。键盘怎么移除由那个框负责 */
-  inField?: boolean;
   /** 只是字变灰。叉由使用方不传 onRemove 去掉 */
   disabled?: boolean;
   children: ReactNode;
@@ -50,11 +49,11 @@ export function Tag({
   icon: Icon,
   onRemove,
   removeLabel = "移除",
-  inField = false,
   disabled = false,
   children,
   className,
 }: TagProps) {
+  const inBox = useContext(InBox);
   return (
     <span
       className={mergeClasses(
@@ -64,7 +63,7 @@ export function Tag({
           ? "bg-ui-bg-sunken text-ui-text-disabled"
           : variant === "subtle"
             ? SUBTLE[tone]
-            : cx("bg-ui-bg-surface inset-ring", OUTLINE[tone]),
+            : cx("bg-(--ui-ground) inset-ring", OUTLINE[tone]),
         className,
       )}
     >
@@ -74,8 +73,8 @@ export function Tag({
         <button
           type="button"
           aria-label={removeLabel}
-          tabIndex={inField ? -1 : undefined}
-          onMouseDown={inField ? (event) => event.preventDefault() : undefined}
+          tabIndex={inBox ? -1 : undefined}
+          onMouseDown={inBox ? (event) => event.preventDefault() : undefined}
           onClick={onRemove}
           className={cx("relative rounded-ui-xs after:absolute after:-inset-1.5", focusInner)}
         >

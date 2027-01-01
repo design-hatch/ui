@@ -34,7 +34,7 @@ const LOOKS: Record<ButtonVariant, Look> = {
   "primary": {
     rest: "bg-ui-brand-solid text-ui-brand-on-solid",
     live: cx("hover:bg-ui-brand-solid-hover active:bg-ui-brand-solid-pressed", solidFocus),
-    spinner: "inverse",
+    spinner: "current",
   },
   "secondary": {
     rest: "bg-ui-brand-muted text-ui-brand-text",
@@ -51,7 +51,7 @@ const LOOKS: Record<ButtonVariant, Look> = {
   "danger-solid": {
     rest: "bg-ui-error-solid text-ui-error-on-solid",
     live: cx("hover:bg-ui-error-solid-hover active:bg-ui-error-solid-pressed", solidFocus),
-    spinner: "inverse",
+    spinner: "current",
   },
 };
 

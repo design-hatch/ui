@@ -153,7 +153,7 @@ function Mark({ state, index }: { state: State; index: number }) {
           ? "bg-ui-brand-muted text-ui-brand-text"
           : state === "current"
             ? "bg-ui-brand-solid text-ui-brand-on-solid forced-colors:border-2"
-            : "bg-ui-bg-surface text-ui-text-secondary inset-ring inset-ring-ui-border-default",
+            : "bg-(--ui-ground) text-ui-text-secondary inset-ring inset-ring-ui-border-default",
       )}
     >
       {state === "done" ? <Check size={14} /> : index + 1}
