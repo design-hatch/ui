@@ -31,7 +31,7 @@
     "./dialog": "./src/feedback/dialog.tsx",
     "./divider": "./src/basic/divider.tsx",
     "./drawer": "./src/navigation/drawer.tsx",
-    "./environment": "./src/common/environment.ts",
+    "./environment": "./src/common/environment.tsx",
     "./fab": "./src/basic/fab.tsx",
     "./fade-layer": "./src/common/fade-layer.tsx",
     "./field": "./src/common/field.tsx",
@@ -94,6 +94,7 @@
     "./tooltip": "./src/feedback/tooltip.tsx",
     "./top-bar": "./src/navigation/top-bar.tsx",
     "./use-leave-guard": "./src/common/use-leave-guard.ts",
+    "./use-progress": "./src/common/use-progress.ts",
     "./use-sides": "./src/common/use-sides.ts",
     "./theme.css": "./src/theme.css",
     "./package.json": "./package.json"

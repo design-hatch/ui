@@ -1,6 +1,6 @@
 import { useFollow } from "@ui/base-native/follow";
 import { usePressable } from "@ui/base-native/pressable";
-import { TabScenes } from "@ui/base-native/tab-scenes";
+import { TabScenes } from "../parts/tab-scenes";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";

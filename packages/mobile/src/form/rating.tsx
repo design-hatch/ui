@@ -1,4 +1,4 @@
-import { usePackedPressable } from "@ui/base-native/packed-pressable";
+import { usePressable } from "@ui/base-native/pressable";
 import { Pressable, View } from "react-native";
 import { StarIcon } from "../common/icons";
 import { cx, useColor } from "../common/lib";
@@ -53,7 +53,7 @@ type StarButtonProps = {
 
 function StarButton({ filled, colors, onPress }: StarButtonProps) {
   // 星星挨着，点按区域只补上下
-  const button = usePackedPressable({ onPress });
+  const button = usePressable({ packed: true, onPress });
   return (
     <Pressable {...button.props} className="h-11 w-11 items-center justify-center">
       <StarIcon size={32} color={colors.empty} />

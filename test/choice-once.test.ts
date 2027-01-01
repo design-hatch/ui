@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createChoiceOnce } from "../packages/base-native/src/overlay/internal/choice-once.ts";
+import { createChoiceOnce } from "../packages/mobile/src/parts/choice-once.ts";
 
 test("收完才执行，只执行一次", () => {
   const choice = createChoiceOnce();

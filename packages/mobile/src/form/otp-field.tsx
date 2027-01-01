@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -9,7 +9,7 @@ import Animated, {
   withSequence,
 } from "react-native-reanimated";
 import { FieldNote, FieldOutline, FieldSurface, type InputProps } from "../parts/field-box";
-import { useOtpField } from "@ui/base-native/otp";
+import { otpDigits } from "../parts/otp-digits";
 import { cx } from "../common/lib";
 import { move } from "../common/motion";
 import { Text, TextInput } from "../common/text";
@@ -40,27 +40,24 @@ export function OtpField({
   helper,
   error,
   className,
-  onFocus,
-  onBlur,
-  autoFocus: wantsFocus,
   ...rest
 }: OtpFieldProps) {
-  const otp = useOtpField({
-    value,
-    onChangeText,
-    onComplete,
-    length,
-    autoFocus: wantsFocus,
-    onFocus,
-    onBlur,
-  });
+  const [focused, setFocused] = useState(false);
+  /** 光标在第几格；没在填或者已经填满时没有 */
+  const active = focused && value.length < length ? value.length : undefined;
+  const edit = (text: string) => {
+    const next = otpDigits(text, length);
+    if (next === value) return;
+    onChangeText?.(next);
+    if (next.length === length) onComplete?.(next);
+  };
 
   return (
     <View className={cx("gap-1.5", className)}>
       <View>
         <View className="flex-row gap-2">
           {Array.from({ length }, (_, index) => {
-            const current = otp.current === index;
+            const current = index === active;
             return (
               <View key={index} className="min-h-ui-control-xl flex-1 items-center justify-center">
                 <FieldSurface error={Boolean(error)} />
@@ -81,7 +78,12 @@ export function OtpField({
           autoComplete="one-time-code"
           keyboardType="number-pad"
           {...rest}
-          {...otp.field}
+          value={value}
+          onChangeText={edit}
+          onFocusChange={setFocused}
+          // 光标一直在最后，删除时从最后一格删起
+          selection={{ start: value.length, end: value.length }}
+          caretHidden
           selectionColor="transparent"
           // Android 会把透明的文字颜色当成没有设置，显示成黑色，所以把整层调淡。不能调到 0，那样自动填充会跳过它
           className="absolute inset-0 p-0 text-ui-lg text-transparent android:opacity-1"

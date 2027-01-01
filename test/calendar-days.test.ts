@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadBase } from "./base-native-source.ts";
+import { loadNative } from "./native-source.ts";
 
-const { dayState, isSelectable, nextRange } = await loadBase("calendar-days");
+const { dayState, isSelectable, nextRange } = await loadNative("calendar-days");
 
 const day = (date: number, month = 11) => new Date(2026, month, date);
 const month = day(1);

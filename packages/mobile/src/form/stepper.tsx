@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { usePressable } from "@ui/base-native/pressable";
-import { useStepper } from "@ui/base-native/stepper";
 import { MinusIcon, PlusIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
 import { Text, TextInput } from "../common/text";
+import { clamp } from "../parts/range";
+import { committedValue, digitsOf } from "../parts/stepper-value";
 import { useDisabled } from "../common/environment";
 
 export type StepperProps = {
@@ -38,15 +40,30 @@ export function Stepper({
   testID,
 }: StepperProps) {
   const disabled = useDisabled(wantsDisabled);
-  const { shown, canDecrease, canIncrease, decrease, increase, input } = useStepper({
-    value,
-    onChange,
-    min,
-    max,
-    step,
-    disabled,
-  });
   const caretColor = useColor("border-focus");
+  /** 输到一半的文字；还没改过时是 null，显示 value */
+  const [draft, setDraft] = useState<string | null>(null);
+  // 按加减时从它算起：输到一半的话是刚输入的数
+  const current = committedValue(draft, value, min, max);
+  const shown = draft ?? String(value);
+  const update = (next: number) => {
+    if (next !== value) onChange?.(next);
+  };
+  const edit = (text: string) => {
+    const digits = digitsOf(text);
+    setDraft(digits);
+    // 在范围内就马上交出去：Android 收起键盘后焦点还在，等离开才交的话，直接点保存会拿到旧的数
+    if (digits && clamp(Number(digits), min, max) === Number(digits)) update(Number(digits));
+  };
+  const finish = () => {
+    // 超出范围的收回来；清空后离开，保留原来的数
+    update(current);
+    setDraft(null);
+  };
+  const shift = (by: number) => {
+    setDraft(null);
+    update(clamp(current + by, min, max));
+  };
 
   return (
     <View
@@ -57,12 +74,19 @@ export function Stepper({
         className,
       )}
     >
-      <StepButton icon={MinusIcon} disabled={!canDecrease} onPress={decrease} />
+      <StepButton
+        icon={MinusIcon}
+        disabled={disabled || current <= min}
+        onPress={() => shift(-step)}
+      />
       <View className="min-w-12 items-center px-1">
         {/* 看不见，只用来撑开宽度：输入框自己不会随数字变宽 */}
         <Text className="text-ui-lg font-ui-medium opacity-0">{shown}</Text>
         <TextInput
-          {...input.field}
+          value={shown}
+          onChangeText={edit}
+          onBlur={finish}
+          editable={!disabled}
           // 不设 returnKeyType：iOS 会因此在数字键盘上方多出一条工具栏
           keyboardType="number-pad"
           maxLength={String(max).length}
@@ -74,7 +98,11 @@ export function Stepper({
           )}
         />
       </View>
-      <StepButton icon={PlusIcon} disabled={!canIncrease} onPress={increase} />
+      <StepButton
+        icon={PlusIcon}
+        disabled={disabled || current >= max}
+        onPress={() => shift(step)}
+      />
     </View>
   );
 }
@@ -88,9 +116,10 @@ type StepButtonProps = {
   onPress: () => void;
 };
 
+/** 加减按钮，画成一个圆 */
 function StepButton({ icon: Icon, disabled, onPress }: StepButtonProps) {
+  const button = usePressable({ onPress, disabled });
   const color = useColor(disabled ? "text-disabled" : "text-primary");
-  const button = usePressable({ disabled, onPress });
   return (
     <Pressable {...button.props}>
       {({ pressed }) => (
