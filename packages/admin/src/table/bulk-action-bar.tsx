@@ -66,7 +66,7 @@ export function BulkActionBar({
       data-bulk-actions=""
       inert={!open}
       className={mergeClasses(
-        "flex h-ui-bar w-max items-center gap-3 rounded-ui-md bg-ui-bg-raised ground-ui-raised pr-2 pl-4 shadow-ui-lg transition-[opacity,translate,visibility] forced-colors:border",
+        "flex min-h-ui-bar w-max max-w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-ui-md bg-ui-bg-raised ground-ui-raised py-2 pr-2 pl-4 shadow-ui-lg transition-[opacity,translate,visibility] forced-colors:border",
         open
           ? "duration-ui-normal ease-ui-enter"
           : "invisible opacity-0 duration-ui-fast ease-ui-exit motion-safe:translate-y-2",

@@ -531,7 +531,7 @@ export const TableFooter = ({ children, bulkActions, className }: TableFooterPro
     )}
   >
     {/* 操作栏收起时还占着这块地方，不能挡住下面的行 */}
-    <div className="pointer-events-none absolute bottom-[calc(100%+17px)] left-1/2 z-20 w-max -translate-x-1/2 *:pointer-events-auto">
+    <div className="pointer-events-none absolute bottom-[calc(100%+17px)] left-1/2 z-20 w-max max-w-[calc(100%-32px)] -translate-x-1/2 *:pointer-events-auto">
       {bulkActions}
     </div>
     {children}
