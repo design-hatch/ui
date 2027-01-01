@@ -14,7 +14,6 @@ const DIFFERENT: Readonly<Record<string, string>> = {
   "color-panel": "颜色选择",
   "list-item": "列表",
   "avatar-group": "头像",
-  "transfer-panel": "传输进度",
   "progress-ring": "进度条",
   spinner: "加载",
 };
