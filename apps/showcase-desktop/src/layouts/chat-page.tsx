@@ -296,7 +296,7 @@ export function ChatPage({
         <DetailToolbar
           onBack={one.onBack}
           title={conversation?.name ?? "消息"}
-          count={conversation?.members && `${conversation.members.length} 人`}
+          badge={conversation?.members && `${conversation.members.length} 人`}
           tools={
             conversation && [
               { key: "find", icon: Search, label: "查找消息", onSelect: setFinding },

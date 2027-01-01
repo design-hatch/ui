@@ -104,12 +104,9 @@ export function ListAndDetail({
 }
 
 /** 详情的标题行。窗口窄、只看详情时，最前面多一个返回列表 */
-export const DetailToolbar = ({ onBack, ...toolbar }: ToolbarProps & { onBack?: () => void }) =>
-  onBack ? (
-    <div className="flex items-center gap-1">
-      <IconButton icon={ArrowLeft} label="返回列表" onClick={onBack} />
-      <Toolbar {...toolbar} className="min-w-0 flex-1" />
-    </div>
-  ) : (
-    <Toolbar {...toolbar} />
-  );
+export const DetailToolbar = ({ onBack, ...toolbar }: ToolbarProps & { onBack?: () => void }) => (
+  <Toolbar
+    leading={onBack && <IconButton icon={ArrowLeft} label="返回列表" onClick={onBack} />}
+    {...toolbar}
+  />
+);

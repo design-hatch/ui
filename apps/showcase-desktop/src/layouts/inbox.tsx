@@ -23,7 +23,7 @@ import type { IconComponent } from "@ui/desktop/lib";
 import { StatusBar, StatusBarItem } from "@ui/desktop/status-bar";
 import { toast } from "@ui/desktop/toast";
 import type { TableWidths } from "@ui/desktop/table";
-import { SelectionToolbar, Toolbar } from "@ui/desktop/toolbar";
+import { Toolbar } from "@ui/desktop/toolbar";
 import { useShortcut } from "@ui/desktop/use-shortcut";
 import { attempt } from "./attempt";
 import { type Actions, CommandItems, useCommand, useCommands, usePaletteEntries } from "./commands";
@@ -34,6 +34,7 @@ import { DocumentMenu, FilterMenu, SortMenu } from "./inbox-menus";
 import { InboxTable } from "./inbox-table";
 import { LoadError, type LoadErrorProps } from "./load-error";
 import { NoResult } from "./no-result";
+import { SelectionToolbar } from "./selection-toolbar";
 import { shareEntries } from "./share-items";
 import { useHere } from "./use-here";
 import { type InboxChanges, type InboxFilter, useInbox } from "./use-inbox";
@@ -218,7 +219,7 @@ export function Inbox({
           },
           { key: "export", icon: Download, label: "导出", onSelect: onMore },
         ]}
-        action={
+        actions={
           <Button variant="danger" size="lg" icon={Trash2} onClick={() => remove(chosen)}>
             删除
           </Button>
@@ -227,7 +228,7 @@ export function Inbox({
     ) : (
       <Toolbar
         title={title}
-        count={ready ? rows.length : undefined}
+        badge={ready ? rows.length : undefined}
         tools={[
           {
             key: "filter",
@@ -257,7 +258,7 @@ export function Inbox({
             onSelect: () => show("grid"),
           },
         ]}
-        action={
+        actions={
           <Button size="lg" icon={Plus} {...create}>
             新建
           </Button>

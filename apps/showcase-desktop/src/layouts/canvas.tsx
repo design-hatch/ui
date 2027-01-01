@@ -52,7 +52,7 @@ export function CanvasPage({ title, canvas, save, onSave, onShare, onMore }: Can
       toolbar={
         <Toolbar
           title={title}
-          count={SAVED[save]}
+          badge={SAVED[save]}
           tools={[
             {
               key: "undo",
@@ -71,7 +71,7 @@ export function CanvasPage({ title, canvas, save, onSave, onShare, onMore }: Can
               onSelect: canvas.redo,
             },
           ]}
-          action={
+          actions={
             <Button size="lg" icon={Share2} onClick={onShare}>
               分享
             </Button>

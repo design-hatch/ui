@@ -276,7 +276,7 @@ export function ProjectDetail({
               ),
             },
           ]}
-          action={
+          actions={
             <DropdownMenu
               align="end"
               trigger={

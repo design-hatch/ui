@@ -32,7 +32,7 @@ import { EmptyState } from "@ui/desktop/empty-state";
 import { cx } from "@ui/desktop/lib";
 import { StatusBar, StatusBarItem } from "@ui/desktop/status-bar";
 import { toast } from "@ui/desktop/toast";
-import { SelectionToolbar, Toolbar, type ToolbarTool } from "@ui/desktop/toolbar";
+import { Toolbar, type ToolbarTool } from "@ui/desktop/toolbar";
 import { TransferPanel, type TransferPanelProps } from "@ui/desktop/transfer-panel";
 import { useShortcut } from "@ui/desktop/use-shortcut";
 import { CommandItems, useCommands, usePaletteEntries } from "./commands";
@@ -51,6 +51,7 @@ import {
 import { FileSortMenu, FolderView } from "./folder-view";
 import { NoResult } from "./no-result";
 import { PhotoViewer, type Picture, useFocusAfterViewer } from "./photo-viewer";
+import { SelectionToolbar } from "./selection-toolbar";
 import { shareEntries } from "./share-items";
 import { type FileActionProps, useFileActions } from "./use-file-actions";
 import { useWindowParts } from "./window-parts";
@@ -227,7 +228,7 @@ export function FileBrowser({
           { key: "export", icon: Download, label: "导出", onSelect: onMore },
           ...inspect,
         ]}
-        action={
+        actions={
           <Button variant="danger" size="lg" icon={Trash2} onClick={() => remove(chosen)}>
             删除
           </Button>
@@ -236,7 +237,7 @@ export function FileBrowser({
     ) : (
       <Toolbar
         title={files.query ? heading : title && !viewing ? title : place}
-        count={files.query || (title && !viewing) ? rows.length : undefined}
+        badge={files.query || (title && !viewing) ? rows.length : undefined}
         tools={[
           ...(title
             ? [
@@ -254,7 +255,7 @@ export function FileBrowser({
           views.grid,
           ...inspect,
         ]}
-        action={
+        actions={
           <DropdownMenu
             align="end"
             trigger={
@@ -359,8 +360,8 @@ export function FileBrowser({
                   />
                 ) : (
                   <EmptyState
-                    title="文件夹是空的"
                     icon={Inbox}
+                    title="文件夹是空的"
                     message={uploads ? "把文件拖进来，或者新建一个文件夹" : "新建一个文件夹"}
                     actions={
                       <Button icon={FolderPlus} onClick={() => files.createFolder()}>

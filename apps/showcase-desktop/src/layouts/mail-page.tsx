@@ -305,7 +305,7 @@ export function MailPage({
                     { key: "more", icon: Ellipsis, label: "更多", menu: more(mail) },
                   ]
                 }
-                action={
+                actions={
                   mail && (
                     <Button size="lg" icon={Reply} onClick={() => onReply(mail)}>
                       回复

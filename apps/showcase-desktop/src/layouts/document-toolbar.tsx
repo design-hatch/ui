@@ -21,7 +21,8 @@ import { Fragment, type ReactNode } from "react";
 import { MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
 import type { IconComponent } from "@ui/desktop/lib";
 import { SelectField } from "@ui/desktop/select-field";
-import { EditorToolbar, type ToolAnchor } from "@ui/desktop/toolbar";
+import { FloatingBar } from "@ui/desktop/floating-bar";
+import type { ToolAnchor } from "@ui/desktop/toolbar";
 import { commandOf, type PaletteEntry } from "./commands";
 import {
   PARAGRAPH_STYLES,
@@ -279,7 +280,8 @@ export function DocumentToolbar({
     onSelect: () => run(editor),
   });
   return (
-    <EditorToolbar
+    <FloatingBar
+      label="编辑工具"
       faded={faded}
       className="absolute inset-x-3 bottom-3"
       groups={[

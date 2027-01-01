@@ -109,7 +109,7 @@ function WindowFrameApp({ platform }: { platform: Platform }) {
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <Toolbar
           title={title?.label}
-          count={128}
+          badge={128}
           tools={[
             { key: "filter", icon: ListFilter, label: "筛选" },
             { key: "sort", icon: ArrowUpDown, label: "排序" },
@@ -122,7 +122,7 @@ function WindowFrameApp({ platform }: { platform: Platform }) {
               pinned: true,
             },
           ]}
-          action={
+          actions={
             <Button size="lg" icon={Plus}>
               新建
             </Button>

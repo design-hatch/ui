@@ -13,7 +13,7 @@ import { cx } from "@ui/desktop/lib";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { SegmentedControl } from "@ui/desktop/segmented-control";
 import { toast } from "@ui/desktop/toast";
-import { SelectionToolbar, Toolbar } from "@ui/desktop/toolbar";
+import { Toolbar } from "@ui/desktop/toolbar";
 import { useShortcut } from "@ui/desktop/use-shortcut";
 import { attempt } from "./attempt";
 import { type Actions, CommandItems, useCommands, usePaletteEntries } from "./commands";
@@ -23,6 +23,7 @@ import { toggled } from "./documents";
 import { NoResult } from "./no-result";
 import { PhotoViewer, useFocusAfterViewer } from "./photo-viewer";
 import { highlights, monthLabel, type Photo, PHOTO_VIEWS, photoYears, takenText } from "./photos";
+import { SelectionToolbar } from "./selection-toolbar";
 import { shareEntries, ShareItems, ShareSub } from "./share-items";
 import { useHere } from "./use-here";
 import { type PhotoChanges, useMediaLibrary } from "./use-media-library";
@@ -213,7 +214,7 @@ export function MediaLibrary({
         { key: "unstar", icon: StarOff, label: "取消收藏", onSelect: () => unstar(chosen) },
         { key: "export", icon: Download, label: "导出", onSelect: onMore },
       ]}
-      action={
+      actions={
         <Button variant="danger" size="lg" icon={Trash2} onClick={() => remove(chosen)}>
           删除
         </Button>
@@ -222,16 +223,7 @@ export function MediaLibrary({
   ) : (
     <Toolbar
       title={query ? "搜索结果" : TITLE}
-      count={library.count}
-      views={
-        <SegmentedControl
-          variant="elevated"
-          label="怎么分组"
-          options={PHOTO_VIEWS}
-          value={view}
-          onValueChange={setView}
-        />
-      }
+      badge={library.count}
       tools={[
         {
           key: "filter",
@@ -259,12 +251,20 @@ export function MediaLibrary({
         },
         share,
       ]}
-      action={
+      actions={
         <Button size="lg" icon={Plus} loading={importing > 0} onClick={pick}>
           导入
         </Button>
       }
-    />
+    >
+      <SegmentedControl
+        variant="elevated"
+        label="怎么分组"
+        options={PHOTO_VIEWS}
+        value={view}
+        onValueChange={setView}
+      />
+    </Toolbar>
   );
 
   const cards = useMemo(

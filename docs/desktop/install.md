@@ -186,7 +186,7 @@ export function App() {
       <main className="flex min-w-0 flex-1 flex-col gap-3">
         <Toolbar
           title={current === "inbox" ? "收件箱" : "文件"}
-          action={
+          actions={
             <Button size="lg" icon={Plus} onClick={create}>
               新建
             </Button>

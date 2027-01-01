@@ -12,7 +12,8 @@ import {
 } from "lucide-react";
 import { IconButton } from "@ui/desktop/icon-button";
 import { cx, focusOuter, layer, layerHover } from "@ui/desktop/lib";
-import { EditorToolbar, type ToolbarTool } from "@ui/desktop/toolbar";
+import { FloatingBar } from "@ui/desktop/floating-bar";
+import type { ToolbarTool } from "@ui/desktop/toolbar";
 import { useShortcuts } from "@ui/desktop/use-shortcut";
 import { usePaletteEntries } from "./commands";
 import type { Canvas, Tool } from "./use-canvas";
@@ -77,7 +78,7 @@ export function CanvasTools({
   const pen = { key: "pen", icon: PenTool, label: "钢笔", onSelect: onMore };
   const image = { key: "image", icon: Image, label: "图片", onSelect: onMore };
   return (
-    <EditorToolbar
+    <FloatingBar
       label="绘图工具"
       className={className}
       groups={[

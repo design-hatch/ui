@@ -8,6 +8,7 @@
 | 窗口 | 标题栏 TitleBar                        | `title-bar.tsx`         |
 | 窗口 | 窗口控制按钮 WindowControls            | `window-controls.tsx`   |
 | 窗口 | 工具栏 Toolbar                         | `toolbar.tsx`           |
+| 窗口 | 悬浮工具条 FloatingBar                 | `floating-bar.tsx`      |
 | 窗口 | 状态栏 StatusBar                       | `status-bar.tsx`        |
 | 窗口 | 分栏拖拽条 Splitter                    | `splitter.tsx`          |
 | 窗口 | 滚动条 ScrollBar                       | `scroll-bar.tsx`        |

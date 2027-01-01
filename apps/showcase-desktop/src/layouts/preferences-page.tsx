@@ -177,12 +177,12 @@ export function PreferencesPage({
       toolbar={
         <Toolbar
           title={word ? `搜索“${word}”` : category?.label}
-          count={
+          badge={
             word
               ? `${found.reduce((sum, { settings }) => sum + settings.length, 0)} 项`
               : category?.note
           }
-          action={
+          actions={
             resettable && (
               <Button variant="secondary" size="lg" icon={RotateCcw} onClick={reset}>
                 全部恢复默认
