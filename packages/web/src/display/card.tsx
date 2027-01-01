@@ -21,7 +21,7 @@ export type CardProps = Target & {
   header?: ReactNode;
   /** 主体，从上往下排，间隔 16 */
   children: ReactNode;
-  /** 最下面的一行，从左往右排。同一排的卡片一样高时贴着底边 */
+  /** 最下面的一行，从左往右排。同一排的卡片一样高时贴着底边。放了几样、窄的地方挤不下时，写 classNames={{ footer: "flex-wrap" }} */
   footer?: ReactNode;
   /** 最下面一行靠右的操作，例如一个 sm 的 IconButton。整张能点时浮在上面，单独操作 */
   actions?: ReactNode;
