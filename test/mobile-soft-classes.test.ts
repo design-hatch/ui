@@ -17,9 +17,7 @@ registerHooks({
 
 const library = new URL("../packages/mobile-soft/src/", import.meta.url).href;
 const { mergeClasses } = await import(`${library}common/lib.ts`);
-const { backgroundOf, hasFont, splitSpacing, withClasses } = await import(
-  `${library}parts/classes.ts`
-);
+const { backgroundOf, hasFont, withClasses } = await import(`${library}parts/classes.ts`);
 
 test("后传入的类名生效，认识带 soft- 前缀的类名", () => {
   const cases: [string, string, string][] = [
@@ -40,14 +38,6 @@ test("后传入的类名生效，认识带 soft- 前缀的类名", () => {
 test("没传类名时内部拼好的原样返回，重复的也不动", () => {
   assert.equal(withClasses("px-4 px-5", undefined), "px-4 px-5");
   assert.equal(withClasses("px-4 px-5", ""), "px-4 px-5");
-});
-
-test("留白和间隔单独分出来", () => {
-  assert.deepEqual(splitSpacing("min-h-16 px-8 gap-3 rounded-soft-md active:pt-1"), [
-    "px-8 gap-3 active:pt-1",
-    "min-h-16 rounded-soft-md",
-  ]);
-  assert.deepEqual(splitSpacing(undefined), ["", ""]);
 });
 
 test("认出底色和字体类名", () => {

@@ -1,9 +1,9 @@
 import { Crossfade } from "@ui/base-native/crossfade";
 import { usePressable } from "@ui/base-native/pressable";
 import { Pressable, View } from "react-native";
-import { cx, type IconComponent, useColor } from "../common/lib";
+import { cx, type IconComponent, mergeClasses, useColor } from "../common/lib";
 import { useTightActions } from "../parts/action-row";
-import { backgroundOf, splitSpacing, withClasses } from "../parts/classes";
+import { backgroundOf } from "../parts/classes";
 import { motion } from "../common/motion";
 import { PressLayer } from "../common/press-layer";
 import { Spinner } from "../feedback/spinner";
@@ -33,8 +33,8 @@ export type ButtonVariant =
 export type ButtonSize = "lg" | "xl" | "sm";
 
 type Look = {
-  /** 底色和影子 */
-  box: string;
+  /** 底色和影子。没有底色的也写一个颜色，只是看不见：从没有底色换过来时 iOS 会闪一下灰色 */
+  surface: string;
   /** 文字颜色 */
   text: string;
   /** 图标颜色，和文字一致 */
@@ -49,7 +49,7 @@ type Look = {
 
 const LOOKS: Record<ButtonVariant | "disabled" | "disabled-ghost", Look> = {
   "primary": {
-    box: "bg-soft-brand-solid",
+    surface: "bg-soft-brand-solid",
     pressed: "bg-soft-brand-solid-pressed",
     text: "text-soft-brand-on-solid",
     icon: "brand-on-solid",
@@ -57,31 +57,31 @@ const LOOKS: Record<ButtonVariant | "disabled" | "disabled-ghost", Look> = {
     onSolid: true,
   },
   "secondary": {
-    box: "bg-soft-brand-muted",
+    surface: "bg-soft-brand-muted",
     text: "text-soft-brand-text",
     icon: "brand-text",
     spinner: "border-selected",
   },
   "elevated": {
-    box: "bg-soft-bg-raised shadow-soft-sm",
+    surface: "bg-soft-bg-raised shadow-soft-sm",
     text: "text-soft-text-primary",
     icon: "text-primary",
     spinner: "text-secondary",
   },
   "ghost": {
-    box: "",
+    surface: "bg-soft-brand-muted opacity-0",
     text: "text-soft-brand-text",
     icon: "brand-text",
     spinner: "border-selected",
   },
   "danger": {
-    box: "bg-soft-error-muted",
+    surface: "bg-soft-error-muted",
     text: "text-soft-error-text",
     icon: "error-text",
     spinner: "error-text",
   },
   "danger-solid": {
-    box: "bg-soft-error-solid",
+    surface: "bg-soft-error-solid",
     pressed: "bg-soft-error-solid-pressed",
     text: "text-soft-error-on-solid",
     icon: "error-on-solid",
@@ -89,23 +89,33 @@ const LOOKS: Record<ButtonVariant | "disabled" | "disabled-ghost", Look> = {
     onSolid: true,
   },
   "disabled": {
-    box: "bg-soft-bg-disabled",
+    surface: "bg-soft-bg-disabled",
     text: "text-soft-text-disabled",
     icon: "text-disabled",
     spinner: "text-disabled",
   },
   "disabled-ghost": {
-    box: "",
+    surface: "bg-soft-brand-muted opacity-0",
     text: "text-soft-text-disabled",
     icon: "text-disabled",
     spinner: "text-disabled",
   },
 };
 
+/** 禁用时换成哪一种样子 */
+const DISABLED_LOOKS = {
+  "primary": "disabled",
+  "secondary": "disabled",
+  "elevated": "disabled",
+  "ghost": "disabled-ghost",
+  "danger": "disabled",
+  "danger-solid": "disabled",
+} as const satisfies Record<ButtonVariant, keyof typeof LOOKS>;
+
 const SIZES = {
-  lg: { box: "min-h-soft-control-lg", content: "px-5", text: "text-soft-lg", icon: 20 },
-  xl: { box: "min-h-soft-control-xl", content: "px-6", text: "text-soft-lg", icon: 20 },
-  sm: { box: "min-h-soft-control-sm", content: "px-3", text: "text-soft-sm", icon: 16 },
+  lg: { box: "min-h-soft-control-lg px-5", text: "text-soft-lg", icon: 20 },
+  xl: { box: "min-h-soft-control-xl px-6", text: "text-soft-lg", icon: 20 },
+  sm: { box: "min-h-soft-control-sm px-3", text: "text-soft-sm", icon: 16 },
 } as const;
 
 export type ButtonClassNames = {
@@ -157,8 +167,8 @@ export function Button({
   size = "lg",
   loading = false,
   disabled: wantsDisabled,
-  icon: LeadingIcon,
-  trailingIcon: TrailingIcon,
+  icon,
+  trailingIcon,
   tight: wantsTight,
   className,
   classNames,
@@ -166,67 +176,28 @@ export function Button({
 }: ButtonProps) {
   const disabled = useDisabled(wantsDisabled);
   const packed = useTightActions();
-  const tight = wantsTight ?? packed;
-  const key = disabled ? (variant === "ghost" ? "disabled-ghost" : "disabled") : variant;
-  const look = LOOKS[key];
-  const dimension = SIZES[size];
-  const iconColor = useColor(look.icon);
-  const spinnerColor = useColor(look.spinner);
+  const look = LOOKS[disabled ? DISABLED_LOOKS[variant] : variant];
   const button = usePressable({ onPress, loading, disabled });
-  // box 里的留白和间隔要写在放内容的那一层，其余写在外面撑高度的那一层
-  const [spacing, box] = splitSpacing(classNames?.box);
-  const background = classNames?.background;
-  // 没有底色的按钮，项目给了底色也要看得见
-  const filled = look.box !== "" || backgroundOf(background) !== "";
 
-  // 写在 Pressable 外面：按下时内容不变，不用跟着重新渲染
+  // 在下面 ({ pressed }) => ... 的外面生成：按下、松开会重新调用那个函数，写在里面内容会跟着重新渲染
   const content = (
-    <View
-      className={withClasses(
-        cx("flex-row items-center justify-center gap-2", tight ? "px-3" : dimension.content),
-        spacing,
-      )}
-    >
-      {loading && !disabled ? (
-        <Spinner size={dimension.icon} color={spinnerColor} onSolid={look.onSolid} />
-      ) : (
-        LeadingIcon && <LeadingIcon size={dimension.icon} color={iconColor} />
-      )}
-      <Text
-        className={withClasses(
-          cx("shrink py-1 text-center font-soft-semibold", dimension.text, look.text),
-          classNames?.label,
-        )}
-      >
-        {label}
-      </Text>
-      {TrailingIcon && !loading && <TrailingIcon size={dimension.icon} color={iconColor} />}
-    </View>
+    <ButtonContent
+      look={look}
+      size={size}
+      tight={wantsTight ?? packed}
+      busy={loading && !disabled}
+      label={label}
+      icon={icon}
+      trailingIcon={loading ? undefined : trailingIcon}
+      classNames={classNames}
+    />
   );
 
   return (
     <Pressable {...button.props} testID={testID} className={className}>
       {({ pressed }) => (
-        <View className={withClasses(cx("justify-center", dimension.box), box)}>
-          {/* 底色单独一层，颜色和不透明度一起过渡，原因见 fade-layer.tsx */}
-          <View
-            pointerEvents="none"
-            className={withClasses(
-              cx(
-                "absolute inset-0 rounded-soft-full transition-[background-color,opacity]",
-                // 按下和变回原样用 100，换成加载用 200
-                loading ? "duration-200" : "duration-100",
-                // 没有底色的也要写一个颜色，只是看不见
-                filled ? "opacity-100" : "bg-soft-brand-muted opacity-0",
-                pressed && look.pressed ? look.pressed : look.box,
-                key !== "elevated" && "shadow-none",
-              ),
-              cx(classNames?.shape, background),
-            )}
-          />
-          {!look.pressed && (
-            <PressLayer pressed={pressed} className={cx("rounded-soft-full", classNames?.shape)} />
-          )}
+        <View>
+          <ButtonSurface look={look} pressed={pressed} loading={loading} classNames={classNames} />
           {/* 开始、结束加载和换类型时，旧的内容淡出、新的淡入；只换文字不过渡，倒计时才不会一直闪。
               换成短字时，淡出的旧文字比按钮宽，裁掉超出的部分 */}
           <View className="overflow-hidden">
@@ -237,5 +208,102 @@ export function Button({
         </View>
       )}
     </Pressable>
+  );
+}
+
+/** 底色和按下的样子。底色单独一层，颜色和不透明度一起过渡，原因见 fade-layer.tsx */
+function ButtonSurface({
+  look,
+  pressed,
+  loading,
+  classNames,
+}: {
+  /** 现在是哪一种样子 */
+  look: Look;
+  /** 是不是正被按着 */
+  pressed: boolean;
+  /** 正在做，底色换得慢一些 */
+  loading: boolean;
+  /** 外面传来的类名，这里用 shape 和 background */
+  classNames?: ButtonClassNames;
+}) {
+  const { shape, background } = classNames ?? {};
+  return (
+    <>
+      <View
+        pointerEvents="none"
+        className={mergeClasses(
+          "absolute inset-0 rounded-soft-full opacity-100 shadow-none transition-[background-color,opacity]",
+          // 按下和变回原样用 100，换成加载用 200
+          loading ? "duration-200" : "duration-100",
+          (pressed && look.pressed) || look.surface,
+          // 没有底色的按钮，项目给了底色也要看得见
+          backgroundOf(background) && "opacity-100",
+          shape,
+          background,
+        )}
+      />
+      {!look.pressed && <PressLayer pressed={pressed} className={cx("rounded-soft-full", shape)} />}
+    </>
+  );
+}
+
+/** 图标或转圈，加上文字。高度和留白也在这一层 */
+function ButtonContent({
+  look,
+  size,
+  tight,
+  busy,
+  label,
+  icon: LeadingIcon,
+  trailingIcon: TrailingIcon,
+  classNames,
+}: {
+  /** 现在是哪一种样子 */
+  look: Look;
+  /** 按钮的高度 */
+  size: ButtonSize;
+  /** 左右留白收到 12 */
+  tight: boolean;
+  /** 文字前面换成转圈 */
+  busy: boolean;
+  /** 按钮文字 */
+  label: string;
+  /** 文字前面的图标 */
+  icon?: IconComponent;
+  /** 文字后面的图标 */
+  trailingIcon?: IconComponent;
+  /** 外面传来的类名，这里用 box 和 label */
+  classNames?: ButtonClassNames;
+}) {
+  const dimension = SIZES[size];
+  const iconColor = useColor(look.icon);
+  const spinnerColor = useColor(look.spinner);
+  return (
+    <View
+      className={mergeClasses(
+        "flex-row items-center justify-center gap-2",
+        dimension.box,
+        tight && "px-3",
+        classNames?.box,
+      )}
+    >
+      {busy ? (
+        <Spinner size={dimension.icon} color={spinnerColor} onSolid={look.onSolid} />
+      ) : (
+        LeadingIcon && <LeadingIcon size={dimension.icon} color={iconColor} />
+      )}
+      <Text
+        className={mergeClasses(
+          "shrink py-1 text-center font-soft-semibold",
+          dimension.text,
+          look.text,
+          classNames?.label,
+        )}
+      >
+        {label}
+      </Text>
+      {TrailingIcon && <TrailingIcon size={dimension.icon} color={iconColor} />}
+    </View>
   );
 }
