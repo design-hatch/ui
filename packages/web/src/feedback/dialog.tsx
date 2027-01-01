@@ -184,10 +184,10 @@ export function Dialog({
                   />
                 )}
               </div>
-              {/* 上下各多留 2，输入框聚焦的外框才不会被裁掉 */}
+              {/* 上下各多留 2，输入框聚焦的外框才不会被裁掉。按 Tab 滚过去时多滚 8，描边才露得全 */}
               <div
                 ref={body}
-                className="relative -my-0.5 min-h-0 overflow-y-auto overscroll-contain px-4 py-0.5 ui-tablet:px-8"
+                className="relative -my-0.5 min-h-0 scroll-py-2 overflow-y-auto overscroll-contain px-4 py-0.5 ui-tablet:px-8"
               >
                 {message && (
                   <BaseDialog.Description

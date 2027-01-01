@@ -126,7 +126,7 @@ export function Drawer({
           </div>
           <div
             className={mergeClasses(
-              "relative min-h-0 flex-1 overflow-y-auto px-2 py-2",
+              "relative min-h-0 flex-1 scroll-py-2 overflow-y-auto px-2 py-2",
               classNames?.content,
             )}
           >
