@@ -1,10 +1,10 @@
 import { View } from "react-native";
-import { type PickerSource, type PickerWheel, usePicker } from "@ui/base-native/picker";
+import { type PickerSource, type PickerWheel, usePicker } from "../parts/use-picker";
 import { Button } from "../basic/button";
 import { BottomSheet } from "../feedback/bottom-sheet";
 import { Wheel, type WheelProps } from "../parts/wheel";
 
-export type { PickerNode, PickerOption, PickerTime } from "@ui/base-native/picker";
+export type { PickerNode, PickerOption, PickerTime } from "../parts/use-picker";
 
 type SheetProps = {
   /** 是不是显示，由使用方控制 */

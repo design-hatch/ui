@@ -1,4 +1,4 @@
-import { useDropdown } from "@ui/base-native/dropdown";
+import { useDropdown } from "../parts/use-dropdown";
 import { useKept } from "@ui/base-native/kept";
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";

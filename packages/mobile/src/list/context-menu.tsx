@@ -7,9 +7,9 @@ import { haptic } from "@ui/base-native/haptics";
 import {
   type Box,
   type MenuAlign,
-  placeMenu,
+  menuPosition,
   useLongPressMenu,
-} from "@ui/base-native/long-press-menu";
+} from "../parts/use-long-press-menu";
 import { usePressable } from "@ui/base-native/pressable";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { Overlay } from "../common/overlay";
@@ -124,7 +124,7 @@ function Menu({ groups, item, framed, align, target, progress, onChoose }: MenuP
   const right = target.x + target.width;
   const lit = { ...target, x, width: (framed ? Math.min(width - MARGIN, right) : right) - x };
   const screen = { width, height, top: insets.top, bottom: insets.bottom };
-  const spot = placeMenu(
+  const spot = menuPosition(
     lit,
     { width: WIDTH, height: size, gap: GAP, margin: MARGIN },
     screen,

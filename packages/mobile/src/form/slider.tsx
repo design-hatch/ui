@@ -2,13 +2,13 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
-import { type SliderRange, useSlider } from "@ui/base-native/slider";
+import { type SliderRange, useSlider } from "../parts/use-slider";
 import { cx } from "../common/lib";
 import { motion } from "../common/motion";
 import { Text } from "../common/text";
 import { useDisabled } from "../common/environment";
 
-export type { SliderRange } from "@ui/base-native/slider";
+export type { SliderRange } from "../parts/use-slider";
 
 /** 圆钮的直径 */
 const KNOB = 28;

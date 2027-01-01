@@ -1,5 +1,5 @@
 import { useFollow } from "@ui/base-native/follow";
-import { usePackedPressable } from "@ui/base-native/packed-pressable";
+import { usePressable } from "@ui/base-native/pressable";
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { cx, type IconComponent, useColor } from "../common/lib";
@@ -86,7 +86,7 @@ function Segment({ label, icon: Icon, disabled: wantsDisabled, selected, onPress
   const iconColor = useColor(
     disabled ? "text-disabled" : selected ? "text-primary" : "text-secondary",
   );
-  const button = usePackedPressable({ disabled, onPress });
+  const button = usePressable({ packed: true, disabled, onPress });
   return (
     // 高 40，加上四周的留白，点按区域是 48；左右挨着，只补上下
     <Pressable {...button.props} className="flex-1">

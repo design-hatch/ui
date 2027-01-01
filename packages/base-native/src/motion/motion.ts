@@ -14,11 +14,13 @@ import {
   presenceTiming,
 } from "./internal/presence-timing";
 
+export { presenceTiming } from "./internal/presence-timing";
 export type {
   MotionConfig,
   MotionEasing,
   MotionSpeed,
   PresenceSpeed,
+  PresenceTimingResult,
 } from "./internal/presence-timing";
 
 export type Presence = {

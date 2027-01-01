@@ -1,4 +1,4 @@
-import { usePageBars } from "@ui/base-native/page-bars";
+import { usePageBars } from "../parts/page-bars";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

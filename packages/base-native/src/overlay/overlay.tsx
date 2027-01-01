@@ -54,8 +54,11 @@ export type OverlayProps = {
 export type OverlayScopeProps = {
   /** 是不是正在看的那一页，用导航库时传它的 useIsFocused() */
   active: boolean;
-  /** 这一页的内容，里面的浮层都归它管 */
-  children: ReactNode;
+  /**
+   * 这一页的内容，里面的浮层都归它管。换走以后要把这一页设成不显示的，写成函数：参数是真时里面还有浮层没撤完，
+   * 这时不能设，iOS 上窗口会跟着被拿掉，等不到撤完的通知
+   */
+  children: ReactNode | ((busy: boolean) => ReactNode);
 };
 
 /**
@@ -63,8 +66,8 @@ export type OverlayScopeProps = {
  * 不包的话，换页后旧页面的浮层在 iOS 上仍盖着新页面，新页面的浮层出不来。用 TabScenes 换页的已经包好了
  */
 export function OverlayScope({ active, children }: OverlayScopeProps): ReactNode {
-  const { scope } = useOverlayScope(active);
-  return <Outer value={scope}>{children}</Outer>;
+  const { scope, busy } = useOverlayScope(active);
+  return <Outer value={scope}>{typeof children === "function" ? children(busy) : children}</Outer>;
 }
 
 /** 等系统撤完窗口：先等 React 把改动交出去，再等界面线程画完两帧。返回的函数用来取消 */

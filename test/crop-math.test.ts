@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadBase } from "./base-native-source.ts";
+import { loadNative } from "./native-source.ts";
 
-const { cropAreaOf, cropReach, settleCrop } = await loadBase("crop-math");
+const { cropAreaOf, cropReach, settleCrop } = await loadNative("crop-math");
 
 const wide = { width: 4000, height: 3000 };
 

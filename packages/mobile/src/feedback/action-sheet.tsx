@@ -1,4 +1,4 @@
-import { useMenuChoice } from "@ui/base-native/menu-choice";
+import { useMenuChoice } from "../parts/menu-choice";
 import { usePressable } from "@ui/base-native/pressable";
 import { createContext, type ReactNode, use } from "react";
 import { Pressable, View } from "react-native";

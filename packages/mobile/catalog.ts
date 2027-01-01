@@ -121,6 +121,7 @@ export default {
     "status-bar",
     "text",
     "use-leave-guard",
+    "use-progress",
     "use-sides",
   ],
 } as const satisfies Catalog;

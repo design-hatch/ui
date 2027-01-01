@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { haptic } from "@ui/base-native/haptics";
-import { useIndexBar } from "@ui/base-native/index-bar";
+import { useIndexBar } from "../parts/use-index-bar";
 import { FadeLayer } from "../common/fade-layer";
 import { cx } from "../common/lib";
 import { move, usePresence } from "../common/motion";
