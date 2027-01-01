@@ -113,7 +113,12 @@ export function Steps({
               "flex min-w-0",
               vertical
                 ? cx("gap-3", !last && "min-h-19")
-                : cx("gap-2", !last && "flex-1", !away && "max-md:flex-auto"),
+                : cx(
+                    "gap-2",
+                    !last && "flex-1",
+                    // 地方很窄时，让正在做的那一步的字先省略，记号之间的线还在
+                    away ? "max-md:min-w-fit" : "max-md:flex-auto",
+                  ),
             )}
           >
             {vertical ? (
