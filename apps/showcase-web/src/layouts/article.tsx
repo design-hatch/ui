@@ -5,7 +5,6 @@ import { Image } from "@ui/web/image";
 import { cx, pageWidth } from "@ui/web/lib";
 import { PrevNext, type PrevNextProps } from "@ui/web/prev-next";
 import { SectionHeading } from "@ui/web/section-heading";
-import type { SiteHeaderProps } from "@ui/web/site-header";
 import { Tag } from "@ui/web/tag";
 import type { TocItem } from "@ui/web/toc";
 import { ArticleCard, type ArticleSummary } from "./blocks/article-card";
@@ -13,6 +12,7 @@ import { Prose } from "./blocks/prose";
 import { ReadingColumns, ReadingPanel } from "./blocks/reading";
 import { SubscribePanel, type SubscribePanelProps } from "./blocks/subscribe-form";
 import { Section } from "./section";
+import type { SiteBarProps } from "./site-bar";
 import { SitePage } from "./site-page";
 
 export type ArticleData = {
@@ -34,7 +34,7 @@ export type ArticleData = {
 };
 
 export type ArticleProps = {
-  header?: Partial<SiteHeaderProps>;
+  header?: Partial<SiteBarProps>;
   article: ArticleData;
   /** 返回哪里，例如“全部文章” */
   list: { label: string; href: string };

@@ -2,12 +2,12 @@ import type { ReactNode } from "react";
 import { Button } from "@ui/web/button";
 import { PageState, type PageStateProps } from "@ui/web/page-state";
 import type { SiteFooterProps } from "@ui/web/site-footer";
-import type { SiteHeaderProps } from "@ui/web/site-header";
 import { SimplePage } from "./simple-page";
+import type { SiteBarProps } from "./site-bar";
 import { SitePage } from "./site-page";
 
 type Frame = {
-  header?: Partial<SiteHeaderProps>;
+  header?: Partial<SiteBarProps>;
   /** 用只有一行的精简页脚 */
   footer: SiteFooterProps;
 };

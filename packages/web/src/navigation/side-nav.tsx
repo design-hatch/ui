@@ -51,7 +51,7 @@ export function SideNav({ groups, variant = "side", label = "文档目录", clas
       groups={groups}
       label={label}
       className={cx(
-        "sticky top-24 max-h-[calc(100dvh-6rem)] self-start pb-6 max-ui-desktop:hidden",
+        "sticky top-[calc(var(--height-ui-header-lg)+1.5rem)] max-h-[calc(100dvh-var(--height-ui-header-lg)-1.5rem)] self-start pb-6 max-ui-desktop:hidden",
         className,
       )}
     />

@@ -34,12 +34,11 @@ export type MegaMenuContent = {
   };
 };
 
-/** 只有一组、没有推荐时是单列，跟着导航项对齐；其余是分栏，和页面内容一样宽 */
-export const isSingleColumn = ({ groups, feature }: MegaMenuContent) =>
-  groups.length === 1 && !feature;
+/** 只有一组、没有推荐时是单列，HeaderNavItem 要写 menuAlign="item"；其余是分栏，和页面内容一样宽 */
+const isSingleColumn = ({ groups, feature }: MegaMenuContent) => groups.length === 1 && !feature;
 
 /**
- * 下拉大菜单 MegaMenu：入口多于五个时分组放。内容写成数据传给 SiteHeader，手机上换成移动端菜单。
+ * 下拉大菜单 MegaMenu：入口多于五个时分组放，写在 HeaderNavItem 的 menu 里，手机上换成 Drawer。
  * 悬停和键盘都能打开，方向键在各项之间移动
  */
 export function MegaMenu({ content }: { content: MegaMenuContent }) {
@@ -51,7 +50,7 @@ export function MegaMenu({ content }: { content: MegaMenuContent }) {
       </div>
     );
   return (
-    <div className="flex w-[min(75rem,calc(100vw-4rem))] gap-6 rounded-ui-3xl ground-ui-raised bg-ui-bg-raised p-6 shadow-ui-lg forced-colors:border">
+    <div className="flex w-[min(var(--width-ui-page),calc(100vw-4rem))] gap-6 rounded-ui-3xl ground-ui-raised bg-ui-bg-raised p-6 shadow-ui-lg forced-colors:border">
       <div className="flex min-w-0 flex-1 gap-4">
         {groups.map(({ title, links }, index) => (
           <div key={title ?? index} className="flex min-w-0 flex-1 flex-col gap-1">

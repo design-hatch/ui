@@ -4,15 +4,15 @@ import { cx, pageWidth } from "@ui/web/lib";
 import { PrevNext, type PrevNextProps } from "@ui/web/prev-next";
 import { SideNav, type SideNavGroup } from "@ui/web/side-nav";
 import type { SiteFooterProps } from "@ui/web/site-footer";
-import type { SiteHeaderProps } from "@ui/web/site-header";
 import { Toc, type TocItem } from "@ui/web/toc";
 import { Prose } from "./blocks/prose";
 import { DocsFeedback } from "./docs-feedback";
+import type { SiteBarProps } from "./site-bar";
 import { SitePage } from "./site-page";
 import type { Submit } from "./use-submit";
 
 export type DocsProps = {
-  header?: Partial<SiteHeaderProps>;
+  header?: Partial<SiteBarProps>;
   /** 文档的页脚只有一行 */
   footer: SiteFooterProps;
   /** 全部目录，正在看的那一页写 current */

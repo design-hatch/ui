@@ -1,8 +1,8 @@
 import { Outlet, useLocation } from "@tanstack/react-router";
 import { pageWidth } from "@ui/web/lib";
-import { SiteHeader } from "@ui/web/site-header";
 import { APPEARANCES, setAppearance, useAppearance } from "./theme";
 import { CATEGORIES, componentsIn } from "./gallery";
+import { SiteBar } from "./layouts/site-bar";
 
 /** 展示应用自己的外壳，用的就是这里的顶部导航 */
 export function Shell() {
@@ -10,7 +10,7 @@ export function Shell() {
   const appearance = useAppearance();
   return (
     <>
-      <SiteHeader
+      <SiteBar
         brand="网站端组件"
         tone="solid"
         entries={[

@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { Callout } from "@ui/web/callout";
 import { Link } from "@ui/web/link";
-import type { SiteHeaderProps } from "@ui/web/site-header";
 import type { TocItem } from "@ui/web/toc";
 import { Prose } from "./blocks/prose";
 import { ReadingColumns, ReadingPanel } from "./blocks/reading";
+import type { SiteBarProps } from "./site-bar";
 import { SitePage } from "./site-page";
 
 type Day = {
@@ -33,7 +33,7 @@ export function Legal({
   header,
   document: { title, effective, previous, summary, toc, body },
 }: {
-  header?: Partial<SiteHeaderProps>;
+  header?: Partial<SiteBarProps>;
   document: LegalData;
 }) {
   return (

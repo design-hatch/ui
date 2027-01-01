@@ -4,10 +4,15 @@
 @source "./**/*.{js,ts,tsx}";
 @source not "./**/*.d.ts";
 
-/* 只有网站用的高度。控件的高度各端共用，见 --height-ui-control-* */
-@theme {
+/* 只有网站用的高度和宽度。控件的高度各端共用，见 --height-ui-control-* */
+@theme static {
   /* 一行的输入框、选择框 */
   --height-ui-field: 48px;
+  /* 顶部导航，lg 是平板起的。页内跳转停在哪里、侧边目录和轻提示离顶多远都跟着它 */
+  --height-ui-header: 56px;
+  --height-ui-header-lg: 72px;
+  /* 页面内容最宽多少，不算左右的留白。顶部导航、大菜单、页脚和各区块都用它 */
+  --width-ui-page: 1200px;
 }
 
 /*

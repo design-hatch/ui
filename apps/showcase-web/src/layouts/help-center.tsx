@@ -2,17 +2,17 @@ import { Button } from "@ui/web/button";
 import { FeatureCard } from "@ui/web/feature-card";
 import { Link } from "@ui/web/link";
 import { SectionHeading } from "@ui/web/section-heading";
-import type { SiteHeaderProps } from "@ui/web/site-header";
 import { ActionPanel } from "./blocks/action-panel";
 import type { Feature } from "./blocks/features";
 import { PageTitle } from "./blocks/page-title";
 import { Questions } from "./blocks/questions";
 import { SearchForm, type SearchFormProps } from "./search-form";
 import { Section } from "./section";
+import type { SiteBarProps } from "./site-bar";
 import { SitePage } from "./site-page";
 
 export type HelpCenterProps = {
-  header?: Partial<SiteHeaderProps>;
+  header?: Partial<SiteBarProps>;
   search: SearchFormProps;
   /** 常搜的几个词 */
   popular: readonly { label: string; href: string }[];

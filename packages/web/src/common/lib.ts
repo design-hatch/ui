@@ -42,8 +42,9 @@ export const mergeClasses = extendTailwindMerge<"ground">({
   },
 });
 
-/** 页面内容的宽度：手机左右各留 16，平板各留 32，桌面最宽 1200 并居中。顶部导航、页脚和页面里的区块都用它，左右才对得齐 */
-export const pageWidth = "mx-auto w-full max-w-[79rem] px-4 ui-tablet:px-8";
+/** 页面内容的宽度：手机左右各留 16，平板各留 32，桌面最宽 --width-ui-page（1200）并居中。顶部导航、页脚和页面里的区块都用它，左右才对得齐 */
+export const pageWidth =
+  "mx-auto w-full max-w-[calc(var(--width-ui-page)+4rem)] px-4 ui-tablet:px-8";
 
 /** 键盘焦点，描在边缘：卡片、输入框用 */
 export const focusEdge = "focus-visible:outline-2 focus-visible:outline-(--ui-ground-focus)";

@@ -1,8 +1,8 @@
-import { SiteHeader } from "@ui/web/site-header";
+import { SiteBar } from "../../layouts/site-bar";
 import { Framed } from "../../row";
 import { BRAND, entriesAt } from "../../samples/site";
 
-/** 停留或点按“产品”“解决方案”打开。窗口窄于 1200 时没有，换成移动端菜单 */
+/** 停留或点按“产品”“解决方案”打开。窗口窄于 1200 时没有，换成抽屉 */
 export function MegaMenuDemo() {
   return (
     <>
@@ -10,7 +10,7 @@ export function MegaMenuDemo() {
         “产品”是分栏的，“解决方案”只有一组，是单列的。当前页用浅品牌色底标出来。
       </p>
       <Framed>
-        <SiteHeader brand={BRAND} tone="solid" entries={entriesAt("项目进度")} />
+        <SiteBar brand={BRAND} tone="solid" entries={entriesAt("项目进度")} />
         <div className="h-20" />
       </Framed>
     </>

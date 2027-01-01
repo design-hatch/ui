@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import { Card } from "@ui/web/card";
 import { FeatureIcon } from "@ui/web/feature-icon";
 import { cx, pageWidth } from "@ui/web/lib";
-import type { SiteHeaderProps } from "@ui/web/site-header";
 import { Questions, type QuestionsProps } from "./blocks/questions";
 import { ContactForm, type ContactFormProps } from "./contact-form";
+import type { SiteBarProps } from "./site-bar";
 import { SitePage } from "./site-page";
 
 export type ContactWay = {
@@ -22,7 +22,7 @@ export function Contact({
   form,
   questions,
 }: {
-  header?: Partial<SiteHeaderProps>;
+  header?: Partial<SiteBarProps>;
   /** 多久会回复写在这里 */
   description: string;
   ways: readonly ContactWay[];

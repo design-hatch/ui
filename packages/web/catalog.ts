@@ -39,7 +39,7 @@ export default {
         "site-header": { title: "顶部导航 SiteHeader、跳到正文 SkipLink" },
         "brand-logo": { title: "品牌标志 BrandLogo" },
         "mega-menu": { title: "下拉大菜单 MegaMenu" },
-        "mobile-menu": { title: "移动端菜单 MobileMenu" },
+        "drawer": { title: "抽屉 Drawer" },
         "site-footer": { title: "页脚 SiteFooter" },
         "breadcrumb": { title: "面包屑 Breadcrumb" },
         "tabs": { title: "标签页 Tabs" },

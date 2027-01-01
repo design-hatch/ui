@@ -8,9 +8,8 @@ export type BrandLogoProps = {
 };
 
 /**
- * 品牌标志 BrandLogo：用在顶部导航、移动端菜单和页脚。
- * 现在画的是共享库默认的商标，照 design/foundations/logos/brand/symbol.svg。
- * 项目换成自己的商标时改这个文件，用到它的地方会一起变
+ * 品牌标志 BrandLogo：放在顶部导航、抽屉最上面的 leading、header 里，页脚也用它。
+ * 画的是共享库的占位商标，照 design/foundations/logos/brand/symbol.svg。项目换成自己写的标志
  */
 export function BrandLogo({ name, markOnly = false }: BrandLogoProps) {
   return (

@@ -5,13 +5,13 @@ import { cx, pageWidth } from "@ui/web/lib";
 import { NavLink } from "@ui/web/nav-link";
 import { PageState } from "@ui/web/page-state";
 import type { SiteFooterProps } from "@ui/web/site-footer";
-import type { SiteHeaderProps } from "@ui/web/site-header";
 import { Tabs } from "@ui/web/tabs";
 import { Tag } from "@ui/web/tag";
 import { MoreButton } from "./blocks/more-button";
 import { splitHits } from "./highlight";
 import { SearchForm, type SearchFormProps } from "./search-form";
 import { Panel } from "./section";
+import type { SiteBarProps } from "./site-bar";
 import { SitePage } from "./site-page";
 import type { Submit } from "./use-submit";
 
@@ -30,7 +30,7 @@ export type SearchHit = {
 };
 
 export type SiteSearchProps = {
-  header?: Partial<SiteHeaderProps>;
+  header?: Partial<SiteBarProps>;
   /** 搜索页的页脚只有一行 */
   footer: SiteFooterProps;
   search: SearchFormProps;

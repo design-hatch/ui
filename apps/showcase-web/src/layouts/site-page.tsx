@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { cx } from "@ui/web/lib";
 import { SiteFooter, type SiteFooterProps } from "@ui/web/site-footer";
-import { SiteHeader, type SiteHeaderProps, SkipLink } from "@ui/web/site-header";
+import { SkipLink } from "@ui/web/site-header";
 import { BRAND, ENTRIES, FOOTER, LOGIN, START } from "../samples/site";
+import { SiteBar, type SiteBarProps } from "./site-bar";
 
 /** 官网每一页的外壳：跳到正文、公告条、顶部导航、正文、页脚 */
 export function SitePage({
@@ -14,7 +15,7 @@ export function SitePage({
 }: {
   announcement?: ReactNode;
   /** 顶部导航和别的页不一样的地方，例如阅读页的 tone */
-  header?: Partial<SiteHeaderProps>;
+  header?: Partial<SiteBarProps>;
   /** 搜索这类页面用精简的页脚。只看一个区块时写 null */
   footer?: SiteFooterProps | null;
   /** 正文撑满导航和页脚中间，里面用 flex-1 接着撑，整页状态靠它上下居中 */
@@ -26,7 +27,7 @@ export function SitePage({
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
       {announcement}
-      <SiteHeader
+      <SiteBar
         brand={BRAND}
         entries={ENTRIES}
         primary={START}

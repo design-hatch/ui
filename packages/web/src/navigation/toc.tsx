@@ -81,7 +81,7 @@ export function Toc({ items, variant = "side", title = "本页内容", className
       ref={nav}
       aria-label={title}
       className={cx(
-        "sticky top-24 flex max-h-[calc(100dvh-6rem)] flex-col gap-3 self-start overflow-y-auto pb-6 motion-safe:scroll-smooth max-ui-desktop:hidden",
+        "sticky top-[calc(var(--height-ui-header-lg)+1.5rem)] flex max-h-[calc(100dvh-var(--height-ui-header-lg)-1.5rem)] flex-col gap-3 self-start overflow-y-auto pb-6 motion-safe:scroll-smooth max-ui-desktop:hidden",
         className,
       )}
     >

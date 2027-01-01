@@ -5,11 +5,11 @@ import { type CompareGroup, type ComparePlan, CompareTable } from "@ui/web/compa
 import { PricingCard, type PricingCardProps, PricingCards } from "@ui/web/pricing-card";
 import { SectionHeading } from "@ui/web/section-heading";
 import { SegmentedControl } from "@ui/web/segmented-control";
-import type { SiteHeaderProps } from "@ui/web/site-header";
 import { CallToAction, type CallToActionProps } from "./blocks/call-to-action";
 import { PageTitle } from "./blocks/page-title";
 import { Questions, type QuestionsProps } from "./blocks/questions";
 import { Section } from "./section";
+import type { SiteBarProps } from "./site-bar";
 import { SitePage } from "./site-page";
 
 export type Period = {
@@ -32,7 +32,7 @@ export function Pricing({
   contact,
   action,
 }: {
-  header?: Partial<SiteHeaderProps>;
+  header?: Partial<SiteBarProps>;
   periods: readonly Period[];
   defaultPeriod: string;
   /** 价格卡下面的补充：税费、发票、优惠 */

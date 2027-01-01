@@ -22,8 +22,8 @@ export const stretched =
   "stretched outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-(--ui-ground-focus)";
 
 export type ActionTargetProps = Target & {
-  /** 一组里正在看的那一个 */
-  current?: boolean;
+  /** 一组里正在看的那一个。正在看的页面传 "page" */
+  current?: boolean | "page";
   /** 点了是选中和取消时传 */
   pressed?: boolean;
   className?: string;

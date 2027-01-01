@@ -125,7 +125,7 @@ export function Toaster() {
             "pointer-events-none fixed inset-x-0 z-60 flex items-center gap-2 px-4 outline-none",
             "bottom-26 flex-col-reverse [--ui-toast-from:0.5rem]",
             UNDER_DIALOG,
-            "ui-tablet:top-22 ui-tablet:bottom-auto ui-tablet:flex-col ui-tablet:[--ui-toast-from:-0.5rem]",
+            "ui-tablet:top-[calc(var(--height-ui-header-lg)+1rem)] ui-tablet:bottom-auto ui-tablet:flex-col ui-tablet:[--ui-toast-from:-0.5rem]",
           )}
         >
           <Toasts />

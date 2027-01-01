@@ -29,8 +29,8 @@ export const megaMenuMotion = cx(
   "motion-safe:data-starting-style:-translate-y-1",
 );
 
-/** 移动端菜单：手机上淡入，平板上从右边滑入 */
-export const mobileMenuMotion = cx(
+/** 抽屉：手机上淡入，平板上从右边滑入 */
+export const drawerMotion = cx(
   "transition-[opacity,translate] duration-ui-normal ease-ui-enter data-ending-style:duration-ui-fast",
   "ui-tablet:duration-ui-slow ui-tablet:data-ending-style:duration-ui-normal",
   leave,
@@ -40,8 +40,8 @@ export const mobileMenuMotion = cx(
   "motion-reduce:data-starting-style:opacity-0 motion-reduce:data-ending-style:opacity-0",
 );
 
-/** 平板上移动端菜单下面的遮罩，和菜单一样长 */
-export const mobileMenuBackdropMotion = cx(
+/** 平板上抽屉下面的遮罩，和抽屉一样长 */
+export const drawerBackdropMotion = cx(
   "transition-opacity duration-ui-slow ease-ui-enter data-ending-style:duration-ui-normal",
   fade,
   leave,
