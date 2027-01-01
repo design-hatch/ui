@@ -55,24 +55,26 @@ function HotkeyTable() {
 export function HotkeyFieldDemo() {
   return (
     <>
-      <Row label="状态">
-        <HotkeyOwn label="打开搜索" description={HOTKEY_NOTE} value={undefined} />
-        <HotkeyOwn label="打开搜索" description={HOTKEY_NOTE} value="mod+shift+k" />
-        <HotkeyOwn label="打开搜索" value="mod+shift+k" error="已被“快速输入”使用" />
-        <HotkeyOwn label="打开搜索" description={HOTKEY_NOTE} value="mod+shift+k" disabled />
-        <fieldset disabled className="flex">
-          <HotkeyOwn label="整组禁用" description={HOTKEY_NOTE} value="mod+shift+k" />
-        </fieldset>
-      </Row>
-      <Row label="单个字母">
-        <HotkeyOwn label="矩形工具" value="r" allowPlain />
-        <HotkeyOwn
-          label="很窄，没有标题"
-          labelHidden
-          value="mod+alt+shift+pagedown"
-          className="w-50"
-        />
-      </Row>
+      <div className="flex flex-col gap-4 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm">
+        <Row label="状态">
+          <HotkeyOwn label="打开搜索" description={HOTKEY_NOTE} value={undefined} />
+          <HotkeyOwn label="打开搜索" description={HOTKEY_NOTE} value="mod+shift+k" />
+          <HotkeyOwn label="打开搜索" value="mod+shift+k" error="已被“快速输入”使用" />
+          <HotkeyOwn label="打开搜索" description={HOTKEY_NOTE} value="mod+shift+k" disabled />
+          <fieldset disabled className="flex">
+            <HotkeyOwn label="整组禁用" description={HOTKEY_NOTE} value="mod+shift+k" />
+          </fieldset>
+        </Row>
+        <Row label="单个字母">
+          <HotkeyOwn label="矩形工具" value="r" allowPlain />
+          <HotkeyOwn
+            label="很窄，没有标题"
+            labelHidden
+            value="mod+alt+shift+pagedown"
+            className="w-50"
+          />
+        </Row>
+      </div>
       <Row label="走一遍">
         <HotkeyTable />
       </Row>
