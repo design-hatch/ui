@@ -19152,7 +19152,7 @@
                                   "id": "xAFJl",
                                   "type": "ref",
                                   "ref": "s:M3RucF",
-                                  "name": "数据亮点",
+                                  "name": "统计组",
                                   "variant": {
                                     "device": "desktop"
                                   },
@@ -19256,7 +19256,7 @@
                                   "id": "L8fGY",
                                   "type": "ref",
                                   "ref": "s:M3RucF",
-                                  "name": "数据亮点",
+                                  "name": "统计组",
                                   "variant": {
                                     "device": "phone"
                                   },
@@ -22712,7 +22712,7 @@
                                   "id": "gx2Td",
                                   "type": "ref",
                                   "ref": "s:M3RucF",
-                                  "name": "数据亮点",
+                                  "name": "统计组",
                                   "variant": {
                                     "device": "desktop"
                                   },
@@ -24842,7 +24842,7 @@
                                   "id": "GnWmY",
                                   "type": "ref",
                                   "ref": "s:M3RucF",
-                                  "name": "数据亮点",
+                                  "name": "统计组",
                                   "variant": {
                                     "device": "phone"
                                   },
@@ -53164,7 +53164,7 @@
                                   "id": "tjdl5",
                                   "type": "ref",
                                   "ref": "s:M3RucF",
-                                  "name": "数据亮点",
+                                  "name": "统计组",
                                   "variant": {
                                     "device": "desktop"
                                   },
@@ -55394,7 +55394,7 @@
                                   "id": "n8MVc2",
                                   "type": "ref",
                                   "ref": "s:M3RucF",
-                                  "name": "数据亮点",
+                                  "name": "统计组",
                                   "variant": {
                                     "device": "desktop"
                                   },
@@ -57467,7 +57467,7 @@
                                   "id": "qhMIc",
                                   "type": "ref",
                                   "ref": "s:M3RucF",
-                                  "name": "数据亮点",
+                                  "name": "统计组",
                                   "variant": {
                                     "device": "phone"
                                   },
