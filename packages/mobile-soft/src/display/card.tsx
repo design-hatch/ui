@@ -64,22 +64,26 @@ export function Card({
   const shape = withClasses("rounded-soft-2xl", classNames?.shape);
 
   const content = (pressed: boolean) => (
-    <View className={cx("overflow-hidden", shape)}>
+    // 同一排里被更高的卡片拉高时，里面跟着撑满：按下的底色和选中的描边才盖得住整张卡片
+    <View className={cx("grow overflow-hidden", shape)}>
       <PressLayer pressed={pressed} />
       <Environment surface="surface" pressed={pressed} disabled={disabled}>
         {header}
         <View
           className={withClasses(
-            cx("gap-1 px-4 pb-4", header === undefined ? "pt-4" : "pt-3"),
+            cx("grow gap-1 px-4 pb-4", header === undefined ? "pt-4" : "pt-3"),
             classNames?.content,
           )}
         >
           {children}
           {(footer !== undefined || actions !== undefined) && (
-            // 右边给右下角的操作让出位置：32 的控件露出 20 的图标，再隔开 8
+            // 右边给右下角的操作让出位置：32 的控件露出 20 的图标，再隔开 8。卡片被拉高时这一行贴着下边
             <View
               className={withClasses(
-                cx("min-h-6 flex-row items-center gap-2 pt-1", actions !== undefined && "pr-7"),
+                cx(
+                  "mt-auto min-h-6 flex-row items-center gap-2 pt-1",
+                  actions !== undefined && "pr-7",
+                ),
                 classNames?.footer,
               )}
             >
@@ -109,11 +113,13 @@ export function Card({
       )}
     >
       {onPress ? (
-        <Pressable {...props} testID={testID}>
+        <Pressable {...props} testID={testID} className="grow">
           {({ pressed }) => content(pressed && !swept)}
         </Pressable>
       ) : (
-        <View testID={testID}>{content(false)}</View>
+        <View testID={testID} className="grow">
+          {content(false)}
+        </View>
       )}
       {actions !== undefined && (
         // 32 的控件离右边和下边各 10，里面 20 的图标正好离边 16，和内容的留白对齐
