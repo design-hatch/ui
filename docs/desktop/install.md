@@ -117,6 +117,7 @@ import { Folder, Inbox, Plus, Settings } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@ui/desktop/badge";
 import { Button } from "@ui/desktop/button";
+import { Card } from "@ui/desktop/card";
 import { ConfirmHost } from "@ui/desktop/dialog";
 import { MenuItem } from "@ui/desktop/dropdown-menu";
 import { MenuBar } from "@ui/desktop/menu-bar";
@@ -156,7 +157,7 @@ export function App() {
       fullScreen={fullScreen}
       onControlsMove={window.shell?.moveControls}
       // macOS 的圆钮、前进后退和搜索都在侧边栏顶上，没有单独的标题栏
-      titleBar={!mac && <TitleBar nav={nav} search={search} />}
+      titleBar={!mac && <TitleBar leading={nav}>{search}</TitleBar>}
       menuBar={
         <MenuBar
           menus={[
@@ -180,7 +181,7 @@ export function App() {
         <SidebarGroup>
           <SidebarItem
             icon={Inbox}
-            badge={<Badge type="muted" value={12} />}
+            badge={<Badge tone="neutral" count={12} />}
             selected={current === "inbox"}
             onClick={() => setCurrent("inbox")}
           >
@@ -204,11 +205,11 @@ export function App() {
             </Button>
           }
         />
-        <section className="flex min-h-0 flex-1 flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm forced-colors:outline">
+        <Card className="min-h-0 flex-1 overflow-clip" classNames={{ content: "gap-0 p-0" }}>
           <ScrollArea className="min-h-0 flex-1" label="内容">
             <p className="p-6">内容放在这里，只有这张卡片滚动。</p>
           </ScrollArea>
-        </section>
+        </Card>
       </main>
       <Toaster />
       <ConfirmHost />

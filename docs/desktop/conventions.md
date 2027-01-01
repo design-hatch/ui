@@ -7,16 +7,16 @@
 - 现在是哪个平台、弹层挂在哪里、窗口多宽，都从 `platform.tsx` 取，除了 `WindowFrame`，组件不收 `platform` 参数。顺序、文字、键名不同的用 `usePlatform()`，只差几个类名的写 `in-data-[platform=windows]:`。
 - 每个 `Portal` 都写 `container={usePopupContainer()}`，弹层才盖在这个窗口里。遮罩和居中也相对窗口框，写 `absolute inset-0`，不写 `fixed`、`100vh`。
 - 宽度看窗口，不看屏幕：只差样式的写 `@max-[750px]/window:`，要换一套内容的用 `useWindowWidth()`。
-- 窗口没有焦点时换颜色写 `in-data-window-inactive:`，不用脚本。切到别的应用时，菜单、选择框、组合框自己收起，用 `useCloseOnBlur`；日期、颜色和浮层留着。
-- 能拖动窗口的地方用 `useDragRegion()` 加 `dragArea`，里面能点的都写 `noDrag`，不然收不到点击。
+- 窗口没有焦点时换颜色写 `in-data-window-inactive:`，不用脚本。切到别的应用时，菜单、选择框、组合框自己收起，用 `useCloseOnBlur`；日期、颜色和浮层留着。点到外面才收起的用 `useCloseOnPressOutside`，点在菜单、浮层和轻提示上不算外面。
+- 能拖动窗口的地方用 `platform.tsx` 的 `useDragRegion()` 加 `dragArea`，里面能点的都写 `noDrag`，不然收不到点击。
 - 几个按钮的先后跟着平台走，用 `action-row.tsx` 的 `ActionRow`：macOS 主要按钮在最右，Windows 在最左。
 
 ## 样子
 
-- 选中分两种，颜色在 `lib.ts`：现在在哪里（侧边栏、文件树）用 `placeSelected`，实心品牌色；选中了哪些（表格行、文件）用 `contentSelected`，浅底色。
-- 页面可能要改的宽高、位置，默认值和页面传的 `className` 用 `mergeClasses` 接，页面写的生效。用 `cx` 接时谁赢看样式表里的先后，不看写的先后；几个还没换的组件里，默认值写成 `[:where(&)]:min-h-44` 才让得开。
+- 选中分两种：现在在哪里（侧边栏、文件树）用 `lib.ts` 的 `placeSelected`，实心品牌色；选中了哪些（表格行、文件）用 `parts/selected.ts` 的 `contentSelected`，浅底色。
+- 组件里的样式和外面传的 `className`、`classNames` 用 `mergeClasses` 接，外面写的生效。它也会去掉组件自己写重了的：同一处先写 `pr-2` 又写 `px-3`，只剩后一个，要把更具体的写在后面。
 - 图标按钮排成一排、放不下要收进“更多”的，用 `parts/tools.tsx`，只收数组：每一个在外面是按钮，收进去是菜单项，要排在一起才算得出收几个。
-- 放在哪种底上由容器的 `ground-ui-*` 说，见[放在哪种底上](../conventions.md#放在哪种底上)。桌面端在 `theme.css` 里多加了两组：键帽读 `--ui-kbd-*`，分割线读 `--ui-divider`；输入框里的键帽换成 `--ui-field-kbd-*`，由 `field-box.ts` 换。
+- 放在哪种底上由容器的 `ground-ui-*` 说，见[放在哪种底上](../conventions.md#放在哪种底上)。桌面端在 `theme.css` 里多加了两组：键帽读 `--ui-kbd-*`，分割线读 `--ui-divider`；输入框里的键帽换成 `--ui-field-kbd-*`，由 `field-box.ts` 换。次要按钮和 `subtle` 的图标按钮读 `--ui-soft-*`，所以没有“白底”这种变体；卡片封面上的操作由 `Card` 写 `ground-ui-image`。分段按钮的 `elevated` 高度、圆角都不同，是另一种样子，不跟着底色换。
 - 标题栏上的图标按钮，窗口失去焦点时自己变浅：标题栏那一条写了 `data-title-bar`。
 - 细线用 `border`、`outline` 画，不用高 1 的色块，也不用 `ring-1`：Windows 缩放到 125%、150% 时会发虚。
 - Windows 的高对比度会去掉所有影子，底色也都变成一样的。靠影子或底色才看得出边界、看得出选中的，补一条 `forced-colors:border` 或 `forced-colors:outline`；同一处写了 `outline-none` 的，再补 `forced-colors:outline-solid`，不然画不出来。
@@ -30,11 +30,11 @@
 
 ## 快捷键和焦点
 
-- 快捷键都走 `shortcut.ts` 和 `use-shortcut.ts`，写成 `mod+shift+k`，两个系统不同的写成 `{ mac: "enter", windows: "f2" }`，不自己比 `event.key`：换了输入法、键盘布局就不对了。
+- 快捷键都走 `use-shortcut.ts`，怎么比对在 `parts/shortcut-keys.ts`，写成 `mod+shift+k`，两个系统不同的写成 `{ mac: "enter", windows: "f2" }`，不自己比 `event.key`：换了输入法、键盘布局就不对了。
 - 回车、Esc 这类按键，先用 `isComposing` 让开拼音输入。
 - 按钮点完会消失的，用 `@ui/base-web/focus-return` 写明焦点去哪里。
 
 ## 选中和拖动
 
 - 要选中、用键盘走、能拖动的一批东西用 `use-collection.ts`，不各写一套。
-- 改名用 `rename-field.tsx`，从系统里拖文件进来、粘贴文件用 `use-files-drop.ts`，这两个在 `common/` 里，项目也能用；用鼠标拖一条边、一个滑块用 `use-pointer-drag.ts`。
+- 改名用 `rename-field.tsx`，从系统里拖文件进来、粘贴文件用 `use-files-drop.ts`，用鼠标拖一条边、一个滑块用 `use-pointer-drag.ts`。三个都在 `common/` 里，项目也能用。
