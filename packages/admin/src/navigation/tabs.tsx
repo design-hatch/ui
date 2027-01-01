@@ -128,7 +128,7 @@ export function Tabs<Value extends string>({
                   {Icon && <Icon size={14} className="shrink-0" />}
                   {text}
                   {typeof badge === "number" ? (
-                    <Badge type="neutral" value={badge} max={Infinity} />
+                    <Badge tone="neutral" count={badge} max={Infinity} />
                   ) : (
                     badge
                   )}

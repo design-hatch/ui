@@ -4,7 +4,8 @@ import { Popover } from "@base-ui/react/popover";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useId, useRef } from "react";
 import { parseColor } from "@ui/base-web/color";
-import { ColorPanel, type ColorPanelProps, swatchEdge } from "./color-panel.tsx";
+import { ColorPanel, type ColorPanelProps } from "./color-panel.tsx";
+import { swatchEdge } from "../parts/swatch-edge.ts";
 import { fieldAside, fieldBox } from "../parts/field-box.ts";
 import { FieldProxy } from "../parts/field-proxy.tsx";
 import { floatingBox, floatingLayer } from "../parts/floating.ts";
@@ -18,6 +19,7 @@ export type ColorFieldProps = ColorPanelProps & {
   name?: string;
   /** 只用来排布，例如 w-44 */
   className?: string;
+  classNames?: { panel?: string };
 };
 
 /** 颜色框 ColorField：标签颜色、主题色这类设置用，点开是颜色面板。没有放在表单项里时要写 aria-label */
@@ -27,6 +29,7 @@ export function ColorField({
   disabled: own,
   name,
   className,
+  classNames,
   "aria-label": label = "颜色",
   ...panel
 }: ColorFieldProps) {
@@ -78,9 +81,10 @@ export function ColorField({
               >
                 <Popover.Popup
                   aria-label={label}
-                  className={cx(
+                  className={mergeClasses(
                     floatingBox,
                     "relative max-h-(--available-height) max-w-(--available-width) overflow-y-auto",
+                    classNames?.panel,
                   )}
                 >
                   <ColorPanel {...panel} value={value} aria-label={label} />

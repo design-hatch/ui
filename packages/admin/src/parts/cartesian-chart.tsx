@@ -11,15 +11,8 @@ import {
   YAxis,
   ZIndexLayer,
 } from "recharts";
-import {
-  type ChartBaseProps,
-  ChartFrame,
-  type ChartSeries,
-  ChartTable,
-  keepFocusAway,
-  NONE,
-  seriesColors,
-} from "../common/chart-parts.tsx";
+import { type ChartBaseProps, ChartFrame, type ChartSeries } from "../common/chart-frame.tsx";
+import { ChartTable, keepFocusAway, NONE, seriesColors } from "../parts/chart-parts.tsx";
 import {
   formatCompact,
   formatNumber,

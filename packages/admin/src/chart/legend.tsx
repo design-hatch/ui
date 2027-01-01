@@ -1,6 +1,7 @@
 "use client";
 
-import { type ChartSeries, Swatch, seriesColors } from "../common/chart-parts.tsx";
+import { type ChartSeries } from "../common/chart-frame.tsx";
+import { Swatch, seriesColors } from "../parts/chart-parts.tsx";
 import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 
 export type LegendProps = {

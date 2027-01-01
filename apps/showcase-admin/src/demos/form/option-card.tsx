@@ -1,4 +1,8 @@
+import { CalendarDays, CalendarRange } from "lucide-react";
 import { useState } from "react";
+import type { DateRange } from "@ui/admin/date";
+import { DateField } from "@ui/admin/date-field";
+import { Tag } from "@ui/admin/tag";
 import { Field } from "@ui/admin/field";
 import { OptionCard } from "@ui/admin/option-card";
 import { RadioGroup } from "@ui/admin/radio";
@@ -11,6 +15,8 @@ const CONTENTS = [
 
 export function OptionCardDemo() {
   const [role, setRole] = useState("editor");
+  const [range, setRange] = useState("custom");
+  const [dates, setDates] = useState<DateRange | null>(null);
   const [way, setWay] = useState<string | null>(null);
   const [picked, setPicked] = useState<readonly string[]>(["chart"]);
   return (
@@ -58,6 +64,31 @@ export function OptionCardDemo() {
           onCheckedChange={() => {}}
           className="w-70"
         />
+      </Row>
+      <Row label="选中后接着填">
+        <RadioGroup aria-label="时间范围" value={range} onValueChange={setRange}>
+          <OptionCard
+            value="month"
+            title="最近一个月"
+            leading={<CalendarDays size={16} className="mt-0.5 shrink-0 text-ui-text-secondary" />}
+            trailing={<Tag size="sm">常用</Tag>}
+            className="w-90"
+          />
+          <OptionCard
+            value="custom"
+            title="自己选"
+            leading={<CalendarRange size={16} className="mt-0.5 shrink-0 text-ui-text-secondary" />}
+            className="w-90"
+          >
+            <DateField
+              type="range"
+              aria-label="起止日期"
+              value={dates}
+              onValueChange={setDates}
+              className="w-63"
+            />
+          </OptionCard>
+        </RadioGroup>
       </Row>
       <Row label="在表单里">
         <Field

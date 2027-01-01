@@ -75,6 +75,7 @@ export function FilterBuilderDemo() {
       <Row label="平铺">
         <div className="max-w-full rounded-ui-lg bg-ui-bg-raised ground-ui-raised p-4 shadow-ui-lg">
           <FilterBuilder
+            title="筛选"
             fields={FIELDS}
             value={draft}
             onValueChange={setDraft}
@@ -87,6 +88,7 @@ export function FilterBuilderDemo() {
       <Row label="窄屏">
         <div className="w-85 max-w-full rounded-ui-lg bg-ui-bg-raised ground-ui-raised p-4 shadow-ui-lg">
           <FilterBuilder
+            title="筛选"
             fields={FIELDS}
             value={draft}
             onValueChange={setDraft}
@@ -109,6 +111,7 @@ export function FilterBuilderDemo() {
           }
         >
           <FilterBuilder
+            title="筛选"
             fields={FIELDS}
             value={draft}
             onValueChange={setDraft}
@@ -137,7 +140,7 @@ export function FilterBuilderDemo() {
             </Button>
           }
         >
-          <FilterBuilder title={null} fields={FIELDS} value={draft} onValueChange={setDraft} />
+          <FilterBuilder fields={FIELDS} value={draft} onValueChange={setDraft} />
         </Dialog>
       </Row>
     </>

@@ -70,7 +70,7 @@ export function ChooseOrg({
                   <BrandLogo size={40} />
                 )}
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-ui-md font-medium text-ui-text-primary">
+                  <span className="truncate text-ui-md font-ui-medium text-ui-text-primary">
                     {name}
                   </span>
                   <span className="text-ui-sm text-ui-text-secondary">

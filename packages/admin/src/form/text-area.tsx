@@ -14,7 +14,9 @@ export type TextAreaProps = Omit<ComponentProps<"textarea">, "className" | "styl
   /** 最多多少字。写到八成时出现计数，位置一直留着，出现时框不会变高。超过了不截断，由提交时的检查报错 */
   max?: number;
   error?: boolean;
+  /** 改外框 */
   className?: string;
+  classNames?: { input?: string };
 };
 
 /** 多行文本 TextArea */
@@ -26,6 +28,7 @@ export function TextArea({
   error,
   disabled: own,
   className,
+  classNames,
   ...rest
 }: TextAreaProps) {
   const disabled = useFieldDisabled(own);
@@ -48,11 +51,12 @@ export function TextArea({
         disabled={disabled}
         aria-invalid={invalid || undefined}
         render={<textarea {...rest} rows={rows} />}
-        className={cx(
+        className={mergeClasses(
           fieldInput,
           "min-h-0 resize-none px-3 pt-2",
           // 下面有计数时，底部的留白在计数那里
           max === undefined && "pb-2",
+          classNames?.input,
         )}
       />
       {max !== undefined && (

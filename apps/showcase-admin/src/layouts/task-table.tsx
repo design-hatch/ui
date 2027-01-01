@@ -115,7 +115,6 @@ export function TaskTable({
           <Button
             variant="ghost"
             size="sm"
-            flush
             aria-label={`编辑${task.name}`}
             onClick={() => onOpen(task)}
           >

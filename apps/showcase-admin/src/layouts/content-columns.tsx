@@ -47,16 +47,10 @@ const updated = ({ updated }: Content) => <DateCell>{updated}</DateCell>;
 const rowActions = (actions: ContentActions) => (item: Content) => (
   <ActionsCell>
     {/* 关掉编辑抽屉时按 data-edit 找回这个按钮 */}
-    <Button
-      variant="ghost"
-      size="sm"
-      flush
-      data-edit={item.id}
-      onClick={() => actions.onEdit(item)}
-    >
+    <Button variant="ghost" size="sm" data-edit={item.id} onClick={() => actions.onEdit(item)}>
       编辑
     </Button>
-    <Button variant="ghost" size="sm" flush onClick={() => actions.onToggle(item)}>
+    <Button variant="ghost" size="sm" onClick={() => actions.onToggle(item)}>
       {toggleLabel(item)}
     </Button>
     <ContentMenu

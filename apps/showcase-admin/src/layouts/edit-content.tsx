@@ -57,9 +57,9 @@ export function EditContent({
               <FormField form={form} name="price" label={LABELS.price} required>
                 <NumberField
                   size={size}
-                  type="unit"
-                  prefix="¥"
-                  unit="元"
+                  variant="plain"
+                  leading="¥"
+                  trailing="元"
                   min={0}
                   decimals={2}
                   value={values.price}
@@ -69,9 +69,9 @@ export function EditContent({
               <FormField form={form} name="cost" label={LABELS.cost}>
                 <NumberField
                   size={size}
-                  type="unit"
-                  prefix="¥"
-                  unit="元"
+                  variant="plain"
+                  leading="¥"
+                  trailing="元"
                   min={0}
                   decimals={2}
                   value={values.cost}

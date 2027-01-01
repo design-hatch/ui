@@ -113,7 +113,7 @@ export function LogDrawer({
           />
           {section && entry.changes && (
             <section className="flex flex-col gap-3">
-              <h3 className="text-ui-md font-medium text-ui-text-primary">{section.title}</h3>
+              <h3 className="text-ui-md font-ui-medium text-ui-text-primary">{section.title}</h3>
               <Table
                 framed
                 label={section.title}

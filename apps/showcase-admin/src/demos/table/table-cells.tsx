@@ -55,10 +55,10 @@ export function TableCellsDemo() {
       </Row>
       <Row label="操作">
         <ActionsCell>
-          <Button variant="ghost" size="sm" flush>
+          <Button variant="ghost" size="sm">
             编辑
           </Button>
-          <Button variant="ghost" size="sm" flush>
+          <Button variant="ghost" size="sm">
             停用
           </Button>
           <IconButton icon={Ellipsis} label="更多操作" size="sm" />

@@ -9,33 +9,35 @@ import { type IconComponent, mergeClasses } from "../common/lib.ts";
 
 export type TextFieldProps = Omit<
   ComponentProps<typeof Input>,
-  "size" | "prefix" | "className" | "style" | "render"
+  "size" | "className" | "style" | "render"
 > & {
   size?: FieldSize;
-  /** 前面的图标 */
+  /** 前面的图标，leading 的简写 */
   icon?: IconComponent;
-  /** 前后的文字，例如“¥”“元” */
-  prefix?: ReactNode;
-  suffix?: ReactNode;
+  /** 输入框前面、后面的内容，例如“¥”“元”、一个小按钮。点到上面的文字也算点输入框 */
+  leading?: ReactNode;
+  trailing?: ReactNode;
   /** 放在表单项里不用传，跟着表单项的错误走 */
   error?: boolean;
   /** 传了就能清除：有内容时，悬停或正在输入会出现清除图标 */
   onClear?: () => void;
-  /** 只用来排布，例如 w-60 */
+  /** 改外框，例如 w-60 */
   className?: string;
+  classNames?: { input?: string };
 };
 
 /** 文本框 TextField：默认高 32，表格行内用 sm，登录页用 lg */
 export function TextField({
   size = "md",
   icon: Icon,
-  prefix,
-  suffix,
+  leading,
+  trailing,
   error,
   onClear,
   disabled: own,
   readOnly,
   className,
+  classNames,
   ref,
   ...rest
 }: TextFieldProps) {
@@ -49,7 +51,7 @@ export function TextField({
       ref={box}
       // 点到图标、前后缀和留白，也算点输入框
       onMouseDown={(event) => {
-        if (event.target instanceof HTMLInputElement) return;
+        if ((event.target as Element).closest("input, button")) return;
         event.preventDefault();
         focusInput();
       }}
@@ -60,14 +62,14 @@ export function TextField({
       )}
     >
       {Icon && <Icon size={16} className={fieldAside(disabled)} />}
-      {prefix && <span className={fieldAside(disabled)}>{prefix}</span>}
+      {leading && <span className={fieldAside(disabled)}>{leading}</span>}
       <Input
         {...rest}
         ref={ref}
         disabled={disabled}
         readOnly={readOnly}
         aria-invalid={invalid || undefined}
-        className={fieldInput}
+        className={mergeClasses(fieldInput, classNames?.input)}
       />
       {clearable && (
         <ClearButton
@@ -78,7 +80,7 @@ export function TextField({
           className="not-group-hover/field:not-group-focus-within/field:invisible"
         />
       )}
-      {suffix && <span className={fieldAside(disabled)}>{suffix}</span>}
+      {trailing && <span className={fieldAside(disabled)}>{trailing}</span>}
     </div>
   );
 }

@@ -1,9 +1,8 @@
 "use client";
 
 import { Pie, PieChart } from "recharts";
+import { type ChartBaseProps, ChartFrame } from "../common/chart-frame.tsx";
 import {
-  type ChartBaseProps,
-  ChartFrame,
   ChartTable,
   FIRST_COLOR,
   OTHER_COLOR,
@@ -11,7 +10,7 @@ import {
   seriesColors,
   Swatch,
   useActiveMark,
-} from "../common/chart-parts.tsx";
+} from "../parts/chart-parts.tsx";
 import {
   foldSlices,
   formatCompact,

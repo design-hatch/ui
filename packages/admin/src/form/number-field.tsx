@@ -37,53 +37,53 @@ export type NumberFieldProps = {
   /** 没有放在表单项里时要写 */
   "aria-label"?: string;
   name?: string;
-  /** 只用来排布，例如 w-40 */
+  /** 改外框的排布，例如 w-40 */
   className?: string;
+  classNames?: { input?: string };
 } & (
   | {
-      /** stepper 右边带上下箭头 */
-      type?: "stepper";
+      /** stepper 右边带上下箭头，默认；plain 不带，后面常写单位 */
+      variant?: "stepper" | "plain";
       /** 手机上的表单用 lg（40） */
       size?: Exclude<FieldSize, "sm">;
-      /** 写在前面的文字，例如“¥” */
-      prefix?: ReactNode;
-    }
-  | {
-      /** unit 后面写单位，不带箭头 */
-      type: "unit";
-      size?: Exclude<FieldSize, "sm">;
-      prefix?: ReactNode;
-      /** 例如“元”“%” */
-      unit: ReactNode;
+      /** 数字前面、后面的内容，例如“¥”“元”“%” */
+      leading?: ReactNode;
+      trailing?: ReactNode;
     }
   | {
       /** inline 左右加减，宽固定 128，用在几个、几份这样的小数目上 */
-      type: "inline";
+      variant: "inline";
+      size?: undefined;
+      leading?: undefined;
+      trailing?: undefined;
     }
 );
 
 const decimalsOf = (step: number) => String(step).split(".")[1]?.length ?? 0;
 
 /** 数字框 NumberField：数量、金额和比例用它。方向键加减，按住按钮会连续加减 */
-export function NumberField(props: NumberFieldProps) {
-  const {
-    value,
-    onValueChange,
-    onValueCommitted,
-    step = 1,
-    decimals = decimalsOf(step),
-    placeholder,
-    align = "left",
-    error,
-    disabled: own,
-    "aria-label": label,
-    className,
-    type = "stepper",
-    min,
-    max,
-    required,
-    name,
-  } = props;
+export function NumberField({
+  value,
+  onValueChange,
+  onValueCommitted,
+  step = 1,
+  decimals = decimalsOf(step),
+  placeholder,
+  align = "left",
+  error,
+  disabled: own,
+  "aria-label": label,
+  variant = "stepper",
+  size = "md",
+  leading,
+  trailing,
+  min,
+  max,
+  required,
+  name,
+  className,
+  classNames,
+}: NumberFieldProps) {
   const disabled = useFieldDisabled(own);
   const invalid = useFieldError(error);
   /** 聚焦以后改过没有 */
@@ -109,15 +109,14 @@ export function NumberField(props: NumberFieldProps) {
           currentTarget.focus();
         });
       }}
-      className={cx(
+      className={mergeClasses(
         fieldInput,
         "font-ui-number",
-        type === "inline" ? "text-center" : align === "right" && "text-right",
+        variant === "inline" ? "text-center" : align === "right" && "text-right",
+        classNames?.input,
       )}
     />
   );
-  const prefix = "prefix" in props && props.prefix;
-  const size = "size" in props ? props.size : undefined;
   return (
     <BaseNumberField.Root
       value={value}
@@ -142,7 +141,7 @@ export function NumberField(props: NumberFieldProps) {
       format={{ minimumFractionDigits: decimals, maximumFractionDigits: decimals }}
       className={mergeClasses("min-w-0", className)}
     >
-      {type === "inline" ? (
+      {variant === "inline" ? (
         <BaseNumberField.Group
           onMouseDown={focusFieldInput}
           className={cx(
@@ -165,15 +164,14 @@ export function NumberField(props: NumberFieldProps) {
           onMouseDown={focusFieldInput}
           className={cx(
             "group/number cursor-text",
-            fieldBox({ size: size ?? "md", error: invalid, disabled }),
-            type === "stepper" && "pr-1",
+            fieldBox({ size, error: invalid, disabled }),
+            variant === "stepper" && "pr-1",
           )}
         >
-          {prefix && <span className={fieldAside(disabled)}>{prefix}</span>}
+          {leading && <span className={fieldAside(disabled)}>{leading}</span>}
           {input}
-          {props.type === "unit" ? (
-            <span className={fieldAside(disabled)}>{props.unit}</span>
-          ) : (
+          {trailing && <span className={fieldAside(disabled)}>{trailing}</span>}
+          {variant === "stepper" && (
             <span
               className={cx(
                 "flex h-6 w-5 shrink-0 flex-col justify-center rounded-ui-sm transition-colors duration-ui-fast",

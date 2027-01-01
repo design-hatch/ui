@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Avatar } from "@ui/admin/avatar";
 import { Breadcrumb } from "@ui/admin/breadcrumb";
 import { DropdownMenu, MenuItem } from "@ui/admin/dropdown-menu";
+import { Badge } from "@ui/admin/badge";
 import { IconButton } from "@ui/admin/icon-button";
 import { SearchField } from "@ui/admin/search-field";
 import { TopActions, TopBar, TopMenu } from "@ui/admin/top-bar";
@@ -19,7 +20,7 @@ export function TopBarDemo() {
   const end = (
     <TopActions>
       <IconButton icon={CircleQuestionMark} label="帮助" />
-      <IconButton icon={Bell} label="通知" dot />
+      <IconButton icon={Bell} label="通知" badge={<Badge />} />
       <DropdownMenu align="end" width="lg" trigger={<AvatarButton name="张三" />}>
         <MenuAccount name="张三" email="zhangsan@example.com" />
         <MenuItem>个人设置</MenuItem>
@@ -61,7 +62,7 @@ export function TopBarDemo() {
           }
         >
           <IconButton icon={Menu} label="打开菜单" />
-          <span className="text-ui-lg font-semibold text-ui-text-primary">页面标题</span>
+          <span className="text-ui-lg font-ui-semibold text-ui-text-primary">页面标题</span>
         </TopBar>
       </div>
     </>

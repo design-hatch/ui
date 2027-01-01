@@ -1,8 +1,8 @@
 import { Bell, Settings } from "lucide-react";
 import { useRef, useState } from "react";
-import { Button, buttonClass } from "@ui/admin/button";
+import { Badge } from "@ui/admin/badge";
+import { Button } from "@ui/admin/button";
 import { IconButton } from "@ui/admin/icon-button";
-import { NavLink } from "@ui/admin/nav-link";
 import { PageState } from "@ui/admin/page-state";
 import { Popover } from "@ui/admin/popover";
 import { Tabs } from "@ui/admin/tabs";
@@ -38,7 +38,7 @@ export function MessageBell({ defaultOpen = false, ...props }: Props & { default
           icon={Bell}
           label="消息"
           tooltip="bottom"
-          dot={unreadCount(props.messages) > 0}
+          badge={unreadCount(props.messages) > 0 && <Badge />}
         />
       }
     >
@@ -75,7 +75,7 @@ function Recent({
   return (
     <div ref={box} className="flex min-h-0 w-100 max-w-full flex-col">
       <div className="flex shrink-0 items-center pt-3 pr-3 pb-1 pl-4">
-        <h2 className="min-w-0 flex-1 text-ui-lg font-semibold text-ui-text-primary">消息</h2>
+        <h2 className="min-w-0 flex-1 text-ui-lg font-ui-semibold text-ui-text-primary">消息</h2>
         <Button
           variant="ghost"
           size="sm"
@@ -114,9 +114,9 @@ function Recent({
         </div>
       </Tabs>
       <div className="flex shrink-0 justify-center border-t border-ui-border-default p-2">
-        <NavLink href={allHref} onClick={onClose} className={buttonClass({ variant: "ghost" })}>
+        <Button href={allHref} variant="ghost" onClick={onClose}>
           查看全部消息
-        </NavLink>
+        </Button>
       </div>
     </div>
   );

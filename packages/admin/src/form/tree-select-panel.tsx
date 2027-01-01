@@ -1,7 +1,7 @@
 "use client";
 
 import { mergeClasses } from "../common/lib.ts";
-import { PanelFooter } from "../common/panel-footer.tsx";
+import { PanelFooter } from "../parts/panel-footer.tsx";
 import { PickerField, type PickerFieldBase } from "../parts/picker-field.tsx";
 import { Tree, type TreeNode, type TreeProps } from "../display/tree.tsx";
 import {

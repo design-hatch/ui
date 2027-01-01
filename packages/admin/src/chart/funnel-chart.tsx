@@ -1,5 +1,6 @@
 import { ArrowDown } from "lucide-react";
-import { type ChartBaseProps, ChartFrame, NONE } from "../common/chart-parts.tsx";
+import { type ChartBaseProps, ChartFrame } from "../common/chart-frame.tsx";
+import { NONE } from "../parts/chart-parts.tsx";
 import { formatNumber, formatPercent, sliceValue } from "../parts/chart-scale.ts";
 import { SkeletonBlock, SkeletonGroup } from "../feedback/skeleton.tsx";
 

@@ -12,7 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { IconButton, type IconButtonProps } from "../basic/icon-button.tsx";
+import { IconButton, type PlainIconButtonProps } from "../basic/icon-button.tsx";
 import { cx, mergeClasses } from "../common/lib.ts";
 import { expandMotion } from "../parts/transitions.ts";
 
@@ -139,7 +139,7 @@ export function FloatingPanel({
 }
 
 /** 收起和展开 FloatingPanel 的按钮，写在它的 header 里 */
-export function FloatingPanelToggle(props: Partial<Omit<IconButtonProps, "onClick">>) {
+export function FloatingPanelToggle(props: Partial<Omit<PlainIconButtonProps, "onClick">>) {
   const collapsed = use(PanelCollapsed);
   return (
     <Collapsible.Trigger

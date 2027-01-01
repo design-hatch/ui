@@ -30,7 +30,7 @@ export function RichTextEditorDemo() {
           aria-label="公告内容"
           value={text}
           onValueChange={setText}
-          onUploadImage={upload}
+          onInsertImage={upload}
           className="w-160 max-w-full"
         />
         <div className="flex w-full flex-wrap items-center gap-3">
@@ -71,7 +71,7 @@ export function RichTextEditorDemo() {
           aria-label="禁用"
           disabled
           value="<p>不能改的内容</p>"
-          onUploadImage={upload}
+          onInsertImage={upload}
           minHeight={160}
           className="w-80"
         />

@@ -270,7 +270,7 @@ function UploadStep({
         <div className="flex flex-wrap items-center gap-3 rounded-ui-md bg-ui-bg-sunken ground-ui-sunken p-3">
           <FileSpreadsheet size={20} className="shrink-0 text-ui-text-secondary" />
           <div className="flex min-w-40 flex-1 flex-col">
-            <p className="text-ui-md font-medium text-ui-text-primary">先下载模板</p>
+            <p className="text-ui-md font-ui-medium text-ui-text-primary">先下载模板</p>
             <p className="text-ui-sm text-ui-text-secondary">按模板里的表头填写，每行一个成员。</p>
           </div>
           <Button

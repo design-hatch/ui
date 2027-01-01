@@ -130,12 +130,11 @@ export default {
   },
   shared: [
     "action-target",
-    "chart-parts",
+    "chart-frame",
     "date",
     "filter-rules",
     "lib",
     "nav-link",
-    "panel-footer",
     "use-object-url",
   ],
 } as const satisfies Catalog;

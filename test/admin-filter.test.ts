@@ -2,13 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   addRule,
-  changeField,
-  changeOperator,
   filledRules,
   type FilterField,
   type FilterInput,
   type FilterRule,
 } from "../packages/admin/src/common/filter-rules.ts";
+import { changeField, changeOperator } from "../packages/admin/src/parts/change-rule.ts";
 
 const text: FilterInput = {
   kind: "text",

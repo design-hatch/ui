@@ -183,7 +183,7 @@ export function InviteDialog({
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-3">
           <div className="flex min-w-0 flex-1 flex-col">
-            <p className="text-ui-md font-medium text-ui-text-primary">用链接邀请</p>
+            <p className="text-ui-md font-ui-medium text-ui-text-primary">用链接邀请</p>
             <p role="status" className="text-ui-sm text-ui-text-secondary">
               {byHand
                 ? "浏览器没有允许复制，请选中下面的链接自己复制。"

@@ -78,7 +78,7 @@ export function MonthDayCellDemo() {
       </Row>
       <Row label="完整的一个月">
         <div className="flex w-full items-center gap-2">
-          <h3 aria-live="polite" className="text-ui-lg font-semibold text-ui-text-primary">
+          <h3 aria-live="polite" className="text-ui-lg font-ui-semibold text-ui-text-primary">
             {title}
           </h3>
           <IconButton icon={ChevronLeft} label="上个月" size="sm" onClick={() => turn(-1)} />

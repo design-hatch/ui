@@ -290,7 +290,7 @@ const Count = ({ value, selected }: { value: number; selected?: boolean }) => (
     className={cx("flex rounded-ui-full", selected && "ring-1 ring-ui-brand-on-solid")}
     aria-label={`${value} 项要处理`}
   >
-    <Badge value={value} />
+    <Badge count={value} />
   </span>
 );
 

@@ -46,14 +46,14 @@ export function SelectFieldDemo() {
       </Row>
       <Row label="工具栏里">
         <SelectField
-          prefix="状态"
+          label="状态"
           options={STATUSES}
           value={status}
           onValueChange={setStatus}
           className="w-34"
         />
         <SelectField
-          prefix="状态"
+          label="状态"
           icon={Funnel}
           options={STATUSES}
           value={status}

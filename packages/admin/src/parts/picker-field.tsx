@@ -5,7 +5,7 @@ import { Popover } from "@base-ui/react/popover";
 import { type ComponentProps, type ReactNode, useRef, useState } from "react";
 import { floatingBox, floatingLayer } from "./floating.ts";
 import { useFieldDisabled, useFieldError } from "./field-context.ts";
-import { cx } from "../common/lib.ts";
+import { mergeClasses } from "../common/lib.ts";
 import { PanelLoading } from "./panel-notice.tsx";
 import { keepOpen, PickerBox, type PickerBoxProps } from "./picker-box.tsx";
 
@@ -22,8 +22,10 @@ export type PickerFieldBase = {
   /** 没有放在表单项里时要写 */
   "aria-label"?: string;
   name?: string;
-  /** 只用来排布，例如 w-60 */
+  /** 改外框的排布，例如 w-60 */
   className?: string;
+  /** box 是看得见的框，panel 是点开的面板 */
+  classNames?: { box?: string; panel?: string };
 };
 
 export type PickerFieldProps = Omit<PickerFieldBase, "clearable"> &
@@ -51,6 +53,7 @@ export function PickerField({
   name,
   focusOn,
   className,
+  classNames,
   "aria-label": label,
   children,
 }: PickerFieldProps) {
@@ -78,6 +81,7 @@ export function PickerField({
         onRemove={onRemove}
         onClear={onClear}
         className={className}
+        boxClassName={classNames?.box}
         trigger={(trigger) => (
           <Field.Control
             disabled={disabled}
@@ -133,9 +137,10 @@ export function PickerField({
               }
               return true;
             }}
-            className={cx(
+            className={mergeClasses(
               floatingBox,
               "flex max-h-(--available-height) max-w-(--available-width) min-w-(--anchor-width) flex-col",
+              classNames?.panel,
             )}
           >
             {loading ? <PanelLoading /> : children(() => setOpen(false))}

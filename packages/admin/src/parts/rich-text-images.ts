@@ -5,7 +5,7 @@ import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { type Editor, Extension } from "@tiptap/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-export type ImageUpload = { id: number; file: File; failed: boolean };
+export type PendingImage = { id: number; file: File; failed: boolean };
 
 // 富文本里的图片上传：先在原位占一块，传好了换成图片。传的时候可以接着写，位置会跟着走
 
@@ -82,12 +82,12 @@ export const imagesIn = (files: FileList | undefined | null) =>
 
 let lastId = 0;
 
-export function useImageUploads(
+export function usePendingImages(
   upload: ((file: File) => Promise<string>) | undefined,
   editable: boolean,
 ) {
   /** 正在传的和没传成的，写在编辑区下面 */
-  const [uploads, setUploads] = useState<readonly ImageUpload[]>([]);
+  const [pending, setPending] = useState<readonly PendingImage[]>([]);
   const latest = useRef(upload);
   useEffect(() => {
     latest.current = upload;
@@ -101,16 +101,16 @@ export function useImageUploads(
   }, [editable]);
 
   return {
-    uploads,
+    pending,
     ...useMemo(() => {
-      const drop = (id: number) => setUploads((all) => all.filter((item) => item.id !== id));
+      const drop = (id: number) => setPending((all) => all.filter((item) => item.id !== id));
       const mark = (id: number, failed: boolean) =>
-        setUploads((all) => all.map((item) => (item.id === id ? { ...item, failed } : item)));
+        setPending((all) => all.map((item) => (item.id === id ? { ...item, failed } : item)));
 
-      const run = async (editor: Editor, { id, file }: ImageUpload) => {
+      const run = async (editor: Editor, { id, file }: PendingImage) => {
         let src: string;
         try {
-          if (!latest.current) throw new Error("没有传 onUploadImage");
+          if (!latest.current) throw new Error("没有传 onInsertImage");
           src = await latest.current(file);
         } catch {
           mark(id, true);
@@ -139,17 +139,17 @@ export function useImageUploads(
         add(editor: Editor, files: readonly File[], pos = editor.state.selection.to) {
           for (const file of files) {
             lastId += 1;
-            const item: ImageUpload = { id: lastId, file, failed: false };
-            setUploads((all) => [...all, item]);
+            const item: PendingImage = { id: lastId, file, failed: false };
+            setPending((all) => [...all, item]);
             send(editor, { add: { id: item.id, pos: between(editor, pos) } });
             void run(editor, item);
           }
         },
-        retry(editor: Editor, item: ImageUpload) {
+        retry(editor: Editor, item: PendingImage) {
           mark(item.id, false);
           void run(editor, item);
         },
-        discard(editor: Editor, { id }: ImageUpload) {
+        discard(editor: Editor, { id }: PendingImage) {
           drop(id);
           send(editor, { remove: id });
         },

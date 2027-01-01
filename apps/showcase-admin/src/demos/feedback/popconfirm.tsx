@@ -60,7 +60,7 @@ export function PopconfirmDemo() {
                 <ActionsCell>
                   <Popconfirm
                     trigger={
-                      <Button variant="ghost" size="sm" flush>
+                      <Button variant="ghost" size="sm">
                         移出
                       </Button>
                     }

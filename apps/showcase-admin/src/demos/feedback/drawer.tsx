@@ -7,7 +7,7 @@ import { DialogClose, DialogSubmit } from "@ui/admin/dialog";
 import { Drawer } from "@ui/admin/drawer";
 import { Field } from "@ui/admin/field";
 import { SelectField } from "@ui/admin/select-field";
-import { Skeleton } from "@ui/admin/skeleton";
+import { Skeleton } from "../../components/skeletons";
 import { Tag } from "@ui/admin/tag";
 import { TextArea } from "@ui/admin/text-area";
 import { TextField } from "@ui/admin/text-field";
@@ -68,7 +68,7 @@ function ViewDrawer({
         ]}
       />
       <Divider />
-      <h3 className="text-ui-md font-semibold text-ui-text-primary">操作记录</h3>
+      <h3 className="text-ui-md font-ui-semibold text-ui-text-primary">操作记录</h3>
       <ActivityList>
         {Array.from({ length: 12 }, (_, item) => (
           <ActivityItem

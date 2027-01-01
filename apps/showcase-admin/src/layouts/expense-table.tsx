@@ -97,10 +97,12 @@ const ExpenseItems = ({ expenses }: { expenses: readonly Expense[] }) => (
         className="flex items-center gap-3 border-b border-ui-bg-sunken py-3 first:pt-0 last:border-0 last:pb-0"
       >
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-ui-md font-medium text-ui-text-primary">{one.name}</span>
+          <span className="truncate text-ui-md font-ui-medium text-ui-text-primary">
+            {one.name}
+          </span>
           <span className="truncate text-ui-sm text-ui-text-secondary">{noteOf(one)}</span>
         </div>
-        <span className="shrink-0 font-ui-number text-ui-md font-medium text-ui-text-primary">
+        <span className="shrink-0 font-ui-number text-ui-md font-ui-medium text-ui-text-primary">
           {formatAmount(amountOf(one))}
         </span>
       </li>
@@ -122,7 +124,7 @@ const noteOf = ({ quantity, price = 0, owner, date, receipts }: Expense) =>
 export const ExpenseTotal = ({ expenses }: { expenses: readonly Expense[] }) => (
   <p className="flex max-md:hidden items-center justify-end gap-3 px-3 text-ui-sm text-ui-text-secondary">
     合计
-    <span className="font-ui-number text-ui-lg font-semibold text-ui-text-primary tabular-nums">
+    <span className="font-ui-number text-ui-lg font-ui-semibold text-ui-text-primary tabular-nums">
       {formatAmount(expenses.reduce((sum, one) => sum + amountOf(one), 0))}
     </span>
   </p>

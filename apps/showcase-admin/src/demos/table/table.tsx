@@ -99,14 +99,14 @@ export function TableDemo() {
     <>
       <Row label="换个样子">
         <SelectField
-          prefix="内容"
+          label="内容"
           options={STATES}
           value={state}
           onValueChange={setState}
           className="w-40"
         />
         <SelectField
-          prefix="行高"
+          label="行高"
           options={DENSITIES}
           value={density}
           onValueChange={setDensity}
@@ -141,7 +141,7 @@ export function TableDemo() {
 }
 
 const title = (text: string) => (
-  <h3 className="pt-4 text-ui-md font-semibold text-ui-text-primary">{text}</h3>
+  <h3 className="pt-4 text-ui-md font-ui-semibold text-ui-text-primary">{text}</h3>
 );
 const rowKey = ({ id }: Content) => id;
 const rowLabel = ({ name }: Content) => name;
@@ -186,10 +186,10 @@ function Pinned(shown: Pick<TableProps<Content>, "loading" | "empty">) {
       pin: "right",
       render: () => (
         <ActionsCell>
-          <Button variant="ghost" size="sm" flush>
+          <Button variant="ghost" size="sm">
             编辑
           </Button>
-          <Button variant="ghost" size="sm" flush>
+          <Button variant="ghost" size="sm">
             停用
           </Button>
           <IconButton icon={Ellipsis} label="更多操作" size="sm" />
@@ -409,22 +409,23 @@ function RowEditing() {
       title: "操作",
       width: 148,
       render: (row) => (
-        <Button
-          variant="ghost"
-          size="sm"
-          flush
-          disabled={draft !== undefined}
-          onClick={() => setDraft(row)}
-        >
-          编辑
-        </Button>
+        <ActionsCell>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={draft !== undefined}
+            onClick={() => setDraft(row)}
+          >
+            编辑
+          </Button>
+        </ActionsCell>
       ),
       edit: () => (
         <ActionsCell>
-          <Button variant="ghost" size="sm" flush loading={saving} onClick={save}>
+          <Button variant="ghost" size="sm" loading={saving} onClick={save}>
             保存
           </Button>
-          <Button variant="ghost" size="sm" flush disabled={saving} onClick={cancel}>
+          <Button variant="ghost" size="sm" disabled={saving} onClick={cancel}>
             取消
           </Button>
         </ActionsCell>

@@ -32,12 +32,10 @@ export type SelectFieldProps<Value extends string> = {
   /** 没有选时是 null */
   value: Value | null;
   placeholder?: string;
-  /** 写在前面，说明选的是什么，例如工具栏里的“状态”。没有放在表单项里时，读屏也念它 */
-  prefix?: string;
+  /** 写在值前面，说明选的是什么，例如工具栏里的“状态”。没有放在表单项里时，读屏也念它 */
+  label?: string;
   icon?: IconComponent;
   size?: FieldSize;
-  /** 左右留白收到 8，只有两三个字的窄选择框用，例如筛选里的“并且” */
-  tight?: boolean;
   /** 放在表单项里不用传，跟着表单项的错误走 */
   error?: boolean;
   disabled?: boolean;
@@ -45,11 +43,13 @@ export type SelectFieldProps<Value extends string> = {
   loading?: boolean;
   /** 面板里带搜索。不传时，选项超过 10 个就带 */
   searchable?: boolean;
-  /** 既没有放在表单项里，又没有 prefix 时要写 */
+  /** 既没有放在表单项里，又没有 label 时要写 */
   "aria-label"?: string;
   name?: string;
-  /** 只用来排布，例如 w-34 */
+  /** 改外框的排布，例如 w-34 */
   className?: string;
+  /** box 是看得见的框，panel 是点开的面板 */
+  classNames?: { box?: string; panel?: string };
 } & (
   | { clearable?: false; onValueChange: (value: Value) => void }
   | { /** 选了以后能清除 */ clearable: true; onValueChange: (value: Value | null) => void }
@@ -64,10 +64,9 @@ export function SelectField<Value extends string>({
   value,
   onValueChange,
   placeholder = "请选择",
-  prefix,
+  label,
   icon: Icon,
   size = "md",
-  tight = false,
   error,
   disabled: own,
   loading = false,
@@ -75,7 +74,8 @@ export function SelectField<Value extends string>({
   searchable,
   name,
   className,
-  "aria-label": label,
+  classNames,
+  "aria-label": ariaLabel,
 }: SelectFieldProps<Value>) {
   const trigger = useRef<HTMLButtonElement>(null);
   const disabled = useFieldDisabled(own);
@@ -96,16 +96,16 @@ export function SelectField<Value extends string>({
     >
       <Select.Trigger
         ref={trigger}
-        aria-label={label ?? prefix}
+        aria-label={ariaLabel ?? label}
         aria-invalid={invalid || undefined}
-        className={cx(
+        className={mergeClasses(
           "group/trigger w-full text-left",
           fieldBox({ size, error: invalid, disabled, trigger: true }),
-          tight && "px-2!",
+          classNames?.box,
         )}
       >
         {Icon && <Icon size={16} className={fieldAside(disabled)} />}
-        {prefix && <span className={fieldAside(disabled)}>{prefix}</span>}
+        {label && <span className={fieldAside(disabled)}>{label}</span>}
         <span
           className={cx(
             "min-w-0 flex-1 truncate",
@@ -125,7 +125,12 @@ export function SelectField<Value extends string>({
           <ChevronUp size={16} className="hidden group-data-popup-open/trigger:block" />
         </span>
       </Select.Trigger>
-      <SelectPanel options={options} loading={loading} search={search} />
+      <SelectPanel
+        options={options}
+        loading={loading}
+        search={search}
+        className={classNames?.panel}
+      />
     </Select.Root>
   );
 
@@ -161,6 +166,7 @@ export type SelectPanelProps<Value extends string> = {
   /** 选项前面带勾选 */
   multiple?: boolean;
   footer?: ReactNode;
+  className?: string;
 };
 
 /** 选择面板 SelectPanel：放在 Select.Root 里。多选 MultiSelect 用的也是它 */
@@ -170,6 +176,7 @@ export function SelectPanel<Value extends string>({
   search,
   multiple = false,
   footer,
+  className,
 }: SelectPanelProps<Value>) {
   const empty = options.every((item) => "options" in item && item.options.length === 0);
   const row = (option: SelectOption<Value>) => (
@@ -185,11 +192,12 @@ export function SelectPanel<Value extends string>({
         className={floatingLayer}
       >
         <Select.Popup
-          className={cx(
+          className={mergeClasses(
             floatingBox,
             "flex max-w-80 flex-col p-1",
             // 底部有按钮的不能太窄
             footer ? "min-w-[max(var(--anchor-width),--spacing(60))]" : "min-w-(--anchor-width)",
+            className,
           )}
         >
           {loading ? (

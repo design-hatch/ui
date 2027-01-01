@@ -3,7 +3,7 @@
 import { Field } from "@base-ui/react/field";
 import { CloudUpload } from "lucide-react";
 import { createContext, type ReactNode, useContext, useId } from "react";
-import { cx, mergeClasses } from "../common/lib.ts";
+import { cx, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { describeRules } from "../parts/file-rules.ts";
 import { InField, useFieldDisabled, useFieldError } from "../parts/field-context.ts";
 import { type PickFiles, useFilePicker } from "../parts/use-file-picker.tsx";
@@ -38,8 +38,14 @@ export type DropZoneState = {
 export type DropZoneProps = PickFiles & {
   /** box 是虚线框，整块都能点开选；plain 没有样子，只接拖进来和粘贴的，能点开的地方自己放 DropZoneInput */
   variant?: "box" | "plain";
+  /** 上面的圆底图标，默认是上传 */
+  icon?: IconComponent;
+  /** 平时的一句话，默认“把文件拖到这里，或 点击选择” */
+  title?: ReactNode;
+  /** 文件拖在上方时换成的一句话 */
+  draggingTitle?: ReactNode;
   /** 说明，默认按格式和大小写成“支持 xlsx、csv，不超过 20 MB” */
-  description?: string;
+  description?: ReactNode;
   /** 出错的原因，替换说明，写怎么改。格式、大小不对时组件自己会写，这里传另外查出来的，例如“表头和模板不一致”。原因写在别处的传 true */
   error?: string | boolean;
   /** 读屏念的名称。放在表单项里时念表单项的标签 */
@@ -56,6 +62,9 @@ export type DropZoneProps = PickFiles & {
  */
 export function DropZone({
   variant = "box",
+  icon: Icon = CloudUpload,
+  title,
+  draggingTitle = "松开后开始上传",
   description,
   error,
   label = "选择文件",
@@ -116,17 +125,17 @@ export function DropZone({
                     !disabled && "bg-ui-brand-muted text-ui-brand-text",
                   )}
                 >
-                  <CloudUpload size={20} />
+                  <Icon size={20} />
                 </span>
                 <p className={cx("text-ui-md font-ui-medium", !disabled && "text-ui-text-primary")}>
-                  {over ? (
-                    "松开后开始上传"
-                  ) : (
-                    <>
-                      把文件拖到这里，或{" "}
-                      <span className={cx(!disabled && "text-ui-brand-text")}>点击选择</span>
-                    </>
-                  )}
+                  {over
+                    ? draggingTitle
+                    : (title ?? (
+                        <>
+                          把文件拖到这里，或{" "}
+                          <span className={cx(!disabled && "text-ui-brand-text")}>点击选择</span>
+                        </>
+                      ))}
                 </p>
                 <Note
                   id={id}
@@ -142,7 +151,7 @@ export function DropZone({
   );
 }
 
-type NoteProps = { id: string; problem?: string; description: string; disabled: boolean };
+type NoteProps = { id: string; problem?: string; description: ReactNode; disabled: boolean };
 
 /** 最下面一行：平时写限制，没收下时写原因 */
 const Note = ({ id, problem, description, disabled }: NoteProps) =>

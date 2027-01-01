@@ -2,7 +2,7 @@
 
 import { CircleQuestionMark, Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { useId } from "react";
-import { FIRST_COLOR } from "../common/chart-parts.tsx";
+import { FIRST_COLOR } from "../parts/chart-parts.tsx";
 import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 import { SkeletonBlock, SkeletonGroup } from "../feedback/skeleton.tsx";
 import { Tooltip } from "../feedback/tooltip.tsx";

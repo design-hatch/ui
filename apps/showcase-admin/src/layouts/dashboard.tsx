@@ -1,9 +1,9 @@
 import { Download, Ellipsis, RefreshCw } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Banner } from "@ui/admin/banner";
-import { Button, buttonClass } from "@ui/admin/button";
+import { Button } from "@ui/admin/button";
 import { Card } from "@ui/admin/card";
-import { ChartFrame } from "@ui/admin/chart-parts";
+import { ChartFrame } from "@ui/admin/chart-frame";
 import { addDays, type DateRange, rangePresets } from "@ui/admin/date";
 import { DateField } from "@ui/admin/date-field";
 import type { DonutItem } from "@ui/admin/donut-chart";
@@ -310,12 +310,9 @@ export function Dashboard({
                 title="内容排行"
                 part={ranking}
                 actions={
-                  <NavLink
-                    href={listHref}
-                    className={buttonClass({ variant: "ghost", size: "sm" })}
-                  >
+                  <Button href={listHref} variant="ghost" size="sm">
                     查看全部
-                  </NavLink>
+                  </Button>
                 }
               >
                 {(rows) => (

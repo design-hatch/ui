@@ -77,7 +77,7 @@ const PhoneCard = ({ item, ...actions }: ContentActions & { item: Content }) => 
   >
     <p className="flex items-center justify-between gap-2 text-ui-sm text-ui-text-secondary">
       <span className="min-w-0 truncate">{item.department}</span>
-      <span className="shrink-0 font-ui-number text-ui-md font-medium text-ui-text-primary">
+      <span className="shrink-0 font-ui-number text-ui-md font-ui-medium text-ui-text-primary">
         {formatAmount(item.amount)} 元
       </span>
     </p>

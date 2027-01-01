@@ -90,7 +90,6 @@ export function TaskRecords({ tasks, ...actions }: TaskActions & { tasks: readon
               key={label}
               variant="ghost"
               size="sm"
-              flush
               aria-label={`${label}，${task.name}`}
               onClick={run}
             >

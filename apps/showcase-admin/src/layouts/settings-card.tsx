@@ -176,7 +176,7 @@ export const ActionRow = ({
 }) => (
   <div className="flex items-center gap-4">
     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-      <p className="text-ui-md font-medium text-ui-text-primary">{title}</p>
+      <p className="text-ui-md font-ui-medium text-ui-text-primary">{title}</p>
       <p className="text-ui-sm text-ui-text-secondary">{description}</p>
     </div>
     {children}

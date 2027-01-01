@@ -1,4 +1,4 @@
-import { Swatch } from "../common/chart-parts.tsx";
+import { Swatch } from "../parts/chart-parts.tsx";
 import { mergeClasses } from "../common/lib.ts";
 
 export type ChartTooltipProps = {

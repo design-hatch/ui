@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { Button } from "./button.tsx";
 import { DropdownMenu, type DropdownMenuProps } from "../navigation/dropdown-menu.tsx";
-import { IconButton, type IconButtonProps } from "./icon-button.tsx";
+import { IconButton, type PlainIconButtonProps } from "./icon-button.tsx";
 import {
   cx,
   focusInner,
@@ -98,7 +98,7 @@ export function GroupButton({
 
 /** 按钮组里只有图标的一段。能切换的传 selected，选中的是浅品牌底 */
 export const GroupIconButton = (
-  props: Omit<IconButtonProps, "variant" | "size" | "dot" | "className">,
+  props: Omit<PlainIconButtonProps, "variant" | "size" | "badge" | "className">,
 ) => <IconButton {...props} className={part} />;
 
 export type SplitButtonProps = Omit<GroupButtonProps, "children"> & {

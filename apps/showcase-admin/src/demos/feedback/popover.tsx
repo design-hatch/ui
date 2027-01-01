@@ -64,7 +64,7 @@ export function PopoverDemo() {
           aria-label="最近的更新"
         >
           <div className="flex max-h-60 w-70 flex-col">
-            <p className="border-b border-ui-border-default px-4 py-3 text-ui-md font-semibold text-ui-text-primary">
+            <p className="border-b border-ui-border-default px-4 py-3 text-ui-md font-ui-semibold text-ui-text-primary">
               最近的更新
             </p>
             <ul className="relative min-h-0 flex-1 overflow-y-auto px-4 py-2">

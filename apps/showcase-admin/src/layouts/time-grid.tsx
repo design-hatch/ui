@@ -105,7 +105,7 @@ export function TimeGrid({
                 key={day}
                 id={`day-${day}`}
                 className={cx(
-                  "flex h-14 flex-col items-center justify-center text-ui-xs font-normal",
+                  "flex h-14 flex-col items-center justify-center text-ui-xs font-ui-regular",
                   day === today ? "text-ui-brand-text" : "text-ui-text-secondary",
                 )}
               >
@@ -113,7 +113,7 @@ export function TimeGrid({
                 <span
                   aria-hidden
                   className={cx(
-                    "font-ui-number text-ui-lg font-semibold",
+                    "font-ui-number text-ui-lg font-ui-semibold",
                     day !== today && "text-ui-text-primary",
                   )}
                 >

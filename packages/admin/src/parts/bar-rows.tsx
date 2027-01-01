@@ -1,7 +1,8 @@
 "use client";
 
 import { type Cartesian, CartesianFrame } from "./cartesian-chart.tsx";
-import { type ChartBaseProps, NONE, plotFocus, useActiveMark } from "../common/chart-parts.tsx";
+import { type ChartBaseProps } from "../common/chart-frame.tsx";
+import { NONE, plotFocus, useActiveMark } from "../parts/chart-parts.tsx";
 import { textWidth, tidy } from "./chart-scale.ts";
 import { ChartTip } from "./chart-tip.tsx";
 import { cx } from "../common/lib.ts";

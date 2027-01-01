@@ -35,8 +35,8 @@ export function SliderDemo() {
         />
         <NumberField
           aria-label="折扣"
-          type="unit"
-          unit="%"
+          variant="plain"
+          trailing="%"
           min={10}
           max={100}
           value={discount}

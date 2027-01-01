@@ -51,6 +51,8 @@ export type DateFieldProps = DatePanelBase & {
   name?: string;
   /** 只用来排布。刚好放得下：date、time 用 w-44，datetime 用 w-52，range 用 w-63 */
   className?: string;
+  /** panel 是点开的面板 */
+  classNames?: { panel?: string };
 } & (
     | {
         type?: DateType;
@@ -91,6 +93,7 @@ export function DateField(props: DateFieldProps) {
     disabled: own,
     name,
     className,
+    classNames,
     "aria-label": label,
     ...rest
   } = props;
@@ -356,9 +359,10 @@ export function DateField(props: DateFieldProps) {
               return lost ? (at.current ?? box.current?.querySelector("input")) : false;
             }}
             onBlur={onBlur}
-            className={cx(
+            className={mergeClasses(
               floatingBox,
               "relative max-h-(--available-height) max-w-(--available-width) overflow-auto",
+              classNames?.panel,
             )}
           >
             {rest.type === "range" ? (

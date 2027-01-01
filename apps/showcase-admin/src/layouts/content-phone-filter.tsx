@@ -73,7 +73,7 @@ export function ContentPhoneFilter({
   const choose = (field: string, label: string, placeholder: string) => (
     <Field label={label}>
       <MultiSelect
-        prefix=""
+        variant="filter"
         size="lg"
         placeholder={placeholder}
         options={fields.basic.find(({ key }) => key === field)?.options ?? []}
@@ -123,7 +123,7 @@ export function ContentPhoneFilter({
                   size="lg"
                   variant={on ? "secondary" : "outline"}
                   aria-pressed={on}
-                  className={on ? "inset-ring inset-ring-ui-brand-border" : "font-normal"}
+                  className={on ? "inset-ring inset-ring-ui-brand-border" : "font-ui-regular"}
                   onClick={() =>
                     onDraftChange(
                       withPicked(
@@ -174,8 +174,7 @@ export function ContentPhoneFilter({
             ).map(([end, name]) => (
               <NumberField
                 key={end}
-                type="unit"
-                unit={null}
+                variant="plain"
                 size="lg"
                 min={0}
                 decimals={0}
@@ -218,7 +217,7 @@ function Group({
   const id = useId();
   return (
     <div role="group" aria-labelledby={id} className={cx("flex flex-col", gap)}>
-      <p id={id} className="text-ui-md font-medium text-ui-text-primary">
+      <p id={id} className="text-ui-md font-ui-medium text-ui-text-primary">
         {label}
       </p>
       {children}

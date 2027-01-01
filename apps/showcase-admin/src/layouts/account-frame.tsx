@@ -15,7 +15,7 @@ export const AccountFrame = ({ product, links, children }: AccountFrameProps) =>
   <div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-ui-bg-page ground-ui-page p-6">
     <header className="flex items-center gap-3">
       <BrandLogo size={40} />
-      <p className="text-ui-2xl font-semibold text-ui-text-primary">{product}</p>
+      <p className="text-ui-2xl font-ui-semibold text-ui-text-primary">{product}</p>
     </header>
     <main className="relative flex w-105 max-w-full flex-col gap-6 rounded-ui-lg bg-ui-bg-surface ground-ui-surface p-8 inset-ring inset-ring-ui-border-default">
       {children}
@@ -45,7 +45,7 @@ export const AccountTitle = ({
   description?: ReactNode;
 }) => (
   <div className="flex flex-col gap-1">
-    <h1 className="text-ui-3xl font-semibold text-ui-text-primary">{title}</h1>
+    <h1 className="text-ui-3xl font-ui-semibold text-ui-text-primary">{title}</h1>
     {description && <p className="text-ui-md text-ui-text-secondary">{description}</p>}
   </div>
 );

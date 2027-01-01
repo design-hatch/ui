@@ -63,7 +63,7 @@ export function Gallery({ names }: { names: readonly string[] }) {
         return (
           Demo && (
             <section key={name} id={name} className="flex flex-col gap-4">
-              <h2 className="text-ui-xl font-semibold text-ui-text-primary">{entry?.title}</h2>
+              <h2 className="text-ui-xl font-ui-semibold text-ui-text-primary">{entry?.title}</h2>
               <Demo />
             </section>
           )

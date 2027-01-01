@@ -5,8 +5,6 @@ import { type KeyboardEvent, useId, useLayoutEffect, useRef, useState } from "re
 import { Button } from "../basic/button.tsx";
 import {
   addRule,
-  changeField,
-  changeOperator,
   fieldOf,
   type FilterField,
   type FilterQuery,
@@ -14,6 +12,7 @@ import {
   filledRules,
   operatorOf,
 } from "../common/filter-rules.ts";
+import { changeField, changeOperator } from "../parts/change-rule.ts";
 import { IconButton } from "../basic/icon-button.tsx";
 import { isComposing, mergeClasses } from "../common/lib.ts";
 import { SegmentedControl } from "../form/segmented-control.tsx";
@@ -49,8 +48,8 @@ export type FilterBuilderProps = {
   onReset?: () => void;
   /** 传了就有“保存为视图”，也只给填完的条件 */
   onSaveView?: (query: FilterQuery) => void;
-  /** 外面已经有标题时传 null，例如放在对话框里 */
-  title?: string | null;
+  /** 写在“匹配”那一行的左边，例如气泡里的“筛选”。对话框已经有标题，不用传 */
+  title?: string;
   /** 只用来排布。宽 648，放不下时跟着变窄，每个条件排成两行 */
   className?: string;
 };
@@ -75,7 +74,7 @@ export function FilterBuilder({
   onApply,
   onReset,
   onSaveView,
-  title = "筛选",
+  title,
   className,
 }: FilterBuilderProps) {
   const { match, rules } = value;
@@ -126,13 +125,13 @@ export function FilterBuilder({
     <div
       ref={box}
       role="group"
-      aria-label={title === null ? "筛选" : undefined}
-      aria-labelledby={title === null ? undefined : titleId}
+      aria-label={title === undefined ? "筛选" : undefined}
+      aria-labelledby={title === undefined ? undefined : titleId}
       onKeyDown={onKeyDown}
       className={mergeClasses("@container flex w-162 max-w-full flex-col gap-4", className)}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        {title !== null && (
+        {title !== undefined && (
           <h2 id={titleId} className="text-ui-lg font-ui-semibold text-ui-text-primary">
             {title}
           </h2>
@@ -167,8 +166,9 @@ export function FilterBuilder({
                   <span className="text-ui-sm text-ui-text-secondary">当</span>
                 ) : (
                   <SelectField
-                    tight
                     aria-label="和前面条件的关系"
+                    // 一栏只有 72 宽，放得下“并且”和箭头
+                    classNames={{ box: "px-2" }}
                     options={JOINS}
                     value={match}
                     onValueChange={setMatch}

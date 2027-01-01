@@ -46,4 +46,4 @@
 ## 上传和图表
 
 - 选文件都用 `DropZone`：虚线框用默认的样子，按钮、头像、图片格子这类自己排的用 `variant="plain"`，点得到的那一处放 `DropZoneInput`，写法见展示应用的 `components/file-upload.tsx`。没收下的原因在 `problem` 里，由放在里面的内容显示；真的报错了（`error`，或者表单项出错）才描红边。
-- 几种图表都用 `chart-parts.tsx` 的外框、配色和给读屏的表格，不各写一套。
+- 几种图表都用 `common/chart-frame.tsx` 的外框、`parts/chart-parts.tsx` 的配色和给读屏的表格，不各写一套。

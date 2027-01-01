@@ -57,7 +57,7 @@ export function SettingsFrame<Name extends string>({
                         "flex h-9 w-full items-center gap-2 rounded-ui-md px-3 text-left text-ui-md whitespace-nowrap transition-colors duration-ui-fast",
                         focusInner,
                         active
-                          ? "bg-ui-brand-solid font-medium text-ui-brand-on-solid"
+                          ? "bg-ui-brand-solid font-ui-medium text-ui-brand-on-solid"
                           : "text-ui-text-primary hover:bg-ui-bg-hover",
                       )}
                     >

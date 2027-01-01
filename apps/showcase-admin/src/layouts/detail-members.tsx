@@ -172,7 +172,7 @@ export function DetailMembers({
           <DropdownMenu
             align="end"
             trigger={
-              <Button variant="ghost" size="sm" flush aria-label={`改${member.name}的权限`}>
+              <Button variant="ghost" size="sm" aria-label={`改${member.name}的权限`}>
                 改权限
               </Button>
             }
@@ -186,7 +186,7 @@ export function DetailMembers({
           <Popconfirm
             align="end"
             trigger={
-              <Button variant="ghost" size="sm" flush aria-label={`移除${member.name}`}>
+              <Button variant="ghost" size="sm" aria-label={`移除${member.name}`}>
                 移除
               </Button>
             }
@@ -212,7 +212,7 @@ export function DetailMembers({
           className="min-w-40 flex-1 md:max-w-60"
         />
         <SelectField
-          prefix="权限"
+          label="权限"
           options={FILTERS}
           value={model.permission}
           onValueChange={model.setPermission}

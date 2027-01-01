@@ -30,7 +30,7 @@ export function KanbanColumnHeader({ title, tone, count, onAdd, menu, id, classN
       <h2 id={id} className="flex min-w-0 font-ui-semibold">
         <StatusDot tone={tone}>{title}</StatusDot>
       </h2>
-      <Badge type="neutral" value={count} />
+      <Badge tone="neutral" count={count} />
       <span className="sr-only">张卡片</span>
       <span className="ml-auto flex gap-2">
         {onAdd && (

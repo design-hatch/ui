@@ -203,7 +203,6 @@ export function DepartmentMembers({
           <Button
             variant="ghost"
             size="sm"
-            flush
             aria-label={`编辑${member.name}`}
             onClick={() => openFrom(() => setEditing(member))}
           >
@@ -212,7 +211,6 @@ export function DepartmentMembers({
           <Button
             variant="ghost"
             size="sm"
-            flush
             aria-label={`移动${member.name}`}
             onClick={() => openFrom(() => setMoving([member]))}
           >
@@ -274,7 +272,7 @@ export function DepartmentMembers({
         </div>
         <div className="flex min-w-0 flex-1 flex-col max-md:min-h-0">
           <div className="flex h-ui-bar shrink-0 items-center gap-2 border-b border-ui-border-default px-6 max-md:h-auto max-md:flex-wrap max-md:py-2">
-            <h2 className="min-w-0 truncate text-ui-lg font-semibold text-ui-text-primary">
+            <h2 className="min-w-0 truncate text-ui-lg font-ui-semibold text-ui-text-primary">
               {department?.name}
             </h2>
             <span className="shrink-0 text-ui-sm text-ui-text-secondary">{inside.length} 人</span>
@@ -286,7 +284,7 @@ export function DepartmentMembers({
               className="ml-auto w-55 max-md:ml-0 max-md:min-w-0 max-md:flex-1 max-md:basis-40"
             />
             <SelectField
-              prefix="角色"
+              label="角色"
               options={ROLES}
               value={role}
               onValueChange={(next) => refilter(() => setRole(next))}

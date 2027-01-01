@@ -22,8 +22,8 @@ export function AvatarDemo() {
         <Avatar name="李四" src="/missing.png" labelled />
       </Row>
       <Row label="带角标">
-        <Avatar name="张三" size="lg" labelled badge={<Badge value={8} />} />
-        <Avatar name="李四" labelled badge={<Badge type="dot" />} badgePosition="bottom" />
+        <Avatar name="张三" size="lg" labelled badge={<Badge count={8} />} />
+        <Avatar name="李四" labelled badge={<Badge />} badgePosition="bottom" />
       </Row>
     </>
   );

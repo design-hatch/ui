@@ -74,9 +74,11 @@ export const DateCell = ({ children }: { children: string }) => (
   <span className="truncate font-ui-number text-ui-text-secondary tabular-nums">{children}</span>
 );
 
-/** 最后一列的操作：最多露出两个 <Button variant="ghost" size="sm" flush>，其余收进更多 */
+/** 最后一列的操作：最多露出两个 <Button variant="ghost" size="sm">，其余收进更多。里面的按钮没有左右留白，和列头对齐 */
 export const ActionsCell = ({ children }: { children: ReactNode }) => (
-  <span className="flex items-center gap-3">{children}</span>
+  <span data-actions="" className="flex items-center gap-3">
+    {children}
+  </span>
 );
 
 export type EditCellProps = {
@@ -167,7 +169,7 @@ export function EditCell({
           value={draft}
           error={failed}
           readOnly={saving}
-          suffix={saving && <Spinner size={16} tone="neutral" />}
+          trailing={saving && <Spinner size={16} tone="neutral" />}
           onValueChange={(next) => {
             setDraft(next);
             setFailed(false);
@@ -189,7 +191,8 @@ export function EditCell({
             // 切到别的窗口再回来，还在改
             if (document.activeElement !== input.current) void save(false);
           }}
-          className={cx(box, align === "right" && "[&_input]:text-right")}
+          className={box}
+          classNames={{ input: align === "right" ? "text-right" : undefined }}
         />
       </span>
     );

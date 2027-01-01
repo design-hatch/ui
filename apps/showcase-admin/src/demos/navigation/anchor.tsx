@@ -19,7 +19,7 @@ export function AnchorDemo() {
       <div className="flex-1 py-6">
         {SECTIONS.map(({ id, label }) => (
           <section key={id} id={id} className="flex h-56 flex-col gap-2 outline-none">
-            <h3 className="text-ui-lg font-semibold text-ui-text-primary">{label}</h3>
+            <h3 className="text-ui-lg font-ui-semibold text-ui-text-primary">{label}</h3>
             <p className="text-ui-md text-ui-text-secondary">这一节的内容。</p>
           </section>
         ))}

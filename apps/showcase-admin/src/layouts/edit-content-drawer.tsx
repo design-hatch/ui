@@ -140,9 +140,9 @@ export function EditContentDrawer({
         <FormField form={form} name="amount" label={CONTENT_LABELS.amount} required>
           <NumberField
             size={size}
-            type="unit"
-            prefix="¥"
-            unit="元"
+            variant="plain"
+            leading="¥"
+            trailing="元"
             min={0}
             decimals={2}
             value={form.values.amount}

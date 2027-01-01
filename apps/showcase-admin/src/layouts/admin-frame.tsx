@@ -15,8 +15,7 @@ import { type CommandItem, CommandPalette } from "@ui/admin/command-palette";
 import { DropdownMenu, MenuChoices, MenuDivider, MenuItem, MenuSub } from "@ui/admin/dropdown-menu";
 import { useFocusKeep } from "@ui/base-web/focus-return";
 import { IconButton } from "@ui/admin/icon-button";
-import { cx, focusInner, layer, layerHover } from "@ui/admin/lib";
-import { NavLink } from "@ui/admin/nav-link";
+import { cx } from "@ui/admin/lib";
 import { TitleInBar } from "@ui/admin/page-header";
 import { SearchButton } from "@ui/admin/search-field";
 import { SideMenu, SideMenuDrawer, type SideMenuGroup } from "@ui/admin/side-menu";
@@ -230,20 +229,9 @@ export function AdminFrame({
             onClick={() => setMenuOpen(true)}
           />
         ) : (
-          <NavLink
-            href={back}
-            aria-label="返回"
-            className={cx(
-              "relative flex size-8 shrink-0 items-center justify-center rounded-ui-md text-ui-text-secondary",
-              layer,
-              layerHover,
-              focusInner,
-            )}
-          >
-            <ArrowLeft size={16} />
-          </NavLink>
+          <IconButton href={back} icon={ArrowLeft} label="返回" tooltip={false} />
         )}
-        <p className="min-w-0 truncate text-ui-lg font-semibold text-ui-text-primary">{title}</p>
+        <p className="min-w-0 truncate text-ui-lg font-ui-semibold text-ui-text-primary">{title}</p>
       </TopBar>
     </div>
   );

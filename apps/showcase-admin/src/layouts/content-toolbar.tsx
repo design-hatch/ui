@@ -125,7 +125,8 @@ export function ContentToolbar({
       {!compact && !phone && (
         <>
           <MultiSelect
-            prefix="状态"
+            variant="filter"
+            label="状态"
             searchable
             options={fields.statuses}
             value={statuses}
@@ -135,7 +136,8 @@ export function ContentToolbar({
             className={statuses.length === 2 ? "w-42" : "w-34"}
           />
           <MultiSelect
-            prefix="部门"
+            variant="filter"
+            label="部门"
             searchable
             options={fields.departments}
             value={pickedOf(filter, "department")}
@@ -174,6 +176,7 @@ export function ContentToolbar({
           }
         >
           <FilterBuilder
+            title="筛选"
             fields={fields.all}
             value={draft}
             onValueChange={setDraft}

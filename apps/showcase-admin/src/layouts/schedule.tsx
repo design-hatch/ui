@@ -149,7 +149,7 @@ export function Schedule({
         />
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <SelectField
-            prefix="日历"
+            label="日历"
             options={SCOPES}
             value={scope}
             onValueChange={setScope}

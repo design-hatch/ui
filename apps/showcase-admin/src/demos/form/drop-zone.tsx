@@ -1,4 +1,4 @@
-import { Paperclip } from "lucide-react";
+import { ImagePlus, Paperclip } from "lucide-react";
 import { buttonClass } from "@ui/admin/button";
 import { DropZone, DropZoneInput } from "@ui/admin/drop-zone";
 import { toast } from "@ui/admin/toast";
@@ -38,7 +38,18 @@ export function DropZoneDemo() {
       <Row label="禁用">
         <DropZone accept=".xlsx,.csv" maxMB={20} disabled onSelect={ignore} className="w-120" />
       </Row>
-      <Row label="换掉里面的图标和文字">
+      <Row label="换几句话">
+        <DropZone
+          accept="image/*"
+          icon={ImagePlus}
+          title="把封面拖到这里"
+          draggingTitle="松开就换上"
+          description="宽高比 16:9，能看清字就行"
+          onSelect={picked}
+          className="w-120"
+        />
+      </Row>
+      <Row label="整块自己排">
         <DropZone onSelect={picked} label="添加附件" className="min-h-0 w-120 py-6">
           {({ dragging }) => (
             <p className="text-ui-md text-ui-text-secondary">

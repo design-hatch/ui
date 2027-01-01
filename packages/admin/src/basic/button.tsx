@@ -1,7 +1,7 @@
 "use client";
 
 import { Button as BaseButton } from "@base-ui/react/button";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import {
   cx,
   focusOuter,
@@ -10,6 +10,7 @@ import {
   layerHover,
   mergeClasses,
 } from "../common/lib.ts";
+import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
 import { Spinner, type SpinnerProps } from "../feedback/spinner.tsx";
 
 export type ButtonVariant =
@@ -63,41 +64,65 @@ const SIZES = {
 type Shape = {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  /** 去掉左右留白，和一列的文字对齐。只用在表格的操作列 */
+  /** 去掉左右留白，和一列的文字对齐。表格的 ActionsCell 里，ghost 的自己就会去掉，不用传 */
   flush?: boolean;
   /** 只用来排布，例如 flex-1、w-full */
   className?: string;
 };
 
-const shapeClass = (size: ButtonSize, flush?: boolean) =>
+const shapeClass = (size: ButtonSize) =>
   cx(
-    "inline-flex shrink-0 items-center justify-center gap-1.5 font-ui-medium whitespace-nowrap",
+    "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-ui-md font-ui-medium whitespace-nowrap",
     SIZES[size].box,
-    // 没有留白时，悬停的底色往两边多出 6，不贴着字
-    flush ? "rounded-ui-sm after:-inset-x-1.5" : cx("rounded-ui-md", SIZES[size].padding),
-    // 高对比度下没有底色，描一圈边才看得出是按钮。没有留白的描在外面，不贴着字
-    flush
-      ? "forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:outline-offset-2"
-      : "forced-colors:border",
+    SIZES[size].padding,
+    // 高对比度下没有底色，描一圈边才看得出是按钮
+    "forced-colors:border",
     focusOuter,
   );
 
-/** 长得像按钮的链接用它的类名，例如 <Link className={buttonClass()} to="/new">新建</Link> */
+/**
+ * 没有留白的：悬停的底色往两边多出 6，高对比度下的边描在外面，都不贴着字。
+ * 要写在悬停那一层的后面，不然会被它盖掉
+ */
+const FLUSH =
+  "rounded-ui-sm px-0 after:-inset-x-1.5 forced-colors:border-0 forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:outline-offset-2";
+/** 同上，在表格的 ActionsCell 里时 */
+const FLUSH_IN_ACTIONS =
+  "in-data-actions:rounded-ui-sm in-data-actions:px-0 in-data-actions:after:-inset-x-1.5 in-data-actions:forced-colors:border-0 in-data-actions:forced-colors:not-focus-visible:outline in-data-actions:forced-colors:not-focus-visible:outline-offset-2";
+
+const flushClass = (variant: ButtonVariant, flush?: boolean) =>
+  flush ? FLUSH : variant === "ghost" && FLUSH_IN_ACTIONS;
+
+/** 不是按钮、要长得像按钮的用它的类名，例如选文件的那一块。跳转的直接给 Button 传 href */
 export function buttonClass({ variant = "primary", size = "md", flush, className }: Shape = {}) {
   const look = LOOKS[variant];
-  return mergeClasses(shapeClass(size, flush), look.rest, look.live, className);
+  return mergeClasses(
+    shapeClass(size),
+    look.rest,
+    look.live,
+    flushClass(variant, flush),
+    className,
+  );
 }
 
-export type ButtonProps = Omit<
-  ComponentProps<typeof BaseButton>,
-  "className" | "style" | "focusableWhenDisabled"
-> &
-  Shape & {
-    icon?: IconComponent;
-    trailingIcon?: IconComponent;
-    /** 进行中：图标换成转圈，不能再点，焦点还留在按钮上 */
-    loading?: boolean;
-  };
+type Common = Shape & {
+  icon?: IconComponent;
+  trailingIcon?: IconComponent;
+  /** 进行中：图标换成转圈，不能再点，焦点还留在按钮上 */
+  loading?: boolean;
+  disabled?: boolean;
+  children?: ReactNode;
+};
+
+export type ButtonProps = Common &
+  (
+    | (Omit<ComponentProps<typeof BaseButton>, keyof Common | "style" | "focusableWhenDisabled"> & {
+        href?: undefined;
+        external?: undefined;
+      })
+    /** 点了是换页的传 href，读屏念链接，能在新标签页打开 */
+    | Omit<NavLinkProps, keyof Common | "style">
+  );
 
 /**
  * 按钮 Button。一屏只放一个 primary；danger-solid 只用在二次确认里。
@@ -117,25 +142,19 @@ export function Button({
 }: ButtonProps) {
   const { icon } = SIZES[size];
   const look = LOOKS[variant];
-  return (
-    <BaseButton
-      {...rest}
-      disabled={disabled || loading}
-      focusableWhenDisabled={loading}
-      aria-busy={loading || undefined}
-      className={
-        disabled
-          ? mergeClasses(
-              shapeClass(size, flush),
-              "text-ui-text-disabled",
-              variant !== "ghost" && "bg-ui-bg-disabled",
-              className,
-            )
-          : loading
-            ? mergeClasses(shapeClass(size, flush), look.rest, className)
-            : buttonClass({ variant, size, flush, className })
-      }
-    >
+  const classes = disabled
+    ? mergeClasses(
+        shapeClass(size),
+        "text-ui-text-disabled",
+        variant !== "ghost" && "bg-ui-bg-disabled",
+        flushClass(variant, flush),
+        className,
+      )
+    : loading
+      ? mergeClasses(shapeClass(size), look.rest, flushClass(variant, flush), className)
+      : buttonClass({ variant, size, flush, className });
+  const content = (
+    <>
       {loading && !disabled ? (
         <Spinner size={16} tone={look.spinner} />
       ) : (
@@ -143,6 +162,29 @@ export function Button({
       )}
       {children}
       {TrailingIcon && <TrailingIcon size={icon} className="shrink-0" />}
-    </BaseButton>
+    </>
+  );
+  if (rest.href === undefined)
+    return (
+      <BaseButton
+        {...rest}
+        disabled={disabled || loading}
+        focusableWhenDisabled={loading}
+        aria-busy={loading || undefined}
+        className={classes}
+      >
+        {content}
+      </BaseButton>
+    );
+  if (disabled || loading)
+    return (
+      <span role="link" aria-disabled aria-busy={loading || undefined} className={classes}>
+        {content}
+      </span>
+    );
+  return (
+    <NavLink {...rest} className={classes}>
+      {content}
+    </NavLink>
   );
 }

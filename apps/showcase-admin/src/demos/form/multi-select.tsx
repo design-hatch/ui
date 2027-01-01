@@ -66,14 +66,16 @@ export function MultiSelectDemo() {
       </Row>
       <Row label="筛选用，点确定才生效">
         <MultiSelect
-          prefix="小组"
+          variant="filter"
+          label="小组"
           options={GROUPS}
           value={filter}
           onValueChange={setFilter}
           className="w-40"
         />
         <MultiSelect
-          prefix="成员"
+          variant="filter"
+          label="成员"
           searchable
           options={MEMBERS}
           value={members}
@@ -92,7 +94,7 @@ export function MultiSelectDemo() {
         />
         <MultiSelect
           size="lg"
-          prefix=""
+          variant="filter"
           aria-label="小组"
           placeholder="全部小组"
           options={GROUPS}

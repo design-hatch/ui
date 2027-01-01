@@ -317,7 +317,6 @@ export function OrgMembers({
     <Button
       variant="ghost"
       size="sm"
-      flush
       aria-label={`${label}${calledOf(person)}`}
       loading={loading}
       onClick={run}
@@ -459,14 +458,14 @@ export function OrgMembers({
           className="w-60"
         />
         <SelectField
-          prefix="部门"
+          label="部门"
           options={optionsOf(departments)}
           value={filter.department}
           onValueChange={(department) => refilter({ department })}
           className="w-34"
         />
         <SelectField
-          prefix="角色"
+          label="角色"
           options={optionsOf(roles)}
           value={filter.role}
           onValueChange={(role) => refilter({ role })}

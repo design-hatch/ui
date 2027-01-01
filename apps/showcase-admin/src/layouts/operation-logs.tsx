@@ -120,7 +120,6 @@ export function OperationLogs({
           <Button
             variant="ghost"
             size="sm"
-            flush
             aria-label={`${by}${action}的详情，${time}`}
             data-log={id}
             onClick={() => {
@@ -155,14 +154,14 @@ export function OperationLogs({
           className="w-60"
         />
         <SelectField
-          prefix="操作人"
+          label="操作人"
           options={optionsOf(people)}
           value={filter.by}
           onValueChange={(by) => change({ by })}
           className="w-38"
         />
         <SelectField
-          prefix="动作"
+          label="动作"
           options={optionsOf(LOG_ACTIONS)}
           value={filter.action}
           onValueChange={(action) => change({ action })}

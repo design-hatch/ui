@@ -32,7 +32,7 @@ export function MonthView({
             <div
               key={day}
               role="columnheader"
-              className="flex h-8 items-center px-3 text-ui-sm font-medium text-ui-text-secondary"
+              className="flex h-8 items-center px-3 text-ui-sm font-ui-medium text-ui-text-secondary"
             >
               {weekdayName(day)}
             </div>

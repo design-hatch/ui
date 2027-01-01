@@ -2,7 +2,7 @@
 
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import type { ReactElement, ReactNode } from "react";
-import { useKeyText } from "../basic/kbd.tsx";
+import { useKeyText } from "../parts/shortcut-keys.ts";
 import { cx } from "../common/lib.ts";
 import { popMotion } from "../parts/transitions.ts";
 

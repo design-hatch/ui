@@ -127,7 +127,7 @@ export function ApprovalInbox({
       >
         <div className="flex shrink-0 flex-col gap-3 border-b border-ui-border-default p-4">
           <div className="flex items-center justify-between">
-            {!phone && <h1 className="text-ui-lg font-semibold text-ui-text-primary">待审批</h1>}
+            {!phone && <h1 className="text-ui-lg font-ui-semibold text-ui-text-primary">待审批</h1>}
             <span className="text-ui-sm text-ui-text-secondary">{items.length} 项</span>
           </div>
           <SearchField
@@ -190,7 +190,7 @@ export function ApprovalInbox({
                   </Button>
                 )}
                 <div className="flex items-center gap-2">
-                  <h2 className="truncate text-ui-xl font-semibold text-ui-text-primary">
+                  <h2 className="truncate text-ui-xl font-ui-semibold text-ui-text-primary">
                     {item.title}
                   </h2>
                   <Tag size="sm" tone="warning">
@@ -217,11 +217,11 @@ export function ApprovalInbox({
               />
               {item.expenses && (
                 <>
-                  <h3 className="text-ui-md font-semibold text-ui-text-primary">费用明细</h3>
+                  <h3 className="text-ui-md font-ui-semibold text-ui-text-primary">费用明细</h3>
                   <ExpenseTable expenses={item.expenses} brief />
                 </>
               )}
-              <h3 className="text-ui-md font-semibold text-ui-text-primary">操作记录</h3>
+              <h3 className="text-ui-md font-ui-semibold text-ui-text-primary">操作记录</h3>
               <ContentRecords records={item.records} now={now} />
             </div>
             {phone && <BottomBar>{actions}</BottomBar>}

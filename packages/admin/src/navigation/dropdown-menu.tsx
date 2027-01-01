@@ -4,7 +4,7 @@ import { Menu } from "@base-ui/react/menu";
 import { Check, ChevronRight } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 import { floatingBox, floatingLayer, groupLine, groupTitle, optionRow } from "../parts/floating.ts";
-import { useKeyText } from "../basic/kbd.tsx";
+import { useKeyText } from "../parts/shortcut-keys.ts";
 import { cx, type IconComponent } from "../common/lib.ts";
 
 type Side = "top" | "bottom" | "left" | "right";

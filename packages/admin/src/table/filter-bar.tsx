@@ -15,7 +15,7 @@ import {
   mergeClasses,
 } from "../common/lib.ts";
 
-export type FilterChipProps = {
+type FilterChipProps = {
   /** 字段的名称，例如“状态” */
   field: string;
   /** 选了什么，多个值用顿号隔开。还没选时传空的，写成“请选择” */
@@ -30,14 +30,7 @@ export type FilterChipProps = {
 const chipText = "flex h-full min-w-0 items-center rounded-ui-md pr-1 pl-2 text-ui-sm";
 
 /** 筛选条件 FilterChip：一个已经生效的条件，写成“字段：值”。点文字能改，点叉单独去掉 */
-export function FilterChip({
-  field,
-  value,
-  open,
-  onOpenChange,
-  onRemove,
-  children,
-}: FilterChipProps) {
+function FilterChip({ field, value, open, onOpenChange, onRemove, children }: FilterChipProps) {
   const text = typeof value === "string" ? value : value.join("、");
   const content = (
     <>

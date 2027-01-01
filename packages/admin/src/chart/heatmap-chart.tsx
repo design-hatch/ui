@@ -1,15 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  type ChartBaseProps,
-  ChartFrame,
-  ChartTable,
-  FIRST_COLOR,
-  NONE,
-  plotFocus,
-  useActiveMark,
-} from "../common/chart-parts.tsx";
+import { type ChartBaseProps, ChartFrame } from "../common/chart-frame.tsx";
+import { ChartTable, FIRST_COLOR, NONE, plotFocus, useActiveMark } from "../parts/chart-parts.tsx";
 import { formatNumber, levelOf, numberOf, textWidth, visibleTicks } from "../parts/chart-scale.ts";
 import { ChartTip } from "../parts/chart-tip.tsx";
 import { cx } from "../common/lib.ts";

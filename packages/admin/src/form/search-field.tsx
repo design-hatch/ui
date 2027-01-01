@@ -10,7 +10,8 @@ import {
 } from "react";
 import { ClearButton } from "../parts/clear-button.tsx";
 import { fieldAside, fieldBox, fieldInput } from "../parts/field-box.ts";
-import { Kbd, useAriaKeys } from "../basic/kbd.tsx";
+import { Kbd } from "../basic/kbd.tsx";
+import { useAriaKeys } from "../parts/shortcut-keys.ts";
 import { isComposing, mergeClasses } from "../common/lib.ts";
 import { Spinner } from "../feedback/spinner.tsx";
 import { useShortcut } from "../parts/use-shortcut.ts";

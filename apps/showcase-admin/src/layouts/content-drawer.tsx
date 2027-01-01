@@ -1,9 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Button, buttonClass } from "@ui/admin/button";
+import { Button } from "@ui/admin/button";
 import { DescriptionList } from "@ui/admin/description-list";
 import { Divider } from "@ui/admin/divider";
 import { Drawer } from "@ui/admin/drawer";
-import { NavLink } from "@ui/admin/nav-link";
 import { Tag } from "@ui/admin/tag";
 import { SiblingButtons } from "../components/sibling-buttons";
 import { type Content, formatAmount, STATUS_TONES } from "./content";
@@ -73,9 +72,9 @@ export function ContentDrawer({
       }
       actions={
         <>
-          <NavLink href={detail.hrefOf(shown)} className={buttonClass({ variant: "outline" })}>
+          <Button href={detail.hrefOf(shown)} variant="outline">
             查看详情页
-          </NavLink>
+          </Button>
           <Button onClick={() => setEditing(true)}>编辑</Button>
         </>
       }
@@ -96,7 +95,7 @@ export function ContentDrawer({
         />
       </div>
       <Divider />
-      <h3 className="text-ui-md font-semibold text-ui-text-primary">操作记录</h3>
+      <h3 className="text-ui-md font-ui-semibold text-ui-text-primary">操作记录</h3>
       <ContentRecords records={records(shown)} now={now} />
       {/* 写在抽屉里面，才会叠在它上面，按 Esc 也只关上面这一层 */}
       <EditContentDrawer

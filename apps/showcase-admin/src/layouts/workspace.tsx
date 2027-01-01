@@ -88,7 +88,6 @@ export function Workspace({
     <Button
       variant="ghost"
       size="sm"
-      flush
       aria-label={`处理${todo.title}`}
       onClick={() => {
         row.current = list.indexOf(todo);
