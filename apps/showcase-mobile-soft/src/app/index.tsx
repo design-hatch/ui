@@ -38,9 +38,7 @@ export default function IndexScreen() {
         size="lg"
         title="组件展示"
         scrolled={scrolled}
-        trailing={
-          <IconButton icon={PaletteIcon} label="外观" onPress={() => router.push("/appearance")} />
-        }
+        trailing={<IconButton icon={PaletteIcon} onPress={() => router.push("/appearance")} />}
         footer={
           <SegmentedControl
             items={ENTRIES}

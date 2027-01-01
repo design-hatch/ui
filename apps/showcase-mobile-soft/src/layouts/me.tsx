@@ -69,8 +69,8 @@ export function MePage({
           title="我的"
           trailing={
             <>
-              <IconButton icon={ScanLineIcon} label="扫一扫" onPress={onScan} />
-              <IconButton icon={SettingsIcon} label="设置" onPress={onSettings} />
+              <IconButton icon={ScanLineIcon} onPress={onScan} />
+              <IconButton icon={SettingsIcon} onPress={onSettings} />
             </>
           }
         />
@@ -80,7 +80,7 @@ export function MePage({
     >
       <Me name={name} avatar={avatar} onPress={onProfile} />
       <StatGroup>
-        <Pressable accessibilityRole="button" onPress={onSaved}>
+        <Pressable onPress={onSaved}>
           {({ pressed }) => (
             <>
               <PressLayer pressed={pressed} className="-inset-y-2 rounded-soft-xl" />
@@ -112,7 +112,7 @@ function Me({
 }) {
   const color = useColor("text-tertiary");
   return (
-    <Pressable accessibilityRole="button" onPress={onPress}>
+    <Pressable onPress={onPress}>
       {({ pressed }) => (
         <View className="flex-row items-center gap-4">
           <PressLayer pressed={pressed} className="-inset-x-2 -inset-y-1 rounded-soft-2xl" />

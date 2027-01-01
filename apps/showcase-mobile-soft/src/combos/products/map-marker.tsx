@@ -6,9 +6,9 @@ import { BuildingIcon, HouseIcon, StarIcon } from "../../sample-icons";
 import { Section } from "../../section";
 
 const PLACES = [
-  { id: "library", label: "滨江图书馆", icon: BuildingIcon },
-  { id: "home", label: "社区中心", icon: HouseIcon },
-  { id: "park", label: "滨江公园", icon: StarIcon },
+  { id: "library", icon: BuildingIcon },
+  { id: "home", icon: HouseIcon },
+  { id: "park", icon: StarIcon },
 ];
 
 function Cell({ label, children }: { label: string; children: ReactNode }) {
@@ -29,11 +29,10 @@ export function MapMarkerDemo() {
     <Section title="地图标记">
       <Text className="text-soft-xs text-soft-text-secondary">点一个选中，再点一次取消</Text>
       <View className="h-28 flex-row items-center justify-around rounded-soft-xl bg-soft-bg-sunken">
-        {PLACES.map(({ id, label, icon }) => (
+        {PLACES.map(({ id, icon }) => (
           <MapMarker
             key={id}
             icon={icon}
-            label={label}
             selected={selected === id}
             onPress={() => setSelected(selected === id ? null : id)}
             testID={`marker-${id}`}

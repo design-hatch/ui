@@ -23,7 +23,7 @@ export type TopBarProps = {
   /** 左边，一般是 TopBarBack，也可以是关闭、打开抽屉这类 IconButton */
   leading?: ReactNode;
   /**
-   * 中间，占满左右两块之间。传文字用标题的字样，读屏当作标题念；
+   * 中间，占满左右两块之间。传文字用标题的字样；
    * 传节点原样放，例如搜索框、头像加名字
    */
   title?: ReactNode;
@@ -37,7 +37,7 @@ export type TopBarProps = {
   align?: "start" | "center";
   /**
    * 标题滚过以后才显示：没滚过时不显示、位置留着，滚过了淡入。页面最前面放了 LargeTitle 时用，
-   * 大标题还看得见时栏里不重复写一遍。读屏跳过看不见的字
+   * 大标题还看得见时栏里不重复写一遍
    */
   titleOnScroll?: boolean;
   /** 内容滚到顶部栏下面了：加上底色和下边缘的影子。放在 Page 里不用传，页面会告诉它 */
@@ -174,8 +174,6 @@ function Middle({
       <View
         // 没放东西时也占满中间，右边的才靠右；空处的点按留给下面的图
         pointerEvents={title === undefined || title === null ? "none" : "box-none"}
-        accessibilityElementsHidden={hidden}
-        importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}
         className={cx("flex-1", centered && "items-center px-2", fade, className)}
       >
         {title}
@@ -192,7 +190,6 @@ function Middle({
       >
         <View className="rounded-soft-full bg-soft-bg-media-overlay px-4 py-1">
           <Text
-            accessibilityRole="header"
             numberOfLines={1}
             className="text-soft-lg font-soft-semibold text-soft-text-on-media"
           >
@@ -205,9 +202,6 @@ function Middle({
 
   return (
     <Text
-      accessibilityRole="header"
-      accessibilityElementsHidden={hidden}
-      importantForAccessibility={hidden ? "no" : "auto"}
       numberOfLines={1}
       className={cx(
         "flex-1 text-soft-text-primary",
@@ -223,17 +217,14 @@ function Middle({
   );
 }
 
-export type TopBarBackProps = Omit<IconButtonProps, "icon" | "label" | "dot"> & {
-  /** 读屏念的名字，默认“返回” */
-  label?: string;
-};
+export type TopBarBackProps = Omit<IconButtonProps, "icon" | "dot">;
 
 /**
  * 返回按钮 TopBarBack：放在顶部栏的 leading 里。暂时不能返回时传 disabled，例如正在提交。
  * 和别的图标按钮一样，盖在图片上时自己垫上底
  */
-export function TopBarBack({ label = "返回", ...button }: TopBarBackProps) {
-  return <IconButton {...(button as IconButtonProps)} icon={ArrowLeftIcon} label={label} />;
+export function TopBarBack(button: TopBarBackProps) {
+  return <IconButton {...(button as IconButtonProps)} icon={ArrowLeftIcon} />;
 }
 
 /**
@@ -242,10 +233,7 @@ export function TopBarBack({ label = "返回", ...button }: TopBarBackProps) {
  */
 export function LargeTitle({ children }: { children: string }) {
   return (
-    <Text
-      accessibilityRole="header"
-      className="px-4 pb-5 text-soft-3xl font-soft-bold leading-8 text-soft-text-primary"
-    >
+    <Text className="px-4 pb-5 text-soft-3xl font-soft-bold leading-8 text-soft-text-primary">
       {children}
     </Text>
   );

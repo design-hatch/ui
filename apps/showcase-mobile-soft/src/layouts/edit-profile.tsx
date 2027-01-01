@@ -194,7 +194,6 @@ export function EditProfilePage({
         visible={editing === "birthday"}
         title="选择生日"
         options={BIRTHDAYS}
-        labels={["月", "日"]}
         value={birthday && [String(birthday.month), String(birthday.day)]}
         onClose={close}
         onConfirm={([month, day]) =>
@@ -206,7 +205,6 @@ export function EditProfilePage({
         visible={editing === "region"}
         title="选择所在地区"
         options={regions}
-        labels={["省", "市"]}
         value={region}
         onClose={close}
         onConfirm={(value) => savePick({ region: value })}

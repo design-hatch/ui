@@ -1,5 +1,5 @@
 import { startTransition, useState } from "react";
-import type { AccessibilityActionEvent, ViewProps } from "react-native";
+import type { ViewProps } from "react-native";
 import { type PanGesture, usePanGesture } from "react-native-gesture-handler";
 import { useSharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
@@ -18,8 +18,6 @@ export type IndexBarOptions = {
   padding: number;
   /** 一开始就当作按着，用来告诉用户这里能拖 */
   defaultDragging?: boolean;
-  /** 读屏念的名字，例如“字母索引” */
-  label: string;
 };
 
 export type IndexBarState = {
@@ -41,7 +39,6 @@ export function useIndexBar({
   onTick,
   padding,
   defaultDragging = false,
-  label,
 }: IndexBarOptions): IndexBarState {
   const count = letters.length;
   const [dragging, setDragging] = useState(defaultDragging);
@@ -88,23 +85,10 @@ export function useIndexBar({
     },
   });
 
-  // 读屏上下轻扫，一次换一个字母
-  const step = ({ nativeEvent }: AccessibilityActionEvent) => {
-    const at = value === undefined ? -1 : letters.indexOf(value);
-    const next = letters[at + (nativeEvent.actionName === "increment" ? 1 : -1)];
-    if (next !== undefined) onValueChange?.(next);
-  };
-
   return {
     gesture,
     bar: {
       collapsable: false,
-      accessible: true,
-      accessibilityRole: "adjustable",
-      accessibilityLabel: label,
-      accessibilityValue: { text: value },
-      accessibilityActions: [{ name: "increment" }, { name: "decrement" }],
-      onAccessibilityAction: step,
       onLayout: (event) => height.set(event.nativeEvent.layout.height),
     },
     dragging,

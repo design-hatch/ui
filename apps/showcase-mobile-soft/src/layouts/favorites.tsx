@@ -50,7 +50,7 @@ export function FavoritesPage({
         title="我的收藏"
         scrolled={scrolled}
         leading={onBack && <TopBarBack onPress={onBack} />}
-        trailing={<IconButton icon={SearchIcon} label="搜索" onPress={onSearch} />}
+        trailing={<IconButton icon={SearchIcon} onPress={onSearch} />}
       />
       <FlatList
         ref={list}

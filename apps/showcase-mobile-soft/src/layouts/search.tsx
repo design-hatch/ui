@@ -8,7 +8,6 @@ import { useColor } from "@ui/mobile-soft/lib";
 import { ListGroup, ListItem } from "@ui/mobile-soft/list";
 import { PageState } from "@ui/mobile-soft/page-state";
 import { PhotoItem } from "../components/photo-item";
-import { RowActions } from "@ui/base-native/row-actions";
 import { SearchField } from "@ui/mobile-soft/search-field";
 import { SectionHeader } from "@ui/mobile-soft/section-header";
 import { SkeletonBlock, SkeletonGroup } from "@ui/mobile-soft/skeleton";
@@ -254,10 +253,7 @@ function Words({
 }) {
   return (
     <View className="gap-3">
-      <SectionHeader
-        title={title}
-        action={onClear && { icon: TrashIcon, label: `清空${title}`, onPress: onClear }}
-      />
+      <SectionHeader title={title} action={onClear && { icon: TrashIcon, onPress: onClear }} />
       <View className="flex-row flex-wrap gap-2">
         {words.map((word) => (
           <Chip key={word} label={word} onPress={() => onPress(word)} />
@@ -282,28 +278,18 @@ function Suggestions({
   return (
     <ListGroup divider={50}>
       {words.map((word) => (
-        // 整行念成一句，读屏不单独停在右边的箭头上，它做的事放进这一行的操作里
-        <RowActions
+        <ListItem
           key={word}
-          actions={[{ name: "fill", label: "填进搜索框", onPress: () => onFill(word) }]}
-        >
-          <ListItem
-            icon={SearchIcon}
-            title={word}
-            trailing={
-              // 图标是 20，点按区域扩大到 48
-              <Pressable
-                accessible={false}
-                importantForAccessibility="no"
-                hitSlop={14}
-                onPress={() => onFill(word)}
-              >
-                <ArrowUpLeftIcon size={20} color={color} />
-              </Pressable>
-            }
-            onPress={() => onPress(word)}
-          />
-        </RowActions>
+          icon={SearchIcon}
+          title={word}
+          trailing={
+            // 图标是 20，点按区域扩大到 48
+            <Pressable hitSlop={14} onPress={() => onFill(word)}>
+              <ArrowUpLeftIcon size={20} color={color} />
+            </Pressable>
+          }
+          onPress={() => onPress(word)}
+        />
       ))}
     </ListGroup>
   );

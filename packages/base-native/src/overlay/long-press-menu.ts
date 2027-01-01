@@ -5,7 +5,6 @@ import { scheduleOnRN } from "react-native-worklets";
 import { useMenuChoice } from "./menu-choice";
 import type { Box } from "./internal/menu-place";
 import { closeOpenRow } from "../list/open-row";
-import type { RowAction } from "../accessibility/row-actions";
 
 export { type Box, type MenuAlign, type MenuSize, placeMenu } from "./internal/menu-place";
 
@@ -13,10 +12,8 @@ export type LongPressMenuOptions = {
   disabled?: boolean;
   /** 一开始就打开菜单，用来告诉用户这里能长按 */
   defaultOpen?: boolean;
-  /** 长按到了、菜单要弹出时调用，组件库在这里震一下。读屏打开的不算 */
+  /** 长按到了、菜单要弹出时调用，组件库在这里震一下 */
   onLongPress?: () => void;
-  /** 读屏操作的名字，例如“更多操作” */
-  label: string;
 };
 
 export type LongPressMenu = {
@@ -32,8 +29,6 @@ export type LongPressMenu = {
   choose: (run: () => void) => void;
   /** 写在 Overlay 的 onClosed 上，执行选中的那一项 */
   onClosed: () => void;
-  /** 传给包住条目的 RowActions，读屏用它打开菜单 */
-  rowActions: readonly RowAction[];
 };
 
 /** 长按条目弹出菜单：什么时候弹、选中以后什么时候执行。规格见 docs/mobile/behavior.md */
@@ -41,7 +36,6 @@ export function useLongPressMenu({
   disabled = false,
   defaultOpen = false,
   onLongPress,
-  label,
 }: LongPressMenuOptions): LongPressMenu {
   const ref = useRef<ComponentRef<typeof View>>(null);
   const [visible, setVisible] = useState(false);
@@ -94,6 +88,5 @@ export function useLongPressMenu({
     close,
     choose,
     onClosed,
-    rowActions: disabled ? [] : [{ name: "longpress", label, onPress: open }],
   };
 }

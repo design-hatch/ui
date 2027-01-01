@@ -43,7 +43,7 @@ export type TextFieldProps = Omit<
   readOnly?: boolean;
   /** 标签后面的要求，例如“必填” */
   requirement?: string;
-  /** 不显示标签和后面的要求，例如对话框里标题已经说明了要填什么；读屏仍会念出来 */
+  /** 不显示标签和后面的要求，例如对话框里标题已经说明了要填什么 */
   hideLabel?: boolean;
   icon?: IconComponent;
   /** 左侧放的内容，排在 icon 后面，例如区号、单位。禁用和只读时要自己变淡、自己不能点 */
@@ -81,11 +81,8 @@ export function TextField({
 }: TextFieldProps) {
   const input = useTextInput({
     ref,
-    label,
-    requirement,
     value,
     onChangeText,
-    helper,
     error,
     disabled,
     readOnly,
@@ -106,15 +103,13 @@ export function TextField({
   return (
     <View className={mergeClasses("gap-1.5", className)}>
       {!hideLabel && (
-        // 点标签和点框一样开始输入；读屏不停在这里，标签已经在输入框的名字里
+        // 点标签和点框一样开始输入
         <Pressable
-          accessible={false}
           disabled={!input.editable}
           onPress={input.focus}
           className="flex-row items-center gap-1.5"
         >
           <Text
-            {...input.label}
             className={mergeClasses(
               "shrink font-dense-medium text-dense-sm",
               faint || "text-dense-text-primary",
@@ -124,10 +119,7 @@ export function TextField({
             {label}
           </Text>
           {requirement && (
-            <Text
-              {...input.label}
-              className={cx("text-dense-xs", faint || "text-dense-text-secondary")}
-            >
+            <Text className={cx("text-dense-xs", faint || "text-dense-text-secondary")}>
               {requirement}
             </Text>
           )}
@@ -192,7 +184,7 @@ export function TextField({
         {action && <FieldAction {...action} fieldDisabled={disabled} />}
       </Pressable>
       {note && (
-        <View {...input.note} className="flex-row gap-1">
+        <View className="flex-row gap-1">
           {failed && (
             <View className="pt-px">
               <CircleAlertIcon size={16} color={errorColor} />
@@ -214,7 +206,6 @@ export function TextField({
 }
 
 function ClearButton({
-  label,
   color,
   beside,
   onPress,
@@ -225,7 +216,7 @@ function ClearButton({
   beside: boolean;
   onPress: () => void;
 }) {
-  const button = usePressable({ label, onPress });
+  const button = usePressable({ onPress });
   return (
     <Pressable
       {...button.props}

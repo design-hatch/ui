@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { AccessibilityInfo } from "react-native";
 import {
   type CalendarRange,
   type DayLimits,
@@ -8,7 +7,7 @@ import {
   isSelectable,
   nextRange,
 } from "./internal/calendar-days";
-import { dayNumber, formatMonth, startOfMonth, weeksOf } from "./date";
+import { dayNumber, startOfMonth, weeksOf } from "./date";
 
 export type { CalendarRange, DayState } from "./internal/calendar-days";
 
@@ -32,7 +31,7 @@ export type CalendarState = {
   /** 能不能往前、往后翻 */
   canPrevious: boolean;
   canNext: boolean;
-  /** 翻几个月，读屏念翻到的月份 */
+  /** 翻几个月 */
   turn: (by: number) => void;
 };
 
@@ -69,10 +68,6 @@ export function useCalendar(options: CalendarOptions): CalendarState {
     },
     canPrevious: !(min && dayNumber(month) <= dayNumber(min)),
     canNext: !(max && dayNumber(startOfMonth(month, 1)) > dayNumber(max)),
-    turn: (by) => {
-      const next = startOfMonth(month, by);
-      setMonth(next);
-      AccessibilityInfo.announceForAccessibility(formatMonth(next));
-    },
+    turn: (by) => setMonth(startOfMonth(month, by)),
   };
 }

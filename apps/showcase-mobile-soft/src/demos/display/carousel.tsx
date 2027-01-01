@@ -8,25 +8,25 @@ import { Section } from "../../section";
 
 /** 几种颜色的渐变，翻页时才分得清是哪一张 */
 const gradient = (data: string) => ({ uri: `data:image/png;base64,${data}` });
-const ITEMS: CarouselItem[] = [
-  { image: SAMPLE_IMAGE, label: "蓝色到橙色的渐变" },
+const ITEMS: (CarouselItem & { name: string })[] = [
+  { image: SAMPLE_IMAGE, name: "蓝色到橙色的渐变" },
   {
     image: gradient(
       "iVBORw0KGgoAAAANSUhEUgAAAAYAAAAECAIAAAAiZtkUAAAAV0lEQVR42gFMALP/AMje/r7Y/rXT/qvN/qLH/pjC/gC41P6uz/6lyf6bw/6Svv+IuP8AqMv+nsX+lcD/i7r/grT/eK7/AJjC/o68/4W2/3uw/3Kr/2il/5UKOEA6QAv5AAAAAElFTkSuQmCC",
     ),
-    label: "蓝色的渐变",
+    name: "蓝色的渐变",
   },
   {
     image: gradient(
       "iVBORw0KGgoAAAANSUhEUgAAAAYAAAAECAIAAAAiZtkUAAAAV0lEQVR42gFMALP/AMDoybbkwa3fuqPasprWqpDSogCw4Lym3LSd2K2T06WKzp2AypYAoNmvltSojdCgg8yYeseRcMKJAJDSoobNm33Ik3PEi2rAhGC7fI+/MGBCVcRCAAAAAElFTkSuQmCC",
     ),
-    label: "绿色的渐变",
+    name: "绿色的渐变",
   },
   {
     image: gradient(
       "iVBORw0KGgoAAAANSUhEUgAAAAYAAAAECAIAAAAiZtkUAAAAV0lEQVR42gFMALP/AP/UuP7Nrf3Fovy+l/u3jPqwgQD9yKb8wZv7uZD6soX5q3r4o28A+7yT+rSI+a19+KZy955n9pdcAPqwgfiodveha/aaYPWSVfSLShpRM/PNCFstAAAAAElFTkSuQmCC",
     ),
-    label: "橙色的渐变",
+    name: "橙色的渐变",
   },
 ];
 
@@ -41,7 +41,7 @@ export function CarouselDemo() {
           {`整张，能点开${opened && `。点了：${opened}`}`}
         </Text>
         <Carousel
-          items={ITEMS.map((item) => ({ ...item, onPress: () => setOpened(item.label) }))}
+          items={ITEMS.map(({ image, name }) => ({ image, onPress: () => setOpened(name) }))}
           testID="carousel-full"
         />
         <Text className="mx-4 text-soft-xs text-soft-text-secondary">
@@ -49,11 +49,7 @@ export function CarouselDemo() {
         </Text>
         <Carousel
           type="peek"
-          items={[
-            ...ITEMS,
-            { image: null, label: "还没拿到地址的图" },
-            { image: BROKEN_IMAGE, label: "加载不了的图" },
-          ]}
+          items={[...ITEMS, { image: null }, { image: BROKEN_IMAGE }]}
           testID="carousel-peek"
         />
         <View className="mx-4 flex-row items-center gap-3">

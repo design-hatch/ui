@@ -32,13 +32,10 @@ function Meta({ children }: { children: string }) {
 /** 卡片只是一块面板：上边、中间、最下面一行和右下角四个位置，放什么由使用方定 */
 export function CardDemo() {
   const [selected, setSelected] = useState("media");
-  const bookmark = (
-    <CornerAction icon={BookmarkIcon} label="收藏" onPress={() => toast.text("点了收藏")} />
-  );
+  const bookmark = <CornerAction icon={BookmarkIcon} onPress={() => toast.text("点了收藏")} />;
   return (
     <Section title="卡片">
       <Card
-        accessibilityLabel={`卡片标题，${DESCRIPTION}，3 天前`}
         footer={<Meta>3 天前</Meta>}
         actions={bookmark}
         selected={selected === "basic"}
@@ -49,7 +46,6 @@ export function CardDemo() {
         <Body>{DESCRIPTION}</Body>
       </Card>
       <Card
-        accessibilityLabel={`点卡片可以选中，${DESCRIPTION}，3 天前`}
         header={
           <View className="h-43">
             <ImageFill source={SAMPLE_IMAGE} />
@@ -65,7 +61,6 @@ export function CardDemo() {
         <Body>{DESCRIPTION}</Body>
       </Card>
       <Card
-        accessibilityLabel="标签，带标签，图片加载不了，昨天"
         header={
           <View className="h-43">
             <ImageFill source={BROKEN_IMAGE} />
@@ -105,7 +100,6 @@ export function CardDemo() {
         </Card>
       </View>
       <Card
-        accessibilityLabel="最下面一行放别的，128 元起"
         actions={bookmark}
         onPress={() => toast.text("点了卡片")}
         footer={

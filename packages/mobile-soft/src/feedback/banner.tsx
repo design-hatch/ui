@@ -1,5 +1,4 @@
 import { usePressable } from "@ui/base-native/pressable";
-import { useAnnounce } from "@ui/base-native/announce";
 import { Pressable, View } from "react-native";
 import { Collapse } from "../common/collapse";
 import { CloseIcon } from "../common/icons";
@@ -41,10 +40,8 @@ export function Banner({
   const closeColor = useColor("text-secondary");
   const detailed = message !== undefined || action !== undefined;
 
-  const spoken = message === undefined ? title : `${title}，${message}`;
-  useAnnounce(visible ? spoken : undefined);
   const main = usePressable({ onPress: action?.onPress });
-  const close = usePressable({ onPress: onClose, label: "关闭" });
+  const close = usePressable({ onPress: onClose });
 
   return (
     <Collapse visible={visible}>

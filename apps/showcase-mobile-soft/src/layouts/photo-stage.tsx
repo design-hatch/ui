@@ -1,5 +1,5 @@
 import { type ReactNode, type Ref, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { type AccessibilityActionEvent, BackHandler, StyleSheet, View } from "react-native";
+import { BackHandler, StyleSheet, View } from "react-native";
 import {
   GestureDetector,
   useCompetingGestures,
@@ -70,8 +70,6 @@ export type PhotoStageProps<Photo extends Size & { id: string }> = {
   center?: ReactNode;
   /** 四周的操作，一往下拖就先淡出，不压在图上 */
   children?: ReactNode;
-  /** 读屏念这张图时用 */
-  accessibilityLabel: string;
 };
 
 function clamp(value: number, min: number, max: number) {
@@ -109,7 +107,6 @@ function reach(base: Size, area: Size, zoom: number) {
 /**
  * 全屏看图的手势：左右滑换图，双指或双击放大，放大后拖着看，往下拖关闭，点一下和长按交给外面。
  * 盖在页面最上面，父级要铺满整个屏幕。不放在 Overlay 里：轻提示会被它盖住。
- * 打开时给下面的页面写 importantForAccessibility="no-hide-descendants"：Android 读屏才不会念到被盖住的
  */
 export function PhotoStage<Photo extends Size & { id: string }>(props: PhotoStageProps<Photo>) {
   const [area, setArea] = useState<Size>();
@@ -118,8 +115,6 @@ export function PhotoStage<Photo extends Size & { id: string }>(props: PhotoStag
       onLayout={(event) => setArea(event.nativeEvent.layout)}
       // 顶部栏自己提高了一层，这里不提高会被它盖住
       style={[StyleSheet.absoluteFill, { zIndex: 10 }]}
-      accessibilityViewIsModal
-      onAccessibilityEscape={() => props.onClosed()}
     >
       {area && <Stage {...props} area={area} />}
     </View>
@@ -143,7 +138,6 @@ function Stage<Photo extends Size & { id: string }>({
   startDrop = { x: 0, y: 0 },
   center,
   children,
-  accessibilityLabel,
   area,
 }: PhotoStageProps<Photo> & { area: Size }) {
   const last = photos.length - 1;
@@ -384,39 +378,13 @@ function Stage<Photo extends Size & { id: string }>({
     return { opacity: open.get() * (1 - clamp(Math.max(paged, dropped), 0, 1)) };
   });
 
-  const act = ({ nativeEvent: { actionName } }: AccessibilityActionEvent) => {
-    if (actionName === "increment") go(index + 1);
-    else if (actionName === "decrement") go(index - 1);
-    else if (actionName === "activate") onPress();
-    else if (actionName === "longpress") onLongPress();
-    else if (actionName === "zoom") {
-      if (zoom.get() > 1.01) settle(1, 0, 0, "normal");
-      else settle(DOUBLE_TAP_ZOOM, 0, 0, "slow");
-    }
-  };
-
   return (
     <>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, backdrop]}>
         <View className="flex-1 bg-soft-bg-media" />
       </Animated.View>
       <GestureDetector gesture={gesture}>
-        <View
-          collapsable={false}
-          accessible
-          accessibilityRole="adjustable"
-          accessibilityLabel={accessibilityLabel}
-          accessibilityValue={{ text: `第 ${index + 1} 张，共 ${photos.length} 张` }}
-          accessibilityActions={[
-            { name: "increment", label: "下一张" },
-            { name: "decrement", label: "上一张" },
-            { name: "activate", label: "收起或显示操作" },
-            { name: "zoom", label: "放大或还原" },
-            { name: "longpress", label: "更多操作" },
-          ]}
-          onAccessibilityAction={act}
-          style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}
-        >
+        <View collapsable={false} style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>
           <Animated.View style={[StyleSheet.absoluteFill, strip]}>
             {photos.map(
               (item, at) =>

@@ -54,10 +54,7 @@ export function ActionSheet({ visible, onClose, title, message, items, testID }:
                     message === undefined ? "min-h-12" : "min-h-15",
                   )}
                 >
-                  <Text
-                    accessibilityRole="header"
-                    className="font-dense-semibold text-dense-lg text-dense-text-primary"
-                  >
+                  <Text className="font-dense-semibold text-dense-lg text-dense-text-primary">
                     {title}
                   </Text>
                   {message !== undefined && (

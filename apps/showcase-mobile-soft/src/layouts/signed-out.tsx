@@ -55,8 +55,8 @@ export function SignedOutPage({
           title="我的"
           trailing={
             <>
-              <IconButton icon={ScanLineIcon} label="扫一扫" onPress={onScan} />
-              <IconButton icon={SettingsIcon} label="设置" onPress={onSettings} />
+              <IconButton icon={ScanLineIcon} onPress={onScan} />
+              <IconButton icon={SettingsIcon} onPress={onSettings} />
             </>
           }
         />
@@ -79,7 +79,7 @@ export function SignedOutPage({
 function SignIn({ onPress }: { onPress: () => void }) {
   const color = useColor("text-tertiary");
   return (
-    <Pressable accessibilityRole="button" onPress={onPress}>
+    <Pressable onPress={onPress}>
       {({ pressed }) => (
         <View className="flex-row items-center gap-4">
           <PressLayer pressed={pressed} className="-inset-x-2 -inset-y-1 rounded-soft-2xl" />

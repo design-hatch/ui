@@ -63,15 +63,7 @@ export function Tooltip({
       {/* 不变暗，所以不用组件库的 Overlay */}
       <Overlay visible={visible && target !== null} motion={motion} onDismiss={onClose}>
         {(progress) =>
-          target && (
-            <Bubble
-              text={text}
-              target={target}
-              placement={placement}
-              progress={progress}
-              onClose={onClose}
-            />
-          )
+          target && <Bubble text={text} target={target} placement={placement} progress={progress} />
         }
       </Overlay>
     </View>
@@ -83,13 +75,11 @@ function Bubble({
   target,
   placement,
   progress,
-  onClose,
 }: {
   text: string;
   target: BubbleTarget;
   placement: TooltipPlacement;
   progress: SharedValue<number>;
-  onClose: () => void;
 }) {
   const color = useColor("brand-solid");
   const insets = useSafeAreaInsets();
@@ -99,14 +89,7 @@ function Bubble({
   return (
     <PopIn progress={progress} onLayout={onLayout} style={style}>
       <FloatingPanel rounded="rounded-soft-xl" className="bg-soft-brand-solid px-4 py-3">
-        <View
-          accessible
-          // 读屏点不到旁边的空白，在文字上点两下就关闭
-          accessibilityActions={[{ name: "activate", label: "关闭" }]}
-          onAccessibilityAction={onClose}
-        >
-          <Text className="text-soft-sm font-soft-medium text-soft-brand-on-solid">{text}</Text>
-        </View>
+        <Text className="text-soft-sm font-soft-medium text-soft-brand-on-solid">{text}</Text>
         <View style={arrow}>
           <Svg
             width={vertical ? ARROW.base : ARROW.height}

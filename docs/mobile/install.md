@@ -135,7 +135,7 @@ export default function RootLayout() {
 
 ### 6. 用组件
 
-按包名引用，不带分类。键盘、读屏这类不带外观的行为从基础库引用，例如 `@ui/base-native/keyboard`，有哪些见[行为规格](behavior.md)。`src/app/index.tsx`：
+按包名引用，不带分类。键盘、震动这类不带外观的行为从基础库引用，例如 `@ui/base-native/keyboard`，有哪些见[行为规格](behavior.md)。`src/app/index.tsx`：
 
 ```tsx
 import { Button } from "@ui/mobile-soft/button";
@@ -341,7 +341,7 @@ const guard = useLeaveGuard(submitting ? "block" : changed ? "ask" : "allow");
 
 ## 手指碰到就算的按钮
 
-`Button` 和系统的按钮一样，松手才算。抢购、竞价这类差零点几秒就不一样的，外面包一层 `View`，用 `onTouchStart`。松手时按钮自己还会再算一次，要拦掉；读屏不经过触摸，只会走 `onPress`，所以 `onPress` 要留着：
+`Button` 和系统的按钮一样，松手才算。抢购、竞价这类差零点几秒就不一样的，外面包一层 `View`，用 `onTouchStart`。松手时按钮自己还会再算一次，要拦掉：
 
 ```tsx
 const touching = useRef(false);
@@ -393,14 +393,14 @@ import { useSides } from "@ui/mobile-soft/use-sides";
 2. 照[安装](#安装)的第 3、4 步装上包、换掉主题。
 3. 把 `@/components/ui/` 的引用改成 `@ui/mobile-soft/`，再删掉装进来的源码和 `components.json` 里移动端的登记。下面几个换了地方：
 
-   | 以前                                         | 现在                                                                                                      |
-   | -------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-   | `haptics`、`date`、`keyboard`、`row-actions` | `@ui/base-native/` 里同名的文件                                                                           |
-   | `use-scrolled`、`lib` 的 `spokenState`       | `@ui/base-native/scrolled`、`@ui/base-native/spoken`                                                      |
-   | `upload-file-item` 的 `formatSize`           | `@ui/base-native/file-size`；`UploadFileItem` 不在包里，见下面第 6 步                                     |
-   | `field` 的 `FieldRef`                        | `@ui/mobile-soft/text-field`；`field` 只对外标签和说明的外框、框的底和描边，自己拼输入框用 `useTextInput` |
-   | `bottom-sheet` 的 `MapSheet`                 | `@ui/mobile-soft/map-sheet`                                                                               |
-   | `brand-logo`                                 | 没有了，把项目自己的那一份移到应用里                                                                      |
+   | 以前                               | 现在                                                                                                      |
+   | ---------------------------------- | --------------------------------------------------------------------------------------------------------- |
+   | `haptics`、`date`、`keyboard`      | `@ui/base-native/` 里同名的文件                                                                           |
+   | `use-scrolled`                     | `@ui/base-native/scrolled`                                                                                |
+   | `upload-file-item` 的 `formatSize` | `@ui/base-native/file-size`；`UploadFileItem` 不在包里，见下面第 6 步                                     |
+   | `field` 的 `FieldRef`              | `@ui/mobile-soft/text-field`；`field` 只对外标签和说明的外框、框的底和描边，自己拼输入框用 `useTextInput` |
+   | `bottom-sheet` 的 `MapSheet`       | `@ui/mobile-soft/map-sheet`                                                                               |
+   | `brand-logo`                       | 没有了，把项目自己的那一份移到应用里                                                                      |
 
 4. 自己写的类名和变量前缀由 `ui-` 换成 `soft-`，例如 `bg-ui-bg-page` 换成 `bg-soft-bg-page`。
 5. 运行类型检查，按报错改掉旧参数：

@@ -80,8 +80,6 @@ export function PermissionItem(props: PermissionItemProps) {
             <Text className="text-soft-sm text-soft-success-text">已允许</Text>
           </View>
         }
-        // 右边只是图标和文字，整行念成一句
-        readAsOne
         classNames={ROW}
         testID={testID}
       >
@@ -96,8 +94,7 @@ export function PermissionItem(props: PermissionItemProps) {
       classNames={ROW}
       testID={testID}
     >
-      {/* 名称和用途合成一句，和按钮分开念，不然读屏操作不到按钮 */}
-      <View accessible>{text}</View>
+      {text}
     </ListRow>
   );
 }

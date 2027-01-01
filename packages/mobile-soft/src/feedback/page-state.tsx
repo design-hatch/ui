@@ -60,11 +60,8 @@ export function PageState({
           Icon && <Icon size={40} color={color} />
         )}
       </View>
-      <View className="w-full gap-2 px-4" accessibilityLiveRegion="polite">
-        <Text
-          accessibilityRole="header"
-          className="text-center text-soft-xl font-soft-semibold text-soft-text-primary"
-        >
+      <View className="w-full gap-2 px-4">
+        <Text className="text-center text-soft-xl font-soft-semibold text-soft-text-primary">
           {title}
         </Text>
         {message && (

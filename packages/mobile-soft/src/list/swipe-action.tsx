@@ -5,8 +5,7 @@ import Animated from "react-native-reanimated";
 import { haptic } from "@ui/base-native/haptics";
 import { closeOpenRow } from "@ui/base-native/open-row";
 import { usePressable } from "@ui/base-native/pressable";
-import { RowActions } from "@ui/base-native/row-actions";
-import { type SwipeTexts, useSwipeRow } from "@ui/base-native/swipe-row";
+import { useSwipeRow } from "@ui/base-native/swipe-row";
 import { TrashIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { motion } from "../common/motion";
@@ -17,13 +16,6 @@ import { Text } from "../common/text";
 const BUTTON = 72;
 /** “确认删除”的宽度 */
 const CONFIRM = 160;
-
-const TEXTS: SwipeTexts = {
-  remove: "删除",
-  confirm: "确认删除",
-  cancel: "取消删除",
-  ask: "要删除，请再选“确认删除”",
-};
 
 export type SwipeButtonTone = "neutral" | "brand" | "danger";
 
@@ -86,7 +78,7 @@ export type SwipeActionProps = {
   defaultStage?: "open" | "confirm";
   /** 例如正在批量选择 */
   disabled?: boolean;
-  /** 一条 ListItem，或者用 ListRow 拼的条目。自己写的条目要用 useRowActions，读屏才用得到这些操作 */
+  /** 一条 ListItem，或者用 ListRow 拼的条目 */
   children: ReactNode;
   testID?: string;
 };
@@ -114,7 +106,6 @@ export function SwipeAction({
     defaultStage,
     disabled,
     onThreshold: () => haptic("threshold"),
-    texts: TEXTS,
   });
 
   return (
@@ -122,7 +113,7 @@ export function SwipeAction({
       <GestureDetector gesture={swipe.gesture}>
         <View {...swipe.row}>
           <Animated.View style={swipe.slide}>
-            <RowActions actions={swipe.rowActions}>{children}</RowActions>
+            {children}
             {swipe.cover && <Pressable {...swipe.cover} />}
           </Animated.View>
           <Animated.View {...swipe.strip}>

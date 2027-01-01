@@ -68,7 +68,6 @@ export function MessageBubbleDemo() {
         <View className="gap-2">
           <MessageBubble
             side="other"
-            speaker="小林"
             avatar={<Avatar name="小林" />}
             header="小林"
             text="你好，请问有什么可以帮你？"
@@ -76,16 +75,13 @@ export function MessageBubbleDemo() {
           />
           <MessageBubble
             side="other"
-            speaker="小林"
             type="image"
             image={SAMPLE_IMAGE}
-            description="示例图片"
             onPress={() => toast.text("打开图片")}
             menu={MENU}
           />
           <MessageBubble
             side="other"
-            speaker="小林"
             type="file"
             file={FILE}
             onPress={() => toast.text("打开文件")}
@@ -93,21 +89,18 @@ export function MessageBubbleDemo() {
           />
           <MessageBubble
             side="other"
-            speaker="小林"
             text="很长的消息会换行，气泡最宽是屏幕的四分之三，超过一行时左边对齐。"
             menu={MENU}
           />
         </View>
         <MessageBubble
           side="other"
-          speaker="小林"
           avatar={<Avatar name="小林" image={SAMPLE_IMAGE} />}
           header="小林"
           type="typing"
         />
         <MessageBubble
           side="other"
-          speaker="智能助手"
           avatar={<Avatar name="助" />}
           header="智能助手"
           text="头像和名字自己放"
@@ -136,13 +129,12 @@ export function MessageBubbleDemo() {
         <View className="gap-2">
           <MessageBubble
             side="other"
-            speaker="小林"
             avatar={<Avatar name="小林" />}
             header="小林"
             type="image"
             image={null}
           />
-          <MessageBubble side="other" speaker="小林" type="image" image={BROKEN_IMAGE} />
+          <MessageBubble side="other" type="image" image={BROKEN_IMAGE} />
         </View>
       </Group>
     </Section>

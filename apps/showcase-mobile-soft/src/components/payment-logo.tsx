@@ -29,9 +29,6 @@ const LOGOS: Record<PaymentMethod, ReactElement> = {
 export function PaymentLogo({ method }: { method: PaymentMethod }) {
   return (
     <View
-      // 旁边写着名称，标志只是装饰，读屏跳过
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
       // 各家的宽高不一样，格子一样大，后面的名称才对得齐
       className="h-7 w-10 items-center justify-center"
     >

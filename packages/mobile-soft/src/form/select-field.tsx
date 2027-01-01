@@ -1,7 +1,6 @@
 import { FieldBox, type FieldBoxProps, isCollapsed } from "../parts/field-box";
 import { CollapseIcon, ExpandIcon } from "../common/icons";
 import { usePressable } from "@ui/base-native/pressable";
-import { spokenLabel } from "@ui/base-native/text-input";
 import { useSunken } from "../common/environment";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { Text } from "../common/text";
@@ -28,16 +27,13 @@ export function SelectField({
   icon,
   ...field
 }: SelectFieldProps) {
-  const { label, helper, error, disabled = false } = field;
+  const { error, disabled = false } = field;
   const sunken = useSunken(field.sunken);
   const empty = value === "";
   const collapsed = isCollapsed({ empty, active: open, error, disabled, placeholder });
   const iconColor = useColor(disabled ? "text-disabled" : "text-secondary");
   const Icon = icon ?? (open ? CollapseIcon : ExpandIcon);
   const button = usePressable({
-    label: spokenLabel(label, field.requirement),
-    value: value || placeholder,
-    expanded: open,
     disabled,
     onPress,
   });
@@ -47,7 +43,6 @@ export function SelectField({
       {...field}
       sunken={sunken}
       {...button.props}
-      accessibilityHint={error ?? helper}
       collapsed={collapsed}
       active={open}
       trailing={<Icon size={20} color={iconColor} />}

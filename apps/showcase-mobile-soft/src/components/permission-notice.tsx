@@ -59,9 +59,6 @@ function Notice({
     <View className="absolute inset-x-0 items-center px-4" style={{ top: insets.top + 8 }}>
       <PopIn progress={progress} style={{ width: "100%", maxWidth: WIDEST - 32 }}>
         <View
-          accessible
-          accessibilityLabel={`${title}，${description}`}
-          accessibilityLiveRegion="polite"
           testID={testID}
           className="flex-row gap-3 rounded-soft-2xl bg-soft-bg-raised p-4 shadow-soft-lg"
         >

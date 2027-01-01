@@ -7,7 +7,7 @@ export function FabDemo() {
   return (
     <Section title="悬浮按钮">
       <View className="flex-row items-center gap-6">
-        <Fab icon={PlusIcon} label="新建" onPress={() => {}} testID="fab" />
+        <Fab icon={PlusIcon} onPress={() => {}} testID="fab" />
         <Fab icon={PlusIcon} label="新建" extended onPress={() => {}} />
       </View>
       {/* 页面里固定在右下角，离边缘 16 */}

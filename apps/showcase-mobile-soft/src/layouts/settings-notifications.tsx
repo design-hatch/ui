@@ -67,13 +67,7 @@ export function SettingsNotificationsPage({
         <ListItem
           icon={BellIcon}
           title="接收通知"
-          trailing={
-            <Switch
-              label="接收通知"
-              value={enabled}
-              onValueChange={(value) => toggle("enabled", value)}
-            />
-          }
+          trailing={<Switch value={enabled} onValueChange={(value) => toggle("enabled", value)} />}
         />
       </ListGroup>
       <ListGroup
@@ -90,7 +84,6 @@ export function SettingsNotificationsPage({
             disabled={!enabled}
             trailing={
               <Switch
-                label={title}
                 value={settings[key]}
                 disabled={!enabled}
                 onValueChange={(value) => toggle(key, value)}

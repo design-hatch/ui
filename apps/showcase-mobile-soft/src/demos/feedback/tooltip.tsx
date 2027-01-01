@@ -40,20 +40,10 @@ export function TooltipDemo() {
           visible={open === "long"}
           onClose={close}
         >
-          <IconButton
-            icon={SettingsIcon}
-            variant="subtle"
-            label="设置"
-            onPress={() => setOpen("long")}
-          />
+          <IconButton icon={SettingsIcon} variant="subtle" onPress={() => setOpen("long")} />
         </Tooltip>
         <Tooltip text="收藏后在这里找" visible={open === "edge"} onClose={close}>
-          <IconButton
-            icon={BookmarkIcon}
-            variant="subtle"
-            label="收藏"
-            onPress={() => setOpen("edge")}
-          />
+          <IconButton icon={BookmarkIcon} variant="subtle" onPress={() => setOpen("edge")} />
         </Tooltip>
       </View>
     </Section>

@@ -88,7 +88,7 @@ export function ProfilePage({
         // 标签页停住以后，影子换到它下面
         scrolled={away.scrolled && !stuck.scrolled}
         leading={<TopBarBack onPress={onBack} />}
-        trailing={<IconButton icon={EllipsisIcon} label="更多" onPress={onMore} />}
+        trailing={<IconButton icon={EllipsisIcon} onPress={onMore} />}
       />
       <ScrollView
         ref={scroll}
@@ -107,10 +107,7 @@ export function ProfilePage({
         >
           <View className="items-center gap-2">
             <Avatar name={person.name} size="xl" />
-            <Text
-              accessibilityRole="header"
-              className="text-soft-3xl font-bold leading-8 text-soft-text-primary"
-            >
+            <Text className="text-soft-3xl font-bold leading-8 text-soft-text-primary">
               {person.name}
             </Text>
             <Text className="text-center text-soft-md text-soft-text-secondary">{person.bio}</Text>
@@ -163,7 +160,7 @@ export function ProfilePage({
           {tab === "photos" && (
             <Grid>
               {photos.map(({ image, label }) => (
-                <Image key={label} source={image} accessibilityLabel={label} ratio="1:1" />
+                <Image key={label} source={image} ratio="1:1" />
               ))}
             </Grid>
           )}

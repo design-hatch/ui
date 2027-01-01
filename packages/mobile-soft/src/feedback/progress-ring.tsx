@@ -22,8 +22,6 @@ const COLORS: Record<ProgressState, string> = {
 };
 
 export type ProgressRingProps = {
-  /** 读屏念的说明，例如“正在上传” */
-  label: string;
   /** 0 到 100 */
   value: number;
   state?: ProgressState;
@@ -31,27 +29,21 @@ export type ProgressRingProps = {
   size?: keyof typeof SIZES;
   /** 进行中时代替中间的百分比，例如还在排队时的省略号 */
   icon?: IconComponent;
-  /** 完成或失败时读屏念的结果，例如“上传失败” */
-  result?: string;
   className?: string;
 };
 
 /** 环形进度 ProgressRing：放在图片、文件这类内容上，没有地方写说明时用 */
 export function ProgressRing({
-  label,
   value,
   state = "running",
   size = 64,
   icon: Icon,
-  result = state === "error" ? "失败" : "已完成",
   className,
 }: ProgressRingProps) {
-  const { percent, animated, accessibility } = useProgress({
+  const { percent, animated } = useProgress({
     motion,
     value,
     state,
-    label,
-    result,
   });
   const track = useColor("border-default");
   const fill = useColor(COLORS[state]);
@@ -68,7 +60,6 @@ export function ProgressRing({
 
   return (
     <View
-      {...accessibility}
       style={{ width: size, height: size }}
       className={cx("items-center justify-center", className)}
     >

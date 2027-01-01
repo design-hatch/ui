@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Platform, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FieldOutline, FieldSurface } from "@ui/mobile-soft/field";
 import { ArrowUpIcon, PlusIcon } from "@ui/mobile-soft/icons";
@@ -88,25 +88,19 @@ export function MessageInput({
     >
       <View className="px-4 pb-1 pt-2">
         <Pressable
-          accessible={false}
           disabled={disabled}
           onPress={() => field.current?.focus()}
           className="min-h-soft-control-lg flex-row items-end gap-1 p-1"
         >
           <FieldSurface raised disabled={disabled} className="rounded-soft-3xl" />
-          {onAdd && (
-            <RoundButton icon={PlusIcon} label="添加" disabled={disabled} onPress={onAdd} />
-          )}
+          {onAdd && <RoundButton icon={PlusIcon} disabled={disabled} onPress={onAdd} />}
           <View className="min-h-soft-control-md flex-1 justify-center px-2 py-2">
             <TextInput
-              // 没写字时，iOS 的多行输入框会自己接着念占位文字，再传就念两遍
-              accessibilityLabel={Platform.OS === "ios" && value === "" ? undefined : placeholder}
               {...input}
               ref={field}
               autoFocus={autoFocus}
               testID={testID}
               multiline
-              accessibilityState={{ disabled }}
               editable={!disabled}
               value={value}
               onChangeText={onChangeText}
@@ -132,7 +126,6 @@ export function MessageInput({
           <RoundButton
             primary
             icon={ArrowUpIcon}
-            label="发送"
             disabled={disabled || value.trim() === ""}
             onPress={onSend}
           />
@@ -146,13 +139,11 @@ export function MessageInput({
 /** 输入区里的圆按钮，边长 40。图标按钮只有 48 和 32 两档 */
 function RoundButton({
   icon: Icon,
-  label,
   primary = false,
   disabled,
   onPress,
 }: {
   icon: IconComponent;
-  label: string;
   /** 实心品牌色 */
   primary?: boolean;
   disabled: boolean;
@@ -161,7 +152,7 @@ function RoundButton({
   const color = useColor(
     disabled ? "text-disabled" : primary ? "brand-on-solid" : "text-secondary",
   );
-  const button = usePressable({ label, disabled, onPress });
+  const button = usePressable({ disabled, onPress });
   return (
     <Pressable {...button.props}>
       {({ pressed }) => (

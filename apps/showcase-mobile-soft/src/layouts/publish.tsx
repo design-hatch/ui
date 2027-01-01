@@ -128,21 +128,11 @@ export function PublishPage({
             </FormField>
             <FormField name="limit">
               <View className="min-h-12 flex-row items-center justify-between gap-3">
-                {/* 读屏念步进器自己的名称 */}
-                <View
-                  accessibilityElementsHidden
-                  importantForAccessibility="no-hide-descendants"
-                  className="shrink"
-                >
+                <View className="shrink">
                   <Text className="text-soft-md font-medium text-soft-text-primary">人数上限</Text>
                   <Text className="text-soft-sm text-soft-text-secondary">包括自己</Text>
                 </View>
-                <Stepper
-                  label="人数上限，包括自己"
-                  min={1}
-                  value={form.limit}
-                  onChange={(limit) => change({ limit })}
-                />
+                <Stepper min={1} value={form.limit} onChange={(limit) => change({ limit })} />
               </View>
             </FormField>
             <FormField name="intro">

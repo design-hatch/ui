@@ -36,7 +36,7 @@ export function Dialog({ visible, title, onCancel, children }: DialogProps) {
       {(progress) => (
         <DialogCard progress={progress}>
           {/* 第一套标题居中、按钮等宽，第二套标题居左、按钮靠右：都写在这里面 */}
-          <Text accessibilityRole="header">{title}</Text>
+          <Text>{title}</Text>
           {children}
         </DialogCard>
       )}
@@ -108,7 +108,7 @@ function SheetPanel({
         {/* 只有标题这一块能拖。第一套在标题上面画拖动条，第二套在标题下面画细线：都写在这里面 */}
         <GestureDetector gesture={drag.gesture}>
           <View collapsable={false}>
-            <Text accessibilityRole="header">{title}</Text>
+            <Text>{title}</Text>
           </View>
         </GestureDetector>
         {children}

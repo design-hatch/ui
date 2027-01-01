@@ -36,12 +36,9 @@ export function PictureCard({
   action,
   ...card
 }: PictureCardProps) {
-  // 图片只是配图，念出来的只有文字
-  const spoken = [tag, title, description, meta].filter(Boolean).join("，");
   return (
     <Card
       {...card}
-      accessibilityLabel={spoken}
       header={
         image !== undefined ? (
           <View style={{ height: imageHeight }}>
@@ -69,15 +66,13 @@ export function PictureCard({
 
 export type CornerActionProps = {
   icon: IconComponent;
-  /** 读屏念的名称 */
-  label: string;
   onPress: () => void;
 };
 
 /** 卡片右下角的一个图标：比图标按钮浅一档，占 32，点按区域补到 48。放进 Card 的 actions */
-export function CornerAction({ icon: Icon, label, onPress }: CornerActionProps) {
+export function CornerAction({ icon: Icon, onPress }: CornerActionProps) {
   const color = useColor("text-secondary");
-  const { props } = usePressable({ onPress, label });
+  const { props } = usePressable({ onPress });
   return (
     <Pressable {...props} className="h-8 w-8 items-center justify-center">
       {({ pressed }) => (

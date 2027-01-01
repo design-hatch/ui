@@ -25,8 +25,8 @@ export type ChatPerson = {
 
 export type ChatContent =
   | { type?: "text"; text: string }
-  /** image 传 null 是还没拿到地址。description 说图里是什么，给读屏念 */
-  | { type: "image"; image: ImageSourcePropType | null; description?: string }
+  /** image 传 null 是还没拿到地址 */
+  | { type: "image"; image: ImageSourcePropType | null }
   | { type: "file"; file: MessageFile };
 
 export type ChatMessage = {
@@ -200,7 +200,7 @@ export function ChatPage({
         classNames={{ box: "gap-0" }}
         scrolled={above}
         leading={onBack && <TopBarBack onPress={onBack} />}
-        trailing={<IconButton icon={EllipsisIcon} label="更多" onPress={onMore} />}
+        trailing={<IconButton icon={EllipsisIcon} onPress={onMore} />}
       />
       <View className="flex-1">
         <FlatList
@@ -295,7 +295,7 @@ export function ChatPage({
 
 /** 一组里的第一条：带头像和名字 */
 function introduce({ name, initial = name, avatar }: ChatPerson) {
-  return { speaker: name, avatar: <Avatar name={initial} image={avatar} />, header: name };
+  return { avatar: <Avatar name={initial} image={avatar} />, header: name };
 }
 
 function Message({
@@ -330,11 +330,7 @@ function Message({
   }
   return (
     <>
-      <MessageBubble
-        {...content}
-        {...(grouped ? { speaker: message.from.name } : introduce(message.from))}
-        side="other"
-      />
+      <MessageBubble {...content} {...(!grouped && introduce(message.from))} side="other" />
       {message.questions && (
         <View className="gap-2 pl-12 pt-4">
           {message.questions.map((question) => (

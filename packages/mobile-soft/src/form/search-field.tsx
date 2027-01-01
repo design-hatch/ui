@@ -36,15 +36,11 @@ export function SearchField({
   onFocus,
   onBlur,
   autoFocus: wantsFocus,
-  accessibilityLabel,
-  accessibilityHint,
   ...rest
 }: SearchFieldProps) {
   const { input, clearable, cancelling, clear, cancel } = useSearchField({
-    label: accessibilityLabel ?? placeholder,
     value,
     onChangeText,
-    helper: accessibilityHint,
     disabled,
     autoFocus: wantsFocus,
     onFocus,
@@ -75,7 +71,6 @@ export function SearchField({
         <FieldSurface disabled={disabled} sunken={sunken} className="rounded-soft-full" />
         <SearchIcon size={20} color={iconColor} />
         <TextInput
-          accessibilityRole="search"
           returnKeyType="search"
           autoCapitalize="none"
           {...rest}
@@ -101,7 +96,7 @@ export function SearchField({
 }
 
 function ClearButton({ color, onPress }: { color: string; onPress: () => void }) {
-  const button = usePressable({ label: "清除", onPress });
+  const button = usePressable({ onPress });
   return (
     <Pressable {...button.props}>
       <CircleXIcon size={20} color={color} />
@@ -117,7 +112,7 @@ function CancelButton({
   onWidth: (width: number) => void;
   onPress: () => void;
 }) {
-  const button = usePressable({ label: "取消", onPress });
+  const button = usePressable({ onPress });
   return (
     <Pressable
       {...button.props}

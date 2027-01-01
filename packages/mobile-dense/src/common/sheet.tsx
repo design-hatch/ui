@@ -115,7 +115,6 @@ export function SheetHeader({ title, children, className, titleClassName }: Shee
     <View className="-mt-px">
       <View className={mergeClasses("min-h-12 flex-row items-center pl-4", className)}>
         <Text
-          accessibilityRole="header"
           className={mergeClasses(
             "flex-1 font-dense-semibold text-dense-lg text-dense-text-primary",
             titleClassName,

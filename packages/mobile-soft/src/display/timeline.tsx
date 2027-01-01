@@ -36,13 +36,7 @@ export type TimelineItemProps = {
 export function TimelineItem({ title, description, time, state = "past" }: TimelineItemProps) {
   const last = useContext(Last);
   return (
-    <View
-      accessible
-      accessibilityLabel={[state === "error" && "异常", title, description, time]
-        .filter(Boolean)
-        .join("，")}
-      className={cx("flex-row gap-3", last ? "min-h-17" : "min-h-21")}
-    >
+    <View className={cx("flex-row gap-3", last ? "min-h-17" : "min-h-21")}>
       <View className="w-4 items-center gap-1 pt-1.5">
         {state === "error" ? (
           <StatusIcon tone="error" size={16} />

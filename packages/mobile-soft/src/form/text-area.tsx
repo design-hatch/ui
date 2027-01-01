@@ -46,11 +46,8 @@ export function TextArea({
   ...rest
 }: TextAreaProps) {
   const input = useTextInput({
-    label,
-    requirement,
     value,
     onChangeText,
-    helper,
     error,
     disabled,
     placeholder,
@@ -101,7 +98,6 @@ export function TextArea({
         />
         {maxLength !== undefined && (
           <Text
-            accessibilityLabel={`已写 ${value.length} 个字，最多 ${maxLength} 个`}
             className={cx(
               "text-right text-soft-xs",
               disabled

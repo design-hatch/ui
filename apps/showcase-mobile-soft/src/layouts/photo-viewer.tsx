@@ -134,7 +134,6 @@ export function PhotoViewer({
         measure={measure}
         startZoom={startZoom}
         startDrop={startDrop}
-        accessibilityLabel={photo.title}
         onClosing={() => onStatusBarChange("page")}
         onClosed={onClosed}
         onPress={() => setBare(!bare)}
@@ -147,8 +146,6 @@ export function PhotoViewer({
       >
         <Animated.View
           pointerEvents={bare ? "none" : "box-none"}
-          accessibilityElementsHidden={bare}
-          importantForAccessibility={bare ? "no-hide-descendants" : "auto"}
           style={[StyleSheet.absoluteFill, { justifyContent: "space-between" }, around]}
         >
           <TopBar
@@ -156,9 +153,7 @@ export function PhotoViewer({
             align="center"
             title={`${index + 1} / ${photos.length}`}
             leading={<TopBarBack onPress={() => stage.current?.close()} />}
-            trailing={
-              <IconButton icon={EllipsisIcon} label="更多" onPress={() => setSheet(true)} />
-            }
+            trailing={<IconButton icon={EllipsisIcon} onPress={() => setSheet(true)} />}
           />
           <View
             pointerEvents="box-none"
@@ -311,7 +306,6 @@ function Layer({
       {...image}
       fadeDuration={0}
       blurRadius={blurred ? 10 : 0}
-      accessible={false}
       // 写在 style 里：不写死宽高时，图片会按自己的大小显示
       style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]}
     />
@@ -356,7 +350,7 @@ function Status({
     "h-9 flex-row items-center gap-2 overflow-hidden rounded-soft-full bg-soft-bg-media-overlay";
   if (failure !== undefined) {
     return (
-      <Pressable accessibilityRole="button" hitSlop={6} onPress={onRetry}>
+      <Pressable hitSlop={6} onPress={onRetry}>
         {({ pressed }) => (
           <View className={`${box} px-4`}>
             <PressLayer pressed={pressed} />
@@ -367,12 +361,7 @@ function Status({
     );
   }
   return (
-    <View
-      pointerEvents="none"
-      accessible
-      accessibilityLiveRegion="polite"
-      className={`${box} pl-3 pr-4`}
-    >
+    <View pointerEvents="none" className={`${box} pl-3 pr-4`}>
       <Spinner size={20} color={color} />
       <Text className="text-soft-sm text-soft-text-on-media">
         正在加载原图{progress !== undefined && ` ${Math.round(progress * 100)}%`}

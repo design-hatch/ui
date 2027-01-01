@@ -128,7 +128,7 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 引用时用 `@ui/mobile-dense/button` 这样的名字。参数名和第一套相同，设计不一样的地方才不同：
 
 - `Button` 默认 `size="md"`，高 40，按文字定宽；`lg` 高 48，用于一屏底部单独一个的主操作。没有 `elevated`、`xl` 和 `tight`。
-- `TextField` 没有 `sunken`；标签固定在框的上方，`hideLabel` 只留给读屏念。
+- `TextField` 没有 `sunken`；标签固定在框的上方，`hideLabel` 不显示它。
 - `ListGroup` 左右铺满，分割线不缩进，所以没有 `divider`、`sunken`；`plain` 用在弹层里，去掉底色和上下两条线。
 - `SwipeAction` 的参数和第一套完全相同。`SwipeButton` 的 `danger` 是浅红，多一个实心红的 `danger-solid`，只给“确认删除”用。
 - `Dialog` 的两个按钮按文字定宽、靠右排，一行放不下时自己改成上下排，`stacked` 只在想直接上下排时传。

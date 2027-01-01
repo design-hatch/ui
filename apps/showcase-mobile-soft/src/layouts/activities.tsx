@@ -133,7 +133,7 @@ export function ActivitiesPage({
           title="附近活动"
           scrolled={scrolled && !dropped}
           leading={onBack && <TopBarBack onPress={onBack} />}
-          trailing={<IconButton icon={MapIcon} label="在地图上看" onPress={onOpenMap} />}
+          trailing={<IconButton icon={MapIcon} onPress={onOpenMap} />}
           footer={
             <ScrollView
               horizontal
@@ -183,8 +183,6 @@ export function ActivitiesPage({
       </View>
       <View className="flex-1">
         <ScrollView
-          // 展开下拉时，Android 读屏不念被盖住的列表
-          importantForAccessibility={dropped ? "no-hide-descendants" : "auto"}
           onScroll={onScroll}
           contentContainerStyle={{
             ...sides,
@@ -275,11 +273,7 @@ export function ActivitiesPage({
             <Text className="shrink text-soft-lg font-semibold text-soft-text-primary">
               只看免费
             </Text>
-            <Switch
-              label="只看免费"
-              value={draft.free}
-              onValueChange={(free) => change({ free })}
-            />
+            <Switch value={draft.free} onValueChange={(free) => change({ free })} />
           </View>
         </View>
       </BottomSheet>

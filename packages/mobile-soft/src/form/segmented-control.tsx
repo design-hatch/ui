@@ -77,8 +77,7 @@ function Segment({
   const iconColor = useColor(
     disabled ? "text-disabled" : selected ? "text-primary" : "text-secondary",
   );
-  // 不用 tab：iOS 上读屏念不出它能点
-  const button = usePackedPressable({ selected, disabled, onPress });
+  const button = usePackedPressable({ disabled, onPress });
   return (
     // 高 40，加上四周的留白，点按区域是 48；左右挨着，只补上下
     <Pressable {...button.props} className="flex-1">

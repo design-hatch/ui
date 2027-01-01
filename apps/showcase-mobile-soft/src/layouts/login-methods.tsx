@@ -55,12 +55,10 @@ export function LoginMethodsPage({
 
   return (
     <View className="flex-1 bg-soft-bg-page">
-      <TopBar leading={<IconButton icon={CloseIcon} label="关闭" onPress={onClose} />} />
+      <TopBar leading={<IconButton icon={CloseIcon} onPress={onClose} />} />
       <View className="flex-1 items-center justify-center gap-3" style={sides}>
         <BrandLogo />
-        <Text accessibilityRole="header" className="text-soft-2xl font-bold text-soft-text-primary">
-          {appName}
-        </Text>
+        <Text className="text-soft-2xl font-bold text-soft-text-primary">{appName}</Text>
       </View>
       <View className="gap-3" style={{ ...sides, paddingBottom: insets.bottom + 8 }}>
         <View>

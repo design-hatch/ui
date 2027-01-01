@@ -113,7 +113,7 @@ export function PhoneLoginPage({
                 onPress={onWechat}
               />
             )}
-            <IconButton variant="elevated" icon={MailIcon} label="用邮箱登录" onPress={onEmail} />
+            <IconButton variant="elevated" icon={MailIcon} onPress={onEmail} />
           </View>
         </View>
       }
@@ -187,7 +187,7 @@ export function PhoneLoginPage({
 
 /** 手机号左边的区号，点按时打开选择器 */
 function DialCode({ value, onPress }: { value: string; onPress: () => void }) {
-  const button = usePressable({ label: `区号 ${value}`, onPress });
+  const button = usePressable({ onPress });
   const iconColor = useColor("text-secondary");
   return (
     // 往框的边上补满，右边少补一些，不挡住输入框

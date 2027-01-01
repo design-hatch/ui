@@ -80,8 +80,8 @@ export function DiscoverPage({
         scrolled={scrolled[tab]}
         trailing={
           <>
-            <IconButton icon={SearchIcon} label="搜索" onPress={onSearch} />
-            <IconButton icon={BellIcon} label="通知" onPress={onNotifications} />
+            <IconButton icon={SearchIcon} onPress={onSearch} />
+            <IconButton icon={BellIcon} onPress={onNotifications} />
           </>
         }
         footer={
@@ -122,7 +122,6 @@ export function DiscoverPage({
               feeds.current[value] = feed;
             }}
             items={items[value]}
-            active={value === tab}
             startAt={startScrolled && value === "recommended" ? SCROLLED : undefined}
             onScroll={({ nativeEvent }) => {
               const next = nativeEvent.contentOffset.y > 0;
@@ -140,7 +139,6 @@ export function DiscoverPage({
 
 function Feed({
   items,
-  active,
   startAt,
   isSaved,
   onScroll,
@@ -149,7 +147,6 @@ function Feed({
   ref,
 }: {
   items: readonly Discovery[];
-  active: boolean;
   startAt?: number;
   ref: Ref<ComponentRef<typeof ScrollView>>;
   isSaved: (title: string) => boolean;
@@ -171,9 +168,6 @@ function Feed({
           ? undefined
           : () => scroll.current?.scrollTo({ y: startAt, animated: false })
       }
-      // 旁边的两页看不见，读屏也跳过
-      accessibilityElementsHidden={!active}
-      importantForAccessibility={active ? "auto" : "no-hide-descendants"}
       style={{ width }}
       contentContainerStyle={{
         gap: 12,
@@ -188,7 +182,6 @@ function Feed({
           {...item}
           action={{
             icon: isSaved(item.title) ? BookmarkFilledIcon : BookmarkIcon,
-            label: isSaved(item.title) ? "取消收藏" : "收藏",
             onPress: () => onSave(item),
           }}
           onPress={() => onOpen(item)}

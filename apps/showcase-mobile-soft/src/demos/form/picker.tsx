@@ -71,7 +71,7 @@ export function PickerDemo() {
       <ListGroup>
         <ListItem
           title="分钟精确到 1 分"
-          trailing={<Switch label="分钟精确到 1 分" value={exact} onValueChange={setExact} />}
+          trailing={<Switch value={exact} onValueChange={setExact} />}
         />
       </ListGroup>
       <SelectField label="地区" value={region.join(" ")} {...field("region")} />
@@ -105,7 +105,6 @@ export function PickerDemo() {
       <Picker
         type="cascade"
         title="选择地区"
-        labels={["省", "市", "区"]}
         options={REGIONS}
         value={region}
         onConfirm={setRegion}
@@ -114,7 +113,6 @@ export function PickerDemo() {
       <Picker
         type="cascade"
         title="选择省市"
-        labels={["省", "市"]}
         options={TWO_LEVELS}
         value={province}
         onConfirm={setProvince}

@@ -1,4 +1,3 @@
-import { useAnnounce } from "@ui/base-native/announce";
 import { type ReactNode, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { Button } from "../basic/button";
@@ -91,7 +90,6 @@ export function Dialog({
       >
         <View className={children ? "gap-3" : "gap-1"}>
           <Text
-            accessibilityRole="header"
             className={mergeClasses(
               "font-dense-semibold text-dense-lg text-dense-text-primary",
               classNames.title,
@@ -176,6 +174,5 @@ function DialogActions({
 }
 
 function DialogError({ text }: { text: string }) {
-  useAnnounce(text);
   return <Text className="text-dense-md text-dense-error-text">{text}</Text>;
 }

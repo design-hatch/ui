@@ -25,7 +25,7 @@ const LABELS: Record<PullPhase, string> = {
 
 export type PullRefreshProps = Omit<
   BasePullRefreshProps,
-  "motion" | "statusHeight" | "status" | "results" | "onReady" | "onRefresh"
+  "motion" | "statusHeight" | "status" | "onReady" | "onRefresh"
 > & {
   /**
    * 松手以后调用。返回的 Promise 完成就显示“已更新”，出错就显示“刷新失败”。
@@ -40,7 +40,7 @@ export type PullRefreshProps = Omit<
 
 /**
  * 下拉刷新 PullRefresh：代替 ScrollView，要放在有固定高度的地方。FlatList 传 onRefresh 就会自带。
- * 刷新时原来的内容保留。读屏时拉不动，页面上另放一个刷新的办法
+ * 刷新时原来的内容保留
  */
 export function PullRefresh({ className, ...props }: PullRefreshProps) {
   return (
@@ -50,7 +50,6 @@ export function PullRefresh({ className, ...props }: PullRefreshProps) {
         motion={motion}
         statusHeight={OPEN}
         status={(phase) => <Status phase={phase} />}
-        results={LABELS}
         onReady={() => haptic("threshold")}
       />
     </View>

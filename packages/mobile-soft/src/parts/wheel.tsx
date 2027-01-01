@@ -26,7 +26,7 @@ const UNIT = 28;
 
 const tick = () => haptic("tick");
 
-export type WheelProps = Pick<WheelOptions, "label" | "items" | "index" | "onChange"> & {
+export type WheelProps = Pick<WheelOptions, "items" | "index" | "onChange"> & {
   /** 写在选中行右边的单位，例如“时” */
   unit?: string;
   /** 文字的宽度，不含单位 */
@@ -36,16 +36,14 @@ export type WheelProps = Pick<WheelOptions, "label" | "items" | "index" | "onCha
 };
 
 /** 滚轮的一列，选择器用。选中行的底色由选择器画，几列共用一条 */
-export function Wheel({ label, items, index, onChange, unit, width, edge }: WheelProps) {
+export function Wheel({ items, index, onChange, unit, width, edge }: WheelProps) {
   const { gesture, wheel, height, slots, position } = useWheel({
     motion,
     rows: ROWS,
-    label,
     items,
     index,
     onChange,
     onTick: tick,
-    unit,
   });
 
   return (

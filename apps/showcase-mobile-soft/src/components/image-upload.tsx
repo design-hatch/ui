@@ -67,7 +67,6 @@ export function ImageUpload({
       disabled={disabled}
       trailing={
         <Text
-          accessibilityLabel={`已添加 ${images.length} 张，最多 ${max} 张`}
           className={cx(
             "text-soft-sm",
             disabled ? "text-soft-text-disabled" : "text-soft-text-secondary",
@@ -81,11 +80,10 @@ export function ImageUpload({
     >
       {/* 每格四周留 4，外面再收回来：三格平分宽度，间隔 8 */}
       <View className="-m-1 flex-row flex-wrap">
-        {images.map(({ id, ...image }, index) => (
+        {images.map(({ id, ...image }) => (
           <View key={id} className="w-1/3 p-1">
             <UploadImageItem
               {...image}
-              name={`第 ${index + 1} 张图片`}
               onRetry={() => onRetry(id)}
               onRemove={disabled ? undefined : () => onRemove(id)}
             />
@@ -130,8 +128,6 @@ function AddImage({ disabled, onPress }: { disabled: boolean; onPress: () => voi
 }
 
 export type UploadImageItemProps = Omit<UploadImage, "id"> & {
-  /** 读屏念的名称，例如“第 1 张图片” */
-  name: string;
   onRetry: () => void;
   /** 不传就没有删除按钮 */
   onRemove?: () => void;
@@ -142,7 +138,6 @@ export function UploadImageItem({
   source,
   state,
   progress = 0,
-  name,
   onRetry,
   onRemove,
 }: UploadImageItemProps) {
@@ -163,14 +158,12 @@ export function UploadImageItem({
       )}
     >
       <Animated.View
-        // 没传完时由上面的进度和重试来念、来点
+        // 没传完时由上面的重试来点
         pointerEvents={done ? "auto" : "none"}
-        accessibilityElementsHidden={!done}
-        importantForAccessibility={done ? "auto" : "no-hide-descendants"}
         style={[StyleSheet.absoluteFill, fade]}
       >
         <View className="flex-1 overflow-hidden rounded-soft-xl">
-          <ImageFill source={source} accessibilityLabel={name} />
+          <ImageFill source={source} />
         </View>
       </Animated.View>
 
@@ -178,32 +171,26 @@ export function UploadImageItem({
         <View className="flex-1 items-center justify-center gap-1">
           {state === "waiting" ? (
             <>
-              <ProgressRing size={36} value={0} icon={EllipsisIcon} label={`${name}，等待上传`} />
-              <Text
-                accessible={false}
-                importantForAccessibility="no"
-                className="text-soft-xs text-soft-text-secondary"
-              >
-                等待中
-              </Text>
+              <ProgressRing size={36} value={0} icon={EllipsisIcon} />
+              <Text className="text-soft-xs text-soft-text-secondary">等待中</Text>
             </>
           ) : (
-            <ProgressRing size={44} value={progress} label={`${name}，正在上传`} />
+            <ProgressRing size={44} value={progress} />
           )}
         </View>
       )}
-      {state === "error" && <Retry name={name} onPress={onRetry} />}
-      {onRemove && <Remove name={name} onPress={onRemove} />}
+      {state === "error" && <Retry onPress={onRetry} />}
+      {onRemove && <Remove onPress={onRemove} />}
     </View>
   );
 }
 
 /** 传失败时盖满整格，点一下重试 */
-function Retry({ name, onPress }: { name: string; onPress: () => void }) {
+function Retry({ onPress }: { onPress: () => void }) {
   const color = useColor("error-text");
-  const { props } = usePressable({ onPress, label: `${name}，上传失败` });
+  const { props } = usePressable({ onPress });
   return (
-    <Pressable {...props} accessibilityHint="点按重试" className="flex-1">
+    <Pressable {...props} className="flex-1">
       {({ pressed }) => (
         <View className="flex-1 items-center justify-center gap-1 rounded-soft-xl border-[1.5px] border-soft-error-text">
           <PressLayer pressed={pressed} className="rounded-[14.5px]" />
@@ -216,10 +203,10 @@ function Retry({ name, onPress }: { name: string; onPress: () => void }) {
 }
 
 /** 右上角的删除按钮 */
-function Remove({ name, onPress }: { name: string; onPress: () => void }) {
+function Remove({ onPress }: { onPress: () => void }) {
   const color = useColor("text-primary");
   // 按钮是 24，点按区域按量到的高度补到 48
-  const { props } = usePressable({ onPress, label: `删除${name}` });
+  const { props } = usePressable({ onPress });
   return (
     <Pressable {...props} className="absolute right-1.5 top-1.5">
       {({ pressed }) => (

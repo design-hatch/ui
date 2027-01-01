@@ -151,12 +151,7 @@ function ConfirmCard({ title, description, primary, onCancel }: SelectConfirm) {
   return (
     <View className="gap-3 rounded-soft-3xl bg-soft-bg-raised p-4 shadow-soft-lg">
       <View>
-        <Text
-          accessibilityRole="header"
-          className="text-soft-lg font-soft-semibold text-soft-text-primary"
-        >
-          {title}
-        </Text>
+        <Text className="text-soft-lg font-soft-semibold text-soft-text-primary">{title}</Text>
         {description !== undefined && (
           <Text className="text-soft-sm text-soft-text-secondary">{description}</Text>
         )}

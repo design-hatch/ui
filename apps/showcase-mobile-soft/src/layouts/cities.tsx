@@ -80,12 +80,7 @@ export function CitiesPage({ cities, startLetter, onBack, onSelect }: CitiesPage
         }
       />
       <View className="flex-1">
-        <View
-          className="flex-1"
-          // 搜索结果盖在上面，读屏跳过下面这张
-          accessibilityElementsHidden={searching}
-          importantForAccessibility={searching ? "no-hide-descendants" : "auto"}
-        >
+        <View className="flex-1">
           <FlatList
             ref={list}
             sections={groups}

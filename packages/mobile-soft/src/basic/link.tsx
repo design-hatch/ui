@@ -50,9 +50,6 @@ function BlockLink({
   const iconColor = useColor(disabled ? "text-disabled" : "brand-text");
   return (
     <Pressable
-      accessibilityRole="link"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
       disabled={disabled}
       // 只有一行字高，点按区域扩大到 48
       hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}
@@ -87,8 +84,6 @@ function InlineLink({ label, onPress, disabled = false, testID }: LinkBase) {
   const [pressed, setPressed] = useState(false);
   return (
     <Text
-      accessibilityRole="link"
-      accessibilityState={{ disabled }}
       disabled={disabled}
       // 不用系统自带的按下效果
       suppressHighlighting

@@ -86,7 +86,6 @@ export function NotificationsPage({
         trailing={
           <IconButton
             icon={CheckCheckIcon}
-            label="全部标为已读"
             disabled={unread.length === 0}
             onPress={() => setUnread([])}
           />
@@ -144,7 +143,7 @@ function NoticeRow({
           >
             {time}
           </Text>
-          {unread && <Badge accessibilityLabel="未读" />}
+          {unread && <Badge />}
         </>
       }
       tall

@@ -8,11 +8,9 @@ import {
 
 function setup(context: TestContext) {
   context.mock.timers.enable({ apis: ["setTimeout"] });
-  const spoken: string[] = [];
-  const queue = createToastQueue((message) => spoken.push(message));
+  const queue = createToastQueue();
   return {
     ...queue,
-    spoken,
     wait: (time: number) => context.mock.timers.tick(time),
     shown: () => queue.current()?.message,
   };
@@ -55,15 +53,6 @@ test("别的结果停完以后，没结束的任务再出现；几个任务时�
   assert.equal(shown(), "任务一");
   first.dismiss();
   assert.equal(shown(), undefined);
-});
-
-test("每出现一条念一次，任务再出现时不重复念", (context) => {
-  const { toast, wait, spoken } = setup(context);
-  const task = toast.loading("上传中");
-  toast.text("已复制");
-  wait(TOAST_STAY);
-  task.error("没成功");
-  assert.deepEqual(spoken, ["上传中", "已复制", "没成功"]);
 });
 
 test("取消订阅以后不再通知", (context) => {

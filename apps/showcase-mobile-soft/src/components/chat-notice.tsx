@@ -27,9 +27,7 @@ export type ChatNoticeProps = {
 /** 会话提示 ChatNotice：居中显示时间和系统消息，不算任何一方发的 */
 export function ChatNotice(props: ChatNoticeProps) {
   const { text, className, testID } = props;
-  const action = usePressable(
-    props.type === "action" ? { onPress: props.onPress, label: `${text}，${props.action}` } : {},
-  );
+  const action = usePressable(props.type === "action" ? { onPress: props.onPress } : {});
 
   if (props.type === "action") {
     return (

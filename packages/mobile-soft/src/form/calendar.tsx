@@ -1,5 +1,5 @@
 import { type CalendarRange, type DayState, useCalendar } from "@ui/base-native/calendar";
-import { formatDay, formatMonth } from "@ui/base-native/date";
+import { formatMonth } from "@ui/base-native/date";
 import { usePackedPressable } from "@ui/base-native/packed-pressable";
 import { Pressable, View } from "react-native";
 import { FadeLayer } from "../common/fade-layer";
@@ -61,16 +61,12 @@ export function Calendar(props: CalendarProps) {
       )}
     >
       <View className="min-h-11 flex-row items-center justify-between">
-        <Text
-          accessibilityRole="header"
-          className="text-soft-lg font-soft-semibold text-soft-text-primary"
-        >
+        <Text className="text-soft-lg font-soft-semibold text-soft-text-primary">
           {formatMonth(month)}
         </Text>
         <View className="flex-row gap-3">
           <IconButton
             icon={ChevronLeftIcon}
-            label="上个月"
             size="sm"
             hitSlop={PREVIOUS_SLOP}
             disabled={!calendar.canPrevious}
@@ -78,7 +74,6 @@ export function Calendar(props: CalendarProps) {
           />
           <IconButton
             icon={ChevronRightIcon}
-            label="下个月"
             size="sm"
             hitSlop={NEXT_SLOP}
             disabled={!calendar.canNext}
@@ -86,12 +81,7 @@ export function Calendar(props: CalendarProps) {
           />
         </View>
       </View>
-      {/* 每一天都会念星期几，表头不用再念 */}
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        className="flex-row"
-      >
+      <View className="flex-row">
         {WEEKDAYS.map((name) => (
           <View key={name} className="min-h-7 flex-1 items-center justify-center">
             <Text className="text-soft-sm text-soft-text-secondary">{name}</Text>
@@ -134,13 +124,6 @@ const BARS: Partial<Record<DayState, string>> = {
   "range-end": "left-0 right-1/2",
 };
 
-/** 一段日期，读屏念这天在哪里 */
-const SPOKEN: Partial<Record<DayState, string>> = {
-  "in-range": "在范围内",
-  "range-start": "开始",
-  "range-end": "结束",
-};
-
 function dayText(state: DayState, today: boolean): string {
   switch (state) {
     case "selected":
@@ -163,11 +146,7 @@ export function DayCell({ day, state = "default", today = false, onPress }: DayC
   const filled = state === "selected" || state === "range-start" || state === "range-end";
   const bar = BARS[state];
   const cell = usePackedPressable({
-    // 上面的标题已经写了哪一年，每一格不再念年份
-    label: `${formatDay(day, day)}${today ? "，今天" : ""}`,
-    selected: filled || state === "in-range",
     disabled: !onPress,
-    value: SPOKEN[state],
     onPress,
   });
   return (

@@ -26,10 +26,10 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 function Buttons({ variant }: { variant: IconButtonVariant }) {
   return (
     <>
-      <IconButton variant={variant} icon={RefreshIcon} label="刷新" onPress={() => {}} />
-      <IconButton variant={variant} icon={RefreshIcon} label="刷新" disabled />
-      <IconButton variant={variant} size="sm" icon={RefreshIcon} label="刷新" onPress={() => {}} />
-      <IconButton variant={variant} size="sm" icon={RefreshIcon} label="刷新" disabled />
+      <IconButton variant={variant} icon={RefreshIcon} onPress={() => {}} />
+      <IconButton variant={variant} icon={RefreshIcon} disabled />
+      <IconButton variant={variant} size="sm" icon={RefreshIcon} onPress={() => {}} />
+      <IconButton variant={variant} size="sm" icon={RefreshIcon} disabled />
     </>
   );
 }
@@ -53,7 +53,7 @@ export function IconButtonDemo() {
         </View>
       </Row>
       <Row label="带红点">
-        <IconButton icon={InboxIcon} label="消息，有新消息" dot onPress={() => {}} />
+        <IconButton icon={InboxIcon} dot onPress={() => {}} />
       </Row>
     </Section>
   );

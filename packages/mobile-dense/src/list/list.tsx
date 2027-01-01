@@ -1,5 +1,4 @@
 import { usePressable } from "@ui/base-native/pressable";
-import { useRowActions } from "@ui/base-native/row-actions";
 import { Children, Fragment, isValidElement, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { Divider } from "../basic/divider";
@@ -19,7 +18,7 @@ export type ListGroupClassNames = {
 };
 
 export type ListGroupProps = {
-  /** 条目上方的标题条，读屏会当作标题念 */
+  /** 条目上方的标题条 */
   title?: string;
   /** 条目下方的补充说明 */
   footer?: string;
@@ -47,7 +46,6 @@ export function ListGroup({
       {title && (
         <View className="min-h-dense-control-sm justify-center bg-dense-bg-page px-4 py-1">
           <Text
-            accessibilityRole="header"
             className={mergeClasses(
               "font-dense-medium text-dense-xs text-dense-text-secondary",
               classNames.title,
@@ -102,16 +100,11 @@ export type ListRowProps = {
   trailing?: ReactNode;
   /** 中间有两行时打开：最小高度从 48 变成 60 */
   tall?: boolean;
-  /** 整行铺选中的底色，读屏念出选中。不能只靠颜色，对勾这类由里面的内容画 */
+  /** 整行铺选中的底色。不能只靠颜色，对勾这类由里面的内容画 */
   selected?: boolean;
-  /** 不能点，读屏念成不可用。里面的内容不会跟着变淡，由传进来的自己处理 */
+  /** 不能点。里面的内容不会跟着变淡，由传进来的自己处理 */
   disabled?: boolean;
   onPress?: () => void;
-  /**
-   * 不能点的行整行念成一句。右边有内容时默认分开念，不然读屏操作不到开关这类控件；
-   * 右边只是文字、图标时打开
-   */
-  readAsOne?: boolean;
   /** 最外层，用来排布 */
   className?: string;
   /** 改局部的样子 */
@@ -128,13 +121,11 @@ export function ListRow({
   selected = false,
   disabled = false,
   onPress,
-  readAsOne = !trailing,
   className,
   classNames = {},
   testID,
 }: ListRowProps) {
-  const { props, view, swept } = usePressable({ onPress, disabled, selected, row: true });
-  const rowActions = useRowActions();
+  const { props, swept } = usePressable({ onPress, disabled, row: true });
 
   const row = (pressed: boolean) => (
     <View
@@ -155,13 +146,13 @@ export function ListRow({
 
   if (!onPress) {
     return (
-      <View accessible={readAsOne} {...view} {...rowActions} className={className} testID={testID}>
+      <View className={className} testID={testID}>
         {row(false)}
       </View>
     );
   }
   return (
-    <Pressable {...props} {...rowActions} className={className} testID={testID}>
+    <Pressable {...props} className={className} testID={testID}>
       {({ pressed }) => row(pressed && !swept)}
     </Pressable>
   );
@@ -269,11 +260,8 @@ export function ListItem({
         )
       }
       tall={description !== undefined}
-      selected={selected}
       disabled={disabled}
       onPress={onPress}
-      // 右侧放了开关这类控件时，标题和控件分开念，其余的整行合成一句
-      readAsOne={!trailing}
       className={className}
       classNames={classNames}
       testID={testID}

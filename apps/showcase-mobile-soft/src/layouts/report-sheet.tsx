@@ -48,7 +48,7 @@ export function ReportSheet({
     >
       <View className="gap-3 px-4 pb-4 pt-2">
         <Text className="text-soft-md text-soft-text-secondary">{`${value.name}：${value.text}`}</Text>
-        <View accessibilityRole="radiogroup">
+        <View>
           {REASONS.map((reason) => (
             <Radio
               key={reason}

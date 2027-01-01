@@ -77,10 +77,7 @@ export function PermissionSheet(props: PermissionSheetProps) {
               <Icon size={32} color={iconColor} />
             </View>
             <View className="w-full gap-2 px-4">
-              <Text
-                accessibilityRole="header"
-                className="text-center text-soft-xl font-soft-semibold text-soft-text-primary"
-              >
+              <Text className="text-center text-soft-xl font-soft-semibold text-soft-text-primary">
                 {title}
               </Text>
               <Text className="text-center text-soft-md text-soft-text-secondary">

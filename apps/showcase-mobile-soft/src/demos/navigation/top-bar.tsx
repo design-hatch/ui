@@ -17,7 +17,7 @@ import { Section } from "../../section";
 
 const nothing = () => {};
 const back = <TopBarBack onPress={nothing} />;
-const more = <IconButton icon={EllipsisIcon} label="更多" onPress={nothing} />;
+const more = <IconButton icon={EllipsisIcon} onPress={nothing} />;
 
 /** 示例排在页面中间，不用让出安全区；左右铺满屏幕 */
 function State({ label, children }: { label: string; children: ReactNode }) {
@@ -137,8 +137,8 @@ export function TopBarDemo() {
         <State label="左边换成关闭，右边的按钮禁用">
           <TopBar
             title="标题"
-            leading={<IconButton icon={CloseIcon} label="关闭" onPress={nothing} />}
-            trailing={<IconButton icon={EllipsisIcon} label="更多" onPress={nothing} disabled />}
+            leading={<IconButton icon={CloseIcon} onPress={nothing} />}
+            trailing={<IconButton icon={EllipsisIcon} onPress={nothing} disabled />}
           />
         </State>
         <State label="左边不放，标题用大字，右边两个按钮">
@@ -147,8 +147,8 @@ export function TopBarDemo() {
             title="标题"
             trailing={
               <>
-                <IconButton icon={SearchIcon} label="搜索" onPress={nothing} />
-                <IconButton icon={BellIcon} label="通知，有新消息" onPress={nothing} dot />
+                <IconButton icon={SearchIcon} onPress={nothing} />
+                <IconButton icon={BellIcon} onPress={nothing} dot />
               </>
             }
           />
@@ -174,7 +174,7 @@ export function TopBarDemo() {
         <State label="右边放文字按钮">
           <TopBar
             title="已选 3 项"
-            leading={<IconButton icon={CloseIcon} label="退出多选" onPress={nothing} />}
+            leading={<IconButton icon={CloseIcon} onPress={nothing} />}
             trailing={<Button variant="ghost" label="全选" onPress={nothing} />}
           />
         </State>
@@ -202,8 +202,8 @@ export function TopBarDemo() {
               leading={back}
               trailing={
                 <>
-                  <IconButton icon={Share2Icon} label="分享" onPress={nothing} />
-                  <IconButton icon={BookmarkIcon} label="收藏" onPress={nothing} />
+                  <IconButton icon={Share2Icon} onPress={nothing} />
+                  <IconButton icon={BookmarkIcon} onPress={nothing} />
                 </>
               }
             />

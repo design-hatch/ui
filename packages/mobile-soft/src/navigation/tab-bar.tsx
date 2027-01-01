@@ -10,7 +10,7 @@ import { motion } from "../common/motion";
 import { Text } from "../common/text";
 import { useSides } from "../common/use-sides";
 import { FloatingBar } from "../common/floating-bar";
-import { type Unread, UnreadBadge, unreadText } from "../parts/unread-badge";
+import { type Unread, UnreadBadge } from "../parts/unread-badge";
 
 export type TabBarItem<Value extends string = string> = {
   value: Value;
@@ -85,7 +85,6 @@ export function TabBar<Value extends string>({
                 {...item}
                 index={index}
                 position={position}
-                selected={selected}
                 onPress={() => (selected ? onReselect?.(value) : onValueChange?.(item.value))}
               />
             );
@@ -108,12 +107,10 @@ function Item({
   unread,
   index,
   position,
-  selected,
   onPress,
 }: TabBarItem & {
   index: number;
   position: SharedValue<number>;
-  selected: boolean;
   onPress: () => void;
 }) {
   // 颜色跟着底色走：选中和未选中的各画一层，底色盖住多少，选中的那层就露出多少
@@ -121,12 +118,8 @@ function Item({
   const uncovered = useAnimatedStyle(() => ({ opacity: 1 - coverage(position.get(), index) }));
   const tab = usePressable({
     onPress,
-    selected,
-    // 文字画了两层，自己写一遍，读屏才不会念两次
-    label: unread ? `${label}，${unreadText(unread)}` : label,
   });
   return (
-    // 角色是按钮，不用 tab：iOS 上读屏念不出它能点
     <Pressable {...tab.props} className="flex-1">
       <View className="min-h-13">
         <Animated.View style={[{ flexGrow: 1, justifyContent: "center" }, uncovered]}>

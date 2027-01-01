@@ -13,8 +13,6 @@ const TRAVEL = 20;
 export type SwitchProps = {
   value: boolean;
   onValueChange?: (value: boolean) => void;
-  /** 读屏念的名称，说清开关的是什么，例如“消息通知” */
-  label: string;
   /** 正在等结果，这时不能点。圆钮停在 value 的位置 */
   loading?: boolean;
   disabled?: boolean;
@@ -27,14 +25,13 @@ export type SwitchProps = {
 export function Switch({
   value,
   onValueChange,
-  label,
   loading = false,
   disabled = false,
   className,
   testID,
 }: SwitchProps) {
   const spinnerColor = useColor(value ? "brand-solid" : "control-off");
-  const control = useSwitch({ value, onValueChange, label, loading, disabled });
+  const control = useSwitch({ value, onValueChange, loading, disabled });
   const position = useFollow({ motion, to: value ? 1 : 0 });
   const slide = useAnimatedStyle(() => ({ transform: [{ translateX: position.get() * TRAVEL }] }));
 

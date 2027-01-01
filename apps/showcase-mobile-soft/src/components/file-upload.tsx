@@ -78,10 +78,7 @@ export function FileUpload({
       helper={helper}
       error={error ?? (failed > 0 ? `${failed} 个文件上传失败，重试或删除后再提交` : undefined)}
       trailing={
-        <Text
-          accessibilityLabel={`已添加 ${files.length} 个，最多 ${max} 个`}
-          className="text-soft-sm text-soft-text-secondary"
-        >
+        <Text className="text-soft-sm text-soft-text-secondary">
           {files.length}/{max}
         </Text>
       }

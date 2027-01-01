@@ -15,8 +15,6 @@ import { move } from "../common/motion";
 import { Text, TextInput } from "../common/text";
 
 export type OtpFieldProps = Omit<InputProps, "maxLength" | "placeholder"> & {
-  /** 读屏念的名称 */
-  label?: string;
   /** 只含数字 */
   value: string;
   onChangeText?: (value: string) => void;
@@ -30,7 +28,6 @@ export type OtpFieldProps = Omit<InputProps, "maxLength" | "placeholder"> & {
 
 /** 验证码 OtpField：一格一个数字，可以粘贴，短信里的验证码会自动填进来 */
 export function OtpField({
-  label = "验证码",
   value,
   onChangeText,
   onComplete,
@@ -44,12 +41,10 @@ export function OtpField({
   ...rest
 }: OtpFieldProps) {
   const otp = useOtpField({
-    label,
     value,
     onChangeText,
     onComplete,
     length,
-    helper,
     error,
     autoFocus: wantsFocus,
     onFocus,
@@ -59,11 +54,7 @@ export function OtpField({
   return (
     <View className={cx("gap-1.5", className)}>
       <View>
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          className="flex-row gap-2"
-        >
+        <View className="flex-row gap-2">
           {Array.from({ length }, (_, index) => {
             const current = otp.current === index;
             return (
@@ -84,14 +75,14 @@ export function OtpField({
             );
           })}
         </View>
-        {/* 真正的输入框透明地盖在格子上面，点按、长按粘贴、自动填充和读屏都照常 */}
+        {/* 真正的输入框透明地盖在格子上面，点按、长按粘贴和自动填充都照常 */}
         <TextInput
           autoComplete="one-time-code"
           keyboardType="number-pad"
           {...rest}
           {...otp.field}
           selectionColor="transparent"
-          // Android 会把透明的文字颜色当成没有设置，显示成黑色，所以把整层调淡。不能调到 0，那样读屏和自动填充会跳过它
+          // Android 会把透明的文字颜色当成没有设置，显示成黑色，所以把整层调淡。不能调到 0，那样自动填充会跳过它
           className="absolute inset-0 p-0 text-soft-lg text-transparent android:opacity-1"
         />
       </View>

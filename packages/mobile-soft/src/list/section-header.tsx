@@ -8,16 +8,20 @@ import { Text } from "../common/text";
 
 export type SectionHeaderProps = {
   title: string;
-  /** 右侧最多一个操作。传 icon 就只显示图标，label 给读屏用；不传是文字加箭头，例如“全部” */
+  /** 右侧最多一个操作。传 icon 就只显示图标；传 label 是文字加箭头，例如“全部” */
   action?: {
-    label: string;
     onPress: () => void;
-    icon?: IconComponent;
-    /** 不是打开更多内容的，传 false 去掉箭头，例如“修改” */
-    chevron?: boolean;
     /** 暂时不能点，例如正在提交时的“修改” */
     disabled?: boolean;
-  };
+  } & (
+    | { icon: IconComponent; label?: never; chevron?: never }
+    | {
+        label: string;
+        icon?: never;
+        /** 不是打开更多内容的，传 false 去掉箭头，例如“修改” */
+        chevron?: boolean;
+      }
+  );
   /** 只用来排布，例如 mx-4 */
   className?: string;
   testID?: string;
@@ -29,25 +33,18 @@ export function SectionHeader({ title, action, className, testID }: SectionHeade
   const link = usePressable({
     onPress: action?.onPress,
     disabled: action?.disabled,
-    label: action && `${title}，${action.label}`,
   });
   return (
     <View
       testID={testID}
       className={cx("min-h-soft-control-sm flex-row items-center gap-2", className)}
     >
-      <Text
-        accessibilityRole="header"
-        className="flex-1 text-soft-xl font-soft-semibold text-soft-text-primary"
-      >
-        {title}
-      </Text>
+      <Text className="flex-1 text-soft-xl font-soft-semibold text-soft-text-primary">{title}</Text>
       {action &&
         (action.icon ? (
           <IconButton
             size="sm"
             icon={action.icon}
-            label={action.label}
             disabled={action.disabled}
             onPress={action.onPress}
           />

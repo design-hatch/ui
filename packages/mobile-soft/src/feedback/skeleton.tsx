@@ -34,8 +34,7 @@ export function SkeletonGroup({
   }, [opacity]);
 
   return (
-    // 不设 accessibilityState 的 busy：iOS 读屏会多念一个英文的“busy”
-    <View accessible accessibilityLabel="正在加载" className={className}>
+    <View className={className}>
       <Animated.View style={pulse}>{children}</Animated.View>
     </View>
   );

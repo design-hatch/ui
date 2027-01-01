@@ -46,7 +46,7 @@ export function ListDemo() {
         <ListItem
           title="自动下载"
           description="只在无线网络下"
-          trailing={<Switch label="自动下载" value={on} onValueChange={setOn} />}
+          trailing={<Switch value={on} onValueChange={setOn} />}
         />
         <ListItem title="版本" value="1.0.0" />
       </ListGroup>

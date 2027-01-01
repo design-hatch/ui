@@ -48,9 +48,6 @@ export function Chip({
   const { props } = usePressable({
     onPress,
     disabled,
-    selected,
-    expanded,
-    label: removable ? `移除${label}` : undefined,
   });
 
   return (

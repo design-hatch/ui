@@ -5,9 +5,9 @@ import { Text } from "../common/text";
 
 export type FabProps = {
   icon: IconComponent;
-  /** 做什么，例如“新建”。只有图标时读屏会念它 */
-  label: string;
-  /** 把 label 也显示出来 */
+  /** 做什么，例如“新建”。传了 extended 才显示 */
+  label?: string;
+  /** 在图标右边显示 label */
   extended?: boolean;
   onPress?: () => void;
   /** 只用来排布。固定在右下角、离边缘 16：absolute bottom-4 right-4 */
@@ -18,7 +18,7 @@ export type FabProps = {
 /** 悬浮按钮 Fab：页面里最重要的新建类操作，一页最多一个 */
 export function Fab({ icon: Icon, label, extended = false, onPress, className, testID }: FabProps) {
   const color = useColor("brand-on-solid");
-  const { props } = usePressable({ onPress, label });
+  const { props } = usePressable({ onPress });
   return (
     <Pressable {...props} testID={testID} className={className}>
       {({ pressed }) => (

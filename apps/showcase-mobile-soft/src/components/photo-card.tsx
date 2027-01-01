@@ -6,12 +6,12 @@ import { Tag, type TagTone } from "@ui/mobile-soft/tag";
 import { Text } from "@ui/mobile-soft/text";
 import { Photo } from "./photo";
 
-// 这个应用里左图右文的卡片，用组件库的 Card 拼的：Card 管底色、圆角、按下、选中和读屏，
+// 这个应用里左图右文的卡片，用组件库的 Card 拼的：Card 管底色、圆角、按下和选中，
 // 里面横着排一张方图和两块文字
 
 export type PhotoCardFrameProps = Pick<
   CardProps,
-  "selected" | "disabled" | "onPress" | "accessibilityLabel" | "className" | "testID"
+  "selected" | "disabled" | "onPress" | "className" | "testID"
 > & {
   /** 传 null 显示占位 */
   image: ImageSourcePropType | null;
@@ -64,14 +64,10 @@ export function PhotoCard({
   meta,
   ...frame
 }: PhotoCardProps) {
-  const { disabled, onPress } = frame;
+  const { disabled } = frame;
   return (
     <PhotoCardFrame
       {...frame}
-      // 不能点的卡片整张念成一句；能点的由 Card 念里面的文字
-      accessibilityLabel={
-        onPress ? undefined : [title, description, tag, meta].filter(Boolean).join("，")
-      }
       // 没有标签时这一行也占一样高，补充信息的位置不变
       footer={
         tag !== undefined || meta !== undefined ? (

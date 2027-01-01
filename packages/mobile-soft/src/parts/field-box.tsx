@@ -11,7 +11,7 @@ import { Text, TextInput } from "../common/text";
 
 // 几种输入框共用的部分：框、标签、描边、说明。文本框、密码框、选择框用 FieldBox，
 // 多行文本、搜索框、验证码的结构不同，只取其中的几样。
-// 焦点、读屏和标签要不要收起在基础库的 useTextInput 里，这里只管画。
+// 焦点和标签要不要收起在基础库的 useTextInput 里，这里只管画。
 
 // 底、描边和说明在 common/field.tsx，应用自己拼表单项时也用得到；这里转出给几种输入框
 export { FieldNote, FieldOutline, FieldSurface };
@@ -108,8 +108,6 @@ export function FieldLabel({
           : "text-soft-text-tertiary";
   const text = (size: string, numberOfLines?: number) => (
     <Text
-      accessible={false}
-      importantForAccessibility="no"
       numberOfLines={numberOfLines}
       className={withClasses(cx("transition-colors duration-100", size, color), className)}
     >
@@ -132,12 +130,10 @@ export function FieldLabel({
   );
 }
 
-/** 没填时右侧的“必填”“选填”。读屏不单独念，控件的名字用基础库的 spokenLabel 接上它 */
+/** 没填时右侧的“必填”“选填” */
 export function FieldRequirement({ sunken, children }: { sunken?: boolean; children: string }) {
   return (
     <Text
-      accessible={false}
-      importantForAccessibility="no"
       className={cx(
         "text-soft-xs",
         sunken ? "text-soft-text-secondary" : "text-soft-text-tertiary",
@@ -237,7 +233,7 @@ export type InputFieldProps = InputProps &
     value: string;
     onChangeText?: (value: string) => void;
     readOnly?: boolean;
-    /** 不显示标签，例如对话框里标题已经说明了要填什么；读屏仍会念出来 */
+    /** 不显示标签，例如对话框里标题已经说明了要填什么 */
     hideLabel?: boolean;
   };
 
@@ -270,11 +266,8 @@ export function InputField({
 }) {
   const input = useTextInput({
     ref,
-    label,
-    requirement,
     value,
     onChangeText,
-    helper,
     error,
     disabled,
     readOnly,
@@ -311,7 +304,7 @@ export function InputField({
       className={className}
       classNames={classNames}
     >
-      {/* 标签在中间时，输入框透明地盖在上面，点按、自动填充和读屏都照常 */}
+      {/* 标签在中间时，输入框透明地盖在上面，点按和自动填充都照常 */}
       <TextInput
         {...rest}
         {...input.field}

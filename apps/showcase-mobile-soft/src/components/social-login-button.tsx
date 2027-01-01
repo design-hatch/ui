@@ -14,8 +14,8 @@ export type LogoComponent = ComponentType<{ size?: number }>;
 
 export type SocialLoginButtonProps = {
   logo: LogoComponent;
-  /** 做什么，写平台规定的说法。只有标志时读屏会念它 */
-  label: string;
+  /** 做什么，写平台规定的说法。type 是 icon 时不显示，不用传 */
+  label?: string;
   /** label 带文字，高 56；icon 只有标志，宽高 48 */
   type?: "label" | "icon";
   /** 正在跳到对方的应用，或者在等结果。这时不能再点，文字不变 */
@@ -41,7 +41,7 @@ export function SocialLoginButton({
 }: SocialLoginButtonProps) {
   const spinnerColor = useColor("text-secondary");
   const iconOnly = type === "icon";
-  const { props } = usePressable({ onPress, label, status: loading ? "loading" : "idle" });
+  const { props } = usePressable({ onPress, status: loading ? "loading" : "idle" });
 
   return (
     <Pressable {...props} testID={testID} className={cx(iconOnly && "h-12 w-12", className)}>

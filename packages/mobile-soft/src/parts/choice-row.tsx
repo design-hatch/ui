@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Platform, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { cx } from "../common/lib";
 import { Text } from "../common/text";
 
@@ -14,24 +14,8 @@ export type ChoiceRowProps = {
   testID?: string;
 };
 
-/**
- * iOS 没有复选和单选，React Native 会念成英文的“checkbox, checked”，中文翻译是空的；
- * 改用按钮加“已选定”，系统会念中文
- */
-function describe(role: "checkbox" | "radio", checked: boolean | "mixed", disabled: boolean) {
-  if (Platform.OS !== "ios")
-    return { accessibilityRole: role, accessibilityState: { checked, disabled } };
-  return {
-    accessibilityRole: "button" as const,
-    accessibilityState: { selected: checked === true, disabled },
-    accessibilityValue: checked === "mixed" ? { text: "部分选中" } : undefined,
-  };
-}
-
 /** 前面是框或圈，后面是文字，点文字也能选中。放在竖排里时整行都能点 */
 export function ChoiceRow({
-  role,
-  checked,
   onPress,
   mark,
   label,
@@ -40,15 +24,12 @@ export function ChoiceRow({
   className,
   testID,
 }: ChoiceRowProps & {
-  role: "checkbox" | "radio";
-  checked: boolean | "mixed";
   onPress: () => void;
   /** 画出框或圈 */
   mark: (pressed: boolean) => ReactNode;
 }) {
   return (
     <Pressable
-      {...describe(role, checked, disabled)}
       disabled={disabled}
       // 高 44，点按区域扩大到 48
       hitSlop={{ top: 2, bottom: 2 }}

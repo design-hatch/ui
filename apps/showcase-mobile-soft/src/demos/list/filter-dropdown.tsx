@@ -50,11 +50,7 @@ export function FilterDropdownDemo() {
             />
           </View>
           <View className="flex-1">
-            <View
-              collapsable={false}
-              importantForAccessibility={open ? "no-hide-descendants" : "auto"}
-              className="p-4"
-            >
+            <View collapsable={false} className="p-4">
               <ListGroup>
                 {["标题一", "标题二", "标题三"].map((title) => (
                   <ListItem key={title} title={title} onPress={() => {}} />

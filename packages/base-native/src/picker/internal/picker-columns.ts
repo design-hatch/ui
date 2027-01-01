@@ -48,8 +48,6 @@ type CascadeSource = {
   options: readonly PickerNode[];
   /** 从上级到下级，每一级选了哪个 */
   value?: readonly string[];
-  /** 读屏念的每一列的名称，例如 ["省", "市", "区"] */
-  labels?: readonly string[];
   onConfirm: (value: string[]) => void;
 };
 
@@ -61,8 +59,6 @@ export type PickerColumn<Draft> = {
   id: string;
   /** 是哪一种列，宽度、名称和单位由组件库按它定 */
   kind: "option" | "day" | "hour" | "minute" | "level";
-  /** 读屏念的名称。只有 level 有，别的由组件库定 */
-  label?: string;
   items: readonly string[];
   /** 停在第几项 */
   index: number;
@@ -215,7 +211,6 @@ function levelsOf(options: readonly PickerNode[], path: readonly string[]) {
 function cascadeMachine({
   options,
   value = [],
-  labels = [],
   onConfirm,
 }: CascadeSource): Machine<readonly string[]> {
   return {
@@ -226,7 +221,6 @@ function cascadeMachine({
       return levels.map((level, depth) => ({
         id: ["level", depth, ...chosen.slice(0, depth)].join("/"),
         kind: "level",
-        label: labels[depth],
         items: level.options.map((option) => option.label),
         index: level.index,
         pick: (index) => {

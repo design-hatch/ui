@@ -69,8 +69,8 @@ export function DrawerHomePage({
         surface="surface"
         title="首页"
         scrolled={scrolled}
-        leading={<IconButton icon={MenuIcon} label="打开菜单" onPress={() => setOpen(true)} />}
-        trailing={<IconButton icon={SearchIcon} label="搜索" onPress={onSearch} />}
+        leading={<IconButton icon={MenuIcon} onPress={() => setOpen(true)} />}
+        trailing={<IconButton icon={SearchIcon} onPress={onSearch} />}
       />
       <FlatList
         sections={SECTIONS}
@@ -92,7 +92,7 @@ export function DrawerHomePage({
         visible={open}
         onClose={() => setOpen(false)}
         header={
-          <View accessible className="flex-row items-center gap-3">
+          <View className="flex-row items-center gap-3">
             <Avatar name="张三" />
             <View className="flex-1">
               <Text

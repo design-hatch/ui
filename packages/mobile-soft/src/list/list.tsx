@@ -6,7 +6,6 @@ import { CheckIcon, ChevronRightIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
 import { usePressable } from "@ui/base-native/pressable";
-import { useRowActions } from "@ui/base-native/row-actions";
 import { Text } from "../common/text";
 import { withClasses } from "../parts/classes";
 
@@ -25,7 +24,7 @@ export type ListGroupClassNames = {
 
 export type ListGroupProps = {
   classNames?: ListGroupClassNames;
-  /** 卡片上方的小标题。传文字用默认的字样，读屏当作标题念；传节点原样放 */
+  /** 卡片上方的小标题。传文字用默认的字样；传节点原样放 */
   title?: ReactNode;
   /** 卡片下方的补充说明。传文字用默认的字样，传节点原样放 */
   footer?: ReactNode;
@@ -63,7 +62,6 @@ export function ListGroup({
     <View className={withClasses("gap-2", className)}>
       {typeof title === "string" ? (
         <Text
-          accessibilityRole="header"
           className={withClasses(
             cx("text-soft-sm text-soft-text-secondary", plain && "px-4"),
             classNames?.title,
@@ -134,19 +132,12 @@ export type ListRowProps = {
   trailing?: ReactNode;
   /** 中间有两行时打开：最小高度从 56 变成 80（变量 row、row-lg） */
   tall?: boolean;
-  /** 读屏念出选中。这一套不铺底色，对勾这类由里面的内容画 */
-  selected?: boolean;
   /**
-   * 不能点，读屏念成不可用。里面带 tone 的文字、用 useToneColor 取色的图标自己变淡，
+   * 不能点。里面带 tone 的文字、用 useToneColor 取色的图标自己变淡，
    * 别的内容用 useDisabled 读了自己处理
    */
   disabled?: boolean;
   onPress?: () => void;
-  /**
-   * 不能点的行整行念成一句。右边有内容时默认分开念，不然读屏操作不到开关这类控件；
-   * 右边只是文字、图标时打开
-   */
-  readAsOne?: boolean;
   /** 最外层，用来排布 */
   className?: string;
   testID?: string;
@@ -161,21 +152,13 @@ export function ListRow({
   children,
   trailing,
   tall = false,
-  selected = false,
   disabled = false,
   onPress,
-  readAsOne = !trailing,
   className,
   classNames,
   testID,
 }: ListRowProps) {
-  const { props, view, swept } = usePressable({
-    onPress,
-    disabled,
-    selected,
-    row: true,
-  });
-  const rowActions = useRowActions();
+  const { props, swept } = usePressable({ onPress, disabled, row: true });
 
   const row = (pressed: boolean) => (
     <View
@@ -198,13 +181,13 @@ export function ListRow({
 
   if (!onPress) {
     return (
-      <View accessible={readAsOne} {...view} {...rowActions} className={className} testID={testID}>
+      <View className={className} testID={testID}>
         {row(false)}
       </View>
     );
   }
   return (
-    <Pressable {...props} {...rowActions} className={className} testID={testID}>
+    <Pressable {...props} className={className} testID={testID}>
       {({ pressed }) => row(pressed && !swept)}
     </Pressable>
   );
@@ -298,11 +281,8 @@ export function ListItem({
         </>
       }
       tall={description !== undefined}
-      selected={selected}
       disabled={disabled}
       onPress={onPress}
-      // 右侧放了开关这类控件时，标题和控件分开念，其余的整行合成一句
-      readAsOne={!trailing}
       className={className}
       classNames={{ box: classNames?.box, content: classNames?.content }}
       testID={testID}

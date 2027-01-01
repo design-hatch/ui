@@ -138,12 +138,7 @@ export function MapPage({
 
   const marker = (place: Place) => (
     <MapPoint key={place.id} spot={place.spot} raised={place === selected}>
-      <MapMarker
-        icon={place.icon}
-        label={place.name}
-        selected={place === selected}
-        onPress={() => select(place)}
-      />
+      <MapMarker icon={place.icon} selected={place === selected} onPress={() => select(place)} />
     </MapPoint>
   );
 
@@ -257,10 +252,7 @@ function TurnOnLocation({
   return (
     <View className="gap-4 rounded-soft-3xl bg-soft-bg-raised p-4 shadow-soft-md">
       <View className="gap-1">
-        <Text
-          accessibilityRole="header"
-          className="text-soft-lg font-semibold text-soft-text-primary"
-        >
+        <Text className="text-soft-lg font-semibold text-soft-text-primary">
           打开定位，看看附近有什么
         </Text>
         <Text className="text-soft-md text-soft-text-secondary">

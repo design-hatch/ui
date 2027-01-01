@@ -15,8 +15,6 @@ const STAY = 5000;
 export type CarouselItem = {
   /** 传 null 表示还没拿到地址，显示占位 */
   image: ImageSourcePropType | null;
-  /** 图里是什么，读屏会念 */
-  label: string;
   onPress?: () => void;
 };
 
@@ -25,12 +23,10 @@ export type CarouselProps = {
   /** full 一次一张，左右各留 16；peek 露出下一张的一部分 */
   type?: "full" | "peek";
   /**
-   * 每 5 秒翻一张。手指按住时先停下，自己翻过以后就不再自动翻；滑到屏幕外面、开着“减弱动态效果”或读屏时也不翻。
+   * 每 5 秒翻一张。手指按住时先停下，自己翻过以后就不再自动翻；滑到屏幕外面、开着“减弱动态效果”时也不翻。
    * 换到别的页面后它还在后面的，由使用方改成 false
    */
   autoPlay?: boolean;
-  /** 读屏念的名称 */
-  accessibilityLabel?: string;
   /** 只用来排布。左右已经留了 16，外面不要再留 */
   className?: string;
   testID?: string;
@@ -41,7 +37,6 @@ export function Carousel({
   items,
   type = "full",
   autoPlay = false,
-  accessibilityLabel = "轮播图",
   className,
   testID,
 }: CarouselProps) {
@@ -52,13 +47,6 @@ export function Carousel({
     gap: GAPS[type],
     margin: MARGIN,
     stay: autoPlay ? STAY : undefined,
-    spoken: {
-      label: accessibilityLabel,
-      value: (page) => `第 ${page + 1} 张，共 ${count} 张，${items[page]?.label}`,
-      next: "下一张",
-      previous: "上一张",
-    },
-    onOpen: (page) => items[page]?.onPress,
   });
   if (count === 0) return null;
 
@@ -79,7 +67,7 @@ export function Carousel({
         ))}
       </ScrollView>
       {count > 1 && (
-        <View importantForAccessibility="no-hide-descendants" className="mt-2 items-center">
+        <View className="mt-2 items-center">
           <PageIndicator index={index} count={count} />
         </View>
       )}

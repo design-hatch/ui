@@ -9,12 +9,7 @@ import { useColor } from "@ui/mobile-soft/lib";
 export function BrandLogo() {
   const color = useColor("brand-on-solid");
   return (
-    <View
-      // 下面写着名称，标志只是装饰，读屏跳过
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      className="h-18 w-18 items-center justify-center rounded-soft-2xl bg-soft-brand-solid"
-    >
+    <View className="h-18 w-18 items-center justify-center rounded-soft-2xl bg-soft-brand-solid">
       <Svg width={40} height={40} viewBox="0 0 100 100">
         <Path
           fill={color}

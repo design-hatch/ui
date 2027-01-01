@@ -11,7 +11,6 @@ import {
   useLongPressMenu,
 } from "@ui/base-native/long-press-menu";
 import { usePressable } from "@ui/base-native/pressable";
-import { RowActions } from "@ui/base-native/row-actions";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { Overlay } from "../common/overlay";
 import { PopIn } from "../common/pop-in";
@@ -44,7 +43,7 @@ export type ContextMenuProps = {
   defaultOpen?: boolean;
   /** 例如正在批量选择 */
   disabled?: boolean;
-  /** 长按的条目。自己写的条目要用 useRowActions，读屏才打得开菜单 */
+  /** 长按的条目 */
   children: ReactNode;
   /** 只用来排布，例如 self-end */
   className?: string;
@@ -66,14 +65,13 @@ export function ContextMenu({
     disabled,
     defaultOpen,
     onLongPress: () => haptic("long-press"),
-    label: "更多操作",
   });
 
   return (
     <>
       <GestureDetector gesture={menu.gesture}>
         <View ref={menu.ref} collapsable={false} className={className} testID={testID}>
-          <RowActions actions={menu.rowActions}>{children}</RowActions>
+          {children}
         </View>
       </GestureDetector>
       <Overlay visible={menu.visible} onDismiss={menu.close} onClosed={menu.onClosed}>
@@ -135,8 +133,6 @@ function Menu({
       <Animated.View
         // 只是让人看清在操作哪一条，点它和点遮罩一样
         pointerEvents="none"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
         style={[
           { position: "absolute", left: lit.x, top: lit.y, width: lit.width, height: lit.height },
           fade,

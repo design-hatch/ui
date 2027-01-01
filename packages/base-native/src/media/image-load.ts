@@ -16,11 +16,8 @@ export type ImageLoad = {
   retry: () => void;
   /** 写在 Image 的 key 上：换了图或重试时重新挂载，才会重新加载 */
   key: string;
-  /** 展开到 Image 上。图里是什么由外面念，读屏不停在图上 */
-  image: Pick<
-    ImageProps,
-    "accessible" | "fadeDuration" | "importantForAccessibility" | "onError" | "onLoad"
-  >;
+  /** 展开到 Image 上 */
+  image: Pick<ImageProps, "fadeDuration" | "onError" | "onLoad">;
 };
 
 /** 一张图加载到哪一步，失败以后怎么重试。占位和失败时画什么由组件库定。规格见 docs/mobile/behavior.md */
@@ -42,8 +39,6 @@ export function useImageLoad({ source, onStateChange }: ImageLoadOptions): Image
       fadeDuration: 0,
       onLoad: () => setResult({ key, state: "loaded" }),
       onError: () => setResult({ key, state: "error" }),
-      accessible: false,
-      importantForAccessibility: "no",
     },
   };
 }

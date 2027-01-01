@@ -46,8 +46,6 @@ export function Checkbox({ value, onValueChange, error = false, ...row }: Checkb
   return (
     <ChoiceRow
       {...row}
-      role="checkbox"
-      checked={value}
       onPress={toggle}
       mark={(pressed) => (
         <View

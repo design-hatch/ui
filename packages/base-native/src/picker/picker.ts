@@ -34,10 +34,9 @@ export function usePicker({ visible, source, today }: PickerOptions): PickerStat
     if (visible) setDraft(machine.start());
   }
   return {
-    columns: machine.columns(draft).map(({ id, kind, label, items, index, pick }) => ({
+    columns: machine.columns(draft).map(({ id, kind, items, index, pick }) => ({
       id,
       kind,
-      label,
       items,
       index,
       onChange: (next: number) => setDraft(pick(next)),

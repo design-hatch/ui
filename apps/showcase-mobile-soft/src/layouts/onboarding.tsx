@@ -97,21 +97,11 @@ export function OnboardingPage({
           setPage(Math.min(PAGES.length - 1, Math.max(0, next)));
         }}
       >
-        {PAGES.map(({ art: Art, title, text }, index) => (
-          <View
-            key={title}
-            // 读屏只念眼前的这一页
-            accessibilityElementsHidden={index !== page}
-            importantForAccessibility={index === page ? "auto" : "no-hide-descendants"}
-            className="gap-6 pt-2"
-            style={{ ...sides, width }}
-          >
+        {PAGES.map(({ art: Art, title, text }) => (
+          <View key={title} className="gap-6 pt-2" style={{ ...sides, width }}>
             <Art />
             <View className="gap-2">
-              <Text
-                accessibilityRole="header"
-                className="text-center text-soft-3xl font-bold leading-8 text-soft-text-primary"
-              >
+              <Text className="text-center text-soft-3xl font-bold leading-8 text-soft-text-primary">
                 {title}
               </Text>
               <Text className="text-center text-soft-lg text-soft-text-secondary">{text}</Text>

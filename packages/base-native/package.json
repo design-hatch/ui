@@ -8,7 +8,6 @@
     "dist"
   ],
   "exports": {
-    "./announce": "./src/accessibility/announce.ts",
     "./bubble": "./src/overlay/bubble.ts",
     "./calendar": "./src/picker/calendar.ts",
     "./carousel": "./src/page/carousel.ts",
@@ -39,8 +38,6 @@
     "./pressable": "./src/press/pressable.ts",
     "./progress": "./src/motion/progress.ts",
     "./pull-refresh": "./src/list/pull-refresh.tsx",
-    "./rating": "./src/picker/rating.ts",
-    "./row-actions": "./src/accessibility/row-actions.tsx",
     "./scrolled": "./src/page/scrolled.ts",
     "./search-field": "./src/input/search-field.ts",
     "./sheet-drag": "./src/overlay/sheet-drag.ts",
@@ -48,7 +45,6 @@
     "./sheet-list": "./src/overlay/sheet-list.ts",
     "./sides": "./src/page/sides.ts",
     "./slider": "./src/picker/slider.ts",
-    "./spoken": "./src/accessibility/spoken.ts",
     "./stepper": "./src/input/stepper.ts",
     "./swap-layer": "./src/motion/swap-layer.tsx",
     "./swipe-row": "./src/list/swipe-row.ts",

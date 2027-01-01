@@ -54,13 +54,7 @@ export function EntryGrid({ items, columns = 4, className, testID }: EntryGridPr
 function EntryItem({ label, icon: Icon, onPress, unread, disabled = false }: EntryItemProps) {
   const iconColor = useColor(disabled ? "text-disabled" : "brand-text");
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      className="flex-1"
-    >
+    <Pressable disabled={disabled} onPress={onPress} className="flex-1">
       {({ pressed }) => (
         <View className="items-center gap-1.5">
           <View
@@ -81,11 +75,9 @@ function EntryItem({ label, icon: Icon, onPress, unread, disabled = false }: Ent
           >
             {label}
           </Text>
-          {/* 写在名称后面，读屏先念名称 */}
           {unread ? (
             <Badge
               count={unread === true ? undefined : unread}
-              accessibilityLabel={unread === true ? "有新内容" : `${unread} 条未读`}
               className={cx(
                 "absolute left-1/2",
                 unread === true ? "top-0.5 ml-[13px]" : "-top-[3px] ml-2",

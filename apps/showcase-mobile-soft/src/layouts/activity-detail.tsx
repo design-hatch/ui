@@ -166,10 +166,7 @@ export function ActivityDetailPage({
                 <Tag key={tag.label} {...tag} />
               ))}
             </View>
-            <Text
-              accessibilityRole="header"
-              className="text-soft-3xl font-bold leading-8 text-soft-text-primary"
-            >
+            <Text className="text-soft-3xl font-bold leading-8 text-soft-text-primary">
               {activity.title}
             </Text>
             <ListGroup divider={50}>
@@ -232,9 +229,7 @@ export function ActivityDetailPage({
           title={activity.title}
           scrolled
           leading={onBack && <TopBarBack onPress={onBack} />}
-          trailing={
-            <IconButton icon={EllipsisIcon} label="更多" onPress={() => setSheet("more")} />
-          }
+          trailing={<IconButton icon={EllipsisIcon} onPress={() => setSheet("more")} />}
           className="absolute inset-x-0 top-0"
         />
       ) : (

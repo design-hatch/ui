@@ -1,5 +1,4 @@
 import { type ImageLoadOptions, useImageLoad } from "@ui/base-native/image-load";
-import { spokenState } from "@ui/base-native/spoken";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 import { ImageIcon, ImageOffIcon } from "./icons";
 import { useColor } from "./lib";
@@ -11,14 +10,11 @@ export type { ImageState } from "@ui/base-native/image-load";
 export type ImageFillProps = {
   /** 传 null 表示还没拿到地址，一直显示加载中 */
   source: ImageLoadOptions["source"];
-  /** 图里是什么。不传就是装饰，读屏跳过 */
-  accessibilityLabel?: string;
-  /** 图片外面整块念成一句时用，例如图片放在一条能长按的条目里：里面的“点按重试”读屏点不到，要在外面说明并给出操作 */
   onStateChange?: ImageLoadOptions["onStateChange"];
 };
 
 /** 铺满父级的一张图，裁掉多出来的部分；加载中和加载失败时显示占位。图片、卡片、轮播共用，圆角和高度由父级决定 */
-export function ImageFill({ source, accessibilityLabel, onStateChange }: ImageFillProps) {
+export function ImageFill({ source, onStateChange }: ImageFillProps) {
   const { state, retry, key, image } = useImageLoad({ source, onStateChange });
   const loadingColor = useColor("text-disabled");
   const errorColor = useColor("text-secondary");
@@ -35,13 +31,7 @@ export function ImageFill({ source, accessibilityLabel, onStateChange }: ImageFi
         />
       )}
       {state === "error" ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${accessibilityLabel ?? "图片"}，加载失败`}
-          accessibilityHint="点按重试"
-          onPress={retry}
-          className="flex-1"
-        >
+        <Pressable onPress={retry} className="flex-1">
           {({ pressed }) => (
             <View className="flex-1 items-center justify-center gap-1">
               <PressLayer pressed={pressed} />
@@ -51,13 +41,7 @@ export function ImageFill({ source, accessibilityLabel, onStateChange }: ImageFi
           )}
         </Pressable>
       ) : (
-        <View
-          accessible={accessibilityLabel !== undefined}
-          accessibilityRole="image"
-          accessibilityLabel={accessibilityLabel}
-          {...spokenState({ busy: state === "loading" })}
-          className="flex-1 items-center justify-center"
-        >
+        <View className="flex-1 items-center justify-center">
           {state === "loading" && <ImageIcon size={32} color={loadingColor} />}
         </View>
       )}

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Image, type ImageSourcePropType, StyleSheet, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
-import { type CropArea, type CropTexts, useCrop } from "@ui/base-native/crop";
+import { type CropArea, useCrop } from "@ui/base-native/crop";
 import { Cutout, type Frame, type Size } from "../common/cutout";
 import { cx } from "../common/lib";
 import { motion } from "../common/motion";
@@ -15,17 +15,6 @@ export type { CropArea } from "@ui/base-native/crop";
 const MARGIN = 16;
 /** 框下面的提示占多高：间隔 24，一行字 21 */
 const HINT = 45;
-
-const TEXTS: CropTexts = {
-  label: "裁剪图片",
-  zoomed: (zoom) => `放大到 ${zoom} 倍`,
-  zoomIn: "放大",
-  zoomOut: "缩小",
-  left: "图片左移",
-  right: "图片右移",
-  up: "图片上移",
-  down: "图片下移",
-};
 
 export type CropFrameProps = {
   image: ImageSourcePropType;
@@ -99,7 +88,7 @@ function Cropper({
     height,
   };
 
-  const crop = useCrop({ motion, imageSize, frame, aspect, maxZoom, onCropChange, texts: TEXTS });
+  const crop = useCrop({ motion, imageSize, frame, aspect, maxZoom, onCropChange });
   // 先取出来：整个 crop 带进动画样式，会把手势也复制到界面线程
   const { touching } = crop;
   const lines = useAnimatedStyle(() => ({ opacity: touching.get() }));
@@ -113,7 +102,6 @@ function Cropper({
               source={image}
               fadeDuration={0}
               resizeMode="stretch"
-              accessible={false}
               style={{ width: "100%", height: "100%" }}
             />
           </Animated.View>

@@ -1,5 +1,5 @@
 import { type ComponentRef, type ReactNode, useEffect, useState } from "react";
-import { type AccessibilityActionEvent, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { GestureDetector, useNativeGesture, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
   scrollTo,
@@ -13,7 +13,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
+import { scheduleOnRN } from "react-native-worklets";
 import { Environment } from "./environment";
 import { SheetHeader } from "./sheet";
 import { DURATION, EASING, move } from "./motion";
@@ -39,11 +39,6 @@ export type MapSheetProps = {
 };
 
 const LEVELS: readonly MapSheetLevel[] = ["title", "half", "full"];
-const SPOKEN: Record<MapSheetLevel, string> = {
-  title: "只留标题",
-  half: "露出一部分",
-  full: "已全部展开",
-};
 /** 松手时按现在的速度再走多久来决定停在哪里，单位秒 */
 const GLIDE = 0.15;
 
@@ -157,18 +152,9 @@ function MapPanel({
     },
   });
 
-  // 读屏时不能拖，标题那一条换成“展开”和“收起”
-  const act = ({ nativeEvent: { actionName } }: AccessibilityActionEvent) => {
-    const next = LEVELS[LEVELS.indexOf(level) + (actionName === "increment" ? 1 : -1)];
-    if (next) scheduleOnUI(settle, next);
-  };
-
   return (
-    // 位移写在 GestureDetector 外面：它的大小不跟着里面的位移走，Android 读屏会把露在它外面的几条当成在屏幕外
     <Animated.View
       pointerEvents={visible ? "auto" : "none"}
-      accessibilityElementsHidden={!visible}
-      importantForAccessibility={visible ? "auto" : "no-hide-descendants"}
       style={[
         { position: "absolute", top: 0, width: "100%", maxWidth: WIDEST, height: full },
         slide,
@@ -181,18 +167,7 @@ function MapPanel({
           className="flex-1 rounded-t-soft-3xl bg-soft-bg-raised shadow-[0_0_40px_var(--soft-shadow-lg-color)]"
           style={sides}
         >
-          <View
-            accessible
-            accessibilityRole="adjustable"
-            accessibilityLabel={title}
-            accessibilityValue={{ text: SPOKEN[level] }}
-            accessibilityActions={[
-              { name: "increment", label: "展开" },
-              { name: "decrement", label: "收起" },
-            ]}
-            onAccessibilityAction={act}
-            onLayout={(event) => setHeader(event.nativeEvent.layout.height)}
-          >
+          <View onLayout={(event) => setHeader(event.nativeEvent.layout.height)}>
             <SheetHeader title={title} />
           </View>
           <GestureDetector gesture={scroll}>
@@ -203,8 +178,6 @@ function MapPanel({
               scrollEnabled={level === "full"}
               onScroll={onScroll}
               onContentSizeChange={(_, next) => setContent(next - insets.bottom)}
-              accessibilityElementsHidden={level === "title"}
-              importantForAccessibility={level === "title" ? "no-hide-descendants" : "auto"}
               style={{ flex: 1 }}
               contentContainerStyle={{ paddingBottom: insets.bottom }}
             >

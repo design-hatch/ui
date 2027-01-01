@@ -1,7 +1,6 @@
 import { type ImageSourcePropType, Pressable, View } from "react-native";
 import { Avatar } from "@ui/mobile-soft/avatar";
 import { CameraIcon, RotateCwIcon } from "@ui/mobile-soft/icons";
-import { spokenState } from "@ui/base-native/spoken";
 import { cx, useColor } from "@ui/mobile-soft/lib";
 import { PressLayer } from "@ui/mobile-soft/press-layer";
 import { Spinner } from "@ui/mobile-soft/spinner";
@@ -45,11 +44,6 @@ export function AvatarUpload({
 
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={text}
-      {...spokenState({ disabled: uploading, busy: uploading })}
-      // 失败时主动念出来
-      accessibilityLiveRegion={failed ? "polite" : "none"}
       disabled={uploading}
       onPress={failed ? onRetry : onPress}
       testID={testID}

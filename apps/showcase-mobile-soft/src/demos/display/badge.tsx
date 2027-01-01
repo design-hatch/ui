@@ -36,11 +36,11 @@ export function BadgeDemo() {
       <View className="flex-row gap-6">
         <View>
           <Avatar name="张三" />
-          <Badge count={3} accessibilityLabel="3 条未读" className="absolute -right-1 -top-1" />
+          <Badge count={3} className="absolute -right-1 -top-1" />
         </View>
         <View>
           <Avatar />
-          <Badge accessibilityLabel="有新内容" className="absolute right-0 top-0" />
+          <Badge className="absolute right-0 top-0" />
         </View>
       </View>
     </Section>

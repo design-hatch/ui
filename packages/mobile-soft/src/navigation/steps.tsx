@@ -30,13 +30,6 @@ export type StepsProps = {
 
 type StepState = "done" | "current" | "upcoming" | "error";
 
-const SPOKEN: Record<StepState, string> = {
-  done: "已完成",
-  current: "当前步骤",
-  upcoming: "未开始",
-  error: "出错",
-};
-
 /** 步骤条 Steps：说明一共几步、现在到哪一步，只看不能点 */
 export function Steps({
   items,
@@ -49,7 +42,7 @@ export function Steps({
   if (variant === "compact") {
     const index = Math.min(current, items.length - 1);
     return (
-      <View accessible testID={testID} className={cx("gap-2", className)}>
+      <View testID={testID} className={cx("gap-2", className)}>
         <View className="flex-row items-center justify-between gap-3">
           <Text className="shrink text-soft-lg font-soft-semibold text-soft-text-primary">
             {items[index]?.title}
@@ -106,13 +99,10 @@ const CIRCLES: Record<StepState, string> = {
   error: "border-soft-error-solid bg-soft-error-solid",
 };
 
-const spoken = ({ index, title, state }: StepProps) =>
-  `第 ${index + 1} 步，${title}，${SPOKEN[state]}`;
-
 function HorizontalStep(step: StepProps) {
   const { title, index, last, state } = step;
   return (
-    <View accessible accessibilityLabel={spoken(step)} className="flex-1 items-center gap-1.5">
+    <View className="flex-1 items-center gap-1.5">
       <View className="flex-row items-center gap-1 self-stretch">
         {/* 第一步前面、最后一步后面的线不显示，只占位置 */}
         <Line
@@ -130,11 +120,7 @@ function HorizontalStep(step: StepProps) {
 function VerticalStep(step: StepProps) {
   const { title, description, index, last, state } = step;
   return (
-    <View
-      accessible
-      accessibilityLabel={[spoken(step), description].filter(Boolean).join("，")}
-      className="min-h-18 flex-row gap-3"
-    >
+    <View className="min-h-18 flex-row gap-3">
       <View className="items-center gap-1">
         <Circle index={index} state={state} />
         <Line filled={state === "done"} className={cx("w-0.5 flex-1", last && "opacity-0")} />

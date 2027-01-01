@@ -8,10 +8,9 @@ import { View } from "react-native";
 // 这个应用里前面带头像、小图、标志的列表项，用组件库的 ListRow 拼的。
 // 组件库的 ListItem 只收文字和图标，要放别的就像这样自己拼一个
 
-export type MediaItemProps = Pick<
-  ListRowProps,
-  "selected" | "disabled" | "onPress" | "className" | "testID"
-> & {
+export type MediaItemProps = Pick<ListRowProps, "disabled" | "onPress" | "className" | "testID"> & {
+  /** 从几行里选一个时，选中的那一行：右侧换成对勾 */
+  selected?: boolean;
   /** 前面放的东西，例如头像、小图。占 40 宽，居中。分割线的缩进用 68 */
   leading: ReactNode;
   title: string;
@@ -55,11 +54,8 @@ export function MediaItem({
         </>
       }
       tall={description !== undefined}
-      selected={selected}
       disabled={disabled}
       onPress={onPress}
-      // 右侧放了开关这类控件时，标题和控件分开念，其余的整行合成一句
-      readAsOne={!trailing}
       className={className}
       testID={testID}
     >

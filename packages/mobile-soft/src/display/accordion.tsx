@@ -49,9 +49,7 @@ export function AccordionItem({
   });
   const iconColor = useColor(disabled ? "text-disabled" : "text-secondary");
   const { props } = usePressable({
-    label: title,
     disabled,
-    expanded,
     onPress: toggle,
   });
 

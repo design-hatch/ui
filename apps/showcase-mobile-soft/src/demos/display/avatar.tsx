@@ -47,7 +47,7 @@ export function AvatarDemo() {
           </Text>
         </View>
         <View className="flex-row items-center gap-3">
-          <AvatarGroup total={8} accessibilityLabel="张三、李四、王五等 8 人">
+          <AvatarGroup total={8}>
             <Avatar name="张三" />
             <Avatar name="李四" />
             <Avatar name="王五" />

@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect } from "react";
 import { type ImageSourcePropType, Pressable, View } from "react-native";
 import Animated, {
   cancelAnimation,
@@ -16,11 +16,9 @@ import { ContextMenu, type ContextMenuProps } from "@ui/mobile-soft/context-menu
 import { Image } from "@ui/mobile-soft/image";
 import { cx, useColor } from "@ui/mobile-soft/lib";
 import { PressLayer } from "@ui/mobile-soft/press-layer";
-import { RowActions, useRowActions } from "@ui/base-native/row-actions";
 import { Spinner } from "@ui/mobile-soft/spinner";
 import { StatusIcon } from "@ui/mobile-soft/status-icon";
 import { Text } from "@ui/mobile-soft/text";
-import { formatSize } from "@ui/base-native/file-size";
 import { UploadFileItem, type UploadFileItemProps } from "./upload-file-item";
 import { useSides } from "@ui/mobile-soft/use-sides";
 
@@ -33,8 +31,6 @@ type MessageContent =
       type: "image";
       /** 传 null 表示还没拿到地址，显示加载中 */
       image: ImageSourcePropType | null;
-      /** 图里是什么，给读屏念 */
-      description?: string;
       /** 点图片，例如看大图 */
       onPress?: () => void;
     }
@@ -56,14 +52,12 @@ type MessageBase = {
 /** 对方的消息，在左边 */
 type OtherMessage = MessageBase & {
   side: "other";
-  /** 是谁说的，只给读屏念，每一条都要传。画面上的名字写在 header */
-  speaker: string;
   /**
    * 气泡左边，一般是 md 的 Avatar，宽 40。同一个人接着发的第二条起不传：位置留着，气泡才对得齐。
    * 中间隔了自己的消息、时间或系统提示，就算新的一组。整个对话都不放头像时传 null，不留位置
    */
   avatar?: ReactNode;
-  /** 气泡上面，一般是名字，传文字就按名字的样子画；同一组的第二条起不传。读屏不念，念 speaker */
+  /** 气泡上面，一般是名字，传文字就按名字的样子画；同一组的第二条起不传 */
   header?: ReactNode;
 } & (MessageContent | { type: "typing" });
 
@@ -104,8 +98,7 @@ export function MessageBubble(props: MessageBubbleProps) {
         {props.avatar !== null && <View className="w-10">{props.avatar}</View>}
         <View className="shrink items-start gap-1">
           {props.header !== undefined && (
-            // 是谁说的，和气泡一起念
-            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <View>
               {typeof props.header === "string" ? (
                 <Text numberOfLines={1} className="text-soft-xs text-soft-text-secondary">
                   {props.header}
@@ -131,21 +124,13 @@ export function MessageBubble(props: MessageBubbleProps) {
       </View>
       {state === "failed" && <Resend onPress={onResend} />}
       {state === "sent" && read && (
-        <Text
-          accessible={false}
-          importantForAccessibility="no"
-          className="text-soft-xs text-soft-text-secondary"
-        >
-          已读
-        </Text>
+        <Text className="text-soft-xs text-soft-text-secondary">已读</Text>
       )}
     </View>
   );
 }
 
-const STATES = { sent: "", sending: "正在发送", failed: "没发出去" } as const;
-
-/** 气泡里的内容，读屏念成一句 */
+/** 气泡里的内容 */
 function Content(props: MessageBubbleProps) {
   const self = props.side === "self";
   const state = (self && props.state) || "sent";
@@ -156,63 +141,36 @@ function Content(props: MessageBubbleProps) {
 
   if (props.type === "typing") {
     return (
-      <View
-        accessible
-        accessibilityLabel={`${props.speaker}正在输入`}
-        accessibilityLiveRegion="polite"
-        className="h-10 flex-row items-center gap-1 rounded-soft-2xl rounded-tl-soft-sm bg-soft-bg-surface px-4 shadow-soft-sm"
-      >
+      <View className="h-10 flex-row items-center gap-1 rounded-soft-2xl rounded-tl-soft-sm bg-soft-bg-surface px-4 shadow-soft-sm">
         <TypingDots />
       </View>
     );
   }
 
-  const status = self && state === "sent" && props.read ? "已读" : STATES[state];
-  const spoken = (what: string) =>
-    [self ? "我" : props.speaker, what, status].filter(Boolean).join("，");
-
   switch (props.type) {
     case "image":
       return (
-        <ImageContent
-          image={props.image}
-          label={spoken(props.description ? `图片，${props.description}` : "图片")}
-          onPress={props.onPress}
-          width={Math.min(213, max)}
-        />
+        <ImageContent image={props.image} onPress={props.onPress} width={Math.min(213, max)} />
       );
     case "file": {
       const sending = self && state === "sending";
       const cancel = sending ? props.onCancel : undefined;
       return (
-        // 整个文件念成一句，里面的取消按钮读屏点不到，改成一个操作
-        <RowActions
-          actions={cancel ? [{ name: "cancel", label: "取消发送", onPress: cancel }] : []}
-        >
-          <Bubble
-            label={spoken(`文件 ${props.file.name}，${formatSize(props.file.size)}`)}
-            progress={sending ? (props.progress ?? 0) : undefined}
-            onPress={props.onPress}
-            rounded="rounded-soft-2xl"
-          >
-            <View
-              importantForAccessibility="no-hide-descendants"
-              style={{ width: Math.min(272, max) }}
-            >
-              <UploadFileItem
-                {...props.file}
-                state={sending ? "uploading" : "done"}
-                progress={self ? props.progress : undefined}
-                onRemove={cancel}
-              />
-            </View>
-          </Bubble>
-        </RowActions>
+        <Bubble onPress={props.onPress} rounded="rounded-soft-2xl">
+          <View style={{ width: Math.min(272, max) }}>
+            <UploadFileItem
+              {...props.file}
+              state={sending ? "uploading" : "done"}
+              progress={self ? props.progress : undefined}
+              onRemove={cancel}
+            />
+          </View>
+        </Bubble>
       );
     }
     default:
       return (
-        <Bubble label={spoken(props.text)}>
+        <Bubble>
           <View
             style={{ maxWidth: max }}
             className={cx(
@@ -231,70 +189,39 @@ function Content(props: MessageBubbleProps) {
 
 function ImageContent({
   image,
-  label,
   onPress,
   width,
 }: {
   image: ImageSourcePropType | null;
-  label: string;
   onPress?: () => void;
   width: number;
 }) {
-  const [failed, setFailed] = useState(false);
-  /** 每重试一次加一，让图片重新加载 */
-  const [attempt, setAttempt] = useState(0);
-  const retry = () => setAttempt(attempt + 1);
   return (
-    // 整张图念成一句，里面的“点按重试”读屏点不到，改成一个操作
-    <RowActions actions={failed ? [{ name: "retry", label: "重新加载", onPress: retry }] : []}>
-      <Bubble
-        label={failed ? `${label}，加载失败` : label}
-        onPress={onPress}
-        rounded="rounded-soft-xl"
-      >
-        <View style={{ width }}>
-          <Image
-            key={attempt}
-            source={image}
-            onStateChange={(state) => setFailed(state === "error")}
-          />
-        </View>
-      </Bubble>
-    </RowActions>
+    <Bubble onPress={onPress} rounded="rounded-soft-xl">
+      <View style={{ width }}>
+        <Image source={image} />
+      </View>
+    </Bubble>
   );
 }
 
-/** 读屏念的那个元素，长按菜单的操作也接在这里。传了 onPress 才能点 */
+/** 气泡外面的一层。传了 onPress 才能点 */
 function Bubble({
-  label,
-  progress,
   onPress,
   rounded,
   children,
 }: {
-  label: string;
-  progress?: number;
   onPress?: () => void;
   /** 按下时那一层的圆角 */
   rounded?: string;
   children: ReactNode;
 }) {
-  const { props, view, swept } = usePressable({ onPress, label, row: true });
-  const spoken = {
-    accessible: true,
-    accessibilityValue:
-      progress === undefined ? undefined : { min: 0, max: 100, now: Math.round(progress) },
-    ...useRowActions(),
-  };
+  const { props, swept } = usePressable({ onPress, row: true });
   if (!onPress) {
-    return (
-      <View {...view} {...spoken}>
-        {children}
-      </View>
-    );
+    return <View>{children}</View>;
   }
   return (
-    <Pressable {...props} {...spoken}>
+    <Pressable {...props}>
       {({ pressed }) => (
         <>
           {children}

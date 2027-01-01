@@ -159,7 +159,7 @@ export function Button({
   const iconColor = useColor(look.icon);
   const spinnerColor = useColor(look.spinner);
   const LeadingIcon = status === "done" ? CheckIcon : status === "failed" ? RefreshIcon : icon;
-  const button = usePressable({ label, onPress, status, disabled });
+  const button = usePressable({ onPress, status, disabled });
   // box 里的留白和间隔要写在放内容的那一层，其余写在外面撑高度的那一层
   const [spacing, box] = splitSpacing(classNames?.box);
   const background = classNames?.background;

@@ -8,7 +8,7 @@ import { sweptSideways } from "./press-state";
 export function useSwept(onPress: (() => void) | undefined) {
   /** 画面用：一直留到下次按下，免得松手后按下的样子又闪一下 */
   const [swept, setSwept] = useState(false);
-  /** 松手时看它。手指离开就清掉：读屏的点击没有按下这一步，不能被上一次划过挡住 */
+  /** 松手时看它。手指离开就清掉，下一次点击不能被上一次划过挡住 */
   const ignore = useRef(false);
   const from = useRef({ x: 0, y: 0 });
   const clear = () => {

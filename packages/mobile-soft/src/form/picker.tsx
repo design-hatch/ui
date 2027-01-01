@@ -28,7 +28,7 @@ export function Picker({ visible, onClose, title, testID, ...source }: PickerPro
 
 /** 弹层里并排的几列滚轮，收拢到中间 */
 function WheelSheet({ sheet, source }: { sheet: SheetProps; source: PickerSource }) {
-  const { visible, onClose, title } = sheet;
+  const { visible, onClose } = sheet;
   const { columns, confirm } = usePicker({ visible, source, today: "今天" });
   return (
     <BottomSheet
@@ -50,7 +50,7 @@ function WheelSheet({ sheet, source }: { sheet: SheetProps; source: PickerSource
             items={column.items}
             index={column.index}
             onChange={column.onChange}
-            {...lookOf(column, index, { title, type: source.type })}
+            {...lookOf(column, source.type)}
             edge={
               columns.length === 1
                 ? "both"
@@ -67,24 +67,23 @@ function WheelSheet({ sheet, source }: { sheet: SheetProps; source: PickerSource
   );
 }
 
-/** 每种列叫什么、多宽、带什么单位 */
+/** 每种列多宽、带什么单位 */
 function lookOf(
-  { kind, label }: PickerWheel,
-  index: number,
-  { title, type }: { title: string; type: PickerSource["type"] },
-): Pick<WheelProps, "label" | "unit" | "width"> {
+  { kind }: PickerWheel,
+  type: PickerSource["type"],
+): Pick<WheelProps, "unit" | "width"> {
   // 和日期排在一起时窄一些
   const time = type === "datetime" ? 36 : 44;
   switch (kind) {
     case "option":
-      return { label: title, width: 240 };
+      return { width: 240 };
     case "day":
-      return { label: "日期", width: 164 };
+      return { width: 164 };
     case "hour":
-      return { label: "小时", unit: "时", width: time };
+      return { unit: "时", width: time };
     case "minute":
-      return { label: "分钟", unit: "分", width: time };
+      return { unit: "分", width: time };
     case "level":
-      return { label: label ?? `第 ${index + 1} 级`, width: 108 };
+      return { width: 108 };
   }
 }

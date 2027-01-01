@@ -1,4 +1,3 @@
-import { useAnnounce } from "@ui/base-native/announce";
 import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { Popup } from "../common/popup";
@@ -26,7 +25,7 @@ export type DialogProps = {
    * 接着弹别的浮层不用等；没轮到出现就被关掉的不会调用
    */
   onClosed?: () => void;
-  /** 传文字用默认的字样，读屏当作标题念；传节点原样放 */
+  /** 传文字用默认的字样；传节点原样放 */
   title: ReactNode;
   /** 标题下面的一段话。传文字用默认的字样，传节点原样放 */
   message?: ReactNode;
@@ -42,7 +41,7 @@ export type DialogProps = {
   actions: ReactNode;
   /** 操作上下排，每个占满一行：主要的写在前面，次要的用 ghost */
   stacked?: boolean;
-  /** Android 返回键和读屏的返回手势。不传就不响应；正在做的时候不要传 */
+  /** Android 返回键。不传就不响应；正在做的时候不要传 */
   onRequestClose?: () => void;
   testID?: string;
 };
@@ -83,7 +82,6 @@ export function Dialog({
         <View className={children ? "gap-4" : "gap-2"}>
           {typeof title === "string" ? (
             <Text
-              accessibilityRole="header"
               className={withClasses(
                 "text-center text-soft-xl font-soft-semibold text-soft-text-primary",
                 classNames?.title,
@@ -118,6 +116,5 @@ export function Dialog({
 }
 
 function DialogError({ text }: { text: string }) {
-  useAnnounce(text);
   return <Text className="text-center text-soft-md text-soft-error-text">{text}</Text>;
 }

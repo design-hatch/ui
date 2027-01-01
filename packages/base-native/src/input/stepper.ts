@@ -4,8 +4,6 @@ import { committedValue, digitsOf } from "./internal/stepper-value";
 import { type TextInputState, useTextInput } from "./text-input";
 
 export type StepperOptions = {
-  /** 读屏念的名字 */
-  label: string;
   value: number;
   onChange?: (value: number) => void;
   /** 下限和上限都是不小于 0 的整数 */
@@ -30,7 +28,6 @@ export type StepperState = {
 
 /** 数字步进器的值、加减和直接输入。规格见 docs/mobile/behavior.md */
 export function useStepper({
-  label,
   value,
   onChange,
   min,
@@ -50,7 +47,6 @@ export function useStepper({
     update(clamp(current + by, min, max));
   };
   const input = useTextInput({
-    label,
     value: shown,
     disabled,
     onChangeText: (text) => {

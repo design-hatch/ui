@@ -1,4 +1,3 @@
-import { useAnnounce } from "@ui/base-native/announce";
 import { Button } from "../basic/button";
 import { ArrowUpIcon } from "../common/icons";
 import { useColor } from "../common/lib";
@@ -18,7 +17,6 @@ export type LoadMoreProps = {
 /** 上拉加载 LoadMore：接在列表最后。FlatList 传 loadMore 就会自带；一条一张卡片的列表接在最后一张下面 */
 export function LoadMore({ status, onRetry }: LoadMoreProps) {
   const color = useColor("text-secondary");
-  useAnnounce(status === "error" ? "加载失败" : undefined);
 
   if (status === "loading") {
     return <ListStatus icon={<Spinner size={20} color={color} />} label="正在加载…" />;

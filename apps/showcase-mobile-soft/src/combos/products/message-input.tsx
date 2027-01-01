@@ -112,7 +112,6 @@ function Chat({ onClose }: { onClose: () => void }) {
     const grouped = messages[messages.indexOf(message) - 1]?.from === "other";
     const person = {
       side: "other",
-      speaker: "小林",
       ...(!grouped && { avatar: <Avatar name="小林" />, header: "小林" }),
     } as const;
     return kind === "typing" ? (

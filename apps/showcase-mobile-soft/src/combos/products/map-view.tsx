@@ -116,12 +116,7 @@ function Page({ picking, onClose }: { picking: boolean; onClose: () => void }) {
           <Animated.View style={[SAMPLE_MAP, slide]}>
             <SampleMap area={`0 0 ${SAMPLE_MAP.width} ${SAMPLE_MAP.height}`} />
             {/* 点空白处取消选择 */}
-            <Pressable
-              accessible={false}
-              importantForAccessibility="no"
-              onPress={() => setPlace(null)}
-              className="absolute inset-0"
-            />
+            <Pressable onPress={() => setPlace(null)} className="absolute inset-0" />
             <At {...ME}>
               <MapMarker type="me" />
             </At>
@@ -134,7 +129,6 @@ function Page({ picking, onClose }: { picking: boolean; onClose: () => void }) {
                   <At key={each.name} x={each.x} y={each.y} tip>
                     <MapMarker
                       icon={each.icon}
-                      label={each.name}
                       selected={each === place}
                       onPress={() => setPlace(each)}
                     />
@@ -155,7 +149,7 @@ function Page({ picking, onClose }: { picking: boolean; onClose: () => void }) {
           </Animated.View>
           <Animated.View style={[StyleSheet.absoluteFill, raise]}>
             <At x={screen.width / 2} y={screen.height / 2} tip>
-              <MapMarker icon={MapPinIcon} label="选中的位置" selected />
+              <MapMarker icon={MapPinIcon} selected />
             </At>
           </Animated.View>
         </View>
@@ -212,7 +206,6 @@ export function MapViewDemo() {
           state={state}
           onRetry={() => setState("loading")}
           onPress={() => setPage("view")}
-          label="在地图上看滨江图书馆"
           testID="map-view"
         >
           <SampleMap />

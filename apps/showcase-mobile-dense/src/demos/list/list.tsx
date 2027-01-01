@@ -123,11 +123,7 @@ function Notice({
       tall
       onPress={() => {}}
       leading={
-        <View
-          // 只写名称，不单独成一站，整行会一起念
-          accessibilityLabel={unread ? "未读" : undefined}
-          className={unread ? "h-2 w-2 rounded-full bg-dense-border-selected" : "h-2 w-2"}
-        />
+        <View className={unread ? "h-2 w-2 rounded-full bg-dense-border-selected" : "h-2 w-2"} />
       }
       trailing={<Text className="text-dense-xs text-dense-text-secondary">{time}</Text>}
     >

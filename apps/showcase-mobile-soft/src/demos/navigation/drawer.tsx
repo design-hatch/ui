@@ -46,7 +46,7 @@ export function DrawerDemo() {
   const shared = {
     onClose: () => setOpen(null),
     header: (
-      <View accessible className="flex-row items-center gap-3">
+      <View className="flex-row items-center gap-3">
         <Avatar name="张三" />
         <View className="flex-1">
           <Text

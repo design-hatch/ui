@@ -24,7 +24,7 @@ export function OtpFieldDemo() {
         error={wrong === "470369" ? "验证码不对，请重新输入" : undefined}
         helper="58 秒后可重新发送"
       />
-      <OtpField label="4 位验证码" length={4} value="47" />
+      <OtpField length={4} value="47" />
     </Section>
   );
 }

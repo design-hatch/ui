@@ -146,7 +146,7 @@ export function BottomSheet({
 }
 
 function CloseButton({ onPress }: { onPress: () => void }) {
-  const button = usePressable({ label: "关闭", onPress });
+  const button = usePressable({ onPress });
   const color = useColor("text-secondary");
   return (
     <Pressable {...button.props}>

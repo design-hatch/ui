@@ -21,7 +21,7 @@ export function SectionHeaderDemo() {
       />
       <SectionHeader
         title="带图标操作"
-        action={{ icon: CloseIcon, label: "清空", onPress: () => toast.text("点了清空") }}
+        action={{ icon: CloseIcon, onPress: () => toast.text("点了清空") }}
       />
       <SectionHeader
         title="一段很长很长的标题，用来检查放不下时会不会换到第二行"

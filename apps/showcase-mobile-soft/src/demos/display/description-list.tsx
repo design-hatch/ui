@@ -14,12 +14,12 @@ export function DescriptionListDemo() {
         <DescriptionItem
           label="编号"
           value="2026 1224 0086"
-          action={{ label: "复制", icon: CopyIcon, onPress: () => toast.text("已复制") }}
+          action={{ icon: CopyIcon, onPress: () => toast.text("已复制") }}
         />
         <DescriptionItem
           label="集合地点"
           value="滨江公园东门，停车场旁边的遮雨棚下面"
-          action={{ label: "查看地点", onPress: () => toast.text("查看地点") }}
+          action={{ onPress: () => toast.text("查看地点") }}
         />
       </DescriptionList>
       <DescriptionList>
@@ -33,7 +33,7 @@ export function DescriptionListDemo() {
           layout="stacked"
           label="地址"
           value="较长的内容放在名称下面，左对齐，读起来更连贯。"
-          action={{ label: "复制", icon: CopyIcon, onPress: () => toast.text("已复制") }}
+          action={{ icon: CopyIcon, onPress: () => toast.text("已复制") }}
         />
       </DescriptionList>
       <Text className="text-soft-xs text-soft-text-secondary">

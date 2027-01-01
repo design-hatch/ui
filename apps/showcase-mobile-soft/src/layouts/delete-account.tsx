@@ -47,9 +47,7 @@ export function DeleteAccountPage({
       }
     >
       <View className="gap-4">
-        <Text accessibilityRole="header" className="text-soft-2xl font-bold text-soft-text-primary">
-          注销后会这样处理
-        </Text>
+        <Text className="text-soft-2xl font-bold text-soft-text-primary">注销后会这样处理</Text>
         <ListGroup footer={note} divider={50}>
           {effects.map((effect) => (
             <ListItem key={effect.title} {...effect} />
@@ -63,7 +61,7 @@ export function DeleteAccountPage({
             error={missing}
           />
           {missing && (
-            <View accessibilityLiveRegion="polite" className="flex-row items-center gap-1">
+            <View className="flex-row items-center gap-1">
               <StatusIcon tone="error" size={16} />
               <Text className="text-soft-sm text-soft-error-text">请先勾选，再继续注销</Text>
             </View>

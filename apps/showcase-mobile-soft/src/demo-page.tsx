@@ -22,7 +22,6 @@ export function DemoPage({ title, names }: { title: string; names: readonly stri
         trailing={
           <IconButton
             icon={dark ? SunIcon : MoonIcon}
-            label={dark ? "换成浅色" : "换成深色"}
             onPress={() => setThemeChoice(dark ? "light" : "dark")}
           />
         }

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { View, type ViewProps } from "react-native";
+import { View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { type SliderRange, useSlider } from "@ui/base-native/slider";
@@ -18,7 +18,7 @@ export type SliderProps<Value extends number | SliderRange> = {
   value: Value;
   /** 拖动中每跨过一格调用一次 */
   onValueChange?: (value: Value) => void;
-  /** 右上角的当前值，读屏也念它，例如 (value) => `${value} 公里`。默认只写数字，范围写成“20–60” */
+  /** 右上角的当前值，例如 (value) => `${value} 公里`。默认只写数字，范围写成“20–60” */
   formatValue?: (value: Value) => string;
   min?: number;
   max?: number;
@@ -64,14 +64,11 @@ export function Slider<Value extends number | SliderRange>({
     step,
     knob: KNOB,
     disabled,
-    label,
-    text,
-    knobLabels: ["最小值", "最大值"],
   });
   const { pressed, ratios } = slider;
 
   return (
-    <View {...slider.root} testID={testID} className={className}>
+    <View testID={testID} className={className}>
       <View className="flex-row justify-between gap-3">
         <Text
           className={cx(
@@ -111,12 +108,7 @@ export function Slider<Value extends number | SliderRange>({
           ))}
           {ratios.map((ratio, index) => (
             <Lane key={index} sides={slider.lane(index)}>
-              <Knob
-                ratio={ratio}
-                pressed={pressed}
-                disabled={disabled}
-                accessibility={slider.knobs[index]}
-              />
+              <Knob ratio={ratio} pressed={pressed} disabled={disabled} />
             </Lane>
           ))}
         </View>
@@ -165,19 +157,14 @@ function Knob({
   ratio,
   pressed,
   disabled,
-  accessibility,
 }: {
   ratio: SharedValue<number>;
   pressed: boolean;
   disabled: boolean;
-  accessibility?: ViewProps;
 }) {
   const place = useAnimatedStyle(() => ({ left: `${ratio.get() * 100}%` }));
   return (
-    <Animated.View
-      {...accessibility}
-      style={[{ position: "absolute", width: KNOB, height: KNOB }, place]}
-    >
+    <Animated.View style={[{ position: "absolute", width: KNOB, height: KNOB }, place]}>
       <View
         className={cx(
           "h-7 w-7 rounded-soft-full border-[1.5px] bg-soft-control-knob",

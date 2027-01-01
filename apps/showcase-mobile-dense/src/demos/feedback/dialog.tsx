@@ -115,10 +115,7 @@ export function DialogDemo() {
       />
       {/* Dialog 的结构放不下时，用 Popup 自己拼。点遮罩能不能关由传不传 onDismiss 决定 */}
       <Popup visible={open === "shell"} onDismiss={close}>
-        <Text
-          accessibilityRole="header"
-          className="px-4 pb-2 pt-4 font-dense-semibold text-dense-lg text-dense-text-primary"
-        >
+        <Text className="px-4 pb-2 pt-4 font-dense-semibold text-dense-lg text-dense-text-primary">
           移动到
         </Text>
         <ListGroup plain>

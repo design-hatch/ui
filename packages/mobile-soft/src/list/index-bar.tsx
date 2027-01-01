@@ -45,7 +45,6 @@ export function IndexBar({
     onTick: () => haptic("tick"),
     padding: PADDING,
     defaultDragging,
-    label: "字母索引",
   });
 
   return (

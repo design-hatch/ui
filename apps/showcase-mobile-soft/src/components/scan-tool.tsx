@@ -4,7 +4,7 @@ import { Text } from "@ui/mobile-soft/text";
 
 export type ScanToolProps = {
   icon: IconComponent;
-  /** 是什么，例如“手电筒”“相册”。打开以后显示“关闭”，读屏仍然念它 */
+  /** 是什么，例如“手电筒”“相册”。打开以后显示“关闭” */
   label: string;
   onPress?: () => void;
   /** 能打开和关上的才传，例如手电筒：true 是已打开 */
@@ -18,15 +18,7 @@ export type ScanToolProps = {
 export function ScanTool({ icon: Icon, label, onPress, on, className, testID }: ScanToolProps) {
   const color = useColor(on ? "bg-media" : "text-on-media");
   return (
-    <Pressable
-      accessibilityLabel={label}
-      {...(on === undefined
-        ? { accessibilityRole: "button" }
-        : { accessibilityRole: "switch", accessibilityState: { checked: on } })}
-      onPress={onPress}
-      testID={testID}
-      className={cx("w-18", className)}
-    >
+    <Pressable onPress={onPress} testID={testID} className={cx("w-18", className)}>
       {({ pressed }) => (
         <View className="items-center gap-2">
           <View

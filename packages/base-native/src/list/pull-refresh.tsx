@@ -29,7 +29,6 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { useAnnounce } from "../accessibility/announce";
 import type { Motion } from "../motion/motion";
 import { pullDown } from "./internal/pull-distance";
 
@@ -54,8 +53,6 @@ export type PullRefreshProps = Omit<ScrollViewProps, "refreshControl" | "bounces
   statusHeight: number;
   /** 每个阶段的那一行画成什么样，高度是 statusHeight */
   status: (phase: PullPhase) => ReactNode;
-  /** 刷新完读屏念什么 */
-  results: { success: string; error: string };
   /** 拉到可以松手时调用，组件库在这里震一下。推回去再拉过来会再调用 */
   onReady?: () => void;
   ref?: Ref<ScrollRef>;
@@ -71,7 +68,6 @@ export function PullRefresh({
   defaultRefreshing = false,
   statusHeight,
   status,
-  results,
   onReady,
   ref,
   onScroll,
@@ -121,7 +117,6 @@ export function PullRefresh({
   };
 
   const finished = phase === "success" || phase === "error";
-  useAnnounce(finished ? results[phase] : undefined);
   useEffect(() => {
     if (!finished) return;
     const close = setTimeout(() => held.set(move(0)), STAY);
@@ -202,13 +197,9 @@ export function PullRefresh({
       onScroll={events}
     />
   );
-  const waiting = phase === "pulling" || phase === "ready";
   return (
     <>
       <Animated.View
-        // 没拉开时它在外框上面，看不见，也不要让读屏念到
-        accessibilityElementsHidden={waiting}
-        importantForAccessibility={waiting ? "no-hide-descendants" : "auto"}
         style={[{ position: "absolute", top: 0, left: 0, right: 0, height: statusHeight }, row]}
       >
         {status(phase)}

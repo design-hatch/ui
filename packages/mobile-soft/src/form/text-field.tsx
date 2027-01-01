@@ -31,7 +31,7 @@ export function TextField({
   action,
   ...field
 }: TextFieldProps) {
-  const { label, value, onChangeText, error, disabled = false, readOnly = false } = field;
+  const { value, onChangeText, error, disabled = false, readOnly = false } = field;
   const iconColor = useColor(disabled ? "text-disabled" : "text-secondary");
   const successColor = useColor("success-text");
 
@@ -47,11 +47,7 @@ export function TextField({
       trailing={(focused) => (
         <>
           {focused && value !== "" && !disabled && !readOnly ? (
-            <ClearButton
-              label={`清空${label}`}
-              color={iconColor}
-              onPress={() => onChangeText?.("")}
-            />
+            <ClearButton color={iconColor} onPress={() => onChangeText?.("")} />
           ) : (
             ok && !error && <CheckIcon size={20} color={successColor} />
           )}
@@ -62,16 +58,8 @@ export function TextField({
   );
 }
 
-function ClearButton({
-  label,
-  color,
-  onPress,
-}: {
-  label: string;
-  color: string;
-  onPress: () => void;
-}) {
-  const button = usePressable({ label, onPress });
+function ClearButton({ color, onPress }: { color: string; onPress: () => void }) {
+  const button = usePressable({ onPress });
   return (
     <Pressable {...button.props}>
       <CloseIcon size={20} color={color} />

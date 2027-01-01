@@ -11,13 +11,12 @@ export type PasswordFieldProps = Omit<InputFieldProps, "secureTextEntry" | "read
 
 /** 密码框 PasswordField：默认隐藏，点右侧的眼睛切换 */
 export function PasswordField(props: PasswordFieldProps) {
-  const { label, disabled = false } = props;
+  const { disabled = false } = props;
   const [visible, setVisible] = useState(false);
   const iconColor = useColor(disabled ? "text-disabled" : "text-secondary");
   const Icon = visible ? EyeIcon : EyeOffIcon;
   const toggle = useToggle(visible, setVisible);
   const eye = usePressable({
-    label: `${visible ? "隐藏" : "显示"}${label}`,
     disabled,
     onPress: toggle,
   });

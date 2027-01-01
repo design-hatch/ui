@@ -1,10 +1,10 @@
 import { type ComponentRef, type Ref, useImperativeHandle, useRef, useState } from "react";
-import type { PressableProps, TextInput, TextInputProps, TextProps, ViewProps } from "react-native";
+import type { PressableProps, TextInput, TextInputProps } from "react-native";
 import { useAutoFocus } from "./keyboard";
-import { isLabelCollapsed, spokenLabel } from "./internal/label-state";
+import { isLabelCollapsed } from "./internal/label-state";
 import { useTouchArea } from "../press/internal/touch-area";
 
-export { isLabelCollapsed, type LabelState, spokenLabel } from "./internal/label-state";
+export { isLabelCollapsed, type LabelState } from "./internal/label-state";
 
 /** 从外面让它开始输入，例如键盘上点了“下一项” */
 export type TextInputHandle = { focus: () => void };
@@ -12,15 +12,9 @@ export type TextInputHandle = { focus: () => void };
 export type TextInputOptions = {
   /** 使用方拿到的是 TextInputHandle，不是系统的输入框 */
   ref?: Ref<TextInputHandle>;
-  /** 读屏念的名字。画面上显不显示、放在哪里由组件库定 */
-  label: string;
-  /** 填写的要求，例如“必填”，读屏接在 label 后面念。画面上显不显示、放在哪里由组件库定 */
-  requirement?: string;
   value: string;
   onChangeText?: (value: string) => void;
-  /** 框下面的说明，读屏当作提示念 */
-  helper?: string;
-  /** 出错的原因，有它时读屏念它，不念 helper */
+  /** 出错的原因。只用来判断 collapsed，显示由组件库写 */
   error?: string;
   disabled?: boolean;
   /** 只读：能看不能改，也不能聚焦 */
@@ -50,40 +44,25 @@ export type TextInputState = {
   focus: () => void;
   blur: () => void;
   /**
-   * 展开到包住整个框的 Pressable 上：点框里任何地方都开始输入，读屏不把框当成一个元素；
+   * 展开到包住整个框的 Pressable 上：点框里任何地方都开始输入；
    * 量高度，不到 48 时上下补够点按区域。要自己写 onLayout 时，hitSlop 也要一起写
    */
-  box: Pick<PressableProps, "accessible" | "disabled" | "hitSlop" | "onLayout" | "onPress">;
+  box: Pick<PressableProps, "disabled" | "hitSlop" | "onLayout" | "onPress">;
   /** 展开到 TextInput 上，写在使用方传来的其余属性后面。不带提示文字、颜色和样式 */
   field: Pick<
     TextInputProps,
-    | "autoFocus"
-    | "accessibilityLabel"
-    | "accessibilityState"
-    | "accessibilityHint"
-    | "editable"
-    | "value"
-    | "onChangeText"
-    | "onFocus"
-    | "onBlur"
+    "autoFocus" | "editable" | "value" | "onChangeText" | "onFocus" | "onBlur"
   > & { ref: Ref<ComponentRef<typeof TextInput>> };
-  /** 展开到画面上的标签和“必填”这类要求上：读屏不单独念它们，已经在输入框的名字里 */
-  label: Pick<TextProps, "accessible" | "importantForAccessibility">;
-  /** 展开到框下面那一行（说明或错误）的容器上：文字变了，Android 读屏会念出来 */
-  note: Pick<ViewProps, "accessibilityLiveRegion">;
 };
 
 /**
- * 一个单行或多行输入框的焦点和读屏。规格见 docs/mobile/behavior.md。
+ * 一个单行或多行输入框的焦点和点按。规格见 docs/mobile/behavior.md。
  * 标签放在哪里、描边怎么画、提示文字什么时候显示由组件库定
  */
 export function useTextInput({
   ref: outerRef,
-  label,
-  requirement,
   value,
   onChangeText,
-  helper,
   error,
   disabled = false,
   readOnly = false,
@@ -109,7 +88,6 @@ export function useTextInput({
     focus,
     blur: () => ref.current?.blur(),
     box: {
-      accessible: false,
       disabled: !editable,
       // 左右已经够宽，只补上下
       hitSlop: slop === undefined ? undefined : { top: slop, bottom: slop },
@@ -119,9 +97,6 @@ export function useTextInput({
     field: {
       ref,
       autoFocus,
-      accessibilityLabel: spokenLabel(label, requirement),
-      accessibilityState: { disabled: !editable },
-      accessibilityHint: error ?? helper,
       editable,
       value,
       onChangeText,
@@ -134,7 +109,5 @@ export function useTextInput({
         onBlur?.(event);
       },
     },
-    label: { accessible: false, importantForAccessibility: "no" },
-    note: { accessibilityLiveRegion: "polite" },
   };
 }

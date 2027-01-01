@@ -89,10 +89,9 @@ function Tab({
   onLayout: (event: LayoutChangeEvent) => void;
   className?: string;
 }) {
-  const tab = usePressable({ onPress, selected, disabled });
+  const tab = usePressable({ onPress, disabled });
   return (
     <Pressable
-      // 角色是按钮，不用 tab：iOS 上读屏念不出它能点
       {...tab.props}
       onLayout={(event) => {
         tab.props.onLayout?.(event);

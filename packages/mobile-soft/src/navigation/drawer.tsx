@@ -27,7 +27,7 @@ export type DrawerProps = {
   visible: boolean;
   /** 点遮罩、往左拖、选了一项和 Android 返回键都会调用 */
   onClose: () => void;
-  /** 最上面固定的一块，例如当前用户的头像和名字。左右和下面的留白已经有了，读屏怎么念由里面自己写 */
+  /** 最上面固定的一块，例如当前用户的头像和名字。左右和下面的留白已经有了 */
   header?: ReactNode;
   items: readonly DrawerItemProps[];
   /** 固定在最下面的，例如“设置” */
@@ -102,7 +102,7 @@ function Panel({
 /** 抽屉里的一项 DrawerItem */
 function DrawerItem({ label, icon: Icon, count, selected = false, onPress }: DrawerItemProps) {
   const iconColor = useColor(selected ? "brand-text" : "text-secondary");
-  const item = usePressable({ onPress, selected });
+  const item = usePressable({ onPress });
   return (
     <Pressable {...item.props}>
       {({ pressed }) => (

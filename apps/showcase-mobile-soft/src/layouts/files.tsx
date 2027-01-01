@@ -115,7 +115,7 @@ export function FilesPage({
           surface="surface"
           title={`已选 ${chosen.length} 项`}
           scrolled={scrolled}
-          leading={<IconButton icon={CloseIcon} label="退出多选" onPress={stop} />}
+          leading={<IconButton icon={CloseIcon} onPress={stop} />}
           trailing={
             <Button
               variant="ghost"
@@ -135,8 +135,8 @@ export function FilesPage({
           scrolled={scrolled}
           trailing={
             <>
-              <IconButton icon={SearchIcon} label="搜索" onPress={onSearch} />
-              <IconButton icon={BellIcon} label="通知" onPress={onNotifications} />
+              <IconButton icon={SearchIcon} onPress={onSearch} />
+              <IconButton icon={BellIcon} onPress={onNotifications} />
             </>
           }
         />
@@ -237,7 +237,7 @@ export function FilesPage({
   );
 }
 
-/** 每一条右边的圆圈，选中的换成勾。读屏念的是整行的“已选中” */
+/** 每一条右边的圆圈，选中的换成勾 */
 function Mark({ selected }: { selected: boolean }) {
   const color = useColor(selected ? "brand-text" : "text-tertiary");
   const Icon = selected ? CircleCheckIcon : CircleIcon;

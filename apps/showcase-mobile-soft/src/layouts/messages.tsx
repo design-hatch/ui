@@ -85,8 +85,8 @@ export function MessagesPage({
         scrolled={scrolled}
         trailing={
           <>
-            <IconButton icon={SearchIcon} label="搜索" onPress={onSearch} />
-            <IconButton icon={BellIcon} label="通知" onPress={onNotifications} />
+            <IconButton icon={SearchIcon} onPress={onSearch} />
+            <IconButton icon={BellIcon} onPress={onNotifications} />
           </>
         }
       />

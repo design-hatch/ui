@@ -1,5 +1,4 @@
 import { usePackedPressable } from "@ui/base-native/packed-pressable";
-import { ratingAccessibility } from "@ui/base-native/rating";
 import { Pressable, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { cx, useColor } from "../common/lib";
@@ -23,30 +22,17 @@ export type RatingProps = {
   /** 0 到 5，0 是还没打分 */
   value: number;
   onValueChange?: (value: number) => void;
-  /** 读屏念的名称，说清给什么打分 */
-  label: string;
   /** 只用来排布，例如 mt-2。要居中时，外面包一层 items-center */
   className?: string;
   testID?: string;
 };
 
 /** 评分 Rating：点星星打分，可以修改。未选的星星颜色浅，旁边要用文字写出当前分数 */
-export function Rating({ value, onValueChange, label, className, testID }: RatingProps) {
+export function Rating({ value, onValueChange, className, testID }: RatingProps) {
   const solid = useColor("rating-solid");
   const empty = useColor("rating-empty");
   return (
-    <View
-      // 读屏把五颗星当成一个，上下滑动调整
-      {...ratingAccessibility({
-        value,
-        onValueChange,
-        max: STARS.length,
-        label,
-        text: value > 0 ? `${value} 星` : "未评分",
-      })}
-      testID={testID}
-      className={cx("flex-row", className)}
-    >
+    <View testID={testID} className={cx("flex-row", className)}>
       {STARS.map((star) => (
         <StarButton
           key={star}
@@ -71,12 +57,7 @@ function StarButton({
   // 星星挨着，点按区域只补上下
   const button = usePackedPressable({ onPress });
   return (
-    <Pressable
-      {...button.props}
-      accessible={false}
-      importantForAccessibility="no-hide-descendants"
-      className="h-11 w-11 items-center justify-center"
-    >
+    <Pressable {...button.props} className="h-11 w-11 items-center justify-center">
       <Star size={32} color={colors.empty} />
       <View
         className={cx(
@@ -104,11 +85,7 @@ export function RatingSummary({ score, description, className }: RatingSummaryPr
   const solid = useColor("rating-solid");
   const text = score.toFixed(1);
   return (
-    <View
-      accessible
-      accessibilityLabel={[`${text} 分`, description].filter(Boolean).join("，")}
-      className={cx("flex-row items-center gap-1", className)}
-    >
+    <View className={cx("flex-row items-center gap-1", className)}>
       <Star size={16} color={solid} />
       <Text className="text-soft-md font-soft-semibold text-soft-text-primary">{text}</Text>
       {description && (

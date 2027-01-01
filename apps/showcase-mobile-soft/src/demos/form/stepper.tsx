@@ -21,19 +21,19 @@ export function StepperDemo() {
   return (
     <Section title="数字步进器">
       <Row label={`当前 ${value}`}>
-        <Stepper label="数量" value={value} onChange={setValue} testID="stepper" />
+        <Stepper value={value} onChange={setValue} testID="stepper" />
       </Row>
       <Row label="已到下限">
-        <Stepper label="数量" value={low} onChange={setLow} />
+        <Stepper value={low} onChange={setLow} />
       </Row>
       <Row label="已到上限">
-        <Stepper label="数量" value={high} onChange={setHigh} />
+        <Stepper value={high} onChange={setHigh} />
       </Row>
       <Row label="禁用">
-        <Stepper label="数量" value={2} disabled />
+        <Stepper value={2} disabled />
       </Row>
       <Row label="一次加 50，最多 100000">
-        <Stepper label="数量" value={large} onChange={setLarge} step={50} max={100000} />
+        <Stepper value={large} onChange={setLarge} step={50} max={100000} />
       </Row>
     </Section>
   );

@@ -164,7 +164,7 @@ export function Button({
   const iconColor = useColor(look.icon);
   const spinnerColor = useColor(look.spinner);
   const LeadingIcon = status === "done" ? CheckIcon : status === "failed" ? RefreshIcon : icon;
-  const button = usePressable({ label, onPress, status, disabled });
+  const button = usePressable({ onPress, status, disabled });
 
   // 写在 Pressable 外面：按下时内容不变，不用跟着重新渲染
   const content = (

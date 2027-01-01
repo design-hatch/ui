@@ -51,7 +51,6 @@ export function PhotoItemDemo() {
         <PhotoRow
           image={SAMPLE_IMAGE}
           trailing={<Text className="text-soft-lg text-soft-text-primary">右边</Text>}
-          readAsOne
           onPress={() => {}}
         >
           <Text className="text-soft-lg font-semibold text-soft-text-primary">自己拼的内容</Text>

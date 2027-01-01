@@ -5,7 +5,6 @@ import {
   nearestKnob,
   ratioAt,
   snapToStep,
-  spokenStep,
 } from "../packages/base-native/src/picker/internal/slider-scale.ts";
 
 test("落到最近的一格，不超出两头，没有小数误差", () => {
@@ -40,10 +39,4 @@ test("动离得近的那个圆钮", () => {
   assert.equal(nearestKnob(20, track), 0);
   assert.equal(nearestKnob(300, track), 1);
   assert.equal(nearestKnob(300, { ...track, ratios: [0] }), 0);
-});
-
-test("读屏一次调一成，格子更大时调一格", () => {
-  assert.equal(spokenStep({ min: 0, max: 100, step: 1 }), 10);
-  assert.equal(spokenStep({ min: 0, max: 100, step: 25 }), 25);
-  assert.equal(spokenStep({ min: 0, max: 5, step: 1 }), 1);
 });

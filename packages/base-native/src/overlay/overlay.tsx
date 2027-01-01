@@ -24,14 +24,14 @@ export type OverlayProps = {
   /** 出现用哪一档：从屏幕边缘滑入的用 slow，淡入的用 normal。默认 normal，离开自动快一档 */
   speed?: PresenceSpeed;
   /**
-   * 遮罩画成什么样，由组件库传一个铺满的元素，例如一层半透明的底色。它跟着 progress 淡入淡出，读屏不念。
+   * 遮罩画成什么样，由组件库传一个铺满的元素，例如一层半透明的底色。它跟着 progress 淡入淡出。
    * 不传就看不见遮罩，点别处照样调用 onDismiss，例如气泡提示
    */
   backdrop?: ReactNode;
   /** 点遮罩、按 Android 返回键时调用。不传就是都不响应 */
   onDismiss?: () => void;
   /**
-   * Android 返回键和读屏的返回手势，默认和 onDismiss 一样。两者不一样时才传，例如对话框点遮罩不关闭、返回键等于“取消”。
+   * Android 返回键，默认和 onDismiss 一样。两者不一样时才传，例如对话框点遮罩不关闭、返回键等于“取消”。
    * 一次只退一步：有几层浮层时只有最上面那层收到
    */
   onBack?: () => void;
@@ -220,14 +220,7 @@ export function Overlay({
       <GestureHandlerRootView style={{ flex: 1 }}>
         <WindowEnd onEnd={onEnd} />
         <Animated.View style={[StyleSheet.absoluteFill, fade]}>
-          {/* 读屏用关闭按钮或返回手势离开，不念遮罩 */}
-          <Pressable
-            accessible={false}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            onPress={onDismiss}
-            style={{ flex: 1 }}
-          >
+          <Pressable onPress={onDismiss} style={{ flex: 1 }}>
             {backdrop}
           </Pressable>
         </Animated.View>
@@ -237,12 +230,7 @@ export function Overlay({
           pointerEvents="box-none"
           style={{ flex: 1 }}
         >
-          <Animated.View
-            accessibilityViewIsModal
-            onAccessibilityEscape={onBack}
-            pointerEvents="box-none"
-            style={[{ flex: 1 }, inside]}
-          >
+          <Animated.View pointerEvents="box-none" style={[{ flex: 1 }, inside]}>
             <KeyboardReady value={keyboardReady}>
               <OverlayOpen value={stillOpen}>
                 <Outer value={context}>{content(progress)}</Outer>

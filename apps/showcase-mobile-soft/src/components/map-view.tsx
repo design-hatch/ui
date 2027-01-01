@@ -17,8 +17,6 @@ export type MapViewProps = {
   onRetry?: () => void;
   /** 当小图时传：整块可以点，点开进入全屏地图。这时地图自己不能拖 */
   onPress?: () => void;
-  /** 小图能点时读屏念的名称，例如“在地图上看滨江图书馆” */
-  label?: string;
   /** 全屏地图：没有圆角，大小由 className 决定，例如 absolute inset-0 */
   fullScreen?: boolean;
   /** 只用来排布。小图至少高 180，要更高时写 h-60 这样的类名 */
@@ -35,13 +33,10 @@ export function MapView({
   state = "loaded",
   onRetry,
   onPress,
-  label = "地图",
   fullScreen = false,
   className,
   testID,
 }: MapViewProps) {
-  // 盖住了、或者整块当成一个按钮时，读屏不进到地图里面
-  const hidden = state !== "loaded" || onPress !== undefined;
   return (
     <View
       testID={testID}
@@ -51,22 +46,11 @@ export function MapView({
         className,
       )}
     >
-      <View
-        accessibilityElementsHidden={hidden}
-        importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}
-        className="absolute inset-0"
-      >
-        {children}
-      </View>
+      <View className="absolute inset-0">{children}</View>
       {state === "loading" && <Loading />}
       {state === "error" && <Failed onRetry={onRetry} />}
       {state === "loaded" && onPress && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={label}
-          onPress={onPress}
-          className="absolute inset-0"
-        >
+        <Pressable onPress={onPress} className="absolute inset-0">
           {({ pressed }) => <PressLayer pressed={pressed} />}
         </Pressable>
       )}
@@ -79,12 +63,7 @@ const COVER = "absolute inset-0 items-center justify-center gap-2 bg-soft-bg-dis
 function Loading() {
   const color = useColor("text-secondary");
   return (
-    <View
-      accessible
-      accessibilityRole="progressbar"
-      accessibilityLabel="正在加载地图…"
-      className={COVER}
-    >
+    <View className={COVER}>
       <Spinner size={24} color={color} />
       <Text className="text-soft-sm text-soft-text-secondary">正在加载地图…</Text>
     </View>
@@ -94,13 +73,7 @@ function Loading() {
 function Failed({ onRetry }: { onRetry?: () => void }) {
   const color = useColor("text-secondary");
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="地图没有加载出来"
-      accessibilityHint="点按重试"
-      onPress={onRetry}
-      className="absolute inset-0"
-    >
+    <Pressable onPress={onRetry} className="absolute inset-0">
       {({ pressed }) => (
         <View className={COVER}>
           <PressLayer pressed={pressed} />

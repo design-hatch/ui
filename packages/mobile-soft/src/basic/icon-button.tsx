@@ -29,8 +29,6 @@ const LOOKS: Record<IconButtonVariant, { box: string; icon: string; pressed: str
 
 export type IconButtonProps = {
   icon: IconComponent;
-  /** 无障碍名称，说清这个按钮做什么。带红点时把红点的意思也写进去，例如“通知，有新消息” */
-  label: string;
   onPress?: () => void;
   disabled?: boolean;
   /**
@@ -64,7 +62,6 @@ const ON_PICTURE: Partial<Record<string, IconButtonVariant>> = {
 /** 图标按钮 IconButton：只在图标含义明确时使用。lg 是 48，sm 是 32 */
 export function IconButton({
   icon: Icon,
-  label,
   onPress,
   variant: wantsVariant,
   size = "lg",
@@ -85,9 +82,6 @@ export function IconButton({
 
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
       disabled={disabled}
       hitSlop={hitSlop}
       onPress={onPress}

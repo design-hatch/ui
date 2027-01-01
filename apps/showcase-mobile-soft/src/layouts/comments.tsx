@@ -229,12 +229,7 @@ export function CommentsPage({
         scrolled={scrolled}
         leading={<TopBarBack onPress={onBack} />}
       />
-      <View
-        // 回复时只留下被回复的那条，读屏也跳过其余的
-        accessibilityElementsHidden={lit !== undefined}
-        importantForAccessibility={lit ? "no-hide-descendants" : "auto"}
-        className="flex-1"
-      >
+      <View className="flex-1">
         <FlatList
           ref={list}
           data={shown}
@@ -395,12 +390,7 @@ function ReplyingTo({
   const place = useAnimatedStyle(() => ({ transform: [{ translateY: y.get() }] }));
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { zIndex: 20 }, fade]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="收起键盘"
-        onPress={() => Keyboard.dismiss()}
-        className="flex-1 bg-soft-bg-overlay"
-      />
+      <Pressable onPress={() => Keyboard.dismiss()} className="flex-1 bg-soft-bg-overlay" />
       {content && (
         <Animated.View
           pointerEvents="none"

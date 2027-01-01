@@ -128,7 +128,7 @@ export function PickPlacePage({
           </Animated.View>
           {/* 尖端对准正中间 */}
           <Animated.View style={[{ position: "absolute", marginTop: -PIN }, pin]}>
-            <MapMarker icon={MapPinIcon} label={address?.name ?? "选中的位置"} selected />
+            <MapMarker icon={MapPinIcon} selected />
           </Animated.View>
         </View>
       )}

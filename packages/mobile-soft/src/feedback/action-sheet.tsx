@@ -42,10 +42,7 @@ export function ActionSheet({ visible, onClose, title, message, items, testID }:
           <View collapsable={false} className="shrink pt-2">
             {title !== undefined && (
               <View className="border-b border-soft-border-default px-4 pb-3 pt-2">
-                <Text
-                  accessibilityRole="header"
-                  className="text-soft-lg font-soft-semibold text-soft-text-primary"
-                >
+                <Text className="text-soft-lg font-soft-semibold text-soft-text-primary">
                   {title}
                 </Text>
                 {message !== undefined && (

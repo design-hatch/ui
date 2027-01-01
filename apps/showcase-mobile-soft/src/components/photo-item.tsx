@@ -6,12 +6,12 @@ import { Tag, type TagTone } from "@ui/mobile-soft/tag";
 import { Text } from "@ui/mobile-soft/text";
 import { Photo } from "./photo";
 
-// 这个应用里带一张方图的列表项，用组件库的 ListRow 拼的：ListRow 管按下、禁用、读屏和左滑长按，
+// 这个应用里带一张方图的列表项，用组件库的 ListRow 拼的：ListRow 管按下和禁用，
 // 这里只定行高、留白和里面放什么
 
 export type PhotoRowProps = Pick<
   ListRowProps,
-  "children" | "trailing" | "selected" | "disabled" | "onPress" | "readAsOne" | "testID"
+  "children" | "trailing" | "disabled" | "onPress" | "testID"
 > & {
   /** 传 null 显示占位 */
   image: ImageSourcePropType | null;
@@ -32,10 +32,9 @@ export function PhotoRow({ image, ...row }: PhotoRowProps) {
   );
 }
 
-export type PhotoItemProps = Pick<
-  PhotoRowProps,
-  "image" | "selected" | "disabled" | "onPress" | "testID"
-> & {
+export type PhotoItemProps = Pick<PhotoRowProps, "image" | "disabled" | "onPress" | "testID"> & {
+  /** 选中：右边显示对勾 */
+  selected?: boolean;
   title: string;
   /** 标题右边的状态标签，例如“名额少” */
   tag?: string;
@@ -56,11 +55,12 @@ export function PhotoItem({
   tagTone = "brand",
   description,
   meta,
+  selected,
   ...row
 }: PhotoItemProps) {
-  const { selected, disabled } = row;
+  const { disabled } = row;
   return (
-    <PhotoRow {...row} trailing={selected ? <Check /> : undefined} readAsOne>
+    <PhotoRow {...row} trailing={selected ? <Check /> : undefined}>
       <View className="flex-row items-center gap-2">
         <Text tone="primary" numberOfLines={1} className="flex-1 text-soft-lg font-soft-semibold">
           {title}

@@ -12,7 +12,7 @@ export function snapToStep(value: number, { min, max, step }: SliderScale): numb
 }
 
 /** 第 index 个最多能到哪里：范围的两个可以靠在一起，不能互相越过 */
-export function limitsOf(
+function limitsOf(
   index: number,
   all: readonly number[],
   from: number,
@@ -45,9 +45,4 @@ export function ratioAt(index: number, x: number, track: SliderTrack): number {
   const [from, to] = limitsOf(index, ratios, 0, 1);
   const ratio = (x - (index + 0.5) * knob) / Math.max(1, width - ratios.length * knob);
   return Math.min(to, Math.max(from, ratio));
-}
-
-/** 读屏调一次变多少：全程的一成，格子更大时调一格 */
-export function spokenStep({ min, max, step }: SliderScale): number {
-  return Math.max(step, Math.round((max - min) / 10 / step) * step);
 }

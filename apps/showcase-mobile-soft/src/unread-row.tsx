@@ -22,10 +22,7 @@ export function UnreadRow({ leading, title, description, unread, onPress }: Unre
       leading={leading}
       trailing={
         <>
-          <Badge
-            count={unread === true ? undefined : unread}
-            accessibilityLabel={unread === true ? "未读" : `${unread} 条未读`}
-          />
+          <Badge count={unread === true ? undefined : unread} />
           <ChevronRightIcon size={20} color={chevronColor} />
         </>
       }

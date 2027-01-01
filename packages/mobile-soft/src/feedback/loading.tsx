@@ -52,17 +52,11 @@ function LoadingArea({
   const fade = useAnimatedStyle(() => ({ opacity: progress.get() }));
   return (
     <View
-      accessibilityLiveRegion="polite"
       className={cx("items-center justify-center", inline ? "min-h-14" : "min-h-40", className)}
     >
       {mounted && (
         <Animated.View style={fade}>
-          <View
-            accessible
-            accessibilityRole="progressbar"
-            accessibilityLabel={label}
-            className={cx("items-center", inline ? "flex-row gap-2" : "gap-3")}
-          >
+          <View className={cx("items-center", inline ? "flex-row gap-2" : "gap-3")}>
             <Spinner size={inline ? 20 : 40} color={color} />
             <Text className="text-soft-md text-soft-text-secondary">{label}</Text>
           </View>
@@ -81,12 +75,7 @@ function LoadingOverlay({ visible, label = "正在加载…" }: { visible: boole
         <View className="flex-1 items-center justify-center">
           <PopIn progress={progress}>
             <FloatingPanel rounded="rounded-soft-3xl" className="bg-soft-bg-raised">
-              <View
-                accessible
-                accessibilityRole="progressbar"
-                accessibilityLabel={label}
-                className="min-h-32 w-32 items-center justify-center gap-3 p-3"
-              >
+              <View className="min-h-32 w-32 items-center justify-center gap-3 p-3">
                 <Spinner size={40} color={color} />
                 <Text className="text-center text-soft-md font-soft-medium text-soft-text-primary">
                   {label}

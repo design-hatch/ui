@@ -24,11 +24,8 @@ export type ToastActions = {
 /** 结果停多久，单位毫秒；进行中的不计时 */
 export const TOAST_STAY = 3000;
 
-/**
- * 同时只显示一条：新的结果顶掉旧的。进行中的任务单独记着，结果停完以后还没结束的会再出现。
- * announce 是新出现一条时让读屏念
- */
-export function createToastQueue(announce: (message: string) => void) {
+/** 同时只显示一条：新的结果顶掉旧的。进行中的任务单独记着，结果停完以后还没结束的会再出现 */
+export function createToastQueue() {
   let lastId = 0;
   let notice: ToastItem | undefined;
   let tasks: readonly ToastItem[] = [];
@@ -36,10 +33,11 @@ export function createToastQueue(announce: (message: string) => void) {
   const listeners = new Set<() => void>();
   const update = () => listeners.forEach((listener) => listener());
 
-  const create = (type: ToastType, message: string): ToastItem => {
-    announce(message);
-    return { id: ++lastId, type, message };
-  };
+  const create = (type: ToastType, message: string): ToastItem => ({
+    id: ++lastId,
+    type,
+    message,
+  });
   const show = (type: Exclude<ToastType, "loading">, message: string) => {
     clearTimeout(timer);
     notice = create(type, message);

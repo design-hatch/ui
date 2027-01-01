@@ -2,7 +2,7 @@ import { type TextInputOptions, type TextInputState, useTextInput } from "./text
 
 export type SearchFieldOptions = Pick<
   TextInputOptions,
-  "label" | "value" | "onChangeText" | "helper" | "disabled" | "autoFocus" | "onFocus" | "onBlur"
+  "value" | "onChangeText" | "disabled" | "autoFocus" | "onFocus" | "onBlur"
 > & {
   /** 旁边有没有“取消” */
   cancelable: boolean;

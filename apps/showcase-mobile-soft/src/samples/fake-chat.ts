@@ -186,7 +186,7 @@ export function useSampleChat(start: keyof typeof STARTS) {
       typing,
       ended: stage === "ended",
       onSend: (text: string) => post({ text }),
-      onAddImage: () => post({ type: "image", image: IMAGE, description: "江边步道" }),
+      onAddImage: () => post({ type: "image", image: IMAGE }),
       onAddFile: () => post({ type: "file", file: FILE }),
       onResend: (id: string) => {
         const message = messages.find((each) => each.id === id);

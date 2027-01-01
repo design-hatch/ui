@@ -55,12 +55,7 @@ function Page({ onClose }: { onClose: () => void }) {
   const [torch, setTorch] = useState(false);
   return (
     <View className="flex-1 bg-soft-bg-media">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="换一种状态"
-        onPress={() => setStep(step + 1)}
-        className="absolute inset-0"
-      >
+      <Pressable onPress={() => setStep(step + 1)} className="absolute inset-0">
         <Camera />
       </Pressable>
       <ScanFrame state={STATES[step % STATES.length]?.value} />

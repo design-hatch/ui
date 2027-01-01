@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { AccessibilityActionEvent, ViewProps, ViewStyle } from "react-native";
+import type { ViewProps, ViewStyle } from "react-native";
 import { type PanGesture, usePanGesture } from "react-native-gesture-handler";
 import {
   type AnimatedStyle,
@@ -34,8 +34,6 @@ export type WheelOptions = {
   motion: Motion;
   /** 每一行画多高，写成模块里的常量。手指走过旁边一行的高度，就滚过一项 */
   rows: WheelRows;
-  /** 读屏念的名称，例如“小时” */
-  label: string;
   items: readonly string[];
   /** 选中第几项 */
   index: number;
@@ -43,8 +41,6 @@ export type WheelOptions = {
   onChange: (index: number) => void;
   /** 用手滚过一项时调用，组件库在这里震一下。从外面换值引起的不算 */
   onTick?: () => void;
-  /** 读屏接在内容后面念的单位，例如“时” */
-  unit?: string;
 };
 
 export type WheelSlot = {
@@ -90,16 +86,14 @@ function spin(
   });
 }
 
-/** 滚轮的一列怎么滚、停在哪、读屏怎么调。规格见 docs/mobile/behavior.md */
+/** 滚轮的一列怎么滚、停在哪。规格见 docs/mobile/behavior.md */
 export function useWheel({
   motion,
   rows,
-  label,
   items,
   index,
   onChange,
   onTick,
-  unit = "",
 }: WheelOptions): WheelState {
   const { move } = motion;
   const last = items.length - 1;
@@ -178,23 +172,10 @@ export function useWheel({
     },
   });
 
-  // 读屏上下轻扫，一次换一项
-  const step = ({ nativeEvent }: AccessibilityActionEvent) => {
-    const next = index + (nativeEvent.actionName === "increment" ? 1 : -1);
-    if (next >= 0 && next <= last) onChange(next);
-  };
-
   return {
     gesture,
     wheel: {
       collapsable: false,
-      accessible: true,
-      accessibilityRole: "adjustable",
-      accessibilityLabel: label,
-      // “09”念成“9”
-      accessibilityValue: { text: `${items[index]?.replace(/^0(?=\d)/, "") ?? ""}${unit}` },
-      accessibilityActions: [{ name: "increment" }, { name: "decrement" }],
-      onAccessibilityAction: step,
     },
     height,
     slots: Array.from({ length: SLOTS }, (_, slot) => {

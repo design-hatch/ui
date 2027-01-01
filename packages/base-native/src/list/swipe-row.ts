@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  AccessibilityInfo,
   type PressableProps,
   StyleSheet,
   useWindowDimensions,
@@ -18,7 +17,6 @@ import { scheduleOnRN } from "react-native-worklets";
 import type { Motion } from "../motion/motion";
 import { claimRow, type OpenRow, releaseRow, touchRow } from "./open-row";
 import { sweptSideways } from "../press/internal/press-state";
-import type { RowAction } from "../accessibility/row-actions";
 import {
   pastEnd,
   pastHalf,
@@ -32,15 +30,6 @@ import {
 
 export type { SwipeStage } from "./internal/swipe-release";
 
-export type SwipeTexts = {
-  /** 读屏操作的名字 */
-  remove: string;
-  confirm: string;
-  cancel: string;
-  /** 换成“确认删除”以后读屏念的一句，说明还要再选一次 */
-  ask: string;
-};
-
 export type SwipeRowOptions = {
   /** 所在组件库的那一份动效：松手后归位、删掉以后收起这一行 */
   motion: Motion;
@@ -49,7 +38,7 @@ export type SwipeRowOptions = {
   /** “确认删除”多宽 */
   confirm: number;
   /** 从左到右排，删除不写在这里 */
-  actions: readonly { label: string; onPress: () => void }[];
+  actions: readonly { onPress: () => void }[];
   /** 传了才有删除，在最右边。这一行收起以后才调用；返回的 Promise 出错时，这一行恢复原样 */
   onDelete?: () => void | Promise<unknown>;
   /** 一开始停在哪，之后由它自己记着 */
@@ -57,7 +46,6 @@ export type SwipeRowOptions = {
   disabled?: boolean;
   /** 手指滑过一半、松手就会展开时调用，组件库在这里震一下。滑回去再滑过来会再调用 */
   onThreshold?: () => void;
-  texts: SwipeTexts;
 };
 
 export type SwipeRow = {
@@ -77,14 +65,10 @@ export type SwipeRow = {
   >;
   /** 放条目的 Animated.View 的 style */
   slide: AnimatedStyle<ViewStyle>;
-  /** 传给包住条目的 RowActions */
-  rowActions: readonly RowAction[];
   /** 展开时盖在条目上的一层 Pressable，点了是收回，不是打开条目。收着时没有 */
   cover: PressableProps | undefined;
   /** 展开到放按钮的那一条 Animated.View 上：贴着右边，跟着露出来 */
-  strip: Pick<ViewProps, "accessibilityElementsHidden" | "importantForAccessibility"> & {
-    style: [ViewStyle, AnimatedStyle<ViewStyle>];
-  };
+  strip: { style: [ViewStyle, AnimatedStyle<ViewStyle>] };
   /** 放删除按钮的 Animated.View 的 style，在 strip 里面：换成“确认删除”时盖住别的按钮 */
   danger: [ViewStyle, AnimatedStyle<ViewStyle>];
   /** 点了第 index 个操作：先收回，再做 */
@@ -103,7 +87,6 @@ export function useSwipeRow({
   defaultStage,
   disabled = false,
   onThreshold,
-  texts,
 }: SwipeRowOptions): SwipeRow {
   const { move, duration, easing } = motion;
   const canDelete = onDelete !== undefined;
@@ -264,22 +247,6 @@ export function useSwipeRow({
     height: left.get() === 1 ? "auto" : left.get() * height.get(),
   }));
 
-  const ask = () => {
-    go("confirm");
-    AccessibilityInfo.announceForAccessibilityWithOptions(texts.ask, { queue: true });
-  };
-  const rowActions: readonly RowAction[] = disabled
-    ? []
-    : stage === "confirm"
-      ? [
-          { name: "confirm-delete", label: texts.confirm, onPress: remove },
-          { name: "cancel-delete", label: texts.cancel, onPress: () => go("closed") },
-        ]
-      : [
-          ...actions.map(({ label, onPress }) => ({ name: label, label, onPress })),
-          ...(canDelete ? [{ name: "delete", label: texts.remove, onPress: ask }] : []),
-        ];
-
   const closed = stage === "closed";
   return {
     stage,
@@ -304,19 +271,13 @@ export function useSwipeRow({
       },
     },
     slide,
-    rowActions,
-    // 读屏用上面的操作，不念这一块
     cover: closed
       ? undefined
       : {
-          accessible: false,
-          importantForAccessibility: "no",
           onPress: () => go("closed"),
           style: StyleSheet.absoluteFill,
         },
     strip: {
-      accessibilityElementsHidden: closed,
-      importantForAccessibility: closed ? "no-hide-descendants" : "auto",
       style: [styles.strip, shown],
     },
     danger: [styles.danger, danger],

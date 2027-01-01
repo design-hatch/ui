@@ -30,11 +30,7 @@ export function PageIndicator({
 }: PageIndicatorProps) {
   return (
     // 外面套一层：容器把这一层拉宽时，里面还是自己的大小
-    <View
-      accessible
-      accessibilityLabel={`第 ${index + 1} 页，共 ${count} 页`}
-      className={cx("min-h-6 flex-row items-center", className)}
-    >
+    <View className={cx("min-h-6 flex-row items-center", className)}>
       {type === "dots" ? (
         <View className="flex-row gap-1.5">
           {Array.from({ length: count }, (_, page) => (

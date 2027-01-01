@@ -127,7 +127,7 @@ export function AgreementRow({
         <Link size="md" label="隐私政策" onPress={() => onOpen("privacy")} />
       </View>
       {missing && (
-        <View accessibilityLiveRegion="polite" className={cx("flex-row items-center gap-1", align)}>
+        <View className={cx("flex-row items-center gap-1", align)}>
           <StatusIcon tone="error" size={16} />
           <Text className="text-soft-sm text-soft-error-text">请先看过这两份文件，再勾选同意</Text>
         </View>

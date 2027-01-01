@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { AccessibilityActionEvent, LayoutChangeEvent, ViewProps } from "react-native";
+import type { LayoutChangeEvent, ViewProps } from "react-native";
 import {
   type ComposedGesture,
   useCompetingGestures,
@@ -11,12 +11,10 @@ import { scheduleOnRN } from "react-native-worklets";
 import type { Motion } from "../motion/motion";
 import {
   knobCenter,
-  limitsOf,
   nearestKnob,
   ratioAt,
   type SliderTrack,
   snapToStep,
-  spokenStep,
 } from "./internal/slider-scale";
 import { useTouchArea } from "../press/internal/touch-area";
 
@@ -37,12 +35,6 @@ export type SliderOptions = {
   /** 圆钮的直径，算手指对着哪里用 */
   knob: number;
   disabled?: boolean;
-  /** 读屏念的名字 */
-  label: string;
-  /** 单值时读屏念的当前值 */
-  text: string;
-  /** 范围时，两个圆钮各接在名字后面念什么，例如“最小值”“最大值” */
-  knobLabels: readonly [string, string];
 };
 
 export type SliderState = {
@@ -52,12 +44,8 @@ export type SliderState = {
   gesture: ComposedGesture;
   /** 每个圆钮走到了哪里，从 0 到 1，个数和 value 一样 */
   ratios: readonly SharedValue<number>[];
-  /** 展开到最外层：单值时整个滑块念成一项；范围时是空的，读屏停在两个圆钮上 */
-  root: ViewProps;
   /** 展开到手势里面的那个 View 上，量宽和高 */
   track: Pick<ViewProps, "collapsable" | "onLayout">;
-  /** 展开到每个圆钮上，单值时是空的 */
-  knobs: readonly ViewProps[];
   /**
    * 第 index 段轨道、第 index 个圆钮所在的那一条左右让出多少。
    * 让出所有圆钮以后剩下的就是能走的距离，里面的位置直接按 ratios 写成百分比
@@ -65,7 +53,7 @@ export type SliderState = {
   lane: (index: number) => { left: number; right: number };
 };
 
-/** 滑块怎么跟手、松手停在哪、读屏怎么调。规格见 docs/mobile/behavior.md */
+/** 滑块怎么跟手、松手停在哪。规格见 docs/mobile/behavior.md */
 export function useSlider({
   motion,
   value,
@@ -75,9 +63,6 @@ export function useSlider({
   step,
   knob,
   disabled = false,
-  label,
-  text,
-  knobLabels,
 }: SliderOptions): SliderState {
   const { move } = motion;
   const values = typeof value === "number" ? [value] : value;
@@ -168,27 +153,10 @@ export function useSlider({
   });
   const gesture = useCompetingGestures(pan, tap);
 
-  const jump = spokenStep(scale);
-  const adjustable = (index: number, name: string, now: string): ViewProps => ({
-    accessible: true,
-    accessibilityRole: "adjustable",
-    accessibilityLabel: name,
-    accessibilityState: { disabled },
-    accessibilityValue: { min, max, now: values[index], text: now },
-    accessibilityActions: disabled ? [] : [{ name: "increment" }, { name: "decrement" }],
-    onAccessibilityAction: ({ nativeEvent }: AccessibilityActionEvent) => {
-      const [from, to] = limitsOf(index, values, min, max);
-      const change = nativeEvent.actionName === "increment" ? jump : -jump;
-      const next = snapToStep((values[index] ?? min) + change, scale);
-      report(index, Math.min(to, Math.max(from, next)));
-    },
-  });
-
   return {
     pressed,
     gesture,
     ratios,
-    root: count === 1 ? adjustable(0, label, text) : {},
     track: {
       collapsable: false,
       onLayout: (event: LayoutChangeEvent) => {
@@ -196,11 +164,6 @@ export function useSlider({
         measure(event);
       },
     },
-    knobs: values.map((at, index) =>
-      count === 1
-        ? {}
-        : adjustable(index, `${label}，${knobLabels[index === 0 ? 0 : 1]}`, String(at)),
-    ),
     lane: (index) => ({ left: index * knob, right: (count - index) * knob }),
   };
 }

@@ -29,7 +29,7 @@ export function AlbumsPage({ albums, onBack, onAdd, onOpen }: AlbumsPageProps) {
         title="相册"
         scrolled={scrolled}
         leading={onBack && <TopBarBack onPress={onBack} />}
-        trailing={<IconButton icon={PlusIcon} label="新建相册" onPress={onAdd} />}
+        trailing={<IconButton icon={PlusIcon} onPress={onAdd} />}
       />
       <FlatList
         data={albums}

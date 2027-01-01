@@ -35,12 +35,10 @@ export function ProgressBar({
   detail,
   className,
 }: ProgressBarProps) {
-  const { percent, animated, accessibility } = useProgress({
+  const { percent, animated } = useProgress({
     motion,
     value,
     state,
-    label,
-    result,
   });
   // 填充和轨道一样长，往左移出去没完成的部分，这样右端一直是圆的
   const slide = useAnimatedStyle(() => ({
@@ -48,7 +46,7 @@ export function ProgressBar({
   }));
 
   return (
-    <View {...accessibility} className={cx("gap-2", className)}>
+    <View className={cx("gap-2", className)}>
       <View className="flex-row items-center gap-2">
         <Text className="flex-1 text-soft-sm text-soft-text-primary">{label}</Text>
         {state === "running" ? (

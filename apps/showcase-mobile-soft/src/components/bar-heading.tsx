@@ -8,7 +8,7 @@ export type BarHeadingProps = {
   title: string;
   /** 标题下面的一行，例如对方在不在线、共几个人 */
   description?: string;
-  /** 标题左边的，例如头像。旁边写了名字，读屏念不念它由使用方决定 */
+  /** 标题左边的，例如头像 */
   leading?: ReactNode;
 };
 
@@ -18,11 +18,7 @@ export function BarHeading({ title, description, leading }: BarHeadingProps) {
     <View className="flex-row items-center">
       {leading && <View className="pr-2">{leading}</View>}
       <View className="flex-1">
-        <Text
-          accessibilityRole="header"
-          numberOfLines={1}
-          className="text-soft-lg font-soft-semibold text-soft-text-primary"
-        >
+        <Text numberOfLines={1} className="text-soft-lg font-soft-semibold text-soft-text-primary">
           {title}
         </Text>
         {description !== undefined && (

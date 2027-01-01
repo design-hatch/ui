@@ -38,10 +38,7 @@ export function AboutPage({
       <View className="items-center gap-3 pb-2 pt-4">
         <BrandLogo />
         <View className="items-center">
-          <Text
-            accessibilityRole="header"
-            className="text-center text-soft-2xl font-bold text-soft-text-primary"
-          >
+          <Text className="text-center text-soft-2xl font-bold text-soft-text-primary">
             {appName}
           </Text>
           <Text className="text-soft-md text-soft-text-secondary">{`版本 ${version}`}</Text>

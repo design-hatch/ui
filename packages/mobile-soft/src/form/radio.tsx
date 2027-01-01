@@ -10,7 +10,7 @@ export type RadioProps = ChoiceRowProps & {
   error?: boolean;
 };
 
-/** 单选 Radio：从少量选项里选一个，超过五个时改用选择器。一组外面套一层 accessibilityRole="radiogroup" 的 View */
+/** 单选 Radio：从少量选项里选一个，超过五个时改用选择器 */
 export function Radio({ selected, onPress, error = false, ...row }: RadioProps) {
   const { disabled } = row;
   const border = disabled
@@ -31,8 +31,6 @@ export function Radio({ selected, onPress, error = false, ...row }: RadioProps) 
   return (
     <ChoiceRow
       {...row}
-      role="radio"
-      checked={selected}
       onPress={() => onPress?.()}
       mark={(pressed) => (
         <View

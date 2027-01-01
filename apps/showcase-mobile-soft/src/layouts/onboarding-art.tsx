@@ -25,9 +25,6 @@ function Stage({ children }: { children: ReactNode }) {
   const scale = Math.min(1, area.width / STAGE.width, area.height / STAGE.height);
   return (
     <View
-      // 插图只是装饰，好处写在下面的文字里
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
       pointerEvents="none"
       onLayout={({ nativeEvent: { layout } }) => setArea(layout)}
       className="flex-1 items-center justify-center overflow-hidden rounded-soft-3xl bg-soft-brand-muted"
@@ -136,7 +133,6 @@ export function TogetherArt() {
         <OnTint>
           <MessageBubble
             side="other"
-            speaker="妈妈"
             avatar={<Avatar name="妈妈" />}
             header="妈妈"
             text="今晚回家吃饭吗？"
@@ -148,7 +144,6 @@ export function TogetherArt() {
         <OnTint>
           <MessageBubble
             side="other"
-            speaker="小林"
             avatar={<Avatar name="小林" />}
             header="小林"
             text="太好了，等你！"

@@ -9,7 +9,7 @@ export type PopupProps = {
   visible: boolean;
   /** 点遮罩时调用；不传就点遮罩不关闭 */
   onDismiss?: () => void;
-  /** Android 返回键和读屏的返回手势，默认和 onDismiss 一样，都不传就不响应 */
+  /** Android 返回键，默认和 onDismiss 一样，都不传就不响应 */
   onBack?: () => void;
   /** 完全收起以后调用一次 */
   onClosed?: () => void;

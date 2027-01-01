@@ -46,12 +46,10 @@ export function UploadFileItem({
   testID,
 }: UploadFileItemProps) {
   const iconColor = useColor("brand-text");
-  const { percent, animated, accessibility } = useProgress({
+  const { percent, animated } = useProgress({
     motion,
     value: progress,
     state: "running",
-    label: name,
-    result: "",
   });
   // 填充和轨道一样长，往左移出去没完成的部分，这样右端一直是圆的
   const slide = useAnimatedStyle(() => ({
@@ -78,13 +76,7 @@ export function UploadFileItem({
       <View className="h-10 w-10 items-center justify-center rounded-soft-lg bg-soft-brand-muted">
         <Icon size={20} color={iconColor} />
       </View>
-      <View
-        {...(state === "uploading"
-          ? accessibility
-          : { accessible: true, accessibilityLabel: note ? `${name}，${note}` : name })}
-        accessibilityLiveRegion={failed ? "polite" : "none"}
-        className="flex-1 py-2.5"
-      >
+      <View className="flex-1 py-2.5">
         <Text
           numberOfLines={1}
           ellipsizeMode="middle"
@@ -118,7 +110,6 @@ export function UploadFileItem({
             <ItemAction
               icon={RotateCwIcon}
               color="brand-text"
-              label={`重试 ${name}`}
               onPress={retry}
               side={onRemove && "left"}
             />
@@ -127,7 +118,6 @@ export function UploadFileItem({
             <ItemAction
               icon={state === "done" ? TrashIcon : CloseIcon}
               color="text-secondary"
-              label={`${state === "waiting" || state === "uploading" ? "取消上传" : "删除"} ${name}`}
               onPress={onRemove}
               side={retry && "right"}
             />
@@ -142,13 +132,11 @@ export function UploadFileItem({
 function ItemAction({
   icon: Icon,
   color,
-  label,
   onPress,
   side,
 }: {
   icon: IconComponent;
   color: string;
-  label: string;
   onPress: () => void;
   /** 两个按钮时自己在哪一边，只往外扩大 */
   side?: "left" | "right";
@@ -156,8 +144,6 @@ function ItemAction({
   const iconColor = useColor(color);
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
       hitSlop={{
         top: 8,
         bottom: 8,

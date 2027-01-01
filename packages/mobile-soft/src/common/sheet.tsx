@@ -126,7 +126,6 @@ export function SheetHeader({
       </View>
       <View className={withClasses("min-h-12 flex-row items-center pl-4 pr-1", className)}>
         <Text
-          accessibilityRole="header"
           className={withClasses(
             "flex-1 text-soft-xl font-soft-semibold text-soft-text-primary",
             titleClassName,

@@ -42,11 +42,7 @@ export type StatProps = {
 /** 统计数值 Stat：一个数和它的名称，可以带上和之前的对比。几个并排时放进 StatGroup */
 export function Stat({ label, value, unit, trend = "none", change, tone, className }: StatProps) {
   return (
-    <View
-      accessible
-      accessibilityLabel={[label, `${value}${unit ?? ""}`, change].filter(Boolean).join("，")}
-      className={cx("items-center", className)}
-    >
+    <View className={cx("items-center", className)}>
       <View className="flex-row items-end gap-1">
         <Text className="shrink text-center text-soft-2xl font-soft-bold leading-6 text-soft-text-primary">
           {value}

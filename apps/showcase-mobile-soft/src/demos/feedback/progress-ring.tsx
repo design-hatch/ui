@@ -11,11 +11,11 @@ export function ProgressRingDemo() {
   return (
     <Section title="环形进度">
       <View className="flex-row flex-wrap items-center gap-4">
-        <ProgressRing label="正在上传" value={value} state={state} />
-        <ProgressRing label="上传" value={100} state="success" />
-        <ProgressRing label="上传" value={60} state="error" result="上传失败" />
-        <ProgressRing label="正在上传" size={44} value={value} state={state} />
-        <ProgressRing label="等待上传" size={36} value={0} icon={EllipsisIcon} />
+        <ProgressRing value={value} state={state} />
+        <ProgressRing value={100} state="success" />
+        <ProgressRing value={60} state="error" />
+        <ProgressRing size={44} value={value} state={state} />
+        <ProgressRing size={36} value={0} icon={EllipsisIcon} />
       </View>
       <View className="flex-row gap-2">
         <Button

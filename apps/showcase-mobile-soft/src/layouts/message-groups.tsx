@@ -29,7 +29,7 @@ export function MessageGroupsPage({ groups, onBack, onWrite, onOpen }: MessageGr
         titleOnScroll
         scrolled={scrolled}
         leading={onBack && <TopBarBack onPress={onBack} />}
-        trailing={<IconButton icon={SquarePenIcon} label="写消息" onPress={onWrite} />}
+        trailing={<IconButton icon={SquarePenIcon} onPress={onWrite} />}
       />
       <FlatList
         sections={groups}

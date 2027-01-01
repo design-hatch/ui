@@ -29,23 +29,13 @@ export function ImageDemo() {
           </Text>
           <Image ratio={ratio} source={SAMPLE_IMAGE} className={width} />
           <View className="flex-row gap-3">
-            <Image ratio={ratio} source={null} accessibilityLabel="示例图片" className="flex-1" />
-            <Image
-              ratio={ratio}
-              source={BROKEN_IMAGE}
-              accessibilityLabel="示例图片"
-              className="flex-1"
-            />
+            <Image ratio={ratio} source={null} className="flex-1" />
+            <Image ratio={ratio} source={BROKEN_IMAGE} className="flex-1" />
           </View>
         </View>
       ))}
       <View className="flex-row items-center gap-3">
-        <Image
-          ratio="1:1"
-          source={waiting ? null : SAMPLE_IMAGE}
-          accessibilityLabel="示例图片"
-          className="w-24"
-        />
+        <Image ratio="1:1" source={waiting ? null : SAMPLE_IMAGE} className="w-24" />
         <Button
           variant="elevated"
           size="sm"

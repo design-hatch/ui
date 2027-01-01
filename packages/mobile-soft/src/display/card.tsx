@@ -25,22 +25,14 @@ export type CardProps = {
   children: ReactNode;
   /** 最下面的一行，从左往右排，最矮 24。有 actions 时右边给它让出位置 */
   footer?: ReactNode;
-  /**
-   * 右下角的操作，例如一个 sm 的 IconButton。和卡片并列，不在可点的那一块里面：
-   * 读屏会把可点的卡片念成一整块，放在里面就点不到了
-   */
+  /** 右下角的操作，例如一个 sm 的 IconButton。和卡片并列，不在可点的那一块里面 */
   actions?: ReactNode;
   /** 点整张卡片时调用。不传就只是一块面板，里面可以放按钮这些能点的 */
   onPress?: () => void;
-  /** 选中：描一圈边，读屏念出选中 */
+  /** 选中：描一圈边 */
   selected?: boolean;
-  /** 不能点，读屏念成不可用。里面带 tone 的文字自己变淡，别的内容用 useDisabled 读了自己处理 */
+  /** 不能点。里面带 tone 的文字自己变淡，别的内容用 useDisabled 读了自己处理 */
   disabled?: boolean;
-  /**
-   * 读屏念整张卡片的话。能点的卡片不传就念里面的文字；
-   * 不能点的卡片传了才合成一块念，不传就里面的各念各的，放在里面的按钮才点得到
-   */
-  accessibilityLabel?: string;
   /** 只用来排布，例如 flex-1 */
   className?: string;
   testID?: string;
@@ -58,17 +50,14 @@ export function Card({
   onPress,
   selected = false,
   disabled = false,
-  accessibilityLabel,
   className,
   classNames,
   testID,
 }: CardProps) {
   // 卡片常当列表里的一条用，外面可能包着左滑操作：横着划过不算点击
-  const { props, view, swept } = usePressable({
+  const { props, swept } = usePressable({
     onPress,
     disabled,
-    selected,
-    label: accessibilityLabel,
     row: true,
   });
   const shape = withClasses("rounded-soft-2xl", classNames?.shape);
@@ -123,10 +112,7 @@ export function Card({
           {({ pressed }) => content(pressed && !swept)}
         </Pressable>
       ) : (
-        // 不能点的卡片里可能放着按钮：没给整张的念法就不合成一块，里面的各念各的
-        <View accessible={accessibilityLabel !== undefined} {...view} testID={testID}>
-          {content(false)}
-        </View>
+        <View testID={testID}>{content(false)}</View>
       )}
       {actions !== undefined && (
         // 32 的控件离右边和下边各 10，里面 20 的图标正好离边 16，和内容的留白对齐

@@ -7,9 +7,6 @@ import { Text } from "@ui/mobile-soft/text";
 export function Initial({ text, disabled = false }: { text: string; disabled?: boolean }) {
   return (
     <View
-      // 只是装饰，是谁看标题。读屏跳过，不然每一行都要先念这个字
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
       className={`h-10 w-10 items-center justify-center rounded-soft-full ${
         disabled ? "bg-soft-bg-disabled" : "bg-soft-brand-muted"
       }`}

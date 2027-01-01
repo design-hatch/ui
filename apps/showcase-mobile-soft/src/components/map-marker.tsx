@@ -20,8 +20,6 @@ const TOUCH = 48;
 
 type PlaceProps = {
   icon: IconComponent;
-  /** 地点的名称，读屏会念 */
-  label: string;
   /** 选中后放大、换成品牌色，同时显示这个地点的卡片 */
   selected?: boolean;
   /** 不传就只显示，不挡住地图的拖动，例如选位置时固定在画面中间的那个 */
@@ -59,13 +57,7 @@ export function MapMarker(props: MapMarkerProps) {
   }
 }
 
-function Place({
-  icon,
-  label,
-  selected = false,
-  onPress,
-  testID,
-}: PlaceProps & { testID?: string }) {
+function Place({ icon, selected = false, onPress, testID }: PlaceProps & { testID?: string }) {
   const { mounted, progress } = usePresence(selected);
   // 两个一起放大，图标始终重合，看起来只是换了颜色。大的完全盖住以后，小的才藏起来，中间不会透出地图
   const small = useAnimatedStyle(() => ({
@@ -102,9 +94,6 @@ function Place({
     >
       {onPress ? (
         <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={label}
-          accessibilityState={{ selected }}
           onPress={onPress}
           testID={testID}
           style={area}
@@ -113,14 +102,7 @@ function Place({
           {pin}
         </Pressable>
       ) : (
-        <View
-          accessible
-          accessibilityRole="image"
-          accessibilityLabel={label}
-          testID={testID}
-          style={area}
-          className="items-center justify-end"
-        >
+        <View testID={testID} style={area} className="items-center justify-end">
           {pin}
         </View>
       )}
@@ -156,9 +138,6 @@ function Pin({ look, icon: Icon }: { look: keyof typeof PINS; icon: IconComponen
 function Cluster({ count, onPress, testID }: ClusterProps & { testID?: string }) {
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${count} 个地点`}
-      accessibilityHint="点按放大地图"
       // 宽高 44，点按区域扩大到 48
       hitSlop={2}
       onPress={onPress}
@@ -173,14 +152,7 @@ function Cluster({ count, onPress, testID }: ClusterProps & { testID?: string })
 
 function Me({ testID }: { testID?: string }) {
   return (
-    <View
-      pointerEvents="none"
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel="我的位置"
-      testID={testID}
-      className="h-18 w-18 items-center justify-center"
-    >
+    <View pointerEvents="none" testID={testID} className="h-18 w-18 items-center justify-center">
       {/* 定位的精度范围 */}
       <View className="absolute inset-0 rounded-soft-full bg-soft-brand-solid opacity-16" />
       <View className="h-6 w-6 items-center justify-center rounded-soft-full bg-soft-control-knob shadow-soft-sm">

@@ -36,10 +36,8 @@ export function SoftTextField({
 }: FieldProps) {
   const input = useTextInput({
     ref,
-    label,
     value,
     onChangeText,
-    helper,
     error,
     disabled,
     readOnly,
@@ -53,7 +51,7 @@ export function SoftTextField({
     <View>
       <Pressable {...input.box}>
         {/* 标签怎么上移、缩小是这一套的画法，看 input.collapsed 和 input.focused 来画 */}
-        <Text {...input.label}>{label}</Text>
+        <Text>{label}</Text>
         <TextInput
           {...rest}
           {...input.field}
@@ -61,11 +59,7 @@ export function SoftTextField({
           placeholder={input.collapsed ? undefined : placeholder}
         />
       </Pressable>
-      {note !== undefined && (
-        <View {...input.note}>
-          <Text>{note}</Text>
-        </View>
-      )}
+      {note !== undefined && <Text>{note}</Text>}
     </View>
   );
 }
@@ -88,10 +82,8 @@ export function DenseTextField({
 }: FieldProps) {
   const input = useTextInput({
     ref,
-    label,
     value,
     onChangeText,
-    helper,
     error,
     disabled,
     readOnly,
@@ -102,16 +94,12 @@ export function DenseTextField({
   const note = error ?? helper;
   return (
     <View>
-      <Text {...input.label}>{label}</Text>
+      <Text>{label}</Text>
       {/* 描边的粗细和颜色看 input.focused 和 error 来画 */}
       <Pressable {...input.box} style={{ borderWidth: input.focused ? 2 : 1 }}>
         <TextInput {...rest} {...input.field} placeholder={placeholder} />
       </Pressable>
-      {note !== undefined && (
-        <View {...input.note}>
-          <Text>{note}</Text>
-        </View>
-      )}
+      {note !== undefined && <Text>{note}</Text>}
     </View>
   );
 }

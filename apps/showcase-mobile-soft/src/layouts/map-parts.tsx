@@ -96,8 +96,6 @@ export function MapCard({
   return (
     <Animated.View
       pointerEvents={visible ? "box-none" : "none"}
-      accessibilityElementsHidden={!visible}
-      importantForAccessibility={visible ? "auto" : "no-hide-descendants"}
       onLayout={(event) => setSize(event.nativeEvent.layout.height)}
       style={[
         {

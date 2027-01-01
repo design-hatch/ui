@@ -25,7 +25,7 @@ export function PullRefreshDemo() {
               <ListItem title="刷新了几次" value={String(times)} />
               <ListItem
                 title="让它失败"
-                trailing={<Switch label="让它失败" value={fails} onValueChange={setFails} />}
+                trailing={<Switch value={fails} onValueChange={setFails} />}
               />
             </ListGroup>
             <ListGroup>

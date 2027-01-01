@@ -103,7 +103,7 @@ export function BottomSheet({
                 {action ? (
                   <TextAction {...action} />
                 ) : (
-                  onClose && <IconButton icon={CloseIcon} label="关闭" onPress={onClose} />
+                  onClose && <IconButton icon={CloseIcon} onPress={onClose} />
                 )}
               </SheetHeader>
             </View>
@@ -158,12 +158,7 @@ function TextAction({
   disabled?: boolean;
 }) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-    >
+    <Pressable disabled={disabled} onPress={onPress}>
       {({ pressed }) => (
         <View className="min-h-soft-control-lg items-center justify-center px-3">
           <PressLayer pressed={pressed} className="rounded-soft-full" />

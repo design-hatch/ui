@@ -9,7 +9,7 @@ export function RadioDemo() {
   const [chosen, setChosen] = useState(OPTIONS[0]);
   return (
     <Section title="单选">
-      <View accessibilityRole="radiogroup">
+      <View>
         {OPTIONS.map((option) => (
           <Radio
             key={option}

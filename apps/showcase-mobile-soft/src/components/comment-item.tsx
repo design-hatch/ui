@@ -6,7 +6,6 @@ import { ChevronRightIcon, HeartFilledIcon, HeartIcon } from "@ui/mobile-soft/ic
 import { cx, useColor } from "@ui/mobile-soft/lib";
 import { PressLayer } from "@ui/mobile-soft/press-layer";
 import { usePressable } from "@ui/base-native/pressable";
-import { useRowActions } from "@ui/base-native/row-actions";
 import { StatusIcon } from "@ui/mobile-soft/status-icon";
 import { Tag } from "@ui/mobile-soft/tag";
 import { Text } from "@ui/mobile-soft/text";
@@ -56,11 +55,9 @@ export type CommentItemProps = {
   | { state: "deleted" }
 );
 
-/** 只用来看的部分：点按穿过去，由垫在下面的整条接住；读屏也由整条念 */
+/** 只用来看的部分：点按穿过去，由垫在下面的整条接住 */
 const VISUAL = {
   pointerEvents: "none",
-  accessibilityElementsHidden: true,
-  importantForAccessibility: "no-hide-descendants",
 } as const;
 
 /**
@@ -73,7 +70,7 @@ export function CommentItem(props: CommentItemProps) {
   if (props.state === "deleted") {
     return (
       <View testID={testID} className="flex-row gap-3 p-4">
-        <Whole label="这条评论已删除" />
+        <Whole />
         <View {...VISUAL}>
           <Avatar />
         </View>
@@ -90,13 +87,9 @@ export function CommentItem(props: CommentItemProps) {
   const { name, avatar, text } = props;
   const author = props.author === true ? "作者" : props.author;
   const failed = props.state === "failed";
-  const spoken = [name, author, text, failed ? "没发出去" : props.time];
   return (
     <View testID={testID} className="flex-row gap-3 p-4">
-      <Whole
-        label={spoken.filter(Boolean).join("，")}
-        onPress={failed ? undefined : props.onReply}
-      />
+      <Whole onPress={failed ? undefined : props.onReply} />
       <View {...VISUAL}>
         <Avatar name={name} image={avatar} />
       </View>
@@ -128,8 +121,7 @@ export function CommentItem(props: CommentItemProps) {
                 <Text className="text-soft-sm text-soft-text-secondary">{props.time}</Text>
               </View>
               {props.onReply && (
-                // 和点文字是同一件事，读屏不重复念
-                <TextButton silent onPress={props.onReply}>
+                <TextButton onPress={props.onReply}>
                   <Text className="text-soft-sm font-soft-medium text-soft-text-secondary">
                     回复
                   </Text>
@@ -144,16 +136,12 @@ export function CommentItem(props: CommentItemProps) {
   );
 }
 
-/**
- * 垫在下面的整条：接住点按，也是读屏念的那个元素。
- * 和点赞、回复并列，不包住它们：读屏会把可点的一块念成一整句，里面的操作就点不到了
- */
-function Whole({ label, onPress }: { label: string; onPress?: () => void }) {
-  const { props, view, swept } = usePressable({ onPress, label, row: true });
-  const rowActions = useRowActions();
-  if (!onPress) return <View accessible {...view} {...rowActions} className="absolute inset-0" />;
+/** 垫在下面的整条：接住点按。和点赞、回复并列，不包住它们 */
+function Whole({ onPress }: { onPress?: () => void }) {
+  const { props, swept } = usePressable({ onPress, row: true });
+  if (!onPress) return <View className="absolute inset-0" />;
   return (
-    <Pressable {...props} {...rowActions} accessibilityHint="回复" className="absolute inset-0">
+    <Pressable {...props} className="absolute inset-0">
       {({ pressed }) => <PressLayer pressed={pressed && !swept} />}
     </Pressable>
   );
@@ -172,10 +160,6 @@ function Like({
   const Icon = liked ? HeartFilledIcon : HeartIcon;
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="赞"
-      accessibilityState={{ selected: liked }}
-      accessibilityValue={likes > 0 ? { text: `${likes} 个` } : undefined}
       disabled={!onPress}
       // 高 20，点按区域扩大到 48
       hitSlop={{ top: 14, bottom: 14, left: 16, right: 16 }}
@@ -208,14 +192,11 @@ function Like({
 /** 一行字的按钮，按下时变淡 */
 function TextButton({
   onPress,
-  silent = false,
   gap = "gap-1",
   className,
   children,
 }: {
   onPress?: () => void;
-  /** 读屏跳过 */
-  silent?: boolean;
   /** 图标和文字之间 */
   gap?: string;
   className?: string;
@@ -223,9 +204,6 @@ function TextButton({
 }) {
   return (
     <Pressable
-      accessible={!silent}
-      importantForAccessibility={silent ? "no-hide-descendants" : "auto"}
-      accessibilityRole="button"
       // 高 20，点按区域扩大到 48
       hitSlop={{ top: 14, bottom: 14, left: 12, right: 12 }}
       onPress={onPress}
@@ -233,7 +211,6 @@ function TextButton({
     >
       {({ pressed }) => (
         <View
-          accessibilityElementsHidden={silent}
           className={cx(
             "flex-row items-center transition-opacity duration-100",
             gap,
@@ -284,7 +261,7 @@ function Replies({
 /** 评论下面的一条回复 ReplyItem */
 export function ReplyItem({ name, text }: Omit<CommentReply, "id">) {
   return (
-    <View accessible accessibilityLabel={`${name}回复，${text}`} className="flex-row gap-2">
+    <View className="flex-row gap-2">
       <Text
         numberOfLines={1}
         className="max-w-[40%] text-soft-md font-soft-medium text-soft-text-secondary"

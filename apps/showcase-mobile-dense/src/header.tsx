@@ -36,7 +36,6 @@ export function Header({ title, onBack }: { title: string; onBack?: () => void }
 function Title({ inset, children }: { inset: boolean; children: ReactNode }) {
   return (
     <Text
-      accessibilityRole="header"
       numberOfLines={1}
       className={
         inset

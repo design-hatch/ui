@@ -145,11 +145,7 @@ export function FlatList<Item>({
 function SectionTitle({ title }: { title: string }) {
   return (
     <View style={{ height: TITLE_HEIGHT }} className="justify-end bg-soft-bg-surface px-4 pb-1">
-      <Text
-        accessibilityRole="header"
-        numberOfLines={1}
-        className="text-soft-sm font-soft-medium text-soft-text-secondary"
-      >
+      <Text numberOfLines={1} className="text-soft-sm font-soft-medium text-soft-text-secondary">
         {title}
       </Text>
     </View>

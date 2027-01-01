@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import type { AccessibilityActionEvent, ViewProps, ViewStyle } from "react-native";
+import { useEffect } from "react";
+import type { ViewProps, ViewStyle } from "react-native";
 import {
   type ComposedGesture,
   usePanGesture,
@@ -27,20 +27,6 @@ import { clamp, resist } from "../internal/range";
 
 export type { CropArea, Size } from "./internal/crop-math";
 
-export type CropTexts = {
-  /** 读屏念的名字，例如“裁剪图片” */
-  label: string;
-  /** 读屏念的当前内容，zoom 已经留一位小数，例如“放大到 1.5 倍” */
-  zoomed: (zoom: number) => string;
-  /** 读屏操作的名字 */
-  zoomIn: string;
-  zoomOut: string;
-  left: string;
-  right: string;
-  up: string;
-  down: string;
-};
-
 export type CropOptions = {
   /** 所在组件库的那一份动效：松手后归位、拖动时显出网格线 */
   motion: Motion;
@@ -54,7 +40,6 @@ export type CropOptions = {
   maxZoom: number;
   /** 一开始调用一次，之后每次松手调用 */
   onCropChange: (area: CropArea) => void;
-  texts: CropTexts;
 };
 
 export type CropState = {
@@ -68,10 +53,6 @@ export type CropState = {
   touching: SharedValue<number>;
 };
 
-/** 读屏每次放大、缩小多少倍，挪动框的几分之一 */
-const ZOOM_STEP = 1.25;
-const MOVE_STEP = 0.1;
-
 /**
  * 框不动，拖动和双指缩放下面的图，松手后图片始终铺满框。规格见 docs/mobile/behavior.md。
  * 换图、换框的比例要换 key 重新挂载，这里不重新开始
@@ -83,7 +64,6 @@ export function useCrop({
   aspect,
   maxZoom,
   onCropChange,
-  texts,
 }: CropOptions): CropState {
   const { move } = motion;
   const middle = { x: frame.left + frame.width / 2, y: frame.top + frame.height / 2 };
@@ -95,9 +75,7 @@ export function useCrop({
   const y = useSharedValue(imageSize.height / 2);
   const zoom = useSharedValue(1);
 
-  const [zoomed, setZoomed] = useState(1);
   const report = (by: number, centerX: number, centerY: number) => {
-    setZoomed(by);
     onCropChange(cropAreaOf(imageSize, aspect, { zoom: by, x: centerX, y: centerY }));
   };
   // 不拖也有一个范围，马上就能用。换了图会重新挂载，所以只在一开始调用
@@ -193,37 +171,12 @@ export function useCrop({
     };
   });
 
-  // 读屏时不能拖，换成几个操作
-  const act = ({ nativeEvent: { actionName } }: AccessibilityActionEvent) => {
-    const by = zoom.get();
-    const step = (covered / by) * MOVE_STEP;
-    if (actionName === "increment") settle(by * ZOOM_STEP, x.get(), y.get());
-    else if (actionName === "decrement") settle(by / ZOOM_STEP, x.get(), y.get());
-    else if (actionName === "left") settle(by, x.get() + step, y.get());
-    else if (actionName === "right") settle(by, x.get() - step, y.get());
-    else if (actionName === "up") settle(by, x.get(), y.get() + step);
-    else if (actionName === "down") settle(by, x.get(), y.get() - step);
-  };
-
   const width = imageSize.width * unit;
   const height = imageSize.height * unit;
   return {
     gesture,
     surface: {
       collapsable: false,
-      accessible: true,
-      accessibilityRole: "adjustable",
-      accessibilityLabel: texts.label,
-      accessibilityValue: { text: texts.zoomed(Math.round(zoomed * 10) / 10) },
-      accessibilityActions: [
-        { name: "increment", label: texts.zoomIn },
-        { name: "decrement", label: texts.zoomOut },
-        { name: "left", label: texts.left },
-        { name: "right", label: texts.right },
-        { name: "up", label: texts.up },
-        { name: "down", label: texts.down },
-      ],
-      onAccessibilityAction: act,
     },
     picture: [
       {

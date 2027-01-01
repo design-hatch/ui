@@ -99,7 +99,7 @@ export function FieldNote({
   const note = error ?? helper;
   if (!note) return null;
   return (
-    <View className={cx("flex-row gap-1", className)} accessibilityLiveRegion="polite">
+    <View className={cx("flex-row gap-1", className)}>
       {error && (
         <View className="pt-0.5">
           <StatusIcon tone="error" size={16} />

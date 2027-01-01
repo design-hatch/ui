@@ -1,5 +1,5 @@
 import { type ComponentRef, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AccessibilityInfo, View } from "react-native";
+import { View } from "react-native";
 import Animated, {
   cancelAnimation,
   Easing,
@@ -83,10 +83,7 @@ export function ScanFrame({
     if (state === previous.current) return;
     previous.current = state;
     if (state === "detected") haptic("detect");
-    if (state !== "scanning") {
-      AccessibilityInfo.announceForAccessibilityWithOptions(hint, { queue: true });
-    }
-  }, [state, hint]);
+  }, [state]);
 
   return (
     // 点按留给下面的相机，例如点一下对焦

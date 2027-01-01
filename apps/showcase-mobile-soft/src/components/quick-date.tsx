@@ -28,7 +28,7 @@ export function QuickDate({
   className,
   testID,
 }: QuickDateProps) {
-  const { props } = usePressable({ onPress, selected, disabled });
+  const { props } = usePressable({ onPress, disabled });
   return (
     <Pressable {...props} testID={testID} className={className}>
       {({ pressed }) => (

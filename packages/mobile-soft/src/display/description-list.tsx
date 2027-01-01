@@ -40,8 +40,6 @@ export type DescriptionItemProps = {
   layout?: "inline" | "stacked" | "total";
   /** 能复制或能点开的才传：尾部多一个图标，整行都能点 */
   action?: {
-    /** 点了会怎样，读屏会念，例如“复制” */
-    label: string;
     onPress: () => void;
     /** 默认是向右的箭头，表示能点开；复制用 icons.tsx 里的 CopyIcon */
     icon?: IconComponent;
@@ -75,9 +73,8 @@ export function DescriptionItem({
     });
   }, [inline, label, value]);
   const Icon = action && (action.icon ?? ChevronRightIcon);
-  const spoken = `${label}，${value}`;
   // 一行高 40，点按区域按量到的高度补到 48
-  const { props } = usePressable({ onPress: action?.onPress, label: spoken });
+  const { props } = usePressable({ onPress: action?.onPress });
 
   const row = (pressed: boolean) => (
     <View className={cx("py-2", inline ? "flex-row gap-4" : "gap-1", total && "items-center")}>
@@ -114,14 +111,10 @@ export function DescriptionItem({
   );
 
   if (!action) {
-    return (
-      <View accessible accessibilityLabel={spoken} testID={testID}>
-        {row(false)}
-      </View>
-    );
+    return <View testID={testID}>{row(false)}</View>;
   }
   return (
-    <Pressable {...props} accessibilityHint={action.label} testID={testID}>
+    <Pressable {...props} testID={testID}>
       {({ pressed }) => row(pressed)}
     </Pressable>
   );

@@ -28,12 +28,7 @@ export function SampleEntry() {
           <View className="items-center gap-4 rounded-soft-3xl bg-soft-bg-surface p-5 shadow-soft-sm">
             <BrandLogo />
             <View className="items-center gap-1">
-              <Text
-                accessibilityRole="header"
-                className="text-soft-xl font-semibold text-soft-text-primary"
-              >
-                示例应用
-              </Text>
+              <Text className="text-soft-xl font-semibold text-soft-text-primary">示例应用</Text>
               <Text className="text-center text-soft-md text-soft-text-secondary">
                 登录、搜索、报名、收藏和设置都能走通
               </Text>
@@ -50,7 +45,7 @@ export function SampleEntry() {
           打开后，从屏幕左边缘往右滑，或者用系统的返回键，就能回到这里。
         </Text>
       </View>
-      {/* 选颜色的列表不放进 BrandScope：换色时会重新挂载，读屏正停在哪一行就丢了 */}
+      {/* 选颜色的列表不放进 BrandScope：换色时会重新挂载 */}
       <ListGroup
         title="品牌色"
         footer="只换示例应用的颜色。“组件”和“页面”一直是默认的蓝色，方便和设计稿对照。"
