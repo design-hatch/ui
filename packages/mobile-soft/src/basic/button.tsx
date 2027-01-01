@@ -211,13 +211,7 @@ export function Button({
   );
 }
 
-/** 底色和按下的样子。底色单独一层，颜色和不透明度一起过渡，原因见 fade-layer.tsx */
-function ButtonSurface({
-  look,
-  pressed,
-  loading,
-  classNames,
-}: {
+type ButtonSurfaceProps = {
   /** 现在是哪一种样子 */
   look: Look;
   /** 是不是正被按着 */
@@ -226,7 +220,10 @@ function ButtonSurface({
   loading: boolean;
   /** 外面传来的类名，这里用 shape 和 background */
   classNames?: ButtonClassNames;
-}) {
+};
+
+/** 底色和按下的样子。底色单独一层，颜色和不透明度一起过渡，原因见 fade-layer.tsx */
+function ButtonSurface({ look, pressed, loading, classNames }: ButtonSurfaceProps) {
   const { shape, background } = classNames ?? {};
   return (
     <>
@@ -248,17 +245,7 @@ function ButtonSurface({
   );
 }
 
-/** 图标或转圈，加上文字。高度和留白也在这一层 */
-function ButtonContent({
-  look,
-  size,
-  tight,
-  busy,
-  label,
-  icon: LeadingIcon,
-  trailingIcon: TrailingIcon,
-  classNames,
-}: {
+type ButtonContentProps = {
   /** 现在是哪一种样子 */
   look: Look;
   /** 按钮的高度 */
@@ -275,7 +262,19 @@ function ButtonContent({
   trailingIcon?: IconComponent;
   /** 外面传来的类名，这里用 box 和 label */
   classNames?: ButtonClassNames;
-}) {
+};
+
+/** 图标或转圈，加上文字。高度和留白也在这一层 */
+function ButtonContent({
+  look,
+  size,
+  tight,
+  busy,
+  label,
+  icon: LeadingIcon,
+  trailingIcon: TrailingIcon,
+  classNames,
+}: ButtonContentProps) {
   const dimension = SIZES[size];
   const iconColor = useColor(look.icon);
   const spinnerColor = useColor(look.spinner);
