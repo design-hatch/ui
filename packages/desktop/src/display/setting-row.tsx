@@ -149,7 +149,7 @@ export function SettingRow({
                   }
             }
             className={cx(
-              "text-ui-sm font-medium wrap-anywhere",
+              "text-ui-sm font-ui-medium wrap-anywhere",
               children !== undefined && "cursor-default select-none",
               primary,
             )}
@@ -198,7 +198,7 @@ function RowName({
   const look = {
     "aria-describedby": describedBy,
     className: cx(
-      "cursor-default text-left text-ui-sm font-medium wrap-anywhere",
+      "cursor-default text-left text-ui-sm font-ui-medium wrap-anywhere",
       disabled
         ? "text-ui-text-disabled"
         : cx(
@@ -239,7 +239,10 @@ export function SettingGroup({ title, children, className }: SettingGroupProps) 
       className={cx("flex min-w-0 flex-col gap-2", className)}
     >
       {title && (
-        <div id={id} className="px-2 text-ui-sm font-semibold wrap-anywhere text-ui-text-secondary">
+        <div
+          id={id}
+          className="px-2 text-ui-sm font-ui-semibold wrap-anywhere text-ui-text-secondary"
+        >
           {title}
         </div>
       )}

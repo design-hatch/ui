@@ -96,7 +96,7 @@ export function SignIn({
         <div className="flex flex-col items-center gap-4">
           <BrandLogo size={48} />
           <div className="flex flex-col gap-1 text-center">
-            <h1 className="text-ui-2xl leading-ui-tight font-bold">登录</h1>
+            <h1 className="text-ui-2xl leading-ui-tight font-ui-bold">登录</h1>
             <p className="text-ui-sm text-ui-text-secondary">登录后，内容会同步到每一台电脑</p>
           </div>
         </div>

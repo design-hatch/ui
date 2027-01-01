@@ -151,12 +151,7 @@ export function App() {
 
   const nav = <BackForward />;
   const search = (
-    <SearchField
-      shortcut="mod+f"
-      placeholder="搜索"
-      value={query}
-      onValueChange={setQuery}
-    />
+    <SearchField shortcut="mod+f" placeholder="搜索" value={query} onValueChange={setQuery} />
   );
   return (
     <WindowFrame

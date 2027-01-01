@@ -42,7 +42,7 @@ export function Splash({
       <div aria-hidden className="absolute inset-0 -z-1 bg-ui-bg-surface" />
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4">
         <BrandLogo size={72} />
-        <h1 className="text-ui-2xl leading-ui-tight font-bold">{name}</h1>
+        <h1 className="text-ui-2xl leading-ui-tight font-ui-bold">{name}</h1>
       </div>
       <div
         ref={progress}

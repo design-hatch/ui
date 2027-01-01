@@ -550,7 +550,7 @@ export function NameCell({ icon: Icon, children }: { icon?: IconComponent; child
       {rename ? (
         <RenameField {...rename} />
       ) : (
-        <span data-plain data-name="" className="flex min-w-0 font-medium">
+        <span data-plain data-name="" className="flex min-w-0 font-ui-medium">
           <FileLabel name={children} folder={folder} />
         </span>
       )}

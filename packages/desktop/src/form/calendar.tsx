@@ -185,7 +185,7 @@ function DateTimePanel({
         <div className="flex w-28 flex-col gap-1">
           <div
             className={cx(
-              "flex min-h-8 shrink-0 items-center px-2 font-ui-number text-ui-md font-semibold select-none",
+              "flex min-h-8 shrink-0 items-center px-2 font-ui-number text-ui-md font-ui-semibold select-none",
               time ? "text-ui-text-primary" : "text-ui-text-tertiary",
             )}
           >
@@ -267,7 +267,7 @@ function RangePanel({
   const row = cx(listRow, months === 1 && "w-auto!");
   // 高对比度下看不出底色，给选中的描边
   const lit = cx(
-    "bg-ui-brand-muted font-medium text-ui-brand-text",
+    "bg-ui-brand-muted font-ui-medium text-ui-brand-text",
     "forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
   );
   return (

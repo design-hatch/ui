@@ -43,9 +43,9 @@ const LOOKS: Record<ButtonVariant, Look> = {
 };
 
 const SIZES: Record<ButtonSize, string> = {
-  md: "min-h-8 gap-2 rounded-ui-md px-4 text-ui-sm",
-  sm: "min-h-6 gap-1 rounded-ui-md px-2 text-ui-xs",
-  lg: "min-h-10 gap-2 rounded-ui-lg px-5 text-ui-md",
+  md: "min-h-ui-control-sm gap-2 rounded-ui-md px-4 text-ui-sm",
+  sm: "min-h-ui-control-xs gap-1 rounded-ui-md px-2 text-ui-xs",
+  lg: "min-h-ui-control-md gap-2 rounded-ui-lg px-5 text-ui-md",
 };
 
 type Shape = {
@@ -57,7 +57,7 @@ type Shape = {
 
 const shapeClass = (variant: ButtonVariant, size: ButtonSize) =>
   cx(
-    "inline-flex shrink-0 cursor-default items-center justify-center font-semibold whitespace-nowrap select-none",
+    "inline-flex shrink-0 cursor-default items-center justify-center font-ui-semibold whitespace-nowrap select-none",
     // 高对比度下没有底色，靠边框看出是按钮
     "forced-colors:border",
     SIZES[size],

@@ -181,7 +181,7 @@ function DropText({ icon: Icon, look, title, reason, id }: DropTextProps) {
       <Icon size={24} className={cx("shrink-0", iconColor)} />
       {/* 一直在页面里，出错时读屏才会念 */}
       <div aria-live="polite" className="flex max-w-full flex-col gap-2 wrap-anywhere">
-        <span className={cx("text-ui-sm font-medium", titleColor)}>{title}</span>
+        <span className={cx("text-ui-sm font-ui-medium", titleColor)}>{title}</span>
         {reason && (
           <span id={id} className={cx("text-ui-xs", reasonColor)}>
             {reason}

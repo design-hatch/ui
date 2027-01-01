@@ -4,6 +4,11 @@
 @source "./**/*.{js,ts,tsx}";
 @source not "./**/*.d.ts";
 
+/* 菜单、浮层、轻提示的影子：两层叠在一起，压在白卡片上才看得清边缘 */
+@theme {
+  --shadow-ui-floating: var(--shadow-ui-lg), 0px 3px 10px var(--ui-shadow-lg-color);
+}
+
 /*
  * 只有桌面端用的底色变量：键帽、框里的键帽、分割线。
  *

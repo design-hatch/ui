@@ -95,7 +95,7 @@ function Column({ label, items, value, near, onPick, isDisabled }: ColumnProps) 
           aria-label={label}
           className={cx(
             // 只露整数行，下面不会冒出半行字
-            "absolute inset-x-0 top-0 flex h-[round(down,100%,32px)] flex-col overflow-y-auto overscroll-contain rounded-ui-md outline-none",
+            "absolute inset-x-0 top-0 flex h-[round(down,100%,var(--height-ui-control-sm))] flex-col overflow-y-auto overscroll-contain rounded-ui-md outline-none",
             // 列只有 54 宽，滚动条一直占着的系统上，数字会被挤偏
             "[scrollbar-width:none]",
           )}
@@ -112,14 +112,14 @@ function Column({ label, items, value, near, onPick, isDisabled }: ColumnProps) 
                 className={cx(
                   layer,
                   focusInner,
-                  "flex min-h-8 shrink-0 cursor-default items-center justify-center rounded-ui-md font-ui-number text-ui-sm select-none",
+                  "flex min-h-ui-control-sm shrink-0 cursor-default items-center justify-center rounded-ui-md font-ui-number text-ui-sm select-none",
                   // 高对比度下看不出底色，给选中的描边
                   on &&
                     "bg-ui-brand-muted forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
                   off
                     ? "text-ui-text-disabled opacity-60"
                     : on
-                      ? "font-semibold text-ui-brand-text"
+                      ? "font-ui-semibold text-ui-brand-text"
                       : "text-ui-text-primary hover:after:bg-ui-bg-hover",
                 )}
               >

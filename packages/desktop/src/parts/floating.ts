@@ -4,8 +4,7 @@ import { popMotion } from "./transitions.ts";
 // 菜单、下拉选择、浮层、对话框共用的样子
 
 /** 两层影子叠在一起，压在白卡片上才看得清边缘。Windows 高对比度会去掉影子，补一条真的边 */
-export const floatingShadow =
-  "shadow-[var(--shadow-ui-lg),0_3px_10px_var(--ui-shadow-lg-color)] forced-colors:border";
+export const floatingShadow = "shadow-ui-floating forced-colors:border";
 
 /** 浮层的底，不带动效 */
 export const floatingBase = cx(

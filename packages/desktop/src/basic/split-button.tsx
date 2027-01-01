@@ -39,8 +39,8 @@ const ARROW = {
 } as const;
 
 const SIZES = {
-  md: { box: "rounded-ui-md", main: "pr-3", arrow: "min-h-8 w-7 rounded-r-ui-md" },
-  lg: { box: "rounded-ui-lg", main: "pr-4", arrow: "min-h-10 w-9 rounded-r-ui-lg" },
+  md: { box: "rounded-ui-md", main: "pr-3", arrow: "min-h-ui-control-sm w-7 rounded-r-ui-md" },
+  lg: { box: "rounded-ui-lg", main: "pr-4", arrow: "min-h-ui-control-md w-9 rounded-r-ui-lg" },
 } as const;
 
 /** 键盘焦点只框住那一半，画在里面、离边 2。靠中间的两个角小，outline 画不出来 */

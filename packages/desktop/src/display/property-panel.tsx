@@ -74,7 +74,7 @@ export function PropertyGroup({
       className="py-2"
     >
       <h3 className="px-4">
-        <Collapsible.Trigger className="group/title flex min-h-8 w-full cursor-default items-center gap-1 text-left text-ui-sm font-semibold text-ui-text-primary select-none focus-visible:outline-none">
+        <Collapsible.Trigger className="group/title flex min-h-8 w-full cursor-default items-center gap-1 text-left text-ui-sm font-ui-semibold text-ui-text-primary select-none focus-visible:outline-none">
           <span className="min-w-0 flex-1 wrap-anywhere">{title}</span>
           {/* 样子和 24 的图标按钮一样，整行都能点 */}
           <span

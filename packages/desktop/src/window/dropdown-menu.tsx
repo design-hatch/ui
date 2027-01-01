@@ -190,7 +190,7 @@ export function MenuAccount({ name, email, src }: { name: string; email: string;
     <div className="flex items-center gap-3 p-2">
       <Avatar name={name} src={src} />
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-ui-sm font-semibold text-ui-text-primary">{name}</span>
+        <span className="truncate text-ui-sm font-ui-semibold text-ui-text-primary">{name}</span>
         <span className="truncate text-ui-xs text-ui-text-secondary">{email}</span>
       </span>
     </div>

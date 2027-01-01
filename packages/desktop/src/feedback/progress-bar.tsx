@@ -28,7 +28,7 @@ export function ProgressBar({ detail, dim = false, className, ...progress }: Pro
           aria-live="polite"
           className={cx(
             "min-w-0 flex-1",
-            dim && !result ? "text-ui-text-secondary" : "font-medium text-ui-text-primary",
+            dim && !result ? "text-ui-text-secondary" : "font-ui-medium text-ui-text-primary",
           )}
         >
           <div key={result} aria-hidden={!result} className="flex gap-1">

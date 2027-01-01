@@ -425,9 +425,9 @@ function PhotoYears({
       <div className="flex flex-col gap-4 pt-1 pr-3 pb-3 pl-1">
         {photoYears(groups).map(({ year, months, count }) => (
           <section key={year} aria-label={`${year}年`} className="flex flex-col gap-2">
-            <h2 className="flex items-center gap-2 px-2 text-ui-md font-semibold text-ui-text-primary">
+            <h2 className="flex items-center gap-2 px-2 text-ui-md font-ui-semibold text-ui-text-primary">
               {year}年
-              <span className="text-ui-xs font-normal text-ui-text-secondary">{count} 张</span>
+              <span className="text-ui-xs font-ui-regular text-ui-text-secondary">{count} 张</span>
             </h2>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3">
               {months.map(({ month, photos }) => (

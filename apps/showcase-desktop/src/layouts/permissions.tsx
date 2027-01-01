@@ -50,7 +50,7 @@ export function Permissions({
   return (
     <div ref={box} {...keep} className="flex min-h-0 flex-1 flex-col gap-5 p-6">
       <div aria-live="polite" className="flex flex-col gap-1">
-        <h1 className="text-ui-xl leading-ui-tight font-bold">
+        <h1 className="text-ui-xl leading-ui-tight font-ui-bold">
           {left
             ? `还需要打开${countWord(left)}项权限`
             : permissions.every(({ state }) => state === "allowed")
@@ -69,7 +69,7 @@ export function Permissions({
                 <Icon size={16} />
               </span>
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="text-ui-sm font-medium wrap-anywhere">{title}</span>
+                <span className="text-ui-sm font-ui-medium wrap-anywhere">{title}</span>
                 <span className="text-ui-xs wrap-anywhere text-ui-text-secondary">
                   {description}
                 </span>

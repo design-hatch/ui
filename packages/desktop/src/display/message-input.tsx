@@ -332,7 +332,7 @@ const DropLook = ({ count, problem }: FileDrag) => (
   <div
     aria-hidden
     className={cx(
-      "pointer-events-none absolute inset-0 z-1 flex flex-col items-center justify-center gap-2 rounded-ui-xl border-2 border-dashed px-4 text-center text-ui-sm font-medium",
+      "pointer-events-none absolute inset-0 z-1 flex flex-col items-center justify-center gap-2 rounded-ui-xl border-2 border-dashed px-4 text-center text-ui-sm font-ui-medium",
       problem
         ? "border-ui-error-text bg-ui-error-subtle text-ui-error-text"
         : "border-ui-border-selected bg-ui-brand-subtle text-ui-brand-text",
@@ -348,7 +348,7 @@ function Reply({ name, text, onCancel, disabled }: MessageReply & { disabled: bo
     <div className="flex min-w-0 shrink-0 items-center gap-2 rounded-ui-md bg-ui-bg-sunken py-1.5 pr-1 pl-2 text-ui-xs text-ui-text-secondary">
       <span className="shrink-0 self-stretch rounded-ui-full border-l-2 border-ui-border-strong" />
       <div className="flex min-w-0 flex-1 cursor-default flex-col">
-        <span className="truncate font-medium">回复 {name}</span>
+        <span className="truncate font-ui-medium">回复 {name}</span>
         <span className="truncate">{text}</span>
       </div>
       <IconButton
@@ -399,7 +399,7 @@ function Attachment({ file, onRemove }: { file: MessageAttachment; onRemove?: ()
         <Icon size={16} />
       </span>
       <div className={cx("flex min-w-0 flex-col", !onRemove && "pr-2")} title={name}>
-        <span className="truncate text-ui-xs font-medium text-ui-text-primary">{name}</span>
+        <span className="truncate text-ui-xs font-ui-medium text-ui-text-primary">{name}</span>
         {size && <span className="truncate text-ui-xs text-ui-text-secondary">{size}</span>}
       </div>
       {onRemove && (

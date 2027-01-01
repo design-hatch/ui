@@ -162,7 +162,7 @@ function Cover({ popup, finalFocus, label, cancelling, onCancel }: CoverProps) {
             <Spinner size={40} />
             <AlertDialog.Title
               render={<p />}
-              className="max-w-full text-center text-ui-sm font-medium wrap-anywhere text-ui-text-primary"
+              className="max-w-full text-center text-ui-sm font-ui-medium wrap-anywhere text-ui-text-primary"
             >
               {label}
             </AlertDialog.Title>

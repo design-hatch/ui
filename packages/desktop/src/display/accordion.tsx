@@ -66,7 +66,7 @@ export function AccordionItem({ value, title, count, disabled, children }: Accor
             size={16}
             className="shrink-0 text-ui-text-secondary transition-[rotate] duration-ui-fast ease-ui-standard group-disabled/item:text-ui-text-disabled group-data-disabled/item:text-ui-text-disabled group-data-panel-open/item:rotate-90 group-data-panel-open/item:duration-ui-normal motion-reduce:transition-none"
           />
-          <span className="min-w-0 flex-1 font-medium wrap-anywhere">{title}</span>
+          <span className="min-w-0 flex-1 font-ui-medium wrap-anywhere">{title}</span>
           {count !== undefined && (
             <span className="shrink-0 font-ui-number text-ui-xs text-ui-text-tertiary group-disabled/item:text-ui-text-disabled group-data-disabled/item:text-ui-text-disabled">
               {count}

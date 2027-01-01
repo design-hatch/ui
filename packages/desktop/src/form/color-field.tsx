@@ -115,7 +115,7 @@ export function ColorField({
           ref={box}
           onMouseDown={focusFieldInput}
           className={cx(
-            "min-h-8 gap-2 rounded-ui-md pr-2 pl-1.5",
+            "min-h-ui-control-sm gap-2 rounded-ui-md pr-2 pl-1.5",
             fieldBox({ error: Boolean(wrong), disabled, active: open }),
           )}
         >

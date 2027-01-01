@@ -134,7 +134,7 @@ export function NumberField(props: NumberFieldProps) {
       }}
       className={cx(
         fieldBox({ error: Boolean(error), disabled, readOnly }),
-        "min-h-8 rounded-ui-md",
+        "min-h-ui-control-sm rounded-ui-md",
         plain ? "gap-2 px-2" : cx("gap-1 pl-3", readOnly ? "pr-3" : "pr-1"),
       )}
     >
@@ -257,7 +257,7 @@ export function NumberField(props: NumberFieldProps) {
 }
 
 const stepButton = cx(
-  "flex size-6 cursor-default items-center justify-center rounded-ui-md",
+  "flex h-ui-control-xs w-(--height-ui-control-xs) cursor-default items-center justify-center rounded-ui-md",
   "text-ui-text-secondary data-disabled:text-ui-text-disabled",
   lockedText,
   layer,

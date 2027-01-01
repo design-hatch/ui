@@ -295,7 +295,7 @@ export function ProjectDetail({
         <div className="flex min-w-0 flex-1 gap-3">
           <section className={cx(CARD, "flex min-w-0 flex-1 flex-col")} aria-label={project.name}>
             <div className="flex items-center gap-3 px-6 pt-6 pb-3">
-              <h1 className="min-w-0 truncate text-ui-3xl leading-7.25 font-bold text-ui-text-primary select-text">
+              <h1 className="min-w-0 truncate text-ui-3xl leading-7.25 font-ui-bold text-ui-text-primary select-text">
                 {project.name}
               </h1>
               <Tag tone={TONES[project.status]}>{status?.label}</Tag>
@@ -352,7 +352,7 @@ const Section = ({
   children: ReactNode;
 }) => (
   <section className={cx("flex flex-col gap-1", className)}>
-    <h2 className="text-ui-md font-semibold text-ui-text-primary">{title}</h2>
+    <h2 className="text-ui-md font-ui-semibold text-ui-text-primary">{title}</h2>
     {children}
   </section>
 );

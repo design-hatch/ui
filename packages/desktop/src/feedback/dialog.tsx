@@ -325,7 +325,7 @@ const Content = memo(
       >
         <div className="flex shrink-0 gap-3 px-6">
           {tone && <StatusIcon tone={tone} size={24} />}
-          <BaseDialog.Title className="min-w-0 flex-1 text-ui-lg font-semibold wrap-anywhere text-ui-text-primary">
+          <BaseDialog.Title className="min-w-0 flex-1 text-ui-lg font-ui-semibold wrap-anywhere text-ui-text-primary">
             {title}
           </BaseDialog.Title>
         </div>

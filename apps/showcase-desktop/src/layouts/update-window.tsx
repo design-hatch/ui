@@ -42,7 +42,7 @@ function UpdateBody({
         className="min-h-0 flex-1 rounded-ui-lg bg-ui-bg-page ground-ui-page forced-colors:outline"
       >
         <div className="flex flex-col gap-2 p-4 text-ui-sm select-text">
-          <h2 className="font-semibold">更新内容</h2>
+          <h2 className="font-ui-semibold">更新内容</h2>
           <ul className="flex flex-col gap-2">
             {notes.map((note, index) => (
               // 几条可能写得一样，也不会换顺序

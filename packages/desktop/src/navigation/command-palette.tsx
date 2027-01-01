@@ -352,7 +352,7 @@ const Line = ({ icon: Icon, label, detail, shortcut }: CommandItem) => (
         )}
       />
     )}
-    <span className="min-w-0 truncate font-medium">{label}</span>
+    <span className="min-w-0 truncate font-ui-medium">{label}</span>
     {/* 名称很长时，说明也留得下几个字 */}
     <span
       className={cx(
@@ -369,7 +369,7 @@ const Line = ({ icon: Icon, label, detail, shortcut }: CommandItem) => (
 
 const Note = ({ title, hint }: { title: string; hint?: string }) => (
   <>
-    <span className="text-ui-sm font-medium text-ui-text-primary">{title}</span>
+    <span className="text-ui-sm font-ui-medium text-ui-text-primary">{title}</span>
     {hint && <span className="text-ui-xs text-ui-text-secondary">{hint}</span>}
   </>
 );

@@ -77,7 +77,7 @@ export function ListAndDetail({
       className="flex min-w-0 shrink-0 flex-col gap-2 overflow-clip rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm forced-colors:outline"
     >
       <div className="mx-2 flex h-10 shrink-0 items-center gap-2 pr-1 pl-3">
-        <Heading className="min-w-0 flex-1 truncate text-ui-lg font-semibold text-ui-text-primary">
+        <Heading className="min-w-0 flex-1 truncate text-ui-lg font-ui-semibold text-ui-text-primary">
           {title}
         </Heading>
         {tools}

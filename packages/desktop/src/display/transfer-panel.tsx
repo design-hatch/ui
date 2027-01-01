@@ -154,7 +154,7 @@ function Body({
         <div className="flex min-h-10 items-center gap-1 pr-2 pl-3">
           <p
             role="status"
-            className="min-w-0 flex-1 truncate text-ui-sm font-semibold text-ui-text-primary"
+            className="min-w-0 flex-1 truncate text-ui-sm font-ui-semibold text-ui-text-primary"
           >
             {title}
           </p>
@@ -365,7 +365,7 @@ export function TransferItem({
         <span
           id={`${id}-name`}
           title={name}
-          className="truncate text-ui-sm font-medium text-ui-text-primary"
+          className="truncate text-ui-sm font-ui-medium text-ui-text-primary"
         >
           {name}
         </span>

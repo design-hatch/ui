@@ -20,7 +20,7 @@ export function LinkButton({
       disabled={disabled}
       onClick={onClick}
       className={cx(
-        "shrink-0 cursor-default rounded-ui-xs border-b border-transparent text-ui-sm font-medium",
+        "shrink-0 cursor-default rounded-ui-xs border-b border-transparent text-ui-sm font-ui-medium",
         disabled
           ? "text-ui-text-disabled"
           : "text-ui-brand-text transition-colors duration-ui-fast hover:border-current active:text-ui-text-primary",

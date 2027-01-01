@@ -63,7 +63,7 @@ export function Guide({
         >
           {/* 翻页以后焦点还在按钮上，读屏念新的一页 */}
           <div aria-live="polite" className={cx("flex flex-col", art ? "gap-3" : "gap-1")}>
-            <h1 className="text-ui-2xl leading-ui-tight font-bold">{title}</h1>
+            <h1 className="text-ui-2xl leading-ui-tight font-ui-bold">{title}</h1>
             <p className={cx("text-ui-md text-ui-text-secondary", art ? "leading-ui-relaxed" : "")}>
               {description}
             </p>

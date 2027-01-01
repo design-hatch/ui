@@ -97,7 +97,7 @@ export function Breadcrumb({ items, label = "当前位置", className }: Breadcr
         {[...items.slice(0, 1), ...items.slice(1 + byCount)].map((item, index, shown) => (
           <span
             key={`${index}-${item.label}`}
-            className={cx(crumb, "shrink-0", index === shown.length - 1 && "font-medium")}
+            className={cx(crumb, "shrink-0", index === shown.length - 1 && "font-ui-medium")}
           >
             <Text item={item} />
           </span>
@@ -183,7 +183,7 @@ function Level({ item, current, here }: LevelProps) {
           // 平时停不上来，只在点的那一级没有了的时候接住焦点
           tabIndex={-1}
           aria-current="page"
-          className={cx(crumb, focusInner, "font-medium text-ui-text-primary")}
+          className={cx(crumb, focusInner, "font-ui-medium text-ui-text-primary")}
         >
           {content}
         </span>

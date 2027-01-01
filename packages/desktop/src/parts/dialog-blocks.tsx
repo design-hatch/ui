@@ -182,12 +182,12 @@ const VersionText = ({ source, tag, title, lines }: DialogVersion): ReactNode =>
     <span className="flex min-h-5 min-w-0 items-center gap-2 text-ui-xs text-ui-text-secondary">
       <span className="min-w-0 wrap-anywhere">{source}</span>
       {tag && (
-        <span className="shrink-0 rounded-ui-sm bg-ui-bg-surface px-1.5 text-ui-2xs font-medium text-ui-brand-text">
+        <span className="shrink-0 rounded-ui-sm bg-ui-bg-surface px-1.5 text-ui-2xs font-ui-medium text-ui-brand-text">
           {tag}
         </span>
       )}
     </span>
-    <span className="text-ui-sm font-medium wrap-anywhere text-ui-text-primary">{title}</span>
+    <span className="text-ui-sm font-ui-medium wrap-anywhere text-ui-text-primary">{title}</span>
     {lines?.map((line, index) => (
       <span key={index} className="text-ui-xs wrap-anywhere text-ui-text-secondary">
         {line}

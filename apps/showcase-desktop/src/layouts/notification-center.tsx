@@ -101,7 +101,7 @@ function Panel({
   return (
     <div ref={box} {...keep} className="flex h-130 min-h-0 w-94 max-w-full flex-col">
       <div className="flex h-12 shrink-0 items-center gap-1 pr-3 pl-4">
-        <PopoverTitle className="min-w-0 flex-1 truncate text-ui-lg font-semibold text-ui-text-primary">
+        <PopoverTitle className="min-w-0 flex-1 truncate text-ui-lg font-ui-semibold text-ui-text-primary">
           通知
         </PopoverTitle>
         <Button

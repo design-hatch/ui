@@ -91,7 +91,7 @@ export function PhotoViewer({
                 />
               )}
               <div className="flex max-w-full flex-col gap-1">
-                <p className="text-ui-lg font-semibold wrap-anywhere text-ui-text-primary select-text">
+                <p className="text-ui-lg font-ui-semibold wrap-anywhere text-ui-text-primary select-text">
                   {name}
                 </p>
                 <p className="text-ui-sm text-ui-text-secondary">{detail}</p>

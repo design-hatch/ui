@@ -19,7 +19,7 @@ export type SegmentOption<Value extends string = string> = {
 
 const LOOKS = {
   sunken: {
-    box: "min-h-8 rounded-ui-md bg-ui-bg-sunken p-0.5",
+    box: "min-h-ui-control-sm rounded-ui-md bg-ui-bg-sunken p-0.5",
     /** 选中的那块离上下边多远 */
     inset: "inset-y-0.5",
     mark: "bg-ui-bg-raised shadow-ui-sm",
@@ -28,7 +28,7 @@ const LOOKS = {
     segment: "min-w-0 px-3",
   },
   elevated: {
-    box: "min-h-10 rounded-ui-lg bg-ui-bg-raised p-1 shadow-ui-sm",
+    box: "min-h-ui-control-md rounded-ui-lg bg-ui-bg-raised p-1 shadow-ui-sm",
     inset: "inset-y-1",
     mark: "bg-ui-brand-muted",
     markOff: "bg-ui-bg-disabled",
@@ -141,9 +141,9 @@ export function SegmentedControl<Value extends string>({
             className={cx(
               "flex cursor-default items-center justify-center gap-1.5 rounded-ui-md text-ui-sm whitespace-nowrap transition-colors duration-ui-fast select-none",
               "in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:text-ui-text-disabled",
-              iconOnly ? "min-w-8 px-2" : look.segment,
+              iconOnly ? "min-w-(--height-ui-control-sm) px-2" : look.segment,
               focusInner,
-              selected ? "font-semibold" : "font-medium",
+              selected ? "font-ui-semibold" : "font-ui-medium",
               disabled || option.disabled
                 ? "text-ui-text-disabled"
                 : selected
@@ -157,7 +157,7 @@ export function SegmentedControl<Value extends string>({
               // 先占住加粗后的宽度，换选中时每一段都不会变宽变窄
               <span
                 data-text={option.label}
-                className="truncate after:invisible after:block after:h-0 after:overflow-hidden after:font-semibold after:content-[attr(data-text)]"
+                className="truncate after:invisible after:block after:h-0 after:overflow-hidden after:font-ui-semibold after:content-[attr(data-text)]"
               >
                 {option.label}
               </span>

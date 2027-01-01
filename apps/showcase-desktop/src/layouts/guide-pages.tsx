@@ -42,7 +42,7 @@ export const guidePages = ({
         <div
           className={cx(
             // 文件那张卡片写了定位，这里也写，不然会被它的影子盖住
-            "relative flex min-h-10 items-center gap-2 rounded-ui-lg bg-ui-bg-raised ground-ui-raised py-2 pr-4 pl-3 text-ui-sm font-medium",
+            "relative flex min-h-10 items-center gap-2 rounded-ui-lg bg-ui-bg-raised ground-ui-raised py-2 pr-4 pl-3 text-ui-sm font-ui-medium",
             floatingWindow,
           )}
         >
@@ -93,7 +93,7 @@ const PaletteArt = () => (
           key={name}
           className={cx(
             "flex h-8 items-center gap-2 rounded-ui-md px-2",
-            index === 0 && "bg-ui-bg-selected font-medium text-ui-brand-text",
+            index === 0 && "bg-ui-bg-selected font-ui-medium text-ui-brand-text",
           )}
         >
           <Icon size={16} className={cx(index > 0 && "text-ui-text-secondary")} />

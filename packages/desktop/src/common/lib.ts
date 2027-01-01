@@ -24,7 +24,7 @@ export const mergeClasses = extendTailwindMerge<"ground">({
       text: names("2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl", "7xl"),
       font: names("sans", "number", "mono"),
       "font-weight": names("regular", "medium", "semibold", "bold"),
-      shadow: names("sm", "md", "lg"),
+      shadow: names("sm", "md", "lg", "floating"),
       leading: [own],
       ease: [own],
     },

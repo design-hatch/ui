@@ -153,7 +153,7 @@ export function ListItem({
               className={cx(
                 // 只和文字一样宽：点在右边的空白上不算点名称
                 "flex max-w-full self-start",
-                (two || selected) && "font-medium",
+                (two || selected) && "font-ui-medium",
                 faint || "text-ui-text-primary",
               )}
             >

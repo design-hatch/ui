@@ -131,7 +131,7 @@ export function RenameField({
   return (
     <span
       className={cx(
-        "relative block min-w-0 flex-1 text-ui-sm font-normal",
+        "relative block min-w-0 flex-1 text-ui-sm font-ui-regular",
         center ? "h-6 w-full" : "h-[1lh]",
         className,
       )}

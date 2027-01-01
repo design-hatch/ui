@@ -40,7 +40,7 @@ export function Avatar({ name, src, icon, size = "md", labelled = false, classNa
       aria-label={labelled ? name : undefined}
       aria-hidden={!labelled || undefined}
       className={cx(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-ui-full leading-none font-semibold select-none forced-colors:border",
+        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-ui-full leading-none font-ui-semibold select-none forced-colors:border",
         letter ? "text-ui-brand-text" : "text-ui-text-secondary",
         letter
           ? cx("bg-(--ui-avatar-bg,var(--color-ui-brand-muted))", onPicked)

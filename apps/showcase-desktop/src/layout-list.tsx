@@ -13,7 +13,7 @@ export function LayoutList() {
       </p>
       {Object.entries(LAYOUTS).map(([layout, states]) => (
         <section key={layout} className="flex items-start gap-6">
-          <h2 className="w-16 shrink-0 pt-2 text-ui-md font-medium">{layout}</h2>
+          <h2 className="w-16 shrink-0 pt-2 text-ui-md font-ui-medium">{layout}</h2>
           <ul className="grid min-w-0 flex-1 grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-2">
             {states.map((state) => {
               const name = `${layout}_${state}` as ScreenName;

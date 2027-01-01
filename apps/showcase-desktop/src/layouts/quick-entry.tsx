@@ -61,7 +61,7 @@ export function QuickEntry({
     >
       <div data-tauri-drag-region="deep" className={cx("flex items-center gap-2", dragArea)}>
         <PenLine size={16} className="shrink-0 text-ui-brand-text" />
-        <h1 className="flex-1 text-ui-sm font-semibold text-ui-text-primary">快速输入</h1>
+        <h1 className="flex-1 text-ui-sm font-ui-semibold text-ui-text-primary">快速输入</h1>
         <span aria-hidden className="text-ui-xs text-ui-text-secondary">
           存到
         </span>

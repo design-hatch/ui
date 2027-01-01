@@ -72,7 +72,7 @@ export function Today({ todos, query = "", now, onAdd, onDoneChange, onRemove }:
       <ScrollArea className="min-h-0 flex-1" focusable={false}>
         <div className="mx-auto flex w-full max-w-161 flex-col gap-4 px-0.5 pt-8 pb-3">
           <div className="flex flex-col gap-1 px-1">
-            <h1 className="text-ui-3xl leading-ui-tight font-bold">今天</h1>
+            <h1 className="text-ui-3xl leading-ui-tight font-ui-bold">今天</h1>
             <p aria-live="polite" className="text-ui-sm text-ui-text-secondary">
               {dateText(now)}，{leftText(todos)}
             </p>

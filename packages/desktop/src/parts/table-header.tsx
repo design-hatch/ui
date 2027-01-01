@@ -89,7 +89,7 @@ export function TableHeader<Row>({
         const now = sort?.key === key ? sort.direction : undefined;
         const sortable = canSort(column);
         const box = cx(
-          "flex min-h-10 w-full min-w-0 items-center gap-1 rounded-ui-md px-3 text-left text-ui-xs font-medium select-none",
+          "flex min-h-10 w-full min-w-0 items-center gap-1 rounded-ui-md px-3 text-left text-ui-xs font-ui-medium select-none",
           // 数字靠右时箭头放左边，列名的右边和下面的数字才对得齐
           align === "right" && "flex-row-reverse",
           now ? "text-ui-text-primary" : "text-ui-text-secondary",

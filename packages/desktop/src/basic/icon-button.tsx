@@ -39,9 +39,21 @@ const edgePicked =
   "forced-colors:not-focus-visible:outline-2 forced-colors:not-focus-visible:-outline-offset-2";
 
 const SIZES = {
-  md: { box: "size-8 rounded-ui-md", icon: 16, dot: "top-1.5 right-1.5" },
-  sm: { box: "size-6 rounded-ui-md", icon: 16, dot: "top-0.5 right-0.5" },
-  lg: { box: "size-10 rounded-ui-lg", icon: 20, dot: "top-2 right-2" },
+  md: {
+    box: "h-ui-control-sm w-(--height-ui-control-sm) rounded-ui-md",
+    icon: 16,
+    dot: "top-1.5 right-1.5",
+  },
+  sm: {
+    box: "h-ui-control-xs w-(--height-ui-control-xs) rounded-ui-md",
+    icon: 16,
+    dot: "top-0.5 right-0.5",
+  },
+  lg: {
+    box: "h-ui-control-md w-(--height-ui-control-md) rounded-ui-lg",
+    icon: 20,
+    dot: "top-2 right-2",
+  },
 } as const;
 
 export type IconButtonProps = Omit<

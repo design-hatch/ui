@@ -19,7 +19,7 @@ import { useFocusKeep, useFocusReturn } from "../common/focus-return.ts";
 import { IconButton } from "../basic/icon-button.tsx";
 import { cx, dragArea, type IconComponent, isComposing, noDrag } from "../common/lib.ts";
 import { floatingShadow } from "../parts/floating.ts";
-import { fitGroups, fitTools } from "../parts/toolbar-fit.ts";
+import { fitGroups, fitTools, type Room } from "../parts/toolbar-fit.ts";
 import { fadeMotion } from "../parts/transitions.ts";
 import { useDragRegion, useMergedTitleBar } from "../parts/window-state.ts";
 import type { Shortcut } from "../common/shortcut.ts";
@@ -57,7 +57,7 @@ export type ToolbarProps = {
   className?: string;
 };
 
-const heading = "min-w-0 truncate text-ui-3xl font-bold text-ui-text-primary";
+const heading = "min-w-0 truncate text-ui-3xl font-ui-bold text-ui-text-primary";
 
 /**
  * 工具栏 Toolbar：内容卡片上面的标题行，直接放在窗口底色上。左边写现在在哪里，右边放操作。
@@ -294,13 +294,18 @@ function TitleRow({
 }
 
 /** 每次画完、外框或者里面哪一块变了宽度，都重新量一遍 */
-function useRoom(box: RefObject<HTMLElement | null>, measure: (box: HTMLElement) => number) {
+function useRoom(box: RefObject<HTMLElement | null>, measure: (box: HTMLElement) => number): Room {
   const [room, setRoom] = useState(Number.POSITIVE_INFINITY);
+  const [button, setButton] = useState(0);
   const update = useRef(() => {});
   useLayoutEffect(() => {
     update.current = () => {
       // 藏起来时量到的是 0，不算变窄
-      if (box.current?.offsetWidth) setRoom(measure(box.current));
+      if (!box.current?.offsetWidth) return;
+      setRoom(measure(box.current));
+      // 应用可以改控件的高，图标按钮跟着变宽，所以不写死
+      const first = box.current.querySelector<HTMLElement>("[data-tool], [data-more]");
+      if (first) setButton(first.offsetWidth);
     };
     update.current();
   });
@@ -311,7 +316,7 @@ function useRoom(box: RefObject<HTMLElement | null>, measure: (box: HTMLElement)
     for (const part of [element, ...element.children]) observer.observe(part);
     return () => observer.disconnect();
   }, [box]);
-  return room;
+  return { room, button };
 }
 
 /** 一排工具，Tab 只停一次，方向键走。停着的那个收起来时，焦点去“更多”；整排没了就回到进来之前的地方 */

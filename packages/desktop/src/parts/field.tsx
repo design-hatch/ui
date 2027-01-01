@@ -89,7 +89,7 @@ export function Field({
             labelHidden
               ? "sr-only"
               : cx(
-                  "flex w-fit min-w-0 cursor-default gap-0.5 text-ui-sm font-medium",
+                  "flex w-fit min-w-0 cursor-default gap-0.5 text-ui-sm font-ui-medium",
                   disabled
                     ? "text-ui-text-disabled"
                     : "text-ui-text-primary in-[fieldset:disabled]:text-ui-text-disabled",

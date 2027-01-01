@@ -68,7 +68,7 @@ function NewMessages({
         type="button"
         onClick={onClick}
         className={cx(
-          "pointer-events-auto flex min-h-8 min-w-0 cursor-default items-center gap-1.5 rounded-ui-full bg-ui-bg-raised pr-4 pl-3 text-ui-sm font-medium text-ui-brand-text shadow-ui-md select-none forced-colors:border",
+          "pointer-events-auto flex min-h-8 min-w-0 cursor-default items-center gap-1.5 rounded-ui-full bg-ui-bg-raised pr-4 pl-3 text-ui-sm font-ui-medium text-ui-brand-text shadow-ui-md select-none forced-colors:border",
           layer,
           layerHover,
           focusOuter,

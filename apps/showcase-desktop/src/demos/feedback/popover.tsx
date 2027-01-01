@@ -107,7 +107,7 @@ export function PopoverDemo() {
         >
           <div className="flex h-130 min-h-0 w-94 flex-col">
             <div className="flex h-12 shrink-0 items-center gap-1 border-b border-ui-border-default pr-3 pl-4">
-              <PopoverTitle className="flex-1 text-ui-lg font-semibold">通知</PopoverTitle>
+              <PopoverTitle className="flex-1 text-ui-lg font-ui-semibold">通知</PopoverTitle>
               <Button variant="ghost" size="sm">
                 全部标为已读
               </Button>

@@ -72,7 +72,7 @@ export function TreeItem({
               ? // 实心底上，焦点画成离边 2 的一圈白线。灰底时换回来
                 cx(
                   placeSelected,
-                  "font-medium focus-visible:-outline-offset-4 focus-visible:outline-ui-brand-on-solid in-data-window-inactive:focus-visible:outline-ui-border-focus",
+                  "font-ui-medium focus-visible:-outline-offset-4 focus-visible:outline-ui-brand-on-solid in-data-window-inactive:focus-visible:outline-ui-border-focus",
                 )
               : cx(
                   disabled ? "text-ui-text-disabled" : "text-ui-text-primary hover:bg-ui-bg-hover",

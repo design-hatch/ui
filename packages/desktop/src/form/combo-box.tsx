@@ -308,7 +308,7 @@ function Single<Value extends string>({
             if (!picking && !settle()) event.preventDefault();
           }}
           onBlur={(event) => leave(event.relatedTarget)}
-          className={cx(fieldInput, "min-h-8 pl-3")}
+          className={cx(fieldInput, "min-h-ui-control-sm pl-3")}
         />
       </Frame>
       <Panel
@@ -499,7 +499,7 @@ function Frame({ box, children, ...field }: FrameProps) {
       <Combobox.InputGroup
         ref={box}
         className={cx(
-          "group/combo min-h-8 w-full rounded-ui-md",
+          "group/combo min-h-ui-control-sm w-full rounded-ui-md",
           fieldBox({ error: Boolean(error), disabled }),
         )}
       >
@@ -509,7 +509,7 @@ function Frame({ box, children, ...field }: FrameProps) {
           // 不然会跟着输入框念标题
           aria-labelledby={undefined}
           className={cx(
-            "flex h-8 cursor-default items-center self-start px-2",
+            "flex h-ui-control-sm cursor-default items-center self-start px-2",
             fieldIcon(disabled),
           )}
         >

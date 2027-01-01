@@ -151,7 +151,7 @@ function Toasts({ hidden }: Pick<Host, "hidden">) {
       )}
       <BaseToast.Title
         render={<div />}
-        className="min-w-0 text-ui-sm font-medium wrap-anywhere text-ui-text-primary"
+        className="min-w-0 text-ui-sm font-ui-medium wrap-anywhere text-ui-text-primary"
       />
     </BaseToast.Root>
   ));

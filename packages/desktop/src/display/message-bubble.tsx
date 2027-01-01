@@ -96,7 +96,7 @@ function OtherBubble({
             <span className="sr-only">{name}</span>
           ) : (
             <div className="flex min-w-0 items-center gap-2 text-ui-xs">
-              <span className="min-w-0 truncate font-medium text-ui-text-secondary">{name}</span>
+              <span className="min-w-0 truncate font-ui-medium text-ui-text-secondary">{name}</span>
               {time && !typing && (
                 <span className="shrink-0 font-ui-number text-ui-text-tertiary">{time}</span>
               )}
@@ -257,7 +257,7 @@ function Bubble({
         <ActionTarget
           onClick={onOpen}
           className={cx(
-            "text-ui-sm font-medium wrap-anywhere",
+            "text-ui-sm font-ui-medium wrap-anywhere",
             onOpen && cx(stretched, "cursor-default after:rounded-ui-lg"),
           )}
         >
@@ -290,7 +290,7 @@ const Quote = ({ name, text, onOpen, self }: MessageQuote & { self: boolean }) =
       )}
     >
       <span className="sr-only">{onOpen ? "回到引用的消息" : "引用"}</span>
-      <span className="truncate font-medium">{name}</span>
+      <span className="truncate font-ui-medium">{name}</span>
       <span className="truncate">{text}</span>
     </ActionTarget>
   </div>
@@ -330,7 +330,7 @@ function Picture({ src, alt, onOpen }: MessageImage & { onOpen?: () => void }) {
               setTries(tries + 1);
             }}
             className={cx(
-              "cursor-default rounded-ui-sm font-medium text-ui-brand-text hover:underline",
+              "cursor-default rounded-ui-sm font-ui-medium text-ui-brand-text hover:underline",
               focusOuter,
             )}
           >

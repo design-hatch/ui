@@ -41,7 +41,7 @@ export function ClearButton({ onClear, label = "清除", className }: ClearButto
         input?.focus();
       }}
       className={cx(
-        "flex size-6 shrink-0 cursor-default items-center justify-center rounded-ui-md text-ui-text-secondary",
+        "flex h-ui-control-xs w-(--height-ui-control-xs) shrink-0 cursor-default items-center justify-center rounded-ui-md text-ui-text-secondary",
         layer,
         layerHover,
         className,

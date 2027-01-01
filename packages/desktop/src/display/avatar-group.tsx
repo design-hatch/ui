@@ -39,7 +39,7 @@ export function AvatarGroup({
       {rest > 0 && (
         <span
           aria-hidden
-          className="flex h-6 min-w-6 items-center justify-center rounded-ui-full bg-ui-bg-sunken px-1 text-ui-2xs leading-none font-semibold text-ui-brand-text select-none forced-colors:border"
+          className="flex h-6 min-w-6 items-center justify-center rounded-ui-full bg-ui-bg-sunken px-1 text-ui-2xs leading-none font-ui-semibold text-ui-brand-text select-none forced-colors:border"
         >
           {rest > 99 ? "99+" : `+${rest}`}
         </span>

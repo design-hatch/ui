@@ -36,7 +36,7 @@ export function SystemNotification({
         <BrandLogo />
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2">
-            <span className="min-w-0 flex-1 truncate font-semibold text-ui-text-primary">
+            <span className="min-w-0 flex-1 truncate font-ui-semibold text-ui-text-primary">
               {title}
             </span>
             <span className="shrink-0 text-ui-xs text-ui-text-tertiary">刚刚</span>
@@ -53,7 +53,7 @@ export function SystemNotification({
         <IconButton icon={X} label="关闭" size="sm" tooltip={false} />
       </div>
       <div>
-        <p className="truncate font-semibold text-ui-text-primary">{title}</p>
+        <p className="truncate font-ui-semibold text-ui-text-primary">{title}</p>
         {content}
       </div>
       <div className="flex gap-2">

@@ -132,7 +132,7 @@ function FileRow({
           onCheckedChange={onCheckedChange}
         />
         <Icon size={16} className="shrink-0 text-ui-text-secondary" />
-        <span id={`${id}name`} className="min-w-0 flex-1 font-medium wrap-anywhere">
+        <span id={`${id}name`} className="min-w-0 flex-1 font-ui-medium wrap-anywhere">
           {name}
         </span>
         <span id={`${id}time`} className="shrink-0 text-ui-xs text-ui-text-secondary tabular-nums">

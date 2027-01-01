@@ -503,7 +503,7 @@ function Tab({
             tabText,
             "cursor-default outline-none select-none after:absolute after:inset-0",
             onClose ? "pr-2" : "pr-4",
-            strong ? "font-medium text-ui-text-primary" : "text-ui-text-secondary",
+            strong ? "font-ui-medium text-ui-text-primary" : "text-ui-text-secondary",
             lockedText,
           )}
         >
@@ -566,7 +566,7 @@ function Ghost({ item: { label, icon: Icon }, at }: { item: DocumentTab; at: Poi
         tabBox,
       )}
     >
-      <span className={cx(tabText, "font-medium text-ui-text-primary")}>
+      <span className={cx(tabText, "font-ui-medium text-ui-text-primary")}>
         {Icon && <Icon size={16} className={iconColor(true)} />}
         <span className="min-w-0 truncate">{label}</span>
       </span>

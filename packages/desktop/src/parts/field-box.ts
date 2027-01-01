@@ -5,8 +5,8 @@ import { cx, layer } from "../common/lib.ts";
 export type FieldSize = "md" | "lg";
 
 const SIZES: Record<FieldSize, string> = {
-  md: "min-h-8 rounded-ui-md px-3",
-  lg: "min-h-10 rounded-ui-lg px-4",
+  md: "min-h-ui-control-sm rounded-ui-md px-3",
+  lg: "min-h-ui-control-md rounded-ui-lg px-4",
 };
 
 // 框里的键帽换成另一组颜色，见 theme.css

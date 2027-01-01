@@ -345,7 +345,9 @@ function MailBody({
         <header className="flex items-center gap-3">
           <Avatar name={who} src={src} />
           <div className="flex min-w-0 flex-1 flex-col select-text">
-            <span className="text-ui-sm font-medium wrap-anywhere text-ui-text-primary">{who}</span>
+            <span className="text-ui-sm font-ui-medium wrap-anywhere text-ui-text-primary">
+              {who}
+            </span>
             <span className="text-ui-xs wrap-anywhere text-ui-text-secondary">
               发给 {to.join("、")}
             </span>

@@ -86,14 +86,14 @@ export function Tabs<Value extends string>({
                     !disabled &&
                       !selected &&
                       "transition-colors duration-ui-fast group-hover/tab:bg-ui-bg-hover group-active/tab:bg-ui-bg-pressed",
-                    selected ? "font-semibold" : "font-medium",
+                    selected ? "font-ui-semibold" : "font-ui-medium",
                   )}
                 >
                   {Icon && <Icon size={16} className="shrink-0" />}
                   {/* 先占住加粗后的宽度，换过去时旁边的不会挪 */}
                   <span
                     data-text={text}
-                    className="after:invisible after:block after:h-0 after:overflow-hidden after:font-semibold after:content-[attr(data-text)]"
+                    className="after:invisible after:block after:h-0 after:overflow-hidden after:font-ui-semibold after:content-[attr(data-text)]"
                   >
                     {text}
                   </span>

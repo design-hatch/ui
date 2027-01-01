@@ -4,7 +4,7 @@ import { Row } from "../../row";
 import { LIGHT_SWATCHES, SWATCHES } from "../../samples/canvas-colors";
 
 const COLOR_PANEL_CARD =
-  "rounded-ui-lg bg-ui-bg-raised ground-ui-raised shadow-[var(--shadow-ui-lg),0_3px_10px_var(--ui-shadow-lg-color)] forced-colors:outline";
+  "rounded-ui-lg bg-ui-bg-raised ground-ui-raised shadow-ui-floating forced-colors:outline";
 
 export function ColorPanelDemo() {
   const [color, setColor] = useState<string | null>("#257DE0");

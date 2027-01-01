@@ -102,7 +102,7 @@ export function WindowStage({ name }: { name: ScreenName }) {
           <Step to={neighbor(name, -1)} label="上一屏">
             <ChevronLeft size={16} />
           </Step>
-          <h1 className="min-w-32 text-center text-ui-md font-semibold">{name}</h1>
+          <h1 className="min-w-32 text-center text-ui-md font-ui-semibold">{name}</h1>
           <Step to={neighbor(name, 1)} label="下一屏">
             <ChevronRight size={16} />
           </Step>

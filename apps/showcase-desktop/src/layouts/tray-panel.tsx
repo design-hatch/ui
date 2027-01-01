@@ -52,7 +52,7 @@ export function TrayPanel({
       )}
     >
       <div className="flex h-12 shrink-0 items-center gap-1 pr-3 pl-4">
-        <h1 className="min-w-0 flex-1 truncate text-ui-md font-semibold text-ui-text-primary">
+        <h1 className="min-w-0 flex-1 truncate text-ui-md font-ui-semibold text-ui-text-primary">
           {appName}
         </h1>
         <Button variant="ghost" size="sm" onClick={onOpenMain}>

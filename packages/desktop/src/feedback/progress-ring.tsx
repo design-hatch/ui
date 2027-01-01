@@ -83,7 +83,7 @@ export function ProgressRing({ onRetry, className, ...progress }: ProgressRingPr
             ) : state === "error" ? (
               <StatusIcon tone="error" size={16} />
             ) : (
-              <span className="font-ui-number text-ui-2xs font-semibold text-ui-text-primary tabular-nums">
+              <span className="font-ui-number text-ui-2xs font-ui-semibold text-ui-text-primary tabular-nums">
                 {percentOf(value, state)}
               </span>
             )}

@@ -87,7 +87,7 @@ export function TrayMenu({
               <div id={heading} className="flex items-center gap-2 p-2">
                 <StatusIcon tone={tone} size={20} />
                 <span className="flex min-w-0 flex-col">
-                  <span className="text-ui-sm font-semibold wrap-anywhere text-ui-text-primary">
+                  <span className="text-ui-sm font-ui-semibold wrap-anywhere text-ui-text-primary">
                     {title}
                   </span>
                   {detail && (

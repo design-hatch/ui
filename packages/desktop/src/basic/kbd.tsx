@@ -34,7 +34,7 @@ export const KeyCap = ({
 }: Pick<KbdProps, "tone"> & { children: ReactNode }) => (
   <kbd
     className={cx(
-      "inline-flex h-5 shrink-0 items-center justify-center rounded-ui-sm px-1.5 font-ui-sans text-ui-2xs font-medium whitespace-nowrap forced-colors:border",
+      "inline-flex h-5 shrink-0 items-center justify-center rounded-ui-sm px-1.5 font-ui-sans text-ui-2xs font-ui-medium whitespace-nowrap forced-colors:border",
       TONES[tone].chip,
     )}
   >

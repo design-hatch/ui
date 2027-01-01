@@ -67,7 +67,7 @@ export function OptionItem({ icon: Icon, detail, className, children, ...rest }:
       {...rest}
       className={cx(
         menuRow,
-        "group/option not-data-disabled:text-ui-text-primary data-selected:font-medium",
+        "group/option not-data-disabled:text-ui-text-primary data-selected:font-ui-medium",
         className,
       )}
     >
@@ -80,7 +80,7 @@ export function OptionItem({ icon: Icon, detail, className, children, ...rest }:
       <span className="flex min-w-0 flex-1 items-center gap-2">
         <span className="min-w-0 truncate">{children}</span>
         {detail && (
-          <span className="max-w-1/2 shrink-0 truncate text-ui-xs font-normal text-ui-text-tertiary group-data-disabled/option:text-ui-text-disabled group-not-data-disabled/option:group-data-highlighted/option:text-ui-text-secondary">
+          <span className="max-w-1/2 shrink-0 truncate text-ui-xs font-ui-regular text-ui-text-tertiary group-data-disabled/option:text-ui-text-disabled group-not-data-disabled/option:group-data-highlighted/option:text-ui-text-secondary">
             {detail}
           </span>
         )}

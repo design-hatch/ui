@@ -128,7 +128,7 @@ export function PasswordField({
                 // 开没开由“已按下”告诉读屏，名称不跟着换
                 aria-label="显示密码"
                 className={cx(
-                  "flex size-6 shrink-0 cursor-default items-center justify-center rounded-ui-md",
+                  "flex h-ui-control-xs w-(--height-ui-control-xs) shrink-0 cursor-default items-center justify-center rounded-ui-md",
                   lockedText,
                   fieldIcon(disabled),
                   focusOuter,

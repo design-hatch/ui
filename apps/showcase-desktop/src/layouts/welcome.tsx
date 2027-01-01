@@ -89,7 +89,7 @@ export function Welcome({
         <div className="flex flex-col items-start gap-3">
           <BrandLogo size={48} />
           <div className="flex max-w-full flex-col gap-1">
-            <h1 className="text-ui-2xl leading-ui-tight font-bold wrap-anywhere">{name}</h1>
+            <h1 className="text-ui-2xl leading-ui-tight font-ui-bold wrap-anywhere">{name}</h1>
             <p className="text-ui-xs text-ui-text-secondary">版本 {version}</p>
           </div>
         </div>
@@ -116,7 +116,7 @@ export function Welcome({
         className="flex min-w-0 flex-1 flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm forced-colors:outline"
       >
         <div className="flex h-11 shrink-0 items-center gap-3 px-5 pt-1">
-          <h2 className="min-w-0 flex-1 text-ui-sm font-semibold">最近打开</h2>
+          <h2 className="min-w-0 flex-1 text-ui-sm font-ui-semibold">最近打开</h2>
           {recent.length > 0 && (
             <LinkButton onClick={() => onForget(recent.map(({ id }) => id))}>清空</LinkButton>
           )}

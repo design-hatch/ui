@@ -65,7 +65,7 @@ export function AccountMenu({
             <span className="flex items-center gap-3">
               <Avatar name={mark} src={src} />
               <span className="flex min-w-0 flex-col">
-                <span className="truncate font-medium">{name}</span>
+                <span className="truncate font-ui-medium">{name}</span>
                 <span className="truncate text-ui-xs text-ui-text-secondary">{email}</span>
               </span>
             </span>

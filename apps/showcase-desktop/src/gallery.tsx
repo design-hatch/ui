@@ -44,7 +44,7 @@ export function Gallery({ demos }: { demos: Awaited<ReturnType<typeof loadDemos>
     <div className="flex flex-col gap-10 p-6">
       {demos.map(({ name, Demo, problem }) => (
         <section key={name} id={name} className="flex flex-col gap-4">
-          <h2 className="text-ui-xl font-semibold text-ui-text-primary">
+          <h2 className="text-ui-xl font-ui-semibold text-ui-text-primary">
             {findComponent(name)?.title}
           </h2>
           {problem && <Broken problem={problem} />}
@@ -68,7 +68,7 @@ export function CategoryList() {
     <div className="flex flex-col gap-6 p-6">
       {CATEGORIES.map(({ key, title, components }) => (
         <section key={key} className="flex items-start gap-6">
-          <h2 className="w-16 shrink-0 text-ui-md font-medium">
+          <h2 className="w-16 shrink-0 text-ui-md font-ui-medium">
             <Link to="/components/$category" params={{ category: key }} className="hover:underline">
               {title}
             </Link>

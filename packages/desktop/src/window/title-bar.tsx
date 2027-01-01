@@ -39,7 +39,7 @@ export function TitleBar({ title, icon, menu, nav, search, end, className }: Tit
   const name = title && (
     <span
       className={cx(
-        "truncate text-ui-sm font-semibold text-ui-text-primary in-data-window-inactive:text-ui-text-disabled",
+        "truncate text-ui-sm font-ui-semibold text-ui-text-primary in-data-window-inactive:text-ui-text-disabled",
         // 和菜单、前进后退同一行时，先让它截短
         mac && !tools ? "min-w-0" : "w-0 flex-1",
       )}

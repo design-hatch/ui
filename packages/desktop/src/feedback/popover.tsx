@@ -108,7 +108,7 @@ export function Popover({
               <>
                 {title !== undefined && (
                   <div className="flex shrink-0 items-center gap-2 px-4 pt-4">
-                    <BasePopover.Title className="min-w-0 flex-1 text-ui-sm font-semibold wrap-anywhere text-ui-text-primary">
+                    <BasePopover.Title className="min-w-0 flex-1 text-ui-sm font-ui-semibold wrap-anywhere text-ui-text-primary">
                       {title}
                     </BasePopover.Title>
                     {action === undefined ? (

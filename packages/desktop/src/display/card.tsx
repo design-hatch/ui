@@ -100,7 +100,7 @@ function CardFace({
   const heading = (
     <span
       onPointerEnter={showWhole(name)}
-      className="flex min-w-0 flex-1 text-ui-sm font-semibold text-ui-text-primary"
+      className="flex min-w-0 flex-1 text-ui-sm font-ui-semibold text-ui-text-primary"
     >
       {title}
     </span>

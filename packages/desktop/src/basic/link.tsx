@@ -36,7 +36,7 @@ export function Link({
   const off = disabled || locked;
   useImperativeHandle(ref, () => own.current as HTMLAnchorElement, [off]);
   const look = cx(
-    "cursor-default rounded-ui-xs font-medium",
+    "cursor-default rounded-ui-xs font-ui-medium",
     inline ? "wrap-anywhere" : "inline-flex max-w-full items-center gap-1 text-ui-sm",
     off
       ? "text-ui-text-disabled"

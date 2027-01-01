@@ -52,7 +52,7 @@ export function FocusTimer({ task, time, onTimeChange, onEnd, onOpenMain }: Focu
       <div className="flex min-w-0 flex-1 flex-col">
         <span
           role="timer"
-          className="font-ui-number text-ui-2xl/6 font-semibold text-ui-text-primary tabular-nums"
+          className="font-ui-number text-ui-2xl/6 font-ui-semibold text-ui-text-primary tabular-nums"
         >
           {clockText(left)}
         </span>

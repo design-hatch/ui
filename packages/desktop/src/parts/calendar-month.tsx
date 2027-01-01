@@ -264,7 +264,7 @@ function MonthCaption({ calendarMonth }: MonthCaptionProps) {
     <div className="flex min-h-8 items-center gap-1 pr-1 pl-2">
       <span
         role="status"
-        className="min-w-0 flex-1 text-ui-md font-semibold text-ui-text-primary select-none"
+        className="min-w-0 flex-1 text-ui-md font-ui-semibold text-ui-text-primary select-none"
       >
         {monthTitle(month)}
       </span>
@@ -328,7 +328,7 @@ function DayButton({
           ? // 底色和描边一样，要隔开才看得见。格子挨着，描边压在旁边的上面
             cx(
               focusOuter,
-              "relative font-semibold text-ui-brand-on-solid focus-visible:z-1",
+              "relative font-ui-semibold text-ui-brand-on-solid focus-visible:z-1",
               // 高对比度下品牌色没了，换成系统的选中色，不然和今天那一格分不出来
               "bg-ui-brand-solid forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:outline-[color:CanvasText] forced-colors:forced-color-adjust-none",
             )
@@ -337,7 +337,7 @@ function DayButton({
               focusInner,
               !off && "hover:after:bg-ui-bg-hover",
               // 悬停的那一层从描边里面算起，往外放 1 才盖满整格
-              now && "border border-ui-border-selected font-semibold after:-inset-px!",
+              now && "border border-ui-border-selected font-ui-semibold after:-inset-px!",
               // 高对比度下一段的底色没了，用上下两条边连起来
               middle && "forced-colors:rounded-none forced-colors:border-y",
               off
@@ -360,5 +360,5 @@ const LOOKS = {
   month: "flex flex-col gap-1",
   // 周和周之间隔 4。表格的间距在头尾也有，用负的外边距收回去
   month_grid: "-my-1 border-separate border-spacing-x-0 border-spacing-y-1",
-  weekday: "h-6 w-8 p-0 text-ui-xs font-normal text-ui-text-tertiary select-none",
+  weekday: "h-6 w-8 p-0 text-ui-xs font-ui-regular text-ui-text-tertiary select-none",
 };

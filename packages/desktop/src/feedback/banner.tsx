@@ -87,7 +87,9 @@ export function Banner({
       {/* 放不下时操作换到下一行，关闭一直在右边 */}
       <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-x-2 gap-y-1">
         <div className="min-w-0 flex-[1_1_12rem]">
-          <div className="text-ui-sm font-medium wrap-anywhere text-ui-text-primary">{title}</div>
+          <div className="text-ui-sm font-ui-medium wrap-anywhere text-ui-text-primary">
+            {title}
+          </div>
           {description && (
             <div className="text-ui-xs wrap-anywhere text-ui-text-secondary">{description}</div>
           )}

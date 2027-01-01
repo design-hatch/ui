@@ -85,7 +85,7 @@ export function EmptyState({
         <div
           className={cx(
             "text-ui-text-primary",
-            md ? "text-ui-lg font-semibold" : "text-ui-sm font-medium",
+            md ? "text-ui-lg font-ui-semibold" : "text-ui-sm font-ui-medium",
           )}
         >
           {title}

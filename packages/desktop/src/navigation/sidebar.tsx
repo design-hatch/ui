@@ -306,7 +306,7 @@ function Group({ group, children }: { group: SidebarGroup; children: ReactNode }
       {label && (
         <div
           className={cx(
-            "flex shrink-0 items-center gap-1 pr-1 pl-3 text-ui-xs font-medium text-ui-text-tertiary",
+            "flex shrink-0 items-center gap-1 pr-1 pl-3 text-ui-xs font-ui-medium text-ui-text-tertiary",
             morph,
             // 收起后高 0，再往回收掉它占的那份间隔
             collapsed ? "invisible -mb-1 h-0 opacity-0" : "h-7",
@@ -352,14 +352,14 @@ function Item({
           ? "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ui-brand-on-solid"
           : focusInner,
       disabled
-        ? "font-medium text-ui-text-disabled forced-colors:text-[GrayText]"
+        ? "font-ui-medium text-ui-text-disabled forced-colors:text-[GrayText]"
         : selected
           ? cx(
               placeSelected,
-              "font-semibold",
+              "font-ui-semibold",
               "forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
             )
-          : cx(layerHover, "font-medium text-ui-text-primary"),
+          : cx(layerHover, "font-ui-medium text-ui-text-primary"),
     ),
     children: (
       <>
@@ -440,7 +440,7 @@ export function SidebarAccount({
         aria-label={`账号，${name}`}
         {...rest}
         className={cx(
-          "flex shrink-0 cursor-default items-center text-ui-sm font-medium text-ui-text-primary select-none",
+          "flex shrink-0 cursor-default items-center text-ui-sm font-ui-medium text-ui-text-primary select-none",
           collapsed
             ? cx("rounded-ui-full", focusOuter)
             : cx("min-h-10 min-w-0 flex-1 gap-2 rounded-ui-md px-2", layer, layerHover, focusInner),

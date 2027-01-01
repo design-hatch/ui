@@ -161,7 +161,7 @@ export function FilesGrid<Item>({
                     )}
                   >
                     <div className="flex h-5.25 items-center gap-2">
-                      <span className="min-w-0 truncate text-ui-md font-semibold text-ui-text-primary">
+                      <span className="min-w-0 truncate text-ui-md font-ui-semibold text-ui-text-primary">
                         {shown[index]?.title}
                       </span>
                       {shown[index]?.detail && (
