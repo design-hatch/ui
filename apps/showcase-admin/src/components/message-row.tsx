@@ -35,7 +35,7 @@ export const MessageRow = ({
     {...target}
     leading={<Avatar name={name} icon={icon} />}
     footer={actions}
-    trailing={unread && <UnreadDot />}
+    trailing={unread && <UnreadDot className="self-start" />}
     className="rounded-none px-4"
     classNames={{ content: "gap-1" }}
   >

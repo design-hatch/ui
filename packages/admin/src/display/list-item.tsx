@@ -22,6 +22,17 @@ const live = cx(
   "before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:transition-colors before:duration-ui-fast group-hover/row:before:bg-ui-bg-hover active:before:bg-ui-bg-pressed",
 );
 
+/**
+ * 整行能点时，左边和右边浮在点按范围上面：里面的按钮、开关各点各的，点在图片和文字上仍算点整行。
+ * 里面什么也没有时不占位置
+ */
+const side = (clickable: boolean) =>
+  cx(
+    "flex h-fit gap-3 empty:hidden",
+    clickable &&
+      "pointer-events-none relative z-1 [&_:is(a,button,input,label,[tabindex])]:pointer-events-auto",
+  );
+
 /** 列表项的外框，里面放 ListRow 或 ListItem */
 export function ListGroup({ label, className, ...rest }: ListGroupProps) {
   return (
@@ -30,13 +41,13 @@ export function ListGroup({ label, className, ...rest }: ListGroupProps) {
 }
 
 export type ListRowProps = Target & {
-  /** 左边，例如头像、图标。和第一行字的上边对齐，要居中时给 className 写 items-center */
+  /** 左边，例如头像、图标、勾选。和第一行字的上边对齐，要居中时给 className 写 items-center */
   leading?: ReactNode;
   /** 中间，占满剩下的宽度，几样从上往下排。整行能点时，读屏念的名称就是它，里面不放按钮 */
   children: ReactNode;
   /** 文字下面的一排，例如处理这一条的按钮。点它不算点整行 */
   footer?: ReactNode;
-  /** 右边。点在文字上算点整行；放按钮时给按钮写 relative z-1，各点各的 */
+  /** 右边，和第一行字对齐。里面的按钮、开关各点各的，点在文字上算点整行 */
   trailing?: ReactNode;
   /** 主从分栏里，右边正在看的那一条 */
   selected?: boolean;
@@ -82,7 +93,7 @@ export function ListRow({
       )}
     >
       <Disabled value={disabled}>
-        {leading}
+        {leading && <div className={side(clickable)}>{leading}</div>}
         <div className="flex min-w-0 flex-1 flex-col rounded-[inherit]">
           {clickable ? (
             <ActionTarget {...target} ref={main} current={selected} className={cx(live, content)}>
@@ -97,7 +108,9 @@ export function ListRow({
             </div>
           )}
         </div>
-        {trailing}
+        {trailing && (
+          <div className={cx(side(clickable), "min-h-5.5 items-center")}>{trailing}</div>
+        )}
       </Disabled>
     </li>
   );
