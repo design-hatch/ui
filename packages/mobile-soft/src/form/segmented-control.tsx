@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { motion } from "../common/motion";
 import { Text } from "../common/text";
+import { useDisabled } from "../common/environment";
 
 export type SegmentItem<Value extends string = string> = {
   value: Value;
@@ -70,10 +71,11 @@ export function SegmentedControl<Value extends string>({
 function Segment({
   label,
   icon: Icon,
-  disabled = false,
+  disabled: wantsDisabled,
   selected,
   onPress,
 }: SegmentItem & { selected: boolean; onPress: () => void }) {
+  const disabled = useDisabled(wantsDisabled);
   const iconColor = useColor(
     disabled ? "text-disabled" : selected ? "text-primary" : "text-secondary",
   );

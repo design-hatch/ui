@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { usePressable } from "@ui/base-native/pressable";
-import { Environment } from "../common/environment";
+import { Environment, useDisabled } from "../common/environment";
 import { cx } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
 import { withClasses } from "../parts/classes";
@@ -31,7 +31,7 @@ export type CardProps = {
   onPress?: () => void;
   /** 选中：描一圈边 */
   selected?: boolean;
-  /** 不能点。里面带 tone 的文字自己变淡，别的内容用 useDisabled 读了自己处理 */
+  /** 不能点。里面带 tone 的文字自己变淡，带 disabled 的控件跟着禁用；图片、标签这类只是标注的不变 */
   disabled?: boolean;
   /** 只用来排布，例如 flex-1 */
   className?: string;
@@ -49,11 +49,12 @@ export function Card({
   actions,
   onPress,
   selected = false,
-  disabled = false,
+  disabled: wantsDisabled,
   className,
   classNames,
   testID,
 }: CardProps) {
+  const disabled = useDisabled(wantsDisabled);
   // 卡片常当列表里的一条用，外面可能包着左滑操作：横着划过不算点击
   const { props, swept } = usePressable({
     onPress,

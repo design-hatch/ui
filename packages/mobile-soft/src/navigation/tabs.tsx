@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { cx } from "../common/lib";
 import { motion } from "../common/motion";
 import { Text } from "../common/text";
+import { useDisabled } from "../common/environment";
 
 export type TabItem<Value extends string = string> = {
   value: Value;
@@ -78,7 +79,7 @@ export function Tabs<Value extends string>({
 function Tab({
   label,
   count,
-  disabled = false,
+  disabled: wantsDisabled,
   selected,
   onPress,
   onLayout,
@@ -89,6 +90,7 @@ function Tab({
   onLayout: (event: LayoutChangeEvent) => void;
   className?: string;
 }) {
+  const disabled = useDisabled(wantsDisabled);
   const tab = usePressable({ onPress, disabled });
   return (
     <Pressable

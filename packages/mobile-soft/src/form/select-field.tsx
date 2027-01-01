@@ -1,7 +1,7 @@
 import { FieldBox, type FieldBoxProps, isCollapsed } from "../parts/field-box";
 import { CollapseIcon, ExpandIcon } from "../common/icons";
 import { usePressable } from "@ui/base-native/pressable";
-import { useSunken } from "../common/environment";
+import { useDisabled, useSunken } from "../common/environment";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { Text } from "../common/text";
 
@@ -13,7 +13,7 @@ export type SelectFieldProps = FieldBoxProps & {
   /** 选择器正开着 */
   open?: boolean;
   placeholder?: string;
-  /** 代替箭头的图标，例如日期用日历、地点用定位 */
+  /** 代替箭头的图标，例如选日期的用日历 */
   icon?: IconComponent;
   testID?: string;
 };
@@ -27,7 +27,8 @@ export function SelectField({
   icon,
   ...field
 }: SelectFieldProps) {
-  const { error, disabled = false } = field;
+  const { error } = field;
+  const disabled = useDisabled(field.disabled);
   const sunken = useSunken(field.sunken);
   const empty = value === "";
   const collapsed = isCollapsed({ empty, active: open, error, disabled, placeholder });

@@ -3,7 +3,7 @@ import type { Banner, Post } from "../layouts/home";
 import type { SignUpForm } from "../layouts/sign-up";
 import { CupSodaIcon, FootprintsIcon, ShirtIcon } from "../sample-icons";
 
-// 几类布局共用的示例内容。页面不引用，由登记文件、示例应用和路由传进去。
+// 布局共用的示例内容。页面不引用，由登记文件、示例应用和路由传进去。
 // 示例内容照抄设计稿。照片从 design/mobile/assets/photos/ 原样复制，用到哪张复制哪张
 
 /** 设计稿里的“今天”，2026年12月23日 周三。固定不变，画面才能和设计稿逐项对照 */

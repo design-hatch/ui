@@ -123,14 +123,18 @@ export function OnboardingPage({
         visible={privacy === "asking" && !reading}
         title="用户协议和隐私政策"
         padded={false}
-        primary={{
-          label: "同意并继续",
-          onPress: () => {
-            setPrivacy(undefined);
-            onAgree();
-          },
-        }}
-        secondary={{ label: "不同意", onPress: () => setPrivacy("declined") }}
+        actions={
+          <>
+            <Button variant="secondary" label="不同意" onPress={() => setPrivacy("declined")} />
+            <Button
+              label="同意并继续"
+              onPress={() => {
+                setPrivacy(undefined);
+                onAgree();
+              }}
+            />
+          </>
+        }
       >
         <View className="pb-4 pt-2">
           <Text className="px-4 text-soft-lg text-soft-text-secondary">

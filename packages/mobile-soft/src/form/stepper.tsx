@@ -5,6 +5,7 @@ import { MinusIcon, PlusIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
 import { Text, TextInput } from "../common/text";
+import { useDisabled } from "../common/environment";
 
 export type StepperProps = {
   value: number;
@@ -26,10 +27,11 @@ export function Stepper({
   min = 0,
   max = 99,
   step = 1,
-  disabled = false,
+  disabled: wantsDisabled,
   className,
   testID,
 }: StepperProps) {
+  const disabled = useDisabled(wantsDisabled);
   const { shown, canDecrease, canIncrease, decrease, increase, input } = useStepper({
     value,
     onChange,

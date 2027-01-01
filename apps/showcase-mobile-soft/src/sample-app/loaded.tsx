@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { Skeleton } from "@ui/mobile-soft/skeleton";
+import { Skeleton } from "../components/skeletons";
 import { TopBar, TopBarBack } from "@ui/mobile-soft/top-bar";
 import { useSides } from "@ui/mobile-soft/use-sides";
 import { LoadFailedPage } from "../layouts/load-failed";

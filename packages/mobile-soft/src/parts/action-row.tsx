@@ -18,12 +18,12 @@ export function flatten(children: ReactNode): ReactNode[] {
 }
 
 /**
- * 一排等宽的操作：每样占一样宽，里面的按钮左右留白收到 12，加载时转圈和四个字才放得下。
- * 只管宽度，这一排的间隔由外面那一层写
+ * 一排等宽的操作：每样占一样宽。tight 默认打开，里面的按钮左右留白收到 12，窄的面板里加载时转圈和四个字才放得下；
+ * 和屏幕一样宽的那一排关掉。只管宽度，这一排的间隔由外面那一层写
  */
-export function ActionRow({ children }: { children: ReactNode }) {
+export function ActionRow({ tight = true, children }: { tight?: boolean; children: ReactNode }) {
   return (
-    <TightContext value>
+    <TightContext value={tight}>
       {flatten(children).map((child, index) => (
         <View
           key={isValidElement(child) && child.key !== null ? child.key : index}

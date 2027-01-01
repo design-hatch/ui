@@ -2,9 +2,10 @@ import { useRouter } from "expo-router";
 import { useEffect } from "react";
 import { View } from "react-native";
 import { PageState } from "@ui/mobile-soft/page-state";
-import { Skeleton } from "@ui/mobile-soft/skeleton";
+import { Skeleton } from "../components/skeletons";
 import { toast } from "@ui/mobile-soft/toast";
 import { TopBar, TopBarBack } from "@ui/mobile-soft/top-bar";
+import { InboxIcon } from "@ui/mobile-soft/icons";
 import { ActivityDetailPage } from "../layouts/activity-detail";
 import { LoadFailedPage } from "../layouts/load-failed";
 import { ChatPage } from "../layouts/support-chat";
@@ -36,7 +37,7 @@ export function SampleDetail({ detail, ...actions }: Actions & { detail: Detail 
 export function NoDetail() {
   return (
     <View className="flex-1 justify-center bg-soft-bg-page">
-      <PageState type="empty" title="还没有打开内容" message="在左边选一条，会显示在这里。" />
+      <PageState icon={InboxIcon} title="还没有打开内容" message="在左边选一条，会显示在这里。" />
     </View>
   );
 }

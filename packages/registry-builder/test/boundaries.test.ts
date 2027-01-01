@@ -6,6 +6,7 @@ import {
   appearanceInBase,
   BASE,
   BASE_DIR,
+  businessNames,
   bypassedBase,
   crossReferences,
   NOT_THROUGH_BASE,
@@ -177,13 +178,79 @@ test("经过基础库的写法、例外的文件、同名的别的东西不报",
     bypass({
       "src/feedback/dialog.tsx": fine,
       "src/parts/modal.tsx": "export const Modal = () => null;",
-      "src/common/map-sheet.tsx": 'import { usePanGesture } from "react-native-gesture-handler";',
+      "src/common/snap-sheet.tsx": 'import { usePanGesture } from "react-native-gesture-handler";',
     }),
     [],
   );
 });
 
-// 四、打好的包
+// 四、名字不带业务
+
+/** 一套只有这几个文件的库 */
+const named = (files: Record<string, string>) => businessNames(new Map(Object.entries(files)));
+
+test("文件名、导出的名字、参数名、取值和登记的标题里的业务词都查得出", () => {
+  const path = "packages/mobile-soft/src/list/row.tsx";
+  const samples: [string, RegExp][] = [
+    ["export function PhotoCard() {}", /导出的名字 PhotoCard 里有业务词 photo/],
+    ["export const useChatInput = () => {};", /导出的名字 useChatInput 里有业务词 chat/],
+    ["export type CommentItemProps = {};", /导出的名字 CommentItemProps 里有业务词 comment/],
+    ["export type RowProps = { unread?: number };", /参数名 unread 里有业务词 unread/],
+    ["export type RowProps = { avatar?: ReactNode };", /参数名 avatar 里有业务词 avatar/],
+    ["export type RowProps = { onSignIn?: () => void };", /参数名 onSignIn 里有业务词 sign-in/],
+    ['export type RowVariant = "plain" | "map-marker";', /取值 map-marker 里有业务词 map/],
+    ['export type RowProps = { inset?: "inset-cover" };', /取值 inset-cover 里有业务词 cover/],
+    ["export interface RowProps {\n  products: string[];\n}", /参数名 products 里有业务词 product/],
+  ];
+  for (const [sample, about] of samples) {
+    const line = sample.includes("\n") ? 3 : 2;
+    reports(named({ [path]: `\n${sample}` }), `${path}:${line}`, about);
+  }
+  const upload = "packages/mobile-soft/src/form/avatar-upload.tsx";
+  reports(named({ [upload]: "export const a = 1;" }), `${upload}:1`, /文件名 avatar-upload/);
+  const catalog = "packages/mobile-soft/catalog.ts";
+  const content = [
+    "export default {",
+    "  groups: {",
+    '    scene: { title: "场景", components: { "scan-frame": { title: "扫码框 ScanFrame" } } },',
+    '    list: { title: "列表", components: { row: { title: "图文列表项 Row" } } },',
+    "  },",
+    '  shared: ["permission"],',
+    "};",
+  ].join("\n");
+  const found = named({ [catalog]: content });
+  reports(found, `${catalog}:3`, /登记的 scan-frame 里有业务词 scan/);
+  reports(found, `${catalog}:3`, /登记的 扫码框 ScanFrame 里有业务词/);
+  reports(found, `${catalog}:4`, /登记的 图文列表项 Row 里有业务词 图文/);
+  reports(found, `${catalog}:6`, /登记的 permission 里有业务词 permission/);
+});
+
+test("只是字母相同、组件自己的名字、图标、内部的名字和注释不报", () => {
+  const files = {
+    "packages/mobile-soft/src/display/avatar.tsx": [
+      "/** 头像，不是 avatar-upload，也不放 unread */",
+      "export type AvatarProps = { image?: number; badge?: ReactNode; placement?: 'top' };",
+      "export function Avatar() {}",
+      "export function AvatarGroup() {}",
+    ].join("\n"),
+    "packages/mobile-soft/src/form/text-field.tsx": [
+      "export type TextFieldProps = { placeholder?: string; message?: string; onReselect?: () => void };",
+      'export type Surface = "page" | "image" | "media";',
+      "const photo = 1;",
+      "type Local = { unread: number };",
+      "function Comment() {}",
+      'const label = "上传";',
+    ].join("\n"),
+    "packages/mobile-soft/src/common/icons.tsx":
+      "export function MapPinIcon() {}\nexport function UploadIcon() {}\nexport function UserIcon() {}",
+    "packages/mobile-soft/catalog.ts":
+      'export default { groups: { display: { title: "展示", components: { avatar: { title: "头像 Avatar、头像组 AvatarGroup" } } } }, shared: ["icons"] };',
+    "packages/mobile-soft/package.json": '{ "name": "@ui/mobile-soft", "keywords": ["upload"] }',
+  };
+  assert.deepEqual(named(files), []);
+});
+
+// 五、打好的包
 
 const base = new Map([
   [
@@ -269,6 +336,11 @@ test("例外的文件还在直接用，改好了就从例外里去掉", () => {
     [],
   );
 });
+
+for (const { name } of libraries)
+  test(`${name}：文件名、组件名、参数名和取值里没有业务词`, () => {
+    assert.deepEqual(businessNames(filesOf(`packages/${name}`)), []);
+  });
 
 for (const { name } of libraries)
   test(`${name}：组件经过基础库，不直接用 Modal、Keyboard、usePanGesture`, () => {

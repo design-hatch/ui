@@ -1,13 +1,12 @@
 import { Children, createContext, isValidElement, type ReactNode, useContext } from "react";
 import { View } from "react-native";
 import { cx } from "../common/lib";
-import { StatusIcon } from "../feedback/status-icon";
 import { Text } from "../common/text";
 
 /** 是不是最后一项：最后一项下面没有连线 */
 const Last = createContext(false);
 
-/** 时间线 Timeline：按时间倒序，最新的在最上面 */
+/** 时间线 Timeline：从上往下排的几步，左边一条线串起来。按时间排时最新的在最上面 */
 export function Timeline({ className, children }: { className?: string; children: ReactNode }) {
   const items = Children.toArray(children);
   return (
@@ -21,30 +20,26 @@ export function Timeline({ className, children }: { className?: string; children
   );
 }
 
-/** 过去的、最新的、出了问题的 */
-export type TimelineState = "past" | "current" | "error";
-
 export type TimelineItemProps = {
-  title: string;
-  description?: string;
-  /** 已经排好格式的时间，例如“12月23日 10:24” */
-  time: string;
-  state?: TimelineState;
+  /** 圆点的样子：hollow 是空心的，solid 是实心的，用来标出当前的一步 */
+  variant?: "hollow" | "solid";
+  /** 代替圆点的东西，宽高 16 以内，例如 16 的 StatusIcon */
+  leading?: ReactNode;
+  /** 这一步的内容，从上往下排。传文字用默认的字样，传节点原样放 */
+  children: ReactNode;
 };
 
-/** 时间线项 TimelineItem：放进 Timeline */
-export function TimelineItem({ title, description, time, state = "past" }: TimelineItemProps) {
+/** 时间线项 TimelineItem：放进 Timeline。只管左边的圆点和连线，右边放什么由应用定 */
+export function TimelineItem({ variant = "hollow", leading, children }: TimelineItemProps) {
   const last = useContext(Last);
   return (
     <View className={cx("flex-row gap-3", last ? "min-h-17" : "min-h-21")}>
       <View className="w-4 items-center gap-1 pt-1.5">
-        {state === "error" ? (
-          <StatusIcon tone="error" size={16} />
-        ) : (
+        {leading ?? (
           <View
             className={cx(
               "h-3 w-3 rounded-soft-full",
-              state === "current"
+              variant === "solid"
                 ? "bg-soft-border-selected"
                 : "border-2 border-soft-border-strong bg-soft-bg-surface",
             )}
@@ -54,19 +49,11 @@ export function TimelineItem({ title, description, time, state = "past" }: Timel
       </View>
       {/* 文字换行时跟着长高，和下一项之间照样留空 */}
       <View className={cx("flex-1", !last && "pb-5")}>
-        <Text
-          className={cx(
-            "text-soft-lg",
-            state === "current" && "font-soft-semibold",
-            state === "error" ? "text-soft-error-text" : "text-soft-text-primary",
-          )}
-        >
-          {title}
-        </Text>
-        {description !== undefined && (
-          <Text className="text-soft-md text-soft-text-secondary">{description}</Text>
+        {typeof children === "string" ? (
+          <Text className="text-soft-lg text-soft-text-primary">{children}</Text>
+        ) : (
+          children
         )}
-        <Text className="text-soft-xs text-soft-text-secondary">{time}</Text>
       </View>
     </View>
   );

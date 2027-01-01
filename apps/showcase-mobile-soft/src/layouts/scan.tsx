@@ -7,6 +7,7 @@ import { ScanFrame, type ScanFrameState } from "../components/scan-frame";
 import { ScanTool } from "../components/scan-tool";
 import { StateArea } from "@ui/mobile-soft/state-area";
 import { TopBar, TopBarBack } from "@ui/mobile-soft/top-bar";
+import { Button } from "@ui/mobile-soft/button";
 import { CameraOffIcon, FlashlightIcon } from "../sample-icons";
 
 export type ScanPageProps = {
@@ -80,12 +81,16 @@ export function ScanForbiddenPage({ onOpenSettings, onPickImage, onBack }: ScanF
       <TopBar title="扫一扫" leading={<TopBarBack onPress={onBack} />} />
       <StateArea>
         <PageState
-          type="forbidden"
+          tone="neutral"
           icon={CameraOffIcon}
           title="需要相机权限"
           message="打开相机后才能扫码，画面不会被保存。"
-          primary={{ label: "去设置", onPress: onOpenSettings }}
-          secondary={{ label: "从相册选图", onPress: onPickImage }}
+          actions={
+            <>
+              <Button label="去设置" onPress={onOpenSettings} />
+              <Button variant="ghost" label="从相册选图" onPress={onPickImage} />
+            </>
+          }
         />
       </StateArea>
     </View>

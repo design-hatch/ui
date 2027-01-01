@@ -1,7 +1,7 @@
 import { Pressable, View } from "react-native";
 import { CheckIcon, CloseIcon, CollapseIcon, ExpandIcon } from "../common/icons";
 import { usePressable } from "@ui/base-native/pressable";
-import { useSunken } from "../common/environment";
+import { useDisabled, useSunken } from "../common/environment";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
 import { Text } from "../common/text";
@@ -32,11 +32,12 @@ export function Chip({
   expanded,
   removable = false,
   icon,
-  disabled = false,
+  disabled: wantsDisabled,
   sunken: wantsSunken,
   className,
   testID,
 }: ChipProps) {
+  const disabled = useDisabled(wantsDisabled);
   const sunken = useSunken(wantsSunken);
   const highlighted = !disabled && (selected || expanded === true);
   const iconColor = useColor(

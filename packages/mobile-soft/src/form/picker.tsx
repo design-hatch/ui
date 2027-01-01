@@ -1,5 +1,6 @@
 import { View } from "react-native";
 import { type PickerSource, type PickerWheel, usePicker } from "@ui/base-native/picker";
+import { Button } from "../basic/button";
 import { BottomSheet } from "../feedback/bottom-sheet";
 import { Wheel, type WheelProps } from "../parts/wheel";
 
@@ -9,7 +10,7 @@ type SheetProps = {
   visible: boolean;
   /** 点确定、点关闭、点遮罩、下拉和 Android 返回键都会调用 */
   onClose: () => void;
-  /** 例如“选择城市” */
+  /** 弹层的标题，写要选什么 */
   title: string;
   testID?: string;
 };
@@ -34,13 +35,15 @@ function WheelSheet({ sheet, source }: { sheet: SheetProps; source: PickerSource
     <BottomSheet
       {...sheet}
       scrollable={false}
-      primary={{
-        label: "确定",
-        onPress: () => {
-          confirm();
-          onClose();
-        },
-      }}
+      actions={
+        <Button
+          label="确定"
+          onPress={() => {
+            confirm();
+            onClose();
+          }}
+        />
+      }
     >
       <View className="flex-row overflow-hidden">
         <View className="absolute inset-x-0 top-20 h-13 rounded-soft-full bg-soft-brand-muted" />

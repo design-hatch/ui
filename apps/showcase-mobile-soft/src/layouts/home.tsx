@@ -3,14 +3,16 @@ import { FlatList, type ImageSourcePropType, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Carousel } from "@ui/mobile-soft/carousel";
 import { IconButton } from "@ui/mobile-soft/icon-button";
-import { SearchIcon } from "@ui/mobile-soft/icons";
+import { ChevronRightIcon, SearchIcon } from "@ui/mobile-soft/icons";
 import { LoadMore } from "@ui/mobile-soft/load-more";
+import { PictureSlide } from "../components/picture-slide";
 import { PhotoCard } from "../components/photo-card";
 import { SectionHeader } from "@ui/mobile-soft/section-header";
 import { SkeletonBlock, SkeletonGroup } from "@ui/mobile-soft/skeleton";
 import { TopBar } from "@ui/mobile-soft/top-bar";
 import { useScrolled } from "@ui/base-native/scrolled";
 import { TAB_BAR_SPACE, useSides } from "@ui/mobile-soft/use-sides";
+import { TextButton } from "@ui/mobile-soft/text-button";
 import { BellIcon } from "../sample-icons";
 import { LoadFailed } from "./load-failed";
 import { OfflineBanner } from "./offline-banner";
@@ -108,15 +110,28 @@ export function HomePage({
           ListHeaderComponent={
             <>
               <OfflineBanner visible={offline} onRetry={onRetry} className="mx-4 mb-4" />
-              <Carousel
-                autoPlay={active}
-                items={banners.map((banner) => ({
-                  ...banner,
-                  onPress: () => onOpenBanner(banner),
-                }))}
-              />
+              <Carousel autoPlay={active}>
+                {banners.map((banner) => (
+                  <PictureSlide
+                    key={banner.label}
+                    image={banner.image}
+                    onPress={() => onOpenBanner(banner)}
+                  />
+                ))}
+              </Carousel>
               <View className="px-4 pb-3 pt-6">
-                <SectionHeader title="为你推荐" action={{ label: "全部", onPress: onSeeAll }} />
+                <SectionHeader
+                  title="为你推荐"
+                  trailing={
+                    <TextButton
+                      tone="secondary"
+                      weight="regular"
+                      trailingIcon={ChevronRightIcon}
+                      label="全部"
+                      onPress={onSeeAll}
+                    />
+                  }
+                />
               </View>
             </>
           }

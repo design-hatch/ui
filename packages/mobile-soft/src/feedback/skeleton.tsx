@@ -13,7 +13,10 @@ import { cx } from "../common/lib";
 /** 1.5 秒明暗一次，暗下去和亮回来各一半 */
 const HALF_CYCLE = 750;
 
-/** 骨架屏的外框：里面的色块一起明暗。自己拼形状时用它包住若干个 SkeletonBlock */
+/**
+ * 骨架屏 SkeletonGroup：整页首次加载时用，内容到了直接替换；加载失败要换成错误提示，不要一直显示。
+ * 它是外框，里面的色块一起明暗：照着真实内容的排布放若干个 SkeletonBlock
+ */
 export function SkeletonGroup({
   className,
   children,
@@ -43,84 +46,4 @@ export function SkeletonGroup({
 /** 骨架屏里的一个色块，大小和圆角由 className 决定，照着真实内容写，例如 h-16 w-16 rounded-soft-lg */
 export function SkeletonBlock({ className }: { className: string }) {
   return <View className={cx("max-w-full bg-soft-bg-pressed", className)} />;
-}
-
-export type SkeletonType = "text" | "list" | "card" | "grid" | "detail";
-
-/** 列表每一行标题和说明的宽度，长短不一才像真实内容 */
-const ROWS = [
-  ["w-35", "w-55"],
-  ["w-45", "w-50"],
-  ["w-30", "w-60"],
-] as const;
-
-const SHAPES: Record<SkeletonType, ReactNode> = {
-  text: (
-    <View className="gap-3">
-      <SkeletonBlock className="h-5 w-40 rounded-soft-sm" />
-      <SkeletonBlock className="h-3.5 rounded-soft-sm" />
-      <SkeletonBlock className="h-3.5 rounded-soft-sm" />
-      <SkeletonBlock className="h-3.5 w-55 rounded-soft-sm" />
-    </View>
-  ),
-  list: (
-    <View className="gap-4">
-      {ROWS.map(([title, description]) => (
-        <View key={title} className="flex-row items-center gap-3">
-          <SkeletonBlock className="h-10 w-10 rounded-soft-full" />
-          <View className="flex-1 gap-2">
-            <SkeletonBlock className={cx("h-4 rounded-soft-sm", title)} />
-            <SkeletonBlock className={cx("h-3 rounded-soft-sm", description)} />
-          </View>
-        </View>
-      ))}
-    </View>
-  ),
-  card: (
-    <View className="gap-4">
-      <SkeletonBlock className="h-40 rounded-soft-2xl" />
-      <SkeletonBlock className="h-4.5 w-50 rounded-soft-sm" />
-      <SkeletonBlock className="h-3.5 rounded-soft-sm" />
-    </View>
-  ),
-  grid: (
-    <View className="gap-4">
-      {[0, 1].map((row) => (
-        <View key={row} className="flex-row gap-3">
-          <SkeletonBlock className="h-26 flex-1 rounded-soft-2xl" />
-          <SkeletonBlock className="h-26 flex-1 rounded-soft-2xl" />
-        </View>
-      ))}
-    </View>
-  ),
-  // 照带头图的详情页：正文的圆角往上盖住图的一截
-  detail: (
-    <View>
-      <SkeletonBlock className="h-80" />
-      <View className="-mt-6 gap-6 rounded-t-soft-3xl bg-soft-bg-page px-4 pt-5">
-        <View className="gap-3">
-          <View className="flex-row gap-2">
-            <SkeletonBlock className="h-6 w-10 rounded-soft-full" />
-            <SkeletonBlock className="h-6 w-10 rounded-soft-full" />
-          </View>
-          <SkeletonBlock className="h-8 w-60 rounded-soft-sm" />
-          <SkeletonBlock className="h-60 rounded-soft-2xl" />
-        </View>
-        <View className="gap-3">
-          <SkeletonBlock className="h-5 w-20 rounded-soft-sm" />
-          <SkeletonBlock className="h-3.5 rounded-soft-sm" />
-          <SkeletonBlock className="h-3.5 rounded-soft-sm" />
-          <SkeletonBlock className="h-3.5 w-55 rounded-soft-sm" />
-        </View>
-      </View>
-    </View>
-  ),
-};
-
-/**
- * 骨架屏 Skeleton：整页首次加载时用，内容到了直接替换。加载失败要换成错误提示，不要一直显示。
- * detail 自带头图和左右留白，外面不要再留边，顶部栏用 cover 盖在上面
- */
-export function Skeleton({ type, className }: { type: SkeletonType; className?: string }) {
-  return <SkeletonGroup className={className}>{SHAPES[type]}</SkeletonGroup>;
 }

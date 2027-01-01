@@ -2,15 +2,14 @@ import { type TextInputHandle, useTextInput } from "@ui/base-native/text-input";
 import { type ComponentProps, type ReactNode, type Ref, useEffect } from "react";
 import { Pressable, type PressableProps, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { useSunken } from "../common/environment";
+import { useDisabled, useSunken } from "../common/environment";
 import { FieldNote, FieldOutline, FieldSurface } from "../common/field";
 import { cx, useColor } from "../common/lib";
 import { move } from "../common/motion";
 import { withClasses } from "./classes";
 import { Text, TextInput } from "../common/text";
 
-// 几种输入框共用的部分：框、标签、描边、说明。文本框、密码框、选择框用 FieldBox，
-// 多行文本、搜索框、验证码的结构不同，只取其中的几样。
+// 输入框共用的部分。一般直接用 FieldBox，结构不同的只取用得上的。
 // 焦点和标签要不要收起在基础库的 useTextInput 里，这里只管画。
 
 // 底、描边和说明在 common/field.tsx，应用自己拼表单项时也用得到；这里转出给几种输入框
@@ -152,7 +151,7 @@ export function FieldBox({
   active,
   helper,
   error,
-  disabled = false,
+  disabled: wantsDisabled,
   readOnly = false,
   requirement,
   sunken = false,
@@ -171,6 +170,7 @@ export function FieldBox({
     trailing?: ReactNode;
     children: ReactNode;
   } & Omit<PressableProps, "children" | "className" | "style" | "disabled">) {
+  const disabled = useDisabled(wantsDisabled);
   return (
     <View className={withClasses("gap-1.5", className)}>
       <Pressable
@@ -245,7 +245,7 @@ export function InputField({
   onChangeText,
   helper,
   error,
-  disabled = false,
+  disabled: wantsDisabled,
   readOnly = false,
   requirement,
   sunken: wantsSunken,
@@ -264,6 +264,7 @@ export function InputField({
   leading?: ReactNode;
   trailing?: (focused: boolean) => ReactNode;
 }) {
+  const disabled = useDisabled(wantsDisabled);
   const input = useTextInput({
     ref,
     value,

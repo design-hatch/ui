@@ -8,7 +8,7 @@ import { MapPinIcon } from "@ui/mobile-soft/icons";
 import type { IconComponent } from "@ui/mobile-soft/lib";
 import { ListItem } from "@ui/mobile-soft/list";
 import { MapMarker } from "../components/map-marker";
-import { MapSheet } from "@ui/mobile-soft/map-sheet";
+import { SnapSheet } from "@ui/mobile-soft/snap-sheet";
 import { PermissionNotice } from "../components/permission-notice";
 import { PermissionSheet } from "../components/permission-sheet";
 import { PlaceCard } from "../components/place-card";
@@ -181,7 +181,7 @@ export function MapPage({
         onPress={press}
       />
       {listTitle !== undefined && (
-        <MapSheet
+        <SnapSheet
           title={listTitle}
           half={FOUR_ROWS}
           // 全部展开时，搜索栏下面还放得下定位按钮
@@ -202,7 +202,7 @@ export function MapPage({
               />
             </Fragment>
           ))}
-        </MapSheet>
+        </SnapSheet>
       )}
       <MapCard
         visible={selected !== undefined || (permission === "denied" && !later)}

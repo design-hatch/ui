@@ -1,6 +1,7 @@
 import { View } from "react-native";
 import { Avatar, AvatarGroup, type AvatarSize } from "@ui/mobile-soft/avatar";
 import { Text } from "@ui/mobile-soft/text";
+import { Badge } from "@ui/mobile-soft/badge";
 import { BROKEN_IMAGE, SAMPLE_IMAGE } from "../../sample-image";
 import { Section } from "../../section";
 import { SizeHeader, SizeRow } from "../../size-row";
@@ -34,11 +35,18 @@ export function AvatarDemo() {
             <Avatar key={size} size={size} name="张三" image={SAMPLE_IMAGE} />
           ))}
         </SizeRow>
-        <SizeRow label="在线" sizes={SIDES}>
+        <SizeRow label="带角标" sizes={SIDES}>
           {SIZES.map(([size]) => (
-            <Avatar key={size} size={size} name="李四" online />
+            <Avatar key={size} size={size} name="李四" badge={<Badge tone="success" />} />
           ))}
         </SizeRow>
+        <View className="flex-row items-center gap-3">
+          <Avatar name="李四" badge={<Badge count={3} />} />
+          <Avatar name="李四" badge={<Badge tone="success" />} badgePosition="bottom" />
+          <Text className="flex-1 text-soft-sm text-soft-text-secondary">
+            角标放什么都行，也可以放在右下角
+          </Text>
+        </View>
         <View className="flex-row items-center gap-3">
           <Avatar name="王五" image={BROKEN_IMAGE} />
           <Avatar name="小林" />

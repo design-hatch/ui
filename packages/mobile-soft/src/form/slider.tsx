@@ -6,6 +6,7 @@ import { type SliderRange, useSlider } from "@ui/base-native/slider";
 import { cx } from "../common/lib";
 import { motion } from "../common/motion";
 import { Text } from "../common/text";
+import { useDisabled } from "../common/environment";
 
 export type { SliderRange } from "@ui/base-native/slider";
 
@@ -18,7 +19,7 @@ export type SliderProps<Value extends number | SliderRange> = {
   value: Value;
   /** 拖动中每跨过一格调用一次 */
   onValueChange?: (value: Value) => void;
-  /** 右上角的当前值，例如 (value) => `${value} 公里`。默认只写数字，范围写成“20–60” */
+  /** 右上角的当前值，例如 (value) => `${value} 分钟`。默认只写数字，范围写成“20–60” */
   formatValue?: (value: Value) => string;
   min?: number;
   max?: number;
@@ -42,11 +43,12 @@ export function Slider<Value extends number | SliderRange>({
   max = 100,
   step = 1,
   heading = false,
-  disabled = false,
+  disabled: wantsDisabled,
   className,
   testID,
   ...rest
 }: SliderProps<Value>) {
+  const disabled = useDisabled(wantsDisabled);
   // 单值和范围只有这三项的类型不同，里面不分开写，按 value 的形状区分
   const { value, onValueChange, formatValue } = rest as Pick<
     SliderProps<number | SliderRange>,

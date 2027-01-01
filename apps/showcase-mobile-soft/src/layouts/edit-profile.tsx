@@ -8,6 +8,7 @@ import { Picker, type PickerNode } from "@ui/mobile-soft/picker";
 import { TextArea } from "@ui/mobile-soft/text-area";
 import { TextField } from "@ui/mobile-soft/text-field";
 import { toast } from "@ui/mobile-soft/toast";
+import { Button } from "@ui/mobile-soft/button";
 import { CakeIcon, TextQuoteIcon, UserRoundIcon, VenusAndMarsIcon } from "../sample-icons";
 import { SettingsFrame } from "./settings-frame";
 import { attempt, type Outcome } from "./attempt";
@@ -146,7 +147,6 @@ export function EditProfilePage({
       >
         {({ value, error, onChange, onSubmit }) => (
           <TextField
-            sunken
             autoFocus
             label="昵称"
             helper="最多 12 个字"
@@ -168,7 +168,6 @@ export function EditProfilePage({
       >
         {({ value, error, onChange }) => (
           <TextArea
-            sunken
             autoFocus
             label="简介"
             maxLength={60}
@@ -267,7 +266,13 @@ function TextSheet({
       visible={visible}
       title={title}
       onClose={onClose}
-      primary={{ label: busy ? "正在保存" : "保存", loading: busy, onPress: () => save(draft) }}
+      actions={
+        <Button
+          label={busy ? "正在保存" : "保存"}
+          onPress={() => save(draft)}
+          status={busy ? "loading" : "idle"}
+        />
+      }
     >
       {children({
         value: draft,

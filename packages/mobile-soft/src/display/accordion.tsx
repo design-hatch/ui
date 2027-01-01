@@ -10,8 +10,9 @@ import { ListGroup } from "../list/list";
 import { move } from "../common/motion";
 import { PressLayer } from "../common/press-layer";
 import { Text } from "../common/text";
+import { useDisabled } from "../common/environment";
 
-/** 折叠面板 Accordion：收起次要的内容，例如常见问题。几个 AccordionItem 合成一张卡片，中间自动插分割线 */
+/** 折叠面板 Accordion：收起次要的内容。几个 AccordionItem 合成一张卡片，中间自动插分割线 */
 export function Accordion({ className, children }: { className?: string; children: ReactNode }) {
   return <ListGroup className={className}>{children}</ListGroup>;
 }
@@ -38,9 +39,10 @@ export function AccordionItem({
   defaultExpanded = false,
   expanded: controlled,
   onExpandedChange,
-  disabled = false,
+  disabled: wantsDisabled,
   testID,
 }: AccordionItemProps) {
+  const disabled = useDisabled(wantsDisabled);
   const [own, setOwn] = useState(defaultExpanded);
   const expanded = !disabled && (controlled ?? own);
   const toggle = useToggle(expanded, (next) => {

@@ -21,7 +21,7 @@ export type EnvironmentProps = {
 };
 
 /**
- * 容器把环境告诉里面的内容，里面的组件用下面三个 hook 读，自己适应。规格见 docs/mobile/behavior.md。
+ * 容器把环境告诉里面的内容，里面的组件用下面的 hook 读，自己适应。规格见 docs/mobile/behavior.md。
  * 应用自己写的容器也可以用它
  */
 export function Environment({ surface, pressed, disabled, children }: EnvironmentProps) {

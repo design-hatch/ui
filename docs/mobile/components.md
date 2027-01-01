@@ -4,68 +4,70 @@
 
 ## 第一套 soft
 
-| 分类 | 组件                                | 文件                         |
-| ---- | ----------------------------------- | ---------------------------- |
-| 基础 | 按钮 Button                         | `button.tsx`                 |
-| 基础 | 图标按钮 IconButton                 | `icon-button.tsx`            |
-| 基础 | 悬浮按钮 Fab                        | `fab.tsx`                    |
-| 基础 | 链接 Link                           | `link.tsx`                   |
-| 基础 | 分割线 Divider                      | `divider.tsx`                |
-| 表单 | 文本框 TextField                    | `text-field.tsx`             |
-| 表单 | 多行文本 TextArea                   | `text-area.tsx`              |
-| 表单 | 搜索框 SearchField                  | `search-field.tsx`           |
-| 表单 | 密码框 PasswordField                | `password-field.tsx`         |
-| 表单 | 验证码 OtpField                     | `otp-field.tsx`              |
-| 表单 | 数字步进器 Stepper                  | `stepper.tsx`                |
-| 表单 | 复选 Checkbox                       | `checkbox.tsx`               |
-| 表单 | 单选 Radio                          | `radio.tsx`                  |
-| 表单 | 开关 Switch                         | `switch.tsx`                 |
-| 表单 | 滑块 Slider                         | `slider.tsx`                 |
-| 表单 | 分段控件 SegmentedControl           | `segmented-control.tsx`      |
-| 表单 | 评分 Rating、评分展示 RatingSummary | `rating.tsx`                 |
-| 表单 | 选择框 SelectField                  | `select-field.tsx`           |
-| 表单 | 选择器 Picker                       | `picker.tsx`                 |
-| 表单 | 日历 Calendar                       | `calendar.tsx`               |
-| 表单 | 裁剪框 CropFrame                    | `crop-frame.tsx`             |
-| 导航 | 顶部栏 TopBar、TopBarBack           | `top-bar.tsx`                |
-| 导航 | 底部标签栏 TabBar                   | `tab-bar.tsx`                |
-| 导航 | 底部操作栏 BottomBar、BottomBarItem | `bottom-bar.tsx`             |
-| 导航 | 标签页 Tabs                         | `tabs.tsx`                   |
-| 导航 | 分页指示器 PageIndicator            | `page-indicator.tsx`         |
-| 导航 | 步骤条 Steps                        | `steps.tsx`                  |
-| 导航 | 侧边抽屉 Drawer                     | `drawer.tsx`                 |
-| 列表 | 列表行 ListRow、ListItem、ListGroup | `list.tsx`                   |
-| 列表 | 通栏列表 FlatList                   | `flat-list.tsx`              |
-| 列表 | 区块标题 SectionHeader              | `section-header.tsx`         |
-| 列表 | 下拉刷新 PullRefresh                | `pull-refresh.tsx`           |
-| 列表 | 上拉加载 LoadMore                   | `load-more.tsx`              |
-| 列表 | 左滑操作 SwipeAction                | `swipe-action.tsx`           |
-| 列表 | 长按菜单 ContextMenu                | `context-menu.tsx`           |
-| 列表 | 索引条 IndexBar                     | `index-bar.tsx`              |
-| 列表 | 下拉筛选 FilterDropdown             | `filter-dropdown.tsx`        |
-| 展示 | 头像 Avatar、头像组 AvatarGroup     | `avatar.tsx`                 |
-| 展示 | 标签 Tag                            | `tag.tsx`                    |
-| 展示 | 筛选标签 Chip                       | `chip.tsx`                   |
-| 展示 | 徽标 Badge                          | `badge.tsx`                  |
-| 展示 | 图片 Image                          | `image.tsx`                  |
-| 展示 | 统计数值 Stat、统计组 StatGroup     | `stat.tsx`                   |
-| 展示 | 描述列表 DescriptionList            | `description-list.tsx`       |
-| 展示 | 卡片 Card                           | `card.tsx`                   |
-| 展示 | 轮播 Carousel                       | `carousel.tsx`               |
-| 展示 | 折叠面板 Accordion                  | `accordion.tsx`              |
-| 展示 | 时间线 Timeline                     | `timeline.tsx`               |
-| 反馈 | 轻提示 Toast                        | `toast.tsx`                  |
-| 反馈 | 横幅 Banner                         | `banner.tsx`                 |
-| 反馈 | 对话框 Dialog                       | `dialog.tsx`                 |
-| 反馈 | 气泡提示 Tooltip                    | `tooltip.tsx`                |
-| 反馈 | 进度条 ProgressBar                  | `progress-bar.tsx`           |
-| 反馈 | 环形进度 ProgressRing               | `progress-ring.tsx`          |
-| 反馈 | 状态图标 StatusIcon                 | `status-icon.tsx`            |
-| 反馈 | 底部弹层 BottomSheet                | `bottom-sheet.tsx`           |
-| 反馈 | 操作菜单 ActionSheet                | `action-sheet.tsx`           |
-| 反馈 | 加载图标 Spinner、加载 Loading      | `spinner.tsx`、`loading.tsx` |
-| 反馈 | 骨架屏 Skeleton                     | `skeleton.tsx`               |
-| 反馈 | 整页状态 PageState                  | `page-state.tsx`             |
+| 分类 | 组件                                  | 文件                         |
+| ---- | ------------------------------------- | ---------------------------- |
+| 基础 | 按钮 Button                           | `button.tsx`                 |
+| 基础 | 图标按钮 IconButton                   | `icon-button.tsx`            |
+| 基础 | 文字操作 TextButton                   | `text-button.tsx`            |
+| 基础 | 悬浮按钮 Fab                          | `fab.tsx`                    |
+| 基础 | 链接 Link                             | `link.tsx`                   |
+| 基础 | 分割线 Divider                        | `divider.tsx`                |
+| 表单 | 文本框 TextField                      | `text-field.tsx`             |
+| 表单 | 多行文本 TextArea                     | `text-area.tsx`              |
+| 表单 | 搜索框 SearchField                    | `search-field.tsx`           |
+| 表单 | 密码框 PasswordField                  | `password-field.tsx`         |
+| 表单 | 验证码 OtpField                       | `otp-field.tsx`              |
+| 表单 | 数字步进器 Stepper                    | `stepper.tsx`                |
+| 表单 | 复选 Checkbox                         | `checkbox.tsx`               |
+| 表单 | 单选 Radio                            | `radio.tsx`                  |
+| 表单 | 开关 Switch                           | `switch.tsx`                 |
+| 表单 | 滑块 Slider                           | `slider.tsx`                 |
+| 表单 | 分段控件 SegmentedControl             | `segmented-control.tsx`      |
+| 表单 | 评分 Rating                           | `rating.tsx`                 |
+| 表单 | 选择框 SelectField                    | `select-field.tsx`           |
+| 表单 | 选择器 Picker                         | `picker.tsx`                 |
+| 表单 | 日历 Calendar                         | `calendar.tsx`               |
+| 表单 | 裁剪框 CropFrame                      | `crop-frame.tsx`             |
+| 导航 | 顶部栏 TopBar、TopBarBack             | `top-bar.tsx`                |
+| 导航 | 底部标签栏 TabBar                     | `tab-bar.tsx`                |
+| 导航 | 底部操作栏 BottomBar、BottomBarItem   | `bottom-bar.tsx`             |
+| 导航 | 标签页 Tabs                           | `tabs.tsx`                   |
+| 导航 | 分页指示器 PageIndicator              | `page-indicator.tsx`         |
+| 导航 | 步骤条 Steps                          | `steps.tsx`                  |
+| 导航 | 侧边抽屉 Drawer                       | `drawer.tsx`                 |
+| 列表 | 列表行 ListRow、ListItem、ListGroup   | `list.tsx`                   |
+| 列表 | 选项行 OptionRow                      | `option-row.tsx`             |
+| 列表 | 通栏列表 FlatList                     | `flat-list.tsx`              |
+| 列表 | 区块标题 SectionHeader                | `section-header.tsx`         |
+| 列表 | 下拉刷新 PullRefresh                  | `pull-refresh.tsx`           |
+| 列表 | 上拉加载 LoadMore                     | `load-more.tsx`              |
+| 列表 | 左滑操作 SwipeAction                  | `swipe-action.tsx`           |
+| 列表 | 长按菜单 ContextMenu                  | `context-menu.tsx`           |
+| 列表 | 索引条 IndexBar                       | `index-bar.tsx`              |
+| 列表 | 下拉筛选 FilterDropdown               | `filter-dropdown.tsx`        |
+| 展示 | 头像 Avatar、头像组 AvatarGroup       | `avatar.tsx`                 |
+| 展示 | 标签 Tag                              | `tag.tsx`                    |
+| 展示 | 筛选标签 Chip                         | `chip.tsx`                   |
+| 展示 | 徽标 Badge                            | `badge.tsx`                  |
+| 展示 | 图片 Image                            | `image.tsx`                  |
+| 展示 | 统计数值 Stat、统计组 StatGroup       | `stat.tsx`                   |
+| 展示 | 描述列表 DescriptionList              | `description-list.tsx`       |
+| 展示 | 卡片 Card                             | `card.tsx`                   |
+| 展示 | 轮播 Carousel                         | `carousel.tsx`               |
+| 展示 | 折叠面板 Accordion                    | `accordion.tsx`              |
+| 展示 | 时间线 Timeline                       | `timeline.tsx`               |
+| 反馈 | 轻提示 Toast                          | `toast.tsx`                  |
+| 反馈 | 横幅 Banner                           | `banner.tsx`                 |
+| 反馈 | 对话框 Dialog                         | `dialog.tsx`                 |
+| 反馈 | 气泡提示 Tooltip                      | `tooltip.tsx`                |
+| 反馈 | 进度条 ProgressBar                    | `progress-bar.tsx`           |
+| 反馈 | 环形进度 ProgressRing                 | `progress-ring.tsx`          |
+| 反馈 | 状态图标 StatusIcon                   | `status-icon.tsx`            |
+| 反馈 | 底部弹层 BottomSheet                  | `bottom-sheet.tsx`           |
+| 反馈 | 操作菜单 ActionSheet、ActionSheetItem | `action-sheet.tsx`           |
+| 反馈 | 加载图标 Spinner、加载 Loading        | `spinner.tsx`、`loading.tsx` |
+| 反馈 | 骨架屏 SkeletonGroup、SkeletonBlock   | `skeleton.tsx`               |
+| 反馈 | 整页状态 PageState                    | `page-state.tsx`             |
 
 组件在 `packages/mobile-soft/src/`，引用时用包名加文件名，不带分类，例如 `@ui/mobile-soft/button`。表里没有的文件在 `common/` 和 `parts/`：`common/` 里的同样能按包名引用，例如页面外壳 `page`、整页状态的位置 `state-area`、三种环境 `environment`、悬浮的胶囊条 `floating-bar`、`use-leave-guard` 和 `status-bar`，见[装进项目](install.md#页面外壳)；应用自己拼成品时用的零件也在这里，见下面的[不在组件库里的成品](#不在组件库里的成品)；`parts/` 只给组件内部用。
 
@@ -77,21 +79,40 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 
 包里不带第三方标志、支付方式标志和品牌标志，应用自己放，收哪些、怎么放见[标志和商标](../logos.md)。
 
-### 还要调整的
+### 参数都照新标准改过了
 
-上面有一部分组件是在[什么能进组件库](../structure.md#什么能进组件库)这个标准之前写的，还没有改。改完一批，从这里删掉一批。
+组件都照[什么能进组件库](../structure.md#什么能进组件库)和[组件的参数](conventions.md#组件的参数)改过：位置是插槽，文字的位置收节点，不收配置对象，`variant` 只说长相。展示应用里原来靠参数拼出来的样子，改成应用自己拼，放在 `src/components/`，见[展示应用](showcase.md#谁能引用谁)。名字说的是内容的 23 个已经移出去，见下一节。
 
-| 怎么改                                                                    | 数量 | 组件                                                                                                                                                                                                                              |
-| ------------------------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 留下，参数照[约定](conventions.md#组件的参数)改成插槽，去掉按场景分的变体 | 17   | `icon-button`、`text-field`、`rating`、`tab-bar`、`drawer`、`section-header`、`filter-dropdown`、`avatar`、`stat`、`description-list`、`carousel`、`timeline`、`banner`、`bottom-sheet`、`action-sheet`、`skeleton`、`page-state` |
+改的时候为了让插槽里有东西可放，加了两个通用的组件，`Badge` 也多了颜色：
 
-已经照新标准改完的：`top-bar`、`bottom-bar`、`list`、`card`、`dialog`、`divider`，展示应用里原来靠它们的参数拼出来的样子，改成应用自己拼，放在 `src/components/`，见[展示应用](showcase.md#谁能引用谁)。`icon-button` 只接上了底色，参数还没改。名字说的是内容的 23 个已经移出去，见下一节。
+- `文字操作 TextButton`：只有字、没有底色和留白的操作。放进别的组件的插槽里：输入框的 `trailing`、横幅的 `actions`、区块标题的 `trailing`。颜色、字号、粗细跟着旁边的文字选。
+- `选项行 OptionRow`：圆角、能选中的一行，前后放什么由应用定。抽屉里的入口、下拉面板里的单选都用它，原来的抽屉项、下拉选项不再单独有。
+- `Badge` 的 `tone`：`error`（默认）、`success`、`brand`。图标按钮、头像、底部标签栏的 `badge` 插槽里放它，放数字还是圆点、什么颜色，由应用定。
 
-其余 38 个的参数不用改，只等把手动传的开关接到[三种环境](conventions.md#放在一起)上：输入框、搜索框、选择框、筛选标签已经接上，别的改到时接。
+去掉的是按内容分的变体，画面都能照原样拼回来：
+
+| 组件                                                  | 去掉的                                                          | 现在怎么拼                                                                                     |
+| ----------------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `PageState`                                           | 八种 `type`（空、断网、出错、超时、没权限、成功、失败、处理中） | `icon` 加 `tone`（`brand`、`neutral`、`success`、`error`），按钮放 `actions`                   |
+| `Skeleton`                                            | 五种形状（文字、列表、卡片、宫格、详情）                        | 用 `SkeletonGroup` 包几个 `SkeletonBlock` 自己排，照着拼的在展示应用的 `skeletons.tsx`         |
+| `Stat`                                                | 上升、下降、持平和它们的颜色                                    | `footer` 放应用自己的一行，见 `stat-change.tsx`                                                |
+| `TimelineItem`                                        | 标题、说明、时间三行，最新、过去、异常三种状态                  | `children` 放内容，圆点用 `variant`（空心、实心）或 `leading` 换掉，见 `timeline-entry.tsx`    |
+| `DescriptionItem`                                     | 合计行、警告色、尾部的操作                                      | 字样用 `classNames` 改；整行能点传 `onPress`，图标传 `icon`                                    |
+| `Carousel`                                            | 只能放图的 `items`                                              | `children`，每个孩子一页，放什么都行；放图见 `picture-slide.tsx`                               |
+| `Rating`                                              | `RatingSummary`（一颗星加平均分）                               | 用 `icons` 里的 `StarIcon` 自己拼，见 `rating-summary.tsx`                                     |
+| `Drawer`                                              | 抽屉项的列表                                                    | `children` 放 `OptionRow`，见 `drawer-entry.tsx`。抽屉不再替条目收起，要收起的自己调 `onClose` |
+| `FilterDropdown`                                      | 下拉选项、分组、底部的两个按钮                                  | `children` 放 `OptionRow` 或几组 `Chip`（分组见 `chip-group.tsx`），按钮放 `footer`            |
+| `ActionSheet`                                         | `items` 数组、内置的“取消”                                      | `children` 放 `ActionSheetItem`，“取消”放 `footer`                                             |
+| `BottomSheet`、`Banner`、`SectionHeader`、`TextField` | 文字操作和按钮的配置对象                                        | `actions`、`trailing` 插槽里放 `Button`、`TextButton`、`IconButton`                            |
+| `IconButton`、`Avatar`、`TabBar`                      | 红点、在线、未读                                                | `badge` 插槽                                                                                   |
+
+旧参数和新参数的对照见[装进项目](install.md#从装源码的旧版本换过来)。
+
+容器给出[三种环境](conventions.md#放在一起)，里面的输入框、搜索框、选择框、筛选标签、列表分组、描述列表、图标按钮、文字和文字操作自己适应，应用不用再一处处传 `sunken`、`plain`；禁用的行、卡片、表单项、输入框里，带 `disabled` 参数的控件也都跟着禁用。这类参数留着，只在要强行指定时传。
 
 ### 不在组件库里的成品
 
-名字说的是内容的组件不进组件库，由应用用控件和容器拼。原来在包里的 23 个都移到了展示应用的 `apps/showcase-mobile-soft/src/components/`，只引用包里对外的东西，项目要用就把文件复制到自己的 `components/` 里改：
+名字说的是内容的组件不进组件库，由应用用控件和容器拼。上一节表里“现在怎么拼”提到的几个文件（`skeletons`、`stat-change`、`timeline-entry`、`picture-slide`、`rating-summary`、`drawer-entry`、`chip-group`）也在同一个目录，它们是从组件的参数里搬出来的，示例在对应组件的示例里。原来在包里的 23 个都移到了展示应用的 `apps/showcase-mobile-soft/src/components/`，只引用包里对外的东西，项目要用就把文件复制到自己的 `components/` 里改：
 
 | 用处         | 文件                                                                                          | 用什么拼的                                                                  |
 | ------------ | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |

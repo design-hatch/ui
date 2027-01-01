@@ -17,7 +17,7 @@ export type CalendarProps = {
   /** 最早和最晚能选哪天，外面的日子禁用，也翻不过去 */
   min?: Date;
   max?: Date;
-  /** 单独禁用某些日子，例如已经约满的 */
+  /** 单独禁用某些日子，例如不能选的那几天 */
   isDisabled?: (day: Date) => boolean;
   /** 今天是哪天，默认用手机上的。手机时间不准、以服务器为准时传 */
   today?: Date;

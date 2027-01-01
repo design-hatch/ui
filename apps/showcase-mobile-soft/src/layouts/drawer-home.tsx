@@ -9,6 +9,7 @@ import { InboxIcon, SearchIcon, TrashIcon } from "@ui/mobile-soft/icons";
 import { Text } from "@ui/mobile-soft/text";
 import { TopBar } from "@ui/mobile-soft/top-bar";
 import { useScrolled } from "@ui/base-native/scrolled";
+import { DrawerEntry } from "../components/drawer-entry";
 import { MediaItem } from "../components/media-item";
 import { CalendarIcon, FolderIcon, HouseIcon, MenuIcon, SettingsIcon } from "../sample-icons";
 import { Initial, Thumbnail } from "./list-leading";
@@ -63,6 +64,11 @@ export function DrawerHomePage({
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(startOpen);
   const { scrolled, onScroll } = useScrolled();
+  // 选了别的页面：先收起抽屉再走
+  const leave = () => {
+    setOpen(false);
+    onNavigate();
+  };
   return (
     <View className="flex-1 bg-soft-bg-surface">
       <TopBar
@@ -107,13 +113,17 @@ export function DrawerHomePage({
             </View>
           </View>
         }
-        items={ENTRIES.map((entry, index) => ({
-          ...entry,
-          selected: index === 0,
-          onPress: index === 0 ? () => {} : onNavigate,
-        }))}
-        footer={[{ label: "设置", icon: SettingsIcon, onPress: onNavigate }]}
-      />
+        footer={<DrawerEntry label="设置" icon={SettingsIcon} onPress={leave} />}
+      >
+        {ENTRIES.map((entry, index) => (
+          <DrawerEntry
+            key={entry.label}
+            {...entry}
+            selected={index === 0}
+            onPress={index === 0 ? () => setOpen(false) : leave}
+          />
+        ))}
+      </Drawer>
     </View>
   );
 }

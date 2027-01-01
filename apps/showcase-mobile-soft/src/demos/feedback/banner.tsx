@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { Banner } from "@ui/mobile-soft/banner";
 import { Button } from "@ui/mobile-soft/button";
 import type { StatusTone } from "@ui/mobile-soft/status-icon";
+import { TextButton } from "@ui/mobile-soft/text-button";
 import { Section } from "../../section";
 
 const BANNERS: { tone: StatusTone; title: string; message: string; action: string }[] = [
@@ -53,7 +54,7 @@ export function BannerDemo() {
           tone={tone}
           title={title}
           message={message}
-          action={{ label: action, onPress: () => {} }}
+          actions={<TextButton label={action} tone={tone} weight="semibold" onPress={() => {}} />}
           onClose={() => {}}
         />
       ))}

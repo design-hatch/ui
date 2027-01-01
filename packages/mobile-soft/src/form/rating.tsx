@@ -1,22 +1,9 @@
 import { usePackedPressable } from "@ui/base-native/packed-pressable";
 import { Pressable, View } from "react-native";
-import Svg, { Path } from "react-native-svg";
+import { StarIcon } from "../common/icons";
 import { cx, useColor } from "../common/lib";
-import { Text } from "../common/text";
 
 const STARS = [1, 2, 3, 4, 5] as const;
-
-/** 圆胖的实心五角星，不描边 */
-function Star({ size, color }: { size: number; color: string }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path
-        fill={color}
-        d="M9.501 3.071a2.892 2.892 0 0 1 4.998 0l1.406 2.414q0.624 1.071 1.835 1.333l2.73 0.591a2.892 2.892 0 0 1 1.545 4.754l-1.862 2.083q-0.825 0.924-0.701 2.157l0.282 2.779a2.892 2.892 0 0 1-4.044 2.938l-2.556-1.127q-1.134-0.499-2.268 0l-2.556 1.127a2.892 2.892 0 0 1-4.044-2.938l0.282-2.779q0.124-1.233-0.701-2.157l-1.862-2.083a2.892 2.892 0 0 1 1.545-4.754l2.73-0.591q1.211-0.262 1.835-1.333z"
-      />
-    </Svg>
-  );
-}
 
 export type RatingProps = {
   /** 0 到 5，0 是还没打分 */
@@ -27,7 +14,10 @@ export type RatingProps = {
   testID?: string;
 };
 
-/** 评分 Rating：点星星打分，可以修改。未选的星星颜色浅，旁边要用文字写出当前分数 */
+/**
+ * 评分 Rating：点星星打分，可以修改。未选的星星颜色浅，旁边要用文字写出当前分数。
+ * 只展示一个分数时不用它，应用用 icons 里的 StarIcon 和文字自己拼，颜色取 useColor("rating-solid")
+ */
 export function Rating({ value, onValueChange, className, testID }: RatingProps) {
   const solid = useColor("rating-solid");
   const empty = useColor("rating-empty");
@@ -58,41 +48,15 @@ function StarButton({
   const button = usePackedPressable({ onPress });
   return (
     <Pressable {...button.props} className="h-11 w-11 items-center justify-center">
-      <Star size={32} color={colors.empty} />
+      <StarIcon size={32} color={colors.empty} />
       <View
         className={cx(
           "absolute transition-opacity duration-100",
           filled ? "opacity-100" : "opacity-0",
         )}
       >
-        <Star size={32} color={colors.solid} />
+        <StarIcon size={32} color={colors.solid} />
       </View>
     </Pressable>
-  );
-}
-
-export type RatingSummaryProps = {
-  /** 平均分，显示一位小数 */
-  score: number;
-  /** 分数后面的数量，例如“128 条评价” */
-  description?: string;
-  /** 只用来排布，例如 ml-auto */
-  className?: string;
-};
-
-/** 评分展示 RatingSummary：只展示平均分，不用五颗星 */
-export function RatingSummary({ score, description, className }: RatingSummaryProps) {
-  const solid = useColor("rating-solid");
-  const text = score.toFixed(1);
-  return (
-    <View className={cx("flex-row items-center gap-1", className)}>
-      <Star size={16} color={solid} />
-      <Text className="text-soft-md font-soft-semibold text-soft-text-primary">{text}</Text>
-      {description && (
-        <Text numberOfLines={1} className="shrink text-soft-sm text-soft-text-secondary">
-          {description}
-        </Text>
-      )}
-    </View>
   );
 }

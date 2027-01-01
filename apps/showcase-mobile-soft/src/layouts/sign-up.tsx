@@ -15,6 +15,7 @@ import { TextField } from "@ui/mobile-soft/text-field";
 import { TopBar, TopBarBack } from "@ui/mobile-soft/top-bar";
 import { useScrolled } from "@ui/base-native/scrolled";
 import { useSides } from "@ui/mobile-soft/use-sides";
+import { TextButton } from "@ui/mobile-soft/text-button";
 import { DoubleActionBar, InfoActionBar } from "../components/action-bars";
 import type { Activity } from "./activity-detail";
 
@@ -202,13 +203,16 @@ export function SignUpPage({
           <View className="gap-1">
             <SectionHeader
               title="参加人"
-              action={{
-                label: "修改",
-                chevron: false,
-                // 提交时不能再改
-                disabled: status === "loading",
-                onPress: () => go(1),
-              }}
+              trailing={
+                <TextButton
+                  label="修改"
+                  tone="secondary"
+                  weight="regular"
+                  // 提交时不能再改
+                  disabled={status === "loading"}
+                  onPress={() => go(1)}
+                />
+              }
             />
             <DescriptionList>
               <DescriptionItem label="姓名" value={form.name} />

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { ActionSheet } from "@ui/mobile-soft/action-sheet";
+import { ActionSheet, ActionSheetItem } from "@ui/mobile-soft/action-sheet";
 import { Button } from "@ui/mobile-soft/button";
 import { Dialog } from "@ui/mobile-soft/dialog";
 import { TrashIcon } from "@ui/mobile-soft/icons";
@@ -32,24 +32,42 @@ export function ActionSheetDemo() {
         <Text className="text-soft-sm text-soft-text-secondary">上次选的：{chosen}</Text>
       </Section>
 
-      <ActionSheet visible={open === "plain"} onClose={close} items={items} />
+      <ActionSheet
+        visible={open === "plain"}
+        onClose={close}
+        footer={<Button variant="secondary" label="取消" onPress={close} />}
+      >
+        {items.map((item) => (
+          <ActionSheetItem key={item.label} {...item} />
+        ))}
+      </ActionSheet>
       <ActionSheet
         visible={open === "titled"}
         onClose={close}
         title="会议记录"
         message="昨天 18:20 更新"
-        items={items.map((item) => (item.label === "移动到…" ? { ...item, disabled: true } : item))}
-      />
+        footer={<Button variant="secondary" label="取消" onPress={close} />}
+      >
+        {items
+          .map((item) => (item.label === "移动到…" ? { ...item, disabled: true } : item))
+          .map((item) => (
+            <ActionSheetItem key={item.label} {...item} />
+          ))}
+      </ActionSheet>
       <ActionSheet
         visible={open === "long"}
         onClose={close}
         title="选项很多"
         message="超出的部分在里面滚动"
-        items={Array.from({ length: 18 }, (_, index) => ({
+        footer={<Button variant="secondary" label="取消" onPress={close} />}
+      >
+        {Array.from({ length: 18 }, (_, index) => ({
           label: `第 ${index + 1} 项`,
           onPress: () => setChosen(`第 ${index + 1} 项`),
-        }))}
-      />
+        })).map((item) => (
+          <ActionSheetItem key={item.label} {...item} />
+        ))}
+      </ActionSheet>
       <Dialog
         visible={confirming}
         title="删除“会议记录”？"

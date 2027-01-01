@@ -16,16 +16,19 @@ import {
   TicketIcon,
   UsersIcon,
 } from "../../sample-icons";
+import { DrawerEntry, type DrawerEntryProps } from "../../components/drawer-entry";
 import { Section } from "../../section";
 
-const FEW = [
+type Entry = Pick<DrawerEntryProps, "label" | "icon" | "count">;
+
+const FEW: Entry[] = [
   { label: "首页", icon: HouseIcon },
   { label: "收件箱", icon: InboxIcon, count: 12 },
   { label: "日程", icon: CalendarIcon },
   { label: "文件", icon: FolderIcon },
   { label: "回收站", icon: TrashIcon },
 ];
-const MANY = [
+const MANY: Entry[] = [
   ...FEW,
   { label: "相册", icon: ImagesIcon },
   { label: "收藏", icon: StarIcon },
@@ -38,13 +41,21 @@ const MANY = [
 export function DrawerDemo() {
   const [open, setOpen] = useState<"few" | "many" | null>(null);
   const [page, setPage] = useState("首页");
-  const link = (item: (typeof MANY)[number]) => ({
-    ...item,
-    selected: item.label === page,
-    onPress: () => setPage(item.label),
-  });
+  const close = () => setOpen(null);
+  // 抽屉只管面板，里面的入口是应用用选项行拼的 DrawerEntry；点了由这里收起
+  const link = (entry: Entry) => (
+    <DrawerEntry
+      key={entry.label}
+      {...entry}
+      selected={entry.label === page}
+      onPress={() => {
+        setPage(entry.label);
+        close();
+      }}
+    />
+  );
   const shared = {
-    onClose: () => setOpen(null),
+    onClose: close,
     header: (
       <View className="flex-row items-center gap-3">
         <Avatar name="张三" />
@@ -61,7 +72,7 @@ export function DrawerDemo() {
         </View>
       </View>
     ),
-    footer: [link({ label: "设置", icon: SettingsIcon })],
+    footer: link({ label: "设置", icon: SettingsIcon }),
   };
   return (
     <>
@@ -72,8 +83,12 @@ export function DrawerDemo() {
         </View>
         <Text className="text-soft-sm text-soft-text-secondary">当前页面：{page}</Text>
       </Section>
-      <Drawer visible={open === "few"} items={FEW.map(link)} {...shared} />
-      <Drawer visible={open === "many"} items={MANY.map(link)} {...shared} />
+      <Drawer visible={open === "few"} {...shared}>
+        {FEW.map(link)}
+      </Drawer>
+      <Drawer visible={open === "many"} {...shared}>
+        {MANY.map(link)}
+      </Drawer>
     </>
   );
 }

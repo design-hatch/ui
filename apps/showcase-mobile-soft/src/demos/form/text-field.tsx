@@ -5,6 +5,7 @@ import { ExpandIcon } from "@ui/mobile-soft/icons";
 import { cx, useColor } from "@ui/mobile-soft/lib";
 import { Text } from "@ui/mobile-soft/text";
 import { type FieldRef, TextField } from "@ui/mobile-soft/text-field";
+import { TextButton } from "@ui/mobile-soft/text-button";
 import { Section } from "../../section";
 
 export function TextFieldDemo() {
@@ -35,7 +36,7 @@ export function TextFieldDemo() {
         label="验证码"
         value=""
         requirement="必填"
-        action={{ label: "获取验证码", onPress: () => {} }}
+        trailing={<TextButton label="获取验证码" onPress={() => {}} />}
       />
       <TextField
         ref={next}

@@ -1,81 +1,80 @@
+import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { View } from "react-native";
-import { Button, type ButtonStatus } from "../basic/button";
-import {
-  ClockAlertIcon,
-  CloudAlertIcon,
-  HourglassIcon,
-  InboxIcon,
-  LockIcon,
-  WifiOffIcon,
-} from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
-import { StatusIcon } from "./status-icon";
 import { Text } from "../common/text";
 
-export type PageStateType =
-  "empty" | "offline" | "error" | "timeout" | "forbidden" | "success" | "failed" | "processing";
+/** 圆底和图标的颜色：brand 是品牌浅色，neutral 是灰色，success、error 是状态色 */
+export type PageStateTone = "brand" | "neutral" | "success" | "error";
 
-const LOOKS: Record<PageStateType, { box: string; color: string; icon?: IconComponent }> = {
-  empty: { box: "bg-soft-brand-muted", color: "brand-text", icon: InboxIcon },
-  offline: { box: "bg-soft-bg-sunken", color: "text-secondary", icon: WifiOffIcon },
-  error: { box: "bg-soft-bg-sunken", color: "text-secondary", icon: CloudAlertIcon },
-  timeout: { box: "bg-soft-bg-sunken", color: "text-secondary", icon: ClockAlertIcon },
-  forbidden: { box: "bg-soft-bg-sunken", color: "text-secondary", icon: LockIcon },
+const LOOKS: Record<PageStateTone, { box: string; color: string }> = {
+  brand: { box: "bg-soft-brand-muted", color: "brand-text" },
+  neutral: { box: "bg-soft-bg-sunken", color: "text-secondary" },
   success: { box: "bg-soft-success-muted", color: "success-text" },
-  failed: { box: "bg-soft-error-muted", color: "error-text" },
-  processing: { box: "bg-soft-brand-muted", color: "brand-text", icon: HourglassIcon },
+  error: { box: "bg-soft-error-muted", color: "error-text" },
 };
 
 export type PageStateProps = {
-  type: PageStateType;
-  title: string;
-  message?: string;
-  /** 换成和内容有关的图标；成功和失败固定用状态图标 */
-  icon?: IconComponent;
-  /** 进度和结果直接写在按钮上，例如“正在申请”“已申请”，和 Button 的 status 一样 */
-  primary?: { label: string; onPress?: () => void; status?: ButtonStatus };
-  secondary?: { label: string; onPress: () => void };
+  /**
+   * 圆底上放的东西。传图标组件按 40 画，颜色跟着 tone；传节点原样放，
+   * 例如 <StatusIcon tone="success" size={56} />。不传就没有圆底
+   */
+  icon?: IconComponent | ReactElement;
+  tone?: PageStateTone;
+  /** 传文字用默认的字样，传节点原样放 */
+  title: ReactNode;
+  /** 标题下面的说明。传文字用默认的字样，传节点原样放 */
+  message?: ReactNode;
+  /**
+   * 下面的操作，从上往下排，放 Button：主要的在前，次要的用 ghost。
+   * 进度和结果直接写在按钮上，用 Button 的 status
+   */
+  actions?: ReactNode;
   className?: string;
 };
 
-/** 整页状态 PageState：放在内容区中间偏上。列表里只有一部分加载失败时不用它 */
+/**
+ * 整页状态 PageState：一个图标、一句话、一两个操作，放在内容区中间偏上，用来说明这一页现在没有内容可看：
+ * 空的、加载不出来、没有权限、做完了。列表里只有一部分加载失败时不用它
+ */
 export function PageState({
-  type,
+  icon,
+  tone = "brand",
   title,
   message,
-  icon,
-  primary,
-  secondary,
+  actions,
   className,
 }: PageStateProps) {
-  const look = LOOKS[type];
+  const look = LOOKS[tone];
   const color = useColor(look.color);
-  const Icon = icon ?? look.icon;
+  const hasActions = actions !== undefined && actions !== null && actions !== false;
   return (
     <View className={cx("items-center gap-6 px-4 py-6", className)}>
-      <View className={cx("h-24 w-24 items-center justify-center rounded-soft-full", look.box)}>
-        {type === "success" || type === "failed" ? (
-          <StatusIcon tone={type === "success" ? "success" : "error"} size={56} />
-        ) : (
-          Icon && <Icon size={40} color={color} />
-        )}
-      </View>
-      <View className="w-full gap-2 px-4">
-        <Text className="text-center text-soft-xl font-soft-semibold text-soft-text-primary">
-          {title}
-        </Text>
-        {message && (
-          <Text className="text-center text-soft-md text-soft-text-secondary">{message}</Text>
-        )}
-      </View>
-      {(primary || secondary) && (
-        <View className="min-w-[200px] gap-2">
-          {primary && <Button {...primary} />}
-          {secondary && (
-            <Button label={secondary.label} onPress={secondary.onPress} variant="ghost" />
-          )}
+      {icon !== undefined && (
+        <View className={cx("h-24 w-24 items-center justify-center rounded-soft-full", look.box)}>
+          <Mark icon={icon} color={color} />
         </View>
       )}
+      <View className="w-full gap-2 px-4">
+        {typeof title === "string" ? (
+          <Text className="text-center text-soft-xl font-soft-semibold text-soft-text-primary">
+            {title}
+          </Text>
+        ) : (
+          title
+        )}
+        {typeof message === "string"
+          ? message !== "" && (
+              <Text className="text-center text-soft-md text-soft-text-secondary">{message}</Text>
+            )
+          : message}
+      </View>
+      {hasActions && <View className="min-w-[200px] gap-2">{actions}</View>}
     </View>
   );
+}
+
+function Mark({ icon, color }: { icon: IconComponent | ReactElement; color: string }) {
+  if (isValidElement(icon)) return icon;
+  const Icon = icon;
+  return <Icon size={40} color={color} />;
 }

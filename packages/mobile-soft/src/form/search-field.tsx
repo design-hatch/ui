@@ -4,7 +4,7 @@ import { FieldOutline, FieldSurface, type InputProps } from "../parts/field-box"
 import { CircleXIcon, SearchIcon } from "../common/icons";
 import { usePressable } from "@ui/base-native/pressable";
 import { useSearchField } from "@ui/base-native/search-field";
-import { useSunken } from "../common/environment";
+import { useDisabled, useSunken } from "../common/environment";
 import { cx, useColor } from "../common/lib";
 import { usePresence } from "../common/motion";
 import { Text, TextInput } from "../common/text";
@@ -29,7 +29,7 @@ export function SearchField({
   onChangeText,
   onCancel,
   cancelable = true,
-  disabled = false,
+  disabled: wantsDisabled,
   sunken: wantsSunken,
   className,
   placeholder = "搜索",
@@ -38,6 +38,7 @@ export function SearchField({
   autoFocus: wantsFocus,
   ...rest
 }: SearchFieldProps) {
+  const disabled = useDisabled(wantsDisabled);
   const { input, clearable, cancelling, clear, cancel } = useSearchField({
     value,
     onChangeText,

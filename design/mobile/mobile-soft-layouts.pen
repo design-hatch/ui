@@ -448,7 +448,35 @@
                   "id": "W2GvOw",
                   "type": "ref",
                   "ref": "j:HV1oY",
-                  "name": "统计组"
+                  "name": "统计组",
+                  "descendants": {
+                    "j:D8PlRS/j:I2HhW": {
+                      "children": [
+                        {
+                          "id": "yw2UY",
+                          "type": "ref",
+                          "ref": "uddcd",
+                          "name": "对比",
+                          "variant": {
+                            "trend": "up"
+                          }
+                        }
+                      ]
+                    },
+                    "j:cXxiB/j:I2HhW": {
+                      "children": [
+                        {
+                          "id": "DySrZ",
+                          "type": "ref",
+                          "ref": "uddcd",
+                          "name": "对比",
+                          "variant": {
+                            "trend": "down"
+                          }
+                        }
+                      ]
+                    }
+                  }
                 },
                 {
                   "id": "s3kdsk",
@@ -964,13 +992,34 @@
                                       "type": "ref",
                                       "ref": "j:O0Vzl",
                                       "name": "区块标题",
-                                      "variant": {
-                                        "action": "text"
-                                      },
                                       "width": "fill_container",
                                       "descendants": {
-                                        "j:K4nGK": {
+                                        "j:rJLrp": {
                                           "content": "为你推荐"
+                                        },
+                                        "j:Sfa9a": {
+                                          "children": [
+                                            {
+                                              "id": "TcKGo",
+                                              "type": "ref",
+                                              "ref": "j:V0gq7a",
+                                              "name": "操作",
+                                              "variant": {
+                                                "tone": "secondary",
+                                                "size": "md",
+                                                "state": "default"
+                                              },
+                                              "descendants": {
+                                                "j:T6gvg": {
+                                                  "content": "全部",
+                                                  "fontWeight": "normal"
+                                                },
+                                                "j:g9dtnj": {
+                                                  "enabled": true
+                                                }
+                                              }
+                                            }
+                                          ]
                                         }
                                       }
                                     },
@@ -1639,26 +1688,22 @@
                           "descendants": {
                             "j:S5SDe": {
                               "variant": {
-                                "state": "active",
-                                "badge": "none"
+                                "state": "active"
                               }
                             },
                             "j:aHV94": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             },
                             "j:nWDe8": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "count"
+                                "state": "inactive"
                               }
                             },
                             "j:wyhGu": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             }
                           }
@@ -1970,26 +2015,22 @@
                           "descendants": {
                             "j:S5SDe": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             },
                             "j:aHV94": {
                               "variant": {
-                                "state": "active",
-                                "badge": "none"
+                                "state": "active"
                               }
                             },
                             "j:nWDe8": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "count"
+                                "state": "inactive"
                               }
                             },
                             "j:wyhGu": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             }
                           }
@@ -2083,7 +2124,7 @@
                             {
                               "id": "c3ikF",
                               "type": "ref",
-                              "ref": "j:GRfdq",
+                              "ref": "W0RcL9",
                               "name": "骨架屏 卡片",
                               "variant": {
                                 "type": "card"
@@ -2113,7 +2154,7 @@
                                 {
                                   "id": "DPNlm",
                                   "type": "ref",
-                                  "ref": "j:GRfdq",
+                                  "ref": "W0RcL9",
                                   "name": "骨架屏 列表",
                                   "variant": {
                                     "type": "list"
@@ -2121,37 +2162,37 @@
                                   "width": "fill_container",
                                   "gap": 25,
                                   "descendants": {
-                                    "j:aELVL": {
+                                    "aLsOV": {
                                       "width": 64,
                                       "height": 64,
                                       "cornerRadius": "$j:radius-lg"
                                     },
-                                    "j:piHCN": {
+                                    "vTubx": {
                                       "width": 140
                                     },
-                                    "j:U8r0P": {
+                                    "JXzsr": {
                                       "width": 200
                                     },
-                                    "j:jMFlH": {
+                                    "D3ysW": {
                                       "width": 64,
                                       "height": 64,
                                       "cornerRadius": "$j:radius-lg"
                                     },
-                                    "j:HJpn0": {
+                                    "oWyhl": {
                                       "width": 170
                                     },
-                                    "j:IJQAM": {
+                                    "Dy2kJ": {
                                       "width": 180
                                     },
-                                    "j:s8c7FO": {
+                                    "poZHu": {
                                       "width": 64,
                                       "height": 64,
                                       "cornerRadius": "$j:radius-lg"
                                     },
-                                    "j:QTguY": {
+                                    "EJvPu": {
                                       "width": 120
                                     },
-                                    "j:s4Etv": {
+                                    "VLCE3": {
                                       "width": 210
                                     }
                                   }
@@ -2202,26 +2243,22 @@
                           "descendants": {
                             "j:S5SDe": {
                               "variant": {
-                                "state": "active",
-                                "badge": "none"
+                                "state": "active"
                               }
                             },
                             "j:aHV94": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             },
                             "j:nWDe8": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "count"
+                                "state": "inactive"
                               }
                             },
                             "j:wyhGu": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             }
                           }
@@ -7297,26 +7334,25 @@
                           "descendants": {
                             "j:S5SDe": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             },
                             "j:aHV94": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             },
                             "j:nWDe8": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
+                            },
+                            "j:nWDe8/j:neUOQ": {
+                              "enabled": false
                             },
                             "j:wyhGu": {
                               "variant": {
-                                "state": "active",
-                                "badge": "none"
+                                "state": "active"
                               }
                             }
                           }
@@ -9514,26 +9550,25 @@
                           "descendants": {
                             "j:S5SDe": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             },
                             "j:aHV94": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             },
                             "j:nWDe8": {
                               "variant": {
-                                "state": "active",
-                                "badge": "none"
+                                "state": "active"
                               }
+                            },
+                            "j:nWDe8/j:zkUQw": {
+                              "enabled": false
                             },
                             "j:wyhGu": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             }
                           }
@@ -11283,26 +11318,25 @@
                           "descendants": {
                             "j:S5SDe": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             },
                             "j:aHV94": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             },
                             "j:nWDe8": {
                               "variant": {
-                                "state": "active",
-                                "badge": "none"
+                                "state": "active"
                               }
+                            },
+                            "j:nWDe8/j:zkUQw": {
+                              "enabled": false
                             },
                             "j:wyhGu": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             }
                           }
@@ -11697,26 +11731,25 @@
                           "descendants": {
                             "j:S5SDe": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             },
                             "j:aHV94": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             },
                             "j:nWDe8": {
                               "variant": {
-                                "state": "active",
-                                "badge": "none"
+                                "state": "active"
                               }
+                            },
+                            "j:nWDe8/j:zkUQw": {
+                              "enabled": false
                             },
                             "j:wyhGu": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             }
                           }
@@ -12063,26 +12096,25 @@
                           "descendants": {
                             "j:S5SDe": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             },
                             "j:aHV94": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             },
                             "j:nWDe8": {
                               "variant": {
-                                "state": "active",
-                                "badge": "none"
+                                "state": "active"
                               }
+                            },
+                            "j:nWDe8/j:zkUQw": {
+                              "enabled": false
                             },
                             "j:wyhGu": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             }
                           }
@@ -12496,14 +12528,12 @@
                           "descendants": {
                             "j:S5SDe": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             },
                             "j:aHV94": {
                               "variant": {
-                                "state": "active",
-                                "badge": "none"
+                                "state": "active"
                               }
                             },
                             "j:aHV94/j:uOECn": {
@@ -12514,14 +12544,12 @@
                             },
                             "j:nWDe8": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "count"
+                                "state": "inactive"
                               }
                             },
                             "j:wyhGu": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             }
                           }
@@ -16592,13 +16620,29 @@
                                       "type": "ref",
                                       "ref": "j:O0Vzl",
                                       "name": "区块标题",
-                                      "variant": {
-                                        "action": "icon"
-                                      },
                                       "width": "fill_container",
                                       "descendants": {
-                                        "j:vxVfM": {
+                                        "j:rJLrp": {
                                           "content": "最近搜索"
+                                        },
+                                        "j:Sfa9a": {
+                                          "children": [
+                                            {
+                                              "id": "I8T9In",
+                                              "type": "ref",
+                                              "ref": "j:h3ni0",
+                                              "name": "操作",
+                                              "variant": {
+                                                "type": "ghost",
+                                                "size": "sm"
+                                              },
+                                              "descendants": {
+                                                "j:IsaKV": {
+                                                  "icon": "trash-2"
+                                                }
+                                              }
+                                            }
+                                          ]
                                         }
                                       }
                                     },
@@ -16668,9 +16712,6 @@
                                       "type": "ref",
                                       "ref": "j:O0Vzl",
                                       "name": "区块标题",
-                                      "variant": {
-                                        "action": "none"
-                                      },
                                       "width": "fill_container",
                                       "descendants": {
                                         "j:rJLrp": {
@@ -17643,7 +17684,7 @@
                               "ref": "j:ALlzF",
                               "name": "整页状态",
                               "variant": {
-                                "type": "empty"
+                                "tone": "brand"
                               },
                               "width": "fill_container",
                               "descendants": {
@@ -17674,9 +17715,6 @@
                                   "type": "ref",
                                   "ref": "j:O0Vzl",
                                   "name": "区块标题",
-                                  "variant": {
-                                    "action": "none"
-                                  },
                                   "width": "fill_container",
                                   "descendants": {
                                     "j:rJLrp": {
@@ -18546,9 +18584,6 @@
                                       "type": "ref",
                                       "ref": "j:O0Vzl",
                                       "name": "区块标题",
-                                      "variant": {
-                                        "action": "none"
-                                      },
                                       "width": "fill_container",
                                       "descendants": {
                                         "j:rJLrp": {
@@ -18584,9 +18619,6 @@
                                       "type": "ref",
                                       "ref": "j:O0Vzl",
                                       "name": "区块标题",
-                                      "variant": {
-                                        "action": "none"
-                                      },
                                       "width": "fill_container",
                                       "descendants": {
                                         "j:rJLrp": {
@@ -18803,9 +18835,6 @@
                                   "type": "ref",
                                   "ref": "j:O0Vzl",
                                   "name": "区块标题",
-                                  "variant": {
-                                    "action": "none"
-                                  },
                                   "width": "fill_container",
                                   "descendants": {
                                     "j:rJLrp": {
@@ -18841,9 +18870,6 @@
                                   "type": "ref",
                                   "ref": "j:O0Vzl",
                                   "name": "区块标题",
-                                  "variant": {
-                                    "action": "none"
-                                  },
                                   "width": "fill_container",
                                   "descendants": {
                                     "j:rJLrp": {
@@ -19009,13 +19035,34 @@
                                   "type": "ref",
                                   "ref": "j:O0Vzl",
                                   "name": "区块标题",
-                                  "variant": {
-                                    "action": "text"
-                                  },
                                   "width": "fill_container",
                                   "descendants": {
-                                    "j:K4nGK": {
+                                    "j:rJLrp": {
                                       "content": "相关活动"
+                                    },
+                                    "j:Sfa9a": {
+                                      "children": [
+                                        {
+                                          "id": "X5E8jO",
+                                          "type": "ref",
+                                          "ref": "j:V0gq7a",
+                                          "name": "操作",
+                                          "variant": {
+                                            "tone": "secondary",
+                                            "size": "md",
+                                            "state": "default"
+                                          },
+                                          "descendants": {
+                                            "j:T6gvg": {
+                                              "content": "全部",
+                                              "fontWeight": "normal"
+                                            },
+                                            "j:g9dtnj": {
+                                              "enabled": true
+                                            }
+                                          }
+                                        }
+                                      ]
                                     }
                                   }
                                 },
@@ -19531,9 +19578,6 @@
                                   "type": "ref",
                                   "ref": "j:O0Vzl",
                                   "name": "区块标题",
-                                  "variant": {
-                                    "action": "none"
-                                  },
                                   "width": "fill_container",
                                   "descendants": {
                                     "j:rJLrp": {
@@ -19569,9 +19613,6 @@
                                   "type": "ref",
                                   "ref": "j:O0Vzl",
                                   "name": "区块标题",
-                                  "variant": {
-                                    "action": "none"
-                                  },
                                   "width": "fill_container",
                                   "descendants": {
                                     "j:rJLrp": {
@@ -19842,11 +19883,6 @@
                                   "name": "统计组",
                                   "width": "fill_container",
                                   "descendants": {
-                                    "j:D8PlRS": {
-                                      "variant": {
-                                        "trend": "none"
-                                      }
-                                    },
                                     "j:D8PlRS/j:Gj1wt": {
                                       "content": "128"
                                     },
@@ -19855,11 +19891,6 @@
                                     },
                                     "j:D8PlRS/j:e8yxY": {
                                       "content": "关注"
-                                    },
-                                    "j:cXxiB": {
-                                      "variant": {
-                                        "trend": "none"
-                                      }
                                     },
                                     "j:cXxiB/j:Gj1wt": {
                                       "content": "2,046"
@@ -20232,11 +20263,6 @@
                               "name": "统计组",
                               "width": "fill_container",
                               "descendants": {
-                                "j:D8PlRS": {
-                                  "variant": {
-                                    "trend": "none"
-                                  }
-                                },
                                 "j:D8PlRS/j:Gj1wt": {
                                   "content": "36"
                                 },
@@ -20245,11 +20271,6 @@
                                 },
                                 "j:D8PlRS/j:e8yxY": {
                                   "content": "收藏"
-                                },
-                                "j:cXxiB": {
-                                  "variant": {
-                                    "trend": "none"
-                                  }
                                 },
                                 "j:cXxiB/j:Gj1wt": {
                                   "content": "128"
@@ -20492,26 +20513,22 @@
                           "descendants": {
                             "j:S5SDe": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             },
                             "j:aHV94": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "none"
+                                "state": "inactive"
                               }
                             },
                             "j:nWDe8": {
                               "variant": {
-                                "state": "inactive",
-                                "badge": "count"
+                                "state": "inactive"
                               }
                             },
                             "j:wyhGu": {
                               "variant": {
-                                "state": "active",
-                                "badge": "none"
+                                "state": "active"
                               }
                             }
                           }
@@ -23403,9 +23420,6 @@
                                   "type": "ref",
                                   "ref": "j:O0Vzl",
                                   "name": "区块标题",
-                                  "variant": {
-                                    "action": "none"
-                                  },
                                   "width": "fill_container",
                                   "descendants": {
                                     "j:rJLrp": {
@@ -23496,19 +23510,31 @@
                                   "type": "ref",
                                   "ref": "j:O0Vzl",
                                   "name": "区块标题",
-                                  "variant": {
-                                    "action": "text"
-                                  },
                                   "width": "fill_container",
                                   "descendants": {
-                                    "j:K4nGK": {
+                                    "j:rJLrp": {
                                       "content": "参加人"
                                     },
-                                    "j:ikzKq/j:zcu3s": {
-                                      "content": "修改"
-                                    },
-                                    "j:ikzKq/j:fbGld": {
-                                      "enabled": false
+                                    "j:Sfa9a": {
+                                      "children": [
+                                        {
+                                          "id": "cDdSC",
+                                          "type": "ref",
+                                          "ref": "j:V0gq7a",
+                                          "name": "操作",
+                                          "variant": {
+                                            "tone": "secondary",
+                                            "size": "md",
+                                            "state": "default"
+                                          },
+                                          "descendants": {
+                                            "j:T6gvg": {
+                                              "content": "修改",
+                                              "fontWeight": "normal"
+                                            }
+                                          }
+                                        }
+                                      ]
                                     }
                                   }
                                 },
@@ -23821,9 +23847,6 @@
                                   "type": "ref",
                                   "ref": "j:O0Vzl",
                                   "name": "区块标题",
-                                  "variant": {
-                                    "action": "none"
-                                  },
                                   "width": "fill_container",
                                   "descendants": {
                                     "j:rJLrp": {
@@ -23914,19 +23937,31 @@
                                   "type": "ref",
                                   "ref": "j:O0Vzl",
                                   "name": "区块标题",
-                                  "variant": {
-                                    "action": "text-disabled"
-                                  },
                                   "width": "fill_container",
                                   "descendants": {
-                                    "j:Kyvqq": {
+                                    "j:rJLrp": {
                                       "content": "参加人"
                                     },
-                                    "j:kfBkG/j:NpWaN": {
-                                      "content": "修改"
-                                    },
-                                    "j:kfBkG/j:qmyzM": {
-                                      "enabled": false
+                                    "j:Sfa9a": {
+                                      "children": [
+                                        {
+                                          "id": "OsImf",
+                                          "type": "ref",
+                                          "ref": "j:V0gq7a",
+                                          "name": "操作",
+                                          "variant": {
+                                            "tone": "secondary",
+                                            "size": "md",
+                                            "state": "disabled"
+                                          },
+                                          "descendants": {
+                                            "j:c7jv4": {
+                                              "content": "修改",
+                                              "fontWeight": "normal"
+                                            }
+                                          }
+                                        }
+                                      ]
                                     }
                                   }
                                 },
@@ -24234,9 +24269,6 @@
                                   "type": "ref",
                                   "ref": "j:O0Vzl",
                                   "name": "区块标题",
-                                  "variant": {
-                                    "action": "none"
-                                  },
                                   "width": "fill_container",
                                   "descendants": {
                                     "j:rJLrp": {
@@ -24327,19 +24359,31 @@
                                   "type": "ref",
                                   "ref": "j:O0Vzl",
                                   "name": "区块标题",
-                                  "variant": {
-                                    "action": "text"
-                                  },
                                   "width": "fill_container",
                                   "descendants": {
-                                    "j:K4nGK": {
+                                    "j:rJLrp": {
                                       "content": "参加人"
                                     },
-                                    "j:ikzKq/j:zcu3s": {
-                                      "content": "修改"
-                                    },
-                                    "j:ikzKq/j:fbGld": {
-                                      "enabled": false
+                                    "j:Sfa9a": {
+                                      "children": [
+                                        {
+                                          "id": "H1Y0QB",
+                                          "type": "ref",
+                                          "ref": "j:V0gq7a",
+                                          "name": "操作",
+                                          "variant": {
+                                            "tone": "secondary",
+                                            "size": "md",
+                                            "state": "default"
+                                          },
+                                          "descendants": {
+                                            "j:T6gvg": {
+                                              "content": "修改",
+                                              "fontWeight": "normal"
+                                            }
+                                          }
+                                        }
+                                      ]
                                     }
                                   }
                                 },
@@ -26675,7 +26719,7 @@
                                     "j:uOTyw": {
                                       "content": "活动时间有变化时，可能来不及看到。"
                                     },
-                                    "j:JFTO5": {
+                                    "j:y8rt95/j:cnmKg": {
                                       "content": "去打开"
                                     }
                                   }
@@ -32211,9 +32255,6 @@
                                   "type": "ref",
                                   "ref": "j:O0Vzl",
                                   "name": "区块标题",
-                                  "variant": {
-                                    "action": "none"
-                                  },
                                   "width": "fill_container",
                                   "descendants": {
                                     "j:rJLrp": {
@@ -32257,9 +32298,6 @@
                                   "type": "ref",
                                   "ref": "j:O0Vzl",
                                   "name": "区块标题",
-                                  "variant": {
-                                    "action": "none"
-                                  },
                                   "width": "fill_container",
                                   "descendants": {
                                     "j:rJLrp": {
@@ -33539,11 +33577,6 @@
                                       "name": "统计组",
                                       "width": "fill_container",
                                       "descendants": {
-                                        "j:D8PlRS": {
-                                          "variant": {
-                                            "trend": "none"
-                                          }
-                                        },
                                         "j:D8PlRS/j:Gj1wt": {
                                           "content": "128"
                                         },
@@ -33552,11 +33585,6 @@
                                         },
                                         "j:D8PlRS/j:e8yxY": {
                                           "content": "关注"
-                                        },
-                                        "j:cXxiB": {
-                                          "variant": {
-                                            "trend": "none"
-                                          }
                                         },
                                         "j:cXxiB/j:Gj1wt": {
                                           "content": "2,046"
@@ -35618,27 +35646,28 @@
                               "type": "ref",
                               "ref": "j:ALlzF",
                               "name": "整页状态",
-                              "variant": {
-                                "type": "forbidden"
-                              },
                               "width": "fill_container",
+                              "variant": {
+                                "tone": "neutral"
+                              },
                               "descendants": {
-                                "j:RTZlt": {
+                                "j:JDdOs": {
                                   "icon": "camera-off"
                                 },
-                                "j:b9Zv4I": {
+                                "j:udNeN": {
                                   "content": "需要相机权限"
                                 },
-                                "j:LKiP3": {
+                                "j:NatTF": {
                                   "content": "打开相机后才能扫码，画面不会被保存。"
                                 },
-                                "j:c2Fo0r/j:rM6gZ": {
+                                "j:Z5OoE/j:rM6gZ": {
                                   "content": "去设置"
                                 },
-                                "j:y5Aqb": {
+                                "j:Uj50D": {
+                                  "width": "fill_container",
                                   "enabled": true
                                 },
-                                "j:y5Aqb/j:TcpAj": {
+                                "j:Uj50D/j:TcpAj": {
                                   "content": "从相册选图"
                                 }
                               }
@@ -38283,7 +38312,7 @@
                                   "ref": "j:ALlzF",
                                   "name": "整页状态",
                                   "variant": {
-                                    "type": "empty"
+                                    "tone": "brand"
                                   },
                                   "width": "fill_container",
                                   "descendants": {
@@ -38425,7 +38454,7 @@
                               "ref": "j:ALlzF",
                               "name": "整页状态",
                               "variant": {
-                                "type": "offline"
+                                "tone": "neutral"
                               },
                               "width": "fill_container",
                               "descendants": {
@@ -38545,7 +38574,7 @@
                                 "j:UxN23": {
                                   "content": "显示的是上次加载的内容。"
                                 },
-                                "j:bq6ws": {
+                                "j:Wqm26/j:swzrk": {
                                   "content": "重试"
                                 },
                                 "j:ytGXC": {
@@ -38855,18 +38884,21 @@
                               "type": "ref",
                               "ref": "j:ALlzF",
                               "name": "整页状态",
-                              "variant": {
-                                "type": "error"
-                              },
                               "width": "fill_container",
+                              "variant": {
+                                "tone": "neutral"
+                              },
                               "descendants": {
-                                "j:U2rX3Z": {
+                                "j:JDdOs": {
+                                  "icon": "cloud-alert"
+                                },
+                                "j:udNeN": {
                                   "content": "内容没有加载出来"
                                 },
-                                "j:j1Nen": {
+                                "j:NatTF": {
                                   "content": "可能是服务繁忙，请稍后重试。"
                                 },
-                                "j:qugv9/j:rM6gZ": {
+                                "j:Z5OoE/j:rM6gZ": {
                                   "content": "重试"
                                 }
                               }
@@ -38992,21 +39024,28 @@
                               "type": "ref",
                               "ref": "j:ALlzF",
                               "name": "整页状态",
-                              "variant": {
-                                "type": "forbidden"
-                              },
                               "width": "fill_container",
+                              "variant": {
+                                "tone": "neutral"
+                              },
                               "descendants": {
-                                "j:b9Zv4I": {
+                                "j:JDdOs": {
+                                  "icon": "lock"
+                                },
+                                "j:udNeN": {
                                   "content": "这个相册没有共享给你"
                                 },
-                                "j:LKiP3": {
+                                "j:NatTF": {
                                   "content": "可以向小林申请，通过后会通知你。"
                                 },
-                                "j:c2Fo0r/j:rM6gZ": {
+                                "j:Z5OoE/j:rM6gZ": {
                                   "content": "申请查看"
                                 },
-                                "j:y5Aqb/j:TcpAj": {
+                                "j:Uj50D": {
+                                  "width": "fill_container",
+                                  "enabled": true
+                                },
+                                "j:Uj50D/j:TcpAj": {
                                   "content": "返回"
                                 }
                               }
@@ -39132,21 +39171,21 @@
                               "type": "ref",
                               "ref": "j:ALlzF",
                               "name": "整页状态",
-                              "variant": {
-                                "type": "error"
-                              },
                               "width": "fill_container",
+                              "variant": {
+                                "tone": "neutral"
+                              },
                               "descendants": {
-                                "j:BBk0W": {
+                                "j:JDdOs": {
                                   "icon": "file-x"
                                 },
-                                "j:U2rX3Z": {
+                                "j:udNeN": {
                                   "content": "内容已经删除"
                                 },
-                                "j:j1Nen": {
+                                "j:NatTF": {
                                   "content": "看不到这个活动了，去看看别的吧。"
                                 },
-                                "j:qugv9/j:rM6gZ": {
+                                "j:Z5OoE/j:rM6gZ": {
                                   "content": "看其他活动"
                                 }
                               }
@@ -39261,7 +39300,7 @@
                               "ref": "j:ALlzF",
                               "name": "整页状态",
                               "variant": {
-                                "type": "success"
+                                "tone": "success"
                               },
                               "width": "fill_container",
                               "descendants": {
@@ -39401,7 +39440,7 @@
                               "ref": "j:ALlzF",
                               "name": "整页状态",
                               "variant": {
-                                "type": "failed"
+                                "tone": "error"
                               },
                               "width": "fill_container",
                               "descendants": {
@@ -39540,21 +39579,28 @@
                               "type": "ref",
                               "ref": "j:ALlzF",
                               "name": "整页状态",
-                              "variant": {
-                                "type": "processing"
-                              },
                               "width": "fill_container",
+                              "variant": {
+                                "tone": "brand"
+                              },
                               "descendants": {
-                                "j:k0oLP": {
+                                "j:dyqOR": {
+                                  "icon": "hourglass"
+                                },
+                                "j:HbmzH": {
                                   "content": "正在打包 48 张照片"
                                 },
-                                "j:CK1SK": {
+                                "j:jNFjK": {
                                   "content": "大约 5 分钟，做好以后会通知你。"
                                 },
-                                "j:jlftG/j:rM6gZ": {
+                                "j:gMHBa/j:rM6gZ": {
                                   "content": "知道了"
                                 },
-                                "j:y7Kuh/j:TcpAj": {
+                                "j:Xt58c": {
+                                  "width": "fill_container",
+                                  "enabled": true
+                                },
+                                "j:Xt58c/j:TcpAj": {
                                   "content": "刷新进度"
                                 }
                               }
@@ -39653,7 +39699,7 @@
               "fontSize": "$j:font-size-lg",
               "fontWeight": "normal",
               "lineHeight": "$j:line-height-normal",
-              "content": "用组件库的控件和容器拼出来的成品，不在组件库里，项目按需要取用，照自己的内容改。分七组：标志和登录、上传和选日期、入口和条目、权限、对话和评论、扫码、地图。"
+              "content": "用组件库的控件和容器拼出来的成品，不在组件库里，项目按需要取用，照自己的内容改。分八组：标志和登录、上传和选日期、入口和条目、权限、对话和评论、扫码、地图、加载和展示。"
             }
           ]
         },
@@ -54102,6 +54148,1499 @@
                                   }
                                 }
                               ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "iN55V",
+          "x": 0,
+          "y": 8234,
+          "name": "小节_加载和展示",
+          "theme": {
+            "j:mode": "light"
+          },
+          "width": 3520,
+          "fill": "$j:color-bg-page",
+          "layout": "vertical",
+          "gap": "$j:space-1",
+          "padding": [
+            "$j:space-6",
+            "$j:space-16"
+          ],
+          "clip": true,
+          "children": [
+            {
+              "type": "text",
+              "id": "M20tD",
+              "name": "加载和展示",
+              "fill": "$j:color-text-primary",
+              "fontFamily": "$j:font-family-sans",
+              "fontSize": "$j:font-size-3xl",
+              "fontWeight": "$j:font-weight-bold",
+              "lineHeight": "$j:line-height-tight",
+              "content": "加载和展示"
+            },
+            {
+              "type": "text",
+              "id": "caTG1",
+              "name": "说明",
+              "fill": "$j:color-text-secondary",
+              "fontFamily": "$j:font-family-sans",
+              "fontSize": "$j:font-size-lg",
+              "fontWeight": "normal",
+              "lineHeight": "$j:line-height-normal",
+              "content": "骨架屏的几种形状、评分展示、统计的对比、时间线的条目和抽屉的入口。"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "w6mWvZ",
+          "x": 0,
+          "y": 8378,
+          "name": "骨架屏",
+          "theme": {
+            "j:mode": "light"
+          },
+          "width": 1720,
+          "fill": "$j:color-bg-page",
+          "layout": "vertical",
+          "gap": "$j:space-4",
+          "padding": "$j:space-16",
+          "clip": true,
+          "children": [
+            {
+              "type": "text",
+              "id": "dkP76",
+              "name": "骨架屏",
+              "fill": "$j:color-text-primary",
+              "fontFamily": "$j:font-family-sans",
+              "fontSize": "$j:font-size-4xl",
+              "fontWeight": "$j:font-weight-bold",
+              "lineHeight": "$j:line-height-tight",
+              "content": "骨架屏"
+            },
+            {
+              "type": "text",
+              "id": "jCZQc",
+              "name": "形状和真实内容一致，内容到了直接替换。加载失败时",
+              "width": "fill_container",
+              "fill": "$j:color-text-secondary",
+              "fontFamily": "$j:font-family-sans",
+              "fontSize": "$j:font-size-md",
+              "fontWeight": "normal",
+              "lineHeight": "$j:line-height-normal",
+              "content": "用组件库的外框和色块拼出来的五种形状：文字、列表、卡片、宫格、详情。形状和真实内容一致，内容到了直接替换；对不上时照真实内容改色块的大小和圆角。",
+              "textGrowth": "fixed-width"
+            },
+            {
+              "type": "variants",
+              "id": "W0RcL9",
+              "name": "骨架屏 Skeleton",
+              "layout": "vertical",
+              "gap": "$j:space-6",
+              "reusable": {
+                "type": [
+                  "text",
+                  "list",
+                  "card",
+                  "grid",
+                  "detail"
+                ]
+              },
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "x7gfmg",
+                  "name": "行 1",
+                  "gap": "$j:space-8",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "caUEU",
+                      "name": "格 文字",
+                      "width": 343,
+                      "layout": "vertical",
+                      "gap": "$j:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "JaSSJ",
+                          "name": "状态名",
+                          "fill": "$j:color-text-secondary",
+                          "fontFamily": "$j:font-family-sans",
+                          "fontSize": "$j:font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$j:line-height-normal",
+                          "content": "文字"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "tEOOd",
+                          "name": "text",
+                          "width": "fill_container",
+                          "reusable": {
+                            "type": "text"
+                          },
+                          "layout": "vertical",
+                          "gap": "$j:space-3",
+                          "children": [
+                            {
+                              "id": "VbBAh",
+                              "type": "ref",
+                              "ref": "j:iHB9o",
+                              "name": "标题",
+                              "width": 160,
+                              "height": 20
+                            },
+                            {
+                              "id": "Sac5y",
+                              "type": "ref",
+                              "ref": "j:iHB9o",
+                              "name": "行 1",
+                              "width": "fill_container",
+                              "height": 14
+                            },
+                            {
+                              "id": "y9eFV",
+                              "type": "ref",
+                              "ref": "j:iHB9o",
+                              "name": "行 2",
+                              "width": "fill_container",
+                              "height": 14
+                            },
+                            {
+                              "id": "Q7s5JR",
+                              "type": "ref",
+                              "ref": "j:iHB9o",
+                              "name": "行 3",
+                              "width": 220,
+                              "height": 14
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "MKHID",
+                      "name": "格 列表",
+                      "width": 343,
+                      "layout": "vertical",
+                      "gap": "$j:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ooiON",
+                          "name": "状态名",
+                          "fill": "$j:color-text-secondary",
+                          "fontFamily": "$j:font-family-sans",
+                          "fontSize": "$j:font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$j:line-height-normal",
+                          "content": "列表"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "e34vd",
+                          "name": "list",
+                          "width": "fill_container",
+                          "reusable": {
+                            "type": "list"
+                          },
+                          "layout": "vertical",
+                          "gap": "$j:space-4",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "bSRlW",
+                              "name": "项 1",
+                              "width": "fill_container",
+                              "gap": "$j:space-3",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "aLsOV",
+                                  "type": "ref",
+                                  "ref": "j:iHB9o",
+                                  "name": "头像",
+                                  "width": 40,
+                                  "height": 40,
+                                  "cornerRadius": "$j:radius-full"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "IFrPz",
+                                  "name": "文字",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": "$j:space-2",
+                                  "children": [
+                                    {
+                                      "id": "vTubx",
+                                      "type": "ref",
+                                      "ref": "j:iHB9o",
+                                      "name": "标题",
+                                      "width": 140,
+                                      "height": 16
+                                    },
+                                    {
+                                      "id": "JXzsr",
+                                      "type": "ref",
+                                      "ref": "j:iHB9o",
+                                      "name": "说明",
+                                      "width": 220,
+                                      "height": 12
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "l11bQ",
+                              "name": "项 2",
+                              "width": "fill_container",
+                              "gap": "$j:space-3",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "D3ysW",
+                                  "type": "ref",
+                                  "ref": "j:iHB9o",
+                                  "name": "头像",
+                                  "width": 40,
+                                  "height": 40,
+                                  "cornerRadius": "$j:radius-full"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "K4sY0J",
+                                  "name": "文字",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": "$j:space-2",
+                                  "children": [
+                                    {
+                                      "id": "oWyhl",
+                                      "type": "ref",
+                                      "ref": "j:iHB9o",
+                                      "name": "标题",
+                                      "width": 180,
+                                      "height": 16
+                                    },
+                                    {
+                                      "id": "Dy2kJ",
+                                      "type": "ref",
+                                      "ref": "j:iHB9o",
+                                      "name": "说明",
+                                      "width": 200,
+                                      "height": 12
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "FUWGS",
+                              "name": "项 3",
+                              "width": "fill_container",
+                              "gap": "$j:space-3",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "poZHu",
+                                  "type": "ref",
+                                  "ref": "j:iHB9o",
+                                  "name": "头像",
+                                  "width": 40,
+                                  "height": 40,
+                                  "cornerRadius": "$j:radius-full"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "U8ZzR",
+                                  "name": "文字",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": "$j:space-2",
+                                  "children": [
+                                    {
+                                      "id": "EJvPu",
+                                      "type": "ref",
+                                      "ref": "j:iHB9o",
+                                      "name": "标题",
+                                      "width": 120,
+                                      "height": 16
+                                    },
+                                    {
+                                      "id": "VLCE3",
+                                      "type": "ref",
+                                      "ref": "j:iHB9o",
+                                      "name": "说明",
+                                      "width": 240,
+                                      "height": 12
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "qrcRZ",
+                      "name": "格 卡片",
+                      "width": 343,
+                      "layout": "vertical",
+                      "gap": "$j:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "gjDWO",
+                          "name": "状态名",
+                          "fill": "$j:color-text-secondary",
+                          "fontFamily": "$j:font-family-sans",
+                          "fontSize": "$j:font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$j:line-height-normal",
+                          "content": "卡片"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "LHmpy",
+                          "name": "card",
+                          "width": "fill_container",
+                          "reusable": {
+                            "type": "card"
+                          },
+                          "layout": "vertical",
+                          "gap": "$j:space-4",
+                          "children": [
+                            {
+                              "id": "YurIY",
+                              "type": "ref",
+                              "ref": "j:iHB9o",
+                              "name": "图片",
+                              "width": "fill_container",
+                              "height": 160,
+                              "cornerRadius": "$j:radius-2xl"
+                            },
+                            {
+                              "id": "adksM",
+                              "type": "ref",
+                              "ref": "j:iHB9o",
+                              "name": "标题",
+                              "width": 200,
+                              "height": 18
+                            },
+                            {
+                              "id": "nmyfH",
+                              "type": "ref",
+                              "ref": "j:iHB9o",
+                              "name": "说明",
+                              "width": "fill_container",
+                              "height": 14
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "oOMDd",
+                      "name": "格 宫格",
+                      "width": 343,
+                      "layout": "vertical",
+                      "gap": "$j:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "sUAhk",
+                          "name": "状态名",
+                          "fill": "$j:color-text-secondary",
+                          "fontFamily": "$j:font-family-sans",
+                          "fontSize": "$j:font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$j:line-height-normal",
+                          "content": "宫格"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "lAAbF",
+                          "name": "grid",
+                          "width": "fill_container",
+                          "reusable": {
+                            "type": "grid"
+                          },
+                          "layout": "vertical",
+                          "gap": "$j:space-4",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "LhK7e",
+                              "name": "行 1",
+                              "width": "fill_container",
+                              "gap": "$j:space-3",
+                              "children": [
+                                {
+                                  "id": "O9vwCk",
+                                  "type": "ref",
+                                  "ref": "j:iHB9o",
+                                  "name": "格 1",
+                                  "width": "fill_container",
+                                  "height": 104,
+                                  "cornerRadius": "$j:radius-2xl"
+                                },
+                                {
+                                  "id": "BPbqL",
+                                  "type": "ref",
+                                  "ref": "j:iHB9o",
+                                  "name": "格 2",
+                                  "width": "fill_container",
+                                  "height": 104,
+                                  "cornerRadius": "$j:radius-2xl"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "heZvs",
+                              "name": "行 2",
+                              "width": "fill_container",
+                              "gap": "$j:space-3",
+                              "children": [
+                                {
+                                  "id": "BLsZ5",
+                                  "type": "ref",
+                                  "ref": "j:iHB9o",
+                                  "name": "格 1",
+                                  "width": "fill_container",
+                                  "height": 104,
+                                  "cornerRadius": "$j:radius-2xl"
+                                },
+                                {
+                                  "id": "e49xUU",
+                                  "type": "ref",
+                                  "ref": "j:iHB9o",
+                                  "name": "格 2",
+                                  "width": "fill_container",
+                                  "height": 104,
+                                  "cornerRadius": "$j:radius-2xl"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "hO4NK",
+                  "name": "行 2",
+                  "gap": "$j:space-8",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "eMubx",
+                      "name": "格 详情",
+                      "width": 375,
+                      "layout": "vertical",
+                      "gap": "$j:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "dgFFS",
+                          "name": "状态名",
+                          "fill": "$j:color-text-secondary",
+                          "fontFamily": "$j:font-family-sans",
+                          "fontSize": "$j:font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$j:line-height-normal",
+                          "content": "详情，铺满整页"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "rfOQK",
+                          "name": "detail",
+                          "width": "fill_container",
+                          "reusable": {
+                            "type": "detail"
+                          },
+                          "layout": "vertical",
+                          "gap": -24,
+                          "children": [
+                            {
+                              "id": "WSiEj",
+                              "type": "ref",
+                              "ref": "j:iHB9o",
+                              "name": "图片",
+                              "width": "fill_container",
+                              "height": 320,
+                              "cornerRadius": 0
+                            },
+                            {
+                              "type": "frame",
+                              "id": "FVPNV",
+                              "name": "内容",
+                              "width": "fill_container",
+                              "fill": "$j:color-bg-page",
+                              "cornerRadius": [
+                                "$j:radius-3xl",
+                                "$j:radius-3xl",
+                                0,
+                                0
+                              ],
+                              "layout": "vertical",
+                              "gap": "$j:space-6",
+                              "padding": [
+                                "$j:space-5",
+                                "$j:space-4",
+                                0,
+                                "$j:space-4"
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "DzNjN",
+                                  "name": "标题区",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": "$j:space-3",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "jOrDQ",
+                                      "name": "标签",
+                                      "gap": "$j:space-2",
+                                      "children": [
+                                        {
+                                          "id": "zaqY7",
+                                          "type": "ref",
+                                          "ref": "j:iHB9o",
+                                          "name": "标签 1",
+                                          "width": 40,
+                                          "height": 24,
+                                          "cornerRadius": "$j:radius-full"
+                                        },
+                                        {
+                                          "id": "RG5xO",
+                                          "type": "ref",
+                                          "ref": "j:iHB9o",
+                                          "name": "标签 2",
+                                          "width": 40,
+                                          "height": 24,
+                                          "cornerRadius": "$j:radius-full"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "PI2bV",
+                                      "type": "ref",
+                                      "ref": "j:iHB9o",
+                                      "name": "标题",
+                                      "width": 240,
+                                      "height": 32
+                                    },
+                                    {
+                                      "id": "xFv7C",
+                                      "type": "ref",
+                                      "ref": "j:iHB9o",
+                                      "name": "信息",
+                                      "width": "fill_container",
+                                      "height": 240,
+                                      "cornerRadius": "$j:radius-2xl"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "WIt3N",
+                                  "name": "介绍",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": "$j:space-3",
+                                  "children": [
+                                    {
+                                      "id": "G7RG4Z",
+                                      "type": "ref",
+                                      "ref": "j:iHB9o",
+                                      "name": "小标题",
+                                      "width": 80,
+                                      "height": 20
+                                    },
+                                    {
+                                      "id": "xQzwI",
+                                      "type": "ref",
+                                      "ref": "j:iHB9o",
+                                      "name": "行 1",
+                                      "width": "fill_container",
+                                      "height": 14
+                                    },
+                                    {
+                                      "id": "wvEyd",
+                                      "type": "ref",
+                                      "ref": "j:iHB9o",
+                                      "name": "行 2",
+                                      "width": "fill_container",
+                                      "height": 14
+                                    },
+                                    {
+                                      "id": "ZFiAG",
+                                      "type": "ref",
+                                      "ref": "j:iHB9o",
+                                      "name": "行 3",
+                                      "width": 220,
+                                      "height": 14
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "BFBmL",
+          "x": 1800,
+          "y": 8378,
+          "name": "统计对比",
+          "theme": {
+            "j:mode": "light"
+          },
+          "width": 1720,
+          "fill": "$j:color-bg-page",
+          "layout": "vertical",
+          "gap": "$j:space-4",
+          "padding": "$j:space-16",
+          "clip": true,
+          "children": [
+            {
+              "type": "text",
+              "id": "Jp8cZ",
+              "name": "统计对比",
+              "fill": "$j:color-text-primary",
+              "fontFamily": "$j:font-family-sans",
+              "fontSize": "$j:font-size-4xl",
+              "fontWeight": "$j:font-weight-bold",
+              "lineHeight": "$j:line-height-tight",
+              "content": "统计对比"
+            },
+            {
+              "type": "text",
+              "id": "Z1OFr",
+              "name": "说明",
+              "width": "fill_container",
+              "fill": "$j:color-text-secondary",
+              "fontFamily": "$j:font-family-sans",
+              "fontSize": "$j:font-size-md",
+              "fontWeight": "normal",
+              "lineHeight": "$j:line-height-normal",
+              "content": "放进统计数值的底部插槽，说明和上一期比是多了还是少了。涨跌同时用箭头和文字表示，涨是好是坏由业务决定，颜色可以在实例里改。",
+              "textGrowth": "fixed-width"
+            },
+            {
+              "type": "variants",
+              "id": "uddcd",
+              "name": "统计对比 StatChange",
+              "layout": "vertical",
+              "gap": "$j:space-6",
+              "reusable": {
+                "trend": [
+                  "up",
+                  "down",
+                  "flat"
+                ]
+              },
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Rp5aT",
+                  "name": "行 1",
+                  "gap": "$j:space-8",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "yDEoh",
+                      "name": "格 上升",
+                      "width": 160,
+                      "layout": "vertical",
+                      "gap": "$j:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "OH1Ip",
+                          "name": "状态名",
+                          "fill": "$j:color-text-secondary",
+                          "fontFamily": "$j:font-family-sans",
+                          "fontSize": "$j:font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$j:line-height-normal",
+                          "content": "上升"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "SH5I3",
+                          "name": "up",
+                          "reusable": {
+                            "trend": "up"
+                          },
+                          "gap": "$j:space-1",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "btcBt",
+                              "name": "趋势图标",
+                              "width": 16,
+                              "height": 16,
+                              "library": "lucide",
+                              "icon": "trending-up",
+                              "fill": "$j:color-success-text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "vP4hx",
+                              "name": "对比文字",
+                              "fill": "$j:color-success-text",
+                              "fontFamily": "$j:font-family-sans",
+                              "fontSize": "$j:font-size-xs",
+                              "fontWeight": "normal",
+                              "lineHeight": "$j:line-height-normal",
+                              "content": "比上周多 12%"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "LXVWs",
+                      "name": "格 下降",
+                      "width": 160,
+                      "layout": "vertical",
+                      "gap": "$j:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "fTQqF",
+                          "name": "状态名",
+                          "fill": "$j:color-text-secondary",
+                          "fontFamily": "$j:font-family-sans",
+                          "fontSize": "$j:font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$j:line-height-normal",
+                          "content": "下降"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "v8mK2d",
+                          "name": "down",
+                          "reusable": {
+                            "trend": "down"
+                          },
+                          "gap": "$j:space-1",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "Pk3Nh",
+                              "name": "趋势图标",
+                              "width": 16,
+                              "height": 16,
+                              "library": "lucide",
+                              "icon": "trending-down",
+                              "fill": "$j:color-error-text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "FLpam",
+                              "name": "对比文字",
+                              "fill": "$j:color-error-text",
+                              "fontFamily": "$j:font-family-sans",
+                              "fontSize": "$j:font-size-xs",
+                              "fontWeight": "normal",
+                              "lineHeight": "$j:line-height-normal",
+                              "content": "比上周少 8%"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "zv3p4",
+                      "name": "格 持平",
+                      "width": 160,
+                      "layout": "vertical",
+                      "gap": "$j:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "r3hmAO",
+                          "name": "状态名",
+                          "fill": "$j:color-text-secondary",
+                          "fontFamily": "$j:font-family-sans",
+                          "fontSize": "$j:font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$j:line-height-normal",
+                          "content": "持平"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "b4Gwa",
+                          "name": "flat",
+                          "reusable": {
+                            "trend": "flat"
+                          },
+                          "gap": "$j:space-1",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "d89str",
+                              "name": "趋势图标",
+                              "width": 16,
+                              "height": 16,
+                              "library": "lucide",
+                              "icon": "minus",
+                              "fill": "$j:color-text-secondary"
+                            },
+                            {
+                              "type": "text",
+                              "id": "JBzjO",
+                              "name": "对比文字",
+                              "fill": "$j:color-text-secondary",
+                              "fontFamily": "$j:font-family-sans",
+                              "fontSize": "$j:font-size-xs",
+                              "fontWeight": "normal",
+                              "lineHeight": "$j:line-height-normal",
+                              "content": "和上周持平"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "l2hGgg",
+          "x": 1800,
+          "y": 8719,
+          "name": "时间线条目",
+          "theme": {
+            "j:mode": "light"
+          },
+          "width": 1720,
+          "fill": "$j:color-bg-page",
+          "layout": "vertical",
+          "gap": "$j:space-4",
+          "padding": "$j:space-16",
+          "clip": true,
+          "children": [
+            {
+              "type": "text",
+              "id": "ODBnq",
+              "name": "时间线条目",
+              "fill": "$j:color-text-primary",
+              "fontFamily": "$j:font-family-sans",
+              "fontSize": "$j:font-size-4xl",
+              "fontWeight": "$j:font-weight-bold",
+              "lineHeight": "$j:line-height-tight",
+              "content": "时间线条目"
+            },
+            {
+              "type": "text",
+              "id": "V8lqHv",
+              "name": "说明",
+              "width": "fill_container",
+              "fill": "$j:color-text-secondary",
+              "fontFamily": "$j:font-family-sans",
+              "fontSize": "$j:font-size-md",
+              "fontWeight": "normal",
+              "lineHeight": "$j:line-height-normal",
+              "content": "放进时间线项的内容插槽：标题、说明、时间三行。最新的一步用实心圆点、标题加粗；出了问题的一步把圆点换成状态图标，标题用错误的文字色。",
+              "textGrowth": "fixed-width"
+            },
+            {
+              "type": "variants",
+              "id": "Wj9to",
+              "name": "时间线条目 TimelineEntry",
+              "layout": "vertical",
+              "gap": "$j:space-6",
+              "reusable": {
+                "state": [
+                  "past",
+                  "current",
+                  "error"
+                ]
+              },
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "RLqL3",
+                  "name": "行 1",
+                  "gap": "$j:space-8",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "j2q4p",
+                      "name": "格 过去",
+                      "width": 343,
+                      "layout": "vertical",
+                      "gap": "$j:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "CAEhJ",
+                          "name": "状态名",
+                          "fill": "$j:color-text-secondary",
+                          "fontFamily": "$j:font-family-sans",
+                          "fontSize": "$j:font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$j:line-height-normal",
+                          "content": "过去"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "lrvSx",
+                          "name": "past",
+                          "width": "fill_container",
+                          "reusable": {
+                            "state": "past"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "QDniP",
+                              "type": "ref",
+                              "ref": "j:PGgeS",
+                              "name": "时间线项",
+                              "width": "fill_container",
+                              "variant": {
+                                "dot": "hollow"
+                              },
+                              "descendants": {
+                                "j:H3AiV": {
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "IiP2d",
+                                      "name": "标题",
+                                      "fill": "$j:color-text-primary",
+                                      "fontFamily": "$j:font-family-sans",
+                                      "fontSize": "$j:font-size-lg",
+                                      "fontWeight": "$j:font-weight-regular",
+                                      "lineHeight": "$j:line-height-normal",
+                                      "content": "事件标题"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "dBa0g",
+                                      "name": "说明",
+                                      "fill": "$j:color-text-secondary",
+                                      "fontFamily": "$j:font-family-sans",
+                                      "fontSize": "$j:font-size-md",
+                                      "fontWeight": "normal",
+                                      "lineHeight": "$j:line-height-normal",
+                                      "content": "补充说明"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "LI9DD",
+                                      "name": "时间",
+                                      "fill": "$j:color-text-secondary",
+                                      "fontFamily": "$j:font-family-sans",
+                                      "fontSize": "$j:font-size-xs",
+                                      "fontWeight": "normal",
+                                      "lineHeight": "$j:line-height-normal",
+                                      "content": "12月23日 10:24"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "LNv1h",
+                      "name": "格 最新",
+                      "width": 343,
+                      "layout": "vertical",
+                      "gap": "$j:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "es6me",
+                          "name": "状态名",
+                          "fill": "$j:color-text-secondary",
+                          "fontFamily": "$j:font-family-sans",
+                          "fontSize": "$j:font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$j:line-height-normal",
+                          "content": "最新"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ASYI4",
+                          "name": "current",
+                          "width": "fill_container",
+                          "reusable": {
+                            "state": "current"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "tGvii",
+                              "type": "ref",
+                              "ref": "j:PGgeS",
+                              "name": "时间线项",
+                              "width": "fill_container",
+                              "variant": {
+                                "dot": "solid"
+                              },
+                              "descendants": {
+                                "j:szSFy": {
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "zaQnX",
+                                      "name": "标题",
+                                      "fill": "$j:color-text-primary",
+                                      "fontFamily": "$j:font-family-sans",
+                                      "fontSize": "$j:font-size-lg",
+                                      "fontWeight": "$j:font-weight-semibold",
+                                      "lineHeight": "$j:line-height-normal",
+                                      "content": "事件标题"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "c2EHt",
+                                      "name": "说明",
+                                      "fill": "$j:color-text-secondary",
+                                      "fontFamily": "$j:font-family-sans",
+                                      "fontSize": "$j:font-size-md",
+                                      "fontWeight": "normal",
+                                      "lineHeight": "$j:line-height-normal",
+                                      "content": "补充说明"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "oLDpe",
+                                      "name": "时间",
+                                      "fill": "$j:color-text-secondary",
+                                      "fontFamily": "$j:font-family-sans",
+                                      "fontSize": "$j:font-size-xs",
+                                      "fontWeight": "normal",
+                                      "lineHeight": "$j:line-height-normal",
+                                      "content": "12月23日 10:24"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "O2WLP",
+                      "name": "格 异常",
+                      "width": 343,
+                      "layout": "vertical",
+                      "gap": "$j:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "k2gLdX",
+                          "name": "状态名",
+                          "fill": "$j:color-text-secondary",
+                          "fontFamily": "$j:font-family-sans",
+                          "fontSize": "$j:font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$j:line-height-normal",
+                          "content": "异常"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "b6oQcy",
+                          "name": "error",
+                          "width": "fill_container",
+                          "reusable": {
+                            "state": "error"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "omr1d",
+                              "type": "ref",
+                              "ref": "j:PGgeS",
+                              "name": "时间线项",
+                              "width": "fill_container",
+                              "variant": {
+                                "dot": "hollow"
+                              },
+                              "descendants": {
+                                "j:sohWZ": {
+                                  "id": "K86bgi",
+                                  "type": "ref",
+                                  "ref": "j:K5FxS",
+                                  "name": "节点",
+                                  "variant": {
+                                    "tone": "error",
+                                    "size": "sm"
+                                  }
+                                },
+                                "j:H3AiV": {
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "cJFQJ",
+                                      "name": "标题",
+                                      "fill": "$j:color-error-text",
+                                      "fontFamily": "$j:font-family-sans",
+                                      "fontSize": "$j:font-size-lg",
+                                      "fontWeight": "$j:font-weight-regular",
+                                      "lineHeight": "$j:line-height-normal",
+                                      "content": "事件标题"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "qdn7A",
+                                      "name": "说明",
+                                      "fill": "$j:color-text-secondary",
+                                      "fontFamily": "$j:font-family-sans",
+                                      "fontSize": "$j:font-size-md",
+                                      "fontWeight": "normal",
+                                      "lineHeight": "$j:line-height-normal",
+                                      "content": "补充说明"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "hKq0A",
+                                      "name": "时间",
+                                      "fill": "$j:color-text-secondary",
+                                      "fontFamily": "$j:font-family-sans",
+                                      "fontSize": "$j:font-size-xs",
+                                      "fontWeight": "normal",
+                                      "lineHeight": "$j:line-height-normal",
+                                      "content": "12月23日 10:24"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "lMGw5",
+          "x": 1800,
+          "y": 9126,
+          "name": "评分展示",
+          "theme": {
+            "j:mode": "light"
+          },
+          "width": 1720,
+          "fill": "$j:color-bg-page",
+          "layout": "vertical",
+          "gap": "$j:space-4",
+          "padding": "$j:space-16",
+          "clip": true,
+          "children": [
+            {
+              "type": "text",
+              "id": "Hfl3E",
+              "name": "评分展示",
+              "fill": "$j:color-text-primary",
+              "fontFamily": "$j:font-family-sans",
+              "fontSize": "$j:font-size-4xl",
+              "fontWeight": "$j:font-weight-bold",
+              "lineHeight": "$j:line-height-tight",
+              "content": "评分展示"
+            },
+            {
+              "type": "text",
+              "id": "snYCU",
+              "name": "说明",
+              "width": "fill_container",
+              "fill": "$j:color-text-secondary",
+              "fontFamily": "$j:font-family-sans",
+              "fontSize": "$j:font-size-md",
+              "fontWeight": "normal",
+              "lineHeight": "$j:line-height-normal",
+              "content": "只展示平均分时用，不用五颗星：一颗星、分数和评价的数量。要打分时用组件库的评分。",
+              "textGrowth": "fixed-width"
+            },
+            {
+              "type": "frame",
+              "id": "oMX9P",
+              "name": "评分展示 RatingSummary",
+              "reusable": true,
+              "gap": "$j:space-1",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "path",
+                  "id": "q59rx",
+                  "name": "星",
+                  "width": 16,
+                  "height": 16,
+                  "fill": "$j:color-rating-solid",
+                  "geometry": "M9.501 3.071a2.892 2.892 0 0 1 4.998 0l1.406 2.414q0.624 1.071 1.835 1.333l2.73 0.591a2.892 2.892 0 0 1 1.545 4.754l-1.862 2.083q-0.825 0.924-0.701 2.157l0.282 2.779a2.892 2.892 0 0 1-4.044 2.938l-2.556-1.127q-1.134-0.499-2.268 0l-2.556 1.127a2.892 2.892 0 0 1-4.044-2.938l0.282-2.779q0.124-1.233-0.701-2.157l-1.862-2.083a2.892 2.892 0 0 1 1.545-4.754l2.73-0.591q1.211-0.262 1.835-1.333z",
+                  "viewBox": [
+                    0,
+                    0,
+                    24,
+                    24
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "tYjsx",
+                  "name": "分数",
+                  "fill": "$j:color-text-primary",
+                  "fontFamily": "$j:font-family-number",
+                  "fontSize": "$j:font-size-md",
+                  "fontWeight": "$j:font-weight-semibold",
+                  "lineHeight": "$j:line-height-normal",
+                  "content": "4.6"
+                },
+                {
+                  "type": "text",
+                  "id": "bxmOl",
+                  "name": "数量",
+                  "fill": "$j:color-text-secondary",
+                  "fontFamily": "$j:font-family-sans",
+                  "fontSize": "$j:font-size-sm",
+                  "fontWeight": "normal",
+                  "lineHeight": "$j:line-height-normal",
+                  "content": "128 条评价"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "NltvG",
+          "x": 1800,
+          "y": 9444,
+          "name": "抽屉入口",
+          "theme": {
+            "j:mode": "light"
+          },
+          "width": 1720,
+          "fill": "$j:color-bg-page",
+          "layout": "vertical",
+          "gap": "$j:space-4",
+          "padding": "$j:space-16",
+          "clip": true,
+          "children": [
+            {
+              "type": "text",
+              "id": "jgvBW",
+              "name": "抽屉入口",
+              "fill": "$j:color-text-primary",
+              "fontFamily": "$j:font-family-sans",
+              "fontSize": "$j:font-size-4xl",
+              "fontWeight": "$j:font-weight-bold",
+              "lineHeight": "$j:line-height-tight",
+              "content": "抽屉入口"
+            },
+            {
+              "type": "text",
+              "id": "j7HW1",
+              "name": "说明",
+              "width": "fill_container",
+              "fill": "$j:color-text-secondary",
+              "fontFamily": "$j:font-family-sans",
+              "fontSize": "$j:font-size-md",
+              "fontWeight": "normal",
+              "lineHeight": "$j:line-height-normal",
+              "content": "侧边抽屉里的一行，用选项行拼：前面放图标，后面可以放数量，左右留白改成 12。当前所在的那一项用选中。",
+              "textGrowth": "fixed-width"
+            },
+            {
+              "type": "variants",
+              "id": "HuG0u",
+              "name": "抽屉入口 DrawerEntry",
+              "layout": "vertical",
+              "gap": "$j:space-6",
+              "reusable": {
+                "state": [
+                  "default",
+                  "selected"
+                ]
+              },
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "hk4Tc",
+                  "name": "行 1",
+                  "gap": "$j:space-8",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "FOc2Y",
+                      "name": "格 默认",
+                      "width": 280,
+                      "layout": "vertical",
+                      "gap": "$j:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "qTspH",
+                          "name": "状态名",
+                          "fill": "$j:color-text-secondary",
+                          "fontFamily": "$j:font-family-sans",
+                          "fontSize": "$j:font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$j:line-height-normal",
+                          "content": "默认"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "G3qSb2",
+                          "name": "default",
+                          "width": "fill_container",
+                          "reusable": {
+                            "state": "default"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "nGKIu",
+                              "type": "ref",
+                              "ref": "j:kr43z",
+                              "name": "选项行",
+                              "width": "fill_container",
+                              "variant": {
+                                "state": "default"
+                              },
+                              "padding": [
+                                0,
+                                "$j:space-3"
+                              ],
+                              "descendants": {
+                                "j:zqtgz": {
+                                  "enabled": true,
+                                  "icon": "inbox"
+                                },
+                                "j:JmItT": {
+                                  "content": "收件箱"
+                                },
+                                "j:e5rARS": {
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "SYVaI",
+                                      "name": "数量",
+                                      "fill": "$j:color-text-secondary",
+                                      "fontFamily": "$j:font-family-number",
+                                      "fontSize": "$j:font-size-sm",
+                                      "fontWeight": "normal",
+                                      "lineHeight": "$j:line-height-normal",
+                                      "content": "12"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Q7N2x",
+                      "name": "格 选中",
+                      "width": 280,
+                      "layout": "vertical",
+                      "gap": "$j:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "aEt8y",
+                          "name": "状态名",
+                          "fill": "$j:color-text-secondary",
+                          "fontFamily": "$j:font-family-sans",
+                          "fontSize": "$j:font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$j:line-height-normal",
+                          "content": "选中"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "FvaZk",
+                          "name": "selected",
+                          "width": "fill_container",
+                          "reusable": {
+                            "state": "selected"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "HC6v0",
+                              "type": "ref",
+                              "ref": "j:kr43z",
+                              "name": "选项行",
+                              "width": "fill_container",
+                              "variant": {
+                                "state": "selected"
+                              },
+                              "padding": [
+                                0,
+                                "$j:space-3"
+                              ],
+                              "descendants": {
+                                "j:cm1Ch": {
+                                  "enabled": true,
+                                  "icon": "house"
+                                },
+                                "j:M8mPUv": {
+                                  "content": "首页"
+                                }
+                              }
                             }
                           ]
                         }

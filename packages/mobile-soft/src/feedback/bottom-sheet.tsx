@@ -1,22 +1,11 @@
 import type { ReactNode } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
-import { Button } from "../basic/button";
 import { IconButton } from "../basic/icon-button";
 import { CloseIcon } from "../common/icons";
-import { cx } from "../common/lib";
-import { PressLayer } from "../common/press-layer";
 import { Sheet, SheetHeader } from "../common/sheet";
-import { Text } from "../common/text";
+import { ActionRow } from "../parts/action-row";
 import { withClasses } from "../parts/classes";
-
-type SheetAction = {
-  /** 写具体动作，例如“查看 12 个结果” */
-  label: string;
-  onPress: () => void;
-  loading?: boolean;
-  disabled?: boolean;
-};
 
 export type BottomSheetClassNames = {
   /** 整块面板：底色、圆角、宽度（只能改窄） */
@@ -35,7 +24,7 @@ export type BottomSheetProps = {
   visible: boolean;
   /**
    * 点关闭、点遮罩、下拉和 Android 返回键都会调用。
-   * 不传就是必须选下面的一个按钮，例如请用户看隐私政策：没有关闭按钮和拖动条，点别处也不收起
+   * 不传就是必须选下面的一个按钮：没有关闭按钮和拖动条，点别处也不收起
    */
   onClose?: () => void;
   /**
@@ -43,11 +32,19 @@ export type BottomSheetProps = {
    * 接着弹别的浮层不用等；没轮到出现就被关掉的不会调用
    */
   onClosed?: () => void;
-  title: string;
-  /** 标题右边的文字操作，例如“重置”。传了就代替关闭按钮，这时下面只放一个主要按钮 */
-  action?: { label: string; onPress: () => void; disabled?: boolean };
-  primary?: SheetAction;
-  secondary?: Omit<SheetAction, "loading">;
+  /** 传文字用默认的字样，传节点原样放 */
+  title: ReactNode;
+  /**
+   * 标题右边放的东西，传了就代替关闭按钮，例如一个文字的操作：放 lg 的 TextButton，
+   * className 写 min-h-soft-control-lg justify-center px-3，和关闭按钮一样高。
+   * 传 null 就什么都不放
+   */
+  trailing?: ReactNode;
+  /**
+   * 固定在最下面的操作，放 Button，几个写在 <>…</> 里，从左到右就是写的顺序：次要的在前，主要的在后。
+   * 弹层定它们的宽度，并排时等宽。按钮的样子、加载和禁用直接写在 Button 上
+   */
+  actions?: ReactNode;
   /** 内容默认带左右边距和间隔；自己控制边距时关掉，例如通栏的列表和滚轮 */
   padded?: boolean;
   /** 内容自己会滚动时关掉，例如滚轮 */
@@ -62,9 +59,8 @@ export function BottomSheet({
   onClose,
   onClosed,
   title,
-  action,
-  primary,
-  secondary,
+  trailing,
+  actions,
   padded = true,
   scrollable = true,
   children,
@@ -79,6 +75,7 @@ export function BottomSheet({
     ) : (
       children
     );
+  const hasActions = actions !== undefined && actions !== null && actions !== false;
 
   return (
     <Sheet
@@ -100,11 +97,9 @@ export function BottomSheet({
                 className={classNames?.header}
                 titleClassName={classNames?.title}
               >
-                {action ? (
-                  <TextAction {...action} />
-                ) : (
-                  onClose && <IconButton icon={CloseIcon} onPress={onClose} />
-                )}
+                {trailing !== undefined
+                  ? trailing
+                  : onClose && <IconButton icon={CloseIcon} onPress={onClose} />}
               </SheetHeader>
             </View>
           </GestureDetector>
@@ -119,59 +114,13 @@ export function BottomSheet({
           ) : (
             body
           )}
-          {(primary || secondary) && (
+          {hasActions && (
             <View className={withClasses("flex-row gap-3 px-4 py-3", classNames?.actions)}>
-              {secondary && (
-                <Button
-                  variant="secondary"
-                  label={secondary.label}
-                  onPress={secondary.onPress}
-                  disabled={secondary.disabled || primary?.loading}
-                  className="flex-1"
-                />
-              )}
-              {primary && (
-                <Button
-                  label={primary.label}
-                  onPress={primary.onPress}
-                  status={primary.loading ? "loading" : "idle"}
-                  disabled={primary.disabled}
-                  className="flex-1"
-                />
-              )}
+              <ActionRow tight={false}>{actions}</ActionRow>
             </View>
           )}
         </>
       )}
     </Sheet>
-  );
-}
-
-/** 标题右边的文字操作：高 48，左右各留 12，比文字按钮窄，字也细一档 */
-function TextAction({
-  label,
-  onPress,
-  disabled = false,
-}: {
-  label: string;
-  onPress: () => void;
-  disabled?: boolean;
-}) {
-  return (
-    <Pressable disabled={disabled} onPress={onPress}>
-      {({ pressed }) => (
-        <View className="min-h-soft-control-lg items-center justify-center px-3">
-          <PressLayer pressed={pressed} className="rounded-soft-full" />
-          <Text
-            className={cx(
-              "text-soft-lg font-soft-medium",
-              disabled ? "text-soft-text-disabled" : "text-soft-brand-text",
-            )}
-          >
-            {label}
-          </Text>
-        </View>
-      )}
-    </Pressable>
   );
 }

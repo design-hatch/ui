@@ -58,7 +58,7 @@ function Recommend({ onBack }: { onBack?: () => void }) {
 }
 
 /** 设计稿这几屏的“消息”上没有未读数 */
-const MESSAGE_TABS = TABS.map((tab) => ({ ...tab, unread: undefined }));
+const MESSAGE_TABS = TABS.map((tab) => ({ ...tab, badge: undefined }));
 
 function Messages({
   startDeleted,

@@ -2,7 +2,7 @@ import { type ReactNode, type Ref, useEffect, useImperativeHandle, useRef, useSt
 import { Image, type ImageSourcePropType, Pressable, StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ActionSheet } from "@ui/mobile-soft/action-sheet";
+import { ActionSheet, ActionSheetItem } from "@ui/mobile-soft/action-sheet";
 import { Button } from "@ui/mobile-soft/button";
 import { Dialog } from "@ui/mobile-soft/dialog";
 import { haptic } from "@ui/base-native/haptics";
@@ -185,13 +185,17 @@ export function PhotoViewer({
       <ActionSheet
         visible={sheet}
         onClose={() => setSheet(false)}
-        items={[
-          { icon: DownloadIcon, label: "保存到相册", onPress: save },
-          { icon: Share2Icon, label: "分享", onPress: () => onShare(photo) },
-          { icon: ScanTextIcon, label: "识别图中文字", onPress: () => onReadText(photo) },
-          { icon: TrashIcon, label: "删除", onPress: () => setAsking(true), danger: true },
-        ]}
-      />
+        footer={<Button variant="secondary" label="取消" onPress={() => setSheet(false)} />}
+      >
+        <ActionSheetItem icon={DownloadIcon} label="保存到相册" onPress={save} />
+        <ActionSheetItem icon={Share2Icon} label="分享" onPress={() => onShare(photo)} />
+        <ActionSheetItem
+          icon={ScanTextIcon}
+          label="识别图中文字"
+          onPress={() => onReadText(photo)}
+        />
+        <ActionSheetItem icon={TrashIcon} label="删除" onPress={() => setAsking(true)} danger />
+      </ActionSheet>
       <Dialog
         visible={asking}
         title="删除这张照片？"

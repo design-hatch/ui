@@ -11,7 +11,7 @@ import { motion } from "@ui/mobile-soft/motion";
 import { Text } from "@ui/mobile-soft/text";
 import { View } from "react-native";
 
-// 这个应用里底部操作栏的几种排法，都是用组件库的 BottomBar 和 Button 拼的。
+// 这个应用里底部操作栏的排法，都是用组件库的 BottomBar 和 Button 拼的。
 // 组件库只给一块能放东西的栏，放几个按钮、怎么排由应用定：别的应用照着改成自己要的样子
 
 /** 和 Button 一样写，大小、宽度和左右留白由这里的排法决定 */

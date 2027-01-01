@@ -10,6 +10,9 @@ import { Text } from "@ui/mobile-soft/text";
 import { TopBar } from "@ui/mobile-soft/top-bar";
 import { useScrolled } from "@ui/base-native/scrolled";
 import { useSides } from "@ui/mobile-soft/use-sides";
+import { ChevronRightIcon } from "@ui/mobile-soft/icons";
+import { TextButton } from "@ui/mobile-soft/text-button";
+import { MATRIX_GROUP } from "../combos/matrices";
 import { CATEGORIES, componentsIn, PRODUCT_GROUPS } from "../gallery";
 import { SCREENS } from "../layouts/catalog";
 import { LAYOUTS } from "../layouts/names";
@@ -72,12 +75,16 @@ function Components() {
   return <Groups names={CATEGORIES} />;
 }
 
-/** 用组件库的控件和容器拼的成品，不在组件库里 */
+/** 两块：矩阵看组件放在一起对不对；成品是用组件库的控件和容器拼的，不在组件库里 */
 function Combos() {
   return (
     <>
       <Text className="text-soft-sm text-soft-text-secondary">
-        这些不在组件库里，是用组件库的控件和容器拼的，源码在展示应用的
+        矩阵把同一个容器里放的东西、底色和状态一样样换过去，看放在一起对不对。
+      </Text>
+      <Groups names={[MATRIX_GROUP]} />
+      <Text className="text-soft-sm text-soft-text-secondary">
+        下面这些不在组件库里，是用组件库的控件和容器拼的，源码在展示应用的
         src/components/，项目照着拼自己的。
       </Text>
       <Groups names={PRODUCT_GROUPS} />
@@ -92,7 +99,15 @@ function Groups({ names }: { names: readonly string[] }) {
     <View key={category} className="gap-3">
       <SectionHeader
         title={category}
-        action={{ label: "排在一页看", onPress: () => router.push(`/category/${category}`) }}
+        trailing={
+          <TextButton
+            tone="secondary"
+            weight="regular"
+            trailingIcon={ChevronRightIcon}
+            label="排在一页看"
+            onPress={() => router.push(`/category/${category}`)}
+          />
+        }
       />
       <ListGroup>
         {componentsIn(category).map(({ name, title }) => (

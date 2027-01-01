@@ -4,8 +4,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BottomSheet } from "@ui/mobile-soft/bottom-sheet";
 import { Chip } from "@ui/mobile-soft/chip";
 import { FadeLayer } from "@ui/mobile-soft/fade-layer";
-import { FilterDropdown, FilterGroup, FilterOption } from "@ui/mobile-soft/filter-dropdown";
+import { FilterDropdown } from "@ui/mobile-soft/filter-dropdown";
 import { IconButton } from "@ui/mobile-soft/icon-button";
+import { ChipGroup } from "../components/chip-group";
 import { PhotoCard } from "../components/photo-card";
 import { Slider } from "@ui/mobile-soft/slider";
 import { Switch } from "@ui/mobile-soft/switch";
@@ -13,6 +14,11 @@ import { Text } from "@ui/mobile-soft/text";
 import { TopBar, TopBarBack } from "@ui/mobile-soft/top-bar";
 import { useScrolled } from "@ui/base-native/scrolled";
 import { useSides } from "@ui/mobile-soft/use-sides";
+import { OptionRow } from "@ui/mobile-soft/option-row";
+import { Button } from "@ui/mobile-soft/button";
+import { CheckIcon } from "@ui/mobile-soft/icons";
+import { useColor } from "@ui/mobile-soft/lib";
+import { TextButton } from "@ui/mobile-soft/text-button";
 import { MapIcon, SlidersHorizontalIcon } from "../sample-icons";
 
 export type Activity = {
@@ -97,6 +103,7 @@ export function ActivitiesPage({
   const insets = useSafeAreaInsets();
   const sides = useSides(16);
   const { scrolled, onScroll } = useScrolled();
+  const checkColor = useColor("brand-text");
   const [open, setOpen] = useState(startOpen);
   // 多选和面板点了“查看”才生效，中途关掉就不算
   const [draft, setDraft] = useState<ActivityFilter>({ ...filter, ...startDraft });
@@ -111,18 +118,12 @@ export function ActivitiesPage({
     onFilterChange(draft);
     close();
   };
-  const primary = { label: `查看 ${countResults(draft)} 个结果`, onPress: apply };
+  const see = `查看 ${countResults(draft)} 个结果`;
 
   const dropped = open === "sort" || open === "time";
   const used = countOf(filter);
   const dates = DATES.map((date) => (
-    <Chip
-      key={date}
-      sunken
-      label={date}
-      selected={draft.date === date}
-      onPress={() => change({ date })}
-    />
+    <Chip key={date} label={date} selected={draft.date === date} onPress={() => change({ date })} />
   ));
   return (
     <View className="flex-1 bg-soft-bg-page">
@@ -201,40 +202,47 @@ export function ActivitiesPage({
         <FilterDropdown
           visible={dropped}
           onClose={close}
-          {...(open === "time" && {
-            primary,
-            secondary: {
-              label: "重置",
-              onPress: () => change({ date: NO_FILTER.date, periods: NO_FILTER.periods }),
-            },
-          })}
+          footer={
+            open === "time" && (
+              <>
+                <Button
+                  variant="secondary"
+                  label="重置"
+                  onPress={() => change({ date: NO_FILTER.date, periods: NO_FILTER.periods })}
+                  className="min-w-22"
+                />
+                <Button label={see} onPress={apply} className="flex-1" />
+              </>
+            )
+          }
         >
           {open === "time" ? (
-            <>
-              <FilterGroup title="日期">{dates}</FilterGroup>
-              <FilterGroup title="时段">
+            <View className="gap-5 pt-1">
+              <ChipGroup title="日期">{dates}</ChipGroup>
+              <ChipGroup title="时段">
                 {PERIODS.map((period) => (
                   <Chip
                     key={period}
-                    sunken
                     label={period}
                     selected={draft.periods.includes(period)}
                     onPress={() => change({ periods: toggle(draft.periods, period) })}
                   />
                 ))}
-              </FilterGroup>
-            </>
+              </ChipGroup>
+            </View>
           ) : (
             SORTS.map((sort) => (
-              <FilterOption
+              <OptionRow
                 key={sort}
-                label={sort}
                 selected={filter.sort === sort}
+                trailing={filter.sort === sort && <CheckIcon size={20} color={checkColor} />}
                 onPress={() => {
                   onFilterChange({ ...filter, sort });
                   close();
                 }}
-              />
+              >
+                {sort}
+              </OptionRow>
             ))
           )}
         </FilterDropdown>
@@ -244,22 +252,28 @@ export function ActivitiesPage({
         onClose={close}
         title="筛选"
         // 只清掉条件，不关面板
-        action={{ label: "重置", onPress: () => setDraft({ ...NO_FILTER, sort: filter.sort }) }}
-        primary={primary}
+        trailing={
+          <TextButton
+            size="lg"
+            label="重置"
+            className="min-h-soft-control-lg justify-center px-3"
+            onPress={() => setDraft({ ...NO_FILTER, sort: filter.sort })}
+          />
+        }
+        actions={<Button label={see} onPress={apply} />}
       >
         <View className="gap-5">
-          <FilterGroup title="时间">{dates}</FilterGroup>
-          <FilterGroup title="类型">
+          <ChipGroup title="时间">{dates}</ChipGroup>
+          <ChipGroup title="类型">
             {KINDS.map((kind) => (
               <Chip
                 key={kind}
-                sunken
                 label={kind}
                 selected={draft.kinds.includes(kind)}
                 onPress={() => change({ kinds: toggle(draft.kinds, kind) })}
               />
             ))}
-          </FilterGroup>
+          </ChipGroup>
           <Slider
             heading
             label="距离"

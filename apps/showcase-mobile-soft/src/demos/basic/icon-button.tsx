@@ -3,6 +3,7 @@ import { Image, View } from "react-native";
 import { IconButton, type IconButtonVariant } from "@ui/mobile-soft/icon-button";
 import { InboxIcon, RefreshIcon } from "@ui/mobile-soft/icons";
 import { Text } from "@ui/mobile-soft/text";
+import { Badge } from "@ui/mobile-soft/badge";
 import { SAMPLE_IMAGE } from "../../sample-image";
 import { Section } from "../../section";
 
@@ -52,8 +53,11 @@ export function IconButtonDemo() {
           <Buttons variant="media" />
         </View>
       </Row>
-      <Row label="带红点">
-        <IconButton icon={InboxIcon} dot onPress={() => {}} />
+      <Row label="带角标">
+        <IconButton icon={InboxIcon} badge={<Badge />} onPress={() => {}} />
+        <IconButton icon={InboxIcon} badge={<Badge count={3} />} onPress={() => {}} />
+        <IconButton variant="elevated" icon={InboxIcon} badge={<Badge />} onPress={() => {}} />
+        <IconButton size="sm" icon={InboxIcon} badge={<Badge />} onPress={() => {}} />
       </Row>
     </Section>
   );

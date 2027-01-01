@@ -4,7 +4,7 @@
 
 ## 组件的参数
 
-组件库只放控件和容器，标准见[什么能进组件库](../structure.md#什么能进组件库)。这一节写参数怎么设计，放在一起才拼得出各种样子。现有组件还没有都改到这个写法，哪些要改见[组件清单](components.md#还要调整的)；新写的和改到的都照这里写。
+组件库只放控件和容器，标准见[什么能进组件库](../structure.md#什么能进组件库)。这一节写参数怎么设计，放在一起才拼得出各种样子。`soft` 的组件都照这个写法改过了，改了什么见[组件清单](components.md#参数都照新标准改过了)；`dense` 还是原来的参数，改到时照这里写。
 
 ### 插槽
 
@@ -28,16 +28,18 @@
 
 - 参数的名字和取值说位置和长相，不说内容：角标叫 `badge`，不叫 `unread`、`online`；分割线的缩进写数值，不叫 `inset-media`。
 - `variant` 只列长相，例如实心和描边、固定宽度和横向滚动。列的是使用场景的（聊天、搜索、多选；断网、超时），去掉，由应用用插槽拼。
+- `pnpm check` 按一张词表查业务词：文件名、导出的名字、参数名和取值、`catalog.ts` 里登记的名字和中文标题，出现“上传、评论、聊天、支付、未读、在线”这类词就报，词表在 `packages/registry-builder/src/boundaries.ts` 的 `BUSINESS_WORDS`（英文）、`CONTENT_WORDS`（只查参数名和取值，例如 `avatar`、`cover`）和 `BUSINESS_TITLES`（中文标题）。图标按图形起名，`icons.tsx` 不查；注释和内部的名字也不查。
+- 词表只是一道防线，查不出名字里没有这些词的成品。新加组件还是先过[三关](../structure.md#什么能进组件库)；发现漏掉的词就补进词表。
 
 ### 放在一起
 
 容器把环境告诉里面的组件，里面的组件自己适应，应用不用一处处传开关。一共三件事，怎么传见[行为规格](behavior.md#容器告诉内容的三件事)：
 
-| 环境 | 谁给                                                                                              | 谁用                                                                                   |
-| ---- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| 底色 | `Card`、`ListGroup`、`TopBar`、`BottomBar`、`FloatingBar`，弹层和对话框的面板（`Sheet`、`Popup`） | 输入框、搜索框、选择框、筛选标签、列表分组在白色上换成凹陷底色；图标按钮在图片上垫上底 |
-| 按下 | `ListRow`、`Card`                                                                                 | 带 `tone` 的文字：最浅的一级加深，在变深的底色上才看得清                               |
-| 禁用 | `ListRow`、`Card`                                                                                 | 带 `tone` 的文字变淡                                                                   |
+| 环境 | 谁给                                                                                                                                                                                       | 谁用                                                                                                                                                 |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 底色 | `Card`、`ListGroup`、`TopBar`、`BottomBar`、`FloatingBar`、`StatGroup`、`DescriptionList`，弹层、对话框、抽屉、下拉筛选的面板（`Sheet`、`Popup`、`SnapSheet`、`Drawer`、`FilterDropdown`） | 输入框、搜索框、选择框、筛选标签、列表分组在白色上换成凹陷底色；描述列表在白色上去掉自己的底色和影子；图标按钮在图片上垫上底，角标外面那一圈跟着底色 |
+| 按下 | `ListRow`、`Card`、`OptionRow`                                                                                                                                                             | 带 `tone` 的文字：最浅的一级加深，在变深的底色上才看得清                                                                                             |
+| 禁用 | `ListRow`、`Card`、`OptionRow`、`Field`，`TextField` 的 `leading`、`trailing`                                                                                                              | 带 `tone` 的文字变淡；带 `disabled` 参数的控件都跟着禁用，变灰、不能点                                                                               |
 
 底色有五种，名字是 `Surface` 的取值：
 
@@ -50,10 +52,13 @@
 | `media`   | 相机、全屏看图这类整屏的画面     | 图标按钮垫半透明的深色（`media`），顶部栏的文字标题垫深色        |
 
 - 从 `environment` 引用：`Environment` 给出，`useSurface`、`usePressed`、`useDisabled` 读。应用自己写的容器也能给出环境，自己写的内容也能读到。
+- 禁用往下传到底：禁用的行、卡片、表单项、输入框里，按钮、图标按钮、链接、开关、步进器、滑块、分段控件、标签页、筛选标签、单选复选、输入框这些，还有嵌在里面的行和卡片，不用再一个个传 `disabled`。组件里写成 `const disabled = useDisabled(自己的参数)`，自己传了或者外面禁用了都算；新加的带 `disabled` 参数的控件也这样写。
+- 只是标注的内容不跟着变淡：头像、图片、标签、角标、描述列表。要它们也变淡，由应用读 `useDisabled` 自己处理，例如给图片加一层半透明。
+- 图片和画面（`image`、`media`）上没有底色，能直接放的只有自己垫底的：图标按钮、实心按钮、搜索框、分段控件、筛选标签，和画面上顶部栏的文字标题。标签页、应用拼的标题这类字直接压在上面的不放；非放不可，由应用自己垫一层底。
 - 文字跟着环境变用 `Text` 的 `tone`（`primary`、`secondary`、`tertiary`），不写颜色的类名：禁用时变淡，按下时 `tertiary` 加深一级。不在行和卡片里的文字照旧写类名。颜色要用在图标上时用 `useToneColor`。
-- `sunken`、`variant` 这类参数留着，用来强行指定，传了就不看环境。`TopBar`、`BottomBar` 的 `surface` 也是：不传就沿用外面的，页面是白色时传 `surface="surface"`。
+- `sunken`、`plain`、`variant` 这类参数留着，用来强行指定，传了就不看环境。`TopBar`、`BottomBar` 的 `surface` 也是：不传就沿用外面的，页面是白色时传 `surface="surface"`。
 - 页面把“滚过没有”“下面还有没有内容”告诉两条栏，也是这样往下传的：`Page` 的 `header`、`footer` 里放的 `TopBar`、`BottomBar` 不用传 `scrolled`、`covering`。
-- 试点的 5 个组件（`top-bar`、`bottom-bar`、`list`、`card`、`dialog`）和上表里列的已经接上。别的容器和控件还没接的，仍然手动传 `sunken`、`surface`、`plain`，改到它们时接上，见[组件](components.md#还要调整的)。
+- 上表里列的都已经接上。以后新加的容器，底色和页面不一样的要给出底色；新加的控件，在白色上看不清的要读底色，不加手动的开关。
 
 其余几条：
 
@@ -81,18 +86,22 @@
 - `className` 是组件最外层，用来排布，例如 `flex-1`。盖住整个屏幕的 `Dialog`、`BottomSheet` 没有。外壳 `Sheet`、`Popup` 的 `className` 指面板本身。
 - 局部样式用 `classNames` 指到部位，值只收字符串。内部拼类名用 `cx`（只拼接）；接外面传来的 `className`、`classNames` 用 `mergeClasses`，冲突时后传入的生效。
 
-| 组件          | 能指定的部位                                           |
-| ------------- | ------------------------------------------------------ |
-| `Button`      | `box`、`shape`、`background`、`label`                  |
-| `TextField`   | `box`、`shape`、`background`、`label`、`input`、`note` |
-| `ListGroup`   | `box`、`shape`、`background`、`title`、`footer`        |
-| `ListRow`     | `box`、`content`                                       |
-| `ListItem`    | `box`、`content`、`title`、`description`、`value`      |
-| `Dialog`      | `panel`、`title`、`message`、`content`、`actions`      |
-| `BottomSheet` | `panel`、`header`、`title`、`content`、`actions`       |
-| `Card`        | `content`、`footer`、`shape`、`background`             |
-| `TopBar`      | `box`、`title`                                         |
-| `BottomBar`   | `box`                                                  |
+| 组件              | 能指定的部位                                           |
+| ----------------- | ------------------------------------------------------ |
+| `Button`          | `box`、`shape`、`background`、`label`                  |
+| `TextField`       | `box`、`shape`、`background`、`label`、`input`、`note` |
+| `ListGroup`       | `box`、`shape`、`background`、`title`、`footer`        |
+| `ListRow`         | `box`、`content`                                       |
+| `ListItem`        | `box`、`content`、`title`、`description`、`value`      |
+| `Dialog`          | `panel`、`title`、`message`、`content`、`actions`      |
+| `BottomSheet`     | `panel`、`header`、`title`、`content`、`actions`       |
+| `Card`            | `content`、`footer`、`shape`、`background`             |
+| `OptionRow`       | `box`、`label`                                         |
+| `DescriptionItem` | `box`、`label`、`value`                                |
+| `Carousel`        | `page`                                                 |
+| `FilterDropdown`  | `content`、`footer`                                    |
+| `TopBar`          | `box`、`title`                                         |
+| `BottomBar`       | `box`                                                  |
 
 - `box` 是看得见的那一块：最小高、留白、间隔。`shape` 只写圆角，分几层画的会一起变。`background` 是底色、影子和固定的描边。`content` 是放内容的那一块的留白和间隔；`Dialog` 的是面板四周的留白和按钮上面的间隔，`ListRow`、`ListItem` 的是中间那块。
 - 状态的颜色（禁用、出错、按下）会被 `background`、`label` 里写的颜色盖住，要保留就别写颜色。只有 `TextField` 例外：`background` 里写了描边，出错时仍换成出错的描边。`background` 里的影子一直写着，不要随状态拿掉，原因见下面的“动效和底色”。
@@ -100,7 +109,7 @@
 - `panel` 的宽度：`Dialog` 默认最宽 311（第二套 320），可以改宽改窄；`BottomSheet` 只能用 `max-w-*` 改窄，最宽 560。第一套的 `BottomSheet` 关掉 `padded` 时，写了 `content` 会多包一层。
 - 加载图标、拖动条、关闭按钮、分割线没有口子。要改这些，在应用里用零件拼自己的组件。
 
-零件按包名引用，和组件一样算对外接口：`text`、`icons`、`press-layer`、`fade-layer`、`lib`（`cx`、`mergeClasses`、`useColor`）；弹层外壳是 `sheet`（`Sheet`、`SheetHeader`，从底部滑入、能拖着关闭）和 `popup`（`Popup`，屏幕中间弹出的面板）；自己拼表单项用 `field`（`Field`、`FieldNote`、`FieldSurface`、`FieldOutline`），压暗并挖出一个框用 `cutout`，不从边缘滑入的出现方式用 `pop-in`。
+零件按包名引用，和组件一样算对外接口：`text`、`icons`、`press-layer`、`fade-layer`、`lib`（`cx`、`mergeClasses`、`useColor`）；弹层外壳是 `sheet`（`Sheet`、`SheetHeader`，从底部滑入、能拖着关闭）、`snap-sheet`（`SnapSheet`，不加遮罩、能停在三档的面板，后面是地图这类要一直能操作的画面时用）和 `popup`（`Popup`，屏幕中间弹出的面板）；自己拼表单项用 `field`（`Field`、`FieldNote`、`FieldSurface`、`FieldOutline`），压暗并挖出一个框用 `cutout`，不从边缘滑入的出现方式用 `pop-in`。
 
 ### 几套组件库的参数
 

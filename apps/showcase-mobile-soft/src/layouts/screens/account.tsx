@@ -78,7 +78,7 @@ export const ACCOUNT: Screens<"账号"> = {
       <SignedOutPage onScan={soon} onSettings={soon} onLogin={soon} onOpen={soon} />
       <TabBar
         // 没登录就没有未读消息
-        items={TABS.map((tab) => ({ ...tab, unread: undefined }))}
+        items={TABS.map((tab) => ({ ...tab, badge: undefined }))}
         value="me"
         onValueChange={soon}
         className="absolute inset-x-0 bottom-0"

@@ -20,33 +20,35 @@ import { DURATION, EASING, move } from "./motion";
 import { useSheetSides, WIDEST } from "./use-sides";
 
 /** 停在哪里：title 只留标题，half 露出一部分，full 全部展开 */
-export type MapSheetLevel = "title" | "half" | "full";
+export type SnapSheetLevel = "title" | "half" | "full";
 
-export type MapSheetProps = {
-  title: string;
-  /** 停在 half 时露出多高的内容，不算标题行和安全区，例如正好四行列表 */
+export type SnapSheetProps = {
+  /** 传文字用默认的字样，传节点原样放 */
+  title: ReactNode;
+  /** 停在 half 时露出多高的内容，不算标题行和安全区，例如正好四行列表的高度 */
   half: number;
-  /** 全部展开时离父级的上边多远，给搜索框和定位按钮留出位置 */
+  /** 全部展开时离父级的上边多远，给上面要一直露着的东西留出位置 */
   top: number;
-  defaultLevel?: MapSheetLevel;
-  /** 改成 false 就滑出屏幕，例如点了标记、换成地点卡片。再显示时停在原来的地方 */
+  defaultLevel?: SnapSheetLevel;
+  /** 改成 false 就滑出屏幕，例如要换成另一块内容。再显示时停在原来的地方 */
   visible?: boolean;
-  /** 传一个 shared value，当前露出多高会一直写进去：定位按钮跟着它走，地图也按它让开服务商的标志 */
+  /** 传一个 shared value，当前露出多高会一直写进去：悬浮在它上面的按钮跟着走，后面的画面也按它让开 */
   height?: SharedValue<number>;
   /** 列表项直接放，中间用分割线，不套 ListGroup */
   children: ReactNode;
   testID?: string;
 };
 
-const LEVELS: readonly MapSheetLevel[] = ["title", "half", "full"];
+const LEVELS: readonly SnapSheetLevel[] = ["title", "half", "full"];
 /** 松手时按现在的速度再走多久来决定停在哪里，单位秒 */
 const GLIDE = 0.15;
 
 /**
- * 地图上的底部弹层 MapSheet：不加遮罩，地图照样能拖；没有关闭按钮，靠上下拖动展开和收起。
- * 放在地图后面，铺满同一个父级
+ * 停在几档的面板 SnapSheet：从底部露出来，不加遮罩，后面的画面照样能操作；没有关闭按钮，靠上下拖动展开和收起，
+ * 能停在只留标题、露出一部分、全部展开三档。后面是地图、相机这类要一直能操作的画面时用；
+ * 写在那个画面后面，铺满同一个父级
  */
-export function MapSheet(props: MapSheetProps) {
+export function SnapSheet(props: SnapSheetProps) {
   const [area, setArea] = useState(0);
   return (
     <View
@@ -54,12 +56,12 @@ export function MapSheet(props: MapSheetProps) {
       onLayout={(event) => setArea(event.nativeEvent.layout.height)}
       className="absolute inset-0 items-center overflow-hidden"
     >
-      {area > 0 && <MapPanel {...props} area={area} />}
+      {area > 0 && <SnapPanel {...props} area={area} />}
     </View>
   );
 }
 
-function MapPanel({
+function SnapPanel({
   title,
   half,
   top,
@@ -69,7 +71,7 @@ function MapPanel({
   children,
   testID,
   area,
-}: MapSheetProps & { area: number }) {
+}: SnapSheetProps & { area: number }) {
   const insets = useSafeAreaInsets();
   const sides = useSheetSides();
   const [level, setLevel] = useState(defaultLevel);
@@ -112,7 +114,7 @@ function MapPanel({
     if (pulled.get() < full && event.contentOffset.y > 0) scrollTo(scroller, 0, 0, false);
   });
 
-  const settle = (next: MapSheetLevel) => {
+  const settle = (next: SnapSheetLevel) => {
     "worklet";
     pulled.set(move(stops[next]));
     // 没有全部展开时列表不能滚，回到最上面，前几条才看得到
@@ -145,8 +147,8 @@ function MapPanel({
         return;
       }
       const to = now - event.velocityY * GLIDE;
-      const distance = (each: MapSheetLevel) => Math.abs(stops[each] - to);
-      let nearest: MapSheetLevel = "title";
+      const distance = (each: SnapSheetLevel) => Math.abs(stops[each] - to);
+      let nearest: SnapSheetLevel = "title";
       for (const each of LEVELS) if (distance(each) < distance(nearest)) nearest = each;
       settle(nearest);
     },

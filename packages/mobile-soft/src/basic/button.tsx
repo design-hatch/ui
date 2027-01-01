@@ -9,13 +9,14 @@ import { motion } from "../common/motion";
 import { PressLayer } from "../common/press-layer";
 import { Spinner } from "../feedback/spinner";
 import { Text } from "../common/text";
+import { useDisabled } from "../common/environment";
 
 export type ButtonVariant =
   "primary" | "secondary" | "elevated" | "ghost" | "danger" | "danger-solid";
 export type ButtonSize = "lg" | "xl" | "sm";
 /**
  * done、failed 只用于主要按钮：结果直接写在按钮上，failed 时再点就是重试。
- * done 留在页面上时，onPress 换成查看或取消，例如点“已报名”看凭证；没有可做的就不传 onPress，点了没有反应
+ * done 留在页面上时，onPress 换成查看或取消，例如点“已提交”看结果；没有可做的就不传 onPress，点了没有反应
  */
 export type ButtonStatus = PressStatus;
 
@@ -110,7 +111,7 @@ export type ButtonClassNames = {
 };
 
 export type ButtonProps = {
-  /** 按钮文字。加载、完成、没成功时由调用方换成对应的话，例如“正在报名”“已报名” */
+  /** 按钮文字。加载、完成、没成功时由调用方换成对应的话，例如“正在提交”“已提交” */
   label: string;
   onPress?: () => void;
   variant?: ButtonVariant;
@@ -137,7 +138,7 @@ export function Button({
   variant = "primary",
   size = "lg",
   status = "idle",
-  disabled = false,
+  disabled: wantsDisabled,
   icon,
   trailingIcon: TrailingIcon,
   tight: wantsTight,
@@ -145,6 +146,7 @@ export function Button({
   classNames,
   testID,
 }: ButtonProps) {
+  const disabled = useDisabled(wantsDisabled);
   const packed = useTightActions();
   const tight = wantsTight ?? packed;
   const key = disabled

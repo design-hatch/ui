@@ -1,7 +1,7 @@
 import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, type ImageSourcePropType, Keyboard, View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
-import { ActionSheet } from "@ui/mobile-soft/action-sheet";
+import { ActionSheet, ActionSheetItem } from "@ui/mobile-soft/action-sheet";
 import { Avatar } from "@ui/mobile-soft/avatar";
 import { ChatNotice } from "../components/chat-notice";
 import { Chip } from "@ui/mobile-soft/chip";
@@ -13,6 +13,7 @@ import { MessageInput } from "../components/message-input";
 import { usePresence } from "@ui/mobile-soft/motion";
 import { TopBar, TopBarBack } from "@ui/mobile-soft/top-bar";
 import { useSides } from "@ui/mobile-soft/use-sides";
+import { Button } from "@ui/mobile-soft/button";
 import { BarHeading } from "../components/bar-heading";
 import { formatClock } from "./format-clock";
 
@@ -284,11 +285,11 @@ export function ChatPage({
       <ActionSheet
         visible={adding}
         onClose={() => setAdding(false)}
-        items={[
-          { label: "图片", icon: ImageIcon, onPress: onAddImage },
-          { label: "文件", icon: FileTextIcon, onPress: onAddFile },
-        ]}
-      />
+        footer={<Button variant="secondary" label="取消" onPress={() => setAdding(false)} />}
+      >
+        <ActionSheetItem label="图片" icon={ImageIcon} onPress={onAddImage} />
+        <ActionSheetItem label="文件" icon={FileTextIcon} onPress={onAddFile} />
+      </ActionSheet>
     </View>
   );
 }

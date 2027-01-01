@@ -10,22 +10,24 @@ import { motion } from "../common/motion";
 import { Text } from "../common/text";
 import { useSides } from "../common/use-sides";
 import { FloatingBar } from "../common/floating-bar";
-import { type Unread, UnreadBadge } from "../parts/unread-badge";
 
 export type TabBarItem<Value extends string = string> = {
   value: Value;
   /** 始终显示，尽量两个字 */
   label: string;
   icon: IconComponent;
-  /** 未读：数字显示条数，true 只显示圆点 */
-  unread?: Unread;
+  /**
+   * 角标，叠在图标的右上角，一般放 Badge：位置留的是一个数字那么大（22 见方），比它小的圆点在里面居中，
+   * 比它宽的往右长。选中时外面描一圈选中的底色
+   */
+  badge?: ReactNode;
 };
 
 export type TabBarProps<Value extends string> = {
   /** 3 到 5 个一级入口 */
   items: readonly TabBarItem<Value>[];
   value: Value;
-  /** 点了另一项，松手时调用。在这里先判断能不能换（例如要先登录），能换才改 value；不改就停在原处 */
+  /** 点了另一项，松手时调用。在这里先判断能不能换，能换才改 value；不改就停在原处 */
   onValueChange?: (value: Value) => void;
   /** 再点一次当前这一项，用来回到顶部 */
   onReselect?: (value: Value) => void;
@@ -104,7 +106,7 @@ function coverage(position: number, index: number) {
 function Item({
   label,
   icon,
-  unread,
+  badge,
   index,
   position,
   onPress,
@@ -128,20 +130,20 @@ function Item({
         <Animated.View style={[StyleSheet.absoluteFill, { justifyContent: "center" }, covered]}>
           <Face label={label} icon={icon} selected />
         </Animated.View>
-        {unread ? (
+        {badge !== undefined && badge !== null && badge !== false && (
           <View
-            className={cx(
-              "absolute left-1/2 p-0.5",
-              unread === true ? "top-1 ml-1.5" : "-top-0.5 ml-0.5",
-            )}
+            pointerEvents="none"
+            className="absolute -top-0.5 left-1/2 ml-0.5 min-h-[22px] min-w-[22px] items-center justify-center"
           >
-            {/* 选中时描一圈 2 的底色，把标记和图标分开 */}
-            <Animated.View style={[StyleSheet.absoluteFill, covered]}>
-              <View className="flex-1 rounded-soft-full bg-soft-brand-muted" />
-            </Animated.View>
-            <UnreadBadge unread={unread} />
+            <View className="p-0.5">
+              {/* 选中时描一圈 2 的底色，把角标和图标分开 */}
+              <Animated.View style={[StyleSheet.absoluteFill, covered]}>
+                <View className="flex-1 rounded-soft-full bg-soft-brand-muted" />
+              </Animated.View>
+              {badge}
+            </View>
           </View>
-        ) : null}
+        )}
       </View>
     </Pressable>
   );

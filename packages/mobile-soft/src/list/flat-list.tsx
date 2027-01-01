@@ -21,7 +21,7 @@ const TITLE_HEIGHT = 40;
 const DIVIDER_HEIGHT = 1;
 
 export type FlatListSection<Item> = {
-  /** 组标题，例如“今天”、字母。不传就不显示 */
+  /** 组标题，例如日期、字母。不传就不显示 */
   title?: string;
   /** 这一组的条目 */
   data: readonly Item[];

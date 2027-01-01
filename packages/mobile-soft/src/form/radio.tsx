@@ -2,6 +2,7 @@ import { View } from "react-native";
 import { ChoiceRow, type ChoiceRowProps } from "../parts/choice-row";
 import { cx } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
+import { useDisabled } from "../common/environment";
 
 export type RadioProps = ChoiceRowProps & {
   selected: boolean;
@@ -12,7 +13,7 @@ export type RadioProps = ChoiceRowProps & {
 
 /** 单选 Radio：从少量选项里选一个，超过五个时改用选择器 */
 export function Radio({ selected, onPress, error = false, ...row }: RadioProps) {
-  const { disabled } = row;
+  const disabled = useDisabled(row.disabled);
   const border = disabled
     ? selected
       ? "border-soft-text-disabled"

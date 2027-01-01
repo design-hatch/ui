@@ -1,72 +1,36 @@
-import { usePressable } from "@ui/base-native/pressable";
-import { Pressable, View } from "react-native";
-import { IconButton } from "../basic/icon-button";
-import { ChevronRightIcon } from "../common/icons";
-import { cx, type IconComponent, useColor } from "../common/lib";
-import { PressLayer } from "../common/press-layer";
+import type { ReactNode } from "react";
+import { View } from "react-native";
+import { cx } from "../common/lib";
 import { Text } from "../common/text";
 
 export type SectionHeaderProps = {
-  title: string;
-  /** 右侧最多一个操作。传 icon 就只显示图标；传 label 是文字加箭头，例如“全部” */
-  action?: {
-    onPress: () => void;
-    /** 暂时不能点，例如正在提交时的“修改” */
-    disabled?: boolean;
-  } & (
-    | { icon: IconComponent; label?: never; chevron?: never }
-    | {
-        label: string;
-        icon?: never;
-        /** 不是打开更多内容的，传 false 去掉箭头，例如“修改” */
-        chevron?: boolean;
-      }
-  );
+  /** 传文字用默认的字样，传节点原样放 */
+  title: ReactNode;
+  /**
+   * 右侧放的操作，最多一个：文字的用 TextButton（tone 用 secondary，打开更多内容的带向右的箭头），
+   * 只有图标的用 sm 的 IconButton
+   */
+  trailing?: ReactNode;
   /** 只用来排布，例如 mx-4 */
   className?: string;
   testID?: string;
 };
 
-/** 区块标题 SectionHeader：放在一段内容的上面，说明这一段是什么。设置这类成组的列表用 ListGroup 的 title */
-export function SectionHeader({ title, action, className, testID }: SectionHeaderProps) {
-  const color = useColor(action?.disabled ? "text-disabled" : "text-secondary");
-  const link = usePressable({
-    onPress: action?.onPress,
-    disabled: action?.disabled,
-  });
+/** 区块标题 SectionHeader：放在一段内容的上面，说明这一段是什么。成组的列表用 ListGroup 的 title */
+export function SectionHeader({ title, trailing, className, testID }: SectionHeaderProps) {
   return (
     <View
       testID={testID}
       className={cx("min-h-soft-control-sm flex-row items-center gap-2", className)}
     >
-      <Text className="flex-1 text-soft-xl font-soft-semibold text-soft-text-primary">{title}</Text>
-      {action &&
-        (action.icon ? (
-          <IconButton
-            size="sm"
-            icon={action.icon}
-            disabled={action.disabled}
-            onPress={action.onPress}
-          />
-        ) : (
-          <Pressable {...link.props}>
-            {({ pressed }) => (
-              <View className="min-h-soft-control-sm flex-row items-center gap-0.5">
-                {/* 文字要和内容的右边对齐，所以按下的底色往两边多出一点 */}
-                <PressLayer pressed={pressed} className="-inset-x-2 rounded-soft-full" />
-                <Text
-                  className={cx(
-                    "text-soft-md",
-                    action.disabled ? "text-soft-text-disabled" : "text-soft-text-secondary",
-                  )}
-                >
-                  {action.label}
-                </Text>
-                {action.chevron !== false && <ChevronRightIcon size={16} color={color} />}
-              </View>
-            )}
-          </Pressable>
-        ))}
+      {typeof title === "string" ? (
+        <Text className="flex-1 text-soft-xl font-soft-semibold text-soft-text-primary">
+          {title}
+        </Text>
+      ) : (
+        <View className="flex-1">{title}</View>
+      )}
+      {trailing}
     </View>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FlatList } from "@ui/mobile-soft/flat-list";
 import type { LoadMoreStatus } from "@ui/mobile-soft/load-more";
 import { PageState } from "@ui/mobile-soft/page-state";
+import { InboxIcon } from "@ui/mobile-soft/icons";
 import { MediaItem } from "../../components/media-item";
 import { Initial } from "../../list-leading";
 import { ScrollFrame } from "../../scroll-frame";
@@ -23,7 +24,7 @@ export function FlatListDemo() {
             renderItem={() => null}
             onRefresh={() => wait(1200)}
             ListEmptyComponent={
-              <PageState type="empty" title="还没有内容" message="有了新内容会显示在这里。" />
+              <PageState icon={InboxIcon} title="还没有内容" message="有了新内容会显示在这里。" />
             }
           />
         </ScrollFrame>

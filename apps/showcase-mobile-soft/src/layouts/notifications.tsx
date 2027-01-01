@@ -10,6 +10,7 @@ import { ListRow } from "@ui/mobile-soft/list";
 import { Text } from "@ui/mobile-soft/text";
 import { TopBar, TopBarBack } from "@ui/mobile-soft/top-bar";
 import { useScrolled } from "@ui/base-native/scrolled";
+import { TextButton } from "@ui/mobile-soft/text-button";
 import { CalendarClockIcon, CheckCheckIcon, HeadsetIcon, ShieldCheckIcon } from "../sample-icons";
 import { Initial } from "./list-leading";
 
@@ -101,7 +102,7 @@ export function NotificationsPage({
           <Banner
             title="手机没有打开通知"
             message="活动时间有变化时，可能来不及看到。"
-            action={{ label: "去打开", onPress: onAllow }}
+            actions={<TextButton tone="info" weight="semibold" label="去打开" onPress={onAllow} />}
             visible={!allowed && !closed}
             onClose={() => setClosed(true)}
             className="mx-4"

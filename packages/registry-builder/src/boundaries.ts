@@ -218,9 +218,9 @@ export function crossReferences(files: Files, packages: readonly Package[]): str
 
 /**
  * 还没经过基础库的文件，每套组件库的 src/ 里按文件名认，不带后缀。
- * map-sheet 的拖动自己处理，跟着地图一起搬到功能模块时再改
+ * snap-sheet 的拖动自己处理：它要同时管面板的位置和里面列表的滚动，基础库里还没有对应的行为
  */
-export const NOT_THROUGH_BASE: readonly string[] = ["map-sheet"];
+export const NOT_THROUGH_BASE: readonly string[] = ["snap-sheet"];
 
 /** 不许直接用的东西：从哪个包来，换成基础库的什么 */
 const RESTRICTED: Record<string, { from: string; instead: string }> = {
@@ -315,7 +315,180 @@ export function bypassedBase(files: Files, except: readonly string[] = NOT_THROU
     );
 }
 
-// 四、打好的包
+// 四、名字不带业务
+
+/**
+ * 组件库的名字里不许出现的业务词：说的是某一类应用里的内容，不是位置和长相。带这些词的是成品，
+ * 由应用在自己的 components/ 里拼，见 docs/structure.md 的“什么能进组件库”。
+ * 按词比，不按字母比：place 不会查出 placeholder；带连字符的要连着出现，例如 sign-in 对 SignIn、signIn。
+ * order、share、follow 这类另有通用意思的没列
+ */
+export const BUSINESS_WORDS: readonly string[] = [
+  "upload",
+  "comment",
+  "chat",
+  "conversation",
+  "permission",
+  "scan",
+  "qr",
+  "map",
+  "marker",
+  "place",
+  "location",
+  "locate",
+  "payment",
+  "pay",
+  "checkout",
+  "cart",
+  "product",
+  "goods",
+  "price",
+  "coupon",
+  "login",
+  "sign-in",
+  "sign-up",
+  "social",
+  "wechat",
+  "alipay",
+  "user",
+  "profile",
+  "member",
+  "vip",
+  "unread",
+  "online",
+  "like",
+  "favorite",
+  "photo",
+];
+
+/**
+ * 只在参数名和取值里不许出现的：说的是放进去的内容。位置按位置起名（leading、header、badge），
+ * 放头像还是放图由应用定。组件自己可以叫 Avatar
+ */
+export const CONTENT_WORDS: readonly string[] = ["avatar", "thumbnail", "cover", "logo"];
+
+/** catalog.ts 的标题里不许出现的 */
+export const BUSINESS_TITLES: readonly string[] = [
+  "上传",
+  "评论",
+  "聊天",
+  "会话",
+  "消息",
+  "权限",
+  "扫码",
+  "地图",
+  "地点",
+  "定位",
+  "支付",
+  "购物",
+  "商品",
+  "订单",
+  "价格",
+  "优惠",
+  "登录",
+  "注册",
+  "未读",
+  "在线",
+  "点赞",
+  "收藏",
+  "关注",
+  "图文",
+];
+
+/** 一个名字拆成小写的词：PhotoCard、photo-card、photoCard 都是 photo、card */
+const wordsOf = (name: string) =>
+  name
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+
+/** 名字里的第一个业务词。复数也算 */
+function wordIn(name: string, list: readonly string[]) {
+  const words = wordsOf(name).map((word) => word.replace(/s$/, ""));
+  return list.find((entry) => {
+    const parts = entry.split("-");
+    return words.some((_, at) => parts.every((part, index) => words[at + index] === part));
+  });
+}
+
+const isExported = (node: ts.Node) =>
+  ts.canHaveModifiers(node) &&
+  (ts.getModifiers(node) ?? []).some(({ kind }) => kind === ts.SyntaxKind.ExportKeyword);
+
+type Named = { kind: "文件名" | "导出的名字" | "参数名" | "取值"; name: string; line: number };
+
+/** 一个文件对外的名字：导出的函数、常量和类型，类型里的参数名和字符串取值 */
+function publicNames(file: ts.SourceFile): Named[] {
+  const found: Named[] = [];
+  const add = (kind: Named["kind"], node: ts.Node, name: string) =>
+    found.push({ kind, name, line: lineOf(file, node) });
+  for (const statement of file.statements) {
+    if (!isExported(statement)) continue;
+    if (ts.isFunctionDeclaration(statement) && statement.name)
+      add("导出的名字", statement.name, statement.name.text);
+    else if (ts.isVariableStatement(statement)) {
+      for (const { name } of statement.declarationList.declarations)
+        if (ts.isIdentifier(name)) add("导出的名字", name, name.text);
+    } else if (ts.isTypeAliasDeclaration(statement) || ts.isInterfaceDeclaration(statement)) {
+      add("导出的名字", statement.name, statement.name.text);
+      walk(statement, (node) => {
+        if (
+          ts.isPropertySignature(node) &&
+          (ts.isIdentifier(node.name) || ts.isStringLiteral(node.name))
+        )
+          add("参数名", node.name, node.name.text);
+        else if (ts.isLiteralTypeNode(node) && ts.isStringLiteral(node.literal))
+          add("取值", node.literal, node.literal.text);
+      });
+    }
+  }
+  return found;
+}
+
+/** 图标按画的是什么起名（MapPinIcon、UploadIcon），不算业务词 */
+const ICON_FILES = /(^|\/)icons\.tsx?$/;
+
+/**
+ * files 是一套组件库的 src/ 和 catalog.ts。查文件名、导出的名字、参数名和取值，还有 catalog.ts 里登记的名字和标题
+ */
+export function businessNames(files: Files): string[] {
+  const fix = "成品由应用在自己的 components/ 里拼，组件库里的名字只说位置和长相";
+  const found: string[] = [];
+  for (const [path, content] of files) {
+    if (!/\.tsx?$/.test(path)) continue;
+    const file = parse(path, content);
+    if (posix.basename(path) === "catalog.ts") {
+      walk(file, (node) => {
+        // 登记的名字是键，标题是值
+        const text = ts.isStringLiteralLike(node)
+          ? node.text
+          : ts.isPropertyAssignment(node) && ts.isIdentifier(node.name)
+            ? node.name.text
+            : undefined;
+        if (text === undefined) return;
+        const word =
+          wordIn(text, BUSINESS_WORDS) ?? BUSINESS_TITLES.find((title) => text.includes(title));
+        if (word)
+          found.push(`${path}:${lineOf(file, node)} 登记的 ${text} 里有业务词 ${word}；${fix}`);
+      });
+      continue;
+    }
+    if (!/(^|\/)src\//.test(path) || ICON_FILES.test(path)) continue;
+    const base = posix.basename(path).replace(/\.tsx?$/, "");
+    const names: Named[] = [{ kind: "文件名", name: base, line: 1 }, ...publicNames(file)];
+    for (const { kind, name, line } of names) {
+      const word =
+        wordIn(name, BUSINESS_WORDS) ??
+        (kind === "参数名" || kind === "取值" ? wordIn(name, CONTENT_WORDS) : undefined);
+      if (word) found.push(`${path}:${line} ${kind} ${name} 里有业务词 ${word}；${fix}`);
+    }
+  }
+  return found;
+}
+
+// 五、打好的包
 
 /** 短于这个长度的函数不比：太短的写法两边各写一份也会一样 */
 const MIN_BODY = 120;

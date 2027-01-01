@@ -10,6 +10,7 @@ import { Tabs } from "@ui/mobile-soft/tabs";
 import { Text } from "@ui/mobile-soft/text";
 import { LargeTitle, TopBar, TopBarBack } from "@ui/mobile-soft/top-bar";
 import { useSides } from "@ui/mobile-soft/use-sides";
+import { Badge } from "@ui/mobile-soft/badge";
 import { BarHeading } from "../../components/bar-heading";
 import { InPage } from "../../pane";
 import { BellIcon, BookmarkIcon, Share2Icon } from "../../sample-icons";
@@ -148,7 +149,7 @@ export function TopBarDemo() {
             trailing={
               <>
                 <IconButton icon={SearchIcon} onPress={nothing} />
-                <IconButton icon={BellIcon} onPress={nothing} dot />
+                <IconButton icon={BellIcon} onPress={nothing} badge={<Badge />} />
               </>
             }
           />

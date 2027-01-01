@@ -2,6 +2,8 @@ import { View } from "react-native";
 import { PageState } from "@ui/mobile-soft/page-state";
 import { StateArea } from "@ui/mobile-soft/state-area";
 import { TopBar, TopBarBack } from "@ui/mobile-soft/top-bar";
+import { CloudAlertIcon, WifiOffIcon } from "@ui/mobile-soft/icons";
+import { Button } from "@ui/mobile-soft/button";
 import { RETRY, useRetry } from "./use-retry";
 
 type LoadFailedProps = {
@@ -19,16 +21,18 @@ export function LoadFailed({ offline = false, onRetry }: LoadFailedProps) {
       <PageState
         {...(offline
           ? {
-              type: "offline",
+              tone: "neutral" as const,
+              icon: WifiOffIcon,
               title: "网络已断开",
               message: "检查一下网络，恢复后会自动加载。",
             }
           : {
-              type: "error",
+              tone: "neutral" as const,
+              icon: CloudAlertIcon,
               title: "内容没有加载出来",
               message: "可能是服务繁忙，请稍后重试。",
             })}
-        primary={{ label: RETRY[status], status, onPress: retry }}
+        actions={<Button label={RETRY[status]} status={status} onPress={retry} />}
       />
     </StateArea>
   );

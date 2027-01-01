@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { cx } from "../common/lib";
 import { Text } from "../common/text";
+import { useDisabled } from "../common/environment";
 
 /** 复选和单选共用的部分 */
 export type ChoiceRowProps = {
@@ -20,7 +21,7 @@ export function ChoiceRow({
   mark,
   label,
   size = "lg",
-  disabled = false,
+  disabled: wantsDisabled,
   className,
   testID,
 }: ChoiceRowProps & {
@@ -28,6 +29,7 @@ export function ChoiceRow({
   /** 画出框或圈 */
   mark: (pressed: boolean) => ReactNode;
 }) {
+  const disabled = useDisabled(wantsDisabled);
   return (
     <Pressable
       disabled={disabled}

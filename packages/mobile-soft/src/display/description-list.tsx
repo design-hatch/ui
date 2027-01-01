@@ -1,12 +1,17 @@
 import { type ComponentRef, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { usePressable } from "@ui/base-native/pressable";
+import { Environment, useSurface } from "../common/environment";
 import { ChevronRightIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { Text } from "../common/text";
+import { withClasses } from "../parts/classes";
 
 export type DescriptionListProps = {
-  /** 放进弹层时打开：去掉底色、影子和左右的留白 */
+  /**
+   * 去掉底色、影子和左右的留白。放在弹层、对话框、卡片这些白色的容器里会自己去掉，不用传；
+   * 传了就按传的
+   */
   plain?: boolean;
   /** 只用来排布 */
   className?: string;
@@ -14,7 +19,9 @@ export type DescriptionListProps = {
 };
 
 /** 描述列表 DescriptionList：成对写出名称和内容，只看不改；能改的用列表项 */
-export function DescriptionList({ plain = false, className, children }: DescriptionListProps) {
+export function DescriptionList({ plain: wantsPlain, className, children }: DescriptionListProps) {
+  const surface = useSurface();
+  const plain = wantsPlain ?? surface === "surface";
   return (
     <View
       className={cx(
@@ -23,27 +30,32 @@ export function DescriptionList({ plain = false, className, children }: Descript
         className,
       )}
     >
-      {children}
+      {/* 自己是白色的卡片时告诉里面；去掉底色的沿用外面的 */}
+      <Environment surface={plain ? undefined : "surface"}>{children}</Environment>
     </View>
   );
 }
 
+export type DescriptionItemClassNames = {
+  /** 这一行：留白、对齐，例如 items-center */
+  box?: string;
+  /** 名称的字样 */
+  label?: string;
+  /** 内容传文字时的字样，例如要留意的一项换个颜色、合计的一行放大加粗 */
+  value?: string;
+};
+
 export type DescriptionItemProps = {
+  classNames?: DescriptionItemClassNames;
   label: string;
-  value: string;
-  /** warning 是要留意的一项，例如“还缺一张照片”，内容用橙色；话要说清楚，不能只靠颜色 */
-  tone?: "default" | "warning";
-  /**
-   * inline 左右排，内容两行放不下时自动改成上下排，不会省略；stacked 一直上下排。
-   * total 是费用这类要加总的最后一行，名称和内容都放大加粗
-   */
-  layout?: "inline" | "stacked" | "total";
-  /** 能复制或能点开的才传：尾部多一个图标，整行都能点 */
-  action?: {
-    onPress: () => void;
-    /** 默认是向右的箭头，表示能点开；复制用 icons.tsx 里的 CopyIcon */
-    icon?: IconComponent;
-  };
+  /** 传文字用默认的字样，两行放不下时自动改成上下排；传节点原样放，不会自动改 */
+  value: ReactNode;
+  /** inline 左右排，stacked 一直上下排 */
+  layout?: "inline" | "stacked";
+  /** 能点的才传，例如点了复制、点开看详情：整行都能点，尾部多一个图标 */
+  onPress?: () => void;
+  /** 尾部的图标，大小 20。传了 onPress 时默认是向右的箭头，表示能点开 */
+  icon?: IconComponent;
   testID?: string;
 };
 
@@ -54,35 +66,35 @@ const MAX_HEIGHT = 60;
 export function DescriptionItem({
   label,
   value,
-  tone = "default",
   layout = "inline",
-  action,
+  onPress,
+  icon,
+  classNames,
   testID,
 }: DescriptionItemProps) {
   const iconColor = useColor("text-secondary");
   const content = useRef<ComponentRef<typeof Text>>(null);
   // 记下放不下的是哪一段内容，换了内容再从左右排量起
   const [tooLong, setTooLong] = useState<string>();
-  const total = layout === "total";
-  const inline = layout !== "stacked" && tooLong !== value;
+  const text = typeof value === "string" ? value : undefined;
+  const inline = layout !== "stacked" && (text === undefined || tooLong !== text);
   useLayoutEffect(() => {
-    if (!inline) return;
+    if (!inline || text === undefined) return;
     // 这里量是同步的，改成上下排以后才显示出来，不会闪
     content.current?.measure((_x, _y, width, height) => {
-      if (width > 0 && height > MAX_HEIGHT) setTooLong(value);
+      if (width > 0 && height > MAX_HEIGHT) setTooLong(text);
     });
-  }, [inline, label, value]);
-  const Icon = action && (action.icon ?? ChevronRightIcon);
+  }, [inline, label, text]);
+  const Icon = icon ?? (onPress ? ChevronRightIcon : undefined);
   // 一行高 40，点按区域按量到的高度补到 48
-  const { props } = usePressable({ onPress: action?.onPress });
+  const { props } = usePressable({ onPress });
 
   const row = (pressed: boolean) => (
-    <View className={cx("py-2", inline ? "flex-row gap-4" : "gap-1", total && "items-center")}>
+    <View className={withClasses(cx("py-2", inline ? "flex-row gap-4" : "gap-1"), classNames?.box)}>
       <Text
-        className={cx(
-          "text-soft-lg",
-          total ? "font-soft-semibold text-soft-text-primary" : "text-soft-text-secondary",
-          inline && "max-w-[50%]",
+        className={withClasses(
+          cx("text-soft-lg text-soft-text-secondary", inline && "max-w-[50%]"),
+          classNames?.label,
         )}
       >
         {label}
@@ -94,23 +106,25 @@ export function DescriptionItem({
           pressed ? "opacity-60" : "opacity-100",
         )}
       >
-        <Text
-          ref={content}
-          className={cx(
-            "flex-1",
-            total ? "text-soft-xl font-soft-bold" : "text-soft-lg",
-            tone === "warning" ? "text-soft-warning-text" : "text-soft-text-primary",
-            inline && "text-right",
-          )}
-        >
-          {value}
-        </Text>
+        {text === undefined ? (
+          <View className={cx("flex-1", inline && "items-end")}>{value}</View>
+        ) : (
+          <Text
+            ref={content}
+            className={withClasses(
+              cx("flex-1 text-soft-lg text-soft-text-primary", inline && "text-right"),
+              classNames?.value,
+            )}
+          >
+            {text}
+          </Text>
+        )}
         {Icon && <Icon size={20} color={iconColor} />}
       </View>
     </View>
   );
 
-  if (!action) {
+  if (!onPress) {
     return <View testID={testID}>{row(false)}</View>;
   }
   return (

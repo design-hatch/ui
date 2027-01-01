@@ -393,31 +393,48 @@ import { useSides } from "@ui/mobile-soft/use-sides";
 2. 照[安装](#安装)的第 3、4 步装上包、换掉主题。
 3. 把 `@/components/ui/` 的引用改成 `@ui/mobile-soft/`，再删掉装进来的源码和 `components.json` 里移动端的登记。下面几个换了地方：
 
-   | 以前                               | 现在                                                                                                      |
-   | ---------------------------------- | --------------------------------------------------------------------------------------------------------- |
-   | `haptics`、`date`、`keyboard`      | `@ui/base-native/` 里同名的文件                                                                           |
-   | `use-scrolled`                     | `@ui/base-native/scrolled`                                                                                |
-   | `upload-file-item` 的 `formatSize` | `@ui/base-native/file-size`；`UploadFileItem` 不在包里，见下面第 6 步                                     |
-   | `field` 的 `FieldRef`              | `@ui/mobile-soft/text-field`；`field` 只对外标签和说明的外框、框的底和描边，自己拼输入框用 `useTextInput` |
-   | `bottom-sheet` 的 `MapSheet`       | `@ui/mobile-soft/map-sheet`                                                                               |
-   | `brand-logo`                       | 没有了，把项目自己的那一份移到应用里                                                                      |
+   | 以前                                             | 现在                                                                                                      |
+   | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+   | `haptics`、`date`、`keyboard`                    | `@ui/base-native/` 里同名的文件                                                                           |
+   | `use-scrolled`                                   | `@ui/base-native/scrolled`                                                                                |
+   | `upload-file-item` 的 `formatSize`               | `@ui/base-native/file-size`；`UploadFileItem` 不在包里，见下面第 6 步                                     |
+   | `field` 的 `FieldRef`                            | `@ui/mobile-soft/text-field`；`field` 只对外标签和说明的外框、框的底和描边，自己拼输入框用 `useTextInput` |
+   | `bottom-sheet` 的 `MapSheet`、后来的 `map-sheet` | `@ui/mobile-soft/snap-sheet` 的 `SnapSheet`，参数没变                                                     |
+   | `brand-logo`                                     | 没有了，把项目自己的那一份移到应用里                                                                      |
 
 4. 自己写的类名和变量前缀由 `ui-` 换成 `soft-`，例如 `bg-ui-bg-page` 换成 `bg-soft-bg-page`。
 5. 运行类型检查，按报错改掉旧参数：
 
-   | 组件        | 以前                                      | 现在                                                          |
-   | ----------- | ----------------------------------------- | ------------------------------------------------------------- |
-   | `TextField` | `areaCode`                                | `leading`，放应用自己拼的区号按钮                             |
-   | `ListItem`  | `avatar`、`image`、`leading`              | 用 `ListRow` 拼，头像、图片放进它的 `leading`                 |
-   | `ListItem`  | `unread`                                  | 用 `ListRow` 拼                                               |
-   | `ListGroup` | `divider="inset-avatar"` 这类名字         | 数值，前面的东西多宽就缩多少：图标 50，头像 68                |
-   | `TopBar`    | `variant`、`onBack`、`actions`、`search`  | `leading`、`title`、`trailing`、`footer` 四个插槽，自己放内容 |
-   | `BottomBar` | `primary`、`secondary`、`items`           | `children`，放 `Button`、`BottomBarItem`                      |
-   | `Card`      | `image`、`title`、`tag`、`meta`、`action` | `header`、`children`、`footer`、`actions` 四个插槽            |
-   | `Dialog`    | `primary`、`secondary`、`danger`          | `actions`，放 `Button`                                        |
-   | `Page`      | `bar`、`bottom`                           | `header`、`footer`，放 `TopBar`、`BottomBar`                  |
-   | `Drawer`    | `user`                                    | `header`                                                      |
-   | `Overlay`   | `dim`                                     | 去掉                                                          |
+   | 组件                            | 以前                                                  | 现在                                                                                                                                                |
+   | ------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `TextField`                     | `areaCode`                                            | `leading`，放应用自己拼的区号按钮                                                                                                                   |
+   | `ListItem`                      | `avatar`、`image`、`leading`                          | 用 `ListRow` 拼，头像、图片放进它的 `leading`                                                                                                       |
+   | `ListItem`                      | `unread`                                              | 用 `ListRow` 拼                                                                                                                                     |
+   | `ListGroup`                     | `divider="inset-avatar"` 这类名字                     | 数值，前面的东西多宽就缩多少：图标 50，头像 68                                                                                                      |
+   | `TopBar`                        | `variant`、`onBack`、`actions`、`search`              | `leading`、`title`、`trailing`、`footer` 四个插槽，自己放内容                                                                                       |
+   | `BottomBar`                     | `primary`、`secondary`、`items`                       | `children`，放 `Button`、`BottomBarItem`                                                                                                            |
+   | `Card`                          | `image`、`title`、`tag`、`meta`、`action`             | `header`、`children`、`footer`、`actions` 四个插槽                                                                                                  |
+   | `Dialog`                        | `primary`、`secondary`、`danger`                      | `actions`，放 `Button`                                                                                                                              |
+   | `Page`                          | `bar`、`bottom`                                       | `header`、`footer`，放 `TopBar`、`BottomBar`                                                                                                        |
+   | `Drawer`                        | `user`                                                | `header`                                                                                                                                            |
+   | `Overlay`                       | `dim`                                                 | 去掉                                                                                                                                                |
+   | `IconButton`                    | `dot`                                                 | `badge`，放 `Badge`                                                                                                                                 |
+   | `Avatar`                        | `online`                                              | `badge`，放 `<Badge tone="success" />`；放右下角加 `badgePosition="bottom"`                                                                         |
+   | `TabBar` 的每一项               | `unread`                                              | `badge`，放 `<Badge count={3} />` 或 `<Badge />`                                                                                                    |
+   | `TextField`                     | `action`                                              | `trailing`，放 `TextButton`；倒数时换成一行 `Text`                                                                                                  |
+   | `SectionHeader`                 | `action`                                              | `trailing`，放 `<TextButton tone="secondary" weight="regular" />`（要箭头加 `trailingIcon`）或 `sm` 的 `IconButton`                                 |
+   | `Banner`                        | `action`                                              | `actions`，放 `<TextButton tone={和横幅一样} weight="semibold" />`                                                                                  |
+   | `BottomSheet`                   | `primary`、`secondary`、`action`                      | `actions` 放 `Button`（次要的在前）；标题右边的放 `trailing`，例如 `<TextButton size="lg" className="min-h-soft-control-lg justify-center px-3" />` |
+   | `ActionSheet`                   | `items`，内置的“取消”                                 | `children` 放 `ActionSheetItem`；`footer` 放“取消”的 `Button`                                                                                       |
+   | `PageState`                     | `type`、`primary`、`secondary`                        | `icon`、`tone`；`actions` 放 `Button`，次要的用 `ghost`                                                                                             |
+   | `Skeleton`                      | `type`                                                | 用 `SkeletonGroup`、`SkeletonBlock` 自己排，或复制展示应用的 `skeletons.tsx`                                                                        |
+   | `Stat`                          | `trend`、`change`、`tone`                             | `footer`，放自己的一行，见 `stat-change.tsx`                                                                                                        |
+   | `TimelineItem`                  | `title`、`description`、`time`、`state`               | `children`、`variant`、`leading`，见 `timeline-entry.tsx`                                                                                           |
+   | `DescriptionItem`               | `tone`、`layout="total"`、`action`                    | `classNames`；`onPress` 和 `icon`                                                                                                                   |
+   | `Carousel`                      | `items`                                               | `children`，每个孩子一页，见 `picture-slide.tsx`                                                                                                    |
+   | `Rating` 旁边的 `RatingSummary` | 整个组件                                              | 复制展示应用的 `rating-summary.tsx`                                                                                                                 |
+   | `Drawer`                        | `items`、`footer` 的数组                              | `children`、`footer` 放 `OptionRow`，见 `drawer-entry.tsx`；点了要收起的自己调 `onClose`                                                            |
+   | `FilterDropdown`                | `FilterOption`、`FilterGroup`、`primary`、`secondary` | `children` 放 `OptionRow` 或几组 `Chip`，按钮放 `footer`                                                                                            |
 
 6. 包里没有了的组件，从展示应用复制到项目自己的 `components/`：名字说的是内容的 23 个（第三方登录按钮和标志、支付方式标志、三种上传、快选日期、宫格入口、图文列表项和图文卡片，以及权限、对话、评论、扫码、地图那些）都移到了 `apps/showcase-mobile-soft/src/components/`，清单见[组件清单](components.md#不在组件库里的成品)。它们只引用包里对外的东西，复制过去改引用路径就能用，之后归项目自己改。
 

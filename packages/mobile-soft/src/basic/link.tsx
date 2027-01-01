@@ -4,6 +4,7 @@ import { ExternalLinkIcon } from "../common/icons";
 import { cx, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
 import { Text } from "../common/text";
+import { useDisabled } from "../common/environment";
 
 type LinkBase = {
   /** 写清楚去哪里，例如“查看详情” */
@@ -41,12 +42,13 @@ export function Link(props: LinkProps) {
 function BlockLink({
   label,
   onPress,
-  disabled = false,
+  disabled: wantsDisabled,
   size = "lg",
   external = false,
   className,
   testID,
 }: Extract<LinkProps, { inline?: false }>) {
+  const disabled = useDisabled(wantsDisabled);
   const iconColor = useColor(disabled ? "text-disabled" : "brand-text");
   return (
     <Pressable
@@ -80,7 +82,8 @@ function BlockLink({
   );
 }
 
-function InlineLink({ label, onPress, disabled = false, testID }: LinkBase) {
+function InlineLink({ label, onPress, disabled: wantsDisabled, testID }: LinkBase) {
+  const disabled = useDisabled(wantsDisabled);
   const [pressed, setPressed] = useState(false);
   return (
     <Text

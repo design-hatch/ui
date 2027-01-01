@@ -101,7 +101,8 @@ function Panel({
 }
 
 export type SheetHeaderProps = {
-  title: string;
+  /** 传文字用默认的字样，传节点原样放 */
+  title: ReactNode;
   /** 不能下拉收起时不画拖动条，位置照样留着 */
   handle?: boolean;
   /** 标题右边的按钮 */
@@ -111,7 +112,7 @@ export type SheetHeaderProps = {
   titleClassName?: string;
 };
 
-/** 弹层最上面的拖动条和标题行。底部弹层和地图上的弹层共用 */
+/** 弹层最上面的拖动条和标题行。底部弹层和停在几档的面板共用 */
 export function SheetHeader({
   title,
   handle = true,
@@ -125,14 +126,18 @@ export function SheetHeader({
         {handle && <View className="h-1 w-9 rounded-soft-full bg-soft-border-default" />}
       </View>
       <View className={withClasses("min-h-12 flex-row items-center pl-4 pr-1", className)}>
-        <Text
-          className={withClasses(
-            "flex-1 text-soft-xl font-soft-semibold text-soft-text-primary",
-            titleClassName,
-          )}
-        >
-          {title}
-        </Text>
+        {typeof title === "string" ? (
+          <Text
+            className={withClasses(
+              "flex-1 text-soft-xl font-soft-semibold text-soft-text-primary",
+              titleClassName,
+            )}
+          >
+            {title}
+          </Text>
+        ) : (
+          <View className="flex-1">{title}</View>
+        )}
         {children}
       </View>
     </>

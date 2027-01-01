@@ -4,9 +4,9 @@ import { StatusIcon } from "../feedback/status-icon";
 import { withClasses } from "../parts/classes";
 import { cx, mergeClasses } from "./lib";
 import { Text } from "./text";
+import { Environment, useDisabled } from "./environment";
 
-// 表单项的几样零件，应用自己拼表单项时用，样子才和文本框这些一致：
-// Field 是标签、内容、说明三行的外框；FieldSurface、FieldOutline 是输入框的底和聚焦、出错时的那圈
+// 表单项的零件，应用自己拼表单项时用，样子才和组件库的输入框一致
 
 export type FieldPartClassNames = {
   /** 上面的标签 */
@@ -26,7 +26,7 @@ export type FieldProps = {
   error?: string;
   /** 说明那一行的右边，例如“2/9”。没有说明时也靠右 */
   trailing?: ReactNode;
-  /** 标签和说明变淡。内容不会跟着变，由放进来的自己处理 */
+  /** 标签和说明变淡，里面放的控件也跟着禁用 */
   disabled?: boolean;
   /** 最外层，用来排布 */
   className?: string;
@@ -40,11 +40,12 @@ export function Field({
   helper,
   error,
   trailing,
-  disabled = false,
+  disabled: wantsDisabled,
   className,
   classNames,
   testID,
 }: FieldProps) {
+  const disabled = useDisabled(wantsDisabled);
   return (
     <View testID={testID} className={withClasses("gap-2", className)}>
       {typeof label === "string" ? (
@@ -62,7 +63,7 @@ export function Field({
       ) : (
         label
       )}
-      {children}
+      <Environment disabled={disabled}>{children}</Environment>
       {(helper !== undefined || error !== undefined || trailing !== undefined) && (
         <View className="flex-row gap-2">
           <FieldNote
@@ -72,7 +73,11 @@ export function Field({
             className="flex-1"
             textClassName={classNames?.note}
           />
-          {trailing !== undefined && <View className="ml-auto">{trailing}</View>}
+          {trailing !== undefined && (
+            <View className="ml-auto">
+              <Environment disabled={disabled}>{trailing}</Environment>
+            </View>
+          )}
         </View>
       )}
     </View>

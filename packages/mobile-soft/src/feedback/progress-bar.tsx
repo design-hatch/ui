@@ -20,7 +20,7 @@ export type ProgressBarProps = {
   state?: ProgressState;
   /** 完成或失败时右边的文字，写具体结果，例如“上传失败” */
   result?: string;
-  /** 进行中右边的文字，默认是百分比。数得出来的写数量，例如“约 35 箱” */
+  /** 进行中右边的文字，默认是百分比。数得出来的写数量，例如“第 3 个，共 8 个” */
   detail?: string;
   /** 只用来排布，例如 flex-1 */
   className?: string;

@@ -1,7 +1,7 @@
 import { Children, Fragment, isValidElement, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { Divider } from "../basic/divider";
-import { Environment, useSurface } from "../common/environment";
+import { Environment, useDisabled, useSurface } from "../common/environment";
 import { CheckIcon, ChevronRightIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
@@ -133,8 +133,8 @@ export type ListRowProps = {
   /** 中间有两行时打开：最小高度从 56 变成 80（变量 row、row-lg） */
   tall?: boolean;
   /**
-   * 不能点。里面带 tone 的文字、用 useToneColor 取色的图标自己变淡，
-   * 别的内容用 useDisabled 读了自己处理
+   * 不能点。里面带 tone 的文字、用 useToneColor 取色的图标自己变淡，按钮、开关这些带 disabled 的控件跟着禁用；
+   * 头像、图片、标签这类只是标注的不变，要变由应用用 useDisabled 读了自己处理
    */
   disabled?: boolean;
   onPress?: () => void;
@@ -152,12 +152,13 @@ export function ListRow({
   children,
   trailing,
   tall = false,
-  disabled = false,
+  disabled: wantsDisabled,
   onPress,
   className,
   classNames,
   testID,
 }: ListRowProps) {
+  const disabled = useDisabled(wantsDisabled);
   const { props, swept } = usePressable({ onPress, disabled, row: true });
 
   const row = (pressed: boolean) => (
@@ -239,13 +240,14 @@ export function ListItem({
   value,
   valueTone = "default",
   selected = false,
-  disabled = false,
+  disabled: wantsDisabled,
   onPress,
   trailing,
   className,
   classNames,
   testID,
 }: ListItemProps) {
+  const disabled = useDisabled(wantsDisabled);
   const iconColor = useColor(
     disabled ? "text-disabled" : selected ? "brand-text" : "text-secondary",
   );

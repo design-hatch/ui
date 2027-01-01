@@ -24,7 +24,7 @@ export type TopBarProps = {
   leading?: ReactNode;
   /**
    * 中间，占满左右两块之间。传文字用标题的字样；
-   * 传节点原样放，例如搜索框、头像加名字
+   * 传节点原样放，例如一个搜索框，或者应用自己拼的两行字
    */
   title?: ReactNode;
   /** 右边，放 IconButton 或文字按钮，几个写在 <>…</> 里 */

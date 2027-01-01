@@ -9,7 +9,7 @@ import {
   type InputProps,
 } from "../parts/field-box";
 import { useTextInput } from "@ui/base-native/text-input";
-import { useSunken } from "../common/environment";
+import { useDisabled, useSunken } from "../common/environment";
 import { cx, useColor } from "../common/lib";
 import { Text, TextInput } from "../common/text";
 
@@ -33,7 +33,7 @@ export function TextArea({
   onChangeText,
   helper,
   error,
-  disabled = false,
+  disabled: wantsDisabled,
   requirement,
   sunken: wantsSunken,
   maxLength,
@@ -45,6 +45,7 @@ export function TextArea({
   autoFocus: wantsFocus,
   ...rest
 }: TextAreaProps) {
+  const disabled = useDisabled(wantsDisabled);
   const input = useTextInput({
     value,
     onChangeText,

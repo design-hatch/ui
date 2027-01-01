@@ -1,29 +1,32 @@
 import { useCarousel } from "@ui/base-native/carousel";
-import { usePressable } from "@ui/base-native/pressable";
-import { type ImageSourcePropType, Pressable, ScrollView, View } from "react-native";
-import { ImageFill } from "../common/image-fill";
-import { PressLayer } from "../common/press-layer";
+import { Children, isValidElement, type ReactNode } from "react";
+import { ScrollView, View } from "react-native";
 import { PageIndicator } from "../navigation/page-indicator";
+import { withClasses } from "../parts/classes";
 
-/** 第一张离左边、最后一张离右边的距离 */
+/** 第一页离左边、最后一页离右边的距离 */
 const MARGIN = 16;
-/** 两张之间的距离。整张的和边距一样宽，停住时旁边那张正好在外面，不会露出一条边 */
+/** 两页之间的距离。整页的和边距一样宽，停住时旁边那一页正好在外面，不会露出一条边 */
 const GAPS = { full: MARGIN, peek: 12 } as const;
-/** 自动播放时每张停多久，单位毫秒 */
+/** 自动播放时每页停多久，单位毫秒 */
 const STAY = 5000;
 
-export type CarouselItem = {
-  /** 传 null 表示还没拿到地址，显示占位 */
-  image: ImageSourcePropType | null;
-  onPress?: () => void;
+export type CarouselClassNames = {
+  /** 每一页的外框：高度、圆角。宽度由 type 定，不能改 */
+  page?: string;
 };
 
 export type CarouselProps = {
-  items: readonly CarouselItem[];
-  /** full 一次一张，左右各留 16；peek 露出下一张的一部分 */
+  classNames?: CarouselClassNames;
+  /**
+   * 每个孩子是一页，放什么都行：铺满的图用 ImageFill，能点的在外面包一层 Pressable。
+   * 每页默认高 180、圆角 24，超出的裁掉
+   */
+  children: ReactNode;
+  /** full 一次一页，左右各留 16；peek 露出下一页的一部分 */
   type?: "full" | "peek";
   /**
-   * 每 5 秒翻一张。手指按住时先停下，自己翻过以后就不再自动翻；滑到屏幕外面、开着“减弱动态效果”时也不翻。
+   * 每 5 秒翻一页。手指按住时先停下，自己翻过以后就不再自动翻；滑到屏幕外面、开着“减弱动态效果”时也不翻。
    * 换到别的页面后它还在后面的，由使用方改成 false
    */
   autoPlay?: boolean;
@@ -32,15 +35,17 @@ export type CarouselProps = {
   testID?: string;
 };
 
-/** 轮播 Carousel：左右滑动看几张大图，下面显示翻到了第几张 */
+/** 轮播 Carousel：左右滑动一页一页看，下面显示翻到了第几页 */
 export function Carousel({
-  items,
+  children,
   type = "full",
   autoPlay = false,
   className,
+  classNames,
   testID,
 }: CarouselProps) {
-  const count = items.length;
+  const pages = Children.toArray(children);
+  const count = pages.length;
   const { index, slide, box, scroller } = useCarousel({
     count,
     slideWidth: (width) => (type === "full" ? width - MARGIN * 2 : Math.round(width * 0.8)),
@@ -56,13 +61,13 @@ export function Carousel({
         {...scroller}
         contentContainerStyle={{ paddingHorizontal: MARGIN, gap: GAPS[type] }}
       >
-        {items.map((each, page) => (
+        {pages.map((page, order) => (
           <View
-            key={page}
+            key={isValidElement(page) && page.key !== null ? page.key : order}
             style={{ width: slide }}
-            className="h-45 overflow-hidden rounded-soft-3xl"
+            className={withClasses("h-45 overflow-hidden rounded-soft-3xl", classNames?.page)}
           >
-            <Slide {...each} />
+            {page}
           </View>
         ))}
       </ScrollView>
@@ -72,21 +77,5 @@ export function Carousel({
         </View>
       )}
     </View>
-  );
-}
-
-function Slide({ image, onPress }: CarouselItem) {
-  const button = usePressable({ onPress });
-  if (!onPress) return <ImageFill source={image} />;
-  return (
-    <Pressable {...button.props} className="flex-1">
-      {({ pressed }) => (
-        <>
-          <ImageFill source={image} />
-          {/* 图片会盖住底下的，所以放在后面 */}
-          <PressLayer pressed={pressed} />
-        </>
-      )}
-    </Pressable>
   );
 }

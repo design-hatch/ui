@@ -71,7 +71,6 @@ export function CitiesPage({ cities, startLetter, onBack, onSelect }: CitiesPage
         leading={onBack && <TopBarBack onPress={onBack} />}
         footer={
           <SearchField
-            sunken
             value={keyword}
             onChangeText={setKeyword}
             placeholder="搜索城市或拼音"
@@ -136,7 +135,6 @@ export function CitiesPage({ cities, startLetter, onBack, onSelect }: CitiesPage
               onScroll={found.onScroll}
               ListEmptyComponent={
                 <PageState
-                  type="empty"
                   icon={SearchXIcon}
                   title="没有找到这个城市"
                   message="检查一下有没有写错，也可以用拼音搜索。"

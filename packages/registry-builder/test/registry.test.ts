@@ -225,6 +225,32 @@ for (const { name, platform, app, catalog, items, namespace, prefix, theme } of 
       );
     });
 
+  // 矩阵把容器和能放进去的东西一样样排出来，登记在展示应用的 combos/matrices.ts。有这个文件的应用才查
+  const matrices = resolve(root, `apps/${app}/src/combos/matrices.ts`);
+  if (existsSync(matrices))
+    test(`${name}：展示应用里登记的矩阵和文件一一对应，不和组件、成品重名`, async () => {
+      const src = resolve(root, `apps/${app}/src`);
+      const { MATRICES } = (await import(matrices)) as { MATRICES: Record<string, string> };
+      const names = Object.keys(MATRICES);
+      const files = readdirSync(resolve(src, "combos/matrices")).map((file) =>
+        file.replace(/\.tsx$/, ""),
+      );
+      assert.deepEqual(files.toSorted(), names.toSorted(), "文件和登记的对不上");
+      const taken = new Set(items.map((item) => item.name));
+      if (existsSync(products)) {
+        const { PRODUCTS } = (await import(products)) as {
+          PRODUCTS: Record<string, Record<string, string>>;
+        };
+        for (const group of Object.values(PRODUCTS))
+          for (const item of Object.keys(group)) taken.add(item);
+      }
+      assert.deepEqual(
+        names.filter((item) => taken.has(item)),
+        [],
+        "和组件或成品重名",
+      );
+    });
+
   test(`${name}：展示应用不引用组件的内部部件`, () => {
     assert.deepEqual(importedParts(showcaseSources(app)), []);
   });

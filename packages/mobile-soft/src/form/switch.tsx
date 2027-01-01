@@ -6,6 +6,7 @@ import { cx, useColor } from "../common/lib";
 import { motion } from "../common/motion";
 import { PressLayer } from "../common/press-layer";
 import { Spinner } from "../feedback/spinner";
+import { useDisabled } from "../common/environment";
 
 /** 圆钮从关到开走多远：宽 52，左右各留 4，圆钮 24 */
 const TRAVEL = 20;
@@ -26,10 +27,11 @@ export function Switch({
   value,
   onValueChange,
   loading = false,
-  disabled = false,
+  disabled: wantsDisabled,
   className,
   testID,
 }: SwitchProps) {
+  const disabled = useDisabled(wantsDisabled);
   const spinnerColor = useColor(value ? "brand-solid" : "control-off");
   const control = useSwitch({ value, onValueChange, loading, disabled });
   const position = useFollow({ motion, to: value ? 1 : 0 });

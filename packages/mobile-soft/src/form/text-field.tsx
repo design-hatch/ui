@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import { Pressable } from "react-native";
 import { type FieldClassNames, InputField, type InputFieldProps } from "../parts/field-box";
 import { CheckIcon, CloseIcon } from "../common/icons";
-import { cx, type IconComponent, useColor } from "../common/lib";
-import { Text } from "../common/text";
+import { Environment, useDisabled } from "../common/environment";
+import { type IconComponent, useColor } from "../common/lib";
 
 /** 从外面让它开始输入，例如键盘上点了“下一项” */
 export type FieldRef = TextInputHandle;
@@ -17,10 +17,13 @@ export type TextFieldProps = InputFieldProps & {
   /** 已通过校验，右侧显示勾 */
   ok?: boolean;
   icon?: IconComponent;
-  /** 左侧放的内容，排在 icon 后面，例如能点开选择器的区号。禁用和只读时要自己变淡、自己不能点 */
+  /** 左侧放的内容，排在 icon 后面，例如能点开选择器的前缀。输入框禁用时跟着禁用，只读时要自己不能点 */
   leading?: ReactNode;
-  /** 右侧的文字操作，例如“获取验证码” */
-  action?: { label: string; onPress: () => void; disabled?: boolean };
+  /**
+   * 右侧放的内容，排在清除按钮和勾的后面，例如一个 TextButton，或者一行说明的字。
+   * 输入框禁用时，里面带 tone 的文字自己变淡，按钮、图标按钮跟着禁用
+   */
+  trailing?: ReactNode;
 };
 
 /** 文本框 TextField：没填时标签在中间，填写后缩到上方 */
@@ -28,10 +31,11 @@ export function TextField({
   ok = false,
   icon: LeadingIcon,
   leading,
-  action,
+  trailing,
   ...field
 }: TextFieldProps) {
-  const { value, onChangeText, error, disabled = false, readOnly = false } = field;
+  const { value, onChangeText, error, readOnly = false } = field;
+  const disabled = useDisabled(field.disabled);
   const iconColor = useColor(disabled ? "text-disabled" : "text-secondary");
   const successColor = useColor("success-text");
 
@@ -41,7 +45,7 @@ export function TextField({
       leading={
         <>
           {LeadingIcon && <LeadingIcon size={20} color={iconColor} />}
-          {leading}
+          <Environment disabled={disabled}>{leading}</Environment>
         </>
       }
       trailing={(focused) => (
@@ -51,7 +55,7 @@ export function TextField({
           ) : (
             ok && !error && <CheckIcon size={20} color={successColor} />
           )}
-          {action && <ActionButton {...action} fieldDisabled={disabled} />}
+          <Environment disabled={disabled}>{trailing}</Environment>
         </>
       )}
     />
@@ -63,35 +67,6 @@ function ClearButton({ color, onPress }: { color: string; onPress: () => void })
   return (
     <Pressable {...button.props}>
       <CloseIcon size={20} color={color} />
-    </Pressable>
-  );
-}
-
-/** 右侧的文字操作。只有它自己不能点时（例如倒数）用次要的颜色，整个框禁用时才变灰 */
-function ActionButton({
-  label,
-  onPress,
-  disabled = false,
-  fieldDisabled,
-}: NonNullable<TextFieldProps["action"]> & { fieldDisabled: boolean }) {
-  const button = usePressable({ disabled: disabled || fieldDisabled, onPress });
-  return (
-    <Pressable {...button.props}>
-      {({ pressed }) => (
-        <Text
-          className={cx(
-            "text-soft-md transition-opacity duration-100",
-            fieldDisabled
-              ? "font-soft-medium text-soft-text-disabled"
-              : disabled
-                ? "text-soft-text-secondary"
-                : "font-soft-medium text-soft-brand-text",
-            pressed ? "opacity-60" : "opacity-100",
-          )}
-        >
-          {label}
-        </Text>
-      )}
     </Pressable>
   );
 }

@@ -12,6 +12,7 @@ import { SocialLoginButton } from "../components/social-login-button";
 import { WechatLogo } from "../components/social-logo";
 import { Text } from "@ui/mobile-soft/text";
 import { type FieldRef, TextField } from "@ui/mobile-soft/text-field";
+import { TextButton } from "@ui/mobile-soft/text-button";
 import { MailIcon } from "../sample-icons";
 import { AccountFrame, AgreementRow, FailureBanner, LinkPair } from "./account-frame";
 import type { Agreement } from "./onboarding";
@@ -139,15 +140,16 @@ export function PhoneLoginPage({
             value={form.code}
             onChangeText={(value) => change({ code: value.replace(/\D/g, "") })}
             error={checked.all ? codeError : undefined}
-            action={{
-              label: sending
-                ? "正在发送"
-                : countdown.left > 0
-                  ? `${countdown.left} 秒后重发`
-                  : "获取验证码",
-              disabled: sending || countdown.left > 0,
-              onPress: send,
-            }}
+            trailing={
+              // 发送中和倒数时只是一行说明，不是能点的操作
+              sending || countdown.left > 0 ? (
+                <Text className="text-soft-md text-soft-text-secondary">
+                  {sending ? "正在发送" : `${countdown.left} 秒后重发`}
+                </Text>
+              ) : (
+                <TextButton label="获取验证码" onPress={send} />
+              )
+            }
             autoComplete="one-time-code"
             keyboardType="number-pad"
             maxLength={6}

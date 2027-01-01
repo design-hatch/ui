@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { FlatList, Keyboard, View } from "react-native";
-import { ActionSheet } from "@ui/mobile-soft/action-sheet";
+import { ActionSheet, ActionSheetItem } from "@ui/mobile-soft/action-sheet";
 import { Avatar } from "@ui/mobile-soft/avatar";
 import { Button } from "@ui/mobile-soft/button";
 import { ChatNotice } from "../../components/chat-notice";
@@ -169,11 +169,15 @@ function Chat({ onClose }: { onClose: () => void }) {
       <ActionSheet
         visible={adding}
         onClose={() => setAdding(false)}
-        items={[
-          { label: "图片", icon: ImageIcon, onPress: () => send("image", "") },
-          { label: "文件", icon: FileTextIcon, onPress: () => send("file", "会议记录.pdf") },
-        ]}
-      />
+        footer={<Button variant="secondary" label="取消" onPress={() => setAdding(false)} />}
+      >
+        <ActionSheetItem label="图片" icon={ImageIcon} onPress={() => send("image", "")} />
+        <ActionSheetItem
+          label="文件"
+          icon={FileTextIcon}
+          onPress={() => send("file", "会议记录.pdf")}
+        />
+      </ActionSheet>
     </View>
   );
 }

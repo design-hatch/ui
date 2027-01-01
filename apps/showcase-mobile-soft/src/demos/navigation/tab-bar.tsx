@@ -8,6 +8,7 @@ import { TabBar, TabPages } from "@ui/mobile-soft/tab-bar";
 import { Text } from "@ui/mobile-soft/text";
 import { TopBar } from "@ui/mobile-soft/top-bar";
 import { useSides } from "@ui/mobile-soft/use-sides";
+import { Badge } from "@ui/mobile-soft/badge";
 import { InPage } from "../../pane";
 import { CalendarIcon, CompassIcon, HouseIcon, MessageIcon } from "../../sample-icons";
 import { Section } from "../../section";
@@ -81,17 +82,28 @@ export function TabBarDemo() {
         <InPage>
           <View className="-mx-4 gap-4">
             <TabBar
-              items={[HOME, { ...CHAT, unread: 3 }, MINE]}
+              items={[HOME, { ...CHAT, badge: <Badge count={3} /> }, MINE]}
               value={three}
               onValueChange={setThree}
             />
             <TabBar
-              items={[HOME, FIND, { ...CHAT, unread: 120 }, { ...MINE, unread: true }]}
+              items={[
+                HOME,
+                FIND,
+                { ...CHAT, badge: <Badge count={120} /> },
+                { ...MINE, badge: <Badge /> },
+              ]}
               value={four}
               onValueChange={setFour}
             />
             <TabBar
-              items={[HOME, FIND, { ...CHAT, unread: 3 }, PLAN, { ...MINE, unread: true }]}
+              items={[
+                HOME,
+                FIND,
+                { ...CHAT, badge: <Badge count={3} /> },
+                PLAN,
+                { ...MINE, badge: <Badge /> },
+              ]}
               value={five}
               onValueChange={setFive}
             />

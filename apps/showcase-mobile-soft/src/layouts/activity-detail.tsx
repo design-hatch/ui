@@ -2,10 +2,10 @@ import { type ComponentRef, type RefObject, useEffect, useRef, useState } from "
 import { type ImageSourcePropType, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
-import { ActionSheet } from "@ui/mobile-soft/action-sheet";
+import { ActionSheet, ActionSheetItem } from "@ui/mobile-soft/action-sheet";
 import { formatDay } from "@ui/base-native/date";
 import { IconButton } from "@ui/mobile-soft/icon-button";
-import { CircleXIcon, EllipsisIcon, MapPinIcon } from "@ui/mobile-soft/icons";
+import { ChevronRightIcon, CircleXIcon, EllipsisIcon, MapPinIcon } from "@ui/mobile-soft/icons";
 import { ImageFill } from "@ui/mobile-soft/image-fill";
 import { type IconComponent, useColor } from "@ui/mobile-soft/lib";
 import { ListGroup, ListItem } from "@ui/mobile-soft/list";
@@ -16,6 +16,8 @@ import { Text } from "@ui/mobile-soft/text";
 import { TopBar, TopBarBack } from "@ui/mobile-soft/top-bar";
 import { useScrolled } from "@ui/base-native/scrolled";
 import { useSides } from "@ui/mobile-soft/use-sides";
+import { TextButton } from "@ui/mobile-soft/text-button";
+import { Button } from "@ui/mobile-soft/button";
 import { InfoActionBar } from "../components/action-bars";
 import {
   BookmarkFilledIcon,
@@ -213,7 +215,15 @@ export function ActivityDetailPage({
           <View className="gap-3">
             <SectionHeader
               title="相关活动"
-              action={{ label: "全部", onPress: () => onOpen("related") }}
+              trailing={
+                <TextButton
+                  tone="secondary"
+                  weight="regular"
+                  trailingIcon={ChevronRightIcon}
+                  label="全部"
+                  onPress={() => onOpen("related")}
+                />
+              }
             />
             <ListGroup divider={100}>
               {activity.related.map((item) => (
@@ -254,22 +264,30 @@ export function ActivityDetailPage({
         className="-mt-6"
       />
 
-      <ActionSheet visible={sheet === "more"} onClose={() => setSheet(undefined)} items={actions} />
+      <ActionSheet
+        visible={sheet === "more"}
+        onClose={() => setSheet(undefined)}
+        footer={<Button variant="secondary" label="取消" onPress={() => setSheet(undefined)} />}
+      >
+        {actions.map((item) => (
+          <ActionSheetItem key={item.label} {...item} />
+        ))}
+      </ActionSheet>
       <ActionSheet
         visible={sheet === "joined"}
         onClose={() => setSheet(undefined)}
         title={activity.title}
         message={`${day} ${activity.time}，${activity.place}`}
-        items={[
-          { icon: TicketIcon, label: "查看凭证", onPress: onViewTicket },
-          {
-            icon: CircleXIcon,
-            label: "取消报名",
-            onPress: () => setCanceling(true),
-            danger: true,
-          },
-        ]}
-      />
+        footer={<Button variant="secondary" label="取消" onPress={() => setSheet(undefined)} />}
+      >
+        <ActionSheetItem icon={TicketIcon} label="查看凭证" onPress={onViewTicket} />
+        <ActionSheetItem
+          icon={CircleXIcon}
+          label="取消报名"
+          onPress={() => setCanceling(true)}
+          danger
+        />
+      </ActionSheet>
       <ConfirmDialog
         visible={canceling}
         title="取消这次报名？"

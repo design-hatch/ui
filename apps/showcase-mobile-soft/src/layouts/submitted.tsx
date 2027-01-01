@@ -3,6 +3,8 @@ import { PageState } from "@ui/mobile-soft/page-state";
 import { formatDay } from "@ui/base-native/date";
 import { StateArea } from "@ui/mobile-soft/state-area";
 import { TopBar, TopBarBack } from "@ui/mobile-soft/top-bar";
+import { Button } from "@ui/mobile-soft/button";
+import { StatusIcon } from "@ui/mobile-soft/status-icon";
 import type { Activity } from "./activity-detail";
 
 /** 设计稿“状态_提交成功”：不放返回按钮，免得回到已经提交的表单 */
@@ -27,11 +29,16 @@ export function SignedUpPage({
       <TopBar />
       <StateArea>
         <PageState
-          type="success"
+          tone="success"
+          icon={<StatusIcon tone="success" size={56} />}
           title="报名成功"
           message={`${day} ${activity.time}，${activity.place}见。`}
-          primary={{ label: "完成", onPress: onDone }}
-          secondary={{ label: "查看活动", onPress: onViewActivity }}
+          actions={
+            <>
+              <Button label="完成" onPress={onDone} />
+              <Button variant="ghost" label="查看活动" onPress={onViewActivity} />
+            </>
+          }
         />
       </StateArea>
     </View>
@@ -53,11 +60,16 @@ export function SignUpFailedPage({
       <TopBar title="报名" leading={<TopBarBack onPress={onBack} />} />
       <StateArea>
         <PageState
-          type="failed"
+          tone="error"
+          icon={<StatusIcon tone="error" size={56} />}
           title="报名没有提交成功"
           message="网络中断了，填好的内容都还在。"
-          primary={{ label: "重新提交", onPress: onRetry }}
-          secondary={{ label: "返回修改", onPress: onEdit }}
+          actions={
+            <>
+              <Button label="重新提交" onPress={onRetry} />
+              <Button variant="ghost" label="返回修改" onPress={onEdit} />
+            </>
+          }
         />
       </StateArea>
     </View>

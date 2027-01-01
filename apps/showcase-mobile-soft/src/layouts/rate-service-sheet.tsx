@@ -72,7 +72,6 @@ export function RateServiceSheet({
               {tags.map((tag) => (
                 <Chip
                   key={tag}
-                  sunken
                   label={tag}
                   selected={rating.tags.includes(tag)}
                   onPress={() => toggle(tag)}
@@ -80,7 +79,6 @@ export function RateServiceSheet({
               ))}
             </View>
             <TextArea
-              sunken
               label="想说的话"
               requirement="选填"
               placeholder="还有什么想告诉我们的"

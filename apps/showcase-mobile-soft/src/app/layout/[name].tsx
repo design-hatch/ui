@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { PageState } from "@ui/mobile-soft/page-state";
 import { StateArea } from "@ui/mobile-soft/state-area";
 import { TopBar, TopBarBack } from "@ui/mobile-soft/top-bar";
+import { InboxIcon } from "@ui/mobile-soft/icons";
 import { SCREENS } from "../../layouts/catalog";
 import type { ScreenName } from "../../layouts/names";
 
@@ -16,7 +17,7 @@ export default function LayoutScreen() {
     <View className="flex-1 bg-soft-bg-page">
       <TopBar title={name} leading={<TopBarBack onPress={router.back} />} />
       <StateArea>
-        <PageState type="empty" title="这一屏还没做" />
+        <PageState icon={InboxIcon} title="这一屏还没做" />
       </StateArea>
     </View>
   );

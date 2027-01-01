@@ -1,5 +1,6 @@
 import { UserIcon } from "@ui/mobile-soft/icons";
 import type { TabBarItem } from "@ui/mobile-soft/tab-bar";
+import { Badge } from "@ui/mobile-soft/badge";
 import { CompassIcon, HouseIcon, MessageIcon } from "../sample-icons";
 
 export type SampleTab = "index" | "discover" | "messages" | "me";
@@ -8,6 +9,6 @@ export type SampleTab = "index" | "discover" | "messages" | "me";
 export const TABS: readonly TabBarItem<SampleTab>[] = [
   { value: "index", label: "首页", icon: HouseIcon },
   { value: "discover", label: "发现", icon: CompassIcon },
-  { value: "messages", label: "消息", icon: MessageIcon, unread: 3 },
+  { value: "messages", label: "消息", icon: MessageIcon, badge: <Badge count={3} /> },
   { value: "me", label: "我的", icon: UserIcon },
 ];

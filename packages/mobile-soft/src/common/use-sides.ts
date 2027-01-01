@@ -21,7 +21,7 @@ export function useSides(gap = 0) {
 
 /**
  * 底部弹出的一层最宽 560 并居中，这里取里面的内容还要让出多少：只有碰到左右安全区时才要，例如合上的 iPhone Duo。
- * 从 Sheet 弹出的不用管，自己排布的用，例如地图上的弹层
+ * 从 Sheet 弹出的不用管，自己排布的用，例如停在几档的面板 SnapSheet
  */
 export function useSheetSides() {
   return useSheetFrame({ insets: useSafeAreaInsets(), widest: WIDEST }).panel;

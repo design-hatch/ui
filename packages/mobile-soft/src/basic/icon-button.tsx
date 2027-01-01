@@ -1,23 +1,34 @@
+import type { ReactNode } from "react";
 import { Pressable, type PressableProps, View } from "react-native";
-import { useSurface } from "../common/environment";
+import { useDisabled, useSurface } from "../common/environment";
 import { cx, type IconComponent, useColor } from "../common/lib";
 
 export type IconButtonVariant = "ghost" | "subtle" | "elevated" | "primary" | "media";
 export type IconButtonSize = "lg" | "sm";
 
-/** pressed 是按下时叠在底色上面的一层 */
-const LOOKS: Record<IconButtonVariant, { box: string; icon: string; pressed: string }> = {
+/** pressed 是按下时叠在底色上面的一层；ring 是角标外面那一圈的颜色，和按钮的底色一样 */
+const LOOKS: Record<
+  IconButtonVariant,
+  { box: string; icon: string; pressed: string; ring?: string }
+> = {
   ghost: { box: "", icon: "text-primary", pressed: "bg-soft-bg-pressed" },
-  subtle: { box: "bg-soft-brand-muted", icon: "brand-text", pressed: "bg-soft-bg-pressed" },
+  subtle: {
+    box: "bg-soft-brand-muted",
+    icon: "brand-text",
+    pressed: "bg-soft-bg-pressed",
+    ring: "bg-soft-brand-muted",
+  },
   elevated: {
     box: "bg-soft-bg-raised shadow-soft-sm",
     icon: "text-primary",
     pressed: "bg-soft-bg-pressed",
+    ring: "bg-soft-bg-raised",
   },
   primary: {
     box: "bg-soft-brand-solid",
     icon: "brand-on-solid",
     pressed: "bg-soft-brand-solid-pressed",
+    ring: "bg-soft-brand-solid",
   },
   // 画面上：盖在照片和相机画面上，按下时再压暗一层
   media: {
@@ -27,8 +38,26 @@ const LOOKS: Record<IconButtonVariant, { box: string; icon: string; pressed: str
   },
 };
 
+/** 透明的按钮没有自己的底色，角标外面那一圈跟着所在的底色走 */
+const RINGS: Partial<Record<string, string>> = {
+  page: "bg-soft-bg-page",
+  surface: "bg-soft-bg-surface",
+  sunken: "bg-soft-bg-sunken",
+};
+
 export type IconButtonProps = {
   icon: IconComponent;
+  /**
+   * 不传时看放在什么上面：平时是透明的 ghost；盖在封面图、地图上换成垫白底的 elevated，
+   * 盖在相机、全屏看图上换成垫深色的 media，不然看不清
+   */
+  variant?: IconButtonVariant;
+  size?: IconButtonSize;
+  /**
+   * 角标，叠在图标的右上角，一般放 Badge。外面自动描一圈 2 的底色，把它和图标分开；
+   * 盖在画面上的 media 不描
+   */
+  badge?: ReactNode;
   onPress?: () => void;
   disabled?: boolean;
   /**
@@ -39,19 +68,7 @@ export type IconButtonProps = {
   /** 只用来排布，例如 self-end */
   className?: string;
   testID?: string;
-} & (
-  | {
-      /**
-       * 不传时看放在什么上面：平时是透明的 ghost；盖在封面图、地图上换成垫白底的 elevated，
-       * 盖在相机、全屏看图上换成垫深色的 media，不然看不清
-       */
-      variant?: "ghost";
-      size?: "lg";
-      /** 红点：有新消息时用，不写数量。只有 48 的透明按钮可以带，垫了底的不显示 */
-      dot?: boolean;
-    }
-  | { variant?: IconButtonVariant; size?: IconButtonSize; dot?: false }
-);
+};
 
 /** 没写 variant 时，放在这些上面的换一种样子 */
 const ON_PICTURE: Partial<Record<string, IconButtonVariant>> = {
@@ -65,16 +82,17 @@ export function IconButton({
   onPress,
   variant: wantsVariant,
   size = "lg",
-  disabled = false,
-  dot: wantsDot = false,
+  disabled: wantsDisabled,
+  badge,
   hitSlop = size === "sm" ? 8 : undefined,
   className,
   testID,
 }: IconButtonProps) {
+  const disabled = useDisabled(wantsDisabled);
   const surface = useSurface();
   const variant = wantsVariant ?? ON_PICTURE[surface] ?? "ghost";
-  const dot = wantsDot && variant === "ghost";
   const look = LOOKS[variant];
+  const ring = variant === "ghost" ? RINGS[surface] : look.ring;
   // 画面上的按钮禁用时底色不变，只把图标变淡
   const faded = disabled && variant === "media";
   const greyed = disabled && !faded;
@@ -108,8 +126,17 @@ export function IconButton({
           />
           <View className={cx(faded && "opacity-40")}>
             <Icon size={size === "lg" ? 24 : 20} color={color} />
-            {dot && (
-              <View className="absolute -top-[3px] left-3 h-3.5 w-3.5 rounded-soft-full border-2 border-soft-bg-page bg-soft-error-solid" />
+            {badge !== undefined && badge !== null && badge !== false && (
+              // 和按钮一样大的一块，中心对着图标右上角往里一点的地方，角标在里面居中
+              <View
+                pointerEvents="none"
+                className={cx(
+                  "absolute h-12 w-12 items-center justify-center",
+                  size === "lg" ? "-left-[5px] -top-5" : "-left-2 -top-[21px]",
+                )}
+              >
+                <View className={cx("rounded-soft-full p-0.5", ring)}>{badge}</View>
+              </View>
             )}
           </View>
         </View>

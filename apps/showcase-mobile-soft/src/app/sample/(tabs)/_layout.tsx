@@ -108,7 +108,7 @@ function SampleTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
     <TabBar
       // 没登录，或者没有对话，就没有未读
       items={
-        signedIn && messages.length > 0 ? TABS : TABS.map((tab) => ({ ...tab, unread: undefined }))
+        signedIn && messages.length > 0 ? TABS : TABS.map((tab) => ({ ...tab, badge: undefined }))
       }
       value={current?.name as SampleTab}
       onValueChange={press}

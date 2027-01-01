@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { Banner } from "@ui/mobile-soft/banner";
 import { toast } from "@ui/mobile-soft/toast";
+import { TextButton } from "@ui/mobile-soft/text-button";
 
 /** 设计稿“状态_断网 · 有内容”：断网前加载过的内容照样能看，只在最上面放一条横幅 */
 export function OfflineBanner({
@@ -28,7 +29,7 @@ export function OfflineBanner({
       tone="warning"
       title="网络连接已断开"
       message="显示的是上次加载的内容。"
-      action={{ label: "重试", onPress: refresh }}
+      actions={<TextButton tone="warning" weight="semibold" label="重试" onPress={refresh} />}
       visible={visible}
       className={className}
     />

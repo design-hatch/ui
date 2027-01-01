@@ -1,18 +1,25 @@
 import { Children, isValidElement, type ReactNode, useState } from "react";
 import { Image, type ImageSourcePropType, View } from "react-native";
+import { useSurface } from "../common/environment";
 import { UserIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { Text } from "../common/text";
 
 export type AvatarSize = "sm" | "md" | "lg" | "xl";
 
-/** 边长 32、40、56、80，字号、图标和在线圆点跟着变 */
+/** 边长 32、40、56、80，字号和图标跟着变 */
 const SIZES = {
-  sm: { side: 32, box: "h-8 w-8", text: "text-soft-sm", icon: 16, dot: "h-3 w-3" },
-  md: { side: 40, box: "h-10 w-10", text: "text-soft-lg", icon: 20, dot: "h-3 w-3" },
-  lg: { side: 56, box: "h-14 w-14", text: "text-soft-2xl", icon: 28, dot: "h-4 w-4" },
-  xl: { side: 80, box: "h-20 w-20", text: "text-soft-4xl", icon: 40, dot: "h-4 w-4" },
+  sm: { side: 32, box: "h-8 w-8", text: "text-soft-sm", icon: 16 },
+  md: { side: 40, box: "h-10 w-10", text: "text-soft-lg", icon: 20 },
+  lg: { side: 56, box: "h-14 w-14", text: "text-soft-2xl", icon: 28 },
+  xl: { side: 80, box: "h-20 w-20", text: "text-soft-4xl", icon: 40 },
 } as const;
+
+/** 角标外面那一圈的颜色，跟着头像所在的底色走 */
+const RINGS: Partial<Record<string, string>> = {
+  page: "bg-soft-bg-page",
+  sunken: "bg-soft-bg-sunken",
+};
 
 /**
  * 没有图片时显示的一个字，一般是名字的第一个。
@@ -25,14 +32,16 @@ function initialOf(name = "") {
 }
 
 export type AvatarProps = {
-  /** 名字。没有图片时显示其中一个字，例如“张三”是“张”，“小林”是“林” */
+  /** 名字。没有图片时显示其中一个字，取哪个字见上面的 initialOf */
   name?: string;
   image?: ImageSourcePropType;
   /** 名字和图片都没有时显示的图标，默认是人形 */
   icon?: IconComponent;
   size?: AvatarSize;
-  /** 显示在线状态的圆点 */
-  online?: boolean;
+  /** 角标，叠在头像的角上，一般放 Badge。外面自动描一圈 2 的底色，把它和头像分开 */
+  badge?: ReactNode;
+  /** 角标放在右上角还是右下角，默认右上角 */
+  badgePosition?: "top" | "bottom";
   /** 只用来排布 */
   className?: string;
 };
@@ -43,9 +52,11 @@ export function Avatar({
   image,
   icon: Icon = UserIcon,
   size = "md",
-  online = false,
+  badge,
+  badgePosition = "top",
   className,
 }: AvatarProps) {
+  const surface = useSurface();
   const key = JSON.stringify(image);
   // 记住加载好的是哪一张，换了图就重新算。不用 onLoadStart：iOS 上图片能马上拿到时，它比 onLoad 还晚到
   const [loadedKey, setLoadedKey] = useState<string>();
@@ -84,13 +95,19 @@ export function Avatar({
           />
         </View>
       )}
-      {online && (
+      {badge !== undefined && badge !== null && badge !== false && (
+        // 比头像宽的一块，右边对齐：小头像上的“99+”比头像还宽，直接叠在头像上会被挤成两行
         <View
+          pointerEvents="none"
           className={cx(
-            "absolute bottom-0 right-0 rounded-soft-full border-2 border-soft-bg-surface bg-soft-success-solid",
-            dimension.dot,
+            "absolute right-0 w-16 items-end",
+            badgePosition === "top" ? "top-0" : "bottom-0",
           )}
-        />
+        >
+          <View className={cx("rounded-soft-full p-0.5", RINGS[surface] ?? "bg-soft-bg-surface")}>
+            {badge}
+          </View>
+        </View>
       )}
     </View>
   );

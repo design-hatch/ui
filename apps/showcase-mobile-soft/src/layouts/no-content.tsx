@@ -3,6 +3,8 @@ import { View } from "react-native";
 import { PageState } from "@ui/mobile-soft/page-state";
 import { StateArea } from "@ui/mobile-soft/state-area";
 import { TopBar, TopBarBack } from "@ui/mobile-soft/top-bar";
+import { HourglassIcon, LockIcon } from "@ui/mobile-soft/icons";
+import { Button } from "@ui/mobile-soft/button";
 import { FileXIcon, StarIcon } from "../sample-icons";
 
 /** 顶部栏一直留着，随时能返回 */
@@ -28,11 +30,10 @@ export function EmptySavedPage({ onBack, onBrowse }: { onBack: () => void; onBro
   return (
     <Frame title="我的收藏" onBack={onBack}>
       <PageState
-        type="empty"
         icon={StarIcon}
         title="还没有收藏"
         message="看到喜欢的内容，点星星就会放到这里。"
-        primary={{ label: "去看看", onPress: onBrowse }}
+        actions={<Button label="去看看" onPress={onBrowse} />}
       />
     </Frame>
   );
@@ -49,11 +50,11 @@ export function ActivityDeletedPage({
   return (
     <Frame title="活动详情" onBack={onBack}>
       <PageState
-        type="error"
+        tone="neutral"
         icon={FileXIcon}
         title="内容已经删除"
         message="看不到这个活动了，去看看别的吧。"
-        primary={{ label: "看其他活动", onPress: onBrowse }}
+        actions={<Button label="看其他活动" onPress={onBrowse} />}
       />
     </Frame>
   );
@@ -83,15 +84,20 @@ export function AlbumForbiddenPage({
   return (
     <Frame title="共享相册" onBack={onBack}>
       <PageState
-        type="forbidden"
+        tone="neutral"
+        icon={LockIcon}
         title="这个相册没有共享给你"
         message="可以向小林申请，通过后会通知你。"
-        primary={{
-          label: APPLY[status],
-          status,
-          onPress: status === "done" ? undefined : apply,
-        }}
-        secondary={{ label: "返回", onPress: onBack }}
+        actions={
+          <>
+            <Button
+              label={APPLY[status]}
+              status={status}
+              onPress={status === "done" ? undefined : apply}
+            />
+            <Button variant="ghost" label="返回" onPress={onBack} />
+          </>
+        }
       />
     </Frame>
   );
@@ -110,11 +116,19 @@ export function AlbumExportPage({
   return (
     <Frame title="导出相册" onBack={onBack}>
       <PageState
-        type="processing"
+        icon={HourglassIcon}
         title="正在打包 48 张照片"
         message={`大约 ${minutes} 分钟，做好以后会通知你。`}
-        primary={{ label: "知道了", onPress: onBack }}
-        secondary={{ label: "刷新进度", onPress: () => setMinutes(onRefresh(minutes)) }}
+        actions={
+          <>
+            <Button label="知道了" onPress={onBack} />
+            <Button
+              variant="ghost"
+              label="刷新进度"
+              onPress={() => setMinutes(onRefresh(minutes))}
+            />
+          </>
+        }
       />
     </Frame>
   );

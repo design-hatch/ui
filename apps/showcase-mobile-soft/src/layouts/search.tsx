@@ -15,6 +15,7 @@ import { Tabs } from "@ui/mobile-soft/tabs";
 import { TopBar, TopBarBack } from "@ui/mobile-soft/top-bar";
 import { useScrolled } from "@ui/base-native/scrolled";
 import { useSides } from "@ui/mobile-soft/use-sides";
+import { IconButton } from "@ui/mobile-soft/icon-button";
 import { ArrowUpLeftIcon, SearchXIcon } from "../sample-icons";
 import { LoadFailed } from "./load-failed";
 
@@ -227,7 +228,6 @@ export function SearchPage({
           }}
         >
           <PageState
-            type="empty"
             icon={SearchXIcon}
             title="没有找到相关内容"
             message={`没有和“${searched}”有关的结果。换个说法，或者用更短的词试试。`}
@@ -253,7 +253,10 @@ function Words({
 }) {
   return (
     <View className="gap-3">
-      <SectionHeader title={title} action={onClear && { icon: TrashIcon, onPress: onClear }} />
+      <SectionHeader
+        title={title}
+        trailing={onClear && <IconButton size="sm" icon={TrashIcon} onPress={onClear} />}
+      />
       <View className="flex-row flex-wrap gap-2">
         {words.map((word) => (
           <Chip key={word} label={word} onPress={() => onPress(word)} />

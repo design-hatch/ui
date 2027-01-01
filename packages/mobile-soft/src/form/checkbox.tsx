@@ -4,6 +4,7 @@ import { ChoiceRow, type ChoiceRowProps } from "../parts/choice-row";
 import { CheckIcon, MinusIcon } from "../common/icons";
 import { cx, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
+import { useDisabled } from "../common/environment";
 
 /** mixed 是部分选中，用在“全选”上：下面只选了一部分 */
 export type CheckboxValue = boolean | "mixed";
@@ -18,7 +19,7 @@ export type CheckboxProps = ChoiceRowProps & {
 
 /** 复选 Checkbox：用于多选或同意条款 */
 export function Checkbox({ value, onValueChange, error = false, ...row }: CheckboxProps) {
-  const { disabled } = row;
+  const disabled = useDisabled(row.disabled);
   // 部分选中当作没全选，点一下变成已选
   const toggle = useToggle(value === true, (next) => onValueChange?.(next));
   const filled = value !== false;

@@ -74,14 +74,15 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 
 - 过不了的由应用用控件和容器拼，放在应用自己的 `components/` 里。几个应用都要同一个成品也不收进来：能收的只有去掉内容以后剩下的、和内容无关的形态或行为。
 - 拼不出来说明组件库缺口子，补的是容器的插槽或控件的参数，不是把成品放进来。
-- 参数怎么写才算灵活、放在一起怎么互相适应，见[移动端的约定](mobile/conventions.md#组件的参数)。现有组件还没有都改到这个标准，见[组件清单](mobile/components.md#还要调整的)。
+- 名字这一关 `pnpm check` 会按词表查，见[移动端的约定](mobile/conventions.md#名字和变体)；参数和变体这两关查不了，靠写的人和[矩阵](mobile/showcase.md#矩阵)。
+- 参数怎么写才算灵活、放在一起怎么互相适应，见[移动端的约定](mobile/conventions.md#组件的参数)。`soft` 的组件都照这个标准改过了，改了什么见[组件清单](mobile/components.md#参数都照新标准改过了)；`dense` 还是原来的参数。
 
 基础库和组件库这样分：
 
 - 基础库 `packages/base-native/` 放行为：弹层排队、键盘、手势、输入状态。不出现类名、颜色值和字号，不引用 `nativewind`，也不引用任何组件库。只返回状态和要展开的属性，不替组件库决定结构。
 - 组件库 `packages/mobile-<风格名>/` 放一套风格的控件和容器，和这套风格的变量：结构、类名、时长和缓动、宽度上限。引用基础库，组件库之间不互相引用。
 - 拿不准时看换一套风格要不要改：要改的留在组件库，不用改的进基础库。基础库对外的名字、参数和返回值改了算不兼容，每套组件库都要跟着改，所以先改[行为规格](mobile/behavior.md)，再改代码。
-- `pnpm check` 查这几条边界（`packages/registry-builder/src/boundaries.ts`）：基础库里没有类名、颜色值、字号和组件库的前缀，不引用 `nativewind`；基础库不引用组件库，组件库之间不互相引用；组件库不直接用 `Modal`、`Keyboard`、`usePanGesture`，例外只有地图用的 `map-sheet`，写在那里的 `NOT_THROUGH_BASE`。
+- `pnpm check` 查这几条边界（`packages/registry-builder/src/boundaries.ts`）：基础库里没有类名、颜色值、字号和组件库的前缀，不引用 `nativewind`；基础库不引用组件库，组件库之间不互相引用；组件库不直接用 `Modal`、`Keyboard`、`usePanGesture`，例外只有停在三档的面板 `snap-sheet`，写在那里的 `NOT_THROUGH_BASE`。
 - 应用按文件引用基础库，例如 `@ui/base-native/keyboard`，不带目录。
 
 ### 基础库的源码
@@ -117,7 +118,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 - `src/demos/` 放组件示例。分类目录和文件名跟组件源码里的一样，例如 `demos/basic/button.tsx`，每个文件只导出一个组件。对外的组件都要有示例，组件换分类、改名或删掉时示例跟着改，缺了、放错了、多出来的 `pnpm check` 会报。
 - 应用里的分类和组件按 `catalog.ts` 或 `registry.ts` 登记的顺序排，新增示例时不用改别的文件。
 - 几个示例共用的部件放在 `src/` 里，不放进 `demos/`。
-- 移动端第一套另有 `src/components/` 和 `src/combos/`：前者是用组件库拼的成品，后者是它们的示例，见[移动端的展示应用](mobile/showcase.md#谁能引用谁)。
+- 移动端第一套另有 `src/components/` 和 `src/combos/`：前者是用组件库拼的成品，后者是它们的示例和组合的矩阵，见[移动端的展示应用](mobile/showcase.md#谁能引用谁)。
 - `src/layouts/` 放整页布局，`src/samples/` 放示例数据。谁能引用示例数据各端不同，见各端的展示应用。
 
 ## 新增一个端

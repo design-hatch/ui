@@ -1,4 +1,8 @@
-import { useDisabled, usePressed, useSurface } from "@ui/base-native/environment";
+import {
+  useDisabled as useOuterDisabled,
+  usePressed,
+  useSurface,
+} from "@ui/base-native/environment";
 import { useColor } from "./lib";
 
 /**
@@ -9,10 +13,17 @@ export {
   Environment,
   type EnvironmentProps,
   type Surface,
-  useDisabled,
   usePressed,
   useSurface,
 } from "@ui/base-native/environment";
+
+/**
+ * 是不是禁用：自己传了 disabled，或者所在的容器禁用了。带 disabled 参数的控件都这样算，
+ * 所以禁用的行、卡片、输入框里的按钮、开关不用再一个个传。应用自己写的内容不带参数调用，只读环境
+ */
+export function useDisabled(disabled = false): boolean {
+  return useOuterDisabled() || disabled;
+}
 
 /** 文字和图标的深浅：主要、次要、再浅一档 */
 export type Tone = "primary" | "secondary" | "tertiary";

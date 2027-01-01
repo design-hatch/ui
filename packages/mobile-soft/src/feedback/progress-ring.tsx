@@ -32,7 +32,7 @@ export type ProgressRingProps = {
   className?: string;
 };
 
-/** 环形进度 ProgressRing：放在图片、文件这类内容上，没有地方写说明时用 */
+/** 环形进度 ProgressRing：盖在一块内容上，没有地方写说明时用 */
 export function ProgressRing({
   value,
   state = "running",

@@ -1,10 +1,14 @@
 import { useState } from "react";
 import { View } from "react-native";
 import { Chip } from "@ui/mobile-soft/chip";
-import { FilterDropdown, FilterGroup, FilterOption } from "@ui/mobile-soft/filter-dropdown";
-import { cx } from "@ui/mobile-soft/lib";
+import { FilterDropdown } from "@ui/mobile-soft/filter-dropdown";
+import { cx, useColor } from "@ui/mobile-soft/lib";
 import { ListGroup, ListItem } from "@ui/mobile-soft/list";
+import { OptionRow } from "@ui/mobile-soft/option-row";
+import { Button } from "@ui/mobile-soft/button";
+import { CheckIcon } from "@ui/mobile-soft/icons";
 import { InPage } from "../../pane";
+import { ChipGroup } from "../../components/chip-group";
 import { Section } from "../../section";
 
 const SORTS = ["综合排序", "最新", "最早"];
@@ -12,6 +16,12 @@ const GROUPS = [
   { title: "条件一", options: ["选项一", "选项二", "选项三", "选项四", "长一些的选项五"] },
   { title: "条件二", options: ["选项六", "选项七"] },
 ];
+
+/** 选中那一行后面的勾 */
+function Check() {
+  const color = useColor("brand-text");
+  return <CheckIcon size={20} color={color} />;
+}
 
 export function FilterDropdownDemo() {
   const [open, setOpen] = useState<"sort" | "more" | null>(null);
@@ -60,24 +70,35 @@ export function FilterDropdownDemo() {
             <FilterDropdown
               visible={open !== null}
               onClose={() => setOpen(null)}
-              {...(open === "more" && {
-                primary: {
-                  label: "查看结果",
-                  onPress: () => {
-                    setChosen(draft);
-                    setOpen(null);
-                  },
-                },
-                secondary: { label: "重置", onPress: () => setDraft([]) },
-              })}
+              // 要选好几样的，点了按钮才生效：按钮放在 footer
+              footer={
+                open === "more" && (
+                  <>
+                    <Button
+                      variant="secondary"
+                      label="重置"
+                      onPress={() => setDraft([])}
+                      className="min-w-22"
+                    />
+                    <Button
+                      label="查看结果"
+                      onPress={() => {
+                        setChosen(draft);
+                        setOpen(null);
+                      }}
+                      className="flex-1"
+                    />
+                  </>
+                )
+              }
             >
-              {open === "more"
-                ? GROUPS.map(({ title, options }) => (
-                    <FilterGroup key={title} title={title}>
+              {open === "more" ? (
+                <View className="gap-5 pt-1">
+                  {GROUPS.map(({ title, options }) => (
+                    <ChipGroup key={title} title={title}>
                       {options.map((option) => (
                         <Chip
                           key={option}
-                          sunken
                           label={option}
                           selected={draft.includes(option)}
                           onPress={() =>
@@ -89,20 +110,26 @@ export function FilterDropdownDemo() {
                           }
                         />
                       ))}
-                    </FilterGroup>
-                  ))
-                : [...SORTS, "不可选"].map((option) => (
-                    <FilterOption
-                      key={option}
-                      label={option}
-                      selected={sort === option}
-                      disabled={option === "不可选"}
-                      onPress={() => {
-                        setSort(option);
-                        setOpen(null);
-                      }}
-                    />
+                    </ChipGroup>
                   ))}
+                </View>
+              ) : (
+                // 几行里选一行的，点了就生效
+                [...SORTS, "不可选"].map((option) => (
+                  <OptionRow
+                    key={option}
+                    selected={sort === option}
+                    disabled={option === "不可选"}
+                    trailing={sort === option && <Check />}
+                    onPress={() => {
+                      setSort(option);
+                      setOpen(null);
+                    }}
+                  >
+                    {option}
+                  </OptionRow>
+                ))
+              )}
             </FilterDropdown>
           </View>
         </View>

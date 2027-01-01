@@ -100,7 +100,6 @@ export function MessagesPage({
         loadMore={messages.length > 0 ? loadMore : undefined}
         ListEmptyComponent={
           <PageState
-            type="empty"
             icon={MessageIcon}
             title="还没有消息"
             message="有人给你发消息时，会显示在这里。"
