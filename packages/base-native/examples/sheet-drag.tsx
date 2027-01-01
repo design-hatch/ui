@@ -3,8 +3,7 @@ import { View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated, { type SharedValue } from "react-native-reanimated";
 import type { Motion } from "@ui/base-native/motion";
-import { useSheetDrag } from "@ui/base-native/sheet-drag";
-import { useSheetList } from "@ui/base-native/sheet-list";
+import { useSheetDrag, useSheetList } from "@ui/base-native/sheet-drag";
 
 // 用法示例，只做类型检查，不打进包。写在 Overlay 的 children 里面。
 

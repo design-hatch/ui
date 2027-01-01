@@ -1,6 +1,6 @@
 import { type CalendarRange, type DayState, useCalendar } from "@ui/base-native/calendar";
 import { formatMonth } from "@ui/base-native/date";
-import { usePackedPressable } from "@ui/base-native/packed-pressable";
+import { usePressable } from "@ui/base-native/pressable";
 import { Pressable, View } from "react-native";
 import { FadeLayer } from "../common/fade-layer";
 import { IconButton } from "../basic/icon-button";
@@ -150,7 +150,8 @@ function dayText(state: DayState, today: boolean): string {
 export function DayCell({ day, state = "default", today = false, onPress }: DayCellProps) {
   const filled = state === "selected" || state === "range-start" || state === "range-end";
   const bar = BARS[state];
-  const cell = usePackedPressable({
+  const cell = usePressable({
+    packed: true,
     disabled: !onPress,
     onPress,
   });

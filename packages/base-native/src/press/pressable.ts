@@ -1,7 +1,10 @@
 import type { PressableProps } from "react-native";
-import { allSides } from "./internal/press-state";
+import { allSides, upAndDown } from "./internal/press-state";
 import { useSwept } from "./internal/swept";
 import { useTouchArea } from "./internal/touch-area";
+
+export { sweptSideways } from "./internal/press-state";
+export { useTouchArea } from "./internal/touch-area";
 
 export type PressableOptions = {
   /** 点按时调用。不能点的时候不会调用 */
@@ -12,6 +15,11 @@ export type PressableOptions = {
   loading?: boolean;
   /** 列表里的一条：横着划过再松手不算点击。按下的样子也要跟着去掉，见 swept */
   row?: boolean;
+  /**
+   * 左右紧挨着的一排控件，例如分段控件的每一段、日历的一天：点按区域只补上下，左右补了会伸进旁边那一个。
+   * 默认四边都补
+   */
+  packed?: boolean;
 };
 
 export type PressableState = {
@@ -45,6 +53,7 @@ export function usePressable({
   disabled = false,
   loading = false,
   row = false,
+  packed = false,
 }: PressableOptions): PressableState {
   const { slop, measure } = useTouchArea();
   const sweep = useSwept(onPress);
@@ -54,7 +63,7 @@ export function usePressable({
     swept: row && sweep.swept,
     props: {
       disabled: inactive,
-      hitSlop: allSides(slop),
+      hitSlop: packed ? upAndDown(slop) : allSides(slop),
       onLayout: measure,
       ...(row ? sweep.props : { onPress }),
     },

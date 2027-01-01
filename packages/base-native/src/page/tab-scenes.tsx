@@ -8,9 +8,8 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import type { Motion } from "../motion/motion";
-import { Outer, useOverlayScope } from "../overlay/internal/overlay-scope";
-import { presenceTiming } from "../motion/internal/presence-timing";
+import { type Motion, presenceTiming } from "../motion/motion";
+import { OverlayScope } from "../overlay/overlay";
 import { sceneDirection } from "./internal/scene-direction";
 
 export type TabScenesProps<Value extends string> = {
@@ -86,7 +85,6 @@ function Scene({ motion, active, from, to, animated, children }: SceneProps) {
   // 淡出放完才收起来；收起来的页面还留着，只是不画
   const [hidden, setHidden] = useState(!active);
   if (active && hidden) setHidden(false);
-  const { scope, busy } = useOverlayScope(active);
 
   useEffect(() => {
     if (!animated) return;
@@ -112,12 +110,16 @@ function Scene({ motion, active, from, to, animated, children }: SceneProps) {
     transform: [{ translateX: shift.get() }],
   }));
   return (
-    <Animated.View
-      pointerEvents={active ? "auto" : "none"}
-      // 不写 zIndex：外层的 View 会被原生合并掉，页面会跑到标签栏上面
-      style={[StyleSheet.absoluteFill, { display: hidden && !busy ? "none" : "flex" }, style]}
-    >
-      <Outer value={scope}>{children}</Outer>
-    </Animated.View>
+    <OverlayScope active={active}>
+      {(busy) => (
+        <Animated.View
+          pointerEvents={active ? "auto" : "none"}
+          // 不写 zIndex：外层的 View 会被原生合并掉，页面会跑到标签栏上面
+          style={[StyleSheet.absoluteFill, { display: hidden && !busy ? "none" : "flex" }, style]}
+        >
+          {children}
+        </Animated.View>
+      )}
+    </OverlayScope>
   );
 }
