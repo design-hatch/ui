@@ -1908,14 +1908,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:M5Yz2V/T:K2RNO4": {
                                           "content": "导入"
@@ -4561,14 +4558,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:M5Yz2V/T:K2RNO4": {
                                           "content": "导入"
@@ -8232,14 +8226,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:M5Yz2V/T:K2RNO4": {
                                           "content": "导入"
@@ -10877,14 +10868,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:M5Yz2V/T:K2RNO4": {
                                           "content": "导入"
@@ -13425,14 +13413,11 @@
                                   "name": "页头",
                                   "width": "fill_container",
                                   "variant": {
-                                    "type": "list"
+                                    "type": "bar"
                                   },
                                   "descendants": {
                                     "T:XItTp": {
                                       "content": "全部内容"
-                                    },
-                                    "T:nXmZ9": {
-                                      "content": "管理所有内容，按状态、部门和负责人查找。"
                                     },
                                     "T:M5Yz2V/T:K2RNO4": {
                                       "content": "导入"
@@ -22483,14 +22468,11 @@
                                   "name": "页头",
                                   "width": "fill_container",
                                   "variant": {
-                                    "type": "list"
+                                    "type": "bar"
                                   },
                                   "descendants": {
                                     "T:XItTp": {
                                       "content": "全部内容"
-                                    },
-                                    "T:nXmZ9": {
-                                      "content": "管理所有内容，按状态、部门和负责人查找。"
                                     },
                                     "T:M5Yz2V/T:K2RNO4": {
                                       "content": "导入"
@@ -24742,14 +24724,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:RRlqG": {
                                           "enabled": true,
@@ -31981,8 +31960,9 @@
                                         "T:R6sRv": {
                                           "content": "接入数据后，这里会每 5 分钟更新一次。"
                                         },
-                                        "T:lCNdu": {
-                                          "content": "去接入"
+                                        "T:L5GNJ0/T:PuIhA": {
+                                          "content": "去接入",
+                                          "fontWeight": "$T:font-weight-medium"
                                         }
                                       }
                                     },
@@ -32142,11 +32122,11 @@
                                                       "id": "wcheq",
                                                       "type": "ref",
                                                       "ref": "T:qPyjd",
-                                                      "name": "空状态",
+                                                      "name": "整页状态",
                                                       "width": "fill_container",
                                                       "variant": {
-                                                        "type": "empty",
-                                                        "size": "sm"
+                                                        "size": "sm",
+                                                        "tone": "brand"
                                                       },
                                                       "descendants": {
                                                         "T:fbP2y": {
@@ -32155,7 +32135,7 @@
                                                         "T:nXcoL": {
                                                           "content": "接入后显示近 12 个月的趋势。"
                                                         },
-                                                        "T:BxtKv": {
+                                                        "T:Dsiy9": {
                                                           "enabled": false
                                                         }
                                                       }
@@ -32198,11 +32178,11 @@
                                                       "id": "LBS5T",
                                                       "type": "ref",
                                                       "ref": "T:qPyjd",
-                                                      "name": "空状态",
+                                                      "name": "整页状态",
                                                       "width": "fill_container",
                                                       "variant": {
-                                                        "type": "empty",
-                                                        "size": "sm"
+                                                        "size": "sm",
+                                                        "tone": "brand"
                                                       },
                                                       "descendants": {
                                                         "T:fbP2y": {
@@ -32211,7 +32191,7 @@
                                                         "T:nXcoL": {
                                                           "content": "接入后显示各来源的占比。"
                                                         },
-                                                        "T:BxtKv": {
+                                                        "T:Dsiy9": {
                                                           "enabled": false
                                                         }
                                                       }
@@ -35456,14 +35436,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:M5Yz2V/T:K2RNO4": {
                                           "content": "导入"
@@ -38196,14 +38173,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:RRlqG": {
                                           "enabled": true,
@@ -43877,14 +43851,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:M5Yz2V/T:K2RNO4": {
                                           "content": "导入"
@@ -46651,14 +46622,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:M5Yz2V/T:K2RNO4": {
                                           "content": "导入"
@@ -47439,14 +47407,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "部门和成员"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "共 128 人，6 个部门。"
                                         },
                                         "T:M5Yz2V/T:K2RNO4": {
                                           "content": "导入"
@@ -50189,20 +50154,24 @@
                                               "name": "列表项 秋季活动方案",
                                               "width": "fill_container",
                                               "variant": {
-                                                "state": "unread"
+                                                "state": "default"
                                               },
                                               "descendants": {
-                                                "T:D5Ysnb/T:R7rFo": {
+                                                "T:Sz8tp/T:R7rFo": {
                                                   "content": "王"
                                                 },
-                                                "T:hbiWO": {
-                                                  "content": "秋季活动方案"
+                                                "T:rnEtV": {
+                                                  "content": "秋季活动方案",
+                                                  "fontWeight": "$T:font-weight-semibold"
                                                 },
-                                                "T:Y49El": {
+                                                "T:DH8G6": {
                                                   "content": "11:08"
                                                 },
-                                                "T:h9LH54": {
+                                                "T:U7nG9": {
                                                   "content": "预算调整到 48,000 元，请确认。"
+                                                },
+                                                "T:bjeOT": {
+                                                  "enabled": true
                                                 }
                                               }
                                             },
@@ -51081,14 +51050,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:M5Yz2V/T:K2RNO4": {
                                           "content": "导入"
@@ -54537,14 +54503,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:M5Yz2V/T:K2RNO4": {
                                           "content": "导入"
@@ -57255,14 +57218,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:M5Yz2V/T:K2RNO4": {
                                           "content": "导入"
@@ -59931,14 +59891,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:RRlqG": {
                                           "enabled": true,
@@ -62734,14 +62691,14 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "detail"
+                                        "type": "leading"
                                       },
                                       "descendants": {
                                         "T:DqBLZ": {
                                           "content": "季度经营报表"
                                         },
                                         "T:PL5to": {
-                                          "id": "mn5tR",
+                                          "id": "AnsFP",
                                           "type": "ref",
                                           "ref": "T:W273C6",
                                           "name": "状态",
@@ -63644,14 +63601,14 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "detail"
+                                        "type": "leading"
                                       },
                                       "descendants": {
                                         "T:DqBLZ": {
                                           "content": "季度经营报表"
                                         },
                                         "T:PL5to": {
-                                          "id": "Y8D7t",
+                                          "id": "Q2Ful",
                                           "type": "ref",
                                           "ref": "T:W273C6",
                                           "name": "状态",
@@ -64801,14 +64758,14 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "detail"
+                                        "type": "leading"
                                       },
                                       "descendants": {
                                         "T:DqBLZ": {
                                           "content": "季度经营报表"
                                         },
                                         "T:PL5to": {
-                                          "id": "f5u9p",
+                                          "id": "d4HCQu",
                                           "type": "ref",
                                           "ref": "T:W273C6",
                                           "name": "状态",
@@ -66168,23 +66125,78 @@
                                           "name": "页头",
                                           "width": "fill_container",
                                           "variant": {
-                                            "type": "form"
+                                            "type": "leading"
                                           },
                                           "descendants": {
-                                            "T:dY65p": {
+                                            "T:DqBLZ": {
                                               "content": "新建内容"
                                             },
-                                            "T:P2E9wu": {
-                                              "content": "14:32 已自动保存"
+                                            "T:FBY7C": {
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "U55Qn5",
+                                                  "name": "保存状态",
+                                                  "fill": "$T:color-text-secondary",
+                                                  "fontFamily": "$T:font-family-sans",
+                                                  "fontSize": "$T:font-size-sm",
+                                                  "fontWeight": "$T:font-weight-regular",
+                                                  "lineHeight": "$T:line-height-normal",
+                                                  "content": "14:32 已自动保存"
+                                                }
+                                              ]
                                             },
-                                            "T:a8nVX/T:K2RNO4": {
-                                              "content": "预览"
+                                            "T:kMX7C": {
+                                              "enabled": false
                                             },
-                                            "T:KONHu/T:K2RNO4": {
-                                              "content": "存草稿"
-                                            },
-                                            "T:LNr52/T:l7ccq": {
-                                              "content": "发布"
+                                            "T:P6Dq3V": {
+                                              "children": [
+                                                {
+                                                  "id": "hnZsw",
+                                                  "type": "ref",
+                                                  "ref": "T:SBukX",
+                                                  "name": "预览",
+                                                  "variant": {
+                                                    "type": "outline",
+                                                    "size": "md"
+                                                  },
+                                                  "descendants": {
+                                                    "T:K2RNO4": {
+                                                      "content": "预览"
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "id": "R7tKFa",
+                                                  "type": "ref",
+                                                  "ref": "T:SBukX",
+                                                  "name": "存草稿",
+                                                  "variant": {
+                                                    "type": "outline",
+                                                    "size": "md"
+                                                  },
+                                                  "descendants": {
+                                                    "T:K2RNO4": {
+                                                      "content": "存草稿"
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "id": "aizM6",
+                                                  "type": "ref",
+                                                  "ref": "T:SBukX",
+                                                  "name": "发布",
+                                                  "variant": {
+                                                    "type": "primary",
+                                                    "size": "md"
+                                                  },
+                                                  "descendants": {
+                                                    "T:l7ccq": {
+                                                      "content": "发布"
+                                                    }
+                                                  }
+                                                }
+                                              ]
                                             }
                                           }
                                         },
@@ -66798,23 +66810,78 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "form"
+                                        "type": "leading"
                                       },
                                       "descendants": {
-                                        "T:dY65p": {
+                                        "T:DqBLZ": {
                                           "content": "编辑内容"
                                         },
-                                        "T:P2E9wu": {
-                                          "content": "14:32 已自动保存"
+                                        "T:FBY7C": {
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "ElLyF",
+                                              "name": "保存状态",
+                                              "fill": "$T:color-text-secondary",
+                                              "fontFamily": "$T:font-family-sans",
+                                              "fontSize": "$T:font-size-sm",
+                                              "fontWeight": "$T:font-weight-regular",
+                                              "lineHeight": "$T:line-height-normal",
+                                              "content": "14:32 已自动保存"
+                                            }
+                                          ]
                                         },
-                                        "T:a8nVX/T:K2RNO4": {
-                                          "content": "预览"
+                                        "T:kMX7C": {
+                                          "enabled": false
                                         },
-                                        "T:KONHu/T:K2RNO4": {
-                                          "content": "存草稿"
-                                        },
-                                        "T:LNr52/T:l7ccq": {
-                                          "content": "发布"
+                                        "T:P6Dq3V": {
+                                          "children": [
+                                            {
+                                              "id": "OOnh5",
+                                              "type": "ref",
+                                              "ref": "T:SBukX",
+                                              "name": "预览",
+                                              "variant": {
+                                                "type": "outline",
+                                                "size": "md"
+                                              },
+                                              "descendants": {
+                                                "T:K2RNO4": {
+                                                  "content": "预览"
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "id": "iomqv",
+                                              "type": "ref",
+                                              "ref": "T:SBukX",
+                                              "name": "存草稿",
+                                              "variant": {
+                                                "type": "outline",
+                                                "size": "md"
+                                              },
+                                              "descendants": {
+                                                "T:K2RNO4": {
+                                                  "content": "存草稿"
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "id": "b9DPC",
+                                              "type": "ref",
+                                              "ref": "T:SBukX",
+                                              "name": "发布",
+                                              "variant": {
+                                                "type": "primary",
+                                                "size": "md"
+                                              },
+                                              "descendants": {
+                                                "T:l7ccq": {
+                                                  "content": "发布"
+                                                }
+                                              }
+                                            }
+                                          ]
                                         }
                                       }
                                     },
@@ -67594,23 +67661,78 @@
                                           "name": "页头",
                                           "width": "fill_container",
                                           "variant": {
-                                            "type": "form"
+                                            "type": "leading"
                                           },
                                           "descendants": {
-                                            "T:dY65p": {
+                                            "T:DqBLZ": {
                                               "content": "新建内容"
                                             },
-                                            "T:P2E9wu": {
-                                              "content": "有修改未保存"
+                                            "T:FBY7C": {
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "fevlZ",
+                                                  "name": "保存状态",
+                                                  "fill": "$T:color-text-secondary",
+                                                  "fontFamily": "$T:font-family-sans",
+                                                  "fontSize": "$T:font-size-sm",
+                                                  "fontWeight": "$T:font-weight-regular",
+                                                  "lineHeight": "$T:line-height-normal",
+                                                  "content": "有修改未保存"
+                                                }
+                                              ]
                                             },
-                                            "T:a8nVX/T:K2RNO4": {
-                                              "content": "预览"
+                                            "T:kMX7C": {
+                                              "enabled": false
                                             },
-                                            "T:KONHu/T:K2RNO4": {
-                                              "content": "存草稿"
-                                            },
-                                            "T:LNr52/T:l7ccq": {
-                                              "content": "发布"
+                                            "T:P6Dq3V": {
+                                              "children": [
+                                                {
+                                                  "id": "rIwjT",
+                                                  "type": "ref",
+                                                  "ref": "T:SBukX",
+                                                  "name": "预览",
+                                                  "variant": {
+                                                    "type": "outline",
+                                                    "size": "md"
+                                                  },
+                                                  "descendants": {
+                                                    "T:K2RNO4": {
+                                                      "content": "预览"
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "id": "lmRXb",
+                                                  "type": "ref",
+                                                  "ref": "T:SBukX",
+                                                  "name": "存草稿",
+                                                  "variant": {
+                                                    "type": "outline",
+                                                    "size": "md"
+                                                  },
+                                                  "descendants": {
+                                                    "T:K2RNO4": {
+                                                      "content": "存草稿"
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "id": "Jclcq",
+                                                  "type": "ref",
+                                                  "ref": "T:SBukX",
+                                                  "name": "发布",
+                                                  "variant": {
+                                                    "type": "primary",
+                                                    "size": "md"
+                                                  },
+                                                  "descendants": {
+                                                    "T:l7ccq": {
+                                                      "content": "发布"
+                                                    }
+                                                  }
+                                                }
+                                              ]
                                             }
                                           }
                                         },
@@ -68249,23 +68371,36 @@
                                           "name": "页头",
                                           "width": "fill_container",
                                           "variant": {
-                                            "type": "form"
+                                            "type": "leading"
                                           },
                                           "descendants": {
-                                            "T:dY65p": {
+                                            "T:DqBLZ": {
                                               "content": "新建团队"
                                             },
-                                            "T:P2E9wu": {
+                                            "T:FBY7C": {
                                               "enabled": false
                                             },
-                                            "T:a8nVX": {
+                                            "T:kMX7C": {
                                               "enabled": false
                                             },
-                                            "T:KONHu/T:K2RNO4": {
-                                              "content": "保存并退出"
-                                            },
-                                            "T:LNr52": {
-                                              "enabled": false
+                                            "T:P6Dq3V": {
+                                              "children": [
+                                                {
+                                                  "id": "eQuwH",
+                                                  "type": "ref",
+                                                  "ref": "T:SBukX",
+                                                  "name": "保存并退出",
+                                                  "variant": {
+                                                    "type": "outline",
+                                                    "size": "md"
+                                                  },
+                                                  "descendants": {
+                                                    "T:K2RNO4": {
+                                                      "content": "保存并退出"
+                                                    }
+                                                  }
+                                                }
+                                              ]
                                             }
                                           }
                                         },
@@ -68725,14 +68860,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:M5Yz2V/T:K2RNO4": {
                                           "content": "导入"
@@ -71850,14 +71982,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:M5Yz2V/T:K2RNO4": {
                                           "content": "导入"
@@ -75119,14 +75248,14 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "detail"
+                                        "type": "leading"
                                       },
                                       "descendants": {
                                         "T:DqBLZ": {
                                           "content": "差旅报销申请"
                                         },
                                         "T:PL5to": {
-                                          "id": "hpkob",
+                                          "id": "n8eAm",
                                           "type": "ref",
                                           "ref": "T:W273C6",
                                           "name": "状态",
@@ -76114,14 +76243,14 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "detail"
+                                        "type": "leading"
                                       },
                                       "descendants": {
                                         "T:DqBLZ": {
                                           "content": "差旅报销申请"
                                         },
                                         "T:PL5to": {
-                                          "id": "M6ERfE",
+                                          "id": "qulir",
                                           "type": "ref",
                                           "ref": "T:W273C6",
                                           "name": "状态",
@@ -77234,14 +77363,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "秋季活动"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "共 10 个任务，12 月 31 日截止。"
                                         },
                                         "T:M5Yz2V": {
                                           "enabled": false
@@ -83377,22 +83503,19 @@
                                           "name": "页头",
                                           "width": "fill_container",
                                           "variant": {
-                                            "type": "form"
+                                            "type": "leading"
                                           },
                                           "descendants": {
-                                            "T:dY65p": {
+                                            "T:DqBLZ": {
                                               "content": "导入成员"
                                             },
-                                            "T:P2E9wu": {
+                                            "T:FBY7C": {
                                               "enabled": false
                                             },
-                                            "T:a8nVX": {
+                                            "T:kMX7C": {
                                               "enabled": false
                                             },
-                                            "T:KONHu": {
-                                              "enabled": false
-                                            },
-                                            "T:LNr52": {
+                                            "T:P6Dq3V": {
                                               "enabled": false
                                             }
                                           }
@@ -83858,22 +83981,19 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "form"
+                                        "type": "leading"
                                       },
                                       "descendants": {
-                                        "T:dY65p": {
+                                        "T:DqBLZ": {
                                           "content": "导入成员"
                                         },
-                                        "T:P2E9wu": {
+                                        "T:FBY7C": {
                                           "enabled": false
                                         },
-                                        "T:a8nVX": {
+                                        "T:kMX7C": {
                                           "enabled": false
                                         },
-                                        "T:KONHu": {
-                                          "enabled": false
-                                        },
-                                        "T:LNr52": {
+                                        "T:P6Dq3V": {
                                           "enabled": false
                                         }
                                       }
@@ -85347,22 +85467,19 @@
                                           "name": "页头",
                                           "width": "fill_container",
                                           "variant": {
-                                            "type": "form"
+                                            "type": "leading"
                                           },
                                           "descendants": {
-                                            "T:dY65p": {
+                                            "T:DqBLZ": {
                                               "content": "导入成员"
                                             },
-                                            "T:P2E9wu": {
+                                            "T:FBY7C": {
                                               "enabled": false
                                             },
-                                            "T:a8nVX": {
+                                            "T:kMX7C": {
                                               "enabled": false
                                             },
-                                            "T:KONHu": {
-                                              "enabled": false
-                                            },
-                                            "T:LNr52": {
+                                            "T:P6Dq3V": {
                                               "enabled": false
                                             }
                                           }
@@ -85938,14 +86055,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:M5Yz2V/T:K2RNO4": {
                                           "content": "导入"
@@ -89035,14 +89149,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:M5Yz2V/T:K2RNO4": {
                                           "content": "导入"
@@ -91813,14 +91924,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "任务记录"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "导入和导出都在后台进行，离开页面不会中断。文件保留 7 天。"
                                         },
                                         "T:M5Yz2V": {
                                           "enabled": false
@@ -93891,14 +93999,14 @@
                                                     {
                                                       "id": "r6AfUc",
                                                       "type": "ref",
-                                                      "ref": "T:eEE9r",
+                                                      "ref": "eih1A",
                                                       "name": "消息 李四提交了“差旅报销申请”",
                                                       "width": "fill_container",
                                                       "variant": {
                                                         "state": "todo"
                                                       },
                                                       "descendants": {
-                                                        "T:D9YKgh": {
+                                                        "bLPuT": {
                                                           "id": "WPoM2",
                                                           "type": "ref",
                                                           "ref": "T:YmLEV",
@@ -93913,13 +94021,13 @@
                                                             }
                                                           }
                                                         },
-                                                        "T:xKRZw": {
+                                                        "fYrBr": {
                                                           "content": "李四提交了“差旅报销申请”"
                                                         },
-                                                        "T:uIukE": {
+                                                        "Kpocm": {
                                                           "content": "合计 3,260 元，等你审批"
                                                         },
-                                                        "T:Owwj0": {
+                                                        "iiYqg": {
                                                           "content": "10 分钟前"
                                                         }
                                                       }
@@ -93927,14 +94035,14 @@
                                                     {
                                                       "id": "eqQ7z",
                                                       "type": "ref",
-                                                      "ref": "T:eEE9r",
+                                                      "ref": "eih1A",
                                                       "name": "消息 王五在“秋季活动方案”中提到你",
                                                       "width": "fill_container",
                                                       "variant": {
                                                         "state": "unread"
                                                       },
                                                       "descendants": {
-                                                        "T:RVjET": {
+                                                        "zW6DJ": {
                                                           "id": "riHYZ",
                                                           "type": "ref",
                                                           "ref": "T:YmLEV",
@@ -93949,13 +94057,13 @@
                                                             }
                                                           }
                                                         },
-                                                        "T:OwpkU": {
+                                                        "DvkRn": {
                                                           "content": "王五在“秋季活动方案”中提到你"
                                                         },
-                                                        "T:rk4zv": {
+                                                        "o7Mjj": {
                                                           "content": "预算部分请再确认一下"
                                                         },
-                                                        "T:Wee20": {
+                                                        "OBte4": {
                                                           "content": "1 小时前"
                                                         }
                                                       }
@@ -93963,14 +94071,14 @@
                                                     {
                                                       "id": "A99Oy",
                                                       "type": "ref",
-                                                      "ref": "T:eEE9r",
+                                                      "ref": "eih1A",
                                                       "name": "消息 季度经营报表已导出",
                                                       "width": "fill_container",
                                                       "variant": {
                                                         "state": "unread"
                                                       },
                                                       "descendants": {
-                                                        "T:RVjET": {
+                                                        "zW6DJ": {
                                                           "id": "JCJnJ",
                                                           "type": "ref",
                                                           "ref": "T:YmLEV",
@@ -93985,13 +94093,13 @@
                                                             }
                                                           }
                                                         },
-                                                        "T:OwpkU": {
+                                                        "DvkRn": {
                                                           "content": "季度经营报表已导出"
                                                         },
-                                                        "T:rk4zv": {
+                                                        "o7Mjj": {
                                                           "content": "1,284 行，文件保留 7 天"
                                                         },
-                                                        "T:Wee20": {
+                                                        "OBte4": {
                                                           "content": "2 小时前"
                                                         }
                                                       }
@@ -93999,14 +94107,14 @@
                                                     {
                                                       "id": "tP0Ro",
                                                       "type": "ref",
-                                                      "ref": "T:eEE9r",
+                                                      "ref": "eih1A",
                                                       "name": "消息 赵六更新了“供应商名单”",
                                                       "width": "fill_container",
                                                       "variant": {
                                                         "state": "read"
                                                       },
                                                       "descendants": {
-                                                        "T:SPDPd": {
+                                                        "d8Pnu": {
                                                           "id": "qDx44",
                                                           "type": "ref",
                                                           "ref": "T:YmLEV",
@@ -94021,13 +94129,13 @@
                                                             }
                                                           }
                                                         },
-                                                        "T:E8g0V": {
+                                                        "jCeSV": {
                                                           "content": "赵六更新了“供应商名单”"
                                                         },
-                                                        "T:AWILM": {
+                                                        "cFN2h": {
                                                           "content": "新增 2 家，停用 1 家"
                                                         },
-                                                        "T:H6B2Fy": {
+                                                        "SVB42": {
                                                           "content": "昨天 18:42"
                                                         }
                                                       }
@@ -94035,14 +94143,14 @@
                                                     {
                                                       "id": "dUUsH",
                                                       "type": "ref",
-                                                      "ref": "T:eEE9r",
+                                                      "ref": "eih1A",
                                                       "name": "消息 孙七回复了你的评论",
                                                       "width": "fill_container",
                                                       "variant": {
                                                         "state": "read"
                                                       },
                                                       "descendants": {
-                                                        "T:SPDPd": {
+                                                        "d8Pnu": {
                                                           "id": "t70UZ",
                                                           "type": "ref",
                                                           "ref": "T:YmLEV",
@@ -94057,13 +94165,13 @@
                                                             }
                                                           }
                                                         },
-                                                        "T:E8g0V": {
+                                                        "jCeSV": {
                                                           "content": "孙七回复了你的评论"
                                                         },
-                                                        "T:AWILM": {
+                                                        "cFN2h": {
                                                           "content": "已经按新的口径重新算过"
                                                         },
-                                                        "T:H6B2Fy": {
+                                                        "SVB42": {
                                                           "content": "昨天 16:20"
                                                         }
                                                       }
@@ -94071,14 +94179,14 @@
                                                     {
                                                       "id": "yGEzh",
                                                       "type": "ref",
-                                                      "ref": "T:eEE9r",
+                                                      "ref": "eih1A",
                                                       "name": "消息 周八邀请你加入“年会筹备”",
                                                       "width": "fill_container",
                                                       "variant": {
                                                         "state": "read"
                                                       },
                                                       "descendants": {
-                                                        "T:SPDPd": {
+                                                        "d8Pnu": {
                                                           "id": "C1OEBM",
                                                           "type": "ref",
                                                           "ref": "T:YmLEV",
@@ -94093,13 +94201,13 @@
                                                             }
                                                           }
                                                         },
-                                                        "T:E8g0V": {
+                                                        "jCeSV": {
                                                           "content": "周八邀请你加入“年会筹备”"
                                                         },
-                                                        "T:AWILM": {
+                                                        "cFN2h": {
                                                           "content": "你可以查看和编辑里面的内容"
                                                         },
-                                                        "T:H6B2Fy": {
+                                                        "SVB42": {
                                                           "content": "12-21"
                                                         }
                                                       }
@@ -94527,14 +94635,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:M5Yz2V/T:K2RNO4": {
                                           "content": "导入"
@@ -97320,7 +97425,7 @@
                                 {
                                   "id": "LivqW",
                                   "type": "ref",
-                                  "ref": "T:eEE9r",
+                                  "ref": "eih1A",
                                   "name": "消息 李四提交了“差旅报销申请”",
                                   "width": "fill_container",
                                   "variant": {
@@ -97328,7 +97433,7 @@
                                   },
                                   "fill": "$T:color-bg-raised",
                                   "descendants": {
-                                    "T:D9YKgh": {
+                                    "bLPuT": {
                                       "id": "Gaq9Q",
                                       "type": "ref",
                                       "ref": "T:YmLEV",
@@ -97343,13 +97448,13 @@
                                         }
                                       }
                                     },
-                                    "T:xKRZw": {
+                                    "fYrBr": {
                                       "content": "李四提交了“差旅报销申请”"
                                     },
-                                    "T:uIukE": {
+                                    "Kpocm": {
                                       "content": "合计 3,260 元，等你审批"
                                     },
-                                    "T:Owwj0": {
+                                    "iiYqg": {
                                       "content": "10 分钟前"
                                     }
                                   }
@@ -97357,7 +97462,7 @@
                                 {
                                   "id": "cyBNy",
                                   "type": "ref",
-                                  "ref": "T:eEE9r",
+                                  "ref": "eih1A",
                                   "name": "消息 王五在“秋季活动方案”中提到你",
                                   "width": "fill_container",
                                   "variant": {
@@ -97365,7 +97470,7 @@
                                   },
                                   "fill": "$T:color-bg-raised",
                                   "descendants": {
-                                    "T:RVjET": {
+                                    "zW6DJ": {
                                       "id": "Ti6fW",
                                       "type": "ref",
                                       "ref": "T:YmLEV",
@@ -97380,13 +97485,13 @@
                                         }
                                       }
                                     },
-                                    "T:OwpkU": {
+                                    "DvkRn": {
                                       "content": "王五在“秋季活动方案”中提到你"
                                     },
-                                    "T:rk4zv": {
+                                    "o7Mjj": {
                                       "content": "预算部分请再确认一下"
                                     },
-                                    "T:Wee20": {
+                                    "OBte4": {
                                       "content": "1 小时前"
                                     }
                                   }
@@ -97394,7 +97499,7 @@
                                 {
                                   "id": "GPBIl",
                                   "type": "ref",
-                                  "ref": "T:eEE9r",
+                                  "ref": "eih1A",
                                   "name": "消息 季度经营报表已导出",
                                   "width": "fill_container",
                                   "variant": {
@@ -97402,7 +97507,7 @@
                                   },
                                   "fill": "$T:color-bg-raised",
                                   "descendants": {
-                                    "T:RVjET": {
+                                    "zW6DJ": {
                                       "id": "v4sf7",
                                       "type": "ref",
                                       "ref": "T:YmLEV",
@@ -97417,13 +97522,13 @@
                                         }
                                       }
                                     },
-                                    "T:OwpkU": {
+                                    "DvkRn": {
                                       "content": "季度经营报表已导出"
                                     },
-                                    "T:rk4zv": {
+                                    "o7Mjj": {
                                       "content": "1,284 行，文件保留 7 天"
                                     },
-                                    "T:Wee20": {
+                                    "OBte4": {
                                       "content": "2 小时前"
                                     }
                                   }
@@ -97431,7 +97536,7 @@
                                 {
                                   "id": "ChSid",
                                   "type": "ref",
-                                  "ref": "T:eEE9r",
+                                  "ref": "eih1A",
                                   "name": "消息 赵六更新了“供应商名单”",
                                   "width": "fill_container",
                                   "variant": {
@@ -97439,7 +97544,7 @@
                                   },
                                   "fill": "$T:color-bg-raised",
                                   "descendants": {
-                                    "T:SPDPd": {
+                                    "d8Pnu": {
                                       "id": "EcDTx",
                                       "type": "ref",
                                       "ref": "T:YmLEV",
@@ -97454,13 +97559,13 @@
                                         }
                                       }
                                     },
-                                    "T:E8g0V": {
+                                    "jCeSV": {
                                       "content": "赵六更新了“供应商名单”"
                                     },
-                                    "T:AWILM": {
+                                    "cFN2h": {
                                       "content": "新增 2 家，停用 1 家"
                                     },
-                                    "T:H6B2Fy": {
+                                    "SVB42": {
                                       "content": "昨天 18:42"
                                     }
                                   }
@@ -97634,14 +97739,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:M5Yz2V/T:K2RNO4": {
                                           "content": "导入"
@@ -101004,14 +101106,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "成员"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "已用 128 个名额，还剩 72 个。"
                                         },
                                         "T:M5Yz2V/T:K2RNO4": {
                                           "content": "导入"
@@ -103420,14 +103519,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "成员"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "已用 128 个名额，还剩 72 个。"
                                         },
                                         "T:M5Yz2V/T:K2RNO4": {
                                           "content": "导入"
@@ -106114,14 +106210,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "角色权限"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "决定每种角色能看到什么、能做什么。"
                                         },
                                         "T:M5Yz2V": {
                                           "enabled": false
@@ -107612,14 +107705,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "操作日志"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "记录所有修改和登录，保留 180 天，不能删除。"
                                         },
                                         "T:M5Yz2V": {
                                           "enabled": false
@@ -110412,7 +110502,7 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "page"
+                                        "type": "plain"
                                       },
                                       "descendants": {
                                         "T:s499NE": {
@@ -111214,7 +111304,7 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "page"
+                                        "type": "plain"
                                       },
                                       "descendants": {
                                         "T:s499NE": {
@@ -112100,14 +112190,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "角色权限"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "决定每种角色能看到什么、能做什么。"
                                         },
                                         "T:M5Yz2V": {
                                           "enabled": false
@@ -113660,14 +113747,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:M5Yz2V": {
                                           "enabled": false
@@ -113696,12 +113780,12 @@
                                           "id": "pj9lt",
                                           "type": "ref",
                                           "ref": "T:qPyjd",
-                                          "name": "空状态",
+                                          "name": "整页状态",
                                           "padding": 0,
                                           "width": 360,
                                           "variant": {
-                                            "type": "empty",
-                                            "size": "md"
+                                            "size": "md",
+                                            "tone": "brand"
                                           },
                                           "descendants": {
                                             "T:yZFGk": {
@@ -113892,14 +113976,11 @@
                                       "name": "页头",
                                       "width": "fill_container",
                                       "variant": {
-                                        "type": "list"
+                                        "type": "bar"
                                       },
                                       "descendants": {
                                         "T:XItTp": {
                                           "content": "全部内容"
-                                        },
-                                        "T:nXmZ9": {
-                                          "content": "管理所有内容，按状态、部门和负责人查找。"
                                         },
                                         "T:M5Yz2V/T:K2RNO4": {
                                           "content": "导入"
@@ -114200,21 +114281,21 @@
                                               "id": "dpXPd",
                                               "type": "ref",
                                               "ref": "T:qPyjd",
-                                              "name": "空状态",
+                                              "name": "整页状态",
                                               "width": 360,
                                               "variant": {
-                                                "type": "noresult",
-                                                "size": "md"
+                                                "size": "md",
+                                                "tone": "brand"
                                               },
                                               "descendants": {
-                                                "T:me8KP": {
+                                                "T:yZFGk": {
                                                   "width": 120,
                                                   "height": 120,
                                                   "fill": "$T:color-brand-muted"
                                                 },
-                                                "T:vnV1w": {
+                                                "T:BzrP3": {
                                                   "type": "frame",
-                                                  "id": "jQaXA",
+                                                  "id": "U2FTm",
                                                   "name": "插画",
                                                   "width": 104,
                                                   "height": 104,
@@ -114225,14 +114306,30 @@
                                                     "mode": "contain"
                                                   }
                                                 },
-                                                "T:LaTc1": {
+                                                "T:HdVlc": {
                                                   "content": "没有符合条件的内容"
                                                 },
-                                                "T:UXmkA": {
+                                                "T:aArQf": {
                                                   "content": "换个条件，或清空筛选后再看。"
                                                 },
-                                                "T:qbC5y/T:K2RNO4": {
-                                                  "content": "清空筛选"
+                                                "T:ydpyy": {
+                                                  "children": [
+                                                    {
+                                                      "id": "tpUCg",
+                                                      "type": "ref",
+                                                      "ref": "T:SBukX",
+                                                      "name": "清空筛选",
+                                                      "variant": {
+                                                        "type": "outline",
+                                                        "size": "md"
+                                                      },
+                                                      "descendants": {
+                                                        "T:K2RNO4": {
+                                                          "content": "清空筛选"
+                                                        }
+                                                      }
+                                                    }
+                                                  ]
                                                 }
                                               }
                                             }
@@ -114684,11 +114781,11 @@
                                                       "id": "VjnZG",
                                                       "type": "ref",
                                                       "ref": "T:qPyjd",
-                                                      "name": "空状态",
+                                                      "name": "整页状态",
                                                       "width": 320,
                                                       "variant": {
-                                                        "type": "error",
-                                                        "size": "sm"
+                                                        "size": "sm",
+                                                        "tone": "error"
                                                       },
                                                       "descendants": {
                                                         "T:whlR8": {
@@ -114947,10 +115044,11 @@
                                         {
                                           "id": "ZGj9B",
                                           "type": "ref",
-                                          "ref": "T:MuEWW",
+                                          "ref": "T:qPyjd",
                                           "name": "整页状态",
                                           "variant": {
-                                            "type": "forbidden"
+                                            "size": "lg",
+                                            "tone": "brand"
                                           },
                                           "descendants": {
                                             "T:n8rURW": {
@@ -114960,7 +115058,7 @@
                                             },
                                             "T:o3nQ5H": {
                                               "type": "frame",
-                                              "id": "UOv88",
+                                              "id": "tLdz6",
                                               "name": "插画",
                                               "width": 144,
                                               "height": 144,
@@ -115158,20 +115256,21 @@
                                         {
                                           "id": "HtiWd",
                                           "type": "ref",
-                                          "ref": "T:MuEWW",
+                                          "ref": "T:qPyjd",
                                           "name": "整页状态",
                                           "variant": {
-                                            "type": "notfound"
+                                            "size": "lg",
+                                            "tone": "brand"
                                           },
                                           "descendants": {
-                                            "T:rB1gW": {
+                                            "T:n8rURW": {
                                               "width": 160,
                                               "height": 160,
                                               "fill": "$T:color-brand-muted"
                                             },
-                                            "T:M7msdp": {
+                                            "T:o3nQ5H": {
                                               "type": "frame",
-                                              "id": "oop3x",
+                                              "id": "a9st5",
                                               "name": "插画",
                                               "width": 144,
                                               "height": 144,
@@ -115181,6 +115280,46 @@
                                                 "url": "assets/illustrations/not-found.png",
                                                 "mode": "contain"
                                               }
+                                            },
+                                            "T:S7T0yx": {
+                                              "content": "找不到这个页面"
+                                            },
+                                            "T:G9azNK": {
+                                              "content": "链接可能写错了，或者内容已经被删除。"
+                                            },
+                                            "T:i5QxUc": {
+                                              "children": [
+                                                {
+                                                  "id": "Y4tvy",
+                                                  "type": "ref",
+                                                  "ref": "T:SBukX",
+                                                  "name": "返回首页",
+                                                  "variant": {
+                                                    "type": "primary",
+                                                    "size": "md"
+                                                  },
+                                                  "descendants": {
+                                                    "T:l7ccq": {
+                                                      "content": "返回首页"
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "id": "QMr75",
+                                                  "type": "ref",
+                                                  "ref": "T:SBukX",
+                                                  "name": "返回上一页",
+                                                  "variant": {
+                                                    "type": "outline",
+                                                    "size": "md"
+                                                  },
+                                                  "descendants": {
+                                                    "T:K2RNO4": {
+                                                      "content": "返回上一页"
+                                                    }
+                                                  }
+                                                }
+                                              ]
                                             }
                                           }
                                         }
@@ -115363,10 +115502,11 @@
                                         {
                                           "id": "MoR6I",
                                           "type": "ref",
-                                          "ref": "T:MuEWW",
+                                          "ref": "T:qPyjd",
                                           "name": "整页状态",
                                           "variant": {
-                                            "type": "servererror"
+                                            "size": "lg",
+                                            "tone": "error"
                                           },
                                           "descendants": {
                                             "T:Mm1ZD": {
@@ -115376,7 +115516,7 @@
                                             },
                                             "T:WZVkP": {
                                               "type": "frame",
-                                              "id": "RYmCK",
+                                              "id": "jr4aO",
                                               "name": "插画",
                                               "width": 144,
                                               "height": 144,
@@ -115451,6 +115591,577 @@
                   ]
                 }
               ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "page",
+      "id": "Zql1X",
+      "name": "拼好的组件",
+      "children": [
+        {
+          "type": "frame",
+          "id": "FMsQo",
+          "x": 0,
+          "y": 304,
+          "name": "消息行",
+          "theme": {
+            "T:mode": "light"
+          },
+          "width": 1720,
+          "fill": "$T:color-bg-page",
+          "layout": "vertical",
+          "gap": "$T:space-4",
+          "padding": "$T:space-16",
+          "clip": true,
+          "children": [
+            {
+              "type": "text",
+              "id": "rdccb",
+              "name": "消息项",
+              "fill": "$T:color-text-primary",
+              "fontFamily": "$T:font-family-sans",
+              "fontSize": "$T:font-size-4xl",
+              "fontWeight": "$T:font-weight-bold",
+              "lineHeight": "$T:line-height-tight",
+              "content": "消息行"
+            },
+            {
+              "type": "text",
+              "id": "smf5P",
+              "name": "说明",
+              "width": "fill_container",
+              "fill": "$T:color-text-secondary",
+              "fontFamily": "$T:font-family-sans",
+              "fontSize": "$T:font-size-md",
+              "fontWeight": "$T:font-weight-regular",
+              "lineHeight": "$T:line-height-normal",
+              "content": "用列表行拼的：前置插槽放头像，内容插槽放标题、说明和时间，底部插槽放要处理的按钮，尾部插槽放未读圆点。顶部栏的铃铛和消息中心都用它。未读时标题加粗、有圆点，标题说清是谁做了什么。",
+              "textGrowth": "fixed-width"
+            },
+            {
+              "type": "variants",
+              "id": "eih1A",
+              "name": "消息行 MessageRow",
+              "layout": "vertical",
+              "gap": "$T:space-6",
+              "reusable": {
+                "state": [
+                  "unread",
+                  "read",
+                  "hover",
+                  "todo"
+                ]
+              },
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "yNFmW",
+                  "name": "行 1",
+                  "gap": "$T:space-6",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "wZxyZ",
+                      "name": "格 未读",
+                      "width": 374,
+                      "layout": "vertical",
+                      "gap": "$T:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "OGWME",
+                          "name": "状态名",
+                          "fill": "$T:color-text-secondary",
+                          "fontFamily": "$T:font-family-sans",
+                          "fontSize": "$T:font-size-xs",
+                          "fontWeight": "$T:font-weight-regular",
+                          "lineHeight": "$T:line-height-normal",
+                          "content": "未读"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "X0neey",
+                          "name": "unread",
+                          "width": 374,
+                          "fill": "$T:color-bg-surface",
+                          "reusable": {
+                            "state": "unread"
+                          },
+                          "gap": "$T:space-3",
+                          "padding": [
+                            "$T:space-3",
+                            "$T:space-4"
+                          ],
+                          "children": [
+                            {
+                              "id": "zW6DJ",
+                              "type": "ref",
+                              "ref": "T:YmLEV",
+                              "name": "头像",
+                              "variant": {
+                                "type": "text",
+                                "size": "md"
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "BulHs",
+                              "name": "内容",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": "$T:space-1",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "DvkRn",
+                                  "name": "标题",
+                                  "width": "fill_container",
+                                  "fill": "$T:color-text-primary",
+                                  "fontFamily": "$T:font-family-sans",
+                                  "fontSize": "$T:font-size-md",
+                                  "fontWeight": "$T:font-weight-medium",
+                                  "lineHeight": "$T:line-height-normal",
+                                  "content": "张三在“季度经营报表”中提到你",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "o7Mjj",
+                                  "name": "说明",
+                                  "width": "fill_container",
+                                  "fill": "$T:color-text-secondary",
+                                  "fontFamily": "$T:font-family-sans",
+                                  "fontSize": "$T:font-size-sm",
+                                  "fontWeight": "$T:font-weight-regular",
+                                  "lineHeight": "$T:line-height-normal",
+                                  "content": "这里的数字和上个月对不上，看一下",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "OBte4",
+                                  "name": "时间",
+                                  "fill": "$T:color-text-secondary",
+                                  "fontFamily": "$T:font-family-number",
+                                  "fontSize": "$T:font-size-xs",
+                                  "fontWeight": "$T:font-weight-regular",
+                                  "lineHeight": "$T:line-height-normal",
+                                  "content": "10 分钟前"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "wKyGg",
+                              "name": "未读圆点",
+                              "width": 8,
+                              "height": 8,
+                              "fill": "$T:color-border-selected"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "shvkr",
+                      "name": "格 已读",
+                      "width": 374,
+                      "layout": "vertical",
+                      "gap": "$T:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "bfsak",
+                          "name": "状态名",
+                          "fill": "$T:color-text-secondary",
+                          "fontFamily": "$T:font-family-sans",
+                          "fontSize": "$T:font-size-xs",
+                          "fontWeight": "$T:font-weight-regular",
+                          "lineHeight": "$T:line-height-normal",
+                          "content": "已读"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "IIUiH",
+                          "name": "read",
+                          "width": 374,
+                          "fill": "$T:color-bg-surface",
+                          "reusable": {
+                            "state": "read"
+                          },
+                          "gap": "$T:space-3",
+                          "padding": [
+                            "$T:space-3",
+                            "$T:space-4"
+                          ],
+                          "children": [
+                            {
+                              "id": "d8Pnu",
+                              "type": "ref",
+                              "ref": "T:YmLEV",
+                              "name": "头像",
+                              "variant": {
+                                "type": "icon",
+                                "size": "md"
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "GVrKj",
+                              "name": "内容",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": "$T:space-1",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "jCeSV",
+                                  "name": "标题",
+                                  "width": "fill_container",
+                                  "fill": "$T:color-text-primary",
+                                  "fontFamily": "$T:font-family-sans",
+                                  "fontSize": "$T:font-size-md",
+                                  "fontWeight": "$T:font-weight-regular",
+                                  "lineHeight": "$T:line-height-normal",
+                                  "content": "季度经营报表已导出",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "cFN2h",
+                                  "name": "说明",
+                                  "width": "fill_container",
+                                  "fill": "$T:color-text-secondary",
+                                  "fontFamily": "$T:font-family-sans",
+                                  "fontSize": "$T:font-size-sm",
+                                  "fontWeight": "$T:font-weight-regular",
+                                  "lineHeight": "$T:line-height-normal",
+                                  "content": "文件保留 7 天",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "SVB42",
+                                  "name": "时间",
+                                  "fill": "$T:color-text-secondary",
+                                  "fontFamily": "$T:font-family-number",
+                                  "fontSize": "$T:font-size-xs",
+                                  "fontWeight": "$T:font-weight-regular",
+                                  "lineHeight": "$T:line-height-normal",
+                                  "content": "昨天 16:20"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "y1FdE",
+                              "name": "未读圆点",
+                              "opacity": 0,
+                              "width": 8,
+                              "height": 8,
+                              "fill": "$T:color-border-selected"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "uVZW7",
+                      "name": "格 悬停",
+                      "width": 374,
+                      "layout": "vertical",
+                      "gap": "$T:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "M5hew2",
+                          "name": "状态名",
+                          "fill": "$T:color-text-secondary",
+                          "fontFamily": "$T:font-family-sans",
+                          "fontSize": "$T:font-size-xs",
+                          "fontWeight": "$T:font-weight-regular",
+                          "lineHeight": "$T:line-height-normal",
+                          "content": "悬停"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "roMqQ",
+                          "name": "hover",
+                          "width": 374,
+                          "fill": "$T:color-bg-hover",
+                          "reusable": {
+                            "state": "hover"
+                          },
+                          "gap": "$T:space-3",
+                          "padding": [
+                            "$T:space-3",
+                            "$T:space-4"
+                          ],
+                          "children": [
+                            {
+                              "id": "b6kPQ",
+                              "type": "ref",
+                              "ref": "T:YmLEV",
+                              "name": "头像",
+                              "variant": {
+                                "type": "text",
+                                "size": "md"
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "XQI6F",
+                              "name": "内容",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": "$T:space-1",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Qtddc",
+                                  "name": "标题",
+                                  "width": "fill_container",
+                                  "fill": "$T:color-text-primary",
+                                  "fontFamily": "$T:font-family-sans",
+                                  "fontSize": "$T:font-size-md",
+                                  "fontWeight": "$T:font-weight-medium",
+                                  "lineHeight": "$T:line-height-normal",
+                                  "content": "张三在“季度经营报表”中提到你",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "oYzSF",
+                                  "name": "说明",
+                                  "width": "fill_container",
+                                  "fill": "$T:color-text-secondary",
+                                  "fontFamily": "$T:font-family-sans",
+                                  "fontSize": "$T:font-size-sm",
+                                  "fontWeight": "$T:font-weight-regular",
+                                  "lineHeight": "$T:line-height-normal",
+                                  "content": "这里的数字和上个月对不上，看一下",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "QlDlr",
+                                  "name": "时间",
+                                  "fill": "$T:color-text-secondary",
+                                  "fontFamily": "$T:font-family-number",
+                                  "fontSize": "$T:font-size-xs",
+                                  "fontWeight": "$T:font-weight-regular",
+                                  "lineHeight": "$T:line-height-normal",
+                                  "content": "10 分钟前"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "ydi5S",
+                              "name": "未读圆点",
+                              "opacity": 0,
+                              "width": 8,
+                              "height": 8,
+                              "fill": "$T:color-border-selected"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ke2jZ",
+                      "name": "格 待处理",
+                      "width": 374,
+                      "layout": "vertical",
+                      "gap": "$T:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Svjoj",
+                          "name": "状态名",
+                          "fill": "$T:color-text-secondary",
+                          "fontFamily": "$T:font-family-sans",
+                          "fontSize": "$T:font-size-xs",
+                          "fontWeight": "$T:font-weight-regular",
+                          "lineHeight": "$T:line-height-normal",
+                          "content": "待处理"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "VqkWh",
+                          "name": "todo",
+                          "width": 374,
+                          "fill": "$T:color-bg-surface",
+                          "reusable": {
+                            "state": "todo"
+                          },
+                          "gap": "$T:space-3",
+                          "padding": [
+                            "$T:space-3",
+                            "$T:space-4"
+                          ],
+                          "children": [
+                            {
+                              "id": "bLPuT",
+                              "type": "ref",
+                              "ref": "T:YmLEV",
+                              "name": "头像",
+                              "variant": {
+                                "type": "text",
+                                "size": "md"
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "FoUQR",
+                              "name": "内容",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": "$T:space-1",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "fYrBr",
+                                  "name": "标题",
+                                  "width": "fill_container",
+                                  "fill": "$T:color-text-primary",
+                                  "fontFamily": "$T:font-family-sans",
+                                  "fontSize": "$T:font-size-md",
+                                  "fontWeight": "$T:font-weight-medium",
+                                  "lineHeight": "$T:line-height-normal",
+                                  "content": "张三申请加入“产品部”",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Kpocm",
+                                  "name": "说明",
+                                  "width": "fill_container",
+                                  "fill": "$T:color-text-secondary",
+                                  "fontFamily": "$T:font-family-sans",
+                                  "fontSize": "$T:font-size-sm",
+                                  "fontWeight": "$T:font-weight-regular",
+                                  "lineHeight": "$T:line-height-normal",
+                                  "content": "申请理由：参与第四季度的项目",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "iiYqg",
+                                  "name": "时间",
+                                  "fill": "$T:color-text-secondary",
+                                  "fontFamily": "$T:font-family-number",
+                                  "fontSize": "$T:font-size-xs",
+                                  "fontWeight": "$T:font-weight-regular",
+                                  "lineHeight": "$T:line-height-normal",
+                                  "content": "10 分钟前"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "JgY6Y",
+                                  "name": "操作",
+                                  "gap": "$T:space-2",
+                                  "padding": [
+                                    "$T:space-1",
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "id": "uAWb3",
+                                      "type": "ref",
+                                      "ref": "T:SBukX",
+                                      "name": "同意",
+                                      "variant": {
+                                        "type": "primary",
+                                        "size": "sm"
+                                      },
+                                      "descendants": {
+                                        "T:B0yxYF": {
+                                          "content": "同意"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "U4SNoV",
+                                      "type": "ref",
+                                      "ref": "T:SBukX",
+                                      "name": "拒绝",
+                                      "variant": {
+                                        "type": "outline",
+                                        "size": "sm"
+                                      },
+                                      "descendants": {
+                                        "T:QL1Tp": {
+                                          "content": "拒绝"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "r4TerL",
+                              "name": "未读圆点",
+                              "width": 8,
+                              "height": 8,
+                              "fill": "$T:color-border-selected"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "o3Kem",
+          "x": 0,
+          "y": 0,
+          "name": "页头_拼好的组件",
+          "theme": {
+            "T:mode": "light"
+          },
+          "width": 4576,
+          "fill": "$T:color-bg-surface",
+          "layout": "vertical",
+          "gap": "$T:space-2",
+          "padding": "$T:space-16",
+          "children": [
+            {
+              "type": "text",
+              "id": "fdnyf",
+              "name": "管理端布局",
+              "fill": "$T:color-text-primary",
+              "fontFamily": "$T:font-family-sans",
+              "fontSize": "$T:font-size-6xl",
+              "fontWeight": "$T:font-weight-bold",
+              "lineHeight": "$T:line-height-tight",
+              "content": "拼好的组件"
+            },
+            {
+              "type": "text",
+              "id": "dNPzE",
+              "name": "说明",
+              "fill": "$T:color-text-secondary",
+              "fontFamily": "$T:font-family-sans",
+              "fontSize": "$T:font-size-2xl",
+              "fontWeight": "$T:font-weight-regular",
+              "lineHeight": "$T:line-height-normal",
+              "content": "用组件库的控件和容器拼出来、几屏都要用的，由项目照着拼，不进组件库。代码在展示应用的 components 目录。"
             }
           ]
         }
