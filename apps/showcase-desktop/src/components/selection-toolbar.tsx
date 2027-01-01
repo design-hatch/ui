@@ -22,7 +22,7 @@ export function SelectionToolbar({ title, count, onClear, ...toolbar }: Selectio
           icon={X}
           label="取消选择"
           shortcut="escape"
-          variant="elevated"
+          variant="subtle"
           size="lg"
           onClick={() => onClear()}
         />

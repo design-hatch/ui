@@ -385,7 +385,7 @@ export function MediaLibrary({
                         <IconButton
                           icon={Ellipsis}
                           size="sm"
-                          variant="elevated"
+                          variant="subtle"
                           label={`“${photo.name}”的更多操作`}
                         />
                       }

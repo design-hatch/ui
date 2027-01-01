@@ -30,8 +30,14 @@ export type BannerProps = Closing & {
   message?: ReactNode;
   /** 能解决问题的操作，用 <Button variant="ghost" size="sm">，写动作，例如“重新连接” */
   actions?: ReactNode;
-  /** 只用来排布 */
+  /** 贴着窗口边时写 rounded-none */
   className?: string;
+  classNames?: {
+    title?: string;
+    message?: string;
+    /** 一排操作。横幅窄了会整排换到下一行 */
+    actions?: string;
+  };
 };
 
 /**
@@ -45,6 +51,7 @@ export function Banner({
   actions,
   onClose,
   className,
+  classNames,
 }: BannerProps) {
   const box = useRef<HTMLDivElement>(null);
   const back = useFocusReturn(box);
@@ -87,14 +94,35 @@ export function Banner({
       {/* 放不下时操作换到下一行，关闭一直在右边 */}
       <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-x-2 gap-y-1">
         <div className="min-w-0 flex-[1_1_12rem]">
-          <div className="text-ui-sm font-ui-medium wrap-anywhere text-ui-text-primary">
+          <div
+            className={mergeClasses(
+              "text-ui-sm font-ui-medium wrap-anywhere text-ui-text-primary",
+              classNames?.title,
+            )}
+          >
             {title}
           </div>
           {message && (
-            <div className="text-ui-xs wrap-anywhere text-ui-text-secondary">{message}</div>
+            <div
+              className={mergeClasses(
+                "text-ui-xs wrap-anywhere text-ui-text-secondary",
+                classNames?.message,
+              )}
+            >
+              {message}
+            </div>
           )}
         </div>
-        {actions}
+        {actions && (
+          <div
+            className={mergeClasses(
+              "flex flex-wrap items-center justify-end gap-x-2 gap-y-1",
+              classNames?.actions,
+            )}
+          >
+            {actions}
+          </div>
+        )}
       </div>
       {onClose && <IconButton icon={X} label="关闭" size="sm" tooltip={false} onClick={onClose} />}
     </div>

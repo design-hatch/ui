@@ -16,7 +16,7 @@ import { usePlatform } from "../common/platform.tsx";
 import { ariaShortcut, type Shortcut } from "../common/shortcut.ts";
 import { Tooltip, type TooltipProps } from "../feedback/tooltip.tsx";
 
-export type IconButtonVariant = "ghost" | "subtle" | "elevated" | "primary";
+export type IconButtonVariant = "ghost" | "subtle" | "primary";
 
 const soft = cx(layer, layerHover);
 const solid =
@@ -25,10 +25,9 @@ const picked = cx("bg-ui-brand-muted text-ui-brand-text", soft);
 
 const LOOKS: Record<IconButtonVariant, { box: string; selected: string }> = {
   ghost: { box: cx("text-ui-text-secondary", soft), selected: picked },
-  subtle: { box: picked, selected: solid },
-  elevated: {
-    box: cx("bg-ui-bg-raised text-ui-text-primary shadow-ui-sm", soft),
-    selected: picked,
+  subtle: {
+    box: cx("bg-(--ui-soft-bg) text-(color:--ui-soft-text) shadow-(--ui-soft-shadow)", soft),
+    selected: solid,
   },
   primary: { box: solid, selected: solid },
 };
@@ -77,7 +76,7 @@ export type IconButtonProps = Omit<
   className?: string;
 };
 
-/** 图标按钮 IconButton：只用于一看就懂的操作。表格行内用 sm，白底的 elevated 只放在窗口底色上 */
+/** 图标按钮 IconButton：只用于一看就懂的操作。表格行内用 sm。subtle 在白卡片里是浅蓝的，在窗口底色、封面图上是白的 */
 export function IconButton({
   icon: Icon,
   label,

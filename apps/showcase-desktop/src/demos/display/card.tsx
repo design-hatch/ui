@@ -14,12 +14,7 @@ function CardMore({ onCover = false }: { onCover?: boolean }) {
     <DropdownMenu
       align="end"
       trigger={
-        <IconButton
-          icon={Ellipsis}
-          label="更多"
-          size="sm"
-          variant={onCover ? "elevated" : "ghost"}
-        />
+        <IconButton icon={Ellipsis} label="更多" size="sm" variant={onCover ? "subtle" : "ghost"} />
       }
     >
       <MenuItem icon={Pencil}>改名</MenuItem>

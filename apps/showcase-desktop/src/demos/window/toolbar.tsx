@@ -140,7 +140,7 @@ function ToolbarBatch({ count, onClear }: { count: number; onClear: () => void }
   return (
     <Toolbar
       leading={
-        <IconButton icon={X} label="取消选择" variant="elevated" size="lg" onClick={onClear} />
+        <IconButton icon={X} label="取消选择" variant="subtle" size="lg" onClick={onClear} />
       }
       title={
         <>

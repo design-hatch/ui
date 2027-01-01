@@ -71,7 +71,7 @@ export function PhotoViewer({
           icon={ChevronLeft}
           label={`上一${unit}`}
           shortcut="left"
-          variant="elevated"
+          variant="subtle"
           size="lg"
           focusableWhenDisabled
           disabled={!before}
@@ -117,7 +117,7 @@ export function PhotoViewer({
           icon={ChevronRight}
           label={`下一${unit}`}
           shortcut="right"
-          variant="elevated"
+          variant="subtle"
           size="lg"
           focusableWhenDisabled
           disabled={!after}

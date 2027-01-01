@@ -23,7 +23,7 @@ export type CardProps = Target &
     children: ReactNode;
     /** 最下面的一行 */
     footer?: ReactNode;
-    /** 右上角的操作，用 size="sm" 的 IconButton，压在封面上的再传 variant="elevated"。鼠标移上去、键盘停到这一张时出现 */
+    /** 右上角的操作，用 size="sm" 的 IconButton，压在封面上的再传 variant="subtle"。鼠标移上去、键盘停到这一张时出现 */
     actions?: ReactNode;
     /** 在 Grid 里不用传，由它的 selected 和 items 决定 */
     selected?: boolean;
@@ -140,6 +140,7 @@ export function Card({
             data-collection-off={row ? "" : undefined}
             className={cx(
               "absolute top-4 right-4 z-1 flex",
+              cover && "ground-ui-image",
               row ? itemActions(row.active) : onHover,
             )}
           >
