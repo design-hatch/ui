@@ -13,6 +13,7 @@ import {
   layerHover,
   lockedText,
   mergeClasses,
+  titleBarDim,
 } from "../common/lib.ts";
 import { NavLink } from "../common/nav-link.tsx";
 import { foldByCount, foldByWidth, leastWidth } from "../parts/crumb-fold.ts";
@@ -102,7 +103,11 @@ export function Breadcrumb({ items, label = "当前位置", className, className
         {[...items.slice(0, 1), ...items.slice(1 + byCount)].map((item, index, shown) => (
           <span
             key={`${index}-${item.label}`}
-            className={cx(crumb, "shrink-0", index === shown.length - 1 && "font-ui-medium")}
+            className={cx(
+              crumb,
+              "shrink-0",
+              index === shown.length - 1 ? "font-ui-medium" : "font-ui-regular",
+            )}
           >
             <Text item={item} />
           </span>
@@ -178,7 +183,9 @@ function Level({ item, current, here, crumb }: LevelProps) {
     layer,
     layerHover,
     focusInner,
-    "text-ui-text-secondary hover:text-ui-text-primary",
+    // 放在标题栏里时，外面是半粗的，上面几级不能跟着粗
+    "font-ui-regular text-ui-text-secondary hover:text-ui-text-primary",
+    titleBarDim,
     lockedText,
     "in-[fieldset:disabled]:[&_svg]:text-ui-text-disabled",
   );
@@ -190,7 +197,7 @@ function Level({ item, current, here, crumb }: LevelProps) {
           // 平时停不上来，只在点的那一级没有了的时候接住焦点
           tabIndex={-1}
           aria-current="page"
-          className={cx(crumb, focusInner, "font-ui-medium text-ui-text-primary")}
+          className={cx(crumb, focusInner, "font-ui-medium text-ui-text-primary", titleBarDim)}
         >
           {content}
         </span>
@@ -207,7 +214,9 @@ function Level({ item, current, here, crumb }: LevelProps) {
           {content}
         </button>
       ) : (
-        <span className={cx(crumb, "text-ui-text-secondary")}>{content}</span>
+        <span className={cx(crumb, "font-ui-regular text-ui-text-secondary", titleBarDim)}>
+          {content}
+        </span>
       )}
     </Tooltip>
   );
@@ -220,7 +229,7 @@ type TextProps = {
 
 const Text = ({ item: { icon: Icon, label }, text }: TextProps) => (
   <>
-    {Icon && <Icon size={16} className="shrink-0 text-ui-text-secondary" />}
+    {Icon && <Icon size={16} className={cx("shrink-0 text-ui-text-secondary", titleBarDim)} />}
     <span ref={text} className="min-w-0 truncate">
       {label}
     </span>
@@ -228,7 +237,7 @@ const Text = ({ item: { icon: Icon, label }, text }: TextProps) => (
 );
 
 const Separator = () => (
-  <li aria-hidden className="shrink-0 text-ui-text-tertiary">
+  <li aria-hidden className={cx("shrink-0 text-ui-text-tertiary", titleBarDim)}>
     <ChevronRight size={12} />
   </li>
 );

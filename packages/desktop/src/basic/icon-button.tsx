@@ -11,6 +11,7 @@ import {
   lockedFill,
   lockedText,
   mergeClasses,
+  titleBarDim,
 } from "../common/lib.ts";
 import { usePlatform } from "../common/platform.tsx";
 import { ariaShortcut, type Shortcut } from "../common/shortcut.ts";
@@ -120,8 +121,7 @@ export function IconButton({
             : selected
               ? look.selected
               : look.box,
-          // 标题栏上的，窗口失去焦点时变浅，照样能点
-          "in-data-title-bar:in-data-window-inactive:text-ui-text-disabled",
+          titleBarDim,
           className,
         )}
       >

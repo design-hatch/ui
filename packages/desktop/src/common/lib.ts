@@ -78,6 +78,9 @@ export const lockedText =
 export const lockedFill =
   "in-[fieldset:disabled]:bg-ui-bg-disabled in-[fieldset:disabled]:shadow-none";
 
+/** 标题栏上的字和图标，窗口失去焦点时变浅，照样能点。标题栏写着 data-title-bar */
+export const titleBarDim = "in-data-title-bar:in-data-window-inactive:text-ui-text-disabled";
+
 /** 现在在哪一项：侧边栏、文件树、大纲 */
 export const currentSelected =
   "bg-ui-brand-solid ground-ui-brand text-ui-brand-on-solid in-data-window-inactive:bg-ui-bg-sunken in-data-window-inactive:ground-ui-idle in-data-window-inactive:text-ui-text-primary";
