@@ -9,7 +9,7 @@ function AppText(props: ComponentProps<typeof RNText>) {
   return <RNText {...props} />;
 }
 
-/** 应用启动时登记一次，几套组件库里的文字都换成它 */
+/** 应用启动时登记一次，组件库里的文字都换成它 */
 export function start() {
   setTextComponents({ Text: AppText });
 }

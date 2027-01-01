@@ -9,7 +9,6 @@ import {
   comparedLetters,
   demoMismatches,
   type DirectionRule,
-  foreignPrefixes,
   handlesWithoutDeps,
   hardcodedColors,
   importedParts,
@@ -29,31 +28,23 @@ import { buildLibraryItems, libraryExports, loadLibraries } from "../src/librari
 const registries = await loadRegistries();
 const libraries = await loadLibraries();
 
-/** 要查的每一套组件：装源码的端和打成包的组件库查同样的几条 */
+/** 要查的各端：装源码的和打成包的查同样的几条 */
 const targets = [
   ...registries.map((registry) => ({
     name: registry.name,
-    platform: registry.name,
     app: `showcase-${registry.name}`,
     catalog: registry.config,
     items: buildItems(registry),
     namespace: registry.config.namespace as string,
-    prefix: "ui",
     theme: registry.config.theme.platform,
   })),
   ...libraries.map((library) => ({
     name: library.name,
-    platform: library.platform,
-    // 一套组件库一个展示应用
     app: `showcase-${library.name}`,
     catalog: library.catalog,
     items: buildLibraryItems(library),
     namespace: library.manifest.name,
-    prefix: library.style,
-    // 打成包的只有移动端。刚建好的库还没有主题
-    theme: existsSync(resolve(library.dir, "src/theme.css"))
-      ? (`native-${library.style}` as const)
-      : undefined,
+    theme: "native" as const,
   })),
 ];
 
@@ -130,37 +121,15 @@ for (const library of libraries)
     assert.deepEqual(library.manifest.exports, libraryExports(library), hint);
   });
 
-/** 一个目录下能写类名、变量名的文件，键是相对仓库根目录的路径。装的包和编出来的原生工程不算 */
-function textFiles(dir: string) {
-  const files = readdirSync(resolve(root, dir), { recursive: true, encoding: "utf8" })
-    .filter((file) => /\.(tsx?|css|json)$/.test(file))
-    .filter((file) => !/(^|\/)(node_modules|\.expo|dist|ios|android)\//.test(file))
-    .map((file) => `${dir}/${file}`);
-  assert.notDeepEqual(files, []);
-  return new Map(files.map((file) => [file, readFileSync(resolve(root, file), "utf8")]));
-}
-
-// 移动端每套组件库和它的展示应用只能用自己的前缀，别的几套的和网页端的 ui- 都不能出现
-const styles = libraries.map((library) => library.style);
-for (const { name, style } of libraries) {
-  const foreign = ["ui", ...styles.filter((other) => other !== style)];
-  for (const dir of [`packages/${name}`, `apps/showcase-${name}`])
-    test(`${dir}：类名和变量名只用 ${style}- 前缀`, () => {
-      assert.deepEqual(foreignPrefixes(textFiles(dir), foreign), []);
-    });
-}
-
-for (const { name, platform, app, catalog, items, namespace, prefix, theme } of targets) {
-  const css = theme ? readTheme(theme).content : "";
-  // 还没有组件的库：没有示例要对，也还没有 motion.ts
-  const isEmpty = items.length === 0;
+for (const { name, app, catalog, items, namespace, theme } of targets) {
+  const css = readTheme(theme).content;
 
   test(`${name}：依赖的部件都在同一份清单里`, () => {
     assert.deepEqual(missingDependencies(items, namespace), []);
   });
 
   test(`${name}：组件用到的颜色、圆角、字号、影子都在主题里`, () => {
-    assert.deepEqual(unknownThemeNames(items, css, prefix), []);
+    assert.deepEqual(unknownThemeNames(items, css), []);
   });
 
   test(`${name}：不写死颜色`, () => {
@@ -175,14 +144,14 @@ for (const { name, platform, app, catalog, items, namespace, prefix, theme } of 
     assert.deepEqual(trappedWheels(items), []);
   });
 
-  if (platform === "desktop")
+  if (name === "desktop")
     for (const [title, check] of Object.entries(DESKTOP_RULES))
       test(`${name}：${title}`, () => {
         assert.deepEqual(check(items), []);
       });
 
   // 移动端按包安装，不经过 shadcn，说明就写在最上面，由 comments.test.ts 查
-  if (platform !== "mobile")
+  if (name !== "mobile")
     test(`${name}：文件不以注释开头`, () => {
       // shadcn 安装时会去掉第一条语句前面的注释，说明要写在它后面
       const found = items
@@ -194,7 +163,7 @@ for (const { name, platform, app, catalog, items, namespace, prefix, theme } of 
       );
     });
 
-  test(`${name}：展示应用的示例和对外的组件一一对应，分类也一样`, { skip: isEmpty }, () => {
+  test(`${name}：展示应用的示例和对外的组件一一对应，分类也一样`, () => {
     const dir = resolve(root, `apps/${app}/src/demos`);
     const files = existsSync(dir) ? readdirSync(dir, { recursive: true, encoding: "utf8" }) : [];
     const demos = files.filter((file) => file.endsWith(".tsx"));
@@ -257,7 +226,7 @@ for (const { name, platform, app, catalog, items, namespace, prefix, theme } of 
     assert.deepEqual(importedParts(showcaseSources(app)), []);
   });
 
-  const directions = DIRECTIONS[platform];
+  const directions = DIRECTIONS[name];
   if (directions)
     test(`${name}：展示应用里页面、示例数据和示例应用按规定的方向引用`, () => {
       assert.deepEqual(wrongDirections(showcaseSources(app), directions), []);
@@ -265,7 +234,7 @@ for (const { name, platform, app, catalog, items, namespace, prefix, theme } of 
 
   // 网页端的动效写在 CSS 类名里，没有 motion.ts
   if (theme !== "web")
-    test(`${name}：动效的时长和缓动与设计变量一致`, { skip: isEmpty }, () => {
+    test(`${name}：动效的时长和缓动与设计变量一致`, () => {
       const motion = items.find((item) => item.name === "motion")?.files[0]?.content;
       assert.ok(motion, "找不到 motion.ts");
       assert.deepEqual(motionMismatches(motion, design.tokens), []);

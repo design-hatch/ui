@@ -8,12 +8,8 @@ import { type RegistryItem, root } from "./items.ts";
 import { COMMON, groupMismatches, listSources, type Source } from "./sources.ts";
 
 export type Library = {
-  /** 目录名，写成“端-风格”，例如 mobile-soft */
+  /** 目录名，也是端的名字，例如 mobile。展示应用在 apps/showcase-<端> */
   name: string;
-  /** 端的名字。展示应用一套一个，在 apps/showcase-<目录名> */
-  platform: string;
-  /** 风格名，也是类名和变量的前缀 */
-  style: string;
   dir: string;
   catalog: Catalog;
   manifest: {
@@ -33,9 +29,7 @@ export async function loadLibraries(): Promise<Library[]> {
     if (!existsSync(file)) continue;
     const loaded: { default: Catalog } = await import(pathToFileURL(file).href);
     const manifest = JSON.parse(readFileSync(resolve(dir, "package.json"), "utf8"));
-    const [platform = name, ...rest] = name.split("-");
-    const style = rest.join("-");
-    libraries.push({ name, platform, style, dir, catalog: loaded.default, manifest });
+    libraries.push({ name, dir, catalog: loaded.default, manifest });
   }
   return libraries;
 }
@@ -100,7 +94,7 @@ export function sharedMismatches(sources: Iterable<Source>, { shared = [] }: Cat
 }
 
 /**
- * 把组件库的源码整理成和安装清单一样的形状，好用同一套检查。
+ * 把组件库的源码整理成和安装清单一样的形状，好用同样的检查。
  * 登记和目录对不上、引用了没写进 package.json 的包、相对路径指不到 src/ 里的源码，都直接报错
  */
 export function buildLibraryItems({ dir, catalog, manifest }: Library): RegistryItem[] {

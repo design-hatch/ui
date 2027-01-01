@@ -18,8 +18,8 @@ type FieldProps = Omit<
   readOnly?: boolean;
 };
 
-/** 第一套：标签在框里。没填时标签留在输入的位置上当提示，开始填就缩到上面 */
-export function SoftTextField({
+/** 标签在框里。没填时标签留在输入的位置上当提示，开始填就缩到上面 */
+export function FloatingLabelField({
   ref,
   label,
   value,
@@ -50,7 +50,7 @@ export function SoftTextField({
   return (
     <View>
       <Pressable {...input.box}>
-        {/* 标签怎么上移、缩小是这一套的画法，看 input.collapsed 和 input.focused 来画 */}
+        {/* 标签怎么上移、缩小由组件库画，看 input.collapsed 和 input.focused 来画 */}
         <Text>{label}</Text>
         <TextInput
           {...rest}
@@ -64,8 +64,8 @@ export function SoftTextField({
   );
 }
 
-/** 第二套：标签固定在框上面，框有描边。不用 collapsed，提示文字一直交给输入框 */
-export function DenseTextField({
+/** 标签固定在框上面，框有描边。不用 collapsed，提示文字一直交给输入框 */
+export function FixedLabelField({
   ref,
   label,
   value,

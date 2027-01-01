@@ -2,8 +2,6 @@
 
 各端的做法相同：在项目里另建一个 CSS，覆盖 `--ui-palette-brand-50` 到 `--ui-palette-brand-950`，写在主题之后。
 
-这一篇的名字按管理后台、网站、桌面端写。移动端把其中的 `ui` 换成组件库的风格名，例如第一套是 `--soft-palette-brand-50`、`--color-soft-brand-solid`：写成 `ui` 的不起作用，也不报错。
-
 黄、橙、浅绿这类亮的品牌色，按钮上的白字会看不清，还要再改四个：
 
 ```css
@@ -19,22 +17,22 @@
 
 ## 移动端的高度和字体
 
-移动端另外有几个能改的，同样写在 `:root` 里。下面是第一套的名字，别的一套换掉 `soft`：
+移动端另外有几个能改的，同样写在 `:root` 里：
 
 ```css
 :root {
-  --height-soft-control-lg: 52px;
-  --height-soft-field: 64px;
-  --height-soft-row: 60px;
+  --height-ui-control-lg: 52px;
+  --height-ui-field: 64px;
+  --height-ui-row: 60px;
 
-  --soft-font-family-regular: "Inter-Regular";
-  --soft-font-family-medium: "Inter-Medium";
-  --soft-font-family-semibold: "Inter-SemiBold";
-  --soft-font-family-bold: "Inter-Bold";
-  --soft-font-weight-regular: 400;
-  --soft-font-weight-medium: 400;
-  --soft-font-weight-semibold: 400;
-  --soft-font-weight-bold: 400;
+  --ui-font-family-regular: "Inter-Regular";
+  --ui-font-family-medium: "Inter-Medium";
+  --ui-font-family-semibold: "Inter-SemiBold";
+  --ui-font-family-bold: "Inter-Bold";
+  --ui-font-weight-regular: 400;
+  --ui-font-weight-medium: 400;
+  --ui-font-weight-semibold: 400;
+  --ui-font-weight-bold: 400;
 }
 ```
 

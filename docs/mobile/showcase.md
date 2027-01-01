@@ -1,37 +1,16 @@
 # 移动端：展示应用
 
-## 一套一个
+代码在 `apps/showcase-mobile/src/`，手机上的名字是“组件展示”，包名 `dev.ui.showcase`。从链接打开一个组件或一整类：`ui-showcase://component/button`、`ui-showcase://category/反馈`，中文要先编码。
 
-一套组件库一个展示应用，各看各的，不混在一起：
+`src/app/` 是 `expo-router` 的路由，只管换页和传数据。应用图标是 `assets/icon.png` 和 `assets/icon-foreground.png`（Android 用，透明底），照 `design/foundations/logos/brand/` 画，商标或品牌色变了要重做。
 
-| 应用                          | 看哪一套     | 手机上的名字 | 包名                    | 链接前缀               |
-| ----------------------------- | ------------ | ------------ | ----------------------- | ---------------------- |
-| `apps/showcase-mobile-soft/`  | 第一套 soft  | soft 展示    | `dev.ui.showcase.soft`  | `ui-showcase-soft://`  |
-| `apps/showcase-mobile-dense/` | 第二套 dense | dense 展示   | `dev.ui.showcase.dense` | `ui-showcase-dense://` |
-
-- 包名不同，两个能同时装在一台手机上。
-- 每个应用只装自己那一套，外壳（目录、标题栏、示例的标题）也用这一套写；`pnpm check` 会查应用里没有别的几套的类名和变量。
-- 从链接打开一个组件或一整类：`ui-showcase-soft://component/button`、`ui-showcase-dense://category/反馈`，中文要先编码。
-- 两个应用的 `src/app/`（`expo-router` 的路由，只管换页和传数据）、`gallery.tsx`、`demo-page.tsx`、`section.tsx` 各有一份，不共用：外壳要用自己那一套的组件，写出来本来就不一样。
-- 应用图标两个一样，是 `assets/icon.png` 和 `assets/icon-foreground.png`（Android 用，透明底），照 `design/foundations/logos/brand/` 画，商标或品牌色变了要重做。
-- 新增一套：照 `apps/showcase-mobile-dense/` 建一个 `apps/showcase-mobile-<风格名>/`，改 `package.json` 的名字和依赖、`app.json` 的名字、包名和链接前缀、`global.css` 引入的主题，示例放进 `src/demos/<分类>/`。
-
-## 第二套的应用
-
-代码在 `apps/showcase-mobile-dense/src/`，只有“组件”：目录按分类列出这一套的组件，点开看一个，或者一整类排在一页看。
-
-- 这一套还没有顶部栏，标题栏是应用自己用它的按钮、文字和变量拼的，在 `header.tsx`：返回和明暗切换都是文字按钮。
-- 没有页面和示例应用，也就没有 `layouts/`、`sample-app/`；`sample-icons.tsx` 只留示例用到的几个图标。
-
-## 第一套的应用
-
-代码在 `apps/showcase-mobile-soft/src/`，下面几节写的都是它。有四个入口：
+有四个入口：
 
 - “组件”逐个看各种样子。示例在 `demos/`，怎么放见[目录](../structure.md#展示应用)。
-- “组合”看组件放在一起的样子，分两块，都和组件一样能单独打开，例如 `ui-showcase-soft://component/in-rows`、`ui-showcase-soft://component/photo-card`：
+- “组合”看组件放在一起的样子，分两块，都和组件一样能单独打开，例如 `ui-showcase://component/in-rows`、`ui-showcase://component/photo-card`：
   - 矩阵：一种容器配上能放进去的每样东西，再换底色、按下和禁用，见下面的[矩阵](#矩阵)。
   - 成品：用组件库拼出来的，不在组件库里，源码在 `components/`，在 `combos/products.ts` 里分组登记，示例在 `combos/products/` 里同名的文件。
-- “页面”照 `design/mobile/mobile-soft-layouts.pen` 拼成整屏，写在 `layouts/`。
+- “页面”照 `design/mobile/mobile-layouts.pen` 拼成整屏，写在 `layouts/`。
 - “应用”把页面连成一个能走通的示例应用，打开前可以换品牌色，选从哪开始和网络情形，入口在 `sample-app/entry.tsx`。
 
 ## 谁能引用谁
@@ -71,13 +50,13 @@
 - 登记在 `combos/matrices.ts`，一个矩阵一个文件，放在 `combos/matrices/` 里，名字和登记的一样，文件和登记对不上、和组件或成品重名 `pnpm check` 会报。几个矩阵共用的部件在 `combos/matrix.tsx`：`Axis` 是上面换状态的那一行，`Case` 是带小字说明的一格，`Swatch` 画出一种底色并告诉里面。
 - 里面的控件不传 `sunken`、`plain`、`disabled` 这类开关，让它们自己跟着容器变，看的就是这个。矩阵里只列能放进去的：图片和画面上没有底色，没有自己垫底的东西（应用拼的标题、标签页）不列，并在那里写一句。
 - 加了容器，或者容器多了一个插槽，把它加进对应的矩阵；加了要读底色、禁用的控件，放进 `on-surfaces` 和行、卡片的矩阵。
-- 每个矩阵要看浅色、深色，320 宽的窄屏，再把系统字号调到最大看一遍：字号是固定的，调大以后应当和原来一样。按下的样子点不出来截图，在要按住的那一格上写 `testID`，用调试接口按住再截。
+- 每个矩阵要看 320 宽的窄屏，再把系统字号调到最大看一遍：字号是固定的，调大以后应当和原来一样。按下的样子点不出来截图，在要按住的那一格上写 `testID`，用调试接口按住再截。
 
 ## 页面
 
 命名、登记和不引用路由这几条各端相同，见[共用约定](../conventions.md#展示应用里的页面)。移动端另外这些：
 
-- 每个状态能单独打开，直接停在画板画的样子，和设计稿并排对照；从链接也能打开，例如 `ui-showcase-soft://layout/框架_首次加载`，中文要先编码。
+- 每个状态能单独打开，直接停在画板画的样子，和设计稿并排对照；从链接也能打开，例如 `ui-showcase://layout/框架_首次加载`，中文要先编码。
 - 普通页面外面用组件库的 `Page`，顶部栏和底部的栏放进它的 `header`、`footer`；整页状态放进 `StateArea`；几页一起滑、封面铺到顶、分步切换的自己拼。
 - 提交类的回调没成功时返回原因，页面用横幅写出来，照 `sign-up.tsx` 的 `SignUpFailure`；抛出错误也要接住，不能让按钮停在加载。按钮上的“没成功”用 `layouts/result-look.ts` 拼，组件库的按钮只有加载。
 - 会一直加载的长列表：通栏的用组件 `FlatList`；一条一张卡片的用 React Native 的 `FlatList`，照 `recommend.tsx`，要下拉刷新就在 `renderScrollComponent` 里换成 `PullRefresh`。

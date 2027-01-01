@@ -10,7 +10,7 @@ import { useSheetDrag } from "@ui/base-native/sheet-drag";
 /** 组件库自己的那一份，来自它的 motion.ts */
 declare const motion: Motion;
 
-/** 组件库画的遮罩：一层铺满的半透明底色。第二套想换成别的深浅，只改这里 */
+/** 组件库画的遮罩：一层铺满的半透明底色。想换成别的深浅，只改这里 */
 function Backdrop() {
   return <View style={{ flex: 1 }} />;
 }
@@ -23,7 +23,7 @@ type DialogProps = {
   children: ReactNode;
 };
 
-/** 对话框：点遮罩不关闭，所以不传 onDismiss，只传 onBack。两套只有里面的排法不同 */
+/** 对话框：点遮罩不关闭，所以不传 onDismiss，只传 onBack。里面怎么排由组件库定 */
 export function Dialog({ visible, title, onCancel, children }: DialogProps) {
   return (
     <Overlay
@@ -35,7 +35,7 @@ export function Dialog({ visible, title, onCancel, children }: DialogProps) {
     >
       {(progress) => (
         <DialogCard progress={progress}>
-          {/* 第一套标题居中、按钮等宽，第二套标题居左、按钮靠右：都写在这里面 */}
+          {/* 标题居中还是居左、按钮等宽还是靠右，都写在这里面 */}
           <Text>{title}</Text>
           {children}
         </DialogCard>
@@ -103,7 +103,7 @@ function SheetPanel({ progress, title, onClose, children }: SheetPanelProps) {
   return (
     <View pointerEvents="box-none" style={{ flex: 1, justifyContent: "flex-end" }}>
       <Animated.View onLayout={drag.onLayout} style={drag.style}>
-        {/* 只有标题这一块能拖。第一套在标题上面画拖动条，第二套在标题下面画细线：都写在这里面 */}
+        {/* 只有标题这一块能拖。标题上面的拖动条、下面的细线都写在这里面 */}
         <GestureDetector gesture={drag.gesture}>
           <View collapsable={false}>
             <Text>{title}</Text>

@@ -1,10 +1,10 @@
 # 移动端：约定
 
-先看[共用约定](../conventions.md)，这里只写移动端另外要注意的。不随风格变的行为写在[行为规格](behavior.md)，由基础库 `@ui/base-native` 实现；组件里要用时从基础库引用，不在组件库里另写一份。
+先看[共用约定](../conventions.md)，这里只写移动端另外要注意的。不带外观的行为写在[行为规格](behavior.md)，由基础库 `@ui/base-native` 实现；组件里要用时从基础库引用，不在组件库里另写一份。
 
 ## 组件的参数
 
-组件库只放控件和容器，标准见[什么能进组件库](../structure.md#什么能进组件库)。这一节写参数怎么设计，放在一起才拼得出各种样子。`soft` 的组件都照这个写法改过了，改了什么见[组件清单](components.md#参数都照新标准改过了)；`dense` 还是原来的参数，改到时照这里写。
+组件库只放控件和容器，标准见[什么能进组件库](../structure.md#什么能进组件库)。这一节写参数怎么设计，放在一起才拼得出各种样子。组件都照这个写法改过了，改了什么见[组件清单](components.md#参数都照新标准改过了)。
 
 ### 插槽
 
@@ -70,7 +70,7 @@
 
 ## 注释
 
-基础库和组件库给很多项目共用，用的人不该靠名字去猜。下面几条管 `packages/base-native`、`packages/mobile-soft`、`packages/mobile-dense` 的 `src/`，`pnpm check` 会查有没有写（`packages/registry-builder/src/comments.ts`），写得对不对靠自己看。
+基础库和组件库给很多项目共用，用的人不该靠名字去猜。下面几条管 `packages/base-native`、`packages/mobile` 的 `src/`，`pnpm check` 会查有没有写（`packages/registry-builder/src/comments.ts`），写得对不对靠自己看。
 
 - **每个字段都写**：类型里的每一项上面各写一条 `/** */`，`disabled`、`children`、`testID` 这类也写，写在参数后面的类型也算。说清是什么、默认是什么、什么时候调用、有什么限制，不只把名字翻译一遍。两个字段不合在一条里写。
 - **每个取值都写，写在最外面那条注释里**：列出几个值的类型，在类型的注释里一个值一行，说清长相、尺寸和什么时候用，默认的那个写上“默认”。不写在每个值上面：写代码时的提示只显示最外面那条，写在值上面的要点进源码才看得到。
@@ -108,7 +108,7 @@ import { Platform } from "react-native";
 
 ## 样式和排版
 
-- 类名和变量名的前缀是组件库的风格名，第一套是 `soft-`，例如 `bg-soft-bg-page`、`--soft-palette-brand-600`，组件库和展示应用都这样写。漏成 `ui-` 的类名不会生成样式，`pnpm check` 会报。
+- 类名和变量名的前缀是 `ui-`，和其他端一样，例如 `bg-ui-bg-page`、`--ui-palette-brand-600`，组件库和展示应用都这样写。
 - 不能写类名的地方（SVG、占位文字）用 `useColor("brand-text")` 取色。
 - `Svg` 的宽高写整数：它会去掉小数，带 `viewBox` 时里面的图会跟着缩小。算出来有小数就用 `Math.ceil` 往上取整。
 - 字号固定，不跟随系统的字号设置：文字和输入框都从 `text.tsx` 引入，基础库在那里统一关掉缩放。
@@ -119,8 +119,8 @@ import { Platform } from "react-native";
 
 包里的文件应用改不了，组件留的口子是变量、插槽和类名。高度和字重的变量怎么覆盖见[换肤](../theming.md#移动端的高度和字体)。
 
-- 控件高度写 `min-h-soft-control-xs…xl`、`min-h-soft-field`、`min-h-soft-row`、`min-h-soft-row-lg`，不写 `min-h-12`；字重写 `font-soft-regular`、`-medium`、`-semibold`、`-bold`，不写 `font-semibold`。图标大小、文字行高这类不用变量。点按区域不用自己算，`usePressable` 按画出来的实际高度补到 48。
-- 文字和输入框从 `text.tsx` 引入：项目覆盖过 `regular` 那两个变量时，没写任何 `font-` 类名的补上 `font-soft-regular`，嵌在另一段文字里的不补，继承外层的；没覆盖时什么都不补。应用有自己的 `Text`、`TextInput` 时，启动时用基础库 `text` 的 `setTextComponents` 登记一次，几套组件库都用它们。
+- 控件高度写 `min-h-ui-control-xs…xl`、`min-h-ui-field`、`min-h-ui-row`、`min-h-ui-row-lg`，不写 `min-h-12`；字重写 `font-ui-regular`、`-medium`、`-semibold`、`-bold`，不写 `font-semibold`。图标大小、文字行高这类不用变量。点按区域不用自己算，`usePressable` 按画出来的实际高度补到 48。
+- 文字和输入框从 `text.tsx` 引入：项目覆盖过 `regular` 那两个变量时，没写任何 `font-` 类名的补上 `font-ui-regular`，嵌在另一段文字里的不补，继承外层的；没覆盖时什么都不补。应用有自己的 `Text`、`TextInput` 时，启动时用基础库 `text` 的 `setTextComponents` 登记一次，组件库都用它们。
 - `field` 低于 58 不起作用：框里两行内容高 42，加上下各 8 的留白。
 - `className` 是组件最外层，用来排布，例如 `flex-1`。盖住整个屏幕的 `Dialog`、`BottomSheet` 没有。外壳 `Sheet`、`Popup` 的 `className` 指面板本身。
 - 局部样式用 `classNames` 指到部位，值只收字符串。内部拼类名用 `cx`（只拼接）；接外面传来的 `className`、`classNames` 用 `mergeClasses`，冲突时后传入的生效。
@@ -145,24 +145,20 @@ import { Platform } from "react-native";
 - `box` 是看得见的那一块：最小高、留白、间隔。`shape` 只写圆角，分几层画的会一起变。`background` 是底色、影子和固定的描边。`content` 是放内容的那一块的留白和间隔；`Dialog` 的是面板四周的留白和按钮上面的间隔，`ListRow`、`ListItem` 的是中间那块。
 - 状态的颜色（禁用、出错、按下）会被 `background`、`label` 里写的颜色盖住，要保留就别写颜色。只有 `TextField` 例外：`background` 里写了描边，出错时仍换成出错的描边。`background` 里的影子一直写着，不要随状态拿掉，原因见下面的“动效和底色”。
 - `TextField` 的 `label` 缩小前后用同一组类名，不要改字号。
-- `panel` 的宽度：`Dialog` 默认最宽 311（第二套 320），可以改宽改窄；`BottomSheet` 只能用 `max-w-*` 改窄，最宽 560。第一套的 `BottomSheet` 关掉 `padded` 时，写了 `content` 会多包一层。
+- `panel` 的宽度：`Dialog` 默认最宽 311，可以改宽改窄；`BottomSheet` 只能用 `max-w-*` 改窄，最宽 560。`BottomSheet` 关掉 `padded` 时，写了 `content` 会多包一层。
 - 加载图标、拖动条、关闭按钮、分割线没有口子。要改这些，在应用里用零件拼自己的组件。
 
 零件按包名引用，和组件一样算对外接口：`text`、`icons`、`press-layer`、`fade-layer`、`lib`（`cx`、`mergeClasses`、`useColor`）；弹层外壳是 `sheet`（`Sheet`、`SheetHeader`，从底部滑入、能拖着关闭）、`snap-sheet`（`SnapSheet`，不加遮罩、能停在三档的面板，后面是地图这类要一直能操作的画面时用）和 `popup`（`Popup`，屏幕中间弹出的面板）；自己拼表单项用 `field`（`Field`、`FieldNote`、`FieldSurface`、`FieldOutline`），压暗并挖出一个框用 `cutout`，不从边缘滑入的出现方式用 `pop-in`。
 
-### 几套组件库的参数
+### 几个共同的参数
 
-每套是独立的一个系统，同名组件的参数不要求一样，`pnpm check` 也不比：一套改参数不用等另一套。下面这些现在两套是一个意思，长相由各套自己定：
-
-- `selected`（第二套的 `ListRow`）：整行铺选中的底色。第一套不铺，`ListRow` 没有这个参数，`ListItem` 把右侧换成对勾。
-- `handle`（`SheetHeader`）：第二套没有拖动条，收下也不画。
 - `onClosed`（`BottomSheet`、`Dialog`、`Sheet`、`Popup`）：和基础库 `Overlay` 的同名参数一个意思，见[行为规格](behavior.md#浮层)。
-- `icon`、`leading`（`TextField`）：都传时图标在前、内容在后。`hideLabel` 不显示标签；第二套的“必填”写在标签旁边，跟着一起不显示。
+- `icon`、`leading`（`TextField`）：都传时图标在前、内容在后。`hideLabel` 不显示标签。
 - 从外面让文本框开始输入的 `FieldRef`：从 `text-field` 引用。
 
 ## 动效和底色
 
-- 动效：按下和选中只换颜色，写类名 `transition-colors duration-100`，按下时叠一层的用 `press-layer.tsx`，时有时无的底色用 `fade-layer.tsx`；其他的用 `motion.ts` 里的 `move`、`usePresence` 和时长、缓动，不另写数值；怎么计时在基础库的 `createMotion` 里，`motion.ts` 只传这一套的数值。`withTiming` 会自动跟随“减弱动态效果”，循环的动画要自己停。
+- 动效：按下和选中只换颜色，写类名 `transition-colors duration-100`，按下时叠一层的用 `press-layer.tsx`，时有时无的底色用 `fade-layer.tsx`；其他的用 `motion.ts` 里的 `move`、`usePresence` 和时长、缓动，不另写数值；怎么计时在基础库的 `createMotion` 里，`motion.ts` 只传数值。`withTiming` 会自动跟随“减弱动态效果”，循环的动画要自己停。
 - `Animated.View` 不认类名：动画写在它的 `style` 里，样式写在它里面的 `View` 上。
 - 不用 `transition-colors` 在“没有底色”和“有底色”之间过渡，`bg-transparent` 和 `/0` 也不行：iOS 会从透明的黑色开始，中间闪一下灰色。描边也一样，会先闪一下黑色，所以描边一直写着，不要时换成和底色相同的颜色。
 - Android 上，会从没有底色变成有底色的圆角 `View` 要加 `collapsable={false}`，不然变过去时圆角会丢；底色放在 `fade-layer.tsx` 里的不用加。不要用 `text-transparent`，它在那里等于没设颜色，会显示成黑色。

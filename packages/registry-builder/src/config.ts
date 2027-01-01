@@ -14,7 +14,7 @@ export type RegistryGroup = {
 };
 
 /**
- * 一套组件里对外的组件。打成包的组件库写在 packages/<端>-<风格>/catalog.ts 里默认导出，
+ * 一个端对外的组件。打成包的组件库写在 packages/<端>/catalog.ts 里默认导出，
  * 用 as const satisfies Catalog 检查
  */
 export type Catalog = {

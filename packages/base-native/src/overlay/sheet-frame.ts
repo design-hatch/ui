@@ -6,7 +6,7 @@ export type { SheetInsets } from "./internal/sheet-size";
 export type SheetFrameOptions = {
   /** 屏幕的安全区，由组件库读好传进来。底部的安全区不在这里管，由组件库在面板里面留出来 */
   insets: SheetInsets;
-  /** 面板最宽多少，屏幕更宽时居中。由这一套的设计定 */
+  /** 面板最宽多少，屏幕更宽时居中。由组件库的设计定 */
   widest: number;
 };
 

@@ -104,11 +104,11 @@ const COLOR_FUNCTION = /\b(?:rgb|hsl)a?\(/i;
 /** 名字是颜色的属性和参数，例如 color、backgroundColor、tintColor */
 const COLOR_NAME = /(?:^c|C)olor$|^(?:fill|stroke)$/;
 
-/**
- * files 是基础库的源码和 package.json，styles 是各套组件库的风格名（soft、dense）
- */
-export function appearanceInBase(files: Files, styles: readonly string[]): string[] {
-  const prefix = new RegExp(`(?<![a-zA-Z])(?:${styles.join("|")})-(?=[a-z0-9]|$)`);
+/** 组件库的类名和变量名的前缀 */
+const PREFIX = /(?<![a-zA-Z])ui-(?=[a-z0-9]|$)/;
+
+/** files 是基础库的源码和 package.json */
+export function appearanceInBase(files: Files): string[] {
   return [...files].flatMap(([path, content]) => {
     const found = new Set<string>();
     const report = (line: number, what: string, fix: string) =>
@@ -145,12 +145,8 @@ export function appearanceInBase(files: Files, styles: readonly string[]): strin
         const line = lineOf(file, node);
         if (HEX.test(node.text) || COLOR_FUNCTION.test(node.text))
           report(line, `写了颜色值 ${node.text}`, color);
-        if (prefix.test(node.text))
-          report(
-            line,
-            `出现了组件库的前缀：${node.text}`,
-            "带前缀的类名和变量名只写在那套组件库里",
-          );
+        if (PREFIX.test(node.text))
+          report(line, `出现了组件库的前缀：${node.text}`, "带前缀的类名和变量名只写在组件库里");
       }
       // 放在颜色属性里的字符串，例如 white、transparent，不靠格式也认得出是颜色值
       if (
@@ -176,37 +172,28 @@ export function appearanceInBase(files: Files, styles: readonly string[]): strin
   });
 }
 
-// 二、基础库不引用组件库，组件库之间不互相引用
+// 二、基础库不引用组件库
 
 export type Package = {
-  /** 从仓库根目录写起，例如 packages/mobile-soft */
+  /** 从仓库根目录写起，例如 packages/mobile */
   dir: string;
   name: string;
 };
 
-/**
- * packages 是基础库和全部组件库，files 是它们的源码、样式和 package.json
- */
-export function crossReferences(files: Files, packages: readonly Package[]): string[] {
-  const libraries = packages.filter(({ name }) => name !== BASE);
+/** files 是基础库的源码和 package.json，libraries 是组件库 */
+export function librariesInBase(files: Files, libraries: readonly Package[]): string[] {
+  const fix = "基础库不认识组件库，需要的东西让组件库当参数传进来";
   return [...files].flatMap(([path, content]) => {
-    const own = packages.find(({ dir }) => path.startsWith(`${dir}/`));
-    if (!own) return [];
-    const others = libraries.filter((library) => library !== own);
-    const fix =
-      own.name === BASE
-        ? "基础库不认识任何组件库，需要的东西让组件库当参数传进来"
-        : "组件库之间不互相引用，两套都要的行为挪进基础库，外观各写各的";
     if (path.endsWith("package.json"))
       return declared(content)
-        .filter(({ name }) => others.some((other) => other.name === name))
+        .filter(({ name }) => libraries.some((library) => library.name === name))
         .map(({ name, line }) => `${path}:${line} 依赖了 ${name}；${fix}`);
     return referenceLines(path, content)
       .filter(({ specifier }) => {
         const target = specifier.startsWith(".")
           ? posix.join(posix.dirname(path), specifier)
           : undefined;
-        return others.some(({ name, dir }) =>
+        return libraries.some(({ name, dir }) =>
           target ? within(target, dir) : within(specifier, name),
         );
       })
@@ -217,7 +204,7 @@ export function crossReferences(files: Files, packages: readonly Package[]): str
 // 三、组件不直接碰弹层、键盘和手势
 
 /**
- * 还没经过基础库的文件，每套组件库的 src/ 里按文件名认，不带后缀。
+ * 还没经过基础库的文件，组件库的 src/ 里按文件名认，不带后缀。
  * snap-sheet 的拖动自己处理：它要同时管面板的位置和里面列表的滚动，基础库里还没有对应的行为
  */
 export const NOT_THROUGH_BASE: readonly string[] = ["snap-sheet"];
@@ -302,7 +289,7 @@ function restrictedUses(file: ts.SourceFile) {
   return uses;
 }
 
-/** files 是一套组件库 src/ 里的源码，除了 except 里的都查 */
+/** files 是组件库 src/ 里的源码，除了 except 里的都查 */
 export function bypassedBase(files: Files, except: readonly string[] = NOT_THROUGH_BASE): string[] {
   const name = (path: string) => posix.basename(path).replace(/\.tsx?$/, "");
   return [...files]
@@ -451,7 +438,7 @@ function publicNames(file: ts.SourceFile): Named[] {
 const ICON_FILES = /(^|\/)icons\.tsx?$/;
 
 /**
- * files 是一套组件库的 src/ 和 catalog.ts。查文件名、导出的名字、参数名和取值，还有 catalog.ts 里登记的名字和标题
+ * files 是组件库的 src/ 和 catalog.ts。查文件名、导出的名字、参数名和取值，还有 catalog.ts 里登记的名字和标题
  */
 export function businessNames(files: Files): string[] {
   const fix = "成品由应用在自己的 components/ 里拼，组件库里的名字只说位置和长相";

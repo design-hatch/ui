@@ -26,7 +26,7 @@ export type SheetSizeParams = {
   };
   /** 屏幕的安全区 */
   insets: SheetInsets;
-  /** 面板最宽多少，由这一套的设计定 */
+  /** 面板最宽多少，由组件库的设计定 */
   widest: number;
 };
 

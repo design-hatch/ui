@@ -16,7 +16,7 @@ import {
 
 export type { ToastActions, ToastItem, ToastTask, ToastType } from "./internal/toast-queue";
 
-// 整个应用只有一份，几套组件库混着用也只显示一条
+// 整个应用只有一份，同时只显示一条
 const queue = createToastQueue();
 
 /** 在任意页面触发轻提示。组件库原样再导出一次，应用从组件库引用 */

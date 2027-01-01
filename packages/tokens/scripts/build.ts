@@ -6,8 +6,8 @@ import { buildTheme, THEMES } from "../src/theme.ts";
 
 const dir = resolve(import.meta.dirname, "..");
 mkdirSync(resolve(dir, "dist"), { recursive: true });
-for (const { file, platform, prefix, source } of THEMES) {
+for (const { file, platform, source } of THEMES) {
   const tokens = parseTokens(readFileSync(resolve(dir, "../../design", source), "utf8"));
-  writeFileSync(resolve(dir, `dist/${file}.css`), buildTheme(tokens, platform, prefix));
+  writeFileSync(resolve(dir, `dist/${file}.css`), buildTheme(tokens, platform));
 }
 console.log(`已生成 ${THEMES.map(({ file }) => `${file}.css`).join("、")}`);

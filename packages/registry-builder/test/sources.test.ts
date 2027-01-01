@@ -134,7 +134,7 @@ test("展示应用里引用了不该引用的目录、包，或者 only 以外�
   ]);
 });
 
-/** 临时建一套组件库，files 是 src/ 里的文件和内容 */
+/** 临时建一个组件库，files 是 src/ 里的文件和内容 */
 function makeLibrary(t: TestContext, files: Record<string, string>): Library {
   const dir = mkdtempSync(join(tmpdir(), "library-"));
   t.after(() => rmSync(dir, { recursive: true }));
@@ -144,8 +144,6 @@ function makeLibrary(t: TestContext, files: Record<string, string>): Library {
   }
   return {
     name: "mobile-test",
-    platform: "mobile",
-    style: "test",
     dir,
     catalog: { groups: { basic: config.groups.basic }, shared: ["lib"] },
     manifest: {

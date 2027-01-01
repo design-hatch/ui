@@ -3,16 +3,14 @@
 ```text
 design/                     设计稿：共用变量和各端的组件库、布局，说明见 design/README.md
 packages/tokens/            读 design/ 里导出的变量，生成各端主题
-packages/registry-builder/  把组件源码生成安装清单、在本机试装，打移动端的包，也做各套组件的检查
-packages/mobile-soft/       移动端组件库，React Native + NativeWind，打成包安装
-packages/mobile-dense/      移动端第二套组件库，只有几个组件
-packages/base-native/       移动端的行为基础库，只放行为，几套组件库共用，打成包安装
+packages/registry-builder/  把组件源码生成安装清单、在本机试装，打移动端的包，也做各端组件的检查
+packages/mobile/            移动端组件库，React Native + NativeWind，打成包安装
+packages/base-native/       移动端的行为基础库，只放行为，打成包安装
 registry/admin/             管理后台组件源码，React + Tailwind CSS，行为用 Base UI
 registry/web/               网站组件源码，React + Tailwind CSS，能在服务端渲染，行为用 Base UI
 registry/desktop/           桌面端组件源码，React + Tailwind CSS，macOS 和 Windows 同一份，行为用 Base UI
 r/                          由源码生成的安装清单，要提交，不手改
-apps/showcase-mobile-soft/  移动端第一套的展示应用，对照设计稿用
-apps/showcase-mobile-dense/ 移动端第二套的展示应用，只有组件示例
+apps/showcase-mobile/       移动端的展示应用，对照设计稿用
 apps/showcase-admin/        管理后台的展示应用，在浏览器里看
 apps/showcase-web/          网站的展示应用，在浏览器里看
 apps/showcase-desktop/      桌面端的展示应用，在浏览器里看
@@ -26,36 +24,33 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 
 ## 组件放哪里
 
-移动端的组件在 `packages/mobile-soft/src/`，打成包安装；管理后台、网站、桌面端在 `registry/<端>/ui/`，把源码装进项目。两种的目录分法相同：
+移动端的组件在 `packages/mobile/src/`，打成包安装；管理后台、网站、桌面端在 `registry/<端>/ui/`，把源码装进项目。两种的目录分法相同：
 
-- 按下面几种目录放，一个组件一个文件，同一套里不能重名：
+- 按下面几种目录放，一个组件一个文件，同一个端里不能重名：
   - 分类目录放对外的组件，一个目录对应设计稿组件库的一页，例如 `basic/` 是“基础”，`form/` 是“表单”。
   - `common/` 放组件和页面都会用的，例如 `lib.ts`、`icons.tsx`。项目也会直接引用，改名、删掉都算不兼容的改动。移动端要逐个登记在 `catalog.ts` 的 `shared`，没登记的 `pnpm check` 会报。
   - `parts/` 放只给组件内部用的，可以随时改。页面不能引用，`pnpm check` 会查；页面也要用时，先挪到 `common/`。
-- 对外的组件按分类目录分组登记，和目录里的文件对不上时 `pnpm check` 会报错；`common/`（移动端除外）和 `parts/` 里的不登记。新增一个组件：文件放进分类目录，登记到同一组，再到展示应用的 `src/demos/` 里同一个分类目录写一个同名的示例。移动端的展示应用一套组件库一个，示例写在那一套自己的应用里。
+- 对外的组件按分类目录分组登记，和目录里的文件对不上时 `pnpm check` 会报错；`common/`（移动端除外）和 `parts/` 里的不登记。新增一个组件：文件放进分类目录，登记到同一组，再到展示应用的 `src/demos/` 里同一个分类目录写一个同名的示例。
 - 引用时不写分类。这样以后调整分类，装过的项目不用改。
 
 移动端组件库：
 
-- 在 `catalog.ts` 里登记。源码之间用相对路径引用；应用按包名引用，例如 `@ui/mobile-soft/button`，`shared` 里登记的 `common/` 文件也一样，`parts/` 不对外。
-- 目录名里的风格名（`mobile-soft` 的 `soft`）是这套的类名和变量前缀。新增一套时，把风格名登记到 `packages/tokens/src/theme.ts` 的 `MOBILE_STYLES`，从它的设计稿导出 `design/mobile/tokens-<风格名>.json`（见[开发](development.md#改了设计变量以后)），`pnpm build` 生成 `dist/native-<风格名>.css`，由它的 `src/theme.css` 引入；再给它建一个展示应用 `apps/showcase-mobile-<风格名>/`，见[移动端的展示应用](mobile/showcase.md#一套一个)。刚建好、还没有组件和主题的库，`catalog.ts` 的 `groups` 留空，不放 `src/theme.css`。
+- 在 `catalog.ts` 里登记。源码之间用相对路径引用；应用按包名引用，例如 `@ui/mobile/button`，`shared` 里登记的 `common/` 文件也一样，`parts/` 不对外。
 - `package.json` 的 `exports` 由 `catalog.ts` 生成：增删、改名对外的文件后运行 `pnpm gen:exports`，过期了 `pnpm check` 会报。
 - 能引用的包写在 `package.json` 的 `peerDependencies` 里，由应用安装。基础库 `@ui/base-native` 也写在这里：整个应用只能有一份，弹层才排同一个队。
-- 每套组件库是独立的一个系统：同名组件的参数不要求一样，应用也不会在两套之间来回换。两套都有的行为放在基础库里，那一部分才是一样的。
 - `src/theme.css` 引入主题变量，并写明要扫描的位置，应用只引这一个文件。
 
 移动端从下往上分四层，下面的不引用上面的：
 
-| 层       | 放什么                                         | 能引用谁                                            |
-| -------- | ---------------------------------------------- | --------------------------------------------------- |
-| 基础库   | 行为                                           | React Native、动画和手势库，震动用的 `expo-haptics` |
-| 组件库   | 一套风格的控件和容器，不带内容                 | 基础库                                              |
-| 功能模块 | 核心放数据和流程，界面按需要做，只认一套组件库 | 核心不引用组件库，界面都能引用                      |
-| 应用     | 用组件库拼出来的成品、业务布局、品牌色         | 都可以                                              |
+| 层       | 放什么                                 | 能引用谁                                            |
+| -------- | -------------------------------------- | --------------------------------------------------- |
+| 基础库   | 行为                                   | React Native、动画和手势库，震动用的 `expo-haptics` |
+| 组件库   | 控件和容器，不带内容                   | 基础库                                              |
+| 功能模块 | 核心放数据和流程，界面按需要做         | 核心不引用组件库，界面都能引用                      |
+| 应用     | 用组件库拼出来的成品、业务布局、品牌色 | 都可以                                              |
 
 - 本仓库只有前两层，功能模块和应用在项目那边。展示应用算应用：它用组件库拼出来的成品放在自己的目录里，不从组件库导出。
-- 形态和排法不变、只改颜色、圆角和字体的，是同一套里的主题，不开新的一套。
-- 两套组件库的区别是风格，像 iOS 和 Android 那样各是一个系统。绝大多数项目用第一套就够；有全新的设计才开新的一套，不为了一个项目的偏好开。新的一套只做用得到的组件，不要求和第一套一样多。
+- 只改颜色、圆角和字体的，是换肤，由应用覆盖变量，见[换肤](theming.md)。
 
 ### 什么能进组件库
 
@@ -75,14 +70,14 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 - 过不了的由应用用控件和容器拼，放在应用自己的 `components/` 里。几个应用都要同一个成品也不收进来：能收的只有去掉内容以后剩下的、和内容无关的形态或行为。
 - 拼不出来说明组件库缺口子，补的是容器的插槽或控件的参数，不是把成品放进来。
 - 名字这一关 `pnpm check` 会按词表查，见[移动端的约定](mobile/conventions.md#名字和变体)；参数和变体这两关查不了，靠写的人和[矩阵](mobile/showcase.md#矩阵)。
-- 参数怎么写才算灵活、放在一起怎么互相适应，见[移动端的约定](mobile/conventions.md#组件的参数)。`soft` 的组件都照这个标准改过了，改了什么见[组件清单](mobile/components.md#参数都照新标准改过了)；`dense` 还是原来的参数。
+- 参数怎么写才算灵活、放在一起怎么互相适应，见[移动端的约定](mobile/conventions.md#组件的参数)。组件都照这个标准改过了，改了什么见[组件清单](mobile/components.md#参数都照新标准改过了)。
 
 基础库和组件库这样分：
 
-- 基础库 `packages/base-native/` 放行为：弹层排队、键盘、手势、输入状态。不出现类名、颜色值和字号，不引用 `nativewind`，也不引用任何组件库。只返回状态和要展开的属性，不替组件库决定结构。
-- 组件库 `packages/mobile-<风格名>/` 放一套风格的控件和容器，和这套风格的变量：结构、类名、时长和缓动、宽度上限。引用基础库，组件库之间不互相引用。
-- 拿不准时看换一套风格要不要改：要改的留在组件库，不用改的进基础库。基础库对外的名字、参数和返回值改了算不兼容，每套组件库都要跟着改，所以先改[行为规格](mobile/behavior.md)，再改代码。
-- `pnpm check` 查这几条边界（`packages/registry-builder/src/boundaries.ts`）：基础库里没有类名、颜色值、字号和组件库的前缀，不引用 `nativewind`；基础库不引用组件库，组件库之间不互相引用；组件库不直接用 `Modal`、`Keyboard`、`usePanGesture`，例外只有停在三档的面板 `snap-sheet`，写在那里的 `NOT_THROUGH_BASE`。
+- 基础库 `packages/base-native/` 放行为：弹层排队、键盘、手势、输入状态。不出现类名、颜色值和字号，不引用 `nativewind`，也不引用组件库。只返回状态和要展开的属性，不替组件库决定结构。
+- 组件库 `packages/mobile/` 放控件和容器，和它自己的变量：结构、类名、时长和缓动、宽度上限。引用基础库。
+- 拿不准时看换个长相要不要改：要改的留在组件库，不用改的进基础库。基础库对外的名字、参数和返回值改了算不兼容，组件库要跟着改，所以先改[行为规格](mobile/behavior.md)，再改代码。
+- `pnpm check` 查这几条边界（`packages/registry-builder/src/boundaries.ts`）：基础库里没有类名、颜色值、字号和组件库的前缀，不引用 `nativewind`；基础库不引用组件库；组件库不直接用 `Modal`、`Keyboard`、`usePanGesture`，例外只有停在三档的面板 `snap-sheet`，写在那里的 `NOT_THROUGH_BASE`。
 - 应用按文件引用基础库，例如 `@ui/base-native/keyboard`，不带目录。
 
 ### 基础库的源码
@@ -113,12 +108,12 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 
 ## 展示应用
 
-一个端一个展示应用，在 `apps/showcase-<端>/`；移动端一套组件库一个，在 `apps/showcase-mobile-<风格名>/`。各端的分法相同，各自还有什么见[移动端](mobile/showcase.md)、[管理后台](admin/showcase.md)、[网站](web/showcase.md)、[桌面端](desktop/showcase.md)的展示应用：
+一个端一个展示应用，在 `apps/showcase-<端>/`。各端的分法相同，各自还有什么见[移动端](mobile/showcase.md)、[管理后台](admin/showcase.md)、[网站](web/showcase.md)、[桌面端](desktop/showcase.md)的展示应用：
 
 - `src/demos/` 放组件示例。分类目录和文件名跟组件源码里的一样，例如 `demos/basic/button.tsx`，每个文件只导出一个组件。对外的组件都要有示例，组件换分类、改名或删掉时示例跟着改，缺了、放错了、多出来的 `pnpm check` 会报。
 - 应用里的分类和组件按 `catalog.ts` 或 `registry.ts` 登记的顺序排，新增示例时不用改别的文件。
 - 几个示例共用的部件放在 `src/` 里，不放进 `demos/`。
-- 移动端第一套另有 `src/components/` 和 `src/combos/`：前者是用组件库拼的成品，后者是它们的示例和组合的矩阵，见[移动端的展示应用](mobile/showcase.md#谁能引用谁)。
+- 移动端另有 `src/components/` 和 `src/combos/`：前者是用组件库拼的成品，后者是它们的示例和组合的矩阵，见[移动端的展示应用](mobile/showcase.md#谁能引用谁)。
 - `src/layouts/` 放整页布局，`src/samples/` 放示例数据。谁能引用示例数据各端不同，见各端的展示应用。
 
 ## 新增一个端
@@ -128,8 +123,8 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 ## 文档放哪里
 
 - 设计的说明和覆盖清单放在 `design/`，下面几条说的是代码的文档。
-- 只和一个端有关的放 `docs/<端>/`，每个端都是同样四篇：`install.md` 装进项目，`components.md` 组件清单，`conventions.md` 约定，`showcase.md` 展示应用。桌面端多一篇 `shell.md`，写怎么接到 Electron 和 Tauri；移动端多一篇 `behavior.md`，是基础库的行为规格：基础库没有外观，也就没有设计稿，几套组件库都照这一篇做。
-- 移动端的四篇写组件库：怎么装、有哪些组件、怎么写、怎么看。不随风格变的行为（返回键、键盘、拖动）只写在 `behavior.md`，别的几篇和设计说明用链接；每套可以不同的数值（时长、宽度上限）留在设计说明里。
+- 只和一个端有关的放 `docs/<端>/`，每个端都是同样四篇：`install.md` 装进项目，`components.md` 组件清单，`conventions.md` 约定，`showcase.md` 展示应用。桌面端多一篇 `shell.md`，写怎么接到 Electron 和 Tauri；移动端多一篇 `behavior.md`，是基础库的行为规格：基础库没有外观，也就没有设计稿，组件库照这一篇做。
+- 移动端的四篇写组件库：怎么装、有哪些组件、怎么写、怎么看。和长相无关的行为（返回键、键盘、拖动）只写在 `behavior.md`，别的几篇和设计说明用链接；随长相变的数值（时长、宽度上限）留在设计说明里。
 - 各端都要看的直接放 `docs/`。同一条规则只写一处，别处用链接。
 - 根目录的 `README.md` 只写定位、进度和文档入口，细节不往里加。
 

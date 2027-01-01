@@ -55,7 +55,7 @@ export type HapticHandler = (moment: HapticMoment) => void;
 
 let registered: HapticHandler | null = null;
 
-/** 应用启动时登记自己的震动封装，之后都交给它，几套组件库一起换；传 null 换回默认的 */
+/** 应用启动时登记自己的震动封装，之后都交给它，组件库一起换；传 null 换回默认的 */
 export function setHaptics(handler: HapticHandler | null): void {
   registered = handler;
 }

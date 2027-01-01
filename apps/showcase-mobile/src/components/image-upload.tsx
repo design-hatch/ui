@@ -1,0 +1,220 @@
+import { useEffect } from "react";
+import { type ImageSourcePropType, Pressable, StyleSheet, View } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { usePressable } from "@ui/base-native/pressable";
+import { Field } from "@ui/mobile/field";
+import { CloseIcon, EllipsisIcon, PlusIcon, RotateCwIcon } from "@ui/mobile/icons";
+import { ImageFill } from "@ui/mobile/image-fill";
+import { cx, useColor } from "@ui/mobile/lib";
+import { move } from "@ui/mobile/motion";
+import { PressLayer } from "@ui/mobile/press-layer";
+import { ProgressRing } from "@ui/mobile/progress-ring";
+import { Text } from "@ui/mobile/text";
+
+/** 等待中、上传中、已上传、失败 */
+export type UploadImageState = "waiting" | "uploading" | "done" | "error";
+
+export type UploadImage = {
+  /** 同一组里不能重复，删除和重试时用来认是哪一张 */
+  id: string;
+  /** 选好的本地图片就行，不用等上传完 */
+  source: ImageSourcePropType;
+  state: UploadImageState;
+  /** 上传中的进度，0 到 100 */
+  progress?: number;
+};
+
+export type ImageUploadProps = {
+  label: string;
+  images: readonly UploadImage[];
+  /** 最多几张，传满以后不再显示添加 */
+  max: number;
+  /** 点添加时调用，由使用方打开相册；还能选几张是 max 减去现有的 */
+  onAdd: () => void;
+  onRemove: (id: string) => void;
+  onRetry: (id: string) => void;
+  /** 下面的说明，例如格式和大小的限制。有图片失败时换成失败的提示 */
+  helper?: string;
+  /** 整组的错误，例如“请至少上传 1 张” */
+  error?: string;
+  /** 不能添加，也不能删除 */
+  disabled?: boolean;
+  /** 只用来排布 */
+  className?: string;
+  testID?: string;
+};
+
+/** 图片上传 ImageUpload：一行三张，各自显示进度，失败的点图重试。选图和上传由使用方做，状态从外面传进来 */
+export function ImageUpload({
+  label,
+  images,
+  max,
+  onAdd,
+  onRemove,
+  onRetry,
+  helper,
+  error,
+  disabled = false,
+  className,
+  testID,
+}: ImageUploadProps) {
+  const failed = images.filter((image) => image.state === "error").length;
+  return (
+    <Field
+      label={label}
+      helper={helper}
+      error={error ?? (failed > 0 ? `${failed} 张上传失败，点按图片重试` : undefined)}
+      disabled={disabled}
+      trailing={
+        <Text
+          className={cx(
+            "text-ui-sm",
+            disabled ? "text-ui-text-disabled" : "text-ui-text-secondary",
+          )}
+        >
+          {images.length}/{max}
+        </Text>
+      }
+      className={className}
+      testID={testID}
+    >
+      {/* 每格四周留 4，外面再收回来：三格平分宽度，间隔 8 */}
+      <View className="-m-1 flex-row flex-wrap">
+        {images.map(({ id, ...image }) => (
+          <View key={id} className="w-1/3 p-1">
+            <UploadImageItem
+              {...image}
+              onRetry={() => onRetry(id)}
+              onRemove={disabled ? undefined : () => onRemove(id)}
+            />
+          </View>
+        ))}
+        {images.length < max && (
+          <View className="w-1/3 p-1">
+            <AddImage disabled={disabled} onPress={onAdd} />
+          </View>
+        )}
+      </View>
+    </Field>
+  );
+}
+
+function AddImage({ disabled, onPress }: { disabled: boolean; onPress: () => void }) {
+  const color = useColor(disabled ? "text-disabled" : "brand-text");
+  const { props } = usePressable({ onPress, disabled });
+  return (
+    <Pressable {...props}>
+      {({ pressed }) => (
+        <View
+          className={cx(
+            "aspect-square items-center justify-center gap-1 rounded-ui-xl",
+            disabled ? "bg-ui-bg-disabled shadow-none" : "bg-ui-bg-surface shadow-ui-sm",
+          )}
+        >
+          <PressLayer pressed={pressed} className="rounded-ui-xl" />
+          <PlusIcon size={24} color={color} />
+          <Text
+            className={cx(
+              "text-ui-xs",
+              disabled ? "text-ui-text-disabled" : "text-ui-text-secondary",
+            )}
+          >
+            添加图片
+          </Text>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+export type UploadImageItemProps = Omit<UploadImage, "id"> & {
+  onRetry: () => void;
+  /** 不传就没有删除按钮 */
+  onRemove?: () => void;
+};
+
+/** 图片上传里的一张 UploadImageItem，和父级一样宽的方格 */
+export function UploadImageItem({
+  source,
+  state,
+  progress = 0,
+  onRetry,
+  onRemove,
+}: UploadImageItemProps) {
+  const done = state === "done";
+
+  // 没传完的图片变淡，上面的文字才看得清
+  const shown = useSharedValue(done ? 1 : 0.3);
+  useEffect(() => {
+    shown.set(move(done ? 1 : 0.3));
+  }, [done, shown]);
+  const fade = useAnimatedStyle(() => ({ opacity: shown.get() }));
+
+  return (
+    <View
+      className={cx(
+        "aspect-square rounded-ui-xl bg-ui-bg-surface",
+        done ? "shadow-none" : "shadow-ui-sm",
+      )}
+    >
+      <Animated.View
+        // 没传完时由上面的重试来点
+        pointerEvents={done ? "auto" : "none"}
+        style={[StyleSheet.absoluteFill, fade]}
+      >
+        <View className="flex-1 overflow-hidden rounded-ui-xl">
+          <ImageFill source={source} />
+        </View>
+      </Animated.View>
+
+      {(state === "waiting" || state === "uploading") && (
+        <View className="flex-1 items-center justify-center gap-1">
+          {state === "waiting" ? (
+            <>
+              <ProgressRing size={36} value={0} icon={EllipsisIcon} />
+              <Text className="text-ui-xs text-ui-text-secondary">等待中</Text>
+            </>
+          ) : (
+            <ProgressRing size={44} value={progress} />
+          )}
+        </View>
+      )}
+      {state === "error" && <Retry onPress={onRetry} />}
+      {onRemove && <Remove onPress={onRemove} />}
+    </View>
+  );
+}
+
+/** 传失败时盖满整格，点一下重试 */
+function Retry({ onPress }: { onPress: () => void }) {
+  const color = useColor("error-text");
+  const { props } = usePressable({ onPress });
+  return (
+    <Pressable {...props} className="flex-1">
+      {({ pressed }) => (
+        <View className="flex-1 items-center justify-center gap-1 rounded-ui-xl border-[1.5px] border-ui-error-text">
+          <PressLayer pressed={pressed} className="rounded-[14.5px]" />
+          <RotateCwIcon size={20} color={color} />
+          <Text className="text-ui-xs text-ui-error-text">点按重试</Text>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+/** 右上角的删除按钮 */
+function Remove({ onPress }: { onPress: () => void }) {
+  const color = useColor("text-primary");
+  // 按钮是 24，点按区域按量到的高度补到 48
+  const { props } = usePressable({ onPress });
+  return (
+    <Pressable {...props} className="absolute right-1.5 top-1.5">
+      {({ pressed }) => (
+        <View className="h-6 w-6 items-center justify-center rounded-ui-full bg-ui-bg-raised shadow-ui-sm">
+          <PressLayer pressed={pressed} className="rounded-ui-full" />
+          <CloseIcon size={14} color={color} />
+        </View>
+      )}
+    </Pressable>
+  );
+}

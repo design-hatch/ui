@@ -1,31 +1,21 @@
-// 把变量转成 Tailwind v4 主题。所有名字带前缀，避免和项目自己的主题、shadcn 的变量重名：
-// 网页端用 ui-，移动端每套组件库用自己的风格名，两套能装进同一个应用。
+// 把变量转成 Tailwind v4 主题。所有名字带 ui- 前缀，避免和项目自己的主题、shadcn 的变量重名。
 import type { Tokens, TokenValue } from "./schema.ts";
 
 /** native 给 NativeWind，web 给浏览器 */
 export type Platform = "native" | "web";
 
-/** 移动端组件库的风格名，也是它的前缀，对应 packages/mobile-<风格名>/。新增一套时只在这里登记 */
-export const MOBILE_STYLES = ["soft", "dense"] as const;
+/** 类名和变量名的前缀，各端相同 */
+const prefix = "ui";
 
 /**
  * 要生成的全部主题。file 是 dist/ 里的文件名，source 是变量从哪里读，相对 design/：
- * 移动端每套组件库除了共用变量还有自己的，所以各读各的一份
+ * 移动端除了共用变量还有自己的，所以单独读一份
  */
-export const THEMES: readonly {
-  file: string;
-  platform: Platform;
-  prefix: string;
-  source: string;
-}[] = [
-  ...MOBILE_STYLES.map((style) => ({
-    file: `native-${style}`,
-    platform: "native" as const,
-    prefix: style,
-    source: `mobile/tokens-${style}.json`,
-  })),
-  { file: "web", platform: "web", prefix: "ui", source: "foundations/tokens.json" },
+export const THEMES: readonly { file: string; platform: Platform; source: string }[] = [
+  { file: "native", platform: "native", source: "mobile/tokens.json" },
+  { file: "web", platform: "web", source: "foundations/tokens.json" },
 ];
+
 /** 网站的断点，设计变量里没有，见 design/web/README.md“尺寸和断点”。单位和 Tailwind 自带的一样用 rem，混用时先后才不会乱 */
 const BREAKPOINTS = { tablet: "48rem", desktop: "75rem" };
 /**
@@ -50,10 +40,10 @@ const HIGH_CONTRAST: Readonly<Record<string, string>> = {
 /** 只用来在设计稿里画系统界面，代码里由系统绘制 */
 const DESIGN_ONLY = /^(color-system-|font-family-system$)/;
 
-const cssName = (name: string, prefix: string): string | undefined => {
+const cssName = (name: string): string | undefined => {
   if (name.startsWith("palette-") || /^shadow-(sm|md|lg)-color$/.test(name))
     return `--${prefix}-${name}`;
-  // 用法是 min-h-soft-control-lg。图标和点按区域的尺寸不生成：代码里写的是数字
+  // 用法是 min-h-ui-control-lg。图标和点按区域的尺寸不生成：代码里写的是数字
   const height = /^size-((?:control|field|row)(?:-.+)?)$/.exec(name)?.[1];
   if (height) return `--height-${prefix}-${height}`;
   const m = /^(color|radius)-(.+)$/.exec(name);
@@ -63,15 +53,15 @@ const cssName = (name: string, prefix: string): string | undefined => {
 const refOf = (value: TokenValue): string | undefined => /^\{(.+)\}$/.exec(String(value))?.[1];
 
 /** #RRGGBBAA 等色值统一小写，数字带上单位；{变量名} 转成 var()，单位在被引用的那个里 */
-const cssValue = (value: TokenValue, tokens: Tokens, prefix: string, unit = ""): string => {
+const cssValue = (value: TokenValue, tokens: Tokens, unit = ""): string => {
   const ref = refOf(value);
   if (ref === undefined) return String(value).toLowerCase() + unit;
-  const prop = tokens[ref] && cssName(ref, prefix);
+  const prop = tokens[ref] && cssName(ref);
   if (!prop) throw new Error(`引用了不存在或不导出的变量：${ref}`);
   return `var(${prop})`;
 };
 
-export function buildTheme(tokens: Tokens, platform: Platform, prefix: string): string {
+export function buildTheme(tokens: Tokens, platform: Platform): string {
   const plain: string[] = [];
   const theme: string[] = [];
   const dark: string[] = [];
@@ -88,19 +78,19 @@ export function buildTheme(tokens: Tokens, platform: Platform, prefix: string): 
     if (DESIGN_ONLY.test(name)) continue;
     // 网页端的高度直接用 Tailwind 自带的
     if (platform === "web" && name.startsWith("size-")) continue;
-    const prop = cssName(name, prefix);
+    const prop = cssName(name);
     if (!prop) continue;
     const { light, dark: night } =
       typeof value === "object" ? value : { light: value, dark: value };
     const isColor = name.startsWith("color-") || typeof value === "object";
     const unit = /^(radius|size)-/.test(name) ? "px" : "";
     (prop.startsWith(`--${prefix}-`) ? plain : theme).push(
-      `${prop}: ${cssValue(light, tokens, prefix, unit)};`,
+      `${prop}: ${cssValue(light, tokens, unit)};`,
     );
     // NativeWind 会把只声明一次的变量内联并删掉，useColor 就读不到了，所以移动端深浅相同也要写两遍。
     // 高度和圆角只写一遍：内联以后类名照样生效，项目覆盖时等于声明了第二次，会改回变量
     if (isColor && (platform === "native" || night !== light))
-      dark.push(`${prop}: ${cssValue(night, tokens, prefix)};`);
+      dark.push(`${prop}: ${cssValue(night, tokens)};`);
   }
 
   for (const name of Object.keys(tokens)) {
@@ -116,7 +106,7 @@ export function buildTheme(tokens: Tokens, platform: Platform, prefix: string): 
   }
   const utilities: string[] = [];
   if (platform === "native") {
-    // 用法是 font-soft-semibold，字体和字重一起换：React Native 里自定义字体通常每种字重是一个文件。
+    // 用法是 font-ui-semibold，字体和字重一起换：React Native 里自定义字体通常每种字重是一个文件。
     // 设计稿的字体名只用来画图，四档还指着 font-family-sans 时用系统字体，所以写 initial，不会生成 fontFamily
     for (const name of Object.keys(tokens)) {
       const weight = /^font-weight-(.+)$/.exec(name)?.[1];
@@ -148,8 +138,8 @@ export function buildTheme(tokens: Tokens, platform: Platform, prefix: string): 
     for (const [name, system] of Object.entries(HIGH_CONTRAST)) {
       if (!tokens[name]) throw new Error(`缺少变量：${name}`);
       const prop = `--text-${name.replace("color-", `color-${prefix}-`)}`;
-      theme.push(`${prop}: var(${cssName(name, prefix)});`);
-      dark.push(`${prop}: var(${cssName(name, prefix)});`);
+      theme.push(`${prop}: var(${cssName(name)});`);
+      dark.push(`${prop}: var(${cssName(name)});`);
       contrast.push(`${prop}: ${system};`);
     }
     // 用法是 duration-ui-fast、ease-ui-enter。移动端不生成：那里的动效由 Reanimated 做，读不到 CSS 变量

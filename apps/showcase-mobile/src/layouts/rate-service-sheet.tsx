@@ -1,0 +1,105 @@
+import { useState } from "react";
+import { Keyboard, View } from "react-native";
+import { Banner } from "@ui/mobile/banner";
+import { BottomSheet } from "@ui/mobile/bottom-sheet";
+import { Button } from "@ui/mobile/button";
+import { Chip } from "@ui/mobile/chip";
+import { Collapse } from "@ui/mobile/collapse";
+import { Rating } from "@ui/mobile/rating";
+import { Text } from "@ui/mobile/text";
+import { TextArea } from "@ui/mobile/text-area";
+import { resultLook } from "./result-look";
+import { type SubmitResult, useSubmit } from "./use-submit";
+
+export type ServiceRating = {
+  /** 1 到 5，0 是还没打分 */
+  score: number;
+  /** 选中的几个说法 */
+  tags: readonly string[];
+  note: string;
+};
+
+/** 一颗星到五颗星 */
+const SCORES = ["非常不满意", "不满意", "一般", "满意", "非常满意"];
+
+/** 设计稿“客服_结束后评价”里的弹层：先打分，再出现下面的选项。不评价也可以直接关闭 */
+export function RateServiceSheet({
+  visible,
+  tags,
+  initialRating = { score: 0, tags: [], note: "" },
+  onClose,
+  onSubmit,
+}: {
+  visible: boolean;
+  /** 可以选的说法，例如“回复很快” */
+  tags: readonly string[];
+  /** 打开时已经选了什么 */
+  initialRating?: ServiceRating;
+  onClose: () => void;
+  /** 提交成功由外面收起弹层，再说明结果：弹层开着时会盖住轻提示。没成功就返回原因 */
+  onSubmit: (rating: ServiceRating) => SubmitResult;
+}) {
+  // 关掉再打开，选好的还在
+  const [rating, setRating] = useState(initialRating);
+  const { score, note } = rating;
+  const change = (patch: Partial<ServiceRating>) => setRating({ ...rating, ...patch });
+  const toggle = (tag: string) =>
+    change({
+      tags: rating.tags.includes(tag)
+        ? rating.tags.filter((each) => each !== tag)
+        : [...rating.tags, tag],
+    });
+
+  const { status, failure, submit } = useSubmit({ onSubmit: () => onSubmit(rating) });
+  const loading = status === "loading";
+
+  return (
+    <BottomSheet
+      visible={visible}
+      onClose={() => !loading && onClose()}
+      title="这次服务怎么样？"
+      padded={false}
+    >
+      <View pointerEvents={loading ? "none" : "auto"} className="px-4 pb-4 pt-2">
+        <View className="items-center gap-1">
+          <Rating value={score} onValueChange={(next) => change({ score: next })} />
+          <Text className="text-ui-md text-ui-text-secondary">
+            {SCORES[score - 1] ?? "点星星打分"}
+          </Text>
+        </View>
+        <Collapse visible={score > 0}>
+          <View className="gap-5 pt-5">
+            <View className="flex-row flex-wrap justify-center gap-2">
+              {tags.map((tag) => (
+                <Chip
+                  key={tag}
+                  label={tag}
+                  selected={rating.tags.includes(tag)}
+                  onPress={() => toggle(tag)}
+                />
+              ))}
+            </View>
+            <TextArea
+              label="想说的话"
+              requirement="选填"
+              placeholder="还有什么想告诉我们的"
+              maxLength={200}
+              value={note}
+              onChangeText={(next) => change({ note: next })}
+            />
+            {failure && <Banner tone="error" title={failure.title} message={failure.message} />}
+            <Button
+              size="xl"
+              label={loading ? "正在提交" : status === "failed" ? "没成功，点这里重试" : "提交评价"}
+              {...resultLook(status)}
+              onPress={() => {
+                Keyboard.dismiss();
+                void submit();
+              }}
+            />
+          </View>
+        </Collapse>
+      </View>
+    </BottomSheet>
+  );
+}

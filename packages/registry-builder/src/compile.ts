@@ -4,8 +4,8 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { root } from "./items.ts";
 
-/** 展示应用就是一个真正的应用：转换用它装的这一份。几个展示应用装的版本相同，取第一套的 */
-export const APP = resolve(root, "apps/showcase-mobile-soft");
+/** 展示应用就是一个真正的应用：转换用它装的这一份 */
+export const APP = resolve(root, "apps/showcase-mobile");
 const app = createRequire(resolve(APP, "package.json"));
 
 type Babel = {

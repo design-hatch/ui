@@ -1,7 +1,7 @@
 /*
  * 动效的数值长什么样，出现和离开各用哪一档。
  *
- * 只有计算，不引用会在 Node 里加载不了的包，所以 test/ 里能直接测。具体几毫秒由每套组件库定。
+ * 只有计算，不引用会在 Node 里加载不了的包，所以 test/ 里能直接测。具体几毫秒由组件库定。
  */
 
 import type { EasingFunction, EasingFunctionFactory } from "react-native-reanimated";
@@ -18,7 +18,7 @@ export type MotionSpeed = "fast" | "normal" | "slow";
 /** Reanimated 的缓动，例如 Easing.bezier(0.2, 0, 0, 1) */
 export type MotionEasing = EasingFunction | EasingFunctionFactory;
 
-/** 一套组件库的动效数值，交给 createMotion */
+/** 组件库的动效数值，交给 createMotion */
 export type MotionConfig = {
   /** 三档时长，单位毫秒 */
   duration: Readonly<Record<MotionSpeed, number>>;

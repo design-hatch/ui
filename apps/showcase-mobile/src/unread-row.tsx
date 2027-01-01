@@ -1,0 +1,42 @@
+import type { ReactNode } from "react";
+import { Badge } from "@ui/mobile/badge";
+import { ChevronRightIcon } from "@ui/mobile/icons";
+import { useColor } from "@ui/mobile/lib";
+import { ListRow } from "@ui/mobile/list";
+import { Text } from "@ui/mobile/text";
+
+type UnreadRowProps = {
+  leading: ReactNode;
+  title: string;
+  description?: string;
+  /** 数字显示条数，true 只显示圆点 */
+  unread: number | true;
+  onPress: () => void;
+};
+
+/** 未读的一行：标题加粗，箭头前面放徽标 */
+export function UnreadRow({ leading, title, description, unread, onPress }: UnreadRowProps) {
+  const chevronColor = useColor("text-tertiary");
+  return (
+    <ListRow
+      leading={leading}
+      trailing={
+        <>
+          <Badge count={unread === true ? undefined : unread} />
+          <ChevronRightIcon size={20} color={chevronColor} />
+        </>
+      }
+      tall={description !== undefined}
+      onPress={onPress}
+    >
+      <Text numberOfLines={1} className="text-ui-lg font-semibold text-ui-text-primary">
+        {title}
+      </Text>
+      {description !== undefined && (
+        <Text numberOfLines={1} className="text-ui-sm text-ui-text-secondary">
+          {description}
+        </Text>
+      )}
+    </ListRow>
+  );
+}

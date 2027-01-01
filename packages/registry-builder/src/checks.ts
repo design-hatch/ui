@@ -32,58 +32,31 @@ const THEME_PREFIXES: Record<string, string[]> = {
   "min-h": ["height"],
 };
 
-/** 组件用到的颜色、圆角、字号、影子、高度、字重要在主题里。prefix 是这套组件的类名前缀，移动端是风格名，其他端是 ui */
-export function unknownThemeNames(items: RegistryItem[], css: string, prefix: string): string[] {
+/** 组件用到的颜色、圆角、字号、影子、高度、字重要在主题里 */
+export function unknownThemeNames(items: RegistryItem[], css: string): string[] {
   const unknown: string[] = [];
   for (const { name: item, content } of sources(items)) {
     for (const [, kind = "", name] of content.matchAll(
       // 中间可以带方向，例如 rounded-t-ui-3xl
       new RegExp(
-        `\\b(bg|text|border|rounded|shadow|outline|ring|fill|stroke|divide|caret|font|leading|ease|duration|min-h|h)(?:-[trblxyse]{1,2})?-${prefix}-([a-z0-9-]+)`,
+        `\\b(bg|text|border|rounded|shadow|outline|ring|fill|stroke|divide|caret|font|leading|ease|duration|min-h|h)(?:-[trblxyse]{1,2})?-ui-([a-z0-9-]+)`,
         "g",
       ),
     )) {
       const groups = THEME_PREFIXES[kind] ?? ["color"];
       const known =
-        groups.some((group) => css.includes(`--${group}-${prefix}-${name}:`)) ||
-        // 移动端的 font-soft-semibold 这类，字体和字重一起换，是主题里的 @utility
-        css.includes(`@utility ${kind}-${prefix}-${name} {`);
-      if (!known) unknown.push(`${item}: ${kind}-${prefix}-${name}`);
+        groups.some((group) => css.includes(`--${group}-ui-${name}:`)) ||
+        // 移动端的 font-ui-semibold 这类，字体和字重一起换，是主题里的 @utility
+        css.includes(`@utility ${kind}-ui-${name} {`);
+      if (!known) unknown.push(`${item}: ${kind}-ui-${name}`);
     }
     // 任意值里直接写变量的，例如 shadow-[inset_0_0_0_2px_var(--color-ui-bg-surface)]
-    for (const [, name] of content.matchAll(
-      new RegExp(`var\\((--[a-z-]+-${prefix}-[a-z0-9-]+)\\)`, "g"),
-    ))
+    for (const [, name] of content.matchAll(new RegExp(`var\\((--[a-z-]+-ui-[a-z0-9-]+)\\)`, "g")))
       if (!css.includes(`${name}:`)) unknown.push(`${item}: ${name}`);
     for (const [, token] of content.matchAll(/useColor\("([a-z-]+)"\)/g))
-      if (!css.includes(`--color-${prefix}-${token}:`)) unknown.push(`${item}: ${token}`);
+      if (!css.includes(`--color-ui-${token}:`)) unknown.push(`${item}: ${token}`);
   }
   return unknown;
-}
-
-/**
- * 不能出现别的前缀的类名和变量名，例如漏换的 bg-ui-…、--ui-palette-…：unknownThemeNames 只认自己的前缀，
- * 这些会被它跳过，样式不生成也看不出来。files 的键是路径，foreign 是不该出现的前缀，返回“文件:行 是什么”
- */
-export function foreignPrefixes(
-  files: ReadonlyMap<string, string>,
-  foreign: readonly string[],
-): string[] {
-  const prefix = `(?:${foreign.join("|")})`;
-  // 三种写法：类名和带命名空间的变量（bg-ui-、--color-ui-、拼接的 }-ui-），不带命名空间的变量（--ui-），
-  // 拆开单独写的后半截（ui-sm、ui-bg-…）。@ui/ 包名、ui-monospace、ui-showcase 这些不算
-  const pattern = new RegExp(
-    `(?:--|[a-z\\}\\]]-)${prefix}-|(?<![\\w@/-])${prefix}-(?:bg|text|border|brand|palette|shadow|xs|sm|md|lg|xl|\\dxl|full|error|success|warning|info|control)(?![a-z])`,
-    "g",
-  );
-  return [...files].flatMap(([path, content]) =>
-    content.split("\n").flatMap((line, index) =>
-      // 报出前缀所在的整个词，例如 bg-ui-bg-page
-      line
-        .split(/[\s"'`]+/)
-        .flatMap((word) => [...word.matchAll(pattern)].map(() => `${path}:${index + 1} ${word}`)),
-    ),
-  );
 }
 
 /** 颜色不能写死，登记了 officialColors 的除外 */

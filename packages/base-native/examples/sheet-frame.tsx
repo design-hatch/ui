@@ -16,8 +16,8 @@ type PanelProps = {
   children: ReactNode;
 };
 
-/** 第一套：没有描边，往下多铺的单独一层，贴在面板下面 */
-export function SoftPanel({ motion, progress, insets, onClose, children }: PanelProps) {
+/** 没有描边，往下多铺的单独一层，贴在面板下面 */
+export function FilledPanel({ motion, progress, insets, onClose, children }: PanelProps) {
   const frame = useSheetFrame({ insets, widest: 560 });
   const drag = useSheetDrag({ motion, progress, onClose });
   return (
@@ -32,8 +32,8 @@ export function SoftPanel({ motion, progress, insets, onClose, children }: Panel
   );
 }
 
-/** 第二套：有描边，面板自己伸到屏幕下面，左右两条线才接得上 */
-export function DensePanel({ motion, progress, insets, onClose, children }: PanelProps) {
+/** 有描边，面板自己伸到屏幕下面，左右两条线才接得上 */
+export function OutlinedPanel({ motion, progress, insets, onClose, children }: PanelProps) {
   const frame = useSheetFrame({ insets, widest: 560 });
   const drag = useSheetDrag({ motion, progress, onClose });
   return (

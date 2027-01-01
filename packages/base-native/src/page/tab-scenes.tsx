@@ -20,7 +20,7 @@ export type TabScenesProps<Value extends string> = {
   values: readonly Value[];
   /** 现在显示哪一页。改了就换过去 */
   value: Value;
-  /** 新页面从多远移进来，由这一套的设计定 */
+  /** 新页面从多远移进来，由组件库的设计定 */
   enterFrom: number;
   /** 旧页面让开多远 */
   leaveTo: number;

@@ -14,7 +14,7 @@ export type TextComponents = {
 let registered: TextComponents = {};
 
 /**
- * 应用有自己的 Text、TextInput 时，启动时（第一次渲染之前）登记一次，几套组件库里的文字和输入框都交给它们。
+ * 应用有自己的 Text、TextInput 时，启动时（第一次渲染之前）登记一次，组件库里的文字和输入框都交给它们。
  * 只传一个时另一个还用系统的，传 null 换回默认的
  */
 export function setTextComponents(components: TextComponents | null): void {

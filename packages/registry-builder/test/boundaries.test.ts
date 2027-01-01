@@ -8,7 +8,7 @@ import {
   BASE_DIR,
   businessNames,
   bypassedBase,
-  crossReferences,
+  librariesInBase,
   NOT_THROUGH_BASE,
   type Package,
   type Packed,
@@ -18,11 +18,10 @@ import { root } from "../src/items.ts";
 import { loadLibraries } from "../src/libraries.ts";
 
 const libraries = await loadLibraries();
-const styles = libraries.map((library) => library.style);
-const packages: Package[] = [
-  { dir: BASE_DIR, name: BASE },
-  ...libraries.map(({ name, manifest }) => ({ dir: `packages/${name}`, name: manifest.name })),
-];
+const packages: Package[] = libraries.map(({ name, manifest }) => ({
+  dir: `packages/${name}`,
+  name: manifest.name,
+}));
 
 /** 一个包里要查的文件，键是相对仓库根目录的路径 */
 function filesOf(dir: string) {
@@ -45,7 +44,7 @@ function reports(found: string[], at: string, about: RegExp) {
 // 一、基础库不带外观
 
 const inBase = (content: string, file = "sample.tsx") =>
-  appearanceInBase(new Map([[`${BASE_DIR}/src/${file}`, content]]), ["soft", "dense"]);
+  appearanceInBase(new Map([[`${BASE_DIR}/src/${file}`, content]]));
 
 test("基础库里的类名、颜色值、字号、组件库前缀和 NativeWind 都查得出", () => {
   const samples: [string, RegExp][] = [
@@ -59,8 +58,8 @@ test("基础库里的类名、颜色值、字号、组件库前缀和 NativeWind
     ['const a = <Text color={on ? "red" : other} />;', /颜色值 red/],
     ['function f({ tintColor = "black" }) {}', /颜色值 black/],
     ["const a = { fontSize: 14 };", /字号/],
-    ['const a = "bg-soft-bg-page";', /前缀/],
-    ["const a = `--dense-${name}`;", /前缀/],
+    ['const a = "bg-ui-bg-page";', /前缀/],
+    ["const a = `--ui-${name}`;", /前缀/],
     ['import { cssInterop } from "nativewind";', /引用了 nativewind/],
     ['import "react-native-css/components";', /引用了 react-native-css/],
   ];
@@ -71,7 +70,7 @@ test("基础库里的类名、颜色值、字号、组件库前缀和 NativeWind
 test("注释和说明里提到、长得像的写法不报", () => {
   const samples = [
     "// className、soft-、#fff、fontSize 都留在组件库\nexport const a = 1;",
-    "/** 组件库的 bg-soft-bg-page 或 rgb() 由外面传，不引用 nativewind */\nexport const a = 1;",
+    "/** 组件库的 bg-ui-bg-page 或 rgb() 由外面传，不引用 nativewind */\nexport const a = 1;",
     "const a = <Backdrop color={color} style={{ backgroundColor: theme.color }} />;",
     'const a = { colorScheme: "dark" };',
     'const a = <View color={mode === "dark" ? light : night} />;',
@@ -87,54 +86,43 @@ test("基础库的 package.json 和样式文件", () => {
   reports(inBase(".a {}", "a.css"), `${BASE_DIR}/src/a.css:1`, /样式文件/);
 });
 
-// 二、引用方向
+// 二、基础库不引用组件库
 
-const sample: Package[] = [
-  { dir: "packages/base-native", name: BASE },
-  { dir: "packages/mobile-soft", name: "@ui/mobile-soft" },
-  { dir: "packages/mobile-dense", name: "@ui/mobile-dense" },
-];
-const crossing = (path: string, content: string) =>
-  crossReferences(new Map([[path, content]]), sample);
+const sample: Package[] = [{ dir: "packages/mobile", name: "@ui/mobile" }];
+const referring = (content: string, file = "src/a.ts") =>
+  librariesInBase(new Map([[`${BASE_DIR}/${file}`, content]]), sample);
 
-test("基础库引用组件库、组件库互相引用都查得出", () => {
-  const base = "packages/base-native/src/a.ts";
-  const dense = "packages/mobile-dense/src/basic/a.tsx";
-  const samples: [string, string][] = [
-    [base, 'import { cx } from "@ui/mobile-soft/lib";'],
-    [base, 'export * from "@ui/mobile-dense/button";'],
-    [base, 'const a = import("../../mobile-soft/src/common/lib.ts");'],
-    [base, 'type A = import("@ui/mobile-soft/text").TextProps;'],
-    [dense, 'import type { ButtonProps } from "@ui/mobile-soft/button";'],
-    [dense, 'const a = require("../../../mobile-soft/src/basic/button");'],
-    ["packages/mobile-dense/src/theme.css", '@import "@ui/mobile-soft/theme.css";'],
-  ];
-  for (const [path, content] of samples)
-    reports(crossing(path, `\n${content}`), `${path}:2`, /(引用了|依赖了)/);
-  const manifest = '{\n  "devDependencies": {\n    "@ui/mobile-soft": "workspace:*"\n  }\n}';
-  const path = "packages/mobile-dense/package.json";
-  reports(crossing(path, manifest), `${path}:3`, /依赖了 @ui\/mobile-soft/);
+test("基础库引用组件库查得出", () => {
+  for (const content of [
+    'import { cx } from "@ui/mobile/lib";',
+    'export * from "@ui/mobile/button";',
+    'const a = import("../../mobile/src/common/lib.ts");',
+    'const a = require("../../mobile/src/basic/button");',
+    'type A = import("@ui/mobile/text").TextProps;',
+  ])
+    reports(referring(`\n${content}`), `${BASE_DIR}/src/a.ts:2`, /引用了/);
+  const css = referring('\n@import "@ui/mobile/theme.css";', "src/a.css");
+  reports(css, `${BASE_DIR}/src/a.css:2`, /引用了/);
+  const manifest = '{\n  "devDependencies": {\n    "@ui/mobile": "workspace:*"\n  }\n}';
+  const found = referring(manifest, "package.json");
+  reports(found, `${BASE_DIR}/package.json:3`, /依赖了 @ui\/mobile/);
 });
 
-test("引用基础库、引用自己、注释里提到别的库不报", () => {
-  const path = "packages/mobile-dense/src/basic/a.tsx";
+test("引用自己、名字开头相同的包、注释里提到组件库不报", () => {
   const content = [
     'import { Overlay } from "@ui/base-native/overlay";',
-    'import { cx } from "../common/lib";',
-    'import { a } from "@ui/mobile-dense/text";',
-    '// 照 @ui/mobile-soft/button 写：import x from "@ui/mobile-soft/button"',
-    'const hint = "参考 @ui/mobile-soft";',
+    'import { a } from "../internal/a";',
+    'import { b } from "@ui/mobile-extra/b";',
+    '// 照 @ui/mobile/button 写：import x from "@ui/mobile/button"',
+    'const hint = "参考 @ui/mobile";',
   ].join("\n");
-  assert.deepEqual(crossing(path, content), []);
-  assert.deepEqual(
-    crossing("packages/mobile-dense/src/theme.css", '/* @import "@ui/mobile-soft/theme.css"; */'),
-    [],
-  );
+  assert.deepEqual(referring(content), []);
+  assert.deepEqual(referring('/* @import "@ui/mobile/theme.css"; */', "src/a.css"), []);
 });
 
 // 三、经过基础库
 
-/** 一套只有这几个文件的库 */
+/** 只有这几个文件的组件库 */
 const bypass = (files: Record<string, string>) => bypassedBase(new Map(Object.entries(files)));
 
 test("组件直接用 Modal、Keyboard、usePanGesture 查得出", () => {
@@ -186,11 +174,11 @@ test("经过基础库的写法、例外的文件、同名的别的东西不报",
 
 // 四、名字不带业务
 
-/** 一套只有这几个文件的库 */
+/** 只有这几个文件的组件库 */
 const named = (files: Record<string, string>) => businessNames(new Map(Object.entries(files)));
 
 test("文件名、导出的名字、参数名、取值和登记的标题里的业务词都查得出", () => {
-  const path = "packages/mobile-soft/src/list/row.tsx";
+  const path = "packages/mobile/src/list/row.tsx";
   const samples: [string, RegExp][] = [
     ["export function PhotoCard() {}", /导出的名字 PhotoCard 里有业务词 photo/],
     ["export const useChatInput = () => {};", /导出的名字 useChatInput 里有业务词 chat/],
@@ -206,9 +194,9 @@ test("文件名、导出的名字、参数名、取值和登记的标题里的�
     const line = sample.includes("\n") ? 3 : 2;
     reports(named({ [path]: `\n${sample}` }), `${path}:${line}`, about);
   }
-  const upload = "packages/mobile-soft/src/form/avatar-upload.tsx";
+  const upload = "packages/mobile/src/form/avatar-upload.tsx";
   reports(named({ [upload]: "export const a = 1;" }), `${upload}:1`, /文件名 avatar-upload/);
-  const catalog = "packages/mobile-soft/catalog.ts";
+  const catalog = "packages/mobile/catalog.ts";
   const content = [
     "export default {",
     "  groups: {",
@@ -227,13 +215,13 @@ test("文件名、导出的名字、参数名、取值和登记的标题里的�
 
 test("只是字母相同、组件自己的名字、图标、内部的名字和注释不报", () => {
   const files = {
-    "packages/mobile-soft/src/display/avatar.tsx": [
+    "packages/mobile/src/display/avatar.tsx": [
       "/** 头像，不是 avatar-upload，也不放 unread */",
       "export type AvatarProps = { image?: number; badge?: ReactNode; placement?: 'top' };",
       "export function Avatar() {}",
       "export function AvatarGroup() {}",
     ].join("\n"),
-    "packages/mobile-soft/src/form/text-field.tsx": [
+    "packages/mobile/src/form/text-field.tsx": [
       "export type TextFieldProps = { placeholder?: string; message?: string; onReselect?: () => void };",
       'export type Surface = "page" | "image" | "media";',
       "const photo = 1;",
@@ -241,11 +229,11 @@ test("只是字母相同、组件自己的名字、图标、内部的名字和�
       "function Comment() {}",
       'const label = "上传";',
     ].join("\n"),
-    "packages/mobile-soft/src/common/icons.tsx":
+    "packages/mobile/src/common/icons.tsx":
       "export function MapPinIcon() {}\nexport function UploadIcon() {}\nexport function UserIcon() {}",
-    "packages/mobile-soft/catalog.ts":
+    "packages/mobile/catalog.ts":
       'export default { groups: { display: { title: "展示", components: { avatar: { title: "头像 Avatar、头像组 AvatarGroup" } } } }, shared: ["icons"] };',
-    "packages/mobile-soft/package.json": '{ "name": "@ui/mobile-soft", "keywords": ["upload"] }',
+    "packages/mobile/package.json": '{ "name": "@ui/mobile", "keywords": ["upload"] }',
   };
   assert.deepEqual(named(files), []);
 });
@@ -274,7 +262,7 @@ const copy = `function makeQueue(limit) {
 }`;
 const packed = (change: Partial<Packed> & { code?: string }) =>
   packedProblems({
-    name: "@ui/mobile-soft",
+    name: "@ui/mobile",
     manifest: { peerDependencies: { [BASE]: "^0.1.0" } },
     files: new Map([["dist/a.js", change.code ?? ""]]),
     paths: [],
@@ -321,12 +309,11 @@ test("按包名引用基础库、自己写的函数、注释里提到不报；�
 // 仓库现在的代码
 
 test("基础库不带外观", () => {
-  assert.deepEqual(appearanceInBase(filesOf(BASE_DIR), styles), []);
+  assert.deepEqual(appearanceInBase(filesOf(BASE_DIR)), []);
 });
 
-test("基础库不引用组件库，组件库之间不互相引用", () => {
-  const files = new Map(packages.flatMap(({ dir }) => [...filesOf(dir)]));
-  assert.deepEqual(crossReferences(files, packages), []);
+test("基础库不引用组件库", () => {
+  assert.deepEqual(librariesInBase(filesOf(BASE_DIR), packages), []);
 });
 
 test("例外的文件还在直接用，改好了就从例外里去掉", () => {

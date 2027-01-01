@@ -51,7 +51,7 @@ export async function loadRegistries(): Promise<Registry[]> {
 }
 
 /** @ui/tokens 生成的主题文件 */
-export function readTheme(name: RegistryConfig["theme"]["platform"] | `native-${string}`) {
+export function readTheme(name: RegistryConfig["theme"]["platform"] | "native") {
   const file = fileURLToPath(import.meta.resolve(`@ui/tokens/${name}.css`));
   return { path: relative(root, file).split(sep).join("/"), content: readFileSync(file, "utf8") };
 }

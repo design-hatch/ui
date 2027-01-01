@@ -1,5 +1,5 @@
 /*
- * 动效怎么计时。时长和缓动由每套组件库传进来：组件库里写一次 createMotion，组件都用它返回的那一份。
+ * 动效怎么计时。时长和缓动由组件库传进来：组件库里写一次 createMotion，组件都用它返回的那一份。
  *
  * withTiming 默认跟随系统的“减弱动态效果”：打开以后直接到终点，不用另外处理。循环的动画不会自己停，要自己处理。
  */
@@ -50,8 +50,8 @@ export type Motion = MotionConfig & {
 };
 
 /**
- * 收下一套组件库的时长和缓动，返回按这套数值计时的 move 和 usePresence。
- * 每套组件库在模块最外层调用一次，不要写在组件里：返回的 usePresence 是 hook，每次渲染都得是同一个
+ * 收下组件库的时长和缓动，返回按这些数值计时的 move 和 usePresence。
+ * 组件库在模块最外层调用一次，不要写在组件里：返回的 usePresence 是 hook，每次渲染都得是同一个
  */
 export function createMotion(config: MotionConfig): Motion {
   const { duration, easing } = config;

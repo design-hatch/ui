@@ -16,7 +16,7 @@ export type DropdownOptions = {
   visible: boolean;
   /** 点遮罩、按 Android 返回键都会调用 */
   onClose: () => void;
-  /** 面板最高占屏幕几分之几，由这一套的设计定 */
+  /** 面板最高占屏幕几分之几，由组件库的设计定 */
   tallest: number;
 };
 

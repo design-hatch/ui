@@ -4,7 +4,7 @@
 
 ## 第三方登录
 
-移动端的组件库是包，不带标志：微信的标志 `WechatLogo` 在展示应用的 `apps/showcase-mobile-soft/src/components/social-logo.tsx`，项目复制到自己的 `components/` 里用，可以传给同目录里第三方登录按钮的 `logo`，也可以传给列表项的 `icon`。Apple 的标志不收：它的[设计资源](https://developer.apple.com/design/resources/)协议只许用来画界面稿，不许放进软件。其他平台由项目按官方文件做好传进来，几个项目都要用时，先在 [`design/foundations/`](../design/foundations/README.md) 登记官方文件和规则，再加到代码里。
+移动端的组件库是包，不带标志：微信的标志 `WechatLogo` 在展示应用的 `apps/showcase-mobile/src/components/social-logo.tsx`，项目复制到自己的 `components/` 里用，可以传给同目录里第三方登录按钮的 `logo`，也可以传给列表项的 `icon`。Apple 的标志不收：它的[设计资源](https://developer.apple.com/design/resources/)协议只许用来画界面稿，不许放进软件。其他平台由项目按官方文件做好传进来，几个项目都要用时，先在 [`design/foundations/`](../design/foundations/README.md) 登记官方文件和规则，再加到代码里。
 
 ## 支付方式
 

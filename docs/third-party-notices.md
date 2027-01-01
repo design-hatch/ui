@@ -4,7 +4,7 @@
 
 ## 商标
 
-微信、微信支付、支付宝的名称和标志归各自的公司所有。官方文件在 `design/foundations/logos/`，支付宝的标志在 `design/<端>/assets/logos/` 另有一份，组件库里也画了它们（移动端画在布局文件的“拼好的组件”页），来源和使用规则见 `design/foundations/README.md` 的“第三方标志”。代码里，支付方式的标志在装源码的三个端组件源码 `registry/<端>/ui/` 的 `basic/payment-logo.tsx` 和 `parts/payment-logo-images.ts`；移动端的包里不带标志，支付方式和微信登录的标志在展示应用 `apps/showcase-mobile-soft/src/components/` 的 `payment-logo.tsx`、`payment-logo-images.ts` 和 `social-logo.tsx`。收录它们只是为了在界面里指代对应的登录和支付方式。
+微信、微信支付、支付宝的名称和标志归各自的公司所有。官方文件在 `design/foundations/logos/`，支付宝的标志在 `design/<端>/assets/logos/` 另有一份，组件库里也画了它们（移动端画在布局文件的“拼好的组件”页），来源和使用规则见 `design/foundations/README.md` 的“第三方标志”。代码里，支付方式的标志在装源码的三个端组件源码 `registry/<端>/ui/` 的 `basic/payment-logo.tsx` 和 `parts/payment-logo-images.ts`；移动端的包里不带标志，支付方式和微信登录的标志在展示应用 `apps/showcase-mobile/src/components/` 的 `payment-logo.tsx`、`payment-logo-images.ts` 和 `social-logo.tsx`。收录它们只是为了在界面里指代对应的登录和支付方式。
 
 文字里提到的 Apple、macOS、Windows、Android 等名称也归各自的公司所有。
 
@@ -18,7 +18,7 @@
 
 ## Lucide
 
-设计文件按名称引用 Lucide 的图标，`design/mobile/explorations/tabbar-transitions.html` 里写了几个图标的路径。`packages/mobile-soft/src/common/icons.tsx`、`packages/mobile-dense/src/common/icons.tsx` 和两个移动端展示应用的 `src/sample-icons.tsx` 里的图标大多取自 [Lucide](https://lucide.dev)。勾和展开、收起的箭头是照 [Material Symbols](https://github.com/google/material-design-icons)（Apache 2.0 许可）的样子另画的。
+设计文件按名称引用 Lucide 的图标，`design/mobile/explorations/tabbar-transitions.html` 里写了几个图标的路径。`packages/mobile/src/common/icons.tsx` 和移动端展示应用的 `src/sample-icons.tsx` 里的图标大多取自 [Lucide](https://lucide.dev)。勾和展开、收起的箭头是照 [Material Symbols](https://github.com/google/material-design-icons)（Apache 2.0 许可）的样子另画的。
 
 ```text
 ISC License

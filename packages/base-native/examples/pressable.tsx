@@ -10,8 +10,8 @@ type ButtonProps = {
   disabled?: boolean;
 };
 
-/** 第一套：胶囊形，高 48。结构、颜色、按下的那一层都在组件库，这里只取能不能点 */
-export function SoftButton({ label, onPress, loading, disabled }: ButtonProps) {
+/** 结构、颜色、按下的那一层都在组件库，这里只取能不能点 */
+export function Button({ label, onPress, loading, disabled }: ButtonProps) {
   const button = usePressable({ onPress, loading, disabled });
   return (
     <Pressable {...button.props}>
@@ -21,16 +21,6 @@ export function SoftButton({ label, onPress, loading, disabled }: ButtonProps) {
           <Text>{label}</Text>
         </View>
       )}
-    </Pressable>
-  );
-}
-
-/** 第二套：小圆角，高 40。写法一样，点按区域按量到的高度自动补到 48 */
-export function DenseButton({ label, onPress, loading, disabled }: ButtonProps) {
-  const button = usePressable({ onPress, loading, disabled });
-  return (
-    <Pressable {...button.props}>
-      <Text>{label}</Text>
     </Pressable>
   );
 }

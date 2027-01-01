@@ -30,23 +30,20 @@
 
 ### 移动端库自己的变量
 
-这里的变量各端一致。移动端的两套组件库在这一份之外，各有几个自己的，不放进 `foundations.pen`，核对时不算不一致：
+这里的变量各端一致。移动端的组件库在这一份之外，有几个自己的，不放进 `foundations.pen`，核对时不算不一致：
 
-- 两套同名、值不同：`size-field`、`size-row`、`size-row-lg`，文本框和列表的高度，随风格变。
-- 两套同名：`font-family-sans-regular`、`-medium`、`-semibold`、`-bold`，按字重分的字体名，只有 React Native 需要。
-- 只有 `dense` 有：`radius-control`、`radius-panel`、`color-border-control`。
+- `size-field`、`size-row`、`size-row-lg`：文本框和列表的高度。
+- `font-family-sans-regular`、`-medium`、`-semibold`、`-bold`：按字重分的字体名，只有 React Native 需要。
 
-值和原因见 `mobile/README.md` 的“移动端自己的变量”和“第二套：dense”。几个端都用得到的，仍然加在这里。
+值和原因见 `mobile/README.md` 的“移动端自己的变量”。几个端都用得到的，仍然加在这里。
 
 ## 导出给代码
 
-`tokens.json` 是 `foundations.pen` 里变量的副本，`packages/tokens` 直接读它生成代码主题，不手改。改完变量并同步到各端组件库以后，在 Pencil MCP 里对 `foundations.pen` 运行 `eval(ReadAsset("export-tokens.js"))` 重新导出，再运行 `pnpm build`，和 `foundations.pen`、生成结果一起提交。移动端每套组件库还要在自己的 `*.lib.pen` 里各导一份，做法见脚本开头的说明，结果是 `design/mobile/tokens-<风格名>.json`。
+`tokens.json` 是 `foundations.pen` 里变量的副本，`packages/tokens` 直接读它生成代码主题，不手改。改完变量并同步到各端组件库以后，在 Pencil MCP 里对 `foundations.pen` 运行 `eval(ReadAsset("export-tokens.js"))` 重新导出，再运行 `pnpm build`，和 `foundations.pen`、生成结果一起提交。移动端还要对 `mobile.lib.pen` 导一份，做法见脚本开头的说明，结果是 `design/mobile/tokens.json`。
 
-项目换过品牌色以后，不用手抄：在 Pencil MCP 里对项目自己的 `<端>.lib.pen` 运行 `export-brand.js` 的全部内容（移动端先把开头的 `prefix` 改成组件库的风格名，`soft` 或 `dense`），把打印出来的 CSS 存成项目的 `brand.css`，写在主题之后。它只导出 `palette-brand-` 和下面“换肤”里要确认的四个语义色。
+项目换过品牌色以后，不用手抄：在 Pencil MCP 里对项目自己的 `<端>.lib.pen` 运行 `export-brand.js` 的全部内容，把打印出来的 CSS 存成项目的 `brand.css`，写在主题之后。它只导出 `palette-brand-` 和下面“换肤”里要确认的四个语义色。
 
 ## 视觉基调
-
-移动端的第二套 `dense` 不照这一节，它靠描边和细线分层，见 `mobile/README.md` 的“第二套：dense”。
 
 冷白底、白卡片、柔和的影子，靠底色和影子分层，不靠描边。默认品牌色是蓝色，主要用在主操作和选中状态上，其余保持中性。
 
@@ -67,7 +64,7 @@
 - 没有边框的浅色底用 `-muted`，如 `color-brand-muted`、`color-error-muted`；带边框的提示用 `-subtle`，它在页面上单独使用时太浅。
 - 选中的描边用 `color-border-selected`，焦点用 `color-border-focus`。不要用 `color-brand-solid` 描边，换成黄色这类亮的品牌色后会看不清。
 - 用品牌色画的细线和小圆点，上面没有文字时也用 `color-border-selected`，不用 `color-brand-solid`：进度条、环形进度、滑块的轨道和圆环、标签页的指示线、步骤条的线、时间线的节点、未读点、轮播的当前点、分栏拖拽条。`color-brand-solid` 在深色的卡片和弹层上、换成亮的品牌色以后都太淡，达不到 3:1。
-- 白底的按钮和输入框靠影子和页面区分，放进白色面板会看不清：按钮改用品牌浅底，输入框改用 `color-bg-sunken` 并去掉影子。移动端第一套的输入框另有一圈描边，见 `mobile/README.md` 的“输入框的描边”。
+- 白底的按钮和输入框靠影子和页面区分，放进白色面板会看不清：按钮改用品牌浅底，输入框改用 `color-bg-sunken` 并去掉影子。移动端的输入框另有一圈描边，见 `mobile/README.md` 的“输入框的描边”。
 - 开关的轨道和滑块用 `color-control-off`、`color-control-knob`；评分的星星用 `color-rating-solid`（已选）和 `color-rating-empty`（未选），不随品牌色变化。
 - 相机画面和全屏看图用 `color-bg-media`、`color-bg-media-overlay`、`color-text-on-media`，浅色和深色下相同，也不随品牌色变化。画面明暗不定，文字和图标下面必须垫一层 `color-bg-media-overlay`，不直接压在画面上。
 - 悬停和按下是半透明叠加色，叠在当前背景上使用。
