@@ -1,9 +1,11 @@
 import { AppWindow } from "lucide-react";
+import { usePlatform } from "@ui/desktop/platform";
 import { TitleBar } from "@ui/desktop/title-bar";
 import { WindowFrame } from "@ui/desktop/window-frame";
 
 /** “其他应用”的窗口，垫在小窗口后面的示意，点不动。位置和大小写在 className 里 */
 export function OtherApp({ className }: { className: string }) {
+  const mac = usePlatform() === "mac";
   return (
     <div inert className={className}>
       <WindowFrame
@@ -11,7 +13,7 @@ export function OtherApp({ className }: { className: string }) {
         titleBar={
           <TitleBar
             title="其他应用"
-            icon={<AppWindow size={16} className="text-ui-text-disabled" />}
+            leading={!mac && <AppWindow size={16} className="text-ui-text-disabled" />}
           />
         }
       >

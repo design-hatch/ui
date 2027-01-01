@@ -2,14 +2,14 @@ import { Bell, LogOut, Plus, Settings, UserRound } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@ui/desktop/badge";
 import { Button } from "@ui/desktop/button";
-import { DropdownMenu, MenuAccount, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
+import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
 import { IconButton } from "@ui/desktop/icon-button";
 import type { Platform } from "@ui/desktop/platform";
 import { SearchField } from "@ui/desktop/search-field";
 import { SidebarAction } from "@ui/desktop/sidebar";
 import { BackForward, TitleBar } from "@ui/desktop/title-bar";
 import { WindowFrame } from "@ui/desktop/window-frame";
-import { AppSidebar, SidebarAccount } from "../../components/app-sidebar";
+import { AppSidebar, MenuAccount, SidebarAccount } from "../../components/app-sidebar";
 import { NAVIGATION } from "../../samples/navigation";
 
 /** 项目那一组的标题右边带“新建” */

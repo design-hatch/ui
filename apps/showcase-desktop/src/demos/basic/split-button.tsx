@@ -83,7 +83,7 @@ export function SplitButtonDemo() {
               <MenuItem icon={FilePlus} onSelect={() => save("存成模板")}>
                 存成模板
               </MenuItem>
-              <MenuItem icon={FolderPlus} detail="没有连上网络" disabled>
+              <MenuItem icon={FolderPlus} trailing="没有连上网络" disabled>
                 存到云端
               </MenuItem>
             </>

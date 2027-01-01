@@ -40,14 +40,14 @@ export function StatusBarDemo() {
   return (
     <div className="flex flex-wrap gap-6">
       <StatusBarCard label="浏览">
-        <StatusBar end={<StatusBarItem icon={CloudCheck}>已同步</StatusBarItem>}>
+        <StatusBar trailing={<StatusBarItem icon={CloudCheck}>已同步</StatusBarItem>}>
           <StatusBarItem>128 项</StatusBarItem>
           <StatusBarItem>已选 3 项</StatusBarItem>
         </StatusBar>
       </StatusBarCard>
       <StatusBarCard label="写文档，点缩放换一个">
         <StatusBar
-          end={
+          trailing={
             <>
               <StatusBarItem icon={Check}>已保存</StatusBarItem>
               <DropdownMenu side="top" align="end" trigger={<StatusBarItem>{zoom}%</StatusBarItem>}>
@@ -66,7 +66,7 @@ export function StatusBarDemo() {
       </StatusBarCard>
       <StatusBarCard label="写代码">
         <StatusBar
-          end={
+          trailing={
             <>
               <StatusBarItem icon={Check}>已保存</StatusBarItem>
               <StatusBarItem>UTF-8</StatusBarItem>
@@ -79,20 +79,20 @@ export function StatusBarDemo() {
         </StatusBar>
       </StatusBarCard>
       <StatusBarCard label="进行中，点左边的字往前走">
-        <StatusBar end={<StatusBarProgress label="正在导入" value={(done / 60) * 100} />}>
+        <StatusBar trailing={<StatusBarProgress label="正在导入" value={(done / 60) * 100} />}>
           <StatusBarItem icon={Download} onClick={() => setDone(done < 60 ? done + 12 : 0)}>
             正在导入 {done} / 60
           </StatusBarItem>
         </StatusBar>
       </StatusBarCard>
       <StatusBarCard label="进行中，算不出进度">
-        <StatusBar end={<StatusBarProgress label="正在检查更新" value={null} />}>
+        <StatusBar trailing={<StatusBarProgress label="正在检查更新" value={null} />}>
           <StatusBarItem icon={RefreshCw}>正在检查更新</StatusBarItem>
         </StatusBar>
       </StatusBarCard>
       <StatusBarCard label="出错，点了重试">
         <StatusBar
-          end={
+          trailing={
             sync === "failed" ? (
               <StatusBarItem key="sync" live icon={CloudOff} tone="error" onClick={retry}>
                 同步失败，点按重试
@@ -112,7 +112,7 @@ export function StatusBarDemo() {
       </StatusBarCard>
       <StatusBarCard label="放不下时先截左边的" width={280}>
         <StatusBar
-          end={
+          trailing={
             <StatusBarItem icon={CloudAlert} tone="error" onClick={() => {}}>
               空间不够，点按清理
             </StatusBarItem>

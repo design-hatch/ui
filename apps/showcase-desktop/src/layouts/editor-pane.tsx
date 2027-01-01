@@ -8,9 +8,15 @@ import {
   RefreshCw,
   Sheet,
 } from "lucide-react";
-import { type ReactNode, type Ref, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  type Ref,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { Button } from "@ui/desktop/button";
-import { ContextMenu } from "@ui/desktop/context-menu";
 import { DocumentTabs, type DocumentTabsProps } from "@ui/desktop/document-tabs";
 import { DropdownMenu, MenuChoices, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
 import { PageState } from "@ui/desktop/page-state";
@@ -109,30 +115,21 @@ export function EditorPane({
   /** 看过的都留着：换回来时光标、撤销和滚到哪里都还在 */
   const [seen, setSeen] = useState<readonly string[]>([]);
   if (current !== undefined && !seen.includes(current)) setSeen([...seen, current]);
-  const [pointed, setPointed] = useState<string>();
   const [first] = useState(current);
   const box = useRef<HTMLDivElement>(null);
+  const tab = useRef<HTMLElement>(null);
+  useImperativeHandle(tabProps.ref, () => tab.current as HTMLElement);
   /** 光标在正文里。用快捷键换标签、关标签以后，接着在新的那一份里写 */
   const writing = useRef(false);
   const [landing, setLanding] = useState<string>();
   useLayoutEffect(() => {
     // 对话框里正问着这一份，焦点归它
-    if (!box.current || document.activeElement?.closest("[data-modal][data-open]")) return;
-    const tab = box.current.querySelector<HTMLElement>("[data-tab][aria-current]");
-    if (!writing.current) {
-      // 停在标签上按快捷键换的，焦点跟着走
-      if (
-        document.activeElement?.matches("[data-tab]") &&
-        box.current.contains(document.activeElement)
-      )
-        tab?.focus();
-      return;
-    }
+    if (!writing.current || document.activeElement?.closest("[role$=dialog][data-open]")) return;
     const body = bodyIn(box.current);
     if (body) return body.focus({ preventScroll: true });
     // 第一次看它，正文还没建好；表格、图片没有正文，停在标签上
     setLanding(current);
-    tab?.focus();
+    tab.current?.focus();
   }, [current]);
   const shown = current === undefined ? undefined : find(current);
   const view = current === undefined ? undefined : views[current];
@@ -148,8 +145,10 @@ export function EditorPane({
       onPointerDownCapture={onActivate}
       className="flex min-w-0 flex-1 flex-col gap-3"
     >
-      <ContextMenu
-        menu={() => (
+      <DocumentTabs
+        {...tabProps}
+        ref={tab}
+        menu={(pointed) => (
           <TabMenu
             id={pointed ?? current}
             tabs={tabs}
@@ -159,31 +158,21 @@ export function EditorPane({
             splitItems={splitItems}
           />
         )}
-      >
-        <div
-          onContextMenuCapture={({ target }) =>
-            setPointed((target as Element).closest<HTMLElement>("[data-item]")?.dataset["item"])
-          }
-        >
-          <DocumentTabs
-            {...tabProps}
-            label={split ? "这一栏打开的文档" : undefined}
-            items={open.map(({ id, name, kind, state }) => ({
-              value: id,
-              label: name,
-              icon: FILE_ICONS[kind],
-              unsaved: state === "failed" || state === "unnamed",
-            }))}
-            value={current ?? ""}
-            onValueChange={onSelect}
-            onClose={(id) => onClose(id)}
-            onAdd={onNew}
-            addLabel="新建文档"
-            addShortcut={shortcutOf("new")}
-            shortcuts={active}
-          />
-        </div>
-      </ContextMenu>
+        label={split ? "这一栏打开的文档" : undefined}
+        items={open.map(({ id, name, kind, state }) => ({
+          value: id,
+          label: name,
+          icon: FILE_ICONS[kind],
+          unsaved: state === "failed" || state === "unnamed",
+        }))}
+        value={current ?? ""}
+        onValueChange={onSelect}
+        onClose={(id) => onClose(id)}
+        onAdd={onNew}
+        addLabel="新建文档"
+        addShortcut={shortcutOf("new")}
+        shortcuts={active}
+      />
       <section
         aria-label={shown?.name ?? "没有打开的文档"}
         data-paper=""
@@ -242,7 +231,7 @@ export function EditorPane({
         </div>
         {statusBar.shown && shown && (
           <StatusBar
-            end={
+            trailing={
               <>
                 {shown.content && <SaveItem document={shown} onSave={() => onSave(shown.id)} />}
                 <DropdownMenu

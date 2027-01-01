@@ -140,3 +140,22 @@ export function SidebarAccount({ name, src, className, ...rest }: SidebarAccount
     </Tooltip>
   );
 }
+
+/** 账号菜单最上面的头像、姓名和邮箱 */
+export const MenuAccount = ({
+  name,
+  email,
+  src,
+}: {
+  name: string;
+  email: string;
+  src?: string;
+}) => (
+  <div className="flex items-center gap-3 p-2">
+    <Avatar name={name} image={src} />
+    <span className="flex min-w-0 flex-col">
+      <span className="truncate text-ui-sm font-ui-semibold text-ui-text-primary">{name}</span>
+      <span className="truncate text-ui-xs text-ui-text-secondary">{email}</span>
+    </span>
+  </div>
+);

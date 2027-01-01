@@ -2,10 +2,9 @@
 
 import { Menu } from "@base-ui/react/menu";
 import { Check, ChevronRight } from "lucide-react";
-import { type ReactElement, type ReactNode, useState } from "react";
-import { Avatar } from "../display/avatar.tsx";
+import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
 import { Kbd } from "../basic/kbd.tsx";
-import { cx, type IconComponent } from "../common/lib.ts";
+import { cx, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { AccessText } from "../parts/access-text.tsx";
 import { groupLine, groupTitle, menuRow } from "../parts/floating.ts";
 import { MenuPanel, type MenuPanelProps, type MenuWidth } from "../parts/menu-panel.tsx";
@@ -15,12 +14,13 @@ import { ariaShortcut, type Shortcut } from "../common/shortcut.ts";
 export type DropdownMenuProps = Pick<MenuPanelProps, "side" | "align"> & {
   /** 点它展开：Button、IconButton 或别的按钮 */
   trigger: ReactElement;
-  /** 最窄多少：sm 200，md 220，账号菜单用 lg（240） */
+  /** 最窄多少：sm 200，md 220，lg 240，xl 260 */
   width?: MenuWidth;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** MenuItem、MenuDivider、MenuSub、MenuAccount、MenuGroup、MenuChoices、MenuCheck */
+  /** MenuItem、MenuDivider、MenuSub、MenuGroup、MenuChoices、MenuCheck。也能放只用来看的内容，例如头像和姓名 */
   children: ReactNode;
+  classNames?: { panel?: string };
 };
 
 /**
@@ -35,6 +35,7 @@ export function DropdownMenu({
   open: controlled,
   onOpenChange,
   children,
+  classNames,
 }: DropdownMenuProps) {
   const [own, setOwn] = useState(false);
   const open = controlled ?? own;
@@ -46,7 +47,13 @@ export function DropdownMenu({
   return (
     <Menu.Root open={open} onOpenChange={(next) => change(next)}>
       <Menu.Trigger render={trigger} />
-      <MenuPanel side={side} align={align} sideOffset={4} width={width}>
+      <MenuPanel
+        side={side}
+        align={align}
+        sideOffset={4}
+        width={width}
+        className={classNames?.panel}
+      >
         {children}
       </MenuPanel>
     </Menu.Root>
@@ -55,49 +62,69 @@ export function DropdownMenu({
 
 export type MenuItemProps = {
   icon?: IconComponent;
+  /** 前面放别的，例如头像。只放图标时写 icon */
+  leading?: ReactNode;
   /** 只负责写出来，例如 mod+d；按键用 useShortcut 接 */
   shortcut?: Shortcut;
+  /** 名称下面再写一行 */
+  description?: ReactNode;
   /** 右边补充的字，例如“外观”现在是“浅色”，或者为什么不能用 */
-  detail?: string;
+  trailing?: ReactNode;
   /** 红色，只给删除这类操作 */
   danger?: boolean;
+  /** 几项里正在用的那一项，底色不一样，读屏念出来，例如几个账号里现在用的。打勾的用 MenuChoices */
+  selected?: boolean;
   disabled?: boolean;
-  onSelect?: () => void;
+  /** 点了，或者按了回车、空格。要看按着哪些键时用 event，例如按着 ⌥ 在新窗口里打开 */
+  onSelect?: (event: MouseEvent) => void;
   /** 换成链接，例如 <NavLink href="/profile" />。链接会带上这里的样子和文字 */
   render?: ReactElement;
   children: ReactNode;
+  className?: string;
 };
 
 /** 菜单里的一项 */
 export function MenuItem({
   icon: Icon,
+  leading,
   shortcut,
-  detail,
+  description,
+  trailing,
   danger = false,
+  selected,
   disabled,
   onSelect,
   render,
   children,
+  className,
 }: MenuItemProps) {
+  const led = Boolean(Icon || leading);
   return (
     <Menu.Item
-      {...(Icon && lead)}
+      {...(led && lead)}
+      {...(selected !== undefined && { role: "menuitemradio", "aria-checked": selected })}
+      data-picked={selected || undefined}
+      // 前面的头像里也有字，打字跳转只看名称
+      label={leading && typeof children === "string" ? children : undefined}
       disabled={disabled}
-      onClick={() => onSelect?.()}
+      onClick={(event) => onSelect?.(event)}
       render={render}
       aria-keyshortcuts={ariaShortcut(shortcut, usePlatform())}
-      className={cx(
+      className={mergeClasses(
         menuRow,
         "group/item",
-        !Icon && noLead,
+        !led && noLead,
         danger
           ? "not-data-disabled:text-ui-error-text not-data-disabled:data-highlighted:after:bg-ui-error-muted"
           : "not-data-disabled:text-ui-text-primary",
+        selected && "bg-ui-brand-muted",
+        className,
       )}
     >
       {Icon && <Icon size={16} className={danger ? "shrink-0" : iconColor} />}
-      <Name>{children}</Name>
-      {detail && <Aside>{detail}</Aside>}
+      {leading}
+      <Name description={description}>{children}</Name>
+      {trailing && <Aside>{trailing}</Aside>}
       {shortcut && <Keys shortcut={shortcut} danger={danger} />}
     </Menu.Item>
   );
@@ -109,11 +136,18 @@ const noLead = "group-has-data-lead/menu:pl-8";
 const iconColor = "shrink-0 text-ui-text-secondary group-data-disabled/item:text-ui-text-disabled";
 
 /** 在菜单栏里时，名称最后的访问键按 Alt 以后带下划线 */
-const Name = ({ children }: { children: ReactNode }) => (
-  <span className="min-w-0 flex-1 truncate">
-    {typeof children === "string" ? <AccessText>{children}</AccessText> : children}
-  </span>
-);
+function Name({ description, children }: { description?: ReactNode; children: ReactNode }) {
+  const name = typeof children === "string" ? <AccessText>{children}</AccessText> : children;
+  if (!description) return <span className="min-w-0 flex-1 truncate">{name}</span>;
+  return (
+    <span className="flex min-w-0 flex-1 flex-col">
+      <span className="truncate">{name}</span>
+      <span className="truncate text-ui-xs font-ui-regular text-ui-text-secondary group-data-disabled/item:text-ui-text-disabled">
+        {description}
+      </span>
+    </span>
+  );
+}
 
 /** 禁用的一行如果写了原因，原因不跟着变成禁用色，不然看不清 */
 const Aside = ({ children }: { children: ReactNode }) => (
@@ -149,51 +183,60 @@ export const MenuGroup = ({ title, children }: { title: string; children: ReactN
   </Menu.Group>
 );
 
-export type MenuSubProps = {
-  icon?: IconComponent;
+export type MenuSubProps = Pick<
+  MenuItemProps,
+  "icon" | "leading" | "description" | "trailing" | "disabled" | "className"
+> & {
   label: string;
-  /** 右侧的文字，例如当前的选择 */
-  detail?: string;
-  disabled?: boolean;
   width?: MenuWidth;
   children: ReactNode;
+  classNames?: { panel?: string };
 };
 
 /** 带下级的一项：鼠标停上去或按 → 展开 */
-export function MenuSub({ icon: Icon, label, detail, disabled, width, children }: MenuSubProps) {
+export function MenuSub({
+  icon: Icon,
+  leading,
+  label,
+  description,
+  trailing,
+  disabled,
+  width,
+  children,
+  className,
+  classNames,
+}: MenuSubProps) {
+  const led = Boolean(Icon || leading);
   return (
     <Menu.SubmenuRoot disabled={disabled}>
       <Menu.SubmenuTrigger
-        {...(Icon && lead)}
-        className={cx(
+        {...(led && lead)}
+        label={leading ? label : undefined}
+        className={mergeClasses(
           menuRow,
-          !Icon && noLead,
+          !led && noLead,
           "group/item not-data-disabled:text-ui-text-primary data-popup-open:after:bg-ui-bg-pressed",
+          className,
         )}
       >
         {Icon && <Icon size={16} className={iconColor} />}
-        <Name>{label}</Name>
-        {detail && <Aside>{detail}</Aside>}
+        {leading}
+        <Name description={description}>{label}</Name>
+        {trailing && <Aside>{trailing}</Aside>}
         <ChevronRight size={16} className={iconColor} />
       </Menu.SubmenuTrigger>
       {/* 4 是间隔，往上收 4 让第一项和这一行对齐 */}
-      <MenuPanel side="right" align="start" sideOffset={4} alignOffset={-4} width={width ?? "sm"}>
+      <MenuPanel
+        side="right"
+        align="start"
+        sideOffset={4}
+        alignOffset={-4}
+        width={width ?? "sm"}
+        className={classNames?.panel}
+      >
         {children}
       </MenuPanel>
     </Menu.SubmenuRoot>
-  );
-}
-
-/** 账号菜单最上面的头像、姓名和邮箱 */
-export function MenuAccount({ name, email, src }: { name: string; email: string; src?: string }) {
-  return (
-    <div className="flex items-center gap-3 p-2">
-      <Avatar name={name} image={src} />
-      <span className="flex min-w-0 flex-col">
-        <span className="truncate text-ui-sm font-ui-semibold text-ui-text-primary">{name}</span>
-        <span className="truncate text-ui-xs text-ui-text-secondary">{email}</span>
-      </span>
-    </div>
   );
 }
 

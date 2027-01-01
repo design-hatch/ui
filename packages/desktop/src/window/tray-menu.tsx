@@ -3,17 +3,13 @@
 import { Menu } from "@base-ui/react/menu";
 import { useFocusReturn } from "@ui/base-web/focus-return";
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { cx } from "../common/lib.ts";
+import { mergeClasses } from "../common/lib.ts";
 import { floatingBase, floatingMark, groupLine } from "../parts/floating.ts";
 import { useCloseOnBlur } from "../common/platform.tsx";
-import { StatusIcon, type StatusTone } from "../feedback/status-icon.tsx";
 
 export type TrayMenuProps = {
-  tone: StatusTone;
-  /** 现在怎么样，例如“已同步”“离线” */
-  title: string;
-  /** 补充一句，例如“刚刚”“联网后自动继续” */
-  detail?: string;
+  /** 最上面一块，写现在怎么样，例如图标加“已同步”。读屏拿它当菜单的名称，里面不要放按钮 */
+  header: ReactNode;
   /**
    * 选了一项、按了 Esc 或切到别处：让外壳把小窗口藏起来。它自己不会消失。
    * 点一次别处可能连着来两次，写成重复藏也没事的，不要写成开和关来回切
@@ -23,6 +19,9 @@ export type TrayMenuProps = {
   autoFocus?: boolean;
   /** 用下拉菜单的 MenuItem、MenuDivider、MenuCheck。最后一项是退出 */
   children: ReactNode;
+  /** 例如 w-80，默认宽 260 */
+  className?: string;
+  classNames?: { panel?: string; header?: string };
 };
 
 /**
@@ -30,12 +29,12 @@ export type TrayMenuProps = {
  * 大小跟着内容，不带外边距。往哪边弹、什么时候出现由外壳决定，窗口四周要给影子留出位置
  */
 export function TrayMenu({
-  tone,
-  title,
-  detail,
+  header,
   onClose,
   autoFocus = true,
   children,
+  className,
+  classNames,
 }: TrayMenuProps) {
   const heading = useId();
   const box = useRef<HTMLDivElement>(null);
@@ -66,7 +65,7 @@ export function TrayMenu({
   }, [autoFocus, home, round]);
 
   return (
-    <div ref={box} {...focusReturn} className="w-65">
+    <div ref={box} {...focusReturn} className={mergeClasses("w-65", className)}>
       <Menu.Root key={round} open modal={false} onOpenChange={(open) => !open && close()}>
         <Menu.Portal container={home}>
           {/* 不贴着谁，就排在这里。没有可以贴的，它会一直等着、不露出来，所以 opacity 也要写 */}
@@ -82,20 +81,20 @@ export function TrayMenu({
               {...{ initialFocus: autoFocus }}
               finalFocus={false}
               aria-labelledby={heading}
-              className={cx(floatingBase, "group/menu flex flex-col p-1")}
+              className={mergeClasses(
+                floatingBase,
+                "group/menu flex flex-col p-1",
+                classNames?.panel,
+              )}
             >
-              <div id={heading} className="flex items-center gap-2 p-2">
-                <StatusIcon tone={tone} size={20} />
-                <span className="flex min-w-0 flex-col">
-                  <span className="text-ui-sm font-ui-semibold wrap-anywhere text-ui-text-primary">
-                    {title}
-                  </span>
-                  {detail && (
-                    <span className="text-ui-xs wrap-anywhere text-ui-text-secondary">
-                      {detail}
-                    </span>
-                  )}
-                </span>
+              <div
+                id={heading}
+                className={mergeClasses(
+                  "flex items-center gap-2 p-2 text-ui-sm text-ui-text-primary",
+                  classNames?.header,
+                )}
+              >
+                {header}
               </div>
               <div aria-hidden className={groupLine} />
               {children}

@@ -330,7 +330,7 @@ export function Inbox({
         ready &&
         !blank && (
           <StatusBar
-            end={
+            trailing={
               <StatusBarItem icon={sync.icon} title={sync.title} onClick={sync.onSelect} live>
                 {sync.label}
               </StatusBarItem>

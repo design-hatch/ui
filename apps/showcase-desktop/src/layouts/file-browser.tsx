@@ -302,7 +302,7 @@ export function FileBrowser({
       toolbar={toolbar}
       status={
         <StatusBar
-          end={
+          trailing={
             <StatusBarItem icon={CloudCheck} live>
               已同步
             </StatusBarItem>

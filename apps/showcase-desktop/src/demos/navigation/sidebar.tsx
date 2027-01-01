@@ -17,7 +17,7 @@ import { createContext, type ReactNode, use, useState } from "react";
 import { Avatar } from "@ui/desktop/avatar";
 import { Badge } from "@ui/desktop/badge";
 import { Button } from "@ui/desktop/button";
-import { DropdownMenu, MenuAccount, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
+import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
 import { IconButton } from "@ui/desktop/icon-button";
 import { cx, focusInner, focusOuter, type IconComponent, layer, layerHover } from "@ui/desktop/lib";
 import { type Platform, usePlatform } from "@ui/desktop/platform";
@@ -35,6 +35,7 @@ import {
 import { Splitter } from "@ui/desktop/splitter";
 import { BackForward, TitleBar } from "@ui/desktop/title-bar";
 import { WindowFrame } from "@ui/desktop/window-frame";
+import { MenuAccount } from "../../components/app-sidebar";
 import { NAVIGATION } from "../../samples/navigation";
 
 const SIDEBAR_PLATFORMS: [Platform, string][] = [

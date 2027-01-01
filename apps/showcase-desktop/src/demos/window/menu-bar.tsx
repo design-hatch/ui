@@ -46,7 +46,7 @@ export function MenuBarDemo() {
                     ))}
                   </MenuSub>
                   <MenuDivider />
-                  <MenuItem shortcut="mod+s" detail="没有改动" disabled>
+                  <MenuItem shortcut="mod+s" trailing="没有改动" disabled>
                     保存(S)
                   </MenuItem>
                   <MenuItem shortcut="mod+shift+s" onSelect={() => setLast("另存为")}>

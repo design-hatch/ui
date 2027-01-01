@@ -5,7 +5,7 @@ import { Button } from "@ui/desktop/button";
 import { MenuItem } from "@ui/desktop/dropdown-menu";
 import { IconButton } from "@ui/desktop/icon-button";
 import { MenuBar } from "@ui/desktop/menu-bar";
-import type { Platform } from "@ui/desktop/platform";
+import { type Platform, usePlatform } from "@ui/desktop/platform";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { SearchField } from "@ui/desktop/search-field";
 import { Sidebar, SidebarGroup, SidebarItem, SidebarSearch } from "@ui/desktop/sidebar";
@@ -90,11 +90,19 @@ function WindowFrameApp({ platform }: { platform: Platform }) {
       titleBar={
         !merged && (
           <TitleBar
-            icon={<BrandLogo type="mark" size={16} />}
-            nav={<BackForward onBack={() => {}} />}
-            search={<SearchField placeholder="搜索" />}
-            end={toggle}
-          />
+            leading={
+              <>
+                {platform === "windows" && <BrandLogo type="mark" size={16} />}
+                <BackForward onBack={() => {}} />
+              </>
+            }
+            trailing={toggle}
+          >
+            <SearchField
+              placeholder="搜索"
+              className={platform === "mac" ? "w-70" : "w-60 @max-[750px]/window:w-50"}
+            />
+          </TitleBar>
         )
       }
       menuBar={<WindowFrameMenus />}
@@ -160,7 +168,7 @@ function WindowFrameApp({ platform }: { platform: Platform }) {
               ))}
             </ul>
           </ScrollArea>
-          <StatusBar end={<StatusBarItem icon={CloudCheck}>已同步</StatusBarItem>}>
+          <StatusBar trailing={<StatusBarItem icon={CloudCheck}>已同步</StatusBarItem>}>
             <StatusBarItem>128 项</StatusBarItem>
           </StatusBar>
         </section>
@@ -190,8 +198,14 @@ function WindowFrameApp({ platform }: { platform: Platform }) {
   );
 }
 
+/** macOS 的标题栏里不放应用图标 */
+function WindowTitle() {
+  const mac = usePlatform() === "mac";
+  return <TitleBar title="窗口标题" leading={!mac && <BrandLogo type="mark" size={16} />} />;
+}
+
 export function WindowFrameDemo() {
-  const title = <TitleBar title="窗口标题" icon={<BrandLogo type="mark" size={16} />} />;
+  const title = <WindowTitle />;
   return (
     <>
       <WindowFrameApp platform="mac" />

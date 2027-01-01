@@ -1,6 +1,7 @@
 import { AppWindow, Pause, Play, Power, RefreshCw, Settings, SquarePen } from "lucide-react";
 import { useState } from "react";
 import { MenuCheck, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
+import { StatusIcon } from "@ui/desktop/status-icon";
 import { TrayMenu } from "@ui/desktop/tray-menu";
 import { Row } from "../../row";
 
@@ -23,7 +24,19 @@ function TrayMenuExample({
       ? ({ tone: "info", title: "已暂停同步", detail: "改动先存在这台电脑上" } as const)
       : ({ tone: "success", title: "已同步", detail: "刚刚" } as const);
   return (
-    <TrayMenu {...state} autoFocus={autoFocus} onClose={onClose}>
+    <TrayMenu
+      header={
+        <>
+          <StatusIcon tone={state.tone} size={20} />
+          <span className="flex min-w-0 flex-col">
+            <span className="font-ui-semibold wrap-anywhere">{state.title}</span>
+            <span className="text-ui-xs wrap-anywhere text-ui-text-secondary">{state.detail}</span>
+          </span>
+        </>
+      }
+      autoFocus={autoFocus}
+      onClose={onClose}
+    >
       <MenuItem icon={AppWindow} shortcut="mod+shift+o" onSelect={() => onPick("打开主窗口")}>
         打开主窗口
       </MenuItem>

@@ -41,7 +41,7 @@ export function SmallWindow({
         resizable={false}
         titleBar={
           mac && sidebar ? undefined : (
-            <TitleBar title={title} icon={<BrandLogo type="mark" size={16} />} />
+            <TitleBar title={title} leading={!mac && <BrandLogo type="mark" size={16} />} />
           )
         }
       >

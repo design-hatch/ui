@@ -182,6 +182,8 @@ export function AppWindow({
       ref={input}
       shortcut="mod+f"
       placeholder="搜索"
+      // macOS 有侧边栏时在侧边栏里，铺满
+      className={mac ? (sidebarShown ? undefined : "w-70") : "w-60 @max-[750px]/window:w-50"}
       value={search.value}
       onValueChange={search.onValueChange}
       onFocus={({ relatedTarget }) => {
@@ -217,13 +219,14 @@ export function AppWindow({
       }}
     />
   );
-  const icon = <BrandLogo type="mark" size={16} />;
+  // macOS 的标题栏里不放应用图标
+  const icon = !mac && <BrandLogo type="mark" size={16} />;
   const titleBar =
     mac && sidebarShown ? undefined : named ? (
       <TitleBar
-        icon={icon}
+        leading={icon}
         title={title}
-        end={
+        trailing={
           <>
             {!mac &&
               bell(
@@ -240,10 +243,14 @@ export function AppWindow({
       />
     ) : (
       <TitleBar
-        icon={icon}
-        nav={backForward}
-        search={field}
-        end={
+        size="lg"
+        leading={
+          <>
+            {icon}
+            {backForward}
+          </>
+        }
+        trailing={
           <>
             {bell(
               <IconButton
@@ -259,7 +266,9 @@ export function AppWindow({
             {!sidebarShown && toggle}
           </>
         }
-      />
+      >
+        {field}
+      </TitleBar>
     );
   const menuBar = (
     <MenuBar
