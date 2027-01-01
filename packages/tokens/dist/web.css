@@ -320,6 +320,7 @@
     --ui-soft-bg: var(--color-ui-bg-raised);
     --ui-soft-text: var(--text-color-ui-text-primary);
     --ui-soft-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
+    --ui-soft-spinner: var(--text-color-ui-text-secondary);
     --ui-avatar-bg: var(--color-ui-bg-surface);
     --ui-skeleton-bg: var(--color-ui-bg-sunken);
   }
@@ -334,6 +335,7 @@
   --ui-soft-bg: var(--color-ui-bg-raised);
   --ui-soft-text: var(--text-color-ui-text-primary);
   --ui-soft-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
+  --ui-soft-spinner: var(--text-color-ui-text-secondary);
   --ui-avatar-bg: var(--color-ui-bg-surface);
   --ui-skeleton-bg: var(--color-ui-bg-sunken);
 }
@@ -347,6 +349,7 @@
   --ui-soft-bg: var(--color-ui-brand-muted);
   --ui-soft-text: var(--text-color-ui-brand-text);
   --ui-soft-shadow: 0 0 #0000;
+  --ui-soft-spinner: var(--color-ui-border-selected);
   --ui-avatar-bg: initial;
   --ui-skeleton-bg: var(--color-ui-bg-sunken);
 }
@@ -360,6 +363,7 @@
   --ui-soft-bg: var(--color-ui-brand-muted);
   --ui-soft-text: var(--text-color-ui-brand-text);
   --ui-soft-shadow: 0 0 #0000;
+  --ui-soft-spinner: var(--color-ui-border-selected);
   --ui-avatar-bg: initial;
   --ui-skeleton-bg: var(--color-ui-border-default);
 }
@@ -373,6 +377,7 @@
   --ui-soft-bg: var(--color-ui-brand-muted);
   --ui-soft-text: var(--text-color-ui-brand-text);
   --ui-soft-shadow: 0 0 #0000;
+  --ui-soft-spinner: var(--color-ui-border-selected);
   --ui-avatar-bg: var(--color-ui-bg-surface);
   --ui-skeleton-bg: var(--color-ui-border-default);
 }
@@ -386,6 +391,7 @@
   --ui-soft-bg: var(--color-ui-bg-raised);
   --ui-soft-text: var(--text-color-ui-text-primary);
   --ui-soft-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
+  --ui-soft-spinner: var(--text-color-ui-text-secondary);
   --ui-avatar-bg: var(--color-ui-bg-surface);
   --ui-skeleton-bg: var(--color-ui-bg-sunken);
 }
@@ -399,6 +405,7 @@
   --ui-soft-bg: var(--color-ui-bg-raised);
   --ui-soft-text: var(--text-color-ui-text-primary);
   --ui-soft-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
+  --ui-soft-spinner: var(--text-color-ui-text-secondary);
   --ui-avatar-bg: var(--color-ui-bg-surface);
   --ui-skeleton-bg: var(--color-ui-bg-sunken);
 }
@@ -412,6 +419,7 @@
   --ui-soft-bg: var(--color-ui-bg-raised);
   --ui-soft-text: var(--text-color-ui-text-primary);
   --ui-soft-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
+  --ui-soft-spinner: var(--text-color-ui-text-secondary);
   --ui-avatar-bg: var(--color-ui-bg-surface);
   --ui-skeleton-bg: var(--color-ui-bg-sunken);
 }

@@ -18,6 +18,8 @@ type GroundVariables = {
   "soft-bg": string;
   "soft-text": string;
   "soft-shadow": string;
+  /** 次要按钮加载时的转圈 */
+  "soft-spinner": string;
   /** 没有图的头像要换成的底。initial 是不用换，写成 bg-(--ui-avatar-bg,自己的颜色) */
   "avatar-bg": string;
   "skeleton-bg": string;
@@ -36,6 +38,7 @@ function valuesOf(shadow: string): Record<(typeof GROUNDS)[number], GroundVariab
     "soft-bg": "var(--color-ui-bg-raised)",
     "soft-text": "var(--text-color-ui-text-primary)",
     "soft-shadow": shadow,
+    "soft-spinner": "var(--text-color-ui-text-secondary)",
     "avatar-bg": "var(--color-ui-bg-surface)",
     "skeleton-bg": "var(--color-ui-bg-sunken)",
   };
@@ -48,6 +51,7 @@ function valuesOf(shadow: string): Record<(typeof GROUNDS)[number], GroundVariab
     "soft-bg": "var(--color-ui-brand-muted)",
     "soft-text": "var(--text-color-ui-brand-text)",
     "soft-shadow": NO_SHADOW,
+    "soft-spinner": "var(--color-ui-border-selected)",
     "avatar-bg": "initial",
     "skeleton-bg": "var(--color-ui-bg-sunken)",
   };
@@ -65,6 +69,7 @@ function valuesOf(shadow: string): Record<(typeof GROUNDS)[number], GroundVariab
       "soft-bg": surface["soft-bg"],
       "soft-text": surface["soft-text"],
       "soft-shadow": NO_SHADOW,
+      "soft-spinner": surface["soft-spinner"],
       "skeleton-bg": "var(--color-ui-border-default)",
     },
     // 图片没有一种固定的底色，要和底色一样的地方用白的
