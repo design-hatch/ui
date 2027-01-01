@@ -1,7 +1,8 @@
 import { CircleAlert } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@ui/desktop/button";
-import { Dialog } from "@ui/desktop/dialog";
+import { ActionRow } from "@ui/desktop/action-row";
+import { Dialog, DialogClose, DialogSubmit } from "@ui/desktop/dialog";
 import { EmptyState } from "@ui/desktop/empty-state";
 import { toast } from "@ui/desktop/toast";
 import { type Submit, useSubmit } from "./use-submit";
@@ -50,19 +51,21 @@ export function LoadError({ onRetry, detail }: LoadErrorProps) {
         onOpenChange={setOpen}
         wide
         title="没有加载出来"
-        description="一直不行的话，把下面这段发给客服。"
-        primary={{
-          label: "复制",
-          onClick: async () => {
-            try {
-              await navigator.clipboard.writeText(detail);
-            } catch {
-              return "没有复制成功，请选中文字再复制";
-            }
-            toast.success("已复制");
-          },
+        message="一直不行的话，把下面这段发给客服。"
+        onSubmit={async () => {
+          try {
+            await navigator.clipboard.writeText(detail);
+          } catch {
+            return "没有复制成功，请选中文字再复制";
+          }
+          toast.success("已复制");
         }}
-        cancel={{ label: "关闭" }}
+        actions={
+          <ActionRow
+            primary={<DialogSubmit>复制</DialogSubmit>}
+            cancel={<DialogClose>关闭</DialogClose>}
+          />
+        }
       >
         <pre className="rounded-ui-md bg-ui-bg-sunken ground-ui-sunken p-3 font-ui-sans text-ui-xs wrap-anywhere whitespace-pre-wrap text-ui-text-primary select-text forced-colors:border">
           {detail}

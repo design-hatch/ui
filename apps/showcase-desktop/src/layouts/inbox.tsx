@@ -140,7 +140,7 @@ export function Inbox({
     void confirm({
       danger: true,
       title: `永久删除${nameOf(list)}？`,
-      description: "删除后不能恢复。",
+      message: "删除后不能恢复。",
       primary: {
         label: "永久删除",
         onClick: async () => {

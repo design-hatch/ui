@@ -20,7 +20,7 @@ import {
   layer,
   mergeClasses,
 } from "../common/lib.ts";
-import { FileLabel } from "../parts/file-label.tsx";
+import { FileLabel } from "../common/file-label.tsx";
 import { itemActions, itemAside, itemDrop, itemFocus, itemPicked } from "../parts/item-look.ts";
 import { RenameField } from "../parts/rename-field.tsx";
 import { SelectionBand } from "../parts/selection-band.tsx";

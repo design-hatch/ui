@@ -1,18 +1,21 @@
 import { FileText, Sheet } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useId, useState } from "react";
+import { ActionRow } from "@ui/desktop/action-row";
 import { Button } from "@ui/desktop/button";
+import { Checkbox } from "@ui/desktop/checkbox";
 import {
   confirm,
   ConfirmHost,
   Dialog,
-  DialogCompare,
-  DialogList,
-  type DialogListItem,
+  DialogClose,
   type DialogProps,
   type DialogResult,
-  type DialogVersion,
+  DialogSubmit,
 } from "@ui/desktop/dialog";
 import { DropdownMenu, MenuItem } from "@ui/desktop/dropdown-menu";
+import { FileLabel } from "@ui/desktop/file-label";
+import type { IconComponent } from "@ui/desktop/lib";
+import { RadioGroup } from "@ui/desktop/radio";
 import { TextField } from "@ui/desktop/text-field";
 import { Row } from "../../row";
 
@@ -20,46 +23,49 @@ const dialogWait = (time = 1200) => new Promise<void>((resolve) => setTimeout(re
 
 type DialogDemoCase = Omit<DialogProps, "open" | "onOpenChange">;
 
+/** 一个动作和“取消” */
+const dialogActions = (submit: ReactNode, other?: ReactNode) => (
+  <ActionRow primary={submit} cancel={<DialogClose>取消</DialogClose>} other={other} />
+);
+
 const DIALOG_TYPES: [string, DialogDemoCase][] = [
   [
     "单个按钮",
     {
       tone: "info",
       title: "没有连接到网络",
-      description: "请检查网络后重试。",
-      primary: { label: "知道了" },
-      cancel: null,
+      message: "请检查网络后重试。",
+      actions: <ActionRow primary={<DialogSubmit>知道了</DialogSubmit>} />,
     },
   ],
   [
     "确认",
     {
       title: "移到“归档”？",
-      description: "归档后不再出现在列表里，可以随时恢复。",
-      primary: { label: "移到归档" },
+      message: "归档后不再出现在列表里，可以随时恢复。",
+      actions: dialogActions(<DialogSubmit>移到归档</DialogSubmit>),
     },
   ],
   [
     "危险操作",
     {
-      danger: true,
+      tone: "error",
       title: "永久删除 3 个文件？",
-      description: "删除后不能恢复。",
-      primary: { label: "永久删除" },
+      message: "删除后不能恢复。",
+      actions: dialogActions(<DialogSubmit variant="danger">永久删除</DialogSubmit>),
     },
   ],
   [
     "保存更改",
     {
       title: "要保存对“项目计划”的更改吗？",
-      description: "不保存的话，这次的改动会丢失。",
-      primary: { label: "保存" },
-      other: { label: "不保存" },
+      message: "不保存的话，这次的改动会丢失。",
+      actions: dialogActions(<DialogSubmit>保存</DialogSubmit>, <DialogClose>不保存</DialogClose>),
     },
   ],
 ];
 
-type DialogDemoFile = DialogListItem & { key: string };
+type DialogDemoFile = { key: string; icon: IconComponent; name: string; detail: string };
 
 const DIALOG_UNSAVED: DialogDemoFile[] = [
   { key: "plan", icon: FileText, name: "项目计划", detail: "磁盘空间不够" },
@@ -77,16 +83,50 @@ const DIALOG_MANY: DialogDemoFile[] = Array.from({ length: 24 }, (_, index) => (
   detail: "昨天 18:05",
 }));
 
-const DIALOG_VERSIONS = [
-  {
-    value: "mine",
-    source: "这台电脑",
-    tag: "最新",
-    title: "今天 14:30",
-    lines: ["张三 · 2.4 MB"],
-  },
-  { value: "other", source: "另一份", title: "今天 14:26", lines: ["李四 · 2.3 MB"] },
-] as const satisfies readonly DialogVersion[];
+/** 内容由页面自己放：这里是一张清单，传了 picked 就能一个一个勾 */
+function DialogDemoList({
+  files,
+  picked,
+  onPickedChange,
+}: {
+  files: readonly DialogDemoFile[];
+  picked?: ReadonlySet<string>;
+  onPickedChange?: (picked: ReadonlySet<string>) => void;
+}) {
+  const id = useId();
+  const toggle = (key: string, on: boolean) => {
+    const next = new Set(picked);
+    if (on) next.add(key);
+    else next.delete(key);
+    onPickedChange?.(next);
+  };
+  const Line = picked ? "label" : "div";
+  return (
+    <ul className="rounded-ui-md bg-ui-bg-sunken p-1 forced-colors:border">
+      {files.map(({ key, icon: Icon, name, detail }) => (
+        <li key={key}>
+          <Line className="flex min-h-8 cursor-default items-center gap-2 px-2 select-none">
+            {picked && (
+              <Checkbox
+                aria-labelledby={`${id}-${key}`}
+                checked={picked.has(key)}
+                onCheckedChange={(on) => toggle(key, on)}
+              />
+            )}
+            <Icon size={16} className="shrink-0 text-ui-text-secondary" />
+            <span
+              id={`${id}-${key}`}
+              className="flex min-w-0 flex-1 text-ui-sm text-ui-text-primary"
+            >
+              <FileLabel name={name} />
+            </span>
+            <span className="shrink-0 text-ui-xs text-ui-text-secondary">{detail}</span>
+          </Line>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 const DIALOG_CONTENTS: [string, DialogDemoCase][] = [
   [
@@ -94,32 +134,24 @@ const DIALOG_CONTENTS: [string, DialogDemoCase][] = [
     {
       wide: true,
       title: "把 24 个文件移到回收站？",
-      description: "30 天内可以从回收站找回来。",
-      primary: { label: "移到回收站" },
-      children: <DialogList items={DIALOG_MANY} />,
-    },
-  ],
-  [
-    "对比",
-    {
-      wide: true,
-      title: "“项目计划”有两个不同的版本",
-      description: "保留两份时，会多出一个名字带“副本”的文件。",
-      primary: { label: "保留两份" },
-      cancel: { label: "用最新的" },
-      children: <DialogCompare versions={DIALOG_VERSIONS} />,
+      message: "30 天内可以从回收站找回来。",
+      actions: dialogActions(<DialogSubmit>移到回收站</DialogSubmit>),
+      children: <DialogDemoList files={DIALOG_MANY} />,
     },
   ],
   [
     "很长的字",
     {
-      danger: true,
+      tone: "error",
       title: `永久删除“${"very-long-file-name-".repeat(5)}.md”？`,
-      description: "删除后不能恢复，同步到别的电脑上的那一份也会一起删掉。".repeat(3),
-      primary: { label: "永久删除" },
+      message: "删除后不能恢复，同步到别的电脑上的那一份也会一起删掉。".repeat(3),
+      actions: dialogActions(<DialogSubmit variant="danger">永久删除</DialogSubmit>),
     },
   ],
-  ["只有标题", { title: "退出登录？", primary: { label: "退出登录" } }],
+  [
+    "只有标题",
+    { title: "退出登录？", actions: dialogActions(<DialogSubmit>退出登录</DialogSubmit>) },
+  ],
 ];
 
 const DIALOG_WAITS: [string, () => Promise<DialogResult>][] = [
@@ -167,20 +199,21 @@ function DialogDemoPick({ label, files }: { label: string; files: readonly Dialo
         onOpenChange={setOpen}
         wide
         title={`有 ${files.length} 个文档还没保存`}
-        description="不保存的话，这些改动会丢失。"
-        primary={{
-          label: picked.size ? `保存 ${picked.size} 份` : "保存",
-          disabled: picked.size === 0,
-        }}
-        other={{ label: "不保存" }}
+        message="不保存的话，这些改动会丢失。"
+        actions={dialogActions(
+          <DialogSubmit disabled={picked.size === 0}>
+            {picked.size ? `保存 ${picked.size} 份` : "保存"}
+          </DialogSubmit>,
+          <DialogClose>不保存</DialogClose>,
+        )}
       >
-        <DialogList label="要保存哪几份" items={files} picked={picked} onPickedChange={setPicked} />
+        <DialogDemoList files={files} picked={picked} onPickedChange={setPicked} />
       </Dialog>
     </>
   );
 }
 
-/** 对比的两份里选一份 */
+/** 先选一个，提交按钮才能点：打开时焦点在第一个选项上 */
 function DialogDemoChoose() {
   const [open, setOpen] = useState(false);
   const [version, setVersion] = useState<"mine" | "other" | null>(null);
@@ -194,24 +227,23 @@ function DialogDemoChoose() {
           setOpen(true);
         }}
       >
-        对比，选一份
+        选一份
       </Button>
       <span className="text-ui-sm text-ui-text-secondary">{kept}</span>
       <Dialog
         open={open}
         onOpenChange={setOpen}
-        wide
         title="“项目计划”要留哪一份？"
-        description="另一份会移到回收站。"
-        primary={{
-          label: "留这一份",
-          disabled: version === null,
-          onClick: () => setKept(version === "mine" ? "留了这台电脑的" : "留了另一份"),
-        }}
+        message="另一份会移到回收站。"
+        onSubmit={() => setKept(version === "mine" ? "留了这台电脑的" : "留了另一份")}
+        actions={dialogActions(<DialogSubmit disabled={version === null}>留这一份</DialogSubmit>)}
       >
-        <DialogCompare
+        <RadioGroup
           label="留哪一份"
-          versions={DIALOG_VERSIONS}
+          options={[
+            { value: "mine", label: "这台电脑上的", description: "今天 14:30，张三" },
+            { value: "other", label: "另一份", description: "今天 14:26，李四" },
+          ]}
           value={version}
           onValueChange={setVersion}
         />
@@ -244,7 +276,7 @@ export function DialogDemo() {
     const agreed = await confirm({
       danger: true,
       title: `永久删除“${name}”？`,
-      description: "删除后不能恢复。",
+      message: "删除后不能恢复。",
       primary: { label: "永久删除", onClick: () => dialogWait(600) },
     });
     if (agreed) setFolders((all) => all.filter((one) => one !== name));
@@ -269,7 +301,8 @@ export function DialogDemo() {
           open={creating}
           onOpenChange={setCreating}
           title="新建文件夹"
-          primary={{ label: "创建", onClick: create }}
+          onSubmit={create}
+          actions={dialogActions(<DialogSubmit>创建</DialogSubmit>)}
         >
           <TextField
             label="名称"
@@ -289,13 +322,14 @@ export function DialogDemo() {
         <DialogDemoChoose />
       </Row>
       <Row label="等结果">
-        {DIALOG_WAITS.map(([label, onClick]) => (
+        {DIALOG_WAITS.map(([label, onSubmit]) => (
           <DialogDemoButton
             key={label}
             label={label}
             title="移到“归档”？"
-            description="归档后不再出现在列表里，可以随时恢复。"
-            primary={{ label: "移到归档", onClick }}
+            message="归档后不再出现在列表里，可以随时恢复。"
+            onSubmit={onSubmit}
+            actions={dialogActions(<DialogSubmit>移到归档</DialogSubmit>)}
           />
         ))}
       </Row>
@@ -307,16 +341,15 @@ export function DialogDemo() {
           open={outer}
           onOpenChange={setOuter}
           title="清理空间"
-          description="可以先看一下会删掉哪些。"
-          primary={{ label: "关闭" }}
-          cancel={null}
+          message="可以先看一下会删掉哪些。"
+          actions={<ActionRow primary={<DialogSubmit>关闭</DialogSubmit>} />}
         >
           <DialogDemoButton
             label="清空回收站"
-            danger
+            tone="error"
             title="清空回收站？"
-            description="里面的 12 个文件不能恢复。"
-            primary={{ label: "清空" }}
+            message="里面的 12 个文件不能恢复。"
+            actions={dialogActions(<DialogSubmit variant="danger">清空</DialogSubmit>)}
           />
         </Dialog>
       </Row>
@@ -326,7 +359,7 @@ export function DialogDemo() {
           onClick={async () => {
             const agreed = await confirm({
               title: "移到“归档”？",
-              description: "归档后不再出现在列表里，可以随时恢复。",
+              message: "归档后不再出现在列表里，可以随时恢复。",
               primary: { label: "移到归档" },
             });
             setAnswer(agreed ? "移到归档" : "取消");

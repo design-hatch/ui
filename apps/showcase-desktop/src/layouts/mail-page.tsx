@@ -96,7 +96,7 @@ export function MailPage({
     void confirm({
       danger: true,
       title: `删除“${target.subject}”？`,
-      description: "删除后不能恢复。",
+      message: "删除后不能恢复。",
       primary: {
         label: "删除邮件",
         onClick: async () => {

@@ -202,7 +202,7 @@ export function ChatPage({
     void confirm({
       danger: true,
       title: `删除和“${target.name}”的对话？`,
-      description: "只删除你这边的聊天记录，不能恢复。",
+      message: "只删除你这边的聊天记录，不能恢复。",
       primary: {
         label: "删除对话",
         onClick: async () => {
@@ -219,7 +219,7 @@ export function ChatPage({
     void confirm({
       danger: true,
       title: back ? "撤回这条消息？" : "删除这条消息？",
-      description: back
+      message: back
         ? "撤回以后，大家都看不到它了。"
         : message.state
           ? "它还没有发出去，删除后不能恢复。"

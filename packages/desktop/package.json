@@ -38,6 +38,7 @@
     "./dropdown-menu": "./src/window/dropdown-menu.tsx",
     "./empty-state": "./src/feedback/empty-state.tsx",
     "./file-item": "./src/display/file-item.tsx",
+    "./file-label": "./src/common/file-label.tsx",
     "./file-name": "./src/common/file-name.ts",
     "./floating-bar": "./src/window/floating-bar.tsx",
     "./focus-return": "./src/common/focus-return.ts",

@@ -1,17 +1,9 @@
 "use client";
 
-import { cx } from "../common/lib.ts";
-import { splitName } from "../common/file-name.ts";
-import { labelParts } from "./label-parts.ts";
-
-/**
- * 放不下、被截断时才有的系统提示：几百行里不必每行都包一个文字提示。
- * 写在外面一层的 onPointerEnter 上，看的是里面第一个元素截没截断
- */
-export const showWhole = (name: string) => (event: { currentTarget: HTMLElement }) => {
-  const head = event.currentTarget.firstElementChild;
-  event.currentTarget.title = head && head.scrollWidth > head.clientWidth ? name : "";
-};
+import { labelParts } from "../parts/label-parts.ts";
+import { showWhole } from "../parts/show-whole.ts";
+import { splitName } from "./file-name.ts";
+import { cx } from "./lib.ts";
 
 export type FileLabelProps = {
   name: string;

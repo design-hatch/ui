@@ -112,6 +112,7 @@ export default {
     "action-row",
     "action-target",
     "date",
+    "file-label",
     "file-name",
     "focus-return",
     "image-fill",

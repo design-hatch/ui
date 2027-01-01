@@ -28,7 +28,7 @@ export const confirmRemove = ({
   return confirm({
     danger: true,
     title: `永久删除${what}？`,
-    description: "删除后不能恢复。",
+    message: "删除后不能恢复。",
     primary: {
       label: "永久删除",
       onClick: async () => {

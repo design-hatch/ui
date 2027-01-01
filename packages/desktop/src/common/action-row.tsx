@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { ActionPlace } from "../parts/action-place.ts";
 import { cx } from "./lib.ts";
 import { usePlatform } from "./platform.tsx";
 
@@ -20,18 +21,19 @@ export type ActionRowProps = {
  */
 export function ActionRow({ primary, cancel, other, className }: ActionRowProps) {
   const mac = usePlatform() === "mac";
+  const third = other && <ActionPlace value="other">{other}</ActionPlace>;
   return (
     <div className={cx("flex flex-wrap items-center justify-end gap-2", className)}>
       {mac ? (
         <>
-          {other && <div className="mr-auto flex">{other}</div>}
+          {third && <div className="mr-auto flex">{third}</div>}
           {cancel}
           {primary}
         </>
       ) : (
         <>
           {primary}
-          {other}
+          {third}
           {cancel}
         </>
       )}

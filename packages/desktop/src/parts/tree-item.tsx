@@ -4,7 +4,7 @@ import { ChevronDown, ChevronRight, CircleAlert, Folder, FolderOpen } from "luci
 import type { ComponentProps, ReactNode } from "react";
 import { cx, focusEdge, placeSelected, placeSelectedIcon } from "../common/lib.ts";
 import { iconOfFile } from "./file-icon.ts";
-import { FileLabel } from "./file-label.tsx";
+import { FileLabel } from "../common/file-label.tsx";
 import { itemDrop, itemPicked } from "./item-look.ts";
 import { isFolder, type TreeRow } from "./tree-data.ts";
 import { Spinner } from "../feedback/spinner.tsx";

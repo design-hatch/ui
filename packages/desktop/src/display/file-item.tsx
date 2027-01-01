@@ -5,7 +5,7 @@ import { type ComponentProps, useMemo } from "react";
 import { ImageFill } from "../common/image-fill.tsx";
 import { cx, type IconComponent } from "../common/lib.ts";
 import { iconOfFile } from "../parts/file-icon.ts";
-import { FileLabel } from "../parts/file-label.tsx";
+import { FileLabel } from "../common/file-label.tsx";
 import { itemDrop } from "../parts/item-look.ts";
 import { Grid, type GridGroup, GridItem, type GridProps, GridTitle } from "./grid.tsx";
 

@@ -89,6 +89,7 @@
 | 底部按钮按平台换先后       | `action-row` 的 `ActionRow`                                           |
 | 今天是哪天，日期怎么加减   | `date`                                                                |
 | 铺满一块的图，没有图时占位 | `image-fill` 的 `ImageFill`                                           |
+| 文件名，太长时截掉中间     | `file-label` 的 `FileLabel`                                           |
 
 ## 检查过什么
 
@@ -103,7 +104,8 @@
 - 卡片的名称写 `CardTitle`，整张能点时链接就是它。一批里能选、能拖的放进 `Grid`，格子里放 `Card` 或 `GridItem`，选中、改名的样子它们自己从 `Grid` 读，不用传。
 - 菜单、按钮、工具栏和命令面板里各项的 `shortcut` 只是写出来，按键用 `useShortcut()` 另外接。搜索框、前进后退、打开命令面板的那一个，写了就能按。
 - 侧边栏由 `SidebarGroup` 和 `SidebarItem` 拼成：一直看得到的主导航放 `pinned`，其余的放在里面一起滚动。收成图标栏时，项、组和徽标自己换样子；自己写的部件用 `useSidebarCollapsed()` 判断。
-- 对话框里的必填由页面判断：`primary.onClick` 里把报错交给输入框的 `error`，再返回 `false`，对话框留着，焦点停到第一个出错的格子。
+- 对话框的按钮放 `actions`，用 `ActionRow` 排：提交的写 `DialogSubmit`，点了执行 `onSubmit`；别的写 `DialogClose`。转圈、等结果时锁住由它们自己做。`DialogSubmit` 写了 `variant="danger"` 的，焦点先停在“取消”上，回车也等于取消。
+- 对话框里的必填由页面判断：`onSubmit` 里把报错交给输入框的 `error`，再返回 `false`，对话框留着，焦点停到第一个出错的格子。
 - 拖进来、粘贴进来的文件只检查格式和大小，交给页面的是浏览器的 `File`。要文件在磁盘上的位置，由外壳取。
 - 日期的值是不带时区的字符串，和管理后台[相同](../admin/components.md#用之前要知道的)。
 - 支付方式标志和品牌标志收哪些、怎么换，见[标志和商标](../logos.md)。

@@ -11,7 +11,7 @@ import {
   useRef,
 } from "react";
 import { contentSelected, cx, mergeClasses, placeSelected } from "../common/lib.ts";
-import { FileLabel } from "../parts/file-label.tsx";
+import { FileLabel } from "../common/file-label.tsx";
 import { GridRowContext } from "../parts/grid-row.ts";
 import { itemDrop, itemFocus, itemPicked } from "../parts/item-look.ts";
 import { RenameField } from "../parts/rename-field.tsx";

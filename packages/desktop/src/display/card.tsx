@@ -3,7 +3,7 @@
 import { type ComponentProps, createContext, type ReactNode, use } from "react";
 import { ActionTarget, stretched, type Target } from "../common/action-target.tsx";
 import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
-import { showWhole } from "../parts/file-label.tsx";
+import { showWhole } from "../parts/show-whole.ts";
 import { GridRowContext } from "../parts/grid-row.ts";
 import { itemActions, itemDrop } from "../parts/item-look.ts";
 import { RenameField } from "../parts/rename-field.tsx";

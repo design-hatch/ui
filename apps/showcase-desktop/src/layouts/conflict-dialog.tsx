@@ -1,4 +1,5 @@
-import { Dialog, DialogCompare } from "@ui/desktop/dialog";
+import { ActionRow } from "@ui/desktop/action-row";
+import { Dialog, DialogClose, DialogSubmit } from "@ui/desktop/dialog";
 import { dayText, type DocumentItem } from "./documents";
 import { fileSize } from "./file-size";
 
@@ -33,31 +34,58 @@ export function ConflictDialog({
   focusAfterClose,
 }: ConflictDialogProps) {
   const latest = mine.modified >= theirs.modified ? "mine" : "theirs";
-  const version = (
-    value: "mine" | "theirs",
-    source: string,
-    { owner, modified, size }: Version,
-  ) => ({
-    value,
-    source,
-    tag: value === latest ? "最新" : undefined,
-    title: dayText(modified, now),
-    lines: [`${owner} · ${fileSize(size)}`],
-  });
   return (
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
       wide
       title={`“${name}”有两个不同的版本`}
-      description="保留两份时，会多出一个名字带“副本”的文件。"
-      primary={{ label: "保留两份", onClick: () => onResolve("both") }}
-      cancel={{ label: "用最新的", onClick: () => onResolve("latest") }}
+      message="保留两份时，会多出一个名字带“副本”的文件。"
+      onSubmit={() => onResolve("both")}
+      actions={
+        <ActionRow
+          primary={<DialogSubmit>保留两份</DialogSubmit>}
+          cancel={<DialogClose onClick={() => onResolve("latest")}>用最新的</DialogClose>}
+        />
+      }
       focusAfterClose={focusAfterClose}
     >
-      <DialogCompare
-        versions={[version("mine", "这台电脑", mine), version("theirs", "另一份", theirs)]}
-      />
+      <ul className="grid grid-cols-2 gap-3">
+        <VersionCard source="这台电脑" version={mine} latest={latest === "mine"} now={now} />
+        <VersionCard source="另一份" version={theirs} latest={latest === "theirs"} now={now} />
+      </ul>
     </Dialog>
+  );
+}
+
+function VersionCard({
+  source,
+  version: { owner, modified, size },
+  latest,
+  now,
+}: {
+  /** 哪一份，例如“这台电脑” */
+  source: string;
+  version: Version;
+  latest: boolean;
+  now: string;
+}) {
+  return (
+    <li className="flex min-w-0 flex-col gap-0.5 rounded-ui-md bg-ui-bg-sunken p-3 forced-colors:border">
+      <span className="flex min-h-5 min-w-0 items-center gap-2 text-ui-xs text-ui-text-secondary">
+        <span className="min-w-0 wrap-anywhere">{source}</span>
+        {latest && (
+          <span className="shrink-0 rounded-ui-sm bg-ui-bg-surface px-1.5 text-ui-2xs font-ui-medium text-ui-brand-text">
+            最新
+          </span>
+        )}
+      </span>
+      <span className="text-ui-sm font-ui-medium wrap-anywhere text-ui-text-primary">
+        {dayText(modified, now)}
+      </span>
+      <span className="text-ui-xs wrap-anywhere text-ui-text-secondary">
+        {owner} · {fileSize(size)}
+      </span>
+    </li>
   );
 }

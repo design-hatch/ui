@@ -167,7 +167,7 @@ export function PreferencesPage({
   const reset = () =>
     void confirm({
       title: "全部恢复默认？",
-      description: "你改过的快捷键会换回原来的。",
+      message: "你改过的快捷键会换回原来的。",
       primary: { label: "恢复默认", onClick: onResetHotkeys },
     });
 
