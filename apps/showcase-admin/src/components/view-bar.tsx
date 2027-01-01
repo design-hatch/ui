@@ -1,7 +1,7 @@
 import { Lock, Plus } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@ui/admin/button";
-import { useFocusKeep } from "@ui/admin/focus-return";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { IconButton } from "@ui/admin/icon-button";
 import { cx } from "@ui/admin/lib";
 import { Tabs } from "@ui/admin/tabs";

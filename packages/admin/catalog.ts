@@ -132,7 +132,6 @@ export default {
     "chart-parts",
     "date",
     "filter-rules",
-    "focus-return",
     "lib",
     "nav-link",
     "panel-footer",

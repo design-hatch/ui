@@ -4,7 +4,7 @@ import { BulkActionBar } from "@ui/admin/bulk-action-bar";
 import { Button } from "@ui/admin/button";
 import { ConfirmDialog, type ConfirmDialogProps } from "@ui/admin/confirm-dialog";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/admin/dropdown-menu";
-import { useFocusKeep } from "@ui/admin/focus-return";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { IconButton } from "@ui/admin/icon-button";
 import { PageHeader } from "@ui/admin/page-header";
 import { PageState } from "@ui/admin/page-state";

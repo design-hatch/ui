@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import { DescriptionList } from "@ui/admin/description-list";
 import { Dialog, DialogClose } from "@ui/admin/dialog";
-import { useFocusKeep } from "@ui/admin/focus-return";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { PageHeader } from "@ui/admin/page-header";
 import { PageState } from "@ui/admin/page-state";
 import { Pagination } from "@ui/admin/pagination";

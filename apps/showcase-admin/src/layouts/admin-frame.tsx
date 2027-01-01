@@ -13,7 +13,7 @@ import { type ReactNode, useRef, useState } from "react";
 import { Breadcrumb, type BreadcrumbItem } from "@ui/admin/breadcrumb";
 import { type CommandItem, CommandPalette } from "@ui/admin/command-palette";
 import { DropdownMenu, MenuChoices, MenuDivider, MenuItem, MenuSub } from "@ui/admin/dropdown-menu";
-import { useFocusKeep } from "@ui/admin/focus-return";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { IconButton } from "@ui/admin/icon-button";
 import { cx, focusInner, layer, layerHover } from "@ui/admin/lib";
 import { NavLink } from "@ui/admin/nav-link";

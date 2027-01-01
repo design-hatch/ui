@@ -1,13 +1,8 @@
 "use client";
 
 import { type ClipboardEvent, type DragEvent, useState } from "react";
-import {
-  checkFiles,
-  explainRejected,
-  type FileRules,
-  type Noun,
-  type RejectedFile,
-} from "./file-rules.ts";
+import { checkFiles, type FileRules } from "@ui/base-web/file-check";
+import { explainRejected, type Noun, type RejectedFile, rejectMessage } from "./file-rules.ts";
 
 // 点开选、拖进来、粘贴都走 take 这一条路，检查完再交出去
 
@@ -59,15 +54,19 @@ export function useFilePicker({
 
   function take(files: readonly File[], folders?: ReadonlySet<string>) {
     if (closed || files.length === 0) return;
-    const { accepted, rejected } = checkFiles(files, {
-      accept,
-      maxMB,
-      noun,
-      folders,
-      ...(multiple || room <= 0
-        ? { room, full: fullMessage }
-        : { room: 1, full: noun === "图片" ? "一次只能选一张图片" : "一次只能选一个文件" }),
-    });
+    const several = multiple || room <= 0;
+    const full = several
+      ? fullMessage
+      : noun === "图片"
+        ? "一次只能选一张图片"
+        : "一次只能选一个文件";
+    const result = checkFiles(files, { accept, maxMB, folders, room: several ? room : 1 });
+    const { accepted } = result;
+    const rejected = result.rejected.map(({ file, reason }) => ({
+      file,
+      reason,
+      message: rejectMessage(reason, { accept, maxMB, noun, full }),
+    }));
     setProblem(explainRejected(rejected, files.length));
     if (accepted.length > 0) onSelect(accepted);
     if (rejected.length > 0) onReject?.(rejected);

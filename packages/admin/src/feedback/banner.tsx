@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import { type ReactNode, useRef } from "react";
-import { useFocusReturn } from "../common/focus-return.ts";
+import { useFocusReturn } from "@ui/base-web/focus-return";
 import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 import { StatusIcon, type StatusTone } from "./status-icon.tsx";
 

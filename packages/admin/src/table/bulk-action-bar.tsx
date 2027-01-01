@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 import { Button } from "../basic/button.tsx";
 import { Divider } from "../basic/divider.tsx";
-import { useFocusReturn } from "../common/focus-return.ts";
+import { useFocusReturn } from "@ui/base-web/focus-return";
 import { IconButton } from "../basic/icon-button.tsx";
 import { cx } from "../common/lib.ts";
 

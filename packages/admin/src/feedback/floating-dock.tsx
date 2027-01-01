@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useRef } from "react";
-import { useFocusReturn } from "../common/focus-return.ts";
+import { useFocusReturn } from "@ui/base-web/focus-return";
 import { cx, mergeClasses } from "../common/lib.ts";
 
 export type FloatingDockProps = {

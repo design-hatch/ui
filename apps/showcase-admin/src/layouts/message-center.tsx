@@ -2,7 +2,7 @@ import { CheckCheck } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import { Card } from "@ui/admin/card";
-import { useFocusKeep } from "@ui/admin/focus-return";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { PageHeader } from "@ui/admin/page-header";
 import { PageState } from "@ui/admin/page-state";
 import { Tabs } from "@ui/admin/tabs";

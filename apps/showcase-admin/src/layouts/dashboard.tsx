@@ -8,7 +8,7 @@ import { addDays, type DateRange, rangePresets } from "@ui/admin/date";
 import { DateField } from "@ui/admin/date-field";
 import type { DonutItem } from "@ui/admin/donut-chart";
 import { DropdownMenu, MenuItem } from "@ui/admin/dropdown-menu";
-import { useFocusKeep } from "@ui/admin/focus-return";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { FunnelChart, type FunnelStep } from "@ui/admin/funnel-chart";
 import { IconButton } from "@ui/admin/icon-button";
 import { Legend } from "@ui/admin/legend";

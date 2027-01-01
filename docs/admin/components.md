@@ -122,7 +122,8 @@
 - `tabs`：`variant="pill"` 是带底色的一排，`trailing` 在右边放按钮，每一项的 `icon`、`badge` 在文字前后。
 - `avatar`：`badge` 是右上角或右下角的角标。
 - `floating-dock`：`FloatingDock` 停在窗口右下角，批量操作栏出来时往上让；`FloatingPanel` 是没有遮罩的一块，管出现、收走和焦点。
-- `dropdown-menu` 的 `MenuHeader`、`table` 的 `ColumnMenuButton`、`focus-return` 的 `useItemFocus`（删掉一项后焦点去下一项）。
+- `dropdown-menu` 的 `MenuHeader`、`table` 的 `ColumnMenuButton`。
+- 删掉一项以后焦点去哪里，用 `@ui/base-web/focus-return` 的 `useItemFocus`。
 
 ## 检查过什么
 

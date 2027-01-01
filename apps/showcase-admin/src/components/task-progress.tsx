@@ -2,7 +2,7 @@ import { ChevronDown, ChevronUp, Clock3, History, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import { FloatingPanel } from "@ui/admin/floating-dock";
-import { useFocusKeep } from "@ui/admin/focus-return";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { IconButton } from "@ui/admin/icon-button";
 import { cx } from "@ui/admin/lib";
 import { ListGroup, ListRow } from "@ui/admin/list-item";

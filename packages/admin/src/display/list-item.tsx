@@ -2,7 +2,7 @@
 
 import { type ComponentProps, type ReactNode, useRef } from "react";
 import { ActionTarget, stretched, type Target } from "../common/action-target.tsx";
-import { useFocusKeep } from "../common/focus-return.ts";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { cx, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { Avatar } from "./avatar.tsx";
 

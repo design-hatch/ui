@@ -1,7 +1,7 @@
 import { Eye, Image as ImageIcon, Plus, Trash2, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { describeRules, DropZone, DropZoneInput, type PickFiles } from "@ui/admin/drop-zone";
-import { useItemFocus } from "@ui/admin/focus-return";
+import { useItemFocus } from "@ui/base-web/focus-return";
 import { cx, focusInner, focusOuter, type IconComponent } from "@ui/admin/lib";
 import { Spinner } from "@ui/admin/spinner";
 import { StatusIcon } from "@ui/admin/status-icon";

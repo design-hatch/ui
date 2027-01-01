@@ -27,7 +27,7 @@
 ## 焦点和快捷键
 
 - 按钮点完会消失或换位置时，要写明焦点去哪里，不然键盘用户会回到页面开头。例子见 `side-menu.tsx`、`confirm-dialog.tsx` 的 `focusAfterConfirm`、`dialog.tsx` 和 `drawer.tsx` 的 `focusAfterClose`。
-- 整块会消失的，用 `focus-return.ts` 的 `useFocusReturn` 把焦点放回去，横幅、浮动面板自己带着；一列里删掉一项、点完就没有的按钮，用 `useItemFocus`、`useFocusKeep` 写明去哪里。
+- 整块会消失的，用 `@ui/base-web/focus-return` 的 `useFocusReturn` 把焦点放回去，横幅、浮动面板自己带着；一列里删掉一项、点完就没有的按钮，用 `useItemFocus`、`useFocusKeep` 写明去哪里。
 - 只在悬停时出现的操作，键盘停到那里时也要出现；触屏没有悬停，要一直露着。
 - 全局快捷键用 `use-shortcut.ts`。回车保存、Esc 取消这类按键，先用 `lib.ts` 的 `isComposing` 让开拼音输入。
 

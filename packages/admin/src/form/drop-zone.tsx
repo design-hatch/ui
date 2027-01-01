@@ -8,7 +8,7 @@ import { describeRules } from "../parts/file-rules.ts";
 import { InFormItem, useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
 import { type PickFiles, useFilePicker } from "../parts/use-file-picker.tsx";
 
-export { describeRules, type FileRules, formatSent, formatSize } from "../parts/file-rules.ts";
+export { describeRules, formatSent, formatSize } from "../parts/file-rules.ts";
 export type { PickFiles } from "../parts/use-file-picker.tsx";
 
 /** 外面的 DropZone 给里面的输入框用的 */

@@ -23,7 +23,7 @@ import {
   formatSize,
   type PickFiles,
 } from "@ui/admin/drop-zone";
-import { useFocusKeep, useFocusReturn, useItemFocus } from "@ui/admin/focus-return";
+import { useFocusKeep, useFocusReturn, useItemFocus } from "@ui/base-web/focus-return";
 import { IconButton } from "@ui/admin/icon-button";
 import { cx, type IconComponent } from "@ui/admin/lib";
 import { ListGroup, ListRow } from "@ui/admin/list-item";

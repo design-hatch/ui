@@ -3,7 +3,7 @@
 import { Select } from "@base-ui/react/select";
 import { useRef, useState } from "react";
 import type { FieldSize } from "../parts/field-box.ts";
-import { useFocusKeep } from "../common/focus-return.ts";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
 import { PanelFooter } from "../common/panel-footer.tsx";
 import { keepOpen, PickerBox } from "../parts/picker-box.tsx";

@@ -12,7 +12,7 @@ import { Button } from "@ui/admin/button";
 import { ConfirmDialog } from "@ui/admin/confirm-dialog";
 import { nowTime, today } from "@ui/admin/date";
 import { DropdownMenu, MenuCheck, MenuChoices } from "@ui/admin/dropdown-menu";
-import { useFocusKeep } from "@ui/admin/focus-return";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { IconButton } from "@ui/admin/icon-button";
 import { PageHeader } from "@ui/admin/page-header";
 import { Pagination } from "@ui/admin/pagination";

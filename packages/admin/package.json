@@ -49,7 +49,6 @@
     "./filter-builder": "./src/table/filter-builder.tsx",
     "./filter-rules": "./src/common/filter-rules.ts",
     "./floating-dock": "./src/feedback/floating-dock.tsx",
-    "./focus-return": "./src/common/focus-return.ts",
     "./form-item": "./src/form/form-item.tsx",
     "./funnel-chart": "./src/chart/funnel-chart.tsx",
     "./heatmap-chart": "./src/chart/heatmap-chart.tsx",

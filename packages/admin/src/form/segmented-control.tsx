@@ -2,7 +2,8 @@
 
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useSelectedSpot } from "@ui/base-web/selected-spot";
+import { useRef } from "react";
 import { ChoiceItem } from "../parts/choice-item.tsx";
 import { useFieldDisabled } from "../parts/form-item-context.ts";
 import { cx, focusInner, type IconComponent } from "../common/lib.ts";
@@ -29,8 +30,6 @@ export type SegmentedControlProps<Value extends string> = {
   className?: string;
 };
 
-type Spot = { value: string; left: number; width: number; slide: boolean };
-
 /** 分段控件 SegmentedControl：切换同一份内容的看法，切换后立即生效 */
 export function SegmentedControl<Value extends string>({
   options,
@@ -43,28 +42,8 @@ export function SegmentedControl<Value extends string>({
 }: SegmentedControlProps<Value>) {
   const disabled = useFieldDisabled(own);
   const root = useRef<HTMLDivElement>(null);
-  const [spot, setSpot] = useState<Spot | null>(null);
-
-  // 底色只认外面传的 value：没有改 value，点了也不动。换了 value 才滑，宽度变了直接跟上
-  const place = () =>
-    setSpot((last) => {
-      const item = root.current?.querySelector<HTMLElement>("[data-checked]");
-      if (!item) return null;
-      const { offsetLeft: left, offsetWidth: width } = item;
-      if (last?.value === value && last.left === left && last.width === width) return last;
-      return { value, left, width, slide: last !== null && last.value !== value };
-    });
-  useLayoutEffect(place);
-  const latest = useRef(place);
-  useEffect(() => {
-    latest.current = place;
-  });
-  useEffect(() => {
-    if (!root.current) return;
-    const observer = new ResizeObserver(() => latest.current());
-    observer.observe(root.current);
-    return () => observer.disconnect();
-  }, []);
+  // 底色只认外面传的 value：没有改 value，点了也不动
+  const spot = useSelectedSpot(root, value);
 
   return (
     <RadioGroup
@@ -117,6 +96,7 @@ function Segment({
           value={value}
           disabled={disabled}
           aria-label={label}
+          data-selected={selected || undefined}
           nativeButton
           render={<button type="button" />}
           className={cx(

@@ -86,6 +86,9 @@ importers:
       '@ui/admin':
         specifier: workspace:*
         version: link:../../packages/admin
+      '@ui/base-web':
+        specifier: workspace:*
+        version: link:../../packages/base-web
       lucide-react:
         specifier: ^1.96.0
         version: 1.96.0(@types/react@19.3.4)(react@19.3.0)
