@@ -1,4 +1,4 @@
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import {
   percentOf,
   progressProps,
@@ -29,7 +29,10 @@ export function ProgressRing({ className, ...progress }: ProgressRingProps) {
   return (
     <div
       {...progressProps(progress)}
-      className={cx("relative flex size-16 shrink-0 items-center justify-center", className)}
+      className={mergeClasses(
+        "relative flex size-16 shrink-0 items-center justify-center",
+        className,
+      )}
     >
       <svg
         viewBox="0 0 64 64"

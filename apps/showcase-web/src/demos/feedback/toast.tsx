@@ -1,6 +1,8 @@
-import { Button } from "@ui/web/button";
+import { Button, type ButtonProps } from "@ui/web/button";
 import { toast } from "@ui/web/toast";
 import { Row } from "../../row";
+
+const Action = (props: ButtonProps) => <Button {...props} variant="ghost" size="md" />;
 
 const upload = () => {
   const task = toast.loading("正在上传");
@@ -9,10 +11,10 @@ const upload = () => {
 
 const uploadAndFail = () => {
   const task = toast.loading("正在上传", {
-    action: { label: "取消", onClick: () => clearTimeout(timer) },
+    action: <Action onClick={() => clearTimeout(timer)}>取消</Action>,
   });
   const timer = setTimeout(
-    () => task.error("没有上传成功", { action: { label: "重试", onClick: uploadAndFail } }),
+    () => task.error("没有上传成功", { action: <Action onClick={uploadAndFail}>重试</Action> }),
     2000,
   );
 };
@@ -39,7 +41,7 @@ export function ToastDemo() {
         <Button
           variant="secondary"
           onClick={() =>
-            toast.text("链接已复制", { action: { label: "打开", href: "/component/toast" } })
+            toast.text("链接已复制", { action: <Action href={"/component/toast"}>打开</Action> })
           }
         >
           普通
@@ -48,7 +50,7 @@ export function ToastDemo() {
           variant="secondary"
           onClick={() =>
             toast.success("已提交，我们会尽快联系你", {
-              action: { label: "查看", href: "/component/dialog" },
+              action: <Action href={"/component/dialog"}>查看</Action>,
             })
           }
         >
@@ -58,7 +60,7 @@ export function ToastDemo() {
           variant="secondary"
           onClick={() =>
             toast.error("没有发送成功", {
-              action: { label: "重试", onClick: () => toast.success("已发送") },
+              action: <Action onClick={() => toast.success("已发送")}>重试</Action>,
             })
           }
         >
@@ -73,7 +75,7 @@ export function ToastDemo() {
           variant="secondary"
           onClick={() =>
             toast.success("已经把 12 个文件移到“2026 年第四季度复盘”，里面的人都能看到", {
-              action: { label: "查看", href: "/component/toast" },
+              action: <Action href={"/component/toast"}>查看</Action>,
             })
           }
         >

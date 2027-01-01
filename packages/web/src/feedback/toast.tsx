@@ -1,9 +1,8 @@
 "use client";
 
 import { Toast as BaseToast } from "@base-ui/react/toast";
-import { useEffect, useRef } from "react";
-import { Button } from "../basic/button.tsx";
-import { cx, focusRing } from "../common/lib.ts";
+import { type MouseEvent, type ReactNode, useEffect, useRef } from "react";
+import { focusRing, mergeClasses } from "../common/lib.ts";
 import { Spinner } from "./spinner.tsx";
 import { StatusIcon } from "./status-icon.tsx";
 import { toastMotion } from "../parts/transitions.ts";
@@ -28,21 +27,22 @@ function send(run: () => void) {
 
 type ToastTone = "neutral" | "success" | "error" | "loading";
 
-/** 只放“查看”“重试”这类下一步，不放“撤销”。会跳转的写 href */
-export type ToastAction = { label: string } & (
-  { href: string; onClick?: undefined } | { onClick: () => void; href?: undefined }
-);
+export type ToastOptions = {
+  /**
+   * 右边的一个操作，放 <Button variant="ghost" size="md">，会跳转的写 href。只放“查看”“重试”这类下一步，不放“撤销”。
+   * 点了先关掉这一条，再执行它的 onClick
+   */
+  action?: ReactNode;
+};
 
-export type ToastOptions = { action?: ToastAction };
-
-type ToastData = { action?: ToastAction };
+type ToastData = { action?: ReactNode };
 
 /** 停留多久，单位毫秒。0 是一直留着 */
 const STAY: Record<ToastTone, number> = { neutral: 3000, success: 3000, error: 6000, loading: 0 };
 /** 带操作的停留久一些，来得及点 */
 const STAY_WITH_ACTION = 8000;
 
-const content = (tone: ToastTone, title: string, { action }: ToastOptions = {}) => ({
+const content = (tone: ToastTone, title: ReactNode, { action }: ToastOptions = {}) => ({
   type: tone,
   title,
   timeout: action && tone !== "loading" ? STAY_WITH_ACTION : STAY[tone],
@@ -52,7 +52,7 @@ const content = (tone: ToastTone, title: string, { action }: ToastOptions = {}) 
   data: { action },
 });
 
-const show = (tone: ToastTone) => (title: string, options?: ToastOptions) => {
+const show = (tone: ToastTone) => (title: ReactNode, options?: ToastOptions) => {
   send(() => manager.add(content(tone, title, options)));
 };
 
@@ -66,12 +66,12 @@ export const toast = {
   success: show("success"),
   error: show("error"),
   /** 一直留着，直到用返回的函数换成结果，或者关掉 */
-  loading(title: string, options?: ToastOptions) {
+  loading(title: ReactNode, options?: ToastOptions) {
     let id = "";
     send(() => {
       id = manager.add(content("loading", title, options));
     });
-    const settle = (tone: ToastTone) => (text: string, next?: ToastOptions) =>
+    const settle = (tone: ToastTone) => (text: ReactNode, next?: ToastOptions) =>
       send(() => manager.update(id, content(tone, text, next)));
     return {
       success: settle("success"),
@@ -81,16 +81,33 @@ export const toast = {
   },
 };
 
+const PLACES = {
+  top: "ui-tablet:top-[calc(var(--height-ui-header-lg)+1rem)] ui-tablet:bottom-auto ui-tablet:flex-col ui-tablet:[--ui-toast-from:-0.5rem]",
+  bottom: "ui-tablet:bottom-8",
+};
+
+export type ToasterProps = {
+  /** 平板起出现在哪里：顶部导航下面，或者底部。手机上一直在底部，有对话框时换到顶部 */
+  placement?: keyof typeof PLACES;
+  /** 改整叠的位置，例如手机上没有底部操作栏时写 bottom-6 */
+  className?: string;
+  classNames?: {
+    /** 每一条：圆角、留白、最宽多少 */
+    box?: string;
+    title?: string;
+  };
+};
+
 /** 手机上有对话框打开时。data-dialog 写在 dialog.tsx 里 */
 const UNDER_DIALOG =
   "max-ui-tablet:in-[body:has([data-dialog][data-open])]:top-[max(1rem,env(safe-area-inset-top))] max-ui-tablet:in-[body:has([data-dialog][data-open])]:bottom-auto max-ui-tablet:in-[body:has([data-dialog][data-open])]:flex-col max-ui-tablet:in-[body:has([data-dialog][data-open])]:[--ui-toast-from:-0.5rem]";
 
 /**
  * 放在项目最外层，只放一个，要在路由和 LinkProvider 里面，操作里的链接才能用。
- * 桌面出现在顶部导航下面；手机出现在底部操作栏上面，有对话框时换到顶部，不挡它的按钮。最多同时 3 条。
+ * 平板起出现在顶部导航下面；手机出现在底部操作栏上面，有对话框时换到顶部，不挡它的按钮。最多同时 3 条。
  * 鼠标停在上面、键盘停到里面时不会消失；按 F6 能从页面任何地方过去，再按一次回来，按 Esc 关掉
  */
-export function Toaster() {
+export function Toaster({ placement = "top", className, classNames }: ToasterProps) {
   useEffect(() => {
     receivers += 1;
     flush();
@@ -121,21 +138,22 @@ export function Toaster() {
             event.stopPropagation();
             if (event.target === event.currentTarget) manager.close();
           }}
-          className={cx(
+          className={mergeClasses(
             "pointer-events-none fixed inset-x-0 z-60 flex items-center gap-2 px-4 outline-none",
             "bottom-26 flex-col-reverse [--ui-toast-from:0.5rem]",
             UNDER_DIALOG,
-            "ui-tablet:top-[calc(var(--height-ui-header-lg)+1rem)] ui-tablet:bottom-auto ui-tablet:flex-col ui-tablet:[--ui-toast-from:-0.5rem]",
+            PLACES[placement],
+            className,
           )}
         >
-          <Toasts />
+          <Toasts classNames={classNames} />
         </BaseToast.Viewport>
       </BaseToast.Portal>
     </BaseToast.Provider>
   );
 }
 
-function Toasts() {
+function Toasts({ classNames }: Pick<ToasterProps, "classNames">) {
   const { toasts } = BaseToast.useToastManager<ToastData>();
   return toasts.map((item) => {
     const action = item.data?.action;
@@ -144,11 +162,12 @@ function Toasts() {
         key={item.id}
         toast={item}
         swipeDirection={[]}
-        className={cx(
+        className={mergeClasses(
           "pointer-events-auto flex min-h-12 max-w-full items-center gap-3 rounded-ui-full ground-ui-raised bg-ui-bg-raised py-3 pl-5 shadow-ui-lg data-limited:hidden ui-tablet:max-w-120 forced-colors:border",
           action ? "pr-3" : "pr-5",
           focusRing,
           toastMotion,
+          classNames?.box,
         )}
       >
         {item.type === "loading" ? (
@@ -158,37 +177,26 @@ function Toasts() {
         )}
         <BaseToast.Title
           render={<p />}
-          className="min-w-0 text-ui-lg font-ui-medium wrap-anywhere text-ui-text-primary"
+          className={mergeClasses(
+            "min-w-0 text-ui-lg font-ui-medium wrap-anywhere text-ui-text-primary",
+            classNames?.title,
+          )}
         />
-        {action && <Action action={action} onDone={() => manager.close(item.id)} />}
+        {action && (
+          <div onClickCapture={(event) => onAction(event, item.id)} className={ACTION}>
+            {action}
+          </div>
+        )}
       </BaseToast.Root>
     );
   });
 }
 
-/** 高 36，上下各让出 6，不把整条撑高。触屏上点按的范围往外扩到 44 */
+/** 里面的按钮高 36，上下各让出 6，不把整条撑高。触屏上点按的范围往外扩到 44 */
 const ACTION =
-  "-my-1.5 min-h-9! pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-1";
+  "-my-1.5 flex shrink-0 *:min-h-9 pointer-coarse:*:before:absolute pointer-coarse:*:before:inset-x-0 pointer-coarse:*:before:-inset-y-1";
 
 /** 先关掉这一条再执行：焦点先回到原来的地方，执行时再提示、打开对话框，都不会受它影响 */
-function Action({ action, onDone }: { action: ToastAction; onDone: () => void }) {
-  if (action.href !== undefined)
-    return (
-      <Button href={action.href} onClick={onDone} variant="ghost" size="md" className={ACTION}>
-        {action.label}
-      </Button>
-    );
-  return (
-    <Button
-      onClick={() => {
-        onDone();
-        action.onClick();
-      }}
-      variant="ghost"
-      size="md"
-      className={ACTION}
-    >
-      {action.label}
-    </Button>
-  );
+function onAction(event: MouseEvent, id: string) {
+  if (event.target instanceof Element && event.target.closest("a, button")) manager.close(id);
 }

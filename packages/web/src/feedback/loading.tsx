@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertDialog } from "@base-ui/react/alert-dialog";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { Spinner } from "./spinner.tsx";
 import { coverMotion } from "../parts/transitions.ts";
 
@@ -10,7 +10,7 @@ export type LoadingProps =
       /** inline 接在列表底部，page 占住整页的内容区 */
       type?: "inline" | "page";
       label?: string;
-      /** 只用来排布 */
+      /** 例如 min-h-80 */
       className?: string;
     }
   | {
@@ -35,7 +35,7 @@ export function Loading(props: LoadingProps) {
   return (
     <div
       role="status"
-      className={cx(
+      className={mergeClasses(
         "flex w-full items-center justify-center text-ui-md text-ui-text-secondary",
         inline ? "min-h-14 gap-2" : "min-h-40 flex-col gap-3",
         appear,
