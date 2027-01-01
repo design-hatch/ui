@@ -89,7 +89,7 @@
 
 | 组件         | 放东西的位置                                                 | 管什么                                                   |
 | ------------ | ------------------------------------------------------------ | -------------------------------------------------------- |
-| `Card`       | `header`、`children`、`footer`、`actions`                    | 白色面板、选中的描边，整张能点时悬停加深影子             |
+| `Card`       | `header`、`children`（`CardTitle`）、`footer`、`actions`     | 白色面板、选中的描边，写了 `href` 整张能点               |
 | `PageState`  | `icon` 或 `illustration`、`title`、`message`、`actions`      | 圆底的颜色 `tone`、几级标题                              |
 | `Banner`     | `title`、`message`、`actions`                                | 状态的颜色和图标，传了 `onClose` 才有关闭，收起          |
 | `Dialog`     | `title`、`message`、`error`、`children`、`actions`           | 焦点、提交中转圈和锁住、失败时留着                       |
@@ -97,21 +97,20 @@
 | `SiteHeader` | `leading`、`children`（`HeaderNav`）、`trailing`             | 固定在上边，滚动后变白底，盖在照片上换颜色，大菜单的展开 |
 | `Drawer`     | `trigger`、`header`、`children`（`DrawerMenu` 等）、`footer` | 手机上铺满，平板起从右边滑出，点了链接自己收起           |
 
-整张能点的卡片，在标题上用 `ActionTarget` 加 `stretched`，卡片里另外的按钮照样单独点：
+整张能点的卡片写 `href` 或 `onClick`，标题用 `CardTitle`：链接就放在标题上，铺满整张，读屏只念标题，按 Tab 只停一次。卡片里另外的按钮照样单独点：
 
 ```tsx
 <Card
   as="article"
+  href="/blog/1"
   header={<img src={cover} alt="" className="h-52 w-full object-cover" />}
   actions={<IconButton icon={<Bookmark />} label="收藏" size="sm" />}
 >
-  <h3 className="text-ui-2xl font-ui-bold">
-    <ActionTarget href="/blog/1" className={cx(stretched, "after:rounded-ui-3xl")}>
-      标题
-    </ActionTarget>
-  </h3>
+  <CardTitle>标题</CardTitle>
 </Card>
 ```
+
+点一下选中的卡片写 `onClick` 和 `selected`。自己拼的整块能点用 `ActionTarget` 加 `stretched`，里面别的按钮写 `relative z-1`。
 
 对话框的按钮放在 `actions` 里，次要的写在前面：
 

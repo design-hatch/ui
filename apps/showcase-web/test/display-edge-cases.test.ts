@@ -52,6 +52,38 @@ test("筛选标签：数量是 0 也显示，不是数字时不显示", async ()
     assert.equal(words(await render("chip", "Chip", { count: value }, "案例")), text);
 });
 
+/** 里面放一个标题 */
+const panel = async (props: object, title: object = {}) => {
+  const { CardTitle } = (await vite.ssrLoadModule("@ui/web/card")) as {
+    CardTitle: ComponentType<object>;
+  };
+  return render("card", "Card", props, createElement(CardTitle, title, "标题"));
+};
+
+test("卡片：整张能点时只有标题是链接，铺满整张，盖在头像上面又不盖到卡片外面", async () => {
+  const html = await panel({
+    href: "/a",
+    footer: createElement("span", null, "署名"),
+    actions: createElement("button", null, "收藏"),
+  });
+  assert.equal(count(html, /<a /g), 1);
+  assert.match(html, /<h3[^>]*><a [^>]*>标题<\/a><\/h3>/);
+  assert.match(html, /<a [^>]*class="[^"]*\bafter:inset-0\b[^"]*\bafter:z-1\b/);
+  assert.match(html, /^<div class="[^"]*\bisolate\b/);
+  assert.match(await panel({ href: "https://a.com", external: true }), /target="_blank"/);
+});
+
+test("卡片：点一下选中的念得出来选没选中，链接和不能点的不念", async () => {
+  const onClick = () => undefined;
+  assert.match(await panel({ onClick, selected: true }), /<button[^>]*aria-pressed="true"/);
+  assert.match(await panel({ onClick, selected: false }), /<button[^>]*aria-pressed="false"/);
+  assert.doesNotMatch(await panel({ onClick }), /aria-pressed/);
+  assert.doesNotMatch(await panel({ href: "/a", selected: true }), /aria-pressed/);
+  const plain = await panel({ selected: true }, { level: 2 });
+  assert.match(plain, /<h2[^>]*>标题<\/h2>/);
+  assert.doesNotMatch(plain, /group\/card|<a |<button/);
+});
+
 const card = (props: object) =>
   render("content-card", "ContentCard", { title: "标题", href: "/a", ...props });
 
