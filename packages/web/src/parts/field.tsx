@@ -88,7 +88,7 @@ export function Field({
           hideLabel
             ? "sr-only"
             : mergeClasses(
-                "mb-1.5 flex w-fit max-w-full gap-0.5 text-ui-md font-medium",
+                "mb-1.5 flex w-fit max-w-full gap-0.5 text-ui-md font-ui-medium",
                 disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
                 classNames?.label,
               )

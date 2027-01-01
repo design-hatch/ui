@@ -38,7 +38,7 @@ export function Testimonial(props: TestimonialProps) {
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-6 px-3 pb-4 ui-tablet:py-6 ui-tablet:pr-10 ui-tablet:pl-0">
           <Quote size={32} aria-hidden className="shrink-0 text-ui-brand-text" />
-          <blockquote className="text-ui-2xl leading-ui-snug font-bold text-ui-text-primary ui-tablet:text-ui-3xl ui-desktop:text-ui-4xl">
+          <blockquote className="text-ui-2xl leading-ui-snug font-ui-bold text-ui-text-primary ui-tablet:text-ui-3xl ui-desktop:text-ui-4xl">
             {quote}
           </blockquote>
           <Person name={name} role={role} avatar={avatar} large />
@@ -72,7 +72,7 @@ const Person = ({
     <Avatar name={name} src={avatar} size={large ? "lg" : "md"} />
     <span className="flex min-w-0 flex-col">
       <span
-        className={cx("font-semibold text-ui-text-primary", large ? "text-ui-lg" : "text-ui-md")}
+        className={cx("font-ui-semibold text-ui-text-primary", large ? "text-ui-lg" : "text-ui-md")}
       >
         {name}
       </span>

@@ -65,7 +65,7 @@ export function PricingCard({
     >
       <div className="flex flex-col gap-1">
         <div className="flex min-h-7 flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <Title className="text-ui-2xl leading-ui-snug font-bold text-ui-text-primary">
+          <Title className="text-ui-2xl leading-ui-snug font-ui-bold text-ui-text-primary">
             {name}
           </Title>
           {featured && badge && <Tag tone="brand">{badge}</Tag>}
@@ -79,7 +79,7 @@ export function PricingCard({
             // 断开的数字会看错，放不下时整个缩小
             style={{ "--ui-price-ems": longest(price) } as CSSProperties}
             className={cx(
-              "leading-ui-tight font-bold text-ui-text-primary",
+              "leading-ui-tight font-ui-bold text-ui-text-primary",
               variant === "custom"
                 ? "text-ui-5xl"
                 : "font-ui-number text-[length:min(var(--text-ui-6xl),100cqi/var(--ui-price-ems))] wrap-normal",

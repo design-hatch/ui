@@ -91,7 +91,7 @@ function LinkChip({ selected = false, count, className, children, ...rest }: Lin
 const chipClass = (selected: boolean, disabled: boolean, className: string | undefined) =>
   cx(
     // 触屏上高度不到 44，点按的范围往外扩
-    "relative inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-ui-full px-4 py-2 text-ui-md font-medium transition-colors duration-ui-fast pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-0.5 forced-colors:border",
+    "relative inline-flex min-h-ui-control-md max-w-full items-center gap-1.5 rounded-ui-full px-4 py-2 text-ui-md font-ui-medium transition-colors duration-ui-fast pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-0.5 forced-colors:border",
     disabled
       ? "bg-ui-bg-disabled text-ui-text-disabled"
       : selected
@@ -111,7 +111,9 @@ const ChipFace = ({
     {selected && <Check aria-hidden size={16} className="shrink-0" />}
     <span className="min-w-0 wrap-anywhere">{children}</span>
     {count !== undefined && Number.isFinite(count) && (
-      <span className="font-ui-number text-ui-sm font-normal">{count.toLocaleString("en-US")}</span>
+      <span className="font-ui-number text-ui-sm font-ui-regular">
+        {count.toLocaleString("en-US")}
+      </span>
     )}
   </>
 );

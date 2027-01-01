@@ -52,7 +52,7 @@ export function EventSignUpForm({
       <form {...form} className="flex flex-1 flex-col">
         <div className="flex flex-1 flex-col gap-6 px-4 pt-8 pb-4">
           <div className="flex flex-col gap-2 wrap-anywhere">
-            <h1 className="text-ui-4xl leading-ui-snug font-bold">{title}</h1>
+            <h1 className="text-ui-4xl leading-ui-snug font-ui-bold">{title}</h1>
             <p className="text-ui-lg text-ui-text-secondary">{description}</p>
           </div>
           {wrong > 0 && (
@@ -83,7 +83,7 @@ export function EventSignUpForm({
           />
           <div className="flex flex-col gap-2">
             {/* 读屏念控件自己的名称 */}
-            <span aria-hidden className="text-ui-md font-semibold">
+            <span aria-hidden className="text-ui-md font-ui-semibold">
               几个人来
             </span>
             <SegmentedControl

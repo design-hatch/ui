@@ -103,7 +103,7 @@ export function SiteFooter({
           >
             {groups.map(({ title, links }) => (
               <div key={title} className="flex min-w-0 flex-col gap-3">
-                <h2 className="text-ui-md font-semibold text-ui-text-primary">{title}</h2>
+                <h2 className="text-ui-md font-ui-semibold text-ui-text-primary">{title}</h2>
                 <ul className="flex flex-col items-start gap-3">
                   {links.map(({ label, href, external }) => (
                     <li key={label} className="flex">

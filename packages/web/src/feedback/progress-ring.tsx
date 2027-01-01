@@ -49,7 +49,7 @@ export function ProgressRing({ className, ...progress }: ProgressRingProps) {
         />
       </svg>
       {state === "running" ? (
-        <span className="font-ui-number text-ui-sm font-semibold text-ui-text-primary tabular-nums">
+        <span className="font-ui-number text-ui-sm font-ui-semibold text-ui-text-primary tabular-nums">
           {percent}%
         </span>
       ) : (

@@ -30,7 +30,7 @@ export function Quote({ variant = "inline", children, source, className }: Quote
       <blockquote
         className={cx(
           "text-ui-text-primary",
-          featured ? "text-ui-4xl leading-ui-snug font-bold" : "text-ui-xl leading-ui-relaxed",
+          featured ? "text-ui-4xl leading-ui-snug font-ui-bold" : "text-ui-xl leading-ui-relaxed",
         )}
       >
         {children}

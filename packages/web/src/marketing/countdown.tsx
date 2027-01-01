@@ -47,7 +47,7 @@ export function Countdown({ to, now, ended, onEnd, label = "还剩", className }
         <div aria-hidden className="flex gap-3">
           {parts.map(([unit, value]) => (
             <div key={unit} className="flex flex-1 flex-col items-center gap-1">
-              <span className="flex min-h-16 w-full items-center justify-center rounded-ui-xl bg-(--ui-tile-bg) px-1 font-ui-number text-ui-4xl leading-ui-tight font-bold text-(--ui-tile-text) tabular-nums shadow-(--ui-tile-shadow) forced-colors:border">
+              <span className="flex min-h-16 w-full items-center justify-center rounded-ui-xl bg-(--ui-tile-bg) px-1 font-ui-number text-ui-4xl leading-ui-tight font-ui-bold text-(--ui-tile-text) tabular-nums shadow-(--ui-tile-shadow) forced-colors:border">
                 {value === undefined ? "--" : String(value).padStart(2, "0")}
               </span>
               <span className="text-ui-sm text-(--ui-ground-text-secondary)">{unit}</span>
@@ -60,7 +60,7 @@ export function Countdown({ to, now, ended, onEnd, label = "还剩", className }
         role="status"
         className={
           over
-            ? "flex items-start gap-3 text-ui-lg font-medium text-(--ui-ground-text-secondary)"
+            ? "flex items-start gap-3 text-ui-lg font-ui-medium text-(--ui-ground-text-secondary)"
             : "sr-only"
         }
       >

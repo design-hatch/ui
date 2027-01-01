@@ -175,7 +175,7 @@ function Panel<Value extends string>({
           tabIndex={-1}
           className={cx(
             heading,
-            "rounded-ui-xs text-ui-2xl leading-ui-snug font-bold ui-tablet:text-ui-3xl",
+            "rounded-ui-xs text-ui-2xl leading-ui-snug font-ui-bold ui-tablet:text-ui-3xl",
             focusEdge,
           )}
         >
@@ -235,7 +235,7 @@ function Panel<Value extends string>({
     >
       <Cookie aria-hidden size={28} className="shrink-0 text-ui-brand-text max-ui-tablet:hidden" />
       <div className="flex min-w-0 flex-col gap-1 ui-tablet:flex-1">
-        <h2 id={titleId} className={cx(heading, "text-ui-xl font-semibold")}>
+        <h2 id={titleId} className={cx(heading, "text-ui-xl font-ui-semibold")}>
           这个网站使用 Cookie
         </h2>
         <div className="text-ui-md wrap-anywhere text-ui-text-secondary">{description}</div>
@@ -271,7 +271,7 @@ function Choice({ label, description, ...rest }: ChoiceProps) {
   return (
     <label className={cx("flex items-center gap-4", !rest.disabled && "cursor-pointer")}>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 wrap-anywhere">
-        <div id={id} className="text-ui-lg font-medium text-ui-text-primary">
+        <div id={id} className="text-ui-lg font-ui-medium text-ui-text-primary">
           {label}
         </div>
         <div id={`${id}-description`} className="text-ui-md text-ui-text-secondary">

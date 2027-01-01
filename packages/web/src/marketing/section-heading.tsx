@@ -34,8 +34,8 @@ export function SectionHeading({
         className,
       )}
     >
-      {eyebrow && <p className="text-ui-md font-semibold text-ui-brand-text">{eyebrow}</p>}
-      <Title className="text-ui-3xl leading-ui-snug font-bold text-balance text-ui-text-primary ui-tablet:text-ui-5xl">
+      {eyebrow && <p className="text-ui-md font-ui-semibold text-ui-brand-text">{eyebrow}</p>}
+      <Title className="text-ui-3xl leading-ui-snug font-ui-bold text-balance text-ui-text-primary ui-tablet:text-ui-5xl">
         {title}
       </Title>
       {description && (

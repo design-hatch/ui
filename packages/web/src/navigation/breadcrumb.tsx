@@ -92,7 +92,7 @@ export function Breadcrumb({ items, variant = "full", className }: BreadcrumbPro
               >
                 {index > 0 && <Separator />}
                 {last ? (
-                  <span aria-current="page" className="font-medium text-ui-text-primary">
+                  <span aria-current="page" className="font-ui-medium text-ui-text-primary">
                     {label}
                   </span>
                 ) : href !== undefined ? (

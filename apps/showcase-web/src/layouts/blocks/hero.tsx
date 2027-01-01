@@ -107,7 +107,7 @@ const HeroText = ({
   className,
 }: HeroProps & { media?: boolean; className?: string }) => (
   <div className={cx("flex flex-col gap-4 ui-tablet:gap-6", className)}>
-    <h1 className="text-ui-5xl leading-ui-tight font-bold wrap-anywhere ui-tablet:text-ui-6xl ui-desktop:text-ui-7xl">
+    <h1 className="text-ui-5xl leading-ui-tight font-ui-bold wrap-anywhere ui-tablet:text-ui-6xl ui-desktop:text-ui-7xl">
       {title}
     </h1>
     <p

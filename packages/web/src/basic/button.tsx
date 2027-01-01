@@ -1,7 +1,7 @@
 import { Button as BaseButton } from "@base-ui/react/button";
 import type { ComponentProps, ReactNode } from "react";
 import { IconSlot } from "../parts/icon-slot.tsx";
-import { cx, focusRing, layer, layerHover } from "../common/lib.ts";
+import { cx, focusRing, layer, layerHover, mergeClasses } from "../common/lib.ts";
 import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
 import { Spinner, type SpinnerProps } from "../feedback/spinner.tsx";
 
@@ -48,21 +48,20 @@ const LOOKS: Record<ButtonVariant, Look> = {
 };
 
 const SIZES = {
-  md: { box: "min-h-10 px-4 text-ui-md", icon: 16 },
-  lg: { box: "min-h-12 px-5 text-ui-lg", icon: 20 },
-  xl: { box: "min-h-14 px-8 text-ui-xl", icon: 20 },
+  md: { box: "min-h-ui-control-md px-4 text-ui-md", icon: 16 },
+  lg: { box: "min-h-ui-control-lg px-5 text-ui-lg", icon: 20 },
+  xl: { box: "min-h-ui-control-xl px-8 text-ui-xl", icon: 20 },
 } as const;
 
 type Shape = {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  /** 只用来排布，例如 flex-1、w-full */
   className?: string;
 };
 
 const shapeClass = (size: ButtonSize) =>
   cx(
-    "inline-flex shrink-0 items-center justify-center gap-2 rounded-ui-full font-semibold whitespace-nowrap",
+    "inline-flex shrink-0 items-center justify-center gap-2 rounded-ui-full font-ui-semibold whitespace-nowrap",
     // 高对比度下没有底色，描一圈边才看得出是按钮
     "forced-colors:border",
     SIZES[size].box,
@@ -71,7 +70,7 @@ const shapeClass = (size: ButtonSize) =>
 
 /** 要让别的元素长得像按钮时用它的类名。跳转直接给 Button 传 href，不用它 */
 export const buttonClass = ({ variant = "primary", size = "lg", className }: Shape = {}) =>
-  cx(shapeClass(size), LOOKS[variant].rest, LOOKS[variant].live, className);
+  mergeClasses(shapeClass(size), LOOKS[variant].rest, LOOKS[variant].live, className);
 
 type Content = Shape & {
   /** 写好的图标，例如 <Play />，大小由按钮定 */
@@ -139,9 +138,9 @@ export function Button(props: ButtonProps) {
       aria-busy={loading || undefined}
       className={
         disabled
-          ? cx(shapeClass(size), look.disabled, className)
+          ? mergeClasses(shapeClass(size), look.disabled, className)
           : loading
-            ? cx(shapeClass(size), look.rest, className)
+            ? mergeClasses(shapeClass(size), look.rest, className)
             : buttonClass({ variant, size, className })
       }
     >

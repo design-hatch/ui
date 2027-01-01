@@ -256,7 +256,7 @@ function Card({
         <div
           id={labelId}
           className={cx(
-            "text-ui-lg font-semibold",
+            "text-ui-lg font-ui-semibold",
             disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
           )}
         >

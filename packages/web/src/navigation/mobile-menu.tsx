@@ -131,7 +131,7 @@ export function MobileMenu({
 function Entry({ entry }: { entry: NavEntry }) {
   const look = cx(
     row,
-    "min-h-14 gap-2 px-2 text-ui-xl font-semibold",
+    "min-h-14 gap-2 px-2 text-ui-xl font-ui-semibold",
     // 有下一级的不变色，正在看的那一页在展开的列表里标出来
     entry.current && !entry.menu ? cx("text-ui-brand-text", edge) : "text-ui-text-primary",
   );
@@ -189,7 +189,7 @@ const SubLink = ({ href, current, external, children }: SubLinkProps) => (
       className={cx(
         row,
         "min-h-12 pr-2 pl-5 text-ui-lg",
-        current ? cx("font-semibold text-ui-brand-text", edge) : "text-ui-text-secondary",
+        current ? cx("font-ui-semibold text-ui-brand-text", edge) : "text-ui-text-secondary",
       )}
     >
       {children}

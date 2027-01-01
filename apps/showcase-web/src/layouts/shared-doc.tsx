@@ -33,12 +33,12 @@ export const SharedDoc = ({
       <div className="flex items-center gap-3">
         <Avatar name={sharer.name} />
         <div className="flex min-w-0 flex-col wrap-anywhere">
-          <p className="text-ui-lg font-semibold">{sharer.name} 分享给你一份文档</p>
+          <p className="text-ui-lg font-ui-semibold">{sharer.name} 分享给你一份文档</p>
           <p className="text-ui-md text-ui-text-secondary">{sharer.time}</p>
         </div>
       </div>
       <Card as="article" className="flex-1">
-        <h1 className="text-ui-3xl leading-ui-snug font-bold wrap-anywhere">{title}</h1>
+        <h1 className="text-ui-3xl leading-ui-snug font-ui-bold wrap-anywhere">{title}</h1>
         <div className="flex items-center gap-2 text-ui-sm text-ui-text-secondary">
           {editors.slice(0, 3).map((name) => (
             <Avatar key={name} name={name} size="sm" />

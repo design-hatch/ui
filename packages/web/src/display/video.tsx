@@ -148,7 +148,7 @@ function Player({ src, title, poster, captions, duration, crossOrigin, className
             <Play aria-hidden size={32} />
           </span>
           {length && (
-            <span className="absolute right-3 bottom-3 flex min-h-6.5 items-center rounded-ui-full bg-ui-bg-media-overlay px-2 font-ui-number text-ui-sm font-medium text-ui-text-on-media forced-colors:border forced-colors:bg-[Canvas]">
+            <span className="absolute right-3 bottom-3 flex min-h-6.5 items-center rounded-ui-full bg-ui-bg-media-overlay px-2 font-ui-number text-ui-sm font-ui-medium text-ui-text-on-media forced-colors:border forced-colors:bg-[Canvas]">
               {length.clock}
             </span>
           )}

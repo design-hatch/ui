@@ -218,7 +218,7 @@ function SelectPanel({ options, labelId }: { options: readonly SelectOption[]; l
                   layer,
                   "data-highlighted:after:bg-ui-bg-hover",
                   "forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2",
-                  "data-selected:bg-ui-brand-muted data-selected:font-medium data-selected:text-ui-brand-text",
+                  "data-selected:bg-ui-brand-muted data-selected:font-ui-medium data-selected:text-ui-brand-text",
                   disabled ? "text-ui-text-disabled" : "cursor-pointer text-ui-text-primary",
                   focusInner,
                 )}

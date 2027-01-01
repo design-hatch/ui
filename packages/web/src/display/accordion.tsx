@@ -53,7 +53,7 @@ export function AccordionItem({ value, title, children }: AccordionItemProps) {
       <BaseAccordion.Header>
         <BaseAccordion.Trigger
           className={cx(
-            "group/item flex w-full items-center gap-4 rounded-ui-lg py-5 text-left text-ui-xl font-semibold text-ui-text-primary transition-colors duration-ui-fast hover:text-ui-brand-text",
+            "group/item flex w-full items-center gap-4 rounded-ui-lg py-5 text-left text-ui-xl font-ui-semibold text-ui-text-primary transition-colors duration-ui-fast hover:text-ui-brand-text",
             focusInner,
           )}
         >

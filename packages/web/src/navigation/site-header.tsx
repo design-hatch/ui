@@ -211,8 +211,8 @@ const navItem = (current: boolean | undefined, media: boolean) =>
     "group/nav inline-flex min-h-10 items-center gap-1 rounded-ui-full px-4 text-ui-lg whitespace-nowrap transition-colors duration-ui-fast",
     // 高对比度下看不出品牌色，正在看的那一页描一圈边
     current
-      ? "font-semibold forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
-      : "font-medium",
+      ? "font-ui-semibold forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
+      : "font-ui-medium",
     media
       ? "text-ui-text-on-media hover:bg-ui-bg-pressed data-popup-open:bg-ui-bg-pressed"
       : cx(

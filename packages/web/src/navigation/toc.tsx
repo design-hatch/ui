@@ -54,7 +54,7 @@ export function Toc({ items, variant = "side", title = "本页内容", className
                 inline && "min-h-11",
                 focusInner,
                 reading
-                  ? "font-semibold text-ui-brand-text before:w-0.5 before:bg-ui-border-selected forced-colors:before:bg-[Highlight]"
+                  ? "font-ui-semibold text-ui-brand-text before:w-0.5 before:bg-ui-border-selected forced-colors:before:bg-[Highlight]"
                   : "text-ui-text-secondary before:w-px before:bg-ui-border-default hover:text-ui-text-primary forced-colors:before:bg-[CanvasText]",
               )}
             >
@@ -85,7 +85,7 @@ export function Toc({ items, variant = "side", title = "本页内容", className
         className,
       )}
     >
-      <p className="text-ui-md font-semibold text-ui-text-primary">{title}</p>
+      <p className="text-ui-md font-ui-semibold text-ui-text-primary">{title}</p>
       {list}
     </nav>
   );

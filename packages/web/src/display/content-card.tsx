@@ -88,7 +88,7 @@ export function ContentCard({
         <div className="flex flex-col gap-2">
           <Title
             className={cx(
-              "line-clamp-2 text-ui-2xl leading-ui-snug font-bold wrap-anywhere text-ui-text-primary transition-colors duration-ui-fast group-hover/card:text-ui-brand-text",
+              "line-clamp-2 text-ui-2xl leading-ui-snug font-ui-bold wrap-anywhere text-ui-text-primary transition-colors duration-ui-fast group-hover/card:text-ui-brand-text",
               feature && "ui-tablet:text-ui-3xl ui-desktop:text-ui-4xl",
             )}
           >
@@ -117,7 +117,7 @@ export function ContentCard({
           <div className="mt-auto flex items-center gap-2 text-ui-sm">
             {author && <Avatar name={author} src={avatar} size="sm" />}
             <div className="flex min-w-0 flex-wrap gap-x-2 wrap-anywhere">
-              {author && <span className="font-medium text-ui-text-primary">{author}</span>}
+              {author && <span className="font-ui-medium text-ui-text-primary">{author}</span>}
               {meta && <div className="text-ui-text-tertiary">{meta}</div>}
             </div>
           </div>

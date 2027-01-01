@@ -56,7 +56,7 @@ export function MegaMenu({ content }: { content: MegaMenuContent }) {
         {groups.map(({ title, links }, index) => (
           <div key={title ?? index} className="flex min-w-0 flex-1 flex-col gap-1">
             {title && (
-              <p className="px-3 py-1 text-ui-sm font-medium text-ui-text-tertiary">{title}</p>
+              <p className="px-3 py-1 text-ui-sm font-ui-medium text-ui-text-tertiary">{title}</p>
             )}
             <Links links={links} />
           </div>
@@ -71,7 +71,7 @@ export function MegaMenu({ content }: { content: MegaMenuContent }) {
             <NavigationMenu.Link
               closeOnClick
               render={<NavLink href={feature.href} />}
-              className="text-ui-lg font-semibold text-ui-text-primary outline-none after:absolute after:inset-0 after:rounded-ui-2xl focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ui-border-focus"
+              className="text-ui-lg font-ui-semibold text-ui-text-primary outline-none after:absolute after:inset-0 after:rounded-ui-2xl focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ui-border-focus"
             >
               {feature.title}
             </NavigationMenu.Link>
@@ -104,7 +104,7 @@ const Links = ({ links }: { links: readonly MegaMenuLink[] }) => (
           <span className="flex min-w-0 flex-col gap-0.5">
             <span
               className={cx(
-                "text-ui-lg font-semibold",
+                "text-ui-lg font-ui-semibold",
                 current ? "text-ui-brand-text" : "text-ui-text-primary",
               )}
             >

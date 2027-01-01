@@ -48,7 +48,7 @@ export function Download({
         >
           <div className="flex flex-col gap-6 ui-tablet:gap-8 ui-desktop:w-140">
             <div className="flex flex-col gap-4">
-              <h1 className="text-ui-5xl leading-ui-tight font-bold ui-desktop:text-ui-6xl">
+              <h1 className="text-ui-5xl leading-ui-tight font-ui-bold ui-desktop:text-ui-6xl">
                 电脑和手机
                 <br className="ui-tablet:hidden" />
                 都能用

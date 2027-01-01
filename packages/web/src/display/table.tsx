@@ -55,7 +55,7 @@ export function Table({ label, columns, rows, className }: TableProps) {
                 scope="col"
                 style={{ width: `${(width / total) * 100}%` }}
                 className={cx(
-                  "bg-ui-bg-sunken px-5 py-3 align-bottom font-medium text-ui-text-secondary forced-colors:border-b",
+                  "bg-ui-bg-sunken px-5 py-3 align-bottom font-ui-medium text-ui-text-secondary forced-colors:border-b",
                   align === "end" ? "text-end" : "text-start",
                 )}
               >
@@ -83,7 +83,7 @@ export function Table({ label, columns, rows, className }: TableProps) {
                     scope="row"
                     className={cx(
                       narrow,
-                      "wrap-anywhere text-ui-text-primary max-ui-tablet:text-ui-lg max-ui-tablet:font-semibold ui-tablet:font-medium",
+                      "wrap-anywhere text-ui-text-primary max-ui-tablet:text-ui-lg max-ui-tablet:font-ui-semibold ui-tablet:font-ui-medium",
                       cell,
                       align === "end" ? "text-start ui-tablet:text-end" : "text-start",
                     )}
@@ -95,12 +95,12 @@ export function Table({ label, columns, rows, className }: TableProps) {
                     key={at}
                     role="cell"
                     className={cx(
-                      "text-ui-text-primary max-ui-tablet:flex max-ui-tablet:justify-between max-ui-tablet:gap-4 max-ui-tablet:font-medium",
+                      "text-ui-text-primary max-ui-tablet:flex max-ui-tablet:justify-between max-ui-tablet:gap-4 max-ui-tablet:font-ui-medium",
                       cell,
                       align === "end" ? "ui-tablet:text-end" : "ui-tablet:text-start",
                     )}
                   >
-                    <span className="max-w-1/2 shrink-0 font-normal text-ui-text-secondary ui-tablet:hidden">
+                    <span className="max-w-1/2 shrink-0 font-ui-regular text-ui-text-secondary ui-tablet:hidden">
                       {title}
                     </span>
                     <div className={cx("min-w-0 wrap-anywhere max-ui-tablet:text-end", narrow)}>

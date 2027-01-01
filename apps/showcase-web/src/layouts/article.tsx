@@ -63,13 +63,13 @@ export function Article({
           <header className="flex w-full max-w-180 flex-col items-start gap-4 ui-tablet:gap-6 ui-desktop:max-w-[min(45rem,100%-26rem)]">
             <Breadcrumb variant="back" items={[list, { label: title }]} />
             <Tag tone="brand">{category}</Tag>
-            <h1 className="text-ui-4xl leading-ui-snug font-bold wrap-anywhere text-ui-text-primary ui-tablet:text-ui-5xl">
+            <h1 className="text-ui-4xl leading-ui-snug font-ui-bold wrap-anywhere text-ui-text-primary ui-tablet:text-ui-5xl">
               {title}
             </h1>
             <div className="flex items-center gap-3">
               <Avatar name={author} />
               <div className="flex min-w-0 flex-col">
-                <span className="text-ui-md font-semibold text-ui-text-primary">{author}</span>
+                <span className="text-ui-md font-ui-semibold text-ui-text-primary">{author}</span>
                 <span className="text-ui-sm text-ui-text-secondary">
                   <time dateTime={dateTime}>{date}</time> · 读完约 {minutes} 分钟
                 </span>

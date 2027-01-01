@@ -26,7 +26,7 @@ export function BrandLogo({ name, markOnly = false }: BrandLogoProps) {
       </span>
       <span
         className={cx(
-          "text-ui-xl font-bold whitespace-nowrap text-(--ui-ground-text)",
+          "text-ui-xl font-ui-bold whitespace-nowrap text-(--ui-ground-text)",
           markOnly && "sr-only",
         )}
       >

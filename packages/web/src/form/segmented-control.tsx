@@ -72,7 +72,7 @@ export function SegmentedControl({
       }}
       disabled={disabled}
       className={cx(
-        "relative isolate h-12 max-w-full rounded-ui-full bg-ui-bg-sunken p-1 forced-colors:outline forced-colors:-outline-offset-1",
+        "relative isolate h-ui-control-lg max-w-full rounded-ui-full bg-ui-bg-sunken p-1 forced-colors:outline forced-colors:-outline-offset-1",
         fill ? "flex w-full" : "inline-flex",
         className,
       )}
@@ -101,7 +101,7 @@ export function SegmentedControl({
               options.length > 2 ? cx(fill ? "px-2" : "px-3", "ui-tablet:px-5") : "px-5",
               fill && "flex-1 basis-0",
               focusInner,
-              selected ? "font-semibold" : "font-medium",
+              selected ? "font-ui-semibold" : "font-ui-medium",
               off
                 ? "text-ui-text-disabled"
                 : selected
@@ -112,7 +112,7 @@ export function SegmentedControl({
           >
             <span className="truncate">{option.label}</span>
             {option.note && (
-              <span className={cx("text-ui-sm font-semibold", !off && "text-ui-success-text")}>
+              <span className={cx("text-ui-sm font-ui-semibold", !off && "text-ui-success-text")}>
                 {option.note}
               </span>
             )}

@@ -27,7 +27,7 @@ export function Callout({ tone = "info", title, children, className }: CalloutPr
     >
       <StatusIcon tone={tone} className="mt-0.5" />
       <div className="flex min-w-0 flex-1 flex-col gap-1 text-ui-lg wrap-anywhere text-ui-text-primary">
-        <p className="font-semibold">{title}</p>
+        <p className="font-ui-semibold">{title}</p>
         <div className="leading-ui-relaxed">{children}</div>
       </div>
     </div>

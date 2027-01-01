@@ -217,7 +217,7 @@ export function FileUpload({
           />
           <Upload aria-hidden size={28} />
           <div>
-            <span className={cx("font-semibold", !disabled && "text-ui-brand-text")}>
+            <span className={cx("font-ui-semibold", !disabled && "text-ui-brand-text")}>
               {dragging ? "松开就开始上传" : "选择文件"}
             </span>
             {!dragging && <span className="ml-1 max-ui-tablet:hidden">或拖到这里</span>}
@@ -332,7 +332,7 @@ function Row({
     >
       <FeatureIcon icon={<FileText />} size="sm" tone={state === "error" ? "warning" : "brand"} />
       <div className="flex min-w-0 flex-1 flex-col gap-1 wrap-anywhere">
-        <div id={nameId} className="text-ui-md font-medium text-ui-text-primary">
+        <div id={nameId} className="text-ui-md font-ui-medium text-ui-text-primary">
           {name}
         </div>
         {/* 一直在页面里，传完、没传完时读屏会念出来。几个一起传时要说是哪个 */}

@@ -23,7 +23,7 @@ export function ActionPanel({
         }}
       >
         <div className="flex flex-col gap-2">
-          <h2 className="text-ui-2xl font-bold ui-tablet:text-ui-3xl">{title}</h2>
+          <h2 className="text-ui-2xl font-ui-bold ui-tablet:text-ui-3xl">{title}</h2>
           <p className="text-ui-lg text-ui-text-secondary">{description}</p>
         </div>
         {children}

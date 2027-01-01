@@ -55,7 +55,7 @@ export function Timeline({ items, latest = true, level = 3, className }: Timelin
             </span>
             <div
               className={cx(
-                "pt-0.5 pb-2.5 text-ui-md font-medium wrap-anywhere ui-tablet:col-start-1 ui-tablet:row-start-1 ui-tablet:py-1",
+                "pt-0.5 pb-2.5 text-ui-md font-ui-medium wrap-anywhere ui-tablet:col-start-1 ui-tablet:row-start-1 ui-tablet:py-1",
                 newest ? "text-ui-text-primary" : "text-ui-text-secondary",
               )}
             >
@@ -63,7 +63,7 @@ export function Timeline({ items, latest = true, level = 3, className }: Timelin
             </div>
             <div className="flex min-w-0 flex-col gap-2 pb-10 ui-tablet:col-start-3 ui-tablet:row-start-1 ui-tablet:gap-3 ui-tablet:pb-12">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <Title className="text-ui-xl leading-ui-snug font-bold wrap-anywhere text-ui-text-primary ui-tablet:text-ui-2xl">
+                <Title className="text-ui-xl leading-ui-snug font-ui-bold wrap-anywhere text-ui-text-primary ui-tablet:text-ui-2xl">
                   {title}
                 </Title>
                 {tag && <Tag tone={tag.tone ?? "brand"}>{tag.label}</Tag>}

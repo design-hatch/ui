@@ -166,7 +166,7 @@ const Hit = ({
   <li className="group/hit relative flex flex-col gap-2 border-ui-border-subtle py-5 not-first:border-t ui-tablet:py-6">
     <div className="flex items-center gap-2">
       <Tag tone={kind === "article" ? "neutral" : "brand"}>{KINDS[kind]}</Tag>
-      <h2 className="min-w-0 text-ui-xl font-semibold wrap-anywhere text-ui-text-primary transition-colors duration-ui-fast group-hover/hit:text-ui-brand-text">
+      <h2 className="min-w-0 text-ui-xl font-ui-semibold wrap-anywhere text-ui-text-primary transition-colors duration-ui-fast group-hover/hit:text-ui-brand-text">
         {/* 整条都能点，手机上也点得准 */}
         <NavLink
           href={href}

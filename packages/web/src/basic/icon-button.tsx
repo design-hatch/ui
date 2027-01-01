@@ -35,9 +35,9 @@ const LOOKS: Record<IconButtonVariant, { live: string; disabled: string }> = {
 
 const SIZES = {
   // 触屏上不到 44 的，点按的范围往外扩
-  sm: { box: "size-8 pointer-coarse:before:-inset-1.5", icon: 16 },
-  md: { box: "size-10 pointer-coarse:before:-inset-0.5", icon: 20 },
-  lg: { box: "size-12", icon: 24 },
+  sm: { box: "size-(--height-ui-control-sm) pointer-coarse:before:-inset-1.5", icon: 16 },
+  md: { box: "size-(--height-ui-control-md) pointer-coarse:before:-inset-0.5", icon: 20 },
+  lg: { box: "size-(--height-ui-control-lg)", icon: 24 },
 } as const;
 
 type Look = {

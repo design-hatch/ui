@@ -41,7 +41,7 @@ export function Legal({
       <ReadingPanel className="pb-12 ui-tablet:pb-16 ui-desktop:pb-20">
         <ReadingColumns toc={toc}>
           <div className="flex flex-col gap-5">
-            <h1 className="text-ui-4xl leading-ui-snug font-bold wrap-anywhere text-ui-text-primary ui-tablet:text-ui-5xl ui-desktop:text-ui-6xl">
+            <h1 className="text-ui-4xl leading-ui-snug font-ui-bold wrap-anywhere text-ui-text-primary ui-tablet:text-ui-5xl ui-desktop:text-ui-6xl">
               {title}
             </h1>
             <p className="text-ui-md text-ui-text-secondary">

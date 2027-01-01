@@ -46,7 +46,7 @@ export function Shell() {
             type="button"
             aria-pressed={appearance === value}
             onClick={() => setAppearance(value)}
-            className="rounded-ui-full px-3 py-1 text-ui-text-secondary aria-pressed:bg-ui-brand-muted aria-pressed:font-medium aria-pressed:text-ui-brand-text"
+            className="rounded-ui-full px-3 py-1 text-ui-text-secondary aria-pressed:bg-ui-brand-muted aria-pressed:font-ui-medium aria-pressed:text-ui-brand-text"
           >
             {label}
           </button>

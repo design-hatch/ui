@@ -79,7 +79,7 @@ export function SubscribeField({
         tabIndex={done ? -1 : undefined}
         className={cx(
           done &&
-            "flex min-h-14 items-center gap-2 rounded-ui-full bg-ui-success-muted px-5 py-2 text-ui-md font-medium text-ui-success-text outline-none forced-colors:border",
+            "flex min-h-14 items-center gap-2 rounded-ui-full bg-ui-success-muted px-5 py-2 text-ui-md font-ui-medium text-ui-success-text outline-none forced-colors:border",
         )}
       >
         {done && (

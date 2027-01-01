@@ -13,7 +13,7 @@ const SIZES = {
 const TAGS = cx(
   "[&>:is(p,ul,ol,blockquote)]:leading-ui-relaxed",
   // 标题。从目录跳过来时焦点会停在上面，不用画出来
-  "[&>:is(h2,h3,h4)]:leading-ui-snug [&>:is(h2,h3,h4)]:outline-none [&>h2]:font-bold [&>h2:not(:first-child)]:mt-4 [&>:is(h3,h4)]:font-semibold",
+  "[&>:is(h2,h3,h4)]:leading-ui-snug [&>:is(h2,h3,h4)]:outline-none [&>h2]:font-ui-bold [&>h2:not(:first-child)]:mt-4 [&>:is(h3,h4)]:font-ui-semibold",
   // 列表，一层套一层也一样。序号和圆点占 20，离文字 12
   "[&>:is(ul,ol)]:flex [&>:is(ul,ol)]:flex-col [&>:is(ul,ol)]:gap-3 [&>:is(ul,ol)]:pl-5 [&>ol]:list-decimal [&>ul]:list-disc",
   "[&>:is(ul,ol)_:is(ul,ol)]:mt-3 [&>:is(ul,ol)_:is(ul,ol)]:flex [&>:is(ul,ol)_:is(ul,ol)]:flex-col [&>:is(ul,ol)_:is(ul,ol)]:gap-3 [&>:is(ul,ol)_:is(ul,ol)]:pl-5 [&>:is(ul,ol)_ol]:list-decimal [&>:is(ul,ol)_ul]:list-disc",
@@ -26,7 +26,7 @@ const TAGS = cx(
   "[&>:is(p,ul,ol,table)_code]:rounded-ui-xs [&>:is(p,ul,ol,table)_code]:bg-ui-bg-sunken [&>:is(p,ul,ol,table)_code]:px-1",
   "[&>pre]:max-w-full [&>pre]:overflow-x-auto [&>pre]:rounded-ui-2xl [&>pre]:bg-ui-bg-sunken [&>pre]:p-5 [&>pre]:text-ui-md [&>pre]:leading-ui-relaxed",
   // 列少的表格。列多、手机上要换成卡片的，用组件 Table
-  "[&>table]:w-full [&>table]:text-ui-md [&>table_:is(th,td)]:border-b [&>table_:is(th,td)]:border-ui-border-subtle [&>table_:is(th,td)]:py-3 [&>table_:is(th,td)]:pr-4 [&>table_:is(th,td)]:text-left [&>table_th]:font-medium [&>table_th]:text-ui-text-secondary",
+  "[&>table]:w-full [&>table]:text-ui-md [&>table_:is(th,td)]:border-b [&>table_:is(th,td)]:border-ui-border-subtle [&>table_:is(th,td)]:py-3 [&>table_:is(th,td)]:pr-4 [&>table_:is(th,td)]:text-left [&>table_th]:font-ui-medium [&>table_th]:text-ui-text-secondary",
   "[&>hr]:border-ui-border-subtle [&>img]:rounded-ui-2xl [&>:is(p,figure)>img]:rounded-ui-2xl",
 );
 

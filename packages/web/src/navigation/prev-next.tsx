@@ -54,7 +54,7 @@ function Card({
       />
       <span className="flex min-w-0 flex-1 flex-col gap-1 wrap-anywhere">
         <span className="text-ui-sm text-ui-text-secondary">{forward ? "下一篇" : "上一篇"}</span>
-        <span className="text-ui-lg font-semibold text-ui-text-primary transition-colors duration-ui-fast group-hover/card:text-ui-brand-text">
+        <span className="text-ui-lg font-ui-semibold text-ui-text-primary transition-colors duration-ui-fast group-hover/card:text-ui-brand-text">
           {title}
         </span>
       </span>

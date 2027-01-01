@@ -41,7 +41,7 @@ export function DownloadButton({
     >
       <IconSlot size={28}>{icon}</IconSlot>
       <span className="flex min-w-0 flex-col wrap-anywhere">
-        <span className="text-ui-lg font-semibold">
+        <span className="text-ui-lg font-ui-semibold">
           <span className="sr-only">下载 </span>
           {platform}
         </span>

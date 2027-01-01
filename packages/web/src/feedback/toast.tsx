@@ -158,7 +158,7 @@ function Toasts() {
         )}
         <BaseToast.Title
           render={<p />}
-          className="min-w-0 text-ui-lg font-medium wrap-anywhere text-ui-text-primary"
+          className="min-w-0 text-ui-lg font-ui-medium wrap-anywhere text-ui-text-primary"
         />
         {action && <Action action={action} onDone={() => manager.close(item.id)} />}
       </BaseToast.Root>

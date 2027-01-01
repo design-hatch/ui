@@ -69,7 +69,7 @@ export function Pagination({ page: wanted, pageCount, className, ...turning }: P
           </li>
         ))}
       </ol>
-      <span className="font-ui-number text-ui-lg font-medium text-ui-text-primary ui-tablet:hidden">
+      <span className="font-ui-number text-ui-lg font-ui-medium text-ui-text-primary ui-tablet:hidden">
         <span aria-hidden>
           {page} / {count}
         </span>
@@ -124,8 +124,8 @@ function Cell({
 }: CellProps) {
   const stopped = off === true || (disabled && !current);
   const look = cx(
-    "relative inline-flex h-10 items-center justify-center gap-1 rounded-ui-full text-ui-lg whitespace-nowrap pointer-coarse:before:absolute pointer-coarse:before:-inset-y-0.5 pointer-coarse:before:inset-x-0",
-    current ? "font-semibold" : "font-medium",
+    "relative inline-flex h-ui-control-md items-center justify-center gap-1 rounded-ui-full text-ui-lg whitespace-nowrap pointer-coarse:before:absolute pointer-coarse:before:-inset-y-0.5 pointer-coarse:before:inset-x-0",
+    current ? "font-ui-semibold" : "font-ui-medium",
     stopped
       ? "text-ui-text-disabled"
       : current

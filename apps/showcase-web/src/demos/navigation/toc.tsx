@@ -30,7 +30,7 @@ export function TocDemo() {
             <section key={id} className="flex flex-col gap-3">
               <Title
                 id={id}
-                className={level === 2 ? "text-ui-2xl font-bold" : "text-ui-xl font-semibold"}
+                className={level === 2 ? "text-ui-2xl font-ui-bold" : "text-ui-xl font-ui-semibold"}
               >
                 {label}
               </Title>

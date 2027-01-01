@@ -18,13 +18,13 @@ export function StatHighlights({ items }: StatHighlightsProps) {
     <dl className="grid grid-cols-2 gap-x-4 gap-y-6 rounded-ui-3xl ground-ui-surface bg-ui-bg-surface p-5 shadow-ui-sm ui-tablet:auto-cols-fr ui-tablet:grid-flow-col ui-tablet:grid-cols-none ui-tablet:gap-8 ui-tablet:p-10 forced-colors:border">
       {items.map(({ value, unit, name, note }) => (
         <div key={name} className="flex min-w-0 flex-col gap-1">
-          <dt className="order-2 text-ui-lg font-medium text-ui-text-primary">{name}</dt>
+          <dt className="order-2 text-ui-lg font-ui-medium text-ui-text-primary">{name}</dt>
           <dd className="order-1 flex items-end gap-1 whitespace-nowrap text-ui-text-primary">
-            <span className="font-ui-number text-ui-5xl leading-ui-tight font-bold ui-tablet:text-ui-6xl">
+            <span className="font-ui-number text-ui-5xl leading-ui-tight font-ui-bold ui-tablet:text-ui-6xl">
               {value}
             </span>
             {unit && (
-              <span className="pb-1 text-ui-xl leading-ui-snug font-semibold ui-tablet:text-ui-3xl">
+              <span className="pb-1 text-ui-xl leading-ui-snug font-ui-semibold ui-tablet:text-ui-3xl">
                 {unit}
               </span>
             )}

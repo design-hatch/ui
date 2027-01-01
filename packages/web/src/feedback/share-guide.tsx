@@ -50,7 +50,9 @@ export function ShareGuide({
             <path d="M8 92c0-40 20-68 54-84m-18-4l20 2-8 20" />
           </svg>
           <div className="flex flex-col gap-2 pt-4 pb-6 text-center text-ui-brand-on-solid">
-            <Dialog.Title className="text-ui-3xl leading-ui-snug font-bold">{title}</Dialog.Title>
+            <Dialog.Title className="text-ui-3xl leading-ui-snug font-ui-bold">
+              {title}
+            </Dialog.Title>
             <Dialog.Description className="text-ui-lg">{description}</Dialog.Description>
           </div>
           {/* 不用自己关：点哪里都会关 */}

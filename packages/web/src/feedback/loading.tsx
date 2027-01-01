@@ -70,7 +70,7 @@ function Overlay({ open, label }: { open: boolean; label: string }) {
             <Spinner size={40} />
             <AlertDialog.Title
               render={<p />}
-              className="text-center text-ui-md font-medium wrap-anywhere text-ui-text-primary"
+              className="text-center text-ui-md font-ui-medium wrap-anywhere text-ui-text-primary"
             >
               {label}
             </AlertDialog.Title>

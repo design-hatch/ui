@@ -110,7 +110,7 @@ export function VerifyEmailForm({ resendIn = WAIT, onVerify, onResend }: VerifyE
               }}
               className={cx(
                 // 点按的范围往外扩到 44
-                "relative rounded-ui-xs font-medium text-ui-brand-text underline underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3 hover:decoration-2",
+                "relative rounded-ui-xs font-ui-medium text-ui-brand-text underline underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3 hover:decoration-2",
                 focusRing,
               )}
             >

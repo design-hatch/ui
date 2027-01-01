@@ -30,7 +30,7 @@ export const AccountTitle = ({
   description?: ReactNode;
 }) => (
   <div className="flex flex-col gap-2 wrap-anywhere">
-    <h1 className="text-ui-4xl leading-ui-snug font-bold ui-tablet:text-ui-3xl ui-tablet:leading-ui-snug">
+    <h1 className="text-ui-4xl leading-ui-snug font-ui-bold ui-tablet:text-ui-3xl ui-tablet:leading-ui-snug">
       {title}
     </h1>
     {description && <p className="text-ui-lg text-ui-text-secondary">{description}</p>}

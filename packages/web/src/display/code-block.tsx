@@ -205,7 +205,7 @@ function CopyButton({ text, target }: CopyButtonProps) {
         type="button"
         onClick={() => void copy()}
         className={cx(
-          "relative inline-flex min-h-8 items-center gap-1.5 rounded-ui-md px-2 text-ui-sm font-medium transition-colors duration-ui-fast pointer-coarse:before:absolute pointer-coarse:before:-inset-y-1.5 pointer-coarse:before:inset-x-0",
+          "relative inline-flex min-h-8 items-center gap-1.5 rounded-ui-md px-2 text-ui-sm font-ui-medium transition-colors duration-ui-fast pointer-coarse:before:absolute pointer-coarse:before:-inset-y-1.5 pointer-coarse:before:inset-x-0",
           color || "text-ui-text-secondary hover:text-ui-text-primary",
           focusInner,
         )}

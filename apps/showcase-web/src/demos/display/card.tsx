@@ -14,7 +14,7 @@ import laptopCharts from "../../assets/photos/laptop-charts.jpg";
 import teamMeeting from "../../assets/photos/team-meeting.jpg";
 
 const grid = "grid items-start gap-4 ui-tablet:grid-cols-2 ui-tablet:gap-6 ui-desktop:grid-cols-3";
-const title = "text-ui-2xl leading-ui-snug font-bold";
+const title = "text-ui-2xl leading-ui-snug font-ui-bold";
 const target = cx(stretched, "after:rounded-ui-3xl");
 
 export function CardDemo() {

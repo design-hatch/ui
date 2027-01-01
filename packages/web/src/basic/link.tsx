@@ -8,7 +8,7 @@ const LOOKS = {
   inline:
     "text-(--ui-link-text) underline underline-offset-4 hover:decoration-2 active:bg-ui-bg-pressed",
   arrow:
-    "group/link inline-flex items-center gap-1 text-ui-lg font-semibold text-(--ui-link-text) active:bg-ui-bg-pressed",
+    "group/link inline-flex items-center gap-1 text-ui-lg font-ui-semibold text-(--ui-link-text) active:bg-ui-bg-pressed",
   muted: "text-ui-md text-(--ui-ground-text-secondary) hover:text-(--ui-ground-text)",
 };
 
@@ -50,7 +50,7 @@ export function CardMore({ external, children }: { external?: boolean; children:
   return (
     <span
       aria-hidden
-      className="inline-flex items-center gap-1 text-ui-lg font-semibold text-(--ui-link-text)"
+      className="inline-flex items-center gap-1 text-ui-lg font-ui-semibold text-(--ui-link-text)"
     >
       {children}
       <Arrow external={external} hover="card" />

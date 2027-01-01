@@ -38,7 +38,7 @@ export const EventSignUpDone = ({
           ].map(([label, value]) => (
             <div key={label} className="flex justify-between gap-4">
               <dt className="shrink-0 text-ui-text-secondary">{label}</dt>
-              <dd className="min-w-0 text-right font-medium wrap-anywhere">{value}</dd>
+              <dd className="min-w-0 text-right font-ui-medium wrap-anywhere">{value}</dd>
             </div>
           ))}
         </dl>

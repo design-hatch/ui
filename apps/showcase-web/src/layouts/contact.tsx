@@ -40,7 +40,7 @@ export function Contact({
         >
           <div className="flex flex-col gap-8 ui-desktop:w-125 ui-desktop:gap-10">
             <div className="flex flex-col gap-4">
-              <h1 className="text-ui-4xl leading-ui-tight font-bold ui-tablet:text-ui-5xl ui-desktop:text-ui-6xl">
+              <h1 className="text-ui-4xl leading-ui-tight font-ui-bold ui-tablet:text-ui-5xl ui-desktop:text-ui-6xl">
                 聊聊你的团队
               </h1>
               <p className="text-ui-lg text-pretty text-ui-text-secondary ui-tablet:text-ui-xl">
@@ -52,7 +52,7 @@ export function Contact({
                 <li key={title} className="flex items-center gap-4">
                   <FeatureIcon icon={icon} size="sm" />
                   <div className="min-w-0 wrap-anywhere">
-                    <p className="text-ui-lg font-semibold">{title}</p>
+                    <p className="text-ui-lg font-ui-semibold">{title}</p>
                     <div className="text-ui-md text-ui-text-secondary">{detail}</div>
                   </div>
                 </li>

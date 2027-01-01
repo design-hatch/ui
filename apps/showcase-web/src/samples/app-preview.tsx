@@ -42,7 +42,7 @@ export function BrowserPreview() {
             className={cx(
               "flex items-center gap-2 rounded-ui-lg px-3 py-2 text-ui-sm",
               current
-                ? "bg-ui-brand-subtle font-semibold text-ui-brand-text"
+                ? "bg-ui-brand-subtle font-ui-semibold text-ui-brand-text"
                 : "text-ui-text-secondary",
             )}
           >
@@ -53,7 +53,7 @@ export function BrowserPreview() {
       </ul>
       <div className="flex min-w-0 flex-1 flex-col gap-5 ground-ui-surface bg-ui-bg-surface px-8 py-6">
         <div className="flex flex-col gap-2">
-          <p className="text-ui-3xl leading-ui-snug font-bold">周三例会</p>
+          <p className="text-ui-3xl leading-ui-snug font-ui-bold">周三例会</p>
           <div className="flex items-center gap-2 text-ui-sm text-ui-text-secondary">
             <Avatar name="林晓" size="sm" />
             <Avatar name="许然" size="sm" />
@@ -64,13 +64,13 @@ export function BrowserPreview() {
           先看上周的三件事，再定下周的安排。每件事写清楚谁来做、什么时候完成。
         </p>
         <div className="flex flex-col gap-3">
-          <p className="text-ui-lg font-semibold">待办</p>
+          <p className="text-ui-lg font-ui-semibold">待办</p>
           <Checkbox checked>确认首页的文案</Checkbox>
           <Checkbox checked>把报名名单发给前台</Checkbox>
           <Checkbox checked={false}>周五前约好场地</Checkbox>
         </div>
         <div className="flex flex-col gap-3 text-ui-md">
-          <p className="text-ui-lg font-semibold">决定</p>
+          <p className="text-ui-lg font-ui-semibold">决定</p>
           {["活动改到下周六，报名截止到周四", "海报沿用上一版，只换日期"].map((text) => (
             <p key={text} className="flex items-center gap-2">
               <Check size={16} className="text-ui-brand-text" />
@@ -111,9 +111,9 @@ const TOMORROW = [
 export function PhonePreview() {
   return (
     <div className="flex h-full flex-col gap-4 ground-ui-page bg-ui-bg-page px-4 pt-10 pb-4 text-left">
-      <p className="text-ui-3xl font-bold">今天</p>
+      <p className="text-ui-3xl font-ui-bold">今天</p>
       <Tasks items={TODAY} />
-      <p className="text-ui-lg font-semibold">明天</p>
+      <p className="text-ui-lg font-ui-semibold">明天</p>
       <Tasks items={TOMORROW} />
     </div>
   );
@@ -128,7 +128,7 @@ const Tasks = ({ items }: { items: typeof TODAY }) => (
       >
         <Avatar name={name} size="sm" />
         <span className="flex min-w-0 flex-col">
-          <span className="truncate text-ui-md font-semibold">{title}</span>
+          <span className="truncate text-ui-md font-ui-semibold">{title}</span>
           <span className="text-ui-xs text-ui-text-secondary">{note}</span>
         </span>
       </div>
@@ -138,7 +138,7 @@ const Tasks = ({ items }: { items: typeof TODAY }) => (
 
 const Scene = ({ title, children }: { title: string; children: ReactNode }) => (
   <div className="flex w-full max-w-100 flex-col gap-4 rounded-ui-2xl ground-ui-raised bg-ui-bg-raised p-5 text-left shadow-ui-lg ui-tablet:p-6">
-    <p className="text-ui-xl font-bold">{title}</p>
+    <p className="text-ui-xl font-ui-bold">{title}</p>
     {children}
   </div>
 );
@@ -152,7 +152,7 @@ export const EditingScene = () => (
     <div className="flex flex-col gap-2 rounded-ui-xl bg-ui-brand-subtle p-4 text-ui-sm">
       <span className="flex items-center gap-2">
         <Avatar name="许然" size="sm" />
-        <span className="font-semibold">许然</span>
+        <span className="font-ui-semibold">许然</span>
         <span className="text-ui-xs text-ui-text-secondary">刚刚</span>
       </span>
       周四前名单能定下来，我来通知大家。
@@ -173,7 +173,7 @@ export const ProgressScene = () => (
       <div key={title} className="flex items-center gap-3">
         <Avatar name={name} size="sm" />
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-ui-md font-semibold">{title}</span>
+          <span className="text-ui-md font-ui-semibold">{title}</span>
           <span className="text-ui-xs text-ui-text-secondary">{note}</span>
         </span>
         <Tag tone={tone}>{tag}</Tag>
@@ -200,7 +200,9 @@ export const ScheduleScene = () => (
             best ? "bg-ui-brand-subtle text-ui-brand-text" : "bg-ui-bg-sunken",
           )}
         >
-          <span className={cx("text-ui-md", best ? "font-semibold" : "font-medium")}>{time}</span>
+          <span className={cx("text-ui-md", best ? "font-ui-semibold" : "font-ui-medium")}>
+            {time}
+          </span>
           <span className={cx("text-ui-sm", !best && "text-ui-text-secondary")}>{note}</span>
         </div>
       ))}
@@ -213,12 +215,12 @@ export const ScheduleScene = () => (
 export const HeroCards = () => (
   <>
     <div className="absolute bottom-0 left-4 flex w-57.5 translate-y-9 flex-col gap-3 rounded-ui-2xl ground-ui-raised bg-ui-bg-raised p-5 text-left shadow-ui-lg ui-tablet:left-8 ui-tablet:w-65 ui-tablet:-translate-y-8 ui-desktop:-left-10 ui-desktop:-translate-y-0.5">
-      <p className="text-ui-lg font-semibold">今天的待办</p>
+      <p className="text-ui-lg font-ui-semibold">今天的待办</p>
       <Checkbox checked>确认首页的文案</Checkbox>
       <Checkbox checked>把名单发给前台</Checkbox>
       <Checkbox checked={false}>约好周四的场地</Checkbox>
     </div>
-    <div className="absolute top-5 right-5 flex items-center gap-2 rounded-ui-full ground-ui-raised bg-ui-bg-raised py-2 pr-4 pl-2 text-ui-md font-medium shadow-ui-lg ui-tablet:top-10 ui-desktop:right-10">
+    <div className="absolute top-5 right-5 flex items-center gap-2 rounded-ui-full ground-ui-raised bg-ui-bg-raised py-2 pr-4 pl-2 text-ui-md font-ui-medium shadow-ui-lg ui-tablet:top-10 ui-desktop:right-10">
       <Avatar name="林晓" size="sm" />
       <Avatar name="许然" size="sm" />
       正在编辑

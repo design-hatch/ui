@@ -62,7 +62,7 @@ export function LanguageMenu({ languages, current }: LanguageMenuProps) {
                     "flex min-h-11 items-center gap-2 rounded-ui-lg px-3 text-ui-lg",
                     "forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2",
                     selected
-                      ? "bg-ui-brand-muted font-medium text-ui-brand-text"
+                      ? "bg-ui-brand-muted font-ui-medium text-ui-brand-text"
                       : "text-ui-text-primary data-highlighted:bg-ui-bg-hover",
                     focusInner,
                   )}

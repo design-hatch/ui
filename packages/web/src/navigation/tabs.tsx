@@ -70,7 +70,7 @@ const LOOKS = {
     scroller: "",
     list: "gap-6",
     // 下划线占最下面 2，文字在剩下的 46 里居中
-    tab: "h-12 rounded-ui-md px-1 pb-0.5 after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-ui-full after:transition-colors after:duration-ui-fast",
+    tab: "h-ui-control-lg rounded-ui-md px-1 pb-0.5 after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-ui-full after:transition-colors after:duration-ui-fast",
     idle: "text-ui-text-secondary hover:text-ui-text-primary hover:after:bg-ui-border-default",
     selected: "text-ui-brand-text",
     own: "after:bg-ui-border-selected forced-colors:after:bg-[Highlight]",
@@ -267,7 +267,7 @@ function tabClass(
     // 实色底滑过来要一会儿，上面的字跟着它一起变
     variant === "pill" ? "duration-ui-normal motion-reduce:transition-none" : "duration-ui-fast",
     look.tab,
-    selected ? "font-semibold" : "font-medium",
+    selected ? "font-ui-semibold" : "font-ui-medium",
     disabled ? "text-ui-text-disabled" : selected ? look.selected : look.idle,
     selected && !slid && look.own,
     // 选中的胶囊是实色底，描在里面看不出来
@@ -280,7 +280,9 @@ const TabFace = ({ label, count, icon }: Face) => (
     {icon && <IconSlot size={20}>{icon}</IconSlot>}
     {label}
     {count !== undefined && (
-      <span className="font-ui-number text-ui-sm font-normal">{count.toLocaleString("en-US")}</span>
+      <span className="font-ui-number text-ui-sm font-ui-regular">
+        {count.toLocaleString("en-US")}
+      </span>
     )}
   </>
 );

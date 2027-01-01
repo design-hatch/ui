@@ -75,7 +75,7 @@ export function TabsDemo() {
         {SECTIONS.map(({ id, label, words }) => (
           <section key={id} className="flex min-h-90 flex-col gap-3 pt-6">
             {/* 标签固定在顶部导航下面，标题多让开 60 */}
-            <h3 id={id} className="scroll-mt-15 text-ui-2xl font-bold">
+            <h3 id={id} className="scroll-mt-15 text-ui-2xl font-ui-bold">
               {label}
             </h3>
             {text(words)}

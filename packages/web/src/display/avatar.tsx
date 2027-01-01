@@ -49,7 +49,7 @@ export function Avatar({
     >
       <BaseAvatar.Root
         className={cx(
-          "inline-flex items-center justify-center overflow-hidden rounded-ui-full leading-none font-semibold select-none forced-colors:border",
+          "inline-flex items-center justify-center overflow-hidden rounded-ui-full leading-none font-ui-semibold select-none forced-colors:border",
           icon
             ? "bg-ui-bg-sunken text-ui-text-secondary inset-ring inset-ring-ui-border-subtle"
             : "bg-ui-brand-muted text-ui-brand-text",

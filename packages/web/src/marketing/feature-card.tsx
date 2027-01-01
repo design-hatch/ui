@@ -68,7 +68,7 @@ export function FeatureCard(props: FeatureCardProps) {
         >
           <Title
             className={cx(
-              "leading-ui-snug font-bold wrap-anywhere text-ui-text-primary",
+              "leading-ui-snug font-ui-bold wrap-anywhere text-ui-text-primary",
               stacked ? "text-ui-2xl" : "text-ui-xl",
               plain && "ui-tablet:text-ui-2xl",
             )}
@@ -85,7 +85,7 @@ export function FeatureCard(props: FeatureCardProps) {
   const text = (
     <>
       <div className="flex flex-col gap-2">
-        <Title className="text-ui-2xl leading-ui-snug font-bold wrap-anywhere text-ui-text-primary">
+        <Title className="text-ui-2xl leading-ui-snug font-ui-bold wrap-anywhere text-ui-text-primary">
           {href === undefined ? (
             title
           ) : (

@@ -48,8 +48,8 @@ export function Event({
     <H5Page>
       <div className="flex flex-col items-center gap-6 ground-ui-brand bg-ui-brand-solid px-6 pt-12 pb-16 text-center text-ui-brand-on-solid">
         <div className="flex w-full flex-col gap-3 wrap-anywhere">
-          <p className="text-ui-lg font-medium">{date}</p>
-          <h1 className="text-ui-5xl leading-ui-tight font-bold">{title}</h1>
+          <p className="text-ui-lg font-ui-medium">{date}</p>
+          <h1 className="text-ui-5xl leading-ui-tight font-ui-bold">{title}</h1>
           <p className="text-ui-lg">{description}</p>
         </div>
         {/* 读屏由倒计时一起念 */}
@@ -74,7 +74,7 @@ export function Event({
                 <li key={item.title} className="flex items-center gap-3">
                   <FeatureIcon size="sm" icon={item.icon} />
                   <div className="flex min-w-0 flex-col wrap-anywhere">
-                    <p className="text-ui-lg font-semibold">{item.title}</p>
+                    <p className="text-ui-lg font-ui-semibold">{item.title}</p>
                     <p className="text-ui-md text-ui-text-secondary">{item.note}</p>
                   </div>
                 </li>
@@ -102,7 +102,9 @@ export function Event({
           <>
             <p className="flex shrink-0 flex-col text-ui-xs text-ui-text-secondary">
               还剩
-              <span className="text-ui-md font-semibold text-ui-text-primary">{seats} 个名额</span>
+              <span className="text-ui-md font-ui-semibold text-ui-text-primary">
+                {seats} 个名额
+              </span>
             </p>
             <Button href={signUpHref} className="flex-1">
               立即报名
@@ -116,7 +118,7 @@ export function Event({
 
 const Group = ({ title, children }: { title: string; children: ReactNode }) => (
   <Card as="section" classNames={{ content: "gap-5" }}>
-    <h2 className="text-ui-xl font-bold">{title}</h2>
+    <h2 className="text-ui-xl font-ui-bold">{title}</h2>
     {children}
   </Card>
 );

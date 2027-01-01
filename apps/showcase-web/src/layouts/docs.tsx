@@ -60,7 +60,7 @@ export function Docs({
           <div className="ui-desktop:hidden">
             <SideNav groups={groups} variant="button" />
           </div>
-          <h1 className="text-ui-4xl leading-ui-snug font-bold wrap-anywhere ui-tablet:text-ui-5xl">
+          <h1 className="text-ui-4xl leading-ui-snug font-ui-bold wrap-anywhere ui-tablet:text-ui-5xl">
             {title}
           </h1>
           <p className="text-ui-xl wrap-anywhere text-ui-text-secondary">{description}</p>

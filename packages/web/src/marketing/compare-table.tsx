@@ -86,7 +86,7 @@ function FullTable({ label, plans, groups }: Required<CompareTableProps>) {
                   key={plan.value}
                   scope="col"
                   className={cx(
-                    "min-w-30 px-4 pt-5 text-ui-xl leading-ui-snug font-bold",
+                    "min-w-30 px-4 pt-5 text-ui-xl leading-ui-snug font-ui-bold",
                     !prices && !actions && "pb-5",
                     plan.featured && cx("rounded-t-ui-xl forced-colors:border-t", raised),
                   )}
@@ -149,7 +149,7 @@ function FullTable({ label, plans, groups }: Required<CompareTableProps>) {
               )}
               {rows.map((row, rowIndex) => (
                 <tr key={rowIndex}>
-                  <th scope="row" className={cx("h-14 py-3 pr-4 text-left font-normal", line)}>
+                  <th scope="row" className={cx("h-14 py-3 pr-4 text-left font-ui-regular", line)}>
                     {row.name}
                   </th>
                   {plans.map(({ value, featured }) => (
@@ -219,11 +219,11 @@ function OneByOne({ label, plans, groups }: Required<CompareTableProps>) {
                       <tr key={rowIndex}>
                         <th
                           scope="row"
-                          className={cx("h-12 py-2.5 pr-4 text-left font-normal", border)}
+                          className={cx("h-12 py-2.5 pr-4 text-left font-ui-regular", border)}
                         >
                           {row.name}
                         </th>
-                        <td className={cx("h-12 py-2.5 text-right font-medium", border)}>
+                        <td className={cx("h-12 py-2.5 text-right font-ui-medium", border)}>
                           <Value>{row.values[value]}</Value>
                         </td>
                       </tr>
@@ -239,7 +239,7 @@ function OneByOne({ label, plans, groups }: Required<CompareTableProps>) {
   );
 }
 
-const groupName = "pb-2 text-left text-ui-md font-semibold text-ui-text-tertiary";
+const groupName = "pb-2 text-left text-ui-md font-ui-semibold text-ui-text-tertiary";
 
 /** 推荐的一档只有浅底，读屏听不出来，补一句 */
 const PlanName = ({ name, featured }: Pick<ComparePlan, "name" | "featured">) => (

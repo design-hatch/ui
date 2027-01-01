@@ -30,7 +30,7 @@ export function TeamMember(props: TeamMemberProps) {
   const { name, role } = props;
   const text = (
     <figcaption className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
-      <span className="text-ui-xl font-semibold text-ui-text-primary">{name}</span>
+      <span className="text-ui-xl font-ui-semibold text-ui-text-primary">{name}</span>
       <span className="text-ui-md text-ui-text-secondary">{role}</span>
     </figcaption>
   );

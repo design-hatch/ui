@@ -63,7 +63,7 @@ export function AnnouncementBar({
           {/* 和右边的关闭一样宽，文字才在正中 */}
           {!permanent && <span className="hidden w-8 shrink-0 ui-tablet:block" />}
           <div className="flex min-w-0 flex-1 flex-col items-start gap-x-3 gap-y-0.5 text-ui-md ui-tablet:flex-row ui-tablet:items-center ui-tablet:justify-center">
-            <p className="font-medium">
+            <p className="font-ui-medium">
               {shortText ? (
                 <>
                   <span className="ui-tablet:hidden">{shortText}</span>
@@ -77,7 +77,7 @@ export function AnnouncementBar({
               <NavLink
                 href={link.href}
                 className={cx(
-                  "inline-flex shrink-0 items-center gap-1 rounded-ui-xs font-semibold underline-offset-4 hover:underline",
+                  "inline-flex shrink-0 items-center gap-1 rounded-ui-xs font-ui-semibold underline-offset-4 hover:underline",
                   focusRing,
                   look.link,
                 )}

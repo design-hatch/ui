@@ -112,7 +112,7 @@ function SheetNav({
           )}
         >
           <div className="flex shrink-0 items-center justify-between gap-3 px-4 pt-5 pb-3 ui-tablet:px-8 ui-tablet:pt-8 ui-tablet:pb-4">
-            <Dialog.Title className="text-ui-3xl leading-ui-snug font-bold text-ui-text-primary">
+            <Dialog.Title className="text-ui-3xl leading-ui-snug font-ui-bold text-ui-text-primary">
               {label}
             </Dialog.Title>
             <Dialog.Close
@@ -158,7 +158,7 @@ function Scroller({ groups, label, roomy = false, className }: ScrollerProps) {
           {title !== undefined && (
             <p
               id={`${id}-${index}`}
-              className="px-3 py-2 text-ui-sm font-semibold text-ui-text-tertiary"
+              className="px-3 py-2 text-ui-sm font-ui-semibold text-ui-text-tertiary"
             >
               {title}
             </p>
@@ -206,9 +206,9 @@ function Leaf({
       className={cx(
         row(level, roomy),
         current
-          ? "bg-ui-brand-muted font-semibold text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
+          ? "bg-ui-brand-muted font-ui-semibold text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
           : level === 1
-            ? cx("font-medium text-ui-text-primary", live)
+            ? cx("font-ui-medium text-ui-text-primary", live)
             : cx("text-ui-text-secondary hover:text-ui-text-primary", live),
       )}
     >
@@ -236,7 +236,7 @@ function Branch({ label, items, roomy }: BranchProps) {
   return (
     <Collapsible.Root open={open} onOpenChange={setOpen}>
       <Collapsible.Trigger
-        className={cx("group/branch", row(1, roomy), "font-medium text-ui-text-primary", live)}
+        className={cx("group/branch", row(1, roomy), "font-ui-medium text-ui-text-primary", live)}
       >
         <span className="min-w-0 flex-1">{label}</span>
         <ChevronRight
