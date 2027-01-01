@@ -9,7 +9,7 @@ export type AvatarGroupProps = {
   total?: number;
 };
 
-/** 头像组 AvatarGroup：几个人一起负责、一起查看时用。描边是白板的颜色，要放在白板或卡片上 */
+/** 头像组 AvatarGroup：几个人一起负责、一起查看时用。描边和所在的底色一样 */
 export function AvatarGroup({ people, max = 3, total = people.length }: AvatarGroupProps) {
   const shown = people.slice(0, max);
   const rest = total - shown.length;
@@ -18,7 +18,7 @@ export function AvatarGroup({ people, max = 3, total = people.length }: AvatarGr
     <span
       role="img"
       aria-label={rest > 0 ? `${names}等 ${total} 人` : names}
-      className="inline-flex items-center -space-x-1.5 *:ring-2 *:ring-ui-bg-surface"
+      className="inline-flex items-center -space-x-1.5 *:ring-2 *:ring-(--ui-ground)"
     >
       {shown.map(({ name, src }, index) => (
         <Avatar key={`${index}-${name}`} name={name} src={src} />

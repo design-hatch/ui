@@ -30,7 +30,7 @@ export type ActivityItemProps = {
   comment?: ReactNode;
 };
 
-const box = "rounded-ui-md bg-ui-bg-page px-3 py-2 forced-colors:border";
+const box = "rounded-ui-md bg-ui-bg-page ground-ui-page px-3 py-2 forced-colors:border";
 
 /** 操作记录 ActivityItem：谁，对什么，做了什么。放进 ActivityList */
 export function ActivityItem({

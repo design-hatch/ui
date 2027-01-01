@@ -58,7 +58,7 @@ export function StatCard({
 }: StatCardProps) {
   const id = useId();
   const box = cx(
-    "min-h-31.5 min-w-0 rounded-ui-md bg-ui-bg-surface p-5 inset-ring inset-ring-ui-border-default forced-colors:border",
+    "min-h-31.5 min-w-0 rounded-ui-md bg-ui-bg-surface ground-ui-surface p-5 inset-ring inset-ring-ui-border-default forced-colors:border",
     className,
   );
   if (loading)

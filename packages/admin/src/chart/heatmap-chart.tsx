@@ -109,7 +109,7 @@ export function HeatmapChart({
         >
           {cells.map((line, y) => (
             <div key={y} className="contents">
-              <span className="sticky left-0 z-1 min-w-9 truncate bg-ui-bg-surface pr-2 text-right text-ui-xs/6.5 text-ui-text-tertiary">
+              <span className="sticky left-0 z-1 min-w-9 truncate bg-(--ui-ground) pr-2 text-right text-ui-xs/6.5 text-ui-text-tertiary">
                 {names[y]}
               </span>
               {line.map((value, x) => {

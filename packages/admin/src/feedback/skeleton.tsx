@@ -26,9 +26,7 @@ export const SkeletonBlock = ({ className }: { className: string }) => (
   <span
     aria-hidden
     className={cx(
-      "block max-w-full shrink-0 animate-pulse bg-ui-border-subtle [animation-duration:1.5s] [animation-timing-function:linear] motion-reduce:animate-none forced-colors:border",
-      // 放在抽屉、气泡里时换深一点：深色下 border-subtle 和浮层的底一样，看不见
-      "in-[.bg-ui-bg-raised]:bg-ui-border-default",
+      "block max-w-full shrink-0 animate-pulse bg-(--ui-skeleton-bg) [animation-duration:1.5s] [animation-timing-function:linear] motion-reduce:animate-none forced-colors:border",
       className,
     )}
   />
@@ -43,7 +41,7 @@ export type SkeletonProps = {
 };
 
 const framed =
-  "rounded-ui-md bg-ui-bg-surface inset-ring inset-ring-ui-border-default forced-colors:border";
+  "rounded-ui-md bg-ui-bg-surface ground-ui-surface inset-ring inset-ring-ui-border-default forced-colors:border";
 
 /** 柱子的高度，长短不一才像真实内容 */
 const BARS = [

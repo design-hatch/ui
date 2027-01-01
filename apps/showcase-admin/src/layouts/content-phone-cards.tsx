@@ -70,7 +70,7 @@ export function ContentPhoneCards({
 }
 
 const PhoneCard = ({ item, ...actions }: ContentActions & { item: Content }) => (
-  <article className="relative flex flex-col gap-2 rounded-ui-md bg-ui-bg-surface p-4 inset-ring inset-ring-ui-border-default">
+  <article className="relative flex flex-col gap-2 rounded-ui-md bg-ui-bg-surface ground-ui-surface p-4 inset-ring inset-ring-ui-border-default">
     <div className="flex items-center gap-2">
       <h2 className="min-w-0 flex-1 truncate text-ui-lg font-semibold text-ui-text-primary">
         <ActionTarget

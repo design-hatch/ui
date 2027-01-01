@@ -24,7 +24,7 @@ export function ChartTooltip({ title, items, className }: ChartTooltipProps) {
   return (
     <div
       className={cx(
-        "flex w-max max-w-70 min-w-40 flex-col gap-1.5 rounded-ui-md bg-ui-bg-raised p-3 shadow-ui-lg forced-colors:border",
+        "flex w-max max-w-70 min-w-40 flex-col gap-1.5 rounded-ui-md bg-ui-bg-raised ground-ui-raised p-3 shadow-ui-lg forced-colors:border",
         className,
       )}
     >

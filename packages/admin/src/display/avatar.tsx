@@ -18,21 +18,12 @@ export type AvatarProps = {
   icon?: IconComponent;
   /** 表格里用 sm，列表和顶部栏用 md，资料页用 xl */
   size?: keyof typeof SIZES;
-  /** 底色。放在页面灰底上时用 surface，不然和背景太近 */
-  tone?: "brand" | "surface";
   /** 旁边没有写姓名时传 true，让读屏念出来 */
   labelled?: boolean;
 };
 
 /** 头像 Avatar：优先用图片，图片没加载出来时换成姓名的第一个字 */
-export function Avatar({
-  name,
-  src,
-  icon: Icon,
-  size = "md",
-  tone = "brand",
-  labelled = false,
-}: AvatarProps) {
+export function Avatar({ name, src, icon: Icon, size = "md", labelled = false }: AvatarProps) {
   const { box, icon } = SIZES[size];
   return (
     <BaseAvatar.Root
@@ -40,8 +31,9 @@ export function Avatar({
       aria-label={labelled ? name : undefined}
       aria-hidden={!labelled || undefined}
       className={cx(
+        // 放在页面灰底上时换成白的，不然和背景太近
         "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-ui-full leading-none font-semibold text-ui-brand-text select-none forced-colors:border",
-        tone === "brand" ? "bg-ui-brand-muted" : "bg-ui-bg-surface",
+        "bg-(--ui-avatar-bg,var(--color-ui-brand-muted))",
         box,
       )}
     >

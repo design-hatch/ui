@@ -191,7 +191,7 @@ function Board() {
             key={column}
             aria-labelledby={`board-${column}`}
             data-column={column}
-            className="flex min-w-0 flex-col rounded-ui-lg bg-ui-bg-page p-2"
+            className="flex min-w-0 flex-col rounded-ui-lg bg-ui-bg-page ground-ui-page p-2"
           >
             <KanbanColumnHeader
               id={`board-${column}`}

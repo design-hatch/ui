@@ -339,7 +339,7 @@ export function Hover({ chart, bar = false }: { chart: Cartesian; bar?: boolean 
 }
 
 /** 线上的圆点：外面 10，带一圈底色，压在线上也看得清 */
-export const DOT = { r: 4, strokeWidth: 2, stroke: "var(--color-ui-bg-surface)" };
+export const DOT = { r: 4, strokeWidth: 2, stroke: "var(--ui-ground)" };
 
 /** 一条线最后一个有数值的点 */
 export function lastPoint(rows: Cartesian["rows"], field: string) {

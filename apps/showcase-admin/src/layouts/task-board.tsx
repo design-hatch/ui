@@ -156,7 +156,7 @@ export function TaskBoard({
             aria-labelledby={`stage-${stage.id}`}
             data-stage={stage.id}
             className={cx(
-              "flex min-w-56 flex-1 flex-col gap-2 rounded-ui-md bg-ui-bg-page p-2 max-md:min-w-70",
+              "flex min-w-56 flex-1 flex-col gap-2 rounded-ui-md bg-ui-bg-page ground-ui-page p-2 max-md:min-w-70",
               // 要换到这一列来
               spot && held?.stage !== stage.id && "inset-ring inset-ring-ui-border-selected",
             )}

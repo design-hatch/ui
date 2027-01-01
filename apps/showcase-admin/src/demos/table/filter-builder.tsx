@@ -73,7 +73,7 @@ export function FilterBuilderDemo() {
   return (
     <>
       <Row label="平铺">
-        <div className="max-w-full rounded-ui-lg bg-ui-bg-raised p-4 shadow-ui-lg">
+        <div className="max-w-full rounded-ui-lg bg-ui-bg-raised ground-ui-raised p-4 shadow-ui-lg">
           <FilterBuilder
             fields={FIELDS}
             value={draft}
@@ -85,7 +85,7 @@ export function FilterBuilderDemo() {
         {result}
       </Row>
       <Row label="窄屏">
-        <div className="w-85 max-w-full rounded-ui-lg bg-ui-bg-raised p-4 shadow-ui-lg">
+        <div className="w-85 max-w-full rounded-ui-lg bg-ui-bg-raised ground-ui-raised p-4 shadow-ui-lg">
           <FilterBuilder
             fields={FIELDS}
             value={draft}

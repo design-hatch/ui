@@ -3,3 +3,23 @@
 /* 位置从本文件算起：仓库里是 src/，装进应用后是包里的 dist/，应用不用另外配置 */
 @source "./**/*.{js,ts,tsx}";
 @source not "./**/*.d.ts";
+
+/* 骨架的颜色和别的端不同：深色下比底色亮，不是凹下去的 */
+@layer base {
+  :root,
+  .dark {
+    --ui-skeleton-bg: var(--color-ui-border-subtle);
+  }
+}
+
+@utility ground-ui-page {
+  --ui-skeleton-bg: var(--color-ui-border-subtle);
+}
+
+@utility ground-ui-surface {
+  --ui-skeleton-bg: var(--color-ui-border-subtle);
+}
+
+@utility ground-ui-raised {
+  --ui-skeleton-bg: var(--color-ui-border-default);
+}

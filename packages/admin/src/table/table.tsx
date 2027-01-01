@@ -212,8 +212,11 @@ export function Table<Row>({
   return (
     <div
       className={cx(
-        "flex min-h-0 min-w-0 flex-col bg-ui-bg-surface",
-        framed && "overflow-hidden rounded-ui-md border border-ui-border-default",
+        "flex min-h-0 min-w-0 flex-col",
+        // 固定的表头和列要盖住滚过去的内容，底色和所在的地方一样
+        framed
+          ? "overflow-hidden rounded-ui-md border border-ui-border-default bg-ui-bg-surface ground-ui-surface"
+          : "bg-(--ui-ground)",
         className,
       )}
     >

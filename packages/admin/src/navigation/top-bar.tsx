@@ -22,7 +22,7 @@ export function TopBar({ children, end, narrow = false }: TopBarProps) {
   return (
     <header
       className={cx(
-        "flex shrink-0 items-center bg-ui-bg-page",
+        "flex shrink-0 items-center bg-ui-bg-page ground-ui-page",
         narrow ? "h-14 gap-2 px-4" : "h-12 gap-4 px-6",
       )}
     >
@@ -52,7 +52,7 @@ export function AvatarButton({
       {...rest}
       className={cx("ml-2 rounded-ui-full", focusOuter)}
     >
-      <Avatar name={name} src={src} tone="surface" />
+      <Avatar name={name} src={src} />
     </button>
   );
 }

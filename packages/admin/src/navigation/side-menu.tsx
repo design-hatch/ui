@@ -93,7 +93,7 @@ export function SideMenuDrawer({
             if ((target as Element).closest("a")) onOpenChange(false);
           }}
           className={cx(
-            "fixed inset-y-0 left-0 z-50 box-content w-72 max-w-[85vw] bg-ui-bg-page pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] shadow-ui-lg outline-none forced-colors:border-r",
+            "fixed inset-y-0 left-0 z-50 box-content w-72 max-w-[85vw] bg-ui-bg-page ground-ui-page pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] shadow-ui-lg outline-none forced-colors:border-r",
             menuDrawerMotion,
           )}
         >
@@ -143,7 +143,7 @@ function Menu({
   return (
     <aside
       className={cx(
-        "flex h-full shrink-0 flex-col overflow-hidden bg-ui-bg-page px-3 pb-3 transition-[width] duration-ui-normal ease-ui-standard motion-reduce:transition-none",
+        "flex h-full shrink-0 flex-col overflow-hidden bg-ui-bg-page ground-ui-page px-3 pb-3 transition-[width] duration-ui-normal ease-ui-standard motion-reduce:transition-none",
         collapsed ? "w-16 pt-1" : fill ? "w-full" : title === undefined ? "w-60" : "w-52",
       )}
     >
@@ -409,7 +409,7 @@ function Account({
   menu,
   compact = false,
 }: NonNullable<SideMenuProps["account"]> & { compact?: boolean }) {
-  const avatar = <Avatar name={name} src={src} tone="surface" labelled={compact && !menu} />;
+  const avatar = <Avatar name={name} src={src} labelled={compact && !menu} />;
   const content = compact ? (
     avatar
   ) : (

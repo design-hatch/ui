@@ -148,7 +148,7 @@ function Donut({
               outerRadius={CENTER}
               startAngle={90}
               endAngle={-270}
-              stroke="var(--color-ui-bg-surface)"
+              stroke="var(--ui-ground)"
               // 只有一块时不描，不然正上方会有一条缝
               strokeWidth={slices.filter(({ value }) => value > 0).length > 1 ? 2 : 0}
               rootTabIndex={-1}

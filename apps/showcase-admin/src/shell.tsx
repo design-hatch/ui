@@ -103,7 +103,7 @@ export function Shell() {
             }
           />
         </TopBar>
-        <main className="relative min-h-0 flex-1 overflow-y-auto rounded-tl-ui-lg border-t border-l border-ui-border-default bg-ui-bg-surface">
+        <main className="relative min-h-0 flex-1 overflow-y-auto rounded-tl-ui-lg border-t border-l border-ui-border-default bg-ui-bg-surface ground-ui-surface">
           <Outlet />
         </main>
       </div>

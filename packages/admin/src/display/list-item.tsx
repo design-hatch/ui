@@ -64,10 +64,10 @@ export function ListItem({
           focusInner,
           live && cx(layer, layerHover),
           selected &&
-            "bg-ui-brand-muted forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
+            "bg-ui-brand-muted [--ui-avatar-bg:var(--color-ui-bg-surface)] forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
         )}
       >
-        {avatar && <Avatar {...avatar} tone={selected ? "surface" : "brand"} />}
+        {avatar && <Avatar {...avatar} />}
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-2">
             <span

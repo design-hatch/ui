@@ -54,7 +54,7 @@ export function TopBarDemo() {
           end={
             <>
               <IconButton icon={Search} label="搜索" />
-              <Avatar name="张三" tone="surface" labelled />
+              <Avatar name="张三" labelled />
             </>
           }
         >

@@ -54,7 +54,7 @@ export function ObjectCard({
   return (
     <article
       className={cx(
-        "group/card relative isolate flex flex-col rounded-ui-md bg-ui-bg-surface",
+        "group/card relative isolate flex flex-col rounded-ui-md bg-ui-bg-surface ground-ui-surface",
         // 描边盖在图片上面，不然会被图挡住
         "after:pointer-events-none after:absolute after:inset-0 after:z-1 after:rounded-[inherit] after:transition-[box-shadow] after:duration-ui-fast",
         checked

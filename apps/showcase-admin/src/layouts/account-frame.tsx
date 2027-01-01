@@ -12,12 +12,12 @@ export type AccountFrameProps = {
 
 /** 账号页的外框：没有菜单和顶部栏，内容在正中 420 宽的卡片里，窗口矮时整页滚动 */
 export const AccountFrame = ({ product, links, children }: AccountFrameProps) => (
-  <div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-ui-bg-page p-6">
+  <div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-ui-bg-page ground-ui-page p-6">
     <header className="flex items-center gap-3">
       <BrandLogo size={40} />
       <p className="text-ui-2xl font-semibold text-ui-text-primary">{product}</p>
     </header>
-    <main className="relative flex w-105 max-w-full flex-col gap-6 rounded-ui-lg bg-ui-bg-surface p-8 inset-ring inset-ring-ui-border-default">
+    <main className="relative flex w-105 max-w-full flex-col gap-6 rounded-ui-lg bg-ui-bg-surface ground-ui-surface p-8 inset-ring inset-ring-ui-border-default">
       {children}
     </main>
     <footer className="flex gap-4 text-ui-sm text-ui-text-secondary">

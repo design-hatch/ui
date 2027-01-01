@@ -66,7 +66,7 @@ export function TaskProgress({
       aria-label="任务进度"
       inert={!open}
       className={cx(
-        "flex w-93.5 max-w-full flex-col overflow-hidden rounded-ui-md bg-ui-bg-raised shadow-ui-lg transition-[opacity,translate,visibility] forced-colors:border",
+        "flex w-93.5 max-w-full flex-col overflow-hidden rounded-ui-md bg-ui-bg-raised ground-ui-raised shadow-ui-lg transition-[opacity,translate,visibility] forced-colors:border",
         open
           ? "duration-ui-normal ease-ui-enter motion-safe:starting:translate-y-2 starting:opacity-0"
           : "invisible opacity-0 duration-ui-fast ease-ui-exit motion-safe:translate-y-2",

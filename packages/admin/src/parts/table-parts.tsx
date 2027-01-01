@@ -102,7 +102,7 @@ export function tableLayout<Row>(
 export const pinnedFill = (place: Place, state: string) =>
   place !== LOOSE &&
   cx(
-    "bg-ui-bg-surface before:absolute before:inset-0 before:-z-1 before:transition-colors before:duration-ui-fast",
+    "bg-(--ui-ground) before:absolute before:inset-0 before:-z-1 before:transition-colors before:duration-ui-fast",
     state,
   );
 

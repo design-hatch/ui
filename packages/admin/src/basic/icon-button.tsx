@@ -123,7 +123,7 @@ export function IconButton({
       >
         <Icon size={SIZES[size].icon} />
         {dot && (
-          <span className="absolute top-1.5 left-[19px] flex rounded-ui-full ring-1 ring-ui-bg-page">
+          <span className="absolute top-1.5 left-[19px] flex rounded-ui-full ring-1 ring-(--ui-ground)">
             <Badge type="dot" />
           </span>
         )}

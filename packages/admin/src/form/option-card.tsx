@@ -93,7 +93,7 @@ function Card({ title, description, checked, disabled, className, mark }: CardPr
       render={
         <label
           className={cx(
-            "group/check flex min-w-0 gap-3 rounded-ui-md p-4 transition-[background-color,box-shadow] duration-ui-fast forced-colors:border",
+            "group/check ground-ui-surface flex min-w-0 gap-3 rounded-ui-md p-4 transition-[background-color,box-shadow] duration-ui-fast forced-colors:border",
             disabled
               ? "bg-ui-bg-disabled"
               : checked

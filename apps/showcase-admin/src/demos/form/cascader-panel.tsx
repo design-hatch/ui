@@ -10,7 +10,7 @@ export function CascaderPanelDemo() {
   return (
     <>
       <Row label="面板">
-        <div className="max-w-full rounded-ui-md bg-ui-bg-raised shadow-ui-lg">
+        <div className="max-w-full rounded-ui-md bg-ui-bg-raised ground-ui-raised shadow-ui-lg">
           <CascaderPanel
             aria-label="地区"
             options={REGIONS}

@@ -271,7 +271,7 @@ export function AdminFrame({
       <main
         key="page"
         className={cx(
-          "relative flex min-h-0 min-w-0 flex-col overflow-hidden border-t border-ui-border-default bg-ui-bg-surface",
+          "relative flex min-h-0 min-w-0 flex-col overflow-hidden border-t border-ui-border-default bg-ui-bg-surface ground-ui-surface",
           // 没有侧栏时左右通到屏幕边，只留上边的线
           side ? "rounded-tl-ui-lg border-l" : "col-span-2",
         )}

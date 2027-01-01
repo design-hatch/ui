@@ -13,7 +13,7 @@ export function TreeSelectPanelDemo() {
   return (
     <>
       <Row label="面板">
-        <div className="rounded-ui-md bg-ui-bg-raised shadow-ui-lg">
+        <div className="rounded-ui-md bg-ui-bg-raised ground-ui-raised shadow-ui-lg">
           <TreeSelectPanel
             aria-label="部门"
             searchPlaceholder="搜索部门"

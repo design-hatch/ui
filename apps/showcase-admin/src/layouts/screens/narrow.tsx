@@ -27,12 +27,12 @@ function Framed({ on, children }: { on: typeof PHONE; children: ReactNode }) {
   const [bare] = useState(() => matchMedia(on.narrower).matches || window.self !== window.top);
   if (bare) return children;
   return (
-    <div className="flex min-h-dvh items-center justify-center overflow-auto bg-ui-bg-sunken p-6">
+    <div className="flex min-h-dvh items-center justify-center overflow-auto bg-ui-bg-sunken ground-ui-sunken p-6">
       <iframe
         title="窄屏里的样子"
         src={window.location.href}
         style={{ width: on.width, height: on.height }}
-        className="shrink-0 rounded-ui-lg bg-ui-bg-page shadow-ui-lg"
+        className="shrink-0 rounded-ui-lg bg-ui-bg-page ground-ui-page shadow-ui-lg"
       />
     </div>
   );

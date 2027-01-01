@@ -5,7 +5,7 @@ import { popMotion } from "./transitions.ts";
 
 /** 浮层的底：下拉、菜单、气泡 */
 export const floatingBox = cx(
-  "rounded-ui-md bg-ui-bg-raised shadow-ui-lg outline-none forced-colors:border",
+  "rounded-ui-md bg-ui-bg-raised ground-ui-raised shadow-ui-lg outline-none forced-colors:border",
   popMotion,
 );
 
