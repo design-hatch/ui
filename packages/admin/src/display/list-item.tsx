@@ -88,7 +88,7 @@ export function ListRow({
         "group/row relative isolate flex gap-3 rounded-ui-md p-3 text-ui-md outline-none",
         disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
         selected &&
-          "bg-ui-brand-muted [--ui-avatar-bg:var(--color-ui-bg-surface)] forced-colors:outline forced-colors:-outline-offset-1 forced-colors:outline-solid",
+          "bg-ui-brand-muted [--ui-avatar-bg:var(--color-ui-bg-surface)] [--ui-ground:var(--color-ui-brand-muted)] forced-colors:outline forced-colors:-outline-offset-1 forced-colors:outline-solid",
         className,
       )}
     >
