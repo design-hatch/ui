@@ -2,7 +2,7 @@
 
 import { use } from "react";
 import { cx, mergeClasses } from "../common/lib.ts";
-import { BadgePlace } from "../parts/badge-place.ts";
+import { BadgeSlot } from "../parts/badge-slot.ts";
 
 const pill = "h-4 min-w-4 px-1.5";
 const TONES = {
@@ -32,7 +32,7 @@ export type BadgeProps = {
 
 /** 徽标 Badge：旁边要有文字说明是什么的数量，读屏只会念这个数。放在收起的侧边栏里会自己变成圆点 */
 export function Badge({ count, max = 99, text, tone = "error", className }: BadgeProps) {
-  const place = use(BadgePlace);
+  const place = use(BadgeSlot);
   const look = TONES[tone];
   if (count !== undefined && count <= 0 && tone !== "neutral") return null;
   if (place === "folded") {

@@ -42,7 +42,7 @@ export type Layout = {
 export type Move = "up" | "down" | "left" | "right" | "pageUp" | "pageDown" | "home" | "end";
 
 /** 一组的位置：top 是标题的上边，body 是第一行的上边，bottom 是最后一行的下边 */
-export type Placed = Section & {
+export type PlacedSection = Section & {
   first: number;
   rows: number;
   top: number;
@@ -77,10 +77,10 @@ export function layoutOf(shape: Shape, width: number, count: number): Layout {
   };
 }
 
-const cache = new WeakMap<Layout, readonly Placed[]>();
+const cache = new WeakMap<Layout, readonly PlacedSection[]>();
 
 /** 每一组从哪里开始、到哪里结束。分组标题照它画 */
-export function place(layout: Layout): readonly Placed[] {
+export function sectionsOf(layout: Layout): readonly PlacedSection[] {
   const known = cache.get(layout);
   if (known) return known;
   const { columns, height, gapY, sectionGap } = layout;
@@ -102,10 +102,10 @@ export function place(layout: Layout): readonly Placed[] {
 const countOf = (layout: Layout) => layout.sections.reduce((total, { count }) => total + count, 0);
 
 export const totalHeight = (layout: Layout): number =>
-  (place(layout).at(-1)?.bottom ?? layout.top) + layout.bottom;
+  (sectionsOf(layout).at(-1)?.bottom ?? layout.top) + layout.bottom;
 
 const homeOf = (layout: Layout, index: number) =>
-  place(layout).find(({ first, count }) => index >= first && index < first + count);
+  sectionsOf(layout).find(({ first, count }) => index >= first && index < first + count);
 
 export function rectOf(layout: Layout, index: number): Rect | undefined {
   const { columns, width, height, gapX, gapY, left } = layout;
@@ -129,7 +129,7 @@ export function indexesIn(layout: Layout, area: Rect): number[] {
     Math.floor((from + size - start) / (item + gap)),
   ];
   const [firstColumn = 0, lastColumn = 0] = bounds(area.left, area.width, left, width, gapX);
-  for (const { first, count, body, bottom, rows } of place(layout)) {
+  for (const { first, count, body, bottom, rows } of sectionsOf(layout)) {
     if (bottom < area.top || body > area.top + area.height) continue;
     const [firstRow = 0, lastRow = 0] = bounds(area.top, area.height, body, height, gapY);
     for (let row = firstRow; row <= Math.min(lastRow, rows - 1); row++)
@@ -144,7 +144,7 @@ export function indexesIn(layout: Layout, area: Rect): number[] {
 /** 两行中间的缝算哪一行的：离得近的那一行。分组标题那里、最后一行下面都不算 */
 export function rowNear(layout: Layout, y: number): number | undefined {
   const { left, gapY } = layout;
-  if (y >= (place(layout).at(-1)?.bottom ?? 0)) return undefined;
+  if (y >= (sectionsOf(layout).at(-1)?.bottom ?? 0)) return undefined;
   return indexesIn(layout, { left, width: 1, top: y - gapY / 2, height: gapY })[0];
 }
 
@@ -178,7 +178,7 @@ export function step(layout: Layout, index: number, to: Move, viewport: number):
   if (next >= 0 && next < home.count) return home.first + next;
   // 下面那一行不满：还有一行就去它的最后一个
   if (to === "down" && Math.floor(at / columns) < home.rows - 1) return home.first + home.count - 1;
-  const filled = place(layout).filter((other) => other.count > 0);
+  const filled = sectionsOf(layout).filter((other) => other.count > 0);
   const other = filled[filled.indexOf(home) + (to === "down" ? 1 : -1)];
   if (!other) return index;
   const row = to === "down" ? 0 : (other.rows - 1) * columns;
@@ -224,7 +224,7 @@ export function reach(
 const OUTLINE = 4;
 
 /**
- * 滚到哪里才看得全这一项，已经看得全就是现在的位置。cover 是吸在顶上的表头、分组标题有多高。
+ * 滚到哪里才看得全这一项，已经看得全就是现在的位置。headerHeight 是吸在顶上的表头、分组标题有多高。
  * 有间隔时连着间隔露出一点，描在外面的焦点才不会被切掉；
  * 第一行、最后一行放得下时，连着外面的留白一起露出来
  */
@@ -233,18 +233,18 @@ export function scrollToShow(
   index: number,
   top: number,
   viewport: number,
-  cover = 0,
+  headerHeight = 0,
 ): number {
   const rect = rectOf(layout, index);
   if (!rect) return top;
-  const filled = place(layout).filter(({ count }) => count > 0);
+  const filled = sectionsOf(layout).filter(({ count }) => count > 0);
   const end = rect.top + rect.height;
   const spare = Math.min(layout.gapY, OUTLINE);
   const start = rect.top === filled[0]?.body ? 0 : rect.top - spare;
   const bottom = end === filled.at(-1)?.bottom ? totalHeight(layout) : end + spare;
-  const roomy = Math.min(Math.max(top, bottom - viewport), start - cover);
+  const roomy = Math.min(Math.max(top, bottom - viewport), start - headerHeight);
   // 比看得见的还高时，先保证看得到上边
-  return Math.min(Math.max(roomy, end - viewport), rect.top - cover);
+  return Math.min(Math.max(roomy, end - viewport), rect.top - headerHeight);
 }
 
 type Link = { index: number; now: number; back: Link | undefined };
@@ -279,13 +279,18 @@ export function scrollToStay(
   moved: (index: number) => number | undefined,
   top: number,
   viewport: number,
-  cover = 0,
+  headerHeight = 0,
   anchor?: number,
 ): number {
-  const edge = top + cover;
+  const edge = top + headerHeight;
   const first = rectOf(before, 0);
   const atTop = !first || edge <= first.top;
-  const seen = indexesIn(before, { left: 0, width: WIDE, top: edge, height: viewport - cover });
+  const seen = indexesIn(before, {
+    left: 0,
+    width: WIDE,
+    top: edge,
+    height: viewport - headerHeight,
+  });
   /** 原来的第 from 项现在排在 to，它还在画面上原来的地方 */
   const follow = (from: number, to: number) => {
     const [was, now] = [rectOf(before, from), rectOf(after, to)];
@@ -293,12 +298,12 @@ export function scrollToStay(
   };
   const held = anchor !== undefined && seen.includes(anchor) ? moved(anchor) : undefined;
   if (anchor !== undefined && held !== undefined)
-    return scrollToShow(after, held, atTop ? top : follow(anchor, held), viewport, cover);
+    return scrollToShow(after, held, atTop ? top : follow(anchor, held), viewport, headerHeight);
   // 停在最上面的不动，新来的才看得到
   if (atTop) return top;
   const to = Array.from({ length: countOf(before) }, (_, index) => moved(index));
   const left = to.filter((index) => index !== undefined).length;
-  if (left === 0) return scrollToShow(after, 0, top, viewport, cover);
+  if (left === 0) return scrollToShow(after, 0, top, viewport, headerHeight);
   const same = unmoved(to);
   // 重新排过序的，没有哪里还算原来的地方
   if (same.size * 2 < left) return top;

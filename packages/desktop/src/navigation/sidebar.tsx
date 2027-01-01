@@ -30,13 +30,13 @@ import {
   layerHover,
   mergeClasses,
   noDrag,
-  placeSelected,
+  currentSelected,
 } from "../common/lib.ts";
-import { placeSelectedIcon } from "../parts/selected.ts";
+import { currentSelectedIcon } from "../parts/selected.ts";
 import { NavLink } from "../common/nav-link.tsx";
 import { useDragRegion, usePlatform } from "../common/platform.tsx";
 import { Tooltip } from "../feedback/tooltip.tsx";
-import { BadgePlace } from "../parts/badge-place.ts";
+import { BadgeSlot } from "../parts/badge-slot.ts";
 import { FoldedSearch } from "../parts/folded-search.ts";
 import { sizeMotion } from "../parts/transitions.ts";
 import { useKeepInView } from "../parts/use-keep-in-view.ts";
@@ -374,7 +374,7 @@ export function SidebarItem({
         ? "font-ui-medium text-ui-text-disabled forced-colors:text-[GrayText]"
         : selected
           ? cx(
-              placeSelected,
+              currentSelected,
               "font-ui-semibold",
               "forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
             )
@@ -389,16 +389,16 @@ export function SidebarItem({
             "shrink-0",
             morph,
             collapsed ? "size-5" : "size-4",
-            selected ? placeSelectedIcon : !disabled && "text-ui-text-secondary",
+            selected ? currentSelectedIcon : !disabled && "text-ui-text-secondary",
           )}
         />
         <span className={cx("min-w-0 flex-1 truncate", morph, collapsed && "text-clip opacity-0")}>
           {children}
         </span>
         {badge && (
-          <BadgePlace value={collapsed ? "folded" : selected ? "solid" : null}>
+          <BadgeSlot value={collapsed ? "folded" : selected ? "solid" : null}>
             {collapsed ? <span className="absolute top-2 right-2 flex">{badge}</span> : badge}
-          </BadgePlace>
+          </BadgeSlot>
         )}
       </>
     ),

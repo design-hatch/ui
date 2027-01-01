@@ -5,7 +5,6 @@ import {
   indexesIn,
   type Layout,
   layoutOf,
-  place,
   reach,
   rectOf,
   rowNear,
@@ -14,6 +13,7 @@ import {
   step,
   totalHeight,
   visibleRange,
+  sectionsOf,
 } from "../packages/desktop/src/parts/list-geometry.ts";
 
 const never = () => false;
@@ -57,7 +57,7 @@ test("宫格：一行放得下几个就几个，剩下的宽度平均分", () =>
 });
 
 test("分组：标题占的高度、组和组的间隔", () => {
-  const [first, second] = place(GRID);
+  const [first, second] = sectionsOf(GRID);
   assert.deepEqual([first?.top, first?.body, first?.bottom], [8, 40, 40 + 80 * 2 + 10]);
   assert.equal(second?.top, 210 + 16);
   assert.equal(second?.first, 5);
@@ -219,7 +219,7 @@ test("点在两行中间的缝里，算近的那一行；最后一行下面、�
     300,
     4,
   );
-  const [first, , third] = place(grouped);
+  const [first, , third] = sectionsOf(grouped);
   assert.equal(rowNear(grouped, (first?.bottom ?? 0) - 33), 0);
   assert.equal(rowNear(grouped, (first?.bottom ?? 0) + 4), undefined);
   assert.equal(rowNear(grouped, (third?.top ?? 0) + 14), undefined);
@@ -228,7 +228,7 @@ test("点在两行中间的缝里，算近的那一行；最后一行下面、�
 
 /** 原来是 before 这些项、现在是 after 这些项，滚到了 top，应该再滚到哪里。一行 34，看得见 10 行 */
 const staying =
-  (cover = 0) =>
+  (headerHeight = 0) =>
   (before: number[], after: number[], top: number) => {
     const shape = { height: 32, gap: 2 };
     const [was, now] = [before, after].map(({ length }) => layoutOf(shape, 300, length));
@@ -236,7 +236,7 @@ const staying =
       const at = after.indexOf(before[index] ?? -1);
       return at < 0 ? undefined : at;
     };
-    return scrollToStay(was as Layout, now as Layout, moved, top, 340, cover);
+    return scrollToStay(was as Layout, now as Layout, moved, top, 340, headerHeight);
   };
 const HUNDRED = Array.from({ length: 100 }, (_, index) => index);
 const NEW = [-1, -2, -3];

@@ -17,7 +17,7 @@ export type ScrollAreaProps = {
   /** 外框的大小，例如 min-h-0 flex-1、max-h-60 */
   className?: string;
   /** 顶上吸着表头时写它的高度，竖的滚动条从它下面开始 */
-  coverTop?: number;
+  insetTop?: number;
   /** 滚动的那个元素：量位置、滚到某一处用 */
   viewportRef?: Ref<HTMLDivElement>;
   onScroll?: UIEventHandler<HTMLDivElement>;
@@ -33,7 +33,7 @@ export type ScrollAreaProps = {
 export function ScrollArea({
   direction = "vertical",
   className,
-  coverTop,
+  insetTop,
   viewportRef,
   onScroll,
   focusable = true,
@@ -63,17 +63,17 @@ export function ScrollArea({
           {children}
         </Base.Content>
       </Base.Viewport>
-      {direction !== "horizontal" && <Bar vertical coverTop={coverTop} />}
+      {direction !== "horizontal" && <Bar vertical insetTop={insetTop} />}
       {direction !== "vertical" && <Bar />}
       {direction === "both" && <Base.Corner />}
     </Base.Root>
   );
 }
 
-const Bar = ({ vertical = false, coverTop }: { vertical?: boolean; coverTop?: number }) => (
+const Bar = ({ vertical = false, insetTop }: { vertical?: boolean; insetTop?: number }) => (
   <Base.Scrollbar
     orientation={vertical ? "vertical" : "horizontal"}
-    style={{ marginTop: coverTop }}
+    style={{ marginTop: insetTop }}
     className={cx(
       "group/bar z-1 flex items-center rounded-ui-full transition-colors duration-ui-fast hover:bg-ui-bg-hover active:bg-ui-bg-hover",
       // 两头让开 4：铺满圆角 16 的卡片时，滑块不会被圆角切掉

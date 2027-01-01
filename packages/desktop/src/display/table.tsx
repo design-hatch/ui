@@ -159,7 +159,7 @@ export function Table<Row>({
   const boxes = checkboxes && multiple && onSelectedChange !== undefined;
   const side = padded ? SIDE : 0;
   /** 吸在顶上的有多高 */
-  const cover = HEADER + (padded ? TOP : 0);
+  const headerHeight = HEADER + (padded ? TOP : 0);
   const box = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => box.current as HTMLDivElement, []);
   const viewport = useRef<HTMLDivElement>(null);
@@ -177,10 +177,10 @@ export function Table<Row>({
     [loading, rows, rowKey, rowLabel, rowDisabled, rowFolder],
   );
   const shape = useMemo(
-    () => ({ height, gap: GAP, top: cover + GAP, side, bottom: side }),
-    [height, cover, side],
+    () => ({ height, gap: GAP, top: headerHeight + GAP, side, bottom: side }),
+    [height, headerHeight, side],
   );
-  const collection = useCollection({ ...options, items, shape, cover, root: box, body });
+  const collection = useCollection({ ...options, items, shape, headerHeight, root: box, body });
   const filled = items.length > 0;
 
   const [ownWidths, setOwnWidths] = useState<TableWidths>({});
@@ -286,7 +286,7 @@ export function Table<Row>({
       </span>
       <ScrollArea
         className="min-h-0 flex-1"
-        coverTop={cover}
+        insetTop={headerHeight}
         focusable={false}
         viewportRef={viewport}
       >
@@ -300,7 +300,7 @@ export function Table<Row>({
           style={{
             height: filled
               ? collection.height
-              : cover + (loading ? LOADING_MIN * (height + GAP) : EMPTY),
+              : headerHeight + (loading ? LOADING_MIN * (height + GAP) : EMPTY),
           }}
         >
           <div
@@ -473,7 +473,7 @@ export function Table<Row>({
             // 空的表格也能停上来粘贴。描边画在这里，画在外面会被表头盖住一截
             "after:pointer-events-none after:absolute after:inset-x-0 after:top-0 after:rounded-ui-md after:-outline-offset-2 after:outline-ui-border-focus not-in-data-pointer:group-focus-visible/table:after:outline-2 not-in-data-pointer:group-has-[[role=grid]:focus-visible]/table:after:outline-2",
           )}
-          style={{ top: cover }}
+          style={{ top: headerHeight }}
         >
           {loading ? (
             Array.from({ length: LOADING_ROWS }, (_, index) => (

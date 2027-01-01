@@ -61,14 +61,14 @@ export function ownScroller(
   return scroller && scroller.scrollHeight - body.offsetHeight < 64 ? scroller : undefined;
 }
 
-/** 滚到看得全这一项，已经看得全就不动。cover 是吸在顶上的表头有多高 */
+/** 滚到看得全这一项，已经看得全就不动。headerHeight 是吸在顶上的表头有多高 */
 export function revealItem(
   body: HTMLElement,
   /** 滚哪几层，从里到外 */
   scrollers: readonly Element[],
   layout: Layout,
   index: number,
-  cover: number,
+  headerHeight: number,
 ) {
   scrollers.forEach((scroller, depth) => {
     const rect = body.getBoundingClientRect();
@@ -78,7 +78,13 @@ export function revealItem(
         ? 0
         : scroller.getBoundingClientRect().top + scroller.clientTop * zoom;
     const top = (edge - rect.top) / zoom;
-    const next = scrollToShow(layout, index, top, scroller.clientHeight, depth === 0 ? cover : 0);
+    const next = scrollToShow(
+      layout,
+      index,
+      top,
+      scroller.clientHeight,
+      depth === 0 ? headerHeight : 0,
+    );
     if (Math.abs(next - top) >= 1) scroller.scrollBy({ top: next - top, behavior: "instant" });
   });
 }

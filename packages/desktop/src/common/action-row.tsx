@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ActionPlace } from "../parts/action-place.ts";
+import { ActionSlot } from "../parts/action-slot.ts";
 import { mergeClasses } from "./lib.ts";
 import { usePlatform } from "./platform.tsx";
 
@@ -21,7 +21,7 @@ export type ActionRowProps = {
  */
 export function ActionRow({ primary, cancel, other, className }: ActionRowProps) {
   const mac = usePlatform() === "mac";
-  const third = other && <ActionPlace value="other">{other}</ActionPlace>;
+  const third = other && <ActionSlot value="other">{other}</ActionSlot>;
   return (
     <div className={mergeClasses("flex flex-wrap items-center justify-end gap-2", className)}>
       {mac ? (

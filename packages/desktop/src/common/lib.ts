@@ -78,8 +78,8 @@ export const lockedText =
 export const lockedFill =
   "in-[fieldset:disabled]:bg-ui-bg-disabled in-[fieldset:disabled]:shadow-none";
 
-/** 选中的位置：侧边栏、文件树、大纲 */
-export const placeSelected =
+/** 现在在哪一项：侧边栏、文件树、大纲 */
+export const currentSelected =
   "bg-ui-brand-solid text-ui-brand-on-solid in-data-window-inactive:bg-ui-bg-sunken in-data-window-inactive:text-ui-text-primary";
 
 /**

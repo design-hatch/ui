@@ -13,7 +13,7 @@
 
 ## 样子
 
-- 选中分两种：现在在哪里（侧边栏、文件树）用 `lib.ts` 的 `placeSelected`，实心品牌色；选中了哪些（表格行、文件）用 `parts/selected.ts` 的 `contentSelected`，浅底色。
+- 选中分两种：现在在哪里（侧边栏、文件树）用 `lib.ts` 的 `currentSelected`，实心品牌色；选中了哪些（表格行、文件）用 `parts/selected.ts` 的 `contentSelected`，浅底色。
 - 组件里的样式和外面传的 `className`、`classNames` 用 `mergeClasses` 接，外面写的生效。它也会去掉组件自己写重了的：同一处先写 `pr-2` 又写 `px-3`，只剩后一个，要把更具体的写在后面。
 - 图标按钮排成一排、放不下要收进“更多”的，用 `parts/tools.tsx`，只收数组：每一个在外面是按钮，收进去是菜单项，要排在一起才算得出收几个。
 - 放在哪种底上由容器的 `ground-ui-*` 说，见[放在哪种底上](../conventions.md#放在哪种底上)。桌面端在 `theme.css` 里多加了两组：键帽读 `--ui-kbd-*`，分割线读 `--ui-divider`；输入框里的键帽换成 `--ui-field-kbd-*`，由 `field-box.ts` 换。次要按钮和 `subtle` 的图标按钮读 `--ui-soft-*`，所以没有“白底”这种变体；卡片封面上的操作由 `Card` 写 `ground-ui-image`。分段按钮的 `elevated` 高度、圆角都不同，是另一种样子，不跟着底色换。

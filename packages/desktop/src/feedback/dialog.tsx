@@ -19,7 +19,7 @@ import {
 import { ActionRow } from "../common/action-row.tsx";
 import { Button, type PlainButtonProps } from "../basic/button.tsx";
 import { cx, focusInner, isVisible, mergeClasses, noDrag, thinScroll } from "../common/lib.ts";
-import { ActionPlace } from "../parts/action-place.ts";
+import { ActionSlot } from "../parts/action-slot.ts";
 import { useDialogFocus } from "../parts/dialog-focus.ts";
 import { backdrop, modalMark } from "../parts/floating.ts";
 import { keepEvents } from "../parts/keep-events.ts";
@@ -423,7 +423,7 @@ export type DialogCloseProps = Omit<PlainButtonProps, "type" | "loading" | "onCl
 export function DialogClose({ variant, disabled, onClick, ...rest }: DialogCloseProps) {
   const id = useId();
   const { busy, close } = use(DialogContext);
-  const other = use(ActionPlace) === "other";
+  const other = use(ActionSlot) === "other";
   const mac = usePlatform() === "mac";
   return (
     <Button

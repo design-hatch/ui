@@ -1,7 +1,7 @@
-// 选中的一项里面的东西怎么换颜色。选中的位置用 lib.ts 的 placeSelected
+// 选中的一项里面的东西怎么换颜色。现在在哪一项用 lib.ts 的 currentSelected
 
-/** 选中的位置里的图标，和 placeSelected 一起用 */
-export const placeSelectedIcon =
+/** 现在在的那一项里的图标，和 currentSelected 一起用 */
+export const currentSelectedIcon =
   "text-ui-brand-on-solid in-data-window-inactive:text-ui-text-secondary";
 
 /** 选中的内容：表格行、列表项、文件。同一个元素上另写 data-picked */

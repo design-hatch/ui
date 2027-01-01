@@ -1,6 +1,6 @@
 import { cx, focusInner } from "../common/lib.ts";
 
-// 列表、表格、树、宫格里一项的样子。选中的底色用 lib.ts 的 contentSelected、placeSelected
+// 列表、表格、树、宫格里一项的样子。选中的底色用 lib.ts 的 contentSelected、currentSelected
 
 /**
  * 键盘停在这一项。正在用鼠标时不画：按下 Shift 要连选的那一刻，浏览器会把停着的一项也算成键盘焦点。

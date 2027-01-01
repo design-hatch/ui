@@ -10,7 +10,7 @@ import {
   useMemo,
   useRef,
 } from "react";
-import { cx, mergeClasses, placeSelected } from "../common/lib.ts";
+import { cx, mergeClasses, currentSelected } from "../common/lib.ts";
 import { contentSelected } from "../parts/selected.ts";
 import { FileLabel } from "../common/file-label.tsx";
 import { GridRowContext } from "../parts/grid-row.ts";
@@ -119,7 +119,7 @@ export function Grid<Item extends CollectionItem>({
     ...options,
     items,
     shape,
-    cover: shown ? HEADER : 0,
+    headerHeight: shown ? HEADER : 0,
     role,
     root,
     body,
@@ -141,7 +141,7 @@ export function Grid<Item extends CollectionItem>({
         focusable={false}
         // 直接放在窗口底色上的，滚动的地方往外多占一点，焦点和影子才不会被切掉
         className={cx("min-h-0 flex-1", !padded && "-mt-1 -mr-3 -ml-1")}
-        coverTop={shown ? HEADER : undefined}
+        insetTop={shown ? HEADER : undefined}
       >
         <div className={cx(!padded && "pt-1 pr-3 pl-1")}>
           <div
@@ -291,7 +291,7 @@ export function GridTitle({ children, className }: GridTitleProps) {
       data-name=""
       className={mergeClasses(
         "flex min-h-6 max-w-full items-center rounded-ui-sm px-2 text-ui-sm",
-        locked ? "text-ui-text-disabled" : picked ? placeSelected : "text-ui-text-primary",
+        locked ? "text-ui-text-disabled" : picked ? currentSelected : "text-ui-text-primary",
         className,
       )}
     >

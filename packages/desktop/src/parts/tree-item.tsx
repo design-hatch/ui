@@ -2,8 +2,8 @@
 
 import { ChevronDown, ChevronRight, CircleAlert, File, Folder, FolderOpen } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
-import { cx, focusEdge, mergeClasses, placeSelected } from "../common/lib.ts";
-import { placeSelectedIcon } from "./selected.ts";
+import { cx, focusEdge, mergeClasses, currentSelected } from "../common/lib.ts";
+import { currentSelectedIcon } from "./selected.ts";
 import { FileLabel } from "../common/file-label.tsx";
 import { itemDrop, itemPicked } from "./item-look.ts";
 import { isFolder, type TreeRow } from "./tree-data.ts";
@@ -53,7 +53,7 @@ export function TreeItem({
   const iconColor = disabled
     ? "text-ui-text-disabled"
     : solid
-      ? placeSelectedIcon
+      ? currentSelectedIcon
       : "text-ui-text-secondary";
   return (
     <div
@@ -71,7 +71,7 @@ export function TreeItem({
             : solid
               ? // 实心底上，焦点画成离边 2 的一圈白线。灰底时换回来
                 cx(
-                  placeSelected,
+                  currentSelected,
                   "font-ui-medium focus-visible:-outline-offset-4 focus-visible:outline-ui-brand-on-solid in-data-window-inactive:focus-visible:outline-ui-border-focus",
                 )
               : cx(
@@ -113,7 +113,7 @@ export function TreeItem({
             <span title="没有加载出来，再展开一次重试" className="flex">
               <CircleAlert
                 size={16}
-                className={cx(solid ? placeSelectedIcon : "text-ui-error-text")}
+                className={cx(solid ? currentSelectedIcon : "text-ui-error-text")}
               />
             </span>
           )}
