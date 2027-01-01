@@ -3,9 +3,9 @@ import { Pressable, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated from "react-native-reanimated";
 import { haptic } from "@ui/base-native/haptics";
-import { closeOpenRow } from "@ui/base-native/open-row";
+import { closeOpenRow } from "../parts/open-row";
 import { usePressable } from "@ui/base-native/pressable";
-import { useSwipeRow } from "@ui/base-native/swipe-row";
+import { useSwipeRow } from "../parts/use-swipe-row";
 import { TrashIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { motion } from "../common/motion";
@@ -149,7 +149,7 @@ export function SwipeAction({
         <View {...swipe.row}>
           <Animated.View style={swipe.slide}>
             {children}
-            {swipe.cover && <Pressable {...swipe.cover} />}
+            {swipe.shield && <Pressable {...swipe.shield} />}
           </Animated.View>
           <Animated.View {...swipe.strip}>
             <View

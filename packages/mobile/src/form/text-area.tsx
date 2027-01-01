@@ -1,4 +1,5 @@
-import { Pressable, View } from "react-native";
+import { useState } from "react";
+import { View } from "react-native";
 import {
   FieldLabel,
   FieldNote,
@@ -9,7 +10,7 @@ import {
   type InputProps,
 } from "../parts/field-box";
 import { isLabelCollapsed } from "../parts/label-state";
-import { useTextInput } from "@ui/base-native/text-input";
+import { InputBox } from "@ui/base-native/text-input";
 import { useDisabled, useSunken } from "../common/environment";
 import { cx, useColor } from "../common/lib";
 import { Text, TextInput } from "../common/text";
@@ -43,33 +44,28 @@ export function TextArea({
   maxLines = 6,
   className,
   placeholder,
-  onFocus,
-  onBlur,
-  autoFocus: wantsFocus,
   ...rest
 }: TextAreaProps) {
+  const [focused, setFocused] = useState(false);
   const disabled = useDisabled(wantsDisabled);
-  const input = useTextInput({
-    value,
-    onChangeText,
-    disabled,
-    autoFocus: wantsFocus,
-    onFocus,
-    onBlur,
-  });
-  const { focused, empty } = input;
-  const collapsed = isLabelCollapsed({ empty, active: focused, error, disabled, placeholder });
   const sunken = useSunken(wantsSunken);
-  const state = { active: focused, error, disabled, sunken };
   // 凹陷底色上的占位文字深一档，不然对比度不到 4.5
   const placeholderColor = useColor(
     disabled ? "text-disabled" : sunken ? "text-secondary" : "text-tertiary",
   );
   const caretColor = useColor("border-focus");
+  const collapsed = isLabelCollapsed({
+    empty: value === "",
+    active: focused,
+    error,
+    disabled,
+    placeholder,
+  });
+  const state = { active: focused, error, disabled, sunken };
 
   return (
     <View className={cx("gap-1.5", className)}>
-      <Pressable {...input.box} className="min-h-32 gap-0.5 px-4 py-3">
+      <InputBox disabled={disabled} className="min-h-32 gap-0.5 px-4 py-3">
         <FieldSurface disabled={disabled} sunken={sunken} error={Boolean(error)} />
         <View className="flex-row items-start gap-3">
           <View className="flex-1">
@@ -84,7 +80,10 @@ export function TextArea({
         </View>
         <TextInput
           {...rest}
-          {...input.field}
+          value={value}
+          onChangeText={onChangeText}
+          onFocusChange={setFocused}
+          editable={!disabled}
           multiline
           maxLength={maxLength}
           // 一直传着，只换颜色：iOS 的多行输入框不会为后来才有的提示文字重新排版，那样看不到
@@ -116,7 +115,7 @@ export function TextArea({
           </Text>
         )}
         <FieldOutline active={focused} error={Boolean(error)} />
-      </Pressable>
+      </InputBox>
       <FieldNote helper={helper} error={error} disabled={disabled} />
     </View>
   );

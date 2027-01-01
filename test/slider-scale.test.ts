@@ -5,7 +5,7 @@ import {
   nearestKnob,
   ratioAt,
   snapToStep,
-} from "../packages/base-native/src/picker/internal/slider-scale.ts";
+} from "../packages/mobile/src/parts/slider-scale.ts";
 
 test("落到最近的一格，不超出两头，没有小数误差", () => {
   assert.equal(snapToStep(23, { min: 0, max: 100, step: 5 }), 25);

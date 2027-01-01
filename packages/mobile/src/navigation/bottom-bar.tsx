@@ -1,5 +1,5 @@
 import { useKeyboardOverlap } from "@ui/base-native/keyboard";
-import { usePageBars } from "@ui/base-native/page-bars";
+import { usePageBars } from "../parts/page-bars";
 import { usePressable } from "@ui/base-native/pressable";
 import { type ComponentRef, type ReactNode, useRef } from "react";
 import { Pressable, View } from "react-native";

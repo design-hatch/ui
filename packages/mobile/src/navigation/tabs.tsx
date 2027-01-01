@@ -1,5 +1,5 @@
 import { usePressable } from "@ui/base-native/pressable";
-import { useTabStrip } from "@ui/base-native/tab-strip";
+import { useTabStrip } from "../parts/use-tab-strip";
 import { type LayoutChangeEvent, Pressable, ScrollView, View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { cx } from "../common/lib";

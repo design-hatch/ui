@@ -4,7 +4,7 @@ import {
   createToastQueue,
   TOAST_STAY,
   toastRaise,
-} from "../packages/base-native/src/overlay/internal/toast-queue.ts";
+} from "../packages/mobile/src/parts/toast-queue.ts";
 
 function setup(context: TestContext) {
   context.mock.timers.enable({ apis: ["setTimeout"] });
