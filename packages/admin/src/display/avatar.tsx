@@ -60,7 +60,8 @@ export function Avatar({
   );
   if (!badge) return avatar;
   return (
-    <span className="relative inline-flex shrink-0">
+    // h-fit：放在一排里不跟着拉高，角标才贴着头像的角
+    <span className="relative inline-flex h-fit shrink-0">
       {avatar}
       <span
         className={cx(
