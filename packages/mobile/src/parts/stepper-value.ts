@@ -4,7 +4,7 @@
  * 只有计算，不含界面，也不引用会在 Node 里加载不了的包，所以 test/ 里能直接测。
  */
 
-import { clamp } from "../../internal/range";
+import { clamp } from "./range";
 
 /** 输入框里打的字只留数字 */
 export function digitsOf(text: string): string {

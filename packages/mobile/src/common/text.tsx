@@ -1,5 +1,5 @@
 import { Text as BaseText } from "@ui/base-native/text";
-import { TextInput as BaseTextInput } from "@ui/base-native/text-input";
+import { Input, type InputProps } from "@ui/base-native/text-input";
 import { type ComponentProps, use } from "react";
 import { unstable_TextAncestorContext as TextAncestorContext } from "react-native";
 import { type Tone, useToneToken } from "./environment";
@@ -12,9 +12,8 @@ import { useCustomRegularFont } from "../parts/theme-variables";
 /**
  * 项目换了 regular 这一档时，没写字体和字重的文字也要跟着换。
  * 没换时什么都不补：Android 上写明 400 和不写，字的位置会差出不到一个像素。
- * 直接用基础库的输入框部件时，类名先过一遍它
  */
-export function useRegular(className: string | undefined) {
+function useRegular(className: string | undefined) {
   const custom = useCustomRegularFont();
   return custom && !hasFont(className) ? cx("font-ui-regular", className) : className;
 }
@@ -65,6 +64,7 @@ function TonedText({ tone, className, ...props }: TonedTextProps) {
   );
 }
 
-export function TextInput(props: ComponentProps<typeof BaseTextInput>) {
-  return <BaseTextInput {...props} className={useRegular(props.className)} />;
+/** 输入框，组件和应用都用它。在浮层里也能直接写 autoFocus */
+export function TextInput(props: InputProps) {
+  return <Input {...props} className={useRegular(props.className)} />;
 }

@@ -1,17 +1,11 @@
-import {
-  type ComponentProps,
-  type ComponentRef,
-  type Ref,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from "react";
+import { type ComponentProps, type ComponentRef, type Ref, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FieldOutline, FieldSurface } from "@ui/mobile/field";
 import { ArrowUpIcon, PlusIcon } from "@ui/mobile/icons";
-import { useAutoFocus, useKeyboardOverlap } from "@ui/base-native/keyboard";
+import { useKeyboardOverlap } from "@ui/base-native/keyboard";
 import { usePressable } from "@ui/base-native/pressable";
+import { InputBox } from "@ui/base-native/text-input";
 import { cx, type IconComponent, useColor } from "@ui/mobile/lib";
 import { PressLayer } from "@ui/mobile/press-layer";
 import { TextInput } from "@ui/mobile/text";
@@ -23,7 +17,15 @@ const LINE = 24;
 /** 系统输入框的属性原样传下去；这里列出的由组件自己管 */
 type InputProps = Omit<
   ComponentProps<typeof TextInput>,
-  "value" | "onChangeText" | "editable" | "readOnly" | "className" | "style" | "multiline" | "ref"
+  | "value"
+  | "onChangeText"
+  | "onFocusChange"
+  | "editable"
+  | "readOnly"
+  | "className"
+  | "style"
+  | "multiline"
+  | "ref"
 >;
 
 export type MessageInputProps = InputProps & {
@@ -58,15 +60,9 @@ export function MessageInput({
   ref,
   className,
   testID,
-  onFocus,
-  onBlur,
-  autoFocus: wantsFocus,
   ...input
 }: MessageInputProps) {
   const bar = useRef<ComponentRef<typeof View>>(null);
-  const field = useRef<ComponentRef<typeof TextInput>>(null);
-  useImperativeHandle(ref, () => field.current!);
-  const autoFocus = useAutoFocus(field, wantsFocus);
   const [focused, setFocused] = useState(false);
   const insets = useSafeAreaInsets();
   const sides = useSides();
@@ -87,18 +83,13 @@ export function MessageInput({
       )}
     >
       <View className="px-4 pb-1 pt-2">
-        <Pressable
-          disabled={disabled}
-          onPress={() => field.current?.focus()}
-          className="min-h-ui-control-lg flex-row items-end gap-1 p-1"
-        >
+        <InputBox disabled={disabled} className="min-h-ui-control-lg flex-row items-end gap-1 p-1">
           <FieldSurface raised disabled={disabled} className="rounded-ui-3xl" />
           {onAdd && <RoundButton icon={PlusIcon} disabled={disabled} onPress={onAdd} />}
           <View className="min-h-ui-control-md flex-1 justify-center px-2 py-2">
             <TextInput
               {...input}
-              ref={field}
-              autoFocus={autoFocus}
+              ref={ref}
               testID={testID}
               multiline
               editable={!disabled}
@@ -107,14 +98,7 @@ export function MessageInput({
               placeholder={placeholder}
               placeholderTextColor={placeholderColor}
               selectionColor={caretColor}
-              onFocus={(event) => {
-                setFocused(true);
-                onFocus?.(event);
-              }}
-              onBlur={(event) => {
-                setFocused(false);
-                onBlur?.(event);
-              }}
+              onFocusChange={setFocused}
               style={{ maxHeight: 5 * LINE }}
               className={cx(
                 // iOS 的多行输入框把字压在行的底部，整体上移 2 才和设计稿一样高
@@ -130,7 +114,7 @@ export function MessageInput({
             onPress={onSend}
           />
           <FieldOutline active={focused} className="rounded-ui-3xl" />
-        </Pressable>
+        </InputBox>
       </View>
     </View>
   );

@@ -33,10 +33,7 @@
 | `press/`   | `haptics`          | `haptic`、`setHaptics`                                                                       |
 | `input/`   | `text`             | `Text`                                                                                       |
 | `input/`   | `keyboard`         | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`                                       |
-| `input/`   | `text-input`       | `Root`、`Box`、`Input`、`TextInput`，类型 `TextInputHandle`                                  |
-| `input/`   | `stepper`          | `Root`、`Decrease`、`Input`、`Increase`                                                      |
-| `input/`   | `otp`              | `Root`、`Input`                                                                              |
-| `input/`   | `search-field`     | `Root`、`Box`、`Input`、`Clear`、`Cancel`、`useSearch`                                       |
+| `input/`   | `text-input`       | `Input`、`InputBox`，类型 `InputInstance`                                                    |
 | `picker/`  | `calendar`         | `useCalendar`，类型 `CalendarRange`、`DayState`                                              |
 | `picker/`  | `slider`           | `useSlider`，类型 `SliderRange`                                                              |
 | `picker/`  | `wheel`            | `useWheel`、`useWheelRow`，类型 `WheelRows`、`ByDistance`                                    |
@@ -72,7 +69,7 @@
 ## 几条共同的规则
 
 - **只返回状态和要展开的属性**，不替组件库决定结构。hook 的返回值里，属性按用在哪个部件上分开放，例如 `usePressable` 的 `props` 展开到 `Pressable` 上；组件库照样可以在后面写自己的属性。
-- **几个节点要一起配合的做成部件**：文本框、步进器、验证码和搜索框。整个引进来用，例如 `import * as Search from "@ui/base-native/search-field"`，写成 `<Search.Root>`。部件不带样式，也不定怎么排，由组件库摆放、写类名；它自己管的属性不能从外面传，不用记展开的先后。要按状态画的，把 `Root` 的 `children` 写成函数，和 `Pressable` 一样。
+- **部件不带样式**：`Input`、`InputBox`、`Overlay` 这几个直接写成标签，样式和里面怎么排由组件库写。
 - **不带外观**：基础库里不出现类名、颜色值和字号，不引用 `nativewind`。要画东西的地方由组件库传进来，例如 `Overlay` 的 `backdrop`。
 - **动效的数值由组件库传**：组件库用 `createMotion` 做出一份动效，基础库里要放动画的部件都有一个 `motion` 参数收它。基础库里没有全局的动效设置。
 - **整个应用只有一份基础库**：弹层排队、轻提示这类状态是共用的。组件库把基础库写在 `peerDependencies` 里，由应用安装。
@@ -112,7 +109,7 @@
   - 变化时和键盘一起移动；Android 不给时长，键盘出来以后直接到位。
   - 出现时键盘已经开着，也要算上。
 - **`isKeyboardOpen(metrics)`**：键盘是不是真的开着。iOS 上没开也会报“出现”：转屏、折叠时报的是原来的位置，没贴着屏幕底边；打开“首选交叉淡出过渡效果”以后位置会报成 0。这两种都算没开。Android 上报了就是开着。
-- **`useAutoFocus(ref, autoFocus)`**：一出现就开始输入。返回值传给输入框的 `autoFocus`，不直接传使用方给的那个：Android 上浮层刚出现时系统不给它键盘，只有光标，要等窗口能弹键盘了再聚焦。只看刚出现的那一下，之后 `autoFocus` 再变不管。
+- **`useAutoFocus(ref, autoFocus)`**：一出现就开始输入。`Input` 已经用了它，直接用系统的 `TextInput` 时才自己写，返回值传给它的 `autoFocus`：Android 上浮层刚出现时系统不给它键盘，只有光标，要等窗口能弹键盘了再聚焦。只看刚出现的那一下，之后 `autoFocus` 再变不管。
 - 所在的窗口能不能弹键盘由 `Overlay` 告诉它，见“浮层”；写在页面里的一直是能。
 
 ## 浮层排队
@@ -301,18 +298,16 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 输入
 
-文件：`input/text-input.tsx`。几种输入共用的部件在 `input/internal/input-parts.tsx`，焦点在 `input/internal/use-text-input.ts`。
+文件：`input/text-input.tsx`。
 
-一个单行或多行输入框。`Root` 收文字、禁用、只读、`autoFocus` 和 `ref`，自己不画东西；`Box` 是包住整个框的 `Pressable`，`Input` 是输入框，都写在 `Root` 里面。`Root` 的 `children` 写成函数时拿到 `focused` 和 `empty`。标签放在哪里、要不要给提示文字让位、描边怎么画、出错是什么样子由组件库定。
+`Input` 是系统的 `TextInput`，属性都一样，单行多行都能用；`InputBox` 是包住它的框，框里还有标签、图标、按钮时用。标签放在哪里、要不要给提示文字让位、描边怎么画、出错是什么样子由组件库定。
 
-- **点哪里都能输入**：点框里任何地方都让输入框聚焦；禁用和只读时不能。框不到 48 高时上下补够点按区域，按画出来的实际高度算，和“按压”同一条规则；左右已经够宽，不补。
-- **焦点**：`focused` 跟着输入框的聚焦和失焦变。使用方传的 `onFocus`、`onBlur` 照样会调用。使用方通过 `ref` 只能让它开始输入（`focus`），拿不到系统的输入框。
-- **自动聚焦**：`autoFocus` 经过 `useAutoFocus`，在浮层里也能弹出键盘。
-- **还没填**：`empty` 是一个字都没有，只填了空格也算填了。
-- 基础库不碰提示文字、光标颜色和文字样式，这些由组件库写在输入框上。
+- **点哪里都能输入**：点 `InputBox` 里任何地方都让里面的 `Input` 开始输入；`editable` 是假或者 `readOnly` 时不能。框不到 48 高时上下补够点按区域，按画出来的实际高度算，和“按压”同一条规则；左右已经够宽，不补。一个框里只放一个 `Input`。
+- **焦点**：`onFocusChange` 开始输入时给 true，结束时给 false，先于 `onFocus`、`onBlur` 调用。`ref` 拿到的是系统的输入框；组件库自己的文本框只给使用方 `focus`。
+- **自动聚焦**：`autoFocus` 在浮层里也能弹出键盘，见“键盘”的 `useAutoFocus`。
+- **字号固定**：不跟随系统的字号设置。
+- **iOS 的单行输入框**：系统会按行高把文字压到底部，所以把行高设为 0，也就是不限制；多行的不管。
 - **框里自己的按钮**（清空、显示密码、区号）是单独的控件；框禁用或只读时要不要跟着不能点，由放按钮的一方决定。区号这类业务内容由应用拼好放进来。
-- **多行**：用法一样，`multiline` 由组件库写在输入框上，点框里空白的地方也能输入。
-- **验证码**：一格一个数字、真正的输入框透明地盖在格子上面时，不用 `Box`，见“验证码的输入”。
 
 ## 一排紧挨着的控件
 
@@ -334,28 +329,27 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 数字步进器
 
-文件：`input/stepper.tsx`，能算的部分在 `input/internal/stepper-value.ts`。
+文件：组件库的 `form/stepper.tsx`，能算的部分在 `parts/stepper-value.ts`。
 
 - 中间的数字能直接输入，只认数字。输到范围内马上交出去：Android 收起键盘后焦点还在，等离开才交的话，直接点保存会拿到旧的数。超出范围的离开时收回来；清空后离开，保留原来的数。
 - 输到一半就点加减，从刚输入的数算起。到了上下限，那一边不能点。
-- **部件**：`Root` 收数、上下限和步长，`Decrease`、`Increase` 是加减按钮，`Input` 是中间的输入框。`Root` 的函数参数有 `shown`（输入框里显示的字，用来撑开宽度）、`canDecrease`、`canIncrease`（用来画不能点的样子）。
+
+测试：`test/form-values.test.ts`。
 
 ## 验证码的输入
 
-文件：`input/otp.tsx`，能算的部分在 `input/internal/otp-digits.ts`。
+文件：组件库的 `form/otp-field.tsx`，能算的部分在 `parts/otp-digits.ts`。
 
-- 只留数字、不超过位数（粘贴的内容可能带空格和文字），填满时调用一次 `onComplete`，出错时保留已填的；光标一直在最后，删除从最后一格删起。
-- **部件**：`Root` 收文字和位数，`Input` 是真正的输入框，由组件库透明地盖在格子上，格子由组件库画。`Root` 的函数参数 `current` 是光标在第几格，没在填或已经填满时没有。
+- 真正的输入框只有一个，透明地盖在格子上。只留数字、不超过位数（粘贴的内容可能带空格和文字），填满时调用一次 `onComplete`，出错时保留已填的；光标一直在最后，删除从最后一格删起。
+
+测试：`test/form-values.test.ts`。
 
 ## 搜索框
 
-文件：`input/search-field.tsx`。
+文件：组件库的 `form/search-field.tsx`。
 
-- **`Root`**：收文字、禁用、`autoFocus` 和 `onCancel`。
-- **`Box`、`Input`**：和“输入”里的一样。
-- **`Clear`**：有字并且能改时才出现，点了清空，接着输入。
-- **`Cancel`**：点了先清空、收起键盘，再调用 `onCancel`。它不会自己消失，离开时的动画归组件库：看 `cancelling`（正在输入，并且没有关掉 `cancelable`）决定什么时候放它。
-- **`useSearch`**：状态和 `Root` 的函数参数一样，给 `Root` 里面单独写的组件用，例如要放动画的“取消”。
+- **清除**：有字并且能改时才出现，点了清空，接着输入。
+- **取消**：正在输入、并且没有关掉 `cancelable` 时出现。点了先清空、收起键盘，再调用 `onCancel`。
 
 ## 日历
 
@@ -365,14 +359,11 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 - 超出 `min`、`max` 的日子不能选，也翻不过去；`isDisabled` 单独禁用某些天。
 - 一段日期：先点开始，再点结束；第三次点、点了开始以前的日子，重新开始。中间禁用的日子也算在里面。
 
-测试：`test/calendar-days.test.ts`、`test/form-values.test.ts`（步进器、验证码）。
+测试：`test/calendar-days.test.ts`。
 
 ## 文字
 
-文件：`input/text.tsx`，输入框 `TextInput` 在 `input/text-input.tsx`。组件库包一层加上自己的样式再用，应用用组件库的那一个。
-
-- **字号固定**：文字和输入框都不跟随系统的字号设置。
-- **iOS 的单行输入框**：系统会按行高把文字压到底部，所以把行高设为 0，也就是不限制；多行的不管。
+文件：`input/text.tsx`。字号固定，不跟随系统的字号设置。组件库包一层加上自己的样式再用，应用用组件库的那一个。
 
 ## 震动
 

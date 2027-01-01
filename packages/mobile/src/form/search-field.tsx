@@ -1,13 +1,14 @@
-import { View } from "react-native";
+import { useRef, useState } from "react";
+import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import * as Search from "@ui/base-native/search-field";
+import { usePressable } from "@ui/base-native/pressable";
+import { InputBox, type InputInstance } from "@ui/base-native/text-input";
 import { FieldOutline, FieldSurface, type InputProps } from "../parts/field-box";
 import { CircleXIcon, SearchIcon } from "../common/icons";
 import { useDisabled, useSunken } from "../common/environment";
 import { cx, useColor } from "../common/lib";
 import { usePresence } from "../common/motion";
-import { Text } from "../common/text";
-import { Input } from "../parts/input";
+import { Text, TextInput } from "../common/text";
 
 /** 按键盘上的“搜索”时调用 onSubmitEditing */
 export type SearchFieldProps = InputProps & {
@@ -32,16 +33,15 @@ export function SearchField({
   value,
   onChangeText,
   onCancel,
-  cancelable,
+  cancelable = true,
   disabled: wantsDisabled,
   sunken: wantsSunken,
   className,
   placeholder = "搜索",
-  onFocus,
-  onBlur,
-  autoFocus,
   ...rest
 }: SearchFieldProps) {
+  const input = useRef<InputInstance>(null);
+  const [focused, setFocused] = useState(false);
   const disabled = useDisabled(wantsDisabled);
   const sunken = useSunken(wantsSunken);
   const iconColor = useColor(disabled ? "text-disabled" : "text-secondary");
@@ -51,50 +51,77 @@ export function SearchField({
   );
   const caretColor = useColor("border-focus");
 
+  const clear = () => {
+    onChangeText?.("");
+    // 清空以后接着输入
+    input.current?.focus();
+  };
+  const cancel = () => {
+    onChangeText?.("");
+    input.current?.blur();
+    onCancel?.();
+  };
+
   return (
-    <Search.Root
-      value={value}
-      onChangeText={onChangeText}
-      disabled={disabled}
-      autoFocus={autoFocus}
-      onFocus={onFocus}
-      onBlur={onBlur}
-      cancelable={cancelable}
-      onCancel={onCancel}
-    >
-      {({ focused }) => (
-        <View className={cx("flex-row", className)}>
-          <Search.Box className="min-h-ui-control-lg flex-1 flex-row items-center gap-2 px-4">
-            <FieldSurface disabled={disabled} sunken={sunken} className="rounded-ui-full" />
-            <SearchIcon size={20} color={iconColor} />
-            <Input
-              returnKeyType="search"
-              autoCapitalize="none"
-              {...rest}
-              placeholder={placeholder}
-              placeholderTextColor={placeholderColor}
-              selectionColor={caretColor}
-              className={cx(
-                "min-h-ui-control-lg flex-1 p-0 text-ui-lg",
-                disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
-              )}
-            />
-            <Search.Clear>
-              <CircleXIcon size={20} color={iconColor} />
-            </Search.Clear>
-            <FieldOutline active={focused} className="rounded-ui-full" />
-          </Search.Box>
-          <CancelSlot />
-        </View>
-      )}
-    </Search.Root>
+    <View className={cx("flex-row", className)}>
+      <InputBox
+        disabled={disabled}
+        className="min-h-ui-control-lg flex-1 flex-row items-center gap-2 px-4"
+      >
+        <FieldSurface disabled={disabled} sunken={sunken} className="rounded-ui-full" />
+        <SearchIcon size={20} color={iconColor} />
+        <TextInput
+          returnKeyType="search"
+          autoCapitalize="none"
+          {...rest}
+          ref={input}
+          value={value}
+          onChangeText={onChangeText}
+          onFocusChange={setFocused}
+          editable={!disabled}
+          placeholder={placeholder}
+          placeholderTextColor={placeholderColor}
+          selectionColor={caretColor}
+          className={cx(
+            "min-h-ui-control-lg flex-1 p-0 text-ui-lg",
+            disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+          )}
+        />
+        {value !== "" && !disabled && <ClearButton color={iconColor} onPress={clear} />}
+        <FieldOutline active={focused} className="rounded-ui-full" />
+      </InputBox>
+      <CancelButton visible={focused && cancelable} onPress={cancel} />
+    </View>
   );
 }
 
+type ClearButtonProps = {
+  /** 图标的颜色 */
+  color: string;
+  /** 点按时清空文字 */
+  onPress: () => void;
+};
+
+function ClearButton({ color, onPress }: ClearButtonProps) {
+  const button = usePressable({ onPress });
+  return (
+    <Pressable {...button.props}>
+      <CircleXIcon size={20} color={color} />
+    </Pressable>
+  );
+}
+
+type CancelButtonProps = {
+  /** 正在输入时显示，变了就放展开或收起的动画 */
+  visible: boolean;
+  /** 点按时取消搜索 */
+  onPress: () => void;
+};
+
 /** “取消”靠左放着、宽度按自己的文字算，外面这层从 0 展开到这么宽 */
-function CancelSlot() {
-  const { cancelling } = Search.useSearch();
-  const presence = usePresence(cancelling);
+function CancelButton({ visible, onPress }: CancelButtonProps) {
+  const button = usePressable({ onPress });
+  const presence = usePresence(visible);
   const width = useSharedValue(0);
   const reveal = useAnimatedStyle(() => ({
     width: presence.progress.get() * width.get(),
@@ -104,7 +131,8 @@ function CancelSlot() {
 
   return (
     <Animated.View style={[{ flexDirection: "row", overflow: "hidden" }, reveal]}>
-      <Search.Cancel
+      <Pressable
+        {...button.props}
         onLayout={(event) => width.set(event.nativeEvent.layout.width)}
         // 文字加左边的留白不到 48 宽，右边补一点
         hitSlop={{ right: 4 }}
@@ -121,7 +149,7 @@ function CancelSlot() {
             取消
           </Text>
         )}
-      </Search.Cancel>
+      </Pressable>
     </Animated.View>
   );
 }

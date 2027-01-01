@@ -1,59 +1,88 @@
 /*
- * 一个单行或多行输入框的部件：焦点和点按。规格见 docs/mobile/behavior.md。
+ * 输入框，和包住它的那个框。规格见 docs/mobile/behavior.md。
  *
- * 整个引进来用：import * as Field from "@ui/base-native/text-input"，写成 <Field.Root>、<Field.Box>。
- * 标签、提示文字、出错的样子和描边由组件库定。不需要 Root 管焦点的输入框直接用 TextInput。
+ * 标签、提示文字、出错的样子和描边由组件库定。框里还有别的东西时才要 InputBox，输入框单独也能用。
  */
 
-import type { ComponentPropsWithRef } from "react";
-import { Platform, TextInput as RNTextInput } from "react-native";
-import { InputContext, type PartsChildren, renderParts, useInput } from "./internal/input-parts";
 import {
-  type TextInputOptions,
-  type TextInputState,
-  useTextInput,
-} from "./internal/use-text-input";
+  type ComponentPropsWithRef,
+  type ComponentRef,
+  createContext,
+  type RefObject,
+  use,
+  useImperativeHandle,
+  useRef,
+} from "react";
+import { Platform, Pressable, type PressableProps, TextInput } from "react-native";
+import { useTouchArea } from "../press/internal/touch-area";
+import { useAutoFocus } from "./keyboard";
 
-export { Box, type BoxProps } from "./internal/input-parts";
-export type { TextInputHandle } from "./internal/use-text-input";
+/** 系统的输入框，写在 Input 的 ref 上拿到的就是它 */
+export type InputInstance = ComponentRef<typeof TextInput>;
 
-export type FieldState = {
-  /** 正在输入 */
-  focused: boolean;
-  /** 还没填 */
-  empty: boolean;
+/** 框里现在能输入的那个输入框，由 InputBox 提供。不在框里时是 null */
+const InputBoxContext = createContext<RefObject<InputInstance | null> | null>(null);
+
+export type InputProps = ComponentPropsWithRef<typeof TextInput> & {
+  /** 开始输入时参数是 true，结束时是 false。onFocus、onBlur 照样会调用 */
+  onFocusChange?: (focused: boolean) => void;
 };
 
-export type RootProps = TextInputOptions & {
-  /** 里面放 Box 和 Input，怎么排都行。要按状态画的写成函数，参数是 FieldState */
-  children: PartsChildren<FieldState>;
-};
-
-/** 最外面，管文字和焦点，自己不画任何东西 */
-export function Root({ children, ...options }: RootProps) {
-  const input = useTextInput(options);
-  return <InputContext value={input}>{renderParts(children, input)}</InputContext>;
-}
-
-export type InputProps = Omit<TextInputProps, keyof TextInputState["field"] | "readOnly">;
-
-/** 输入框。文字、焦点和禁用都写在 Root 上，提示文字、颜色和键盘写在这里 */
-export function Input(props: InputProps) {
-  const { field } = useInput();
-  return <TextInput {...props} {...field} />;
-}
-
-export type TextInputProps = ComponentPropsWithRef<typeof RNTextInput>;
-
-/** 组件库的输入框都从这里来，字号不跟随系统的字号设置。写在 Root 里面的用 Input */
-export function TextInput(props: TextInputProps) {
+/** 系统的 TextInput，抹平几处系统差异：字号不跟随系统，在浮层里也能自动聚焦，iOS 单行的文字不会被压到底部 */
+export function Input({
+  ref,
+  autoFocus: wantsFocus,
+  onFocusChange,
+  onFocus,
+  onBlur,
+  ...props
+}: InputProps) {
+  const own = useRef<InputInstance>(null);
+  useImperativeHandle(ref, () => own.current as InputInstance, []);
+  const autoFocus = useAutoFocus(own, wantsFocus);
+  const editable = props.editable ?? !props.readOnly;
+  // 不能填的时候不交给框，点框就没有反应
+  useImperativeHandle<InputInstance | null, InputInstance | null>(
+    use(InputBoxContext),
+    () => (editable ? own.current : null),
+    [editable],
+  );
   // iOS 的单行输入框会按行高把文字压到底部，行高设为 0 即不限制
   const singleLineOnIos = Platform.OS === "ios" && !props.multiline;
   return (
-    <RNTextInput
+    <TextInput
       allowFontScaling={false}
       {...props}
+      ref={own}
+      autoFocus={autoFocus}
+      onFocus={(event) => {
+        onFocusChange?.(true);
+        onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        onFocusChange?.(false);
+        onBlur?.(event);
+      }}
       style={singleLineOnIos ? [props.style, { lineHeight: 0 }] : props.style}
     />
+  );
+}
+
+export type InputBoxProps = Omit<PressableProps, "hitSlop" | "onLayout" | "onPress">;
+
+/** 包住输入框的那个框，点里面任何地方都让里面的 Input 开始输入。只放一个 Input */
+export function InputBox(props: InputBoxProps) {
+  const input = useRef<InputInstance>(null);
+  const { slop, measure } = useTouchArea();
+  return (
+    <InputBoxContext value={input}>
+      <Pressable
+        {...props}
+        // 左右已经够宽，只补上下
+        hitSlop={slop === undefined ? undefined : { top: slop, bottom: slop }}
+        onLayout={measure}
+        onPress={() => input.current?.focus()}
+      />
+    </InputBoxContext>
   );
 }
