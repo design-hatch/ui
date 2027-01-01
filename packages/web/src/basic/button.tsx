@@ -43,7 +43,8 @@ const LOOKS: Record<ButtonVariant, Look> = {
     rest: "bg-ui-error-solid text-ui-error-on-solid",
     live: "transition-colors duration-ui-fast hover:bg-ui-error-solid-hover active:bg-ui-error-solid-pressed",
     disabled: gray,
-    spinner: "text-ui-error-on-solid [--ui-spinner-track:0.3]",
+    // 跟着按钮的字：高对比度下字换成系统的颜色，写死的白色会看不见
+    spinner: "text-current [--ui-spinner-track:0.3]",
   },
 };
 
