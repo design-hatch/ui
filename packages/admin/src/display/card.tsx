@@ -57,6 +57,10 @@ export type CardProps = BoxProps &
     };
   };
 
+/** 按钮里的字外面管不到：标题省略成一行还是几行，按钮照着做 */
+const fit =
+  "max-w-full [display:inherit] [overflow:inherit] [text-overflow:inherit] [-webkit-box-orient:inherit] [-webkit-line-clamp:inherit]";
+
 const onHover =
   "opacity-0 transition-opacity duration-ui-fast group-hover/card:opacity-100 group-has-focus-visible/card:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100";
 
@@ -158,8 +162,7 @@ export function Card({
                 classNames?.title,
               )}
             >
-              {/* 按钮要自己省略，外面的标题管不到它 */}
-              {live ? main(title, "max-w-full truncate align-bottom") : title}
+              {live ? main(title, fit) : title}
             </Title>
             {badge}
             {description && (
