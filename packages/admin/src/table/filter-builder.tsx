@@ -50,6 +50,12 @@ export type FilterBuilderProps = {
   onSaveView?: (query: FilterQuery) => void;
   /** 写在“匹配”那一行的左边，例如气泡里的“筛选”。对话框已经有标题，不用传 */
   title?: string;
+  /** 一个条件都没有时 */
+  emptyText?: string;
+  addLabel?: string;
+  saveLabel?: string;
+  resetLabel?: string;
+  applyLabel?: string;
   /** 只用来排布。宽 648，放不下时跟着变窄，每个条件排成两行 */
   className?: string;
 };
@@ -65,7 +71,7 @@ const JOINS = [
 
 /**
  * 高级筛选面板 FilterBuilder：几个条件一起筛选，可以要求全部满足，也可以满足一个就行。
- * 没有填完的条件不生效，也不拦住别的。放进气泡卡片（加 fit）或对话框里用
+ * 没有填完的条件不生效，也不拦住别的。放进气泡卡片（width="auto"）或对话框里用
  */
 export function FilterBuilder({
   fields,
@@ -75,6 +81,11 @@ export function FilterBuilder({
   onReset,
   onSaveView,
   title,
+  emptyText = "还没有条件",
+  addLabel = "添加条件",
+  saveLabel = "保存为视图",
+  resetLabel = "重置",
+  applyLabel = "应用",
   className,
 }: FilterBuilderProps) {
   const { match, rules } = value;
@@ -147,7 +158,7 @@ export function FilterBuilder({
         </div>
       </div>
       {rules.length === 0 ? (
-        <p className="text-ui-sm text-ui-text-secondary">还没有条件</p>
+        <p className="text-ui-sm text-ui-text-secondary">{emptyText}</p>
       ) : (
         <div className="flex flex-col gap-4 @xl:gap-2">
           {rules.map((rule, index) => {
@@ -239,7 +250,7 @@ export function FilterBuilder({
             onValueChange({ match, rules: addRule(fields, rules) });
           }}
         >
-          添加条件
+          {addLabel}
         </Button>
       </div>
       {onApply && (
@@ -252,7 +263,7 @@ export function FilterBuilder({
                 disabled={filled.rules.length === 0}
                 onClick={() => onSaveView(filled)}
               >
-                保存为视图
+                {saveLabel}
               </Button>
             )}
             <div className="ml-auto flex gap-2">
@@ -264,9 +275,9 @@ export function FilterBuilder({
                   else onValueChange({ match: "all", rules: [] });
                 }}
               >
-                重置
+                {resetLabel}
               </Button>
-              <Button onClick={() => onApply(filled)}>应用</Button>
+              <Button onClick={() => onApply(filled)}>{applyLabel}</Button>
             </div>
           </div>
         </>

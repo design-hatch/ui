@@ -68,6 +68,7 @@ export type DateFieldProps = DatePanelBase & {
         value: DateRange | null;
         /** 清空、写错或者只写了一头时是 null */
         onValueChange: (value: DateRange | null) => void;
+        placeholders?: readonly [from: string, to: string];
         /** 快捷项，不传就是今天、近 7 天这些，传空的就没有 */
         presets?: readonly RangePreset[];
       }
@@ -97,7 +98,7 @@ export function DateField(props: DateFieldProps) {
     "aria-label": label,
     ...rest
   } = props;
-  const { min, max, isDateDisabled, minuteStep } = rest;
+  const { min, max, isDateDisabled, minuteStep, todayLabel, cancelLabel, confirmLabel } = rest;
   const ranged = rest.type === "range";
   const type = ranged ? "date" : (rest.type ?? "date");
   const given = ranged
@@ -255,7 +256,16 @@ export function DateField(props: DateFieldProps) {
 
   // 正在写的认得出时，面板跟着翻到那一天
   const live = texts?.map((text) => parseDateText(type, text) ?? "");
-  const panel = { min, max, isDateDisabled, minuteStep, onCancel: () => setOpen(false) };
+  const panel = {
+    min,
+    max,
+    isDateDisabled,
+    minuteStep,
+    todayLabel,
+    cancelLabel,
+    confirmLabel,
+    onCancel: () => setOpen(false),
+  };
   const pick = (next: string[]) => {
     accept(next);
     setOpen(false);
@@ -306,7 +316,9 @@ export function DateField(props: DateFieldProps) {
           {...input(0)}
           name={name}
           placeholder={
-            rest.type === "range" ? "开始日期" : (rest.placeholder ?? TEXTS[type].placeholder)
+            rest.type === "range"
+              ? (rest.placeholders?.[0] ?? "开始日期")
+              : (rest.placeholder ?? TEXTS[type].placeholder)
           }
           aria-label={ranged && label ? `${label}，开始日期` : label}
           render={({ name: field, ...own }: ComponentProps<"input">) => (
@@ -321,10 +333,14 @@ export function DateField(props: DateFieldProps) {
             </>
           )}
         />
-        {ranged && (
+        {rest.type === "range" && (
           <>
             <span className={disabled ? "text-ui-text-disabled" : "text-ui-text-tertiary"}>至</span>
-            <input {...input(1)} placeholder="结束日期" aria-label="结束日期" />
+            <input
+              {...input(1)}
+              placeholder={rest.placeholders?.[1] ?? "结束日期"}
+              aria-label="结束日期"
+            />
           </>
         )}
         {clearable && !disabled && shown.some(Boolean) && (

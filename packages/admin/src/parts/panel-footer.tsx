@@ -9,6 +9,8 @@ export type PanelFooterProps = {
   onDone: () => void;
   /** 点“确定”才生效时传，键盘也能停到两个按钮上 */
   confirm?: boolean;
+  clearLabel?: string;
+  confirmLabel?: string;
 };
 
 /**
@@ -21,6 +23,8 @@ export function PanelFooter({
   onClear,
   onDone,
   confirm = false,
+  clearLabel = "清空",
+  confirmLabel = "确定",
 }: PanelFooterProps): ReactNode {
   const tabIndex = confirm ? 0 : -1;
   return (
@@ -49,10 +53,10 @@ export function PanelFooter({
             onClear();
           }}
         >
-          清空
+          {clearLabel}
         </Button>
         <Button size="sm" tabIndex={tabIndex} onClick={onDone}>
-          确定
+          {confirmLabel}
         </Button>
       </span>
     </div>

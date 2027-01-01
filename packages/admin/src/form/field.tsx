@@ -35,6 +35,7 @@ export type FieldProps = {
   required?: boolean;
   /** 大多数都要填、只有几项可以不填时，给可以不填的标上 */
   optional?: boolean;
+  optionalText?: string;
   /** 解释这一项是什么，悬停问号时出现。要不要填、怎么填写在 description 里 */
   help?: string;
   /** 标题行的右边，例如“忘记密码”。标签在左边时没有地方放，不显示 */
@@ -58,6 +59,7 @@ export function Field({
   layout = "top",
   required = false,
   optional = false,
+  optionalText = "选填",
   help,
   trailing,
   description,
@@ -111,7 +113,7 @@ export function Field({
                 </button>
               </Tooltip>
             )}
-            {optional && <span className="text-ui-xs text-ui-text-tertiary">选填</span>}
+            {optional && <span className="text-ui-xs text-ui-text-tertiary">{optionalText}</span>}
             {top && trailing && (
               <div className="ml-auto flex shrink-0 items-center gap-2 pl-2 text-ui-sm text-ui-text-secondary">
                 {trailing}

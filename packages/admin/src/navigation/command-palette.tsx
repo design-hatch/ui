@@ -41,6 +41,11 @@ export type CommandPaletteProps = {
   /** 按这个快捷键打开和关上，一般是 mod+k */
   shortcut?: string;
   placeholder?: string;
+  /** 没输入、groups 也是空的时 */
+  idleText?: string;
+  /** 没搜到时写的一句和下面的小字 */
+  emptyText?: (query: string) => string;
+  emptyHint?: string;
   /**
    * 由页面搜索时传：输入停顿后触发，清空时传空字符串；搜到的放进 groups。
    * 不传就在 groups 里按文字找
@@ -79,6 +84,9 @@ export function CommandPalette({ open, onOpenChange, shortcut, ...rest }: Comman
 function Content({
   groups,
   placeholder = "搜索页面、数据或操作",
+  idleText = "输入关键词开始搜索",
+  emptyText = (text) => `没有找到“${text}”`,
+  emptyHint = "换个关键词，或检查拼写",
   onSearch,
   loading = false,
   onClose,
@@ -167,13 +175,9 @@ function Content({
           {busy ? (
             <Note icon={<Spinner size={24} tone="neutral" />} title="正在搜索" />
           ) : keyword === "" ? (
-            <Note icon={<Search size={24} />} title="输入关键词开始搜索" />
+            <Note icon={<Search size={24} />} title={idleText} />
           ) : (
-            <Note
-              icon={<SearchX size={24} />}
-              title={`没有找到“${keyword}”`}
-              description="换个关键词，或检查拼写"
-            />
+            <Note icon={<SearchX size={24} />} title={emptyText(keyword)} description={emptyHint} />
           )}
         </div>
       </Autocomplete.Empty>

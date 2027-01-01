@@ -36,6 +36,8 @@ export type ColumnSettingsProps = {
   /** 传了才有“恢复默认” */
   onReset?: () => void;
   align?: "start" | "center" | "end";
+  title?: string;
+  resetLabel?: string;
 };
 
 /** 列设置面板 ColumnSettings：勾选显示哪些列，拖动调整顺序，图钉固定到左侧。键盘停在拖动的把手上按 ↑ ↓ 移动 */
@@ -45,6 +47,8 @@ export function ColumnSettings({
   onValueChange,
   onReset,
   align = "end",
+  title = "列设置",
+  resetLabel = "恢复默认",
 }: ColumnSettingsProps) {
   const popup = useRef<HTMLDivElement>(null);
   return (
@@ -71,11 +75,11 @@ export function ColumnSettings({
           >
             <div className="flex items-center justify-between px-2 pt-2 pb-1">
               <Popover.Title className="text-ui-md font-ui-semibold text-ui-text-primary">
-                列设置
+                {title}
               </Popover.Title>
               {onReset && (
                 <Button variant="ghost" size="sm" onClick={onReset}>
-                  恢复默认
+                  {resetLabel}
                 </Button>
               )}
             </div>

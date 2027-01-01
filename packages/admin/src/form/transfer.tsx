@@ -32,6 +32,8 @@ export type TransferProps = {
   titles?: readonly [from: string, to: string];
   /** 例如“搜索成员” */
   searchPlaceholder?: string;
+  /** 两栏空着时各写什么 */
+  emptyTexts?: readonly [from: string, to: string];
   /** 放在表单项里不用传，跟着表单项的错误走 */
   error?: boolean;
   disabled?: boolean;
@@ -53,6 +55,7 @@ export function Transfer({
   onValueChange,
   titles = ["可选", "已选"],
   searchPlaceholder = "搜索",
+  emptyTexts = ["没有可选的了", "还没有选择"],
   error,
   disabled: own,
   name,
@@ -118,7 +121,7 @@ export function Transfer({
                 {...side}
                 title={titles[0]}
                 options={from}
-                empty="没有可选的了"
+                empty={emptyTexts[0]}
                 onCheckedChange={(next) => check(from, next)}
               />
               <div className="flex gap-2 @xl:flex-col">
@@ -148,7 +151,7 @@ export function Transfer({
                 {...side}
                 title={titles[1]}
                 options={to}
-                empty="还没有选择"
+                empty={emptyTexts[1]}
                 onCheckedChange={(next) => check(to, next)}
               />
             </div>

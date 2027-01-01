@@ -81,10 +81,12 @@ export type TopMenuProps = {
   items: readonly TopMenuItem[];
   /** 当前那一项的 key */
   current?: string;
+  /** 放不下的收在这个按钮里 */
+  moreLabel?: string;
 };
 
 /** 顶部导航和混合导航的一级菜单 */
-export function TopMenu({ items, current }: TopMenuProps) {
+export function TopMenu({ items, current, moreLabel = "更多" }: TopMenuProps) {
   const shown = items.length > MAX ? items.slice(0, MAX - 1) : items;
   const rest = items.slice(shown.length);
   const inRest = rest.some(({ key }) => key === current);
@@ -121,7 +123,7 @@ export function TopMenu({ items, current }: TopMenuProps) {
         <DropdownMenu
           trigger={
             <button type="button" className={menuItem(inRest)}>
-              更多
+              {moreLabel}
               <Ellipsis size={16} />
             </button>
           }

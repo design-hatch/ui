@@ -14,8 +14,10 @@ export type PaginationProps =
       type?: "full";
       /** 一共多少条 */
       total: number;
-      /** 总数的单位，默认“条”。核对导入的文件时写“行” */
+      /** 总数和每页条数的单位，默认“条”。核对导入的文件时写“行” */
       unit?: string;
+      /** 页数多时，输入页码的框前面 */
+      jumpLabel?: string;
       pageSize: number;
       /** 传了才能改每页条数。改完一般回到第 1 页 */
       onPageSizeChange?: (pageSize: number) => void;
@@ -27,6 +29,8 @@ export type PaginationProps =
       type: "cursor";
       onPrevious?: () => void;
       onNext?: () => void;
+      previousLabel?: string;
+      nextLabel?: string;
     };
 
 /** 分页 Pagination：固定在表格底部，不随数据行滚动。手机上放不下一排页码，写成“2 / 65” */
@@ -35,10 +39,10 @@ export function Pagination(props: PaginationProps) {
     return (
       <nav aria-label="分页" className="flex justify-end gap-2">
         <Button variant="outline" disabled={!props.onPrevious} onClick={props.onPrevious}>
-          上一页
+          {props.previousLabel ?? "上一页"}
         </Button>
         <Button variant="outline" disabled={!props.onNext} onClick={props.onNext}>
-          下一页
+          {props.nextLabel ?? "下一页"}
         </Button>
       </nav>
     );
@@ -57,6 +61,7 @@ export function Pagination(props: PaginationProps) {
     onPageChange,
     total,
     unit = "条",
+    jumpLabel = "跳至",
     pageSize,
     onPageSizeChange,
     pageSizes = [20, 50, 100],
@@ -70,7 +75,7 @@ export function Pagination(props: PaginationProps) {
       {onPageSizeChange && (
         <SelectField
           aria-label="每页条数"
-          options={pageSizes.map((size) => ({ value: String(size), label: `${size} 条/页` }))}
+          options={pageSizes.map((size) => ({ value: String(size), label: `${size} ${unit}/页` }))}
           value={String(pageSize)}
           onValueChange={(size) => onPageSizeChange(Number(size))}
           className="w-28"
@@ -103,7 +108,7 @@ export function Pagination(props: PaginationProps) {
         )}
         <Step to={page + 1} count={count} onPageChange={onPageChange} next />
       </div>
-      {count > MOST && <Jump count={count} onPageChange={onPageChange} />}
+      {count > MOST && <Jump label={jumpLabel} count={count} onPageChange={onPageChange} />}
     </nav>
   );
 }
@@ -174,11 +179,19 @@ function Step({ to, count, onPageChange, next = false }: StepProps) {
 }
 
 /** 输入页码按回车。超出范围时去最近的一页 */
-function Jump({ count, onPageChange }: { count: number; onPageChange: (page: number) => void }) {
+function Jump({
+  label,
+  count,
+  onPageChange,
+}: {
+  label: string;
+  count: number;
+  onPageChange: (page: number) => void;
+}) {
   const [text, setText] = useState("");
   return (
     <label className="flex items-center gap-2 text-ui-sm whitespace-nowrap text-ui-text-secondary">
-      跳至
+      {label}
       <TextField
         inputMode="numeric"
         placeholder="页码"

@@ -62,6 +62,9 @@ export type CodeEditorProps = {
   readOnly?: boolean;
   /** 代码区跟着内容长高，到这么高以后在里面滚动 */
   maxHeight?: number;
+  formatLabel?: string;
+  /** 只读时标题旁边的标签 */
+  readOnlyLabel?: string;
   name?: string;
   /** 只用来排布 */
   className?: string;
@@ -94,6 +97,8 @@ export function CodeEditor({
   disabled: own,
   readOnly = false,
   maxHeight = 400,
+  formatLabel = "格式化",
+  readOnlyLabel = "只读",
   name,
   className,
 }: CodeEditorProps) {
@@ -202,7 +207,7 @@ export function CodeEditor({
           className={cx("shrink-0", disabled ? "text-ui-text-disabled" : "text-ui-text-secondary")}
         />
         <span className="min-w-0 truncate font-ui-mono text-ui-sm font-ui-medium">{fileName}</span>
-        {readOnly && <Tag size="sm">只读</Tag>}
+        {readOnly && <Tag size="sm">{readOnlyLabel}</Tag>}
         <span className="ml-auto flex shrink-0 items-center gap-2">
           {!readOnly && (isJson || format) && (
             <Button
@@ -212,7 +217,7 @@ export function CodeEditor({
               loading={busy}
               onClick={() => void runFormat()}
             >
-              格式化
+              {formatLabel}
             </Button>
           )}
           <CopyButton view={view} disabled={disabled} />

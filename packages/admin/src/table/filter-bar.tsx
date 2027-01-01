@@ -114,6 +114,8 @@ export type FilterBarProps = {
   onEditingChange?: (key: string | null) => void;
   /** 条件都去掉以后，这一条会跟着收起时用：焦点放到哪里，例如表格 */
   focusWhenEmpty?: RefObject<HTMLElement | null>;
+  addLabel?: string;
+  clearLabel?: string;
   className?: string;
 };
 
@@ -130,6 +132,8 @@ export function FilterBar({
   editing,
   onEditingChange,
   focusWhenEmpty,
+  addLabel = "添加条件",
+  clearLabel = "清空",
   className,
 }: FilterBarProps) {
   const [own, setOwn] = useState<string | null>(null);
@@ -191,7 +195,7 @@ export function FilterBar({
               )}
             >
               <Plus size={14} />
-              添加条件
+              {addLabel}
             </button>
           }
         >
@@ -211,7 +215,7 @@ export function FilterBar({
             onClear();
           }}
         >
-          清空
+          {clearLabel}
         </Button>
       )}
     </div>

@@ -29,6 +29,10 @@ export type DatePanelBase = DateLimits & {
   isDateDisabled?: (day: string) => boolean;
   /** datetime、time 的分钟隔几分一个 */
   minuteStep?: number;
+  /** 要点确定才生效的，底部的几个按钮 */
+  todayLabel?: string;
+  cancelLabel?: string;
+  confirmLabel?: string;
 };
 
 export type DatePanelProps = DatePanelBase & {
@@ -109,6 +113,9 @@ function DateTimePanel({
   isDateDisabled,
   minuteStep = 5,
   onCancel,
+  todayLabel = "今天",
+  cancelLabel,
+  confirmLabel,
   className,
 }: Single) {
   const limits = { min, max };
@@ -153,6 +160,8 @@ function DateTimePanel({
         </div>
       </div>
       <Foot
+        cancelLabel={cancelLabel}
+        confirmLabel={confirmLabel}
         onCancel={() => {
           setDraft({ day: value?.slice(0, 10) ?? null, time: value?.slice(11) ?? null });
           onCancel?.();
@@ -170,7 +179,7 @@ function DateTimePanel({
             focusOuter,
           )}
         >
-          今天
+          {todayLabel}
         </BaseButton>
       </Foot>
     </div>
@@ -193,6 +202,8 @@ function RangePanel({
   presets = rangePresets(),
   months: fixed,
   onCancel,
+  cancelLabel,
+  confirmLabel,
   className,
 }: Range) {
   const wide = useWide();
@@ -273,6 +284,8 @@ function RangePanel({
         />
       </div>
       <Foot
+        cancelLabel={cancelLabel}
+        confirmLabel={confirmLabel}
         onCancel={() => {
           reset();
           onCancel?.();
@@ -308,7 +321,15 @@ function MonthPanel({ value, onValueChange, min, max, isDateDisabled, className 
   );
 }
 
-function TimePanel({ value, onValueChange, min, max, minuteStep = 5, className }: Single) {
+function TimePanel({
+  value,
+  onValueChange,
+  min,
+  max,
+  minuteStep = 5,
+  confirmLabel = "确定",
+  className,
+}: Single) {
   const [draft, setDraft] = useDraft(value, value);
   const off = (time: string) => !within(time, { min, max });
   return (
@@ -322,30 +343,36 @@ function TimePanel({ value, onValueChange, min, max, minuteStep = 5, className }
           disabled={draft === null || off(draft)}
           onClick={() => draft && onValueChange(draft)}
         >
-          确定
+          {confirmLabel}
         </Button>
       </div>
     </div>
   );
 }
 
-type FootProps = {
+type FootProps = Pick<DatePanelBase, "cancelLabel" | "confirmLabel"> & {
   children: ReactNode;
   onCancel: () => void;
   onConfirm: (() => void) | undefined;
 };
 
 /** 要点确定才生效的面板底部。onConfirm 没有时，确定不能点 */
-function Foot({ children, onCancel, onConfirm }: FootProps) {
+function Foot({
+  children,
+  onCancel,
+  onConfirm,
+  cancelLabel = "取消",
+  confirmLabel = "确定",
+}: FootProps) {
   return (
     <div className="flex items-center justify-between gap-2 border-t border-ui-border-default px-3 py-2">
       {children}
       <span className="flex gap-2">
         <Button variant="outline" size="sm" onClick={onCancel}>
-          取消
+          {cancelLabel}
         </Button>
         <Button size="sm" disabled={!onConfirm} onClick={onConfirm}>
-          确定
+          {confirmLabel}
         </Button>
       </span>
     </div>

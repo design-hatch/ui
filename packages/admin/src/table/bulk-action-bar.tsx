@@ -22,6 +22,11 @@ export type BulkActionBarProps = {
   onClear: () => void;
   /** 操作，用 sm 按钮；删除放最后，用 danger */
   children: ReactNode;
+  /** “已选 N 项”换成别的字。count 已经排好格式，例如 1,284 */
+  countText?: (count: string, all: boolean) => string;
+  /** “选择全部 N 项” */
+  selectAllText?: (total: string) => string;
+  selectPageLabel?: string;
   className?: string;
 };
 
@@ -36,6 +41,9 @@ export function BulkActionBar({
   onSelectPage,
   onClear,
   children,
+  countText = (shown, whole) => `已选${whole ? "全部" : ""} ${shown} 项`,
+  selectAllText = (shown) => `选择全部 ${shown} 项`,
+  selectPageLabel = "只选本页",
   className,
 }: BulkActionBarProps) {
   const open = count > 0;
@@ -69,19 +77,19 @@ export function BulkActionBar({
         role="status"
         className="text-ui-md font-ui-medium whitespace-nowrap text-ui-text-primary"
       >
-        {now.all ? `已选全部 ${format(now.count)} 项` : `已选 ${format(now.count)} 项`}
+        {countText(format(now.count), now.all)}
       </span>
       {now.all
         ? onSelectPage && (
             <Button variant="ghost" size="sm" onClick={onSelectPage}>
-              只选本页
+              {selectPageLabel}
             </Button>
           )
         : onSelectAll &&
           total !== undefined &&
           total > now.count && (
             <Button variant="ghost" size="sm" onClick={onSelectAll}>
-              选择全部 {format(total)} 项
+              {selectAllText(format(total))}
             </Button>
           )}
       <Divider orientation="vertical" />

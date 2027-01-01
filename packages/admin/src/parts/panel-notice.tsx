@@ -14,8 +14,8 @@ export const PanelLoading = () => (
   <PanelNotice icon={<Spinner tone="neutral" />}>正在加载</PanelNotice>
 );
 
-export const PanelNoMatch = () => (
+export const PanelNoMatch = ({ children = "没有匹配的选项" }: { children?: string }) => (
   <PanelNotice icon={<SearchX size={20} className="text-ui-text-tertiary" />}>
-    没有匹配的选项
+    {children}
   </PanelNotice>
 );

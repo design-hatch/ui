@@ -37,6 +37,12 @@ export type MultiSelectProps<Value extends string> = {
   loading?: boolean;
   /** 面板里带搜索。不传时，选项超过 10 个就带 */
   searchable?: boolean;
+  searchPlaceholder?: string;
+  /** 一个选项都没有，或者没搜到时 */
+  emptyText?: string;
+  /** 面板底部的两个按钮 */
+  clearLabel?: string;
+  confirmLabel?: string;
   /** 一出现就展开着 */
   defaultOpen?: boolean;
   /** 既没有放在表单项里，又没有 label 时要写 */
@@ -65,6 +71,10 @@ export function MultiSelect<Value extends string>({
   disabled: own,
   loading = false,
   searchable,
+  searchPlaceholder,
+  emptyText,
+  clearLabel,
+  confirmLabel,
   defaultOpen = false,
   name,
   className,
@@ -139,6 +149,8 @@ export function MultiSelect<Value extends string>({
         options={options}
         loading={loading}
         search={search}
+        searchPlaceholder={searchPlaceholder}
+        emptyText={emptyText}
         footer={
           <PanelFooter
             count={picked.length}
@@ -149,6 +161,8 @@ export function MultiSelect<Value extends string>({
               setOpen(false);
             }}
             confirm={confirms}
+            clearLabel={clearLabel}
+            confirmLabel={confirmLabel}
           />
         }
         className={classNames?.panel}

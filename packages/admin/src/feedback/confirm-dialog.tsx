@@ -19,6 +19,8 @@ export type ConfirmDialogProps = {
   message: ReactNode;
   /** 影响特别大时，要求照着输入这几个字才能继续，通常是对象的名称 */
   typeToConfirm?: string;
+  /** 输入框上面的一句，默认“输入“某某”继续” */
+  typeLabel?: string;
   /** 写动作，例如“删除” */
   confirmLabel: string;
   cancelLabel?: string;
@@ -44,6 +46,7 @@ export function ConfirmDialog({
   title,
   message,
   typeToConfirm,
+  typeLabel = `输入“${typeToConfirm}”继续`,
   confirmLabel,
   cancelLabel = "取消",
   onConfirm,
@@ -106,7 +109,7 @@ export function ConfirmDialog({
               </AlertDialog.Description>
               {typeToConfirm !== undefined && (
                 <label className="flex flex-col gap-1.5 pt-2 text-ui-sm text-ui-text-primary">
-                  输入“{typeToConfirm}”继续
+                  {typeLabel}
                   <TextField
                     ref={input}
                     value={typed}

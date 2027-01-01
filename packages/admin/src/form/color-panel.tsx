@@ -36,6 +36,9 @@ export type ColorPanelProps = {
   onValueCommitted?: (value: string) => void;
   /** 预设色，一行 8 个。先给预设，都不合适才往下自己调 */
   presets?: readonly ColorPreset[];
+  /** 有预设色时，两块上面的小标题 */
+  presetsTitle?: string;
+  customTitle?: string;
   /** 读屏念的名称 */
   "aria-label"?: string;
 };
@@ -57,6 +60,8 @@ export function ColorPanel({
   onValueChange,
   onValueCommitted,
   presets = [],
+  presetsTitle = "预设",
+  customTitle = "自定义",
   "aria-label": label = "颜色",
 }: ColorPanelProps) {
   const hex = parseColor(value) ?? FALLBACK;
@@ -108,10 +113,10 @@ export function ColorPanel({
           {presets.length > 0 && (
             <>
               <p id={heading} className={title}>
-                预设
+                {presetsTitle}
               </p>
               <Presets labelledBy={heading} presets={presets} value={hex} onChoose={choose} />
-              <p className={title}>自定义</p>
+              <p className={title}>{customTitle}</p>
             </>
           )}
           <Area hsv={current} color={hex} onChange={adjust} onCommit={commit} />

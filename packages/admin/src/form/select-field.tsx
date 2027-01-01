@@ -43,6 +43,9 @@ export type SelectFieldProps<Value extends string> = {
   loading?: boolean;
   /** 面板里带搜索。不传时，选项超过 10 个就带 */
   searchable?: boolean;
+  searchPlaceholder?: string;
+  /** 一个选项都没有，或者没搜到时 */
+  emptyText?: string;
   /** 既没有放在表单项里，又没有 label 时要写 */
   "aria-label"?: string;
   name?: string;
@@ -72,6 +75,8 @@ export function SelectField<Value extends string>({
   loading = false,
   clearable = false,
   searchable,
+  searchPlaceholder,
+  emptyText,
   name,
   className,
   classNames,
@@ -129,6 +134,8 @@ export function SelectField<Value extends string>({
         options={options}
         loading={loading}
         search={search}
+        searchPlaceholder={searchPlaceholder}
+        emptyText={emptyText}
         className={classNames?.panel}
       />
     </Select.Root>
@@ -163,6 +170,8 @@ export type SelectPanelProps<Value extends string> = {
   loading: boolean;
   /** 带搜索。外面要包一层 Select.FilterProvider */
   search: boolean;
+  searchPlaceholder?: string;
+  emptyText?: string;
   /** 选项前面带勾选 */
   multiple?: boolean;
   footer?: ReactNode;
@@ -174,6 +183,8 @@ export function SelectPanel<Value extends string>({
   options,
   loading,
   search,
+  searchPlaceholder = "搜索",
+  emptyText,
   multiple = false,
   footer,
   className,
@@ -208,16 +219,20 @@ export function SelectPanel<Value extends string>({
                 <div className="p-1">
                   <div className={fieldBox({ size: "md" })}>
                     <Search size={16} className={fieldAside()} />
-                    <Select.Input aria-label="搜索选项" placeholder="搜索" className={fieldInput} />
+                    <Select.Input
+                      aria-label="搜索选项"
+                      placeholder={searchPlaceholder}
+                      className={fieldInput}
+                    />
                   </div>
                 </div>
               )}
               {search ? (
                 <Select.Empty>
-                  <PanelNoMatch />
+                  <PanelNoMatch>{emptyText}</PanelNoMatch>
                 </Select.Empty>
               ) : (
-                empty && <PanelNoMatch />
+                empty && <PanelNoMatch>{emptyText}</PanelNoMatch>
               )}
               <Select.List
                 className={cx(
