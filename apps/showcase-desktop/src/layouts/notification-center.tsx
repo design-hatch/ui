@@ -1,11 +1,13 @@
 import { CircleCheck, Ellipsis, MailCheck, MailOpen, Settings, Trash2 } from "lucide-react";
 import { type ReactElement, type RefObject, useRef, useState } from "react";
+import { Avatar } from "@ui/desktop/avatar";
+import { Badge } from "@ui/desktop/badge";
 import { Button } from "@ui/desktop/button";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
 import { EmptyState } from "@ui/desktop/empty-state";
 import { useFocusKeep } from "@ui/desktop/focus-return";
 import { IconButton } from "@ui/desktop/icon-button";
-import { List, ListItem } from "@ui/desktop/list-item";
+import { List, ListDescription, ListRow, ListTitle } from "@ui/desktop/list-item";
 import { Popover, PopoverTitle } from "@ui/desktop/popover";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { SegmentedControl } from "@ui/desktop/segmented-control";
@@ -152,13 +154,12 @@ function Panel({
               </h3>
               <List label={label}>
                 {rows.map((row) => (
-                  <ListItem
+                  <ListRow
                     key={row.key}
-                    avatar={{ name: row.notices[0].who, src: row.notices[0].src }}
-                    title={row.title}
-                    description={row.detail}
+                    tall
+                    leading={<Avatar name={row.notices[0].who} src={row.notices[0].src} />}
                     trailing={whenText(row.notices[0].at, now)}
-                    unread={row.unread}
+                    badge={row.unread && <Badge type="dot" />}
                     onClick={() => {
                       onClose();
                       onUnreadChange(row.notices, false);
@@ -184,7 +185,11 @@ function Panel({
                         </MenuItem>
                       </DropdownMenu>
                     }
-                  />
+                  >
+                    <ListTitle>{row.title}</ListTitle>
+                    {row.unread && <span className="sr-only">没看过</span>}
+                    <ListDescription>{row.detail}</ListDescription>
+                  </ListRow>
                 ))}
               </List>
             </section>

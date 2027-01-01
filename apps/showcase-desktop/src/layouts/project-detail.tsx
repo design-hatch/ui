@@ -9,7 +9,7 @@ import { Divider } from "@ui/desktop/divider";
 import { DropdownMenu } from "@ui/desktop/dropdown-menu";
 import { EmptyState } from "@ui/desktop/empty-state";
 import { cx } from "@ui/desktop/lib";
-import { List, ListItem } from "@ui/desktop/list-item";
+import { List, ListItem, ListRow, ListTitle } from "@ui/desktop/list-item";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { SegmentedControl } from "@ui/desktop/segmented-control";
 import { SettingRow } from "@ui/desktop/setting-row";
@@ -199,7 +199,14 @@ export function ProjectDetail({
     members: (
       <List label="成员">
         {members.map(({ name, role }) => (
-          <ListItem key={name} avatar={{ name }} title={name} trailing={role} onClick={onMore} />
+          <ListRow
+            key={name}
+            leading={<Avatar name={name} size="sm" />}
+            trailing={role}
+            onClick={onMore}
+          >
+            <ListTitle>{name}</ListTitle>
+          </ListRow>
         ))}
       </List>
     ),

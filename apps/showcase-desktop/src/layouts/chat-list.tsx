@@ -1,8 +1,10 @@
 import { Mail, MailOpen, Trash2 } from "lucide-react";
 import { type ReactNode, useMemo } from "react";
+import { Avatar } from "@ui/desktop/avatar";
+import { Badge } from "@ui/desktop/badge";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
-import { List, ListItem } from "@ui/desktop/list-item";
+import { List, ListDescription, ListRow, ListTitle } from "@ui/desktop/list-item";
 import { type Conversation, previewText } from "./chat";
 import type { Chat } from "./use-chat";
 import { recentText } from "./when-text";
@@ -52,40 +54,35 @@ export function ChatList({
         )
       }
     >
-      <div
-        className="flex min-h-0 flex-1 flex-col"
-        onClick={({ target }) => {
-          const key = (target as Element).closest("[data-key]")?.getAttribute("data-key");
-          if (key) onPick(key);
-        }}
+      <List
+        label="会话"
+        items={items}
+        lines={2}
+        padded
+        keepSelected
+        multiple={false}
+        plainNames
+        selected={selected}
+        onSelectedChange={([id]) => id && onSelect(id)}
+        onItemClick={onPick}
+        onOpen={() => id && onPick(id)}
+        onDelete={() => conversation && onRemove(conversation)}
+        hidden={(key) => conversations.some(({ id }) => id === key)}
+        empty={empty}
+        className="min-h-0 flex-1"
       >
-        <List
-          label="会话"
-          items={items}
-          lines={2}
-          inset
-          keepSelected
-          multiple={false}
-          plainNames
-          selected={selected}
-          onSelectedChange={([id]) => id && onSelect(id)}
-          onOpen={() => id && onPick(id)}
-          onDelete={() => conversation && onRemove(conversation)}
-          hidden={(key) => conversations.some(({ id }) => id === key)}
-          empty={empty}
-          className="min-h-0 flex-1"
-        >
-          {(one) => (
-            <ListItem
-              avatar={{ name: one.name, src: one.src }}
-              title={one.name}
-              description={previewText(one)}
-              trailing={one.messages.length ? recentText(one.messages.at(-1)?.at ?? now, now) : ""}
-              unread={one.unread}
-            />
-          )}
-        </List>
-      </div>
+        {(one) => (
+          <ListRow
+            leading={<Avatar name={one.name} src={one.src} />}
+            trailing={one.messages.length ? recentText(one.messages.at(-1)?.at ?? now, now) : ""}
+            badge={one.unread && <Badge type="dot" />}
+          >
+            <ListTitle>{one.name}</ListTitle>
+            {one.unread && <span className="sr-only">没看过</span>}
+            <ListDescription>{previewText(one)}</ListDescription>
+          </ListRow>
+        )}
+      </List>
     </ContextMenu>
   );
 }

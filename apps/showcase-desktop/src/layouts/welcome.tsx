@@ -142,7 +142,7 @@ export function Welcome({
             <List
               label="最近打开"
               className="min-h-0 flex-1"
-              inset
+              padded
               plainNames
               lines={2}
               multiple={false}
@@ -168,7 +168,7 @@ export function Welcome({
                   title={file.name}
                   icon={file.icon}
                   description={file.missing ? "找不到了，双击重新选位置" : file.place}
-                  missing={file.missing}
+                  tone={file.missing ? "muted" : "default"}
                   trailing={recentTime(file.opened, now)}
                   actions={
                     <DropdownMenu

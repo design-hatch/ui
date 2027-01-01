@@ -1,6 +1,6 @@
 import {
-  Archive,
   AppWindow,
+  Archive,
   CircleCheck,
   Download,
   Ellipsis,
@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useMemo, useRef } from "react";
 import { Avatar } from "@ui/desktop/avatar";
+import { Badge } from "@ui/desktop/badge";
 import { Button } from "@ui/desktop/button";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { confirm } from "@ui/desktop/dialog";
@@ -23,7 +24,7 @@ import { DropdownMenu, MenuChoices, MenuDivider, MenuItem } from "@ui/desktop/dr
 import { EmptyState } from "@ui/desktop/empty-state";
 import { tabStopIn } from "@ui/desktop/focus-return";
 import { IconButton } from "@ui/desktop/icon-button";
-import { List, ListItem } from "@ui/desktop/list-item";
+import { List, ListDescription, ListItem, ListRow, ListTitle } from "@ui/desktop/list-item";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { toast } from "@ui/desktop/toast";
 import { useCommands, usePaletteEntries } from "./commands";
@@ -201,59 +202,55 @@ export function MailPage({
         )
       }
     >
-      <div
-        className="flex min-h-0 flex-1 flex-col"
-        onClick={({ target }) => {
-          const id = (target as Element).closest("[data-key]")?.getAttribute("data-key");
-          if (!id) return;
+      <List
+        label="邮件"
+        items={items}
+        lines={2}
+        padded
+        keepSelected
+        multiple={false}
+        plainNames
+        selected={selected}
+        onSelectedChange={([id]) => id && state.select(id)}
+        onItemClick={(id) => {
           state.read(id);
           one.showDetail();
         }}
-      >
-        <List
-          label="邮件"
-          items={items}
-          lines={2}
-          inset
-          keepSelected
-          multiple={false}
-          plainNames
-          selected={selected}
-          onSelectedChange={([id]) => id && state.select(id)}
-          onOpen={one.narrow ? one.showDetail : () => mail && onOpenWindow(mail)}
-          onDelete={() => mail && remove(mail)}
-          hidden={(key) => mails.some(({ id }) => id === key)}
-          empty={
-            query.trim() || filter !== "all" ? (
-              <NoResult
-                small
-                query={query.trim()}
-                filtering={filter !== "all"}
-                onClearFilter={() => setFilter("all")}
-                onClearQuery={onClearQuery}
-              />
-            ) : (
-              <EmptyState
-                icon={CircleCheck}
-                title="全部处理完了"
-                size="sm"
-                message="新来的邮件会显示在这里。"
-              />
-            )
-          }
-          className="min-h-0 flex-1"
-        >
-          {({ who, src, subject, preview, at, unread }) => (
-            <ListItem
-              avatar={{ name: who, src }}
-              title={subject}
-              description={preview}
-              trailing={whenText(at, now)}
-              unread={unread}
+        onOpen={one.narrow ? one.showDetail : () => mail && onOpenWindow(mail)}
+        onDelete={() => mail && remove(mail)}
+        hidden={(key) => mails.some(({ id }) => id === key)}
+        empty={
+          query.trim() || filter !== "all" ? (
+            <NoResult
+              small
+              query={query.trim()}
+              filtering={filter !== "all"}
+              onClearFilter={() => setFilter("all")}
+              onClearQuery={onClearQuery}
             />
-          )}
-        </List>
-      </div>
+          ) : (
+            <EmptyState
+              icon={CircleCheck}
+              title="全部处理完了"
+              size="sm"
+              message="新来的邮件会显示在这里。"
+            />
+          )
+        }
+        className="min-h-0 flex-1"
+      >
+        {({ who, src, subject, preview, at, unread }) => (
+          <ListRow
+            leading={<Avatar name={who} src={src} />}
+            trailing={whenText(at, now)}
+            badge={unread && <Badge type="dot" />}
+          >
+            <ListTitle>{subject}</ListTitle>
+            {unread && <span className="sr-only">没看过</span>}
+            <ListDescription>{preview}</ListDescription>
+          </ListRow>
+        )}
+      </List>
     </ContextMenu>
   );
 

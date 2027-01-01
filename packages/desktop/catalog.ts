@@ -113,6 +113,7 @@ export default {
     "date",
     "file-name",
     "focus-return",
+    "image-fill",
     "lib",
     "nav-link",
     "platform",

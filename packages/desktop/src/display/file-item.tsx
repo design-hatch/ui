@@ -8,7 +8,7 @@ import { FileLabel } from "../parts/file-label.tsx";
 import { FilesGrid, type GridProps } from "../parts/files-grid.tsx";
 import { itemDrop, itemFocus, itemPicked } from "../parts/item-look.ts";
 import { RenameField } from "../parts/rename-field.tsx";
-import { Thumb } from "../parts/thumb.tsx";
+import { ImageFill } from "../common/image-fill.tsx";
 
 export type FileContent = {
   /** 带后缀的文件名，图标按后缀选 */
@@ -87,7 +87,7 @@ export function FileItem({
           />
         </span>
       ) : (
-        <Thumb
+        <ImageFill
           src={src}
           icon={icon ?? iconOfFile(name)}
           iconSize={48}

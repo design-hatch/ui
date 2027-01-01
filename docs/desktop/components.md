@@ -87,6 +87,7 @@
 | 页面里哪一块能拖动窗口     | `lib` 的 `dragArea`，里面能点的写 `noDrag`                            |
 | 底部按钮按平台换先后       | `action-row` 的 `ActionRow`                                           |
 | 今天是哪天，日期怎么加减   | `date`                                                                |
+| 铺满一块的图，没有图时占位 | `image-fill` 的 `ImageFill`                                           |
 
 ## 检查过什么
 
@@ -97,6 +98,7 @@
 
 - 组件不知道外面是 Electron、Tauri 还是浏览器。窗口有没有焦点自己看得到，全屏、窗口按钮和 macOS 圆钮的位置通过 `WindowFrame` 的参数接，见[接到外壳](shell.md)。
 - 表格、列表、树和文件宫格的选中、改名和拖动是同一套参数，写在 `parts/use-collection.ts` 的 `CollectionProps` 里，几千行也不用另加虚拟滚动的库。排序、筛选和改完后的保存由页面做。
+- 列表里的一行，只有图标和文字的用 `ListItem`；要放头像、图片、徽标的用 `ListRow`，里面写 `ListTitle` 和 `ListDescription`，改名、整行能点都由 `ListTitle` 接。
 - 菜单、按钮、工具栏和命令面板里各项的 `shortcut` 只是写出来，按键用 `useShortcut()` 另外接。搜索框、前进后退、打开命令面板的那一个，写了就能按。
 - 对话框里的必填由页面判断：`primary.onClick` 里把报错交给输入框的 `error`，再返回 `false`，对话框留着，焦点停到第一个出错的格子。
 - 拖进来、粘贴进来的文件只检查格式和大小，交给页面的是浏览器的 `File`。要文件在磁盘上的位置，由外壳取。

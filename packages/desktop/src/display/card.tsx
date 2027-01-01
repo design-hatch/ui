@@ -8,7 +8,7 @@ import { showWhole } from "../parts/file-label.tsx";
 import { FilesGrid, type GridProps } from "../parts/files-grid.tsx";
 import { itemActions, itemDrop } from "../parts/item-look.ts";
 import { RenameField } from "../parts/rename-field.tsx";
-import { Thumb } from "../parts/thumb.tsx";
+import { ImageFill } from "../common/image-fill.tsx";
 
 type CardContent = {
   title: string;
@@ -145,7 +145,7 @@ function CardFace({
         ) : (
           <>
             <div className="relative" style={{ height: coverHeight }}>
-              <Thumb src={cover} icon={Image} className="size-full" />
+              <ImageFill src={cover} icon={Image} className="size-full" />
               {more("absolute top-2 right-2")}
             </div>
             <div className="flex min-h-7 items-center gap-2 px-1 pt-2">

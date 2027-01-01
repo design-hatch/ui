@@ -43,6 +43,7 @@
     "./focus-return": "./src/common/focus-return.ts",
     "./hotkey-field": "./src/form/hotkey-field.tsx",
     "./icon-button": "./src/basic/icon-button.tsx",
+    "./image-fill": "./src/common/image-fill.tsx",
     "./kbd": "./src/basic/kbd.tsx",
     "./lib": "./src/common/lib.ts",
     "./link": "./src/basic/link.tsx",
