@@ -2,7 +2,7 @@ import { Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import { ActionTarget, type Target } from "@ui/admin/action-target";
 import { Button } from "@ui/admin/button";
-import { CalendarEvent, type CalendarEventProps } from "@ui/admin/calendar-event";
+import { EventBlock, type EventBlockProps } from "@ui/admin/event-block";
 import { Card } from "@ui/admin/card";
 import { cx, focusInner, type IconComponent, layer, layerHover } from "@ui/admin/lib";
 import { ListGroup } from "@ui/admin/list-item";
@@ -21,7 +21,12 @@ import { useScreen } from "./use-screen";
 
 export type Shortcut = Target & { label: string; icon: IconComponent };
 
-export type Meeting = Pick<CalendarEventProps, "title" | "time" | "location" | "tone" | "calendar">;
+export type Meeting = Pick<EventBlockProps, "tone"> & {
+  title: string;
+  time: string;
+  location?: string;
+  calendar?: string;
+};
 
 export type Visit = {
   id: string;
@@ -269,7 +274,15 @@ export function Workspace({
                   {meetings.map((meeting) => (
                     // 高 76 才放得下地点
                     <li key={`${meeting.time}${meeting.title}`} className="h-19">
-                      <CalendarEvent type="block" {...meeting} />
+                      <EventBlock
+                        variant="block"
+                        title={meeting.title}
+                        description={meeting.time}
+                        tone={meeting.tone}
+                        toneLabel={meeting.calendar}
+                      >
+                        {meeting.location}
+                      </EventBlock>
                     </li>
                   ))}
                 </ul>

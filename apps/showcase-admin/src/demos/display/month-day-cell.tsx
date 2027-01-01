@@ -1,30 +1,30 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
-import { CalendarEvent } from "@ui/admin/calendar-event";
+import { EventBlock } from "@ui/admin/event-block";
 import { Dialog, DialogClose } from "@ui/admin/dialog";
 import { IconButton } from "@ui/admin/icon-button";
 import { MonthDayCell } from "@ui/admin/month-day-cell";
 import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 
-type Event = { title: string; tone: 1 | 2 | 3 | 4; time?: string };
+type Event = { title: string; tone: 1 | 2 | 3 | 4; description?: string };
 
 /** 每个月的几号有哪些 */
 const EVENTS: Readonly<Record<number, readonly Event[]>> = {
-  3: [{ title: "周会", tone: 1, time: "10:00" }],
+  3: [{ title: "周会", tone: 1, description: "10:00" }],
   9: [
-    { title: "周会", tone: 1, time: "10:00" },
-    { title: "新功能培训", tone: 3, time: "14:00" },
-    { title: "一对一", tone: 2, time: "16:30" },
+    { title: "周会", tone: 1, description: "10:00" },
+    { title: "新功能培训", tone: 3, description: "14:00" },
+    { title: "一对一", tone: 2, description: "16:30" },
   ],
   17: [
     { title: "团队活动", tone: 2 },
-    { title: "周会", tone: 1, time: "10:00" },
-    { title: "评审", tone: 1, time: "11:00" },
-    { title: "培训", tone: 3, time: "14:00" },
-    { title: "看牙", tone: 4, time: "18:00" },
+    { title: "周会", tone: 1, description: "10:00" },
+    { title: "评审", tone: 1, description: "11:00" },
+    { title: "培训", tone: 3, description: "14:00" },
+    { title: "看牙", tone: 4, description: "18:00" },
   ],
-  26: [{ title: "月底对账", tone: 1, time: "09:30" }],
+  26: [{ title: "月底对账", tone: 1, description: "09:30" }],
 };
 
 const DAYS = ["一", "二", "三", "四", "五", "六", "日"];
@@ -44,7 +44,7 @@ function weeksOf(month: Date) {
 const open = () => toast.success("点开了日程");
 const lines = (events: readonly Event[]) =>
   events.map((event) => (
-    <CalendarEvent key={`${event.time}${event.title}`} {...event} onClick={open} />
+    <EventBlock key={`${event.description}${event.title}`} {...event} onClick={open} />
   ));
 
 export function MonthDayCellDemo() {
@@ -111,7 +111,9 @@ export function MonthDayCellDemo() {
                     date={date}
                     outside={outside}
                     today={date.toDateString() === today.toDateString()}
-                    onAdd={() => toast.success(`在${date.getMonth() + 1}月${date.getDate()}日新建`)}
+                    onClick={() =>
+                      toast.success(`在${date.getMonth() + 1}月${date.getDate()}日新建`)
+                    }
                     onMore={() => {
                       setPicked(date);
                       setReading(true);

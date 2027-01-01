@@ -52,7 +52,7 @@ export function ObjectCard({
     <div className="mt-auto flex items-center gap-2 text-ui-xs">
       {owner && (
         <>
-          <Avatar name={owner.name} src={owner.src} size="sm" />
+          <Avatar name={owner.name} image={owner.src} size="sm" />
           <span className="min-w-0 truncate text-ui-text-secondary">{owner.name}</span>
         </>
       )}

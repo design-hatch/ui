@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { CalendarEvent } from "@ui/admin/calendar-event";
+import { EventBlock } from "@ui/admin/event-block";
 import { cx } from "@ui/admin/lib";
 import { type OpenEvent, ScheduleEvent } from "./schedule-event";
 import { lookOf, type ScheduleCalendar, type ScheduleItem } from "./schedule-item";
@@ -219,7 +219,7 @@ export function TimeGrid({
                           )}
                         >
                           <ScheduleEvent
-                            type="block"
+                            variant="block"
                             item={item}
                             time={timeText(item)}
                             calendars={calendars}
@@ -244,10 +244,10 @@ export function TimeGrid({
                       )}
                       className="pointer-events-none absolute z-1 rounded-ui-md shadow-ui-lg"
                     >
-                      <CalendarEvent
-                        type="block"
+                      <EventBlock
+                        variant="block"
                         {...(draft?.item ? lookOf(draft.item, calendars) : { title: "新日程" })}
-                        time={timeText(ghost)}
+                        description={timeText(ghost)}
                       />
                     </div>
                   )}

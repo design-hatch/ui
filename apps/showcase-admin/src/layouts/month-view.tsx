@@ -17,7 +17,7 @@ export function MonthView({
   today: string;
   /** 读屏念的名称 */
   label: string;
-  /** 这一天的全部，一件一个 CalendarEvent，没有就是空的 */
+  /** 这一天的全部，一件一个 EventBlock，没有就是空的 */
   itemsOf: (day: string) => ReactNode[];
   onAdd: (day: string) => void;
   /** 点了“还有几项” */
@@ -40,18 +40,25 @@ export function MonthView({
         </div>
         {weeks.map((week) => (
           <div key={week[0]} role="row" className="grid flex-1 grid-cols-7">
-            {week.map((day) => (
-              <MonthDayCell
-                key={day}
-                date={dateOf(day)}
-                today={day === today}
-                outside={monthOf(day) !== month}
-                onAdd={() => onAdd(day)}
-                onMore={() => onMore(day)}
-              >
-                {itemsOf(day)}
-              </MonthDayCell>
-            ))}
+            {week.map((day) => {
+              const date = dateOf(day);
+              const name = `${date.getMonth() + 1}月${date.getDate()}日`;
+              const items = itemsOf(day);
+              return (
+                <MonthDayCell
+                  key={day}
+                  date={date}
+                  today={day === today}
+                  outside={monthOf(day) !== month}
+                  label={`${name}，${items.length > 0 ? `${items.length} 项日程` : "没有日程"}`}
+                  onClick={() => onAdd(day)}
+                  clickLabel={`在${name}新建`}
+                  onMore={() => onMore(day)}
+                >
+                  {items}
+                </MonthDayCell>
+              );
+            })}
           </div>
         ))}
       </div>

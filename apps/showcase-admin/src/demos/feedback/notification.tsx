@@ -3,6 +3,25 @@ import { notify } from "@ui/admin/notification";
 import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 
+/** 去做的事，旁边放“忽略”，点哪个都先关掉通知 */
+const withDismiss = (label: string, onClick?: () => void) => (close: () => void) => (
+  <>
+    <Button
+      variant="secondary"
+      size="sm"
+      onClick={() => {
+        close();
+        onClick?.();
+      }}
+    >
+      {label}
+    </Button>
+    <Button variant="ghost" size="sm" onClick={close}>
+      忽略
+    </Button>
+  </>
+);
+
 export function NotificationDemo() {
   return (
     <>
@@ -13,7 +32,7 @@ export function NotificationDemo() {
             notify.info({
               title: "有新版本可用",
               message: "刷新页面后使用新版本。",
-              action: { label: "刷新", onClick: () => toast.text("已刷新") },
+              actions: withDismiss("刷新", () => toast.text("已刷新")),
             })
           }
         >
@@ -25,7 +44,7 @@ export function NotificationDemo() {
             notify.success({
               title: "导出完成",
               message: "共 1,284 行，文件保留 7 天。",
-              action: { label: "下载", onClick: () => toast.success("已开始下载") },
+              actions: withDismiss("下载", () => toast.success("已开始下载")),
             })
           }
         >
@@ -37,7 +56,7 @@ export function NotificationDemo() {
             notify.warning({
               title: "存储空间快满了",
               message: "已用 92%，清理后再上传。",
-              action: { label: "去清理", onClick: () => {} },
+              actions: withDismiss("去清理"),
             })
           }
         >
@@ -49,7 +68,7 @@ export function NotificationDemo() {
             notify.error({
               title: "导入失败",
               message: "第 36 行的日期格式不正确。",
-              action: { label: "查看详情", onClick: () => {} },
+              actions: withDismiss("查看详情"),
             })
           }
         >

@@ -374,7 +374,7 @@ export function OrgSettings({
             <DescriptionList>
               <DescriptionItem label="方案">{facts.plan.name}</DescriptionItem>
               <DescriptionItem label="成员">
-                {facts.members} / {facts.plan.seats} 位
+                {`${facts.members} / ${facts.plan.seats} 位`}
               </DescriptionItem>
               <DescriptionItem label="到期">{facts.plan.until}</DescriptionItem>
             </DescriptionList>

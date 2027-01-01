@@ -3,7 +3,8 @@
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { type ReactElement, type ReactNode, type RefObject, useRef, useState } from "react";
 import { Button } from "../basic/button.tsx";
-import { PopoverPanel, type PopoverPlacement, PopoverTitle } from "./popover.tsx";
+import { PopoverPanel, type PopoverPlacement } from "../parts/popover-panel.tsx";
+import { PopoverTitle } from "./popover.tsx";
 import { StatusIcon } from "./status-icon.tsx";
 
 export type PopconfirmProps = PopoverPlacement & {
@@ -75,7 +76,7 @@ export function Popconfirm({
         align={align}
         initialFocus={cancel}
         finalFocus={() => (confirmed.current && focusAfterConfirm?.current) || true}
-        className="w-65 gap-3"
+        className="w-65 gap-3 overflow-y-auto p-4"
       >
         <div className="flex gap-2">
           <StatusIcon tone="warning" />

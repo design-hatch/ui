@@ -196,7 +196,7 @@ export function TaskRecords({ tasks, ...actions }: TaskActions & { tasks: readon
           <DescriptionList columns={1}>
             <DescriptionItem label="原因">{asked.reason}</DescriptionItem>
             <DescriptionItem label="做到哪了">
-              {asked.done.toLocaleString("en-US")} / {asked.total.toLocaleString("en-US")} 行
+              {`${asked.done.toLocaleString("en-US")} / ${asked.total.toLocaleString("en-US")} 行`}
             </DescriptionItem>
             <DescriptionItem label="发起人">{asked.by}</DescriptionItem>
             <DescriptionItem label="开始时间">{asked.started}</DescriptionItem>

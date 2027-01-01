@@ -25,6 +25,7 @@ export const PRODUCTS = {
     "object-card": "对象卡片 ObjectCard",
     "kanban-card": "看板卡片 KanbanCard",
     "kanban-column-header": "看板列头 KanbanColumnHeader",
+    "stat-card": "统计卡 StatCard",
   },
   记录和消息: {
     "activity-item": "操作记录 ActivityItem、ActivityList",

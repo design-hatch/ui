@@ -96,7 +96,7 @@ export function KanbanCard({
           {owner && (
             <span className="ml-auto flex">
               <span className="sr-only">负责人</span>
-              <Avatar name={owner.name} src={owner.src} size="sm" labelled />
+              <Avatar name={owner.name} image={owner.src} size="sm" labelled />
             </span>
           )}
         </div>

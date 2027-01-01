@@ -88,7 +88,7 @@ export default {
         "timeline": { title: "时间线 Timeline" },
         "list-item": { title: "列表项 ListItem" },
         "tree": { title: "树 Tree" },
-        "calendar-event": { title: "日程块 CalendarEvent" },
+        "event-block": { title: "日程块 EventBlock" },
         "month-day-cell": { title: "月视图日期格 MonthDayCell" },
       },
     },
@@ -97,7 +97,8 @@ export default {
       components: {
         "legend": { title: "图例 Legend" },
         "chart-tooltip": { title: "图表提示框 ChartTooltip" },
-        "stat-card": { title: "统计卡 StatCard" },
+        "stat": { title: "统计数字 Stat" },
+        "sparkline": { title: "迷你折线图 Sparkline" },
         "line-chart": { title: "折线图 LineChart" },
         "area-chart": { title: "面积图 AreaChart" },
         "bar-chart": { title: "柱状图 BarChart" },

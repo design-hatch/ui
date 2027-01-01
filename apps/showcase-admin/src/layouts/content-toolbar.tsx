@@ -163,7 +163,7 @@ export function ContentToolbar({
         </Button>
       ) : (
         <Popover
-          fit
+          width="auto"
           align="start"
           aria-label="筛选"
           open={panel}

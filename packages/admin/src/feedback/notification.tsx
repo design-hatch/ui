@@ -3,7 +3,6 @@
 import { Toast as BaseToast } from "@base-ui/react/toast";
 import { X } from "lucide-react";
 import { type ReactNode, useEffect } from "react";
-import { Button } from "../basic/button.tsx";
 import { IconButton } from "../basic/icon-button.tsx";
 import { cx, focusOuter } from "../common/lib.ts";
 import { StatusIcon, type StatusTone } from "./status-icon.tsx";
@@ -13,15 +12,16 @@ export type NotificationOptions = {
   /** 写发生了什么，例如“导出完成” */
   title: string;
   message?: ReactNode;
-  /** 能直接去做的一件事，点了通知就关。旁边会有“忽略” */
-  action?: { label: string; onClick: () => void };
-  /** “忽略”换成别的字 */
-  dismissLabel?: string;
-  /** 一直留着，直到关掉。有 action 的默认留着，其余 5 秒后收起 */
+  /**
+   * 下面的按钮，用 sm 的 Button，例如“去审批”和“忽略”。点了要关掉通知的写成函数：
+   * actions: (close) => <Button size="sm" onClick={close}>忽略</Button>
+   */
+  actions?: ReactNode | ((close: () => void) => ReactNode);
+  /** 一直留着，直到关掉。有 actions 的默认留着，其余 5 秒后收起 */
   persistent?: boolean;
 };
 
-type Data = Pick<NotificationOptions, "action" | "dismissLabel"> & {
+type Data = Pick<NotificationOptions, "actions"> & {
   /** 停留多久，0 是一直留着 */
   stay: number;
 };
@@ -33,13 +33,7 @@ const STAY = 5000;
 
 const show =
   (tone: StatusTone) =>
-  ({
-    title,
-    message,
-    action,
-    dismissLabel = "忽略",
-    persistent = action !== undefined,
-  }: NotificationOptions) => {
+  ({ title, message, actions, persistent = actions !== undefined }: NotificationOptions) => {
     const stay = persistent ? 0 : STAY;
     const id = manager.add({
       type: tone,
@@ -48,7 +42,7 @@ const show =
       timeout: stay,
       // 失败的马上念，其他的等读屏念完手上的
       priority: tone === "error" ? "high" : "low",
-      data: { action, dismissLabel, stay },
+      data: { actions, stay },
     });
     return () => manager.close(id);
   };
@@ -93,7 +87,7 @@ function Notifications() {
     }
   }, [toasts]);
   return toasts.map((item) => {
-    const { action, dismissLabel } = item.data ?? {};
+    const actions = item.data?.actions;
     const close = () => manager.close(item.id);
     return (
       <BaseToast.Root
@@ -112,23 +106,17 @@ function Notifications() {
             <BaseToast.Title className="text-ui-md font-ui-semibold break-words text-ui-text-primary" />
             <BaseToast.Description className="text-ui-sm break-words text-ui-text-secondary" />
           </div>
-          {action && (
-            <div className="flex gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  // 正在收起的时候又点了一下
-                  if (item.transitionStatus === "ending") return;
-                  close();
-                  action.onClick();
-                }}
-              >
-                {action.label}
-              </Button>
-              <Button variant="ghost" size="sm" onClick={close}>
-                {dismissLabel}
-              </Button>
+          {actions && (
+            <div
+              className="flex gap-2"
+              onClickCapture={(event) => {
+                // 正在收起的时候又点了一下，不再做一遍
+                if (item.transitionStatus !== "ending") return;
+                event.preventDefault();
+                event.stopPropagation();
+              }}
+            >
+              {typeof actions === "function" ? actions(close) : actions}
             </div>
           )}
         </div>

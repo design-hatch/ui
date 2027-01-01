@@ -37,7 +37,7 @@ const box = "rounded-ui-md bg-ui-bg-page ground-ui-page px-3 py-2 forced-colors:
 export function ActivityItem({ name, src, icon, action, time, changes, comment }: Props) {
   return (
     <TimelineItem
-      leading={<Avatar name={name} src={src} icon={icon} size="sm" />}
+      leading={<Avatar name={name} image={src} icon={icon} size="sm" />}
       classNames={{ content: "flex flex-col gap-1.5" }}
     >
       <div className="flex items-baseline gap-1">

@@ -19,7 +19,7 @@ export function AvatarDemo() {
         ))}
       </Row>
       <Row label="图片没加载到">
-        <Avatar name="李四" src="/missing.png" labelled />
+        <Avatar name="李四" image="/missing.png" labelled />
       </Row>
       <Row label="带角标">
         <Avatar name="张三" size="lg" labelled badge={<Badge count={8} />} />

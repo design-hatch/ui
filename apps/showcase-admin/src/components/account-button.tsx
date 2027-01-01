@@ -16,7 +16,7 @@ export const AvatarButton = ({ name, src, ...rest }: AvatarButtonProps) => (
     {...rest}
     className={cx("ml-2 rounded-ui-full", focusOuter)}
   >
-    <Avatar name={name} src={src} />
+    <Avatar name={name} image={src} />
   </button>
 );
 
@@ -25,7 +25,7 @@ type MenuAccountProps = { name: string; email: string; src?: string };
 /** 账号菜单最上面的头像、姓名和邮箱 */
 export const MenuAccount = ({ name, email, src }: MenuAccountProps) => (
   <MenuHeader>
-    <Avatar name={name} src={src} size="lg" />
+    <Avatar name={name} image={src} size="lg" />
     <span className="flex min-w-0 flex-col">
       <span className="truncate text-ui-md font-ui-semibold text-ui-text-primary">{name}</span>
       <span className="truncate text-ui-xs text-ui-text-secondary">{email}</span>

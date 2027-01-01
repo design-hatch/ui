@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
-import { cx, focusInner, type IconComponent } from "../common/lib.ts";
+import { cx, focusInner, type IconComponent, mergeClasses } from "../common/lib.ts";
 
 export type TagTone = "neutral" | "brand" | "success" | "warning" | "error" | "info";
 
@@ -39,6 +39,7 @@ export type TagProps = {
   /** 只是字变灰。叉由使用方不传 onRemove 去掉 */
   disabled?: boolean;
   children: ReactNode;
+  className?: string;
 };
 
 /** 标签 Tag：标出分类和状态，一处最多放 3 个，多的收成“+N” */
@@ -52,10 +53,11 @@ export function Tag({
   inField = false,
   disabled = false,
   children,
+  className,
 }: TagProps) {
   return (
     <span
-      className={cx(
+      className={mergeClasses(
         "inline-flex max-w-full shrink-0 items-center gap-1 text-ui-xs font-ui-medium whitespace-nowrap forced-colors:outline forced-colors:-outline-offset-1",
         size === "md" ? "h-6 rounded-ui-md px-2" : "h-5 rounded-ui-sm px-1.5",
         disabled
@@ -63,6 +65,7 @@ export function Tag({
           : variant === "subtle"
             ? SUBTLE[tone]
             : cx("bg-ui-bg-surface inset-ring", OUTLINE[tone]),
+        className,
       )}
     >
       {Icon && <Icon size={12} className="shrink-0" />}

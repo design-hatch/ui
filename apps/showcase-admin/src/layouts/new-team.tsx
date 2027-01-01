@@ -55,11 +55,11 @@ const RULES: Rules<TeamForm> = {
 };
 
 /** 每一步检查自己的几项。最后一步只核对，点“创建团队”才提交 */
-const STEPS: readonly { label: string; title: string; keys: readonly (keyof TeamForm)[] }[] = [
-  { label: "填写信息", title: "填写信息", keys: ["name", "department", "note"] },
-  { label: "设置权限", title: "设置权限", keys: ["join", "role", "admin"] },
-  { label: "邀请成员", title: "邀请成员", keys: ["members"] },
-  { label: "完成", title: "核对信息", keys: [] },
+const STEPS: readonly { title: string; heading: string; keys: readonly (keyof TeamForm)[] }[] = [
+  { title: "填写信息", heading: "填写信息", keys: ["name", "department", "note"] },
+  { title: "设置权限", heading: "设置权限", keys: ["join", "role", "admin"] },
+  { title: "邀请成员", heading: "邀请成员", keys: ["members"] },
+  { title: "完成", heading: "核对信息", keys: [] },
 ];
 const LAST = STEPS.length - 1;
 
@@ -244,7 +244,7 @@ export function NewTeam({
               void submit();
             }}
           >
-            <Card title={STEPS[step]?.title} footer={!phone && steps}>
+            <Card title={STEPS[step]?.heading} footer={!phone && steps}>
               <div inert={busy !== undefined} className="flex flex-col gap-5">
                 {step === 0 && (
                   <>

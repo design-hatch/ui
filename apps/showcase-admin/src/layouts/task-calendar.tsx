@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CalendarEvent } from "@ui/admin/calendar-event";
+import { EventBlock } from "@ui/admin/event-block";
 import { monthOf } from "@ui/admin/date";
 import { DayDialog, useDayDialog } from "./day-dialog";
 import { MonthView } from "./month-view";
@@ -30,9 +30,9 @@ export function TaskCalendar({
       .filter(({ due }) => due === day)
       .map((task) => (
         <div key={task.id} data-card={task.id}>
-          <CalendarEvent
+          <EventBlock
             title={task.name}
-            calendar={stages.find(({ id }) => id === task.stage)?.title}
+            toneLabel={stages.find(({ id }) => id === task.stage)?.title}
             onClick={() => open(task)}
           />
         </div>

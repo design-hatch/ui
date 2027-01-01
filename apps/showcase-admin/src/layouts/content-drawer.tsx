@@ -89,7 +89,7 @@ export function ContentDrawer({
           </DescriptionItem>
           <DescriptionItem label="负责人">{shown.owner}</DescriptionItem>
           <DescriptionItem label="部门">{shown.department}</DescriptionItem>
-          <DescriptionItem label="金额">{formatAmount(shown.amount)} 元</DescriptionItem>
+          <DescriptionItem label="金额">{`${formatAmount(shown.amount)} 元`}</DescriptionItem>
           <DescriptionItem label="创建时间">{shown.created}</DescriptionItem>
           <DescriptionItem label="更新时间">{shown.updated}</DescriptionItem>
           <DescriptionItem label="备注">{shown.remark}</DescriptionItem>

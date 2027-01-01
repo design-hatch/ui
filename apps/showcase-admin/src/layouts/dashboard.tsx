@@ -18,10 +18,10 @@ import { NavLink } from "@ui/admin/nav-link";
 import { PageHeader } from "@ui/admin/page-header";
 import { ProgressBar } from "@ui/admin/progress-bar";
 import { SegmentedControl } from "@ui/admin/segmented-control";
-import { StatCard, type StatTrend } from "@ui/admin/stat-card";
 import { Table } from "@ui/admin/table";
 import { DateCell, NameCell, NumberCell } from "@ui/admin/table-cells";
 import { toast } from "@ui/admin/toast";
+import { StatCard, type StatTrend } from "../components/stat-card";
 import { LoadFailed, NoContent } from "../components/page-states";
 import { PageBody } from "./page-body";
 import { type Part, type PartState, usePart } from "./use-part";
@@ -243,7 +243,7 @@ export function Dashboard({
                 return stat ? (
                   <StatCard
                     key={key}
-                    title={title}
+                    label={title}
                     value={formatCount(stat.value)}
                     unit={unit}
                     trend={trendOf(stat.change, good)}
@@ -253,7 +253,7 @@ export function Dashboard({
                 ) : (
                   <StatCard
                     key={key}
-                    title={title}
+                    label={title}
                     value="—"
                     note="还没有数据"
                     loading={summary.data === undefined}

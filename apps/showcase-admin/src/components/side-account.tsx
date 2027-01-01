@@ -18,7 +18,7 @@ export function SideAccount({ name, role, src, menu }: Props) {
   const collapsed = useSideMenuCollapsed();
   const content = (
     <>
-      <Avatar name={name} src={src} labelled={collapsed && !menu} />
+      <Avatar name={name} image={src} labelled={collapsed && !menu} />
       {!collapsed && (
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-ui-md font-ui-medium text-ui-text-primary">{name}</span>

@@ -1,10 +1,10 @@
 import { CircleQuestionMark } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
-import { CalendarEvent } from "@ui/admin/calendar-event";
+import { EventBlock } from "@ui/admin/event-block";
 import { Checkbox } from "@ui/admin/checkbox";
 import { IconButton } from "@ui/admin/icon-button";
-import { Popover } from "@ui/admin/popover";
+import { Popover, PopoverTitle } from "@ui/admin/popover";
 import { Row } from "../../row";
 
 const text = "text-ui-sm text-ui-text-secondary";
@@ -43,9 +43,9 @@ export function PopoverDemo() {
           </Button>
         </Popover>
       </Row>
-      <Row label="贴着别的东西、四周不留白">
+      <Row label="贴着别的东西、头和底固定">
         <div ref={event} className="w-38">
-          <CalendarEvent title="不是按钮也能贴" time="10:00" onClick={() => setReading(true)} />
+          <EventBlock title="不是按钮也能贴" description="10:00" onClick={() => setReading(true)} />
         </div>
         <Popover
           anchor={event.current}
@@ -58,24 +58,23 @@ export function PopoverDemo() {
         </Popover>
         <Popover
           trigger={<Button variant="outline">头和底不跟着滚</Button>}
-          fit
-          bare
           align="start"
-          aria-label="最近的更新"
+          header={<PopoverTitle>最近的更新</PopoverTitle>}
+          footer={<p className={text}>一共 8 条</p>}
+          classNames={{
+            panel: "max-h-60",
+            header: "border-b border-ui-border-default",
+            content: "gap-0 px-4 py-2",
+            footer: "py-2",
+          }}
         >
-          <div className="flex max-h-60 w-70 flex-col">
-            <p className="border-b border-ui-border-default px-4 py-3 text-ui-md font-ui-semibold text-ui-text-primary">
-              最近的更新
-            </p>
-            <ul className="relative min-h-0 flex-1 overflow-y-auto px-4 py-2">
-              {Array.from({ length: 8 }, (_, index) => (
-                <li key={index} className={`py-1.5 ${text}`}>
-                  第 {index + 1} 条
-                </li>
-              ))}
-            </ul>
-            <p className={`border-t border-ui-border-default px-4 py-2 ${text}`}>一共 8 条</p>
-          </div>
+          <ul>
+            {Array.from({ length: 8 }, (_, index) => (
+              <li key={index} className={`py-1.5 ${text}`}>
+                第 {index + 1} 条
+              </li>
+            ))}
+          </ul>
         </Popover>
       </Row>
     </>

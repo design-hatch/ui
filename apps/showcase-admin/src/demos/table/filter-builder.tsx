@@ -99,7 +99,7 @@ export function FilterBuilderDemo() {
       </Row>
       <Row label="气泡、对话框里">
         <Popover
-          fit
+          width="auto"
           align="start"
           aria-label="筛选"
           open={open}

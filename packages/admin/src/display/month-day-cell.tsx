@@ -14,11 +14,16 @@ export type MonthDayCellProps = {
   maxLines?: number;
   /** 点了“还有 N 项”：打开这一天的全部日程 */
   onMore?: () => void;
-  /** 点了日期或者空着的地方：在这一天新建。不传就只能看 */
-  onAdd?: () => void;
-  /** 这一天的全部日程，直接写一组 CalendarEvent，不要再包一层 */
+  /** “还有 N 项”换成别的字 */
+  moreText?: (count: number) => ReactNode;
+  /** 点了日期或者空着的地方，例如在这一天新建。不传就只能看 */
+  onClick?: () => void;
+  /** 点了会怎样，给读屏念，例如“在12月9日新建” */
+  clickLabel?: string;
+  /** 这一天有什么，给读屏念。不传时念“12月9日，3 项” */
+  label?: string;
+  /** 这一天的全部内容，直接写一组 EventBlock，不要再包一层 */
   children?: ReactNode;
-  /** 只用来排布 */
   className?: string;
 };
 
@@ -32,7 +37,10 @@ export function MonthDayCell({
   outside = false,
   maxLines = 3,
   onMore,
-  onAdd,
+  moreText = (count) => `还有 ${count} 项`,
+  onClick,
+  clickLabel,
+  label,
   children,
   className,
 }: MonthDayCellProps) {
@@ -58,11 +66,11 @@ export function MonthDayCell({
         className,
       )}
     >
-      {onAdd ? (
+      {onClick ? (
         <button
           type="button"
-          aria-label={`在${day}新建`}
-          onClick={() => onAdd()}
+          aria-label={clickLabel ?? day}
+          onClick={() => onClick()}
           className={cx(
             circle,
             "transition-colors duration-ui-fast",
@@ -81,7 +89,7 @@ export function MonthDayCell({
         </span>
       )}
       <span className="sr-only">
-        {day}，{events.length > 0 ? `${events.length} 项日程` : "没有日程"}
+        {label ?? `${day}，${events.length > 0 ? `${events.length} 项` : "没有内容"}`}
       </span>
       {events.length > 0 && (
         // 浮在能点的日期上面
@@ -104,7 +112,7 @@ export function MonthDayCell({
                 )}
               >
                 <span className="sr-only">{day}</span>
-                <span className="truncate">还有 {hidden} 项</span>
+                <span className="truncate">{moreText(hidden)}</span>
               </button>
             </li>
           )}

@@ -90,7 +90,7 @@ const Line = ({
           <Spinner size={24} />
         </span>
       ) : (
-        <Avatar name={name} src={url} size="xl" />
+        <Avatar name={name} image={url} size="xl" />
       )}
     </span>
     <div className="flex min-w-0 flex-1 flex-col gap-1">

@@ -22,7 +22,7 @@ export const BasicCard = ({
     <DescriptionList>
       <DescriptionItem label="负责人">{content.owner}</DescriptionItem>
       <DescriptionItem label="部门">{content.department}</DescriptionItem>
-      <DescriptionItem label="金额">{formatAmount(content.amount)} 元</DescriptionItem>
+      <DescriptionItem label="金额">{`${formatAmount(content.amount)} 元`}</DescriptionItem>
       <DescriptionItem label="更新时间">{content.updated}</DescriptionItem>
       {!brief && <DescriptionItem label="来源">{source}</DescriptionItem>}
       <DescriptionItem label="可见范围">{visibility}</DescriptionItem>
