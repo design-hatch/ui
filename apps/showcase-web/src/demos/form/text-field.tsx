@@ -42,6 +42,20 @@ export function TextFieldDemo() {
           placeholder="请输入邮箱"
           required
         />
+        <TextField
+          label="前后放别的"
+          leading="https://"
+          trailing=".example.com"
+          placeholder="team"
+          description="点前后的字，也停到输入框里"
+        />
+        <TextField
+          label="圆头，右边放按钮"
+          hideLabel
+          placeholder="你的邮箱"
+          trailing={<Button className="-mr-3">订阅</Button>}
+          classNames={{ box: "h-14 rounded-ui-full", input: "pl-5" }}
+        />
       </Surfaces>
       <White>
         <form

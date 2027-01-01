@@ -24,7 +24,7 @@ import { useFieldValue } from "@ui/base-web/field-value";
 /** 一组选项都有的参数 */
 export type ChoiceGroupProps = Omit<FieldTexts, "on"> & {
   /** 看不见标题，只给读屏念。上面已经有大标题写着在选什么时用 */
-  labelHidden?: boolean;
+  hideLabel?: boolean;
   required?: boolean;
   /** 整组都不能选 */
   disabled?: boolean;
@@ -130,7 +130,7 @@ export type SingleChoiceProps<
 /** 只能选一个的一组。每一项长什么样由 children 画 */
 export function SingleChoice<Value extends string, Option extends ChoiceOption<Value>>({
   label,
-  labelHidden,
+  hideLabel,
   description,
   error,
   required,
@@ -181,7 +181,7 @@ export function SingleChoice<Value extends string, Option extends ChoiceOption<V
   return (
     <Field
       label={label}
-      labelHidden={labelHidden}
+      hideLabel={hideLabel}
       description={description}
       error={error}
       required={required}

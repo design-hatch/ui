@@ -3,13 +3,13 @@
 import { OTPField } from "@base-ui/react/otp-field";
 import { type Ref, type SyntheticEvent, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import { flushSync } from "react-dom";
-import { Field, type FieldTexts } from "../parts/field.tsx";
+import { Field, type FieldClassNames, type FieldTexts } from "../parts/field.tsx";
 import { fieldBox } from "../parts/field-box.ts";
-import { cx } from "../common/lib.ts";
+import { mergeClasses } from "../common/lib.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
 
 export type OtpFieldProps = Omit<FieldTexts, "label"> & {
-  /** 看不见，只给读屏念。上面的大标题已经写着要填什么 */
+  /** 默认不显示，只给读屏念：上面的大标题已经写着要填什么。要显示就传 hideLabel={false} */
   label?: string;
   /** 只含数字 */
   value?: string;
@@ -29,6 +29,8 @@ export type OtpFieldProps = Omit<FieldTexts, "label"> & {
   name?: string;
   /** focus() 停到该填的那一格，例如验证失败、清空以后 */
   ref?: Ref<{ focus: () => void }>;
+  /** box 是每一格 */
+  classNames?: Omit<FieldClassNames, "input">;
 };
 
 const onlyDigits = (text: string, length: number) => text.replace(/\D/g, "").slice(0, length);
@@ -39,6 +41,7 @@ const onlyDigits = (text: string, length: number) => text.replace(/\D/g, "").sli
  */
 export function OtpField({
   label = "验证码",
+  hideLabel = true,
   description,
   error,
   value,
@@ -53,6 +56,7 @@ export function OtpField({
   autoFocus = false,
   name,
   className,
+  classNames,
   ref,
 }: OtpFieldProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -91,11 +95,12 @@ export function OtpField({
   return (
     <Field
       label={label}
-      labelHidden
+      hideLabel={hideLabel}
       description={description}
       error={error}
       disabled={disabled}
       className={className}
+      classNames={classNames}
     >
       <OTPField.Root
         ref={root}
@@ -130,9 +135,10 @@ export function OtpField({
             // 已经填了几位的，接着往后填
             autoFocus={autoFocus && index === Math.min(digits.length, length - 1)}
             aria-label={index === 0 ? undefined : `第 ${index + 1} 位，共 ${length} 位`}
-            className={cx(
+            className={mergeClasses(
               "h-14 min-w-0 flex-1 rounded-ui-xl text-center font-ui-number text-ui-3xl leading-ui-tight font-semibold caret-ui-border-focus",
               fieldBox({ error: Boolean(error), disabled, focus: "self" }),
+              classNames?.box,
             )}
           />
         ))}

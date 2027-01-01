@@ -4,6 +4,12 @@
 @source "./**/*.{js,ts,tsx}";
 @source not "./**/*.d.ts";
 
+/* 只有网站用的高度。控件的高度各端共用，见 --height-ui-control-* */
+@theme {
+  /* 一行的输入框、选择框 */
+  --height-ui-field: 48px;
+}
+
 /*
  * 网站另外要跟着底色换的变量，和 @ui/tokens 里同名的 ground-ui-* 合成一个类名。
  * 每种底都把变量写全：一层套一层时，不会留下外面那层的值

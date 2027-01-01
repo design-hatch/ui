@@ -41,7 +41,7 @@ export type UploadFile = {
   value?: string;
 };
 
-export type FileUploadProps = Omit<FieldTexts, "on"> &
+export type FileUploadProps = FieldTexts &
   FileRules & {
     /** 列在下面的文件，由项目保存 */
     files: readonly UploadFile[];
@@ -81,6 +81,7 @@ const foldersOf = ({ dataTransfer }: DragEvent) =>
  */
 export function FileUpload({
   label,
+  hideLabel,
   description,
   error,
   accept,
@@ -160,6 +161,7 @@ export function FileUpload({
   return (
     <Field
       label={label}
+      hideLabel={hideLabel}
       description={description ?? describeRules({ accept, maxMB }, max)}
       error={problem || error}
       required={required}

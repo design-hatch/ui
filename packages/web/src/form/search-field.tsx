@@ -42,7 +42,7 @@ export function SearchField({
     <div
       className={cx(
         "flex w-full min-w-0 items-center rounded-ui-full",
-        large ? "h-14" : "h-12",
+        large ? "h-14" : "h-ui-field",
         fieldBox({ disabled, readOnly }),
         className,
       )}

@@ -24,6 +24,7 @@ export type TextAreaProps = Omit<
 /** 多行文本 TextArea。可以受控，也可以只写 name 放进 <form> */
 export function TextArea({
   label,
+  hideLabel,
   description,
   error,
   value,
@@ -51,6 +52,7 @@ export function TextArea({
   return (
     <Field
       label={label}
+      hideLabel={hideLabel}
       description={description}
       error={error}
       required={required}

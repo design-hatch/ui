@@ -99,7 +99,7 @@ function turnArrow(event: KeyboardEvent) {
 
 function MultipleCards<Value extends string>({
   label,
-  labelHidden,
+  hideLabel,
   description,
   error,
   required,
@@ -155,7 +155,7 @@ function MultipleCards<Value extends string>({
           {required && <span className="sr-only">（必填，至少选一项）</span>}
         </>
       }
-      labelHidden={labelHidden}
+      hideLabel={hideLabel}
       description={description}
       error={error}
       required={required}

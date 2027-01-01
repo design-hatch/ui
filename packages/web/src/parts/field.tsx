@@ -2,13 +2,15 @@
 
 import { Field as BaseField } from "@base-ui/react/field";
 import type { ReactNode } from "react";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { StatusIcon } from "../feedback/status-icon.tsx";
 
 /** 几种输入框都有的参数 */
 export type FieldTexts = {
   /** 标题，一直显示，不用占位文字代替 */
   label: ReactNode;
+  /** 不显示标题，只给读屏念，例如上面的大标题已经写着要填什么 */
+  hideLabel?: boolean;
   /** 写在输入框下面，说明怎么填、用来做什么 */
   description?: ReactNode;
   /** 错误文字，出现时替换说明。写清原因和改法，例如“邮箱格式不完整，请检查后重试” */
@@ -17,9 +19,18 @@ export type FieldTexts = {
   className?: string;
 };
 
+export type FieldClassNames = {
+  label?: string;
+  /** 框：高度、圆角、留白。写了底色会盖住悬停、出错以外的样子 */
+  box?: string;
+  /** 输入的文字 */
+  input?: string;
+  /** 框下面的说明和错误文字 */
+  note?: string;
+};
+
 type FieldProps = FieldTexts & {
-  /** 看不见标题，只给读屏念 */
-  labelHidden?: boolean;
+  classNames?: Pick<FieldClassNames, "label" | "note">;
   /** 标题后面加红色星号。读屏从输入框自己的 required 里念 */
   required?: boolean;
   disabled?: boolean;
@@ -42,7 +53,7 @@ type FieldProps = FieldTexts & {
  */
 export function Field({
   label,
-  labelHidden = false,
+  hideLabel = false,
   required = false,
   disabled = false,
   name,
@@ -54,6 +65,7 @@ export function Field({
   labelId,
   messageId,
   className,
+  classNames,
   children,
 }: FieldProps) {
   const custom = onLabelClick !== undefined;
@@ -65,7 +77,7 @@ export function Field({
       disabled={disabled}
       invalid={Boolean(error)}
       // relative：不然只给读屏念的文字会把长页面撑高
-      className={cx("relative flex w-full min-w-0 flex-col", className)}
+      className={mergeClasses("relative flex w-full min-w-0 flex-col", className)}
     >
       <BaseField.Label
         id={labelId}
@@ -73,11 +85,12 @@ export function Field({
         render={custom ? <div /> : undefined}
         onClick={onLabelClick}
         className={
-          labelHidden
+          hideLabel
             ? "sr-only"
-            : cx(
+            : mergeClasses(
                 "mb-1.5 flex w-fit max-w-full gap-0.5 text-ui-md font-medium",
                 disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+                classNames?.label,
               )
         }
       >
@@ -96,7 +109,11 @@ export function Field({
             <BaseField.Error
               match
               id={messageId}
-              className={cx("flex items-start gap-1 text-ui-error-text", message)}
+              className={mergeClasses(
+                "flex items-start gap-1 text-ui-error-text",
+                message,
+                classNames?.note,
+              )}
             >
               <StatusIcon tone="error" size={16} className="mt-0.5" />
               <span className="min-w-0">{error}</span>
@@ -108,7 +125,11 @@ export function Field({
             id={messageId}
             // 默认是 <p>，里面不能放列表
             render={<div />}
-            className={cx(message, disabled ? "text-ui-text-disabled" : "text-ui-text-secondary")}
+            className={mergeClasses(
+              message,
+              disabled ? "text-ui-text-disabled" : "text-ui-text-secondary",
+              classNames?.note,
+            )}
           >
             {description}
           </BaseField.Description>

@@ -32,7 +32,7 @@ export type SelectFieldProps<Value extends string> = FieldTexts & {
   ref?: Ref<{ focus: () => void }>;
 };
 
-const BOX = "h-12 w-full rounded-ui-xl text-left text-ui-lg";
+const BOX = "h-ui-field w-full rounded-ui-xl text-left text-ui-lg";
 
 /** 占位那一项的值不能和选项重复：“全部”这类选项的值可能就是空的 */
 function unusedValue(options: readonly SelectOption[]) {
@@ -47,6 +47,7 @@ function unusedValue(options: readonly SelectOption[]) {
  */
 export function SelectField<Value extends string>({
   label,
+  hideLabel,
   description,
   error,
   options,
@@ -100,6 +101,7 @@ export function SelectField<Value extends string>({
   return (
     <Field
       label={label}
+      hideLabel={hideLabel}
       description={description}
       error={error}
       required={required}

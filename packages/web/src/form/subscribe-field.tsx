@@ -14,7 +14,7 @@ export type SubscribeFieldProps = Omit<
   ComponentProps<typeof Input>,
   keyof FieldTexts | keyof FormProps | "type" | "size" | "style" | "render"
 > &
-  Omit<FieldTexts, "label"> &
+  Omit<FieldTexts, "label" | "hideLabel"> &
   FormProps & {
     submitLabel?: string;
     /** 提交中：按钮转圈，不能再点，也不能再改 */
@@ -96,7 +96,7 @@ export function SubscribeField({
       ) : (
         <Field
           label={placeholder}
-          labelHidden
+          hideLabel
           description={description}
           error={error}
           disabled={disabled}
