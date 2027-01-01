@@ -21,7 +21,7 @@ export type TimelineItemProps = {
   variant?: "hollow" | "solid";
   /** 代替圆点的东西，宽高 16 以内，例如一个 StatusIcon */
   leading?: ReactNode;
-  /** 平板起单独占左边一列，手机上在内容上面，一般是日期。要让搜索引擎读懂时写成 <time dateTime="2026-12-18"> */
+  /** 平板起单独占左边一列，手机上在内容上面，一般是日期。一组里要写就每一条都写，圆点才对得齐。要让搜索引擎读懂时写成 <time dateTime="2026-12-18"> */
   aside?: ReactNode;
   /** 这一条的内容，从上往下排。文字用说明的字样，标题自己写 */
   children: ReactNode;

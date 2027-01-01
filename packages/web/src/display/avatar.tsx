@@ -52,7 +52,8 @@ export function Avatar({
       role={labelled ? "img" : undefined}
       aria-label={labelled ? (labelled === true ? name : labelled) : undefined}
       aria-hidden={!labelled || undefined}
-      className={mergeClasses("relative inline-flex shrink-0 rounded-ui-full", className)}
+      // 定死大小：外面竖着排时会被撑宽，角标就离开头像了
+      className={mergeClasses("relative inline-flex size-fit shrink-0 rounded-ui-full", className)}
     >
       <BaseAvatar.Root
         className={cx(
