@@ -42,8 +42,8 @@ async function render(
 const sources = (folder: string) =>
   readdirSync(folder, { recursive: true, encoding: "utf8" }).filter((file) => /\.tsx?$/.test(file));
 
-test("每个组件、每个成品的示例都能在服务端渲染", async () => {
-  for (const folder of ["src/demos", "src/combos/products"]) {
+test("每个组件、每个成品的示例、每个矩阵都能在服务端渲染", async () => {
+  for (const folder of ["src/demos", "src/combos/products", "src/combos/matrices"]) {
     const demos = sources(join(root, folder));
     assert.notDeepEqual(demos, []);
     for (const file of demos) {

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2 ui-tablet:flex-row ui-tablet:items-center ui-tablet:gap-6">
-      <span className="w-24 shrink-0 text-ui-sm text-ui-text-secondary">{label}</span>
+      <span className="w-24 shrink-0 text-ui-sm text-(--ui-ground-text-secondary)">{label}</span>
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">{children}</div>
     </div>
   );

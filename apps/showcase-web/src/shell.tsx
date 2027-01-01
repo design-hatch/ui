@@ -1,7 +1,7 @@
 import { Outlet, useLocation } from "@tanstack/react-router";
 import { pageWidth } from "@ui/web/lib";
 import { APPEARANCES, setAppearance, useAppearance } from "./theme";
-import { CATEGORIES, entriesIn, PRODUCT_GROUPS } from "./gallery";
+import { CATEGORIES, COMBO_GROUPS, entriesIn } from "./gallery";
 import { type NavEntry, SiteBar } from "./layouts/site-bar";
 
 /** 一个入口，点开列出里面的每一个。几组的各占一栏 */
@@ -40,7 +40,7 @@ export function Shell() {
           entry(
             "组合",
             path,
-            PRODUCT_GROUPS.map((category) => ({ category, title: category })),
+            COMBO_GROUPS.map((category) => ({ category, title: category })),
           ),
           { label: "页面", href: "/layouts", current: path === "/layouts" },
         ]}
