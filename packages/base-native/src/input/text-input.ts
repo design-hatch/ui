@@ -35,7 +35,7 @@ export type TextInputState = {
   empty: boolean;
   /** 能填：没有禁用，也不是只读 */
   editable: boolean;
-  /** 开始输入、结束输入，给框里自己的按钮用，例如清除以后接着输入 */
+  /** 开始输入，给框里自己的按钮用，例如清除以后接着输入 */
   focus: () => void;
   /** 结束输入，收起键盘 */
   blur: () => void;
