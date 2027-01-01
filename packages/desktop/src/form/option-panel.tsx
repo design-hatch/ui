@@ -30,7 +30,13 @@ export type OptionItemProps = Omit<ComponentProps<"div">, "style"> & {
  * 一个选项：选中的在右边打勾，停着的一行有底色。写进 Base UI 的 Item：<Select.Item render={<OptionItem />}>，
  * 停着、选中、禁用由它加上 data-highlighted、data-selected、data-disabled
  */
-export function OptionItem({ icon: Icon, description, className, children, ...rest }: OptionItemProps) {
+export function OptionItem({
+  icon: Icon,
+  description,
+  className,
+  children,
+  ...rest
+}: OptionItemProps) {
   return (
     <div
       {...rest}
