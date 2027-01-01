@@ -23,7 +23,7 @@ export function TopBar({ children, end, narrow = false }: TopBarProps) {
     <header
       className={cx(
         "flex shrink-0 items-center bg-ui-bg-page ground-ui-page",
-        narrow ? "h-14 gap-2 px-4" : "h-12 gap-4 px-6",
+        narrow ? "h-14 gap-2 px-4" : "h-ui-bar gap-4 px-6",
       )}
     >
       <div className={cx("flex min-w-0 flex-1 items-center", narrow ? "gap-2" : "gap-4")}>

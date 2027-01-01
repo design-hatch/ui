@@ -118,7 +118,11 @@ export type TableProps<Row> = {
   ref?: Ref<HTMLTableElement>;
 };
 
-const HEIGHTS = { md: "h-12", sm: "h-10", lg: "h-14" } as const;
+const HEIGHTS = {
+  md: "h-ui-table-row",
+  sm: "h-ui-table-row-sm",
+  lg: "h-ui-table-row-lg",
+} as const;
 const LOADING_ROWS = 8;
 
 /**
@@ -225,8 +229,8 @@ export function Table<Row>({
         strip={strip}
         contained={Boolean(expansion)}
         padding={{
-          scrollPaddingTop: 40,
-          scrollPaddingBottom: showSummary ? 48 : undefined,
+          scrollPaddingTop: "var(--height-ui-table-head)",
+          scrollPaddingBottom: showSummary ? "var(--height-ui-table-row)" : undefined,
           scrollPaddingLeft: layout.leftWidth || undefined,
           scrollPaddingRight: layout.rightWidth || undefined,
         }}

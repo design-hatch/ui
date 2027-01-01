@@ -271,7 +271,7 @@ export function DepartmentMembers({
           />
         </div>
         <div className="flex min-w-0 flex-1 flex-col max-md:min-h-0">
-          <div className="flex h-12 shrink-0 items-center gap-2 border-b border-ui-border-default px-6 max-md:h-auto max-md:flex-wrap max-md:py-2">
+          <div className="flex h-ui-bar shrink-0 items-center gap-2 border-b border-ui-border-default px-6 max-md:h-auto max-md:flex-wrap max-md:py-2">
             <h2 className="min-w-0 truncate text-ui-lg font-semibold text-ui-text-primary">
               {department?.name}
             </h2>

@@ -176,7 +176,7 @@ export function EditContent({
           items={GROUPS}
           container={body}
           offset={68}
-          className="sticky top-17 max-xl:hidden"
+          className="sticky top-[calc(var(--height-ui-bar)+--spacing(5))] max-xl:hidden"
         />
       </div>
     </FormPage>

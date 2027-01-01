@@ -46,7 +46,7 @@ export function DetailFrame({
           <div
             className={cx(
               "pointer-events-auto bg-ui-bg-surface md:absolute md:inset-x-0 md:-top-2 md:overflow-clip md:px-6 md:pt-2",
-              small ? "h-12 border-b border-ui-border-default" : "md:h-16",
+              small ? "h-ui-bar border-b border-ui-border-default" : "md:h-16",
             )}
           >
             <PageHeader

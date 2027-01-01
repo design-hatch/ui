@@ -28,7 +28,9 @@ export const PageBody = ({
       className={cx(
         "relative min-h-0 flex-1 overflow-y-auto px-6 pb-6 max-md:px-4",
         bottom ? "max-md:pb-4" : "max-md:pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]",
-        header ? "scroll-pt-17" : "scroll-py-3 pt-5 max-md:pt-2.75",
+        header
+          ? "scroll-pt-[calc(var(--height-ui-bar)+--spacing(5))]"
+          : "scroll-py-3 pt-5 max-md:pt-2.75",
       )}
     >
       {/* 窗口变宽变窄时页头会有会没有，下面填到一半的内容一直在原来的位置，不会重新来过 */}

@@ -54,7 +54,7 @@ export function PageHeader(props: PageHeaderProps) {
     return inBar && !props.views && !end ? (
       hidden
     ) : (
-      <div className="flex h-12 shrink-0 items-center gap-4 border-b border-ui-border-default px-6 max-md:h-auto max-md:min-h-12 max-md:flex-wrap max-md:px-4 max-md:py-2">
+      <div className="flex h-ui-bar shrink-0 items-center gap-4 border-b border-ui-border-default px-6 max-md:h-auto max-md:min-h-ui-bar max-md:flex-wrap max-md:px-4 max-md:py-2">
         <h1
           className={inBar ? "sr-only" : "shrink-0 text-ui-2xl font-semibold text-ui-text-primary"}
         >

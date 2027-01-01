@@ -139,7 +139,7 @@ export function Schedule({
   const title = viewTitle(view, day);
   return (
     <>
-      <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-ui-border-default px-6 py-[7px]">
+      <div className="flex min-h-ui-bar shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-ui-border-default px-6 py-[7px]">
         <PeriodNav
           view={view}
           title={title}

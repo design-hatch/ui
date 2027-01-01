@@ -144,7 +144,13 @@ function Menu({
     <aside
       className={cx(
         "flex h-full shrink-0 flex-col overflow-hidden bg-ui-bg-page ground-ui-page px-3 pb-3 transition-[width] duration-ui-normal ease-ui-standard motion-reduce:transition-none",
-        collapsed ? "w-16 pt-1" : fill ? "w-full" : title === undefined ? "w-60" : "w-52",
+        collapsed
+          ? "w-ui-side-menu-collapsed pt-1"
+          : fill
+            ? "w-full"
+            : title === undefined
+              ? "w-ui-side-menu"
+              : "w-52",
       )}
     >
       {/* 收起、展开时两种排法直接换，新的一种淡入；宽度变化中不折行 */}
@@ -152,12 +158,19 @@ function Menu({
         key={collapsed ? "collapsed" : "expanded"}
         className={cx(
           "flex min-h-0 flex-1 flex-col transition-opacity duration-ui-normal starting:opacity-0",
-          collapsed ? "w-10" : fill ? "w-full" : title === undefined ? "w-54" : "w-46",
+          // 两边各留 12
+          collapsed
+            ? "w-[calc(var(--width-ui-side-menu-collapsed)_-_--spacing(6))]"
+            : fill
+              ? "w-full"
+              : title === undefined
+                ? "w-[calc(var(--width-ui-side-menu)_-_--spacing(6))]"
+                : "w-46",
         )}
       >
         {header}
         {title !== undefined && !collapsed && (
-          <h2 className="flex h-12 shrink-0 items-center px-3 text-ui-lg font-semibold text-ui-text-primary">
+          <h2 className="flex h-ui-bar shrink-0 items-center px-3 text-ui-lg font-semibold text-ui-text-primary">
             {title}
           </h2>
         )}
