@@ -10,10 +10,19 @@
 - Windows 的高对比度会去掉所有影子（`inset-ring` 也算），底色也都变成一样的。靠影子或底色才看得出边界、选中和停在哪一项的，补一条 `forced-colors:border` 或 `forced-colors:outline`；能聚焦的写成 `forced-colors:not-focus-visible:outline`，不盖住焦点框；同一处写了 `outline-none` 的，再补 `forced-colors:outline-solid`，不然画不出来。
 - 用底色画的线和点，高对比度下写 `forced-colors:bg-[CanvasText]`，选中的写 `forced-colors:bg-[Highlight]`；图表里用 `fill-` 画的字写 `forced-colors:fill-[CanvasText]`；颜色本身就是内容的（图例、色块）写 `forced-colors:forced-color-adjust-none`；只靠红色才知道是哪一个不对的（标签、代码里的一行），画一条波浪线。
 
+## 放在哪种底上
+
+做法见[共用约定](../conventions.md#放在哪种底上)，管理后台另外这几条：
+
+- 内容区的白色面板是应用的外框画的，由应用写 `ground-ui-surface`；侧边菜单、顶部栏写了 `ground-ui-page`，浮层都写了 `ground-ui-raised`。
+- 骨架深色下要比底色亮，三种底的颜色在 `theme.css` 里另外写了一份。
+- 表格行、通栏的条、侧边菜单的尺寸是这里独有的变量，也在 `theme.css`。
+
 ## 链接和能点的整块
 
 - 会跳转的地方用 `nav-link.tsx` 的 `NavLink`，不写 `<a>`，也不引用路由库。应用在最外层用一次 `LinkProvider` 换成路由库的链接，不逐个组件传。
-- 卡片、列表项这类整块能点的，用 `action-target.tsx` 的 `ActionTarget`，不在按钮或链接里再套按钮。
+- 卡片、列表行这类整块能点的，用 `action-target.tsx` 的 `ActionTarget` 加 `stretched`，不在按钮或链接里再套按钮。读屏念的名称取标题，没有标题时取内容。
+- 整行能点的，悬停底色画在点的那一处，不画在整行上：按里面的按钮时，整行不会跟着变成按下的样子，例子见 `list-item.tsx`。
 
 ## 焦点和快捷键
 
@@ -21,6 +30,11 @@
 - 横幅、任务进度这类整块会消失的，用 `focus-return.ts` 把焦点放回去。
 - 只在悬停时出现的操作，键盘停到那里时也要出现；触屏没有悬停，要一直露着。
 - 全局快捷键用 `use-shortcut.ts`。回车保存、Esc 取消这类按键，先用 `lib.ts` 的 `isComposing` 让开拼音输入。
+
+## 对话框和抽屉
+
+- 两个共用 `parts/dialog-shell.tsx`：表单、正在提交时锁住、打开时焦点放在哪里。改这些只改一处。
+- `onSubmit` 返回 Promise 时，提交按钮自己转圈，取消、关闭和 Esc 都锁住。提交时还要锁住输入框的，页面自己记着，用 `busy` 传进来。
 
 ## 表单和读屏
 

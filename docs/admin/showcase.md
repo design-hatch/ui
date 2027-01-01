@@ -1,6 +1,6 @@
 # 管理后台：展示应用
 
-代码在 `apps/showcase-admin/src/`，用 Vite + React，分法和移动端相同：`demos/` 放示例，`layouts/` 放页面，照 `design/admin/admin-layouts.pen` 拼；`samples/` 是示例数据，只由 `layouts/screens/` 引用，页面里不引用。外壳用的就是这里的侧边菜单和顶部栏。
+代码在 `apps/showcase-admin/src/`，用 Vite + React，分法和移动端相同：`demos/` 放示例，`layouts/` 放页面，照 `design/admin/admin-layouts.pen` 拼；`components/` 放用组件库拼的成品，几个页面都用的；`samples/` 是示例数据，只由 `layouts/screens/` 引用，页面里不引用。外壳用的就是这里的侧边菜单和顶部栏。
 
 命名、登记和不引用路由这几条各端相同，见[共用约定](../conventions.md#展示应用里的页面)。管理后台另外这些：
 
@@ -9,6 +9,11 @@
 - 地址是 `/layout/框架_侧边导航` 这样。链接传 `href`，由 `main.tsx` 的 `LinkProvider` 交给路由，要换一屏的用回调，在 `screens/` 里用 `use-go.ts`、`use-back.ts` 接上。换一屏整页都会重新打开，要留住的（例如现在是哪个组织）记在外面。
 - 框架是 `admin-frame.tsx`，在 `screens/` 里用 `in-frame.tsx` 把一页放进去；登录这类没有菜单的用 `account-frame.tsx`。概览、表单这类整页滚动的，外面套 `page-body.tsx`；详情用 `detail-frame.tsx`，设置用 `settings-frame.tsx`；列表不套，表格自己滚动。
 - 列表的筛选、排序和页码变了会调 `onStateChange`，写不写进网址由项目定。
+
+## 成品
+
+- `components/` 相当于项目里自己的 `components/`：组件库只给控件和容器，头像加时间的列表行、消息、上一条下一条的按钮这类带内容的由应用拼。只有一个页面用的，写在那个页面里。
+- 没有内容、没有结果、没加载出来、没有权限的图标和说法在 `page-states.tsx`，页面只改和自己有关的那几句。
 
 ## 宽度不同时
 

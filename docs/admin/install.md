@@ -115,7 +115,7 @@
 
 ## 外框
 
-下面是最小的外框，用的是 React Router：内容放在带圆角的面板里，表格自己滚动，整页不滚动；窗口窄于 768 时，侧边菜单换成从左边滑出来的抽屉。
+下面是最小的外框，用的是 React Router：内容放在带圆角的面板里，表格自己滚动，整页不滚动；窗口窄于 768 时，侧边菜单换成从左边滑出来的抽屉。白色的面板是应用自己画的，要写上 `ground-ui-surface`，里面的头像、图标按钮才知道自己在白底上，见[放在哪种底上](../conventions.md#放在哪种底上)。
 
 ```tsx
 import { FileText, House, Menu } from "lucide-react";
@@ -155,7 +155,7 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
           />
           <span className="truncate font-semibold">{title}</span>
         </TopBar>
-        <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden border-t border-ui-border-default bg-ui-bg-surface md:rounded-tl-ui-lg md:border-l">
+        <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden border-t border-ui-border-default bg-ui-bg-surface ground-ui-surface md:rounded-tl-ui-lg md:border-l">
           {children}
         </main>
       </div>
@@ -168,7 +168,7 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
 
 ## 复制整页
 
-71 屏页面不在包里。想直接用某一屏，就从 `apps/showcase-admin/src/layouts/` 复制那个文件和它引用的同目录文件，组件的引用不用改。`screens/` 里是给展示应用接示例数据和路由的，不用复制，照着它把页面接到自己的接口。另外要留意：
+71 屏页面不在包里。想直接用某一屏，就从 `apps/showcase-admin/src/layouts/` 复制那个文件，还有它引用的同目录文件和 `src/components/` 里的文件，组件的引用不用改。`screens/` 里是给展示应用接示例数据和路由的，不用复制，照着它把页面接到自己的接口。另外要留意：
 
 - `admin-frame.tsx` 用到上一级的 `theme.ts`，一起复制。
 - 同目录的引用有的带 `.ts` 后缀，`tsconfig` 里要有 `allowImportingTsExtensions`，Vite 新建的项目默认就开着。

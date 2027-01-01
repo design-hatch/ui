@@ -75,7 +75,7 @@
 | 展示 | 折叠面板 Accordion                                 | `accordion.tsx`            |
 | 展示 | 时间线 Timeline                                    | `timeline.tsx`             |
 | 展示 | 操作记录 ActivityItem                              | `activity-item.tsx`        |
-| 展示 | 列表项 ListItem                                    | `list-item.tsx`            |
+| 展示 | 列表项 ListItem、列表行 ListRow                    | `list-item.tsx`            |
 | 展示 | 树 Tree                                            | `tree.tsx`                 |
 | 展示 | 看板卡片 KanbanCard                                | `kanban-card.tsx`          |
 | 展示 | 看板列头 KanbanColumnHeader                        | `kanban-column-header.tsx` |
@@ -96,7 +96,6 @@
 | 反馈 | 文字提示 Tooltip                                   | `tooltip.tsx`              |
 | 反馈 | 加载图标 Spinner                                   | `spinner.tsx`              |
 | 反馈 | 状态图标 StatusIcon                                | `status-icon.tsx`          |
-| 反馈 | 空状态 EmptyState                                  | `empty-state.tsx`          |
 | 反馈 | 通知 Notification                                  | `notification.tsx`         |
 | 反馈 | 横幅 Banner                                        | `banner.tsx`               |
 | 反馈 | 气泡确认 Popconfirm                                | `popconfirm.tsx`           |
@@ -105,10 +104,20 @@
 | 反馈 | 进度条 Progress                                    | `progress.tsx`             |
 | 反馈 | 任务进度 TaskProgress                              | `task-progress.tsx`        |
 | 反馈 | 骨架屏 Skeleton                                    | `skeleton.tsx`             |
-| 反馈 | 整页状态 PageStatus                                | `page-status.tsx`          |
-| 反馈 | 消息项 MessageItem                                 | `message-item.tsx`         |
+| 反馈 | 整页状态 PageState                                 | `page-state.tsx`           |
 
 按文件名引用，例如 `button.tsx` 是 `@ui/admin/button`。`packages/admin/src/common/` 里的也这样引用，`parts/` 里的只给组件内部用。
+
+## 不在组件库里的成品
+
+名字说的是内容的组件由应用用控件和容器拼，在展示应用的 `apps/showcase-admin/src/components/`，只引用包里对外的东西，项目要用就把文件复制到自己的 `components/` 里改：
+
+| 用处     | 文件                                                                                              | 用什么拼的                                    |
+| -------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| 列表的行 | `person-row`（头像、时间、一行说明）、`message-row`（消息，能带按钮）、`unread-dot`（未读的圆点） | `ListRow`、`Avatar`                           |
+| 空的时候 | `page-states`（没有内容、没有结果、没加载出来、没有权限）                                         | `PageState`，图标和说法写在这里               |
+| 页头里的 | `back-button`（返回）、`meta-line`（编号和创建信息）                                              | 放进 `PageHeader` 的 `leading`、`description` |
+| 抽屉里的 | `sibling-buttons`（上一条、下一条）                                                               | 放进 `Drawer` 的 `trailing`                   |
 
 ## 检查过什么
 
