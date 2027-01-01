@@ -12,7 +12,7 @@
 
 ## 管理后台、网站、桌面端的组件
 
-参数怎么设计和移动端相同，先看[移动端的约定](mobile/conventions.md#组件的参数)。这三个端正在照着改，没改到的组件还是旧写法。这一节写和移动端不同的地方。
+参数怎么设计和移动端相同，先看[移动端的约定](mobile/conventions.md#组件的参数)。这一节写和移动端不同的地方。
 
 ### 放在哪种底上
 
@@ -71,19 +71,19 @@
 
 同名的组件，几个端用一样的名字，各端要多几样照自己的来：
 
-| 用在哪里                   | 名字                                                                                        |
-| -------------------------- | ------------------------------------------------------------------------------------------- |
-| 表单项 `Field`             | `label`、`hideLabel`、`description`、`error`、`required`、`disabled`，标题行右边 `trailing` |
-| 文本框 `TextField`         | 前后的位置 `leading`、`trailing`，只放一个图标的简写 `icon`                                 |
-| 拖放区 `DropZone`          | `title`、`description`、`error`；里面全换掉用 `children`，可以是收 `{ dragging }` 的函数    |
-| 进度 `ProgressBar`         | `value`、`label`、`hideLabel`、`result`、`detail`；圆的是 `ProgressRing`                    |
-| 头像 `Avatar`              | `image`、`icon`、`badge`、`badgePosition`；头像组的 `children` 放 `Avatar`                  |
-| 角标 `Badge`               | `count`、`text`、`tone`，都不传是圆点；`IconButton` 的角标放 `badge`                        |
-| 标签页 `Tabs`              | `items`，每一项有 `label`、`icon`、`badge`、`disabled`                                      |
-| 步骤 `Steps`               | `items`，每一项有 `title`、`description`                                                    |
-| 菜单、折叠面板的每一项     | 右边的内容放 `trailing`                                                                     |
-| 浮着的面板 `FloatingPanel` | `open`、`header`、`children`、`collapsed`、`onCollapsedChange`                              |
-| 骨架屏                     | 只有 `SkeletonGroup`、`SkeletonBlock`，形状由页面摆                                         |
+| 用在哪里                   | 名字                                                                                                                                                  |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 表单项 `Field`             | `label`、`hideLabel`、`description`、`error`、`required`、`disabled`，标题行右边 `trailing`；输入框的 `trailing` 在框里，标题右边的叫 `labelTrailing` |
+| 文本框 `TextField`         | 前后的位置 `leading`、`trailing`，只放一个图标的简写 `icon`                                                                                           |
+| 拖放区 `DropZone`          | `title`、`description`、`error`；里面全换掉用 `children`，可以是收 `{ dragging }` 的函数                                                              |
+| 进度 `ProgressBar`         | `value`、`label`、`hideLabel`、`result`、`detail`；圆的是 `ProgressRing`                                                                              |
+| 头像 `Avatar`              | `image`、`icon`、`badge`、`badgePosition`；头像组的 `children` 放 `Avatar`                                                                            |
+| 徽标 `Badge`               | `count`、`max`、`text`、`tone`，都不传是圆点；`IconButton` 的徽标放 `badge`                                                                           |
+| 标签页 `Tabs`              | `items`，每一项有 `label`、`icon`、`badge`、`disabled`                                                                                                |
+| 步骤 `Steps`               | `items`，每一项有 `title`、`description`                                                                                                              |
+| 菜单、折叠面板的每一项     | 右边的内容放 `trailing`                                                                                                                               |
+| 浮着的面板 `FloatingPanel` | `open`、`header`、`children`、`collapsed`、`onCollapsedChange`，名称写 `aria-label`                                                                   |
+| 骨架屏                     | 只有 `SkeletonGroup`、`SkeletonBlock`，形状由页面摆                                                                                                   |
 
 ## 参数的类型和注释
 

@@ -4,7 +4,7 @@
  * 只有计算，不引用会在 Node 里加载不了的包，所以 test/ 里能直接测。
  */
 
-import { dayNumber } from "@ui/base-native/date";
+import { dayNumber } from "../common/date";
 
 /** 只选了开始、还没选结束时，没有 end。只选一天时两个是同一天 */
 export type CalendarRange = {

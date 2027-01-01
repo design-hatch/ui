@@ -2,7 +2,6 @@ import { toast as baseToast, type ToastItem, Toasts } from "../parts/toasts";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { cx, useColor } from "../common/lib";
-import { motion } from "../common/motion";
 import { Text } from "../common/text";
 import { FloatingPanel } from "../parts/floating-panel";
 import { Spinner } from "./spinner";
@@ -22,7 +21,7 @@ export function Toaster() {
   const { bottom } = useSafeAreaInsets();
   return (
     // 底部标签栏和操作栏高 72，再往上留 24
-    <Toasts motion={motion} rest={bottom + 96} side={16} clear={24} bottom={bottom}>
+    <Toasts rest={bottom + 96} side={16} clear={24} bottom={bottom}>
       {(item, progress) => <Pill item={item} progress={progress} />}
     </Toasts>
   );

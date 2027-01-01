@@ -14,9 +14,9 @@ import {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import type { Motion } from "@ui/base-native/motion";
-import { claimRow, type OpenRow, releaseRow, touchRow } from "./open-row";
 import { sweptSideways } from "@ui/base-native/pressable";
+import { DURATION, EASING, move } from "../common/motion";
+import { claimRow, type OpenRow, releaseRow, touchRow } from "./open-row";
 import {
   pastEnd,
   pastHalf,
@@ -31,8 +31,6 @@ import {
 export type { SwipeStage } from "./swipe-release";
 
 export type SwipeRowOptions = {
-  /** 动效：松手后归位、删掉以后收起这一行 */
-  motion: Motion;
   /** 每个按钮多宽，都一样 */
   button: number;
   /** “确认删除”多宽 */
@@ -92,7 +90,6 @@ export type SwipeRow = {
 
 /** 一行往左滑出操作：怎么跟手、松手去哪、删除怎么确认。规格见 docs/mobile/behavior.md */
 export function useSwipeRow({
-  motion,
   button,
   confirm,
   actions,
@@ -101,7 +98,6 @@ export function useSwipeRow({
   disabled = false,
   onThreshold,
 }: SwipeRowOptions): SwipeRow {
-  const { move, duration, easing } = motion;
   const canDelete = onDelete !== undefined;
   const count = actions.length + (canDelete ? 1 : 0);
   const total = count * button;
@@ -214,7 +210,7 @@ export function useSwipeRow({
     if (leaving) return;
     setLeaving(true);
     left.set(
-      withTiming(0, { duration: duration.normal, easing: easing.exit }, (finished) => {
+      withTiming(0, { duration: DURATION.normal, easing: EASING.exit }, (finished) => {
         if (finished) scheduleOnRN(finish);
       }),
     );

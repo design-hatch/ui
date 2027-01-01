@@ -4,7 +4,7 @@
  * 只有计算，不含界面，test/ 里直接测。滚轮怎么滚在 wheel.ts。
  */
 
-import { addDays, dayNumber, formatDay, snapMinutes } from "@ui/base-native/date";
+import { addDays, dayNumber, formatDay, snapMinutes } from "../common/date";
 
 export type PickerOption = {
   /** 选中后交出去的值，同一级里不能重复 */

@@ -28,7 +28,7 @@ export type InputProps = ComponentPropsWithRef<typeof TextInput> & {
   onFocusChange?: (focused: boolean) => void;
 };
 
-/** 系统的 TextInput，抹平几处系统差异：字号不跟随系统，在浮层里也能自动聚焦，iOS 单行的文字不会被压到底部 */
+/** 系统的 TextInput，抹平几处系统差异：在浮层里也能自动聚焦，iOS 单行的文字不会被压到底部 */
 export function Input({
   ref,
   autoFocus: wantsFocus,
@@ -51,7 +51,6 @@ export function Input({
   const singleLineOnIos = Platform.OS === "ios" && !props.multiline;
   return (
     <TextInput
-      allowFontScaling={false}
       {...props}
       ref={own}
       autoFocus={autoFocus}

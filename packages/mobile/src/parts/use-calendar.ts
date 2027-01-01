@@ -7,7 +7,7 @@ import {
   isSelectable,
   nextRange,
 } from "./calendar-days";
-import { dayNumber, startOfMonth, weeksOf } from "@ui/base-native/date";
+import { dayNumber, startOfMonth, weeksOf } from "../common/date";
 
 export type { CalendarRange, DayState } from "./calendar-days";
 
