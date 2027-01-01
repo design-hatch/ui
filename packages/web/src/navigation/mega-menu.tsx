@@ -104,7 +104,8 @@ export const MegaMenuLink = ({
       {...link}
       aria-current={current ? "page" : undefined}
       className={mergeClasses(
-        "flex gap-3 rounded-ui-xl p-3 text-ui-lg font-ui-semibold transition-colors duration-ui-fast",
+        // 直接放图标时和第一行字对齐
+        "flex gap-3 rounded-ui-xl p-3 [&>svg]:mt-0.5 [&>svg]:shrink-0 text-ui-lg font-ui-semibold transition-colors duration-ui-fast",
         current
           ? "bg-ui-brand-muted text-ui-brand-text [--ui-feature-icon-bg:var(--color-ui-bg-raised)] forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
           : "text-ui-text-primary hover:bg-ui-bg-hover active:bg-ui-bg-pressed",
@@ -113,7 +114,13 @@ export const MegaMenuLink = ({
       )}
     >
       {leading}
-      <span className={mergeClasses("flex min-w-0 flex-col gap-0.5", classNames?.content)}>
+      <span
+        // 只有名称一行、左边的图标更高时，名称在中间
+        className={mergeClasses(
+          "flex min-w-0 flex-col justify-center gap-0.5",
+          classNames?.content,
+        )}
+      >
         {children}
       </span>
     </NavLink>
