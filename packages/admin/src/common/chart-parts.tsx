@@ -10,7 +10,7 @@ import {
   useState,
 } from "react";
 import { PageState } from "../feedback/page-state.tsx";
-import { cx } from "./lib.ts";
+import { mergeClasses } from "./lib.ts";
 import { Skeleton } from "../feedback/skeleton.tsx";
 
 // 图表共用的部分。
@@ -103,7 +103,7 @@ export function ChartFrame({
   return (
     <div
       // relative：不然看不见的数据表会把页面撑高
-      className={cx("relative w-full min-w-0", className)}
+      className={mergeClasses("relative w-full min-w-0", className)}
       style={grow ? { minHeight: height } : { height }}
     >
       {loading ? (

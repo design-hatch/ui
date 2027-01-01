@@ -109,7 +109,7 @@ function Notifications() {
         <StatusIcon tone={(item.type ?? "info") as StatusTone} />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex flex-col gap-0.5">
-            <BaseToast.Title className="text-ui-md font-semibold break-words text-ui-text-primary" />
+            <BaseToast.Title className="text-ui-md font-ui-semibold break-words text-ui-text-primary" />
             <BaseToast.Description className="text-ui-sm break-words text-ui-text-secondary" />
           </div>
           {action && (

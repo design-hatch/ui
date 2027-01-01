@@ -56,7 +56,7 @@ export function Tag({
   return (
     <span
       className={cx(
-        "inline-flex max-w-full shrink-0 items-center gap-1 text-ui-xs font-medium whitespace-nowrap forced-colors:outline forced-colors:-outline-offset-1",
+        "inline-flex max-w-full shrink-0 items-center gap-1 text-ui-xs font-ui-medium whitespace-nowrap forced-colors:outline forced-colors:-outline-offset-1",
         size === "md" ? "h-6 rounded-ui-md px-2" : "h-5 rounded-ui-sm px-1.5",
         disabled
           ? "bg-ui-bg-sunken text-ui-text-disabled"

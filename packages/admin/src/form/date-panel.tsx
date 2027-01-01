@@ -18,7 +18,7 @@ import {
   within,
 } from "../common/date.ts";
 import { listRow } from "../parts/floating.ts";
-import { cx, focusOuter } from "../common/lib.ts";
+import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 import { closest, MonthGrid } from "../parts/month-grid.tsx";
 import { closestTime, nowByStep, TimeColumns } from "../parts/time-columns.tsx";
 
@@ -87,7 +87,7 @@ function DayPanel({ value, onValueChange, min, max, isDateDisabled, className }:
   const limits = { min, max };
   const [month, setMonth] = useDraft(monthOf(value ?? closest(monthOf(today()), limits)), value);
   return (
-    <div className={cx("w-fit", className)}>
+    <div className={mergeClasses("w-fit", className)}>
       <Calendar
         months={1}
         month={month}
@@ -132,7 +132,7 @@ function DateTimePanel({
   const { day, time } = draft;
   const ready = day !== null && time !== null && !dayOff(day) && !timeOff(day)(time);
   return (
-    <div className={cx("w-fit max-w-full", className)}>
+    <div className={mergeClasses("w-fit max-w-full", className)}>
       <div className="flex">
         <Calendar
           months={1}
@@ -166,7 +166,7 @@ function DateTimePanel({
             setMonth(monthOf(today()));
           }}
           className={cx(
-            "relative rounded-ui-xs text-ui-xs font-medium text-ui-brand-text after:absolute after:-inset-1.5 data-disabled:text-ui-text-disabled",
+            "relative rounded-ui-xs text-ui-xs font-ui-medium text-ui-brand-text after:absolute after:-inset-1.5 data-disabled:text-ui-text-disabled",
             focusOuter,
           )}
         >
@@ -221,7 +221,7 @@ function RangePanel({
     setDraft(value);
   };
   return (
-    <div className={cx("w-fit max-w-full", className)}>
+    <div className={mergeClasses("w-fit max-w-full", className)}>
       <div className={cx("flex", months === 1 && "flex-col")}>
         {presets.length > 0 && (
           <div
@@ -250,7 +250,7 @@ function RangePanel({
                     listRow,
                     months === 1 && "w-auto!",
                     on
-                      ? "bg-ui-brand-muted font-medium text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
+                      ? "bg-ui-brand-muted font-ui-medium text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
                       : "not-data-disabled:text-ui-text-primary",
                   )}
                 >
@@ -297,7 +297,7 @@ const ordered = (one: string, other: string): DateRange =>
 function MonthPanel({ value, onValueChange, min, max, isDateDisabled, className }: Single) {
   const limits = { min, max };
   return (
-    <div className={cx("w-fit", className)}>
+    <div className={mergeClasses("w-fit", className)}>
       <MonthGrid
         value={value}
         onPick={onValueChange}
@@ -312,7 +312,7 @@ function TimePanel({ value, onValueChange, min, max, minuteStep = 5, className }
   const [draft, setDraft] = useDraft(value, value);
   const off = (time: string) => !within(time, { min, max });
   return (
-    <div className={cx("w-fit", className)}>
+    <div className={mergeClasses("w-fit", className)}>
       <div className="flex h-62">
         <TimeColumns divided value={draft} onPick={setDraft} step={minuteStep} isDisabled={off} />
       </div>

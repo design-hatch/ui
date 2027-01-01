@@ -1,4 +1,4 @@
-import { cx } from "../common/lib.ts";
+import { mergeClasses } from "../common/lib.ts";
 
 export type StatusTone = "success" | "error" | "warning" | "info";
 
@@ -40,7 +40,7 @@ export function StatusIcon({ tone, size = 20, className }: StatusIconProps) {
       viewBox="0 0 24 24"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={cx("shrink-0", className)}
+      className={mergeClasses("shrink-0", className)}
     >
       <path
         d={warning ? TRIANGLE : CIRCLE}

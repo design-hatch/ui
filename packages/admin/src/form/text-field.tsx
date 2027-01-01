@@ -5,7 +5,7 @@ import { type ComponentProps, type ReactNode, useRef } from "react";
 import { ClearButton } from "../parts/clear-button.tsx";
 import { fieldAside, fieldBox, fieldInput, type FieldSize } from "../parts/field-box.ts";
 import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
-import { cx, type IconComponent } from "../common/lib.ts";
+import { type IconComponent, mergeClasses } from "../common/lib.ts";
 
 export type TextFieldProps = Omit<
   ComponentProps<typeof Input>,
@@ -53,7 +53,7 @@ export function TextField({
         event.preventDefault();
         focusInput();
       }}
-      className={cx(
+      className={mergeClasses(
         "group/field cursor-text",
         fieldBox({ size, error: invalid, disabled, readOnly }),
         className,

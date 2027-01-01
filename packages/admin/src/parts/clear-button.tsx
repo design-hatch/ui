@@ -1,7 +1,7 @@
 "use client";
 
 import { CircleX } from "lucide-react";
-import { cx } from "../common/lib.ts";
+import { mergeClasses } from "../common/lib.ts";
 
 /** 输入框里的清除图标。用键盘时直接全选删除就行，所以不占一次 Tab */
 export function ClearButton({ onClear, className }: { onClear: () => void; className?: string }) {
@@ -13,7 +13,7 @@ export function ClearButton({ onClear, className }: { onClear: () => void; class
       // 不让输入框失去焦点
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClear}
-      className={cx(
+      className={mergeClasses(
         "relative shrink-0 text-ui-text-tertiary transition-colors duration-ui-fast after:absolute after:-inset-1.5 hover:text-ui-text-secondary",
         className,
       )}

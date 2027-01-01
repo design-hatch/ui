@@ -54,7 +54,7 @@ const LINE = {
   text: "flex items-center gap-1.5 rounded-ui-xs outline-offset-2 outline-ui-border-focus group-focus-visible/tab:outline-2",
 };
 const PILL = {
-  tab: cx("group/tab flex h-8 rounded-ui-md px-3", focusInner),
+  tab: cx("group/tab flex h-ui-control-sm rounded-ui-md px-3", focusInner),
   selected:
     "bg-ui-brand-muted font-ui-medium text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
   other: "text-ui-text-secondary hover:bg-ui-bg-hover active:bg-ui-bg-pressed",

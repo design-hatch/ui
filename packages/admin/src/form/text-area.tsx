@@ -4,7 +4,7 @@ import { Field } from "@base-ui/react/field";
 import type { ComponentProps } from "react";
 import { fieldBox, fieldInput } from "../parts/field-box.ts";
 import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 
 export type TextAreaProps = Omit<ComponentProps<"textarea">, "className" | "style" | "value"> & {
   value: string;
@@ -33,7 +33,7 @@ export function TextArea({
   const length = Array.from(value).length;
   return (
     <div
-      className={cx(
+      className={mergeClasses(
         // 拖的是整个框，计数跟着留在右下角
         "flex min-h-18 min-w-0 flex-col gap-1 overflow-hidden text-ui-md",
         rows === undefined && "h-24",

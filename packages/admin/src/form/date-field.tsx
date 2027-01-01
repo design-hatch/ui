@@ -26,7 +26,7 @@ import { DatePanel, type DatePanelBase } from "./date-panel.tsx";
 import { fieldAside, fieldBox, fieldInput, type FieldSize } from "../parts/field-box.ts";
 import { floatingBox, floatingLayer } from "../parts/floating.ts";
 import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
-import { cx, isComposing } from "../common/lib.ts";
+import { cx, isComposing, mergeClasses } from "../common/lib.ts";
 import { keepOpen } from "../parts/picker-box.tsx";
 
 export type { DateRange, RangePreset } from "../common/date.ts";
@@ -283,7 +283,7 @@ export function DateField(props: DateFieldProps) {
         }}
         onClick={openPanel}
         onBlur={onBlur}
-        className={cx(
+        className={mergeClasses(
           "group/field relative cursor-text",
           fieldBox({ size, error: invalid, disabled }),
           open &&

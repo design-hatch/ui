@@ -8,7 +8,7 @@ import { ClearButton } from "../parts/clear-button.tsx";
 import { fieldAside, fieldBox, fieldInput, type FieldSize } from "../parts/field-box.ts";
 import { floatingBox, floatingLayer, groupLine, groupTitle, optionRow } from "../parts/floating.ts";
 import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
-import { cx, type IconComponent } from "../common/lib.ts";
+import { cx, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { PanelLoading, PanelNoMatch } from "../parts/panel-notice.tsx";
 
 export type SelectOption<Value extends string = string> = {
@@ -130,7 +130,7 @@ export function SelectField<Value extends string>({
   );
 
   return (
-    <div className={cx("group/select relative min-w-0", className)}>
+    <div className={mergeClasses("group/select relative min-w-0", className)}>
       {search ? <Select.FilterProvider autoHighlight>{root}</Select.FilterProvider> : root}
       {canClear && (
         <ClearButton
@@ -261,7 +261,7 @@ function Option({
         optionRow,
         "group/option shrink-0 text-ui-text-primary",
         !multiple &&
-          "data-selected:bg-ui-brand-muted data-selected:font-medium data-selected:text-ui-brand-text",
+          "data-selected:bg-ui-brand-muted data-selected:font-ui-medium data-selected:text-ui-brand-text",
       )}
     >
       {multiple && (
@@ -279,7 +279,7 @@ function Option({
       <span className="flex min-w-0 flex-1 flex-col">
         <Select.ItemText className="truncate">{label}</Select.ItemText>
         {description && (
-          <span className="text-ui-xs font-normal text-ui-text-secondary">{description}</span>
+          <span className="text-ui-xs font-ui-regular text-ui-text-secondary">{description}</span>
         )}
       </span>
       {!multiple && (

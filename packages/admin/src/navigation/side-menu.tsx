@@ -170,7 +170,7 @@ function Menu({
       >
         {header}
         {title !== undefined && !collapsed && (
-          <h2 className="flex h-ui-bar shrink-0 items-center px-3 text-ui-lg font-semibold text-ui-text-primary">
+          <h2 className="flex h-ui-bar shrink-0 items-center px-3 text-ui-lg font-ui-semibold text-ui-text-primary">
             {title}
           </h2>
         )}
@@ -191,7 +191,7 @@ function Menu({
               {group.label && !collapsed && (
                 <p
                   aria-hidden
-                  className="px-3 pt-3 pb-1 text-ui-xs font-medium text-ui-text-tertiary"
+                  className="px-3 pt-3 pb-1 text-ui-xs font-ui-medium text-ui-text-tertiary"
                 >
                   {group.label}
                 </p>
@@ -233,7 +233,7 @@ function Menu({
 const row = cx("flex w-full shrink-0 items-center rounded-ui-md text-left text-ui-md", focusInner);
 const live = "transition-colors duration-ui-fast hover:bg-ui-bg-hover";
 const selectedLook =
-  "bg-ui-brand-solid text-ui-brand-on-solid font-medium forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1";
+  "bg-ui-brand-solid text-ui-brand-on-solid font-ui-medium forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1";
 
 type ItemProps<Item> = { item: Item; current?: string };
 
@@ -315,7 +315,7 @@ function Branch({
           row,
           "group/branch h-9 gap-2 px-3",
           disabled ? "text-ui-text-disabled" : cx(live, "text-ui-text-primary"),
-          inside && "font-medium",
+          inside && "font-ui-medium",
         )}
       >
         <Icon
@@ -429,7 +429,7 @@ function Account({
     <>
       {avatar}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-ui-md font-medium text-ui-text-primary">{name}</span>
+        <span className="truncate text-ui-md font-ui-medium text-ui-text-primary">{name}</span>
         {role && <span className="truncate text-ui-xs text-ui-text-secondary">{role}</span>}
       </span>
     </>

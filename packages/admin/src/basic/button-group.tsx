@@ -6,7 +6,14 @@ import type { ComponentProps, ReactNode } from "react";
 import { Button } from "./button.tsx";
 import { DropdownMenu, type DropdownMenuProps } from "../navigation/dropdown-menu.tsx";
 import { IconButton, type IconButtonProps } from "./icon-button.tsx";
-import { cx, focusInner, type IconComponent, layer, layerHover } from "../common/lib.ts";
+import {
+  cx,
+  focusInner,
+  type IconComponent,
+  layer,
+  layerHover,
+  mergeClasses,
+} from "../common/lib.ts";
 import { Spinner } from "../feedback/spinner.tsx";
 
 export type ButtonGroupProps = {
@@ -28,8 +35,8 @@ export function ButtonGroup({ children, className, ...rest }: ButtonGroupProps) 
     <div
       {...rest}
       role="group"
-      className={cx(
-        "relative isolate inline-flex h-8 shrink-0 rounded-ui-md bg-ui-bg-surface",
+      className={mergeClasses(
+        "relative isolate inline-flex h-ui-control-sm shrink-0 rounded-ui-md bg-ui-bg-surface",
         // 描边盖在最上面，选中的底色不会遮住它
         "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-ui-border-default forced-colors:after:border",
         className,
@@ -71,7 +78,7 @@ export function GroupButton({
       focusableWhenDisabled={loading}
       aria-busy={loading || undefined}
       className={cx(
-        "inline-flex h-full shrink-0 items-center justify-center gap-1.5 rounded-ui-md px-3 text-ui-md font-medium whitespace-nowrap",
+        "inline-flex h-full shrink-0 items-center justify-center gap-1.5 rounded-ui-md px-3 text-ui-md font-ui-medium whitespace-nowrap",
         layer,
         focusInner,
         part,
@@ -138,7 +145,7 @@ export function SplitButton({
     <div
       role="group"
       aria-label={children}
-      className={cx("isolate inline-flex shrink-0 gap-px", className)}
+      className={mergeClasses("isolate inline-flex shrink-0 gap-px", className)}
     >
       <Button {...main} className="relative rounded-r-none focus-visible:z-1">
         {children}

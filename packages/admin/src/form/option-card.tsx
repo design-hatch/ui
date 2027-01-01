@@ -4,7 +4,7 @@ import { type ReactNode, useId } from "react";
 import { Checkbox } from "./checkbox.tsx";
 import { ChoiceItem } from "../parts/choice-item.tsx";
 import { useFieldDisabled } from "../parts/form-item-context.ts";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { RadioMark, useRadioState } from "./radio.tsx";
 
 type CardCommonProps = {
@@ -92,7 +92,7 @@ function Card({ title, description, checked, disabled, className, mark }: CardPr
     <ChoiceItem
       render={
         <label
-          className={cx(
+          className={mergeClasses(
             "group/check ground-ui-surface flex min-w-0 gap-3 rounded-ui-md p-4 transition-[background-color,box-shadow] duration-ui-fast forced-colors:border",
             disabled
               ? "bg-ui-bg-disabled"
@@ -109,7 +109,7 @@ function Card({ title, description, checked, disabled, className, mark }: CardPr
         <span
           id={labelId}
           className={cx(
-            "text-ui-md font-medium",
+            "text-ui-md font-ui-medium",
             disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
           )}
         >

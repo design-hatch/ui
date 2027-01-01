@@ -127,7 +127,7 @@ function MaxLabel({ chart: { plots, rows, formatValue, margin } }: { chart: Cart
         y={(y(max) ?? 0) - 11}
         textAnchor="middle"
         dominantBaseline="central"
-        className="pointer-events-none fill-ui-text-primary font-ui-number text-ui-xs font-semibold forced-colors:fill-[CanvasText]"
+        className="pointer-events-none fill-ui-text-primary font-ui-number text-ui-xs font-ui-semibold forced-colors:fill-[CanvasText]"
       >
         {text}
       </text>

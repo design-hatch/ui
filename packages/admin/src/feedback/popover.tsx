@@ -3,7 +3,7 @@
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { floatingBox, floatingLayer } from "../parts/floating.ts";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 
 export type PopoverPlacement = {
   side?: "top" | "bottom" | "left" | "right";
@@ -40,7 +40,7 @@ export function PopoverPanel({
       >
         <BasePopover.Popup
           {...rest}
-          className={cx(
+          className={mergeClasses(
             floatingBox,
             "flex max-h-(--available-height) max-w-(--available-width) flex-col overflow-y-auto",
             !bare && "p-4",
@@ -115,7 +115,7 @@ export function Popover({
 
 /** 气泡里的标题，读屏拿它当气泡的名称 */
 export const PopoverTitle = ({ children }: { children: ReactNode }) => (
-  <BasePopover.Title className="text-ui-md font-semibold text-ui-text-primary">
+  <BasePopover.Title className="text-ui-md font-ui-semibold text-ui-text-primary">
     {children}
   </BasePopover.Title>
 );

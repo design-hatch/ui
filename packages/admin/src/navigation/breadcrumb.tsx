@@ -59,7 +59,7 @@ export function Breadcrumb({ items }: BreadcrumbProps) {
                 )}
               >
                 {last ? (
-                  <span aria-current="page" className="font-medium text-ui-text-primary">
+                  <span aria-current="page" className="font-ui-medium text-ui-text-primary">
                     {label}
                   </span>
                 ) : href ? (

@@ -98,7 +98,7 @@ export function ConfirmDialog({
           <div className="flex gap-3">
             <StatusIcon tone={type === "danger" ? "error" : "warning"} size={24} />
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-              <AlertDialog.Title className="text-ui-lg font-semibold text-ui-text-primary">
+              <AlertDialog.Title className="text-ui-lg font-ui-semibold text-ui-text-primary">
                 {title}
               </AlertDialog.Title>
               <AlertDialog.Description className="text-ui-md text-ui-text-secondary">

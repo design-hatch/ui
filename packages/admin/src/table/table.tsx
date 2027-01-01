@@ -11,7 +11,7 @@ import {
   useRef,
 } from "react";
 import { Checkbox } from "../form/checkbox.tsx";
-import { cx, focusInner, layer, layerHover } from "../common/lib.ts";
+import { cx, focusInner, layer, layerHover, mergeClasses } from "../common/lib.ts";
 import {
   bodyCell,
   BodyRow,
@@ -224,7 +224,7 @@ export function Table<Row>({
 
   return (
     <div
-      className={cx(
+      className={mergeClasses(
         "flex min-h-0 min-w-0 flex-col",
         // 固定的表头和列要盖住滚过去的内容，底色和所在的地方一样
         framed
@@ -418,7 +418,7 @@ export function Table<Row>({
                           style={place.style}
                           className={cx(
                             bodyCell,
-                            column.rowHeader && "text-left font-normal",
+                            column.rowHeader && "text-left font-ui-regular",
                             height,
                             edges,
                             fixed(place, look),

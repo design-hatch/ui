@@ -17,7 +17,7 @@ import {
 import { CheckMark } from "../parts/check-mark.tsx";
 import { useFocusKeep } from "@ui/base-web/focus-return";
 import { useFieldDisabled } from "../parts/form-item-context.ts";
-import { cx, focusInner, isComposing, layer } from "../common/lib.ts";
+import { cx, focusInner, isComposing, layer, mergeClasses } from "../common/lib.ts";
 import { PanelNoMatch } from "../parts/panel-notice.tsx";
 import { SearchField } from "../form/search-field.tsx";
 import { Spinner } from "../feedback/spinner.tsx";
@@ -331,7 +331,7 @@ export function Tree(props: TreeProps) {
 
   const treeId = `${base}tree`;
   return (
-    <div className={cx("flex min-w-0 flex-col gap-0.5", className)}>
+    <div className={mergeClasses("flex min-w-0 flex-col gap-0.5", className)}>
       {searchPlaceholder !== undefined && (
         <div className="shrink-0 p-1">
           <SearchField
@@ -469,7 +469,7 @@ function Row({
         rowBox,
         selected &&
           !disabled &&
-          "bg-ui-brand-muted font-medium text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
+          "bg-ui-brand-muted font-ui-medium text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
         disabled ? "text-ui-text-disabled" : !selected && "text-ui-text-primary",
       )}
     >
@@ -491,7 +491,7 @@ function Row({
       {count !== undefined && (
         <span
           id={`${id}-count`}
-          className="shrink-0 font-ui-number text-ui-xs font-normal text-ui-text-tertiary"
+          className="shrink-0 font-ui-number text-ui-xs font-ui-regular text-ui-text-tertiary"
         >
           {count.toLocaleString("en-US")}
         </span>
@@ -546,7 +546,7 @@ function LoadRow({
       className={cx(rowBox, "text-ui-xs text-ui-text-secondary")}
     >
       <span className="pl-0.5">没有加载出来</span>
-      <span className="font-medium text-ui-brand-text">重试</span>
+      <span className="font-ui-medium text-ui-brand-text">重试</span>
     </div>
   );
 }

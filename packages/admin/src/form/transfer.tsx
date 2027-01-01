@@ -14,7 +14,7 @@ import {
   useFieldError,
 } from "../parts/form-item-context.ts";
 import { IconButton } from "../basic/icon-button.tsx";
-import { cx, isComposing } from "../common/lib.ts";
+import { cx, isComposing, mergeClasses } from "../common/lib.ts";
 import { PanelNoMatch, PanelNotice } from "../parts/panel-notice.tsx";
 import { SearchField } from "./search-field.tsx";
 import { useFilterText } from "../parts/use-filter-text.ts";
@@ -114,7 +114,7 @@ export function Transfer({
           aria-label={label}
           aria-labelledby={label ? undefined : labelledBy}
           aria-describedby={describedBy}
-          className={cx("@container relative w-full min-w-0", className)}
+          className={mergeClasses("@container relative w-full min-w-0", className)}
         >
           {/* 整个穿梭框才是表单项里的控件，里面的搜索框、全选都不是 */}
           <Apart>
@@ -236,7 +236,7 @@ function Side({
           onCheckedChange={toggleAll}
           className="min-w-0 flex-1"
         >
-          <span className="font-medium">
+          <span className="font-ui-medium">
             <span className="sr-only">全选</span>
             {title}
           </span>

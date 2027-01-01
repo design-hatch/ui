@@ -11,7 +11,7 @@ import {
   focusFieldInput,
 } from "../parts/field-box.ts";
 import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
-import { cx, focusOuter, type IconComponent } from "../common/lib.ts";
+import { cx, focusOuter, type IconComponent, mergeClasses } from "../common/lib.ts";
 
 export type PasswordFieldProps = Omit<
   ComponentProps<typeof BasePasswordField.Input>,
@@ -60,7 +60,7 @@ export function PasswordField({
     >
       <BasePasswordField.Group
         onMouseDown={focusFieldInput}
-        className={cx(
+        className={mergeClasses(
           "cursor-text",
           fieldBox({ size, error: invalid, disabled, readOnly }),
           className,

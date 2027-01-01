@@ -10,6 +10,7 @@ import {
   type IconComponent,
   layer,
   layerHover,
+  mergeClasses,
 } from "../common/lib.ts";
 import { Tooltip, type TooltipProps } from "../feedback/tooltip.tsx";
 
@@ -47,9 +48,9 @@ const LOOKS: Record<IconButtonVariant, { box: string; selected: string }> = {
 };
 
 const SIZES = {
-  md: { box: "size-8", icon: 16 },
-  sm: { box: "size-6", icon: 16 },
-  lg: { box: "size-10", icon: 20 },
+  md: { box: "size-(--height-ui-control-sm)", icon: 16 },
+  sm: { box: "size-(--height-ui-control-xs)", icon: 16 },
+  lg: { box: "size-(--height-ui-control-md)", icon: 20 },
 } as const;
 
 // 高对比度下底色和影子都没了：有底色、有影子的画一圈细边，选中的画粗的
@@ -105,7 +106,7 @@ export function IconButton({
         disabled={disabled}
         aria-label={dot ? `${label}，有新内容` : label}
         aria-pressed={selected}
-        className={cx(
+        className={mergeClasses(
           "relative inline-flex shrink-0 items-center justify-center rounded-ui-md",
           SIZES[size].box,
           variant === "primary" ? focusOuter : focusInner,

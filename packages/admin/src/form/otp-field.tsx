@@ -4,7 +4,7 @@ import { OTPField } from "@base-ui/react/otp-field";
 import { useContext, useId } from "react";
 import { fieldBox } from "../parts/field-box.ts";
 import { InFormItem, useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 
 export type OtpFieldProps = {
   /** 只含数字 */
@@ -69,7 +69,7 @@ export function OtpField({
       disabled={disabled}
       readOnly={readOnly}
       name={name}
-      className={cx("relative flex w-fit max-w-full gap-2", className)}
+      className={mergeClasses("relative flex w-fit max-w-full gap-2", className)}
     >
       {!labelled && (
         <label htmlFor={id} className="sr-only">
@@ -84,7 +84,7 @@ export function OtpField({
           aria-label={index === 0 ? undefined : `第 ${index + 1} 位，共 ${length} 位`}
           aria-invalid={invalid || undefined}
           className={cx(
-            "h-12 w-10 min-w-0 text-center font-ui-number text-ui-2xl font-semibold outline-none forced-colors:outline-solid",
+            "h-12 w-10 min-w-0 text-center font-ui-number text-ui-2xl font-ui-semibold outline-none forced-colors:outline-solid",
             fieldBox({ error: invalid, disabled }),
           )}
         />

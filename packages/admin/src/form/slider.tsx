@@ -2,7 +2,7 @@
 
 import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { useFieldDisabled } from "../parts/form-item-context.ts";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 
 /** 范围：最小值和最大值 */
 export type SliderRange = readonly [number, number];
@@ -55,7 +55,7 @@ export function Slider<Value extends number | SliderRange>({
       // 两个圆钮拖过了头就互换，不会推着另一个走
       thumbCollisionBehavior="swap"
       aria-label={range ? label : undefined}
-      className={cx("min-w-0", className)}
+      className={mergeClasses("min-w-0", className)}
     >
       <BaseSlider.Control className="group/slider flex h-6 touch-none items-center select-none">
         <BaseSlider.Track className="h-1 w-full rounded-ui-full bg-ui-border-default forced-colors:bg-[GrayText]">
@@ -95,7 +95,7 @@ const Current = ({ children }: { children: string }) => (
   <span
     aria-hidden
     className={cx(
-      "pointer-events-none absolute bottom-full left-1/2 mb-2 flex h-7 -translate-x-1/2 items-center rounded-ui-md bg-ui-bg-inverse px-3 font-ui-number text-ui-xs font-medium whitespace-nowrap text-ui-text-inverse forced-colors:border",
+      "pointer-events-none absolute bottom-full left-1/2 mb-2 flex h-7 -translate-x-1/2 items-center rounded-ui-md bg-ui-bg-inverse px-3 font-ui-number text-ui-xs font-ui-medium whitespace-nowrap text-ui-text-inverse forced-colors:border",
       "opacity-0 transition-[opacity,translate] duration-ui-fast ease-ui-enter motion-safe:translate-y-1",
       // 拖动时焦点就在正在拖的那个上
       "group-hover/thumb:translate-y-0 group-hover/thumb:opacity-100",

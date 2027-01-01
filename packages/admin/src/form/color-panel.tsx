@@ -93,7 +93,7 @@ export function ColorPanel({
     commit();
   };
 
-  const title = "text-ui-xs font-medium text-ui-text-secondary";
+  const title = "text-ui-xs font-ui-medium text-ui-text-secondary";
   const heading = useId();
   return (
     // 自成一组：放在表单项里时，里面的控件不抢表单项的标题，也不跟着一起变红

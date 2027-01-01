@@ -10,7 +10,7 @@ import {
 } from "react";
 import { fieldBox, type FieldSize, focusFieldInput } from "../parts/field-box.ts";
 import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
-import { cx, isComposing } from "../common/lib.ts";
+import { cx, isComposing, mergeClasses } from "../common/lib.ts";
 import { Tag } from "../display/tag.tsx";
 
 export type TagInputProps = {
@@ -36,6 +36,12 @@ export type TagInputProps = {
   /** 只用来排布，例如 w-75 */
   className?: string;
 };
+
+/** 标签高 24，留白跟着外框的高度算，改了变量一行标签也还在正中 */
+const SIZES = {
+  md: "min-h-ui-control-sm p-[calc((var(--height-ui-control-sm)-24px)/2)]",
+  lg: "min-h-ui-control-md p-[calc((var(--height-ui-control-md)-24px)/2)]",
+} as const;
 
 /** 中英文逗号、换行，还有从表格里粘贴过来的制表符 */
 const SEPARATORS = /[,，\n\r\t]/;
@@ -146,9 +152,9 @@ export function TagInput({
       ref={box}
       onMouseDown={focusFieldInput}
       onKeyDown={onTagKeyDown}
-      className={cx(
+      className={mergeClasses(
         "relative flex min-w-0 cursor-text flex-wrap items-center gap-1 text-ui-md",
-        size === "lg" ? "min-h-10 p-2" : "min-h-8 p-1",
+        SIZES[size],
         fieldBox({ error: invalid, disabled }),
         className,
       )}

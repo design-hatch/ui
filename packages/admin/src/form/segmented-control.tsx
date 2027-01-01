@@ -6,7 +6,7 @@ import { useSelectedSpot } from "@ui/base-web/selected-spot";
 import { useRef } from "react";
 import { ChoiceItem } from "../parts/choice-item.tsx";
 import { useFieldDisabled } from "../parts/form-item-context.ts";
-import { cx, focusInner, type IconComponent } from "../common/lib.ts";
+import { cx, focusInner, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { Tooltip } from "../feedback/tooltip.tsx";
 
 export type SegmentOption<Value extends string = string> = {
@@ -52,8 +52,8 @@ export function SegmentedControl<Value extends string>({
       value={value}
       onValueChange={(next) => onValueChange(next as Value)}
       disabled={disabled}
-      className={cx(
-        "relative isolate inline-flex h-8 max-w-full items-center gap-0.5 rounded-ui-md bg-ui-bg-sunken p-0.5 forced-colors:outline",
+      className={mergeClasses(
+        "relative isolate inline-flex h-ui-control-sm max-w-full items-center gap-0.5 rounded-ui-md bg-ui-bg-sunken p-0.5 forced-colors:outline",
         className,
       )}
     >
@@ -100,10 +100,10 @@ function Segment({
           nativeButton
           render={<button type="button" />}
           className={cx(
-            "flex h-7 min-w-0 grow items-center justify-center gap-1.5 rounded-ui-sm text-ui-md whitespace-nowrap transition-colors duration-ui-fast",
+            "flex h-full min-w-0 grow items-center justify-center gap-1.5 rounded-ui-sm text-ui-md whitespace-nowrap transition-colors duration-ui-fast",
             iconOnly ? "px-2" : "px-3",
             focusInner,
-            selected && "font-medium",
+            selected && "font-ui-medium",
             disabled
               ? "text-ui-text-disabled"
               : selected

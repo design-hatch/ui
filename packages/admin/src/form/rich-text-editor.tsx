@@ -7,7 +7,7 @@ import { Button } from "../basic/button.tsx";
 import { editorFrame, EditorLine, EditorNotice } from "../parts/editor-frame.tsx";
 import { type FieldNames, FieldProxy } from "../parts/field-proxy.tsx";
 import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import {
   cleanPasted,
   imageSources,
@@ -224,7 +224,7 @@ function Body({
   const area = "[&>.tiptap]:flex-[1_0_auto] [&>.tiptap]:outline-none";
   if (readOnly)
     return (
-      <div className={cx("relative min-w-0", className)}>
+      <div className={mergeClasses("relative min-w-0", className)}>
         {proxy}
         <EditorContent editor={editor} className={cx("text-ui-text-primary", area, richTextLook)} />
       </div>
@@ -232,7 +232,7 @@ function Body({
   return (
     <div
       style={{ minHeight, maxHeight }}
-      className={cx(editorFrame({ error: invalid, disabled }), className)}
+      className={mergeClasses(editorFrame({ error: invalid, disabled }), className)}
     >
       <RichTextToolbar editor={editor} disabled={disabled} onImage={pickImage} />
       <EditorLine />

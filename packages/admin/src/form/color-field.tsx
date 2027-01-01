@@ -9,7 +9,7 @@ import { fieldAside, fieldBox } from "../parts/field-box.ts";
 import { FieldProxy } from "../parts/field-proxy.tsx";
 import { floatingBox, floatingLayer } from "../parts/floating.ts";
 import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 
 export type ColorFieldProps = ColorPanelProps & {
   /** 放在表单项里不用传，跟着表单项的错误走 */
@@ -35,7 +35,7 @@ export function ColorField({
   const disabled = useFieldDisabled(own);
   const invalid = useFieldError(error);
   return (
-    <div className={cx("relative min-w-0", className)}>
+    <div className={mergeClasses("relative min-w-0", className)}>
       <FieldProxy
         value={value}
         name={name}
@@ -53,7 +53,7 @@ export function ColorField({
               aria-describedby={describedBy}
               aria-invalid={invalid || undefined}
               className={cx(
-                "group/trigger flex h-8 w-full items-center gap-2 pr-3 pl-1.5 text-left text-ui-md",
+                "group/trigger flex min-h-ui-control-sm w-full items-center gap-2 pr-3 pl-1.5 text-left text-ui-md",
                 fieldBox({ error: invalid, disabled, trigger: true }),
               )}
             >

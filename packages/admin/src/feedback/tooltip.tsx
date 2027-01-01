@@ -45,7 +45,7 @@ export function Tooltip({
         >
           <BaseTooltip.Popup
             className={cx(
-              "flex items-center gap-2 rounded-ui-md bg-ui-bg-inverse px-2 text-ui-xs font-medium text-ui-text-inverse forced-colors:border",
+              "flex items-center gap-2 rounded-ui-md bg-ui-bg-inverse px-2 text-ui-xs font-ui-medium text-ui-text-inverse forced-colors:border",
               wrap ? "max-w-80 py-1.5 wrap-anywhere" : "h-7 whitespace-nowrap",
               popMotion,
             )}
@@ -71,7 +71,7 @@ export function Tooltip({
 }
 
 const Shortcut = ({ keys }: { keys: string }) => (
-  <span className="font-ui-number font-normal opacity-70">{useKeyText(keys)}</span>
+  <span className="font-ui-number font-ui-regular opacity-70">{useKeyText(keys)}</span>
 );
 
 /** 包在应用最外层：看过一个提示以后，挨着的几个马上出现，不用每个都等 */

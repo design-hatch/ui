@@ -120,7 +120,7 @@ export function RichTextToolbar({ editor, disabled, onImage }: RichTextToolbarPr
         trigger={
           <Toolbar.Button
             className={cx(
-              "flex h-6 shrink-0 items-center gap-1 rounded-ui-md px-2 text-ui-xs font-medium whitespace-nowrap",
+              "flex h-6 shrink-0 items-center gap-1 rounded-ui-md px-2 text-ui-xs font-ui-medium whitespace-nowrap",
               focusInner,
               disabled ? "text-ui-text-disabled" : cx("text-ui-text-primary", layer, layerHover),
             )}

@@ -6,7 +6,7 @@ import { Button } from "../basic/button.tsx";
 import { Divider } from "../basic/divider.tsx";
 import { useFocusReturn } from "@ui/base-web/focus-return";
 import { IconButton } from "../basic/icon-button.tsx";
-import { cx } from "../common/lib.ts";
+import { mergeClasses } from "../common/lib.ts";
 
 export type BulkActionBarProps = {
   /** 选了多少，0 时收起 */
@@ -56,7 +56,7 @@ export function BulkActionBar({
       role="toolbar"
       aria-label="批量操作"
       inert={!open}
-      className={cx(
+      className={mergeClasses(
         "flex h-ui-bar w-max items-center gap-3 rounded-ui-md bg-ui-bg-raised ground-ui-raised pr-2 pl-4 shadow-ui-lg transition-[opacity,translate,visibility] forced-colors:border",
         open
           ? "duration-ui-normal ease-ui-enter"
@@ -64,7 +64,10 @@ export function BulkActionBar({
         className,
       )}
     >
-      <span role="status" className="text-ui-md font-medium whitespace-nowrap text-ui-text-primary">
+      <span
+        role="status"
+        className="text-ui-md font-ui-medium whitespace-nowrap text-ui-text-primary"
+      >
         {now.all ? `已选全部 ${format(now.count)} 项` : `已选 ${format(now.count)} 项`}
       </span>
       {now.all

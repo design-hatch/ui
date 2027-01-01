@@ -97,7 +97,7 @@ function Toasts() {
       ) : (
         item.type !== "text" && <StatusIcon tone={item.type === "error" ? "error" : "success"} />
       )}
-      <BaseToast.Title className="min-w-0 text-ui-md font-medium text-ui-text-primary" />
+      <BaseToast.Title className="min-w-0 text-ui-md font-ui-medium text-ui-text-primary" />
     </BaseToast.Root>
   ));
 }

@@ -252,7 +252,7 @@ type NoteProps = {
 const Note = ({ icon, title, description }: NoteProps) => (
   <>
     <span className="text-ui-text-tertiary">{icon}</span>
-    <p className="text-ui-md font-medium text-ui-text-primary">{title}</p>
+    <p className="text-ui-md font-ui-medium text-ui-text-primary">{title}</p>
     {description && <p className="text-ui-xs text-ui-text-secondary">{description}</p>}
   </>
 );

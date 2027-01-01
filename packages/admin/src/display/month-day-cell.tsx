@@ -2,7 +2,7 @@
 
 import { Children, isValidElement, type ReactNode } from "react";
 import { stretched } from "../common/action-target.tsx";
-import { cx, focusInner, layer, layerHover } from "../common/lib.ts";
+import { cx, focusInner, layer, layerHover, mergeClasses } from "../common/lib.ts";
 
 export type MonthDayCellProps = {
   /** 哪一天，按本地时区的年月日算 */
@@ -43,7 +43,7 @@ export function MonthDayCell({
   const circle = cx(
     "flex size-6 shrink-0 items-center justify-center rounded-ui-full font-ui-number text-ui-sm",
     today
-      ? "bg-ui-brand-solid font-semibold text-ui-brand-on-solid forced-colors:border"
+      ? "bg-ui-brand-solid font-ui-semibold text-ui-brand-on-solid forced-colors:border"
       : outside
         ? "text-ui-text-tertiary"
         : "text-ui-text-primary",
@@ -52,7 +52,7 @@ export function MonthDayCell({
     <div
       role="cell"
       aria-current={today ? "date" : undefined}
-      className={cx(
+      className={mergeClasses(
         "relative flex min-h-30 min-w-0 flex-col gap-1 border-r border-b border-ui-border-subtle p-2",
         outside ? "bg-ui-bg-page" : "bg-ui-bg-surface",
         className,

@@ -52,10 +52,10 @@ export function FunnelChart({
               )}
               <div className="flex flex-col gap-1">
                 <div className="flex justify-between gap-3 text-ui-sm text-ui-text-primary">
-                  <span title={name} className="min-w-0 truncate font-medium">
+                  <span title={name} className="min-w-0 truncate font-ui-medium">
                     {name}
                   </span>
-                  <span className="shrink-0 font-ui-number font-semibold">
+                  <span className="shrink-0 font-ui-number font-ui-semibold">
                     {formatValue(value)}
                   </span>
                 </div>

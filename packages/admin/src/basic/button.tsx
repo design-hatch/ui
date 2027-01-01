@@ -2,7 +2,14 @@
 
 import { Button as BaseButton } from "@base-ui/react/button";
 import type { ComponentProps } from "react";
-import { cx, focusOuter, type IconComponent, layer, layerHover } from "../common/lib.ts";
+import {
+  cx,
+  focusOuter,
+  type IconComponent,
+  layer,
+  layerHover,
+  mergeClasses,
+} from "../common/lib.ts";
 import { Spinner, type SpinnerProps } from "../feedback/spinner.tsx";
 
 export type ButtonVariant =
@@ -48,9 +55,9 @@ const LOOKS: Record<ButtonVariant, Look> = {
 };
 
 const SIZES = {
-  md: { box: "h-8 text-ui-md", padding: "px-3", icon: 16 },
-  sm: { box: "h-6 text-ui-xs", padding: "px-2", icon: 14 },
-  lg: { box: "h-10 text-ui-md", padding: "px-4", icon: 16 },
+  md: { box: "min-h-ui-control-sm text-ui-md", padding: "px-3", icon: 16 },
+  sm: { box: "min-h-ui-control-xs text-ui-xs", padding: "px-2", icon: 14 },
+  lg: { box: "min-h-ui-control-md text-ui-md", padding: "px-4", icon: 16 },
 } as const;
 
 type Shape = {
@@ -64,7 +71,7 @@ type Shape = {
 
 const shapeClass = (size: ButtonSize, flush?: boolean) =>
   cx(
-    "inline-flex shrink-0 items-center justify-center gap-1.5 font-medium whitespace-nowrap",
+    "inline-flex shrink-0 items-center justify-center gap-1.5 font-ui-medium whitespace-nowrap",
     SIZES[size].box,
     // 没有留白时，悬停的底色往两边多出 6，不贴着字
     flush ? "rounded-ui-sm after:-inset-x-1.5" : cx("rounded-ui-md", SIZES[size].padding),
@@ -78,7 +85,7 @@ const shapeClass = (size: ButtonSize, flush?: boolean) =>
 /** 长得像按钮的链接用它的类名，例如 <Link className={buttonClass()} to="/new">新建</Link> */
 export function buttonClass({ variant = "primary", size = "md", flush, className }: Shape = {}) {
   const look = LOOKS[variant];
-  return cx(shapeClass(size, flush), look.rest, look.live, className);
+  return mergeClasses(shapeClass(size, flush), look.rest, look.live, className);
 }
 
 export type ButtonProps = Omit<
@@ -118,14 +125,14 @@ export function Button({
       aria-busy={loading || undefined}
       className={
         disabled
-          ? cx(
+          ? mergeClasses(
               shapeClass(size, flush),
               "text-ui-text-disabled",
               variant !== "ghost" && "bg-ui-bg-disabled",
               className,
             )
           : loading
-            ? cx(shapeClass(size, flush), look.rest, className)
+            ? mergeClasses(shapeClass(size, flush), look.rest, className)
             : buttonClass({ variant, size, flush, className })
       }
     >

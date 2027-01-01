@@ -12,7 +12,7 @@ import {
   focusFieldInput,
 } from "../parts/field-box.ts";
 import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
-import { cx, isComposing, layer } from "../common/lib.ts";
+import { cx, isComposing, layer, mergeClasses } from "../common/lib.ts";
 
 export type NumberFieldProps = {
   /** 清空时是 null */
@@ -140,13 +140,13 @@ export function NumberField(props: NumberFieldProps) {
       disabled={disabled}
       locale="zh-CN"
       format={{ minimumFractionDigits: decimals, maximumFractionDigits: decimals }}
-      className={cx("min-w-0", className)}
+      className={mergeClasses("min-w-0", className)}
     >
       {type === "inline" ? (
         <BaseNumberField.Group
           onMouseDown={focusFieldInput}
           className={cx(
-            "group/number isolate flex h-8 w-32 cursor-text text-ui-md",
+            "group/number isolate flex h-ui-control-sm w-32 cursor-text text-ui-md",
             fieldBox({ error: invalid, disabled }),
           )}
         >
@@ -211,7 +211,11 @@ const arrow = cx(
 );
 
 /** 左右的加减。到头了不能再点，就不叠悬停的颜色 */
-const side = cx(button, layer, "w-8 not-data-disabled:hover:after:bg-ui-bg-hover");
+const side = cx(
+  button,
+  layer,
+  "w-(--height-ui-control-sm) not-data-disabled:hover:after:bg-ui-bg-hover",
+);
 
 /** 焦点描边粗 2，线让开它 */
 const Line = () => (

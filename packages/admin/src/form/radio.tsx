@@ -5,7 +5,7 @@ import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { createContext, type ReactNode, useContext, useId } from "react";
 import { ChoiceItem } from "../parts/choice-item.tsx";
 import { FormItemError, useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
-import { cx, focusOuter } from "../common/lib.ts";
+import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 
 const RadioGroupState = createContext<{ value: string | null; disabled: boolean }>({
   value: null,
@@ -53,7 +53,7 @@ export function RadioGroup<Value extends string>({
           onValueChange={(next) => onValueChange(next as Value)}
           disabled={disabled}
           aria-invalid={invalid || undefined}
-          className={cx(
+          className={mergeClasses(
             "flex",
             layout === "vertical" ? "flex-col gap-2" : "flex-wrap gap-x-6 gap-y-2",
             className,
@@ -130,7 +130,9 @@ export function Radio({ value, disabled: own, children, description, className }
   const { disabled } = useRadioState(value, own);
   const descriptionId = description ? `${id}-description` : undefined;
   return (
-    <ChoiceItem render={<label className={cx("group/check inline-flex w-fit gap-2", className)} />}>
+    <ChoiceItem
+      render={<label className={mergeClasses("group/check inline-flex w-fit gap-2", className)} />}
+    >
       <span className="flex h-[21px] items-center">
         <RadioMark
           value={value}

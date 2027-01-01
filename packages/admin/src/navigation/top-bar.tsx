@@ -109,12 +109,12 @@ export function TopMenu({ items, current }: TopMenuProps) {
 }
 
 const menuBox =
-  "flex h-8 shrink-0 items-center gap-1.5 rounded-ui-md px-3 text-ui-md whitespace-nowrap";
+  "flex h-ui-control-sm shrink-0 items-center gap-1.5 rounded-ui-md px-3 text-ui-md whitespace-nowrap";
 const menuItem = (selected: boolean) =>
   cx(
     menuBox,
     focusInner,
     selected
-      ? "bg-ui-brand-solid font-medium text-ui-brand-on-solid forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
+      ? "bg-ui-brand-solid font-ui-medium text-ui-brand-on-solid forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
       : "text-ui-text-primary transition-colors duration-ui-fast hover:bg-ui-bg-hover data-popup-open:bg-ui-bg-pressed",
   );

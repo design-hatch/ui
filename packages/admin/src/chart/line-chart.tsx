@@ -100,7 +100,7 @@ function LineEnds({ chart: { plots, rows, formatValue, margin } }: { chart: Cart
             textAnchor="end"
             dominantBaseline="central"
             // 描一圈底色，压到线上也看得清
-            className="fill-ui-text-primary stroke-(--ui-ground) stroke-3 font-ui-number text-ui-xs font-semibold [paint-order:stroke] forced-colors:fill-[CanvasText] forced-colors:stroke-[Canvas]"
+            className="fill-ui-text-primary stroke-(--ui-ground) stroke-3 font-ui-number text-ui-xs font-ui-semibold [paint-order:stroke] forced-colors:fill-[CanvasText] forced-colors:stroke-[Canvas]"
           >
             {text}
           </text>

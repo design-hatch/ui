@@ -45,7 +45,7 @@ export function Avatar({
       aria-hidden={!labelled || undefined}
       className={cx(
         // 放在页面灰底上时换成白的，不然和背景太近
-        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-ui-full leading-none font-semibold text-ui-brand-text select-none forced-colors:border",
+        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-ui-full leading-none font-ui-semibold text-ui-brand-text select-none forced-colors:border",
         "bg-(--ui-avatar-bg,var(--color-ui-brand-muted))",
         box,
       )}

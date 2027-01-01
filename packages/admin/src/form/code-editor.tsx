@@ -38,7 +38,7 @@ import { FieldProxy } from "../parts/field-proxy.tsx";
 import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
 import { IconButton } from "../basic/icon-button.tsx";
 import { type CodeError, findJsonError, formatJson } from "../parts/json-text.ts";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { Tag } from "../display/tag.tsx";
 
 export type CodeEditorProps = {
@@ -195,13 +195,13 @@ export function CodeEditor({
   const id = useId();
   const reasons = found.map((_, index) => `${id}-${index}`).join(" ");
   return (
-    <div className={cx(editorFrame({ error: invalid, disabled }), className)}>
+    <div className={mergeClasses(editorFrame({ error: invalid, disabled }), className)}>
       <div className="flex h-10 shrink-0 items-center gap-2 pr-2 pl-3">
         <Code
           size={16}
           className={cx("shrink-0", disabled ? "text-ui-text-disabled" : "text-ui-text-secondary")}
         />
-        <span className="min-w-0 truncate font-ui-mono text-ui-sm font-medium">{fileName}</span>
+        <span className="min-w-0 truncate font-ui-mono text-ui-sm font-ui-medium">{fileName}</span>
         {readOnly && <Tag size="sm">只读</Tag>}
         <span className="ml-auto flex shrink-0 items-center gap-2">
           {!readOnly && (isJson || format) && (

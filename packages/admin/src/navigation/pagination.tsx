@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight, Ellipsis } from "lucide-react";
 import { type ComponentProps, useState } from "react";
 import { Button } from "../basic/button.tsx";
-import { cx, focusInner } from "../common/lib.ts";
+import { focusInner, mergeClasses } from "../common/lib.ts";
 import { SelectField } from "../form/select-field.tsx";
 import { TextField } from "../form/text-field.tsx";
 
@@ -84,7 +84,7 @@ export function Pagination(props: PaginationProps) {
             <span
               key={`gap-${index}`}
               aria-hidden
-              className="flex size-8 items-center justify-center text-ui-text-secondary max-md:hidden"
+              className="flex size-(--height-ui-control-sm) items-center justify-center text-ui-text-secondary max-md:hidden"
             >
               <Ellipsis size={16} />
             </span>
@@ -110,7 +110,7 @@ export function Pagination(props: PaginationProps) {
 
 /** 第几页，一共几页 */
 const Place = ({ page, count, className }: { page: number; count: number; className?: string }) => (
-  <span className={cx("font-ui-number text-ui-sm text-ui-text-primary", className)}>
+  <span className={mergeClasses("font-ui-number text-ui-sm text-ui-text-primary", className)}>
     {page} / {count}
   </span>
 );
@@ -139,13 +139,13 @@ function Cell({
       type="button"
       disabled={disabled}
       {...rest}
-      className={cx(
-        "flex h-8 min-w-8 items-center justify-center rounded-ui-md px-1 font-ui-number text-ui-md",
+      className={mergeClasses(
+        "flex h-ui-control-sm min-w-(--height-ui-control-sm) items-center justify-center rounded-ui-md px-1 font-ui-number text-ui-md",
         focusInner,
         disabled
           ? "text-ui-text-disabled"
           : selected
-            ? "bg-ui-brand-muted font-semibold text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
+            ? "bg-ui-brand-muted font-ui-semibold text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
             : "text-ui-text-primary transition-colors duration-ui-fast hover:bg-ui-bg-hover",
         className,
       )}

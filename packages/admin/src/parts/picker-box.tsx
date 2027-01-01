@@ -13,7 +13,7 @@ import {
 import { flushSync } from "react-dom";
 import { ClearButton } from "./clear-button.tsx";
 import { fieldAside, fieldBox, type FieldSize } from "./field-box.ts";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { Tag } from "../display/tag.tsx";
 import { Tooltip } from "../feedback/tooltip.tsx";
 
@@ -76,7 +76,11 @@ export function PickerBox({
     <Tooltip label={text} wrap disabled={open || shown >= tags.length}>
       <div
         ref={ref}
-        className={cx("group/select relative min-w-0", size === "lg" ? "h-10" : "h-8", className)}
+        className={mergeClasses(
+          "group/select relative min-w-0",
+          size === "lg" ? "h-ui-control-md" : "h-ui-control-sm",
+          className,
+        )}
       >
         {trigger({
           className: cx(

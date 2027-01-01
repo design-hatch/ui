@@ -22,7 +22,7 @@ export const optionRow = cx(
 );
 
 /** 分组的标题 */
-export const groupTitle = "px-2 py-1.5 text-ui-xs font-medium text-ui-text-tertiary";
+export const groupTitle = "px-2 py-1.5 text-ui-xs font-ui-medium text-ui-text-tertiary";
 
 /** 组和组之间的线 */
 export const groupLine =

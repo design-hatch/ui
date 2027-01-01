@@ -48,7 +48,7 @@ export function PanelHead({ title, unit, canGo, onGo }: PanelHeadProps) {
   return (
     <div className="flex h-8 items-center justify-between">
       {arrow(-1)}
-      <span role="status" className="text-ui-md font-semibold text-ui-text-primary">
+      <span role="status" className="text-ui-md font-ui-semibold text-ui-text-primary">
         {title}
       </span>
       {arrow(1)}
@@ -222,14 +222,15 @@ function DayButton({
         focusOuter,
         solid
           ? cx(
-              "bg-ui-brand-solid font-semibold text-ui-brand-on-solid",
+              "bg-ui-brand-solid font-ui-semibold text-ui-brand-on-solid",
               // 高对比度下品牌色没了，换成系统的选中色，不然和今天那一格分不出来
               "forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:outline-[color:CanvasText] forced-colors:forced-color-adjust-none",
             )
           : cx(
               layer,
               !off && "hover:after:bg-ui-bg-hover",
-              now && "font-semibold inset-ring inset-ring-ui-border-selected forced-colors:border",
+              now &&
+                "font-ui-semibold inset-ring inset-ring-ui-border-selected forced-colors:border",
               // 高对比度下一段的底色没了，用上下两条边连起来
               middle && "forced-colors:w-full forced-colors:rounded-none forced-colors:border-y",
               off
@@ -252,5 +253,5 @@ const LOOKS = {
   month: "flex flex-col gap-1 p-3",
   // 行间 4。表格的间距在头尾也有，用负的外边距收回去
   month_grid: "-my-1 border-separate border-spacing-x-0 border-spacing-y-1",
-  weekday: "h-6 w-9 p-0 text-ui-xs font-normal text-ui-text-tertiary",
+  weekday: "h-6 w-9 p-0 text-ui-xs font-ui-regular text-ui-text-tertiary",
 };

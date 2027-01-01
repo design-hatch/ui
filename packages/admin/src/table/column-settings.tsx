@@ -70,7 +70,7 @@ export function ColumnSettings({
             )}
           >
             <div className="flex items-center justify-between px-2 pt-2 pb-1">
-              <Popover.Title className="text-ui-md font-semibold text-ui-text-primary">
+              <Popover.Title className="text-ui-md font-ui-semibold text-ui-text-primary">
                 列设置
               </Popover.Title>
               {onReset && (

@@ -1,6 +1,6 @@
 "use client";
 
-import { cx } from "../common/lib.ts";
+import { mergeClasses } from "../common/lib.ts";
 import { PanelFooter } from "../common/panel-footer.tsx";
 import { PickerField, type PickerFieldBase } from "../parts/picker-field.tsx";
 import { Tree, type TreeNode, type TreeProps } from "../display/tree.tsx";
@@ -26,7 +26,7 @@ export function TreeSelectPanel({
   ...tree
 }: TreeSelectPanelProps) {
   return (
-    <div className={cx("flex min-w-70 flex-col p-1", className)}>
+    <div className={mergeClasses("flex min-w-70 flex-col p-1", className)}>
       <Tree {...tree} searchPlaceholder={searchPlaceholder} className="min-h-0 flex-1" />
     </div>
   );

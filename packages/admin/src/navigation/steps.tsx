@@ -1,7 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { cx, focusOuter } from "../common/lib.ts";
+import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 import { StatusIcon } from "../feedback/status-icon.tsx";
 
 export type StepItem = {
@@ -37,7 +37,7 @@ const SPOKEN: Record<State, string> = {
 
 const TEXTS: Record<State, string> = {
   done: "text-ui-text-primary",
-  current: "font-semibold text-ui-text-primary",
+  current: "font-ui-semibold text-ui-text-primary",
   upcoming: "text-ui-text-secondary",
   error: "text-ui-error-text",
 };
@@ -54,7 +54,10 @@ export function Steps({
 }: StepsProps) {
   const vertical = orientation === "vertical";
   return (
-    <ol aria-label={label} className={cx("flex", vertical ? "flex-col" : "gap-3", className)}>
+    <ol
+      aria-label={label}
+      className={mergeClasses("flex", vertical ? "flex-col" : "gap-3", className)}
+    >
       {steps.map(({ label: text, description }, index) => {
         const state: State =
           index < current ? "done" : index > current ? "upcoming" : error ? "error" : "current";
@@ -92,7 +95,7 @@ export function Steps({
             {description && (
               <p
                 className={cx(
-                  "text-ui-xs font-normal text-ui-text-secondary",
+                  "text-ui-xs font-ui-regular text-ui-text-secondary",
                   away && "max-md:sr-only",
                 )}
               >
@@ -144,7 +147,7 @@ function Mark({ state, index }: { state: State; index: number }) {
     <span
       aria-hidden
       className={cx(
-        "flex size-6 shrink-0 items-center justify-center rounded-ui-full font-ui-number text-ui-xs font-semibold forced-colors:border",
+        "flex size-6 shrink-0 items-center justify-center rounded-ui-full font-ui-number text-ui-xs font-ui-semibold forced-colors:border",
         state === "done"
           ? "bg-ui-brand-muted text-ui-brand-text"
           : state === "current"

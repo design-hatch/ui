@@ -15,7 +15,7 @@ import {
   operatorOf,
 } from "../common/filter-rules.ts";
 import { IconButton } from "../basic/icon-button.tsx";
-import { cx, isComposing } from "../common/lib.ts";
+import { isComposing, mergeClasses } from "../common/lib.ts";
 import { SegmentedControl } from "../form/segmented-control.tsx";
 import { SelectField } from "../form/select-field.tsx";
 
@@ -129,11 +129,11 @@ export function FilterBuilder({
       aria-label={title === null ? "筛选" : undefined}
       aria-labelledby={title === null ? undefined : titleId}
       onKeyDown={onKeyDown}
-      className={cx("@container flex w-162 max-w-full flex-col gap-4", className)}
+      className={mergeClasses("@container flex w-162 max-w-full flex-col gap-4", className)}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         {title !== null && (
-          <h2 id={titleId} className="text-ui-lg font-semibold text-ui-text-primary">
+          <h2 id={titleId} className="text-ui-lg font-ui-semibold text-ui-text-primary">
             {title}
           </h2>
         )}

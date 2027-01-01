@@ -27,11 +27,11 @@ import { expandMotion } from "./transitions.ts";
 // 表格 Table 里面用的部件，不单独对外
 
 export const headCell =
-  "h-ui-table-head border-b border-ui-border-default bg-ui-bg-page p-0 text-ui-sm font-medium text-ui-text-secondary";
+  "h-ui-table-head border-b border-ui-border-default bg-ui-bg-page p-0 text-ui-sm font-ui-medium text-ui-text-secondary";
 export const bodyCell = "border-b border-ui-border-subtle px-3 py-0";
 /** 表格下面有合计时用。底色和表头一样 */
 export const footCell =
-  "border-t border-ui-border-default bg-ui-bg-page px-3 py-0 text-left font-semibold text-ui-text-primary";
+  "border-t border-ui-border-default bg-ui-bg-page px-3 py-0 text-left font-ui-semibold text-ui-text-primary";
 
 /** 没写宽度的那一列默认至少这么宽，再窄就横向滚动 */
 const FLEXIBLE = 200;

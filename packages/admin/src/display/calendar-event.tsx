@@ -1,7 +1,7 @@
 "use client";
 
 import { ActionTarget, type Target } from "../common/action-target.tsx";
-import { cx, focusInner, layer, layerHover } from "../common/lib.ts";
+import { cx, focusInner, layer, layerHover, mergeClasses } from "../common/lib.ts";
 
 const TONES = {
   1: "bg-ui-chart-1",
@@ -49,7 +49,7 @@ export function CalendarEvent({
   );
   if (type === "line")
     return (
-      <div className={cx("@container relative min-w-0", className)}>
+      <div className={mergeClasses("@container relative min-w-0", className)}>
         <ActionTarget
           {...target}
           className={cx(
@@ -71,13 +71,13 @@ export function CalendarEvent({
                 {time}
               </span>
             )}
-            <span className="min-w-0 truncate font-medium text-ui-text-primary">{title}</span>
+            <span className="min-w-0 truncate font-ui-medium text-ui-text-primary">{title}</span>
           </span>
         </ActionTarget>
       </div>
     );
   return (
-    <div className={cx("relative size-full min-w-0 [container-type:size]", className)}>
+    <div className={mergeClasses("relative size-full min-w-0 [container-type:size]", className)}>
       <ActionTarget
         {...target}
         className={cx("flex size-full overflow-hidden rounded-ui-md", look)}
@@ -95,7 +95,7 @@ export function CalendarEvent({
               "[@container(max-height:46px)]:flex-row [@container(max-height:46px)]:items-center [@container(max-height:46px)]:gap-1.5 [@container(max-height:46px)]:py-0",
             )}
           >
-            <span className="min-w-0 truncate text-ui-sm font-semibold text-ui-text-primary [@container(max-height:46px)]:text-ui-xs">
+            <span className="min-w-0 truncate text-ui-sm font-ui-semibold text-ui-text-primary [@container(max-height:46px)]:text-ui-xs">
               {title}
             </span>
             {time && (

@@ -6,7 +6,14 @@ import { type ReactNode, type RefObject, useLayoutEffect, useRef, useState } fro
 import { Button } from "../basic/button.tsx";
 import { DropdownMenu, MenuItem } from "../navigation/dropdown-menu.tsx";
 import { floatingBox, floatingLayer } from "../parts/floating.ts";
-import { cx, focusInner, type IconComponent, layer, layerHover } from "../common/lib.ts";
+import {
+  cx,
+  focusInner,
+  type IconComponent,
+  layer,
+  layerHover,
+  mergeClasses,
+} from "../common/lib.ts";
 
 export type FilterChipProps = {
   /** 字段的名称，例如“状态” */
@@ -35,7 +42,7 @@ export function FilterChip({
   const content = (
     <>
       <span className="shrink-0">{field}：</span>
-      <span className="max-w-60 truncate font-medium" title={text || undefined}>
+      <span className="max-w-60 truncate font-ui-medium" title={text || undefined}>
         {text || "请选择"}
       </span>
     </>
@@ -158,7 +165,7 @@ export function FilterBar({
       ref={bar}
       role="group"
       aria-label="筛选条件"
-      className={cx("flex flex-wrap items-center gap-2", className)}
+      className={mergeClasses("flex flex-wrap items-center gap-2", className)}
     >
       {conditions.map(({ key, field, value, editor }, index) => (
         <FilterChip

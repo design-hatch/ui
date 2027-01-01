@@ -1,5 +1,5 @@
 import { Swatch } from "../common/chart-parts.tsx";
-import { cx } from "../common/lib.ts";
+import { mergeClasses } from "../common/lib.ts";
 
 export type ChartTooltipProps = {
   /** 这一刻是什么时候、哪一类，例如“2026-12” */
@@ -23,7 +23,7 @@ export type ChartTooltipProps = {
 export function ChartTooltip({ title, items, className }: ChartTooltipProps) {
   return (
     <div
-      className={cx(
+      className={mergeClasses(
         "flex w-max max-w-70 min-w-40 flex-col gap-1.5 rounded-ui-md bg-ui-bg-raised ground-ui-raised p-3 shadow-ui-lg forced-colors:border",
         className,
       )}
@@ -33,7 +33,7 @@ export function ChartTooltip({ title, items, className }: ChartTooltipProps) {
         <div key={key} className="flex items-center gap-2">
           {color && <Swatch color={color} />}
           <span className="min-w-0 flex-1 truncate text-ui-xs text-ui-text-secondary">{name}</span>
-          <span className="shrink-0 font-ui-number text-ui-sm font-semibold text-ui-text-primary">
+          <span className="shrink-0 font-ui-number text-ui-sm font-ui-semibold text-ui-text-primary">
             {value}
           </span>
         </div>

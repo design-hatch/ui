@@ -2,7 +2,7 @@
 
 import { Check, Copy } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { cx, focusOuter } from "../common/lib.ts";
+import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 import { Tooltip } from "../feedback/tooltip.tsx";
 
 export type DescriptionItem = {
@@ -30,7 +30,7 @@ const COLUMNS = {
 export function DescriptionList({ items, columns = 3, className }: DescriptionListProps) {
   const aside = columns === 1;
   return (
-    <dl className={cx("grid grid-cols-1", COLUMNS[columns], className)}>
+    <dl className={mergeClasses("grid grid-cols-1", COLUMNS[columns], className)}>
       {items.map(({ label, value, copy }) => (
         <div key={label} className={cx("flex min-w-0 gap-3", !aside && "md:flex-col md:gap-1")}>
           <dt

@@ -3,7 +3,7 @@
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { cx, focusInner } from "../common/lib.ts";
+import { cx, focusInner, mergeClasses } from "../common/lib.ts";
 import { accordionMotion } from "../parts/transitions.ts";
 
 export type AccordionProps = {
@@ -26,7 +26,7 @@ export function Accordion({ className, ...props }: AccordionProps) {
   return (
     <BaseAccordion.Root
       {...props}
-      className={cx(
+      className={mergeClasses(
         "relative isolate flex flex-col overflow-hidden rounded-ui-md bg-ui-bg-surface ground-ui-surface",
         // 描边盖在悬停的底色上面
         "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-ui-border-default forced-colors:after:border",
@@ -58,7 +58,7 @@ export function AccordionItem({ value, title, extra, disabled, children }: Accor
       <BaseAccordion.Header>
         <BaseAccordion.Trigger
           className={cx(
-            "group/item flex min-h-12 w-full items-center gap-2 px-4 text-left text-ui-md font-medium focus-visible:rounded-ui-md",
+            "group/item flex min-h-12 w-full items-center gap-2 px-4 text-left text-ui-md font-ui-medium focus-visible:rounded-ui-md",
             focusInner,
             disabled
               ? "text-ui-text-disabled"
@@ -76,7 +76,7 @@ export function AccordionItem({ value, title, extra, disabled, children }: Accor
           {extra && (
             <span
               className={cx(
-                "shrink-0 text-ui-sm font-normal",
+                "shrink-0 text-ui-sm font-ui-regular",
                 !disabled && "text-ui-text-secondary",
               )}
             >

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 
 export type SkeletonGroupProps = {
   /** 只给读屏念，画面上看不到。传 false 不念 */
@@ -25,7 +25,7 @@ export function SkeletonGroup({ label = "正在加载", className, children }: S
 export const SkeletonBlock = ({ className }: { className: string }) => (
   <span
     aria-hidden
-    className={cx(
+    className={mergeClasses(
       "block max-w-full shrink-0 animate-pulse bg-(--ui-skeleton-bg) [animation-duration:1.5s] [animation-timing-function:linear] motion-reduce:animate-none forced-colors:border",
       className,
     )}
@@ -66,7 +66,7 @@ const times = (count: number, render: (index: number) => ReactNode) =>
 export function Skeleton({ type = "text", label, className }: SkeletonProps) {
   if (type === "text")
     return (
-      <SkeletonGroup label={label} className={cx("flex flex-col gap-3", className)}>
+      <SkeletonGroup label={label} className={mergeClasses("flex flex-col gap-3", className)}>
         <SkeletonBlock className="h-3.5 rounded-ui-sm" />
         <SkeletonBlock className="h-3.5 rounded-ui-sm" />
         <SkeletonBlock className="h-3.5 w-45 rounded-ui-sm" />
@@ -74,7 +74,10 @@ export function Skeleton({ type = "text", label, className }: SkeletonProps) {
     );
   if (type === "card")
     return (
-      <SkeletonGroup label={label} className={cx("flex flex-col gap-3 p-4", framed, className)}>
+      <SkeletonGroup
+        label={label}
+        className={mergeClasses("flex flex-col gap-3 p-4", framed, className)}
+      >
         <SkeletonBlock className="h-30 rounded-ui-md" />
         <SkeletonBlock className="h-4 w-40 rounded-ui-sm" />
         <SkeletonBlock className="h-3 rounded-ui-sm" />
@@ -83,7 +86,10 @@ export function Skeleton({ type = "text", label, className }: SkeletonProps) {
     );
   if (type === "list")
     return (
-      <SkeletonGroup label={label} className={cx("flex flex-col gap-5 p-4", framed, className)}>
+      <SkeletonGroup
+        label={label}
+        className={mergeClasses("flex flex-col gap-5 p-4", framed, className)}
+      >
         {times(3, (index) => (
           <div key={index} className="flex items-center gap-3">
             <SkeletonBlock className="size-8 rounded-ui-full" />
@@ -97,7 +103,10 @@ export function Skeleton({ type = "text", label, className }: SkeletonProps) {
     );
   if (type === "detail")
     return (
-      <SkeletonGroup label={label} className={cx("flex flex-col gap-5 p-5", framed, className)}>
+      <SkeletonGroup
+        label={label}
+        className={mergeClasses("flex flex-col gap-5 p-5", framed, className)}
+      >
         <SkeletonBlock className="h-4.5 w-30 rounded-ui-sm" />
         {times(3, (index) => (
           <div key={index} className="flex gap-6">
@@ -112,7 +121,10 @@ export function Skeleton({ type = "text", label, className }: SkeletonProps) {
       </SkeletonGroup>
     );
   return (
-    <SkeletonGroup label={label} className={cx("flex h-50 items-end gap-4 px-2", className)}>
+    <SkeletonGroup
+      label={label}
+      className={mergeClasses("flex h-50 items-end gap-4 px-2", className)}
+    >
       {BARS.map((height, index) => (
         <SkeletonBlock key={index} className={cx("min-w-0 flex-1 rounded-ui-sm", height)} />
       ))}

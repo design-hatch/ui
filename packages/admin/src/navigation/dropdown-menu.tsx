@@ -117,7 +117,7 @@ export function MenuItem({
 
 /** 和选中的选项一个样子 */
 const CURRENT = cx(
-  "aria-[current=page]:bg-ui-brand-muted aria-[current=page]:font-medium not-data-disabled:aria-[current=page]:text-ui-brand-text",
+  "aria-[current=page]:bg-ui-brand-muted aria-[current=page]:font-ui-medium not-data-disabled:aria-[current=page]:text-ui-brand-text",
   "forced-colors:aria-[current=page]:outline forced-colors:aria-[current=page]:-outline-offset-1 forced-colors:aria-[current=page]:outline-solid",
 );
 
@@ -197,7 +197,7 @@ export function MenuChoices<Value extends string>({
           closeOnClick
           className={cx(
             optionRow,
-            "group/option text-ui-text-primary data-checked:bg-ui-brand-muted data-checked:font-medium data-checked:text-ui-brand-text",
+            "group/option text-ui-text-primary data-checked:bg-ui-brand-muted data-checked:font-ui-medium data-checked:text-ui-brand-text",
           )}
         >
           {Icon && <Icon size={16} className="shrink-0" />}

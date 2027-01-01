@@ -2,7 +2,7 @@
 
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import { useFieldDisabled } from "../parts/form-item-context.ts";
-import { cx, focusOuter } from "../common/lib.ts";
+import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 import { Spinner } from "../feedback/spinner.tsx";
 
 const SIZES = {
@@ -43,7 +43,7 @@ export function Switch({
       disabled={disabled}
       readOnly={loading}
       aria-busy={loading || undefined}
-      className={cx(
+      className={mergeClasses(
         "relative inline-flex shrink-0 items-center rounded-ui-full p-0.5 transition-colors duration-ui-normal forced-colors:border forced-colors:p-px",
         // 点按的范围上下各扩 4
         "after:absolute after:-inset-1",

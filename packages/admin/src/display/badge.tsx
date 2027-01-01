@@ -26,7 +26,7 @@ export function Badge(props: BadgeProps) {
   return (
     <span
       className={cx(
-        "inline-flex shrink-0 items-center justify-center rounded-ui-full text-ui-2xs font-semibold",
+        "inline-flex shrink-0 items-center justify-center rounded-ui-full text-ui-2xs font-ui-semibold",
         LOOKS[type],
         type !== "dot" && "forced-colors:outline",
         // 一位数是正圆

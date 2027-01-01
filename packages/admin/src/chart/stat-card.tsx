@@ -3,7 +3,7 @@
 import { CircleQuestionMark, Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { useId } from "react";
 import { FIRST_COLOR } from "../common/chart-parts.tsx";
-import { cx, focusOuter } from "../common/lib.ts";
+import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 import { SkeletonBlock, SkeletonGroup } from "../feedback/skeleton.tsx";
 import { Tooltip } from "../feedback/tooltip.tsx";
 
@@ -57,7 +57,7 @@ export function StatCard({
   className,
 }: StatCardProps) {
   const id = useId();
-  const box = cx(
+  const box = mergeClasses(
     "min-h-31.5 min-w-0 rounded-ui-md bg-ui-bg-surface ground-ui-surface p-5 inset-ring inset-ring-ui-border-default forced-colors:border",
     className,
   );
@@ -94,7 +94,7 @@ export function StatCard({
       </div>
       <div className="flex h-8 items-center gap-3">
         <p className="flex shrink-0 items-center gap-1 whitespace-nowrap">
-          <span className="font-ui-number text-ui-3xl/8 font-semibold text-ui-text-primary">
+          <span className="font-ui-number text-ui-3xl/8 font-ui-semibold text-ui-text-primary">
             {value}
           </span>
           {unit && <span className="text-ui-sm text-ui-text-secondary">{unit}</span>}
@@ -107,7 +107,7 @@ export function StatCard({
           {trend && direction && Arrow && (
             <span
               className={cx(
-                "flex items-center gap-1 font-medium",
+                "flex items-center gap-1 font-ui-medium",
                 TONES[trend.tone ?? direction.tone],
               )}
             >

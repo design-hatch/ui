@@ -106,11 +106,14 @@ export function Progress({
       <BaseProgress.Root
         {...root}
         aria-label={label}
-        className={cx("relative flex size-16 shrink-0 items-center justify-center", className)}
+        className={mergeClasses(
+          "relative flex size-16 shrink-0 items-center justify-center",
+          className,
+        )}
       >
         <Ring value={now} state={state} />
         {state === "active" ? (
-          <span className="font-ui-number text-ui-md font-semibold text-ui-text-primary">
+          <span className="font-ui-number text-ui-md font-ui-semibold text-ui-text-primary">
             {now}%
           </span>
         ) : (
@@ -128,7 +131,7 @@ export function Progress({
         {segments ? (
           <Segments tone={tone} className={classNames?.track} total={segments} value={now} />
         ) : (
-          <Track tone={tone} className={cx("h-1 flex-1", classNames?.track)} />
+          <Track tone={tone} className={mergeClasses("h-1 flex-1", classNames?.track)} />
         )}
       </BaseProgress.Root>
     );
@@ -138,7 +141,7 @@ export function Progress({
       className={mergeClasses("flex flex-col gap-2 text-ui-sm", className)}
     >
       <div className="flex items-center gap-2">
-        <BaseProgress.Label className="min-w-0 flex-1 truncate font-medium text-ui-text-primary">
+        <BaseProgress.Label className="min-w-0 flex-1 truncate font-ui-medium text-ui-text-primary">
           {label}
         </BaseProgress.Label>
         {state !== "active" && <StatusIcon tone={state} size={16} />}
@@ -147,7 +150,7 @@ export function Progress({
           {now}%
         </span>
       </div>
-      <Track tone={tone} className={cx("h-2", classNames?.track)} />
+      <Track tone={tone} className={mergeClasses("h-2", classNames?.track)} />
     </BaseProgress.Root>
   );
 }

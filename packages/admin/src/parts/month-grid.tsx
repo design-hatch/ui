@@ -90,14 +90,14 @@ export function MonthGrid({ value, onPick, limits, isDisabled }: MonthGridProps)
                       focusOuter,
                       on
                         ? cx(
-                            "bg-ui-brand-solid font-semibold text-ui-brand-on-solid",
+                            "bg-ui-brand-solid font-ui-semibold text-ui-brand-on-solid",
                             "forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:outline-[color:CanvasText] forced-colors:forced-color-adjust-none",
                           )
                         : cx(
                             layer,
                             !off && "hover:after:bg-ui-bg-hover",
                             current &&
-                              "font-semibold inset-ring inset-ring-ui-border-selected forced-colors:border",
+                              "font-ui-semibold inset-ring inset-ring-ui-border-selected forced-colors:border",
                             off
                               ? "text-ui-text-disabled"
                               : current

@@ -4,7 +4,7 @@ import { Field } from "@base-ui/react/field";
 import { CircleQuestionMark } from "lucide-react";
 import type { ReactNode } from "react";
 import { FormItemDisabled, FormItemError, InFormItem } from "../parts/form-item-context.ts";
-import { cx, focusOuter } from "../common/lib.ts";
+import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 import { StatusIcon } from "../feedback/status-icon.tsx";
 import { Tooltip } from "../feedback/tooltip.tsx";
 
@@ -47,7 +47,11 @@ export function FormItem({
       name={name}
       disabled={disabled}
       invalid={Boolean(error)}
-      className={cx("flex min-w-0", layout === "top" ? "flex-col gap-1.5" : "gap-3", className)}
+      className={mergeClasses(
+        "flex min-w-0",
+        layout === "top" ? "flex-col gap-1.5" : "gap-3",
+        className,
+      )}
     >
       <div
         className={cx(
@@ -56,7 +60,7 @@ export function FormItem({
         )}
       >
         {/* relative：不然看不见的“（必填）”会把长页面撑高 */}
-        <Field.Label className="relative flex min-w-0 gap-1 text-ui-md font-medium text-ui-text-primary">
+        <Field.Label className="relative flex min-w-0 gap-1 text-ui-md font-ui-medium text-ui-text-primary">
           {required && (
             <span className="text-ui-error-text" aria-hidden>
               *

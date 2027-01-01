@@ -5,7 +5,7 @@ import { type ReactNode, useId } from "react";
 import { checkBox, checkIcon } from "../parts/check-mark.tsx";
 import { ChoiceItem } from "../parts/choice-item.tsx";
 import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
-import { cx, focusOuter } from "../common/lib.ts";
+import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 
 export type CheckboxProps = {
   checked: boolean;
@@ -74,9 +74,11 @@ export function Checkbox({
       </BaseCheckbox.Indicator>
     </BaseCheckbox.Root>
   );
-  if (!children) return <span className={cx("flex w-fit", className)}>{box}</span>;
+  if (!children) return <span className={mergeClasses("flex w-fit", className)}>{box}</span>;
   return (
-    <ChoiceItem render={<label className={cx("group/check inline-flex gap-2", className)} />}>
+    <ChoiceItem
+      render={<label className={mergeClasses("group/check inline-flex gap-2", className)} />}
+    >
       <span className="flex h-[21px] items-center">{box}</span>
       <span className="flex min-w-0 flex-col">
         <span

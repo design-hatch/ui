@@ -147,7 +147,7 @@ function Column({ label, items, value, onPick, isDisabled }: ColumnProps) {
                   off
                     ? "text-ui-text-disabled"
                     : on
-                      ? "font-semibold text-ui-brand-text"
+                      ? "font-ui-semibold text-ui-brand-text"
                       : "text-ui-text-primary hover:after:bg-ui-bg-hover",
                 )}
               >
