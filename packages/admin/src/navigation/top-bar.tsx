@@ -6,7 +6,7 @@ import { Avatar } from "../display/avatar.tsx";
 import { BrandLogo } from "../basic/brand-logo.tsx";
 import { DropdownMenu, MenuItem } from "./dropdown-menu.tsx";
 import { cx, focusInner, focusOuter, type IconComponent } from "../common/lib.ts";
-import { NavLink, type RenderLink } from "../common/nav-link.tsx";
+import { NavLink } from "../common/nav-link.tsx";
 
 export type TopBarProps = {
   /** 左边：有侧边菜单时放面包屑；用顶部导航时放 TopBrand 和 TopMenu */
@@ -80,11 +80,10 @@ export type TopMenuProps = {
   items: readonly TopMenuItem[];
   /** 当前那一项的 key */
   current?: string;
-  renderLink?: RenderLink;
 };
 
 /** 顶部导航和混合导航的一级菜单 */
-export function TopMenu({ items, current, renderLink }: TopMenuProps) {
+export function TopMenu({ items, current }: TopMenuProps) {
   const shown = items.length > MAX ? items.slice(0, MAX - 1) : items;
   const rest = items.slice(shown.length);
   const inRest = rest.some(({ key }) => key === current);
@@ -110,7 +109,6 @@ export function TopMenu({ items, current, renderLink }: TopMenuProps) {
           <NavLink
             key={key}
             href={href}
-            renderLink={renderLink}
             aria-current={selected ? "page" : undefined}
             className={menuItem(selected)}
           >
@@ -128,12 +126,7 @@ export function TopMenu({ items, current, renderLink }: TopMenuProps) {
           }
         >
           {rest.map(({ key, label, href, icon, disabled }) => (
-            <MenuItem
-              key={key}
-              icon={icon}
-              disabled={disabled}
-              render={<NavLink href={href} renderLink={renderLink} />}
-            >
+            <MenuItem key={key} icon={icon} disabled={disabled} render={<NavLink href={href} />}>
               {label}
             </MenuItem>
           ))}

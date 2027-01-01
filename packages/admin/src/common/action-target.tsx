@@ -2,12 +2,13 @@
 
 import type { ReactNode, Ref } from "react";
 import { cx } from "./lib.ts";
-import { NavLink, type RenderLink } from "./nav-link.tsx";
+import { NavLink } from "./nav-link.tsx";
 
 /** 点了以后做什么：跳转传 href，别的传 onClick。跳转前还要做点什么时两个都传，例如标为已读 */
 export type Target = {
   href?: string;
-  renderLink?: RenderLink;
+  /** 点了是下载文件，写保存成什么名字。这时不走路由 */
+  download?: string;
   onClick?: () => void;
 };
 
@@ -32,7 +33,7 @@ export type ActionTargetProps = Target & {
 /** 有 href 时是链接，只有 onClick 时是按钮，都没有时只是文字 */
 export function ActionTarget({
   href,
-  renderLink,
+  download,
   onClick,
   current,
   pressed,
@@ -45,7 +46,7 @@ export function ActionTarget({
       <NavLink
         ref={ref as Ref<HTMLAnchorElement>}
         href={href}
-        renderLink={renderLink}
+        download={download}
         onClick={onClick}
         aria-current={current || undefined}
         className={className}

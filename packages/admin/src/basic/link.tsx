@@ -3,12 +3,10 @@
 import { ArrowUpRight } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { cx, focusOuter } from "../common/lib.ts";
-import { NavLink, type RenderLink } from "../common/nav-link.tsx";
+import { NavLink } from "../common/nav-link.tsx";
 
 export type LinkProps = Omit<ComponentProps<"a">, "href" | "className" | "style" | "children"> & {
   href: string;
-  /** 换成路由库的链接，例如 (href) => <Link to={href} /> */
-  renderLink?: RenderLink;
   /** 写在一段文字里：字号跟着那段文字，一直有下划线，能跟着换行 */
   inline?: boolean;
   /** 在新窗口打开，后面带外部图标，读屏也会说明 */
@@ -23,7 +21,6 @@ export type LinkProps = Omit<ComponentProps<"a">, "href" | "className" | "style"
 /** 链接 Link：用于跳转，不用于提交。单独放的和表格里的，悬停时才出现下划线 */
 export function Link({
   href,
-  renderLink,
   inline = false,
   external = false,
   disabled = false,
@@ -48,13 +45,10 @@ export function Link({
     <>
       {children}
       {external && (
-        <>
-          <ArrowUpRight
-            size={14}
-            className={inline ? "ml-0.5 inline align-[-0.125em]" : "shrink-0"}
-          />
-          <span className="sr-only">（在新窗口打开）</span>
-        </>
+        <ArrowUpRight
+          size={14}
+          className={inline ? "ml-0.5 inline align-[-0.125em]" : "shrink-0"}
+        />
       )}
     </>
   );
@@ -62,16 +56,11 @@ export function Link({
     return (
       <span role="link" aria-disabled className={look}>
         {content}
+        {external && <span className="sr-only">（在新窗口打开）</span>}
       </span>
     );
   return (
-    <NavLink
-      {...rest}
-      {...(external && { target: "_blank", rel: "noopener noreferrer" })}
-      href={href}
-      renderLink={renderLink}
-      className={look}
-    >
+    <NavLink {...rest} href={href} external={external} className={look}>
       {content}
     </NavLink>
   );

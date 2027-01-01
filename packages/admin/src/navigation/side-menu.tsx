@@ -10,7 +10,7 @@ import { overlayBox } from "../feedback/dialog.tsx";
 import { DropdownMenu, MenuItem } from "./dropdown-menu.tsx";
 import { IconButton } from "../basic/icon-button.tsx";
 import { cx, focusInner, type IconComponent } from "../common/lib.ts";
-import { NavLink, type RenderLink } from "../common/nav-link.tsx";
+import { NavLink } from "../common/nav-link.tsx";
 import { Tooltip } from "../feedback/tooltip.tsx";
 import { drawerBackdropMotion, expandMotion, menuDrawerMotion } from "../parts/transitions.ts";
 
@@ -55,7 +55,6 @@ export type SideMenuProps = {
   collapsed?: boolean;
   /** 传了才有收起按钮。要不要记住，由项目决定 */
   onCollapsedChange?: (collapsed: boolean) => void;
-  renderLink?: RenderLink;
 };
 
 /** 侧边菜单 SideMenu：展开宽 240，收起后 64，最多两级。底色和页面相同，不描线。手机上用 SideMenuDrawer */
@@ -118,7 +117,6 @@ function Menu({
   account,
   collapsed = false,
   onCollapsedChange,
-  renderLink,
   fill = false,
 }: MenuProps) {
   const toggleButton = useRef<HTMLButtonElement>(null);
@@ -187,16 +185,11 @@ function Menu({
               )}
               {group.items.map((item) =>
                 collapsed ? (
-                  <CollapsedItem
-                    key={item.key}
-                    item={item}
-                    current={current}
-                    renderLink={renderLink}
-                  />
+                  <CollapsedItem key={item.key} item={item} current={current} />
                 ) : item.children ? (
-                  <Branch key={item.key} item={item} current={current} renderLink={renderLink} />
+                  <Branch key={item.key} item={item} current={current} />
                 ) : (
-                  <Leaf key={item.key} entry={item} current={current} renderLink={renderLink} />
+                  <Leaf key={item.key} entry={item} current={current} />
                 ),
               )}
             </div>
@@ -229,16 +222,15 @@ const live = "transition-colors duration-ui-fast hover:bg-ui-bg-hover";
 const selectedLook =
   "bg-ui-brand-solid text-ui-brand-on-solid font-medium forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1";
 
-type ItemProps<Item> = { item: Item; current?: string; renderLink?: RenderLink };
+type ItemProps<Item> = { item: Item; current?: string };
 
 type LeafProps = {
   entry: (Entry & { icon?: IconComponent; href?: string }) | SideMenuChild;
   current?: string;
-  renderLink?: RenderLink;
 };
 
 /** 能直接跳转的一行：没有二级的一级，或者二级 */
-function Leaf({ entry, current, renderLink }: LeafProps) {
+function Leaf({ entry, current }: LeafProps) {
   const { key, label, badge, disabled, href = "" } = entry;
   const Icon = "icon" in entry ? entry.icon : undefined;
   const selected = key === current;
@@ -274,12 +266,7 @@ function Leaf({ entry, current, renderLink }: LeafProps) {
       </span>
     );
   return (
-    <NavLink
-      href={href}
-      renderLink={renderLink}
-      aria-current={selected ? "page" : undefined}
-      className={className}
-    >
+    <NavLink href={href} aria-current={selected ? "page" : undefined} className={className}>
       {content}
     </NavLink>
   );
@@ -298,7 +285,6 @@ const Count = ({ value, selected }: { value: number; selected?: boolean }) => (
 function Branch({
   item,
   current,
-  renderLink,
 }: ItemProps<Extract<SideMenuItem, { children: readonly SideMenuChild[] }>>) {
   const { label, icon: Icon, badge, disabled, children } = item;
   const inside = children.some(({ key }) => key === current);
@@ -339,7 +325,7 @@ function Branch({
       <Collapsible.Panel className={expandMotion}>
         <div className="flex flex-col gap-0.5 pt-0.5">
           {children.map((child) => (
-            <Leaf key={child.key} entry={child} current={current} renderLink={renderLink} />
+            <Leaf key={child.key} entry={child} current={current} />
           ))}
         </div>
       </Collapsible.Panel>
@@ -348,7 +334,7 @@ function Branch({
 }
 
 /** 收起后只留图标，名称用文字提示写出来；有二级的，点开在右侧选 */
-function CollapsedItem({ item, current, renderLink }: ItemProps<SideMenuItem>) {
+function CollapsedItem({ item, current }: ItemProps<SideMenuItem>) {
   const { key, label, icon: Icon, disabled, children } = item;
   const selected = key === current || children?.some((child) => child.key === current);
   const className = cx(
@@ -384,7 +370,6 @@ function CollapsedItem({ item, current, renderLink }: ItemProps<SideMenuItem>) {
             render={
               <NavLink
                 href={child.href}
-                renderLink={renderLink}
                 aria-current={child.key === current ? "page" : undefined}
               />
             }
@@ -398,7 +383,6 @@ function CollapsedItem({ item, current, renderLink }: ItemProps<SideMenuItem>) {
     <Tooltip label={label} placement="right">
       <NavLink
         href={item.href}
-        renderLink={renderLink}
         aria-label={label}
         aria-current={key === current ? "page" : undefined}
         className={className}

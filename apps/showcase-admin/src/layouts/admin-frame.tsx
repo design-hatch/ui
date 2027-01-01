@@ -23,7 +23,7 @@ import {
 import { useFocusKeep } from "@ui/admin/focus-return";
 import { IconButton } from "@ui/admin/icon-button";
 import { cx, focusInner, layer, layerHover } from "@ui/admin/lib";
-import { NavLink, type RenderLink } from "@ui/admin/nav-link";
+import { NavLink } from "@ui/admin/nav-link";
 import { type Org, OrgSwitcher } from "@ui/admin/org-switcher";
 import { TitleInBar } from "@ui/admin/page-header";
 import { SearchButton } from "@ui/admin/search-field";
@@ -77,7 +77,6 @@ export type AdminFrameProps = {
   /** 账号菜单里的“切换组织” */
   onSwitchOrg: () => void;
   onSignOut: () => void;
-  renderLink: RenderLink;
   children: ReactNode;
 };
 
@@ -106,7 +105,6 @@ export function AdminFrame({
   onProfile,
   onSwitchOrg,
   onSignOut,
-  renderLink,
   children,
 }: AdminFrameProps) {
   const screen = useScreen();
@@ -166,7 +164,6 @@ export function AdminFrame({
           setChosen(next);
           onCollapsedChange?.(next);
         }}
-        renderLink={renderLink}
       />
     </div>
   );
@@ -209,10 +206,10 @@ export function AdminFrame({
         {top ? (
           <>
             <TopBrand name={orgs.find(({ id }) => id === org)?.name ?? ""} />
-            <TopMenu {...top} renderLink={renderLink} />
+            <TopMenu {...top} />
           </>
         ) : (
-          <Breadcrumb items={crumbs} renderLink={renderLink} />
+          <Breadcrumb items={crumbs} />
         )}
       </TopBar>
     </div>
@@ -247,7 +244,6 @@ export function AdminFrame({
         ) : (
           <NavLink
             href={back}
-            renderLink={renderLink}
             aria-label="返回"
             className={cx(
               "relative flex size-8 shrink-0 items-center justify-center rounded-ui-md text-ui-text-secondary",
@@ -290,7 +286,6 @@ export function AdminFrame({
         current={current}
         header={<OrgSwitcher orgs={orgs} value={org} onValueChange={onOrgChange} />}
         account={{ ...account, menu: accountMenu(() => setMenuOpen(false)) }}
-        renderLink={renderLink}
       />
       <CommandPalette
         open={searching}
@@ -303,7 +298,6 @@ export function AdminFrame({
         groups={[
           { label: "页面", items: pages(phone ? phoneMenu : menu, phone ? [] : top?.items) },
         ]}
-        renderLink={renderLink}
       />
     </div>
   );

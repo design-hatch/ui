@@ -7,7 +7,6 @@ import { Card } from "@ui/admin/card";
 import { EmptyState } from "@ui/admin/empty-state";
 import { cx, focusInner, type IconComponent, layer, layerHover } from "@ui/admin/lib";
 import { ListGroup, ListItem } from "@ui/admin/list-item";
-import type { RenderLink } from "@ui/admin/nav-link";
 import { PageHeader } from "@ui/admin/page-header";
 import { Table, type TableColumn } from "@ui/admin/table";
 import { ActionsCell, DateCell, NameCell, PersonCell } from "@ui/admin/table-cells";
@@ -50,7 +49,6 @@ export function Workspace({
   visits,
   onCreate,
   onViewAll,
-  renderLink,
 }: {
   /** 现在，写法是 2026-12-23 14:30。问候语和“今天”“明天”按它算 */
   now: string;
@@ -66,7 +64,6 @@ export function Workspace({
   visits: readonly Visit[];
   onCreate: () => void;
   onViewAll: (what: string) => void;
-  renderLink?: RenderLink;
 }) {
   const [tab, setTab] = useState<Tab>("approve");
   const [handling, setHandling] = useState(() => todos.find(({ id }) => id === firstHandling));
@@ -238,7 +235,6 @@ export function Workspace({
                     // 今天的只写几点
                     time={dayText(time, now).replace("今天 ", "")}
                     href={href}
-                    renderLink={renderLink}
                   />
                 ))}
               </ListGroup>
@@ -251,7 +247,6 @@ export function Workspace({
                   <li key={label}>
                     <ActionTarget
                       {...target}
-                      renderLink={renderLink}
                       className={cx(
                         "flex w-full flex-col items-center gap-2 rounded-ui-md py-3 text-ui-sm text-ui-text-primary",
                         layer,

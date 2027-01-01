@@ -64,7 +64,33 @@
    }
    ```
 
-5. 应用最外层套上 `TooltipProvider`。用轻提示的，在它后面放一个 `<Toaster />`；用通知的，再放一个 `<Notifier />`。
+5. 应用最外层套上 `LinkProvider` 和 `TooltipProvider`。`LinkProvider` 把组件里站内的链接交给路由库，不套时是普通的 `<a>`，点了会整页刷新。用轻提示的放一个 `<Toaster />`，用通知的再放一个 `<Notifier />`。下面用的是 React Router：
+
+   ```tsx
+   import type { ComponentProps, ReactNode } from "react";
+   import { Link } from "react-router";
+   import { LinkProvider } from "@ui/admin/nav-link";
+   import { Notifier } from "@ui/admin/notification";
+   import { Toaster } from "@ui/admin/toast";
+   import { TooltipProvider } from "@ui/admin/tooltip";
+
+   const RouterLink = ({ href, ...rest }: ComponentProps<"a"> & { href: string }) => (
+     <Link {...rest} to={href} />
+   );
+
+   export function Providers({ children }: { children: ReactNode }) {
+     return (
+       <LinkProvider component={RouterLink}>
+         <TooltipProvider>{children}</TooltipProvider>
+         <Toaster />
+         <Notifier />
+       </LinkProvider>
+     );
+   }
+   ```
+
+   轻提示里有站内链接时，这一层要放在路由库的 `Router` 里面。
+
 6. 深色看 `<html>` 上有没有 `dark` 类，要不要跟随系统由项目决定。跟随系统的写法如下，在渲染之前调用一次；要让人自己选的，照展示应用的 `src/theme.ts`：
 
    ```ts
@@ -87,14 +113,14 @@
 
 以后升级，见[升级装好的包](../updating.md)。
 
-## 外框和路由
+## 外框
 
-侧边菜单、顶部栏和面包屑里的链接默认是普通的 `<a>`，点了会整页刷新。用路由库的，把它的链接传给 `renderLink`。下面是最小的外框，用的是 React Router：内容放在带圆角的面板里，表格自己滚动，整页不滚动；窗口窄于 768 时，侧边菜单换成从左边滑出来的抽屉。
+下面是最小的外框，用的是 React Router：内容放在带圆角的面板里，表格自己滚动，整页不滚动；窗口窄于 768 时，侧边菜单换成从左边滑出来的抽屉。
 
 ```tsx
 import { FileText, House, Menu } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { useLocation } from "react-router";
 import { IconButton } from "@ui/admin/icon-button";
 import { SideMenu, SideMenuDrawer, type SideMenuGroup } from "@ui/admin/side-menu";
 import { TopBar } from "@ui/admin/top-bar";
@@ -112,11 +138,7 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
   const { pathname } = useLocation();
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
-  const menu = {
-    groups,
-    current: pathname,
-    renderLink: (href: string) => <Link to={href} />,
-  };
+  const menu = { groups, current: pathname };
   return (
     <div className="flex h-dvh">
       <div className="max-md:hidden">

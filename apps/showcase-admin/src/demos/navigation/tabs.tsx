@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Tabs } from "@ui/admin/tabs";
-import { renderLink } from "../../render-link";
 import { Row } from "../../row";
 
 const ITEMS = [
@@ -38,7 +37,7 @@ export function TabsDemo() {
         </Tabs>
       </Row>
       <Row label="是链接">
-        <Tabs label="组件" items={LINKS} value="tabs" renderLink={renderLink} className="w-full" />
+        <Tabs label="组件" items={LINKS} value="tabs" className="w-full" />
       </Row>
       <Row label="放不下">
         <Tabs

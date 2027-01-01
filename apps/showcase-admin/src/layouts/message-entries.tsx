@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import type { IconComponent } from "@ui/admin/lib";
 import { MessageItem, MessageList } from "@ui/admin/message-item";
-import type { RenderLink } from "@ui/admin/nav-link";
 import { Tag } from "@ui/admin/tag";
 import { toast } from "@ui/admin/toast";
 import { type Decided, type Decision, verbOf } from "./approval-progress.ts";
@@ -40,7 +39,6 @@ export type MessageSource = {
   onReadAll: Request;
   /** 直接在消息里同意或拒绝，没成功时返回原因 */
   onDecide: Request<[message: Message, decision: Decision]>;
-  renderLink?: RenderLink;
 };
 
 /** 一列消息。要审批的直接在这里处理，处理完按钮变成结果，焦点回到这条消息上 */
@@ -50,7 +48,6 @@ export function MessageEntries({
   onOpen,
   onDecide,
   onDeciding,
-  renderLink,
   className,
 }: Omit<MessageSource, "onReadAll"> & {
   /** 马上要处理这一条。处理完它就不算“待处理”了，要先记下来，留在原来的地方 */
@@ -89,7 +86,6 @@ export function MessageEntries({
               avatar={{ name: from, icon }}
               unread={unread}
               href={href}
-              renderLink={renderLink}
               onClick={() => onOpen(message)}
               actions={
                 kind === "approval" &&

@@ -9,7 +9,6 @@ import {
   type SideMenuGroup,
   type SideMenuProps,
 } from "@ui/admin/side-menu";
-import { renderLink } from "../../render-link";
 import { MENU } from "../../samples/menu";
 
 const HERE = "/component/side-menu";
@@ -64,12 +63,7 @@ export function SideMenuDemo() {
   return (
     <div className="flex h-160 items-start gap-6">
       <div className="h-full overflow-hidden rounded-ui-lg">
-        <SideMenu
-          {...main(collapsed)}
-          collapsed={collapsed}
-          onCollapsedChange={setCollapsed}
-          renderLink={renderLink}
-        />
+        <SideMenu {...main(collapsed)} collapsed={collapsed} onCollapsedChange={setCollapsed} />
       </div>
       <div className="h-full overflow-hidden rounded-ui-lg">
         <SideMenu
@@ -78,13 +72,12 @@ export function SideMenuDemo() {
           current="all"
           collapsed={collapsed}
           onCollapsedChange={setCollapsed}
-          renderLink={renderLink}
         />
       </div>
       <Button variant="outline" onClick={() => setOpen(true)}>
         手机上从左边滑出来
       </Button>
-      <SideMenuDrawer {...main(false)} open={open} onOpenChange={setOpen} renderLink={renderLink} />
+      <SideMenuDrawer {...main(false)} open={open} onOpenChange={setOpen} />
     </div>
   );
 }

@@ -3,7 +3,6 @@ import { useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import { ConfirmDialog } from "@ui/admin/confirm-dialog";
 import { type PageTabItem, PageTabs } from "@ui/admin/page-tabs";
-import { renderLink } from "../../render-link";
 import { Row } from "../../row";
 
 const PAGES: readonly PageTabItem[] = [
@@ -57,7 +56,7 @@ export function PageTabsDemo() {
           恢复
         </Button>
       </Row>
-      <PageTabs items={LINKS} value="page-tabs" label="是链接的页签" renderLink={renderLink} />
+      <PageTabs items={LINKS} value="page-tabs" label="是链接的页签" />
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}

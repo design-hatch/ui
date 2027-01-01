@@ -32,7 +32,6 @@ export function MessageCenter({
   onLoadMore,
   reminders,
   onRemind,
-  renderLink,
 }: MessageSource & {
   /** 往前再取几条，没成功时返回原因 */
   onLoadMore: Request;
@@ -109,7 +108,6 @@ export function MessageCenter({
                     onOpen={onOpen}
                     onDecide={onDecide}
                     onDeciding={keep}
-                    renderLink={renderLink}
                     className="gap-1"
                   />
                 ) : (

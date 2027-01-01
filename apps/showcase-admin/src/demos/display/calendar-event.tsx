@@ -1,6 +1,5 @@
 import { CalendarEvent } from "@ui/admin/calendar-event";
 import { toast } from "@ui/admin/toast";
-import { renderLink } from "../../render-link";
 import { Row } from "../../row";
 
 const NAMES = { 1: "工作", 2: "团队", 3: "培训", 4: "个人" } as const;
@@ -59,7 +58,6 @@ export function CalendarEventDemo() {
           title="这一条是链接"
           time="14:00"
           href="/component/calendar-event"
-          renderLink={renderLink}
           className="w-38"
         />
         <CalendarEvent title="标题很长放不下时省略" time="15:30" onClick={open} className="w-38" />

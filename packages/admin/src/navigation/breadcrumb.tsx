@@ -5,7 +5,7 @@ import { Fragment } from "react";
 import { DropdownMenu, MenuItem } from "./dropdown-menu.tsx";
 import { IconButton } from "../basic/icon-button.tsx";
 import { cx, focusOuter } from "../common/lib.ts";
-import { NavLink, type RenderLink } from "../common/nav-link.tsx";
+import { NavLink } from "../common/nav-link.tsx";
 
 export type BreadcrumbItem = {
   label: string;
@@ -16,11 +16,10 @@ export type BreadcrumbItem = {
 export type BreadcrumbProps = {
   /** 从最上级到当前页，当前页不能点 */
   items: readonly BreadcrumbItem[];
-  renderLink?: RenderLink;
 };
 
 /** 面包屑 Breadcrumb：从二级页面开始显示。超过 4 级时，中间收成省略号，点开可以选 */
-export function Breadcrumb({ items, renderLink }: BreadcrumbProps) {
+export function Breadcrumb({ items }: BreadcrumbProps) {
   const more = items.length > 4;
   const hidden = more ? items.slice(1, -2) : [];
   const shown = more ? [...items.slice(0, 1), ...items.slice(-2)] : items;
@@ -42,11 +41,7 @@ export function Breadcrumb({ items, renderLink }: BreadcrumbProps) {
                         <MenuItem
                           key={item.label}
                           disabled={!item.href}
-                          render={
-                            item.href ? (
-                              <NavLink href={item.href} renderLink={renderLink} />
-                            ) : undefined
-                          }
+                          render={item.href ? <NavLink href={item.href} /> : undefined}
                         >
                           {item.label}
                         </MenuItem>
@@ -70,7 +65,6 @@ export function Breadcrumb({ items, renderLink }: BreadcrumbProps) {
                 ) : href ? (
                   <NavLink
                     href={href}
-                    renderLink={renderLink}
                     className={cx(
                       "rounded-ui-xs text-ui-text-secondary transition-colors duration-ui-fast hover:text-ui-text-primary",
                       focusOuter,

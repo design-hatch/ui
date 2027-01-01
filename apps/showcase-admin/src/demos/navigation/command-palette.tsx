@@ -4,7 +4,6 @@ import { Button } from "@ui/admin/button";
 import { type CommandGroup, CommandPalette } from "@ui/admin/command-palette";
 import { Kbd } from "@ui/admin/kbd";
 import { toast } from "@ui/admin/toast";
-import { renderLink } from "../../render-link";
 import { Row } from "../../row";
 import { CONTENTS } from "../../samples/content";
 
@@ -80,13 +79,7 @@ export function CommandPaletteDemo() {
       <Button variant="outline" onClick={() => setRemote(true)}>
         由页面搜，1 秒后回来
       </Button>
-      <CommandPalette
-        open={open}
-        onOpenChange={setOpen}
-        shortcut="mod+j"
-        groups={GROUPS}
-        renderLink={renderLink}
-      />
+      <CommandPalette open={open} onOpenChange={setOpen} shortcut="mod+j" groups={GROUPS} />
       <CommandPalette
         open={remote}
         onOpenChange={setRemote}

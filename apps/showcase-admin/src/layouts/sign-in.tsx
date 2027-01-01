@@ -6,7 +6,6 @@ import { Checkbox } from "@ui/admin/checkbox";
 import { Divider } from "@ui/admin/divider";
 import { FormItem } from "@ui/admin/form-item";
 import { Link } from "@ui/admin/link";
-import type { RenderLink } from "@ui/admin/nav-link";
 import { PasswordField } from "@ui/admin/password-field";
 import { TextField } from "@ui/admin/text-field";
 import { AccountTitle } from "./account-frame";
@@ -22,7 +21,6 @@ export function SignIn({
   onSubmit,
   onSingleSignOn,
   forgotHref,
-  renderLink,
 }: {
   initialForm?: SignInForm;
   /** 打开时就显示的失败原因 */
@@ -31,7 +29,6 @@ export function SignIn({
   onSubmit: Submit<SignInForm>;
   onSingleSignOn: () => void;
   forgotHref: string;
-  renderLink?: RenderLink;
 }) {
   const [form, setForm] = useState(initialForm);
   const [checked, setChecked] = useState(false);
@@ -113,9 +110,7 @@ export function SignIn({
             >
               7 天内免登录
             </Checkbox>
-            <Link href={forgotHref} renderLink={renderLink}>
-              忘记密码
-            </Link>
+            <Link href={forgotHref}>忘记密码</Link>
           </div>
         </div>
         <Button type="submit" size="lg" loading={status !== "idle"}>

@@ -6,7 +6,7 @@
 
 ## 地址和框架
 
-- 地址是 `/layout/框架_侧边导航` 这样。链接由外面传进来的 `renderLink` 生成，要换一屏的用回调，在 `screens/` 里用 `use-go.ts`、`use-back.ts` 接上。换一屏整页都会重新打开，要留住的（例如现在是哪个组织）记在外面。
+- 地址是 `/layout/框架_侧边导航` 这样。链接传 `href`，由 `main.tsx` 的 `LinkProvider` 交给路由，要换一屏的用回调，在 `screens/` 里用 `use-go.ts`、`use-back.ts` 接上。换一屏整页都会重新打开，要留住的（例如现在是哪个组织）记在外面。
 - 框架是 `admin-frame.tsx`，在 `screens/` 里用 `in-frame.tsx` 把一页放进去；登录这类没有菜单的用 `account-frame.tsx`。概览、表单这类整页滚动的，外面套 `page-body.tsx`；详情用 `detail-frame.tsx`，设置用 `settings-frame.tsx`；列表不套，表格自己滚动。
 - 列表的筛选、排序和页码变了会调 `onStateChange`，写不写进网址由项目定。
 

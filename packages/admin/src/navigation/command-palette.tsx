@@ -8,7 +8,7 @@ import { overlayClass } from "../feedback/dialog.tsx";
 import { groupLine, groupTitle, optionRow } from "../parts/floating.ts";
 import { Kbd, useKeyText } from "../basic/kbd.tsx";
 import { cx, focusOuter, type IconComponent } from "../common/lib.ts";
-import { NavLink, type RenderLink } from "../common/nav-link.tsx";
+import { NavLink } from "../common/nav-link.tsx";
 import { Spinner } from "../feedback/spinner.tsx";
 import { centerMotion } from "../parts/transitions.ts";
 import { useShortcut } from "../parts/use-shortcut.ts";
@@ -47,7 +47,6 @@ export type CommandPaletteProps = {
   onSearch?: (query: string) => void;
   /** 正在搜。原来的结果先留着，搜到之前按回车和方向键都不动，免得打开旧的 */
   loading?: boolean;
-  renderLink?: RenderLink;
 };
 
 /** 停下来多久才搜，单位毫秒 */
@@ -81,7 +80,6 @@ function Content({
   placeholder = "搜索页面、数据或操作",
   onSearch,
   loading = false,
-  renderLink,
   onClose,
 }: Omit<CommandPaletteProps, "open" | "onOpenChange" | "shortcut"> & { onClose: () => void }) {
   const [query, setQuery] = useState("");
@@ -188,7 +186,7 @@ function Content({
             {index > 0 && <Autocomplete.Separator className={groupLine} />}
             <Autocomplete.GroupLabel className={groupTitle}>{group.label}</Autocomplete.GroupLabel>
             {group.items.map((item) => (
-              <Item key={item.value} item={item} renderLink={renderLink} onClose={onClose} />
+              <Item key={item.value} item={item} onClose={onClose} />
             ))}
           </Autocomplete.Group>
         ))}
@@ -212,16 +210,15 @@ function Content({
 
 type ItemProps = {
   item: CommandItem;
-  renderLink?: RenderLink;
   onClose: () => void;
 };
 
-function Item({ item, renderLink, onClose }: ItemProps) {
+function Item({ item, onClose }: ItemProps) {
   const { label, description, icon: Icon, shortcut, href, onSelect } = item;
   return (
     <Autocomplete.Item
       value={item}
-      render={href === undefined ? undefined : <NavLink href={href} renderLink={renderLink} />}
+      render={href === undefined ? undefined : <NavLink href={href} />}
       onClick={() => {
         onClose();
         onSelect?.();

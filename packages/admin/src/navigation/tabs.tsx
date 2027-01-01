@@ -4,7 +4,7 @@ import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { type ReactNode, useRef } from "react";
 import { Badge } from "../display/badge.tsx";
 import { cx } from "../common/lib.ts";
-import { NavLink, type RenderLink } from "../common/nav-link.tsx";
+import { NavLink } from "../common/nav-link.tsx";
 import { useKeepInView } from "../parts/use-keep-in-view.ts";
 
 export type TabItem<Value extends string = string> = {
@@ -27,7 +27,6 @@ export type TabsProps<Value extends string> = {
   onValueChange?: (value: Value) => void;
   /** 通到边的页面里单独占一条带，放在标题带下面：线通到两边，两端留 24 */
   band?: boolean;
-  renderLink?: RenderLink;
   /** 当前这一页的内容。内容放在别处时不传 */
   children?: ReactNode;
   className?: string;
@@ -43,7 +42,6 @@ export function Tabs<Value extends string>({
   value,
   onValueChange,
   band = false,
-  renderLink,
   children,
   className,
 }: TabsProps<Value>) {
@@ -77,7 +75,7 @@ export function Tabs<Value extends string>({
                 value={own}
                 disabled={disabled}
                 nativeButton={!link}
-                render={link ? <NavLink href={href} renderLink={renderLink} /> : undefined}
+                render={link ? <NavLink href={href} /> : undefined}
                 className={cx(
                   "group/tab relative flex h-10 shrink-0 items-center text-ui-md whitespace-nowrap outline-none transition-colors duration-ui-fast",
                   "after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:transition-colors after:duration-ui-fast",

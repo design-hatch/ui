@@ -2,7 +2,6 @@ import { ChartColumn, FilePlus, Upload, UserPlus } from "lucide-react";
 import { useState } from "react";
 import type { DateRange } from "@ui/admin/date";
 import { toast } from "@ui/admin/toast";
-import { renderLink } from "../../render-link";
 import {
   funnelOf,
   rankingOf,
@@ -46,7 +45,6 @@ const COMMON = {
   onExport: todo,
   listHref: layoutHref("列表_表格"),
   contentHref: () => layoutHref("详情_基础"),
-  renderLink,
 };
 const FRAME = { current: "overview", crumbs: [{ label: "概览" }, { label: "数据看板" }] };
 
@@ -123,7 +121,6 @@ function Desk({ handling }: { handling?: string }) {
       ]}
       onCreate={() => go("表单_单页")}
       onViewAll={(what) => (what === "日程" ? go("流程_日历周") : todo())}
-      renderLink={renderLink}
     />,
     { menu, current: "workspace", crumbs: [{ label: "工作台" }] },
   );

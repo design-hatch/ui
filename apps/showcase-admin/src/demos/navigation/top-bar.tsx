@@ -6,7 +6,6 @@ import { DropdownMenu, MenuAccount, MenuItem } from "@ui/admin/dropdown-menu";
 import { IconButton } from "@ui/admin/icon-button";
 import { SearchField } from "@ui/admin/search-field";
 import { AvatarButton, TopActions, TopBar, TopBrand, TopMenu } from "@ui/admin/top-bar";
-import { renderLink } from "../../render-link";
 
 const HERE = "/component/top-bar";
 const item = (label: string) => ({ key: label, label, href: HERE });
@@ -44,10 +43,10 @@ export function TopBarDemo() {
       </TopBar>
       <TopBar end={end}>
         <TopBrand name="组织名称" />
-        <TopMenu items={FEW} current="内容" renderLink={renderLink} />
+        <TopMenu items={FEW} current="内容" />
       </TopBar>
       <TopBar end={end}>
-        <TopMenu items={MANY} current="财务" renderLink={renderLink} />
+        <TopMenu items={MANY} current="财务" />
       </TopBar>
       <div className="w-98">
         <TopBar

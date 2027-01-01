@@ -66,7 +66,6 @@ export function KanbanCard({
   dragging = false,
   placeholder = false,
   href,
-  renderLink,
   onClick,
   className,
   ...rest
@@ -92,7 +91,6 @@ export function KanbanCard({
         <ActionTarget
           ref={keepLink}
           href={href}
-          renderLink={renderLink}
           onClick={onClick}
           className={cx(live && cx(stretched, "after:rounded-ui-md"))}
         >

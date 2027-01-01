@@ -14,7 +14,7 @@ import { FunnelChart, type FunnelStep } from "@ui/admin/funnel-chart";
 import { IconButton } from "@ui/admin/icon-button";
 import { Legend } from "@ui/admin/legend";
 import { cx } from "@ui/admin/lib";
-import { NavLink, type RenderLink } from "@ui/admin/nav-link";
+import { NavLink } from "@ui/admin/nav-link";
 import { PageHeader } from "@ui/admin/page-header";
 import { Progress } from "@ui/admin/progress";
 import { SegmentedControl } from "@ui/admin/segmented-control";
@@ -90,7 +90,6 @@ export function Dashboard({
   onExport,
   listHref,
   contentHref,
-  renderLink,
 }: {
   /** 今天，写法是 2026-12-23。快捷项从它往前算，也不能选它以后的日期 */
   today: string;
@@ -110,7 +109,6 @@ export function Dashboard({
   /** “查看全部”去哪里 */
   listHref: string;
   contentHref: (id: string) => string;
-  renderLink?: RenderLink;
 }) {
   const [range, setRange] = useState(opened);
   /** 日期框里写的认不出来，下面看的还是原来的范围 */
@@ -313,7 +311,6 @@ export function Dashboard({
                 actions={
                   <NavLink
                     href={listHref}
-                    renderLink={renderLink}
                     className={buttonClass({ variant: "ghost", size: "sm" })}
                   >
                     查看全部
@@ -332,11 +329,7 @@ export function Dashboard({
                         key: "name",
                         title: "名称",
                         render: ({ id, name }) => (
-                          <NameCell
-                            render={<NavLink href={contentHref(id)} renderLink={renderLink} />}
-                          >
-                            {name}
-                          </NameCell>
+                          <NameCell render={<NavLink href={contentHref(id)} />}>{name}</NameCell>
                         ),
                       },
                       {

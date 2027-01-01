@@ -1,4 +1,3 @@
-import { renderLink } from "../../render-link";
 import { APPROVALS } from "../../samples/approvals";
 import { CONTENTS } from "../../samples/content";
 import { CARD_CONTENTS } from "../../samples/content-cards";
@@ -20,7 +19,7 @@ export const COMMON = {
   me: ME,
   drawer: {
     records: recordsOf,
-    detail: { hrefOf: () => layoutHref("详情_基础"), renderLink },
+    detail: { hrefOf: () => layoutHref("详情_基础") },
   },
   exports: EXPORTS,
 } satisfies Partial<ContentListProps>;

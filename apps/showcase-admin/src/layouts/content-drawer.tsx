@@ -3,7 +3,7 @@ import { Button, buttonClass } from "@ui/admin/button";
 import { DescriptionList } from "@ui/admin/description-list";
 import { Divider } from "@ui/admin/divider";
 import { Drawer } from "@ui/admin/drawer";
-import { NavLink, type RenderLink } from "@ui/admin/nav-link";
+import { NavLink } from "@ui/admin/nav-link";
 import { Tag } from "@ui/admin/tag";
 import { type Content, formatAmount, STATUS_TONES } from "./content";
 import { type ContentRecord, ContentRecords } from "./content-records";
@@ -12,7 +12,6 @@ import { EditContentDrawer } from "./edit-content-drawer";
 export type ContentDetailLink = {
   /** 这一条的详情页在哪里 */
   hrefOf: (item: Content) => string;
-  renderLink: RenderLink;
 };
 
 /** 不离开列表看一条内容。上一条、下一条跟着列表现在的筛选和排序，编辑叠在它上面 */
@@ -71,11 +70,7 @@ export function ContentDrawer({
       }}
       footer={
         <>
-          <NavLink
-            href={detail.hrefOf(shown)}
-            renderLink={detail.renderLink}
-            className={buttonClass({ variant: "outline" })}
-          >
+          <NavLink href={detail.hrefOf(shown)} className={buttonClass({ variant: "outline" })}>
             查看详情页
           </NavLink>
           <Button onClick={() => setEditing(true)}>编辑</Button>

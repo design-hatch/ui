@@ -46,7 +46,6 @@ export function ObjectCard({
   onCheckedChange,
   actions,
   href,
-  renderLink,
   onClick,
   className,
 }: ObjectCardProps) {
@@ -88,7 +87,6 @@ export function ObjectCard({
             <h3 className="min-w-0 flex-1 truncate text-ui-md font-semibold text-ui-text-primary">
               <ActionTarget
                 href={href}
-                renderLink={renderLink}
                 onClick={onClick}
                 // 有勾选的，选没选中由勾选念
                 pressed={onCheckedChange ? undefined : checked}

@@ -28,7 +28,7 @@ function Live() {
             {
               label: "下载失败的行",
               href: FAILED_ROWS,
-              renderLink: (href) => <a href={href} download="失败的行.csv" />,
+              download: "失败的行.csv",
             },
             { label: "重新上传", onClick: () => setAgain(true) },
           ]}

@@ -54,7 +54,6 @@ function Recent({
   onOpen,
   onReadAll,
   onDecide,
-  renderLink,
   allHref,
   onSettings,
   onClose,
@@ -108,7 +107,6 @@ function Recent({
               }}
               onDecide={onDecide}
               onDeciding={keep}
-              renderLink={renderLink}
             />
           ) : (
             <EmptyState size="sm" {...NO_MESSAGE[tab]} className="mx-auto" />
@@ -116,12 +114,7 @@ function Recent({
         </div>
       </Tabs>
       <div className="flex shrink-0 justify-center border-t border-ui-border-default p-2">
-        <NavLink
-          href={allHref}
-          renderLink={renderLink}
-          onClick={onClose}
-          className={buttonClass({ variant: "ghost" })}
-        >
+        <NavLink href={allHref} onClick={onClose} className={buttonClass({ variant: "ghost" })}>
           查看全部消息
         </NavLink>
       </div>

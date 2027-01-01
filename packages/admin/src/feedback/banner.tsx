@@ -67,7 +67,6 @@ export function Banner({
       {action && (
         <ActionTarget
           href={action.href}
-          renderLink={action.renderLink}
           onClick={action.onClick}
           className={cx(
             "h-fit shrink-0 rounded-ui-xs text-ui-md font-medium text-ui-brand-text underline-offset-4 hover:underline",

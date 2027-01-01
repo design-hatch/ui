@@ -12,7 +12,7 @@
 
 ## 链接和能点的整块
 
-- 会跳转的地方用 `nav-link.tsx` 的 `NavLink`，不写 `<a>`，也不引用路由库。
+- 会跳转的地方用 `nav-link.tsx` 的 `NavLink`，不写 `<a>`，也不引用路由库。应用在最外层用一次 `LinkProvider` 换成路由库的链接，不逐个组件传。
 - 卡片、列表项这类整块能点的，用 `action-target.tsx` 的 `ActionTarget`，不在按钮或链接里再套按钮。
 
 ## 焦点和快捷键

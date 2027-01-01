@@ -1,5 +1,4 @@
 import { type ReactNode, useState } from "react";
-import { renderLink } from "../../render-link";
 import { ACCOUNT, ORGS } from "../../samples/account";
 import { MENU } from "../../samples/menu";
 import { AdminFrame, type AdminFrameProps } from "../admin-frame";
@@ -40,7 +39,6 @@ function Framed({
       onProfile={() => go("系统_个人设置")}
       onSwitchOrg={() => go("账号_选择组织")}
       onSignOut={() => go("账号_登录")}
-      renderLink={renderLink}
       {...others}
     >
       {children}

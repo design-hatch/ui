@@ -19,7 +19,6 @@ import { OrgSwitcher } from "@ui/admin/org-switcher";
 import { SideMenu } from "@ui/admin/side-menu";
 import { TopActions, TopBar } from "@ui/admin/top-bar";
 import { CATEGORIES, type Category, componentsIn } from "./gallery";
-import { renderLink } from "./render-link";
 import { APPEARANCES, setAppearance, useAppearance } from "./theme";
 
 const ICONS: Record<Category, IconComponent> = {
@@ -80,7 +79,6 @@ export function Shell() {
         current={path}
         collapsed={collapsed}
         onCollapsedChange={setCollapsed}
-        renderLink={renderLink}
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar

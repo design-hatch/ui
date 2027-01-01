@@ -4,7 +4,6 @@ import { DropdownMenu, MenuDivider, MenuItem } from "@ui/admin/dropdown-menu";
 import { IconButton } from "@ui/admin/icon-button";
 import { ObjectCard } from "@ui/admin/object-card";
 import { Tag } from "@ui/admin/tag";
-import { renderLink } from "../../render-link";
 import { Row } from "../../row";
 
 /** 一张画出来的图，代替照片 */
@@ -71,7 +70,6 @@ export function ObjectCardDemo() {
             cover={cover}
             className="w-68 self-stretch"
             href="/component/object-card"
-            renderLink={renderLink}
             checked={picked.has(id)}
             onCheckedChange={(checked) => pick(id, checked)}
             actions={<Menu />}
