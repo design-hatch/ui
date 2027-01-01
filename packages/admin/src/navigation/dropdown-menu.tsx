@@ -63,7 +63,7 @@ function Panel({
         <Menu.Popup
           className={mergeClasses(
             floatingBox,
-            "flex max-h-(--available-height) flex-col gap-0.5 overflow-y-auto p-1",
+            "flex max-h-(--available-height) max-w-(--available-width) flex-col gap-0.5 overflow-y-auto p-1",
             WIDTHS[width],
             className,
           )}
