@@ -120,8 +120,8 @@ function strings(file: string): string[] {
 /** Expo 只认单独占一行的 "worklet"，认不出来就不编译，正式版运行时才会崩 */
 const WORKLET_LINE = /^[\t ]*["']worklet["']/gm;
 
-/** 写在第一行的 "use client" */
-const CLIENT = /^"use client";/;
+/** 写在最前面的 "use client"，前面只能有注释 */
+const CLIENT = /^(?:\s|\/\/.*|\/\*[\s\S]*?\*\/)*"use client";/;
 
 function checkOutput(dir: string, sources: readonly string[]): string[] {
   const problems: string[] = [];
@@ -135,12 +135,12 @@ function checkOutput(dir: string, sources: readonly string[]): string[] {
     const after = readFileSync(built, "utf8").match(WORKLET_LINE)?.length ?? 0;
     if (before !== after)
       problems.push(`${file} 的 "worklet" 标记原有 ${before} 处，剩 ${after} 处`);
-    // 不在第一行，Next.js 就当它是服务端组件，用到状态时报错
+    // 不在最前面，Next.js 就当它是服务端组件，用到状态时报错
     if (
       CLIENT.test(readFileSync(join(dir, file), "utf8")) &&
       !CLIENT.test(readFileSync(built, "utf8"))
     )
-      problems.push(`${file} 的 "use client" 不在编译后的第一行`);
+      problems.push(`${file} 的 "use client" 编译后不在最前面`);
   }
   return problems;
 }

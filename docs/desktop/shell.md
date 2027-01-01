@@ -254,7 +254,7 @@ export function useBeforeClose(leave: (then: () => void) => void) {
 }
 ```
 
-在有内容要存的那一屏调用，`confirm` 从 `@/components/ui/dialog` 引入：
+在有内容要存的那一屏调用，`confirm` 从 `@ui/desktop/dialog` 引入：
 
 ```tsx
 useBeforeClose(async (then) => {
@@ -549,7 +549,7 @@ ipcMain.on("hide", ({ sender }) => BrowserWindow.fromWebContents(sender)?.hide()
 
 ```tsx
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
-import { useCloseOnBlur } from "@/components/ui/platform";
+import { useCloseOnBlur } from "@ui/desktop/platform";
 
 declare global {
   interface Shell {

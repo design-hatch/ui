@@ -1,42 +1,36 @@
 # 管理后台：装进项目
 
-下面的步骤在空的 Vite 8 项目里走过一遍，全部组件都装上，能通过类型检查和正式构建；npm 和 pnpm、TypeScript 5.9 到 7.1 都试过。Next.js 还没试过。
+组件库是包 `@ui/admin`，行为基础库是 `@ui/base-web`。包在空的 Vite 8 项目里试装过，全部组件都引入，能通过严格的类型检查（TypeScript 6.0）和正式构建。Next.js 还没试过。
 
 ## 安装
 
-1. 项目里要有 React 19 和 Tailwind CSS 4，TypeScript 打开 `strict`，`lib` 写 ES2023 或更新；TypeScript 5 的 `lib` 还要有 `DOM.Iterable`。不支持 `exactOptionalPropertyTypes`。路径别名 `@/` 指向 `src/`，三处都要写，以 Vite 为例：
+1. 项目里要有 React 19 和 Tailwind CSS 4。还没有 Tailwind CSS 的 Vite 项目，先 `npm install tailwindcss @tailwindcss/vite`，在 `vite.config.ts` 里 `import tailwindcss from "@tailwindcss/vite"`，`plugins` 里加上 `tailwindcss()`。
+2. 装组件库。
 
-   | 写在哪里                             | 写什么                                                                                                                             |
-   | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-   | `tsconfig.json`、`tsconfig.app.json` | `compilerOptions` 里加 `"paths": { "@/*": ["./src/*"] }`                                                                           |
-   | `vite.config.ts`                     | `resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } }`，开头加 `import { fileURLToPath } from "node:url"` |
-
-   还没有 Tailwind CSS 的 Vite 项目，先 `npm install tailwindcss @tailwindcss/vite`，在 `vite.config.ts` 里 `import tailwindcss from "@tailwindcss/vite"`，`plugins` 里加上 `tailwindcss()`。
-
-   安装命令只看根目录的 `tsconfig.json`。那里漏写时不会报错，但组件会装进一个名字就叫 `@` 的文件夹。
-
-2. 在根目录建 `components.json`，已经有的只加 `registries`。`css` 换成项目自己的全局 CSS：
-
-   ```json
-   {
-     "style": "new-york",
-     "rsc": false,
-     "tsx": true,
-     "tailwind": { "config": "", "css": "src/index.css", "baseColor": "neutral" },
-     "aliases": { "components": "@/components", "utils": "@/lib/utils" },
-     "registries": {
-       "@ui-admin": {
-         "url": "https://raw.githubusercontent.com/design-hatch/ui/main/r/admin/{name}.json"
-       }
-     }
-   }
-   ```
-
-3. 安装，依赖的部件和包会自动带上。组件装到 `src/components/ui/`，主题装到 `src/ui-theme.css`：
+   包还没发布，先用本地打出的。在本仓库运行：
 
    ```bash
-   npx shadcn@4.24.1 add @ui-admin/theme @ui-admin/button
+   pnpm install
    ```
+
+   ```bash
+   pnpm --silent pack:local base-web admin
+   ```
+
+   把 `node_modules/.cache/ui-packages/` 里的 `ui-base-web-0.1.0.tgz` 和 `ui-admin-0.1.0.tgz` 复制到项目的 `vendor/`，在项目里安装：
+
+   ```bash
+   npm install ./vendor/ui-base-web-0.1.0.tgz ./vendor/ui-admin-0.1.0.tgz @base-ui/react lucide-react
+   ```
+
+3. 用到下面这些组件的，再装它们要的包，没用到的不用装：
+
+   | 用到                       | 装                                                                                                                                   |
+   | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+   | 日期框、日期面板、高级筛选 | `react-day-picker`                                                                                                                   |
+   | 折线、面积、柱状、环形图   | `recharts`                                                                                                                           |
+   | 富文本                     | `@tiptap/react @tiptap/pm @tiptap/starter-kit @tiptap/extensions @tiptap/extension-table @tiptap/extension-image @tiptap/suggestion` |
+   | 代码编辑                   | `@codemirror/commands @codemirror/lang-json @codemirror/language @codemirror/state @codemirror/view @lezer/highlight`                |
 
 4. 主题里的字体要由项目加载，不加载就用系统字体：
 
@@ -44,11 +38,11 @@
    npm install @fontsource/noto-sans-sc @fontsource/manrope @fontsource/jetbrains-mono
    ```
 
-   再把全局 CSS 写成这样：
+   再把全局 CSS 写成这样。组件用到的类名由 `theme.css` 自己指明扫描位置，不用另外配置：
 
    ```css
    @import "tailwindcss";
-   @import "./ui-theme.css";
+   @import "@ui/admin/theme.css";
    @import "@fontsource/noto-sans-sc/400.css";
    @import "@fontsource/noto-sans-sc/500.css";
    @import "@fontsource/noto-sans-sc/600.css";
@@ -91,7 +85,7 @@
 8. 富文本、代码编辑和图表比较大，放进用 `lazy` 按需加载的页面，不拖慢首页。
 9. 换成自己的品牌色，见[换肤](../theming.md)。
 
-以后更新、再装别的组件，见[更新装好的组件](../updating.md)。
+以后升级，见[升级装好的包](../updating.md)。
 
 ## 外框和路由
 
@@ -101,9 +95,9 @@
 import { FileText, House, Menu } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Link, useLocation } from "react-router";
-import { IconButton } from "@/components/ui/icon-button";
-import { SideMenu, SideMenuDrawer, type SideMenuGroup } from "@/components/ui/side-menu";
-import { TopBar } from "@/components/ui/top-bar";
+import { IconButton } from "@ui/admin/icon-button";
+import { SideMenu, SideMenuDrawer, type SideMenuGroup } from "@ui/admin/side-menu";
+import { TopBar } from "@ui/admin/top-bar";
 
 const groups: SideMenuGroup[] = [
   {
@@ -152,9 +146,8 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
 
 ## 复制整页
 
-71 屏页面不在安装清单里。想直接用某一屏，就从 `apps/showcase-admin/src/layouts/` 复制那个文件和它引用的同目录文件，再把用到的组件装上。`screens/` 里是给展示应用接示例数据和路由的，不用复制，照着它把页面接到自己的接口。另外要留意：
+71 屏页面不在包里。想直接用某一屏，就从 `apps/showcase-admin/src/layouts/` 复制那个文件和它引用的同目录文件，组件的引用不用改。`screens/` 里是给展示应用接示例数据和路由的，不用复制，照着它把页面接到自己的接口。另外要留意：
 
-- `schedule-time.ts` 直接引了组件源码，把开头的 `../../../../registry/admin/ui/common/date.ts` 换成 `@/components/ui/date`。
 - `admin-frame.tsx` 用到上一级的 `theme.ts`，一起复制。
 - 同目录的引用有的带 `.ts` 后缀，`tsconfig` 里要有 `allowImportingTsExtensions`，Vite 新建的项目默认就开着。
 

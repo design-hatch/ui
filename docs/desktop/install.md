@@ -1,44 +1,40 @@
 # 桌面端：装进项目
 
-下面的步骤在空的 Vite 8 项目里走过一遍，全部组件都装上，页面也都复制过去，能通过类型检查和正式构建，TypeScript 5.9 到 7.1 都试过。做完以后窗口在浏览器里就能看，装进 Electron 或 Tauri 见[接到外壳](shell.md)。
+组件库是包 `@ui/desktop`，行为基础库是 `@ui/base-web`。包在空的 Vite 8 项目里试装过，全部组件都引入，能通过严格的类型检查（TypeScript 6.0）和正式构建。做完以后窗口在浏览器里就能看，装进 Electron 或 Tauri 见[接到外壳](shell.md)。
 
 ## 安装
 
-1. 项目里要有 React 19 和 Tailwind CSS 4，TypeScript 的选项和路径别名 `@/` 照[管理后台](../admin/install.md#安装)的第 1 步。
-2. 在根目录建 `components.json`，已经有的只加 `registries`。`css` 换成项目自己的全局 CSS：
+1. 项目里要有 React 19 和 Tailwind CSS 4，还没有 Tailwind CSS 的照[管理后台](../admin/install.md#安装)的第 1 步。
+2. 装组件库。
 
-   ```json
-   {
-     "style": "new-york",
-     "rsc": false,
-     "tsx": true,
-     "tailwind": { "config": "", "css": "src/index.css", "baseColor": "neutral" },
-     "aliases": { "components": "@/components", "utils": "@/lib/utils" },
-     "registries": {
-       "@ui-desktop": {
-         "url": "https://raw.githubusercontent.com/design-hatch/ui/main/r/desktop/{name}.json"
-       }
-     }
-   }
-   ```
-
-3. 安装，依赖的部件和包会自动带上。组件装到 `src/components/ui/`，主题装到 `src/ui-theme.css`。下面这些是后面的示例用到的：
+   包还没发布，先用本地打出的。在本仓库运行：
 
    ```bash
-   npx shadcn@4.24.1 add @ui-desktop/theme @ui-desktop/window-frame @ui-desktop/title-bar @ui-desktop/menu-bar @ui-desktop/dropdown-menu @ui-desktop/sidebar @ui-desktop/toolbar @ui-desktop/search-field @ui-desktop/scroll-bar @ui-desktop/button @ui-desktop/dialog @ui-desktop/toast @ui-desktop/tooltip
+   pnpm install
    ```
 
+   ```bash
+   pnpm --silent pack:local base-web desktop
+   ```
+
+   把 `node_modules/.cache/ui-packages/` 里的 `ui-base-web-0.1.0.tgz` 和 `ui-desktop-0.1.0.tgz` 复制到项目的 `vendor/`，在项目里安装：
+
+   ```bash
+   npm install ./vendor/ui-base-web-0.1.0.tgz ./vendor/ui-desktop-0.1.0.tgz @base-ui/react lucide-react
+   ```
+
+3. 用到日期框、日历的，再装 `react-day-picker`，没用到的不用装。
 4. 主题里的字体要由项目加载，不加载就用系统字体：
 
    ```bash
    npm install @fontsource/noto-sans-sc @fontsource/manrope @fontsource/jetbrains-mono
    ```
 
-   再把全局 CSS 写成这样：
+   再把全局 CSS 写成这样。组件用到的类名由 `theme.css` 自己指明扫描位置，不用另外配置：
 
    ```css
    @import "tailwindcss";
-   @import "./ui-theme.css";
+   @import "@ui/desktop/theme.css";
    @import "@fontsource/noto-sans-sc/400.css";
    @import "@fontsource/noto-sans-sc/500.css";
    @import "@fontsource/noto-sans-sc/600.css";
@@ -92,7 +88,7 @@
    ```tsx
    import { StrictMode } from "react";
    import { createRoot } from "react-dom/client";
-   import { TooltipProvider } from "@/components/ui/tooltip";
+   import { TooltipProvider } from "@ui/desktop/tooltip";
    import { App } from "./App";
    import { followSystem } from "./theme";
    import "./index.css";
@@ -110,7 +106,7 @@
 
 6. 换成自己的品牌色，见[换肤](../theming.md)。
 
-以后更新、再装别的组件，见[更新装好的组件](../updating.md)。
+以后升级，见[升级装好的包](../updating.md)。
 
 ## 一个窗口
 
@@ -119,19 +115,19 @@
 ```tsx
 import { Folder, Inbox, Plus, Settings } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ConfirmHost } from "@/components/ui/dialog";
-import { MenuItem } from "@/components/ui/dropdown-menu";
-import { MenuBar } from "@/components/ui/menu-bar";
-import { usePlatform } from "@/components/ui/platform";
-import { ScrollArea } from "@/components/ui/scroll-bar";
-import { SearchField } from "@/components/ui/search-field";
-import { Sidebar, SidebarAction, type SidebarGroup } from "@/components/ui/sidebar";
-import { BackForward, TitleBar } from "@/components/ui/title-bar";
-import { toast, Toaster } from "@/components/ui/toast";
-import { Toolbar } from "@/components/ui/toolbar";
-import { useShortcut } from "@/components/ui/use-shortcut";
-import { WindowFrame } from "@/components/ui/window-frame";
+import { Button } from "@ui/desktop/button";
+import { ConfirmHost } from "@ui/desktop/dialog";
+import { MenuItem } from "@ui/desktop/dropdown-menu";
+import { MenuBar } from "@ui/desktop/menu-bar";
+import { usePlatform } from "@ui/desktop/platform";
+import { ScrollArea } from "@ui/desktop/scroll-bar";
+import { SearchField } from "@ui/desktop/search-field";
+import { Sidebar, SidebarAction, type SidebarGroup } from "@ui/desktop/sidebar";
+import { BackForward, TitleBar } from "@ui/desktop/title-bar";
+import { toast, Toaster } from "@ui/desktop/toast";
+import { Toolbar } from "@ui/desktop/toolbar";
+import { useShortcut } from "@ui/desktop/use-shortcut";
+import { WindowFrame } from "@ui/desktop/window-frame";
 import { useFullScreen } from "./shell";
 
 const groups: SidebarGroup[] = [
@@ -248,13 +244,13 @@ export function useFullScreen() {
 </PlatformProvider>
 ```
 
-`PlatformProvider` 从 `@/components/ui/platform` 引入。在 Mac 上看 Windows 的样子时，按住 `Ctrl` 点仍然是右键，要选几项就用 `Shift` 或者点复选框。
+`PlatformProvider` 从 `@ui/desktop/platform` 引入。在 Mac 上看 Windows 的样子时，按住 `Ctrl` 点仍然是右键，要选几项就用 `Shift` 或者点复选框。
 
 只要窄窗口里把侧边栏收成图标栏的，用 `useWindowWidth()` 判断，给 `Sidebar` 传 `collapsed`；收起以后 macOS 的搜索框不在了，还要传 `onSearch`，点了先展开再搜。能拖宽、能收起、菜单和快捷键共用一张命令表，这些都要的，直接用下面的 `app-window.tsx`。
 
 ## 复制整页
 
-53 屏页面不在安装清单里。想直接用某一屏，就从 `apps/showcase-desktop/src/layouts/` 复制那个文件和它引用的同目录文件，放进 `src/layouts/`，漏了哪个类型检查会说，再把用到的组件装上。登录、更新、关于这些小窗口只有几个文件，主窗口的几屏要带上十几到二十几个。
+53 屏页面不在包里。想直接用某一屏，就从 `apps/showcase-desktop/src/layouts/` 复制那个文件和它引用的同目录文件，放进 `src/layouts/`，漏了哪个类型检查会说，组件的引用不用改。登录、更新、关于这些小窗口只有几个文件，主窗口的几屏要带上十几到二十几个。
 
 `screens/` 里是给展示应用接示例数据和换屏的，不用复制，照着它把页面接到自己的接口；`catalog.ts` 和 `names.ts` 是展示应用的目录，也不用。另外要留意：
 

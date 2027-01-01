@@ -5,7 +5,7 @@
 ## 命名和样式
 
 - 组件、变体和状态的英文名与设计稿一致。
-- 颜色、圆角、字号、影子只用主题里的类名，不写死数值。只有第三方标志和支付方式标志例外，颜色照官方文件写死，在 `registry.ts`（移动端是 `catalog.ts`）里标上 `officialColors`。类名都带 `ui-` 前缀，例如 `color-brand-solid` 对应 `bg-ui-brand-solid`、`radius-xl` 对应 `rounded-ui-xl`，这样装进已有项目时不会和它的主题重名。间距和字重直接用 Tailwind 自带的，数值相同；移动端的字重和控件高度用变量，见[从外面定制](mobile/conventions.md#从外面定制)。
+- 颜色、圆角、字号、影子只用主题里的类名，不写死数值。只有第三方标志和支付方式标志例外，颜色照官方文件写死，在 `catalog.ts` 里标上 `officialColors`。类名都带 `ui-` 前缀，例如 `color-brand-solid` 对应 `bg-ui-brand-solid`、`radius-xl` 对应 `rounded-ui-xl`，这样装进已有项目时不会和它的主题重名。间距和字重直接用 Tailwind 自带的，数值相同；移动端的字重和控件高度用变量，见[从外面定制](mobile/conventions.md#从外面定制)。
 - 用品牌色画的细线、小圆点，上面没有文字时用 `border-selected`，例如 `bg-ui-border-selected`，不用 `brand-solid`：它在深色下、换成亮的品牌色以后都太淡。
 - 高度写成最小高度，文字换行时跟着长高。
 - 传进组件的 `className` 只用来排布，例如 `flex-1`。移动端要改局部样子时用 `classNames` 指到部位，见[从外面定制](mobile/conventions.md#从外面定制)。
@@ -22,8 +22,9 @@
 
 ## 文件和依赖
 
-- 组件源码里的文件不以注释开头，整个文件的说明写在第一条语句后面：装源码安装时会去掉第一条语句前面的注释。移动端的包不经过这一步，说明写在最上面，见[移动端的注释](mobile/conventions.md#注释)。
-- 组件能用的依赖要先登记。装源码的端登记在 `registry/<端>/registry.ts`：`dependencies` 会跟着组件装进项目，`peers` 由项目自己装。移动端组件库写在 `package.json` 的 `peerDependencies` 里，由应用安装。
+- 整个文件的说明写在最上面，在第一条语句前面。管理后台、网站、桌面端的旧文件还写在第一条语句后面，改到哪个文件就挪上去。
+- 组件能用的依赖写在包的 `package.json` 的 `peerDependencies` 里，由应用安装。只有个别组件用的大依赖，再在 `peerDependenciesMeta` 里标成可选，用不到的应用就不用装。
+- 管理后台、网站、桌面端的包里，源码之间的引用带 `.ts`、`.tsx` 后缀，打包时换成 `.js`：网站要在服务端渲染，Node 直接读包时不带后缀的找不到。漏写的 `pnpm check` 会报。
 - 脚本和配置都用 TypeScript，由 Node 直接运行，不加 JS 文件，`pnpm check` 会拦住。Node 只是把类型去掉，所以不用 `enum` 这类要编译的写法。`postcss.config.json` 是例外：Expo 不认 TS 写的 PostCSS 配置，内容又只是数据，所以写成 JSON。
 
 ## 展示应用里的页面

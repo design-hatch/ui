@@ -3,11 +3,11 @@
 ## 常用命令
 
 ```bash
-pnpm build         # 生成主题和安装清单
+pnpm build         # 生成主题
 pnpm check         # 格式、生成结果是否最新、类型、测试
-pnpm gen:exports   # 增删、挪动移动端对外的文件后，更新基础库和组件库的 exports
-pnpm pack:local    # 移动端的基础库和组件库打成本地包，放在 node_modules/.cache/ui-packages/
-pnpm pack:local mobile   # 只打一个，写 packages/ 下的目录名
+pnpm gen:exports   # 增删、挪动对外的文件后，更新基础库和组件库的 exports
+pnpm pack:local    # 基础库和组件库打成本地包，放在 node_modules/.cache/ui-packages/
+pnpm pack:local admin base-web   # 只打几个，写 packages/ 下的目录名
 pnpm --filter @ui/showcase-admin dev   # 管理后台的展示应用，打开 http://localhost:5180
 pnpm --filter @ui/showcase-web dev     # 网站的展示应用，打开 http://localhost:5190
 pnpm --filter @ui/showcase-desktop dev # 桌面端的展示应用，打开 http://localhost:5200
@@ -22,15 +22,15 @@ ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a pnpm --filter @ui/showcase
 `pnpm pack:local` 打 `packages/` 下要发布的包（带 `tsconfig.build.json` 的），`--out <目录>` 换放 `.tgz` 的地方。编译在系统临时目录里做，仓库里不出现 `dist/`；`package.json` 的 `exports` 在仓库里指向源码，打包时换成指向 `dist/`，所以不要直接在包目录里 `pnpm publish`。打好以后解开来查，有下面的情况就不留包：
 
 - `exports` 指向的文件没生成；
-- 编译后少了字符串（类名都是字符串），或 `"worklet"` 没有单独占一行；
-- 包里有 `@/` 开头的引用；
+- 编译后少了字符串（类名都是字符串），或 `"worklet"` 没有单独占一行，或 `"use client"` 不在最前面；
+- 包里有 `@/` 开头的引用，或者引用了源码的 `.ts`；
 - 组件库的包里带着基础库：抄进来的源码、指到包外面的引用、`node_modules`，或没把它写在 `peerDependencies`。
 
-`pnpm check` 会把全部的包打一遍，还会用展示应用的 Babel 转换（`babel-preset-expo`，带 worklets 插件）把基础库和组件库的源码编译一遍：有些错只在这一步出现，例如手势配置里写展开。移动端基础库和组件库的边界也在那里查，规则见[目录](structure.md#组件放哪里)。
+`pnpm check` 会把全部的包打一遍，还会用展示应用的 Babel 转换（`babel-preset-expo`，带 worklets 插件）把移动端的基础库和组件库编译一遍：有些错只在这一步出现，例如手势配置里写展开。基础库和组件库的边界也在那里查，规则见[目录](structure.md#组件放哪里)。
 
 ### 版本怎么算
 
-移动端的基础库和组件库各有各的版本号，每次发布都写更新说明。对外的组件、参数、插槽、变量名和 `classNames` 的部位，改名或删掉都算不兼容；加一个可以不传的不算。只有画面变化也不算，但要在说明里写清楚。
+基础库和组件库各有各的版本号，每次发布都写更新说明。对外的组件、参数、插槽、变量名和 `classNames` 的部位，改名或删掉都算不兼容；加一个可以不传的不算。只有画面变化也不算，但要在说明里写清楚。
 
 ## 装到真机
 
@@ -47,4 +47,4 @@ ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a pnpm --filter @ui/showcase
 
 ## 试装没推送的改动
 
-在本仓库运行 `pnpm serve:registry`，把项目里的清单地址临时换成 `http://localhost:4873/r/admin/{name}.json`，网站是 `r/web/`，桌面端是 `r/desktop/`。移动端是包，用上面的 `pnpm pack:local`。
+用上面的 `pnpm pack:local` 打包，放进项目的 `vendor/`，照各端的“装进项目”装。版本号没变时要先清掉旧的，见[升级](updating.md)。

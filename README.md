@@ -13,13 +13,16 @@ design-hatch 的设计稿和组件代码。设计在 [`design/`](design/README.m
 
 ## 装进项目
 
-移动端装包 `@ui/mobile` 和它用的行为基础库 `@ui/base-native`，还没发布，先用本地打出的包。管理后台、网站、桌面端用 shadcn 的命令安装，装好的源码归项目所有，可以随便改。在项目的 `components.json` 里登记清单地址以后，管理后台这样装，网站把 `@ui-admin` 换成 `@ui-web`，桌面端换成 `@ui-desktop`：
+每个端一个包，再加它用的行为基础库，都还没发布，先用本地打出的包：
 
-```bash
-npx shadcn@4.24.1 add @ui-admin/theme @ui-admin/button
-```
+| 端       | 组件库        | 行为基础库        |
+| -------- | ------------- | ----------------- |
+| 移动端   | `@ui/mobile`  | `@ui/base-native` |
+| 管理后台 | `@ui/admin`   | `@ui/base-web`    |
+| 网站     | `@ui/web`     | `@ui/base-web`    |
+| 桌面端   | `@ui/desktop` | `@ui/base-web`    |
 
-登记的写法、字体和主题怎么接，各端不一样，照下面“装进项目”那一行的文档做。
+怎么打包、字体和主题怎么接，各端不一样，照下面“装进项目”那一行的文档做。
 
 ## 文档
 
@@ -39,7 +42,7 @@ npx shadcn@4.24.1 add @ui-admin/theme @ui-admin/button
 | 文档                            | 什么时候看                                       |
 | ------------------------------- | ------------------------------------------------ |
 | [换肤](docs/theming.md)         | 换成自己的品牌色                                 |
-| [更新](docs/updating.md)        | 更新装好的组件，又不丢自己的改动                 |
+| [升级](docs/updating.md)        | 升级管理后台、网站、桌面端装好的包               |
 | [设计稿](design/README.md)      | 看设计原则，或把组件库取到项目里                 |
 | [标志和商标](docs/logos.md)     | 用到第三方登录、支付方式的标志，或换成自己的商标 |
 | [目录](docs/structure.md)       | 找文件放在哪里，新增组件、分类或一个端           |

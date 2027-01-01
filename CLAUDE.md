@@ -2,7 +2,7 @@
 
 - 改动前先读 `docs/structure.md`、`docs/conventions.md` 和要改的那个端的 `docs/<端>/conventions.md`；改展示应用再读 `docs/<端>/showcase.md`，命令见 `docs/development.md`。
 - 设计以 `design/` 为准：写组件前先用 Pencil MCP 读对应组件的规格，不凭截图猜数值。设计有问题先改设计，不在代码里另做一套。
-- `packages/tokens/dist/` 和 `r/` 是生成的，不手改；改完源码或设计变量运行 `pnpm build`，一起提交。
+- `packages/tokens/dist/` 是生成的，不手改；改完设计变量运行 `pnpm build`，一起提交。
 - 脚本和配置用 TypeScript，不加 JS 文件，只有要在 Pencil 里运行的 `design/foundations/export-tokens.js` 和 `export-brand.js` 例外；文件放哪里见 `docs/structure.md`。
 - 代码的文档写在 `docs/`，怎么分见 `docs/structure.md`；设计的说明和代码分开，写在 `design/`。`README.md` 只写定位、进度和文档入口，不往里加细节。
 - 完成前运行 `pnpm check`。网页端的改动还要在展示应用里看过浅色和深色；移动端不用在模拟器里看。

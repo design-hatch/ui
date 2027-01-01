@@ -78,6 +78,6 @@
 | 反馈 | 环形进度 ProgressRing                      | `progress-ring.tsx`     |
 | 反馈 | Cookie 提示 CookieConsent                  | `cookie-consent.tsx`    |
 
-表里没有的文件在 `registry/web/ui/` 的 `common/` 和 `parts/`，跟着用到它们的组件一起装。
+按文件名引用，例如 `button.tsx` 是 `@ui/web/button`。`packages/web/src/common/` 里的也这样引用，`parts/` 里的只给组件内部用。
 
 支付方式标志和品牌标志收哪些、怎么换，见[标志和商标](../logos.md)。

@@ -1,44 +1,9 @@
-# 更新装好的组件
+# 升级装好的包
 
-这篇说装源码的三个端，移动端是包，见[移动端的升级](mobile/install.md#升级)。下面以管理后台为例，网站把 `@ui-admin` 换成 `@ui-web`，桌面端换成 `@ui-desktop`。
+这篇说管理后台、网站、桌面端，移动端见[移动端的升级](mobile/install.md#升级)。
 
-装好的源码归项目所有，可以随便改。更新要加 `--overwrite` 重新安装，它会连依赖的部件一起覆盖：只更新 `dialog`，改过的 `text.tsx`、`button.tsx` 也会还原成原版，没提交过的改动找不回来。所以留一个只放原版的分支，新旧两边由 git 合并。
+组件库和基础库 `@ui/base-web` 各有各的版本，组件库要求的基础库版本写在它的 `peerDependencies` 里，两个一起升：换掉 `vendor/` 里的 `.tgz` 和 `package.json` 里的文件名，重新安装，再运行类型检查，改了名或去掉的参数会一处处报出来。怎样算不兼容见[开发](development.md#版本怎么算)。
 
-## 留一个只放原版的分支
+现在用的是本地包，版本号没变、内容变了时，直接重装换不上新的：锁文件里记着旧包的校验值，装着的还是旧内容。删掉 `node_modules/@ui` 和锁文件里的这几项再装，用 pnpm 的还要删掉 `node_modules/.modules.yaml`。
 
-装好、还没改任何东西时，先提交一次，再留下这个分支。已经改过的项目，从当初安装的那次提交拉出来：
-
-```bash
-git branch ui-vendor
-```
-
-## 更新，或者再装别的组件
-
-以后更新，或者再装别的组件，都先提交手上的改动，再在这个分支上装：
-
-```bash
-git switch ui-vendor
-npx shadcn@4.24.1 add @ui-admin/dialog --overwrite
-git add -A && git commit -m "更新组件库"
-git switch main && git merge ui-vendor
-```
-
-两边改了同一处，git 会报冲突，不会悄悄丢掉。
-
-正开着 Vite 的先停掉，装完再开。不停的话，用 pnpm 的项目可能整页空白，控制台报 `MenuRootContext is missing`：缓存里留下了两份 `@base-ui/react`，普通重启没有用，要用 `npx vite --force` 开一次。
-
-## 全部更新一遍
-
-要把装过的全部更新一遍，还是在 `ui-vendor` 分支上，把上面的 `add` 换成下面这条。它按 `src/components/ui/` 里的文件名列出装过的，所以这个分支的这个目录里只能有组件库的文件：
-
-```bash
-npx shadcn@4.24.1 add @ui-admin/theme $(find src/components/ui -name '*.ts*' | sed -E 's|.*/(.*)\.tsx?$|@ui-admin/\1|') --overwrite
-```
-
-## 2026-12-27 以前装的项目
-
-2026-12-27 起，只给组件内部用的部件改放在 `src/components/ui/parts/`。在那以前装的项目，要先这样全部更新一遍，再删掉留在旧位置的：
-
-```bash
-for file in src/components/ui/parts/*; do rm -f "src/components/ui/$(basename "$file")"; done
-```
+正开着 Vite 的先停掉，装完用 `npx vite --force` 开一次。不然可能整页空白，控制台报 `MenuRootContext is missing`：缓存里留下了两份 `@base-ui/react`，普通重启没有用。
