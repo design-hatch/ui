@@ -41,7 +41,7 @@ const OPTIONS = [
 ] as const;
 
 const cover = <img src={lawn} alt="" className="h-28 w-full object-cover" />;
-const text = <p className="text-ui-md">内容没有另外写颜色，跟着卡片走。</p>;
+const text = <p className="text-ui-md">内容是一段字，没有另外写颜色。</p>;
 const more = (
   <DropdownMenu align="end" trigger={<IconButton size="sm" icon={Ellipsis} label="更多" />}>
     <MenuItem>操作</MenuItem>
