@@ -2,7 +2,7 @@ import { Lock } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@ui/desktop/button";
 import { Breadcrumb, type Crumb } from "@ui/desktop/breadcrumb";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { PageState } from "@ui/desktop/page-state";
 import { toast } from "@ui/desktop/toast";
 import { Toolbar } from "@ui/desktop/toolbar";
 import { ContentColumn } from "./content-column";
@@ -40,7 +40,7 @@ export function Forbidden({ path, owner, applied, onApply }: ForbiddenProps) {
         tabIndex={-1}
         className="flex min-h-0 flex-1 flex-col overflow-y-auto p-6 outline-none"
       >
-        <EmptyState
+        <PageState
           icon={Lock}
           title="没有查看权限"
           announce

@@ -76,7 +76,7 @@
 | 反馈 | 加载 Loading                           | `loading.tsx`           |
 | 反馈 | 骨架屏 Skeleton                        | `skeleton.tsx`          |
 | 反馈 | 状态图标 StatusIcon                    | `status-icon.tsx`       |
-| 反馈 | 空状态 EmptyState                      | `empty-state.tsx`       |
+| 反馈 | 整页状态 PageState                     | `page-state.tsx`        |
 
 `parts/` 里的只给组件内部用，不对外。`common/` 里的和组件一样引用，页面常用到这几个：
 

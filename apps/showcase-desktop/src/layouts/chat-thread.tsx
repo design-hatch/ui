@@ -12,7 +12,7 @@ import {
 import { ChatNotice } from "@ui/desktop/chat-notice";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { PageState } from "@ui/desktop/page-state";
 import { IconButton } from "@ui/desktop/icon-button";
 import { cx } from "@ui/desktop/lib";
 import { MessageBubble } from "@ui/desktop/message-bubble";
@@ -174,7 +174,7 @@ export const ChatThread = memo(function ChatThread({
             className="flex min-h-[100cqh] flex-col justify-end gap-4 px-3 pt-2 pb-3"
           >
             {messages.length === 0 && (
-              <EmptyState
+              <PageState
                 icon={Inbox}
                 title="还没有消息"
                 message="在下面写点什么，发出去就开始了。"

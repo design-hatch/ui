@@ -33,7 +33,7 @@
 - 外框长什么样由参数决定：没有侧边栏传 `groups={[]}`；编辑器、画布这种文档窗口传 `title`，左右放着两份的再传 `split`；内容自己又分成列表和详情的传 `threeColumns`；最右边再加一栏用 `inspector`。
 - 中间从 `content-column.tsx` 开始，标题行、横幅、卡片和状态栏都有位置。左边一列、右边是选中那一项的详情，用 `list-and-detail.tsx`。
 - 选中了几项，工具栏换成批量操作用 `selection-toolbar.tsx`。
-- 卡片里没有东西可放时：没有搜到用 `no-result.tsx`，没加载出来用 `load-error.tsx`，没有权限用 `forbidden.tsx`，还没有内容的直接写 `EmptyState`。
+- 卡片里没有东西可放时：没有搜到用 `no-result.tsx`，没加载出来用 `load-error.tsx`，没有权限用 `forbidden.tsx`，还没有内容的直接写 `PageState`。
 - 窗口窄到多少收起什么，都在 `use-window-width.ts`；每一栏能拖多宽在 `pane-widths.ts`。页面里不另写数字。窗口变窄变宽时，写到一半的内容和焦点都不能丢。
 
 ## 命令和快捷键

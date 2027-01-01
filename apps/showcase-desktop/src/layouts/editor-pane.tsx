@@ -13,7 +13,7 @@ import { Button } from "@ui/desktop/button";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { DocumentTabs, type DocumentTabsProps } from "@ui/desktop/document-tabs";
 import { DropdownMenu, MenuChoices, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { PageState } from "@ui/desktop/page-state";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { StatusBar, StatusBarItem } from "@ui/desktop/status-bar";
 import { useShortcutOf } from "./commands";
@@ -227,7 +227,7 @@ export function EditorPane({
             </ScrollArea>
           )}
           {!shown && (
-            <EmptyState
+            <PageState
               icon={FileText}
               title="没有打开的文档"
               message="新建一份，或者用命令面板找到要看的。"

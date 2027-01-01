@@ -50,7 +50,6 @@ type Line = {
 const LineContext = createContext<Line>({ tall: false, selected: false, faint: "" });
 
 export type ListRowClassNames = {
-  box?: string;
   /** 中间那一块 */
   content?: string;
 };
@@ -130,7 +129,6 @@ export function ListRow({
         itemPicked,
         row?.faded && "opacity-50",
         className,
-        classNames.box,
       )}
     >
       <div role={cell} className={cx("flex min-w-0 flex-1 items-center", tall ? "gap-3" : "gap-2")}>
@@ -303,7 +301,7 @@ export type ListProps<Item extends CollectionItem> = CollectionProps &
     padded?: boolean;
     /** 用鼠标点了哪一项，已经选中的再点一次也来。选中变了没有看 onSelectedChange */
     onItemClick?: (key: string) => void;
-    /** 一项都没有时放什么，例如小的 EmptyState */
+    /** 一项都没有时放什么，例如小的 PageState */
     empty?: ReactNode;
     /** 只用来排布。外面给了高度，例如 min-h-0 flex-1，才在里面滚动 */
     className?: string;

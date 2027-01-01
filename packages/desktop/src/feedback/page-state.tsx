@@ -8,8 +8,7 @@ const TONES = {
   error: { box: "bg-ui-error-muted text-ui-error-text", plain: "text-ui-error-text" },
 };
 
-export type EmptyStateClassNames = {
-  box?: string;
+export type PageStateClassNames = {
   /** 图标和它下面的底 */
   icon?: string;
   title?: string;
@@ -17,7 +16,7 @@ export type EmptyStateClassNames = {
   actions?: string;
 };
 
-export type EmptyStateProps = {
+export type PageStateProps = {
   /** 传图标组件按 24 画，颜色跟着 tone；传节点原样放，例如插画。不传就不画 */
   icon?: IconComponent | ReactElement;
   /** 图标的颜色。不写时 md 是品牌色，sm 是灰色 */
@@ -34,11 +33,11 @@ export type EmptyStateProps = {
    */
   announce?: boolean;
   className?: string;
-  classNames?: EmptyStateClassNames;
+  classNames?: PageStateClassNames;
 };
 
-/** 空状态 EmptyState：放在内容卡片正中。说清为什么是空的，以及下一步做什么 */
-export function EmptyState({
+/** 整页状态 PageState：放在内容卡片正中，没有内容、没有权限、没加载出来时用。说清现在怎么了，以及下一步做什么 */
+export function PageState({
   icon,
   size = "md",
   tone = size === "md" ? "brand" : "neutral",
@@ -48,7 +47,7 @@ export function EmptyState({
   announce = false,
   className,
   classNames = {},
-}: EmptyStateProps) {
+}: PageStateProps) {
   const md = size === "md";
   return (
     <div
@@ -56,7 +55,6 @@ export function EmptyState({
         "flex w-full flex-col items-center justify-center text-center",
         md ? "min-h-60 gap-4" : "min-h-40 gap-2",
         className,
-        classNames.box,
       )}
     >
       {icon && (

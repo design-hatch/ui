@@ -3,7 +3,7 @@ import { Fragment, type ReactNode, useEffect, useRef } from "react";
 import { Banner } from "@ui/desktop/banner";
 import { Button } from "@ui/desktop/button";
 import { confirm } from "@ui/desktop/dialog";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { PageState } from "@ui/desktop/page-state";
 import { HotkeyField, type TakenShortcut } from "@ui/desktop/hotkey-field";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { SelectField } from "@ui/desktop/select-field";
@@ -150,7 +150,7 @@ export function PreferencesPage({
             <Banner
               tone="warning"
               title="没有打开辅助功能，在其他应用里按不出来"
-              action={
+              actions={
                 <Button variant="ghost" size="sm" onClick={onAllowEverywhere}>
                   去设置
                 </Button>
@@ -194,7 +194,7 @@ export function PreferencesPage({
     >
       {word && found.length === 0 ? (
         <div className="flex flex-1 items-center">
-          <EmptyState
+          <PageState
             icon={SearchX}
             announce
             title={`没有找到“${word}”`}

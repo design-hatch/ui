@@ -53,7 +53,7 @@ const LINES = [
 const times = (count: number, render: (index: number) => ReactNode) =>
   Array.from({ length: Math.max(0, Math.floor(count) || 0) }, (_, index) => render(index));
 
-/** 骨架屏 Skeleton：只用于首次加载，内容到了直接换。刷新时留着旧内容；加载失败换成空状态 */
+/** 骨架屏 Skeleton：只用于首次加载，内容到了直接换。刷新时留着旧内容；加载失败换成 PageState */
 export function Skeleton({ type = "text", count, label, className }: SkeletonProps) {
   if (type === "list")
     return (

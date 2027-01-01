@@ -22,7 +22,7 @@ import { Avatar } from "@ui/desktop/avatar";
 import { Badge } from "@ui/desktop/badge";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { PageState } from "@ui/desktop/page-state";
 import { IconButton } from "@ui/desktop/icon-button";
 import { ImageFill } from "@ui/desktop/image-fill";
 import {
@@ -276,7 +276,7 @@ function ListFilesDemo() {
             setSaid(`拖进来 ${dropped.length} 个文件，放进“${nameOf(folder)}”`)
           }
           empty={
-            <EmptyState
+            <PageState
               icon={Inbox}
               size="sm"
               title="这个文件夹是空的"

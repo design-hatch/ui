@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Button } from "@ui/desktop/button";
 import { ActionRow } from "@ui/desktop/action-row";
 import { Dialog, DialogClose, DialogSubmit } from "@ui/desktop/dialog";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { PageState } from "@ui/desktop/page-state";
 import { toast } from "@ui/desktop/toast";
 import { type Submit, useSubmit } from "./use-submit";
 
@@ -23,7 +23,7 @@ export function LoadError({ onRetry, detail }: LoadErrorProps) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <EmptyState
+      <PageState
         icon={CircleAlert}
         title="没有加载出来"
         announce

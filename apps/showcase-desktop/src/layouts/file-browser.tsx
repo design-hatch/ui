@@ -28,7 +28,7 @@ import {
   MenuGroup,
   MenuItem,
 } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { PageState } from "@ui/desktop/page-state";
 import { cx } from "@ui/desktop/lib";
 import { StatusBar, StatusBarItem } from "@ui/desktop/status-bar";
 import { toast } from "@ui/desktop/toast";
@@ -359,7 +359,7 @@ export function FileBrowser({
                     onSearchAll={onSearchAll}
                   />
                 ) : (
-                  <EmptyState
+                  <PageState
                     icon={Inbox}
                     title="文件夹是空的"
                     message={uploads ? "把文件拖进来，或者新建一个文件夹" : "新建一个文件夹"}

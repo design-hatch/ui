@@ -15,7 +15,7 @@ import {
 } from "react";
 import { Avatar } from "./avatar.tsx";
 import { Checkbox } from "../form/checkbox.tsx";
-import { EmptyState } from "../feedback/empty-state.tsx";
+import { PageState } from "../feedback/page-state.tsx";
 import { contentSelected, cx, type IconComponent, layer } from "../common/lib.ts";
 import { CheckMark } from "../parts/check-mark.tsx";
 import { FileLabel } from "../common/file-label.tsx";
@@ -88,7 +88,7 @@ export type TableProps<Row> = CollectionProps & {
   onWidthsChange?: (widths: TableWidths) => void;
   /** 首次加载，画骨架，最多 20 行。刷新时不要传，留着旧内容 */
   loading?: boolean;
-  /** 没有数据时放什么，默认是小的 EmptyState */
+  /** 没有数据时放什么，默认是小的 PageState */
   empty?: ReactNode;
   /** 铺满一张白卡片时传：四周留白，滚动条贴着卡片的边 */
   inset?: boolean;
@@ -112,7 +112,7 @@ const LOADING_ROWS = 20;
 const LOADING_MIN = 3;
 /** 骨架里名称的条多宽，三行一轮 */
 const LOADING_NAMES = ["w-40", "w-50", "w-30"] as const;
-/** 小的 EmptyState 有多高 */
+/** 小的 PageState 有多高 */
 const EMPTY = 160;
 
 /**
@@ -509,7 +509,7 @@ export function Table<Row>({
           ) : (
             <div className="flex size-full items-center justify-center overflow-auto">
               {empty ?? (
-                <EmptyState
+                <PageState
                   icon={Inbox}
                   size="sm"
                   title="还没有内容"

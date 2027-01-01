@@ -104,7 +104,7 @@ export default {
         "loading": { title: "加载 Loading" },
         "skeleton": { title: "骨架屏 Skeleton" },
         "status-icon": { title: "状态图标 StatusIcon" },
-        "empty-state": { title: "空状态 EmptyState" },
+        "page-state": { title: "整页状态 PageState" },
       },
     },
   },

@@ -16,7 +16,7 @@ import { Card, CardTitle } from "@ui/desktop/card";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { DropCover } from "@ui/desktop/drop-zone";
 import { DropdownMenu, MenuCheck, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { PageState } from "@ui/desktop/page-state";
 import { tabStopIn } from "@ui/desktop/focus-return";
 import { Grid } from "@ui/desktop/grid";
 import { IconButton } from "@ui/desktop/icon-button";
@@ -298,7 +298,7 @@ export function MediaLibrary({
         onSearchAll={onSearchAll}
       />
     ) : (
-      <EmptyState
+      <PageState
         icon={Star}
         title="还没有收藏的照片"
         message="导入照片，或者把别处的照片收藏进来"

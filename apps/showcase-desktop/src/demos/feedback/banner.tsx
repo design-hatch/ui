@@ -8,27 +8,27 @@ const BANNERS = [
     tone: "info",
     onClose: () => {},
     title: "新版本已准备好",
-    description: "重启后生效，大约需要 1 分钟。",
-    action: "立即重启",
+    message: "重启后生效，大约需要 1 分钟。",
+    actions: "立即重启",
   },
   {
     tone: "success",
     onClose: () => {},
     title: "导入完成",
-    description: "60 项已添加到“项目资料”。",
-    action: "查看",
+    message: "60 项已添加到“项目资料”。",
+    actions: "查看",
   },
   {
     tone: "warning",
     title: "当前离线",
-    description: "改动会先存在本机，联网后自动同步。",
-    action: "重新连接",
+    message: "改动会先存在本机，联网后自动同步。",
+    actions: "重新连接",
   },
   {
     tone: "error",
     title: "同步失败",
-    description: "有 3 项没有同步，请检查网络。",
-    action: "重试",
+    message: "有 3 项没有同步，请检查网络。",
+    actions: "重试",
   },
 ] satisfies BannerProps[];
 
@@ -54,7 +54,7 @@ function BannerTry() {
           <Banner
             tone="warning"
             title={state === "connecting" ? "连接断开，正在重新连接…" : "当前离线"}
-            action={
+            actions={
               state === "offline" && (
                 <Button variant="ghost" size="sm" onClick={connect}>
                   重新连接
@@ -75,21 +75,21 @@ export function BannerDemo() {
   return (
     <>
       <Row label="单行">
-        {BANNERS.map(({ description: _, action, ...rest }) => (
+        {BANNERS.map(({ message: _, actions, ...rest }) => (
           <Banner
             key={rest.tone}
             {...rest}
-            action={<BannerAction>{action}</BannerAction>}
+            actions={<BannerAction>{actions}</BannerAction>}
             className="w-120"
           />
         ))}
       </Row>
       <Row label="带说明">
-        {BANNERS.map(({ action, ...rest }) => (
+        {BANNERS.map(({ actions, ...rest }) => (
           <Banner
             key={rest.tone}
             {...rest}
-            action={<BannerAction>{action}</BannerAction>}
+            actions={<BannerAction>{actions}</BannerAction>}
             className="w-120"
           />
         ))}
@@ -98,8 +98,8 @@ export function BannerDemo() {
         <Banner
           tone="info"
           title="新版本已准备好，重启以后就能用上"
-          description="重启后生效，大约需要 1 分钟，没写完的会先存好。"
-          action={<BannerAction>立即重启</BannerAction>}
+          message="重启后生效，大约需要 1 分钟，没写完的会先存好。"
+          actions={<BannerAction>立即重启</BannerAction>}
           onClose={() => {}}
           className="w-70"
         />

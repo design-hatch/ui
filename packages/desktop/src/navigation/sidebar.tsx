@@ -44,7 +44,6 @@ import { ScrollArea } from "../window/scroll-bar.tsx";
 import { WindowControls } from "../window/window-controls.tsx";
 
 export type SidebarClassNames = {
-  box?: string;
   header?: string;
   /** 滚动的那一块：几组之间的间隔、左右的留白 */
   content?: string;
@@ -152,7 +151,6 @@ export function Sidebar({
           collapsed && (mac ? "w-20" : "w-18"),
           smooth && sizeMotion,
           className,
-          classNames.box,
         )}
       >
         {(lights || titleBar) && (

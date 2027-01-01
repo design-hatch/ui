@@ -10,7 +10,6 @@ import { useDragRegion, useMergedTitleBar } from "../parts/window-state.ts";
 export type { ToolAnchor, ToolbarTool } from "../parts/tools.tsx";
 
 export type ToolbarClassNames = {
-  box?: string;
   title?: string;
 };
 
@@ -75,7 +74,6 @@ export function Toolbar({
         "flex min-h-ui-control-md shrink-0 items-center gap-3 select-none",
         merged && dragArea,
         className,
-        classNames.box,
       )}
     >
       {leading && (

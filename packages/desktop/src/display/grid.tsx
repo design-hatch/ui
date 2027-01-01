@@ -45,7 +45,7 @@ export type GridProps<Item extends CollectionItem> = CollectionBoxProps & {
   padded?: boolean;
   /** 读屏怎么念。格子里有按钮的用 grid，没有的用 listbox */
   role?: "grid" | "listbox";
-  /** 一项都没有时画什么，一般是空状态 */
+  /** 一项都没有时画什么，一般是 PageState */
   empty?: ReactNode;
   /** 限制了高度时里面自己滚动，例如 min-h-0 flex-1 */
   className?: string;
@@ -215,7 +215,6 @@ export function Grid<Item extends CollectionItem>({
 }
 
 export type GridItemClassNames = {
-  box?: string;
   /** 里面放内容的那一块 */
   content?: string;
 };
@@ -259,7 +258,6 @@ export function GridItem({
         itemPicked,
         row?.faded && "opacity-50",
         className,
-        classNames.box,
       )}
     >
       {/* 读屏的宫格里外面一层是一行，内容都在这一格里 */}

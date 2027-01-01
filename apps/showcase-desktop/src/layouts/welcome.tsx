@@ -13,7 +13,7 @@ import { Button } from "@ui/desktop/button";
 import { Checkbox } from "@ui/desktop/checkbox";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { DropdownMenu, MenuItem } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { PageState } from "@ui/desktop/page-state";
 import { useFocusKeep } from "@ui/desktop/focus-return";
 import { IconButton } from "@ui/desktop/icon-button";
 import type { IconComponent } from "@ui/desktop/lib";
@@ -155,7 +155,7 @@ export function Welcome({
               }}
               onDelete={onForget}
               empty={
-                <EmptyState
+                <PageState
                   icon={Inbox}
                   size="sm"
                   title="还没有打开过文件"

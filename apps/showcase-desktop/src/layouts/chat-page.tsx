@@ -22,7 +22,7 @@ import { Banner } from "@ui/desktop/banner";
 import { Button } from "@ui/desktop/button";
 import { confirm } from "@ui/desktop/dialog";
 import { DropdownMenu, MenuChoices, MenuItem } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { PageState } from "@ui/desktop/page-state";
 import { tabStopIn } from "@ui/desktop/focus-return";
 import { IconButton } from "@ui/desktop/icon-button";
 import { toast } from "@ui/desktop/toast";
@@ -286,7 +286,7 @@ export function ChatPage({
         onClearQuery={onClearQuery}
       />
     ) : (
-      <EmptyState icon={Inbox} size="sm" title="还没有会话" message="点右上角的笔发起一个。" />
+      <PageState icon={Inbox} size="sm" title="还没有会话" message="点右上角的笔发起一个。" />
     );
 
   const detail = (
@@ -324,7 +324,7 @@ export function ChatPage({
           <Banner
             tone="warning"
             title="连接断开，正在重新连接…"
-            action={
+            actions={
               <Button variant="ghost" size="sm" loading={connecting} onClick={onReconnect}>
                 重新连接
               </Button>
@@ -357,7 +357,7 @@ export function ChatPage({
         </>
       ) : (
         <div className="flex flex-1 items-center">
-          <EmptyState
+          <PageState
             icon={MessageCircle}
             title="没有选中会话"
             message="从左边选一个，或者发起新的对话。"

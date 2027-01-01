@@ -27,9 +27,9 @@ export type BannerProps = Closing & {
   /** 一句话说清现在怎么了 */
   title: ReactNode;
   /** 写影响什么、要多久 */
-  description?: ReactNode;
+  message?: ReactNode;
   /** 能解决问题的操作，用 <Button variant="ghost" size="sm">，写动作，例如“重新连接” */
-  action?: ReactNode;
+  actions?: ReactNode;
   /** 只用来排布 */
   className?: string;
 };
@@ -41,8 +41,8 @@ export type BannerProps = Closing & {
 export function Banner({
   tone = "info",
   title,
-  description,
-  action,
+  message,
+  actions,
   onClose,
   className,
 }: BannerProps) {
@@ -77,7 +77,7 @@ export function Banner({
       role={tone === "error" || tone === "warning" ? "alert" : "status"}
       className={cx(
         "flex items-center gap-2 rounded-ui-lg pl-4 forced-colors:border",
-        description ? "min-h-16 py-3 pr-3" : "min-h-10 py-2 pr-2",
+        message ? "min-h-16 py-3 pr-3" : "min-h-10 py-2 pr-2",
         TONES[tone],
         focusEdge,
         className,
@@ -90,11 +90,11 @@ export function Banner({
           <div className="text-ui-sm font-ui-medium wrap-anywhere text-ui-text-primary">
             {title}
           </div>
-          {description && (
-            <div className="text-ui-xs wrap-anywhere text-ui-text-secondary">{description}</div>
+          {message && (
+            <div className="text-ui-xs wrap-anywhere text-ui-text-secondary">{message}</div>
           )}
         </div>
-        {action}
+        {actions}
       </div>
       {onClose && <IconButton icon={X} label="关闭" size="sm" tooltip={false} onClick={onClose} />}
     </div>

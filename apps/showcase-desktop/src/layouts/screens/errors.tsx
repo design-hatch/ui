@@ -123,7 +123,7 @@ function Offline() {
           <Banner
             tone="warning"
             title="没有连接到网络，正在显示已下载的内容。改动会在联网后同步"
-            action={
+            actions={
               <Button
                 variant="ghost"
                 size="sm"

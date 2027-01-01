@@ -4,7 +4,7 @@ import { Card } from "@ui/desktop/card";
 import { Checkbox } from "@ui/desktop/checkbox";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { MenuItem } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { PageState } from "@ui/desktop/page-state";
 import { cx, isComposing } from "@ui/desktop/lib";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { TextField } from "@ui/desktop/text-field";
@@ -117,7 +117,7 @@ export function Today({ todos, query = "", now, onAdd, onDoneChange, onRemove }:
                     ))}
                   </ul>
                 ) : (
-                  <EmptyState
+                  <PageState
                     icon={word ? SearchX : Inbox}
                     title={word ? `没有找到“${query.trim()}”` : "今天还没有安排"}
                     message={word ? "换个词试试。" : "想到什么就写在上面，按回车加进来。"}

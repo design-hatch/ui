@@ -1,6 +1,6 @@
 import { SearchX } from "lucide-react";
 import { Button } from "@ui/desktop/button";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { PageState } from "@ui/desktop/page-state";
 
 export type NoResultProps = {
   /** 搜的是什么。只开了筛选、没在搜索时是空的 */
@@ -44,7 +44,7 @@ export function NoResult({
     </Button>
   );
   return (
-    <EmptyState
+    <PageState
       // 按钮换了就整块换新的，不然点完“清空筛选”，焦点和第二下点击会落在换上来的“清空搜索”上
       key={label}
       icon={SearchX}

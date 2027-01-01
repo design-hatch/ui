@@ -17,7 +17,7 @@ import { Banner } from "@ui/desktop/banner";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { confirm } from "@ui/desktop/dialog";
 import { DropCover } from "@ui/desktop/drop-zone";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { PageState } from "@ui/desktop/page-state";
 import { tabStopIn, useFocusKeep } from "@ui/desktop/focus-return";
 import type { IconComponent } from "@ui/desktop/lib";
 import { StatusBar, StatusBarItem } from "@ui/desktop/status-bar";
@@ -278,7 +278,7 @@ export function Inbox({
       className="my-auto shrink-0"
     />
   ) : (
-    <EmptyState
+    <PageState
       icon={InboxIcon}
       title="还没有内容"
       message={`“${title}”里的文档会放在这里。新建一个，或者把文件拖进来。`}
@@ -314,7 +314,7 @@ export function Inbox({
     <Banner
       tone="warning"
       title={sync.label}
-      action={
+      actions={
         <Button variant="ghost" size="sm" onClick={sync.onSelect}>
           处理
         </Button>

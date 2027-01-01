@@ -9,7 +9,6 @@ import { itemActions, itemDrop } from "../parts/item-look.ts";
 import { RenameField } from "../parts/rename-field.tsx";
 
 export type CardClassNames = {
-  box?: string;
   header?: string;
   /** 放内容的那一块：四周的留白、几样之间的间隔。去掉留白写 p-0 */
   content?: string;
@@ -94,7 +93,6 @@ export function Card({
         row?.dropping && itemDrop,
         (row?.faded || locked) && "opacity-50",
         className,
-        classNames.box,
       )}
     >
       {/* 宫格里外面一层是一行，内容都在这一格里 */}

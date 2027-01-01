@@ -4,7 +4,7 @@ import { Avatar } from "@ui/desktop/avatar";
 import { Badge } from "@ui/desktop/badge";
 import { Button } from "@ui/desktop/button";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { PageState } from "@ui/desktop/page-state";
 import { useFocusKeep } from "@ui/desktop/focus-return";
 import { IconButton } from "@ui/desktop/icon-button";
 import { List, ListDescription, ListRow, ListTitle } from "@ui/desktop/list-item";
@@ -195,7 +195,7 @@ function Panel({
             </section>
           ))}
           {sections.length === 0 && (
-            <EmptyState
+            <PageState
               icon={CircleCheck}
               size="sm"
               announce

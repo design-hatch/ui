@@ -7,7 +7,7 @@ import { Button } from "@ui/desktop/button";
 import { Checkbox } from "@ui/desktop/checkbox";
 import { Divider } from "@ui/desktop/divider";
 import { DropdownMenu } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { PageState } from "@ui/desktop/page-state";
 import { cx } from "@ui/desktop/lib";
 import { List, ListItem, ListRow, ListTitle } from "@ui/desktop/list-item";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
@@ -194,7 +194,7 @@ export function ProjectDetail({
     ) : query ? (
       <NoResult query={query} onClearQuery={onClearQuery} onSearchAll={onSearchAll} />
     ) : (
-      <EmptyState icon={Inbox} title="还没有文件" message="项目里的文件会列在这里" />
+      <PageState icon={Inbox} title="还没有文件" message="项目里的文件会列在这里" />
     ),
     members: (
       <List label="成员">

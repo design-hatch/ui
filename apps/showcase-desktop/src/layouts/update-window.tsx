@@ -219,8 +219,8 @@ export function UpdateReady({
   return (
     <Banner
       title="新版本已准备好"
-      description="重启后生效，大约需要 1 分钟。"
-      action={
+      message="重启后生效，大约需要 1 分钟。"
+      actions={
         <Button variant="ghost" size="sm" onClick={onRestart}>
           立即重启
         </Button>

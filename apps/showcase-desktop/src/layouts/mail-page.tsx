@@ -21,7 +21,7 @@ import { ContextMenu } from "@ui/desktop/context-menu";
 import { confirm } from "@ui/desktop/dialog";
 import { Divider } from "@ui/desktop/divider";
 import { DropdownMenu, MenuChoices, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { PageState } from "@ui/desktop/page-state";
 import { tabStopIn } from "@ui/desktop/focus-return";
 import { IconButton } from "@ui/desktop/icon-button";
 import { List, ListDescription, ListItem, ListRow, ListTitle } from "@ui/desktop/list-item";
@@ -229,7 +229,7 @@ export function MailPage({
               onClearQuery={onClearQuery}
             />
           ) : (
-            <EmptyState
+            <PageState
               icon={CircleCheck}
               title="全部处理完了"
               size="sm"
@@ -322,7 +322,7 @@ export function MailPage({
               />
             ) : (
               <div className="flex flex-1 items-center">
-                <EmptyState
+                <PageState
                   icon={MailIcon}
                   title="没有选中邮件"
                   message="从左边选一封，内容会显示在这里。"
