@@ -90,31 +90,44 @@ export function PageHeader({
         className,
       )}
     >
-      {!inBar && leading}
       {bar ? (
         <>
-          {name}
+          {leading && !inBar ? (
+            // 一起换行，返回按钮不会单独占一行
+            <div className="flex max-w-full min-w-0 items-center gap-4">
+              {leading}
+              {name}
+            </div>
+          ) : (
+            name
+          )}
           {/* 手机上剩下的地方太窄时，换到下一行 */}
           <div className={cx("flex min-w-0 flex-1 items-center", !!children && "max-md:min-w-40")}>
             {children}
           </div>
         </>
       ) : (
-        <div
-          className={cx(
-            "flex min-w-0 flex-1 flex-col max-xl:basis-40",
-            beside ? "gap-1" : "gap-0.5",
-          )}
-        >
-          {name}
-          {description && (
-            <div
-              className={mergeClasses("text-ui-sm text-ui-text-secondary", classNames?.description)}
-            >
-              {description}
-            </div>
-          )}
-        </div>
+        <>
+          {!inBar && leading}
+          <div
+            className={cx(
+              "flex min-w-0 flex-1 flex-col max-xl:basis-40",
+              beside ? "gap-1" : "gap-0.5",
+            )}
+          >
+            {name}
+            {description && (
+              <div
+                className={mergeClasses(
+                  "text-ui-sm text-ui-text-secondary",
+                  classNames?.description,
+                )}
+              >
+                {description}
+              </div>
+            )}
+          </div>
+        </>
       )}
       {actions && (
         <div
