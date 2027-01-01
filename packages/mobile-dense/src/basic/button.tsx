@@ -166,7 +166,7 @@ export function Button({
   const spinnerColor = useColor(look.spinner);
   const button = usePressable({ onPress, loading, disabled });
 
-  // 写在 Pressable 外面：按下时内容不变，不用跟着重新渲染
+  // 在下面 ({ pressed }) => ... 的外面生成：按下、松开会重新调用那个函数，写在里面内容会跟着重新渲染
   const content = (
     <View
       className={mergeClasses(
