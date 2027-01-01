@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { IconSlot } from "../parts/icon-slot.tsx";
 import { cx, focusRing, layer, layerHover, mergeClasses } from "../common/lib.ts";
 import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
-import { Spinner, type SpinnerProps } from "../feedback/spinner.tsx";
+import { Spinner } from "../feedback/spinner.tsx";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "md" | "lg" | "xl";
@@ -14,7 +14,8 @@ type Look = {
   /** 能点的时候才加：悬停、按下 */
   live: string;
   disabled: string;
-  spinner: Pick<SpinnerProps, "tone" | "className">;
+  /** 转圈的颜色，和下面那一圈有多淡 */
+  spinner?: string;
 };
 
 const softLive = cx(layer, layerHover);
@@ -25,25 +26,24 @@ const LOOKS: Record<ButtonVariant, Look> = {
     rest: "bg-(--ui-solid-bg) text-(--ui-solid-text)",
     live: "transition-colors duration-ui-fast hover:bg-(--ui-solid-bg-hover) active:bg-(--ui-solid-bg-pressed)",
     disabled: "bg-(--ui-solid-disabled-bg) text-(--ui-solid-disabled-text)",
-    spinner: { tone: "inverse", className: "text-(--ui-solid-spinner)" },
+    spinner: "text-(--ui-solid-spinner) [--ui-spinner-track:0.3]",
   },
   secondary: {
     rest: "bg-(--ui-soft-bg) text-(--ui-soft-text) shadow-(--ui-soft-shadow)",
     live: softLive,
     disabled: gray,
-    spinner: { className: "text-(--ui-soft-spinner)" },
+    spinner: "text-(--ui-soft-spinner) [--ui-spinner-track:0.2]",
   },
   ghost: {
     rest: "text-(--ui-link-text)",
     live: softLive,
     disabled: "text-ui-text-disabled",
-    spinner: {},
   },
   danger: {
     rest: "bg-ui-error-solid text-ui-error-on-solid",
     live: "transition-colors duration-ui-fast hover:bg-ui-error-solid-hover active:bg-ui-error-solid-pressed",
     disabled: gray,
-    spinner: { tone: "inverse" },
+    spinner: "text-ui-error-on-solid [--ui-spinner-track:0.3]",
   },
 };
 
@@ -145,7 +145,7 @@ export function Button(props: ButtonProps) {
       }
     >
       {loading && !disabled ? (
-        <Spinner size={iconSize} {...look.spinner} />
+        <Spinner size={iconSize} className={look.spinner} />
       ) : (
         icon && <IconSlot size={iconSize}>{icon}</IconSlot>
       )}

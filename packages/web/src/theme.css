@@ -48,6 +48,19 @@
   /* 品牌标志的图形 */
   --ui-logo-bg: var(--color-ui-brand-solid);
   --ui-logo-text: var(--text-color-ui-brand-on-solid);
+  /* 转圈：走着的一段，和下面那一圈有多淡 */
+  --ui-spinner: var(--color-ui-border-selected);
+  --ui-spinner-track: 0.2;
+  /* 带浅底的图标按钮 */
+  --ui-subtle-bg: var(--color-ui-bg-sunken);
+  --ui-subtle-text: var(--text-color-ui-text-primary);
+  --ui-subtle-hover: var(--color-ui-bg-hover);
+  --ui-subtle-pressed: var(--color-ui-bg-pressed);
+  --ui-subtle-disabled-bg: var(--color-ui-bg-disabled);
+  --ui-subtle-disabled-text: var(--text-color-ui-text-disabled);
+  /* 功能图标。只有要换的地方才有值，例如选中的一项、禁用的一张，写法见 feature-icon.tsx */
+  --ui-feature-icon-bg: initial;
+  --ui-feature-icon-text: initial;
 }
 
 /* 白色面板这一类：输入框是凹陷的灰底 */
@@ -87,6 +100,8 @@
   --ui-tile-shadow: 0 0 #0000;
   --ui-logo-bg: var(--color-ui-brand-on-solid);
   --ui-logo-text: var(--color-ui-brand-solid);
+  --ui-spinner: var(--text-color-ui-brand-on-solid);
+  --ui-spinner-track: 0.3;
 }
 
 @layer base {
@@ -123,6 +138,12 @@
   --ui-link-text: var(--color-ui-text-on-media);
   --ui-logo-bg: var(--color-ui-text-on-media);
   --ui-logo-text: var(--color-ui-bg-media);
+  --ui-subtle-bg: var(--color-ui-bg-media-overlay);
+  --ui-subtle-text: var(--color-ui-text-on-media);
+  --ui-subtle-hover: color-mix(in srgb, var(--color-ui-text-on-media) 12%, transparent);
+  --ui-subtle-pressed: color-mix(in srgb, var(--color-ui-text-on-media) 22%, transparent);
+  --ui-subtle-disabled-bg: color-mix(in srgb, var(--color-ui-bg-media-overlay) 40%, transparent);
+  --ui-subtle-disabled-text: color-mix(in srgb, var(--color-ui-text-on-media) 40%, transparent);
 }
 
 @utility ground-ui-brand {

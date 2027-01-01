@@ -24,9 +24,9 @@ export function IconButtonDemo() {
       <Row label="照片上">
         <div className="relative overflow-hidden rounded-ui-2xl">
           <img src={meetingTable} alt="" className="h-32 w-80 object-cover" />
-          <div className="absolute inset-0 flex items-center justify-center gap-3">
-            <IconButton variant="media" size="lg" icon={<Search />} label="放大" />
-            <IconButton variant="media" icon={<X />} label="关闭" />
+          <div className="absolute inset-0 flex items-center justify-center gap-3 ground-ui-media">
+            <IconButton variant="subtle" size="lg" icon={<Search />} label="放大" />
+            <IconButton variant="subtle" icon={<X />} label="关闭" />
           </div>
         </div>
       </Row>

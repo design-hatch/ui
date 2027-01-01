@@ -3,13 +3,12 @@ import { IconSlot } from "../parts/icon-slot.tsx";
 import { cx } from "../common/lib.ts";
 
 const TONES = {
-  brand: "bg-ui-brand-muted text-ui-brand-text",
+  brand:
+    "bg-(--ui-feature-icon-bg,var(--color-ui-brand-muted)) text-(--ui-feature-icon-text,var(--text-color-ui-brand-text))",
   neutral: "bg-ui-bg-sunken text-ui-text-secondary",
   success: "bg-ui-success-muted text-ui-success-text",
   warning: "bg-ui-warning-muted text-ui-warning-text",
   info: "bg-ui-info-muted text-ui-info-text",
-  /** 放在浅品牌色底上，例如菜单里正在看的那一项 */
-  raised: "bg-ui-bg-raised text-ui-brand-text",
 };
 
 const SIZES = {
@@ -21,7 +20,7 @@ const SIZES = {
 export type FeatureIconProps = {
   /** 写好的图标，例如 <Zap /> */
   icon: ReactNode;
-  /** 一组功能用同一种颜色，不要一个一种 */
+  /** 一组功能用同一种颜色，不要一个一种。brand 在选中的菜单项、禁用的选项卡片里自己换颜色 */
   tone?: keyof typeof TONES;
   size?: keyof typeof SIZES;
 };

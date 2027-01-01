@@ -22,9 +22,7 @@ import { useFieldValue } from "@ui/base-web/field-value";
 // 单选和选项卡片共用的部分
 
 /** 一组选项都有的参数 */
-export type ChoiceGroupProps = Omit<FieldTexts, "on"> & {
-  /** 看不见标题，只给读屏念。上面已经有大标题写着在选什么时用 */
-  hideLabel?: boolean;
+export type ChoiceGroupProps = FieldTexts & {
   required?: boolean;
   /** 整组都不能选 */
   disabled?: boolean;

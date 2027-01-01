@@ -94,12 +94,12 @@ const Links = ({ links }: { links: readonly MegaMenuLink[] }) => (
           className={cx(
             "flex gap-3 rounded-ui-xl p-3 transition-colors duration-ui-fast",
             current
-              ? "bg-ui-brand-muted forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
+              ? "bg-ui-brand-muted [--ui-feature-icon-bg:var(--color-ui-bg-raised)] forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
               : "hover:bg-ui-bg-hover active:bg-ui-bg-pressed",
             focusInner,
           )}
         >
-          {icon && <FeatureIcon icon={icon} size="sm" tone={current ? "raised" : "brand"} />}
+          {icon && <FeatureIcon icon={icon} size="sm" />}
           <span className="flex min-w-0 flex-col gap-0.5">
             <span
               className={cx(

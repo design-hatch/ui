@@ -242,7 +242,7 @@ function Card({
         // 高对比度下选中的描粗一点，焦点离开一点画，两样同时有也分得出来
         "forced-colors:has-focus-visible:outline-offset-2",
         disabled
-          ? "bg-ui-bg-disabled"
+          ? "bg-ui-bg-disabled [--ui-feature-icon-bg:var(--color-ui-bg-sunken)] [--ui-feature-icon-text:var(--text-color-ui-text-secondary)]"
           : cx(
               "cursor-pointer ground-ui-surface bg-ui-bg-surface shadow-ui-sm hover:shadow-ui-md",
               checked &&
@@ -250,8 +250,7 @@ function Card({
             ),
       )}
     >
-      {logo ||
-        (icon && <FeatureIcon icon={icon} size="sm" tone={disabled ? "neutral" : "brand"} />)}
+      {logo || (icon && <FeatureIcon icon={icon} size="sm" />)}
       <div className="flex min-w-0 flex-1 flex-col gap-1 wrap-anywhere">
         <div
           id={labelId}

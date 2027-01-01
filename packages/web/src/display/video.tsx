@@ -160,7 +160,7 @@ function Player({ src, title, poster, captions, duration, crossOrigin, className
           role="status"
           className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-ui-bg-media-overlay text-ui-md text-ui-text-on-media transition-opacity delay-1000 duration-ui-normal ease-ui-enter starting:opacity-0"
         >
-          <Spinner tone="inverse" size={40} />
+          <Spinner size={40} />
           {/* 减弱动态效果时转圈停住，要有字才看得出在等 */}
           <span className="sr-only motion-reduce:not-sr-only">正在加载视频</span>
         </div>

@@ -34,12 +34,12 @@ export function SectionHeader({
         className,
       )}
     >
-      {eyebrow && <p className="text-ui-md font-ui-semibold text-ui-brand-text">{eyebrow}</p>}
-      <Title className="text-ui-3xl leading-ui-snug font-ui-bold text-balance text-ui-text-primary ui-tablet:text-ui-5xl">
+      {eyebrow && <p className="text-ui-md font-ui-semibold text-(--ui-link-text)">{eyebrow}</p>}
+      <Title className="text-ui-3xl leading-ui-snug font-ui-bold text-balance text-(--ui-ground-text) ui-tablet:text-ui-5xl">
         {title}
       </Title>
       {description && (
-        <p className="text-ui-lg leading-ui-relaxed text-pretty text-ui-text-secondary ui-tablet:text-ui-xl">
+        <p className="text-ui-lg leading-ui-relaxed text-pretty text-(--ui-ground-text-secondary) ui-tablet:text-ui-xl">
           {description}
         </p>
       )}

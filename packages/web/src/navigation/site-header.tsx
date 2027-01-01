@@ -252,7 +252,7 @@ const navItem = (current: boolean, media: boolean) =>
     current
       ? "font-ui-semibold forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
       : "font-ui-medium",
-    current && !media ? "text-ui-brand-text" : "text-(--ui-ground-text)",
+    current ? "text-(--ui-link-text)" : "text-(--ui-ground-text)",
     media
       ? "hover:bg-ui-bg-pressed data-popup-open:bg-ui-bg-pressed"
       : "hover:bg-ui-bg-hover data-popup-open:bg-ui-bg-hover",
