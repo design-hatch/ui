@@ -91,7 +91,7 @@ export function ContactForm({ sizes, privacyHref, replyTime, onSend }: ContactFo
           隐私政策
         </Link>
       </Consent>
-      {failure && <Banner tone="error" title={failure} permanent />}
+      {failure && <Banner tone="error" title={failure} />}
       <Button {...button} size="xl">
         发送
       </Button>

@@ -59,7 +59,7 @@ export function SignInForm({ email, errors, onSignIn, forgotHref }: SignInFormPr
         </Checkbox>
         <Link href={forgotHref}>忘记密码</Link>
       </div>
-      {failure && <Banner tone="error" title={failure} permanent />}
+      {failure && <Banner tone="error" title={failure} />}
       <Button {...button} size="xl">
         登录
       </Button>

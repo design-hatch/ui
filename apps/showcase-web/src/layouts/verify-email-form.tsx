@@ -119,7 +119,7 @@ export function VerifyEmailForm({ resendIn = WAIT, onVerify, onResend }: VerifyE
           )}
         </p>
       </div>
-      {failure && <Banner tone="error" title={failure} permanent />}
+      {failure && <Banner tone="error" title={failure} />}
       <Button
         // 脚本接上之前先不提交，不然验证码会跑到网址里
         type={ready ? "submit" : "button"}

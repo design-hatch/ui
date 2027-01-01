@@ -66,7 +66,7 @@ test("手机上有对话框时，轻提示认得出来，换到顶部不挡按�
 test("横幅的说明里能放列表", async () => {
   const { Banner } = await vite.ssrLoadModule("@ui/web/banner");
   const list = createElement("ul", null, createElement("li", null, "手机号"));
-  const html = renderToString(createElement(Banner, { title: "有 1 处要改", description: list }));
+  const html = renderToString(createElement(Banner, { title: "有 1 处要改", message: list }));
   assert.match(html, /<div[^>]*><ul>/);
 });
 

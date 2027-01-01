@@ -43,7 +43,7 @@ export function ResetPasswordForm({ email, onSave }: ResetPasswordFormProps) {
         }}
         aria-required
       />
-      {failure && <Banner tone="error" title={failure} permanent />}
+      {failure && <Banner tone="error" title={failure} />}
       <Button {...button} size="xl">
         保存并登录
       </Button>

@@ -56,12 +56,7 @@ export function EventSignUpForm({
             <p className="text-ui-lg text-ui-text-secondary">{description}</p>
           </div>
           {wrong > 0 && (
-            <Banner
-              tone="error"
-              title={`还有 ${wrong} 处没填好`}
-              description="改好后再点一次提交。"
-              permanent
-            />
+            <Banner tone="error" title={`还有 ${wrong} 处没填好`} message="改好后再点一次提交。" />
           )}
           <TextField
             {...field("name")}
@@ -121,7 +116,7 @@ export function EventSignUpForm({
         <BottomBar>
           <div className="flex min-w-0 flex-1 flex-col gap-3">
             {/* 按钮一直看得见，原因也要一直看得见 */}
-            {failure && <Banner tone="error" title={failure} permanent />}
+            {failure && <Banner tone="error" title={failure} />}
             <Button {...button}>提交报名</Button>
           </div>
         </BottomBar>

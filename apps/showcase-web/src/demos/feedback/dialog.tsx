@@ -73,8 +73,7 @@ function Booking({
           <Banner
             tone="error"
             title="没有提交成功"
-            description="填的内容还在，请检查网络后再提交一次。"
-            permanent
+            message="填的内容还在，请检查网络后再提交一次。"
             className="mb-6"
           />
         )}

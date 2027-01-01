@@ -64,7 +64,7 @@ export function SignUpForm({ termsHref, privacyHref, onSignUp }: SignUpFormProps
           隐私政策
         </Link>
       </Consent>
-      {failure && <Banner tone="error" title={failure} permanent />}
+      {failure && <Banner tone="error" title={failure} />}
       <Button {...button} size="xl">
         注册
       </Button>

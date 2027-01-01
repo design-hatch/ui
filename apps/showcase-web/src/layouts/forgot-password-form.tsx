@@ -98,7 +98,7 @@ function EmailForm({
         defaultValue={email}
         aria-required
       />
-      {failure && <Banner tone="error" title={failure} permanent />}
+      {failure && <Banner tone="error" title={failure} />}
       <Button {...button} size="xl">
         发送链接
       </Button>
