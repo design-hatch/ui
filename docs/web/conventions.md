@@ -19,7 +19,9 @@
 - 整个网站左右对齐靠 `lib.ts` 的 `pageWidth`：导航、页脚和每个区块都用它。
 - 行高用 `leading-ui-tight`、`snug`、`normal`、`relaxed`，大标题和长段落要写，其余跟着字号走。
 - 顶部导航 `SiteHeader`、公告条和页脚通栏放，不要包在限宽的容器里。每一页最前面放 `SkipLink`，正文写 `<main id="main" tabIndex={-1}>`。
-- 项目在 `html` 上写 `scroll-padding-top: 6rem`，从目录或带 `#` 的网址跳过来时，标题才不会被顶部导航挡住。写法见展示应用的 `global.css`。
+- 顶部导航的高度是 `--height-ui-header`（手机 56）和 `--height-ui-header-lg`（平板起 72），页面内容的宽度是 `--width-ui-page`（1200），在 `packages/web/src/theme.css`。要跟着它们走的写变量，不写死数字；断点不能改，有几处脚本里也写着。
+- 项目在 `html` 上写 `scroll-padding-top: calc(var(--height-ui-header-lg) + 1.5rem)`，从目录或带 `#` 的网址跳过来时，标题才不会被顶部导航挡住。写法见展示应用的 `global.css`。
+- 页面里的白色面板用 `Card`，不手写圆角、底色和影子；留白用 `classNames.content` 改。
 - 内容卡片、团队成员的图片用 `<Image ratio="fill">` 包一层，才有加载中和失败的样子。放图片的格子都写 `relative`，`next/image` 的 `fill` 才不会跑出去。
 
 ## 放在哪种底上

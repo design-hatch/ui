@@ -1,6 +1,6 @@
 # 网站：组件清单
 
-设计稿里的 71 个都写好了。品牌标志和要点是别的组件的子项，不算在内：
+设计稿里的 72 个都写好了。品牌标志和要点是别的组件的子项，不算在内：
 
 | 分类 | 组件                                       | 文件                    |
 | ---- | ------------------------------------------ | ----------------------- |
@@ -26,7 +26,7 @@
 | 导航 | 顶部导航 SiteHeader、跳到正文 SkipLink     | `site-header.tsx`       |
 | 导航 | 品牌标志 BrandLogo                         | `brand-logo.tsx`        |
 | 导航 | 下拉大菜单 MegaMenu                        | `mega-menu.tsx`         |
-| 导航 | 移动端菜单 MobileMenu                      | `mobile-menu.tsx`       |
+| 导航 | 抽屉 Drawer                                | `drawer.tsx`            |
 | 导航 | 页脚 SiteFooter                            | `site-footer.tsx`       |
 | 导航 | 面包屑 Breadcrumb                          | `breadcrumb.tsx`        |
 | 导航 | 标签页 Tabs                                | `tabs.tsx`              |
@@ -35,6 +35,7 @@
 | 导航 | 分页 Pagination                            | `pagination.tsx`        |
 | 导航 | 上下篇 PrevNext                            | `prev-next.tsx`         |
 | 导航 | 回到顶部 BackToTop                         | `back-to-top.tsx`       |
+| 展示 | 卡片 Card                                  | `card.tsx`              |
 | 展示 | 头像 Avatar                                | `avatar.tsx`            |
 | 展示 | 头像组 AvatarGroup                         | `avatar-group.tsx`      |
 | 展示 | 标签 Tag                                   | `tag.tsx`               |
@@ -81,3 +82,54 @@
 按文件名引用，例如 `button.tsx` 是 `@ui/web/button`。`packages/web/src/common/` 里的也这样引用，`parts/` 里的只给组件内部用。
 
 支付方式标志和品牌标志收哪些、怎么换，见[标志和商标](../logos.md)。
+
+## 只留外框的组件
+
+网站正照着移动端改成“组件库只给控件和容器，成品由项目自己拼”。下面几个已经改好：组件管外框、行为和读屏，里面放什么由页面定，放东西的位置和移动端同名。
+
+| 组件         | 放东西的位置                                                 | 管什么                                                   |
+| ------------ | ------------------------------------------------------------ | -------------------------------------------------------- |
+| `Card`       | `header`、`children`、`footer`、`actions`                    | 白色面板、选中的描边，整张能点时悬停加深影子             |
+| `PageState`  | `icon` 或 `illustration`、`title`、`message`、`actions`      | 圆底的颜色 `tone`、几级标题                              |
+| `Banner`     | `title`、`message`、`actions`                                | 状态的颜色和图标，传了 `onClose` 才有关闭，收起          |
+| `Dialog`     | `title`、`message`、`error`、`children`、`actions`           | 焦点、提交中转圈和锁住、失败时留着                       |
+| `TextField`  | `icon`、`leading`、`trailing`                                | 标题、说明、错误，清除                                   |
+| `SiteHeader` | `leading`、`children`（`HeaderNav`）、`trailing`             | 固定在上边，滚动后变白底，盖在照片上换颜色，大菜单的展开 |
+| `Drawer`     | `trigger`、`header`、`children`（`DrawerMenu` 等）、`footer` | 手机上铺满，平板起从右边滑出，点了链接自己收起           |
+
+整张能点的卡片，在标题上用 `ActionTarget` 加 `stretched`，卡片里另外的按钮照样单独点：
+
+```tsx
+<Card
+  as="article"
+  header={<img src={cover} alt="" className="h-52 w-full object-cover" />}
+  actions={<IconButton icon={<Bookmark />} label="收藏" size="sm" />}
+>
+  <h3 className="text-ui-2xl font-ui-bold">
+    <ActionTarget href="/blog/1" className={cx(stretched, "after:rounded-ui-3xl")}>
+      标题
+    </ActionTarget>
+  </h3>
+</Card>
+```
+
+对话框的按钮放在 `actions` 里，次要的写在前面：
+
+```tsx
+<Dialog
+  open={open}
+  onOpenChange={setOpen}
+  alert
+  title="注销账号？"
+  message="账号里的资料和记录会全部删除，不能恢复。"
+  onSubmit={remove}
+  actions={
+    <>
+      <DialogClose>取消</DialogClose>
+      <DialogSubmit variant="danger">注销账号</DialogSubmit>
+    </>
+  }
+/>
+```
+
+官网的顶部导航怎么拼，见 `apps/showcase-web/src/layouts/site-bar.tsx`：入口写成一份数据，桌面上横着排，窄了收进抽屉。
