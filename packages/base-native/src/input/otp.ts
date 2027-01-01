@@ -4,7 +4,7 @@ import { type TextInputOptions, type TextInputState, useTextInput } from "./text
 
 export type OtpFieldOptions = Pick<
   TextInputOptions,
-  "value" | "onChangeText" | "error" | "autoFocus" | "onFocus" | "onBlur"
+  "value" | "onChangeText" | "autoFocus" | "onFocus" | "onBlur"
 > & {
   /** 一共几位 */
   length: number;

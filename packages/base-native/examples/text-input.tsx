@@ -38,25 +38,25 @@ export function FloatingLabelField({
     ref,
     value,
     onChangeText,
-    error,
     disabled,
     readOnly,
-    placeholder,
     autoFocus,
     onFocus,
     onBlur,
   });
+  // 标签什么时候留在输入的位置上由组件库定，这里是最简单的一种：没填，也没在填
+  const covered = input.empty && !input.focused;
   const note = error ?? helper;
   return (
     <View>
       <Pressable {...input.box}>
-        {/* 标签怎么上移、缩小由组件库画，看 input.collapsed 和 input.focused 来画 */}
+        {/* 标签怎么上移、缩小由组件库画，看 covered 和 input.focused 来画 */}
         <Text>{label}</Text>
         <TextInput
           {...rest}
           {...input.field}
           // 标签占着位置时先不显示提示文字
-          placeholder={input.collapsed ? undefined : placeholder}
+          placeholder={covered ? undefined : placeholder}
         />
       </Pressable>
       {note !== undefined && <Text>{note}</Text>}
@@ -64,7 +64,7 @@ export function FloatingLabelField({
   );
 }
 
-/** 标签固定在框上面，框有描边。不用 collapsed，提示文字一直交给输入框 */
+/** 标签固定在框上面，框有描边。提示文字一直交给输入框 */
 export function FixedLabelField({
   ref,
   label,
@@ -84,7 +84,6 @@ export function FixedLabelField({
     ref,
     value,
     onChangeText,
-    error,
     disabled,
     readOnly,
     autoFocus,

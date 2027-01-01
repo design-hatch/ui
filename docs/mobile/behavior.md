@@ -31,7 +31,7 @@
 | `press/`   | `haptics`          | `haptic`、`setHaptics`                                                                       |
 | `input/`   | `text`             | `setTextComponents`、`Text`、`TextInput`                                                     |
 | `input/`   | `keyboard`         | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`                                       |
-| `input/`   | `text-input`       | `useTextInput`、`isLabelCollapsed`                                                           |
+| `input/`   | `text-input`       | `useTextInput`                                                                               |
 | `input/`   | `stepper`          | `useStepper`                                                                                 |
 | `input/`   | `otp`              | `useOtpField`                                                                                |
 | `input/`   | `search-field`     | `useSearchField`                                                                             |
@@ -298,21 +298,18 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 输入
 
-文件：`input/text-input.ts`，能算的部分在 `input/internal/label-state.ts`。
+文件：`input/text-input.ts`。
 
-`useTextInput` 管一个单行或多行输入框的焦点，返回几个状态和分给两个部件的属性：`box` 给包住整个框的 `Pressable`，`field` 给输入框。标签放在哪里、描边怎么画、提示文字什么时候显示由组件库定。
+`useTextInput` 管一个单行或多行输入框的焦点，返回几个状态和分给两个部件的属性：`box` 给包住整个框的 `Pressable`，`field` 给输入框。标签放在哪里、要不要给提示文字让位、描边怎么画、出错是什么样子由组件库定。
 
 - **点哪里都能输入**：点框里任何地方都让输入框聚焦；禁用和只读时不能。框不到 48 高时上下补够点按区域，按画出来的实际高度算，和“按压”同一条规则；左右已经够宽，不补。
 - **焦点**：`focused` 跟着输入框的聚焦和失焦变。使用方传的 `onFocus`、`onBlur` 照样会调用。使用方通过 `ref` 只能让它开始输入（`focus`），拿不到系统的输入框。
 - **自动聚焦**：`autoFocus` 经过 `useAutoFocus`，在浮层里也能弹出键盘。
-- **`collapsed`**：标签可以留在输入的位置上当提示文字。条件是没填、也没在填；但出错或禁用、同时又有提示文字时不算，位置要让给提示文字。只有把标签放在框里的写法用得到，标签固定在框外面的不用管它。这条判断另外对外一个纯函数 `isLabelCollapsed`，选择框这类没有输入框、标签规则相同的控件用它，“正在填”换成“正在选”。
+- **还没填**：`empty` 是一个字都没有，只填了空格也算填了。
 - 基础库不碰提示文字、光标颜色和文字样式，这些由组件库写在输入框上。
-
 - **框里自己的按钮**（清空、显示密码、区号）是单独的控件；框禁用或只读时要不要跟着不能点，由放按钮的一方决定。区号这类业务内容由应用拼好放进来。
 - **多行**：用法一样，`multiline` 由组件库写在输入框上，点框里空白的地方也能输入。
 - **验证码**：一格一个数字、真正的输入框透明地盖在格子上面时，不用 `box`，只展开 `field`，见“验证码的输入”。
-
-测试：`test/label-state.test.ts`。
 
 ## 一排紧挨着的控件
 

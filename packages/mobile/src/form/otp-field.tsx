@@ -50,7 +50,6 @@ export function OtpField({
     onChangeText,
     onComplete,
     length,
-    error,
     autoFocus: wantsFocus,
     onFocus,
     onBlur,

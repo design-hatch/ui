@@ -437,6 +437,7 @@ import { useSides } from "@ui/mobile/use-sides";
 - 包名由 `@ui/mobile-soft` 改成 `@ui/mobile`，引用和 `package.json` 里的依赖一起换；类名和变量的前缀由 `soft-` 改成 `ui-`，例如 `bg-soft-bg-page` 换成 `bg-ui-bg-page`，`--soft-palette-brand-600` 换成 `--ui-palette-brand-600`。漏掉的类名不会报错，只是没有样式，换完全局搜一遍 `soft-`。
 - 旧参数照[下一节](#从装源码的旧版本换过来)第 5 步的表改，类型检查会一处处报出来；包里没有了的组件照第 6 步复制到项目里。
 - 读屏的参数（`accessibilityLabel` 这类）都去掉了，传着的删掉：移动端不做读屏，见[约定](conventions.md#不做读屏)。
+- 自己用 `useTextInput` 拼输入框的：它不再收 `error`、`placeholder`，也不返回 `collapsed`，标签什么时候给提示文字让位由自己用 `empty`、`focused` 算；`isLabelCollapsed` 不再对外。`useOtpField` 也不再收 `error`。
 - 有一处类型检查报不出来：禁用的行、卡片、表单项和输入框里，带 `disabled` 的控件现在跟着禁用。原来“行禁用了、里面的按钮还能点”的地方，去掉行的 `disabled`，里面的各自传。
 
 现在用的是本地包，版本号没变、内容变了时，直接重装换不上新的：锁文件里记着旧包的校验值，npm 不报错，装着的还是旧内容。删掉 `node_modules/@ui` 和锁文件里的这几项再装，用 pnpm 的还要删掉 `node_modules/.modules.yaml`。升级后用 `npx expo start --clear` 重启，主题才会更新。

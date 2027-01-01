@@ -1,7 +1,7 @@
 /*
  * 各种输入框共用的框：标签、填写要求、左右两边放的东西和下面的说明。
  *
- * 一般直接用 FieldBox，结构不同的只取用得上的。焦点和标签要不要收起在基础库的 useTextInput 里，这里只管画。
+ * 一般直接用 FieldBox，结构不同的只取用得上的。焦点在基础库的 useTextInput 里，标签要不要收起在 label-state 里，这里只管画。
  */
 
 import { type TextInputHandle, useTextInput } from "@ui/base-native/text-input";
@@ -13,13 +13,11 @@ import { FieldNote, FieldOutline, FieldSurface } from "../common/field";
 import { cx, useColor } from "../common/lib";
 import { move } from "../common/motion";
 import { withClasses } from "./classes";
+import { isLabelCollapsed } from "./label-state";
 import { Text, TextInput } from "../common/text";
 
 // 底、描边和说明在 common/field.tsx，应用自己拼表单项时也用得到；这里转出给几种输入框
 export { FieldNote, FieldOutline, FieldSurface };
-
-/** 没填时标签当作提示文字，留在原位。出错和禁用时，如果有提示文字就让出位置给它 */
-export { isLabelCollapsed as isCollapsed } from "@ui/base-native/text-input";
 
 /** 系统输入框的属性原样传下去；这里列出的由组件自己管 */
 export type InputProps = Omit<
@@ -310,17 +308,22 @@ export function InputField({
     ref,
     value,
     onChangeText,
-    error,
     disabled,
     readOnly,
-    placeholder,
     autoFocus,
     onFocus,
     onBlur,
   });
   const sunken = useSunken(wantsSunken);
+  const collapsed = isLabelCollapsed({
+    empty: input.empty,
+    active: input.focused,
+    error,
+    disabled,
+    placeholder,
+  });
   // 标签正占着输入的位置
-  const covered = input.collapsed && !hideLabel;
+  const covered = collapsed && !hideLabel;
   // 凹陷底色上的占位文字深一档，不然对比度不到 4.5
   const placeholderColor = useColor(
     disabled ? "text-disabled" : sunken || readOnly ? "text-secondary" : "text-tertiary",
@@ -332,7 +335,7 @@ export function InputField({
       {...input.box}
       label={label}
       hideLabel={hideLabel}
-      collapsed={input.collapsed}
+      collapsed={collapsed}
       active={input.focused}
       helper={helper}
       error={error}

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isLabelCollapsed } from "../packages/base-native/src/input/internal/label-state.ts";
+import { isLabelCollapsed } from "../packages/mobile/src/parts/label-state.ts";
 
 const empty = { empty: true, active: false };
 

@@ -8,6 +8,7 @@ import {
   FieldSurface,
   type InputProps,
 } from "../parts/field-box";
+import { isLabelCollapsed } from "../parts/label-state";
 import { useTextInput } from "@ui/base-native/text-input";
 import { useDisabled, useSunken } from "../common/environment";
 import { cx, useColor } from "../common/lib";
@@ -51,14 +52,13 @@ export function TextArea({
   const input = useTextInput({
     value,
     onChangeText,
-    error,
     disabled,
-    placeholder,
     autoFocus: wantsFocus,
     onFocus,
     onBlur,
   });
-  const { focused, collapsed } = input;
+  const { focused, empty } = input;
+  const collapsed = isLabelCollapsed({ empty, active: focused, error, disabled, placeholder });
   const sunken = useSunken(wantsSunken);
   const state = { active: focused, error, disabled, sunken };
   // 凹陷底色上的占位文字深一档，不然对比度不到 4.5

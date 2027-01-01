@@ -1,10 +1,7 @@
 import { type ComponentRef, type Ref, useImperativeHandle, useRef, useState } from "react";
 import type { PressableProps, TextInput, TextInputProps } from "react-native";
 import { useAutoFocus } from "./keyboard";
-import { isLabelCollapsed } from "./internal/label-state";
 import { useTouchArea } from "../press/internal/touch-area";
-
-export { isLabelCollapsed, type LabelState } from "./internal/label-state";
 
 /** 从外面让它开始输入，例如键盘上点了“下一项” */
 export type TextInputHandle = {
@@ -19,14 +16,10 @@ export type TextInputOptions = {
   value: string;
   /** 文字变了就调用，参数是改完以后的全部文字 */
   onChangeText?: (value: string) => void;
-  /** 出错的原因。只用来判断 collapsed，显示由组件库写 */
-  error?: string;
   /** 禁用：不能改，也不能聚焦。默认不禁用 */
   disabled?: boolean;
   /** 只读：能看不能改，也不能聚焦 */
   readOnly?: boolean;
-  /** 提示文字。只用来判断 collapsed，显不显示由组件库写在输入框上 */
-  placeholder?: string;
   /** 一出现就开始输入。在浮层里也照样传，Android 上会等窗口能弹键盘了再聚焦 */
   autoFocus?: boolean;
   /** 使用方传的 onFocus、onBlur 交到这里，它记下焦点以后接着调用 */
@@ -42,11 +35,6 @@ export type TextInputState = {
   empty: boolean;
   /** 能填：没有禁用，也不是只读 */
   editable: boolean;
-  /**
-   * 标签可以留在输入的位置上当提示文字：没填，也没在填。出错或禁用又有提示文字时是 false，位置让给提示文字。
-   * 只有把标签放在框里的风格用得到，标签固定在框外面的不用管它
-   */
-  collapsed: boolean;
   /** 开始输入、结束输入，给框里自己的按钮用，例如清除以后接着输入 */
   focus: () => void;
   /** 结束输入，收起键盘 */
@@ -68,16 +56,14 @@ export type TextInputState = {
 
 /**
  * 一个单行或多行输入框的焦点和点按。规格见 docs/mobile/behavior.md。
- * 标签放在哪里、描边怎么画、提示文字什么时候显示由组件库定
+ * 标签、提示文字、出错的样子和描边由组件库定
  */
 export function useTextInput({
   ref: outerRef,
   value,
   onChangeText,
-  error,
   disabled = false,
   readOnly = false,
-  placeholder,
   autoFocus: wantsFocus,
   onFocus,
   onBlur,
@@ -95,7 +81,6 @@ export function useTextInput({
     focused,
     empty,
     editable,
-    collapsed: isLabelCollapsed({ empty, active: focused, error, disabled, placeholder }),
     focus,
     blur: () => ref.current?.blur(),
     box: {

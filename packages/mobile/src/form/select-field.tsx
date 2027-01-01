@@ -1,4 +1,5 @@
-import { FieldBox, type FieldCommonProps, isCollapsed } from "../parts/field-box";
+import { FieldBox, type FieldCommonProps } from "../parts/field-box";
+import { isLabelCollapsed } from "../parts/label-state";
 import { CollapseIcon, ExpandIcon } from "../common/icons";
 import { usePressable } from "@ui/base-native/pressable";
 import { useDisabled, useSunken } from "../common/environment";
@@ -33,7 +34,7 @@ export function SelectField({
   const disabled = useDisabled(field.disabled);
   const sunken = useSunken(field.sunken);
   const empty = value === "";
-  const collapsed = isCollapsed({ empty, active: open, error, disabled, placeholder });
+  const collapsed = isLabelCollapsed({ empty, active: open, error, disabled, placeholder });
   const iconColor = useColor(disabled ? "text-disabled" : "text-secondary");
   const Icon = icon ?? (open ? CollapseIcon : ExpandIcon);
   const button = usePressable({
