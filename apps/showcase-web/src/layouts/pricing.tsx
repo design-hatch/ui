@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { type CompareGroup, type ComparePlan, CompareTable } from "@ui/web/compare-table";
 import { PricingCard, type PricingCardProps, PricingCards } from "@ui/web/pricing-card";
-import { SectionHeading } from "@ui/web/section-heading";
+import { SectionHeader } from "@ui/web/section-header";
 import { SegmentedControl } from "@ui/web/segmented-control";
 import { CallToAction, type CallToActionProps } from "./blocks/call-to-action";
 import { PageTitle } from "./blocks/page-title";
@@ -65,7 +65,7 @@ export function Pricing({
       </Section>
       {compare.length > 0 && (
         <Section joined gap="gap-6 ui-tablet:gap-10">
-          <SectionHeading title="逐项对比" />
+          <SectionHeader title="逐项对比" />
           <div className="w-full">
             <CompareTable label="逐项对比" plans={period?.plans ?? []} groups={compare} />
           </div>

@@ -1,6 +1,6 @@
 import { Accordion, AccordionItem } from "@ui/web/accordion";
 import { Link } from "@ui/web/link";
-import { SectionHeading } from "@ui/web/section-heading";
+import { SectionHeader } from "@ui/web/section-header";
 import { Section } from "../section";
 
 export type QuestionsProps = {
@@ -16,7 +16,7 @@ export function Questions({ title, items, contact, joined }: QuestionsProps) {
   if (items.length === 0) return null;
   return (
     <Section joined={joined} gap="gap-6 ui-tablet:gap-10">
-      <SectionHeading title={title} />
+      <SectionHeader title={title} />
       <Accordion
         defaultValue={items.slice(0, 1).map(({ question }) => question)}
         className="ui-desktop:max-w-200"

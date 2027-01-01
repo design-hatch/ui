@@ -75,7 +75,7 @@ export default {
       title: "营销",
       components: {
         "announcement-bar": { title: "公告条 AnnouncementBar" },
-        "section-heading": { title: "区块标题 SectionHeading" },
+        "section-header": { title: "区块标题 SectionHeader" },
         "feature-card": { title: "功能卡片 FeatureCard" },
         "check-item": { title: "要点 CheckItem" },
         "step-cards": { title: "步骤卡片 StepCards" },

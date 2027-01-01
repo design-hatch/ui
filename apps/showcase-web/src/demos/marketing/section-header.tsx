@@ -1,15 +1,15 @@
-import { SectionHeading } from "@ui/web/section-heading";
+import { SectionHeader } from "@ui/web/section-header";
 
-export function SectionHeadingDemo() {
+export function SectionHeaderDemo() {
   return (
     <div className="flex flex-col gap-12">
-      <SectionHeading
+      <SectionHeader
         level={3}
         eyebrow="一起编辑"
         title="一份文档，从讨论到完成"
         description="不用在聊天、表格和日历之间来回切换。"
       />
-      <SectionHeading
+      <SectionHeader
         level={3}
         align="start"
         className="max-w-125"

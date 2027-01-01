@@ -52,7 +52,7 @@
 | 展示 | 视频 Video                                 | `video.tsx`             |
 | 展示 | 轮播 Carousel                              | `carousel.tsx`          |
 | 营销 | 公告条 AnnouncementBar                     | `announcement-bar.tsx`  |
-| 营销 | 区块标题 SectionHeading                    | `section-heading.tsx`   |
+| 营销 | 区块标题 SectionHeader                     | `section-header.tsx`    |
 | 营销 | 功能卡片 FeatureCard                       | `feature-card.tsx`      |
 | 营销 | 要点 CheckItem                             | `check-item.tsx`        |
 | 营销 | 步骤卡片 StepCards                         | `step-cards.tsx`        |

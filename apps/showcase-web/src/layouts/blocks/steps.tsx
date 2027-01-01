@@ -1,4 +1,4 @@
-import { SectionHeading } from "@ui/web/section-heading";
+import { SectionHeader } from "@ui/web/section-header";
 import { StepCards, type StepCardsProps } from "@ui/web/step-cards";
 import { Panel, Section } from "../section";
 
@@ -9,7 +9,7 @@ export const Steps = ({
   steps,
 }: { title: string; description: string } & StepCardsProps) => (
   <Section>
-    <SectionHeading title={title} description={description} />
+    <SectionHeader title={title} description={description} />
     <Panel className="px-5 pt-6 pb-0 ui-tablet:p-10 ui-desktop:p-12">
       <StepCards steps={steps} />
     </Panel>

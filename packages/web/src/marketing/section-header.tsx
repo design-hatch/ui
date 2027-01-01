@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cx } from "../common/lib.ts";
 
-export type SectionHeadingProps = {
+export type SectionHeaderProps = {
   /** 写用户得到什么，不写功能名 */
   title: ReactNode;
   /** 一两句话说完 */
@@ -16,15 +16,15 @@ export type SectionHeadingProps = {
   className?: string;
 };
 
-/** 区块标题 SectionHeading：放在每个区块的最上面，直接放在页面底色上 */
-export function SectionHeading({
+/** 区块标题 SectionHeader：放在每个区块的最上面，直接放在页面底色上 */
+export function SectionHeader({
   title,
   description,
   eyebrow,
   align = "center",
   level = 2,
   className,
-}: SectionHeadingProps) {
+}: SectionHeaderProps) {
   const Title = `h${level}` as const;
   return (
     <div

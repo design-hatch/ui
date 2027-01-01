@@ -3,7 +3,7 @@ import { CheckItem } from "@ui/web/check-item";
 import { FeatureCard } from "@ui/web/feature-card";
 import { cx } from "@ui/web/lib";
 import { Link } from "@ui/web/link";
-import { SectionHeading } from "@ui/web/section-heading";
+import { SectionHeader } from "@ui/web/section-header";
 import { Panel, Section } from "../section";
 
 export type Feature = { icon: ReactNode; title: string; description: string };
@@ -26,7 +26,7 @@ export function FeatureGrid({
   if (items.length === 0) return null;
   return (
     <Section joined={joined}>
-      <SectionHeading title={title} description={description} />
+      <SectionHeader title={title} description={description} />
       <Panel>
         <ul className="flex flex-col gap-5 ui-tablet:grid ui-tablet:grid-cols-2 ui-tablet:gap-10 ui-desktop:grid-cols-3 ui-desktop:gap-12">
           {items.map((item) => (
@@ -51,7 +51,7 @@ export function PlainFeatures({ title, items }: { title: string; items: readonly
   if (items.length === 0) return null;
   return (
     <Section joined>
-      <SectionHeading title={title} />
+      <SectionHeader title={title} />
       <ul className="grid w-full gap-8 ui-tablet:grid-cols-2 ui-tablet:gap-6 ui-desktop:grid-cols-3">
         {items.map((item) => (
           <li key={item.title}>
@@ -97,7 +97,7 @@ export function FeatureSplit({
             imageFirst && "ui-desktop:order-2",
           )}
         >
-          <SectionHeading align="start" title={title} description={description} />
+          <SectionHeader align="start" title={title} description={description} />
           <ul className="flex flex-col gap-3">
             {points.map((point) => (
               <CheckItem key={point}>{point}</CheckItem>

@@ -1,7 +1,7 @@
 import { Button } from "@ui/web/button";
 import { FeatureCard } from "@ui/web/feature-card";
 import { Link } from "@ui/web/link";
-import { SectionHeading } from "@ui/web/section-heading";
+import { SectionHeader } from "@ui/web/section-header";
 import { ActionPanel } from "./blocks/action-panel";
 import type { Feature } from "./blocks/features";
 import { PageTitle } from "./blocks/page-title";
@@ -53,7 +53,7 @@ export function HelpCenter({
         </div>
       </PageTitle>
       <Section joined className="pt-6 ui-desktop:pt-8">
-        <SectionHeading title="按主题找" />
+        <SectionHeader title="按主题找" />
         <ul className="grid w-full gap-3 ui-tablet:grid-cols-2 ui-tablet:gap-6 ui-desktop:grid-cols-3">
           {topics.map((topic) => (
             <li key={topic.href} className="flex min-w-0 *:w-full">

@@ -61,7 +61,7 @@
     "./quote": "./src/display/quote.tsx",
     "./radio": "./src/form/radio.tsx",
     "./search-field": "./src/form/search-field.tsx",
-    "./section-heading": "./src/marketing/section-heading.tsx",
+    "./section-header": "./src/marketing/section-header.tsx",
     "./segmented-control": "./src/form/segmented-control.tsx",
     "./select-field": "./src/form/select-field.tsx",
     "./share-guide": "./src/feedback/share-guide.tsx",

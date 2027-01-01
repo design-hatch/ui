@@ -1,4 +1,4 @@
-import { SectionHeading } from "@ui/web/section-heading";
+import { SectionHeader } from "@ui/web/section-header";
 import { StatHighlights, type StatHighlightsProps } from "@ui/web/stat-highlights";
 import { Section } from "../section";
 
@@ -9,7 +9,7 @@ export const Stats = ({
   items,
 }: { title: string; description: string } & StatHighlightsProps) => (
   <Section>
-    <SectionHeading title={title} description={description} />
+    <SectionHeader title={title} description={description} />
     <div className="w-full">
       <StatHighlights items={items} />
     </div>

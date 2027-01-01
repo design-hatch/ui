@@ -136,7 +136,7 @@
 | `代码块 CodeBlock` | 多行、单行；默认、已复制 |
 | `提示块 Callout` | 信息、成功、警告、错误 |
 | `公告条 AnnouncementBar` | 实色、浅底；桌面、手机 |
-| `区块标题 SectionHeading` | 居中、靠左；桌面、手机 |
+| `区块标题 SectionHeader` | 居中、靠左；桌面、手机 |
 | `功能卡片 FeatureCard` | 白卡片、无底、横排、带图；默认、悬停、聚焦，“无底”和“横排”不能点，只有默认 |
 | `步骤卡片 StepCard` | 桌面、手机；都没有底，整组放进白色面板 |
 | `数据亮点 StatHighlights` | 桌面、手机；由 `子项/数据项 StatItem` 组成 |

@@ -4,7 +4,7 @@ import { Breadcrumb } from "@ui/web/breadcrumb";
 import { Image } from "@ui/web/image";
 import { cx, pageWidth } from "@ui/web/lib";
 import { PrevNext, type PrevNextProps } from "@ui/web/prev-next";
-import { SectionHeading } from "@ui/web/section-heading";
+import { SectionHeader } from "@ui/web/section-header";
 import { Tag } from "@ui/web/tag";
 import type { TocItem } from "@ui/web/toc";
 import { ArticleCard, type ArticleSummary } from "./blocks/article-card";
@@ -91,7 +91,7 @@ export function Article({
       )}
       {related.length > 0 && (
         <Section joined>
-          <SectionHeading title="接着看" />
+          <SectionHeader title="接着看" />
           <ul className="grid w-full gap-4 ui-tablet:grid-cols-2 ui-tablet:gap-6 ui-desktop:grid-cols-3">
             {related.map((one) => (
               <li key={one.href} className="flex min-w-0 *:w-full max-ui-desktop:nth-[n+3]:hidden">
