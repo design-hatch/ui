@@ -1,11 +1,27 @@
-// 守住移动端基础库和组件库边界的检查。按语法树读源码，注释和说明文字里提到不算。
+// 守住基础库和组件库边界的检查。按语法树读源码，注释和说明文字里提到不算。
 // 每个函数返回不合规的地方，写成“文件:行 是什么；怎么改”，空数组就是通过。
 import { posix } from "node:path";
 import ts from "typescript";
 
-/** 基础库的包名和目录 */
-export const BASE = "@ui/base-native";
-export const BASE_DIR = "packages/base-native";
+/** 行为基础库 */
+export type Base = {
+  /** 包名 */
+  name: string;
+  /** 从仓库根目录写起 */
+  dir: string;
+};
+
+/** 移动端用的 */
+export const NATIVE: Base = { name: "@ui/base-native", dir: "packages/base-native" };
+/** 管理后台、网站、桌面端用的 */
+export const WEB: Base = { name: "@ui/base-web", dir: "packages/base-web" };
+export const BASES: readonly Base[] = [NATIVE, WEB];
+
+/** 这个包用哪个基础库。基础库自己不用别的 */
+export function baseOf(name: string): Base | undefined {
+  if (BASES.some((base) => base.name === name) || name === "@ui/tokens") return undefined;
+  return name === "@ui/mobile" ? NATIVE : WEB;
+}
 
 /** 键是相对仓库根目录的路径，用 / 分隔 */
 type Files = ReadonlyMap<string, string>;
@@ -97,8 +113,8 @@ function declared(content: string) {
 
 // 一、基础库不带外观
 
-/** NativeWind 和它底下的样式引擎 */
-const STYLING = ["nativewind", "react-native-css"];
+/** 样式引擎 */
+const STYLING = ["nativewind", "react-native-css", "tailwindcss"];
 const HEX = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])/i;
 const COLOR_FUNCTION = /\b(?:rgb|hsl)a?\(/i;
 /** 名字是颜色的属性和参数，例如 color、backgroundColor、tintColor */
@@ -211,11 +227,11 @@ export const NOT_THROUGH_BASE: readonly string[] = ["snap-sheet"];
 
 /** 不许直接用的东西：从哪个包来，换成基础库的什么 */
 const RESTRICTED: Record<string, { from: string; instead: string }> = {
-  Modal: { from: "react-native", instead: `${BASE}/overlay 的 Overlay` },
-  Keyboard: { from: "react-native", instead: `${BASE}/keyboard` },
+  Modal: { from: "react-native", instead: `${NATIVE.name}/overlay 的 Overlay` },
+  Keyboard: { from: "react-native", instead: `${NATIVE.name}/keyboard` },
   usePanGesture: {
     from: "react-native-gesture-handler",
-    instead: `${BASE}/sheet-drag 的 useSheetDrag，别的手势先在基础库里加`,
+    instead: `${NATIVE.name}/sheet-drag 的 useSheetDrag，别的手势先在基础库里加`,
   },
 };
 
@@ -523,18 +539,17 @@ export type Packed = {
   files: Files;
   /** 包里全部的文件 */
   paths: readonly string[];
-  /** 基础库的源码，打基础库自己时传空的 */
-  base: Files;
+  /** 它用的基础库的包名和源码，打基础库自己时不传 */
+  base?: { name: string; files: Files };
 };
 
 /** 解开的包里不能有 "@/" 开头的引用，也不能引用源码的 .ts，组件库的包里不能带着基础库 */
-export function packedProblems({ name, manifest, files, paths, base }: Packed): string[] {
+export function packedProblems({ manifest, files, paths, base }: Packed): string[] {
   const problems: string[] = [];
-  const isLibrary = name !== BASE;
-  const install = `基础库由应用安装，写进 peerDependencies，按 ${BASE}/… 引用`;
+  const install = `基础库由应用安装，写进 peerDependencies，按 ${base?.name}/… 引用`;
   const copied = new Map(
-    isLibrary
-      ? [...base]
+    base
+      ? [...base.files]
           .filter(([path]) => /(?<!\.d)\.tsx?$/.test(path))
           .flatMap(([path, content]) =>
             functionBodies(path, content).map(
@@ -553,15 +568,15 @@ export function packedProblems({ name, manifest, files, paths, base }: Packed): 
       // 包里只有编译后的 .js 和 .d.ts
       if (!path.endsWith(".css") && /^\..*\.tsx?$/.test(specifier))
         problems.push(`${path}:${line} 引用了 ${specifier}；包里没有这个文件，要换成 .js`);
-      if (!isLibrary) continue;
-      if (within(specifier, BASE)) importsBase = true;
+      if (!base) continue;
+      if (within(specifier, base.name)) importsBase = true;
       const outside =
         specifier.startsWith(".") && posix.join(posix.dirname(path), specifier).startsWith("../");
-      if (outside || specifier.includes("base-native/"))
-        if (!within(specifier, BASE))
+      if (outside || specifier.includes(`${base.name.replace("@ui/", "")}/`))
+        if (!within(specifier, base.name))
           problems.push(`${path}:${line} 引用了 ${specifier}，指到了包外面的源码；${install}`);
     }
-    if (isLibrary && path.endsWith(".js"))
+    if (base && path.endsWith(".js"))
       for (const { name: inside, body } of functionBodies(path, content)) {
         const from = copied.get(body);
         if (from)
@@ -569,7 +584,7 @@ export function packedProblems({ name, manifest, files, paths, base }: Packed): 
       }
   }
 
-  if (isLibrary) {
+  if (base) {
     for (const path of paths)
       if (/(^|\/)node_modules\//.test(path)) problems.push(`${path} 打进了包里；${install}`);
     const fields = manifest as Record<string, unknown>;
@@ -581,11 +596,12 @@ export function packedProblems({ name, manifest, files, paths, base }: Packed): 
     ]) {
       const value = fields[field];
       const names = Array.isArray(value) ? value : Object.keys((value ?? {}) as object);
-      if (names.includes(BASE)) problems.push(`package.json 的 ${field} 里有 ${BASE}；${install}`);
+      if (names.includes(base.name))
+        problems.push(`package.json 的 ${field} 里有 ${base.name}；${install}`);
     }
     const peers = (fields["peerDependencies"] ?? {}) as Record<string, string>;
-    if (importsBase && !peers[BASE])
-      problems.push(`引用了 ${BASE}，package.json 的 peerDependencies 里却没有；${install}`);
+    if (importsBase && !peers[base.name])
+      problems.push(`引用了 ${base.name}，package.json 的 peerDependencies 里却没有；${install}`);
   }
   return [...new Set(problems)];
 }

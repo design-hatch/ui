@@ -13,7 +13,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { channelText, hexToHsv, type Hsv, hsvToHex, isLight, parseColor } from "../parts/color.ts";
+import { channelText, hexToHsv, type Hsv, hsvToHex, isLight, parseColor } from "@ui/base-web/color";
 import { FormItemError, InFormItem } from "../parts/form-item-context.ts";
 import { cx, focusOuter, isComposing } from "../common/lib.ts";
 import { SelectField } from "./select-field.tsx";

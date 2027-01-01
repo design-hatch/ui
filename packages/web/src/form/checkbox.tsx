@@ -11,7 +11,7 @@ import {
   useRef,
 } from "react";
 import { cx } from "../common/lib.ts";
-import { useFieldValue } from "../parts/use-field-value.ts";
+import { useFieldValue } from "@ui/base-web/field-value";
 
 export type CheckboxProps = Omit<
   ComponentProps<typeof BaseCheckbox.Root>,

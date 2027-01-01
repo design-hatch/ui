@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import ts from "typescript";
-import { BASE, BASE_DIR, packedProblems } from "../src/boundaries.ts";
+import { baseOf, packedProblems } from "../src/boundaries.ts";
 import { root } from "../src/items.ts";
 import { publishedExports } from "../src/libraries.ts";
 
@@ -204,12 +204,13 @@ function pack(name: string, work: string) {
   // 解开来查：查的是应用真正装到的东西
   execFileSync("tar", ["-xzf", join(packed, tarball), "-C", packed]);
   const inside = join(packed, "package");
+  const base = baseOf(manifest.name);
   const found = packedProblems({
     name: manifest.name,
     manifest: readManifest(inside),
     files: textFiles(inside, "**/*.{js,ts,css}"),
     paths: globSync("**/*", { cwd: inside }),
-    base: manifest.name === BASE ? new Map() : textFiles(join(root, BASE_DIR), "src/**/*.{ts,tsx}"),
+    base: base && { name: base.name, files: textFiles(join(root, base.dir), "src/**/*.{ts,tsx}") },
   });
   if (found.length > 0) return fail(found);
 

@@ -24,7 +24,7 @@ import {
 import { IconButton } from "../basic/icon-button.tsx";
 import { cx, focusEdge, layer, layerHover } from "../common/lib.ts";
 import { ProgressTrack } from "../parts/progress-track.tsx";
-import { useFieldValue } from "../parts/use-field-value.ts";
+import { useFieldValue } from "@ui/base-web/field-value";
 
 export type UploadFile = {
   /** 自己给的编号，传的过程中不要变 */

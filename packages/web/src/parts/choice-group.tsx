@@ -17,7 +17,7 @@ import {
 } from "react";
 import { Field, type FieldTexts } from "./field.tsx";
 import { cx } from "../common/lib.ts";
-import { useFieldValue } from "./use-field-value.ts";
+import { useFieldValue } from "@ui/base-web/field-value";
 
 // 单选和选项卡片共用的部分
 

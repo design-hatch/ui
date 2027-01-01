@@ -5,14 +5,14 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { suite, test } from "node:test";
 import { promisify } from "node:util";
-import { BASE_DIR } from "../src/boundaries.ts";
+import { BASES } from "../src/boundaries.ts";
 import { root } from "../src/items.ts";
 import { loadLibraries } from "../src/libraries.ts";
 
 const run = promisify(execFile);
 const script = resolve(import.meta.dirname, "../scripts/pack.ts");
 const names = [
-  BASE_DIR.replace("packages/", ""),
+  ...BASES.map(({ dir }) => dir.replace("packages/", "")),
   ...(await loadLibraries()).map(({ name }) => name),
 ];
 

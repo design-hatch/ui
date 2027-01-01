@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { test } from "node:test";
-import { BASE_DIR } from "../src/boundaries.ts";
+import { BASES } from "../src/boundaries.ts";
 import { misplacedHeaders, missingComments } from "../src/comments.ts";
 import { root } from "../src/items.ts";
 import { loadLibraries, NOT_REFINED } from "../src/libraries.ts";
@@ -93,9 +93,12 @@ function sourcesOf(dir: string) {
   return new Map(paths.map((file) => [file, readFileSync(resolve(root, file), "utf8")]));
 }
 
-const base = sourcesOf(BASE_DIR);
+const base = new Map(BASES.flatMap(({ dir }) => [...sourcesOf(dir)]));
 
-for (const dir of [BASE_DIR, ...libraries.map(({ name }) => `packages/${name}`)])
+for (const dir of [
+  ...BASES.map((each) => each.dir),
+  ...libraries.map(({ name }) => `packages/${name}`),
+])
   test(`${dir}：每个字段和取值都有注释，文件的说明在最上面`, () => {
     const files = sourcesOf(dir);
     assert.ok(files.size > 0);

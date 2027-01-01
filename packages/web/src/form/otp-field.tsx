@@ -6,7 +6,7 @@ import { flushSync } from "react-dom";
 import { Field, type FieldTexts } from "../parts/field.tsx";
 import { fieldBox } from "../common/field-box.ts";
 import { cx } from "../common/lib.ts";
-import { useFieldValue } from "../parts/use-field-value.ts";
+import { useFieldValue } from "@ui/base-web/field-value";
 
 export type OtpFieldProps = Omit<FieldTexts, "label"> & {
   /** 看不见，只给读屏念。上面的大标题已经写着要填什么 */

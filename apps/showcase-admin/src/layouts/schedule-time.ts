@@ -8,7 +8,7 @@ import {
   endOfMonth,
   monthOf,
   monthTitle,
-} from "../../../../packages/admin/src/common/date.ts";
+} from "@ui/admin/date";
 
 /**
  * 从什么时候到什么时候。定了时间的写 2026-12-23 14:00；全天的只写日期，结束那天算在里面。

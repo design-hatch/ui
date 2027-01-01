@@ -17,7 +17,10 @@ export function useFieldValue<Value>(
   controlled: Value | undefined,
   initial: Value,
   /** 里面的任意一个原生控件，从它知道属于哪个表单 */
-  control: RefObject<{ form: HTMLFormElement | null } | null>,
+  control: RefObject<{
+    /** 所属的表单，原生控件自己就有 */
+    form: HTMLFormElement | null;
+  } | null>,
   /**
    * 把里面原生控件的默认值换成 value，单选、复选用 defaultChecked，系统选择器用 defaultSelected。
    * 不换的话浏览器会重置成最早的默认值，我们的值没变时 React 不会去改回来，看到的和交上去的就不一样。

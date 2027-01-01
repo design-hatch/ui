@@ -5,8 +5,8 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { useRef } from "react";
 import { cx, focusInner } from "../common/lib.ts";
 import { slideMotion } from "../parts/transitions.ts";
-import { useFieldValue } from "../parts/use-field-value.ts";
-import { selectedOf, useSelectedSpot } from "../parts/use-selected-spot.ts";
+import { useFieldValue } from "@ui/base-web/field-value";
+import { selectedOf, useSelectedSpot } from "@ui/base-web/selected-spot";
 
 export type SegmentOption = {
   value: string;

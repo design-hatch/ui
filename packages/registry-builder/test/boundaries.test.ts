@@ -4,11 +4,11 @@ import { resolve, sep } from "node:path";
 import { test } from "node:test";
 import {
   appearanceInBase,
-  BASE,
-  BASE_DIR,
+  BASES,
   businessNames,
   bypassedBase,
   librariesInBase,
+  NATIVE,
   NOT_THROUGH_BASE,
   type Package,
   type Packed,
@@ -16,6 +16,9 @@ import {
 } from "../src/boundaries.ts";
 import { root } from "../src/items.ts";
 import { loadLibraries, NOT_REFINED } from "../src/libraries.ts";
+
+/** 下面造的例子都按移动端的写 */
+const { name: BASE, dir: BASE_DIR } = NATIVE;
 
 const libraries = await loadLibraries();
 const packages: Package[] = libraries.map(({ name, manifest }) => ({
@@ -266,7 +269,7 @@ const packed = (change: Partial<Packed> & { code?: string }) =>
     manifest: { peerDependencies: { [BASE]: "^0.1.0" } },
     files: new Map([["dist/a.js", change.code ?? ""]]),
     paths: [],
-    base,
+    base: { name: BASE, files: base },
     ...change,
   });
 
@@ -313,18 +316,20 @@ test("按包名引用基础库、自己写的函数、注释里提到不报；�
     "export function own(value) { return value; }",
   ].join("\n");
   assert.deepEqual(packed({ code: fine }), []);
-  assert.deepEqual(packed({ name: BASE, manifest: {}, code: copy }), []);
+  assert.deepEqual(packed({ name: BASE, manifest: {}, code: copy, base: undefined }), []);
 });
 
 // 仓库现在的代码
 
-test("基础库不带外观", () => {
-  assert.deepEqual(appearanceInBase(filesOf(BASE_DIR)), []);
-});
+for (const { name, dir } of BASES) {
+  test(`${name} 不带外观`, () => {
+    assert.deepEqual(appearanceInBase(filesOf(dir)), []);
+  });
 
-test("基础库不引用组件库", () => {
-  assert.deepEqual(librariesInBase(filesOf(BASE_DIR), packages), []);
-});
+  test(`${name} 不引用组件库`, () => {
+    assert.deepEqual(librariesInBase(filesOf(dir), packages), []);
+  });
+}
 
 test("例外的文件还在直接用，改好了就从例外里去掉", () => {
   const found = libraries.flatMap(({ name }) => bypassedBase(filesOf(`packages/${name}`), []));

@@ -15,7 +15,7 @@ import { cx, focusOuter, layer } from "../common/lib.ts";
 import { checkBox, CheckGlyph } from "../parts/check-mark.tsx";
 import { ChoiceItem } from "../parts/choice-item.tsx";
 import { ErrorText, Field, type FieldTexts } from "../parts/field.tsx";
-import { useFieldValue } from "../parts/use-field-value.ts";
+import { useFieldValue } from "@ui/base-web/field-value";
 
 const GroupContext = createContext({ disabled: false, invalid: false });
 

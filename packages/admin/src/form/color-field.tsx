@@ -3,7 +3,7 @@
 import { Popover } from "@base-ui/react/popover";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useId, useRef } from "react";
-import { parseColor } from "../parts/color.ts";
+import { parseColor } from "@ui/base-web/color";
 import { ColorPanel, type ColorPanelProps, swatchEdge } from "./color-panel.tsx";
 import { fieldAside, fieldBox } from "../parts/field-box.ts";
 import { FieldProxy } from "../parts/field-proxy.tsx";

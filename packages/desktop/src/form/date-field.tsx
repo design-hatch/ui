@@ -39,7 +39,7 @@ import {
   type Surface,
 } from "../parts/field-box.ts";
 import { floatingBox, floatingLayer, floatingMark } from "../parts/floating.ts";
-import { useFieldValue } from "../parts/use-field-value.ts";
+import { useFieldValue } from "@ui/base-web/field-value";
 import { useLeaveOnPress } from "../parts/use-leave-on-press.ts";
 import { usePlatform, usePopupContainer } from "../common/platform.tsx";
 

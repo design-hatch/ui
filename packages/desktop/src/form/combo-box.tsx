@@ -36,7 +36,7 @@ import { exactOption, matchesOption, mergeChosen } from "../parts/option-match.t
 import { initials } from "../parts/typeahead.ts";
 import { useAfterPress } from "../parts/use-after-press.ts";
 import { useCloseOnLock } from "../parts/use-close-on-lock.ts";
-import { useFieldValue } from "../parts/use-field-value.ts";
+import { useFieldValue } from "@ui/base-web/field-value";
 import { useLeaveOnPress } from "../parts/use-leave-on-press.ts";
 import { useCloseOnBlur, usePopupContainer } from "../common/platform.tsx";
 

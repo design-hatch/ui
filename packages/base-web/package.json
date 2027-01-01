@@ -1,0 +1,30 @@
+{
+  "name": "@ui/base-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./color": "./src/picker/color.ts",
+    "./composing": "./src/input/composing.ts",
+    "./date": "./src/picker/date.ts",
+    "./field-value": "./src/input/field-value.ts",
+    "./selected-spot": "./src/list/selected-spot.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "pack:local": "node ../registry-builder/scripts/pack.ts base-web",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "react": "19.3.0",
+    "typescript": "~6.0.3"
+  }
+}

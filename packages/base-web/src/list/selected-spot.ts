@@ -3,7 +3,9 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 type Spot = {
+  /** 离外层左边多远 */
   left: number;
+  /** 有多宽 */
   width: number;
   /** 选中的换了才滑，只是宽度变了直接跟上 */
   slide: boolean;
@@ -47,7 +49,12 @@ export function useSelectedSpot(
 
 /** 选中的是哪一项。它已经不在了，或者一开始就没写时，算第一个没禁用的，不会一项都没选中 */
 export function selectedOf(
-  options: readonly { value: string; disabled?: boolean }[],
+  options: readonly {
+    /** 这一项的值，和 wanted 比 */
+    value: string;
+    /** 点不了的不会被自动选中 */
+    disabled?: boolean;
+  }[],
   wanted: string | undefined,
 ): string {
   const kept =

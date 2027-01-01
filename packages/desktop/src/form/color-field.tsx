@@ -11,13 +11,13 @@ import {
   WRONG_CODE,
 } from "./color-panel.tsx";
 import { cx, focusOuter, thinScroll } from "../common/lib.ts";
-import { clampPercent, parseColor } from "../parts/color.ts";
+import { clampPercent, parseColor } from "@ui/base-web/color";
 import { Field, type FieldTexts } from "../parts/field.tsx";
 import { fieldBox, fieldIcon, fieldInput, focusFieldInput } from "../parts/field-box.ts";
 import { floatingBox, floatingLayer, floatingMark } from "../parts/floating.ts";
 import { useCloseOnLock } from "../parts/use-close-on-lock.ts";
 import { useDraft } from "../parts/use-draft.ts";
-import { useFieldValue } from "../parts/use-field-value.ts";
+import { useFieldValue } from "@ui/base-web/field-value";
 import { usePopupContainer } from "../common/platform.tsx";
 
 export type ColorFieldProps = FieldTexts &

@@ -5,7 +5,7 @@ import { type Ref, useImperativeHandle, useRef } from "react";
 import { cx } from "../common/lib.ts";
 import { Field, type FieldTexts } from "../parts/field.tsx";
 import { canSlide, type SliderRange, sliderLeap, sliderSpots } from "../parts/slider-value.ts";
-import { useFieldValue } from "../parts/use-field-value.ts";
+import { useFieldValue } from "@ui/base-web/field-value";
 
 export type { SliderRange } from "../parts/slider-value.ts";
 

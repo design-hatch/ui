@@ -5,7 +5,7 @@ import { type ComponentProps, useImperativeHandle, useLayoutEffect, useRef, useS
 import { cx, thinScroll } from "../common/lib.ts";
 import { Field, type FieldTexts } from "../parts/field.tsx";
 import { fieldBox, fieldInput, focusFieldInput } from "../parts/field-box.ts";
-import { useFieldValue } from "../parts/use-field-value.ts";
+import { useFieldValue } from "@ui/base-web/field-value";
 import { usePointerDrag } from "../parts/use-pointer-drag.ts";
 
 export type TextAreaProps = Omit<

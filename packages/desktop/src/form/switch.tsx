@@ -4,7 +4,7 @@ import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import { type ComponentProps, useImperativeHandle, useRef } from "react";
 import { cx, focusOuter, layer } from "../common/lib.ts";
 import { switchMotion } from "../parts/transitions.ts";
-import { useFieldValue } from "../parts/use-field-value.ts";
+import { useFieldValue } from "@ui/base-web/field-value";
 import { Spinner } from "../feedback/spinner.tsx";
 
 /** 开关上没有文字，两个里至少写一个，读屏才知道它管什么。放在设置项里时，用设置项给的名称 */

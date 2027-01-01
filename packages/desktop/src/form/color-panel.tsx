@@ -23,7 +23,7 @@ import {
   isLight,
   parseColor,
   parseOpacity,
-} from "../parts/color.ts";
+} from "@ui/base-web/color";
 import { ErrorText } from "../parts/field.tsx";
 import { fieldBox, fieldInput, focusFieldInput } from "../parts/field-box.ts";
 import { useDraft } from "../parts/use-draft.ts";

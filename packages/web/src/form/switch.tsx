@@ -5,7 +5,7 @@ import { type ComponentProps, useImperativeHandle, useLayoutEffect, useRef } fro
 import { cx, focusRing, layer } from "../common/lib.ts";
 import { Spinner } from "../feedback/spinner.tsx";
 import { switchMotion } from "../parts/transitions.ts";
-import { useFieldValue } from "../parts/use-field-value.ts";
+import { useFieldValue } from "@ui/base-web/field-value";
 
 export type SwitchProps = Omit<
   ComponentProps<typeof BaseSwitch.Root>,

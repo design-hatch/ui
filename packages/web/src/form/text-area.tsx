@@ -5,7 +5,7 @@ import { type ComponentProps, useImperativeHandle, useLayoutEffect, useRef } fro
 import { Field, type FieldTexts } from "../parts/field.tsx";
 import { fieldBox, fieldInput } from "../common/field-box.ts";
 import { cx } from "../common/lib.ts";
-import { useFieldValue } from "../parts/use-field-value.ts";
+import { useFieldValue } from "@ui/base-web/field-value";
 
 export type TextAreaProps = Omit<
   ComponentProps<"textarea">,

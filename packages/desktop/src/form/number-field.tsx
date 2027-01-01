@@ -22,7 +22,7 @@ import {
   type Surface,
 } from "../parts/field-box.ts";
 import { createNumberDraft } from "../parts/number-draft.ts";
-import { useFieldValue } from "../parts/use-field-value.ts";
+import { useFieldValue } from "@ui/base-web/field-value";
 import { useLeaveOnPress } from "../parts/use-leave-on-press.ts";
 import { Tooltip } from "../feedback/tooltip.tsx";
 

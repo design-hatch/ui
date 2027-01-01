@@ -21,7 +21,7 @@ import { fieldBox, fieldIcon, type Surface } from "../parts/field-box.ts";
 import { floatingLayer } from "../parts/floating.ts";
 import { initials } from "../parts/typeahead.ts";
 import { useCloseOnLock } from "../parts/use-close-on-lock.ts";
-import { useFieldValue } from "../parts/use-field-value.ts";
+import { useFieldValue } from "@ui/base-web/field-value";
 import { useCloseOnBlur, usePopupContainer } from "../common/platform.tsx";
 
 export type SelectFieldProps<Value extends string> = FieldTexts & {

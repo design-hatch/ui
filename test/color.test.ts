@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hexToHsv, hsvToHex, parseColor } from "../packages/admin/src/parts/color.ts";
+import { hexToHsv, hsvToHex, parseColor } from "../packages/base-web/src/picker/color.ts";
 
 test("几种写法都认成 #RRGGBB，认不出来是 null", () => {
   for (const text of [

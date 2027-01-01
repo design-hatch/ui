@@ -22,7 +22,7 @@ import {
 import { FeatureIcon } from "../basic/feature-icon.tsx";
 import { Field } from "../parts/field.tsx";
 import { cx } from "../common/lib.ts";
-import { useFieldValue } from "../parts/use-field-value.ts";
+import { useFieldValue } from "@ui/base-web/field-value";
 
 export type ChoiceCardOption<Value extends string = string> = {
   value: Value;

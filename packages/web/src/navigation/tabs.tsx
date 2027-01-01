@@ -10,7 +10,7 @@ import { jumpTo } from "../parts/page-jump.ts";
 import { slideMotion } from "../parts/transitions.ts";
 import { useKeepInView } from "../parts/use-keep-in-view.ts";
 import { useReading } from "../parts/use-reading.ts";
-import { selectedOf, useSelectedSpot } from "../parts/use-selected-spot.ts";
+import { selectedOf, useSelectedSpot } from "@ui/base-web/selected-spot";
 
 type Face = {
   label: string;

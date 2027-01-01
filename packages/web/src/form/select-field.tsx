@@ -7,7 +7,7 @@ import { Field, type FieldTexts } from "../parts/field.tsx";
 import { fieldBox, fieldIcon } from "../common/field-box.ts";
 import { cx, focusInner, layer } from "../common/lib.ts";
 import { popMotion } from "../parts/transitions.ts";
-import { useFieldValue } from "../parts/use-field-value.ts";
+import { useFieldValue } from "@ui/base-web/field-value";
 
 export type SelectOption<Value extends string = string> = {
   value: Value;

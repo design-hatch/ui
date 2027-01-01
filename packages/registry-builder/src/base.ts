@@ -1,4 +1,4 @@
-// 移动端基础库的源码怎么放：src/ 按行为分目录，目录里直接放的文件就是对外的入口，
+// 基础库的源码怎么放：src/ 按行为分目录，目录里直接放的文件就是对外的入口，
 // internal/ 里的只给基础库自己用。入口和 package.json 的 exports 都从目录读，不另外登记。
 import { readdirSync } from "node:fs";
 import { resolve } from "node:path";

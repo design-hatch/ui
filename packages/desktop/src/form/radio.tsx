@@ -15,7 +15,7 @@ import {
 import { cx, focusOuter, layer } from "../common/lib.ts";
 import { ChoiceItem } from "../parts/choice-item.tsx";
 import { Field, type FieldTexts } from "../parts/field.tsx";
-import { useFieldValue } from "../parts/use-field-value.ts";
+import { useFieldValue } from "@ui/base-web/field-value";
 
 export type RadioOption<Value extends string = string> = {
   value: Value;

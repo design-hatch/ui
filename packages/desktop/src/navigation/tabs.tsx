@@ -6,7 +6,7 @@ import { Badge } from "../display/badge.tsx";
 import { cx, type IconComponent, lockedText } from "../common/lib.ts";
 import { slideMotion } from "../parts/transitions.ts";
 import { useKeepInView } from "../parts/use-keep-in-view.ts";
-import { selectedOf, useSelectedSpot } from "../parts/use-selected-spot.ts";
+import { selectedOf, useSelectedSpot } from "@ui/base-web/selected-spot";
 
 export type TabOption<Value extends string = string> = {
   value: Value;

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test, type TestContext } from "node:test";
 import { baseExports, listBase } from "../src/base.ts";
-import { BASE_DIR } from "../src/boundaries.ts";
+import { BASES } from "../src/boundaries.ts";
 import { root } from "../src/items.ts";
 
 /** 临时目录里摆一个基础库，files 是 src/ 里的文件 */
@@ -48,8 +48,9 @@ test("基础库里没进分类目录的、多了一层的、重名的文件都�
 
 // 仓库现在的代码
 
-test("基础库 package.json 的 exports 和 src/ 的目录一致", () => {
-  const dir = resolve(root, BASE_DIR);
-  const manifest = JSON.parse(readFileSync(resolve(dir, "package.json"), "utf8"));
-  assert.deepEqual(manifest.exports, baseExports(dir), "运行 pnpm gen:exports 更新");
-});
+for (const base of BASES)
+  test(`${base.name} package.json 的 exports 和 src/ 的目录一致`, () => {
+    const dir = resolve(root, base.dir);
+    const manifest = JSON.parse(readFileSync(resolve(dir, "package.json"), "utf8"));
+    assert.deepEqual(manifest.exports, baseExports(dir), "运行 pnpm gen:exports 更新");
+  });
