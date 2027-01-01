@@ -2,8 +2,8 @@
 
 import { Cookie } from "lucide-react";
 import { type ReactNode, type RefObject, useId, useLayoutEffect, useRef, useState } from "react";
+import { useFocusReturn } from "@ui/base-web/focus-return";
 import { Button } from "@ui/web/button";
-import { useFocusReturn } from "@ui/web/focus-return";
 import { cx, focusEdge, focusRing, pageWidth } from "@ui/web/lib";
 import { Switch } from "@ui/web/switch";
 import { riseMotion } from "@ui/web/motion";
@@ -47,7 +47,7 @@ export function CookieConsent<Value extends string>({
 }: CookieConsentProps<Value>) {
   const box = useRef<HTMLElement>(null);
   const titleId = useId();
-  const focusReturn = useFocusReturn(box, open);
+  const focusReturn = useFocusReturn(box, open, { keyboardOnly: true });
   useBottomSpace(box, open);
   // 每次打开都从头来，上一次还没存完的也不管了。关掉时留着样子慢慢淡出
   const [round, setRound] = useState({ open, count: 0 });

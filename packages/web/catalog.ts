@@ -91,5 +91,5 @@ export default {
       },
     },
   },
-  shared: ["action-target", "field", "focus-return", "lib", "motion", "nav-link"],
+  shared: ["action-target", "field", "lib", "motion", "nav-link"],
 } as const satisfies Catalog;

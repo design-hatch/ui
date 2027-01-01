@@ -164,7 +164,8 @@
 
 - `field`：`Field` 是上面说的表单项外框。里面放 Base UI 的控件或者 `DropZone`，出错、禁用的样子跟着它。
 - `motion`：自己拼浮层时的动效。`popMotion` 是小面板，`coverMotion` 是盖住整屏的一层，`riseMotion` 是一直留在页面里、用 `data-shown` 说明在不在的那种。
-- `focus-return`：`useFocusReturn` 让整块会消失的内容关掉以后，键盘焦点回到原来的地方。
+
+整块会消失的内容（横幅、Cookie 提示）关掉以后，键盘焦点要回到原来的地方，用基础库的 `useFocusReturn`，从 `@ui/base-web/focus-return` 引用，传 `keyboardOnly: true`。
 
 固定在页面底部的一块（Cookie 提示这种）出现时，把自己的高度写进 `<html>` 上的 `--ui-bottom-space`，回到顶部会往上让；再写上 `data-dialog` 和 `data-open`，手机上的轻提示会换到屏幕顶部，不挡它的按钮。要再固定一样东西在页面上（例如客服按钮），层级排在它们中间：回到顶部 30、顶部导航 40、Cookie 提示 45、对话框和菜单 50、轻提示 60。
 

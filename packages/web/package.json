@@ -37,7 +37,6 @@
     "./drop-zone": "./src/form/drop-zone.tsx",
     "./feature-icon": "./src/basic/feature-icon.tsx",
     "./field": "./src/common/field.tsx",
-    "./focus-return": "./src/common/focus-return.ts",
     "./icon-button": "./src/basic/icon-button.tsx",
     "./image": "./src/display/image.tsx",
     "./lib": "./src/common/lib.ts",

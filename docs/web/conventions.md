@@ -40,7 +40,7 @@
 - 键盘焦点用 `lib.ts` 的 `focusRing`（按钮、链接）、`focusEdge`（卡片、输入框）、`focusInner`（菜单项）；悬停和按下用 `layer`、`layerHover`。
 - Windows 的高对比度会去掉所有影子（`inset-ring` 也算），底色也都变成一样的。靠影子或底色才看得出边界、选中和停在哪一项的，补一条 `forced-colors:border` 或 `forced-colors:outline`；能聚焦的写成 `forced-colors:not-focus-visible:outline`，不盖住焦点框；同一处写了 `outline-none` 的，再补 `forced-colors:outline-solid`，不然画不出来。
 - 用底色画的线和点，高对比度下写 `forced-colors:bg-[CanvasText]`，选中的写 `forced-colors:bg-[Highlight]`；颜色本身就是内容的（二维码）写 `forced-colors:forced-color-adjust-none`。
-- 点了会整块消失的（横幅、公告条、Cookie 提示），用 `focus-return.ts` 把键盘焦点放回去。
+- 点了会整块消失的（横幅、公告条、Cookie 提示），用 `@ui/base-web/focus-return` 把键盘焦点放回去，传 `keyboardOnly: true`。
 
 ## 表单
 
