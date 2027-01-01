@@ -112,7 +112,8 @@ export function Field({
             )}
             {optional && <span className="text-ui-xs text-ui-text-tertiary">{optionalText}</span>}
             {top && trailing && (
-              <div className="ml-auto flex shrink-0 items-center gap-2 pl-2 text-ui-sm text-ui-text-secondary">
+              // -my-1：放小按钮时，标题行不比旁边的表单项高
+              <div className="-my-1 ml-auto flex shrink-0 items-center gap-2 pl-2 text-ui-sm text-ui-text-secondary">
                 {trailing}
               </div>
             )}
