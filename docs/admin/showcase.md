@@ -1,6 +1,12 @@
 # 管理后台：展示应用
 
-代码在 `apps/showcase-admin/src/`，用 Vite + React，分法和移动端相同：`demos/` 放示例，`layouts/` 放页面，照 `design/admin/admin-layouts.pen` 拼；`components/` 放用组件库拼的成品，几个页面都用的；`samples/` 是示例数据，只由 `layouts/screens/` 引用，页面里不引用。外壳用的就是这里的侧边菜单和顶部栏。
+代码在 `apps/showcase-admin/src/`，用 Vite + React，分法和移动端相同：`demos/` 放组件的示例，`combos/` 放成品的登记和示例，`layouts/` 放页面，照 `design/admin/admin-layouts.pen` 拼；`components/` 放用组件库拼的成品；`samples/` 是示例数据，页面里不引用，由 `layouts/screens/` 接上去。外壳用的就是这里的侧边菜单和顶部栏。
+
+左边的菜单有三组：
+
+- “组件”逐个看各种样子，分类和顺序照 `packages/admin/catalog.ts`。
+- “组合”看用组件库拼出来的成品，和组件一样能单独打开，例如 `/component/file-upload`、`/category/上传和导入`。
+- “页面”是拼成的整屏。
 
 命名、登记和不引用路由这几条各端相同，见[共用约定](../conventions.md#展示应用里的页面)。管理后台另外这些：
 
@@ -12,7 +18,9 @@
 
 ## 成品
 
-- `components/` 相当于项目里自己的 `components/`：组件库只给控件和容器，头像加时间的列表行、消息、上一条下一条的按钮这类带内容的由应用拼。只有一个页面用的，写在那个页面里。
+- `components/` 相当于项目里自己的 `components/`：组件库只给控件和容器，上传、看板卡片、操作记录、任务进度这类带内容的由应用拼，清单见[组件清单](components.md#不在组件库里的成品)。它只引用组件库和同目录的文件，换个项目能原样拿走；只有一个页面用的，写在那个页面里。
+- 原来在组件库里的，和单独看得出样子的，在 `combos/products.ts` 里分组登记，示例放 `combos/products/` 里同名的文件，一个文件导出一个组件。源码、登记和示例对不上，或者和组件重名，`pnpm check` 会报。
+- `page-states`、`meta-line` 这类要放进别的组件才看得出样子的不登记，在用到它们的页面和示例里看。
 - 没有内容、没有结果、没加载出来、没有权限的图标和说法在 `page-states.tsx`，页面只改和自己有关的那几句。
 
 ## 宽度不同时

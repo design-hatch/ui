@@ -4,8 +4,7 @@ import { Button } from "@ui/admin/button";
 import { CalendarEvent } from "@ui/admin/calendar-event";
 import { Checkbox } from "@ui/admin/checkbox";
 import { IconButton } from "@ui/admin/icon-button";
-import { PersonInfo, Popover } from "@ui/admin/popover";
-import { toast } from "@ui/admin/toast";
+import { Popover } from "@ui/admin/popover";
 import { Row } from "../../row";
 
 const text = "text-ui-sm text-ui-text-secondary";
@@ -77,30 +76,6 @@ export function PopoverDemo() {
             </ul>
             <p className={`border-t border-ui-border-default px-4 py-2 ${text}`}>一共 8 条</p>
           </div>
-        </Popover>
-      </Row>
-      <Row label="人员名片">
-        <Popover trigger={<Button variant="ghost">张三</Button>} openOnHover align="start">
-          <PersonInfo
-            name="张三"
-            department="产品部 · 设计组"
-            email="zhangsan@example.com"
-            phone="138 0000 0000"
-            actions={
-              <>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => toast.text("打开和张三的对话")}
-                >
-                  发消息
-                </Button>
-                <Button variant="outline" size="sm">
-                  查看资料
-                </Button>
-              </>
-            }
-          />
         </Popover>
       </Row>
     </>

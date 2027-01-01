@@ -1,15 +1,13 @@
 "use client";
 
 import { Ellipsis } from "lucide-react";
-import type { ComponentProps, ReactNode } from "react";
-import { Avatar } from "../display/avatar.tsx";
-import { BrandLogo } from "../basic/brand-logo.tsx";
+import type { ReactNode } from "react";
 import { DropdownMenu, MenuItem } from "./dropdown-menu.tsx";
-import { cx, focusInner, focusOuter, type IconComponent } from "../common/lib.ts";
+import { cx, focusInner, type IconComponent } from "../common/lib.ts";
 import { NavLink } from "../common/nav-link.tsx";
 
 export type TopBarProps = {
-  /** 左边：有侧边菜单时放面包屑；用顶部导航时放 TopBrand 和 TopMenu */
+  /** 左边：有侧边菜单时放面包屑；用顶部导航时放标志、组织名和 TopMenu */
   children?: ReactNode;
   /** 右边：全局搜索，还有 TopActions 包着的图标按钮和账号 */
   end?: ReactNode;
@@ -34,35 +32,9 @@ export function TopBar({ children, end, narrow = false }: TopBarProps) {
   );
 }
 
-/** 右边挨着的几个图标按钮，最后是 AvatarButton */
+/** 右边挨着的几个图标按钮，最后是账号的头像 */
 export const TopActions = ({ children }: { children: ReactNode }) => (
   <div className="flex shrink-0 items-center gap-1">{children}</div>
-);
-
-/** 顶部栏右端的头像，当作 DropdownMenu 的 trigger，展开账号菜单 */
-export function AvatarButton({
-  name,
-  src,
-  ...rest
-}: Omit<ComponentProps<"button">, "className" | "children"> & { name: string; src?: string }) {
-  return (
-    <button
-      type="button"
-      aria-label={`账号，${name}`}
-      {...rest}
-      className={cx("ml-2 rounded-ui-full", focusOuter)}
-    >
-      <Avatar name={name} src={src} />
-    </button>
-  );
-}
-
-/** 顶部导航最左边的标志和组织名 */
-export const TopBrand = ({ name, logo = <BrandLogo /> }: { name: string; logo?: ReactNode }) => (
-  <div className="flex shrink-0 items-center gap-2 pr-4">
-    {logo}
-    <span className="text-ui-lg font-semibold whitespace-nowrap text-ui-text-primary">{name}</span>
-  </div>
 );
 
 export type TopMenuItem = {

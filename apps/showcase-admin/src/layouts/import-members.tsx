@@ -4,9 +4,7 @@ import { Banner } from "@ui/admin/banner";
 import { Button } from "@ui/admin/button";
 import { Card } from "@ui/admin/card";
 import { DropZone } from "@ui/admin/drop-zone";
-import { UploadFileList } from "@ui/admin/file-upload";
 import { FormItem } from "@ui/admin/form-item";
-import { ImportResult } from "@ui/admin/import-result";
 import { PageHeader } from "@ui/admin/page-header";
 import { Pagination } from "@ui/admin/pagination";
 import { Radio, RadioGroup } from "@ui/admin/radio";
@@ -15,6 +13,8 @@ import { StatusDot } from "@ui/admin/status-dot";
 import { Steps } from "@ui/admin/steps";
 import { Table, type TableColumn } from "@ui/admin/table";
 import { toast } from "@ui/admin/toast";
+import { UploadFileList } from "../components/file-upload";
+import { ImportResult } from "../components/import-result";
 import { BackButton } from "../components/back-button";
 import { NoContent } from "../components/page-states";
 import { attempt, type Request } from "./attempt";
@@ -462,13 +462,13 @@ function ResultStep({
         }
       >
         {wrong.length === 0 ? (
-          <ImportResult type="success" title="导入完成" description={written} />
+          <ImportResult type="success" title="导入完成" message={written} />
         ) : (
           <>
             <ImportResult
               type="partial"
               title={`有 ${count(wrong.length)} 行没有导入`}
-              description={`${written}下载失败的行，改好后重新上传。`}
+              message={`${written}下载失败的行，改好后重新上传。`}
               actions={[{ label: "下载失败的行", onClick: () => downloadWrong(rows) }]}
             />
             <Table

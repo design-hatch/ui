@@ -3,7 +3,7 @@ import { Banner } from "@ui/admin/banner";
 import { Button } from "@ui/admin/button";
 import { FormItem } from "@ui/admin/form-item";
 import { PasswordField } from "@ui/admin/password-field";
-import { PasswordStrength } from "@ui/admin/password-strength";
+import { PasswordStrength } from "../components/password-strength";
 import { AccountTitle } from "./account-frame";
 import { PASSWORD_RULE, strength } from "./password-rules";
 import { type Submit, useSubmit } from "./use-submit";

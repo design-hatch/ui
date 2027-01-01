@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Ellipsis } from "lucide-react";
 import { useState } from "react";
+import { Avatar } from "@ui/admin/avatar";
 import { Button } from "@ui/admin/button";
 import { IconButton } from "@ui/admin/icon-button";
 import {
@@ -10,7 +11,6 @@ import {
   EditCell,
   NameCell,
   NumberCell,
-  PersonCell,
 } from "@ui/admin/table-cells";
 import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
@@ -38,12 +38,11 @@ export function TableCellsDemo() {
           </NameCell>
         </div>
       </Row>
-      <Row label="人员">
+      <Row label="名称前面放东西">
         <div className="text-ui-md text-ui-text-primary">
-          <PersonCell name="张三" />
-        </div>
-        <div className="text-ui-md text-ui-text-primary">
-          <PersonCell name="李四" description="lisi@example.com" />
+          <NameCell leading={<Avatar name="李四" size="sm" />} description="lisi@example.com">
+            李四
+          </NameCell>
         </div>
       </Row>
       <Row label="数字、时间">

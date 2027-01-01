@@ -3,7 +3,6 @@
 import { Menu } from "@base-ui/react/menu";
 import { Check, ChevronRight } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
-import { Avatar } from "../display/avatar.tsx";
 import { floatingBox, floatingLayer, groupLine, groupTitle, optionRow } from "../parts/floating.ts";
 import { useKeyText } from "../basic/kbd.tsx";
 import { cx, type IconComponent } from "../common/lib.ts";
@@ -18,7 +17,7 @@ export type DropdownMenuProps = {
   align?: "start" | "center" | "end";
   /** 最窄多少：sm 180，md 200，账号菜单用 lg（240） */
   width?: keyof typeof WIDTHS;
-  /** MenuItem、MenuDivider、MenuSub、MenuAccount、MenuChoices、MenuCheck */
+  /** MenuHeader、MenuItem、MenuDivider、MenuSub、MenuChoices、MenuCheck */
   children: ReactNode;
 };
 
@@ -164,18 +163,10 @@ export function MenuSub({ icon: Icon, label, detail, children }: MenuSubProps) {
   );
 }
 
-/** 账号菜单最上面的头像、姓名和邮箱 */
-export function MenuAccount({ name, email, src }: { name: string; email: string; src?: string }) {
-  return (
-    <div className="flex items-center gap-2 p-2">
-      <Avatar name={name} src={src} size="lg" />
-      <span className="flex min-w-0 flex-col">
-        <span className="truncate text-ui-md font-semibold text-ui-text-primary">{name}</span>
-        <span className="truncate text-ui-xs text-ui-text-secondary">{email}</span>
-      </span>
-    </div>
-  );
-}
+/** 菜单最上面不能点的一块，横着排，例如账号菜单里的头像和姓名 */
+export const MenuHeader = ({ children }: { children: ReactNode }) => (
+  <div className="flex items-center gap-2 p-2">{children}</div>
+);
 
 export type MenuChoicesProps<Value extends string> = {
   title?: string;

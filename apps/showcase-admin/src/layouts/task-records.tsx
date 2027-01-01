@@ -10,9 +10,10 @@ import { Pagination } from "@ui/admin/pagination";
 import { Progress } from "@ui/admin/progress";
 import { StatusDot, type StatusDotTone } from "@ui/admin/status-dot";
 import { Table, type TableColumn } from "@ui/admin/table";
-import { ActionsCell, DateCell, NameCell, PersonCell } from "@ui/admin/table-cells";
+import { ActionsCell, DateCell, NameCell } from "@ui/admin/table-cells";
 import { Tabs } from "@ui/admin/tabs";
 import { Tag } from "@ui/admin/tag";
+import { PersonCell } from "../components/person-cell";
 import type { TaskActions } from "./task-panel";
 import { isActive, percentOf, type TaskRecord, type TaskState } from "./task-store.ts";
 import { usePaged } from "./use-paged";
@@ -131,9 +132,9 @@ export function TaskRecords({ tasks, ...actions }: TaskActions & { tasks: readon
         band
         label="任务状态"
         items={[
-          { value: "all", label: "全部", count: tasks.length },
-          { value: "active", label: "进行中", count: count("active") },
-          { value: "failed", label: "失败", count: count("failed") },
+          { value: "all", label: "全部", badge: tasks.length },
+          { value: "active", label: "进行中", badge: count("active") },
+          { value: "failed", label: "失败", badge: count("failed") },
         ]}
         value={show}
         onValueChange={setShow}

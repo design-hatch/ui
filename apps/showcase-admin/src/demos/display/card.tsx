@@ -5,6 +5,7 @@ import { Card } from "@ui/admin/card";
 import { Checkbox } from "@ui/admin/checkbox";
 import { DropdownMenu, MenuItem } from "@ui/admin/dropdown-menu";
 import { IconButton } from "@ui/admin/icon-button";
+import { Tag } from "@ui/admin/tag";
 import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 
@@ -117,6 +118,23 @@ function Targets() {
         >
           <p className={text}>点底栏的按钮，不算点整张。</p>
         </Card>
+      </Row>
+      <Row label="拖动中、留在原位的占位">
+        {[{ dragging: true }, { placeholder: true }].map((state) => (
+          <Card
+            key={Object.keys(state)[0]}
+            {...state}
+            title="整理用户反馈"
+            badge={
+              <Tag size="sm" tone="success">
+                启用
+              </Tag>
+            }
+            className="w-66"
+          >
+            <p className={text}>只管样子，怎么拖由页面接。</p>
+          </Card>
+        ))}
       </Row>
     </>
   );

@@ -10,8 +10,7 @@ import {
   useState,
 } from "react";
 import { useRender } from "@base-ui/react/use-render";
-import { Avatar } from "../display/avatar.tsx";
-import { cx, focusOuter, isComposing } from "../common/lib.ts";
+import { cx, focusOuter, isComposing, mergeClasses } from "../common/lib.ts";
 import { Spinner } from "../feedback/spinner.tsx";
 import { TextField } from "../form/text-field.tsx";
 
@@ -23,34 +22,45 @@ const Description = ({ children }: { children: ReactNode }) => (
 
 export type NameCellProps = {
   children: string;
+  /** 名称前面，例如 sm 的头像，和两行字居中对齐 */
+  leading?: ReactNode;
   description?: ReactNode;
   /** 能点进详情时传路由的链接，例如 <Link to="/items/1" /> */
   render?: ReactElement;
+  classNames?: { title?: string };
 };
 
 /** 第一列的名称。能点进详情时，render 传路由的链接，例如 <Link to="/items/1" /> */
-export function NameCell({ children, description, render }: NameCellProps) {
+export function NameCell({ children, leading, description, render, classNames }: NameCellProps) {
   const name = useRender({
     defaultTagName: "span",
     render,
     props: {
       children,
       title: children,
-      className: cx(
-        "block w-fit max-w-full truncate font-medium",
+      className: mergeClasses(
+        "block w-fit max-w-full truncate font-ui-medium",
         render &&
           cx(
             "rounded-ui-xs transition-colors duration-ui-fast hover:text-ui-brand-text",
             focusOuter,
           ),
+        classNames?.title,
       ),
     },
   });
-  return (
+  const content = (
     <>
       {name}
       {description && <Description>{description}</Description>}
     </>
+  );
+  if (!leading) return content;
+  return (
+    <span className="flex items-center gap-2">
+      {leading}
+      <span className="min-w-0">{content}</span>
+    </span>
   );
 }
 
@@ -62,22 +72,6 @@ export const NumberCell = ({ children }: { children: string }) => (
 /** 时间：写成 2026-12-23 14:30 */
 export const DateCell = ({ children }: { children: string }) => (
   <span className="truncate font-ui-number text-ui-text-secondary tabular-nums">{children}</span>
-);
-
-export type PersonCellProps = {
-  name: string;
-  description?: string;
-  src?: string;
-};
-
-export const PersonCell = ({ name, description, src }: PersonCellProps) => (
-  <span className="flex items-center gap-2">
-    <Avatar name={name} src={src} size="sm" />
-    <span className="min-w-0">
-      <span className="block truncate">{name}</span>
-      {description && <Description>{description}</Description>}
-    </span>
-  </span>
 );
 
 /** 最后一列的操作：最多露出两个 <Button variant="ghost" size="sm" flush>，其余收进更多 */

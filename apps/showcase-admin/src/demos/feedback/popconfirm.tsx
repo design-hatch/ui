@@ -2,8 +2,9 @@ import { useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import { Popconfirm } from "@ui/admin/popconfirm";
 import { Table } from "@ui/admin/table";
-import { ActionsCell, PersonCell } from "@ui/admin/table-cells";
+import { ActionsCell } from "@ui/admin/table-cells";
 import { toast } from "@ui/admin/toast";
+import { PersonCell } from "../../components/person-cell";
 import { Row } from "../../row";
 
 const wait = () => new Promise<void>((resolve) => setTimeout(resolve, 1200));

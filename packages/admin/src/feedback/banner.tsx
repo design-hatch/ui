@@ -24,7 +24,13 @@ export type BannerProps = {
   /** 传了才有关闭，点了由页面把横幅拿掉。必须处理的不给关 */
   onClose?: () => void;
   className?: string;
-  classNames?: { title?: string; message?: string; actions?: string };
+  classNames?: {
+    /** 放标题和说明的那一块 */
+    content?: string;
+    title?: string;
+    message?: string;
+    actions?: string;
+  };
 };
 
 /** 横幅 Banner：放在页面内容最上方，问题解决前一直在。只影响一块内容时，放进那块内容里 */
@@ -52,34 +58,40 @@ export function Banner({
       )}
     >
       <StatusIcon tone={tone} />
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <div
-          className={mergeClasses(
-            "text-ui-md break-words text-ui-text-primary",
-            message && "font-ui-semibold",
-            classNames?.title,
-          )}
-        >
-          {title}
-        </div>
-        {message && (
+      {/* 操作放不下时换到文字下面：给 classNames.content 写一个最小宽度 */}
+      <div className="flex min-w-0 flex-1 flex-wrap gap-[inherit] [align-items:inherit]">
+        <div className={mergeClasses("flex min-w-0 flex-1 flex-col gap-0.5", classNames?.content)}>
           <div
             className={mergeClasses(
-              "text-ui-sm break-words text-ui-text-secondary",
-              classNames?.message,
+              "text-ui-md break-words text-ui-text-primary",
+              message && "font-ui-semibold",
+              classNames?.title,
             )}
           >
-            {message}
+            {title}
+          </div>
+          {message && (
+            <div
+              className={mergeClasses(
+                "text-ui-sm break-words text-ui-text-secondary",
+                classNames?.message,
+              )}
+            >
+              {message}
+            </div>
+          )}
+        </div>
+        {actions && (
+          <div
+            className={mergeClasses(
+              "flex h-fit shrink-0 gap-3 font-ui-medium",
+              classNames?.actions,
+            )}
+          >
+            {actions}
           </div>
         )}
       </div>
-      {actions && (
-        <div
-          className={mergeClasses("flex h-fit shrink-0 gap-3 font-ui-medium", classNames?.actions)}
-        >
-          {actions}
-        </div>
-      )}
       {onClose && (
         <button
           type="button"

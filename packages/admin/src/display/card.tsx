@@ -1,46 +1,67 @@
 "use client";
 
-import { type ReactNode, useId } from "react";
+import { type ComponentProps, type ReactNode, useId } from "react";
 import { ActionTarget, stretched, type Target } from "../common/action-target.tsx";
 import { cx, mergeClasses } from "../common/lib.ts";
 
-export type CardProps = Target & {
-  /** 右侧有锚点 Anchor 时写，跳过来用。焦点会放在整张卡上 */
-  id?: string;
-  /** 最上面，铺到卡片的三条边，被圆角裁切，例如一张图。高度由放进来的自己定 */
-  header?: ReactNode;
-  /** 不传就没有标题行 */
-  title?: ReactNode;
-  /** 标题后面的小字 */
-  description?: ReactNode;
-  /**
-   * 标题行右边：<Button variant="ghost" size="sm">查看全部</Button>，或者 sm 的图标按钮。
-   * 没有标题时浮在卡片的右上角
-   */
-  actions?: ReactNode;
-  /** 操作平时收着，鼠标或键盘停到卡片里才出现；触屏没有悬停，一直露着 */
-  actionsOnHover?: boolean;
-  /** 底部靠右的按钮，例如设置页里单独保存这一块 */
-  footer?: ReactNode;
-  /** 描一圈选中的边。点了是选中的，没选中时也要传 false，读屏才知道它能选 */
-  selected?: boolean;
-  /** 整张不能点，标题变淡 */
-  disabled?: boolean;
-  children?: ReactNode;
-  className?: string;
-  classNames?: {
-    /** 标题那一行：高度和左右留白 */
-    heading?: string;
-    title?: string;
-    /** 放内容的那一块。去掉留白就能放铺到边的表格 */
-    content?: string;
-    actions?: string;
-    footer?: string;
+type BoxProps = Omit<
+  ComponentProps<"section">,
+  "title" | "onClick" | "className" | "children" | "placeholder"
+>;
+
+/** 剩下的属性写在最外层，例如拖动要的 ref、style 和事件 */
+export type CardProps = BoxProps &
+  Target & {
+    /** 右侧有锚点 Anchor 时写，跳过来用。焦点会放在整张卡上 */
+    id?: string;
+    /** 最上面，铺到卡片的三条边，被圆角裁切，例如一张图。高度由放进来的自己定 */
+    header?: ReactNode;
+    /** 不传就没有标题行 */
+    title?: ReactNode;
+    /** 标题是第几级，默认 2。一列里的每一张，写 3 */
+    level?: 2 | 3 | 4;
+    /** 标题后面的标签、状态 */
+    badge?: ReactNode;
+    /** 标题后面的小字 */
+    description?: ReactNode;
+    /**
+     * 标题行右边：<Button variant="ghost" size="sm">查看全部</Button>，或者 sm 的图标按钮。
+     * 没有标题时浮在卡片的右上角
+     */
+    actions?: ReactNode;
+    /** 操作平时收着，鼠标或键盘停到卡片里才出现；触屏没有悬停，一直露着 */
+    actionsOnHover?: boolean;
+    /** 底部靠右的按钮，例如设置页里单独保存这一块 */
+    footer?: ReactNode;
+    /** 描一圈选中的边。点了是选中的，没选中时也要传 false，读屏才知道它能选 */
+    selected?: boolean;
+    /** 点整张就是选中。选不选由里面的勾选管、点开是别的事时传 false，读屏就不念“已按下” */
+    selectOnClick?: boolean;
+    /** 整张不能点，标题变淡 */
+    disabled?: boolean;
+    /** 正跟着鼠标走的那一张：抬起来，加影子。怎么拖由页面接 */
+    dragging?: boolean;
+    /** 拖动时留在原位的那一张：只剩虚线框，大小不变 */
+    placeholder?: boolean;
+    children?: ReactNode;
+    className?: string;
+    classNames?: {
+      /** 标题那一行：高度和左右留白 */
+      heading?: string;
+      title?: string;
+      /** 放内容的那一块。去掉留白就能放铺到边的表格 */
+      content?: string;
+      actions?: string;
+      footer?: string;
+    };
   };
-};
 
 const onHover =
   "opacity-0 transition-opacity duration-ui-fast group-hover/card:opacity-100 group-has-focus-visible/card:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100";
+
+/** 拖动时留在原位的：里面看不见，只剩虚线框 */
+const ghost =
+  "bg-ui-brand-subtle outline-1 -outline-offset-1 outline-ui-border-selected outline-dashed *:opacity-0";
 
 /**
  * 卡片 Card：给页面分区，也当能点的一张。白底描一圈细线，不加影子；卡片里不再套卡片。
@@ -51,25 +72,36 @@ export function Card({
   id,
   header,
   title,
+  level = 2,
+  badge,
   description,
   actions,
   actionsOnHover = false,
   footer,
   selected,
+  selectOnClick = true,
   disabled = false,
+  dragging = false,
+  placeholder = false,
   children,
   className,
   classNames,
-  ...target
+  href,
+  download,
+  onClick,
+  ...rest
 }: CardProps) {
   const titleId = useId();
   const titled = title !== undefined;
-  const live = !disabled && (target.href !== undefined || !!target.onClick);
+  const Title = `h${level}` as const;
+  const live = !disabled && (href !== undefined || !!onClick);
   const main = (content: ReactNode, look?: string) =>
     live ? (
       <ActionTarget
-        {...target}
-        pressed={selected}
+        href={href}
+        download={download}
+        onClick={onClick}
+        pressed={selectOnClick ? selected : undefined}
         className={cx(stretched, "after:rounded-ui-md", look)}
       >
         {content}
@@ -86,18 +118,25 @@ export function Card({
   );
   return (
     <section
+      {...rest}
       id={id}
       aria-labelledby={titled ? titleId : undefined}
       aria-disabled={disabled || undefined}
       className={mergeClasses(
-        "group/card relative isolate flex min-w-0 flex-col rounded-ui-md bg-ui-bg-surface ground-ui-surface outline-none",
-        // 描边盖在最上面，不然会被 header 里的图挡住
-        "after:pointer-events-none after:absolute after:inset-0 after:z-1 after:rounded-[inherit] after:transition-[box-shadow] after:duration-ui-fast",
-        selected
-          ? "after:inset-ring-2 after:inset-ring-ui-border-selected forced-colors:after:border-2"
+        "group/card relative isolate flex min-w-0 flex-col rounded-ui-md",
+        placeholder
+          ? ghost
           : cx(
-              "after:inset-ring after:inset-ring-ui-border-default forced-colors:after:border",
-              live && "hover:after:inset-ring-ui-border-strong",
+              "bg-ui-bg-surface ground-ui-surface outline-none",
+              // 描边盖在最上面，不然会被 header 里的图挡住
+              "after:pointer-events-none after:absolute after:inset-0 after:z-1 after:rounded-[inherit] after:transition-[box-shadow] after:duration-ui-fast",
+              selected
+                ? "after:inset-ring-2 after:inset-ring-ui-border-selected forced-colors:after:border-2"
+                : cx(
+                    "after:inset-ring after:inset-ring-ui-border-default forced-colors:after:border",
+                    live && !dragging && "hover:after:inset-ring-ui-border-strong",
+                  ),
+              dragging && "z-10 rotate-2 cursor-grabbing shadow-ui-lg",
             ),
         className,
       )}
@@ -110,7 +149,7 @@ export function Card({
             classNames?.heading,
           )}
         >
-          <h2
+          <Title
             id={titleId}
             className={mergeClasses(
               "min-w-0 truncate text-ui-lg font-ui-semibold text-ui-text-primary outline-none",
@@ -119,7 +158,8 @@ export function Card({
             )}
           >
             {main(title)}
-          </h2>
+          </Title>
+          {badge}
           {description && (
             <span className="min-w-0 truncate text-ui-sm text-ui-text-secondary">
               {description}

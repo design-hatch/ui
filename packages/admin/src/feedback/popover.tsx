@@ -1,9 +1,7 @@
 "use client";
 
 import { Popover as BasePopover } from "@base-ui/react/popover";
-import { Mail, Phone } from "lucide-react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
-import { Avatar } from "../display/avatar.tsx";
 import { floatingBox, floatingLayer } from "../parts/floating.ts";
 import { cx } from "../common/lib.ts";
 
@@ -61,7 +59,7 @@ export type PopoverProps = PopoverPlacement & {
   anchor?: Element | null;
   /** 鼠标停上去也打开。只用来看的内容才开，里面要填、要选的用点击 */
   openOnHover?: boolean;
-  /** 不写标题时，里面要有别的标题，例如 PersonInfo 的姓名 */
+  /** 不写标题时，里面要有别的标题，放 PopoverTitle */
   title?: string;
   /** 里面没有标题时，给读屏念的名称 */
   "aria-label"?: string;
@@ -121,47 +119,3 @@ export const PopoverTitle = ({ children }: { children: ReactNode }) => (
     {children}
   </BasePopover.Title>
 );
-
-export type PersonInfoProps = {
-  name: string;
-  src?: string;
-  /** 例如“产品部 · 设计组” */
-  department?: string;
-  email?: string;
-  phone?: string;
-  /** 一到两个 sm 按钮，平分一行，例如“发消息”“查看资料” */
-  actions?: ReactNode;
-};
-
-/** 人员名片，放进 Popover */
-export function PersonInfo({ name, src, department, email, phone, actions }: PersonInfoProps) {
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
-        <Avatar name={name} src={src} size="lg" />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <PopoverTitle>{name}</PopoverTitle>
-          {department && <p className="text-ui-sm text-ui-text-secondary">{department}</p>}
-        </div>
-      </div>
-      {(email || phone) && (
-        <ul className="flex flex-col gap-2">
-          {[
-            { key: "邮箱", icon: Mail, value: email },
-            { key: "电话", icon: Phone, value: phone },
-          ].map(
-            ({ key, icon: Icon, value }) =>
-              value && (
-                <li key={key} className="flex items-center gap-2 text-ui-sm text-ui-text-primary">
-                  <Icon size={14} className="shrink-0 text-ui-text-secondary" />
-                  <span className="sr-only">{key}</span>
-                  <span className="min-w-0 break-words">{value}</span>
-                </li>
-              ),
-          )}
-        </ul>
-      )}
-      {actions && <div className="flex gap-2 *:min-w-0 *:flex-1">{actions}</div>}
-    </div>
-  );
-}

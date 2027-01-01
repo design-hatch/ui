@@ -27,7 +27,7 @@
 ## 焦点和快捷键
 
 - 按钮点完会消失或换位置时，要写明焦点去哪里，不然键盘用户会回到页面开头。例子见 `side-menu.tsx`、`confirm-dialog.tsx` 的 `focusAfterConfirm`、`dialog.tsx` 和 `drawer.tsx` 的 `focusAfterClose`。
-- 横幅、任务进度这类整块会消失的，用 `focus-return.ts` 把焦点放回去。
+- 整块会消失的，用 `focus-return.ts` 的 `useFocusReturn` 把焦点放回去，横幅、浮动面板自己带着；一列里删掉一项、点完就没有的按钮，用 `useItemFocus`、`useFocusKeep` 写明去哪里。
 - 只在悬停时出现的操作，键盘停到那里时也要出现；触屏没有悬停，要一直露着。
 - 全局快捷键用 `use-shortcut.ts`。回车保存、Esc 取消这类按键，先用 `lib.ts` 的 `isComposing` 让开拼音输入。
 
@@ -45,4 +45,5 @@
 
 ## 上传和图表
 
-- 几种上传都用 `use-file-picker.tsx` 选文件；几种图表都用 `chart-parts.tsx` 的外框、配色和给读屏的表格，不各写一套。
+- 选文件都用 `DropZone`：虚线框用默认的样子，按钮、头像、图片格子这类自己排的用 `variant="plain"`，点得到的那一处放 `DropZoneInput`，写法见展示应用的 `components/file-upload.tsx`。没收下的原因在 `problem` 里，由放在里面的内容显示；真的报错了（`error`，或者表单项出错）才描红边。
+- 几种图表都用 `chart-parts.tsx` 的外框、配色和给读屏的表格，不各写一套。

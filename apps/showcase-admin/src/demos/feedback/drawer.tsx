@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Bot } from "lucide-react";
-import { ActivityItem, ActivityList } from "@ui/admin/activity-item";
 import { Button } from "@ui/admin/button";
 import { DescriptionList } from "@ui/admin/description-list";
 import { Divider } from "@ui/admin/divider";
@@ -13,6 +12,7 @@ import { Tag } from "@ui/admin/tag";
 import { TextArea } from "@ui/admin/text-area";
 import { TextField } from "@ui/admin/text-field";
 import { toast } from "@ui/admin/toast";
+import { ActivityItem, ActivityList } from "../../components/activity-item";
 import { SiblingButtons } from "../../components/sibling-buttons";
 import { wait } from "../../layouts/attempt";
 import { useLeaveGuard } from "../../layouts/leave-dialog";

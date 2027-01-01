@@ -1,8 +1,17 @@
 "use client";
 
-import { Fragment, type ReactNode, type Ref, useId, useLayoutEffect, useRef } from "react";
+import { EllipsisVertical } from "lucide-react";
+import {
+  type ComponentProps,
+  Fragment,
+  type ReactNode,
+  type Ref,
+  useId,
+  useLayoutEffect,
+  useRef,
+} from "react";
 import { Checkbox } from "../form/checkbox.tsx";
-import { cx } from "../common/lib.ts";
+import { cx, focusInner, layer, layerHover } from "../common/lib.ts";
 import {
   bodyCell,
   BodyRow,
@@ -37,7 +46,7 @@ export type TableColumn<Row> = {
   help?: string;
   /** 正按这一列筛选着，表头上标出来 */
   filtered?: boolean;
-  /** 表头右边的菜单，放 HeaderMenu */
+  /** 表头右边的菜单：DropdownMenu，按钮用 ColumnMenuButton。悬停在表头上、键盘停到时出现，触屏上一直露着 */
   menu?: ReactNode;
   /** 固定在左侧或右侧，横向滚动时不动。固定的列要写 width */
   pin?: "left" | "right";
@@ -511,3 +520,28 @@ const FIXED = {
 };
 const fixed = (place: Place, look: keyof typeof FIXED = "plain") =>
   cx(place.className, pinnedFill(place, FIXED[look]));
+
+export type ColumnMenuButtonProps = Omit<
+  ComponentProps<"button">,
+  "title" | "children" | "className"
+> & {
+  /** 这一列的名称，读屏用 */
+  title: string;
+};
+
+/** 列头菜单的按钮，当作 DropdownMenu 的 trigger，一起放进 TableColumn 的 menu */
+export const ColumnMenuButton = ({ title, ...rest }: ColumnMenuButtonProps) => (
+  <button
+    type="button"
+    aria-label={`“${title}”这一列的操作`}
+    {...rest}
+    className={cx(
+      "flex size-6 items-center justify-center rounded-ui-md text-ui-text-secondary",
+      layer,
+      layerHover,
+      focusInner,
+    )}
+  >
+    <EllipsisVertical size={14} />
+  </button>
+);

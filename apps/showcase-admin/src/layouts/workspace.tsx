@@ -8,9 +8,10 @@ import { cx, focusInner, type IconComponent, layer, layerHover } from "@ui/admin
 import { ListGroup } from "@ui/admin/list-item";
 import { PageHeader } from "@ui/admin/page-header";
 import { Table, type TableColumn } from "@ui/admin/table";
-import { ActionsCell, DateCell, NameCell, PersonCell } from "@ui/admin/table-cells";
+import { ActionsCell, DateCell, NameCell } from "@ui/admin/table-cells";
 import { Tabs } from "@ui/admin/tabs";
 import { Tag } from "@ui/admin/tag";
+import { PersonCell } from "../components/person-cell";
 import { NoContent } from "../components/page-states";
 import { PersonRow } from "../components/person-row";
 import { dayText, greeting } from "./day-text";
@@ -194,8 +195,8 @@ export function Workspace({
                 <Tabs
                   label="待我处理"
                   items={[
-                    { value: "approve", label: "待审批", count: lists.approve.length },
-                    { value: "fill", label: "待填写", count: lists.fill.length },
+                    { value: "approve", label: "待审批", badge: lists.approve.length },
+                    { value: "fill", label: "待填写", badge: lists.fill.length },
                     { value: "done", label: "已处理" },
                   ]}
                   value={tab}

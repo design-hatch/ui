@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { UploadFile } from "@ui/admin/file-upload";
+import type { UploadFile } from "../components/file-upload";
 import { attempt, wait } from "./attempt";
 import { changesOf, type Content } from "./content";
 import type { ContentRecord } from "./content-records";

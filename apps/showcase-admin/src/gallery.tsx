@@ -1,39 +1,69 @@
 import type { ComponentType } from "react";
 import catalog from "../../../packages/admin/catalog";
+import { PRODUCTS } from "./combos/products";
+
+type Entry = {
+  name: string;
+  title: string;
+  /** 目录里的分组名：组件是分类，成品是 combos/products.ts 里的分组 */
+  category: string;
+  /** 示例文件的路径 */
+  path: string;
+};
 
 const groups = Object.entries(catalog.groups);
 
 /** 分类名，顺序按 catalog.ts */
 export const CATEGORIES = groups.map(([, { title }]) => title);
 export type Category = (typeof CATEGORIES)[number];
+/** 成品的分组名，顺序按 combos/products.ts */
+export const PRODUCT_GROUPS = Object.keys(PRODUCTS) as (keyof typeof PRODUCTS)[];
 
-/** 对外的组件，顺序按 catalog.ts。group 是分类的目录名 */
-const components = groups.flatMap(([group, { title: category, components }]) =>
-  Object.entries(components).map(([name, { title }]) => ({ name, title, category, group })),
+const entries: readonly Entry[] = [
+  ...groups.flatMap(([group, { title: category, components }]) =>
+    Object.entries(components).map(([name, { title }]) => ({
+      name,
+      title,
+      category,
+      path: `./demos/${group}/${name}.tsx`,
+    })),
+  ),
+  ...Object.entries(PRODUCTS).flatMap(([category, items]) =>
+    Object.entries(items).map(([name, title]) => ({
+      name,
+      title,
+      category,
+      path: `./combos/products/${name}.tsx`,
+    })),
+  ),
+];
+
+/** 一个分类里的组件，或者一个分组里的成品 */
+export const componentsIn = (category: string) =>
+  entries.filter((entry) => entry.category === category);
+
+/** 按名字找组件或成品，两样不重名 */
+export const findComponent = (name: string) => entries.find((entry) => entry.name === name);
+
+/** 每个文件只导出一个组件，文件和组件、成品同名。新增示例不用改这里 */
+const demos = import.meta.glob<Record<string, ComponentType>>(
+  ["./demos/*/*.tsx", "./combos/products/*.tsx"],
+  { eager: true },
 );
 
-export const componentsIn = (category: Category) =>
-  components.filter((component) => component.category === category);
-
-export const findComponent = (name: string) =>
-  components.find((component) => component.name === name);
-
-/** demos/ 里的示例，分类目录和组件的一样，每个文件只导出一个组件，文件和组件同名。新增示例不用改这里 */
-const demos = import.meta.glob<Record<string, ComponentType>>("./demos/*/*.tsx", { eager: true });
-
-/** 逐个排出组件的示例 */
+/** 逐个排出组件、成品的示例 */
 export function Gallery({ names }: { names: readonly string[] }) {
   if (names.length === 0)
     return <p className="p-6 text-ui-md text-ui-text-secondary">这一类还没做。</p>;
   return (
     <div className="flex flex-col gap-10 p-6">
       {names.map((name) => {
-        const component = findComponent(name);
-        const [Demo] = Object.values(demos[`./demos/${component?.group}/${name}.tsx`] ?? {});
+        const entry = findComponent(name);
+        const [Demo] = Object.values(demos[entry?.path ?? ""] ?? {});
         return (
           Demo && (
             <section key={name} id={name} className="flex flex-col gap-4">
-              <h2 className="text-ui-xl font-semibold text-ui-text-primary">{component?.title}</h2>
+              <h2 className="text-ui-xl font-semibold text-ui-text-primary">{entry?.title}</h2>
               <Demo />
             </section>
           )

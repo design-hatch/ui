@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ActionTarget, type Target } from "@ui/admin/action-target";
-import { BrandLogo } from "@ui/admin/brand-logo";
 import { cx, focusOuter } from "@ui/admin/lib";
+import { BrandLogo } from "../components/brand-logo";
 
 export type AccountFrameProps = {
   product: string;

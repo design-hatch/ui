@@ -2,10 +2,12 @@ import { Bell, CircleQuestionMark, Menu, Search } from "lucide-react";
 import { useState } from "react";
 import { Avatar } from "@ui/admin/avatar";
 import { Breadcrumb } from "@ui/admin/breadcrumb";
-import { DropdownMenu, MenuAccount, MenuItem } from "@ui/admin/dropdown-menu";
+import { DropdownMenu, MenuItem } from "@ui/admin/dropdown-menu";
 import { IconButton } from "@ui/admin/icon-button";
 import { SearchField } from "@ui/admin/search-field";
-import { AvatarButton, TopActions, TopBar, TopBrand, TopMenu } from "@ui/admin/top-bar";
+import { TopActions, TopBar, TopMenu } from "@ui/admin/top-bar";
+import { TopBrand } from "../../components/brand-logo";
+import { AvatarButton, MenuAccount } from "../../components/account-button";
 
 const HERE = "/component/top-bar";
 const item = (label: string) => ({ key: label, label, href: HERE });

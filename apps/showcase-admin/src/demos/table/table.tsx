@@ -3,7 +3,6 @@ import { useState } from "react";
 import { Button } from "@ui/admin/button";
 import { Card } from "@ui/admin/card";
 import { Checkbox } from "@ui/admin/checkbox";
-import { HeaderMenu } from "@ui/admin/header-menu";
 import { IconButton } from "@ui/admin/icon-button";
 import { Pagination } from "@ui/admin/pagination";
 import { SelectField } from "@ui/admin/select-field";
@@ -16,10 +15,11 @@ import {
   EditCell,
   NameCell,
   NumberCell,
-  PersonCell,
 } from "@ui/admin/table-cells";
 import { TextField } from "@ui/admin/text-field";
 import { toast } from "@ui/admin/toast";
+import { HeaderMenu } from "../../components/header-menu";
+import { PersonCell } from "../../components/person-cell";
 import { LoadFailed, NoContent, NoResult } from "../../components/page-states";
 import {
   type Content,

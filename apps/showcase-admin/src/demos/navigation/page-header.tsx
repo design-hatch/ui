@@ -4,7 +4,7 @@ import { Button } from "@ui/admin/button";
 import { IconButton } from "@ui/admin/icon-button";
 import { PageHeader } from "@ui/admin/page-header";
 import { Tag } from "@ui/admin/tag";
-import { ViewBar } from "@ui/admin/view-bar";
+import { ViewBar } from "../../components/view-bar";
 import { BackButton } from "../../components/back-button";
 import { MetaLine } from "../../components/meta-line";
 

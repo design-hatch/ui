@@ -1,12 +1,12 @@
 import { Bell, Lock, Palette, User } from "lucide-react";
 import { useState } from "react";
-import { AvatarUpload } from "@ui/admin/avatar-upload";
 import { Card } from "@ui/admin/card";
 import { FormItem } from "@ui/admin/form-item";
 import { Radio, RadioGroup } from "@ui/admin/radio";
 import { SelectField } from "@ui/admin/select-field";
 import { TextField } from "@ui/admin/text-field";
 import { toast } from "@ui/admin/toast";
+import { AvatarUpload } from "../components/avatar-upload";
 import { attempt, type Request } from "./attempt";
 import { ChangePassword } from "./change-password";
 import { atMost, need, type Rules } from "./form-check.ts";

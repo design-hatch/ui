@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Table, type TableColumn } from "@ui/admin/table";
-import { DateCell, NameCell, NumberCell, PersonCell } from "@ui/admin/table-cells";
+import { DateCell, NameCell, NumberCell } from "@ui/admin/table-cells";
+import { PersonCell } from "../components/person-cell";
 import { formatAmount } from "./content";
 import { useScreen } from "./use-screen";
 

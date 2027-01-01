@@ -1,27 +1,33 @@
 import { Outlet, useLocation } from "@tanstack/react-router";
 import {
   ChartColumn,
+  Columns3,
   Info,
+  Kanban,
   LayoutTemplate,
+  MessageSquare,
   Navigation,
   Palette,
   Shapes,
+  Stamp,
   Sun,
   Table2,
   TextCursorInput,
+  Upload,
+  Users,
 } from "lucide-react";
 import { useState } from "react";
 import { Breadcrumb } from "@ui/admin/breadcrumb";
 import { DropdownMenu, MenuChoices } from "@ui/admin/dropdown-menu";
 import { IconButton } from "@ui/admin/icon-button";
 import type { IconComponent } from "@ui/admin/lib";
-import { OrgSwitcher } from "@ui/admin/org-switcher";
 import { SideMenu } from "@ui/admin/side-menu";
 import { TopActions, TopBar } from "@ui/admin/top-bar";
-import { CATEGORIES, type Category, componentsIn } from "./gallery";
+import { OrgSwitcher } from "./components/org-switcher";
+import { CATEGORIES, type Category, componentsIn, PRODUCT_GROUPS } from "./gallery";
 import { APPEARANCES, setAppearance, useAppearance } from "./theme";
 
-const ICONS: Record<Category, IconComponent> = {
+const ICONS: Record<Category | (typeof PRODUCT_GROUPS)[number], IconComponent> = {
   基础: Shapes,
   表单: TextCursorInput,
   导航: Navigation,
@@ -29,24 +35,41 @@ const ICONS: Record<Category, IconComponent> = {
   展示: Palette,
   图表: ChartColumn,
   反馈: Info,
+  标志: Stamp,
+  组织和人: Users,
+  上传和导入: Upload,
+  卡片和看板: Kanban,
+  记录和消息: MessageSquare,
+  视图和列: Columns3,
 };
+
+/** 菜单里的一类：第一项排在一页看，下面逐个看 */
+const folder = (category: keyof typeof ICONS) => ({
+  key: category,
+  label: category,
+  icon: ICONS[category],
+  children: [
+    { key: `/category/${category}`, href: `/category/${category}`, label: "排在一页看" },
+    ...componentsIn(category).map(({ name, title }) => ({
+      key: `/component/${name}`,
+      href: `/component/${name}`,
+      label: title,
+    })),
+  ],
+});
+
+const COMPONENTS = CATEGORIES.map(folder);
+const COMBOS = PRODUCT_GROUPS.map(folder);
+const FOLDERS = [...COMPONENTS, ...COMBOS];
 
 const GROUPS = [
   {
     label: "组件",
-    items: CATEGORIES.map((category) => ({
-      key: category,
-      label: category,
-      icon: ICONS[category],
-      children: [
-        { key: `/category/${category}`, href: `/category/${category}`, label: "排在一页看" },
-        ...componentsIn(category).map(({ name, title }) => ({
-          key: `/component/${name}`,
-          href: `/component/${name}`,
-          label: title,
-        })),
-      ],
-    })),
+    items: COMPONENTS,
+  },
+  {
+    label: "组合",
+    items: COMBOS,
   },
   {
     label: "页面",
@@ -59,11 +82,8 @@ export function Shell() {
   const path = decodeURIComponent(useLocation({ select: ({ pathname }) => pathname }));
   const appearance = useAppearance();
   const [collapsed, setCollapsed] = useState(false);
-  const parent = GROUPS[0]?.items.find(
-    (item) => "children" in item && item.children.some(({ key }) => key === path),
-  );
-  const own =
-    parent && "children" in parent ? parent.children.find(({ key }) => key === path) : undefined;
+  const parent = FOLDERS.find(({ children }) => children.some(({ key }) => key === path));
+  const own = parent?.children.find(({ key }) => key === path);
   return (
     <div className="flex h-dvh">
       <SideMenu

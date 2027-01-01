@@ -6,9 +6,10 @@ import { IconButton } from "@ui/admin/icon-button";
 import { Progress } from "@ui/admin/progress";
 import { StatusDot } from "@ui/admin/status-dot";
 import type { TableColumn } from "@ui/admin/table";
-import { ActionsCell, DateCell, NameCell, NumberCell, PersonCell } from "@ui/admin/table-cells";
+import { ActionsCell, DateCell, NameCell, NumberCell } from "@ui/admin/table-cells";
 import { Tag } from "@ui/admin/tag";
 import { toast } from "@ui/admin/toast";
+import { PersonCell } from "../components/person-cell";
 import { type Content, formatAmount, STATUS_TONES } from "./content";
 
 export type ContentActions = {

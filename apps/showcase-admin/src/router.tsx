@@ -7,7 +7,14 @@ import {
   redirect,
 } from "@tanstack/react-router";
 import { NoResult } from "./components/page-states";
-import { CATEGORIES, type Category, componentsIn, findComponent, Gallery } from "./gallery";
+import {
+  CATEGORIES,
+  type Category,
+  componentsIn,
+  findComponent,
+  Gallery,
+  PRODUCT_GROUPS,
+} from "./gallery";
 import { LayoutList } from "./layout-list";
 import { SCREENS } from "./layouts/catalog";
 import { Tasks } from "./layouts/screens/tasks";
@@ -36,7 +43,7 @@ const categoryRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/category/$category",
   loader: ({ params }) => {
-    const category = CATEGORIES.find((name) => name === params.category);
+    const category = [...CATEGORIES, ...PRODUCT_GROUPS].find((name) => name === params.category);
     if (!category) throw notFound();
     return category;
   },

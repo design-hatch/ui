@@ -13,11 +13,12 @@ import { SearchField } from "@ui/admin/search-field";
 import { SelectField } from "@ui/admin/select-field";
 import { StatusDot } from "@ui/admin/status-dot";
 import { Table, type TableColumn } from "@ui/admin/table";
-import { ActionsCell, DateCell, PersonCell } from "@ui/admin/table-cells";
+import { ActionsCell, DateCell } from "@ui/admin/table-cells";
 import { TableToolbar } from "@ui/admin/table-toolbar";
 import { Tabs } from "@ui/admin/tabs";
 import { Tag } from "@ui/admin/tag";
 import { toast } from "@ui/admin/toast";
+import { PersonCell } from "../components/person-cell";
 import { NoResult } from "../components/page-states";
 import { attempt, type Request } from "./attempt";
 import { dayText } from "./day-text.ts";
@@ -442,9 +443,9 @@ export function OrgMembers({
         band
         label="成员状态"
         items={[
-          { value: "all", label: "全部", count: people.length },
-          { value: "pending", label: "待加入", count: countOf("pending") },
-          { value: "stopped", label: "已停用", count: countOf("stopped") },
+          { value: "all", label: "全部", badge: people.length },
+          { value: "pending", label: "待加入", badge: countOf("pending") },
+          { value: "stopped", label: "已停用", badge: countOf("stopped") },
         ]}
         value={filter.show}
         onValueChange={(show) => refilter({ show })}

@@ -1,9 +1,9 @@
 import { Ellipsis } from "lucide-react";
 import { type ReactNode, type Ref, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import { IconButton } from "@ui/admin/icon-button";
-import { ObjectCard } from "@ui/admin/object-card";
 import { SkeletonGroup, SkeletonBlock } from "@ui/admin/skeleton";
 import { Tag } from "@ui/admin/tag";
+import { ObjectCard } from "../components/object-card";
 import { type Content, STATUS_TONES } from "./content";
 import { type ContentActions, ContentMenu } from "./content-columns";
 import { timeAgo } from "./content-filter";

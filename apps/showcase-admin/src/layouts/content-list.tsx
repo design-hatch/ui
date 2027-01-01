@@ -19,7 +19,7 @@ import { Pagination } from "@ui/admin/pagination";
 import { SegmentedControl } from "@ui/admin/segmented-control";
 import { Table, type TableSort } from "@ui/admin/table";
 import { toast } from "@ui/admin/toast";
-import { ViewBar } from "@ui/admin/view-bar";
+import { ViewBar } from "../components/view-bar";
 import { NoContent, NoResult } from "../components/page-states";
 import { attempt } from "./attempt";
 import type { Content } from "./content";

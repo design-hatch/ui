@@ -12,31 +12,19 @@ import {
 import { type ReactNode, useRef, useState } from "react";
 import { Breadcrumb, type BreadcrumbItem } from "@ui/admin/breadcrumb";
 import { type CommandItem, CommandPalette } from "@ui/admin/command-palette";
-import {
-  DropdownMenu,
-  MenuAccount,
-  MenuChoices,
-  MenuDivider,
-  MenuItem,
-  MenuSub,
-} from "@ui/admin/dropdown-menu";
+import { DropdownMenu, MenuChoices, MenuDivider, MenuItem, MenuSub } from "@ui/admin/dropdown-menu";
 import { useFocusKeep } from "@ui/admin/focus-return";
 import { IconButton } from "@ui/admin/icon-button";
 import { cx, focusInner, layer, layerHover } from "@ui/admin/lib";
 import { NavLink } from "@ui/admin/nav-link";
-import { type Org, OrgSwitcher } from "@ui/admin/org-switcher";
 import { TitleInBar } from "@ui/admin/page-header";
 import { SearchButton } from "@ui/admin/search-field";
 import { SideMenu, SideMenuDrawer, type SideMenuGroup } from "@ui/admin/side-menu";
 import { toast } from "@ui/admin/toast";
-import {
-  AvatarButton,
-  TopActions,
-  TopBar,
-  TopBrand,
-  TopMenu,
-  type TopMenuItem,
-} from "@ui/admin/top-bar";
+import { TopActions, TopBar, TopMenu, type TopMenuItem } from "@ui/admin/top-bar";
+import { type Org, OrgSwitcher } from "../components/org-switcher";
+import { TopBrand } from "../components/brand-logo";
+import { AvatarButton, MenuAccount } from "../components/account-button";
 import { APPEARANCES, setAppearance, useAppearance } from "../theme";
 import { useScreen } from "./use-screen";
 

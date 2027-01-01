@@ -49,7 +49,7 @@ export function ContentDetailTabs({
         items={(
           [
             { value: "basic", label: "基本信息" },
-            { value: "members", label: "成员", count: members.members.length },
+            { value: "members", label: "成员", badge: members.members.length },
             { value: "access", label: "权限" },
             { value: "records", label: "操作记录" },
           ] as const

@@ -21,7 +21,7 @@ export function useMessageTab(messages: readonly Message[], tabs: readonly Messa
       setHandled(new Set());
     },
     /** 给 Tabs 用 */
-    items: tabs.map((value) => ({ value, label: LABELS[value], count: counts[value] })),
+    items: tabs.map((value) => ({ value, label: LABELS[value], badge: counts[value] })),
     found: inTab(messages, tab, handled),
     /** 要处理这一条了，处理完也先留在这一类里 */
     keep: ({ id }: Message) => setHandled((before) => new Set(before).add(id)),

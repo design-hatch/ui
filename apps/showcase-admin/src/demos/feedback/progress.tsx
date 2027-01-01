@@ -28,6 +28,10 @@ export function ProgressDemo() {
           <Progress key={item.state} type="ring" {...item} value={value} />
         ))}
       </Row>
+      <Row label="分段">
+        <Progress label="第 1 步，共 3 步" segments={3} value={33} className="w-60" />
+        <Progress label="中" segments={3} value={67} tone="warning" className="w-60" />
+      </Row>
       <Row label="改进度">
         <Button variant="outline" onClick={() => setValue(Math.max(0, value - 16))}>
           减 16
