@@ -2,9 +2,11 @@ import { Outlet, useLocation } from "@tanstack/react-router";
 import {
   ChartColumn,
   Columns3,
+  Grid3x3,
   Info,
   Kanban,
   LayoutTemplate,
+  Menu,
   MessageSquare,
   Navigation,
   Palette,
@@ -21,13 +23,16 @@ import { Breadcrumb } from "@ui/admin/breadcrumb";
 import { DropdownMenu, MenuChoices } from "@ui/admin/dropdown-menu";
 import { IconButton } from "@ui/admin/icon-button";
 import type { IconComponent } from "@ui/admin/lib";
-import { SideMenu } from "@ui/admin/side-menu";
+import { SideMenu, SideMenuDrawer } from "@ui/admin/side-menu";
 import { TopActions, TopBar } from "@ui/admin/top-bar";
 import { OrgSwitcher } from "./components/org-switcher";
-import { CATEGORIES, type Category, componentsIn, PRODUCT_GROUPS } from "./gallery";
+import { CATEGORIES, type Category, componentsIn, MATRIX_GROUP, PRODUCT_GROUPS } from "./gallery";
 import { APPEARANCES, setAppearance, useAppearance } from "./theme";
 
-const ICONS: Record<Category | (typeof PRODUCT_GROUPS)[number], IconComponent> = {
+const ICONS: Record<
+  Category | typeof MATRIX_GROUP | (typeof PRODUCT_GROUPS)[number],
+  IconComponent
+> = {
   基础: Shapes,
   表单: TextCursorInput,
   导航: Navigation,
@@ -35,6 +40,7 @@ const ICONS: Record<Category | (typeof PRODUCT_GROUPS)[number], IconComponent> =
   展示: Palette,
   图表: ChartColumn,
   反馈: Info,
+  矩阵: Grid3x3,
   标志: Stamp,
   组织和人: Users,
   上传和导入: Upload,
@@ -59,7 +65,7 @@ const folder = (category: keyof typeof ICONS) => ({
 });
 
 const COMPONENTS = CATEGORIES.map(folder);
-const COMBOS = PRODUCT_GROUPS.map(folder);
+const COMBOS = [folder(MATRIX_GROUP), ...PRODUCT_GROUPS.map(folder)];
 const FOLDERS = [...COMPONENTS, ...COMBOS];
 
 const GROUPS = [
@@ -82,25 +88,40 @@ export function Shell() {
   const path = decodeURIComponent(useLocation({ select: ({ pathname }) => pathname }));
   const appearance = useAppearance();
   const [collapsed, setCollapsed] = useState(false);
+  const [opened, setOpened] = useState(false);
   const parent = FOLDERS.find(({ children }) => children.some(({ key }) => key === path));
   const own = parent?.children.find(({ key }) => key === path);
+  const menu = {
+    header: (
+      <OrgSwitcher
+        orgs={[{ id: "admin", name: "管理后台组件", plan: "组件和页面" }]}
+        value="admin"
+        onValueChange={() => {}}
+      />
+    ),
+    groups: GROUPS,
+    current: path,
+  };
   return (
     <div className="flex h-dvh">
       <SideMenu
-        header={
-          <OrgSwitcher
-            orgs={[{ id: "admin", name: "管理后台组件", plan: "组件和页面" }]}
-            value="admin"
-            onValueChange={() => {}}
-          />
-        }
-        groups={GROUPS}
-        current={path}
+        {...menu}
         collapsed={collapsed}
         onCollapsedChange={setCollapsed}
+        className="max-md:hidden"
       />
+      {/* 手机上从左边滑出来 */}
+      <SideMenuDrawer {...menu} open={opened} onOpenChange={setOpened} />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar
+          leading={
+            <IconButton
+              icon={Menu}
+              label="打开菜单"
+              className="md:hidden"
+              onClick={() => setOpened(true)}
+            />
+          }
           trailing={
             <TopActions>
               <DropdownMenu

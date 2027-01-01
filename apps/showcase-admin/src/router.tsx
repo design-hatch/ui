@@ -13,6 +13,7 @@ import {
   componentsIn,
   findComponent,
   Gallery,
+  MATRIX_GROUP,
   PRODUCT_GROUPS,
 } from "./gallery";
 import { LayoutList } from "./layout-list";
@@ -43,7 +44,9 @@ const categoryRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/category/$category",
   loader: ({ params }) => {
-    const category = [...CATEGORIES, ...PRODUCT_GROUPS].find((name) => name === params.category);
+    const category = [...CATEGORIES, MATRIX_GROUP, ...PRODUCT_GROUPS].find(
+      (name) => name === params.category,
+    );
     if (!category) throw notFound();
     return category;
   },
