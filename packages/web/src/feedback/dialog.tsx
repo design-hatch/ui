@@ -212,8 +212,9 @@ export function Dialog({
               {actions && (
                 <div
                   ref={buttons}
+                  // 按钮多、字长，一行放不下时换行，不伸到面板外面
                   className={mergeClasses(
-                    "flex shrink-0 flex-col-reverse gap-3 px-4 pt-6 ui-tablet:flex-row ui-tablet:justify-end ui-tablet:px-8",
+                    "flex shrink-0 flex-col-reverse gap-3 px-4 pt-6 ui-tablet:flex-row ui-tablet:flex-wrap ui-tablet:justify-end ui-tablet:px-8",
                     classNames?.actions,
                   )}
                 >
