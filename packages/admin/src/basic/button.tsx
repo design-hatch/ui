@@ -82,14 +82,14 @@ const shapeClass = (size: ButtonSize) =>
   );
 
 /**
- * 没有留白的：悬停的底色往两边多出 6，高对比度下的边描在外面，都不贴着字。
+ * 没有留白的：悬停的底色往两边多出 6，键盘焦点和高对比度下的边描在外面、隔 2，都不贴着字。
  * 要写在悬停那一层的后面，不然会被它盖掉
  */
 const FLUSH =
-  "rounded-ui-sm px-0 after:-inset-x-1.5 forced-colors:border-0 forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:outline-offset-2";
+  "rounded-ui-sm px-0 outline-offset-2 after:-inset-x-1.5 forced-colors:border-0 forced-colors:not-focus-visible:outline";
 /** 同上，在表格的 ActionsCell 里时 */
 const FLUSH_IN_ACTIONS =
-  "in-data-action-cell:rounded-ui-sm in-data-action-cell:px-0 in-data-action-cell:after:-inset-x-1.5 in-data-action-cell:forced-colors:border-0 in-data-action-cell:forced-colors:not-focus-visible:outline in-data-action-cell:forced-colors:not-focus-visible:outline-offset-2";
+  "in-data-action-cell:rounded-ui-sm in-data-action-cell:px-0 in-data-action-cell:outline-offset-2 in-data-action-cell:after:-inset-x-1.5 in-data-action-cell:forced-colors:border-0 in-data-action-cell:forced-colors:not-focus-visible:outline";
 
 const flushClass = (variant: ButtonVariant, flush?: boolean) =>
   flush ? FLUSH : variant === "ghost" && FLUSH_IN_ACTIONS;
