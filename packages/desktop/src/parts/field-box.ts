@@ -9,25 +9,22 @@ const SIZES: Record<FieldSize, string> = {
   lg: "min-h-ui-control-md rounded-ui-lg px-4",
 };
 
-// 框里的键帽换成另一组颜色，见 theme.css
-const KEYS =
-  "[--ui-kbd-bg:var(--ui-field-kbd-bg)] [--ui-kbd-shadow:var(--ui-field-kbd-shadow)] [--ui-kbd-text:var(--ui-field-kbd-text)]";
-
 // 描边都用 outline 画在框的里面，不占位置：粗细变了，里面的字也不会动
-const ACTIVE = "bg-ui-bg-surface outline-2 -outline-offset-2 outline-ui-border-focus";
+const ACTIVE =
+  "bg-ui-bg-surface ground-ui-field-white outline-2 -outline-offset-2 outline-ui-border-focus";
 
 const FOCUS = {
   /** 里面有一个输入框：描边变成焦点色，底变白，悬停的那一层去掉。点进去就有，不只是用键盘时 */
   inside:
-    "cursor-text has-[:is(input,textarea):focus]:bg-ui-bg-surface has-[:is(input,textarea):focus]:outline-2 has-[:is(input,textarea):focus]:-outline-offset-2 has-[:is(input,textarea):focus]:outline-ui-border-focus has-[:is(input,textarea):focus]:after:bg-transparent",
+    "cursor-text has-[:is(input,textarea):focus]:bg-ui-bg-surface has-[:is(input,textarea):focus]:ground-ui-field-white has-[:is(input,textarea):focus]:outline-2 has-[:is(input,textarea):focus]:-outline-offset-2 has-[:is(input,textarea):focus]:outline-ui-border-focus has-[:is(input,textarea):focus]:after:bg-transparent",
   /** 外框自己是一个按钮，点了打开一个面板，例如选择框：键盘停上来只有描边，面板打开了底才变白 */
   trigger:
-    "cursor-default text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ui-border-focus data-popup-open:bg-ui-bg-surface data-popup-open:outline-2 data-popup-open:-outline-offset-2 data-popup-open:outline-ui-border-focus data-popup-open:after:bg-transparent",
+    "cursor-default text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ui-border-focus data-popup-open:bg-ui-bg-surface data-popup-open:ground-ui-field-white data-popup-open:outline-2 data-popup-open:-outline-offset-2 data-popup-open:outline-ui-border-focus data-popup-open:after:bg-transparent",
 } as const;
 
 /** 外面套了 <fieldset disabled> 时，组件收不到 disabled，用它换成禁用的样子，里面的按钮也点不到 */
 const FORM_OFF =
-  "in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:bg-ui-bg-disabled in-[fieldset:disabled]:text-ui-text-disabled in-[fieldset:disabled]:shadow-none in-[fieldset:disabled]:outline-transparent";
+  "in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:bg-ui-bg-disabled in-[fieldset:disabled]:ground-ui-field-gray in-[fieldset:disabled]:text-ui-text-disabled in-[fieldset:disabled]:shadow-none in-[fieldset:disabled]:outline-transparent";
 
 type FieldLook = {
   /** 高度、圆角和左右留白。不写时自己给，例如多行文本 */
@@ -55,11 +52,15 @@ export function fieldBox({
   focus = "inside",
   active = false,
 }: FieldLook) {
-  const base = cx("flex min-w-0 items-center text-ui-sm", KEYS, size && SIZES[size]);
+  const base = cx("flex min-w-0 items-center text-ui-sm", size && SIZES[size]);
   // 平时的描边看不见，Windows 高对比度去掉底色和影子以后才出现
   const plain = "outline -outline-offset-1 outline-transparent";
   if (disabled)
-    return cx(base, plain, "relative cursor-default bg-ui-bg-disabled text-ui-text-disabled");
+    return cx(
+      base,
+      plain,
+      "relative cursor-default bg-ui-bg-disabled ground-ui-field-gray text-ui-text-disabled",
+    );
   return cx(
     base,
     "transition-[background-color,outline-color] duration-ui-fast",
@@ -75,7 +76,7 @@ export function fieldBox({
     readOnly
       ? "relative"
       : cx(
-          !active && "bg-(--ui-field-bg)",
+          !active && "bg-(--ui-field-bg) ground-ui-field",
           "shadow-(--ui-field-shadow)",
           layer,
           !active && "hover:after:bg-ui-bg-hover",

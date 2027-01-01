@@ -429,8 +429,7 @@ function Multiple<Value extends string>({
               aria-label={item.label}
               className={cx(
                 "flex h-5 max-w-full cursor-default items-center gap-0.5 rounded-ui-sm pr-1 pl-1.5 text-ui-xs select-none focus-visible:-outline-offset-2",
-                // 框是白的时候，白底的标签看不见，换成凹陷色。聚焦时框也变白
-                "bg-(--ui-kbd-bg) group-has-[input:focus]/combo:bg-ui-bg-sunken group-data-popup-open/combo:bg-ui-bg-sunken forced-colors:border",
+                "bg-(--ui-kbd-bg) forced-colors:border",
                 frame.disabled
                   ? "text-ui-text-disabled"
                   : "text-ui-text-primary in-[fieldset:disabled]:text-ui-text-disabled",
@@ -507,7 +506,7 @@ function Frame({ box, children, ...field }: FrameProps) {
         ref={box}
         className={mergeClasses(
           fieldBox({ error: Boolean(error), disabled }),
-          "group/combo min-h-ui-control-sm w-full rounded-ui-md",
+          "min-h-ui-control-sm w-full rounded-ui-md",
           classNames?.box,
         )}
       >
