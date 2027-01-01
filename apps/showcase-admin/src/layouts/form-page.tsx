@@ -176,7 +176,7 @@ export function FormPage<Form>({
           <Banner
             tone="error"
             title={`没有发布成功：${problem}`}
-            description="填好的内容都还在，可以再点一次“发布”。"
+            message="填好的内容都还在，可以再点一次“发布”。"
             onClose={() => setProblem(undefined)}
           />
         )}

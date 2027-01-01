@@ -12,7 +12,7 @@ export type PopconfirmProps = PopoverPlacement & {
   /** 写成问句，例如“停用这个账号？” */
   title: string;
   /** 写清点了以后会怎样 */
-  description?: ReactNode;
+  message?: ReactNode;
   /** 写动作，例如“停用” */
   confirmLabel: string;
   cancelLabel?: string;
@@ -32,7 +32,7 @@ export type PopconfirmProps = PopoverPlacement & {
 export function Popconfirm({
   trigger,
   title,
-  description,
+  message,
   confirmLabel,
   cancelLabel = "取消",
   onConfirm,
@@ -81,9 +81,9 @@ export function Popconfirm({
           <StatusIcon tone="warning" />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <PopoverTitle>{title}</PopoverTitle>
-            {description && (
+            {message && (
               <BasePopover.Description className="text-ui-sm text-ui-text-secondary">
-                {description}
+                {message}
               </BasePopover.Description>
             )}
           </div>

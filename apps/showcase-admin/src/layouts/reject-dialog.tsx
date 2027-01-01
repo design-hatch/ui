@@ -56,22 +56,24 @@ export function RejectDialog({
     }
   }
 
-  const { leave, guard } = useLeaveGuard(form.values.reason.trim() !== "", onClose, {
+  const { leave, submitting, guard } = useLeaveGuard(form.values.reason.trim() !== "", onClose, {
     title: "放弃写好的原因？",
-    description: "还没有拒绝，关闭后写好的原因会丢失。",
+    message: "还没有拒绝，关闭后写好的原因会丢失。",
     stay: "继续填写",
   });
   const submit = async () => {
-    if (busy) return;
+    if (busy) return false;
     setProblem(undefined);
-    if (!form.check()) return;
+    if (!form.check()) return false;
     const { reason, to } = form.values;
     setBusy(true);
     const failure = await attempt(() => onReject({ reason: reason.trim(), to }));
     setBusy(false);
-    if (failure) return setProblem(failure);
+    if (failure) {
+      setProblem(failure);
+      return false;
+    }
     rejected.current = true;
-    onClose();
   };
 
   return (
@@ -80,7 +82,7 @@ export function RejectDialog({
       onOpenChange={leave}
       title="拒绝这个申请"
       busy={busy}
-      onSubmit={submit}
+      onSubmit={submitting(submit)}
       focusAfterClose={() => {
         const done = rejected.current;
         rejected.current = false;

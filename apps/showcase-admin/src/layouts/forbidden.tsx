@@ -41,7 +41,7 @@ export function Forbidden({ illustration, page, approver, onRequest, onBack }: F
           size="lg"
           icon={illustration}
           title={`你没有查看${page}的权限`}
-          description={
+          message={
             <span role="status">
               {requested
                 ? `已向${approver}申请，通过后会通知你。`

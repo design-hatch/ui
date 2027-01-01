@@ -21,7 +21,7 @@ export function ContentEmpty({ illustration, onCreate, onImport }: ContentEmptyP
           <PageState
             icon={illustration}
             title="还没有内容"
-            description="新建第一条，或者从表格导入已有的数据。"
+            message="新建第一条，或者从表格导入已有的数据。"
             actions={
               <div className="flex flex-col items-center gap-2">
                 <Button onClick={onCreate}>新建内容</Button>

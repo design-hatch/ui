@@ -16,7 +16,7 @@ export type ConfirmDialogProps = {
   /** 写成问句，例如“删除 3 项内容？” */
   title: string;
   /** 写清会失去什么 */
-  description: ReactNode;
+  message: ReactNode;
   /** 影响特别大时，要求照着输入这几个字才能继续，通常是对象的名称 */
   typeToConfirm?: string;
   /** 写动作，例如“删除” */
@@ -42,7 +42,7 @@ export function ConfirmDialog({
   onOpenChange,
   type = "normal",
   title,
-  description,
+  message,
   typeToConfirm,
   confirmLabel,
   cancelLabel = "取消",
@@ -102,7 +102,7 @@ export function ConfirmDialog({
                 {title}
               </AlertDialog.Title>
               <AlertDialog.Description className="text-ui-md text-ui-text-secondary">
-                {description}
+                {message}
               </AlertDialog.Description>
               {typeToConfirm !== undefined && (
                 <label className="flex flex-col gap-1.5 pt-2 text-ui-sm text-ui-text-primary">

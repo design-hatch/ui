@@ -9,7 +9,7 @@ const SIZES = {
     icon: 28,
     text: "gap-1",
     title: "text-ui-lg",
-    description: "text-ui-sm",
+    message: "text-ui-sm",
   },
   sm: {
     box: "gap-2 px-3 py-4",
@@ -18,7 +18,7 @@ const SIZES = {
     icon: 20,
     text: "gap-1",
     title: "text-ui-md",
-    description: "text-ui-sm",
+    message: "text-ui-sm",
   },
   lg: {
     box: "min-h-90 w-120 justify-center gap-6",
@@ -27,7 +27,7 @@ const SIZES = {
     icon: 32,
     text: "gap-1.5",
     title: "text-ui-2xl",
-    description: "text-ui-md",
+    message: "text-ui-md",
   },
 } as const;
 
@@ -46,12 +46,12 @@ export type PageStateProps = {
   /** 直接说现在是什么情况 */
   title: ReactNode;
   /** 接下来怎么办。能写具体的就写具体的：缺哪项权限、找谁申请、几点恢复 */
-  description?: ReactNode;
+  message?: ReactNode;
   /** 能走下去的操作，主要的在前，另一个用描边按钮。size 是 sm 时按钮也用 sm */
   actions?: ReactNode;
   /** 默认在所在的地方左右居中。要上下也居中时写 my-auto */
   className?: string;
-  classNames?: { icon?: string; title?: string; description?: string; actions?: string };
+  classNames?: { icon?: string; title?: string; message?: string; actions?: string };
 };
 
 /** 整页状态 PageState：没有内容可看时放在原来的位置，先说明现在是什么情况，再给一个操作 */
@@ -60,7 +60,7 @@ export function PageState({
   icon,
   tone = "brand",
   title,
-  description,
+  message,
   actions,
   className,
   classNames,
@@ -105,15 +105,11 @@ export function PageState({
         >
           {title}
         </Title>
-        {description && (
+        {message && (
           <div
-            className={mergeClasses(
-              "text-ui-text-secondary",
-              look.description,
-              classNames?.description,
-            )}
+            className={mergeClasses("text-ui-text-secondary", look.message, classNames?.message)}
           >
-            {description}
+            {message}
           </div>
         )}
       </div>

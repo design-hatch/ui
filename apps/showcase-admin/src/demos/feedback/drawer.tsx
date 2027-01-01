@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Bot } from "lucide-react";
 import { ActivityItem, ActivityList } from "@ui/admin/activity-item";
 import { Button } from "@ui/admin/button";
-import { ConfirmDialog } from "@ui/admin/confirm-dialog";
 import { DescriptionList } from "@ui/admin/description-list";
 import { Divider } from "@ui/admin/divider";
 import { DialogClose, DialogSubmit } from "@ui/admin/dialog";
@@ -15,6 +14,8 @@ import { TextArea } from "@ui/admin/text-area";
 import { TextField } from "@ui/admin/text-field";
 import { toast } from "@ui/admin/toast";
 import { SiblingButtons } from "../../components/sibling-buttons";
+import { wait } from "../../layouts/attempt";
+import { useLeaveGuard } from "../../layouts/leave-dialog";
 import { NewCategoryDialog } from "../../layouts/new-category-dialog";
 import { Row } from "../../row";
 
@@ -95,7 +96,6 @@ function EditDrawer({
   const [department, setDepartment] = useState("产品部");
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
-  const [leaving, setLeaving] = useState(false);
   const [adding, setAdding] = useState(false);
   const dirty = name !== "季度经营报表" || department !== "产品部" || note !== "";
   const reset = () => {
@@ -103,24 +103,33 @@ function EditDrawer({
     setDepartment("产品部");
     setNote("");
   };
-  const save = () => {
-    setSaving(true);
-    setTimeout(() => {
-      setSaving(false);
+  const { leave, submitting, guard } = useLeaveGuard(
+    dirty,
+    () => {
       reset();
       onOpenChange(false);
-      toast.success("已保存");
-    }, 1500);
+    },
+    {
+      title: "不保存就关闭？",
+      message: "刚才的修改会丢失。",
+      stay: "取消",
+      leave: "不保存",
+    },
+  );
+  const save = async () => {
+    setSaving(true);
+    await wait(1500);
+    setSaving(false);
+    toast.success("已保存");
   };
-  const close = () => (dirty ? setLeaving(true) : onOpenChange(false));
   return (
     <Drawer
       open={open}
-      onOpenChange={(next) => (next ? onOpenChange(true) : close())}
+      onOpenChange={leave}
       title="编辑内容"
       size="lg"
       busy={saving}
-      onSubmit={save}
+      onSubmit={submitting(save)}
       actions={
         <>
           <DialogClose>取消</DialogClose>
@@ -145,17 +154,7 @@ function EditDrawer({
         新建分类
       </Button>
       <NewCategoryDialog open={adding} onOpenChange={setAdding} />
-      <ConfirmDialog
-        open={leaving}
-        onOpenChange={setLeaving}
-        title="不保存就关闭？"
-        description="刚才的修改会丢失。"
-        confirmLabel="不保存"
-        onConfirm={() => {
-          reset();
-          onOpenChange(false);
-        }}
-      />
+      {guard}
     </Drawer>
   );
 }

@@ -192,7 +192,7 @@ export function OperationLogs({
             found.length > 0 ? undefined : (
               <NoResult
                 title="没有符合条件的日志"
-                description="换个条件，或者恢复成最近 7 天再看。"
+                message="换个条件，或者恢复成最近 7 天再看。"
                 actions={
                   <Button variant="outline" onClick={reset}>
                     恢复默认条件

@@ -96,7 +96,7 @@ export function RolePermissions({
   };
   const { switchTo, guard } = useSwitchGuard(changes > 0, () => setDraft(current.permissions), {
     title: `不保存“${current.name}”的修改？`,
-    description: `改了 ${changes} 处还没有保存，继续的话会丢失。`,
+    message: `改了 ${changes} 处还没有保存，继续的话会丢失。`,
   });
 
   const save = async () => {

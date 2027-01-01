@@ -17,7 +17,7 @@ import { drawerBackdropMotion, drawerMotion } from "../parts/transitions.ts";
 
 export type DrawerProps = {
   open: boolean;
-  /** 点关闭、按 Esc、点遮罩时传 false。编辑过还没保存的，在这里先问一声再关 */
+  /** 点关闭、按 Esc、点遮罩、提交完时传 false。编辑过还没保存的，在这里先问一声再关 */
   onOpenChange: (open: boolean) => void;
   title: ReactNode;
   /** 标题后面，例如 sm 的 Tag */
@@ -28,16 +28,16 @@ export type DrawerProps = {
   size?: "md" | "lg";
   /** 最下面靠右的按钮，主要的放最后：<><DialogClose>取消</DialogClose><DialogSubmit>保存</DialogSubmit></> */
   actions?: ReactNode;
-  /** 里面是表单时传：点 DialogSubmit、在输入框里按回车都会调用。返回 Promise 时，做完之前算正在提交 */
+  /** 里面是表单时传。做完自己关，返回 Promise 时等它完成；没填对、没成功返回 false 就留着 */
   onSubmit?: DialogSubmitHandler;
   /** 正在提交：Esc、点遮罩和关闭都不起作用。里面的输入框也要锁住时，由外面记着传进来 */
   busy?: boolean;
   /** 关掉时，打开它的按钮可能已经没了时用（例如翻到了别的页）：返回焦点放到哪里，不返回就回到按钮上 */
   focusAfterClose?: () => HTMLElement | null | undefined;
   children: ReactNode;
-  /** 整块面板，例如改宽度 */
-  className?: string;
   classNames?: {
+    /** 整块面板，例如改宽度 */
+    panel?: string;
     /** 标题那一行 */
     header?: string;
     title?: string;
@@ -63,11 +63,10 @@ export function Drawer({
   busy: wantsBusy = false,
   focusAfterClose,
   children,
-  className,
   classNames,
 }: DrawerProps) {
   const focus = useFirstFocus();
-  const { busy, submit } = useSubmitting(wantsBusy, onSubmit);
+  const { busy, submit } = useSubmitting({ open, onOpenChange, busy: wantsBusy, onSubmit });
   return (
     <BaseDialog.Root open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <BaseDialog.Portal>
@@ -79,11 +78,11 @@ export function Drawer({
             "fixed inset-y-0 right-0 z-50 flex max-w-full flex-col bg-ui-bg-raised ground-ui-raised pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] shadow-ui-lg outline-none max-md:w-full forced-colors:border-l",
             size === "md" ? "md:w-120" : "md:w-180",
             drawerMotion,
-            className,
+            classNames?.panel,
           )}
         >
           <DialogBusy value={busy}>
-            <DialogForm locked={busy || !open} submit={submit}>
+            <DialogForm submit={submit}>
               <div
                 className={mergeClasses(
                   "flex min-h-16 shrink-0 items-center gap-2 border-b border-ui-border-default pr-4 pl-6 max-md:min-h-14 max-md:border-b-0 max-md:pr-2 max-md:pl-4",

@@ -113,12 +113,7 @@ export function ChartFrame({
       ) : isEmpty ? (
         <div className="flex flex-col items-center justify-center" style={{ minHeight: height }}>
           {empty ?? (
-            <PageState
-              size="sm"
-              icon={Inbox}
-              title="还没有数据"
-              description="有了数据会显示在这里。"
-            />
+            <PageState size="sm" icon={Inbox} title="还没有数据" message="有了数据会显示在这里。" />
           )}
         </div>
       ) : (

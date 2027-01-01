@@ -159,7 +159,7 @@ export function ApprovalInbox({
             </ListGroup>
           ) : (
             items.length > 0 && (
-              <NoResult size="sm" title="没有找到" description="换个标题或提交人试试。" />
+              <NoResult size="sm" title="没有找到" message="换个标题或提交人试试。" />
             )
           )}
         </div>
@@ -232,13 +232,13 @@ export function ApprovalInbox({
               <PageState
                 icon={MousePointerClick}
                 title="选一条查看"
-                description="从左边选一条申请，在这里看详情和处理。"
+                message="从左边选一条申请，在这里看详情和处理。"
               />
             ) : (
               <PageState
                 icon={CircleCheck}
                 title="都处理完了"
-                description="有新的申请时，会出现在列表里。"
+                message="有新的申请时，会出现在列表里。"
               />
             )}
           </div>

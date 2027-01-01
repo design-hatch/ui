@@ -366,7 +366,7 @@ function CheckStep({
         <Banner
           tone="error"
           title={`没有导入：${failure}`}
-          description="一行都没有写入，可以再试一次。"
+          message="一行都没有写入，可以再试一次。"
           onClose={onCloseFailure}
         />
       )}
@@ -407,7 +407,7 @@ function CheckStep({
         scrollKey={scrollKey}
         empty={
           found.length === 0 ? (
-            <NoContent title="没有有问题的行" description="每一行都能导入。" />
+            <NoContent title="没有有问题的行" message="每一行都能导入。" />
           ) : undefined
         }
         footer={

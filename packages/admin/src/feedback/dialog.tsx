@@ -18,7 +18,7 @@ import {
 
 export type DialogProps = {
   open: boolean;
-  /** 点关闭、按 Esc、点遮罩时传 false。填了一半的表单，在这里先问一声再关 */
+  /** 点关闭、按 Esc、点遮罩、提交完时传 false。填了一半的表单，在这里先问一声再关 */
   onOpenChange: (open: boolean) => void;
   /** 写要做什么，例如“新建分类” */
   title: ReactNode;
@@ -30,7 +30,7 @@ export type DialogProps = {
   size?: "md" | "lg";
   /** 最下面靠右的按钮，主要的放最后：<><DialogClose>取消</DialogClose><DialogSubmit>保存</DialogSubmit></> */
   actions: ReactNode;
-  /** 里面是表单时传：点 DialogSubmit、在输入框里按回车都会调用。返回 Promise 时，做完之前算正在提交 */
+  /** 里面是表单时传。做完自己关，返回 Promise 时等它完成；没填对、没成功返回 false 就留着 */
   onSubmit?: DialogSubmitHandler;
   /** 正在提交：Esc、点遮罩和关闭都不起作用。里面的输入框也要锁住时，由外面记着传进来 */
   busy?: boolean;
@@ -39,9 +39,9 @@ export type DialogProps = {
   /** 关好了：动画放完，焦点也还回去了。接着要打开别的对话框时写在这里，不然焦点会被抢回来 */
   onClosed?: () => void;
   children: ReactNode;
-  /** 整块面板，例如改宽度 */
-  className?: string;
   classNames?: {
+    /** 整块面板，例如改宽度 */
+    panel?: string;
     /** 标题那一行 */
     header?: string;
     title?: string;
@@ -64,11 +64,10 @@ export function Dialog({
   focusAfterClose,
   onClosed,
   children,
-  className,
   classNames,
 }: DialogProps) {
   const focus = useFirstFocus();
-  const { busy, submit } = useSubmitting(wantsBusy, onSubmit);
+  const { busy, submit } = useSubmitting({ open, onOpenChange, busy: wantsBusy, onSubmit });
   return (
     <BaseDialog.Root
       open={open}
@@ -86,11 +85,11 @@ export function Dialog({
             centerBox,
             "flex flex-col",
             size === "md" ? "w-120" : "w-160",
-            className,
+            classNames?.panel,
           )}
         >
           <DialogBusy value={busy}>
-            <DialogForm locked={busy || !open} submit={submit}>
+            <DialogForm submit={submit}>
               <div
                 className={mergeClasses(
                   "flex items-center gap-2 pt-5 pr-4 pb-3 pl-6",

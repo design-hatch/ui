@@ -40,7 +40,7 @@ export function PageStateDemo() {
       <PageState
         icon={picture}
         title="换成项目自己的插画"
-        description="圆底放大到 120，插画占 104。"
+        message="圆底放大到 120，插画占 104。"
         actions={<Button>新建</Button>}
         className="mx-0"
       />
@@ -49,7 +49,7 @@ export function PageStateDemo() {
           size="lg"
           icon={Lock}
           title="你没有查看这个页面的权限"
-          description="需要查看时，向管理员申请权限。"
+          message="需要查看时，向管理员申请权限。"
           actions={
             <>
               <Button>申请权限</Button>
@@ -61,7 +61,7 @@ export function PageStateDemo() {
           size="lg"
           icon={FileSearch}
           title="找不到这个页面"
-          description="链接可能写错了，或者内容已经被删除。"
+          message="链接可能写错了，或者内容已经被删除。"
           actions={
             <>
               <Button>返回首页</Button>
@@ -74,7 +74,7 @@ export function PageStateDemo() {
           tone="error"
           icon={ServerCrash}
           title="页面出错了"
-          description="已经记录了这个问题，稍后重试。"
+          message="已经记录了这个问题，稍后重试。"
           actions={
             <>
               <Button>重试</Button>
@@ -86,21 +86,21 @@ export function PageStateDemo() {
           size="lg"
           icon={WifiOff}
           title="网络断开了"
-          description="检查网络，连上后会自动刷新。"
+          message="检查网络，连上后会自动刷新。"
           actions={<Button>重试</Button>}
         />
         <PageState
           size="lg"
           icon={Wrench}
           title="正在维护"
-          description="预计 14:30 恢复，数据不受影响。"
+          message="预计 14:30 恢复，数据不受影响。"
           actions={<Button>刷新</Button>}
         />
         <PageState
           size="lg"
           icon={LogIn}
           title="登录已过期"
-          description="重新登录后会回到这个页面。"
+          message="重新登录后会回到这个页面。"
           actions={<Button>重新登录</Button>}
         />
       </div>

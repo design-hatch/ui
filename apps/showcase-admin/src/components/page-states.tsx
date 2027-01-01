@@ -8,32 +8,30 @@ type Props = Partial<PageStateProps>;
 export const NoContent = ({
   icon = Inbox,
   title = "还没有内容",
-  description = "新建后会显示在这里。",
+  message = "新建后会显示在这里。",
   ...rest
-}: Props) => <PageState {...rest} icon={icon} title={title} description={description} />;
+}: Props) => <PageState {...rest} icon={icon} title={title} message={message} />;
 
 /** 有东西，但筛选、搜索以后没有了。操作用描边按钮“清空筛选”，不给“新建” */
 export const NoResult = ({
   icon = SearchX,
   title = "没有符合条件的内容",
-  description = "减少筛选条件，或换个关键词。",
+  message = "减少筛选条件，或换个关键词。",
   ...rest
-}: Props) => <PageState {...rest} icon={icon} title={title} description={description} />;
+}: Props) => <PageState {...rest} icon={icon} title={title} message={message} />;
 
 /** 没加载出来。操作用描边按钮“重试” */
 export const LoadFailed = ({
   icon = RefreshCw,
   title = "内容没有加载出来",
-  description = "检查网络后重试，仍然不行请联系管理员。",
+  message = "检查网络后重试，仍然不行请联系管理员。",
   ...rest
-}: Props) => (
-  <PageState tone="error" {...rest} icon={icon} title={title} description={description} />
-);
+}: Props) => <PageState tone="error" {...rest} icon={icon} title={title} message={message} />;
 
 /** 这一块没有权限看 */
 export const NoPermission = ({
   icon = Lock,
   title = "你没有查看权限",
-  description = "向管理员申请后就能看到。",
+  message = "向管理员申请后就能看到。",
   ...rest
-}: Props) => <PageState {...rest} icon={icon} title={title} description={description} />;
+}: Props) => <PageState {...rest} icon={icon} title={title} message={message} />;

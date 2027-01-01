@@ -88,7 +88,7 @@ export function LogDrawer({
     >
       {entry && (
         <>
-          {entry.failure && <Banner tone="error" title="没有成功" description={entry.failure} />}
+          {entry.failure && <Banner tone="error" title="没有成功" message={entry.failure} />}
           <DescriptionList
             columns={1}
             items={[

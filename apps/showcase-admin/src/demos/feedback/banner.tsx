@@ -43,7 +43,7 @@ export function BannerDemo() {
           key={title}
           tone={tone}
           title={title}
-          description={detailed ? description : undefined}
+          message={detailed ? description : undefined}
           actions={<Link onClick={() => {}}>{label}</Link>}
           onClose={() => setClosed([...closed, title])}
           className="w-full max-w-93.5"

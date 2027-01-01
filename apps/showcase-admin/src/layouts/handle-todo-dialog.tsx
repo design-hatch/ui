@@ -103,7 +103,7 @@ export function HandleTodoDialog({
     if (todo) handled.current = false;
   }, [todo]);
   const { leave, guard } = useLeaveGuard(note.trim() !== "", onClose, {
-    description: "还没有提交，关闭后写好的内容会丢失。",
+    message: "还没有提交，关闭后写好的内容会丢失。",
     stay: "继续处理",
   });
 

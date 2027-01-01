@@ -15,7 +15,7 @@ import { Shell } from "./shell";
 
 const NotFound = () => (
   <div className="flex min-h-dvh items-center justify-center">
-    <NoResult title="没有这一页" description="从左边的菜单里重新选。" />
+    <NoResult title="没有这一页" message="从左边的菜单里重新选。" />
   </div>
 );
 

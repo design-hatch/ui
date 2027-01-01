@@ -46,15 +46,19 @@ export function MoveMembersDialog({
     setError(undefined);
   }
   const submit = async () => {
-    if (busy) return;
-    if (!target) return setError("请选择部门");
-    if (shown.every(({ department }) => department === target))
-      return setError("已经在这个部门里了，换一个");
+    if (busy) return false;
+    const wrong = !target
+      ? "请选择部门"
+      : shown.every(({ department }) => department === target) && "已经在这个部门里了，换一个";
+    if (!target || wrong) {
+      setError(wrong || undefined);
+      return false;
+    }
     setBusy(true);
     const reason = await attempt(() => onMove(shown, target));
     setBusy(false);
-    if (reason) setError(reason);
-    else onClose();
+    setError(reason);
+    return !reason;
   };
   return (
     <Dialog
@@ -119,18 +123,21 @@ export function EditMemberDialog({
       setError(undefined);
     }
   }
-  const { leave, guard } = useLeaveGuard(
+  const { leave, submitting, guard } = useLeaveGuard(
     member !== undefined && (title !== shown?.title || role !== shown.role),
     onClose,
   );
   const submit = async () => {
-    if (busy || !member) return;
-    if (!title.trim()) return setError("请输入职位");
+    if (busy || !member) return false;
+    if (!title.trim()) {
+      setError("请输入职位");
+      return false;
+    }
     setBusy(true);
     const reason = await attempt(() => onSave({ ...member, title: title.trim(), role }));
     setBusy(false);
-    if (reason) setError(reason);
-    else onClose();
+    setError(reason);
+    return !reason;
   };
   return (
     <Dialog
@@ -138,7 +145,7 @@ export function EditMemberDialog({
       onOpenChange={leave}
       title={`编辑“${shown?.name}”`}
       busy={busy}
-      onSubmit={submit}
+      onSubmit={submitting(submit)}
       focusAfterClose={focusAfterClose}
       actions={
         <>
@@ -200,17 +207,17 @@ export function EditPersonDialog({
       setError(undefined);
     }
   }
-  const { leave, guard } = useLeaveGuard(
+  const { leave, submitting, guard } = useLeaveGuard(
     person !== undefined && (department !== shown?.department || role !== shown.role),
     onClose,
   );
   const submit = async () => {
-    if (busy || !person) return;
+    if (busy || !person) return false;
     setBusy(true);
     const reason = await attempt(() => onSave({ ...person, department, role }));
     setBusy(false);
-    if (reason) setError(reason);
-    else onClose();
+    setError(reason);
+    return !reason;
   };
   const options = (names: readonly string[]) => names.map((name) => ({ value: name, label: name }));
   return (
@@ -219,7 +226,7 @@ export function EditPersonDialog({
       onOpenChange={leave}
       title={`编辑“${shown?.name}”`}
       busy={busy}
-      onSubmit={submit}
+      onSubmit={submitting(submit)}
       focusAfterClose={focusAfterClose}
       actions={
         <>

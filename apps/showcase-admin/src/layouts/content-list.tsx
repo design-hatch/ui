@@ -262,7 +262,7 @@ export function ContentList({
     empty = (
       <NoResult
         icon={noResultImage}
-        description="换个条件，或清空筛选后再看。"
+        message="换个条件，或清空筛选后再看。"
         actions={
           <Button variant="outline" onClick={clearFilters}>
             清空筛选
@@ -495,7 +495,7 @@ export function ContentList({
             ? `删除“${deleting[0]?.name}”？`
             : `删除 ${deleting.length.toLocaleString("en-US")} 项内容？`
         }
-        description="删除后不能恢复，引用它们的报表也会失效。"
+        message="删除后不能恢复，引用它们的报表也会失效。"
         confirmLabel="删除"
         onConfirm={remove}
         focusAfterConfirm={main}

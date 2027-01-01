@@ -30,16 +30,15 @@ export function NewCategoryDialog({
     setForm(EMPTY);
     setChecked(false);
   };
-  const { leave, guard } = useLeaveGuard(filled, close, {
-    description: "还没有新建，关闭后填好的内容会丢失。",
+  const { leave, submitting, guard } = useLeaveGuard(filled, close, {
+    message: "还没有新建，关闭后填好的内容会丢失。",
   });
   const submit = async () => {
     setChecked(true);
-    if (!form.name.trim()) return;
+    if (!form.name.trim()) return false;
     setBusy(true);
     await wait(1200);
     setBusy(false);
-    close();
     toast.success(`已新建“${form.name.trim()}”`);
   };
 
@@ -49,7 +48,7 @@ export function NewCategoryDialog({
       onOpenChange={leave}
       title="新建分类"
       busy={busy}
-      onSubmit={submit}
+      onSubmit={submitting(submit)}
       actions={
         <>
           <DialogClose>取消</DialogClose>

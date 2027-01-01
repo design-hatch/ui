@@ -33,9 +33,9 @@ export function NewViewDialog({
     onOpenChange(false);
     change("");
   };
-  const { leave, guard } = useLeaveGuard(name.trim() !== "", close);
+  const { leave, submitting, guard } = useLeaveGuard(name.trim() !== "", close);
   const submit = async () => {
-    if (busy) return;
+    if (busy) return false;
     const label = name.trim();
     const wrong = !label
       ? "请输入视图名称"
@@ -44,13 +44,15 @@ export function NewViewDialog({
         : taken.includes(label) && `已经有“${label}”了，换一个名称`;
     if (wrong) {
       setError(wrong);
-      return input.current?.focus();
+      input.current?.focus();
+      return false;
     }
     setBusy(true);
     const reason = await attempt(() => onCreate(label));
     setBusy(false);
-    if (reason) return setError(reason);
-    close();
+    if (!reason) return true;
+    setError(reason);
+    return false;
   };
   return (
     <Dialog
@@ -58,7 +60,7 @@ export function NewViewDialog({
       onOpenChange={leave}
       title="新建视图"
       busy={busy}
-      onSubmit={submit}
+      onSubmit={submitting(submit)}
       actions={
         <>
           <DialogClose>取消</DialogClose>

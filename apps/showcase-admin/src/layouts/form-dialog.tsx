@@ -48,12 +48,12 @@ export function FormDialog({
     top.current?.scrollIntoView({ block: "nearest" });
   }, [failures]);
 
-  const { leave, guard } = useLeaveGuard(dirty, onClose);
+  const { leave, submitting, guard } = useLeaveGuard(dirty, onClose);
   const send = async () => {
-    if (busy || !check()) return;
+    if (busy || !check()) return false;
     from.current = document.activeElement;
     setHidden(false);
-    if (await submit()) onClose();
+    return submit();
   };
   return (
     <Dialog
@@ -62,7 +62,7 @@ export function FormDialog({
       title={title}
       size={size}
       busy={busy}
-      onSubmit={send}
+      onSubmit={submitting(send)}
       focusAfterClose={focusAfterClose}
       actions={
         <>

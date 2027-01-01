@@ -18,20 +18,20 @@ export type BannerProps = {
   /** 里面能放按钮和链接，例如点了跳到出错的那一项 */
   title: ReactNode;
   /** 写影响什么、怎么办。有它时标题加粗 */
-  description?: ReactNode;
+  message?: ReactNode;
   /** 右边能解决问题的操作，放 Link，写动作，例如“续费”。一般只放一个 */
   actions?: ReactNode;
   /** 传了才有关闭，点了由页面把横幅拿掉。必须处理的不给关 */
   onClose?: () => void;
   className?: string;
-  classNames?: { title?: string; description?: string; actions?: string };
+  classNames?: { title?: string; message?: string; actions?: string };
 };
 
 /** 横幅 Banner：放在页面内容最上方，问题解决前一直在。只影响一块内容时，放进那块内容里 */
 export function Banner({
   tone = "info",
   title,
-  description,
+  message,
   actions,
   onClose,
   className,
@@ -46,7 +46,7 @@ export function Banner({
       role={tone === "error" || tone === "warning" ? "alert" : "status"}
       className={mergeClasses(
         "flex gap-2 rounded-ui-md inset-ring forced-colors:border",
-        description ? "p-3" : "items-center px-3 py-2",
+        message ? "p-3" : "items-center px-3 py-2",
         TONES[tone],
         className,
       )}
@@ -56,20 +56,20 @@ export function Banner({
         <div
           className={mergeClasses(
             "text-ui-md break-words text-ui-text-primary",
-            description && "font-ui-semibold",
+            message && "font-ui-semibold",
             classNames?.title,
           )}
         >
           {title}
         </div>
-        {description && (
+        {message && (
           <div
             className={mergeClasses(
               "text-ui-sm break-words text-ui-text-secondary",
-              classNames?.description,
+              classNames?.message,
             )}
           >
-            {description}
+            {message}
           </div>
         )}
       </div>

@@ -99,7 +99,7 @@ export function ApprovalPage({
           <PageState
             icon={CircleCheck}
             title="都处理完了"
-            description="有新的申请时，会出现在这里和工作台。"
+            message="有新的申请时，会出现在这里和工作台。"
             actions={
               <Button variant="outline" onClick={() => list.show(approvals[0]?.id)}>
                 看处理过的

@@ -74,19 +74,19 @@ export function EditContentDrawer({
 
   const changed =
     content !== undefined && JSON.stringify(form.values) !== JSON.stringify(briefOf(content));
-  const { leave, guard } = useLeaveGuard(changed, onClose, {
+  const { leave, submitting, guard } = useLeaveGuard(changed, onClose, {
     title: "放弃修改？",
-    description: "还没有保存，关闭后改过的内容会丢失。",
+    message: "还没有保存，关闭后改过的内容会丢失。",
     stay: "继续编辑",
   });
   /** 保存时焦点在哪里，没成功要放回去 */
   const from = useRef<Element | null>(null);
   const save = async () => {
     setProblem(undefined);
-    if (!content || !form.check()) return;
+    if (!content || !form.check()) return false;
     const { category, owner, start, end, amount, ...others } = form.values;
     // 检查过了，这几项都有值
-    if (!category || !owner || !start || !end || amount === null) return;
+    if (!category || !owner || !start || !end || amount === null) return false;
     from.current = document.activeElement;
     setBusy(true);
     let reason: void | string;
@@ -96,8 +96,10 @@ export function EditContentDrawer({
       reason = "请再试一次";
     }
     setBusy(false);
-    if (reason) return setProblem(reason);
-    onClose();
+    if (reason) {
+      setProblem(reason);
+      return false;
+    }
     toast.success(`已保存“${others.name.trim()}”`);
   };
 
@@ -114,7 +116,7 @@ export function EditContentDrawer({
       onOpenChange={leave}
       title="编辑内容"
       busy={busy}
-      onSubmit={save}
+      onSubmit={submitting(save)}
       focusAfterClose={() =>
         opened.last === undefined ? undefined : focusAfterClose?.(opened.last)
       }

@@ -33,7 +33,7 @@ function Reminded() {
     const closes = [
       notify.success({
         title: "导出完成",
-        description: "共 1,284 行，文件保留 7 天。",
+        message: "共 1,284 行，文件保留 7 天。",
         action: {
           label: "下载",
           onClick: () => toast.success("已开始下载“季度经营报表.xlsx”"),
@@ -43,7 +43,7 @@ function Reminded() {
       }),
       notify.info({
         title: "李四提交了“差旅报销申请”",
-        description: "合计 3,260 元，等你审批。",
+        message: "合计 3,260 元，等你审批。",
         action: { label: "去审批", onClick: () => go("流程_审批") },
       }),
     ];

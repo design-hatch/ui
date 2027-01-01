@@ -306,7 +306,7 @@ export function DepartmentMembers({
                 found.length > 0 ? undefined : inside.length > 0 ? (
                   <NoResult
                     title="没有符合条件的成员"
-                    description="换个条件，或清空筛选后再看。"
+                    message="换个条件，或清空筛选后再看。"
                     actions={
                       <Button variant="outline" onClick={clear}>
                         清空筛选
@@ -317,7 +317,7 @@ export function DepartmentMembers({
                   <PageState
                     icon={Users}
                     title="这个部门还没有成员"
-                    description="邀请成员加入，或从别的部门移过来。"
+                    message="邀请成员加入，或从别的部门移过来。"
                     actions={
                       <Button icon={Plus} onClick={onInvite}>
                         邀请成员
@@ -396,7 +396,7 @@ export function DepartmentMembers({
             ? `移除“${removing[0]?.name}”？`
             : `移除 ${removing.length} 位成员？`
         }
-        description="移除后不能再登录，他们创建的内容会留下。"
+        message="移除后不能再登录，他们创建的内容会留下。"
         confirmLabel="移除"
         onConfirm={remove}
         focusAfterConfirm={table}

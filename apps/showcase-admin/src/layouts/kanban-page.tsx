@@ -177,7 +177,7 @@ export function KanbanPage({
       <div ref={body} aria-busy={refreshing} className="flex min-h-0 flex-1 flex-col">
         {shown.length === 0 && tasks.length > 0 ? (
           <NoResult
-            description="换个条件，或清空筛选后再看。"
+            message="换个条件，或清空筛选后再看。"
             actions={
               <Button
                 variant="outline"
@@ -219,7 +219,7 @@ export function KanbanPage({
         onOpenChange={setConfirming}
         type="danger"
         title={`删除“${deleting?.name}”？`}
-        description="删除后不能恢复，附件也会一起删掉。"
+        message="删除后不能恢复，附件也会一起删掉。"
         confirmLabel="删除"
         onConfirm={remove}
         focusAfterConfirm={next}

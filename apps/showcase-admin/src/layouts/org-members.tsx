@@ -68,7 +68,7 @@ const optionsOf = (names: readonly string[]) => [
   ...names.map((name) => ({ value: name, label: name })),
 ];
 
-type Asked = Pick<ConfirmDialogProps, "type" | "title" | "description" | "confirmLabel"> & {
+type Asked = Pick<ConfirmDialogProps, "type" | "title" | "message" | "confirmLabel"> & {
   run: () => Promise<boolean>;
   /** 做完以后打开它的按钮还在，焦点回到按钮上。不传时放到表格上 */
   stays?: boolean;
@@ -191,7 +191,7 @@ export function OrgMembers({
     if (refuse(targets, "停用")) return;
     ask({
       title: targets.length === 1 ? `停用${whoOf(targets)}？` : `停用 ${targets.length} 位成员？`,
-      description: "会马上退出登录，不能再进来。创建的内容和记录都保留，以后可以重新启用。",
+      message: "会马上退出登录，不能再进来。创建的内容和记录都保留，以后可以重新启用。",
       confirmLabel: "停用",
       // 单独停用时那一行还在，按钮换成“启用”；批量栏做完会收起
       stays: !many,
@@ -211,7 +211,7 @@ export function OrgMembers({
     ask({
       type: "danger",
       title: `移除${whoOf(targets)}？`,
-      description: "移除后不能再登录，角色和部门也会清掉。他们创建的内容会留下。",
+      message: "移除后不能再登录，角色和部门也会清掉。他们创建的内容会留下。",
       confirmLabel: "移除",
       run: async () => {
         const done = await leave(targets, "移除", () => requests.remove(idsOf(targets)));
@@ -230,7 +230,7 @@ export function OrgMembers({
         targets.length === 1
           ? `撤回给${whoOf(targets)}的邀请？`
           : `撤回 ${targets.length} 位的邀请？`,
-      description: "邮件里的链接会马上失效。以后想让对方加入，要重新邀请。",
+      message: "邮件里的链接会马上失效。以后想让对方加入，要重新邀请。",
       confirmLabel: "撤回邀请",
       run: async () => {
         const reason = await work(targets, () => requests.remove(idsOf(targets)));
@@ -486,7 +486,7 @@ export function OrgMembers({
             found.length > 0 ? undefined : inTab > 0 ? (
               <NoResult
                 title="没有符合条件的成员"
-                description="换个条件，或清空筛选后再看。"
+                message="换个条件，或清空筛选后再看。"
                 actions={
                   <Button variant="outline" onClick={() => clear()}>
                     清空筛选
@@ -497,7 +497,7 @@ export function OrgMembers({
               <PageState
                 icon={Users}
                 title={filter.show === "pending" ? "没有待加入的成员" : "没有停用的成员"}
-                description={
+                message={
                   filter.show === "pending"
                     ? "发出邀请后，还没加入的会列在这里。"
                     : "停用的成员会列在这里，可以重新启用。"
@@ -586,7 +586,7 @@ export function OrgMembers({
         onOpenChange={setAsking}
         type={asked?.type}
         title={asked?.title ?? ""}
-        description={asked?.description}
+        message={asked?.message}
         confirmLabel={asked?.confirmLabel ?? ""}
         onConfirm={() => asked?.run()}
         focusAfterConfirm={asked?.stays ? undefined : table}

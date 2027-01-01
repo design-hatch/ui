@@ -38,9 +38,13 @@ export function NewRoleDialog({
     setChecked(false);
     setFailure(undefined);
   };
-  const { leave, guard } = useLeaveGuard(Boolean(name.trim() || description.trim()), close, {
-    description: "角色还没有新建，关闭后填好的内容会丢失。",
-  });
+  const { leave, submitting, guard } = useLeaveGuard(
+    Boolean(name.trim() || description.trim()),
+    close,
+    {
+      message: "角色还没有新建，关闭后填好的内容会丢失。",
+    },
+  );
   const nameError = checked ? roleNameError(roles, name) : undefined;
   const long =
     Array.from(description.trim()).length > DESCRIPTION_MAX
@@ -48,14 +52,14 @@ export function NewRoleDialog({
       : undefined;
   const submit = async () => {
     setChecked(true);
-    if (busy || roleNameError(roles, name) || long) return;
+    if (busy || roleNameError(roles, name) || long) return false;
     setBusy(true);
     const reason = await attempt(() =>
       onCreate({ name: name.trim(), description: description.trim() }),
     );
     setBusy(false);
-    if (reason) setFailure(reason);
-    else close();
+    setFailure(reason);
+    return !reason;
   };
   const change = (patch: Partial<NewRole>) => {
     setForm({ ...form, ...patch });
@@ -67,7 +71,7 @@ export function NewRoleDialog({
       onOpenChange={leave}
       title="新建角色"
       busy={busy}
-      onSubmit={submit}
+      onSubmit={submitting(submit)}
       focusAfterClose={focusAfterClose}
       actions={
         <>

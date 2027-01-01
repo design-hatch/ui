@@ -420,7 +420,7 @@ export function OrgSettings({
         onOpenChange={setSigningOut}
         type="danger"
         title="让所有人重新登录？"
-        description={`${facts.members} 位成员的设备都会立即退出，正在填写、还没保存的内容会丢失。你也要重新登录。`}
+        message={`${facts.members} 位成员的设备都会立即退出，正在填写、还没保存的内容会丢失。你也要重新登录。`}
         confirmLabel="全部退出"
         onConfirm={signOutAll}
       />

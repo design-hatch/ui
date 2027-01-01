@@ -84,22 +84,26 @@ export function InviteDialog({
     setFailure(undefined);
     setByHand(false);
   };
-  const { leave, guard } = useLeaveGuard(emails.length > 0 || note.trim() !== "", close, {
-    description: "邀请还没有发送，关闭后填好的内容会丢失。",
-  });
+  const { leave, submitting, guard } = useLeaveGuard(
+    emails.length > 0 || note.trim() !== "",
+    close,
+    {
+      message: "邀请还没有发送，关闭后填好的内容会丢失。",
+    },
+  );
 
   const problem = inviteError(people, emails);
   const error = emails.length > 0 || checked ? problem : undefined;
   const noteError = Array.from(note).length > NOTE_MAX ? `附言最多 ${NOTE_MAX} 个字` : undefined;
   const submit = async () => {
     setChecked(true);
-    if (busy || problem || noteError) return;
+    if (busy || problem || noteError) return false;
     setBusy(true);
     setFailure(undefined);
     const reason = await attempt(() => onInvite({ ...form, note: note.trim() }));
     setBusy(false);
-    if (reason) setFailure(reason);
-    else close();
+    setFailure(reason);
+    return !reason;
   };
   const copy = async () => {
     try {
@@ -118,7 +122,7 @@ export function InviteDialog({
       title="邀请成员"
       size="lg"
       busy={busy}
-      onSubmit={submit}
+      onSubmit={submitting(submit)}
       actions={
         <>
           <DialogClose>取消</DialogClose>

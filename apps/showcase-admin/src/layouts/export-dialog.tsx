@@ -108,8 +108,8 @@ export function ExportDialog({
   const busy = status === "busy";
   const chosen = fields.filter(({ key }) => picked.has(key)).map(({ key }) => key);
   const send = async () => {
-    if (chosen.length === 0) return;
-    if (await submit({ range, format, fields: chosen, count: counts[range] })) onOpenChange(false);
+    if (chosen.length === 0) return false;
+    return submit({ range, format, fields: chosen, count: counts[range] });
   };
 
   const ranges = [

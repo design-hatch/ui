@@ -215,9 +215,7 @@ export function Workspace({
                       <NoContent
                         size="sm"
                         title={tab === "done" ? "还没有处理过的" : "都处理完了"}
-                        description={
-                          tab === "done" ? "处理完的会移到这里。" : "有新的会出现在这里。"
-                        }
+                        message={tab === "done" ? "处理完的会移到这里。" : "有新的会出现在这里。"}
                       />
                     )}
                   </div>
@@ -274,7 +272,7 @@ export function Workspace({
                   ))}
                 </ul>
               ) : (
-                <NoContent size="sm" title="今天没有会议" description="有了会显示在这里。" />
+                <NoContent size="sm" title="今天没有会议" message="有了会显示在这里。" />
               )}
             </Card>
           </div>

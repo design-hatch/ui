@@ -36,7 +36,7 @@ export function ConfirmDialogDemo() {
       <ConfirmDialog
         {...props("leave")}
         title="离开此页面？"
-        description="有 3 处修改还没有保存，离开后会丢失。"
+        message="有 3 处修改还没有保存，离开后会丢失。"
         confirmLabel="离开"
         onConfirm={() => {}}
       />
@@ -44,7 +44,7 @@ export function ConfirmDialogDemo() {
         {...props("remove")}
         type="danger"
         title="删除 3 项内容？"
-        description="删除后不能恢复，引用它们的报表也会失效。"
+        message="删除后不能恢复，引用它们的报表也会失效。"
         confirmLabel="删除"
         onConfirm={async () => {
           await wait();
@@ -55,7 +55,7 @@ export function ConfirmDialogDemo() {
         {...props("destroy")}
         type="danger"
         title="永久删除“季度经营报表”？"
-        description="会同时删除 12 个版本和 48 条评论，不能恢复。"
+        message="会同时删除 12 个版本和 48 条评论，不能恢复。"
         typeToConfirm="季度经营报表"
         confirmLabel="永久删除"
         onConfirm={wait}
@@ -64,7 +64,7 @@ export function ConfirmDialogDemo() {
         {...props("fail")}
         type="danger"
         title="删除 3 项内容？"
-        description="删除后不能恢复，引用它们的报表也会失效。"
+        message="删除后不能恢复，引用它们的报表也会失效。"
         confirmLabel="删除"
         onConfirm={async () => {
           await wait();
@@ -75,7 +75,7 @@ export function ConfirmDialogDemo() {
       <ConfirmDialog
         {...props("next")}
         title="放弃没有保存的修改？"
-        description="确认以后，等这个框关好再打开下一个，焦点不会被抢回来。"
+        message="确认以后，等这个框关好再打开下一个，焦点不会被抢回来。"
         confirmLabel="放弃修改"
         onConfirm={() => setAgreed(true)}
         onClosed={() => {

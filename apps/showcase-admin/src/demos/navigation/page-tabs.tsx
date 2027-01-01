@@ -61,7 +61,7 @@ export function PageTabsDemo() {
         open={open}
         onOpenChange={setOpen}
         title="不保存就关闭？"
-        description="“编辑内容”里还没保存的改动会丢失。"
+        message="“编辑内容”里还没保存的改动会丢失。"
         confirmLabel="不保存，关闭"
         onConfirm={() => asking && close(asking.value, asking.next)}
         focusAfterConfirm={current}

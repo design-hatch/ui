@@ -12,7 +12,7 @@ import { dropMotion } from "../parts/transitions.ts";
 export type NotificationOptions = {
   /** 写发生了什么，例如“导出完成” */
   title: string;
-  description?: ReactNode;
+  message?: ReactNode;
   /** 能直接去做的一件事，点了通知就关。旁边会有“忽略” */
   action?: { label: string; onClick: () => void };
   /** “忽略”换成别的字 */
@@ -35,7 +35,7 @@ const show =
   (tone: StatusTone) =>
   ({
     title,
-    description,
+    message,
     action,
     dismissLabel = "忽略",
     persistent = action !== undefined,
@@ -44,7 +44,7 @@ const show =
     const id = manager.add({
       type: tone,
       title,
-      description,
+      description: message,
       timeout: stay,
       // 失败的马上念，其他的等读屏念完手上的
       priority: tone === "error" ? "high" : "low",

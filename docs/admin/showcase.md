@@ -23,7 +23,7 @@
 ## 提交和表单
 
 - 交给接口的操作都是没成功时返回原因，由 `use-submit.ts` 或 `attempt.ts` 接住，抛出错误也算。结果写在页面上的，要用 `use-here.ts` 看人还在不在：已经离开了就改用轻提示，也不再跳页。
-- 填了一半要离开时问一声，都在 `leave-dialog.tsx`：弹窗和抽屉用 `useLeaveGuard`，换页面由路由拦下来再打开 `LeaveDialog`，接法见 `screens/guarded.tsx`。
+- 填了一半要离开时问一声，都在 `leave-dialog.tsx`：弹窗和抽屉用 `useLeaveGuard`：`leave` 传给 `onOpenChange`，`onSubmit` 外面包一层 `submitting`，提交成功后就不再问；换页面由路由拦下来再打开 `LeaveDialog`，接法见 `screens/guarded.tsx`。
 - 整页的表单用 `form-page.tsx`，自动存草稿、检查出错和发布都在里面；字段和检查规则用 `use-form.tsx`、`form-check.ts`。弹窗里的表单用 `form-dialog.tsx`。
 
 ## 看板、任务和导入

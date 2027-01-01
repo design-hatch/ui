@@ -18,7 +18,7 @@ export const PageNotFound = ({ illustration, onHome, onBack }: PageNotFoundProps
         size="lg"
         icon={illustration}
         title="找不到这个页面"
-        description="链接可能写错了，或者内容已经被删除。"
+        message="链接可能写错了，或者内容已经被删除。"
         actions={
           <>
             <Button onClick={onHome}>返回首页</Button>

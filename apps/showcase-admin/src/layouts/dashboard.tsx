@@ -426,7 +426,7 @@ function PartCard<Data>({
         {failed ? (
           <NotLoaded loading={loading} onRetry={reload} />
         ) : data === null ? (
-          <NoContent size="sm" title="还没有数据" description={empty ?? "有了数据会显示在这里。"} />
+          <NoContent size="sm" title="还没有数据" message={empty ?? "有了数据会显示在这里。"} />
         ) : data === undefined ? (
           <Loading title={title} height={height} />
         ) : (
@@ -498,7 +498,7 @@ const NotLoaded = ({ loading, onRetry }: { loading: boolean; onRetry: () => void
   <LoadFailed
     size="sm"
     title="没有加载出来"
-    description="网络有点慢，其他内容不受影响。"
+    message="网络有点慢，其他内容不受影响。"
     actions={
       <Button variant="outline" size="sm" loading={loading} onClick={onRetry}>
         重试

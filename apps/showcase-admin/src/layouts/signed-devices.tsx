@@ -91,7 +91,7 @@ export function SignedDevices({
         open={asking}
         onOpenChange={setAsking}
         title={`退出“${leaving?.name}”？`}
-        description="这台设备要重新登录才能接着用，上面没保存的内容会丢失。"
+        message="这台设备要重新登录才能接着用，上面没保存的内容会丢失。"
         confirmLabel="退出"
         onConfirm={signOut}
         focusAfterConfirm={list}

@@ -229,7 +229,7 @@ export function Schedule({
         onOpenChange={setConfirming}
         type="danger"
         title={`删除“${deleting?.title}”？`}
-        description="删除后不能恢复，参加的人也看不到它了。"
+        message="删除后不能恢复，参加的人也看不到它了。"
         confirmLabel="删除"
         onConfirm={confirmRemove}
         focusAfterConfirm={next}

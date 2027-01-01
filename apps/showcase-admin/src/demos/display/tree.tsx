@@ -136,7 +136,7 @@ function WithActions() {
         onOpenChange={setAsking}
         type="danger"
         title={`删除“${removing?.label ?? ""}”？`}
-        description="下级部门会一起删除，不能恢复。"
+        message="下级部门会一起删除，不能恢复。"
         confirmLabel="删除"
         focusAfterConfirm={current}
         onConfirm={() => {

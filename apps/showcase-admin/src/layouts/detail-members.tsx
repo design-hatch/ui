@@ -190,7 +190,7 @@ export function DetailMembers({
               </Button>
             }
             title={`移除${member.name}？`}
-            description="移除后不能再打开这条内容，写过的评论会留下。"
+            message="移除后不能再打开这条内容，写过的评论会留下。"
             confirmLabel="移除"
             onConfirm={() => remove(member)}
             focusAfterConfirm={table}
@@ -239,7 +239,7 @@ export function DetailMembers({
             found.length === 0 && (
               <NoResult
                 title="没有符合条件的成员"
-                description="换个条件，或清空筛选后再看。"
+                message="换个条件，或清空筛选后再看。"
                 actions={
                   <Button variant="outline" onClick={model.clear}>
                     清空筛选
@@ -294,15 +294,18 @@ function AddMembersDialog({
     setPermission("可查看");
     setError(undefined);
   };
-  const { leave, guard } = useLeaveGuard(ids.length > 0, close);
+  const { leave, submitting, guard } = useLeaveGuard(ids.length > 0, close);
   const submit = async () => {
-    if (busy) return;
-    if (ids.length === 0) return setError("请选择要添加的人");
+    if (busy) return false;
+    if (ids.length === 0) {
+      setError("请选择要添加的人");
+      return false;
+    }
     setBusy(true);
     const reason = await attempt(() => onAdd(ids, permission));
     setBusy(false);
-    if (reason) setError(reason);
-    else close();
+    setError(reason);
+    return !reason;
   };
   return (
     <Dialog
@@ -310,7 +313,7 @@ function AddMembersDialog({
       onOpenChange={leave}
       title="添加成员"
       busy={busy}
-      onSubmit={submit}
+      onSubmit={submitting(submit)}
       actions={
         <>
           <DialogClose>取消</DialogClose>

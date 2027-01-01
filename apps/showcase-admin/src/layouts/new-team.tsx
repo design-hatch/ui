@@ -218,7 +218,7 @@ export function NewTeam({
           <Banner
             tone="error"
             title={problem}
-            description="填好的内容都还在，可以再试一次。"
+            message="填好的内容都还在，可以再试一次。"
             onClose={() => setProblem(undefined)}
           />
         )}
@@ -227,7 +227,7 @@ export function NewTeam({
             <PageState
               icon={CircleCheck}
               title={`“${values.name.trim()}”可以用了`}
-              description={
+              message={
                 values.members.length > 0
                   ? `已经邀请 ${values.members.length} 位成员，等他们同意。`
                   : "还没有邀请成员，随时可以在成员页里邀请。"

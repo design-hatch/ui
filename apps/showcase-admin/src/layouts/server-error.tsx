@@ -31,7 +31,7 @@ export function ServerError({ illustration, code, onRetry, onHome }: ServerError
           size="lg"
           icon={illustration}
           title="页面出错了"
-          description="已经记录了这个问题，稍后重试。"
+          message="已经记录了这个问题，稍后重试。"
           actions={
             <>
               <Button loading={status !== "idle"} onClick={() => submit()}>

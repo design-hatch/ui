@@ -151,7 +151,7 @@ export function TaskRecords({ tasks, ...actions }: TaskActions & { tasks: readon
               <PageState
                 icon={History}
                 title={show === "failed" ? "没有失败的任务" : "没有正在进行的任务"}
-                description="导入和导出的进度会列在这里。"
+                message="导入和导出的进度会列在这里。"
               />
             ) : undefined
           }
