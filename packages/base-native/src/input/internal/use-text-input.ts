@@ -1,7 +1,13 @@
+/*
+ * 一个输入框的焦点和点按，几种输入部件的 Root 都用它。
+ *
+ * 只在基础库里用，不对外。组件库用 text-input、search-field、stepper、otp 里的部件。
+ */
+
 import { type ComponentRef, type Ref, useImperativeHandle, useRef, useState } from "react";
 import type { PressableProps, TextInput, TextInputProps } from "react-native";
-import { useAutoFocus } from "./keyboard";
-import { useTouchArea } from "../press/internal/touch-area";
+import { useAutoFocus } from "../keyboard";
+import { useTouchArea } from "../../press/internal/touch-area";
 
 /** 从外面让它开始输入，例如键盘上点了“下一项” */
 export type TextInputHandle = {
@@ -40,11 +46,11 @@ export type TextInputState = {
   /** 结束输入，收起键盘 */
   blur: () => void;
   /**
-   * 展开到包住整个框的 Pressable 上：点框里任何地方都开始输入；
-   * 量高度，不到 48 时上下补够点按区域。要自己写 onLayout 时，hitSlop 也要一起写
+   * Box 展开到包住整个框的 Pressable 上：点框里任何地方都开始输入；
+   * 量高度，不到 48 时上下补够点按区域
    */
   box: Pick<PressableProps, "disabled" | "hitSlop" | "onLayout" | "onPress">;
-  /** 展开到 TextInput 上，写在使用方传来的其余属性后面。不带提示文字、颜色和样式 */
+  /** Input 展开到 TextInput 上，写在使用方传来的其余属性后面。不带提示文字、颜色和样式 */
   field: Pick<
     TextInputProps,
     "autoFocus" | "editable" | "value" | "onChangeText" | "onFocus" | "onBlur"
@@ -54,10 +60,6 @@ export type TextInputState = {
   };
 };
 
-/**
- * 一个单行或多行输入框的焦点和点按。规格见 docs/mobile/behavior.md。
- * 标签、提示文字、出错的样子和描边由组件库定
- */
 export function useTextInput({
   ref: outerRef,
   value,

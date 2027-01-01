@@ -1,11 +1,17 @@
 /*
  * 各种输入框共用的框：标签、填写要求、左右两边放的东西和下面的说明。
  *
- * 一般直接用 FieldBox，结构不同的只取用得上的。焦点在基础库的 useTextInput 里，标签要不要收起在 label-state 里，这里只管画。
+ * 一般直接用 FieldBox，结构不同的只取用得上的。焦点在基础库的 text-input 里，标签要不要收起在 label-state 里，这里只管画。
  */
 
-import { type TextInputHandle, useTextInput } from "@ui/base-native/text-input";
-import { type ComponentProps, type ReactNode, type Ref, useEffect } from "react";
+import * as Field from "@ui/base-native/text-input";
+import {
+  type ComponentProps,
+  type ComponentType,
+  type ReactNode,
+  type Ref,
+  useEffect,
+} from "react";
 import { Pressable, type PressableProps, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { useDisabled, useSunken } from "../common/environment";
@@ -14,7 +20,8 @@ import { cx, useColor } from "../common/lib";
 import { move } from "../common/motion";
 import { withClasses } from "./classes";
 import { isLabelCollapsed } from "./label-state";
-import { Text, TextInput } from "../common/text";
+import { Text, type TextInput } from "../common/text";
+import { Input } from "./input";
 
 // 底、描边和说明在 common/field.tsx，应用自己拼表单项时也用得到；这里转出给几种输入框
 export { FieldNote, FieldOutline, FieldSurface };
@@ -166,6 +173,8 @@ export function FieldRequirement({ sunken, children }: FieldRequirementProps) {
 
 export type FieldBoxProps = FieldCommonProps &
   FieldState & {
+    /** 可点的那一块用什么画，默认是系统的 Pressable。里面有输入框时传基础库的 Box */
+    as?: ComponentType<PressableProps>;
     /** 按部位加类名，改局部的样子 */
     classNames?: FieldClassNames;
     /** 标签留在输入的位置上，没有缩到上面。这时右侧显示填写要求 */
@@ -182,6 +191,7 @@ export type FieldBoxProps = FieldCommonProps &
 
 /** 默认高 60 的框（变量 field；低于 58 不起作用，里面的两行和留白撑着）：左边 leading，中间标签和内容，右边填写要求和 trailing。其余属性传给可点的那一块 */
 export function FieldBox({
+  as: Box = Pressable,
   label,
   hideLabel = false,
   collapsed,
@@ -202,7 +212,7 @@ export function FieldBox({
   const disabled = useDisabled(wantsDisabled);
   return (
     <View className={withClasses("gap-1.5", className)}>
-      <Pressable
+      <Box
         {...pressable}
         disabled={disabled || readOnly}
         className={withClasses(
@@ -245,7 +255,7 @@ export function FieldBox({
           error={Boolean(error)}
           className={withClasses("rounded-ui-xl", classNames?.shape)}
         />
-      </Pressable>
+      </Box>
       <FieldNote
         helper={helper}
         error={error}
@@ -260,7 +270,7 @@ export function FieldBox({
 export type InputCommonProps = InputProps &
   FieldCommonProps & {
     /** 从外面让它开始输入，拿到的是带 focus 的 TextInputHandle */
-    ref?: Ref<TextInputHandle>;
+    ref?: Ref<Field.TextInputHandle>;
     /** 输入框里的文字，由使用方保存 */
     value: string;
     /** 文字变了就调用，参数是改完以后的全部文字 */
@@ -304,26 +314,7 @@ export function InputField({
   ...rest
 }: InputFieldProps) {
   const disabled = useDisabled(wantsDisabled);
-  const input = useTextInput({
-    ref,
-    value,
-    onChangeText,
-    disabled,
-    readOnly,
-    autoFocus,
-    onFocus,
-    onBlur,
-  });
   const sunken = useSunken(wantsSunken);
-  const collapsed = isLabelCollapsed({
-    empty: input.empty,
-    active: input.focused,
-    error,
-    disabled,
-    placeholder,
-  });
-  // 标签正占着输入的位置
-  const covered = collapsed && !hideLabel;
   // 凹陷底色上的占位文字深一档，不然对比度不到 4.5
   const placeholderColor = useColor(
     disabled ? "text-disabled" : sunken || readOnly ? "text-secondary" : "text-tertiary",
@@ -331,40 +322,62 @@ export function InputField({
   const caretColor = useColor("border-focus");
 
   return (
-    <FieldBox
-      {...input.box}
-      label={label}
-      hideLabel={hideLabel}
-      collapsed={collapsed}
-      active={input.focused}
-      helper={helper}
-      error={error}
-      // 禁用和只读的底色不同，分开传，不用 box 里合在一起的 disabled
+    <Field.Root
+      ref={ref}
+      value={value}
+      onChangeText={onChangeText}
       disabled={disabled}
       readOnly={readOnly}
-      requirement={requirement}
-      sunken={sunken}
-      leading={leading}
-      trailing={trailing?.(input.focused)}
-      className={className}
-      classNames={classNames}
+      autoFocus={autoFocus}
+      onFocus={onFocus}
+      onBlur={onBlur}
     >
-      {/* 标签在中间时，输入框透明地盖在上面，点按和自动填充都照常 */}
-      <TextInput
-        {...rest}
-        {...input.field}
-        placeholder={covered ? undefined : placeholder}
-        placeholderTextColor={placeholderColor}
-        selectionColor={caretColor}
-        className={withClasses(
-          cx(
-            "p-0 text-ui-lg",
-            covered ? "absolute inset-0" : "min-h-6",
-            disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
-          ),
-          classNames?.input,
-        )}
-      />
-    </FieldBox>
+      {({ focused, empty }) => {
+        const collapsed = isLabelCollapsed({
+          empty,
+          active: focused,
+          error,
+          disabled,
+          placeholder,
+        });
+        // 标签正占着输入的位置
+        const covered = collapsed && !hideLabel;
+        return (
+          <FieldBox
+            as={Field.Box}
+            label={label}
+            hideLabel={hideLabel}
+            collapsed={collapsed}
+            active={focused}
+            helper={helper}
+            error={error}
+            disabled={disabled}
+            readOnly={readOnly}
+            requirement={requirement}
+            sunken={sunken}
+            leading={leading}
+            trailing={trailing?.(focused)}
+            className={className}
+            classNames={classNames}
+          >
+            {/* 标签在中间时，输入框透明地盖在上面，点按和自动填充都照常 */}
+            <Input
+              {...rest}
+              placeholder={covered ? undefined : placeholder}
+              placeholderTextColor={placeholderColor}
+              selectionColor={caretColor}
+              className={withClasses(
+                cx(
+                  "p-0 text-ui-lg",
+                  covered ? "absolute inset-0" : "min-h-6",
+                  disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+                ),
+                classNames?.input,
+              )}
+            />
+          </FieldBox>
+        );
+      }}
+    </Field.Root>
   );
 }

@@ -1,10 +1,9 @@
-import { Pressable, View } from "react-native";
-import { usePressable } from "@ui/base-native/pressable";
-import { useStepper } from "@ui/base-native/stepper";
+import { View } from "react-native";
+import * as Base from "@ui/base-native/stepper";
 import { MinusIcon, PlusIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
-import { Text, TextInput } from "../common/text";
+import { Text } from "../common/text";
 import { useDisabled } from "../common/environment";
 
 export type StepperProps = {
@@ -38,73 +37,79 @@ export function Stepper({
   testID,
 }: StepperProps) {
   const disabled = useDisabled(wantsDisabled);
-  const { shown, canDecrease, canIncrease, decrease, increase, input } = useStepper({
-    value,
-    onChange,
-    min,
-    max,
-    step,
-    disabled,
-  });
   const caretColor = useColor("border-focus");
 
   return (
-    <View
-      testID={testID}
-      className={cx(
-        "min-h-ui-control-lg flex-row items-center self-start rounded-ui-full px-1",
-        disabled ? "bg-ui-bg-disabled" : "bg-ui-bg-sunken",
-        className,
-      )}
+    <Base.Root
+      value={value}
+      onChange={onChange}
+      min={min}
+      max={max}
+      step={step}
+      disabled={disabled}
     >
-      <StepButton icon={MinusIcon} disabled={!canDecrease} onPress={decrease} />
-      <View className="min-w-12 items-center px-1">
-        {/* 看不见，只用来撑开宽度：输入框自己不会随数字变宽 */}
-        <Text className="text-ui-lg font-ui-medium opacity-0">{shown}</Text>
-        <TextInput
-          {...input.field}
-          // 不设 returnKeyType：iOS 会因此在数字键盘上方多出一条工具栏
-          keyboardType="number-pad"
-          maxLength={String(max).length}
-          selectTextOnFocus
-          selectionColor={caretColor}
+      {({ shown, canDecrease, canIncrease }) => (
+        <View
+          testID={testID}
           className={cx(
-            "absolute -inset-y-3 inset-x-0 p-0 text-center text-ui-lg font-ui-medium",
-            disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+            "min-h-ui-control-lg flex-row items-center self-start rounded-ui-full px-1",
+            disabled ? "bg-ui-bg-disabled" : "bg-ui-bg-sunken",
+            className,
           )}
-        />
-      </View>
-      <StepButton icon={PlusIcon} disabled={!canIncrease} onPress={increase} />
-    </View>
+        >
+          <Base.Decrease>
+            {({ pressed }) => (
+              <StepFace icon={MinusIcon} disabled={!canDecrease} pressed={pressed} />
+            )}
+          </Base.Decrease>
+          <View className="min-w-12 items-center px-1">
+            {/* 看不见，只用来撑开宽度：输入框自己不会随数字变宽 */}
+            <Text className="text-ui-lg font-ui-medium opacity-0">{shown}</Text>
+            <Base.Input
+              // 不设 returnKeyType：iOS 会因此在数字键盘上方多出一条工具栏
+              keyboardType="number-pad"
+              maxLength={String(max).length}
+              selectTextOnFocus
+              selectionColor={caretColor}
+              className={cx(
+                "absolute -inset-y-3 inset-x-0 p-0 text-center text-ui-lg font-ui-medium",
+                disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+              )}
+            />
+          </View>
+          <Base.Increase>
+            {({ pressed }) => (
+              <StepFace icon={PlusIcon} disabled={!canIncrease} pressed={pressed} />
+            )}
+          </Base.Increase>
+        </View>
+      )}
+    </Base.Root>
   );
 }
 
-type StepButtonProps = {
+type StepFaceProps = {
   /** 加号或减号 */
   icon: IconComponent;
   /** 到头了，或者整个禁用了 */
   disabled: boolean;
-  /** 点按时加或减一次 */
-  onPress: () => void;
+  /** 正被按着 */
+  pressed: boolean;
 };
 
-function StepButton({ icon: Icon, disabled, onPress }: StepButtonProps) {
+/** 加减按钮画出来的圆 */
+function StepFace({ icon: Icon, disabled, pressed }: StepFaceProps) {
   const color = useColor(disabled ? "text-disabled" : "text-primary");
-  const button = usePressable({ disabled, onPress });
   return (
-    <Pressable {...button.props}>
-      {({ pressed }) => (
-        <View
-          className={cx(
-            "h-10 w-10 items-center justify-center rounded-ui-full",
-            // 去掉阴影要写 shadow-none，否则里面的图标会重新挂载
-            disabled ? "shadow-none" : "bg-ui-bg-raised shadow-ui-sm",
-          )}
-        >
-          <PressLayer pressed={pressed} className="rounded-ui-full" />
-          <Icon size={20} color={color} />
-        </View>
+    <View
+      className={cx(
+        "h-10 w-10 items-center justify-center rounded-ui-full",
+        // 去掉阴影要写 shadow-none，否则里面的图标会重新挂载
+        disabled ? "shadow-none" : "bg-ui-bg-raised shadow-ui-sm",
       )}
-    </Pressable>
+    >
+      <PressLayer pressed={pressed} className="rounded-ui-full" />
+      <Icon size={20} color={color} />
+    </View>
   );
 }

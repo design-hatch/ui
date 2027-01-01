@@ -1,13 +1,13 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import * as Search from "@ui/base-native/search-field";
 import { FieldOutline, FieldSurface, type InputProps } from "../parts/field-box";
 import { CircleXIcon, SearchIcon } from "../common/icons";
-import { usePressable } from "@ui/base-native/pressable";
-import { useSearchField } from "@ui/base-native/search-field";
 import { useDisabled, useSunken } from "../common/environment";
 import { cx, useColor } from "../common/lib";
 import { usePresence } from "../common/motion";
-import { Text, TextInput } from "../common/text";
+import { Text } from "../common/text";
+import { Input } from "../parts/input";
 
 /** 按键盘上的“搜索”时调用 onSubmitEditing */
 export type SearchFieldProps = InputProps & {
@@ -32,34 +32,18 @@ export function SearchField({
   value,
   onChangeText,
   onCancel,
-  cancelable = true,
+  cancelable,
   disabled: wantsDisabled,
   sunken: wantsSunken,
   className,
   placeholder = "搜索",
   onFocus,
   onBlur,
-  autoFocus: wantsFocus,
+  autoFocus,
   ...rest
 }: SearchFieldProps) {
   const disabled = useDisabled(wantsDisabled);
-  const { input, clearable, cancelling, clear, cancel } = useSearchField({
-    value,
-    onChangeText,
-    disabled,
-    autoFocus: wantsFocus,
-    onFocus,
-    onBlur,
-    cancelable,
-    onCancel,
-  });
   const sunken = useSunken(wantsSunken);
-  const presence = usePresence(cancelling);
-  const cancelWidth = useSharedValue(0);
-  const reveal = useAnimatedStyle(() => ({
-    width: presence.progress.get() * cancelWidth.get(),
-    opacity: presence.progress.get(),
-  }));
   const iconColor = useColor(disabled ? "text-disabled" : "text-secondary");
   // 凹陷底色上的占位文字深一档，不然对比度不到 4.5
   const placeholderColor = useColor(
@@ -68,86 +52,76 @@ export function SearchField({
   const caretColor = useColor("border-focus");
 
   return (
-    <View className={cx("flex-row", className)}>
-      <Pressable
-        {...input.box}
-        className="min-h-ui-control-lg flex-1 flex-row items-center gap-2 px-4"
-      >
-        <FieldSurface disabled={disabled} sunken={sunken} className="rounded-ui-full" />
-        <SearchIcon size={20} color={iconColor} />
-        <TextInput
-          returnKeyType="search"
-          autoCapitalize="none"
-          {...rest}
-          {...input.field}
-          placeholder={placeholder}
-          placeholderTextColor={placeholderColor}
-          selectionColor={caretColor}
-          className={cx(
-            "min-h-ui-control-lg flex-1 p-0 text-ui-lg",
-            disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
-          )}
-        />
-        {clearable && <ClearButton color={iconColor} onPress={clear} />}
-        <FieldOutline active={input.focused} className="rounded-ui-full" />
-      </Pressable>
-      {presence.mounted && (
-        <Animated.View style={[{ flexDirection: "row", overflow: "hidden" }, reveal]}>
-          <CancelButton onWidth={(width) => cancelWidth.set(width)} onPress={cancel} />
-        </Animated.View>
-      )}
-    </View>
-  );
-}
-
-type ClearButtonProps = {
-  /** 图标的颜色 */
-  color: string;
-  /** 点按时清空文字 */
-  onPress: () => void;
-};
-
-function ClearButton({ color, onPress }: ClearButtonProps) {
-  const button = usePressable({ onPress });
-  return (
-    <Pressable {...button.props}>
-      <CircleXIcon size={20} color={color} />
-    </Pressable>
-  );
-}
-
-type CancelButtonProps = {
-  /** 量出自己多宽以后调用 */
-  onWidth: (width: number) => void;
-  /** 点按时取消搜索 */
-  onPress: () => void;
-};
-
-/** 靠左放着、宽度按自己的文字算：外面那层从 0 展开到这么宽 */
-function CancelButton({ onWidth, onPress }: CancelButtonProps) {
-  const button = usePressable({ onPress });
-  return (
-    <Pressable
-      {...button.props}
-      onLayout={(event) => {
-        button.props.onLayout?.(event);
-        onWidth(event.nativeEvent.layout.width);
-      }}
-      // 文字加左边的留白不到 48 宽，右边补一点
-      hitSlop={{ right: 4 }}
-      className="absolute inset-y-0 left-0 justify-center pl-3"
+    <Search.Root
+      value={value}
+      onChangeText={onChangeText}
+      disabled={disabled}
+      autoFocus={autoFocus}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      cancelable={cancelable}
+      onCancel={onCancel}
     >
-      {({ pressed }) => (
-        <Text
-          numberOfLines={1}
-          className={cx(
-            "text-ui-lg text-ui-brand-text transition-opacity duration-100",
-            pressed ? "opacity-60" : "opacity-100",
-          )}
-        >
-          取消
-        </Text>
+      {({ focused }) => (
+        <View className={cx("flex-row", className)}>
+          <Search.Box className="min-h-ui-control-lg flex-1 flex-row items-center gap-2 px-4">
+            <FieldSurface disabled={disabled} sunken={sunken} className="rounded-ui-full" />
+            <SearchIcon size={20} color={iconColor} />
+            <Input
+              returnKeyType="search"
+              autoCapitalize="none"
+              {...rest}
+              placeholder={placeholder}
+              placeholderTextColor={placeholderColor}
+              selectionColor={caretColor}
+              className={cx(
+                "min-h-ui-control-lg flex-1 p-0 text-ui-lg",
+                disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+              )}
+            />
+            <Search.Clear>
+              <CircleXIcon size={20} color={iconColor} />
+            </Search.Clear>
+            <FieldOutline active={focused} className="rounded-ui-full" />
+          </Search.Box>
+          <CancelSlot />
+        </View>
       )}
-    </Pressable>
+    </Search.Root>
+  );
+}
+
+/** “取消”靠左放着、宽度按自己的文字算，外面这层从 0 展开到这么宽 */
+function CancelSlot() {
+  const { cancelling } = Search.useSearch();
+  const presence = usePresence(cancelling);
+  const width = useSharedValue(0);
+  const reveal = useAnimatedStyle(() => ({
+    width: presence.progress.get() * width.get(),
+    opacity: presence.progress.get(),
+  }));
+  if (!presence.mounted) return null;
+
+  return (
+    <Animated.View style={[{ flexDirection: "row", overflow: "hidden" }, reveal]}>
+      <Search.Cancel
+        onLayout={(event) => width.set(event.nativeEvent.layout.width)}
+        // 文字加左边的留白不到 48 宽，右边补一点
+        hitSlop={{ right: 4 }}
+        className="absolute inset-y-0 left-0 justify-center pl-3"
+      >
+        {({ pressed }) => (
+          <Text
+            numberOfLines={1}
+            className={cx(
+              "text-ui-lg text-ui-brand-text transition-opacity duration-100",
+              pressed ? "opacity-60" : "opacity-100",
+            )}
+          >
+            取消
+          </Text>
+        )}
+      </Search.Cancel>
+    </Animated.View>
   );
 }

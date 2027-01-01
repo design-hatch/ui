@@ -1,6 +1,6 @@
 import type { Ref } from "react";
-import { Pressable, Text, TextInput, type TextInputProps, View } from "react-native";
-import { type TextInputHandle, useTextInput } from "@ui/base-native/text-input";
+import { Text, type TextInputProps, View } from "react-native";
+import * as Field from "@ui/base-native/text-input";
 
 // 用法示例，只做类型检查，不打进包。
 
@@ -8,7 +8,7 @@ type FieldProps = Omit<
   TextInputProps,
   "value" | "onChangeText" | "editable" | "readOnly" | "ref"
 > & {
-  ref?: Ref<TextInputHandle>;
+  ref?: Ref<Field.TextInputHandle>;
   label: string;
   value: string;
   onChangeText?: (value: string) => void;
@@ -34,33 +34,37 @@ export function FloatingLabelField({
   onBlur,
   ...rest
 }: FieldProps) {
-  const input = useTextInput({
-    ref,
-    value,
-    onChangeText,
-    disabled,
-    readOnly,
-    autoFocus,
-    onFocus,
-    onBlur,
-  });
-  // 标签什么时候留在输入的位置上由组件库定，这里是最简单的一种：没填，也没在填
-  const covered = input.empty && !input.focused;
   const note = error ?? helper;
   return (
-    <View>
-      <Pressable {...input.box}>
-        {/* 标签怎么上移、缩小由组件库画，看 covered 和 input.focused 来画 */}
-        <Text>{label}</Text>
-        <TextInput
-          {...rest}
-          {...input.field}
-          // 标签占着位置时先不显示提示文字
-          placeholder={covered ? undefined : placeholder}
-        />
-      </Pressable>
-      {note !== undefined && <Text>{note}</Text>}
-    </View>
+    <Field.Root
+      ref={ref}
+      value={value}
+      onChangeText={onChangeText}
+      disabled={disabled}
+      readOnly={readOnly}
+      autoFocus={autoFocus}
+      onFocus={onFocus}
+      onBlur={onBlur}
+    >
+      {({ focused, empty }) => {
+        // 标签什么时候留在输入的位置上由组件库定，这里是最简单的一种：没填，也没在填
+        const covered = empty && !focused;
+        return (
+          <View>
+            <Field.Box>
+              {/* 标签怎么上移、缩小由组件库画，看 covered 和 focused 来画 */}
+              <Text>{label}</Text>
+              <Field.Input
+                {...rest}
+                // 标签占着位置时先不显示提示文字
+                placeholder={covered ? undefined : placeholder}
+              />
+            </Field.Box>
+            {note !== undefined && <Text>{note}</Text>}
+          </View>
+        );
+      }}
+    </Field.Root>
   );
 }
 
@@ -80,25 +84,28 @@ export function FixedLabelField({
   onBlur,
   ...rest
 }: FieldProps) {
-  const input = useTextInput({
-    ref,
-    value,
-    onChangeText,
-    disabled,
-    readOnly,
-    autoFocus,
-    onFocus,
-    onBlur,
-  });
   const note = error ?? helper;
   return (
-    <View>
-      <Text>{label}</Text>
-      {/* 描边的粗细和颜色看 input.focused 和 error 来画 */}
-      <Pressable {...input.box} style={{ borderWidth: input.focused ? 2 : 1 }}>
-        <TextInput {...rest} {...input.field} placeholder={placeholder} />
-      </Pressable>
-      {note !== undefined && <Text>{note}</Text>}
-    </View>
+    <Field.Root
+      ref={ref}
+      value={value}
+      onChangeText={onChangeText}
+      disabled={disabled}
+      readOnly={readOnly}
+      autoFocus={autoFocus}
+      onFocus={onFocus}
+      onBlur={onBlur}
+    >
+      {({ focused }) => (
+        <View>
+          <Text>{label}</Text>
+          {/* 描边的粗细和颜色看 focused 和 error 来画 */}
+          <Field.Box style={{ borderWidth: focused ? 2 : 1 }}>
+            <Field.Input {...rest} placeholder={placeholder} />
+          </Field.Box>
+          {note !== undefined && <Text>{note}</Text>}
+        </View>
+      )}
+    </Field.Root>
   );
 }

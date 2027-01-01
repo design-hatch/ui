@@ -185,15 +185,13 @@ function PressCanceller() {
 }
 ```
 
-### 自己的文字组件和震动
+### 自己的震动
 
-项目有自己的 `Text`、`TextInput` 或震动封装时，在应用入口登记一次，组件库都交给它们。`TextInput` 要把 `ref` 传到里面的系统组件上，参数的类型用 `ComponentPropsWithRef<typeof TextInput>`，自己写 `Ref<TextInput>` 对不上：
+项目有自己的震动封装时，在应用入口登记一次，组件库都交给它：
 
 ```tsx
 import { setHaptics } from "@ui/base-native/haptics";
-import { setTextComponents } from "@ui/base-native/text";
 
-setTextComponents({ Text: AppText, TextInput: AppTextInput });
 setHaptics((moment) => vibrate(moment));
 ```
 
@@ -437,7 +435,8 @@ import { useSides } from "@ui/mobile/use-sides";
 - 包名由 `@ui/mobile-soft` 改成 `@ui/mobile`，引用和 `package.json` 里的依赖一起换；类名和变量的前缀由 `soft-` 改成 `ui-`，例如 `bg-soft-bg-page` 换成 `bg-ui-bg-page`，`--soft-palette-brand-600` 换成 `--ui-palette-brand-600`。漏掉的类名不会报错，只是没有样式，换完全局搜一遍 `soft-`。
 - 旧参数照[下一节](#从装源码的旧版本换过来)第 5 步的表改，类型检查会一处处报出来；包里没有了的组件照第 6 步复制到项目里。
 - 读屏的参数（`accessibilityLabel` 这类）都去掉了，传着的删掉：移动端不做读屏，见[约定](conventions.md#不做读屏)。
-- 自己用 `useTextInput` 拼输入框的：它不再收 `error`、`placeholder`，也不返回 `collapsed`，标签什么时候给提示文字让位由自己用 `empty`、`focused` 算；`isLabelCollapsed` 不再对外。`useOtpField` 也不再收 `error`。
+- 自己用 `useTextInput`、`useSearchField`、`useStepper`、`useOtpField` 拼输入框的：都换成了部件，例如 `import * as Field from "@ui/base-native/text-input"`，用 `Field.Root`、`Field.Box`、`Field.Input`，有哪些见[行为规格](behavior.md#输入)。它们不收 `error`，标签什么时候给提示文字让位由自己用 `empty`、`focused` 算；`isLabelCollapsed` 不再对外。
+- `setTextComponents` 去掉了，登记的那一行删掉，组件库的文字和输入框固定用系统的；换字体用[换肤](../theming.md)里的变量。基础库的 `TextInput` 从 `@ui/base-native/text` 挪到 `@ui/base-native/text-input`，组件库的仍在 `@ui/mobile/text`。
 - 有一处类型检查报不出来：禁用的行、卡片、表单项和输入框里，带 `disabled` 的控件现在跟着禁用。原来“行禁用了、里面的按钮还能点”的地方，去掉行的 `disabled`，里面的各自传。
 
 现在用的是本地包，版本号没变、内容变了时，直接重装换不上新的：锁文件里记着旧包的校验值，npm 不报错，装着的还是旧内容。删掉 `node_modules/@ui` 和锁文件里的这几项再装，用 pnpm 的还要删掉 `node_modules/.modules.yaml`。升级后用 `npx expo start --clear` 重启，主题才会更新。
@@ -450,14 +449,14 @@ import { useSides } from "@ui/mobile/use-sides";
 2. 照[安装](#安装)的第 3、4 步装上包、换掉主题。
 3. 把 `@/components/ui/` 的引用改成 `@ui/mobile/`，再删掉装进来的源码和 `components.json` 里移动端的登记。下面几个换了地方：
 
-   | 以前                                             | 现在                                                                                                 |
-   | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-   | `haptics`、`date`、`keyboard`                    | `@ui/base-native/` 里同名的文件                                                                      |
-   | `use-scrolled`                                   | `@ui/base-native/scrolled`                                                                           |
-   | `upload-file-item` 的 `formatSize`               | `@ui/base-native/file-size`；`UploadFileItem` 不在包里，见下面第 6 步                                |
-   | `field` 的 `FieldRef`                            | `@ui/mobile/text-field`；`field` 只对外标签和说明的外框、框的底和描边，自己拼输入框用 `useTextInput` |
-   | `bottom-sheet` 的 `MapSheet`、后来的 `map-sheet` | `@ui/mobile/snap-sheet` 的 `SnapSheet`，参数没变                                                     |
-   | `brand-logo`                                     | 没有了，把项目自己的那一份移到应用里                                                                 |
+   | 以前                                             | 现在                                                                                                               |
+   | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+   | `haptics`、`date`、`keyboard`                    | `@ui/base-native/` 里同名的文件                                                                                    |
+   | `use-scrolled`                                   | `@ui/base-native/scrolled`                                                                                         |
+   | `upload-file-item` 的 `formatSize`               | `@ui/base-native/file-size`；`UploadFileItem` 不在包里，见下面第 6 步                                              |
+   | `field` 的 `FieldRef`                            | `@ui/mobile/text-field`；`field` 只对外标签和说明的外框、框的底和描边，自己拼输入框用 `@ui/base-native/text-input` |
+   | `bottom-sheet` 的 `MapSheet`、后来的 `map-sheet` | `@ui/mobile/snap-sheet` 的 `SnapSheet`，参数没变                                                                   |
+   | `brand-logo`                                     | 没有了，把项目自己的那一份移到应用里                                                                               |
 
 4. 自己写的类名和变量前缀还是 `ui-`，不用改。
 5. 运行类型检查，按报错改掉旧参数：

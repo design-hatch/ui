@@ -1,4 +1,4 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import {
   FieldLabel,
   FieldNote,
@@ -9,10 +9,11 @@ import {
   type InputProps,
 } from "../parts/field-box";
 import { isLabelCollapsed } from "../parts/label-state";
-import { useTextInput } from "@ui/base-native/text-input";
+import * as Field from "@ui/base-native/text-input";
 import { useDisabled, useSunken } from "../common/environment";
 import { cx, useColor } from "../common/lib";
-import { Text, TextInput } from "../common/text";
+import { Text } from "../common/text";
+import { Input } from "../parts/input";
 
 /** 一行的高度 */
 const LINE = 24;
@@ -45,22 +46,11 @@ export function TextArea({
   placeholder,
   onFocus,
   onBlur,
-  autoFocus: wantsFocus,
+  autoFocus,
   ...rest
 }: TextAreaProps) {
   const disabled = useDisabled(wantsDisabled);
-  const input = useTextInput({
-    value,
-    onChangeText,
-    disabled,
-    autoFocus: wantsFocus,
-    onFocus,
-    onBlur,
-  });
-  const { focused, empty } = input;
-  const collapsed = isLabelCollapsed({ empty, active: focused, error, disabled, placeholder });
   const sunken = useSunken(wantsSunken);
-  const state = { active: focused, error, disabled, sunken };
   // 凹陷底色上的占位文字深一档，不然对比度不到 4.5
   const placeholderColor = useColor(
     disabled ? "text-disabled" : sunken ? "text-secondary" : "text-tertiary",
@@ -68,56 +58,76 @@ export function TextArea({
   const caretColor = useColor("border-focus");
 
   return (
-    <View className={cx("gap-1.5", className)}>
-      <Pressable {...input.box} className="min-h-32 gap-0.5 px-4 py-3">
-        <FieldSurface disabled={disabled} sunken={sunken} error={Boolean(error)} />
-        <View className="flex-row items-start gap-3">
-          <View className="flex-1">
-            <FieldLabel label={label} collapsed={collapsed} {...state} />
+    <Field.Root
+      value={value}
+      onChangeText={onChangeText}
+      disabled={disabled}
+      autoFocus={autoFocus}
+      onFocus={onFocus}
+      onBlur={onBlur}
+    >
+      {({ focused, empty }) => {
+        const collapsed = isLabelCollapsed({
+          empty,
+          active: focused,
+          error,
+          disabled,
+          placeholder,
+        });
+        const state = { active: focused, error, disabled, sunken };
+        return (
+          <View className={cx("gap-1.5", className)}>
+            <Field.Box className="min-h-32 gap-0.5 px-4 py-3">
+              <FieldSurface disabled={disabled} sunken={sunken} error={Boolean(error)} />
+              <View className="flex-row items-start gap-3">
+                <View className="flex-1">
+                  <FieldLabel label={label} collapsed={collapsed} {...state} />
+                </View>
+                {requirement && collapsed && (
+                  // 和 24 高的大字标签上下居中
+                  <View className="absolute right-0 h-6 justify-center">
+                    <FieldRequirement sunken={sunken}>{requirement}</FieldRequirement>
+                  </View>
+                )}
+              </View>
+              <Input
+                {...rest}
+                multiline
+                maxLength={maxLength}
+                // 一直传着，只换颜色：iOS 的多行输入框不会为后来才有的提示文字重新排版，那样看不到
+                placeholder={placeholder}
+                placeholderTextColor={collapsed ? "transparent" : placeholderColor}
+                selectionColor={caretColor}
+                textAlignVertical="top"
+                style={{ maxHeight: maxLines * LINE }}
+                className={cx(
+                  // iOS 的多行输入框把字压在行的底部，整体上移 2 才和设计稿一样高
+                  "min-h-16 grow p-0 text-ui-lg ios:-top-0.5",
+                  disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+                )}
+              />
+              {maxLength !== undefined && (
+                <Text
+                  className={cx(
+                    "text-right text-ui-xs",
+                    disabled
+                      ? "text-ui-text-disabled"
+                      : error
+                        ? "text-ui-error-text"
+                        : sunken
+                          ? "text-ui-text-secondary"
+                          : "text-ui-text-tertiary",
+                  )}
+                >
+                  {value.length}/{maxLength}
+                </Text>
+              )}
+              <FieldOutline active={focused} error={Boolean(error)} />
+            </Field.Box>
+            <FieldNote helper={helper} error={error} disabled={disabled} />
           </View>
-          {requirement && collapsed && (
-            // 和 24 高的大字标签上下居中
-            <View className="absolute right-0 h-6 justify-center">
-              <FieldRequirement sunken={sunken}>{requirement}</FieldRequirement>
-            </View>
-          )}
-        </View>
-        <TextInput
-          {...rest}
-          {...input.field}
-          multiline
-          maxLength={maxLength}
-          // 一直传着，只换颜色：iOS 的多行输入框不会为后来才有的提示文字重新排版，那样看不到
-          placeholder={placeholder}
-          placeholderTextColor={collapsed ? "transparent" : placeholderColor}
-          selectionColor={caretColor}
-          textAlignVertical="top"
-          style={{ maxHeight: maxLines * LINE }}
-          className={cx(
-            // iOS 的多行输入框把字压在行的底部，整体上移 2 才和设计稿一样高
-            "min-h-16 grow p-0 text-ui-lg ios:-top-0.5",
-            disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
-          )}
-        />
-        {maxLength !== undefined && (
-          <Text
-            className={cx(
-              "text-right text-ui-xs",
-              disabled
-                ? "text-ui-text-disabled"
-                : error
-                  ? "text-ui-error-text"
-                  : sunken
-                    ? "text-ui-text-secondary"
-                    : "text-ui-text-tertiary",
-            )}
-          >
-            {value.length}/{maxLength}
-          </Text>
-        )}
-        <FieldOutline active={focused} error={Boolean(error)} />
-      </Pressable>
-      <FieldNote helper={helper} error={error} disabled={disabled} />
-    </View>
+        );
+      }}
+    </Field.Root>
   );
 }

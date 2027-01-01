@@ -9,10 +9,10 @@ import Animated, {
   withSequence,
 } from "react-native-reanimated";
 import { FieldNote, FieldOutline, FieldSurface, type InputProps } from "../parts/field-box";
-import { useOtpField } from "@ui/base-native/otp";
+import * as Otp from "@ui/base-native/otp";
 import { cx } from "../common/lib";
 import { move } from "../common/motion";
-import { Text, TextInput } from "../common/text";
+import { Text, useRegular } from "../common/text";
 
 export type OtpFieldProps = Omit<InputProps, "maxLength" | "placeholder"> & {
   /** 只含数字 */
@@ -42,53 +42,61 @@ export function OtpField({
   className,
   onFocus,
   onBlur,
-  autoFocus: wantsFocus,
+  autoFocus,
   ...rest
 }: OtpFieldProps) {
-  const otp = useOtpField({
-    value,
-    onChangeText,
-    onComplete,
-    length,
-    autoFocus: wantsFocus,
-    onFocus,
-    onBlur,
-  });
+  // Android 会把透明的文字颜色当成没有设置，显示成黑色，所以把整层调淡。不能调到 0，那样自动填充会跳过它
+  const inputClass = useRegular(
+    "absolute inset-0 p-0 text-ui-lg text-transparent android:opacity-1",
+  );
 
   return (
-    <View className={cx("gap-1.5", className)}>
-      <View>
-        <View className="flex-row gap-2">
-          {Array.from({ length }, (_, index) => {
-            const current = otp.current === index;
-            return (
-              <View key={index} className="min-h-ui-control-xl flex-1 items-center justify-center">
-                <FieldSurface error={Boolean(error)} />
-                {current ? (
-                  <Caret />
-                ) : (
-                  <Text className="text-ui-3xl font-ui-semibold leading-tight text-ui-text-primary">
-                    {value[index]}
-                  </Text>
-                )}
-                <FieldOutline active={current} error={Boolean(error)} />
-              </View>
-            );
-          })}
+    <Otp.Root
+      value={value}
+      onChangeText={onChangeText}
+      onComplete={onComplete}
+      length={length}
+      autoFocus={autoFocus}
+      onFocus={onFocus}
+      onBlur={onBlur}
+    >
+      {({ current: active }) => (
+        <View className={cx("gap-1.5", className)}>
+          <View>
+            <View className="flex-row gap-2">
+              {Array.from({ length }, (_, index) => {
+                const current = index === active;
+                return (
+                  <View
+                    key={index}
+                    className="min-h-ui-control-xl flex-1 items-center justify-center"
+                  >
+                    <FieldSurface error={Boolean(error)} />
+                    {current ? (
+                      <Caret />
+                    ) : (
+                      <Text className="text-ui-3xl font-ui-semibold leading-tight text-ui-text-primary">
+                        {value[index]}
+                      </Text>
+                    )}
+                    <FieldOutline active={current} error={Boolean(error)} />
+                  </View>
+                );
+              })}
+            </View>
+            {/* 真正的输入框透明地盖在格子上面，点按、长按粘贴和自动填充都照常 */}
+            <Otp.Input
+              autoComplete="one-time-code"
+              keyboardType="number-pad"
+              {...rest}
+              selectionColor="transparent"
+              className={inputClass}
+            />
+          </View>
+          <FieldNote helper={helper} error={error} className="" />
         </View>
-        {/* 真正的输入框透明地盖在格子上面，点按、长按粘贴和自动填充都照常 */}
-        <TextInput
-          autoComplete="one-time-code"
-          keyboardType="number-pad"
-          {...rest}
-          {...otp.field}
-          selectionColor="transparent"
-          // Android 会把透明的文字颜色当成没有设置，显示成黑色，所以把整层调淡。不能调到 0，那样自动填充会跳过它
-          className="absolute inset-0 p-0 text-ui-lg text-transparent android:opacity-1"
-        />
-      </View>
-      <FieldNote helper={helper} error={error} className="" />
-    </View>
+      )}
+    </Otp.Root>
   );
 }
 

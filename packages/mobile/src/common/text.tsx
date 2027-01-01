@@ -1,4 +1,5 @@
-import { Text as BaseText, TextInput as BaseTextInput } from "@ui/base-native/text";
+import { Text as BaseText } from "@ui/base-native/text";
+import { TextInput as BaseTextInput } from "@ui/base-native/text-input";
 import { type ComponentProps, use } from "react";
 import { unstable_TextAncestorContext as TextAncestorContext } from "react-native";
 import { type Tone, useToneToken } from "./environment";
@@ -6,13 +7,14 @@ import { cx } from "./lib";
 import { hasFont, withClasses } from "../parts/classes";
 import { useCustomRegularFont } from "../parts/theme-variables";
 
-/** 组件里的文字都从这里引入。字号固定、换成应用自己登记的组件，都在基础库里，这里只加字重 */
+/** 组件里的文字都从这里引入。字号固定在基础库里，这里只加字重 */
 
 /**
  * 项目换了 regular 这一档时，没写字体和字重的文字也要跟着换。
- * 没换时什么都不补：Android 上写明 400 和不写，字的位置会差出不到一个像素
+ * 没换时什么都不补：Android 上写明 400 和不写，字的位置会差出不到一个像素。
+ * 直接用基础库的输入框部件时，类名先过一遍它
  */
-function useRegular(className: string | undefined) {
+export function useRegular(className: string | undefined) {
   const custom = useCustomRegularFont();
   return custom && !hasFont(className) ? cx("font-ui-regular", className) : className;
 }

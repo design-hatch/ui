@@ -29,12 +29,12 @@
 | `press/`   | `toggle`           | `useToggle`                                                                                  |
 | `press/`   | `switch`           | `useSwitch`                                                                                  |
 | `press/`   | `haptics`          | `haptic`、`setHaptics`                                                                       |
-| `input/`   | `text`             | `setTextComponents`、`Text`、`TextInput`                                                     |
+| `input/`   | `text`             | `Text`                                                                                       |
 | `input/`   | `keyboard`         | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`                                       |
-| `input/`   | `text-input`       | `useTextInput`                                                                               |
-| `input/`   | `stepper`          | `useStepper`                                                                                 |
-| `input/`   | `otp`              | `useOtpField`                                                                                |
-| `input/`   | `search-field`     | `useSearchField`                                                                             |
+| `input/`   | `text-input`       | `Root`、`Box`、`Input`、`TextInput`，类型 `TextInputHandle`                                  |
+| `input/`   | `stepper`          | `Root`、`Decrease`、`Input`、`Increase`                                                      |
+| `input/`   | `otp`              | `Root`、`Input`                                                                              |
+| `input/`   | `search-field`     | `Root`、`Box`、`Input`、`Clear`、`Cancel`、`useSearch`                                       |
 | `picker/`  | `calendar`         | `useCalendar`，类型 `CalendarRange`、`DayState`                                              |
 | `picker/`  | `slider`           | `useSlider`，类型 `SliderRange`                                                              |
 | `picker/`  | `wheel`            | `useWheel`、`useWheelRow`，类型 `WheelRows`、`ByDistance`                                    |
@@ -69,7 +69,8 @@
 
 ## 几条共同的规则
 
-- **只返回状态和要展开的属性**，不替组件库决定结构。hook 的返回值里，属性按用在哪个部件上分开放，例如 `useTextInput` 的 `box` 展开到框上、`field` 展开到输入框上；组件库照样可以在后面写自己的属性。
+- **只返回状态和要展开的属性**，不替组件库决定结构。hook 的返回值里，属性按用在哪个部件上分开放，例如 `usePressable` 的 `props` 展开到 `Pressable` 上；组件库照样可以在后面写自己的属性。
+- **几个节点要一起配合的做成部件**：文本框、步进器、验证码和搜索框。整个引进来用，例如 `import * as Search from "@ui/base-native/search-field"`，写成 `<Search.Root>`。部件不带样式，也不定怎么排，由组件库摆放、写类名；它自己管的属性不能从外面传，不用记展开的先后。要按状态画的，把 `Root` 的 `children` 写成函数，和 `Pressable` 一样。
 - **不带外观**：基础库里不出现类名、颜色值和字号，不引用 `nativewind`。要画东西的地方由组件库传进来，例如 `Overlay` 的 `backdrop`。
 - **动效的数值由组件库传**：组件库用 `createMotion` 做出一份动效，基础库里要放动画的部件都有一个 `motion` 参数收它。基础库里没有全局的动效设置。
 - **整个应用只有一份基础库**：弹层排队、轻提示这类状态是共用的。组件库把基础库写在 `peerDependencies` 里，由应用安装。
@@ -298,9 +299,9 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 输入
 
-文件：`input/text-input.ts`。
+文件：`input/text-input.tsx`。几种输入共用的部件在 `input/internal/input-parts.tsx`，焦点在 `input/internal/use-text-input.ts`。
 
-`useTextInput` 管一个单行或多行输入框的焦点，返回几个状态和分给两个部件的属性：`box` 给包住整个框的 `Pressable`，`field` 给输入框。标签放在哪里、要不要给提示文字让位、描边怎么画、出错是什么样子由组件库定。
+一个单行或多行输入框。`Root` 收文字、禁用、只读、`autoFocus` 和 `ref`，自己不画东西；`Box` 是包住整个框的 `Pressable`，`Input` 是输入框，都写在 `Root` 里面。`Root` 的 `children` 写成函数时拿到 `focused` 和 `empty`。标签放在哪里、要不要给提示文字让位、描边怎么画、出错是什么样子由组件库定。
 
 - **点哪里都能输入**：点框里任何地方都让输入框聚焦；禁用和只读时不能。框不到 48 高时上下补够点按区域，按画出来的实际高度算，和“按压”同一条规则；左右已经够宽，不补。
 - **焦点**：`focused` 跟着输入框的聚焦和失焦变。使用方传的 `onFocus`、`onBlur` 照样会调用。使用方通过 `ref` 只能让它开始输入（`focus`），拿不到系统的输入框。
@@ -309,7 +310,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 - 基础库不碰提示文字、光标颜色和文字样式，这些由组件库写在输入框上。
 - **框里自己的按钮**（清空、显示密码、区号）是单独的控件；框禁用或只读时要不要跟着不能点，由放按钮的一方决定。区号这类业务内容由应用拼好放进来。
 - **多行**：用法一样，`multiline` 由组件库写在输入框上，点框里空白的地方也能输入。
-- **验证码**：一格一个数字、真正的输入框透明地盖在格子上面时，不用 `box`，只展开 `field`，见“验证码的输入”。
+- **验证码**：一格一个数字、真正的输入框透明地盖在格子上面时，不用 `Box`，见“验证码的输入”。
 
 ## 一排紧挨着的控件
 
@@ -331,22 +332,28 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 数字步进器
 
-文件：`input/stepper.ts`，能算的部分在 `input/internal/stepper-value.ts`。
+文件：`input/stepper.tsx`，能算的部分在 `input/internal/stepper-value.ts`。
 
 - 中间的数字能直接输入，只认数字。输到范围内马上交出去：Android 收起键盘后焦点还在，等离开才交的话，直接点保存会拿到旧的数。超出范围的离开时收回来；清空后离开，保留原来的数。
 - 输到一半就点加减，从刚输入的数算起。到了上下限，那一边不能点。
+- **部件**：`Root` 收数、上下限和步长，`Decrease`、`Increase` 是加减按钮，`Input` 是中间的输入框。`Root` 的函数参数有 `shown`（输入框里显示的字，用来撑开宽度）、`canDecrease`、`canIncrease`（用来画不能点的样子）。
 
 ## 验证码的输入
 
-文件：`input/otp.ts`，能算的部分在 `input/internal/otp-digits.ts`。
+文件：`input/otp.tsx`，能算的部分在 `input/internal/otp-digits.ts`。
 
-`useOtpField` 在 `useTextInput` 上再管几样：只留数字、不超过位数（粘贴的内容可能带空格和文字），填满时调用一次 `onComplete`，出错时保留已填的；光标一直在最后，删除从最后一格删起。`current` 是光标在第几格，没在填或已经填满时没有。
+- 只留数字、不超过位数（粘贴的内容可能带空格和文字），填满时调用一次 `onComplete`，出错时保留已填的；光标一直在最后，删除从最后一格删起。
+- **部件**：`Root` 收文字和位数，`Input` 是真正的输入框，由组件库透明地盖在格子上，格子由组件库画。`Root` 的函数参数 `current` 是光标在第几格，没在填或已经填满时没有。
 
 ## 搜索框
 
-文件：`input/search-field.ts`。
+文件：`input/search-field.tsx`。
 
-有字并且能改时显示清除，清空以后接着输入；正在输入时显示取消，点了先清空、收起键盘，再调用 `onCancel`。
+- **`Root`**：收文字、禁用、`autoFocus` 和 `onCancel`。
+- **`Box`、`Input`**：和“输入”里的一样。
+- **`Clear`**：有字并且能改时才出现，点了清空，接着输入。
+- **`Cancel`**：点了先清空、收起键盘，再调用 `onCancel`。它不会自己消失，离开时的动画归组件库：看 `cancelling`（正在输入，并且没有关掉 `cancelable`）决定什么时候放它。
+- **`useSearch`**：状态和 `Root` 的函数参数一样，给 `Root` 里面单独写的组件用，例如要放动画的“取消”。
 
 ## 日历
 
@@ -360,10 +367,9 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ## 文字
 
-文件：`input/text.tsx`。组件库包一层加上自己的样式再用，应用用组件库的那一个。
+文件：`input/text.tsx`，输入框 `TextInput` 在 `input/text-input.tsx`。组件库包一层加上自己的样式再用，应用用组件库的那一个。
 
 - **字号固定**：文字和输入框都不跟随系统的字号设置。
-- **用应用自己的组件**：应用启动时 `setTextComponents({ Text, TextInput })` 登记一次，组件库里的都换成它们。组件库已经写好的属性原样传过去；只登记一个时另一个还用系统的，传 `null` 换回默认的。第一次渲染之后再登记，已经在画面上的要等下次重新渲染才换。
 - **iOS 的单行输入框**：系统会按行高把文字压到底部，所以把行高设为 0，也就是不限制；多行的不管。
 
 ## 震动
