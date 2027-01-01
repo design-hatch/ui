@@ -17,7 +17,7 @@ export type BadgeProps = {
 };
 
 /**
- * 角标 Badge：圆点、数字或一两个字。可以单独放在一行里，也可以放进头像、图标按钮的 badge，位置由它们定。
+ * 徽标 Badge：圆点、数字或一两个字。可以单独放在一行里，也可以放进头像、图标按钮的 badge，位置由它们定。
  * 放在那里时读屏念的是它们的名称，要说的写进名称里，例如“通知，3 条没看”
  */
 export function Badge({ count, text, tone = "error", className }: BadgeProps) {

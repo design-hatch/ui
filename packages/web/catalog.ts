@@ -53,7 +53,7 @@ export default {
         "section-header": { title: "区块标题 SectionHeader" },
         "avatar": { title: "头像 Avatar" },
         "avatar-group": { title: "头像组 AvatarGroup" },
-        "badge": { title: "角标 Badge" },
+        "badge": { title: "徽标 Badge" },
         "tag": { title: "标签 Tag" },
         "accordion": { title: "折叠面板 Accordion" },
         "device-frame": { title: "设备框 DeviceFrame" },

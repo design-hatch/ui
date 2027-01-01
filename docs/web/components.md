@@ -35,7 +35,7 @@
 | 展示 | 区块标题 SectionHeader                     | `section-header.tsx`    |
 | 展示 | 头像 Avatar                                | `avatar.tsx`            |
 | 展示 | 头像组 AvatarGroup                         | `avatar-group.tsx`      |
-| 展示 | 角标 Badge                                 | `badge.tsx`             |
+| 展示 | 徽标 Badge                                 | `badge.tsx`             |
 | 展示 | 标签 Tag                                   | `tag.tsx`               |
 | 展示 | 折叠面板 Accordion                         | `accordion.tsx`         |
 | 展示 | 设备框 DeviceFrame                         | `device-frame.tsx`      |
