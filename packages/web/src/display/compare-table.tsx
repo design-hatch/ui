@@ -66,8 +66,9 @@ const line = "border-t border-ui-border-subtle";
 const noLine = "border-t border-transparent";
 /** 直接放进来的图标、转圈也跟着文字居中、靠右，不然都停在最左边 */
 const icons = "[&>svg]:inline-block [&>svg]:align-middle";
-/** 突出的那一列。高对比度下没有底色，两边画线框起来 */
-const raised = "bg-ui-brand-subtle forced-colors:border-x";
+/** 突出的那一列，里面叠着的头像、带徽标的按钮外圈跟着换。高对比度下没有底色，两边画线框起来 */
+const raised =
+  "bg-ui-brand-subtle [--ui-ground:var(--color-ui-brand-subtle)] forced-colors:border-x";
 
 function FullTable({ label, columns, groups, className, classNames }: CompareTableProps) {
   const descriptions = columns.some(({ description }) => description);
