@@ -168,7 +168,7 @@ export function FileUpload({
           )
         }
       >
-        {(dragging) => (
+        {({ dragging }) => (
           <>
             <Upload aria-hidden size={28} />
             <div>

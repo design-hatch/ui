@@ -35,7 +35,7 @@ export function DropZoneDemo() {
             )
           }
         >
-          {(dragging) => (
+          {({ dragging }) => (
             <>
               <FileUp aria-hidden size={28} />
               <span>{dragging ? "松开就放进来" : "选择表格"}</span>
@@ -63,6 +63,14 @@ export function DropZoneDemo() {
         <ImagePlus aria-hidden size={28} />
         不放在表单项里，换了比例
       </DropZone>
+      <DropZone label="选择名单" {...RULES} description={describeRules(RULES)} onSelect={nothing} />
+      <DropZone
+        label="选择名单"
+        {...RULES}
+        title="重新选择"
+        error="表头和模板不一致，请下载模板再填"
+        onSelect={nothing}
+      />
     </div>
   );
 }

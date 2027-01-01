@@ -2,8 +2,8 @@
 
 import { Collapsible } from "@base-ui/react/collapsible";
 import { ArrowRight, X } from "lucide-react";
+import { useFocusReturn } from "@ui/base-web/focus-return";
 import { type ReactNode, useRef, useState } from "react";
-import { useFocusReturn } from "../common/focus-return.ts";
 import { cx, focusRing } from "../common/lib.ts";
 import { NavLink } from "../common/nav-link.tsx";
 import { dismissMotion } from "../parts/transitions.ts";
@@ -47,7 +47,7 @@ export function AnnouncementBar({
 }: AnnouncementBarProps) {
   const [open, setOpen] = useState(true);
   const box = useRef<HTMLDivElement>(null);
-  const focus = useFocusReturn(box, open);
+  const focus = useFocusReturn(box, open, { keyboardOnly: true });
   const look = TONES[tone];
   return (
     <Collapsible.Root

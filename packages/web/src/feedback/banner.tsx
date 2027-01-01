@@ -2,8 +2,8 @@
 
 import { Collapsible } from "@base-ui/react/collapsible";
 import { X } from "lucide-react";
+import { useFocusReturn } from "@ui/base-web/focus-return";
 import { type ReactNode, useRef } from "react";
-import { useFocusReturn } from "../common/focus-return.ts";
 import { IconButton } from "../basic/icon-button.tsx";
 import { mergeClasses } from "../common/lib.ts";
 import { StatusIcon, type StatusTone } from "./status-icon.tsx";
@@ -56,7 +56,7 @@ export function Banner({
   classNames,
 }: BannerProps) {
   const box = useRef<HTMLDivElement>(null);
-  const focus = useFocusReturn(box, visible);
+  const focus = useFocusReturn(box, visible, { keyboardOnly: true });
   const urgent = tone === "error" || tone === "warning";
   return (
     <Collapsible.Root

@@ -12,7 +12,7 @@ export const PRODUCTS = {
     "content-card": "内容卡片 ContentCard",
     "prev-next": "上下篇 PrevNext",
     "feature-card": "功能卡片 FeatureCard",
-    testimonial: "客户评价 Testimonial",
+    "testimonial": "客户评价 Testimonial",
     "team-member": "团队成员 TeamMember",
   },
   价格和下载: {

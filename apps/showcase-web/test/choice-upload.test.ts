@@ -4,8 +4,8 @@ import { after, before, test } from "node:test";
 import { type ComponentType, createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { createServer, type ViteDevServer } from "vite";
+import { checkFiles } from "../../../packages/base-web/src/media/file-check.ts";
 import {
-  checkFiles,
   describeRules,
   explainRejected,
   formatNames,
@@ -178,6 +178,18 @@ test("拖放区：放进表单项，出错和禁用跟着它，标题和它关�
   assert.match(await renderDropZone({ disabled: true }), /<input[^>]*disabled=""/);
 });
 
+test("拖放区：不放进表单项时，说明和错误写在框里，读屏也念得到", async () => {
+  const zone = (props: object) =>
+    render("drop-zone", "DropZone", { label: "名单", onSelect: () => {}, ...props });
+  const noted = await zone({ description: "支持 CSV" });
+  assert.equal(words(noted), "选择文件或拖到这里支持 CSV");
+  const id = noted.match(/aria-describedby="([^"]+)"/)?.[1];
+  assert.ok(id && noted.includes(`id="${id}"`), noted);
+  const wrong = await zone({ title: "选择名单", description: "支持 CSV", error: "表头不对" });
+  assert.equal(words(wrong), "选择名单或拖到这里表头不对");
+  assert.match(wrong, /<input[^>]*aria-invalid="true"/);
+});
+
 test("列表行：换了标签样子不变，左右不写就没有多余的格子", async () => {
   const row = (props: object) => render("list-row", "ListRow", { children: "中", ...props });
   const plain = await row({});
@@ -212,7 +224,7 @@ test("文件规则：有一种说不出名字时，整句都不写", () => {
     assert.equal(describeRules({ accept, maxMB: 5 }), "单个不超过 5 MB");
   }
   assert.equal(
-    explainRejected([{ name: "a.png", reason: "type" }], { accept: "application/*" }),
+    explainRejected([{ file: { name: "a.png" }, reason: "type" }], { accept: "application/*" }),
     "“a.png”格式不支持，请换一个文件",
   );
 });
