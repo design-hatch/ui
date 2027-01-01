@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
+import { isComposing } from "@ui/base-web/composing";
 import { IconButton } from "@ui/desktop/icon-button";
-import { isComposing } from "@ui/desktop/lib";
 import { Toolbar, type ToolbarProps } from "@ui/desktop/toolbar";
 
 export type SelectionToolbarProps = Pick<ToolbarProps, "tools" | "actions"> & {

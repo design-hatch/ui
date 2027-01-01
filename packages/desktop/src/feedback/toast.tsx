@@ -88,6 +88,7 @@ export function Toaster({ bottom }: ToasterProps) {
       <BaseToast.Portal container={usePopupContainer()}>
         <BaseToast.Viewport
           aria-label="提示"
+          data-toasts=""
           onKeyDown={(event) => {
             if (event.key !== "Escape") return;
             // 只关轻提示，不让下面的对话框也跟着关。停在某一条上时 Base UI 会关那一条

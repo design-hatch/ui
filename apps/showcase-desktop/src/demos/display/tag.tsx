@@ -1,5 +1,5 @@
 import { Check, Clock } from "lucide-react";
-import { contentSelected } from "@ui/desktop/lib";
+import { ListRow } from "@ui/desktop/list-item";
 import { Tag, type TagTone } from "@ui/desktop/tag";
 import { Row } from "../../row";
 
@@ -45,7 +45,7 @@ export function TagDemo() {
         </div>
       </Row>
       <Row label="选中的行里">
-        <div data-picked className={`flex items-center gap-2 rounded-ui-md p-2 ${contentSelected}`}>
+        <ListRow selected className="p-2" classNames={{ content: "flex-row items-center gap-2" }}>
           {TAG_TONES.map(([tone, label]) => (
             <Tag key={tone} tone={tone}>
               {label}
@@ -54,7 +54,7 @@ export function TagDemo() {
           <Tag tone="brand" variant="outline">
             设计
           </Tag>
-        </div>
+        </ListRow>
       </Row>
     </>
   );

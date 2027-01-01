@@ -1,5 +1,5 @@
 import { Badge } from "@ui/desktop/badge";
-import { contentSelected } from "@ui/desktop/lib";
+import { ListRow, ListTitle } from "@ui/desktop/list-item";
 import { Row } from "../../row";
 
 export function BadgeDemo() {
@@ -26,14 +26,18 @@ export function BadgeDemo() {
         <Badge tone="neutral" count={12480} max={Infinity} />
       </Row>
       <Row label="选中的行里">
-        <div
-          data-picked
-          className={`flex h-8 w-60 items-center gap-2 rounded-ui-md px-2 text-ui-sm ${contentSelected}`}
+        <ListRow
+          selected
+          className="w-60"
+          badge={
+            <>
+              <Badge tone="neutral" count={12} />
+              <Badge count={3} />
+            </>
+          }
         >
-          <span className="flex-1">收件箱</span>
-          <Badge tone="neutral" count={12} />
-          <Badge count={3} />
-        </div>
+          <ListTitle>收件箱</ListTitle>
+        </ListRow>
       </Row>
     </>
   );

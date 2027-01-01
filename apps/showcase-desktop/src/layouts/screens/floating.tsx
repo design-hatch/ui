@@ -10,8 +10,8 @@ import {
 import { useFocusReturn } from "@ui/base-web/focus-return";
 import { cx } from "@ui/desktop/lib";
 import { usePlatform } from "@ui/desktop/platform";
+import { type Point, usePointerDrag } from "@ui/desktop/use-pointer-drag";
 import { useKept } from "../use-kept";
-import { type Point, usePointerDrag } from "../use-pointer-drag";
 import { type Area, keepIn, type Place, snap } from "./snap";
 
 /** 菜单栏、任务栏多高 */

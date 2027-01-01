@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposing } from "@ui/base-web/composing";
 import {
   type KeyboardEvent,
   type RefObject,
@@ -8,7 +9,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { isComposing } from "../common/lib.ts";
 import { type Edit, keepsEdit, settleEdit } from "./draft-rules.ts";
 import { useAfterPress } from "./use-after-press.ts";
 import { useLeaveOnPress } from "./use-leave-on-press.ts";

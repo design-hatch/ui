@@ -3,7 +3,8 @@
 import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
 import { User } from "lucide-react";
 import { type ReactNode, use } from "react";
-import { cx, type IconComponent, mergeClasses, onPicked } from "../common/lib.ts";
+import { cx, type IconComponent, mergeClasses } from "../common/lib.ts";
+import { onPicked } from "../parts/selected.ts";
 import { AvatarSize } from "../parts/avatar-size.ts";
 
 const SIZES = {

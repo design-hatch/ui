@@ -3,12 +3,12 @@
 import { Button as BaseButton } from "@base-ui/react/button";
 import { ChevronDown } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { Button, type ButtonProps } from "./button.tsx";
+import { Button, type PlainButtonProps } from "./button.tsx";
 import { DropdownMenu, type DropdownMenuProps } from "../window/dropdown-menu.tsx";
 import { cx, layer, layerHover, lockedFill, lockedText, mergeClasses } from "../common/lib.ts";
 
 export type SplitButtonProps = Omit<
-  ButtonProps,
+  PlainButtonProps,
   "variant" | "size" | "trailing" | "children" | "className"
 > & {
   /** 一个窗口只放一个 primary */

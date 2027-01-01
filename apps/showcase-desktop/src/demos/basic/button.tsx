@@ -55,6 +55,14 @@ export function ButtonDemo() {
           禁用
         </Button>
       </Row>
+      <Row label="点了去别处">
+        <Button variant="secondary" href="https://example.com" external>
+          打开网站
+        </Button>
+        <Button variant="secondary" href="https://example.com" external disabled>
+          禁用
+        </Button>
+      </Row>
       <Row label="走一遍">
         <Button loading={saving} onClick={save}>
           {saving ? "正在保存" : "保存"}

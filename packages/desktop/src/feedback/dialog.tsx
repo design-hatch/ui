@@ -1,6 +1,7 @@
 "use client";
 
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
+import { isComposing } from "@ui/base-web/composing";
 import {
   Children,
   createContext,
@@ -16,16 +17,8 @@ import {
   useState,
 } from "react";
 import { ActionRow } from "../common/action-row.tsx";
-import { Button, type ButtonProps } from "../basic/button.tsx";
-import {
-  cx,
-  focusInner,
-  isComposing,
-  isVisible,
-  mergeClasses,
-  noDrag,
-  thinScroll,
-} from "../common/lib.ts";
+import { Button, type PlainButtonProps } from "../basic/button.tsx";
+import { cx, focusInner, isVisible, mergeClasses, noDrag, thinScroll } from "../common/lib.ts";
 import { ActionPlace } from "../parts/action-place.ts";
 import { useDialogFocus } from "../parts/dialog-focus.ts";
 import { backdrop, modalMark } from "../parts/floating.ts";
@@ -406,7 +399,7 @@ const Content = memo(
   (_, next) => !next.open,
 );
 
-export type DialogSubmitProps = Omit<ButtonProps, "type" | "loading" | "onClick">;
+export type DialogSubmitProps = Omit<PlainButtonProps, "type" | "loading" | "onClick">;
 
 /** 对话框的提交按钮，放在 actions 里。点了执行 onSubmit，没完成时转圈。不能恢复的操作写 variant="danger" */
 export function DialogSubmit({ variant, disabled, ...rest }: DialogSubmitProps) {
@@ -424,7 +417,7 @@ export function DialogSubmit({ variant, disabled, ...rest }: DialogSubmitProps) 
   );
 }
 
-export type DialogCloseProps = Omit<ButtonProps, "type" | "loading" | "onClick"> & {
+export type DialogCloseProps = Omit<PlainButtonProps, "type" | "loading" | "onClick"> & {
   /** 关掉之前做的事，例如“不保存”。返回值和 onSubmit 一样：等 Promise 完成再关，返回原因就不关。按 Esc 不会执行它 */
   onClick?: () => DialogResult | Promise<DialogResult>;
 };

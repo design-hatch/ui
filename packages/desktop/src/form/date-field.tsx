@@ -2,6 +2,7 @@
 
 import { Input } from "@base-ui/react/input";
 import { Popover } from "@base-ui/react/popover";
+import { isComposing } from "@ui/base-web/composing";
 import { Calendar as CalendarIcon, CalendarClock, CalendarRange, Clock3 } from "lucide-react";
 import {
   type ComponentProps,
@@ -18,15 +19,16 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
-import { Calendar, type CalendarBase } from "./calendar.tsx";
+import { Calendar } from "./calendar.tsx";
 import {
+  type CalendarBase,
   type DateRange,
   type DateType,
   parseDateText,
   type RangePreset,
   within,
-} from "../common/date.ts";
-import { cx, isComposing, mergeClasses } from "../common/lib.ts";
+} from "../parts/date.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { TALLEST } from "../parts/calendar-month.tsx";
 import { readPart, whyNotDate } from "../parts/date-text.ts";
 import { type FieldPanelClassNames, FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
@@ -42,7 +44,7 @@ import { useFieldValue } from "@ui/base-web/field-value";
 import { useLeaveOnPress } from "../parts/use-leave-on-press.ts";
 import { usePlatform, usePopupContainer } from "../common/platform.tsx";
 
-export type { DateRange, RangePreset } from "../common/date.ts";
+export type { DateRange, RangePreset } from "../parts/date.ts";
 
 export type DateFieldProps = CalendarBase &
   Omit<FieldTexts, "labelTrailing"> & {

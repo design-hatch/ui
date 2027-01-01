@@ -6,7 +6,8 @@ import { Kbd } from "../basic/kbd.tsx";
 import { cx, noDrag } from "../common/lib.ts";
 import { popMotion } from "../parts/transitions.ts";
 import { usePlatform, usePopupContainer } from "../common/platform.tsx";
-import { type Shortcut, shortcutOn } from "../common/shortcut.ts";
+import { type Shortcut } from "../common/shortcut.ts";
+import { shortcutOn } from "../parts/shortcut-keys.ts";
 
 export type TooltipProps = {
   /** 一行放下，不放链接和按钮：能点的内容用浮层 */

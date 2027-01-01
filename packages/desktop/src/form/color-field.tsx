@@ -3,13 +3,8 @@
 import { Field as BaseField } from "@base-ui/react/field";
 import { Popover } from "@base-ui/react/popover";
 import { type Ref, useEffect, useImperativeHandle, useRef, useState } from "react";
-import {
-  ColorPanel,
-  type ColorPanelProps,
-  isWholeCode,
-  swatchEdge,
-  WRONG_CODE,
-} from "./color-panel.tsx";
+import { ColorPanel, type ColorPanelProps } from "./color-panel.tsx";
+import { isWholeCode, swatchEdge, WRONG_CODE } from "../parts/color-code.ts";
 import { cx, focusOuter, mergeClasses, thinScroll } from "../common/lib.ts";
 import { clampPercent, parseColor } from "@ui/base-web/color";
 import { type FieldPanelClassNames, FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";

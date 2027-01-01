@@ -1,10 +1,10 @@
 import { type Editor, useEditorState } from "@tiptap/react";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
 import { type RefObject, useEffect, useState } from "react";
+import { isComposing } from "@ui/base-web/composing";
 import { Button } from "@ui/desktop/button";
 import { FloatingPanel } from "@ui/desktop/floating-panel";
 import { IconButton } from "@ui/desktop/icon-button";
-import { isComposing } from "@ui/desktop/lib";
 import { SearchField } from "@ui/desktop/search-field";
 import { TextField } from "@ui/desktop/text-field";
 import { toast } from "@ui/desktop/toast";

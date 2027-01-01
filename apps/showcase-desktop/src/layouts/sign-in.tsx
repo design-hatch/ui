@@ -1,8 +1,8 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { isComposing } from "@ui/base-web/composing";
 import { Button } from "@ui/desktop/button";
 import { Checkbox } from "@ui/desktop/checkbox";
 import { Divider } from "@ui/desktop/divider";
-import { isComposing } from "@ui/desktop/lib";
 import { PasswordField } from "@ui/desktop/password-field";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { TextField } from "@ui/desktop/text-field";

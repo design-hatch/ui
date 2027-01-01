@@ -12,13 +12,13 @@ import {
 } from "react";
 import { cx, dragArea, mergeClasses } from "../common/lib.ts";
 import { useFilesGuard } from "../parts/drop-zones.ts";
-import { useDragRegion, type WindowActions, WindowStateContext } from "../parts/window-state.ts";
+import { WindowContext, type WindowInfo } from "../parts/window-info.ts";
+import { type WindowActions, WindowStateContext } from "../parts/window-state.ts";
 import {
   type Platform,
   PlatformProvider,
+  useDragRegion,
   usePlatform,
-  WindowContext,
-  type WindowInfo,
 } from "../common/platform.tsx";
 
 export type WindowFrameProps = WindowActions & {

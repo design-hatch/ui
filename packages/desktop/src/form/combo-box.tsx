@@ -1,6 +1,7 @@
 "use client";
 
 import { Combobox } from "@base-ui/react/combobox";
+import { isComposing } from "@ui/base-web/composing";
 import { ChevronDown, X } from "lucide-react";
 import {
   type FocusEvent,
@@ -16,19 +17,17 @@ import {
   useRef,
   useState,
 } from "react";
-import { cx, focusEdge, isComposing, mergeClasses, thinScroll } from "../common/lib.ts";
+import { cx, focusEdge, mergeClasses, thinScroll } from "../common/lib.ts";
 import {
-  flatOptions,
-  isOptionGroup,
   type Option,
   OptionDivider,
   OptionEmpty,
   type OptionEntry,
   OptionItem,
-  optionList,
   OptionPanel,
   OptionTitle,
 } from "./option-panel.tsx";
+import { flatOptions, isOptionGroup, optionList } from "../parts/options.ts";
 import { type FieldPanelClassNames, FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
 import { fieldIcon, fieldBox, fieldInput } from "../parts/field-box.ts";
 import { floatingLayer } from "../parts/floating.ts";

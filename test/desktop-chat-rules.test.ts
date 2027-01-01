@@ -11,7 +11,7 @@ import {
   pastesFiles,
   tallest,
 } from "../apps/showcase-desktop/src/components/message-text.ts";
-import { readKeys, writeShortcut } from "../packages/desktop/src/common/shortcut.ts";
+import { readKeys, writeShortcut } from "../packages/desktop/src/parts/shortcut-keys.ts";
 
 test("系统占着的组合各平台不同", () => {
   assert.equal(reservedFor("mod+space", "mac"), "打开聚焦搜索");

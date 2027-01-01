@@ -1,11 +1,12 @@
 "use client";
 
 import { Input } from "@base-ui/react/input";
+import { isComposing } from "@ui/base-web/composing";
 import { rememberPlace } from "@ui/base-web/focus-return";
 import { Search } from "lucide-react";
 import { type ComponentProps, use, useImperativeHandle, useRef, useState } from "react";
 import { Kbd } from "../basic/kbd.tsx";
-import { cx, isComposing, mergeClasses } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { ClearButton, clearInput } from "../parts/clear-button.tsx";
 import { fieldBox, fieldIcon, fieldInput, focusFieldInput } from "../parts/field-box.ts";
 import { FoldedSearch } from "../parts/folded-search.ts";

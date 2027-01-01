@@ -4,6 +4,7 @@ import { Button as BaseButton } from "@base-ui/react/button";
 import { useState } from "react";
 import {
   addMonths,
+  type CalendarBase,
   type DateLimits,
   type DateRange,
   monthOf,
@@ -14,7 +15,7 @@ import {
   rangePresets,
   today,
   within,
-} from "../common/date.ts";
+} from "../parts/date.ts";
 import { cx, mergeClasses } from "../common/lib.ts";
 import { MonthView } from "../parts/calendar-month.tsx";
 import { readPart } from "../parts/date-text.ts";
@@ -24,14 +25,7 @@ import { closestTime, floorTime } from "../parts/time-steps.ts";
 import { useToday } from "../parts/use-today.ts";
 import { useWindowWidth } from "../common/platform.tsx";
 
-export type { DateRange, RangePreset } from "../common/date.ts";
-
-export type CalendarBase = DateLimits & {
-  /** 单独几天不能选，例如周末。选一段时只管头和尾，中间可以跨过去 */
-  isDateDisabled?: (day: string) => boolean;
-  /** 分钟隔几分一档，默认 5。其他分钟在日期框里直接写 */
-  minuteStep?: number;
-};
+export type { DateRange, RangePreset } from "../parts/date.ts";
 
 export type CalendarProps = CalendarBase & {
   /** 只用来排布 */
@@ -239,7 +233,7 @@ function RangePanel({
 }: Range) {
   const now = useToday();
   const presets = given ?? rangePresets(now);
-  const wide = useWindowWidth() >= WIDE;
+  const wide = useWindowWidth((width) => width >= WIDE);
   const months = fixed ?? (wide ? 2 : 1);
   const limits = { min, max };
   const isOff = (day: string) => !within(day, limits) || Boolean(isDateDisabled?.(day));

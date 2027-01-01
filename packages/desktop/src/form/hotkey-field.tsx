@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Kbd, KeyCap } from "../basic/kbd.tsx";
+import { Kbd } from "../basic/kbd.tsx";
+import { KeyCap } from "../parts/key-cap.tsx";
 import { cx, mergeClasses } from "../common/lib.ts";
 import { ClearButton } from "../parts/clear-button.tsx";
 import { type FieldPartClassNames, FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
@@ -10,16 +11,14 @@ import { FieldProxy } from "../parts/field-proxy.tsx";
 import { hasModifier, isUsableKey, reservedFor, standsAlone } from "../parts/hotkey-rules.ts";
 import { useAfterPress } from "../parts/use-after-press.ts";
 import { type Platform, usePlatform } from "../common/platform.tsx";
+import { ariaShortcut, type Shortcut, shortcutText } from "../common/shortcut.ts";
 import {
-  ariaShortcut,
   readKeys,
   sameShortcut,
-  type Shortcut,
   shortcutKeys,
   shortcutOn,
-  shortcutText,
   writeShortcut,
-} from "../common/shortcut.ts";
+} from "../parts/shortcut-keys.ts";
 
 /** 已经占用快捷键的一条命令 */
 export type TakenShortcut = {

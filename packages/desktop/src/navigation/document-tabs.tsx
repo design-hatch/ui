@@ -28,9 +28,10 @@ import {
 import { cycleTab, dragTab, giveWay, moveTab, nextTab, type TabBox } from "../parts/tab-order.ts";
 import { useCut } from "../parts/use-cut.ts";
 import { useKeepInView } from "../parts/use-keep-in-view.ts";
-import { type Point, usePointerDrag } from "../parts/use-pointer-drag.ts";
+import { type Point, usePointerDrag } from "../common/use-pointer-drag.ts";
 import { usePlatform, usePopupContainer } from "../common/platform.tsx";
-import { matchesShortcut, type Shortcut } from "../common/shortcut.ts";
+import { type Shortcut } from "../common/shortcut.ts";
+import { matchesShortcut } from "../parts/shortcut-keys.ts";
 import { Tooltip } from "../feedback/tooltip.tsx";
 import { useShortcuts } from "../common/use-shortcut.ts";
 

@@ -2,7 +2,7 @@
 
 import { ListboxPreview as Listbox } from "@base-ui/react/listbox";
 import { useLayoutEffect, useRef } from "react";
-import { nowTime } from "../common/date.ts";
+import { nowTime } from "./date.ts";
 import { cx, focusInner, layer } from "../common/lib.ts";
 import { closestTime, floorTime, hourOf, HOURS, minuteOf, minutesOf } from "./time-steps.ts";
 

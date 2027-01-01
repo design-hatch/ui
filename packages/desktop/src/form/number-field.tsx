@@ -2,6 +2,7 @@
 
 import { Field as BaseField } from "@base-ui/react/field";
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
+import { isComposing } from "@ui/base-web/composing";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import {
   type ReactNode,
@@ -12,7 +13,7 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
-import { cx, isComposing, layer, lockedText, mergeClasses } from "../common/lib.ts";
+import { cx, layer, lockedText, mergeClasses } from "../common/lib.ts";
 import { type FieldBoxClassNames, FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
 import { fieldBox, fieldIcon, fieldInput, focusFieldInput } from "../parts/field-box.ts";
 import { createNumberDraft } from "../parts/number-draft.ts";

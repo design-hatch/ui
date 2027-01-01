@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposing } from "@ui/base-web/composing";
 import {
   type ClipboardEvent,
   type ComponentProps,
@@ -18,7 +19,6 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
-import { isComposing } from "../common/lib.ts";
 import {
   indexesIn,
   type Layout,
@@ -65,7 +65,7 @@ import {
 } from "./selection.ts";
 import { findTyped, isTyping, NOTHING_TYPED, typeLetter } from "./typeahead.ts";
 import { useItemDrag } from "./use-item-drag.ts";
-import { type Point, usePointerDrag } from "./use-pointer-drag.ts";
+import { type Point, usePointerDrag } from "../common/use-pointer-drag.ts";
 import {
   type Area,
   areaOf,

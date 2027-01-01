@@ -5,17 +5,15 @@ import { ChevronsUpDown } from "lucide-react";
 import { Fragment, type Ref, useId, useImperativeHandle, useRef, useState } from "react";
 import { type IconComponent, mergeClasses } from "../common/lib.ts";
 import {
-  flatOptions,
-  isOptionGroup,
   type Option,
   OptionDivider,
   OptionEmpty,
   type OptionEntry,
   OptionItem,
-  optionList,
   OptionPanel,
   OptionTitle,
 } from "./option-panel.tsx";
+import { flatOptions, isOptionGroup, optionList } from "../parts/options.ts";
 import { type FieldPanelClassNames, FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
 import { fieldBox, fieldIcon } from "../parts/field-box.ts";
 import { floatingLayer } from "../parts/floating.ts";

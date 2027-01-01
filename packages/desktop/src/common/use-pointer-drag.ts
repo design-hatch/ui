@@ -1,7 +1,7 @@
 "use client";
 
 import { type PointerEvent as ReactPointerEvent, useEffect, useLayoutEffect, useRef } from "react";
-import { edgeSpeed } from "./drag-edge.ts";
+import { edgeSpeed } from "../parts/drag-edge.ts";
 
 export type Point = { x: number; y: number };
 

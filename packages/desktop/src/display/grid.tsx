@@ -10,7 +10,8 @@ import {
   useMemo,
   useRef,
 } from "react";
-import { contentSelected, cx, mergeClasses, placeSelected } from "../common/lib.ts";
+import { cx, mergeClasses, placeSelected } from "../common/lib.ts";
+import { contentSelected } from "../parts/selected.ts";
 import { FileLabel } from "../common/file-label.tsx";
 import { GridRowContext } from "../parts/grid-row.ts";
 import { itemDrop, itemFocus, itemPicked } from "../parts/item-look.ts";

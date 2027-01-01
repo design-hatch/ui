@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { today } from "../common/date.ts";
+import { today } from "./date.ts";
 
 const DAY = 86_400_000;
 

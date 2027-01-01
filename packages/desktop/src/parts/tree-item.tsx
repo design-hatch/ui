@@ -2,7 +2,8 @@
 
 import { ChevronDown, ChevronRight, CircleAlert, File, Folder, FolderOpen } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
-import { cx, focusEdge, mergeClasses, placeSelected, placeSelectedIcon } from "../common/lib.ts";
+import { cx, focusEdge, mergeClasses, placeSelected } from "../common/lib.ts";
+import { placeSelectedIcon } from "./selected.ts";
 import { FileLabel } from "../common/file-label.tsx";
 import { itemDrop, itemPicked } from "./item-look.ts";
 import { isFolder, type TreeRow } from "./tree-data.ts";

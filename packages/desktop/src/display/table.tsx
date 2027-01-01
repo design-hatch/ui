@@ -15,7 +15,8 @@ import {
 } from "react";
 import { Checkbox } from "../form/checkbox.tsx";
 import { PageState } from "../feedback/page-state.tsx";
-import { contentSelected, cx, type IconComponent, layer, mergeClasses } from "../common/lib.ts";
+import { cx, type IconComponent, layer, mergeClasses } from "../common/lib.ts";
+import { contentSelected } from "../parts/selected.ts";
 import { CheckMark } from "../parts/check-mark.tsx";
 import { FileLabel } from "../common/file-label.tsx";
 import { itemActions, itemDrop, itemFocus, itemPicked } from "../parts/item-look.ts";

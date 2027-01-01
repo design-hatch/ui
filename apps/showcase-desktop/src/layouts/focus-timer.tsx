@@ -3,6 +3,7 @@ import { useLayoutEffect, useState } from "react";
 import { FloatingPanel } from "@ui/desktop/floating-panel";
 import { IconButton } from "@ui/desktop/icon-button";
 import { cx, dragArea, noDrag } from "@ui/desktop/lib";
+import { useDragRegion } from "@ui/desktop/platform";
 import { clockText, type Countdown, isRunning, leftAt, pause, start } from "./countdown";
 
 /** 还剩多少，正好在换秒的那一刻重画 */
@@ -41,7 +42,7 @@ export function FocusTimer({ task, time, onTimeChange, onEnd, onOpenMain }: Focu
   return (
     <FloatingPanel
       aria-label="计时"
-      data-tauri-drag-region="deep"
+      {...useDragRegion()}
       className={cx(
         "flex w-74 items-center gap-2 rounded-ui-xl py-3 pr-3 pl-2 select-none",
         dragArea,

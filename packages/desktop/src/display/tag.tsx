@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { cx, type IconComponent, mergeClasses, onPicked } from "../common/lib.ts";
+import { cx, type IconComponent, mergeClasses } from "../common/lib.ts";
+import { onPicked } from "../parts/selected.ts";
 
 export type TagTone = "neutral" | "brand" | "success" | "warning" | "error" | "info";
 

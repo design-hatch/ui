@@ -1,8 +1,6 @@
 import type { ComponentType } from "react";
 import { extendTailwindMerge } from "tailwind-merge";
 
-export { isComposing } from "@ui/base-web/composing";
-
 /** 拼接类名，忽略空值。不做去重：传进组件的 className 只用来排布，例如 flex-1、w-60 */
 export function cx(...names: (string | false | null | undefined)[]): string {
   return names.filter(Boolean).join(" ");
@@ -83,20 +81,6 @@ export const lockedFill =
 /** 选中的位置：侧边栏、文件树、大纲 */
 export const placeSelected =
   "bg-ui-brand-solid text-ui-brand-on-solid in-data-window-inactive:bg-ui-bg-sunken in-data-window-inactive:text-ui-text-primary";
-
-/** 选中的位置里的图标，和 placeSelected 一起用 */
-export const placeSelectedIcon =
-  "text-ui-brand-on-solid in-data-window-inactive:text-ui-text-secondary";
-
-/** 选中的内容：表格行、列表项、文件。同一个元素上另写 data-picked */
-export const contentSelected = "bg-ui-brand-muted in-data-window-inactive:bg-ui-bg-sunken";
-
-/** 选中的内容里的图标，和 contentSelected 一起用 */
-export const contentSelectedIcon =
-  "text-ui-brand-text in-data-window-inactive:text-ui-text-secondary";
-
-/** 选中的行里，头像、有颜色的标签换白底，不然和行的底色混在一起。窗口失去焦点时换回来 */
-export const onPicked = "not-in-data-window-inactive:in-data-picked:bg-ui-bg-surface";
 
 /**
  * 能拖动窗口的地方，元素上另写 data-tauri-drag-region="deep"。

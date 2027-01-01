@@ -15,8 +15,8 @@ import { accessKeyOf, matchAccessKey } from "../parts/access-keys.ts";
 import { AccessKeysShown, AccessText } from "../parts/access-text.tsx";
 import { MenuPanel, type MenuWidth } from "../parts/menu-panel.tsx";
 import { useCloseOnBlur, usePlatform } from "../common/platform.tsx";
-import { readKeys } from "../common/shortcut.ts";
-import { isTaken } from "../common/use-shortcut.ts";
+import { readKeys } from "../parts/shortcut-keys.ts";
+import { isTaken } from "../parts/key-taken.ts";
 
 export type MenuBarMenu = {
   /** 菜单名，访问键写在最后的括号里，例如“文件(F)”。同一条里不能重名 */

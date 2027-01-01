@@ -105,7 +105,6 @@ export default {
   shared: [
     "action-row",
     "action-target",
-    "date",
     "field",
     "file-label",
     "file-name",
@@ -116,6 +115,7 @@ export default {
     "rename-field",
     "shortcut",
     "use-files-drop",
+    "use-pointer-drag",
     "use-shortcut",
   ],
 } as const satisfies Catalog;

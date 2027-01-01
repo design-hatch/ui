@@ -9,10 +9,11 @@ import {
   useRef,
   useState,
 } from "react";
+import { isComposing } from "@ui/base-web/composing";
 import { rememberPlace } from "@ui/base-web/focus-return";
 import { Badge } from "@ui/desktop/badge";
 import { IconButton } from "@ui/desktop/icon-button";
-import { isComposing, isVisible } from "@ui/desktop/lib";
+import { isVisible } from "@ui/desktop/lib";
 import { MenuBar } from "@ui/desktop/menu-bar";
 import { usePlatform } from "@ui/desktop/platform";
 import { SearchField } from "@ui/desktop/search-field";
@@ -105,7 +106,7 @@ const asIs = (trigger: ReactElement): ReactNode => trigger;
 const openBell =
   "data-popup-open:bg-ui-brand-muted data-popup-open:text-ui-brand-text data-popup-open:after:hidden";
 /** 侧边栏里能用 Tab 停上去的那一项，放的是文件树时就是树的那一行 */
-const TAB_STOP = '[data-item][tabindex="0"], [role=tree] [tabindex="0"]';
+const TAB_STOP = 'nav [tabindex="0"]';
 
 /**
  * 主窗口的外框：侧边栏、标题栏和菜单栏按平台放好，能开关的几块记到本机。
@@ -204,7 +205,7 @@ export function AppWindow({
   const backForward = <BackForward {...nav} />;
   const shortcutOf = useShortcutOf();
   /** 点的东西跟着没了，侧边栏变好以后焦点去它的哪里 */
-  const landing = useRef<string>(undefined);
+  const landing = useRef<"item" | "search">(undefined);
   const toggle = hasSidebar && (
     <IconButton
       icon={PanelLeft}
@@ -214,7 +215,7 @@ export function AppWindow({
       onMouseDown={(event) => event.preventDefault()}
       onClick={({ currentTarget }) => {
         if (mac && !sidebarShown && document.activeElement === currentTarget)
-          landing.current = TAB_STOP;
+          landing.current = "item";
         sidebar.toggle();
       }}
     />
@@ -371,8 +372,8 @@ type SidebarPaneProps = SidebarRoom &
     searching: boolean;
     onSearchingChange: (searching: boolean) => void;
     input: RefObject<HTMLInputElement | null>;
-    /** 出现、收起以后焦点去哪里，写选择器 */
-    landing: RefObject<string | undefined>;
+    /** 出现、收起以后焦点去哪里：现在的一项，或者搜索图标 */
+    landing: RefObject<"item" | "search" | undefined>;
     hasQuery: boolean;
   };
 
@@ -399,10 +400,15 @@ function SidebarPane({
   const small = rail || narrow;
   const collapsed = small && foldable && !searching && !hasQuery;
   const box = useRef<HTMLDivElement>(null);
+  const searchButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!landing.current) return;
-    box.current?.querySelector<HTMLElement>(landing.current)?.focus();
+    const place =
+      landing.current === "search"
+        ? searchButton.current
+        : box.current?.querySelector<HTMLElement>(TAB_STOP);
+    place?.focus();
     landing.current = undefined;
   }, [landing, collapsed]);
 
@@ -454,8 +460,7 @@ function SidebarPane({
         // 里面的搜索框已经空了，再按 Esc 才会传到这里
         if (event.key !== "Escape" || !searching || isComposing(event)) return;
         // 焦点回不到来的地方时，去换上来的搜索图标
-        if (small && document.activeElement === document.body)
-          landing.current = "[data-search] button";
+        if (small && document.activeElement === document.body) landing.current = "search";
         onSearchingChange(false);
       }}
     >
@@ -469,7 +474,13 @@ function SidebarPane({
       >
         {({ id, width }) => (
           <>
-            <AppSidebar id={id} width={width} collapsed={collapsed} {...rest} />
+            <AppSidebar
+              id={id}
+              width={width}
+              collapsed={collapsed}
+              searchButton={searchButton}
+              {...rest}
+            />
             <Report width={collapsed ? (mac ? 80 : 72) : width} onWidth={onWidth} />
           </>
         )}

@@ -20,7 +20,7 @@ import {
   endOfMonth,
   monthOf,
   monthTitle,
-} from "../common/date.ts";
+} from "./date.ts";
 import { IconButton } from "../basic/icon-button.tsx";
 import { cx, focusInner, focusOuter, layer } from "../common/lib.ts";
 import { nearestDay } from "./nearest-day.ts";

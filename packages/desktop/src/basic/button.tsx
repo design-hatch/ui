@@ -12,6 +12,7 @@ import {
   lockedText,
   mergeClasses,
 } from "../common/lib.ts";
+import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
 import { Spinner, type SpinnerProps } from "../feedback/spinner.tsx";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
@@ -66,23 +67,28 @@ const shapeClass = (variant: ButtonVariant, size: ButtonSize) =>
     variant !== "ghost" && lockedFill,
   );
 
-/** 长得像按钮的链接用它的类名，例如 <NavLink className={buttonClass()} href="/new">新建</NavLink> */
-export function buttonClass({ variant = "primary", size = "md", className }: Shape = {}) {
-  const look = LOOKS[variant];
-  return mergeClasses(shapeClass(variant, size), look.rest, look.live, className);
-}
+type Common = Shape & {
+  icon?: IconComponent;
+  /** 文字后面，例如向下的箭头 */
+  trailing?: ReactNode;
+  /** 进行中：图标换成转圈，不能再点，焦点还留在按钮上 */
+  loading?: boolean;
+  disabled?: boolean;
+  children?: ReactNode;
+};
 
-export type ButtonProps = Omit<
-  ComponentProps<typeof BaseButton>,
-  "className" | "style" | "focusableWhenDisabled"
-> &
-  Shape & {
-    icon?: IconComponent;
-    /** 文字后面，例如向下的箭头 */
-    trailing?: ReactNode;
-    /** 进行中：图标换成转圈，不能再点，焦点还留在按钮上 */
-    loading?: boolean;
-  };
+export type ButtonProps = Common &
+  (
+    | (Omit<ComponentProps<typeof BaseButton>, keyof Common | "style" | "focusableWhenDisabled"> & {
+        href?: undefined;
+        external?: undefined;
+      })
+    /** 点了是去别处的传 href，读屏念链接。打开外部网站的另外传 external */
+    | Omit<NavLinkProps, keyof Common | "style">
+  );
+
+/** 只能点、不跳转的按钮 */
+export type PlainButtonProps = Extract<ButtonProps, { href?: undefined }>;
 
 /**
  * 按钮 Button。一个窗口只放一个 primary。常规用 md；窗口底色上的工具栏、登录这类大留白页面用 lg；
@@ -100,25 +106,15 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const look = LOOKS[variant];
-  return (
-    <BaseButton
-      {...rest}
-      disabled={disabled || loading}
-      focusableWhenDisabled={loading}
-      aria-busy={loading || undefined}
-      className={
-        disabled
-          ? mergeClasses(
-              shapeClass(variant, size),
-              "text-ui-text-disabled",
-              variant !== "ghost" && "bg-ui-bg-disabled",
-              className,
-            )
-          : loading
-            ? mergeClasses(shapeClass(variant, size), look.rest, className)
-            : buttonClass({ variant, size, className })
-      }
-    >
+  const classes = mergeClasses(
+    shapeClass(variant, size),
+    disabled
+      ? cx("text-ui-text-disabled", variant !== "ghost" && "bg-ui-bg-disabled")
+      : cx(look.rest, !loading && look.live),
+    className,
+  );
+  const content = (
+    <>
       {loading && !disabled ? (
         <Spinner size={16} tone={look.spinner} />
       ) : (
@@ -126,6 +122,29 @@ export function Button({
       )}
       {children}
       {trailing && <span className="inline-flex shrink-0">{trailing}</span>}
-    </BaseButton>
+    </>
+  );
+  if (rest.href === undefined)
+    return (
+      <BaseButton
+        {...rest}
+        disabled={disabled || loading}
+        focusableWhenDisabled={loading}
+        aria-busy={loading || undefined}
+        className={classes}
+      >
+        {content}
+      </BaseButton>
+    );
+  if (disabled || loading)
+    return (
+      <span role="link" aria-disabled aria-busy={loading || undefined} className={classes}>
+        {content}
+      </span>
+    );
+  return (
+    <NavLink {...rest} className={classes}>
+      {content}
+    </NavLink>
   );
 }

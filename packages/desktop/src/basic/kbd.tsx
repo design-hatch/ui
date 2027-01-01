@@ -1,21 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { cx, mergeClasses } from "../common/lib.ts";
+import { mergeClasses } from "../common/lib.ts";
 import { usePlatform } from "../common/platform.tsx";
-import { type Shortcut, shortcutKeys, shortcutText } from "../common/shortcut.ts";
-
-const TONES = {
-  default: {
-    chip: "bg-(--ui-kbd-bg) text-ui-text-secondary shadow-(--ui-kbd-shadow)",
-    plain: "text-(color:--ui-kbd-text)",
-  },
-  /** 深色底上，例如文字提示里 */
-  inverse: {
-    chip: "border border-ui-border-strong text-ui-text-inverse",
-    plain: "text-ui-text-inverse",
-  },
-} as const;
+import { KEY_TONES, KeyCap, type KeyTone } from "../parts/key-cap.tsx";
+import { type Shortcut, shortcutText } from "../common/shortcut.ts";
+import { shortcutKeys } from "../parts/shortcut-keys.ts";
 
 export type KbdProps = {
   /** 写成 mod+shift+k：mod 在 macOS 是 ⌘，在 Windows 是 Ctrl。两边不一样的写成对象 */
@@ -23,24 +12,9 @@ export type KbdProps = {
   /** 说明文字、命令面板里用键帽，菜单里用纯文字 */
   type?: "chip" | "plain";
   /** 颜色跟着放在哪种底上走，只有深色的底要传 inverse */
-  tone?: keyof typeof TONES;
+  tone?: KeyTone;
   className?: string;
 };
-
-/** 单个键帽。录快捷键时，按下一个亮一个 */
-export const KeyCap = ({
-  tone = "default",
-  children,
-}: Pick<KbdProps, "tone"> & { children: ReactNode }) => (
-  <kbd
-    className={cx(
-      "inline-flex h-5 shrink-0 items-center justify-center rounded-ui-sm px-1.5 font-ui-sans text-ui-2xs font-ui-medium whitespace-nowrap forced-colors:border",
-      TONES[tone].chip,
-    )}
-  >
-    {children}
-  </kbd>
-);
 
 /** 按键提示 Kbd：macOS 写符号，Windows 写全键名。这个平台没有对应的键时不显示 */
 export function Kbd({ shortcut, type = "chip", tone = "default", className }: KbdProps) {
@@ -52,7 +26,7 @@ export function Kbd({ shortcut, type = "chip", tone = "default", className }: Kb
       <kbd
         className={mergeClasses(
           "shrink-0 font-ui-sans text-ui-xs whitespace-nowrap",
-          TONES[tone].plain,
+          KEY_TONES[tone].plain,
           className,
         )}
       >

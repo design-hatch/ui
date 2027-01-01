@@ -12,14 +12,8 @@ import {
   useRef,
 } from "react";
 import { ActionTarget, stretched, type Target } from "../common/action-target.tsx";
-import {
-  contentSelected,
-  contentSelectedIcon,
-  cx,
-  type IconComponent,
-  layer,
-  mergeClasses,
-} from "../common/lib.ts";
+import { cx, type IconComponent, layer, mergeClasses } from "../common/lib.ts";
+import { contentSelected, contentSelectedIcon } from "../parts/selected.ts";
 import { FileLabel } from "../common/file-label.tsx";
 import { itemActions, itemAside, itemDrop, itemFocus, itemPicked } from "../parts/item-look.ts";
 import { RenameField } from "../common/rename-field.tsx";

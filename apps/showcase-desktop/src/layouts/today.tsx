@@ -1,11 +1,12 @@
 import { Check, Inbox, Plus, SearchX, Trash2, Undo2 } from "lucide-react";
 import { memo, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { isComposing } from "@ui/base-web/composing";
 import { Card } from "@ui/desktop/card";
 import { Checkbox } from "@ui/desktop/checkbox";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { MenuItem } from "@ui/desktop/dropdown-menu";
 import { PageState } from "@ui/desktop/page-state";
-import { cx, isComposing } from "@ui/desktop/lib";
+import { cx } from "@ui/desktop/lib";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { TextField } from "@ui/desktop/text-field";
 import { onlyOnRow } from "./only-on-row";

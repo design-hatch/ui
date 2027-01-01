@@ -1,6 +1,6 @@
 import { type RefObject, useRef } from "react";
 import { cx } from "@ui/desktop/lib";
-import { type Point, usePointerDrag } from "../layouts/use-pointer-drag";
+import { type Point, usePointerDrag } from "@ui/desktop/use-pointer-drag";
 import { MIN_SIZE, type Size } from "./screen-setup";
 
 const EDGES = [

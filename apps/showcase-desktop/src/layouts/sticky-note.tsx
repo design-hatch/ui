@@ -2,6 +2,7 @@ import { Pin, PinOff, X } from "lucide-react";
 import { FloatingPanel } from "@ui/desktop/floating-panel";
 import { IconButton } from "@ui/desktop/icon-button";
 import { cx, dragArea, noDrag, thinScroll } from "@ui/desktop/lib";
+import { useDragRegion } from "@ui/desktop/platform";
 
 export type StickyNoteProps = {
   text: string;
@@ -25,10 +26,7 @@ export function StickyNote({
       aria-label="便签"
       className="w-60 overflow-clip rounded-ui-xl bg-ui-warning-subtle select-none"
     >
-      <div
-        data-tauri-drag-region="deep"
-        className={cx("flex h-8 items-center pr-1 pl-3", dragArea)}
-      >
+      <div {...useDragRegion()} className={cx("flex h-8 items-center pr-1 pl-3", dragArea)}>
         <h2 className="flex-1 text-ui-xs text-ui-text-secondary">便签</h2>
         <IconButton
           icon={pinned ? Pin : PinOff}

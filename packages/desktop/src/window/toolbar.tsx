@@ -5,7 +5,8 @@ import { type ComponentProps, type MouseEvent, type ReactNode, useRef } from "re
 import { dragArea, mergeClasses, noDrag } from "../common/lib.ts";
 import { fitTools } from "../parts/toolbar-fit.ts";
 import { More, Tool, type ToolbarTool, Tools, useRoom } from "../parts/tools.tsx";
-import { useDragRegion, useMergedTitleBar } from "../parts/window-state.ts";
+import { useDragRegion } from "../common/platform.tsx";
+import { useMergedTitleBar } from "../parts/merged-title-bar.ts";
 
 export type { ToolAnchor, ToolbarTool } from "../parts/tools.tsx";
 

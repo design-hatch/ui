@@ -9,6 +9,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
+  type Ref,
   type RefObject,
   use,
   useEffect,
@@ -30,16 +31,17 @@ import {
   mergeClasses,
   noDrag,
   placeSelected,
-  placeSelectedIcon,
 } from "../common/lib.ts";
+import { placeSelectedIcon } from "../parts/selected.ts";
 import { NavLink } from "../common/nav-link.tsx";
-import { usePlatform } from "../common/platform.tsx";
+import { useDragRegion, usePlatform } from "../common/platform.tsx";
 import { Tooltip } from "../feedback/tooltip.tsx";
 import { BadgePlace } from "../parts/badge-place.ts";
 import { FoldedSearch } from "../parts/folded-search.ts";
 import { sizeMotion } from "../parts/transitions.ts";
 import { useKeepInView } from "../parts/use-keep-in-view.ts";
-import { useDragRegion, useMergedTitleBar, useWindowState } from "../parts/window-state.ts";
+import { useWindowState } from "../parts/window-state.ts";
+import { useMergedTitleBar } from "../parts/merged-title-bar.ts";
 import { ScrollArea } from "../window/scroll-bar.tsx";
 import { WindowControls } from "../window/window-controls.tsx";
 
@@ -454,10 +456,12 @@ export type SidebarSearchProps = {
   children: ReactNode;
   /** 收成图标栏时换成一个图标，点它、按搜索框的快捷键时做什么，例如临时展开。不传就没有这个图标 */
   onExpand?: () => void;
+  /** 收成图标栏时的那个图标，收起以后要把焦点放上去时用 */
+  buttonRef?: Ref<HTMLButtonElement>;
 };
 
 /** 放在 header 里的搜索 */
-export function SidebarSearch({ children, onExpand }: SidebarSearchProps) {
+export function SidebarSearch({ children, onExpand, buttonRef }: SidebarSearchProps) {
   const collapsed = useSidebarCollapsed();
   return (
     <>
@@ -466,7 +470,14 @@ export function SidebarSearch({ children, onExpand }: SidebarSearchProps) {
       </div>
       {collapsed && onExpand && (
         <div data-search="" className="flex">
-          <IconButton size="lg" icon={Search} label="搜索" tooltip="right" onClick={onExpand} />
+          <IconButton
+            ref={buttonRef}
+            size="lg"
+            icon={Search}
+            label="搜索"
+            tooltip="right"
+            onClick={onExpand}
+          />
         </div>
       )}
     </>

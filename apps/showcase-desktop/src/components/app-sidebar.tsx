@@ -1,4 +1,4 @@
-import { type ComponentProps, Fragment, type ReactNode } from "react";
+import { type ComponentProps, Fragment, type ReactNode, type Ref } from "react";
 import { Avatar } from "@ui/desktop/avatar";
 import { Badge } from "@ui/desktop/badge";
 import { cx, focusInner, focusOuter, type IconComponent, layer, layerHover } from "@ui/desktop/lib";
@@ -45,6 +45,8 @@ export type AppSidebarProps = Pick<
   search?: ReactNode;
   /** 收成图标栏时点了搜索图标做什么，例如临时展开 */
   onSearch?: () => void;
+  /** 收成图标栏时的搜索图标 */
+  searchButton?: Ref<HTMLButtonElement>;
   /** SidebarAccount，套好了它的菜单 */
   account?: ReactNode;
   /** 几个 SidebarAction */
@@ -58,6 +60,7 @@ export function AppSidebar({
   onSelect,
   search,
   onSearch,
+  searchButton,
   account,
   actions,
   ...sidebar
@@ -88,7 +91,13 @@ export function AppSidebar({
   return (
     <Sidebar
       {...sidebar}
-      header={search && <SidebarSearch onExpand={onSearch}>{search}</SidebarSearch>}
+      header={
+        search && (
+          <SidebarSearch onExpand={onSearch} buttonRef={searchButton}>
+            {search}
+          </SidebarSearch>
+        )
+      }
       pinned={main && show(main)}
       footer={(account || actions) && <SidebarFooter account={account} actions={actions} />}
     >

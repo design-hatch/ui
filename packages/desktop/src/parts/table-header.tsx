@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cx, focusInner, layer } from "../common/lib.ts";
-import { usePointerDrag } from "./use-pointer-drag.ts";
+import { usePointerDrag } from "../common/use-pointer-drag.ts";
 import type { TableColumn, TableSort } from "../display/table.tsx";
 
 // 表格 Table 的表头，不单独对外

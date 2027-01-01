@@ -1,8 +1,9 @@
 "use client";
 
 import { Tooltip } from "@base-ui/react/tooltip";
+import { isComposing } from "@ui/base-web/composing";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { cx, isComposing, mergeClasses, noDrag } from "./lib.ts";
+import { cx, mergeClasses, noDrag } from "./lib.ts";
 import { nameProblem, splitName } from "./file-name.ts";
 import { floatingLayer, floatingShadow } from "../parts/floating.ts";
 import { usePlatform, usePopupContainer } from "./platform.tsx";

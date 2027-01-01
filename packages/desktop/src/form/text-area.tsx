@@ -15,7 +15,7 @@ import { cx, mergeClasses, thinScroll } from "../common/lib.ts";
 import { type FieldPartClassNames, FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
 import { fieldBox, fieldInput, focusFieldInput } from "../parts/field-box.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
-import { usePointerDrag } from "../parts/use-pointer-drag.ts";
+import { usePointerDrag } from "../common/use-pointer-drag.ts";
 
 export type TextAreaClassNames = FieldPartClassNames & {
   /** 有底色和描边的那个框 */

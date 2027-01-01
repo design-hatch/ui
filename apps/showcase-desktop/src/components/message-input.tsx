@@ -10,17 +10,10 @@ import {
   useRef,
   useState,
 } from "react";
+import { isComposing } from "@ui/base-web/composing";
 import { Button } from "@ui/desktop/button";
 import { IconButton } from "@ui/desktop/icon-button";
-import {
-  cx,
-  focusOuter,
-  type IconComponent,
-  isComposing,
-  layer,
-  layerHover,
-  thinScroll,
-} from "@ui/desktop/lib";
+import { cx, focusOuter, type IconComponent, layer, layerHover, thinScroll } from "@ui/desktop/lib";
 import { usePopupContainer } from "@ui/desktop/platform";
 import { TextArea, type TextAreaProps } from "@ui/desktop/text-area";
 import { type FileDrag, type FileRules, useFilesDrop } from "@ui/desktop/use-files-drop";

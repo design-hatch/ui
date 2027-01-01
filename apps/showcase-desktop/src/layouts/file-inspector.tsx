@@ -1,7 +1,7 @@
 import { startTransition, useEffect, useRef, useState } from "react";
+import { isComposing } from "@ui/base-web/composing";
 import { ColorField, type ColorFieldProps } from "@ui/desktop/color-field";
 import { nameProblem, splitName } from "@ui/desktop/file-name";
-import { isComposing } from "@ui/desktop/lib";
 import { NumberField } from "@ui/desktop/number-field";
 import { usePlatform } from "@ui/desktop/platform";
 import {

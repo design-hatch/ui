@@ -1,7 +1,7 @@
 import { Bot, Users } from "lucide-react";
 import { Avatar, type AvatarProps } from "@ui/desktop/avatar";
 import { Badge } from "@ui/desktop/badge";
-import { contentSelected } from "@ui/desktop/lib";
+import { ListRow, ListTitle } from "@ui/desktop/list-item";
 import { Row } from "../../row";
 
 const AVATAR_SIZES: AvatarProps["size"][] = ["sm", "md", "lg", "xl"];
@@ -49,15 +49,19 @@ export function AvatarDemo() {
           />
         </Row>
         <Row label="选中的行里">
-          <div
-            data-picked
-            className={`flex h-12 w-60 items-center gap-2 rounded-ui-md px-2 text-ui-sm ${contentSelected}`}
+          <ListRow
+            selected
+            className="min-h-12 w-60"
+            leading={
+              <>
+                <Avatar name="张三" size="sm" />
+                <Avatar name="设计小组" icon={Users} size="sm" className="ml-2" />
+                <Avatar name="张三" image={AVATAR_PHOTO} size="sm" className="ml-2" />
+              </>
+            }
           >
-            <Avatar name="张三" size="sm" />
-            <Avatar name="设计小组" icon={Users} size="sm" />
-            <Avatar name="张三" image={AVATAR_PHOTO} size="sm" />
-            张三
-          </div>
+            <ListTitle>张三</ListTitle>
+          </ListRow>
         </Row>
       </div>
       <Row label="窗口底色上">

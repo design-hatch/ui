@@ -2,10 +2,11 @@
 
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Dialog } from "@base-ui/react/dialog";
+import { isComposing } from "@ui/base-web/composing";
 import { Search } from "lucide-react";
 import { memo, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Kbd } from "../basic/kbd.tsx";
-import { cx, type IconComponent, isComposing, noDrag, thinScroll } from "../common/lib.ts";
+import { cx, type IconComponent, noDrag, thinScroll } from "../common/lib.ts";
 import { NavLink } from "../common/nav-link.tsx";
 import { searchCommands, sinkDisabled } from "../parts/command-search.ts";
 import { useDialogFocus } from "../parts/dialog-focus.ts";
