@@ -1,4 +1,5 @@
 // 把变量转成 Tailwind v4 主题。所有名字带 ui- 前缀，避免和项目自己的主题、shadcn 的变量重名。
+import { buildGrounds } from "./grounds.ts";
 import type { Tokens, TokenValue } from "./schema.ts";
 
 /** native 给 NativeWind，web 给浏览器 */
@@ -97,11 +98,9 @@ export function buildTheme(tokens: Tokens, platform: Platform): string {
     theme.push(`--text-${prefix}-${size}: ${get(name)}px;`);
     theme.push(`--text-${prefix}-${size}--line-height: ${get("line-height-normal")};`);
   }
-  for (const size of ["sm", "md", "lg"]) {
-    theme.push(
-      `--shadow-${prefix}-${size}: 0px ${get(`shadow-${size}-y`)}px ${get(`shadow-${size}-blur`)}px var(--${prefix}-shadow-${size}-color);`,
-    );
-  }
+  const shadow = (size: string) =>
+    `0px ${get(`shadow-${size}-y`)}px ${get(`shadow-${size}-blur`)}px var(--${prefix}-shadow-${size}-color)`;
+  for (const size of ["sm", "md", "lg"]) theme.push(`--shadow-${prefix}-${size}: ${shadow(size)};`);
   const utilities: string[] = [];
   if (platform === "native") {
     // 用法是 font-ui-semibold，字体和字重一起换：React Native 里自定义字体通常每种字重是一个文件。
@@ -166,6 +165,10 @@ export function buildTheme(tokens: Tokens, platform: Platform): string {
     platform === "native"
       ? ""
       : `\n@media (forced-colors: active) {\n  :root,\n  .dark {\n${block(contrast, "    ")}  }\n}\n`;
+  const grounds = platform === "native" ? "" : `\n${buildGrounds(prefix, shadow("sm"))}`;
   const header = `/* 由 pnpm build:tokens 生成，不要手改。换肤时在项目自己的 CSS 里覆盖 --${prefix}-palette-brand-*。 */\n`;
-  return `${header}:root {\n${block(plain, "  ")}}\n\n@theme static {\n${block(theme, "  ")}}\n\n${utilities.map((css) => `${css}\n`).join("")}${darkCss}${contrastCss}`;
+  return (
+    `${header}:root {\n${block(plain, "  ")}}\n\n@theme static {\n${block(theme, "  ")}}\n\n${utilities.map((css) => `${css}\n`).join("")}${darkCss}${contrastCss}${grounds}`.trimEnd() +
+    "\n"
+  );
 }

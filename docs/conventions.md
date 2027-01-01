@@ -5,10 +5,59 @@
 ## 命名和样式
 
 - 组件、变体和状态的英文名与设计稿一致。
-- 颜色、圆角、字号、影子只用主题里的类名，不写死数值。只有第三方标志和支付方式标志例外，颜色照官方文件写死，在 `catalog.ts` 里标上 `officialColors`。类名都带 `ui-` 前缀，例如 `color-brand-solid` 对应 `bg-ui-brand-solid`、`radius-xl` 对应 `rounded-ui-xl`，这样装进已有项目时不会和它的主题重名。间距和字重直接用 Tailwind 自带的，数值相同；移动端的字重和控件高度用变量，见[从外面定制](mobile/conventions.md#从外面定制)。
+- 颜色、圆角、字号、影子只用主题里的类名，不写死数值。只有第三方标志和支付方式标志例外，颜色照官方文件写死，在 `catalog.ts` 里标上 `officialColors`。类名都带 `ui-` 前缀，例如 `color-brand-solid` 对应 `bg-ui-brand-solid`、`radius-xl` 对应 `rounded-ui-xl`，这样装进已有项目时不会和它的主题重名。间距直接用 Tailwind 自带的，数值相同；字重和控件高度用变量，移动端见[从外面定制](mobile/conventions.md#从外面定制)，另外三个端见[管理后台、网站、桌面端的组件](#管理后台网站桌面端的组件)。
 - 用品牌色画的细线、小圆点，上面没有文字时用 `border-selected`，例如 `bg-ui-border-selected`，不用 `brand-solid`：它在深色下、换成亮的品牌色以后都太淡。
 - 高度写成最小高度，文字换行时跟着长高。
 - 传进组件的 `className` 只用来排布，例如 `flex-1`。移动端要改局部样子时用 `classNames` 指到部位，见[从外面定制](mobile/conventions.md#从外面定制)。
+
+## 管理后台、网站、桌面端的组件
+
+参数怎么设计和移动端相同，先看[移动端的约定](mobile/conventions.md#组件的参数)。这三个端正在照着改，没改到的组件还是旧写法。这一节写和移动端不同的地方。
+
+### 放在哪种底上
+
+容器写一个 `ground-ui-*` 类名，说明自己是哪种底；里面的组件读变量，自己换颜色。应用自己写的容器也一样写，不用再给输入框、按钮一个个传开关。
+
+| 类名                | 是什么                           |
+| ------------------- | -------------------------------- |
+| `ground-ui-page`    | 页面色，没写时默认是它           |
+| `ground-ui-surface` | 白色的面板、卡片                 |
+| `ground-ui-raised`  | 浮起来的面板：菜单、浮层、对话框 |
+| `ground-ui-sunken`  | 凹陷的底色                       |
+| `ground-ui-image`   | 封面图、地图这类还要看清楚的图   |
+| `ground-ui-media`   | 铺满的照片、视频，字是白的       |
+| `ground-ui-brand`   | 实的品牌色，字是白的             |
+
+| 变量                                                    | 谁用                                                                |
+| ------------------------------------------------------- | ------------------------------------------------------------------- |
+| `--ui-ground`                                           | 要和底色一样的：叠着的头像的外圈、表格固定的表头和列                |
+| `--ui-ground-text`                                      | 直接压在上面的字                                                    |
+| `--ui-field-bg`、`--ui-field-shadow`、`--ui-field-hint` | 带框的输入、占位文字                                                |
+| `--ui-soft-bg`、`--ui-soft-text`、`--ui-soft-shadow`    | 次要按钮                                                            |
+| `--ui-avatar-bg`                                        | 没有图的头像。只有要换的底才有值，写成 `bg-(--ui-avatar-bg,自己的)` |
+| `--ui-skeleton-bg`                                      | 骨架                                                                |
+
+- 类名只说明是哪种底，不画底色，底色照旧写 `bg-ui-bg-surface`。
+- 能跟着断点变：手机上直接放在页面上、平板起有卡片的，写 `ground-ui-page ui-tablet:ground-ui-surface`。
+- 一层套一层时以最近的一层为准。不用 `in-data-[…]:` 判断在哪种底上：它认任何一层祖先，白卡片里又有一块页面色时会认错。
+- 弹层要自己写 `ground-ui-raised`，不靠触发它的地方。
+- 局部用 `dark` 的，把 `ground-ui-*` 写在同一个元素上，变量才会照深色取值。
+- 某个端要多加变量时，在自己的 `theme.css` 里给每种底各写一个同名的 `@utility`，Tailwind 会合成一个。几个端都要的加在 `packages/tokens/src/grounds.ts`。
+
+### 从外面定制
+
+- 控件高度写 `min-h-ui-control-xs` 到 `-xl`（24、32、40、48、56），字重写 `font-ui-regular`、`-medium`、`-semibold`、`-bold`，应用覆盖 `--height-ui-control-*`、`--ui-font-weight-*` 就能整体换。只有一个端用的高度写在那个端的 `theme.css`。
+- `className` 改最外层，用 `mergeClasses` 接，冲突时应用写的生效。只有一层的组件（按钮、标签）这样就够；分几层的再给 `classNames`，部位名字和移动端相同，放内容的那块叫 `content`。
+- 带断点、窗口失去焦点这类条件的样子各算各的：组件里写了 `ui-tablet:p-8`，外面写 `p-4` 只换掉手机上的。
+- 看得见的文字给带默认值的参数。只给读屏念的、报错的句子先写在组件里，不留参数。
+
+### 几个统一的写法
+
+- 按钮、标签的文字用 `children`，只有图标的控件用 `label` 给读屏。浮层的开关是 `open`、`onOpenChange`。
+- 选项上的数字和圆点都放 `badge`，不另设 `count`。
+- 对话框的按钮放 `actions`。提交的用 `DialogSubmit`，关闭的用 `DialogClose`，它们读对话框的状态，自己转圈、自己锁住；`Dialog` 收 `onSubmit`。
+- 整张卡片、整行能点，里面还有按钮：点的那一处用 `common/action-target` 的 `ActionTarget` 加 `stretched`，按钮写 `relative z-1`。
+- 站内链接由最外层的 `LinkProvider` 交给路由，组件只收 `href`。
 
 ## 参数的类型和注释
 

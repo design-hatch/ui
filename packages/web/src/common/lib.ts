@@ -16,7 +16,7 @@ const names = (...list: string[]) => list.map((name) => `ui-${name}`);
  * 合并类名，冲突时后面的生效，认识主题里带 ui- 前缀的名字。只用来接外面传进来的 className、classNames。
  * 断点各算各的：组件里带断点的那一份，外面也要带同样的断点才换得掉
  */
-export const mergeClasses = extendTailwindMerge({
+export const mergeClasses = extendTailwindMerge<"ground">({
   extend: {
     theme: {
       color: [own],
@@ -30,6 +30,7 @@ export const mergeClasses = extendTailwindMerge({
       ease: [own],
     },
     classGroups: {
+      ground: [{ ground: [own] }],
       duration: [{ duration: [own] }],
       h: [{ h: [own] }],
       "min-h": [{ "min-h": [own] }],

@@ -308,3 +308,110 @@
     --text-color-ui-info-text: CanvasText;
   }
 }
+
+@layer base {
+  :root,
+  .dark {
+    --ui-ground: var(--color-ui-bg-page);
+    --ui-ground-text: var(--text-color-ui-text-primary);
+    --ui-field-bg: var(--color-ui-bg-surface);
+    --ui-field-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
+    --ui-field-hint: var(--text-color-ui-text-tertiary);
+    --ui-soft-bg: var(--color-ui-bg-raised);
+    --ui-soft-text: var(--text-color-ui-text-primary);
+    --ui-soft-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
+    --ui-avatar-bg: var(--color-ui-bg-surface);
+    --ui-skeleton-bg: var(--color-ui-bg-sunken);
+  }
+}
+
+@utility ground-ui-page {
+  --ui-ground: var(--color-ui-bg-page);
+  --ui-ground-text: var(--text-color-ui-text-primary);
+  --ui-field-bg: var(--color-ui-bg-surface);
+  --ui-field-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
+  --ui-field-hint: var(--text-color-ui-text-tertiary);
+  --ui-soft-bg: var(--color-ui-bg-raised);
+  --ui-soft-text: var(--text-color-ui-text-primary);
+  --ui-soft-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
+  --ui-avatar-bg: var(--color-ui-bg-surface);
+  --ui-skeleton-bg: var(--color-ui-bg-sunken);
+}
+
+@utility ground-ui-surface {
+  --ui-ground: var(--color-ui-bg-surface);
+  --ui-ground-text: var(--text-color-ui-text-primary);
+  --ui-field-bg: var(--color-ui-bg-sunken);
+  --ui-field-shadow: 0 0 #0000;
+  --ui-field-hint: var(--text-color-ui-text-secondary);
+  --ui-soft-bg: var(--color-ui-brand-muted);
+  --ui-soft-text: var(--text-color-ui-brand-text);
+  --ui-soft-shadow: 0 0 #0000;
+  --ui-avatar-bg: initial;
+  --ui-skeleton-bg: var(--color-ui-bg-sunken);
+}
+
+@utility ground-ui-raised {
+  --ui-ground: var(--color-ui-bg-raised);
+  --ui-ground-text: var(--text-color-ui-text-primary);
+  --ui-field-bg: var(--color-ui-bg-sunken);
+  --ui-field-shadow: 0 0 #0000;
+  --ui-field-hint: var(--text-color-ui-text-secondary);
+  --ui-soft-bg: var(--color-ui-brand-muted);
+  --ui-soft-text: var(--text-color-ui-brand-text);
+  --ui-soft-shadow: 0 0 #0000;
+  --ui-avatar-bg: initial;
+  --ui-skeleton-bg: var(--color-ui-border-default);
+}
+
+@utility ground-ui-sunken {
+  --ui-ground: var(--color-ui-bg-sunken);
+  --ui-ground-text: var(--text-color-ui-text-primary);
+  --ui-field-bg: var(--color-ui-bg-surface);
+  --ui-field-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
+  --ui-field-hint: var(--text-color-ui-text-tertiary);
+  --ui-soft-bg: var(--color-ui-brand-muted);
+  --ui-soft-text: var(--text-color-ui-brand-text);
+  --ui-soft-shadow: 0 0 #0000;
+  --ui-avatar-bg: var(--color-ui-bg-surface);
+  --ui-skeleton-bg: var(--color-ui-border-default);
+}
+
+@utility ground-ui-image {
+  --ui-ground: var(--color-ui-bg-surface);
+  --ui-ground-text: var(--text-color-ui-text-primary);
+  --ui-field-bg: var(--color-ui-bg-surface);
+  --ui-field-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
+  --ui-field-hint: var(--text-color-ui-text-tertiary);
+  --ui-soft-bg: var(--color-ui-bg-raised);
+  --ui-soft-text: var(--text-color-ui-text-primary);
+  --ui-soft-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
+  --ui-avatar-bg: var(--color-ui-bg-surface);
+  --ui-skeleton-bg: var(--color-ui-bg-sunken);
+}
+
+@utility ground-ui-media {
+  --ui-ground: var(--color-ui-bg-media);
+  --ui-ground-text: var(--color-ui-text-on-media);
+  --ui-field-bg: var(--color-ui-bg-surface);
+  --ui-field-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
+  --ui-field-hint: var(--text-color-ui-text-tertiary);
+  --ui-soft-bg: var(--color-ui-bg-raised);
+  --ui-soft-text: var(--text-color-ui-text-primary);
+  --ui-soft-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
+  --ui-avatar-bg: var(--color-ui-bg-surface);
+  --ui-skeleton-bg: var(--color-ui-bg-sunken);
+}
+
+@utility ground-ui-brand {
+  --ui-ground: var(--color-ui-brand-solid);
+  --ui-ground-text: var(--text-color-ui-brand-on-solid);
+  --ui-field-bg: var(--color-ui-bg-surface);
+  --ui-field-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
+  --ui-field-hint: var(--text-color-ui-text-tertiary);
+  --ui-soft-bg: var(--color-ui-bg-raised);
+  --ui-soft-text: var(--text-color-ui-text-primary);
+  --ui-soft-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
+  --ui-avatar-bg: var(--color-ui-bg-surface);
+  --ui-skeleton-bg: var(--color-ui-bg-sunken);
+}

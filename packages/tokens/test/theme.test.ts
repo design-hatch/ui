@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { GROUNDS } from "../src/grounds.ts";
 import { parseTokens } from "../src/schema.ts";
 import { buildTheme, THEMES } from "../src/theme.ts";
 
@@ -79,6 +80,17 @@ test("web：控件高度和字重能写成类名，项目能改", () => {
   for (const weight of ["regular", "medium", "semibold", "bold"]) {
     assert.match(css, new RegExp(`--ui-font-weight-${weight}: \\d00;`));
     assert.ok(css.includes(`--font-weight-ui-${weight}: var(--ui-font-weight-${weight});`));
+  }
+});
+
+test("web：每种底都把变量写全，套在一起时不会留下外面那层的值", () => {
+  const css = buildTheme(shared, "web");
+  const names = (block: string) => captures(block, /(--ui-[\w-]+):/g);
+  const [, base = ""] = /@layer base \{([\s\S]*?)\n\}/.exec(css) ?? [];
+  assert.ok(names(base).length > 5);
+  for (const ground of GROUNDS) {
+    const [, body] = new RegExp(`@utility ground-ui-${ground} \\{([^}]*)\\}`).exec(css) ?? [];
+    assert.deepEqual(names(body ?? ""), names(base), ground);
   }
 });
 

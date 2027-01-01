@@ -51,6 +51,16 @@ for (const name of ["admin", "desktop", "web"]) {
       }
   });
 
+  test(`${name}：说明是哪种底的类名，后面的盖住前面的`, () => {
+    const grounds = [...css.matchAll(/^@utility (ground-ui-\w+)/gm)].map(([, found = ""]) => found);
+    assert.ok(grounds.length > 1);
+    for (const ground of grounds) {
+      const other = grounds.find((found) => found !== ground) ?? "";
+      assert.equal(mergeClasses(other, ground), ground);
+      assert.equal(mergeClasses(other, `ui-tablet:${ground}`), `${other} ui-tablet:${ground}`);
+    }
+  });
+
   test(`${name}：带前缀的和 Tailwind 自带的也能互相盖住，不同的属性不会误删`, () => {
     assert.equal(mergeClasses("min-h-ui-control-md", "min-h-9"), "min-h-9");
     assert.equal(mergeClasses("font-semibold", "font-ui-medium"), "font-ui-medium");
