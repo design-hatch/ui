@@ -59184,7 +59184,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "$font-weight-regular",
               "lineHeight": "$line-height-normal",
-              "content": "页面标题和页面级操作。主要按钮最多一个，放最右，次要操作超过两个时收进“更多”。表格、看板这类通到边的页面用标题带，高 48，下面一条线，标题右边是内容插槽，放视图栏；留白的页面不画线，标题下面是说明。返回按钮放前置插槽，状态标签、“14:32 已自动保存”放标签插槽，编号和创建信息放说明插槽，用不到的隐藏。",
+              "content": "页面标题和页面级操作。主要按钮最多一个，放最右，次要操作超过两个时收进“更多”。表格、看板这类通到边的页面用标题带，高 48，下面一条线，标题右边是内容插槽，放视图栏；留白的页面不画线，标题下面是说明。返回按钮放前置插槽，状态标签、“14:32 已自动保存”放标签插槽，编号和创建信息放说明插槽，用不到的隐藏。窄到放不下时，操作换到下一行。",
               "textGrowth": "fixed-width"
             },
             {
@@ -62870,7 +62870,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "$font-weight-regular",
               "lineHeight": "$line-height-normal",
-              "content": "左边找数据，右边管表格。常用筛选直接露出，最多 3 个，其余收进“更多筛选”，并写出已用几个。列表页里占一条工具带：上下留 8，左右留 24，下面一条线。",
+              "content": "左边找数据，右边管表格。常用筛选直接露出，最多 3 个，其余收进“更多筛选”，并写出已用几个。列表页里占一条工具带：上下留 8，左右留 24，下面一条线。窄到放不下时，右边的换到下一行。",
               "textGrowth": "fixed-width"
             },
             {
@@ -64993,7 +64993,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "$font-weight-regular",
               "lineHeight": "$line-height-normal",
-              "content": "勾选后出现，浮在表格底部居中。先写选了多少，再放操作；跨页全选要单独点一次，避免误操作。",
+              "content": "勾选后出现，浮在表格底部居中。先写选了多少，再放操作；跨页全选要单独点一次，避免误操作。窄到放不下时换行，不超出页面。",
               "textGrowth": "fixed-width"
             },
             {
@@ -79638,7 +79638,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "$font-weight-regular",
               "lineHeight": "$line-height-normal",
-              "content": "页面里分区用的容器，白底描一圈细线，不加影子，卡片里不再套卡片。整张能点时停上去描边加深；操作和底部的按钮各点各的。操作可以平时收着，停到卡片里才出现。能拖的卡片，跟着鼠标走的那一张抬起来，原来的位置留一个虚线框。标题后面是标签插槽，默认不显示。",
+              "content": "页面里分区用的容器，白底描一圈细线，不加影子，卡片里不再套卡片。整张能点时停上去描边加深；操作和底部的按钮各点各的，整张禁用时也跟着禁用。操作可以平时收着，停到卡片里才出现。能拖的卡片，跟着鼠标走的那一张抬起来，原来的位置留一个虚线框。标题后面是标签插槽，默认不显示。",
               "textGrowth": "fixed-width"
             },
             {
@@ -80517,10 +80517,11 @@
                                       "enabled": false,
                                       "variant": {
                                         "type": "ghost",
-                                        "size": "sm"
+                                        "size": "sm",
+                                        "state": "disabled"
                                       },
                                       "descendants": {
-                                        "P5BZfY": {
+                                        "pzRRF": {
                                           "content": "查看全部"
                                         }
                                       }
@@ -80533,10 +80534,10 @@
                                       "variant": {
                                         "type": "ghost",
                                         "size": "sm",
-                                        "state": "default"
+                                        "state": "disabled"
                                       },
                                       "descendants": {
-                                        "X8wOpl": {
+                                        "rRArJ": {
                                           "icon": "ellipsis"
                                         }
                                       }
@@ -83133,7 +83134,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "$font-weight-regular",
               "lineHeight": "$line-height-normal",
-              "content": "左、中、右三个插槽，中间下面还有一个底部插槽，放什么由页面定；里面的头像、两行字、时间和圆点只是占位。自己没有底色，放在哪里就是哪里的底。整行能点时，里面的按钮各点各的。",
+              "content": "左、中、右三个插槽，中间下面还有一个底部插槽，放什么由页面定；里面的头像、两行字、时间和圆点只是占位。自己没有底色，放在哪里就是哪里的底。整行能点时，里面的按钮各点各的，整行禁用时也跟着禁用。",
               "textGrowth": "fixed-width"
             },
             {
