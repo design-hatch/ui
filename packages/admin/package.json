@@ -68,7 +68,6 @@
     "./line-chart": "./src/chart/line-chart.tsx",
     "./link": "./src/basic/link.tsx",
     "./list-item": "./src/display/list-item.tsx",
-    "./message-item": "./src/feedback/message-item.tsx",
     "./month-day-cell": "./src/display/month-day-cell.tsx",
     "./multi-select": "./src/form/multi-select.tsx",
     "./nav-link": "./src/common/nav-link.tsx",

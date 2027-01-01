@@ -5,13 +5,14 @@ import { Button } from "@ui/admin/button";
 import { CalendarEvent, type CalendarEventProps } from "@ui/admin/calendar-event";
 import { Card } from "@ui/admin/card";
 import { cx, focusInner, type IconComponent, layer, layerHover } from "@ui/admin/lib";
-import { ListGroup, ListItem } from "@ui/admin/list-item";
+import { ListGroup } from "@ui/admin/list-item";
 import { PageHeader } from "@ui/admin/page-header";
 import { Table, type TableColumn } from "@ui/admin/table";
 import { ActionsCell, DateCell, NameCell, PersonCell } from "@ui/admin/table-cells";
 import { Tabs } from "@ui/admin/tabs";
 import { Tag } from "@ui/admin/tag";
 import { NoContent } from "../components/page-states";
+import { PersonRow } from "../components/person-row";
 import { dayText, greeting } from "./day-text";
 import { HandleTodoDialog, KINDS, type Todo, type TodoResult } from "./handle-todo-dialog";
 import { PageBody } from "./page-body";
@@ -226,11 +227,11 @@ export function Workspace({
             <Card title="最近访问" actions={viewAll("最近访问")}>
               <ListGroup label="最近访问">
                 {visits.map(({ id, title, by, description, time, href }) => (
-                  <ListItem
+                  <PersonRow
                     key={id}
                     title={title}
                     description={description}
-                    avatar={{ name: by }}
+                    name={by}
                     // 今天的只写几点
                     time={dayText(time, now).replace("今天 ", "")}
                     href={href}

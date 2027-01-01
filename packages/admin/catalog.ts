@@ -137,7 +137,6 @@ export default {
         "progress": { title: "进度条 Progress" },
         "task-progress": { title: "任务进度 TaskProgress" },
         "skeleton": { title: "骨架屏 Skeleton" },
-        "message-item": { title: "消息项 MessageItem" },
         "page-state": { title: "整页状态 PageState" },
       },
     },

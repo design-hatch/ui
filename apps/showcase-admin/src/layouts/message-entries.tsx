@@ -1,9 +1,10 @@
 import { useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import type { IconComponent } from "@ui/admin/lib";
-import { MessageItem, MessageList } from "@ui/admin/message-item";
+import { ListGroup } from "@ui/admin/list-item";
 import { Tag } from "@ui/admin/tag";
 import { toast } from "@ui/admin/toast";
+import { MessageRow } from "../components/message-row";
 import { type Decided, type Decision, verbOf } from "./approval-progress.ts";
 import type { Request } from "./attempt";
 import { timeAgo } from "./content-filter";
@@ -73,17 +74,18 @@ export function MessageEntries({
 
   return (
     <div ref={box}>
-      <MessageList className={className}>
+      <ListGroup label="消息" className={className}>
         {messages.map((message, index) => {
           const { id, kind, from, icon, title, description, time, unread, decided, href } = message;
           const busy = deciding.has(id);
           return (
-            <MessageItem
+            <MessageRow
               key={id}
               title={title}
               description={description}
               time={timeAgo(time, now)}
-              avatar={{ name: from, icon }}
+              name={from}
+              icon={icon}
               unread={unread}
               href={href}
               onClick={() => onOpen(message)}
@@ -115,7 +117,7 @@ export function MessageEntries({
             />
           );
         })}
-      </MessageList>
+      </ListGroup>
       <RejectDialog
         target={rejecting && { by: rejecting.from }}
         onClose={() => setRejecting(undefined)}

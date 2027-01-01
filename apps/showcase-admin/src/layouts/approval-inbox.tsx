@@ -3,12 +3,13 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import { DescriptionList } from "@ui/admin/description-list";
 import { cx } from "@ui/admin/lib";
-import { ListGroup, ListItem } from "@ui/admin/list-item";
+import { ListGroup } from "@ui/admin/list-item";
 import { PageState } from "@ui/admin/page-state";
 import { SearchField } from "@ui/admin/search-field";
 import { Tag } from "@ui/admin/tag";
 import { toast } from "@ui/admin/toast";
 import { NoResult } from "../components/page-states";
+import { PersonRow } from "../components/person-row";
 import type { Approval } from "./approval";
 import { type Decision, verbOf } from "./approval-progress.ts";
 import { attempt, type Request, wait } from "./attempt";
@@ -141,11 +142,11 @@ export function ApprovalInbox({
           {shown.length > 0 ? (
             <ListGroup label="待审批" className="gap-1">
               {shown.map((one) => (
-                <ListItem
+                <PersonRow
                   key={one.id}
                   title={one.title}
                   description={one.summary}
-                  avatar={{ name: one.by }}
+                  name={one.by}
                   time={listTime(one.submitted, now)}
                   unread={one.unread}
                   selected={!phone && one.id === current}
