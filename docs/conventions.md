@@ -47,16 +47,25 @@
 ### 从外面定制
 
 - 控件高度写 `min-h-ui-control-xs` 到 `-xl`（24、32、40、48、56），字重写 `font-ui-regular`、`-medium`、`-semibold`、`-bold`，应用覆盖 `--height-ui-control-*`、`--ui-font-weight-*` 就能整体换。只有一个端用的高度写在那个端的 `theme.css`。
-- `className` 改最外层，用 `mergeClasses` 接，冲突时应用写的生效。只有一层的组件（按钮、标签）这样就够；分几层的再给 `classNames`，部位名字和移动端相同，放内容的那块叫 `content`。
-- 带断点、窗口失去焦点这类条件的样子各算各的：组件里写了 `ui-tablet:p-8`，外面写 `p-4` 只换掉手机上的。
+- `className` 改最外层，用 `mergeClasses` 接，冲突时应用写的生效。只有一层的组件（按钮、标签）这样就够；分几层的再给 `classNames`，部位名字和移动端相同，放内容的那块叫 `content`。最外层不在 `classNames` 里再起一个名字。
+- 盖在页面上的对话框、抽屉没有 `className`，面板用 `classNames.panel` 改。
+- 带断点、窗口失去焦点这类条件的样子各算各的：组件里写了 `ui-tablet:p-8`，外面写 `p-4` 只换掉手机上的，两个都要换就都写。
 - 看得见的文字给带默认值的参数。只给读屏念的、报错的句子先写在组件里，不留参数。
 
 ### 几个统一的写法
 
 - 按钮、标签的文字用 `children`，只有图标的控件用 `label` 给读屏。浮层的开关是 `open`、`onOpenChange`。
-- 选项上的数字和圆点都放 `badge`，不另设 `count`。
-- 对话框的按钮放 `actions`。提交的用 `DialogSubmit`，关闭的用 `DialogClose`，它们读对话框的状态，自己转圈、自己锁住；`Dialog` 收 `onSubmit`。
-- 整张卡片、整行能点，里面还有按钮：点的那一处用 `common/action-target` 的 `ActionTarget` 加 `stretched`，按钮写 `relative z-1`。
+- 放文字的插槽不分字符串和节点：网页上字样写在外面那层，里面的字自己继承，放 `<span>`、链接也对。
+- 提示用户的几种（横幅、整页状态、对话框、确认框、通知），标题下面那一行叫 `message`；卡片、列表、表单项、页头的叫 `description`。
+- 整页状态和空状态是同一个组件 `PageState`，放在小地方用 `size="sm"`。
+- 选项上的数字和圆点都放 `badge`，不另设 `count`；标题后面的标签、状态也放 `badge`。
+- 一行的结尾：一直在的（数字、时间）放 `trailing`，鼠标停上去、键盘停进来才出现的操作放 `actions`。
+- 对话框的按钮放 `actions`。提交的用 `DialogSubmit`，关闭的用 `DialogClose`，它们读对话框的状态，自己转圈、自己锁住。
+- `Dialog`、`Drawer` 收 `onSubmit`：做完自己关，返回 `false` 就留着让人再试，返回 Promise 时等它完成。抛出错误也留着，但会当成程序出错上报。确认框的 `onConfirm` 一样。
+- 整张能点的卡片：`Card` 收 `href`、`onClick`，标题用 `CardTitle`，读屏只念标题，按 Tab 只停一次。带标题行的卡片收 `title`，那一行的部位叫 `heading`，`header` 是铺在上边的插槽。
+- 自己拼的整块能点：点的那一处用 `common/action-target` 的 `ActionTarget` 加 `stretched`，里面别的按钮写 `relative z-1`。
+- 列表、宫格把选中、改名、拖放告诉里面的格子，格子自己读，页面不一个个传。
+- 一排工具要整排量宽度、放不下的收进菜单，这种也可以收数组。
 - 站内链接由最外层的 `LinkProvider` 交给路由，组件只收 `href`。
 
 ## 参数的类型和注释

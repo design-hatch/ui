@@ -109,7 +109,7 @@ test/                       针对整个仓库的检查，例如不留 JS 文件
 - `src/demos/` 放组件示例。分类目录和文件名跟组件源码里的一样，例如 `demos/basic/button.tsx`，每个文件只导出一个组件。对外的组件都要有示例，组件换分类、改名或删掉时示例跟着改，缺了、放错了、多出来的 `pnpm check` 会报。
 - 应用里的分类和组件按 `catalog.ts` 登记的顺序排，新增示例时不用改别的文件。
 - 几个示例共用的部件放在 `src/` 里，不放进 `demos/`。
-- 移动端另有 `src/components/` 和 `src/combos/`：前者是用组件库拼的成品，后者是它们的示例和组合的矩阵，见[移动端的展示应用](mobile/showcase.md#谁能引用谁)。
+- `src/components/` 放用组件库拼的成品，相当于项目自己的 `components/`：只引用组件库和同目录的文件，换个项目能原样拿走，只有一个页面用的写在那个页面旁边。从组件库移出来的成品在 `src/combos/products.ts` 登记，示例放 `src/combos/products/`，在“组合”入口里看；登记、示例、源码对不上，或者和组件重名，`pnpm check` 会报。移动端的 `src/combos/` 里还有[矩阵](mobile/showcase.md#矩阵)。
 - `src/layouts/` 放整页布局，`src/samples/` 放示例数据。谁能引用示例数据各端不同，见各端的展示应用。
 
 ## 新增一个端

@@ -47,11 +47,19 @@ const DESKTOP_RULES = {
   位置和大小相对窗口框: viewportSizes,
 };
 
+/** 网页端的成品和它们的示例：成品只引用组件库和同目录的文件，换个项目能原样拿走；示例不碰页面和路由 */
+const WEB_PRODUCTS: readonly DirectionRule[] = [
+  { from: "components/", only: ["components/"], not: ["@tanstack/react-router"] },
+  { from: "combos/", not: ["layouts/", "stage/", "demos/", "@tanstack/react-router"] },
+];
+
 /**
  * 展示应用里谁能引用谁，写法见 DirectionRule。移动端和桌面端分了这几层，见各自的 docs/<端>/showcase.md；
- * 别的端要查时在这里加
+ * 管理后台和网站的页面、示例还没查，要查时在这里加
  */
 const DIRECTIONS: Record<string, readonly DirectionRule[]> = {
+  admin: WEB_PRODUCTS,
+  web: WEB_PRODUCTS,
   mobile: [
     // 用组件库拼的成品：只引用组件库和同目录的文件，换个项目能原样拿走
     {
@@ -78,9 +86,10 @@ const DIRECTIONS: Record<string, readonly DirectionRule[]> = {
     {
       from: "layouts/",
       except: ["layouts/screens/", "layouts/catalog.ts"],
-      only: ["layouts/"],
+      only: ["layouts/", "components/"],
       not: ["layouts/screens/", "@tanstack/react-router"],
     },
+    ...WEB_PRODUCTS,
     { from: "layouts/screens/", not: ["demos/"] },
     { from: "samples/", not: ["layouts/screens/", "stage/", "demos/", "@tanstack/react-router"] },
     { from: "stage/", not: ["layouts/screens/", "demos/"] },
