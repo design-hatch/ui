@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Banner } from "@ui/web/banner";
 import { Button } from "@ui/web/button";
-import { Dialog, type DialogProps } from "@ui/web/dialog";
+import { Dialog, DialogClose, type DialogProps, DialogSubmit } from "@ui/web/dialog";
 import { TextField } from "@ui/web/text-field";
 import { toast } from "@ui/web/toast";
 import { Row } from "../../row";
@@ -27,11 +27,11 @@ function Sample({
 /** 填写类：输入框只写 name，提交时从 data 里取。没填对、没提交成功都返回 false，原因写在对话框里 */
 function Booking({
   label,
-  description,
+  message,
   fails = false,
 }: {
   label: string;
-  description?: string;
+  message?: string;
   /** 演示没有提交成功 */
   fails?: boolean;
 }) {
@@ -54,29 +54,33 @@ function Booking({
         open={open}
         onOpenChange={setOpen}
         title="预约演示"
-        description={description}
-        primary={{
-          label: "提交预约",
-          onClick: async (data) => {
-            setFailed(false);
-            const empty = data.get("phone") === "";
-            setMissing(empty);
-            if (empty) return false;
-            await wait();
-            setFailed(fails);
-            if (fails) return false;
-            toast.success("已提交，我们会尽快联系你");
-          },
+        message={message}
+        error={
+          failed && (
+            <Banner
+              tone="error"
+              title="没有提交成功"
+              message="填的内容还在，请检查网络后再提交一次。"
+            />
+          )
+        }
+        onSubmit={async (data) => {
+          setFailed(false);
+          const empty = data.get("phone") === "";
+          setMissing(empty);
+          if (empty) return false;
+          await wait();
+          setFailed(fails);
+          if (fails) return false;
+          toast.success("已提交，我们会尽快联系你");
         }}
+        actions={
+          <>
+            <DialogClose>取消</DialogClose>
+            <DialogSubmit>提交预约</DialogSubmit>
+          </>
+        }
       >
-        {failed && (
-          <Banner
-            tone="error"
-            title="没有提交成功"
-            message="填的内容还在，请检查网络后再提交一次。"
-            className="mb-6"
-          />
-        )}
         <div className="flex flex-col gap-4">
           <TextField label="姓名" name="name" autoComplete="name" placeholder="请输入姓名" />
           <TextField
@@ -100,18 +104,28 @@ export function DialogDemo() {
         <Sample
           label="确认"
           title="离开这个页面？"
-          description="填写的内容还没有提交，离开后不会保留。"
-          primary={{ label: "继续填写" }}
-          secondary={{ label: "离开", onClick: () => toast.text("已离开") }}
+          message="填写的内容还没有提交，离开后不会保留。"
+          actions={
+            <>
+              <DialogClose onClick={() => toast.text("已离开")}>离开</DialogClose>
+              <DialogClose variant="primary">继续填写</DialogClose>
+            </>
+          }
         />
         <Sample
           label="危险操作"
-          danger
+          alert
           title="注销账号？"
-          description="账号里的资料和记录会全部删除，不能恢复。"
-          primary={{ label: "注销账号", onClick: wait }}
+          message="账号里的资料和记录会全部删除，不能恢复。"
+          onSubmit={wait}
+          actions={
+            <>
+              <DialogClose>取消</DialogClose>
+              <DialogSubmit variant="danger">注销账号</DialogSubmit>
+            </>
+          }
         />
-        <Booking label="填写" description="留下联系方式，我们会在一个工作日内联系你。" />
+        <Booking label="填写" message="留下联系方式，我们会在一个工作日内联系你。" />
       </Row>
       <Row label="没有成功">
         <Booking label="留着让人再试" fails />
@@ -120,8 +134,14 @@ export function DialogDemo() {
         <Sample
           label="要填的很多"
           title="申请试用"
-          description="资料只用来开通试用，不会给别人。"
-          primary={{ label: "提交申请", onClick: wait }}
+          message="资料只用来开通试用，不会给别人。"
+          onSubmit={wait}
+          actions={
+            <>
+              <DialogClose>取消</DialogClose>
+              <DialogSubmit>提交申请</DialogSubmit>
+            </>
+          }
         >
           <div className="flex flex-col gap-4">
             {[
@@ -141,14 +161,18 @@ export function DialogDemo() {
         <Sample
           label="说明很长"
           title="继续使用需要同意新的服务条款"
-          description={Array.from({ length: 14 }, (_, index) => (
+          message={Array.from({ length: 14 }, (_, index) => (
             <p key={index} className="pb-3">
               第 {index + 1}{" "}
               条，这里是示例文字，用来看内容超过一屏时中间能不能滚动，按钮是不是一直看得到。
             </p>
           ))}
-          primary={{ label: "同意并继续" }}
-          secondary={{ label: "暂不同意" }}
+          actions={
+            <>
+              <DialogClose>暂不同意</DialogClose>
+              <DialogClose variant="primary">同意并继续</DialogClose>
+            </>
+          }
         />
       </Row>
     </div>
