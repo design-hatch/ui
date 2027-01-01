@@ -8,11 +8,11 @@ import {
 import {
   CATEGORIES,
   CategoryList,
+  COMBO_GROUPS,
   findCategory,
   findComponent,
   Gallery,
   loadDemos,
-  PRODUCT_GROUPS,
 } from "./gallery";
 import { LayoutList } from "./layout-list";
 import { isScreenName } from "./layouts/names";
@@ -50,11 +50,11 @@ const indexRoute = createRoute({
   component: () => <CategoryList categories={CATEGORIES} />,
 });
 
-/** 用组件库拼的成品 */
+/** 矩阵和用组件库拼的成品 */
 const combosRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/combos",
-  component: () => <CategoryList categories={PRODUCT_GROUPS} />,
+  component: () => <CategoryList categories={COMBO_GROUPS} />,
 });
 
 const categoryRoute = createRoute({

@@ -1,6 +1,7 @@
 import { CatchBoundary, Link } from "@tanstack/react-router";
 import type { ComponentType } from "react";
 import catalog from "../../../packages/desktop/catalog";
+import { MATRICES, MATRIX_GROUP } from "./combos/matrices";
 import { PRODUCTS } from "./combos/products";
 
 type Entry = {
@@ -24,32 +25,36 @@ export const CATEGORIES: readonly Category[] = Object.entries(catalog.groups).ma
   }),
 );
 
-/** 成品的分组，顺序按 combos/products.ts */
-export const PRODUCT_GROUPS: readonly Category[] = Object.entries(PRODUCTS).map(
-  ([title, items]) => ({
-    key: title,
+/** 矩阵或一组成品，示例在 combos/ 的哪个目录 */
+const comboGroup = (title: string, dir: string, items: Record<string, string>): Category => ({
+  key: title,
+  title,
+  components: Object.entries(items).map(([name, title]) => ({
+    name,
     title,
-    components: Object.entries(items).map(([name, title]) => ({
-      name,
-      title,
-      path: `./combos/products/${name}.tsx`,
-    })),
-  }),
-);
+    path: `./combos/${dir}/${name}.tsx`,
+  })),
+});
 
-const ALL = [...CATEGORIES, ...PRODUCT_GROUPS];
+/** “组合”里的几组：矩阵在前，成品在后，顺序按 combos/matrices.ts 和 combos/products.ts */
+export const COMBO_GROUPS: readonly Category[] = [
+  comboGroup(MATRIX_GROUP, "matrices", MATRICES),
+  ...Object.entries(PRODUCTS).map(([title, items]) => comboGroup(title, "products", items)),
+];
 
-/** 一个分类，或者一组成品：名字不重复 */
+const ALL = [...CATEGORIES, ...COMBO_GROUPS];
+
+/** 一个分类、矩阵，或者一组成品：名字不重复 */
 export const findCategory = (key: string) => ALL.find((category) => category.key === key);
 
-/** 按名字找组件或成品：两样不重名 */
+/** 按名字找组件、矩阵或成品：不重名 */
 export const findComponent = (name: string) =>
   ALL.flatMap(({ components }) => components).find((component) => component.name === name);
 
-/** 每个文件只导出一个组件，文件和组件、成品同名。新增示例不用改这里 */
+/** 每个文件只导出一个组件，文件和组件、矩阵、成品同名。新增示例不用改这里 */
 const files = import.meta.glob<Record<string, ComponentType>>([
   "./demos/*/*.tsx",
-  "./combos/products/*.tsx",
+  "./combos/*/*.tsx",
 ]);
 
 /** 打开那一页时才去取：哪个写坏了只有它自己打不开，别的照样能看 */
@@ -71,7 +76,7 @@ const Broken = ({ problem }: { problem: string }) => (
   </p>
 );
 
-/** 逐个排出组件或成品的示例 */
+/** 逐个排出组件、矩阵或成品的示例 */
 export function Gallery({ demos }: { demos: Awaited<ReturnType<typeof loadDemos>> }) {
   return (
     <div className="flex flex-col gap-10 p-6">
