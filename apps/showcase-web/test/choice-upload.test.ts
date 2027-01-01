@@ -9,8 +9,8 @@ import {
   describeRules,
   explainRejected,
   formatNames,
-  formatSize,
 } from "../../../packages/web/src/parts/file-rules.ts";
+import { formatSize } from "../src/components/file-size.ts";
 
 let vite: ViteDevServer;
 before(async () => {
@@ -25,8 +25,10 @@ before(async () => {
 });
 after(() => vite.close());
 
+/** 组件库的写文件名，展示应用里拼好的成品写 components/ 加文件名 */
 async function render(file: string, name: string, props: object) {
-  const exports = await vite.ssrLoadModule(`@ui/web/${file}`);
+  const own = file.startsWith("components/");
+  const exports = await vite.ssrLoadModule(own ? `/src/${file}.tsx` : `@ui/web/${file}`);
   return renderToString(createElement(exports[name] as ComponentType<object>, props));
 }
 
@@ -115,14 +117,16 @@ test("支付方式标志：旁边有名称时读屏跳过，单独放时念名�
     ["wechatpay", "微信支付"],
     ["alipay", "支付宝"],
   ]) {
-    assert.ok(!(await render("payment-logo", "PaymentLogo", { method })).includes("aria-label"));
-    const alone = await render("payment-logo", "PaymentLogo", { method, alone: true });
+    assert.ok(
+      !(await render("components/payment-logo", "PaymentLogo", { method })).includes("aria-label"),
+    );
+    const alone = await render("components/payment-logo", "PaymentLogo", { method, alone: true });
     assert.ok(alone.includes(`aria-label="${label}"`), alone);
   }
 });
 
 const upload = (props: object) =>
-  render("file-upload", "FileUpload", {
+  render("components/file-upload", "FileUpload", {
     label: "附件",
     name: "x",
     files: [],
@@ -154,6 +158,32 @@ test("文件上传：说明照规则写，自己写了就用自己的", async ()
   );
   assert.ok(words(await upload({ accept: ".pdf", description: "合同" })).endsWith("合同"));
   assert.ok(words(await upload({})).endsWith("或拖到这里"));
+});
+
+/** 放进表单项里的拖放区 */
+async function renderDropZone(field: object) {
+  const { Field } = await vite.ssrLoadModule("@ui/web/field");
+  const { DropZone } = await vite.ssrLoadModule("@ui/web/drop-zone");
+  const zone = createElement(DropZone, { max: 1, onSelect: () => {}, children: "选择表格" });
+  return renderToString(createElement(Field, { label: "名单", ...field }, zone));
+}
+
+test("拖放区：放进表单项，出错和禁用跟着它，标题和它关联", async () => {
+  const normal = await renderDropZone({ description: "支持 CSV" });
+  const input = normal.match(/<input[^>]*type="file"[^>]*>/)?.[0] ?? "";
+  assert.doesNotMatch(input, /disabled=|data-invalid|multiple/);
+  const id = input.match(/\bid="([^"]+)"/)?.[1];
+  assert.ok(id && normal.includes(`for="${id}"`), normal);
+  assert.match(await renderDropZone({ error: "格式不对" }), /<input[^>]*data-invalid/);
+  assert.match(await renderDropZone({ disabled: true }), /<input[^>]*disabled=""/);
+});
+
+test("列表行：换了标签样子不变，左右不写就没有多余的格子", async () => {
+  const row = (props: object) => render("list-row", "ListRow", { children: "中", ...props });
+  const plain = await row({});
+  assert.equal(count(plain, "<div"), 2);
+  assert.equal((await row({ as: "li" })).replace("<li", "<div").replace("</li>", "</div>"), plain);
+  assert.equal(words(await row({ leading: "左", trailing: "右" })), "左中右");
 });
 
 test("文件规则：格式写成访客认得的名字，只收一种 Word 时写清是哪种", () => {
@@ -280,7 +310,7 @@ test("文件大小：换单位的地方不写成 1024 KB", () => {
 });
 
 const consent = (props: object) =>
-  render("cookie-consent", "CookieConsent", {
+  render("components/cookie-consent", "CookieConsent", {
     open: true,
     onDecide: () => {},
     options: [{ value: "x", label: "统计", description: "说明" }],

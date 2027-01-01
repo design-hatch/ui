@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { type CompareGroup, type ComparePlan, CompareTable } from "@ui/web/compare-table";
-import { PricingCard, type PricingCardProps, PricingCards } from "@ui/web/pricing-card";
+import { PricingCard, type PricingCardProps, PricingCards } from "../components/pricing-card";
 import { SectionHeader } from "@ui/web/section-header";
 import { SegmentedControl } from "@ui/web/segmented-control";
 import { CallToAction, type CallToActionProps } from "./blocks/call-to-action";

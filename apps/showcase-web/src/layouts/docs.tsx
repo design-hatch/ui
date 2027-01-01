@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Breadcrumb, type BreadcrumbItem } from "@ui/web/breadcrumb";
 import { cx, pageWidth } from "@ui/web/lib";
-import { PrevNext, type PrevNextProps } from "@ui/web/prev-next";
+import { PrevNext, type PrevNextProps } from "../components/prev-next";
 import { SideNav, type SideNavGroup } from "@ui/web/side-nav";
-import type { SiteFooterProps } from "@ui/web/site-footer";
+import type { SiteFooterProps } from "../components/site-footer";
 import { Toc, type TocItem } from "@ui/web/toc";
 import { Prose } from "./blocks/prose";
 import { DocsFeedback } from "./docs-feedback";

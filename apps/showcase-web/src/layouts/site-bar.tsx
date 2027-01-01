@@ -1,5 +1,5 @@
 import { Menu, Search } from "lucide-react";
-import { BrandLogo } from "@ui/web/brand-logo";
+import { BrandLogo } from "../components/brand-logo";
 import { Button } from "@ui/web/button";
 import { Drawer, DrawerGroup, DrawerItem, DrawerMenu } from "@ui/web/drawer";
 import { IconButton } from "@ui/web/icon-button";

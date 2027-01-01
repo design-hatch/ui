@@ -3,7 +3,7 @@
 import { Input } from "@base-ui/react/input";
 import type { ComponentProps, ReactNode } from "react";
 import { ClearButton } from "../parts/clear-button.tsx";
-import { Field, type FieldClassNames, type FieldTexts } from "../parts/field.tsx";
+import { FieldFrame, type FieldClassNames, type FieldTexts } from "../parts/field-frame.tsx";
 import { fieldBox, fieldIcon, fieldInput } from "../parts/field-box.ts";
 import { IconSlot } from "../parts/icon-slot.tsx";
 import { cx, mergeClasses } from "../common/lib.ts";
@@ -47,7 +47,7 @@ export function TextField({
   ...rest
 }: TextFieldProps) {
   return (
-    <Field
+    <FieldFrame
       label={label}
       hideLabel={hideLabel}
       description={description}
@@ -114,6 +114,6 @@ export function TextField({
           </div>
         )}
       </div>
-    </Field>
+    </FieldFrame>
   );
 }

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cx } from "@ui/web/lib";
-import { SiteFooter, type SiteFooterProps } from "@ui/web/site-footer";
+import { SiteFooter, type SiteFooterProps } from "../components/site-footer";
 import { SkipLink } from "@ui/web/site-header";
 import { BRAND, ENTRIES, FOOTER, LOGIN, START } from "../samples/site";
 import { SiteBar, type SiteBarProps } from "./site-bar";

@@ -1,4 +1,4 @@
-import type { ContentCardProps } from "@ui/web/content-card";
+import type { ContentCardProps } from "../components/content-card";
 import { Image } from "@ui/web/image";
 import classroom from "../assets/photos/classroom.jpg";
 import studio from "../assets/photos/design-studio.jpg";

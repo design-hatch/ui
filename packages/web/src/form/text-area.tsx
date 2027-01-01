@@ -2,7 +2,7 @@
 
 import { Field as BaseField } from "@base-ui/react/field";
 import { type ComponentProps, useImperativeHandle, useLayoutEffect, useRef } from "react";
-import { Field, type FieldTexts } from "../parts/field.tsx";
+import { FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
 import { fieldBox, fieldInput } from "../parts/field-box.ts";
 import { cx } from "../common/lib.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
@@ -50,7 +50,7 @@ export function TextArea({
   const length = Array.from(text).length;
   const over = max !== undefined && length > max;
   return (
-    <Field
+    <FieldFrame
       label={label}
       hideLabel={hideLabel}
       description={description}
@@ -58,7 +58,7 @@ export function TextArea({
       required={required}
       disabled={disabled}
       className={className}
-      aside={
+      trailing={
         max !== undefined && (
           <>
             <span
@@ -108,6 +108,6 @@ export function TextArea({
           )}
         />
       </div>
-    </Field>
+    </FieldFrame>
   );
 }

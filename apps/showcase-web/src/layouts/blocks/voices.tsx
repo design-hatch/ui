@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { SectionHeader } from "@ui/web/section-header";
-import { Testimonial } from "@ui/web/testimonial";
+import { Testimonial } from "../../components/testimonial";
 import { Panel, Section } from "../section";
 
 export type Voice = { quote: string; name: string; role: string; avatar?: string };

@@ -1,6 +1,6 @@
 import { Button } from "../basic/button.tsx";
 
-/** 选这个方案以后做什么，价格卡和对比表都用它。会跳转的写 href，其余写 onClick */
+/** 选这个方案以后做什么。会跳转的写 href，其余写 onClick */
 export type PlanAction = { label: string } & (
   | { href: string; external?: boolean; onClick?: undefined; loading?: undefined }
   | { onClick: () => void; loading?: boolean; href?: undefined; external?: undefined }

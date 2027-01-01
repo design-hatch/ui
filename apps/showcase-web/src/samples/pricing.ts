@@ -1,5 +1,5 @@
 import type { CompareGroup, ComparePlan } from "@ui/web/compare-table";
-import type { PricingCardProps } from "@ui/web/pricing-card";
+import type { PricingCardProps } from "../components/pricing-card";
 
 // 照抄设计稿 web.lib.pen 的价格卡和对比表
 export type Period = "month" | "year";

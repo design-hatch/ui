@@ -3,7 +3,7 @@
 import { OTPField } from "@base-ui/react/otp-field";
 import { type Ref, type SyntheticEvent, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import { flushSync } from "react-dom";
-import { Field, type FieldClassNames, type FieldTexts } from "../parts/field.tsx";
+import { FieldFrame, type FieldClassNames, type FieldTexts } from "../parts/field-frame.tsx";
 import { fieldBox } from "../parts/field-box.ts";
 import { mergeClasses } from "../common/lib.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
@@ -93,7 +93,7 @@ export function OtpField({
     complete(code);
   };
   return (
-    <Field
+    <FieldFrame
       label={label}
       hideLabel={hideLabel}
       description={description}
@@ -143,6 +143,6 @@ export function OtpField({
           />
         ))}
       </OTPField.Root>
-    </Field>
+    </FieldFrame>
   );
 }

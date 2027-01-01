@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Button } from "@ui/web/button";
 import { SectionHeader } from "@ui/web/section-header";
-import { TeamMember, type TeamMemberProps } from "@ui/web/team-member";
+import { TeamMember, type TeamMemberProps } from "../components/team-member";
 import { ActionPanel } from "./blocks/action-panel";
 import { type Feature, PlainFeatures } from "./blocks/features";
 import { PageTitle } from "./blocks/page-title";

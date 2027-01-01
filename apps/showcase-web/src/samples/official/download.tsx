@@ -8,7 +8,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { DeviceFrame } from "@ui/web/device-frame";
-import { QrCode } from "@ui/web/qr-code";
+import { QrCode } from "../../components/qr-code";
 import type { Installer } from "../../layouts/download";
 import { Mockup, PhonePreview } from "../app-preview";
 import { QrPlaceholder } from "../qr-placeholder";

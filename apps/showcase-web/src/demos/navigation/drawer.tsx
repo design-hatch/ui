@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BrandLogo } from "@ui/web/brand-logo";
+import { BrandLogo } from "../../components/brand-logo";
 import { Button } from "@ui/web/button";
 import { Drawer, DrawerGroup, DrawerItem, DrawerMenu } from "@ui/web/drawer";
 import { BRAND, ENTRIES, LOGIN, START } from "../../samples/site";

@@ -2,7 +2,7 @@
 
 import { type ReactNode, useTransition } from "react";
 import { Button } from "@ui/web/button";
-import type { SiteFooterProps } from "@ui/web/site-footer";
+import type { SiteFooterProps } from "../components/site-footer";
 import { toast } from "@ui/web/toast";
 import { StatusPage } from "./status-page";
 

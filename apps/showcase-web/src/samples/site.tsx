@@ -9,7 +9,7 @@ import {
   Rss,
   Workflow,
 } from "lucide-react";
-import type { SiteFooterProps } from "@ui/web/site-footer";
+import type { SiteFooterProps } from "../components/site-footer";
 import meetingTable from "../assets/photos/meeting-table.jpg";
 import type { CallToActionProps } from "../layouts/blocks/call-to-action";
 import type { NavAction, NavEntry } from "../layouts/site-bar";

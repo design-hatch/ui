@@ -20,7 +20,7 @@ import {
   useChoiceRoot,
 } from "../parts/choice-group.tsx";
 import { FeatureIcon } from "../basic/feature-icon.tsx";
-import { Field } from "../parts/field.tsx";
+import { FieldFrame } from "../parts/field-frame.tsx";
 import { cx } from "../common/lib.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
 
@@ -148,7 +148,7 @@ function MultipleCards<Value extends string>({
     }
   });
   return (
-    <Field
+    <FieldFrame
       label={
         <>
           {label}
@@ -216,7 +216,7 @@ function MultipleCards<Value extends string>({
           );
         })}
       </Toolbar.Root>
-    </Field>
+    </FieldFrame>
   );
 }
 

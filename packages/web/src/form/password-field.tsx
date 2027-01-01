@@ -3,7 +3,7 @@
 import { PasswordFieldPreview as BasePasswordField } from "@base-ui/react/password-field";
 import { Eye, EyeOff } from "lucide-react";
 import type { ComponentProps } from "react";
-import { Field, type FieldClassNames, type FieldTexts } from "../parts/field.tsx";
+import { FieldFrame, type FieldClassNames, type FieldTexts } from "../parts/field-frame.tsx";
 import { fieldBox, fieldIcon, fieldInput } from "../parts/field-box.ts";
 import { cx, focusRing, mergeClasses } from "../common/lib.ts";
 
@@ -49,7 +49,7 @@ export function PasswordField({
   ...rest
 }: PasswordFieldProps) {
   return (
-    <Field
+    <FieldFrame
       label={label}
       hideLabel={hideLabel}
       description={description}
@@ -100,6 +100,6 @@ export function PasswordField({
           </BasePasswordField.Toggle>
         </div>
       </BasePasswordField.Root>
-    </Field>
+    </FieldFrame>
   );
 }

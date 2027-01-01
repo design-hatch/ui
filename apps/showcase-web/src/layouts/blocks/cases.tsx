@@ -1,5 +1,5 @@
 import { Button } from "@ui/web/button";
-import { ContentCard, type ContentCardProps } from "@ui/web/content-card";
+import { ContentCard, type ContentCardProps } from "../../components/content-card";
 import { SectionHeader } from "@ui/web/section-header";
 import { Section } from "../section";
 

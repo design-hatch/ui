@@ -4,7 +4,7 @@ import { Chip, ChipGroup } from "@ui/web/chip";
 import { cx, pageWidth } from "@ui/web/lib";
 import { NavLink } from "@ui/web/nav-link";
 import { PageState } from "@ui/web/page-state";
-import type { SiteFooterProps } from "@ui/web/site-footer";
+import type { SiteFooterProps } from "../components/site-footer";
 import { Tabs } from "@ui/web/tabs";
 import { Tag } from "@ui/web/tag";
 import { MoreButton } from "./blocks/more-button";

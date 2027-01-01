@@ -1,6 +1,6 @@
 "use client";
 
-import { SubscribeField } from "@ui/web/subscribe-field";
+import { SubscribeField } from "../../components/subscribe-field";
 import { type Submit, useSubmit } from "../use-submit";
 import { ActionPanel } from "./action-panel";
 

@@ -1,5 +1,5 @@
 import { Button } from "@ui/web/button";
-import { FeatureCard } from "@ui/web/feature-card";
+import { FeatureCard } from "../components/feature-card";
 import { Link } from "@ui/web/link";
 import { SectionHeader } from "@ui/web/section-header";
 import { ActionPanel } from "./blocks/action-panel";

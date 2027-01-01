@@ -3,7 +3,7 @@
 import { Select } from "@base-ui/react/select";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import { type Ref, useId, useImperativeHandle, useLayoutEffect, useRef } from "react";
-import { Field, type FieldTexts } from "../parts/field.tsx";
+import { FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
 import { fieldBox, fieldIcon } from "../parts/field-box.ts";
 import { cx, focusInner, layer } from "../common/lib.ts";
 import { popMotion } from "../parts/transitions.ts";
@@ -99,7 +99,7 @@ export function SelectField<Value extends string>({
   }, []);
 
   return (
-    <Field
+    <FieldFrame
       label={label}
       hideLabel={hideLabel}
       description={description}
@@ -182,7 +182,7 @@ export function SelectField<Value extends string>({
           />
         </div>
       </div>
-    </Field>
+    </FieldFrame>
   );
 }
 

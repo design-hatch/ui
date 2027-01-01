@@ -15,7 +15,7 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
-import { Field, type FieldTexts } from "./field.tsx";
+import { FieldFrame, type FieldTexts } from "./field-frame.tsx";
 import { cx } from "../common/lib.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
 
@@ -179,7 +179,7 @@ export function SingleChoice<Value extends string, Option extends ChoiceOption<V
   }, []);
 
   return (
-    <Field
+    <FieldFrame
       label={label}
       hideLabel={hideLabel}
       description={description}
@@ -216,7 +216,7 @@ export function SingleChoice<Value extends string, Option extends ChoiceOption<V
           </Fragment>
         ))}
       </BaseRadioGroup>
-    </Field>
+    </FieldFrame>
   );
 }
 

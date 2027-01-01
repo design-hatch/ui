@@ -3,7 +3,7 @@
 import { Collapsible } from "@base-ui/react/collapsible";
 import { X } from "lucide-react";
 import { type ReactNode, useRef } from "react";
-import { useFocusReturn } from "../parts/focus-return.ts";
+import { useFocusReturn } from "../common/focus-return.ts";
 import { IconButton } from "../basic/icon-button.tsx";
 import { mergeClasses } from "../common/lib.ts";
 import { StatusIcon, type StatusTone } from "./status-icon.tsx";

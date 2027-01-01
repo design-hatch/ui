@@ -5,6 +5,7 @@ import { Button } from "@ui/web/button";
 import { Card } from "@ui/web/card";
 import { Countdown } from "@ui/web/countdown";
 import { FeatureIcon } from "@ui/web/feature-icon";
+import { ListRow } from "@ui/web/list-row";
 import { BottomBar, H5Page } from "./h5-page";
 
 export type EventProps = {
@@ -71,13 +72,14 @@ export function Event({
           <Group key={group.title} title={group.title}>
             <ul className="flex flex-col gap-5">
               {group.items.map((item) => (
-                <li key={item.title} className="flex items-center gap-3">
-                  <FeatureIcon size="sm" icon={item.icon} />
-                  <div className="flex min-w-0 flex-col wrap-anywhere">
-                    <p className="text-ui-lg font-ui-semibold">{item.title}</p>
-                    <p className="text-ui-md text-ui-text-secondary">{item.note}</p>
-                  </div>
-                </li>
+                <ListRow
+                  key={item.title}
+                  as="li"
+                  leading={<FeatureIcon size="sm" icon={item.icon} />}
+                >
+                  <p className="text-ui-lg font-ui-semibold">{item.title}</p>
+                  <p className="text-ui-md text-ui-text-secondary">{item.note}</p>
+                </ListRow>
               ))}
             </ul>
           </Group>

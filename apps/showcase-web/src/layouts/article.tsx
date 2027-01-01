@@ -3,7 +3,7 @@ import { Avatar } from "@ui/web/avatar";
 import { Breadcrumb } from "@ui/web/breadcrumb";
 import { Image } from "@ui/web/image";
 import { cx, pageWidth } from "@ui/web/lib";
-import { PrevNext, type PrevNextProps } from "@ui/web/prev-next";
+import { PrevNext, type PrevNextProps } from "../components/prev-next";
 import { SectionHeader } from "@ui/web/section-header";
 import { Tag } from "@ui/web/tag";
 import type { TocItem } from "@ui/web/toc";

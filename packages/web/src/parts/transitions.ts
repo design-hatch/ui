@@ -69,7 +69,7 @@ export const switchMotion =
 export const slideMotion =
   "transition-[translate,width] duration-ui-normal ease-ui-standard motion-reduce:transition-none";
 
-/** 回到顶部：出现时淡入并上移 8。一直留在页面里，用 data-shown 说明在不在 */
+/** 回到顶部这种：出现时淡入并上移 8。一直留在页面里，用 data-shown 说明在不在 */
 export const riseMotion = cx(
   "transition-[opacity,translate,visibility] duration-ui-normal ease-ui-enter",
   "not-data-shown:pointer-events-none not-data-shown:invisible not-data-shown:opacity-0 not-data-shown:duration-ui-fast not-data-shown:ease-ui-exit",
@@ -102,7 +102,7 @@ export const dialogBackdropMotion = cx(
   leave,
 );
 
-/** 盖住整个屏幕、自己不移动的：分享引导、遮挡操作的加载 */
+/** 盖住整个屏幕、自己不移动的，例如遮挡操作的加载 */
 export const coverMotion = cx(
   "transition-opacity duration-ui-normal ease-ui-enter data-ending-style:duration-ui-fast",
   fade,
@@ -122,9 +122,6 @@ export const toastMotion = cx(
 /** 进度条、环形进度：进度变了滑过去。width 和 stroke-dashoffset 只会用到一个 */
 export const progressMotion =
   "transition-[width,stroke-dashoffset] duration-ui-normal ease-ui-standard motion-reduce:transition-none";
-
-/** Cookie 提示：和回到顶部一样。出现时不等 visibility，焦点才能马上停进来 */
-export const consentMotion = cx(riseMotion, "data-shown:transition-[opacity,translate]");
 
 /** 轮播的圆点：翻到哪一张，哪个就变长、换成品牌色，和画面滑过去一样长 */
 export const dotMotion =

@@ -2,6 +2,13 @@
 
 代码在 `apps/showcase-web/src/`，也用 Vite + React，分法和移动端相同，页面照 `design/web/web-layouts.pen` 拼。`layouts/section.tsx` 是区块的留白和白色面板。外壳用的就是这里的顶部导航。
 
+顶部的入口前几个是组件的分类，后面两个是：
+
+- “组合”看用组件库拼好的成品，源码在 `components/`，在 `combos/products.ts` 里分组登记，示例在 `combos/products/` 里同名的文件。和组件一样能单独打开，例如 `/component/pricing-card`，一组排在一页看是 `/category/价格和下载`。有哪些见[组件清单](components.md#不在组件库里的成品)。
+- “页面”是下面说的 49 屏。
+
+`components/` 相当于项目自己的 `components/`，只引用组件库和同目录的文件，换个项目能原样拿走；只有一页用的写在那一页旁边。
+
 命名、登记和不引用路由这几条各端相同，见[共用约定](../conventions.md#展示应用里的页面)。网站另外这些：
 
 网站的手机、平板和桌面是同一个页面，靠断点换样子，所以 `names.ts` 里不分设备，一共 49 个。地址是 `/layout/响应式_首页` 这样；`/widths/响应式_首页` 把页面放进 375、768、1440 宽的框里看。做好一屏还要在 `sample-link.tsx` 里写上它的网址，别的页面里指向它的链接才点得开。

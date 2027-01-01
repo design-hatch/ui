@@ -18,8 +18,10 @@ before(async () => {
 });
 after(() => vite.close());
 
+/** 组件库的写文件名，展示应用里拼好的成品写 components/ 加文件名 */
 async function render(file: string, name: string, props: object, ...children: ReactNode[]) {
-  const exports = await vite.ssrLoadModule(`@ui/web/${file}`);
+  const own = file.startsWith("components/");
+  const exports = await vite.ssrLoadModule(own ? `/src/${file}.tsx` : `@ui/web/${file}`);
   return renderToString(
     createElement(exports[name] as ComponentType<object>, props, ...children),
   ).replaceAll("<!-- -->", "");
@@ -85,7 +87,7 @@ test("卡片：点一下选中的念得出来选没选中，链接和不能点�
 });
 
 const card = (props: object) =>
-  render("content-card", "ContentCard", { title: "标题", href: "/a", ...props });
+  render("components/content-card", "ContentCard", { title: "标题", href: "/a", ...props });
 
 test("内容卡片：只有一个链接，没写的部分不留空行", async () => {
   const image = createElement("img", { src: "/a.jpg", alt: "" });

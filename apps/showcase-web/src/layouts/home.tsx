@@ -1,7 +1,7 @@
 import { Play } from "lucide-react";
 import { AnnouncementBar } from "@ui/web/announcement-bar";
 import { DeviceFrame } from "@ui/web/device-frame";
-import { LogoWall } from "@ui/web/logo-wall";
+import { LogoWall } from "../components/logo-wall";
 import {
   BrowserPreview,
   EditingScene,

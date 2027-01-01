@@ -1,18 +1,32 @@
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { percentOf, ProgressTrack, type ProgressValue } from "../parts/progress-track.tsx";
 import { StatusIcon } from "./status-icon.tsx";
 
 export type ProgressBarProps = ProgressValue & {
+  /** 只画一条线，label 只给读屏念，例如放在文件名下面。完成、失败时写什么由应用定 */
+  hideLabel?: boolean;
   /** 完成、失败时写在右边，说清是什么，例如“上传失败”。进行中一直写百分比 */
   result?: string;
   /** 只用来排布，例如 mt-4。宽度默认撑满 */
   className?: string;
+  classNames?: {
+    /** 轨道：粗细和底色 */
+    track?: string;
+  };
 };
 
 /** 进度条 ProgressBar：知道进度时用，不知道时用加载图标 Spinner */
-export function ProgressBar({ result, className, ...progress }: ProgressBarProps) {
+export function ProgressBar({
+  hideLabel = false,
+  result,
+  className,
+  classNames,
+  ...progress
+}: ProgressBarProps) {
   const { label, value, state = "running" } = progress;
   const success = state === "success";
+  const track = mergeClasses("h-1.5 bg-ui-border-default", classNames?.track);
+  if (hideLabel) return <ProgressTrack {...progress} className={cx(track, className)} />;
   return (
     <div className={cx("flex w-full min-w-0 flex-col gap-2 text-ui-sm", className)}>
       <div className="flex items-center">
@@ -43,7 +57,7 @@ export function ProgressBar({ result, className, ...progress }: ProgressBarProps
           )}
         </div>
       </div>
-      <ProgressTrack {...progress} className="h-1.5 bg-ui-border-default" />
+      <ProgressTrack {...progress} className={track} />
     </div>
   );
 }

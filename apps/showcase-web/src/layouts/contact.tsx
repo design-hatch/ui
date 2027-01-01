@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Card } from "@ui/web/card";
 import { FeatureIcon } from "@ui/web/feature-icon";
 import { cx, pageWidth } from "@ui/web/lib";
+import { ListRow } from "@ui/web/list-row";
 import { Questions, type QuestionsProps } from "./blocks/questions";
 import { ContactForm, type ContactFormProps } from "./contact-form";
 import type { SiteBarProps } from "./site-bar";
@@ -49,13 +50,15 @@ export function Contact({
             </div>
             <ul className="flex flex-col gap-5">
               {ways.map(({ icon, title, detail }) => (
-                <li key={title} className="flex items-center gap-4">
-                  <FeatureIcon icon={icon} size="sm" />
-                  <div className="min-w-0 wrap-anywhere">
-                    <p className="text-ui-lg font-ui-semibold">{title}</p>
-                    <div className="text-ui-md text-ui-text-secondary">{detail}</div>
-                  </div>
-                </li>
+                <ListRow
+                  key={title}
+                  as="li"
+                  leading={<FeatureIcon icon={icon} size="sm" />}
+                  className="gap-4"
+                >
+                  <p className="text-ui-lg font-ui-semibold">{title}</p>
+                  <div className="text-ui-md text-ui-text-secondary">{detail}</div>
+                </ListRow>
               ))}
             </ul>
           </div>

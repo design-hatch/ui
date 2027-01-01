@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@ui/web/button";
-import { ShareGuide } from "@ui/web/share-guide";
+import { ShareGuide } from "../components/share-guide";
 import { toast } from "@ui/web/toast";
 
 export type ShareButtonProps = {

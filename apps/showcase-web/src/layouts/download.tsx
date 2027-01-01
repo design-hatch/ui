@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { DownloadButton, type DownloadButtonProps } from "@ui/web/download-button";
+import { DownloadButton, type DownloadButtonProps } from "../components/download-button";
 import { cx, pageWidth } from "@ui/web/lib";
 import { Link } from "@ui/web/link";
 import { type Feature, PlainFeatures } from "./blocks/features";

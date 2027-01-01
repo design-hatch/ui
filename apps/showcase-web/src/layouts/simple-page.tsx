@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BrandLogo } from "@ui/web/brand-logo";
+import { BrandLogo } from "../components/brand-logo";
 import { cx, focusRing } from "@ui/web/lib";
 import { Link } from "@ui/web/link";
 import { NavLink } from "@ui/web/nav-link";

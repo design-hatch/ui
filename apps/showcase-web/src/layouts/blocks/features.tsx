@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { CheckItem } from "@ui/web/check-item";
-import { FeatureCard } from "@ui/web/feature-card";
+import { FeatureCard } from "../../components/feature-card";
 import { cx } from "@ui/web/lib";
 import { Link } from "@ui/web/link";
 import { SectionHeader } from "@ui/web/section-header";

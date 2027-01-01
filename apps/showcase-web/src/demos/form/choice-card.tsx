@@ -2,7 +2,7 @@ import { Building2, ChartLine, Headset, MessagesSquare, User, Users } from "luci
 import { useState } from "react";
 import { Button } from "@ui/web/button";
 import { type ChoiceCardOption, ChoiceCards } from "@ui/web/choice-card";
-import { PaymentLogo } from "@ui/web/payment-logo";
+import { PaymentLogo } from "../../components/payment-logo";
 import { submitted } from "../../surfaces";
 
 const ROLES: ChoiceCardOption[] = [

@@ -9,7 +9,7 @@ import {
 import { Button } from "@ui/web/button";
 import { LinkProvider } from "@ui/web/nav-link";
 import { Toaster } from "@ui/web/toast";
-import { CATEGORIES, componentsIn, findComponent, Gallery } from "./gallery";
+import { entriesIn, findEntry, Gallery } from "./gallery";
 import { LayoutList } from "./layout-list";
 import { SCREENS } from "./layouts/catalog";
 import { SampleLink } from "./sample-link";
@@ -50,13 +50,12 @@ const categoryRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/category/$category",
   loader: ({ params }) => {
-    const category = CATEGORIES.find((name) => name === params.category);
-    if (!category) throw notFound();
-    return category;
+    const names = entriesIn(params.category).map(({ name }) => name);
+    if (names.length === 0) throw notFound();
+    return names;
   },
   component: function Category() {
-    const names = componentsIn(categoryRoute.useLoaderData()).map(({ name }) => name);
-    return <Gallery names={names} />;
+    return <Gallery names={categoryRoute.useLoaderData()} />;
   },
 });
 
@@ -64,7 +63,7 @@ const componentRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/component/$name",
   loader: ({ params }) => {
-    if (!findComponent(params.name)) throw notFound();
+    if (!findEntry(params.name)) throw notFound();
     return params.name;
   },
   component: function Component() {
