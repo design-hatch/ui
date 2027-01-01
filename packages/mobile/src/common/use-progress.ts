@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { type SharedValue, useSharedValue } from "react-native-reanimated";
-import type { Motion } from "./motion";
+import type { Motion } from "@ui/base-native/motion";
 
 /**
  * 一件有进度的事进行到哪一步
@@ -19,7 +19,7 @@ export type Progress = {
 };
 
 export type ProgressOptions = {
-  /** 所在组件库的那一份动效 */
+  /** 动效 */
   motion: Motion;
   /** 0 到 100，超出的按两头算 */
   value: number;

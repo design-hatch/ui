@@ -223,6 +223,8 @@ export function librariesInBase(files: Files, libraries: readonly Package[]): st
 export const NOT_THROUGH_BASE: readonly string[] = [
   // 弹出菜单前先收键盘，只调用一次 dismiss，没有要抹平的系统差异
   "use-long-press-menu",
+  // 轻提示要让到键盘上面，听系统的弹出、收起事件拿键盘高度
+  "toasts",
 ];
 
 /** 不许直接用的东西：从哪个包来，换成基础库的什么 */

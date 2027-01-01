@@ -3,7 +3,7 @@ import { Pressable, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated from "react-native-reanimated";
 import { haptic } from "@ui/base-native/haptics";
-import { closeOpenRow } from "@ui/base-native/open-row";
+import { closeOpenRow } from "../parts/open-row";
 import { usePressable } from "@ui/base-native/pressable";
 import { useSwipeRow } from "../parts/use-swipe-row";
 import { TrashIcon } from "../common/icons";

@@ -1,12 +1,12 @@
 import { useWindowDimensions, type ViewProps, type ViewStyle } from "react-native";
-import { type SheetInsets, sheetSize } from "./internal/sheet-size";
+import { type SheetInsets, sheetSize } from "./sheet-size";
 
-export type { SheetInsets } from "./internal/sheet-size";
+export type { SheetInsets } from "./sheet-size";
 
 export type SheetFrameOptions = {
-  /** 屏幕的安全区，由组件库读好传进来。底部的安全区不在这里管，由组件库在面板里面留出来 */
+  /** 屏幕的安全区，由组件读好传进来。底部的安全区不在这里管，由组件在面板里面留出来 */
   insets: SheetInsets;
-  /** 面板最宽多少，屏幕更宽时居中。由组件库的设计定 */
+  /** 面板最宽多少，屏幕更宽时居中。由设计定 */
   widest: number;
 };
 
@@ -22,7 +22,7 @@ export type SheetFrame = {
     /** 右边让出多少 */
     paddingRight: number;
   };
-  /** 面板要往屏幕下面多铺多高。怎么画由组件库定，底色和面板一样 */
+  /** 面板要往屏幕下面多铺多高。怎么画由组件定，底色和面板一样 */
   below: number;
 };
 

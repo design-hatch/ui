@@ -5,25 +5,20 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
 } from "react-native-reanimated";
-import { isKeyboardOpen } from "../input/keyboard";
-import type { Motion } from "../motion/motion";
-import {
-  createToastQueue,
-  type ToastActions,
-  type ToastItem,
-  toastRaise,
-} from "./internal/toast-queue";
+import { isKeyboardOpen } from "@ui/base-native/keyboard";
+import type { Motion } from "@ui/base-native/motion";
+import { createToastQueue, type ToastActions, type ToastItem, toastRaise } from "./toast-queue";
 
-export type { ToastActions, ToastItem, ToastTask, ToastType } from "./internal/toast-queue";
+export type { ToastActions, ToastItem, ToastTask, ToastType } from "./toast-queue";
 
 // 整个应用只有一份，同时只显示一条
 const queue = createToastQueue();
 
-/** 在任意页面触发轻提示。组件库原样再导出一次，应用从组件库引用 */
+/** 在任意页面触发轻提示。feedback/toast 再导出给应用 */
 export const toast: ToastActions = queue.toast;
 
 export type ToastsProps = {
-  /** 所在组件库的那一份动效 */
+  /** 动效 */
   motion: Motion;
   /** 平时离屏幕底边多远，包括底部安全区。每个页面都停在同一处，换页时不会跳 */
   rest: number;
@@ -31,9 +26,9 @@ export type ToastsProps = {
   side: number;
   /** 弹出键盘时停在键盘上面多远 */
   clear: number;
-  /** 底部安全区，由组件库读好传进来 */
+  /** 底部安全区，由组件读好传进来 */
   bottom: number;
-  /** 画出一条。progress 从 0 到 1 是出现，回到 0 是离开，怎么动由组件库写 */
+  /** 画出一条。progress 从 0 到 1 是出现，回到 0 是离开，怎么动由组件写 */
   children: (item: ToastItem, progress: SharedValue<number>) => ReactNode;
 };
 
@@ -81,7 +76,7 @@ export function Toasts({ motion, rest, side, clear, bottom, children }: ToastsPr
 }
 
 type ToastProps = {
-  /** 所在组件库的那一份动效 */
+  /** 动效 */
   motion: Motion;
   /** 是不是现在该显示的那一条，变成假就淡出 */
   visible: boolean;

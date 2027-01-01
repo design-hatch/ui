@@ -2,9 +2,9 @@ import { type ComponentRef, type RefObject, useEffect, useRef, useState } from "
 import { Keyboard, type View } from "react-native";
 import { type LongPressGesture, useLongPressGesture } from "react-native-gesture-handler";
 import { scheduleOnRN } from "react-native-worklets";
-import { useMenuChoice } from "@ui/base-native/menu-choice";
+import { useMenuChoice } from "./menu-choice";
 import type { Box } from "./menu-position";
-import { closeOpenRow } from "@ui/base-native/open-row";
+import { closeOpenRow } from "./open-row";
 
 export { type Box, type MenuAlign, type MenuSize, menuPosition } from "./menu-position";
 

@@ -1,4 +1,4 @@
-import { PageBars } from "@ui/base-native/page-bars";
+import { PageBars } from "../parts/page-bars";
 import { usePageScroll } from "../parts/use-page-scroll";
 import type { ComponentRef, ReactNode, Ref } from "react";
 import { ScrollView, View, type ViewStyle } from "react-native";

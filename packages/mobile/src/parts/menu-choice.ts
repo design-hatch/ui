@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createChoiceOnce } from "./internal/choice-once";
+import { createChoiceOnce } from "./choice-once";
 
 export type MenuChoiceOptions = {
   /** 菜单是不是开着。重新打开时，上次没执行的选择作废 */

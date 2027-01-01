@@ -4,7 +4,7 @@ import { CloseIcon, FileTextIcon, RotateCwIcon, TrashIcon } from "@ui/mobile/ico
 import { cx, type IconComponent, useColor } from "@ui/mobile/lib";
 import { PressLayer } from "@ui/mobile/press-layer";
 import { formatSize } from "./file-size";
-import { useProgress } from "@ui/base-native/progress";
+import { useProgress } from "@ui/mobile/use-progress";
 import { motion } from "@ui/mobile/motion";
 import { Text } from "@ui/mobile/text";
 

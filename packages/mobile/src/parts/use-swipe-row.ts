@@ -15,7 +15,7 @@ import {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import type { Motion } from "@ui/base-native/motion";
-import { claimRow, type OpenRow, releaseRow, touchRow } from "@ui/base-native/open-row";
+import { claimRow, type OpenRow, releaseRow, touchRow } from "./open-row";
 import { sweptSideways } from "@ui/base-native/pressable";
 import {
   pastEnd,
