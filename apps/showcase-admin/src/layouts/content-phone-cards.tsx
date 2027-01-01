@@ -1,9 +1,8 @@
 import { Ellipsis } from "lucide-react";
 import { type ReactNode, type Ref, useImperativeHandle, useLayoutEffect, useRef } from "react";
-import { ActionTarget, stretched } from "@ui/admin/action-target";
 import { Avatar } from "@ui/admin/avatar";
+import { Card } from "@ui/admin/card";
 import { IconButton } from "@ui/admin/icon-button";
-import { cx } from "@ui/admin/lib";
 import { SkeletonBlock, SkeletonGroup } from "@ui/admin/skeleton";
 import { StatusDot } from "@ui/admin/status-dot";
 import { type Content, formatAmount, STATUS_TONES } from "./content";
@@ -70,18 +69,12 @@ export function ContentPhoneCards({
 }
 
 const PhoneCard = ({ item, ...actions }: ContentActions & { item: Content }) => (
-  <article className="relative flex flex-col gap-2 rounded-ui-md bg-ui-bg-surface ground-ui-surface p-4 inset-ring inset-ring-ui-border-default">
-    <div className="flex items-center gap-2">
-      <h2 className="min-w-0 flex-1 truncate text-ui-lg font-semibold text-ui-text-primary">
-        <ActionTarget
-          onClick={actions.onView && (() => actions.onView?.(item))}
-          className={cx(actions.onView && cx(stretched, "after:rounded-ui-md"))}
-        >
-          {item.name}
-        </ActionTarget>
-      </h2>
-      <StatusDot tone={STATUS_TONES[item.status]}>{item.status}</StatusDot>
-    </div>
+  <Card
+    title={item.name}
+    actions={<StatusDot tone={STATUS_TONES[item.status]}>{item.status}</StatusDot>}
+    onClick={actions.onView && (() => actions.onView?.(item))}
+    classNames={{ heading: "min-h-0 px-4 pt-4", content: "gap-2 p-4 pt-2" }}
+  >
     <p className="flex items-center justify-between gap-2 text-ui-sm text-ui-text-secondary">
       <span className="min-w-0 truncate">{item.department}</span>
       <span className="shrink-0 font-ui-number text-ui-md font-medium text-ui-text-primary">
@@ -111,5 +104,5 @@ const PhoneCard = ({ item, ...actions }: ContentActions & { item: Content }) => 
         />
       </span>
     </div>
-  </article>
+  </Card>
 );

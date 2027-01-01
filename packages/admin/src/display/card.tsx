@@ -1,60 +1,165 @@
-import { type ReactNode, useId } from "react";
-import { cx } from "../common/lib.ts";
+"use client";
 
-export type CardProps = {
+import { type ReactNode, useId } from "react";
+import { ActionTarget, stretched, type Target } from "../common/action-target.tsx";
+import { cx, mergeClasses } from "../common/lib.ts";
+
+export type CardProps = Target & {
   /** 右侧有锚点 Anchor 时写，跳过来用。焦点会放在整张卡上 */
   id?: string;
-  /** 不传就只有内容，没有标题行 */
-  title?: string;
+  /** 最上面，铺到卡片的三条边，被圆角裁切，例如一张图。高度由放进来的自己定 */
+  header?: ReactNode;
+  /** 不传就没有标题行 */
+  title?: ReactNode;
   /** 标题后面的小字 */
   description?: ReactNode;
-  /** 标题行右边：<Button variant="ghost" size="sm">查看全部</Button>，或者 sm 的图标按钮 */
+  /**
+   * 标题行右边：<Button variant="ghost" size="sm">查看全部</Button>，或者 sm 的图标按钮。
+   * 没有标题时浮在卡片的右上角
+   */
   actions?: ReactNode;
+  /** 操作平时收着，鼠标或键盘停到卡片里才出现；触屏没有悬停，一直露着 */
+  actionsOnHover?: boolean;
   /** 底部靠右的按钮，例如设置页里单独保存这一块 */
   footer?: ReactNode;
-  children: ReactNode;
+  /** 描一圈选中的边。点了是选中的，没选中时也要传 false，读屏才知道它能选 */
+  selected?: boolean;
+  /** 整张不能点，标题变淡 */
+  disabled?: boolean;
+  children?: ReactNode;
   className?: string;
+  classNames?: {
+    /** 标题那一行：高度和左右留白 */
+    heading?: string;
+    title?: string;
+    /** 放内容的那一块。去掉留白就能放铺到边的表格 */
+    content?: string;
+    actions?: string;
+    footer?: string;
+  };
 };
 
-/** 卡片 Card：给页面分区。白底描一圈细线，不加影子；卡片里不再套卡片 */
-export function Card({ id, title, description, actions, footer, children, className }: CardProps) {
+const onHover =
+  "opacity-0 transition-opacity duration-ui-fast group-hover/card:opacity-100 group-has-focus-visible/card:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100";
+
+/**
+ * 卡片 Card：给页面分区，也当能点的一张。白底描一圈细线，不加影子；卡片里不再套卡片。
+ * 传了 href 或 onClick 时整张能点，读屏念标题；没有标题时念内容，内容里就不能再放按钮。
+ * actions、footer 里的按钮各点各的，header 里的要写 relative z-1
+ */
+export function Card({
+  id,
+  header,
+  title,
+  description,
+  actions,
+  actionsOnHover = false,
+  footer,
+  selected,
+  disabled = false,
+  children,
+  className,
+  classNames,
+  ...target
+}: CardProps) {
   const titleId = useId();
+  const titled = title !== undefined;
+  const live = !disabled && (target.href !== undefined || !!target.onClick);
+  const main = (content: ReactNode, look?: string) =>
+    live ? (
+      <ActionTarget
+        {...target}
+        pressed={selected}
+        className={cx(stretched, "after:rounded-ui-md", look)}
+      >
+        {content}
+      </ActionTarget>
+    ) : look ? (
+      <div className={look}>{content}</div>
+    ) : (
+      content
+    );
+  const content = mergeClasses(
+    "flex min-w-0 flex-1 flex-col gap-4 px-5 pb-5",
+    !titled && "pt-5",
+    classNames?.content,
+  );
   return (
     <section
       id={id}
-      aria-labelledby={title === undefined ? undefined : titleId}
-      className={cx(
-        "flex min-w-0 flex-col rounded-ui-md bg-ui-bg-surface ground-ui-surface inset-ring inset-ring-ui-border-default outline-none forced-colors:border",
+      aria-labelledby={titled ? titleId : undefined}
+      aria-disabled={disabled || undefined}
+      className={mergeClasses(
+        "group/card relative isolate flex min-w-0 flex-col rounded-ui-md bg-ui-bg-surface ground-ui-surface outline-none",
+        // 描边盖在最上面，不然会被 header 里的图挡住
+        "after:pointer-events-none after:absolute after:inset-0 after:z-1 after:rounded-[inherit] after:transition-[box-shadow] after:duration-ui-fast",
+        selected
+          ? "after:inset-ring-2 after:inset-ring-ui-border-selected forced-colors:after:border-2"
+          : cx(
+              "after:inset-ring after:inset-ring-ui-border-default forced-colors:after:border",
+              live && "hover:after:inset-ring-ui-border-strong",
+            ),
         className,
       )}
     >
-      {title !== undefined && (
-        <div className="flex min-h-14 shrink-0 items-center gap-2 pr-4 pl-5">
+      {header && <div className="overflow-hidden rounded-t-[inherit]">{header}</div>}
+      {titled && (
+        <div
+          className={mergeClasses(
+            "flex min-h-14 shrink-0 items-center gap-2 pr-4 pl-5",
+            classNames?.heading,
+          )}
+        >
           <h2
             id={titleId}
-            className="min-w-0 truncate text-ui-lg font-semibold text-ui-text-primary outline-none"
+            className={mergeClasses(
+              "min-w-0 truncate text-ui-lg font-ui-semibold text-ui-text-primary outline-none",
+              disabled && "text-ui-text-disabled",
+              classNames?.title,
+            )}
           >
-            {title}
+            {main(title)}
           </h2>
           {description && (
             <span className="min-w-0 truncate text-ui-sm text-ui-text-secondary">
               {description}
             </span>
           )}
-          {actions && <div className="ml-auto flex shrink-0 items-center gap-2">{actions}</div>}
+          {actions && (
+            <div
+              className={mergeClasses(
+                "relative z-1 ml-auto flex shrink-0 items-center gap-2",
+                actionsOnHover && onHover,
+                classNames?.actions,
+              )}
+            >
+              {actions}
+            </div>
+          )}
         </div>
       )}
-      <div
-        className={cx(
-          "flex min-w-0 flex-1 flex-col gap-4 px-5 pb-5",
-          title === undefined && "pt-5",
-        )}
-      >
-        {children}
-      </div>
+      {children !== undefined &&
+        (titled ? <div className={content}>{children}</div> : main(children, content))}
       {footer && (
-        <div className="mx-px flex min-h-14 shrink-0 items-center justify-end gap-2 border-t border-ui-border-subtle px-5">
+        <div
+          className={mergeClasses(
+            "relative mx-px flex min-h-14 shrink-0 items-center justify-end gap-2 border-t border-ui-border-subtle px-5",
+            live && "z-1",
+            classNames?.footer,
+          )}
+        >
           {footer}
+        </div>
+      )}
+      {!titled && actions && (
+        <div
+          className={mergeClasses(
+            "absolute top-3 right-3 z-1 flex gap-2",
+            actionsOnHover && onHover,
+            classNames?.actions,
+          )}
+        >
+          {actions}
         </div>
       )}
     </section>
