@@ -9,6 +9,17 @@ export type FieldNames = {
   "aria-describedby": string | undefined;
 };
 
+export type FieldProxyProps = {
+  value: string;
+  name?: string;
+  /** 空着时浏览器不让提交，焦点由 onFocus 转过去 */
+  required?: boolean;
+  disabled: boolean;
+  /** 点了标题：把焦点放到真正的控件上 */
+  onFocus: () => void;
+  children: (names: FieldNames) => ReactNode;
+};
+
 /**
  * 快捷键录入、颜色框这类不是输入框的控件，用它接到外面的 Field 上：放一个看不见的输入框，
  * 点标题时由它把焦点转过来，在 <form> 里也由它带上值。外面要有一个 relative
@@ -20,16 +31,7 @@ export function FieldProxy({
   disabled,
   onFocus,
   children,
-}: {
-  value: string;
-  name?: string;
-  /** 空着时浏览器不让提交，焦点由 onFocus 转过去 */
-  required?: boolean;
-  disabled: boolean;
-  /** 点了标题：把焦点放到真正的控件上 */
-  onFocus: () => void;
-  children: (names: FieldNames) => ReactNode;
-}) {
+}: FieldProxyProps) {
   return (
     <Field.Control
       value={value}

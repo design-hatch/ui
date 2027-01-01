@@ -1,6 +1,16 @@
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 
+export type PanelFooterProps = {
+  count: number;
+  /** 选的都不能去掉时是 false */
+  canClear: boolean;
+  onClear: () => void;
+  onDone: () => void;
+  /** 点“确定”才生效时传，键盘也能停到两个按钮上 */
+  confirm?: boolean;
+};
+
 /**
  * 能多选的面板底部：选了几项、清空、确定。按钮不抢搜索框的焦点。
  * 勾选马上生效的，“确定”只是把面板收起来，用键盘时按 Esc 也一样，所以不占 Tab
@@ -11,15 +21,7 @@ export function PanelFooter({
   onClear,
   onDone,
   confirm = false,
-}: {
-  count: number;
-  /** 选的都不能去掉时是 false */
-  canClear: boolean;
-  onClear: () => void;
-  onDone: () => void;
-  /** 点“确定”才生效时传，键盘也能停到两个按钮上 */
-  confirm?: boolean;
-}): ReactNode {
+}: PanelFooterProps): ReactNode {
   const tabIndex = confirm ? 0 : -1;
   return (
     <div

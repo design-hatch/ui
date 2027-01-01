@@ -280,32 +280,31 @@ function Body({
   );
 }
 
+type NamesProps = {
+  names: FieldNames;
+  onChange: (names: FieldNames) => void;
+};
+
 /** 把表单项的标题、说明和错误交给编辑器，由它写到编辑区上 */
 function Names({
   names: { "aria-labelledby": labelledBy, "aria-describedby": describedBy },
   onChange,
-}: {
-  names: FieldNames;
-  onChange: (names: FieldNames) => void;
-}) {
+}: NamesProps) {
   useEffect(() => {
     onChange({ "aria-labelledby": labelledBy, "aria-describedby": describedBy });
   }, [labelledBy, describedBy, onChange]);
   return null;
 }
 
-/** 正在传的和没传成的图片，一张一行 */
-function Uploads({
-  uploads,
-  disabled,
-  onRetry,
-  onDiscard,
-}: {
+type UploadsProps = {
   uploads: readonly ImageUpload[];
   disabled: boolean;
   onRetry: (item: ImageUpload) => void;
   onDiscard: (item: ImageUpload) => void;
-}) {
+};
+
+/** 正在传的和没传成的图片，一张一行 */
+function Uploads({ uploads, disabled, onRetry, onDiscard }: UploadsProps) {
   return (
     <div aria-live="polite" className="relative max-h-1/3 shrink-0 overflow-y-auto">
       {uploads.map((item) =>

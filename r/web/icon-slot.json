@@ -9,7 +9,7 @@
     {
       "path": "ui/parts/icon-slot.tsx",
       "type": "registry:ui",
-      "content": "import type { ReactNode } from \"react\";\nimport { cx } from \"@/components/ui/lib\";\n\nconst SIZES = {\n  12: \"*:size-3\",\n  16: \"*:size-4\",\n  20: \"*:size-5\",\n  24: \"*:size-6\",\n  28: \"*:size-7\",\n  36: \"*:size-9\",\n} as const;\n\nexport type IconSize = keyof typeof SIZES;\n\n/**\n * 放图标的格子，大小由组件定。图标传写好的，例如 icon={<Play />}，不传组件 icon={Play}：\n * 网站的页面多半在服务端渲染，组件这样的函数传不进客户端组件，写好的图标可以\n */\nexport function IconSlot({\n  size,\n  className,\n  children,\n}: {\n  size: IconSize;\n  className?: string;\n  children: ReactNode;\n}) {\n  return (\n    <span aria-hidden className={cx(\"inline-flex shrink-0\", SIZES[size], className)}>\n      {children}\n    </span>\n  );\n}\n"
+      "content": "import type { ReactNode } from \"react\";\nimport { cx } from \"@/components/ui/lib\";\n\nconst SIZES = {\n  12: \"*:size-3\",\n  16: \"*:size-4\",\n  20: \"*:size-5\",\n  24: \"*:size-6\",\n  28: \"*:size-7\",\n  36: \"*:size-9\",\n} as const;\n\nexport type IconSize = keyof typeof SIZES;\n\nexport type IconSlotProps = {\n  size: IconSize;\n  className?: string;\n  children: ReactNode;\n};\n\n/**\n * 放图标的格子，大小由组件定。图标传写好的，例如 icon={<Play />}，不传组件 icon={Play}：\n * 网站的页面多半在服务端渲染，组件这样的函数传不进客户端组件，写好的图标可以\n */\nexport function IconSlot({ size, className, children }: IconSlotProps) {\n  return (\n    <span aria-hidden className={cx(\"inline-flex shrink-0\", SIZES[size], className)}>\n      {children}\n    </span>\n  );\n}\n"
     }
   ]
 }

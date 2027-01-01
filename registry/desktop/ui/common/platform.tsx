@@ -33,17 +33,16 @@ function useEnterOnce() {
   }, []);
 }
 
+export type PlatformProviderProps = {
+  platform: Platform;
+  children: ReactNode;
+};
+
 /**
  * 指定按哪个平台的习惯：按键的写法、按钮的先后。不包时看当前系统。
  * WindowFrame 里已经包了一层
  */
-export function PlatformProvider({
-  platform,
-  children,
-}: {
-  platform: Platform;
-  children: ReactNode;
-}) {
+export function PlatformProvider({ platform, children }: PlatformProviderProps) {
   useEnterOnce();
   return <PlatformContext value={platform}>{children}</PlatformContext>;
 }

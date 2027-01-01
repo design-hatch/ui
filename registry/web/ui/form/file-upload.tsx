@@ -285,20 +285,22 @@ const Outline = ({ className }: { className: string }) => (
   </svg>
 );
 
-function Row({
-  file: { name, size, state, progress = 0, error },
-  disabled,
-  onRemove,
-  onRetry,
-  onGone,
-}: {
+type RowProps = {
   file: UploadFile;
   disabled: boolean;
   onRemove: () => void;
   onRetry?: () => void;
   /** 带着焦点消失了 */
   onGone: () => void;
-}) {
+};
+
+function Row({
+  file: { name, size, state, progress = 0, error },
+  disabled,
+  onRemove,
+  onRetry,
+  onGone,
+}: RowProps) {
   const row = useRef<HTMLLIElement>(null);
   const nameId = useId();
   const latest = useRef(onGone);

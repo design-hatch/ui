@@ -80,16 +80,7 @@ export function stackEnds({ plots, rows }: Cartesian, { field }: PlotSeries, ind
   return { base: same[0]?.field === field, end: same.at(-1)?.field === field };
 }
 
-/** 一根柱。负数的高也是负的，圆角在离 0 远的那一头 */
-function Column({
-  x,
-  y,
-  width,
-  height,
-  fill,
-  base,
-  end,
-}: {
+type ColumnProps = {
   x: number;
   y: number;
   width: number;
@@ -97,7 +88,10 @@ function Column({
   fill: string;
   base: boolean;
   end: boolean;
-}) {
+};
+
+/** 一根柱。负数的高也是负的，圆角在离 0 远的那一头 */
+function Column({ x, y, width, height, fill, base, end }: ColumnProps) {
   // 叠着的两块之间空出 2，太矮的不留，免得看不见
   const gap = base || Math.abs(height) <= 3 ? 0 : Math.sign(height) * 2;
   return (

@@ -76,18 +76,15 @@ export function useRadioState(value: string, disabled = false) {
   return { checked: group.value === value, disabled: disabled || group.disabled };
 }
 
-/** 单选的记号。外面的 <label> 要写 group/check，悬停在文字上时记号也会变 */
-export function RadioMark({
-  value,
-  disabled: own,
-  labelId,
-  descriptionId,
-}: {
+export type RadioMarkProps = {
   value: string;
   disabled?: boolean;
   labelId: string;
   descriptionId?: string;
-}) {
+};
+
+/** 单选的记号。外面的 <label> 要写 group/check，悬停在文字上时记号也会变 */
+export function RadioMark({ value, disabled: own, labelId, descriptionId }: RadioMarkProps) {
   const { checked, disabled } = useRadioState(value, own);
   const invalid = useFieldError();
   return (

@@ -102,6 +102,12 @@ function useBottomSpace(box: RefObject<HTMLElement | null>, open: boolean) {
   }, [box, open]);
 }
 
+type PanelProps<Value extends string> = CookieConsentProps<Value> & {
+  titleId: string;
+  /** 不是一开始就在页面上的，是后来打开的 */
+  late: boolean;
+};
+
 function Panel<Value extends string>({
   open,
   options,
@@ -112,11 +118,7 @@ function Panel<Value extends string>({
   necessary = "登录和安全需要，不能关闭",
   titleId,
   late,
-}: CookieConsentProps<Value> & {
-  titleId: string;
-  /** 不是一开始就在页面上的，是后来打开的 */
-  late: boolean;
-}) {
+}: PanelProps<Value>) {
   const title = useRef<HTMLHeadingElement>(null);
   // 页面一打开就在的不抢焦点，访客自己打开的才移进来
   const [shown, setShown] = useState({ detail: view === "detail", grab: late });
@@ -256,17 +258,15 @@ function Panel<Value extends string>({
   );
 }
 
-function Choice({
-  label,
-  description,
-  ...rest
-}: {
+type ChoiceProps = {
   label: string;
   description: ReactNode;
   checked: boolean;
   disabled?: boolean;
   onCheckedChange?: (on: boolean) => void;
-}) {
+};
+
+function Choice({ label, description, ...rest }: ChoiceProps) {
   const id = useId();
   return (
     <label className={cx("flex items-center gap-4", !rest.disabled && "cursor-pointer")}>

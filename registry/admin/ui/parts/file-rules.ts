@@ -114,24 +114,19 @@ function matches(file: File, accept?: string): boolean {
 const join = (names: string[]) =>
   names.length < 2 ? names.join("") : `${names.slice(0, -1).join("、")} 和 ${names.at(-1)}`;
 
+export type CheckFilesParams = FileRules & {
+  room?: number;
+  noun?: Noun;
+  /** 超出个数时说的话，例如“最多 9 张” */
+  full?: string;
+  /** 拖进来的文件夹的名字。它看起来也像一个文件，但是读不出内容 */
+  folders?: ReadonlySet<string>;
+};
+
 /** 分出收下的和没有收下的。room 是还能放几个，超出的算没有收下 */
 export function checkFiles(
   files: readonly File[],
-  {
-    accept,
-    maxMB,
-    room = Infinity,
-    noun = "文件",
-    full,
-    folders,
-  }: FileRules & {
-    room?: number;
-    noun?: Noun;
-    /** 超出个数时说的话，例如“最多 9 张” */
-    full?: string;
-    /** 拖进来的文件夹的名字。它看起来也像一个文件，但是读不出内容 */
-    folders?: ReadonlySet<string>;
-  },
+  { accept, maxMB, room = Infinity, noun = "文件", full, folders }: CheckFilesParams,
 ): { accepted: File[]; rejected: RejectedFile[] } {
   const accepted: File[] = [];
   const rejected: RejectedFile[] = [];

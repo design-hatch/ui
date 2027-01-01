@@ -130,11 +130,13 @@ function summarize(tasks: readonly Task[], collapsed: boolean) {
 
 const SPOKEN = { waiting: "", running: "进行中", success: "已完成", error: "失败" };
 
+type TaskRowProps = {
+  task: Task;
+};
+
 function TaskRow({
   task: { name, state, description = state === "waiting" ? "排队中" : undefined, onCancel, action },
-}: {
-  task: Task;
-}) {
+}: TaskRowProps) {
   return (
     <li className="flex items-center gap-3 px-4 py-2">
       {state === "running" ? (

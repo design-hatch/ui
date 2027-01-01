@@ -94,17 +94,14 @@ export function WindowControls({ className, ...own }: WindowControlsProps) {
   );
 }
 
-/** 自己画的三个圆钮。进全屏时收掉，焦点在它们上面的要还回去 */
-function Lights({
-  onClose,
-  onMinimize,
-  onZoom,
-  className,
-}: Pick<WindowActions, "onClose" | "onMinimize"> & {
+type LightsProps = Pick<WindowActions, "onClose" | "onMinimize"> & {
   /** 大小固定的窗口不传，绿色的变灰 */
   onZoom?: () => void;
   className?: string;
-}) {
+};
+
+/** 自己画的三个圆钮。进全屏时收掉，焦点在它们上面的要还回去 */
+function Lights({ onClose, onMinimize, onZoom, className }: LightsProps) {
   const box = useRef<HTMLDivElement>(null);
   const leave = useFocusReturn(box);
   const lights = [
@@ -158,14 +155,13 @@ function Lights({
   );
 }
 
-/** 系统画圆钮的地方，只留空位。圆钮直径 14，上下居中 */
-function SystemLights({
-  onMove,
-  className,
-}: {
+type SystemLightsProps = {
   onMove: WindowActions["onControlsMove"];
   className?: string;
-}) {
+};
+
+/** 系统画圆钮的地方，只留空位。圆钮直径 14，上下居中 */
+function SystemLights({ onMove, className }: SystemLightsProps) {
   const spot = useRef<HTMLDivElement>(null);
   const last = useRef<string>(undefined);
   const latest = useRef(onMove);

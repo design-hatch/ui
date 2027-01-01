@@ -329,16 +329,14 @@ function TimePanel({ value, onValueChange, min, max, minuteStep = 5, className }
   );
 }
 
-/** 要点确定才生效的面板底部。onConfirm 没有时，确定不能点 */
-function Foot({
-  children,
-  onCancel,
-  onConfirm,
-}: {
+type FootProps = {
   children: ReactNode;
   onCancel: () => void;
   onConfirm: (() => void) | undefined;
-}) {
+};
+
+/** 要点确定才生效的面板底部。onConfirm 没有时，确定不能点 */
+function Foot({ children, onCancel, onConfirm }: FootProps) {
   return (
     <div className="flex items-center justify-between gap-2 border-t border-ui-border-default px-3 py-2">
       {children}

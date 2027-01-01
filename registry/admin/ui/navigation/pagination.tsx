@@ -153,17 +153,14 @@ function Cell({
   );
 }
 
-function Step({
-  to,
-  count,
-  onPageChange,
-  next = false,
-}: {
+type StepProps = {
   to: number;
   count: number;
   onPageChange: (page: number) => void;
   next?: boolean;
-}) {
+};
+
+function Step({ to, count, onPageChange, next = false }: StepProps) {
   const Icon = next ? ChevronRight : ChevronLeft;
   return (
     <Cell

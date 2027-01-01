@@ -58,14 +58,15 @@ export type ChoiceState = {
   descriptionId: string;
 };
 
-/** 每一项外面的 <label>。用 Field.Item 隔开，不然读屏会把每一项都念成整组的标题 */
-export const ChoiceLabel = ({
-  className,
-  children,
-}: {
+export type ChoiceLabelProps = {
   className: string;
   children: ReactNode;
-}) => <BaseField.Item render={<label className={className} />}>{children}</BaseField.Item>;
+};
+
+/** 每一项外面的 <label>。用 Field.Item 隔开，不然读屏会把每一项都念成整组的标题 */
+export const ChoiceLabel = ({ className, children }: ChoiceLabelProps) => (
+  <BaseField.Item render={<label className={className} />}>{children}</BaseField.Item>
+);
 
 const CAN_FOCUS = ":is([role=radio], [role=checkbox]):not([aria-disabled=true])";
 
@@ -116,6 +117,16 @@ export function useChoiceRoot(ref: ChoiceGroupProps["ref"]) {
   return { root, control, focus, track, setDefault, locked };
 }
 
+export type SingleChoiceProps<
+  Value extends string,
+  Option extends ChoiceOption<Value>,
+> = ChoiceGroupProps &
+  SingleValueProps<Value> & {
+    options: readonly Option[];
+    listClassName: string;
+    children: (option: Option, state: ChoiceState) => ReactNode;
+  };
+
 /** 只能选一个的一组。每一项长什么样由 children 画 */
 export function SingleChoice<Value extends string, Option extends ChoiceOption<Value>>({
   label,
@@ -134,12 +145,7 @@ export function SingleChoice<Value extends string, Option extends ChoiceOption<V
   listClassName,
   ref,
   children,
-}: ChoiceGroupProps &
-  SingleValueProps<Value> & {
-    options: readonly Option[];
-    listClassName: string;
-    children: (option: Option, state: ChoiceState) => ReactNode;
-  }) {
+}: SingleChoiceProps<Value, Option>) {
   const id = useId();
   const { root, control, focus, track, setDefault, locked } = useChoiceRoot(ref);
   const [chosen, setChosen] = useFieldValue<Value | null>(value, defaultValue, control, (next) =>
@@ -214,19 +220,21 @@ export function SingleChoice<Value extends string, Option extends ChoiceOption<V
   );
 }
 
+export type RadioMarkProps = {
+  value: string;
+  /** 这一项有没有说明 */
+  described?: boolean;
+  className?: string;
+  state: ChoiceState;
+};
+
 /** 单选的圈 */
 export function RadioMark({
   value,
   described = false,
   className,
   state: { checked, disabled, invalid, tabIndex, labelId, descriptionId },
-}: {
-  value: string;
-  /** 这一项有没有说明 */
-  described?: boolean;
-  className?: string;
-  state: ChoiceState;
-}) {
+}: RadioMarkProps) {
   return (
     <Radio.Root
       value={value}

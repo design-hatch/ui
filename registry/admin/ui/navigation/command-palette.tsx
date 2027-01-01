@@ -210,15 +210,13 @@ function Content({
   );
 }
 
-function Item({
-  item,
-  renderLink,
-  onClose,
-}: {
+type ItemProps = {
   item: CommandItem;
   renderLink?: RenderLink;
   onClose: () => void;
-}) {
+};
+
+function Item({ item, renderLink, onClose }: ItemProps) {
   const { label, description, icon: Icon, shortcut, href, onSelect } = item;
   return (
     <Autocomplete.Item
@@ -248,15 +246,13 @@ const Shortcut = ({ keys }: { keys: string }) => (
   </span>
 );
 
-const Note = ({
-  icon,
-  title,
-  description,
-}: {
+type NoteProps = {
   icon: ReactNode;
   title: string;
   description?: string;
-}) => (
+};
+
+const Note = ({ icon, title, description }: NoteProps) => (
   <>
     <span className="text-ui-text-tertiary">{icon}</span>
     <p className="text-ui-md font-medium text-ui-text-primary">{title}</p>

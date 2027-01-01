@@ -15,15 +15,14 @@ import { cx } from "@/components/ui/lib";
 /** 表格一列最窄多少，放不下时表格自己横着滚动 */
 const COLUMN = 80;
 
-/** 支持的格式。没有列在这里的，粘贴进来时只留文字 */
-export const richTextFormats = ({
-  placeholder,
-  editable,
-}: {
+export type RichTextFormatsParams = {
   /** 中途会换，每次画的时候现取 */
   placeholder: () => string;
   editable: boolean;
-}) => [
+};
+
+/** 支持的格式。没有列在这里的，粘贴进来时只留文字 */
+export const richTextFormats = ({ placeholder, editable }: RichTextFormatsParams) => [
   StarterKit.extend({
     addExtensions() {
       // 链接只留地址：粘贴进来的链接如果带着类名，会用上这个页面的样式，能盖住整页

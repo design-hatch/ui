@@ -214,6 +214,17 @@ function Body({
   );
 }
 
+type RowProps = {
+  transfer: Transfer;
+  verb: string;
+  latest: RefObject<Actions>;
+  pause: boolean;
+  resume: boolean;
+  cancel: boolean;
+  retry: boolean;
+  reveal: boolean;
+};
+
 /**
  * 面板里的一行，这一项没变就不重画。页面传的回调多半每次都是新写的，不拿来比：
  * 只看有没有，点的时候再从 latest 里取最新的
@@ -227,16 +238,7 @@ const Row = memo(function Row({
   cancel,
   retry,
   reveal,
-}: {
-  transfer: Transfer;
-  verb: string;
-  latest: RefObject<Actions>;
-  pause: boolean;
-  resume: boolean;
-  cancel: boolean;
-  retry: boolean;
-  reveal: boolean;
-}) {
+}: RowProps) {
   return (
     <TransferItem
       transfer={transfer}

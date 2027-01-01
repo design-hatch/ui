@@ -135,19 +135,16 @@ function SheetNav({
   );
 }
 
-/** 目录本身。一打开就滚到正在看的那一页 */
-function Scroller({
-  groups,
-  label,
-  roomy = false,
-  className,
-}: {
+type ScrollerProps = {
   groups: readonly SideNavGroup[];
   label: string;
   /** 手指点的，每一行高一些 */
   roomy?: boolean;
   className: string;
-}) {
+};
+
+/** 目录本身。一打开就滚到正在看的那一页 */
+function Scroller({ groups, label, roomy = false, className }: ScrollerProps) {
   const id = useId();
   const nav = useRef<HTMLElement>(null);
   const current = groups
@@ -224,16 +221,14 @@ function Leaf({
   );
 }
 
-/** 有下一级的一行。正在看的那一页在里面时一开始就展开 */
-function Branch({
-  label,
-  items,
-  roomy,
-}: {
+type BranchProps = {
   label: string;
   items: readonly SideNavLink[];
   roomy: boolean;
-}) {
+};
+
+/** 有下一级的一行。正在看的那一页在里面时一开始就展开 */
+function Branch({ label, items, roomy }: BranchProps) {
   const inside = items.some(({ current }) => current);
   const [open, setOpen] = useState(inside);
   // 从别处跳到了里面的某一页，展开给人看

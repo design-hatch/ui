@@ -122,18 +122,14 @@ function Blocking({ open, label, onCancel }: BlockingProps) {
   );
 }
 
-/** 每次打开都是新的，重新等 1 秒 */
-function Cover({
-  popup,
-  finalFocus,
-  label,
-  cancelling,
-  onCancel,
-}: Pick<BlockingProps, "label" | "onCancel"> & {
+type CoverProps = Pick<BlockingProps, "label" | "onCancel"> & {
   cancelling: boolean;
   popup: RefObject<HTMLDivElement | null>;
   finalFocus: () => HTMLElement | false;
-}) {
+};
+
+/** 每次打开都是新的，重新等 1 秒 */
+function Cover({ popup, finalFocus, label, cancelling, onCancel }: CoverProps) {
   const waited = useWaited();
   return (
     <div {...keepEvents} className="pointer-events-none absolute inset-0 z-50">

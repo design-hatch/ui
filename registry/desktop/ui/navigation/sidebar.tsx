@@ -327,18 +327,20 @@ function Group({ group, children }: { group: SidebarGroup; children: ReactNode }
   );
 }
 
-function Item({
-  item: { key, label, icon: Icon, href, count, unread = 0, disabled = false },
-  selected,
-  tabStop,
-  ...events
-}: {
+type ItemProps = {
   item: SidebarItem;
   selected: boolean;
   tabStop: boolean;
   onFocus: () => void;
   onClick: (event: MouseEvent) => void;
-}) {
+};
+
+function Item({
+  item: { key, label, icon: Icon, href, count, unread = 0, disabled = false },
+  selected,
+  tabStop,
+  ...events
+}: ItemProps) {
   const collapsed = use(CollapsedContext);
   const look = {
     className: cx(

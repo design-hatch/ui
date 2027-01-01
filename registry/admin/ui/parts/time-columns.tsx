@@ -37,14 +37,7 @@ export function nowByStep(step: number): string {
   return `${hourOf(now)}:${pad(Math.floor(Number(minuteOf(now)) / step) * step)}`;
 }
 
-/** 时、分两列，用在日期面板里。方向键移动时马上选中，左右之间用 Tab */
-export function TimeColumns({
-  value,
-  onPick,
-  step,
-  isDisabled,
-  divided = false,
-}: {
+export type TimeColumnsProps = {
   value: string | null;
   onPick: (time: string) => void;
   /** 分钟隔几分一个 */
@@ -52,7 +45,16 @@ export function TimeColumns({
   isDisabled: (time: string) => boolean;
   /** 两列之间画一条线 */
   divided?: boolean;
-}) {
+};
+
+/** 时、分两列，用在日期面板里。方向键移动时马上选中，左右之间用 Tab */
+export function TimeColumns({
+  value,
+  onPick,
+  step,
+  isDisabled,
+  divided = false,
+}: TimeColumnsProps) {
   const minute = value ? minuteOf(value) : undefined;
   const minutes = minutesOf(step, minute);
   const pickHour = (hour: string) => {
@@ -91,20 +93,16 @@ export function TimeColumns({
   );
 }
 
-/** 高度由外面定，放不下的在列里滚动 */
-function Column({
-  label,
-  items,
-  value,
-  onPick,
-  isDisabled,
-}: {
+type ColumnProps = {
   label: string;
   items: readonly string[];
   value: string | null;
   onPick: (item: string) => void;
   isDisabled: (item: string) => boolean;
-}) {
+};
+
+/** 高度由外面定，放不下的在列里滚动 */
+function Column({ label, items, value, onPick, isDisabled }: ColumnProps) {
   const list = useRef<HTMLDivElement>(null);
   const placed = useRef(false);
   // 打开时把选中的放到中间，以后只在看不见时才滚

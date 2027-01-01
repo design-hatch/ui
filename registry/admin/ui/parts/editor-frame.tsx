@@ -29,19 +29,16 @@ export const EditorLine = () => (
   <div className="h-px shrink-0 bg-ui-border-subtle forced-colors:bg-[CanvasText]" />
 );
 
-/** 编辑区下面的一行：哪里写错了，图片传到哪里了 */
-export function EditorNotice({
-  tone,
-  id,
-  actions,
-  children,
-}: {
+export type EditorNoticeProps = {
   tone: "error" | "loading";
   id?: string;
   /** sm 的文字按钮，例如“重试” */
   actions?: ReactNode;
   children: ReactNode;
-}) {
+};
+
+/** 编辑区下面的一行：哪里写错了，图片传到哪里了 */
+export function EditorNotice({ tone, id, actions, children }: EditorNoticeProps) {
   const error = tone === "error";
   return (
     <div

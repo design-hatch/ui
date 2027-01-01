@@ -32,20 +32,18 @@ export const CheckGlyph = ({ indeterminate = false }: { indeterminate?: boolean 
     <Check size={14} className="block shrink-0" />
   );
 
-/**
- * 只画出来的勾选记号，和 Checkbox 一个样子，自己不能操作。
- * 用在整行都能点的地方：多选的选项、文件，选没选由那一行告诉读屏
- */
-export function CheckMark({
-  checked,
-  indeterminate = false,
-  disabled = false,
-}: {
+export type CheckMarkProps = {
   checked: boolean;
   /** 只选了一部分 */
   indeterminate?: boolean;
   disabled?: boolean;
-}) {
+};
+
+/**
+ * 只画出来的勾选记号，和 Checkbox 一个样子，自己不能操作。
+ * 用在整行都能点的地方：多选的选项、文件，选没选由那一行告诉读屏
+ */
+export function CheckMark({ checked, indeterminate = false, disabled = false }: CheckMarkProps) {
   const on = checked || indeterminate;
   return (
     <span aria-hidden className={checkBox(on, disabled)}>

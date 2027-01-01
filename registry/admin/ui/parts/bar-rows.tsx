@@ -6,21 +6,16 @@ import { textWidth, tidy } from "@/components/ui/parts/chart-scale";
 import { ChartTip } from "@/components/ui/parts/chart-tip";
 import { cx } from "@/components/ui/lib";
 
+export type BarRowsProps = Pick<ChartBaseProps, "label" | "loading" | "empty" | "className"> & {
+  chart: Cartesian;
+  stacked: boolean;
+};
+
 /**
  * 横向的柱状图，一行一个类别。用 HTML 画，不用 Recharts：
  * 类别名放不下时能省略，行数多时能跟着长高
  */
-export function BarRows({
-  chart,
-  stacked,
-  label,
-  loading,
-  empty,
-  className,
-}: Pick<ChartBaseProps, "label" | "loading" | "empty" | "className"> & {
-  chart: Cartesian;
-  stacked: boolean;
-}) {
+export function BarRows({ chart, stacked, label, loading, empty, className }: BarRowsProps) {
   const { plots, rows, titles, xTexts, formatValue } = chart;
   const { active, setActive, mark, plot } = useActiveMark(rows.length);
 

@@ -13,19 +13,16 @@ import {
   minutesOf,
 } from "@/components/ui/parts/time-steps";
 
-/** 时、分两列，用在日历里，高度由外面定。方向键移动时马上选中，左右之间用 Tab */
-export function TimeColumns({
-  value,
-  onPick,
-  step,
-  isDisabled,
-}: {
+export type TimeColumnsProps = {
   value: string | null;
   onPick: (time: string) => void;
   /** 分钟隔几分一个 */
   step: number;
   isDisabled: (time: string) => boolean;
-}) {
+};
+
+/** 时、分两列，用在日历里，高度由外面定。方向键移动时马上选中，左右之间用 Tab */
+export function TimeColumns({ value, onPick, step, isDisabled }: TimeColumnsProps) {
   const now = floorTime(step, nowTime());
   const minute = value ? minuteOf(value) : undefined;
   const minutes = minutesOf(step, minute);
@@ -65,14 +62,7 @@ export function TimeColumns({
   );
 }
 
-function Column({
-  label,
-  items,
-  value,
-  near,
-  onPick,
-  isDisabled,
-}: {
+type ColumnProps = {
   label: string;
   items: readonly string[];
   value: string | null;
@@ -80,7 +70,9 @@ function Column({
   near: string;
   onPick: (item: string) => void;
   isDisabled: (item: string) => boolean;
-}) {
+};
+
+function Column({ label, items, value, near, onPick, isDisabled }: ColumnProps) {
   const list = useRef<HTMLDivElement>(null);
   const placed = useRef(false);
   // 打开时把选中的放到中间附近，以后只在看不见时才滚

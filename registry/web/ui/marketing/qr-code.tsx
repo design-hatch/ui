@@ -129,14 +129,13 @@ export function QrCode({
   );
 }
 
-/** 点了以后按钮就没了，焦点放到外面的框上，不掉回页面开头 */
-function RefreshButton({
-  home,
-  onClick,
-}: {
+type RefreshButtonProps = {
   home: RefObject<HTMLElement | null>;
   onClick: () => void;
-}) {
+};
+
+/** 点了以后按钮就没了，焦点放到外面的框上，不掉回页面开头 */
+function RefreshButton({ home, onClick }: RefreshButtonProps) {
   const button = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
     const own = button.current;

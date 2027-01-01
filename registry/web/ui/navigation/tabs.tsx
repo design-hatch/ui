@@ -235,15 +235,13 @@ function useStrip(variant: keyof typeof LOOKS, current: unknown, centered = fals
   };
 }
 
-const Frame = ({
-  variant,
-  scroller,
-  children,
-}: {
+type FrameProps = {
   variant: keyof typeof LOOKS;
   scroller: ComponentProps<"div">["ref"];
   children: ReactNode;
-}) => (
+};
+
+const Frame = ({ variant, scroller, children }: FrameProps) => (
   <div className={LOOKS[variant].frame}>
     <div
       ref={scroller}

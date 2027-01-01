@@ -6,18 +6,17 @@ type AnchorProps = ComponentProps<"a"> & { href: string };
 
 const LinkContext = createContext<ElementType<AnchorProps>>("a");
 
+export type LinkProviderProps = {
+  /** 接住 href 和 <a> 的其他属性 */
+  component: ElementType<AnchorProps>;
+  children: ReactNode;
+};
+
 /**
  * 站内的链接换成路由库的，跳转时不整页刷新。在项目最外层包一次，所有组件里的链接都会用它。
  * Next.js 里写在一个 "use client" 的文件中：<LinkProvider component={Link}>，Link 从 next/link 引入
  */
-export function LinkProvider({
-  component,
-  children,
-}: {
-  /** 接住 href 和 <a> 的其他属性 */
-  component: ElementType<AnchorProps>;
-  children: ReactNode;
-}) {
+export function LinkProvider({ component, children }: LinkProviderProps) {
   return <LinkContext value={component}>{children}</LinkContext>;
 }
 

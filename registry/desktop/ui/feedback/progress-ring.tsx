@@ -98,17 +98,14 @@ export function ProgressRing({ onRetry, className, ...progress }: ProgressRingPr
   );
 }
 
-function RetryButton({
-  root,
-  label,
-  onClick,
-  children,
-}: {
+type RetryButtonProps = {
   root: RefObject<HTMLDivElement | null>;
   label: string;
   onClick: () => void;
   children: ReactNode;
-}) {
+};
+
+function RetryButton({ root, label, onClick, children }: RetryButtonProps) {
   const button = useRef<HTMLButtonElement>(null);
   // 焦点在环上时，变成按钮就进按钮，变回进度就回到环上，不会掉到页面开头
   useLayoutEffect(() => {

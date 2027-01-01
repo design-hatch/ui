@@ -228,12 +228,12 @@ export function EditCell({
   );
 }
 
-/** 展开一行后的几个字段，放在 Table 的 expansion.render 里 */
-export const DetailFields = ({
-  items,
-}: {
+export type DetailFieldsProps = {
   items: readonly { label: string; value: ReactNode }[];
-}) => (
+};
+
+/** 展开一行后的几个字段，放在 Table 的 expansion.render 里 */
+export const DetailFields = ({ items }: DetailFieldsProps) => (
   <dl className="flex flex-wrap gap-x-12 gap-y-4">
     {items.map(({ label, value }) => (
       <div key={label} className="flex min-w-0 flex-col gap-0.5">

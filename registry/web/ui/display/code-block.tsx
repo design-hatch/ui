@@ -130,16 +130,14 @@ function toLines(code: CodeBlockProps["code"]): readonly (readonly CodePart[])[]
 /** Windows 的文件用 \r\n 换行 */
 const NEWLINE = /\r\n?|\n/g;
 
-/** 横向滚动的一块。真的放不下时才停一次 Tab，停住后用方向键滚 */
-function Scroller({
-  label,
-  className,
-  children,
-}: {
+type ScrollerProps = {
   label: string;
   className: string;
   children: ReactNode;
-}) {
+};
+
+/** 横向滚动的一块。真的放不下时才停一次 Tab，停住后用方向键滚 */
+function Scroller({ label, className, children }: ScrollerProps) {
   const box = useRef<HTMLPreElement>(null);
   const [over, setOver] = useState(true);
   useEffect(() => {
@@ -175,14 +173,13 @@ const RESULTS = {
   },
 } as const;
 
-function CopyButton({
-  text,
-  target,
-}: {
+type CopyButtonProps = {
   text: string;
   /** 显示代码的元素，复制不了时把它选中 */
   target: RefObject<HTMLElement | null>;
-}) {
+};
+
+function CopyButton({ text, target }: CopyButtonProps) {
   const [result, setResult] = useState<keyof typeof RESULTS>("idle");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);

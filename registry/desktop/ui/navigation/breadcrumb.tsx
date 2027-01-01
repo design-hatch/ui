@@ -153,15 +153,13 @@ export function Breadcrumb({ items, label = "当前位置", className }: Breadcr
 const crumb =
   "flex min-h-6 max-w-60 min-w-0 cursor-default items-center gap-1 rounded-ui-sm px-1.5 text-ui-sm select-none";
 
-function Level({
-  item,
-  current,
-  here,
-}: {
+type LevelProps = {
   item: Crumb;
   current: boolean;
   here: { current: HTMLSpanElement | null };
-}) {
+};
+
+function Level({ item, current, here }: LevelProps) {
   const { label, href, onSelect } = item;
   const select = onSelect && (() => onSelect());
   const text = useRef<HTMLSpanElement>(null);
@@ -208,13 +206,12 @@ function Level({
   );
 }
 
-const Text = ({
-  item: { icon: Icon, label },
-  text,
-}: {
+type TextProps = {
   item: Crumb;
   text?: { current: HTMLSpanElement | null };
-}) => (
+};
+
+const Text = ({ item: { icon: Icon, label }, text }: TextProps) => (
   <>
     {Icon && <Icon size={16} className="shrink-0 text-ui-text-secondary" />}
     <span ref={text} className="min-w-0 truncate">

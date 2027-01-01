@@ -173,17 +173,14 @@ function Entry({ entry }: { entry: NavEntry }) {
   );
 }
 
-const SubLink = ({
-  href,
-  current,
-  external,
-  children,
-}: {
+type SubLinkProps = {
   href: string;
   current?: boolean;
   external?: boolean;
   children: ReactNode;
-}) => (
+};
+
+const SubLink = ({ href, current, external, children }: SubLinkProps) => (
   <li>
     <NavLink
       href={href}

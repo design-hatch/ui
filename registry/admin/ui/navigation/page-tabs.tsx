@@ -135,19 +135,21 @@ export function PageTabs({
   );
 }
 
+type PageTabProps = {
+  item: PageTabItem;
+  selected: boolean;
+  onSelect: () => void;
+  onClose?: () => void;
+  renderLink?: RenderLink;
+};
+
 function PageTab({
   item: { label, href, icon: Icon, unsaved = false },
   selected,
   onSelect,
   onClose,
   renderLink,
-}: {
-  item: PageTabItem;
-  selected: boolean;
-  onSelect: () => void;
-  onClose?: () => void;
-  renderLink?: RenderLink;
-}) {
+}: PageTabProps) {
   const shared = {
     "data-page": "",
     "aria-current": selected ? ("page" as const) : undefined,

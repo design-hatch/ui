@@ -420,6 +420,16 @@ type StopProps = {
   pointed: boolean;
 };
 
+type RowProps = StopProps & {
+  row: TreeRow;
+  disabled: boolean;
+  /** 勾选的树才有 */
+  check: TreeCheck | undefined;
+  selected: boolean;
+  busy: boolean;
+  actions: ReactNode;
+};
+
 /** 树节点 TreeItem */
 function Row({
   id,
@@ -432,15 +442,7 @@ function Row({
   pointed,
   busy,
   actions,
-}: StopProps & {
-  row: TreeRow;
-  disabled: boolean;
-  /** 勾选的树才有 */
-  check: TreeCheck | undefined;
-  selected: boolean;
-  busy: boolean;
-  actions: ReactNode;
-}) {
+}: RowProps) {
   const { label, count } = node;
   const Arrow = expanded ? ChevronDown : ChevronRight;
   const Icon =

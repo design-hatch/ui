@@ -56,17 +56,19 @@ export function textOperators({
 export type NumberRange = { from: number | null; to: number | null };
 const NO_RANGE: NumberRange = { from: null, to: null };
 
-/** 数字：等于、大于、介于等。值是数字，“介于”是 { from, to } */
-export function numberOperators({
-  required = false,
-  ...limits
-}: Common & {
+export type NumberOperatorsParams = Common & {
   /** 超出范围的不生效 */
   min?: number;
   max?: number;
   step?: number;
   decimals?: number;
-} = {}): FilterOperator[] {
+};
+
+/** 数字：等于、大于、介于等。值是数字，“介于”是 { from, to } */
+export function numberOperators({
+  required = false,
+  ...limits
+}: NumberOperatorsParams = {}): FilterOperator[] {
   const { min = -Infinity, max = Infinity } = limits;
   const isInside = (value: unknown): value is number =>
     typeof value === "number" && value >= min && value <= max;

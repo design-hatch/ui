@@ -67,6 +67,22 @@ export function Card({ href, onClick, selected = false, className, ...content }:
 /** 平时收着，鼠标或键盘停到卡片里才出现；触屏没有悬停，一直露着 */
 const onHover =
   "z-1 flex opacity-0 transition-opacity duration-ui-fast group-hover/card:opacity-100 group-has-focus-visible/card:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100";
+
+type CardFaceProps = Omit<CardContent, "title" | "cover" | "coverHeight" | "icon"> &
+  Omit<ComponentProps<"div">, "title" | "children"> & {
+    /** 标题的全文，截断了鼠标停上去时写 */
+    name: string;
+    /** 标题那一格放什么：文字、按钮，或者改名的输入框 */
+    title: ReactNode;
+    cover?: string | null;
+    coverHeight?: number;
+    icon?: IconComponent;
+    selected: boolean;
+    live: boolean;
+    /** 只在宫格里传：键盘是不是停在这一张。“更多”只有这一张的能用 Tab 走到 */
+    stop?: boolean;
+  };
+
 function CardFace({
   name,
   title,
@@ -80,20 +96,7 @@ function CardFace({
   stop,
   className,
   ...rest
-}: Omit<CardContent, "title" | "cover" | "coverHeight" | "icon"> &
-  Omit<ComponentProps<"div">, "title" | "children"> & {
-    /** 标题的全文，截断了鼠标停上去时写 */
-    name: string;
-    /** 标题那一格放什么：文字、按钮，或者改名的输入框 */
-    title: ReactNode;
-    cover?: string | null;
-    coverHeight?: number;
-    icon?: IconComponent;
-    selected: boolean;
-    live: boolean;
-    /** 只在宫格里传：键盘是不是停在这一张。“更多”只有这一张的能用 Tab 走到 */
-    stop?: boolean;
-  }) {
+}: CardFaceProps) {
   const heading = (
     <span
       onPointerEnter={showWhole(name)}

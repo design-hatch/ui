@@ -147,15 +147,13 @@ export function PickerBox({
   );
 }
 
-function FieldTag({
-  tag: { value, label, fixed },
-  disabled,
-  onRemove,
-}: {
+type FieldTagProps = {
   tag: PickedTag;
   disabled: boolean;
   onRemove: ((value: string) => void) | undefined;
-}) {
+};
+
+function FieldTag({ tag: { value, label, fixed }, disabled, onRemove }: FieldTagProps) {
   return (
     <Tag
       inField

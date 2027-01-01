@@ -179,6 +179,17 @@ const Apart = ({ children }: { children: ReactNode }) => (
   </InFormItem.Provider>
 );
 
+type SideProps = {
+  title: string;
+  options: readonly TransferOption[];
+  checked: ReadonlySet<string>;
+  onCheckedChange: (values: string[]) => void;
+  searchPlaceholder: string;
+  empty: string;
+  disabled: boolean;
+  invalid: boolean;
+};
+
 function Side({
   title,
   options,
@@ -188,16 +199,7 @@ function Side({
   empty,
   disabled,
   invalid,
-}: {
-  title: string;
-  options: readonly TransferOption[];
-  checked: ReadonlySet<string>;
-  onCheckedChange: (values: string[]) => void;
-  searchPlaceholder: string;
-  empty: string;
-  disabled: boolean;
-  invalid: boolean;
-}) {
+}: SideProps) {
   const listId = useId();
   const filter = useFilterText();
   const text = filter.query.trim().toLowerCase();
@@ -293,16 +295,18 @@ function Side({
   );
 }
 
+type OptionProps = {
+  option: TransferOption;
+  checked: boolean;
+  disabled: boolean;
+};
+
 /** 有几百项时，勾一项只重画这一项，滚出去的不画 */
 const Option = memo(function Option({
   option: { value, label, description, disabled: own = false },
   checked,
   disabled: all,
-}: {
-  option: TransferOption;
-  checked: boolean;
-  disabled: boolean;
-}) {
+}: OptionProps) {
   const disabled = own || all;
   return (
     <Listbox.Item

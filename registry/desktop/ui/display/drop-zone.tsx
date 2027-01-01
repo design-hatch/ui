@@ -165,20 +165,16 @@ const COLORS = {
   disabled: ["text-ui-text-disabled", "text-ui-text-disabled", "text-ui-text-disabled"],
 } as const;
 
-/** 图标、标题和一行说明 */
-function DropText({
-  icon: Icon,
-  look,
-  title,
-  reason,
-  id,
-}: {
+type DropTextProps = {
   icon: IconComponent;
   look: keyof typeof COLORS;
   title: string;
   reason: string | undefined;
   id?: string;
-}) {
+};
+
+/** 图标、标题和一行说明 */
+function DropText({ icon: Icon, look, title, reason, id }: DropTextProps) {
   const [iconColor, titleColor, reasonColor] = COLORS[look];
   return (
     <>

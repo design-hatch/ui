@@ -14,18 +14,15 @@ const STEPS: Record<string, number> = {
   PageDown: 12,
 };
 
-/** 选月份的一格格，用在日期面板里。方向键移动，PageUp、PageDown 翻年，不能选的跳过去 */
-export function MonthGrid({
-  value,
-  onPick,
-  limits,
-  isDisabled,
-}: {
+export type MonthGridProps = {
   value: string | null;
   onPick: (month: string) => void;
   limits: DateLimits;
   isDisabled: (month: string) => boolean;
-}) {
+};
+
+/** 选月份的一格格，用在日期面板里。方向键移动，PageUp、PageDown 翻年，不能选的跳过去 */
+export function MonthGrid({ value, onPick, limits, isDisabled }: MonthGridProps) {
   const now = monthOf(today());
   const [shown, setShown] = useState({ of: value, year: yearOf(value ?? closest(now, limits)) });
   if (shown.of !== value) setShown({ of: value, year: yearOf(value ?? closest(now, limits)) });

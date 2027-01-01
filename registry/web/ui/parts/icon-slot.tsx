@@ -12,19 +12,17 @@ const SIZES = {
 
 export type IconSize = keyof typeof SIZES;
 
+export type IconSlotProps = {
+  size: IconSize;
+  className?: string;
+  children: ReactNode;
+};
+
 /**
  * 放图标的格子，大小由组件定。图标传写好的，例如 icon={<Play />}，不传组件 icon={Play}：
  * 网站的页面多半在服务端渲染，组件这样的函数传不进客户端组件，写好的图标可以
  */
-export function IconSlot({
-  size,
-  className,
-  children,
-}: {
-  size: IconSize;
-  className?: string;
-  children: ReactNode;
-}) {
+export function IconSlot({ size, className, children }: IconSlotProps) {
   return (
     <span aria-hidden className={cx("inline-flex shrink-0", SIZES[size], className)}>
       {children}

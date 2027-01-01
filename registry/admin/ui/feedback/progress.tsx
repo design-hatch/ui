@@ -20,14 +20,13 @@ const ARCS: Record<ProgressState, string> = {
 /** 进度变了滑过去；打开“减弱动态效果”时直接到位 */
 const slide = "duration-ui-normal ease-ui-standard motion-reduce:transition-none";
 
-/** 轨道和上面的进度，放在 Base UI 的 Progress.Root 里。高度和圆角由 className 给 */
-export const ProgressTrack = ({
-  state = "active",
-  className,
-}: {
+export type ProgressTrackProps = {
   state?: ProgressState;
   className: string;
-}) => (
+};
+
+/** 轨道和上面的进度，放在 Base UI 的 Progress.Root 里。高度和圆角由 className 给 */
+export const ProgressTrack = ({ state = "active", className }: ProgressTrackProps) => (
   <BaseProgress.Track
     className={cx("overflow-hidden bg-ui-bg-sunken forced-colors:border", className)}
   >

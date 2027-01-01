@@ -146,14 +146,13 @@ export const PopoverClose = ({ render }: { render: ReactElement }) => (
   <BasePopover.Close render={render} />
 );
 
-/** bare 时内容自己写的标题，读屏拿它当浮层的名称 */
-export const PopoverTitle = ({
-  className,
-  children,
-}: {
+export type PopoverTitleProps = {
   className?: string;
   children: ReactNode;
-}) => (
+};
+
+/** bare 时内容自己写的标题，读屏拿它当浮层的名称 */
+export const PopoverTitle = ({ className, children }: PopoverTitleProps) => (
   <BasePopover.Title className={cx("text-ui-text-primary", className)}>
     {children}
   </BasePopover.Title>

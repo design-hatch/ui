@@ -117,15 +117,13 @@ export function Drawer({
   );
 }
 
-const Sibling = ({
-  icon,
-  label,
-  onClick,
-}: {
+type SiblingProps = {
   icon: typeof ChevronUp;
   label: string;
   onClick?: () => void;
-}) => (
+};
+
+const Sibling = ({ icon, label, onClick }: SiblingProps) => (
   <IconButton
     icon={icon}
     label={label}

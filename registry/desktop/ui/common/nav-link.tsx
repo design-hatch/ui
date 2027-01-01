@@ -6,18 +6,17 @@ type AnchorProps = ComponentProps<"a"> & { href: string };
 
 const LinkContext = createContext<ElementType<AnchorProps>>("a");
 
+export type LinkProviderProps = {
+  /** 接住 href 和 <a> 的其他属性。路由库的链接参数叫 to 时，自己包一层换个名字 */
+  component: ElementType<AnchorProps>;
+  children: ReactNode;
+};
+
 /**
  * 应用里的链接换成路由库的，跳转时不整页刷新。在项目最外层包一次，所有组件里的链接都会用它：
  * <LinkProvider component={Link}>
  */
-export function LinkProvider({
-  component,
-  children,
-}: {
-  /** 接住 href 和 <a> 的其他属性。路由库的链接参数叫 to 时，自己包一层换个名字 */
-  component: ElementType<AnchorProps>;
-  children: ReactNode;
-}) {
+export function LinkProvider({ component, children }: LinkProviderProps) {
   return <LinkContext value={component}>{children}</LinkContext>;
 }
 

@@ -71,6 +71,13 @@ const EDGE = { top: 10, right: 8, bottom: 26 };
 /** 纵轴的文字到网格之间 */
 const AXIS_GAP = 8;
 
+export type UseCartesianParams = {
+  /** 叠起来，纵轴按合计算 */
+  stacked?: boolean;
+  /** 最高处要写数值，上面多留一点 */
+  label?: boolean;
+};
+
 /** 整理数据、算刻度，几种图都从这里开始 */
 export function useCartesian(
   {
@@ -84,15 +91,7 @@ export function useCartesian(
     formatX = String,
     formatTitle = formatX,
   }: CartesianProps,
-  {
-    stacked = false,
-    label = false,
-  }: {
-    /** 叠起来，纵轴按合计算 */
-    stacked?: boolean;
-    /** 最高处要写数值，上面多留一点 */
-    label?: boolean;
-  } = {},
+  { stacked = false, label = false }: UseCartesianParams = {},
 ) {
   const colors = seriesColors(series);
   const allPlots = series.map(({ key, name }, index): PlotSeries => ({
@@ -155,6 +154,16 @@ export const plotProps = ({ rows, margin }: Cartesian, label: string) => ({
   "aria-label": label,
 });
 
+export type CartesianFrameProps = Pick<
+  ChartBaseProps,
+  "label" | "loading" | "empty" | "className"
+> & {
+  chart: Cartesian;
+  /** 不用 Recharts 画的，内容多时跟着长高 */
+  grow?: boolean;
+  children: ReactNode;
+};
+
 export function CartesianFrame({
   chart,
   label,
@@ -163,12 +172,7 @@ export function CartesianFrame({
   grow = false,
   className,
   children,
-}: Pick<ChartBaseProps, "label" | "loading" | "empty" | "className"> & {
-  chart: Cartesian;
-  /** 不用 Recharts 画的，内容多时跟着长高 */
-  grow?: boolean;
-  children: ReactNode;
-}) {
+}: CartesianFrameProps) {
   const { plots, rows, titles, formatValue } = chart;
   return (
     <ChartFrame

@@ -15,26 +15,23 @@ export function leastWidth(
   return each.length > 2 ? ends + step + more : ends;
 }
 
+export type FoldByWidthParams = {
+  room: number;
+  /** 两级之间的分隔占多宽 */
+  step: number;
+  /** 省略号占多宽 */
+  more: number;
+  /** 已经有省略号了 */
+  folded: boolean;
+};
+
 /**
  * 按宽度再收：放不下时，从第一级后面一级一级收进去，第一级和当前的一级总是留着。
  * widths 是按级数收过以后还露着的几级，返回还要再收几级
  */
 export function foldByWidth(
   widths: readonly number[],
-  {
-    room,
-    step,
-    more,
-    folded,
-  }: {
-    room: number;
-    /** 两级之间的分隔占多宽 */
-    step: number;
-    /** 省略号占多宽 */
-    more: number;
-    /** 已经有省略号了 */
-    folded: boolean;
-  },
+  { room, step, more, folded }: FoldByWidthParams,
 ): number {
   const most = Math.max(widths.length - 2, 0);
   for (let hidden = 0; hidden < most; hidden += 1) {

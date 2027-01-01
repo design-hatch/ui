@@ -133,17 +133,14 @@ export function ColorPanel({
 export const swatchEdge =
   "rounded-ui-sm inset-ring inset-ring-ui-bg-pressed forced-colors:border forced-colors:border-[CanvasText] forced-colors:forced-color-adjust-none";
 
-function Presets({
-  labelledBy,
-  presets,
-  value,
-  onChoose,
-}: {
+type PresetsProps = {
   labelledBy: string;
   presets: readonly ColorPreset[];
   value: string;
   onChoose: (value: string) => void;
-}) {
+};
+
+function Presets({ labelledBy, presets, value, onChoose }: PresetsProps) {
   return (
     <RadioGroup
       aria-labelledby={labelledBy}
@@ -205,21 +202,18 @@ const MOVES: Record<string, { axis: "s" | "v"; by: number }> = {
   ArrowUp: { axis: "v", by: 1 },
 };
 
-/**
- * 取色区：左右是饱和度，上下是明度。圆点里放两个看不见的滑块，读屏分开念，
- * 键盘只停一次 Tab，左右键和上下键各调各的，按住 Shift 一次走 10
- */
-function Area({
-  hsv,
-  color,
-  onChange,
-  onCommit,
-}: {
+type AreaProps = {
   hsv: Hsv;
   color: string;
   onChange: (part: Partial<Hsv>) => void;
   onCommit: () => void;
-}) {
+};
+
+/**
+ * 取色区：左右是饱和度，上下是明度。圆点里放两个看不见的滑块，读屏分开念，
+ * 键盘只停一次 Tab，左右键和上下键各调各的，按住 Shift 一次走 10
+ */
+function Area({ hsv, color, onChange, onCommit }: AreaProps) {
   const inputs = { s: useRef<HTMLInputElement>(null), v: useRef<HTMLInputElement>(null) };
 
   const follow = (event: PointerEvent<HTMLElement>) => {
@@ -283,15 +277,13 @@ function Area({
   );
 }
 
-function Hue({
-  value,
-  onChange,
-  onCommit,
-}: {
+type HueProps = {
   value: number;
   onChange: (value: number) => void;
   onCommit: () => void;
-}) {
+};
+
+function Hue({ value, onChange, onCommit }: HueProps) {
   return (
     <Slider.Root
       value={value}
@@ -317,16 +309,14 @@ function Hue({
   );
 }
 
-/** 色值：边打边换颜色，写错了标红，不动原来的颜色 */
-function Code({
-  value,
-  onChange,
-  onCommit,
-}: {
+type CodeProps = {
   value: string;
   onChange: (value: string) => void;
   onCommit: (value: string) => void;
-}) {
+};
+
+/** 色值：边打边换颜色，写错了标红，不动原来的颜色 */
+function Code({ value, onChange, onCommit }: CodeProps) {
   const hint = useId();
   const [format, setFormat] = useState<Format>("hex");
   /** 正在打的字。没在打时是 undefined，跟着颜色走 */

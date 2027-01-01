@@ -140,12 +140,14 @@ function leaveToIme(event: KeyboardEvent & { preventBaseUIHandler?: () => void }
   return true;
 }
 
-/** 面板已经收起了再按 Esc，Base UI 会把选好的清掉。不清，让给外面的对话框 */
-const isClosedEscape = (details: {
+type IsClosedEscapeParams = {
   reason: string;
   cancel: () => void;
   allowPropagation: () => void;
-}) => {
+};
+
+/** 面板已经收起了再按 Esc，Base UI 会把选好的清掉。不清，让给外面的对话框 */
+const isClosedEscape = (details: IsClosedEscapeParams) => {
   if (details.reason !== "escape-key") return false;
   details.cancel();
   details.allowPropagation();
@@ -487,19 +489,16 @@ function Multiple<Value extends string>({
 /** 占位文字的深浅：凹陷底上要深一点 */
 const hintOn = (on: Surface | undefined) => (on === "page" ? "tertiary" : "secondary");
 
-/** 标题、外框和右边的箭头 */
-function Frame({
-  on,
-  box,
-  children,
-  ...field
-}: FieldTexts & {
+type FrameProps = FieldTexts & {
   on?: Surface;
   disabled?: boolean;
   box: Ref<HTMLDivElement>;
   labelId: string;
   children: ReactNode;
-}) {
+};
+
+/** 标题、外框和右边的箭头 */
+function Frame({ on, box, children, ...field }: FrameProps) {
   const { error, disabled } = field;
   return (
     <Field {...field}>
@@ -527,17 +526,14 @@ function Frame({
   );
 }
 
-function Panel({
-  ref,
-  labelId,
-  emptyText,
-  onBlur,
-}: {
+type PanelProps = {
   ref: Ref<HTMLDivElement>;
   labelId: string;
   emptyText?: string;
   onBlur?: (event: FocusEvent) => void;
-}) {
+};
+
+function Panel({ ref, labelId, emptyText, onBlur }: PanelProps) {
   return (
     <Combobox.Portal container={usePopupContainer()}>
       <Combobox.Positioner

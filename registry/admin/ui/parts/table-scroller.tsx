@@ -4,14 +4,7 @@ import { ScrollArea } from "@base-ui/react/scroll-area";
 import type { CSSProperties, ReactNode, Ref } from "react";
 import { cx } from "@/components/ui/lib";
 
-/** 表格里滚动的那一块。有固定列时，横向的滚动条单独占一条、一直露着，看得出中间还有内容 */
-export function TableScroller({
-  strip,
-  contained,
-  padding,
-  children,
-  ref,
-}: {
+export type TableScrollerProps = {
   /** 横向的滚动条单独占一条。换这个值会重建里面的表格，焦点和滚动位置都会丢 */
   strip: boolean;
   /** 里面有东西要和看得见的这一块一样宽，用 100cqw 量 */
@@ -20,7 +13,10 @@ export function TableScroller({
   padding: CSSProperties;
   children: ReactNode;
   ref: Ref<HTMLDivElement>;
-}) {
+};
+
+/** 表格里滚动的那一块。有固定列时，横向的滚动条单独占一条、一直露着，看得出中间还有内容 */
+export function TableScroller({ strip, contained, padding, children, ref }: TableScrollerProps) {
   if (!strip)
     return (
       <div

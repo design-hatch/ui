@@ -373,14 +373,14 @@ export function DocumentTabs({
   );
 }
 
-const Arrow = ({
-  ...rest
-}: {
+type ArrowProps = {
   icon: IconComponent;
   label: string;
   disabled: boolean;
   onClick: () => void;
-}) => (
+};
+
+const Arrow = ({ ...rest }: ArrowProps) => (
   // 用键盘的按方向键就会滚过去，不用停在这里
   <IconButton {...rest} size="sm" tabIndex={-1} className={noDrag} />
 );
@@ -427,19 +427,7 @@ const picked = "bg-ui-bg-surface shadow-ui-sm forced-colors:outline";
 /** 正拖着的。不是当前的也画成当前的字和图标，叉一直在 */
 const dragged = "bg-ui-bg-raised shadow-ui-md forced-colors:outline";
 
-function Tab({
-  item: { value, label, icon: Icon, unsaved = false },
-  selected,
-  held,
-  gone,
-  shift,
-  movable,
-  onSelect,
-  onClose,
-  onKeyDown,
-  onPress,
-  onClickCapture,
-}: {
+type TabProps = {
   item: DocumentTab;
   selected: boolean;
   /** 正拖着它 */
@@ -454,7 +442,21 @@ function Tab({
   onKeyDown: (event: KeyboardEvent) => void;
   onPress?: (event: React.PointerEvent) => void;
   onClickCapture: (event: React.MouseEvent) => void;
-}) {
+};
+
+function Tab({
+  item: { value, label, icon: Icon, unsaved = false },
+  selected,
+  held,
+  gone,
+  shift,
+  movable,
+  onSelect,
+  onClose,
+  onKeyDown,
+  onPress,
+  onClickCapture,
+}: TabProps) {
   const text = useRef<HTMLSpanElement>(null);
   const strong = selected || held;
   /** 停上去才出现的叉会占掉一截 */

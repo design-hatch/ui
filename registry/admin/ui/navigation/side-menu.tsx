@@ -109,6 +109,11 @@ export function SideMenuDrawer({
   );
 }
 
+type MenuProps = SideMenuProps & {
+  /** 宽跟着外面走，放在抽屉里用 */
+  fill?: boolean;
+};
+
 function Menu({
   groups,
   current,
@@ -119,10 +124,7 @@ function Menu({
   onCollapsedChange,
   renderLink,
   fill = false,
-}: SideMenuProps & {
-  /** 宽跟着外面走，放在抽屉里用 */
-  fill?: boolean;
-}) {
+}: MenuProps) {
   const toggleButton = useRef<HTMLButtonElement>(null);
   const toggled = useRef(false);
   // 收起和展开是两个按钮，点完让焦点跟到新的那个上
@@ -233,16 +235,14 @@ const selectedLook =
 
 type ItemProps<Item> = { item: Item; current?: string; renderLink?: RenderLink };
 
-/** 能直接跳转的一行：没有二级的一级，或者二级 */
-function Leaf({
-  entry,
-  current,
-  renderLink,
-}: {
+type LeafProps = {
   entry: (Entry & { icon?: IconComponent; href?: string }) | SideMenuChild;
   current?: string;
   renderLink?: RenderLink;
-}) {
+};
+
+/** 能直接跳转的一行：没有二级的一级，或者二级 */
+function Leaf({ entry, current, renderLink }: LeafProps) {
   const { key, label, badge, disabled, href = "" } = entry;
   const Icon = "icon" in entry ? entry.icon : undefined;
   const selected = key === current;

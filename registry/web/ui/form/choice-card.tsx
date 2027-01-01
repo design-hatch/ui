@@ -220,16 +220,18 @@ function MultipleCards<Value extends string>({
   );
 }
 
-function Card({
-  option: { title, description, icon, logo },
-  state: { checked, disabled, labelId, descriptionId },
-  children,
-}: {
+type CardProps = {
   option: ChoiceCardOption;
   state: ChoiceState;
   /** 右上角的圈或方框 */
   children: ReactNode;
-}) {
+};
+
+function Card({
+  option: { title, description, icon, logo },
+  state: { checked, disabled, labelId, descriptionId },
+  children,
+}: CardProps) {
   return (
     <ChoiceLabel
       className={cx(

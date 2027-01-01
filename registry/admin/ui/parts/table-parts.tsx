@@ -106,14 +106,13 @@ export const pinnedFill = (place: Place, state: string) =>
     state,
   );
 
-/** 上下居中，超出这一列就省略。没有值时写“—”，不留空 */
-export function CellContent({
-  align = "left",
-  children,
-}: {
+export type CellContentProps = {
   align?: "left" | "center" | "right";
   children: ReactNode;
-}) {
+};
+
+/** 上下居中，超出这一列就省略。没有值时写“—”，不留空 */
+export function CellContent({ align = "left", children }: CellContentProps) {
   const empty = children === null || children === undefined || children === "";
   return (
     <div
@@ -137,19 +136,21 @@ export function CellContent({
   );
 }
 
+export type HeaderCellProps<Row> = {
+  column: TableColumn<Row>;
+  sort?: TableSort["direction"];
+  onSortChange?: (sort: TableSort | undefined) => void;
+  inset: string;
+  place: Place;
+};
+
 export function HeaderCell<Row>({
   column: { key, title, align, sortable, help, filtered, menu },
   sort,
   onSortChange,
   inset,
   place,
-}: {
-  column: TableColumn<Row>;
-  sort?: TableSort["direction"];
-  onSortChange?: (sort: TableSort | undefined) => void;
-  inset: string;
-  place: Place;
-}) {
+}: HeaderCellProps<Row>) {
   const hasMenu = Boolean(menu);
   const box = cx(
     // 只给读屏念的字要有定位的父级，不然会把页面撑高
@@ -247,20 +248,16 @@ const Help = ({ title, children }: { title: string; children: string }) => (
   </Tooltip>
 );
 
-/** 展开、收起的箭头 */
-export function ToggleArrow({
-  open,
-  label,
-  loading = false,
-  onToggle,
-  ...rest
-}: {
+export type ToggleArrowProps = {
   open: boolean;
   label: string;
   /** 正在取里面的内容，箭头换成转圈 */
   loading?: boolean;
   onToggle: () => void;
-} & Pick<ComponentProps<"button">, "aria-controls" | "onKeyDown">) {
+} & Pick<ComponentProps<"button">, "aria-controls" | "onKeyDown">;
+
+/** 展开、收起的箭头 */
+export function ToggleArrow({ open, label, loading = false, onToggle, ...rest }: ToggleArrowProps) {
   return (
     <button
       {...rest}
@@ -289,21 +286,17 @@ export function ToggleArrow({
   );
 }
 
-/** 一行下面展开的详情。收起时留着空的一行，高度是 0，展开和收起才有得放动效 */
-export function DetailRow({
-  id,
-  open,
-  colSpan,
-  lead,
-  children,
-}: {
+export type DetailRowProps = {
   id: string;
   open: boolean;
   colSpan: number;
   /** 勾选列、展开列占的宽度，详情和第一列的文字对齐 */
   lead: number;
   children: () => ReactNode;
-}) {
+};
+
+/** 一行下面展开的详情。收起时留着空的一行，高度是 0，展开和收起才有得放动效 */
+export function DetailRow({ id, open, colSpan, lead, children }: DetailRowProps) {
   return (
     <Collapsible.Root open={open} render={<tr aria-hidden={!open || undefined} />}>
       <td colSpan={colSpan} className="p-0">
@@ -352,6 +345,14 @@ export function flattenTree<Row>(
   });
 }
 
+export type TreeCellProps = {
+  node: TreeNode;
+  label: string;
+  loading: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+};
+
 /** 树形表格的第一列：每一级往里 20，没有下级的也留着箭头的位置 */
 export function TreeCell({
   node: { level, open },
@@ -359,13 +360,7 @@ export function TreeCell({
   loading,
   onToggle,
   children,
-}: {
-  node: TreeNode;
-  label: string;
-  loading: boolean;
-  onToggle: () => void;
-  children: ReactNode;
-}) {
+}: TreeCellProps) {
   return (
     <div className="flex items-center gap-1.5" style={{ paddingLeft: (level - 1) * 20 }}>
       {open === undefined ? (
@@ -419,19 +414,15 @@ const levelOf = (row?: Element | null) => Number(row?.getAttribute("aria-level")
 const FOCUSABLE =
   "a[href], button:enabled, input:enabled:not([aria-hidden=true]), textarea:enabled, [tabindex]:not([tabindex='-1'])";
 
-/** 数据行。整行在编辑时：焦点进到第一个输入框，回车保存，Esc 取消，退出后回到原来那一格 */
-export function BodyRow({
-  editing,
-  saving,
-  onSave,
-  onCancel,
-  ...rest
-}: Omit<ComponentProps<"tr">, "ref"> & {
+export type BodyRowProps = Omit<ComponentProps<"tr">, "ref"> & {
   editing: boolean;
   saving?: boolean;
   onSave?: () => void;
   onCancel?: () => void;
-}) {
+};
+
+/** 数据行。整行在编辑时：焦点进到第一个输入框，回车保存，Esc 取消，退出后回到原来那一格 */
+export function BodyRow({ editing, saving, onSave, onCancel, ...rest }: BodyRowProps) {
   const row = useRef<HTMLTableRowElement>(null);
   /** 进入编辑前，焦点在第几格 */
   const from = useRef<number>(undefined);

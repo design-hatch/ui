@@ -21,6 +21,17 @@ export type Resize = {
   fit: (left: string) => void;
 };
 
+export type TableHeaderProps<Row> = {
+  columns: readonly TableColumn<Row>[];
+  sort: TableSort | undefined;
+  onSortChange: ((sort: TableSort) => void) | undefined;
+  resize: Resize;
+  /** 全选的复选框；没有复选框列时是 null */
+  select: ReactNode;
+  /** 最后一列放行内操作 */
+  actions: boolean;
+};
+
 /**
  * 表头的一行。整行只停一次 Tab，←→ 换列，回车或空格排序，Shift 加 ←→ 改这一列右边的边。
  * 全选用 ⌘A，所以表头的复选框不占 Tab
@@ -32,16 +43,7 @@ export function TableHeader<Row>({
   resize,
   select,
   actions,
-}: {
-  columns: readonly TableColumn<Row>[];
-  sort: TableSort | undefined;
-  onSortChange: ((sort: TableSort) => void) | undefined;
-  resize: Resize;
-  /** 全选的复选框；没有复选框列时是 null */
-  select: ReactNode;
-  /** 最后一列放行内操作 */
-  actions: boolean;
-}) {
+}: TableHeaderProps<Row>) {
   const row = useRef<HTMLDivElement>(null);
   const buttons = () => [...(row.current?.querySelectorAll<HTMLElement>("[data-head]") ?? [])];
   const [last, setLast] = useState<string>();
@@ -166,18 +168,15 @@ export function TableHeader<Row>({
   );
 }
 
-/** 列右边的边，能拖的地方宽 8。平时不露，停上去是一条短线，拖的时候一直通到最后一行 */
-function Edge({
-  left,
-  resize,
-  dragging,
-  onDraggingChange,
-}: {
+type EdgeProps = {
   left: string;
   resize: Resize;
   dragging: boolean;
   onDraggingChange: (dragging: boolean) => void;
-}) {
+};
+
+/** 列右边的边，能拖的地方宽 8。平时不露，停上去是一条短线，拖的时候一直通到最后一行 */
+function Edge({ left, resize, dragging, onDraggingChange }: EdgeProps) {
   const drag = usePointerDrag<string>({
     instant: true,
     onMove: (key, at, from) => {

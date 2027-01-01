@@ -26,6 +26,15 @@ export type PickerFieldBase = {
   className?: string;
 };
 
+export type PickerFieldProps = Omit<PickerFieldBase, "clearable"> &
+  Pick<PickerBoxProps, "picked" | "onRemove" | "onClear"> & {
+    /** 提交表单时给出的值 */
+    values: readonly string[];
+    /** 打开时焦点放在面板里的哪里，选择器。前面的找不到再找后面的 */
+    focusOn: readonly string[];
+    children: (close: () => void) => ReactNode;
+  };
+
 /**
  * 级联选择、树选择的框和浮层：框的样子和下拉选择、多选一样，浮层里放各自的面板。
  * 读屏把它当成一个下拉框，会念现在选的是什么
@@ -44,14 +53,7 @@ export function PickerField({
   className,
   "aria-label": label,
   children,
-}: Omit<PickerFieldBase, "clearable"> &
-  Pick<PickerBoxProps, "picked" | "onRemove" | "onClear"> & {
-    /** 提交表单时给出的值 */
-    values: readonly string[];
-    /** 打开时焦点放在面板里的哪里，选择器。前面的找不到再找后面的 */
-    focusOn: readonly string[];
-    children: (close: () => void) => ReactNode;
-  }) {
+}: PickerFieldProps) {
   const box = useRef<HTMLDivElement>(null);
   const popup = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);

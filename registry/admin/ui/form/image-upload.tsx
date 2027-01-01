@@ -259,20 +259,16 @@ function Tile({ image, onView, onRetry, onRemove }: TileProps) {
   );
 }
 
-/** 盖在图片上的图标按钮。图标小，点按的范围往外扩 6 */
-const MediaButton = ({
-  icon: Icon,
-  label,
-  name,
-  size,
-  onClick,
-}: {
+type MediaButtonProps = {
   icon: IconComponent;
   label: string;
   name: string;
   size: number;
   onClick: () => void;
-}) => (
+};
+
+/** 盖在图片上的图标按钮。图标小，点按的范围往外扩 6 */
+const MediaButton = ({ icon: Icon, label, name, size, onClick }: MediaButtonProps) => (
   <Tooltip label={label} placement="right">
     <button
       type="button"

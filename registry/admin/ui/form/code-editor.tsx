@@ -256,6 +256,17 @@ export function CodeEditor({
   );
 }
 
+type SettingsProps = {
+  view: { readonly current: EditorView | null };
+  editable: boolean;
+  disabled: boolean;
+  readOnly: boolean;
+  invalid: boolean;
+  label: string | undefined;
+  labelledBy: string | undefined;
+  describedBy: string | undefined;
+};
+
 /** 能不能改、读屏念什么。这些要写到 CodeMirror 自己的元素上，所以画不出东西 */
 function Settings({
   view,
@@ -266,16 +277,7 @@ function Settings({
   label,
   labelledBy,
   describedBy,
-}: {
-  view: { readonly current: EditorView | null };
-  editable: boolean;
-  disabled: boolean;
-  readOnly: boolean;
-  invalid: boolean;
-  label: string | undefined;
-  labelledBy: string | undefined;
-  describedBy: string | undefined;
-}) {
+}: SettingsProps) {
   useEffect(() => {
     const attributes = {
       "aria-label": label,
@@ -304,13 +306,12 @@ function Settings({
   return null;
 }
 
-function CopyButton({
-  view,
-  disabled,
-}: {
+type CopyButtonProps = {
   view: { readonly current: EditorView | null };
   disabled: boolean;
-}) {
+};
+
+function CopyButton({ view, disabled }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;

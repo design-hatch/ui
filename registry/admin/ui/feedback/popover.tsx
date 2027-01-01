@@ -12,6 +12,15 @@ export type PopoverPlacement = {
   align?: "start" | "center" | "end";
 };
 
+export type PopoverPanelProps = PopoverPlacement &
+  Omit<ComponentProps<typeof BasePopover.Popup>, "className"> & {
+    /** 贴着谁，不传就是触发它的按钮 */
+    anchor?: Element | null;
+    /** 四周不留白，由内容自己写 */
+    bare?: boolean;
+    className?: string;
+  };
+
 /** 气泡卡片和气泡确认共用的一块：位置、底色、动效 */
 export function PopoverPanel({
   side = "bottom",
@@ -20,14 +29,7 @@ export function PopoverPanel({
   bare = false,
   className,
   ...rest
-}: PopoverPlacement &
-  Omit<ComponentProps<typeof BasePopover.Popup>, "className"> & {
-    /** 贴着谁，不传就是触发它的按钮 */
-    anchor?: Element | null;
-    /** 四周不留白，由内容自己写 */
-    bare?: boolean;
-    className?: string;
-  }) {
+}: PopoverPanelProps) {
   return (
     <BasePopover.Portal>
       <BasePopover.Positioner

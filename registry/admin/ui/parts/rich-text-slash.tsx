@@ -238,19 +238,15 @@ export function useSlashMenu(onImage: ((editor: Editor) => void) | undefined) {
   };
 }
 
-function Option({
-  id,
-  item: { label, icon: Icon },
-  active,
-  onActive,
-  onChoose,
-}: {
+type OptionProps = {
   id: string;
   item: SlashItem;
   active: boolean;
   onActive: () => void;
   onChoose: () => void;
-}) {
+};
+
+function Option({ id, item: { label, icon: Icon }, active, onActive, onChoose }: OptionProps) {
   const row = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (active) row.current?.scrollIntoView({ block: "nearest" });

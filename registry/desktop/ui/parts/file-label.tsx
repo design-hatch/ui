@@ -13,17 +13,15 @@ export const showWhole = (name: string) => (event: { currentTarget: HTMLElement 
   event.currentTarget.title = head && head.scrollWidth > head.clientWidth ? name : "";
 };
 
-/** 文件名：一行放不下时截掉中间，留着最后两个字和后缀，例如“新版首页…终稿.docx”。鼠标停上去写全名 */
-export function FileLabel({
-  name,
-  folder = false,
-  className,
-}: {
+export type FileLabelProps = {
   name: string;
   /** 文件夹没有后缀，名称里有点也不拆 */
   folder?: boolean;
   className?: string;
-}) {
+};
+
+/** 文件名：一行放不下时截掉中间，留着最后两个字和后缀，例如“新版首页…终稿.docx”。鼠标停上去写全名 */
+export function FileLabel({ name, folder = false, className }: FileLabelProps) {
   // 名称里真的有换行时写成一行，不然只看得到第一行
   const line = name.replace(/\s*[\r\n]+\s*/g, " ");
   const { head, tail } = labelParts(splitName(line, folder), folder);

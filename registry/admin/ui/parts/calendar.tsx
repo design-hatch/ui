@@ -23,19 +23,16 @@ import {
 import { IconButton } from "@/components/ui/icon-button";
 import { cx, focusOuter, layer } from "@/components/ui/lib";
 
-/** 月历、月份上面的一行：标题，两边是前一个、后一个 */
-export function PanelHead({
-  title,
-  unit,
-  canGo,
-  onGo,
-}: {
+export type PanelHeadProps = {
   title: string;
   /** 一次翻一个月还是一年 */
   unit: "个月" | "年";
   canGo: (step: -1 | 1) => boolean;
   onGo: (step: -1 | 1) => void;
-}) {
+};
+
+/** 月历、月份上面的一行：标题，两边是前一个、后一个 */
+export function PanelHead({ title, unit, canGo, onGo }: PanelHeadProps) {
   const arrow = (step: -1 | 1) => (
     <IconButton
       size="sm"

@@ -74,6 +74,18 @@ export type ChartBaseProps = {
   className?: string;
 };
 
+export type ChartFrameProps = Pick<ChartBaseProps, "label" | "loading" | "empty" | "className"> & {
+  isEmpty: boolean;
+  height: number;
+  /** 内容多时跟着长高 */
+  grow?: boolean;
+  /** 和内容一样形状的骨架，默认是一排柱子 */
+  skeleton?: ReactNode;
+  /** 看不见的数据表 */
+  table?: ReactNode;
+  children: ReactNode;
+};
+
 /** 图表的外框：加载中、没有数据、有数据三种样子，高度都一样，换的时候不会跳 */
 export function ChartFrame({
   label,
@@ -86,17 +98,7 @@ export function ChartFrame({
   table,
   className,
   children,
-}: Pick<ChartBaseProps, "label" | "loading" | "empty" | "className"> & {
-  isEmpty: boolean;
-  height: number;
-  /** 内容多时跟着长高 */
-  grow?: boolean;
-  /** 和内容一样形状的骨架，默认是一排柱子 */
-  skeleton?: ReactNode;
-  /** 看不见的数据表 */
-  table?: ReactNode;
-  children: ReactNode;
-}) {
+}: ChartFrameProps) {
   return (
     <div
       // relative：不然看不见的数据表会把页面撑高
@@ -123,17 +125,15 @@ export function ChartFrame({
   );
 }
 
-/** 给读屏的数据表，看不见 */
-export const ChartTable = ({
-  label,
-  columns,
-  rows,
-}: {
+export type ChartTableProps = {
   label: string;
   /** 第一列是名称 */
   columns: readonly string[];
   rows: readonly (readonly string[])[];
-}) => (
+};
+
+/** 给读屏的数据表，看不见 */
+export const ChartTable = ({ label, columns, rows }: ChartTableProps) => (
   // 表格不听 1 像素的宽高，要在外面套一层才藏得住
   <div className="sr-only">
     <table>

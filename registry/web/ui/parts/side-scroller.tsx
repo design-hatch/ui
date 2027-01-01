@@ -3,20 +3,18 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { cx, focusEdge } from "@/components/ui/lib";
 
-/**
- * 放得下就是普通的一块，放不下时能横向滚动。真的放不下才停一次 Tab，停住后用方向键滚。
- * 里面直接放块级的内容，例如 <table>：靠它们的大小变化判断还放不放得下
- */
-export function SideScroller({
-  label,
-  className,
-  children,
-}: {
+export type SideScrollerProps = {
   /** 读屏念的名称 */
   label: string;
   className?: string;
   children: ReactNode;
-}) {
+};
+
+/**
+ * 放得下就是普通的一块，放不下时能横向滚动。真的放不下才停一次 Tab，停住后用方向键滚。
+ * 里面直接放块级的内容，例如 <table>：靠它们的大小变化判断还放不放得下
+ */
+export function SideScroller({ label, className, children }: SideScrollerProps) {
   const box = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState(true);
   useEffect(() => {

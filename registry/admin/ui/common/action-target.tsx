@@ -19,6 +19,16 @@ export type Target = {
 export const stretched =
   "outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-ui-border-focus";
 
+export type ActionTargetProps = Target & {
+  /** 一组里正在看的那一个 */
+  current?: boolean;
+  /** 点了是选中和取消时传 */
+  pressed?: boolean;
+  className?: string;
+  children: ReactNode;
+  ref?: Ref<HTMLElement>;
+};
+
 /** 有 href 时是链接，只有 onClick 时是按钮，都没有时只是文字 */
 export function ActionTarget({
   href,
@@ -29,15 +39,7 @@ export function ActionTarget({
   className,
   children,
   ref,
-}: Target & {
-  /** 一组里正在看的那一个 */
-  current?: boolean;
-  /** 点了是选中和取消时传 */
-  pressed?: boolean;
-  className?: string;
-  children: ReactNode;
-  ref?: Ref<HTMLElement>;
-}) {
+}: ActionTargetProps) {
   if (href !== undefined)
     return (
       <NavLink

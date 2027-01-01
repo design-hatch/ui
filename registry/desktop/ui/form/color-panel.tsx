@@ -229,17 +229,14 @@ function usePending<Value>(value: Value, onCommit: (value: NonNullable<Value>) =
 export const swatchEdge =
   "rounded-ui-sm inset-ring inset-ring-ui-bg-pressed forced-color-adjust-none";
 
-function Swatches({
-  swatches,
-  value,
-  onChoose,
-  className,
-}: {
+type SwatchesProps = {
   swatches: readonly ColorSwatch[];
   value: string | null;
   onChoose: (value: string) => void;
   className: string;
-}) {
+};
+
+function Swatches({ swatches, value, onChoose, className }: SwatchesProps) {
   return (
     <RadioGroup
       aria-label="常用颜色"
@@ -305,21 +302,17 @@ const placeOf = (box: DOMRect, { x, y }: Point) => ({
   y: clampPercent(((y - box.top - KNOB / 2) / (box.height - KNOB)) * 100),
 });
 
-/** 按住就开始调，松开才算数，Esc 换回按下之前的 */
-function useAdjust<Value>({
-  value,
-  input,
-  onMove,
-  onCommit,
-  onCancel,
-}: {
+type UseAdjustParams<Value> = {
   value: Value;
   /** 按下时焦点给谁，接着就能用方向键微调 */
   input: RefObject<HTMLInputElement | null>;
   onMove: (place: Point) => void;
   onCommit: () => void;
   onCancel: (before: Value) => void;
-}) {
+};
+
+/** 按住就开始调，松开才算数，Esc 换回按下之前的 */
+function useAdjust<Value>({ value, input, onMove, onCommit, onCancel }: UseAdjustParams<Value>) {
   /** 正按着拖。这时松开别的键、焦点走了都不算调完，不然按 Esc 换回来以后，存下的还是半路的 */
   const dragging = useRef(false);
   const settle = () => {
@@ -362,21 +355,18 @@ const MOVES: Record<string, { axis: "s" | "v"; by: number }> = {
 };
 const stepOf = (event: KeyboardEvent) => (event.shiftKey ? 10 : 1);
 
-/**
- * 取色区：左右是饱和度，上下是明度。取色点里放两个看不见的滑块，读屏分开念，
- * 键盘只停一次 Tab，左右键和上下键各调各的，按住 Shift 一次走 10
- */
-function Area({
-  hsv,
-  onChange,
-  onCommit,
-  onCancel,
-}: {
+type AreaProps = {
   hsv: Hsv;
   onChange: (part: Partial<Hsv>) => void;
   onCommit: () => void;
   onCancel: (before: Hsv) => void;
-}) {
+};
+
+/**
+ * 取色区：左右是饱和度，上下是明度。取色点里放两个看不见的滑块，读屏分开念，
+ * 键盘只停一次 Tab，左右键和上下键各调各的，按住 Shift 一次走 10
+ */
+function Area({ hsv, onChange, onCommit, onCancel }: AreaProps) {
   const inputs = { s: useRef<HTMLInputElement>(null), v: useRef<HTMLInputElement>(null) };
   const handlers = useAdjust({
     value: hsv,
@@ -423,6 +413,18 @@ function Area({
   );
 }
 
+type TrackProps = {
+  label: string;
+  value: number;
+  max: number;
+  /** 读屏念的数值，带单位 */
+  spoken: (value: number) => string;
+  background: string;
+  onChange: (value: number) => void;
+  onCommit: () => void;
+  onCancel: (before: number) => void;
+};
+
 /** 色相、不透明度的一条 */
 function Track({
   label,
@@ -433,17 +435,7 @@ function Track({
   onChange,
   onCommit,
   onCancel,
-}: {
-  label: string;
-  value: number;
-  max: number;
-  /** 读屏念的数值，带单位 */
-  spoken: (value: number) => string;
-  background: string;
-  onChange: (value: number) => void;
-  onCommit: () => void;
-  onCancel: (before: number) => void;
-}) {
+}: TrackProps) {
   const input = useRef<HTMLInputElement>(null);
   const handlers = useAdjust({
     value,

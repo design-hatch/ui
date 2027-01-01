@@ -159,14 +159,7 @@ export function SelectField<Value extends string>({
 const MAX_ROWS = "max-h-[min(278px,calc(var(--available-height)-56px))]";
 const MAX_ROWS_WITH_FOOTER = "max-h-[min(278px,calc(var(--available-height)-100px))]";
 
-/** 选择面板 SelectPanel：放在 Select.Root 里。多选 MultiSelect 用的也是它 */
-export function SelectPanel<Value extends string>({
-  options,
-  loading,
-  search,
-  multiple = false,
-  footer,
-}: {
+export type SelectPanelProps<Value extends string> = {
   options: readonly (SelectOption<Value> | SelectGroup<Value>)[];
   loading: boolean;
   /** 带搜索。外面要包一层 Select.FilterProvider */
@@ -174,7 +167,16 @@ export function SelectPanel<Value extends string>({
   /** 选项前面带勾选 */
   multiple?: boolean;
   footer?: ReactNode;
-}) {
+};
+
+/** 选择面板 SelectPanel：放在 Select.Root 里。多选 MultiSelect 用的也是它 */
+export function SelectPanel<Value extends string>({
+  options,
+  loading,
+  search,
+  multiple = false,
+  footer,
+}: SelectPanelProps<Value>) {
   const empty = options.every((item) => "options" in item && item.options.length === 0);
   const row = (option: SelectOption<Value>) => (
     <Option key={option.value} {...option} multiple={multiple} />

@@ -82,21 +82,19 @@ function toggleCode(editor: Editor) {
   else chain.toggleCodeBlock().run();
 }
 
-/**
- * 富文本的工具栏。整条只停一次 Tab，方向键移动；窄的时候横着滚动，停到哪个就滚到哪个。
- * 点完焦点回到编辑区，接着写
- */
-export function RichTextToolbar({
-  editor,
-  disabled,
-  onImage,
-}: {
+export type RichTextToolbarProps = {
   /** 还没准备好时是 null，这时先画出来，点不动 */
   editor: Editor | null;
   disabled: boolean;
   /** 不传就没有图片按钮 */
   onImage?: (editor: Editor) => void;
-}) {
+};
+
+/**
+ * 富文本的工具栏。整条只停一次 Tab，方向键移动；窄的时候横着滚动，停到哪个就滚到哪个。
+ * 点完焦点回到编辑区，接着写
+ */
+export function RichTextToolbar({ editor, disabled, onImage }: RichTextToolbarProps) {
   const shown = useEditorState({ editor, selector: ({ editor: now }) => now && read(now) });
   // 刚准备好时，要等第一次操作才会通知过来，这之前自己读
   const look = shown ?? (editor ? read(editor) : NOTHING);

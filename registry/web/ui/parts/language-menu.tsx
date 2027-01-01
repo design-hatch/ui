@@ -14,15 +14,14 @@ export type Language = {
   href: string;
 };
 
-/** 页脚里的语言切换：每种语言是一个链接，搜索引擎也能顺着找到 */
-export function LanguageMenu({
-  languages,
-  current,
-}: {
+export type LanguageMenuProps = {
   languages: readonly Language[];
   /** 正在用的语言代码 */
   current: string;
-}) {
+};
+
+/** 页脚里的语言切换：每种语言是一个链接，搜索引擎也能顺着找到 */
+export function LanguageMenu({ languages, current }: LanguageMenuProps) {
   return (
     <Menu.Root modal={false}>
       <Menu.Trigger

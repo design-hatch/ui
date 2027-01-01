@@ -7,7 +7,7 @@ import { useFieldDisabled } from "@/components/ui/parts/form-item-context";
 import { cx } from "@/components/ui/lib";
 import { RadioMark, useRadioState } from "@/components/ui/radio";
 
-type CardProps = {
+type CardCommonProps = {
   title: string;
   /** 用一句话说明选它会怎样 */
   description?: ReactNode;
@@ -16,7 +16,7 @@ type CardProps = {
   className?: string;
 };
 
-export type OptionCardProps = CardProps &
+export type OptionCardProps = CardCommonProps &
   (
     | {
         /** 单选：放在 RadioGroup 里，选中哪个由它的 value 决定 */
@@ -37,7 +37,7 @@ export function OptionCard(props: OptionCardProps) {
   return props.checked === undefined ? <SingleCard {...props} /> : <MultipleCard {...props} />;
 }
 
-function SingleCard({ value, disabled: own, ...card }: CardProps & { value: string }) {
+function SingleCard({ value, disabled: own, ...card }: CardCommonProps & { value: string }) {
   const { checked, disabled } = useRadioState(value, own);
   return (
     <Card
@@ -78,18 +78,13 @@ function MultipleCard({
   );
 }
 
-function Card({
-  title,
-  description,
-  checked,
-  disabled,
-  className,
-  mark,
-}: CardProps & {
+type CardProps = CardCommonProps & {
   checked: boolean;
   disabled: boolean;
   mark: (ids: { labelId: string; descriptionId?: string }) => ReactNode;
-}) {
+};
+
+function Card({ title, description, checked, disabled, className, mark }: CardProps) {
   const id = useId();
   const labelId = `${id}-label`;
   const descriptionId = description ? `${id}-description` : undefined;
