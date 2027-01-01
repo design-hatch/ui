@@ -1,14 +1,26 @@
-import { Download, Ellipsis, ListFilter, Plus, Share2, Star, StarOff, Trash2 } from "lucide-react";
+import {
+  Download,
+  Ellipsis,
+  Image,
+  ListFilter,
+  Plus,
+  Share2,
+  Star,
+  StarOff,
+  Trash2,
+} from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Breadcrumb } from "@ui/desktop/breadcrumb";
 import { Button } from "@ui/desktop/button";
-import { Card, CardGrid } from "@ui/desktop/card";
+import { Card, CardTitle } from "@ui/desktop/card";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { DropCover } from "@ui/desktop/drop-zone";
 import { DropdownMenu, MenuCheck, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
 import { EmptyState } from "@ui/desktop/empty-state";
 import { tabStopIn } from "@ui/desktop/focus-return";
+import { Grid } from "@ui/desktop/grid";
 import { IconButton } from "@ui/desktop/icon-button";
+import { ImageFill } from "@ui/desktop/image-fill";
 import { cx } from "@ui/desktop/lib";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { SegmentedControl } from "@ui/desktop/segmented-control";
@@ -272,12 +284,7 @@ export function MediaLibrary({
       groups.map(({ month, photos: all, shown: list }) => ({
         title: monthLabel(month, now),
         detail: `${all.length} 张`,
-        items: list.map(({ id, name, taken, src }) => ({
-          key: id,
-          title: name,
-          description: takenText(taken, now),
-          cover: src,
-        })),
+        items: list.map((photo) => ({ ...photo, key: photo.id, label: photo.name })),
       })),
     [groups, now],
   );
@@ -347,14 +354,15 @@ export function MediaLibrary({
               )
             }
           >
-            <CardGrid
+            <Grid
               label="照片"
               // 看大图时留在原处，回来还停在那里
               inert={!!open}
               className={cx("min-h-0 flex-1", open && "invisible")}
               groups={cards}
-              coverHeight={library.size.cover}
-              minWidth={library.size.min}
+              // 封面以外还有：上下各 8、名称一行 28
+              itemHeight={library.size.cover + 44}
+              minItemWidth={library.size.min}
               selected={library.selected}
               onSelectedChange={setSelected}
               hidden={library.isHidden}
@@ -365,10 +373,12 @@ export function MediaLibrary({
               onRename={library.rename}
               renaming={library.renaming}
               onRenamingChange={library.setRenaming}
-              actions={(id) => {
-                const photo = shown.find((one) => one.id === id);
-                return (
-                  photo && (
+              empty={empty}
+            >
+              {(photo) => (
+                <Card
+                  header={<ImageFill src={photo.src} icon={Image} className="w-full" />}
+                  actions={
                     <DropdownMenu
                       align="end"
                       trigger={
@@ -380,13 +390,14 @@ export function MediaLibrary({
                         />
                       }
                     >
-                      {menu(library.selected.has(id) ? chosen : [photo])}
+                      {menu(library.selected.has(photo.id) ? chosen : [photo])}
                     </DropdownMenu>
-                  )
-                );
-              }}
-              empty={empty}
-            />
+                  }
+                >
+                  <CardTitle trailing={takenText(photo.taken, now)}>{photo.name}</CardTitle>
+                </Card>
+              )}
+            </Grid>
           </ContextMenu>
         )}
         {open && (
@@ -433,12 +444,13 @@ function PhotoYears({
               {months.map(({ month, photos }) => (
                 <Card
                   key={month}
-                  title={monthLabel(month, year)}
-                  description={`${photos.length} 张`}
-                  cover={photos[0]?.src ?? null}
-                  coverHeight={160}
                   onClick={() => onOpen(month)}
-                />
+                  header={
+                    <ImageFill src={photos[0]?.src ?? null} icon={Image} className="h-40 w-full" />
+                  }
+                >
+                  <CardTitle trailing={`${photos.length} 张`}>{monthLabel(month, year)}</CardTitle>
+                </Card>
               ))}
             </div>
           </section>

@@ -1,14 +1,13 @@
 "use client";
 
 import { Folder } from "lucide-react";
-import type { ComponentProps, ReactNode } from "react";
-import { contentSelected, cx, type IconComponent, placeSelected } from "../common/lib.ts";
+import { type ComponentProps, useMemo } from "react";
+import { ImageFill } from "../common/image-fill.tsx";
+import { cx, type IconComponent } from "../common/lib.ts";
 import { iconOfFile } from "../parts/file-icon.ts";
 import { FileLabel } from "../parts/file-label.tsx";
-import { FilesGrid, type GridProps } from "../parts/files-grid.tsx";
-import { itemDrop, itemFocus, itemPicked } from "../parts/item-look.ts";
-import { RenameField } from "../parts/rename-field.tsx";
-import { ImageFill } from "../common/image-fill.tsx";
+import { itemDrop } from "../parts/item-look.ts";
+import { Grid, type GridGroup, GridItem, type GridProps, GridTitle } from "./grid.tsx";
 
 export type FileContent = {
   /** 带后缀的文件名，图标按后缀选 */
@@ -31,8 +30,6 @@ export type FileItemProps = FileContent &
     /** 正拖着东西停在这个文件夹上，松手就放进来 */
     dropping?: boolean;
     disabled?: boolean;
-    /** 正在改名时，换掉名称的输入框 */
-    field?: ReactNode;
   };
 
 /**
@@ -49,29 +46,16 @@ export function FileItem({
   cut = false,
   dropping = false,
   disabled = false,
-  field,
   className,
   ...rest
 }: FileItemProps) {
   const Icon = icon ?? (folder ? Folder : iconOfFile(name));
   return (
-    <div
+    <GridItem
       {...rest}
-      data-picked={selected || undefined}
-      className={cx(
-        "relative flex min-w-0 flex-col items-center gap-1 rounded-ui-lg p-2 select-none",
-        itemFocus,
-        dropping
-          ? itemDrop
-          : field
-            ? "bg-ui-brand-muted"
-            : selected
-              ? contentSelected
-              : !disabled && "hover:bg-ui-bg-hover",
-        itemPicked,
-        cut && "opacity-50",
-        className,
-      )}
+      selected={selected}
+      disabled={disabled}
+      className={cx(dropping && itemDrop, cut && "opacity-50", className)}
     >
       {src === undefined ? (
         <span className="flex h-24 w-full shrink-0 items-center justify-center">
@@ -94,17 +78,9 @@ export function FileItem({
           className={cx("h-24 w-full shrink-0", disabled && "opacity-50")}
         />
       )}
-      {field ?? (
-        <span
-          data-name=""
-          className={cx(
-            "flex min-h-6 max-w-full items-center rounded-ui-sm px-2 text-ui-sm",
-            disabled ? "text-ui-text-disabled" : selected ? placeSelected : "text-ui-text-primary",
-          )}
-        >
-          <FileLabel name={name} folder={folder} />
-        </span>
-      )}
+      <GridTitle>
+        <FileLabel name={name} folder={folder} />
+      </GridTitle>
       {/* 没有说明的也留着这一行的高度，一排里才对得齐 */}
       <span
         className={cx(
@@ -114,7 +90,7 @@ export function FileItem({
       >
         {detail}
       </span>
-    </div>
+    </GridItem>
   );
 }
 
@@ -125,45 +101,51 @@ export type FileEntry = FileContent & {
   disabled?: boolean;
 };
 
-export type FileGridProps = GridProps<FileEntry>;
+export type FileGridProps = Omit<
+  GridProps<FileEntry & { label: string }>,
+  "items" | "groups" | "children" | "itemHeight" | "minItemWidth" | "gap" | "padded" | "role"
+> &
+  (
+    | { items: readonly FileEntry[]; groups?: undefined }
+    | { items?: undefined; groups: readonly GridGroup<FileEntry>[] }
+  );
 
-/** 预览 96、名称 24、说明 18，中间各隔 4，上下各留 8 */
-const FILE_SHAPE = { height: 162, min: 144, gap: 16, top: 16, bottom: 16, side: 16 };
-
-const toFile = ({ key, name, folder, disabled }: FileEntry) => ({
-  key,
-  label: name,
-  folder,
-  disabled,
-});
+const labelled = (file: FileEntry) => ({ ...file, label: file.name });
 
 /**
  * 文件宫格 FileGrid：一格最窄 144，放得下几格就几格。单击选中、双击打开，从空白处拖是框选；
  * 按键、改名、剪切、拖进文件夹和表格、树一样。右键菜单套在外面，一整块只包一层
  */
-export function FileGrid(props: FileGridProps) {
+export function FileGrid({ items, groups, ...props }: FileGridProps) {
+  const entries = useMemo(
+    () =>
+      groups
+        ? { groups: groups.map((group) => ({ ...group, items: group.items.map(labelled) })) }
+        : { items: items.map(labelled) },
+    [items, groups],
+  );
   return (
-    <FilesGrid<FileEntry> {...props} role="listbox" shape={FILE_SHAPE} toItem={toFile}>
-      {(
-        // 只取用得到的，页面数据里别的字段不能铺到元素上
-        { key, name, detail, folder, src, icon, disabled },
-        { props: place, picked, dropping, faded, rename },
-      ) => (
+    <Grid
+      {...props}
+      {...entries}
+      role="listbox"
+      padded
+      gap={16}
+      minItemWidth={144}
+      // 预览 96、名称 24、说明 18，中间各隔 4，上下各留 8
+      itemHeight={162}
+    >
+      {/* 只取用得到的，页面数据里别的字段不能铺到元素上 */}
+      {({ name, detail, folder, src, icon, disabled }) => (
         <FileItem
-          key={key}
           name={name}
           detail={detail}
           folder={folder}
           src={src}
           icon={icon}
-          {...place}
           disabled={disabled}
-          selected={picked}
-          dropping={dropping}
-          cut={faded}
-          field={rename && <RenameField {...rename} center />}
         />
       )}
-    </FilesGrid>
+    </Grid>
   );
 }

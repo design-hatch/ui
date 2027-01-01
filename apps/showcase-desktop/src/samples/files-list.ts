@@ -38,9 +38,9 @@ export const FILES_PHOTOS = [12, 11, 10].map((month, group) => ({
   detail: `${[9, 14, 6][group]} 张`,
   items: Array.from({ length: [9, 14, 6][group] ?? 0 }, (_, index) => ({
     key: `${month}-${index}`,
-    title: `${TITLES[(index + group) % 4]} ${index + 1}`,
-    description: `${month}-${String(28 - index * 2).padStart(2, "0")}`,
-    cover: SOURCES[(index + group) % 4] ?? null,
+    label: `${TITLES[(index + group) % 4]} ${index + 1}`,
+    date: `${month}-${String(28 - index * 2).padStart(2, "0")}`,
+    src: SOURCES[(index + group) % 4] ?? null,
   })),
 }));
 

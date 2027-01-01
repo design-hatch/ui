@@ -73,6 +73,7 @@ export default {
         "list-item": { title: "列表项 ListItem" },
         "tree": { title: "树 Tree" },
         "table": { title: "表格 Table、表格行 TableRow" },
+        "grid": { title: "宫格 Grid" },
         "card": { title: "卡片 Card" },
         "setting-row": { title: "设置项 SettingRow、设置组 SettingGroup" },
         "accordion": { title: "折叠面板 Accordion" },

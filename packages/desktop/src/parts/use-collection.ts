@@ -2,6 +2,7 @@
 
 import {
   type ClipboardEvent,
+  type ComponentProps,
   type CSSProperties,
   type DragEvent,
   type FocusEvent,
@@ -140,6 +141,10 @@ export type CollectionProps = {
   hidden?: Hidden;
 };
 
+/** 选中、改名、拖动这一套参数，再加上能铺在最外层的属性：右键菜单套在外面时要用 */
+export type CollectionBoxProps = CollectionProps &
+  Omit<ComponentProps<"div">, keyof CollectionProps | "children" | "role">;
+
 const OWN: Record<keyof CollectionProps, true> = {
   label: true,
   selected: true,
@@ -221,6 +226,8 @@ type RowProps = {
   "aria-rowindex"?: number;
   "aria-posinset"?: number;
   "aria-setsize"?: number;
+  /** 这一组的标题，跟着第一项念 */
+  "aria-description"?: string;
   draggable?: boolean;
   style: CSSProperties;
 };

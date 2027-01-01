@@ -1,5 +1,6 @@
 import { Check, Inbox, Plus, SearchX, Trash2, Undo2 } from "lucide-react";
 import { memo, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Card } from "@ui/desktop/card";
 import { Checkbox } from "@ui/desktop/checkbox";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { MenuItem } from "@ui/desktop/dropdown-menu";
@@ -108,7 +109,7 @@ export function Today({ todos, query = "", now, onAdd, onDoneChange, onRemove }:
                 )
               }
             >
-              <div className="overflow-clip rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm forced-colors:outline">
+              <Card className="overflow-clip" classNames={{ content: "gap-0 p-0" }}>
                 {shown.length ? (
                   <ul ref={list} aria-label="今天的事" className="flex flex-col py-1">
                     {shown.map((todo) => (
@@ -123,7 +124,7 @@ export function Today({ todos, query = "", now, onAdd, onDoneChange, onRemove }:
                     announce
                   />
                 )}
-              </div>
+              </Card>
             </ContextMenu>
           </div>
         </div>

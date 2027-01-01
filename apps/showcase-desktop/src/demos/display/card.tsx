@@ -1,10 +1,12 @@
-import { Copy, Ellipsis, Folder, LayoutTemplate, Pencil, Trash2 } from "lucide-react";
+import { Copy, Ellipsis, Folder, Image, LayoutTemplate, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { Card, type CardEntry, CardGrid } from "@ui/desktop/card";
+import { Avatar } from "@ui/desktop/avatar";
+import { Card, CardDescription, type CardProps, CardTitle } from "@ui/desktop/card";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
 import { IconButton } from "@ui/desktop/icon-button";
+import { ImageFill } from "@ui/desktop/image-fill";
+import { List, ListItem } from "@ui/desktop/list-item";
 import { Row } from "../../row";
-import { FILES_PHOTOS } from "../../samples/files-list";
 import { FILES_BROKEN, FILES_PICTURES } from "../../samples/files-pictures";
 
 function CardMore({ onCover = false }: { onCover?: boolean }) {
@@ -30,89 +32,39 @@ function CardMore({ onCover = false }: { onCover?: boolean }) {
   );
 }
 
-function CardGridPhotos() {
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(["12-1"]));
-  const [said, setSaid] = useState("还没打开");
-  return (
-    <div className="flex w-full flex-col gap-2">
-      <CardGrid
-        label="照片"
-        className="h-120 w-full"
-        groups={FILES_PHOTOS}
-        selected={selected}
-        onSelectedChange={setSelected}
-        onOpen={(key) => setSaid(`打开了 ${key}`)}
-        actions={() => <CardMore onCover />}
-      />
-      <span role="status" className="text-ui-sm text-ui-text-secondary">
-        {said}。已选 {selected.size} 张
-      </span>
-    </div>
-  );
-}
-
-const CARD_TEMPLATES: readonly CardEntry[] = ["会议记录", "项目计划", "周报", "读书笔记"].map(
-  (title, index) => ({
-    key: title,
-    title,
-    description: `用过 ${index * 3 + 2} 次`,
-    icon: index === 1 ? Folder : LayoutTemplate,
-    disabled: index === 3,
-  }),
+/** 高 128 的封面，没有图时是渐变的占位 */
+const CardCover = ({ src = null }: { src?: string | null }) => (
+  <ImageFill src={src} icon={Image} className="h-32 w-full" />
 );
 
-function CardGridTemplates() {
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(["会议记录"]));
-  const [names, setNames] = useState<Record<string, string>>({});
-  return (
-    <CardGrid
-      label="模板"
-      className="w-full"
-      coverHeight={null}
-      multiple={false}
-      items={CARD_TEMPLATES.map((card) => ({ ...card, title: names[card.key] ?? card.title }))}
-      selected={selected}
-      onSelectedChange={setSelected}
-      onRename={(key, name) => setNames({ ...names, [key]: name })}
-      actions={() => <CardMore />}
-    />
-  );
-}
+const CardPhoto = (props: Omit<CardProps, "children">) => (
+  <Card className="w-52" header={<CardCover />} {...props}>
+    <CardTitle trailing="昨天更新">卡片标题</CardTitle>
+  </Card>
+);
+
+const CardFolder = (props: Omit<CardProps, "children">) => (
+  <Card className="w-52" {...props}>
+    <CardTitle leading={<Folder size={16} />}>卡片标题</CardTitle>
+    <CardDescription>12 个文件，昨天更新</CardDescription>
+  </Card>
+);
 
 export function CardDemo() {
   const [picked, setPicked] = useState("noon");
   const [opened, setOpened] = useState(0);
+  const open = () => setOpened(opened + 1);
   return (
     <>
       <Row label="带封面">
-        <Card className="w-52" title="卡片标题" description="昨天更新" cover={null} />
-        <Card
-          className="w-52"
-          title="卡片标题"
-          description="昨天更新"
-          cover={null}
-          onClick={() => setOpened(opened + 1)}
-          actions={<CardMore onCover />}
-        />
-        <Card className="w-52" title="卡片标题" description="昨天更新" cover={null} selected />
+        <CardPhoto />
+        <CardPhoto onClick={open} actions={<CardMore onCover />} />
+        <CardPhoto selected />
       </Row>
       <Row label="纯文字">
-        <Card className="w-52" title="卡片标题" description="12 个文件，昨天更新" icon={Folder} />
-        <Card
-          className="w-52"
-          title="卡片标题"
-          description="12 个文件，昨天更新"
-          icon={Folder}
-          onClick={() => setOpened(opened + 1)}
-          actions={<CardMore />}
-        />
-        <Card
-          className="w-52"
-          title="卡片标题"
-          description="12 个文件，昨天更新"
-          icon={Folder}
-          selected
-        />
+        <CardFolder />
+        <CardFolder onClick={open} actions={<CardMore />} />
+        <CardFolder selected />
         <span className="text-ui-sm text-ui-text-secondary">中间的能点，点了 {opened} 次</span>
       </Row>
       <Row label="点了选中">
@@ -120,44 +72,53 @@ export function CardDemo() {
           <Card
             key={key}
             className="w-52"
-            title={{ dawn: "清晨", noon: "正午", dusk: "傍晚" }[key]}
-            cover={FILES_PICTURES[key]}
-            coverHeight={112}
             selected={picked === key}
             onClick={() => setPicked(key)}
-          />
+            header={<ImageFill src={FILES_PICTURES[key]} icon={Image} className="h-28 w-full" />}
+          >
+            <CardTitle>{{ dawn: "清晨", noon: "正午", dusk: "傍晚" }[key]}</CardTitle>
+          </Card>
         ))}
       </Row>
       <Row label="特殊情况">
-        <Card
-          className="w-52"
-          title="图片没加载出来"
-          description="12-20"
-          cover={FILES_BROKEN}
-          onClick={() => {}}
-        />
-        <Card
-          className="w-52"
-          title="名称特别长的一个模板，一行放不下"
-          description="2026 年 12 月 20 日更新"
-          cover={FILES_PICTURES.snow}
-          href="#card"
-        />
-        <Card
-          className="w-52"
-          title="名称特别长的一个模板，一行放不下"
-          description="一共 1,280 个文件，2026 年 12 月 20 日更新"
-          icon={LayoutTemplate}
-          href="#card"
-          actions={<CardMore />}
-        />
-        <Card className="w-52" title="只有标题" icon={LayoutTemplate} />
+        <Card className="w-52" header={<CardCover src={FILES_BROKEN} />} onClick={() => {}}>
+          <CardTitle trailing="12-20">图片没加载出来</CardTitle>
+        </Card>
+        <Card className="w-52" header={<CardCover src={FILES_PICTURES.snow} />} href="#card">
+          <CardTitle trailing="2026 年 12 月 20 日更新">名称特别长的一个模板，一行放不下</CardTitle>
+        </Card>
+        <Card className="w-52" href="#card" actions={<CardMore />}>
+          <CardTitle leading={<LayoutTemplate size={16} />}>
+            名称特别长的一个模板，一行放不下
+          </CardTitle>
+          <CardDescription>一共 1,280 个文件，2026 年 12 月 20 日更新</CardDescription>
+        </Card>
+        <Card className="w-52">
+          <CardTitle leading={<LayoutTemplate size={16} />}>只有标题</CardTitle>
+        </Card>
       </Row>
-      <Row label="按月分组的宫格">
-        <CardGridPhotos />
+      <Row label="底下再加一行">
+        <Card
+          className="w-52"
+          onClick={open}
+          footer={
+            <>
+              <Avatar name="李四" size="sm" />
+              <span className="text-ui-xs text-ui-text-secondary">李四负责</span>
+            </>
+          }
+        >
+          <CardTitle>项目计划</CardTitle>
+          <CardDescription>还有 3 天到期</CardDescription>
+        </Card>
       </Row>
-      <Row label="只选一个，能改名">
-        <CardGridTemplates />
+      <Row label="当面板用，里面自己排">
+        <Card className="w-76" classNames={{ content: "p-2" }}>
+          <List label="最近打开">
+            <ListItem icon={LayoutTemplate} title="会议记录" trailing="昨天" onClick={open} />
+            <ListItem icon={Folder} title="项目资料" trailing="12-18" onClick={open} />
+          </List>
+        </Card>
       </Row>
     </>
   );

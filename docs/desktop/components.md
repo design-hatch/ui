@@ -51,6 +51,7 @@
 | 展示 | 树 Tree                                | `tree.tsx`              |
 | 展示 | 表格 Table、表格行 TableRow            | `table.tsx`             |
 | 展示 | 卡片 Card                              | `card.tsx`              |
+| 展示 | 宫格 Grid                              | `grid.tsx`              |
 | 展示 | 设置项 SettingRow、设置组 SettingGroup | `setting-row.tsx`       |
 | 展示 | 折叠面板 Accordion                     | `accordion.tsx`         |
 | 展示 | 属性面板 PropertyPanel                 | `property-panel.tsx`    |
@@ -97,8 +98,9 @@
 ## 用之前要知道的
 
 - 组件不知道外面是 Electron、Tauri 还是浏览器。窗口有没有焦点自己看得到，全屏、窗口按钮和 macOS 圆钮的位置通过 `WindowFrame` 的参数接，见[接到外壳](shell.md)。
-- 表格、列表、树和文件宫格的选中、改名和拖动是同一套参数，写在 `parts/use-collection.ts` 的 `CollectionProps` 里，几千行也不用另加虚拟滚动的库。排序、筛选和改完后的保存由页面做。
+- 表格、列表、树和宫格的选中、改名和拖动是同一套参数，写在 `parts/use-collection.ts` 的 `CollectionProps` 里，几千行也不用另加虚拟滚动的库。排序、筛选和改完后的保存由页面做。
 - 列表里的一行，只有图标和文字的用 `ListItem`；要放头像、图片、徽标的用 `ListRow`，里面写 `ListTitle` 和 `ListDescription`，改名、整行能点都由 `ListTitle` 接。
+- 卡片的名称写 `CardTitle`，整张能点时链接就是它。一批里能选、能拖的放进 `Grid`，格子里放 `Card` 或 `GridItem`，选中、改名的样子它们自己从 `Grid` 读，不用传。
 - 菜单、按钮、工具栏和命令面板里各项的 `shortcut` 只是写出来，按键用 `useShortcut()` 另外接。搜索框、前进后退、打开命令面板的那一个，写了就能按。
 - 对话框里的必填由页面判断：`primary.onClick` 里把报错交给输入框的 `error`，再返回 `false`，对话框留着，焦点停到第一个出错的格子。
 - 拖进来、粘贴进来的文件只检查格式和大小，交给页面的是浏览器的 `File`。要文件在磁盘上的位置，由外壳取。

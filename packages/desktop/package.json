@@ -41,6 +41,7 @@
     "./file-name": "./src/common/file-name.ts",
     "./floating-bar": "./src/window/floating-bar.tsx",
     "./focus-return": "./src/common/focus-return.ts",
+    "./grid": "./src/display/grid.tsx",
     "./hotkey-field": "./src/form/hotkey-field.tsx",
     "./icon-button": "./src/basic/icon-button.tsx",
     "./image-fill": "./src/common/image-fill.tsx",
