@@ -45,8 +45,8 @@ const LEADINGS: readonly { name: string; props: Pick<TextFieldProps, "icon" | "l
   { name: "前面放头像", props: { leading: <Avatar name="张三" size="sm" /> } },
 ];
 
-/** 框里的后面 */
-const TRAILINGS: readonly { name: string; node?: ReactNode }[] = [
+/** 框里的后面。放按钮时关掉清除图标，不然一写字按钮就让给它了 */
+const TRAILINGS: readonly { name: string; node?: ReactNode; clearable?: false }[] = [
   { name: "后面不放" },
   { name: "单位", node: "毫米" },
   { name: "图标", node: <AtSign size={16} /> },
@@ -54,9 +54,14 @@ const TRAILINGS: readonly { name: string; node?: ReactNode }[] = [
   { name: "标签", node: <Tag>标签</Tag> },
   { name: "徽标", node: <Badge tone="neutral" count={12} /> },
   { name: "转圈", node: <Spinner size={16} /> },
-  { name: "图标按钮", node: <IconButton icon={Plus} label="添加" size="sm" className="-mr-2" /> },
+  {
+    name: "图标按钮",
+    clearable: false,
+    node: <IconButton icon={Plus} label="添加" size="sm" className="-mr-2" />,
+  },
   {
     name: "按钮",
+    clearable: false,
     node: (
       <Button size="sm" variant="secondary" className="-mr-2">
         按钮
@@ -157,7 +162,7 @@ export function InFieldsMatrix() {
                   {name}
                 </span>
               ))}
-              {TRAILINGS.map(({ name, node }) =>
+              {TRAILINGS.map(({ name, node, clearable }) =>
                 LEADINGS.map((leading) => (
                   <TextField
                     key={`${leading.name}${name}`}
@@ -166,6 +171,7 @@ export function InFieldsMatrix() {
                     hideLabel
                     size={size}
                     trailing={node}
+                    clearable={clearable}
                     placeholder={name}
                     defaultValue={state === "empty" ? "" : name === "后面不放" ? LONG : name}
                     disabled={state === "disabled"}
