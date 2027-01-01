@@ -146,15 +146,17 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
       </div>
       <SideMenuDrawer {...menu} open={open} onOpenChange={setOpen} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar>
-          <IconButton
-            icon={Menu}
-            label="打开菜单"
-            onClick={() => setOpen(true)}
-            className="md:hidden"
-          />
-          <span className="truncate font-semibold">{title}</span>
-        </TopBar>
+        <TopBar
+          leading={
+            <IconButton
+              icon={Menu}
+              label="打开菜单"
+              onClick={() => setOpen(true)}
+              className="md:hidden"
+            />
+          }
+          title={title}
+        />
         <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden border-t border-ui-border-default bg-ui-bg-surface ground-ui-surface md:rounded-tl-ui-lg md:border-l">
           {children}
         </main>
