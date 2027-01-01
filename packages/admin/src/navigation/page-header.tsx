@@ -93,13 +93,16 @@ export function PageHeader({
       {bar ? (
         <>
           {name}
-          <div className="flex min-w-0 flex-1 items-center">{children}</div>
+          {/* 手机上剩下的地方太窄时，换到下一行 */}
+          <div className={cx("flex min-w-0 flex-1 items-center", !!children && "max-md:min-w-40")}>
+            {children}
+          </div>
         </>
       ) : (
         <div
           className={cx(
-            "flex min-w-0 flex-1 flex-col",
-            beside ? "gap-1" : "gap-0.5 max-xl:basis-40",
+            "flex min-w-0 flex-1 flex-col max-xl:basis-40",
+            beside ? "gap-1" : "gap-0.5",
           )}
         >
           {name}
