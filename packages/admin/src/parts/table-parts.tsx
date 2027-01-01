@@ -38,8 +38,8 @@ const FLEXIBLE = 200;
 const EXPAND = 40;
 
 /** 固定的格子贴在哪里。没有固定的是空的 */
-export type Place = { className: string; style?: CSSProperties };
-const LOOSE: Place = { className: "" };
+export type Pin = { className: string; style?: CSSProperties };
+const LOOSE: Pin = { className: "" };
 
 /** 算好列的顺序、宽度和固定的位置：固定在左侧的排最前，固定在右侧的排最后 */
 export function tableLayout<Row>(
@@ -58,9 +58,9 @@ export function tableLayout<Row>(
   const widthOf = ({ width, minWidth = FLEXIBLE }: TableColumn<Row>) => width ?? minWidth;
   const total = (list: readonly TableColumn<Row>[]) => list.reduce((sum, c) => sum + widthOf(c), 0);
 
-  const places = new Map<string, Place>();
+  const pins = new Map<string, Pin>();
   /** 细线画在固定的和滚动的之间，往下多盖 1，压住行和行之间的线 */
-  const place = (side: "left" | "right", offset: number, edge: boolean): Place => ({
+  const pinAt = (side: "left" | "right", offset: number, edge: boolean): Pin => ({
     className: cx(
       "sticky z-1",
       edge &&
@@ -73,13 +73,13 @@ export function tableLayout<Row>(
   });
   let offset = lead;
   for (const [index, column] of left.entries()) {
-    places.set(column.key, place("left", offset, index === left.length - 1));
+    pins.set(column.key, pinAt("left", offset, index === left.length - 1));
     offset += widthOf(column);
   }
   let end = total(right);
   for (const [index, column] of right.entries()) {
     end -= widthOf(column);
-    places.set(column.key, place("right", end, index === 0));
+    pins.set(column.key, pinAt("right", end, index === 0));
   }
   return {
     ordered: pinned ? [...left, ...middle, ...right] : columns,
@@ -92,15 +92,15 @@ export function tableLayout<Row>(
     leftWidth: left.length > 0 ? offset : 0,
     rightWidth: total(right),
     // 勾选列、展开列跟着左边的固定列一起固定
-    select: left.length > 0 ? place("left", 0, false) : LOOSE,
-    expand: left.length > 0 ? place("left", selectWidth, false) : LOOSE,
-    of: (key: string) => places.get(key) ?? LOOSE,
+    select: left.length > 0 ? pinAt("left", 0, false) : LOOSE,
+    expand: left.length > 0 ? pinAt("left", selectWidth, false) : LOOSE,
+    of: (key: string) => pins.get(key) ?? LOOSE,
   };
 }
 
 /** 数据行里固定的格子：自己铺一层不透明的底，再叠上这一行的颜色，下面滚动的内容就透不出来 */
-export const pinnedFill = (place: Place, state: string) =>
-  place !== LOOSE &&
+export const pinnedFill = (pin: Pin, state: string) =>
+  pin !== LOOSE &&
   cx(
     "bg-(--ui-ground) before:absolute before:inset-0 before:-z-1 before:transition-colors before:duration-ui-fast",
     state,
@@ -141,7 +141,7 @@ export type HeaderCellProps<Row> = {
   sort?: TableSort["direction"];
   onSortChange?: (sort: TableSort | undefined) => void;
   inset: string;
-  place: Place;
+  pin: Pin;
   className?: string;
 };
 
@@ -150,7 +150,7 @@ export function HeaderCell<Row>({
   sort,
   onSortChange,
   inset,
-  place,
+  pin,
   className,
 }: HeaderCellProps<Row>) {
   const hasMenu = Boolean(menu);
@@ -174,10 +174,10 @@ export function HeaderCell<Row>({
   );
   const cell = {
     scope: "col",
-    style: place.style,
+    style: pin.style,
     className: mergeClasses(
       headCell,
-      place.className || (hasMenu && "relative"),
+      pin.className || (hasMenu && "relative"),
       hasMenu && "group/head",
       className,
     ),

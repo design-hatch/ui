@@ -22,7 +22,7 @@ import {
   headCell,
   HeaderCell,
   pinnedFill,
-  type Place,
+  type Pin,
   tableLayout,
   ToggleArrow,
   TreeCell,
@@ -299,7 +299,7 @@ export function Table<Row>({
                     index === 0 && !selection && !expansion && wide && "pl-6",
                     index === ordered.length - 1 && wide && "pr-6",
                   )}
-                  place={layout.of(column.key)}
+                  pin={layout.of(column.key)}
                   className={classNames?.head}
                 />
               ))}
@@ -413,19 +413,19 @@ export function Table<Row>({
                           {(edited && column.edit ? column.edit : column.render)(row)}
                         </CellContent>
                       );
-                      const place = layout.of(column.key);
+                      const pin = layout.of(column.key);
                       const Cell = column.rowHeader ? "th" : "td";
                       return (
                         <Cell
                           key={column.key}
                           scope={column.rowHeader ? "row" : undefined}
-                          style={place.style}
+                          style={pin.style}
                           className={mergeClasses(
                             bodyCell,
                             column.rowHeader && "text-left font-ui-regular",
                             height,
                             edges,
-                            fixed(place, look),
+                            fixed(pin, look),
                             classNames?.cell,
                           )}
                         >
@@ -549,8 +549,8 @@ const FIXED = {
   selected: "before:bg-ui-bg-selected forced-colors:before:border-y",
   error: "before:bg-ui-error-subtle",
 };
-const fixed = (place: Place, look: keyof typeof FIXED = "plain") =>
-  cx(place.className, pinnedFill(place, FIXED[look]));
+const fixed = (pin: Pin, look: keyof typeof FIXED = "plain") =>
+  cx(pin.className, pinnedFill(pin, FIXED[look]));
 
 export type ColumnMenuButtonProps = Omit<
   ComponentProps<"button">,

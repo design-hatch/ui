@@ -19,7 +19,7 @@ import {
   richTextLook,
 } from "../parts/rich-text-format.ts";
 import {
-  ImagePlaces,
+  ImagePlaceholders,
   type PendingImage,
   imagesIn,
   usePendingImages,
@@ -95,7 +95,7 @@ function Body({
   const hint = useRef(placeholder);
   const [extensions] = useState(() => [
     ...richTextFormats({ placeholder: () => hint.current, editable: !readOnly }),
-    ...(readOnly ? [] : [ImagePlaces, slash.extension]),
+    ...(readOnly ? [] : [ImagePlaceholders, slash.extension]),
   ]);
 
   /** 编辑器和外面都知道的内容。两边不一样，就是外面改了 */

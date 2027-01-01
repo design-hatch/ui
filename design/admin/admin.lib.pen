@@ -973,7 +973,7 @@
                   "id": "Nhnab",
                   "x": 716,
                   "y": 268,
-                  "name": "格 拖拽上传",
+                  "name": "格 拖放区",
                   "layout": "vertical",
                   "gap": "$space-2",
                   "children": [
@@ -986,7 +986,7 @@
                       "fontSize": "$font-size-xs",
                       "fontWeight": "$font-weight-regular",
                       "lineHeight": "$line-height-normal",
-                      "content": "拖拽上传"
+                      "content": "拖放区"
                     },
                     {
                       "id": "Sy8L2",
@@ -995,7 +995,7 @@
                       "variant": {
                         "state": "default"
                       },
-                      "name": "拖拽上传"
+                      "name": "拖放区"
                     }
                   ]
                 },
@@ -49730,7 +49730,7 @@
           "id": "wTvlJ",
           "x": 0,
           "y": 8191,
-          "name": "拖拽上传",
+          "name": "拖放区",
           "theme": {
             "mode": "light"
           },
@@ -49744,13 +49744,13 @@
             {
               "type": "text",
               "id": "HPkJE",
-              "name": "拖拽上传",
+              "name": "拖放区",
               "fill": "$color-text-primary",
               "fontFamily": "$font-family-sans",
               "fontSize": "$font-size-4xl",
               "fontWeight": "$font-weight-bold",
               "lineHeight": "$line-height-tight",
-              "content": "拖拽上传"
+              "content": "拖放区"
             },
             {
               "type": "text",
@@ -49768,7 +49768,7 @@
             {
               "type": "variants",
               "id": "EU8aJ",
-              "name": "拖拽上传 DropZone",
+              "name": "拖放区 DropZone",
               "layout": "vertical",
               "gap": "$space-6",
               "reusable": {

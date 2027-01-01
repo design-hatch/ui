@@ -117705,7 +117705,7 @@
               "fontSize": "$T:font-size-md",
               "fontWeight": "$T:font-weight-regular",
               "lineHeight": "$T:line-height-normal",
-              "content": "先显示文件名和进度，失败时说明原因并给出重试。文件图标按类型区分，颜色保持中性。选文件的按钮用没有样子的拖拽上传，一行文件用列表行加进度条。",
+              "content": "先显示文件名和进度，失败时说明原因并给出重试。文件图标按类型区分，颜色保持中性。选文件的按钮用没有样子的拖放区，一行文件用列表行加进度条。",
               "textGrowth": "fixed-width"
             },
             {
@@ -118467,7 +118467,7 @@
               "fontSize": "$T:font-size-md",
               "fontWeight": "$T:font-weight-regular",
               "lineHeight": "$T:line-height-normal",
-              "content": "悬停已上传的图片可以查看和删除。上传前就写清格式、大小和张数限制。每一格用没有样子的拖拽上传。",
+              "content": "悬停已上传的图片可以查看和删除。上传前就写清格式、大小和张数限制。每一格用没有样子的拖放区。",
               "textGrowth": "fixed-width"
             },
             {
@@ -119089,7 +119089,7 @@
               "fontSize": "$T:font-size-md",
               "fontWeight": "$T:font-weight-regular",
               "lineHeight": "$T:line-height-normal",
-              "content": "悬停时出现更换图标，选图后先裁剪再保存。头像外面包一层没有样子的拖拽上传。",
+              "content": "悬停时出现更换图标，选图后先裁剪再保存。头像外面包一层没有样子的拖放区。",
               "textGrowth": "fixed-width"
             },
             {

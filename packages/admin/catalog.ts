@@ -39,7 +39,7 @@ export default {
         "transfer": { title: "穿梭框 Transfer" },
         "date-panel": { title: "日期面板 DatePanel" },
         "date-field": { title: "日期框 DateField" },
-        "drop-zone": { title: "拖拽上传 DropZone" },
+        "drop-zone": { title: "拖放区 DropZone" },
         "color-panel": { title: "颜色面板 ColorPanel" },
         "color-field": { title: "颜色框 ColorField" },
         "rich-text-editor": { title: "富文本 RichTextEditor" },

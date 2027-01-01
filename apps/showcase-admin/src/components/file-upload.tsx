@@ -151,7 +151,7 @@ type ListProps = Actions & {
   className?: string;
 };
 
-/** 一列上传的文件。文件上传里已经带着；配合拖拽上传时，单独放在它下面 */
+/** 一列上传的文件。文件上传里已经带着；配合拖放区时，单独放在它下面 */
 export const UploadFileList = (props: ListProps) => props.value.length > 0 && <List {...props} />;
 
 function List({ value, label = "已选的文件", columns = 1, className, ...actions }: ListProps) {

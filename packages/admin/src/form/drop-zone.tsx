@@ -57,7 +57,7 @@ export type DropZoneProps = PickFiles & {
 };
 
 /**
- * 拖拽上传 DropZone：可以拖进来、粘贴，也可以点开选。默认是一个虚线框，文件是页面主要内容时用，例如导入。
+ * 拖放区 DropZone：可以拖进来、粘贴，也可以点开选。默认是一个虚线框，文件是页面主要内容时用，例如导入。
  * 它只管选，选好的由页面列出来、开始上传
  */
 export function DropZone({
