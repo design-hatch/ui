@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { Button } from "@ui/desktop/button";
-import { useFocusKeep } from "@ui/desktop/focus-return";
 import { cx, noDrag } from "@ui/desktop/lib";
 import { ProgressBar } from "@ui/desktop/progress-bar";
 import { BrandLogo } from "../components/brand-logo";

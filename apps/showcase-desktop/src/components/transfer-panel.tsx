@@ -10,9 +10,9 @@ import {
   X,
 } from "lucide-react";
 import { memo, type RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { DropdownMenu, MenuItem } from "@ui/desktop/dropdown-menu";
 import { FloatingPanel, FloatingPanelToggle } from "@ui/desktop/floating-panel";
-import { useFocusKeep } from "@ui/desktop/focus-return";
 import { IconButton } from "@ui/desktop/icon-button";
 import { cx, focusInner, mergeClasses, thinScroll } from "@ui/desktop/lib";
 import { ProgressBar } from "@ui/desktop/progress-bar";

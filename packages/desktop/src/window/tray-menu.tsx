@@ -1,8 +1,8 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
+import { useFocusReturn } from "@ui/base-web/focus-return";
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { useFocusReturn } from "../common/focus-return.ts";
 import { cx } from "../common/lib.ts";
 import { floatingBase, floatingMark, groupLine } from "../parts/floating.ts";
 import { useCloseOnBlur } from "../common/platform.tsx";

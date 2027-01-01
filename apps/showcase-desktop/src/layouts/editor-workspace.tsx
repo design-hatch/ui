@@ -10,8 +10,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { MenuItem } from "@ui/desktop/dropdown-menu";
-import { useFocusKeep } from "@ui/desktop/focus-return";
 import { cx } from "@ui/desktop/lib";
 import { Splitter } from "@ui/desktop/splitter";
 import {

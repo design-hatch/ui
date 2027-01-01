@@ -32,7 +32,7 @@
 
 - 快捷键都走 `shortcut.ts` 和 `use-shortcut.ts`，写成 `mod+shift+k`，两个系统不同的写成 `{ mac: "enter", windows: "f2" }`，不自己比 `event.key`：换了输入法、键盘布局就不对了。
 - 回车、Esc 这类按键，先用 `isComposing` 让开拼音输入。
-- 按钮点完会消失的，用 `focus-return.ts` 写明焦点去哪里。
+- 按钮点完会消失的，用 `@ui/base-web/focus-return` 写明焦点去哪里。
 
 ## 选中和拖动
 

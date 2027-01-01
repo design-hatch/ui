@@ -1,8 +1,8 @@
 import { FileText, ImageOff } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { ActionTarget, stretched } from "@ui/desktop/action-target";
 import { Avatar } from "@ui/desktop/avatar";
-import { useFocusKeep } from "@ui/desktop/focus-return";
 import { cx, focusOuter, type IconComponent, layer } from "@ui/desktop/lib";
 import { Spinner } from "@ui/desktop/spinner";
 import { StatusIcon } from "@ui/desktop/status-icon";

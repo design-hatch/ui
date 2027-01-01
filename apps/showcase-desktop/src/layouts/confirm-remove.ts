@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
+import { tabStopIn } from "@ui/base-web/focus-return";
 import { confirm } from "@ui/desktop/dialog";
-import { tabStopIn } from "@ui/desktop/focus-return";
 import { toast } from "@ui/desktop/toast";
 import { attempt } from "./attempt";
 

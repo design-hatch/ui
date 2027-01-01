@@ -1,8 +1,8 @@
 "use client";
 
+import { useFocusReturn } from "@ui/base-web/focus-return";
 import { Copy, Maximize2, Minus, Square, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { useFocusReturn } from "../common/focus-return.ts";
 import { cx, focusInner, focusOuter, layer, noDrag } from "../common/lib.ts";
 import { useWindowState, type WindowActions } from "../parts/window-state.ts";
 import { usePlatform } from "../common/platform.tsx";

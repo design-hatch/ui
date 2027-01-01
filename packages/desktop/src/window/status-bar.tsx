@@ -1,7 +1,7 @@
 "use client";
 
+import { useFocusReturn } from "@ui/base-web/focus-return";
 import { type ComponentProps, type ReactNode, useImperativeHandle, useRef } from "react";
-import { useFocusReturn } from "../common/focus-return.ts";
 import {
   cx,
   focusInner,

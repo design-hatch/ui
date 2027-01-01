@@ -1,6 +1,7 @@
 "use client";
 
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
+import { tabStopIn } from "@ui/base-web/focus-return";
 import {
   type KeyboardEvent,
   memo,
@@ -11,7 +12,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { tabStopIn } from "../common/focus-return.ts";
 import { MenuPanel, type MenuWidth } from "../parts/menu-panel.tsx";
 import { useCloseOnBlur } from "../common/platform.tsx";
 

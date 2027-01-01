@@ -1,8 +1,8 @@
 "use client";
 
+import { useFocusKeep, useFocusReturn } from "@ui/base-web/focus-return";
 import { X } from "lucide-react";
 import { type FocusEvent, type ReactNode, useRef } from "react";
-import { useFocusKeep, useFocusReturn } from "../common/focus-return.ts";
 import { IconButton } from "../basic/icon-button.tsx";
 import { cx, focusEdge } from "../common/lib.ts";
 import { StatusIcon, type StatusTone } from "./status-icon.tsx";

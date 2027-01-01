@@ -3,6 +3,7 @@
 // 工具栏和悬浮工具条共用：一排工具按钮，放不下的收进“更多”
 
 import { Toolbar as Base } from "@base-ui/react/toolbar";
+import { useFocusKeep, useFocusReturn } from "@ui/base-web/focus-return";
 import { Ellipsis } from "lucide-react";
 import {
   type ComponentProps,
@@ -14,7 +15,6 @@ import {
   useState,
 } from "react";
 import { IconButton } from "../basic/icon-button.tsx";
-import { useFocusKeep, useFocusReturn } from "../common/focus-return.ts";
 import type { IconComponent } from "../common/lib.ts";
 import type { Shortcut } from "../common/shortcut.ts";
 import {

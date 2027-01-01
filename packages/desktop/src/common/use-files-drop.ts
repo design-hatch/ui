@@ -1,14 +1,9 @@
 "use client";
 
+import { type FileRules, mayAccept } from "@ui/base-web/file-check";
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { addZone, type FileDrag, foldersIn, type Problem } from "../parts/drop-zones.ts";
-import {
-  checkFiles,
-  explainRejected,
-  type FileRules,
-  mayDrop,
-  type RejectedFile,
-} from "../parts/file-rules.ts";
+import { checkFiles, explainRejected, type RejectedFile } from "../parts/file-rules.ts";
 
 export type { FileDrag, FileRules, RejectedFile };
 
@@ -31,7 +26,7 @@ function look(data: DataTransfer, { accept, multiple = true }: FilesDrop): FileD
   if (!multiple && files.length > 1)
     return { count, problem: { title: "一次只能选一个", reason: "请只拖一个文件" } };
   const types = files.map(({ type }) => type);
-  if (mayDrop(types, accept)) return { count };
+  if (mayAccept(types, accept)) return { count };
   // 借用松手以后的那句话
   const { rejected } = checkFiles([new File([], "", { type: types[0] })], { accept });
   return { count, problem: explainRejected(rejected, 1) };

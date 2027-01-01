@@ -14,6 +14,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useMemo, useRef } from "react";
+import { tabStopIn } from "@ui/base-web/focus-return";
 import { Avatar } from "@ui/desktop/avatar";
 import { Badge } from "@ui/desktop/badge";
 import { Button } from "@ui/desktop/button";
@@ -22,7 +23,6 @@ import { confirm } from "@ui/desktop/dialog";
 import { Divider } from "@ui/desktop/divider";
 import { DropdownMenu, MenuChoices, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
 import { PageState } from "@ui/desktop/page-state";
-import { tabStopIn } from "@ui/desktop/focus-return";
 import { IconButton } from "@ui/desktop/icon-button";
 import { List, ListDescription, ListItem, ListRow, ListTitle } from "@ui/desktop/list-item";
 import { ScrollArea } from "@ui/desktop/scroll-bar";

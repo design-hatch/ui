@@ -1,6 +1,7 @@
 "use client";
 
 import { Toolbar } from "@base-ui/react/toolbar";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { ChevronDown, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import {
   type KeyboardEvent,
@@ -13,7 +14,6 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { DropdownMenu, MenuChoices } from "../window/dropdown-menu.tsx";
-import { useFocusKeep } from "../common/focus-return.ts";
 import { IconButton } from "../basic/icon-button.tsx";
 import { cx, type IconComponent, lockedFill, lockedText, noDrag } from "../common/lib.ts";
 import { cycleTab, dragTab, giveWay, moveTab, nextTab, type TabBox } from "../parts/tab-order.ts";

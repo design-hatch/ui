@@ -1,6 +1,6 @@
 import { ArrowDown } from "lucide-react";
 import { useRef } from "react";
-import { useFocusReturn } from "@ui/desktop/focus-return";
+import { useFocusReturn } from "@ui/base-web/focus-return";
 import { cx, focusOuter, layer, layerHover } from "@ui/desktop/lib";
 
 export type ChatNoticeProps = {

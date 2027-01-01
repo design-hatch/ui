@@ -1,9 +1,9 @@
 "use client";
 
 import { Input } from "@base-ui/react/input";
+import { rememberPlace } from "@ui/base-web/focus-return";
 import { Search } from "lucide-react";
 import { type ComponentProps, use, useImperativeHandle, useRef, useState } from "react";
-import { rememberPlace } from "../common/focus-return.ts";
 import { Kbd } from "../basic/kbd.tsx";
 import { cx, isComposing } from "../common/lib.ts";
 import { ClearButton, clearInput } from "../parts/clear-button.tsx";

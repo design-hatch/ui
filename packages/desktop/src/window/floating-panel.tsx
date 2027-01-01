@@ -1,6 +1,7 @@
 "use client";
 
 import { Collapsible } from "@base-ui/react/collapsible";
+import { useFocusReturn } from "@ui/base-web/focus-return";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import {
   type ComponentProps,
@@ -13,7 +14,6 @@ import {
   useState,
 } from "react";
 import { IconButton, type IconButtonProps } from "../basic/icon-button.tsx";
-import { useFocusReturn } from "../common/focus-return.ts";
 import { mergeClasses, noDrag } from "../common/lib.ts";
 import { expandMotion, riseMotion } from "../parts/transitions.ts";
 

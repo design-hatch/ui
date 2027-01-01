@@ -1,6 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
-import { tabStopIn } from "@ui/desktop/focus-return";
+import { tabStopIn } from "@ui/base-web/focus-return";
 import { IconButton } from "@ui/desktop/icon-button";
 import { Toolbar, type ToolbarProps } from "@ui/desktop/toolbar";
 import { DETAIL, LIST } from "./pane-widths";

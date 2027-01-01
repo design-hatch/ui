@@ -1,8 +1,8 @@
 "use client";
 
+import { useFocusReturn } from "@ui/base-web/focus-return";
 import { type KeyboardEvent, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useFocusReturn } from "../common/focus-return.ts";
 import { cx, noDrag } from "../common/lib.ts";
 import { type Point, usePointerDrag } from "../parts/use-pointer-drag.ts";
 

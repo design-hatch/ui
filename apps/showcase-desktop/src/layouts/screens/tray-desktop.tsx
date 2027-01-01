@@ -8,7 +8,7 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
-import { useFocusReturn } from "@ui/desktop/focus-return";
+import { useFocusReturn } from "@ui/base-web/focus-return";
 import { isComposing } from "@ui/desktop/lib";
 import { useCloseOnBlur } from "@ui/desktop/platform";
 import { Toaster } from "@ui/desktop/toast";

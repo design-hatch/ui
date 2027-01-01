@@ -1,7 +1,7 @@
 "use client";
 
+import { useFocusReturn } from "@ui/base-web/focus-return";
 import { type ComponentProps, type MouseEvent, type ReactNode, useRef } from "react";
-import { useFocusReturn } from "../common/focus-return.ts";
 import { dragArea, mergeClasses, noDrag } from "../common/lib.ts";
 import { fitTools } from "../parts/toolbar-fit.ts";
 import { More, Tool, type ToolbarTool, Tools, useRoom } from "../parts/tools.tsx";

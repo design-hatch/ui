@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type RefObject, useEffect, useRef } from "react";
+import { tabStopIn } from "@ui/base-web/focus-return";
 import { Button } from "@ui/desktop/button";
-import { tabStopIn } from "@ui/desktop/focus-return";
 import { IconButton } from "@ui/desktop/icon-button";
 import { cx, type IconComponent } from "@ui/desktop/lib";
 import { useShortcuts } from "@ui/desktop/use-shortcut";

@@ -18,12 +18,12 @@ import {
   useRef,
   useState,
 } from "react";
+import { tabStopIn } from "@ui/base-web/focus-return";
 import { Banner } from "@ui/desktop/banner";
 import { Button } from "@ui/desktop/button";
 import { confirm } from "@ui/desktop/dialog";
 import { DropdownMenu, MenuChoices, MenuItem } from "@ui/desktop/dropdown-menu";
 import { PageState } from "@ui/desktop/page-state";
-import { tabStopIn } from "@ui/desktop/focus-return";
 import { IconButton } from "@ui/desktop/icon-button";
 import { toast } from "@ui/desktop/toast";
 import type { ToolAnchor } from "@ui/desktop/toolbar";

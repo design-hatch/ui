@@ -1,8 +1,8 @@
 import { CloudOff, Folder, House, TriangleAlert } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { tabStopIn } from "@ui/base-web/focus-return";
 import { Banner } from "@ui/desktop/banner";
 import { Button } from "@ui/desktop/button";
-import { tabStopIn } from "@ui/desktop/focus-return";
 import { toast } from "@ui/desktop/toast";
 import { ConflictDialog, type Version } from "../../components/conflict-dialog";
 import { DOCUMENTS } from "../../samples/documents";

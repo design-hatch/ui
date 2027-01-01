@@ -1,8 +1,8 @@
 import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { ActionRow } from "@ui/desktop/action-row";
 import { Banner } from "@ui/desktop/banner";
 import { Button } from "@ui/desktop/button";
-import { useFocusKeep } from "@ui/desktop/focus-return";
 import { ProgressBar } from "@ui/desktop/progress-bar";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { downloadText } from "./download";

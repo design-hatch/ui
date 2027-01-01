@@ -1,9 +1,9 @@
 "use client";
 
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { ChevronRight, Ellipsis } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DropdownMenu, MenuItem } from "../window/dropdown-menu.tsx";
-import { useFocusKeep } from "../common/focus-return.ts";
 import { IconButton } from "../basic/icon-button.tsx";
 import {
   cx,

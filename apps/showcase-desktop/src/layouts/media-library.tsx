@@ -10,13 +10,13 @@ import {
   Trash2,
 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
+import { tabStopIn } from "@ui/base-web/focus-return";
 import { Breadcrumb } from "@ui/desktop/breadcrumb";
 import { Button } from "@ui/desktop/button";
 import { Card, CardTitle } from "@ui/desktop/card";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { DropCover } from "@ui/desktop/drop-zone";
 import { DropdownMenu, MenuCheck, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
-import { tabStopIn } from "@ui/desktop/focus-return";
 import { Grid } from "@ui/desktop/grid";
 import { IconButton } from "@ui/desktop/icon-button";
 import { ImageFill } from "@ui/desktop/image-fill";

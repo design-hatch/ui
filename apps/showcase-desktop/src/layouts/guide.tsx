@@ -1,6 +1,6 @@
 import { type ReactNode, useRef } from "react";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { Button } from "@ui/desktop/button";
-import { useFocusKeep } from "@ui/desktop/focus-return";
 import { cx } from "@ui/desktop/lib";
 import { useShortcuts } from "@ui/desktop/use-shortcut";
 

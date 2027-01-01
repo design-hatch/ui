@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { useFocusReturn } from "@ui/desktop/focus-return";
+import { useFocusReturn } from "@ui/base-web/focus-return";
 import { cx } from "@ui/desktop/lib";
 import { CONTENT, INSPECTOR } from "./pane-widths";
 import { ResizablePane } from "./split-columns";

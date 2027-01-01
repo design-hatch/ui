@@ -1,5 +1,6 @@
 "use client";
 
+import { useFocusKeep, useFocusReturn } from "@ui/base-web/focus-return";
 import { Search } from "lucide-react";
 import {
   Children,
@@ -17,7 +18,6 @@ import {
   useState,
 } from "react";
 import { IconButton, type IconButtonProps } from "../basic/icon-button.tsx";
-import { useFocusKeep, useFocusReturn } from "../common/focus-return.ts";
 import {
   cx,
   dragArea,

@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useFocusReturn } from "@ui/desktop/focus-return";
+import { useFocusReturn } from "@ui/base-web/focus-return";
 import { cx } from "@ui/desktop/lib";
 import { usePlatform } from "@ui/desktop/platform";
 import { useKept } from "../use-kept";

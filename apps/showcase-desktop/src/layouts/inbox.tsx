@@ -12,12 +12,12 @@ import {
   Trash2,
 } from "lucide-react";
 import { type ReactNode, useCallback, useRef } from "react";
+import { tabStopIn, useFocusKeep } from "@ui/base-web/focus-return";
 import { Banner } from "@ui/desktop/banner";
 import { Button } from "@ui/desktop/button";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { confirm } from "@ui/desktop/dialog";
 import { DropCover } from "@ui/desktop/drop-zone";
-import { tabStopIn, useFocusKeep } from "@ui/desktop/focus-return";
 import type { IconComponent } from "@ui/desktop/lib";
 import { PageState } from "@ui/desktop/page-state";
 import { StatusBar, StatusBarItem } from "@ui/desktop/status-bar";

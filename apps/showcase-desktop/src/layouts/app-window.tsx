@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { rememberPlace } from "@ui/desktop/focus-return";
+import { rememberPlace } from "@ui/base-web/focus-return";
 import { IconButton } from "@ui/desktop/icon-button";
 import { isComposing, isVisible } from "@ui/desktop/lib";
 import { MenuBar } from "@ui/desktop/menu-bar";

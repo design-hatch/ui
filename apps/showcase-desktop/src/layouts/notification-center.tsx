@@ -1,11 +1,11 @@
 import { CircleCheck, Ellipsis, MailCheck, MailOpen, Settings, Trash2 } from "lucide-react";
 import { type ReactElement, type RefObject, useRef, useState } from "react";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { Avatar } from "@ui/desktop/avatar";
 import { Badge } from "@ui/desktop/badge";
 import { Button } from "@ui/desktop/button";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
 import { PageState } from "@ui/desktop/page-state";
-import { useFocusKeep } from "@ui/desktop/focus-return";
 import { IconButton } from "@ui/desktop/icon-button";
 import { List, ListDescription, ListRow, ListTitle } from "@ui/desktop/list-item";
 import { Popover, PopoverTitle } from "@ui/desktop/popover";
