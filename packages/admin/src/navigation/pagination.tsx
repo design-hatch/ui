@@ -14,7 +14,7 @@ export type PaginationProps =
       type?: "full";
       /** 一共多少条 */
       total: number;
-      /** 总数和每页条数的单位，默认“条”。核对导入的文件时写“行” */
+      /** 总数的单位，默认“条”。核对导入的文件时写“行” */
       unit?: string;
       /** 页数多时，输入页码的框前面 */
       jumpLabel?: string;
@@ -22,6 +22,8 @@ export type PaginationProps =
       /** 传了才能改每页条数。改完一般回到第 1 页 */
       onPageSizeChange?: (pageSize: number) => void;
       pageSizes?: readonly number[];
+      /** 每页条数的选项怎么写，默认“50 条/页” */
+      pageSizeText?: (size: number) => string;
     })
   | (Paged & { /** 地方小时用，只写“2 / 65” */ type: "simple"; pageCount: number })
   | {
@@ -65,6 +67,7 @@ export function Pagination(props: PaginationProps) {
     pageSize,
     onPageSizeChange,
     pageSizes = [20, 50, 100],
+    pageSizeText = (size) => `${size} 条/页`,
   } = props;
   const count = Math.max(1, Math.ceil(total / pageSize));
   return (
@@ -75,7 +78,7 @@ export function Pagination(props: PaginationProps) {
       {onPageSizeChange && (
         <SelectField
           aria-label="每页条数"
-          options={pageSizes.map((size) => ({ value: String(size), label: `${size} ${unit}/页` }))}
+          options={pageSizes.map((size) => ({ value: String(size), label: pageSizeText(size) }))}
           value={String(pageSize)}
           onValueChange={(size) => onPageSizeChange(Number(size))}
           className="w-28"
