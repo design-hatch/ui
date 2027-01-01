@@ -50,9 +50,10 @@ export function Switch({
         focusOuter,
         track,
         disabled
-          ? checked
-            ? "bg-ui-brand-border"
-            : "bg-ui-border-default"
+          ? cx(
+              "forced-colors:border-[GrayText]",
+              checked ? "bg-ui-brand-border" : "bg-ui-border-default",
+            )
           : cx(
               checked ? "bg-ui-brand-solid" : "bg-ui-control-off",
               !loading && (checked ? "hover:bg-ui-brand-solid-hover" : "hover:bg-ui-border-strong"),
@@ -65,7 +66,11 @@ export function Switch({
         className={cx(
           "flex items-center justify-center rounded-ui-full bg-ui-control-knob transition-[translate] duration-ui-normal ease-ui-standard motion-reduce:transition-none",
           // 高对比度下圆钮涂满，里面有转圈时只描边
-          loading && size === "md" ? "forced-colors:border" : "forced-colors:bg-[ButtonText]",
+          loading && size === "md"
+            ? "forced-colors:border"
+            : disabled
+              ? "forced-colors:bg-[GrayText]"
+              : "forced-colors:bg-[ButtonText]",
           knob,
         )}
       >

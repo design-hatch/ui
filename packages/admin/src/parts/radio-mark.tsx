@@ -38,6 +38,7 @@ export function RadioMark({ value, disabled: own, labelId, descriptionId }: Radi
         // 记号只有 16，点按的范围往外扩 8
         "relative inline-flex size-4 shrink-0 items-center justify-center rounded-ui-full transition-[background-color,box-shadow] duration-ui-fast after:absolute after:-inset-2 forced-colors:border",
         focusOuter,
+        disabled && "forced-colors:border-[GrayText]",
         checked
           ? disabled
             ? "bg-ui-control-off"
@@ -55,7 +56,12 @@ export function RadioMark({ value, disabled: own, labelId, descriptionId }: Radi
             ),
       )}
     >
-      <Radio.Indicator className="size-1.5 rounded-ui-full bg-ui-brand-on-solid forced-colors:bg-[CanvasText]" />
+      <Radio.Indicator
+        className={cx(
+          "size-1.5 rounded-ui-full bg-ui-brand-on-solid",
+          disabled ? "forced-colors:bg-[GrayText]" : "forced-colors:bg-[CanvasText]",
+        )}
+      />
     </Radio.Root>
   );
 }
