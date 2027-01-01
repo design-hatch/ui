@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Button } from "@ui/admin/button";
-import { Dialog } from "@ui/admin/dialog";
+import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
 import { FormItem } from "@ui/admin/form-item";
 import { TextField } from "@ui/admin/text-field";
 import { attempt, type Request } from "./attempt";
@@ -70,14 +69,10 @@ export function NewRoleDialog({
       busy={busy}
       onSubmit={submit}
       focusAfterClose={focusAfterClose}
-      footer={
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={leave}>
-            取消
-          </Button>
-          <Button type="submit" loading={busy}>
-            新建
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit>新建</DialogSubmit>
         </>
       }
     >

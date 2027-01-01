@@ -160,7 +160,7 @@ function InDialog() {
         open={open}
         onOpenChange={setOpen}
         title="安排发布"
-        footer={<Button onClick={() => setOpen(false)}>保存</Button>}
+        actions={<Button onClick={() => setOpen(false)}>保存</Button>}
       >
         <FormItem label="发布时间">
           <DateField type="datetime" value={moment} onValueChange={setMoment} />

@@ -3,7 +3,7 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { type ReactNode, type RefObject, useRef, useState } from "react";
 import { Button } from "../basic/button.tsx";
-import { centerBox, overlayClass } from "./dialog.tsx";
+import { centerBox, overlayClass } from "../parts/dialog-shell.tsx";
 import { cx, isComposing } from "../common/lib.ts";
 import { StatusIcon } from "./status-icon.tsx";
 import { TextField } from "../form/text-field.tsx";

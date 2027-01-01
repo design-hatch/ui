@@ -32,7 +32,7 @@ function Sizes() {
         onOpenChange={setReading}
         title="导入前先看"
         size="lg"
-        footer={<Button onClick={() => setReading(false)}>开始导入</Button>}
+        actions={<Button onClick={() => setReading(false)}>开始导入</Button>}
       >
         {["表头要和模板一致，不要改名。", "一次最多导入 5,000 行。", "重复的编号会被跳过。"].map(
           (line) => (
@@ -80,7 +80,7 @@ function Handling() {
         onOpenChange={setOpen}
         title={current}
         focusAfterClose={() => (handled.current ? box.current?.querySelector("button") : undefined)}
-        footer={
+        actions={
           <Button
             onClick={() => {
               handled.current = true;

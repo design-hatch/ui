@@ -88,7 +88,7 @@ export function ContentPhoneFilter({
       onOpenChange={onClose}
       title="筛选"
       focusAfterClose={() => focusAfterClose.current}
-      footer={
+      actions={
         <>
           <Button
             variant="outline"

@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { Banner } from "@ui/admin/banner";
-import { Button } from "@ui/admin/button";
-import { Dialog } from "@ui/admin/dialog";
+import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
 import { Radio, RadioGroup } from "@ui/admin/radio";
 import { TextArea } from "@ui/admin/text-area";
 import type { Rejection, RejectTo } from "./approval-progress.ts";
@@ -87,14 +86,10 @@ export function RejectDialog({
         rejected.current = false;
         return done ? focusAfterReject() : undefined;
       }}
-      footer={
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={leave}>
-            取消
-          </Button>
-          <Button type="submit" variant="danger-solid" loading={busy}>
-            拒绝
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit variant="danger-solid">拒绝</DialogSubmit>
         </>
       }
     >

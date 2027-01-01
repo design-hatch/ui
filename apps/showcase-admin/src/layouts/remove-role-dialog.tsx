@@ -1,7 +1,6 @@
 import { type RefObject, useState } from "react";
-import { Button } from "@ui/admin/button";
 import { ConfirmDialog } from "@ui/admin/confirm-dialog";
-import { Dialog } from "@ui/admin/dialog";
+import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
 import { FormItem } from "@ui/admin/form-item";
 import { SelectField } from "@ui/admin/select-field";
 import { toast } from "@ui/admin/toast";
@@ -87,14 +86,10 @@ export function RemoveRoleDialog({
       busy={busy}
       onSubmit={submit}
       focusAfterClose={() => (removed ? focusAfterRemove.current : undefined)}
-      footer={
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={onClose}>
-            取消
-          </Button>
-          <Button type="submit" variant="danger-solid" loading={busy}>
-            删除
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit variant="danger-solid">删除</DialogSubmit>
         </>
       }
     >

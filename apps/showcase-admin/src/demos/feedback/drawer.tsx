@@ -5,6 +5,7 @@ import { Button } from "@ui/admin/button";
 import { ConfirmDialog } from "@ui/admin/confirm-dialog";
 import { DescriptionList } from "@ui/admin/description-list";
 import { Divider } from "@ui/admin/divider";
+import { DialogClose, DialogSubmit } from "@ui/admin/dialog";
 import { Drawer } from "@ui/admin/drawer";
 import { FormItem } from "@ui/admin/form-item";
 import { SelectField } from "@ui/admin/select-field";
@@ -13,6 +14,7 @@ import { Tag } from "@ui/admin/tag";
 import { TextArea } from "@ui/admin/text-area";
 import { TextField } from "@ui/admin/text-field";
 import { toast } from "@ui/admin/toast";
+import { SiblingButtons } from "../../components/sibling-buttons";
 import { NewCategoryDialog } from "../../layouts/new-category-dialog";
 import { Row } from "../../row";
 
@@ -36,16 +38,18 @@ function ViewDrawer({
       open={open}
       onOpenChange={onOpenChange}
       title={now?.name ?? ""}
-      status={
+      badge={
         <Tag tone="success" size="sm">
           启用
         </Tag>
       }
-      siblings={{
-        onPrevious: index > 0 ? () => setIndex(index - 1) : undefined,
-        onNext: index < CONTENTS.length - 1 ? () => setIndex(index + 1) : undefined,
-      }}
-      footer={
+      trailing={
+        <SiblingButtons
+          onPrevious={index > 0 ? () => setIndex(index - 1) : undefined}
+          onNext={index < CONTENTS.length - 1 ? () => setIndex(index + 1) : undefined}
+        />
+      }
+      actions={
         <>
           <Button variant="outline">查看详情页</Button>
           <Button>编辑</Button>
@@ -117,14 +121,10 @@ function EditDrawer({
       size="lg"
       busy={saving}
       onSubmit={save}
-      footer={
+      actions={
         <>
-          <Button variant="outline" disabled={saving} onClick={close}>
-            取消
-          </Button>
-          <Button type="submit" loading={saving}>
-            保存
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit>保存</DialogSubmit>
         </>
       }
     >

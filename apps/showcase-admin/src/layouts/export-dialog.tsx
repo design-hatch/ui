@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Banner } from "@ui/admin/banner";
-import { Button } from "@ui/admin/button";
 import { Checkbox } from "@ui/admin/checkbox";
-import { Dialog } from "@ui/admin/dialog";
+import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
 import { FormItem } from "@ui/admin/form-item";
 import { Radio, RadioGroup } from "@ui/admin/radio";
 import { toast } from "@ui/admin/toast";
@@ -130,14 +129,10 @@ export function ExportDialog({
       title="导出"
       busy={busy}
       onSubmit={send}
-      footer={
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={() => onOpenChange(false)}>
-            取消
-          </Button>
-          <Button type="submit" loading={busy} disabled={chosen.length === 0}>
-            导出
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit disabled={chosen.length === 0}>导出</DialogSubmit>
         </>
       }
     >

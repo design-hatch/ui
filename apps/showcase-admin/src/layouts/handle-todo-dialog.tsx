@@ -137,7 +137,7 @@ export function HandleTodoDialog({
       title={shown.title}
       busy={busy !== undefined}
       focusAfterClose={() => (handled.current ? focusAfterHandle() : undefined)}
-      footer={
+      actions={
         <>
           {words.reject && (
             <Button

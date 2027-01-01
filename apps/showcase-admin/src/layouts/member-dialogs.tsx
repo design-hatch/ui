@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Button } from "@ui/admin/button";
-import { Dialog } from "@ui/admin/dialog";
+import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
 import { FormItem } from "@ui/admin/form-item";
 import { SelectField } from "@ui/admin/select-field";
 import { TextField } from "@ui/admin/text-field";
@@ -65,14 +64,10 @@ export function MoveMembersDialog({
       busy={busy}
       onSubmit={submit}
       focusAfterClose={focusAfterClose}
-      footer={
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={onClose}>
-            取消
-          </Button>
-          <Button type="submit" loading={busy}>
-            移动
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit>移动</DialogSubmit>
         </>
       }
     >
@@ -145,14 +140,10 @@ export function EditMemberDialog({
       busy={busy}
       onSubmit={submit}
       focusAfterClose={focusAfterClose}
-      footer={
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={leave}>
-            取消
-          </Button>
-          <Button type="submit" loading={busy}>
-            保存
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit>保存</DialogSubmit>
         </>
       }
     >
@@ -230,14 +221,10 @@ export function EditPersonDialog({
       busy={busy}
       onSubmit={submit}
       focusAfterClose={focusAfterClose}
-      footer={
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={leave}>
-            取消
-          </Button>
-          <Button type="submit" loading={busy}>
-            保存
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit>保存</DialogSubmit>
         </>
       }
     >

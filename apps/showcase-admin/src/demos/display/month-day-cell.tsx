@@ -1,8 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@ui/admin/button";
 import { CalendarEvent } from "@ui/admin/calendar-event";
-import { Dialog } from "@ui/admin/dialog";
+import { Dialog, DialogClose } from "@ui/admin/dialog";
 import { IconButton } from "@ui/admin/icon-button";
 import { MonthDayCell } from "@ui/admin/month-day-cell";
 import { toast } from "@ui/admin/toast";
@@ -129,11 +128,7 @@ export function MonthDayCellDemo() {
           open={reading}
           onOpenChange={setReading}
           title={picked ? `${picked.getMonth() + 1}月${picked.getDate()}日的日程` : ""}
-          footer={
-            <Button variant="outline" onClick={() => setReading(false)}>
-              关闭
-            </Button>
-          }
+          actions={<DialogClose>关闭</DialogClose>}
         >
           <div className="flex flex-col gap-1">{lines(EVENTS[picked?.getDate() ?? 0] ?? [])}</div>
         </Dialog>

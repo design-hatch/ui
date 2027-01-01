@@ -5,6 +5,7 @@ import { Divider } from "@ui/admin/divider";
 import { Drawer } from "@ui/admin/drawer";
 import { NavLink } from "@ui/admin/nav-link";
 import { Tag } from "@ui/admin/tag";
+import { SiblingButtons } from "../components/sibling-buttons";
 import { type Content, formatAmount, STATUS_TONES } from "./content";
 import { type ContentRecord, ContentRecords } from "./content-records";
 import { EditContentDrawer } from "./edit-content-drawer";
@@ -59,16 +60,18 @@ export function ContentDrawer({
       open={content !== undefined}
       onOpenChange={onClose}
       title={shown.name}
-      status={
+      badge={
         <Tag size="sm" tone={STATUS_TONES[shown.status]}>
           {shown.status}
         </Tag>
       }
-      siblings={{
-        onPrevious: previous && (() => onMove(previous)),
-        onNext: next && (() => onMove(next)),
-      }}
-      footer={
+      trailing={
+        <SiblingButtons
+          onPrevious={previous && (() => onMove(previous))}
+          onNext={next && (() => onMove(next))}
+        />
+      }
+      actions={
         <>
           <NavLink href={detail.hrefOf(shown)} className={buttonClass({ variant: "outline" })}>
             查看详情页

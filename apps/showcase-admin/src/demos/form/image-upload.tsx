@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Button } from "@ui/admin/button";
-import { Dialog } from "@ui/admin/dialog";
+import { Dialog, DialogClose } from "@ui/admin/dialog";
 import { FormItem } from "@ui/admin/form-item";
 import { ImageUpload, type UploadImage } from "@ui/admin/image-upload";
 import { useObjectUrl } from "@ui/admin/use-object-url";
@@ -44,7 +43,7 @@ function Live() {
         open={open}
         onOpenChange={setOpen}
         title="查看图片"
-        footer={<Button onClick={() => setOpen(false)}>关闭</Button>}
+        actions={<DialogClose variant="primary">关闭</DialogClose>}
       >
         {viewing && <Large image={viewing} />}
       </Dialog>

@@ -1,33 +1,49 @@
 "use client";
 
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import { ChevronDown, ChevronUp, X } from "lucide-react";
+import { X } from "lucide-react";
 import type { ReactNode } from "react";
-import { DialogForm, overlayBox, useFirstFocus } from "./dialog.tsx";
 import { IconButton } from "../basic/icon-button.tsx";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
+import {
+  DialogBusy,
+  DialogForm,
+  type DialogSubmitHandler,
+  overlayBox,
+  useFirstFocus,
+  useSubmitting,
+} from "../parts/dialog-shell.tsx";
 import { drawerBackdropMotion, drawerMotion } from "../parts/transitions.ts";
 
 export type DrawerProps = {
   open: boolean;
   /** 点关闭、按 Esc、点遮罩时传 false。编辑过还没保存的，在这里先问一声再关 */
   onOpenChange: (open: boolean) => void;
-  title: string;
-  /** 标题后面的状态，用 sm 的 Tag */
-  status?: ReactNode;
+  title: ReactNode;
+  /** 标题后面，例如 sm 的 Tag */
+  badge?: ReactNode;
+  /** 标题那一行的右边、关闭按钮的左边，例如换到上一条、下一条的 sm 图标按钮 */
+  trailing?: ReactNode;
   /** 内容多时用 lg（720） */
   size?: "md" | "lg";
-  /** 不关抽屉就换到列表里的上一条、下一条。到头了的那一边不传，按钮变灰 */
-  siblings?: { onPrevious?: () => void; onNext?: () => void };
-  /** 取消和主要按钮。按钮写动作，不写“是”和“否” */
-  footer?: ReactNode;
-  /** 正在提交：Esc、点遮罩、关闭和上一条、下一条都不起作用 */
+  /** 最下面靠右的按钮，主要的放最后：<><DialogClose>取消</DialogClose><DialogSubmit>保存</DialogSubmit></> */
+  actions?: ReactNode;
+  /** 里面是表单时传：点 DialogSubmit、在输入框里按回车都会调用。返回 Promise 时，做完之前算正在提交 */
+  onSubmit?: DialogSubmitHandler;
+  /** 正在提交：Esc、点遮罩和关闭都不起作用。里面的输入框也要锁住时，由外面记着传进来 */
   busy?: boolean;
-  /** 里面是表单时传：主要按钮写 type="submit"，在输入框里按回车也会提交 */
-  onSubmit?: () => void;
   /** 关掉时，打开它的按钮可能已经没了时用（例如翻到了别的页）：返回焦点放到哪里，不返回就回到按钮上 */
   focusAfterClose?: () => HTMLElement | null | undefined;
   children: ReactNode;
+  /** 整块面板，例如改宽度 */
+  className?: string;
+  classNames?: {
+    /** 标题那一行 */
+    header?: string;
+    title?: string;
+    content?: string;
+    actions?: string;
+  };
 };
 
 /**
@@ -39,100 +55,89 @@ export function Drawer({
   open,
   onOpenChange,
   title,
-  status,
+  badge,
+  trailing,
   size = "md",
-  siblings,
-  footer,
-  busy = false,
+  actions,
   onSubmit,
+  busy: wantsBusy = false,
   focusAfterClose,
   children,
+  className,
+  classNames,
 }: DrawerProps) {
-  const { body, actions, initialFocus } = useFirstFocus();
+  const focus = useFirstFocus();
+  const { busy, submit } = useSubmitting(wantsBusy, onSubmit);
   return (
     <BaseDialog.Root open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <BaseDialog.Portal>
         <BaseDialog.Backdrop forceRender className={cx(overlayBox, drawerBackdropMotion)} />
         <BaseDialog.Popup
-          initialFocus={initialFocus}
+          initialFocus={focus.initialFocus}
           finalFocus={() => focusAfterClose?.() ?? true}
-          className={cx(
+          className={mergeClasses(
             "fixed inset-y-0 right-0 z-50 flex max-w-full flex-col bg-ui-bg-raised ground-ui-raised pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] shadow-ui-lg outline-none max-md:w-full forced-colors:border-l",
             size === "md" ? "md:w-120" : "md:w-180",
             drawerMotion,
+            className,
           )}
         >
-          <DialogForm busy={busy || !open} onSubmit={onSubmit}>
-            <div className="flex min-h-16 shrink-0 items-center gap-2 border-b border-ui-border-default pr-4 pl-6 max-md:min-h-14 max-md:border-b-0 max-md:pr-2 max-md:pl-4">
-              <div className="flex min-w-0 flex-1 items-center gap-2">
-                <BaseDialog.Title className="min-w-0 truncate text-ui-xl font-semibold text-ui-text-primary">
-                  {title}
-                </BaseDialog.Title>
-                {status}
-              </div>
-              {siblings && (
-                <>
-                  <Sibling
-                    icon={ChevronUp}
-                    label="上一条"
-                    onClick={busy ? undefined : siblings.onPrevious}
-                  />
-                  <Sibling
-                    icon={ChevronDown}
-                    label="下一条"
-                    onClick={busy ? undefined : siblings.onNext}
-                  />
-                </>
-              )}
-              <BaseDialog.Close
-                disabled={busy}
-                render={
-                  <IconButton
-                    icon={X}
-                    label="关闭"
-                    tooltip={false}
-                    className="max-md:size-10 max-md:[&>svg]:size-5"
-                  />
-                }
-              />
-            </div>
-            <div
-              ref={body}
-              className="relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain p-6 max-md:px-4 max-md:pt-2 max-md:pb-4"
-            >
-              {children}
-            </div>
-            {footer && (
+          <DialogBusy value={busy}>
+            <DialogForm locked={busy || !open} submit={submit}>
               <div
-                ref={actions}
-                className="flex min-h-[calc(--spacing(16)+env(safe-area-inset-bottom))] shrink-0 items-center justify-end gap-2 border-t border-ui-border-default px-6 pb-[env(safe-area-inset-bottom)] max-md:min-h-0 max-md:gap-3 max-md:px-4 max-md:pt-3 max-md:pb-[max(--spacing(3),env(safe-area-inset-bottom))] max-md:*:h-10 max-md:*:flex-1"
+                className={mergeClasses(
+                  "flex min-h-16 shrink-0 items-center gap-2 border-b border-ui-border-default pr-4 pl-6 max-md:min-h-14 max-md:border-b-0 max-md:pr-2 max-md:pl-4",
+                  classNames?.header,
+                )}
               >
-                {footer}
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <BaseDialog.Title
+                    className={mergeClasses(
+                      "min-w-0 truncate text-ui-xl font-ui-semibold text-ui-text-primary",
+                      classNames?.title,
+                    )}
+                  >
+                    {title}
+                  </BaseDialog.Title>
+                  {badge}
+                </div>
+                {trailing}
+                <BaseDialog.Close
+                  disabled={busy}
+                  render={
+                    <IconButton
+                      icon={X}
+                      label="关闭"
+                      tooltip={false}
+                      className="max-md:size-10 max-md:[&>svg]:size-5"
+                    />
+                  }
+                />
               </div>
-            )}
-          </DialogForm>
+              <div
+                ref={focus.body}
+                className={mergeClasses(
+                  "relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain p-6 max-md:px-4 max-md:pt-2 max-md:pb-4",
+                  classNames?.content,
+                )}
+              >
+                {children}
+              </div>
+              {actions && (
+                <div
+                  ref={focus.actions}
+                  className={mergeClasses(
+                    "flex min-h-[calc(--spacing(16)+env(safe-area-inset-bottom))] shrink-0 items-center justify-end gap-2 border-t border-ui-border-default px-6 pb-[env(safe-area-inset-bottom)] max-md:min-h-0 max-md:gap-3 max-md:px-4 max-md:pt-3 max-md:pb-[max(--spacing(3),env(safe-area-inset-bottom))] max-md:*:h-10 max-md:*:flex-1",
+                    classNames?.actions,
+                  )}
+                >
+                  {actions}
+                </div>
+              )}
+            </DialogForm>
+          </DialogBusy>
         </BaseDialog.Popup>
       </BaseDialog.Portal>
     </BaseDialog.Root>
   );
 }
-
-type SiblingProps = {
-  icon: typeof ChevronUp;
-  label: string;
-  onClick?: () => void;
-};
-
-const Sibling = ({ icon, label, onClick }: SiblingProps) => (
-  <IconButton
-    icon={icon}
-    label={label}
-    size="sm"
-    tooltip="bottom"
-    type="button"
-    disabled={!onClick}
-    // 一直点到头时，焦点还留在按钮上
-    focusableWhenDisabled
-    onClick={onClick}
-  />
-);

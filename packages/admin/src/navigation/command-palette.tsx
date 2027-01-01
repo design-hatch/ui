@@ -4,7 +4,7 @@ import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Dialog } from "@base-ui/react/dialog";
 import { Search, SearchX } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { overlayClass } from "../feedback/dialog.tsx";
+import { overlayClass } from "../parts/dialog-shell.tsx";
 import { groupLine, groupTitle, optionRow } from "../parts/floating.ts";
 import { Kbd, useKeyText } from "../basic/kbd.tsx";
 import { cx, focusOuter, type IconComponent } from "../common/lib.ts";

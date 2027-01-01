@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Banner } from "@ui/admin/banner";
-import { Button } from "@ui/admin/button";
-import { Dialog, type DialogProps } from "@ui/admin/dialog";
+import { Dialog, DialogClose, type DialogProps, DialogSubmit } from "@ui/admin/dialog";
 import { useLeaveGuard } from "./leave-dialog";
 import { useSubmit } from "./use-submit";
 
@@ -65,14 +64,10 @@ export function FormDialog({
       busy={busy}
       onSubmit={send}
       focusAfterClose={focusAfterClose}
-      footer={
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={leave}>
-            取消
-          </Button>
-          <Button type="submit" loading={busy}>
-            {submitLabel}
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit>{submitLabel}</DialogSubmit>
         </>
       }
     >

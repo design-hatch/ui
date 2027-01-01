@@ -1,6 +1,5 @@
 import { type ReactNode, useRef, useState } from "react";
-import { Button } from "@ui/admin/button";
-import { Dialog } from "@ui/admin/dialog";
+import { Dialog, DialogClose } from "@ui/admin/dialog";
 import { useOpened } from "./form-dialog";
 import { dayName, weekdayName } from "./schedule-time.ts";
 
@@ -52,11 +51,7 @@ export function DayDialog({
       onOpenChange={onClose}
       title={shown ? `${dayName(shown)} ${weekdayName(shown)}的${what}` : ""}
       onClosed={onClosed}
-      footer={
-        <Button variant="outline" onClick={onClose}>
-          关闭
-        </Button>
-      }
+      actions={<DialogClose>关闭</DialogClose>}
     >
       <div className="flex flex-col gap-1">{shown && children(shown)}</div>
     </Dialog>

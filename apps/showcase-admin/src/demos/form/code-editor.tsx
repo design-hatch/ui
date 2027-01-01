@@ -108,7 +108,7 @@ export function CodeEditorDemo() {
           onOpenChange={setOpen}
           title="改配置"
           size="lg"
-          footer={<Button onClick={() => setOpen(false)}>保存</Button>}
+          actions={<Button onClick={() => setOpen(false)}>保存</Button>}
         >
           <CodeEditor fileName="config.json" value={config} onValueChange={setConfig} />
         </Dialog>

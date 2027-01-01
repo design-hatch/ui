@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
-import { Button } from "@ui/admin/button";
-import { Dialog } from "@ui/admin/dialog";
+import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
 import { FormItem } from "@ui/admin/form-item";
 import { TextField } from "@ui/admin/text-field";
 import { attempt, type Request } from "./attempt";
@@ -60,14 +59,10 @@ export function NewViewDialog({
       title="新建视图"
       busy={busy}
       onSubmit={submit}
-      footer={
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={leave}>
-            取消
-          </Button>
-          <Button type="submit" loading={busy}>
-            保存
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit>保存</DialogSubmit>
         </>
       }
     >

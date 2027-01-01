@@ -4,6 +4,7 @@ import { Drawer } from "@ui/admin/drawer";
 import { StatusDot } from "@ui/admin/status-dot";
 import { Table, type TableColumn } from "@ui/admin/table";
 import { Tag, type TagProps } from "@ui/admin/tag";
+import { SiblingButtons } from "../components/sibling-buttons";
 import { type LogAction, type LogChange, type LogEntry, sourceOf } from "./logs.ts";
 
 export const LOG_TONES = {
@@ -81,8 +82,8 @@ export function LogDrawer({
       open={open}
       onOpenChange={onClose}
       title="操作详情"
-      status={<span className="shrink-0 text-ui-sm text-ui-text-secondary">{position}</span>}
-      siblings={{ onPrevious, onNext }}
+      badge={<span className="shrink-0 text-ui-sm text-ui-text-secondary">{position}</span>}
+      trailing={<SiblingButtons onPrevious={onPrevious} onNext={onNext} />}
       focusAfterClose={focusAfterClose}
     >
       {entry && (

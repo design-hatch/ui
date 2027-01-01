@@ -6,7 +6,7 @@ import { ChevronRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { Avatar } from "../display/avatar.tsx";
 import { Badge } from "../display/badge.tsx";
-import { overlayBox } from "../feedback/dialog.tsx";
+import { overlayBox } from "../parts/dialog-shell.tsx";
 import { DropdownMenu, MenuItem } from "./dropdown-menu.tsx";
 import { IconButton } from "../basic/icon-button.tsx";
 import { cx, focusInner, type IconComponent } from "../common/lib.ts";

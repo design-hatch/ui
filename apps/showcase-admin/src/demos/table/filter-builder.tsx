@@ -126,7 +126,7 @@ export function FilterBuilderDemo() {
           onOpenChange={setDialog}
           title="选择范围"
           size="lg"
-          footer={
+          actions={
             <Button
               onClick={() => {
                 setApplied(filledRules(FIELDS, draft));

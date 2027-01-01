@@ -2,7 +2,7 @@ import { History } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import { DescriptionList } from "@ui/admin/description-list";
-import { Dialog } from "@ui/admin/dialog";
+import { Dialog, DialogClose } from "@ui/admin/dialog";
 import { useFocusKeep } from "@ui/admin/focus-return";
 import { PageHeader } from "@ui/admin/page-header";
 import { PageState } from "@ui/admin/page-state";
@@ -177,11 +177,9 @@ export function TaskRecords({ tasks, ...actions }: TaskActions & { tasks: readon
         focusAfterClose={() =>
           tasks.find(({ id }) => id === asked?.id)?.state === "error" ? undefined : table.current
         }
-        footer={
+        actions={
           <>
-            <Button variant="outline" onClick={() => setReading(false)}>
-              关闭
-            </Button>
+            <DialogClose>关闭</DialogClose>
             <Button
               onClick={() => {
                 if (asked) actions.onRestart(asked);

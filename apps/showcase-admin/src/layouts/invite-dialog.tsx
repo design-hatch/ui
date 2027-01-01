@@ -2,7 +2,7 @@ import { Link } from "lucide-react";
 import { useState } from "react";
 import { Banner } from "@ui/admin/banner";
 import { Button } from "@ui/admin/button";
-import { Dialog } from "@ui/admin/dialog";
+import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
 import { Divider } from "@ui/admin/divider";
 import { FormItem } from "@ui/admin/form-item";
 import { SelectField } from "@ui/admin/select-field";
@@ -119,14 +119,10 @@ export function InviteDialog({
       size="lg"
       busy={busy}
       onSubmit={submit}
-      footer={
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={leave}>
-            取消
-          </Button>
-          <Button type="submit" loading={busy}>
-            发送邀请
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit>发送邀请</DialogSubmit>
         </>
       }
     >

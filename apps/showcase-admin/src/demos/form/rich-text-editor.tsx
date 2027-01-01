@@ -96,7 +96,7 @@ export function RichTextEditorDemo() {
           onOpenChange={setOpen}
           title="写公告"
           size="lg"
-          footer={<Button onClick={() => setOpen(false)}>发布</Button>}
+          actions={<Button onClick={() => setOpen(false)}>发布</Button>}
         >
           <RichTextEditor aria-label="公告内容" value={text} onValueChange={setText} />
         </Dialog>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Banner } from "@ui/admin/banner";
-import { Button } from "@ui/admin/button";
+import { DialogClose, DialogSubmit } from "@ui/admin/dialog";
 import { Drawer } from "@ui/admin/drawer";
 import { NumberField } from "@ui/admin/number-field";
 import { toast } from "@ui/admin/toast";
@@ -118,14 +118,10 @@ export function EditContentDrawer({
       focusAfterClose={() =>
         opened.last === undefined ? undefined : focusAfterClose?.(opened.last)
       }
-      footer={
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={leave}>
-            取消
-          </Button>
-          <Button type="submit" loading={busy}>
-            保存
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit>保存</DialogSubmit>
         </>
       }
     >

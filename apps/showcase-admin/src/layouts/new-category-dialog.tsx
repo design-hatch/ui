@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Button } from "@ui/admin/button";
-import { Dialog } from "@ui/admin/dialog";
+import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
 import { FormItem } from "@ui/admin/form-item";
 import { SelectField } from "@ui/admin/select-field";
 import { TextArea } from "@ui/admin/text-area";
@@ -51,14 +50,10 @@ export function NewCategoryDialog({
       title="新建分类"
       busy={busy}
       onSubmit={submit}
-      footer={
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={leave}>
-            取消
-          </Button>
-          <Button type="submit" loading={busy}>
-            新建
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit>新建</DialogSubmit>
         </>
       }
     >
