@@ -5,7 +5,7 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { useSelectedSpot } from "@ui/base-web/selected-spot";
 import { useRef } from "react";
 import { ChoiceItem } from "../parts/choice-item.tsx";
-import { useFieldDisabled } from "../parts/field-context.ts";
+import { useDisabled } from "../parts/disabled.ts";
 import { cx, focusInner, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { Tooltip } from "../feedback/tooltip.tsx";
 
@@ -40,7 +40,7 @@ export function SegmentedControl<Value extends string>({
   className,
   ...rest
 }: SegmentedControlProps<Value>) {
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   const root = useRef<HTMLDivElement>(null);
   // 底色只认外面传的 value：没有改 value，点了也不动
   const spot = useSelectedSpot(root, value);

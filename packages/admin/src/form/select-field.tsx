@@ -7,7 +7,8 @@ import { CheckMark } from "../parts/check-mark.tsx";
 import { ClearButton } from "../parts/clear-button.tsx";
 import { fieldAside, fieldBox, fieldInput, type FieldSize } from "../parts/field-box.ts";
 import { floatingBox, floatingLayer, groupLine, groupTitle, optionRow } from "../parts/floating.ts";
-import { useFieldDisabled, useFieldError } from "../parts/field-context.ts";
+import { useDisabled } from "../parts/disabled.ts";
+import { useFieldError } from "../parts/field-context.ts";
 import { cx, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { PanelLoading, PanelNoMatch } from "../parts/panel-notice.tsx";
 
@@ -83,7 +84,7 @@ export function SelectField<Value extends string>({
   "aria-label": ariaLabel,
 }: SelectFieldProps<Value>) {
   const trigger = useRef<HTMLButtonElement>(null);
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   const invalid = useFieldError(error);
   const all = options.flatMap((item) => ("options" in item ? item.options : [item]));
   const selected = all.find((option) => option.value === value);

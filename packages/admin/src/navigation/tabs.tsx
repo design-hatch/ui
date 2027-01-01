@@ -5,6 +5,7 @@ import { type ReactNode, useRef } from "react";
 import { Badge } from "../display/badge.tsx";
 import { cx, focusInner, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { NavLink } from "../common/nav-link.tsx";
+import { useDisabled } from "../parts/disabled.ts";
 import { useKeepInView } from "../parts/use-keep-in-view.ts";
 
 export type TabItem<Value extends string = string> = {
@@ -79,6 +80,7 @@ export function Tabs<Value extends string>({
 }: TabsProps<Value>) {
   const scroller = useRef<HTMLDivElement>(null);
   useKeepInView(scroller, "[data-active]", value);
+  const outer = useDisabled();
   const line = variant !== "pill";
   const look = line ? LINE : PILL;
   return (
@@ -109,7 +111,8 @@ export function Tabs<Value extends string>({
           )}
         >
           {items.map((item) => {
-            const { value: own, label: text, icon: Icon, badge, disabled, href } = item;
+            const { value: own, label: text, icon: Icon, badge, href } = item;
+            const disabled = outer || item.disabled;
             const link = href !== undefined && !disabled;
             return (
               <BaseTabs.Tab

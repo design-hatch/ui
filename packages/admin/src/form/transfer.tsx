@@ -7,7 +7,8 @@ import { type ComponentProps, memo, type ReactNode, useId, useMemo, useState } f
 import { CheckMark } from "../parts/check-mark.tsx";
 import { Checkbox } from "./checkbox.tsx";
 import { listRow } from "../parts/floating.ts";
-import { FieldError, InField, useFieldDisabled, useFieldError } from "../parts/field-context.ts";
+import { useDisabled } from "../parts/disabled.ts";
+import { FieldError, InField, useFieldError } from "../parts/field-context.ts";
 import { IconButton } from "../basic/icon-button.tsx";
 import { cx, isComposing, mergeClasses } from "../common/lib.ts";
 import { PanelNoMatch, PanelNotice } from "../parts/panel-notice.tsx";
@@ -62,7 +63,7 @@ export function Transfer({
   className,
   "aria-label": label,
 }: TransferProps) {
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   const invalid = useFieldError(error);
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
   /** 读屏念的，例如“已移到已选 3 项” */

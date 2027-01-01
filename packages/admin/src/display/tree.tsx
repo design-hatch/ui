@@ -16,7 +16,7 @@ import {
 } from "react";
 import { CheckMark } from "../parts/check-mark.tsx";
 import { useFocusKeep } from "@ui/base-web/focus-return";
-import { useFieldDisabled } from "../parts/field-context.ts";
+import { useDisabled } from "../parts/disabled.ts";
 import { cx, focusInner, isComposing, layer, mergeClasses } from "../common/lib.ts";
 import { PanelNoMatch } from "../parts/panel-notice.tsx";
 import { SearchField } from "../form/search-field.tsx";
@@ -118,7 +118,7 @@ export function Tree(props: TreeProps) {
     className,
     ref,
   } = props;
-  const locked = useFieldDisabled(disabled);
+  const locked = useDisabled(disabled);
   const picked = props.multiple ? props.value : props.value === null ? [] : [props.value];
 
   const [own, setOwn] = useState<readonly string[]>(() => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { Slider as BaseSlider } from "@base-ui/react/slider";
-import { useFieldDisabled } from "../parts/field-context.ts";
+import { useDisabled } from "../parts/disabled.ts";
 import { cx, mergeClasses } from "../common/lib.ts";
 
 /** 范围：最小值和最大值 */
@@ -42,7 +42,7 @@ export function Slider<Value extends number | SliderRange>({
   className,
   ...rest
 }: SliderProps<Value>) {
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   const range = typeof value !== "number";
   const values: readonly number[] = range ? value : [value];
   return (

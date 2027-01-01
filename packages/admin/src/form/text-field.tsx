@@ -4,7 +4,8 @@ import { Input } from "@base-ui/react/input";
 import { type ComponentProps, type ReactNode, useRef } from "react";
 import { ClearButton } from "../parts/clear-button.tsx";
 import { fieldAside, fieldBox, fieldInput, type FieldSize } from "../parts/field-box.ts";
-import { useFieldDisabled, useFieldError } from "../parts/field-context.ts";
+import { Disabled, useDisabled } from "../parts/disabled.ts";
+import { useFieldError } from "../parts/field-context.ts";
 import { type IconComponent, mergeClasses } from "../common/lib.ts";
 
 export type TextFieldProps = Omit<
@@ -14,7 +15,7 @@ export type TextFieldProps = Omit<
   size?: FieldSize;
   /** 前面的图标，leading 的简写 */
   icon?: IconComponent;
-  /** 输入框前面、后面的内容，例如“¥”“元”、一个小按钮。点到上面的文字也算点输入框 */
+  /** 输入框前面、后面的内容，例如“¥”“元”、一个小按钮。点到上面的文字也算点输入框，禁用时按钮跟着禁用 */
   leading?: ReactNode;
   trailing?: ReactNode;
   /** 放在表单项里不用传，跟着表单项的错误走 */
@@ -42,7 +43,7 @@ export function TextField({
   ...rest
 }: TextFieldProps) {
   const box = useRef<HTMLDivElement>(null);
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   const invalid = useFieldError(error);
   const clearable = onClear && !disabled && !readOnly && Boolean(rest.value);
   const focusInput = () => box.current?.querySelector("input")?.focus();
@@ -62,7 +63,11 @@ export function TextField({
       )}
     >
       {Icon && <Icon size={16} className={fieldAside(disabled)} />}
-      {leading && <span className={fieldAside(disabled)}>{leading}</span>}
+      {leading && (
+        <Disabled value={disabled}>
+          <span className={fieldAside(disabled)}>{leading}</span>
+        </Disabled>
+      )}
       <Input
         {...rest}
         ref={ref}
@@ -80,7 +85,11 @@ export function TextField({
           className="not-group-hover/field:not-group-focus-within/field:invisible"
         />
       )}
-      {trailing && <span className={fieldAside(disabled)}>{trailing}</span>}
+      {trailing && (
+        <Disabled value={disabled}>
+          <span className={fieldAside(disabled)}>{trailing}</span>
+        </Disabled>
+      )}
     </div>
   );
 }

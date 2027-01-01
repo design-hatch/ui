@@ -12,6 +12,7 @@ import {
   mergeClasses,
 } from "../common/lib.ts";
 import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
+import { useDisabled } from "../parts/disabled.ts";
 import { Tooltip, type TooltipProps } from "../feedback/tooltip.tsx";
 
 export type IconButtonVariant = "ghost" | "outline" | "subtle" | "primary" | "danger";
@@ -100,10 +101,11 @@ export function IconButton({
   size = "md",
   selected,
   badge,
-  disabled = false,
+  disabled: own,
   className,
   ...rest
 }: IconButtonProps) {
+  const disabled = useDisabled(own);
   const look = LOOKS[variant];
   const plain = variant === "ghost" || variant === "danger";
   const shared = {

@@ -11,7 +11,8 @@ import {
   type FieldSize,
   focusFieldInput,
 } from "../parts/field-box.ts";
-import { useFieldDisabled, useFieldError } from "../parts/field-context.ts";
+import { useDisabled } from "../parts/disabled.ts";
+import { useFieldError } from "../parts/field-context.ts";
 import { cx, isComposing, layer, mergeClasses } from "../common/lib.ts";
 
 export type NumberFieldProps = {
@@ -84,7 +85,7 @@ export function NumberField({
   className,
   classNames,
 }: NumberFieldProps) {
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   const invalid = useFieldError(error);
   /** 聚焦以后改过没有 */
   const changed = useRef(false);

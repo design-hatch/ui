@@ -15,6 +15,7 @@ import {
   mergeClasses,
 } from "../common/lib.ts";
 import { Spinner } from "../feedback/spinner.tsx";
+import { useDisabled } from "../parts/disabled.ts";
 
 export type ButtonGroupProps = {
   /** 这一组是做什么的，读屏会念，例如“视图” */
@@ -66,10 +67,11 @@ export type GroupButtonProps = Omit<
 export function GroupButton({
   icon: Icon,
   loading = false,
-  disabled = false,
+  disabled: own,
   children,
   ...rest
 }: GroupButtonProps) {
+  const disabled = useDisabled(own);
   const still = disabled || loading;
   return (
     <BaseButton

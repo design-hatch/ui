@@ -4,7 +4,8 @@ import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { type ReactNode, useId } from "react";
 import { checkBox, checkIcon } from "../parts/check-mark.tsx";
 import { ChoiceItem } from "../parts/choice-item.tsx";
-import { useFieldDisabled, useFieldError } from "../parts/field-context.ts";
+import { useDisabled } from "../parts/disabled.ts";
+import { useFieldError } from "../parts/field-context.ts";
 import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 
 export type CheckboxProps = {
@@ -44,7 +45,7 @@ export function Checkbox({
   const id = useId();
   const labelId = children ? `${id}-label` : undefined;
   const descriptionId = children && description ? `${id}-description` : undefined;
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   const invalid = useFieldError(error);
   const on = checked || indeterminate;
   const Mark = checkIcon(indeterminate);

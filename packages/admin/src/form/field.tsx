@@ -8,13 +8,8 @@ import { type ReactNode, useContext } from "react";
 import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 import { StatusIcon } from "../feedback/status-icon.tsx";
 import { Tooltip } from "../feedback/tooltip.tsx";
-import {
-  FieldDisabled,
-  FieldError,
-  InField,
-  useFieldDisabled,
-  useFieldError,
-} from "../parts/field-context.ts";
+import { Disabled, useDisabled } from "../parts/disabled.ts";
+import { FieldError, InField, useFieldError } from "../parts/field-context.ts";
 
 export type FieldClassNames = {
   /** 标题那一行。标签在左边时宽 96，字多的表单在这里改宽 */
@@ -45,6 +40,7 @@ export type FieldProps = {
   error?: string;
   /** 提交时用的字段名 */
   name?: string;
+  /** 里面的控件都跟着禁用，不用再一个个传 */
   disabled?: boolean;
   /** 一个控件：文本框、下拉选择、开关等。应用自己写的控件用 useField 接上 */
   children: ReactNode;
@@ -65,11 +61,12 @@ export function Field({
   description,
   error,
   name,
-  disabled,
+  disabled: own,
   children,
   className,
   classNames = {},
 }: FieldProps) {
+  const disabled = useDisabled(own);
   const top = layout === "top";
   return (
     <BaseField.Root
@@ -130,9 +127,9 @@ export function Field({
         )}
       >
         <InField value={true}>
-          <FieldDisabled value={Boolean(disabled)}>
+          <Disabled value={disabled}>
             <FieldError value={Boolean(error)}>{children}</FieldError>
-          </FieldDisabled>
+          </Disabled>
         </InField>
         {error ? (
           <BaseField.Error
@@ -170,6 +167,6 @@ export type UseFieldResult = {
  */
 export function useField(own: { error?: boolean; disabled?: boolean } = {}): UseFieldResult {
   const error = useFieldError(own.error);
-  const disabled = useFieldDisabled(own.disabled);
+  const disabled = useDisabled(own.disabled);
   return { error, disabled, inside: useContext(InField) };
 }

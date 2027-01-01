@@ -3,7 +3,8 @@
 import { Field } from "@base-ui/react/field";
 import type { ComponentProps } from "react";
 import { fieldBox, fieldInput } from "../parts/field-box.ts";
-import { useFieldDisabled, useFieldError } from "../parts/field-context.ts";
+import { useDisabled } from "../parts/disabled.ts";
+import { useFieldError } from "../parts/field-context.ts";
 import { cx, mergeClasses } from "../common/lib.ts";
 
 export type TextAreaProps = Omit<ComponentProps<"textarea">, "className" | "style" | "value"> & {
@@ -31,7 +32,7 @@ export function TextArea({
   classNames,
   ...rest
 }: TextAreaProps) {
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   const invalid = useFieldError(error);
   const length = Array.from(value).length;
   return (

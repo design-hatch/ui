@@ -3,7 +3,7 @@
 import { type ReactNode, useId } from "react";
 import { Checkbox } from "./checkbox.tsx";
 import { ChoiceItem } from "../parts/choice-item.tsx";
-import { useFieldDisabled } from "../parts/field-context.ts";
+import { Disabled, useDisabled } from "../parts/disabled.ts";
 import { mergeClasses } from "../common/lib.ts";
 import { RadioMark, useRadioState } from "../parts/radio-mark.tsx";
 
@@ -15,6 +15,7 @@ type CardCommonProps = {
   leading?: ReactNode;
   /** 右边，例如价格、标签。它也在点按范围里，不放按钮 */
   trailing?: ReactNode;
+  /** 整张不能选，下面展开的控件也跟着禁用 */
   disabled?: boolean;
   /** 选中以后才出现在下面的，例如接着要填的输入框。点它不会改变选中 */
   children?: ReactNode;
@@ -65,7 +66,7 @@ function MultipleCard({
   value,
   ...card
 }: Extract<OptionCardProps, { checked: boolean }>) {
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   return (
     <Card
       {...card}
@@ -155,7 +156,7 @@ function Card({
       {checked && children && (
         // 和标题左边对齐：留白 16、记号 16、间隔 12
         <div className={mergeClasses("min-w-0 pr-4 pb-4 pl-11", classNames?.children)}>
-          {children}
+          <Disabled value={disabled}>{children}</Disabled>
         </div>
       )}
     </div>

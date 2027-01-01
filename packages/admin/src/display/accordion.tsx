@@ -4,6 +4,7 @@ import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { cx, focusInner, mergeClasses } from "../common/lib.ts";
+import { useDisabled } from "../parts/disabled.ts";
 import { accordionMotion } from "../parts/transitions.ts";
 
 export type AccordionProps = {
@@ -55,11 +56,12 @@ export function AccordionItem({
   value,
   title,
   trailing,
-  disabled,
+  disabled: own,
   children,
   className,
   classNames,
 }: AccordionItemProps) {
+  const disabled = useDisabled(own);
   return (
     <BaseAccordion.Item
       value={value}

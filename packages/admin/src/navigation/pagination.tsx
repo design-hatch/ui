@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Ellipsis } from "lucide-react";
 import { type ComponentProps, useState } from "react";
 import { Button } from "../basic/button.tsx";
 import { focusInner, mergeClasses } from "../common/lib.ts";
+import { useDisabled } from "../parts/disabled.ts";
 import { SelectField } from "../form/select-field.tsx";
 import { TextField } from "../form/text-field.tsx";
 
@@ -138,10 +139,11 @@ function pagesToShow(page: number, count: number): (number | undefined)[] {
 
 function Cell({
   selected = false,
-  disabled,
+  disabled: own,
   className,
   ...rest
 }: ComponentProps<"button"> & { selected?: boolean }) {
+  const disabled = useDisabled(own);
   return (
     <button
       type="button"

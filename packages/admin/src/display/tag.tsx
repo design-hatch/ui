@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { type ReactNode, useContext } from "react";
 import { cx, focusInner, type IconComponent, mergeClasses } from "../common/lib.ts";
+import { useDisabled } from "../parts/disabled.ts";
 import { InBox } from "../parts/in-box.ts";
 
 export type TagTone = "neutral" | "brand" | "success" | "warning" | "error" | "info";
@@ -35,7 +36,7 @@ export type TagProps = {
   onRemove?: () => void;
   /** 读屏念的叉的名称，例如“移除设计组” */
   removeLabel?: string;
-  /** 只是字变灰。叉由使用方不传 onRemove 去掉 */
+  /** 字变灰，移除的叉也不出现。外面的行、卡片禁用时只去掉叉，字不变灰 */
   disabled?: boolean;
   children: ReactNode;
   className?: string;
@@ -54,6 +55,7 @@ export function Tag({
   className,
 }: TagProps) {
   const inBox = useContext(InBox);
+  const locked = useDisabled(disabled);
   return (
     <span
       className={mergeClasses(
@@ -69,7 +71,7 @@ export function Tag({
     >
       {Icon && <Icon size={12} className="shrink-0" />}
       <span className="truncate">{children}</span>
-      {onRemove && (
+      {onRemove && !locked && (
         <button
           type="button"
           aria-label={removeLabel}

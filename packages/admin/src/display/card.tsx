@@ -3,6 +3,7 @@
 import { type ComponentProps, type ReactNode, useId } from "react";
 import { ActionTarget, stretched, type Target } from "../common/action-target.tsx";
 import { cx, mergeClasses } from "../common/lib.ts";
+import { Disabled, useDisabled } from "../parts/disabled.ts";
 
 type BoxProps = Omit<
   ComponentProps<"section">,
@@ -37,7 +38,7 @@ export type CardProps = BoxProps &
     selected?: boolean;
     /** 点整张就是选中。选不选由里面的勾选管、点开是别的事时传 false，读屏就不念“已按下” */
     selectOnClick?: boolean;
-    /** 整张不能点，标题变淡 */
+    /** 整张不能点，标题变淡，里面的按钮、开关这些都跟着禁用 */
     disabled?: boolean;
     /** 正跟着鼠标走的那一张：抬起来，加影子。怎么拖由页面接 */
     dragging?: boolean;
@@ -80,7 +81,7 @@ export function Card({
   footer,
   selected,
   selectOnClick = true,
-  disabled = false,
+  disabled: own,
   dragging = false,
   placeholder = false,
   children,
@@ -91,6 +92,7 @@ export function Card({
   onClick,
   ...rest
 }: CardProps) {
+  const disabled = useDisabled(own);
   const titleId = useId();
   const titled = title !== undefined;
   const Title = `h${level}` as const;
@@ -141,67 +143,69 @@ export function Card({
         className,
       )}
     >
-      {header && <div className="overflow-hidden rounded-t-[inherit]">{header}</div>}
-      {titled && (
-        <div
-          className={mergeClasses(
-            "flex min-h-14 shrink-0 items-center gap-2 pr-4 pl-5",
-            classNames?.heading,
-          )}
-        >
-          <Title
-            id={titleId}
+      <Disabled value={disabled}>
+        {header && <div className="overflow-hidden rounded-t-[inherit]">{header}</div>}
+        {titled && (
+          <div
             className={mergeClasses(
-              "min-w-0 truncate text-ui-lg font-ui-semibold text-ui-text-primary outline-none",
-              disabled && "text-ui-text-disabled",
-              classNames?.title,
+              "flex min-h-14 shrink-0 items-center gap-2 pr-4 pl-5",
+              classNames?.heading,
             )}
           >
-            {main(title)}
-          </Title>
-          {badge}
-          {description && (
-            <span className="min-w-0 truncate text-ui-sm text-ui-text-secondary">
-              {description}
-            </span>
-          )}
-          {actions && (
-            <div
+            <Title
+              id={titleId}
               className={mergeClasses(
-                "relative z-1 ml-auto flex shrink-0 items-center gap-2",
-                actionsOnHover && onHover,
-                classNames?.actions,
+                "min-w-0 truncate text-ui-lg font-ui-semibold text-ui-text-primary outline-none",
+                disabled && "text-ui-text-disabled",
+                classNames?.title,
               )}
             >
-              {actions}
-            </div>
-          )}
-        </div>
-      )}
-      {children !== undefined &&
-        (titled ? <div className={content}>{children}</div> : main(children, content))}
-      {footer && (
-        <div
-          className={mergeClasses(
-            "relative mx-px flex min-h-14 shrink-0 items-center justify-end gap-2 border-t border-ui-border-subtle px-5",
-            live && "z-1",
-            classNames?.footer,
-          )}
-        >
-          {footer}
-        </div>
-      )}
-      {!titled && actions && (
-        <div
-          className={mergeClasses(
-            "absolute top-3 right-3 z-1 flex gap-2",
-            actionsOnHover && onHover,
-            classNames?.actions,
-          )}
-        >
-          {actions}
-        </div>
-      )}
+              {main(title)}
+            </Title>
+            {badge}
+            {description && (
+              <span className="min-w-0 truncate text-ui-sm text-ui-text-secondary">
+                {description}
+              </span>
+            )}
+            {actions && (
+              <div
+                className={mergeClasses(
+                  "relative z-1 ml-auto flex shrink-0 items-center gap-2",
+                  actionsOnHover && onHover,
+                  classNames?.actions,
+                )}
+              >
+                {actions}
+              </div>
+            )}
+          </div>
+        )}
+        {children !== undefined &&
+          (titled ? <div className={content}>{children}</div> : main(children, content))}
+        {footer && (
+          <div
+            className={mergeClasses(
+              "relative mx-px flex min-h-14 shrink-0 items-center justify-end gap-2 border-t border-ui-border-subtle px-5",
+              live && "z-1",
+              classNames?.footer,
+            )}
+          >
+            {footer}
+          </div>
+        )}
+        {!titled && actions && (
+          <div
+            className={mergeClasses(
+              "absolute top-3 right-3 z-1 flex gap-2",
+              actionsOnHover && onHover,
+              classNames?.actions,
+            )}
+          >
+            {actions}
+          </div>
+        )}
+      </Disabled>
     </section>
   );
 }

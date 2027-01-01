@@ -10,7 +10,8 @@ import {
   type FieldSize,
   focusFieldInput,
 } from "../parts/field-box.ts";
-import { useFieldDisabled, useFieldError } from "../parts/field-context.ts";
+import { useDisabled } from "../parts/disabled.ts";
+import { useFieldError } from "../parts/field-context.ts";
 import { cx, focusOuter, type IconComponent, mergeClasses } from "../common/lib.ts";
 
 export type PasswordFieldProps = Omit<
@@ -50,7 +51,7 @@ export function PasswordField({
   className,
   ...rest
 }: PasswordFieldProps) {
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   const invalid = useFieldError(error);
   return (
     <BasePasswordField.Root

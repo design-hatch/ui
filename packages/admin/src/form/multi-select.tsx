@@ -4,7 +4,8 @@ import { Select } from "@base-ui/react/select";
 import { useRef, useState } from "react";
 import type { FieldSize } from "../parts/field-box.ts";
 import { useFocusKeep } from "@ui/base-web/focus-return";
-import { useFieldDisabled, useFieldError } from "../parts/field-context.ts";
+import { useDisabled } from "../parts/disabled.ts";
+import { useFieldError } from "../parts/field-context.ts";
 import { PanelFooter } from "../parts/panel-footer.tsx";
 import { keepOpen, PickerBox } from "../parts/picker-box.tsx";
 import { type SelectGroup, type SelectOption, SelectPanel } from "./select-field.tsx";
@@ -83,7 +84,7 @@ export function MultiSelect<Value extends string>({
 }: MultiSelectProps<Value>) {
   const box = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(defaultOpen);
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   /** 要点“确定”才生效的，先记在这里。没有动过时是 null，跟着外面的走 */
   const [draft, setDraft] = useState<readonly Value[] | null>(null);
   const confirms = variant === "filter";

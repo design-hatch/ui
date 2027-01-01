@@ -11,6 +11,7 @@ import {
 import { ClearButton } from "../parts/clear-button.tsx";
 import { fieldAside, fieldBox, fieldInput } from "../parts/field-box.ts";
 import { Kbd } from "../basic/kbd.tsx";
+import { useDisabled } from "../parts/disabled.ts";
 import { useAriaKeys } from "../parts/shortcut-keys.ts";
 import { isComposing, mergeClasses } from "../common/lib.ts";
 import { Spinner } from "../feedback/spinner.tsx";
@@ -43,11 +44,12 @@ export function SearchField({
   onSearch,
   loading = false,
   shortcut,
-  disabled,
+  disabled: own,
   className,
   ref,
   ...rest
 }: SearchFieldProps) {
+  const disabled = useDisabled(own);
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current as HTMLInputElement);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

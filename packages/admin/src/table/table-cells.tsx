@@ -13,6 +13,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { cx, focusOuter, isComposing, mergeClasses } from "../common/lib.ts";
 import { Spinner } from "../feedback/spinner.tsx";
 import { TextField } from "../form/text-field.tsx";
+import { useDisabled } from "../parts/disabled.ts";
 
 // 表格里常用的格子，写在 TableColumn 的 render 里。状态用 StatusDot，标签用 sm 的 Tag，开关用 sm 的 Switch
 
@@ -108,8 +109,9 @@ export function EditCell({
   onSave,
   align = "left",
   inputMode,
-  disabled = false,
+  disabled: own,
 }: EditCellProps) {
+  const disabled = useDisabled(own);
   /** 正在改的内容，没在改时是 undefined */
   const [draft, setDraft] = useState<string>();
   const [saving, setSaving] = useState(false);

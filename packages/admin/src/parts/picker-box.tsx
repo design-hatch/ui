@@ -168,7 +168,7 @@ function FieldTag({ tag: { value, label, fixed }, disabled, onRemove }: FieldTag
       <Tag
         disabled={disabled}
         removeLabel={`移除${label}`}
-        onRemove={disabled || fixed || !onRemove ? undefined : () => onRemove(value)}
+        onRemove={fixed || !onRemove ? undefined : () => onRemove(value)}
       >
         {label}
       </Tag>

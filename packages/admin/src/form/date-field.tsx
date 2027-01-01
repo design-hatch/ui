@@ -25,7 +25,8 @@ import {
 import { DatePanel, type DatePanelBase } from "./date-panel.tsx";
 import { fieldAside, fieldBox, fieldInput, type FieldSize } from "../parts/field-box.ts";
 import { floatingBox, floatingLayer } from "../parts/floating.ts";
-import { useFieldDisabled, useFieldError } from "../parts/field-context.ts";
+import { useDisabled } from "../parts/disabled.ts";
+import { useFieldError } from "../parts/field-context.ts";
 import { cx, isComposing, mergeClasses } from "../common/lib.ts";
 import { keepOpen } from "../parts/picker-box.tsx";
 
@@ -106,7 +107,7 @@ export function DateField(props: DateFieldProps) {
     : [(rest.value as string | null) ?? ""];
   const Icon = type === "time" ? Clock3 : Calendar;
 
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   const outer = useFieldError(error);
   const box = useRef<HTMLDivElement>(null);
   const popup = useRef<HTMLDivElement>(null);

@@ -11,6 +11,7 @@ import {
   mergeClasses,
 } from "../common/lib.ts";
 import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
+import { useDisabled } from "../parts/disabled.ts";
 import { Spinner, type SpinnerProps } from "../feedback/spinner.tsx";
 
 export type ButtonVariant =
@@ -135,11 +136,12 @@ export function Button({
   icon: Icon,
   trailingIcon: TrailingIcon,
   loading = false,
-  disabled = false,
+  disabled: own,
   className,
   children,
   ...rest
 }: ButtonProps) {
+  const disabled = useDisabled(own);
   const { icon } = SIZES[size];
   const look = LOOKS[variant];
   const classes = disabled

@@ -4,7 +4,8 @@ import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { type ReactNode, useId } from "react";
 import { ChoiceItem } from "../parts/choice-item.tsx";
 import { RadioGroupState, RadioMark, useRadioState } from "../parts/radio-mark.tsx";
-import { FieldError, useFieldDisabled, useFieldError } from "../parts/field-context.ts";
+import { useDisabled } from "../parts/disabled.ts";
+import { FieldError, useFieldError } from "../parts/field-context.ts";
 import { cx, mergeClasses } from "../common/lib.ts";
 
 export type RadioGroupProps<Value extends string> = {
@@ -37,7 +38,7 @@ export function RadioGroup<Value extends string>({
   className,
   ...rest
 }: RadioGroupProps<Value>) {
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   const invalid = useFieldError(error);
   return (
     <RadioGroupState.Provider value={{ value, disabled }}>

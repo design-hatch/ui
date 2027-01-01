@@ -3,7 +3,8 @@
 import { OTPField } from "@base-ui/react/otp-field";
 import { useContext, useId } from "react";
 import { fieldBox } from "../parts/field-box.ts";
-import { InField, useFieldDisabled, useFieldError } from "../parts/field-context.ts";
+import { useDisabled } from "../parts/disabled.ts";
+import { InField, useFieldError } from "../parts/field-context.ts";
 import { cx, mergeClasses } from "../common/lib.ts";
 
 export type OtpFieldProps = {
@@ -46,7 +47,7 @@ export function OtpField({
 }: OtpFieldProps) {
   const id = useId();
   const labelled = useContext(InField);
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   const invalid = useFieldError(error);
   return (
     <OTPField.Root

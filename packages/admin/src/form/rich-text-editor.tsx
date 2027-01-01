@@ -6,7 +6,8 @@ import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } fro
 import { Button } from "../basic/button.tsx";
 import { editorFrame, EditorLine, EditorNotice } from "../parts/editor-frame.tsx";
 import { type FieldNames, FieldProxy } from "../parts/field-proxy.tsx";
-import { useFieldDisabled, useFieldError } from "../parts/field-context.ts";
+import { useDisabled } from "../parts/disabled.ts";
+import { useFieldError } from "../parts/field-context.ts";
 import { cx, mergeClasses } from "../common/lib.ts";
 import {
   cleanPasted,
@@ -82,7 +83,7 @@ function Body({
   name,
   className,
 }: RichTextEditorProps) {
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   const invalid = useFieldError(error);
   const editable = !disabled && !readOnly;
 

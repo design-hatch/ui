@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
+import { useDisabled } from "../parts/disabled.ts";
 
 /** 悬停、按下不换字的颜色：实色底的那几个颜色拿来写字，深色下看不清 */
 const LIVE = cx(
@@ -33,13 +34,8 @@ export type LinkProps = Look &
  * 链接 Link：一段能点的字，用于跳转，不用于提交。单独放的和表格里的，悬停时才出现下划线。
  * 不换页的小操作也用它，例如横幅里的“去接入”：只传 onClick，不传 href，读屏念按钮
  */
-export function Link({
-  inline = false,
-  disabled = false,
-  children,
-  className,
-  ...rest
-}: LinkProps) {
+export function Link({ inline = false, disabled: own, children, className, ...rest }: LinkProps) {
+  const disabled = useDisabled(own);
   const look = mergeClasses(
     "relative rounded-ui-sm underline-offset-4",
     inline ? "underline" : "inline-flex items-center gap-1 text-ui-md",

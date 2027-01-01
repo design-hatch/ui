@@ -4,7 +4,8 @@ import { Field } from "@base-ui/react/field";
 import { Popover } from "@base-ui/react/popover";
 import { type ComponentProps, type ReactNode, useRef, useState } from "react";
 import { floatingBox, floatingLayer } from "./floating.ts";
-import { useFieldDisabled, useFieldError } from "./field-context.ts";
+import { useDisabled } from "./disabled.ts";
+import { useFieldError } from "./field-context.ts";
 import { mergeClasses } from "../common/lib.ts";
 import { PanelLoading } from "./panel-notice.tsx";
 import { keepOpen, PickerBox, type PickerBoxProps } from "./picker-box.tsx";
@@ -60,7 +61,7 @@ export function PickerField({
   const box = useRef<HTMLDivElement>(null);
   const popup = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   // 开着时被禁用，就收起来，恢复以后也不会自己弹出来
   if (open && disabled) setOpen(false);
   const invalid = useFieldError(error);

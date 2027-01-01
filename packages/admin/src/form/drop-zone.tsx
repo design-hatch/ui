@@ -5,7 +5,8 @@ import { CloudUpload } from "lucide-react";
 import { createContext, type ReactNode, useContext, useId } from "react";
 import { cx, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { describeRules } from "../parts/file-rules.ts";
-import { InField, useFieldDisabled, useFieldError } from "../parts/field-context.ts";
+import { useDisabled } from "../parts/disabled.ts";
+import { InField, useFieldError } from "../parts/field-context.ts";
 import { type PickFiles, useFilePicker } from "../parts/use-file-picker.tsx";
 
 export { describeRules, formatSent, formatSize } from "../parts/file-rules.ts";
@@ -73,7 +74,7 @@ export function DropZone({
   className,
   ...files
 }: DropZoneProps) {
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   const picker = useFilePicker({ ...files, disabled });
   const problem = picker.problem ?? (typeof error === "string" ? error : undefined);
   const invalid = useFieldError(error ? true : undefined);

@@ -9,7 +9,8 @@ import { swatchEdge } from "../parts/swatch-edge.ts";
 import { fieldAside, fieldBox } from "../parts/field-box.ts";
 import { FieldProxy } from "../parts/field-proxy.tsx";
 import { floatingBox, floatingLayer } from "../parts/floating.ts";
-import { useFieldDisabled, useFieldError } from "../parts/field-context.ts";
+import { useDisabled } from "../parts/disabled.ts";
+import { useFieldError } from "../parts/field-context.ts";
 import { cx, mergeClasses } from "../common/lib.ts";
 
 export type ColorFieldProps = ColorPanelProps & {
@@ -35,7 +36,7 @@ export function ColorField({
 }: ColorFieldProps) {
   const trigger = useRef<HTMLButtonElement>(null);
   const code = useId();
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   const invalid = useFieldError(error);
   return (
     <div className={mergeClasses("relative min-w-0", className)}>

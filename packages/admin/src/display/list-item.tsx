@@ -4,6 +4,7 @@ import { type ComponentProps, type ReactNode, useRef } from "react";
 import { ActionTarget, stretched, type Target } from "../common/action-target.tsx";
 import { useFocusKeep } from "@ui/base-web/focus-return";
 import { cx, type IconComponent, mergeClasses } from "../common/lib.ts";
+import { Disabled, useDisabled } from "../parts/disabled.ts";
 import { Avatar } from "./avatar.tsx";
 
 export type ListGroupProps = Omit<ComponentProps<"ul">, "aria-label" | "style"> & {
@@ -39,7 +40,7 @@ export type ListRowProps = Target & {
   trailing?: ReactNode;
   /** 主从分栏里，右边正在看的那一条 */
   selected?: boolean;
-  /** 不能点，没有另外写颜色的字跟着变淡 */
+  /** 不能点，没有另外写颜色的字跟着变淡，里面的按钮、开关这些都跟着禁用 */
   disabled?: boolean;
   className?: string;
   classNames?: { content?: string; footer?: string };
@@ -55,11 +56,12 @@ export function ListRow({
   footer,
   trailing,
   selected = false,
-  disabled = false,
+  disabled: own,
   className,
   classNames,
   ...target
 }: ListRowProps) {
+  const disabled = useDisabled(own);
   const clickable = !disabled && (target.href !== undefined || !!target.onClick);
   const box = useRef<HTMLLIElement>(null);
   const main = useRef<HTMLElement>(null);
@@ -79,22 +81,24 @@ export function ListRow({
         className,
       )}
     >
-      {leading}
-      <div className="flex min-w-0 flex-1 flex-col rounded-[inherit]">
-        {clickable ? (
-          <ActionTarget {...target} ref={main} current={selected} className={cx(live, content)}>
-            {children}
-          </ActionTarget>
-        ) : (
-          <div className={content}>{children}</div>
-        )}
-        {footer && (
-          <div className={mergeClasses("relative z-1 flex w-fit gap-2 pt-2", classNames?.footer)}>
-            {footer}
-          </div>
-        )}
-      </div>
-      {trailing}
+      <Disabled value={disabled}>
+        {leading}
+        <div className="flex min-w-0 flex-1 flex-col rounded-[inherit]">
+          {clickable ? (
+            <ActionTarget {...target} ref={main} current={selected} className={cx(live, content)}>
+              {children}
+            </ActionTarget>
+          ) : (
+            <div className={content}>{children}</div>
+          )}
+          {footer && (
+            <div className={mergeClasses("relative z-1 flex w-fit gap-2 pt-2", classNames?.footer)}>
+              {footer}
+            </div>
+          )}
+        </div>
+        {trailing}
+      </Disabled>
     </li>
   );
 }
@@ -115,10 +119,11 @@ export function ListItem({
   title,
   description,
   trailing,
-  disabled,
+  disabled: own,
   classNames,
   ...row
 }: ListItemProps) {
+  const disabled = useDisabled(own);
   return (
     <ListRow
       {...row}
