@@ -5,7 +5,6 @@ import { test } from "node:test";
 import { BASES } from "../src/boundaries.ts";
 import { misplacedHeaders, missingComments } from "../src/comments.ts";
 import { root } from "../src/items.ts";
-import { loadLibraries, NOT_REFINED } from "../src/libraries.ts";
 
 const one = (content: string) => new Map([["src/sample.tsx", content]]);
 
@@ -84,7 +83,8 @@ test("文件的说明要用多行注释写在 import 上面", () => {
 
 // 仓库现在的代码
 
-const libraries = (await loadLibraries()).filter(({ name }) => !NOT_REFINED.includes(name));
+/** 每个字段都要写注释的组件库。另外几个端只写看名字看不出来的，见 docs/conventions.md 的“参数的类型和注释” */
+const STRICT = ["mobile"];
 
 function sourcesOf(dir: string) {
   const paths = globSync("src/**/*.{ts,tsx}", { cwd: resolve(root, dir) }).map(
@@ -95,10 +95,7 @@ function sourcesOf(dir: string) {
 
 const base = new Map(BASES.flatMap(({ dir }) => [...sourcesOf(dir)]));
 
-for (const dir of [
-  ...BASES.map((each) => each.dir),
-  ...libraries.map(({ name }) => `packages/${name}`),
-])
+for (const dir of [...BASES.map((each) => each.dir), ...STRICT.map((name) => `packages/${name}`)])
   test(`${dir}：每个字段和取值都有注释，文件的说明在最上面`, () => {
     const files = sourcesOf(dir);
     assert.ok(files.size > 0);
