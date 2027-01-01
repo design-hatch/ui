@@ -2,10 +2,9 @@
 
 import { Search } from "lucide-react";
 import {
-  type ComponentProps,
+  Children,
   createContext,
   type FocusEvent,
-  Fragment,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
@@ -17,10 +16,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { Avatar } from "../display/avatar.tsx";
-import { Badge } from "../display/badge.tsx";
-import { useFocusKeep, useFocusReturn } from "../common/focus-return.ts";
 import { IconButton, type IconButtonProps } from "../basic/icon-button.tsx";
+import { useFocusKeep, useFocusReturn } from "../common/focus-return.ts";
 import {
   cx,
   dragArea,
@@ -30,153 +27,117 @@ import {
   isVisible,
   layer,
   layerHover,
+  mergeClasses,
   noDrag,
   placeSelected,
   placeSelectedIcon,
 } from "../common/lib.ts";
 import { NavLink } from "../common/nav-link.tsx";
+import { usePlatform } from "../common/platform.tsx";
+import { Tooltip } from "../feedback/tooltip.tsx";
+import { BadgePlace } from "../parts/badge-place.ts";
 import { FoldedSearch } from "../parts/folded-search.ts";
 import { sizeMotion } from "../parts/transitions.ts";
 import { useKeepInView } from "../parts/use-keep-in-view.ts";
 import { useDragRegion, useMergedTitleBar, useWindowState } from "../parts/window-state.ts";
-import { usePlatform } from "../common/platform.tsx";
 import { ScrollArea } from "../window/scroll-bar.tsx";
-import { Tooltip } from "../feedback/tooltip.tsx";
 import { WindowControls } from "../window/window-controls.tsx";
 
-export type SidebarItem = {
-  key: string;
-  label: string;
-  icon: IconComponent;
-  /** 有自己的地址就传，是链接；没有的是按钮。两种点了都会叫 onSelect */
-  href?: string;
-  /** 一共有多少，灰色徽标 */
-  count?: number;
-  /** 有几条新的，红色徽标；收成图标栏时图标上有红点 */
-  unread?: number;
-  disabled?: boolean;
-};
-
-export type SidebarGroup = {
-  key: string;
-  /** 组标题。没有标题的第一组是主导航，固定在上面，后面的一起滚动 */
-  label?: string;
-  /** 组标题右边的按钮，用 size="sm" 的 IconButton，例如“新建项目” */
-  action?: ReactNode;
-  items?: readonly SidebarItem[];
-  /** 自己的内容，例如文件树、图层，排在 items 后面。收成图标栏时藏起来，不卸载 */
-  content?: ReactNode;
+export type SidebarClassNames = {
+  box?: string;
+  header?: string;
+  /** 滚动的那一块：几组之间的间隔、左右的留白 */
+  content?: string;
+  /** 每一项 */
+  item?: string;
+  footer?: string;
 };
 
 export type SidebarProps = {
   /** 读屏念的名称 */
   label?: string;
-  groups: readonly SidebarGroup[];
-  /** 现在在哪一项，写它的 key */
-  current?: string;
-  onSelect?: (key: string) => void;
+  /** macOS 圆钮那一行的右边，例如 BackForward，或者收起侧边栏的按钮。收成图标栏时藏起来，快捷键照样能用 */
+  titleBar?: ReactNode;
+  /** 最上面，不跟着滚动，例如 SidebarSearch */
+  header?: ReactNode;
+  /** 固定在上面的一组，例如主导航。窗口矮到放不下时才缩短，自己滚 */
+  pinned?: ReactNode;
+  /** 几个 SidebarGroup，一起滚动 */
+  children?: ReactNode;
+  /** 最下面的一行，例如账号和 SidebarAction。收成图标栏时从上往下排，要换先后用 useSidebarCollapsed */
+  footer?: ReactNode;
   /** 收成图标栏。要不要收由外面决定，这里不看窗口宽度 */
   collapsed?: boolean;
   /** 展开时的宽度。写成 "var(--sidebar)" 时，拖动只改变量，不用重画 */
   width?: number | string;
-  /** macOS 圆钮右边：BackForward，或者收起侧边栏的按钮。收成图标栏时藏起来，快捷键照样能用 */
-  nav?: ReactNode;
-  /** 搜索框。收成图标栏时藏起来，不卸载，写着的字还在 */
-  search?: ReactNode;
-  /** 收成图标栏时搜索换成一个图标，点它、按搜索框的快捷键时做什么，例如临时展开。不传就没有这个图标 */
-  onSearch?: () => void;
-  /** 最下面的账号，用 SidebarAccount，可以直接当 DropdownMenu 的 trigger */
-  account?: ReactNode;
-  /** 最下面的通知、设置，用 SidebarAction，可以直接当 Popover 的 trigger */
-  actions?: ReactNode;
   /** 给 Splitter 的 controls 用 */
   id?: string;
   className?: string;
+  classNames?: SidebarClassNames;
 };
 
-/** 是不是收成了图标栏，每一项和底部的两个部件要知道 */
-const CollapsedContext = createContext(false);
+type Inside = {
+  collapsed: boolean;
+  /** Tab 停在哪一项 */
+  stop?: string;
+  /** 焦点到了这一项 */
+  onEnter: (id: string) => void;
+  /** 多了、少了一项，或者换了位置 */
+  sync: () => void;
+  itemClass?: string;
+};
+
+const InsideContext = createContext<Inside>({
+  collapsed: false,
+  onEnter: () => {},
+  sync: () => {},
+});
+
+/** 是不是收成了图标栏。放在 footer、header 里的自己的部件用它换样子、换先后 */
+export const useSidebarCollapsed = () => use(InsideContext).collapsed;
 
 /** 收起、展开的那一下，里面的尺寸和文字跟着一起变。平时不加，拖动宽度才跟手 */
 const morph =
   "in-data-smooth:transition-[width,height,min-height,margin,padding,gap,opacity,border-radius] in-data-smooth:duration-ui-normal in-data-smooth:ease-ui-standard motion-reduce:transition-none";
 
 /**
- * 侧边栏 Sidebar：左侧一张白卡，能收成图标栏。macOS 的窗口没有标题栏时，圆钮、前进后退和搜索并在它顶上。
+ * 侧边栏 Sidebar：左侧一张白卡，能收成图标栏。macOS 的窗口没有标题栏时，圆钮并在它顶上。
  * 选中的位置是实心品牌色；方向键在各项之间走，Tab 只停一次
  */
 export function Sidebar({
   label = "侧边栏",
-  groups,
-  current,
-  onSelect,
+  titleBar,
+  header,
+  pinned,
+  children,
+  footer,
   collapsed = false,
   width = 208,
-  nav,
-  search,
-  onSearch,
-  account,
-  actions,
   id,
   className,
+  classNames = {},
 }: SidebarProps) {
   const mac = usePlatform() === "mac";
   const merged = useMergedTitleBar();
   const dragRegion = useDragRegion();
   const { fullScreen } = useWindowState();
+  const nav = useRef<HTMLElement>(null);
   const head = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const [smooth, settle] = useSmoothToggle(collapsed, width);
   const [root, focusProps] = useFocusInside(collapsed);
+  const { current, ...stops } = useStops(nav);
   useKeepInView(head, "[aria-current]", current);
   useKeepInView(body, "[aria-current]", current);
 
-  const items = groups.flatMap((group) => group.items ?? []).filter((item) => !item.disabled);
-  const [last, setLast] = useState<{ key: string; current: string | undefined }>();
-  // Tab 停在上次那一项；换了位置以后停在新的当前项
-  const stop = [last?.current === current ? last?.key : undefined, current, items[0]?.key].find(
-    (key) => items.some((item) => item.key === key),
-  );
-
   const lights = merged && !fullScreen;
-  const windowRow = lights || (!!nav && !collapsed);
+  const windowRow = lights || (!!titleBar && !collapsed);
   const inset = collapsed ? (mac ? "px-5" : "px-4") : "px-2";
   /** 各项和上面的搜索、窗口按钮隔开多少 */
-  const above = !collapsed && (windowRow || search) ? "pt-4" : "pt-2";
-
-  const main = groups[0] && !groups[0].label ? groups[0] : undefined;
-  const others = main ? groups.slice(1) : groups;
-  const show = (group: SidebarGroup) => (
-    <Group key={group.key} group={group}>
-      {group.items?.map((item) => (
-        <Item
-          key={item.key}
-          item={item}
-          selected={item.key === current}
-          tabStop={item.key === stop}
-          onFocus={() => setLast({ key: item.key, current })}
-          onClick={({ metaKey, ctrlKey, shiftKey }) => {
-            // 按着这几个键点链接是在别处打开，这里不换
-            if (item.href === undefined || !(metaKey || ctrlKey || shiftKey)) onSelect?.(item.key);
-          }}
-        />
-      ))}
-    </Group>
-  );
-  const bottom = [
-    account && <Fragment key="account">{account}</Fragment>,
-    actions && (
-      <div
-        key="actions"
-        className={cx("flex shrink-0", collapsed ? "flex-col gap-1" : "ml-auto gap-2 pr-1")}
-      >
-        {actions}
-      </div>
-    ),
-  ];
+  const above = !collapsed && (windowRow || header) ? "pt-4" : "pt-2";
 
   return (
-    <CollapsedContext value={collapsed}>
+    <InsideContext value={{ collapsed, ...stops, itemClass: classNames.item }}>
       <div
         ref={root}
         id={id}
@@ -186,14 +147,15 @@ export function Sidebar({
           target === currentTarget && propertyName === "width" && settle()
         }
         style={collapsed ? undefined : { width }}
-        className={cx(
+        className={mergeClasses(
           "flex shrink-0 flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm forced-colors:outline",
           collapsed && (mac ? "w-20" : "w-18"),
           smooth && sizeMotion,
           className,
+          classNames.box,
         )}
       >
-        {(lights || nav) && (
+        {(lights || titleBar) && (
           <div
             data-title-bar=""
             hidden={!windowRow}
@@ -207,75 +169,71 @@ export function Sidebar({
           >
             {lights && <WindowControls />}
             {/* 只藏起来，不拿掉：里面的前进后退还要接快捷键 */}
-            {nav && (
+            {titleBar && (
               <div hidden={collapsed} className={cx("flex", noDrag)}>
-                {nav}
+                {titleBar}
               </div>
             )}
           </div>
         )}
-        {search && (
+        {header && (
           <div
-            data-search={collapsed ? undefined : ""}
-            hidden={collapsed}
-            className="shrink-0 px-2 pt-2"
+            className={mergeClasses(
+              // 里面的都藏起来时，这一块也不占地方
+              "flex shrink-0 flex-col gap-2 pt-2 [&:not(:has(>:not([hidden])))]:hidden",
+              inset,
+              classNames.header,
+            )}
           >
-            <FoldedSearch value={collapsed ? { onSearch } : null}>{search}</FoldedSearch>
+            {header}
           </div>
         )}
-        {collapsed && onSearch && (
-          <div data-search="" className={cx("flex shrink-0 pt-2", inset)}>
-            <IconButton
-              size="lg"
-              icon={Search}
-              label="搜索"
-              tooltip="right"
-              onClick={() => onSearch()}
-            />
-          </div>
-        )}
-        <nav aria-label={label} onKeyDown={moveFocus} className="flex min-h-0 flex-1 flex-col">
-          {main && (
+        <nav
+          ref={nav}
+          aria-label={label}
+          onKeyDown={moveFocus}
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          {pinned && (
             // 平时整个露出来，窗口矮到放不下时才缩短，自己滚
             <ScrollArea viewportRef={head} focusable={false} className="min-h-0">
-              <div className={cx(morph, inset, above, collapsed ? "pb-1" : "pb-2")}>
-                {show(main)}
-              </div>
+              <div className={cx(morph, inset, above, collapsed ? "pb-1" : "pb-2")}>{pinned}</div>
             </ScrollArea>
           )}
           <ScrollArea
             viewportRef={body}
             focusable={false}
-            className={cx("flex-1", others.length > 0 && "min-h-12")}
+            className={cx("flex-1", Children.toArray(children).length > 0 && "min-h-12")}
           >
             <div
-              className={cx(
+              className={mergeClasses(
                 "flex flex-col",
                 morph,
                 inset,
                 // 图标栏里组和组之间是 8，展开时是 16，两个滚动区各占一半，焦点描边才不会被裁掉
-                main ? (collapsed ? "pt-1" : "pt-2") : above,
+                pinned ? (collapsed ? "pt-1" : "pt-2") : above,
                 collapsed ? "gap-2 pb-1" : "gap-4 pb-2",
+                classNames.content,
               )}
             >
-              {others.map(show)}
+              {children}
             </div>
           </ScrollArea>
         </nav>
-        {(account || actions) && (
+        {footer && (
           <div
-            className={cx(
+            className={mergeClasses(
               "flex shrink-0 items-center pt-2 pb-2",
               inset,
               collapsed ? "flex-col gap-1" : "gap-2",
+              classNames.footer,
             )}
           >
-            {/* 展开时账号在左边，图标栏里账号在最下面。真的换先后，Tab 走过去的顺序才对 */}
-            {collapsed ? bottom.reverse() : bottom}
+            {footer}
           </div>
         )}
       </div>
-    </CollapsedContext>
+    </InsideContext>
   );
 }
 
@@ -292,19 +250,57 @@ function moveFocus(event: KeyboardEvent<HTMLElement>) {
   items[to]?.focus();
 }
 
-function Group({ group, children }: { group: SidebarGroup; children: ReactNode }) {
-  const collapsed = use(CollapsedContext);
-  const { label, action, items, content } = group;
+/**
+ * Tab 停在上次那一项；换了位置以后停在新的当前项，都没有就是第一项。
+ * 有哪几项、谁在前面，看页面上画出来的，子组件怎么拼都行
+ */
+function useStops(box: RefObject<HTMLElement | null>) {
+  const [current, setCurrent] = useState<string>();
+  const [stop, setStop] = useState<string>();
+  const last = useRef<{ id: string; current: string | undefined }>(undefined);
+  const sync = () => {
+    const items = [...(box.current?.querySelectorAll<HTMLElement>("[data-item]") ?? [])];
+    const ids = items.map(({ dataset }) => dataset["item"]);
+    const now = items.find((item) => item.hasAttribute("aria-current"))?.dataset["item"];
+    const kept = last.current?.current === now ? last.current?.id : undefined;
+    setCurrent(now);
+    setStop([kept, now].find((id) => id !== undefined && ids.includes(id)) ?? ids[0]);
+  };
+  // 第一次画出来时，里面各项的 effect 比外层的 ref 早，那时还找不到它们，这里再看一次
+  useLayoutEffect(sync, []);
+  const onEnter = (id: string) => {
+    last.current = { id, current };
+    setStop(id);
+  };
+  return { current, stop, sync, onEnter };
+}
+
+export type SidebarGroupProps = {
+  /** 组标题。不写时读屏念不出这是哪一组，只有主导航这样 */
+  title?: ReactNode;
+  /** 组标题右边的按钮，用 size="sm" 的 IconButton，例如“新建项目” */
+  actions?: ReactNode;
+  /** 几个 SidebarItem，也可以是自己的内容，例如文件树、图层。自己的内容在收成图标栏时藏起来，不卸载 */
+  children: ReactNode;
+};
+
+/** 收成图标栏时只留各项：一项都没有的组、组里不是项的内容都藏起来。包着一层右键菜单的也算项 */
+const onlyItems =
+  "[&:not(:has([data-item],[data-item-off]))]:hidden [&>:not([data-group-title],[data-item],[data-item-off],:has([data-item],[data-item-off]))]:hidden";
+
+/** 侧边栏里的一组 */
+export function SidebarGroup({ title, actions, children }: SidebarGroupProps) {
+  const collapsed = useSidebarCollapsed();
   const id = useId();
   return (
     <div
       role="group"
-      aria-labelledby={label ? id : undefined}
-      hidden={collapsed && !items?.length}
-      className={cx("flex flex-col", morph, collapsed ? "gap-1" : "gap-0.5")}
+      aria-labelledby={title ? id : undefined}
+      className={cx("flex flex-col", morph, collapsed ? cx("gap-1", onlyItems) : "gap-0.5")}
     >
-      {label && (
+      {title && (
         <div
+          data-group-title=""
           className={cx(
             "flex shrink-0 items-center gap-1 pr-1 pl-3 text-ui-xs font-ui-medium text-ui-text-tertiary",
             morph,
@@ -313,37 +309,60 @@ function Group({ group, children }: { group: SidebarGroup; children: ReactNode }
           )}
         >
           <span id={id} className="min-w-0 flex-1 truncate">
-            {label}
+            {title}
           </span>
-          {action}
+          {actions}
         </div>
       )}
       {children}
-      {content && <div hidden={collapsed}>{content}</div>}
     </div>
   );
 }
 
-type ItemProps = {
-  item: SidebarItem;
-  selected: boolean;
-  tabStop: boolean;
-  onFocus: () => void;
-  onClick: (event: MouseEvent) => void;
+export type SidebarItemProps = {
+  icon: IconComponent;
+  /** 名称。收成图标栏时写进文字提示 */
+  children: ReactNode;
+  /** 现在就在这里 */
+  selected?: boolean;
+  disabled?: boolean;
+  /** 有自己的地址就传，是链接；没有的是按钮 */
+  href?: string;
+  /** 按着 ⌘、Ctrl、Shift 点链接是在别处打开，不叫它 */
+  onClick?: () => void;
+  /** 右边的 Badge。收成图标栏时，红色的变成图标上的圆点，灰色的不画 */
+  badge?: ReactNode;
+  /** 行尾的一个操作，用 size="sm" 的 IconButton。鼠标移上去、键盘停到这一项时出现，右边一直给它留着位置 */
+  actions?: ReactNode;
+  className?: string;
 };
 
-function Item({
-  item: { key, label, icon: Icon, href, count, unread = 0, disabled = false },
-  selected,
-  tabStop,
-  ...events
-}: ItemProps) {
-  const collapsed = use(CollapsedContext);
+/** 侧边栏里的一项 */
+export function SidebarItem({
+  icon: Icon,
+  children,
+  selected = false,
+  disabled = false,
+  href,
+  onClick,
+  badge,
+  actions,
+  className,
+}: SidebarItemProps) {
+  const { collapsed, stop, onEnter, sync, itemClass } = use(InsideContext);
+  const id = useId();
+  useLayoutEffect(() => {
+    sync();
+    // 这一项拿掉时，等它真的从页面上没了再看
+    return () => queueMicrotask(sync);
+  }, [selected, disabled]);
+
   const look = {
-    className: cx(
+    className: mergeClasses(
       "flex w-full shrink-0 cursor-default items-center gap-2 text-left text-ui-sm select-none",
       morph,
       collapsed ? "min-h-10 rounded-ui-lg px-2.5" : "min-h-9 rounded-ui-md px-3",
+      actions !== undefined && !collapsed && "pr-9",
       layer,
       // 图标栏里和图标按钮一样描在外面；展开时描在里面，实心底上换成离边 2 的一圈白线
       collapsed
@@ -360,6 +379,8 @@ function Item({
               "forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
             )
           : cx(layerHover, "font-ui-medium text-ui-text-primary"),
+      itemClass,
+      className,
     ),
     children: (
       <>
@@ -372,42 +393,36 @@ function Item({
           )}
         />
         <span className={cx("min-w-0 flex-1 truncate", morph, collapsed && "text-clip opacity-0")}>
-          {label}
+          {children}
         </span>
-        {collapsed ? (
-          unread > 0 && (
-            <>
-              <Badge type="dot" className="absolute top-2 right-2" />
-              <span className="sr-only">有新内容</span>
-            </>
-          )
-        ) : (
-          <>
-            {count !== undefined && (
-              <Badge
-                type="muted"
-                value={count}
-                className={selected ? "not-in-data-window-inactive:text-ui-brand-text" : undefined}
-              />
-            )}
-            <Badge value={unread} />
-          </>
+        {badge && (
+          <BadgePlace value={collapsed ? "folded" : selected ? "solid" : null}>
+            {collapsed ? <span className="absolute top-2 right-2 flex">{badge}</span> : badge}
+          </BadgePlace>
         )}
       </>
     ),
   };
   const own = {
     ...look,
-    ...events,
-    "data-item": key,
+    onFocus: () => onEnter(id),
+    onClick: ({ metaKey, ctrlKey, shiftKey }: MouseEvent) => {
+      if (href === undefined || !(metaKey || ctrlKey || shiftKey)) onClick?.();
+    },
+    "data-item": id,
     // 徽标看它换白底
     "data-picked": selected ? "" : undefined,
-    tabIndex: tabStop ? 0 : -1,
+    tabIndex: stop === id ? 0 : -1,
   };
-  return (
-    <Tooltip label={label} placement="right" disabled={!collapsed}>
+  const target = (
+    <Tooltip label={children} placement="right" disabled={!collapsed}>
       {disabled ? (
-        <span role={href === undefined ? "button" : "link"} aria-disabled {...look} />
+        <span
+          role={href === undefined ? "button" : "link"}
+          aria-disabled
+          data-item-off=""
+          {...look}
+        />
       ) : href !== undefined ? (
         <NavLink href={href} aria-current={selected ? "page" : undefined} {...own} />
       ) : (
@@ -415,42 +430,56 @@ function Item({
       )}
     </Tooltip>
   );
-}
-
-/** 底部的图标按钮，例如通知、设置。大小跟着侧边栏换 */
-export function SidebarAction(props: Omit<IconButtonProps, "variant" | "size" | "tooltip">) {
-  const collapsed = use(CollapsedContext);
+  if (actions === undefined || disabled) return target;
   return (
-    <IconButton {...props} size={collapsed ? "lg" : "sm"} tooltip={collapsed ? "right" : "top"} />
+    // 一直包着这一层，收起、展开时才不会换掉里面的按钮
+    <div className="group/item relative flex shrink-0 flex-col">
+      {target}
+      <div
+        hidden={collapsed}
+        className={cx(
+          "absolute inset-y-0 right-1.5 z-1 flex items-center",
+          // 只有键盘停着的那一项能用 Tab 走进来，别的整个藏起来
+          stop === id
+            ? "opacity-0 group-hover/item:opacity-100 group-has-focus-visible/item:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100"
+            : "invisible group-hover/item:visible has-data-popup-open:visible pointer-coarse:visible",
+        )}
+      >
+        {actions}
+      </div>
+    </div>
   );
 }
 
-/** 底部的头像和姓名，图标栏里只剩头像。点了展开账号菜单 */
-export function SidebarAccount({
-  name,
-  src,
-  className,
-  ...rest
-}: Omit<ComponentProps<"button">, "name" | "children"> & { name: string; src?: string }) {
-  const collapsed = use(CollapsedContext);
+export type SidebarSearchProps = {
+  /** 搜索框。收成图标栏时藏起来，不卸载，写着的字还在 */
+  children: ReactNode;
+  /** 收成图标栏时换成一个图标，点它、按搜索框的快捷键时做什么，例如临时展开。不传就没有这个图标 */
+  onExpand?: () => void;
+};
+
+/** 放在 header 里的搜索 */
+export function SidebarSearch({ children, onExpand }: SidebarSearchProps) {
+  const collapsed = useSidebarCollapsed();
   return (
-    <Tooltip label={name} placement="right" disabled={!collapsed}>
-      <button
-        type="button"
-        aria-label={`账号，${name}`}
-        {...rest}
-        className={cx(
-          "flex shrink-0 cursor-default items-center text-ui-sm font-ui-medium text-ui-text-primary select-none",
-          collapsed
-            ? cx("rounded-ui-full", focusOuter)
-            : cx("min-h-10 min-w-0 flex-1 gap-2 rounded-ui-md px-2", layer, layerHover, focusInner),
-          className,
-        )}
-      >
-        <Avatar name={name} src={src} size={collapsed ? "md" : "sm"} />
-        {!collapsed && <span className="truncate">{name}</span>}
-      </button>
-    </Tooltip>
+    <>
+      <div data-search={collapsed ? undefined : ""} hidden={collapsed}>
+        <FoldedSearch value={collapsed ? { onSearch: onExpand } : null}>{children}</FoldedSearch>
+      </div>
+      {collapsed && onExpand && (
+        <div data-search="" className="flex">
+          <IconButton size="lg" icon={Search} label="搜索" tooltip="right" onClick={onExpand} />
+        </div>
+      )}
+    </>
+  );
+}
+
+/** 放在 footer 里的图标按钮，例如通知、设置。大小跟着侧边栏换，可以直接当 Popover 的 trigger */
+export function SidebarAction(props: Omit<IconButtonProps, "variant" | "size" | "tooltip">) {
+  const collapsed = useSidebarCollapsed();
+  return (
+    <IconButton {...props} size={collapsed ? "lg" : "sm"} tooltip={collapsed ? "right" : "top"} />
   );
 }
 

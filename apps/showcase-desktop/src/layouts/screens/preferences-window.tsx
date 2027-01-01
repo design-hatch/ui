@@ -2,9 +2,9 @@ import { useRouterState } from "@tanstack/react-router";
 import { useRef } from "react";
 import { usePlatform } from "@ui/desktop/platform";
 import { SearchField } from "@ui/desktop/search-field";
-import { Sidebar } from "@ui/desktop/sidebar";
 import { HOTKEYS, PREFERENCES } from "../../samples/chat-preferences";
 import { type Appearance, setAppearance, useAppearance } from "../../theme";
+import { AppSidebar } from "../app-sidebar";
 import { COMMAND_IDS, commandLabel, commandOf, OTHER_KEYS } from "../commands";
 import type { PreferenceValues } from "../preferences";
 import { PreferencesPage } from "../preferences-page";
@@ -58,7 +58,7 @@ export function PreferencesWindow({
         },
       }}
       sidebar={
-        <Sidebar
+        <AppSidebar
           label="设置分类"
           groups={GROUPS}
           current={query.trim() ? undefined : current}

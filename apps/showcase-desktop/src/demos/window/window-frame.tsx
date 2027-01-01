@@ -1,5 +1,6 @@
 import { ArrowUpDown, CloudCheck, ListFilter, PanelLeft, PanelRight, Plus } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { Badge } from "@ui/desktop/badge";
 import { BrandLogo } from "@ui/desktop/brand-logo";
 import { Button } from "@ui/desktop/button";
 import { MenuItem } from "@ui/desktop/dropdown-menu";
@@ -8,7 +9,7 @@ import { MenuBar } from "@ui/desktop/menu-bar";
 import type { Platform } from "@ui/desktop/platform";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { SearchField } from "@ui/desktop/search-field";
-import { Sidebar } from "@ui/desktop/sidebar";
+import { Sidebar, SidebarGroup, SidebarItem, SidebarSearch } from "@ui/desktop/sidebar";
 import { Splitter } from "@ui/desktop/splitter";
 import { StatusBar, StatusBarItem } from "@ui/desktop/status-bar";
 import { BackForward, TitleBar } from "@ui/desktop/title-bar";
@@ -59,6 +60,21 @@ function WindowFrameApp({ platform }: { platform: Platform }) {
   const [maximized, setMaximized] = useState(false);
   const merged = mac && sidebar;
   const title = NAVIGATION.flatMap(({ items = [] }) => items).find(({ key }) => key === current);
+  const groups = NAVIGATION.map(({ key, label, items = [] }) => (
+    <SidebarGroup key={key} title={label}>
+      {items.map((item) => (
+        <SidebarItem
+          key={item.key}
+          icon={item.icon}
+          selected={item.key === current}
+          onClick={() => setCurrent(item.key)}
+          badge={item.count && <Badge type="muted" value={item.count} />}
+        >
+          {item.label}
+        </SidebarItem>
+      ))}
+    </SidebarGroup>
+  ));
   const toggle = (
     <IconButton
       icon={PanelLeft}
@@ -88,13 +104,19 @@ function WindowFrameApp({ platform }: { platform: Platform }) {
         <>
           <Sidebar
             id={`window-frame-sidebar-${platform}`}
-            groups={NAVIGATION}
-            current={current}
-            onSelect={setCurrent}
             width={left}
-            nav={merged && toggle}
-            search={merged && <SearchField placeholder="搜索" />}
-          />
+            titleBar={merged && toggle}
+            header={
+              merged && (
+                <SidebarSearch>
+                  <SearchField placeholder="搜索" />
+                </SidebarSearch>
+              )
+            }
+            pinned={groups[0]}
+          >
+            {groups.slice(1)}
+          </Sidebar>
           <Splitter
             label="侧边栏宽度"
             controls={`window-frame-sidebar-${platform}`}

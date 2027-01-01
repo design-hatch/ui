@@ -16,9 +16,15 @@ import { isComposing, isVisible } from "@ui/desktop/lib";
 import { MenuBar } from "@ui/desktop/menu-bar";
 import { usePlatform } from "@ui/desktop/platform";
 import { SearchField } from "@ui/desktop/search-field";
-import { Sidebar, SidebarAccount, SidebarAction, type SidebarGroup } from "@ui/desktop/sidebar";
+import { SidebarAction } from "@ui/desktop/sidebar";
 import { BackForward, type BackForwardProps, TitleBar } from "@ui/desktop/title-bar";
 import { WindowFrame, type WindowFrameProps } from "@ui/desktop/window-frame";
+import {
+  AppSidebar,
+  type AppSidebarProps,
+  SidebarAccount,
+  type SidebarSection,
+} from "./app-sidebar";
 import {
   type Actions,
   APP_MENUS,
@@ -58,7 +64,7 @@ export type AppWindowProps = Pick<
    * 侧边栏里的几组。文件树、图层写在组的 content 里。空的 [] 就是没有侧边栏，例如单栏。
    * 每一组都只有 content 的收成图标栏就看不懂了，窗口窄时直接关掉，点“显示侧栏”换回来
    */
-  groups: readonly SidebarGroup[];
+  groups: readonly SidebarSection[];
   /**
    * 文档窗口的标题，例如编辑器。换文档靠标签，所以顶上不放前进后退和搜索，放收起侧栏的按钮，
    * ⌘[ 和鼠标侧键照样能用；侧边栏里是大纲、图层，窗口窄时也是直接关掉
@@ -283,7 +289,7 @@ export function AppWindow({
                 groups={groups}
                 current={current}
                 onSelect={onSelect}
-                nav={mac && (named ? toggle : backForward)}
+                titleBar={mac && (named ? toggle : backForward)}
                 search={mac && field}
                 account={accountMenu(<SidebarAccount {...account} />)}
                 actions={
@@ -330,8 +336,8 @@ type SidebarRoom = {
 
 type SidebarPaneProps = SidebarRoom &
   Pick<
-    Parameters<typeof Sidebar>[0],
-    "groups" | "current" | "onSelect" | "onSearch" | "nav" | "search" | "account" | "actions"
+    AppSidebarProps,
+    "groups" | "current" | "onSelect" | "onSearch" | "titleBar" | "search" | "account" | "actions"
   > & {
     rail: boolean;
     /** 窄的时候能不能收成图标栏。不能的 AppWindow 会关掉，自己又打开时用最窄的宽度 */
@@ -439,7 +445,7 @@ function SidebarPane({
       >
         {({ id, width }) => (
           <>
-            <Sidebar id={id} width={width} collapsed={collapsed} {...rest} />
+            <AppSidebar id={id} width={width} collapsed={collapsed} {...rest} />
             <Report width={collapsed ? (mac ? 80 : 72) : width} onWidth={onWidth} />
           </>
         )}

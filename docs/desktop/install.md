@@ -115,6 +115,7 @@
 ```tsx
 import { Folder, Inbox, Plus, Settings } from "lucide-react";
 import { useState } from "react";
+import { Badge } from "@ui/desktop/badge";
 import { Button } from "@ui/desktop/button";
 import { ConfirmHost } from "@ui/desktop/dialog";
 import { MenuItem } from "@ui/desktop/dropdown-menu";
@@ -122,23 +123,19 @@ import { MenuBar } from "@ui/desktop/menu-bar";
 import { usePlatform } from "@ui/desktop/platform";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { SearchField } from "@ui/desktop/search-field";
-import { Sidebar, SidebarAction, type SidebarGroup } from "@ui/desktop/sidebar";
+import {
+  Sidebar,
+  SidebarAction,
+  SidebarGroup,
+  SidebarItem,
+  SidebarSearch,
+} from "@ui/desktop/sidebar";
 import { BackForward, TitleBar } from "@ui/desktop/title-bar";
 import { toast, Toaster } from "@ui/desktop/toast";
 import { Toolbar } from "@ui/desktop/toolbar";
 import { useShortcut } from "@ui/desktop/use-shortcut";
 import { WindowFrame } from "@ui/desktop/window-frame";
 import { useFullScreen } from "./shell";
-
-const groups: SidebarGroup[] = [
-  {
-    key: "main",
-    items: [
-      { key: "inbox", label: "收件箱", icon: Inbox, count: 12 },
-      { key: "files", label: "文件", icon: Folder },
-    ],
-  },
-];
 
 export function App() {
   const mac = usePlatform() === "mac";
@@ -176,13 +173,28 @@ export function App() {
       }
     >
       <Sidebar
-        groups={groups}
-        current={current}
-        onSelect={setCurrent}
-        nav={mac && nav}
-        search={mac && search}
-        actions={<SidebarAction icon={Settings} label="偏好设置" />}
-      />
+        titleBar={mac && nav}
+        header={mac && <SidebarSearch>{search}</SidebarSearch>}
+        footer={<SidebarAction icon={Settings} label="偏好设置" />}
+      >
+        <SidebarGroup>
+          <SidebarItem
+            icon={Inbox}
+            badge={<Badge type="muted" value={12} />}
+            selected={current === "inbox"}
+            onClick={() => setCurrent("inbox")}
+          >
+            收件箱
+          </SidebarItem>
+          <SidebarItem
+            icon={Folder}
+            selected={current === "files"}
+            onClick={() => setCurrent("files")}
+          >
+            文件
+          </SidebarItem>
+        </SidebarGroup>
+      </Sidebar>
       <main className="flex min-w-0 flex-1 flex-col gap-3">
         <Toolbar
           title={current === "inbox" ? "收件箱" : "文件"}
@@ -240,7 +252,7 @@ export function useFullScreen() {
 
 `PlatformProvider` 从 `@ui/desktop/platform` 引入。在 Mac 上看 Windows 的样子时，按住 `Ctrl` 点仍然是右键，要选几项就用 `Shift` 或者点复选框。
 
-只要窄窗口里把侧边栏收成图标栏的，用 `useWindowWidth()` 判断，给 `Sidebar` 传 `collapsed`；收起以后 macOS 的搜索框不在了，还要传 `onSearch`，点了先展开再搜。能拖宽、能收起、菜单和快捷键共用一张命令表，这些都要的，直接用下面的 `app-window.tsx`。
+只要窄窗口里把侧边栏收成图标栏的，用 `useWindowWidth()` 判断，给 `Sidebar` 传 `collapsed`；收起以后 macOS 的搜索框不在了，还要给 `SidebarSearch` 传 `onExpand`，点了先展开再搜。能拖宽、能收起、菜单和快捷键共用一张命令表，这些都要的，直接用下面的 `app-window.tsx`。
 
 ## 复制整页
 

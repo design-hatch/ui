@@ -1,28 +1,36 @@
 import {
   Bell,
   ChevronDown,
+  Ellipsis,
   FileText,
   Folder,
   FolderOpen,
   Inbox,
   LogOut,
+  Pencil,
   Plus,
   Settings,
+  Trash2,
   UserRound,
 } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { createContext, type ReactNode, use, useState } from "react";
+import { Avatar } from "@ui/desktop/avatar";
+import { Badge } from "@ui/desktop/badge";
 import { Button } from "@ui/desktop/button";
 import { DropdownMenu, MenuAccount, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
 import { IconButton } from "@ui/desktop/icon-button";
-import { cx } from "@ui/desktop/lib";
+import { cx, focusInner, focusOuter, type IconComponent, layer, layerHover } from "@ui/desktop/lib";
 import { type Platform, usePlatform } from "@ui/desktop/platform";
 import { SearchField } from "@ui/desktop/search-field";
 import {
   Sidebar,
-  SidebarAccount,
   SidebarAction,
-  type SidebarGroup,
+  SidebarGroup,
+  SidebarItem,
+  type SidebarItemProps,
   type SidebarProps,
+  SidebarSearch,
+  useSidebarCollapsed,
 } from "@ui/desktop/sidebar";
 import { Splitter } from "@ui/desktop/splitter";
 import { BackForward, TitleBar } from "@ui/desktop/title-bar";
@@ -34,26 +42,125 @@ const SIDEBAR_PLATFORMS: [Platform, string][] = [
   ["windows", "Windows"],
 ];
 
-const SIDEBAR_GROUPS: readonly SidebarGroup[] = NAVIGATION.map((group) =>
-  group.key === "projects"
-    ? { ...group, action: <IconButton icon={Plus} label="新建项目" size="sm" /> }
-    : group,
-);
+/** 现在在哪一项 */
+const SidebarPlace = createContext<[string, (key: string) => void]>(["", () => {}]);
 
-const SIDEBAR_STATES: readonly SidebarGroup[] = [
+/** 主导航固定在上面，项目那几个一起滚动 */
+function SidebarPinned() {
+  const [current, setCurrent] = use(SidebarPlace);
+  return (
+    <SidebarGroup>
+      {NAVIGATION[0]?.items?.map(({ key, label, icon, count }) => (
+        <SidebarItem
+          key={key}
+          icon={icon}
+          selected={key === current}
+          onClick={() => setCurrent(key)}
+          badge={count !== undefined && <Badge type="muted" value={count} />}
+        >
+          {label}
+        </SidebarItem>
+      ))}
+    </SidebarGroup>
+  );
+}
+
+function SidebarProjects({ title = "项目" }: { title?: string }) {
+  const [current, setCurrent] = use(SidebarPlace);
+  return (
+    <SidebarGroup
+      title={title}
+      actions={title === "项目" && <IconButton icon={Plus} label="新建项目" size="sm" />}
+    >
+      {NAVIGATION[1]?.items?.map(({ key, label, icon }) => (
+        <SidebarItem
+          key={key}
+          icon={icon}
+          selected={key === current}
+          onClick={() => setCurrent(key)}
+        >
+          {label}
+        </SidebarItem>
+      ))}
+    </SidebarGroup>
+  );
+}
+
+const SIDEBAR_STATES: readonly (Omit<SidebarItemProps, "children" | "icon"> & {
+  key: string;
+  label: string;
+  icon?: IconComponent;
+})[] = [
+  { key: "normal", label: "默认" },
+  { key: "selected", label: "选中", badge: <Badge type="muted" value={12} /> },
+  { key: "unread", label: "有新内容", badge: <Badge value={3} /> },
   {
-    key: "states",
-    label: "各种样子",
-    items: [
-      { key: "normal", label: "默认", icon: Inbox },
-      { key: "selected", label: "选中", icon: Inbox, count: 12 },
-      { key: "unread", label: "有新内容", icon: Inbox, unread: 3 },
-      { key: "both", label: "总数和新的都有", icon: Inbox, count: 128, unread: 120 },
-      { key: "off", label: "禁用", icon: Inbox, disabled: true },
-      { key: "long", label: "第三季度市场部与设计部联合活动", icon: Folder, count: 1280 },
-    ],
+    key: "both",
+    label: "总数和新的都有",
+    badge: (
+      <>
+        <Badge type="muted" value={128} />
+        <Badge value={120} />
+      </>
+    ),
+  },
+  { key: "off", label: "禁用", disabled: true },
+  {
+    key: "long",
+    label: "第三季度市场部与设计部联合活动",
+    icon: Folder,
+    badge: <Badge type="muted" value={1280} />,
   },
 ];
+
+function SidebarStates() {
+  const [current, setCurrent] = use(SidebarPlace);
+  return (
+    <SidebarGroup title="各种样子">
+      {SIDEBAR_STATES.map(({ key, label, icon = Inbox, ...item }) => (
+        <SidebarItem
+          key={key}
+          icon={icon}
+          selected={key === current}
+          onClick={() => setCurrent(key)}
+          {...item}
+        >
+          {label}
+        </SidebarItem>
+      ))}
+    </SidebarGroup>
+  );
+}
+
+/** 行尾带“更多”：鼠标移上去、键盘停到时出现 */
+function SidebarPlaces() {
+  const [current, setCurrent] = use(SidebarPlace);
+  return (
+    <SidebarGroup title="能管理的">
+      {["读书会", "跑步小组", "第三季度市场部与设计部联合活动"].map((name) => (
+        <SidebarItem
+          key={name}
+          icon={Folder}
+          selected={name === current}
+          onClick={() => setCurrent(name)}
+          actions={
+            <DropdownMenu
+              align="end"
+              trigger={<IconButton icon={Ellipsis} label={`“${name}”的更多操作`} size="sm" />}
+            >
+              <MenuItem icon={Pencil}>重命名</MenuItem>
+              <MenuItem icon={Trash2} danger>
+                删除
+              </MenuItem>
+            </DropdownMenu>
+          }
+        >
+          {name}
+        </SidebarItem>
+      ))}
+    </SidebarGroup>
+  );
+}
 
 const SIDEBAR_FILES: [name: string, depth: number, open?: boolean][] = [
   ["项目资料", 0, true],
@@ -86,51 +193,88 @@ const SidebarFiles = () => (
   </ul>
 );
 
-const SIDEBAR_TREE: readonly SidebarGroup[] = [
-  {
-    key: "files",
-    label: "文件",
-    action: <IconButton icon={Plus} label="新建文件" size="sm" />,
-    content: <SidebarFiles />,
-  },
-];
+/** 底部的账号，图标栏里只剩头像 */
+function SidebarMe() {
+  const collapsed = useSidebarCollapsed();
+  return (
+    <DropdownMenu
+      side="top"
+      width="lg"
+      trigger={
+        <button
+          type="button"
+          aria-label="账号，张三"
+          className={cx(
+            "flex shrink-0 cursor-default items-center text-ui-sm font-ui-medium text-ui-text-primary select-none",
+            collapsed
+              ? cx("rounded-ui-full", focusOuter)
+              : cx(
+                  "min-h-10 min-w-0 flex-1 gap-2 rounded-ui-md px-2",
+                  layer,
+                  layerHover,
+                  focusInner,
+                ),
+          )}
+        >
+          <Avatar name="张三" size={collapsed ? "md" : "sm"} />
+          {!collapsed && <span className="truncate">张三</span>}
+        </button>
+      }
+    >
+      <MenuAccount name="张三" email="zhangsan@example.com" />
+      <MenuDivider />
+      <MenuItem icon={UserRound}>个人资料</MenuItem>
+      <MenuItem icon={LogOut}>退出登录</MenuItem>
+    </DropdownMenu>
+  );
+}
+
+/** 展开时账号在左边，图标栏里在最下面 */
+function SidebarBottom() {
+  const collapsed = useSidebarCollapsed();
+  const mac = usePlatform() === "mac";
+  const parts = [
+    <SidebarMe key="me" />,
+    <div
+      key="actions"
+      className={cx("flex shrink-0", collapsed ? "flex-col gap-1" : "ml-auto gap-2 pr-1")}
+    >
+      {mac && <SidebarAction icon={Bell} label="通知" />}
+      <SidebarAction icon={Settings} label="设置" shortcut="mod+," />
+    </div>,
+  ];
+  return collapsed ? parts.reverse() : parts;
+}
 
 /** macOS 上圆钮、前进后退、搜索和通知在侧边栏里，Windows 上在标题栏里 */
 function SidebarExample({
-  groups = SIDEBAR_GROUPS,
   start = "inbox",
   onCollapsedChange,
+  children,
   ...rest
-}: Partial<SidebarProps> & {
+}: Pick<SidebarProps, "id" | "collapsed" | "width" | "children"> & {
   start?: string;
   onCollapsedChange?: (collapsed: boolean) => void;
 }) {
   const mac = usePlatform() === "mac";
-  const [current, setCurrent] = useState(start);
   return (
-    <Sidebar
-      groups={groups}
-      current={current}
-      onSelect={setCurrent}
-      nav={mac && <BackForward onBack={() => {}} />}
-      search={mac && <SearchField placeholder="搜索" shortcut="mod+f" />}
-      onSearch={mac ? () => onCollapsedChange?.(false) : undefined}
-      account={
-        <DropdownMenu side="top" width="lg" trigger={<SidebarAccount name="张三" />}>
-          <MenuAccount name="张三" email="zhangsan@example.com" />
-          <MenuDivider />
-          <MenuItem icon={UserRound}>个人资料</MenuItem>
-          <MenuItem icon={LogOut}>退出登录</MenuItem>
-        </DropdownMenu>
-      }
-      actions={
-        <>
-          {mac && <SidebarAction icon={Bell} label="通知" />}
-          <SidebarAction icon={Settings} label="设置" shortcut="mod+," />
-        </>
-      }
-      {...rest}
-    />
+    <SidebarPlace value={useState(start)}>
+      <Sidebar
+        titleBar={mac && <BackForward onBack={() => {}} />}
+        header={
+          mac && (
+            <SidebarSearch onExpand={() => onCollapsedChange?.(false)}>
+              <SearchField placeholder="搜索" shortcut="mod+f" />
+            </SidebarSearch>
+          )
+        }
+        pinned={!children && <SidebarPinned />}
+        footer={<SidebarBottom />}
+        {...rest}
+      >
+        {children ?? <SidebarProjects />}
+      </Sidebar>
+    </SidebarPlace>
   );
 }
 
@@ -207,9 +351,18 @@ export function SidebarDemo() {
       {SIDEBAR_PLATFORMS.map(([platform, name]) => (
         <SidebarWindow key={name} platform={platform} className="h-156 w-190">
           <SidebarExample />
-          <SidebarExample groups={SIDEBAR_TREE} />
+          <SidebarExample>
+            <SidebarGroup
+              title="文件"
+              actions={<IconButton icon={Plus} label="新建文件" size="sm" />}
+            >
+              <SidebarFiles />
+            </SidebarGroup>
+          </SidebarExample>
           <SidebarExample collapsed />
-          <SidebarExample collapsed groups={SIDEBAR_STATES} start="selected" />
+          <SidebarExample collapsed start="selected">
+            <SidebarStates />
+          </SidebarExample>
         </SidebarWindow>
       ))}
       {/* 窗口最矮的时候：主导航和最下面一组不动，只有项目能滚 */}
@@ -220,15 +373,28 @@ export function SidebarDemo() {
         </SidebarWindow>
       ))}
       <SidebarWindow platform="mac" className="h-156 w-115">
-        <SidebarExample groups={SIDEBAR_STATES} start="selected" />
-        <Sidebar
-          groups={[{ key: "outline", label: "大纲", items: SIDEBAR_GROUPS[1]?.items }]}
-          current="design"
-        />
+        <SidebarExample start="selected">
+          <SidebarStates />
+        </SidebarExample>
+        <SidebarPlace value={["design", () => {}]}>
+          <Sidebar>
+            <SidebarProjects title="大纲" />
+          </Sidebar>
+        </SidebarPlace>
       </SidebarWindow>
       <SidebarWindow platform="mac" active={false} className="h-156 w-85">
-        <SidebarExample groups={SIDEBAR_STATES} start="selected" />
+        <SidebarExample start="selected">
+          <SidebarStates />
+        </SidebarExample>
         <SidebarExample collapsed />
+      </SidebarWindow>
+      <SidebarWindow platform="mac" className="h-90 w-85">
+        <SidebarExample start="读书会">
+          <SidebarPlaces />
+        </SidebarExample>
+        <SidebarExample collapsed start="读书会">
+          <SidebarPlaces />
+        </SidebarExample>
       </SidebarWindow>
     </div>
   );

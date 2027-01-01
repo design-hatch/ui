@@ -1,4 +1,8 @@
+"use client";
+
+import { use } from "react";
 import { cx } from "../common/lib.ts";
+import { BadgePlace } from "../parts/badge-place.ts";
 
 const pill = "h-4 min-w-4 px-1.5";
 const LOOKS = {
@@ -25,12 +29,22 @@ export type BadgeProps = { className?: string } & (
   | { /** 几个字的提醒，例如“新” */ type: "text"; value: string }
 );
 
-/** 徽标 Badge：旁边要有文字说明是什么的数量，读屏只会念这个数 */
+/** 徽标 Badge：旁边要有文字说明是什么的数量，读屏只会念这个数。放在收起的侧边栏里会自己变成圆点 */
 export function Badge(props: BadgeProps) {
   const type = props.type ?? "count";
   const value = "value" in props ? props.value : undefined;
   const max = "max" in props ? (props.max ?? 99) : 99;
+  const place = use(BadgePlace);
   if (type === "count" && typeof value === "number" && value <= 0) return null;
+  if (place === "folded") {
+    if (type === "muted") return null;
+    return (
+      <>
+        <span className={cx("shrink-0 rounded-ui-full", LOOKS.dot, props.className)} />
+        <span className="sr-only">有新内容</span>
+      </>
+    );
+  }
   return (
     <span
       className={cx(
@@ -38,6 +52,7 @@ export function Badge(props: BadgeProps) {
         // 不用 border：高对比度下文字会垫一块底，把它盖掉一截
         type !== "dot" && "forced-colors:outline",
         LOOKS[type],
+        type === "muted" && place === "solid" && "not-in-data-window-inactive:text-ui-brand-text",
         props.className,
       )}
     >
