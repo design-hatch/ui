@@ -4,7 +4,6 @@ import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
 import { User } from "lucide-react";
 import { type ReactNode, use } from "react";
 import { cx, type IconComponent, mergeClasses } from "../common/lib.ts";
-import { onPicked } from "../parts/selected.ts";
 import { AvatarSize } from "../parts/avatar-size.ts";
 
 const SIZES = {
@@ -61,9 +60,8 @@ export function Avatar({
         "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-ui-full font-ui-semibold select-none forced-colors:border",
         letter ? "text-ui-brand-text" : "text-ui-text-secondary",
         letter
-          ? cx("bg-(--ui-avatar-bg,var(--color-ui-brand-muted))", onPicked)
-          : // 本来就是灰的，窗口失去焦点时选中的行也变灰，所以一直换白底
-            "bg-(--ui-avatar-bg,var(--color-ui-bg-sunken)) in-data-picked:bg-ui-bg-surface",
+          ? "bg-(--ui-avatar-bg,var(--color-ui-brand-muted))"
+          : "bg-(--ui-avatar-bg,var(--ui-neutral-bg))",
         look.box,
         // 写在字号后面：字号自己带着行高
         "leading-none",

@@ -5,7 +5,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cx, focusEdge, mergeClasses, currentSelected } from "../common/lib.ts";
 import { currentSelectedIcon } from "./selected.ts";
 import { FileLabel } from "../common/file-label.tsx";
-import { itemDrop, itemPicked } from "./item-look.ts";
+import { itemDrop, itemPicked, itemRename } from "./item-look.ts";
 import { isFolder, type TreeRow } from "./tree-data.ts";
 import { Spinner } from "../feedback/spinner.tsx";
 
@@ -67,7 +67,7 @@ export function TreeItem({
         dropping
           ? itemDrop
           : field
-            ? "bg-ui-brand-muted"
+            ? itemRename
             : solid
               ? // 实心底上，焦点画成离边 2 的一圈白线。灰底时换回来
                 cx(

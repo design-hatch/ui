@@ -53,7 +53,10 @@ export function ProgressRing({ onRetry, className, ...progress }: ProgressRingPr
       stroke="currentColor"
       className="absolute inset-0 -rotate-90"
     >
-      <circle {...RING} className={cx("text-ui-bg-sunken forced-colors:opacity-30", forced)} />
+      <circle
+        {...RING}
+        className={cx("text-(color:--ui-track-bg) forced-colors:opacity-30", forced)}
+      />
       <circle
         {...RING}
         strokeDasharray="102 110"

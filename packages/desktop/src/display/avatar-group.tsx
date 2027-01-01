@@ -40,7 +40,7 @@ export function AvatarGroup({ children, max = 3, total: given, className }: Avat
       {rest > 0 && (
         <span
           aria-hidden
-          className="flex h-6 min-w-6 items-center justify-center rounded-ui-full bg-ui-bg-sunken px-1 text-ui-2xs leading-none font-ui-semibold text-ui-brand-text select-none forced-colors:border"
+          className="flex h-6 min-w-6 items-center justify-center rounded-ui-full bg-(--ui-neutral-bg) px-1 text-ui-2xs leading-none font-ui-semibold text-ui-brand-text select-none forced-colors:border"
         >
           {rest > 99 ? "99+" : `+${rest}`}
         </span>

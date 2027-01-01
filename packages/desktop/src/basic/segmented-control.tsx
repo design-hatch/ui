@@ -21,19 +21,22 @@ export type SegmentOption<Value extends string = string> = {
 
 const LOOKS = {
   sunken: {
-    box: "min-h-ui-control-sm rounded-ui-md bg-ui-bg-sunken p-0.5",
+    box: "min-h-ui-control-sm rounded-ui-md bg-ui-bg-sunken ground-ui-sunken p-0.5",
     /** 选中的那块离上下边多远 */
     inset: "inset-y-0.5",
     mark: "bg-ui-bg-raised shadow-ui-sm",
     markOff: "bg-ui-bg-raised",
+    /** 选中的那段里是什么底，写在字那一层上：底色是另外一块，滑过去的 */
+    ground: "ground-ui-raised",
     text: "text-ui-text-primary",
     segment: "min-w-0 px-3",
   },
   elevated: {
-    box: "min-h-ui-control-md rounded-ui-lg bg-ui-bg-raised p-1 shadow-ui-sm",
+    box: "min-h-ui-control-md rounded-ui-lg bg-ui-bg-raised ground-ui-raised p-1 shadow-ui-sm",
     inset: "inset-y-1",
     mark: "bg-ui-brand-muted",
     markOff: "bg-ui-bg-disabled",
+    ground: "ground-ui-picked",
     text: "text-ui-brand-text",
     segment: "min-w-14 px-3",
   },
@@ -145,7 +148,7 @@ export function SegmentedControl<Value extends string>({
               "in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:text-ui-text-disabled",
               iconOnly ? "min-w-(--height-ui-control-sm) px-2" : look.segment,
               focusInner,
-              selected ? "font-ui-semibold" : "font-ui-medium",
+              selected ? cx("font-ui-semibold", look.ground) : "font-ui-medium",
               disabled || option.disabled
                 ? "text-ui-text-disabled"
                 : selected

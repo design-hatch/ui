@@ -14,7 +14,7 @@ import { cx, mergeClasses, currentSelected } from "../common/lib.ts";
 import { contentSelected } from "../parts/selected.ts";
 import { FileLabel } from "../common/file-label.tsx";
 import { GridRowContext } from "../parts/grid-row.ts";
-import { itemDrop, itemFocus, itemPicked } from "../parts/item-look.ts";
+import { itemDrop, itemFocus, itemPicked, itemRename } from "../parts/item-look.ts";
 import { RenameField } from "../common/rename-field.tsx";
 import { SelectionBand } from "../parts/selection-band.tsx";
 import {
@@ -255,7 +255,7 @@ export function GridItem({
         (row?.dropping ?? dropping)
           ? itemDrop
           : row?.rename
-            ? "bg-ui-brand-muted"
+            ? itemRename
             : picked
               ? contentSelected
               : !locked && "hover:bg-ui-bg-hover",

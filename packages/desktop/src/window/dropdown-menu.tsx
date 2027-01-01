@@ -117,7 +117,7 @@ export function MenuItem({
         danger
           ? "not-data-disabled:text-ui-error-text not-data-disabled:data-highlighted:after:bg-ui-error-muted"
           : "not-data-disabled:text-ui-text-primary",
-        selected && "bg-ui-brand-muted",
+        selected && "bg-ui-brand-muted ground-ui-picked",
         className,
       )}
     >

@@ -17,7 +17,7 @@ import { cx, type IconComponent, layer, mergeClasses } from "../common/lib.ts";
 import { contentSelected } from "../parts/selected.ts";
 import { CheckMark } from "../parts/check-mark.tsx";
 import { FileLabel } from "../common/file-label.tsx";
-import { itemActions, itemDrop, itemFocus, itemPicked } from "../parts/item-look.ts";
+import { itemActions, itemDrop, itemFocus, itemPicked, itemRename } from "../parts/item-look.ts";
 import { RenameField, type RenameFieldProps } from "../common/rename-field.tsx";
 import { SelectionBand } from "../parts/selection-band.tsx";
 import {
@@ -373,7 +373,7 @@ export function Table<Row>({
                     row.dropping
                       ? itemDrop
                       : row.rename
-                        ? "bg-ui-brand-muted"
+                        ? itemRename
                         : picked
                           ? contentSelected
                           : !disabled && "hover:after:bg-ui-bg-hover",

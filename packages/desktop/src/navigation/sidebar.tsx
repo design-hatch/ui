@@ -410,7 +410,7 @@ export function SidebarItem({
       if (href === undefined || !(metaKey || ctrlKey || shiftKey)) onClick?.();
     },
     "data-item": id,
-    // 徽标看它换白底
+    // 应用放进来的东西可以看着它换样子
     "data-picked": selected ? "" : undefined,
     tabIndex: stop === id ? 0 : -1,
   };

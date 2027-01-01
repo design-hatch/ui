@@ -80,7 +80,7 @@ export const lockedFill =
 
 /** 现在在哪一项：侧边栏、文件树、大纲 */
 export const currentSelected =
-  "bg-ui-brand-solid text-ui-brand-on-solid in-data-window-inactive:bg-ui-bg-sunken in-data-window-inactive:text-ui-text-primary";
+  "bg-ui-brand-solid ground-ui-brand text-ui-brand-on-solid in-data-window-inactive:bg-ui-bg-sunken in-data-window-inactive:ground-ui-idle in-data-window-inactive:text-ui-text-primary";
 
 /**
  * 能拖动窗口的地方，元素上另写 data-tauri-drag-region="deep"。

@@ -15,6 +15,9 @@ export const itemFocus = cx(focusInner, "in-data-pointer:focus-visible:outline-n
 export const itemPicked =
   "forced-colors:data-picked:-outline-offset-1 forced-colors:data-picked:not-focus-visible:outline forced-colors:in-data-pointer:data-picked:outline-1 forced-colors:in-data-pointer:data-picked:outline-solid";
 
+/** 正在改名的一项 */
+export const itemRename = "bg-ui-brand-muted ground-ui-picked";
+
 /** 正拖着东西停在这个文件夹上，松手就放进来 */
 export const itemDrop = "bg-ui-brand-subtle outline-2 -outline-offset-2 outline-ui-border-selected";
 

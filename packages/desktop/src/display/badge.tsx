@@ -8,8 +8,7 @@ const pill = "h-4 min-w-4 px-1.5";
 const TONES = {
   error: { box: "bg-ui-error-solid text-ui-error-on-solid", dot: "bg-ui-error-solid" },
   neutral: {
-    // 选中的行、侧边栏选中的一项里换白底。它本来就是灰的，窗口失去焦点时也不换回去
-    box: "bg-ui-bg-sunken text-ui-text-secondary in-data-picked:bg-ui-bg-surface",
+    box: "bg-(--ui-neutral-bg) text-ui-text-secondary",
     dot: "bg-ui-text-disabled",
   },
 };
@@ -50,7 +49,9 @@ export function Badge({ count, max = 99, text, tone = "error", className }: Badg
       className={mergeClasses(
         "inline-flex shrink-0 items-center justify-center rounded-ui-full text-ui-2xs font-ui-semibold whitespace-nowrap",
         // 不用 border：高对比度下文字会垫一块底，把它盖掉一截
-        filled ? cx(pill, "forced-colors:outline", look.box) : cx(dot, look.dot),
+        filled
+          ? cx(pill, "forced-colors:outline", look.box)
+          : cx(dot, look.dot),
         count !== undefined && "font-ui-number",
         filled &&
           tone === "neutral" &&

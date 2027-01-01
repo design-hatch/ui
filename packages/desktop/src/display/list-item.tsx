@@ -15,7 +15,14 @@ import { ActionTarget, stretched, type Target } from "../common/action-target.ts
 import { cx, type IconComponent, layer, mergeClasses } from "../common/lib.ts";
 import { contentSelected, contentSelectedIcon } from "../parts/selected.ts";
 import { FileLabel } from "../common/file-label.tsx";
-import { itemActions, itemAside, itemDrop, itemFocus, itemPicked } from "../parts/item-look.ts";
+import {
+  itemActions,
+  itemAside,
+  itemDrop,
+  itemFocus,
+  itemPicked,
+  itemRename,
+} from "../parts/item-look.ts";
 import { RenameField } from "../common/rename-field.tsx";
 import { SelectionBand } from "../parts/selection-band.tsx";
 import {
@@ -116,7 +123,7 @@ export function ListRow({
         row?.dropping
           ? itemDrop
           : row?.rename
-            ? "bg-ui-brand-muted"
+            ? itemRename
             : selected
               ? contentSelected
               : !disabled && (row || linked) && "hover:after:bg-ui-bg-hover",
