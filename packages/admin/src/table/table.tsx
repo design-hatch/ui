@@ -540,14 +540,15 @@ export const TableFooter = ({ children, bulkActions, className }: TableFooterPro
 
 const ROW = {
   plain: "hover:bg-ui-bg-hover",
-  selected: "bg-ui-bg-selected forced-colors:outline forced-colors:-outline-offset-1",
-  error: "bg-ui-error-subtle",
+  selected:
+    "bg-(--ui-ground) [--ui-ground:var(--color-ui-bg-selected)] forced-colors:outline forced-colors:-outline-offset-1",
+  error: "bg-(--ui-ground) [--ui-ground:var(--color-ui-error-subtle)]",
 };
-/** 固定的格子盖着下面滚动的内容，要自己再铺一遍整行的颜色 */
+/** 固定的格子盖着下面滚动的内容，自己铺了一层行的底色，悬停的要再叠一遍 */
 const FIXED = {
   plain: "group-hover/row:before:bg-ui-bg-hover",
-  selected: "before:bg-ui-bg-selected forced-colors:before:border-y",
-  error: "before:bg-ui-error-subtle",
+  selected: "forced-colors:before:border-y",
+  error: "",
 };
 const fixed = (pin: Pin, look: keyof typeof FIXED = "plain") =>
   cx(pin.className, pinnedFill(pin, FIXED[look]));
