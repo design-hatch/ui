@@ -67,7 +67,11 @@ export function Splash({
             </Button>
           </div>
         ) : (
-          <ProgressBar dim label={doing} value={null} />
+          <ProgressBar
+            label={doing}
+            value={null}
+            classNames={{ label: "font-ui-regular text-ui-text-secondary" }}
+          />
         )}
       </div>
     </main>

@@ -1,28 +1,31 @@
-import { Avatar } from "./avatar.tsx";
+"use client";
+
+import { Children, isValidElement, type ReactNode } from "react";
 import { mergeClasses } from "../common/lib.ts";
+import { AvatarSize } from "../parts/avatar-size.ts";
+import type { AvatarProps } from "./avatar.tsx";
 
 export type AvatarGroupProps = {
-  /** 按重要的先后排 */
-  people: readonly { name: string; src?: string }[];
+  /** 几个 Avatar，按重要的先后排，不用写大小。直接放，不包一层，不然读屏念不出姓名 */
+  children: ReactNode;
   /** 最多露出几个，其余写成 +N */
   max?: number;
-  /** 一共多少人。people 只取了前几个时才传 */
+  /** 一共多少人。只放了前几个时才传 */
   total?: number;
-  /** 只用来排布，例如 ml-auto */
+  /** 例如 ml-auto */
   className?: string;
 };
 
 /** 头像组 AvatarGroup：几个人一起负责、一起查看时用。读屏连起来念，例如“张伟、李娜等 8 人” */
-export function AvatarGroup({
-  people,
-  max = 3,
-  total = people.length,
-  className,
-}: AvatarGroupProps) {
-  const shown = people.slice(0, max);
+export function AvatarGroup({ children, max = 3, total: given, className }: AvatarGroupProps) {
+  const avatars = Children.toArray(children);
+  const total = given ?? avatars.length;
+  const shown = avatars.slice(0, max);
   const rest = Math.max(0, total - shown.length);
   if (shown.length + rest === 0) return null;
-  const names = shown.map(({ name }) => name).join("、");
+  const names = shown
+    .map((avatar) => (isValidElement<Partial<AvatarProps>>(avatar) ? avatar.props.name : ""))
+    .join("、");
   return (
     <span
       role="img"
@@ -33,9 +36,7 @@ export function AvatarGroup({
         className,
       )}
     >
-      {shown.map(({ name, src }, index) => (
-        <Avatar key={`${index}-${name}`} name={name} src={src} size="sm" />
-      ))}
+      <AvatarSize value="sm">{shown}</AvatarSize>
       {rest > 0 && (
         <span
           aria-hidden

@@ -157,9 +157,9 @@ function Panel({
                   <ListRow
                     key={row.key}
                     tall
-                    leading={<Avatar name={row.notices[0].who} src={row.notices[0].src} />}
+                    leading={<Avatar name={row.notices[0].who} image={row.notices[0].src} />}
                     trailing={whenText(row.notices[0].at, now)}
-                    badge={row.unread && <Badge type="dot" />}
+                    badge={row.unread && <Badge />}
                     onClick={() => {
                       onClose();
                       onUnreadChange(row.notices, false);

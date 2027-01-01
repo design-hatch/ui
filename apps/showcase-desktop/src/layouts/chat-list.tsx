@@ -73,9 +73,9 @@ export function ChatList({
       >
         {(one) => (
           <ListRow
-            leading={<Avatar name={one.name} src={one.src} />}
+            leading={<Avatar name={one.name} image={one.src} />}
             trailing={one.messages.length ? recentText(one.messages.at(-1)?.at ?? now, now) : ""}
-            badge={one.unread && <Badge type="dot" />}
+            badge={one.unread && <Badge />}
           >
             <ListTitle>{one.name}</ListTitle>
             {one.unread && <span className="sr-only">没看过</span>}

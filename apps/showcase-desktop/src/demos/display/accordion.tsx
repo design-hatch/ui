@@ -14,8 +14,19 @@ const AccordionCard = ({ single, disabled }: { single?: boolean; disabled?: stri
     defaultValue={["general"]}
     className="w-80 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-2 shadow-ui-sm"
   >
-    {ACCORDION_GROUPS.map((group) => (
-      <AccordionItem key={group.value} {...group} disabled={group.value === disabled}>
+    {ACCORDION_GROUPS.map(({ value, title, count }) => (
+      <AccordionItem
+        key={value}
+        value={value}
+        title={title}
+        trailing={
+          <>
+            {count}
+            <span className="sr-only"> 项</span>
+          </>
+        }
+        disabled={value === disabled}
+      >
         {ACCORDION_TEXT}
       </AccordionItem>
     ))}

@@ -56,7 +56,7 @@ function SidebarPinned() {
           icon={icon}
           selected={key === current}
           onClick={() => setCurrent(key)}
-          badge={count !== undefined && <Badge type="muted" value={count} />}
+          badge={count !== undefined && <Badge tone="neutral" count={count} />}
         >
           {label}
         </SidebarItem>
@@ -92,15 +92,15 @@ const SIDEBAR_STATES: readonly (Omit<SidebarItemProps, "children" | "icon"> & {
   icon?: IconComponent;
 })[] = [
   { key: "normal", label: "默认" },
-  { key: "selected", label: "选中", badge: <Badge type="muted" value={12} /> },
-  { key: "unread", label: "有新内容", badge: <Badge value={3} /> },
+  { key: "selected", label: "选中", badge: <Badge tone="neutral" count={12} /> },
+  { key: "unread", label: "有新内容", badge: <Badge count={3} /> },
   {
     key: "both",
     label: "总数和新的都有",
     badge: (
       <>
-        <Badge type="muted" value={128} />
-        <Badge value={120} />
+        <Badge tone="neutral" count={128} />
+        <Badge count={120} />
       </>
     ),
   },
@@ -109,7 +109,7 @@ const SIDEBAR_STATES: readonly (Omit<SidebarItemProps, "children" | "icon"> & {
     key: "long",
     label: "第三季度市场部与设计部联合活动",
     icon: Folder,
-    badge: <Badge type="muted" value={1280} />,
+    badge: <Badge tone="neutral" count={1280} />,
   },
 ];
 

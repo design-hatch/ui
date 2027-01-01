@@ -1,5 +1,6 @@
 import { Bot, Users } from "lucide-react";
 import { Avatar, type AvatarProps } from "@ui/desktop/avatar";
+import { Badge } from "@ui/desktop/badge";
 import { contentSelected } from "@ui/desktop/lib";
 import { Row } from "../../row";
 
@@ -27,15 +28,25 @@ export function AvatarDemo() {
         </Row>
         <Row label="图片">
           {AVATAR_SIZES.map((size) => (
-            <Avatar key={size} name="张三" src={AVATAR_PHOTO} size={size} />
+            <Avatar key={size} name="张三" image={AVATAR_PHOTO} size={size} />
           ))}
-          <Avatar name="李四" src="/missing.png" />
+          <Avatar name="李四" image="/missing.png" />
           <span className="text-ui-sm text-ui-text-secondary">没加载出来时写姓名</span>
         </Row>
         <Row label="别的姓名">
           <Avatar name="Morgan" />
           <Avatar name="  带空格" />
           <Avatar name="👨‍👩‍👧 一家人" />
+        </Row>
+        <Row label="带角标">
+          <Avatar name="张三" badge={<Badge />} />
+          <Avatar name="张三" image={AVATAR_PHOTO} size="lg" badge={<Badge count={3} />} />
+          <Avatar
+            name="李四"
+            size="lg"
+            badge={<Badge className="bg-ui-success-solid" />}
+            badgePosition="bottom"
+          />
         </Row>
         <Row label="选中的行里">
           <div
@@ -44,7 +55,7 @@ export function AvatarDemo() {
           >
             <Avatar name="张三" size="sm" />
             <Avatar name="设计小组" icon={Users} size="sm" />
-            <Avatar name="张三" src={AVATAR_PHOTO} size="sm" />
+            <Avatar name="张三" image={AVATAR_PHOTO} size="sm" />
             张三
           </div>
         </Row>

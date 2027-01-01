@@ -3,7 +3,7 @@
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { cx, focusInner, layer, mergeClasses } from "../common/lib.ts";
+import { focusInner, layer, mergeClasses } from "../common/lib.ts";
 import { accordionMotion } from "../parts/transitions.ts";
 
 export type AccordionProps = {
@@ -35,31 +35,48 @@ export function Accordion({ single = false, className, ...props }: AccordionProp
 
 export type AccordionItemProps = {
   value: string;
-  title: string;
-  /** 里面有几项，写在标题行右边，收起时也看得到 */
-  count?: number;
+  title: ReactNode;
+  /** 标题行的右边，收起时也看得到，例如里面有几项。不要放按钮：整行就是一个按钮 */
+  trailing?: ReactNode;
   disabled?: boolean;
   /** 文字、表单或列表 */
   children: ReactNode;
+  /** 最外层 */
+  className?: string;
+  classNames?: {
+    /** 整行标题 */
+    header?: string;
+    /** 展开的内容。默认左边缩进 32，和标题的文字对齐 */
+    content?: string;
+  };
 };
 
 /** 折叠项 AccordionItem：点整行标题展开或收起，放进 Accordion */
-export function AccordionItem({ value, title, count, disabled, children }: AccordionItemProps) {
+export function AccordionItem({
+  value,
+  title,
+  trailing,
+  disabled,
+  children,
+  className,
+  classNames,
+}: AccordionItemProps) {
   return (
     <BaseAccordion.Item
       value={value}
       disabled={disabled}
-      className="border-ui-border-subtle not-last:border-b"
+      className={mergeClasses("border-ui-border-subtle not-last:border-b", className)}
     >
       <BaseAccordion.Header>
         <BaseAccordion.Trigger
-          className={cx(
+          className={mergeClasses(
             "group/item flex min-h-10 w-full cursor-default items-center gap-2 rounded-ui-md px-2 py-1 text-left text-ui-sm select-none",
             layer,
             focusInner,
             // disabled: 管放在 <fieldset disabled> 里的
             "text-ui-text-primary disabled:text-ui-text-disabled data-disabled:text-ui-text-disabled",
             "not-disabled:not-data-disabled:hover:after:bg-ui-bg-hover not-disabled:not-data-disabled:active:after:bg-ui-bg-pressed",
+            classNames?.header,
           )}
         >
           <ChevronRight
@@ -67,16 +84,20 @@ export function AccordionItem({ value, title, count, disabled, children }: Accor
             className="shrink-0 text-ui-text-secondary transition-[rotate] duration-ui-fast ease-ui-standard group-disabled/item:text-ui-text-disabled group-data-disabled/item:text-ui-text-disabled group-data-panel-open/item:rotate-90 group-data-panel-open/item:duration-ui-normal motion-reduce:transition-none"
           />
           <span className="min-w-0 flex-1 font-ui-medium wrap-anywhere">{title}</span>
-          {count !== undefined && (
+          {trailing !== undefined && (
             <span className="shrink-0 font-ui-number text-ui-xs text-ui-text-tertiary group-disabled/item:text-ui-text-disabled group-data-disabled/item:text-ui-text-disabled">
-              {count}
-              <span className="sr-only"> 项</span>
+              {trailing}
             </span>
           )}
         </BaseAccordion.Trigger>
       </BaseAccordion.Header>
       <BaseAccordion.Panel className={accordionMotion}>
-        <div className="pt-1 pr-2 pb-3 pl-8 text-ui-sm wrap-anywhere text-ui-text-secondary">
+        <div
+          className={mergeClasses(
+            "pt-1 pr-2 pb-3 pl-8 text-ui-sm wrap-anywhere text-ui-text-secondary",
+            classNames?.content,
+          )}
+        >
           {children}
         </div>
       </BaseAccordion.Panel>

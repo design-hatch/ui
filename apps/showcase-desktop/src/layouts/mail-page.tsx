@@ -241,9 +241,9 @@ export function MailPage({
       >
         {({ who, src, subject, preview, at, unread }) => (
           <ListRow
-            leading={<Avatar name={who} src={src} />}
+            leading={<Avatar name={who} image={src} />}
             trailing={whenText(at, now)}
-            badge={unread && <Badge type="dot" />}
+            badge={unread && <Badge />}
           >
             <ListTitle>{subject}</ListTitle>
             {unread && <span className="sr-only">没看过</span>}
@@ -346,7 +346,7 @@ function MailBody({
     <ScrollArea label={subject} className="min-h-0 flex-1">
       <article className="flex flex-col gap-5 px-8 py-6">
         <header className="flex items-center gap-3">
-          <Avatar name={who} src={src} />
+          <Avatar name={who} image={src} />
           <div className="flex min-w-0 flex-1 flex-col select-text">
             <span className="text-ui-sm font-ui-medium wrap-anywhere text-ui-text-primary">
               {who}

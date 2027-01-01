@@ -68,7 +68,7 @@ function WindowFrameApp({ platform }: { platform: Platform }) {
           icon={item.icon}
           selected={item.key === current}
           onClick={() => setCurrent(item.key)}
-          badge={item.count && <Badge type="muted" value={item.count} />}
+          badge={item.count && <Badge tone="neutral" count={item.count} />}
         >
           {item.label}
         </SidebarItem>

@@ -424,7 +424,7 @@ export function ListItemDemo() {
               leading={<Avatar name="王五" />}
               trailing="09:40"
               actions={<IconButton size="sm" icon={Ellipsis} label="更多" />}
-              badge={<Badge type="dot" />}
+              badge={<Badge />}
             >
               <ListTitle>王五提到了你</ListTitle>
               <span className="sr-only">没看过</span>

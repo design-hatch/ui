@@ -11,7 +11,7 @@ export function DividerDemo() {
       </Row>
       <Row label="缩进">
         <div className="flex-1 py-4">
-          <Divider inset />
+          <Divider inset={40} />
         </div>
       </Row>
       <Row label="带文字">

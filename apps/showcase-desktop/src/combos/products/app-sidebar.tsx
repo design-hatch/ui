@@ -1,5 +1,6 @@
 import { Bell, LogOut, Plus, Settings, UserRound } from "lucide-react";
 import { useState } from "react";
+import { Badge } from "@ui/desktop/badge";
 import { Button } from "@ui/desktop/button";
 import { DropdownMenu, MenuAccount, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
 import { IconButton } from "@ui/desktop/icon-button";
@@ -45,7 +46,7 @@ function SidebarInWindow({ platform, start }: { platform: Platform; start: boole
         }
         actions={
           <>
-            {mac && <SidebarAction icon={Bell} label="通知" dot />}
+            {mac && <SidebarAction icon={Bell} label="通知" badge={<Badge />} />}
             <SidebarAction icon={Settings} label="偏好设置" shortcut="mod+," />
           </>
         }

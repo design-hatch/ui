@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { rememberPlace } from "@ui/base-web/focus-return";
+import { Badge } from "@ui/desktop/badge";
 import { IconButton } from "@ui/desktop/icon-button";
 import { isComposing, isVisible } from "@ui/desktop/lib";
 import { MenuBar } from "@ui/desktop/menu-bar";
@@ -225,7 +226,14 @@ export function AppWindow({
         end={
           <>
             {!mac &&
-              bell(<IconButton icon={Bell} label="通知" dot={unread} className={openBell} />)}
+              bell(
+                <IconButton
+                  icon={Bell}
+                  label="通知"
+                  badge={unread && <Badge />}
+                  className={openBell}
+                />,
+              )}
             {toggle}
           </>
         }
@@ -237,7 +245,14 @@ export function AppWindow({
         search={field}
         end={
           <>
-            {bell(<IconButton icon={Bell} label="通知" dot={unread} className={openBell} />)}
+            {bell(
+              <IconButton
+                icon={Bell}
+                label="通知"
+                badge={unread && <Badge />}
+                className={openBell}
+              />,
+            )}
             {hasSidebar && !sidebarShown && (
               <IconButton icon={Settings} label="偏好设置" shortcut="mod+," onClick={onSettings} />
             )}
@@ -299,7 +314,7 @@ export function AppWindow({
                         <SidebarAction
                           icon={Bell}
                           label="通知"
-                          dot={unread}
+                          badge={unread && <Badge />}
                           className={openBell}
                         />,
                       )}

@@ -2,6 +2,7 @@ import { Ellipsis, House, Inbox, Share2, Star } from "lucide-react";
 import { type ReactNode, startTransition, useOptimistic, useRef } from "react";
 import { Avatar } from "@ui/desktop/avatar";
 import { AvatarGroup } from "@ui/desktop/avatar-group";
+import { Badge } from "@ui/desktop/badge";
 import { Breadcrumb } from "@ui/desktop/breadcrumb";
 import { Button } from "@ui/desktop/button";
 import { Checkbox } from "@ui/desktop/checkbox";
@@ -306,13 +307,23 @@ export function ProjectDetail({
                 {project.name}
               </h1>
               <Tag tone={TONES[project.status]}>{status?.label}</Tag>
-              <AvatarGroup className="ml-auto" people={members} max={3} total={members.length} />
+              <AvatarGroup className="ml-auto">
+                {members.map(({ name }) => (
+                  <Avatar key={name} name={name} />
+                ))}
+              </AvatarGroup>
             </div>
             <Tabs
               label={project.name}
-              className="flex-1 [&>:first-child]:mx-6"
-              options={TABS.map((option) =>
-                option.value === "members" ? { ...option, count: members.length } : option,
+              className="flex-1"
+              classNames={{ list: "mx-6" }}
+              items={TABS.map((item) =>
+                item.value === "members"
+                  ? {
+                      ...item,
+                      badge: <Badge tone="neutral" count={members.length} max={Infinity} />,
+                    }
+                  : item,
               )}
               value={page}
               onValueChange={(next) => {

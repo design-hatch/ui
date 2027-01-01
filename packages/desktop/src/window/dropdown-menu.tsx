@@ -188,7 +188,7 @@ export function MenuSub({ icon: Icon, label, detail, disabled, width, children }
 export function MenuAccount({ name, email, src }: { name: string; email: string; src?: string }) {
   return (
     <div className="flex items-center gap-3 p-2">
-      <Avatar name={name} src={src} />
+      <Avatar name={name} image={src} />
       <span className="flex min-w-0 flex-col">
         <span className="truncate text-ui-sm font-ui-semibold text-ui-text-primary">{name}</span>
         <span className="truncate text-ui-xs text-ui-text-secondary">{email}</span>

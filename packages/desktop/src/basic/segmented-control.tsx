@@ -2,7 +2,7 @@
 
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { type Ref, useImperativeHandle, useRef } from "react";
+import { type ReactNode, type Ref, useImperativeHandle, useRef } from "react";
 import { cx, focusInner, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { ChoiceItem } from "../parts/choice-item.tsx";
 import { slideMotion } from "../parts/transitions.ts";
@@ -14,6 +14,8 @@ export type SegmentOption<Value extends string = string> = {
   value: Value;
   label: string;
   icon?: IconComponent;
+  /** 文字后面，一般放 Badge */
+  badge?: ReactNode;
   disabled?: boolean;
 };
 
@@ -162,6 +164,7 @@ export function SegmentedControl<Value extends string>({
                 {option.label}
               </span>
             )}
+            {option.badge}
           </Radio.Root>
         );
         return (

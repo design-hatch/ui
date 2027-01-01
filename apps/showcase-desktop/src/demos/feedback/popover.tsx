@@ -1,5 +1,6 @@
 import { Bell, Link2, Settings } from "lucide-react";
 import { useState } from "react";
+import { Badge } from "@ui/desktop/badge";
 import { ActionRow } from "@ui/desktop/action-row";
 import { Button } from "@ui/desktop/button";
 import { IconButton } from "@ui/desktop/icon-button";
@@ -103,7 +104,7 @@ export function PopoverDemo() {
           side="right"
           align="end"
           sideOffset={8}
-          trigger={<IconButton icon={Bell} label="通知" dot />}
+          trigger={<IconButton icon={Bell} label="通知" badge={<Badge />} />}
         >
           <div className="flex h-130 min-h-0 w-94 flex-col">
             <div className="flex h-12 shrink-0 items-center gap-1 border-b border-ui-border-default pr-3 pl-4">

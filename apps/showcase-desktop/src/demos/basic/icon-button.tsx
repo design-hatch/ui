@@ -1,5 +1,6 @@
 import { Bell, PanelRight, Star } from "lucide-react";
 import { useState } from "react";
+import { Badge } from "@ui/desktop/badge";
 import { IconButton, type IconButtonVariant } from "@ui/desktop/icon-button";
 import { Row } from "../../row";
 
@@ -24,9 +25,9 @@ export function IconButtonDemo() {
         </Row>
       ))}
       <Row label="有新内容">
-        <IconButton icon={Bell} label="通知" size="sm" dot />
-        <IconButton icon={Bell} label="通知" dot />
-        <IconButton icon={Bell} label="通知" size="lg" dot />
+        <IconButton icon={Bell} label="通知" size="sm" badge={<Badge />} />
+        <IconButton icon={Bell} label="通知" badge={<Badge />} />
+        <IconButton icon={Bell} label="通知" size="lg" badge={<Badge />} />
       </Row>
       <Row label="能切换">
         <IconButton

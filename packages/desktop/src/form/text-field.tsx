@@ -21,9 +21,9 @@ export type TextFieldProps = Omit<
   FieldTexts & {
     /** md 高 32；lg 高 40，单独放一行、要显眼时用，例如“添加一件事” */
     size?: FieldSize;
-    /** 框里最前面的图标，等于只放一个图标的 leading */
+    /** 框里最前面的图标 */
     icon?: IconComponent;
-    /** 框里的前面，例如“https://” */
+    /** 框里的前面，在图标后面，例如“https://” */
     leading?: ReactNode;
     /** 框里的后面，例如单位、一个小图标。清除图标出来时让给它，要一直看得到就把 clearable 关掉 */
     trailing?: ReactNode;
@@ -78,8 +78,8 @@ export function TextField({
           classNames?.box,
         )}
       >
-        {leading && <span className={fieldSlot(disabled)}>{leading}</span>}
         {Icon && <Icon size={16} className={fieldIcon(disabled)} />}
+        {leading && <span className={fieldSlot(disabled)}>{leading}</span>}
         <Input
           {...rest}
           type={type}

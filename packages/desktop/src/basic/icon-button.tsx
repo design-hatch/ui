@@ -1,7 +1,7 @@
 "use client";
 
 import { Button as BaseButton } from "@base-ui/react/button";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import {
   cx,
   focusOuter,
@@ -43,17 +43,17 @@ const SIZES = {
   md: {
     box: "h-ui-control-sm w-(--height-ui-control-sm) rounded-ui-md",
     icon: 16,
-    dot: "top-1.5 right-1.5",
+    badge: "top-1.5 right-1.5",
   },
   sm: {
     box: "h-ui-control-xs w-(--height-ui-control-xs) rounded-ui-md",
     icon: 16,
-    dot: "top-0.5 right-0.5",
+    badge: "top-0.5 right-0.5",
   },
   lg: {
     box: "h-ui-control-md w-(--height-ui-control-md) rounded-ui-lg",
     icon: 20,
-    dot: "top-2 right-2",
+    badge: "top-2 right-2",
   },
 } as const;
 
@@ -72,8 +72,8 @@ export type IconButtonProps = Omit<
   size?: keyof typeof SIZES;
   /** 能切换的按钮传 true 或 false，例如“显示检查器”；不能切换的不传 */
   selected?: boolean;
-  /** 右上角的圆点，表示有新内容 */
-  dot?: boolean;
+  /** 右上角的角标，表示有新内容，一般放 Badge。没有新内容时不传，传了读屏就会念“，有新内容” */
+  badge?: ReactNode;
   className?: string;
 };
 
@@ -86,13 +86,13 @@ export function IconButton({
   variant = "ghost",
   size = "md",
   selected,
-  dot = false,
+  badge,
   disabled,
   className,
   ...rest
 }: IconButtonProps) {
   const look = LOOKS[variant];
-  const { box, icon, dot: dotPlace } = SIZES[size];
+  const { box, icon, badge: badgePlace } = SIZES[size];
   return (
     <Tooltip
       label={label}
@@ -104,7 +104,7 @@ export function IconButton({
         aria-keyshortcuts={ariaShortcut(shortcut, usePlatform())}
         {...rest}
         disabled={disabled}
-        aria-label={dot ? `${label}，有新内容` : label}
+        aria-label={badge ? `${label}，有新内容` : label}
         aria-pressed={selected}
         className={mergeClasses(
           "relative inline-flex shrink-0 cursor-default items-center justify-center select-none",
@@ -127,14 +127,14 @@ export function IconButton({
         )}
       >
         <Icon size={icon} />
-        {dot && (
+        {badge && (
+          // 和圆点一样大的一块，数字的在它中间，往两边伸出去
           <span
             aria-hidden
-            className={cx(
-              "absolute size-2 rounded-ui-full bg-ui-error-solid forced-colors:bg-[Highlight]",
-              dotPlace,
-            )}
-          />
+            className={cx("absolute flex size-2 items-center justify-center", badgePlace)}
+          >
+            {badge}
+          </span>
         )}
       </BaseButton>
     </Tooltip>

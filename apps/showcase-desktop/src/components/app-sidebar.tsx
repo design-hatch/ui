@@ -74,8 +74,8 @@ export function AppSidebar({
           onClick={() => onSelect?.(item.key)}
           badge={
             <>
-              {item.count !== undefined && <Badge type="muted" value={item.count} />}
-              {item.unread !== undefined && <Badge value={item.unread} />}
+              {item.count !== undefined && <Badge tone="neutral" count={item.count} />}
+              {item.unread !== undefined && <Badge count={item.unread} />}
             </>
           }
         >
@@ -134,7 +134,7 @@ export function SidebarAccount({ name, src, className, ...rest }: SidebarAccount
           className,
         )}
       >
-        <Avatar name={name} src={src} size={collapsed ? "md" : "sm"} />
+        <Avatar name={name} image={src} size={collapsed ? "md" : "sm"} />
         {!collapsed && <span className="truncate">{name}</span>}
       </button>
     </Tooltip>

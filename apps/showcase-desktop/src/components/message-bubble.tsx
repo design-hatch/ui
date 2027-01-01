@@ -88,7 +88,7 @@ function OtherBubble({
   return (
     <div className={cx("group/message @container w-full min-w-0", className)}>
       <div className="flex gap-2">
-        {following ? <span className="w-8 shrink-0" /> : <Avatar name={name} src={avatar} />}
+        {following ? <span className="w-8 shrink-0" /> : <Avatar name={name} image={avatar} />}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           {following ? (
             <span className="sr-only">{name}</span>
