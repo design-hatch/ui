@@ -8,16 +8,14 @@ import {
 } from "react-native-gesture-handler";
 import { type SharedValue, useSharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import type { Motion } from "@ui/base-native/motion";
-import { knobCenter, nearestKnob, ratioAt, type SliderTrack, snapToStep } from "./slider-scale";
 import { useTouchArea } from "@ui/base-native/pressable";
+import { move } from "../common/motion";
+import { knobCenter, nearestKnob, ratioAt, type SliderTrack, snapToStep } from "./slider-scale";
 
 /** 范围：最小值和最大值 */
 export type SliderRange = [number, number];
 
 export type SliderOptions = {
-  /** 动效：松手后停到一格、从外面改值时用它的 move */
-  motion: Motion;
   /** 传一个数是单值，传两个数是范围 */
   value: number | SliderRange;
   /** 拖动中每跨过一格调用一次，形状和 value 一样 */
@@ -57,7 +55,6 @@ export type SliderState = {
 
 /** 滑块怎么跟手、松手停在哪。规格见 docs/mobile/behavior.md */
 export function useSlider({
-  motion,
   value,
   onValueChange,
   min,
@@ -66,7 +63,6 @@ export function useSlider({
   knob,
   disabled = false,
 }: SliderOptions): SliderState {
-  const { move } = motion;
   const values = typeof value === "number" ? [value] : value;
   const [first = min, second = max] = values;
   const count = values.length;
@@ -84,7 +80,7 @@ export function useSlider({
     if (pressed) return;
     firstRatio.set(move(firstTarget));
     secondRatio.set(move(secondTarget));
-  }, [pressed, firstTarget, secondTarget, firstRatio, secondRatio, move]);
+  }, [pressed, firstTarget, secondTarget, firstRatio, secondRatio]);
 
   const report = (index: number, next: number) => {
     if (next === values[index]) return;

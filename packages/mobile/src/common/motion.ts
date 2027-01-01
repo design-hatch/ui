@@ -19,7 +19,7 @@ export const EASING = {
   exit: Easing.bezier(0.3, 0, 1, 1),
 } as const;
 
-/** 组件库的动效。基础库里要放动画的部件收它，例如 Crossfade 的 motion 参数 */
+/** 组件库的动效。基础库里要放动画的部件收它，例如 Overlay 的 motion 参数 */
 export const motion = createMotion({ duration: DURATION, easing: EASING });
 
 /**

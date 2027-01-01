@@ -27,6 +27,7 @@
     "./context-menu": "./src/list/context-menu.tsx",
     "./crop-frame": "./src/form/crop-frame.tsx",
     "./cutout": "./src/common/cutout.tsx",
+    "./date": "./src/common/date.ts",
     "./description-list": "./src/display/description-list.tsx",
     "./dialog": "./src/feedback/dialog.tsx",
     "./divider": "./src/basic/divider.tsx",

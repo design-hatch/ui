@@ -6,7 +6,7 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { isKeyboardOpen } from "@ui/base-native/keyboard";
-import type { Motion } from "@ui/base-native/motion";
+import { move, usePresence } from "../common/motion";
 import { createToastQueue, type ToastActions, type ToastItem, toastRaise } from "./toast-queue";
 
 export type { ToastActions, ToastItem, ToastTask, ToastType } from "./toast-queue";
@@ -18,8 +18,6 @@ const queue = createToastQueue();
 export const toast: ToastActions = queue.toast;
 
 export type ToastsProps = {
-  /** 动效 */
-  motion: Motion;
   /** 平时离屏幕底边多远，包括底部安全区。每个页面都停在同一处，换页时不会跳 */
   rest: number;
   /** 离屏幕左右两边多远 */
@@ -33,13 +31,12 @@ export type ToastsProps = {
 };
 
 /** 轻提示显示的地方，整个应用只放一个。规格见 docs/mobile/behavior.md */
-export function Toasts({ motion, rest, side, clear, bottom, children }: ToastsProps) {
+export function Toasts({ rest, side, clear, bottom, children }: ToastsProps) {
   const item = useSyncExternalStore(queue.subscribe, queue.current);
   // 离开的那条还在淡出，和新的一条叠在一起
   const [items, setItems] = useState<readonly ToastItem[]>([]);
   if (item && !items.includes(item)) setItems([...items, item]);
 
-  const { move } = motion;
   const raise = useSharedValue(0);
   useEffect(() => {
     const shown = Keyboard.addListener("keyboardDidShow", ({ endCoordinates }) => {
@@ -53,7 +50,7 @@ export function Toasts({ motion, rest, side, clear, bottom, children }: ToastsPr
       shown.remove();
       hidden.remove();
     };
-  }, [bottom, rest, clear, raise, move]);
+  }, [bottom, rest, clear, raise]);
   const lift = useAnimatedStyle(() => ({ transform: [{ translateY: -raise.get() }] }));
 
   return (
@@ -64,7 +61,6 @@ export function Toasts({ motion, rest, side, clear, bottom, children }: ToastsPr
       {items.map((each) => (
         <Toast
           key={each.id}
-          motion={motion}
           visible={each === item}
           onGone={() => setItems((all) => all.filter((other) => other !== each))}
         >
@@ -76,8 +72,6 @@ export function Toasts({ motion, rest, side, clear, bottom, children }: ToastsPr
 }
 
 type ToastProps = {
-  /** 动效 */
-  motion: Motion;
   /** 是不是现在该显示的那一条，变成假就淡出 */
   visible: boolean;
   /** 淡出完调用，由外面把它卸载 */
@@ -86,8 +80,8 @@ type ToastProps = {
   children: (progress: SharedValue<number>) => ReactNode;
 };
 
-function Toast({ motion, visible, onGone, children }: ToastProps) {
-  const { mounted, progress } = motion.usePresence(visible);
+function Toast({ visible, onGone, children }: ToastProps) {
+  const { mounted, progress } = usePresence(visible);
   useEffect(() => {
     if (!mounted) onGone();
   });

@@ -1,6 +1,5 @@
 import { type ReactNode, useEffect } from "react";
 import Animated, { Easing, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { Crossfade } from "@ui/base-native/crossfade";
 import { createMotion } from "@ui/base-native/motion";
 
 // 用法示例，只做类型检查，不打进包。组件库在自己的 motion.ts 里写一次，数值来自设计变量。
@@ -28,13 +27,4 @@ export function Hint({ visible, children }: { visible: boolean; children: ReactN
   const { mounted, progress } = usePresence(visible);
   const fade = useAnimatedStyle(() => ({ opacity: progress.get() }));
   return mounted && <Animated.View style={fade}>{children}</Animated.View>;
-}
-
-/** 原位换内容：status 变了才放动画，文字变了只更新 */
-export function Content({ status, children }: { status: string; children: ReactNode }) {
-  return (
-    <Crossfade id={status} motion={motion}>
-      {children}
-    </Crossfade>
-  );
 }

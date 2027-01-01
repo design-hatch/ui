@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Keyboard, View } from "react-native";
-import { formatDay } from "@ui/base-native/date";
+import { formatDay } from "@ui/mobile/date";
 import { ImageUpload, type ImageUploadProps } from "../components/image-upload";
 import { Picker } from "@ui/mobile/picker";
 import { SelectField } from "@ui/mobile/select-field";

@@ -1,4 +1,4 @@
-import { useDelayed } from "@ui/base-native/delayed";
+import { useDelayed } from "../parts/use-delayed";
 import { View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { FloatingPanel } from "../parts/floating-panel";

@@ -2,11 +2,9 @@ import { type ComponentRef, type RefObject, useEffect, useRef, useState } from "
 import type { LayoutChangeEvent, LayoutRectangle, ScrollView, ScrollViewProps } from "react-native";
 import { type SharedValue, useReducedMotion } from "react-native-reanimated";
 import { useFollow } from "@ui/base-native/follow";
-import type { Motion } from "@ui/base-native/motion";
+import { motion } from "../common/motion";
 
 export type TabStripOptions<Value extends string> = {
-  /** 动效 */
-  motion: Motion;
   /** 选中的那一项 */
   value: Value;
   /** 这一排能不能横向滚动。等分的不能 */
@@ -27,7 +25,6 @@ export type TabStrip<Value extends string> = {
 
 /** 一排标签：指示条跟着选中的走，能滚动时把选中的滚到中间。规格见 docs/mobile/behavior.md */
 export function useTabStrip<Value extends string>({
-  motion,
   value,
   scrolls,
 }: TabStripOptions<Value>): TabStrip<Value> {
