@@ -39,8 +39,12 @@ export function useSelectedSpot(
     if (!root.current) return;
     const observer = new ResizeObserver(() => latest.current());
     observer.observe(root.current);
-    const item = root.current.querySelector("[data-selected]");
-    if (item) observer.observe(item);
+    // 同一排的都要看着：前面的变宽，选中的自己没变也会被推开
+    let at = root.current.querySelector("[data-selected]");
+    while (at?.parentElement && at !== root.current) {
+      for (const item of at.parentElement.children) observer.observe(item);
+      at = at.parentElement;
+    }
     return () => observer.disconnect();
   }, [root, current]);
 

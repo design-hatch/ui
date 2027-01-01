@@ -67,6 +67,23 @@
 - 列表、宫格把选中、改名、拖放告诉里面的格子，格子自己读，页面不一个个传。
 - 一排工具要整排量宽度、放不下的收进菜单，这种也可以收数组。
 - 站内链接由最外层的 `LinkProvider` 交给路由，组件只收 `href`。
+- 菜单、步骤、标签页这类每一项都很短的收 `items` 数组；表单里选一个值的收 `options`；每一项里能放别的东西的，放子组件，例如 `TimelineItem`、`DescriptionItem`。
+
+同名的组件，几个端用一样的名字，各端要多几样照自己的来：
+
+| 用在哪里                   | 名字                                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------- |
+| 表单项 `Field`             | `label`、`hideLabel`、`description`、`error`、`required`、`disabled`，标题行右边 `trailing` |
+| 文本框 `TextField`         | 前后的位置 `leading`、`trailing`，只放一个图标的简写 `icon`                                 |
+| 拖放区 `DropZone`          | `title`、`description`、`error`；里面全换掉用 `children`，可以是收 `{ dragging }` 的函数    |
+| 进度 `ProgressBar`         | `value`、`label`、`hideLabel`、`result`、`detail`；圆的是 `ProgressRing`                    |
+| 头像 `Avatar`              | `image`、`icon`、`badge`、`badgePosition`；头像组的 `children` 放 `Avatar`                  |
+| 角标 `Badge`               | `count`、`text`、`tone`，都不传是圆点；`IconButton` 的角标放 `badge`                        |
+| 标签页 `Tabs`              | `items`，每一项有 `label`、`icon`、`badge`、`disabled`                                      |
+| 步骤 `Steps`               | `items`，每一项有 `title`、`description`                                                    |
+| 菜单、折叠面板的每一项     | 右边的内容放 `trailing`                                                                     |
+| 浮着的面板 `FloatingPanel` | `open`、`header`、`children`、`collapsed`、`onCollapsedChange`                              |
+| 骨架屏                     | 只有 `SkeletonGroup`、`SkeletonBlock`，形状由页面摆                                         |
 
 ## 参数的类型和注释
 
