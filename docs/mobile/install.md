@@ -1,6 +1,8 @@
 # 移动端：装进项目
 
-组件库是包，不是源码：装 `@ui/mobile-soft`，和它用的行为基础库 `@ui/base-native`。第二套 `@ui/mobile-dense` 只有几个组件，装法相同，把下面的 `soft` 换成 `dense`；两套可以装进同一个应用。有哪些组件见[组件清单](components.md)。
+组件库是包，不是源码：装 `@ui/mobile-soft`，和它用的行为基础库 `@ui/base-native`。包里只有控件和容器，带内容的成品由项目用它们拼，见[拼自己的成品](#拼自己的成品)；有哪些组件见[组件清单](components.md)。
+
+第二套 `@ui/mobile-dense` 只有几个组件，装法相同，把下面的 `soft` 换成 `dense`。两套是两种风格，一个应用选一套用。
 
 ## 安装
 
@@ -239,6 +241,55 @@ export default { ...config, resolver };
 
 `classNames` 有哪些部位、哪些零件能引用，见[约定](conventions.md#从外面定制)。最后一种由应用自己维护，组件库升级不会覆盖它，它用到的零件照常跟着升级。组件库里没有品牌标志，也这样写自己的。
 
+## 拼自己的成品
+
+包里只有两种东西：按钮、输入框、标签这样的控件，和列表行、卡片、顶部栏、弹层这样的容器，容器里放什么由应用定。带头像的列表项、图文卡片、上传、消息气泡这类带内容的成品不在包里，在项目自己的 `src/components/` 里用它们拼。例如带头像的一行：
+
+```tsx
+import { Avatar } from "@ui/mobile-soft/avatar";
+import { Badge } from "@ui/mobile-soft/badge";
+import { ListRow, type ListRowProps } from "@ui/mobile-soft/list";
+import { Text } from "@ui/mobile-soft/text";
+
+type ContactRowProps = Pick<ListRowProps, "trailing" | "disabled" | "onPress"> & {
+  name: string;
+  note: string;
+  /** 没读的条数，0 不显示 */
+  unread?: number;
+};
+
+export function ContactRow({ name, note, unread = 0, ...row }: ContactRowProps) {
+  return (
+    <ListRow {...row} tall leading={<Avatar name={name} badge={<Badge count={unread} />} />}>
+      <Text tone="primary" numberOfLines={1} className="text-soft-lg">
+        {name}
+      </Text>
+      <Text tone="tertiary" numberOfLines={1} className="text-soft-sm">
+        {note}
+      </Text>
+    </ListRow>
+  );
+}
+```
+
+放进列表分组时写 `<ListGroup divider={68}>`，分割线才和文字对齐：左边的 16，加 40 的头像，再加 12 的间隔。
+
+- **现成的可以抄**：本仓库的 `apps/showcase-mobile-soft/src/components/` 里有三十多个这样拼出来的，清单见[组件清单](components.md#不在组件库里的成品)，在展示应用的“组合”入口和组件的示例里能看。它们只引用包里对外的东西：把文件复制到项目的 `src/components/`，同目录里它引用的文件一起复制，之后归项目自己改。
+- **不用一处处传开关**：容器会把底色、按下、禁用告诉里面的东西。放进卡片和弹层的输入框自己换成凹陷底色；禁用的行、卡片、表单项里，按钮、开关这些跟着禁用。自己写的文字用 `Text` 的 `tone`，禁用时变淡，按下时最浅的一级加深。头像、图片、标签只是标注，不跟着变淡，要变就读 `useDisabled()` 自己处理。
+- **自己写的容器也能告诉里面**：底色和页面不一样的一块，或者整块禁用的一组，用 `Environment` 包住，规则见[约定](conventions.md#放在一起)：
+
+  ```tsx
+  import { Environment } from "@ui/mobile-soft/environment";
+
+  <View className="rounded-soft-lg bg-soft-bg-surface p-4">
+    <Environment surface="surface" disabled={locked}>
+      {children}
+    </Environment>
+  </View>;
+  ```
+
+- **拼不出来是组件库的缺口**：容器少一个放东西的位置，或者控件少一个参数，补在组件库里，不把成品放进去，标准见[什么能进组件库](../structure.md#什么能进组件库)。
+
 ## 页面外壳
 
 普通页面用 `Page`：上面固定一块、中间滚动、下面固定一块，滚动、安全区、宽屏的边距和键盘都由它管，键盘弹出时正在填的那一项会滚出来。上下两块自己放，一般是 `TopBar` 和 `BottomBar`，里面的返回、按钮也是自己放的；内容滚没滚过、下面还有没有内容，页面会告诉它们，不用传 `scrolled`、`covering`。加载失败、空的这类整页状态放进 `state-area` 的 `StateArea`：
@@ -383,7 +434,13 @@ import { useSides } from "@ui/mobile-soft/use-sides";
 
 换掉版本号重新安装。基础库和组件库各有各的版本，组件库要求的基础库版本写在它的 `peerDependencies` 里，两个一起升。怎样算不兼容见[开发](../development.md#版本怎么算)。
 
-现在用的是本地包，版本号没变、内容变了时，锁文件里的校验值对不上：删掉 `node_modules/@ui` 和锁文件里的这几项再装，用 pnpm 的还要删掉 `node_modules/.modules.yaml`。升级后用 `npx expo start --clear` 重启，主题才会更新。
+参数在 2027-01-01 改成了插槽式，版本号还是 0.1.0。从那以前打的本地包升上来：
+
+- 旧参数照[下一节](#从装源码的旧版本换过来)第 5 步的表改，类型检查会一处处报出来；包里没有了的组件照第 6 步复制到项目里。
+- 读屏的参数（`accessibilityLabel` 这类）都去掉了，传着的删掉：移动端不做读屏，见[约定](conventions.md#不做读屏)。
+- 有一处类型检查报不出来：禁用的行、卡片、表单项和输入框里，带 `disabled` 的控件现在跟着禁用。原来“行禁用了、里面的按钮还能点”的地方，去掉行的 `disabled`，里面的各自传。
+
+现在用的是本地包，版本号没变、内容变了时，直接重装换不上新的：锁文件里记着旧包的校验值，npm 不报错，装着的还是旧内容。删掉 `node_modules/@ui` 和锁文件里的这几项再装，用 pnpm 的还要删掉 `node_modules/.modules.yaml`。升级后用 `npx expo start --clear` 重启，主题才会更新。
 
 ## 从装源码的旧版本换过来
 
