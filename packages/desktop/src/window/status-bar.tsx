@@ -30,7 +30,7 @@ export const StatusBar = ({ children, trailing, className }: StatusBarProps) => 
     // 轻提示看它让开
     data-status-bar=""
     className={mergeClasses(
-      "flex min-h-9 shrink-0 items-center border-t border-ui-border-subtle px-3",
+      "flex min-h-9 shrink-0 items-center border-t border-(--ui-divider) px-3",
       className,
     )}
   >

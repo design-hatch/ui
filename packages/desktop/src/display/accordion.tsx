@@ -65,7 +65,7 @@ export function AccordionItem({
     <BaseAccordion.Item
       value={value}
       disabled={disabled}
-      className={mergeClasses("border-ui-border-subtle not-last:border-b", className)}
+      className={mergeClasses("border-(--ui-divider) not-last:border-b", className)}
     >
       <BaseAccordion.Header>
         <BaseAccordion.Trigger

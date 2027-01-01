@@ -66,7 +66,7 @@ export function Tabs<Value extends string>({
       {/* 下面的线盖在滚动的一层外面画，下划线才能压在它上面 */}
       <div
         className={mergeClasses(
-          "relative isolate shrink-0 after:absolute after:inset-x-0 after:bottom-0 after:-z-1 after:border-b after:border-ui-border-subtle",
+          "relative isolate shrink-0 after:absolute after:inset-x-0 after:bottom-0 after:-z-1 after:border-b after:border-(--ui-divider)",
           classNames?.list,
         )}
       >
