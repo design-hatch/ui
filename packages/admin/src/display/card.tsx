@@ -108,10 +108,8 @@ export function Card({
       >
         {content}
       </ActionTarget>
-    ) : look ? (
-      <div className={look}>{content}</div>
     ) : (
-      content
+      <div className={look}>{content}</div>
     );
   const content = mergeClasses(
     "flex min-w-0 flex-1 flex-col gap-4 px-5 pb-5",
@@ -160,7 +158,8 @@ export function Card({
                 classNames?.title,
               )}
             >
-              {main(title)}
+              {/* 按钮要自己省略，外面的标题管不到它 */}
+              {live ? main(title, "max-w-full truncate align-bottom") : title}
             </Title>
             {badge}
             {description && (
