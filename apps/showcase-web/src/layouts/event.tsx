@@ -2,6 +2,7 @@
 
 import { type ReactNode, useState } from "react";
 import { Button } from "@ui/web/button";
+import { Card } from "@ui/web/card";
 import { Countdown } from "@ui/web/countdown";
 import { FeatureIcon } from "@ui/web/feature-icon";
 import { BottomBar, H5Page } from "./h5-page";
@@ -67,7 +68,7 @@ export function Event({
       </div>
       <div className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-8">
         {groups.map((group) => (
-          <Card key={group.title} title={group.title}>
+          <Group key={group.title} title={group.title}>
             <ul className="flex flex-col gap-5">
               {group.items.map((item) => (
                 <li key={item.title} className="flex items-center gap-3">
@@ -79,9 +80,9 @@ export function Event({
                 </li>
               ))}
             </ul>
-          </Card>
+          </Group>
         ))}
-        <Card title="活动规则">
+        <Group title="活动规则">
           <ol className="flex flex-col gap-5 text-ui-md text-ui-text-secondary">
             {rules.map((rule, index) => (
               <li key={rule} className="flex gap-2">
@@ -90,7 +91,7 @@ export function Event({
               </li>
             ))}
           </ol>
-        </Card>
+        </Group>
       </div>
       <BottomBar>
         {closed || seats <= 0 ? (
@@ -113,9 +114,9 @@ export function Event({
   );
 }
 
-const Card = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="flex flex-col gap-5 rounded-ui-3xl ground-ui-surface bg-ui-bg-surface p-6 shadow-ui-sm">
+const Group = ({ title, children }: { title: string; children: ReactNode }) => (
+  <Card as="section" classNames={{ content: "gap-5" }}>
     <h2 className="text-ui-xl font-bold">{title}</h2>
     {children}
-  </section>
+  </Card>
 );

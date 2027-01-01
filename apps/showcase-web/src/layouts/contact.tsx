@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Card } from "@ui/web/card";
 import { FeatureIcon } from "@ui/web/feature-icon";
 import { cx, pageWidth } from "@ui/web/lib";
 import type { SiteHeaderProps } from "@ui/web/site-header";
@@ -58,10 +59,10 @@ export function Contact({
               ))}
             </ul>
           </div>
-          <div className="w-full rounded-ui-3xl ground-ui-surface bg-ui-bg-surface p-6 shadow-ui-sm ui-tablet:p-10 ui-desktop:w-150">
+          <Card className="w-full ui-desktop:w-150" classNames={{ content: "ui-tablet:p-10" }}>
             <h2 className="sr-only">写信给我们</h2>
             <ContactForm {...form} />
-          </div>
+          </Card>
         </div>
       </section>
       <Questions joined title="常见问题" items={questions} />

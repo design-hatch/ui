@@ -53,6 +53,7 @@ export default {
     display: {
       title: "展示",
       components: {
+        "card": { title: "卡片 Card" },
         "avatar": { title: "头像 Avatar" },
         "avatar-group": { title: "头像组 AvatarGroup" },
         "tag": { title: "标签 Tag" },
@@ -108,5 +109,5 @@ export default {
       },
     },
   },
-  shared: ["field-box", "lib", "nav-link"],
+  shared: ["action-target", "lib", "nav-link"],
 } as const satisfies Catalog;

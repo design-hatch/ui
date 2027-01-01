@@ -11,6 +11,7 @@
   ],
   "exports": {
     "./accordion": "./src/display/accordion.tsx",
+    "./action-target": "./src/common/action-target.tsx",
     "./announcement-bar": "./src/marketing/announcement-bar.tsx",
     "./avatar": "./src/display/avatar.tsx",
     "./avatar-group": "./src/display/avatar-group.tsx",
@@ -20,6 +21,7 @@
     "./breadcrumb": "./src/navigation/breadcrumb.tsx",
     "./button": "./src/basic/button.tsx",
     "./callout": "./src/display/callout.tsx",
+    "./card": "./src/display/card.tsx",
     "./carousel": "./src/display/carousel.tsx",
     "./check-item": "./src/marketing/check-item.tsx",
     "./checkbox": "./src/form/checkbox.tsx",

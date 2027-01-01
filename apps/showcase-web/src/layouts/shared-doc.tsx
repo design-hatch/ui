@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Avatar } from "@ui/web/avatar";
 import { Button } from "@ui/web/button";
+import { Card } from "@ui/web/card";
 import { BottomBar, H5Page } from "./h5-page";
 import { OpenShareGuide } from "./open-share-guide";
 
@@ -36,7 +37,7 @@ export const SharedDoc = ({
           <p className="text-ui-md text-ui-text-secondary">{sharer.time}</p>
         </div>
       </div>
-      <article className="flex flex-1 flex-col gap-4 rounded-ui-3xl ground-ui-surface bg-ui-bg-surface p-6 shadow-ui-sm">
+      <Card as="article" className="flex-1">
         <h1 className="text-ui-3xl leading-ui-snug font-bold wrap-anywhere">{title}</h1>
         <div className="flex items-center gap-2 text-ui-sm text-ui-text-secondary">
           {editors.slice(0, 3).map((name) => (
@@ -45,7 +46,7 @@ export const SharedDoc = ({
           {editors.length} 人在编辑
         </div>
         {children}
-      </article>
+      </Card>
     </div>
     <BottomBar>
       <Button href={openHref} className="flex-1">

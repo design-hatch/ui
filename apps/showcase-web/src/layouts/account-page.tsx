@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Card } from "@ui/web/card";
 import { SimplePage } from "./simple-page";
 
 /** 账号页的外框：平板和桌面放在 440 宽的白色卡片里，手机上没有卡片，直接铺在页面上 */
@@ -11,9 +12,12 @@ export const AccountPage = ({
 }) => (
   <SimplePage homeHref={homeHref}>
     <div className="flex flex-1 flex-col items-center px-4 pt-10 pb-10 ui-tablet:justify-center ui-tablet:pt-2 ui-tablet:pb-22">
-      <div className="flex w-full flex-col gap-6 ui-tablet:w-110 ui-tablet:rounded-ui-3xl ground-ui-page ui-tablet:ground-ui-surface ui-tablet:bg-ui-bg-surface ui-tablet:p-10 ui-tablet:shadow-ui-sm">
+      <Card
+        className="w-full max-ui-tablet:ground-ui-page max-ui-tablet:rounded-none max-ui-tablet:bg-transparent max-ui-tablet:shadow-none ui-tablet:w-110 forced-colors:max-ui-tablet:border-0"
+        classNames={{ content: "gap-6 p-0 ui-tablet:p-10" }}
+      >
         {children}
-      </div>
+      </Card>
     </div>
   </SimplePage>
 );

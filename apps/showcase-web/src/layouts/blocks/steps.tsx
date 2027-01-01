@@ -10,7 +10,7 @@ export const Steps = ({
 }: { title: string; description: string } & StepCardsProps) => (
   <Section>
     <SectionHeading title={title} description={description} />
-    <Panel className="px-5 pt-6 ui-tablet:p-10 ui-desktop:p-12">
+    <Panel className="px-5 pt-6 pb-0 ui-tablet:p-10 ui-desktop:p-12">
       <StepCards steps={steps} />
     </Panel>
   </Section>
