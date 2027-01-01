@@ -311,7 +311,7 @@ export function DocumentToolbar({
           content: (
             <SelectField
               label="段落样式"
-              labelHidden
+              hideLabel
               options={PARAGRAPH_STYLES}
               value={now.style}
               onValueChange={(style) => {

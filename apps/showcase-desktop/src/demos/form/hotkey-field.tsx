@@ -69,7 +69,7 @@ export function HotkeyFieldDemo() {
           <HotkeyOwn label="矩形工具" value="r" allowPlain />
           <HotkeyOwn
             label="很窄，没有标题"
-            labelHidden
+            hideLabel
             value="mod+alt+shift+pagedown"
             className="w-50"
           />

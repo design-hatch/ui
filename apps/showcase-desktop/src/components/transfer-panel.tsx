@@ -341,7 +341,7 @@ export function TransferItem({
         </span>
         {(state === "running" || state === "paused") && (
           <ProgressBar
-            labelHidden
+            hideLabel
             label={`${name}${verb}进度`}
             value={progressOf(transfer)}
             state={state}

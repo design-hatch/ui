@@ -146,7 +146,7 @@ function AddField({
     <TextField
       ref={ref}
       label="添加一件事"
-      labelHidden
+      hideLabel
       size="lg"
       icon={Plus}
       placeholder="添加一件事，按回车确认"

@@ -59,11 +59,7 @@ function Waiting({
     // 位置一开始就占好，出来时旁边的内容不会跳
     <div
       role="status"
-      className={mergeClasses(
-        "flex",
-        inline ? "min-h-8" : "flex-1 min-h-40",
-        className,
-      )}
+      className={mergeClasses("flex", inline ? "min-h-8" : "flex-1 min-h-40", className)}
     >
       <div
         className={cx(

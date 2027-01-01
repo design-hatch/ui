@@ -46,8 +46,8 @@ export function SliderDemo() {
         />
       </Row>
       <Row label="没有标题">
-        <Slider label="缩放" labelHidden valueHidden defaultValue={30} className="w-60" />
-        <Slider label="缩放" labelHidden defaultValue={30} className="w-60" />
+        <Slider label="缩放" hideLabel hideValue defaultValue={30} className="w-60" />
+        <Slider label="缩放" hideLabel defaultValue={30} className="w-60" />
       </Row>
       <Row label="整组禁用">
         <fieldset disabled className="flex gap-3">

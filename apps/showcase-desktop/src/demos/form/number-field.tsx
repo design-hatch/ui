@@ -35,10 +35,10 @@ export function NumberFieldDemo() {
       </div>
       <div className={NUMBER_CARD}>
         <Row label="不带加减">
-          <NumberField plain label="水平位置" prefix="X" defaultValue={120} className="w-24" />
-          <NumberField plain label="垂直位置" prefix="Y" placeholder="多个值" className="w-24" />
+          <NumberField compact label="水平位置" prefix="X" defaultValue={120} className="w-24" />
+          <NumberField compact label="垂直位置" prefix="Y" placeholder="多个值" className="w-24" />
           <NumberField
-            plain
+            compact
             label="宽度"
             prefix="宽"
             defaultValue={240}
@@ -46,14 +46,14 @@ export function NumberFieldDemo() {
             className="w-24"
           />
           <NumberField
-            plain
+            compact
             label="高度"
             prefix="高"
             defaultValue={120}
             disabled
             className="w-24"
           />
-          <NumberField plain label="圆角" unit="px" defaultValue={8} className="w-24" />
+          <NumberField compact label="圆角" unit="px" defaultValue={8} className="w-24" />
         </Row>
       </div>
       <div className={NUMBER_CARD}>
@@ -66,7 +66,7 @@ export function NumberFieldDemo() {
             className="w-50"
           />
           <NumberField
-            plain
+            compact
             label="X"
             prefix="X"
             value={x}

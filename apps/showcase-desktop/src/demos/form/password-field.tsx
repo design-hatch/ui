@@ -19,7 +19,7 @@ export function PasswordFieldDemo() {
           defaultValue="sample-pass"
           error="密码不对，请重新输入"
           required
-          labelEnd={<Link href="#password-field">忘记密码</Link>}
+          labelTrailing={<Link href="#password-field">忘记密码</Link>}
         />
         <PasswordField label="密码" defaultValue="sample-pass" description="至少 8 位" disabled />
         <PasswordField label="密码" defaultValue="sample-pass" readOnly />

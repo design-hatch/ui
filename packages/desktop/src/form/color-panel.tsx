@@ -24,7 +24,7 @@ import {
   parseColor,
   parseOpacity,
 } from "@ui/base-web/color";
-import { ErrorText } from "../parts/field.tsx";
+import { ErrorText } from "../parts/field-frame.tsx";
 import { fieldBox, fieldInput, focusFieldInput } from "../parts/field-box.ts";
 import { useDraft } from "../parts/use-draft.ts";
 import { type Point, usePointerDrag } from "../parts/use-pointer-drag.ts";

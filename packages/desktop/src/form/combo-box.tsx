@@ -16,7 +16,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { cx, focusEdge, isComposing, thinScroll } from "../common/lib.ts";
+import { cx, focusEdge, isComposing, mergeClasses, thinScroll } from "../common/lib.ts";
 import {
   flatOptions,
   isOptionGroup,
@@ -29,7 +29,7 @@ import {
   OptionPanel,
   OptionTitle,
 } from "./option-panel.tsx";
-import { Field, type FieldTexts } from "../parts/field.tsx";
+import { type FieldPanelClassNames, FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
 import { fieldIcon, fieldBox, fieldInput } from "../parts/field-box.ts";
 import { floatingLayer } from "../parts/floating.ts";
 import { exactOption, matchesOption, mergeChosen } from "../parts/option-match.ts";
@@ -49,6 +49,7 @@ type Common<Value extends string> = FieldTexts & {
   disabled?: boolean;
   name?: string;
   ref?: Ref<HTMLInputElement>;
+  classNames?: FieldPanelClassNames;
 };
 
 type SingleProps<Value extends string> = Common<Value> & {
@@ -315,6 +316,7 @@ function Single<Value extends string>({
         ref={panel}
         labelId={title}
         emptyText={emptyText}
+        className={frame.classNames?.panel}
         onBlur={(event) => {
           // 拖完滚动条，焦点可能停在面板上，从这里离开也算
           if (!holds(box, event.relatedTarget)) leave(event.relatedTarget);
@@ -479,12 +481,18 @@ function Multiple<Value extends string>({
           />
         </Combobox.Chips>
       </Frame>
-      <Panel ref={panel} labelId={title} emptyText={emptyText} />
+      <Panel
+        ref={panel}
+        labelId={title}
+        emptyText={emptyText}
+        className={frame.classNames?.panel}
+      />
     </Combobox.Root>
   );
 }
 
 type FrameProps = FieldTexts & {
+  classNames?: FieldPanelClassNames;
   disabled?: boolean;
   box: Ref<HTMLDivElement>;
   labelId: string;
@@ -493,14 +501,15 @@ type FrameProps = FieldTexts & {
 
 /** 标题、外框和右边的箭头 */
 function Frame({ box, children, ...field }: FrameProps) {
-  const { error, disabled } = field;
+  const { error, disabled, classNames } = field;
   return (
-    <Field {...field}>
+    <FieldFrame {...field}>
       <Combobox.InputGroup
         ref={box}
-        className={cx(
-          "group/combo min-h-ui-control-sm w-full rounded-ui-md",
+        className={mergeClasses(
           fieldBox({ error: Boolean(error), disabled }),
+          "group/combo min-h-ui-control-sm w-full rounded-ui-md",
+          classNames?.box,
         )}
       >
         {children}
@@ -516,7 +525,7 @@ function Frame({ box, children, ...field }: FrameProps) {
           <ChevronDown size={16} />
         </Combobox.Trigger>
       </Combobox.InputGroup>
-    </Field>
+    </FieldFrame>
   );
 }
 
@@ -524,10 +533,11 @@ type PanelProps = {
   ref: Ref<HTMLDivElement>;
   labelId: string;
   emptyText?: string;
+  className?: string;
   onBlur?: (event: FocusEvent) => void;
 };
 
-function Panel({ ref, labelId, emptyText, onBlur }: PanelProps) {
+function Panel({ ref, labelId, emptyText, className, onBlur }: PanelProps) {
   return (
     <Combobox.Portal container={usePopupContainer()}>
       <Combobox.Positioner
@@ -539,7 +549,9 @@ function Panel({ ref, labelId, emptyText, onBlur }: PanelProps) {
         <Combobox.Popup
           ref={ref}
           onBlur={onBlur}
-          render={<OptionPanel className="max-w-80 min-w-(--anchor-width)" />}
+          render={
+            <OptionPanel className={mergeClasses("max-w-80 min-w-(--anchor-width)", className)} />
+          }
         >
           <Combobox.Empty>
             <OptionEmpty>{emptyText}</OptionEmpty>

@@ -13,7 +13,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { cx, isComposing, layer, lockedText, mergeClasses } from "../common/lib.ts";
-import { Field, type FieldTexts } from "../parts/field.tsx";
+import { type FieldBoxClassNames, FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
 import { fieldBox, fieldIcon, fieldInput, focusFieldInput } from "../parts/field-box.ts";
 import { createNumberDraft } from "../parts/number-draft.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
@@ -49,14 +49,15 @@ type NumberProps = {
 
 export type NumberFieldProps = NumberProps &
   (
-    | (FieldTexts & { plain?: false })
+    | (FieldTexts & { compact?: false; classNames?: FieldBoxClassNames })
     | {
-        /** 位置不够时用，例如属性面板的一行：不带标题、说明和加减按钮，错误的原因写在文字提示里 */
-        plain: true;
+        /** 只剩一个框，位置不够时用：没有标题、说明和加减按钮，错误的原因写在文字提示里 */
+        compact: true;
         /** 看不见，只给读屏念，例如“水平位置” */
         label: string;
         error?: ReactNode;
         className?: string;
+        classNames?: Pick<FieldBoxClassNames, "box" | "input">;
       }
   );
 
@@ -86,9 +87,10 @@ export function NumberField(props: NumberFieldProps) {
     readOnly = false,
     name,
     ref,
-    plain = false,
+    compact = false,
     error,
     className,
+    classNames,
   } = props;
   // 看不见的输入框，表单认的是它
   const hidden = useRef<HTMLInputElement>(null);
@@ -132,10 +134,11 @@ export function NumberField(props: NumberFieldProps) {
         // 只写了一个“-”就离开，Base UI 不算写完，框里却已经空了
         if (target === input.current && !away.current) draft.settle();
       }}
-      className={cx(
+      className={mergeClasses(
         fieldBox({ error: Boolean(error), disabled, readOnly }),
         "min-h-ui-control-sm rounded-ui-md",
-        plain ? "gap-2 px-2" : cx("gap-1 pl-3", readOnly ? "pr-3" : "pr-1"),
+        compact ? "gap-2 px-2" : cx("gap-1 pl-3", readOnly ? "pr-3" : "pr-1"),
+        classNames?.box,
       )}
     >
       {prefix && <span className={cx("text-ui-xs", fieldIcon(disabled))}>{prefix}</span>}
@@ -165,14 +168,19 @@ export function NumberField(props: NumberFieldProps) {
             currentTarget.focus();
           });
         }}
-        className={cx("peer", fieldInput, "font-ui-number placeholder:font-ui-sans")}
+        className={mergeClasses(
+          "peer",
+          fieldInput,
+          "font-ui-number placeholder:font-ui-sans",
+          classNames?.input,
+        )}
       />
       {unit && (
         <span className={cx("text-ui-xs peer-focus:text-ui-text-tertiary", fieldIcon(disabled))}>
           {unit}
         </span>
       )}
-      {!plain && !readOnly && (
+      {!compact && !readOnly && (
         <span className="flex shrink-0">
           <BaseNumberField.Decrement aria-label="减少" className={stepButton}>
             <ChevronDown size={16} />
@@ -203,7 +211,7 @@ export function NumberField(props: NumberFieldProps) {
       // 默认按住 Alt 一次走 0.1，这里和平时一样
       smallStep={step}
       largeStep={step * 10}
-      required={!plain && "required" in props && props.required}
+      required={!compact && "required" in props && props.required}
       readOnly={readOnly}
       disabled={disabled}
       name={name}
@@ -221,21 +229,22 @@ export function NumberField(props: NumberFieldProps) {
     </BaseNumberField.Root>
   );
 
-  if (!props.plain) {
-    const { label, labelHidden, labelEnd, description, required } = props;
+  if (!props.compact) {
+    const { label, hideLabel, labelTrailing, description, required } = props;
     return (
-      <Field
+      <FieldFrame
         label={label}
-        labelHidden={labelHidden}
-        labelEnd={labelEnd}
+        hideLabel={hideLabel}
+        labelTrailing={labelTrailing}
         description={description}
         error={error}
         required={required}
         disabled={disabled}
         className={className}
+        classNames={props.classNames}
       >
         {field}
-      </Field>
+      </FieldFrame>
     );
   }
   return (

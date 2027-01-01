@@ -40,13 +40,15 @@ export function Avatar({ name, src, icon, size = "md", labelled = false, classNa
       aria-label={labelled ? name : undefined}
       aria-hidden={!labelled || undefined}
       className={mergeClasses(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-ui-full leading-none font-ui-semibold select-none forced-colors:border",
+        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-ui-full font-ui-semibold select-none forced-colors:border",
         letter ? "text-ui-brand-text" : "text-ui-text-secondary",
         letter
           ? cx("bg-(--ui-avatar-bg,var(--color-ui-brand-muted))", onPicked)
           : // 本来就是灰的，窗口失去焦点时选中的行也变灰，所以一直换白底
             "bg-(--ui-avatar-bg,var(--color-ui-bg-sunken)) in-data-picked:bg-ui-bg-surface",
         look.box,
+        // 写在字号后面：字号自己带着行高
+        "leading-none",
         className,
       )}
     >

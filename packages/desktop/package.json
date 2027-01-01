@@ -34,6 +34,7 @@
     "./document-tabs": "./src/navigation/document-tabs.tsx",
     "./drop-zone": "./src/display/drop-zone.tsx",
     "./dropdown-menu": "./src/window/dropdown-menu.tsx",
+    "./field": "./src/common/field.tsx",
     "./file-label": "./src/common/file-label.tsx",
     "./file-name": "./src/common/file-name.ts",
     "./floating-bar": "./src/window/floating-bar.tsx",

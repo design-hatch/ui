@@ -65,11 +65,11 @@ export function ProgressBarDemo() {
       <Row label="只剩一条线">
         <span className="flex w-70 flex-col gap-1 text-ui-sm">
           演示视频.mp4
-          <ProgressBar labelHidden label="演示视频.mp4 上传进度" value={60} />
+          <ProgressBar hideLabel label="演示视频.mp4 上传进度" value={60} />
         </span>
         <span className="flex w-70 flex-col gap-1 text-ui-sm">
           封面图.png
-          <ProgressBar labelHidden label="封面图.png 上传进度" value={null} />
+          <ProgressBar hideLabel label="封面图.png 上传进度" value={null} />
         </span>
       </Row>
       <Row label="很长的名称">

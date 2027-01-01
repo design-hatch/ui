@@ -41,7 +41,7 @@ const PropertyPair = ({
     {names.map((name, index) => (
       <NumberField
         key={name}
-        plain
+        compact
         label={name}
         prefix={name}
         placeholder={values ? undefined : "多个值"}
@@ -58,7 +58,7 @@ function PropertySingle() {
     <>
       <PropertyGroup title="位置和大小">
         <PropertyRow label="名称">
-          <TextField label="名称" labelHidden clearable={false} defaultValue="图层 1" />
+          <TextField label="名称" hideLabel clearable={false} defaultValue="图层 1" />
         </PropertyRow>
         <PropertyPair label="位置" names={["X", "Y"]} values={[120, 64]} />
         <PropertyPair label="尺寸" names={["宽", "高"]} values={[320, 180]} />
@@ -67,7 +67,7 @@ function PropertySingle() {
         <PropertyRow label="填充">
           <ColorField
             label="填充"
-            labelHidden
+            hideLabel
             swatches={SWATCHES}
             defaultValue="#257DE0"
             opacity={opacity}
@@ -94,13 +94,13 @@ function PropertyMultiple() {
   return (
     <PropertyGroup title="已选 3 个对象">
       <PropertyRow label="名称">
-        <TextField label="名称" labelHidden clearable={false} placeholder="多个值" />
+        <TextField label="名称" hideLabel clearable={false} placeholder="多个值" />
       </PropertyRow>
       <PropertyPair label="位置" names={["X", "Y"]} />
       <PropertyRow label="层级">
         <SelectField
           label="层级"
-          labelHidden
+          hideLabel
           options={PROPERTY_LAYERS}
           placeholder="多个值"
           value={layer}
@@ -110,7 +110,7 @@ function PropertyMultiple() {
       <PropertyRow label="填充">
         <ColorField
           label="填充"
-          labelHidden
+          hideLabel
           swatches={SWATCHES}
           placeholder="多个值"
           value={fill}

@@ -12,7 +12,7 @@ import {
   useState,
 } from "react";
 import { cx, focusOuter, layer, layerHover, lockedText, mergeClasses } from "../common/lib.ts";
-import { Field, type FieldTexts } from "../parts/field.tsx";
+import { type FieldBoxClassNames, FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
 import {
   fieldBox,
   fieldIcon,
@@ -31,6 +31,7 @@ export type PasswordFieldProps = Omit<
     disabled?: boolean;
     /** md 高 32；lg 高 40 */
     size?: FieldSize;
+    classNames?: FieldBoxClassNames;
   };
 
 /**
@@ -39,12 +40,13 @@ export type PasswordFieldProps = Omit<
  */
 export function PasswordField({
   label,
-  labelHidden,
-  labelEnd,
+  hideLabel,
+  labelTrailing,
   description,
   error,
   required,
   className,
+  classNames,
   size = "md",
   disabled,
   readOnly,
@@ -72,15 +74,16 @@ export function PasswordField({
 
   return (
     <div className={mergeClasses("flex min-w-0 flex-col", className)}>
-      <Field
+      <FieldFrame
         label={label}
-        labelHidden={labelHidden}
-        labelEnd={labelEnd}
+        hideLabel={hideLabel}
+        labelTrailing={labelTrailing}
         // 提醒写在说明的位置上；有错误时两行都写，错误在上
         description={capsLock ? undefined : description}
         error={error}
         required={required}
         disabled={disabled}
+        classNames={classNames}
       >
         <BasePasswordField.Root
           disabled={disabled}
@@ -94,10 +97,11 @@ export function PasswordField({
         >
           <div
             onMouseDown={focusFieldInput}
-            className={cx(
-              "gap-2",
+            className={mergeClasses(
               fieldBox({ size, error: Boolean(error), disabled, readOnly }),
+              "gap-2",
               size === "md" ? "pr-1" : "pr-2",
+              classNames?.box,
             )}
           >
             <BasePasswordField.Input
@@ -121,7 +125,7 @@ export function PasswordField({
                 setCapsLock(false);
                 onBlur?.(event);
               }}
-              className={fieldInput}
+              className={mergeClasses(fieldInput, classNames?.input)}
             />
             <Tooltip label={revealed ? "隐藏密码" : "显示密码"} placement="bottom">
               <BasePasswordField.Toggle
@@ -140,7 +144,7 @@ export function PasswordField({
             </Tooltip>
           </div>
         </BasePasswordField.Root>
-      </Field>
+      </FieldFrame>
       {/* 一直在页面里，读屏才会念 */}
       <div role="status">
         {capsLock && (

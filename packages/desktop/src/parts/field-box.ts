@@ -93,6 +93,10 @@ export const fieldIcon = (disabled = false) =>
       : "text-ui-text-secondary in-[fieldset:disabled]:text-ui-text-disabled",
   );
 
+/** 框里前后放东西的位置，图标和字都用次要的颜色 */
+export const fieldSlot = (disabled = false) =>
+  cx("flex items-center gap-2 whitespace-nowrap", fieldIcon(disabled));
+
 /** 框里的输入框，和外框一样高，点上下的空处也点得到 */
 export const fieldInput = cx(
   "min-w-0 flex-1 appearance-none self-stretch bg-transparent text-ellipsis caret-ui-border-focus outline-none",

@@ -402,7 +402,7 @@ export function FileBrowser({
               }}
             />
             <DropCover
-              folder={files.path.at(-1)?.name ?? "全部文件"}
+              title={`松开，添加到“${files.path.at(-1)?.name ?? "全部文件"}”`}
               drag={uploads.drag}
               onSelect={(list) => upload(list, files.folder)}
               onReject={(_, problem) => toast.error(`${problem.title}，${problem.reason}`)}

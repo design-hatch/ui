@@ -12,12 +12,12 @@ import {
   useState,
 } from "react";
 import { cx, mergeClasses, thinScroll } from "../common/lib.ts";
-import { Field, type FieldTexts } from "../parts/field.tsx";
+import { type FieldPartClassNames, FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
 import { fieldBox, fieldInput, focusFieldInput } from "../parts/field-box.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
 import { usePointerDrag } from "../parts/use-pointer-drag.ts";
 
-export type TextAreaClassNames = {
+export type TextAreaClassNames = FieldPartClassNames & {
   /** 有底色和描边的那个框 */
   box?: string;
   /** 框里的 <textarea> */
@@ -75,8 +75,8 @@ function useGrow(area: RefObject<HTMLTextAreaElement | null>, on: boolean) {
 /** 多行文本 TextArea。可以受控，也可以只写 name 放进 <form>，ref 是那个 <textarea> */
 export function TextArea({
   label,
-  labelHidden,
-  labelEnd,
+  hideLabel,
+  labelTrailing,
   description,
   error,
   required,
@@ -128,15 +128,16 @@ export function TextArea({
   });
 
   return (
-    <Field
+    <FieldFrame
       label={label}
-      labelHidden={labelHidden}
-      labelEnd={labelEnd}
+      hideLabel={hideLabel}
+      labelTrailing={labelTrailing}
       description={description}
       error={wrong}
       required={required}
       disabled={disabled}
       className={className}
+      classNames={classNames}
       aside={
         counted && (
           <span
@@ -164,8 +165,8 @@ export function TextArea({
         onMouseDown={focusFieldInput}
         style={{ height, minHeight: LOWEST }}
         className={mergeClasses(
-          "rounded-ui-md pt-2 pr-1 pb-3 pl-3",
           fieldBox({ error: Boolean(wrong), disabled, readOnly }),
+          "rounded-ui-md pt-2 pr-1 pb-3 pl-3",
           stacked && "flex-col items-stretch gap-2 pr-3",
           classNames.box,
         )}
@@ -226,6 +227,6 @@ export function TextArea({
           </span>
         )}
       </div>
-    </Field>
+    </FieldFrame>
   );
 }

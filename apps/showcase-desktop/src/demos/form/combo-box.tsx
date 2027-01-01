@@ -94,7 +94,7 @@ export function ComboBoxDemo() {
         </form>
       </Row>
       <Row label="窗口底色上">
-        <ComboBox label="城市" labelHidden options={CITIES} />
+        <ComboBox label="城市" hideLabel options={CITIES} />
       </Row>
     </>
   );

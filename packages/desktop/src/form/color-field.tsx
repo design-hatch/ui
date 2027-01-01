@@ -10,9 +10,9 @@ import {
   swatchEdge,
   WRONG_CODE,
 } from "./color-panel.tsx";
-import { cx, focusOuter, thinScroll } from "../common/lib.ts";
+import { cx, focusOuter, mergeClasses, thinScroll } from "../common/lib.ts";
 import { clampPercent, parseColor } from "@ui/base-web/color";
-import { Field, type FieldTexts } from "../parts/field.tsx";
+import { type FieldPanelClassNames, FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
 import { fieldBox, fieldIcon, fieldInput, focusFieldInput } from "../parts/field-box.ts";
 import { floatingBox, floatingLayer, floatingMark } from "../parts/floating.ts";
 import { useCloseOnLock } from "../parts/use-close-on-lock.ts";
@@ -36,6 +36,7 @@ export type ColorFieldProps = FieldTexts &
     name?: string;
     /** 写色值的那个输入框 */
     ref?: Ref<HTMLInputElement>;
+    classNames?: FieldPanelClassNames;
   };
 
 /**
@@ -44,12 +45,13 @@ export type ColorFieldProps = FieldTexts &
  */
 export function ColorField({
   label,
-  labelHidden,
-  labelEnd,
+  hideLabel,
+  labelTrailing,
   description,
   error,
   required,
   className,
+  classNames,
   value,
   defaultValue = null,
   onValueChange,
@@ -100,23 +102,25 @@ export function ColorField({
   const wrong = error || (code.wrong && WRONG_CODE);
   const title = typeof label === "string" ? label : "颜色";
   return (
-    <Field
+    <FieldFrame
       label={label}
-      labelHidden={labelHidden}
-      labelEnd={labelEnd}
+      hideLabel={hideLabel}
+      labelTrailing={labelTrailing}
       description={description}
       error={wrong}
       required={required}
       disabled={disabled}
       className={className}
+      classNames={classNames}
     >
       <Popover.Root open={open} onOpenChange={(next) => setOpen(next)}>
         <div
           ref={box}
           onMouseDown={focusFieldInput}
-          className={cx(
-            "min-h-ui-control-sm gap-2 rounded-ui-md pr-2 pl-1.5",
+          className={mergeClasses(
             fieldBox({ error: Boolean(wrong), disabled, active: open }),
+            "min-h-ui-control-sm gap-2 rounded-ui-md pr-2 pl-1.5",
+            classNames?.box,
           )}
         >
           <Popover.Trigger
@@ -158,10 +162,11 @@ export function ColorField({
             <Popover.Popup
               {...floatingMark}
               aria-label={title}
-              className={cx(
+              className={mergeClasses(
                 floatingBox,
                 "relative max-h-(--available-height) max-w-(--available-width) overflow-y-auto overscroll-contain data-ending-style:pointer-events-none",
                 thinScroll,
+                classNames?.panel,
               )}
             >
               <ColorPanel
@@ -176,6 +181,6 @@ export function ColorField({
           </Popover.Positioner>
         </Popover.Portal>
       </Popover.Root>
-    </Field>
+    </FieldFrame>
   );
 }

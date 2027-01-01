@@ -35,12 +35,12 @@ export function RadioDemo() {
     <>
       <div className={RADIO_CARD}>
         <Row label="默认">
-          <RadioGroup label="默认" labelHidden options={RADIO_PAIR} defaultValue="on" horizontal />
+          <RadioGroup label="默认" hideLabel options={RADIO_PAIR} defaultValue="on" horizontal />
         </Row>
         <Row label="禁用">
           <RadioGroup
             label="禁用"
-            labelHidden
+            hideLabel
             options={RADIO_PAIR}
             defaultValue="on"
             horizontal
@@ -50,7 +50,7 @@ export function RadioDemo() {
         <Row label="错误">
           <RadioGroup
             label="错误"
-            labelHidden
+            hideLabel
             options={RADIO_PAIR}
             defaultValue="on"
             horizontal

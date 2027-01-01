@@ -410,7 +410,7 @@ export function MediaLibrary({
           />
         )}
         <DropCover
-          folder={TITLE}
+          title={`松开，添加到“${TITLE}”`}
           accept="image/*"
           // 看大图时下面的说明贴着边，铺满才盖得住
           className={cx(open && "inset-0")}

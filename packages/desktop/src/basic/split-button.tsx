@@ -9,7 +9,7 @@ import { cx, layer, layerHover, lockedFill, lockedText, mergeClasses } from "../
 
 export type SplitButtonProps = Omit<
   ButtonProps,
-  "variant" | "size" | "trailingIcon" | "children" | "className"
+  "variant" | "size" | "trailing" | "children" | "className"
 > & {
   /** 一个窗口只放一个 primary */
   variant?: "primary" | "secondary";

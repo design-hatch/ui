@@ -25,7 +25,7 @@ export function ButtonDemo() {
             <Button variant={variant} icon={Plus}>
               带图标
             </Button>
-            <Button variant={variant} trailingIcon={ChevronDown}>
+            <Button variant={variant} trailing={<ChevronDown size={16} />}>
               更多
             </Button>
             <Button variant={variant} loading>

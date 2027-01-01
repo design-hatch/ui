@@ -59,7 +59,7 @@ export function FileInspector({ files, swatches, ...props }: FileInspectorProps)
               return (
                 <NumberField
                   key={`${key} ${side}`}
-                  plain
+                  compact
                   label={side === "width" ? "宽" : "高"}
                   prefix={side === "width" ? "宽" : "高"}
                   placeholder={one ? "未知" : MANY}
@@ -155,7 +155,7 @@ function NameField({ item, files }: { item?: FileItem; files: FilesState }) {
   return (
     <TextField
       label="名称"
-      labelHidden
+      hideLabel
       clearable={false}
       className="flex-1"
       readOnly={!!item?.upload}
@@ -197,7 +197,7 @@ function MarkField({
   return (
     <ColorField
       label="标记色"
-      labelHidden
+      hideLabel
       swatches={swatches}
       placeholder={mixed ? MANY : "未设置"}
       value={draft.color ?? color ?? null}

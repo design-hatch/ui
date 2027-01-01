@@ -130,7 +130,7 @@ export function FindBar({
       <div className="flex flex-wrap items-center gap-2">
         <TextField
           label="替换为"
-          labelHidden
+          hideLabel
           placeholder="替换为"
           value={replacement}
           onValueChange={(next) => onTextChange({ query, replacement: next })}

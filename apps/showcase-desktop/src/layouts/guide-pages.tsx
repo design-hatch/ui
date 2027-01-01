@@ -109,7 +109,7 @@ function Preferences({
     <>
       <RadioGroup<Appearance>
         label="外观"
-        labelHidden
+        hideLabel
         value={appearance}
         onValueChange={onAppearanceChange}
         options={[

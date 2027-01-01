@@ -54,9 +54,9 @@ export function TextFieldDemo() {
           <TextField
             size={size}
             label="负责人"
-            labelEnd={<Link href="#text-field">从通讯录选</Link>}
+            labelTrailing={<Link href="#text-field">从通讯录选</Link>}
             icon={User}
-            trailingIcon={Info}
+            trailing={<Info size={16} />}
             placeholder="请输入姓名"
             required
           />
@@ -67,7 +67,7 @@ export function TextFieldDemo() {
           size="lg"
           icon={Plus}
           label="添加一件事"
-          labelHidden
+          hideLabel
           placeholder="添加一件事，按回车确认"
         />
       </div>

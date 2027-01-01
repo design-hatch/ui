@@ -5,7 +5,7 @@ import { StatusIcon } from "./status-icon.tsx";
 
 export type ProgressBarProps = ProgressValue & {
   /** 只剩一条线，名称给读屏念。旁边已经写着在做什么时用，例如列表的一行里 */
-  labelHidden?: boolean;
+  hideLabel?: boolean;
   /** 写在右边。不传就是百分比；超过 10 秒的写上还剩多久，例如“46 / 77 MB，剩余 12 秒” */
   detail?: ReactNode;
   /** 标题用次要的颜色，不抢眼，例如启动画面上的“正在读取资料…” */
@@ -19,7 +19,7 @@ export type ProgressBarProps = ProgressValue & {
  * 超过 10 秒的任务要能取消或转到后台，按钮放在它旁边
  */
 export function ProgressBar({
-  labelHidden = false,
+  hideLabel = false,
   detail,
   dim = false,
   className,
@@ -28,14 +28,9 @@ export function ProgressBar({
   const { label, value, state = "running" } = progress;
   const result = state === "success" || state === "error" ? state : undefined;
   const known = value !== null || state === "success";
-  if (labelHidden) return <ProgressTrack {...progress} className={className} />;
+  if (hideLabel) return <ProgressTrack {...progress} className={className} />;
   return (
-    <div
-      className={mergeClasses(
-        "flex min-w-0 flex-col gap-2 text-ui-sm w-full",
-        className,
-      )}
-    >
+    <div className={mergeClasses("flex min-w-0 flex-col gap-2 text-ui-sm w-full", className)}>
       <div className="flex gap-1">
         {/* 进行中读屏从下面的轨道念名称；有了结果换成一段新的，读屏马上念 */}
         <div

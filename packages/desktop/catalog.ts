@@ -106,6 +106,7 @@ export default {
     "action-row",
     "action-target",
     "date",
+    "field",
     "file-label",
     "file-name",
     "image-fill",

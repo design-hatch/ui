@@ -32,7 +32,7 @@ type RowRight =
       /**
        * 右边的控件。开关、选择框这类没有自己名称的，写成函数接住名称：
        * {(control) => <Switch {...control} checked={…} />}。有文字的按钮、
-       * 自己带标题的 SelectField（写 labelHidden）直接放
+       * 自己带标题的 SelectField（写 hideLabel）直接放
        */
       children: ReactNode | ((control: SettingControl) => ReactNode);
       value?: undefined;

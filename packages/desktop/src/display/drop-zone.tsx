@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDownToLine, FileX, Upload } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { cx, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { describeRules } from "../parts/file-rules.ts";
 import type { FileDrag } from "../parts/drop-zones.ts";
@@ -19,8 +19,18 @@ export type DropZoneProps = FilesDrop & {
   disabledReason?: string;
   /** 另外查出来的错误，例如“表头和模板不一致”。格式、大小不对时组件自己会写 */
   error?: string;
-  /** 只用来排布，例如 w-96、min-h-60 */
+  /**
+   * 里面的图标和两行字全换掉，例如一张封面。写成函数能知道文件是不是正拖在上面。
+   * 点哪里都会打开选文件，里面另有按钮时写 relative z-1
+   */
+  children?: ReactNode | ((state: DropZoneState) => ReactNode);
+  /** 例如 w-96、min-h-60 */
   className?: string;
+};
+
+export type DropZoneState = {
+  /** 正拖在上面，松开就能收下 */
+  dragging: boolean;
 };
 
 /**
@@ -32,13 +42,14 @@ export function DropZone({
   description,
   disabledReason,
   error,
+  children,
   className,
   ...options
 }: DropZoneProps) {
   const { accept, multiple = true, disabled = false } = options;
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
-  const { drag, problem, take } = useFilesDrop(box, options);
+  const { drag, problem, take, paste } = useFilesDrop(box, options);
   const wrong = disabled || (drag && !drag.problem) ? undefined : (drag?.problem ?? problem);
   const failed = Boolean(wrong || (error && !drag && !disabled));
   const over = Boolean(drag && !drag.problem);
@@ -52,10 +63,9 @@ export function DropZone({
     <div
       ref={box}
       onPaste={(event) => {
-        const files = Array.from(event.clipboardData.files);
-        if (files.length === 0) return;
+        if (event.clipboardData.files.length === 0) return;
         event.preventDefault();
-        take(files);
+        paste(event.clipboardData);
       }}
       className={mergeClasses(
         "group/drop relative flex min-w-0 min-h-44 flex-col items-center justify-center gap-2 rounded-ui-lg p-4 text-center",
@@ -73,19 +83,29 @@ export function DropZone({
         className,
       )}
     >
-      <DropText
-        icon={over ? ArrowDownToLine : failed ? FileX : Upload}
-        look={disabled ? "disabled" : over ? "over" : failed ? "error" : "usual"}
-        title={
-          disabled
-            ? "暂时不能上传"
-            : over
-              ? dropTitle(drag)
-              : (wrong?.title ?? (error && !drag ? "没有加上" : title))
-        }
-        reason={reason}
-        id={id}
-      />
+      {children === undefined ? (
+        <DropText
+          icon={over ? ArrowDownToLine : failed ? FileX : Upload}
+          look={disabled ? "disabled" : over ? "over" : failed ? "error" : "usual"}
+          title={
+            disabled
+              ? "暂时不能上传"
+              : over
+                ? dropTitle(drag)
+                : (wrong?.title ?? (error && !drag ? "没有加上" : title))
+          }
+          reason={reason}
+          id={id}
+        />
+      ) : (
+        <>
+          {typeof children === "function" ? children({ dragging: over }) : children}
+          {/* 看得见的字归页面写，限制和没收下的原因照样念 */}
+          <span id={id} aria-live="polite" className="sr-only">
+            {reason}
+          </span>
+        </>
+      )}
       {/* 真的选文件的控件，透明地盖满：点哪里都能打开，键盘和读屏也用得到 */}
       <input
         type="file"
@@ -110,8 +130,10 @@ export function DropZone({
 }
 
 export type DropCoverProps = Omit<FilesDrop, "scope"> & {
-  /** 加到哪里，例如“会议记录”。不写时标题是“松开即可添加” */
-  folder?: string;
+  /** 松开会怎样，例如“松开，添加到‘会议记录’”。不写时是“松开即可添加 3 个文件” */
+  title?: string;
+  /** 下面一行。写了 title 时默认是一共几个文件 */
+  description?: string;
   /** 外壳自己接管了拖放、网页收不到的，正拖着文件时由外面告诉它一共几个。收得到的不用传 */
   drag?: FileDrag | null;
   /** 只用来排布。默认离四边 8 */
@@ -122,7 +144,13 @@ export type DropCoverProps = Omit<FilesDrop, "scope"> & {
  * 盖在内容上的放置区：平时看不见，从系统里拖文件到窗口上时才出现。外面要有一个 relative。
  * 拖到能放的文件夹上时它会让开，只亮那个文件夹。没有收下的用 onReject 弹轻提示
  */
-export function DropCover({ folder, drag: told = null, className, ...options }: DropCoverProps) {
+export function DropCover({
+  title,
+  description,
+  drag: told = null,
+  className,
+  ...options
+}: DropCoverProps) {
   const box = useRef<HTMLDivElement>(null);
   const { drag: own } = useFilesDrop(box, options, { cover: true });
   const drag = own ?? told;
@@ -144,8 +172,8 @@ export function DropCover({ folder, drag: told = null, className, ...options }: 
       <DropText
         icon={problem ? FileX : ArrowDownToLine}
         look={problem ? "error" : "over"}
-        title={problem?.title ?? (folder ? `松开，添加到“${folder}”` : dropTitle(drag ?? last))}
-        reason={problem?.reason ?? (folder && count ? `${count} 个文件` : undefined)}
+        title={problem?.title ?? title ?? dropTitle(drag ?? last)}
+        reason={problem?.reason ?? description ?? (title && count ? `${count} 个文件` : undefined)}
       />
     </div>
   );

@@ -24,10 +24,7 @@ export function Divider({
       <div
         role="separator"
         aria-orientation="vertical"
-        className={mergeClasses(
-          "shrink-0 border-l border-ui-border-default h-5",
-          className,
-        )}
+        className={mergeClasses("shrink-0 border-l border-ui-border-default h-5", className)}
       />
     );
   if (children)

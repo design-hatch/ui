@@ -106,7 +106,7 @@ export type PropertyRowProps = {
   /** 控件靠右、不拉宽，开关用 */
   end?: boolean;
   /**
-   * 一个控件，或者并排的两个数字框。输入框、选择框、颜色框写 label 和 labelHidden，读屏念得到名称，
+   * 一个控件，或者并排的两个数字框。输入框、选择框、颜色框写 label 和 hideLabel，读屏念得到名称，
    * 又不会多显示一遍
    */
   children: ReactNode;

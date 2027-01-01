@@ -371,7 +371,7 @@ export function Inbox({
             content
           )}
           <DropCover
-            folder={name}
+            title={`松开，添加到“${name}”`}
             disabled={!onUpload || !ready}
             onSelect={(files) => void upload(files)}
             onReject={(_, { title: what, reason }) => toast.error(`${what}：${reason}`)}

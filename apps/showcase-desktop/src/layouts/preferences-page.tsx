@@ -108,7 +108,7 @@ export function PreferencesPage({
         <SettingRow key={key} {...base}>
           <SelectField
             label={title}
-            labelHidden
+            hideLabel
             options={setting.options}
             value={(values[key] as string | undefined) ?? null}
             onValueChange={(value) => onChange(key, value)}
@@ -123,7 +123,7 @@ export function PreferencesPage({
         <SettingRow {...base}>
           <HotkeyField
             label={title}
-            labelHidden
+            hideLabel
             value={values[key] as string | undefined}
             onValueChange={(value) => onChange(key, value)}
             everywhere={setting.everywhere}

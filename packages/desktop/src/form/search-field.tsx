@@ -25,6 +25,10 @@ export type SearchFieldProps = Omit<
   clearOnEscape?: boolean;
   /** 只用来排布，例如 w-70。不写时占满一行 */
   className?: string;
+  classNames?: {
+    /** 框里的输入框 */
+    input?: string;
+  };
 };
 
 type InputDetails = Parameters<NonNullable<SearchFieldProps["onValueChange"]>>[1];
@@ -43,6 +47,7 @@ export function SearchField({
   onBlur,
   onKeyDown,
   className,
+  classNames,
   ref,
   ...rest
 }: SearchFieldProps) {
@@ -72,8 +77,8 @@ export function SearchField({
     <div
       onMouseDown={focusFieldInput}
       className={mergeClasses(
-        "gap-2 pr-2",
         fieldBox({ size: "md", disabled, readOnly }),
+        "gap-2 pr-2",
         className,
       )}
     >
@@ -123,7 +128,7 @@ export function SearchField({
           event.stopPropagation();
           clearInput(event.currentTarget);
         }}
-        className={cx("peer", fieldInput)}
+        className={mergeClasses("peer", fieldInput, classNames?.input)}
       />
       {shortcut && (
         <Kbd

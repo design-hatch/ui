@@ -101,7 +101,7 @@ function Properties({
         <PropertyRow label="名称">
           <TextField
             label="名称"
-            labelHidden
+            hideLabel
             clearable={false}
             placeholder={name === null ? MIXED : undefined}
             value={name ?? ""}
@@ -117,7 +117,7 @@ function Properties({
             {fields.map(({ key, name: short }) => (
               <NumberField
                 key={key}
-                plain
+                compact
                 label={short}
                 prefix={short}
                 min={label === "尺寸" ? 1 : undefined}
@@ -141,7 +141,7 @@ function Properties({
           <PropertyRow label="填充">
             <ColorField
               label="填充"
-              labelHidden
+              hideLabel
               swatches={swatches}
               placeholder={MIXED}
               // 不透明度不一样时也算多个值

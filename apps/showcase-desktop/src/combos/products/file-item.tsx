@@ -123,7 +123,7 @@ function FileGridLive() {
       </ContextMenu>
       <DropCover
         className="bottom-8"
-        folder="会议记录"
+        title="松开，添加到“会议记录”"
         onSelect={(dropped) => setSaid(`把 ${dropped.length} 个文件添加到这里`)}
       />
       <span role="status" className="text-ui-sm text-ui-text-secondary">

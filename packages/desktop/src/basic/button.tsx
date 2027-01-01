@@ -1,7 +1,7 @@
 "use client";
 
 import { Button as BaseButton } from "@base-ui/react/button";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import {
   cx,
   focusOuter,
@@ -78,7 +78,8 @@ export type ButtonProps = Omit<
 > &
   Shape & {
     icon?: IconComponent;
-    trailingIcon?: IconComponent;
+    /** 文字后面，例如向下的箭头 */
+    trailing?: ReactNode;
     /** 进行中：图标换成转圈，不能再点，焦点还留在按钮上 */
     loading?: boolean;
   };
@@ -91,7 +92,7 @@ export function Button({
   variant = "primary",
   size = "md",
   icon: Icon,
-  trailingIcon: TrailingIcon,
+  trailing,
   loading = false,
   disabled = false,
   className,
@@ -124,7 +125,7 @@ export function Button({
         Icon && <Icon size={16} className="shrink-0" />
       )}
       {children}
-      {TrailingIcon && <TrailingIcon size={16} className="shrink-0" />}
+      {trailing && <span className="inline-flex shrink-0">{trailing}</span>}
     </BaseButton>
   );
 }

@@ -2,9 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Kbd, KeyCap } from "../basic/kbd.tsx";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { ClearButton } from "../parts/clear-button.tsx";
-import { Field, type FieldTexts } from "../parts/field.tsx";
+import { type FieldPartClassNames, FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
 import { fieldBox } from "../parts/field-box.ts";
 import { FieldProxy } from "../parts/field-proxy.tsx";
 import { hasModifier, isUsableKey, reservedFor, standsAlone } from "../parts/hotkey-rules.ts";
@@ -50,6 +50,10 @@ export type HotkeyFieldProps = FieldTexts & {
   /** 放在 <form> 里提交时的名字 */
   name?: string;
   disabled?: boolean;
+  classNames?: FieldPartClassNames & {
+    /** 有底色和描边的那个框 */
+    box?: string;
+  };
 };
 
 type Keys = ReturnType<typeof readKeys>;
@@ -181,7 +185,7 @@ export function HotkeyField({
   const held = recording ? heldKeys(record.held, platform) : [];
   const problem = recording ? record.problem : (clash ?? error);
   return (
-    <Field {...texts} disabled={disabled} error={problem}>
+    <FieldFrame {...texts} disabled={disabled} error={problem}>
       <FieldProxy
         value={own ?? ""}
         name={name}
@@ -196,7 +200,7 @@ export function HotkeyField({
               if (!document.hasFocus() || currentTarget.contains(relatedTarget)) return;
               afterPress(() => setRefused(null));
             }}
-            className={cx(
+            className={mergeClasses(
               fieldBox({
                 size: "md",
                 error: Boolean(problem),
@@ -205,6 +209,7 @@ export function HotkeyField({
               }),
               "pr-1 pl-0",
               "has-[[data-record]:focus-visible]:outline-2 has-[[data-record]:focus-visible]:-outline-offset-2 has-[[data-record]:focus-visible]:outline-ui-border-focus",
+              texts.classNames?.box,
             )}
           >
             <button
@@ -279,7 +284,7 @@ export function HotkeyField({
           </div>
         )}
       </FieldProxy>
-    </Field>
+    </FieldFrame>
   );
 }
 

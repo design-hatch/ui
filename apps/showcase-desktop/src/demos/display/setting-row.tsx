@@ -22,7 +22,7 @@ function SettingKinds({ disabled = false }: { disabled?: boolean }) {
       <SettingRow {...base}>
         <SelectField
           label="设置名称"
-          labelHidden
+          hideLabel
           options={SETTING_THEMES}
           defaultValue="system"
           disabled={disabled}
@@ -86,7 +86,7 @@ export function SettingRowDemo() {
           <SettingRow title="外观">
             <SelectField
               label="外观"
-              labelHidden
+              hideLabel
               options={SETTING_THEMES}
               defaultValue="system"
               className="w-40"

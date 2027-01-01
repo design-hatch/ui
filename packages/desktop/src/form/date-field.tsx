@@ -26,10 +26,10 @@ import {
   type RangePreset,
   within,
 } from "../common/date.ts";
-import { cx, isComposing } from "../common/lib.ts";
+import { cx, isComposing, mergeClasses } from "../common/lib.ts";
 import { TALLEST } from "../parts/calendar-month.tsx";
 import { readPart, whyNotDate } from "../parts/date-text.ts";
-import { Field, type FieldTexts } from "../parts/field.tsx";
+import { type FieldPanelClassNames, FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
 import {
   fieldIcon,
   fieldBox,
@@ -45,7 +45,7 @@ import { usePlatform, usePopupContainer } from "../common/platform.tsx";
 export type { DateRange, RangePreset } from "../common/date.ts";
 
 export type DateFieldProps = CalendarBase &
-  Omit<FieldTexts, "labelEnd"> & {
+  Omit<FieldTexts, "labelTrailing"> & {
     size?: FieldSize;
     disabled?: boolean;
     /**
@@ -57,6 +57,7 @@ export type DateFieldProps = CalendarBase &
     name?: string;
     /** 里面的输入框；一段日期是写开始的那个 */
     ref?: Ref<HTMLInputElement>;
+    classNames?: FieldPanelClassNames;
   } & (
     | {
         type?: DateType;
@@ -101,11 +102,12 @@ type Typed = { of: string; texts: string[] | null; wrong: string | null };
 export function DateField(props: DateFieldProps) {
   const {
     label,
-    labelHidden,
+    hideLabel,
     description,
     error,
     required,
     className,
+    classNames,
     size = "md",
     disabled = false,
     onInvalid,
@@ -339,15 +341,16 @@ export function DateField(props: DateFieldProps) {
   const begun = ranged && !both ? live.find(Boolean) : undefined;
   const limits = { min, max, isDateDisabled, minuteStep };
   return (
-    <Field
+    <FieldFrame
       label={label}
-      labelHidden={labelHidden}
+      hideLabel={hideLabel}
       description={description}
       error={wrong ?? error}
       required={required}
       disabled={disabled}
       messageId={messageId}
       className={className}
+      classNames={classNames}
     >
       <Popover.Root
         open={open}
@@ -366,9 +369,10 @@ export function DateField(props: DateFieldProps) {
           onMouseDown={focusFieldInput}
           onClick={openPanel}
           onBlur={onBlur}
-          className={cx(
-            "gap-2 pr-2!",
+          className={mergeClasses(
             fieldBox({ size, error: Boolean(wrong ?? error), disabled, active: open }),
+            "gap-2 pr-2",
+            classNames?.box,
           )}
         >
           <span className="flex min-w-0 flex-1 items-center gap-1 self-stretch">
@@ -444,9 +448,10 @@ export function DateField(props: DateFieldProps) {
               onBlur={onBlur}
               onKeyDown={onPanelKeyDown}
               render={(own, { side }) => <Panel {...own} side={side} />}
-              className={cx(
+              className={mergeClasses(
                 floatingBox,
                 "relative max-h-(--available-height) max-w-(--available-width) overflow-auto p-3 data-ending-style:pointer-events-none",
+                classNames?.panel,
               )}
             >
               {rest.type === "range" ? (
@@ -477,7 +482,7 @@ export function DateField(props: DateFieldProps) {
           </Popover.Positioner>
         </Popover.Portal>
       </Popover.Root>
-    </Field>
+    </FieldFrame>
   );
 }
 

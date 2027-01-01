@@ -93,7 +93,7 @@ function FloatingBarEditor({ faded }: { faded?: boolean }) {
           content: (
             <SelectField
               label="段落样式"
-              labelHidden
+              hideLabel
               className="w-28"
               options={FLOATING_BAR_STYLES}
               value={style}

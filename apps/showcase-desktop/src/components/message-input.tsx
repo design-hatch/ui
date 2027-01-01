@@ -226,7 +226,7 @@ export function MessageInput({
         {...rest}
         ref={input}
         label={label}
-        labelHidden
+        hideLabel
         grow
         value={value}
         onValueChange={(next) => {

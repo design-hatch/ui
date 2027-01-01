@@ -106,14 +106,14 @@ export function SelectFieldDemo() {
       <Row label="窗口底色上">
         <SelectField
           label="字号"
-          labelHidden
+          hideLabel
           options={SELECT_SIZES}
           defaultValue="14"
           className="w-28"
         />
         <SelectField
           label="对齐"
-          labelHidden
+          hideLabel
           placeholder="多个值"
           options={SELECT_SIZES}
           className="w-28"
