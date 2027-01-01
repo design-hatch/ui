@@ -46,12 +46,12 @@ export function MegaMenu({ content }: { content: MegaMenuContent }) {
   const { groups, feature } = content;
   if (isSingleColumn(content))
     return (
-      <div className="w-84 rounded-ui-2xl bg-ui-bg-raised p-3 shadow-ui-lg forced-colors:border">
+      <div className="w-84 rounded-ui-2xl ground-ui-raised bg-ui-bg-raised p-3 shadow-ui-lg forced-colors:border">
         <Links links={groups[0]?.links ?? []} />
       </div>
     );
   return (
-    <div className="flex w-[min(75rem,calc(100vw-4rem))] gap-6 rounded-ui-3xl bg-ui-bg-raised p-6 shadow-ui-lg forced-colors:border">
+    <div className="flex w-[min(75rem,calc(100vw-4rem))] gap-6 rounded-ui-3xl ground-ui-raised bg-ui-bg-raised p-6 shadow-ui-lg forced-colors:border">
       <div className="flex min-w-0 flex-1 gap-4">
         {groups.map(({ title, links }, index) => (
           <div key={title ?? index} className="flex min-w-0 flex-1 flex-col gap-1">
@@ -63,7 +63,7 @@ export function MegaMenu({ content }: { content: MegaMenuContent }) {
         ))}
       </div>
       {feature && (
-        <div className="group/card relative flex w-80 shrink-0 flex-col gap-4 rounded-ui-2xl bg-ui-bg-page p-4 forced-colors:border">
+        <div className="group/card relative flex w-80 shrink-0 flex-col gap-4 rounded-ui-2xl ground-ui-page bg-ui-bg-page p-4 forced-colors:border">
           <div className="relative h-32 overflow-hidden rounded-ui-lg bg-ui-bg-sunken *:size-full *:object-cover">
             {feature.image}
           </div>

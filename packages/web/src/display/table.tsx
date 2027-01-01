@@ -36,7 +36,7 @@ export function Table({ label, columns, rows, className }: TableProps) {
     <SideScroller
       label={label}
       className={cx(
-        "rounded-ui-2xl max-ui-tablet:overflow-visible ui-tablet:bg-ui-bg-surface ui-tablet:shadow-ui-sm forced-colors:ui-tablet:border",
+        "rounded-ui-2xl max-ui-tablet:overflow-visible ui-tablet:ground-ui-surface ui-tablet:bg-ui-bg-surface ui-tablet:shadow-ui-sm forced-colors:ui-tablet:border",
         className,
       )}
     >
@@ -72,7 +72,7 @@ export function Table({ label, columns, rows, className }: TableProps) {
             <tr
               key={index}
               role="row"
-              className="group/row max-ui-tablet:flex max-ui-tablet:flex-col max-ui-tablet:gap-2 max-ui-tablet:rounded-ui-2xl max-ui-tablet:bg-ui-bg-surface max-ui-tablet:p-5 max-ui-tablet:shadow-ui-sm forced-colors:max-ui-tablet:border"
+              className="group/row max-ui-tablet:flex max-ui-tablet:flex-col max-ui-tablet:gap-2 max-ui-tablet:rounded-ui-2xl max-ui-tablet:ground-ui-surface max-ui-tablet:bg-ui-bg-surface max-ui-tablet:p-5 max-ui-tablet:shadow-ui-sm forced-colors:max-ui-tablet:border"
             >
               {columns.map(({ title, align }, at) => {
                 const value = isBlank(row[at]) ? "—" : row[at];

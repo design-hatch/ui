@@ -78,7 +78,7 @@ export function SiteFooter({
     );
 
   return (
-    <footer className="border-t border-ui-border-default bg-ui-bg-page">
+    <footer className="border-t border-ui-border-default ground-ui-page bg-ui-bg-page">
       <div
         className={cx(pageWidth, "flex flex-col gap-8 pt-10 pb-8 ui-tablet:gap-10 ui-tablet:pt-16")}
       >

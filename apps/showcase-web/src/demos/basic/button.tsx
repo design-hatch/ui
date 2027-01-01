@@ -6,7 +6,6 @@ import { Row } from "../../row";
 const VARIANTS: { variant: ButtonVariant; label: string; text: string }[] = [
   { variant: "primary", label: "主要", text: "免费开始" },
   { variant: "secondary", label: "次要", text: "联系我们" },
-  { variant: "elevated", label: "白底", text: "看介绍" },
   { variant: "ghost", label: "文字", text: "登录" },
   { variant: "danger", label: "危险", text: "注销账号" },
 ];
@@ -32,22 +31,26 @@ export function ButtonDemo() {
           </Button>
         </Row>
       ))}
-      <Row label="反色">
-        <div className="flex flex-wrap items-center gap-3 rounded-ui-3xl bg-ui-brand-solid p-8">
-          <Button variant="inverse" size="xl">
-            免费开始
+      <Row label="白色面板上">
+        <div className="ground-ui-surface flex flex-wrap items-center gap-3 rounded-ui-3xl bg-ui-bg-surface p-8 shadow-ui-sm">
+          <Button>免费开始</Button>
+          <Button variant="secondary">联系我们</Button>
+          <Button variant="secondary" loading>
+            联系我们
           </Button>
-          <Button variant="inverse">免费开始</Button>
-          <Button variant="inverse" size="md">
-            免费开始
-          </Button>
-          <Button variant="inverse" disabled>
-            免费开始
-          </Button>
+          <Button variant="ghost">登录</Button>
+        </div>
+      </Row>
+      <Row label="品牌色上">
+        <div className="ground-ui-brand flex flex-wrap items-center gap-3 rounded-ui-3xl bg-ui-brand-solid p-8">
+          <Button size="xl">免费开始</Button>
+          <Button>免费开始</Button>
+          <Button size="md">免费开始</Button>
+          <Button disabled>免费开始</Button>
         </div>
       </Row>
       <Row label="带图标">
-        <Button variant="elevated" size="xl" icon={<Play />}>
+        <Button variant="secondary" size="xl" icon={<Play />}>
           看 2 分钟介绍
         </Button>
         <Button trailingIcon={<ArrowRight />}>下一步</Button>

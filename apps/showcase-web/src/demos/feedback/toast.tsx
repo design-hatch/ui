@@ -22,22 +22,22 @@ export function ToastDemo() {
   return (
     <div className="flex flex-col gap-4">
       <Row label="只说结果">
-        <Button variant="elevated" onClick={() => toast.text("链接已复制")}>
+        <Button variant="secondary" onClick={() => toast.text("链接已复制")}>
           普通
         </Button>
-        <Button variant="elevated" onClick={() => toast.success("已提交，我们会尽快联系你")}>
+        <Button variant="secondary" onClick={() => toast.success("已提交，我们会尽快联系你")}>
           成功
         </Button>
-        <Button variant="elevated" onClick={() => toast.error("没有发送成功")}>
+        <Button variant="secondary" onClick={() => toast.error("没有发送成功")}>
           出错
         </Button>
-        <Button variant="elevated" onClick={upload}>
+        <Button variant="secondary" onClick={upload}>
           处理中，2 秒后完成
         </Button>
       </Row>
       <Row label="带一个操作">
         <Button
-          variant="elevated"
+          variant="secondary"
           onClick={() =>
             toast.text("链接已复制", { action: { label: "打开", href: "/component/toast" } })
           }
@@ -45,7 +45,7 @@ export function ToastDemo() {
           普通
         </Button>
         <Button
-          variant="elevated"
+          variant="secondary"
           onClick={() =>
             toast.success("已提交，我们会尽快联系你", {
               action: { label: "查看", href: "/component/dialog" },
@@ -55,7 +55,7 @@ export function ToastDemo() {
           成功
         </Button>
         <Button
-          variant="elevated"
+          variant="secondary"
           onClick={() =>
             toast.error("没有发送成功", {
               action: { label: "重试", onClick: () => toast.success("已发送") },
@@ -64,13 +64,13 @@ export function ToastDemo() {
         >
           出错
         </Button>
-        <Button variant="elevated" onClick={uploadAndFail}>
+        <Button variant="secondary" onClick={uploadAndFail}>
           处理中，2 秒后失败
         </Button>
       </Row>
       <Row label="字很多">
         <Button
-          variant="elevated"
+          variant="secondary"
           onClick={() =>
             toast.success("已经把 12 个文件移到“2026 年第四季度复盘”，里面的人都能看到", {
               action: { label: "查看", href: "/component/toast" },

@@ -38,10 +38,10 @@ export function DocsFeedback({ onFeedback }: { onFeedback: Submit<boolean> }) {
           <>
             <p className="text-ui-lg font-medium">这一页有帮助吗？</p>
             <div className="flex gap-2">
-              <Button variant="elevated" size="md" icon={<ThumbsUp />} {...choose("yes")}>
+              <Button variant="secondary" size="md" icon={<ThumbsUp />} {...choose("yes")}>
                 有帮助
               </Button>
-              <Button variant="elevated" size="md" icon={<ThumbsDown />} {...choose("no")}>
+              <Button variant="secondary" size="md" icon={<ThumbsDown />} {...choose("no")}>
                 没帮助
               </Button>
             </div>

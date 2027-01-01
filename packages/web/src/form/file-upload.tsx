@@ -324,7 +324,7 @@ function Row({
       tabIndex={-1}
       aria-labelledby={nameId}
       className={cx(
-        "flex items-center gap-3 rounded-ui-xl bg-ui-bg-surface p-3 shadow-ui-sm forced-colors:border",
+        "flex items-center gap-3 rounded-ui-xl ground-ui-surface bg-ui-bg-surface p-3 shadow-ui-sm forced-colors:border",
         focusEdge,
       )}
     >

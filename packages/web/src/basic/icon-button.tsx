@@ -11,7 +11,7 @@ const softLive = cx(layer, layerHover);
 const gray = "bg-ui-bg-disabled text-ui-text-disabled";
 
 const LOOKS: Record<IconButtonVariant, { live: string; disabled: string }> = {
-  ghost: { live: cx("text-ui-text-primary", softLive), disabled: "text-ui-text-disabled" },
+  ghost: { live: cx("text-(--ui-ground-text)", softLive), disabled: "text-ui-text-disabled" },
   subtle: { live: cx("bg-ui-bg-sunken text-ui-text-primary", softLive), disabled: gray },
   elevated: {
     live: cx("bg-ui-bg-raised text-ui-text-primary shadow-ui-sm", softLive),

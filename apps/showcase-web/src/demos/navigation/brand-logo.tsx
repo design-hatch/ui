@@ -6,8 +6,8 @@ export function BrandLogoDemo() {
     <div className="flex flex-wrap items-center gap-8">
       <BrandLogo name={BRAND} />
       <BrandLogo name={BRAND} markOnly />
-      <div className="rounded-ui-2xl bg-ui-bg-media p-6">
-        <BrandLogo name={BRAND} inverse />
+      <div className="ground-ui-media rounded-ui-2xl bg-ui-bg-media p-6">
+        <BrandLogo name={BRAND} />
       </div>
     </div>
   );

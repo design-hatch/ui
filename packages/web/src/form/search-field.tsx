@@ -5,7 +5,7 @@ import { Search } from "lucide-react";
 import type { ComponentProps } from "react";
 import { Button } from "../basic/button.tsx";
 import { ClearButton, clearInput } from "../parts/clear-button.tsx";
-import { fieldBox, fieldIcon, fieldInput, type Surface } from "../common/field-box.ts";
+import { fieldBox, fieldIcon, fieldInput } from "../parts/field-box.ts";
 import { IconSlot } from "../parts/icon-slot.tsx";
 import { cx, isComposing } from "../common/lib.ts";
 
@@ -17,8 +17,6 @@ export type SearchFieldProps = Omit<
   placeholder: string;
   /** lg 放在顶部导航和列表里；xl 带按钮，放在帮助中心这类以搜索为主的首屏 */
   size?: "lg" | "xl";
-  /** 放在哪种底上，白色面板里用 panel */
-  on?: Surface;
   /** xl 的按钮上的字 */
   submitLabel?: string;
   /** 只用来排布，例如 max-w-180。宽度默认撑满 */
@@ -32,7 +30,6 @@ export type SearchFieldProps = Omit<
 export function SearchField({
   placeholder,
   size = "lg",
-  on = "page",
   submitLabel = "搜索",
   disabled,
   readOnly,
@@ -46,7 +43,7 @@ export function SearchField({
       className={cx(
         "flex w-full min-w-0 items-center rounded-ui-full",
         large ? "h-14" : "h-12",
-        fieldBox({ on, disabled, readOnly }),
+        fieldBox({ disabled, readOnly }),
         className,
       )}
     >
@@ -84,7 +81,7 @@ export function SearchField({
         className={cx(
           "peer h-full rounded-[inherit]",
           large ? "pr-2 pl-12" : "pr-4 pl-11",
-          fieldInput(on),
+          fieldInput,
         )}
       />
       {!disabled && !readOnly && (

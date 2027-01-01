@@ -4,7 +4,7 @@ import { Input } from "@base-ui/react/input";
 import { type ComponentProps, type ReactNode, useEffect, useRef } from "react";
 import { Button } from "../basic/button.tsx";
 import { Field, type FieldTexts } from "../parts/field.tsx";
-import { fieldBox, fieldInput } from "../common/field-box.ts";
+import { fieldBox, fieldInput } from "../parts/field-box.ts";
 import { cx } from "../common/lib.ts";
 import { StatusIcon } from "../feedback/status-icon.tsx";
 
@@ -32,7 +32,6 @@ export type SubscribeFieldProps = Omit<
 export function SubscribeField({
   description,
   error,
-  on = "page",
   submitLabel = "订阅",
   loading = false,
   success,
@@ -106,7 +105,7 @@ export function SubscribeField({
           <div
             className={cx(
               "flex h-14 items-center rounded-ui-full",
-              fieldBox({ on, error: Boolean(error), disabled, readOnly }),
+              fieldBox({ error: Boolean(error), disabled, readOnly }),
             )}
           >
             <Input
@@ -118,7 +117,7 @@ export function SubscribeField({
               placeholder={placeholder}
               disabled={disabled}
               readOnly={readOnly || loading}
-              className={cx("h-full rounded-[inherit] pr-2 pl-5", fieldInput(on))}
+              className={cx("h-full rounded-[inherit] pr-2 pl-5", fieldInput)}
             />
             {submit("mr-1 @max-[17.5rem]:hidden")}
           </div>

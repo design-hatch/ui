@@ -62,7 +62,6 @@ export function ContactForm({ sizes, privacyHref, replyTime, onSend }: ContactFo
       <div className="flex flex-col gap-6 ui-tablet:flex-row ui-tablet:gap-4">
         <TextField
           {...field("name")}
-          on="panel"
           label="姓名"
           autoComplete="name"
           placeholder="怎么称呼你"
@@ -70,7 +69,6 @@ export function ContactForm({ sizes, privacyHref, replyTime, onSend }: ContactFo
         />
         <TextField
           {...field("email")}
-          on="panel"
           label="工作邮箱"
           type="email"
           autoComplete="email"
@@ -78,10 +76,9 @@ export function ContactForm({ sizes, privacyHref, replyTime, onSend }: ContactFo
           aria-required
         />
       </div>
-      <SelectField {...field("size")} on="panel" label="团队人数" options={sizes} aria-required />
+      <SelectField {...field("size")} label="团队人数" options={sizes} aria-required />
       <TextArea
         {...field("message")}
-        on="panel"
         label="留言"
         placeholder="简单说说你的需求"
         description={`不超过 ${MESSAGE_MAX} 字`}

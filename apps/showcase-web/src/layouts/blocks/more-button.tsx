@@ -36,7 +36,7 @@ export function MoreButton({
   return (
     <div className="relative flex w-full flex-col items-center gap-3">
       <Button
-        variant="elevated"
+        variant="secondary"
         loading={status === "busy"}
         onClick={() => void submit()}
         className="w-full ui-tablet:w-auto"

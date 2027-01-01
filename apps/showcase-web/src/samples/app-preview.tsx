@@ -34,7 +34,7 @@ const MENU = [
 /** 浏览器里的示意界面：左边菜单，中间文档，桌面上右边还有评论 */
 export function BrowserPreview() {
   return (
-    <div className="flex h-full bg-ui-bg-page text-left">
+    <div className="flex h-full ground-ui-page bg-ui-bg-page text-left">
       <ul className="flex w-45 shrink-0 flex-col gap-1 px-3 py-5">
         {MENU.map(({ label, icon: Icon, current }) => (
           <li
@@ -51,7 +51,7 @@ export function BrowserPreview() {
           </li>
         ))}
       </ul>
-      <div className="flex min-w-0 flex-1 flex-col gap-5 bg-ui-bg-surface px-8 py-6">
+      <div className="flex min-w-0 flex-1 flex-col gap-5 ground-ui-surface bg-ui-bg-surface px-8 py-6">
         <div className="flex flex-col gap-2">
           <p className="text-ui-3xl leading-ui-snug font-bold">周三例会</p>
           <div className="flex items-center gap-2 text-ui-sm text-ui-text-secondary">
@@ -88,7 +88,7 @@ export function BrowserPreview() {
 }
 
 const Comment = ({ name, time, text }: { name: string; time: string; text: string }) => (
-  <div className="flex flex-col gap-2 rounded-ui-xl bg-ui-bg-surface p-4 text-ui-sm shadow-ui-sm">
+  <div className="flex flex-col gap-2 rounded-ui-xl ground-ui-surface bg-ui-bg-surface p-4 text-ui-sm shadow-ui-sm">
     <span className="flex items-center gap-2 text-ui-xs text-ui-text-secondary">
       <Avatar name={name} size="sm" />
       {time}
@@ -110,7 +110,7 @@ const TOMORROW = [
 /** 手机里的示意界面 */
 export function PhonePreview() {
   return (
-    <div className="flex h-full flex-col gap-4 bg-ui-bg-page px-4 pt-10 pb-4 text-left">
+    <div className="flex h-full flex-col gap-4 ground-ui-page bg-ui-bg-page px-4 pt-10 pb-4 text-left">
       <p className="text-ui-3xl font-bold">今天</p>
       <Tasks items={TODAY} />
       <p className="text-ui-lg font-semibold">明天</p>
@@ -124,7 +124,7 @@ const Tasks = ({ items }: { items: typeof TODAY }) => (
     {items.map(({ name, title, note }) => (
       <div
         key={title}
-        className="flex items-center gap-3 rounded-ui-xl bg-ui-bg-surface p-3 shadow-ui-sm"
+        className="flex items-center gap-3 rounded-ui-xl ground-ui-surface bg-ui-bg-surface p-3 shadow-ui-sm"
       >
         <Avatar name={name} size="sm" />
         <span className="flex min-w-0 flex-col">
@@ -137,7 +137,7 @@ const Tasks = ({ items }: { items: typeof TODAY }) => (
 );
 
 const Scene = ({ title, children }: { title: string; children: ReactNode }) => (
-  <div className="flex w-full max-w-100 flex-col gap-4 rounded-ui-2xl bg-ui-bg-raised p-5 text-left shadow-ui-lg ui-tablet:p-6">
+  <div className="flex w-full max-w-100 flex-col gap-4 rounded-ui-2xl ground-ui-raised bg-ui-bg-raised p-5 text-left shadow-ui-lg ui-tablet:p-6">
     <p className="text-ui-xl font-bold">{title}</p>
     {children}
   </div>
@@ -212,13 +212,13 @@ export const ScheduleScene = () => (
 /** 压在首屏照片上的两张小卡片：待办和正在编辑的人 */
 export const HeroCards = () => (
   <>
-    <div className="absolute bottom-0 left-4 flex w-57.5 translate-y-9 flex-col gap-3 rounded-ui-2xl bg-ui-bg-raised p-5 text-left shadow-ui-lg ui-tablet:left-8 ui-tablet:w-65 ui-tablet:-translate-y-8 ui-desktop:-left-10 ui-desktop:-translate-y-0.5">
+    <div className="absolute bottom-0 left-4 flex w-57.5 translate-y-9 flex-col gap-3 rounded-ui-2xl ground-ui-raised bg-ui-bg-raised p-5 text-left shadow-ui-lg ui-tablet:left-8 ui-tablet:w-65 ui-tablet:-translate-y-8 ui-desktop:-left-10 ui-desktop:-translate-y-0.5">
       <p className="text-ui-lg font-semibold">今天的待办</p>
       <Checkbox checked>确认首页的文案</Checkbox>
       <Checkbox checked>把名单发给前台</Checkbox>
       <Checkbox checked={false}>约好周四的场地</Checkbox>
     </div>
-    <div className="absolute top-5 right-5 flex items-center gap-2 rounded-ui-full bg-ui-bg-raised py-2 pr-4 pl-2 text-ui-md font-medium shadow-ui-lg ui-tablet:top-10 ui-desktop:right-10">
+    <div className="absolute top-5 right-5 flex items-center gap-2 rounded-ui-full ground-ui-raised bg-ui-bg-raised py-2 pr-4 pl-2 text-ui-md font-medium shadow-ui-lg ui-tablet:top-10 ui-desktop:right-10">
       <Avatar name="林晓" size="sm" />
       <Avatar name="许然" size="sm" />
       正在编辑

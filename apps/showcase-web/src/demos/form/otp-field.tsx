@@ -8,16 +8,12 @@ export function OtpFieldDemo() {
   return (
     <div className="flex flex-col gap-8">
       <Surfaces>
-        {(on) => (
-          <>
-            <OtpField on={on} description="58 秒后可重新发送" />
-            <OtpField on={on} defaultValue="470" description="58 秒后可重新发送" />
-            <OtpField on={on} defaultValue="470295" description="正在验证" readOnly />
-            <OtpField on={on} defaultValue="470295" error="验证码不对，请重新输入" />
-            <OtpField on={on} defaultValue="470295" description="58 秒后可重新发送" disabled />
-            <OtpField on={on} length={4} description="4 位" />
-          </>
-        )}
+        <OtpField description="58 秒后可重新发送" />
+        <OtpField defaultValue="470" description="58 秒后可重新发送" />
+        <OtpField defaultValue="470295" description="正在验证" readOnly />
+        <OtpField defaultValue="470295" error="验证码不对，请重新输入" />
+        <OtpField defaultValue="470295" description="58 秒后可重新发送" disabled />
+        <OtpField length={4} description="4 位" />
       </Surfaces>
       <White>
         <form
@@ -27,7 +23,7 @@ export function OtpFieldDemo() {
             setResult(submitted(event.currentTarget));
           }}
         >
-          <OtpField on="panel" name="code" description={result} />
+          <OtpField name="code" description={result} />
         </form>
       </White>
     </div>

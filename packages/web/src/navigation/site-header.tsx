@@ -66,9 +66,11 @@ export function SiteHeader({
     <header
       className={cx(
         "sticky top-0 z-40 transition-[background-color,box-shadow] duration-ui-normal ease-ui-standard",
-        raised ? "bg-ui-bg-raised shadow-ui-sm forced-colors:outline" : "shadow-none",
+        raised
+          ? "ground-ui-raised bg-ui-bg-raised shadow-ui-sm forced-colors:outline"
+          : "shadow-none",
         // 压在深色画面上，悬停的颜色按深色主题取。高对比度下字换成系统的颜色，要垫上底才看得清
-        media && "dark forced-colors:bg-[Canvas]",
+        media && "dark ground-ui-media forced-colors:bg-[Canvas]",
         tone === "media" && "-mb-14 ui-tablet:-mb-18",
       )}
     >
@@ -77,7 +79,7 @@ export function SiteHeader({
         className={cx(pageWidth, "flex h-14 items-center gap-4 ui-tablet:h-18 ui-desktop:gap-8")}
       >
         <NavLink href={homeHref} className={cx("rounded-ui-md", focusRing)}>
-          <BrandLogo name={brand} inverse={media} />
+          <BrandLogo name={brand} />
         </NavLink>
         <NavigationMenu.Root
           aria-label="主导航"
@@ -154,16 +156,9 @@ export function SiteHeader({
             </NavigationMenu.Positioner>
           </NavigationMenu.Portal>
         </NavigationMenu.Root>
-        <div
-          className={cx(
-            "ml-auto flex items-center gap-1 ui-tablet:gap-2",
-            // 登录和图标是文字按钮，压在画面上时换成白字
-            media && "[&_[data-on-media]]:text-ui-text-on-media",
-          )}
-        >
+        <div className="ml-auto flex items-center gap-1 ui-tablet:gap-2">
           {searchHref !== undefined && (
             <IconButton
-              data-on-media
               href={searchHref}
               icon={<Search />}
               label="搜索"
@@ -173,7 +168,6 @@ export function SiteHeader({
           )}
           {secondary && (
             <Button
-              data-on-media
               href={secondary.href}
               variant="ghost"
               size="md"
@@ -183,12 +177,11 @@ export function SiteHeader({
             </Button>
           )}
           {primary && (
-            <Button href={primary.href} variant={media ? "inverse" : "primary"} size="md">
+            <Button href={primary.href} size="md">
               {primary.label}
             </Button>
           )}
           <IconButton
-            data-on-media
             icon={<Menu />}
             label="打开菜单"
             tooltip={false}
@@ -221,7 +214,7 @@ const navItem = (current: boolean | undefined, media: boolean) =>
       ? "font-semibold forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
       : "font-medium",
     media
-      ? "text-ui-text-on-media hover:bg-ui-bg-pressed focus-visible:outline-ui-text-on-media data-popup-open:bg-ui-bg-pressed"
+      ? "text-ui-text-on-media hover:bg-ui-bg-pressed data-popup-open:bg-ui-bg-pressed"
       : cx(
           current ? "text-ui-brand-text" : "text-ui-text-primary",
           "hover:bg-ui-bg-hover data-popup-open:bg-ui-bg-hover",
@@ -251,7 +244,7 @@ export function SkipLink({ href = "#main" }: { href?: string }) {
     <a
       href={href}
       className={cx(
-        buttonClass({ variant: "elevated", size: "md" }),
+        buttonClass({ variant: "secondary", size: "md" }),
         "not-focus:sr-only focus:fixed! focus:top-4 focus:left-4 focus:z-60",
       )}
     >

@@ -46,7 +46,7 @@ export const mergeClasses = extendTailwindMerge<"ground">({
 export const pageWidth = "mx-auto w-full max-w-[79rem] px-4 ui-tablet:px-8";
 
 /** 键盘焦点，描在边缘：卡片、输入框用 */
-export const focusEdge = "focus-visible:outline-2 focus-visible:outline-ui-border-focus";
+export const focusEdge = "focus-visible:outline-2 focus-visible:outline-(--ui-ground-focus)";
 
 /** 键盘焦点，离开控件 2：按钮、链接这类单独放的用 */
 export const focusRing = cx(focusEdge, "focus-visible:outline-offset-2");

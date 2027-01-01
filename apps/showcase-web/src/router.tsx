@@ -19,7 +19,7 @@ import { Widths } from "./widths";
 const NotFound = () => (
   <div className="flex min-h-dvh flex-col items-center justify-center gap-4">
     <p className="text-ui-lg text-ui-text-secondary">没有这一页。</p>
-    <Button href="/" variant="elevated">
+    <Button href="/" variant="secondary">
       回到开头
     </Button>
   </div>

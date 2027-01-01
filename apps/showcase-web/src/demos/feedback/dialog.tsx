@@ -16,7 +16,7 @@ function Sample({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="elevated" onClick={() => setOpen(true)}>
+      <Button variant="secondary" onClick={() => setOpen(true)}>
         {label}
       </Button>
       <Dialog {...dialog} open={open} onOpenChange={setOpen} />
@@ -41,7 +41,7 @@ function Booking({
   return (
     <>
       <Button
-        variant="elevated"
+        variant="secondary"
         onClick={() => {
           setMissing(false);
           setFailed(false);
@@ -79,15 +79,8 @@ function Booking({
           />
         )}
         <div className="flex flex-col gap-4">
+          <TextField label="姓名" name="name" autoComplete="name" placeholder="请输入姓名" />
           <TextField
-            on="panel"
-            label="姓名"
-            name="name"
-            autoComplete="name"
-            placeholder="请输入姓名"
-          />
-          <TextField
-            on="panel"
             label="手机号"
             name="phone"
             type="tel"
@@ -142,13 +135,7 @@ export function DialogDemo() {
               "团队人数",
               "想先试什么",
             ].map((label) => (
-              <TextField
-                on="panel"
-                key={label}
-                name={label}
-                label={label}
-                placeholder={`请输入${label}`}
-              />
+              <TextField key={label} name={label} label={label} placeholder={`请输入${label}`} />
             ))}
           </div>
         </Sample>

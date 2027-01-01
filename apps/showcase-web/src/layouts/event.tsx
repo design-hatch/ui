@@ -45,7 +45,7 @@ export function Event({
   const [closed, setClosed] = useState(() => new Date(now) >= new Date(deadline));
   return (
     <H5Page>
-      <div className="flex flex-col items-center gap-6 bg-ui-brand-solid px-6 pt-12 pb-16 text-center text-ui-brand-on-solid">
+      <div className="flex flex-col items-center gap-6 ground-ui-brand bg-ui-brand-solid px-6 pt-12 pb-16 text-center text-ui-brand-on-solid">
         <div className="flex w-full flex-col gap-3 wrap-anywhere">
           <p className="text-ui-lg font-medium">{date}</p>
           <h1 className="text-ui-5xl leading-ui-tight font-bold">{title}</h1>
@@ -58,7 +58,6 @@ export function Event({
           </p>
         )}
         <Countdown
-          on="brand"
           label="离报名截止还有"
           to={deadline}
           now={now}
@@ -115,7 +114,7 @@ export function Event({
 }
 
 const Card = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="flex flex-col gap-5 rounded-ui-3xl bg-ui-bg-surface p-6 shadow-ui-sm">
+  <section className="flex flex-col gap-5 rounded-ui-3xl ground-ui-surface bg-ui-bg-surface p-6 shadow-ui-sm">
     <h2 className="text-ui-xl font-bold">{title}</h2>
     {children}
   </section>

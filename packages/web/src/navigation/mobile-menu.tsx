@@ -91,7 +91,7 @@ export function MobileMenu({
         <Dialog.Popup
           onClick={closeOnLink}
           className={cx(
-            "fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-ui-bg-raised outline-none ui-tablet:w-[375px] forced-colors:ui-tablet:border-l",
+            "fixed inset-y-0 right-0 z-50 flex w-full flex-col ground-ui-raised bg-ui-bg-raised outline-none ui-tablet:w-[375px] forced-colors:ui-tablet:border-l",
             mobileMenuMotion,
           )}
         >

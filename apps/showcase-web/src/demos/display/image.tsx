@@ -42,7 +42,7 @@ export function ImageDemo() {
         <Image ratio="4:3" caption={`换地址：${photo?.alt}`}>
           <img src={photo?.src} alt={photo?.alt} />
         </Image>
-        <Button variant="elevated" size="md" onClick={() => setShown(shown + 1)}>
+        <Button variant="secondary" size="md" onClick={() => setShown(shown + 1)}>
           换一张
         </Button>
       </div>

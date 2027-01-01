@@ -55,7 +55,7 @@ export function PricingCard({
   return (
     <div
       className={cx(
-        "flex min-w-0 flex-col gap-6 rounded-ui-3xl bg-ui-bg-surface p-8 wrap-anywhere forced-colors:border",
+        "flex min-w-0 flex-col gap-6 rounded-ui-3xl ground-ui-surface bg-ui-bg-surface p-8 wrap-anywhere forced-colors:border",
         // 并排时占外面网格的四行：名称、价格、按钮、要点。哪一张写得长，其他几张跟着留空，各部分才对得齐
         "ui-tablet:row-span-4 ui-tablet:grid ui-tablet:grid-cols-1 ui-tablet:grid-rows-subgrid ui-tablet:content-start",
         featured

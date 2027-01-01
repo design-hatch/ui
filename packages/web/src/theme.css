@@ -3,3 +3,117 @@
 /* 位置从本文件算起：仓库里是 src/，装进应用后是包里的 dist/，应用不用另外配置 */
 @source "./**/*.{js,ts,tsx}";
 @source not "./**/*.d.ts";
+
+/*
+ * 网站另外要跟着底色换的变量，和 @ui/tokens 里同名的 ground-ui-* 合成一个类名。
+ * 每种底都把变量写全：一层套一层时，不会留下外面那层的值
+ */
+
+/* 页面色这一类：输入框是白底带影子的 */
+@utility web-ground-page {
+  /* 直接压在上面的次要的字 */
+  --ui-ground-text-secondary: var(--text-color-ui-text-secondary);
+  /* 键盘焦点的外框 */
+  --ui-ground-focus: var(--color-ui-border-focus);
+  /* 只有字的按钮、链接 */
+  --ui-link-text: var(--text-color-ui-brand-text);
+  /* 带框的输入：悬停时描一圈还是叠一层，只读时的底和描边 */
+  --ui-field-hover-ring: var(--color-ui-border-default);
+  --ui-field-hover-bg: transparent;
+  --ui-field-readonly-bg: var(--color-ui-bg-sunken);
+  --ui-field-readonly-ring: transparent;
+  /* 主要按钮 */
+  --ui-solid-bg: var(--color-ui-brand-solid);
+  --ui-solid-bg-hover: var(--color-ui-brand-solid-hover);
+  --ui-solid-bg-pressed: var(--color-ui-brand-solid-pressed);
+  --ui-solid-text: var(--text-color-ui-brand-on-solid);
+  --ui-solid-spinner: var(--text-color-ui-brand-on-solid);
+  --ui-solid-disabled-bg: var(--color-ui-bg-disabled);
+  --ui-solid-disabled-text: var(--text-color-ui-text-disabled);
+  /* 一格一格的数字，例如倒计时 */
+  --ui-tile-bg: var(--color-ui-bg-surface);
+  --ui-tile-text: var(--text-color-ui-text-primary);
+  --ui-tile-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
+  /* 品牌标志的图形 */
+  --ui-logo-bg: var(--color-ui-brand-solid);
+  --ui-logo-text: var(--text-color-ui-brand-on-solid);
+}
+
+/* 白色面板这一类：输入框是凹陷的灰底 */
+@utility web-ground-panel {
+  @apply web-ground-page;
+  --ui-field-hover-ring: transparent;
+  --ui-field-hover-bg: var(--color-ui-bg-hover);
+  --ui-field-readonly-bg: transparent;
+  --ui-field-readonly-ring: var(--color-ui-border-default);
+  --ui-tile-bg: var(--color-ui-bg-sunken);
+  --ui-tile-shadow: 0 0 #0000;
+}
+
+/* 品牌色和照片：实心的换成白的，深浅色都一样，所以悬停和按下叠的是固定的深色 */
+@utility web-ground-solid {
+  @apply web-ground-page;
+  --ui-ground-text-secondary: var(--text-color-ui-brand-on-solid);
+  --ui-ground-focus: var(--color-ui-brand-on-solid);
+  --ui-link-text: var(--text-color-ui-brand-on-solid);
+  --ui-solid-bg: var(--color-ui-brand-on-solid);
+  --ui-solid-bg-hover: color-mix(
+    in srgb,
+    var(--ui-palette-neutral-900) 4%,
+    var(--color-ui-brand-on-solid)
+  );
+  --ui-solid-bg-pressed: color-mix(
+    in srgb,
+    var(--ui-palette-neutral-900) 9%,
+    var(--color-ui-brand-on-solid)
+  );
+  --ui-solid-text: var(--color-ui-brand-solid);
+  --ui-solid-spinner: var(--color-ui-border-selected);
+  --ui-solid-disabled-bg: color-mix(in srgb, var(--color-ui-brand-on-solid) 40%, transparent);
+  --ui-solid-disabled-text: var(--color-ui-brand-solid);
+  --ui-tile-bg: var(--color-ui-brand-on-solid);
+  --ui-tile-text: var(--color-ui-brand-solid);
+  --ui-tile-shadow: 0 0 #0000;
+  --ui-logo-bg: var(--color-ui-brand-on-solid);
+  --ui-logo-text: var(--color-ui-brand-solid);
+}
+
+@layer base {
+  :root,
+  .dark {
+    @apply web-ground-page;
+  }
+}
+
+@utility ground-ui-page {
+  @apply web-ground-page;
+}
+
+@utility ground-ui-surface {
+  @apply web-ground-panel;
+}
+
+@utility ground-ui-raised {
+  @apply web-ground-panel;
+}
+
+@utility ground-ui-sunken {
+  @apply web-ground-page;
+}
+
+@utility ground-ui-image {
+  @apply web-ground-page;
+}
+
+@utility ground-ui-media {
+  @apply web-ground-solid;
+  --ui-ground-text-secondary: var(--color-ui-text-on-media);
+  --ui-ground-focus: var(--color-ui-text-on-media);
+  --ui-link-text: var(--color-ui-text-on-media);
+  --ui-logo-bg: var(--color-ui-text-on-media);
+  --ui-logo-text: var(--color-ui-bg-media);
+}
+
+@utility ground-ui-brand {
+  @apply web-ground-solid;
+}

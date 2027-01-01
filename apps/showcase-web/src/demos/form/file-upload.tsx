@@ -97,7 +97,7 @@ export function FileUploadDemo() {
         />
         <div className="flex gap-3">
           <Button type="submit">提交</Button>
-          <Button type="reset" variant="elevated">
+          <Button type="reset" variant="secondary">
             重置
           </Button>
         </div>

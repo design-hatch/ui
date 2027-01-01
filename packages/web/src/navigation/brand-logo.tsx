@@ -5,8 +5,6 @@ export type BrandLogoProps = {
   name: string;
   /** 只画图形，名称留给读屏念 */
   markOnly?: boolean;
-  /** 白色的，用在照片和深色画面上 */
-  inverse?: boolean;
 };
 
 /**
@@ -14,17 +12,12 @@ export type BrandLogoProps = {
  * 现在画的是共享库默认的商标，照 design/foundations/logos/brand/symbol.svg。
  * 项目换成自己的商标时改这个文件，用到它的地方会一起变
  */
-export function BrandLogo({ name, markOnly = false, inverse = false }: BrandLogoProps) {
+export function BrandLogo({ name, markOnly = false }: BrandLogoProps) {
   return (
     <span className="inline-flex shrink-0 items-center gap-2">
       <span
         aria-hidden
-        className={cx(
-          "inline-flex size-8 shrink-0 items-center justify-center rounded-ui-md",
-          inverse
-            ? "bg-ui-text-on-media text-ui-bg-media"
-            : "bg-ui-brand-solid text-ui-brand-on-solid",
-        )}
+        className="inline-flex size-8 shrink-0 items-center justify-center rounded-ui-md bg-(--ui-logo-bg) text-(--ui-logo-text)"
       >
         <svg viewBox="0 0 100 100" fill="currentColor" className="size-4.5">
           <path d="M22 0H38A8 8 0 0 1 46 8V46A8 8 0 0 0 54 54H92A8 8 0 0 1 100 62V78A22 22 0 0 1 78 100H22A22 22 0 0 1 0 78V22A22 22 0 0 1 22 0Z" />
@@ -33,8 +26,7 @@ export function BrandLogo({ name, markOnly = false, inverse = false }: BrandLogo
       </span>
       <span
         className={cx(
-          "text-ui-xl font-bold whitespace-nowrap",
-          inverse ? "text-ui-text-on-media" : "text-ui-text-primary",
+          "text-ui-xl font-bold whitespace-nowrap text-(--ui-ground-text)",
           markOnly && "sr-only",
         )}
       >

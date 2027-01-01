@@ -45,7 +45,7 @@ export function LanguageMenu({ languages, current }: LanguageMenuProps) {
         >
           <Menu.Popup
             className={cx(
-              "flex w-50 flex-col gap-0.5 rounded-ui-2xl bg-ui-bg-raised p-2 shadow-ui-lg outline-none forced-colors:border",
+              "flex w-50 flex-col gap-0.5 rounded-ui-2xl ground-ui-raised bg-ui-bg-raised p-2 shadow-ui-lg outline-none forced-colors:border",
               popMotion,
             )}
           >

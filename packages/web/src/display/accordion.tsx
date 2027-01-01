@@ -31,7 +31,7 @@ export function Accordion({ single = false, className, ...props }: AccordionProp
       multiple={!single}
       hiddenUntilFound
       className={cx(
-        "flex w-full flex-col rounded-ui-3xl bg-ui-bg-surface px-6 py-2 shadow-ui-sm forced-colors:border",
+        "flex w-full flex-col rounded-ui-3xl ground-ui-surface bg-ui-bg-surface px-6 py-2 shadow-ui-sm forced-colors:border",
         className,
       )}
     />

@@ -24,7 +24,7 @@ export function DeviceFrame({
       // 外框和屏幕的圆角照手机的样子定，主题里没有这两个
       <div
         className={cx(
-          "h-136 w-66 shrink-0 rounded-[44px] bg-ui-bg-raised p-2 shadow-ui-lg forced-colors:border",
+          "h-136 w-66 shrink-0 rounded-[44px] ground-ui-raised bg-ui-bg-raised p-2 shadow-ui-lg forced-colors:border",
           className,
         )}
       >
@@ -34,7 +34,7 @@ export function DeviceFrame({
   return (
     <div
       className={cx(
-        "flex flex-col overflow-hidden rounded-ui-2xl bg-ui-bg-raised shadow-ui-lg forced-colors:border",
+        "flex flex-col overflow-hidden rounded-ui-2xl ground-ui-raised bg-ui-bg-raised shadow-ui-lg forced-colors:border",
         className,
       )}
     >

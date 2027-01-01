@@ -12,7 +12,7 @@ export const ReadingPanel = ({
   children: ReactNode;
 }) => (
   <div className={cx(pageWidth, "pt-4 ui-tablet:pt-6 ui-desktop:pt-8", className)}>
-    <article className="flex flex-col gap-8 rounded-ui-3xl bg-ui-bg-surface px-5 py-6 shadow-ui-sm ui-tablet:gap-12 ui-tablet:p-10 ui-desktop:px-8 ui-desktop:py-16">
+    <article className="flex flex-col gap-8 rounded-ui-3xl ground-ui-surface bg-ui-bg-surface px-5 py-6 shadow-ui-sm ui-tablet:gap-12 ui-tablet:p-10 ui-desktop:px-8 ui-desktop:py-16">
       {children}
     </article>
   </div>

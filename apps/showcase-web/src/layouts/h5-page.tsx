@@ -28,7 +28,7 @@ export const H5Middle = ({ children }: { children: ReactNode }) => (
 export const BottomBar = ({ children }: { children: ReactNode }) => (
   <div
     data-bottom-bar
-    className="sticky bottom-0 z-10 flex items-center gap-4 border-t border-ui-border-subtle bg-ui-bg-raised px-4 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))]"
+    className="sticky bottom-0 z-10 flex items-center gap-4 border-t border-ui-border-subtle ground-ui-raised bg-ui-bg-raised px-4 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))]"
   >
     {children}
   </div>

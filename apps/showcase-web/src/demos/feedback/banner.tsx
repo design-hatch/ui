@@ -38,7 +38,7 @@ export function BannerDemo() {
         />
         <Banner title="只有标题，没有说明和链接" />
       </div>
-      <Button variant="elevated" onClick={() => setRound(round + 1)}>
+      <Button variant="secondary" onClick={() => setRound(round + 1)}>
         把关掉的放回来
       </Button>
       <div className="w-full max-w-120">
@@ -50,13 +50,7 @@ export function BannerDemo() {
             permanent
             className="mb-6"
           />
-          <TextField
-            on="panel"
-            id="banner-phone"
-            label="手机号"
-            type="tel"
-            placeholder="请输入手机号"
-          />
+          <TextField id="banner-phone" label="手机号" type="tel" placeholder="请输入手机号" />
         </White>
       </div>
     </div>

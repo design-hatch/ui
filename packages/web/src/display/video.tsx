@@ -99,7 +99,7 @@ function Player({ src, title, poster, captions, duration, crossOrigin, className
         if (stage === "loading" || fresh) event.preventDefault();
       }}
       className={cx(
-        "relative aspect-video w-full min-w-0 rounded-ui-2xl bg-ui-bg-media *:rounded-[inherit] forced-colors:border",
+        "relative aspect-video w-full min-w-0 rounded-ui-2xl ground-ui-media bg-ui-bg-media *:rounded-[inherit] forced-colors:border",
         className,
       )}
     >
@@ -171,7 +171,7 @@ function Player({ src, title, poster, captions, duration, crossOrigin, className
           <p role="alert" className="text-ui-md text-ui-text-on-media">
             视频无法播放，请稍后重试
           </p>
-          <Button ref={retry} variant="inverse" size="md" onClick={start}>
+          <Button ref={retry} size="md" onClick={start}>
             重试
           </Button>
         </div>

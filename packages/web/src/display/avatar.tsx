@@ -19,7 +19,7 @@ export type AvatarProps = {
   /** 没有姓名可取的，用写好的图标，例如 <UserRound /> */
   icon?: ReactNode;
   size?: keyof typeof SIZES;
-  /** 右下角的绿点，表示在线。描边是白板的颜色，要放在白板或卡片上 */
+  /** 右下角的绿点，表示在线。描边跟着下面的底色 */
   online?: boolean;
   /** 旁边没有写姓名时传 true，让读屏念出来 */
   labelled?: boolean;
@@ -64,7 +64,7 @@ export function Avatar({
       {online && (
         <span
           className={cx(
-            "absolute right-0 bottom-0 rounded-ui-full bg-ui-success-solid ring-2 ring-ui-bg-surface forced-colors:bg-[Highlight]",
+            "absolute right-0 bottom-0 rounded-ui-full bg-ui-success-solid ring-2 ring-(--ui-ground) forced-colors:bg-[Highlight]",
             look.dot,
           )}
         />

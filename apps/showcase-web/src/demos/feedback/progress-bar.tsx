@@ -25,7 +25,7 @@ export function ProgressBarDemo() {
           value={value}
           state={done ? "success" : "running"}
         />
-        <Button size="md" variant="elevated" onClick={() => setValue(0)}>
+        <Button size="md" variant="secondary" onClick={() => setValue(0)}>
           重新开始
         </Button>
       </div>

@@ -36,7 +36,6 @@
     "./download-button": "./src/marketing/download-button.tsx",
     "./feature-card": "./src/marketing/feature-card.tsx",
     "./feature-icon": "./src/basic/feature-icon.tsx",
-    "./field-box": "./src/common/field-box.ts",
     "./file-upload": "./src/form/file-upload.tsx",
     "./icon-button": "./src/basic/icon-button.tsx",
     "./image": "./src/display/image.tsx",

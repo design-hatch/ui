@@ -4,7 +4,7 @@ import { OTPField } from "@base-ui/react/otp-field";
 import { type Ref, type SyntheticEvent, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import { Field, type FieldTexts } from "../parts/field.tsx";
-import { fieldBox } from "../common/field-box.ts";
+import { fieldBox } from "../parts/field-box.ts";
 import { cx } from "../common/lib.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
 
@@ -41,7 +41,6 @@ export function OtpField({
   label = "验证码",
   description,
   error,
-  on = "page",
   value,
   defaultValue = "",
   onValueChange,
@@ -133,7 +132,7 @@ export function OtpField({
             aria-label={index === 0 ? undefined : `第 ${index + 1} 位，共 ${length} 位`}
             className={cx(
               "h-14 min-w-0 flex-1 rounded-ui-xl text-center font-ui-number text-ui-3xl leading-ui-tight font-semibold caret-ui-border-focus",
-              fieldBox({ on, error: Boolean(error), disabled, focus: "self" }),
+              fieldBox({ error: Boolean(error), disabled, focus: "self" }),
             )}
           />
         ))}

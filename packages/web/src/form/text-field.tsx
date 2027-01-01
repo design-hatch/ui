@@ -4,7 +4,7 @@ import { Input } from "@base-ui/react/input";
 import type { ComponentProps, ReactNode } from "react";
 import { ClearButton } from "../parts/clear-button.tsx";
 import { Field, type FieldTexts } from "../parts/field.tsx";
-import { fieldBox, fieldIcon, fieldInput } from "../common/field-box.ts";
+import { fieldBox, fieldIcon, fieldInput } from "../parts/field-box.ts";
 import { IconSlot } from "../parts/icon-slot.tsx";
 import { cx } from "../common/lib.ts";
 
@@ -27,7 +27,6 @@ export function TextField({
   label,
   description,
   error,
-  on = "page",
   icon,
   clearable = true,
   required,
@@ -49,7 +48,7 @@ export function TextField({
       <div
         className={cx(
           "flex h-12 items-center rounded-ui-xl",
-          fieldBox({ on, error: Boolean(error), disabled, readOnly }),
+          fieldBox({ error: Boolean(error), disabled, readOnly }),
         )}
       >
         {icon && (
@@ -67,11 +66,7 @@ export function TextField({
           readOnly={readOnly}
           // 清除图标靠占位文字在不在，判断里面有没有字，所以没有占位文字时也要留一个空格
           placeholder={placeholder ?? " "}
-          className={cx(
-            "peer h-full rounded-[inherit] pr-4",
-            icon ? "pl-11" : "pl-4",
-            fieldInput(on),
-          )}
+          className={cx("peer h-full rounded-[inherit] pr-4", icon ? "pl-11" : "pl-4", fieldInput)}
         />
         {clearable && !disabled && !readOnly && (
           <ClearButton className="mr-4 -ml-2 hidden peer-[:focus:not(:placeholder-shown)]:block" />

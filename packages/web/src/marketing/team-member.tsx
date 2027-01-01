@@ -36,7 +36,7 @@ export function TeamMember(props: TeamMemberProps) {
   );
   if (props.variant === "avatar")
     return (
-      <figure className="flex min-w-0 flex-col items-center gap-4 rounded-ui-3xl bg-ui-bg-surface p-6 text-center text-balance shadow-ui-sm forced-colors:border">
+      <figure className="flex min-w-0 flex-col items-center gap-4 rounded-ui-3xl ground-ui-surface bg-ui-bg-surface p-6 text-center text-balance shadow-ui-sm forced-colors:border">
         <Avatar name={name} src={props.avatar} size="xl" />
         {text}
       </figure>

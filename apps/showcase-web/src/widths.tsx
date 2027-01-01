@@ -12,8 +12,8 @@ const WIDTHS = [
 export function Widths({ name }: { name: string }) {
   const [width, setWidth] = useState(375);
   return (
-    <div className="flex h-dvh flex-col bg-ui-bg-sunken">
-      <div className="flex shrink-0 flex-wrap items-center gap-4 bg-ui-bg-raised px-6 py-3 text-ui-md">
+    <div className="flex h-dvh flex-col ground-ui-sunken bg-ui-bg-sunken">
+      <div className="flex shrink-0 flex-wrap items-center gap-4 ground-ui-raised bg-ui-bg-raised px-6 py-3 text-ui-md">
         <Link href="/layouts" variant="muted">
           回到目录
         </Link>

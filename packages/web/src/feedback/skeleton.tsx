@@ -65,7 +65,7 @@ export function Skeleton({ type = "text", label, className }: SkeletonProps) {
       <SkeletonGroup
         label={label}
         className={cx(
-          "overflow-hidden rounded-ui-3xl bg-ui-bg-surface shadow-ui-sm forced-colors:border",
+          "overflow-hidden rounded-ui-3xl ground-ui-surface bg-ui-bg-surface shadow-ui-sm forced-colors:border",
           className,
         )}
       >

@@ -47,7 +47,12 @@ export const Panel = ({
   className?: string;
   children: ReactNode;
 }) => (
-  <div className={cx("w-full rounded-ui-3xl bg-ui-bg-surface shadow-ui-sm", className)}>
+  <div
+    className={cx(
+      "w-full rounded-ui-3xl ground-ui-surface bg-ui-bg-surface shadow-ui-sm",
+      className,
+    )}
+  >
     {children}
   </div>
 );

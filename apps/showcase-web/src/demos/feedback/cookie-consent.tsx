@@ -28,12 +28,12 @@ export function CookieConsentDemo() {
   return (
     <div className="flex flex-col gap-4">
       <Row label="第一次访问">
-        <Button variant="elevated" onClick={show("simple")}>
+        <Button variant="secondary" onClick={show("simple")}>
           打开简要
         </Button>
       </Row>
       <Row label="从页脚重新打开">
-        <Button variant="elevated" onClick={show("detail")}>
+        <Button variant="secondary" onClick={show("detail")}>
           Cookie 设置
         </Button>
       </Row>

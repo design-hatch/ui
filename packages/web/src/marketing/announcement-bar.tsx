@@ -10,10 +10,9 @@ import { dismissMotion } from "../parts/transitions.ts";
 
 const TONES = {
   solid: {
-    bar: "bg-ui-brand-solid text-ui-brand-on-solid",
-    link: "focus-visible:outline-ui-brand-on-solid",
-    close:
-      "hover:bg-ui-brand-solid-hover active:bg-ui-brand-solid-pressed focus-visible:outline-ui-brand-on-solid",
+    bar: "ground-ui-brand bg-ui-brand-solid text-ui-brand-on-solid",
+    link: "",
+    close: "hover:bg-ui-brand-solid-hover active:bg-ui-brand-solid-pressed",
   },
   subtle: {
     bar: "bg-ui-brand-muted text-ui-text-primary",

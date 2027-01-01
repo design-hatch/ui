@@ -109,7 +109,7 @@ export function FeatureCard(props: FeatureCardProps) {
     </>
   );
   const box = cx(
-    "relative flex flex-col rounded-ui-3xl bg-ui-bg-surface shadow-ui-sm forced-colors:border",
+    "relative flex flex-col rounded-ui-3xl ground-ui-surface bg-ui-bg-surface shadow-ui-sm forced-colors:border",
     href !== undefined && "group/card transition-shadow duration-ui-fast hover:shadow-ui-md",
   );
   if (props.variant === "media")

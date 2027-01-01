@@ -140,15 +140,16 @@ test("输入框的说明里能放列表，外面不是 <p>", async () => {
 });
 
 test("输入框出错时只有红色描边，不会被悬停、只读的灰色描边盖掉", async () => {
-  const { fieldBox } = (await vite.ssrLoadModule("@ui/web/field-box")) as {
+  const { fieldBox } = (await vite.ssrLoadModule(join(ui, "parts/field-box.ts"))) as {
     fieldBox: (look: object) => string;
   };
-  for (const on of ["page", "panel", "auto"])
-    for (const readOnly of [false, true]) {
-      const box = fieldBox({ on, readOnly, error: true });
-      assert.match(box, /inset-ring-ui-error-text/);
-      assert.doesNotMatch(box, /border-default/, `${on} ${readOnly}`);
-    }
+  for (const readOnly of [false, true]) {
+    const ring = /--ui-field-(hover|readonly)-ring/;
+    assert.match(fieldBox({ readOnly }), ring);
+    const box = fieldBox({ readOnly, error: true });
+    assert.match(box, /inset-ring-ui-error-text/);
+    assert.doesNotMatch(box, ring, `只读：${readOnly}`);
+  }
 });
 
 test("订阅成功以前，读屏要念的结果区域已经在页面里，是空的", async () => {

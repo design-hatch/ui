@@ -154,7 +154,7 @@ function Panel<Value extends string>({
   const all = options.map((option) => option.value);
   const heading = "text-ui-text-primary wrap-anywhere";
   const card =
-    "mx-auto flex max-h-[calc(100dvh-2rem)] flex-col gap-5 overflow-y-auto rounded-ui-3xl bg-ui-bg-raised p-5 shadow-ui-lg in-data-shown:pointer-events-auto forced-colors:border";
+    "mx-auto flex max-h-[calc(100dvh-2rem)] flex-col gap-5 overflow-y-auto rounded-ui-3xl ground-ui-raised bg-ui-bg-raised p-5 shadow-ui-lg in-data-shown:pointer-events-auto forced-colors:border";
   const onlyNecessary = (
     <Button
       variant="secondary"

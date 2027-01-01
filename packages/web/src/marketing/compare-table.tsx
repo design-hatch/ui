@@ -65,7 +65,7 @@ function FullTable({ label, plans, groups }: Required<CompareTableProps>) {
   const actions = plans.some(({ action }) => action);
   const lastRow = groups.at(-1)?.rows.at(-1);
   return (
-    <div className="w-full rounded-ui-3xl bg-ui-bg-surface p-8 shadow-ui-sm max-ui-tablet:hidden forced-colors:border">
+    <div className="w-full rounded-ui-3xl ground-ui-surface bg-ui-bg-surface p-8 shadow-ui-sm max-ui-tablet:hidden forced-colors:border">
       {/* 每一列都留了最小的宽度，方案多、按钮的字长时放不下，在里面横向滑动。多出来的 1 给按钮的焦点描边 */}
       <SideScroller label={label} className="-m-1 rounded-ui-md p-1">
         <table className="w-full border-separate border-spacing-0 text-ui-lg wrap-anywhere text-ui-text-primary">
@@ -190,7 +190,7 @@ function OneByOne({ label, plans, groups }: Required<CompareTableProps>) {
           fill
         />
       )}
-      <div className="relative rounded-ui-3xl bg-ui-bg-surface px-5 pt-2 pb-4 shadow-ui-sm forced-colors:border">
+      <div className="relative rounded-ui-3xl ground-ui-surface bg-ui-bg-surface px-5 pt-2 pb-4 shadow-ui-sm forced-colors:border">
         {plans.map(({ value, ...plan }) => (
           <FoundPanel key={value} hidden={value !== current} onFound={() => setWanted(value)}>
             <table className="w-full table-fixed border-separate border-spacing-0 text-ui-lg wrap-anywhere text-ui-text-primary">

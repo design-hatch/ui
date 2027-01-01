@@ -5,7 +5,7 @@ import { cx, focusRing, layer, layerHover } from "../common/lib.ts";
 import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
 import { Spinner, type SpinnerProps } from "../feedback/spinner.tsx";
 
-export type ButtonVariant = "primary" | "secondary" | "elevated" | "ghost" | "inverse" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "md" | "lg" | "xl";
 
 type Look = {
@@ -14,7 +14,7 @@ type Look = {
   /** 能点的时候才加：悬停、按下 */
   live: string;
   disabled: string;
-  spinner: SpinnerProps["tone"];
+  spinner: Pick<SpinnerProps, "tone" | "className">;
 };
 
 const softLive = cx(layer, layerHover);
@@ -22,44 +22,28 @@ const gray = "bg-ui-bg-disabled text-ui-text-disabled";
 
 const LOOKS: Record<ButtonVariant, Look> = {
   primary: {
-    rest: "bg-ui-brand-solid text-ui-brand-on-solid",
-    live: "transition-colors duration-ui-fast hover:bg-ui-brand-solid-hover active:bg-ui-brand-solid-pressed",
-    disabled: gray,
-    spinner: "inverse",
+    rest: "bg-(--ui-solid-bg) text-(--ui-solid-text)",
+    live: "transition-colors duration-ui-fast hover:bg-(--ui-solid-bg-hover) active:bg-(--ui-solid-bg-pressed)",
+    disabled: "bg-(--ui-solid-disabled-bg) text-(--ui-solid-disabled-text)",
+    spinner: { tone: "inverse", className: "text-(--ui-solid-spinner)" },
   },
   secondary: {
-    rest: "bg-ui-brand-muted text-ui-brand-text",
+    rest: "bg-(--ui-soft-bg) text-(--ui-soft-text) shadow-(--ui-soft-shadow)",
     live: softLive,
     disabled: gray,
-    spinner: "brand",
-  },
-  elevated: {
-    rest: "bg-ui-bg-raised text-ui-text-primary shadow-ui-sm",
-    live: softLive,
-    disabled: gray,
-    spinner: "neutral",
+    spinner: { className: "text-(--ui-soft-spinner)" },
   },
   ghost: {
-    rest: "text-ui-brand-text",
+    rest: "text-(--ui-link-text)",
     live: softLive,
     disabled: "text-ui-text-disabled",
-    spinner: "brand",
-  },
-  inverse: {
-    rest: "bg-ui-brand-on-solid text-ui-brand-solid",
-    // 白底在深色下也不变，叠的颜色不能跟着主题换成白的
-    live: cx(
-      layer,
-      "hover:after:bg-(--ui-palette-neutral-900)/4 active:after:bg-(--ui-palette-neutral-900)/9 focus-visible:outline-ui-brand-on-solid",
-    ),
-    disabled: "bg-ui-brand-on-solid text-ui-brand-solid opacity-40",
-    spinner: "brand",
+    spinner: {},
   },
   danger: {
     rest: "bg-ui-error-solid text-ui-error-on-solid",
     live: "transition-colors duration-ui-fast hover:bg-ui-error-solid-hover active:bg-ui-error-solid-pressed",
     disabled: gray,
-    spinner: "inverse",
+    spinner: { tone: "inverse" },
   },
 };
 
@@ -113,7 +97,7 @@ export type ButtonProps = ActionProps | LinkProps;
 
 /**
  * 按钮 Button。一屏只放一个 primary，页面上同一个行动始终用同一句文案。
- * 首屏和行动引导用 xl，表单和卡片用 lg，顶部导航用 md。elevated 只放在页面底色上，白色面板里的次要操作用 secondary
+ * 首屏和行动引导用 xl，表单和卡片用 lg，顶部导航用 md。放在白色面板、照片、品牌色上时自己换颜色，见 docs/conventions.md
  */
 export function Button(props: ButtonProps) {
   if (props.href !== undefined) {
@@ -162,7 +146,7 @@ export function Button(props: ButtonProps) {
       }
     >
       {loading && !disabled ? (
-        <Spinner size={iconSize} tone={look.spinner} />
+        <Spinner size={iconSize} {...look.spinner} />
       ) : (
         icon && <IconSlot size={iconSize}>{icon}</IconSlot>
       )}

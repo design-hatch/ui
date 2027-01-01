@@ -11,7 +11,7 @@ export const AccountPage = ({
 }) => (
   <SimplePage homeHref={homeHref}>
     <div className="flex flex-1 flex-col items-center px-4 pt-10 pb-10 ui-tablet:justify-center ui-tablet:pt-2 ui-tablet:pb-22">
-      <div className="flex w-full flex-col gap-6 ui-tablet:w-110 ui-tablet:rounded-ui-3xl ui-tablet:bg-ui-bg-surface ui-tablet:p-10 ui-tablet:shadow-ui-sm">
+      <div className="flex w-full flex-col gap-6 ui-tablet:w-110 ui-tablet:rounded-ui-3xl ground-ui-page ui-tablet:ground-ui-surface ui-tablet:bg-ui-bg-surface ui-tablet:p-10 ui-tablet:shadow-ui-sm">
         {children}
       </div>
     </div>

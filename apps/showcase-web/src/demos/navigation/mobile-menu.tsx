@@ -8,7 +8,7 @@ export function MobileMenuDemo() {
   const [open, setOpen] = useState(false);
   return (
     <div className="flex">
-      <Button variant="elevated" onClick={() => setOpen(true)}>
+      <Button variant="secondary" onClick={() => setOpen(true)}>
         打开菜单
       </Button>
       <MobileMenu

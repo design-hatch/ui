@@ -6,10 +6,10 @@ import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
 const LOOKS = {
   // 按下不换字的颜色，只垫一层底：实色底的那几个颜色拿来写字，深色下看不清
   inline:
-    "text-ui-brand-text underline underline-offset-4 hover:decoration-2 active:bg-ui-bg-pressed",
+    "text-(--ui-link-text) underline underline-offset-4 hover:decoration-2 active:bg-ui-bg-pressed",
   arrow:
-    "group/link inline-flex items-center gap-1 text-ui-lg font-semibold text-ui-brand-text active:bg-ui-bg-pressed",
-  muted: "text-ui-md text-ui-text-secondary hover:text-ui-text-primary",
+    "group/link inline-flex items-center gap-1 text-ui-lg font-semibold text-(--ui-link-text) active:bg-ui-bg-pressed",
+  muted: "text-ui-md text-(--ui-ground-text-secondary) hover:text-(--ui-ground-text)",
 };
 
 export type LinkProps = Omit<NavLinkProps, "className" | "style" | "children"> & {
@@ -50,7 +50,7 @@ export function CardMore({ external, children }: { external?: boolean; children:
   return (
     <span
       aria-hidden
-      className="inline-flex items-center gap-1 text-ui-lg font-semibold text-ui-brand-text"
+      className="inline-flex items-center gap-1 text-ui-lg font-semibold text-(--ui-link-text)"
     >
       {children}
       <Arrow external={external} hover="card" />

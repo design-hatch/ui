@@ -3,7 +3,7 @@
 import { Field as BaseField } from "@base-ui/react/field";
 import { type ComponentProps, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import { Field, type FieldTexts } from "../parts/field.tsx";
-import { fieldBox, fieldInput } from "../common/field-box.ts";
+import { fieldBox, fieldInput } from "../parts/field-box.ts";
 import { cx } from "../common/lib.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
 
@@ -26,7 +26,6 @@ export function TextArea({
   label,
   description,
   error,
-  on = "page",
   value,
   defaultValue,
   onValueChange,
@@ -78,7 +77,7 @@ export function TextArea({
       <div
         className={cx(
           "grid rounded-ui-xl *:[grid-area:1/1]",
-          fieldBox({ on, error: Boolean(error), disabled, readOnly }),
+          fieldBox({ error: Boolean(error), disabled, readOnly }),
         )}
       >
         {/* 同样的文字垫在下面，把外框撑到放得下的高度 */}
@@ -103,7 +102,7 @@ export function TextArea({
           render={<textarea rows={rows} />}
           className={cx(
             "h-full resize-none overflow-hidden rounded-[inherit] px-4 py-3",
-            fieldInput(on),
+            fieldInput,
           )}
         />
       </div>

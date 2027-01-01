@@ -36,7 +36,7 @@ export const SharedDoc = ({
           <p className="text-ui-md text-ui-text-secondary">{sharer.time}</p>
         </div>
       </div>
-      <article className="flex flex-1 flex-col gap-4 rounded-ui-3xl bg-ui-bg-surface p-6 shadow-ui-sm">
+      <article className="flex flex-1 flex-col gap-4 rounded-ui-3xl ground-ui-surface bg-ui-bg-surface p-6 shadow-ui-sm">
         <h1 className="text-ui-3xl leading-ui-snug font-bold wrap-anywhere">{title}</h1>
         <div className="flex items-center gap-2 text-ui-sm text-ui-text-secondary">
           {editors.slice(0, 3).map((name) => (

@@ -24,7 +24,7 @@ export function LayoutList() {
                       <Link
                         to="/layout/$name"
                         params={{ name }}
-                        className={buttonClass({ variant: "elevated", size: "md" })}
+                        className={buttonClass({ variant: "secondary", size: "md" })}
                       >
                         {state}
                       </Link>

@@ -31,7 +31,7 @@ export function ShareGuide({
           onClick={() => onOpenChange(false)}
           className={cx(
             // 遮罩叠三层，底下的页面几乎看不见，字才读得清
-            "fixed inset-0 z-50 flex flex-col overflow-y-auto bg-ui-bg-overlay bg-[linear-gradient(var(--color-ui-bg-overlay),var(--color-ui-bg-overlay)),linear-gradient(var(--color-ui-bg-overlay),var(--color-ui-bg-overlay))] px-6 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))] outline-none forced-colors:bg-[Canvas]",
+            "fixed inset-0 z-50 flex flex-col overflow-y-auto ground-ui-media bg-ui-bg-overlay bg-[linear-gradient(var(--color-ui-bg-overlay),var(--color-ui-bg-overlay)),linear-gradient(var(--color-ui-bg-overlay),var(--color-ui-bg-overlay))] px-6 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))] outline-none forced-colors:bg-[Canvas]",
             coverMotion,
           )}
         >
@@ -54,9 +54,7 @@ export function ShareGuide({
             <Dialog.Description className="text-ui-lg">{description}</Dialog.Description>
           </div>
           {/* 不用自己关：点哪里都会关 */}
-          <Button variant="inverse" className="mt-auto self-center">
-            知道了
-          </Button>
+          <Button className="mt-auto self-center">知道了</Button>
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

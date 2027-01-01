@@ -27,7 +27,7 @@ export const EventSignUpDone = ({
   <H5Page>
     <div className="flex flex-col gap-8 px-4 pt-16 pb-8">
       <PageState type="success" title="报名成功" description="活动前一天会发短信提醒你。" />
-      <dl className="flex flex-col gap-4 rounded-ui-3xl bg-ui-bg-surface p-6 text-ui-md shadow-ui-sm">
+      <dl className="flex flex-col gap-4 rounded-ui-3xl ground-ui-surface bg-ui-bg-surface p-6 text-ui-md shadow-ui-sm">
         {[
           ["时间", time],
           ["地点", place],

@@ -91,7 +91,6 @@ function EmailForm({
       {!ready && <button type="submit" disabled hidden />}
       <TextField
         {...field("email")}
-        on="auto"
         label="邮箱"
         type="email"
         autoComplete="username"

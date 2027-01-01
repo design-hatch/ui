@@ -7,7 +7,7 @@ export function ShareGuideDemo() {
   const [open, setOpen] = useState(false);
   return (
     <div className="flex">
-      <Button variant="elevated" onClick={() => setOpen(true)}>
+      <Button variant="secondary" onClick={() => setOpen(true)}>
         分享给朋友
       </Button>
       <ShareGuide open={open} onOpenChange={setOpen} />

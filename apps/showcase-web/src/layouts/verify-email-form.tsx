@@ -82,7 +82,6 @@ export function VerifyEmailForm({ resendIn = WAIT, onVerify, onResend }: VerifyE
       <div className="flex flex-col gap-1.5">
         <OtpField
           ref={box}
-          on="auto"
           name="code"
           length={LENGTH}
           value={code}

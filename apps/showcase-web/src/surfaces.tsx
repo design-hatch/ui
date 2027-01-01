@@ -1,15 +1,14 @@
 import type { ReactNode } from "react";
-import type { Surface } from "@ui/web/field-box";
 import { White } from "./row";
 
 /** 同一组样子在页面底色和白色面板上各放一遍，每格最宽 360，和设计稿一样 */
-export function Surfaces({ children }: { children: (on: Surface) => ReactNode }) {
+export function Surfaces({ children }: { children: ReactNode }) {
   const grid = "grid grid-cols-1 items-start gap-6 ui-tablet:grid-cols-2 ui-desktop:grid-cols-3";
   return (
     <div className="flex flex-col gap-8">
-      <div className={grid}>{children("page")}</div>
+      <div className={grid}>{children}</div>
       <White>
-        <div className={grid}>{children("panel")}</div>
+        <div className={grid}>{children}</div>
       </White>
     </div>
   );

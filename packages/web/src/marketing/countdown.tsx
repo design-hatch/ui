@@ -19,8 +19,6 @@ export type CountdownProps = {
    * 不传时按访客的钟算，数字要等脚本接上才出来，之前显示“--”
    */
   now?: Moment;
-  /** 放在页面底色上，还是品牌色的底上 */
-  on?: keyof typeof LOOKS;
   /** 到点后换成的说明，例如“活动已于 12月31日结束” */
   ended: ReactNode;
   /**
@@ -34,32 +32,12 @@ export type CountdownProps = {
   className?: string;
 };
 
-const LOOKS = {
-  page: {
-    box: "bg-ui-bg-surface text-ui-text-primary shadow-ui-sm",
-    text: "text-ui-text-secondary",
-  },
-  brand: {
-    box: "bg-ui-brand-on-solid text-ui-brand-solid",
-    text: "text-ui-brand-on-solid",
-  },
-} as const;
-
 /** 倒计时 Countdown：只用在真的会截止的活动上。到点后换成结束说明，不重新开始 */
-export function Countdown({
-  to,
-  now,
-  on = "page",
-  ended,
-  onEnd,
-  label = "还剩",
-  className,
-}: CountdownProps) {
+export function Countdown({ to, now, ended, onEnd, label = "还剩", className }: CountdownProps) {
   const end = new Date(to).getTime();
   const left = useSecondsLeft(end, now === undefined ? Number.NaN : new Date(now).getTime(), onEnd);
   // 时间写错了，不显示数字，也不说成已经结束
   if (Number.isNaN(end)) return null;
-  const look = LOOKS[on];
   const over = left === 0;
   const parts = split(left);
   return (
@@ -69,15 +47,10 @@ export function Countdown({
         <div aria-hidden className="flex gap-3">
           {parts.map(([unit, value]) => (
             <div key={unit} className="flex flex-1 flex-col items-center gap-1">
-              <span
-                className={cx(
-                  "flex min-h-16 w-full items-center justify-center rounded-ui-xl px-1 font-ui-number text-ui-4xl leading-ui-tight font-bold tabular-nums forced-colors:border",
-                  look.box,
-                )}
-              >
+              <span className="flex min-h-16 w-full items-center justify-center rounded-ui-xl bg-(--ui-tile-bg) px-1 font-ui-number text-ui-4xl leading-ui-tight font-bold text-(--ui-tile-text) tabular-nums shadow-(--ui-tile-shadow) forced-colors:border">
                 {value === undefined ? "--" : String(value).padStart(2, "0")}
               </span>
-              <span className={cx("text-ui-sm", look.text)}>{unit}</span>
+              <span className="text-ui-sm text-(--ui-ground-text-secondary)">{unit}</span>
             </div>
           ))}
         </div>
@@ -86,7 +59,9 @@ export function Countdown({
       <div
         role="status"
         className={
-          over ? cx("flex items-start gap-3 text-ui-lg font-medium", look.text) : "sr-only"
+          over
+            ? "flex items-start gap-3 text-ui-lg font-medium text-(--ui-ground-text-secondary)"
+            : "sr-only"
         }
       >
         {over ? (

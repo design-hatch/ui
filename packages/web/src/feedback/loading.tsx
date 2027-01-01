@@ -61,7 +61,7 @@ function Overlay({ open, label }: { open: boolean; label: string }) {
         <AlertDialog.Viewport className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <AlertDialog.Popup
             className={cx(
-              "relative flex min-h-32 max-w-60 min-w-32 flex-col items-center justify-center gap-3 rounded-ui-3xl bg-ui-bg-raised px-5 py-3 shadow-ui-lg outline-none forced-colors:border",
+              "relative flex min-h-32 max-w-60 min-w-32 flex-col items-center justify-center gap-3 rounded-ui-3xl ground-ui-raised bg-ui-bg-raised px-5 py-3 shadow-ui-lg outline-none forced-colors:border",
               // 贴着边的一圈淡影
               "before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:shadow-ui-sm before:shadow-(color:--ui-shadow-lg-color)",
               motion,

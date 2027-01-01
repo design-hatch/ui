@@ -88,7 +88,7 @@ export function HeroImage({
   image: ReactNode;
 }) {
   return (
-    <section className="relative isolate flex min-h-175 items-end pt-18 pb-10 text-ui-text-on-media ui-tablet:min-h-190 ui-tablet:pb-16 ui-desktop:pb-20">
+    <section className="relative isolate flex min-h-175 items-end ground-ui-media pt-18 pb-10 text-ui-text-on-media ui-tablet:min-h-190 ui-tablet:pb-16 ui-desktop:pb-20">
       <div className="absolute inset-0 -z-1 after:absolute after:inset-0 after:bg-ui-bg-media-overlay *:size-full *:object-cover">
         {image}
       </div>
@@ -133,11 +133,11 @@ const HeroActions = ({
     <div
       className={cx(
         "flex w-full flex-col gap-3 ui-tablet:w-auto ui-tablet:flex-row",
-        media && "dark",
+        media && "dark ground-ui-media",
       )}
     >
-      <HeroButton action={primary} variant={media ? "inverse" : "primary"} />
-      {secondary && <HeroButton action={secondary} variant="elevated" />}
+      <HeroButton action={primary} variant="primary" />
+      {secondary && <HeroButton action={secondary} variant="secondary" />}
     </div>
     {note && <p className={cx("text-ui-md", !media && "text-ui-text-secondary")}>{note}</p>}
   </div>

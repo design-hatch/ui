@@ -85,7 +85,7 @@ function SheetNav({
       <Dialog.Trigger
         render={
           <Button
-            variant="elevated"
+            variant="secondary"
             size="md"
             icon={<List />}
             // 按钮高 40，触摸时点按的区域上下各多 2
@@ -105,7 +105,7 @@ function SheetNav({
         <Dialog.Popup
           onClick={closeOnLink}
           className={cx(
-            "fixed z-50 flex flex-col bg-ui-bg-raised shadow-ui-lg outline-none forced-colors:border",
+            "fixed z-50 flex flex-col ground-ui-raised bg-ui-bg-raised shadow-ui-lg outline-none forced-colors:border",
             "max-ui-tablet:inset-x-0 max-ui-tablet:bottom-0 max-ui-tablet:max-h-[85dvh] max-ui-tablet:rounded-t-ui-3xl",
             "ui-tablet:inset-0 ui-tablet:m-auto ui-tablet:h-fit ui-tablet:max-h-[80dvh] ui-tablet:w-110 ui-tablet:rounded-ui-3xl",
             dialogMotion,

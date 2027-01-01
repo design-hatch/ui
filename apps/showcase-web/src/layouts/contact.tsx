@@ -58,7 +58,7 @@ export function Contact({
               ))}
             </ul>
           </div>
-          <div className="w-full rounded-ui-3xl bg-ui-bg-surface p-6 shadow-ui-sm ui-tablet:p-10 ui-desktop:w-150">
+          <div className="w-full rounded-ui-3xl ground-ui-surface bg-ui-bg-surface p-6 shadow-ui-sm ui-tablet:p-10 ui-desktop:w-150">
             <h2 className="sr-only">写信给我们</h2>
             <ContactForm {...form} />
           </div>

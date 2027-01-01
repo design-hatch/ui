@@ -111,7 +111,7 @@ export function Dialog({
             }
             finalFocus={focusAfterClose && (() => focusAfterClose() ?? true)}
             className={cx(
-              "flex max-h-full w-full flex-col rounded-t-ui-3xl bg-ui-bg-raised shadow-ui-lg outline-none ui-tablet:rounded-ui-3xl forced-colors:border",
+              "flex max-h-full w-full flex-col rounded-t-ui-3xl ground-ui-raised bg-ui-bg-raised shadow-ui-lg outline-none ui-tablet:rounded-ui-3xl forced-colors:border",
               form ? "ui-tablet:max-w-130" : "ui-tablet:max-w-110",
               dialogMotion,
             )}

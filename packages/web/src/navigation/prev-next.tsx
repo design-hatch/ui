@@ -40,7 +40,7 @@ function Card({
       href={href}
       rel={forward ? "next" : "prev"}
       className={cx(
-        "group/card flex min-w-0 items-center gap-4 rounded-ui-2xl bg-ui-bg-surface p-5 shadow-ui-sm transition-shadow duration-ui-fast hover:shadow-ui-md forced-colors:border",
+        "group/card flex min-w-0 items-center gap-4 rounded-ui-2xl ground-ui-surface bg-ui-bg-surface p-5 shadow-ui-sm transition-shadow duration-ui-fast hover:shadow-ui-md forced-colors:border",
         forward && "flex-row-reverse text-right",
         focusEdge,
         // 浏览器给链接的描边默认留 1 的空

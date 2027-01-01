@@ -244,7 +244,7 @@ function Card({
         disabled
           ? "bg-ui-bg-disabled"
           : cx(
-              "cursor-pointer bg-ui-bg-surface shadow-ui-sm hover:shadow-ui-md",
+              "cursor-pointer ground-ui-surface bg-ui-bg-surface shadow-ui-sm hover:shadow-ui-md",
               checked &&
                 "inset-ring-2 inset-ring-ui-border-selected forced-colors:not-has-focus-visible:outline-2 forced-colors:not-has-focus-visible:-outline-offset-2",
             ),

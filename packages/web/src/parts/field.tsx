@@ -2,7 +2,6 @@
 
 import { Field as BaseField } from "@base-ui/react/field";
 import type { ReactNode } from "react";
-import type { Surface } from "../common/field-box.ts";
 import { cx } from "../common/lib.ts";
 import { StatusIcon } from "../feedback/status-icon.tsx";
 
@@ -14,13 +13,11 @@ export type FieldTexts = {
   description?: ReactNode;
   /** 错误文字，出现时替换说明。写清原因和改法，例如“邮箱格式不完整，请检查后重试” */
   error?: ReactNode;
-  /** 放在哪种底上：页面底色用 page，白色面板、卡片和对话框里用 panel，不然看不出边界 */
-  on?: Surface;
   /** 只用来排布，例如 mt-4。宽度默认撑满 */
   className?: string;
 };
 
-type FieldProps = Omit<FieldTexts, "on"> & {
+type FieldProps = FieldTexts & {
   /** 看不见标题，只给读屏念 */
   labelHidden?: boolean;
   /** 标题后面加红色星号。读屏从输入框自己的 required 里念 */

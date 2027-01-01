@@ -4,7 +4,7 @@ import { PasswordFieldPreview as BasePasswordField } from "@base-ui/react/passwo
 import { Eye, EyeOff } from "lucide-react";
 import type { ComponentProps } from "react";
 import { Field, type FieldTexts } from "../parts/field.tsx";
-import { fieldBox, fieldIcon, fieldInput } from "../common/field-box.ts";
+import { fieldBox, fieldIcon, fieldInput } from "../parts/field-box.ts";
 import { cx, focusRing } from "../common/lib.ts";
 
 type RootProps = ComponentProps<typeof BasePasswordField.Root>;
@@ -37,7 +37,6 @@ export function PasswordField({
   label,
   description,
   error,
-  on = "page",
   required,
   disabled,
   readOnly,
@@ -63,14 +62,14 @@ export function PasswordField({
         <div
           className={cx(
             "flex h-12 items-center rounded-ui-xl",
-            fieldBox({ on, error: Boolean(error), disabled, readOnly }),
+            fieldBox({ error: Boolean(error), disabled, readOnly }),
           )}
         >
           <BasePasswordField.Input
             {...rest}
             required={required}
             readOnly={readOnly}
-            className={cx("h-full rounded-[inherit] pr-2 pl-4", fieldInput(on))}
+            className={cx("h-full rounded-[inherit] pr-2 pl-4", fieldInput)}
           />
           <BasePasswordField.Toggle
             aria-label="显示密码"

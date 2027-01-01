@@ -15,33 +15,26 @@ export function SubscribeFieldDemo() {
   return (
     <div className="flex flex-col gap-8">
       <Surfaces>
-        {(on) => (
-          <>
-            <SubscribeField on={on} description={PROMISE} onSubmit={stay} />
-            <SubscribeField
-              on={on}
-              description={PROMISE}
-              defaultValue="name@example.com"
-              loading
-              onSubmit={stay}
-            />
-            <SubscribeField
-              on={on}
-              description={PROMISE}
-              defaultValue="name@example"
-              error="邮箱格式不完整，请检查后重试"
-              onSubmit={stay}
-            />
-            <SubscribeField on={on} success={DONE} description="可以随时退订" />
-            <div className="w-62">
-              <SubscribeField on={on} description="窄到放不下，按钮换行" onSubmit={stay} />
-            </div>
-          </>
-        )}
+        <SubscribeField description={PROMISE} onSubmit={stay} />
+        <SubscribeField
+          description={PROMISE}
+          defaultValue="name@example.com"
+          loading
+          onSubmit={stay}
+        />
+        <SubscribeField
+          description={PROMISE}
+          defaultValue="name@example"
+          error="邮箱格式不完整，请检查后重试"
+          onSubmit={stay}
+        />
+        <SubscribeField success={DONE} description="可以随时退订" />
+        <div className="w-62">
+          <SubscribeField description="窄到放不下，按钮换行" onSubmit={stay} />
+        </div>
       </Surfaces>
       <White>
         <SubscribeField
-          on="panel"
           noValidate
           className="max-w-110"
           value={email}

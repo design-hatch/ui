@@ -107,7 +107,7 @@ export function FeatureSplit({
             {link.label}
           </Link>
         </div>
-        <div className="flex min-h-80 w-full items-center justify-center rounded-ui-3xl bg-ui-bg-sunken p-4 ui-tablet:min-h-110 ui-tablet:p-8 ui-desktop:w-150">
+        <div className="flex min-h-80 w-full items-center justify-center rounded-ui-3xl ground-ui-sunken bg-ui-bg-sunken p-4 ui-tablet:min-h-110 ui-tablet:p-8 ui-desktop:w-150">
           {children}
         </div>
       </div>

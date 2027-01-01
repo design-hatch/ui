@@ -12,16 +12,12 @@ export function SearchFieldDemo() {
   return (
     <div className="flex flex-col gap-8">
       <Surfaces>
-        {(on) => (
-          <>
-            <SearchField on={on} placeholder="搜索文章和帮助" />
-            <SearchField on={on} placeholder="搜索文章和帮助" defaultValue="价格方案" />
-            <SearchField on={on} placeholder="搜索文章和帮助" disabled />
-            <SearchField on={on} size="xl" placeholder="搜索文章和帮助" />
-            <SearchField on={on} size="xl" placeholder="搜索文章和帮助" defaultValue="价格方案" />
-            <SearchField on={on} size="xl" placeholder="搜索文章和帮助" disabled />
-          </>
-        )}
+        <SearchField placeholder="搜索文章和帮助" />
+        <SearchField placeholder="搜索文章和帮助" defaultValue="价格方案" />
+        <SearchField placeholder="搜索文章和帮助" disabled />
+        <SearchField size="xl" placeholder="搜索文章和帮助" />
+        <SearchField size="xl" placeholder="搜索文章和帮助" defaultValue="价格方案" />
+        <SearchField size="xl" placeholder="搜索文章和帮助" disabled />
       </Surfaces>
       <White>
         <div className="flex flex-col gap-6">
@@ -33,11 +29,11 @@ export function SearchFieldDemo() {
               setResult(submitted(event.currentTarget));
             }}
           >
-            <SearchField on="panel" size="xl" name="q" placeholder="按回车或点按钮提交" />
+            <SearchField size="xl" name="q" placeholder="按回车或点按钮提交" />
             <output className="text-ui-sm text-ui-text-secondary">{result}</output>
           </form>
           <div className="flex max-w-90 flex-col gap-3">
-            <SearchField on="panel" placeholder="边写边筛选" value={text} onValueChange={setText} />
+            <SearchField placeholder="边写边筛选" value={text} onValueChange={setText} />
             <ul className="text-ui-lg text-ui-text-primary">
               {found.map((title) => (
                 <li key={title}>{title}</li>

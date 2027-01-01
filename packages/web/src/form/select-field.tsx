@@ -4,7 +4,7 @@ import { Select } from "@base-ui/react/select";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import { type Ref, useId, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import { Field, type FieldTexts } from "../parts/field.tsx";
-import { fieldBox, fieldIcon } from "../common/field-box.ts";
+import { fieldBox, fieldIcon } from "../parts/field-box.ts";
 import { cx, focusInner, layer } from "../common/lib.ts";
 import { popMotion } from "../parts/transitions.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
@@ -49,7 +49,6 @@ export function SelectField<Value extends string>({
   label,
   description,
   error,
-  on = "page",
   options,
   value,
   defaultValue = null,
@@ -133,7 +132,7 @@ export function SelectField<Value extends string>({
             className={cx(
               "group/trigger flex items-center gap-2 px-4 max-ui-tablet:pointer-coarse:hidden",
               BOX,
-              fieldBox({ on, error: invalid, disabled, empty, focus: "trigger" }),
+              fieldBox({ error: invalid, disabled, empty, focus: "trigger" }),
             )}
           >
             <span className="min-w-0 flex-1 truncate">{selected?.label ?? placeholder}</span>
@@ -160,7 +159,7 @@ export function SelectField<Value extends string>({
             className={cx(
               "appearance-none truncate pr-11 pl-4",
               BOX,
-              fieldBox({ on, error: invalid, disabled, empty, focus: "self" }),
+              fieldBox({ error: invalid, disabled, empty, focus: "self" }),
             )}
           >
             <option value={blank} disabled>
@@ -198,7 +197,7 @@ function SelectPanel({ options, labelId }: { options: readonly SelectOption[]; l
       >
         <Select.Popup
           className={cx(
-            "flex max-h-[min(24rem,var(--available-height))] w-(--anchor-width) flex-col overflow-hidden rounded-ui-2xl bg-ui-bg-raised shadow-ui-lg outline-none forced-colors:border",
+            "flex max-h-[min(24rem,var(--available-height))] w-(--anchor-width) flex-col overflow-hidden rounded-ui-2xl ground-ui-raised bg-ui-bg-raised shadow-ui-lg outline-none forced-colors:border",
             popMotion,
           )}
         >

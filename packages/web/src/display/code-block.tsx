@@ -43,7 +43,7 @@ export function CodeBlock({ code, variant = "block", filename, className }: Code
     return (
       <div
         className={cx(
-          "flex min-h-12 min-w-0 items-center gap-3 rounded-ui-xl bg-ui-bg-surface px-4 py-2 shadow-ui-sm forced-colors:border",
+          "flex min-h-12 min-w-0 items-center gap-3 rounded-ui-xl ground-ui-surface bg-ui-bg-surface px-4 py-2 shadow-ui-sm forced-colors:border",
           className,
         )}
       >
@@ -65,7 +65,7 @@ export function CodeBlock({ code, variant = "block", filename, className }: Code
   return (
     <div
       className={cx(
-        "min-w-0 overflow-hidden rounded-ui-2xl bg-ui-bg-surface shadow-ui-sm forced-colors:border",
+        "min-w-0 overflow-hidden rounded-ui-2xl ground-ui-surface bg-ui-bg-surface shadow-ui-sm forced-colors:border",
         className,
       )}
     >

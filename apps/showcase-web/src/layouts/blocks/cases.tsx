@@ -29,7 +29,7 @@ export function Cases({
           </li>
         ))}
       </ul>
-      <Button href={more.href} variant="elevated" className="w-full ui-tablet:w-auto">
+      <Button href={more.href} variant="secondary" className="w-full ui-tablet:w-auto">
         {more.label}
       </Button>
     </Section>
