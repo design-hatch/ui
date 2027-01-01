@@ -4,13 +4,38 @@ import { useDisabled, useSurface } from "../common/environment";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { hasBadge } from "../parts/badge-slot";
 
+/**
+ * 图标按钮的类型，按放在什么上面、有多重要来选
+ *
+ * - `ghost`：透明，没有底色，平时默认用它，例如顶部栏里
+ * - `subtle`：浅底，品牌浅色底，想比透明的醒目一些时用
+ * - `elevated`：白底，白色带影子，盖在封面图、地图上时用
+ * - `primary`：主要，品牌色实心，最重要的操作用，例如发送
+ * - `media`：画面上，半透明的深色底，盖在相机、全屏看图上时用
+ */
 export type IconButtonVariant = "ghost" | "subtle" | "elevated" | "primary" | "media";
+
+/**
+ * 图标按钮的大小
+ *
+ * - `lg`：按钮 48 见方，图标 24，默认
+ * - `sm`：按钮 32 见方，图标 20，用在一行里面。点按区域仍补到 48
+ */
 export type IconButtonSize = "lg" | "sm";
 
 /** pressed 是按下时叠在底色上面的一层；ring 是角标外面那一圈的颜色，和按钮的底色一样 */
 const LOOKS: Record<
   IconButtonVariant,
-  { box: string; icon: string; pressed: string; ring?: string }
+  {
+    /** 底色和影子 */
+    box: string;
+    /** 图标颜色的变量名 */
+    icon: string;
+    /** 按下时叠在底色上面的那一层 */
+    pressed: string;
+    /** 角标外面那一圈的颜色，没有底色的不写 */
+    ring?: string;
+  }
 > = {
   ghost: { box: "", icon: "text-primary", pressed: "bg-soft-bg-pressed" },
   subtle: {
@@ -47,19 +72,22 @@ const RINGS: Partial<Record<string, string>> = {
 };
 
 export type IconButtonProps = {
+  /** 按钮上的图标。只在一看就懂时单独用，不然换成带文字的按钮 */
   icon: IconComponent;
   /**
-   * 不传时看放在什么上面：平时是透明的 ghost；盖在封面图、地图上换成垫白底的 elevated，
-   * 盖在相机、全屏看图上换成垫深色的 media，不然看不清
+   * 图标按钮的类型。不传时看放在什么上面自己选：平时 ghost，封面图、地图上 elevated，相机、全屏看图上 media
    */
   variant?: IconButtonVariant;
+  /** 按钮的大小，图标跟着变。默认 lg */
   size?: IconButtonSize;
   /**
    * 角标，叠在图标的右上角，一般放 Badge。外面自动描一圈 2 的底色，把它和图标分开；
    * 盖在画面上的 media 不描
    */
   badge?: ReactNode;
+  /** 点按时调用。禁用时不会调用 */
   onPress?: () => void;
+  /** 禁用：变灰，不能点。所在的容器禁用时跟着禁用，不用再传。默认不禁用 */
   disabled?: boolean;
   /**
    * 点按区域往外补多少，默认补到 48：sm 四边各 8。两个 sm 之间不到 16 时要写，
@@ -68,6 +96,7 @@ export type IconButtonProps = {
   hitSlop?: PressableProps["hitSlop"];
   /** 只用来排布，例如 self-end */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

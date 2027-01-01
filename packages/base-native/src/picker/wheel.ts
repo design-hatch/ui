@@ -34,6 +34,7 @@ export type WheelOptions = {
   motion: Motion;
   /** 每一行画多高，写成模块里的常量。手指走过旁边一行的高度，就滚过一项 */
   rows: WheelRows;
+  /** 每一项显示的文字，从上往下排 */
   items: readonly string[];
   /** 选中第几项 */
   index: number;
@@ -53,10 +54,13 @@ export type WheelSlot = {
 };
 
 export type WheelState = {
+  /** 上下拖和点按的手势，用 GestureDetector 接在整个滚轮上 */
   gesture: PanGesture;
   /** 展开到手势里面的那个 View 上。高度写 height */
   wheel: ViewProps;
+  /** 滚轮一共多高，按 rows 算出来，正好露出 5 行 */
   height: number;
+  /** 要画的每一行，照着它逐行渲染 */
   slots: readonly WheelSlot[];
   /** 滚到了第几项，停下来是整数。传给 useWheelRow */
   position: SharedValue<number>;
@@ -192,7 +196,9 @@ export type ByDistance = readonly [number, number, number, number];
 const STOPS = [0, 1, 2, 3];
 
 export type WheelRowOptions = {
+  /** 第几行，用 WheelSlot 里的 slot */
   slot: number;
+  /** 滚到了第几项，用 useWheel 返回的 position */
   position: SharedValue<number>;
   /** 和 useWheel 用同一份 */
   rows: WheelRows;
@@ -200,6 +206,7 @@ export type WheelRowOptions = {
   height: number;
   /** 缩小到几倍、多透明，写成模块里的常量 */
   scales: ByDistance;
+  /** 离中间 0、1、2、3 行时各多透明，1 是不透明 */
   opacities: ByDistance;
 };
 

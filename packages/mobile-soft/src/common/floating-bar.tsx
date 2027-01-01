@@ -7,7 +7,15 @@ import { cx } from "./lib";
  * 悬浮在页面底部的胶囊条 FloatingBar：里面每一项高 52，从左往右排。底部标签栏用它；
  * 应用要在底部悬浮一排操作时，放进 variant 为 floating 的 BottomBar 里
  */
-export function FloatingBar({ children, className }: { children: ReactNode; className?: string }) {
+export function FloatingBar({
+  children,
+  className,
+}: {
+  /** 条里的每一项，例如几个 BottomBarItem */
+  children: ReactNode;
+  /** 条的类名，例如宽度、每一项之间的间隔 */
+  className?: string;
+}) {
   return (
     <View
       className={cx(

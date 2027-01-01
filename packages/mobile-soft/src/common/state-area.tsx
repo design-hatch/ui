@@ -8,7 +8,12 @@ import { useSides } from "./use-sides";
  * 顶部栏下面剩余的地方，里面放整页状态 PageState，停在中间偏上：底部除了安全区再多留 48。
  * 键盘开着时停在键盘上面，按钮不会被挡住
  */
-export function StateArea({ children }: { children: ReactNode }) {
+export function StateArea({
+  children,
+}: {
+  /** 整页状态，一般是一个 PageState */
+  children: ReactNode;
+}) {
   const insets = useSafeAreaInsets();
   const sides = useSides();
   const ref = useRef<ComponentRef<typeof View>>(null);

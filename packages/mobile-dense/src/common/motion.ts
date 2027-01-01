@@ -1,9 +1,13 @@
+/*
+ * 第二套组件库的动效数值。怎么计时在基础库的 createMotion 里，这里只传数值。
+ *
+ * 数值和设计变量里的 duration-*、easing-* 一致，pnpm check 会核对，要改先改设计。
+ * 只换颜色的（按下、选中）不用这里的，直接写类名 transition-colors duration-100。
+ * withTiming 默认跟随系统的“减弱动态效果”：打开以后直接到终点，不用另外处理；循环的动画要自己停。
+ */
+
 import { createMotion } from "@ui/base-native/motion";
 import { Easing } from "react-native-reanimated";
-
-// 数值和设计变量里的 duration-*、easing-* 一致，pnpm check 会核对。怎么计时在基础库的 createMotion 里。
-// 只换颜色的（按下、选中）不用这里的，直接写类名 transition-colors duration-100。
-// withTiming 默认跟随系统的“减弱动态效果”：打开以后直接到终点，不用另外处理；循环的动画要自己停。
 
 /** 时长，单位毫秒 */
 export const DURATION = { fast: 100, normal: 200, slow: 300 } as const;

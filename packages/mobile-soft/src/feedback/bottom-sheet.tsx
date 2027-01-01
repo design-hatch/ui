@@ -12,6 +12,7 @@ export type BottomSheetClassNames = {
   panel?: string;
   /** 标题那一行 */
   header?: string;
+  /** 标题的文字 */
   title?: string;
   /** 放内容的那一块：留白和间隔 */
   content?: string;
@@ -20,7 +21,9 @@ export type BottomSheetClassNames = {
 };
 
 export type BottomSheetProps = {
+  /** 按部位加类名，改局部的样子 */
   classNames?: BottomSheetClassNames;
+  /** 是不是显示，由使用方控制 */
   visible: boolean;
   /**
    * 点关闭、点遮罩、下拉和 Android 返回键都会调用。
@@ -49,7 +52,9 @@ export type BottomSheetProps = {
   padded?: boolean;
   /** 内容自己会滚动时关掉，例如滚轮 */
   scrollable?: boolean;
+  /** 弹层的内容，放不下时在里面滚动 */
   children: ReactNode;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

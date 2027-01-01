@@ -14,7 +14,10 @@ export function PageBars({
   scrolled,
   covering,
   children,
-}: PageBarsState & { children: ReactNode }) {
+}: PageBarsState & {
+  /** 整个页面，包括上下两条栏 */
+  children: ReactNode;
+}) {
   return <PageBarsContext value={{ scrolled, covering }}>{children}</PageBarsContext>;
 }
 

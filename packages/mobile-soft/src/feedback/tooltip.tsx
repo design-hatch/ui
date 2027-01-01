@@ -17,7 +17,14 @@ import { Text } from "../common/text";
 import { FloatingPanel } from "../parts/floating-panel";
 import { PopIn } from "../common/pop-in";
 
-/** 气泡在目标的哪一边 */
+/**
+ * 气泡在目标的哪一边
+ *
+ * - `top`：在目标上面，箭头朝下
+ * - `bottom`：在目标下面，箭头朝上
+ * - `left`：在目标左边，箭头朝右
+ * - `right`：在目标右边，箭头朝左
+ */
 export type TooltipPlacement = BubbleSide;
 
 /** 箭头底边长 18、高 8，伸进气泡 1；箭头尖离目标 4；气泡离屏幕边缘至少 16；箭头避开圆角 16 */
@@ -33,6 +40,7 @@ const ARROW_PATHS: Record<TooltipPlacement, string> = {
 export type TooltipProps = {
   /** 不超过两行 */
   text: string;
+  /** 是不是显示，由使用方控制 */
   visible: boolean;
   /** 点气泡以外的地方、按 Android 返回键时调用 */
   onClose: () => void;
@@ -76,9 +84,13 @@ function Bubble({
   placement,
   progress,
 }: {
+  /** 气泡里的文字 */
   text: string;
+  /** 目标在屏幕上的位置和大小 */
   target: BubbleTarget;
+  /** 想放在目标的哪一边 */
   placement: TooltipPlacement;
+  /** 出现的进度：0 是没出现，1 是完全出现 */
   progress: SharedValue<number>;
 }) {
   const color = useColor("brand-solid");

@@ -1,4 +1,8 @@
-// 轮播里能算的部分。不引用会在 Node 里加载不了的包，test/ 里直接测。
+/*
+ * 轮播的每一张停在哪里，滚动以后算翻到了第几张。
+ *
+ * 只有计算，不引用会在 Node 里加载不了的包，所以 test/ 里能直接测。
+ */
 
 /** 把第几张收到 0 和最后一张之间，一张都没有时是 0 */
 export function clampPage(page: number, count: number): number {
@@ -13,6 +17,7 @@ export function carouselStops({
   gap,
   margin,
 }: {
+  /** 一共几张 */
   count: number;
   /** 整个轮播多宽 */
   width: number;

@@ -37,7 +37,9 @@ const SHAPES = {
 } as const;
 
 export type SpinnerProps = {
+  /** 转圈的边长，线的粗细跟着变 */
   size?: keyof typeof SHAPES;
+  /** 转圈的颜色，写色值，用 useColor 取 */
   color: string;
   /** 用在品牌色、红色这类实色底上时打开：轨道深一些 */
   onSolid?: boolean;

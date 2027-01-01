@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createChoiceOnce } from "./internal/choice-once";
 
 export type MenuChoiceOptions = {
+  /** 菜单是不是开着。重新打开时，上次没执行的选择作废 */
   visible: boolean;
   /** 选了一项就调用。菜单选完总是收起，使用方不能不关 */
   onClose: () => void;

@@ -1,7 +1,18 @@
-// 拖动关闭里能算的部分。不引用会在 Node 里加载不了的包，test/ 里直接测。
-// 手势回调里也要调用，所以都是 worklet。
+/*
+ * 能拖着关的面板：手指走的路怎么分给面板和里面的列表，松手以后关不关。
+ *
+ * 只有计算，不引用会在 Node 里加载不了的包，所以 test/ 里能直接测。
+ * 手势回调里也要调用，所以这里的函数都要写 "worklet"。
+ */
 
-/** 面板贴着屏幕的哪条边，也就是从哪条边滑入、往哪条边拖是关闭 */
+/**
+ * 面板贴着屏幕的哪条边，也就是从哪条边滑入、往哪条边拖是关闭
+ *
+ * - `bottom`：贴着底边，往下拖是关闭，例如底部弹层
+ * - `top`：贴着顶边，往上拖是关闭
+ * - `left`：贴着左边，往左拖是关闭，例如侧边抽屉
+ * - `right`：贴着右边，往右拖是关闭
+ */
 export type SheetEdge = "bottom" | "top" | "left" | "right";
 
 /** 拖过面板大小的几分之一，松手就关 */
@@ -28,8 +39,11 @@ export function shouldClose({
   velocity,
   size,
 }: {
+  /** 往外拖了多远 */
   distance: number;
+  /** 松手时往外的速度，往里是负的 */
   velocity: number;
+  /** 面板在拖动的方向上有多大 */
   size: number;
 }): boolean {
   "worklet";
@@ -53,7 +67,18 @@ export type SheetPull = {
  */
 export function splitPull(
   { taken, pulled }: SheetPull,
-  { moved, onList, atTop }: { moved: number; onList: boolean; atTop: boolean },
+  {
+    moved,
+    onList,
+    atTop,
+  }: {
+    /** 手指从按下起往外一共走了多远，往里是负的 */
+    moved: number;
+    /** 手指按在列表上。按在标题栏这些地方是假 */
+    onList: boolean;
+    /** 列表正好滚到顶 */
+    atTop: boolean;
+  },
 ): SheetPull {
   "worklet";
   const list = onList && pulled <= 0 && (!atTop || moved < taken);

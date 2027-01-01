@@ -8,15 +8,20 @@ import { Text } from "../common/text";
 type DialogAction = {
   /** 写具体动作，例如“删除”，不写“确定” */
   label: string;
+  /** 点按时调用，要不要关闭由使用方决定 */
   onPress: () => void;
+  /** 正在做：显示转圈，不能点。默认不是 */
   loading?: boolean;
+  /** 禁用：变灰，不能点。默认不禁用 */
   disabled?: boolean;
 };
 
 export type DialogClassNames = {
   /** 整块面板：底色、描边、圆角、最大宽度 */
   panel?: string;
+  /** 标题的文字 */
   title?: string;
+  /** 标题下面的一段话 */
   message?: string;
   /** 面板里放内容的那一块：四周的留白，和按钮那一行之间的间隔 */
   content?: string;
@@ -25,14 +30,18 @@ export type DialogClassNames = {
 };
 
 export type DialogProps = {
+  /** 是不是显示，由使用方控制 */
   visible: boolean;
   /**
    * 完全收起以后调用一次。要接着弹系统的相册、分享面板时放在这里：iOS 上没收完它们弹不出来。
    * 接着弹别的浮层不用等；没轮到出现就被关掉的不会调用
    */
   onClosed?: () => void;
+  /** 对话框的标题，写要用户决定什么，例如“删除这个文件？” */
   title: string;
+  /** 标题下面的一段话，说明后果 */
   message?: string;
+  /** 主要按钮，一定要有 */
   primary: DialogAction;
   /** 不传就是只有一个按钮 */
   secondary?: Omit<DialogAction, "loading">;
@@ -48,6 +57,7 @@ export type DialogProps = {
   error?: string;
   /** 改局部的样子 */
   classNames?: DialogClassNames;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -132,6 +142,7 @@ function DialogActions({
   className,
   testID,
 }: Pick<DialogProps, "primary" | "secondary" | "danger" | "stacked" | "testID"> & {
+  /** 使用方给放按钮的那一行写的类名 */
   className?: string;
 }) {
   const [overflowing, setOverflowing] = useState(false);
@@ -173,6 +184,11 @@ function DialogActions({
   );
 }
 
-function DialogError({ text }: { text: string }) {
+function DialogError({
+  text,
+}: {
+  /** 没做成的原因 */
+  text: string;
+}) {
   return <Text className="text-dense-md text-dense-error-text">{text}</Text>;
 }

@@ -1,8 +1,12 @@
+/*
+ * 列表里的条目横着划过不算点击，免得左滑、横向滚动时误点。
+ *
+ * 只给 pressable.ts 用，不对外；组件要用时给 usePressable 传 row。
+ */
+
 import { useRef, useState } from "react";
 import type { GestureResponderEvent, PressableProps } from "react-native";
 import { sweptSideways } from "./press-state";
-
-// 条目横着划过不算点击，按压用，不对外。
 
 /** 系统的 Pressable 只看手指有没有离开这一块，条目很宽，横着划过再松手还在里面，会当成点击 */
 export function useSwept(onPress: (() => void) | undefined) {

@@ -3,10 +3,13 @@ import { usePressable } from "./pressable";
 import { useToggle } from "./toggle";
 
 export type SwitchOptions = {
+  /** 现在是开还是关，由使用方保存 */
   value: boolean;
+  /** 点了开关时调用，参数是要换成的值 */
   onValueChange?: (value: boolean) => void;
   /** 正在等结果，这时不能点 */
   loading?: boolean;
+  /** 禁用：不能点。默认不禁用 */
   disabled?: boolean;
 };
 

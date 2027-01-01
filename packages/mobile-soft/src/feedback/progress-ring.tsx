@@ -24,11 +24,13 @@ const COLORS: Record<ProgressState, string> = {
 export type ProgressRingProps = {
   /** 0 到 100 */
   value: number;
+  /** 进行到哪一步，完成和失败时中间换成状态图标。默认 running */
   state?: ProgressState;
   /** 44 和 36 用在图片格子里 */
   size?: keyof typeof SIZES;
   /** 进行中时代替中间的百分比，例如还在排队时的省略号 */
   icon?: IconComponent;
+  /** 只用来排布，例如 self-center */
   className?: string;
 };
 

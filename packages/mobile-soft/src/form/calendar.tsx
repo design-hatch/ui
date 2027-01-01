@@ -16,6 +16,7 @@ export type { CalendarRange, DayState } from "@ui/base-native/calendar";
 export type CalendarProps = {
   /** 最早和最晚能选哪天，外面的日子禁用，也翻不过去 */
   min?: Date;
+  /** 最晚能选哪天，规则和 min 一样 */
   max?: Date;
   /** 单独禁用某些日子，例如不能选的那几天 */
   isDisabled?: (day: Date) => boolean;
@@ -23,10 +24,13 @@ export type CalendarProps = {
   today?: Date;
   /** 只用来排布 */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 } & (
   | {
+      /** 选一天，不传就是它 */
       mode?: "single";
+      /** 选中的那天，没选过不用传 */
       value?: Date;
       /** 选中那天的零点，按手机的时区 */
       onValueChange?: (value: Date) => void;
@@ -34,7 +38,9 @@ export type CalendarProps = {
   | {
       /** 先点开始日，再点结束日；第三次点重新开始。中间有禁用的日子也算在里面 */
       mode: "range";
+      /** 选中的一段，没选过不用传。只点了开始日时没有 end */
       value?: CalendarRange;
+      /** 点了开始日、结束日时各调用一次。只点了开始日时，参数里没有 end */
       onValueChange?: (value: CalendarRange) => void;
     }
 );
@@ -106,7 +112,9 @@ export function Calendar(props: CalendarProps) {
 }
 
 export type DayCellProps = {
+  /** 这一格是哪一天 */
   day: Date;
+  /** 这一天的状态，决定底色和文字颜色，例如选中、在范围中间 */
   state?: DayState;
   /** 下面加圆点 */
   today?: boolean;

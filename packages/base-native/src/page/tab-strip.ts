@@ -20,6 +20,7 @@ export type TabStrip<Value extends string> = {
   measure: (value: Value, event: LayoutChangeEvent) => void;
   /** 横向滚动时展开到 ScrollView 上 */
   scroller: Pick<ScrollViewProps, "horizontal" | "onLayout" | "showsHorizontalScrollIndicator"> & {
+    /** 滚动区的引用，用来把选中的一项滚到中间 */
     ref: RefObject<ComponentRef<typeof ScrollView> | null>;
   };
 };

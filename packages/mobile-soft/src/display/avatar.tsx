@@ -6,6 +6,14 @@ import { cx, type IconComponent, useColor } from "../common/lib";
 import { Text } from "../common/text";
 import { hasBadge } from "../parts/badge-slot";
 
+/**
+ * 头像的大小，字号和图标跟着变
+ *
+ * - `sm`：边长 32
+ * - `md`：边长 40，默认
+ * - `lg`：边长 56
+ * - `xl`：边长 80
+ */
 export type AvatarSize = "sm" | "md" | "lg" | "xl";
 
 /** 边长 32、40、56、80，字号和图标跟着变 */
@@ -35,16 +43,23 @@ function initialOf(name = "") {
 export type AvatarProps = {
   /** 名字。没有图片时显示其中一个字，取哪个字见上面的 initialOf */
   name?: string;
+  /** 头像图片，写法和系统 Image 的 source 一样。传了就不显示名字和图标 */
   image?: ImageSourcePropType;
   /** 名字和图片都没有时显示的图标，默认是人形 */
   icon?: IconComponent;
+  /** 头像的大小，字号和图标跟着变。默认 md */
   size?: AvatarSize;
   /**
    * 角标，叠在头像的角上，一般放 Badge。外面自动描一圈 2 的底色，把它和头像分开。
    * Badge 的数字是 0 时连这一圈都不画，可以一直写着；放别的东西时，没有要画的就不传
    */
   badge?: ReactNode;
-  /** 角标放在右上角还是右下角，默认右上角 */
+  /**
+   * 角标放在哪个角，默认 top
+   *
+   * - `top`：右上角，例如数字
+   * - `bottom`：右下角，例如表示状态的圆点
+   */
   badgePosition?: "top" | "bottom";
   /** 只用来排布 */
   className?: string;

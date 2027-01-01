@@ -1,4 +1,8 @@
-// 下拉刷新里能算的部分。test/ 里直接测。手势回调里也要调用，所以是 worklet。
+/*
+ * Android 上下拉刷新时，手指走的路怎么变成撑开的距离。iOS 直接用系统的回弹，不经过这里。
+ *
+ * 只有计算，test/ 里直接测。手势回调里也要调用，所以这里的函数都要写 "worklet"。
+ */
 
 /** Android 上手指走多少、内容走多少，和 iOS 的手感接近 */
 const RESISTANCE = 0.5;
@@ -13,11 +17,20 @@ export function pullDown({
   held,
   offset,
 }: {
+  /** 手指从按下起往下走了多少 */
   translation: number;
+  /** 上次算到的起点：手指走到这里以后才算撑开 */
   from: number;
+  /** 现在已经撑开多少 */
   held: number;
+  /** 列表滚了多少，0 是在顶部 */
   offset: number;
-}): { held: number; from: number } {
+}): {
+  /** 接下来撑开多少 */
+  held: number;
+  /** 新的起点，下次传回来 */
+  from: number;
+} {
   "worklet";
   const pulled = (translation - from) * RESISTANCE;
   if ((held === 0 && offset > 0) || pulled <= 0) return { held: 0, from: translation };

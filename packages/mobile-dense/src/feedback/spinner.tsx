@@ -14,6 +14,13 @@ import Svg, { Path } from "react-native-svg";
 const TURN = 1000;
 
 export type SpinnerProps = {
+  /** 转圈的边长，默认 20 */
+  /**
+   * 转圈的边长
+   *
+   * - `16`：放在文字旁边，例如按钮里
+   * - `20`：单独放，或者放在大一号的按钮里
+   */
   size?: 16 | 20;
   /** 跟随同一处的文字颜色，用 useColor 取 */
   color: string;

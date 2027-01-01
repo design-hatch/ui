@@ -1,6 +1,10 @@
-import { clamp } from "../../internal/range";
+/*
+ * 数字步进器里，直接输入的文字怎么变成数。
+ *
+ * 只有计算，不含界面，也不引用会在 Node 里加载不了的包，所以 test/ 里能直接测。
+ */
 
-// 数字步进器里能算的部分。不引用会在 Node 里加载不了的包，test/ 里直接测。
+import { clamp } from "../../internal/range";
 
 /** 输入框里打的字只留数字 */
 export function digitsOf(text: string): string {

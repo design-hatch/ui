@@ -15,6 +15,7 @@ export function FloatingPanel({
   rounded: string;
   /** 底色和排布 */
   className?: string;
+  /** 面板里的内容 */
   children: ReactNode;
 }) {
   return (

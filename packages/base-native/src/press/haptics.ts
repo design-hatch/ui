@@ -1,3 +1,9 @@
+/*
+ * 震动：哪些时机震、两个系统上各怎么震。应用有自己的震动封装时，在这里登记。
+ *
+ * 单独做成一个入口：只有引用了它的应用才需要装 expo-haptics。
+ */
+
 import {
   AndroidHaptics,
   impactAsync,
@@ -8,8 +14,6 @@ import {
   selectionAsync,
 } from "expo-haptics";
 import { Platform } from "react-native";
-
-// 单独一个入口：只有引用了它的应用才需要装 expo-haptics。
 
 /** 每种时机在两个系统上各用哪种预设的震动。普通按钮、切换页面、滚动和打字都不震 */
 const HAPTICS = {

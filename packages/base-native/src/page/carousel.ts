@@ -11,6 +11,7 @@ import { useReducedMotion } from "react-native-reanimated";
 import { carouselStops, clampPage } from "./internal/carousel-stops";
 
 export type CarouselOptions = {
+  /** 一共几张 */
   count: number;
   /** 一张多宽，参数是整个轮播的宽度 */
   slideWidth: (width: number) => number;
@@ -28,9 +29,13 @@ export type Carousel = {
   /** 一张多宽，写在每一张上 */
   slide: number;
   /** 展开到整个轮播外面的 View 上，量宽度 */
-  box: Pick<ViewProps, "onLayout"> & { ref: RefObject<ComponentRef<typeof View> | null> };
+  box: Pick<ViewProps, "onLayout"> & {
+    /** 写在同一个 View 上，用来判断轮播还在不在屏幕里 */
+    ref: RefObject<ComponentRef<typeof View> | null>;
+  };
   /** 展开到横着滚的 ScrollView 上。左右留白和间隔由组件库写在 contentContainerStyle 里 */
   scroller: Omit<ScrollViewProps, "ref"> & {
+    /** 滚动区的引用，自动翻页时用它滚动 */
     ref: RefObject<ComponentRef<typeof ScrollView> | null>;
   };
 };

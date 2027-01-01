@@ -17,12 +17,28 @@ const BUTTON = 64;
 /** “确认删除”的宽度 */
 const CONFIRM = 128;
 
-/** danger 是“删除”，浅红；danger-solid 是“确认删除”，实心红 */
+/**
+ * 左滑露出的按钮是什么颜色
+ *
+ * - `neutral`：凹陷的灰底，普通操作用
+ * - `brand`：品牌浅色，想突出的操作用
+ * - `danger`：浅红，“删除”用
+ * - `danger-solid`：实心红，“确认删除”用
+ */
 export type SwipeButtonTone = "neutral" | "brand" | "danger" | "danger-solid";
 
 const TONES: Record<
   SwipeButtonTone,
-  { box: string; pressed?: string; text: string; icon: string }
+  {
+    /** 底色 */
+    box: string;
+    /** 按下时换成的底色，不写就叠一层 */
+    pressed?: string;
+    /** 文字颜色 */
+    text: string;
+    /** 图标颜色的变量名，和文字一致 */
+    icon: string;
+  }
 > = {
   neutral: { box: "bg-dense-bg-sunken", text: "text-dense-text-primary", icon: "text-primary" },
   brand: { box: "bg-dense-brand-muted", text: "text-dense-brand-text", icon: "brand-text" },
@@ -38,8 +54,11 @@ const TONES: Record<
 export type SwipeButtonProps = {
   /** 两个字，例如“已读” */
   label: string;
+  /** 文字上面的图标 */
   icon: IconComponent;
+  /** 点按时调用，这时一行已经开始收回 */
   onPress: () => void;
+  /** 按钮的颜色，默认 neutral */
   tone?: SwipeButtonTone;
 };
 
@@ -76,18 +95,34 @@ export function SwipeButton({ label, icon: Icon, onPress, tone = "neutral" }: Sw
 
 export type SwipeActionProps = {
   /** 从左到右排，加上删除最多三个。点了先收回，再调用 onPress */
-  actions?: readonly (Omit<SwipeButtonProps, "tone"> & { tone?: "neutral" | "brand" })[];
+  actions?: readonly (Omit<SwipeButtonProps, "tone"> & {
+    /** 按钮的颜色，默认 neutral。红色留给删除，不能选 */
+
+    /**
+     * 按钮的颜色，默认 neutral。红色留给删除，不能选
+     *
+     * - `neutral`：凹陷的灰底，普通操作用
+     * - `brand`：品牌浅色，想突出的操作用
+     */
+    tone?: "neutral" | "brand";
+  })[];
   /**
    * 传了才有“删除”，在最右边。点删除或者一直滑到底，都先换成“确认删除”，再点一次、这一行收起以后才调用。
    * 没删成时返回会出错的 Promise，这一行会恢复原样
    */
   onDelete?: () => void | Promise<unknown>;
-  /** 一开始就展开，停在操作按钮或“确认删除”上，用来告诉用户这里能左滑。之后由它自己记着 */
+  /**
+   * 一开始就展开，用来告诉用户这里能左滑，之后由它自己记着。不传就是收着
+   *
+   * - `open`：停在全部操作按钮露出来
+   * - `confirm`：停在“确认删除”
+   */
   defaultStage?: "open" | "confirm";
   /** 例如正在批量选择 */
   disabled?: boolean;
   /** 一条 ListItem 或 ListRow */
   children: ReactNode;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

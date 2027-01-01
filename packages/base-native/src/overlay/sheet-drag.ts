@@ -31,7 +31,7 @@ export type SheetDragOptions = {
    * 使用方可以不关，例如先问一句“要离开吗”：下一帧浮层还开着，面板就回到原位
    */
   onClose: () => void;
-  /** 默认 bottom，底部弹层；侧边抽屉用 left */
+  /** 面板贴着屏幕的哪条边，默认 bottom */
   edge?: SheetEdge;
   /** 不能拖时关掉，例如必须选一个按钮才能走。默认 true */
   enabled?: boolean;

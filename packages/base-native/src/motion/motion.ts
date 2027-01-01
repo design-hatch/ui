@@ -1,3 +1,9 @@
+/*
+ * 动效怎么计时。时长和缓动由每套组件库传进来：组件库里写一次 createMotion，组件都用它返回的那一份。
+ *
+ * withTiming 默认跟随系统的“减弱动态效果”：打开以后直接到终点，不用另外处理。循环的动画不会自己停，要自己处理。
+ */
+
 import { useEffect, useState } from "react";
 import { type SharedValue, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
@@ -7,9 +13,6 @@ import {
   type PresenceSpeed,
   presenceTiming,
 } from "./internal/presence-timing";
-
-// 动效怎么计时在这里，时长和缓动由每套组件库传进来：组件库里写一次 createMotion，组件都用它返回的那一份。
-// withTiming 默认跟随系统的“减弱动态效果”：打开以后直接到终点，不用另外处理；循环的动画要自己停。
 
 export type {
   MotionConfig,

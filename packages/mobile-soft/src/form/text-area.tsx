@@ -18,7 +18,9 @@ const LINE = 24;
 
 export type TextAreaProps = Omit<InputProps, "maxLength" | "numberOfLines"> &
   FieldBoxProps & {
+    /** 输入框里的文字，由使用方保存 */
     value: string;
+    /** 文字变了就调用，参数是改完以后的全部文字 */
     onChangeText?: (value: string) => void;
     /** 最多几个字，传了就在右下角显示字数 */
     maxLength?: number;

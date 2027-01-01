@@ -10,6 +10,7 @@ export type { ImageState } from "@ui/base-native/image-load";
 export type ImageFillProps = {
   /** 传 null 表示还没拿到地址，一直显示加载中 */
   source: ImageLoadOptions["source"];
+  /** 加载到哪一步变了就调用，参数是 loading、loaded 或 error */
   onStateChange?: ImageLoadOptions["onStateChange"];
 };
 

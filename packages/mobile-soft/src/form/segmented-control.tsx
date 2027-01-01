@@ -8,20 +8,26 @@ import { Text } from "../common/text";
 import { useDisabled } from "../common/environment";
 
 export type SegmentItem<Value extends string = string> = {
+  /** 这一段的值，选中时交给 onValueChange，各段不能重复 */
   value: Value;
   /** 各段的文字尽量等长 */
   label: string;
+  /** 文字前面的图标 */
   icon?: IconComponent;
+  /** 这一段不能选。默认能选；所在的容器禁用时整排都不能选 */
   disabled?: boolean;
 };
 
 export type SegmentedControlProps<Value extends string> = {
   /** 2 到 4 段 */
   items: readonly SegmentItem<Value>[];
+  /** 选中的是哪一段，写那一段的 value */
   value: Value;
+  /** 点了另一段时调用，参数是那一段的 value */
   onValueChange?: (value: Value) => void;
   /** 只用来排布，例如 mx-4 */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -74,7 +80,12 @@ function Segment({
   disabled: wantsDisabled,
   selected,
   onPress,
-}: SegmentItem & { selected: boolean; onPress: () => void }) {
+}: SegmentItem & {
+  /** 是不是选中的那一段 */
+  selected: boolean;
+  /** 点了这一段时调用 */
+  onPress: () => void;
+}) {
   const disabled = useDisabled(wantsDisabled);
   const iconColor = useColor(
     disabled ? "text-disabled" : selected ? "text-primary" : "text-secondary",

@@ -16,7 +16,12 @@ export type SheetFrame = {
   /** 写进滑动的那一层 Animated.View 的 style，和 useSheetDrag 的 style 放在一起 */
   slide: ViewStyle;
   /** 写进画出来的面板的 style：里面的内容左右让出多少，平时都是 0 */
-  panel: { paddingLeft: number; paddingRight: number };
+  panel: {
+    /** 左边让出多少 */
+    paddingLeft: number;
+    /** 右边让出多少 */
+    paddingRight: number;
+  };
   /** 面板要往屏幕下面多铺多高。怎么画由组件库定，底色和面板一样 */
   below: number;
 };

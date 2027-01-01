@@ -58,10 +58,15 @@ function Layer({
   onGone,
   children,
 }: {
+  /** 所在组件库的那一份动效 */
   motion: Motion;
+  /** 出现时要不要淡入。第一次显示的那一份不用 */
   fadeIn?: boolean;
+  /** 正在离开：不占位置，在正中间淡出 */
   leaving?: boolean;
+  /** 淡出完调用，由外面把它卸载 */
   onGone?: () => void;
+  /** 这一份内容 */
   children: ReactNode;
 }) {
   const progress = useSharedValue(fadeIn ? 0 : 1);

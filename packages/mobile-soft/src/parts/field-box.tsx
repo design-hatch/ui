@@ -1,3 +1,9 @@
+/*
+ * 各种输入框共用的框：标签、填写要求、左右两边放的东西和下面的说明。
+ *
+ * 一般直接用 FieldBox，结构不同的只取用得上的。焦点和标签要不要收起在基础库的 useTextInput 里，这里只管画。
+ */
+
 import { type TextInputHandle, useTextInput } from "@ui/base-native/text-input";
 import { type ComponentProps, type ReactNode, type Ref, useEffect } from "react";
 import { Pressable, type PressableProps, View } from "react-native";
@@ -8,9 +14,6 @@ import { cx, useColor } from "../common/lib";
 import { move } from "../common/motion";
 import { withClasses } from "./classes";
 import { Text, TextInput } from "../common/text";
-
-// 输入框共用的部分。一般直接用 FieldBox，结构不同的只取用得上的。
-// 焦点和标签要不要收起在基础库的 useTextInput 里，这里只管画。
 
 // 底、描边和说明在 common/field.tsx，应用自己拼表单项时也用得到；这里转出给几种输入框
 export { FieldNote, FieldOutline, FieldSurface };
@@ -26,15 +29,19 @@ export type InputProps = Omit<
 
 /** 几种框都有的属性 */
 export type FieldBoxProps = {
+  /** 标签，写要填什么，例如“手机号” */
   label: string;
   /** 框下面的说明；有 error 时换成错误文字 */
   helper?: string;
+  /** 出错的原因，显示在框下面，代替 helper，框描一圈错误色。不传就是没出错 */
   error?: string;
+  /** 禁用：变灰，不能填。所在的容器禁用时跟着禁用，不用再传。默认不禁用 */
   disabled?: boolean;
   /** 没填时右侧的要求，例如“必填” */
   requirement?: string;
   /** 改用凹陷底色，不加影子。放在卡片、弹层、对话框这些白色的容器里会自己换，不用传；传了就按传的 */
   sunken?: boolean;
+  /** 最外层，用来排布，例如 mt-4 */
   className?: string;
 };
 
@@ -57,8 +64,11 @@ export type FieldClassNames = {
 type FieldState = {
   /** 正在填或正在选 */
   active: boolean;
+  /** 出错的原因。传了标签就换成错误色 */
   error?: string;
+  /** 禁用的样子 */
   disabled?: boolean;
+  /** 只读的样子 */
   readOnly?: boolean;
   /** 在凹陷底色上：字深一档才看得清 */
   sunken?: boolean;
@@ -81,7 +91,16 @@ export function FieldLabel({
   readOnly,
   sunken,
   className,
-}: FieldState & { label: string; collapsed: boolean; offset?: number; className?: string }) {
+}: FieldState & {
+  /** 标签的文字 */
+  label: string;
+  /** 标签留在输入的位置上，没有缩到上面 */
+  collapsed: boolean;
+  /** 标签留在原位时离顶部多远，默认 0 */
+  offset?: number;
+  /** 使用方给标签写的类名 */
+  className?: string;
+}) {
   const progress = useSharedValue(collapsed ? 0 : 1);
   useEffect(() => {
     progress.set(move(collapsed ? 0 : 1, "fast"));
@@ -130,7 +149,15 @@ export function FieldLabel({
 }
 
 /** 没填时右侧的“必填”“选填” */
-export function FieldRequirement({ sunken, children }: { sunken?: boolean; children: string }) {
+export function FieldRequirement({
+  sunken,
+  children,
+}: {
+  /** 在凹陷底色上：字深一档才看得清 */
+  sunken?: boolean;
+  /** 填写要求，例如“必填” */
+  children: string;
+}) {
   return (
     <Text
       className={cx(
@@ -163,11 +190,17 @@ export function FieldBox({
   ...pressable
 }: FieldBoxProps &
   FieldState & {
+    /** 按部位加类名，改局部的样子 */
     classNames?: FieldClassNames;
+    /** 标签留在输入的位置上，没有缩到上面。这时右侧显示填写要求 */
     collapsed: boolean;
+    /** 不显示标签，默认显示 */
     hideLabel?: boolean;
+    /** 框里左边放的内容 */
     leading?: ReactNode;
+    /** 框里右边放的内容 */
     trailing?: ReactNode;
+    /** 标签下面的内容，例如输入框、选好的文字 */
     children: ReactNode;
   } & Omit<PressableProps, "children" | "className" | "style" | "disabled">) {
   const disabled = useDisabled(wantsDisabled);
@@ -229,9 +262,13 @@ export function FieldBox({
 
 export type InputFieldProps = InputProps &
   FieldBoxProps & {
+    /** 从外面让它开始输入，拿到的是带 focus 的 TextInputHandle */
     ref?: Ref<TextInputHandle>;
+    /** 输入框里的文字，由使用方保存 */
     value: string;
+    /** 文字变了就调用，参数是改完以后的全部文字 */
     onChangeText?: (value: string) => void;
+    /** 只读：能看不能改，也不能聚焦，底色换成凹陷的。默认不是只读 */
     readOnly?: boolean;
     /** 不显示标签，例如对话框里标题已经说明了要填什么 */
     hideLabel?: boolean;
@@ -260,8 +297,11 @@ export function InputField({
   autoFocus,
   ...rest
 }: InputFieldProps & {
+  /** 按部位加类名，改局部的样子 */
   classNames?: FieldClassNames;
+  /** 框里左边放的内容 */
   leading?: ReactNode;
+  /** 框里右边放的内容，参数是现在是不是正在输入 */
   trailing?: (focused: boolean) => ReactNode;
 }) {
   const disabled = useDisabled(wantsDisabled);

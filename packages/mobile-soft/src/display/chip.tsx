@@ -7,8 +7,11 @@ import { PressLayer } from "../common/press-layer";
 import { Text } from "../common/text";
 
 export type ChipProps = {
+  /** 标签上的文字，尽量短，放不下时末尾变省略号 */
   label: string;
+  /** 点按时调用，由使用方切换选中、打开下拉或移除 */
   onPress?: () => void;
+  /** 是不是选中：换成品牌浅色，前面显示勾。默认不选中 */
   selected?: boolean;
   /** 点了会打开下拉的才传：右侧显示箭头，true 是展开中 */
   expanded?: boolean;
@@ -16,11 +19,13 @@ export type ChipProps = {
   removable?: boolean;
   /** 前面的图标，一直显示。不传时，选中后显示勾 */
   icon?: IconComponent;
+  /** 禁用：变灰，不能点。所在的容器禁用时跟着禁用，不用再传。默认不禁用 */
   disabled?: boolean;
   /** 改用凹陷底色，不加影子。放在卡片、弹层这些白色的容器里会自己换，不用传；传了就按传的 */
   sunken?: boolean;
   /** 只用来排布，例如 self-center */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

@@ -16,7 +16,9 @@ export type FilterDropdownClassNames = {
 };
 
 export type FilterDropdownProps = {
+  /** 按部位加类名，改局部的样子 */
   classNames?: FilterDropdownClassNames;
+  /** 是不是展开着，由使用方控制 */
   visible: boolean;
   /** 点遮罩、按 Android 返回键时调用 */
   onClose: () => void;
@@ -27,6 +29,7 @@ export type FilterDropdownProps = {
   children: ReactNode;
   /** 固定在底部的一行，从左往右排，间隔 8，例如“重置”和“查看结果”两个 Button。点了才生效的时候用 */
   footer?: ReactNode;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

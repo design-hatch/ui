@@ -47,4 +47,9 @@ export function useColor(token: string): string {
 }
 
 /** 图标组件，lucide-react-native 的图标可以直接传 */
-export type IconComponent = ComponentType<{ size?: number; color?: string }>;
+export type IconComponent = ComponentType<{
+  /** 图标的边长 */
+  size?: number;
+  /** 图标的颜色，写色值 */
+  color?: string;
+}>;

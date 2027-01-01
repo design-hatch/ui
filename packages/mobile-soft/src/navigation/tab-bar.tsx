@@ -13,9 +13,11 @@ import { FloatingBar } from "../common/floating-bar";
 import { hasBadge } from "../parts/badge-slot";
 
 export type TabBarItem<Value extends string = string> = {
+  /** 这一项的值，选中时交给 onValueChange，各项不能重复 */
   value: Value;
   /** 始终显示，尽量两个字 */
   label: string;
+  /** 文字上面的图标 */
   icon: IconComponent;
   /**
    * 角标，叠在图标的右上角，一般放 Badge：位置留的是一个数字那么大（22 见方），比它小的圆点在里面居中，
@@ -27,6 +29,7 @@ export type TabBarItem<Value extends string = string> = {
 export type TabBarProps<Value extends string> = {
   /** 3 到 5 个一级入口 */
   items: readonly TabBarItem<Value>[];
+  /** 现在是哪一项，写那一项的 value。选中的底色只跟着它走 */
   value: Value;
   /** 点了另一项，松手时调用。在这里先判断能不能换，能换才改 value；不改就停在原处 */
   onValueChange?: (value: Value) => void;
@@ -34,6 +37,7 @@ export type TabBarProps<Value extends string> = {
   onReselect?: (value: Value) => void;
   /** 只用来排布。悬浮在内容上方：absolute inset-x-0 bottom-0 */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -112,8 +116,11 @@ function Item({
   position,
   onPress,
 }: TabBarItem & {
+  /** 这是第几项 */
   index: number;
+  /** 选中的底色现在走到了第几项，滑动时是小数 */
   position: SharedValue<number>;
+  /** 点了这一项时调用 */
   onPress: () => void;
 }) {
   // 颜色跟着底色走：选中和未选中的各画一层，底色盖住多少，选中的那层就露出多少
@@ -154,7 +161,10 @@ function Face({
   label,
   icon: Icon,
   selected,
-}: Pick<TabBarItem, "label" | "icon"> & { selected: boolean }) {
+}: Pick<TabBarItem, "label" | "icon"> & {
+  /** 画成选中的样子 */
+  selected: boolean;
+}) {
   const color = useColor(selected ? "brand-text" : "text-secondary");
   return (
     <View className="items-center gap-0.5">
@@ -179,11 +189,13 @@ function Face({
 export type TabPagesProps<Value extends string> = {
   /** 各页的顺序，和标签栏的 items 一致，用来判断新页面从哪边进来 */
   values: readonly Value[];
+  /** 现在显示哪一页，和标签栏的 value 一致 */
   value: Value;
   /** 画出一页。打开过的页面一直留着，滚动位置和填了一半的内容不丢 */
   children: (value: Value) => ReactNode;
   /** 只用来排布，要占满标签栏后面的区域：flex-1 */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

@@ -33,7 +33,12 @@ export type CropOptions = {
   /** 原图的宽和高 */
   imageSize: Size;
   /** 框在屏幕上的位置和大小，相对手势所在的那一块。放哪里由组件库定 */
-  frame: Size & { left: number; top: number };
+  frame: Size & {
+    /** 框的左边离那一块的左边多远 */
+    left: number;
+    /** 框的上边离那一块的上边多远 */
+    top: number;
+  };
   /** 框的宽除以高。不从 frame 算：那里取整过，裁出来的比例会差一点 */
   aspect: number;
   /** 最多放大几倍，1 是刚好铺满框 */

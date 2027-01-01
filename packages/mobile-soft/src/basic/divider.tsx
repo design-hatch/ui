@@ -8,10 +8,15 @@ export type DividerProps =
        * 有东西再加上它的宽度和 12 的间隔，例如 22 的图标是 50
        */
       inset?: number;
+      /** 传了 inset 就不能传 */
       label?: undefined;
     }
-  /** 线中间的文字，用于切换方式，例如“或” */
-  | { label: string; inset?: undefined };
+  | {
+      /** 线中间的文字，用于切换方式，例如“或” */
+      label: string;
+      /** 传了 label 就不能传，线从边上开始 */
+      inset?: undefined;
+    };
 
 /** 分割线 Divider */
 export function Divider({ inset = 0, label }: DividerProps) {

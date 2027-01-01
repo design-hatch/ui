@@ -5,10 +5,18 @@ import { ListStatus } from "../parts/list-status";
 import { Spinner } from "../feedback/spinner";
 import { StatusIcon } from "../feedback/status-icon";
 
-/** idle 还能继续加载，loading 正在加载，end 没有更多，error 这次没加载出来 */
+/**
+ * 列表底部加载到哪一步
+ *
+ * - `idle`：还能继续加载，写“上拉加载更多”
+ * - `loading`：正在加载，显示转圈
+ * - `end`：没有更多了
+ * - `error`：这次没加载出来，可以点“重试”
+ */
 export type LoadMoreStatus = "idle" | "loading" | "end" | "error";
 
 export type LoadMoreProps = {
+  /** 加载到哪一步，决定这一行写什么 */
   status: LoadMoreStatus;
   /** 失败时点“重试”调用，已经加载的内容不变 */
   onRetry?: () => void;

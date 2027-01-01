@@ -8,15 +8,21 @@ import { Text, TextInput } from "../common/text";
 import { useDisabled } from "../common/environment";
 
 export type StepperProps = {
+  /** 现在的数，由使用方保存 */
   value: number;
+  /** 数变了就调用，参数是新的数，已经在上下限以内 */
   onChange?: (value: number) => void;
   /** 下限和上限都是不小于 0 的整数 */
   min?: number;
+  /** 上限，默认 99。要求和 min 一样 */
   max?: number;
+  /** 点一下加或减多少，默认 1 */
   step?: number;
+  /** 禁用：变灰，加减和直接输入都不行。所在的容器禁用时跟着禁用，不用再传。默认不禁用 */
   disabled?: boolean;
   /** 只用来排布，例如 mt-2。要居中时，外面包一层 items-center */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -78,8 +84,11 @@ function StepButton({
   disabled,
   onPress,
 }: {
+  /** 加号或减号 */
   icon: IconComponent;
+  /** 到头了，或者整个禁用了 */
   disabled: boolean;
+  /** 点按时加或减一次 */
   onPress: () => void;
 }) {
   const color = useColor(disabled ? "text-disabled" : "text-primary");

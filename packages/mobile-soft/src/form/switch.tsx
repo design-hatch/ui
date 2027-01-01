@@ -12,13 +12,17 @@ import { useDisabled } from "../common/environment";
 const TRAVEL = 20;
 
 export type SwitchProps = {
+  /** 现在是开还是关，由使用方保存 */
   value: boolean;
+  /** 点了开关时调用，参数是要换成的值 */
   onValueChange?: (value: boolean) => void;
   /** 正在等结果，这时不能点。圆钮停在 value 的位置 */
   loading?: boolean;
+  /** 禁用：变灰，不能点。所在的容器禁用时跟着禁用，不用再传。默认不禁用 */
   disabled?: boolean;
   /** 只用来排布，例如 self-center */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

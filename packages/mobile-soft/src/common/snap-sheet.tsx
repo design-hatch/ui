@@ -19,7 +19,13 @@ import { SheetHeader } from "./sheet";
 import { DURATION, EASING, move } from "./motion";
 import { useSheetSides, WIDEST } from "./use-sides";
 
-/** 停在哪里：title 只留标题，half 露出一部分，full 全部展开 */
+/**
+ * 面板停在哪一档
+ *
+ * - `title`：只露出标题那一行
+ * - `half`：露出一部分内容，多高由 half 参数定
+ * - `full`：全部展开，离上边多远由 top 参数定
+ */
 export type SnapSheetLevel = "title" | "half" | "full";
 
 export type SnapSheetProps = {
@@ -29,6 +35,7 @@ export type SnapSheetProps = {
   half: number;
   /** 全部展开时离父级的上边多远，给上面要一直露着的东西留出位置 */
   top: number;
+  /** 一开始停在哪一档，默认 half。之后由它自己记着 */
   defaultLevel?: SnapSheetLevel;
   /** 改成 false 就滑出屏幕，例如要换成另一块内容。再显示时停在原来的地方 */
   visible?: boolean;
@@ -36,6 +43,7 @@ export type SnapSheetProps = {
   height?: SharedValue<number>;
   /** 列表项直接放，中间用分割线，不套 ListGroup */
   children: ReactNode;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -71,7 +79,10 @@ function SnapPanel({
   children,
   testID,
   area,
-}: SnapSheetProps & { area: number }) {
+}: SnapSheetProps & {
+  /** 父级有多高，用来算三档各停在哪里 */
+  area: number;
+}) {
   const insets = useSafeAreaInsets();
   const sides = useSheetSides();
   const [level, setLevel] = useState(defaultLevel);

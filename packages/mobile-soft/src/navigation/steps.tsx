@@ -5,6 +5,7 @@ import { StatusIcon } from "../feedback/status-icon";
 import { Text } from "../common/text";
 
 export type StepItem = {
+  /** 这一步叫什么，例如“填写信息”。各步不能重复 */
   title: string;
   /** 补充说明，只有纵向显示 */
   description?: string;
@@ -17,17 +18,36 @@ export type StepsProps = {
   current: number;
   /** 只用来排布 */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 } & (
   | {
-      /** horizontal 横向；vertical 纵向，要说明每一步时用；compact 紧凑，空间小时用 */
+      /**
+       * 步骤怎么排，默认 horizontal
+       *
+       * - `horizontal`：横着排成一行，不显示补充说明
+       * - `vertical`：从上往下排，要说明每一步时用
+       */
       variant?: "horizontal" | "vertical";
       /** 当前这一步出错了 */
       error?: boolean;
     }
-  | { variant: "compact"; error?: undefined }
+  | {
+      /** 紧凑：一行字加一条分段的进度，空间小或者只有 2 步时用 */
+      variant: "compact";
+      /** 紧凑的样子不显示出错，不能传 */
+      error?: undefined;
+    }
 );
 
+/**
+ * 一步现在是什么状态，按 current 和 error 算出来
+ *
+ * - `done`：已经完成，圆圈里是勾
+ * - `current`：正在这一步
+ * - `upcoming`：还没到
+ * - `error`：正在这一步，但是出错了
+ */
 type StepState = "done" | "current" | "upcoming" | "error";
 
 /** 步骤条 Steps：说明一共几步、现在到哪一步，只看不能点 */
@@ -82,7 +102,14 @@ export function Steps({
   );
 }
 
-type StepProps = StepItem & { index: number; last: boolean; state: StepState };
+type StepProps = StepItem & {
+  /** 第几步，从 0 开始 */
+  index: number;
+  /** 是不是最后一步，最后一步后面没有连线 */
+  last: boolean;
+  /** 这一步的状态，决定圆圈和文字的样子 */
+  state: StepState;
+};
 
 const TITLES: Record<StepState, string> = {
   done: "text-soft-text-primary",
@@ -135,7 +162,15 @@ function VerticalStep(step: StepProps) {
   );
 }
 
-function Line({ filled, className }: { filled: boolean; className: string }) {
+function Line({
+  filled,
+  className,
+}: {
+  /** 这一段走过了没有，走过的换成品牌色 */
+  filled: boolean;
+  /** 线的大小和位置 */
+  className: string;
+}) {
   return (
     <View
       className={cx(
@@ -147,7 +182,15 @@ function Line({ filled, className }: { filled: boolean; className: string }) {
   );
 }
 
-function Circle({ index, state }: { index: number; state: StepState }) {
+function Circle({
+  index,
+  state,
+}: {
+  /** 第几步，从 0 开始，圆圈里的数字比它大 1 */
+  index: number;
+  /** 这一步的状态，决定圆圈的样子 */
+  state: StepState;
+}) {
   const checkColor = useColor("brand-text");
   return (
     <View

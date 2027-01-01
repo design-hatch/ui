@@ -43,7 +43,14 @@ function PlainText(props: ComponentProps<typeof BaseText>) {
   return <BaseText {...props} className={nested ? props.className : regular} />;
 }
 
-function TonedText({ tone, className, ...props }: TextProps & { tone: Tone }) {
+function TonedText({
+  tone,
+  className,
+  ...props
+}: TextProps & {
+  /** 文字的深浅，所在的行或卡片禁用、按下时跟着变 */
+  tone: Tone;
+}) {
   const token = useToneToken(tone);
   return (
     <PlainText

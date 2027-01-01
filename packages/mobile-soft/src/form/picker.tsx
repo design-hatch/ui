@@ -7,11 +7,13 @@ import { Wheel, type WheelProps } from "../parts/wheel";
 export type { PickerNode, PickerOption, PickerTime } from "@ui/base-native/picker";
 
 type SheetProps = {
+  /** 是不是显示，由使用方控制 */
   visible: boolean;
   /** 点确定、点关闭、点遮罩、下拉和 Android 返回键都会调用 */
   onClose: () => void;
   /** 弹层的标题，写要选什么 */
   title: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -28,7 +30,15 @@ export function Picker({ visible, onClose, title, testID, ...source }: PickerPro
 }
 
 /** 弹层里并排的几列滚轮，收拢到中间 */
-function WheelSheet({ sheet, source }: { sheet: SheetProps; source: PickerSource }) {
+function WheelSheet({
+  sheet,
+  source,
+}: {
+  /** 传给弹层的参数：显示、关闭、标题和测试标识 */
+  sheet: SheetProps;
+  /** 选什么：列表、时间、日期时间或者多级 */
+  source: PickerSource;
+}) {
   const { visible, onClose } = sheet;
   const { columns, confirm } = usePicker({ visible, source, today: "今天" });
   return (

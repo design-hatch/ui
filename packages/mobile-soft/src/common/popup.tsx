@@ -6,6 +6,7 @@ import { PopIn } from "./pop-in";
 import { withClasses } from "../parts/classes";
 
 export type PopupProps = {
+  /** 是不是显示，由使用方控制 */
   visible: boolean;
   /** 点遮罩时调用；不传就点遮罩不关闭 */
   onDismiss?: () => void;
@@ -19,6 +20,7 @@ export type PopupProps = {
   className?: string;
   /** 面板里的内容，留白自己写。内容可能超过屏幕时自己套 ScrollView */
   children: ReactNode;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

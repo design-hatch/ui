@@ -17,6 +17,7 @@ const LOOKS: Record<StatusTone, string> = {
 export type BannerProps = {
   /** 传文字用默认的字样，传节点原样放 */
   title: ReactNode;
+  /** 横幅的状态，决定底色和图标。默认 info */
   tone?: StatusTone;
   /** 标题下面的说明。传文字用默认的字样，传节点原样放 */
   message?: ReactNode;
@@ -27,6 +28,7 @@ export type BannerProps = {
   actions?: ReactNode;
   /** 点关闭时调用，由使用方把 visible 改成 false。不传就没有关闭按钮，一直显示到问题解决 */
   onClose?: () => void;
+  /** 是不是显示，默认显示。改成 false 就往上收起 */
   visible?: boolean;
   /** 只用来排布，例如 mx-4 */
   className?: string;

@@ -2,7 +2,12 @@ import type { ReactNode } from "react";
 import Svg, { Circle, Line, Path, Rect } from "react-native-svg";
 
 /** 组件自带的图标。勾和展开、收起的箭头照 Material Symbols Rounded 的形状画，其余取自 Lucide（ISC 许可）；业务图标由项目自己传入 */
-type IconProps = { size?: number; color?: string };
+type IconProps = {
+  /** 图标的边长，默认 24 */
+  size?: number;
+  /** 图标的颜色，写色值，用 useColor 取。默认黑色 */
+  color?: string;
+};
 
 function icon(name: string, children: ReactNode, strokeWidth = 2) {
   function Icon({ size = 24, color = "black" }: IconProps) {

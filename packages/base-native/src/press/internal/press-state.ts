@@ -1,8 +1,16 @@
-// 按压里能算的部分。不引用会在 Node 里加载不了的包，test/ 里直接测。
+/*
+ * 按压的判断：现在能不能点、点按区域要补多少、手指这样走算不算点击。
+ *
+ * 只有计算，不引用会在 Node 里加载不了的包，所以 test/ 里能直接测。
+ */
 
 /**
- * 点了以后事情做到哪一步：idle 是平时，loading 是正在做，done 是做完了，failed 是没做成。
- * 只有会把结果写在自己身上的控件用得到，例如主要按钮；别的一直是 idle
+ * 点了以后事情做到哪一步。只有会把结果写在自己身上的控件用得到，例如主要按钮；别的一直是 idle
+ *
+ * - `idle`：平时，能点
+ * - `loading`：正在做，不能点
+ * - `done`：做完了。传了 onPress 才能点，没传就点了没有反应
+ * - `failed`：没做成，能点，再点就是重试
  */
 export type PressStatus = "idle" | "loading" | "done" | "failed";
 
@@ -17,7 +25,9 @@ export function isInactive({
   status = "idle",
   pressable,
 }: {
+  /** 禁用。默认不禁用 */
   disabled?: boolean;
+  /** 做到哪一步，默认 idle */
   status?: PressStatus;
   /** 传了 onPress */
   pressable: boolean;

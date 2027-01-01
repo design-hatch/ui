@@ -2,7 +2,12 @@ import type { ReactNode } from "react";
 import Svg, { Circle, Path } from "react-native-svg";
 
 /** 组件自带的图标，都取自 Lucide（ISC 许可），线宽 2；业务图标由项目自己传入 */
-type IconProps = { size?: number; color?: string };
+type IconProps = {
+  /** 图标的边长 */
+  size?: number;
+  /** 图标的颜色，写色值，用 useColor 取 */
+  color?: string;
+};
 
 function icon(name: string, children: ReactNode) {
   function Icon({ size = 20, color = "black" }: IconProps) {

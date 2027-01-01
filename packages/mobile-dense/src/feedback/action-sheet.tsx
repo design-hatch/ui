@@ -12,16 +12,20 @@ import { Sheet } from "../common/sheet";
 import { Text } from "../common/text";
 
 export type ActionSheetItemProps = {
+  /** 这个操作叫什么，写具体动作，例如“保存图片” */
   label: string;
   /** 在操作菜单里，等菜单收起以后才调用，可以接着弹对话框、系统的相册或分享面板 */
   onPress: () => void;
+  /** 文字前面的图标，颜色和文字一致 */
   icon?: IconComponent;
   /** 删除这类危险操作，用红色，放在最后一项 */
   danger?: boolean;
+  /** 禁用：变灰，不能点。默认不禁用 */
   disabled?: boolean;
 };
 
 export type ActionSheetProps = {
+  /** 是不是显示，由使用方控制 */
   visible: boolean;
   /** 点取消、点遮罩、下拉、选了一项和 Android 返回键都会调用 */
   onClose: () => void;
@@ -29,7 +33,9 @@ export type ActionSheetProps = {
   title?: string;
   /** 标题下面的一行说明，有标题时才显示 */
   message?: string;
+  /** 能做的操作，从上往下排 */
   items: ActionSheetItemProps[];
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

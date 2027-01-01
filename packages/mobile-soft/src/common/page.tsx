@@ -30,6 +30,7 @@ export type PageProps = {
   contentStyle?: ViewStyle;
   /** 从外面滚动，例如再点一次标签回到顶部 */
   ref?: Ref<ComponentRef<typeof ScrollView>>;
+  /** 页面的内容，从上往下排，放不下时滚动 */
   children: ReactNode;
 };
 

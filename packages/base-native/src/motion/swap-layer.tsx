@@ -8,6 +8,7 @@ export type SwapLayerProps = {
   motion: Motion;
   /** 现在是不是该显示这一个。同一个父级里同时只有一个是真的 */
   visible: boolean;
+  /** 这一块的内容 */
   children: ReactNode;
 };
 

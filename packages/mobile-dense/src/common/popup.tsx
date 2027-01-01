@@ -5,6 +5,7 @@ import { mergeClasses } from "./lib";
 import { Overlay } from "./overlay";
 
 export type PopupProps = {
+  /** 是不是显示，由使用方控制 */
   visible: boolean;
   /** 点遮罩时调用；不传就点遮罩不关闭 */
   onDismiss?: () => void;
@@ -18,6 +19,7 @@ export type PopupProps = {
   className?: string;
   /** 面板里的内容，留白自己写。内容可能超过屏幕时自己套 ScrollView */
   children: ReactNode;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -48,7 +50,15 @@ export function Popup({ className, children, testID, ...overlay }: PopupProps) {
 }
 
 /** 淡入，同时从 95% 放大；离开时反过来 */
-function PopIn({ progress, children }: { progress: SharedValue<number>; children: ReactNode }) {
+function PopIn({
+  progress,
+  children,
+}: {
+  /** 出现的进度：0 是没出现，1 是完全出现 */
+  progress: SharedValue<number>;
+  /** 要淡入放大的内容 */
+  children: ReactNode;
+}) {
   const pop = useAnimatedStyle(() => ({
     opacity: progress.get(),
     transform: [{ scale: 0.95 + progress.get() * 0.05 }],

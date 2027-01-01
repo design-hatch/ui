@@ -39,7 +39,15 @@ const BOUNCES = Platform.OS === "ios";
 
 type ScrollRef = ComponentRef<typeof ScrollView>;
 
-/** 还没拉够、可以松手、正在刷新、更新了、没更新成 */
+/**
+ * 下拉刷新到哪一步，每一步那一行画什么由组件库定
+ *
+ * - `pulling`：正在往下拉，还没拉够，松手就收回去
+ * - `ready`：拉够了，松手就开始刷新
+ * - `refreshing`：正在刷新，停在状态那一行的高度
+ * - `success`：更新了，停一下再收起
+ * - `error`：没更新成，停一下再收起
+ */
 export type PullPhase = "pulling" | "ready" | "refreshing" | "success" | "error";
 
 export type PullRefreshProps = Omit<ScrollViewProps, "refreshControl" | "bounces" | "ref"> & {
@@ -55,6 +63,7 @@ export type PullRefreshProps = Omit<ScrollViewProps, "refreshControl" | "bounces
   status: (phase: PullPhase) => ReactNode;
   /** 拉到可以松手时调用，组件库在这里震一下。推回去再拉过来会再调用 */
   onReady?: () => void;
+  /** 里面那个滚动区的引用，用来从外面滚动，例如回到顶部 */
   ref?: Ref<ScrollRef>;
 };
 
@@ -226,11 +235,17 @@ function DragDown({
   onRelease,
   children,
 }: {
+  /** 列表滚了多少 */
   offset: SharedValue<number>;
+  /** 已经撑开多少 */
   held: SharedValue<number>;
+  /** 正在刷新，或者结果还没收起，这时不能再拉 */
   busy: SharedValue<boolean>;
+  /** 手指每动一下调用，参数是撑开了多少 */
   onPull: (pulled: number) => void;
+  /** 松手时调用 */
   onRelease: () => void;
+  /** 能滚动的内容 */
   children: ReactNode;
 }) {
   /** 从手指走到哪里开始算下拉 */
@@ -272,7 +287,9 @@ const Scroller = Animated.createAnimatedComponent(function Scroller({
   listeners,
   ...props
 }: Omit<ScrollViewProps, "ref"> & {
+  /** 滚动区的引用 */
   ref?: Ref<ScrollRef>;
+  /** 使用方和虚拟列表自己的滚动监听，按事件名传 */
   listeners: Record<"onScroll" | "onScrollBeginDrag" | "onScrollEndDrag", ScrollListener>;
 }) {
   return <ScrollView {...props} {...listeners} />;

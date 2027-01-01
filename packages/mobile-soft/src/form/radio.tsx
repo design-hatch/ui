@@ -5,7 +5,9 @@ import { PressLayer } from "../common/press-layer";
 import { useDisabled } from "../common/environment";
 
 export type RadioProps = ChoiceRowProps & {
+  /** 是不是选中，由使用方保存 */
   selected: boolean;
+  /** 点按时调用，由使用方把选中的换成这一个 */
   onPress?: () => void;
   /** 没通过检查，例如必选的一组还没选。原因要另外用文字写出来 */
   error?: boolean;

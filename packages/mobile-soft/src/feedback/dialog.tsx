@@ -8,6 +8,7 @@ import { withClasses } from "../parts/classes";
 export type DialogClassNames = {
   /** 整块面板：底色、圆角、宽度 */
   panel?: string;
+  /** 标题的文字 */
   title?: string;
   /** 标题下面的一段话 */
   message?: string;
@@ -18,7 +19,9 @@ export type DialogClassNames = {
 };
 
 export type DialogProps = {
+  /** 按部位加类名，改局部的样子 */
   classNames?: DialogClassNames;
+  /** 是不是显示，由使用方控制 */
   visible: boolean;
   /**
    * 完全收起以后调用一次。要接着弹系统的相册、分享面板时放在这里：iOS 上没收完它们弹不出来。
@@ -43,6 +46,7 @@ export type DialogProps = {
   stacked?: boolean;
   /** Android 返回键。不传就不响应；正在做的时候不要传 */
   onRequestClose?: () => void;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -115,6 +119,11 @@ export function Dialog({
   );
 }
 
-function DialogError({ text }: { text: string }) {
+function DialogError({
+  text,
+}: {
+  /** 没做成的原因 */
+  text: string;
+}) {
   return <Text className="text-center text-soft-md text-soft-error-text">{text}</Text>;
 }

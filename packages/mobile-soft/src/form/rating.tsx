@@ -8,9 +8,11 @@ const STARS = [1, 2, 3, 4, 5] as const;
 export type RatingProps = {
   /** 0 到 5，0 是还没打分 */
   value: number;
+  /** 点了一颗星时调用，参数是新的分数。不传就只展示 */
   onValueChange?: (value: number) => void;
   /** 只用来排布，例如 mt-2。要居中时，外面包一层 items-center */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -40,8 +42,16 @@ function StarButton({
   colors,
   onPress,
 }: {
+  /** 这颗星是不是点亮的 */
   filled: boolean;
-  colors: { solid: string; empty: string };
+  /** 两种状态的颜色 */
+  colors: {
+    /** 点亮时的颜色 */
+    solid: string;
+    /** 没点亮时的颜色 */
+    empty: string;
+  };
+  /** 点了这颗星时调用 */
   onPress: () => void;
 }) {
   // 星星挨着，点按区域只补上下

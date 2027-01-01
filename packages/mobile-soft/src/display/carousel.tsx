@@ -17,13 +17,19 @@ export type CarouselClassNames = {
 };
 
 export type CarouselProps = {
+  /** 按部位加类名，改局部的样子 */
   classNames?: CarouselClassNames;
   /**
    * 每个孩子是一页，放什么都行：铺满的图用 ImageFill，能点的在外面包一层 Pressable。
    * 每页默认高 180、圆角 24，超出的裁掉
    */
   children: ReactNode;
-  /** full 一次一页，左右各留 16；peek 露出下一页的一部分 */
+  /**
+   * 一次看到多少，默认 full
+   *
+   * - `full`：一次一页，左右各留 16
+   * - `peek`：露出下一页的一部分，提示后面还有
+   */
   type?: "full" | "peek";
   /**
    * 每 5 秒翻一页。手指按住时先停下，自己翻过以后就不再自动翻；滑到屏幕外面、开着“减弱动态效果”时也不翻。
@@ -32,6 +38,7 @@ export type CarouselProps = {
   autoPlay?: boolean;
   /** 只用来排布。左右已经留了 16，外面不要再留 */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

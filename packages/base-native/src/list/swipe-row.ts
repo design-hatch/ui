@@ -38,17 +38,27 @@ export type SwipeRowOptions = {
   /** “确认删除”多宽 */
   confirm: number;
   /** 从左到右排，删除不写在这里 */
-  actions: readonly { onPress: () => void }[];
+  actions: readonly {
+    /** 点了这个操作时调用，这时一行已经开始收回 */
+    onPress: () => void;
+  }[];
   /** 传了才有删除，在最右边。这一行收起以后才调用；返回的 Promise 出错时，这一行恢复原样 */
   onDelete?: () => void | Promise<unknown>;
-  /** 一开始停在哪，之后由它自己记着 */
+  /**
+   * 一开始停在哪，之后由它自己记着。不传就是收着
+   *
+   * - `open`：露出全部操作按钮
+   * - `confirm`：露出“确认删除”
+   */
   defaultStage?: "open" | "confirm";
+  /** 禁用：不能左滑，例如正在批量选择。默认不禁用 */
   disabled?: boolean;
   /** 手指滑过一半、松手就会展开时调用，组件库在这里震一下。滑回去再滑过来会再调用 */
   onThreshold?: () => void;
 };
 
 export type SwipeRow = {
+  /** 现在停在哪 */
   stage: SwipeStage;
   /** 删除按钮上写不写“确认删除”。收回的过程里不变回去，下次展开才换 */
   asking: boolean;
@@ -68,7 +78,10 @@ export type SwipeRow = {
   /** 展开时盖在条目上的一层 Pressable，点了是收回，不是打开条目。收着时没有 */
   cover: PressableProps | undefined;
   /** 展开到放按钮的那一条 Animated.View 上：贴着右边，跟着露出来 */
-  strip: { style: [ViewStyle, AnimatedStyle<ViewStyle>] };
+  strip: {
+    /** 按钮那一条的位置和宽度 */
+    style: [ViewStyle, AnimatedStyle<ViewStyle>];
+  };
   /** 放删除按钮的 Animated.View 的 style，在 strip 里面：换成“确认删除”时盖住别的按钮 */
   danger: [ViewStyle, AnimatedStyle<ViewStyle>];
   /** 点了第 index 个操作：先收回，再做 */

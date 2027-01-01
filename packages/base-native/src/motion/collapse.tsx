@@ -6,7 +6,9 @@ import type { Motion } from "./motion";
 export type CollapseProps = {
   /** 所在组件库的那一份动效 */
   motion: Motion;
+  /** 是不是展开着。改了就放展开或收起的动画 */
   visible: boolean;
+  /** 展开后的内容，高度按它自己的来 */
   children: ReactNode;
 };
 

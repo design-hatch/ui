@@ -4,14 +4,17 @@ import { cx, type IconComponent, useColor } from "../common/lib";
 import { Text } from "../common/text";
 
 export type FabProps = {
+  /** 按钮上的图标，说明点了做什么 */
   icon: IconComponent;
   /** 做什么，例如“新建”。传了 extended 才显示 */
   label?: string;
   /** 在图标右边显示 label */
   extended?: boolean;
+  /** 点按时调用，一般是打开新建的页面或弹层 */
   onPress?: () => void;
   /** 只用来排布。固定在右下角、离边缘 16：absolute bottom-4 right-4 */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

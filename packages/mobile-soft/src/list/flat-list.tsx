@@ -27,18 +27,6 @@ export type FlatListSection<Item> = {
   data: readonly Item[];
 };
 
-/** 组件接管了的 SectionList 属性，不让使用方传；renderItem、onRefresh 在下面另外声明 */
-type TakenOver =
-  | "sections"
-  | "renderItem"
-  | "renderSectionHeader"
-  | "stickySectionHeadersEnabled"
-  | "ItemSeparatorComponent"
-  | "refreshing"
-  | "onRefresh"
-  | "refreshControl"
-  | "onEndReached";
-
 /** data 和 sections 传一个 */
 type Source<Item> =
   | {
@@ -77,7 +65,19 @@ type OwnProps<Item> = {
   className?: string;
 };
 
-export type FlatListProps<Item> = Omit<SectionListProps<Item, FlatListSection<Item>>, TakenOver> &
+/** SectionList 的属性原样传下去，这里去掉的由组件接管；renderItem、onRefresh 在上面另外声明 */
+export type FlatListProps<Item> = Omit<
+  SectionListProps<Item, FlatListSection<Item>>,
+  | "sections"
+  | "renderItem"
+  | "renderSectionHeader"
+  | "stickySectionHeadersEnabled"
+  | "ItemSeparatorComponent"
+  | "refreshing"
+  | "onRefresh"
+  | "refreshControl"
+  | "onEndReached"
+> &
   Source<Item> &
   OwnProps<Item>;
 
@@ -142,7 +142,12 @@ export function FlatList<Item>({
   );
 }
 
-function SectionTitle({ title }: { title: string }) {
+function SectionTitle({
+  title,
+}: {
+  /** 这一组的标题 */
+  title: string;
+}) {
   return (
     <View style={{ height: TITLE_HEIGHT }} className="justify-end bg-soft-bg-surface px-4 pb-1">
       <Text numberOfLines={1} className="text-soft-sm font-soft-medium text-soft-text-secondary">

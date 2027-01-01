@@ -1,14 +1,44 @@
-// 长按菜单放在哪。test/ 里直接测。
+/*
+ * 长按弹出的菜单摆在条目的哪里。
+ *
+ * 只有计算，test/ 里直接测。位置都按整个屏幕算。
+ */
 
-export type Box = { x: number; y: number; width: number; height: number };
+export type Box = {
+  /** 左边离屏幕左边多远 */
+  x: number;
+  /** 上边离屏幕上边多远 */
+  y: number;
+  /** 宽 */
+  width: number;
+  /** 高 */
+  height: number;
+};
 
 /** 屏幕的大小和上下安全区 */
-export type MenuScreen = { width: number; height: number; top: number; bottom: number };
+export type MenuScreen = {
+  /** 屏幕的宽 */
+  width: number;
+  /** 屏幕的高 */
+  height: number;
+  /** 上边的安全区 */
+  top: number;
+  /** 下边的安全区 */
+  bottom: number;
+};
 
+/**
+ * 长按菜单和条目的哪一边对齐
+ *
+ * - `left`：左边对齐，菜单往右展开
+ * - `right`：右边对齐，菜单往左展开
+ */
 export type MenuAlign = "left" | "right";
 
 export type MenuSize = {
+  /** 菜单的宽 */
   width: number;
+  /** 菜单的高 */
   height: number;
   /** 菜单和条目之间空多少 */
   gap: number;
@@ -22,7 +52,12 @@ export function placeMenu(
   { width, height, gap, margin }: MenuSize,
   screen: MenuScreen,
   align?: MenuAlign,
-): { top: number; left: number } {
+): {
+  /** 菜单的上边离屏幕上边多远 */
+  top: number;
+  /** 菜单的左边离屏幕左边多远 */
+  left: number;
+} {
   const below = target.y + target.height + gap;
   const above = target.y - gap - height;
   const lowest = screen.height - screen.bottom - height;

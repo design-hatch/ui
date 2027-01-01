@@ -15,7 +15,12 @@ export type PageIndicatorProps = {
   index: number;
   /** 一共几页 */
   count: number;
-  /** 默认 5 页以内用圆点，更多时用数字 */
+  /**
+   * 用什么表示翻到了第几页，默认 5 页以内用圆点，更多时用数字
+   *
+   * - `dots`：一排圆点，当前的拉长
+   * - `number`：写成数字，页数多时用
+   */
   type?: "dots" | "number";
   /** 只用来排布，例如 self-center */
   className?: string;
@@ -49,7 +54,12 @@ export function PageIndicator({
 }
 
 /** 换页时，旧的缩短、新的拉长，总宽度不变 */
-function Dot({ active }: { active: boolean }) {
+function Dot({
+  active,
+}: {
+  /** 是不是当前那一页 */
+  active: boolean;
+}) {
   const progress = useFollow({ motion, to: active ? 1 : 0 });
   const stretch = useAnimatedStyle(() => ({
     width: DOT.side + (DOT.active - DOT.side) * progress.get(),

@@ -2,7 +2,13 @@ import { useEffect } from "react";
 import { type SharedValue, useSharedValue } from "react-native-reanimated";
 import type { Motion } from "./motion";
 
-/** 进行中、完成、失败。失败时停在原来的进度上 */
+/**
+ * 一件有进度的事进行到哪一步
+ *
+ * - `running`：进行中，进度跟着 value 走
+ * - `success`：完成
+ * - `error`：失败，停在原来的进度上
+ */
 export type ProgressState = "running" | "success" | "error";
 
 export type Progress = {
@@ -17,6 +23,7 @@ export type ProgressOptions = {
   motion: Motion;
   /** 0 到 100，超出的按两头算 */
   value: number;
+  /** 进行到哪一步 */
   state: ProgressState;
 };
 

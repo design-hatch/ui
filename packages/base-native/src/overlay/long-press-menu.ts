@@ -9,6 +9,7 @@ import { closeOpenRow } from "../list/open-row";
 export { type Box, type MenuAlign, type MenuSize, placeMenu } from "./internal/menu-place";
 
 export type LongPressMenuOptions = {
+  /** 禁用：长按不弹菜单。默认不禁用 */
   disabled?: boolean;
   /** 一开始就打开菜单，用来告诉用户这里能长按 */
   defaultOpen?: boolean;
@@ -21,9 +22,11 @@ export type LongPressMenu = {
   gesture: LongPressGesture;
   /** 写在同一层 View 上，量条目在屏幕上的位置。那一层要写 collapsable={false} */
   ref: RefObject<ComponentRef<typeof View> | null>;
+  /** 菜单是不是开着，传给 Overlay 的 visible */
   visible: boolean;
   /** 条目在屏幕上的位置，第一次打开以后才有 */
   target: Box | null;
+  /** 收起菜单，什么都不选。传给 Overlay 的 onDismiss */
   close: () => void;
   /** 选中一项：先收菜单，收完再执行。正在收起时又选了别的，只算第一次 */
   choose: (run: () => void) => void;

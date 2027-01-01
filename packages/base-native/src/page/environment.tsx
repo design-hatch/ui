@@ -1,8 +1,13 @@
 import { createContext, type ReactNode, use } from "react";
 
 /**
- * 一块内容放在什么上面：页面色、白色、凹陷、图片上（封面、地图）、全屏的画面上（相机、看图）。
- * 每个值画成什么样由组件库定
+ * 一块内容放在什么上面。里面的组件据此换自己的底色，每个值画成什么样由组件库定
+ *
+ * - `page`：页面色，最外面默认是它
+ * - `surface`：白色的面板，例如卡片、弹层
+ * - `sunken`：凹陷的底色，例如白色面板上的列表分组
+ * - `image`：封面图、地图这类还要看清楚的图
+ * - `media`：相机、全屏看图这类占满整屏的画面
  */
 export type Surface = "page" | "surface" | "sunken" | "image" | "media";
 
@@ -17,6 +22,7 @@ export type EnvironmentProps = {
   pressed?: boolean;
   /** 这一块禁用了。外面禁用时里面也算禁用，传 false 改不回来 */
   disabled?: boolean;
+  /** 这一块里的内容，都能读到上面几项 */
   children: ReactNode;
 };
 

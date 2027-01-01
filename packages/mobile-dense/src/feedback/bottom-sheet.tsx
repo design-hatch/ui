@@ -12,8 +12,11 @@ import { Sheet, SheetHeader } from "../common/sheet";
 type SheetAction = {
   /** 写具体动作，例如“查看 12 个结果” */
   label: string;
+  /** 点按时调用，要不要收起由使用方决定 */
   onPress: () => void;
+  /** 正在做：显示转圈，不能点。默认不是 */
   loading?: boolean;
+  /** 禁用：变灰，不能点。默认不禁用 */
   disabled?: boolean;
 };
 
@@ -22,6 +25,7 @@ export type BottomSheetClassNames = {
   panel?: string;
   /** 标题那一行 */
   header?: string;
+  /** 标题的文字 */
   title?: string;
   /** 放内容的那一块：留白和间隔 */
   content?: string;
@@ -30,6 +34,7 @@ export type BottomSheetClassNames = {
 };
 
 export type BottomSheetProps = {
+  /** 是不是显示，由使用方控制 */
   visible: boolean;
   /**
    * 点关闭、点遮罩、往下拖标题栏和 Android 返回键都会调用。
@@ -41,18 +46,30 @@ export type BottomSheetProps = {
    * 接着弹别的浮层不用等；没轮到出现就被关掉的不会调用
    */
   onClosed?: () => void;
+  /** 弹层的标题 */
   title: string;
   /** 标题右边的文字操作，例如“重置”。传了就代替关闭按钮，这时下面只放一个主要按钮 */
-  action?: { label: string; onPress: () => void; disabled?: boolean };
+  action?: {
+    /** 写具体动作，例如“重置” */
+    label: string;
+    /** 点按时调用 */
+    onPress: () => void;
+    /** 禁用：变灰，不能点。默认不禁用 */
+    disabled?: boolean;
+  };
+  /** 最下面的主要按钮，不传就没有 */
   primary?: SheetAction;
+  /** 主要按钮左边的次要按钮，不传就没有 */
   secondary?: Omit<SheetAction, "loading">;
   /** 内容默认带 16 的边距和间隔；只放列表时关掉，条目才能左右铺满 */
   padded?: boolean;
   /** 内容自己会滚动时关掉，例如滚轮 */
   scrollable?: boolean;
+  /** 弹层的内容，放不下时在里面滚动 */
   children: ReactNode;
   /** 改局部的样子 */
   classNames?: BottomSheetClassNames;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -145,7 +162,12 @@ export function BottomSheet({
   );
 }
 
-function CloseButton({ onPress }: { onPress: () => void }) {
+function CloseButton({
+  onPress,
+}: {
+  /** 点按时关闭弹层 */
+  onPress: () => void;
+}) {
   const button = usePressable({ onPress });
   const color = useColor("text-secondary");
   return (

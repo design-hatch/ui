@@ -2,10 +2,39 @@ import { View } from "react-native";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { Text } from "../common/text";
 
+/**
+ * 标签的外形
+ *
+ * - `subtle`：浅底，没有描边，默认
+ * - `outline`：只有描边，没有底色，比浅底的轻
+ */
 export type TagVariant = "subtle" | "outline";
+
+/**
+ * 标签的颜色，按状态选
+ *
+ * - `neutral`：灰色，不表示状态，默认
+ * - `brand`：品牌色，想突出、又不表示状态时用
+ * - `success`：成功，例如“已完成”
+ * - `warning`：要留意，例如“快到期”
+ * - `error`：出错或不能用，例如“已失效”
+ * - `info`：一般的提示，例如“处理中”
+ */
 export type TagTone = "neutral" | "brand" | "success" | "warning" | "error" | "info";
 
-const TONES: Record<TagTone, { subtle: string; outline: string; text: string; icon: string }> = {
+const TONES: Record<
+  TagTone,
+  {
+    /** 浅底时的底色 */
+    subtle: string;
+    /** 描边时的描边颜色 */
+    outline: string;
+    /** 文字颜色 */
+    text: string;
+    /** 图标颜色的变量名，和文字一致 */
+    icon: string;
+  }
+> = {
   neutral: {
     subtle: "bg-soft-bg-disabled",
     outline: "border-soft-border-strong",
@@ -45,10 +74,13 @@ const TONES: Record<TagTone, { subtle: string; outline: string; text: string; ic
 };
 
 export type TagProps = {
+  /** 标签上的文字，例如“进行中” */
   label: string;
-  /** subtle 是浅底，outline 是描边 */
+  /** 标签的外形，默认 subtle */
   variant?: TagVariant;
+  /** 标签的颜色，默认 neutral */
   tone?: TagTone;
+  /** 文字前面的图标，颜色和文字一致 */
   icon?: IconComponent;
   /** 只用来排布，例如 self-center */
   className?: string;

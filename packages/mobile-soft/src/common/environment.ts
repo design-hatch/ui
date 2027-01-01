@@ -25,7 +25,13 @@ export function useDisabled(disabled = false): boolean {
   return useOuterDisabled() || disabled;
 }
 
-/** 文字和图标的深浅：主要、次要、再浅一档 */
+/**
+ * 文字和图标的深浅。所在的行、卡片禁用时都变淡
+ *
+ * - `primary`：主要，最深，例如标题
+ * - `secondary`：次要，浅一档，例如说明
+ * - `tertiary`：再浅一档，例如时间。被按着时加深一级，不然看不清
+ */
 export type Tone = "primary" | "secondary" | "tertiary";
 
 /**

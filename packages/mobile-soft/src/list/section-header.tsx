@@ -13,6 +13,7 @@ export type SectionHeaderProps = {
   trailing?: ReactNode;
   /** 只用来排布，例如 mx-4 */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

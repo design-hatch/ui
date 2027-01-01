@@ -13,7 +13,9 @@ export function PopIn({
   progress: SharedValue<number>;
   /** 只用来定位 */
   style?: StyleProp<ViewStyle>;
+  /** 量内容的大小时用 */
   onLayout?: ViewProps["onLayout"];
+  /** 要淡入放大的内容 */
   children: ReactNode;
 }) {
   const pop = useAnimatedStyle(() => ({

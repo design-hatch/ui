@@ -18,10 +18,11 @@ import { cancelLeaving, gone, startLeaving, waitTurn } from "./internal/overlay-
 import { Outer, useOverlayScope } from "./internal/overlay-scope";
 
 export type OverlayProps = {
+  /** 是不是显示，由使用方控制。改成 false 后先放完离开的动画，再卸载内容 */
   visible: boolean;
   /** 所在组件库的那一份动效，出现和离开按它计时 */
   motion: Motion;
-  /** 出现用哪一档：从屏幕边缘滑入的用 slow，淡入的用 normal。默认 normal，离开自动快一档 */
+  /** 出现用哪一档，默认 normal，离开自动快一档 */
   speed?: PresenceSpeed;
   /**
    * 遮罩画成什么样，由组件库传一个铺满的元素，例如一层半透明的底色。它跟着 progress 淡入淡出。
@@ -53,6 +54,7 @@ export type OverlayProps = {
 export type OverlayScopeProps = {
   /** 是不是正在看的那一页，用导航库时传它的 useIsFocused() */
   active: boolean;
+  /** 这一页的内容，里面的浮层都归它管 */
   children: ReactNode;
 };
 
@@ -86,7 +88,12 @@ function afterWindowGone(run: () => void): () => void {
  * 放在 Modal 里面，Modal 不再渲染内容时通知。
  * 不用 Modal 的 onDismiss：Android 没有；iOS 上原生视图会复用，上一个窗口的通知可能发给下一个，自己的反而收不到
  */
-function WindowEnd({ onEnd }: { onEnd: () => void }) {
+function WindowEnd({
+  onEnd,
+}: {
+  /** 窗口里的内容卸载时调用 */
+  onEnd: () => void;
+}) {
   useEffect(() => onEnd, [onEnd]);
   return null;
 }

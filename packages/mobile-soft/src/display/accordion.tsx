@@ -13,7 +13,15 @@ import { Text } from "../common/text";
 import { useDisabled } from "../common/environment";
 
 /** 折叠面板 Accordion：收起次要的内容。几个 AccordionItem 合成一张卡片，中间自动插分割线 */
-export function Accordion({ className, children }: { className?: string; children: ReactNode }) {
+export function Accordion({
+  className,
+  children,
+}: {
+  /** 只用来排布，例如 mx-4 */
+  className?: string;
+  /** 几个 AccordionItem */
+  children: ReactNode;
+}) {
   return <ListGroup className={className}>{children}</ListGroup>;
 }
 
@@ -28,7 +36,9 @@ export type AccordionItemProps = {
   expanded?: boolean;
   /** 每点一下调用一次，连点也不会漏 */
   onExpandedChange?: (expanded: boolean) => void;
+  /** 禁用：变灰，不能点。所在的容器禁用时跟着禁用，不用再传。默认不禁用 */
   disabled?: boolean;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

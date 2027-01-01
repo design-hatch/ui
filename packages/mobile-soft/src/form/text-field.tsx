@@ -13,9 +13,11 @@ export type FieldRef = TextInputHandle;
 export type TextFieldClassNames = FieldClassNames;
 
 export type TextFieldProps = InputFieldProps & {
+  /** 按部位加类名，改局部的样子 */
   classNames?: TextFieldClassNames;
   /** 已通过校验，右侧显示勾 */
   ok?: boolean;
+  /** 框里最左边的图标，大小 20，例如手机号前面的电话 */
   icon?: IconComponent;
   /** 左侧放的内容，排在 icon 后面，例如能点开选择器的前缀。输入框禁用时跟着禁用，只读时要自己不能点 */
   leading?: ReactNode;
@@ -62,7 +64,15 @@ export function TextField({
   );
 }
 
-function ClearButton({ color, onPress }: { color: string; onPress: () => void }) {
+function ClearButton({
+  color,
+  onPress,
+}: {
+  /** 图标的颜色 */
+  color: string;
+  /** 点按时清空文字 */
+  onPress: () => void;
+}) {
   const button = usePressable({ onPress });
   return (
     <Pressable {...button.props}>

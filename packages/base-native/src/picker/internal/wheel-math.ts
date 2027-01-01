@@ -1,7 +1,11 @@
-import { clamp } from "../../internal/range";
+/*
+ * 滚轮的每一行在哪、松手以后停在哪一项、怎么减速。
+ *
+ * 只有计算，test/ 里直接测。手势回调里也要调用，所以回调用到的函数都要写 "worklet"。
+ * 位置都按“第几项”算，不是像素，停下来是整数。
+ */
 
-// 滚轮里能算的部分。test/ 里直接测。
-// 手势回调里也要调用，所以都是 worklet。位置按“第几项”算，停下来是整数。
+import { clamp } from "../../internal/range";
 
 /**
  * 不管有多少项，只画这么几行，滚出去的从另一头再进来。
@@ -65,7 +69,12 @@ export function wheelLanding({
   speed: number;
   /** 最后一项是第几项 */
   last: number;
-}): { to: number; tapped: boolean } {
+}): {
+  /** 停在第几项 */
+  to: number;
+  /** 这一下是点按，不是拖动 */
+  tapped: boolean;
+} {
   "worklet";
   const tapped = travel < TAP && Number.isInteger(grabbed);
   const landing = tapped ? grabbed + row : position + speed / FRICTION;
@@ -80,7 +89,14 @@ export function wheelSpin(
   distance: number,
   speed: number,
   rowHeight: number,
-): { friction: number; seconds: number } | undefined {
+):
+  | {
+      /** 减速有多快，越大停得越快 */
+      friction: number;
+      /** 滑几秒停下 */
+      seconds: number;
+    }
+  | undefined {
   "worklet";
   if (Math.abs(distance) < 1 || distance * speed <= 0) return undefined;
   const friction = clamp(speed / distance, FRICTION, MAX_FRICTION);

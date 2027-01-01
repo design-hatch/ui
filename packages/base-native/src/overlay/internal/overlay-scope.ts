@@ -1,6 +1,10 @@
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+/*
+ * 告诉浮层它外面是什么：另一个浮层，或者标签页里的一页。外面关了或者换走了，里面的浮层跟着收起来。
+ *
+ * 只给基础库自己用，不对外。应用要包住导航库管的一页，用 overlay.tsx 的 OverlayScope。
+ */
 
-// 浮层外面是什么：另一个浮层，或者标签页里的一页。只给基础库自己用，不对外。
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
 
 export type OverlayOuter = {
   /** 外面关了，里面的浮层跟着关 */
@@ -18,7 +22,12 @@ export const Outer = createContext<OverlayOuter>({ open: true, nested: false, se
  * 不收的话，它们看不见了却还占着位置，iOS 上别的页面的浮层出不来。
  * scope 传给 Outer；busy 是真时还有浮层没撤完，这时不能把这一页设成不显示：iOS 上窗口会跟着被拿掉，等不到撤完的通知
  */
-export function useOverlayScope(active: boolean): { scope: OverlayOuter; busy: boolean } {
+export function useOverlayScope(active: boolean): {
+  /** 传给 Outer，里面的浮层据此知道外面还开没开 */
+  scope: OverlayOuter;
+  /** 里面还有浮层没撤完，这时不能把这一页设成不显示 */
+  busy: boolean;
+} {
   const { open, nested, setInner: setOuterInner } = useContext(Outer);
   const [inner, setCount] = useState(0);
   const setInner = useCallback<OverlayOuter["setInner"]>(

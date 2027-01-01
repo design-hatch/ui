@@ -28,12 +28,15 @@ export type SliderOptions = {
   value: number | SliderRange;
   /** 拖动中每跨过一格调用一次，形状和 value 一样 */
   onValueChange?: (value: number | SliderRange) => void;
+  /** 最小值 */
   min: number;
+  /** 最大值 */
   max: number;
   /** 每一格多大 */
   step: number;
   /** 圆钮的直径，算手指对着哪里用 */
   knob: number;
+  /** 禁用：不能拖，点轨道也没有反应。默认不禁用 */
   disabled?: boolean;
 };
 
@@ -50,7 +53,12 @@ export type SliderState = {
    * 第 index 段轨道、第 index 个圆钮所在的那一条左右让出多少。
    * 让出所有圆钮以后剩下的就是能走的距离，里面的位置直接按 ratios 写成百分比
    */
-  lane: (index: number) => { left: number; right: number };
+  lane: (index: number) => {
+    /** 左边让出多少 */
+    left: number;
+    /** 右边让出多少 */
+    right: number;
+  };
 };
 
 /** 滑块怎么跟手、松手停在哪。规格见 docs/mobile/behavior.md */

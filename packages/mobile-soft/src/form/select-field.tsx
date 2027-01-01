@@ -12,9 +12,11 @@ export type SelectFieldProps = FieldBoxProps & {
   onPress?: () => void;
   /** 选择器正开着 */
   open?: boolean;
+  /** 没选时的提示，默认“请选择”。标签占着位置时不显示 */
   placeholder?: string;
   /** 代替箭头的图标，例如选日期的用日历 */
   icon?: IconComponent;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

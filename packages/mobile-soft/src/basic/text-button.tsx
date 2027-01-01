@@ -5,10 +5,27 @@ import { cx, type IconComponent, useColor } from "../common/lib";
 import { Text } from "../common/text";
 import { withClasses } from "../parts/classes";
 
-/** brand 是品牌色；secondary 是次要的灰色，放在标题旁边不抢眼；其余是状态色，放进同色的横幅里 */
+/**
+ * 文字操作的颜色。状态色的几种放进同色的横幅里用
+ *
+ * - `brand`：品牌色，默认
+ * - `secondary`：次要的灰色，放在标题旁边不抢眼
+ * - `info`：提示的颜色，配 info 的横幅
+ * - `success`：成功的颜色，配 success 的横幅
+ * - `warning`：警告的颜色，配 warning 的横幅
+ * - `error`：错误的颜色，配 error 的横幅
+ */
 export type TextButtonTone = "brand" | "secondary" | "info" | "success" | "warning" | "error";
 
-const TONES: Record<TextButtonTone, { text: string; icon: string }> = {
+const TONES: Record<
+  TextButtonTone,
+  {
+    /** 文字颜色 */
+    text: string;
+    /** 图标颜色的变量名，和文字一致 */
+    icon: string;
+  }
+> = {
   brand: { text: "text-soft-brand-text", icon: "brand-text" },
   secondary: { text: "text-soft-text-secondary", icon: "text-secondary" },
   info: { text: "text-soft-info-text", icon: "info-text" },
@@ -27,11 +44,18 @@ const WEIGHTS = {
 export type TextButtonProps = {
   /** 写具体动作 */
   label: string;
+  /** 点按时调用。禁用时不会调用 */
   onPress?: () => void;
   /** 不能点。所在的容器禁用时也算，不用再传 */
   disabled?: boolean;
+  /** 文字和图标的颜色，默认 brand */
   tone?: TextButtonTone;
-  /** lg 是 16 号字，md 是 14 号字，和旁边的文字一致 */
+  /**
+   * 字号，和旁边的文字一致，默认 md
+   *
+   * - `lg`：16 号字
+   * - `md`：14 号字
+   */
   size?: "lg" | "md";
   /** 字的粗细，和旁边的文字配：默认 medium */
   weight?: keyof typeof WEIGHTS;
@@ -42,6 +66,7 @@ export type TextButtonProps = {
    * 例如弹层标题右边的 min-h-soft-control-lg justify-center px-3
    */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

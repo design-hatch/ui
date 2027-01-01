@@ -7,15 +7,21 @@ import { useTouchArea } from "../press/internal/touch-area";
 export { isLabelCollapsed, type LabelState } from "./internal/label-state";
 
 /** 从外面让它开始输入，例如键盘上点了“下一项” */
-export type TextInputHandle = { focus: () => void };
+export type TextInputHandle = {
+  /** 让输入框获得焦点，并弹出键盘 */
+  focus: () => void;
+};
 
 export type TextInputOptions = {
   /** 使用方拿到的是 TextInputHandle，不是系统的输入框 */
   ref?: Ref<TextInputHandle>;
+  /** 输入框里的文字，由使用方保存 */
   value: string;
+  /** 文字变了就调用，参数是改完以后的全部文字 */
   onChangeText?: (value: string) => void;
   /** 出错的原因。只用来判断 collapsed，显示由组件库写 */
   error?: string;
+  /** 禁用：不能改，也不能聚焦。默认不禁用 */
   disabled?: boolean;
   /** 只读：能看不能改，也不能聚焦 */
   readOnly?: boolean;
@@ -25,6 +31,7 @@ export type TextInputOptions = {
   autoFocus?: boolean;
   /** 使用方传的 onFocus、onBlur 交到这里，它记下焦点以后接着调用 */
   onFocus?: TextInputProps["onFocus"];
+  /** 结束输入时调用，写法和 onFocus 一样 */
   onBlur?: TextInputProps["onBlur"];
 };
 
@@ -42,6 +49,7 @@ export type TextInputState = {
   collapsed: boolean;
   /** 开始输入、结束输入，给框里自己的按钮用，例如清除以后接着输入 */
   focus: () => void;
+  /** 结束输入，收起键盘 */
   blur: () => void;
   /**
    * 展开到包住整个框的 Pressable 上：点框里任何地方都开始输入；
@@ -52,7 +60,10 @@ export type TextInputState = {
   field: Pick<
     TextInputProps,
     "autoFocus" | "editable" | "value" | "onChangeText" | "onFocus" | "onBlur"
-  > & { ref: Ref<ComponentRef<typeof TextInput>> };
+  > & {
+    /** 系统输入框的引用，由它用来聚焦和失焦 */
+    ref: Ref<ComponentRef<typeof TextInput>>;
+  };
 };
 
 /**

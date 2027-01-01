@@ -86,9 +86,13 @@ function Toast({
   onGone,
   children,
 }: {
+  /** 所在组件库的那一份动效 */
   motion: Motion;
+  /** 是不是现在该显示的那一条，变成假就淡出 */
   visible: boolean;
+  /** 淡出完调用，由外面把它卸载 */
   onGone: () => void;
+  /** 画出这一条，progress 从 0 到 1 是出现，回到 0 是离开 */
   children: (progress: SharedValue<number>) => ReactNode;
 }) {
   const { mounted, progress } = motion.usePresence(visible);

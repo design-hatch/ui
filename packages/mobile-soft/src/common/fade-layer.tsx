@@ -10,6 +10,7 @@ export function FadeLayer({
   visible,
   className,
 }: {
+  /** 现在要不要这层底色，改了就淡入或淡出 */
   visible: boolean;
   /** 底色、圆角和影子。看不见时也照写，颜色才不会变 */
   className: string;

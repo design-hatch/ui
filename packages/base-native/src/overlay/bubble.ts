@@ -35,12 +35,19 @@ export function useBubbleAnchor(visible: boolean): BubbleAnchor {
 }
 
 export type BubbleOptions = {
+  /** 气泡指着的目标在屏幕上的位置和大小，打开时量出来 */
   target: BubbleTarget;
   /** 想放在哪一边，放不下时自动换到对面 */
   placement: BubbleSide;
+  /** 气泡和箭头的尺寸，由组件库按自己的设计传 */
   shape: BubbleShape;
   /** 屏幕上下的安全区，由组件库读好传进来 */
-  insets: { top: number; bottom: number };
+  insets: {
+    /** 屏幕上边的安全区 */
+    top: number;
+    /** 屏幕下边的安全区 */
+    bottom: number;
+  };
 };
 
 export type Bubble = {

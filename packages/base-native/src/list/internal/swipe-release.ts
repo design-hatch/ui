@@ -1,7 +1,17 @@
-// 左滑操作里能算的部分。test/ 里直接测。
-// 手势回调里也要调用，所以都是 worklet。offset 是这一行往左走了多少，不大于 0。
+/*
+ * 左滑操作跟手时停在哪、松手后去哪。
+ *
+ * 只有计算，test/ 里直接测。手势回调里也要调用，所以这里的函数都要写 "worklet"。
+ * 各处的 offset 都是这一行往左走了多少，不大于 0。
+ */
 
-/** closed 收着；open 停在全部按钮露出来；confirm 停在“确认删除” */
+/**
+ * 左滑的一行停在哪
+ *
+ * - `closed`：收着，只看得到条目
+ * - `open`：全部操作按钮都露出来
+ * - `confirm`：删除按钮换成“确认删除”，盖住别的按钮
+ */
 export type SwipeStage = "closed" | "open" | "confirm";
 
 /** 从屏幕左右边缘这么近开始的横滑，留给系统返回 */
@@ -59,7 +69,9 @@ export function swipeRelease({
 }: {
   /** 往左是负的 */
   velocity: number;
+  /** 松手时有没有滑过一半 */
   half: boolean;
+  /** 松手时有没有滑到底 */
   full: boolean;
 }): SwipeStage {
   "worklet";

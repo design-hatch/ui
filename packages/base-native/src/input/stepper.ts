@@ -4,12 +4,17 @@ import { committedValue, digitsOf } from "./internal/stepper-value";
 import { type TextInputState, useTextInput } from "./text-input";
 
 export type StepperOptions = {
+  /** 现在的数 */
   value: number;
+  /** 数变了就调用，参数是新的数，已经在上下限以内 */
   onChange?: (value: number) => void;
   /** 下限和上限都是不小于 0 的整数 */
   min: number;
+  /** 上限，要求和 min 一样 */
   max: number;
+  /** 点一下加或减多少 */
   step: number;
+  /** 禁用：加减和直接输入都不行。默认不禁用 */
   disabled?: boolean;
 };
 
@@ -18,9 +23,13 @@ export type StepperState = {
   current: number;
   /** 输入框里显示的字 */
   shown: string;
+  /** 能不能再减：没有禁用，也没到下限。减号按钮按它禁用 */
   canDecrease: boolean;
+  /** 能不能再加：没有禁用，也没到上限。加号按钮按它禁用 */
   canIncrease: boolean;
+  /** 减一次，写在减号按钮的 onPress 上 */
   decrease: () => void;
+  /** 加一次，写在加号按钮的 onPress 上 */
   increase: () => void;
   /** 中间那个能直接输入的框，field 展开到 TextInput 上 */
   input: TextInputState;

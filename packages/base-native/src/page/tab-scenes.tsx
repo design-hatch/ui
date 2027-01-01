@@ -18,11 +18,13 @@ export type TabScenesProps<Value extends string> = {
   motion: Motion;
   /** 各页的顺序，和标签栏一致，用来判断新页面从哪边进来 */
   values: readonly Value[];
+  /** 现在显示哪一页。改了就换过去 */
   value: Value;
   /** 新页面从多远移进来，由这一套的设计定 */
   enterFrom: number;
   /** 旧页面让开多远 */
   leaveTo: number;
+  /** 画出一页，参数是这一页的值。打开过的页面会一直留着 */
   children: (value: Value) => ReactNode;
 };
 
@@ -69,13 +71,17 @@ function Scene({
   animated,
   children,
 }: {
+  /** 所在组件库的那一份动效 */
   motion: Motion;
+  /** 是不是现在显示的那一页 */
   active: boolean;
   /** 出现时从哪里移进来 */
   from: number;
   /** 离开时移到哪里 */
   to: number;
+  /** 要不要放动画。第一次显示、不用移动时不放 */
   animated: boolean;
+  /** 这一页的内容 */
   children: ReactNode;
 }) {
   // 减弱动态效果时只淡入淡出，不移动

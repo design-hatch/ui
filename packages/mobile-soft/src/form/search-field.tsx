@@ -11,15 +11,19 @@ import { Text, TextInput } from "../common/text";
 
 /** 按键盘上的“搜索”时调用 onSubmitEditing */
 export type SearchFieldProps = InputProps & {
+  /** 搜索框里的文字，由使用方保存 */
   value: string;
+  /** 文字变了就调用，清空时参数是空字符串 */
   onChangeText?: (value: string) => void;
   /** 点“取消”时先清空文字、收起键盘，再调用它，用来退出搜索 */
   onCancel?: () => void;
   /** 旁边已经有返回时关掉，不再显示“取消” */
   cancelable?: boolean;
+  /** 禁用：变灰，不能点。所在的容器禁用时跟着禁用，不用再传。默认不禁用 */
   disabled?: boolean;
   /** 改用凹陷底色，不加影子。放在白色的顶部栏、卡片、弹层里会自己换，不用传；传了就按传的 */
   sunken?: boolean;
+  /** 只用来排布，例如 flex-1 */
   className?: string;
 };
 
@@ -96,7 +100,15 @@ export function SearchField({
   );
 }
 
-function ClearButton({ color, onPress }: { color: string; onPress: () => void }) {
+function ClearButton({
+  color,
+  onPress,
+}: {
+  /** 图标的颜色 */
+  color: string;
+  /** 点按时清空文字 */
+  onPress: () => void;
+}) {
   const button = usePressable({ onPress });
   return (
     <Pressable {...button.props}>
@@ -110,7 +122,9 @@ function CancelButton({
   onWidth,
   onPress,
 }: {
+  /** 量出自己多宽以后调用 */
   onWidth: (width: number) => void;
+  /** 点按时取消搜索 */
   onPress: () => void;
 }) {
   const button = usePressable({ onPress });

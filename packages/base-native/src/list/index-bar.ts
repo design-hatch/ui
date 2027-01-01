@@ -21,9 +21,11 @@ export type IndexBarOptions = {
 };
 
 export type IndexBarState = {
+  /** 按住上下拖的手势，用 GestureDetector 接在整条索引上 */
   gesture: PanGesture;
   /** 展开到手势里面的那个 View 上，高度就是整条的高度；宽度由组件库定，不小于 48 */
   bar: ViewProps;
+  /** 手指正按在索引条上。放大的字母只在这时显示 */
   dragging: boolean;
   /** 手指按着的字母，还没按过时是 value。放大的字母画它 */
   picked: string | undefined;

@@ -13,7 +13,9 @@ export type ListGroupClassNames = {
   box?: string;
   /** 放条目的那一块的底色 */
   background?: string;
+  /** 条目上方的标题条 */
   title?: string;
+  /** 条目下方的补充说明 */
   footer?: string;
 };
 
@@ -28,6 +30,7 @@ export type ListGroupProps = {
   className?: string;
   /** 改局部的样子 */
   classNames?: ListGroupClassNames;
+  /** 几个 ListItem 或 ListRow，中间自动插分割线 */
   children: ReactNode;
 };
 
@@ -104,11 +107,13 @@ export type ListRowProps = {
   selected?: boolean;
   /** 不能点。里面的内容不会跟着变淡，由传进来的自己处理 */
   disabled?: boolean;
+  /** 点整行时调用。不传就不能点，也没有按下的样子 */
   onPress?: () => void;
   /** 最外层，用来排布 */
   className?: string;
   /** 改局部的样子 */
   classNames?: ListRowClassNames;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -159,11 +164,21 @@ export function ListRow({
 }
 
 type Leading =
-  | { icon?: IconComponent; leading?: undefined }
-  /** 替换图标，例如放头像、小图。占 32 宽，居中；禁用时不会变淡，由传进来的自己处理 */
-  | { leading: ReactNode; icon?: undefined };
+  | {
+      /** 左边的图标，颜色由组件定 */
+      icon?: IconComponent;
+      /** 传了 icon 就不能传 */
+      leading?: undefined;
+    }
+  | {
+      /** 替换图标，例如放头像、小图。占 32 宽，居中；禁用时不会变淡，由传进来的自己处理 */
+      leading: ReactNode;
+      /** 传了 leading 就不能传 */
+      icon?: undefined;
+    };
 
 export type ListItemClassNames = ListRowClassNames & {
+  /** 第一行的标题 */
   title?: string;
   /** 第二行的说明 */
   description?: string;
@@ -172,15 +187,25 @@ export type ListItemClassNames = ListRowClassNames & {
 };
 
 export type ListItemProps = Leading & {
+  /** 这一行的标题，例如文件名 */
   title: string;
+  /** 标题下面的说明。传了以后行高从 48 变成 60 */
   description?: string;
   /** 右侧的文字，例如当前的选择 */
   value?: string;
-  /** 突出其中一行右侧的文字：strong 是现在生效的那一行，brand 是和自己有关的。一组里只突出一两行 */
+  /**
+   * 突出其中一行右侧的文字，默认 default。一组里只突出一两行
+   *
+   * - `default`：次要的灰色，不突出
+   * - `strong`：加粗的主要文字色，现在生效的那一行用
+   * - `brand`：品牌色，和自己有关的那一行用
+   */
   valueTone?: "default" | "strong" | "brand";
   /** 从几行里选一个时，选中的那一行：整行铺底色，右侧换成对勾 */
   selected?: boolean;
+  /** 不能点，文字和图标变淡。默认不禁用 */
   disabled?: boolean;
+  /** 点整行时调用。传了右侧会显示箭头，不要箭头就把 trailing 设成 null */
   onPress?: () => void;
   /** 替换右侧的箭头，例如放开关；传 null 不显示 */
   trailing?: ReactNode;
@@ -188,6 +213,7 @@ export type ListItemProps = Leading & {
   className?: string;
   /** 改局部的样子。写了文字颜色的，禁用、选中时也是它；图标不跟着变色 */
   classNames?: ListItemClassNames;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

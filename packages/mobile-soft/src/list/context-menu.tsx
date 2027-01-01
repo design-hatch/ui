@@ -23,12 +23,15 @@ const GAP = 8;
 const MARGIN = 16;
 
 export type ContextMenuItemProps = {
+  /** 这个操作叫什么，写具体动作，例如“复制” */
   label: string;
   /** 在长按菜单里，等菜单收完以后才调用，可以接着弹对话框、系统的分享面板 */
   onPress: () => void;
+  /** 这个操作的图标，颜色和文字一致 */
   icon?: IconComponent;
   /** 删除这类危险操作，用红色，单独放在最后一组。还要再弹对话框确认 */
   danger?: boolean;
+  /** 禁用：变灰，不能点。默认不禁用 */
   disabled?: boolean;
 };
 
@@ -47,6 +50,7 @@ export type ContextMenuProps = {
   children: ReactNode;
   /** 只用来排布，例如 self-end */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -102,11 +106,17 @@ function Menu({
   progress,
   onChoose,
 }: {
+  /** 菜单里的操作，一组或几组 */
   groups: ContextMenuProps["groups"];
+  /** 长按的条目，在遮罩上面再画一份，看起来是亮起来的 */
   item: ReactNode;
+  /** 要不要给亮起的条目补上白底、圆角和影子 */
   framed: boolean;
+  /** 菜单和条目的哪一边对齐，不传就看条目在屏幕哪一半 */
   align?: MenuAlign;
+  /** 条目在屏幕上的位置和大小 */
   target: Box;
+  /** 出现的进度：0 是没出现，1 是完全出现 */
   progress: SharedValue<number>;
   /** 菜单收完以后才执行 */
   onChoose: (run: () => void) => void;

@@ -17,12 +17,17 @@ import { Text, TextInput } from "../common/text";
 export type OtpFieldProps = Omit<InputProps, "maxLength" | "placeholder"> & {
   /** 只含数字 */
   value: string;
+  /** 填的数字变了就调用，参数是改完以后的全部数字 */
   onChangeText?: (value: string) => void;
   /** 填满时调用，用来自动提交。出错时保留已填的内容 */
   onComplete?: (value: string) => void;
+  /** 一共几位，默认 6 */
   length?: number;
+  /** 格子下面的说明；有 error 时换成错误文字 */
   helper?: string;
+  /** 出错的原因，显示在格子下面，格子描一圈错误色 */
   error?: string;
+  /** 只用来排布，例如 mt-4 */
   className?: string;
 };
 

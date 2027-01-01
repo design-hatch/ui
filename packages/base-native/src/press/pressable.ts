@@ -6,9 +6,11 @@ import { useTouchArea } from "./internal/touch-area";
 export type { PressStatus } from "./internal/press-state";
 
 export type PressableOptions = {
+  /** 点按时调用。不能点的时候不会调用 */
   onPress?: () => void;
+  /** 禁用：点了没有反应。默认不禁用 */
   disabled?: boolean;
-  /** 默认 idle。loading 时不能点；done 时没传 onPress 也不能点；failed 时再点就是重试 */
+  /** 点了以后事情做到哪一步，默认 idle */
   status?: PressStatus;
   /** 列表里的一条：横着划过再松手不算点击。按下的样子也要跟着去掉，见 swept */
   row?: boolean;

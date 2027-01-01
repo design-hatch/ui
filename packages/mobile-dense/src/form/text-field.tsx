@@ -29,27 +29,41 @@ export type TextFieldProps = Omit<
   ComponentProps<typeof TextInput>,
   "value" | "onChangeText" | "editable" | "readOnly" | "className" | "style" | "multiline" | "ref"
 > & {
+  /** 从外面让它开始输入，拿到的是带 focus 的 FieldRef */
   ref?: Ref<FieldRef>;
   /** 固定在框的上方 */
   label: string;
+  /** 输入框里的文字，由使用方保存 */
   value: string;
+  /** 文字变了就调用，参数是改完以后的全部文字 */
   onChangeText?: (value: string) => void;
   /** 框下面的说明；有 error 时换成错误文字 */
   helper?: string;
+  /** 出错的原因，显示在框下面，代替 helper，框描一圈错误色。不传就是没出错 */
   error?: string;
   /** 已通过校验，右侧显示勾 */
   ok?: boolean;
+  /** 禁用：变灰，不能填，右侧的文字操作也不能点。默认不禁用 */
   disabled?: boolean;
+  /** 只读：能看不能改，也不能聚焦。默认不是只读 */
   readOnly?: boolean;
   /** 标签后面的要求，例如“必填” */
   requirement?: string;
   /** 不显示标签和后面的要求，例如对话框里标题已经说明了要填什么 */
   hideLabel?: boolean;
+  /** 框里最左边的图标 */
   icon?: IconComponent;
   /** 左侧放的内容，排在 icon 后面，例如区号、单位。禁用和只读时要自己变淡、自己不能点 */
   leading?: ReactNode;
   /** 右侧的文字操作，例如“获取验证码” */
-  action?: { label: string; onPress: () => void; disabled?: boolean };
+  action?: {
+    /** 写具体动作，例如“获取验证码” */
+    label: string;
+    /** 点按时调用 */
+    onPress: () => void;
+    /** 不能点，但文字照样看得清，例如倒计时“59 秒后重发”。默认能点 */
+    disabled?: boolean;
+  };
   /** 最外层，用来排布 */
   className?: string;
   /** 改局部的样子。写了颜色的，禁用、出错时也是它；输入中的描边改不了颜色 */
@@ -210,10 +224,13 @@ function ClearButton({
   beside,
   onPress,
 }: {
+  /** 按钮的名字，只描述用途，画面上不显示 */
   label: string;
+  /** 图标的颜色 */
   color: string;
   /** 右边还有文字操作：往右少补一些，不和它重叠 */
   beside: boolean;
+  /** 点按时清空文字 */
   onPress: () => void;
 }) {
   const button = usePressable({ onPress });
@@ -239,9 +256,13 @@ function FieldAction({
   disabled = false,
   fieldDisabled,
 }: {
+  /** 操作的文字 */
   label: string;
+  /** 点按时调用 */
   onPress: () => void;
+  /** 只有这个操作不能点，文字照样看得清。默认能点 */
   disabled?: boolean;
+  /** 整个输入框禁用了，文字跟着变淡 */
   fieldDisabled: boolean;
 }) {
   const button = usePressable({ onPress, disabled: disabled || fieldDisabled });

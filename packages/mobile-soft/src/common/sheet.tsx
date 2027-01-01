@@ -15,6 +15,7 @@ import { cx } from "./lib";
 import { backgroundOf, withClasses } from "../parts/classes";
 
 export type SheetProps = {
+  /** 是不是显示，由使用方控制 */
   visible: boolean;
   /** 点遮罩、下拉和 Android 返回键都会调用 */
   onClose: () => void;
@@ -35,6 +36,7 @@ export type SheetProps = {
   children: (pan: PanGesture, list: SheetList) => ReactNode;
   /** 面板的类名：底色、圆角、宽度。宽度只能改窄，最宽 560 */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -61,6 +63,7 @@ function Panel({
   className,
   testID,
 }: Pick<SheetProps, "onClose" | "draggable" | "children" | "className" | "testID"> & {
+  /** 出现的进度：0 是没出现，1 是完全出现 */
   progress: SharedValue<number>;
 }) {
   const insets = useSafeAreaInsets();
@@ -109,6 +112,7 @@ export type SheetHeaderProps = {
   children?: ReactNode;
   /** 标题那一行的类名 */
   className?: string;
+  /** 标题文字的类名 */
   titleClassName?: string;
 };
 

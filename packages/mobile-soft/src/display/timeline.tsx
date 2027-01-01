@@ -7,7 +7,15 @@ import { Text } from "../common/text";
 const Last = createContext(false);
 
 /** 时间线 Timeline：从上往下排的几步，左边一条线串起来。按时间排时最新的在最上面 */
-export function Timeline({ className, children }: { className?: string; children: ReactNode }) {
+export function Timeline({
+  className,
+  children,
+}: {
+  /** 只用来排布，例如 px-4 */
+  className?: string;
+  /** 几个 TimelineItem，从上往下排 */
+  children: ReactNode;
+}) {
   const items = Children.toArray(children);
   return (
     <View className={className}>
@@ -21,7 +29,12 @@ export function Timeline({ className, children }: { className?: string; children
 }
 
 export type TimelineItemProps = {
-  /** 圆点的样子：hollow 是空心的，solid 是实心的，用来标出当前的一步 */
+  /**
+   * 圆点的样子，默认 hollow
+   *
+   * - `hollow`：空心的，普通的一步
+   * - `solid`：品牌色实心，用来标出当前的一步
+   */
   variant?: "hollow" | "solid";
   /** 代替圆点的东西，宽高 16 以内，例如 16 的 StatusIcon */
   leading?: ReactNode;

@@ -21,7 +21,9 @@ export function SkeletonGroup({
   className,
   children,
 }: {
+  /** 外框的类名，照着真实内容的排布写 */
   className?: string;
+  /** 若干个 SkeletonBlock */
   children: ReactNode;
 }) {
   const opacity = useSharedValue(1);
@@ -44,6 +46,11 @@ export function SkeletonGroup({
 }
 
 /** 骨架屏里的一个色块，大小和圆角由 className 决定，照着真实内容写，例如 h-16 w-16 rounded-soft-lg */
-export function SkeletonBlock({ className }: { className: string }) {
+export function SkeletonBlock({
+  className,
+}: {
+  /** 色块的大小和圆角 */
+  className: string;
+}) {
   return <View className={cx("max-w-full bg-soft-bg-pressed", className)} />;
 }

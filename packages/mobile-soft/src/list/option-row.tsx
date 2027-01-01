@@ -16,6 +16,7 @@ export type OptionRowClassNames = {
 };
 
 export type OptionRowProps = {
+  /** 按部位加类名，改局部的样子 */
   classNames?: OptionRowClassNames;
   /** 最前面的图标，大小 24，选中时跟着换成品牌色 */
   icon?: IconComponent;
@@ -25,9 +26,13 @@ export type OptionRowProps = {
   children: ReactNode;
   /** 后面放的内容，例如数量、选中的勾 */
   trailing?: ReactNode;
+  /** 是不是选中：文字加粗，文字和图标换成品牌色。默认不选中 */
   selected?: boolean;
+  /** 不能点，文字变淡，里面的控件跟着禁用。默认不禁用 */
   disabled?: boolean;
+  /** 点整行时调用 */
   onPress?: () => void;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

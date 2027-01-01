@@ -8,21 +8,33 @@ import { Text } from "../common/text";
 import { useDisabled } from "../common/environment";
 
 export type TabItem<Value extends string = string> = {
+  /** 这一项的值，选中时交给 onValueChange，各项不能重复 */
   value: Value;
+  /** 这一项的名称，尽量短 */
   label: string;
   /** 名称旁边的数量，要带就每一项都带 */
   count?: number;
+  /** 这一项不能选。默认能选；所在的容器禁用时都不能选 */
   disabled?: boolean;
 };
 
 export type TabsProps<Value extends string> = {
+  /** 有哪几项，从左往右排 */
   items: readonly TabItem<Value>[];
+  /** 选中的是哪一项，写那一项的 value */
   value: Value;
+  /** 点了一项时调用，参数是那一项的 value */
   onValueChange?: (value: Value) => void;
-  /** fixed 等分宽度，scroll 横向滚动。不传就按数量定：4 项以内等分，更多时滚动 */
+  /**
+   * 各项占多宽，不传就按数量定：4 项以内等分，更多时滚动
+   *
+   * - `fixed`：等分整行的宽度
+   * - `scroll`：按文字定宽，放不下时横着滚动
+   */
   variant?: "fixed" | "scroll";
   /** 只用来排布 */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -85,9 +97,13 @@ function Tab({
   onLayout,
   className,
 }: TabItem & {
+  /** 是不是选中的那一项 */
   selected: boolean;
+  /** 点了这一项时调用 */
   onPress: () => void;
+  /** 量这一项的位置，指示条按它走 */
   onLayout: (event: LayoutChangeEvent) => void;
+  /** 这一项的宽度，等分时用 */
   className?: string;
 }) {
   const disabled = useDisabled(wantsDisabled);

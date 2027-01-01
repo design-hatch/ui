@@ -13,8 +13,11 @@ import { useSides } from "../common/use-sides";
 import { withClasses } from "../parts/classes";
 
 /**
- * flat 平时没有底色，内容滚到它下面时才加上；raised 一直是白色的面板，上边圆角；
- * floating 没有底色，两边和下面的空处留给内容，里面放悬浮的东西，例如 FloatingBar
+ * 底部操作栏的外形
+ *
+ * - `flat`：平时没有底色，内容滚到它下面时才加上，默认
+ * - `raised`：一直是白色的面板，上边两个圆角
+ * - `floating`：没有底色，两边和下面的空处留给内容，里面放悬浮的东西，例如 FloatingBar
  */
 export type BottomBarVariant = "flat" | "raised" | "floating";
 
@@ -31,9 +34,11 @@ export type BottomBarClassNames = {
 };
 
 export type BottomBarProps = {
+  /** 按部位加类名，改局部的样子 */
   classNames?: BottomBarClassNames;
   /** 里面放什么都行，默认从上往下排。要并排就在 classNames.box 里写 flex-row 和间隔 */
   children: ReactNode;
+  /** 操作栏的外形，默认 flat */
   variant?: BottomBarVariant;
   /** 内容会滚到它下面：flat 加上底色和上边缘的影子。放在 Page 里不用传，页面会告诉它 */
   covering?: boolean;
@@ -43,6 +48,7 @@ export type BottomBarProps = {
   avoidKeyboard?: boolean;
   /** 只用来排布。盖在内容上面：absolute inset-x-0 bottom-0 */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -108,15 +114,19 @@ export function BottomBar({
 }
 
 export type BottomBarItemProps = {
+  /** 文字上面的图标 */
   icon: IconComponent;
   /** 始终显示，尽量两个字 */
   label: string;
+  /** 点按时调用 */
   onPress?: () => void;
   /** 用红色，例如删除。放在最后一项 */
   danger?: boolean;
+  /** 禁用：变灰，不能点。默认不禁用 */
   disabled?: boolean;
   /** 只用来排布：并排平分写 flex-1，固定宽写 w-13 */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

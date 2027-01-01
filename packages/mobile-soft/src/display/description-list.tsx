@@ -15,6 +15,7 @@ export type DescriptionListProps = {
   plain?: boolean;
   /** 只用来排布 */
   className?: string;
+  /** 几个 DescriptionItem */
   children: ReactNode;
 };
 
@@ -46,16 +47,24 @@ export type DescriptionItemClassNames = {
 };
 
 export type DescriptionItemProps = {
+  /** 按部位加类名，改局部的样子 */
   classNames?: DescriptionItemClassNames;
+  /** 这一项的名称，例如“下单时间” */
   label: string;
   /** 传文字用默认的字样，两行放不下时自动改成上下排；传节点原样放，不会自动改 */
   value: ReactNode;
-  /** inline 左右排，stacked 一直上下排 */
+  /**
+   * 名称和内容怎么排，默认 inline
+   *
+   * - `inline`：左右排。内容两行放不下时自动改成上下排
+   * - `stacked`：一直上下排，内容本来就长时用
+   */
   layout?: "inline" | "stacked";
   /** 能点的才传，例如点了复制、点开看详情：整行都能点，尾部多一个图标 */
   onPress?: () => void;
   /** 尾部的图标，大小 20。传了 onPress 时默认是向右的箭头，表示能点开 */
   icon?: IconComponent;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

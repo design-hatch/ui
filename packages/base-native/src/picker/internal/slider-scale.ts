@@ -1,7 +1,18 @@
-// 滑块里能算的部分。不引用会在 Node 里加载不了的包，test/ 里直接测。
-// 手势回调里也要调用，所以都是 worklet。
+/*
+ * 滑块的值和圆钮的位置怎么互相换算。
+ *
+ * 只有计算，不引用会在 Node 里加载不了的包，所以 test/ 里能直接测。
+ * 手势回调里也要调用，所以这里的函数都要写 "worklet"。
+ */
 
-export type SliderScale = { min: number; max: number; step: number };
+export type SliderScale = {
+  /** 最小值 */
+  min: number;
+  /** 最大值 */
+  max: number;
+  /** 每一格多大 */
+  step: number;
+};
 
 /** 落到最近的一格，不超出两头 */
 export function snapToStep(value: number, { min, max, step }: SliderScale): number {
@@ -23,7 +34,14 @@ function limitsOf(
 }
 
 /** 圆钮的直径和轨道有多宽。能走的距离是轨道去掉所有圆钮，两个圆钮靠在一起时值相等 */
-export type SliderTrack = { width: number; knob: number; ratios: readonly number[] };
+export type SliderTrack = {
+  /** 轨道有多宽 */
+  width: number;
+  /** 圆钮的直径 */
+  knob: number;
+  /** 每个圆钮走到了哪里，从 0 到 1 */
+  ratios: readonly number[];
+};
 
 /** 第 index 个圆钮的中心在哪 */
 export function knobCenter(index: number, { width, knob, ratios }: SliderTrack): number {

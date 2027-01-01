@@ -2,10 +2,24 @@ import { View } from "react-native";
 import { cx } from "../common/lib";
 import { Text } from "../common/text";
 
-/** error 是红色，提醒有新的；success 是绿色，表示正常；brand 是品牌色，不表示状态 */
+/**
+ * 角标的颜色
+ *
+ * - `error`：红色，提醒有新的，默认
+ * - `success`：绿色，表示正常
+ * - `brand`：品牌色，不表示状态
+ */
 export type BadgeTone = "error" | "success" | "brand";
 
-const TONES: Record<BadgeTone, { box: string; text: string }> = {
+const TONES: Record<
+  BadgeTone,
+  {
+    /** 底色 */
+    box: string;
+    /** 文字颜色 */
+    text: string;
+  }
+> = {
   error: { box: "bg-soft-error-solid", text: "text-soft-error-on-solid" },
   success: { box: "bg-soft-success-solid", text: "text-soft-success-on-solid" },
   brand: { box: "bg-soft-brand-solid", text: "text-soft-brand-on-solid" },
@@ -16,6 +30,7 @@ export type BadgeProps = {
   count?: number;
   /** 文字，例如“新”。count 和 text 都不传就是圆点 */
   text?: string;
+  /** 角标的颜色，默认 error */
   tone?: BadgeTone;
   /** 只用来排布，例如 absolute -right-1 -top-1 */
   className?: string;

@@ -18,6 +18,7 @@ export type CardClassNames = {
 };
 
 export type CardProps = {
+  /** 按部位加类名，改局部的样子 */
   classNames?: CardClassNames;
   /** 卡片的上边，铺到卡片的三条边，被圆角裁切，例如一张图。高度由放进来的自己定 */
   header?: ReactNode;
@@ -35,6 +36,7 @@ export type CardProps = {
   disabled?: boolean;
   /** 只用来排布，例如 flex-1 */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

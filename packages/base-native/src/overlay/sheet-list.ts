@@ -15,7 +15,9 @@ export type SheetList = {
   gesture: NativeGesture;
   /** 展开到 Reanimated 的 Animated.ScrollView 上，普通的 ScrollView 接不了 */
   scroll: Pick<ScrollViewProps, "bounces" | "overScrollMode"> & {
+    /** 滚动区的引用，拖面板时用它把列表按在原处 */
     ref: AnimatedRef<ComponentRef<typeof ScrollView>>;
+    /** 记下列表滚到了哪里 */
     onScroll: ReturnType<typeof useAnimatedScrollHandler>;
   };
   /** 列表滚过了多少。给 useSheetDrag 用 */

@@ -9,6 +9,7 @@ import { motion } from "../common/motion";
 import { Overlay } from "../common/overlay";
 
 export type DrawerProps = {
+  /** 是不是显示，由使用方控制 */
   visible: boolean;
   /** 点遮罩、往左拖和 Android 返回键都会调用。里面的一项点了要收起的，由那一项自己调 */
   onClose: () => void;
@@ -18,6 +19,7 @@ export type DrawerProps = {
   children: ReactNode;
   /** 固定在最下面的，从上往下排，间隔 4 */
   footer?: ReactNode;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -40,7 +42,10 @@ function Panel({
   children,
   footer,
   testID,
-}: Omit<DrawerProps, "visible"> & { progress: SharedValue<number> }) {
+}: Omit<DrawerProps, "visible"> & {
+  /** 出现的进度：0 是没出现，1 是完全出现 */
+  progress: SharedValue<number>;
+}) {
   const insets = useSafeAreaInsets();
   const { width: screen } = useWindowDimensions();
   const width = Math.min(screen - 56, 304 + insets.left);

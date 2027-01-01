@@ -20,7 +20,9 @@ export function ListStatus({
 }: {
   /** 大小是 20 */
   icon?: ReactNode;
+  /** 这一行写的话，例如“正在加载…” */
   label: string;
+  /** 文字的颜色，默认 secondary */
   tone?: keyof typeof TONES;
   /** 文字后面的操作，例如“重试” */
   children?: ReactNode;

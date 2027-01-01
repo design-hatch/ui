@@ -13,6 +13,7 @@ import { Text } from "../common/text";
 const ChooseContext = createContext<(action: () => void) => void>((action) => action());
 
 export type ActionSheetProps = {
+  /** 是不是显示，由使用方控制 */
   visible: boolean;
   /** 点遮罩、下拉、选了一项和 Android 返回键都会调用 */
   onClose: () => void;
@@ -24,6 +25,7 @@ export type ActionSheetProps = {
   children: ReactNode;
   /** 固定在最下面的，一般是一个“取消”：secondary 的 Button，点了调 onClose */
   footer?: ReactNode;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -77,13 +79,17 @@ export function ActionSheet({
 }
 
 export type ActionSheetItemProps = {
+  /** 这个操作叫什么，写具体动作，例如“保存图片” */
   label: string;
   /** 在操作菜单里，等菜单收起以后才调用，可以接着弹对话框、系统的相册或分享面板 */
   onPress: () => void;
+  /** 文字前面的图标，颜色和文字一致 */
   icon?: IconComponent;
   /** 不能撤回的操作用红色，放在最后一项 */
   danger?: boolean;
+  /** 禁用：变灰，不能点。默认不禁用 */
   disabled?: boolean;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

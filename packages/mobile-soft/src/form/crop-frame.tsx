@@ -17,10 +17,16 @@ const MARGIN = 16;
 const HINT = 45;
 
 export type CropFrameProps = {
+  /** 要裁的图，写法和系统 Image 的 source 一样 */
   image: ImageSourcePropType;
   /** 原图的宽和高，例如相册给的像素数 */
   imageSize: Size;
-  /** 头像用圆形，封面用矩形。圆形交出来的也是正方形的范围 */
+  /**
+   * 框的形状，默认 circle
+   *
+   * - `circle`：圆形，头像用。交出来的也是正方形的范围
+   * - `rect`：矩形，封面用，比例由 ratio 定
+   */
   shape?: "circle" | "rect";
   /** 矩形的宽除以高，按最终显示的地方来定 */
   ratio?: number;
@@ -29,10 +35,17 @@ export type CropFrameProps = {
   /** 一开始调用一次，之后每次松手调用。用它去裁原图，组件自己不裁 */
   onCropChange: (area: CropArea) => void;
   /** 上下被顶部栏、底部操作栏盖住多高，框放在剩下的中间 */
-  insets?: { top?: number; bottom?: number };
+  insets?: {
+    /** 上边被盖住多高 */
+    top?: number;
+    /** 下边被盖住多高 */
+    bottom?: number;
+  };
+  /** 框下面的提示，默认“拖动或双指缩放，调整到合适的位置” */
   hint?: string;
   /** 只用来排布。要有高度，例如 flex-1 */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -70,7 +83,10 @@ function Cropper({
   insets,
   hint = "拖动或双指缩放，调整到合适的位置",
   area,
-}: Omit<CropFrameProps, "className" | "testID"> & { area: Size }) {
+}: Omit<CropFrameProps, "className" | "testID"> & {
+  /** 整块画面有多大，量出来以后才画 */
+  area: Size;
+}) {
   const circle = shape === "circle";
   const aspect = circle ? 1 : ratio;
 
@@ -127,7 +143,12 @@ function Cropper({
 }
 
 /** 横竖各两条，把框分成三等份 */
-function Grid({ circle }: { circle: boolean }) {
+function Grid({
+  circle,
+}: {
+  /** 框是不是圆形，网格线要裁在圆里面 */
+  circle: boolean;
+}) {
   return (
     <View className={cx("flex-1 overflow-hidden", circle && "rounded-soft-full")}>
       <View className="absolute inset-y-0 left-1/3 w-px bg-soft-text-on-media opacity-60" />

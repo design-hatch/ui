@@ -56,7 +56,12 @@ export function PullRefresh({ className, ...props }: PullRefreshProps) {
   );
 }
 
-function Status({ phase }: { phase: PullPhase }) {
+function Status({
+  phase,
+}: {
+  /** 下拉到哪一步，决定显示的图标和文字 */
+  phase: PullPhase;
+}) {
   const arrow = useColor(phase === "ready" ? "brand-text" : "text-secondary");
   const spinner = useColor("border-selected");
   const label = LABELS[phase];

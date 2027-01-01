@@ -181,16 +181,18 @@ for (const { name, platform, app, catalog, items, namespace, prefix, theme } of 
         assert.deepEqual(check(items), []);
       });
 
-  test(`${name}：文件不以注释开头`, () => {
-    // shadcn 安装时会去掉第一条语句前面的注释，说明要写在它后面
-    const found = items
-      .flatMap((item) => item.files)
-      .filter(({ path, content }) => /\.tsx?$/.test(path) && /^\s*\/[/*]/.test(content));
-    assert.deepEqual(
-      found.map((file) => file.path),
-      [],
-    );
-  });
+  // 移动端按包安装，不经过 shadcn，说明就写在最上面，由 comments.test.ts 查
+  if (platform !== "mobile")
+    test(`${name}：文件不以注释开头`, () => {
+      // shadcn 安装时会去掉第一条语句前面的注释，说明要写在它后面
+      const found = items
+        .flatMap((item) => item.files)
+        .filter(({ path, content }) => /\.tsx?$/.test(path) && /^\s*\/[/*]/.test(content));
+      assert.deepEqual(
+        found.map((file) => file.path),
+        [],
+      );
+    });
 
   test(`${name}：展示应用的示例和对外的组件一一对应，分类也一样`, { skip: isEmpty }, () => {
     const dir = resolve(root, `apps/${app}/src/demos`);

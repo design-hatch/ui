@@ -12,6 +12,7 @@ import type { Motion } from "../motion/motion";
 export type DropdownOptions = {
   /** 所在组件库的那一份动效 */
   motion: Motion;
+  /** 是不是展开着，由使用方控制 */
   visible: boolean;
   /** 点遮罩、按 Android 返回键都会调用 */
   onClose: () => void;
@@ -29,7 +30,12 @@ export type Dropdown = {
   /** 面板的展开，写在 Animated.View 上，里面那一层把超出的裁掉 */
   expand: AnimatedStyle<ViewStyle>;
   /** 面板里的内容：onLayout 量它有多高，它一开始就按完整的高度排好，要用绝对定位 */
-  content: { onLayout: (event: LayoutChangeEvent) => void; maxHeight: number };
+  content: {
+    /** 量内容的高度，面板按它展开 */
+    onLayout: (event: LayoutChangeEvent) => void;
+    /** 内容最高多少，放不下时在里面滚动 */
+    maxHeight: number;
+  };
 };
 
 /** 从一条栏的下沿往下展开的面板，不盖住那条栏，所以不用 Overlay。规格见 docs/mobile/behavior.md */

@@ -19,6 +19,7 @@ export type SearchFieldState = {
   cancelling: boolean;
   /** 清空以后接着输入 */
   clear: () => void;
+  /** 取消搜索：清空文字、收起键盘，再通知使用方 */
   cancel: () => void;
 };
 

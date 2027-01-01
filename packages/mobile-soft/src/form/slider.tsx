@@ -14,6 +14,7 @@ export type { SliderRange } from "@ui/base-native/slider";
 const KNOB = 28;
 
 export type SliderProps<Value extends number | SliderRange> = {
+  /** 左上角的标签，写调的是什么，例如“音量” */
   label: string;
   /** 传一个数是单值，传两个数是范围 */
   value: Value;
@@ -21,15 +22,19 @@ export type SliderProps<Value extends number | SliderRange> = {
   onValueChange?: (value: Value) => void;
   /** 右上角的当前值，例如 (value) => `${value} 分钟`。默认只写数字，范围写成“20–60” */
   formatValue?: (value: Value) => string;
+  /** 最小值，默认 0 */
   min?: number;
+  /** 最大值，默认 100 */
   max?: number;
   /** 每一格多大 */
   step?: number;
   /** 标签换成小标题的字号：在筛选面板里和别的小标题排在一起时用 */
   heading?: boolean;
+  /** 禁用：变灰，不能拖。所在的容器禁用时跟着禁用，不用再传。默认不禁用 */
   disabled?: boolean;
   /** 只用来排布，例如 mt-4 */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -124,7 +129,14 @@ function Lane({
   sides,
   children,
 }: {
-  sides: { left: number; right: number };
+  /** 左右各让出多少，给圆钮留位置 */
+  sides: {
+    /** 左边让出多少 */
+    left: number;
+    /** 右边让出多少 */
+    right: number;
+  };
+  /** 放在这一段距离里的东西 */
   children: ReactNode;
 }) {
   return (
@@ -140,8 +152,11 @@ function Segment({
   to,
   className,
 }: {
+  /** 左边那个圆钮走到了哪里，从 0 到 1。不传就从最左边开始 */
   from?: SharedValue<number>;
+  /** 右边那个圆钮走到了哪里，从 0 到 1。不传就到最右边 */
   to?: SharedValue<number>;
+  /** 这一段的颜色 */
   className: string;
 }) {
   const ends = useAnimatedStyle(() => ({
@@ -160,8 +175,11 @@ function Knob({
   pressed,
   disabled,
 }: {
+  /** 圆钮走到了哪里，从 0 到 1 */
   ratio: SharedValue<number>;
+  /** 手指是不是按着，按着时换成按下的样子 */
   pressed: boolean;
+  /** 禁用的样子 */
   disabled: boolean;
 }) {
   const place = useAnimatedStyle(() => ({ left: `${ratio.get() * 100}%` }));

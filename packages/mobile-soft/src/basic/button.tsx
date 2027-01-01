@@ -11,21 +11,49 @@ import { Spinner } from "../feedback/spinner";
 import { Text } from "../common/text";
 import { useDisabled } from "../common/environment";
 
+/**
+ * 按钮的类型，按操作有多重要、危不危险来选
+ *
+ * - `primary`：主要，品牌色实心。一屏里最重要的那个操作用，一般只放一个
+ * - `secondary`：次要，品牌浅色底。和主要按钮并排，或者单独放不那么重要的操作
+ * - `elevated`：白底，白色带影子。放在页面色上、不想用品牌色时用
+ * - `ghost`：文字，没有底色，只有品牌色的字，最不显眼，例如“以后再说”
+ * - `danger`：危险，浅红底红字。删除、退出这类操作的入口用
+ * - `danger-solid`：确认危险，红色实心。只用在最后一步确认，例如对话框里的“删除”
+ */
 export type ButtonVariant =
   "primary" | "secondary" | "elevated" | "ghost" | "danger" | "danger-solid";
+
+/**
+ * 按钮的高度，留白、字号和图标跟着变
+ *
+ * - `lg`：高 48，左右留白 20，默认
+ * - `xl`：高 56，左右留白 24，想更醒目时用，例如引导页底部的主要按钮
+ * - `sm`：高 32，左右留白 12，字和图标小一号，用在一行里面
+ */
 export type ButtonSize = "lg" | "xl" | "sm";
+
 /**
  * done、failed 只用于主要按钮：结果直接写在按钮上，failed 时再点就是重试。
  * done 留在页面上时，onPress 换成查看或取消，例如点“已提交”看结果；没有可做的就不传 onPress，点了没有反应
+ *
+ * - `idle`：平时，能点
+ * - `loading`：正在做，不能点
+ * - `done`：做完了。传了 onPress 才能点，没传就点了没有反应
+ * - `failed`：没做成，能点，再点就是重试
  */
 export type ButtonStatus = PressStatus;
 
 type Look = {
+  /** 底色和影子 */
   box: string;
+  /** 文字颜色 */
   text: string;
   /** 图标颜色，和文字一致 */
   icon: string;
+  /** 加载时转圈的颜色 */
   spinner: string;
+  /** 底色是实色，转圈的轨道要深一些 */
   onSolid?: boolean;
   /** 按下时换底色；没有就叠一层 bg-pressed */
   pressed?: string;
@@ -113,12 +141,19 @@ export type ButtonClassNames = {
 export type ButtonProps = {
   /** 按钮文字。加载、完成、没成功时由调用方换成对应的话，例如“正在提交”“已提交” */
   label: string;
+  /** 点按时调用。禁用和加载时不会调用 */
   onPress?: () => void;
+  /** 按钮的类型，决定底色和文字颜色。默认 primary */
   variant?: ButtonVariant;
+  /** 按钮的高度，留白、字号和图标跟着变。默认 lg */
   size?: ButtonSize;
+  /** 事情做到哪一步，默认 idle。done、failed 只用于主要按钮 */
   status?: ButtonStatus;
+  /** 禁用：变灰，不能点。所在的容器禁用时跟着禁用，不用再传。默认不禁用 */
   disabled?: boolean;
+  /** 文字前面的图标，颜色和文字一致。加载时换成转圈 */
   icon?: IconComponent;
+  /** 文字后面的图标，例如向右的箭头。只在平时（idle）显示 */
   trailingIcon?: IconComponent;
   /**
    * 左右留白收到 12。宽度由外面定死、又很窄时用：加载时转圈和四个字才放得下。
@@ -127,7 +162,9 @@ export type ButtonProps = {
   tight?: boolean;
   /** 最外层，用来排布，例如 flex-1、self-start */
   className?: string;
+  /** 按部位加类名，改局部的样子 */
   classNames?: ButtonClassNames;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 

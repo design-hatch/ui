@@ -17,6 +17,7 @@ export type ProgressBarProps = {
   label: string;
   /** 0 到 100 */
   value: number;
+  /** 进行到哪一步，决定颜色和右边写什么。默认 running */
   state?: ProgressState;
   /** 完成或失败时右边的文字，写具体结果，例如“上传失败” */
   result?: string;

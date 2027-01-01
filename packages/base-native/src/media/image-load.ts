@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import type { ImageProps, ImageSourcePropType } from "react-native";
 
+/**
+ * 一张图加载到哪一步
+ *
+ * - `loading`：正在加载，或者还没拿到地址，这时画占位
+ * - `loaded`：加载好了，显示图片
+ * - `error`：加载失败，这时画失败的样子，点一下重试
+ */
 export type ImageState = "loading" | "loaded" | "error";
 
 export type ImageLoadOptions = {
@@ -11,6 +18,7 @@ export type ImageLoadOptions = {
 };
 
 export type ImageLoad = {
+  /** 加载到哪一步 */
   state: ImageState;
   /** 重新加载，给“点按重试”用 */
   retry: () => void;

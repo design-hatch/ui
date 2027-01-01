@@ -31,7 +31,13 @@ export type WheelProps = Pick<WheelOptions, "items" | "index" | "onChange"> & {
   unit?: string;
   /** 文字的宽度，不含单位 */
   width: number;
-  /** 靠边的一列，多出来的地方也能滑 */
+  /**
+   * 是不是靠边的一列，多出来的地方也能滑。中间的列不传
+   *
+   * - `left`：最左边的一列
+   * - `right`：最右边的一列
+   * - `both`：只有这一列，两边都算
+   */
   edge?: "left" | "right" | "both";
 };
 
@@ -83,7 +89,9 @@ const Row = memo(function Row({
   text,
   far,
 }: {
+  /** 第几行，来自 WheelSlot */
   slot: number;
+  /** 滚到了第几项，来自 useWheel */
   position: SharedValue<number>;
   /** 前后没有内容时是 undefined */
   text: string | undefined;

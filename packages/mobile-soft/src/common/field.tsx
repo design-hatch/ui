@@ -1,3 +1,9 @@
+/*
+ * 表单项的零件：标签、说明、底色和描边。
+ *
+ * 组件库自己的输入框用它们拼成，应用要自己拼表单项时也用它们，样子才和组件库的输入框一致。
+ */
+
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { StatusIcon } from "../feedback/status-icon";
@@ -5,8 +11,6 @@ import { withClasses } from "../parts/classes";
 import { cx, mergeClasses } from "./lib";
 import { Text } from "./text";
 import { Environment, useDisabled } from "./environment";
-
-// 表单项的零件，应用自己拼表单项时用，样子才和组件库的输入框一致
 
 export type FieldPartClassNames = {
   /** 上面的标签 */
@@ -16,6 +20,7 @@ export type FieldPartClassNames = {
 };
 
 export type FieldProps = {
+  /** 按部位加类名，改局部的样子 */
   classNames?: FieldPartClassNames;
   /** 上面的标签。传文字用默认的字样，传节点原样放 */
   label: ReactNode;
@@ -23,6 +28,7 @@ export type FieldProps = {
   children: ReactNode;
   /** 下面的说明；有 error 时换成错误文字 */
   helper?: string;
+  /** 出错的原因，显示在内容下面，代替 helper。不传就是没出错 */
   error?: string;
   /** 说明那一行的右边，例如“2/9”。没有说明时也靠右 */
   trailing?: ReactNode;
@@ -30,6 +36,7 @@ export type FieldProps = {
   disabled?: boolean;
   /** 最外层，用来排布 */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -94,7 +101,9 @@ export function FieldNote({
 }: {
   /** 说明；有 error 时换成错误文字 */
   helper?: string;
+  /** 出错的原因，用错误色显示，代替 helper */
   error?: string;
+  /** 文字变淡。默认不禁用 */
   disabled?: boolean;
   /** 最外层，默认左右各留 4，和框的圆角对齐 */
   className?: string;
@@ -143,6 +152,7 @@ export function FieldSurface({
   className = "rounded-soft-xl",
   background,
 }: {
+  /** 禁用：换成禁用的底色，去掉影子。默认不禁用 */
   disabled?: boolean;
   /** 只读用凹陷底色 */
   readOnly?: boolean;
@@ -150,6 +160,7 @@ export function FieldSurface({
   sunken?: boolean;
   /** 浮起的底色：深色下比白色面板再亮一层，框放在页面色的栏里时用 */
   raised?: boolean;
+  /** 出错了。出错的那圈由 FieldOutline 画；只有使用方自己写了描边时，才在这里换成出错的 */
   error?: boolean;
   /** 圆角 */
   className?: string;
@@ -185,8 +196,11 @@ export function FieldOutline({
   error = false,
   className = "rounded-soft-xl",
 }: {
+  /** 正在填或正在选，描边变粗、换成聚焦的颜色 */
   active: boolean;
+  /** 出错了，描边换成错误色 */
   error?: boolean;
+  /** 圆角，和框一致 */
   className?: string;
 }) {
   // 两种描边各画一层，淡入淡出时颜色不会变脏

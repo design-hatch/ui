@@ -9,6 +9,7 @@ export type StatProps = {
   label: string;
   /** 已经排好格式的数，例如“1,284”。传文字用默认的字样，传节点原样放 */
   value: ReactNode;
+  /** 数后面的单位，字小一号，例如“公里” */
   unit?: string;
   /** 名称下面再放一行，例如和之前比变了多少，样子由应用自己定 */
   footer?: ReactNode;
@@ -37,7 +38,15 @@ export function Stat({ label, value, unit, footer, className }: StatProps) {
 }
 
 /** 统计组 StatGroup：几个 Stat 合成一张卡片，平分宽度 */
-export function StatGroup({ className, children }: { className?: string; children: ReactNode }) {
+export function StatGroup({
+  className,
+  children,
+}: {
+  /** 只用来排布，例如 mx-4 */
+  className?: string;
+  /** 几个 Stat，平分宽度 */
+  children: ReactNode;
+}) {
   return (
     <View
       className={cx(

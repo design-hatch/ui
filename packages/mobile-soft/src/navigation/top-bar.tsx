@@ -19,6 +19,7 @@ export type TopBarClassNames = {
 };
 
 export type TopBarProps = {
+  /** 按部位加类名，改局部的样子 */
   classNames?: TopBarClassNames;
   /** 左边，一般是 TopBarBack，也可以是关闭、打开抽屉这类 IconButton */
   leading?: ReactNode;
@@ -31,9 +32,19 @@ export type TopBarProps = {
   trailing?: ReactNode;
   /** 下面一起固定的，例如标签页、筛选条、步骤条，影子在它们下面 */
   footer?: ReactNode;
-  /** 文字标题的字样：md 是二级页面的，lg 是一级页面的大字 */
+  /**
+   * 文字标题的字样，默认 md
+   *
+   * - `md`：二级页面的标题，小一些
+   * - `lg`：一级页面的大字，更粗
+   */
   size?: "md" | "lg";
-  /** 标题靠左还是居中。居中时左右两块占一样宽，标题才在正中 */
+  /**
+   * 标题放在哪里，默认 start
+   *
+   * - `start`：靠左
+   * - `center`：居中。左右两块占一样宽，标题才在正中
+   */
   align?: "start" | "center";
   /**
    * 标题滚过以后才显示：没滚过时不显示、位置留着，滚过了淡入。页面最前面放了 LargeTitle 时用，
@@ -43,14 +54,13 @@ export type TopBarProps = {
   /** 内容滚到顶部栏下面了：加上底色和下边缘的影子。放在 Page 里不用传，页面会告诉它 */
   scrolled?: boolean;
   /**
-   * 放在什么上面，不传就看外面的环境，最外面是页面色。
-   * surface 是白色页面，滚动后的底色跟着换成白色；
-   * image 是盖在封面图、地图上，media 是盖在相机、全屏看图上：这两种没有底色，
-   * 两边离屏幕 16，空处的点按留给下面，里面的图标按钮自己垫上底
+   * 放在什么上面，不传就看外面的环境，最外面是页面色。surface 滚动后的底色跟着换成白色；
+   * image、media 没有底色，两边离屏幕 16，空处的点按留给下面，里面的图标按钮自己垫上底
    */
   surface?: Surface;
   /** 只用来排布。盖在图片上：absolute inset-x-0 top-0 */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -156,11 +166,17 @@ function Middle({
   hidden,
   className,
 }: {
+  /** 中间放的内容，文字用标题的字样 */
   title: ReactNode;
-  size: "md" | "lg";
+  /** 文字标题的大小 */
+  size: NonNullable<TopBarProps["size"]>;
+  /** 居中 */
   centered: boolean;
+  /** 盖在图片或画面上，没有底色 */
   floating: boolean;
+  /** 现在要不要藏起来；undefined 是一直显示，不放过渡 */
   hidden: boolean | undefined;
+  /** 使用方给标题写的类名 */
   className: string | undefined;
 }) {
   const surface = useSurface();
@@ -231,7 +247,12 @@ export function TopBarBack(button: TopBarBackProps) {
  * 大标题 LargeTitle：放在滚动内容的最前面，顶部栏用同样的 title，再传 titleOnScroll。
  * 滚过 32 以后大标题就看不见了，这时才算 scrolled：放在 Page 里给它传 scrolledAfter={32}
  */
-export function LargeTitle({ children }: { children: string }) {
+export function LargeTitle({
+  children,
+}: {
+  /** 标题的文字，和顶部栏的 title 一样 */
+  children: string;
+}) {
   return (
     <Text className="px-4 pb-5 text-soft-3xl font-soft-bold leading-8 text-soft-text-primary">
       {children}

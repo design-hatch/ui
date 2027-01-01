@@ -2,8 +2,19 @@ import { StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { useColor } from "./lib";
 
-export type Size = { width: number; height: number };
-export type Frame = Size & { left: number; top: number };
+export type Size = {
+  /** 宽 */
+  width: number;
+  /** 高 */
+  height: number;
+};
+
+export type Frame = Size & {
+  /** 左边离画面左边多远 */
+  left: number;
+  /** 上边离画面上边多远 */
+  top: number;
+};
 
 /**
  * 压暗层 Cutout：盖在画面上，中间挖出一个框。裁剪框用它，应用自己做取景框这类也用它。
@@ -16,6 +27,7 @@ export function Cutout({
 }: {
   /** 整块画面的大小 */
   area: Size;
+  /** 挖出来的框，在画面里的位置和大小 */
   frame: Frame;
   /** 框的圆角，圆形就是宽的一半 */
   radius?: number;

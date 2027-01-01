@@ -6,12 +6,20 @@ import { useDisabled } from "../common/environment";
 
 /** 复选和单选共用的部分 */
 export type ChoiceRowProps = {
+  /** 框或圈后面的文字，点它也能选中 */
   label: string;
-  /** 文字大小。md 小一号，用在同意条款里，和后面的链接一样大 */
+  /**
+   * 文字大小，默认 lg
+   *
+   * - `lg`：16 号字
+   * - `md`：14 号字，用在同意条款里，和后面的链接一样大
+   */
   size?: "lg" | "md";
+  /** 禁用：变灰，不能点。所在的容器禁用时跟着禁用，不用再传。默认不禁用 */
   disabled?: boolean;
   /** 只用来排布，例如 flex-1 */
   className?: string;
+  /** 测试标识，自动化测试用它找到这个组件，界面上看不到 */
   testID?: string;
 };
 
@@ -25,6 +33,7 @@ export function ChoiceRow({
   className,
   testID,
 }: ChoiceRowProps & {
+  /** 点整行时调用 */
   onPress: () => void;
   /** 画出框或圈 */
   mark: (pressed: boolean) => ReactNode;

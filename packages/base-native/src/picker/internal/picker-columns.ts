@@ -1,13 +1,30 @@
+/*
+ * 选择器每一列有哪些选项、滚动以后怎么变、点确定交出什么。
+ *
+ * 只有计算，不含界面，test/ 里直接测。滚轮怎么滚在 wheel.ts。
+ */
+
 import { addDays, dayNumber, formatDay, snapMinutes } from "../date";
 
-// 选择器里能算的部分。没有界面，test/ 里直接测。
-
-export type PickerOption = { value: string; label: string };
+export type PickerOption = {
+  /** 选中后交出去的值，同一级里不能重复 */
+  value: string;
+  /** 滚轮上显示的文字 */
+  label: string;
+};
 
 /** 有上下级的选项，最多三级。每一支的级数要一样 */
-export type PickerNode = PickerOption & { children?: readonly PickerNode[] };
+export type PickerNode = PickerOption & {
+  /** 下一级的选项，最后一级没有 */
+  children?: readonly PickerNode[];
+};
 
-export type PickerTime = { hour: number; minute: number };
+export type PickerTime = {
+  /** 几时，0 到 23 */
+  hour: number;
+  /** 几分，0 到 59 */
+  minute: number;
+};
 
 type MinuteStep = {
   /** 几分钟一格，要能整除 60。默认 5，需要精确到分时改成 1 */
@@ -15,23 +32,29 @@ type MinuteStep = {
 };
 
 type ListSource = {
+  /** 从一列选项里选一个 */
   type: "list";
+  /** 选项，按显示的顺序排 */
   options: readonly PickerOption[];
   /** 没选过不用传，停在第一项 */
   value?: string;
+  /** 点确定时调用，参数是选中那一项的 value */
   onConfirm: (value: string) => void;
 };
 
 type TimeSource = MinuteStep & {
+  /** 选几时几分 */
   type: "time";
   /** 没选过不用传，停在现在的时间 */
   value?: PickerTime;
   /** 现在的时间，默认用手机上的。手机时间不准、以服务器为准时传 */
   now?: Date;
+  /** 点确定时调用，参数是选好的时间 */
   onConfirm: (value: PickerTime) => void;
 };
 
 type DateTimeSource = MinuteStep & {
+  /** 日期和时间一起选 */
   type: "datetime";
   /** 没选过不用传，停在现在的时间 */
   value?: Date;
@@ -39,15 +62,20 @@ type DateTimeSource = MinuteStep & {
   now?: Date;
   /** 能选的范围，滚到外面会自己退回来。默认从今天零点起，一年以内；日期上不写年份，更长的先用日历选日期 */
   min?: Date;
+  /** 最晚能选到什么时候，默认见 min */
   max?: Date;
+  /** 点确定时调用，参数是选好的日期和时间 */
   onConfirm: (value: Date) => void;
 };
 
 type CascadeSource = {
+  /** 一级一级往下选，例如省、市、区 */
   type: "cascade";
+  /** 第一级的选项，下一级写在每一项的 children 里 */
   options: readonly PickerNode[];
   /** 从上级到下级，每一级选了哪个 */
   value?: readonly string[];
+  /** 点确定时调用，参数是从上级到下级选中的 value */
   onConfirm: (value: string[]) => void;
 };
 
@@ -57,8 +85,17 @@ export type PickerSource = ListSource | TimeSource | DateTimeSource | CascadeSou
 export type PickerColumn<Draft> = {
   /** 用作 key。变了就整列重来：上一级换了，后面的从第一项开始 */
   id: string;
-  /** 是哪一种列，宽度、名称和单位由组件库按它定 */
+  /**
+   * 是哪一种列，宽度、名称和单位由组件库按它定
+   *
+   * - `option`：一列普通的选项
+   * - `day`：日期
+   * - `hour`：小时
+   * - `minute`：分钟
+   * - `level`：多级选项里的一级
+   */
   kind: "option" | "day" | "hour" | "minute" | "level";
+  /** 这一列每一项显示的文字 */
   items: readonly string[];
   /** 停在第几项 */
   index: number;
@@ -68,8 +105,11 @@ export type PickerColumn<Draft> = {
 
 /** 一种选择器：从哪里开始，每一列是什么，点确定交出什么。Draft 是滚到哪里的记录 */
 type Machine<Draft> = {
+  /** 打开时从哪里开始 */
   start: () => Draft;
+  /** 滚到现在这样时，每一列是什么 */
   columns: (draft: Draft) => PickerColumn<Draft>[];
+  /** 点确定时交出结果 */
   confirm: (draft: Draft) => void;
 };
 

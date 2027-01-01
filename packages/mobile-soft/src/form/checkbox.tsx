@@ -6,10 +6,17 @@ import { cx, useColor } from "../common/lib";
 import { PressLayer } from "../common/press-layer";
 import { useDisabled } from "../common/environment";
 
-/** mixed 是部分选中，用在“全选”上：下面只选了一部分 */
+/**
+ * 复选框选没选中
+ *
+ * - `true`：选中
+ * - `false`：没选
+ * - `mixed`：部分选中，下面的几项只选了一些，框里画一条横线
+ */
 export type CheckboxValue = boolean | "mixed";
 
 export type CheckboxProps = ChoiceRowProps & {
+  /** 选没选中，由使用方保存 */
   value: CheckboxValue;
   /** 部分选中时点一下，变成已选 */
   onValueChange?: (value: boolean) => void;
