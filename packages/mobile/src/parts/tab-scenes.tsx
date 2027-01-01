@@ -8,13 +8,12 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { type Motion, presenceTiming } from "@ui/base-native/motion";
 import { OverlayScope } from "@ui/base-native/overlay";
+import { presenceTiming } from "@ui/base-native/motion";
+import { motion } from "../common/motion";
 import { sceneDirection } from "./scene-direction";
 
 export type TabScenesProps<Value extends string> = {
-  /** 动效 */
-  motion: Motion;
   /** 各页的顺序，和标签栏一致，用来判断新页面从哪边进来 */
   values: readonly Value[];
   /** 现在显示哪一页。改了就换过去 */
@@ -32,7 +31,6 @@ export type TabScenesProps<Value extends string> = {
  * 规格见 docs/mobile/behavior.md
  */
 export function TabScenes<Value extends string>({
-  motion,
   values,
   value,
   enterFrom,
@@ -51,7 +49,6 @@ export function TabScenes<Value extends string>({
     .map((page) => (
       <Scene
         key={page}
-        motion={motion}
         active={page === value}
         from={shown.direction * enterFrom}
         to={-shown.direction * leaveTo}
@@ -63,8 +60,6 @@ export function TabScenes<Value extends string>({
 }
 
 type SceneProps = {
-  /** 动效 */
-  motion: Motion;
   /** 是不是现在显示的那一页 */
   active: boolean;
   /** 出现时从哪里移进来 */
@@ -77,7 +72,7 @@ type SceneProps = {
   children: ReactNode;
 };
 
-function Scene({ motion, active, from, to, animated, children }: SceneProps) {
+function Scene({ active, from, to, animated, children }: SceneProps) {
   // 减弱动态效果时只淡入淡出，不移动
   const still = useReducedMotion();
   const opacity = useSharedValue(active && !animated ? 1 : 0);
@@ -103,7 +98,7 @@ function Scene({ motion, active, from, to, animated, children }: SceneProps) {
         }),
       );
     }
-  }, [active, animated, motion, from, to, still, opacity, shift]);
+  }, [active, animated, from, to, still, opacity, shift]);
 
   const style = useAnimatedStyle(() => ({
     opacity: opacity.get(),

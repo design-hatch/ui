@@ -12,8 +12,10 @@ import {
 import { KeyboardReady } from "./internal/keyboard-ready";
 
 /**
- * 键盘是不是真的开着。iOS 上没开也会报“出现”：转屏、折叠时报的是原来的位置，没贴着屏幕底边；
- * 打开“首选交叉淡出过渡效果”以后，位置会报成 0
+ * 屏幕上是不是真的有键盘。iOS 有时没有键盘也发“键盘出现”事件，照着让位会空出一截：
+ * - 转屏、折叠屏开合时，带的是变化前的位置，底边对不上现在的屏幕底
+ * - 打开辅助功能里的“首选交叉淡出过渡效果”后，带的位置是 0
+ * Android 没有这个问题
  */
 export function isKeyboardOpen({ screenY, height }: KeyboardMetrics): boolean {
   if (Platform.OS !== "ios") return true;

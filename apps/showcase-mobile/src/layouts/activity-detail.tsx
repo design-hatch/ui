@@ -3,7 +3,7 @@ import { type ImageSourcePropType, ScrollView, StyleSheet, View } from "react-na
 import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { ActionSheet, ActionSheetItem } from "@ui/mobile/action-sheet";
-import { formatDay } from "@ui/base-native/date";
+import { formatDay } from "@ui/mobile/date";
 import { IconButton } from "@ui/mobile/icon-button";
 import {
   CheckIcon,

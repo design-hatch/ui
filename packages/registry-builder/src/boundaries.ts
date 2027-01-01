@@ -344,6 +344,7 @@ export const BUSINESS_WORDS: readonly string[] = [
   "product",
   "goods",
   "price",
+  "pricing",
   "coupon",
   "login",
   "sign-in",
@@ -352,6 +353,11 @@ export const BUSINESS_WORDS: readonly string[] = [
   "wechat",
   "alipay",
   "user",
+  "person",
+  "people",
+  "account",
+  "org",
+  "organization",
   "profile",
   "member",
   "vip",
@@ -360,6 +366,14 @@ export const BUSINESS_WORDS: readonly string[] = [
   "like",
   "favorite",
   "photo",
+  "kanban",
+  "activity",
+  "inbox",
+  "mail",
+  "testimonial",
+  "newsletter",
+  "subscribe",
+  "cookie",
 ];
 
 /**
@@ -394,6 +408,12 @@ export const BUSINESS_TITLES: readonly string[] = [
   "收藏",
   "关注",
   "图文",
+  "看板",
+  "组织",
+  "成员",
+  "账号",
+  "评价",
+  "订阅",
 ];
 
 /** 一个名字拆成小写的词：PhotoCard、photo-card、photoCard 都是 photo、card */

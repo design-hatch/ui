@@ -205,7 +205,7 @@ export function TabPages<Value extends string>({
 }: TabPagesProps<Value>) {
   return (
     <View testID={testID} className={className}>
-      <TabScenes motion={motion} values={values} value={value} enterFrom={16} leaveTo={8}>
+      <TabScenes values={values} value={value} enterFrom={16} leaveTo={8}>
         {children}
       </TabScenes>
     </View>

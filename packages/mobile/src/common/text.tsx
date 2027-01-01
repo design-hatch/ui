@@ -1,13 +1,12 @@
-import { Text as BaseText } from "@ui/base-native/text";
 import { Input, type InputProps } from "@ui/base-native/text-input";
 import { type ComponentProps, use } from "react";
-import { unstable_TextAncestorContext as TextAncestorContext } from "react-native";
+import { Text as RNText, unstable_TextAncestorContext as TextAncestorContext } from "react-native";
 import { type Tone, useToneToken } from "./environment";
 import { cx } from "./lib";
 import { hasFont, withClasses } from "../parts/classes";
 import { useCustomRegularFont } from "../parts/theme-variables";
 
-/** 组件里的文字都从这里引入。字号固定在基础库里，这里只加字重 */
+/** 组件里的文字都从这里引入。字号不跟随系统的字号设置 */
 
 /**
  * 项目换了 regular 这一档时，没写字体和字重的文字也要跟着换。
@@ -25,7 +24,7 @@ const TONES = {
   "text-disabled": "text-ui-text-disabled",
 } as const;
 
-export type TextProps = ComponentProps<typeof BaseText> & {
+export type TextProps = ComponentProps<typeof RNText> & {
   /**
    * 深浅。传了就由它定颜色：放在禁用的行或卡片里自己变淡，行被按着时最浅的一档自己深一级。
    * className 里再写颜色会盖住它。不传就只看 className，不跟环境变
@@ -37,11 +36,13 @@ export function Text({ tone, ...props }: TextProps) {
   return tone ? <TonedText tone={tone} {...props} /> : <PlainText {...props} />;
 }
 
-function PlainText(props: ComponentProps<typeof BaseText>) {
+function PlainText(props: ComponentProps<typeof RNText>) {
   // 嵌在另一段文字里的继承外层的字重，写上 regular 会把加粗改回常规
   const nested = use(TextAncestorContext);
   const regular = useRegular(props.className);
-  return <BaseText {...props} className={nested ? props.className : regular} />;
+  return (
+    <RNText allowFontScaling={false} {...props} className={nested ? props.className : regular} />
+  );
 }
 
 type TonedTextProps = TextProps & {
@@ -66,5 +67,5 @@ function TonedText({ tone, className, ...props }: TonedTextProps) {
 
 /** 输入框，组件和应用都用它。在浮层里也能直接写 autoFocus */
 export function TextInput(props: InputProps) {
-  return <Input {...props} className={useRegular(props.className)} />;
+  return <Input allowFontScaling={false} {...props} className={useRegular(props.className)} />;
 }

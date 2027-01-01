@@ -5,7 +5,6 @@ import { cx, type IconComponent, useColor } from "@ui/mobile/lib";
 import { PressLayer } from "@ui/mobile/press-layer";
 import { formatSize } from "./file-size";
 import { useProgress } from "@ui/mobile/use-progress";
-import { motion } from "@ui/mobile/motion";
 import { Text } from "@ui/mobile/text";
 
 /** 等待中、上传中、已上传、失败 */
@@ -47,7 +46,6 @@ export function UploadFileItem({
 }: UploadFileItemProps) {
   const iconColor = useColor("brand-text");
   const { percent, animated } = useProgress({
-    motion,
     value: progress,
     state: "running",
   });

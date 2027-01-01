@@ -14,6 +14,7 @@ import {
   useSharedValue,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
+import { move } from "../common/motion";
 import {
   type CropArea,
   coveredWidth,
@@ -22,14 +23,11 @@ import {
   settleCrop,
   type Size,
 } from "./crop-math";
-import type { Motion } from "@ui/base-native/motion";
 import { clamp, resist } from "./range";
 
 export type { CropArea, Size } from "./crop-math";
 
 export type CropOptions = {
-  /** 动效：松手后归位、拖动时显出网格线 */
-  motion: Motion;
   /** 原图的宽和高 */
   imageSize: Size;
   /** 框在屏幕上的位置和大小，相对手势所在的那一块。放哪里由组件定 */
@@ -63,14 +61,12 @@ export type CropState = {
  * 换图、换框的比例要换 key 重新挂载，这里不重新开始
  */
 export function useCrop({
-  motion,
   imageSize,
   frame,
   aspect,
   maxZoom,
   onCropChange,
 }: CropOptions): CropState {
-  const { move } = motion;
   const middle = { x: frame.left + frame.width / 2, y: frame.top + frame.height / 2 };
   const covered = coveredWidth(imageSize, aspect);
   /** 没放大时，原图的 1 在屏幕上是多少 */
