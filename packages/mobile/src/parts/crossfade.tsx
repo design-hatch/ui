@@ -2,13 +2,12 @@ import { type ReactNode, useEffect, useState } from "react";
 import { StyleSheet } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import type { Motion } from "./motion";
-import { presenceTiming } from "./internal/presence-timing";
+import { type Motion, presenceTiming } from "@ui/base-native/motion";
 
 export type CrossfadeProps = {
   /** 这次显示的是哪一份内容。变了就放动画换掉；没变时只更新内容，不放动画 */
   id: string | number;
-  /** 所在组件库的那一份动效：新的用 normal 淡入，旧的用 fast 淡出 */
+  /** 动效：新的用 normal 淡入，旧的用 fast 淡出 */
   motion: Motion;
   /** 当前的内容。旧的内容由它自己留着，淡出完才卸载 */
   children: ReactNode;
@@ -52,7 +51,7 @@ export function Crossfade({ id, motion, children }: CrossfadeProps) {
 }
 
 type LayerProps = {
-  /** 所在组件库的那一份动效 */
+  /** 动效 */
   motion: Motion;
   /** 这一份内容 */
   children: ReactNode;

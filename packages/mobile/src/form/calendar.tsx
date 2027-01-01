@@ -1,5 +1,5 @@
 import { type CalendarRange, type DayState, useCalendar } from "../parts/use-calendar";
-import { formatMonth } from "@ui/base-native/date";
+import { formatMonth } from "../common/date";
 import { usePressable } from "@ui/base-native/pressable";
 import { Pressable, View } from "react-native";
 import { FadeLayer } from "../common/fade-layer";

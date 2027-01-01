@@ -3,7 +3,7 @@ import { Keyboard, ScrollView, View } from "react-native";
 import { Banner } from "@ui/mobile/banner";
 import { Button } from "@ui/mobile/button";
 import { Calendar } from "@ui/mobile/calendar";
-import { addDays, dayNumber, formatDay } from "@ui/base-native/date";
+import { addDays, dayNumber, formatDay } from "@ui/mobile/date";
 import { DescriptionItem, DescriptionList } from "@ui/mobile/description-list";
 import { Dialog } from "@ui/mobile/dialog";
 import { Picker } from "@ui/mobile/picker";

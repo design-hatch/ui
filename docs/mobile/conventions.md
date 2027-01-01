@@ -111,7 +111,7 @@ import { Platform } from "react-native";
 - 类名和变量名的前缀是 `ui-`，和其他端一样，例如 `bg-ui-bg-page`、`--ui-palette-brand-600`，组件库和展示应用都这样写。
 - 不能写类名的地方（SVG、占位文字）用 `useColor("brand-text")` 取色。
 - `Svg` 的宽高写整数：它会去掉小数，带 `viewBox` 时里面的图会跟着缩小。算出来有小数就用 `Math.ceil` 往上取整。
-- 字号固定，不跟随系统的字号设置：文字和输入框都从 `text.tsx` 引入，基础库在那里统一关掉缩放。
+- 字号固定，不跟随系统的字号设置：文字和输入框都从 `text.tsx` 引入，在那里统一关掉缩放。
 - 左右边距不写死 16，用 `use-sides.ts` 的 `useSides(16)`：600 宽以上时内容最宽 560 并居中，左右有安全区时也让开。滚动的页面写在 `contentContainerStyle` 里，两边的空处才滚得动。宽度用 `useSafeAreaFrame()` 取，不用 `useWindowDimensions()`，放进并排的一栏时才对；盖住整个屏幕的弹层相反。
 - 会按内容定宽的组件（例如带 `self-start` 的按钮）里面不写竖着的 `grow`：放在滚动页面里会把高度撑得很高。要居中就在外层写 `justify-center`。
 
@@ -179,4 +179,4 @@ import { Platform } from "react-native";
 
 ## 日期
 
-- 日期用基础库的 `date` 计算：按手机时区的年、月、日来，不加减毫秒，有夏令时的地方一天不一定是 24 小时。
+- 日期用 `common/date` 计算：按手机时区的年、月、日来，不加减毫秒，有夏令时的地方一天不一定是 24 小时。

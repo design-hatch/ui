@@ -16,26 +16,20 @@
 
 源码在 `packages/base-native/src/`，按行为分目录，怎么分见[目录](../structure.md#基础库的源码)。引用时按文件名，不带目录，例如 `@ui/base-native/motion`。`haptics` 用到 `expo-haptics`，只有引用它的应用才要装。
 
-| 目录       | 入口         | 对外的                                                                                       |
-| ---------- | ------------ | -------------------------------------------------------------------------------------------- |
-| `motion/`  | `motion`     | `createMotion`、`presenceTiming`，类型 `Motion`、`MotionConfig`、`Presence`                  |
-| `motion/`  | `crossfade`  | `Crossfade`                                                                                  |
-| `motion/`  | `collapse`   | `Collapse`                                                                                   |
-| `motion/`  | `delayed`    | `useDelayed`                                                                                 |
-| `motion/`  | `kept`       | `useKept`                                                                                    |
-| `motion/`  | `follow`     | `useFollow`                                                                                  |
-| `motion/`  | `swap-layer` | `SwapLayer`                                                                                  |
-| `press/`   | `pressable`  | `usePressable`、`useTouchArea`、`sweptSideways`                                              |
-| `press/`   | `toggle`     | `useToggle`                                                                                  |
-| `press/`   | `haptics`    | `haptic`、`setHaptics`                                                                       |
-| `input/`   | `text`       | `Text`                                                                                       |
-| `input/`   | `keyboard`   | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`                                       |
-| `input/`   | `text-input` | `Input`、`InputBox`，类型 `InputInstance`                                                    |
-| `picker/`  | `date`       | `addDays`、`startOfMonth`、`dayNumber`、`weeksOf`、`snapMinutes`、`formatMonth`、`formatDay` |
-| `overlay/` | `overlay`    | `Overlay`、`OverlayScope`                                                                    |
-| `overlay/` | `sheet-drag` | `useSheetDrag`、`useSheetList`，类型 `SheetList`                                             |
-| `page/`    | `scrolled`   | `useScrolled`                                                                                |
-| `media/`   | `image-load` | `useImageLoad`                                                                               |
+| 目录       | 入口         | 对外的                                                                      |
+| ---------- | ------------ | --------------------------------------------------------------------------- |
+| `motion/`  | `motion`     | `createMotion`、`presenceTiming`，类型 `Motion`、`MotionConfig`、`Presence` |
+| `motion/`  | `kept`       | `useKept`                                                                   |
+| `motion/`  | `follow`     | `useFollow`                                                                 |
+| `press/`   | `pressable`  | `usePressable`、`useTouchArea`、`sweptSideways`                             |
+| `press/`   | `toggle`     | `useToggle`                                                                 |
+| `press/`   | `haptics`    | `haptic`、`setHaptics`                                                      |
+| `input/`   | `keyboard`   | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`                      |
+| `input/`   | `text-input` | `Input`、`InputBox`，类型 `InputInstance`                                   |
+| `overlay/` | `overlay`    | `Overlay`、`OverlayScope`                                                   |
+| `overlay/` | `sheet-drag` | `useSheetDrag`、`useSheetList`，类型 `SheetList`                            |
+| `page/`    | `scrolled`   | `useScrolled`                                                               |
+| `media/`   | `image-load` | `useImageLoad`                                                              |
 
 `packages/base-native/examples/` 里是主要接口的用法示例，只做类型检查，不打进包。
 
@@ -75,50 +69,17 @@
 
 测试：`test/presence-timing.test.ts`。
 
-### 原位换内容
+### 离开时留着内容
 
-文件：`motion/crossfade.tsx`。`Button` 用它换加载的内容，换 `variant` 时也用，例如没成功换成 `danger`。
+文件：`motion/kept.ts`。
 
-`Crossfade` 在 `id` 变了的时候把里面的内容换掉：
-
-- 旧的用 `fast` 淡出，新的同时用 `normal` 淡入，和“离开快一档”是同一条规则。
-- 占多大由新的决定；旧的不占位置，保持原来的宽度，盖在同一块的正中间淡出。所以外面的大小可以跟着新内容变，长字换成短字时旧的也不会被挤得折行；这时它比新的宽，不想让它露到外面，就在容器上裁切。
-- 它自己不带容器，不替组件库多加一层：旧的那份按最近的父级居中。所以要放在只装它的容器里，例如按钮的内容区；和别的东西并排放在同一个父级里，旧的会淡出在整个父级的中间。
-- `id` 没变、只有内容变了（例如文字改了一个字），直接更新，不放动画。
-- 第一次出现不放动画。
-
-### 原位换成另一块
-
-文件：`motion/swap-layer.tsx`、`motion/kept.ts`。底部栏的批量操作换成“确认删除”时用它。
-
-和“原位换内容”的区别：那个是同一块里换字、换图标，这个是整块换掉，两块的高度可以差很多。
-
-- 几块各包一层 `SwapLayer`，放在同一个只装它们的父级里，同时只有一个 `visible`。
-- 出现的淡入并占位置；离开的淡出、不占位置，贴着父级的底边，所以底部的栏变高时下沿不动。
-- 离开的马上不能点，淡出途中沿用最后一次的内容。
-- 第一次出现也淡入。
-
-`useKept(open, value)` 单独留住离开时的内容，给不经过 `Overlay` 的用。传收到的参数本身，不传渲染时新建的对象。
-
-### 原位展开
-
-文件：`motion/collapse.tsx`。折叠面板、横幅用它。
-
-- 展开时高度从 0 长到内容那么高，收起时反过来，下面的内容跟着让位；用 `normal` 出现、`fast` 离开。
-- 内容一直是原来的高度，靠外面裁掉，不会被压扁或重新折行。收起放完以后内容卸载。
-- 一开始就展开的直接显示，不放动画。
+`useKept(open, value)` 在离开的动画里沿用最后一次打开时的内容，给不经过 `Overlay` 的用，例如下拉筛选。传收到的参数本身，不传渲染时新建的对象。
 
 ### 选中的标记跟着走
 
 文件：`motion/follow.ts`。标签栏的底色、标签页的指示条和分页指示器用它。
 
 `useFollow` 返回标记现在的位置：第一次、和原来没有选中时直接放好，之后换到别处才滑过去。位置还没量出来（`undefined`）先不动；负数是没有选中的。标记只跟选中的值走，按下时不抢跑，切换被拦下时才不会滑过去又退回来。
-
-### 等一会儿才出现
-
-文件：`motion/delayed.ts`。整页加载用它。
-
-`useDelayed(value, delay)` 等够时间才变成真，变回假不用等：很快就好的加载不闪一下。中途变回假再变成真，重新计时。等多久由组件库定。
 
 ### 按压
 
@@ -163,10 +124,6 @@
 - **项目有自己的震动封装**：应用启动时 `setHaptics(handler)` 登记，之后都交给它；不登记就用上表的默认做法，默认做法用 `expo-haptics`。
 - 结果不能只靠震动表示，要同时有文字或图标。
 
-### 文字
-
-文件：`input/text.tsx`。字号固定，不跟随系统的字号设置。组件库包一层加上自己的样式再用，应用用组件库的那一个。
-
 ### 输入
 
 文件：`input/text-input.tsx`。
@@ -176,7 +133,6 @@
 - **点哪里都能输入**：点 `InputBox` 里任何地方都让里面的 `Input` 开始输入；`editable` 是假或者 `readOnly` 时不能。框不到 48 高时上下补够点按区域，按画出来的实际高度算，和“按压”同一条规则；左右已经够宽，不补。一个框里只放一个 `Input`。
 - **焦点**：`onFocusChange` 开始输入时给 true，结束时给 false，先于 `onFocus`、`onBlur` 调用。`ref` 拿到的是系统的输入框；组件库自己的文本框只给使用方 `focus`。
 - **自动聚焦**：`autoFocus` 在浮层里也能弹出键盘，见“键盘”的 `useAutoFocus`。
-- **字号固定**：不跟随系统的字号设置。
 - **iOS 的单行输入框**：系统会按行高把文字压到底部，所以把行高设为 0，也就是不限制；多行的不管。
 - **框里自己的按钮**（清空、显示密码、区号）是单独的控件；框禁用或只读时要不要跟着不能点，由放按钮的一方决定。区号这类业务内容由应用拼好放进来。
 
@@ -269,15 +225,39 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 - `useImageLoad` 分三步：`loading`、`loaded`、`error`。换了图或重试时回到 `loading` 并重新加载；地址还没拿到（`null`）一直算 `loading`。
 - 占位和失败时画什么由组件库定；失败时要能重试。
 
-### 日期
-
-文件：`picker/date.ts`。按手机所在时区的年、月、日算，不加减毫秒：有夏令时的地方一天不一定是 24 小时。日历从周一开始。
-
-测试：`test/date.test.ts`。
-
 ## 组件的行为
 
 代码在组件库里。`parts/` 里的只给组件用，不对外；`common/` 里的按 `@ui/mobile/` 加文件名引用。
+
+### 文字
+
+文件：`common/text.tsx`。文字和输入框都从这里引入：字号固定，不跟随系统的字号设置；换了常规字重的字体时一起换。
+
+### 原位换内容
+
+文件：`parts/crossfade.tsx`。`Button` 用它换加载的内容，换 `variant` 时也用，例如没成功换成 `danger`。
+
+`Crossfade` 在 `id` 变了的时候把里面的内容换掉：
+
+- 旧的用 `fast` 淡出，新的同时用 `normal` 淡入，和“离开快一档”是同一条规则。
+- 占多大由新的决定；旧的不占位置，保持原来的宽度，盖在同一块的正中间淡出。所以外面的大小可以跟着新内容变，长字换成短字时旧的也不会被挤得折行；这时它比新的宽，不想让它露到外面，就在容器上裁切。
+- 它自己不带容器，不替组件多加一层：旧的那份按最近的父级居中。所以要放在只装它的容器里，例如按钮的内容区；和别的东西并排放在同一个父级里，旧的会淡出在整个父级的中间。
+- `id` 没变、只有内容变了（例如文字改了一个字），直接更新，不放动画。
+- 第一次出现不放动画。
+
+### 原位展开
+
+文件：`common/collapse.tsx`。折叠面板、横幅用它。
+
+- 展开时高度从 0 长到内容那么高，收起时反过来，下面的内容跟着让位；用 `normal` 出现、`fast` 离开。
+- 内容一直是原来的高度，靠外面裁掉，不会被压扁或重新折行。收起放完以后内容卸载。
+- 一开始就展开的直接显示，不放动画。
+
+### 等一会儿才出现
+
+文件：`parts/use-delayed.ts`。整页加载用它。
+
+`useDelayed(value, delay)` 等够时间才变成真，变回假不用等：很快就好的加载不闪一下。中途变回假再变成真，重新计时。等多久由组件定。
 
 ### 弹层和对话框里的规矩
 
@@ -386,6 +366,12 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 - 一段日期：先点开始，再点结束；第三次点、点了开始以前的日子，重新开始。中间禁用的日子也算在里面。
 
 测试：`test/calendar-days.test.ts`。
+
+### 日期
+
+文件：`common/date.ts`，对外是 `@ui/mobile/date`，日历、选择器和应用都用它。按手机所在时区的年、月、日算，不加减毫秒：有夏令时的地方一天不一定是 24 小时。日历从周一开始。
+
+测试：`test/date.test.ts`。
 
 ### 宽屏时的边距
 

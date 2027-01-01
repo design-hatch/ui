@@ -1,4 +1,4 @@
-import { Crossfade } from "@ui/base-native/crossfade";
+import { Crossfade } from "../parts/crossfade";
 import { usePressable } from "@ui/base-native/pressable";
 import { Pressable, View } from "react-native";
 import { cx, type IconComponent, mergeClasses, useColor } from "../common/lib";

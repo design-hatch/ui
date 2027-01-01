@@ -102,6 +102,7 @@ export default {
   shared: [
     "collapse",
     "cutout",
+    "date",
     "environment",
     "fade-layer",
     "field",
