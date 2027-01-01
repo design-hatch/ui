@@ -75,7 +75,9 @@ export function PageHeader({
     <div className="flex min-w-0 gap-3 max-md:gap-2">
       {heading}
       {/* 和标题的一行一样高：标题换成几行时，还在第一行旁边 */}
-      <div className={cx("flex items-center", !bar && "h-fit min-h-8")}>{badge}</div>
+      <div className="flex">
+        <div className="flex min-h-[min(100%,--spacing(8))] items-center self-start">{badge}</div>
+      </div>
     </div>
   ) : (
     heading
