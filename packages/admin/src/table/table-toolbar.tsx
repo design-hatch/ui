@@ -26,21 +26,27 @@ export function TableToolbar({
       role="toolbar"
       aria-label="查找和表格设置"
       className={mergeClasses(
-        "flex shrink-0 items-start gap-2",
+        "flex shrink-0 flex-wrap items-start gap-2",
         variant === "full" && "border-b border-ui-border-default px-6 pt-2 pb-[7px]",
         className,
       )}
     >
       <div
         className={mergeClasses(
-          "flex min-w-0 flex-1 flex-wrap items-center gap-2",
+          // 左边剩下不到一个搜索框宽时，右边的换到下一行
+          "flex min-w-0 flex-1 basis-60 flex-wrap items-center gap-2",
           classNames?.content,
         )}
       >
         {children}
       </div>
       {actions && (
-        <div className={mergeClasses("flex shrink-0 items-center gap-2", classNames?.actions)}>
+        <div
+          className={mergeClasses(
+            "flex max-w-full shrink-0 flex-wrap items-center gap-2",
+            classNames?.actions,
+          )}
+        >
           {actions}
         </div>
       )}
