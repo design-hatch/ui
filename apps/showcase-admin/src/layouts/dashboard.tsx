@@ -14,6 +14,7 @@ import { FunnelChart, type FunnelStep } from "@ui/admin/funnel-chart";
 import { IconButton } from "@ui/admin/icon-button";
 import { Legend } from "@ui/admin/legend";
 import { cx } from "@ui/admin/lib";
+import { Link } from "@ui/admin/link";
 import { NavLink } from "@ui/admin/nav-link";
 import { PageHeader } from "@ui/admin/page-header";
 import { Progress } from "@ui/admin/progress";
@@ -211,7 +212,7 @@ export function Dashboard({
         {onConnect && hint && (
           <Banner
             title="接入数据后，这里会每 5 分钟更新一次。"
-            action={{ label: "去接入", onClick: onConnect }}
+            actions={<Link onClick={onConnect}>去接入</Link>}
             onClose={() => setHint(false)}
           />
         )}
