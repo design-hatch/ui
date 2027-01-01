@@ -16,17 +16,19 @@ const visits = new Map<string, Kept>();
 function KeptScreen({ children }: { children: ReactNode }) {
   const { history } = useRouter();
   const [kept] = useState(() => {
-    const visit = history.location.state.__TSR_key ?? "";
-    const before = visits.get(visit) ?? new Map();
-    visits.set(visit, before);
+    const visit = history.location.state.__TSR_key;
+    const before = (visit && visits.get(visit)) || new Map();
+    // 不经过路由、直接改网址换过来的没有编号，不存：几屏共用一份，会拿到别的屏同名的东西
+    if (visit) visits.set(visit, before);
     return before;
   });
   // 还在这一屏，只是换掉了这条历史记录，编号跟着变了，例如换平台：回来时还认得这一份
   useEffect(() => {
     const { pathname } = history.location;
     return history.subscribe(({ location, action }) => {
-      if (action.type === "REPLACE" && location.pathname === pathname)
-        visits.set(location.state.__TSR_key ?? "", kept);
+      const visit = location.state.__TSR_key;
+      if (visit && action.type === "REPLACE" && location.pathname === pathname)
+        visits.set(visit, kept);
     });
   }, [history, kept]);
   return <KeptContext value={kept}>{children}</KeptContext>;
