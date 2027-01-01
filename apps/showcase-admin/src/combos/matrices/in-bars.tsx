@@ -172,6 +172,17 @@ function Headers() {
           </PageHeader>
         </Edge>
       </Case>
+      <Case label="通栏：标题很长">
+        <Edge>
+          <PageHeader
+            variant="bar"
+            leading={back}
+            title="标题很长很长很长很长很长很长很长很长很长很长很长很长很长很长很长很长很长"
+            badge={<Tag>标签</Tag>}
+            actions={buttons}
+          />
+        </Edge>
+      </Case>
       <Case label="放在页面里：只有标题">
         <PageHeader title="标题" />
       </Case>

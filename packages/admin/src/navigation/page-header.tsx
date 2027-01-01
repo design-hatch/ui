@@ -63,7 +63,7 @@ export function PageHeader({
           ? "sr-only"
           : mergeClasses(
               "font-ui-semibold text-ui-text-primary",
-              bar ? "shrink-0 text-ui-2xl" : beside ? "text-ui-3xl/8" : "text-ui-3xl",
+              bar ? "truncate text-ui-2xl" : beside ? "text-ui-3xl/8" : "text-ui-3xl",
               classNames?.title,
             )
       }
@@ -72,9 +72,10 @@ export function PageHeader({
     </h1>
   );
   const name = badge ? (
-    <div className="flex items-center gap-3 max-md:gap-2">
+    <div className="flex min-w-0 gap-3 max-md:gap-2">
       {heading}
-      {badge}
+      {/* 和标题的一行一样高：标题换成几行时，还在第一行旁边 */}
+      <div className={cx("flex items-center", !bar && "h-fit min-h-8")}>{badge}</div>
     </div>
   ) : (
     heading
