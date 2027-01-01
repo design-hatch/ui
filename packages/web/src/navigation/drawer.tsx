@@ -155,8 +155,9 @@ const row = cx(
   "flex w-full items-center rounded-ui-lg text-left transition-colors duration-ui-fast hover:bg-ui-bg-hover active:bg-ui-bg-pressed",
   focusInner,
 );
-const top = cx(row, "min-h-14 gap-2 px-2 text-ui-xl font-ui-semibold");
-const nested = cx(row, "min-h-12 pr-2 pl-5 text-ui-lg");
+// 上下的留白只有名字换行时才用得上，一行时高度不变
+const top = cx(row, "min-h-14 gap-2 px-2 py-2 text-ui-xl font-ui-semibold");
+const nested = cx(row, "min-h-12 py-2 pr-2 pl-5 text-ui-lg");
 
 /** 高对比度下看不出品牌色，正在看的那一页描一圈边 */
 const edge =
