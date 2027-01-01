@@ -4,7 +4,6 @@ import { Pressable, View } from "react-native";
 import { cx, type IconComponent, mergeClasses, useColor } from "../common/lib";
 import { useTightActions } from "../parts/action-row";
 import { backgroundOf } from "../parts/classes";
-import { motion } from "../common/motion";
 import { PressLayer } from "../common/press-layer";
 import { Spinner } from "../feedback/spinner";
 import { Text } from "../common/text";
@@ -201,9 +200,7 @@ export function Button({
           {/* 开始、结束加载和换类型时，旧的内容淡出、新的淡入；只换文字不过渡，倒计时才不会一直闪。
               换成短字时，淡出的旧文字比按钮宽，裁掉超出的部分 */}
           <View className="overflow-hidden">
-            <Crossfade id={loading ? "loading" : variant} motion={motion}>
-              {content}
-            </Crossfade>
+            <Crossfade id={loading ? "loading" : variant}>{content}</Crossfade>
           </View>
         </View>
       )}

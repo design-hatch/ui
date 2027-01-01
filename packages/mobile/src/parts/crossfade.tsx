@@ -2,13 +2,12 @@ import { type ReactNode, useEffect, useState } from "react";
 import { StyleSheet } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { type Motion, presenceTiming } from "@ui/base-native/motion";
+import { presenceTiming } from "@ui/base-native/motion";
+import { motion } from "../common/motion";
 
 export type CrossfadeProps = {
   /** 这次显示的是哪一份内容。变了就放动画换掉；没变时只更新内容，不放动画 */
   id: string | number;
-  /** 动效：新的用 normal 淡入，旧的用 fast 淡出 */
-  motion: Motion;
   /** 当前的内容。旧的内容由它自己留着，淡出完才卸载 */
   children: ReactNode;
 };
@@ -19,7 +18,7 @@ export type CrossfadeProps = {
  * 例如按钮从“报名”换成转圈加“正在报名”。第一次出现不放动画。
  * 它自己不带容器：旧的那份按最近的父级居中，所以要放在只装它的容器里，例如按钮的内容区
  */
-export function Crossfade({ id, motion, children }: CrossfadeProps) {
+export function Crossfade({ id, children }: CrossfadeProps) {
   const [shown, setShown] = useState<{
     key: number;
     id: string | number;
@@ -39,11 +38,11 @@ export function Crossfade({ id, motion, children }: CrossfadeProps) {
   return (
     <>
       {shown.old && (
-        <Layer key={shown.old.key} motion={motion} phase="leave" onGone={clear}>
+        <Layer key={shown.old.key} phase="leave" onGone={clear}>
           {shown.old.children}
         </Layer>
       )}
-      <Layer key={shown.key} motion={motion} phase={shown.key > 0 ? "enter" : "static"}>
+      <Layer key={shown.key} phase={shown.key > 0 ? "enter" : "static"}>
         {shown.children}
       </Layer>
     </>
@@ -51,8 +50,6 @@ export function Crossfade({ id, motion, children }: CrossfadeProps) {
 }
 
 type LayerProps = {
-  /** 动效 */
-  motion: Motion;
   /** 这一份内容 */
   children: ReactNode;
 } & (
@@ -74,7 +71,7 @@ type LayerProps = {
     }
 );
 
-function Layer({ motion, phase, onGone, children }: LayerProps) {
+function Layer({ phase, onGone, children }: LayerProps) {
   const leaving = phase === "leave";
   const progress = useSharedValue(phase === "enter" ? 0 : 1);
   // 还在显示时量好的宽度，离开时用。离开以后不再量，那时的宽度是下面写死的
@@ -90,7 +87,7 @@ function Layer({ motion, phase, onGone, children }: LayerProps) {
     } else if (phase === "enter") {
       progress.set(withTiming(1, presenceTiming(motion, "normal", true)));
     }
-    // onGone 和 motion 每次渲染都可能是新的，不能让它们把动画从头再放一遍
+    // onGone 每次渲染都可能是新的，不能让它把动画从头再放一遍
   }, [phase, progress]);
   return (
     <Animated.View

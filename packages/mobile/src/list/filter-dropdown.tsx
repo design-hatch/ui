@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { Environment } from "../common/environment";
-import { motion } from "../common/motion";
 import { useSides } from "../common/use-sides";
 import { withClasses } from "../parts/classes";
 
@@ -49,7 +48,6 @@ export function FilterDropdown({
 }: FilterDropdownProps) {
   const sides = useSides();
   const { mounted, root, fade, expand, content } = useDropdown({
-    motion,
     visible,
     onClose,
     tallest: 0.6,

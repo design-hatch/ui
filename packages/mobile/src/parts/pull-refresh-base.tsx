@@ -29,7 +29,7 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import type { Motion } from "@ui/base-native/motion";
+import { DURATION, move } from "../common/motion";
 import { pullDown } from "./pull-distance";
 
 /** 结果停多久，单位毫秒 */
@@ -51,8 +51,6 @@ type ScrollRef = ComponentRef<typeof ScrollView>;
 export type PullPhase = "pulling" | "ready" | "refreshing" | "success" | "error";
 
 export type PullRefreshProps = Omit<ScrollViewProps, "refreshControl" | "bounces" | "ref"> & {
-  /** 动效：松手后停住、收起时用 */
-  motion: Motion;
   /** 松手以后调用。返回的 Promise 完成是 success，出错是 error */
   onRefresh: () => Promise<unknown>;
   /** 一打开就刷新一次，之后再改不算 */
@@ -72,7 +70,6 @@ export type PullRefreshProps = Omit<ScrollViewProps, "refreshControl" | "bounces
  * 返回叠着的两层，不带外框：外面要有一个有固定高度、裁掉多余部分的容器
  */
 export function PullRefresh({
-  motion,
   onRefresh,
   defaultRefreshing = false,
   statusHeight,
@@ -84,10 +81,6 @@ export function PullRefresh({
   onScrollEndDrag,
   ...props
 }: PullRefreshProps): ReactNode {
-  const {
-    move,
-    duration: { normal },
-  } = motion;
   const [phase, setPhase] = useState<PullPhase>(defaultRefreshing ? "refreshing" : "pulling");
   /** iOS 自己拉开了多少 */
   const native = useSharedValue(0);
@@ -132,12 +125,12 @@ export function PullRefresh({
     const reset = setTimeout(() => {
       busy.set(false);
       setPhase("pulling");
-    }, STAY + normal);
+    }, STAY + DURATION.normal);
     return () => {
       clearTimeout(close);
       clearTimeout(reset);
     };
-  }, [finished, held, busy, move, normal]);
+  }, [finished, held, busy]);
 
   const track = (pulled: number) => {
     "worklet";
