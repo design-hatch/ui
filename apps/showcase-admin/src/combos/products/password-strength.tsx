@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { PasswordField } from "@ui/admin/password-field";
 import { type PasswordLevel, PasswordStrength } from "../../components/password-strength";
 import { Row } from "../../row";
@@ -24,14 +24,14 @@ export function PasswordStrengthDemo() {
       </Row>
       <Row label="走一遍">
         <div className="flex w-80 flex-col gap-2">
-          <FormItem label="新密码" required>
+          <Field label="新密码" required>
             <PasswordField
               value={password}
               onValueChange={setPassword}
               autoComplete="new-password"
               placeholder="请输入新密码"
             />
-          </FormItem>
+          </Field>
           <PasswordStrength {...check(password)} />
         </div>
       </Row>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Checkbox } from "@ui/admin/checkbox";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { Row } from "../../row";
 
 const CHANNELS = ["站内消息", "邮件", "短信"];
@@ -57,7 +57,7 @@ export function CheckboxDemo() {
         </Checkbox>
       </Row>
       <Row label="在表单里">
-        <FormItem
+        <Field
           label="通知方式"
           required
           description="可以选几种"
@@ -77,7 +77,7 @@ export function CheckboxDemo() {
               </Checkbox>
             ))}
           </div>
-        </FormItem>
+        </Field>
       </Row>
     </>
   );

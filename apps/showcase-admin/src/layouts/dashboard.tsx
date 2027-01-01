@@ -16,7 +16,7 @@ import { cx } from "@ui/admin/lib";
 import { Link } from "@ui/admin/link";
 import { NavLink } from "@ui/admin/nav-link";
 import { PageHeader } from "@ui/admin/page-header";
-import { Progress } from "@ui/admin/progress";
+import { ProgressBar } from "@ui/admin/progress-bar";
 import { SegmentedControl } from "@ui/admin/segmented-control";
 import { StatCard, type StatTrend } from "@ui/admin/stat-card";
 import { Table } from "@ui/admin/table";
@@ -346,7 +346,12 @@ export function Dashboard({
                         width: 168,
                         render: ({ name, percent }) => (
                           <span className="flex w-full items-center gap-2">
-                            <Progress label={`${name}的占比`} value={percent} className="flex-1" />
+                            <ProgressBar
+                              hideLabel
+                              label={`${name}的占比`}
+                              value={percent}
+                              className="flex-1"
+                            />
                             <span
                               aria-hidden
                               className="font-ui-number text-ui-xs text-ui-text-secondary"

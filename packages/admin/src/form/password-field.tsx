@@ -10,7 +10,7 @@ import {
   type FieldSize,
   focusFieldInput,
 } from "../parts/field-box.ts";
-import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
+import { useFieldDisabled, useFieldError } from "../parts/field-context.ts";
 import { cx, focusOuter, type IconComponent, mergeClasses } from "../common/lib.ts";
 
 export type PasswordFieldProps = Omit<

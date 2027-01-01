@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { TagInput } from "@ui/admin/tag-input";
 import { Row } from "../../row";
 
@@ -41,16 +41,16 @@ export function TagInputDemo() {
         />
       </Row>
       <Row label="表单项里">
-        <FormItem label="关键词" description="按回车或逗号添加" className="w-75">
+        <Field label="关键词" description="按回车或逗号添加" className="w-75">
           <TagInput value={words} onValueChange={setWords} placeholder="输入关键词" />
-        </FormItem>
-        <FormItem
+        </Field>
+        <Field
           label="抄送给"
           {...(!wrong.every(isEmail) && { error: "红色的邮箱不完整，请改好再发送" })}
           className="w-75"
         >
           <TagInput value={wrong} onValueChange={setWrong} validate={isEmail} />
-        </FormItem>
+        </Field>
       </Row>
       <Row label="手机上的表单里">
         <TagInput
@@ -63,7 +63,7 @@ export function TagInputDemo() {
         />
       </Row>
       <Row label="空格也分开，写出重复的">
-        <FormItem
+        <Field
           label="邀请谁"
           description={
             repeated.length > 0 ? `${repeated.join("、")} 已经填过` : "用空格、逗号或回车隔开"
@@ -77,7 +77,7 @@ export function TagInputDemo() {
             onRepeat={setRepeated}
             validate={isEmail}
           />
-        </FormItem>
+        </Field>
       </Row>
       <Row label="禁用">
         <TagInput

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Banner } from "@ui/admin/banner";
 import { Checkbox } from "@ui/admin/checkbox";
 import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { Radio, RadioGroup } from "@ui/admin/radio";
 import { toast } from "@ui/admin/toast";
 import { attempt } from "./attempt";
@@ -137,7 +137,7 @@ export function ExportDialog({
       }
     >
       {failure && <Banner tone="error" title={`没有导出：${failure}`} />}
-      <FormItem label="范围" required disabled={busy}>
+      <Field label="范围" required disabled={busy}>
         <RadioGroup
           value={range}
           onValueChange={(next) => setForm({ ...form, range: next })}
@@ -149,8 +149,8 @@ export function ExportDialog({
             </Radio>
           ))}
         </RadioGroup>
-      </FormItem>
-      <FormItem label="格式" required disabled={busy}>
+      </Field>
+      <Field label="格式" required disabled={busy}>
         <RadioGroup
           layout="horizontal"
           value={format}
@@ -162,8 +162,8 @@ export function ExportDialog({
             </Radio>
           ))}
         </RadioGroup>
-      </FormItem>
-      <FormItem
+      </Field>
+      <Field
         label="字段"
         required
         disabled={busy}
@@ -190,7 +190,7 @@ export function ExportDialog({
             </div>
           ))}
         </div>
-      </FormItem>
+      </Field>
     </Dialog>
   );
 }

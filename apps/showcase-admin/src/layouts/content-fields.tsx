@@ -14,7 +14,7 @@ import {
   SCOPES,
 } from "./content-form.ts";
 import { SettingRow } from "./setting-row";
-import { Field, type FieldsOf, Pair } from "./use-form";
+import { FormField, type FieldsOf, Pair } from "./use-form";
 import { useControlSize, useScreen } from "./use-screen";
 
 // 内容的字段，分成一块一块，用的地方各取需要的来拼
@@ -26,7 +26,7 @@ export function NameFields({ form }: Props<"name" | "category" | "owner">) {
   const size = useControlSize();
   return (
     <>
-      <Field
+      <FormField
         form={form}
         name="name"
         label={LABELS.name}
@@ -39,9 +39,9 @@ export function NameFields({ form }: Props<"name" | "category" | "owner">) {
           value={form.values.name}
           onValueChange={(name) => form.set({ name })}
         />
-      </Field>
+      </FormField>
       <Pair>
-        <Field form={form} name="category" label={LABELS.category} required>
+        <FormField form={form} name="category" label={LABELS.category} required>
           <SelectField
             size={size}
             placeholder="选择分类"
@@ -49,8 +49,8 @@ export function NameFields({ form }: Props<"name" | "category" | "owner">) {
             value={form.values.category}
             onValueChange={(category) => form.set({ category })}
           />
-        </Field>
-        <Field form={form} name="owner" label={LABELS.owner} required>
+        </FormField>
+        <FormField form={form} name="owner" label={LABELS.owner} required>
           <SelectField
             size={size}
             placeholder="选择负责人"
@@ -58,21 +58,21 @@ export function NameFields({ form }: Props<"name" | "category" | "owner">) {
             value={form.values.owner}
             onValueChange={(owner) => form.set({ owner })}
           />
-        </Field>
+        </FormField>
       </Pair>
     </>
   );
 }
 
 export const NoteField = ({ form }: Props<"note">) => (
-  <Field form={form} name="note" label={LABELS.note}>
+  <FormField form={form} name="note" label={LABELS.note}>
     <TextArea
       placeholder="用一两句话说明里面有什么"
       value={form.values.note}
       onValueChange={(note) => form.set({ note })}
       max={NOTE_MAX}
     />
-  </Field>
+  </FormField>
 );
 
 export function DateFields({ form }: Props<"start" | "end">) {
@@ -80,14 +80,14 @@ export function DateFields({ form }: Props<"start" | "end">) {
   return (
     <Pair>
       {(["start", "end"] as const).map((key) => (
-        <Field key={key} form={form} name={key} label={LABELS[key]} required>
+        <FormField key={key} form={form} name={key} label={LABELS[key]} required>
           <DateField
             size={size}
             value={form.values[key]}
             onValueChange={(value) => form.set({ [key]: value })}
             onInvalid={form.unreadable(key)}
           />
-        </Field>
+        </FormField>
       ))}
     </Pair>
   );
@@ -97,7 +97,7 @@ export function ScopeFields({ form }: Props<"scope" | "members">) {
   const size = useControlSize();
   return (
     <>
-      <Field form={form} name="scope" label={LABELS.scope} required>
+      <FormField form={form} name="scope" label={LABELS.scope} required>
         <RadioGroup
           layout="horizontal"
           value={form.values.scope}
@@ -109,9 +109,9 @@ export function ScopeFields({ form }: Props<"scope" | "members">) {
             </Radio>
           ))}
         </RadioGroup>
-      </Field>
+      </FormField>
       {form.values.scope === "members" && (
-        <Field form={form} name="members" label={LABELS.members} required>
+        <FormField form={form} name="members" label={LABELS.members} required>
           <MultiSelect
             size={size}
             placeholder="选择成员"
@@ -119,7 +119,7 @@ export function ScopeFields({ form }: Props<"scope" | "members">) {
             value={form.values.members}
             onValueChange={(members) => form.set({ members })}
           />
-        </Field>
+        </FormField>
       )}
     </>
   );

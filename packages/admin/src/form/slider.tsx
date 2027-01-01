@@ -1,7 +1,7 @@
 "use client";
 
 import { Slider as BaseSlider } from "@base-ui/react/slider";
-import { useFieldDisabled } from "../parts/form-item-context.ts";
+import { useFieldDisabled } from "../parts/field-context.ts";
 import { cx, mergeClasses } from "../common/lib.ts";
 
 /** 范围：最小值和最大值 */

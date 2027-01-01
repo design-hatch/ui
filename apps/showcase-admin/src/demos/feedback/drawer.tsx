@@ -5,7 +5,7 @@ import { DescriptionList } from "@ui/admin/description-list";
 import { Divider } from "@ui/admin/divider";
 import { DialogClose, DialogSubmit } from "@ui/admin/dialog";
 import { Drawer } from "@ui/admin/drawer";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { SelectField } from "@ui/admin/select-field";
 import { Skeleton } from "@ui/admin/skeleton";
 import { Tag } from "@ui/admin/tag";
@@ -137,19 +137,19 @@ function EditDrawer({
         </>
       }
     >
-      <FormItem label="名称" required>
+      <Field label="名称" required>
         <TextField value={name} onValueChange={setName} />
-      </FormItem>
-      <FormItem label="部门">
+      </Field>
+      <Field label="部门">
         <SelectField
           value={department}
           onValueChange={(next) => setDepartment(next ?? "")}
           options={["产品部", "市场部", "财务部"].map((value) => ({ value, label: value }))}
         />
-      </FormItem>
-      <FormItem label="备注">
+      </Field>
+      <Field label="备注">
         <TextArea value={note} onValueChange={setNote} />
-      </FormItem>
+      </Field>
       <Button variant="outline" className="self-start" onClick={() => setAdding(true)}>
         新建分类
       </Button>

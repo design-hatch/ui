@@ -7,7 +7,7 @@ import { useFocusKeep } from "@ui/base-web/focus-return";
 import { PageHeader } from "@ui/admin/page-header";
 import { PageState } from "@ui/admin/page-state";
 import { Pagination } from "@ui/admin/pagination";
-import { Progress } from "@ui/admin/progress";
+import { ProgressBar } from "@ui/admin/progress-bar";
 import { StatusDot, type StatusDotTone } from "@ui/admin/status-dot";
 import { Table, type TableColumn } from "@ui/admin/table";
 import { ActionsCell, DateCell, NameCell } from "@ui/admin/table-cells";
@@ -54,7 +54,8 @@ export function TaskRecords({ tasks, ...actions }: TaskActions & { tasks: readon
       width: 176,
       render: (task) => (
         <span className="flex w-full items-center gap-2">
-          <Progress
+          <ProgressBar
+            hideLabel
             label={`${task.name}的进度`}
             value={percentOf(task)}
             className="min-w-0 flex-1"

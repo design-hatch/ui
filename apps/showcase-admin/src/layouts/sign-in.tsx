@@ -4,7 +4,7 @@ import { Banner } from "@ui/admin/banner";
 import { Button } from "@ui/admin/button";
 import { Checkbox } from "@ui/admin/checkbox";
 import { Divider } from "@ui/admin/divider";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { Link } from "@ui/admin/link";
 import { PasswordField } from "@ui/admin/password-field";
 import { TextField } from "@ui/admin/text-field";
@@ -67,7 +67,7 @@ export function SignIn({
         className="flex flex-col gap-6"
       >
         <div className="flex flex-col gap-4">
-          <FormItem label="邮箱" required error={checked ? wrongEmail : undefined}>
+          <Field label="邮箱" required error={checked ? wrongEmail : undefined}>
             <TextField
               ref={email}
               size="lg"
@@ -79,12 +79,8 @@ export function SignIn({
               value={form.email}
               onValueChange={(value) => setForm({ ...form, email: value })}
             />
-          </FormItem>
-          <FormItem
-            label="密码"
-            required
-            error={checked && !form.password ? "请输入密码" : undefined}
-          >
+          </Field>
+          <Field label="密码" required error={checked && !form.password ? "请输入密码" : undefined}>
             <PasswordField
               ref={password}
               size="lg"
@@ -101,7 +97,7 @@ export function SignIn({
                   form.password === tried)
               }
             />
-          </FormItem>
+          </Field>
           <div className="flex items-center justify-between">
             <Checkbox
               name="remember"

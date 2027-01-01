@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { fieldBox, type FieldSize, focusFieldInput } from "../parts/field-box.ts";
-import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
+import { useFieldDisabled, useFieldError } from "../parts/field-context.ts";
 import { cx, isComposing, mergeClasses } from "../common/lib.ts";
 import { Tag } from "../display/tag.tsx";
 

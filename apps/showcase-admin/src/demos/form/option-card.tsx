@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { OptionCard } from "@ui/admin/option-card";
 import { RadioGroup } from "@ui/admin/radio";
 import { Row } from "../../row";
@@ -60,7 +60,7 @@ export function OptionCardDemo() {
         />
       </Row>
       <Row label="在表单里">
-        <FormItem
+        <Field
           label="导出方式"
           required
           error={way === null ? "请选择导出方式" : undefined}
@@ -72,7 +72,7 @@ export function OptionCardDemo() {
               <OptionCard value="mail" title="发到邮箱" description="数据多时用，完成后通知你。" />
             </div>
           </RadioGroup>
-        </FormItem>
+        </Field>
       </Row>
     </>
   );

@@ -5,7 +5,7 @@ import { CloudUpload } from "lucide-react";
 import { createContext, type ReactNode, useContext, useId } from "react";
 import { cx, mergeClasses } from "../common/lib.ts";
 import { describeRules } from "../parts/file-rules.ts";
-import { InFormItem, useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
+import { InField, useFieldDisabled, useFieldError } from "../parts/field-context.ts";
 import { type PickFiles, useFilePicker } from "../parts/use-file-picker.tsx";
 
 export { describeRules, formatSent, formatSize } from "../parts/file-rules.ts";
@@ -69,7 +69,7 @@ export function DropZone({
   const problem = picker.problem ?? (typeof error === "string" ? error : undefined);
   const invalid = useFieldError(error ? true : undefined);
   const id = useId();
-  const inFormItem = useContext(InFormItem);
+  const inField = useContext(InField);
   const { over } = picker;
   const box = variant === "box";
   const wrong = invalid || problem !== undefined;
@@ -97,7 +97,7 @@ export function DropZone({
         value={{
           input: picker.input,
           invalid: box ? wrong : invalid,
-          describedBy: usual && shown && !inFormItem ? id : undefined,
+          describedBy: usual && shown && !inField ? id : undefined,
         }}
       >
         {typeof children === "function"

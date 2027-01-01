@@ -1,6 +1,6 @@
 import { Calendar, LayoutGrid, List } from "lucide-react";
 import { useState } from "react";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { SegmentedControl } from "@ui/admin/segmented-control";
 import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
@@ -76,13 +76,13 @@ export function SegmentedControlDemo() {
         />
       </Row>
       <Row label="在表单里">
-        <FormItem label="统计单位" className="w-80">
+        <Field label="统计单位" className="w-80">
           <SegmentedControl
             options={options("日", "周", "月")}
             value={unit}
             onValueChange={setUnit}
           />
-        </FormItem>
+        </Field>
       </Row>
     </>
   );

@@ -19,7 +19,7 @@ export default {
       title: "表单",
       components: {
         "text-field": { title: "文本框 TextField" },
-        "form-item": { title: "表单项 FormItem" },
+        "field": { title: "表单项 Field" },
         "text-area": { title: "多行文本 TextArea" },
         "search-field": { title: "搜索框 SearchField" },
         "checkbox": { title: "复选 Checkbox" },
@@ -120,7 +120,8 @@ export default {
         "popconfirm": { title: "气泡确认 Popconfirm" },
         "drawer": { title: "抽屉 Drawer" },
         "popover": { title: "气泡卡片 Popover" },
-        "progress": { title: "进度条 Progress" },
+        "progress-bar": { title: "进度条 ProgressBar" },
+        "progress-ring": { title: "环形进度 ProgressRing" },
         "floating-dock": { title: "浮动停靠 FloatingDock、浮动面板 FloatingPanel" },
         "skeleton": { title: "骨架屏 Skeleton" },
         "page-state": { title: "整页状态 PageState" },

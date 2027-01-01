@@ -1,5 +1,5 @@
 import { cx } from "@ui/admin/lib";
-import { Progress } from "@ui/admin/progress";
+import { ProgressBar } from "@ui/admin/progress-bar";
 
 export type PasswordLevel = "weak" | "medium" | "strong";
 
@@ -25,7 +25,8 @@ export function PasswordStrength({ level, hint, className }: Props) {
     <div className={cx("flex flex-col gap-1.5", className)}>
       {/* 下面那行会念出强度，这里不再念百分比 */}
       <div aria-hidden>
-        <Progress
+        <ProgressBar
+          hideLabel
           label="密码强度"
           segments={3}
           value={look?.value ?? 0}

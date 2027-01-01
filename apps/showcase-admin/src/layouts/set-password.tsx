@@ -1,7 +1,7 @@
 import { type FocusEvent, useRef, useState } from "react";
 import { Banner } from "@ui/admin/banner";
 import { Button } from "@ui/admin/button";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { PasswordField } from "@ui/admin/password-field";
 import { PasswordStrength } from "../components/password-strength";
 import { AccountTitle } from "./account-frame";
@@ -59,7 +59,7 @@ export function SetPassword({
         <input hidden readOnly type="text" name="email" autoComplete="username" value={email} />
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2" onBlur={leave}>
-            <FormItem label="新密码" required error={checked && weak ? PASSWORD_RULE : undefined}>
+            <Field label="新密码" required error={checked && weak ? PASSWORD_RULE : undefined}>
               <PasswordField
                 ref={first}
                 size="lg"
@@ -75,11 +75,11 @@ export function SetPassword({
                 value={password}
                 onValueChange={setPassword}
               />
-            </FormItem>
+            </Field>
             <PasswordStrength level={level} hint={hint} />
           </div>
           <div onBlur={leave}>
-            <FormItem label="再输一次" required error={mismatch}>
+            <Field label="再输一次" required error={mismatch}>
               <PasswordField
                 ref={second}
                 size="lg"
@@ -88,7 +88,7 @@ export function SetPassword({
                 value={again}
                 onValueChange={setAgain}
               />
-            </FormItem>
+            </Field>
           </div>
         </div>
         <Button type="submit" size="lg" loading={status !== "idle"}>

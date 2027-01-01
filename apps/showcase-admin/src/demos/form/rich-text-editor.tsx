@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@ui/admin/button";
 import { Dialog } from "@ui/admin/dialog";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { RichTextEditor } from "@ui/admin/rich-text-editor";
 import { Switch } from "@ui/admin/switch";
 import { Row } from "../../row";
@@ -77,7 +77,7 @@ export function RichTextEditorDemo() {
         />
       </Row>
       <Row label="表单项里">
-        <FormItem
+        <Field
           label="公告内容"
           required
           description="所有人都能看到"
@@ -85,7 +85,7 @@ export function RichTextEditorDemo() {
           className="w-160 max-w-full"
         >
           <RichTextEditor value={empty} onValueChange={setEmpty} minHeight={160} />
-        </FormItem>
+        </Field>
       </Row>
       <Row label="对话框里">
         <Button variant="outline" onClick={() => setOpen(true)}>

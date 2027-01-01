@@ -7,12 +7,7 @@ import { type ComponentProps, memo, type ReactNode, useId, useMemo, useState } f
 import { CheckMark } from "../parts/check-mark.tsx";
 import { Checkbox } from "./checkbox.tsx";
 import { listRow } from "../parts/floating.ts";
-import {
-  FormItemError,
-  InFormItem,
-  useFieldDisabled,
-  useFieldError,
-} from "../parts/form-item-context.ts";
+import { FieldError, InField, useFieldDisabled, useFieldError } from "../parts/field-context.ts";
 import { IconButton } from "../basic/icon-button.tsx";
 import { cx, isComposing, mergeClasses } from "../common/lib.ts";
 import { PanelNoMatch, PanelNotice } from "../parts/panel-notice.tsx";
@@ -172,11 +167,11 @@ export function Transfer({
 
 /** 里面的控件和外面的表单项隔开，不跟着变红，也不被念成表单项的标签 */
 const Apart = ({ children }: { children: ReactNode }) => (
-  <InFormItem.Provider value={false}>
-    <FormItemError.Provider value={false}>
+  <InField.Provider value={false}>
+    <FieldError.Provider value={false}>
       <Field.Root className="contents">{children}</Field.Root>
-    </FormItemError.Provider>
-  </InFormItem.Provider>
+    </FieldError.Provider>
+  </InField.Provider>
 );
 
 type SideProps = {

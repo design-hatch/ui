@@ -35,7 +35,7 @@ import { useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 
 import { Button } from "../basic/button.tsx";
 import { editorFrame, EditorLine, EditorNotice } from "../parts/editor-frame.tsx";
 import { FieldProxy } from "../parts/field-proxy.tsx";
-import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
+import { useFieldDisabled, useFieldError } from "../parts/field-context.ts";
 import { IconButton } from "../basic/icon-button.tsx";
 import { type CodeError, findJsonError, formatJson } from "../parts/json-text.ts";
 import { cx, mergeClasses } from "../common/lib.ts";

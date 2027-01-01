@@ -4,7 +4,7 @@ import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { type ReactNode, useId } from "react";
 import { checkBox, checkIcon } from "../parts/check-mark.tsx";
 import { ChoiceItem } from "../parts/choice-item.tsx";
-import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
+import { useFieldDisabled, useFieldError } from "../parts/field-context.ts";
 import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 
 export type CheckboxProps = {

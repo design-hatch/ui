@@ -4,7 +4,7 @@ import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { createContext, type ReactNode, useContext, useId } from "react";
 import { ChoiceItem } from "../parts/choice-item.tsx";
-import { FormItemError, useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
+import { FieldError, useFieldDisabled, useFieldError } from "../parts/field-context.ts";
 import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 
 const RadioGroupState = createContext<{ value: string | null; disabled: boolean }>({
@@ -46,7 +46,7 @@ export function RadioGroup<Value extends string>({
   const invalid = useFieldError(error);
   return (
     <RadioGroupState.Provider value={{ value, disabled }}>
-      <FormItemError.Provider value={invalid}>
+      <FieldError.Provider value={invalid}>
         <BaseRadioGroup
           {...rest}
           value={value}
@@ -61,7 +61,7 @@ export function RadioGroup<Value extends string>({
         >
           {children}
         </BaseRadioGroup>
-      </FormItemError.Provider>
+      </FieldError.Provider>
     </RadioGroupState.Provider>
   );
 }

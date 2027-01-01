@@ -1,7 +1,7 @@
 "use client";
 
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
-import { useFieldDisabled } from "../parts/form-item-context.ts";
+import { useFieldDisabled } from "../parts/field-context.ts";
 import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 import { Spinner } from "../feedback/spinner.tsx";
 

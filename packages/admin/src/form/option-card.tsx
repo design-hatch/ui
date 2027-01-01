@@ -3,7 +3,7 @@
 import { type ReactNode, useId } from "react";
 import { Checkbox } from "./checkbox.tsx";
 import { ChoiceItem } from "../parts/choice-item.tsx";
-import { useFieldDisabled } from "../parts/form-item-context.ts";
+import { useFieldDisabled } from "../parts/field-context.ts";
 import { cx, mergeClasses } from "../common/lib.ts";
 import { RadioMark, useRadioState } from "./radio.tsx";
 

@@ -2,7 +2,7 @@ import { type ReactNode, type RefObject, useId, useRef } from "react";
 import { Button } from "@ui/admin/button";
 import { DateField } from "@ui/admin/date-field";
 import { Drawer } from "@ui/admin/drawer";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { cx } from "@ui/admin/lib";
 import { MultiSelect } from "@ui/admin/multi-select";
 import { NumberField } from "@ui/admin/number-field";
@@ -71,7 +71,7 @@ export function ContentPhoneFilter({
   ];
   const setEnds = (field: EndsField, ends: Ends) => onDraftChange(withEnds(draft, field, ends));
   const choose = (field: string, label: string, placeholder: string) => (
-    <FormItem label={label}>
+    <Field label={label}>
       <MultiSelect
         prefix=""
         size="lg"
@@ -80,7 +80,7 @@ export function ContentPhoneFilter({
         value={pickedOf(draft, field)}
         onValueChange={(values) => onDraftChange(withPicked(draft, field, values))}
       />
-    </FormItem>
+    </Field>
   );
   return (
     <Drawer

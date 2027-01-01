@@ -17,7 +17,7 @@ import { SettingRow } from "./setting-row";
 import { ActionRow, InstantRow, SaveCard, SettingRows } from "./settings-card";
 import { SettingsFrame, type SettingsSection } from "./settings-frame";
 import { taxIdError } from "./settings-rules.ts";
-import { Field, Pair } from "./use-form";
+import { FormField, Pair } from "./use-form";
 
 export type OrgSection = "basic" | "security" | "notices" | "data" | "integrations" | "billing";
 export const ORG_SECTIONS: readonly SettingsSection<OrgSection>[] = [
@@ -177,13 +177,13 @@ export function OrgSettings({
           {(form) => (
             <>
               <Pair>
-                <Field form={form} name="name" label="组织名称" required>
+                <FormField form={form} name="name" label="组织名称" required>
                   <TextField
                     value={form.values.name}
                     onValueChange={(name) => form.set({ name })}
                   />
-                </Field>
-                <Field
+                </FormField>
+                <FormField
                   form={form}
                   name="email"
                   label="联系邮箱"
@@ -195,23 +195,23 @@ export function OrgSettings({
                     value={form.values.email}
                     onValueChange={(email) => form.set({ email })}
                   />
-                </Field>
+                </FormField>
               </Pair>
               <Pair>
-                <Field form={form} name="timeZone" label="时区" required>
+                <FormField form={form} name="timeZone" label="时区" required>
                   <SelectField
                     options={TIME_ZONES}
                     value={form.values.timeZone}
                     onValueChange={(timeZone) => form.set({ timeZone })}
                   />
-                </Field>
-                <Field form={form} name="currency" label="金额单位" required>
+                </FormField>
+                <FormField form={form} name="currency" label="金额单位" required>
                   <SelectField
                     options={CURRENCIES}
                     value={form.values.currency}
                     onValueChange={(currency) => form.set({ currency })}
                   />
-                </Field>
+                </FormField>
               </Pair>
             </>
           )}
@@ -242,21 +242,21 @@ export function OrgSettings({
                   onCheckedChange={(singleSignOn) => form.set({ singleSignOn })}
                 />
                 <Pair>
-                  <Field form={form} name="passwordLength" label="密码最少位数" required>
+                  <FormField form={form} name="passwordLength" label="密码最少位数" required>
                     <NumberField
                       min={8}
                       max={32}
                       value={form.values.passwordLength}
                       onValueChange={(passwordLength) => form.set({ passwordLength })}
                     />
-                  </Field>
-                  <Field form={form} name="timeout" label="多久没操作自动退出" required>
+                  </FormField>
+                  <FormField form={form} name="timeout" label="多久没操作自动退出" required>
                     <SelectField
                       options={TIMEOUTS}
                       value={form.values.timeout}
                       onValueChange={(timeout) => form.set({ timeout })}
                     />
-                  </Field>
+                  </FormField>
                 </Pair>
               </SettingRows>
             )}
@@ -318,22 +318,22 @@ export function OrgSettings({
                   onCheckedChange={(daily) => form.set({ daily })}
                 />
                 <Pair>
-                  <Field form={form} name="at" label="几点开始" required>
+                  <FormField form={form} name="at" label="几点开始" required>
                     <SelectField
                       options={HOURS}
                       value={form.values.at}
                       onValueChange={(at) => form.set({ at })}
                       disabled={!form.values.daily}
                     />
-                  </Field>
-                  <Field form={form} name="keep" label="保留多久" required>
+                  </FormField>
+                  <FormField form={form} name="keep" label="保留多久" required>
                     <SelectField
                       options={KEEPS}
                       value={form.values.keep}
                       onValueChange={(keep) => form.set({ keep })}
                       disabled={!form.values.daily}
                     />
-                  </Field>
+                  </FormField>
                 </Pair>
               </SettingRows>
             )}
@@ -389,26 +389,26 @@ export function OrgSettings({
             {(form) => (
               <>
                 <Pair>
-                  <Field form={form} name="title" label="发票抬头" required>
+                  <FormField form={form} name="title" label="发票抬头" required>
                     <TextField
                       value={form.values.title}
                       onValueChange={(title) => form.set({ title })}
                     />
-                  </Field>
-                  <Field form={form} name="taxId" label="税号" required>
+                  </FormField>
+                  <FormField form={form} name="taxId" label="税号" required>
                     <TextField
                       value={form.values.taxId}
                       onValueChange={(taxId) => form.set({ taxId })}
                     />
-                  </Field>
+                  </FormField>
                 </Pair>
-                <Field form={form} name="email" label="发票发到哪个邮箱" required>
+                <FormField form={form} name="email" label="发票发到哪个邮箱" required>
                   <TextField
                     type="email"
                     value={form.values.email}
                     onValueChange={(email) => form.set({ email })}
                   />
-                </Field>
+                </FormField>
               </>
             )}
           </SaveCard>

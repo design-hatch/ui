@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@ui/admin/button";
 import { CodeEditor } from "@ui/admin/code-editor";
 import { Dialog } from "@ui/admin/dialog";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { Row } from "../../row";
 
 const CONFIG = `{
@@ -85,7 +85,7 @@ export function CodeEditorDemo() {
         />
       </Row>
       <Row label="表单项里">
-        <FormItem
+        <Field
           label="请求头"
           description="写成 JSON"
           error={config === "" ? "请输入请求头" : undefined}
@@ -97,7 +97,7 @@ export function CodeEditorDemo() {
             onValueChange={setConfig}
             maxHeight={200}
           />
-        </FormItem>
+        </Field>
       </Row>
       <Row label="对话框里">
         <Button variant="outline" onClick={() => setOpen(true)}>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { NumberField } from "@ui/admin/number-field";
 import { Row } from "../../row";
 
@@ -107,7 +107,7 @@ export function NumberFieldDemo() {
         <NumberField aria-label="份数" type="inline" disabled value={12} onValueChange={noop} />
       </Row>
       <Row label="在表单里">
-        <FormItem
+        <Field
           label="库存"
           required
           description="0 到 9999"
@@ -121,7 +121,7 @@ export function NumberFieldDemo() {
             value={stock}
             onValueChange={setStock}
           />
-        </FormItem>
+        </Field>
       </Row>
     </>
   );

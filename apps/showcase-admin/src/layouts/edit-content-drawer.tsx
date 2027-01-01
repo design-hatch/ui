@@ -8,7 +8,7 @@ import type { Content } from "./content";
 import { CommentsRow, DateFields, NameFields, NoteField } from "./content-fields";
 import { BRIEF_RULES, CONTENT_LABELS, type ContentBrief } from "./content-form.ts";
 import { useLeaveGuard } from "./leave-dialog";
-import { Field, useForm } from "./use-form";
+import { FormField, useForm } from "./use-form";
 import { useControlSize } from "./use-screen";
 
 const EMPTY: ContentBrief = {
@@ -137,7 +137,7 @@ export function EditContentDrawer({
         )}
         <NameFields form={form} />
         <DateFields form={form} />
-        <Field form={form} name="amount" label={CONTENT_LABELS.amount} required>
+        <FormField form={form} name="amount" label={CONTENT_LABELS.amount} required>
           <NumberField
             size={size}
             type="unit"
@@ -148,7 +148,7 @@ export function EditContentDrawer({
             value={form.values.amount}
             onValueChange={(amount) => form.set({ amount })}
           />
-        </Field>
+        </FormField>
         <NoteField form={form} />
         <CommentsRow form={form} short />
       </div>

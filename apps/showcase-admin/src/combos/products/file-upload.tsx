@@ -1,4 +1,4 @@
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { toast } from "@ui/admin/toast";
 import { FileUpload, type UploadFile, UploadFileList } from "../../components/file-upload";
 import { Row } from "../../row";
@@ -85,9 +85,9 @@ export function FileUploadDemo() {
         />
       </Row>
       <Row label="表单里出错">
-        <FormItem label="附件" required error="请上传合同扫描件" className="w-120">
+        <Field label="附件" required error="请上传合同扫描件" className="w-120">
           <FileUpload value={[]} accept="application/pdf" maxMB={20} onSelect={ignore} />
-        </FormItem>
+        </Field>
       </Row>
       <Row label="禁用">
         <FileUpload value={ONE} maxMB={20} disabled onSelect={ignore} className="w-120" />

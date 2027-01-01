@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Accordion, AccordionItem } from "@ui/admin/accordion";
 import { Button } from "@ui/admin/button";
 import { Checkbox } from "@ui/admin/checkbox";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { TextField } from "@ui/admin/text-field";
 import { Row } from "../../row";
 
@@ -53,13 +53,9 @@ export function AccordionDemo() {
         >
           <Accordion value={open} onValueChange={setOpen} keepMounted className="w-full">
             <AccordionItem value="server" title="邮件服务器">
-              <FormItem
-                label="地址"
-                required
-                error={failed && !host ? "填写服务器地址" : undefined}
-              >
+              <Field label="地址" required error={failed && !host ? "填写服务器地址" : undefined}>
                 <TextField value={host} onValueChange={setHost} placeholder="mail.example.com" />
-              </FormItem>
+              </Field>
             </AccordionItem>
           </Accordion>
           <Button type="submit">保存</Button>

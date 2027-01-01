@@ -7,7 +7,7 @@ import { CheckMark } from "../parts/check-mark.tsx";
 import { ClearButton } from "../parts/clear-button.tsx";
 import { fieldAside, fieldBox, fieldInput, type FieldSize } from "../parts/field-box.ts";
 import { floatingBox, floatingLayer, groupLine, groupTitle, optionRow } from "../parts/floating.ts";
-import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
+import { useFieldDisabled, useFieldError } from "../parts/field-context.ts";
 import { cx, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { PanelLoading, PanelNoMatch } from "../parts/panel-notice.tsx";
 

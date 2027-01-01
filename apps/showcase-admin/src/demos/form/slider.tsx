@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { NumberField } from "@ui/admin/number-field";
 import { Slider, type SliderRange } from "@ui/admin/slider";
 import { Row } from "../../row";
@@ -45,9 +45,9 @@ export function SliderDemo() {
         />
       </Row>
       <Row label="在表单里">
-        <FormItem label="年龄范围" description="只推给这个范围里的人" className="w-80">
+        <Field label="年龄范围" description="只推给这个范围里的人" className="w-80">
           <Slider value={age} onValueChange={setAge} formatValue={(value) => `${value} 岁`} />
-        </FormItem>
+        </Field>
       </Row>
     </>
   );

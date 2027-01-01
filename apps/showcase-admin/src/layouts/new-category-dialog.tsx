@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { SelectField } from "@ui/admin/select-field";
 import { TextArea } from "@ui/admin/text-area";
 import { TextField } from "@ui/admin/text-field";
@@ -56,7 +56,7 @@ export function NewCategoryDialog({
         </>
       }
     >
-      <FormItem label="分类名称" required error={error}>
+      <Field label="分类名称" required error={error}>
         <TextField
           placeholder="例如：经营分析"
           value={form.name}
@@ -64,8 +64,8 @@ export function NewCategoryDialog({
           onClear={() => setForm({ ...form, name: "" })}
           readOnly={busy}
         />
-      </FormItem>
-      <FormItem label="上级分类">
+      </Field>
+      <Field label="上级分类">
         <SelectField
           placeholder="选择上级分类"
           options={PARENTS}
@@ -74,8 +74,8 @@ export function NewCategoryDialog({
           clearable
           disabled={busy}
         />
-      </FormItem>
-      <FormItem label="说明">
+      </Field>
+      <Field label="说明">
         <TextArea
           placeholder="用一句话说明放什么内容"
           value={form.note}
@@ -83,7 +83,7 @@ export function NewCategoryDialog({
           max={200}
           readOnly={busy}
         />
-      </FormItem>
+      </Field>
       {guard}
     </Dialog>
   );

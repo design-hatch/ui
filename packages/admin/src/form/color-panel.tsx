@@ -14,7 +14,7 @@ import {
   useState,
 } from "react";
 import { channelText, hexToHsv, type Hsv, hsvToHex, isLight, parseColor } from "@ui/base-web/color";
-import { FormItemError, InFormItem } from "../parts/form-item-context.ts";
+import { FieldError, InField } from "../parts/field-context.ts";
 import { cx, focusOuter, isComposing } from "../common/lib.ts";
 import { SelectField } from "./select-field.tsx";
 import { TextField } from "./text-field.tsx";
@@ -97,8 +97,8 @@ export function ColorPanel({
   const heading = useId();
   return (
     // 自成一组：放在表单项里时，里面的控件不抢表单项的标题，也不跟着一起变红
-    <InFormItem.Provider value={false}>
-      <FormItemError.Provider value={false}>
+    <InField.Provider value={false}>
+      <FieldError.Provider value={false}>
         <Field.Root
           role="group"
           aria-label={label}
@@ -117,8 +117,8 @@ export function ColorPanel({
           <Hue value={current.h} onChange={(h) => adjust({ h })} onCommit={commit} />
           <Code value={hex} onChange={pick} onCommit={choose} />
         </Field.Root>
-      </FormItemError.Provider>
-    </InFormItem.Provider>
+      </FieldError.Provider>
+    </InField.Provider>
   );
 }
 

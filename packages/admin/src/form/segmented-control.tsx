@@ -5,7 +5,7 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { useSelectedSpot } from "@ui/base-web/selected-spot";
 import { useRef } from "react";
 import { ChoiceItem } from "../parts/choice-item.tsx";
-import { useFieldDisabled } from "../parts/form-item-context.ts";
+import { useFieldDisabled } from "../parts/field-context.ts";
 import { cx, focusInner, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { Tooltip } from "../feedback/tooltip.tsx";
 

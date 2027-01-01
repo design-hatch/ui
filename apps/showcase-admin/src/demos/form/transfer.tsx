@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { Transfer, type TransferOption } from "@ui/admin/transfer";
 import { Row } from "../../row";
 
@@ -42,7 +42,7 @@ export function TransferDemo() {
         />
       </Row>
       <Row label="表单项里">
-        <FormItem
+        <Field
           label="审批人"
           required
           {...(none.length ? { description: "按顺序审批" } : { error: "请至少选择一位审批人" })}
@@ -55,7 +55,7 @@ export function TransferDemo() {
             value={none}
             onValueChange={setNone}
           />
-        </FormItem>
+        </Field>
       </Row>
       <Row label="窄的地方">
         <div className="w-80">

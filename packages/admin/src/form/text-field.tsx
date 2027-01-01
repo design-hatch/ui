@@ -4,7 +4,7 @@ import { Input } from "@base-ui/react/input";
 import { type ComponentProps, type ReactNode, useRef } from "react";
 import { ClearButton } from "../parts/clear-button.tsx";
 import { fieldAside, fieldBox, fieldInput, type FieldSize } from "../parts/field-box.ts";
-import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
+import { useFieldDisabled, useFieldError } from "../parts/field-context.ts";
 import { type IconComponent, mergeClasses } from "../common/lib.ts";
 
 export type TextFieldProps = Omit<

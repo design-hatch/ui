@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { SelectField } from "@ui/admin/select-field";
 import { TextField } from "@ui/admin/text-field";
 import type { TreeNode } from "@ui/admin/tree";
@@ -75,7 +75,7 @@ export function MoveMembersDialog({
         </>
       }
     >
-      <FormItem label="移到哪个部门" required error={error}>
+      <Field label="移到哪个部门" required error={error}>
         <TreeSelectField
           nodes={nodes}
           value={target}
@@ -87,7 +87,7 @@ export function MoveMembersDialog({
           searchPlaceholder="搜索部门"
           disabled={busy}
         />
-      </FormItem>
+      </Field>
     </Dialog>
   );
 }
@@ -154,7 +154,7 @@ export function EditMemberDialog({
         </>
       }
     >
-      <FormItem label="职位" required error={error}>
+      <Field label="职位" required error={error}>
         <TextField
           value={title}
           onValueChange={(next) => {
@@ -163,10 +163,10 @@ export function EditMemberDialog({
           }}
           readOnly={busy}
         />
-      </FormItem>
-      <FormItem label="角色" required>
+      </Field>
+      <Field label="角色" required>
         <SelectField options={ROLES} value={role} onValueChange={setRole} disabled={busy} />
-      </FormItem>
+      </Field>
       {guard}
     </Dialog>
   );
@@ -235,15 +235,15 @@ export function EditPersonDialog({
         </>
       }
     >
-      <FormItem label="部门" required>
+      <Field label="部门" required>
         <SelectField
           options={options(departments)}
           value={department}
           onValueChange={setDepartment}
           disabled={busy}
         />
-      </FormItem>
-      <FormItem
+      </Field>
+      <Field
         label="角色"
         required
         error={error}
@@ -264,7 +264,7 @@ export function EditPersonDialog({
           }}
           disabled={busy || self}
         />
-      </FormItem>
+      </Field>
       {guard}
     </Dialog>
   );

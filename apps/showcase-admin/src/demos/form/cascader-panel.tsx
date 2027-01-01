@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CascaderField, CascaderPanel } from "@ui/admin/cascader-panel";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { Row } from "../../row";
 import { REGIONS } from "../../samples/region";
 
@@ -38,16 +38,16 @@ export function CascaderPanelDemo() {
         />
       </Row>
       <Row label="表单项里">
-        <FormItem
+        <Field
           label="收货地区"
           {...(empty ? { description: "选到区或县" } : { error: "请选择收货地区" })}
           className="w-62"
         >
           <CascaderField options={REGIONS} value={empty} onValueChange={setEmpty} />
-        </FormItem>
-        <FormItem label="所在地区" description="审核通过后不能修改" disabled className="w-62">
+        </Field>
+        <Field label="所在地区" description="审核通过后不能修改" disabled className="w-62">
           <CascaderField options={REGIONS} value={region} onValueChange={setRegion} />
-        </FormItem>
+        </Field>
       </Row>
       <Row label="状态">
         <CascaderField

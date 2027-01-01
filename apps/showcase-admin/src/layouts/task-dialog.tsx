@@ -6,7 +6,7 @@ import type { Request } from "./attempt";
 import { atMost, need, type Rules } from "./form-check.ts";
 import { FormDialog, useOpened } from "./form-dialog";
 import { KIND_TONES, type Stage, type Task, type TaskBrief, type TaskKind } from "./task";
-import { Field, Pair, useForm } from "./use-form";
+import { FormField, Pair, useForm } from "./use-form";
 
 /** 正在做什么：在哪一列新建，还是改哪一条 */
 export type TaskTarget = { task?: Task; stage: string; due?: string };
@@ -73,44 +73,44 @@ export function TaskDialog({
       onClose={onClose}
       focusAfterClose={() => shown && focusAfterClose(shown)}
     >
-      <Field form={form} name="name" label="任务名称" required>
+      <FormField form={form} name="name" label="任务名称" required>
         <TextField
           placeholder="写一件事，例如：确认活动场地"
           value={values.name}
           onValueChange={(name) => set({ name })}
         />
-      </Field>
+      </FormField>
       <Pair>
-        <Field form={form} name="stage" label="阶段" required>
+        <FormField form={form} name="stage" label="阶段" required>
           <SelectField
             options={stages.map(({ id, title }) => ({ value: id, label: title }))}
             value={values.stage}
             onValueChange={(stage) => set({ stage })}
           />
-        </Field>
-        <Field form={form} name="kind" label="类别" required>
+        </FormField>
+        <FormField form={form} name="kind" label="类别" required>
           <SelectField
             options={KINDS}
             value={values.kind}
             onValueChange={(kind) => set({ kind })}
           />
-        </Field>
+        </FormField>
       </Pair>
       <Pair>
-        <Field form={form} name="owner" label="负责人" required>
+        <FormField form={form} name="owner" label="负责人" required>
           <SelectField
             options={owners.map((name) => ({ value: name, label: name }))}
             value={values.owner}
             onValueChange={(owner) => set({ owner })}
           />
-        </Field>
-        <Field form={form} name="due" label="截止日期" required>
+        </FormField>
+        <FormField form={form} name="due" label="截止日期" required>
           <DateField
             value={values.due}
             onValueChange={(due) => set({ due })}
             onInvalid={form.unreadable("due")}
           />
-        </Field>
+        </FormField>
       </Pair>
       <Checkbox checked={values.urgent} onCheckedChange={(urgent) => set({ urgent })}>
         优先处理

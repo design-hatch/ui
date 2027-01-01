@@ -25,7 +25,7 @@ import {
 import { DatePanel, type DatePanelBase } from "./date-panel.tsx";
 import { fieldAside, fieldBox, fieldInput, type FieldSize } from "../parts/field-box.ts";
 import { floatingBox, floatingLayer } from "../parts/floating.ts";
-import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
+import { useFieldDisabled, useFieldError } from "../parts/field-context.ts";
 import { cx, isComposing, mergeClasses } from "../common/lib.ts";
 import { keepOpen } from "../parts/picker-box.tsx";
 

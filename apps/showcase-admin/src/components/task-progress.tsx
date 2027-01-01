@@ -1,12 +1,12 @@
-import { ChevronDown, ChevronUp, Clock3, History, X } from "lucide-react";
+import { Clock3, History, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
-import { FloatingPanel } from "@ui/admin/floating-dock";
+import { FloatingPanel, FloatingPanelToggle } from "@ui/admin/floating-dock";
 import { useFocusKeep } from "@ui/base-web/focus-return";
 import { IconButton } from "@ui/admin/icon-button";
 import { cx } from "@ui/admin/lib";
 import { ListGroup, ListRow } from "@ui/admin/list-item";
-import { Progress, type ProgressState } from "@ui/admin/progress";
+import { ProgressBar, type ProgressState } from "@ui/admin/progress-bar";
 import { Spinner } from "@ui/admin/spinner";
 import { StatusIcon } from "@ui/admin/status-icon";
 
@@ -47,16 +47,24 @@ export function TaskProgress({
   className,
 }: Props) {
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
-  const box = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   // 重试点完由那一行接住焦点；取消连那一行都没了，焦点放到收起按钮上
   const keep = useFocusKeep(box, () => toggle.current);
 
   const { title, percent, state } = summarize(tasks, collapsed);
   return (
-    <FloatingPanel open={open} label="任务进度" className={className}>
-      <div ref={box} {...keep} className="contents">
-        <div className="flex h-12 shrink-0 items-center gap-2 pr-2 pl-4">
+    <FloatingPanel
+      ref={box}
+      {...keep}
+      open={open}
+      aria-label="任务进度"
+      collapsed={collapsed}
+      onCollapsedChange={setCollapsed}
+      className={className}
+      classNames={{ header: cx(collapsed && "relative h-13 pb-1") }}
+      header={
+        <>
           <p
             role="status"
             className="min-w-0 flex-1 truncate text-ui-md font-ui-semibold text-ui-text-primary"
@@ -66,35 +74,29 @@ export function TaskProgress({
           {onHistory && (
             <IconButton icon={History} label="任务记录" size="sm" onClick={onHistory} />
           )}
-          <IconButton
-            ref={toggle}
-            icon={collapsed ? ChevronUp : ChevronDown}
-            label={collapsed ? "展开" : "收起"}
-            aria-expanded={!collapsed}
-            size="sm"
-            onClick={() => setCollapsed(!collapsed)}
-          />
+          <FloatingPanelToggle ref={toggle} />
           <IconButton icon={X} label="关闭" size="sm" onClick={() => onOpenChange(false)} />
-        </div>
-        {collapsed ? (
-          <Progress
-            label={title}
-            value={percent}
-            state={state}
-            className="h-1"
-            classNames={{ track: "rounded-none" }}
-          />
-        ) : (
-          <ListGroup
-            label="任务"
-            className="max-h-75 gap-0 overflow-y-auto border-t border-ui-border-default py-1"
-          >
-            {tasks.map((task) => (
-              <TaskRow key={task.key} task={task} />
-            ))}
-          </ListGroup>
-        )}
-      </div>
+          {collapsed && (
+            <ProgressBar
+              hideLabel
+              label={title}
+              value={percent}
+              state={state}
+              className="absolute inset-x-0 bottom-0 h-1"
+              classNames={{ track: "rounded-none" }}
+            />
+          )}
+        </>
+      }
+    >
+      <ListGroup
+        label="任务"
+        className="max-h-75 gap-0 overflow-y-auto border-t border-ui-border-default py-1"
+      >
+        {tasks.map((task) => (
+          <TaskRow key={task.key} task={task} />
+        ))}
+      </ListGroup>
     </FloatingPanel>
   );
 }
@@ -117,7 +119,7 @@ function summarize(tasks: readonly Task[], collapsed: boolean) {
       total + (state === "running" ? progress : state === "waiting" ? 0 : 100),
     0,
   );
-  const state: ProgressState = left > 0 ? "active" : failed > 0 ? "error" : "success";
+  const state: ProgressState = left > 0 ? "running" : failed > 0 ? "error" : "success";
   return { title, percent: Math.round(sum / Math.max(1, tasks.length)), state };
 }
 

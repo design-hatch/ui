@@ -4,7 +4,7 @@ import { Banner } from "@ui/admin/banner";
 import { Button } from "@ui/admin/button";
 import { Card } from "@ui/admin/card";
 import { DropZone } from "@ui/admin/drop-zone";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { PageHeader } from "@ui/admin/page-header";
 import { Pagination } from "@ui/admin/pagination";
 import { Radio, RadioGroup } from "@ui/admin/radio";
@@ -304,7 +304,7 @@ function UploadStep({
             onRetry={onRetry}
           />
         )}
-        <FormItem label="遇到重复的邮箱" required>
+        <Field label="遇到重复的邮箱" required>
           <RadioGroup layout="horizontal" value={duplicates} onValueChange={onDuplicatesChange}>
             {DUPLICATES.map(({ value, label }) => (
               <Radio key={value} value={value}>
@@ -312,7 +312,7 @@ function UploadStep({
               </Radio>
             ))}
           </RadioGroup>
-        </FormItem>
+        </Field>
       </Card>
     </form>
   );

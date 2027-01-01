@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Banner } from "@ui/admin/banner";
 import { Button } from "@ui/admin/button";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { Link } from "@ui/admin/link";
 import { TextField } from "@ui/admin/text-field";
 import { AccountTitle } from "./account-frame";
@@ -36,7 +36,7 @@ export function ForgotPassword({
         }}
         className="flex flex-col gap-6"
       >
-        <FormItem label="邮箱" required error={checked ? error : undefined}>
+        <Field label="邮箱" required error={checked ? error : undefined}>
           <TextField
             ref={input}
             size="lg"
@@ -48,7 +48,7 @@ export function ForgotPassword({
             value={email}
             onValueChange={setEmail}
           />
-        </FormItem>
+        </Field>
         <Button type="submit" size="lg" loading={status !== "idle"}>
           发送验证码
         </Button>

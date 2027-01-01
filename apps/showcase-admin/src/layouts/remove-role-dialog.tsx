@@ -1,7 +1,7 @@
 import { type RefObject, useState } from "react";
 import { ConfirmDialog } from "@ui/admin/confirm-dialog";
 import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { SelectField } from "@ui/admin/select-field";
 import { toast } from "@ui/admin/toast";
 import { attempt, type Request } from "./attempt";
@@ -101,7 +101,7 @@ export function RemoveRoleDialog({
       <p className="text-ui-md text-ui-text-secondary">
         还有 {inUse} 人在用这个角色，先给他们换一个。删除后不能恢复。
       </p>
-      <FormItem
+      <Field
         label={`这 ${inUse} 人换成`}
         required
         error={error}
@@ -125,7 +125,7 @@ export function RemoveRoleDialog({
           placeholder="选择角色"
           disabled={busy}
         />
-      </FormItem>
+      </Field>
     </Dialog>
   );
 }

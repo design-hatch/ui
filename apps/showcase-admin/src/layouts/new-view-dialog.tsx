@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { TextField } from "@ui/admin/text-field";
 import { attempt, type Request } from "./attempt";
 import { useLeaveGuard } from "./leave-dialog";
@@ -68,7 +68,7 @@ export function NewViewDialog({
         </>
       }
     >
-      <FormItem
+      <Field
         label="视图名称"
         required
         description="现在的筛选、排序和列设置会一起存下来"
@@ -81,7 +81,7 @@ export function NewViewDialog({
           onValueChange={change}
           readOnly={busy}
         />
-      </FormItem>
+      </Field>
       {guard}
     </Dialog>
   );

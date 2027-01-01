@@ -4,7 +4,7 @@ import { Button } from "@ui/admin/button";
 import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
 import { DropdownMenu, MenuChoices } from "@ui/admin/dropdown-menu";
 import { useFocusKeep } from "@ui/base-web/focus-return";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { MultiSelect } from "@ui/admin/multi-select";
 import { Pagination } from "@ui/admin/pagination";
 import { Popconfirm } from "@ui/admin/popconfirm";
@@ -322,7 +322,7 @@ function AddMembersDialog({
         </>
       }
     >
-      <FormItem label="成员" required error={error}>
+      <Field label="成员" required error={error}>
         <MultiSelect
           options={people.map(({ id, name, email }) => ({
             value: id,
@@ -337,15 +337,15 @@ function AddMembersDialog({
           placeholder="选择成员"
           disabled={busy}
         />
-      </FormItem>
-      <FormItem label="权限" required>
+      </Field>
+      <Field label="权限" required>
         <SelectField
           options={CHOICES}
           value={permission}
           onValueChange={setPermission}
           disabled={busy}
         />
-      </FormItem>
+      </Field>
       {guard}
     </Dialog>
   );

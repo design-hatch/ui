@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@ui/admin/button";
 import { DateField, type DateRange } from "@ui/admin/date-field";
 import { Dialog } from "@ui/admin/dialog";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { Row } from "../../row";
 
 const RANGE: DateRange = { from: "2026-12-01", to: "2026-12-23" };
@@ -116,7 +116,7 @@ function InForm() {
   const [rangeError, setRangeError] = useState<string | null>(null);
   return (
     <>
-      <FormItem
+      <Field
         label="上线日期"
         description="只能选 12 月里的日子"
         {...(startError !== null && { error: startError })}
@@ -129,8 +129,8 @@ function InForm() {
           onValueChange={setStart}
           onInvalid={setStartError}
         />
-      </FormItem>
-      <FormItem
+      </Field>
+      <Field
         label="活动时间"
         description="开始和结束都算在里面"
         {...(rangeError !== null && { error: rangeError })}
@@ -143,7 +143,7 @@ function InForm() {
           onInvalid={setRangeError}
           clearable
         />
-      </FormItem>
+      </Field>
     </>
   );
 }
@@ -162,9 +162,9 @@ function InDialog() {
         title="安排发布"
         actions={<Button onClick={() => setOpen(false)}>保存</Button>}
       >
-        <FormItem label="发布时间">
+        <Field label="发布时间">
           <DateField type="datetime" value={moment} onValueChange={setMoment} />
-        </FormItem>
+        </Field>
       </Dialog>
     </>
   );

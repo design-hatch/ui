@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { TextField } from "@ui/admin/text-field";
 import { attempt, type Request } from "./attempt";
 import { useLeaveGuard } from "./leave-dialog";
@@ -80,7 +80,7 @@ export function NewRoleDialog({
         </>
       }
     >
-      <FormItem
+      <Field
         label="名称"
         required
         error={nameError ?? failure}
@@ -92,15 +92,15 @@ export function NewRoleDialog({
           onValueChange={(next) => change({ name: next })}
           disabled={busy}
         />
-      </FormItem>
-      <FormItem label="说明" error={long}>
+      </Field>
+      <Field label="说明" error={long}>
         <TextField
           placeholder="一句话写清能做什么"
           value={description}
           onValueChange={(next) => change({ description: next })}
           disabled={busy}
         />
-      </FormItem>
+      </Field>
       {guard}
     </Dialog>
   );

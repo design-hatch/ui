@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { FormItem, type FormItemProps } from "@ui/admin/form-item";
+import { Field, type FieldProps } from "@ui/admin/field";
 import {
   changeForm,
   checkForm,
@@ -137,13 +137,13 @@ function useAfterPress() {
 }
 
 /** 表单里的一项：错误跟着 form 走，离开时检查 */
-export function Field<Form>({
+export function FormField<Form>({
   form,
   name,
   className,
   children,
   ...rest
-}: Omit<FormItemProps, "error" | "name" | "children"> & {
+}: Omit<FieldProps, "error" | "name" | "children"> & {
   form: FieldsOf<Form>;
   name: keyof Form;
   children: ReactNode;
@@ -164,9 +164,9 @@ export function Field<Form>({
       }}
       className={className}
     >
-      <FormItem {...rest} error={form.errors[name]}>
+      <Field {...rest} error={form.errors[name]}>
         {children}
-      </FormItem>
+      </Field>
     </div>
   );
 }

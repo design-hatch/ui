@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { AvatarUpload } from "../../components/avatar-upload";
 import { Row } from "../../row";
 import { PICTURES } from "../../samples/pictures";
@@ -16,7 +16,7 @@ function Live() {
     return () => clearTimeout(timer);
   }, [uploading]);
   return (
-    <FormItem
+    <Field
       label="头像"
       description="选好后先裁成方的再上传。裁剪由使用方做，这里省掉了"
       className="w-100"
@@ -30,7 +30,7 @@ function Live() {
           setUploading(true);
         }}
       />
-    </FormItem>
+    </Field>
   );
 }
 

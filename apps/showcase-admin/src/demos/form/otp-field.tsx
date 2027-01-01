@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { OtpField } from "@ui/admin/otp-field";
 import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
@@ -24,7 +24,7 @@ export function OtpFieldDemo() {
         <OtpField value="4709" onValueChange={noop} disabled />
       </Row>
       <Row label="在表单里">
-        <FormItem label="验证码" description="试试 470912，其他的都算错" error={error}>
+        <Field label="验证码" description="试试 470912，其他的都算错" error={error}>
           <OtpField
             value={again}
             onValueChange={(next) => {
@@ -36,7 +36,7 @@ export function OtpFieldDemo() {
               else setError("验证码不对，请重新输入");
             }}
           />
-        </FormItem>
+        </Field>
       </Row>
     </>
   );

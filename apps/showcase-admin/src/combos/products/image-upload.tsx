@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Dialog, DialogClose } from "@ui/admin/dialog";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { useObjectUrl } from "@ui/admin/use-object-url";
 import { ImageUpload, type UploadImage } from "../../components/image-upload";
 import { Row } from "../../row";
@@ -77,9 +77,9 @@ export function ImageUploadDemo() {
         <ImageUpload value={SOME} max={2} maxMB={5} onSelect={ignore} onRemove={ignore} />
       </Row>
       <Row label="表单里出错">
-        <FormItem label="配图" required error="至少上传一张图片" className="w-80">
+        <Field label="配图" required error="至少上传一张图片" className="w-80">
           <ImageUpload value={[]} maxMB={5} max={9} onSelect={ignore} />
-        </FormItem>
+        </Field>
       </Row>
       <Row label="禁用">
         <ImageUpload value={SOME} max={9} disabled onSelect={ignore} onView={ignore} />

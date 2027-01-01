@@ -27,7 +27,7 @@ import { useFocusKeep, useFocusReturn, useItemFocus } from "@ui/base-web/focus-r
 import { IconButton } from "@ui/admin/icon-button";
 import { cx, type IconComponent } from "@ui/admin/lib";
 import { ListGroup, ListRow } from "@ui/admin/list-item";
-import { Progress } from "@ui/admin/progress";
+import { ProgressBar } from "@ui/admin/progress-bar";
 import { StatusIcon } from "@ui/admin/status-icon";
 
 export type UploadFile = {
@@ -275,7 +275,7 @@ function FileRow({ file, onRemove, onRetry, onDownload }: Actions & { file: Uplo
         {aside && <span className="shrink-0 text-ui-xs text-ui-text-secondary">{aside}</span>}
       </div>
       {state === "uploading" && (
-        <Progress label={`${name}上传进度`} value={percent} className="h-1" />
+        <ProgressBar hideLabel label={`${name}上传进度`} value={percent} className="h-1" />
       )}
       {failed && (
         <p className="text-ui-xs break-words text-ui-error-text">{error ?? "上传失败，请重试"}</p>

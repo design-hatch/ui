@@ -11,7 +11,7 @@
 | 基础 | 按钮组 ButtonGroup、按钮带下拉 SplitButton         | `button-group.tsx`      |
 | 基础 | 链接 Link                                          | `link.tsx`              |
 | 表单 | 文本框 TextField                                   | `text-field.tsx`        |
-| 表单 | 表单项 FormItem                                    | `form-item.tsx`         |
+| 表单 | 表单项 Field                                       | `field.tsx`             |
 | 表单 | 多行文本 TextArea                                  | `text-area.tsx`         |
 | 表单 | 搜索框 SearchField                                 | `search-field.tsx`      |
 | 表单 | 复选 Checkbox                                      | `checkbox.tsx`          |

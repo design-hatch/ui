@@ -8,7 +8,7 @@ import { ColorPanel, type ColorPanelProps, swatchEdge } from "./color-panel.tsx"
 import { fieldAside, fieldBox } from "../parts/field-box.ts";
 import { FieldProxy } from "../parts/field-proxy.tsx";
 import { floatingBox, floatingLayer } from "../parts/floating.ts";
-import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
+import { useFieldDisabled, useFieldError } from "../parts/field-context.ts";
 import { cx, mergeClasses } from "../common/lib.ts";
 
 export type ColorFieldProps = ColorPanelProps & {

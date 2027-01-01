@@ -7,7 +7,7 @@ import type { Rejection, RejectTo } from "./approval-progress.ts";
 import { attempt, type Request } from "./attempt";
 import { atMost, need, type Rules } from "./form-check.ts";
 import { useLeaveGuard } from "./leave-dialog";
-import { Field, useForm } from "./use-form";
+import { FormField, useForm } from "./use-form";
 
 const MAX = 200;
 const RULES: Rules<Rejection> = {
@@ -102,15 +102,15 @@ export function RejectDialog({
           onClose={() => setProblem(undefined)}
         />
       )}
-      <Field form={form} name="reason" label="原因" required>
+      <FormField form={form} name="reason" label="原因" required>
         <TextArea
           value={form.values.reason}
           onValueChange={(next) => form.set({ reason: next })}
           max={MAX}
           readOnly={busy}
         />
-      </Field>
-      <Field form={form} name="to" label="退回到" required>
+      </FormField>
+      <FormField form={form} name="to" label="退回到" required>
         <RadioGroup
           layout="horizontal"
           value={form.values.to}
@@ -120,7 +120,7 @@ export function RejectDialog({
           <Radio value="applicant">申请人</Radio>
           <Radio value="end">结束流程</Radio>
         </RadioGroup>
-      </Field>
+      </FormField>
       <p aria-live="polite" className="text-ui-sm text-ui-text-secondary">
         {by}
         {AFTER[form.values.to]}

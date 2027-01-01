@@ -4,7 +4,7 @@ import { Field } from "@base-ui/react/field";
 import { Popover } from "@base-ui/react/popover";
 import { type ComponentProps, type ReactNode, useRef, useState } from "react";
 import { floatingBox, floatingLayer } from "./floating.ts";
-import { useFieldDisabled, useFieldError } from "./form-item-context.ts";
+import { useFieldDisabled, useFieldError } from "./field-context.ts";
 import { cx } from "../common/lib.ts";
 import { PanelLoading } from "./panel-notice.tsx";
 import { keepOpen, PickerBox, type PickerBoxProps } from "./picker-box.tsx";

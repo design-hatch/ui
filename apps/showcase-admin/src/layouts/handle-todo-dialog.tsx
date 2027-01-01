@@ -3,7 +3,7 @@ import { Banner } from "@ui/admin/banner";
 import { Button } from "@ui/admin/button";
 import { DescriptionList } from "@ui/admin/description-list";
 import { Dialog } from "@ui/admin/dialog";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import type { TagTone } from "@ui/admin/tag";
 import { TextArea } from "@ui/admin/text-area";
 import { toast } from "@ui/admin/toast";
@@ -171,14 +171,14 @@ export function HandleTodoDialog({
           columns={1}
           items={[{ label: "提交人", value: shown.from }, ...shown.details]}
         />
-        <FormItem
+        <Field
           label={words.note}
           required={!words.reject}
           description={!approving && words.reject && `点“${words.reject}”时要写原因`}
           error={missing && !note.trim() ? (words.reject ? "请写明原因" : "请填写内容") : undefined}
         >
           <TextArea value={note} onValueChange={setNote} max={200} readOnly={busy !== undefined} />
-        </FormItem>
+        </Field>
       </div>
       {guard}
       <RejectDialog

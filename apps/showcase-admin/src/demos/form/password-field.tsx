@@ -1,7 +1,7 @@
 import { Lock } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@ui/admin/button";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { PasswordField } from "@ui/admin/password-field";
 import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
@@ -38,7 +38,7 @@ export function PasswordFieldDemo() {
             else toast.success("已提交");
           }}
         >
-          <FormItem label="登录密码" required error={error}>
+          <Field label="登录密码" required error={error}>
             <PasswordField
               value={password}
               onValueChange={(next) => {
@@ -47,7 +47,7 @@ export function PasswordFieldDemo() {
               }}
               placeholder="请输入密码"
             />
-          </FormItem>
+          </Field>
           <Button type="submit">提交</Button>
         </form>
       </Row>

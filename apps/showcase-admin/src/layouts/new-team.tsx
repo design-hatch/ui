@@ -19,7 +19,7 @@ import { atMost, need, type Rules } from "./form-check.ts";
 import { useUnloadWarning } from "./leave-dialog";
 import { PageBody } from "./page-body";
 import { SettingRow } from "./setting-row";
-import { Field, Pair, useForm } from "./use-form";
+import { FormField, Pair, useForm } from "./use-form";
 import { useHere } from "./use-here";
 import { useScreen } from "./use-screen";
 
@@ -248,7 +248,7 @@ export function NewTeam({
               <div inert={busy !== undefined} className="flex flex-col gap-5">
                 {step === 0 && (
                   <>
-                    <Field
+                    <FormField
                       form={form}
                       name="name"
                       label="团队名称"
@@ -261,8 +261,8 @@ export function NewTeam({
                         value={values.name}
                         onValueChange={(name) => set({ name })}
                       />
-                    </Field>
-                    <Field form={form} name="department" label="所属部门" required>
+                    </FormField>
+                    <FormField form={form} name="department" label="所属部门" required>
                       <SelectField
                         size={size}
                         placeholder="选择部门"
@@ -270,20 +270,20 @@ export function NewTeam({
                         value={values.department}
                         onValueChange={(department) => set({ department })}
                       />
-                    </Field>
-                    <Field form={form} name="note" label="团队介绍">
+                    </FormField>
+                    <FormField form={form} name="note" label="团队介绍">
                       <TextArea
                         placeholder="用一句话说明这个团队做什么"
                         value={values.note}
                         onValueChange={(note) => set({ note })}
                         max={NOTE_MAX}
                       />
-                    </Field>
+                    </FormField>
                   </>
                 )}
                 {step === 1 && (
                   <>
-                    <Field form={form} name="join" label="谁能加入" required>
+                    <FormField form={form} name="join" label="谁能加入" required>
                       <RadioGroup value={values.join} onValueChange={(join) => set({ join })}>
                         <div className="grid gap-3 md:grid-cols-2">
                           {JOINS.map(({ value, label, description }) => (
@@ -296,9 +296,9 @@ export function NewTeam({
                           ))}
                         </div>
                       </RadioGroup>
-                    </Field>
+                    </FormField>
                     <Pair>
-                      <Field form={form} name="role" label="新成员的角色" required>
+                      <FormField form={form} name="role" label="新成员的角色" required>
                         <SelectField
                           size={size}
                           placeholder="选择角色"
@@ -306,8 +306,8 @@ export function NewTeam({
                           value={values.role}
                           onValueChange={(role) => set({ role })}
                         />
-                      </Field>
-                      <Field form={form} name="admin" label="管理员" required>
+                      </FormField>
+                      <FormField form={form} name="admin" label="管理员" required>
                         <SelectField
                           size={size}
                           placeholder="选择管理员"
@@ -318,7 +318,7 @@ export function NewTeam({
                             set({ admin, members: values.members.filter((one) => one !== admin) })
                           }
                         />
-                      </Field>
+                      </FormField>
                     </Pair>
                     <SettingRow
                       label="成员可以邀请别人"
@@ -335,7 +335,7 @@ export function NewTeam({
                   </>
                 )}
                 {step === 2 && (
-                  <Field
+                  <FormField
                     form={form}
                     name="members"
                     label="邀请谁"
@@ -349,7 +349,7 @@ export function NewTeam({
                       onValueChange={(members) => set({ members })}
                       clearable
                     />
-                  </Field>
+                  </FormField>
                 )}
                 {step === LAST && (
                   <DescriptionList
