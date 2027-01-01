@@ -230,8 +230,8 @@ export function EditorPane({
             <EmptyState
               icon={FileText}
               title="没有打开的文档"
-              description="新建一份，或者用命令面板找到要看的。"
-              action={
+              message="新建一份，或者用命令面板找到要看的。"
+              actions={
                 <Button icon={FilePlus} onClick={onNew}>
                   新建文档
                 </Button>

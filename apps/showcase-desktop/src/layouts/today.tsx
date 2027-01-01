@@ -1,4 +1,4 @@
-import { Check, Plus, Trash2, Undo2 } from "lucide-react";
+import { Check, Inbox, Plus, SearchX, Trash2, Undo2 } from "lucide-react";
 import { memo, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Checkbox } from "@ui/desktop/checkbox";
 import { ContextMenu } from "@ui/desktop/context-menu";
@@ -117,9 +117,9 @@ export function Today({ todos, query = "", now, onAdd, onDoneChange, onRemove }:
                   </ul>
                 ) : (
                   <EmptyState
-                    type={word ? "no-result" : "empty"}
+                    icon={word ? SearchX : Inbox}
                     title={word ? `没有找到“${query.trim()}”` : "今天还没有安排"}
-                    description={word ? "换个词试试。" : "想到什么就写在上面，按回车加进来。"}
+                    message={word ? "换个词试试。" : "想到什么就写在上面，按回车加进来。"}
                     announce
                   />
                 )}

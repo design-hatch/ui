@@ -294,8 +294,8 @@ export function MediaLibrary({
       <EmptyState
         icon={Star}
         title="还没有收藏的照片"
-        description="导入照片，或者把别处的照片收藏进来"
-        action={
+        message="导入照片，或者把别处的照片收藏进来"
+        actions={
           <Button icon={Plus} loading={importing > 0} onClick={pick}>
             导入
           </Button>

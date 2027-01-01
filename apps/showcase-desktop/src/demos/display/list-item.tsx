@@ -8,6 +8,7 @@ import {
   Folder,
   FolderOpen,
   FolderPlus,
+  Inbox,
   Pencil,
   Scissors,
   Settings,
@@ -220,7 +221,12 @@ function ListFilesDemo() {
             setSaid(`拖进来 ${dropped.length} 个文件，放进“${nameOf(folder)}”`)
           }
           empty={
-            <EmptyState size="sm" title="这个文件夹是空的" description="在空白处点右键可以新建" />
+            <EmptyState
+              icon={Inbox}
+              size="sm"
+              title="这个文件夹是空的"
+              message="在空白处点右键可以新建"
+            />
           }
         >
           {({ key, label, folder, detail }) => (

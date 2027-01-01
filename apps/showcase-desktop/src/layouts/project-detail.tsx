@@ -1,4 +1,4 @@
-import { Ellipsis, House, Share2, Star } from "lucide-react";
+import { Ellipsis, House, Inbox, Share2, Star } from "lucide-react";
 import { type ReactNode, startTransition, useOptimistic, useRef } from "react";
 import { Avatar } from "@ui/desktop/avatar";
 import { AvatarGroup } from "@ui/desktop/avatar-group";
@@ -194,7 +194,7 @@ export function ProjectDetail({
     ) : query ? (
       <NoResult query={query} onClearQuery={onClearQuery} onSearchAll={onSearchAll} />
     ) : (
-      <EmptyState title="还没有文件" description="项目里的文件会列在这里" />
+      <EmptyState icon={Inbox} title="还没有文件" message="项目里的文件会列在这里" />
     ),
     members: (
       <List label="成员">

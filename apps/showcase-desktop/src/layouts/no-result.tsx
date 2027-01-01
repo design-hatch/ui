@@ -1,3 +1,4 @@
+import { SearchX } from "lucide-react";
 import { Button } from "@ui/desktop/button";
 import { EmptyState } from "@ui/desktop/empty-state";
 
@@ -46,12 +47,12 @@ export function NoResult({
     <EmptyState
       // 按钮换了就整块换新的，不然点完“清空筛选”，焦点和第二下点击会落在换上来的“清空搜索”上
       key={label}
-      type="no-result"
+      icon={SearchX}
       size={small ? "sm" : "md"}
       announce
-      title={query ? `没有找到“${query}”` : undefined}
-      description={small ? button : filtering ? undefined : "换个关键词试试。"}
-      action={!small && button}
+      title={query ? `没有找到“${query}”` : "没有找到匹配的内容"}
+      message={small ? button : filtering ? "换个关键词，或清空筛选条件。" : "换个关键词试试。"}
+      actions={!small && button}
       className={className}
     />
   );

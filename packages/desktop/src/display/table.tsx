@@ -1,6 +1,7 @@
 "use client";
 
 import { mergeProps } from "@base-ui/react/merge-props";
+import { Inbox } from "lucide-react";
 import {
   type ComponentProps,
   createContext,
@@ -509,9 +510,10 @@ export function Table<Row>({
             <div className="flex size-full items-center justify-center overflow-auto">
               {empty ?? (
                 <EmptyState
+                  icon={Inbox}
                   size="sm"
                   title="还没有内容"
-                  description="新建或拖入文件后会显示在这里"
+                  message="新建或拖入文件后会显示在这里"
                 />
               )}
             </div>

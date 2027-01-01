@@ -1,6 +1,7 @@
 import {
   Archive,
   AppWindow,
+  CircleCheck,
   Download,
   Ellipsis,
   FileText,
@@ -232,7 +233,12 @@ export function MailPage({
                 onClearQuery={onClearQuery}
               />
             ) : (
-              <EmptyState type="done" size="sm" description="新来的邮件会显示在这里。" />
+              <EmptyState
+                icon={CircleCheck}
+                title="全部处理完了"
+                size="sm"
+                message="新来的邮件会显示在这里。"
+              />
             )
           }
           className="min-h-0 flex-1"
@@ -322,7 +328,7 @@ export function MailPage({
                 <EmptyState
                   icon={MailIcon}
                   title="没有选中邮件"
-                  description="从左边选一封，内容会显示在这里。"
+                  message="从左边选一封，内容会显示在这里。"
                 />
               </div>
             )}

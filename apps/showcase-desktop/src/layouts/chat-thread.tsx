@@ -1,4 +1,4 @@
-import { Copy, Ellipsis, Forward, Reply, RotateCw, Trash2 } from "lucide-react";
+import { Copy, Ellipsis, Forward, Inbox, Reply, RotateCw, Trash2 } from "lucide-react";
 import {
   memo,
   type ReactElement,
@@ -175,8 +175,9 @@ export const ChatThread = memo(function ChatThread({
           >
             {messages.length === 0 && (
               <EmptyState
+                icon={Inbox}
                 title="还没有消息"
-                description="在下面写点什么，发出去就开始了。"
+                message="在下面写点什么，发出去就开始了。"
                 className="flex-1"
               />
             )}

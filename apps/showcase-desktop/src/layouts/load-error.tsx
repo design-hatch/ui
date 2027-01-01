@@ -1,3 +1,4 @@
+import { CircleAlert } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@ui/desktop/button";
 import { Dialog } from "@ui/desktop/dialog";
@@ -22,22 +23,25 @@ export function LoadError({ onRetry, detail }: LoadErrorProps) {
   return (
     <>
       <EmptyState
-        type="error"
+        icon={CircleAlert}
+        title="没有加载出来"
         announce
-        description={
-          failures > 1 ? `重试了 ${failures - 1} 次还是没有成功，请检查网络。` : undefined
+        message={
+          failures > 1
+            ? `重试了 ${failures - 1} 次还是没有成功，请检查网络。`
+            : "可能是网络不稳定，请稍后重试。"
         }
-        action={
-          <Button loading={status === "busy"} onClick={() => void submit()}>
-            重试
-          </Button>
-        }
-        secondaryAction={
-          failures >= TIMES && (
-            <Button variant="ghost" onClick={() => setOpen(true)}>
-              查看详情
+        actions={
+          <>
+            <Button loading={status === "busy"} onClick={() => void submit()}>
+              重试
             </Button>
-          )
+            {failures >= TIMES && (
+              <Button variant="ghost" onClick={() => setOpen(true)}>
+                查看详情
+              </Button>
+            )}
+          </>
         }
         className="my-auto shrink-0"
       />

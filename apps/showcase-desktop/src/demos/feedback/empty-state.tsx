@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { CircleAlert, CircleCheck, Inbox, Lock, Plus, SearchX, WifiOff } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@ui/desktop/button";
 import { EmptyState } from "@ui/desktop/empty-state";
@@ -10,15 +10,19 @@ function EmptyStateRetry() {
   const [times, setTimes] = useState(0);
   return (
     <EmptyState
-      type="error"
+      icon={CircleAlert}
+      title="没有加载出来"
+      message="可能是网络不稳定，请稍后重试。"
       announce
-      action={<Button onClick={() => setTimes(times + 1)}>重试</Button>}
-      secondaryAction={
-        times >= 2 && (
-          <Button variant="ghost" onClick={() => setTimes(0)}>
-            查看详情
-          </Button>
-        )
+      actions={
+        <>
+          <Button onClick={() => setTimes(times + 1)}>重试</Button>
+          {times >= 2 && (
+            <Button variant="ghost" onClick={() => setTimes(0)}>
+              查看详情
+            </Button>
+          )}
+        </>
       }
     />
   );
@@ -29,19 +33,39 @@ export function EmptyStateDemo() {
     <>
       <Row label="常用的几种">
         <div className={emptyStateCard}>
-          <EmptyState action={<Button icon={Plus}>新建文档</Button>} />
+          <EmptyState
+            icon={Inbox}
+            title="还没有内容"
+            message="新建一个文档，或把文件拖到这里。"
+            actions={<Button icon={Plus}>新建文档</Button>}
+          />
         </div>
         <div className={emptyStateCard}>
-          <EmptyState type="no-result" action={<Button variant="secondary">清空筛选</Button>} />
+          <EmptyState
+            icon={SearchX}
+            title="没有找到匹配的内容"
+            message="换个关键词，或清空筛选条件。"
+            actions={<Button variant="secondary">清空筛选</Button>}
+          />
         </div>
         <div className={emptyStateCard}>
-          <EmptyState type="offline" action={<Button variant="secondary">重新连接</Button>} />
+          <EmptyState
+            icon={WifiOff}
+            title="没有连接到网络"
+            message="已下载的内容仍然可以查看。"
+            actions={<Button variant="secondary">重新连接</Button>}
+          />
         </div>
         <div className={emptyStateCard}>
-          <EmptyState type="forbidden" action={<Button>申请权限</Button>} />
+          <EmptyState
+            icon={Lock}
+            title="没有查看权限"
+            message="请联系所有者开通。"
+            actions={<Button>申请权限</Button>}
+          />
         </div>
         <div className={emptyStateCard}>
-          <EmptyState type="done" />
+          <EmptyState icon={CircleCheck} title="全部处理完了" message="有新内容时会显示在这里。" />
         </div>
       </Row>
       <Row label="重试两次后多一个按钮">
@@ -49,9 +73,25 @@ export function EmptyStateDemo() {
           <EmptyStateRetry />
         </div>
       </Row>
+      <Row label="图标的颜色">
+        <div className={emptyStateCard}>
+          <EmptyState icon={Lock} tone="neutral" title="灰色" message="不用着急处理的" />
+        </div>
+        <div className={emptyStateCard}>
+          <EmptyState icon={CircleCheck} tone="success" title="绿色" message="做完了的" />
+        </div>
+        <div className={emptyStateCard}>
+          <EmptyState icon={CircleAlert} tone="error" title="红色" message="出错了的" />
+        </div>
+      </Row>
       <Row label="小的，放在表格里">
         <div className={emptyStateCard}>
-          <EmptyState size="sm" title="还没有内容" description="新建或拖入文件后会显示在这里" />
+          <EmptyState
+            icon={Inbox}
+            size="sm"
+            title="还没有内容"
+            message="新建或拖入文件后会显示在这里"
+          />
         </div>
       </Row>
     </>

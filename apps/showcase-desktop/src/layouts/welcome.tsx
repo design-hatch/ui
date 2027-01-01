@@ -1,4 +1,12 @@
-import { Ellipsis, FilePlus, FolderOpen, FolderSearch, LayoutTemplate, ListX } from "lucide-react";
+import {
+  Ellipsis,
+  FilePlus,
+  FolderOpen,
+  FolderSearch,
+  Inbox,
+  LayoutTemplate,
+  ListX,
+} from "lucide-react";
 import { useRef, useState } from "react";
 import { BrandLogo } from "@ui/desktop/brand-logo";
 import { Button } from "@ui/desktop/button";
@@ -148,9 +156,10 @@ export function Welcome({
               onDelete={onForget}
               empty={
                 <EmptyState
+                  icon={Inbox}
                   size="sm"
                   title="还没有打开过文件"
-                  description="打开过的会列在这里，方便接着用。"
+                  message="打开过的会列在这里，方便接着用。"
                 />
               }
             >

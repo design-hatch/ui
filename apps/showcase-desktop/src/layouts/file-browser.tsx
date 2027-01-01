@@ -5,6 +5,7 @@ import {
   Download,
   FolderPlus,
   House,
+  Inbox,
   LayoutGrid,
   List,
   ListFilter,
@@ -359,8 +360,9 @@ export function FileBrowser({
                 ) : (
                   <EmptyState
                     title="文件夹是空的"
-                    description={uploads ? "把文件拖进来，或者新建一个文件夹" : "新建一个文件夹"}
-                    action={
+                    icon={Inbox}
+                    message={uploads ? "把文件拖进来，或者新建一个文件夹" : "新建一个文件夹"}
+                    actions={
                       <Button icon={FolderPlus} onClick={() => files.createFolder()}>
                         新建文件夹
                       </Button>

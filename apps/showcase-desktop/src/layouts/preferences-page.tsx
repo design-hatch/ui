@@ -1,4 +1,4 @@
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, SearchX } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useRef } from "react";
 import { Banner } from "@ui/desktop/banner";
 import { Button } from "@ui/desktop/button";
@@ -195,10 +195,10 @@ export function PreferencesPage({
       {word && found.length === 0 ? (
         <div className="flex flex-1 items-center">
           <EmptyState
-            type="no-result"
+            icon={SearchX}
             announce
             title={`没有找到“${word}”`}
-            description="换个词试试，例如“通知”“语言”。"
+            message="换个词试试，例如“通知”“语言”。"
           />
         </div>
       ) : (

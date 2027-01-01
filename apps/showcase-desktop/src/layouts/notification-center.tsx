@@ -1,4 +1,4 @@
-import { Ellipsis, MailCheck, MailOpen, Settings, Trash2 } from "lucide-react";
+import { CircleCheck, Ellipsis, MailCheck, MailOpen, Settings, Trash2 } from "lucide-react";
 import { type ReactElement, type RefObject, useRef, useState } from "react";
 import { Button } from "@ui/desktop/button";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
@@ -191,11 +191,11 @@ function Panel({
           ))}
           {sections.length === 0 && (
             <EmptyState
-              type="done"
+              icon={CircleCheck}
               size="sm"
               announce
               title={filter === "unread" ? "没有未读的通知" : "还没有通知"}
-              description="有新的会显示在这里。"
+              message="有新的会显示在这里。"
               className="h-80"
             />
           )}

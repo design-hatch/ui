@@ -1,4 +1,12 @@
-import { ListFilter, MessageCircle, PanelRight, Search, SquarePen, Video } from "lucide-react";
+import {
+  Inbox,
+  ListFilter,
+  MessageCircle,
+  PanelRight,
+  Search,
+  SquarePen,
+  Video,
+} from "lucide-react";
 import {
   type ReactNode,
   type Ref,
@@ -278,7 +286,7 @@ export function ChatPage({
         onClearQuery={onClearQuery}
       />
     ) : (
-      <EmptyState size="sm" title="还没有会话" description="点右上角的笔发起一个。" />
+      <EmptyState icon={Inbox} size="sm" title="还没有会话" message="点右上角的笔发起一个。" />
     );
 
   const detail = (
@@ -352,7 +360,7 @@ export function ChatPage({
           <EmptyState
             icon={MessageCircle}
             title="没有选中会话"
-            description="从左边选一个，或者发起新的对话。"
+            message="从左边选一个，或者发起新的对话。"
           />
         </div>
       )}

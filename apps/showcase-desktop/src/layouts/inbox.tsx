@@ -4,6 +4,7 @@ import {
   Copy,
   Download,
   FolderInput,
+  Inbox as InboxIcon,
   LayoutGrid,
   List,
   ListFilter,
@@ -277,8 +278,10 @@ export function Inbox({
     />
   ) : (
     <EmptyState
-      description={`“${title}”里的文档会放在这里。新建一个，或者把文件拖进来。`}
-      action={
+      icon={InboxIcon}
+      title="还没有内容"
+      message={`“${title}”里的文档会放在这里。新建一个，或者把文件拖进来。`}
+      actions={
         <Button icon={Plus} {...create}>
           新建文档
         </Button>
