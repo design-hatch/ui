@@ -79,7 +79,8 @@ export function SearchField({
       onMouseDown={focusFieldInput}
       className={mergeClasses(
         fieldBox({ size: "md", disabled, readOnly }),
-        "gap-2 pr-2",
+        // 标题栏里窗口窄时先收它，放不下的快捷键裁掉，不伸到旁边的按钮上
+        "gap-2 overflow-clip pr-2",
         className,
       )}
     >

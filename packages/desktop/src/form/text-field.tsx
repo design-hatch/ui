@@ -74,7 +74,8 @@ export function TextField({
         onMouseDown={focusFieldInput}
         className={mergeClasses(
           fieldBox({ size, error: Boolean(error), disabled, readOnly }),
-          "gap-2",
+          // 框太窄时，前后放不下的裁掉，不伸到外面
+          "gap-2 overflow-clip",
           classNames?.box,
         )}
       >
