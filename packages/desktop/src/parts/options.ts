@@ -6,7 +6,7 @@ export type Option<Value extends string = string> = {
   label: string;
   icon?: IconComponent;
   /** 跟在文字后面的补充说明，例如“默认” */
-  detail?: string;
+  description?: string;
   /**
    * 别的写法，几种用空格隔开，例如“重庆”写 cq chongqing。汉字的拼音首字母会自己算，多音字才要写；
    * 组合框想用全拼搜，也写在这里。选择框打字时只按第一种跳

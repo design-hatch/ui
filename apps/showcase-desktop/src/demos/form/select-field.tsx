@@ -8,7 +8,7 @@ const SELECT_THEMES: readonly Option[] = [
   { value: "system", label: "跟随系统", icon: Monitor },
   { value: "light", label: "浅色", icon: Sun },
   { value: "dark", label: "深色", icon: Moon },
-  { value: "contrast", label: "高对比度", detail: "这台电脑不支持", disabled: true },
+  { value: "contrast", label: "高对比度", description: "这台电脑不支持", disabled: true },
 ];
 const SELECT_LANGUAGES: readonly OptionGroup[] = [
   {

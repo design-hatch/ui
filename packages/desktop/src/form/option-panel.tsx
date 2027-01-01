@@ -23,14 +23,14 @@ export function OptionPanel({ className, ...rest }: Omit<ComponentProps<"div">, 
 
 export type OptionItemProps = Omit<ComponentProps<"div">, "style"> & {
   icon?: IconComponent;
-  detail?: string;
+  description?: string;
 };
 
 /**
  * 一个选项：选中的在右边打勾，停着的一行有底色。写进 Base UI 的 Item：<Select.Item render={<OptionItem />}>，
  * 停着、选中、禁用由它加上 data-highlighted、data-selected、data-disabled
  */
-export function OptionItem({ icon: Icon, detail, className, children, ...rest }: OptionItemProps) {
+export function OptionItem({ icon: Icon, description, className, children, ...rest }: OptionItemProps) {
   return (
     <div
       {...rest}
@@ -48,9 +48,9 @@ export function OptionItem({ icon: Icon, detail, className, children, ...rest }:
       )}
       <span className="flex min-w-0 flex-1 items-center gap-2">
         <span className="min-w-0 truncate">{children}</span>
-        {detail && (
+        {description && (
           <span className="max-w-1/2 shrink-0 truncate text-ui-xs font-ui-regular text-ui-text-tertiary group-data-disabled/option:text-ui-text-disabled group-not-data-disabled/option:group-data-highlighted/option:text-ui-text-secondary">
-            {detail}
+            {description}
           </span>
         )}
       </span>

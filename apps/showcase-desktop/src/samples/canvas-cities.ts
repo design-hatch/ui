@@ -13,7 +13,7 @@ export const CITIES: readonly Option[] = [
   { value: "chongqing", label: "重庆", keywords: "cq chongqing" },
   { value: "wuhan", label: "武汉", keywords: "wuhan" },
   { value: "xian", label: "西安", keywords: "xian" },
-  { value: "qingdao", label: "青岛", keywords: "qingdao", detail: "暂停服务", disabled: true },
+  { value: "qingdao", label: "青岛", keywords: "qingdao", description: "暂停服务", disabled: true },
 ];
 
 /** 分了组的 */

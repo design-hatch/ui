@@ -181,14 +181,14 @@ export function SelectField<Value extends string>({
   );
 }
 
-const row = ({ value, label, icon, detail, keywords, disabled }: Option) => (
+const row = ({ value, label, icon, description, keywords, disabled }: Option) => (
   <Select.Item
     key={value}
     value={value}
     // 打字时按它跳
     label={keywords?.trim().split(/\s+/)[0] || initials(label)}
     disabled={disabled}
-    render={<OptionItem icon={icon} detail={detail} />}
+    render={<OptionItem icon={icon} description={description} />}
   >
     {label}
   </Select.Item>

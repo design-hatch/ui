@@ -136,7 +136,7 @@ export function CommandPaletteDemo() {
             items: Array.from({ length: 60 }, (_, index) => ({
               value: `file-${index}`,
               label: `第 ${index + 1} 份记录.md`,
-              detail: "会议记录",
+              description: "会议记录",
               icon: FilePlus,
               onSelect: () => setLast(`第 ${index + 1} 份记录.md`),
             })),

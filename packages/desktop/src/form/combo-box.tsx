@@ -583,7 +583,7 @@ const row = (item: Item) => (
     key={item.value}
     value={item}
     disabled={item.disabled}
-    render={<OptionItem icon={item.icon} detail={item.detail} />}
+    render={<OptionItem icon={item.icon} description={item.description} />}
   >
     {item.label}
   </Combobox.Item>
