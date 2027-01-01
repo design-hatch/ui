@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Card } from "@ui/desktop/card";
 import { usePlatform } from "@ui/desktop/platform";
 import { TitleBar } from "@ui/desktop/title-bar";
 import { WindowFrame, type WindowFrameProps } from "@ui/desktop/window-frame";
@@ -50,9 +51,9 @@ export function SmallWindow({
         {plain ? (
           children
         ) : (
-          <main className="flex min-w-0 flex-1 flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm forced-colors:outline">
+          <Card as="main" className="flex-1 overflow-clip" classNames={{ content: "gap-0 p-0" }}>
             {children}
-          </main>
+          </Card>
         )}
       </WindowFrame>
     </CommandScope>

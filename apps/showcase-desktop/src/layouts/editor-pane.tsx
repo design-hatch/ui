@@ -17,6 +17,7 @@ import {
   useState,
 } from "react";
 import { Button } from "@ui/desktop/button";
+import { Card } from "@ui/desktop/card";
 import { DocumentTabs, type DocumentTabsProps } from "@ui/desktop/document-tabs";
 import { DropdownMenu, MenuChoices, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
 import { PageState } from "@ui/desktop/page-state";
@@ -173,10 +174,12 @@ export function EditorPane({
         addShortcut={shortcutOf("new")}
         shortcuts={active}
       />
-      <section
+      <Card
+        as="section"
         aria-label={shown?.name ?? "没有打开的文档"}
         data-paper=""
-        className="flex min-h-0 flex-1 flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm forced-colors:outline"
+        className="min-h-0 flex-1 overflow-clip"
+        classNames={{ content: "gap-0 p-0" }}
       >
         <div className="relative flex min-h-0 flex-1 flex-col">
           {open.map(
@@ -259,7 +262,7 @@ export function EditorPane({
             </StatusBarItem>
           </StatusBar>
         )}
-      </section>
+      </Card>
     </div>
   );
 }

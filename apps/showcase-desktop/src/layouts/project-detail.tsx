@@ -5,6 +5,7 @@ import { AvatarGroup } from "@ui/desktop/avatar-group";
 import { Badge } from "@ui/desktop/badge";
 import { Breadcrumb } from "@ui/desktop/breadcrumb";
 import { Button } from "@ui/desktop/button";
+import { Card } from "@ui/desktop/card";
 import { Checkbox } from "@ui/desktop/checkbox";
 import { Divider } from "@ui/desktop/divider";
 import { DropdownMenu } from "@ui/desktop/dropdown-menu";
@@ -301,7 +302,12 @@ export function ProjectDetail({
     >
       <div ref={box} className="@container/detail flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 gap-3">
-          <section className={cx(CARD, "flex min-w-0 flex-1 flex-col")} aria-label={project.name}>
+          <Card
+            as="section"
+            aria-label={project.name}
+            className="flex-1 overflow-clip"
+            classNames={{ content: "gap-0 p-0" }}
+          >
             <div className="flex items-center gap-3 px-6 pt-6 pb-3">
               <h1 className="min-w-0 truncate text-ui-3xl leading-7.25 font-ui-bold text-ui-text-primary select-text">
                 {project.name}
@@ -336,10 +342,12 @@ export function ProjectDetail({
                 <div className="px-6 py-5">{pages[page]}</div>
               </ScrollArea>
             </Tabs>
-          </section>
-          <aside
+          </Card>
+          <Card
+            as="aside"
             aria-label="信息"
-            className={cx(CARD, "hidden w-64 shrink-0 flex-col @min-[45rem]/detail:flex")}
+            className="hidden w-64 shrink-0 overflow-clip @min-[45rem]/detail:flex"
+            classNames={{ content: "gap-0 p-0" }}
           >
             <ScrollArea className="min-h-0 flex-1">
               <div className="p-4">
@@ -350,15 +358,12 @@ export function ProjectDetail({
                 </Section>
               </div>
             </ScrollArea>
-          </aside>
+          </Card>
         </div>
       </div>
     </ContentColumn>
   );
 }
-
-const CARD =
-  "overflow-clip rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm forced-colors:outline";
 
 const Section = ({
   title,

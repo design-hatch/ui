@@ -28,6 +28,8 @@ export type CardProps = Target &
     /** 在 Grid 里不用传，由它的 selected 和 items 决定 */
     selected?: boolean;
     disabled?: boolean;
+    /** 换成有含义的标签：一屏的主要内容写 main，有名字的一块写 section。能点的、放在 Grid 里的不换 */
+    as?: "div" | "main" | "section" | "aside" | "article";
     classNames?: CardClassNames;
   };
 
@@ -59,10 +61,13 @@ export function Card({
   onClick,
   selected = false,
   disabled = false,
+  as = "div",
   className,
   classNames = {},
   ...rest
 }: CardProps) {
+  // 几种标签收的属性一样
+  const Box = as as "div";
   const row = use(GridRowContext);
   const picked = row?.picked ?? selected;
   const locked = row ? row.props["aria-disabled"] === true : disabled;
@@ -76,7 +81,7 @@ export function Card({
     room: !cover && actions !== undefined,
   };
   return (
-    <div
+    <Box
       aria-disabled={locked || undefined}
       {...rest}
       {...row?.props}
@@ -142,7 +147,7 @@ export function Card({
           </div>
         )}
       </div>
-    </div>
+    </Box>
   );
 }
 

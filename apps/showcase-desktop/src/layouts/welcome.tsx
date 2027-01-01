@@ -10,6 +10,7 @@ import {
 import { useRef, useState } from "react";
 import { useFocusKeep } from "@ui/base-web/focus-return";
 import { Button } from "@ui/desktop/button";
+import { Card } from "@ui/desktop/card";
 import { Checkbox } from "@ui/desktop/checkbox";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { DropdownMenu, MenuItem } from "@ui/desktop/dropdown-menu";
@@ -74,7 +75,7 @@ export function Welcome({
 }: WelcomeProps) {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const first = useRef<HTMLButtonElement>(null);
-  const card = useRef<HTMLElement>(null);
+  const card = useRef<HTMLDivElement>(null);
   // 清空以后右边没有能停的了，焦点到“新建文档”
   const keep = useFocusKeep(card, () => first.current);
   const items = recent.map((file) => ({ ...file, key: file.id, label: file.name }));
@@ -118,10 +119,12 @@ export function Welcome({
           </Checkbox>
         </div>
       </div>
-      <section
+      <Card
+        as="section"
         ref={card}
         {...keep}
-        className="flex min-w-0 flex-1 flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm forced-colors:outline"
+        className="flex-1 overflow-clip"
+        classNames={{ content: "gap-0 p-0" }}
       >
         <div className="flex h-11 shrink-0 items-center gap-3 px-5 pt-1">
           <h2 className="min-w-0 flex-1 text-ui-sm font-ui-semibold">最近打开</h2>
@@ -190,7 +193,7 @@ export function Welcome({
             </List>
           </ContextMenu>
         </div>
-      </section>
+      </Card>
     </main>
   );
 }
