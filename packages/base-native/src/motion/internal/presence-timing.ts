@@ -1,6 +1,6 @@
 import type { EasingFunction, EasingFunctionFactory } from "react-native-reanimated";
 
-// 动效里能算的部分：出现和离开各用哪一档。不引用会在 Node 里加载不了的包，test/ 里直接测。
+// 动效里能算的部分。不引用会在 Node 里加载不了的包，test/ 里直接测。
 
 /** 三档时长的名字，从短到长 */
 export type MotionSpeed = "fast" | "normal" | "slow";

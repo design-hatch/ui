@@ -1,6 +1,6 @@
 import { addDays, dayNumber, formatDay, snapMinutes } from "../date";
 
-// 选择器的每一列有哪些、滚到哪里算选了什么。没有界面，test/ 里直接测。
+// 选择器里能算的部分。没有界面，test/ 里直接测。
 
 export type PickerOption = { value: string; label: string };
 

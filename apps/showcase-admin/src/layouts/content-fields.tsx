@@ -17,7 +17,7 @@ import { SettingRow } from "./setting-row";
 import { Field, type FieldsOf, Pair } from "./use-form";
 import { useControlSize, useScreen } from "./use-screen";
 
-// 内容的几块字段：新建页、编辑页和抽屉各取需要的来拼
+// 内容的字段，分成一块一块，用的地方各取需要的来拼
 
 type Props<Key extends keyof ContentForm> = { form: FieldsOf<Pick<ContentForm, Key>> };
 

@@ -1,6 +1,6 @@
 import { clamp } from "../../internal/range";
 
-// 裁剪里能算的部分：图片和框的比例、中心能到哪、交出去的范围。test/ 里直接测。
+// 裁剪里能算的部分。test/ 里直接测。
 // 除了框的大小，都按原图的单位算。手势回调里也要调用，所以都是 worklet。
 
 export type Size = { width: number; height: number };

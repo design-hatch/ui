@@ -1,6 +1,6 @@
 export type SelectionMode = "single" | "multiple";
 
-// 选中的规则：点、连选、全选、框选以后选中了哪些。列表、表格、树、文件共用。不依赖界面，测试直接加载这个文件
+// 选中的规则。列表、表格、树、文件共用。不依赖界面，测试直接加载这个文件
 
 export type Selection = {
   /** 选中的 */

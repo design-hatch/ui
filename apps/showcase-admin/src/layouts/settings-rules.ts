@@ -1,4 +1,4 @@
-// 设置里几个字段怎么检查，不依赖界面，测试直接加载这个文件
+// 设置里的字段怎么检查，不依赖界面，测试直接加载这个文件
 
 /** 手机号哪里不对。可以不填，中间的空格和短横线不管 */
 export function phoneError(phone: string): string | undefined {

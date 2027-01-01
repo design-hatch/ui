@@ -9,7 +9,7 @@ import { NumberField } from "@/components/ui/number-field";
 import { SelectField, type SelectOption } from "@/components/ui/select-field";
 import { TextField } from "@/components/ui/text-field";
 
-// 高级筛选现成的几种关系符。用在 FilterField 的 operators 里
+// 高级筛选现成的关系符。用在 FilterField 的 operators 里
 
 type Common = {
   /** 这个字段一定有值，不带“为空”“不为空” */

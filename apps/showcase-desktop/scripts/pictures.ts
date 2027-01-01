@@ -1,5 +1,5 @@
-// 在页面里执行的画图函数，给 compare.ts 用：拼成一张，逐像素比。都用 page.evaluate() 送进页面，
-// 所以每个函数里用到的东西都要写在它自己里面，两个都要读图也各写一份。
+// 在页面里执行的画图函数，给 compare.ts 用。都用 page.evaluate() 送进页面，
+// 所以每个函数里用到的东西都要写在它自己里面，用到一样的也各写一份。
 
 /** 一张图：内容，和一个 CSS 像素画成几个点 */
 export type Picture = { png: string; scale: number };

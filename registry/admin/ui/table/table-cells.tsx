@@ -15,7 +15,7 @@ import { cx, focusOuter, isComposing } from "@/components/ui/lib";
 import { Spinner } from "@/components/ui/spinner";
 import { TextField } from "@/components/ui/text-field";
 
-// 表格里常用的几种格子，写在 TableColumn 的 render 里。状态用 StatusDot，标签用 sm 的 Tag，开关用 sm 的 Switch
+// 表格里常用的格子，写在 TableColumn 的 render 里。状态用 StatusDot，标签用 sm 的 Tag，开关用 sm 的 Switch
 
 const Description = ({ children }: { children: ReactNode }) => (
   <span className="block truncate text-ui-xs text-ui-text-secondary">{children}</span>

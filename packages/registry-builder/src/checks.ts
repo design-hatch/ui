@@ -1,4 +1,4 @@
-// 清单要守的几条规则。每个函数返回不合规的地方，空数组就是通过。
+// 清单要守的规则。每个函数返回不合规的地方，空数组就是通过。
 import { posix } from "node:path";
 import { allComponents, type Catalog } from "./config.ts";
 import type { RegistryItem } from "./items.ts";
@@ -190,7 +190,7 @@ export function wrongDirections(
   });
 }
 
-// 下面几条查源码里容易出错、又看不出来的写法，每处写成“文件:行 是什么”。
+// 下面的查源码里容易出错、又看不出来的写法，每处写成“文件:行 是什么”。
 
 /** 字符串，或者括号和 >。找配对的括号时整段跳过字符串 */
 const PARTS = /"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`|[()[\]{}>]/g;

@@ -1,6 +1,6 @@
 import { dayNumber } from "../date";
 
-// 日历里能算的部分：每一天是什么状态、点了以后选中什么。不引用会在 Node 里加载不了的包，test/ 里直接测。
+// 日历里能算的部分。不引用会在 Node 里加载不了的包，test/ 里直接测。
 
 /** 只选了开始、还没选结束时，没有 end。只选一天时两个是同一天 */
 export type CalendarRange = { start: Date; end?: Date };

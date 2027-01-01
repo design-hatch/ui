@@ -1,6 +1,6 @@
 import { isToday } from "./when-text.ts";
 
-// 通知怎么分组、怎么合并。不依赖界面，测试直接加载这个文件
+// 通知的数据和规则。不依赖界面，测试直接加载这个文件
 
 export type Notice = {
   id: string;

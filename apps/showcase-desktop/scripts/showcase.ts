@@ -3,7 +3,7 @@ import { SCREEN_NAMES } from "../src/layouts/names.ts";
 import { COMPONENTS } from "./boards.ts";
 import type { Page, Rect } from "./browser.ts";
 
-// 几个脚本共用：读命令行，打开展示应用里的一个示例或一屏。网址的样子见 src/router.tsx。
+// 脚本共用的部分。网址的样子见 src/router.tsx。
 
 export type Size = { width: number; height: number };
 

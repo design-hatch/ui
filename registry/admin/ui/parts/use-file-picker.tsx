@@ -12,7 +12,7 @@ import {
 import { useFocusKeep } from "@/components/ui/focus-return";
 import { cx } from "@/components/ui/lib";
 
-// 四种上传共用：点开选、拖进来、粘贴都走 take 这一条路，检查完再交出去
+// 上传组件共用：点开选、拖进来、粘贴都走 take 这一条路，检查完再交出去
 
 /** 使用方要接的两个回调 */
 export type PickFiles = {

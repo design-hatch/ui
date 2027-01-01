@@ -1,4 +1,4 @@
-// 索引条里能算的部分：手指在哪一项上。test/ 里直接测。手势回调里也要调用，所以是 worklet。
+// 索引条里能算的部分。test/ 里直接测。手势回调里也要调用，所以是 worklet。
 
 /** 手指在 y 时是第几项，超出两头按头尾算。height 是整条的高度，padding 是上下各留的空 */
 export function indexAt(

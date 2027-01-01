@@ -31,7 +31,7 @@ import {
 import { ChartTooltip } from "@/components/ui/chart-tooltip";
 import { cx } from "@/components/ui/lib";
 
-// 折线图、面积图和柱状图共用的：整理数据、坐标轴、网格和提示框。
+// 有横轴、纵轴的图表共用的部分。
 // Recharts 只用来换算位置、画线和柱、接鼠标和键盘；文字和网格照设计稿自己画，不用它默认的样子
 
 /** 横轴上的一个值 */

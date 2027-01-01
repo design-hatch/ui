@@ -1,4 +1,4 @@
-// 滑块里能算的部分：落在哪一格、圆钮在哪、碰到的是哪一个。不引用会在 Node 里加载不了的包，test/ 里直接测。
+// 滑块里能算的部分。不引用会在 Node 里加载不了的包，test/ 里直接测。
 // 手势回调里也要调用，所以都是 worklet。
 
 export type SliderScale = { min: number; max: number; step: number };

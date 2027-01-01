@@ -1,4 +1,4 @@
-// 几个手势共用的两个小算法，不对外。手势回调里也要调用，所以都是 worklet。
+// 几处共用的数值计算，不对外。手势回调里也要调用，所以都是 worklet。
 
 /** 夹在 min 和 max 之间 */
 export function clamp(value: number, min: number, max: number): number {

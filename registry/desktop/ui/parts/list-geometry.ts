@@ -1,7 +1,7 @@
 export type Rect = { left: number; top: number; width: number; height: number };
 
-// 大小固定的行、格子排在哪里。滚动时画哪几行、方向键去哪一项、框选碰到了谁，都从这里算，
-// 不用去页面上量，没画出来的也算得到。不依赖界面，测试直接加载这个文件
+// 大小固定的行、格子排在哪里。要用位置的都从这里算，不用去页面上量，
+// 没画出来的也算得到。不依赖界面，测试直接加载这个文件
 
 /** 一组：上面的标题占多高，下面有几项。没有分组的就是一组，标题高 0 */
 export type Section = { header: number; count: number };

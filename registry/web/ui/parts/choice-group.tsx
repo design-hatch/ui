@@ -19,7 +19,7 @@ import { Field, type FieldTexts } from "@/components/ui/parts/field";
 import { cx } from "@/components/ui/lib";
 import { useFieldValue } from "@/components/ui/parts/use-field-value";
 
-// 单选和选项卡片共用：整组的标题、说明和错误，选中的是哪个，交上去的是什么
+// 单选和选项卡片共用的部分
 
 /** 一组选项都有的参数 */
 export type ChoiceGroupProps = Omit<FieldTexts, "on"> & {

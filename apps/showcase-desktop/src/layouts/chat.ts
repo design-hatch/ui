@@ -1,6 +1,6 @@
 import { minutesBetween } from "./when-text.ts";
 
-// 会话里的消息怎么分组、怎么写成一行。不依赖界面，测试直接加载这个文件
+// 会话里的消息，数据和规则。不依赖界面，测试直接加载这个文件
 
 export type ChatMessage = {
   id: string;

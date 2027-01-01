@@ -12,8 +12,7 @@ import { type ComponentType, createElement, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { createServer, type ViteDevServer } from "vite";
 
-// 不开浏览器，把示例和页面渲染成 HTML 来查。一打开就报错、标题和 id 写重了、图标按钮忘了写名称，
-// 都不用等有人点进那一页才发现
+// 不开浏览器，把示例和页面渲染成 HTML 来查，不用等有人点进那一页才发现问题
 
 type Provider = ComponentType<{ platform: string; children: ReactNode }>;
 

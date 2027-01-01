@@ -5,7 +5,7 @@ import { basename } from "node:path";
 import type { Readable, Writable } from "node:stream";
 import { setTimeout as sleep } from "node:timers/promises";
 
-// 开无界面 Chrome：全机排队、收发调试消息、脚本不管怎么结束都关掉。给 browser.ts 和 mine.ts 用，
+// 无界面 Chrome 从打开到关掉都在这里。给 browser.ts 和 mine.ts 用，
 // 自己写操作脚本用 browser.ts 的 open()，不直接用这里。
 
 const CHROME =

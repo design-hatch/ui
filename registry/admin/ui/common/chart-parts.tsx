@@ -12,7 +12,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { cx } from "@/components/ui/lib";
 import { Skeleton } from "@/components/ui/skeleton";
 
-// 几种图表共用的：颜色、外框、给读屏的数据表、键盘。
+// 图表共用的部分。
 // 每张图对读屏来说是一张图，念 label，数值在后面看不见的表格里；用键盘时整张图停一次 Tab，方向键移到各处
 
 /** 图表颜色的编号，对应设计里的 chart-1 到 chart-8 */

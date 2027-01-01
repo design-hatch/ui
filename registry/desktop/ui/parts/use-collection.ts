@@ -227,8 +227,8 @@ type RowProps = {
 
 const ROLES = { grid: "row", listbox: "option", tree: "treeitem" } as const;
 
-// 列表、表格、树、文件宫格共用的选中、键盘、改名、拖动、框选，和长列表只画看得见的。
-// 规则都在 selection.ts、list-keys.ts、list-geometry.ts 里，这里只接上 React 和页面。
+// 列表、表格、树、文件宫格共用的操作，和长列表只画看得见的。
+// 规则都在不碰界面的文件里，这里只接上 React 和页面。
 // 最简单的用法看 list-item.tsx 的 List
 
 /** 这么多以内全部画出来，不看滚到哪里 */

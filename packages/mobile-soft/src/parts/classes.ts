@@ -1,6 +1,6 @@
 import { mergeClasses } from "../common/lib";
 
-// 组件接外面传来的类名时用的几个小函数
+// 组件接外面传来的类名时用
 
 /** 外面没传时原样返回内部拼好的类名，传了才合并去重 */
 export function withClasses(base: string, extra: string | undefined): string {

@@ -1,6 +1,6 @@
 import type { JSONContent } from "@tiptap/react";
 
-// 从正文里数字数、取大纲。正文存成 Tiptap 的 JSON。不依赖界面，测试直接加载这个文件
+// 从正文里算出来的东西。正文存成 Tiptap 的 JSON。不依赖界面，测试直接加载这个文件
 
 /** 一篇文档的正文 */
 export type DocumentContent = JSONContent;

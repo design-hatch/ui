@@ -1,4 +1,4 @@
-// 轮播里能算的部分：每一张停在哪、现在翻到了第几张。不引用会在 Node 里加载不了的包，test/ 里直接测。
+// 轮播里能算的部分。不引用会在 Node 里加载不了的包，test/ 里直接测。
 
 /** 把第几张收到 0 和最后一张之间，一张都没有时是 0 */
 export function clampPage(page: number, count: number): number {

@@ -1,4 +1,4 @@
-// 找出 registry/<端>/ui/ 或组件库 src/ 里的源码。里面只有一层目录：对外的组件按分类放，另有两个不登记的目录。
+// 找出 registry/<端>/ui/ 或组件库 src/ 里的源码。里面只有一层目录：对外的组件按分类放，不登记的另放。
 import { readdirSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import type { Catalog } from "./config.ts";

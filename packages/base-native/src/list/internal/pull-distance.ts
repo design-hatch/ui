@@ -1,4 +1,4 @@
-// 下拉刷新里能算的部分：Android 上手指往下拖时撑开多少。test/ 里直接测。手势回调里也要调用，所以是 worklet。
+// 下拉刷新里能算的部分。test/ 里直接测。手势回调里也要调用，所以是 worklet。
 
 /** Android 上手指走多少、内容走多少，和 iOS 的手感接近 */
 const RESISTANCE = 0.5;

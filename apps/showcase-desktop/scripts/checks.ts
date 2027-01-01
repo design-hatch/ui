@@ -1,6 +1,6 @@
 import type { Page, Point } from "./browser.ts";
 
-// check-demos.ts 和 check-screens.ts 共用的：没有名字的控件、对比度不够的文字、逐个按按钮。
+// check-demos.ts 和 check-screens.ts 共用的检查。
 
 /** 要有名字的角色。前面是标准的，后面几个是 Chrome 给原生控件起的 */
 const CONTROLS = new Set([

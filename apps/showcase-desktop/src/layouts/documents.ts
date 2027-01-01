@@ -1,4 +1,4 @@
-// 收件箱里的一份文件长什么样，和怎么筛选、排序、写成字。不依赖界面，测试直接加载这个文件
+// 收件箱里的文件，数据和规则。不依赖界面，测试直接加载这个文件
 
 export const STATUSES = ["待审核", "进行中", "已完成", "已过期"] as const;
 export type DocumentStatus = (typeof STATUSES)[number];

@@ -1,4 +1,4 @@
-// 邮件列表怎么排、怎么筛。不依赖界面，测试直接加载这个文件
+// 邮件列表的数据和规则。不依赖界面，测试直接加载这个文件
 
 export type MailFile = { name: string; bytes: number };
 export type Mail = {

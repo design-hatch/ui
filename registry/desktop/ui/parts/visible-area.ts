@@ -3,7 +3,7 @@ import { type Layout, scrollToShow } from "@/components/ui/parts/list-geometry";
 /** 从 body 的左上角量起，现在看得见的是哪一段，和 body 有多宽 */
 export type Area = { top: number; height: number; width: number };
 
-// 在页面上量滚到了哪里、把一项滚到看得见。body 是放各项的那一层，滚动的是它外面的哪一层不用管
+// 要在页面上量的滚动位置。body 是放各项的那一层，滚动的是它外面的哪一层不用管
 
 /** 外面会裁掉内容的几层，从里到外。整个页面不算，它按窗口的大小算 */
 export function framesOf(body: HTMLElement): HTMLElement[] {

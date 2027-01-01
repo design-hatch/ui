@@ -1,4 +1,4 @@
-// 气泡放在目标的哪一边、箭头指着哪里。不引用会在 Node 里加载不了的包，test/ 里直接测。
+// 气泡摆放里能算的部分。不引用会在 Node 里加载不了的包，test/ 里直接测。
 
 /** 气泡在目标的哪一边 */
 export type BubbleSide = "top" | "bottom" | "left" | "right";
