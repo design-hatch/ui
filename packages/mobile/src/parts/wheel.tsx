@@ -3,6 +3,8 @@ import { StyleSheet, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { haptic } from "@ui/base-native/haptics";
+import { cx } from "../common/lib";
+import { Text } from "../common/text";
 import {
   type ByDistance,
   useWheel,
@@ -10,9 +12,6 @@ import {
   type WheelOptions,
   type WheelRows,
 } from "./use-wheel";
-import { cx } from "../common/lib";
-import { motion } from "../common/motion";
-import { Text } from "../common/text";
 
 /** 选中的一行 52，上下各两行，44 和 36，一共 212 */
 const ROWS: WheelRows = [52, 44, 36];
@@ -44,7 +43,6 @@ export type WheelProps = Pick<WheelOptions, "items" | "index" | "onChange"> & {
 /** 滚轮的一列，选择器用。选中行的底色由选择器画，几列共用一条 */
 export function Wheel({ items, index, onChange, unit, width, edge }: WheelProps) {
   const { gesture, wheel, height, slots, position } = useWheel({
-    motion,
     rows: ROWS,
     items,
     index,

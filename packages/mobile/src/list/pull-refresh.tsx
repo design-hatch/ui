@@ -8,7 +8,6 @@ import { haptic } from "@ui/base-native/haptics";
 import { ArrowDownIcon, ArrowUpIcon } from "../common/icons";
 import { cx, useColor } from "../common/lib";
 import { ListStatus } from "../parts/list-status";
-import { motion } from "../common/motion";
 import { Spinner } from "../feedback/spinner";
 import { StatusIcon } from "../feedback/status-icon";
 
@@ -25,7 +24,7 @@ const LABELS: Record<PullPhase, string> = {
 
 export type PullRefreshProps = Omit<
   BasePullRefreshProps,
-  "motion" | "statusHeight" | "status" | "onReady" | "onRefresh"
+  "statusHeight" | "status" | "onReady" | "onRefresh"
 > & {
   /**
    * 松手以后调用。返回的 Promise 完成就显示“已更新”，出错就显示“刷新失败”。
@@ -47,7 +46,6 @@ export function PullRefresh({ className, ...props }: PullRefreshProps) {
     <View className={cx("flex-1 overflow-hidden", className)}>
       <BasePullRefresh
         {...props}
-        motion={motion}
         statusHeight={OPEN}
         status={(phase) => <Status phase={phase} />}
         onReady={() => haptic("threshold")}

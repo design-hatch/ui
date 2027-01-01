@@ -4,7 +4,6 @@ import { GestureDetector } from "react-native-gesture-handler";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { type SliderRange, useSlider } from "../parts/use-slider";
 import { cx } from "../common/lib";
-import { motion } from "../common/motion";
 import { Text } from "../common/text";
 import { useDisabled } from "../common/environment";
 
@@ -63,7 +62,6 @@ export function Slider<Value extends number | SliderRange>({
   const count = values.length;
   const text = formatValue ? formatValue(value) : values.join("–");
   const slider = useSlider({
-    motion,
     value,
     onValueChange,
     min,

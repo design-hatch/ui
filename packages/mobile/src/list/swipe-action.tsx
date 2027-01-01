@@ -8,7 +8,6 @@ import { usePressable } from "@ui/base-native/pressable";
 import { useSwipeRow } from "../parts/use-swipe-row";
 import { TrashIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
-import { motion } from "../common/motion";
 import { PressLayer } from "../common/press-layer";
 import { Text } from "../common/text";
 
@@ -133,7 +132,6 @@ export function SwipeAction({
 }: SwipeActionProps) {
   const canDelete = onDelete !== undefined;
   const swipe = useSwipeRow({
-    motion,
     button: BUTTON,
     confirm: CONFIRM,
     actions,

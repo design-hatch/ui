@@ -2,7 +2,6 @@ import { View } from "react-native";
 import Animated, { useAnimatedProps } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 import { cx, type IconComponent, useColor } from "../common/lib";
-import { motion } from "../common/motion";
 import { type ProgressState, useProgress } from "../common/use-progress";
 import { StatusIcon } from "./status-icon";
 import { Text } from "../common/text";
@@ -43,7 +42,6 @@ export function ProgressRing({
   className,
 }: ProgressRingProps) {
   const { percent, animated } = useProgress({
-    motion,
     value,
     state,
   });

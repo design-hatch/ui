@@ -15,7 +15,7 @@ import {
   packedProblems,
 } from "../src/boundaries.ts";
 import { root } from "../src/items.ts";
-import { loadLibraries, NOT_REFINED } from "../src/libraries.ts";
+import { loadLibraries } from "../src/libraries.ts";
 
 /** 下面造的例子都按移动端的写 */
 const { name: BASE, dir: BASE_DIR } = NATIVE;
@@ -340,7 +340,7 @@ test("例外的文件还在直接用，改好了就从例外里去掉", () => {
   );
 });
 
-for (const { name } of libraries.filter((library) => !NOT_REFINED.includes(library.name)))
+for (const { name } of libraries)
   test(`${name}：文件名、组件名、参数名和取值里没有业务词`, () => {
     assert.deepEqual(businessNames(filesOf(`packages/${name}`)), []);
   });

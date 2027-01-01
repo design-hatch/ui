@@ -7,11 +7,9 @@ import {
   type ViewStyle,
 } from "react-native";
 import { type AnimatedStyle, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import type { Motion } from "@ui/base-native/motion";
+import { move, usePresence } from "../common/motion";
 
 export type DropdownOptions = {
-  /** 动效 */
-  motion: Motion;
   /** 是不是展开着，由使用方控制 */
   visible: boolean;
   /** 点遮罩、按 Android 返回键都会调用 */
@@ -39,11 +37,10 @@ export type Dropdown = {
 };
 
 /** 从一条栏的下沿往下展开的面板，不盖住那条栏，所以不用 Overlay。规格见 docs/mobile/behavior.md */
-export function useDropdown({ motion, visible, onClose, tallest }: DropdownOptions): Dropdown {
+export function useDropdown({ visible, onClose, tallest }: DropdownOptions): Dropdown {
   const { height: screen } = useWindowDimensions();
   const [area, setArea] = useState(screen);
-  const { mounted, progress } = motion.usePresence(visible);
-  const { move } = motion;
+  const { mounted, progress } = usePresence(visible);
 
   useEffect(() => {
     if (!visible) return;

@@ -5,7 +5,6 @@ import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { type CropArea, useCrop } from "../parts/use-crop";
 import { Cutout, type Frame, type Size } from "../common/cutout";
 import { cx } from "../common/lib";
-import { motion } from "../common/motion";
 import { Text } from "../common/text";
 import { WIDEST } from "../common/use-sides";
 
@@ -106,7 +105,7 @@ function Cropper({
     height,
   };
 
-  const crop = useCrop({ motion, imageSize, frame, aspect, maxZoom, onCropChange });
+  const crop = useCrop({ imageSize, frame, aspect, maxZoom, onCropChange });
   // 先取出来：整个 crop 带进动画样式，会把手势也复制到界面线程
   const { touching } = crop;
   const lines = useAnimatedStyle(() => ({ opacity: touching.get() }));

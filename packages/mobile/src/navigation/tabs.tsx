@@ -3,7 +3,6 @@ import { useTabStrip } from "../parts/use-tab-strip";
 import { type LayoutChangeEvent, Pressable, ScrollView, View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { cx } from "../common/lib";
-import { motion } from "../common/motion";
 import { Text } from "../common/text";
 import { useDisabled } from "../common/environment";
 
@@ -48,7 +47,7 @@ export function Tabs<Value extends string>({
   testID,
 }: TabsProps<Value>) {
   const scrolls = variant === "scroll";
-  const { position, measure, scroller } = useTabStrip({ motion, value, scrolls });
+  const { position, measure, scroller } = useTabStrip({ value, scrolls });
   const slide = useAnimatedStyle(() => ({
     opacity: position.get() < 0 ? 0 : 1,
     transform: [{ translateX: position.get() }],

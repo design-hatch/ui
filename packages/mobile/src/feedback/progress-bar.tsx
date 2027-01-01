@@ -1,7 +1,6 @@
 import { View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { cx } from "../common/lib";
-import { motion } from "../common/motion";
 import { type ProgressState, useProgress } from "../common/use-progress";
 import { StatusIcon } from "./status-icon";
 import { Text } from "../common/text";
@@ -37,7 +36,6 @@ export function ProgressBar({
   className,
 }: ProgressBarProps) {
   const { percent, animated } = useProgress({
-    motion,
     value,
     state,
   });

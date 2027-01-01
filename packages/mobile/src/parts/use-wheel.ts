@@ -14,7 +14,7 @@ import {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import type { Motion } from "@ui/base-native/motion";
+import { move } from "../common/motion";
 import { clamp, resist } from "./range";
 import {
   itemAt,
@@ -30,8 +30,6 @@ import {
 export type { WheelRows } from "./wheel-math";
 
 export type WheelOptions = {
-  /** 动效：点一行、从外面换值时用它的 move */
-  motion: Motion;
   /** 每一行画多高，写成模块里的常量。手指走过旁边一行的高度，就滚过一项 */
   rows: WheelRows;
   /** 每一项显示的文字，从上往下排 */
@@ -67,13 +65,7 @@ export type WheelState = {
 };
 
 /** 接着手指的速度滑到 to，慢慢停下 */
-function spin(
-  from: number,
-  to: number,
-  speed: number,
-  rowHeight: number,
-  move: Motion["move"],
-): number {
+function spin(from: number, to: number, speed: number, rowHeight: number): number {
   "worklet";
   const timing = wheelSpin(to - from, speed, rowHeight);
   if (!timing) return move(to);
@@ -91,15 +83,7 @@ function spin(
 }
 
 /** 滚轮的一列怎么滚、停在哪。规格见 docs/mobile/behavior.md */
-export function useWheel({
-  motion,
-  rows,
-  items,
-  index,
-  onChange,
-  onTick,
-}: WheelOptions): WheelState {
-  const { move } = motion;
+export function useWheel({ rows, items, index, onChange, onTick }: WheelOptions): WheelState {
   const last = items.length - 1;
   const height = wheelHeight(rows);
   const rowHeight = rows[1];
@@ -116,7 +100,7 @@ export function useWheel({
     target.current = index;
     touched.set(false);
     position.set(move(index));
-  }, [index, releases, position, touched, move]);
+  }, [index, releases, position, touched]);
   const choose = (next: number) => {
     target.current = next;
     setReleases((count) => count + 1);
@@ -171,7 +155,7 @@ export function useWheel({
         speed: speed.get(),
         last,
       });
-      position.set(tapped ? move(to) : spin(from, to, speed.get(), rowHeight, move));
+      position.set(tapped ? move(to) : spin(from, to, speed.get(), rowHeight));
       scheduleOnRN(choose, to);
     },
   });

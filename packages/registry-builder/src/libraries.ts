@@ -20,12 +20,6 @@ export type Library = {
   };
 };
 
-/**
- * 还没照“什么能进组件库”改过的端，业务词和注释先不查，改好一个去掉一个。
- * 标准见 docs/structure.md 的“什么能进组件库”
- */
-export const NOT_REFINED: readonly string[] = ["admin", "desktop", "web"];
-
 export async function loadLibraries(): Promise<Library[]> {
   const base = resolve(root, "packages");
   const libraries: Library[] = [];
