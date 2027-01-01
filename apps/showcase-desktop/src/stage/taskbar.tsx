@@ -1,7 +1,7 @@
 import { ChevronUp, Folder, Globe, LayoutGrid, Mail, Search, Wifi } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
-import { BrandLogo } from "@ui/desktop/brand-logo";
 import { cx, focusInner } from "@ui/desktop/lib";
+import { BrandLogo } from "../components/brand-logo";
 import { NOW } from "../samples/now";
 
 const APPS = [LayoutGrid, Search, Folder, Globe, Mail];

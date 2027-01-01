@@ -1,4 +1,4 @@
-import { cx } from "../common/lib.ts";
+import { cx } from "@ui/desktop/lib";
 
 const SIZES = {
   16: { box: "size-4 rounded-ui-sm", mark: 10 },
@@ -32,8 +32,7 @@ export type BrandLogoProps = {
 
 /**
  * 品牌标志 BrandLogo：旁边要写应用的名称，所以读屏跳过标志本身。
- * 现在画的是共享库默认的商标，照 design/foundations/logos/brand/symbol.svg。
- * 项目换成自己的应用图标时改这个文件，用到它的地方会一起变
+ * 现在画的是共享库默认的商标，照 design/foundations/logos/brand/symbol.svg，项目换成自己的应用图标
  */
 export function BrandLogo(props: BrandLogoProps) {
   const base = "inline-flex shrink-0 items-center justify-center";

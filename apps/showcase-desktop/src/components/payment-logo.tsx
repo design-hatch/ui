@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { ALIPAY_LOGO } from "../parts/payment-logo-images.ts";
+import { ALIPAY_LOGO } from "./payment-logo-images";
 
 export type PaymentMethod = "wechatpay" | "alipay";
 

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { BrandLogo } from "@ui/desktop/brand-logo";
 import { Button } from "@ui/desktop/button";
 import { useFocusKeep } from "@ui/desktop/focus-return";
 import { cx, noDrag } from "@ui/desktop/lib";
 import { ProgressBar } from "@ui/desktop/progress-bar";
+import { BrandLogo } from "../components/brand-logo";
 
 /**
  * 启动画面：1 秒内能打开的就不显示。没有标题栏，也不能拖动。

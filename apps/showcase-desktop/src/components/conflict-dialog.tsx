@@ -1,10 +1,13 @@
 import { ActionRow } from "@ui/desktop/action-row";
 import { Dialog, DialogClose, DialogSubmit } from "@ui/desktop/dialog";
-import { dayText, type DocumentItem } from "./documents";
-import { fileSize } from "./file-size";
 
-/** 一个版本：谁在什么时候改的、多大 */
-export type Version = Pick<DocumentItem, "owner" | "modified" | "size">;
+/** 一个版本，文字都写好了传进来 */
+export type Version = {
+  /** 什么时候改的，例如“今天 14:20” */
+  time: string;
+  /** 谁改的、多大，例如“李四 · 12 KB” */
+  detail: string;
+};
 
 export type ConflictDialogProps = {
   open: boolean;
@@ -15,7 +18,8 @@ export type ConflictDialogProps = {
   mine: Version;
   /** 别处改过的那一份 */
   theirs: Version;
-  now: string;
+  /** 哪一份更新 */
+  latest: "mine" | "theirs";
   /** 没做成时返回原因，对话框留着 */
   onResolve: (keep: "both" | "latest") => Promise<string | undefined>;
   /** 处理完，打开它的“1 项有冲突”就没了，焦点放到哪里 */
@@ -29,11 +33,10 @@ export function ConflictDialog({
   name,
   mine,
   theirs,
-  now,
+  latest,
   onResolve,
   focusAfterClose,
 }: ConflictDialogProps) {
-  const latest = mine.modified >= theirs.modified ? "mine" : "theirs";
   return (
     <Dialog
       open={open}
@@ -51,8 +54,8 @@ export function ConflictDialog({
       focusAfterClose={focusAfterClose}
     >
       <ul className="grid grid-cols-2 gap-3">
-        <VersionCard source="这台电脑" version={mine} latest={latest === "mine"} now={now} />
-        <VersionCard source="另一份" version={theirs} latest={latest === "theirs"} now={now} />
+        <VersionCard source="这台电脑" version={mine} latest={latest === "mine"} />
+        <VersionCard source="另一份" version={theirs} latest={latest === "theirs"} />
       </ul>
     </Dialog>
   );
@@ -60,15 +63,13 @@ export function ConflictDialog({
 
 function VersionCard({
   source,
-  version: { owner, modified, size },
+  version: { time, detail },
   latest,
-  now,
 }: {
   /** 哪一份，例如“这台电脑” */
   source: string;
   version: Version;
   latest: boolean;
-  now: string;
 }) {
   return (
     <li className="flex min-w-0 flex-col gap-0.5 rounded-ui-md bg-ui-bg-sunken p-3 forced-colors:border">
@@ -80,12 +81,8 @@ function VersionCard({
           </span>
         )}
       </span>
-      <span className="text-ui-sm font-ui-medium wrap-anywhere text-ui-text-primary">
-        {dayText(modified, now)}
-      </span>
-      <span className="text-ui-xs wrap-anywhere text-ui-text-secondary">
-        {owner} · {fileSize(size)}
-      </span>
+      <span className="text-ui-sm font-ui-medium wrap-anywhere text-ui-text-primary">{time}</span>
+      <span className="text-ui-xs wrap-anywhere text-ui-text-secondary">{detail}</span>
     </li>
   );
 }

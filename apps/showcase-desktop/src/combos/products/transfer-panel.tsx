@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "@ui/desktop/button";
-import { type Transfer, TransferItem, TransferPanel } from "@ui/desktop/transfer-panel";
+import { type Transfer, TransferItem, TransferPanel } from "../../components/transfer-panel";
 import { Row } from "../../row";
 
 const TRANSFER_MB = 1024 * 1024;

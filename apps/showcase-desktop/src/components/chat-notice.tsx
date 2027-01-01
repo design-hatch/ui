@@ -1,9 +1,7 @@
-"use client";
-
 import { ArrowDown } from "lucide-react";
 import { useRef } from "react";
-import { useFocusReturn } from "../common/focus-return.ts";
-import { cx, focusOuter, layer, layerHover } from "../common/lib.ts";
+import { useFocusReturn } from "@ui/desktop/focus-return";
+import { cx, focusOuter, layer, layerHover } from "@ui/desktop/lib";
 
 export type ChatNoticeProps = {
   /** 写好的文字。时间写成“今天 14:28”“昨天 14:28”“12 月 23 日 14:28”，不是今年的加上年份 */

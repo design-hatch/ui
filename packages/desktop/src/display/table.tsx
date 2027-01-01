@@ -13,7 +13,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { Avatar } from "./avatar.tsx";
 import { Checkbox } from "../form/checkbox.tsx";
 import { PageState } from "../feedback/page-state.tsx";
 import { contentSelected, cx, type IconComponent, layer } from "../common/lib.ts";
@@ -51,7 +50,10 @@ export type TableColumn<Row> = {
   sortFirst?: "asc" | "desc";
   /** 次要的列，表格变窄时从后往前先藏。都放不下时，不标的也会从后往前藏，名称一直留着 */
   minor?: boolean;
-  /** 这一格放什么：NameCell、PersonCell、Tag，或者一段字。没有值时返回 null，会写“—” */
+  /**
+   * 这一格放什么：NameCell、Tag、头像加姓名，或者一段字。没有值时返回 null，会写“—”。
+   * 不能选的行，放的东西整个变淡、字换成禁用的颜色：单独的一段字写上 data-plain，不然会淡两次
+   */
   render: (row: Row) => ReactNode;
 };
 
@@ -559,13 +561,3 @@ export function NameCell({ icon: Icon, children }: { icon?: IconComponent; child
     </>
   );
 }
-
-/** 人这一格：头像和姓名 */
-export const PersonCell = ({ name, src }: { name: string; src?: string }) => (
-  <>
-    <Avatar size="sm" name={name} src={src} />
-    <span data-plain className="truncate">
-      {name}
-    </span>
-  </>
-);

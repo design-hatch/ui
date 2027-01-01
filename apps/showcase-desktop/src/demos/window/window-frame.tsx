@@ -1,7 +1,6 @@
 import { ArrowUpDown, CloudCheck, ListFilter, PanelLeft, PanelRight, Plus } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Badge } from "@ui/desktop/badge";
-import { BrandLogo } from "@ui/desktop/brand-logo";
 import { Button } from "@ui/desktop/button";
 import { MenuItem } from "@ui/desktop/dropdown-menu";
 import { IconButton } from "@ui/desktop/icon-button";
@@ -15,6 +14,7 @@ import { StatusBar, StatusBarItem } from "@ui/desktop/status-bar";
 import { BackForward, TitleBar } from "@ui/desktop/title-bar";
 import { Toolbar } from "@ui/desktop/toolbar";
 import { WindowFrame, type WindowFrameProps } from "@ui/desktop/window-frame";
+import { BrandLogo } from "../../components/brand-logo";
 import { NAVIGATION } from "../../samples/navigation";
 
 const windowFrameCard = "rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm";

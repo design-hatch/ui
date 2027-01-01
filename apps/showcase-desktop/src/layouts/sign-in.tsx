@@ -1,5 +1,4 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
-import { BrandLogo } from "@ui/desktop/brand-logo";
 import { Button } from "@ui/desktop/button";
 import { Checkbox } from "@ui/desktop/checkbox";
 import { Divider } from "@ui/desktop/divider";
@@ -8,6 +7,7 @@ import { PasswordField } from "@ui/desktop/password-field";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { TextField } from "@ui/desktop/text-field";
 import { toast } from "@ui/desktop/toast";
+import { BrandLogo } from "../components/brand-logo";
 import { LinkButton } from "./link-button";
 import { emailProblem } from "./sign-in-email";
 import { NOT_SENT, type Submit, useSubmit } from "./use-submit";

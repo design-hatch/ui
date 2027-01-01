@@ -8,9 +8,9 @@ import {
   DialogSubmit,
 } from "@ui/desktop/dialog";
 import { TextField } from "@ui/desktop/text-field";
+import { PickList } from "../components/pick-list";
 import type { Documents, StoredDocument } from "./document-store";
 import { nameProblem } from "./documents";
-import { PickList } from "./pick-list";
 import { FILE_ICONS } from "./editor-pane";
 
 /**

@@ -1,13 +1,10 @@
-"use client";
-
 import { Folder } from "lucide-react";
 import { type ComponentProps, useMemo } from "react";
-import { ImageFill } from "../common/image-fill.tsx";
-import { cx, type IconComponent } from "../common/lib.ts";
-import { iconOfFile } from "../parts/file-icon.ts";
-import { FileLabel } from "../common/file-label.tsx";
-import { itemDrop } from "../parts/item-look.ts";
-import { Grid, type GridGroup, GridItem, type GridProps, GridTitle } from "./grid.tsx";
+import { FileLabel } from "@ui/desktop/file-label";
+import { Grid, type GridGroup, GridItem, type GridProps, GridTitle } from "@ui/desktop/grid";
+import { ImageFill } from "@ui/desktop/image-fill";
+import { cx, type IconComponent } from "@ui/desktop/lib";
+import { iconOfFile } from "./file-icon";
 
 export type FileContent = {
   /** 带后缀的文件名，图标按后缀选 */
@@ -55,7 +52,8 @@ export function FileItem({
       {...rest}
       selected={selected}
       disabled={disabled}
-      className={cx(dropping && itemDrop, cut && "opacity-50", className)}
+      dropping={dropping}
+      className={cx(cut && "opacity-50", className)}
     >
       {src === undefined ? (
         <span className="flex h-24 w-full shrink-0 items-center justify-center">

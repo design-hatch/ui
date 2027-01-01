@@ -8,7 +8,7 @@ import {
   FileText,
   FileVideoCamera,
 } from "lucide-react";
-import type { IconComponent } from "../common/lib.ts";
+import type { IconComponent } from "@ui/desktop/lib";
 
 const ICONS: readonly [IconComponent, string][] = [
   [FileSpreadsheet, "xlsx xls csv numbers ods tsv"],

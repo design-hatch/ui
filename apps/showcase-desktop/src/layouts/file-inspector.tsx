@@ -3,17 +3,17 @@ import { ColorField, type ColorFieldProps } from "@ui/desktop/color-field";
 import { nameProblem, splitName } from "@ui/desktop/file-name";
 import { isComposing } from "@ui/desktop/lib";
 import { NumberField } from "@ui/desktop/number-field";
+import { usePlatform } from "@ui/desktop/platform";
 import {
-  PropertyEmpty,
   PropertyGroup,
   PropertyPanel,
   type PropertyPanelProps,
   PropertyRow,
   PropertySwitch,
 } from "@ui/desktop/property-panel";
-import { usePlatform } from "@ui/desktop/platform";
 import { TextField } from "@ui/desktop/text-field";
 import { toast } from "@ui/desktop/toast";
+import { PropertyEmpty } from "../components/property-empty";
 import { modifiedText } from "./documents";
 import { FILE_KINDS, type FileItem, itemDetail, kindOf } from "./files";
 import type { FileEdit, FilesState } from "./use-files";

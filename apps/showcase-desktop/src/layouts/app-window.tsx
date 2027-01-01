@@ -9,7 +9,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { BrandLogo } from "@ui/desktop/brand-logo";
 import { rememberPlace } from "@ui/desktop/focus-return";
 import { IconButton } from "@ui/desktop/icon-button";
 import { isComposing, isVisible } from "@ui/desktop/lib";
@@ -24,7 +23,8 @@ import {
   type AppSidebarProps,
   SidebarAccount,
   type SidebarSection,
-} from "./app-sidebar";
+} from "../components/app-sidebar";
+import { BrandLogo } from "../components/brand-logo";
 import {
   type Actions,
   APP_MENUS,

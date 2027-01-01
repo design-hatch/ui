@@ -10,9 +10,9 @@ import {
   useRef,
   useState,
 } from "react";
-import { BrandLogo } from "@ui/desktop/brand-logo";
 import { cx } from "@ui/desktop/lib";
 import { ariaShortcut, shortcutText } from "@ui/desktop/shortcut";
+import { BrandLogo } from "../components/brand-logo";
 import {
   APP_MENUS,
   type CommandId,

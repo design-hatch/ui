@@ -4,8 +4,8 @@ import { DropdownMenu, MenuChoices } from "@ui/desktop/dropdown-menu";
 import { FloatingPanel } from "@ui/desktop/floating-panel";
 import { IconButton } from "@ui/desktop/icon-button";
 import { cx, dragArea, focusOuter, layer, layerHover, noDrag } from "@ui/desktop/lib";
-import { MessageInput } from "@ui/desktop/message-input";
 import { Tag } from "@ui/desktop/tag";
+import { MessageInput } from "../components/message-input";
 
 const TOOLS = [
   { icon: Paperclip, label: "文件" },
@@ -85,7 +85,7 @@ export function QuickEntry({
       </div>
       <MessageInput
         ref={input}
-        aria-label="要记下的内容"
+        label="要记下的内容"
         hint="回车保存"
         sendLabel="保存"
         value={text}

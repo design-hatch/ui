@@ -14,8 +14,9 @@ import { Button } from "@ui/desktop/button";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
 import { IconButton } from "@ui/desktop/icon-button";
-import { NameCell, PersonCell, Table, type TableColumn, type TableSort } from "@ui/desktop/table";
+import { NameCell, Table, type TableColumn, type TableSort } from "@ui/desktop/table";
 import { Tag } from "@ui/desktop/tag";
+import { PersonCell } from "../../components/person-cell";
 import { Row } from "../../row";
 import {
   type InboxFile,

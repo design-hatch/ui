@@ -2,8 +2,8 @@ import { AtSign, Image, Paperclip, Smile } from "lucide-react";
 import { type RefObject, useRef, useState } from "react";
 import { DropdownMenu, MenuItem } from "@ui/desktop/dropdown-menu";
 import { IconButton } from "@ui/desktop/icon-button";
-import { MessageInput } from "@ui/desktop/message-input";
 import { Popover } from "@ui/desktop/popover";
+import { MessageInput } from "../components/message-input";
 import { messageText } from "./chat";
 import { fileSize, MB } from "./file-size";
 import type { Chat } from "./use-chat";
@@ -74,7 +74,7 @@ export function ChatComposer({
     <>
       <MessageInput
         ref={input}
-        aria-label={`发给${conversation.name}的消息`}
+        label={`发给${conversation.name}的消息`}
         value={draft.text}
         onValueChange={(text) => {
           setProblem(undefined);

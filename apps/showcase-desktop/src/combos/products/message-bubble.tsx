@@ -2,7 +2,7 @@ import { Copy, Ellipsis, Reply } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { DropdownMenu, MenuItem } from "@ui/desktop/dropdown-menu";
 import { IconButton } from "@ui/desktop/icon-button";
-import { MessageBubble } from "@ui/desktop/message-bubble";
+import { MessageBubble } from "../../components/message-bubble";
 import { Row } from "../../row";
 
 const BUBBLE_FILE = { name: "项目计划.pdf", size: "2.4 MB" };

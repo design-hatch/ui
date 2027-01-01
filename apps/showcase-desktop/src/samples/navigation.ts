@@ -1,5 +1,5 @@
 import { Calendar, Folder, History, Inbox, Star } from "lucide-react";
-import type { SidebarSection } from "../layouts/app-sidebar";
+import type { SidebarSection } from "../components/app-sidebar";
 import { DOCUMENTS } from "./documents";
 
 /** 没处理完的有几份，写在“收件箱”旁边。标题旁边的 128 是总数 */

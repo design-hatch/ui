@@ -1,6 +1,5 @@
 import { FileText, Image, Search, Sheet } from "lucide-react";
 import type { CSSProperties } from "react";
-import { FileItem } from "@ui/desktop/file-item";
 import { FloatingPanel } from "@ui/desktop/floating-panel";
 import { Kbd } from "@ui/desktop/kbd";
 import { cx } from "@ui/desktop/lib";
@@ -8,6 +7,7 @@ import { RadioGroup } from "@ui/desktop/radio";
 import { SettingRow } from "@ui/desktop/setting-row";
 import { StatusIcon } from "@ui/desktop/status-icon";
 import { Switch } from "@ui/desktop/switch";
+import { FileItem } from "../components/file-item";
 import { useShortcutOf } from "./commands";
 import type { GuidePage } from "./guide";
 

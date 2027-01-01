@@ -3,7 +3,6 @@ import { useState } from "react";
 import { ColorField } from "@ui/desktop/color-field";
 import { NumberField } from "@ui/desktop/number-field";
 import {
-  PropertyEmpty,
   PropertyGroup,
   PropertyPanel,
   PropertyRow,
@@ -12,6 +11,7 @@ import {
 import { SegmentedControl } from "@ui/desktop/segmented-control";
 import { SelectField } from "@ui/desktop/select-field";
 import { TextField } from "@ui/desktop/text-field";
+import { PropertyEmpty } from "../../components/property-empty";
 import { Row } from "../../row";
 import { SWATCHES } from "../../samples/canvas-colors";
 

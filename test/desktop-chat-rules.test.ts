@@ -6,7 +6,11 @@ import {
   reservedFor,
   standsAlone,
 } from "../packages/desktop/src/parts/hotkey-rules.ts";
-import { breaksLine, pastesFiles, tallest } from "../packages/desktop/src/parts/message-text.ts";
+import {
+  breaksLine,
+  pastesFiles,
+  tallest,
+} from "../apps/showcase-desktop/src/components/message-text.ts";
 import { readKeys, writeShortcut } from "../packages/desktop/src/common/shortcut.ts";
 
 test("系统占着的组合各平台不同", () => {

@@ -1,6 +1,5 @@
 import { Bell, PanelLeft, Settings } from "lucide-react";
 import { useState } from "react";
-import { BrandLogo } from "@ui/desktop/brand-logo";
 import { MenuItem } from "@ui/desktop/dropdown-menu";
 import { IconButton } from "@ui/desktop/icon-button";
 import { MenuBar } from "@ui/desktop/menu-bar";
@@ -8,6 +7,7 @@ import type { Platform } from "@ui/desktop/platform";
 import { SearchField } from "@ui/desktop/search-field";
 import { BackForward, TitleBar, type TitleBarProps } from "@ui/desktop/title-bar";
 import { WindowFrame } from "@ui/desktop/window-frame";
+import { BrandLogo } from "../../components/brand-logo";
 
 const TITLE_BAR_PLATFORMS: [Platform, string][] = [
   ["mac", "macOS"],

@@ -224,6 +224,8 @@ export type GridItemProps = Omit<ComponentProps<"div">, "title"> & {
   children: ReactNode;
   /** 在 Grid 里不用传，由它的 selected 和 items 决定 */
   selected?: boolean;
+  /** 正拖着东西停在这一格上，松手就放进来。在 Grid 里也不用传 */
+  dropping?: boolean;
   disabled?: boolean;
   classNames?: GridItemClassNames;
 };
@@ -232,6 +234,7 @@ export type GridItemProps = Omit<ComponentProps<"div">, "title"> & {
 export function GridItem({
   children,
   selected = false,
+  dropping = false,
   disabled = false,
   className,
   classNames = {},
@@ -248,7 +251,7 @@ export function GridItem({
       className={mergeClasses(
         "relative min-w-0 rounded-ui-lg p-2 select-none",
         itemFocus,
-        row?.dropping
+        (row?.dropping ?? dropping)
           ? itemDrop
           : row?.rename
             ? "bg-ui-brand-muted"

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { BrandLogo } from "@ui/desktop/brand-logo";
 import { usePlatform } from "@ui/desktop/platform";
 import { TitleBar } from "@ui/desktop/title-bar";
 import { WindowFrame, type WindowFrameProps } from "@ui/desktop/window-frame";
+import { BrandLogo } from "../components/brand-logo";
 import { type Actions, CommandScope } from "./commands";
 import { WindowCommands } from "./window-commands";
 

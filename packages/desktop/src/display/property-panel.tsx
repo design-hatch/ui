@@ -1,7 +1,7 @@
 "use client";
 
 import { Collapsible } from "@base-ui/react/collapsible";
-import { ChevronDown, MousePointerClick } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { Children, type MouseEvent, type ReactNode, useLayoutEffect, useRef } from "react";
 import { Checkbox } from "../form/checkbox.tsx";
 import { cx, layer } from "../common/lib.ts";
@@ -14,7 +14,7 @@ export type PropertyPanelProps = {
   width?: number;
   /** 读屏念的名称 */
   "aria-label"?: string;
-  /** 几个 PropertyGroup；什么都没选中时放 PropertyEmpty */
+  /** 几个 PropertyGroup；什么都没选中时放一句说明 */
   children: ReactNode;
   /** 只用来排布，例如 h-full */
   className?: string;
@@ -198,11 +198,3 @@ export function PropertySwitch({ label, checked, onCheckedChange, disabled }: Pr
     </span>
   );
 }
-
-/** 什么都没选中时，代替那几组属性 */
-export const PropertyEmpty = ({ children = "选中内容后在这里修改" }: { children?: ReactNode }) => (
-  <div className="flex min-h-50 flex-col items-center justify-center gap-2 px-4 text-center">
-    <MousePointerClick size={24} className="text-ui-text-tertiary" />
-    <div className="text-ui-xs text-ui-text-secondary">{children}</div>
-  </div>
-);

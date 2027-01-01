@@ -1,4 +1,4 @@
-import { PaymentLogo } from "@ui/desktop/payment-logo";
+import { PaymentLogo } from "../../components/payment-logo";
 import { Row } from "../../row";
 
 export function PaymentLogoDemo() {

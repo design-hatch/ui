@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { ContextMenu } from "@ui/desktop/context-menu";
-import { MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
 import { DropCover } from "@ui/desktop/drop-zone";
-import { FileGrid, FileItem, type FileItemProps } from "@ui/desktop/file-item";
+import { MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
+import { FileGrid, FileItem, type FileItemProps } from "../../components/file-item";
 import { Row } from "../../row";
 import { FILES_LIST, FILES_MANY } from "../../samples/files-list";
 import { FILES_BROKEN, FILES_PICTURES } from "../../samples/files-pictures";

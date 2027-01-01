@@ -28,13 +28,14 @@ import {
   MenuGroup,
   MenuItem,
 } from "@ui/desktop/dropdown-menu";
-import { PageState } from "@ui/desktop/page-state";
 import { cx } from "@ui/desktop/lib";
+import { PageState } from "@ui/desktop/page-state";
 import { StatusBar, StatusBarItem } from "@ui/desktop/status-bar";
 import { toast } from "@ui/desktop/toast";
 import { Toolbar, type ToolbarTool } from "@ui/desktop/toolbar";
-import { TransferPanel, type TransferPanelProps } from "@ui/desktop/transfer-panel";
 import { useShortcut } from "@ui/desktop/use-shortcut";
+import { SelectionToolbar } from "../components/selection-toolbar";
+import { TransferPanel, type TransferPanelProps } from "../components/transfer-panel";
 import { CommandItems, useCommands, usePaletteEntries } from "./commands";
 import { ContentColumn } from "./content-column";
 import { modifiedText, toggled } from "./documents";
@@ -51,7 +52,6 @@ import {
 import { FileSortMenu, FolderView } from "./folder-view";
 import { NoResult } from "./no-result";
 import { PhotoViewer, type Picture, useFocusAfterViewer } from "./photo-viewer";
-import { SelectionToolbar } from "./selection-toolbar";
 import { shareEntries } from "./share-items";
 import { type FileActionProps, useFileActions } from "./use-file-actions";
 import { useWindowParts } from "./window-parts";

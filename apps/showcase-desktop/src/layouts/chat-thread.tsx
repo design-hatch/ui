@@ -9,14 +9,14 @@ import {
   useRef,
   useState,
 } from "react";
-import { ChatNotice } from "@ui/desktop/chat-notice";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
-import { PageState } from "@ui/desktop/page-state";
 import { IconButton } from "@ui/desktop/icon-button";
 import { cx } from "@ui/desktop/lib";
-import { MessageBubble } from "@ui/desktop/message-bubble";
+import { PageState } from "@ui/desktop/page-state";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
+import { ChatNotice } from "../components/chat-notice";
+import { MessageBubble } from "../components/message-bubble";
 import { type ChatMessage, chatBlocks, countAfter, lastKept, messageText, sentText } from "./chat";
 import { fileSize } from "./file-size";
 import { fullText } from "./when-text";

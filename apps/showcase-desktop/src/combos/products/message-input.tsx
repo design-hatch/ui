@@ -1,12 +1,12 @@
 import { AtSign, Image, Paperclip, Smile } from "lucide-react";
 import { useRef, useState } from "react";
 import { IconButton } from "@ui/desktop/icon-button";
-import { MessageBubble } from "@ui/desktop/message-bubble";
+import { MessageBubble } from "../../components/message-bubble";
 import {
   type MessageAttachment,
   MessageInput,
   type MessageInputProps,
-} from "@ui/desktop/message-input";
+} from "../../components/message-input";
 import { Row } from "../../row";
 
 const INPUT_TOOLS = [
@@ -87,7 +87,7 @@ function InputTry() {
         </MessageBubble>
       ))}
       <MessageInput
-        aria-label="试着发一条"
+        label="试着发一条"
         value={value}
         onValueChange={setValue}
         onSend={send}

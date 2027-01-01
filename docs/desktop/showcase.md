@@ -1,20 +1,28 @@
 # 桌面端：展示应用
 
-代码在 `apps/showcase-desktop/src/`，用 Vite + React。`demos/` 放示例，`layouts/` 放页面，照 `design/desktop/desktop-layouts.pen` 拼。
+代码在 `apps/showcase-desktop/src/`，用 Vite + React。`demos/` 放组件的示例，`components/` 放用组件拼的成品，`layouts/` 放页面，照 `design/desktop/desktop-layouts.pen` 拼。
 
 ## 谁能引用谁
 
 按用处分目录，引用只朝一个方向，`pnpm check` 会查。组件哪里都能引用，表里只写展示应用自己的文件：
 
-| 目录               | 放什么                                                                  | 能引用                         |
-| ------------------ | ----------------------------------------------------------------------- | ------------------------------ |
-| `layouts/`         | 页面，和页面自己的部件、逻辑                                            | 组件、同目录的文件             |
-| `samples/`         | 示例数据，和假装连服务器的 `fake-request.ts`                            | 页面里的类型和常量             |
-| `layouts/screens/` | 每类布局的登记，和 `*-window.tsx`：把示例数据、窗口外框、换屏接到页面上 | 页面、`samples/`、`stage/`     |
-| `stage/`           | 窗口外面的东西，见下面                                                  | 页面里的命令表                 |
-| `demos/`           | 组件示例                                                                | `samples/`、根目录的 `row.tsx` |
+| 目录               | 放什么                                                                  | 能引用                                        |
+| ------------------ | ----------------------------------------------------------------------- | --------------------------------------------- |
+| `components/`      | 用组件库拼的成品，不属于哪一屏                                          | 组件、同目录的文件                            |
+| `combos/`          | “组合”入口：成品的登记和示例                                            | `components/`、`samples/`、根目录的 `row.tsx` |
+| `layouts/`         | 页面，和页面自己的部件、逻辑                                            | 组件、`components/`、同目录的文件             |
+| `samples/`         | 示例数据，和假装连服务器的 `fake-request.ts`                            | 页面和成品里的类型、常量                      |
+| `layouts/screens/` | 每类布局的登记，和 `*-window.tsx`：把示例数据、窗口外框、换屏接到页面上 | 页面、`components/`、`samples/`、`stage/`     |
+| `stage/`           | 窗口外面的东西，见下面                                                  | 页面里的命令表、`components/`                 |
+| `demos/`           | 组件示例                                                                | `components/`、`samples/`、根目录的 `row.tsx` |
 
 根目录放展示应用自己的外壳。
+
+## 成品
+
+- `components/` 相当于项目自己的 `components/`，换个项目能原样拿走，所以不引用示例数据、页面和路由，时间、大小这类文字由页面写好再传进来。清单见[组件清单](components.md#不在组件库里的成品)。只有一个页面用的拼法写在那个页面旁边。
+- 新加一个成品：源码放 `components/`，在 `combos/products.ts` 里登记，示例放 `combos/products/` 里同名的文件。三处对不上、和组件重名，`pnpm check` 会报。
+- 拼不出来是组件库缺口子，先给容器补插槽、给控件补参数，不在成品里绕过去。
 
 ## 页面
 
@@ -32,7 +40,7 @@
 - 主窗口用 `app-window.tsx`，登录、更新、偏好设置这类大小固定的用 `small-window.tsx`。各屏从 `screens/` 里的 `in-window.tsx`、`in-small-window.tsx` 开始，只写中间的内容：轻提示和确认框两个都带着，主窗口的还接好了账号、通知和命令面板。启动画面直接放进 `WindowFrame`；托盘菜单、托盘面板、悬浮窗和快速输入自己就是一整个窗口，不套外框。
 - 外框长什么样由参数决定：没有侧边栏传 `groups={[]}`；编辑器、画布这种文档窗口传 `title`，左右放着两份的再传 `split`；内容自己又分成列表和详情的传 `threeColumns`；最右边再加一栏用 `inspector`。
 - 中间从 `content-column.tsx` 开始，标题行、横幅、卡片和状态栏都有位置。左边一列、右边是选中那一项的详情，用 `list-and-detail.tsx`。
-- 选中了几项，工具栏换成批量操作用 `selection-toolbar.tsx`。
+- 选中了几项，工具栏换成批量操作用 `components/selection-toolbar.tsx`。
 - 卡片里没有东西可放时：没有搜到用 `no-result.tsx`，没加载出来用 `load-error.tsx`，没有权限用 `forbidden.tsx`，还没有内容的直接写 `PageState`。
 - 窗口窄到多少收起什么，都在 `use-window-width.ts`；每一栏能拖多宽在 `pane-widths.ts`。页面里不另写数字。窗口变窄变宽时，写到一半的内容和焦点都不能丢。
 

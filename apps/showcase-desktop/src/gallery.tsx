@@ -1,28 +1,61 @@
 import { CatchBoundary, Link } from "@tanstack/react-router";
 import type { ComponentType } from "react";
 import catalog from "../../../packages/desktop/catalog";
+import { PRODUCTS } from "./combos/products";
 
-/** 分类，key 是 packages/desktop/src/ 里的目录名，顺序按 catalog.ts */
-export const CATEGORIES = Object.entries(catalog.groups).map(([key, { title, components }]) => ({
-  key,
-  title,
-  components: Object.entries(components).map(([name, { title }]) => ({ name, title })),
-}));
+type Entry = {
+  name: string;
+  title: string;
+  /** 示例在哪个文件 */
+  path: string;
+};
+type Category = { key: string; title: string; components: readonly Entry[] };
 
-export const findCategory = (key: string) => CATEGORIES.find((category) => category.key === key);
+/** 组件的分类，key 是 packages/desktop/src/ 里的目录名，顺序按 catalog.ts */
+export const CATEGORIES: readonly Category[] = Object.entries(catalog.groups).map(
+  ([key, { title, components }]) => ({
+    key,
+    title,
+    components: Object.entries(components).map(([name, { title }]) => ({
+      name,
+      title,
+      path: `./demos/${key}/${name}.tsx`,
+    })),
+  }),
+);
 
+/** 成品的分组，顺序按 combos/products.ts */
+export const PRODUCT_GROUPS: readonly Category[] = Object.entries(PRODUCTS).map(
+  ([title, items]) => ({
+    key: title,
+    title,
+    components: Object.entries(items).map(([name, title]) => ({
+      name,
+      title,
+      path: `./combos/products/${name}.tsx`,
+    })),
+  }),
+);
+
+const ALL = [...CATEGORIES, ...PRODUCT_GROUPS];
+
+/** 一个分类，或者一组成品：名字不重复 */
+export const findCategory = (key: string) => ALL.find((category) => category.key === key);
+
+/** 按名字找组件或成品：两样不重名 */
 export const findComponent = (name: string) =>
-  CATEGORIES.flatMap(({ key, components }) =>
-    components.map((component) => ({ ...component, group: key })),
-  ).find((component) => component.name === name);
+  ALL.flatMap(({ components }) => components).find((component) => component.name === name);
 
-/** demos/ 里的示例，分类目录和组件的一样，每个文件只导出一个组件，文件和组件同名。新增示例不用改这里 */
-const files = import.meta.glob<Record<string, ComponentType>>("./demos/*/*.tsx");
+/** 每个文件只导出一个组件，文件和组件、成品同名。新增示例不用改这里 */
+const files = import.meta.glob<Record<string, ComponentType>>([
+  "./demos/*/*.tsx",
+  "./combos/products/*.tsx",
+]);
 
 /** 打开那一页时才去取：哪个写坏了只有它自己打不开，别的照样能看 */
 async function loadDemo(name: string) {
   try {
-    const file = files[`./demos/${findComponent(name)?.group}/${name}.tsx`];
+    const file = files[findComponent(name)?.path ?? ""];
     const [Demo] = Object.values((await file?.()) ?? {});
     return { name, Demo };
   } catch (error) {
@@ -38,7 +71,7 @@ const Broken = ({ problem }: { problem: string }) => (
   </p>
 );
 
-/** 逐个排出组件的示例 */
+/** 逐个排出组件或成品的示例 */
 export function Gallery({ demos }: { demos: Awaited<ReturnType<typeof loadDemos>> }) {
   return (
     <div className="flex flex-col gap-10 p-6">
@@ -62,13 +95,13 @@ export function Gallery({ demos }: { demos: Awaited<ReturnType<typeof loadDemos>
   );
 }
 
-/** 首页：全部分类和组件 */
-export function CategoryList() {
+/** 目录：每个分类或分组一行，后面是里面的几个 */
+export function CategoryList({ categories }: { categories: readonly Category[] }) {
   return (
     <div className="flex flex-col gap-6 p-6">
-      {CATEGORIES.map(({ key, title, components }) => (
+      {categories.map(({ key, title, components }) => (
         <section key={key} className="flex items-start gap-6">
-          <h2 className="w-16 shrink-0 text-ui-md font-ui-medium">
+          <h2 className="w-28 shrink-0 text-ui-md font-ui-medium">
             <Link to="/components/$category" params={{ category: key }} className="hover:underline">
               {title}
             </Link>

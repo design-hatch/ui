@@ -1,9 +1,4 @@
-"use client";
-
-import { Collapsible } from "@base-ui/react/collapsible";
 import {
-  ChevronDown,
-  ChevronUp,
   CirclePause,
   CirclePlay,
   CircleX,
@@ -15,24 +10,17 @@ import {
   X,
 } from "lucide-react";
 import { memo, type RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { DropdownMenu, MenuItem } from "../window/dropdown-menu.tsx";
-import { useFocusKeep, useFocusReturn } from "../common/focus-return.ts";
-import { IconButton } from "../basic/icon-button.tsx";
-import { cx, focusInner, thinScroll } from "../common/lib.ts";
-import { iconOfFile } from "../parts/file-icon.ts";
-import { floatingBase } from "../parts/floating.ts";
-import { ProgressTrack } from "../parts/progress-track.tsx";
-import {
-  bulkKeys,
-  progressOf,
-  summarize,
-  type Transfer,
-  transferText,
-} from "../parts/transfer-text.ts";
-import { expandMotion, riseMotion } from "../parts/transitions.ts";
-import { StatusIcon } from "../feedback/status-icon.tsx";
+import { DropdownMenu, MenuItem } from "@ui/desktop/dropdown-menu";
+import { FloatingPanel, FloatingPanelToggle } from "@ui/desktop/floating-panel";
+import { useFocusKeep } from "@ui/desktop/focus-return";
+import { IconButton } from "@ui/desktop/icon-button";
+import { cx, focusInner, mergeClasses, thinScroll } from "@ui/desktop/lib";
+import { ProgressBar } from "@ui/desktop/progress-bar";
+import { StatusIcon } from "@ui/desktop/status-icon";
+import { iconOfFile } from "./file-icon";
+import { bulkKeys, progressOf, summarize, type Transfer, transferText } from "./transfer-text";
 
-export type { Transfer, TransferState } from "../parts/transfer-text.ts";
+export type { Transfer, TransferState } from "./transfer-text";
 
 /** 单项和全部走同一个回调，key 放在数组里。没传的，对应的按钮不出现 */
 type Actions = {
@@ -70,34 +58,30 @@ const REST = 5000;
  * 传输面板 TransferPanel：上传、下载、导出共用，放在右下角。真正的传输由使用方做，做到哪一步就传哪一个状态。
  * 全部完成 5 秒后收成一行，鼠标或焦点在上面时不收，有失败的也不收
  */
-export function TransferPanel({ open, transfers, className, ...rest }: TransferPanelProps) {
-  // 全部取消以后列表空了，面板还要淡出，这时画的是空之前的样子
-  const [last, setLast] = useState(transfers);
-  if (transfers.length > 0 && transfers !== last) setLast(transfers);
-  const shown = open && transfers.length > 0;
-  return (
-    <Collapsible.Root
-      open={shown}
-      className={cx("max-w-full [:where(&)]:z-10 [:where(&)]:w-86", className)}
-    >
-      <Collapsible.Panel className={cx(riseMotion, "rounded-ui-lg")}>
-        <Body {...rest} open={shown} transfers={transfers.length > 0 ? transfers : last} />
-      </Collapsible.Panel>
-    </Collapsible.Root>
-  );
-}
-
-function Body({
-  transfers,
+export function TransferPanel({
+  transfers: given,
   verb = "上传",
   open,
   onOpenChange,
   collapsed: controlled,
   onCollapsedChange,
   defaultCollapsed = false,
+  className,
   ...actions
-}: Omit<TransferPanelProps, "className">) {
+}: TransferPanelProps) {
+  // 全部取消以后列表空了，面板还要淡出，这时画的是空之前的样子
+  const [last, setLast] = useState(given);
+  if (given.length > 0 && given !== last) setLast(given);
+  const transfers = given.length > 0 ? given : last;
+  const shown = open && given.length > 0;
+
   const [own, setOwn] = useState(defaultCollapsed);
+  // 关掉以后再打开，不管上次收没收起
+  const [was, setWas] = useState(shown);
+  if (shown !== was) {
+    setWas(shown);
+    if (shown) setOwn(defaultCollapsed);
+  }
   const collapsed = controlled ?? own;
   const collapse = (next: boolean) => {
     setOwn(next);
@@ -110,14 +94,13 @@ function Body({
   const box = useRef<HTMLElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
-  const back = useFocusReturn(box, open);
   const row = useRowFocus(box, list, toggle);
 
   const latest = useRef({ ...actions, collapse });
   useLayoutEffect(() => {
     latest.current = { ...actions, collapse };
   });
-  const resting = succeeded && open && !collapsed;
+  const resting = succeeded && shown && !collapsed;
   useEffect(() => {
     if (!resting) return;
     // 隔一会儿看一次，不记移进移出：点了菜单里的一项，菜单没了，就收不到移出
@@ -139,19 +122,16 @@ function Body({
   }, [resting]);
 
   return (
-    <section
+    <FloatingPanel
+      {...row}
       ref={box}
+      open={shown}
+      collapsed={collapsed}
+      onCollapsedChange={collapse}
       aria-label={`${verb}进度`}
-      inert={!open}
-      onFocus={(event) => {
-        back.onFocus(event);
-        row.onFocus(event);
-      }}
-      onBlur={row.onBlur}
-      className={cx(floatingBase, "group/panel overflow-hidden")}
-    >
-      <Collapsible.Root open={!collapsed} onOpenChange={(next) => collapse(!next)}>
-        <div className="flex min-h-10 items-center gap-1 pr-2 pl-3">
+      className={mergeClasses("group/panel z-10 w-86 max-w-full", className)}
+      header={
+        <>
           <p
             role="status"
             className="min-w-0 flex-1 truncate text-ui-sm font-ui-semibold text-ui-text-primary"
@@ -159,16 +139,7 @@ function Body({
             {title}
           </p>
           <BulkMenu transfers={transfers} verb={verb} {...actions} />
-          <Collapsible.Trigger
-            ref={toggle}
-            render={
-              <IconButton
-                icon={collapsed ? ChevronUp : ChevronDown}
-                label={collapsed ? "展开" : "收起"}
-                size="sm"
-              />
-            }
-          />
+          <FloatingPanelToggle ref={toggle} />
           <IconButton
             icon={X}
             label={stuck ? "传完或取消以后才能关闭" : "关闭"}
@@ -183,34 +154,33 @@ function Body({
               else collapse(true);
             }}
           />
-        </div>
-        <Collapsible.Panel className={expandMotion}>
-          <ul
-            ref={list}
-            aria-label={`${verb}的文件`}
-            className={cx(
-              // 露出 5 项，再多自己滚动
-              "relative max-h-75 overflow-y-auto overscroll-contain border-t border-ui-border-default pb-1",
-              thinScroll,
-            )}
-          >
-            {transfers.map((transfer) => (
-              <Row
-                key={transfer.key}
-                transfer={transfer}
-                verb={verb}
-                latest={latest}
-                pause={!!actions.onPause}
-                resume={!!actions.onResume}
-                cancel={!!actions.onCancel}
-                retry={!!actions.onRetry}
-                reveal={!!actions.onReveal}
-              />
-            ))}
-          </ul>
-        </Collapsible.Panel>
-      </Collapsible.Root>
-    </section>
+        </>
+      }
+    >
+      <ul
+        ref={list}
+        aria-label={`${verb}的文件`}
+        className={cx(
+          // 露出 5 项，再多自己滚动
+          "relative max-h-75 overflow-y-auto overscroll-contain border-t border-ui-border-default pb-1",
+          thinScroll,
+        )}
+      >
+        {transfers.map((transfer) => (
+          <Row
+            key={transfer.key}
+            transfer={transfer}
+            verb={verb}
+            latest={latest}
+            pause={!!actions.onPause}
+            resume={!!actions.onResume}
+            cancel={!!actions.onCancel}
+            retry={!!actions.onRetry}
+            reveal={!!actions.onReveal}
+          />
+        ))}
+      </ul>
+    </FloatingPanel>
   );
 }
 
@@ -370,7 +340,12 @@ export function TransferItem({
           {name}
         </span>
         {(state === "running" || state === "paused") && (
-          <ProgressTrack label={`${name}${verb}进度`} value={progressOf(transfer)} state={state} />
+          <ProgressBar
+            labelHidden
+            label={`${name}${verb}进度`}
+            value={progressOf(transfer)}
+            state={state}
+          />
         )}
         <span
           id={`${id}-text`}

@@ -32,6 +32,7 @@ export function Shell({ children }: { children: ReactNode }) {
               {title}
             </Entry>
           ))}
+          <Entry to="/combos">组合</Entry>
           <Entry to="/layouts">页面</Entry>
         </nav>
         <div className="ml-auto flex flex-wrap items-center gap-2">

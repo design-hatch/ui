@@ -14,7 +14,7 @@
 ## 样子
 
 - 选中分两种，颜色在 `lib.ts`：现在在哪里（侧边栏、文件树）用 `placeSelected`，实心品牌色；选中了哪些（表格行、文件）用 `contentSelected`，浅底色。
-- 页面可能要改的宽高、位置，默认值和页面传的 `className` 用 `mergeClasses` 接，页面写的生效。用 `cx` 接时谁赢看样式表里的先后，不看写的先后；几个还没换的组件里，默认值写成 `[:where(&)]:w-86` 才让得开。
+- 页面可能要改的宽高、位置，默认值和页面传的 `className` 用 `mergeClasses` 接，页面写的生效。用 `cx` 接时谁赢看样式表里的先后，不看写的先后；几个还没换的组件里，默认值写成 `[:where(&)]:min-h-44` 才让得开。
 - 图标按钮排成一排、放不下要收进“更多”的，用 `parts/tools.tsx`，只收数组：每一个在外面是按钮，收进去是菜单项，要排在一起才算得出收几个。
 - 放在哪种底上由容器的 `ground-ui-*` 说，见[放在哪种底上](../conventions.md#放在哪种底上)。桌面端在 `theme.css` 里多加了两组：键帽读 `--ui-kbd-*`，分割线读 `--ui-divider`；输入框里的键帽换成 `--ui-field-kbd-*`，由 `field-box.ts` 换。
 - 标题栏上的图标按钮，窗口失去焦点时自己变浅：标题栏那一条写了 `data-title-bar`。
@@ -37,4 +37,4 @@
 ## 选中和拖动
 
 - 要选中、用键盘走、能拖动的一批东西用 `use-collection.ts`，不各写一套。
-- 改名用 `rename-field.tsx`，从系统里拖文件进来用 `use-files-drop.ts`，用鼠标拖一条边、一个滑块用 `use-pointer-drag.ts`。
+- 改名用 `rename-field.tsx`，从系统里拖文件进来、粘贴文件用 `use-files-drop.ts`，这两个在 `common/` 里，项目也能用；用鼠标拖一条边、一个滑块用 `use-pointer-drag.ts`。

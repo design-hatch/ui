@@ -1,13 +1,11 @@
-"use client";
-
 import { FileText, ImageOff } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { ActionTarget, stretched } from "../common/action-target.tsx";
-import { Avatar } from "./avatar.tsx";
-import { useFocusKeep } from "../common/focus-return.ts";
-import { cx, focusOuter, type IconComponent, layer } from "../common/lib.ts";
-import { Spinner } from "../feedback/spinner.tsx";
-import { StatusIcon } from "../feedback/status-icon.tsx";
+import { ActionTarget, stretched } from "@ui/desktop/action-target";
+import { Avatar } from "@ui/desktop/avatar";
+import { useFocusKeep } from "@ui/desktop/focus-return";
+import { cx, focusOuter, type IconComponent, layer } from "@ui/desktop/lib";
+import { Spinner } from "@ui/desktop/spinner";
+import { StatusIcon } from "@ui/desktop/status-icon";
 
 /** 一个文件 */
 export type MessageFile = {

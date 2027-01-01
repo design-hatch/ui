@@ -1,9 +1,9 @@
-import { BrandLogo } from "@ui/desktop/brand-logo";
+import { useState } from "react";
 import { Button } from "@ui/desktop/button";
 import { cx, focusEdge } from "@ui/desktop/lib";
 import { toast } from "@ui/desktop/toast";
 import { Tooltip } from "@ui/desktop/tooltip";
-import { useState } from "react";
+import { BrandLogo } from "../components/brand-logo";
 import { LinkButton } from "./link-button";
 import { useHere } from "./use-here";
 

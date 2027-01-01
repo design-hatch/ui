@@ -32,8 +32,6 @@ export default {
         "kbd": { title: "按键提示 Kbd" },
         "link": { title: "链接 Link" },
         "divider": { title: "分割线 Divider" },
-        "brand-logo": { title: "品牌标志 BrandLogo" },
-        "payment-logo": { title: "支付方式标志 PaymentLogo", officialColors: true },
       },
     },
     form: {
@@ -84,11 +82,6 @@ export default {
         "tag": { title: "标签 Tag" },
         "badge": { title: "徽标 Badge" },
         "drop-zone": { title: "拖放区 DropZone" },
-        "file-item": { title: "文件项 FileItem" },
-        "transfer-panel": { title: "传输面板 TransferPanel" },
-        "message-bubble": { title: "消息气泡 MessageBubble" },
-        "message-input": { title: "消息输入栏 MessageInput" },
-        "chat-notice": { title: "会话提示 ChatNotice" },
       },
     },
     feedback: {

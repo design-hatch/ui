@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import { IconButton } from "@ui/desktop/icon-button";
+import type { SidebarEntry, SidebarSection } from "../../components/app-sidebar";
 import { NAVIGATION } from "../../samples/navigation";
-import type { SidebarEntry, SidebarSection } from "../app-sidebar";
 import { notYet } from "./not-here";
 
 /** 主窗口的侧边栏，接上“新建项目” */

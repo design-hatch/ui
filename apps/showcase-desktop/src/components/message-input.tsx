@@ -1,9 +1,6 @@
-"use client";
-
 import { ArrowDownToLine, FileX, X } from "lucide-react";
 import {
   type ClipboardEvent,
-  type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
@@ -13,8 +10,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { Button } from "../basic/button.tsx";
-import { IconButton } from "../basic/icon-button.tsx";
+import { Button } from "@ui/desktop/button";
+import { IconButton } from "@ui/desktop/icon-button";
 import {
   cx,
   focusOuter,
@@ -22,16 +19,13 @@ import {
   isComposing,
   layer,
   layerHover,
-  lockedFill,
   thinScroll,
-} from "../common/lib.ts";
-import { focusFieldInput } from "../parts/field-box.ts";
-import { iconOfFile } from "../parts/file-icon.ts";
-import type { FileRules } from "../parts/file-rules.ts";
-import { breaksLine, pastesFiles, tallest } from "../parts/message-text.ts";
-import type { FileDrag } from "../parts/drop-zones.ts";
-import { useFilesDrop } from "../common/use-files-drop.ts";
-import { usePopupContainer } from "../common/platform.tsx";
+} from "@ui/desktop/lib";
+import { usePopupContainer } from "@ui/desktop/platform";
+import { TextArea, type TextAreaProps } from "@ui/desktop/text-area";
+import { type FileDrag, type FileRules, useFilesDrop } from "@ui/desktop/use-files-drop";
+import { iconOfFile } from "./file-icon";
+import { breaksLine, pastesFiles, tallest } from "./message-text";
 
 /** 已经加上、还没发出去的一个文件 */
 export type MessageAttachment = {
@@ -53,10 +47,12 @@ export type MessageReply = {
   onCancel: () => void;
 };
 
-export type MessageInputProps = Omit<
-  ComponentProps<"textarea">,
-  "value" | "defaultValue" | "onChange" | "className" | "style" | "rows" | "readOnly" | "children"
+export type MessageInputProps = Pick<
+  TextAreaProps,
+  "placeholder" | "maxLength" | "autoFocus" | "onKeyDown" | "onPaste" | "onFocus" | "onBlur" | "ref"
 > & {
+  /** 看不见，只给读屏念，例如“发给李四的消息” */
+  label?: string;
   value: string;
   onValueChange: (value: string) => void;
   /**
@@ -99,7 +95,8 @@ export type MessageInputProps = Omit<
  * 消息输入栏 MessageInput：固定在聊天区底部的一张白卡，跟着内容变高，最高到窗口的三分之一。
  * 回车发送，Shift 加回车换行，正在回复时按 Esc 取消回复。能切换会话的，草稿、正在发、
  * 没发出去的原因都按会话分开记，换会话时换一个 key：
- * <MessageInput key={id} value={chat.draft} sending={chat.sending} error={chat.error} … />
+ * <MessageInput key={id} value={chat.draft} sending={chat.sending} error={chat.error} … />。
+ * 就是一个 TextArea：附件和正在回复谁放在它的 header，工具和“发送”放在 footer
  */
 export function MessageInput({
   value,
@@ -118,7 +115,7 @@ export function MessageInput({
   placeholder = "写点什么…",
   hint = "回车发送",
   sendLabel = "发送",
-  "aria-label": label = "消息",
+  label = "消息",
   className,
   ref,
   onKeyDown,
@@ -128,7 +125,7 @@ export function MessageInput({
   const card = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   useImperativeHandle(ref, () => input.current as HTMLTextAreaElement, []);
-  useGrowth(card, input);
+  useTallest(card, input);
 
   const latest = useRef({ value, onValueChange });
   useEffect(() => {
@@ -147,7 +144,7 @@ export function MessageInput({
   }, []);
   /** 没有收下的文件是为什么 */
   const [refused, setRefused] = useState("");
-  const { drag, take } = useFilesDrop(card, {
+  const { drag, paste } = useFilesDrop(card, {
     ...fileRules,
     scope: dropScope,
     disabled: disabled || !onFiles || waiting,
@@ -208,11 +205,11 @@ export function MessageInput({
   const handlePaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
     onPaste?.(event);
     if (event.defaultPrevented || !onFiles || waiting) return;
-    const { files, items, types } = event.clipboardData;
+    const { files, types } = event.clipboardData;
     const text = event.clipboardData.getData("text/plain");
     if (!pastesFiles({ files: files.length, types, text })) return;
     event.preventDefault();
-    take([...files], foldersIn(items));
+    paste(event.clipboardData);
   };
 
   /** 点完会消失的按钮用：焦点回到文字里，接着写 */
@@ -224,108 +221,100 @@ export function MessageInput({
   // 没收下的文件每次发送都会清掉，还在就是最新的
   const problem = refused || error || (state === "failed" && "没有发出去，请再试一次");
   return (
-    <div
-      ref={card}
-      onMouseDown={focusFieldInput}
-      className={cx(
-        "relative flex w-full min-w-0 flex-col gap-2 rounded-ui-xl py-3 pr-3 pl-4 forced-colors:border",
-        disabled
-          ? "bg-ui-bg-disabled"
-          : cx(
-              "cursor-text bg-ui-bg-surface ground-ui-surface shadow-ui-sm",
-              lockedFill,
-              "has-[textarea:focus]:outline-2 has-[textarea:focus]:-outline-offset-2 has-[textarea:focus]:outline-ui-border-focus",
-            ),
-        className,
-      )}
-    >
-      {replying && (
-        <Reply
-          {...replying}
-          disabled={disabled || waiting}
-          onCancel={andWrite(replying.onCancel)}
-        />
-      )}
-      {attachments.length > 0 && (
-        <fieldset
-          disabled={disabled || waiting}
-          aria-label="附件"
-          className={cx(
-            // 移除按钮伸出去 6，留在滚动的范围里才不会被裁掉
-            "relative -mt-0.5 -mr-1.5 flex max-h-29 min-w-0 shrink-0 flex-wrap items-center gap-3 overflow-y-auto pt-1.5 pr-1.5",
-            thinScroll,
-          )}
-        >
-          {attachments.map((file) => (
-            <Attachment
-              key={file.key}
-              file={file}
-              onRemove={onRemoveAttachment && andWrite(() => onRemoveAttachment(file.key))}
-            />
-          ))}
-        </fieldset>
-      )}
-      <textarea
+    <div ref={card} className={cx("relative w-full min-w-0", className)}>
+      <TextArea
         {...rest}
         ref={input}
+        label={label}
+        labelHidden
+        grow
         value={value}
-        onChange={(event) => {
+        onValueChange={(next) => {
           setState("idle");
           setRefused("");
-          onValueChange(event.target.value);
+          onValueChange(next);
         }}
         onKeyDown={handleKeyDown}
         onPaste={handlePaste}
-        rows={1}
         disabled={disabled}
         // 正在发的时候不能改，不然发出去的和框里的对不上
         readOnly={waiting}
         placeholder={placeholder}
-        aria-label={label}
-        className={cx(
-          "field-sizing-content min-h-10 w-full shrink-0 resize-none overscroll-contain bg-transparent py-1 text-ui-sm wrap-anywhere text-ui-text-primary caret-ui-border-focus outline-none placeholder:text-ui-text-tertiary disabled:text-ui-text-disabled disabled:placeholder:text-ui-text-disabled",
-          thinScroll,
-        )}
+        classNames={{
+          // 不管放在哪里都是一张白卡，正在发的时候也不变样子
+          box: cx(
+            "rounded-ui-xl py-3 pr-3 pl-4",
+            !disabled &&
+              "bg-ui-bg-surface ground-ui-surface shadow-ui-sm outline-transparent hover:after:bg-transparent",
+          ),
+          input: "py-1 wrap-anywhere placeholder:text-ui-text-tertiary",
+        }}
+        header={
+          (replying || attachments.length > 0) && (
+            <>
+              {replying && (
+                <Reply
+                  {...replying}
+                  disabled={disabled || waiting}
+                  onCancel={andWrite(replying.onCancel)}
+                />
+              )}
+              {attachments.length > 0 && (
+                <fieldset
+                  disabled={disabled || waiting}
+                  aria-label="附件"
+                  className={cx(
+                    // 移除按钮伸出去 6，留在滚动的范围里才不会被裁掉
+                    "relative -mt-0.5 -mr-1.5 flex max-h-29 min-w-0 shrink-0 flex-wrap items-center gap-3 overflow-y-auto pt-1.5 pr-1.5",
+                    thinScroll,
+                  )}
+                >
+                  {attachments.map((file) => (
+                    <Attachment
+                      key={file.key}
+                      file={file}
+                      onRemove={onRemoveAttachment && andWrite(() => onRemoveAttachment(file.key))}
+                    />
+                  ))}
+                </fieldset>
+              )}
+            </>
+          )
+        }
+        footer={
+          <div className="flex shrink-0 items-center gap-2">
+            {tools && (
+              // 正在发时也点不动：表情、提到会改正在发的那段字
+              <fieldset disabled={disabled || waiting} className="flex min-w-0 shrink-0 gap-0.5">
+                {tools}
+              </fieldset>
+            )}
+            <div
+              aria-live="polite"
+              className={cx(
+                "ml-auto min-w-0 text-right text-ui-xs",
+                problem
+                  ? "wrap-anywhere text-ui-error-text"
+                  : cx(
+                      "truncate",
+                      disabled
+                        ? "text-ui-text-disabled"
+                        : "text-ui-text-tertiary in-[fieldset:disabled]:text-ui-text-disabled",
+                    ),
+              )}
+            >
+              {problem || hint}
+            </div>
+            <Button size="sm" disabled={!ready} loading={waiting} onClick={() => void send()}>
+              {sendLabel}
+            </Button>
+          </div>
+        }
       />
-      <div className="flex shrink-0 items-center gap-2">
-        {tools && (
-          // 正在发时也点不动：表情、提到会改正在发的那段字
-          <fieldset disabled={disabled || waiting} className="flex min-w-0 shrink-0 gap-0.5">
-            {tools}
-          </fieldset>
-        )}
-        <div
-          aria-live="polite"
-          className={cx(
-            "ml-auto min-w-0 text-right text-ui-xs",
-            problem
-              ? "wrap-anywhere text-ui-error-text"
-              : cx(
-                  "truncate",
-                  disabled
-                    ? "text-ui-text-disabled"
-                    : "text-ui-text-tertiary in-[fieldset:disabled]:text-ui-text-disabled",
-                ),
-          )}
-        >
-          {problem || hint}
-        </div>
-        <Button size="sm" disabled={!ready} loading={waiting} onClick={() => void send()}>
-          {sendLabel}
-        </Button>
-      </div>
       {drag && <DropLook {...drag} />}
     </div>
   );
 }
-
-/** 粘贴的里面哪些是文件夹，它们在 files 里看起来也是一个文件 */
-const foldersIn = (items: DataTransferItemList) =>
-  new Set(
-    Array.from(items, (item) => item.webkitGetAsEntry())
-      .filter((entry) => entry?.isDirectory)
-      .map((entry) => entry?.name ?? ""),
-  );
 
 /** 文件拖到上面时盖住整块，已经写的字还在下面 */
 const DropLook = ({ count, problem }: FileDrag) => (
@@ -409,13 +398,8 @@ function Attachment({ file, onRemove }: { file: MessageAttachment; onRemove?: ()
   );
 }
 
-const GROWS = typeof CSS !== "undefined" && CSS.supports("field-sizing", "content");
-
-/**
- * 整张卡片跟着内容变高，最高到窗口的三分之一，再多在输入框里滚。
- * 上面的回复和附件很高时，也给文字留两行
- */
-function useGrowth(
+/** 整张卡片最高到窗口的三分之一，再多在输入框里滚。上面的回复和附件很高时，也给文字留两行 */
+function useTallest(
   card: RefObject<HTMLElement | null>,
   input: RefObject<HTMLTextAreaElement | null>,
 ) {
@@ -429,12 +413,6 @@ function useGrowth(
       const around = box.offsetHeight - element.offsetHeight;
       const most = tallest(container?.current?.clientHeight ?? window.innerHeight);
       element.style.maxHeight = `${Math.max(40, most - around)}px`;
-      if (GROWS) return;
-      // 旧的 WebKit 不会自己变高
-      const { scrollTop } = element;
-      element.style.height = "0";
-      element.style.height = `${element.scrollHeight}px`;
-      element.scrollTop = scrollTop;
     };
     fit.current();
   });

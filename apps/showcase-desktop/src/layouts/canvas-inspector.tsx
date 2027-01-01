@@ -3,7 +3,6 @@ import { ColorField } from "@ui/desktop/color-field";
 import type { ColorPanelProps } from "@ui/desktop/color-panel";
 import { NumberField } from "@ui/desktop/number-field";
 import {
-  PropertyEmpty,
   PropertyGroup,
   PropertyPanel,
   PropertyRow,
@@ -11,6 +10,7 @@ import {
 } from "@ui/desktop/property-panel";
 import { SegmentedControl } from "@ui/desktop/segmented-control";
 import { TextField } from "@ui/desktop/text-field";
+import { PropertyEmpty } from "../components/property-empty";
 import { type Align, KIND_NAMES, type Layer, shared, type TextLayer } from "./canvas-model";
 import type { Canvas } from "./use-canvas";
 import { useOnLeave } from "./use-on-leave";
