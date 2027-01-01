@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { type ComponentType, createElement } from "react";
+import { type ComponentType, createElement, Fragment } from "react";
 import { renderToString } from "react-dom/server";
 import { createServer, type ViteDevServer } from "vite";
 import { checkFiles } from "../../../packages/base-web/src/media/file-check.ts";
@@ -36,36 +36,54 @@ async function render(file: string, name: string, props: object) {
 const words = (html: string) => html.replace(/<!--.*?-->|<[^>]+>/g, "");
 const count = (html: string, part: string) => html.split(part).length - 1;
 
-const options = [
+type Option = {
+  value: string;
+  label: string;
+  title: string;
+  description?: string;
+  disabled?: boolean;
+};
+const options: Option[] = [
   { value: "a", label: "甲", title: "甲" },
   { value: "b", label: "乙", title: "乙", description: "说明" },
 ];
+/** 选项卡片的每一项放在里面，单选写成数组，两种都用上面那几项 */
+async function group(
+  name: "RadioGroup" | "ChoiceCards",
+  props: { options: Option[]; [name: string]: unknown },
+) {
+  if (name === "RadioGroup") return render("radio", name, props);
+  const { ChoiceCard } = await vite.ssrLoadModule("@ui/web/choice-card");
+  const { options: items, ...rest } = props;
+  const children = items.map((item) => createElement(ChoiceCard, { key: item.value, ...item }));
+  return render("choice-card", name, { ...rest, children });
+}
 const groups = [
-  ["单选", "radio", "RadioGroup"],
-  ["选项卡片", "choice-card", "ChoiceCards"],
+  ["单选", "RadioGroup"],
+  ["选项卡片", "ChoiceCards"],
 ] as const;
 
-for (const [title, file, name] of groups) {
+for (const [title, name] of groups) {
   test(`${title}：选中的不在选项里时算没有选，提交时也不带`, async () => {
-    const picked = await render(file, name, { label: "选", name: "x", options, value: "b" });
+    const picked = await group(name, { label: "选", name: "x", options, value: "b" });
     assert.equal(count(picked, 'aria-checked="true"'), 1);
     assert.match(picked, /<input[^>]*checked=""[^>]*value="b"/);
     for (const value of ["gone", null]) {
-      const html = await render(file, name, { label: "选", name: "x", options, value });
+      const html = await group(name, { label: "选", name: "x", options, value });
       assert.equal(count(html, 'aria-checked="true"'), 0);
       assert.doesNotMatch(html, /<input[^>]*checked=""/);
     }
   });
 
   test(`${title}：整组只停一次 Tab，选中的不能选、一项都没有时也不报错`, async () => {
-    const html = await render(file, name, { label: "选", options, defaultValue: "a" });
+    const html = await group(name, { label: "选", options, defaultValue: "a" });
     assert.ok(count(html, 'tabindex="0"') <= 1, html);
-    const locked = [{ ...options[0], disabled: true }, options[1]];
+    const locked = options.map((option, index) => ({ ...option, disabled: index === 0 }));
     assert.match(
-      await render(file, name, { label: "选", options: locked, defaultValue: "a" }),
+      await group(name, { label: "选", options: locked, defaultValue: "a" }),
       /aria-checked="true"[^>]*aria-disabled="true"|aria-disabled="true"[^>]*aria-checked="true"/,
     );
-    assert.ok(words(await render(file, name, { label: "选", options: [] })).includes("选"));
+    assert.ok(words(await group(name, { label: "选", options: [] })).includes("选"));
   });
 }
 
@@ -80,7 +98,7 @@ test("单选：没写 name 时服务端补一个，脚本接上之前一组里�
 });
 
 test("选项卡片：多选时不在选项里的不算", async () => {
-  const html = await render("choice-card", "ChoiceCards", {
+  const html = await group("ChoiceCards", {
     label: "选",
     name: "x",
     multiple: true,
@@ -89,6 +107,18 @@ test("选项卡片：多选时不在选项里的不算", async () => {
   });
   assert.equal(count(html, 'aria-checked="true"'), 1);
   assert.ok(!html.includes("gone"));
+});
+
+test("选项卡片：放进数组、片段里的都算，别的东西不算", async () => {
+  const { ChoiceCard } = await vite.ssrLoadModule("@ui/web/choice-card");
+  const card = (value: string) => createElement(ChoiceCard, { key: value, value, title: value });
+  const children = [
+    createElement(Fragment, { key: "more" }, card("a"), false, card("b")),
+    card("c"),
+  ];
+  const html = await render("choice-card", "ChoiceCards", { label: "选", children, value: "b" });
+  assert.equal(count(html, 'role="radio"'), 3);
+  assert.equal(count(html, 'aria-checked="true"'), 1);
 });
 
 test("进度：超出范围的算最近的一头，不是数字的算 0，没做完时不写 100%", async () => {

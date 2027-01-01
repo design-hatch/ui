@@ -2,8 +2,8 @@
 
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { useRef } from "react";
-import { cx, focusInner } from "../common/lib.ts";
+import { type ReactNode, useRef } from "react";
+import { cx, focusInner, mergeClasses } from "../common/lib.ts";
 import { slideMotion } from "../parts/transitions.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
 import { selectedOf, useSelectedSpot } from "@ui/base-web/selected-spot";
@@ -11,8 +11,8 @@ import { selectedOf, useSelectedSpot } from "@ui/base-web/selected-spot";
 export type SegmentOption = {
   value: string;
   label: string;
-  /** 跟在后面的好处，例如“省 20%” */
-  note?: string;
+  /** 跟在后面的，例如“省 20%”、一个数量。字小一号，颜色自己写，不能选时变灰 */
+  badge?: ReactNode;
   disabled?: boolean;
 };
 
@@ -31,8 +31,12 @@ export type SegmentedControlProps = {
   /** 占满一行，每一段一样宽 */
   fill?: boolean;
   disabled?: boolean;
-  /** 只用来排布，例如 mx-auto */
+  /** 改最外层，例如 mx-auto、rounded-ui-xl */
   className?: string;
+  classNames?: {
+    /** 每一段：留白、圆角 */
+    item?: string;
+  };
 };
 
 /** 分段控件 SegmentedControl：在并列的视图之间切换，点了立即生效。切换后内容完全不同的用标签页 */
@@ -46,6 +50,7 @@ export function SegmentedControl({
   fill = false,
   disabled = false,
   className,
+  classNames,
 }: SegmentedControlProps) {
   const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -71,7 +76,7 @@ export function SegmentedControl({
         onValueChange?.(next);
       }}
       disabled={disabled}
-      className={cx(
+      className={mergeClasses(
         "relative isolate h-ui-control-lg max-w-full rounded-ui-full bg-ui-bg-sunken p-1 forced-colors:outline forced-colors:-outline-offset-1",
         fill ? "flex w-full" : "inline-flex",
         className,
@@ -95,7 +100,7 @@ export function SegmentedControl({
             nativeButton
             render={<button type="button" />}
             data-selected={selected || undefined}
-            className={cx(
+            className={mergeClasses(
               "relative flex min-w-0 items-center justify-center gap-2 rounded-ui-full text-ui-lg whitespace-nowrap transition-colors duration-ui-fast pointer-coarse:before:absolute pointer-coarse:before:-inset-y-1 pointer-coarse:before:inset-x-0",
               // 段数多时手机上窄一点，四段在 320 宽也放得下。占满一行的再窄一点，四段都是三个字也放得下
               options.length > 2 ? cx(fill ? "px-2" : "px-3", "ui-tablet:px-5") : "px-5",
@@ -108,12 +113,13 @@ export function SegmentedControl({
                   ? "text-ui-text-primary"
                   : "text-ui-text-secondary hover:bg-ui-bg-hover active:bg-ui-bg-pressed",
               selected && !spot && mark,
+              classNames?.item,
             )}
           >
             <span className="truncate">{option.label}</span>
-            {option.note && (
-              <span className={cx("text-ui-sm font-ui-semibold", !off && "text-ui-success-text")}>
-                {option.note}
+            {option.badge !== undefined && (
+              <span className={cx("text-ui-sm font-ui-semibold", off && "**:text-inherit")}>
+                {option.badge}
               </span>
             )}
           </Radio.Root>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { IconSlot } from "../parts/icon-slot.tsx";
-import { cx } from "../common/lib.ts";
+import { mergeClasses } from "../common/lib.ts";
 
 const TONES = {
   brand:
@@ -23,16 +23,19 @@ export type FeatureIconProps = {
   /** 一组功能用同一种颜色，不要一个一种。brand 在选中的菜单项、禁用的选项卡片里自己换颜色 */
   tone?: keyof typeof TONES;
   size?: keyof typeof SIZES;
+  /** 例如 rounded-ui-full */
+  className?: string;
 };
 
 /** 功能图标 FeatureIcon：放在功能介绍前面，只起装饰作用，读屏跳过 */
-export function FeatureIcon({ icon, tone = "brand", size = "md" }: FeatureIconProps) {
+export function FeatureIcon({ icon, tone = "brand", size = "md", className }: FeatureIconProps) {
   return (
     <span
-      className={cx(
+      className={mergeClasses(
         "inline-flex shrink-0 items-center justify-center transition-colors duration-ui-fast",
         TONES[tone],
         SIZES[size].box,
+        className,
       )}
     >
       <IconSlot size={SIZES[size].icon}>{icon}</IconSlot>

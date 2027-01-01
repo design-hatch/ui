@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { Button } from "@ui/web/button";
 import { SearchField } from "@ui/web/search-field";
 
 export type SearchFormProps = {
@@ -53,6 +54,11 @@ export function SearchForm({
         name="q"
         placeholder={example && wide ? `${placeholder}，${example}` : placeholder}
         defaultValue={query}
+        trailing={
+          <Button type="submit" size="md">
+            搜索
+          </Button>
+        }
       />
     </form>
   );

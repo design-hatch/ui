@@ -78,7 +78,7 @@ export function Switch({
     >
       <BaseSwitch.Thumb
         className={cx(
-          "flex size-5 items-center justify-center rounded-ui-full bg-ui-control-knob shadow-ui-sm data-checked:translate-x-5",
+          "flex size-5 items-center justify-center rounded-ui-full ground-ui-surface bg-ui-control-knob shadow-ui-sm data-checked:translate-x-5",
           // 高对比度下圆钮涂满，里面有转圈时只描边
           loading ? "forced-colors:border" : "forced-colors:bg-[ButtonText]",
           switchMotion,

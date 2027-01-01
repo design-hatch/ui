@@ -1,7 +1,7 @@
 import { Button as BaseButton } from "@base-ui/react/button";
 import type { ComponentProps, ReactNode } from "react";
 import { IconSlot } from "../parts/icon-slot.tsx";
-import { cx, focusRing, layer, layerHover } from "../common/lib.ts";
+import { cx, focusRing, layer, layerHover, mergeClasses } from "../common/lib.ts";
 import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
 import { Tooltip, type TooltipProps } from "../feedback/tooltip.tsx";
 
@@ -10,8 +10,19 @@ export type IconButtonVariant = "ghost" | "subtle" | "elevated" | "primary";
 const softLive = cx(layer, layerHover);
 const gray = "bg-ui-bg-disabled text-ui-text-disabled";
 
-const LOOKS: Record<IconButtonVariant, { live: string; disabled: string }> = {
-  ghost: { live: cx("text-(--ui-ground-text)", softLive), disabled: "text-ui-text-disabled" },
+type Style = {
+  live: string;
+  disabled: string;
+  /** 角标外面那一圈，和按钮的底色一样 */
+  ring: string;
+};
+
+const LOOKS: Record<IconButtonVariant, Style> = {
+  ghost: {
+    live: cx("text-(--ui-ground-text)", softLive),
+    disabled: "text-ui-text-disabled",
+    ring: "ring-(--ui-ground)",
+  },
   subtle: {
     live: cx(
       "bg-(--ui-subtle-bg) text-(--ui-subtle-text)",
@@ -19,14 +30,17 @@ const LOOKS: Record<IconButtonVariant, { live: string; disabled: string }> = {
       "hover:after:bg-(--ui-subtle-hover) active:after:bg-(--ui-subtle-pressed)",
     ),
     disabled: "bg-(--ui-subtle-disabled-bg) text-(--ui-subtle-disabled-text)",
+    ring: "ring-(--ui-subtle-bg)",
   },
   elevated: {
     live: cx("bg-ui-bg-raised text-ui-text-primary shadow-ui-sm", softLive),
     disabled: gray,
+    ring: "ring-ui-bg-raised",
   },
   primary: {
     live: "bg-ui-brand-solid text-ui-brand-on-solid transition-colors duration-ui-fast hover:bg-ui-brand-solid-hover active:bg-ui-brand-solid-pressed",
     disabled: gray,
+    ring: "ring-ui-brand-solid",
   },
 };
 
@@ -46,7 +60,9 @@ type Look = {
   tooltip?: TooltipProps["placement"] | false;
   variant?: IconButtonVariant;
   size?: keyof typeof SIZES;
-  /** 只用来排布，例如 ml-auto */
+  /** 图标右上角，例如 <Badge count={3} />。有几条没看也要写进 label，读屏才会念 */
+  badge?: ReactNode;
+  /** 例如 ml-auto、rounded-ui-lg */
   className?: string;
 };
 
@@ -59,12 +75,12 @@ export type IconButtonProps =
 
 /** 图标按钮 IconButton：只在图标含义明确时用。压在照片、视频上用 subtle，外面那块写 ground-ui-media，底会变成半透明的黑 */
 export function IconButton(props: IconButtonProps) {
-  const { icon, label, tooltip = "top", variant = "ghost", size = "md", className } = props;
+  const { icon, label, tooltip = "top", variant = "ghost", size = "md", badge, className } = props;
   const look = LOOKS[variant];
   const disabled = props.href === undefined && props.disabled;
   const shared = {
     "aria-label": label,
-    className: cx(
+    className: mergeClasses(
       "inline-flex shrink-0 items-center justify-center rounded-ui-full pointer-coarse:before:absolute",
       disabled ? cx("relative", look.disabled) : look.live,
       variant === "primary" && !disabled && "relative",
@@ -76,7 +92,22 @@ export function IconButton(props: IconButtonProps) {
       focusRing,
       className,
     ),
-    children: <IconSlot size={SIZES[size].icon}>{icon}</IconSlot>,
+    children: (
+      <>
+        <IconSlot size={SIZES[size].icon}>{icon}</IconSlot>
+        {badge && (
+          // 从图标中间往右上伸，数字很长时也不盖住图标
+          <span
+            className={cx(
+              "pointer-events-none absolute bottom-[calc(50%+2px)] left-[calc(50%+2px)] flex rounded-ui-full ring-2 empty:hidden",
+              look.ring,
+            )}
+          >
+            {badge}
+          </span>
+        )}
+      </>
+    ),
   };
   const target =
     props.href === undefined ? (
@@ -99,6 +130,7 @@ function rest<Props extends Look>({
   tooltip: _tooltip,
   variant: _variant,
   size: _size,
+  badge: _badge,
   className: _className,
   ...others
 }: Props) {

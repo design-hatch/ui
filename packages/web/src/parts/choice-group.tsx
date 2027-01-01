@@ -1,3 +1,5 @@
+// 单选和选项卡片共用的部分
+
 "use client";
 
 import { Field as BaseField } from "@base-ui/react/field";
@@ -15,11 +17,9 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
-import { FieldFrame, type FieldTexts } from "./field-frame.tsx";
+import { FieldFrame, type FieldClassNames, type FieldTexts } from "./field-frame.tsx";
 import { cx } from "../common/lib.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
-
-// 单选和选项卡片共用的部分
 
 /** 一组选项都有的参数 */
 export type ChoiceGroupProps = FieldTexts & {
@@ -32,6 +32,7 @@ export type ChoiceGroupProps = FieldTexts & {
   form?: string;
   /** 只能用来把焦点移进来，例如提交后停到第一个出错的地方 */
   ref?: Ref<{ focus: () => void }>;
+  classNames?: Pick<FieldClassNames, "label" | "note">;
 };
 
 export type SingleValueProps<Value extends string> = {
@@ -140,6 +141,7 @@ export function SingleChoice<Value extends string, Option extends ChoiceOption<V
   defaultValue = null,
   onValueChange,
   className,
+  classNames,
   listClassName,
   ref,
   children,
@@ -186,6 +188,7 @@ export function SingleChoice<Value extends string, Option extends ChoiceOption<V
       disabled={disabled}
       onLabelClick={focus}
       className={className}
+      classNames={classNames}
     >
       <BaseRadioGroup<Value | null>
         ref={root}

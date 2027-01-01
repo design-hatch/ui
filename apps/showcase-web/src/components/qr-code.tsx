@@ -95,7 +95,7 @@ export function QrCode({
         )}
       >
         {/* 底一直是白的，里面的转圈和焦点描边也固定用浅色主题的颜色 */}
-        <div className="flex size-full flex-col items-center justify-center gap-3 p-4 [--color-ui-border-focus:var(--ui-palette-brand-600)] [--color-ui-border-selected:var(--ui-palette-brand-600)]">
+        <div className="flex size-full flex-col items-center justify-center gap-3 p-4 [--ui-ground-focus:var(--ui-palette-brand-600)] [--ui-spinner:var(--ui-palette-brand-600)]">
           {loading ? (
             <Spinner size={24} />
           ) : expired ? (

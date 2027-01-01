@@ -35,8 +35,10 @@ export type FieldFrameProps = FieldTexts & {
   required?: boolean;
   disabled?: boolean;
   name?: string;
-  /** 说明那一行的右边，例如字数。没有说明时也靠右 */
+  /** 标题那一行的右边，例如“忘记密码”的链接 */
   trailing?: ReactNode;
+  /** 说明那一行的右边，例如字数。没有说明时也靠右 */
+  aside?: ReactNode;
   /** 里面的控件不能用原生的 <label> 时传：点标题时自己决定焦点去哪 */
   onLabelClick?: () => void;
   /** 标题和下面那行字的 id。里面放的不是 Base UI 的控件时，用它们自己关联 */
@@ -58,6 +60,7 @@ export function FieldFrame({
   description,
   error,
   trailing,
+  aside,
   onLabelClick,
   labelId,
   messageId,
@@ -67,6 +70,30 @@ export function FieldFrame({
 }: FieldFrameProps) {
   const custom = onLabelClick !== undefined;
   const message = "mt-1.5 min-w-0 flex-1 wrap-anywhere";
+  const title = (
+    <BaseField.Label
+      id={labelId}
+      nativeLabel={!custom}
+      render={custom ? <div /> : undefined}
+      onClick={onLabelClick}
+      className={
+        hideLabel
+          ? "sr-only"
+          : mergeClasses(
+              "mb-1.5 flex w-fit max-w-full gap-0.5 text-ui-md font-ui-medium",
+              disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
+              classNames?.label,
+            )
+      }
+    >
+      <span className="min-w-0 wrap-anywhere">{label}</span>
+      {required && (
+        <span aria-hidden className="text-ui-error-text">
+          *
+        </span>
+      )}
+    </BaseField.Label>
+  );
   return (
     <BaseField.Root
       name={name}
@@ -75,28 +102,14 @@ export function FieldFrame({
       // relative：不然只给读屏念的文字会把长页面撑高
       className={mergeClasses("relative flex w-full min-w-0 flex-col", className)}
     >
-      <BaseField.Label
-        id={labelId}
-        nativeLabel={!custom}
-        render={custom ? <div /> : undefined}
-        onClick={onLabelClick}
-        className={
-          hideLabel
-            ? "sr-only"
-            : mergeClasses(
-                "mb-1.5 flex w-fit max-w-full gap-0.5 text-ui-md font-ui-medium",
-                disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
-                classNames?.label,
-              )
-        }
-      >
-        <span className="min-w-0 wrap-anywhere">{label}</span>
-        {required && (
-          <span aria-hidden className="text-ui-error-text">
-            *
-          </span>
-        )}
-      </BaseField.Label>
+      {trailing ? (
+        <div className="flex items-baseline justify-between gap-3">
+          {title}
+          <div className="mb-1.5 ml-auto shrink-0 text-ui-md">{trailing}</div>
+        </div>
+      ) : (
+        title
+      )}
       {children}
       <div className="flex text-ui-sm">
         {/* 一直在页面里，错误放进来时读屏才会念。说明不放进来：倒计时这类会一直变 */}
@@ -130,7 +143,7 @@ export function FieldFrame({
             {description}
           </BaseField.Description>
         )}
-        {trailing && <div className="mt-1.5 ml-auto shrink-0 pl-1">{trailing}</div>}
+        {aside && <div className="mt-1.5 ml-auto shrink-0 pl-1">{aside}</div>}
       </div>
     </BaseField.Root>
   );

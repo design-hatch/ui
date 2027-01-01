@@ -6,7 +6,7 @@ export type Period = "month" | "year";
 
 export const PERIODS = [
   { value: "month", label: "按月付" },
-  { value: "year", label: "按年付", note: "省 20%" },
+  { value: "year", label: "按年付", badge: <span className="text-ui-success-text">省 20%</span> },
 ];
 
 /** 按月付的数字设计稿没画，按“省 20%”倒推 */

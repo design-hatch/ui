@@ -6,7 +6,7 @@ export function DividerDemo() {
     <White>
       <div className="flex max-w-100 flex-col gap-6">
         <Divider />
-        <Divider inset />
+        <Divider className="pl-4" />
         <Divider>或</Divider>
       </div>
     </White>

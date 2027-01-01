@@ -16,6 +16,7 @@
     "./avatar": "./src/display/avatar.tsx",
     "./avatar-group": "./src/display/avatar-group.tsx",
     "./back-to-top": "./src/navigation/back-to-top.tsx",
+    "./badge": "./src/display/badge.tsx",
     "./banner": "./src/feedback/banner.tsx",
     "./breadcrumb": "./src/navigation/breadcrumb.tsx",
     "./button": "./src/basic/button.tsx",

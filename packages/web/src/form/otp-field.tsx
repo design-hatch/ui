@@ -136,7 +136,7 @@ export function OtpField({
             autoFocus={autoFocus && index === Math.min(digits.length, length - 1)}
             aria-label={index === 0 ? undefined : `第 ${index + 1} 位，共 ${length} 位`}
             className={mergeClasses(
-              "h-14 min-w-0 flex-1 rounded-ui-xl text-center font-ui-number text-ui-3xl leading-ui-tight font-ui-semibold caret-ui-border-focus",
+              "h-ui-control-xl min-w-0 flex-1 rounded-ui-xl text-center font-ui-number text-ui-3xl leading-ui-tight font-ui-semibold caret-ui-border-focus",
               fieldBox({ error: Boolean(error), disabled, focus: "self" }),
               classNames?.box,
             )}

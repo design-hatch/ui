@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { cx, focusRing } from "../common/lib.ts";
+import { cx, focusRing, mergeClasses } from "../common/lib.ts";
 import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
 
 const LOOKS = {
@@ -20,7 +20,7 @@ export type LinkProps = Omit<NavLinkProps, "className" | "style" | "children"> &
   variant?: keyof typeof LOOKS;
   /** 写清楚去哪里，例如“查看说明”，不写“点这里” */
   children: ReactNode;
-  /** 只用来排布，例如 self-start */
+  /** 例如 self-start、text-ui-md */
   className?: string;
 };
 
@@ -29,7 +29,7 @@ export function Link({ variant = "inline", children, className, ...rest }: LinkP
   return (
     <NavLink
       {...rest}
-      className={cx(
+      className={mergeClasses(
         "rounded-ui-xs transition-colors duration-ui-fast",
         LOOKS[variant],
         focusRing,
