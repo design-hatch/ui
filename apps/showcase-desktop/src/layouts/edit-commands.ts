@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { usePopupContainer } from "@/components/ui/platform";
-import { toast } from "@/components/ui/toast";
+import { usePopupContainer } from "@ui/desktop/platform";
+import { toast } from "@ui/desktop/toast";
 import { type Actions, useCommands } from "./commands";
 
 type Field = HTMLInputElement | HTMLTextAreaElement;

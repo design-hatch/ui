@@ -1,8 +1,8 @@
 "use client";
 
 import { type ReactNode, useId } from "react";
-import { Checkbox, type CheckboxProps } from "@/components/ui/checkbox";
-import { StatusIcon } from "@/components/ui/status-icon";
+import { Checkbox, type CheckboxProps } from "@ui/web/checkbox";
+import { StatusIcon } from "@ui/web/status-icon";
 
 /** 同意条款：不预先勾选。没勾就提交时，把原因写在下面 */
 export function Consent({

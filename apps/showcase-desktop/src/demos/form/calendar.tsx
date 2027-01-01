@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Calendar, type DateRange } from "@/components/ui/calendar";
+import { Calendar, type DateRange } from "@ui/desktop/calendar";
 import { Row } from "../../row";
 
 const calendarCard = "max-w-full overflow-x-auto rounded-ui-lg bg-ui-bg-raised p-3 shadow-ui-sm";

@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from "react";
-import { cx } from "@/components/ui/lib";
+import { cx } from "@ui/admin/lib";
 import { BottomBar } from "./bottom-bar";
 
 /**

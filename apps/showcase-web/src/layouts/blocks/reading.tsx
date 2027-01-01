@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { cx, pageWidth } from "@/components/ui/lib";
-import { Toc, type TocItem } from "@/components/ui/toc";
+import { cx, pageWidth } from "@ui/web/lib";
+import { Toc, type TocItem } from "@ui/web/toc";
 
 /** 放长文的白色面板：文章、隐私政策和服务条款 */
 export const ReadingPanel = ({

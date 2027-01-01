@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ProgressBar } from "@/components/ui/progress-bar";
+import { Button } from "@ui/web/button";
+import { ProgressBar } from "@ui/web/progress-bar";
 
 export function ProgressBarDemo() {
   const [value, setValue] = useState(60);

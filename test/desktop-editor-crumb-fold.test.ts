@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { foldByCount, foldByWidth, leastWidth } from "../registry/desktop/ui/parts/crumb-fold.ts";
+import { foldByCount, foldByWidth, leastWidth } from "../packages/desktop/src/parts/crumb-fold.ts";
 
 const box = { step: 16, more: 28, folded: false };
 

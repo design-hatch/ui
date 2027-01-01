@@ -1,4 +1,4 @@
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "@ui/web/spinner";
 import { Row } from "../../row";
 
 export function SpinnerDemo() {

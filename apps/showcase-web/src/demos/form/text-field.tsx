@@ -1,7 +1,7 @@
 import { Mail } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/text-field";
+import { Button } from "@ui/web/button";
+import { TextField } from "@ui/web/text-field";
 import { White } from "../../row";
 import { submitted, Surfaces } from "../../surfaces";
 

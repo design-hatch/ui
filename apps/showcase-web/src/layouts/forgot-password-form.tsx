@@ -1,9 +1,9 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/text-field";
+import { Banner } from "@ui/web/banner";
+import { Button } from "@ui/web/button";
+import { TextField } from "@ui/web/text-field";
 import { AccountTitle } from "./account-page";
 import { checkEmail, onlyWrong } from "./form-check";
 import { type SubmitForm, useForm } from "./use-form";

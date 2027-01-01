@@ -1,8 +1,8 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useRef } from "react";
-import { usePlatform } from "@/components/ui/platform";
-import { SearchField } from "@/components/ui/search-field";
-import { Sidebar } from "@/components/ui/sidebar";
+import { usePlatform } from "@ui/desktop/platform";
+import { SearchField } from "@ui/desktop/search-field";
+import { Sidebar } from "@ui/desktop/sidebar";
 import { HOTKEYS, PREFERENCES } from "../../samples/chat-preferences";
 import { type Appearance, setAppearance, useAppearance } from "../../theme";
 import { COMMAND_IDS, commandLabel, commandOf, OTHER_KEYS } from "../commands";

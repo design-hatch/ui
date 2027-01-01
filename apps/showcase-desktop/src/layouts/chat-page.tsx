@@ -10,16 +10,16 @@ import {
   useRef,
   useState,
 } from "react";
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { confirm } from "@/components/ui/dialog";
-import { DropdownMenu, MenuChoices, MenuItem } from "@/components/ui/dropdown-menu";
-import { EmptyState } from "@/components/ui/empty-state";
-import { tabStopIn } from "@/components/ui/focus-return";
-import { IconButton } from "@/components/ui/icon-button";
-import { toast } from "@/components/ui/toast";
-import type { ToolAnchor } from "@/components/ui/toolbar";
-import { useShortcuts } from "@/components/ui/use-shortcut";
+import { Banner } from "@ui/desktop/banner";
+import { Button } from "@ui/desktop/button";
+import { confirm } from "@ui/desktop/dialog";
+import { DropdownMenu, MenuChoices, MenuItem } from "@ui/desktop/dropdown-menu";
+import { EmptyState } from "@ui/desktop/empty-state";
+import { tabStopIn } from "@ui/desktop/focus-return";
+import { IconButton } from "@ui/desktop/icon-button";
+import { toast } from "@ui/desktop/toast";
+import type { ToolAnchor } from "@ui/desktop/toolbar";
+import { useShortcuts } from "@ui/desktop/use-shortcut";
 import {
   type ChatMessage,
   type Conversation,

@@ -1,11 +1,7 @@
 import { useState } from "react";
-import {
-  type CommandGroup,
-  type CommandItem,
-  CommandPalette,
-} from "@/components/ui/command-palette";
-import { usePlatform } from "@/components/ui/platform";
-import { useShortcut } from "@/components/ui/use-shortcut";
+import { type CommandGroup, type CommandItem, CommandPalette } from "@ui/desktop/command-palette";
+import { usePlatform } from "@ui/desktop/platform";
+import { useShortcut } from "@ui/desktop/use-shortcut";
 import {
   COMMAND_IDS,
   type CommandId,

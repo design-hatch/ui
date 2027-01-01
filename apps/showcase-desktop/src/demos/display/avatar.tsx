@@ -1,6 +1,6 @@
 import { Bot, Users } from "lucide-react";
-import { Avatar, type AvatarProps } from "@/components/ui/avatar";
-import { contentSelected } from "@/components/ui/lib";
+import { Avatar, type AvatarProps } from "@ui/desktop/avatar";
+import { contentSelected } from "@ui/desktop/lib";
 import { Row } from "../../row";
 
 const AVATAR_SIZES: AvatarProps["size"][] = ["sm", "md", "lg", "xl"];

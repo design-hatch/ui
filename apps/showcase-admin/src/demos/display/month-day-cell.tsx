@@ -1,11 +1,11 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { CalendarEvent } from "@/components/ui/calendar-event";
-import { Dialog } from "@/components/ui/dialog";
-import { IconButton } from "@/components/ui/icon-button";
-import { MonthDayCell } from "@/components/ui/month-day-cell";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/admin/button";
+import { CalendarEvent } from "@ui/admin/calendar-event";
+import { Dialog } from "@ui/admin/dialog";
+import { IconButton } from "@ui/admin/icon-button";
+import { MonthDayCell } from "@ui/admin/month-day-cell";
+import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 
 type Event = { title: string; tone: 1 | 2 | 3 | 4; time?: string };

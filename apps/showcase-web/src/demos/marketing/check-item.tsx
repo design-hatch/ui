@@ -1,4 +1,4 @@
-import { CheckItem } from "@/components/ui/check-item";
+import { CheckItem } from "@ui/web/check-item";
 import { White } from "../../row";
 
 export function CheckItemDemo() {

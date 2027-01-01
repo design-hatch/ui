@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { UploadFile } from "@/components/ui/file-upload";
+import type { UploadFile } from "@ui/admin/file-upload";
 import { NOT_SENT } from "./use-submit";
 import { type ImportRow, rowsError } from "./import-check.ts";
 

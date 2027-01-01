@@ -1,5 +1,5 @@
 import { ArrowDownToLine, ArrowUpToLine, Eye, EyeOff, Lock, LockOpen } from "lucide-react";
-import { MenuItem } from "@/components/ui/dropdown-menu";
+import { MenuItem } from "@ui/desktop/dropdown-menu";
 import { CommandItems, type PaletteEntry } from "./commands";
 import type { Canvas } from "./use-canvas";
 

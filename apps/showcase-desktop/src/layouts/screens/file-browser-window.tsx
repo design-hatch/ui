@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { IconButton } from "@/components/ui/icon-button";
-import type { Transfer } from "@/components/ui/transfer-panel";
+import { IconButton } from "@ui/desktop/icon-button";
+import type { Transfer } from "@ui/desktop/transfer-panel";
 import { DROPPED, FOLDERS } from "../../samples/files-folders";
 import { NOW } from "../../samples/now";
 import { FileBrowser } from "../file-browser";

@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from "react";
-import { usePlatform } from "@/components/ui/platform";
+import { usePlatform } from "@ui/desktop/platform";
 import { SystemBar, type SystemBarProps } from "./system-bar";
 import { Taskbar } from "./taskbar";
 

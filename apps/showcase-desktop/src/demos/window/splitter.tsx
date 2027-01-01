@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from "react";
-import { Splitter } from "@/components/ui/splitter";
+import { Splitter } from "@ui/desktop/splitter";
 
 const SplitterPane = ({
   size,

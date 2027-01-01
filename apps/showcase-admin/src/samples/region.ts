@@ -1,4 +1,4 @@
-import type { CascaderOption } from "@/components/ui/cascader-panel";
+import type { CascaderOption } from "@ui/admin/cascader-panel";
 
 const leaf = (label: string): CascaderOption => ({ value: label, label });
 const branch = (label: string, children: CascaderOption[]): CascaderOption => ({

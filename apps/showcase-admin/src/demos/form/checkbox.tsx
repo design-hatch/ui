@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Checkbox } from "@/components/ui/checkbox";
-import { FormItem } from "@/components/ui/form-item";
+import { Checkbox } from "@ui/admin/checkbox";
+import { FormItem } from "@ui/admin/form-item";
 import { Row } from "../../row";
 
 const CHANNELS = ["站内消息", "邮件", "短信"];

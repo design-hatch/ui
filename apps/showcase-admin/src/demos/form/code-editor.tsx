@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { CodeEditor } from "@/components/ui/code-editor";
-import { Dialog } from "@/components/ui/dialog";
-import { FormItem } from "@/components/ui/form-item";
+import { Button } from "@ui/admin/button";
+import { CodeEditor } from "@ui/admin/code-editor";
+import { Dialog } from "@ui/admin/dialog";
+import { FormItem } from "@ui/admin/form-item";
 import { Row } from "../../row";
 
 const CONFIG = `{

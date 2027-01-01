@@ -1,11 +1,11 @@
 import { ListFilter } from "lucide-react";
 import { type ReactNode, type RefObject, useRef, useState } from "react";
-import { Checkbox } from "@/components/ui/checkbox";
-import type { DateRange } from "@/components/ui/date";
-import { DatePanel } from "@/components/ui/date-panel";
-import { FilterBar, type FilterCondition } from "@/components/ui/filter-bar";
-import { useFocusKeep } from "@/components/ui/focus-return";
-import { PanelFooter } from "@/components/ui/panel-footer";
+import { Checkbox } from "@ui/admin/checkbox";
+import type { DateRange } from "@ui/admin/date";
+import { DatePanel } from "@ui/admin/date-panel";
+import { FilterBar, type FilterCondition } from "@ui/admin/filter-bar";
+import { useFocusKeep } from "@ui/admin/focus-return";
+import { PanelFooter } from "@ui/admin/panel-footer";
 import { type ContentFields, isBasic } from "./filter-fields";
 import {
   type ContentFilter,

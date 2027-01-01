@@ -1,4 +1,4 @@
-import registry from "../../../registry/desktop/registry.ts";
+import catalog from "../../../packages/desktop/catalog.ts";
 
 // 组件名和设计稿画板名的对照，给 compare.ts 找图用。
 
@@ -19,7 +19,7 @@ const DIFFERENT: Readonly<Record<string, string>> = {
 };
 
 /** 全部组件和它们的画板。标题写成“按钮 Button”，前面的就是画板名 */
-export const COMPONENTS = Object.values(registry.groups).flatMap(({ components }) =>
+export const COMPONENTS = Object.values(catalog.groups).flatMap(({ components }) =>
   Object.entries<{ title: string }>(components).map(([name, { title }]) => ({
     name,
     board: DIFFERENT[name] ?? title.split(" ")[0] ?? title,

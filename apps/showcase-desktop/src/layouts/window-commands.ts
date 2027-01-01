@@ -1,4 +1,4 @@
-import { type KeyCommand, useShortcuts } from "@/components/ui/use-shortcut";
+import { type KeyCommand, useShortcuts } from "@ui/desktop/use-shortcut";
 import { COMMAND_IDS, commandOf, useCommandList, useShortcutOf } from "./commands";
 import { useEditCommands } from "./edit-commands";
 

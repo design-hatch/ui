@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BrandLogo } from "@/components/ui/brand-logo";
+import { BrandLogo } from "@ui/desktop/brand-logo";
 
 /** 小窗口最上面：应用图标、这个窗口要说的事，下面一行说明。更新和恢复用 */
 export function WindowHeading({

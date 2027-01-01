@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox";
-import { Link } from "@/components/ui/link";
+import { Button } from "@ui/desktop/button";
+import { Checkbox, CheckboxGroup } from "@ui/desktop/checkbox";
+import { Link } from "@ui/desktop/link";
 import { Row } from "../../row";
 
 const CHECKBOX_CARD =

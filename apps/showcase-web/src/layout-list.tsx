@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { buttonClass } from "@/components/ui/button";
-import { pageWidth } from "@/components/ui/lib";
+import { buttonClass } from "@ui/web/button";
+import { pageWidth } from "@ui/web/lib";
 import { SCREENS } from "./layouts/catalog";
 import { LAYOUTS } from "./layouts/names";
 

@@ -1,8 +1,8 @@
 "use client";
 
 import { type ReactNode, useTransition } from "react";
-import type { SiteFooterProps } from "@/components/ui/site-footer";
-import { toast } from "@/components/ui/toast";
+import type { SiteFooterProps } from "@ui/web/site-footer";
+import { toast } from "@ui/web/toast";
 import { StatusPage } from "./status-page";
 
 export type ServerErrorProps = {

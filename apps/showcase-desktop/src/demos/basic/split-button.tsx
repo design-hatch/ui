@@ -1,7 +1,7 @@
 import { FileDown, FilePlus, FolderPlus, Plus, Save } from "lucide-react";
 import { useState } from "react";
-import { MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import { SplitButton } from "@/components/ui/split-button";
+import { MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
+import { SplitButton } from "@ui/desktop/split-button";
 import { Row } from "../../row";
 
 const SPLIT_BUTTON_MENU = (

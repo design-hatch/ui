@@ -1,6 +1,6 @@
 import { Outlet, useLocation } from "@tanstack/react-router";
-import { pageWidth } from "@/components/ui/lib";
-import { SiteHeader } from "@/components/ui/site-header";
+import { pageWidth } from "@ui/web/lib";
+import { SiteHeader } from "@ui/web/site-header";
 import { APPEARANCES, setAppearance, useAppearance } from "./theme";
 import { CATEGORIES, componentsIn } from "./gallery";
 

@@ -4,7 +4,7 @@ import {
   accessKeyOf,
   matchAccessKey,
   splitAccessKey,
-} from "../registry/desktop/ui/parts/access-keys.ts";
+} from "../packages/desktop/src/parts/access-keys.ts";
 
 test("访问键是名称最后括号里的一个字母或数字", () => {
   assert.equal(accessKeyOf("文件(F)"), "f");

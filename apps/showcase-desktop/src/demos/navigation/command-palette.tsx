@@ -1,14 +1,14 @@
 import { FilePlus, Search, Settings, TriangleAlert } from "lucide-react";
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ui/desktop/button";
 import {
   type CommandGroup,
   type CommandItem,
   CommandPalette,
   type CommandPaletteProps,
-} from "@/components/ui/command-palette";
-import { confirm, ConfirmHost } from "@/components/ui/dialog";
-import { TextField } from "@/components/ui/text-field";
+} from "@ui/desktop/command-palette";
+import { confirm, ConfirmHost } from "@ui/desktop/dialog";
+import { TextField } from "@ui/desktop/text-field";
 import { Row } from "../../row";
 import { EDITOR_COMMANDS, EDITOR_FILES, EDITOR_SETTINGS } from "../../samples/editor-commands";
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createNumberDraft, tidyNumber } from "../registry/desktop/ui/parts/number-draft.ts";
+import { createNumberDraft, tidyNumber } from "../packages/desktop/src/parts/number-draft.ts";
 
 /** 记下每个对象收到了什么 */
 function setup() {

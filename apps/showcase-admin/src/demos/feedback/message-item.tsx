@@ -1,8 +1,8 @@
 import { Bot } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { MessageItem, MessageList } from "@/components/ui/message-item";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/admin/button";
+import { MessageItem, MessageList } from "@ui/admin/message-item";
+import { toast } from "@ui/admin/toast";
 
 export function MessageItemDemo() {
   const [unread, setUnread] = useState<readonly string[]>(["mention", "apply"]);

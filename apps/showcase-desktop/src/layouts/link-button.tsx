@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cx, focusEdge, lockedText } from "@/components/ui/lib";
+import { cx, focusEdge, lockedText } from "@ui/desktop/lib";
 
 /** 长得像链接的按钮：不是去某个地址，是做一件事，例如“清空”“忘记密码” */
 export function LinkButton({

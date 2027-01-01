@@ -6,7 +6,7 @@ import {
   hsvToHex,
   parseColor,
   parseOpacity,
-} from "../registry/desktop/ui/parts/color.ts";
+} from "../packages/desktop/src/parts/color.ts";
 
 test("几种写法都认成 #RRGGBB，认不出来是 null", () => {
   for (const text of [

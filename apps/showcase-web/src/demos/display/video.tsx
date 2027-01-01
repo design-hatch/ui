@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Video } from "@/components/ui/video";
+import { Video } from "@ui/web/video";
 import laptopCharts from "../../assets/photos/laptop-charts.jpg";
 import teamMeeting from "../../assets/photos/team-meeting.jpg";
 import english from "../../assets/videos/notes.en.vtt";

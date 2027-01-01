@@ -10,8 +10,8 @@ import {
   User,
 } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
-import { Breadcrumb, type BreadcrumbItem } from "@/components/ui/breadcrumb";
-import { type CommandItem, CommandPalette } from "@/components/ui/command-palette";
+import { Breadcrumb, type BreadcrumbItem } from "@ui/admin/breadcrumb";
+import { type CommandItem, CommandPalette } from "@ui/admin/command-palette";
 import {
   DropdownMenu,
   MenuAccount,
@@ -19,16 +19,16 @@ import {
   MenuDivider,
   MenuItem,
   MenuSub,
-} from "@/components/ui/dropdown-menu";
-import { useFocusKeep } from "@/components/ui/focus-return";
-import { IconButton } from "@/components/ui/icon-button";
-import { cx, focusInner, layer, layerHover } from "@/components/ui/lib";
-import { NavLink, type RenderLink } from "@/components/ui/nav-link";
-import { type Org, OrgSwitcher } from "@/components/ui/org-switcher";
-import { TitleInBar } from "@/components/ui/page-header";
-import { SearchButton } from "@/components/ui/search-field";
-import { SideMenu, SideMenuDrawer, type SideMenuGroup } from "@/components/ui/side-menu";
-import { toast } from "@/components/ui/toast";
+} from "@ui/admin/dropdown-menu";
+import { useFocusKeep } from "@ui/admin/focus-return";
+import { IconButton } from "@ui/admin/icon-button";
+import { cx, focusInner, layer, layerHover } from "@ui/admin/lib";
+import { NavLink, type RenderLink } from "@ui/admin/nav-link";
+import { type Org, OrgSwitcher } from "@ui/admin/org-switcher";
+import { TitleInBar } from "@ui/admin/page-header";
+import { SearchButton } from "@ui/admin/search-field";
+import { SideMenu, SideMenuDrawer, type SideMenuGroup } from "@ui/admin/side-menu";
+import { toast } from "@ui/admin/toast";
 import {
   AvatarButton,
   TopActions,
@@ -36,7 +36,7 @@ import {
   TopBrand,
   TopMenu,
   type TopMenuItem,
-} from "@/components/ui/top-bar";
+} from "@ui/admin/top-bar";
 import { APPEARANCES, setAppearance, useAppearance } from "../theme";
 import { useScreen } from "./use-screen";
 

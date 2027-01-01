@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/admin/toast";
 import { downloadTask, restart, TASKS } from "../../samples/tasks";
 import { type TaskActions, TaskPanel } from "../task-panel";
 import { cancelTask, closeBoard, type TaskRecord } from "../task-store";

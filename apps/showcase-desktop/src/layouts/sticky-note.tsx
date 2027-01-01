@@ -1,6 +1,6 @@
 import { Pin, PinOff, X } from "lucide-react";
-import { IconButton } from "@/components/ui/icon-button";
-import { cx, dragArea, noDrag, thinScroll } from "@/components/ui/lib";
+import { IconButton } from "@ui/desktop/icon-button";
+import { cx, dragArea, noDrag, thinScroll } from "@ui/desktop/lib";
 import { floatingWindow } from "./floating-window";
 
 export type StickyNoteProps = {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Edit, keepsEdit, settleEdit } from "../registry/desktop/ui/parts/draft-rules.ts";
+import { type Edit, keepsEdit, settleEdit } from "../packages/desktop/src/parts/draft-rules.ts";
 
 /** 只认两位数 */
 const read = (text: string) => (/^\d\d$/.test(text) ? Number(text) : null);

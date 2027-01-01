@@ -1,6 +1,5 @@
 @import "tailwindcss";
-@import "@ui/tokens/web.css";
-@source "../../../registry/admin/ui";
+@import "@ui/admin/theme.css";
 
 /* 主题里写的字体名，要由项目自己加载。中文按用到的字分块下载 */
 @import "@fontsource/noto-sans-sc/400.css";

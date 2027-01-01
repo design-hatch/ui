@@ -1,4 +1,4 @@
-import { Dialog, DialogCompare } from "@/components/ui/dialog";
+import { Dialog, DialogCompare } from "@ui/desktop/dialog";
 import { dayText, type DocumentItem } from "./documents";
 import { fileSize } from "./file-size";
 

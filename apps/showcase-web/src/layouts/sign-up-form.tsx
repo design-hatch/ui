@@ -1,10 +1,10 @@
 "use client";
 
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { Link } from "@/components/ui/link";
-import { PasswordField } from "@/components/ui/password-field";
-import { TextField } from "@/components/ui/text-field";
+import { Banner } from "@ui/web/banner";
+import { Button } from "@ui/web/button";
+import { Link } from "@ui/web/link";
+import { PasswordField } from "@ui/web/password-field";
+import { TextField } from "@ui/web/text-field";
 import { checkSignUp, type SignUpData } from "./account-check";
 import { Consent } from "./blocks/consent";
 import { PASSWORD_RULE } from "./form-check";

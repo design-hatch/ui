@@ -1,11 +1,11 @@
 "use client";
 
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { Link } from "@/components/ui/link";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { TextArea } from "@/components/ui/text-area";
-import { TextField } from "@/components/ui/text-field";
+import { Banner } from "@ui/web/banner";
+import { Button } from "@ui/web/button";
+import { Link } from "@ui/web/link";
+import { SegmentedControl } from "@ui/web/segmented-control";
+import { TextArea } from "@ui/web/text-area";
+import { TextField } from "@ui/web/text-field";
 import { Consent } from "./blocks/consent";
 import { checkEventSignUp, type EventSignUpData, QUESTION_MAX } from "./event-check";
 import { formatPhone, phoneDigits } from "./form-check";

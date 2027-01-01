@@ -1,5 +1,5 @@
 // 日程怎么排进月历和时间格，不碰界面，测试直接加载这个文件。
-// 日期的加减都用 date.ts 里现成的，测试不认得 @/components/ui，所以写成相对路径
+// 日期的加减都用 date.ts 里现成的，测试不认得包名，所以写成相对路径
 import {
   addDays,
   addMonths,
@@ -8,7 +8,7 @@ import {
   endOfMonth,
   monthOf,
   monthTitle,
-} from "../../../../registry/admin/ui/common/date.ts";
+} from "../../../../packages/admin/src/common/date.ts";
 
 /**
  * 从什么时候到什么时候。定了时间的写 2026-12-23 14:00；全天的只写日期，结束那天算在里面。

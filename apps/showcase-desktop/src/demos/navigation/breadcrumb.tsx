@@ -1,7 +1,7 @@
 import { Folder, House } from "lucide-react";
 import { useState } from "react";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { Button } from "@/components/ui/button";
+import { Breadcrumb } from "@ui/desktop/breadcrumb";
+import { Button } from "@ui/desktop/button";
 import { Row } from "../../row";
 
 const BREADCRUMB_PATH = ["全部文件", "项目资料", "街角市集", "会议记录", "第一季度", "一月"];

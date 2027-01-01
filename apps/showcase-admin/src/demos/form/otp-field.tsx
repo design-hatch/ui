@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { FormItem } from "@/components/ui/form-item";
-import { OtpField } from "@/components/ui/otp-field";
-import { toast } from "@/components/ui/toast";
+import { FormItem } from "@ui/admin/form-item";
+import { OtpField } from "@ui/admin/otp-field";
+import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 
 export function OtpFieldDemo() {

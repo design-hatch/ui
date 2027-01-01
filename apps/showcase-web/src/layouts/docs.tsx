@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { Breadcrumb, type BreadcrumbItem } from "@/components/ui/breadcrumb";
-import { cx, pageWidth } from "@/components/ui/lib";
-import { PrevNext, type PrevNextProps } from "@/components/ui/prev-next";
-import { SideNav, type SideNavGroup } from "@/components/ui/side-nav";
-import type { SiteFooterProps } from "@/components/ui/site-footer";
-import type { SiteHeaderProps } from "@/components/ui/site-header";
-import { Toc, type TocItem } from "@/components/ui/toc";
+import { Breadcrumb, type BreadcrumbItem } from "@ui/web/breadcrumb";
+import { cx, pageWidth } from "@ui/web/lib";
+import { PrevNext, type PrevNextProps } from "@ui/web/prev-next";
+import { SideNav, type SideNavGroup } from "@ui/web/side-nav";
+import type { SiteFooterProps } from "@ui/web/site-footer";
+import type { SiteHeaderProps } from "@ui/web/site-header";
+import { Toc, type TocItem } from "@ui/web/toc";
 import { Prose } from "./blocks/prose";
 import { DocsFeedback } from "./docs-feedback";
 import { SitePage } from "./site-page";

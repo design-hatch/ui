@@ -1,4 +1,4 @@
-import { Link } from "@/components/ui/link";
+import { Link } from "@ui/admin/link";
 import { renderLink } from "../../render-link";
 import { Row } from "../../row";
 

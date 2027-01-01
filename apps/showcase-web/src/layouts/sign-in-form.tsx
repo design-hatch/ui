@@ -1,11 +1,11 @@
 "use client";
 
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Link } from "@/components/ui/link";
-import { PasswordField } from "@/components/ui/password-field";
-import { TextField } from "@/components/ui/text-field";
+import { Banner } from "@ui/web/banner";
+import { Button } from "@ui/web/button";
+import { Checkbox } from "@ui/web/checkbox";
+import { Link } from "@ui/web/link";
+import { PasswordField } from "@ui/web/password-field";
+import { TextField } from "@ui/web/text-field";
 import { checkSignIn, type SignInData } from "./account-check";
 import { type FormErrors, type SubmitForm, useForm } from "./use-form";
 

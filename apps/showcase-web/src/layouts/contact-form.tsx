@@ -1,13 +1,13 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { Link } from "@/components/ui/link";
-import { PageState } from "@/components/ui/page-state";
-import { SelectField, type SelectOption } from "@/components/ui/select-field";
-import { TextArea } from "@/components/ui/text-area";
-import { TextField } from "@/components/ui/text-field";
+import { Banner } from "@ui/web/banner";
+import { Button } from "@ui/web/button";
+import { Link } from "@ui/web/link";
+import { PageState } from "@ui/web/page-state";
+import { SelectField, type SelectOption } from "@ui/web/select-field";
+import { TextArea } from "@ui/web/text-area";
+import { TextField } from "@ui/web/text-field";
 import { Consent } from "./blocks/consent";
 import { checkContact, type ContactData, MESSAGE_MAX } from "./contact-check";
 import { type SubmitForm, useForm } from "./use-form";

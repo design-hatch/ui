@@ -1,6 +1,6 @@
 import type { Editor } from "@tiptap/react";
 import { useEffect, useState } from "react";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/desktop/toast";
 import type { Actions } from "./commands";
 
 /** 焦点到了菜单上，还算在正文里 */

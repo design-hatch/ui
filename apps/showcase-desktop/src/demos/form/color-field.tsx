@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ColorField } from "@/components/ui/color-field";
+import { Button } from "@ui/desktop/button";
+import { ColorField } from "@ui/desktop/color-field";
 import { SWATCHES } from "../../samples/canvas-colors";
 
 const COLOR_FIELD_CARD = "rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm";

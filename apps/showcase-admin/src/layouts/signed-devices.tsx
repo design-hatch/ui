@@ -1,10 +1,10 @@
 import { Laptop, Monitor, Smartphone } from "lucide-react";
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Tag } from "@/components/ui/tag";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/admin/button";
+import { Card } from "@ui/admin/card";
+import { ConfirmDialog } from "@ui/admin/confirm-dialog";
+import { Tag } from "@ui/admin/tag";
+import { toast } from "@ui/admin/toast";
 import { attempt, type Request } from "./attempt";
 import { dayText } from "./day-text.ts";
 

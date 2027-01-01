@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { HeaderMenu } from "@/components/ui/header-menu";
-import { Table, type TableColumn, type TableSort } from "@/components/ui/table";
-import { DateCell, NameCell, NumberCell } from "@/components/ui/table-cells";
-import { Button } from "@/components/ui/button";
+import { HeaderMenu } from "@ui/admin/header-menu";
+import { Table, type TableColumn, type TableSort } from "@ui/admin/table";
+import { DateCell, NameCell, NumberCell } from "@ui/admin/table-cells";
+import { Button } from "@ui/admin/button";
 import { Row } from "../../row";
 import { type Content, CONTENTS, formatAmount } from "../../samples/content";
 

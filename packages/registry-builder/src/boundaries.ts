@@ -527,7 +527,7 @@ export type Packed = {
   base: Files;
 };
 
-/** 解开的包里不能有 "@/" 开头的引用，组件库的包里不能带着基础库 */
+/** 解开的包里不能有 "@/" 开头的引用，也不能引用源码的 .ts，组件库的包里不能带着基础库 */
 export function packedProblems({ name, manifest, files, paths, base }: Packed): string[] {
   const problems: string[] = [];
   const isLibrary = name !== BASE;
@@ -550,6 +550,9 @@ export function packedProblems({ name, manifest, files, paths, base }: Packed): 
       // "@/" 在应用里指向应用自己的目录
       if (specifier.startsWith("@/"))
         problems.push(`${path}:${line} 引用了 ${specifier}；包里不能有 "@/"，改成相对路径`);
+      // 包里只有编译后的 .js 和 .d.ts
+      if (!path.endsWith(".css") && /^\..*\.tsx?$/.test(specifier))
+        problems.push(`${path}:${line} 引用了 ${specifier}；包里没有这个文件，要换成 .js`);
       if (!isLibrary) continue;
       if (within(specifier, BASE)) importsBase = true;
       const outside =

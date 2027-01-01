@@ -1,5 +1,5 @@
 import { UserRound } from "lucide-react";
-import { Avatar } from "@/components/ui/avatar";
+import { Avatar } from "@ui/web/avatar";
 import portrait from "../../assets/photos/portrait-05.jpg";
 import { Row, White } from "../../row";
 

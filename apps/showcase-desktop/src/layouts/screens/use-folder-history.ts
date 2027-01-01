@@ -1,4 +1,4 @@
-import type { BackForwardProps } from "@/components/ui/title-bar";
+import type { BackForwardProps } from "@ui/desktop/title-bar";
 import { useKept } from "../use-kept";
 import { useBackForward } from "./use-back-forward";
 

@@ -1,4 +1,4 @@
-import { BackToTop } from "@/components/ui/back-to-top";
+import { BackToTop } from "@ui/web/back-to-top";
 
 export function BackToTopDemo() {
   return (

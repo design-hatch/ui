@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { NumberField } from "@/components/ui/number-field";
+import { Button } from "@ui/desktop/button";
+import { NumberField } from "@ui/desktop/number-field";
 import { Row } from "../../row";
 
 const NUMBER_CARD = "flex max-w-180 flex-col gap-5 rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm";

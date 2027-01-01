@@ -1,5 +1,5 @@
 import { type RefObject, useRef } from "react";
-import { cx } from "@/components/ui/lib";
+import { cx } from "@ui/desktop/lib";
 import { type Point, usePointerDrag } from "../layouts/use-pointer-drag";
 import { MIN_SIZE, type Size } from "./screen-setup";
 

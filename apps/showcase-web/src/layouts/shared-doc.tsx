@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Avatar } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { Avatar } from "@ui/web/avatar";
+import { Button } from "@ui/web/button";
 import { BottomBar, H5Page } from "./h5-page";
 import { OpenShareGuide } from "./open-share-guide";
 

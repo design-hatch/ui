@@ -1,14 +1,14 @@
 import type { ComponentType } from "react";
-import { pageWidth } from "@/components/ui/lib";
-import registry from "../../../registry/web/registry";
+import { pageWidth } from "@ui/web/lib";
+import catalog from "../../../packages/web/catalog";
 
-const groups = Object.entries(registry.groups);
+const groups = Object.entries(catalog.groups);
 
-/** 分类名，顺序按 registry.ts */
+/** 分类名，顺序按 catalog.ts */
 export const CATEGORIES = groups.map(([, { title }]) => title);
 export type Category = (typeof CATEGORIES)[number];
 
-/** 对外的组件，顺序按 registry.ts。group 是分类的目录名 */
+/** 对外的组件，顺序按 catalog.ts。group 是分类的目录名 */
 const components = groups.flatMap(([group, { title: category, components }]) =>
   Object.entries(components).map(([name, { title }]) => ({ name, title, category, group })),
 );

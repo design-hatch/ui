@@ -1,4 +1,4 @@
-import { SideNav, type SideNavGroup } from "@/components/ui/side-nav";
+import { SideNav, type SideNavGroup } from "@ui/web/side-nav";
 
 const GROUPS: SideNavGroup[] = [
   {

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Card } from "@/components/ui/card";
-import { Tabs } from "@/components/ui/tabs";
+import { Card } from "@ui/admin/card";
+import { Tabs } from "@ui/admin/tabs";
 import type { ContentDetailProps } from "./content-detail";
 import { DetailAccess } from "./detail-access";
 import { AttachmentsCard, BasicCard, ExpensesCard } from "./detail-cards";

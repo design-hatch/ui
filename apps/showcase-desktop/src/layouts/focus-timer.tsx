@@ -1,7 +1,7 @@
 import { GripVertical, Maximize2, Pause, Play, Square } from "lucide-react";
 import { useLayoutEffect, useState } from "react";
-import { IconButton } from "@/components/ui/icon-button";
-import { cx, dragArea, noDrag } from "@/components/ui/lib";
+import { IconButton } from "@ui/desktop/icon-button";
+import { cx, dragArea, noDrag } from "@ui/desktop/lib";
 import { clockText, type Countdown, isRunning, leftAt, pause, start } from "./countdown";
 import { floatingWindow } from "./floating-window";
 

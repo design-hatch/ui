@@ -8,10 +8,10 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
-import { useFocusReturn } from "@/components/ui/focus-return";
-import { isComposing } from "@/components/ui/lib";
-import { useCloseOnBlur } from "@/components/ui/platform";
-import { Toaster } from "@/components/ui/toast";
+import { useFocusReturn } from "@ui/desktop/focus-return";
+import { isComposing } from "@ui/desktop/lib";
+import { useCloseOnBlur } from "@ui/desktop/platform";
+import { Toaster } from "@ui/desktop/toast";
 import { DesktopBackdrop } from "../../stage/desktop-backdrop";
 import { useFocusAcrossScreens } from "./use-focus-across-screens";
 

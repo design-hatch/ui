@@ -9,14 +9,14 @@ import {
   useRef,
   useState,
 } from "react";
-import { ChatNotice } from "@/components/ui/chat-notice";
-import { ContextMenu } from "@/components/ui/context-menu";
-import { DropdownMenu, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import { EmptyState } from "@/components/ui/empty-state";
-import { IconButton } from "@/components/ui/icon-button";
-import { cx } from "@/components/ui/lib";
-import { MessageBubble } from "@/components/ui/message-bubble";
-import { ScrollArea } from "@/components/ui/scroll-bar";
+import { ChatNotice } from "@ui/desktop/chat-notice";
+import { ContextMenu } from "@ui/desktop/context-menu";
+import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
+import { EmptyState } from "@ui/desktop/empty-state";
+import { IconButton } from "@ui/desktop/icon-button";
+import { cx } from "@ui/desktop/lib";
+import { MessageBubble } from "@ui/desktop/message-bubble";
+import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { type ChatMessage, chatBlocks, countAfter, lastKept, messageText, sentText } from "./chat";
 import { fileSize } from "./file-size";
 import { fullText } from "./when-text";

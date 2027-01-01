@@ -1,5 +1,5 @@
 import { Building2, Store } from "lucide-react";
-import type { Org } from "@/components/ui/org-switcher";
+import type { Org } from "@ui/admin/org-switcher";
 import type { JoinedOrg } from "../layouts/choose-org";
 
 /** 登录的人和他加入的组织，框架的侧边菜单和顶部栏都用它 */

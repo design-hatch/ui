@@ -13,8 +13,8 @@ import {
   User,
   Users,
 } from "lucide-react";
-import type { SideMenuGroup } from "@/components/ui/side-menu";
-import type { TopMenuItem } from "@/components/ui/top-bar";
+import type { SideMenuGroup } from "@ui/admin/side-menu";
+import type { TopMenuItem } from "@ui/admin/top-bar";
 import { layoutHref } from "../layouts/names";
 
 /** 样板页面里的菜单。没做的页面都指回目录 */

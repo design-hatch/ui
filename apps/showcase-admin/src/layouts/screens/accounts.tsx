@@ -1,6 +1,6 @@
 import { useLocation } from "@tanstack/react-router";
 import { type ReactNode, useRef } from "react";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/admin/toast";
 import { renderLink } from "../../render-link";
 import { JOINED } from "../../samples/account";
 import { AccountFrame } from "../account-frame";

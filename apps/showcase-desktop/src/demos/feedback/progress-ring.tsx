@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ProgressRing } from "@/components/ui/progress-ring";
+import { Button } from "@ui/desktop/button";
+import { ProgressRing } from "@ui/desktop/progress-ring";
 import { Row } from "../../row";
 
 const PROGRESS_RING_LABELS = {

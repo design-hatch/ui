@@ -10,19 +10,7 @@
     "types": ["vite/client"],
     // 页面会被复制到别的项目里，照常见的选项查
     "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "paths": {
-      "@/components/ui/*": [
-        "../../registry/desktop/ui/window/*",
-        "../../registry/desktop/ui/basic/*",
-        "../../registry/desktop/ui/form/*",
-        "../../registry/desktop/ui/navigation/*",
-        "../../registry/desktop/ui/display/*",
-        "../../registry/desktop/ui/feedback/*",
-        "../../registry/desktop/ui/common/*"
-      ],
-      "@/components/ui/parts/*": ["../../registry/desktop/ui/parts/*"]
-    }
+    "noUnusedParameters": true
   },
   "include": ["src"]
 }

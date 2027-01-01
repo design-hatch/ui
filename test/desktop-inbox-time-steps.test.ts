@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { closestTime, floorTime, minutesOf } from "../registry/desktop/ui/parts/time-steps.ts";
+import { closestTime, floorTime, minutesOf } from "../packages/desktop/src/parts/time-steps.ts";
 
 const free = () => false;
 

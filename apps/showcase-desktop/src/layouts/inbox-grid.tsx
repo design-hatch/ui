@@ -1,6 +1,6 @@
-import { FileGrid } from "@/components/ui/file-item";
-import { cx } from "@/components/ui/lib";
-import { SkeletonBlock, SkeletonGroup } from "@/components/ui/skeleton";
+import { FileGrid } from "@ui/desktop/file-item";
+import { cx } from "@ui/desktop/lib";
+import { SkeletonBlock, SkeletonGroup } from "@ui/desktop/skeleton";
 import type { DocumentItem } from "./documents";
 import { fileSize } from "./file-size";
 import { ICONS, type InboxViewProps, listProps } from "./inbox-list";

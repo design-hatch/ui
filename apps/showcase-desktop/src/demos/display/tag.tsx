@@ -1,6 +1,6 @@
 import { Check, Clock } from "lucide-react";
-import { contentSelected } from "@/components/ui/lib";
-import { Tag, type TagTone } from "@/components/ui/tag";
+import { contentSelected } from "@ui/desktop/lib";
+import { Tag, type TagTone } from "@ui/desktop/tag";
 import { Row } from "../../row";
 
 const TAG_TONES: [TagTone, string][] = [

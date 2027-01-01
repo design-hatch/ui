@@ -1,4 +1,4 @@
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/admin/toast";
 import { CONTENTS, DEPARTMENTS } from "../../samples/content";
 import { fakeRequest, sampleNow } from "../../samples/fake-request";
 import { type ContentDetail, type ContentForm, OWNERS } from "../content-form.ts";

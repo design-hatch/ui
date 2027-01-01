@@ -1,8 +1,8 @@
 import { ArrowLeft } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
-import { tabStopIn } from "@/components/ui/focus-return";
-import { IconButton } from "@/components/ui/icon-button";
-import { Toolbar, type ToolbarProps } from "@/components/ui/toolbar";
+import { tabStopIn } from "@ui/desktop/focus-return";
+import { IconButton } from "@ui/desktop/icon-button";
+import { Toolbar, type ToolbarProps } from "@ui/desktop/toolbar";
 import { DETAIL, LIST } from "./pane-widths";
 import { ResizablePane } from "./split-columns";
 import { useKept } from "./use-kept";

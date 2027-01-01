@@ -1,17 +1,11 @@
 import { Ellipsis } from "lucide-react";
 import { type RefObject, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { DropdownMenu, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import { IconButton } from "@/components/ui/icon-button";
-import { StatusDot } from "@/components/ui/status-dot";
-import { Table, type TableColumn, type TableSort } from "@/components/ui/table";
-import {
-  ActionsCell,
-  DateCell,
-  NameCell,
-  NumberCell,
-  PersonCell,
-} from "@/components/ui/table-cells";
+import { Button } from "@ui/admin/button";
+import { DropdownMenu, MenuDivider, MenuItem } from "@ui/admin/dropdown-menu";
+import { IconButton } from "@ui/admin/icon-button";
+import { StatusDot } from "@ui/admin/status-dot";
+import { Table, type TableColumn, type TableSort } from "@ui/admin/table";
+import { ActionsCell, DateCell, NameCell, NumberCell, PersonCell } from "@ui/admin/table-cells";
 import { sorted } from "./content-filter";
 import { isLate, type Stage, type Task } from "./task";
 import { inStage } from "./task-order.ts";

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@ui/web/skeleton";
 
 const Item = ({ label, children }: { label: string; children: ReactNode }) => (
   <div className="flex w-full max-w-96 flex-col gap-2">

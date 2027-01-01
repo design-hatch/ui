@@ -1,9 +1,9 @@
 import { Ellipsis } from "lucide-react";
 import type { ReactNode } from "react";
-import { DropdownMenu, MenuChoices } from "@/components/ui/dropdown-menu";
-import { FileGrid } from "@/components/ui/file-item";
-import { IconButton } from "@/components/ui/icon-button";
-import { NameCell, Table, type TableColumn } from "@/components/ui/table";
+import { DropdownMenu, MenuChoices } from "@ui/desktop/dropdown-menu";
+import { FileGrid } from "@ui/desktop/file-item";
+import { IconButton } from "@ui/desktop/icon-button";
+import { NameCell, Table, type TableColumn } from "@ui/desktop/table";
 import { modifiedText } from "./documents";
 import { fileIcon } from "./file-icons";
 import {

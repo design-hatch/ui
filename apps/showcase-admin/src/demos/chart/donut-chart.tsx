@@ -1,4 +1,4 @@
-import { DonutChart, type DonutItem } from "@/components/ui/donut-chart";
+import { DonutChart, type DonutItem } from "@ui/admin/donut-chart";
 import { Row } from "../../row";
 import { ChartBox } from "../../samples/chart-box";
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { TextArea } from "@/components/ui/text-area";
+import { Button } from "@ui/desktop/button";
+import { TextArea } from "@ui/desktop/text-area";
 
 const TEXT_AREA_TEXT = "这是一段较长的说明，用来展示多行内容换行后的效果。";
 const TEXT_AREA_LONG = Array.from({ length: 8 }, (_, line) => `第 ${line + 1} 行内容`).join("\n");

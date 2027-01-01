@@ -1,6 +1,6 @@
 import { ArrowRight, Play } from "lucide-react";
 import { useState } from "react";
-import { Button, type ButtonVariant } from "@/components/ui/button";
+import { Button, type ButtonVariant } from "@ui/web/button";
 import { Row } from "../../row";
 
 const VARIANTS: { variant: ButtonVariant; label: string; text: string }[] = [

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { CalendarEvent } from "@/components/ui/calendar-event";
-import { monthOf } from "@/components/ui/date";
+import { CalendarEvent } from "@ui/admin/calendar-event";
+import { monthOf } from "@ui/admin/date";
 import { DayDialog, useDayDialog } from "./day-dialog";
 import { MonthView } from "./month-view";
 import { PeriodNav } from "./period-nav";

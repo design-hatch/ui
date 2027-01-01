@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cx } from "@/components/ui/lib";
+import { cx } from "@ui/web/lib";
 
 const SIZES = {
   /** 文章：字大一些 */

@@ -1,8 +1,8 @@
 import { Circle, EyeOff, Frame, Image, Lock, Square, Type } from "lucide-react";
 import { useMemo, useState } from "react";
-import { ContextMenu } from "@/components/ui/context-menu";
-import type { IconComponent } from "@/components/ui/lib";
-import { Tree, type TreeNode } from "@/components/ui/tree";
+import { ContextMenu } from "@ui/desktop/context-menu";
+import type { IconComponent } from "@ui/desktop/lib";
+import { Tree, type TreeNode } from "@ui/desktop/tree";
 import { CanvasMenu } from "./canvas-menu";
 import type { Layer, Layers } from "./canvas-model";
 import type { Canvas } from "./use-canvas";

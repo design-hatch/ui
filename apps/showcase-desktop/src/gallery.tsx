@@ -1,9 +1,9 @@
 import { CatchBoundary, Link } from "@tanstack/react-router";
 import type { ComponentType } from "react";
-import registry from "../../../registry/desktop/registry";
+import catalog from "../../../packages/desktop/catalog";
 
-/** 分类，key 是 registry/desktop/ui/ 里的目录名，顺序按 registry.ts */
-export const CATEGORIES = Object.entries(registry.groups).map(([key, { title, components }]) => ({
+/** 分类，key 是 packages/desktop/src/ 里的目录名，顺序按 catalog.ts */
+export const CATEGORIES = Object.entries(catalog.groups).map(([key, { title, components }]) => ({
   key,
   title,
   components: Object.entries(components).map(([name, { title }]) => ({ name, title })),

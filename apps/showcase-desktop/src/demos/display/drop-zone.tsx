@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DropCover, DropZone } from "@/components/ui/drop-zone";
+import { DropCover, DropZone } from "@ui/desktop/drop-zone";
 import { Row } from "../../row";
 
 const DROP_ZONE_RULES = { accept: ".pdf,.png,.jpg", maxMB: 50 };

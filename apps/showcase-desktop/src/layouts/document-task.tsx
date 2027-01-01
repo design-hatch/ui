@@ -5,7 +5,7 @@ import {
   type ReactNodeViewProps,
   ReactNodeViewRenderer,
 } from "@tiptap/react";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Checkbox } from "@ui/desktop/checkbox";
 
 /** 待办里的一条，前面是能勾的复选 */
 function TaskLine({ node, updateAttributes }: ReactNodeViewProps) {

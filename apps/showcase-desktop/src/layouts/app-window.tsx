@@ -9,16 +9,16 @@ import {
   useRef,
   useState,
 } from "react";
-import { BrandLogo } from "@/components/ui/brand-logo";
-import { rememberPlace } from "@/components/ui/focus-return";
-import { IconButton } from "@/components/ui/icon-button";
-import { isComposing, isVisible } from "@/components/ui/lib";
-import { MenuBar } from "@/components/ui/menu-bar";
-import { usePlatform } from "@/components/ui/platform";
-import { SearchField } from "@/components/ui/search-field";
-import { Sidebar, SidebarAccount, SidebarAction, type SidebarGroup } from "@/components/ui/sidebar";
-import { BackForward, type BackForwardProps, TitleBar } from "@/components/ui/title-bar";
-import { WindowFrame, type WindowFrameProps } from "@/components/ui/window-frame";
+import { BrandLogo } from "@ui/desktop/brand-logo";
+import { rememberPlace } from "@ui/desktop/focus-return";
+import { IconButton } from "@ui/desktop/icon-button";
+import { isComposing, isVisible } from "@ui/desktop/lib";
+import { MenuBar } from "@ui/desktop/menu-bar";
+import { usePlatform } from "@ui/desktop/platform";
+import { SearchField } from "@ui/desktop/search-field";
+import { Sidebar, SidebarAccount, SidebarAction, type SidebarGroup } from "@ui/desktop/sidebar";
+import { BackForward, type BackForwardProps, TitleBar } from "@ui/desktop/title-bar";
+import { WindowFrame, type WindowFrameProps } from "@ui/desktop/window-frame";
 import {
   type Actions,
   APP_MENUS,

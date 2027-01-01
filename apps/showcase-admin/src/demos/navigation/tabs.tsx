@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Tabs } from "@/components/ui/tabs";
+import { Tabs } from "@ui/admin/tabs";
 import { renderLink } from "../../render-link";
 import { Row } from "../../row";
 

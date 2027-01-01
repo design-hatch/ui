@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Card } from "@/components/ui/card";
+import { Card } from "@ui/admin/card";
 
 /** 图表放在卡片里的样子：标题和图例一行，图和卡片一样宽。narrow 是两张并排时的宽度 */
 export const ChartBox = ({

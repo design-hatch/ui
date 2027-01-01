@@ -1,4 +1,4 @@
-import { StatusDot } from "@/components/ui/status-dot";
+import { StatusDot } from "@ui/admin/status-dot";
 import { Row } from "../../row";
 
 export function StatusDotDemo() {

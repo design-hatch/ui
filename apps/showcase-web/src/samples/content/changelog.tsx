@@ -1,4 +1,4 @@
-import type { TimelineItem } from "@/components/ui/timeline";
+import type { TimelineItem } from "@ui/web/timeline";
 
 const ADDED = { label: "新功能" };
 const IMPROVED = { label: "改进", tone: "success" } as const;

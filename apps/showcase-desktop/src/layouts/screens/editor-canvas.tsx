@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 import { useRef, useState } from "react";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButton } from "@ui/desktop/icon-button";
 import { SWATCHES } from "../../samples/canvas-colors";
 import { POSTER } from "../../samples/canvas-poster";
 import { fakeRequest } from "../../samples/fake-request";

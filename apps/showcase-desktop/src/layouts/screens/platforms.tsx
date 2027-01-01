@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { usePlatform } from "@/components/ui/platform";
+import { usePlatform } from "@ui/desktop/platform";
 import { DesktopBackdrop } from "../../stage/desktop-backdrop";
 import { useFrameCommands } from "../../stage/frame";
 import { WindowView } from "../../stage/window-view";

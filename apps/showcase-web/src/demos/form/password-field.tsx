@@ -1,4 +1,4 @@
-import { PasswordField } from "@/components/ui/password-field";
+import { PasswordField } from "@ui/web/password-field";
 import { Surfaces } from "../../surfaces";
 
 const RULE = "至少 8 位，包含字母和数字";

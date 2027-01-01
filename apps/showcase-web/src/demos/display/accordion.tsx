@@ -1,4 +1,4 @@
-import { Accordion, AccordionItem } from "@/components/ui/accordion";
+import { Accordion, AccordionItem } from "@ui/web/accordion";
 import { QUESTIONS } from "../../samples/home";
 
 export function AccordionDemo() {

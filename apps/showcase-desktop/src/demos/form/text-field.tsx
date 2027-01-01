@@ -1,8 +1,8 @@
 import { Info, Plus, User } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Link } from "@/components/ui/link";
-import { TextField } from "@/components/ui/text-field";
+import { Button } from "@ui/desktop/button";
+import { Link } from "@ui/desktop/link";
+import { TextField } from "@ui/desktop/text-field";
 
 const TEXT_FIELD_SIZES = ["md", "lg"] as const;
 const TEXT_FIELD_CARD = "rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm";

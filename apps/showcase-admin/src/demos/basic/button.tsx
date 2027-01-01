@@ -1,7 +1,7 @@
 import { ChevronDown, Plus } from "lucide-react";
 import { useState } from "react";
-import { Button, type ButtonVariant } from "@/components/ui/button";
-import { toast } from "@/components/ui/toast";
+import { Button, type ButtonVariant } from "@ui/admin/button";
+import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 
 const VARIANTS: [ButtonVariant, string][] = [

@@ -1,5 +1,5 @@
-import { Callout } from "@/components/ui/callout";
-import { Link } from "@/components/ui/link";
+import { Callout } from "@ui/web/callout";
+import { Link } from "@ui/web/link";
 
 export function CalloutDemo() {
   return (

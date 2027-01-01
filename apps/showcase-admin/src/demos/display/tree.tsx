@@ -1,10 +1,10 @@
 import { Ellipsis, FolderPlus, Pencil, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { DropdownMenu, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import { IconButton } from "@/components/ui/icon-button";
-import { toast } from "@/components/ui/toast";
-import { Tree, type TreeNode } from "@/components/ui/tree";
+import { ConfirmDialog } from "@ui/admin/confirm-dialog";
+import { DropdownMenu, MenuDivider, MenuItem } from "@ui/admin/dropdown-menu";
+import { IconButton } from "@ui/admin/icon-button";
+import { toast } from "@ui/admin/toast";
+import { Tree, type TreeNode } from "@ui/admin/tree";
 import { Row } from "../../row";
 import { DEPARTMENT_TREE } from "../../samples/tree";
 

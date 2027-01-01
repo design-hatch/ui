@@ -1,5 +1,5 @@
 import { Menu, Pencil, Search, X } from "lucide-react";
-import { IconButton, type IconButtonVariant } from "@/components/ui/icon-button";
+import { IconButton, type IconButtonVariant } from "@ui/web/icon-button";
 import meetingTable from "../../assets/photos/meeting-table.jpg";
 import { Row } from "../../row";
 

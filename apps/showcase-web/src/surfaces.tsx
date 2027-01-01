@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Surface } from "@/components/ui/field-box";
+import type { Surface } from "@ui/web/field-box";
 import { White } from "./row";
 
 /** 同一组样子在页面底色和白色面板上各放一遍，每格最宽 360，和设计稿一样 */

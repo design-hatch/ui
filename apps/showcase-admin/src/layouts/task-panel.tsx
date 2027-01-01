@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { type Task, TaskDock, TaskProgress } from "@/components/ui/task-progress";
-import { toast } from "@/components/ui/toast";
+import { type Task, TaskDock, TaskProgress } from "@ui/admin/task-progress";
+import { toast } from "@ui/admin/toast";
 import { isActive, percentOf, type TaskBoard, type TaskRecord } from "./task-store.ts";
 
 export type TaskActions = {

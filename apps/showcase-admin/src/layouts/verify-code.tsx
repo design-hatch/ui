@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { OtpField } from "@/components/ui/otp-field";
-import { toast } from "@/components/ui/toast";
+import { Banner } from "@ui/admin/banner";
+import { Button } from "@ui/admin/button";
+import { OtpField } from "@ui/admin/otp-field";
+import { toast } from "@ui/admin/toast";
 import { AccountTitle } from "./account-frame";
 import { maskEmail } from "./email";
 import { useCountdown } from "./use-countdown";

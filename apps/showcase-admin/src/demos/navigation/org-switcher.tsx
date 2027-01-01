@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { OrgSwitcher } from "@/components/ui/org-switcher";
+import { OrgSwitcher } from "@ui/admin/org-switcher";
 import { Row } from "../../row";
 
 const ORGS = [

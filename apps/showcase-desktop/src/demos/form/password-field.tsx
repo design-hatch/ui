@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Link } from "@/components/ui/link";
-import { PasswordField } from "@/components/ui/password-field";
+import { Button } from "@ui/desktop/button";
+import { Link } from "@ui/desktop/link";
+import { PasswordField } from "@ui/desktop/password-field";
 
 const PASSWORD_CARD =
   "grid max-w-180 grid-cols-2 gap-5 rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm";

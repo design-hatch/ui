@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { FormItem } from "@/components/ui/form-item";
-import { Radio, RadioGroup } from "@/components/ui/radio";
+import { FormItem } from "@ui/admin/form-item";
+import { Radio, RadioGroup } from "@ui/admin/radio";
 import { Row } from "../../row";
 
 type Scope = "all" | "team" | "self";

@@ -1,6 +1,6 @@
 import { FileText, Image, Sheet } from "lucide-react";
 import { useState } from "react";
-import { type DocumentTab, DocumentTabs } from "@/components/ui/document-tabs";
+import { type DocumentTab, DocumentTabs } from "@ui/desktop/document-tabs";
 import { Row } from "../../row";
 
 const DOCUMENT_TABS: DocumentTab[] = [

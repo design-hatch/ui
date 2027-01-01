@@ -1,4 +1,4 @@
-import { SiteHeader } from "@/components/ui/site-header";
+import { SiteHeader } from "@ui/web/site-header";
 import meetingTable from "../../assets/photos/meeting-table.jpg";
 import { Framed } from "../../row";
 import { BRAND, ENTRIES, entriesAt, LOGIN, START } from "../../samples/site";

@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { SubscribeField } from "@/components/ui/subscribe-field";
+import { SubscribeField } from "@ui/web/subscribe-field";
 import { White } from "../../row";
 import { Surfaces } from "../../surfaces";
 

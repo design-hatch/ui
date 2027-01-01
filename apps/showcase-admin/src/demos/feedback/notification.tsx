@@ -1,6 +1,6 @@
-import { Button } from "@/components/ui/button";
-import { notify } from "@/components/ui/notification";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/admin/button";
+import { notify } from "@ui/admin/notification";
+import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 
 export function NotificationDemo() {

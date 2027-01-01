@@ -1,9 +1,9 @@
 import { FileText, House, Moon, Plus, Table2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { type CommandGroup, CommandPalette } from "@/components/ui/command-palette";
-import { Kbd } from "@/components/ui/kbd";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/admin/button";
+import { type CommandGroup, CommandPalette } from "@ui/admin/command-palette";
+import { Kbd } from "@ui/admin/kbd";
+import { toast } from "@ui/admin/toast";
 import { renderLink } from "../../render-link";
 import { Row } from "../../row";
 import { CONTENTS } from "../../samples/content";

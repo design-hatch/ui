@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
-import { SearchField } from "@/components/ui/search-field";
+import { SearchField } from "@ui/web/search-field";
 
 export type SearchFormProps = {
   /** 结果页的地址，搜的词写在 q 里，例如 /search。脚本还没接上时，按回车也能跳过去 */

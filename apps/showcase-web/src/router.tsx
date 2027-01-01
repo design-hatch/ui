@@ -6,9 +6,9 @@ import {
   Outlet,
   redirect,
 } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
-import { LinkProvider } from "@/components/ui/nav-link";
-import { Toaster } from "@/components/ui/toast";
+import { Button } from "@ui/web/button";
+import { LinkProvider } from "@ui/web/nav-link";
+import { Toaster } from "@ui/web/toast";
 import { CATEGORIES, componentsIn, findComponent, Gallery } from "./gallery";
 import { LayoutList } from "./layout-list";
 import { SCREENS } from "./layouts/catalog";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SearchField } from "@/components/ui/search-field";
+import { SearchField } from "@ui/desktop/search-field";
 
 const SEARCH_FIELD_CITIES = ["北京", "上海", "广州", "深圳", "杭州", "成都"];
 

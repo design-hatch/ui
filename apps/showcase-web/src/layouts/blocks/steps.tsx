@@ -1,5 +1,5 @@
-import { SectionHeading } from "@/components/ui/section-heading";
-import { StepCards, type StepCardsProps } from "@/components/ui/step-cards";
+import { SectionHeading } from "@ui/web/section-heading";
+import { StepCards, type StepCardsProps } from "@ui/web/step-cards";
 import { Panel, Section } from "../section";
 
 /** 流程步骤：从注册到用起来要做什么，不超过四步 */

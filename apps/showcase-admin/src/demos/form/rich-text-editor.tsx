@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
-import { FormItem } from "@/components/ui/form-item";
-import { RichTextEditor } from "@/components/ui/rich-text-editor";
-import { Switch } from "@/components/ui/switch";
+import { Button } from "@ui/admin/button";
+import { Dialog } from "@ui/admin/dialog";
+import { FormItem } from "@ui/admin/form-item";
+import { RichTextEditor } from "@ui/admin/rich-text-editor";
+import { Switch } from "@ui/admin/switch";
 import { Row } from "../../row";
 
 const TEXT =

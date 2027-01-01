@@ -5,9 +5,9 @@ import {
   isUsableKey,
   reservedFor,
   standsAlone,
-} from "../registry/desktop/ui/parts/hotkey-rules.ts";
-import { breaksLine, pastesFiles, tallest } from "../registry/desktop/ui/parts/message-text.ts";
-import { readKeys, writeShortcut } from "../registry/desktop/ui/common/shortcut.ts";
+} from "../packages/desktop/src/parts/hotkey-rules.ts";
+import { breaksLine, pastesFiles, tallest } from "../packages/desktop/src/parts/message-text.ts";
+import { readKeys, writeShortcut } from "../packages/desktop/src/common/shortcut.ts";
 
 test("系统占着的组合各平台不同", () => {
   assert.equal(reservedFor("mod+space", "mac"), "打开聚焦搜索");

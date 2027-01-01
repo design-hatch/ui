@@ -10,7 +10,7 @@ import {
   RefreshCw,
   Sheet,
 } from "lucide-react";
-import type { CommandItem } from "@/components/ui/command-palette";
+import type { CommandItem } from "@ui/desktop/command-palette";
 import type { ScreenName } from "../layouts/names";
 
 /** 点了去哪一屏 */

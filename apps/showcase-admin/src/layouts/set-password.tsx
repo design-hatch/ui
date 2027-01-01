@@ -1,9 +1,9 @@
 import { type FocusEvent, useRef, useState } from "react";
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { FormItem } from "@/components/ui/form-item";
-import { PasswordField } from "@/components/ui/password-field";
-import { PasswordStrength } from "@/components/ui/password-strength";
+import { Banner } from "@ui/admin/banner";
+import { Button } from "@ui/admin/button";
+import { FormItem } from "@ui/admin/form-item";
+import { PasswordField } from "@ui/admin/password-field";
+import { PasswordStrength } from "@ui/admin/password-strength";
 import { AccountTitle } from "./account-frame";
 import { PASSWORD_RULE, strength } from "./password-rules";
 import { type Submit, useSubmit } from "./use-submit";

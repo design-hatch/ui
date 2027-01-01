@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { Dialog, type DialogProps } from "@/components/ui/dialog";
-import { TextField } from "@/components/ui/text-field";
-import { toast } from "@/components/ui/toast";
+import { Banner } from "@ui/web/banner";
+import { Button } from "@ui/web/button";
+import { Dialog, type DialogProps } from "@ui/web/dialog";
+import { TextField } from "@ui/web/text-field";
+import { toast } from "@ui/web/toast";
 import { Row } from "../../row";
 
 const wait = () => new Promise<void>((done) => setTimeout(done, 2000));

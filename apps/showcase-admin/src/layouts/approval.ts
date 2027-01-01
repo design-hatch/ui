@@ -1,5 +1,5 @@
-import type { DescriptionItem } from "@/components/ui/description-list";
-import type { UploadFile } from "@/components/ui/file-upload";
+import type { DescriptionItem } from "@ui/admin/description-list";
+import type { UploadFile } from "@ui/admin/file-upload";
 import { type Decided, verbOf } from "./approval-progress.ts";
 import type { ContentRecord } from "./content-records";
 import type { Expense } from "./expense-table";

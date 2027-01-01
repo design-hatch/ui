@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
-import { FormItem } from "@/components/ui/form-item";
-import { ImageUpload, type UploadImage } from "@/components/ui/image-upload";
-import { useObjectUrl } from "@/components/ui/use-object-url";
+import { Button } from "@ui/admin/button";
+import { Dialog } from "@ui/admin/dialog";
+import { FormItem } from "@ui/admin/form-item";
+import { ImageUpload, type UploadImage } from "@ui/admin/image-upload";
+import { useObjectUrl } from "@ui/admin/use-object-url";
 import { Row } from "../../row";
 import { useFakeUpload } from "../../samples/fake-upload";
 import { PICTURES } from "../../samples/pictures";

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { cx } from "@/components/ui/lib";
-import { SiteFooter, type SiteFooterProps } from "@/components/ui/site-footer";
-import { SiteHeader, type SiteHeaderProps, SkipLink } from "@/components/ui/site-header";
+import { cx } from "@ui/web/lib";
+import { SiteFooter, type SiteFooterProps } from "@ui/web/site-footer";
+import { SiteHeader, type SiteHeaderProps, SkipLink } from "@ui/web/site-header";
 import { BRAND, ENTRIES, FOOTER, LOGIN, START } from "../samples/site";
 
 /** 官网每一页的外壳：跳到正文、公告条、顶部导航、正文、页脚 */

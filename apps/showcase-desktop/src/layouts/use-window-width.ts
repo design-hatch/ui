@@ -1,5 +1,5 @@
 import { useContext, useSyncExternalStore } from "react";
-import { WindowContext } from "@/components/ui/platform";
+import { WindowContext } from "@ui/desktop/platform";
 
 /** 窗口窄于多少时怎么收，数字只写在这里。只差样式的用容器查询，例如 @max-[750px]/window: */
 const LIMITS = {
@@ -26,7 +26,7 @@ const onScreenResize = (listener: () => void) => {
 
 /**
  * 窗口是不是窄到要收起这一样了。只在跨过那个宽度时重新渲染，拖着改大小时不会每一像素画一遍。
- * 要用现在的宽度本身时，用 @/components/ui/platform 的 useWindowWidth
+ * 要用现在的宽度本身时，用 @ui/desktop/platform 的 useWindowWidth
  */
 export function useNarrow(what: keyof typeof LIMITS): boolean {
   const info = useContext(WindowContext);

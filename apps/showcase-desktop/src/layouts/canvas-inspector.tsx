@@ -1,16 +1,16 @@
 import { TextAlignCenter, TextAlignEnd, TextAlignStart } from "lucide-react";
-import { ColorField } from "@/components/ui/color-field";
-import type { ColorPanelProps } from "@/components/ui/color-panel";
-import { NumberField } from "@/components/ui/number-field";
+import { ColorField } from "@ui/desktop/color-field";
+import type { ColorPanelProps } from "@ui/desktop/color-panel";
+import { NumberField } from "@ui/desktop/number-field";
 import {
   PropertyEmpty,
   PropertyGroup,
   PropertyPanel,
   PropertyRow,
   PropertySwitch,
-} from "@/components/ui/property-panel";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { TextField } from "@/components/ui/text-field";
+} from "@ui/desktop/property-panel";
+import { SegmentedControl } from "@ui/desktop/segmented-control";
+import { TextField } from "@ui/desktop/text-field";
 import { type Align, KIND_NAMES, type Layer, shared, type TextLayer } from "./canvas-model";
 import type { Canvas } from "./use-canvas";
 import { useOnLeave } from "./use-on-leave";

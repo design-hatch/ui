@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Banner, type BannerProps } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
+import { Banner, type BannerProps } from "@ui/desktop/banner";
+import { Button } from "@ui/desktop/button";
 import { Row } from "../../row";
 
 const BANNERS = [

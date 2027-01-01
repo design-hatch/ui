@@ -1,6 +1,6 @@
 import { FileText, Sheet } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ui/desktop/button";
 import {
   confirm,
   ConfirmHost,
@@ -11,9 +11,9 @@ import {
   type DialogProps,
   type DialogResult,
   type DialogVersion,
-} from "@/components/ui/dialog";
-import { DropdownMenu, MenuItem } from "@/components/ui/dropdown-menu";
-import { TextField } from "@/components/ui/text-field";
+} from "@ui/desktop/dialog";
+import { DropdownMenu, MenuItem } from "@ui/desktop/dropdown-menu";
+import { TextField } from "@ui/desktop/text-field";
 import { Row } from "../../row";
 
 const dialogWait = (time = 1200) => new Promise<void>((resolve) => setTimeout(resolve, time));

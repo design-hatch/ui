@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
-import { MenuCheck, MenuDivider, MenuItem, MenuSub } from "@/components/ui/dropdown-menu";
-import { MenuBar } from "@/components/ui/menu-bar";
-import { usePlatform } from "@/components/ui/platform";
-import { TextField } from "@/components/ui/text-field";
+import { MenuCheck, MenuDivider, MenuItem, MenuSub } from "@ui/desktop/dropdown-menu";
+import { MenuBar } from "@ui/desktop/menu-bar";
+import { usePlatform } from "@ui/desktop/platform";
+import { TextField } from "@ui/desktop/text-field";
 import { Row } from "../../row";
 
 const MENU_BAR_RECENT = ["项目计划(1)", "预算表(2)", "会议记录(3)"];

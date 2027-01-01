@@ -10,10 +10,10 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { MenuItem } from "@/components/ui/dropdown-menu";
-import { useFocusKeep } from "@/components/ui/focus-return";
-import { cx } from "@/components/ui/lib";
-import { Splitter } from "@/components/ui/splitter";
+import { MenuItem } from "@ui/desktop/dropdown-menu";
+import { useFocusKeep } from "@ui/desktop/focus-return";
+import { cx } from "@ui/desktop/lib";
+import { Splitter } from "@ui/desktop/splitter";
 import {
   type CommandState,
   type PaletteEntry,

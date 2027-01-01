@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { FileUpload, type UploadFile } from "@/components/ui/file-upload";
+import { Button } from "@ui/web/button";
+import { FileUpload, type UploadFile } from "@ui/web/file-upload";
 import { submitted } from "../../surfaces";
 
 const RULES = { accept: ".pdf,.doc,.docx,image/*", maxMB: 20 };

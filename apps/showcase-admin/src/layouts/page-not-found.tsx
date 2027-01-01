@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
-import { PageStatus } from "@/components/ui/page-status";
+import { Button } from "@ui/admin/button";
+import { PageStatus } from "@ui/admin/page-status";
 import { PageBody } from "./page-body";
 
 export type PageNotFoundProps = {

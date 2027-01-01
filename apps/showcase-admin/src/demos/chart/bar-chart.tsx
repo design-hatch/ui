@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { BarChart } from "@/components/ui/bar-chart";
-import { Legend } from "@/components/ui/legend";
+import { BarChart } from "@ui/admin/bar-chart";
+import { Legend } from "@ui/admin/legend";
 import { Row } from "../../row";
 import { CHANNELS, EDGES, MONTHS, monthOf } from "../../samples/chart";
 import { ChartBox } from "../../samples/chart-box";

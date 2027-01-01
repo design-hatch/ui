@@ -14,8 +14,8 @@ import {
   Undo2,
 } from "lucide-react";
 import { useState } from "react";
-import { ContextMenu } from "@/components/ui/context-menu";
-import { MenuDivider, MenuItem, MenuSub } from "@/components/ui/dropdown-menu";
+import { ContextMenu } from "@ui/desktop/context-menu";
+import { MenuDivider, MenuItem, MenuSub } from "@ui/desktop/dropdown-menu";
 import { Row } from "../../row";
 
 const contextMenuArea =

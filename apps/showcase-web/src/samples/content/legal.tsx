@@ -1,4 +1,4 @@
-import { Link } from "@/components/ui/link";
+import { Link } from "@ui/web/link";
 import type { LegalData } from "../../layouts/legal";
 
 // 隐私政策和服务条款，照抄设计稿 web-layouts.pen

@@ -1,4 +1,4 @@
-import type { TagTone } from "@/components/ui/tag";
+import type { TagTone } from "@ui/desktop/tag";
 
 export type InboxFile = {
   id: string;

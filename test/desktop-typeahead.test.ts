@@ -6,7 +6,7 @@ import {
   isTyping,
   NOTHING_TYPED,
   typeLetter,
-} from "../registry/desktop/ui/parts/typeahead.ts";
+} from "../packages/desktop/src/parts/typeahead.ts";
 
 const NAMES = ["项目资料", "会议记录", "第一次会议.md", "活动照片", "合影.png", "归档", "Home.md"];
 

@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
-import { PageStatus } from "@/components/ui/page-status";
+import { Button } from "@ui/admin/button";
+import { PageStatus } from "@ui/admin/page-status";
 
 const back = <Button variant="outline">返回上一页</Button>;
 

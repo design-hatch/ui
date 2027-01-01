@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ColorPanel } from "@/components/ui/color-panel";
+import { ColorPanel } from "@ui/desktop/color-panel";
 import { Row } from "../../row";
 import { LIGHT_SWATCHES, SWATCHES } from "../../samples/canvas-colors";
 

@@ -1,4 +1,4 @@
-import { HeatmapChart } from "@/components/ui/heatmap-chart";
+import { HeatmapChart } from "@ui/admin/heatmap-chart";
 import { Row } from "../../row";
 import { ChartBox } from "../../samples/chart-box";
 

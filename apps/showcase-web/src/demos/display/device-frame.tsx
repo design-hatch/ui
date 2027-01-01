@@ -1,4 +1,4 @@
-import { DeviceFrame } from "@/components/ui/device-frame";
+import { DeviceFrame } from "@ui/web/device-frame";
 import { BrowserPreview, Mockup, PhonePreview } from "../../samples/app-preview";
 
 export function DeviceFrameDemo() {

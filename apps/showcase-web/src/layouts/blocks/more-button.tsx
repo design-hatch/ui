@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ui/web/button";
 import { type Submit, useSubmit } from "../use-submit";
 
 /** 列表下面的“再看几条”。新的内容由外面接在后面，全部看完以后换成一句话 */

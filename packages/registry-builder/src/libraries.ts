@@ -4,7 +4,7 @@ import { dirname, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { allComponents, type Catalog } from "./config.ts";
 import { readImports } from "./imports.ts";
-import { type RegistryItem, root } from "./items.ts";
+import { type LibraryItem, root } from "./items.ts";
 import { COMMON, groupMismatches, listSources, type Source } from "./sources.ts";
 
 export type Library = {
@@ -19,6 +19,12 @@ export type Library = {
     peerDependencies?: Record<string, string>;
   };
 };
+
+/**
+ * 还没照“什么能进组件库”改过的端，业务词和注释先不查，改好一个去掉一个。
+ * 标准见 docs/structure.md 的“什么能进组件库”
+ */
+export const NOT_REFINED: readonly string[] = ["admin", "desktop", "web"];
 
 export async function loadLibraries(): Promise<Library[]> {
   const base = resolve(root, "packages");
@@ -94,39 +100,28 @@ export function sharedMismatches(sources: Iterable<Source>, { shared = [] }: Cat
 }
 
 /**
- * 把组件库的源码整理成和安装清单一样的形状，好用同样的检查。
+ * 组件库的源码，整理成检查要的形状。
  * 登记和目录对不上、引用了没写进 package.json 的包、相对路径指不到 src/ 里的源码，都直接报错
  */
-export function buildLibraryItems({ dir, catalog, manifest }: Library): RegistryItem[] {
+export function buildLibraryItems({ dir, catalog, manifest }: Library): LibraryItem[] {
   const allowed = new Set(Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies }));
   const sources = listSources(resolve(dir, "src"));
-  const problems = groupMismatches(sources.values(), catalog, {
-    file: "catalog.ts",
-    dir: "src",
-  });
+  const problems = groupMismatches(sources.values(), catalog);
   problems.push(...sharedMismatches(sources.values(), catalog));
   if (problems.length > 0) throw new Error(problems.join("\n"));
-  const components = allComponents(catalog);
-  /** 不带扩展名的路径 → 引用时的名字 */
-  const keys = new Map([...sources].map(([key, { path }]) => [path.replace(/\.tsx?$/, ""), key]));
+  const bare = (path: string) => path.replace(/\.tsx?$/, "");
+  /** 不带扩展名的路径 → 文件名 */
+  const names = new Map([...sources.values()].map(({ name, path }) => [bare(path), name]));
   const localName = (from: Source) => (id: string) => {
     if (!id.startsWith(".")) return undefined;
-    const key = keys.get(resolve(dirname(from.path), id));
-    if (!key) throw new Error(`${from.name} 引用了不存在的 ${id}`);
-    return key;
+    const name = names.get(bare(resolve(dirname(from.path), id)));
+    if (!name) throw new Error(`${from.name} 引用了不存在的 ${id}`);
+    return name;
   };
 
   return [...sources.values()].map((source) => {
     const content = readFileSync(source.path, "utf8");
-    const component = components[source.name];
-    const { local } = readImports(content, allowed, localName(source));
-    return {
-      $schema: "",
-      name: source.name,
-      type: "registry:ui",
-      ...(component && { title: component.title, categories: [component.category] }),
-      registryDependencies: local.map((key) => `${manifest.name}/${sources.get(key)?.name}`),
-      files: [{ path: within(root, source.path), type: "registry:ui", content }],
-    };
+    readImports(content, allowed, localName(source));
+    return { name: source.name, path: within(root, source.path), content };
   });
 }

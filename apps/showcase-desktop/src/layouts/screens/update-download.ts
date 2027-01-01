@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/desktop/toast";
 import { UPDATE_SIZE } from "../../samples/windows-release";
 import { createDownload, type Download, type DownloadTask } from "../download-task";
 import { MB } from "../file-size";

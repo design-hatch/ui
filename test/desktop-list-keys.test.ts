@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { commandOf, type ListAction } from "../registry/desktop/ui/parts/list-keys.ts";
+import { commandOf, type ListAction } from "../packages/desktop/src/parts/list-keys.ts";
 
 /** 修饰键写成字母：s 是 Shift，c 是 Ctrl，m 是 ⌘ 或 Windows 键，a 是 ⌥ 或 Alt */
 const key = (

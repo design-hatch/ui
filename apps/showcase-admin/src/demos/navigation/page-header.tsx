@@ -1,10 +1,10 @@
 import { Ellipsis, Plus } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
-import { PageHeader } from "@/components/ui/page-header";
-import { Tag } from "@/components/ui/tag";
-import { ViewBar } from "@/components/ui/view-bar";
+import { Button } from "@ui/admin/button";
+import { IconButton } from "@ui/admin/icon-button";
+import { PageHeader } from "@ui/admin/page-header";
+import { Tag } from "@ui/admin/tag";
+import { ViewBar } from "@ui/admin/view-bar";
 
 const back = () => {};
 const VIEWS = [

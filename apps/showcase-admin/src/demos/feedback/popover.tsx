@@ -1,11 +1,11 @@
 import { CircleQuestionMark } from "lucide-react";
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { CalendarEvent } from "@/components/ui/calendar-event";
-import { Checkbox } from "@/components/ui/checkbox";
-import { IconButton } from "@/components/ui/icon-button";
-import { PersonInfo, Popover } from "@/components/ui/popover";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/admin/button";
+import { CalendarEvent } from "@ui/admin/calendar-event";
+import { Checkbox } from "@ui/admin/checkbox";
+import { IconButton } from "@ui/admin/icon-button";
+import { PersonInfo, Popover } from "@ui/admin/popover";
+import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 
 const text = "text-ui-sm text-ui-text-secondary";

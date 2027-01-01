@@ -1,6 +1,6 @@
 import { useMemo, useRef } from "react";
-import { ContextMenu } from "@/components/ui/context-menu";
-import { Tree, type TreeNode } from "@/components/ui/tree";
+import { ContextMenu } from "@ui/desktop/context-menu";
+import { Tree, type TreeNode } from "@ui/desktop/tree";
 import { CommandItems } from "./commands";
 import { fileIcon } from "./file-icons";
 import { type FileNode, treeOf } from "./files";

@@ -1,8 +1,8 @@
 import { Link, RouterProvider } from "@tanstack/react-router";
 import { type ComponentProps, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { LinkProvider } from "@/components/ui/nav-link";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { LinkProvider } from "@ui/desktop/nav-link";
+import { TooltipProvider } from "@ui/desktop/tooltip";
 import "./global.css";
 import { startInactive } from "./inactive";
 import { startPlatform } from "./platform";

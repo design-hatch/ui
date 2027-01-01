@@ -1,5 +1,5 @@
-import { Timeline } from "@/components/ui/timeline";
-import { Link } from "@/components/ui/link";
+import { Timeline } from "@ui/web/timeline";
+import { Link } from "@ui/web/link";
 import { White } from "../../row";
 
 export function TimelineDemo() {

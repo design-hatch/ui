@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
-import { usePopupContainer } from "@/components/ui/platform";
+import { usePopupContainer } from "@ui/desktop/platform";
 import { COMMAND_IDS, type CommandId, type CommandStates, useCommandList } from "./commands";
 
 /** 这个窗口里有没有开着对话框、命令面板。它们都直接挂在窗口框下面，所以只看这一层 */

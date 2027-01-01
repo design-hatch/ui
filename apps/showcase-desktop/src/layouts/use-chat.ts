@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/desktop/toast";
 import { attempt, type Request } from "./attempt";
 import { type ChatMessage, type Conversation, sortConversations } from "./chat";
 import { createStore, type Store } from "./store";

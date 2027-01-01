@@ -1,6 +1,6 @@
 import { Bookmark } from "lucide-react";
 import type { ReactNode } from "react";
-import { PageState } from "@/components/ui/page-state";
+import { PageState } from "@ui/web/page-state";
 import notFound from "../../assets/illustrations/not-found.png";
 
 const Item = ({ label, children }: { label: string; children: ReactNode }) => (

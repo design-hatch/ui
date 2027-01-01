@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { FormItem } from "@/components/ui/form-item";
-import { TreeSelectField, TreeSelectPanel } from "@/components/ui/tree-select-panel";
+import { FormItem } from "@ui/admin/form-item";
+import { TreeSelectField, TreeSelectPanel } from "@ui/admin/tree-select-panel";
 import { Row } from "../../row";
 import { DEPARTMENT_TREE, withoutCount } from "../../samples/tree";
 

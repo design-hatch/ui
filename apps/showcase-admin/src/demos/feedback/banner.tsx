@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { cx, focusOuter } from "@/components/ui/lib";
-import { TextField } from "@/components/ui/text-field";
+import { Banner } from "@ui/admin/banner";
+import { Button } from "@ui/admin/button";
+import { cx, focusOuter } from "@ui/admin/lib";
+import { TextField } from "@ui/admin/text-field";
 import { Row } from "../../row";
 
 const BANNERS = [

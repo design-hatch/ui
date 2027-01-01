@@ -9,13 +9,13 @@ import {
   Sheet,
 } from "lucide-react";
 import { type ReactNode, type Ref, useLayoutEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ContextMenu } from "@/components/ui/context-menu";
-import { DocumentTabs, type DocumentTabsProps } from "@/components/ui/document-tabs";
-import { DropdownMenu, MenuChoices, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import { EmptyState } from "@/components/ui/empty-state";
-import { ScrollArea } from "@/components/ui/scroll-bar";
-import { StatusBar, StatusBarItem } from "@/components/ui/status-bar";
+import { Button } from "@ui/desktop/button";
+import { ContextMenu } from "@ui/desktop/context-menu";
+import { DocumentTabs, type DocumentTabsProps } from "@ui/desktop/document-tabs";
+import { DropdownMenu, MenuChoices, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
+import { EmptyState } from "@ui/desktop/empty-state";
+import { ScrollArea } from "@ui/desktop/scroll-bar";
+import { StatusBar, StatusBarItem } from "@ui/desktop/status-bar";
 import { useShortcutOf } from "./commands";
 import { DocumentEditor, type DocumentHandle } from "./document-editor";
 import type { SaveState, StoredDocument } from "./document-store";

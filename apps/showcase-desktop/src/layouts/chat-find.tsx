@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import { List, ListItem } from "@/components/ui/list-item";
-import { Popover } from "@/components/ui/popover";
-import { SearchField } from "@/components/ui/search-field";
-import type { ToolAnchor } from "@/components/ui/toolbar";
+import { List, ListItem } from "@ui/desktop/list-item";
+import { Popover } from "@ui/desktop/popover";
+import { SearchField } from "@ui/desktop/search-field";
+import type { ToolAnchor } from "@ui/desktop/toolbar";
 import { type ChatMessage, messageText } from "./chat";
 import { whenText } from "./when-text";
 

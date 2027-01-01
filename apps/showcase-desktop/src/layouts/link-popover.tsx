@@ -1,10 +1,10 @@
 import type { Editor } from "@tiptap/react";
 import { useState } from "react";
-import { ActionRow } from "@/components/ui/action-row";
-import { Button } from "@/components/ui/button";
-import { Popover } from "@/components/ui/popover";
-import { TextField } from "@/components/ui/text-field";
-import type { ToolAnchor } from "@/components/ui/toolbar";
+import { ActionRow } from "@ui/desktop/action-row";
+import { Button } from "@ui/desktop/button";
+import { Popover } from "@ui/desktop/popover";
+import { TextField } from "@ui/desktop/text-field";
+import type { ToolAnchor } from "@ui/desktop/toolbar";
 import { linkAddress } from "./document-format";
 
 /** 给选中的字加链接、改链接。没有选中字时，把地址本身写进去 */

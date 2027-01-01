@@ -1,0 +1,169 @@
+"use client";
+
+import { Select } from "@base-ui/react/select";
+import { useRef, useState } from "react";
+import type { FieldSize } from "../parts/field-box.ts";
+import { useFocusKeep } from "../common/focus-return.ts";
+import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
+import { PanelFooter } from "../common/panel-footer.tsx";
+import { keepOpen, PickerBox } from "../parts/picker-box.tsx";
+import { type SelectGroup, type SelectOption, SelectPanel } from "./select-field.tsx";
+
+/** 超过这个数就带搜索 */
+const SEARCH_FROM = 10;
+
+export type MultiSelectProps<Value extends string> = {
+  options: readonly (SelectOption<Value> | SelectGroup<Value>)[];
+  /** 按选上的先后排 */
+  value: readonly Value[];
+  onValueChange: (value: Value[]) => void;
+  /**
+   * 放在工具栏里筛选时传：写在前面，说明筛的是什么，例如“状态”，读屏也念它。
+   * 已选的写成文字，没选时是“全部”。勾选以后点“确定”才生效，按 Esc、点别处就当没改过。
+   * 上面已经写着名称时传空的 ""，例如手机的筛选页，别的都一样
+   */
+  prefix?: string;
+  /** 手机上的表单用 lg（40） */
+  size?: Exclude<FieldSize, "sm">;
+  /** 没有选时写什么，默认“请选择”；有 prefix 时默认“全部” */
+  placeholder?: string;
+  /** 选了以后，框上能一次清除。面板里一直有“清空” */
+  clearable?: boolean;
+  /** 放在表单项里不用传，跟着表单项的错误走 */
+  error?: boolean;
+  disabled?: boolean;
+  /** 选项还在读取 */
+  loading?: boolean;
+  /** 面板里带搜索。不传时，选项超过 10 个就带 */
+  searchable?: boolean;
+  /** 一出现就展开着 */
+  defaultOpen?: boolean;
+  /** 既没有放在表单项里，又没有 prefix 时要写 */
+  "aria-label"?: string;
+  name?: string;
+  /** 只用来排布，例如 w-62 */
+  className?: string;
+};
+
+/**
+ * 多选 MultiSelect：已选的显示为标签，放不下时收成“+N”，悬停或键盘停到时看到全部。
+ * 勾选后面板不关。焦点在框上时，按退格去掉最后一个。放在工具栏里筛选时传 prefix
+ */
+export function MultiSelect<Value extends string>({
+  options,
+  value: committed,
+  onValueChange,
+  prefix,
+  size,
+  placeholder = prefix === undefined ? "请选择" : "全部",
+  clearable = false,
+  error,
+  disabled: own,
+  loading = false,
+  searchable,
+  defaultOpen = false,
+  name,
+  className,
+  "aria-label": label,
+}: MultiSelectProps<Value>) {
+  const box = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(defaultOpen);
+  const disabled = useFieldDisabled(own);
+  /** 要点“确定”才生效的，先记在这里。没有动过时是 null，跟着外面的走 */
+  const [draft, setDraft] = useState<readonly Value[] | null>(null);
+  const confirms = prefix !== undefined;
+  const value = (open && draft) || committed;
+  const change = confirms ? setDraft : onValueChange;
+  if (!open && draft) setDraft(null);
+  // 开着时被禁用，就收起来，恢复以后也不会自己弹出来
+  if (open && disabled) setOpen(false);
+  const invalid = useFieldError(error);
+  const all = options.flatMap((item) => ("options" in item ? item.options : [item]));
+  const byValue = new Map(all.map((option) => [option.value, option]));
+  const namesOf = (values: readonly Value[]) => values.flatMap((item) => byValue.get(item) ?? []);
+  const picked = namesOf(value);
+  const search = !loading && (searchable ?? all.length > SEARCH_FROM);
+
+  // 禁用的选项已经选上了，就去不掉；选项里找不到的留着，可能是还没读取到
+  const cleared = value.filter((item) => !byValue.has(item) || byValue.get(item)?.disabled);
+  const canClear = picked.some((option) => !option.disabled);
+  // 选项读完变成带搜索的时，整个框会重新画一遍，焦点要留在上面
+  const keep = useFocusKeep(box, () => box.current?.querySelector("button"));
+
+  const root = (
+    <Select.Root<Value, true>
+      multiple
+      items={all}
+      value={value as Value[]}
+      onValueChange={change}
+      open={open}
+      onOpenChange={(next, details) => {
+        if (!keepOpen(box, next, details)) setOpen(next);
+      }}
+      disabled={disabled}
+      name={name}
+    >
+      <PickerBox
+        ref={box}
+        picked={
+          confirms
+            ? summary(namesOf(committed), committed.length) || (prefix ? placeholder : null)
+            : picked.map((option) => ({ ...option, fixed: option.disabled ?? false }))
+        }
+        placeholder={placeholder}
+        size={size}
+        prefix={prefix}
+        open={open}
+        disabled={disabled}
+        invalid={invalid}
+        onRemove={(removed) => onValueChange(value.filter((item) => item !== removed))}
+        onClear={clearable && canClear ? () => onValueChange(cleared) : undefined}
+        trigger={(props) => (
+          <Select.Trigger
+            {...props}
+            {...keep}
+            aria-label={label ?? (prefix || undefined)}
+            aria-invalid={invalid || undefined}
+          />
+        )}
+        className={className}
+      />
+      <SelectPanel
+        multiple
+        options={options}
+        loading={loading}
+        search={search}
+        footer={
+          <PanelFooter
+            count={picked.length}
+            canClear={canClear}
+            onClear={() => change(cleared)}
+            onDone={() => {
+              if (draft) onValueChange([...draft]);
+              setOpen(false);
+            }}
+            confirm={confirms}
+          />
+        }
+      />
+    </Select.Root>
+  );
+  if (!search) return root;
+  return (
+    <Select.FilterProvider
+      autoHighlight
+      // 勾上一个以后搜索的字留着，好接着勾
+      onValueChange={(_, details) => {
+        if (details.isItemPress) details.cancel();
+      }}
+    >
+      {root}
+    </Select.FilterProvider>
+  );
+}
+
+/** 写在 prefix 后面：两个以内都写出来，再多、或者名称还没读取到时写几个 */
+const summary = (options: readonly SelectOption[], count: number) =>
+  count > 2 || options.length < count
+    ? `${count} 个`
+    : options.map(({ label }) => label).join("、");

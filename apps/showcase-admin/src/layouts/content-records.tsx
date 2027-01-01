@@ -1,4 +1,4 @@
-import { type ActivityChange, ActivityItem, ActivityList } from "@/components/ui/activity-item";
+import { type ActivityChange, ActivityItem, ActivityList } from "@ui/admin/activity-item";
 import { shortTime } from "./content-filter";
 
 /** 一条操作记录：谁，做了什么 */

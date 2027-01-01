@@ -1,5 +1,5 @@
-import { Link } from "@/components/ui/link";
-import { Table } from "@/components/ui/table";
+import { Link } from "@ui/web/link";
+import { Table } from "@ui/web/table";
 
 const code = (text: string) => <code className="font-ui-mono">{text}</code>;
 

@@ -4,7 +4,7 @@ import { TableKit } from "@tiptap/extension-table";
 import { Placeholder, Selection } from "@tiptap/extensions";
 import { type Editor, Extension, generateHTML } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
-import { cx } from "@/components/ui/lib";
+import { cx } from "@ui/desktop/lib";
 import { findPlugin } from "./document-find";
 import { DocumentTask } from "./document-task";
 import type { DocumentContent } from "./document-text";

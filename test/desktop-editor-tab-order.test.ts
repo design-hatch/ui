@@ -6,7 +6,7 @@ import {
   giveWay,
   moveTab,
   nextTab,
-} from "../registry/desktop/ui/parts/tab-order.ts";
+} from "../packages/desktop/src/parts/tab-order.ts";
 
 const TABS = ["a", "b", "c", "d"];
 /** 四个宽 184、间隔 4 的标签 */

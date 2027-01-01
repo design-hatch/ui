@@ -1,5 +1,5 @@
-import { Image } from "@/components/ui/image";
-import { TeamMember } from "@/components/ui/team-member";
+import { Image } from "@ui/web/image";
+import { TeamMember } from "@ui/web/team-member";
 import linXiao from "../../assets/photos/portrait-01.jpg";
 import xuRan from "../../assets/photos/portrait-02.jpg";
 import zhouNing from "../../assets/photos/portrait-03.jpg";

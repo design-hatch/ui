@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/text-field";
+import { Banner } from "@ui/web/banner";
+import { Button } from "@ui/web/button";
+import { TextField } from "@ui/web/text-field";
 import { White } from "../../row";
 
 export function BannerDemo() {

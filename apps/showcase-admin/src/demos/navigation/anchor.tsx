@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Anchor } from "@/components/ui/anchor";
+import { Anchor } from "@ui/admin/anchor";
 
 const SECTIONS = [
   { id: "anchor-basic", label: "基本信息" },

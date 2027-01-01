@@ -1,5 +1,5 @@
-import { PasswordField } from "@/components/ui/password-field";
-import { PasswordStrength } from "@/components/ui/password-strength";
+import { PasswordField } from "@ui/admin/password-field";
+import { PasswordStrength } from "@ui/admin/password-strength";
 import type { Request } from "./attempt";
 import { need, type Rules } from "./form-check.ts";
 import { isAllowed, PASSWORD_RULE, strength } from "./password-rules";

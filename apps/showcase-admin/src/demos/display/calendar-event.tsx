@@ -1,5 +1,5 @@
-import { CalendarEvent } from "@/components/ui/calendar-event";
-import { toast } from "@/components/ui/toast";
+import { CalendarEvent } from "@ui/admin/calendar-event";
+import { toast } from "@ui/admin/toast";
 import { renderLink } from "../../render-link";
 import { Row } from "../../row";
 

@@ -1,6 +1,6 @@
 import { Activity, FileText, Settings, Users } from "lucide-react";
 import { useState } from "react";
-import { Tabs } from "@/components/ui/tabs";
+import { Tabs } from "@ui/desktop/tabs";
 import { Row } from "../../row";
 
 const TABS_OPTIONS = [

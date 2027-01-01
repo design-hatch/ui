@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseDateText } from "../registry/desktop/ui/common/date.ts";
-import { readPart, whyNotDate } from "../registry/desktop/ui/parts/date-text.ts";
+import { parseDateText } from "../packages/desktop/src/common/date.ts";
+import { readPart, whyNotDate } from "../packages/desktop/src/parts/date-text.ts";
 
 const why = (type: "date" | "datetime" | "time", text: string) => {
   assert.equal(parseDateText(type, text), null, `${text} 应该认不出来`);

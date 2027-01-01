@@ -1,4 +1,4 @@
-import { Kbd } from "@/components/ui/kbd";
+import { Kbd } from "@ui/admin/kbd";
 import { Row } from "../../row";
 
 export function KbdDemo() {

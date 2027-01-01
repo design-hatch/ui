@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { ActionRow } from "@/components/ui/action-row";
-import { Button } from "@/components/ui/button";
-import { Kbd } from "@/components/ui/kbd";
-import { type Platform, PlatformProvider, usePlatform } from "@/components/ui/platform";
-import { WindowControls } from "@/components/ui/window-controls";
+import { ActionRow } from "@ui/desktop/action-row";
+import { Button } from "@ui/desktop/button";
+import { Kbd } from "@ui/desktop/kbd";
+import { type Platform, PlatformProvider, usePlatform } from "@ui/desktop/platform";
+import { WindowControls } from "@ui/desktop/window-controls";
 import { SystemNotification } from "../../stage/system-notification";
 import { commandLabel, commandOf, type CommandId } from "../commands";
 

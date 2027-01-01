@@ -1,5 +1,5 @@
 import { Laptop, Monitor, Smartphone, TabletSmartphone } from "lucide-react";
-import { DownloadButton } from "@/components/ui/download-button";
+import { DownloadButton } from "@ui/web/download-button";
 
 export function DownloadButtonDemo() {
   return (

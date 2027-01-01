@@ -28,7 +28,7 @@
     "@tiptap/react": "^3.35.3",
     "@tiptap/starter-kit": "^3.35.3",
     "@tiptap/suggestion": "^3.35.3",
-    "@ui/tokens": "workspace:*",
+    "@ui/admin": "workspace:*",
     "lucide-react": "^1.96.0",
     "react": "19.3.0",
     "react-day-picker": "^10.0.3",

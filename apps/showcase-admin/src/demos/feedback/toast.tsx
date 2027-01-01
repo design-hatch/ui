@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/admin/button";
+import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 
 export function ToastDemo() {

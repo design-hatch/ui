@@ -1,5 +1,5 @@
-import { Kbd } from "@/components/ui/kbd";
-import { PlatformProvider } from "@/components/ui/platform";
+import { Kbd } from "@ui/desktop/kbd";
+import { PlatformProvider } from "@ui/desktop/platform";
 import { Row } from "../../row";
 
 const KBD_KEYS = [

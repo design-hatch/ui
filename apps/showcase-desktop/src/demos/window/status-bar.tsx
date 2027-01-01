@@ -1,7 +1,7 @@
 import { Check, CloudAlert, CloudCheck, CloudOff, Download, RefreshCw } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { DropdownMenu, MenuChoices } from "@/components/ui/dropdown-menu";
-import { StatusBar, StatusBarItem, StatusBarProgress } from "@/components/ui/status-bar";
+import { DropdownMenu, MenuChoices } from "@ui/desktop/dropdown-menu";
+import { StatusBar, StatusBarItem, StatusBarProgress } from "@ui/desktop/status-bar";
 
 /** 状态栏放在内容卡片最下面 */
 const StatusBarCard = ({

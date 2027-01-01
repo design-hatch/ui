@@ -1,5 +1,5 @@
 import { Bot } from "lucide-react";
-import { ActivityItem, ActivityList } from "@/components/ui/activity-item";
+import { ActivityItem, ActivityList } from "@ui/admin/activity-item";
 
 export function ActivityItemDemo() {
   return (

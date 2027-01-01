@@ -1,6 +1,6 @@
-import { Accordion, AccordionItem } from "@/components/ui/accordion";
-import { Link } from "@/components/ui/link";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { Accordion, AccordionItem } from "@ui/web/accordion";
+import { Link } from "@ui/web/link";
+import { SectionHeading } from "@ui/web/section-heading";
 import { Section } from "../section";
 
 export type QuestionsProps = {

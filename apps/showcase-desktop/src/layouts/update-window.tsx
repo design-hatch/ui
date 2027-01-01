@@ -1,10 +1,10 @@
 import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
-import { ActionRow } from "@/components/ui/action-row";
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { useFocusKeep } from "@/components/ui/focus-return";
-import { ProgressBar } from "@/components/ui/progress-bar";
-import { ScrollArea } from "@/components/ui/scroll-bar";
+import { ActionRow } from "@ui/desktop/action-row";
+import { Banner } from "@ui/desktop/banner";
+import { Button } from "@ui/desktop/button";
+import { useFocusKeep } from "@ui/desktop/focus-return";
+import { ProgressBar } from "@ui/desktop/progress-bar";
+import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { downloadText } from "./download";
 import type { DownloadTask } from "./download-task";
 import { WindowHeading } from "./window-heading";

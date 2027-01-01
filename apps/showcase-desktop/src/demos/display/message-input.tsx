@@ -1,12 +1,12 @@
 import { AtSign, Image, Paperclip, Smile } from "lucide-react";
 import { useRef, useState } from "react";
-import { IconButton } from "@/components/ui/icon-button";
-import { MessageBubble } from "@/components/ui/message-bubble";
+import { IconButton } from "@ui/desktop/icon-button";
+import { MessageBubble } from "@ui/desktop/message-bubble";
 import {
   type MessageAttachment,
   MessageInput,
   type MessageInputProps,
-} from "@/components/ui/message-input";
+} from "@ui/desktop/message-input";
 import { Row } from "../../row";
 
 const INPUT_TOOLS = [

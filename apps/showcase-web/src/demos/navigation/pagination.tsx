@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pagination } from "@/components/ui/pagination";
+import { Pagination } from "@ui/web/pagination";
 import { Row } from "../../row";
 
 const href = (page: number) => `?page=${page}#pagination`;

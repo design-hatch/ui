@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
-import { Tooltip } from "@/components/ui/tooltip";
+import { Button } from "@ui/admin/button";
+import { Tooltip } from "@ui/admin/tooltip";
 import { Row } from "../../row";
 
 const PLACEMENTS = [

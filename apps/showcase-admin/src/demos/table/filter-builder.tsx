@@ -1,7 +1,7 @@
 import { Filter } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { Button } from "@ui/admin/button";
+import { Dialog } from "@ui/admin/dialog";
 import {
   dateOperators,
   filledRules,
@@ -12,8 +12,8 @@ import {
   numberOperators,
   selectOperators,
   textOperators,
-} from "@/components/ui/filter-builder";
-import { Popover } from "@/components/ui/popover";
+} from "@ui/admin/filter-builder";
+import { Popover } from "@ui/admin/popover";
 import { DEPARTMENTS } from "../../samples/content";
 import { Row } from "../../row";
 

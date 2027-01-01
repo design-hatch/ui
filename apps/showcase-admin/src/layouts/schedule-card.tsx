@@ -1,7 +1,7 @@
 import { AlignLeft, CalendarDays, Clock3, MapPin } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import type { IconComponent } from "@/components/ui/lib";
-import { Popover } from "@/components/ui/popover";
+import { Button } from "@ui/admin/button";
+import type { IconComponent } from "@ui/admin/lib";
+import { Popover } from "@ui/admin/popover";
 import { useOpened } from "./form-dialog";
 import type { ScheduleCalendar, ScheduleItem } from "./schedule-item";
 import { dayName, isAllDay, lastDay, timeText, weekdayName } from "./schedule-time.ts";

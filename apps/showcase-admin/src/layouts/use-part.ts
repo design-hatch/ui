@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { DateRange } from "@/components/ui/date";
+import type { DateRange } from "@ui/admin/date";
 
 /** 看板里的一块，自己取数，出错也只影响自己 */
 export type Part<Data> = {

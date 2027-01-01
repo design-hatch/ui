@@ -1,10 +1,10 @@
 import { useRef } from "react";
-import { ActionRow } from "@/components/ui/action-row";
-import { Button } from "@/components/ui/button";
-import { useFocusKeep } from "@/components/ui/focus-return";
-import type { IconComponent } from "@/components/ui/lib";
-import { ScrollArea } from "@/components/ui/scroll-bar";
-import { Tag } from "@/components/ui/tag";
+import { ActionRow } from "@ui/desktop/action-row";
+import { Button } from "@ui/desktop/button";
+import { useFocusKeep } from "@ui/desktop/focus-return";
+import type { IconComponent } from "@ui/desktop/lib";
+import { ScrollArea } from "@ui/desktop/scroll-bar";
+import { Tag } from "@ui/desktop/tag";
 import { countWord } from "./count-word";
 
 export type Permission = {

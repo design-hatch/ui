@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-bar";
+import { Button } from "@ui/desktop/button";
+import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { Row } from "../../row";
 
 const scrollBarRows = (count: number) => Array.from({ length: count }, (_, index) => index + 1);

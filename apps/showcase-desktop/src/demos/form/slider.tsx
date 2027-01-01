@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Slider, type SliderRange } from "@/components/ui/slider";
+import { Button } from "@ui/desktop/button";
+import { Slider, type SliderRange } from "@ui/desktop/slider";
 import { Row } from "../../row";
 
 const sliderPercent = (value: number) => `${value}%`;

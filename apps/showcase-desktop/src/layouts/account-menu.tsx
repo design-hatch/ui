@@ -1,8 +1,8 @@
 import { LogOut, Settings, UserPlus } from "lucide-react";
 import { type ReactElement, useState } from "react";
-import { Avatar } from "@/components/ui/avatar";
-import { DropdownMenu, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import { cx } from "@/components/ui/lib";
+import { Avatar } from "@ui/desktop/avatar";
+import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
+import { cx } from "@ui/desktop/lib";
 
 export type Account = {
   id: string;

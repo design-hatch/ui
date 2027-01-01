@@ -1,7 +1,7 @@
 import { Monitor, Moon, Sun, Type } from "lucide-react";
 import { useState } from "react";
-import type { Option, OptionGroup } from "@/components/ui/option-panel";
-import { SelectField } from "@/components/ui/select-field";
+import type { Option, OptionGroup } from "@ui/desktop/option-panel";
+import { SelectField } from "@ui/desktop/select-field";
 import { Row } from "../../row";
 
 const SELECT_THEMES: readonly Option[] = [

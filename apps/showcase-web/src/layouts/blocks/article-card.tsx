@@ -1,5 +1,5 @@
-import { ContentCard, type ContentCardProps } from "@/components/ui/content-card";
-import { Image } from "@/components/ui/image";
+import { ContentCard, type ContentCardProps } from "@ui/web/content-card";
+import { Image } from "@ui/web/image";
 
 /** 列表和相关文章里的一篇 */
 export type ArticleSummary = {

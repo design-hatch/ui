@@ -4,7 +4,7 @@ import {
   matchesCommand,
   searchCommands,
   sinkDisabled,
-} from "../registry/desktop/ui/parts/command-search.ts";
+} from "../packages/desktop/src/parts/command-search.ts";
 
 const notes = { label: "会议记录", detail: "项目资料", keywords: "huiyijilu hyjl" };
 const plan = { label: "项目计划 Plan", keywords: "xiangmujihua xmjh" };

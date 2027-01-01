@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog } from "@/components/ui/dialog";
-import { FormItem } from "@/components/ui/form-item";
-import { Radio, RadioGroup } from "@/components/ui/radio";
-import { toast } from "@/components/ui/toast";
+import { Banner } from "@ui/admin/banner";
+import { Button } from "@ui/admin/button";
+import { Checkbox } from "@ui/admin/checkbox";
+import { Dialog } from "@ui/admin/dialog";
+import { FormItem } from "@ui/admin/form-item";
+import { Radio, RadioGroup } from "@ui/admin/radio";
+import { toast } from "@ui/admin/toast";
 import { attempt } from "./attempt";
 import { useHere } from "./use-here";
 import { useSubmit } from "./use-submit";

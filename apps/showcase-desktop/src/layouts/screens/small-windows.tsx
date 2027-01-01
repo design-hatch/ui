@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { cx } from "@/components/ui/lib";
-import { usePlatform } from "@/components/ui/platform";
-import { toast } from "@/components/ui/toast";
+import { cx } from "@ui/desktop/lib";
+import { usePlatform } from "@ui/desktop/platform";
+import { toast } from "@ui/desktop/toast";
 import {
   DRAFT,
   NOTE,

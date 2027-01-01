@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
-import { usePlatform } from "@/components/ui/platform";
-import { StatusBar, StatusBarItem } from "@/components/ui/status-bar";
-import { toast, Toaster } from "@/components/ui/toast";
-import { WindowFrame } from "@/components/ui/window-frame";
+import { Button } from "@ui/desktop/button";
+import { usePlatform } from "@ui/desktop/platform";
+import { StatusBar, StatusBarItem } from "@ui/desktop/status-bar";
+import { toast, Toaster } from "@ui/desktop/toast";
+import { WindowFrame } from "@ui/desktop/window-frame";
 import { Row } from "../../row";
 
 const TOAST_RESULTS: [string, () => void][] = [

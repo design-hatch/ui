@@ -1,4 +1,4 @@
-import type { ChartSeries } from "@/components/ui/chart-parts";
+import type { ChartSeries } from "@ui/admin/chart-parts";
 
 /** 三个渠道近 12 个月的数，图表示例共用 */
 export const CHANNELS: readonly ChartSeries[] = [

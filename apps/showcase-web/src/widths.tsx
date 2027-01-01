@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { cx } from "@/components/ui/lib";
-import { Link } from "@/components/ui/link";
+import { cx } from "@ui/web/lib";
+import { Link } from "@ui/web/link";
 
 const WIDTHS = [
   { label: "手机 375", width: 375 },

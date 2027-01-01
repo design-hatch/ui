@@ -1,6 +1,6 @@
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import type { BackForwardProps } from "@/components/ui/title-bar";
+import type { BackForwardProps } from "@ui/desktop/title-bar";
 
 /** 走到过最前面的一页，再往前就没有了。刷新以后也还记得 */
 let last = 0;

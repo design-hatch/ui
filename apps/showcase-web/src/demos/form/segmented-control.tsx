@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { SegmentedControl } from "@ui/web/segmented-control";
 import { Row } from "../../row";
 
 const options = (count: number) =>

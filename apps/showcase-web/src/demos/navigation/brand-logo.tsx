@@ -1,4 +1,4 @@
-import { BrandLogo } from "@/components/ui/brand-logo";
+import { BrandLogo } from "@ui/web/brand-logo";
 import { BRAND } from "../../samples/site";
 
 export function BrandLogoDemo() {

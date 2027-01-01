@@ -1,5 +1,5 @@
 import { Clock3 } from "lucide-react";
-import { Tag, type TagTone } from "@/components/ui/tag";
+import { Tag, type TagTone } from "@ui/web/tag";
 import { Row, White } from "../../row";
 
 const TONES: { tone: TagTone; text: string }[] = [

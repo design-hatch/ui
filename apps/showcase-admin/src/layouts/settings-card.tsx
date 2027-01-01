@@ -1,9 +1,9 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { toast } from "@/components/ui/toast";
+import { Banner } from "@ui/admin/banner";
+import { Button } from "@ui/admin/button";
+import { Card } from "@ui/admin/card";
+import { toast } from "@ui/admin/toast";
 import { attempt, type Request } from "./attempt";
 import type { Rules } from "./form-check.ts";
 import { SettingRow } from "./setting-row";

@@ -1,7 +1,7 @@
-import { Callout } from "@/components/ui/callout";
-import { CodeBlock, type CodePart } from "@/components/ui/code-block";
-import type { SideNavGroup } from "@/components/ui/side-nav";
-import { Table } from "@/components/ui/table";
+import { Callout } from "@ui/web/callout";
+import { CodeBlock, type CodePart } from "@ui/web/code-block";
+import type { SideNavGroup } from "@ui/web/side-nav";
+import { Table } from "@ui/web/table";
 import type { DocsProps } from "../../layouts/docs";
 
 const code = (kind: "keyword" | "string" | "comment", text: string): CodePart => ({ kind, text });

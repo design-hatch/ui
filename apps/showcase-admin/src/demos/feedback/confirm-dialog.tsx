@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/admin/button";
+import { ConfirmDialog } from "@ui/admin/confirm-dialog";
+import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 
 type Kind = "leave" | "remove" | "destroy" | "fail" | "next";

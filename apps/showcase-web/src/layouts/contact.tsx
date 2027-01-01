@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { FeatureIcon } from "@/components/ui/feature-icon";
-import { cx, pageWidth } from "@/components/ui/lib";
-import type { SiteHeaderProps } from "@/components/ui/site-header";
+import { FeatureIcon } from "@ui/web/feature-icon";
+import { cx, pageWidth } from "@ui/web/lib";
+import type { SiteHeaderProps } from "@ui/web/site-header";
 import { Questions, type QuestionsProps } from "./blocks/questions";
 import { ContactForm, type ContactFormProps } from "./contact-form";
 import { SitePage } from "./site-page";

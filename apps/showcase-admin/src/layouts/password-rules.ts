@@ -1,4 +1,4 @@
-import type { PasswordLevel } from "@/components/ui/password-strength";
+import type { PasswordLevel } from "@ui/admin/password-strength";
 
 export const PASSWORD_RULE = "至少 8 位，包含字母和数字";
 

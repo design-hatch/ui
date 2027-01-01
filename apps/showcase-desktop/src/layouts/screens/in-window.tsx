@@ -1,8 +1,8 @@
 import { useRouter } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { ConfirmHost } from "@/components/ui/dialog";
-import { usePlatform } from "@/components/ui/platform";
-import { Toaster } from "@/components/ui/toast";
+import { ConfirmHost } from "@ui/desktop/dialog";
+import { usePlatform } from "@ui/desktop/platform";
+import { Toaster } from "@ui/desktop/toast";
 import { useFullScreen, useOuterMenu, useWindowActive } from "../../stage/frame";
 import type { AppPaletteProps } from "../app-palette";
 import { AppWindow, type AppWindowProps } from "../app-window";

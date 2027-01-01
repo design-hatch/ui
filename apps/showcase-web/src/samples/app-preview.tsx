@@ -1,10 +1,10 @@
 import { Calendar, Check, FileText, House, Kanban, Users } from "lucide-react";
 import type { ReactNode } from "react";
-import { Avatar } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { cx } from "@/components/ui/lib";
-import { Tag, type TagTone } from "@/components/ui/tag";
+import { Avatar } from "@ui/web/avatar";
+import { Button } from "@ui/web/button";
+import { Checkbox } from "@ui/web/checkbox";
+import { cx } from "@ui/web/lib";
+import { Tag, type TagTone } from "@ui/web/tag";
 
 /** 用组件拼的示意界面：是一张图，不能操作，读屏只念 label */
 export const Mockup = ({

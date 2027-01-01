@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { dateOf, monthOf } from "@/components/ui/date";
-import { MonthDayCell } from "@/components/ui/month-day-cell";
+import { dateOf, monthOf } from "@ui/admin/date";
+import { MonthDayCell } from "@ui/admin/month-day-cell";
 import { weekdayName, weeksOf } from "./schedule-time.ts";
 
 /** 一个月的格子，几周平分高度，屏幕矮了就滚动。日程页和看板的日历看法共用 */

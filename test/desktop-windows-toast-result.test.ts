@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { putResult } from "../registry/desktop/ui/parts/toast-result.ts";
+import { putResult } from "../packages/desktop/src/parts/toast-result.ts";
 
 /** 和 Base UI 的一样：add 带着已有的 id 是原地换，没有的是新加 */
 function setup(...ids: string[]) {

@@ -1,5 +1,5 @@
 import { Calendar, ListChecks, Users } from "lucide-react";
-import { FeatureCard } from "@/components/ui/feature-card";
+import { FeatureCard } from "@ui/web/feature-card";
 import meetingTable from "../../assets/photos/meeting-table.jpg";
 import { White } from "../../row";
 import { FEATURES } from "../../samples/home";

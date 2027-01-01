@@ -1,4 +1,4 @@
-import { ChartTooltip } from "@/components/ui/chart-tooltip";
+import { ChartTooltip } from "@ui/admin/chart-tooltip";
 import { Row } from "../../row";
 
 export function ChartTooltipDemo() {

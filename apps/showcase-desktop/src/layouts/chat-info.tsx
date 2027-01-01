@@ -1,12 +1,12 @@
 import { FileText } from "lucide-react";
-import { Avatar } from "@/components/ui/avatar";
-import { List, ListItem } from "@/components/ui/list-item";
+import { Avatar } from "@ui/desktop/avatar";
+import { List, ListItem } from "@ui/desktop/list-item";
 import {
   PropertyGroup,
   PropertyPanel,
   PropertyRow,
   PropertySwitch,
-} from "@/components/ui/property-panel";
+} from "@ui/desktop/property-panel";
 import type { ChatMessage, Conversation } from "./chat";
 import { fileSize } from "./file-size";
 

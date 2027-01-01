@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
+import { Button } from "@ui/admin/button";
+import { IconButton } from "@ui/admin/icon-button";
 import type { ScheduleView } from "./schedule-time.ts";
 
 const LABELS: Readonly<Record<ScheduleView, readonly [string, string]>> = {

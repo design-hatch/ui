@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { PageState } from "@/components/ui/page-state";
+import { PageState } from "@ui/web/page-state";
 import { H5Middle } from "./h5-page";
 
 /** H5 · 活动页 · 已结束：活动过后还有人从旧的分享里点进来 */

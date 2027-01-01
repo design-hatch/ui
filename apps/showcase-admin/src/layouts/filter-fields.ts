@@ -1,12 +1,12 @@
-import { type RangePreset, rangePresets } from "@/components/ui/date";
+import { type RangePreset, rangePresets } from "@ui/admin/date";
 import {
   dateOperators,
   type FilterField,
   multiOperators,
   numberOperators,
   textOperators,
-} from "@/components/ui/filter-builder";
-import { fieldOf, operatorOf } from "@/components/ui/filter-rules";
+} from "@ui/admin/filter-builder";
+import { fieldOf, operatorOf } from "@ui/admin/filter-rules";
 import { type Content, STATUS_TONES } from "./content";
 import { describeRule, type Rule } from "./content-filter";
 

@@ -4,7 +4,7 @@ import { after, before, test } from "node:test";
 import { type ComponentType, createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { createServer, type ViteDevServer } from "vite";
-import { watchEnd } from "../../../registry/web/ui/parts/countdown-end.ts";
+import { watchEnd } from "../../../packages/web/src/parts/countdown-end.ts";
 
 let vite: ViteDevServer;
 before(async () => {
@@ -20,7 +20,7 @@ before(async () => {
 after(() => vite.close());
 
 async function render(file: string, name: string, props: object) {
-  const exports = await vite.ssrLoadModule(`@/components/ui/${file}`);
+  const exports = await vite.ssrLoadModule(`@ui/web/${file}`);
   return renderToString(createElement(exports[name] as ComponentType<object>, props));
 }
 
@@ -195,8 +195,8 @@ test("价格卡：按不能断开的最长一段算字号，不换行的空格�
 });
 
 test("下载按钮：站内的页面走路由，写了 download 的文件和外站用普通链接", async () => {
-  const { LinkProvider } = await vite.ssrLoadModule("@/components/ui/nav-link");
-  const { DownloadButton } = await vite.ssrLoadModule("@/components/ui/download-button");
+  const { LinkProvider } = await vite.ssrLoadModule("@ui/web/nav-link");
+  const { DownloadButton } = await vite.ssrLoadModule("@ui/web/download-button");
   const routed = (props: object) => {
     const button = createElement(DownloadButton, {
       icon: createElement("svg"),

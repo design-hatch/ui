@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { TextArea } from "@/components/ui/text-area";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/admin/button";
+import { TextArea } from "@ui/admin/text-area";
+import { toast } from "@ui/admin/toast";
 import { useHere } from "./use-here";
 
 const MAX = 200;

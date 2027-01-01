@@ -1,8 +1,8 @@
 "use client";
 
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { PasswordField } from "@/components/ui/password-field";
+import { Banner } from "@ui/web/banner";
+import { Button } from "@ui/web/button";
+import { PasswordField } from "@ui/web/password-field";
 import { checkNewPassword, onlyWrong, PASSWORD_RULE } from "./form-check";
 import { type SubmitForm, useForm } from "./use-form";
 

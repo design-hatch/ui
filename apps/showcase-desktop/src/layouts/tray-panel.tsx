@@ -1,9 +1,9 @@
 import { Pause, PenLine, Play, Settings } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
-import { cx, type IconComponent, thinScroll } from "@/components/ui/lib";
-import { List, ListItem } from "@/components/ui/list-item";
-import { ProgressBar } from "@/components/ui/progress-bar";
+import { Button } from "@ui/desktop/button";
+import { IconButton } from "@ui/desktop/icon-button";
+import { cx, type IconComponent, thinScroll } from "@ui/desktop/lib";
+import { List, ListItem } from "@ui/desktop/list-item";
+import { ProgressBar } from "@ui/desktop/progress-bar";
 import { floatingWindow } from "./floating-window";
 
 export type SyncedFile = {

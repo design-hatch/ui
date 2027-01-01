@@ -1,8 +1,8 @@
 import { Columns3 } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { type ColumnSetting, ColumnSettings } from "@/components/ui/column-settings";
-import { IconButton } from "@/components/ui/icon-button";
+import { Button } from "@ui/admin/button";
+import { type ColumnSetting, ColumnSettings } from "@ui/admin/column-settings";
+import { IconButton } from "@ui/admin/icon-button";
 import { Row } from "../../row";
 
 const COLUMNS: readonly ColumnSetting[] = [

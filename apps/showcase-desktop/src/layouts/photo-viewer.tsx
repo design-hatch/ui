@@ -1,10 +1,10 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type RefObject, useEffect, useRef } from "react";
-import { Button } from "@/components/ui/button";
-import { tabStopIn } from "@/components/ui/focus-return";
-import { IconButton } from "@/components/ui/icon-button";
-import { cx, type IconComponent } from "@/components/ui/lib";
-import { useShortcuts } from "@/components/ui/use-shortcut";
+import { Button } from "@ui/desktop/button";
+import { tabStopIn } from "@ui/desktop/focus-return";
+import { IconButton } from "@ui/desktop/icon-button";
+import { cx, type IconComponent } from "@ui/desktop/lib";
+import { useShortcuts } from "@ui/desktop/use-shortcut";
 
 export type Picture = {
   id: string;

@@ -1,6 +1,6 @@
 import { Bell, PanelRight, Star } from "lucide-react";
 import { useState } from "react";
-import { IconButton, type IconButtonVariant } from "@/components/ui/icon-button";
+import { IconButton, type IconButtonVariant } from "@ui/desktop/icon-button";
 import { Row } from "../../row";
 
 const ICON_BUTTON_VARIANTS: [IconButtonVariant, string][] = [

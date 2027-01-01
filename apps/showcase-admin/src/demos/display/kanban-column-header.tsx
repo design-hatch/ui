@@ -1,6 +1,6 @@
-import { KanbanColumnHeader } from "@/components/ui/kanban-column-header";
-import { MenuItem } from "@/components/ui/dropdown-menu";
-import { toast } from "@/components/ui/toast";
+import { KanbanColumnHeader } from "@ui/admin/kanban-column-header";
+import { MenuItem } from "@ui/admin/dropdown-menu";
+import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 
 export function KanbanColumnHeaderDemo() {

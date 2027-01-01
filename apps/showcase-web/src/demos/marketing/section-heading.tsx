@@ -1,4 +1,4 @@
-import { SectionHeading } from "@/components/ui/section-heading";
+import { SectionHeading } from "@ui/web/section-heading";
 
 export function SectionHeadingDemo() {
   return (

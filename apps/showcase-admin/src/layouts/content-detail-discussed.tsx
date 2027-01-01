@@ -1,4 +1,4 @@
-import { Card } from "@/components/ui/card";
+import { Card } from "@ui/admin/card";
 import type { ContentDetailProps } from "./content-detail";
 import { BasicCard, ExpensesCard } from "./detail-cards";
 import { DetailPage } from "./detail-page";

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "@/components/ui/button";
-import { CookieConsent, type CookieConsentProps } from "@/components/ui/cookie-consent";
+import { Button } from "@ui/web/button";
+import { CookieConsent, type CookieConsentProps } from "@ui/web/cookie-consent";
 import { Row } from "../../row";
 
 const OPTIONS = [

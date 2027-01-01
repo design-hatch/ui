@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { AvatarUpload } from "@/components/ui/avatar-upload";
-import { FormItem } from "@/components/ui/form-item";
+import { AvatarUpload } from "@ui/admin/avatar-upload";
+import { FormItem } from "@ui/admin/form-item";
 import { Row } from "../../row";
 import { PICTURES } from "../../samples/pictures";
 

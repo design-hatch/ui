@@ -1,11 +1,11 @@
 import { Ellipsis } from "lucide-react";
 import { type ReactNode, type Ref, useImperativeHandle, useLayoutEffect, useRef } from "react";
-import { ActionTarget, stretched } from "@/components/ui/action-target";
-import { Avatar } from "@/components/ui/avatar";
-import { IconButton } from "@/components/ui/icon-button";
-import { cx } from "@/components/ui/lib";
-import { SkeletonBlock, SkeletonGroup } from "@/components/ui/skeleton";
-import { StatusDot } from "@/components/ui/status-dot";
+import { ActionTarget, stretched } from "@ui/admin/action-target";
+import { Avatar } from "@ui/admin/avatar";
+import { IconButton } from "@ui/admin/icon-button";
+import { cx } from "@ui/admin/lib";
+import { SkeletonBlock, SkeletonGroup } from "@ui/admin/skeleton";
+import { StatusDot } from "@ui/admin/status-dot";
 import { type Content, formatAmount, STATUS_TONES } from "./content";
 import { type ContentActions, ContentMenu } from "./content-columns";
 

@@ -1,5 +1,5 @@
 import { FileText, Folder, Image, Music, Presentation, Sheet } from "lucide-react";
-import type { IconComponent } from "@/components/ui/lib";
+import type { IconComponent } from "@ui/desktop/lib";
 import { type FileKind, kindOf } from "./files";
 
 const ICONS: Record<FileKind, IconComponent> = {

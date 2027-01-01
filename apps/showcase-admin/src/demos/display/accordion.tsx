@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Accordion, AccordionItem } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { FormItem } from "@/components/ui/form-item";
-import { TextField } from "@/components/ui/text-field";
+import { Accordion, AccordionItem } from "@ui/admin/accordion";
+import { Button } from "@ui/admin/button";
+import { Checkbox } from "@ui/admin/checkbox";
+import { FormItem } from "@ui/admin/form-item";
+import { TextField } from "@ui/admin/text-field";
 import { Row } from "../../row";
 
 export function AccordionDemo() {

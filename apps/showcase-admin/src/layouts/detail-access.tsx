@@ -1,8 +1,8 @@
 import { Check } from "lucide-react";
-import { Card } from "@/components/ui/card";
-import { Radio, RadioGroup } from "@/components/ui/radio";
-import { Table } from "@/components/ui/table";
-import { toast } from "@/components/ui/toast";
+import { Card } from "@ui/admin/card";
+import { Radio, RadioGroup } from "@ui/admin/radio";
+import { Table } from "@ui/admin/table";
+import { toast } from "@ui/admin/toast";
 import { type Permission, PERMISSIONS } from "./detail-members";
 import { type ContentDetailModel, VISIBILITIES, type Visibility } from "./use-content-detail";
 

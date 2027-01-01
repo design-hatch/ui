@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { FormItem } from "@/components/ui/form-item";
-import { NumberField } from "@/components/ui/number-field";
-import { Radio, RadioGroup } from "@/components/ui/radio";
-import { SelectField } from "@/components/ui/select-field";
-import { Switch } from "@/components/ui/switch";
-import { TextField } from "@/components/ui/text-field";
+import { FormItem } from "@ui/admin/form-item";
+import { NumberField } from "@ui/admin/number-field";
+import { Radio, RadioGroup } from "@ui/admin/radio";
+import { SelectField } from "@ui/admin/select-field";
+import { Switch } from "@ui/admin/switch";
+import { TextField } from "@ui/admin/text-field";
 import { Row } from "../../row";
 
 const DEPARTMENTS = [{ value: "product", label: "产品部" }];

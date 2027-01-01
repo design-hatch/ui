@@ -1,5 +1,5 @@
 export type Imports = {
-  /** 依赖的部件，写在 @/components/ui/ 后面的那一段 */
+  /** 引用的同一个库里的文件，写文件名 */
   local: string[];
   /** 依赖的包 */
   packages: string[];
@@ -12,17 +12,14 @@ const packageName = (id: string) =>
     .slice(0, id.startsWith("@") ? 2 : 1)
     .join("/");
 
-/** 装进项目的源码这样引用部件 */
-const installedPath = (id: string) => /^@\/components\/ui\/(.+)$/.exec(id)?.[1];
-
 /**
- * 从源码的 import 里读出它依赖的部件和包，不用手写。引用了没登记的包会报错。
- * localName 认出引用的是哪个部件，不是部件返回 undefined
+ * 从源码的 import 里读出它引用的文件和包。引用了没登记的包会报错。
+ * localName 认出引用的是库里哪个文件，不是库里的返回 undefined
  */
 export function readImports(
   source: string,
   allowed: ReadonlySet<string>,
-  localName: (id: string) => string | undefined = installedPath,
+  localName: (id: string) => string | undefined,
 ): Imports {
   const local = new Set<string>();
   const packages = new Set<string>();

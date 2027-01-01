@@ -1,7 +1,7 @@
 import { PanelLeft, Settings } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
-import { Tooltip, TooltipProvider } from "@/components/ui/tooltip";
+import { Button } from "@ui/desktop/button";
+import { IconButton } from "@ui/desktop/icon-button";
+import { Tooltip, TooltipProvider } from "@ui/desktop/tooltip";
 import { Row } from "../../row";
 
 const TOOLTIP_PLACES = [

@@ -7,9 +7,9 @@ import {
   useRef,
   useState,
 } from "react";
-import { useFocusReturn } from "@/components/ui/focus-return";
-import { cx } from "@/components/ui/lib";
-import { usePlatform } from "@/components/ui/platform";
+import { useFocusReturn } from "@ui/desktop/focus-return";
+import { cx } from "@ui/desktop/lib";
+import { usePlatform } from "@ui/desktop/platform";
 import { useKept } from "../use-kept";
 import { type Point, usePointerDrag } from "../use-pointer-drag";
 import { type Area, keepIn, type Place, snap } from "./snap";

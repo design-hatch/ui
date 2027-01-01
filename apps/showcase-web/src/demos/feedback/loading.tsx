@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Loading } from "@/components/ui/loading";
+import { Button } from "@ui/web/button";
+import { Loading } from "@ui/web/loading";
 import { Row } from "../../row";
 
 /** 都要等 1 秒才显示 */

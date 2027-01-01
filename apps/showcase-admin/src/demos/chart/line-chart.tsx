@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Legend } from "@/components/ui/legend";
-import { LineChart } from "@/components/ui/line-chart";
+import { Button } from "@ui/admin/button";
+import { EmptyState } from "@ui/admin/empty-state";
+import { Legend } from "@ui/admin/legend";
+import { LineChart } from "@ui/admin/line-chart";
 import { Row } from "../../row";
 import { CHANNELS, EDGES, MONTHS, monthOf } from "../../samples/chart";
 import { ChartBox } from "../../samples/chart-box";

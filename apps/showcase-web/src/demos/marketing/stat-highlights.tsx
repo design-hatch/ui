@@ -1,4 +1,4 @@
-import { StatHighlights } from "@/components/ui/stat-highlights";
+import { StatHighlights } from "@ui/web/stat-highlights";
 import { STATS } from "../../samples/home";
 
 export function StatHighlightsDemo() {

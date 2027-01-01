@@ -4,7 +4,7 @@ import {
   MenuDivider,
   MenuGroup,
   MenuItem,
-} from "@/components/ui/dropdown-menu";
+} from "@ui/desktop/dropdown-menu";
 import { type Actions, CommandItems } from "./commands";
 import {
   type DocumentSort,

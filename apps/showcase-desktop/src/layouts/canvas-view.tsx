@@ -8,8 +8,8 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
-import { cx, focusInner, isComposing } from "@/components/ui/lib";
-import { usePlatform } from "@/components/ui/platform";
+import { cx, focusInner, isComposing } from "@ui/desktop/lib";
+import { usePlatform } from "@ui/desktop/platform";
 import { CanvasLayers } from "./canvas-layer";
 import {
   type Box,

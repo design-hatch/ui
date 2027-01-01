@@ -1,9 +1,9 @@
 import { Ellipsis } from "lucide-react";
 import { useState } from "react";
-import { DropdownMenu, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import { IconButton } from "@/components/ui/icon-button";
-import { ObjectCard } from "@/components/ui/object-card";
-import { Tag } from "@/components/ui/tag";
+import { DropdownMenu, MenuDivider, MenuItem } from "@ui/admin/dropdown-menu";
+import { IconButton } from "@ui/admin/icon-button";
+import { ObjectCard } from "@ui/admin/object-card";
+import { Tag } from "@ui/admin/tag";
 import { renderLink } from "../../render-link";
 import { Row } from "../../row";
 

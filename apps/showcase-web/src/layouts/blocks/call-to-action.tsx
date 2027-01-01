@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ui/web/button";
 import { Section } from "../section";
 
 export type CallToActionProps = {

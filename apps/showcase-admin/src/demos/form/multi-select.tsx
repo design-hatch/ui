@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { FormItem } from "@/components/ui/form-item";
-import { MultiSelect } from "@/components/ui/multi-select";
-import { Slider } from "@/components/ui/slider";
+import { Button } from "@ui/admin/button";
+import { FormItem } from "@ui/admin/form-item";
+import { MultiSelect } from "@ui/admin/multi-select";
+import { Slider } from "@ui/admin/slider";
 import { Row } from "../../row";
 
 const GROUPS = ["设计", "研发", "产品", "运营", "客服", "财务"].map((label) => ({

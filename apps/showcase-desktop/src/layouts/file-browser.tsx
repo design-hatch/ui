@@ -16,24 +16,24 @@ import {
   Upload,
 } from "lucide-react";
 import { type RefObject, useLayoutEffect, useRef, useState } from "react";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { Button } from "@/components/ui/button";
-import { ContextMenu } from "@/components/ui/context-menu";
-import { DropCover, type DropCoverProps } from "@/components/ui/drop-zone";
+import { Breadcrumb } from "@ui/desktop/breadcrumb";
+import { Button } from "@ui/desktop/button";
+import { ContextMenu } from "@ui/desktop/context-menu";
+import { DropCover, type DropCoverProps } from "@ui/desktop/drop-zone";
 import {
   DropdownMenu,
   MenuCheck,
   MenuDivider,
   MenuGroup,
   MenuItem,
-} from "@/components/ui/dropdown-menu";
-import { EmptyState } from "@/components/ui/empty-state";
-import { cx } from "@/components/ui/lib";
-import { StatusBar, StatusBarItem } from "@/components/ui/status-bar";
-import { toast } from "@/components/ui/toast";
-import { SelectionToolbar, Toolbar, type ToolbarTool } from "@/components/ui/toolbar";
-import { TransferPanel, type TransferPanelProps } from "@/components/ui/transfer-panel";
-import { useShortcut } from "@/components/ui/use-shortcut";
+} from "@ui/desktop/dropdown-menu";
+import { EmptyState } from "@ui/desktop/empty-state";
+import { cx } from "@ui/desktop/lib";
+import { StatusBar, StatusBarItem } from "@ui/desktop/status-bar";
+import { toast } from "@ui/desktop/toast";
+import { SelectionToolbar, Toolbar, type ToolbarTool } from "@ui/desktop/toolbar";
+import { TransferPanel, type TransferPanelProps } from "@ui/desktop/transfer-panel";
+import { useShortcut } from "@ui/desktop/use-shortcut";
 import { CommandItems, useCommands, usePaletteEntries } from "./commands";
 import { ContentColumn } from "./content-column";
 import { modifiedText, toggled } from "./documents";

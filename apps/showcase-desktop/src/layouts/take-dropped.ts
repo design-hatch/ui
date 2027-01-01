@@ -1,4 +1,4 @@
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/desktop/toast";
 
 /** 从系统拖到一个文件夹上的：文件交给 upload，里面的文件夹传不了，说一声 */
 export const takeDropped =

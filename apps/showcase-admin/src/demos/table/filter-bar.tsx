@@ -1,10 +1,10 @@
 import { Building2, Calendar, CircleDot, User } from "lucide-react";
 import { useState } from "react";
-import { Checkbox } from "@/components/ui/checkbox";
-import { DatePanel, type DateRange } from "@/components/ui/date-panel";
-import { FilterBar } from "@/components/ui/filter-bar";
-import { SearchField } from "@/components/ui/search-field";
-import { TableToolbar } from "@/components/ui/table-toolbar";
+import { Checkbox } from "@ui/admin/checkbox";
+import { DatePanel, type DateRange } from "@ui/admin/date-panel";
+import { FilterBar } from "@ui/admin/filter-bar";
+import { SearchField } from "@ui/admin/search-field";
+import { TableToolbar } from "@ui/admin/table-toolbar";
 import { DEPARTMENTS } from "../../samples/content";
 
 const FIELDS = [

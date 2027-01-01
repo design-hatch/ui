@@ -1,4 +1,4 @@
-import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { Breadcrumb } from "@ui/web/breadcrumb";
 import { Row } from "../../row";
 
 const HELP = [

@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { Ellipsis } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
+import { Button } from "@ui/admin/button";
+import { IconButton } from "@ui/admin/icon-button";
 import {
   ActionsCell,
   DateCell,
@@ -11,8 +11,8 @@ import {
   NameCell,
   NumberCell,
   PersonCell,
-} from "@/components/ui/table-cells";
-import { toast } from "@/components/ui/toast";
+} from "@ui/admin/table-cells";
+import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 
 /** 过一秒才有结果 */

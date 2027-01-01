@@ -1,4 +1,4 @@
-import type { Option, OptionGroup } from "@/components/ui/option-panel";
+import type { Option, OptionGroup } from "@ui/desktop/option-panel";
 
 /** 城市，组合框的示例用 */
 export const CITIES: readonly Option[] = [

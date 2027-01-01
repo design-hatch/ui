@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from "react";
-import { Chip, ChipGroup } from "@/components/ui/chip";
+import { Chip, ChipGroup } from "@ui/web/chip";
 
 const TOPICS = ["协作方法", "远程办公", "产品动态", "案例"];
 const INDUSTRIES = [

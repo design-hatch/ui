@@ -1,4 +1,4 @@
-import { Checkbox } from "@/components/ui/checkbox";
+import { Checkbox } from "@ui/web/checkbox";
 import type { SharedDocProps } from "../../layouts/shared-doc";
 
 const TODOS = [

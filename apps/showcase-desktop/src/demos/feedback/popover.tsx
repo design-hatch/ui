@@ -1,10 +1,10 @@
 import { Bell, Link2, Settings } from "lucide-react";
 import { useState } from "react";
-import { ActionRow } from "@/components/ui/action-row";
-import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
-import { Popover, PopoverClose, PopoverTitle } from "@/components/ui/popover";
-import { Switch } from "@/components/ui/switch";
+import { ActionRow } from "@ui/desktop/action-row";
+import { Button } from "@ui/desktop/button";
+import { IconButton } from "@ui/desktop/icon-button";
+import { Popover, PopoverClose, PopoverTitle } from "@ui/desktop/popover";
+import { Switch } from "@ui/desktop/switch";
 import { Row } from "../../row";
 
 const POPOVER_FILTERS = ["进行中", "待审核", "已完成"];

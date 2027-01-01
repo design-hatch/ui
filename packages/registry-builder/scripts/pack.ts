@@ -23,7 +23,7 @@ import { publishedExports } from "../src/libraries.ts";
 // 把 packages/ 下发布的包编译成 JS 和类型声明，打成 .tgz。在仓库根目录运行：
 //   pnpm pack:local [目录名…] [--out 放 .tgz 的目录]
 // 不写目录名就全部打。要发布的包是带 tsconfig.build.json 的。
-// 用 tsc 编译：它只去掉类型、转换 JSX，类名和 "worklet" 标记原样留着。
+// 用 tsc 编译：它只去掉类型、转换 JSX，类名、"worklet" 和 "use client" 标记原样留着。
 // worklet 由应用自己的 Babel 插件编译，和 Reanimated 发布自己的代码是同一个做法：
 // 提前编译的话，包里的结果和应用装的插件版本可能对不上。
 // 编译和打包都在系统临时目录里的副本上做，仓库里不出现 dist/，可以和检查同时跑。
@@ -80,6 +80,17 @@ function buildStyles(dir: string) {
   }
 }
 
+/** 编译时只把代码里的 .ts 换成 .js，类型声明里的照原样留着，应用装上会找不到，这里一起换掉 */
+function fixDeclarations(dir: string) {
+  for (const file of globSync("dist/**/*.d.ts", { cwd: dir })) {
+    const path = join(dir, file);
+    writeFileSync(
+      path,
+      readFileSync(path, "utf8").replace(/((?:from |import\()"\.[^"]+)\.tsx?"/g, '$1.js"'),
+    );
+  }
+}
+
 /** 文件里所有的字符串，不算类型和引用地址。类名都在里面 */
 function strings(file: string): string[] {
   const found: string[] = [];
@@ -109,6 +120,9 @@ function strings(file: string): string[] {
 /** Expo 只认单独占一行的 "worklet"，认不出来就不编译，正式版运行时才会崩 */
 const WORKLET_LINE = /^[\t ]*["']worklet["']/gm;
 
+/** 写在第一行的 "use client" */
+const CLIENT = /^"use client";/;
+
 function checkOutput(dir: string, sources: readonly string[]): string[] {
   const problems: string[] = [];
   for (const file of sources) {
@@ -121,6 +135,12 @@ function checkOutput(dir: string, sources: readonly string[]): string[] {
     const after = readFileSync(built, "utf8").match(WORKLET_LINE)?.length ?? 0;
     if (before !== after)
       problems.push(`${file} 的 "worklet" 标记原有 ${before} 处，剩 ${after} 处`);
+    // 不在第一行，Next.js 就当它是服务端组件，用到状态时报错
+    if (
+      CLIENT.test(readFileSync(join(dir, file), "utf8")) &&
+      !CLIENT.test(readFileSync(built, "utf8"))
+    )
+      problems.push(`${file} 的 "use client" 不在编译后的第一行`);
   }
   return problems;
 }
@@ -170,6 +190,7 @@ function pack(name: string, work: string) {
       stdio: "inherit",
     });
   }
+  fixDeclarations(dir);
   buildStyles(dir);
   const problems = [...publishExports(dir, manifest), ...checkOutput(dir, sources)];
   if (problems.length > 0) return fail(problems);

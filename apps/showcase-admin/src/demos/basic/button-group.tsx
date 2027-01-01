@@ -1,13 +1,8 @@
 import { Bold, Columns3, Download, Italic, LayoutGrid, List, Plus, Underline } from "lucide-react";
 import { useState } from "react";
-import {
-  ButtonGroup,
-  GroupButton,
-  GroupIconButton,
-  SplitButton,
-} from "@/components/ui/button-group";
-import { MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import { toast } from "@/components/ui/toast";
+import { ButtonGroup, GroupButton, GroupIconButton, SplitButton } from "@ui/admin/button-group";
+import { MenuDivider, MenuItem } from "@ui/admin/dropdown-menu";
+import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 
 const VIEWS = [

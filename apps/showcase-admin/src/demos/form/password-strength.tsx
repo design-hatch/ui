@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { FormItem } from "@/components/ui/form-item";
-import { PasswordField } from "@/components/ui/password-field";
-import { type PasswordLevel, PasswordStrength } from "@/components/ui/password-strength";
+import { FormItem } from "@ui/admin/form-item";
+import { PasswordField } from "@ui/admin/password-field";
+import { type PasswordLevel, PasswordStrength } from "@ui/admin/password-strength";
 import { Row } from "../../row";
 
 /** 只是示例，规则由项目自己定 */

@@ -14,7 +14,7 @@ import {
   step,
   totalHeight,
   visibleRange,
-} from "../registry/desktop/ui/parts/list-geometry.ts";
+} from "../packages/desktop/src/parts/list-geometry.ts";
 
 const never = () => false;
 /** 两组，一组 5 个、一组 4 个，一行 3 个 */

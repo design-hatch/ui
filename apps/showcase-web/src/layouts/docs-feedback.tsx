@@ -2,7 +2,7 @@
 
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ui/web/button";
 import { type Submit, useSubmit } from "./use-submit";
 
 const THANKS = { yes: "谢谢，已经记下。", no: "已经记下，我们会改这一页。" };

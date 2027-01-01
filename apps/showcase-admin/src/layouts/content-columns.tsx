@@ -1,20 +1,14 @@
 import { Ellipsis } from "lucide-react";
 import type { ReactElement } from "react";
-import { Button } from "@/components/ui/button";
-import { DropdownMenu, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import { IconButton } from "@/components/ui/icon-button";
-import { Progress } from "@/components/ui/progress";
-import { StatusDot } from "@/components/ui/status-dot";
-import type { TableColumn } from "@/components/ui/table";
-import {
-  ActionsCell,
-  DateCell,
-  NameCell,
-  NumberCell,
-  PersonCell,
-} from "@/components/ui/table-cells";
-import { Tag } from "@/components/ui/tag";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/admin/button";
+import { DropdownMenu, MenuDivider, MenuItem } from "@ui/admin/dropdown-menu";
+import { IconButton } from "@ui/admin/icon-button";
+import { Progress } from "@ui/admin/progress";
+import { StatusDot } from "@ui/admin/status-dot";
+import type { TableColumn } from "@ui/admin/table";
+import { ActionsCell, DateCell, NameCell, NumberCell, PersonCell } from "@ui/admin/table-cells";
+import { Tag } from "@ui/admin/tag";
+import { toast } from "@ui/admin/toast";
 import { type Content, formatAmount, STATUS_TONES } from "./content";
 
 export type ContentActions = {

@@ -1,4 +1,4 @@
-import { AvatarGroup } from "@/components/ui/avatar-group";
+import { AvatarGroup } from "@ui/web/avatar-group";
 import portrait from "../../assets/photos/portrait-05.jpg";
 import { White } from "../../row";
 

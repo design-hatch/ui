@@ -1,4 +1,4 @@
-import { PrevNext } from "@/components/ui/prev-next";
+import { PrevNext } from "@ui/web/prev-next";
 
 const PREV = { title: "安装和登录", href: "#prev-next" };
 const NEXT = { title: "设置成员权限", href: "#prev-next" };

@@ -1,4 +1,4 @@
-import { Divider } from "@/components/ui/divider";
+import { Divider } from "@ui/web/divider";
 import { White } from "../../row";
 
 export function DividerDemo() {

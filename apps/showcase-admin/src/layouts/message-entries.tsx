@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import type { IconComponent } from "@/components/ui/lib";
-import { MessageItem, MessageList } from "@/components/ui/message-item";
-import type { RenderLink } from "@/components/ui/nav-link";
-import { Tag } from "@/components/ui/tag";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/admin/button";
+import type { IconComponent } from "@ui/admin/lib";
+import { MessageItem, MessageList } from "@ui/admin/message-item";
+import type { RenderLink } from "@ui/admin/nav-link";
+import { Tag } from "@ui/admin/tag";
+import { toast } from "@ui/admin/toast";
 import { type Decided, type Decision, verbOf } from "./approval-progress.ts";
 import type { Request } from "./attempt";
 import { timeAgo } from "./content-filter";

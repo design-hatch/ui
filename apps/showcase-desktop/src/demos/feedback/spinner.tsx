@@ -1,4 +1,4 @@
-import { Spinner, type SpinnerProps } from "@/components/ui/spinner";
+import { Spinner, type SpinnerProps } from "@ui/desktop/spinner";
 import { Row } from "../../row";
 
 const SPINNER_SIZES = [16, 20, 24, 40] as const;

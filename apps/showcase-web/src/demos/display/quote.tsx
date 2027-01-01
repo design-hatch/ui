@@ -1,4 +1,4 @@
-import { Quote } from "@/components/ui/quote";
+import { Quote } from "@ui/web/quote";
 
 export function QuoteDemo() {
   return (

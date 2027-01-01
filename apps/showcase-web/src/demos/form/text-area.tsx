@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { TextArea } from "@/components/ui/text-area";
+import { TextArea } from "@ui/web/text-area";
 import { Surfaces } from "../../surfaces";
 
 const FILLED = "想了解团队版的价格，以及是否支持按年付费。大约 30 人使用。";

@@ -1,6 +1,6 @@
 import { useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/desktop/toast";
 import { fakeRequest } from "../../samples/fake-request";
 import { ME } from "../../samples/people";
 import type { Screens } from "../names";

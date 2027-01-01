@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Switch } from "@/components/ui/switch";
+import { Switch } from "@ui/web/switch";
 import { Row, White } from "../../row";
 
 const Pair = (props: { disabled?: boolean; loading?: boolean }) => (

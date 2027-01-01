@@ -1,7 +1,7 @@
-import { Checkbox } from "@/components/ui/checkbox";
-import { DateField } from "@/components/ui/date-field";
-import { SelectField } from "@/components/ui/select-field";
-import { TextField } from "@/components/ui/text-field";
+import { Checkbox } from "@ui/admin/checkbox";
+import { DateField } from "@ui/admin/date-field";
+import { SelectField } from "@ui/admin/select-field";
+import { TextField } from "@ui/admin/text-field";
 import type { Request } from "./attempt";
 import { atMost, need, type Rules } from "./form-check.ts";
 import { FormDialog, useOpened } from "./form-dialog";

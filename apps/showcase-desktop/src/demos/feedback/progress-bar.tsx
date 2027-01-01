@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ProgressBar } from "@/components/ui/progress-bar";
+import { Button } from "@ui/desktop/button";
+import { ProgressBar } from "@ui/desktop/progress-bar";
 import { Row } from "../../row";
 
 /** 每 0.2 秒走一点，走完就停 */

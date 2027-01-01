@@ -1,4 +1,4 @@
-import { Link } from "@/components/ui/link";
+import { Link } from "@ui/web/link";
 import { Row } from "../../row";
 
 export function LinkDemo() {

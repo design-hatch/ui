@@ -1,21 +1,15 @@
-// 清单要守的规则。每个函数返回不合规的地方，空数组就是通过。
+// 组件库的源码和展示应用要守的规则。每个函数返回不合规的地方，空数组就是通过。
 import { posix } from "node:path";
 import { allComponents, type Catalog } from "./config.ts";
-import type { RegistryItem } from "./items.ts";
+import type { LibraryItem } from "./items.ts";
 
-/** 清单里的组件和它的源码 */
-const sources = (items: RegistryItem[]) =>
-  items
-    .filter((item) => item.type === "registry:ui")
-    .map((item) => ({ name: item.name, content: item.files[0]?.content ?? "" }));
-
-/** 依赖的部件要在同一份清单里 */
-export function missingDependencies(items: RegistryItem[], namespace: string): string[] {
-  const names = new Set(items.map((item) => `${namespace}/${item.name}`));
-  return items.flatMap((item) =>
-    (item.registryDependencies ?? [])
-      .filter((dep) => !names.has(dep))
-      .map((dep) => `${item.name} → ${dep}`),
+/** 引用同一个库里的文件时没写 .ts、.tsx 的地方：编译时只有写了的才会换成 .js */
+export function bareImports(items: LibraryItem[]): string[] {
+  return items.flatMap(({ path, content }) =>
+    [...content.matchAll(/\b(?:from|import)\s*\(?\s*"(\.[^"]+)"/g)]
+      .map(([, id = ""]) => id)
+      .filter((id) => !/\.tsx?$/.test(id))
+      .map((id) => `${path}: ${id}`),
   );
 }
 
@@ -33,9 +27,9 @@ const THEME_PREFIXES: Record<string, string[]> = {
 };
 
 /** 组件用到的颜色、圆角、字号、影子、高度、字重要在主题里 */
-export function unknownThemeNames(items: RegistryItem[], css: string): string[] {
+export function unknownThemeNames(items: LibraryItem[], css: string): string[] {
   const unknown: string[] = [];
-  for (const { name: item, content } of sources(items)) {
+  for (const { name: item, content } of items) {
     for (const [, kind = "", name] of content.matchAll(
       // 中间可以带方向，例如 rounded-t-ui-3xl
       new RegExp(
@@ -60,9 +54,9 @@ export function unknownThemeNames(items: RegistryItem[], css: string): string[] 
 }
 
 /** 颜色不能写死，登记了 officialColors 的除外 */
-export function hardcodedColors(items: RegistryItem[], catalog: Catalog): string[] {
+export function hardcodedColors(items: LibraryItem[], catalog: Catalog): string[] {
   const components = allComponents(catalog);
-  return sources(items)
+  return items
     .filter(({ name }) => !components[name]?.officialColors)
     .filter(({ content }) => /#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(content))
     .map(({ name }) => name);
@@ -103,14 +97,12 @@ export function demoMismatches(catalog: Catalog, files: readonly string[]): stri
 
 /**
  * 展示应用不能引用只给组件内部用的部件；files 是展示应用的源码，键是路径。
- * 按装进项目后的路径、组件库的包名和指到组件库目录里的相对路径三种写法查
+ * 按组件库的包名和指到组件库目录里的相对路径两种写法查
  */
 export function importedParts(files: ReadonlyMap<string, string>): string[] {
   return [...files].flatMap(([path, content]) =>
     [
-      ...content.matchAll(
-        /"(?:@\/components\/ui|@ui\/[\w-]+|(?:\.\.\/)+packages\/[\w-]+\/src)\/(parts\/[^"]+)"/g,
-      ),
+      ...content.matchAll(/"(?:@ui\/[\w-]+|(?:\.\.\/)+packages\/[\w-]+\/src)\/(parts\/[^"]+)"/g),
     ].map(([, id]) => `${path}: ${id}`),
   );
 }
@@ -181,20 +173,17 @@ function readTo(source: string, start: number, end: ")" | "}" | ">"): string {
 
 /** 在每个文件里找一种写法。find 收到的源码去掉了注释，行数不变 */
 function findIn(
-  items: RegistryItem[],
+  items: LibraryItem[],
   find: (source: string) => Iterable<{ index: number; what: string }>,
 ): string[] {
-  return items
-    .filter((item) => item.type === "registry:ui")
-    .flatMap((item) => item.files)
-    .flatMap(({ path, content }) => {
-      const source = content.replace(
-        /"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`|\/\*[\s\S]*?\*\/|\/\/.*/g,
-        (part) => (part.startsWith("/") ? part.replace(/[^\n]/g, " ") : part),
-      );
-      const line = (index: number) => source.slice(0, index).split("\n").length;
-      return [...find(source)].map(({ index, what }) => `${path}:${line(index)} ${what}`);
-    });
+  return items.flatMap(({ path, content }) => {
+    const source = content.replace(
+      /"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`|\/\*[\s\S]*?\*\/|\/\/.*/g,
+      (part) => (part.startsWith("/") ? part.replace(/[^\n]/g, " ") : part),
+    );
+    const line = (index: number) => source.slice(0, index).split("\n").length;
+    return [...find(source)].map(({ index, what }) => `${path}:${line(index)} ${what}`);
+  });
 }
 
 /** 一处类名：className 的值、单独写的 cx(…)，或者存成常量的一串 */
@@ -240,7 +229,7 @@ function nodesIn(source: string, body: string): string[] {
  * 条件更宽的也行，例如 forced-colors:outline-solid 管得到 forced-colors:focus-visible:outline-2。
  * 画在 ::before、::after 或者里面的元素上的不受影响
  */
-export function cancelledOutlines(items: RegistryItem[]): string[] {
+export function cancelledOutlines(items: LibraryItem[]): string[] {
   return findIn(items, function* (source) {
     for (const { index, text } of classLists(source)) {
       if (!/(?<![\w:-])outline-none(?![\w-])/.test(text)) continue;
@@ -265,7 +254,7 @@ export function cancelledOutlines(items: RegistryItem[]): string[] {
 }
 
 /** 一直在页面里的滚动区（sticky）不写 overscroll-contain：滚轮停在它上面时，整页就滚不动了 */
-export function trappedWheels(items: RegistryItem[]): string[] {
+export function trappedWheels(items: LibraryItem[]): string[] {
   return findIn(items, function* (source) {
     for (const { index, text } of classLists(source))
       if (
@@ -277,7 +266,7 @@ export function trappedWheels(items: RegistryItem[]): string[] {
 }
 
 /** useImperativeHandle 要写依赖，不然每次渲染都换一个新的对象，外面拿它当依赖的 effect 会跟着重跑 */
-export function handlesWithoutDeps(items: RegistryItem[]): string[] {
+export function handlesWithoutDeps(items: LibraryItem[]): string[] {
   return findIn(items, function* (source) {
     for (const { 0: opening, index } of source.matchAll(/\buseImperativeHandle\(/g))
       if (!/\]\s*,?\s*$/.test(readTo(source, index + opening.length, ")")))
@@ -289,7 +278,7 @@ export function handlesWithoutDeps(items: RegistryItem[]): string[] {
  * 能放任意内容的参数外面不能是 <p>：传进来一个 <ul> 或 <div>，浏览器会在它前面把 <p> 收掉，样子和层级都乱了。
  * Base UI 的 .Description 默认也是 <p>，放这样的参数时要写 render={<div />}
  */
-export function nodesInParagraphs(items: RegistryItem[]): string[] {
+export function nodesInParagraphs(items: LibraryItem[]): string[] {
   return findIn(items, function* (source) {
     for (const { index, name, props, body } of elements(source, /<(p|\w+\.Description)(?=[\s>])/g))
       if (!/\brender=/.test(props))
@@ -298,7 +287,7 @@ export function nodesInParagraphs(items: RegistryItem[]): string[] {
 }
 
 /** <button> 要写 type：默认是 submit，放进表单里点一下就把表单交了 */
-export function untypedButtons(items: RegistryItem[]): string[] {
+export function untypedButtons(items: LibraryItem[]): string[] {
   return findIn(items, function* (source) {
     for (const { index, props } of elements(source, /<(button)(?=[\s>])/g))
       if (!/\btype=/.test(props)) yield { index, what: "<button> 没有写 type" };
@@ -306,7 +295,7 @@ export function untypedButtons(items: RegistryItem[]): string[] {
 }
 
 /** 细线用 border 或 outline 画。1px 的色块和影子在 Windows 125%、150% 缩放下落不到整个像素上，会发虚 */
-export function blurryLines(items: RegistryItem[]): string[] {
+export function blurryLines(items: LibraryItem[]): string[] {
   return findIn(items, function* (source) {
     for (const { index, text } of classLists(source))
       for (const [, name = ""] of text.matchAll(
@@ -317,7 +306,7 @@ export function blurryLines(items: RegistryItem[]): string[] {
 }
 
 /** 弹层要写 container，挂进窗口框里。不写就挂到 body 上，超出窗口的圆角，也收不到窗口的平台和焦点 */
-export function loosePortals(items: RegistryItem[]): string[] {
+export function loosePortals(items: LibraryItem[]): string[] {
   return findIn(items, function* (source) {
     for (const { index, name, props } of elements(source, /<(\w+\.Portal)(?=[\s/>])/g))
       if (!/\bcontainer=/.test(props)) yield { index, what: `${name} 没有写 container` };
@@ -328,7 +317,7 @@ export function loosePortals(items: RegistryItem[]): string[] {
  * 快捷键走 common/shortcut.ts，不自己拿 event.key 比字母：开着大写锁定是 “K”，macOS 按着 Option 是 “˚”，
  * 俄语键盘上是 “л”，都认不出来。Enter、Escape、方向键不受影响，可以直接比
  */
-export function comparedLetters(items: RegistryItem[]): string[] {
+export function comparedLetters(items: LibraryItem[]): string[] {
   return findIn(items, function* (source) {
     const key = String.raw`\bkey(?:\.to(?:Lower|Upper)Case\(\))?`;
     for (const { 0: what, index } of source.matchAll(
@@ -349,7 +338,7 @@ export function comparedLetters(items: RegistryItem[]): string[] {
  * 位置和大小相对窗口框，不相对浏览器：不写 fixed、h-screen、100vh。窗口框比浏览器小，写了就会跑到框外面。
  * 三种除外：拖动时盖住整个屏幕、只为了光标不变的那一层；没有窗口框时才用 fixed 的；压在最底下、给拖动拍图用的
  */
-export function viewportSizes(items: RegistryItem[]): string[] {
+export function viewportSizes(items: LibraryItem[]): string[] {
   return findIn(items, function* (source) {
     for (const { index, text } of classLists(source)) {
       if (

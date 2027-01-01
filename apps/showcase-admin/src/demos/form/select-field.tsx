@@ -1,6 +1,6 @@
 import { Archive, FileText, Funnel, Globe } from "lucide-react";
 import { useState } from "react";
-import { SelectField } from "@/components/ui/select-field";
+import { SelectField } from "@ui/admin/select-field";
 import { Row } from "../../row";
 
 const STATUSES = ["全部", "启用", "进行中", "待处理", "停用"].map((label) => ({

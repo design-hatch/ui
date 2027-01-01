@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Carousel } from "@/components/ui/carousel";
-import { NavLink } from "@/components/ui/nav-link";
+import { Carousel } from "@ui/web/carousel";
+import { NavLink } from "@ui/web/nav-link";
 import designStudio from "../../assets/photos/design-studio.jpg";
 import homeDesk from "../../assets/photos/home-desk.jpg";
 import laptopCharts from "../../assets/photos/laptop-charts.jpg";

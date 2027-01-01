@@ -1,4 +1,4 @@
-import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { Breadcrumb } from "@ui/admin/breadcrumb";
 import { renderLink } from "../../render-link";
 import { Row } from "../../row";
 

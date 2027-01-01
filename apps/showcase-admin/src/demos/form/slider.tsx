@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { FormItem } from "@/components/ui/form-item";
-import { NumberField } from "@/components/ui/number-field";
-import { Slider, type SliderRange } from "@/components/ui/slider";
+import { FormItem } from "@ui/admin/form-item";
+import { NumberField } from "@ui/admin/number-field";
+import { Slider, type SliderRange } from "@ui/admin/slider";
 import { Row } from "../../row";
 
 export function SliderDemo() {

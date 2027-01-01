@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { toast } from "@/components/ui/toast";
-import { ViewBar, type ViewItem } from "@/components/ui/view-bar";
+import { Button } from "@ui/admin/button";
+import { toast } from "@ui/admin/toast";
+import { ViewBar, type ViewItem } from "@ui/admin/view-bar";
 import { Row } from "../../row";
 
 const VIEWS: readonly ViewItem[] = [

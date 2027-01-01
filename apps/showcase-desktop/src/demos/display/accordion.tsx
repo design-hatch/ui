@@ -1,4 +1,4 @@
-import { Accordion, AccordionItem } from "@/components/ui/accordion";
+import { Accordion, AccordionItem } from "@ui/desktop/accordion";
 import { Row } from "../../row";
 
 const ACCORDION_GROUPS = [

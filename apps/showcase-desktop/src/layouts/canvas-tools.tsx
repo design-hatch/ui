@@ -10,10 +10,10 @@ import {
   Square,
   Type,
 } from "lucide-react";
-import { IconButton } from "@/components/ui/icon-button";
-import { cx, focusOuter, layer, layerHover } from "@/components/ui/lib";
-import { EditorToolbar, type ToolbarTool } from "@/components/ui/toolbar";
-import { useShortcuts } from "@/components/ui/use-shortcut";
+import { IconButton } from "@ui/desktop/icon-button";
+import { cx, focusOuter, layer, layerHover } from "@ui/desktop/lib";
+import { EditorToolbar, type ToolbarTool } from "@ui/desktop/toolbar";
+import { useShortcuts } from "@ui/desktop/use-shortcut";
 import { usePaletteEntries } from "./commands";
 import type { Canvas, Tool } from "./use-canvas";
 

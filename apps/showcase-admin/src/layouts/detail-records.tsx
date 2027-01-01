@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { SegmentedControl } from "@ui/admin/segmented-control";
 import { CommentForm } from "./comment-form";
 import { ContentRecords } from "./content-records";
 import type { ContentDetailModel } from "./use-content-detail";

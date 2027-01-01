@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Countdown, type CountdownProps } from "@/components/ui/countdown";
+import { Button } from "@ui/web/button";
+import { Countdown, type CountdownProps } from "@ui/web/countdown";
 
 const deadline = { to: "2027-01-01T00:00:00+08:00", ended: "活动已于 12月31日结束" };
 const PLACES = ["page", "brand"] as const;

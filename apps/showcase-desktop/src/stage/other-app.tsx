@@ -1,6 +1,6 @@
 import { AppWindow } from "lucide-react";
-import { TitleBar } from "@/components/ui/title-bar";
-import { WindowFrame } from "@/components/ui/window-frame";
+import { TitleBar } from "@ui/desktop/title-bar";
+import { WindowFrame } from "@ui/desktop/window-frame";
 
 /** “其他应用”的窗口，垫在小窗口后面的示意，点不动。位置和大小写在 className 里 */
 export function OtherApp({ className }: { className: string }) {

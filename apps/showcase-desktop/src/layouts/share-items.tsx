@@ -1,5 +1,5 @@
 import { Link, Mail, MessageCircle, Share2 } from "lucide-react";
-import { MenuItem, MenuSub } from "@/components/ui/dropdown-menu";
+import { MenuItem, MenuSub } from "@ui/desktop/dropdown-menu";
 import type { PaletteEntry } from "./commands";
 
 export type ShareTo = "link" | "mail" | "chat";

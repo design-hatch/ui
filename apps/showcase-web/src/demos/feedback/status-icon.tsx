@@ -1,4 +1,4 @@
-import { StatusIcon, type StatusTone } from "@/components/ui/status-icon";
+import { StatusIcon, type StatusTone } from "@ui/web/status-icon";
 import { Row, White } from "../../row";
 
 const TONES: [StatusTone, string][] = [

@@ -1,8 +1,8 @@
 import { Upload } from "lucide-react";
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
+import { Button } from "@ui/admin/button";
+import { EmptyState } from "@ui/admin/empty-state";
+import { PageHeader } from "@ui/admin/page-header";
 
 export type ContentEmptyProps = {
   /** 占 104×104 的插画 */

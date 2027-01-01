@@ -1,4 +1,4 @@
-import { StatCard } from "@/components/ui/stat-card";
+import { StatCard } from "@ui/admin/stat-card";
 import { Row } from "../../row";
 import { EDGES, MONTHS } from "../../samples/chart";
 

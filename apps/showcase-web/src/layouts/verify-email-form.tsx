@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { cx, focusRing } from "@/components/ui/lib";
-import { OtpField } from "@/components/ui/otp-field";
-import { toast } from "@/components/ui/toast";
+import { Banner } from "@ui/web/banner";
+import { Button } from "@ui/web/button";
+import { cx, focusRing } from "@ui/web/lib";
+import { OtpField } from "@ui/web/otp-field";
+import { toast } from "@ui/web/toast";
 import { useCountdown } from "./use-countdown";
 import { type Submit, useReady, useReturn, useSubmit } from "./use-submit";
 

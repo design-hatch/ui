@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cx, pageWidth } from "@/components/ui/lib";
+import { cx, pageWidth } from "@ui/web/lib";
 
 /**
  * 页面标题：官网和内容页最上面居中的一段，下面可以接标签页、付费周期这类切换。

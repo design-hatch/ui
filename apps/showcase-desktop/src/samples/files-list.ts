@@ -1,5 +1,5 @@
-import type { FileEntry } from "@/components/ui/file-item";
-import type { TreeNode } from "@/components/ui/tree";
+import type { FileEntry } from "@ui/desktop/file-item";
+import type { TreeNode } from "@ui/desktop/tree";
 import { FILES_BROKEN, FILES_PICTURES } from "./files-pictures";
 
 /** 一个文件夹里的东西 */

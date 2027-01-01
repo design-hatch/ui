@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
-import { Tooltip } from "@/components/ui/tooltip";
+import { Button } from "@ui/web/button";
+import { Tooltip } from "@ui/web/tooltip";
 import { Row } from "../../row";
 
 export function TooltipDemo() {

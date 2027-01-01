@@ -1,4 +1,4 @@
-import { CompareTable } from "@/components/ui/compare-table";
+import { CompareTable } from "@ui/web/compare-table";
 import { COMPARE, PLANS } from "../../samples/pricing";
 
 export function CompareTableDemo() {

@@ -16,12 +16,12 @@ import {
   Users,
 } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
-import { ContextMenu } from "@/components/ui/context-menu";
-import { DropdownMenu, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import { EmptyState } from "@/components/ui/empty-state";
-import { IconButton } from "@/components/ui/icon-button";
-import { List, ListItem, type ListItemProps } from "@/components/ui/list-item";
-import { usePlatform } from "@/components/ui/platform";
+import { ContextMenu } from "@ui/desktop/context-menu";
+import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
+import { EmptyState } from "@ui/desktop/empty-state";
+import { IconButton } from "@ui/desktop/icon-button";
+import { List, ListItem, type ListItemProps } from "@ui/desktop/list-item";
+import { usePlatform } from "@ui/desktop/platform";
 import { Row } from "../../row";
 
 const LIST_CARD = "w-76 rounded-ui-xl bg-ui-bg-surface p-2 shadow-ui-sm";

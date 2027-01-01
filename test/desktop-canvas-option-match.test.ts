@@ -4,7 +4,7 @@ import {
   exactOption,
   matchesOption,
   mergeChosen,
-} from "../registry/desktop/ui/parts/option-match.ts";
+} from "../packages/desktop/src/parts/option-match.ts";
 
 const cities = [
   { label: "上海", keywords: "shanghai sh" },

@@ -1,4 +1,4 @@
-import { Link } from "@/components/ui/link";
+import { Link } from "@ui/web/link";
 import { AccountPage, AccountSwitch } from "./account-page";
 import { ForgotPasswordForm, type ForgotPasswordFormProps } from "./forgot-password-form";
 

@@ -1,7 +1,7 @@
 import { FileText } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "@/components/ui/toast";
-import { WindowFrame } from "@/components/ui/window-frame";
+import { toast } from "@ui/desktop/toast";
+import { WindowFrame } from "@ui/desktop/window-frame";
 import deskNotebook from "../../assets/photos/desk-notebook.jpg";
 import { NOW } from "../../samples/now";
 import { RECENT } from "../../samples/windows-recent";

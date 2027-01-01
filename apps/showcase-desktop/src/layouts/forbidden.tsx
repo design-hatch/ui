@@ -1,9 +1,9 @@
 import { useRef } from "react";
-import { Button } from "@/components/ui/button";
-import { Breadcrumb, type Crumb } from "@/components/ui/breadcrumb";
-import { EmptyState } from "@/components/ui/empty-state";
-import { toast } from "@/components/ui/toast";
-import { Toolbar } from "@/components/ui/toolbar";
+import { Button } from "@ui/desktop/button";
+import { Breadcrumb, type Crumb } from "@ui/desktop/breadcrumb";
+import { EmptyState } from "@ui/desktop/empty-state";
+import { toast } from "@ui/desktop/toast";
+import { Toolbar } from "@ui/desktop/toolbar";
 import { ContentColumn } from "./content-column";
 import { useHere } from "./use-here";
 import { type Submit, useSubmit } from "./use-submit";

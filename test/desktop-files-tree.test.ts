@@ -7,7 +7,7 @@ import {
   isFolder,
   parentsOf,
   type TreeNode,
-} from "../registry/desktop/ui/parts/tree-data.ts";
+} from "../packages/desktop/src/parts/tree-data.ts";
 
 const TREE: TreeNode[] = [
   {

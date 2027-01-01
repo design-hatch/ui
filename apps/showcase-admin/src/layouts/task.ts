@@ -1,5 +1,5 @@
-import type { StatusDotTone } from "@/components/ui/status-dot";
-import type { TagTone } from "@/components/ui/tag";
+import type { StatusDotTone } from "@ui/admin/status-dot";
+import type { TagTone } from "@ui/admin/tag";
 
 /** 看板的一列 */
 export type Stage = {

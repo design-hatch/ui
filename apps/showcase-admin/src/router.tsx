@@ -6,7 +6,7 @@ import {
   Outlet,
   redirect,
 } from "@tanstack/react-router";
-import { EmptyState } from "@/components/ui/empty-state";
+import { EmptyState } from "@ui/admin/empty-state";
 import { CATEGORIES, type Category, componentsIn, findComponent, Gallery } from "./gallery";
 import { LayoutList } from "./layout-list";
 import { SCREENS } from "./layouts/catalog";

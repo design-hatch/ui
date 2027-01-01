@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Link } from "@/components/ui/link";
+import { Checkbox } from "@ui/web/checkbox";
+import { Link } from "@ui/web/link";
 import { White } from "../../row";
 
 export function CheckboxDemo() {

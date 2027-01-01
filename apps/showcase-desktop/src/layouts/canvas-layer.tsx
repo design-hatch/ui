@@ -1,5 +1,5 @@
 import { type CSSProperties, memo } from "react";
-import { cx } from "@/components/ui/lib";
+import { cx } from "@ui/desktop/lib";
 import type { FrameLayer, Layer, ShapeLayer, TextLayer } from "./canvas-model";
 
 const alpha = (percent: number) =>

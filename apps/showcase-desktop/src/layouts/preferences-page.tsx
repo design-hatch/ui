@@ -1,15 +1,15 @@
 import { RotateCcw } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useRef } from "react";
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { confirm } from "@/components/ui/dialog";
-import { EmptyState } from "@/components/ui/empty-state";
-import { HotkeyField, type TakenShortcut } from "@/components/ui/hotkey-field";
-import { ScrollArea } from "@/components/ui/scroll-bar";
-import { SelectField } from "@/components/ui/select-field";
-import { SettingGroup, SettingRow } from "@/components/ui/setting-row";
-import { Switch } from "@/components/ui/switch";
-import { Toolbar } from "@/components/ui/toolbar";
+import { Banner } from "@ui/desktop/banner";
+import { Button } from "@ui/desktop/button";
+import { confirm } from "@ui/desktop/dialog";
+import { EmptyState } from "@ui/desktop/empty-state";
+import { HotkeyField, type TakenShortcut } from "@ui/desktop/hotkey-field";
+import { ScrollArea } from "@ui/desktop/scroll-bar";
+import { SelectField } from "@ui/desktop/select-field";
+import { SettingGroup, SettingRow } from "@ui/desktop/setting-row";
+import { Switch } from "@ui/desktop/switch";
+import { Toolbar } from "@ui/desktop/toolbar";
 import { ContentColumn } from "./content-column";
 import {
   type HotkeyUse,

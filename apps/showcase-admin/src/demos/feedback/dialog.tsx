@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { Button } from "@ui/admin/button";
+import { Dialog } from "@ui/admin/dialog";
 import { NewCategoryDialog } from "../../layouts/new-category-dialog";
 import { Row } from "../../row";
 

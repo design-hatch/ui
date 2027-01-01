@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { DropZone } from "@/components/ui/drop-zone";
-import { ImportResult } from "@/components/ui/import-result";
+import { DropZone } from "@ui/admin/drop-zone";
+import { ImportResult } from "@ui/admin/import-result";
 import { Row } from "../../row";
 
 const FAILED_ROWS = `data:text/csv;charset=utf-8,${encodeURIComponent(

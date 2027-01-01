@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
-import { PageState } from "@/components/ui/page-state";
+import { Button } from "@ui/web/button";
+import { PageState } from "@ui/web/page-state";
 import { H5Page } from "./h5-page";
 import { ShareButton, type ShareButtonProps } from "./share-button";
 

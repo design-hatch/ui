@@ -1,7 +1,7 @@
 import { Redo2, Share2, Undo2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { ContextMenu } from "@/components/ui/context-menu";
-import { Toolbar } from "@/components/ui/toolbar";
+import { Button } from "@ui/desktop/button";
+import { ContextMenu } from "@ui/desktop/context-menu";
+import { Toolbar } from "@ui/desktop/toolbar";
 import { CanvasMenu, layerEntries } from "./canvas-menu";
 import { CanvasTools } from "./canvas-tools";
 import { CanvasView } from "./canvas-view";

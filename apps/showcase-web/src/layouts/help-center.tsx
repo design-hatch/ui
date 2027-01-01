@@ -1,8 +1,8 @@
-import { Button } from "@/components/ui/button";
-import { FeatureCard } from "@/components/ui/feature-card";
-import { Link } from "@/components/ui/link";
-import { SectionHeading } from "@/components/ui/section-heading";
-import type { SiteHeaderProps } from "@/components/ui/site-header";
+import { Button } from "@ui/web/button";
+import { FeatureCard } from "@ui/web/feature-card";
+import { Link } from "@ui/web/link";
+import { SectionHeading } from "@ui/web/section-heading";
+import type { SiteHeaderProps } from "@ui/web/site-header";
 import { ActionPanel } from "./blocks/action-panel";
 import type { Feature } from "./blocks/features";
 import { PageTitle } from "./blocks/page-title";

@@ -1,4 +1,4 @@
-import { AvatarGroup } from "@/components/ui/avatar-group";
+import { AvatarGroup } from "@ui/admin/avatar-group";
 import { Row } from "../../row";
 
 const PEOPLE = ["张三", "李四", "王五", "赵六", "孙七", "周八", "吴九", "郑十"].map((name) => ({

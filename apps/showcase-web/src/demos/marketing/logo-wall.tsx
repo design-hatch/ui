@@ -1,4 +1,4 @@
-import { LogoWall } from "@/components/ui/logo-wall";
+import { LogoWall } from "@ui/web/logo-wall";
 import { LOGOS } from "../../samples/home";
 
 export function LogoWallDemo() {

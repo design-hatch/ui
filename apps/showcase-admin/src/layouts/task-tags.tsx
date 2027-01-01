@@ -1,4 +1,4 @@
-import { Tag } from "@/components/ui/tag";
+import { Tag } from "@ui/admin/tag";
 import { KIND_TONES, type Task } from "./task";
 
 /** 任务的标签：什么类别，要不要优先 */

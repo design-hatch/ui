@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import type { SiteHeaderProps } from "@/components/ui/site-header";
-import { Tabs } from "@/components/ui/tabs";
+import type { SiteHeaderProps } from "@ui/web/site-header";
+import { Tabs } from "@ui/web/tabs";
 import { CallToAction, type CallToActionProps } from "./blocks/call-to-action";
 import { type Feature, FeatureGrid, FeatureSplit } from "./blocks/features";
 import { PageTitle } from "./blocks/page-title";

@@ -1,8 +1,8 @@
-import { Chip, ChipGroup } from "@/components/ui/chip";
-import { cx } from "@/components/ui/lib";
-import { PageState } from "@/components/ui/page-state";
-import { Pagination } from "@/components/ui/pagination";
-import type { SiteHeaderProps } from "@/components/ui/site-header";
+import { Chip, ChipGroup } from "@ui/web/chip";
+import { cx } from "@ui/web/lib";
+import { PageState } from "@ui/web/page-state";
+import { Pagination } from "@ui/web/pagination";
+import type { SiteHeaderProps } from "@ui/web/site-header";
 import { ArticleCard, type ArticleSummary } from "./blocks/article-card";
 import { PageTitle } from "./blocks/page-title";
 import { SubscribePanel, type SubscribePanelProps } from "./blocks/subscribe-form";

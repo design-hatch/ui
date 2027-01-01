@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/admin/toast";
 import type { Request } from "./attempt";
 import { followFocus } from "./follow-focus";
 import type { ScheduleBrief, ScheduleItem } from "./schedule-item";

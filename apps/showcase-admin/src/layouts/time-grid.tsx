@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
-import { CalendarEvent } from "@/components/ui/calendar-event";
-import { cx } from "@/components/ui/lib";
+import { CalendarEvent } from "@ui/admin/calendar-event";
+import { cx } from "@ui/admin/lib";
 import { type OpenEvent, ScheduleEvent } from "./schedule-event";
 import { lookOf, type ScheduleCalendar, type ScheduleItem } from "./schedule-item";
 import {

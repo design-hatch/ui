@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Loading } from "@/components/ui/loading";
-import { usePlatform } from "@/components/ui/platform";
-import { WindowFrame } from "@/components/ui/window-frame";
+import { Button } from "@ui/desktop/button";
+import { Loading } from "@ui/desktop/loading";
+import { usePlatform } from "@ui/desktop/platform";
+import { WindowFrame } from "@ui/desktop/window-frame";
 import { Row } from "../../row";
 
 /** 开着多久以后自己好 */

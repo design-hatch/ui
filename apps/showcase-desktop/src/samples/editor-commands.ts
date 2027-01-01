@@ -1,5 +1,5 @@
 import { CalendarPlus, FileText, Folder, FolderOpen, Moon, Users, Wifi } from "lucide-react";
-import type { CommandItem } from "@/components/ui/command-palette";
+import type { CommandItem } from "@ui/desktop/command-palette";
 
 /** 命令面板的示例里能找到的文件 */
 export const EDITOR_FILES: readonly CommandItem[] = [

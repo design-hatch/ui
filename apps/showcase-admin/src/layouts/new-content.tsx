@@ -1,4 +1,4 @@
-import { Card } from "@/components/ui/card";
+import { Card } from "@ui/admin/card";
 import { CommentsRow, DateFields, NameFields, NoteField, ScopeFields } from "./content-fields";
 import { CONTENT_LABELS, CONTENT_RULES, type ContentForm } from "./content-form.ts";
 import { FormPage, type FormPageActions } from "./form-page";

@@ -1,7 +1,7 @@
 import { AppWindow, Pause, Play, Power, RefreshCw, Settings, SquarePen } from "lucide-react";
 import { useState } from "react";
-import { MenuCheck, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import { TrayMenu } from "@/components/ui/tray-menu";
+import { MenuCheck, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
+import { TrayMenu } from "@ui/desktop/tray-menu";
 import { Row } from "../../row";
 
 function TrayMenuExample({

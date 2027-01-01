@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef } from "react";
-import { Button } from "@/components/ui/button";
-import { PageStatus } from "@/components/ui/page-status";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/admin/button";
+import { PageStatus } from "@ui/admin/page-status";
+import { toast } from "@ui/admin/toast";
 import { PageBody } from "./page-body";
 import { type Submit, useSubmit } from "./use-submit";
 

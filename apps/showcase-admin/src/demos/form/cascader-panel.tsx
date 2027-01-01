@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { CascaderField, CascaderPanel } from "@/components/ui/cascader-panel";
-import { FormItem } from "@/components/ui/form-item";
+import { CascaderField, CascaderPanel } from "@ui/admin/cascader-panel";
+import { FormItem } from "@ui/admin/form-item";
 import { Row } from "../../row";
 import { REGIONS } from "../../samples/region";
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { PricingCard, PricingCards } from "@/components/ui/pricing-card";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { PricingCard, PricingCards } from "@ui/web/pricing-card";
+import { SegmentedControl } from "@ui/web/segmented-control";
 import { PERIODS, type Period, pricing } from "../../samples/pricing";
 
 export function PricingCardDemo() {

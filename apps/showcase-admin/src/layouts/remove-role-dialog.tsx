@@ -1,10 +1,10 @@
 import { type RefObject, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Dialog } from "@/components/ui/dialog";
-import { FormItem } from "@/components/ui/form-item";
-import { SelectField } from "@/components/ui/select-field";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/admin/button";
+import { ConfirmDialog } from "@ui/admin/confirm-dialog";
+import { Dialog } from "@ui/admin/dialog";
+import { FormItem } from "@ui/admin/form-item";
+import { SelectField } from "@ui/admin/select-field";
+import { toast } from "@ui/admin/toast";
 import { attempt, type Request } from "./attempt";
 import type { Role } from "./role-rules.ts";
 

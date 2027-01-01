@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
-import { FormItem } from "@/components/ui/form-item";
-import { SelectField } from "@/components/ui/select-field";
-import { TextField } from "@/components/ui/text-field";
-import type { TreeNode } from "@/components/ui/tree";
-import { TreeSelectField } from "@/components/ui/tree-select-panel";
+import { Button } from "@ui/admin/button";
+import { Dialog } from "@ui/admin/dialog";
+import { FormItem } from "@ui/admin/form-item";
+import { SelectField } from "@ui/admin/select-field";
+import { TextField } from "@ui/admin/text-field";
+import type { TreeNode } from "@ui/admin/tree";
+import { TreeSelectField } from "@ui/admin/tree-select-panel";
 import { attempt, type Request } from "./attempt";
 import { useLeaveGuard } from "./leave-dialog";
 import { type Member, MEMBER_ROLES, type MemberRole } from "./members";

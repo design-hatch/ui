@@ -1,4 +1,4 @@
-import { Toc, type TocItem } from "@/components/ui/toc";
+import { Toc, type TocItem } from "@ui/web/toc";
 
 const SECTIONS: (TocItem & { words: string })[] = [
   { id: "before", label: "开始之前", words: "需要先有一个账号，并且是所在团队的管理员。" },

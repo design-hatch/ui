@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
+import { Button } from "@ui/desktop/button";
+import { EmptyState } from "@ui/desktop/empty-state";
 
 export type NoResultProps = {
   /** 搜的是什么。只开了筛选、没在搜索时是空的 */

@@ -1,9 +1,9 @@
 import { Lock } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { FormItem } from "@/components/ui/form-item";
-import { PasswordField } from "@/components/ui/password-field";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/admin/button";
+import { FormItem } from "@ui/admin/form-item";
+import { PasswordField } from "@ui/admin/password-field";
+import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 
 export function PasswordFieldDemo() {

@@ -1,12 +1,12 @@
 import { type Editor, useEditorState } from "@tiptap/react";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
 import { type RefObject, useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
-import { cx, isComposing } from "@/components/ui/lib";
-import { SearchField } from "@/components/ui/search-field";
-import { TextField } from "@/components/ui/text-field";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/desktop/button";
+import { IconButton } from "@ui/desktop/icon-button";
+import { cx, isComposing } from "@ui/desktop/lib";
+import { SearchField } from "@ui/desktop/search-field";
+import { TextField } from "@ui/desktop/text-field";
+import { toast } from "@ui/desktop/toast";
 import {
   findingOf,
   type Finding,

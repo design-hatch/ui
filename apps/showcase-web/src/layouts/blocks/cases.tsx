@@ -1,6 +1,6 @@
-import { Button } from "@/components/ui/button";
-import { ContentCard, type ContentCardProps } from "@/components/ui/content-card";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { Button } from "@ui/web/button";
+import { ContentCard, type ContentCardProps } from "@ui/web/content-card";
+import { SectionHeading } from "@ui/web/section-heading";
 import { Section } from "../section";
 
 /** 案例：一次放三个不同行业的，标题写结果。桌面三列；平板和手机横向滑动，露出下一张的边缘 */

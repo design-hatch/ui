@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/admin/toast";
 import { renderLink } from "../../render-link";
 import { ACCOUNT } from "../../samples/account";
 import { fakeRequest, sampleNow } from "../../samples/fake-request";

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { FormItem } from "@/components/ui/form-item";
-import { Transfer, type TransferOption } from "@/components/ui/transfer";
+import { FormItem } from "@ui/admin/form-item";
+import { Transfer, type TransferOption } from "@ui/admin/transfer";
 import { Row } from "../../row";
 
 const SURNAMES = [..."张李王赵孙周吴郑陈黄徐刘林何高梁宋唐许邓韩冯曹彭"];

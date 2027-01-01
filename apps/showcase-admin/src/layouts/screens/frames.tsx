@@ -1,5 +1,5 @@
-import { Tabs } from "@/components/ui/tabs";
-import { toast } from "@/components/ui/toast";
+import { Tabs } from "@ui/admin/tabs";
+import { toast } from "@ui/admin/toast";
 import { CONTENTS } from "../../samples/content";
 import { CONTENT_MENU, topMenu } from "../../samples/menu";
 import { ContentList } from "../content-list";

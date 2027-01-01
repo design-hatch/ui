@@ -47,7 +47,7 @@ function toSubjects(text: string): Subject[] {
     return names.map((name) => ({ kind: "screen", name }));
   }
   if (!COMPONENTS.some(({ name }) => name === text))
-    fail(`没有 ${text} 这个组件。名字见 registry/desktop/registry.ts，整屏写 layout:<屏名>`);
+    fail(`没有 ${text} 这个组件。名字见 packages/desktop/catalog.ts，整屏写 layout:<屏名>`);
   return [{ kind: "demo", name: text }];
 }
 

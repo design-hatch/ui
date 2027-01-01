@@ -1,9 +1,9 @@
 import { AtSign, Image, Paperclip, Smile } from "lucide-react";
 import { type RefObject, useRef, useState } from "react";
-import { DropdownMenu, MenuItem } from "@/components/ui/dropdown-menu";
-import { IconButton } from "@/components/ui/icon-button";
-import { MessageInput } from "@/components/ui/message-input";
-import { Popover } from "@/components/ui/popover";
+import { DropdownMenu, MenuItem } from "@ui/desktop/dropdown-menu";
+import { IconButton } from "@ui/desktop/icon-button";
+import { MessageInput } from "@ui/desktop/message-input";
+import { Popover } from "@ui/desktop/popover";
 import { messageText } from "./chat";
 import { fileSize, MB } from "./file-size";
 import type { Chat } from "./use-chat";

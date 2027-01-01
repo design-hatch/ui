@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { BulkActionBar } from "@/components/ui/bulk-action-bar";
-import { Button } from "@/components/ui/button";
-import { type Task, TaskDock, TaskProgress } from "@/components/ui/task-progress";
-import { toast } from "@/components/ui/toast";
+import { BulkActionBar } from "@ui/admin/bulk-action-bar";
+import { Button } from "@ui/admin/button";
+import { type Task, TaskDock, TaskProgress } from "@ui/admin/task-progress";
+import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 
 const TOTAL = 1284;

@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Button, buttonClass } from "@/components/ui/button";
-import { DescriptionList } from "@/components/ui/description-list";
-import { Divider } from "@/components/ui/divider";
-import { Drawer } from "@/components/ui/drawer";
-import { NavLink, type RenderLink } from "@/components/ui/nav-link";
-import { Tag } from "@/components/ui/tag";
+import { Button, buttonClass } from "@ui/admin/button";
+import { DescriptionList } from "@ui/admin/description-list";
+import { Divider } from "@ui/admin/divider";
+import { Drawer } from "@ui/admin/drawer";
+import { NavLink, type RenderLink } from "@ui/admin/nav-link";
+import { Tag } from "@ui/admin/tag";
 import { type Content, formatAmount, STATUS_TONES } from "./content";
 import { type ContentRecord, ContentRecords } from "./content-records";
 import { EditContentDrawer } from "./edit-content-drawer";

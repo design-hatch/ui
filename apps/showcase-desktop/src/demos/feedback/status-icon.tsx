@@ -1,4 +1,4 @@
-import { StatusIcon, type StatusTone } from "@/components/ui/status-icon";
+import { StatusIcon, type StatusTone } from "@ui/desktop/status-icon";
 import { Row } from "../../row";
 
 const STATUS_ICON_SIZES = [16, 20, 24, 28, 56] as const;

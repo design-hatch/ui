@@ -19,7 +19,7 @@ before(async () => {
 after(() => vite.close());
 
 async function render(file: string, name: string, props: object, ...children: ReactNode[]) {
-  const exports = await vite.ssrLoadModule(`@/components/ui/${file}`);
+  const exports = await vite.ssrLoadModule(`@ui/web/${file}`);
   return renderToString(
     createElement(exports[name] as ComponentType<object>, props, ...children),
   ).replaceAll("<!-- -->", "");

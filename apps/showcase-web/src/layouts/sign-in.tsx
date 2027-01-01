@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { Button, type ButtonVariant } from "@/components/ui/button";
-import { Divider } from "@/components/ui/divider";
-import { cx } from "@/components/ui/lib";
-import { Link } from "@/components/ui/link";
+import { Button, type ButtonVariant } from "@ui/web/button";
+import { Divider } from "@ui/web/divider";
+import { cx } from "@ui/web/lib";
+import { Link } from "@ui/web/link";
 import { AccountPage, AccountSwitch, AccountTitle } from "./account-page";
 import { SignInForm, type SignInFormProps } from "./sign-in-form";
 

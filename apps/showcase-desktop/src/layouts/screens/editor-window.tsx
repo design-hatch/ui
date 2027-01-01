@@ -1,6 +1,6 @@
 import { Heading1, Heading2, Heading3 } from "lucide-react";
 import { useRef, useState, useSyncExternalStore } from "react";
-import { Table } from "@/components/ui/table";
+import { Table } from "@ui/desktop/table";
 import { EDITOR_BUDGET, EDITOR_DOCUMENTS, EDITOR_UNSAVED } from "../../samples/editor-documents";
 import { PALETTE_COMMANDS, PALETTE_FILES } from "../../samples/editor-palette";
 import { fakeRequest } from "../../samples/fake-request";

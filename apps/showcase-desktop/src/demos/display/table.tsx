@@ -10,18 +10,12 @@ import {
   Trash2,
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ContextMenu } from "@/components/ui/context-menu";
-import { DropdownMenu, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import { IconButton } from "@/components/ui/icon-button";
-import {
-  NameCell,
-  PersonCell,
-  Table,
-  type TableColumn,
-  type TableSort,
-} from "@/components/ui/table";
-import { Tag } from "@/components/ui/tag";
+import { Button } from "@ui/desktop/button";
+import { ContextMenu } from "@ui/desktop/context-menu";
+import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
+import { IconButton } from "@ui/desktop/icon-button";
+import { NameCell, PersonCell, Table, type TableColumn, type TableSort } from "@ui/desktop/table";
+import { Tag } from "@ui/desktop/tag";
 import { Row } from "../../row";
 import {
   type InboxFile,

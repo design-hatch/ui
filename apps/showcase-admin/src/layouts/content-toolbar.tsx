@@ -1,14 +1,14 @@
 import { ListFilter, SlidersHorizontal } from "lucide-react";
 import { type ReactNode, type RefObject, useImperativeHandle, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { DateField } from "@/components/ui/date-field";
-import { FilterBuilder, type FilterQuery } from "@/components/ui/filter-builder";
-import { addRule, filledRules } from "@/components/ui/filter-rules";
-import { cx } from "@/components/ui/lib";
-import { MultiSelect } from "@/components/ui/multi-select";
-import { Popover } from "@/components/ui/popover";
-import { SearchField } from "@/components/ui/search-field";
-import { TableToolbar } from "@/components/ui/table-toolbar";
+import { Button } from "@ui/admin/button";
+import { DateField } from "@ui/admin/date-field";
+import { FilterBuilder, type FilterQuery } from "@ui/admin/filter-builder";
+import { addRule, filledRules } from "@ui/admin/filter-rules";
+import { cx } from "@ui/admin/lib";
+import { MultiSelect } from "@ui/admin/multi-select";
+import { Popover } from "@ui/admin/popover";
+import { SearchField } from "@ui/admin/search-field";
+import { TableToolbar } from "@ui/admin/table-toolbar";
 import { type ContentFields, isBasic } from "./filter-fields";
 import {
   applyQuery,

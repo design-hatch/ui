@@ -1,5 +1,5 @@
 import { type ComponentProps, useState } from "react";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/admin/toast";
 import { ACCOUNT } from "../../samples/account";
 import { fakeRequest } from "../../samples/fake-request";
 import {

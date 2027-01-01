@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
+import { Button } from "@ui/admin/button";
+import { EmptyState } from "@ui/admin/empty-state";
 
 export function EmptyStateDemo() {
   return (

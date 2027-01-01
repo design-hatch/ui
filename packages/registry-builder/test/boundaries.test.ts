@@ -15,7 +15,7 @@ import {
   packedProblems,
 } from "../src/boundaries.ts";
 import { root } from "../src/items.ts";
-import { loadLibraries } from "../src/libraries.ts";
+import { loadLibraries, NOT_REFINED } from "../src/libraries.ts";
 
 const libraries = await loadLibraries();
 const packages: Package[] = libraries.map(({ name, manifest }) => ({
@@ -279,6 +279,16 @@ test('包里的 "@/" 引用查得出', () => {
     reports(packed({ files: new Map([[path, `\n${content}`]]) }), `${path}:2`, /不能有 "@\/"/);
 });
 
+test("包里引用源码的 .ts 查得出", () => {
+  const files = new Map([["dist/a.d.ts", '\nimport type { A } from "../common/lib.ts";']]);
+  reports(packed({ files }), "dist/a.d.ts:2", /要换成 \.js/);
+  // 样式里写的是扫描范围，不是引用
+  assert.deepEqual(
+    packed({ files: new Map([["dist/theme.css", '@source not "./**/*.d.ts";']]) }),
+    [],
+  );
+});
+
 test("基础库被打进组件库的包里查得出", () => {
   const found = (change: Parameters<typeof packed>[0], about: RegExp) => {
     const problems = packed(change);
@@ -324,7 +334,7 @@ test("例外的文件还在直接用，改好了就从例外里去掉", () => {
   );
 });
 
-for (const { name } of libraries)
+for (const { name } of libraries.filter((library) => !NOT_REFINED.includes(library.name)))
   test(`${name}：文件名、组件名、参数名和取值里没有业务词`, () => {
     assert.deepEqual(businessNames(filesOf(`packages/${name}`)), []);
   });

@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { type CompareGroup, type ComparePlan, CompareTable } from "@/components/ui/compare-table";
-import { PricingCard, type PricingCardProps, PricingCards } from "@/components/ui/pricing-card";
-import { SectionHeading } from "@/components/ui/section-heading";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import type { SiteHeaderProps } from "@/components/ui/site-header";
+import { type CompareGroup, type ComparePlan, CompareTable } from "@ui/web/compare-table";
+import { PricingCard, type PricingCardProps, PricingCards } from "@ui/web/pricing-card";
+import { SectionHeading } from "@ui/web/section-heading";
+import { SegmentedControl } from "@ui/web/segmented-control";
+import type { SiteHeaderProps } from "@ui/web/site-header";
 import { CallToAction, type CallToActionProps } from "./blocks/call-to-action";
 import { PageTitle } from "./blocks/page-title";
 import { Questions, type QuestionsProps } from "./blocks/questions";

@@ -1,4 +1,4 @@
-import { SiteHeader } from "@/components/ui/site-header";
+import { SiteHeader } from "@ui/web/site-header";
 import { Framed } from "../../row";
 import { BRAND, entriesAt } from "../../samples/site";
 

@@ -1,6 +1,6 @@
 import { type ReactNode, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { Button } from "@ui/admin/button";
+import { Dialog } from "@ui/admin/dialog";
 import { useOpened } from "./form-dialog";
 import { dayName, weekdayName } from "./schedule-time.ts";
 

@@ -1,6 +1,6 @@
 import { CalendarDays, ChartColumn, FileText, ListChecks } from "lucide-react";
 import { useState } from "react";
-import { Tabs } from "@/components/ui/tabs";
+import { Tabs } from "@ui/web/tabs";
 
 const text = (words: string) => <p className="text-ui-lg leading-ui-relaxed">{words}</p>;
 

@@ -1,8 +1,8 @@
 import { type ReactNode, useRef } from "react";
-import { Button } from "@/components/ui/button";
-import { useFocusKeep } from "@/components/ui/focus-return";
-import { cx } from "@/components/ui/lib";
-import { useShortcuts } from "@/components/ui/use-shortcut";
+import { Button } from "@ui/desktop/button";
+import { useFocusKeep } from "@ui/desktop/focus-return";
+import { cx } from "@ui/desktop/lib";
+import { useShortcuts } from "@ui/desktop/use-shortcut";
 
 export type GuidePage = {
   title: string;

@@ -1,8 +1,8 @@
 import { Building2, ChartLine, Headset, MessagesSquare, User, Users } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { type ChoiceCardOption, ChoiceCards } from "@/components/ui/choice-card";
-import { PaymentLogo } from "@/components/ui/payment-logo";
+import { Button } from "@ui/web/button";
+import { type ChoiceCardOption, ChoiceCards } from "@ui/web/choice-card";
+import { PaymentLogo } from "@ui/web/payment-logo";
 import { submitted } from "../../surfaces";
 
 const ROLES: ChoiceCardOption[] = [

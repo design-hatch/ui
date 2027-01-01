@@ -1,6 +1,6 @@
-import { FileUpload, type UploadFile, UploadFileList } from "@/components/ui/file-upload";
-import { FormItem } from "@/components/ui/form-item";
-import { toast } from "@/components/ui/toast";
+import { FileUpload, type UploadFile, UploadFileList } from "@ui/admin/file-upload";
+import { FormItem } from "@ui/admin/form-item";
+import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 import { useFakeUpload } from "../../samples/fake-upload";
 

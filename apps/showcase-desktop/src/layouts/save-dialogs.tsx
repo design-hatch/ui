@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import { Dialog, DialogList, type DialogProps, type DialogResult } from "@/components/ui/dialog";
-import { TextField } from "@/components/ui/text-field";
+import { Dialog, DialogList, type DialogProps, type DialogResult } from "@ui/desktop/dialog";
+import { TextField } from "@ui/desktop/text-field";
 import type { Documents, StoredDocument } from "./document-store";
 import { nameProblem } from "./documents";
 import { FILE_ICONS } from "./editor-pane";

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fitGroups, fitTools } from "../registry/desktop/ui/parts/toolbar-fit.ts";
+import { fitGroups, fitTools } from "../packages/desktop/src/parts/toolbar-fit.ts";
 
 const tool = (key: string, pinned?: boolean) => ({ key, pinned });
 const keys = (tools: readonly { key: string }[]) => tools.map(({ key }) => key).join("");

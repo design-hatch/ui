@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ShareGuide } from "@/components/ui/share-guide";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/web/button";
+import { ShareGuide } from "@ui/web/share-guide";
+import { toast } from "@ui/web/toast";
 
 export type ShareButtonProps = {
   /** 分享出去的标题和地址，地址可以是 /open-day 这样的 */

@@ -1,4 +1,4 @@
-import { Testimonial } from "@/components/ui/testimonial";
+import { Testimonial } from "@ui/web/testimonial";
 import portrait from "../../assets/photos/portrait-05.jpg";
 import { White } from "../../row";
 import { FEATURED_VOICE, VOICES } from "../../samples/home";

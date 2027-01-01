@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
-import { Radio, RadioGroup } from "@/components/ui/radio";
-import { TextArea } from "@/components/ui/text-area";
+import { Banner } from "@ui/admin/banner";
+import { Button } from "@ui/admin/button";
+import { Dialog } from "@ui/admin/dialog";
+import { Radio, RadioGroup } from "@ui/admin/radio";
+import { TextArea } from "@ui/admin/text-area";
 import type { Rejection, RejectTo } from "./approval-progress.ts";
 import { attempt, type Request } from "./attempt";
 import { atMost, need, type Rules } from "./form-check.ts";

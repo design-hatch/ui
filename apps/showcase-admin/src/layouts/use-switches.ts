@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/admin/toast";
 import type { Request } from "./attempt";
 import { useLatestSave } from "./use-latest-save";
 

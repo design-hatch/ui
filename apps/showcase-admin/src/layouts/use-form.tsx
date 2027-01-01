@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { FormItem, type FormItemProps } from "@/components/ui/form-item";
+import { FormItem, type FormItemProps } from "@ui/admin/form-item";
 import {
   changeForm,
   checkForm,

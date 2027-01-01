@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/web/button";
+import { toast } from "@ui/web/toast";
 import { Row } from "../../row";
 
 const upload = () => {

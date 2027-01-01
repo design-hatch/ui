@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/admin/toast";
 import { type Approval, decide } from "./approval";
 import { type Decision, nextPending, verbOf } from "./approval-progress.ts";
 import type { Request } from "./attempt";

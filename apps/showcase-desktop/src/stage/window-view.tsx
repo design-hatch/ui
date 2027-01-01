@@ -1,5 +1,5 @@
 import { type ReactNode, type Ref, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { cx } from "@/components/ui/lib";
+import { cx } from "@ui/desktop/lib";
 import type { ScreenName } from "../layouts/names";
 import type { Platform } from "../platform";
 import { useAppearance } from "../theme";

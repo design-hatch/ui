@@ -1,9 +1,9 @@
 import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { Notifier } from "@/components/ui/notification";
-import { Toaster } from "@/components/ui/toast";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { Notifier } from "@ui/admin/notification";
+import { Toaster } from "@ui/admin/toast";
+import { TooltipProvider } from "@ui/admin/tooltip";
 import "./global.css";
 import { router } from "./router";
 import { startAppearance } from "./theme";

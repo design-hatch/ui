@@ -1,8 +1,8 @@
 import { startTransition, useEffect, useRef, useState } from "react";
-import { ColorField, type ColorFieldProps } from "@/components/ui/color-field";
-import { nameProblem, splitName } from "@/components/ui/file-name";
-import { isComposing } from "@/components/ui/lib";
-import { NumberField } from "@/components/ui/number-field";
+import { ColorField, type ColorFieldProps } from "@ui/desktop/color-field";
+import { nameProblem, splitName } from "@ui/desktop/file-name";
+import { isComposing } from "@ui/desktop/lib";
+import { NumberField } from "@ui/desktop/number-field";
 import {
   PropertyEmpty,
   PropertyGroup,
@@ -10,10 +10,10 @@ import {
   type PropertyPanelProps,
   PropertyRow,
   PropertySwitch,
-} from "@/components/ui/property-panel";
-import { usePlatform } from "@/components/ui/platform";
-import { TextField } from "@/components/ui/text-field";
-import { toast } from "@/components/ui/toast";
+} from "@ui/desktop/property-panel";
+import { usePlatform } from "@ui/desktop/platform";
+import { TextField } from "@ui/desktop/text-field";
+import { toast } from "@ui/desktop/toast";
 import { modifiedText } from "./documents";
 import { FILE_KINDS, type FileItem, itemDetail, kindOf } from "./files";
 import type { FileEdit, FilesState } from "./use-files";

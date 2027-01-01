@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
-import { IconButton } from "@/components/ui/icon-button";
-import type { SidebarGroup, SidebarItem } from "@/components/ui/sidebar";
+import { IconButton } from "@ui/desktop/icon-button";
+import type { SidebarGroup, SidebarItem } from "@ui/desktop/sidebar";
 import { NAVIGATION } from "../../samples/navigation";
 import { notYet } from "./not-here";
 

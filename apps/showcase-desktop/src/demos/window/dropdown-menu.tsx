@@ -13,7 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ui/desktop/button";
 import {
   DropdownMenu,
   MenuAccount,
@@ -22,7 +22,7 @@ import {
   MenuDivider,
   MenuItem,
   MenuSub,
-} from "@/components/ui/dropdown-menu";
+} from "@ui/desktop/dropdown-menu";
 import { Row } from "../../row";
 
 const DROPDOWN_SORTS = [

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { DatePanel, type DateRange } from "@/components/ui/date-panel";
+import { DatePanel, type DateRange } from "@ui/admin/date-panel";
 import { Row } from "../../row";
 
 const Card = ({ children }: { children: ReactNode }) => (

@@ -1,5 +1,5 @@
-import { Copyable, type DescriptionItem, DescriptionList } from "@/components/ui/description-list";
-import { StatusDot } from "@/components/ui/status-dot";
+import { Copyable, type DescriptionItem, DescriptionList } from "@ui/admin/description-list";
+import { StatusDot } from "@ui/admin/status-dot";
 import { Row } from "../../row";
 
 const ITEMS: readonly DescriptionItem[] = [

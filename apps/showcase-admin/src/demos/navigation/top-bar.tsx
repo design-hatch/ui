@@ -1,11 +1,11 @@
 import { Bell, CircleQuestionMark, Menu, Search } from "lucide-react";
 import { useState } from "react";
-import { Avatar } from "@/components/ui/avatar";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { DropdownMenu, MenuAccount, MenuItem } from "@/components/ui/dropdown-menu";
-import { IconButton } from "@/components/ui/icon-button";
-import { SearchField } from "@/components/ui/search-field";
-import { AvatarButton, TopActions, TopBar, TopBrand, TopMenu } from "@/components/ui/top-bar";
+import { Avatar } from "@ui/admin/avatar";
+import { Breadcrumb } from "@ui/admin/breadcrumb";
+import { DropdownMenu, MenuAccount, MenuItem } from "@ui/admin/dropdown-menu";
+import { IconButton } from "@ui/admin/icon-button";
+import { SearchField } from "@ui/admin/search-field";
+import { AvatarButton, TopActions, TopBar, TopBrand, TopMenu } from "@ui/admin/top-bar";
 import { renderLink } from "../../render-link";
 
 const HERE = "/component/top-bar";

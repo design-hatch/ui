@@ -1,4 +1,4 @@
-import type { Platform } from "@/components/ui/platform";
+import type { Platform } from "@ui/desktop/platform";
 import { choiceStore, type Option } from "./choice-store";
 import { frameAttribute, watchFrame } from "./stage/frame";
 

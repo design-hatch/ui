@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
-import { cx } from "@/components/ui/lib";
-import { PageHeader } from "@/components/ui/page-header";
+import { cx } from "@ui/admin/lib";
+import { PageHeader } from "@ui/admin/page-header";
 import { BottomBar } from "./bottom-bar";
 import { useScreen } from "./use-screen";
 

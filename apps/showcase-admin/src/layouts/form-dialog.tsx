@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { Dialog, type DialogProps } from "@/components/ui/dialog";
+import { Banner } from "@ui/admin/banner";
+import { Button } from "@ui/admin/button";
+import { Dialog, type DialogProps } from "@ui/admin/dialog";
 import { useLeaveGuard } from "./leave-dialog";
 import { useSubmit } from "./use-submit";
 

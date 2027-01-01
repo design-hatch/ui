@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { FormItem } from "@/components/ui/form-item";
-import { OptionCard } from "@/components/ui/option-card";
-import { RadioGroup } from "@/components/ui/radio";
+import { FormItem } from "@ui/admin/form-item";
+import { OptionCard } from "@ui/admin/option-card";
+import { RadioGroup } from "@ui/admin/radio";
 import { Row } from "../../row";
 
 const CONTENTS = [

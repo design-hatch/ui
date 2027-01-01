@@ -11,22 +11,22 @@ import {
   UserRound,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { DropdownMenu, MenuAccount, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import { IconButton } from "@/components/ui/icon-button";
-import { cx } from "@/components/ui/lib";
-import { type Platform, usePlatform } from "@/components/ui/platform";
-import { SearchField } from "@/components/ui/search-field";
+import { Button } from "@ui/desktop/button";
+import { DropdownMenu, MenuAccount, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
+import { IconButton } from "@ui/desktop/icon-button";
+import { cx } from "@ui/desktop/lib";
+import { type Platform, usePlatform } from "@ui/desktop/platform";
+import { SearchField } from "@ui/desktop/search-field";
 import {
   Sidebar,
   SidebarAccount,
   SidebarAction,
   type SidebarGroup,
   type SidebarProps,
-} from "@/components/ui/sidebar";
-import { Splitter } from "@/components/ui/splitter";
-import { BackForward, TitleBar } from "@/components/ui/title-bar";
-import { WindowFrame } from "@/components/ui/window-frame";
+} from "@ui/desktop/sidebar";
+import { Splitter } from "@ui/desktop/splitter";
+import { BackForward, TitleBar } from "@ui/desktop/title-bar";
+import { WindowFrame } from "@ui/desktop/window-frame";
 import { NAVIGATION } from "../../samples/navigation";
 
 const SIDEBAR_PLATFORMS: [Platform, string][] = [

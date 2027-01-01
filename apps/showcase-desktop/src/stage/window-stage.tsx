@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
 import { type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from "react";
-import { cx } from "@/components/ui/lib";
+import { cx } from "@ui/desktop/lib";
 import { Choice } from "../choice";
 import { SCREENS } from "../layouts/catalog";
 import { SCREEN_NAMES, type ScreenName } from "../layouts/names";

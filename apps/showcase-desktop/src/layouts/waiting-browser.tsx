@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { Button } from "@ui/desktop/button";
+import { Spinner } from "@ui/desktop/spinner";
 
 /** 正在浏览器里登录。做完了由外面换到主窗口，这里只等 */
 export function WaitingBrowser({

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { AreaChart } from "@/components/ui/area-chart";
-import { Legend } from "@/components/ui/legend";
+import { AreaChart } from "@ui/admin/area-chart";
+import { Legend } from "@ui/admin/legend";
 import { Row } from "../../row";
 import { CHANNELS, EDGES, MONTHS, monthOf } from "../../samples/chart";
 import { ChartBox } from "../../samples/chart-box";

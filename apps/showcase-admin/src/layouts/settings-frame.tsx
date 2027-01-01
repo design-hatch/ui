@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { cx, focusInner, type IconComponent } from "@/components/ui/lib";
-import { PageHeader } from "@/components/ui/page-header";
+import { cx, focusInner, type IconComponent } from "@ui/admin/lib";
+import { PageHeader } from "@ui/admin/page-header";
 import { useSwitchGuard } from "./leave-dialog";
 import { PageBody } from "./page-body";
 

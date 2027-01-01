@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { type TestContext, test } from "node:test";
-import { demoMismatches, importedParts, wrongDirections } from "../src/checks.ts";
-import type { RegistryConfig } from "../src/config.ts";
+import { bareImports, demoMismatches, importedParts, wrongDirections } from "../src/checks.ts";
+import type { Catalog } from "../src/config.ts";
 import {
   buildLibraryItems,
   type Library,
@@ -13,50 +13,47 @@ import {
 } from "../src/libraries.ts";
 import { groupMismatches, listSources } from "../src/sources.ts";
 
-/** 临时建一个 ui/ 目录，测完删掉 */
-function makeUi(t: TestContext, files: string[]) {
-  const ui = mkdtempSync(join(tmpdir(), "ui-"));
-  t.after(() => rmSync(ui, { recursive: true }));
+/** 临时建一个 src/ 目录，测完删掉 */
+function makeSrc(t: TestContext, files: string[]) {
+  const src = mkdtempSync(join(tmpdir(), "src-"));
+  t.after(() => rmSync(src, { recursive: true }));
   for (const file of files) {
-    mkdirSync(dirname(join(ui, file)), { recursive: true });
-    writeFileSync(join(ui, file), "");
+    mkdirSync(dirname(join(src, file)), { recursive: true });
+    writeFileSync(join(src, file), "");
   }
-  return ui;
+  return src;
 }
 
-test("分类和 common 不带进引用和安装的路径，parts 带", (t) => {
-  const sources = listSources(makeUi(t, ["basic/button.tsx", "common/lib.ts", "parts/wheel.tsx"]));
-  assert.deepEqual([...sources].map(([key, { target }]) => [key, target]).sort(), [
-    ["button", "button.tsx"],
-    ["lib", "lib.ts"],
-    ["parts/wheel", "parts/wheel.tsx"],
+test("按文件名找得到，不带分类", (t) => {
+  const sources = listSources(makeSrc(t, ["basic/button.tsx", "common/lib.ts", "parts/wheel.tsx"]));
+  assert.deepEqual([...sources].map(([name, { group }]) => [name, group]).sort(), [
+    ["button", "basic"],
+    ["lib", "common"],
+    ["wheel", "parts"],
   ]);
 });
 
 test("没放进目录的、不同目录里重名的都报错", (t) => {
-  const loose = makeUi(t, ["button.tsx"]);
+  const loose = makeSrc(t, ["button.tsx"]);
   assert.throws(() => listSources(loose), /button\.tsx/);
-  const repeated = makeUi(t, ["basic/button.tsx", "parts/button.tsx"]);
+  const repeated = makeSrc(t, ["basic/button.tsx", "parts/button.tsx"]);
   assert.throws(() => listSources(repeated), /都有 button/);
 });
 
 const config = {
-  namespace: "@ui-test",
-  peers: [],
   groups: {
     basic: { title: "基础", components: { button: { title: "按钮" }, link: { title: "链接" } } },
     form: { title: "表单", components: {} },
   },
-  theme: { platform: "web", target: "", docs: "" },
-} as const satisfies RegistryConfig;
+} as const satisfies Catalog;
 
 test("登记的和目录里的对不上时说清楚是哪个", (t) => {
   const sources = listSources(
-    makeUi(t, ["basic/button.tsx", "form/link.tsx", "common/lib.ts", "parts/wheel.tsx"]),
+    makeSrc(t, ["basic/button.tsx", "form/link.tsx", "common/lib.ts", "parts/wheel.tsx"]),
   );
   assert.deepEqual(groupMismatches(sources.values(), config), [
-    "ui/form/link 没有在 registry.ts 的 form 里登记",
-    "registry.ts 的 basic 里登记了 link，ui/basic/ 里没有",
+    "src/form/link 没有在 catalog.ts 的 form 里登记",
+    "catalog.ts 的 basic 里登记了 link，src/basic/ 里没有",
   ]);
 });
 
@@ -71,19 +68,24 @@ test("示例缺了、放错分类、组件删掉了还留着，都报出来", ()
   ]);
 });
 
+test("引用同一个库里的文件没带后缀时报出来", () => {
+  const item = (content: string) => [{ name: "a", path: "src/basic/a.tsx", content }];
+  assert.deepEqual(bareImports(item('import { cx } from "../common/lib";')), [
+    "src/basic/a.tsx: ../common/lib",
+  ]);
+  assert.deepEqual(
+    bareImports(item('import { cx } from "../common/lib.ts";\nimport { a } from "react";')),
+    [],
+  );
+});
+
 test("页面引用内部部件时报出来", () => {
   const files = new Map([
-    ["a.tsx", 'import { Button } from "@/components/ui/button";'],
-    ["b.tsx", 'import { Wheel } from "@/components/ui/parts/wheel";'],
     ["c.tsx", 'import { Button } from "@ui/mobile-test/button";'],
     ["d.tsx", 'import { Wheel } from "@ui/mobile-test/parts/wheel";'],
     ["e.tsx", 'import { Sheet } from "../../../packages/mobile-test/src/parts/sheet";'],
   ]);
-  assert.deepEqual(importedParts(files), [
-    "b.tsx: parts/wheel",
-    "d.tsx: parts/wheel",
-    "e.tsx: parts/sheet",
-  ]);
+  assert.deepEqual(importedParts(files), ["d.tsx: parts/wheel", "e.tsx: parts/sheet"]);
 });
 
 test("展示应用里引用了不该引用的目录、包，或者 only 以外的文件时报出来", () => {
@@ -101,7 +103,7 @@ test("展示应用里引用了不该引用的目录、包，或者 only 以外�
       "layouts/home.tsx",
       [
         'import { View } from "react-native";',
-        'import { Button } from "@/components/ui/button";',
+        'import { Button } from "@ui/mobile-test/button";',
         'import { BellIcon } from "../sample-icons";',
         'import { attempt } from "./attempt";',
       ].join("\n"),
@@ -200,11 +202,8 @@ test("组件库里引用没写进 package.json 的包、指不到源码的路径
     buildLibraryItems(makeLibrary(t, { ...files, "common/lib.ts": content }));
   const items = build('import { memo } from "react";\nimport "../basic/button";');
   assert.equal(items.length, 3);
-  assert.deepEqual(
-    build('import { Button } from "../basic/button";').find((item) => item.name === "lib")
-      ?.registryDependencies,
-    ["@ui/mobile-test/button"],
-  );
+  // 带不带后缀都认得
+  assert.doesNotThrow(() => build('import { Button } from "../basic/button.tsx";'));
   assert.throws(() => build('import { View } from "react-native";'), /react-native/);
   assert.throws(() => build('import { x } from "@/components/ui/button";'), /没有登记/);
   assert.throws(() => build('import { x } from "../parts/gone";'), /不存在/);

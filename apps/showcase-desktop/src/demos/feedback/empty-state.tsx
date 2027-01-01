@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
+import { Button } from "@ui/desktop/button";
+import { EmptyState } from "@ui/desktop/empty-state";
 import { Row } from "../../row";
 
 const emptyStateCard = "w-90 rounded-ui-xl bg-ui-bg-surface";

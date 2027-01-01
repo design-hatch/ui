@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/desktop/toast";
 import { attempt, type Request } from "./attempt";
 import { filterMails, type Mail, type MailFilter } from "./mails";
 import type { Store } from "./store";

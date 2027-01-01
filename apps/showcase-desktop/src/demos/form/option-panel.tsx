@@ -5,7 +5,7 @@ import {
   OptionItem,
   OptionPanel,
   OptionTitle,
-} from "@/components/ui/option-panel";
+} from "@ui/desktop/option-panel";
 import { Row } from "../../row";
 
 /** 停着、选中、禁用平时由 Base UI 加，这里直接写上，把几种样子摆出来 */

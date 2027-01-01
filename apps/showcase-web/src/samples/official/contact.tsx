@@ -1,6 +1,6 @@
 import { Mail, MapPin, Phone } from "lucide-react";
-import { Link } from "@/components/ui/link";
-import type { SelectOption } from "@/components/ui/select-field";
+import { Link } from "@ui/web/link";
+import type { SelectOption } from "@ui/web/select-field";
 import type { ContactWay } from "../../layouts/contact";
 
 // 联系页的内容，照抄设计稿 web-layouts.pen

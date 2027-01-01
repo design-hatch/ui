@@ -1,7 +1,7 @@
 "use client";
 
-import { PageState } from "@/components/ui/page-state";
-import { toast } from "@/components/ui/toast";
+import { PageState } from "@ui/web/page-state";
+import { toast } from "@ui/web/toast";
 import { H5Middle } from "./h5-page";
 import { NOT_SENT, useSubmit } from "./use-submit";
 

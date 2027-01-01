@@ -1,5 +1,5 @@
 import { FileText, Image, Presentation, Sheet } from "lucide-react";
-import type { FileGridProps } from "@/components/ui/file-item";
+import type { FileGridProps } from "@ui/desktop/file-item";
 import type { DocumentItem } from "./documents";
 import type { InboxState } from "./use-inbox";
 

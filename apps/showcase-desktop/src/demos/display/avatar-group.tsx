@@ -1,4 +1,4 @@
-import { AvatarGroup } from "@/components/ui/avatar-group";
+import { AvatarGroup } from "@ui/desktop/avatar-group";
 import { Row } from "../../row";
 
 const AVATAR_GROUP_PEOPLE = ["张伟", "李娜", "王芳", "赵敏", "陈晨", "刘洋", "周舟", "吴越"].map(

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { DateField } from "@/components/ui/date-field";
+import { Button } from "@ui/desktop/button";
+import { DateField } from "@ui/desktop/date-field";
 import { Row } from "../../row";
 
 const DATE_FIELD_KINDS = [

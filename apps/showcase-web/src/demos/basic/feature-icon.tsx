@@ -1,5 +1,5 @@
 import { Zap } from "lucide-react";
-import { FeatureIcon } from "@/components/ui/feature-icon";
+import { FeatureIcon } from "@ui/web/feature-icon";
 import { Row, White } from "../../row";
 
 export function FeatureIconDemo() {

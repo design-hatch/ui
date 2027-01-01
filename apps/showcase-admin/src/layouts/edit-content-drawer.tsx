@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { Drawer } from "@/components/ui/drawer";
-import { NumberField } from "@/components/ui/number-field";
-import { toast } from "@/components/ui/toast";
+import { Banner } from "@ui/admin/banner";
+import { Button } from "@ui/admin/button";
+import { Drawer } from "@ui/admin/drawer";
+import { NumberField } from "@ui/admin/number-field";
+import { toast } from "@ui/admin/toast";
 import type { Content } from "./content";
 import { CommentsRow, DateFields, NameFields, NoteField } from "./content-fields";
 import { BRIEF_RULES, CONTENT_LABELS, type ContentBrief } from "./content-form.ts";

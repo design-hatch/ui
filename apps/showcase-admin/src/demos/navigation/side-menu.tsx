@@ -1,14 +1,14 @@
 import { Clock3, FolderTree, List, LogOut, Tag, Trash2, User } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { MenuAccount, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import { OrgSwitcher } from "@/components/ui/org-switcher";
+import { Button } from "@ui/admin/button";
+import { MenuAccount, MenuDivider, MenuItem } from "@ui/admin/dropdown-menu";
+import { OrgSwitcher } from "@ui/admin/org-switcher";
 import {
   SideMenu,
   SideMenuDrawer,
   type SideMenuGroup,
   type SideMenuProps,
-} from "@/components/ui/side-menu";
+} from "@ui/admin/side-menu";
 import { renderLink } from "../../render-link";
 import { MENU } from "../../samples/menu";
 

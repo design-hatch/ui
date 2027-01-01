@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { CalendarEvent } from "@/components/ui/calendar-event";
+import { CalendarEvent } from "@ui/admin/calendar-event";
 import type { ScheduleCalendar, ScheduleItem } from "./schedule-item";
 import { lookOf } from "./schedule-item";
 

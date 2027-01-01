@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { tabStopIn } from "@/components/ui/focus-return";
+import { tabStopIn } from "@ui/desktop/focus-return";
 
 /** 换屏时从哪个窗口走的，焦点在它的哪一块 */
 let left: { window: HTMLElement; part: "sidebar" | "main" } | undefined;

@@ -1,8 +1,8 @@
 import { Calendar, LayoutGrid, List } from "lucide-react";
 import { useState } from "react";
-import { FormItem } from "@/components/ui/form-item";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { toast } from "@/components/ui/toast";
+import { FormItem } from "@ui/admin/form-item";
+import { SegmentedControl } from "@ui/admin/segmented-control";
+import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 
 const options = (...labels: string[]) => labels.map((label) => ({ value: label, label }));

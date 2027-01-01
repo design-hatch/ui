@@ -8,13 +8,11 @@
   },
   "scripts": {
     "build:tokens": "pnpm --filter @ui/tokens build",
-    "build:registry": "pnpm --filter @ui/registry-builder build",
     "build": "pnpm -r build",
     "gen:exports": "pnpm --filter @ui/registry-builder gen:exports",
-    "serve:registry": "pnpm --filter @ui/registry-builder serve",
     "typecheck": "tsc --noEmit && pnpm -r typecheck",
     "test": "node --test test/*.test.ts && pnpm -r test",
-    "check": "prettier --check . && pnpm build && git diff --exit-code -- packages/tokens/dist r && pnpm typecheck && pnpm test",
+    "check": "prettier --check . && pnpm build && git diff --exit-code -- packages/tokens/dist && pnpm typecheck && pnpm test",
     "format": "prettier --write .",
     "pack:local": "node packages/registry-builder/scripts/pack.ts"
   },
@@ -23,7 +21,6 @@
     "@types/node": "^24.0.0",
     "lucide-static": "^1.96.0",
     "prettier": "^3",
-    "shadcn": "4.24.1",
     "tailwindcss": "4.3.5",
     "typescript": "~6.0.3"
   }

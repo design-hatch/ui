@@ -193,7 +193,7 @@ export function filterFiles(
   });
 }
 
-/** 短、有字母的才是后缀，“发布说明 2.0”里的点不是。和 @/components/ui/file-name 的 splitName 一样 */
+/** 短、有字母的才是后缀，“发布说明 2.0”里的点不是。和 @ui/desktop/file-name 的 splitName 一样 */
 const EXTENSION = /^\.(?=.*[a-z])[a-z0-9_-]{1,12}$/i;
 
 /** 后缀带点。文件夹、点开头的没有 */

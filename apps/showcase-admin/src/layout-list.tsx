@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { buttonClass } from "@/components/ui/button";
+import { buttonClass } from "@ui/admin/button";
 import { SCREENS } from "./layouts/catalog";
 import { LAYOUTS } from "./layouts/names";
 

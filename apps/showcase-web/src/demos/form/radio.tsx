@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Link } from "@/components/ui/link";
-import { RadioGroup, type RadioOption } from "@/components/ui/radio";
+import { Button } from "@ui/web/button";
+import { Link } from "@ui/web/link";
+import { RadioGroup, type RadioOption } from "@ui/web/radio";
 import { White } from "../../row";
 import { submitted } from "../../surfaces";
 

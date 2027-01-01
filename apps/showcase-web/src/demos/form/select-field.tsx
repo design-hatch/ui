@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { SelectField, type SelectOption } from "@/components/ui/select-field";
+import { Button } from "@ui/web/button";
+import { SelectField, type SelectOption } from "@ui/web/select-field";
 import { White } from "../../row";
 import { submitted, Surfaces } from "../../surfaces";
 

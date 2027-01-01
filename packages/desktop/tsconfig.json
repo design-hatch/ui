@@ -1,0 +1,21 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    // 新建的 Vite 项目默认是 ES2023，发出去的类型要在那里过得了类型检查
+    "lib": ["es2023", "dom", "dom.iterable"],
+    // 应用的类型检查可能开得很严，发出去的类型要过得了，所以查得比本仓库其他地方严
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    // 源码之间引用带 .ts、.tsx，编译时换成 .js：在服务端由 Node 直接读包时，不带后缀的路径找不到
+    "rewriteRelativeImportExtensions": true,
+    "types": []
+  },
+  "include": ["src", "catalog.ts"]
+}

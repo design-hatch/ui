@@ -1,4 +1,4 @@
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "@ui/admin/spinner";
 import { Row } from "../../row";
 
 const SIZES = [16, 20, 24, 40] as const;

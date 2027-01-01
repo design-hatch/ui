@@ -1,8 +1,8 @@
 import { Copy, Ellipsis, Folder, LayoutTemplate, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { Card, type CardEntry, CardGrid } from "@/components/ui/card";
-import { DropdownMenu, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import { IconButton } from "@/components/ui/icon-button";
+import { Card, type CardEntry, CardGrid } from "@ui/desktop/card";
+import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
+import { IconButton } from "@ui/desktop/icon-button";
 import { Row } from "../../row";
 import { FILES_PHOTOS } from "../../samples/files-list";
 import { FILES_BROKEN, FILES_PICTURES } from "../../samples/files-pictures";

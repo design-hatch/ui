@@ -1,15 +1,9 @@
 import { Ellipsis } from "lucide-react";
 import type { ReactNode } from "react";
-import { DropdownMenu } from "@/components/ui/dropdown-menu";
-import { IconButton } from "@/components/ui/icon-button";
-import {
-  NameCell,
-  PersonCell,
-  Table,
-  type TableColumn,
-  type TableProps,
-} from "@/components/ui/table";
-import { Tag } from "@/components/ui/tag";
+import { DropdownMenu } from "@ui/desktop/dropdown-menu";
+import { IconButton } from "@ui/desktop/icon-button";
+import { NameCell, PersonCell, Table, type TableColumn, type TableProps } from "@ui/desktop/table";
+import { Tag } from "@ui/desktop/tag";
 import {
   type DocumentItem,
   type DocumentSort,

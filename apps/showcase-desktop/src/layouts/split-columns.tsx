@@ -7,8 +7,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { WindowContext } from "@/components/ui/platform";
-import { Splitter } from "@/components/ui/splitter";
+import { WindowContext } from "@ui/desktop/platform";
+import { Splitter } from "@ui/desktop/splitter";
 import { paneMax, type PaneWidths } from "./pane-widths";
 import type { Store } from "./store";
 import { useRemembered } from "./use-remembered";

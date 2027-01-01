@@ -30,7 +30,7 @@ before(async () => {
     server: { middlewareMode: true, ws: false },
     optimizeDeps: { noDiscovery: true },
   });
-  ({ PlatformProvider } = (await vite.ssrLoadModule("@/components/ui/platform")) as {
+  ({ PlatformProvider } = (await vite.ssrLoadModule("@ui/desktop/platform")) as {
     PlatformProvider: Provider;
   });
 });

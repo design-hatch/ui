@@ -1,7 +1,7 @@
-import { Card } from "@/components/ui/card";
-import { DescriptionList } from "@/components/ui/description-list";
-import { UploadFileList } from "@/components/ui/file-upload";
-import { toast } from "@/components/ui/toast";
+import { Card } from "@ui/admin/card";
+import { DescriptionList } from "@ui/admin/description-list";
+import { UploadFileList } from "@ui/admin/file-upload";
+import { toast } from "@ui/admin/toast";
 import { formatAmount } from "./content";
 import { ExpenseTable, ExpenseTotal } from "./expense-table";
 import type { ContentDetailModel } from "./use-content-detail";

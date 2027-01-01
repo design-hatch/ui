@@ -1,9 +1,9 @@
 import { CloudOff, Folder, House, TriangleAlert } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { tabStopIn } from "@/components/ui/focus-return";
-import { toast } from "@/components/ui/toast";
+import { Banner } from "@ui/desktop/banner";
+import { Button } from "@ui/desktop/button";
+import { tabStopIn } from "@ui/desktop/focus-return";
+import { toast } from "@ui/desktop/toast";
 import { DOCUMENTS } from "../../samples/documents";
 import { fakeRequest } from "../../samples/fake-request";
 import { CONFLICT, LOAD_DETAIL, OFFLINE_DOCUMENTS } from "../../samples/inbox-cases";

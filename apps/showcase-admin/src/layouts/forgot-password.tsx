@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { FormItem } from "@/components/ui/form-item";
-import { Link } from "@/components/ui/link";
-import type { RenderLink } from "@/components/ui/nav-link";
-import { TextField } from "@/components/ui/text-field";
+import { Banner } from "@ui/admin/banner";
+import { Button } from "@ui/admin/button";
+import { FormItem } from "@ui/admin/form-item";
+import { Link } from "@ui/admin/link";
+import type { RenderLink } from "@ui/admin/nav-link";
+import { TextField } from "@ui/admin/text-field";
 import { AccountTitle } from "./account-frame";
 import { emailError } from "./email";
 import { type Submit, useSubmit } from "./use-submit";

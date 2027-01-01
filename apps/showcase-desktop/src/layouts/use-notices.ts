@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/desktop/toast";
 import { attempt, type Request } from "./attempt";
 import type { Notice } from "./notices";
 import type { Store } from "./store";

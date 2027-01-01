@@ -6,12 +6,12 @@ import {
   useRef,
   useState,
 } from "react";
-import { DropdownMenu, MenuItem } from "@/components/ui/dropdown-menu";
-import { IconButton } from "@/components/ui/icon-button";
-import { KanbanCard, type KanbanCardProps } from "@/components/ui/kanban-card";
-import { KanbanColumnHeader } from "@/components/ui/kanban-column-header";
-import { Tag } from "@/components/ui/tag";
-import { toast } from "@/components/ui/toast";
+import { DropdownMenu, MenuItem } from "@ui/admin/dropdown-menu";
+import { IconButton } from "@ui/admin/icon-button";
+import { KanbanCard, type KanbanCardProps } from "@ui/admin/kanban-card";
+import { KanbanColumnHeader } from "@ui/admin/kanban-column-header";
+import { Tag } from "@ui/admin/tag";
+import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 
 const FULL = {

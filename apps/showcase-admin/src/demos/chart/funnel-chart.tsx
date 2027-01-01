@@ -1,4 +1,4 @@
-import { FunnelChart, type FunnelStep } from "@/components/ui/funnel-chart";
+import { FunnelChart, type FunnelStep } from "@ui/admin/funnel-chart";
 import { Row } from "../../row";
 import { ChartBox } from "../../samples/chart-box";
 

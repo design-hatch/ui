@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { QrCode, type QrCodeProps } from "@/components/ui/qr-code";
+import { QrCode, type QrCodeProps } from "@ui/web/qr-code";
 import { QrPlaceholder } from "../../samples/qr-placeholder";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

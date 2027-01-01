@@ -1,4 +1,4 @@
-import { AnnouncementBar } from "@/components/ui/announcement-bar";
+import { AnnouncementBar } from "@ui/web/announcement-bar";
 
 export function AnnouncementBarDemo() {
   return (

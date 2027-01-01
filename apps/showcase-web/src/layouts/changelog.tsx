@@ -1,5 +1,5 @@
-import type { SiteHeaderProps } from "@/components/ui/site-header";
-import { Timeline, type TimelineItem } from "@/components/ui/timeline";
+import type { SiteHeaderProps } from "@ui/web/site-header";
+import { Timeline, type TimelineItem } from "@ui/web/timeline";
 import { MoreButton } from "./blocks/more-button";
 import { PageTitle } from "./blocks/page-title";
 import { SubscribeForm, type SubscribeFormProps } from "./blocks/subscribe-form";

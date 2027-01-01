@@ -1,7 +1,7 @@
 import { ChartColumn, FilePlus, Upload, UserPlus } from "lucide-react";
 import { useState } from "react";
-import type { DateRange } from "@/components/ui/date";
-import { toast } from "@/components/ui/toast";
+import type { DateRange } from "@ui/admin/date";
+import { toast } from "@ui/admin/toast";
 import { renderLink } from "../../render-link";
 import {
   funnelOf,

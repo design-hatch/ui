@@ -24,7 +24,7 @@ import {
   type Tracked,
   UNSEEN,
   waitsForRelease,
-} from "../registry/desktop/ui/parts/selection.ts";
+} from "../packages/desktop/src/parts/selection.ts";
 
 const CMD = { toggle: true, range: false };
 const SHIFT = { toggle: false, range: true };

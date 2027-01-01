@@ -7,8 +7,8 @@ import {
   TabletSmartphone,
   WifiOff,
 } from "lucide-react";
-import { DeviceFrame } from "@/components/ui/device-frame";
-import { QrCode } from "@/components/ui/qr-code";
+import { DeviceFrame } from "@ui/web/device-frame";
+import { QrCode } from "@ui/web/qr-code";
 import type { Installer } from "../../layouts/download";
 import { Mockup, PhonePreview } from "../app-preview";
 import { QrPlaceholder } from "../qr-placeholder";

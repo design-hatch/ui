@@ -1,4 +1,4 @@
-import { TextField } from "@/components/ui/text-field";
+import { TextField } from "@ui/admin/text-field";
 import type { Request } from "./attempt";
 import { atMost, need, type Rules } from "./form-check.ts";
 import { FormDialog, useOpened } from "./form-dialog";

@@ -8,7 +8,7 @@ import {
   TextAlignStart,
 } from "lucide-react";
 import { useState } from "react";
-import { SegmentedControl, type SegmentOption } from "@/components/ui/segmented-control";
+import { SegmentedControl, type SegmentOption } from "@ui/desktop/segmented-control";
 import { Row } from "../../row";
 
 const SEGMENTED_OPTIONS = ["选项 1", "选项 2", "选项 3", "选项 4"].map((label, index) => ({

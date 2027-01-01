@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
-import { FormItem } from "@/components/ui/form-item";
-import { TextField } from "@/components/ui/text-field";
+import { Button } from "@ui/admin/button";
+import { Dialog } from "@ui/admin/dialog";
+import { FormItem } from "@ui/admin/form-item";
+import { TextField } from "@ui/admin/text-field";
 import { attempt, type Request } from "./attempt";
 import { useLeaveGuard } from "./leave-dialog";
 import { type Role, roleNameError } from "./role-rules.ts";

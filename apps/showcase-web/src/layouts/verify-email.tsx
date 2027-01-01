@@ -1,4 +1,4 @@
-import { Link } from "@/components/ui/link";
+import { Link } from "@ui/web/link";
 import { AccountPage, AccountSwitch, AccountTitle } from "./account-page";
 import { VerifyEmailForm, type VerifyEmailFormProps } from "./verify-email-form";
 

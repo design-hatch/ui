@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pagination } from "@/components/ui/pagination";
+import { Pagination } from "@ui/admin/pagination";
 import { Row } from "../../row";
 
 export function PaginationDemo() {

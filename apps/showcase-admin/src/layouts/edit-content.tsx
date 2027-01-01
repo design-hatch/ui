@@ -1,9 +1,9 @@
 import { useRef } from "react";
-import { Anchor } from "@/components/ui/anchor";
-import { Card } from "@/components/ui/card";
-import { NumberField } from "@/components/ui/number-field";
-import { SelectField } from "@/components/ui/select-field";
-import { TagInput } from "@/components/ui/tag-input";
+import { Anchor } from "@ui/admin/anchor";
+import { Card } from "@ui/admin/card";
+import { NumberField } from "@ui/admin/number-field";
+import { SelectField } from "@ui/admin/select-field";
+import { TagInput } from "@ui/admin/tag-input";
 import { CommentsRow, DateFields, NameFields, NoteField, ScopeFields } from "./content-fields";
 import {
   CONTENT_LABELS as LABELS,

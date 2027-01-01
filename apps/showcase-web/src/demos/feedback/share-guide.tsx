@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ShareGuide } from "@/components/ui/share-guide";
+import { Button } from "@ui/web/button";
+import { ShareGuide } from "@ui/web/share-guide";
 
 /** 只用在聊天软件里打开的 H5，按手机宽度看 */
 export function ShareGuideDemo() {

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { Transfer } from "@/components/ui/transfer-panel";
+import type { Transfer } from "@ui/desktop/transfer-panel";
 import { MB } from "../file-size";
 import { useKept } from "../use-kept";
 

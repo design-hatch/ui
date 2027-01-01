@@ -1,11 +1,11 @@
 import { Plus } from "lucide-react";
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { monthOf } from "@/components/ui/date";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { SelectField } from "@/components/ui/select-field";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/admin/button";
+import { ConfirmDialog } from "@ui/admin/confirm-dialog";
+import { monthOf } from "@ui/admin/date";
+import { SegmentedControl } from "@ui/admin/segmented-control";
+import { SelectField } from "@ui/admin/select-field";
+import { toast } from "@ui/admin/toast";
 import { attempt } from "./attempt";
 import { DayDialog, useDayDialog } from "./day-dialog";
 import { MonthView } from "./month-view";

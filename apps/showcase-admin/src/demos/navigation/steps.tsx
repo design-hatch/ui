@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Steps } from "@/components/ui/steps";
+import { Button } from "@ui/admin/button";
+import { Steps } from "@ui/admin/steps";
 import { Row } from "../../row";
 
 const STEPS = [

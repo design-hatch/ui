@@ -1,6 +1,6 @@
 import { Star, StarOff } from "lucide-react";
 import type { RefObject } from "react";
-import { MenuItem } from "@/components/ui/dropdown-menu";
+import { MenuItem } from "@ui/desktop/dropdown-menu";
 import { type Actions, CommandItems } from "./commands";
 import { confirmRemove } from "./confirm-remove";
 import { type FileItem, withInside } from "./files";

@@ -17,7 +17,7 @@ import {
   withCounts,
   withInside,
 } from "../apps/showcase-desktop/src/layouts/files.ts";
-import { splitName } from "../registry/desktop/ui/common/file-name.ts";
+import { splitName } from "../packages/desktop/src/common/file-name.ts";
 
 const folder = (id: string, parent?: string, count?: number): FileItem => ({
   id,

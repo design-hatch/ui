@@ -7,7 +7,7 @@ import {
   SlidersHorizontal,
   User,
 } from "lucide-react";
-import type { IconComponent } from "@/components/ui/lib";
+import type { IconComponent } from "@ui/desktop/lib";
 import type { PreferenceCategory, PreferenceValues } from "../layouts/preferences";
 import { ME } from "./people";
 

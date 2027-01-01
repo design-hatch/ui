@@ -1,10 +1,10 @@
 import { AtSign, Image, Paperclip, PenLine, Smile } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { DropdownMenu, MenuChoices } from "@/components/ui/dropdown-menu";
-import { IconButton } from "@/components/ui/icon-button";
-import { cx, dragArea, focusOuter, layer, layerHover, noDrag } from "@/components/ui/lib";
-import { MessageInput } from "@/components/ui/message-input";
-import { Tag } from "@/components/ui/tag";
+import { DropdownMenu, MenuChoices } from "@ui/desktop/dropdown-menu";
+import { IconButton } from "@ui/desktop/icon-button";
+import { cx, dragArea, focusOuter, layer, layerHover, noDrag } from "@ui/desktop/lib";
+import { MessageInput } from "@ui/desktop/message-input";
+import { Tag } from "@ui/desktop/tag";
 import { floatingWindow } from "./floating-window";
 
 const TOOLS = [

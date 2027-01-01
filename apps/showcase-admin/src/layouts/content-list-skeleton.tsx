@@ -1,5 +1,5 @@
-import { SkeletonBlock, SkeletonGroup } from "@/components/ui/skeleton";
-import { Table } from "@/components/ui/table";
+import { SkeletonBlock, SkeletonGroup } from "@ui/admin/skeleton";
+import { Table } from "@ui/admin/table";
 import type { Content } from "./content";
 import { contentColumns, ON_TABLET } from "./content-columns";
 import { useScreen } from "./use-screen";

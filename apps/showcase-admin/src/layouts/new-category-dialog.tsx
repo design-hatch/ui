@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
-import { FormItem } from "@/components/ui/form-item";
-import { SelectField } from "@/components/ui/select-field";
-import { TextArea } from "@/components/ui/text-area";
-import { TextField } from "@/components/ui/text-field";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/admin/button";
+import { Dialog } from "@ui/admin/dialog";
+import { FormItem } from "@ui/admin/form-item";
+import { SelectField } from "@ui/admin/select-field";
+import { TextArea } from "@ui/admin/text-area";
+import { TextField } from "@ui/admin/text-field";
+import { toast } from "@ui/admin/toast";
 import { wait } from "./attempt";
 import { useLeaveGuard } from "./leave-dialog";
 

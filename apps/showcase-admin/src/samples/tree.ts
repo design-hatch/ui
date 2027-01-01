@@ -1,5 +1,5 @@
 import { Users } from "lucide-react";
-import type { TreeNode } from "@/components/ui/tree";
+import type { TreeNode } from "@ui/admin/tree";
 
 /** 设计稿“树”里的部门 */
 export const DEPARTMENT_TREE: readonly TreeNode[] = [

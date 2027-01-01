@@ -1,8 +1,8 @@
 import { Play } from "lucide-react";
-import { AnnouncementBar } from "@/components/ui/announcement-bar";
-import { DeviceFrame } from "@/components/ui/device-frame";
-import { LogoWall } from "@/components/ui/logo-wall";
-import type { SiteHeaderProps } from "@/components/ui/site-header";
+import { AnnouncementBar } from "@ui/web/announcement-bar";
+import { DeviceFrame } from "@ui/web/device-frame";
+import { LogoWall } from "@ui/web/logo-wall";
+import type { SiteHeaderProps } from "@ui/web/site-header";
 import {
   BrowserPreview,
   EditingScene,

@@ -1,6 +1,6 @@
-import { Callout } from "@/components/ui/callout";
-import { Image } from "@/components/ui/image";
-import { Quote } from "@/components/ui/quote";
+import { Callout } from "@ui/web/callout";
+import { Image } from "@ui/web/image";
+import { Quote } from "@ui/web/quote";
 import opinionNotes from "../../assets/photos/opinion-notes.jpg";
 import teamMeeting from "../../assets/photos/team-meeting.jpg";
 import type { ArticleData } from "../../layouts/article";

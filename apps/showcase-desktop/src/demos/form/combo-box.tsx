@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ComboBox } from "@/components/ui/combo-box";
+import { ComboBox } from "@ui/desktop/combo-box";
 import { Row } from "../../row";
 import { CITIES, CITY_GROUPS } from "../../samples/canvas-cities";
 

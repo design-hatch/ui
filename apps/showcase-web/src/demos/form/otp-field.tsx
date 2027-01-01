@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { OtpField } from "@/components/ui/otp-field";
+import { OtpField } from "@ui/web/otp-field";
 import { White } from "../../row";
 import { submitted, Surfaces } from "../../surfaces";
 

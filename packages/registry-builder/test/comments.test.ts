@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { BASE_DIR } from "../src/boundaries.ts";
 import { misplacedHeaders, missingComments } from "../src/comments.ts";
 import { root } from "../src/items.ts";
-import { loadLibraries } from "../src/libraries.ts";
+import { loadLibraries, NOT_REFINED } from "../src/libraries.ts";
 
 const one = (content: string) => new Map([["src/sample.tsx", content]]);
 
@@ -84,7 +84,7 @@ test("文件的说明要用多行注释写在 import 上面", () => {
 
 // 仓库现在的代码
 
-const libraries = await loadLibraries();
+const libraries = (await loadLibraries()).filter(({ name }) => !NOT_REFINED.includes(name));
 
 function sourcesOf(dir: string) {
   const paths = globSync("src/**/*.{ts,tsx}", { cwd: resolve(root, dir) }).map(

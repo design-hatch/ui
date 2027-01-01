@@ -1,5 +1,5 @@
 import { Field } from "@base-ui/react/field";
-import { Switch } from "@/components/ui/switch";
+import { Switch } from "@ui/admin/switch";
 
 /** 设置行：左边写开了会怎样，右边是开关。点文字也能切换 */
 export const SettingRow = ({

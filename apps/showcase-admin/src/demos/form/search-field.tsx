@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { SearchButton, SearchField } from "@/components/ui/search-field";
-import { toast } from "@/components/ui/toast";
+import { SearchButton, SearchField } from "@ui/admin/search-field";
+import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 
 export function SearchFieldDemo() {

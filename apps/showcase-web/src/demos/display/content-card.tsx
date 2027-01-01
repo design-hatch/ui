@@ -1,5 +1,5 @@
-import { ContentCard } from "@/components/ui/content-card";
-import { Image } from "@/components/ui/image";
+import { ContentCard } from "@ui/web/content-card";
+import { Image } from "@ui/web/image";
 import homeDesk from "../../assets/photos/home-desk.jpg";
 import laptopCharts from "../../assets/photos/laptop-charts.jpg";
 import portrait from "../../assets/photos/portrait-05.jpg";

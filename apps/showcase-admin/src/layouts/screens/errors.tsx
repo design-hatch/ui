@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/admin/toast";
 import empty from "../../assets/illustrations/empty.png";
 import forbidden from "../../assets/illustrations/forbidden.png";
 import notFound from "../../assets/illustrations/not-found.png";

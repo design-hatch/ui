@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { FormItem } from "@/components/ui/form-item";
-import { NumberField } from "@/components/ui/number-field";
+import { FormItem } from "@ui/admin/form-item";
+import { NumberField } from "@ui/admin/number-field";
 import { Row } from "../../row";
 
 export function NumberFieldDemo() {

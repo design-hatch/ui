@@ -1,0 +1,226 @@
+{
+  "name": "@ui/admin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./accordion": "./src/display/accordion.tsx",
+    "./action-target": "./src/common/action-target.tsx",
+    "./activity-item": "./src/display/activity-item.tsx",
+    "./anchor": "./src/navigation/anchor.tsx",
+    "./area-chart": "./src/chart/area-chart.tsx",
+    "./avatar": "./src/display/avatar.tsx",
+    "./avatar-group": "./src/display/avatar-group.tsx",
+    "./avatar-upload": "./src/form/avatar-upload.tsx",
+    "./badge": "./src/display/badge.tsx",
+    "./banner": "./src/feedback/banner.tsx",
+    "./bar-chart": "./src/chart/bar-chart.tsx",
+    "./brand-logo": "./src/basic/brand-logo.tsx",
+    "./breadcrumb": "./src/navigation/breadcrumb.tsx",
+    "./bulk-action-bar": "./src/table/bulk-action-bar.tsx",
+    "./button": "./src/basic/button.tsx",
+    "./button-group": "./src/basic/button-group.tsx",
+    "./calendar-event": "./src/display/calendar-event.tsx",
+    "./card": "./src/display/card.tsx",
+    "./cascader-panel": "./src/form/cascader-panel.tsx",
+    "./chart-parts": "./src/common/chart-parts.tsx",
+    "./chart-tooltip": "./src/chart/chart-tooltip.tsx",
+    "./checkbox": "./src/form/checkbox.tsx",
+    "./code-editor": "./src/form/code-editor.tsx",
+    "./color-field": "./src/form/color-field.tsx",
+    "./color-panel": "./src/form/color-panel.tsx",
+    "./column-settings": "./src/table/column-settings.tsx",
+    "./command-palette": "./src/navigation/command-palette.tsx",
+    "./confirm-dialog": "./src/feedback/confirm-dialog.tsx",
+    "./date": "./src/common/date.ts",
+    "./date-field": "./src/form/date-field.tsx",
+    "./date-panel": "./src/form/date-panel.tsx",
+    "./description-list": "./src/display/description-list.tsx",
+    "./dialog": "./src/feedback/dialog.tsx",
+    "./divider": "./src/basic/divider.tsx",
+    "./donut-chart": "./src/chart/donut-chart.tsx",
+    "./drawer": "./src/feedback/drawer.tsx",
+    "./drop-zone": "./src/form/drop-zone.tsx",
+    "./dropdown-menu": "./src/navigation/dropdown-menu.tsx",
+    "./empty-state": "./src/feedback/empty-state.tsx",
+    "./file-upload": "./src/form/file-upload.tsx",
+    "./filter-bar": "./src/table/filter-bar.tsx",
+    "./filter-builder": "./src/table/filter-builder.tsx",
+    "./filter-rules": "./src/common/filter-rules.ts",
+    "./focus-return": "./src/common/focus-return.ts",
+    "./form-item": "./src/form/form-item.tsx",
+    "./funnel-chart": "./src/chart/funnel-chart.tsx",
+    "./header-menu": "./src/table/header-menu.tsx",
+    "./heatmap-chart": "./src/chart/heatmap-chart.tsx",
+    "./icon-button": "./src/basic/icon-button.tsx",
+    "./image-upload": "./src/form/image-upload.tsx",
+    "./import-result": "./src/form/import-result.tsx",
+    "./kanban-card": "./src/display/kanban-card.tsx",
+    "./kanban-column-header": "./src/display/kanban-column-header.tsx",
+    "./kbd": "./src/basic/kbd.tsx",
+    "./legend": "./src/chart/legend.tsx",
+    "./lib": "./src/common/lib.ts",
+    "./line-chart": "./src/chart/line-chart.tsx",
+    "./link": "./src/basic/link.tsx",
+    "./list-item": "./src/display/list-item.tsx",
+    "./message-item": "./src/feedback/message-item.tsx",
+    "./month-day-cell": "./src/display/month-day-cell.tsx",
+    "./multi-select": "./src/form/multi-select.tsx",
+    "./nav-link": "./src/common/nav-link.tsx",
+    "./notification": "./src/feedback/notification.tsx",
+    "./number-field": "./src/form/number-field.tsx",
+    "./object-card": "./src/display/object-card.tsx",
+    "./option-card": "./src/form/option-card.tsx",
+    "./org-switcher": "./src/navigation/org-switcher.tsx",
+    "./otp-field": "./src/form/otp-field.tsx",
+    "./page-header": "./src/navigation/page-header.tsx",
+    "./page-status": "./src/feedback/page-status.tsx",
+    "./page-tabs": "./src/navigation/page-tabs.tsx",
+    "./pagination": "./src/navigation/pagination.tsx",
+    "./panel-footer": "./src/common/panel-footer.tsx",
+    "./password-field": "./src/form/password-field.tsx",
+    "./password-strength": "./src/form/password-strength.tsx",
+    "./payment-logo": "./src/basic/payment-logo.tsx",
+    "./popconfirm": "./src/feedback/popconfirm.tsx",
+    "./popover": "./src/feedback/popover.tsx",
+    "./progress": "./src/feedback/progress.tsx",
+    "./radio": "./src/form/radio.tsx",
+    "./rich-text-editor": "./src/form/rich-text-editor.tsx",
+    "./search-field": "./src/form/search-field.tsx",
+    "./segmented-control": "./src/form/segmented-control.tsx",
+    "./select-field": "./src/form/select-field.tsx",
+    "./side-menu": "./src/navigation/side-menu.tsx",
+    "./skeleton": "./src/feedback/skeleton.tsx",
+    "./slider": "./src/form/slider.tsx",
+    "./spinner": "./src/feedback/spinner.tsx",
+    "./stat-card": "./src/chart/stat-card.tsx",
+    "./status-dot": "./src/display/status-dot.tsx",
+    "./status-icon": "./src/feedback/status-icon.tsx",
+    "./steps": "./src/navigation/steps.tsx",
+    "./switch": "./src/form/switch.tsx",
+    "./table": "./src/table/table.tsx",
+    "./table-cells": "./src/table/table-cells.tsx",
+    "./table-toolbar": "./src/table/table-toolbar.tsx",
+    "./tabs": "./src/navigation/tabs.tsx",
+    "./tag": "./src/display/tag.tsx",
+    "./tag-input": "./src/form/tag-input.tsx",
+    "./task-progress": "./src/feedback/task-progress.tsx",
+    "./text-area": "./src/form/text-area.tsx",
+    "./text-field": "./src/form/text-field.tsx",
+    "./timeline": "./src/display/timeline.tsx",
+    "./toast": "./src/feedback/toast.tsx",
+    "./tooltip": "./src/feedback/tooltip.tsx",
+    "./top-bar": "./src/navigation/top-bar.tsx",
+    "./transfer": "./src/form/transfer.tsx",
+    "./tree": "./src/display/tree.tsx",
+    "./tree-select-panel": "./src/form/tree-select-panel.tsx",
+    "./use-object-url": "./src/common/use-object-url.ts",
+    "./view-bar": "./src/table/view-bar.tsx",
+    "./theme.css": "./src/theme.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "pack:local": "node ../registry-builder/scripts/pack.ts admin",
+    "typecheck": "tsc --noEmit && tsc --noEmit --noUncheckedIndexedAccess false"
+  },
+  "peerDependencies": {
+    "@base-ui/react": "^1.10.0",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@lezer/highlight": "^1.2.5",
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-table": "^3.35.3",
+    "@tiptap/extensions": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "@tiptap/suggestion": "^3.35.3",
+    "lucide-react": "^1.96.0",
+    "react": ">=19",
+    "react-day-picker": "^10.0.3",
+    "react-dom": ">=19",
+    "recharts": "^3.11.3"
+  },
+  "peerDependenciesMeta": {
+    "@codemirror/commands": {
+      "optional": true
+    },
+    "@codemirror/lang-json": {
+      "optional": true
+    },
+    "@codemirror/language": {
+      "optional": true
+    },
+    "@codemirror/state": {
+      "optional": true
+    },
+    "@codemirror/view": {
+      "optional": true
+    },
+    "@lezer/highlight": {
+      "optional": true
+    },
+    "@tiptap/extension-image": {
+      "optional": true
+    },
+    "@tiptap/extension-table": {
+      "optional": true
+    },
+    "@tiptap/extensions": {
+      "optional": true
+    },
+    "@tiptap/pm": {
+      "optional": true
+    },
+    "@tiptap/react": {
+      "optional": true
+    },
+    "@tiptap/starter-kit": {
+      "optional": true
+    },
+    "@tiptap/suggestion": {
+      "optional": true
+    },
+    "react-day-picker": {
+      "optional": true
+    },
+    "recharts": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@base-ui/react": "^1.10.0",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@lezer/highlight": "^1.2.5",
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-table": "^3.35.3",
+    "@tiptap/extensions": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "@tiptap/suggestion": "^3.35.3",
+    "@types/react": "~19.3.0",
+    "@types/react-dom": "~19.3.0",
+    "@ui/registry-builder": "workspace:*",
+    "@ui/tokens": "workspace:*",
+    "lucide-react": "^1.96.0",
+    "react": "19.3.0",
+    "react-day-picker": "^10.0.3",
+    "react-dom": "19.3.0",
+    "recharts": "^3.11.3",
+    "typescript": "~6.0.3"
+  }
+}

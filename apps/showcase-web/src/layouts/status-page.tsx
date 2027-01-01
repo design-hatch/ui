@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { PageState, type PageStateProps } from "@/components/ui/page-state";
-import type { SiteFooterProps } from "@/components/ui/site-footer";
-import type { SiteHeaderProps } from "@/components/ui/site-header";
+import { PageState, type PageStateProps } from "@ui/web/page-state";
+import type { SiteFooterProps } from "@ui/web/site-footer";
+import type { SiteHeaderProps } from "@ui/web/site-header";
 import { SimplePage } from "./simple-page";
 import { SitePage } from "./site-page";
 

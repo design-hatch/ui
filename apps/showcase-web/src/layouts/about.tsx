@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
-import { SectionHeading } from "@/components/ui/section-heading";
-import type { SiteHeaderProps } from "@/components/ui/site-header";
-import { TeamMember, type TeamMemberProps } from "@/components/ui/team-member";
+import { Button } from "@ui/web/button";
+import { SectionHeading } from "@ui/web/section-heading";
+import type { SiteHeaderProps } from "@ui/web/site-header";
+import { TeamMember, type TeamMemberProps } from "@ui/web/team-member";
 import { ActionPanel } from "./blocks/action-panel";
 import { type Feature, PlainFeatures } from "./blocks/features";
 import { PageTitle } from "./blocks/page-title";

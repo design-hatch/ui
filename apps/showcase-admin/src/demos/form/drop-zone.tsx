@@ -1,5 +1,5 @@
-import { DropZone } from "@/components/ui/drop-zone";
-import { type UploadFile, UploadFileList } from "@/components/ui/file-upload";
+import { DropZone } from "@ui/admin/drop-zone";
+import { type UploadFile, UploadFileList } from "@ui/admin/file-upload";
 import { Row } from "../../row";
 import { useFakeUpload } from "../../samples/fake-upload";
 

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { DownloadButton, type DownloadButtonProps } from "@/components/ui/download-button";
-import { cx, pageWidth } from "@/components/ui/lib";
-import { Link } from "@/components/ui/link";
-import type { SiteHeaderProps } from "@/components/ui/site-header";
+import { DownloadButton, type DownloadButtonProps } from "@ui/web/download-button";
+import { cx, pageWidth } from "@ui/web/lib";
+import { Link } from "@ui/web/link";
+import type { SiteHeaderProps } from "@ui/web/site-header";
 import { type Feature, PlainFeatures } from "./blocks/features";
 import { Questions, type QuestionsProps } from "./blocks/questions";
 import { SitePage } from "./site-page";

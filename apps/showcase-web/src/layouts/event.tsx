@@ -1,9 +1,9 @@
 "use client";
 
 import { type ReactNode, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Countdown } from "@/components/ui/countdown";
-import { FeatureIcon } from "@/components/ui/feature-icon";
+import { Button } from "@ui/web/button";
+import { Countdown } from "@ui/web/countdown";
+import { FeatureIcon } from "@ui/web/feature-icon";
 import { BottomBar, H5Page } from "./h5-page";
 
 export type EventProps = {

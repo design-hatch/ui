@@ -1,4 +1,4 @@
-import { ProgressRing } from "@/components/ui/progress-ring";
+import { ProgressRing } from "@ui/web/progress-ring";
 import { Row } from "../../row";
 
 export function ProgressRingDemo() {

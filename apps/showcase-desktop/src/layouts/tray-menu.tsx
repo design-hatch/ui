@@ -1,7 +1,7 @@
 import { AppWindow, Pause, Play, Power, RefreshCw, Settings, SquarePen } from "lucide-react";
-import { MenuCheck, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import type { Shortcut } from "@/components/ui/shortcut";
-import { TrayMenu } from "@/components/ui/tray-menu";
+import { MenuCheck, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
+import type { Shortcut } from "@ui/desktop/shortcut";
+import { TrayMenu } from "@ui/desktop/tray-menu";
 
 export type SyncStatus = "synced" | "paused" | "offline";
 

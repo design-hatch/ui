@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Image } from "@/components/ui/image";
+import { Button } from "@ui/web/button";
+import { Image } from "@ui/web/image";
 import homeDesk from "../../assets/photos/home-desk.jpg";
 import laptopCharts from "../../assets/photos/laptop-charts.jpg";
 import teamMeeting from "../../assets/photos/team-meeting.jpg";

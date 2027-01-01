@@ -1,4 +1,4 @@
-import { Skeleton, SkeletonBlock, SkeletonGroup } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonBlock, SkeletonGroup } from "@ui/desktop/skeleton";
 import { Row } from "../../row";
 
 const skeletonCard = "w-90 rounded-ui-xl bg-ui-bg-surface p-5";

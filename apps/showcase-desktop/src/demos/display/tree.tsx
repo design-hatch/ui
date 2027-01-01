@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Eye, EyeOff, Folder, Image, Square, Type } from "lucide-react";
-import { ScrollArea } from "@/components/ui/scroll-bar";
-import { Tree, type TreeNode, type TreeProps } from "@/components/ui/tree";
+import { ScrollArea } from "@ui/desktop/scroll-bar";
+import { Tree, type TreeNode, type TreeProps } from "@ui/desktop/tree";
 import { Row } from "../../row";
 import { FILES_TREE } from "../../samples/files-list";
 

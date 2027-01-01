@@ -18,10 +18,10 @@ import {
   Undo2,
 } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
-import { MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import type { IconComponent } from "@/components/ui/lib";
-import { SelectField } from "@/components/ui/select-field";
-import { EditorToolbar, type ToolAnchor } from "@/components/ui/toolbar";
+import { MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
+import type { IconComponent } from "@ui/desktop/lib";
+import { SelectField } from "@ui/desktop/select-field";
+import { EditorToolbar, type ToolAnchor } from "@ui/desktop/toolbar";
 import { commandOf, type PaletteEntry } from "./commands";
 import {
   PARAGRAPH_STYLES,

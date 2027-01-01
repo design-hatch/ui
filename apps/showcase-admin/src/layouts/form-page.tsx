@@ -1,10 +1,10 @@
 import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
-import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
-import { nowTime, today } from "@/components/ui/date";
-import { cx, focusOuter } from "@/components/ui/lib";
-import { PageHeader } from "@/components/ui/page-header";
-import { toast } from "@/components/ui/toast";
+import { Banner } from "@ui/admin/banner";
+import { Button } from "@ui/admin/button";
+import { nowTime, today } from "@ui/admin/date";
+import { cx, focusOuter } from "@ui/admin/lib";
+import { PageHeader } from "@ui/admin/page-header";
+import { toast } from "@ui/admin/toast";
 import { useUnloadWarning } from "./leave-dialog";
 import { PageBody } from "./page-body";
 import { type SaveResult, useDraft } from "./use-draft";

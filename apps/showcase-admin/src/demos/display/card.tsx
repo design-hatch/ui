@@ -1,11 +1,11 @@
 import { Ellipsis } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { DropdownMenu, MenuItem } from "@/components/ui/dropdown-menu";
-import { IconButton } from "@/components/ui/icon-button";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/admin/button";
+import { Card } from "@ui/admin/card";
+import { Checkbox } from "@ui/admin/checkbox";
+import { DropdownMenu, MenuItem } from "@ui/admin/dropdown-menu";
+import { IconButton } from "@ui/admin/icon-button";
+import { toast } from "@ui/admin/toast";
 
 const text = "text-ui-md text-ui-text-secondary";
 

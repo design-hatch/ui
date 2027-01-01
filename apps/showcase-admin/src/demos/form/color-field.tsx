@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ColorField } from "@/components/ui/color-field";
-import { FormItem } from "@/components/ui/form-item";
+import { Button } from "@ui/admin/button";
+import { ColorField } from "@ui/admin/color-field";
+import { FormItem } from "@ui/admin/form-item";
 import { Row } from "../../row";
 import { PRESETS } from "../../samples/colors";
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { FormItem } from "@/components/ui/form-item";
-import { TagInput } from "@/components/ui/tag-input";
+import { FormItem } from "@ui/admin/form-item";
+import { TagInput } from "@ui/admin/tag-input";
 import { Row } from "../../row";
 
 const isEmail = (text: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);

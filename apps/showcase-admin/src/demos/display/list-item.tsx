@@ -1,6 +1,6 @@
 import { FileText } from "lucide-react";
 import { useState } from "react";
-import { ListGroup, ListItem } from "@/components/ui/list-item";
+import { ListGroup, ListItem } from "@ui/admin/list-item";
 import { Row } from "../../row";
 
 const ITEMS = [

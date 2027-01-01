@@ -12,8 +12,8 @@ import {
   User,
 } from "lucide-react";
 import { useState } from "react";
-import { Avatar } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { Avatar } from "@ui/admin/avatar";
+import { Button } from "@ui/admin/button";
 import {
   DropdownMenu,
   MenuAccount,
@@ -22,9 +22,9 @@ import {
   MenuDivider,
   MenuItem,
   MenuSub,
-} from "@/components/ui/dropdown-menu";
-import { IconButton } from "@/components/ui/icon-button";
-import { toast } from "@/components/ui/toast";
+} from "@ui/admin/dropdown-menu";
+import { IconButton } from "@ui/admin/icon-button";
+import { toast } from "@ui/admin/toast";
 import { Row } from "../../row";
 
 const pick = (label: string) => () => toast.text(`点了“${label}”`);

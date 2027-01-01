@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Legend } from "@/components/ui/legend";
+import { Legend } from "@ui/admin/legend";
 import { Row } from "../../row";
 import { CHANNELS } from "../../samples/chart";
 

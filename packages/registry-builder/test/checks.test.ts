@@ -12,25 +12,20 @@ import {
   untypedButtons,
   viewportSizes,
 } from "../src/checks.ts";
-import type { RegistryItem } from "../src/items.ts";
+import type { LibraryItem } from "../src/items.ts";
 
-/** 只有一个文件的清单，前面空一行，行号从 2 数 */
-const item = (content: string): RegistryItem[] => [
-  {
-    $schema: "",
-    name: "sample",
-    type: "registry:ui",
-    files: [{ path: "ui/sample.tsx", type: "registry:ui", content: `\n${content}` }],
-  },
+/** 只有一个文件的组件库，前面空一行，行号从 2 数 */
+const item = (content: string): LibraryItem[] => [
+  { name: "sample", path: "src/sample.tsx", content: `\n${content}` },
 ];
 
-type Check = (items: RegistryItem[]) => string[];
+type Check = (items: LibraryItem[]) => string[];
 /** 每一段都要查出来，而且只查出一处 */
 const finds = (check: Check, ...samples: string[]) => {
   for (const sample of samples) {
     const found = check(item(sample));
     assert.equal(found.length, 1, `应该查出一处：${sample}，查出了 ${JSON.stringify(found)}`);
-    assert.match(found[0] ?? "", /^ui\/sample\.tsx:2 /);
+    assert.match(found[0] ?? "", /^src\/sample\.tsx:2 /);
   }
 };
 /** 每一段都没有问题，不能报 */

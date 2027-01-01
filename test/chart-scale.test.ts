@@ -12,7 +12,7 @@ import {
   spreadLabels,
   tidy,
   visibleTicks,
-} from "../registry/admin/ui/parts/chart-scale.ts";
+} from "../packages/admin/src/parts/chart-scale.ts";
 
 test("设计稿里的几种纵轴都算得出来", () => {
   assert.deepEqual(niceTicks([4200, 9860], 0.08), [0, 3000, 6000, 9000, 12000]);

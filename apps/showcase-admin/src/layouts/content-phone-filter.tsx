@@ -1,12 +1,12 @@
 import { type ReactNode, type RefObject, useId, useRef } from "react";
-import { Button } from "@/components/ui/button";
-import { DateField } from "@/components/ui/date-field";
-import { Drawer } from "@/components/ui/drawer";
-import { FormItem } from "@/components/ui/form-item";
-import { cx } from "@/components/ui/lib";
-import { MultiSelect } from "@/components/ui/multi-select";
-import { NumberField } from "@/components/ui/number-field";
-import { StatusIcon } from "@/components/ui/status-icon";
+import { Button } from "@ui/admin/button";
+import { DateField } from "@ui/admin/date-field";
+import { Drawer } from "@ui/admin/drawer";
+import { FormItem } from "@ui/admin/form-item";
+import { cx } from "@ui/admin/lib";
+import { MultiSelect } from "@ui/admin/multi-select";
+import { NumberField } from "@ui/admin/number-field";
+import { StatusIcon } from "@ui/admin/status-icon";
 import type { ContentFields } from "./filter-fields";
 import {
   type ContentFilter,

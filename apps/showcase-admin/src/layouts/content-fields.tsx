@@ -1,9 +1,9 @@
-import { DateField } from "@/components/ui/date-field";
-import { MultiSelect } from "@/components/ui/multi-select";
-import { Radio, RadioGroup } from "@/components/ui/radio";
-import { SelectField } from "@/components/ui/select-field";
-import { TextArea } from "@/components/ui/text-area";
-import { TextField } from "@/components/ui/text-field";
+import { DateField } from "@ui/admin/date-field";
+import { MultiSelect } from "@ui/admin/multi-select";
+import { Radio, RadioGroup } from "@ui/admin/radio";
+import { SelectField } from "@ui/admin/select-field";
+import { TextArea } from "@ui/admin/text-area";
+import { TextField } from "@ui/admin/text-field";
 import {
   CATEGORIES,
   CONTENT_LABELS as LABELS,

@@ -1,14 +1,14 @@
 import { Ellipsis, MailCheck, MailOpen, Settings, Trash2 } from "lucide-react";
 import { type ReactElement, type RefObject, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { DropdownMenu, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import { EmptyState } from "@/components/ui/empty-state";
-import { useFocusKeep } from "@/components/ui/focus-return";
-import { IconButton } from "@/components/ui/icon-button";
-import { List, ListItem } from "@/components/ui/list-item";
-import { Popover, PopoverTitle } from "@/components/ui/popover";
-import { ScrollArea } from "@/components/ui/scroll-bar";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Button } from "@ui/desktop/button";
+import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
+import { EmptyState } from "@ui/desktop/empty-state";
+import { useFocusKeep } from "@ui/desktop/focus-return";
+import { IconButton } from "@ui/desktop/icon-button";
+import { List, ListItem } from "@ui/desktop/list-item";
+import { Popover, PopoverTitle } from "@ui/desktop/popover";
+import { ScrollArea } from "@ui/desktop/scroll-bar";
+import { SegmentedControl } from "@ui/desktop/segmented-control";
 import { type Notice, type NoticeRow, noticeSections } from "./notices";
 import { whenText } from "./when-text";
 

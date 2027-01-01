@@ -1,4 +1,4 @@
-import { SiteFooter } from "@/components/ui/site-footer";
+import { SiteFooter } from "@ui/web/site-footer";
 import { Framed } from "../../row";
 import { FOOTER } from "../../samples/site";
 

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { notify } from "@/components/ui/notification";
-import { toast } from "@/components/ui/toast";
+import { notify } from "@ui/admin/notification";
+import { toast } from "@ui/admin/toast";
 import { CONTENTS } from "../../samples/content";
 import { NEWEST } from "../../samples/content-sets";
 import { fakeRequest } from "../../samples/fake-request";

@@ -1,6 +1,6 @@
-import { rangePresets } from "@/components/ui/date";
-import { dateOperators, multiOperators, textOperators } from "@/components/ui/filter-builder";
-import { fieldOf, operatorOf } from "@/components/ui/filter-rules";
+import { rangePresets } from "@ui/admin/date";
+import { dateOperators, multiOperators, textOperators } from "@ui/admin/filter-builder";
+import { fieldOf, operatorOf } from "@ui/admin/filter-rules";
 import { type ContentFilter, describeRule, matches } from "./content-filter";
 import type { ContentFields } from "./filter-fields";
 import { KIND_TONES, type Stage, type Task } from "./task";

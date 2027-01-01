@@ -1,8 +1,8 @@
 import { FileText, House, Table2 } from "lucide-react";
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { type PageTabItem, PageTabs } from "@/components/ui/page-tabs";
+import { Button } from "@ui/admin/button";
+import { ConfirmDialog } from "@ui/admin/confirm-dialog";
+import { type PageTabItem, PageTabs } from "@ui/admin/page-tabs";
 import { renderLink } from "../../render-link";
 import { Row } from "../../row";
 

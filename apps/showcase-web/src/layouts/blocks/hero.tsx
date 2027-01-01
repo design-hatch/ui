@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Button, type ButtonProps } from "@/components/ui/button";
-import { cx, pageWidth } from "@/components/ui/lib";
+import { Button, type ButtonProps } from "@ui/web/button";
+import { cx, pageWidth } from "@ui/web/lib";
 
 type Action = { label: string; href: string; icon?: ReactNode };
 

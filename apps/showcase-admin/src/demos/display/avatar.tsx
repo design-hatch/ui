@@ -1,5 +1,5 @@
 import { Bot } from "lucide-react";
-import { Avatar } from "@/components/ui/avatar";
+import { Avatar } from "@ui/admin/avatar";
 import { Row } from "../../row";
 
 const SIZES = ["sm", "md", "lg", "xl"] as const;

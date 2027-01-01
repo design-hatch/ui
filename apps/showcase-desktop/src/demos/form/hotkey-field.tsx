@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { HotkeyField, type HotkeyFieldProps } from "@/components/ui/hotkey-field";
-import { useShortcut } from "@/components/ui/use-shortcut";
+import { Button } from "@ui/desktop/button";
+import { HotkeyField, type HotkeyFieldProps } from "@ui/desktop/hotkey-field";
+import { useShortcut } from "@ui/desktop/use-shortcut";
 import { Row } from "../../row";
 
 const HOTKEY_NOTE = "在任何窗口都能使用";

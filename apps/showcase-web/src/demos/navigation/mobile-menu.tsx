@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { MobileMenu } from "@/components/ui/mobile-menu";
+import { Button } from "@ui/web/button";
+import { MobileMenu } from "@ui/web/mobile-menu";
 import { BRAND, ENTRIES, LOGIN, START } from "../../samples/site";
 
 /** 窗口窄于 1200 时才用得上：手机宽度铺满整屏，平板宽度从右边滑出 */

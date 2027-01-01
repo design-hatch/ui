@@ -11,13 +11,13 @@ import {
   TextCursorInput,
 } from "lucide-react";
 import { useState } from "react";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { DropdownMenu, MenuChoices } from "@/components/ui/dropdown-menu";
-import { IconButton } from "@/components/ui/icon-button";
-import type { IconComponent } from "@/components/ui/lib";
-import { OrgSwitcher } from "@/components/ui/org-switcher";
-import { SideMenu } from "@/components/ui/side-menu";
-import { TopActions, TopBar } from "@/components/ui/top-bar";
+import { Breadcrumb } from "@ui/admin/breadcrumb";
+import { DropdownMenu, MenuChoices } from "@ui/admin/dropdown-menu";
+import { IconButton } from "@ui/admin/icon-button";
+import type { IconComponent } from "@ui/admin/lib";
+import { OrgSwitcher } from "@ui/admin/org-switcher";
+import { SideMenu } from "@ui/admin/side-menu";
+import { TopActions, TopBar } from "@ui/admin/top-bar";
 import { CATEGORIES, type Category, componentsIn } from "./gallery";
 import { renderLink } from "./render-link";
 import { APPEARANCES, setAppearance, useAppearance } from "./theme";

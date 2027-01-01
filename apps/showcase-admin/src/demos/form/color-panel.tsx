@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ColorPanel } from "@/components/ui/color-panel";
+import { ColorPanel } from "@ui/admin/color-panel";
 import { Row } from "../../row";
 import { PRESETS } from "../../samples/colors";
 

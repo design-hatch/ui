@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { BulkActionBar } from "@/components/ui/bulk-action-bar";
-import { Button } from "@/components/ui/button";
+import { BulkActionBar } from "@ui/admin/bulk-action-bar";
+import { Button } from "@ui/admin/button";
 
 export function BulkActionBarDemo() {
   const [count, setCount] = useState(3);

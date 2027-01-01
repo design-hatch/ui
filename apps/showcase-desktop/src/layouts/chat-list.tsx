@@ -1,8 +1,8 @@
 import { Mail, MailOpen, Trash2 } from "lucide-react";
 import { type ReactNode, useMemo } from "react";
-import { ContextMenu } from "@/components/ui/context-menu";
-import { MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import { List, ListItem } from "@/components/ui/list-item";
+import { ContextMenu } from "@ui/desktop/context-menu";
+import { MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
+import { List, ListItem } from "@ui/desktop/list-item";
 import { type Conversation, previewText } from "./chat";
 import type { Chat } from "./use-chat";
 import { recentText } from "./when-text";

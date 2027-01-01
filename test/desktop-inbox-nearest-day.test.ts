@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { nearestDay } from "../registry/desktop/ui/parts/nearest-day.ts";
+import { nearestDay } from "../packages/desktop/src/parts/nearest-day.ts";
 
 const january = Array.from(
   { length: 31 },

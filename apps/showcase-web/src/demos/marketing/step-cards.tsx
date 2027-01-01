@@ -1,4 +1,4 @@
-import { StepCards } from "@/components/ui/step-cards";
+import { StepCards } from "@ui/web/step-cards";
 import { White } from "../../row";
 import { STEPS } from "../../samples/home";
 

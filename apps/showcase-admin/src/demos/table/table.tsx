@@ -1,15 +1,15 @@
 import { Ellipsis } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { EmptyState } from "@/components/ui/empty-state";
-import { HeaderMenu } from "@/components/ui/header-menu";
-import { IconButton } from "@/components/ui/icon-button";
-import { Pagination } from "@/components/ui/pagination";
-import { SelectField } from "@/components/ui/select-field";
-import { StatusDot } from "@/components/ui/status-dot";
-import { Table, type TableColumn, type TableProps, type TableSort } from "@/components/ui/table";
+import { Button } from "@ui/admin/button";
+import { Card } from "@ui/admin/card";
+import { Checkbox } from "@ui/admin/checkbox";
+import { EmptyState } from "@ui/admin/empty-state";
+import { HeaderMenu } from "@ui/admin/header-menu";
+import { IconButton } from "@ui/admin/icon-button";
+import { Pagination } from "@ui/admin/pagination";
+import { SelectField } from "@ui/admin/select-field";
+import { StatusDot } from "@ui/admin/status-dot";
+import { Table, type TableColumn, type TableProps, type TableSort } from "@ui/admin/table";
 import {
   ActionsCell,
   DateCell,
@@ -18,9 +18,9 @@ import {
   NameCell,
   NumberCell,
   PersonCell,
-} from "@/components/ui/table-cells";
-import { TextField } from "@/components/ui/text-field";
-import { toast } from "@/components/ui/toast";
+} from "@ui/admin/table-cells";
+import { TextField } from "@ui/admin/text-field";
+import { toast } from "@ui/admin/toast";
 import {
   type Content,
   CONTENTS,

@@ -1,9 +1,9 @@
 import { X } from "lucide-react";
-import { BrandLogo } from "@/components/ui/brand-logo";
-import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
-import { cx } from "@/components/ui/lib";
-import { usePlatform } from "@/components/ui/platform";
+import { BrandLogo } from "@ui/desktop/brand-logo";
+import { Button } from "@ui/desktop/button";
+import { IconButton } from "@ui/desktop/icon-button";
+import { cx } from "@ui/desktop/lib";
+import { usePlatform } from "@ui/desktop/platform";
 
 type SystemNotificationProps = {
   title: string;

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@ui/desktop/toast";
 import { PERMISSIONS } from "../../samples/windows-permissions";
 import type { Permission } from "../permissions";
 import { createStore } from "../store";

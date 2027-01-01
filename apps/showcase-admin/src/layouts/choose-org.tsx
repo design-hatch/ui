@@ -1,10 +1,10 @@
 import { ChevronRight, Plus } from "lucide-react";
 import { useState } from "react";
-import { Banner } from "@/components/ui/banner";
-import { BrandLogo } from "@/components/ui/brand-logo";
-import { Button } from "@/components/ui/button";
-import { cx, focusOuter, type IconComponent, layer, layerHover } from "@/components/ui/lib";
-import { Spinner } from "@/components/ui/spinner";
+import { Banner } from "@ui/admin/banner";
+import { BrandLogo } from "@ui/admin/brand-logo";
+import { Button } from "@ui/admin/button";
+import { cx, focusOuter, type IconComponent, layer, layerHover } from "@ui/admin/lib";
+import { Spinner } from "@ui/admin/spinner";
 import { AccountTitle } from "./account-frame";
 import { type Submit, useSubmit } from "./use-submit";
 

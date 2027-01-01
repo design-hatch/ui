@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { CheckItem } from "@/components/ui/check-item";
-import { FeatureCard } from "@/components/ui/feature-card";
-import { cx } from "@/components/ui/lib";
-import { Link } from "@/components/ui/link";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { CheckItem } from "@ui/web/check-item";
+import { FeatureCard } from "@ui/web/feature-card";
+import { cx } from "@ui/web/lib";
+import { Link } from "@ui/web/link";
+import { SectionHeading } from "@ui/web/section-heading";
 import { Panel, Section } from "../section";
 
 export type Feature = { icon: ReactNode; title: string; description: string };

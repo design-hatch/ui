@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { TextArea } from "@/components/ui/text-area";
+import { TextArea } from "@ui/admin/text-area";
 import { Row } from "../../row";
 
 export function TextAreaDemo() {

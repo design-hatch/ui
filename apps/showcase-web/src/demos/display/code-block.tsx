@@ -1,4 +1,4 @@
-import { CodeBlock, type CodePart } from "@/components/ui/code-block";
+import { CodeBlock, type CodePart } from "@ui/web/code-block";
 
 const keyword = (text: string): CodePart => ({ kind: "keyword", text });
 const string = (text: string): CodePart => ({ kind: "string", text });

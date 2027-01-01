@@ -1,6 +1,6 @@
 import { Mail } from "lucide-react";
 import { useState } from "react";
-import { TextField } from "@/components/ui/text-field";
+import { TextField } from "@ui/admin/text-field";
 import { Row } from "../../row";
 
 export function TextFieldDemo() {

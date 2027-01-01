@@ -1,9 +1,9 @@
 import { HardDrive, Languages, Settings2 } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { SelectField } from "@/components/ui/select-field";
-import { SettingGroup, SettingRow } from "@/components/ui/setting-row";
-import { Switch } from "@/components/ui/switch";
+import { Button } from "@ui/desktop/button";
+import { SelectField } from "@ui/desktop/select-field";
+import { SettingGroup, SettingRow } from "@ui/desktop/setting-row";
+import { Switch } from "@ui/desktop/switch";
 import { Row } from "../../row";
 
 const SETTING_NOTE = "一句话说明打开后会怎样";

@@ -8,7 +8,7 @@ import {
   summarize,
   type Transfer,
   transferText,
-} from "../registry/desktop/ui/parts/transfer-text.ts";
+} from "../packages/desktop/src/parts/transfer-text.ts";
 
 const MB = 1024 * 1024;
 const item = (state: Transfer["state"], rest: Partial<Transfer> = {}): Transfer => ({

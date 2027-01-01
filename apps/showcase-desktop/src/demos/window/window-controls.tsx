@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { type Platform, PlatformProvider } from "@/components/ui/platform";
-import { WindowControls } from "@/components/ui/window-controls";
+import { type Platform, PlatformProvider } from "@ui/desktop/platform";
+import { WindowControls } from "@ui/desktop/window-controls";
 import { Row } from "../../row";
 
 const WINDOW_CONTROLS_PLATFORMS: [Platform, string][] = [

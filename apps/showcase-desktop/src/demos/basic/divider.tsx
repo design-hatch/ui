@@ -1,4 +1,4 @@
-import { Divider } from "@/components/ui/divider";
+import { Divider } from "@ui/desktop/divider";
 import { Row } from "../../row";
 
 export function DividerDemo() {

@@ -1,10 +1,10 @@
 import { Columns3, LayoutGrid, List, ListFilter, Plus, RefreshCw, Rows3 } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
-import { SearchField } from "@/components/ui/search-field";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { TableToolbar } from "@/components/ui/table-toolbar";
+import { Button } from "@ui/admin/button";
+import { IconButton } from "@ui/admin/icon-button";
+import { SearchField } from "@ui/admin/search-field";
+import { SegmentedControl } from "@ui/admin/segmented-control";
+import { TableToolbar } from "@ui/admin/table-toolbar";
 
 const VIEWS = [
   { value: "table", label: "表格", icon: List },

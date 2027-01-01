@@ -1,5 +1,5 @@
 import { type ReactNode, useLayoutEffect } from "react";
-import { PlatformProvider } from "@/components/ui/platform";
+import { PlatformProvider } from "@ui/desktop/platform";
 import type { Platform } from "./platform";
 
 /** 里面的组件都按这个平台来。没有窗口框时弹层挂在 body 上，所以 html 上也写一份 */

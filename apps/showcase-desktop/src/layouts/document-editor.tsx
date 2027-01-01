@@ -12,11 +12,11 @@ import {
   useRef,
   useState,
 } from "react";
-import { ContextMenu } from "@/components/ui/context-menu";
-import { cx, isComposing } from "@/components/ui/lib";
-import { ScrollArea } from "@/components/ui/scroll-bar";
-import { toast } from "@/components/ui/toast";
-import type { ToolAnchor } from "@/components/ui/toolbar";
+import { ContextMenu } from "@ui/desktop/context-menu";
+import { cx, isComposing } from "@ui/desktop/lib";
+import { ScrollArea } from "@ui/desktop/scroll-bar";
+import { toast } from "@ui/desktop/toast";
+import type { ToolAnchor } from "@ui/desktop/toolbar";
 import { CommandItems, useCommands, usePaletteEntries } from "./commands";
 import { findingOf, setQuery } from "./document-find";
 import { documentFormats, documentLook } from "./document-format";

@@ -1,9 +1,9 @@
-import { Banner } from "@/components/ui/banner";
-import { DescriptionList } from "@/components/ui/description-list";
-import { Drawer } from "@/components/ui/drawer";
-import { StatusDot } from "@/components/ui/status-dot";
-import { Table, type TableColumn } from "@/components/ui/table";
-import { Tag, type TagProps } from "@/components/ui/tag";
+import { Banner } from "@ui/admin/banner";
+import { DescriptionList } from "@ui/admin/description-list";
+import { Drawer } from "@ui/admin/drawer";
+import { StatusDot } from "@ui/admin/status-dot";
+import { Table, type TableColumn } from "@ui/admin/table";
+import { Tag, type TagProps } from "@ui/admin/tag";
 import { type LogAction, type LogChange, type LogEntry, sourceOf } from "./logs.ts";
 
 export const LOG_TONES = {

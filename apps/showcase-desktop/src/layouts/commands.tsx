@@ -23,10 +23,10 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { MenuCheck, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import type { IconComponent } from "@/components/ui/lib";
-import { type Platform, usePlatform } from "@/components/ui/platform";
-import type { Shortcut } from "@/components/ui/shortcut";
+import { MenuCheck, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
+import type { IconComponent } from "@ui/desktop/lib";
+import { type Platform, usePlatform } from "@ui/desktop/platform";
+import type { Shortcut } from "@ui/desktop/shortcut";
 import { createStore } from "./store";
 
 type About = {

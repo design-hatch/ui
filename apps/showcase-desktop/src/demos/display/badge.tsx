@@ -1,5 +1,5 @@
-import { Badge } from "@/components/ui/badge";
-import { contentSelected } from "@/components/ui/lib";
+import { Badge } from "@ui/desktop/badge";
+import { contentSelected } from "@ui/desktop/lib";
 import { Row } from "../../row";
 
 export function BadgeDemo() {

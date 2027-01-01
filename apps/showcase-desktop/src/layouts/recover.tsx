@@ -1,10 +1,10 @@
 import { useId, useState } from "react";
-import { ActionRow } from "@/components/ui/action-row";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import type { IconComponent } from "@/components/ui/lib";
-import { ScrollArea } from "@/components/ui/scroll-bar";
-import { toast } from "@/components/ui/toast";
+import { ActionRow } from "@ui/desktop/action-row";
+import { Button } from "@ui/desktop/button";
+import { Checkbox } from "@ui/desktop/checkbox";
+import type { IconComponent } from "@ui/desktop/lib";
+import { ScrollArea } from "@ui/desktop/scroll-bar";
+import { toast } from "@ui/desktop/toast";
 import { fullTime } from "./recent-time";
 import { NOT_SENT, type Submit, useSubmit } from "./use-submit";
 import { WindowHeading } from "./window-heading";

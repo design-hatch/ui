@@ -10,7 +10,7 @@ import {
   parentsOf,
   toggleCheck,
   type TreeNode,
-} from "../registry/admin/ui/parts/tree-data.ts";
+} from "../packages/admin/src/parts/tree-data.ts";
 
 const DESIGN: TreeNode = { value: "design", label: "设计组" };
 const DEV: TreeNode = { value: "dev", label: "研发组" };

@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
-import { EmptyState } from "@/components/ui/empty-state";
-import { toast } from "@/components/ui/toast";
+import { Button } from "@ui/desktop/button";
+import { Dialog } from "@ui/desktop/dialog";
+import { EmptyState } from "@ui/desktop/empty-state";
+import { toast } from "@ui/desktop/toast";
 import { type Submit, useSubmit } from "./use-submit";
 
 export type LoadErrorProps = {

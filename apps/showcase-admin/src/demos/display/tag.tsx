@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 import { useState } from "react";
-import { Tag, type TagTone } from "@/components/ui/tag";
+import { Tag, type TagTone } from "@ui/admin/tag";
 import { Row } from "../../row";
 
 const TONES: [TagTone, string][] = [

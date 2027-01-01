@@ -13,7 +13,7 @@ import { renderToString } from "react-dom/server";
 import { createServer, type ViteDevServer } from "vite";
 
 const root = join(import.meta.dirname, "..");
-const ui = join(root, "../../registry/web/ui");
+const ui = join(root, "../../packages/web/src");
 
 let vite: ViteDevServer;
 before(async () => {
@@ -49,9 +49,9 @@ test("每个组件的示例都能在服务端渲染", async () => {
 });
 
 test("放在最外层的轻提示在服务端什么都不输出，也不报错", async () => {
-  const html = await render("@/components/ui/toast", (exports) => exports.Toaster);
+  const html = await render("@ui/web/toast", (exports) => exports.Toaster);
   assert.equal(html, "");
-  const { toast } = (await vite.ssrLoadModule("@/components/ui/toast")) as {
+  const { toast } = (await vite.ssrLoadModule("@ui/web/toast")) as {
     toast: { loading: (title: string) => { success: (title: string) => void } };
   };
   assert.doesNotThrow(() => toast.loading("正在上传").success("上传完成"));
@@ -64,7 +64,7 @@ test("手机上有对话框时，轻提示认得出来，换到顶部不挡按�
 });
 
 test("横幅的说明里能放列表", async () => {
-  const { Banner } = await vite.ssrLoadModule("@/components/ui/banner");
+  const { Banner } = await vite.ssrLoadModule("@ui/web/banner");
   const list = createElement("ul", null, createElement("li", null, "手机号"));
   const html = renderToString(createElement(Banner, { title: "有 1 处要改", description: list }));
   assert.match(html, /<div[^>]*><ul>/);
@@ -99,7 +99,7 @@ test("每一屏都能在服务端渲染，只有一个大标题，id 不重复",
 });
 
 const select = (props: object) =>
-  render("@/components/ui/select-field", (exports) => exports.SelectField, {
+  render("@ui/web/select-field", (exports) => exports.SelectField, {
     label: "团队人数",
     name: "size",
     ...props,
@@ -130,9 +130,9 @@ test("输入框的说明里能放列表，外面不是 <p>", async () => {
   const text = (exports: Record<string, unknown>) => exports.TextField;
   const subscribe = (exports: Record<string, unknown>) => exports.SubscribeField;
   for (const html of [
-    await render("@/components/ui/text-field", text, { label: "密码", description }),
-    await render("@/components/ui/subscribe-field", subscribe, { description }),
-    await render("@/components/ui/subscribe-field", subscribe, { description, success: "好了" }),
+    await render("@ui/web/text-field", text, { label: "密码", description }),
+    await render("@ui/web/subscribe-field", subscribe, { description }),
+    await render("@ui/web/subscribe-field", subscribe, { description, success: "好了" }),
   ]) {
     assert.ok(html.includes("至少 8 位"));
     assert.doesNotMatch(html, /<p[ >]/);
@@ -140,7 +140,7 @@ test("输入框的说明里能放列表，外面不是 <p>", async () => {
 });
 
 test("输入框出错时只有红色描边，不会被悬停、只读的灰色描边盖掉", async () => {
-  const { fieldBox } = (await vite.ssrLoadModule("@/components/ui/field-box")) as {
+  const { fieldBox } = (await vite.ssrLoadModule("@ui/web/field-box")) as {
     fieldBox: (look: object) => string;
   };
   for (const on of ["page", "panel", "auto"])
@@ -152,7 +152,7 @@ test("输入框出错时只有红色描边，不会被悬停、只读的灰色�
 });
 
 test("订阅成功以前，读屏要念的结果区域已经在页面里，是空的", async () => {
-  const html = await render("@/components/ui/subscribe-field", (exports) => exports.SubscribeField);
+  const html = await render("@ui/web/subscribe-field", (exports) => exports.SubscribeField);
   assert.match(html, /<div role="status"[^>]*><\/div>/);
 });
 

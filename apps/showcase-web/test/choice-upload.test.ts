@@ -10,7 +10,7 @@ import {
   explainRejected,
   formatNames,
   formatSize,
-} from "../../../registry/web/ui/parts/file-rules.ts";
+} from "../../../packages/web/src/parts/file-rules.ts";
 
 let vite: ViteDevServer;
 before(async () => {
@@ -26,7 +26,7 @@ before(async () => {
 after(() => vite.close());
 
 async function render(file: string, name: string, props: object) {
-  const exports = await vite.ssrLoadModule(`@/components/ui/${file}`);
+  const exports = await vite.ssrLoadModule(`@ui/web/${file}`);
   return renderToString(createElement(exports[name] as ComponentType<object>, props));
 }
 

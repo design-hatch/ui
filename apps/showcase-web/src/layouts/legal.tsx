@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { Callout } from "@/components/ui/callout";
-import { Link } from "@/components/ui/link";
-import type { SiteHeaderProps } from "@/components/ui/site-header";
-import type { TocItem } from "@/components/ui/toc";
+import { Callout } from "@ui/web/callout";
+import { Link } from "@ui/web/link";
+import type { SiteHeaderProps } from "@ui/web/site-header";
+import type { TocItem } from "@ui/web/toc";
 import { Prose } from "./blocks/prose";
 import { ReadingColumns, ReadingPanel } from "./blocks/reading";
 import { SitePage } from "./site-page";

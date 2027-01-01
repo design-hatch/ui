@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ChatNotice } from "@/components/ui/chat-notice";
-import { MessageBubble } from "@/components/ui/message-bubble";
-import { MessageInput } from "@/components/ui/message-input";
+import { Button } from "@ui/desktop/button";
+import { ChatNotice } from "@ui/desktop/chat-notice";
+import { MessageBubble } from "@ui/desktop/message-bubble";
+import { MessageInput } from "@ui/desktop/message-input";
 import { Row } from "../../row";
 
 const NOTICE_START = Array.from({ length: 8 }, (_, index) => `第 ${index + 1} 条消息`);

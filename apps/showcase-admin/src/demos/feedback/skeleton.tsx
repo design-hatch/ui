@@ -1,4 +1,4 @@
-import { Skeleton, SkeletonBlock, SkeletonGroup } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonBlock, SkeletonGroup } from "@ui/admin/skeleton";
 import { Row } from "../../row";
 
 export function SkeletonDemo() {

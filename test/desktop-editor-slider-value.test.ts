@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canSlide, sliderLeap, sliderSpots } from "../registry/desktop/ui/parts/slider-value.ts";
+import { canSlide, sliderLeap, sliderSpots } from "../packages/desktop/src/parts/slider-value.ts";
 
 test("单值：超出的算最近的一头，不是数字的算最小值", () => {
   assert.deepEqual(sliderSpots(40, 0, 100), [40]);

@@ -1,4 +1,4 @@
-import type { CalendarEventProps } from "@/components/ui/calendar-event";
+import type { CalendarEventProps } from "@ui/admin/calendar-event";
 import type { Span } from "./schedule-time.ts";
 
 /** 一个日历。颜色只用来区分日历，不表示状态 */

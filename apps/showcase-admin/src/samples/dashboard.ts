@@ -1,6 +1,6 @@
-import { addDays, addMonths, type DateRange, daysIn, monthOf } from "@/components/ui/date";
-import type { DonutItem } from "@/components/ui/donut-chart";
-import type { FunnelStep } from "@/components/ui/funnel-chart";
+import { addDays, addMonths, type DateRange, daysIn, monthOf } from "@ui/admin/date";
+import type { DonutItem } from "@ui/admin/donut-chart";
+import type { FunnelStep } from "@ui/admin/funnel-chart";
 import type { Ranked, Summary, Trend } from "../layouts/dashboard";
 
 // 看板的示例数据。近一年的照抄设计稿，别的范围由每天的访问量算出来，不用随机数，每次都一样

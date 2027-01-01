@@ -22,20 +22,20 @@ import {
   Undo2,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { MenuChoices, MenuDivider, MenuItem } from "@/components/ui/dropdown-menu";
-import { Popover } from "@/components/ui/popover";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { SelectField } from "@/components/ui/select-field";
-import { Splitter } from "@/components/ui/splitter";
+import { Button } from "@ui/desktop/button";
+import { Checkbox } from "@ui/desktop/checkbox";
+import { MenuChoices, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
+import { Popover } from "@ui/desktop/popover";
+import { SegmentedControl } from "@ui/desktop/segmented-control";
+import { SelectField } from "@ui/desktop/select-field";
+import { Splitter } from "@ui/desktop/splitter";
 import {
   EditorToolbar,
   SelectionToolbar,
   type ToolAnchor,
   Toolbar,
   type ToolbarTool,
-} from "@/components/ui/toolbar";
+} from "@ui/desktop/toolbar";
 import { Row } from "../../row";
 
 const TOOLBAR_VIEWS = [

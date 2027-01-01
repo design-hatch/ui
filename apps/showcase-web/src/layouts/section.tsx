@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cx, pageWidth } from "@/components/ui/lib";
+import { cx, pageWidth } from "@ui/web/lib";
 
 /**
  * 页面里的一个区块：上下留白 80，平板 64，手机 48，内容和顶部导航一样宽。

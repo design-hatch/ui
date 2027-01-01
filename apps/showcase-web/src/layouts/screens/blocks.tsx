@@ -1,6 +1,6 @@
 import { Play } from "lucide-react";
 import type { ReactNode } from "react";
-import { LogoWall } from "@/components/ui/logo-wall";
+import { LogoWall } from "@ui/web/logo-wall";
 import homeDesk from "../../assets/photos/home-desk.jpg";
 import teamTable from "../../assets/photos/team-table.jpg";
 import { EditingScene, HeroCards, Mockup } from "../../samples/app-preview";

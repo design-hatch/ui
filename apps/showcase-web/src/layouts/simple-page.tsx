@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { BrandLogo } from "@/components/ui/brand-logo";
-import { cx, focusRing } from "@/components/ui/lib";
-import { Link } from "@/components/ui/link";
-import { NavLink } from "@/components/ui/nav-link";
-import { SkipLink } from "@/components/ui/site-header";
+import { BrandLogo } from "@ui/web/brand-logo";
+import { cx, focusRing } from "@ui/web/lib";
+import { Link } from "@ui/web/link";
+import { NavLink } from "@ui/web/nav-link";
+import { SkipLink } from "@ui/web/site-header";
 import { BRAND } from "../samples/site";
 
 /** 只留标志的外壳，没有导航和页脚：登录、注册这类要专心做完的，和导航里的页面都打不开的维护中 */

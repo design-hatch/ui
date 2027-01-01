@@ -1,4 +1,4 @@
-import { Timeline } from "@/components/ui/timeline";
+import { Timeline } from "@ui/admin/timeline";
 import { Row } from "../../row";
 
 export function TimelineDemo() {
