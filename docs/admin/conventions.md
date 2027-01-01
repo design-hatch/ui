@@ -17,7 +17,7 @@
 - 内容区的白色面板是应用的外框画的，由应用写 `ground-ui-surface`；侧边菜单、顶部栏写了 `ground-ui-page`，浮层都写了 `ground-ui-raised`。
 - 骨架深色下要比底色亮，三种底的颜色在 `theme.css` 里另外写了一份。
 - 表格行、通栏的条、侧边菜单的尺寸是这里独有的变量，也在 `theme.css`。
-- 描边的标签、步骤条的圆圈、月历的一格、图表上描一圈的点，读 `--ui-ground`，和所在的底一样。输入框、描边按钮在哪种底上都是白底加描边，不跟着变。
+- 描边的标签、步骤条的圆圈、月历的一格、图表上描一圈的点，读 `--ui-ground`，和所在的底一样；选中的列表行，勾选、正在看、出错的表格行，自己把 `--ui-ground` 换成那一行的颜色。输入框、描边按钮在哪种底上都是白底加描边，不跟着变。
 - 放在表格 `ActionsCell` 里的文字按钮自己去掉左右留白；放在输入框里的标签，叉不占 Tab。都是容器说的，不用给里面的传。
 
 ## 禁用往里传
@@ -32,11 +32,13 @@
 - 会跳转的地方用 `nav-link.tsx` 的 `NavLink`，不写 `<a>`，也不引用路由库。应用在最外层用一次 `LinkProvider` 换成路由库的链接，不逐个组件传。
 - 卡片、列表行这类整块能点的，用 `action-target.tsx` 的 `ActionTarget` 加 `stretched`，不在按钮或链接里再套按钮。读屏念的名称取标题，没有标题时取内容。
 - 整行能点的，悬停底色画在点的那一处，不画在整行上：按里面的按钮时，整行不会跟着变成按下的样子，例子见 `list-item.tsx`。
+- 列表行前后放的按钮、链接、开关自己会浮在能点的那一层上面，不用写 `z-1`；卡片的 `title`、`actions` 以外的内容还是要写 `relative z-1`。
 
 ## 焦点和快捷键
 
 - 按钮点完会消失或换位置时，要写明焦点去哪里，不然键盘用户会回到页面开头。例子见 `side-menu.tsx`、`confirm-dialog.tsx` 的 `focusAfterConfirm`、`dialog.tsx` 和 `drawer.tsx` 的 `focusAfterClose`。
 - 整块会消失的，用 `@ui/base-web/focus-return` 的 `useFocusReturn` 把焦点放回去，横幅、浮动面板自己带着；一列里删掉一项、点完就没有的按钮，用 `useItemFocus`、`useFocusKeep` 写明去哪里。
+- 能滚动的区域键盘也停得到。里面的东西有底色时会盖住它的焦点框，在最上面另画一圈，写法见 `parts/table-scroller.tsx`。
 - 只在悬停时出现的操作，键盘停到那里时也要出现；触屏没有悬停，要一直露着。
 - 全局快捷键用 `use-shortcut.ts`。回车保存、Esc 取消这类按键，先用 `lib.ts` 的 `isComposing` 让开拼音输入。
 
