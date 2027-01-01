@@ -585,26 +585,26 @@
                             {
                               "id": "h6F6TY",
                               "type": "ref",
-                              "ref": "T:LHzWd",
+                              "ref": "XX9Da",
                               "name": "统计 访问次数",
                               "width": "fill_container",
                               "variant": {
                                 "trend": "up"
                               },
                               "descendants": {
-                                "T:P9H6V7": {
+                                "uI6Nd/T:vsaN9": {
                                   "content": "访问次数"
                                 },
-                                "T:vVlQu": {
+                                "uI6Nd/T:xlmqg": {
                                   "content": "98,600"
                                 },
-                                "T:xqT2Y": {
+                                "uI6Nd/T:d613ih": {
                                   "content": "次"
                                 },
-                                "T:BBPtq": {
+                                "yY1XE": {
                                   "content": "12.4%"
                                 },
-                                "T:nGGL3": {
+                                "g074tx": {
                                   "content": "比去年"
                                 }
                               }
@@ -612,26 +612,26 @@
                             {
                               "id": "cq75V",
                               "type": "ref",
-                              "ref": "T:LHzWd",
+                              "ref": "XX9Da",
                               "name": "统计 新增用户",
                               "width": "fill_container",
                               "variant": {
                                 "trend": "up"
                               },
                               "descendants": {
-                                "T:P9H6V7": {
+                                "uI6Nd/T:vsaN9": {
                                   "content": "新增用户"
                                 },
-                                "T:vVlQu": {
+                                "uI6Nd/T:xlmqg": {
                                   "content": "1,284"
                                 },
-                                "T:xqT2Y": {
+                                "uI6Nd/T:d613ih": {
                                   "content": "人"
                                 },
-                                "T:BBPtq": {
+                                "yY1XE": {
                                   "content": "8.1%"
                                 },
-                                "T:nGGL3": {
+                                "g074tx": {
                                   "content": "比去年"
                                 }
                               }
@@ -639,26 +639,26 @@
                             {
                               "id": "Y80dK",
                               "type": "ref",
-                              "ref": "T:LHzWd",
+                              "ref": "XX9Da",
                               "name": "统计 成交金额",
                               "width": "fill_container",
                               "variant": {
                                 "trend": "down"
                               },
                               "descendants": {
-                                "T:N6sVNi": {
+                                "wlZCL/T:vsaN9": {
                                   "content": "成交金额"
                                 },
-                                "T:exETx": {
+                                "wlZCL/T:xlmqg": {
                                   "content": "486,200"
                                 },
-                                "T:ckbdP": {
+                                "wlZCL/T:d613ih": {
                                   "content": "元"
                                 },
-                                "T:aT67p": {
+                                "dHoyx": {
                                   "content": "3.6%"
                                 },
-                                "T:K0I5CW": {
+                                "K1n68H": {
                                   "content": "比去年"
                                 }
                               }
@@ -31129,26 +31129,26 @@
                                         {
                                           "id": "i5ajAR",
                                           "type": "ref",
-                                          "ref": "T:LHzWd",
+                                          "ref": "XX9Da",
                                           "name": "统计 访问次数",
                                           "width": "fill_container",
                                           "variant": {
                                             "trend": "up"
                                           },
                                           "descendants": {
-                                            "T:P9H6V7": {
+                                            "uI6Nd/T:vsaN9": {
                                               "content": "访问次数"
                                             },
-                                            "T:vVlQu": {
+                                            "uI6Nd/T:xlmqg": {
                                               "content": "98,600"
                                             },
-                                            "T:xqT2Y": {
+                                            "uI6Nd/T:d613ih": {
                                               "content": "次"
                                             },
-                                            "T:BBPtq": {
+                                            "yY1XE": {
                                               "content": "12.4%"
                                             },
-                                            "T:nGGL3": {
+                                            "g074tx": {
                                               "content": "比去年"
                                             }
                                           }
@@ -31156,26 +31156,26 @@
                                         {
                                           "id": "B3eoiQ",
                                           "type": "ref",
-                                          "ref": "T:LHzWd",
+                                          "ref": "XX9Da",
                                           "name": "统计 新增用户",
                                           "width": "fill_container",
                                           "variant": {
                                             "trend": "up"
                                           },
                                           "descendants": {
-                                            "T:P9H6V7": {
+                                            "uI6Nd/T:vsaN9": {
                                               "content": "新增用户"
                                             },
-                                            "T:vVlQu": {
+                                            "uI6Nd/T:xlmqg": {
                                               "content": "1,284"
                                             },
-                                            "T:xqT2Y": {
+                                            "uI6Nd/T:d613ih": {
                                               "content": "人"
                                             },
-                                            "T:BBPtq": {
+                                            "yY1XE": {
                                               "content": "8.1%"
                                             },
-                                            "T:nGGL3": {
+                                            "g074tx": {
                                               "content": "比去年"
                                             }
                                           }
@@ -31183,26 +31183,26 @@
                                         {
                                           "id": "xY78j",
                                           "type": "ref",
-                                          "ref": "T:LHzWd",
+                                          "ref": "XX9Da",
                                           "name": "统计 成交金额",
                                           "width": "fill_container",
                                           "variant": {
                                             "trend": "down"
                                           },
                                           "descendants": {
-                                            "T:N6sVNi": {
+                                            "wlZCL/T:vsaN9": {
                                               "content": "成交金额"
                                             },
-                                            "T:exETx": {
+                                            "wlZCL/T:xlmqg": {
                                               "content": "486,200"
                                             },
-                                            "T:ckbdP": {
+                                            "wlZCL/T:d613ih": {
                                               "content": "元"
                                             },
-                                            "T:aT67p": {
+                                            "dHoyx": {
                                               "content": "3.6%"
                                             },
-                                            "T:K0I5CW": {
+                                            "K1n68H": {
                                               "content": "比去年"
                                             }
                                           }
@@ -31210,23 +31210,23 @@
                                         {
                                           "id": "GwcTS",
                                           "type": "ref",
-                                          "ref": "T:LHzWd",
+                                          "ref": "XX9Da",
                                           "name": "统计 平均响应",
                                           "width": "fill_container",
                                           "variant": {
                                             "trend": "flat"
                                           },
                                           "descendants": {
-                                            "T:S7wtKZ": {
+                                            "yiUaO/T:vsaN9": {
                                               "content": "平均响应"
                                             },
-                                            "T:y8RfP": {
+                                            "yiUaO/T:xlmqg": {
                                               "content": "128"
                                             },
-                                            "T:IaDTY": {
+                                            "yiUaO/T:d613ih": {
                                               "content": "毫秒"
                                             },
-                                            "T:CFY2q": {
+                                            "SVd5G": {
                                               "content": "比去年"
                                             }
                                           }
@@ -32129,26 +32129,26 @@
                                         {
                                           "id": "hlA0U",
                                           "type": "ref",
-                                          "ref": "T:LHzWd",
+                                          "ref": "XX9Da",
                                           "name": "统计 访问次数",
                                           "width": "fill_container",
                                           "variant": {
                                             "trend": "none"
                                           },
                                           "descendants": {
-                                            "T:plbsA": {
+                                            "odpGY/T:vsaN9": {
                                               "content": "访问次数"
                                             },
-                                            "T:l21Oa": {
+                                            "odpGY/T:xlmqg": {
                                               "content": "—"
                                             },
-                                            "T:iaHaj": {
+                                            "odpGY/T:d613ih": {
                                               "enabled": false
                                             },
-                                            "T:Li0Xv": {
+                                            "odpGY/T:MEVYp": {
                                               "enabled": false
                                             },
-                                            "T:fSaVs": {
+                                            "odpGY/T:je0Zm": {
                                               "content": "还没有数据"
                                             }
                                           }
@@ -32156,26 +32156,26 @@
                                         {
                                           "id": "v065I",
                                           "type": "ref",
-                                          "ref": "T:LHzWd",
+                                          "ref": "XX9Da",
                                           "name": "统计 新增用户",
                                           "width": "fill_container",
                                           "variant": {
                                             "trend": "none"
                                           },
                                           "descendants": {
-                                            "T:plbsA": {
+                                            "odpGY/T:vsaN9": {
                                               "content": "新增用户"
                                             },
-                                            "T:l21Oa": {
+                                            "odpGY/T:xlmqg": {
                                               "content": "—"
                                             },
-                                            "T:iaHaj": {
+                                            "odpGY/T:d613ih": {
                                               "enabled": false
                                             },
-                                            "T:Li0Xv": {
+                                            "odpGY/T:MEVYp": {
                                               "enabled": false
                                             },
-                                            "T:fSaVs": {
+                                            "odpGY/T:je0Zm": {
                                               "content": "还没有数据"
                                             }
                                           }
@@ -32183,26 +32183,26 @@
                                         {
                                           "id": "R4OVN",
                                           "type": "ref",
-                                          "ref": "T:LHzWd",
+                                          "ref": "XX9Da",
                                           "name": "统计 成交金额",
                                           "width": "fill_container",
                                           "variant": {
                                             "trend": "none"
                                           },
                                           "descendants": {
-                                            "T:plbsA": {
+                                            "odpGY/T:vsaN9": {
                                               "content": "成交金额"
                                             },
-                                            "T:l21Oa": {
+                                            "odpGY/T:xlmqg": {
                                               "content": "—"
                                             },
-                                            "T:iaHaj": {
+                                            "odpGY/T:d613ih": {
                                               "enabled": false
                                             },
-                                            "T:Li0Xv": {
+                                            "odpGY/T:MEVYp": {
                                               "enabled": false
                                             },
-                                            "T:fSaVs": {
+                                            "odpGY/T:je0Zm": {
                                               "content": "还没有数据"
                                             }
                                           }
@@ -32210,26 +32210,26 @@
                                         {
                                           "id": "g1uYqu",
                                           "type": "ref",
-                                          "ref": "T:LHzWd",
+                                          "ref": "XX9Da",
                                           "name": "统计 平均响应",
                                           "width": "fill_container",
                                           "variant": {
                                             "trend": "none"
                                           },
                                           "descendants": {
-                                            "T:plbsA": {
+                                            "odpGY/T:vsaN9": {
                                               "content": "平均响应"
                                             },
-                                            "T:l21Oa": {
+                                            "odpGY/T:xlmqg": {
                                               "content": "—"
                                             },
-                                            "T:iaHaj": {
+                                            "odpGY/T:d613ih": {
                                               "enabled": false
                                             },
-                                            "T:Li0Xv": {
+                                            "odpGY/T:MEVYp": {
                                               "enabled": false
                                             },
-                                            "T:fSaVs": {
+                                            "odpGY/T:je0Zm": {
                                               "content": "还没有数据"
                                             }
                                           }
@@ -115497,26 +115497,26 @@
                                         {
                                           "id": "VulY7",
                                           "type": "ref",
-                                          "ref": "T:LHzWd",
+                                          "ref": "XX9Da",
                                           "name": "统计 访问次数",
                                           "width": "fill_container",
                                           "variant": {
                                             "trend": "up"
                                           },
                                           "descendants": {
-                                            "T:P9H6V7": {
+                                            "uI6Nd/T:vsaN9": {
                                               "content": "访问次数"
                                             },
-                                            "T:vVlQu": {
+                                            "uI6Nd/T:xlmqg": {
                                               "content": "98,600"
                                             },
-                                            "T:xqT2Y": {
+                                            "uI6Nd/T:d613ih": {
                                               "content": "次"
                                             },
-                                            "T:BBPtq": {
+                                            "yY1XE": {
                                               "content": "12.4%"
                                             },
-                                            "T:nGGL3": {
+                                            "g074tx": {
                                               "content": "比去年"
                                             }
                                           }
@@ -115524,26 +115524,26 @@
                                         {
                                           "id": "gGSHK",
                                           "type": "ref",
-                                          "ref": "T:LHzWd",
+                                          "ref": "XX9Da",
                                           "name": "统计 新增用户",
                                           "width": "fill_container",
                                           "variant": {
                                             "trend": "up"
                                           },
                                           "descendants": {
-                                            "T:P9H6V7": {
+                                            "uI6Nd/T:vsaN9": {
                                               "content": "新增用户"
                                             },
-                                            "T:vVlQu": {
+                                            "uI6Nd/T:xlmqg": {
                                               "content": "1,284"
                                             },
-                                            "T:xqT2Y": {
+                                            "uI6Nd/T:d613ih": {
                                               "content": "人"
                                             },
-                                            "T:BBPtq": {
+                                            "yY1XE": {
                                               "content": "8.1%"
                                             },
-                                            "T:nGGL3": {
+                                            "g074tx": {
                                               "content": "比去年"
                                             }
                                           }
@@ -115551,26 +115551,26 @@
                                         {
                                           "id": "HJzN9",
                                           "type": "ref",
-                                          "ref": "T:LHzWd",
+                                          "ref": "XX9Da",
                                           "name": "统计 成交金额",
                                           "width": "fill_container",
                                           "variant": {
                                             "trend": "down"
                                           },
                                           "descendants": {
-                                            "T:N6sVNi": {
+                                            "wlZCL/T:vsaN9": {
                                               "content": "成交金额"
                                             },
-                                            "T:exETx": {
+                                            "wlZCL/T:xlmqg": {
                                               "content": "486,200"
                                             },
-                                            "T:ckbdP": {
+                                            "wlZCL/T:d613ih": {
                                               "content": "元"
                                             },
-                                            "T:aT67p": {
+                                            "dHoyx": {
                                               "content": "3.6%"
                                             },
-                                            "T:K0I5CW": {
+                                            "K1n68H": {
                                               "content": "比去年"
                                             }
                                           }
@@ -115578,23 +115578,23 @@
                                         {
                                           "id": "qEf9I",
                                           "type": "ref",
-                                          "ref": "T:LHzWd",
+                                          "ref": "XX9Da",
                                           "name": "统计 平均响应",
                                           "width": "fill_container",
                                           "variant": {
                                             "trend": "flat"
                                           },
                                           "descendants": {
-                                            "T:S7wtKZ": {
+                                            "yiUaO/T:vsaN9": {
                                               "content": "平均响应"
                                             },
-                                            "T:y8RfP": {
+                                            "yiUaO/T:xlmqg": {
                                               "content": "128"
                                             },
-                                            "T:IaDTY": {
+                                            "yiUaO/T:d613ih": {
                                               "content": "毫秒"
                                             },
-                                            "T:CFY2q": {
+                                            "SVd5G": {
                                               "content": "比去年"
                                             }
                                           }
@@ -124133,6 +124133,512 @@
                       "content": "保存到视图"
                     }
                   }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "SoAxU",
+          "x": 1800,
+          "y": 3652,
+          "name": "统计卡",
+          "theme": {
+            "T:mode": "light"
+          },
+          "width": 1720,
+          "fill": "$T:color-bg-page",
+          "layout": "vertical",
+          "gap": "$T:space-4",
+          "padding": "$T:space-16",
+          "clip": true,
+          "children": [
+            {
+              "type": "text",
+              "id": "tARWS",
+              "name": "统计卡",
+              "fill": "$T:color-text-primary",
+              "fontFamily": "$T:font-family-sans",
+              "fontSize": "$T:font-size-4xl",
+              "fontWeight": "$T:font-weight-bold",
+              "lineHeight": "$T:line-height-tight",
+              "content": "统计卡"
+            },
+            {
+              "type": "text",
+              "id": "T6Dj0",
+              "name": "说明",
+              "width": "fill_container",
+              "fill": "$T:color-text-secondary",
+              "fontFamily": "$T:font-family-sans",
+              "fontSize": "$T:font-size-md",
+              "fontWeight": "$T:font-weight-regular",
+              "lineHeight": "$T:line-height-normal",
+              "content": "用卡片、统计数字和迷你折线图拼。一张卡只讲一个数。变化写清和什么比；涨跌好坏用颜色，方向用箭头，不单靠颜色。",
+              "textGrowth": "fixed-width"
+            },
+            {
+              "type": "variants",
+              "id": "XX9Da",
+              "name": "统计卡 StatCard",
+              "layout": "vertical",
+              "gap": "$T:space-6",
+              "reusable": {
+                "trend": [
+                  "none",
+                  "up",
+                  "down",
+                  "flat",
+                  "loading"
+                ]
+              },
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "RHnf4",
+                  "name": "行 1",
+                  "gap": "$T:space-6",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "C24RW2",
+                      "name": "格 无对比",
+                      "width": 276,
+                      "layout": "vertical",
+                      "gap": "$T:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "VtNzD",
+                          "name": "状态名",
+                          "fill": "$T:color-text-secondary",
+                          "fontFamily": "$T:font-family-sans",
+                          "fontSize": "$T:font-size-xs",
+                          "fontWeight": "$T:font-weight-regular",
+                          "lineHeight": "$T:line-height-normal",
+                          "content": "无对比"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gbl4X",
+                          "name": "none",
+                          "width": 276,
+                          "reusable": {
+                            "trend": "none"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "y0RAkq",
+                              "type": "ref",
+                              "ref": "T:xzHx5",
+                              "name": "卡片",
+                              "width": "fill_container",
+                              "variant": {
+                                "type": "plain",
+                                "state": "default"
+                              },
+                              "descendants": {
+                                "T:ebavX": {
+                                  "height": "fit_content",
+                                  "children": [
+                                    {
+                                      "id": "odpGY",
+                                      "type": "ref",
+                                      "ref": "T:L4Shq6",
+                                      "name": "统计数字",
+                                      "width": "fill_container"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "R4PiAV",
+                      "name": "格 上升",
+                      "width": 276,
+                      "layout": "vertical",
+                      "gap": "$T:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "sDqC0",
+                          "name": "状态名",
+                          "fill": "$T:color-text-secondary",
+                          "fontFamily": "$T:font-family-sans",
+                          "fontSize": "$T:font-size-xs",
+                          "fontWeight": "$T:font-weight-regular",
+                          "lineHeight": "$T:line-height-normal",
+                          "content": "上升"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "l7DB07",
+                          "name": "up",
+                          "width": 276,
+                          "reusable": {
+                            "trend": "up"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "VUuOr",
+                              "type": "ref",
+                              "ref": "T:xzHx5",
+                              "name": "卡片",
+                              "width": "fill_container",
+                              "variant": {
+                                "type": "plain",
+                                "state": "default"
+                              },
+                              "descendants": {
+                                "T:ebavX": {
+                                  "height": "fit_content",
+                                  "children": [
+                                    {
+                                      "id": "uI6Nd",
+                                      "type": "ref",
+                                      "ref": "T:L4Shq6",
+                                      "name": "统计数字",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "T:ehAZV": {
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "PMYbz",
+                                              "name": "趋势图标",
+                                              "width": 14,
+                                              "height": 14,
+                                              "library": "lucide",
+                                              "icon": "trending-up",
+                                              "fill": "$T:color-success-text"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "yY1XE",
+                                              "name": "变化",
+                                              "fill": "$T:color-success-text",
+                                              "fontFamily": "$T:font-family-sans",
+                                              "fontSize": "$T:font-size-xs",
+                                              "fontWeight": "$T:font-weight-medium",
+                                              "lineHeight": "$T:line-height-normal",
+                                              "content": "12.4%"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "g074tx",
+                                              "name": "对比",
+                                              "fill": "$T:color-text-secondary",
+                                              "fontFamily": "$T:font-family-sans",
+                                              "fontSize": "$T:font-size-xs",
+                                              "fontWeight": "$T:font-weight-regular",
+                                              "lineHeight": "$T:line-height-normal",
+                                              "content": "比上月"
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "MOU2G",
+                      "name": "格 下降",
+                      "width": 276,
+                      "layout": "vertical",
+                      "gap": "$T:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "lhw4w",
+                          "name": "状态名",
+                          "fill": "$T:color-text-secondary",
+                          "fontFamily": "$T:font-family-sans",
+                          "fontSize": "$T:font-size-xs",
+                          "fontWeight": "$T:font-weight-regular",
+                          "lineHeight": "$T:line-height-normal",
+                          "content": "下降"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "opZ0C",
+                          "name": "down",
+                          "width": 276,
+                          "reusable": {
+                            "trend": "down"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "t7acMb",
+                              "type": "ref",
+                              "ref": "T:xzHx5",
+                              "name": "卡片",
+                              "width": "fill_container",
+                              "variant": {
+                                "type": "plain",
+                                "state": "default"
+                              },
+                              "descendants": {
+                                "T:ebavX": {
+                                  "height": "fit_content",
+                                  "children": [
+                                    {
+                                      "id": "wlZCL",
+                                      "type": "ref",
+                                      "ref": "T:L4Shq6",
+                                      "name": "统计数字",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "T:Ztj6g/T:wdz3E": {
+                                          "geometry": "M0 4l8 4.3 8-2.1 8 4.3 8-2.2 8 4.4 8-2.2 8 4.3 8 2.2 8-2.2 8 4.4 8 2.1 0 10.7-88 0z"
+                                        },
+                                        "T:Ztj6g/T:exzF4": {
+                                          "geometry": "M0 4l8 4.3 8-2.1 8 4.3 8-2.2 8 4.4 8-2.2 8 4.3 8 2.2 8-2.2 8 4.4 8 2.1"
+                                        },
+                                        "T:ehAZV": {
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "kmYNY",
+                                              "name": "趋势图标",
+                                              "width": 14,
+                                              "height": 14,
+                                              "library": "lucide",
+                                              "icon": "trending-down",
+                                              "fill": "$T:color-error-text"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "dHoyx",
+                                              "name": "变化",
+                                              "fill": "$T:color-error-text",
+                                              "fontFamily": "$T:font-family-sans",
+                                              "fontSize": "$T:font-size-xs",
+                                              "fontWeight": "$T:font-weight-medium",
+                                              "lineHeight": "$T:line-height-normal",
+                                              "content": "12.4%"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "K1n68H",
+                                              "name": "对比",
+                                              "fill": "$T:color-text-secondary",
+                                              "fontFamily": "$T:font-family-sans",
+                                              "fontSize": "$T:font-size-xs",
+                                              "fontWeight": "$T:font-weight-regular",
+                                              "lineHeight": "$T:line-height-normal",
+                                              "content": "比上月"
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "aTg9e",
+                      "name": "格 持平",
+                      "width": 276,
+                      "layout": "vertical",
+                      "gap": "$T:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "FqOuw",
+                          "name": "状态名",
+                          "fill": "$T:color-text-secondary",
+                          "fontFamily": "$T:font-family-sans",
+                          "fontSize": "$T:font-size-xs",
+                          "fontWeight": "$T:font-weight-regular",
+                          "lineHeight": "$T:line-height-normal",
+                          "content": "持平"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "h2ohd",
+                          "name": "flat",
+                          "width": 276,
+                          "reusable": {
+                            "trend": "flat"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "rPNP4",
+                              "type": "ref",
+                              "ref": "T:xzHx5",
+                              "name": "卡片",
+                              "width": "fill_container",
+                              "variant": {
+                                "type": "plain",
+                                "state": "default"
+                              },
+                              "descendants": {
+                                "T:ebavX": {
+                                  "height": "fit_content",
+                                  "children": [
+                                    {
+                                      "id": "yiUaO",
+                                      "type": "ref",
+                                      "ref": "T:L4Shq6",
+                                      "name": "统计数字",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "T:Ztj6g/T:wdz3E": {
+                                          "geometry": "M0 14.8l8-2.1 8 2.1 8-2.1 8 2.1 8 0 8-2.1 8 2.1 8-2.1 8 2.1 8-2.1 8 2.1 0 17.2-88 0z"
+                                        },
+                                        "T:Ztj6g/T:exzF4": {
+                                          "geometry": "M0 14.8l8-2.1 8 2.1 8-2.1 8 2.1 8 0 8-2.1 8 2.1 8-2.1 8 2.1 8-2.1 8 2.1"
+                                        },
+                                        "T:ehAZV": {
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "dm2H2",
+                                              "name": "趋势图标",
+                                              "width": 14,
+                                              "height": 14,
+                                              "library": "lucide",
+                                              "icon": "minus",
+                                              "fill": "$T:color-text-secondary"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "Q6EMp",
+                                              "name": "变化",
+                                              "fill": "$T:color-text-secondary",
+                                              "fontFamily": "$T:font-family-sans",
+                                              "fontSize": "$T:font-size-xs",
+                                              "fontWeight": "$T:font-weight-medium",
+                                              "lineHeight": "$T:line-height-normal",
+                                              "content": "持平"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "SVd5G",
+                                              "name": "对比",
+                                              "fill": "$T:color-text-secondary",
+                                              "fontFamily": "$T:font-family-sans",
+                                              "fontSize": "$T:font-size-xs",
+                                              "fontWeight": "$T:font-weight-regular",
+                                              "lineHeight": "$T:line-height-normal",
+                                              "content": "比上月"
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v0kEI",
+                      "name": "格 加载中",
+                      "width": 276,
+                      "layout": "vertical",
+                      "gap": "$T:space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Y3UdA",
+                          "name": "状态名",
+                          "fill": "$T:color-text-secondary",
+                          "fontFamily": "$T:font-family-sans",
+                          "fontSize": "$T:font-size-xs",
+                          "fontWeight": "$T:font-weight-regular",
+                          "lineHeight": "$T:line-height-normal",
+                          "content": "加载中"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "I7gTFH",
+                          "name": "loading",
+                          "width": 276,
+                          "reusable": {
+                            "trend": "loading"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "mIz5V",
+                              "type": "ref",
+                              "ref": "T:xzHx5",
+                              "name": "卡片",
+                              "width": "fill_container",
+                              "variant": {
+                                "type": "plain",
+                                "state": "default"
+                              },
+                              "descendants": {
+                                "T:ebavX": {
+                                  "height": 126,
+                                  "justifyContent": "center",
+                                  "gap": "$T:space-2",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "id": "V0slOa",
+                                      "name": "骨架 1",
+                                      "width": 72,
+                                      "height": 14,
+                                      "fill": "$T:color-border-subtle",
+                                      "cornerRadius": "$T:radius-sm"
+                                    },
+                                    {
+                                      "type": "rectangle",
+                                      "id": "PYWXh",
+                                      "name": "骨架 2",
+                                      "width": 128,
+                                      "height": 28,
+                                      "fill": "$T:color-border-subtle",
+                                      "cornerRadius": "$T:radius-sm"
+                                    },
+                                    {
+                                      "type": "rectangle",
+                                      "id": "U0ILZr",
+                                      "name": "骨架 3",
+                                      "width": 104,
+                                      "height": 14,
+                                      "fill": "$T:color-border-subtle",
+                                      "cornerRadius": "$T:radius-sm"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }
