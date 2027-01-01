@@ -2,65 +2,40 @@
 
 移动端不随长相变的行为。设计稿画不出来，所以写成文字，组件库照这一份做，长相见[设计说明](../../design/mobile/README.md)。
 
-基础库 `@ui/base-native` 只放写任何组件都用得上的底层能力，组件自己的逻辑放在组件库，怎么分见[移动端的基础库放什么](../structure.md#移动端的基础库放什么)。下面有些节是组件自己的逻辑，代码正在从基础库移到组件库，每一节以开头写的文件为准。
+基础库 `@ui/base-native` 只放写任何组件都用得上的底层能力，组件自己的逻辑放在组件库，怎么分见[移动端的基础库放什么](../structure.md#移动端的基础库放什么)。所以这份规格也分两部分：[基础库的行为](#基础库的行为)和[组件的行为](#组件的行为)。
 
 ## 这份规格怎么写
 
 - **写什么**：每项行为在什么情况下发生什么，例如返回键一次退几步、拖过多少松手才关闭、键盘弹出后谁让位。换个长相也不变的才写进来，设计说明里和长相无关的规则也挪到这里。
-- **不写什么**：时长、缓动、宽度上限、颜色这类随长相变的数值，留在设计说明里，由组件库传给基础库。
+- **不写什么**：时长、缓动、宽度上限、颜色这类随长相变的数值，留在设计说明里，代码写在组件里。
 - **怎么核对**：能算的写成测试，放在 `test/`，例如出现和离开各用哪一档时长；要看的在展示应用里用没有样式的方块演示，不依赖组件库。
-- **参数的说明**写在源码的类型上，这里不重复，只写行为。每一节开头列出它在哪个文件，从 `packages/base-native/src/` 写起。
-- **改接口**：对外的名字、参数和返回值，改名或删掉都算不兼容，组件库要一起改。加一个可以不传的参数不算。
+- **参数的说明**写在源码的类型上，这里不重复，只写行为。每一节开头列出它在哪个文件：基础库的从 `packages/base-native/src/` 写起，组件的从 `packages/mobile/src/` 写起。
+- **改接口**：基础库对外的名字、参数和返回值，改名或删掉都算不兼容，组件库要一起改。加一个可以不传的参数不算。
 
 ## 入口
 
 源码在 `packages/base-native/src/`，按行为分目录，怎么分见[目录](../structure.md#基础库的源码)。引用时按文件名，不带目录，例如 `@ui/base-native/motion`。`haptics` 用到 `expo-haptics`，只有引用它的应用才要装。
 
-| 目录       | 入口              | 对外的                                                                                       |
-| ---------- | ----------------- | -------------------------------------------------------------------------------------------- |
-| `motion/`  | `motion`          | `createMotion`、`presenceTiming`，类型 `Motion`、`MotionConfig`、`Presence`                  |
-| `motion/`  | `crossfade`       | `Crossfade`                                                                                  |
-| `motion/`  | `collapse`        | `Collapse`                                                                                   |
-| `motion/`  | `delayed`         | `useDelayed`                                                                                 |
-| `motion/`  | `kept`            | `useKept`                                                                                    |
-| `motion/`  | `follow`          | `useFollow`                                                                                  |
-| `motion/`  | `swap-layer`      | `SwapLayer`                                                                                  |
-| `motion/`  | `progress`        | `useProgress`                                                                                |
-| `press/`   | `pressable`       | `usePressable`、`useTouchArea`、`sweptSideways`                                              |
-| `press/`   | `toggle`          | `useToggle`                                                                                  |
-| `press/`   | `switch`          | `useSwitch`                                                                                  |
-| `press/`   | `haptics`         | `haptic`、`setHaptics`                                                                       |
-| `input/`   | `text`            | `Text`                                                                                       |
-| `input/`   | `keyboard`        | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`                                       |
-| `input/`   | `text-input`      | `Input`、`InputBox`，类型 `InputInstance`                                                    |
-| `picker/`  | `calendar`        | `useCalendar`，类型 `CalendarRange`、`DayState`                                              |
-| `picker/`  | `slider`          | `useSlider`，类型 `SliderRange`                                                              |
-| `picker/`  | `wheel`           | `useWheel`、`useWheelRow`，类型 `WheelRows`、`ByDistance`                                    |
-| `picker/`  | `picker`          | `usePicker`，类型 `PickerSource`、`PickerNode`、`PickerTime`                                 |
-| `picker/`  | `date`            | `addDays`、`startOfMonth`、`dayNumber`、`weeksOf`、`snapMinutes`、`formatMonth`、`formatDay` |
-| `overlay/` | `overlay`         | `Overlay`、`OverlayScope`                                                                    |
-| `overlay/` | `sheet-drag`      | `useSheetDrag`、`useSheetList`，类型 `SheetList`                                             |
-| `overlay/` | `sheet-frame`     | `useSheetFrame`                                                                              |
-| `overlay/` | `menu-choice`     | `useMenuChoice`                                                                              |
-| `overlay/` | `dropdown`        | `useDropdown`                                                                                |
-| `overlay/` | `bubble`          | `useBubbleAnchor`、`useBubble`，类型 `BubbleShape`、`BubbleSide`、`BubbleTarget`             |
-| `overlay/` | `toast`           | `toast`、`Toasts`，类型 `ToastActions`、`ToastItem`、`ToastTask`、`ToastType`                |
-| `overlay/` | `long-press-menu` | `useLongPressMenu`、`placeMenu`，类型 `Box`、`MenuAlign`、`MenuSize`                         |
-| `page/`    | `sides`           | `contentSides`                                                                               |
-| `page/`    | `tab-strip`       | `useTabStrip`                                                                                |
-| `page/`    | `tab-scenes`      | `TabScenes`                                                                                  |
-| `page/`    | `carousel`        | `useCarousel`                                                                                |
-| `page/`    | `page-scroll`     | `usePageScroll`                                                                              |
-| `page/`    | `scrolled`        | `useScrolled`                                                                                |
-| `page/`    | `page-bars`       | `PageBars`、`usePageBars`，类型 `PageBarsState`                                              |
-| `page/`    | `environment`     | `Environment`、`useSurface`、`usePressed`、`useDisabled`，类型 `Surface`                     |
-| `list/`    | `open-row`        | `claimRow`、`releaseRow`、`touchRow`、`closeOpenRow`                                         |
-| `list/`    | `swipe-row`       | `useSwipeRow`，类型 `SwipeStage`                                                             |
-| `list/`    | `index-bar`       | `useIndexBar`                                                                                |
-| `list/`    | `pull-refresh`    | `PullRefresh`，类型 `PullPhase`                                                              |
-| `media/`   | `crop`            | `useCrop`，类型 `CropArea`                                                                   |
-| `media/`   | `image-load`      | `useImageLoad`                                                                               |
-| `media/`   | `file-size`       | `formatSize`                                                                                 |
+| 目录       | 入口         | 对外的                                                                                       |
+| ---------- | ------------ | -------------------------------------------------------------------------------------------- |
+| `motion/`  | `motion`     | `createMotion`、`presenceTiming`，类型 `Motion`、`MotionConfig`、`Presence`                  |
+| `motion/`  | `crossfade`  | `Crossfade`                                                                                  |
+| `motion/`  | `collapse`   | `Collapse`                                                                                   |
+| `motion/`  | `delayed`    | `useDelayed`                                                                                 |
+| `motion/`  | `kept`       | `useKept`                                                                                    |
+| `motion/`  | `follow`     | `useFollow`                                                                                  |
+| `motion/`  | `swap-layer` | `SwapLayer`                                                                                  |
+| `press/`   | `pressable`  | `usePressable`、`useTouchArea`、`sweptSideways`                                              |
+| `press/`   | `toggle`     | `useToggle`                                                                                  |
+| `press/`   | `haptics`    | `haptic`、`setHaptics`                                                                       |
+| `input/`   | `text`       | `Text`                                                                                       |
+| `input/`   | `keyboard`   | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`                                       |
+| `input/`   | `text-input` | `Input`、`InputBox`，类型 `InputInstance`                                                    |
+| `picker/`  | `date`       | `addDays`、`startOfMonth`、`dayNumber`、`weeksOf`、`snapMinutes`、`formatMonth`、`formatDay` |
+| `overlay/` | `overlay`    | `Overlay`、`OverlayScope`                                                                    |
+| `overlay/` | `sheet-drag` | `useSheetDrag`、`useSheetList`，类型 `SheetList`                                             |
+| `page/`    | `scrolled`   | `useScrolled`                                                                                |
+| `media/`   | `image-load` | `useImageLoad`                                                                               |
 
 `packages/base-native/examples/` 里是主要接口的用法示例，只做类型检查，不打进包。
 
@@ -70,12 +45,14 @@
 - **部件不带样式**：`Input`、`InputBox`、`Overlay` 这几个直接写成标签，样式和里面怎么排由组件库写。
 - **不带外观**：基础库里不出现类名、颜色值和字号，不引用 `nativewind`。要画东西的地方由组件库传进来，例如 `Overlay` 的 `backdrop`。
 - **动效的数值由组件库传**：组件库用 `createMotion` 做出一份动效，基础库里要放动画的部件都有一个 `motion` 参数收它。基础库里没有全局的动效设置。
-- **整个应用只有一份基础库**：弹层排队、轻提示这类状态是共用的。组件库把基础库写在 `peerDependencies` 里，由应用安装。
+- **整个应用只有一份基础库**：弹层排队的状态是共用的。组件库把基础库写在 `peerDependencies` 里，由应用安装。
 - **没有默认的文字**：画面上的文字都在组件库里。
-- **手势的返回值先取再用**：带手势的 hook 返回的整个对象不要写进动画样式里，先把要读的那个值取出来，例如 `const { touching } = crop`。整个带进去会把手势也复制到界面线程，开发版会打警告。
+- **手势的返回值先取再用**：带手势的 hook 返回的整个对象不要写进动画样式里，先把要读的那个值取出来，例如 `const { dragged } = drag`。整个带进去会把手势也复制到界面线程，开发版会打警告。
 - **worklet**：标记 `"worklet"` 单独占一行；`useAnimatedStyle` 这类调用不改名、不包一层再调用。应用的 Babel 插件靠这些认出要编译的函数，认不出来正式版才会崩。
 
-## 动效
+## 基础库的行为
+
+### 动效
 
 文件：`motion/motion.ts`，能算的部分在 `motion/internal/presence-timing.ts`。
 
@@ -98,7 +75,112 @@
 
 测试：`test/presence-timing.test.ts`。
 
-## 键盘
+### 原位换内容
+
+文件：`motion/crossfade.tsx`。`Button` 用它换加载的内容，换 `variant` 时也用，例如没成功换成 `danger`。
+
+`Crossfade` 在 `id` 变了的时候把里面的内容换掉：
+
+- 旧的用 `fast` 淡出，新的同时用 `normal` 淡入，和“离开快一档”是同一条规则。
+- 占多大由新的决定；旧的不占位置，保持原来的宽度，盖在同一块的正中间淡出。所以外面的大小可以跟着新内容变，长字换成短字时旧的也不会被挤得折行；这时它比新的宽，不想让它露到外面，就在容器上裁切。
+- 它自己不带容器，不替组件库多加一层：旧的那份按最近的父级居中。所以要放在只装它的容器里，例如按钮的内容区；和别的东西并排放在同一个父级里，旧的会淡出在整个父级的中间。
+- `id` 没变、只有内容变了（例如文字改了一个字），直接更新，不放动画。
+- 第一次出现不放动画。
+
+### 原位换成另一块
+
+文件：`motion/swap-layer.tsx`、`motion/kept.ts`。底部栏的批量操作换成“确认删除”时用它。
+
+和“原位换内容”的区别：那个是同一块里换字、换图标，这个是整块换掉，两块的高度可以差很多。
+
+- 几块各包一层 `SwapLayer`，放在同一个只装它们的父级里，同时只有一个 `visible`。
+- 出现的淡入并占位置；离开的淡出、不占位置，贴着父级的底边，所以底部的栏变高时下沿不动。
+- 离开的马上不能点，淡出途中沿用最后一次的内容。
+- 第一次出现也淡入。
+
+`useKept(open, value)` 单独留住离开时的内容，给不经过 `Overlay` 的用。传收到的参数本身，不传渲染时新建的对象。
+
+### 原位展开
+
+文件：`motion/collapse.tsx`。折叠面板、横幅用它。
+
+- 展开时高度从 0 长到内容那么高，收起时反过来，下面的内容跟着让位；用 `normal` 出现、`fast` 离开。
+- 内容一直是原来的高度，靠外面裁掉，不会被压扁或重新折行。收起放完以后内容卸载。
+- 一开始就展开的直接显示，不放动画。
+
+### 选中的标记跟着走
+
+文件：`motion/follow.ts`。标签栏的底色、标签页的指示条和分页指示器用它。
+
+`useFollow` 返回标记现在的位置：第一次、和原来没有选中时直接放好，之后换到别处才滑过去。位置还没量出来（`undefined`）先不动；负数是没有选中的。标记只跟选中的值走，按下时不抢跑，切换被拦下时才不会滑过去又退回来。
+
+### 等一会儿才出现
+
+文件：`motion/delayed.ts`。整页加载用它。
+
+`useDelayed(value, delay)` 等够时间才变成真，变回假不用等：很快就好的加载不闪一下。中途变回假再变成真，重新计时。等多久由组件库定。
+
+### 按压
+
+文件：`press/pressable.ts`，能算的部分在 `press/internal/press-state.ts`。
+
+`usePressable` 管一个能点的控件现在能不能点，返回 `inactive` 和要展开到 `Pressable` 上的属性。按下时画成什么样由组件库用 `Pressable` 自己的按下状态做，基础库不管；Android 不加水波纹。
+
+- **能不能点**：`disabled` 或 `loading`（正在做）时点了没有反应，`loading` 是免得做两遍。做完、没成功不归按压管：那是页面的业务，由页面换按钮的样子和 `onPress`。
+- **点按区域**：最小 48，两个系统一样。按画出来的实际高度算，不到 48 时四边各往外补上差的一半，例如高 32 的补 8，高 40 的补 4；项目用变量或类名改矮了也照样补够。还没量到高度的那一下按最矮的补，只会多不会少。四边要补得不一样的，例如挨着输入框的区号，在后面自己写 `hitSlop`。
+- **相邻的不要抢**：上下或左右挨着的两个控件，间隔要不小于（48 − 实际高）÷ 2，不然后一个补出来的区域会伸进前一个看得见的边缘里，点前一个的边缘记到后一个上。高 32 的至少隔 8，高 24 的至少隔 12。用变量或类名把控件改矮时，间隔要一起放大。间隔不到（48 − 实际高）时，两个补出来的区域还会互相重叠，重叠的地方点了算后一个。间隔不能改时自己写 `hitSlop`：相邻的一侧各补间隔的一半，少补的加到外侧，例如日历翻月的两个按钮。
+- **左右紧挨着的一排**：分段控件的每一段、日历的一天、评分的星星传 `packed`，点按区域只补上下，左右补了会伸进旁边那一个。宽度不到 48 的，宽度就是点按区域。
+- **不是按钮也要补够 48 的**：例如滑块的圆钮，用 `useTouchArea` 量高度，它返回上下左右各要补多少。
+- **没传 `onPress` 的行**：不是按钮，用 `View`，不展开这些属性，也没有点按区域。
+- **条目横着划过不算点击**：列表里的一条传 `row`，手指横着走过 10 再松手就不执行，斜着更偏竖的留给滚动。系统的 `Pressable` 只看手指有没有离开这一块，条目很宽，不处理就会误点。这时 `swept` 是真，按下的样子要一起去掉。按钮这类不是条目的不传。自己写手势的用 `sweptSideways` 判断，是同一条规则。
+- `inactive` 不等于画成禁用：正在做的时候按钮是转圈的样子，由组件库看自己的 `disabled` 和 `loading` 来画。
+
+测试：`test/press-state.test.ts`。
+
+### 点一下换一次
+
+文件：`press/toggle.ts`。开关、复选、折叠面板、密码框的眼睛用它。
+
+`useToggle(on, onToggle)` 返回写在 `onPress` 上的函数，每点一下把要变成的那个交给 `onToggle`。不要自己写 `onPress={() => onValueChange(!value)}`：连点得比画面更新还快时，第二下看到的还是旧的，两次都往同一边切，就少算一次。外面没有采纳时，下一次仍从画面上的算。
+
+### 震动
+
+文件：`press/haptics.ts`，单独一个入口。
+
+- 只在这几种时机震，普通按钮、切换页面、滚动和打字都不震：
+
+  | 时机         | 什么时候                     | iOS                   | Android                      |
+  | ------------ | ---------------------------- | --------------------- | ---------------------------- |
+  | `tick`       | 选择器滚过一格、索引条换字母 | Selection             | `SEGMENT_TICK`               |
+  | `threshold`  | 下拉到可以松手、左滑过一半   | Impact，light         | `GESTURE_THRESHOLD_ACTIVATE` |
+  | `long-press` | 长按弹出菜单                 | Impact，medium        | `LONG_PRESS`                 |
+  | `detect`     | 扫到码                       | Impact，light         | `CONFIRM`                    |
+  | `success`    | 重要的提交成功               | Notification，success | `CONFIRM`                    |
+  | `error`      | 重要的提交失败               | Notification，error   | `REJECT`                     |
+
+- 只用系统预设的震动，跟随手机的震动开关，不自己写时长。设备不支持时忽略，不报错。`expo-haptics` 没有 `GESTURE_THRESHOLD_ACTIVATE`，默认做法用同一组里的 `GESTURE_START`。
+- **基础库里的手势自己不震**，只通过回调告诉组件库到了时机，震不震由组件库决定，组件库调用 `haptic(时机)`。
+- **项目有自己的震动封装**：应用启动时 `setHaptics(handler)` 登记，之后都交给它；不登记就用上表的默认做法，默认做法用 `expo-haptics`。
+- 结果不能只靠震动表示，要同时有文字或图标。
+
+### 文字
+
+文件：`input/text.tsx`。字号固定，不跟随系统的字号设置。组件库包一层加上自己的样式再用，应用用组件库的那一个。
+
+### 输入
+
+文件：`input/text-input.tsx`。
+
+`Input` 是系统的 `TextInput`，属性都一样，单行多行都能用；`InputBox` 是包住它的框，框里还有标签、图标、按钮时用。标签放在哪里、要不要给提示文字让位、描边怎么画、出错是什么样子由组件库定。
+
+- **点哪里都能输入**：点 `InputBox` 里任何地方都让里面的 `Input` 开始输入；`editable` 是假或者 `readOnly` 时不能。框不到 48 高时上下补够点按区域，按画出来的实际高度算，和“按压”同一条规则；左右已经够宽，不补。一个框里只放一个 `Input`。
+- **焦点**：`onFocusChange` 开始输入时给 true，结束时给 false，先于 `onFocus`、`onBlur` 调用。`ref` 拿到的是系统的输入框；组件库自己的文本框只给使用方 `focus`。
+- **自动聚焦**：`autoFocus` 在浮层里也能弹出键盘，见“键盘”的 `useAutoFocus`。
+- **字号固定**：不跟随系统的字号设置。
+- **iOS 的单行输入框**：系统会按行高把文字压到底部，所以把行高设为 0，也就是不限制；多行的不管。
+- **框里自己的按钮**（清空、显示密码、区号）是单独的控件；框禁用或只读时要不要跟着不能点，由放按钮的一方决定。区号这类业务内容由应用拼好放进来。
+
+### 键盘
 
 文件：`input/keyboard.ts`。
 
@@ -110,7 +192,7 @@
 - **`useAutoFocus(ref, autoFocus)`**：一出现就开始输入。`Input` 已经用了它，直接用系统的 `TextInput` 时才自己写，返回值传给它的 `autoFocus`：Android 上浮层刚出现时系统不给它键盘，只有光标，要等窗口能弹键盘了再聚焦。只看刚出现的那一下，之后 `autoFocus` 再变不管。
 - 所在的窗口能不能弹键盘由 `Overlay` 告诉它，见“浮层”；写在页面里的一直是能。
 
-## 浮层排队
+### 浮层排队
 
 文件：`overlay/internal/overlay-queue.ts`，只给 `Overlay` 用，不对外。
 
@@ -131,7 +213,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 测试：`test/overlay-queue.test.ts`。
 
-## 浮层
+### 浮层
 
 文件：`overlay/overlay.tsx`。组件库各包一层，传自己的 `motion` 和遮罩。
 
@@ -149,7 +231,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 - **手势**：浮层是单独的窗口，里面的手势有自己的根，组件库不用再包一层。
 - **系统栏**：Android 上铺到状态栏和导航栏后面，遮罩盖得住它们；安全区由里面的内容自己让开。
 
-## 拖动关闭
+### 拖动关闭
 
 文件：`overlay/sheet-drag.ts`，能算的部分在 `overlay/internal/sheet-release.ts`。底部弹层、操作菜单和侧边抽屉用它。
 
@@ -174,25 +256,56 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 测试：`test/sheet-release.test.ts`。
 
-## 底部面板的排布
+### 滚过没有
 
-文件：`overlay/sheet-frame.ts`，能算的部分在 `overlay/internal/sheet-size.ts`。底部弹层和操作菜单用它，停在三档的面板只用左右让位的部分。
+文件：`page/scrolled.ts`。
+
+`useScrolled` 返回滚过一段没有，只在跨过那一下才重新渲染；换掉滚动的内容时调用 `reset`。组件库的 `Page` 已经用上了，自己拼滚动页面时才用。
+
+### 图片加载
+
+文件：`media/image-load.ts`。
+
+- `useImageLoad` 分三步：`loading`、`loaded`、`error`。换了图或重试时回到 `loading` 并重新加载；地址还没拿到（`null`）一直算 `loading`。
+- 占位和失败时画什么由组件库定；失败时要能重试。
+
+### 日期
+
+文件：`picker/date.ts`。按手机所在时区的年、月、日算，不加减毫秒：有夏令时的地方一天不一定是 24 小时。日历从周一开始。
+
+测试：`test/date.test.ts`。
+
+## 组件的行为
+
+代码在组件库里。`parts/` 里的只给组件用，不对外；`common/` 里的按 `@ui/mobile/` 加文件名引用。
+
+### 弹层和对话框里的规矩
+
+这几条要靠组件自己的结构，写新的组件时照做：
+
+- **对话框忙的时候不能走**：主要按钮正在做时，返回键不响应，次要按钮不能点，免得关掉以后不知道做成没有。弹层的次要按钮也一样，但弹层还能关掉。
+- **对话框点遮罩不关**：返回键等于次要按钮，没有次要按钮就不响应。
+- **浮层里的滚动区**：`keyboardShouldPersistTaps="handled"`，键盘开着时点里面的按钮一次就生效，不会先被收键盘用掉；`bounces={false}`，内容不长时拉不动；不撑高、能缩（`flexGrow: 0`，`flexShrink: 1`），内容少时面板跟着矮，键盘弹出时跟着缩。
+
+### 底部面板的排布
+
+文件：`parts/sheet-frame.ts`，能算的部分在 `parts/sheet-size.ts`。底部弹层和操作菜单用它，停在三档的面板只用左右让位的部分。
 
 `useSheetFrame` 管从底部滑入的面板放在哪、最大多大，写在 `Overlay` 的 `children` 里面，和 `useSheetDrag` 一起用。它返回三层的属性：铺满浮层的 `container`、滑动的 `slide`、画出来的面板 `panel`。
 
 - **贴底、居中**：面板贴着屏幕底边。面板以外的空处不接点按，点了落到遮罩上。
 - **最高**：屏幕高的九成，并且不进顶部安全区，两个里取矮的。内容更多时由里面的滚动区滚。
 - **键盘**：浮层的 `avoidKeyboard` 打开时，键盘弹出后面板停在键盘上面；剩下的高度不够就跟着变矮，标题和关闭按钮不会顶到屏幕外面。能变矮的是里面的滚动区，所以它要能缩。
-- **最宽**：屏幕比 `widest` 宽时，面板就是 `widest` 宽，居中。多宽由组件库定。
+- **最宽**：屏幕比 `widest` 宽时，面板就是 `widest` 宽，居中。多宽由组件定。
 - **左右安全区**：居中以后两边空出来的够让开就不再让，不够的部分才让里面的内容往里收，例如合上的 iPhone Duo。面板的底色照样铺到边。
-- **往下多铺**：面板要往屏幕底边以下再伸 `below` 这么高：iOS 27 的键盘上面两个角是圆的，不伸的话角上会露出后面的遮罩。怎么画由组件库定，颜色和面板一样。
-- 按整个窗口的宽高算，不看弹层写在并排的哪一栏里。安全区由组件库读好传进来，基础库不依赖读安全区的库；底部的安全区由组件库在面板里面留。
+- **往下多铺**：面板要往屏幕底边以下再伸 `below` 这么高：iOS 27 的键盘上面两个角是圆的，不伸的话角上会露出后面的遮罩。怎么画由组件定，颜色和面板一样。
+- 按整个窗口的宽高算，不看弹层写在并排的哪一栏里。安全区由组件读好传进来；底部的安全区由组件在面板里面留。
 
 测试：`test/sheet-size.test.ts`。
 
-## 从菜单里选一项
+### 从菜单里选一项
 
-文件：`overlay/menu-choice.ts`，能算的部分在 `overlay/internal/choice-once.ts`。操作菜单用它。
+文件：`parts/menu-choice.ts`，能算的部分在 `parts/choice-once.ts`。操作菜单用它。
 
 `useMenuChoice` 返回点了一项时调用的 `choose` 和传给 `Overlay` 的 `onClosed`：
 
@@ -203,9 +316,9 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 测试：`test/choice-once.test.ts`。
 
-## 下拉面板
+### 下拉面板
 
-文件：`overlay/dropdown.ts`。下拉筛选用它。
+文件：`parts/use-dropdown.ts`。下拉筛选用它。
 
 `useDropdown` 管从一条栏的下沿往下展开的面板。它不是浮层，不用 `Overlay`：只盖住内容区，上面那条栏露着，照样能点，换一项时面板不用先收起。
 
@@ -214,22 +327,22 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 - 点遮罩和 Android 返回键都调用 `onClose`。返回键先收面板，不退页面。
 - 正在收起时不再响应，按钮不会被点第二次。
 
-## 气泡
+### 气泡
 
-文件：`overlay/bubble.ts`，能算的部分在 `overlay/internal/bubble-place.ts`。气泡提示用它。
+文件：`parts/use-bubble.ts`，能算的部分在 `parts/bubble-position.ts`。气泡提示用它。
 
-`useBubbleAnchor` 在打开时量目标在屏幕上的位置，量到了才打开浮层；`useBubble` 算气泡放在哪、箭头指着哪。箭头多大、离边多远由组件库用 `shape` 传。
+`useBubbleAnchor` 在打开时量目标在屏幕上的位置，量到了才打开浮层；`useBubble` 算气泡放在哪、箭头指着哪。箭头多大、离边多远由组件用 `shape` 传。
 
 - 想放的那一边放不下、对面放得下，就换到对面；两边都放不下还放在想放的那一边。
 - 气泡对准目标的正中间。目标靠边时气泡往里让，箭头仍然指着目标，但不伸进气泡的圆角里。
 - 上下要让开安全区，左右离屏幕边缘至少 `margin`。
 - 打开以后目标又移动的，不跟着走。
 
-测试：`test/bubble-place.test.ts`。
+测试：`test/bubble-position.test.ts`。
 
-## 轻提示
+### 轻提示
 
-文件：`overlay/toast.tsx`，能算的部分在 `overlay/internal/toast-queue.ts`。
+文件：`parts/toasts.tsx`，能算的部分在 `parts/toast-queue.ts`。
 
 `toast` 在任意地方触发，`Toasts` 是显示的地方，整个应用只放一个。
 
@@ -240,114 +353,33 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 测试：`test/toast-queue.test.ts`。
 
-## 等一会儿才出现
+### 数字步进器
 
-文件：`motion/delayed.ts`。整页加载用它。
-
-`useDelayed(value, delay)` 等够时间才变成真，变回假不用等：很快就好的加载不闪一下。中途变回假再变成真，重新计时。等多久由组件库定。
-
-## 弹层和对话框里的规矩
-
-这几条要靠组件自己的结构，代码写在组件库里，写新的组件时照做：
-
-- **对话框忙的时候不能走**：主要按钮正在做时，返回键不响应，次要按钮不能点，免得关掉以后不知道做成没有。弹层的次要按钮也一样，但弹层还能关掉。
-- **对话框点遮罩不关**：返回键等于次要按钮，没有次要按钮就不响应。
-- **浮层里的滚动区**：`keyboardShouldPersistTaps="handled"`，键盘开着时点里面的按钮一次就生效，不会先被收键盘用掉；`bounces={false}`，内容不长时拉不动；不撑高、能缩（`flexGrow: 0`，`flexShrink: 1`），内容少时面板跟着矮，键盘弹出时跟着缩。
-
-## 原位换内容
-
-文件：`motion/crossfade.tsx`。`Button` 用它换加载的内容，换 `variant` 时也用，例如没成功换成 `danger`。
-
-`Crossfade` 在 `id` 变了的时候把里面的内容换掉：
-
-- 旧的用 `fast` 淡出，新的同时用 `normal` 淡入，和“离开快一档”是同一条规则。
-- 占多大由新的决定；旧的不占位置，保持原来的宽度，盖在同一块的正中间淡出。所以外面的大小可以跟着新内容变，长字换成短字时旧的也不会被挤得折行；这时它比新的宽，不想让它露到外面，就在容器上裁切。
-- 它自己不带容器，不替组件库多加一层：旧的那份按最近的父级居中。所以要放在只装它的容器里，例如按钮的内容区；和别的东西并排放在同一个父级里，旧的会淡出在整个父级的中间。
-- `id` 没变、只有内容变了（例如文字改了一个字），直接更新，不放动画。
-- 第一次出现不放动画。
-
-## 原位换成另一块
-
-文件：`motion/swap-layer.tsx`、`motion/kept.ts`。底部栏的批量操作换成“确认删除”时用它。
-
-和“原位换内容”的区别：那个是同一块里换字、换图标，这个是整块换掉，两块的高度可以差很多。
-
-- 几块各包一层 `SwapLayer`，放在同一个只装它们的父级里，同时只有一个 `visible`。
-- 出现的淡入并占位置；离开的淡出、不占位置，贴着父级的底边，所以底部的栏变高时下沿不动。
-- 离开的马上不能点，淡出途中沿用最后一次的内容。
-- 第一次出现也淡入。
-
-`useKept(open, value)` 单独留住离开时的内容，给不经过 `Overlay` 的用。传收到的参数本身，不传渲染时新建的对象。
-
-## 按压
-
-文件：`press/pressable.ts`，能算的部分在 `press/internal/press-state.ts`。
-
-`usePressable` 管一个能点的控件现在能不能点，返回 `inactive` 和要展开到 `Pressable` 上的属性。按下时画成什么样由组件库用 `Pressable` 自己的按下状态做，基础库不管；Android 不加水波纹。
-
-- **能不能点**：`disabled` 或 `loading`（正在做）时点了没有反应，`loading` 是免得做两遍。做完、没成功不归按压管：那是页面的业务，由页面换按钮的样子和 `onPress`。
-- **点按区域**：最小 48，两个系统一样。按画出来的实际高度算，不到 48 时四边各往外补上差的一半，例如高 32 的补 8，高 40 的补 4；项目用变量或类名改矮了也照样补够。还没量到高度的那一下按最矮的补，只会多不会少。四边要补得不一样的，例如挨着输入框的区号，在后面自己写 `hitSlop`。
-- **相邻的不要抢**：上下或左右挨着的两个控件，间隔要不小于（48 − 实际高）÷ 2，不然后一个补出来的区域会伸进前一个看得见的边缘里，点前一个的边缘记到后一个上。高 32 的至少隔 8，高 24 的至少隔 12。用变量或类名把控件改矮时，间隔要一起放大。间隔不到（48 − 实际高）时，两个补出来的区域还会互相重叠，重叠的地方点了算后一个。间隔不能改时自己写 `hitSlop`：相邻的一侧各补间隔的一半，少补的加到外侧，例如日历翻月的两个按钮。
-- **左右紧挨着的一排**：分段控件的每一段、日历的一天、评分的星星传 `packed`，点按区域只补上下，左右补了会伸进旁边那一个。宽度不到 48 的，宽度就是点按区域。
-- **不是按钮也要补够 48 的**：例如滑块的圆钮，用 `useTouchArea` 量高度，它返回上下左右各要补多少。
-- **没传 `onPress` 的行**：不是按钮，用 `View`，不展开这些属性，也没有点按区域。
-- **条目横着划过不算点击**：列表里的一条传 `row`，手指横着走过 10 再松手就不执行，斜着更偏竖的留给滚动。系统的 `Pressable` 只看手指有没有离开这一块，条目很宽，不处理就会误点。这时 `swept` 是真，按下的样子要一起去掉。按钮这类不是条目的不传。自己写手势的用 `sweptSideways` 判断，是同一条规则。
-- `inactive` 不等于画成禁用：正在做的时候按钮是转圈的样子，由组件库看自己的 `disabled` 和 `loading` 来画。
-
-测试：`test/press-state.test.ts`。
-
-## 输入
-
-文件：`input/text-input.tsx`。
-
-`Input` 是系统的 `TextInput`，属性都一样，单行多行都能用；`InputBox` 是包住它的框，框里还有标签、图标、按钮时用。标签放在哪里、要不要给提示文字让位、描边怎么画、出错是什么样子由组件库定。
-
-- **点哪里都能输入**：点 `InputBox` 里任何地方都让里面的 `Input` 开始输入；`editable` 是假或者 `readOnly` 时不能。框不到 48 高时上下补够点按区域，按画出来的实际高度算，和“按压”同一条规则；左右已经够宽，不补。一个框里只放一个 `Input`。
-- **焦点**：`onFocusChange` 开始输入时给 true，结束时给 false，先于 `onFocus`、`onBlur` 调用。`ref` 拿到的是系统的输入框；组件库自己的文本框只给使用方 `focus`。
-- **自动聚焦**：`autoFocus` 在浮层里也能弹出键盘，见“键盘”的 `useAutoFocus`。
-- **字号固定**：不跟随系统的字号设置。
-- **iOS 的单行输入框**：系统会按行高把文字压到底部，所以把行高设为 0，也就是不限制；多行的不管。
-- **框里自己的按钮**（清空、显示密码、区号）是单独的控件；框禁用或只读时要不要跟着不能点，由放按钮的一方决定。区号这类业务内容由应用拼好放进来。
-
-## 点一下换一次
-
-文件：`press/toggle.ts`。开关、复选、折叠面板、密码框的眼睛用它。
-
-`useToggle(on, onToggle)` 返回写在 `onPress` 上的函数，每点一下把要变成的那个交给 `onToggle`。不要自己写 `onPress={() => onValueChange(!value)}`：连点得比画面更新还快时，第二下看到的还是旧的，两次都往同一边切，就少算一次。外面没有采纳时，下一次仍从画面上的算。
-
-## 开关
-
-文件：`press/switch.ts`。
-
-`useSwitch` 返回展开到 `Pressable` 上的属性，`loading` 时不能点。圆钮怎么走由组件库用“选中的标记跟着走”做。
-
-## 数字步进器
-
-文件：组件库的 `form/stepper.tsx`，能算的部分在 `parts/stepper-value.ts`。
+文件：`form/stepper.tsx`，能算的部分在 `parts/stepper-value.ts`。
 
 - 中间的数字能直接输入，只认数字。输到范围内马上交出去：Android 收起键盘后焦点还在，等离开才交的话，直接点保存会拿到旧的数。超出范围的离开时收回来；清空后离开，保留原来的数。
 - 输到一半就点加减，从刚输入的数算起。到了上下限，那一边不能点。
 
 测试：`test/form-values.test.ts`。
 
-## 验证码的输入
+### 验证码的输入
 
-文件：组件库的 `form/otp-field.tsx`，能算的部分在 `parts/otp-digits.ts`。
+文件：`form/otp-field.tsx`，能算的部分在 `parts/otp-digits.ts`。
 
 - 真正的输入框只有一个，透明地盖在格子上。只留数字、不超过位数（粘贴的内容可能带空格和文字），填满时调用一次 `onComplete`，出错时保留已填的；光标一直在最后，删除从最后一格删起。
 
 测试：`test/form-values.test.ts`。
 
-## 搜索框
+### 搜索框
 
-文件：组件库的 `form/search-field.tsx`。
+文件：`form/search-field.tsx`。
 
 - **清除**：有字并且能改时才出现，点了清空，接着输入。
 - **取消**：正在输入、并且没有关掉 `cancelable` 时出现。点了先清空、收起键盘，再调用 `onCancel`。
 
-## 日历
+### 日历
 
-文件：`picker/calendar.ts`，能算的部分在 `picker/internal/calendar-days.ts`。
+文件：`parts/use-calendar.ts`，能算的部分在 `parts/calendar-days.ts`。
 
 - 一开始看选中那天所在的月；没选时看今天，今天在范围外就看离它近的那一头。选中的从外面换到别的月份时翻过去。
 - 超出 `min`、`max` 的日子不能选，也翻不过去；`isDisabled` 单独禁用某些天。
@@ -355,63 +387,25 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 测试：`test/calendar-days.test.ts`。
 
-## 文字
+### 宽屏时的边距
 
-文件：`input/text.tsx`。字号固定，不跟随系统的字号设置。组件库包一层加上自己的样式再用，应用用组件库的那一个。
+文件：`parts/content-sides.ts`。
 
-## 震动
-
-文件：`press/haptics.ts`，单独一个入口。
-
-- 只在这几种时机震，普通按钮、切换页面、滚动和打字都不震：
-
-  | 时机         | 什么时候                     | iOS                   | Android                      |
-  | ------------ | ---------------------------- | --------------------- | ---------------------------- |
-  | `tick`       | 选择器滚过一格、索引条换字母 | Selection             | `SEGMENT_TICK`               |
-  | `threshold`  | 下拉到可以松手、左滑过一半   | Impact，light         | `GESTURE_THRESHOLD_ACTIVATE` |
-  | `long-press` | 长按弹出菜单                 | Impact，medium        | `LONG_PRESS`                 |
-  | `detect`     | 扫到码                       | Impact，light         | `CONFIRM`                    |
-  | `success`    | 重要的提交成功               | Notification，success | `CONFIRM`                    |
-  | `error`      | 重要的提交失败               | Notification，error   | `REJECT`                     |
-
-- 只用系统预设的震动，跟随手机的震动开关，不自己写时长。设备不支持时忽略，不报错。`expo-haptics` 没有 `GESTURE_THRESHOLD_ACTIVATE`，默认做法用同一组里的 `GESTURE_START`。
-- **基础库里的手势自己不震**，只通过回调告诉组件库到了时机，震不震由组件库决定，组件库调用 `haptic(时机)`。
-- **项目有自己的震动封装**：应用启动时 `setHaptics(handler)` 登记，之后都交给它；不登记就用上表的默认做法，默认做法用 `expo-haptics`。
-- 结果不能只靠震动表示，要同时有文字或图标。
-
-## 原位展开
-
-文件：`motion/collapse.tsx`。折叠面板、横幅用它。
-
-- 展开时高度从 0 长到内容那么高，收起时反过来，下面的内容跟着让位；用 `normal` 出现、`fast` 离开。
-- 内容一直是原来的高度，靠外面裁掉，不会被压扁或重新折行。收起放完以后内容卸载。
-- 一开始就展开的直接显示，不放动画。
-
-## 宽屏时的边距
-
-文件：`page/sides.ts`。
-
-`contentSides` 算内容左右各让出多少：所在的那一块不到 `wide` 宽时铺满，够宽时最宽 `widest` 并居中；有左右安全区时让开，居中已经让够的不再多让；最后加上内容自己的边距。按所在的那一栏算，不看整个窗口。两个宽度由组件库定，安全区由组件库读好传进来。
+`contentSides` 算内容左右各让出多少：所在的那一块不到 `wide` 宽时铺满，够宽时最宽 `widest` 并居中；有左右安全区时让开，居中已经让够的不再多让；最后加上内容自己的边距。按所在的那一栏算，不看整个窗口。两个宽度由组件定，安全区由组件读好传进来。
 
 测试：`test/sides.test.ts`。
 
-## 选中的标记跟着走
+### 一排标签
 
-文件：`motion/follow.ts`。标签栏的底色、标签页的指示条和分页指示器用它。
-
-`useFollow` 返回标记现在的位置：第一次、和原来没有选中时直接放好，之后换到别处才滑过去。位置还没量出来（`undefined`）先不动；负数是没有选中的。标记只跟选中的值走，按下时不抢跑，切换被拦下时才不会滑过去又退回来。
-
-## 一排标签
-
-文件：`page/tab-strip.ts`。标签页用它。
+文件：`parts/use-tab-strip.ts`。标签页用它。
 
 `useTabStrip` 量每一项的位置，指示条按上一节的规则走到选中那一项的正中间。一排放不下、能横向滚动时，把选中的滚到中间，两边的都露出来；第一次直接放好，之后滑过去。标签的文字变长变短，指示条跟着调整。
 
-## 标签栏换页
+### 标签栏换页
 
-文件：`page/tab-scenes.tsx`，能算的部分在 `page/internal/scene-direction.ts`。`TabPages` 用它。
+文件：`parts/tab-scenes.tsx`，能算的部分在 `parts/scene-direction.ts`。`TabPages` 用它。
 
-- 换到右边的一项，新页面从右边移入并淡入，旧页面往左让开并淡出；换到左边的反过来。各移多远由组件库定。
+- 换到右边的一项，新页面从右边移入并淡入，旧页面往左让开并淡出；换到左边的反过来。各移多远由组件定。
 - 打开过的页面一直留着，只是不画，滚动位置和填了一半的内容不丢；没打开过的不先渲染。
 - 旧页面马上不能点。第一次显示不放动画。
 - 打开“减弱动态效果”以后只淡入淡出，不移动。
@@ -422,58 +416,68 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 测试：`test/scene-direction.test.ts`。
 
-## 轮播
+### 轮播
 
-文件：`page/carousel.ts`，能算的部分在 `page/internal/carousel-stops.ts`。
+文件：`parts/use-carousel.ts`，能算的部分在 `parts/carousel-stops.ts`。
 
 - **翻页**：左右滑，滑得再快也只翻一张，停下时对齐。最后一张不够宽时停在滚得到的最右边。转屏、展开折叠屏以后还停在原来那张；图片变少了停在最后一张。
 - **自动翻**：传了 `stay` 才翻，翻到最后回到第一张。手指按着时停；自己翻过一次以后就不再自动翻。应用在后台、轮播滚出屏幕、只有一张、打开“减弱动态效果”时不翻。
 
 测试：`test/carousel-stops.test.ts`。
 
-## 滚动的页面
+### 滚动的页面
 
-文件：`page/page-scroll.ts`、`page/scrolled.ts`。
+文件：`parts/use-page-scroll.ts`、`parts/page-bars.tsx`。
 
-`usePageScroll` 管“上面一条栏、中间滚动、下面一条栏”的页面怎么滚，两条栏和页面长什么样由组件库画：
+`usePageScroll` 管“上面一条栏、中间滚动、下面一条栏”的页面怎么滚，两条栏和页面长什么样由组件画：
 
 - **正在填的那一项滚出来**：键盘弹出、换到另一项、多行文本越写越高时，正在填的那一项整个露出来，已经看得到就不动。一项太高、放不下时只管输入框。内容要一项一块直接放在滚动区里，再包一层就认不出是哪一项。
 - **弹层里的输入框不管**：不在这一页里的不滚。
 - **键盘**：底部没有固定的栏时页面自己让开；有的话由那条栏让开。拖动内容就收起键盘，键盘开着时点里面的按钮一次就生效。
 - **两条栏**：滚过 `scrolledAfter` 以后 `scrolled` 是真，顶部栏换样子；下面还有内容时 `covering` 是真，底部的栏画上边缘。
-- 只要“滚过没有”的页面单独用 `useScrolled`；换掉滚动的内容时调用 `reset`。
-
-文件：`page/page-bars.tsx`。
 
 页面的两条栏是使用方自己放进去的，页面不知道里面是哪个组件，`scrolled`、`covering` 这两件事经 `PageBars` 往下传：
 
 - 页面用 `PageBars` 把上面那一块、下面那一块分别包起来，各传各的：上面传 `scrolled`，下面传 `covering`。
 - 栏用 `usePageBars` 读。使用方自己传了 `scrolled` 或 `covering` 的以传的为准；外面没有 `PageBars` 时两样都是 `undefined`，栏当作没滚过、下面没有内容。
-- 只管这两样。标题怎么淡入、底色是什么由组件库画。
+- 只管这两样。标题怎么淡入、底色是什么由组件画。
 
-## 容器告诉内容的三件事
+### 容器告诉内容的三件事
 
-文件：`page/environment.tsx`。
+文件：`common/environment.tsx`。
 
 容器里放什么由使用方定，放进去的东西要知道自己在什么上面，才不用使用方一个个去传。`Environment` 往下传三件事，各走各的，里面的用 `useSurface`、`usePressed`、`useDisabled` 读：
 
 - **底色 `surface`**：`page` 是页面色，`surface` 是白色的面板，`sunken` 是凹陷的底色，`image` 是封面图、地图这类还要看的图，`media` 是相机、全屏看图这类整屏的画面。最外面没有 `Environment` 时是 `page`。不传就沿用外面的。
 - **按下 `pressed`**：整块能点的容器按下时是真。不传就沿用外面的。
 - **禁用 `disabled`**：容器禁用时是真。外面已经禁用的，里面传 `false` 也还是禁用。
-- 基础库只管传，不决定拿它做什么。哪种底色上换成什么样、按下和禁用时变成什么颜色，由组件库定。
+- 这里只管传，不决定拿它做什么。哪种底色上换成什么样、按下和禁用时变成什么颜色，由各个组件定。
 - 浮层的内容画在另一处，读不到打开它的那个容器的环境：弹层、对话框的面板自己给出底色。
 
-## 手势的共同规则
+### 进度
 
-下面八节是手势。
+文件：`common/use-progress.ts`，对外是 `@ui/mobile/use-progress`。进度条、环形进度用它，应用自己画进度时也用它。
 
-- **基础库管什么**：怎么认出手势、跟到哪里、松手去哪。多大、什么颜色、按下时变成什么样由组件库定；尺寸要参与计算的，例如圆钮的直径、按钮的宽度，由组件库传进来。
-- **跟手的动作不跟随“减弱动态效果”**，松手以后的归位用组件库的 `move`，会跟随。
-- **震动**：只通过回调告诉组件库到了时机，见“震动”。推回去再过一次线，会再调用一次。
+- 进度取 0 到 100 的整数，超出的按两头算；完成时固定是 100，失败时停在原来的位置。
+- 变化时滑过去，刚显示时直接停在当前进度上。
 
-## 滑块
+### 离开提醒
 
-文件：`picker/slider.ts`，能算的部分在 `picker/internal/slider-scale.ts`。
+文件：`common/use-leave-guard.ts`，单独的入口。依赖 `expo-router`，用别的导航库的应用不引用它，照着写一份。
+
+`allow` 直接走；`ask` 先拦下，`asking` 变成真，页面显示“要离开吗”的对话框，选留下调用 `stay`，选离开调用 `leave`；`block` 是现在不能走，不会有任何提示，页面上的返回按钮要同时画成禁用。不用再问、直接去别的页面用 `leaveBy`。
+
+### 手势的共同规则
+
+下面八节是手势，都在组件库里。
+
+- **hook 管什么**：怎么认出手势、跟到哪里、松手去哪。多大、什么颜色、按下时变成什么样由组件定；尺寸要参与计算的，例如圆钮的直径、按钮的宽度，由组件传进来。
+- **跟手的动作不跟随“减弱动态效果”**，松手以后的归位用 `motion` 的 `move`，会跟随。
+- **震动**：hook 只通过回调告诉组件到了时机，见“震动”。推回去再过一次线，会再调用一次。
+
+### 滑块
+
+文件：`parts/use-slider.ts`，能算的部分在 `parts/slider-scale.ts`。
 
 `useSlider` 管单值和范围两种滑块，`value` 是一个数还是两个数决定是哪一种。
 
@@ -486,11 +490,11 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 测试：`test/slider-scale.test.ts`。
 
-## 滚轮
+### 滚轮
 
-文件：`picker/wheel.ts`，能算的部分在 `picker/internal/wheel-math.ts`。选择器的每一列是一个滚轮。
+文件：`parts/use-wheel.ts`，能算的部分在 `parts/wheel-math.ts`。选择器的每一列是一个滚轮。
 
-`useWheel` 管一列怎么滚，`useWheelRow` 管其中一行画在哪。看得见 5 行，三种行高和每一行缩小、变淡多少由组件库传。
+`useWheel` 管一列怎么滚，`useWheelRow` 管其中一行画在哪。看得见 5 行，三种行高和每一行缩小、变淡多少由组件传。
 
 - **跟手**：一按下就算，正在滚的马上停住。滚到两头以后越拉越紧，松手回到头尾那一项。
 - **松手**：按松手时的速度再滑一段，停在一整项上；快到头时刹得急一些，不会冲出去。
@@ -501,25 +505,25 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 测试：`test/wheel-math.test.ts`。
 
-## 选择器
+### 选择器
 
-文件：`picker/picker.ts`，能算的部分在 `picker/internal/picker-columns.ts`。
+文件：`parts/use-picker.ts`，能算的部分在 `parts/picker-columns.ts`。
 
 `usePicker` 管选择器有哪几列、滚到哪里算选了什么，写在弹层里面，每一列接一个滚轮。`source` 的 `type` 有四种：`list` 单列、`time` 时间、`datetime` 日期和时间、`cascade` 几级联动。
 
 - **点确定才交出去**：滚动时只记着，关掉弹层就不算；每次打开都从传进来的值重新开始。
 - **没选过**：单列和联动停在第一项，时间停在现在，不是整格时往后进到下一格，不会默认选到已经过去的。
-- **日期和时间**：默认从今天起一年以内。滚到范围外面，松手后退回最近的能选的一格。今天写成组件库给的文字，其余写日期和星期。
+- **日期和时间**：默认从今天起一年以内。滚到范围外面，松手后退回最近的能选的一格。今天写成组件给的文字，其余写日期和星期。
 - **联动**：最多三级。换了上一级，后面几级从第一项重新开始；值里有找不到的，从那一级起停在第一项。
 - 开着的时候不能换 `type`，要换就给组件换一个 key。
 
 测试：`test/picker-columns.test.ts`。
 
-## 裁剪
+### 裁剪
 
-文件：`media/crop.ts`，能算的部分在 `media/internal/crop-math.ts`。
+文件：`parts/use-crop.ts`，能算的部分在 `parts/crop-math.ts`。
 
-`useCrop` 管框不动、图片在下面拖动和缩放。框放在哪、多大由组件库算好传进来。
+`useCrop` 管框不动、图片在下面拖动和缩放。框放在哪、多大由组件算好传进来。
 
 - **拖动和双指缩放可以一起**：缩放时两指中间的那一点不动。
 - **松手后图片始终铺满框**：倍数在 1 到 `maxZoom` 之间，1 是刚好铺满；拖过头、缩过头时越拉越紧，松手回到最近的合适的位置。
@@ -529,9 +533,9 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 测试：`test/crop-math.test.ts`。
 
-## 左滑
+### 左滑
 
-文件：`list/swipe-row.ts`，能算的部分在 `list/internal/swipe-release.ts`。同一时间只展开一行，见“同一时间只展开一行”。
+文件：`parts/use-swipe-row.ts`，能算的部分在 `parts/swipe-release.ts`。同一时间只展开一行，见“同一时间只展开一行”。
 
 `useSwipeRow` 管一行往左滑出几个操作。删除永远是最右边的一个，要点两次；一行停在收着、展开、确认删除三个地方。
 
@@ -545,21 +549,21 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 测试：`test/swipe-release.test.ts`。
 
-## 长按菜单
+### 长按菜单
 
-文件：`overlay/long-press-menu.ts`，能算的部分在 `overlay/internal/menu-place.ts`。
+文件：`parts/use-long-press-menu.ts`，能算的部分在 `parts/menu-position.ts`。
 
-`useLongPressMenu` 管什么时候弹、选中以后什么时候执行；`placeMenu` 算菜单放在哪。菜单放在 `Overlay` 里面，被长按的条目再画一份在遮罩上面，由组件库画。
+`useLongPressMenu` 管什么时候弹、选中以后什么时候执行；`menuPosition` 算菜单放在哪。菜单放在 `Overlay` 里面，被长按的条目再画一份在遮罩上面，由组件画。
 
 - **打开**：长按时先调用 `onLongPress`，展开的左滑收回，再量条目在屏幕上的位置。键盘开着时先收键盘，停稳了再量，不然亮起的那条和原来的对不上。
 - **放在哪**：优先在条目下面，放不下改到上面，都放不下就贴着安全区的底边，盖住一部分条目。左右不指定时，条目的中间在屏幕右半边就和它的右边对齐，否则和左边对齐；离屏幕左右至少留 `margin`。
 - **选中**：先收菜单，收完再执行，这时可以弹系统的分享面板或者另一个浮层。正在收起时又点了别的，只算第一次。
 
-测试：`test/menu-place.test.ts`。
+测试：`test/menu-position.test.ts`。
 
-## 索引条
+### 索引条
 
-文件：`list/index-bar.ts`，能算的部分在 `list/internal/index-at.ts`。
+文件：`parts/use-index-bar.ts`，能算的部分在 `parts/index-at.ts`。
 
 `useIndexBar` 管通讯录右边那一列字母。
 
@@ -570,57 +574,26 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 测试：`test/index-at.test.ts`。
 
-## 下拉刷新
+### 下拉刷新
 
-文件：`list/pull-refresh.tsx`，能算的部分在 `list/internal/pull-distance.ts`。
+文件：`parts/pull-refresh-base.tsx`，能算的部分在 `parts/pull-distance.ts`。
 
-`PullRefresh` 是能下拉的 `ScrollView`，状态那一行画成什么样由组件库的 `status` 决定。不用系统的下拉刷新：两个系统长得不一样，也写不了文字。
+`PullRefresh` 是能下拉的 `ScrollView`，状态那一行画成什么样由组件的 `status` 决定。不用系统的下拉刷新：两个系统长得不一样，也写不了文字。
 
 - **阶段**：拉着（`pulling`）、可以松手（`ready`）、正在刷新、成功、失败。拉开超过状态那一行的高度才算可以松手，这时调用 `onReady`；推回去又变回拉着。
 - **松手**：可以松手时停在一行的高度，开始刷新；不到就收起，不刷新。
-- **跟手**：iOS 用系统自己的回弹；Android 滚到头拉不动，由基础库撑开，手指走两份、内容走一份。拉开以后往回推，先收起空出来的这一截，列表不跟着滚。
+- **跟手**：iOS 用系统自己的回弹；Android 滚到头拉不动，由 `PullRefresh` 撑开，手指走两份、内容走一份。拉开以后往回推，先收起空出来的这一截，列表不跟着滚。
 - **惯性滚到头弹出来的不算下拉**，要手指拖着才算。
 - **结果**停 1 秒再收起。正在刷新和显示结果时再拉，不会重来。
 - **`defaultRefreshing`**：一打开就刷新一次，之后再改不算。
 
 测试：`test/pull-distance.test.ts`。
 
-## 同一时间只展开一行
+### 同一时间只展开一行
 
-文件：`list/open-row.ts`。左滑操作用它，整个应用共用一份，同时只展开一行。
+文件：`parts/open-row.ts`。左滑操作用它，整个应用共用一份，同时只展开一行。
 
 - 展开一行时，别的行收回（`claimRow`）；一行收回或卸载以后让出位置（`releaseRow`）。
 - 手指按在别的行上（`touchRow`）、点别处或者开始滚动（列表和页面调用 `closeOpenRow`）时，展开的收回；按在展开的那一行里不收。
 
 测试：`test/open-row.test.ts`。
-
-## 进度
-
-文件：`motion/progress.ts`。
-
-- 进度取 0 到 100 的整数，超出的按两头算；完成时固定是 100，失败时停在原来的位置。
-- 变化时滑过去，刚显示时直接停在当前进度上。
-
-## 图片加载
-
-文件：`media/image-load.ts`。
-
-- `useImageLoad` 分三步：`loading`、`loaded`、`error`。换了图或重试时回到 `loading` 并重新加载；地址还没拿到（`null`）一直算 `loading`。
-- 占位和失败时画什么由组件库定；失败时要能重试。
-
-## 文件大小
-
-文件：`media/file-size.ts`。满 1000 进一位，和手机自带的文件管理一样；从 MB 起不到 10 的带一位小数。同时写已经传了多少时，两个数用同一个单位。
-
-测试：`test/file-size.test.ts`。
-
-## 日期
-
-文件：`picker/date.ts`。按手机所在时区的年、月、日算，不加减毫秒：有夏令时的地方一天不一定是 24 小时。日历从周一开始。
-
-测试：`test/date.test.ts`。
-
-## 不在基础库里的
-
-- **离开提醒** `use-leave-guard`：依赖 `expo-router`，留在组件库的单独入口，用别的导航库的应用不引用它，照着写一份。`allow` 直接走；`ask` 先拦下，`asking` 变成真，页面显示“要离开吗”的对话框，选留下调用 `stay`，选离开调用 `leave`；`block` 是现在不能走，不会有任何提示，页面上的返回按钮要同时画成禁用。不用再问、直接去别的页面用 `leaveBy`。
-- **停在三档的面板** `SnapSheet` 的拖动：要同时管面板的位置和里面列表的滚动，是这个组件自己的逻辑，写在组件库的 `common/snap-sheet.tsx`。

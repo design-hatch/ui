@@ -436,6 +436,20 @@ import { useSides } from "@ui/mobile/use-sides";
 - 旧参数照[下一节](#从装源码的旧版本换过来)第 5 步的表改，类型检查会一处处报出来；包里没有了的组件照第 6 步复制到项目里。
 - 读屏的参数（`accessibilityLabel` 这类）都去掉了，传着的删掉：移动端不做读屏，见[约定](conventions.md#不做读屏)。
 - 自己用 `useTextInput` 拼输入框的：换成 `@ui/base-native/text-input` 的 `Input`，和系统的 `TextInput` 属性一样；要点框里任何地方都能输入，外面包 `InputBox`，见[行为规格](behavior.md#输入)。正在输入时给 `onFocusChange` 传一个 state 的 setter；标签什么时候给提示文字让位由自己算，`isLabelCollapsed` 不再对外。`useSearchField`、`useStepper`、`useOtpField` 没有了，用组件库的 `SearchField`、`Stepper`、`OtpField`。
+- 直接用过基础库别的入口的：组件自己的逻辑都移进了组件库，基础库只剩[这些](behavior.md#入口)。去掉的换成下表右边的，类型检查会报出来：
+
+  | 原来从 `@ui/base-native` 引用                                                  | 换成                                                                                               |
+  | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+  | `packed-pressable` 的 `usePackedPressable`                                     | `pressable` 的 `usePressable({ packed: true })`                                                    |
+  | `sheet-list` 的 `useSheetList`                                                 | 从 `sheet-drag` 引用                                                                               |
+  | `switch` 的 `useSwitch`                                                        | `Switch`；自己画的用 `useToggle` 加 `usePressable`                                                 |
+  | `progress` 的 `useProgress`                                                    | `@ui/mobile/use-progress`                                                                          |
+  | `environment`                                                                  | `@ui/mobile/environment`                                                                           |
+  | `toast`                                                                        | `@ui/mobile/toast`                                                                                 |
+  | `sides` 的 `contentSides`                                                      | `@ui/mobile/use-sides` 的 `useSides`                                                               |
+  | `file-size` 的 `formatSize`                                                    | 复制到项目里，在 `apps/showcase-mobile/src/components/file-size.ts`                                |
+  | `calendar`、`slider`、`picker`、`swipe-row`、`pull-refresh` 这些给一个组件用的 | 组件库里对应的组件。要自己另做一个的，把 `packages/mobile/src/parts/` 里的那几个文件复制到项目里改 |
+
 - `setTextComponents` 去掉了，登记的那一行删掉，组件库的文字和输入框固定用系统的；换字体用[换肤](../theming.md)里的变量。基础库 `text` 里的 `TextInput` 换成 `text-input` 的 `Input`，组件库的仍在 `@ui/mobile/text`，它的 `autoFocus` 在浮层里也能弹出键盘，不用再自己接 `useAutoFocus`。
 - 有一处类型检查报不出来：禁用的行、卡片、表单项和输入框里，带 `disabled` 的控件现在跟着禁用。原来“行禁用了、里面的按钮还能点”的地方，去掉行的 `disabled`，里面的各自传。
 
