@@ -353,6 +353,10 @@ importers:
         version: 8.4.6(@types/node@24.19.5)(jiti@2.7.0)(terser@5.51.4)
 
   packages/admin:
+    dependencies:
+      tailwind-merge:
+        specifier: ^3.0.0
+        version: 3.7.3
     devDependencies:
       '@base-ui/react':
         specifier: ^1.10.0
@@ -473,6 +477,10 @@ importers:
         version: 6.0.3
 
   packages/desktop:
+    dependencies:
+      tailwind-merge:
+        specifier: ^3.0.0
+        version: 3.7.3
     devDependencies:
       '@base-ui/react':
         specifier: ^1.10.0
@@ -586,6 +594,10 @@ importers:
         version: 6.0.3
 
   packages/web:
+    dependencies:
+      tailwind-merge:
+        specifier: ^3.0.0
+        version: 3.7.3
     devDependencies:
       '@base-ui/react':
         specifier: ^1.10.0

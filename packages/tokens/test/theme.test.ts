@@ -24,7 +24,7 @@ for (const { file, platform, source } of THEMES) {
       assert.match(
         name,
         new RegExp(
-          `^--((color|text-color|radius|height|text|shadow|font|leading|breakpoint|ease|transition-duration)-)?ui-`,
+          `^--((color|text-color|radius|height|text|shadow|font|font-weight|leading|breakpoint|ease|transition-duration)-)?ui-`,
         ),
       );
     assert.doesNotMatch(css, /undefined|NaN|\[object/);
@@ -70,6 +70,16 @@ test("native：字体和字重成对换，没有自定义字体时不设 fontFam
     buildTheme({ ...mobile, "font-family-sans-semibold": inter }, "native"),
     /--ui-font-family-semibold: "Inter-SemiBold";/,
   );
+});
+
+test("web：控件高度和字重能写成类名，项目能改", () => {
+  const css = buildTheme(shared, "web");
+  for (const size of ["xs", "sm", "md", "lg", "xl"])
+    assert.match(css, new RegExp(`--height-ui-control-${size}: \\d+px;`));
+  for (const weight of ["regular", "medium", "semibold", "bold"]) {
+    assert.match(css, new RegExp(`--ui-font-weight-${weight}: \\d00;`));
+    assert.ok(css.includes(`--font-weight-ui-${weight}: var(--ui-font-weight-${weight});`));
+  }
 });
 
 test("web：每个行高、时长和缓动都能写成类名", () => {

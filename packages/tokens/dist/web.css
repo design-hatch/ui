@@ -70,6 +70,10 @@
   --ui-shadow-lg-color: #4663803d;
   --ui-shadow-md-color: #56779426;
   --ui-shadow-sm-color: #5677942e;
+  --ui-font-weight-bold: 700;
+  --ui-font-weight-medium: 500;
+  --ui-font-weight-regular: 400;
+  --ui-font-weight-semibold: 600;
 }
 
 @theme static {
@@ -157,6 +161,11 @@
   --radius-ui-sm: 4px;
   --radius-ui-xl: 16px;
   --radius-ui-xs: 2px;
+  --height-ui-control-lg: 48px;
+  --height-ui-control-md: 40px;
+  --height-ui-control-sm: 32px;
+  --height-ui-control-xl: 56px;
+  --height-ui-control-xs: 24px;
   --text-ui-2xl: 20px;
   --text-ui-2xl--line-height: 1.5;
   --text-ui-2xs: 11px;
@@ -187,6 +196,10 @@
   --font-ui-sans: "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
   --font-ui-number: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-ui-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-weight-ui-bold: var(--ui-font-weight-bold);
+  --font-weight-ui-medium: var(--ui-font-weight-medium);
+  --font-weight-ui-regular: var(--ui-font-weight-regular);
+  --font-weight-ui-semibold: var(--ui-font-weight-semibold);
   --leading-ui-normal: 1.5;
   --leading-ui-relaxed: 1.7;
   --leading-ui-snug: 1.35;

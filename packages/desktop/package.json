@@ -98,6 +98,9 @@
     "pack:local": "node ../registry-builder/scripts/pack.ts desktop",
     "typecheck": "tsc --noEmit && tsc --noEmit --noUncheckedIndexedAccess false"
   },
+  "dependencies": {
+    "tailwind-merge": "^3.0.0"
+  },
   "peerDependencies": {
     "@base-ui/react": "^1.10.0",
     "@ui/base-web": "workspace:^",

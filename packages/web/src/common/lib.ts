@@ -1,3 +1,5 @@
+import { extendTailwindMerge } from "tailwind-merge";
+
 export { isComposing } from "@ui/base-web/composing";
 
 type ClassName = string | false | null | undefined;
@@ -6,6 +8,38 @@ type ClassName = string | false | null | undefined;
 export function cx(...names: ClassName[]): string {
   return names.filter(Boolean).join(" ");
 }
+
+const own = (value: string) => value.startsWith("ui-");
+const names = (...list: string[]) => list.map((name) => `ui-${name}`);
+
+/**
+ * 合并类名，冲突时后面的生效，认识主题里带 ui- 前缀的名字。只用来接外面传进来的 className、classNames。
+ * 断点各算各的：组件里带断点的那一份，外面也要带同样的断点才换得掉
+ */
+export const mergeClasses = extendTailwindMerge({
+  extend: {
+    theme: {
+      color: [own],
+      radius: [own],
+      // 写全：text-ui-lg 是字号，text-ui-brand-text 是颜色，只看开头分不出来。字体和字重也一样
+      text: names("2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl", "7xl"),
+      font: names("sans", "number", "mono"),
+      "font-weight": names("regular", "medium", "semibold", "bold"),
+      shadow: names("sm", "md", "lg"),
+      leading: [own],
+      ease: [own],
+    },
+    classGroups: {
+      duration: [{ duration: [own] }],
+      h: [{ h: [own] }],
+      "min-h": [{ "min-h": [own] }],
+      "max-h": [{ "max-h": [own] }],
+      w: [{ w: [own] }],
+      "min-w": [{ "min-w": [own] }],
+      "max-w": [{ "max-w": [own] }],
+    },
+  },
+});
 
 /** 页面内容的宽度：手机左右各留 16，平板各留 32，桌面最宽 1200 并居中。顶部导航、页脚和页面里的区块都用它，左右才对得齐 */
 export const pageWidth = "mx-auto w-full max-w-[79rem] px-4 ui-tablet:px-8";

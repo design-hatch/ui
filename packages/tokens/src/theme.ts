@@ -76,8 +76,6 @@ export function buildTheme(tokens: Tokens, platform: Platform): string {
 
   for (const [name, { value }] of Object.entries(tokens)) {
     if (DESIGN_ONLY.test(name)) continue;
-    // 网页端的高度直接用 Tailwind 自带的
-    if (platform === "web" && name.startsWith("size-")) continue;
     const prop = cssName(name);
     if (!prop) continue;
     const { light, dark: night } =
@@ -125,6 +123,13 @@ export function buildTheme(tokens: Tokens, platform: Platform): string {
       const fallback =
         family === "mono" ? "ui-monospace, monospace" : "ui-sans-serif, system-ui, sans-serif";
       theme.push(`--font-${prefix}-${family}: "${get(`font-family-${family}`)}", ${fallback};`);
+    }
+    // 用法是 font-ui-semibold，只换字重：网页的字体文件由浏览器按字重选，不用像移动端那样一起换字体名
+    for (const name of Object.keys(tokens)) {
+      const weight = /^font-weight-(.+)$/.exec(name)?.[1];
+      if (!weight) continue;
+      plain.push(`--${prefix}-font-weight-${weight}: ${get(name)};`);
+      theme.push(`--font-weight-${prefix}-${weight}: var(--${prefix}-font-weight-${weight});`);
     }
     // 用法是 leading-ui-tight。字号自带的行高是 normal，标题和长文要另写
     for (const name of Object.keys(tokens)) {
