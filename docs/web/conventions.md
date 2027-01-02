@@ -30,7 +30,7 @@
 
 - 手机上直接放在页面上、平板起放进白色卡片的，例如登录，写 `ground-ui-page ui-tablet:ground-ui-surface`，里面的输入框和次要按钮会跟着宽度换。
 - 照片、视频和品牌色上，主要按钮换成白底，文字按钮、链接和图标按钮换成白字，不用换变体。自己写的字用 `text-(--ui-ground-text)`，次要的用 `text-(--ui-ground-text-secondary)`。
-- 转圈、图标按钮的浅底、功能图标的圆底也跟着换。永远是白色的一块（二维码）、上面又放得下转圈的，把 `--ui-spinner` 和 `--ui-ground-focus` 写死在那一块上。
+- 转圈、图标按钮的浅底、功能图标的圆底、骨架屏也跟着换。灰的小块和轨道在凹陷底、品牌色上换颜色，写 `bg-(--ui-neutral-bg,自己的颜色)`；图标按钮的浅底读 `--ui-subtle-bg`。永远是白色的一块（二维码）、上面又放得下转圈的，把 `--ui-spinner` 和 `--ui-ground-focus` 写死在那一块上。
 - 压在照片、视频上的控件外面写 `dark ground-ui-media`：加上 `dark`，悬停和次要按钮才会取深色主题里的颜色。
 - 只有网站用的变量写在 `packages/web/src/theme.css`，分页面色、白色面板、品牌色和照片三类，每种底都要写全。
 
@@ -45,7 +45,9 @@
 ## 表单
 
 - 标题、说明和错误都用 `field.tsx` 的 `Field`，读屏才会一起念。组件库里要自己关联标题的（例如下拉选择）用 `parts/field-frame.tsx`。
-- 表单控件的值用 `@ui/base-web/field-value` 管，表单重置后回到最新的默认值。脚本接上之前访客已经填的、勾的要留着。提交时锁住整张表单，给每个控件传 `disabled`：只写 `<fieldset disabled>` 也点不动，但不会变灰。
+- 表单控件的值用 `@ui/base-web/field-value` 管，表单重置后回到最新的默认值。脚本接上之前访客已经填的、勾的要留着。提交时锁住整张表单，给每个控件传 `disabled`：只写 `<fieldset disabled>` 也点不动，但变灰的只有按钮、链接和筛选标签。
+- [禁用往里传](../conventions.md#禁用往里传)用 `<fieldset role="presentation" disabled>` 包住插槽：文本框的 `leading`、`trailing`，搜索框的 `trailing`，`Field` 中间的内容。里面的样子写 `lib.ts` 的 `lockedText`、`lockedFill`；加载中的按钮不换样子。
+- 链接浏览器不会一起禁用，由 `NavLink` 管：放在禁用的 `<fieldset>` 里时去掉网址，恢复后再放回来。服务端输出的 HTML 里网址还在，脚本接上之前鼠标点不动，键盘停得到。
 - 表单控件在开、关 React Compiler 两种情况下都要测：开了以后，值没变时 React 不会重新渲染，表单重置后看到的和交上去的可能不一样。
 
 ## 内容和提示

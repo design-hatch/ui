@@ -33,7 +33,7 @@ export const SkeletonBlock = ({ className }: SkeletonBlockProps) => (
   <span
     aria-hidden
     className={mergeClasses(
-      "block max-w-full shrink-0 animate-pulse bg-ui-border-subtle [animation-duration:1.5s] [animation-timing-function:linear] motion-reduce:animate-none forced-colors:border",
+      "block max-w-full shrink-0 animate-pulse bg-(--ui-skeleton-bg) [animation-duration:1.5s] [animation-timing-function:linear] motion-reduce:animate-none forced-colors:border",
       className,
     )}
   />

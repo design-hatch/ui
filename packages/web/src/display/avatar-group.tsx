@@ -32,7 +32,7 @@ export function AvatarGroup({ children, max = 3, total = 0, className }: AvatarG
     >
       {shown}
       {rest > 0 && (
-        <span className="relative flex h-8 min-w-8 items-center justify-center rounded-ui-full bg-ui-bg-disabled px-1 font-ui-number text-ui-sm font-ui-semibold text-ui-text-secondary forced-colors:border">
+        <span className="relative flex h-8 min-w-8 items-center justify-center rounded-ui-full bg-(--ui-neutral-bg,var(--color-ui-bg-disabled)) px-1 font-ui-number text-ui-sm font-ui-semibold text-ui-text-secondary forced-colors:border">
           +{rest}
         </span>
       )}

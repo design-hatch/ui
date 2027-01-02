@@ -1,5 +1,4 @@
 import { Inbox, Zap } from "lucide-react";
-import type { ReactNode } from "react";
 import { Accordion, AccordionItem } from "@ui/web/accordion";
 import { Avatar } from "@ui/web/avatar";
 import { AvatarGroup } from "@ui/web/avatar-group";
@@ -277,35 +276,6 @@ const Blocks = () => (
   </div>
 );
 
-/** 头像、骨架屏、图标按钮的底现在各用各的颜色，不看放在哪种底上。每一对里右边的用 tokens 给这种底定的那一个 */
-const Grays = () => (
-  <Row label="灰底对比">
-    <Pair now={<Avatar name="头像" />}>
-      <span className="inline-flex size-10 items-center justify-center rounded-ui-full bg-(--ui-avatar-bg,var(--color-ui-brand-muted)) text-ui-lg font-ui-semibold text-ui-brand-text">
-        头
-      </span>
-    </Pair>
-    <Pair now={<SkeletonBlock className="size-10 animate-none rounded-ui-lg" />}>
-      <SkeletonBlock className="size-10 animate-none rounded-ui-lg bg-(--ui-skeleton-bg)" />
-    </Pair>
-    <Pair now={<IconButton variant="subtle" icon={<Inbox />} label="现在的" />}>
-      <IconButton
-        variant="subtle"
-        icon={<Inbox />}
-        label="用变量的"
-        className="bg-(--ui-skeleton-bg)"
-      />
-    </Pair>
-  </Row>
-);
-
-const Pair = ({ now, children }: { now: ReactNode; children: ReactNode }) => (
-  <span className="mr-4 flex gap-2">
-    {now}
-    {children}
-  </span>
-);
-
 const PLAIN: Surface[] = ["page", "surface", "raised", "sunken"];
 
 /** 图片上只放自己有底的：图片没有固定的深浅，字直接压上去看不清 */
@@ -359,6 +329,7 @@ const OnSolid = () => (
     </Row>
     <Row label="头像和标签">
       <Avatar name="头像" />
+      <Avatar name="图标" icon={<Inbox />} />
       <Avatar name="头像" badge={<Badge count={3} />} />
       <Avatar name="头像" badge={<Badge tone="success" />} badgePosition="bottom" />
       <AvatarGroup max={2} total={12}>
@@ -371,6 +342,7 @@ const OnSolid = () => (
     </Row>
     <Row label="图标和加载">
       <FeatureIcon size="sm" icon={<Zap />} />
+      <FeatureIcon size="sm" tone="neutral" icon={<Zap />} />
       <Spinner />
       <Spinner tone="neutral" />
     </Row>
@@ -393,7 +365,6 @@ export function OnSurfacesMatrix() {
             <Waiting />
             <Navigation />
             <Blocks />
-            <Grays />
           </Swatch>
         </Case>
       ))}

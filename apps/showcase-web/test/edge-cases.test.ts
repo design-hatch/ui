@@ -114,3 +114,25 @@ test("分段控件：选中的不在了，回到第一个没禁用的", async ()
   assert.deepEqual(await checked({ defaultValue: "c" }), ["丙"]);
   assert.deepEqual(await checked({ value: "没有的" }), ["乙"]);
 });
+
+test("输入框禁用时，前后的按钮在服务端输出的 HTML 里就是禁用的；只读的不往里传", async () => {
+  const button = createElement("button", null, "复制");
+  const locked = (html: string) => html.match(/<fieldset [^>]*disabled=""[^>]*>/g)?.length ?? 0;
+  const text = (props: object) =>
+    render("text-field", "TextField", {
+      label: "网址",
+      leading: button,
+      trailing: button,
+      ...props,
+    });
+  assert.equal(locked(await text({ disabled: true })), 2);
+  assert.equal(locked(await text({ readOnly: true })), 0);
+  const search = (props: object) =>
+    render("search-field", "SearchField", { placeholder: "搜索", trailing: button, ...props });
+  assert.equal(locked(await search({ disabled: true })), 1);
+  assert.equal(locked(await search({ readOnly: true })), 0);
+  const field = (props: object) =>
+    render("field", "Field", { label: "网址", children: button, ...props });
+  assert.equal(locked(await field({ disabled: true })), 1);
+  assert.equal(locked(await field({})), 0);
+});

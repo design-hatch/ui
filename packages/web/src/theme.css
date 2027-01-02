@@ -125,6 +125,8 @@
 
 @utility ground-ui-sunken {
   @apply web-ground-page;
+  /* 平时的浅底和凹陷底是同一个灰，换深一档 */
+  --ui-subtle-bg: var(--color-ui-border-default);
 }
 
 @utility ground-ui-image {

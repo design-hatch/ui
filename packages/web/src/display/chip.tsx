@@ -3,7 +3,15 @@
 import { Toggle } from "@base-ui/react/toggle";
 import { Check } from "lucide-react";
 import { type ComponentProps, type ReactNode, useLayoutEffect, useRef, useState } from "react";
-import { cx, focusRing, layer, layerHover, mergeClasses } from "../common/lib.ts";
+import {
+  cx,
+  focusRing,
+  layer,
+  layerHover,
+  lockedFill,
+  lockedText,
+  mergeClasses,
+} from "../common/lib.ts";
 import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
 import { useKeepInView } from "../parts/use-keep-in-view.ts";
 
@@ -97,6 +105,8 @@ const chipClass = (selected: boolean, disabled: boolean, className: string | und
       : selected
         ? "bg-ui-brand-solid text-ui-brand-on-solid hover:bg-ui-brand-solid-hover active:bg-ui-brand-solid-pressed forced-colors:not-focus-visible:outline-2 forced-colors:not-focus-visible:-outline-offset-2"
         : cx("bg-ui-bg-raised text-ui-text-primary shadow-ui-sm", layer, layerHover),
+    lockedText,
+    lockedFill,
     focusRing,
     className,
   );

@@ -1,7 +1,15 @@
 import { Button as BaseButton } from "@base-ui/react/button";
 import type { ComponentProps, ReactNode } from "react";
 import { IconSlot } from "../parts/icon-slot.tsx";
-import { cx, focusRing, layer, layerHover, mergeClasses } from "../common/lib.ts";
+import {
+  cx,
+  focusRing,
+  layer,
+  layerHover,
+  lockedFill,
+  lockedText,
+  mergeClasses,
+} from "../common/lib.ts";
 import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
 import { Spinner } from "../feedback/spinner.tsx";
 
@@ -14,35 +22,43 @@ type Look = {
   /** 能点的时候才加：悬停、按下 */
   live: string;
   disabled: string;
+  /** 放在 <fieldset disabled> 里，样子和 disabled 一样。加载中的不换 */
+  locked: string;
   /** 转圈的颜色，和下面那一圈有多淡 */
   spinner?: string;
 };
 
 const softLive = cx(layer, layerHover);
 const gray = "bg-ui-bg-disabled text-ui-text-disabled";
+const lockedGray = cx(lockedText, lockedFill);
 
 const LOOKS: Record<ButtonVariant, Look> = {
   primary: {
     rest: "bg-(--ui-solid-bg) text-(--ui-solid-text)",
     live: "transition-colors duration-ui-fast hover:bg-(--ui-solid-bg-hover) active:bg-(--ui-solid-bg-pressed)",
     disabled: "bg-(--ui-solid-disabled-bg) text-(--ui-solid-disabled-text)",
+    locked:
+      "in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:bg-(--ui-solid-disabled-bg) in-[fieldset:disabled]:text-(--ui-solid-disabled-text)",
     spinner: "text-(--ui-solid-spinner) [--ui-spinner-track:0.3]",
   },
   secondary: {
     rest: "bg-(--ui-soft-bg) text-(--ui-soft-text) shadow-(--ui-soft-shadow)",
     live: softLive,
     disabled: gray,
+    locked: lockedGray,
     spinner: "text-(--ui-soft-spinner) [--ui-spinner-track:0.2]",
   },
   ghost: {
     rest: "text-(--ui-link-text)",
     live: softLive,
     disabled: "text-ui-text-disabled",
+    locked: lockedText,
   },
   danger: {
     rest: "bg-ui-error-solid text-ui-error-on-solid",
     live: "transition-colors duration-ui-fast hover:bg-ui-error-solid-hover active:bg-ui-error-solid-pressed",
     disabled: gray,
+    locked: lockedGray,
     // 跟着按钮的字：高对比度下字换成系统的颜色，写死的白色会看不见
     spinner: "text-current [--ui-spinner-track:0.3]",
   },
@@ -71,7 +87,13 @@ const shapeClass = (size: ButtonSize) =>
 
 /** 要让别的元素长得像按钮时用它的类名。跳转直接给 Button 传 href，不用它 */
 export const buttonClass = ({ variant = "primary", size = "lg", className }: Shape = {}) =>
-  mergeClasses(shapeClass(size), LOOKS[variant].rest, LOOKS[variant].live, className);
+  mergeClasses(
+    shapeClass(size),
+    LOOKS[variant].rest,
+    LOOKS[variant].live,
+    LOOKS[variant].locked,
+    className,
+  );
 
 type Content = Shape & {
   /** 写好的图标，例如 <Play />，大小由按钮定 */
