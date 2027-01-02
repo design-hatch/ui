@@ -5,23 +5,70 @@
  */
 
 import { useEffect, useState } from "react";
-import { type SharedValue, useSharedValue, withTiming } from "react-native-reanimated";
-import { scheduleOnRN } from "react-native-worklets";
 import {
-  type MotionConfig,
-  type MotionSpeed,
-  type PresenceSpeed,
-  presenceTiming,
-} from "./internal/presence-timing";
+  type EasingFunction,
+  type EasingFunctionFactory,
+  type SharedValue,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 
-export { presenceTiming } from "./internal/presence-timing";
-export type {
-  MotionConfig,
-  MotionEasing,
-  MotionSpeed,
-  PresenceSpeed,
-  PresenceTimingResult,
-} from "./internal/presence-timing";
+/**
+ * 三档时长的名字，从短到长，各是多少毫秒由组件库定
+ *
+ * - `fast`：最短，离开时用
+ * - `normal`：中间，淡入、原位出现、原位换内容时用
+ * - `slow`：最长，从屏幕边缘滑入时用
+ */
+export type MotionSpeed = "fast" | "normal" | "slow";
+
+/**
+ * 三条缓动的名字，各是什么曲线由组件库定
+ *
+ * - `standard`：原地变化时用，例如开关的圆钮滑到新位置
+ * - `enter`：出现时用
+ * - `exit`：离开时用
+ */
+export type MotionCurve = "standard" | "enter" | "exit";
+
+/** Reanimated 的缓动，例如 Easing.bezier(0.2, 0, 0, 1) */
+export type MotionEasing = EasingFunction | EasingFunctionFactory;
+
+/** 组件库的动效数值，交给 createMotion */
+export type MotionConfig = {
+  /** 三档时长，单位毫秒 */
+  duration: Readonly<Record<MotionSpeed, number>>;
+  /** 三条缓动 */
+  easing: Readonly<Record<MotionCurve, MotionEasing>>;
+};
+
+/**
+ * 出现用哪一档。离开自动快一档，不用另外写
+ *
+ * - `normal`：淡入、原位出现的用，例如对话框
+ * - `slow`：从屏幕边缘滑入的用，例如底部弹层
+ */
+export type PresenceSpeed = "normal" | "slow";
+
+export type PresenceTimingResult = {
+  /** 时长，单位毫秒 */
+  duration: number;
+  /** 缓动 */
+  easing: MotionEasing;
+};
+
+/** 出现或离开这一下用的时长和缓动，直接传给 withTiming。离开比出现快一档：normal 用 fast，slow 用 normal */
+export function presenceTiming(
+  { duration, easing }: MotionConfig,
+  speed: PresenceSpeed,
+  visible: boolean,
+): PresenceTimingResult {
+  if (visible) return { duration: duration[speed], easing: easing.enter };
+
+  const leaveSpeed = speed === "slow" ? "normal" : "fast";
+  return { duration: duration[leaveSpeed], easing: easing.exit };
+}
 
 export type Presence = {
   /** 要不要渲染：离开的动画放完才变成 false */

@@ -47,7 +47,7 @@
 
 ### 动效
 
-文件：`motion.ts`，能算的部分在 `internal/presence-timing.ts`。
+文件：`motion.ts`。
 
 组件库在自己的 `motion.ts` 里调用一次 `createMotion`，传入三档时长（`fast`、`normal`、`slow`）和三条缓动（`standard`、`enter`、`exit`），数值来自设计变量。返回的那一份里有：
 
@@ -65,8 +65,6 @@
 - 只换颜色的（按下、选中）不经过这里，由组件库用样式的过渡做。
 - 用户打开“减弱动态效果”以后，`move` 和 `usePresence` 直接到终点，不用另外处理；循环的动画要由写它的组件自己停。跟着手指走的动作不变。
 - `createMotion` 写在模块最外层，不写在组件里：返回的 `usePresence` 是 hook，每次渲染都得是同一个。
-
-测试：`test/presence-timing.test.ts`。
 
 ### 离开时留着内容
 
