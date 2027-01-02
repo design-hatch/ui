@@ -94,6 +94,19 @@ test("web：每种底都把变量写全，套在一起时不会留下外面那�
   }
 });
 
+test("web：凹陷底上，灰的小块、轨道和骨架都不和底一个颜色", () => {
+  const css = buildTheme(shared, "web");
+  const [, body = ""] = /@utility ground-ui-sunken \{([^}]*)\}/.exec(css) ?? [];
+  const values = new Map(
+    [...body.matchAll(/(--ui-[\w-]+): (.+);/g)].map(([, name = "", value = ""]) => [name, value]),
+  );
+  for (const name of ["--ui-neutral-bg", "--ui-track-bg", "--ui-skeleton-bg"]) {
+    const value = values.get(name) ?? "initial";
+    assert.notEqual(value, "initial", name);
+    assert.notEqual(value, values.get("--ui-ground"), name);
+  }
+});
+
 test("web：每个行高、时长和缓动都能写成类名", () => {
   const css = buildTheme(shared, "web");
   for (const name of Object.keys(shared)) {

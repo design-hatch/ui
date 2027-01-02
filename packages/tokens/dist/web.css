@@ -322,7 +322,10 @@
     --ui-soft-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
     --ui-soft-spinner: var(--text-color-ui-text-secondary);
     --ui-avatar-bg: var(--color-ui-bg-surface);
-    --ui-skeleton-bg: var(--color-ui-bg-sunken);
+    --ui-neutral-bg: initial;
+    --ui-tag-bg: initial;
+    --ui-track-bg: initial;
+    --ui-skeleton-bg: var(--color-ui-border-subtle);
   }
 }
 
@@ -337,7 +340,10 @@
   --ui-soft-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
   --ui-soft-spinner: var(--text-color-ui-text-secondary);
   --ui-avatar-bg: var(--color-ui-bg-surface);
-  --ui-skeleton-bg: var(--color-ui-bg-sunken);
+  --ui-neutral-bg: initial;
+  --ui-tag-bg: initial;
+  --ui-track-bg: initial;
+  --ui-skeleton-bg: var(--color-ui-border-subtle);
 }
 
 @utility ground-ui-surface {
@@ -351,7 +357,10 @@
   --ui-soft-shadow: 0 0 #0000;
   --ui-soft-spinner: var(--color-ui-border-selected);
   --ui-avatar-bg: initial;
-  --ui-skeleton-bg: var(--color-ui-bg-sunken);
+  --ui-neutral-bg: initial;
+  --ui-tag-bg: initial;
+  --ui-track-bg: initial;
+  --ui-skeleton-bg: var(--color-ui-border-subtle);
 }
 
 @utility ground-ui-raised {
@@ -365,6 +374,9 @@
   --ui-soft-shadow: 0 0 #0000;
   --ui-soft-spinner: var(--color-ui-border-selected);
   --ui-avatar-bg: initial;
+  --ui-neutral-bg: initial;
+  --ui-tag-bg: initial;
+  --ui-track-bg: initial;
   --ui-skeleton-bg: var(--color-ui-border-default);
 }
 
@@ -379,6 +391,9 @@
   --ui-soft-shadow: 0 0 #0000;
   --ui-soft-spinner: var(--color-ui-border-selected);
   --ui-avatar-bg: var(--color-ui-bg-surface);
+  --ui-neutral-bg: var(--color-ui-bg-surface);
+  --ui-tag-bg: initial;
+  --ui-track-bg: var(--color-ui-border-default);
   --ui-skeleton-bg: var(--color-ui-border-default);
 }
 
@@ -393,7 +408,10 @@
   --ui-soft-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
   --ui-soft-spinner: var(--text-color-ui-text-secondary);
   --ui-avatar-bg: var(--color-ui-bg-surface);
-  --ui-skeleton-bg: var(--color-ui-bg-sunken);
+  --ui-neutral-bg: initial;
+  --ui-tag-bg: initial;
+  --ui-track-bg: initial;
+  --ui-skeleton-bg: var(--color-ui-border-subtle);
 }
 
 @utility ground-ui-media {
@@ -407,7 +425,10 @@
   --ui-soft-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
   --ui-soft-spinner: var(--text-color-ui-text-secondary);
   --ui-avatar-bg: var(--color-ui-bg-surface);
-  --ui-skeleton-bg: var(--color-ui-bg-sunken);
+  --ui-neutral-bg: initial;
+  --ui-tag-bg: initial;
+  --ui-track-bg: initial;
+  --ui-skeleton-bg: var(--color-ui-border-subtle);
 }
 
 @utility ground-ui-brand {
@@ -421,5 +442,8 @@
   --ui-soft-shadow: 0px 3px 10px var(--ui-shadow-sm-color);
   --ui-soft-spinner: var(--text-color-ui-text-secondary);
   --ui-avatar-bg: var(--color-ui-bg-surface);
-  --ui-skeleton-bg: var(--color-ui-bg-sunken);
+  --ui-neutral-bg: var(--color-ui-bg-surface);
+  --ui-tag-bg: var(--color-ui-bg-surface);
+  --ui-track-bg: initial;
+  --ui-skeleton-bg: var(--color-ui-border-subtle);
 }

@@ -22,6 +22,16 @@ type GroundVariables = {
   "soft-spinner": string;
   /** 没有图的头像要换成的底。initial 是不用换，写成 bg-(--ui-avatar-bg,自己的颜色) */
   "avatar-bg": string;
+  /**
+   * 本来就是灰的小块：灰标签、灰徽标、头像组的“+N”。放在一样灰的底上看不见，要换成的底。
+   * initial 是不用换，写成 bg-(--ui-neutral-bg,自己的颜色)
+   */
+  "neutral-bg": string;
+  /** 有颜色的标签要换成的底，initial 是不用换 */
+  "tag-bg": string;
+  /** 进度条、滑块的轨道要换成的颜色，initial 是不用换 */
+  "track-bg": string;
+  /** 比底色深一点，深色下比底色亮一点 */
   "skeleton-bg": string;
 };
 
@@ -40,7 +50,10 @@ function valuesOf(shadow: string): Record<(typeof GROUNDS)[number], GroundVariab
     "soft-shadow": shadow,
     "soft-spinner": "var(--text-color-ui-text-secondary)",
     "avatar-bg": "var(--color-ui-bg-surface)",
-    "skeleton-bg": "var(--color-ui-bg-sunken)",
+    "neutral-bg": "initial",
+    "tag-bg": "initial",
+    "track-bg": "initial",
+    "skeleton-bg": "var(--color-ui-border-subtle)",
   };
   const surface: GroundVariables = {
     ground: "var(--color-ui-bg-surface)",
@@ -53,7 +66,10 @@ function valuesOf(shadow: string): Record<(typeof GROUNDS)[number], GroundVariab
     "soft-shadow": NO_SHADOW,
     "soft-spinner": "var(--color-ui-border-selected)",
     "avatar-bg": "initial",
-    "skeleton-bg": "var(--color-ui-bg-sunken)",
+    "neutral-bg": "initial",
+    "tag-bg": "initial",
+    "track-bg": "initial",
+    "skeleton-bg": "var(--color-ui-border-subtle)",
   };
   return {
     page,
@@ -70,6 +86,8 @@ function valuesOf(shadow: string): Record<(typeof GROUNDS)[number], GroundVariab
       "soft-text": surface["soft-text"],
       "soft-shadow": NO_SHADOW,
       "soft-spinner": surface["soft-spinner"],
+      "neutral-bg": "var(--color-ui-bg-surface)",
+      "track-bg": "var(--color-ui-border-default)",
       "skeleton-bg": "var(--color-ui-border-default)",
     },
     // 图片没有一种固定的底色，要和底色一样的地方用白的
@@ -83,6 +101,8 @@ function valuesOf(shadow: string): Record<(typeof GROUNDS)[number], GroundVariab
       ...page,
       ground: "var(--color-ui-brand-solid)",
       "ground-text": "var(--text-color-ui-brand-on-solid)",
+      "neutral-bg": "var(--color-ui-bg-surface)",
+      "tag-bg": "var(--color-ui-bg-surface)",
     },
   };
 }
