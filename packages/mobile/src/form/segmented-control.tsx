@@ -1,9 +1,8 @@
-import { useFollow } from "@ui/base-native/follow";
 import { usePressable } from "@ui/base-native/pressable";
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { cx, type IconComponent, useColor } from "../common/lib";
-import { motion } from "../common/motion";
+import { useMovingValue } from "../common/motion";
 import { Text } from "../common/text";
 import { useDisabled } from "../common/environment";
 
@@ -40,7 +39,7 @@ export function SegmentedControl<Value extends string>({
   testID,
 }: SegmentedControlProps<Value>) {
   const active = items.findIndex((item) => item.value === value);
-  const position = useFollow({ motion, to: active });
+  const position = useMovingValue(active);
   // 百分比按自己的宽度算，自己的宽度正好是一段加一个间隔
   const slide = useAnimatedStyle(() => ({
     transform: [{ translateX: `${position.get() * 100}%` }],

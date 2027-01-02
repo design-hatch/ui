@@ -5,7 +5,7 @@
  * withTiming 默认跟随系统的“减弱动态效果”：打开以后直接到终点，不用另外处理。循环的动画不会自己停，要自己处理。
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   type EasingFunction,
   type EasingFunctionFactory,
@@ -83,28 +83,46 @@ export type PresenceOptions = {
   ready?: boolean;
 };
 
-/** createMotion 返回的一份动效。基础库里要放动画的部件都收它，例如 Overlay 的 motion 参数 */
+/**
+ * createMotion 返回的一份动效。基础库里要放动画的部件都收它，例如 Overlay 的 motion 参数。
+ *
+ * - 跟着状态自己动的，用 useMovingValue、usePresence，它们是 hook
+ * - 手势和事件里，或者要接着动画放完做别的事的，用 move、presenceTiming，它们是普通函数
+ */
 export type Motion = {
   /**
-   * 原地变化，例如开关的圆钮滑到新位置、松手后归位：用 standard 缓动走到 to，speed 默认 normal。
-   * 返回值交给 shared value 的 set。是 worklet，手势回调里也能直接调用
+   * 原地变化，例如松手后归位：返回一段走到 to 的动画，交给 shared value 的 set。
+   * 用 standard 缓动，speed 默认 normal。是 worklet，手势回调里也能直接调用
    */
   move: (to: number, speed?: MotionSpeed) => number;
+  /**
+   * 出现或离开这一下用的时长和缓动，直接传给 withTiming，给不用 usePresence、自己写动画的部件。
+   * speed 按出现来选，默认 normal；离开快一档：normal 用 fast，slow 用 normal。不是 worklet，只能在 JS 线程调用
+   */
+  presenceTiming: (visible: boolean, speed?: PresenceSpeed) => PresenceTimingResult;
+  /**
+   * 跟着 to 动的值：to 变了就用 move 滑过去，speed 默认 normal，例如标签栏的底色、开关的圆钮、进度条。
+   * 第一次，以及从没有位置变成有位置时，直接放好，不从别处滑进来。
+   *
+   * to 的单位由组件定，例如第几项、横向坐标、开关的 0 和 1：
+   * - 不小于 0：停在这里
+   * - 负数：没有位置，例如一项都没选中。值直接变成它，画不画由组件决定；findIndex 找不到时的 -1 可以直接传。
+   *   所以不能用来做会到负数的位移
+   * - undefined：还没量出来，先停在原处；一开始就是 undefined 时，值是 -1
+   *
+   * 值只由它来写。手势也要改同一个值的，自己建 shared value，用 move
+   */
+  useMovingValue: (to: number | undefined, speed?: MotionSpeed) => SharedValue<number>;
   /**
    * 出现和离开。visible 变成 true 时 progress 用 enter 缓动走到 1，变成 false 时用 exit 缓动回到 0，
    * 离开比出现快一档；离开的动画放完 mounted 才变成 false
    */
   usePresence: (visible: boolean, options?: PresenceOptions) => Presence;
-  /**
-   * 出现或离开这一下用的时长和缓动，直接传给 withTiming，给不用 usePresence、自己写动画的部件。
-   * 离开比出现快一档：normal 用 fast，slow 用 normal
-   */
-  presenceTiming: (speed: PresenceSpeed, visible: boolean) => PresenceTimingResult;
 };
 
 /**
- * 收下组件库的时长和缓动，返回按这些数值计时的 move、usePresence 和 presenceTiming。
- * 组件库在模块最外层调用一次，不要写在组件里：返回的 usePresence 是 hook，每次渲染都得是同一个
+ * 收下组件库的时长和缓动，返回按这些数值计时的一份动效。
+ * 组件库在模块最外层调用一次，不要写在组件里：返回的有 hook，每次渲染都得是同一个
  */
 export function createMotion({ duration, easing }: MotionConfig): Motion {
   function move(to: number, speed: MotionSpeed = "normal") {
@@ -112,7 +130,7 @@ export function createMotion({ duration, easing }: MotionConfig): Motion {
     return withTiming(to, { duration: duration[speed], easing: easing.standard });
   }
 
-  function presenceTiming(speed: PresenceSpeed, visible: boolean): PresenceTimingResult {
+  function presenceTiming(visible: boolean, speed: PresenceSpeed = "normal"): PresenceTimingResult {
     if (visible)
       return {
         duration: duration[speed],
@@ -123,6 +141,23 @@ export function createMotion({ duration, easing }: MotionConfig): Motion {
       duration: duration[speed === "slow" ? "normal" : "fast"],
       easing: easing.exit,
     };
+  }
+
+  function useMovingValue(to: number | undefined, speed?: MotionSpeed): SharedValue<number> {
+    const value = useSharedValue(to ?? -1);
+    // 上一次要去哪里。不读 value：滑动途中它是中间的数，在 JS 线程读还要等界面线程
+    const previous = useRef(to ?? -1);
+
+    useEffect(() => {
+      if (to === undefined || to === previous.current) return;
+
+      // 有一头是没有位置，就没有可滑的起点或终点，直接放好
+      const jumps = previous.current < 0 || to < 0;
+      value.set(jumps ? to : move(to, speed));
+      previous.current = to;
+    }, [to, speed, value]);
+
+    return value;
   }
 
   // 渲不渲染不能直接看 visible：一变成 false 就卸载的话，离开的动画没东西可放。所以另外记一个 mounted
@@ -137,7 +172,7 @@ export function createMotion({ duration, easing }: MotionConfig): Motion {
     if (visible && !mounted) setMounted(true);
 
     useEffect(() => {
-      const timing = presenceTiming(speed, visible);
+      const timing = presenceTiming(visible, speed);
 
       // 出现：还没 ready 就先不动，ready 变成 true 时这个 effect 会再跑一次
       if (visible) {
@@ -158,7 +193,7 @@ export function createMotion({ duration, easing }: MotionConfig): Motion {
     return { mounted, progress };
   }
 
-  return { move, usePresence, presenceTiming };
+  return { move, presenceTiming, useMovingValue, usePresence };
 }
 
 /**

@@ -1,12 +1,11 @@
-import { useEffect } from "react";
 import { type ImageSourcePropType, Pressable, StyleSheet, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { usePressable } from "@ui/base-native/pressable";
 import { Field } from "@ui/mobile/field";
 import { CloseIcon, EllipsisIcon, PlusIcon, RotateCwIcon } from "@ui/mobile/icons";
 import { ImageFill } from "@ui/mobile/image-fill";
 import { cx, useColor } from "@ui/mobile/lib";
-import { move } from "@ui/mobile/motion";
+import { useMovingValue } from "@ui/mobile/motion";
 import { PressLayer } from "@ui/mobile/press-layer";
 import { ProgressRing } from "@ui/mobile/progress-ring";
 import { Text } from "@ui/mobile/text";
@@ -144,10 +143,7 @@ export function UploadImageItem({
   const done = state === "done";
 
   // 没传完的图片变淡，上面的文字才看得清
-  const shown = useSharedValue(done ? 1 : 0.3);
-  useEffect(() => {
-    shown.set(move(done ? 1 : 0.3));
-  }, [done, shown]);
+  const shown = useMovingValue(done ? 1 : 0.3);
   const fade = useAnimatedStyle(() => ({ opacity: shown.get() }));
 
   return (

@@ -1,8 +1,7 @@
 import { type ComponentRef, type RefObject, useEffect, useRef, useState } from "react";
 import type { LayoutChangeEvent, LayoutRectangle, ScrollView, ScrollViewProps } from "react-native";
 import { type SharedValue, useReducedMotion } from "react-native-reanimated";
-import { useFollow } from "@ui/base-native/follow";
-import { motion } from "../common/motion";
+import { useMovingValue } from "../common/motion";
 
 export type TabStripOptions<Value extends string> = {
   /** 选中的那一项 */
@@ -33,7 +32,7 @@ export function useTabStrip<Value extends string>({
   const [layouts, setLayouts] = useState<Partial<Record<Value, LayoutRectangle>>>({});
   const layout = layouts[value];
   const center = layout && layout.x + layout.width / 2;
-  const position = useFollow({ motion, to: center });
+  const position = useMovingValue(center);
 
   // 选中的滚到中间，两边的都露出来。第一次直接放好
   const still = useReducedMotion();

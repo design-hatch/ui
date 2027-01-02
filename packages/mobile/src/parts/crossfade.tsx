@@ -79,12 +79,12 @@ function Layer({ phase, onGone, children }: LayerProps) {
   useEffect(() => {
     if (phase === "leave") {
       progress.set(
-        withTiming(0, motion.presenceTiming("normal", false), (finished) => {
+        withTiming(0, motion.presenceTiming(false), (finished) => {
           if (finished && onGone) scheduleOnRN(onGone);
         }),
       );
     } else if (phase === "enter") {
-      progress.set(withTiming(1, motion.presenceTiming("normal", true)));
+      progress.set(withTiming(1, motion.presenceTiming(true)));
     }
     // onGone 每次渲染都可能是新的，不能让它把动画从头再放一遍
   }, [phase, progress]);

@@ -9,7 +9,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LocateButton, type LocateButtonProps } from "../components/locate-button";
-import { DURATION, EASING } from "@ui/mobile/motion";
+import { motion } from "@ui/mobile/motion";
 import { SearchField } from "@ui/mobile/search-field";
 import { TopBar, TopBarBack } from "@ui/mobile/top-bar";
 import { useSides } from "@ui/mobile/use-sides";
@@ -74,11 +74,7 @@ export function MapCard({
 
   const shown = useSharedValue(visible ? 1 : 0);
   useEffect(() => {
-    shown.set(
-      visible
-        ? withTiming(1, { duration: DURATION.slow, easing: EASING.enter })
-        : withTiming(0, { duration: DURATION.normal, easing: EASING.exit }),
-    );
+    shown.set(withTiming(visible ? 1 : 0, motion.presenceTiming(visible, "slow")));
   }, [visible, shown]);
   useAnimatedReaction(
     () => shown.get() * whole,

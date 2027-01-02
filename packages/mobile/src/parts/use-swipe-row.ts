@@ -15,7 +15,7 @@ import {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { sweptSideways } from "@ui/base-native/pressable";
-import { DURATION, EASING, move } from "../common/motion";
+import { motion, move } from "../common/motion";
 import { claimRow, type OpenRow, releaseRow, touchRow } from "./open-row";
 import {
   pastEnd,
@@ -210,7 +210,7 @@ export function useSwipeRow({
     if (leaving) return;
     setLeaving(true);
     left.set(
-      withTiming(0, { duration: DURATION.normal, easing: EASING.exit }, (finished) => {
+      withTiming(0, motion.presenceTiming(false, "slow"), (finished) => {
         if (finished) scheduleOnRN(finish);
       }),
     );

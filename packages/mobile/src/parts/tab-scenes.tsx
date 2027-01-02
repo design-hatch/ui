@@ -82,7 +82,7 @@ function Scene({ active, from, to, animated, children }: SceneProps) {
 
   useEffect(() => {
     if (!animated) return;
-    const timing = motion.presenceTiming("normal", active);
+    const timing = motion.presenceTiming(active);
     // 透明度不跟随“减弱动态效果”：那时也要淡入淡出
     const fade = { ...timing, reduceMotion: ReduceMotion.Never };
     if (active) {

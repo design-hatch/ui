@@ -159,7 +159,7 @@ import { Platform } from "react-native";
 
 ## 动效和底色
 
-- 动效：按下和选中只换颜色，写类名 `transition-colors duration-100`，按下时叠一层的用 `press-layer.tsx`，时有时无的底色用 `fade-layer.tsx`；其他的用 `motion.ts` 里的 `move`、`usePresence` 和时长、缓动，不另写数值；怎么计时在基础库的 `createMotion` 里，`motion.ts` 只传数值；组件和 `parts/` 直接引用它，只有基础库的部件要传 `motion` 参数。`withTiming` 会自动跟随“减弱动态效果”，循环的动画要自己停。
+- 动效：按下和选中只换颜色，写类名 `transition-colors duration-100`，按下时叠一层的用 `press-layer.tsx`，时有时无的底色用 `fade-layer.tsx`；其他的用 `motion.ts` 里的 `move`、`useMovingValue`、`usePresence`，自己写出现和离开的用 `motion.presenceTiming`，不另写数值；怎么计时在基础库的 `createMotion` 里，`motion.ts` 只传数值；组件和 `parts/` 直接引用它，只有基础库的部件要传 `motion` 参数。`withTiming` 会自动跟随“减弱动态效果”，循环的动画要自己停。
 - `Animated.View` 不认类名：动画写在它的 `style` 里，样式写在它里面的 `View` 上。
 - 不用 `transition-colors` 在“没有底色”和“有底色”之间过渡，`bg-transparent` 和 `/0` 也不行：iOS 会从透明的黑色开始，中间闪一下灰色。描边也一样，会先闪一下黑色，所以描边一直写着，不要时换成和底色相同的颜色。
 - Android 上，会从没有底色变成有底色的圆角 `View` 要加 `collapsable={false}`，不然变过去时圆角会丢；底色放在 `fade-layer.tsx` 里的不用加。不要用 `text-transparent`，它在那里等于没设颜色，会显示成黑色。

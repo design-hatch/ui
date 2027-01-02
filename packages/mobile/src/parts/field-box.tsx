@@ -10,17 +10,16 @@ import {
   type ComponentType,
   type ReactNode,
   type Ref,
-  useEffect,
   useImperativeHandle,
   useRef,
   useState,
 } from "react";
 import { Pressable, type PressableProps, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { useDisabled, useSunken } from "../common/environment";
 import { FieldNote, FieldOutline, FieldSurface } from "../common/field";
 import { cx, useColor } from "../common/lib";
-import { move } from "../common/motion";
+import { useMovingValue } from "../common/motion";
 import { withClasses } from "./classes";
 import { InputGroup } from "./input-group";
 import { isLabelCollapsed } from "./label-state";
@@ -125,10 +124,7 @@ export function FieldLabel({
   sunken,
   className,
 }: FieldLabelProps) {
-  const progress = useSharedValue(collapsed ? 0 : 1);
-  useEffect(() => {
-    progress.set(move(collapsed ? 0 : 1, "fast"));
-  }, [collapsed, progress]);
+  const progress = useMovingValue(collapsed ? 0 : 1, "fast");
 
   const small = useAnimatedStyle(() => ({ opacity: progress.get() === 1 ? 1 : 0 }));
   const large = useAnimatedStyle(() => ({

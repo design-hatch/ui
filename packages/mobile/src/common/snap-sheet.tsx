@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import { Environment } from "./environment";
 import { SheetHeader } from "./sheet";
-import { DURATION, EASING, move } from "./motion";
+import { motion, move } from "./motion";
 import { useSheetSides, WIDEST } from "./use-sides";
 
 /**
@@ -102,11 +102,7 @@ function SnapPanel({
   // 屏幕、内容的高度变了，还停在原来那一档
   useEffect(() => pulled.set(stops[level]), [stops.title, stops.half, stops.full]);
   useEffect(() => {
-    shown.set(
-      visible
-        ? withTiming(1, { duration: DURATION.slow, easing: EASING.enter })
-        : withTiming(0, { duration: DURATION.normal, easing: EASING.exit }),
-    );
+    shown.set(withTiming(visible ? 1 : 0, motion.presenceTiming(visible, "slow")));
   }, [visible, shown]);
 
   const showing = useDerivedValue(() => pulled.get() * shown.get());

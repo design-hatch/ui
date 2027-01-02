@@ -1,5 +1,5 @@
-import { type ReactNode, useEffect } from "react";
-import Animated, { Easing, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import type { ReactNode } from "react";
+import Animated, { Easing, useAnimatedStyle } from "react-native-reanimated";
 import { createMotion, useKept } from "@ui/base-native/motion";
 
 // 用法示例，只做类型检查，不打进包。组件库在自己的 motion.ts 里写一次，数值来自设计变量。
@@ -12,12 +12,11 @@ const motion = createMotion({
     exit: Easing.bezier(0.3, 0, 1, 1),
   },
 });
-const { move, usePresence } = motion;
+const { useMovingValue, usePresence } = motion;
 
 /** 原地变化：开关的圆钮滑到另一头 */
 export function Knob({ on }: { on: boolean }) {
-  const x = useSharedValue(on ? 20 : 0);
-  useEffect(() => x.set(move(on ? 20 : 0)), [on, x]);
+  const x = useMovingValue(on ? 20 : 0);
   const slide = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
 
   return <Animated.View style={slide} />;

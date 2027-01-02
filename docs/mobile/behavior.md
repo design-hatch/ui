@@ -19,7 +19,6 @@
 | 入口         | 对外的                                                               |
 | ------------ | -------------------------------------------------------------------- |
 | `motion`     | `createMotion`、`useKept`，类型 `Motion`、`MotionConfig`、`Presence` |
-| `follow`     | `useFollow`                                                          |
 | `pressable`  | `usePressable`、`useTouchArea`、`sweptSideways`                      |
 | `toggle`     | `useToggle`                                                          |
 | `haptics`    | `haptic`、`setHaptics`                                               |
@@ -51,19 +50,22 @@
 组件库在自己的 `motion.ts` 里调用一次 `createMotion`，传入三档时长（`fast`、`normal`、`slow`）和三条缓动（`standard`、`enter`、`exit`），数值来自设计变量。返回的那一份里有：
 
 - **`move(to, speed)`**：原地变化，例如开关的圆钮滑到新位置、松手后归位。用 `standard` 缓动，`speed` 默认 `normal`。它是 worklet，手势回调里可以直接调用。
+- **`useMovingValue(to, speed)`**：跟着状态动的值，见[下面](#跟着状态动的值)。
 - **`usePresence(visible, { speed, ready })`**：出现和离开，返回 `mounted` 和 `progress`。
   - `visible` 变成真：马上 `mounted`，`progress` 用 `enter` 缓动走到 1。
   - `visible` 变成假：`progress` 用 `exit` 缓动回到 0，放完 `mounted` 才变成假。离开到一半又出现，就从当前的位置接着走，不会先卸载。
   - **离开比出现快一档**：`speed` 是 `normal`（默认）时出现用 `normal`、离开用 `fast`；是 `slow` 时出现用 `slow`、离开用 `normal`。淡入、原位出现的用 `normal`，从屏幕边缘滑入的用 `slow`。
   - `ready` 为假时先不开始出现，用来等窗口显示出来，不然开头几帧看不到。
-- **`presenceTiming(speed, visible)`**：出现或离开这一下用的时长和缓动，直接传给 `withTiming`，给不用 `usePresence`、自己写动画的部件。快慢的规则和 `usePresence` 一样。
+- **`presenceTiming(visible, speed)`**：出现或离开这一下用的时长和缓动，直接传给 `withTiming`，给不用 `usePresence`、自己写动画的部件。`speed` 默认 `normal`，快慢的规则和 `usePresence` 一样。
+
+跟着状态自己动的用两个 hook；手势和事件里、或者要接着动画放完做别的事的，用 `move` 和 `presenceTiming`。
 
 另外：
 
 - 三档的名字和“离开快一档”是规格，每档多少毫秒、缓动是哪条曲线不是。
 - 只换颜色的（按下、选中）不经过这里，由组件库用样式的过渡做。
-- 用户打开“减弱动态效果”以后，`move` 和 `usePresence` 直接到终点，不用另外处理；循环的动画要由写它的组件自己停。跟着手指走的动作不变。
-- `createMotion` 写在模块最外层，不写在组件里：返回的 `usePresence` 是 hook，每次渲染都得是同一个。
+- 用户打开“减弱动态效果”以后，`move`、`useMovingValue` 和 `usePresence` 直接到终点，不用另外处理；循环的动画要由写它的组件自己停。跟着手指走的动作不变。
+- `createMotion` 写在模块最外层，不写在组件里：返回的有 hook，每次渲染都得是同一个。
 
 ### 离开时留着内容
 
@@ -76,11 +78,18 @@
 
 `value` 传组件收到的参数，不在调用时新建对象，不然会不停地重新渲染。
 
-### 选中的标记跟着走
+### 跟着状态动的值
 
-文件：`follow.ts`。标签栏的底色、标签页的指示条和分页指示器用它。
+文件：`motion.ts`。开关的圆钮、分段控件和标签栏的底色、标签页的指示条、分页指示器、进度条、折叠面板的箭头用它。
 
-`useFollow` 返回标记现在的位置：第一次、和原来没有选中时直接放好，之后换到别处才滑过去。位置还没量出来（`undefined`）先不动；负数是没有选中的。标记只跟选中的值走，按下时不抢跑，切换被拦下时才不会滑过去又退回来。
+`useMovingValue(to, speed)` 返回一个跟着 `to` 动的值，`speed` 默认 `normal`：
+
+- 第一次、和原来没有位置时直接放好，之后变了才用 `move` 滑过去。
+- `to` 是 `undefined`：位置还没量出来，先停在原处。
+- `to` 是负数：没有位置，例如一项都没选中，值直接变成它。所以不能用来做会到负数的位移。
+- 值只由它来写。手势也要改同一个值的，例如滑块，自己建 shared value，用 `move`。
+
+选中的标记只跟选中的值走，按下时不抢跑，切换被拦下时才不会滑过去又退回来。
 
 ### 按压
 
@@ -387,7 +396,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 文件：`parts/use-tab-strip.ts`。标签页用它。
 
-`useTabStrip` 量每一项的位置，指示条按上一节的规则走到选中那一项的正中间。一排放不下、能横向滚动时，把选中的滚到中间，两边的都露出来；第一次直接放好，之后滑过去。标签的文字变长变短，指示条跟着调整。
+`useTabStrip` 量每一项的位置，指示条按[跟着状态动的值](#跟着状态动的值)的规则走到选中那一项的正中间。一排放不下、能横向滚动时，把选中的滚到中间，两边的都露出来；第一次直接放好，之后滑过去。标签的文字变长变短，指示条跟着调整。
 
 ### 标签栏换页
 

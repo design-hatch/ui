@@ -8,7 +8,6 @@
     "dist"
   ],
   "exports": {
-    "./follow": "./src/follow.ts",
     "./haptics": "./src/haptics.ts",
     "./image-load": "./src/image-load.ts",
     "./keyboard": "./src/keyboard.ts",

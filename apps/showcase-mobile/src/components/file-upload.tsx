@@ -6,7 +6,7 @@ import { Button } from "@ui/mobile/button";
 import { Field } from "@ui/mobile/field";
 import { UploadIcon } from "@ui/mobile/icons";
 import { cx } from "@ui/mobile/lib";
-import { DURATION, EASING } from "@ui/mobile/motion";
+import { motion } from "@ui/mobile/motion";
 import { Text } from "@ui/mobile/text";
 import { UploadFileItem, type UploadFileItemProps } from "./upload-file-item";
 
@@ -138,7 +138,7 @@ function Row({
       return;
     }
     left.set(
-      withTiming(0, { duration: DURATION.normal, easing: EASING.exit }, (finished) => {
+      withTiming(0, motion.presenceTiming(false, "slow"), (finished) => {
         if (finished) scheduleOnRN(onGone);
       }),
     );

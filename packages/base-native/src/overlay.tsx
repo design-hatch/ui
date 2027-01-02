@@ -149,7 +149,8 @@ export function Overlay({
 
   // Modal 显示出来以后才开始动画，不然开头几帧看不到
   const [shown, setShown] = useState(false);
-  const { mounted, progress } = motion.usePresence(open, { speed, ready: shown });
+  const { usePresence } = motion;
+  const { mounted, progress } = usePresence(open, { speed, ready: shown });
 
   const [keyboardReady, setKeyboardReady] = useState(Platform.OS !== "android");
   useEffect(() => {

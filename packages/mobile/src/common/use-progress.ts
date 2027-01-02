@@ -1,6 +1,5 @@
-import { useEffect } from "react";
-import { type SharedValue, useSharedValue } from "react-native-reanimated";
-import { move } from "./motion";
+import type { SharedValue } from "react-native-reanimated";
+import { useMovingValue } from "./motion";
 
 /**
  * 一件有进度的事进行到哪一步
@@ -28,10 +27,7 @@ export type ProgressOptions = {
 /** 算出百分比，变化时滑过去；刚显示时直接停在当前进度上。进度条、环形进度、上传的一行都用它 */
 export function useProgress({ value, state }: ProgressOptions): Progress {
   const percent = state === "success" ? 100 : Math.round(Math.min(100, Math.max(0, value)));
-  const animated = useSharedValue(percent);
-  useEffect(() => {
-    animated.set(move(percent));
-  }, [percent, animated]);
+  const animated = useMovingValue(percent);
 
   return {
     percent,

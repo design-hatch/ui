@@ -1,8 +1,7 @@
-import { useFollow } from "@ui/base-native/follow";
 import { StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { cx } from "../common/lib";
-import { motion } from "../common/motion";
+import { useMovingValue } from "../common/motion";
 import { Text } from "../common/text";
 
 /** 超过这么多页，圆点就不好数了，改用数字 */
@@ -60,7 +59,7 @@ type DotProps = {
 
 /** 换页时，旧的缩短、新的拉长，总宽度不变 */
 function Dot({ active }: DotProps) {
-  const progress = useFollow({ motion, to: active ? 1 : 0 });
+  const progress = useMovingValue(active ? 1 : 0);
   const stretch = useAnimatedStyle(() => ({
     width: DOT.side + (DOT.active - DOT.side) * progress.get(),
   }));

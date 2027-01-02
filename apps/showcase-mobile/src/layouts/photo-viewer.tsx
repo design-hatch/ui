@@ -9,7 +9,7 @@ import { haptic } from "@ui/base-native/haptics";
 import { IconButton } from "@ui/mobile/icon-button";
 import { EllipsisIcon, HeartFilledIcon, HeartIcon, TrashIcon } from "@ui/mobile/icons";
 import { type IconComponent, useColor } from "@ui/mobile/lib";
-import { move } from "@ui/mobile/motion";
+import { move, useMovingValue } from "@ui/mobile/motion";
 import { PressLayer } from "@ui/mobile/press-layer";
 import { Spinner } from "@ui/mobile/spinner";
 import { Text } from "@ui/mobile/text";
@@ -96,8 +96,7 @@ export function PhotoViewer({
   const { status, retry, renderPhoto } = usePictures(photo, loadOriginal);
 
   useEffect(() => onStatusBarChange(bare ? "hidden" : "light"), [bare, onStatusBarChange]);
-  const bars = useSharedValue(bare ? 0 : 1);
-  useEffect(() => bars.set(move(bare ? 0 : 1, "fast")), [bare, bars]);
+  const bars = useMovingValue(bare ? 0 : 1, "fast");
   const around = useAnimatedStyle(() => ({ opacity: bars.get() }));
 
   // 删掉了最后一张

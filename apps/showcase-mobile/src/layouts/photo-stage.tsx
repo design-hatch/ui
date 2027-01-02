@@ -20,7 +20,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { DURATION, EASING, move } from "@ui/mobile/motion";
+import { motion, move } from "@ui/mobile/motion";
 
 /** 两张图之间的空隙 */
 const GAP = 16;
@@ -161,7 +161,7 @@ function Stage<Photo extends Size & { id: string }>({
   const origin = useSharedValue<Rect | null>(from ?? null);
 
   useEffect(() => {
-    open.set(withTiming(1, { duration: DURATION.slow, easing: EASING.enter }));
+    open.set(withTiming(1, motion.presenceTiming(true, "slow")));
   }, [open]);
   // 外面改了第几张，例如删掉了最后一张
   useEffect(() => {
@@ -184,7 +184,7 @@ function Stage<Photo extends Size & { id: string }>({
     onClosing();
     origin.set(to ?? null);
     open.set(
-      withTiming(0, { duration: DURATION.normal, easing: EASING.exit }, (finished) => {
+      withTiming(0, motion.presenceTiming(false, "slow"), (finished) => {
         if (finished) scheduleOnRN(onClosed);
       }),
     );

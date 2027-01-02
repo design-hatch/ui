@@ -1,4 +1,3 @@
-import { useFollow } from "@ui/base-native/follow";
 import { usePressable } from "@ui/base-native/pressable";
 import { TabScenes } from "../parts/tab-scenes";
 import type { ReactNode } from "react";
@@ -6,7 +5,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { cx, type IconComponent, useColor } from "../common/lib";
-import { motion } from "../common/motion";
+import { useMovingValue } from "../common/motion";
 import { Text } from "../common/text";
 import { useSides } from "../common/use-sides";
 import { FloatingBar } from "../common/floating-bar";
@@ -58,7 +57,7 @@ export function TabBar<Value extends string>({
   const active = items.findIndex((item) => item.value === value);
 
   // 底色在第几项上，滑动途中是小数
-  const position = useFollow({ motion, to: active });
+  const position = useMovingValue(active);
 
   // 百分比按自己的宽度算，自己的宽度正好是一项加一个间隔
   const slide = useAnimatedStyle(() => ({

@@ -1,13 +1,13 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Pressable, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { Collapse } from "../common/collapse";
 import { ExpandIcon } from "../common/icons";
 import { usePressable } from "@ui/base-native/pressable";
 import { useToggle } from "@ui/base-native/toggle";
 import { cx, useColor } from "../common/lib";
 import { ListGroup } from "../list/list";
-import { move } from "../common/motion";
+import { useMovingValue } from "../common/motion";
 import { PressLayer } from "../common/press-layer";
 import { Text } from "../common/text";
 import { useDisabled } from "../common/environment";
@@ -64,11 +64,8 @@ export function AccordionItem({
     onPress: toggle,
   });
 
-  const turn = useSharedValue(expanded ? 1 : 0);
-  useEffect(() => {
-    // 和 Collapse 同步：展开用 normal，收起快一档
-    turn.set(move(expanded ? 1 : 0, expanded ? "normal" : "fast"));
-  }, [expanded, turn]);
+  // 和 Collapse 同步：展开用 normal，收起快一档
+  const turn = useMovingValue(expanded ? 1 : 0, expanded ? "normal" : "fast");
   const rotate = useAnimatedStyle(() => ({
     transform: [{ rotate: `${turn.get() * 180}deg` }],
   }));

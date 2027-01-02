@@ -23,7 +23,8 @@ export const EASING = {
 export const motion = createMotion({ duration: DURATION, easing: EASING });
 
 /**
- * move：原地变化，例如开关的圆钮滑到新位置、松手后归位。
+ * move：手势和事件里用的原地变化，例如松手后归位，交给 shared value 的 set。
+ * useMovingValue：跟着状态动的值，例如开关的圆钮、标签栏的底色。
  * usePresence：出现和离开。离开比出现快一档：出现是 normal 时离开用 fast，出现是 slow 时离开用 normal
  */
-export const { move, usePresence } = motion;
+export const { move, useMovingValue, usePresence } = motion;
