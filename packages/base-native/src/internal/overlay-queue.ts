@@ -42,7 +42,7 @@ export type WaitTurnParams = Waiting & {
 /**
  * 要出现时调用，轮到了执行 onTurn，可能马上执行。返回的函数用来取消等待。
  * 所有的都等正在离开的撤完；最外层的（nested 为假）在不能叠的系统上，还要等前一个最外层的撤完。
- * 轮到以后不管有没有显示出来，都要调用 gone，不然后面的出不来
+ * 轮到以后不管有没有显示出来，都要调用 markGone，不然后面的出不来
  */
 export function waitTurn(
   key: object,
@@ -58,7 +58,7 @@ export function waitTurn(
   };
 }
 
-/** 开始离开。撤完以后一定要调用 gone，不然后面的都出不来 */
+/** 开始离开。撤完以后一定要调用 markGone，不然后面的都出不来 */
 export function startLeaving(key: object) {
   leaving.add(key);
 }
@@ -69,7 +69,7 @@ export function cancelLeaving(key: object) {
 }
 
 /** 已经不占屏幕：撤完了，或者轮到了却没有显示就被关掉。重复调用没有影响 */
-export function gone(key: object) {
+export function markGone(key: object) {
   leaving.delete(key);
   if (outermost === key) outermost = undefined;
   next();

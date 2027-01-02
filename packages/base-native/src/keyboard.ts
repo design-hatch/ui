@@ -9,7 +9,7 @@ import {
   type TextInput,
   type View,
 } from "react-native";
-import { KeyboardReady } from "./internal/keyboard-ready";
+import { KeyboardReadyContext } from "./internal/overlay-context";
 
 /**
  * 屏幕上是不是真的有键盘。iOS 有时没有键盘也发“键盘出现”事件，照着让位会空出一截：
@@ -77,7 +77,7 @@ export function useAutoFocus(
   ref: RefObject<ComponentRef<typeof TextInput> | null>,
   autoFocus = false,
 ): boolean {
-  const ready = useContext(KeyboardReady);
+  const ready = useContext(KeyboardReadyContext);
   // 只看刚出现的时候，和 autoFocus 一样
   const [late] = useState(autoFocus && !ready);
   useEffect(() => {

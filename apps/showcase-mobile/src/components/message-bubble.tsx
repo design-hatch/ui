@@ -214,7 +214,7 @@ function Bubble({
   rounded?: string;
   children: ReactNode;
 }) {
-  const { props, swept } = usePressable({ onPress, row: true });
+  const { props, swept } = usePressable({ onPress, cancelOnSwipe: true });
   if (!onPress) {
     return <View>{children}</View>;
   }

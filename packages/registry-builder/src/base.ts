@@ -1,15 +1,15 @@
-// 基础库的源码怎么放：src/ 按行为分目录，目录里直接放的文件就是对外的入口，
+// 基础库的源码怎么放：移动端的入口直接放在 src/ 下，网页端的按行为分目录，放在分类目录里；
 // internal/ 里的只给基础库自己用。入口和 package.json 的 exports 都从目录读，不另外登记。
 import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
-/** 不对外的目录：每个分类里可以有一个；src/ 下也有一个，放几个分类共用的 */
+/** 不对外的目录：src/ 下可以有一个；分了目录的，每个分类里也可以有一个 */
 export const INTERNAL = "internal";
 
 export type BaseSource = {
   /** 文件名，不带后缀。对外的按它引用，例如 @ui/base-native/overlay */
   name: string;
-  /** 从 src/ 写起的路径，用 / 分隔，例如 overlay/internal/overlay-queue.ts */
+  /** 从 src/ 写起的路径，用 / 分隔，例如 internal/overlay-queue.ts */
   file: string;
   /** 在 internal/ 里，不对外 */
   internal: boolean;
@@ -18,7 +18,7 @@ export type BaseSource = {
 const isSource = (name: string) => /\.tsx?$/.test(name);
 
 /**
- * 基础库 src/ 里的源码。放错地方、重名都直接报错：
+ * 基础库 src/ 里的源码。入口要么都直接放在 src/ 下，要么都放进分类目录，不能混着放。放错地方、重名都直接报错：
  * 引用时不带目录，测试也按文件名找，所以文件名在整个 src/ 里不能重复
  */
 export function listBase(src: string): BaseSource[] {
@@ -40,12 +40,17 @@ export function listBase(src: string): BaseSource[] {
     }
   };
 
-  for (const entry of read(".")) {
-    if (entry.isDirectory()) add(entry.name, entry.name === INTERNAL);
-    else if (isSource(entry.name))
-      problems.push(
-        `src/${entry.name} 要放进分类目录；只给基础库自己用的放进那一类的 ${INTERNAL}/`,
-      );
+  const top = read(".");
+  const loose = top.filter((entry) => !entry.isDirectory() && isSource(entry.name));
+  const categories = top.filter((entry) => entry.isDirectory() && entry.name !== INTERNAL);
+  for (const entry of top) if (entry.isDirectory()) add(entry.name, entry.name === INTERNAL);
+  for (const { name } of loose)
+    sources.push({ name: name.replace(/\.tsx?$/, ""), file: name, internal: false });
+  if (loose.length > 0 && categories.length > 0) {
+    const names = (entries: typeof top) => entries.map(({ name }) => `src/${name}`).join("、");
+    problems.push(
+      `${names(loose)} 直接放在 src/ 下，${names(categories)} 是分类目录，两种放法不能混着用`,
+    );
   }
 
   const seen = new Map<string, string>();

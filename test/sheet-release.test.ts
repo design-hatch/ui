@@ -7,7 +7,7 @@ import {
   type SheetPull,
   shouldClose,
   splitPull,
-} from "../packages/base-native/src/overlay/internal/sheet-release.ts";
+} from "../packages/base-native/src/internal/sheet-release.ts";
 
 test("拖过面板大小的三分之一才关，正好三分之一不关", () => {
   assert.equal(shouldClose({ distance: 101, velocity: 0, size: 300 }), true);
@@ -51,16 +51,19 @@ test("只看滑动的那个方向，另一个方向动多少不管", () => {
 });
 
 /** 手指一路走过 path（离按下处多远），返回每一步面板拖出多少。top 是手指走到多远时列表正好滚到顶 */
-function drag(path: readonly number[], { onList = true, top = 0 } = {}) {
+function drag(path: readonly number[], { touchingList = true, top = 0 } = {}) {
   let state: SheetPull = { taken: 0, pulled: 0 };
   return path.map((moved) => {
-    state = splitPull(state, { moved, onList, atTop: moved >= top });
+    state = splitPull(state, { moved, touchingList, atTop: moved >= top });
     return state.pulled;
   });
 }
 
 test("按在标题栏上，列表滚到哪都是拖面板，往里推不动", () => {
-  assert.deepEqual(drag([10, 40, 20, -30, 15], { onList: false, top: 999 }), [10, 40, 20, 0, 15]);
+  assert.deepEqual(
+    drag([10, 40, 20, -30, 15], { touchingList: false, top: 999 }),
+    [10, 40, 20, 0, 15],
+  );
 });
 
 test("按在滚到顶的列表上往下拖，拖的是面板", () => {

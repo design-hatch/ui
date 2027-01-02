@@ -91,6 +91,7 @@ export type ButtonProps = {
 };
 ```
 
+- **直接传的参数**没有字段可写，在函数的说明里用一句话讲清楚，例如 `useToggle` 的 `value`、`onToggle`。不用 `@param`、`@returns`。
 - **整个文件的说明**用多行注释写在最上面，和 `import` 隔一行。写这个文件管什么、为什么这样做、有什么限制，可以分几段；不数有几个函数，也不逐个列出来，不然改一次代码就要跟着改一次。文件里只有一个组件、组件自己的注释已经说清楚的，不用再写。
 - 文件的说明用 `/* */`，不用 `/** */`：没有 `import` 的文件里，`/** */` 会被编辑器当成下面第一个类型的注释。
 
@@ -175,7 +176,7 @@ import { Platform } from "react-native";
 
 移动端不支持 iOS 的旁白和 Android 的 TalkBack：组件不写 `accessibility` 开头的属性，也不为它留参数和文字。以后有项目要用再重新考虑，之前的做法在提交记录里。
 
-能点的条目给 `usePressable` 传 `row`，横着划过才不会误点；`ListRow` 和 `Card` 已经接好。
+能点的条目给 `usePressable` 传 `cancelOnSwipe`，横着划过才不会误点；`ListRow` 和 `Card` 已经接好。
 
 ## 日期
 
