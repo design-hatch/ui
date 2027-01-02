@@ -12,6 +12,7 @@ import {
   mergeClasses,
 } from "../common/lib.ts";
 import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
+import { BadgeSlot } from "../parts/badge-slot.ts";
 import { useDisabled } from "../parts/disabled.ts";
 import { Tooltip, type TooltipProps } from "../feedback/tooltip.tsx";
 
@@ -48,10 +49,24 @@ const LOOKS: Record<IconButtonVariant, { box: string; selected: string }> = {
   },
 };
 
+// 数字压住图标顶上 3，一位数的圆心对着图标的右边
 const SIZES = {
-  md: { box: "size-(--height-ui-control-sm)", icon: 16 },
-  sm: { box: "size-(--height-ui-control-xs)", icon: 16 },
-  lg: { box: "size-(--height-ui-control-md)", icon: 20 },
+  md: {
+    box: "size-(--height-ui-control-sm)",
+    icon: 16,
+    badge: "right-[calc(50%-17px)] bottom-[calc(50%+5px)]",
+  },
+  sm: {
+    box: "size-(--height-ui-control-xs)",
+    icon: 16,
+    // 放不下数字，只有圆点
+    badge: "bottom-[calc(50%+2px)] left-[calc(50%+3px)]",
+  },
+  lg: {
+    box: "size-(--height-ui-control-md)",
+    icon: 20,
+    badge: "right-[calc(50%-19px)] bottom-[calc(50%+7px)]",
+  },
 } as const;
 
 // 高对比度下底色和影子都没了：有底色、有影子的画一圈细边，选中的画粗的
@@ -127,8 +142,16 @@ export function IconButton({
     <>
       <Icon size={SIZES[size].icon} />
       {badge && (
-        <span className="absolute bottom-[calc(50%+2px)] left-[calc(50%+3px)] flex rounded-ui-full ring-1 ring-(--ui-ground)">
-          {badge}
+        <span
+          className={cx(
+            // 数字右边不动，往左长，不碰到旁边的按钮
+            "absolute flex w-max *:not-data-dot:rounded-ui-full *:not-data-dot:ring-2 *:not-data-dot:ring-(--ui-ground)",
+            SIZES[size].badge,
+            "has-data-dot:right-auto has-data-dot:bottom-[calc(50%+2px)] has-data-dot:left-[calc(50%+3px)]",
+            "has-data-dot:rounded-ui-full has-data-dot:ring-1 has-data-dot:ring-(--ui-ground)",
+          )}
+        >
+          {size === "sm" ? <BadgeSlot value="small">{badge}</BadgeSlot> : badge}
         </span>
       )}
     </>

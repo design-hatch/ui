@@ -42,7 +42,9 @@ function Row({ name, badge }: { name: string; badge: ReactNode }) {
       {AVATARS.map((size) => (
         <Avatar key={size} size={size} name="头像" badge={badge} />
       ))}
-      <Avatar name="头像" badge={badge} badgePosition="bottom" />
+      {AVATARS.map((size) => (
+        <Avatar key={size} size={size} name="头像" badge={badge} badgePosition="bottom" />
+      ))}
       <Avatar name="" icon={Inbox} badge={badge} />
     </div>
   );

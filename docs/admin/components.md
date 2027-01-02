@@ -123,7 +123,7 @@
 - `progress-bar`：`segments` 分段，`tone` 换颜色，上面那一行左边是 `label`，右边是 `detail`，做完或失败时换成 `result`；整圈的是 `progress-ring`。
 - `stat`、`sparkline`：数字一块、小折线一条，趋势和外面的卡片由应用放。
 - `tabs`：`variant="pill"` 是带底色的一排，`trailing` 在右边放按钮，每一项的 `icon`、`badge` 在文字前后。
-- `avatar`：`badge` 是右上角或右下角的角标。
+- `avatar`：`badge` 是右上角或右下角的角标，放在哪里见[叠在角上的徽标](../conventions.md#叠在角上的徽标)。`icon-button` 的也一样，圆点的外圈是 1。
 - `floating-dock`：`FloatingDock` 停在窗口右下角，批量操作栏出来时往上让；`FloatingPanel` 是没有遮罩的一块，管出现、收起（`collapsed`）、收走和焦点。
 - `dropdown-menu` 的 `MenuHeader`，`table` 的 `ColumnMenuButton`、`TableFooter`（分页和批量操作栏的位置），`side-menu` 的 `useSideMenuCollapsed`。
 - `chart-frame`：图表的外框，管加载中和没有数据，放别的图表库画的也能用。

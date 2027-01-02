@@ -3,13 +3,36 @@
 import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
 import type { ReactNode } from "react";
 import { cx, type IconComponent, mergeClasses } from "../common/lib.ts";
+import { BadgeSlot } from "../parts/badge-slot.ts";
 
 const SIZES = {
-  md: { box: "size-8 text-ui-md", icon: 16 },
-  sm: { box: "size-6 text-ui-xs", icon: 14 },
-  lg: { box: "size-10 text-ui-lg", icon: 20 },
-  xl: { box: "size-16 text-ui-3xl", icon: 32 },
+  md: {
+    box: "size-8 text-ui-md",
+    icon: 16,
+    badge: { top: "-top-2.5 -right-1", bottom: "-right-1 -bottom-2.75" },
+  },
+  sm: {
+    box: "size-6 text-ui-xs",
+    icon: 14,
+    badge: { top: "top-0 right-0", bottom: "right-0 bottom-0" },
+  },
+  lg: {
+    box: "size-10 text-ui-lg",
+    icon: 20,
+    badge: { top: "-top-1.75 -right-1", bottom: "-right-1 -bottom-2" },
+  },
+  xl: {
+    box: "size-16 text-ui-3xl",
+    icon: 32,
+    badge: { top: "top-0 right-0", bottom: "right-0 bottom-0" },
+  },
 } as const;
+
+// 圆点的圆心落在头像的圆边上，斜 45°
+const DOT_PLACES = {
+  top: "has-data-dot:top-[14.65%] has-data-dot:right-[14.65%]",
+  bottom: "has-data-dot:right-[14.65%] has-data-dot:bottom-[14.65%]",
+};
 
 export type AvatarProps = {
   /** 姓名：没有图片时取第一个字 */
@@ -22,7 +45,7 @@ export type AvatarProps = {
   size?: keyof typeof SIZES;
   /** 旁边没有写姓名时传 true，让读屏念出来 */
   labelled?: boolean;
-  /** 叠在角上的角标，例如 Badge。外面自动描一圈所在地方的底色，把它和头像分开；没有要画的就不传 */
+  /** 叠在角上的角标，例如 Badge。外面自动描一圈所在地方的底色，把它和头像分开。自己画的圆点加上 data-dot，才会落在圆边上 */
   badge?: ReactNode;
   /** 角标在哪个角：top 是右上角，例如数字；bottom 是右下角，例如表示状态的圆点 */
   badgePosition?: "top" | "bottom";
@@ -40,7 +63,7 @@ export function Avatar({
   badgePosition = "top",
   className,
 }: AvatarProps) {
-  const { box, icon } = SIZES[size];
+  const { box, icon, badge: place } = SIZES[size];
   const avatar = (
     <BaseAvatar.Root
       role={labelled ? "img" : undefined}
@@ -65,11 +88,14 @@ export function Avatar({
       {avatar}
       <span
         className={cx(
-          "absolute right-0 flex rounded-ui-full ring-2 ring-(--ui-ground)",
-          badgePosition === "top" ? "top-0" : "bottom-0",
+          // 数字和字右边不动，往左长，不盖住头像里的字
+          "absolute flex w-max items-center justify-center has-data-dot:size-0",
+          "*:rounded-ui-full *:ring-2 *:ring-(--ui-ground)",
+          place[badgePosition],
+          DOT_PLACES[badgePosition],
         )}
       >
-        {badge}
+        {size === "sm" ? <BadgeSlot value="small">{badge}</BadgeSlot> : badge}
       </span>
     </span>
   );

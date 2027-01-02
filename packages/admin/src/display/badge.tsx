@@ -1,4 +1,8 @@
+"use client";
+
+import { use } from "react";
 import { mergeClasses } from "../common/lib.ts";
+import { BadgeSlot } from "../parts/badge-slot.ts";
 
 const pill =
   "inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-ui-full px-1.5 text-ui-2xs font-ui-semibold forced-colors:outline";
@@ -26,19 +30,30 @@ export type BadgeProps = {
   className?: string;
 };
 
-/** 徽标 Badge：数字、几个字，或者圆点。单独放时旁边要写清楚是什么的数量 */
+/** 徽标 Badge：数字、几个字，或者圆点。单独放时旁边要写清楚是什么的数量。放在 24 的头像、图标按钮上会自己变成圆点 */
 export function Badge({ count, max = 99, text, tone = "error", className }: BadgeProps) {
+  const small = use(BadgeSlot) === "small";
   if (count !== undefined && count <= 0 && tone !== "neutral") return null;
   const look = TONES[tone];
-  if (count === undefined && !text)
+  const content =
+    count === undefined ? text : count > max ? `${max}+` : count.toLocaleString("en-US");
+  const dot = (
+    <span
+      data-dot
+      className={mergeClasses(
+        "inline-flex size-2 shrink-0 rounded-ui-full forced-colors:bg-[Highlight]",
+        look.dot,
+        className,
+      )}
+    />
+  );
+  if (!content) return dot;
+  if (small)
     return (
-      <span
-        className={mergeClasses(
-          "inline-flex size-2 shrink-0 rounded-ui-full forced-colors:bg-[Highlight]",
-          look.dot,
-          className,
-        )}
-      />
+      <>
+        {tone !== "neutral" && dot}
+        <span className="sr-only">{content}</span>
+      </>
     );
   return (
     <span
@@ -51,7 +66,7 @@ export function Badge({ count, max = 99, text, tone = "error", className }: Badg
         className,
       )}
     >
-      {count === undefined ? text : count > max ? `${max}+` : count.toLocaleString("en-US")}
+      {content}
     </span>
   );
 }
