@@ -165,7 +165,7 @@ export function ListRow({
   testID,
 }: ListRowProps) {
   const disabled = useDisabled(wantsDisabled);
-  const { props, swept } = usePressable({ onPress, disabled, row: true });
+  const { props, swept } = usePressable({ onPress, disabled, cancelOnSwipe: true });
 
   const row = (pressed: boolean) => (
     <View

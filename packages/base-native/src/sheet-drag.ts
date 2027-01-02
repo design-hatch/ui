@@ -23,8 +23,7 @@ import {
   useSharedValue,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import type { Motion } from "../motion/motion";
-import { OverlayOpen } from "./internal/overlay-open";
+import { OverlayOpenContext } from "./internal/overlay-context";
 import {
   isSideways,
   outward,
@@ -32,6 +31,7 @@ import {
   shouldClose,
   splitPull,
 } from "./internal/sheet-release";
+import type { Motion } from "./motion";
 
 export type { SheetEdge } from "./internal/sheet-release";
 
@@ -46,11 +46,11 @@ export type SheetList = {
     onScroll: ReturnType<typeof useAnimatedScrollHandler>;
   };
   /** 列表滚过了多少。给 useSheetDrag 用 */
-  offset: SharedValue<number>;
+  scrollOffset: SharedValue<number>;
   /** 手指是不是按在列表上。给 useSheetDrag 用 */
   touching: SharedValue<boolean>;
   /** 面板被拖出了多远。由 useSheetDrag 写，列表靠它知道现在该不该滚 */
-  dragged: SharedValue<number>;
+  dragOffset: SharedValue<number>;
 };
 
 export type SheetDragOptions = {
@@ -82,7 +82,7 @@ export type SheetDrag = {
   /** 写进同一个 Animated.View 的 style：出现和离开的滑动，加上跟着手指的位移 */
   style: AnimatedStyle<ViewStyle>;
   /** 手指把面板往外拖了多远，不小于 0，停在原位是 0。别的东西要跟着动时读它，例如拖动时遮罩变淡 */
-  dragged: SharedValue<number>;
+  dragOffset: SharedValue<number>;
 };
 
 /** 手指移动超过这么多才算拖动，不到的留给点按 */
@@ -100,22 +100,22 @@ export function useSheetDrag({
   enabled = true,
   list,
 }: SheetDragOptions): SheetDrag {
-  const stillOpen = useContext(OverlayOpen);
+  const stillOpen = useContext(OverlayOpenContext);
   const window = useWindowDimensions();
   const sideways = isSideways(edge);
   // 量出大小之前当作一整屏，先停在屏幕外面
   const size = useSharedValue(sideways ? window.width : window.height);
-  const ownDragged = useSharedValue(0);
+  const ownDragOffset = useSharedValue(0);
   // 列表也要知道面板拖出来没有，有列表时两边用同一个
-  const dragged = list ? list.dragged : ownDragged;
+  const dragOffset = list ? list.dragOffset : ownDragOffset;
   /** 这一次拖动里，手指走过的有多少归了列表 */
   const taken = useSharedValue(0);
-  /** 这一次拖动里，面板被拖出了多远。不直接读 dragged：上一次松手后还在归位时，它不是 0 */
+  /** 这一次拖动里，面板被拖出了多远。不直接读 dragOffset：上一次松手后还在归位时，它不是 0 */
   const pulled = useSharedValue(0);
   /** 这一次拖动里，列表滚过没有 */
   const scrolled = useSharedValue(false);
   const touching = list?.touching;
-  const offset = list?.offset;
+  const scrollOffset = list?.scrollOffset;
   // 只取 move：整个 motion 带进 worklet 的话，里面的 hook 也会被带过去
   const { move } = motion;
 
@@ -123,7 +123,7 @@ export function useSheetDrag({
     onClose();
     // 使用方可能先问一句“要离开吗”而没有关掉，这时回到原位
     requestAnimationFrame(() => {
-      if (stillOpen()) dragged.set(move(0));
+      if (stillOpen()) dragOffset.set(move(0));
     });
   };
   const gesture = usePanGesture({
@@ -142,40 +142,42 @@ export function useSheetDrag({
     },
     onUpdate: (event) => {
       "worklet";
-      const onList = touching !== undefined && touching.get();
-      const atTop = offset === undefined || offset.get() <= 0;
-      if (onList && !atTop) scrolled.set(true);
+      const touchingList = touching !== undefined && touching.get();
+      const atTop = scrollOffset === undefined || scrollOffset.get() <= 0;
+      if (touchingList && !atTop) scrolled.set(true);
       const next = splitPull(
         { taken: taken.get(), pulled: pulled.get() },
-        { moved: outward(edge, event.translationX, event.translationY), onList, atTop },
+        { moved: outward(edge, event.translationX, event.translationY), touchingList, atTop },
       );
       taken.set(next.taken);
       pulled.set(next.pulled);
-      dragged.set(next.pulled);
+      dragOffset.set(next.pulled);
     },
     onDeactivate: (event) => {
       "worklet";
-      const close = shouldClose({
+      // 被系统打断时也会走到这里，不是使用者松的手，只归位
+      const released = !event.canceled;
+      const far = shouldClose({
         distance: outward(edge, event.translationX, event.translationY) - taken.get(),
         // 用力把列表甩回顶上不算甩面板，这时只看拖了多远
         velocity: scrolled.get() ? 0 : outward(edge, event.velocityX, event.velocityY),
         size: size.get(),
       });
-      if (close) scheduleOnRN(release);
-      else dragged.set(move(0));
+      if (released && far) scheduleOnRN(release);
+      else dragOffset.set(move(0));
     },
   });
 
   const style = useAnimatedStyle(() => {
-    const out = (1 - progress.get()) * size.get() + dragged.get();
-    const offset = outward(edge, out, out);
-    return { transform: [sideways ? { translateX: offset } : { translateY: offset }] };
+    const out = (1 - progress.get()) * size.get() + dragOffset.get();
+    const shift = outward(edge, out, out);
+    return { transform: [sideways ? { translateX: shift } : { translateY: shift }] };
   });
   const onLayout = ({ nativeEvent: { layout } }: LayoutChangeEvent) => {
     size.set(sideways ? layout.width : layout.height);
   };
 
-  return { gesture, onLayout, style, dragged };
+  return { gesture, onLayout, style, dragOffset };
 }
 
 /**
@@ -184,9 +186,9 @@ export function useSheetDrag({
  */
 export function useSheetList(): SheetList {
   const ref = useAnimatedRef<ComponentRef<typeof ScrollView>>();
-  const offset = useSharedValue(0);
+  const scrollOffset = useSharedValue(0);
   const touching = useSharedValue(false);
-  const dragged = useSharedValue(0);
+  const dragOffset = useSharedValue(0);
   const gesture = useNativeGesture({
     disallowInterruption: true,
     shouldCancelWhenOutside: false,
@@ -201,15 +203,15 @@ export function useSheetList(): SheetList {
   });
   const onScroll = useAnimatedScrollHandler((event) => {
     const { y } = event.contentOffset;
-    if (dragged.get() <= 0) offset.set(y);
+    if (dragOffset.get() <= 0) scrollOffset.set(y);
     // 面板拖出来了，列表停在原处不滚。手指又往上推时，先把面板推回去
-    else if (y !== offset.get()) scrollTo(ref, 0, offset.get(), false);
+    else if (y !== scrollOffset.get()) scrollTo(ref, 0, scrollOffset.get(), false);
   });
   return {
     gesture,
     scroll: { ref, onScroll, bounces: false, overScrollMode: "never" },
-    offset,
+    scrollOffset,
     touching,
-    dragged,
+    dragOffset,
   };
 }

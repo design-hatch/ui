@@ -10,7 +10,7 @@ import {
   type InputProps,
 } from "../parts/field-box";
 import { isLabelCollapsed } from "../parts/label-state";
-import { InputBox } from "@ui/base-native/text-input";
+import { InputGroup } from "../parts/input-group";
 import { useDisabled, useSunken } from "../common/environment";
 import { cx, useColor } from "../common/lib";
 import { Text, TextInput } from "../common/text";
@@ -65,7 +65,7 @@ export function TextArea({
 
   return (
     <View className={cx("gap-1.5", className)}>
-      <InputBox disabled={disabled} className="min-h-32 gap-0.5 px-4 py-3">
+      <InputGroup disabled={disabled} className="min-h-32 gap-0.5 px-4 py-3">
         <FieldSurface disabled={disabled} sunken={sunken} error={Boolean(error)} />
         <View className="flex-row items-start gap-3">
           <View className="flex-1">
@@ -115,7 +115,7 @@ export function TextArea({
           </Text>
         )}
         <FieldOutline active={focused} error={Boolean(error)} />
-      </InputBox>
+      </InputGroup>
       <FieldNote helper={helper} error={error} disabled={disabled} />
     </View>
   );

@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   cancelLeaving,
-  gone,
+  markGone,
   startLeaving,
   waitTurn,
-} from "../packages/base-native/src/overlay/internal/overlay-queue.ts";
+} from "../packages/base-native/src/internal/overlay-queue.ts";
 
 /** 一个要出现的浮层。shown 是轮到过几次，blocked 是被一个开着的挡住、要提示几次 */
 function overlay({ nested = false, stacks = false } = {}) {
@@ -31,7 +31,7 @@ function overlay({ nested = false, stacks = false } = {}) {
     close: () => {
       state.cancel();
       startLeaving(key);
-      gone(key);
+      markGone(key);
     },
   };
   state.ask();
@@ -51,8 +51,8 @@ test("并排同时开：第二个等第一个撤完再出现，只出现一次",
   assert.equal(dialog.shown, 0);
   startLeaving(sheet.key);
   assert.equal(dialog.shown, 0);
-  gone(sheet.key);
-  gone(sheet.key);
+  markGone(sheet.key);
+  markGone(sheet.key);
   assert.equal(dialog.shown, 1);
   dialog.close();
 });
@@ -94,7 +94,7 @@ test("嵌套的也要等正在离开的撤完", () => {
   startLeaving(first.key);
   const second = overlay({ nested: true });
   assert.equal(second.shown, 0);
-  gone(first.key);
+  markGone(first.key);
   assert.equal(second.shown, 1);
   second.close();
   sheet.close();
@@ -106,9 +106,9 @@ test("几个一起离开，等最后一个撤完", () => {
   startLeaving(sheet.key);
   startLeaving(inner.key);
   const dialog = overlay();
-  gone(sheet.key);
+  markGone(sheet.key);
   assert.equal(dialog.shown, 0);
-  gone(inner.key);
+  markGone(inner.key);
   assert.equal(dialog.shown, 1);
   dialog.close();
 });
@@ -118,7 +118,7 @@ test("等的时候被关掉，就不再出现，也不挡后面的", () => {
   const dialog = overlay();
   const next = overlay();
   dialog.cancel();
-  gone(dialog.key);
+  markGone(dialog.key);
   assert.equal(next.shown, 0);
   sheet.close();
   assert.equal(dialog.shown, 0);
@@ -130,7 +130,7 @@ test("轮到了、还没显示就被关掉，后面的接着出现", () => {
   const sheet = overlay();
   const next = overlay();
   sheet.cancel();
-  gone(sheet.key);
+  markGone(sheet.key);
   assert.equal(next.shown, 1);
   next.close();
 });
@@ -141,7 +141,7 @@ test("开着的整个被卸载，后面的照样出现", () => {
   sheet.cancel();
   startLeaving(sheet.key);
   assert.equal(dialog.shown, 0);
-  gone(sheet.key);
+  markGone(sheet.key);
   assert.equal(dialog.shown, 1);
   dialog.close();
 });
@@ -165,7 +165,7 @@ test("内容已经卸载、窗口还没撤完时又打开，排到等着的后�
   const dialog = overlay();
   sheet.ask();
   assert.equal(sheet.shown, 1);
-  gone(sheet.key);
+  markGone(sheet.key);
   assert.deepEqual([dialog.shown, sheet.shown], [1, 1]);
   dialog.close();
   assert.equal(sheet.shown, 2);
@@ -180,7 +180,7 @@ test("被开着的挡住才提示，前面的正在离开时不提示", () => {
   startLeaving(sheet.key);
   const next = overlay();
   assert.equal(next.blocked, 0);
-  gone(sheet.key);
+  markGone(sheet.key);
   assert.deepEqual([blocked.shown, next.shown], [0, 1]);
   next.close();
 });
@@ -206,9 +206,9 @@ test("能叠：仍要等正在离开的撤完，几个一起离开就等最后�
   startLeaving(first.key);
   startLeaving(second.key);
   const next = overlay({ stacks: true });
-  gone(first.key);
+  markGone(first.key);
   assert.equal(next.shown, 0);
-  gone(second.key);
+  markGone(second.key);
   assert.equal(next.shown, 1);
   assert.equal(next.blocked, 0);
   next.close();
@@ -224,9 +224,9 @@ test("能叠：几个一起等的，撤完以后都出现；等的时候被关�
     overlay({ stacks: true }),
   ];
   canceled.cancel();
-  gone(canceled.key);
+  markGone(canceled.key);
   assert.deepEqual([first.shown, last.shown], [0, 0]);
-  gone(sheet.key);
+  markGone(sheet.key);
   assert.deepEqual([first.shown, canceled.shown, last.shown], [1, 0, 1]);
   first.close();
   last.close();

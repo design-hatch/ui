@@ -4,6 +4,7 @@ import { Text as RNText, unstable_TextAncestorContext as TextAncestorContext } f
 import { type Tone, useToneToken } from "./environment";
 import { cx } from "./lib";
 import { hasFont, withClasses } from "../parts/classes";
+import { useGroupedInput } from "../parts/input-group";
 import { useCustomRegularFont } from "../parts/theme-variables";
 
 /** 组件里的文字都从这里引入。字号不跟随系统的字号设置 */
@@ -65,7 +66,15 @@ function TonedText({ tone, className, ...props }: TonedTextProps) {
   );
 }
 
-/** 输入框，组件和应用都用它。在浮层里也能直接写 autoFocus */
-export function TextInput(props: InputProps) {
-  return <Input allowFontScaling={false} {...props} className={useRegular(props.className)} />;
+/** 输入框，组件和应用都用它。在浮层里也能直接写 autoFocus；放在 InputGroup 里时，点框也会开始输入 */
+export function TextInput({ ref, ...props }: InputProps) {
+  const input = useGroupedInput(ref, props.editable ?? !props.readOnly);
+  return (
+    <Input
+      allowFontScaling={false}
+      {...props}
+      ref={input}
+      className={useRegular(props.className)}
+    />
+  );
 }

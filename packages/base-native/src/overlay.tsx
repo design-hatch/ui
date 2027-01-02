@@ -11,11 +11,14 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } fr
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
-import { KeyboardReady } from "../input/internal/keyboard-ready";
-import type { Motion, PresenceSpeed } from "../motion/motion";
-import { OverlayOpen } from "./internal/overlay-open";
-import { cancelLeaving, gone, startLeaving, waitTurn } from "./internal/overlay-queue";
-import { Outer, useOverlayScope } from "./internal/overlay-scope";
+import {
+  KeyboardReadyContext,
+  OuterContext,
+  OverlayOpenContext,
+  useOverlayScope,
+} from "./internal/overlay-context";
+import { cancelLeaving, markGone, startLeaving, waitTurn } from "./internal/overlay-queue";
+import type { Motion, PresenceSpeed } from "./motion";
 
 export type OverlayProps = {
   /** 是不是显示，由使用方控制。改成 false 后先放完离开的动画，再卸载内容 */
@@ -63,11 +66,15 @@ export type OverlayScopeProps = {
 
 /**
  * 包住导航库管的一页：不在看的时候，里面的浮层都收起来，回来时还没关的再出现。
- * 不包的话，换页后旧页面的浮层在 iOS 上仍盖着新页面，新页面的浮层出不来。用 TabScenes 换页的已经包好了
+ * 不包的话，换页后旧页面的浮层在 iOS 上仍盖着新页面，新页面的浮层出不来
  */
 export function OverlayScope({ active, children }: OverlayScopeProps): ReactNode {
   const { scope, busy } = useOverlayScope(active);
-  return <Outer value={scope}>{typeof children === "function" ? children(busy) : children}</Outer>;
+  return (
+    <OuterContext value={scope}>
+      {typeof children === "function" ? children(busy) : children}
+    </OuterContext>
+  );
 }
 
 /** 等系统撤完窗口：先等 React 把改动交出去，再等界面线程画完两帧。返回的函数用来取消 */
@@ -129,11 +136,11 @@ export function Overlay({
   children,
 }: OverlayProps): ReactNode {
   const [key] = useState(() => ({}));
-  const { open: outerOpen, nested, setInner: setOuterInner } = useContext(Outer);
+  const { open: outerOpen, nested, setInner: setOuterInner } = useContext(OuterContext);
   const wanted = visible && outerOpen;
   // 轮到它了没有：前面的还没撤完时，先不打开
-  const [turn, setTurn] = useState(false);
-  const open = wanted && turn;
+  const [hasTurn, setHasTurn] = useState(false);
+  const open = wanted && hasTurn;
   // Modal 显示出来以后才开始动画，不然开头几帧看不到
   const [shown, setShown] = useState(false);
   const { mounted, progress } = motion.usePresence(open, { speed, ready: shown });
@@ -147,13 +154,13 @@ export function Overlay({
     };
   }, [shown]);
   // iOS 上先撤外层的话，系统撤掉的是它上面的那个，外层会留在屏幕上挡住操作
-  const [inner, setInner] = useState(0);
-  const needed = mounted || inner > 0;
-  if (turn && !wanted && !needed) setTurn(false);
+  const [innerCount, setInner] = useState(0);
+  const needed = mounted || innerCount > 0;
+  if (hasTurn && !wanted && !needed) setHasTurn(false);
   // 窗口还占着屏幕：从要显示开始，到系统撤完为止
-  const [up, setUp] = useState(false);
-  if (needed && !up) setUp(true);
-  if (shown && !up) setShown(false);
+  const [occupied, setOccupied] = useState(false);
+  if (needed && !occupied) setOccupied(true);
+  if (shown && !occupied) setShown(false);
   // 离开以后才用到，那时要的是最新的
   const latest = useRef({ wanted, onClosed });
   useLayoutEffect(() => {
@@ -162,7 +169,7 @@ export function Overlay({
   const [stillOpen] = useState(() => () => latest.current.wanted);
   const [onEnd] = useState(() => () => {
     latest.current.onClosed?.();
-    afterWindowGone(() => setUp(false));
+    afterWindowGone(() => setOccupied(false));
   });
 
   useEffect(() => {
@@ -171,30 +178,30 @@ export function Overlay({
     return () => startLeaving(key);
   }, [open, key]);
   useEffect(() => {
-    if (!up) gone(key);
-  }, [up, key]);
-  // 轮到了、还没打开就又被关掉的，up 没有变过，也要让给后面的
+    if (!occupied) markGone(key);
+  }, [occupied, key]);
+  // 轮到了、还没打开就又被关掉的，occupied 没有变过，也要让给后面的
   useEffect(() => {
-    if (!up && !wanted) gone(key);
-  }, [up, wanted, key]);
+    if (!occupied && !wanted) markGone(key);
+  }, [occupied, wanted, key]);
   // 从没显示出来过的，系统不会通知撤完，自己放行
   useEffect(() => {
-    if (!up || needed || shown) return;
-    return afterWindowGone(() => setUp(false));
-  }, [up, needed, shown]);
+    if (!occupied || needed || shown) return;
+    return afterWindowGone(() => setOccupied(false));
+  }, [occupied, needed, shown]);
   useEffect(() => {
-    if (!up) return;
+    if (!occupied) return;
     setOuterInner((count) => count + 1);
     return () => {
       afterWindowGone(() => setOuterInner((count) => count - 1));
     };
-  }, [up, setOuterInner]);
-  // 整个组件被卸载时 up 不再变化，自己放行。严格模式会假装卸载再装回来，装回来就不放行了
+  }, [occupied, setOuterInner]);
+  // 整个组件被卸载时 occupied 不再变化，自己放行。严格模式会假装卸载再装回来，装回来就不放行了
   const cancelUnmount = useRef(() => {});
   useEffect(() => {
     cancelUnmount.current();
     return () => {
-      cancelUnmount.current = afterWindowGone(() => gone(key));
+      cancelUnmount.current = afterWindowGone(() => markGone(key));
     };
   }, [key]);
   useEffect(() => {
@@ -202,7 +209,7 @@ export function Overlay({
     return waitTurn(key, {
       nested,
       stacks: Platform.OS === "android",
-      onTurn: () => setTurn(true),
+      onTurn: () => setHasTurn(true),
       onBlocked: warnBlocked,
     });
   }, [wanted, nested, key]);
@@ -241,11 +248,11 @@ export function Overlay({
           style={{ flex: 1 }}
         >
           <Animated.View pointerEvents="box-none" style={[{ flex: 1 }, inside]}>
-            <KeyboardReady value={keyboardReady}>
-              <OverlayOpen value={stillOpen}>
-                <Outer value={context}>{content(progress)}</Outer>
-              </OverlayOpen>
-            </KeyboardReady>
+            <KeyboardReadyContext value={keyboardReady}>
+              <OverlayOpenContext value={stillOpen}>
+                <OuterContext value={context}>{content(progress)}</OuterContext>
+              </OverlayOpenContext>
+            </KeyboardReadyContext>
           </Animated.View>
         </KeyboardAvoidingView>
         {/* 离开时盖住内容，免得按钮点两次。不用 pointerEvents：iOS 上会让输入框马上失焦，键盘一收内容就跳。

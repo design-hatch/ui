@@ -1,13 +1,11 @@
 /*
- * 按压的判断：点按区域要补多少、手指这样走算不算点击。
+ * 点按区域要往外补多少。
  *
  * 只有计算，不引用会在 Node 里加载不了的包，所以 test/ 里能直接测。
  */
 
 /** 点按区域最小多大，两个系统一样 */
 const MIN_TOUCH = 48;
-/** 条目上横着走过这么多，就不再是点击 */
-const SIDEWAYS = 10;
 
 /**
  * 四边的点按区域各往外补多少，补到 48，够大时不补。height 是量到的高度，还没量到时按最矮的补，只会多不会少。
@@ -29,9 +27,4 @@ export function allSides(slop: number | undefined) {
 /** 只补上下，左右紧挨着别的控件时用 */
 export function upAndDown(slop: number | undefined) {
   return slop === undefined ? slop : { top: slop, bottom: slop };
-}
-
-/** 手指从按下算起走了 x、y：是横着划过，不是点击，也不是竖着滚动 */
-export function sweptSideways(x: number, y: number): boolean {
-  return Math.abs(x) > SIDEWAYS && Math.abs(x) > Math.abs(y);
 }

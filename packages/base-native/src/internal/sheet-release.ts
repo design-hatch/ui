@@ -61,7 +61,7 @@ export type SplitPullParams = {
   /** 手指从按下起往外一共走了多远，往里是负的 */
   moved: number;
   /** 手指按在列表上。按在标题栏这些地方是假 */
-  onList: boolean;
+  touchingList: boolean;
   /** 列表正好滚到顶 */
   atTop: boolean;
 };
@@ -70,14 +70,14 @@ export type SplitPullParams = {
  * 手指按着面板里的列表拖时，走过的路怎么分给列表和面板：
  * 列表没滚到顶、或者手指往里推，归列表；滚到顶以后再往外走的归面板。
  * 面板已经拖出来的，手指往回推先收面板，收完才轮到列表。
- * moved 是手指从按下起往外一共走了多远，往里是负的；onList 为假是按在列表外面，例如标题栏，全归面板
+ * moved 是手指从按下起往外一共走了多远，往里是负的；touchingList 为假是按在列表外面，例如标题栏，全归面板
  */
 export function splitPull(
   { taken, pulled }: SheetPull,
-  { moved, onList, atTop }: SplitPullParams,
+  { moved, touchingList, atTop }: SplitPullParams,
 ): SheetPull {
   "worklet";
-  const list = onList && pulled <= 0 && (!atTop || moved < taken);
-  const next = list ? moved : taken;
+  const listMoves = touchingList && pulled <= 0 && (!atTop || moved < taken);
+  const next = listMoves ? moved : taken;
   return { taken: next, pulled: Math.max(0, moved - next) };
 }

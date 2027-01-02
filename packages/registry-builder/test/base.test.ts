@@ -34,9 +34,21 @@ test("基础库对外的是分类目录里直接放的文件，路径不带分�
   });
 });
 
-test("基础库里没进分类目录的、多了一层的、重名的文件都报错", (t) => {
+test("入口也可以都直接放在 src/ 下，不分目录", (t) => {
+  const dir = makeBase(t, ["overlay.tsx", "motion.ts", "internal/overlay-queue.ts"]);
+  assert.deepEqual(baseExports(dir), {
+    "./motion": "./src/motion.ts",
+    "./overlay": "./src/overlay.tsx",
+    "./package.json": "./package.json",
+  });
+});
+
+test("基础库里两种放法混着用的、多了一层的、重名的文件都报错", (t) => {
   const found = (files: readonly string[]) => () => listBase(join(makeBase(t, files), "src"));
-  assert.throws(found(["motion.ts"]), /src\/motion\.ts 要放进分类目录/);
+  assert.throws(
+    found(["motion.ts", "overlay/overlay.tsx"]),
+    /src\/motion\.ts 直接放在 src\/ 下，src\/overlay 是分类目录/,
+  );
   assert.throws(found(["overlay/sheet/drag.ts"]), /src\/overlay\/sheet\/ 多了一层/);
   assert.throws(found(["overlay/internal/queue/toast.ts"]), /多了一层/);
   assert.throws(found(["internal/internal/range.ts"]), /多了一层/);
@@ -44,6 +56,7 @@ test("基础库里没进分类目录的、多了一层的、重名的文件都�
     found(["overlay/queue.ts", "list/internal/queue.ts"]),
     /src\/list\/internal\/queue\.ts 和 src\/overlay\/queue\.ts 重名/,
   );
+  assert.throws(found(["queue.ts", "internal/queue.ts"]), /重名/);
 });
 
 // 仓库现在的代码

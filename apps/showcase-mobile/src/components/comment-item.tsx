@@ -136,7 +136,7 @@ export function CommentItem(props: CommentItemProps) {
 
 /** 垫在下面的整条：接住点按。和点赞、回复并列，不包住它们 */
 function Whole({ onPress }: { onPress?: () => void }) {
-  const { props, swept } = usePressable({ onPress, row: true });
+  const { props, swept } = usePressable({ onPress, cancelOnSwipe: true });
   if (!onPress) return <View className="absolute inset-0" />;
   return (
     <Pressable {...props} className="absolute inset-0">

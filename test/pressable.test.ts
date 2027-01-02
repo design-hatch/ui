@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  allSides,
-  sweptSideways,
-  touchSlop,
-} from "../packages/base-native/src/press/internal/press-state.ts";
+import { allSides, touchSlop } from "../packages/base-native/src/internal/touch-slop.ts";
+import { loadNative } from "./native-source.ts";
+
+const { sweptSideways } = await loadNative("pressable");
 
 test("点按区域补到 48", () => {
   assert.equal(touchSlop(32), 8);

@@ -1,5 +1,5 @@
 /*
- * 表单项的零件：标签、说明、底色和描边。
+ * 表单项的零件：标签、说明、底色和描边，还有点哪里都能输入的框。
  *
  * 组件库自己的输入框用它们拼成，应用要自己拼表单项时也用它们，样子才和组件库的输入框一致。
  */
@@ -11,6 +11,8 @@ import { withClasses } from "../parts/classes";
 import { cx, mergeClasses } from "./lib";
 import { Text } from "./text";
 import { Environment, useDisabled } from "./environment";
+
+export { InputGroup, type InputGroupProps } from "../parts/input-group";
 
 export type FieldPartClassNames = {
   /** 上面的标签 */

@@ -435,13 +435,16 @@ import { useSides } from "@ui/mobile/use-sides";
 - 包名由 `@ui/mobile-soft` 改成 `@ui/mobile`，引用和 `package.json` 里的依赖一起换；类名和变量的前缀由 `soft-` 改成 `ui-`，例如 `bg-soft-bg-page` 换成 `bg-ui-bg-page`，`--soft-palette-brand-600` 换成 `--ui-palette-brand-600`。漏掉的类名不会报错，只是没有样式，换完全局搜一遍 `soft-`。
 - 旧参数照[下一节](#从装源码的旧版本换过来)第 5 步的表改，类型检查会一处处报出来；包里没有了的组件照第 6 步复制到项目里。
 - 读屏的参数（`accessibilityLabel` 这类）都去掉了，传着的删掉：移动端不做读屏，见[约定](conventions.md#不做读屏)。
-- 自己用 `useTextInput` 拼输入框的：换成 `@ui/base-native/text-input` 的 `Input`，和系统的 `TextInput` 属性一样；要点框里任何地方都能输入，外面包 `InputBox`，见[行为规格](behavior.md#输入)。正在输入时给 `onFocusChange` 传一个 state 的 setter；标签什么时候给提示文字让位由自己算，`isLabelCollapsed` 不再对外。`useSearchField`、`useStepper`、`useOtpField` 没有了，用组件库的 `SearchField`、`Stepper`、`OtpField`。
+- 自己用 `useTextInput` 拼输入框的：换成 `@ui/base-native/text-input` 的 `Input`，和系统的 `TextInput` 属性一样；要点框里任何地方都能输入，改用 `@ui/mobile/text` 的 `TextInput`，外面包 `@ui/mobile/field` 的 `InputGroup`，见[行为规格](behavior.md#输入框的框)。正在输入时给 `onFocusChange` 传一个 state 的 setter；标签什么时候给提示文字让位由自己算，`isLabelCollapsed` 不再对外。`useSearchField`、`useStepper`、`useOtpField` 没有了，用组件库的 `SearchField`、`Stepper`、`OtpField`。
 - 直接用过基础库别的入口的：组件自己的逻辑都移进了组件库，基础库只剩[这些](behavior.md#入口)。去掉的换成下表右边的，类型检查会报出来：
 
   | 原来从 `@ui/base-native` 引用                                                  | 换成                                                                                                        |
   | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
   | `packed-pressable` 的 `usePackedPressable`                                     | `pressable` 的 `usePressable({ packed: true })`                                                             |
   | `sheet-list` 的 `useSheetList`                                                 | 从 `sheet-drag` 引用                                                                                        |
+  | `pressable` 的 `usePressable({ row: true })`                                   | `usePressable({ cancelOnSwipe: true })`                                                                     |
+  | `sheet-drag` 返回的 `dragged`，`useSheetList` 返回的 `offset`                  | `dragOffset`、`scrollOffset`                                                                                |
+  | `text-input` 的 `InputBox`                                                     | `@ui/mobile/field` 的 `InputGroup`，里面放 `@ui/mobile/text` 的 `TextInput`，不放基础库的 `Input`           |
   | `switch` 的 `useSwitch`                                                        | `Switch`；自己画的用 `useToggle` 加 `usePressable`                                                          |
   | `progress` 的 `useProgress`                                                    | `@ui/mobile/use-progress`，不用传 `motion`                                                                  |
   | `environment`                                                                  | `@ui/mobile/environment`                                                                                    |
@@ -467,15 +470,15 @@ import { useSides } from "@ui/mobile/use-sides";
 2. 照[安装](#安装)的第 3、4 步装上包、换掉主题。
 3. 把 `@/components/ui/` 的引用改成 `@ui/mobile/`，再删掉装进来的源码和 `components.json` 里移动端的登记。下面几个换了地方：
 
-   | 以前                                             | 现在                                                                                                               |
-   | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-   | `haptics`、`keyboard`                            | `@ui/base-native/` 里同名的文件                                                                                    |
-   | `date`                                           | `@ui/mobile/date`                                                                                                  |
-   | `use-scrolled`                                   | `@ui/base-native/scrolled`                                                                                         |
-   | `upload-file-item` 的 `formatSize`               | 和 `UploadFileItem` 一样不在包里，见下面第 6 步                                                                    |
-   | `field` 的 `FieldRef`                            | `@ui/mobile/text-field`；`field` 只对外标签和说明的外框、框的底和描边，自己拼输入框用 `@ui/base-native/text-input` |
-   | `bottom-sheet` 的 `MapSheet`、后来的 `map-sheet` | `@ui/mobile/snap-sheet` 的 `SnapSheet`，参数没变                                                                   |
-   | `brand-logo`                                     | 没有了，把项目自己的那一份移到应用里                                                                               |
+   | 以前                                             | 现在                                                                                                                           |
+   | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+   | `haptics`、`keyboard`                            | `@ui/base-native/` 里同名的文件                                                                                                |
+   | `date`                                           | `@ui/mobile/date`                                                                                                              |
+   | `use-scrolled`                                   | `@ui/base-native/scrolled`                                                                                                     |
+   | `upload-file-item` 的 `formatSize`               | 和 `UploadFileItem` 一样不在包里，见下面第 6 步                                                                                |
+   | `field` 的 `FieldRef`                            | `@ui/mobile/text-field`；`field` 对外的是拼表单项的零件，自己拼输入框用里面的 `InputGroup` 加 `@ui/mobile/text` 的 `TextInput` |
+   | `bottom-sheet` 的 `MapSheet`、后来的 `map-sheet` | `@ui/mobile/snap-sheet` 的 `SnapSheet`，参数没变                                                                               |
+   | `brand-logo`                                     | 没有了，把项目自己的那一份移到应用里                                                                                           |
 
 4. 自己写的类名和变量前缀还是 `ui-`，不用改。
 5. 运行类型检查，按报错改掉旧参数：

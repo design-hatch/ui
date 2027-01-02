@@ -6,7 +6,6 @@ import {
 } from "@ui/mobile/bottom-bar";
 import { Button, type ButtonProps } from "@ui/mobile/button";
 import { FloatingBar } from "@ui/mobile/floating-bar";
-import { motion } from "@ui/mobile/motion";
 import { Text } from "@ui/mobile/text";
 import { View } from "react-native";
 import { SwapLayer } from "./swap-layer";
@@ -128,14 +127,14 @@ export function SelectBar({
   return (
     <BottomBar {...bar} variant="floating">
       <View pointerEvents="box-none">
-        <SwapLayer motion={motion} visible={!confirm}>
+        <SwapLayer visible={!confirm}>
           <FloatingBar>
             {items.map((item) => (
               <BottomBarItem key={item.label} {...item} className="flex-1" />
             ))}
           </FloatingBar>
         </SwapLayer>
-        <SwapLayer motion={motion} visible={confirm !== undefined}>
+        <SwapLayer visible={confirm !== undefined}>
           {confirm && <ConfirmCard {...confirm} />}
         </SwapLayer>
       </View>

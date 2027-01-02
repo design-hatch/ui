@@ -61,7 +61,7 @@ export function Card({
   const { props, swept } = usePressable({
     onPress,
     disabled,
-    row: true,
+    cancelOnSwipe: true,
   });
   const shape = withClasses("rounded-ui-2xl", classNames?.shape);
 

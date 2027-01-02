@@ -1,10 +1,10 @@
 /*
  * 各种输入框共用的框：标签、填写要求、左右两边放的东西和下面的说明。
  *
- * 一般直接用 FieldBox，结构不同的只取用得上的。点框开始输入用基础库的 InputBox，标签要不要收起在 label-state 里，这里只管画。
+ * 一般直接用 FieldBox，结构不同的只取用得上的。点框开始输入用 InputGroup，标签要不要收起在 label-state 里，这里只管画。
  */
 
-import { InputBox, type InputInstance } from "@ui/base-native/text-input";
+import type { InputInstance } from "@ui/base-native/text-input";
 import {
   type ComponentProps,
   type ComponentType,
@@ -22,6 +22,7 @@ import { FieldNote, FieldOutline, FieldSurface } from "../common/field";
 import { cx, useColor } from "../common/lib";
 import { move } from "../common/motion";
 import { withClasses } from "./classes";
+import { InputGroup } from "./input-group";
 import { isLabelCollapsed } from "./label-state";
 import { Text, TextInput } from "../common/text";
 
@@ -189,7 +190,7 @@ export function FieldRequirement({ sunken, children }: FieldRequirementProps) {
 
 export type FieldBoxProps = FieldCommonProps &
   FieldState & {
-    /** 可点的那一块用什么画，默认是系统的 Pressable。里面有输入框时传基础库的 InputBox */
+    /** 可点的那一块用什么画，默认是系统的 Pressable。里面有输入框时传 InputGroup */
     as?: ComponentType<PressableProps>;
     /** 按部位加类名，改局部的样子 */
     classNames?: FieldClassNames;
@@ -348,7 +349,7 @@ export function InputField({
 
   return (
     <FieldBox
-      as={InputBox}
+      as={InputGroup}
       label={label}
       hideLabel={hideLabel}
       collapsed={collapsed}

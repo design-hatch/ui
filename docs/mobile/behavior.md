@@ -14,41 +14,41 @@
 
 ## 入口
 
-源码在 `packages/base-native/src/`，按行为分目录，怎么分见[目录](../structure.md#基础库的源码)。引用时按文件名，不带目录，例如 `@ui/base-native/motion`。`haptics` 用到 `expo-haptics`，只有引用它的应用才要装。
+源码在 `packages/base-native/src/`，直接放在里面的文件就是入口，只给自己用的在 `internal/`，见[目录](../structure.md#基础库的源码)。引用时按文件名，例如 `@ui/base-native/motion`。`haptics` 用到 `expo-haptics`，只有引用它的应用才要装。
 
-| 目录       | 入口         | 对外的                                                                      |
-| ---------- | ------------ | --------------------------------------------------------------------------- |
-| `motion/`  | `motion`     | `createMotion`、`presenceTiming`，类型 `Motion`、`MotionConfig`、`Presence` |
-| `motion/`  | `kept`       | `useKept`                                                                   |
-| `motion/`  | `follow`     | `useFollow`                                                                 |
-| `press/`   | `pressable`  | `usePressable`、`useTouchArea`、`sweptSideways`                             |
-| `press/`   | `toggle`     | `useToggle`                                                                 |
-| `press/`   | `haptics`    | `haptic`、`setHaptics`                                                      |
-| `input/`   | `keyboard`   | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`                      |
-| `input/`   | `text-input` | `Input`、`InputBox`，类型 `InputInstance`                                   |
-| `overlay/` | `overlay`    | `Overlay`、`OverlayScope`                                                   |
-| `overlay/` | `sheet-drag` | `useSheetDrag`、`useSheetList`，类型 `SheetList`                            |
-| `page/`    | `scrolled`   | `useScrolled`                                                               |
-| `media/`   | `image-load` | `useImageLoad`                                                              |
+| 入口         | 对外的                                                                      |
+| ------------ | --------------------------------------------------------------------------- |
+| `motion`     | `createMotion`、`presenceTiming`，类型 `Motion`、`MotionConfig`、`Presence` |
+| `kept`       | `useKept`                                                                   |
+| `follow`     | `useFollow`                                                                 |
+| `pressable`  | `usePressable`、`useTouchArea`、`sweptSideways`                             |
+| `toggle`     | `useToggle`                                                                 |
+| `haptics`    | `haptic`、`setHaptics`                                                      |
+| `keyboard`   | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`                      |
+| `text-input` | `Input`，类型 `InputInstance`                                               |
+| `overlay`    | `Overlay`、`OverlayScope`                                                   |
+| `sheet-drag` | `useSheetDrag`、`useSheetList`，类型 `SheetList`                            |
+| `scrolled`   | `useScrolled`                                                               |
+| `image-load` | `useImageLoad`                                                              |
 
 `packages/base-native/examples/` 里是主要接口的用法示例，只做类型检查，不打进包。
 
 ## 几条共同的规则
 
 - **只返回状态和要展开的属性**，不替组件库决定结构。hook 的返回值里，属性按用在哪个部件上分开放，例如 `usePressable` 的 `props` 展开到 `Pressable` 上；组件库照样可以在后面写自己的属性。
-- **部件不带样式**：`Input`、`InputBox`、`Overlay` 这几个直接写成标签，样式和里面怎么排由组件库写。
+- **部件不带样式**：`Input`、`Overlay` 这几个直接写成标签，样式和里面怎么排由组件库写。
 - **不带外观**：基础库里不出现类名、颜色值和字号，不引用 `nativewind`。要画东西的地方由组件库传进来，例如 `Overlay` 的 `backdrop`。
 - **动效的数值由组件库传**：组件库用 `createMotion` 做出一份动效，基础库里要放动画的部件都有一个 `motion` 参数收它。基础库里没有全局的动效设置。
 - **整个应用只有一份基础库**：弹层排队的状态是共用的。组件库把基础库写在 `peerDependencies` 里，由应用安装。
 - **没有默认的文字**：画面上的文字都在组件库里。
-- **手势的返回值先取再用**：带手势的 hook 返回的整个对象不要写进动画样式里，先把要读的那个值取出来，例如 `const { dragged } = drag`。整个带进去会把手势也复制到界面线程，开发版会打警告。
+- **手势的返回值先取再用**：带手势的 hook 返回的整个对象不要写进动画样式里，先把要读的那个值取出来，例如 `const { dragOffset } = drag`。整个带进去会把手势也复制到界面线程，开发版会打警告。
 - **worklet**：标记 `"worklet"` 单独占一行；`useAnimatedStyle` 这类调用不改名、不包一层再调用。应用的 Babel 插件靠这些认出要编译的函数，认不出来正式版才会崩。
 
 ## 基础库的行为
 
 ### 动效
 
-文件：`motion/motion.ts`，能算的部分在 `motion/internal/presence-timing.ts`。
+文件：`motion.ts`，能算的部分在 `internal/presence-timing.ts`。
 
 组件库在自己的 `motion.ts` 里调用一次 `createMotion`，传入三档时长（`fast`、`normal`、`slow`）和三条缓动（`standard`、`enter`、`exit`），数值来自设计变量。返回的那一份里有：
 
@@ -71,19 +71,19 @@
 
 ### 离开时留着内容
 
-文件：`motion/kept.ts`。
+文件：`kept.ts`。
 
 `useKept(open, value)` 在离开的动画里沿用最后一次打开时的内容，给不经过 `Overlay` 的用，例如下拉筛选。传收到的参数本身，不传渲染时新建的对象。
 
 ### 选中的标记跟着走
 
-文件：`motion/follow.ts`。标签栏的底色、标签页的指示条和分页指示器用它。
+文件：`follow.ts`。标签栏的底色、标签页的指示条和分页指示器用它。
 
 `useFollow` 返回标记现在的位置：第一次、和原来没有选中时直接放好，之后换到别处才滑过去。位置还没量出来（`undefined`）先不动；负数是没有选中的。标记只跟选中的值走，按下时不抢跑，切换被拦下时才不会滑过去又退回来。
 
 ### 按压
 
-文件：`press/pressable.ts`，能算的部分在 `press/internal/press-state.ts`。
+文件：`pressable.ts`，能算的部分在 `internal/touch-slop.ts`。
 
 `usePressable` 管一个能点的控件现在能不能点，返回 `inactive` 和要展开到 `Pressable` 上的属性。按下时画成什么样由组件库用 `Pressable` 自己的按下状态做，基础库不管；Android 不加水波纹。
 
@@ -93,20 +93,20 @@
 - **左右紧挨着的一排**：分段控件的每一段、日历的一天、评分的星星传 `packed`，点按区域只补上下，左右补了会伸进旁边那一个。宽度不到 48 的，宽度就是点按区域。
 - **不是按钮也要补够 48 的**：例如滑块的圆钮，用 `useTouchArea` 量高度，它返回上下左右各要补多少。
 - **没传 `onPress` 的行**：不是按钮，用 `View`，不展开这些属性，也没有点按区域。
-- **条目横着划过不算点击**：列表里的一条传 `row`，手指横着走过 10 再松手就不执行，斜着更偏竖的留给滚动。系统的 `Pressable` 只看手指有没有离开这一块，条目很宽，不处理就会误点。这时 `swept` 是真，按下的样子要一起去掉。按钮这类不是条目的不传。自己写手势的用 `sweptSideways` 判断，是同一条规则。
+- **条目横着划过不算点击**：列表里的一条传 `cancelOnSwipe`，手指横着走过 10 再松手就不执行，斜着更偏竖的留给滚动。系统的 `Pressable` 只看手指有没有离开这一块，条目很宽，不处理就会误点。这时 `swept` 是真，按下的样子要一起去掉。按钮这类不是条目的不传。自己写手势的用 `sweptSideways` 判断，是同一条规则。
 - `inactive` 不等于画成禁用：正在做的时候按钮是转圈的样子，由组件库看自己的 `disabled` 和 `loading` 来画。
 
-测试：`test/press-state.test.ts`。
+测试：`test/pressable.test.ts`。
 
 ### 点一下换一次
 
-文件：`press/toggle.ts`。开关、复选、折叠面板、密码框的眼睛用它。
+文件：`toggle.ts`。开关、复选、折叠面板、密码框的眼睛用它。
 
-`useToggle(on, onToggle)` 返回写在 `onPress` 上的函数，每点一下把要变成的那个交给 `onToggle`。不要自己写 `onPress={() => onValueChange(!value)}`：连点得比画面更新还快时，第二下看到的还是旧的，两次都往同一边切，就少算一次。外面没有采纳时，下一次仍从画面上的算。
+`useToggle(value, onToggle)` 返回写在 `onPress` 上的函数，每点一下把要变成的那个交给 `onToggle`。不要自己写 `onPress={() => onValueChange(!value)}`：连点得比画面更新还快时，第二下读到的 `value` 还是第一下点之前的，两次都往同一边切，就少算一次。外面没有采纳时，下一次仍从画面上的算。
 
 ### 震动
 
-文件：`press/haptics.ts`，单独一个入口。
+文件：`haptics.ts`，单独一个入口。
 
 - 只在这几种时机震，普通按钮、切换页面、滚动和打字都不震：
 
@@ -126,19 +126,17 @@
 
 ### 输入
 
-文件：`input/text-input.tsx`。
+文件：`text-input.tsx`。
 
-`Input` 是系统的 `TextInput`，属性都一样，单行多行都能用；`InputBox` 是包住它的框，框里还有标签、图标、按钮时用。标签放在哪里、要不要给提示文字让位、描边怎么画、出错是什么样子由组件库定。
+`Input` 是系统的 `TextInput`，属性都一样，单行多行都能用。外面有没有框、标签放在哪里、要不要给提示文字让位、描边怎么画、出错是什么样子由组件库定，点框就开始输入见[输入框的框](#输入框的框)。
 
-- **点哪里都能输入**：点 `InputBox` 里任何地方都让里面的 `Input` 开始输入；`editable` 是假或者 `readOnly` 时不能。框不到 48 高时上下补够点按区域，按画出来的实际高度算，和“按压”同一条规则；左右已经够宽，不补。一个框里只放一个 `Input`。
 - **焦点**：`onFocusChange` 开始输入时给 true，结束时给 false，先于 `onFocus`、`onBlur` 调用。`ref` 拿到的是系统的输入框；组件库自己的文本框只给使用方 `focus`。
 - **自动聚焦**：`autoFocus` 在浮层里也能弹出键盘，见“键盘”的 `useAutoFocus`。
 - **iOS 的单行输入框**：系统会按行高把文字压到底部，所以把行高设为 0，也就是不限制；多行的不管。
-- **框里自己的按钮**（清空、显示密码、区号）是单独的控件；框禁用或只读时要不要跟着不能点，由放按钮的一方决定。区号这类业务内容由应用拼好放进来。
 
 ### 键盘
 
-文件：`input/keyboard.ts`。
+文件：`keyboard.ts`。
 
 - **`useKeyboardOverlap(ref, enabled)`**：键盘盖住 `ref` 这一块多高，没盖住是 0。固定在页面底部的栏用它让开键盘。
   - 按屏幕上的位置算，不看它在父级里的位置：父级不从屏幕顶部开始时也不会少让一截。
@@ -150,7 +148,7 @@
 
 ### 浮层排队
 
-文件：`overlay/internal/overlay-queue.ts`，只给 `Overlay` 用，不对外。
+文件：`internal/overlay-queue.ts`，只给 `Overlay` 用，不对外。
 
 iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，之后也不会补上；关掉前一个以后，它还会以看不见的样子盖住页面，整页点不动。所以浮层要排队。Android 上并排的能叠起来，只等正在离开的，不等开着的。
 
@@ -171,7 +169,7 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ### 浮层
 
-文件：`overlay/overlay.tsx`。组件库各包一层，传自己的 `motion` 和遮罩。
+文件：`overlay.tsx`。组件库各包一层，传自己的 `motion` 和遮罩。
 
 盖住整个屏幕的一层：弹层、对话框、抽屉、菜单都放在它里面。它管排队、嵌套、返回键和键盘，出现和离开的进度由它计时；遮罩画成什么样、里面的内容怎么动由组件库定：
 
@@ -189,13 +187,14 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ### 拖动关闭
 
-文件：`overlay/sheet-drag.ts`，能算的部分在 `overlay/internal/sheet-release.ts`。底部弹层、操作菜单和侧边抽屉用它。
+文件：`sheet-drag.ts`，能算的部分在 `internal/sheet-release.ts`。底部弹层、操作菜单和侧边抽屉用它。
 
 `useSheetDrag` 管从屏幕边缘滑入的面板怎么跟手、松手以后去哪，写在 `Overlay` 的 `children` 里面。它返回手势、量大小的 `onLayout` 和面板的位移样式；面板长什么样、哪一块能拖由组件库定。
 
 - **出现和离开**：面板按 `progress` 从 `edge` 那条边滑入、滑出。量出大小之前当作一整屏，面板先停在屏幕外。
 - **跟手**：手指移动超过 10 才算拖动。面板只能往 `edge` 那边拖，往里拖不动。
 - **松手**：拖过面板大小的三分之一，或者往外甩的速度超过每秒 800，就调用 `onClose`；不到就用 `normal` 归位。面板没往外动过的，甩得再快也不关。
+- **被系统打断**：拖到一半手势被系统取消，不算松手，拖得再远也不调用 `onClose`，用 `normal` 归位。
 - **没有真的关掉**：使用方收到 `onClose` 可以不关，例如先问一句“要离开吗”。下一帧浮层还开着，面板就回到原位。
 - **和滚动**：左右两边的面板，上下滑留给里面的列表；`enabled` 为假时整个手势不响应。
 - **里面有上下滚动的列表**：能拖的那一块包着列表时，用 `useSheetList`，返回值传给 `useSheetDrag` 的 `list`，`gesture` 接在滚动区上，`scroll` 展开到 Reanimated 的 `Animated.ScrollView` 上。能拖的手势和列表的手势都只能各接一处。
@@ -214,13 +213,13 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 
 ### 滚过没有
 
-文件：`page/scrolled.ts`。
+文件：`scrolled.ts`。
 
 `useScrolled` 返回滚过一段没有，只在跨过那一下才重新渲染；换掉滚动的内容时调用 `reset`。组件库的 `Page` 已经用上了，自己拼滚动页面时才用。
 
 ### 图片加载
 
-文件：`media/image-load.ts`。
+文件：`image-load.ts`。
 
 - `useImageLoad` 分三步：`loading`、`loaded`、`error`。换了图或重试时回到 `loading` 并重新加载；地址还没拿到（`null`）一直算 `loading`。
 - 占位和失败时画什么由组件库定；失败时要能重试。
@@ -332,6 +331,14 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 - **不挡操作**：点得到它后面的东西，也不能点它。
 
 测试：`test/toast-queue.test.ts`。
+
+### 输入框的框
+
+文件：`parts/input-group.tsx`，对外是 `@ui/mobile/field` 的 `InputGroup`。文本框、密码框、多行文本、搜索框都用它，项目自己拼输入框时也用它。
+
+- **点哪里都能输入**：框里还有标签、图标、按钮时用，点任何地方都让里面的 `TextInput` 开始输入；`editable` 是假或者 `readOnly` 时不能。一个框里只放一个 `TextInput`，要用 `@ui/mobile/text` 的，基础库的 `Input` 不会和框连起来。
+- **点按区域**：框不到 48 高时上下补够，和“按压”同一条规则；左右已经够宽，不补。
+- **框里自己的按钮**（清空、显示密码、区号）是单独的控件；框禁用或只读时要不要跟着不能点，由放按钮的一方决定。区号这类业务内容由应用拼好放进来。
 
 ### 数字步进器
 
