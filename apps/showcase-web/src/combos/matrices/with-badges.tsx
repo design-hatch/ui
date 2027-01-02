@@ -34,7 +34,7 @@ const Line = ({
 }) => (
   <Row label={label}>
     {BADGES.map((badge, index) => (
-      // 数字往右长，两个之间留够地方
+      // 数字会伸到外面，两个之间留够地方
       <span key={index} className="mr-4">
         {children(badge)}
       </span>
@@ -63,7 +63,7 @@ const MARKS: [string, ReactNode][] = [
   ["dot", <Badge key="dot" />],
 ];
 
-/** 徽标放到每一种能放的地方：外面那一圈跟着底色走，图标按钮的往右长，头像的往左长。再换放在哪种底上 */
+/** 徽标放到每一种能放的地方：外面那一圈跟着底色走，数字变宽时往左长，不盖住字和图标。再换放在哪种底上 */
 export function WithBadgesMatrix() {
   const [surface, setSurface] = useState<Surface>("page");
   return (
@@ -100,9 +100,11 @@ export function WithBadgesMatrix() {
             {(badge) => <Avatar size={size} name="头像" badge={badge} />}
           </Line>
         ))}
-        <Line label="头像 md，右下">
-          {(badge) => <Avatar name="头像" badge={badge} badgePosition="bottom" />}
-        </Line>
+        {AVATARS.map((size) => (
+          <Line key={size} label={`头像 ${size}，右下`}>
+            {(badge) => <Avatar size={size} name="头像" badge={badge} badgePosition="bottom" />}
+          </Line>
+        ))}
         {surface !== "brand" && surface !== "media" && (
           <>
             <Tabs label="下划线" items={MARKS.map(([value, badge]) => tab(value, badge))} />

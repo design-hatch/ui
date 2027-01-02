@@ -88,7 +88,7 @@
 | `Drawer`          | `trigger`、`header`、`children`（`DrawerMenu` 等）、`footer`                        | 手机上铺满，平板起从右边滑出，点了链接自己收起             |
 | `SideNav`         | 里面放 `SideNavGroup`、`SideNavItem`、`SideNavBranch`（都有 `leading`、`trailing`） | 停在导航下面，正在看的那条滚到看得见，所在的一组自己展开   |
 | `Accordion`       | 里面放 `AccordionItem`：`title`、`trailing`、`children`                             | 展开收起，页内查找能找到收起的                             |
-| `Avatar`          | `icon`、`badge`                                                                     | 图片没加载出来时换成姓名的第一个字，角标外面描一圈底色     |
+| `Avatar`          | `icon`、`badge`                                                                     | 图片没加载出来时换成姓名的第一个字，角标的位置和外圈的底色 |
 | `AvatarGroup`     | 里面放 `sm` 的 `Avatar`                                                             | 叠在一起、多的写成 +N，读屏念成一句                        |
 | `Timeline`        | 里面放 `TimelineItem`：`leading`、`aside`、`children`                               | 圆点和连线，平板起左边单独一列                             |
 | `StepCards`       | 里面放 `StepCard`：`leading`、`children`                                            | 自动编号，手机上竖着排、平板起横着排                       |

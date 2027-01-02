@@ -6,11 +6,33 @@ import { IconSlot } from "../parts/icon-slot.tsx";
 import { cx, mergeClasses } from "../common/lib.ts";
 
 const SIZES = {
-  sm: { box: "size-8 text-ui-sm", icon: 16 },
-  md: { box: "size-10 text-ui-lg", icon: 20 },
-  lg: { box: "size-14 text-ui-2xl", icon: 28 },
-  xl: { box: "size-20 text-ui-4xl", icon: 36 },
+  sm: {
+    box: "size-8 text-ui-sm",
+    icon: 16,
+    badge: { top: "-top-2.5 -right-1", bottom: "-right-1 -bottom-2.75" },
+  },
+  md: {
+    box: "size-10 text-ui-lg",
+    icon: 20,
+    badge: { top: "-top-1.75 -right-1", bottom: "-right-1 -bottom-2" },
+  },
+  lg: {
+    box: "size-14 text-ui-2xl",
+    icon: 28,
+    badge: { top: "-top-0.25 -right-0.25", bottom: "-right-0.25 -bottom-0.5" },
+  },
+  xl: {
+    box: "size-20 text-ui-4xl",
+    icon: 36,
+    badge: { top: "top-0.75 right-0.75", bottom: "right-0.75 bottom-0.75" },
+  },
 } as const;
+
+// 圆点的圆心落在头像的圆边上，斜 45°
+const DOT_PLACES = {
+  top: "has-data-dot:top-[14.65%] has-data-dot:right-[14.65%]",
+  bottom: "has-data-dot:right-[14.65%] has-data-dot:bottom-[14.65%]",
+};
 
 export type AvatarProps = {
   /** 姓名：没有图片时取第一个字 */
@@ -20,7 +42,7 @@ export type AvatarProps = {
   /** 没有姓名可取的，用写好的图标，例如 <UserRound /> */
   icon?: ReactNode;
   size?: keyof typeof SIZES;
-  /** 叠在角上，放 Badge，例如 <Badge tone="success" className="size-3" />。描边跟着下面的底色 */
+  /** 叠在角上，放 Badge，例如 <Badge tone="success" className="size-3" />。描边跟着下面的底色。自己画的圆点加上 data-dot，才会落在圆边上 */
   badge?: ReactNode;
   /** 角标在右上还是右下。数字放右上，表示状态的圆点放右下 */
   badgePosition?: "top" | "bottom";
@@ -72,8 +94,11 @@ export function Avatar({
       {badge && (
         <span
           className={cx(
-            "absolute right-0 flex rounded-ui-full ring-2 ring-(--ui-ground) empty:hidden",
-            badgePosition === "top" ? "top-0" : "bottom-0",
+            // 数字和字右边不动，往左长，不盖住头像里的字
+            "absolute flex w-max items-center justify-center has-data-dot:size-0",
+            "*:rounded-ui-full *:ring-2 *:ring-(--ui-ground)",
+            look.badge[badgePosition],
+            DOT_PLACES[badgePosition],
           )}
         >
           {badge}

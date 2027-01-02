@@ -25,6 +25,7 @@ export function Badge({ count, text, tone = "error", className }: BadgeProps) {
   const content = count === undefined ? text : count > 99 ? "99+" : count;
   return (
     <span
+      data-dot={content ? undefined : true}
       // w-fit：外面竖着排时不被拉成一整条
       className={mergeClasses(
         "inline-flex w-fit shrink-0 items-center justify-center rounded-ui-full",

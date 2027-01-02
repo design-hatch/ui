@@ -65,11 +65,24 @@ const LOOKS: Record<IconButtonVariant, Style> = {
   },
 };
 
+// 角标里的数字压住图标顶上 3，一位数的圆心对着图标的右边
 const SIZES = {
   // 触屏上不到 44 的，点按的范围往外扩
-  sm: { box: "size-(--height-ui-control-sm) pointer-coarse:before:-inset-1.5", icon: 16 },
-  md: { box: "size-(--height-ui-control-md) pointer-coarse:before:-inset-0.5", icon: 20 },
-  lg: { box: "size-(--height-ui-control-lg)", icon: 24 },
+  sm: {
+    box: "size-(--height-ui-control-sm) pointer-coarse:before:-inset-1.5",
+    icon: 16,
+    badge: "right-[calc(50%-17px)] bottom-[calc(50%+5px)]",
+  },
+  md: {
+    box: "size-(--height-ui-control-md) pointer-coarse:before:-inset-0.5",
+    icon: 20,
+    badge: "right-[calc(50%-19px)] bottom-[calc(50%+7px)]",
+  },
+  lg: {
+    box: "size-(--height-ui-control-lg)",
+    icon: 24,
+    badge: "right-[calc(50%-21px)] bottom-[calc(50%+9px)]",
+  },
 } as const;
 
 type Look = {
@@ -117,11 +130,13 @@ export function IconButton(props: IconButtonProps) {
       <>
         <IconSlot size={SIZES[size].icon}>{icon}</IconSlot>
         {badge && (
-          // 从图标中间往右上伸，数字很长时也不盖住图标
+          // 数字右边不动，往左长，不碰到旁边的；圆点在图标的右上角
           <span
             className={cx(
-              "pointer-events-none absolute bottom-[calc(50%+2px)] left-[calc(50%+2px)] flex rounded-ui-full ring-2 empty:hidden",
+              "pointer-events-none absolute flex w-max rounded-ui-full ring-2 empty:hidden",
               disabled ? look.ring.disabled : look.ring.live,
+              SIZES[size].badge,
+              "has-data-dot:right-auto has-data-dot:bottom-[calc(50%+2px)] has-data-dot:left-[calc(50%+2px)]",
             )}
           >
             {badge}
