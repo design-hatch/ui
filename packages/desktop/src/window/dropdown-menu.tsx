@@ -121,7 +121,7 @@ export function MenuItem({
           cx(
             "bg-ui-brand-muted ground-ui-picked",
             // 高对比度下看不出底色，描一圈细的；停着的那一行已经有粗的
-            "forced-colors:not-data-highlighted:outline forced-colors:not-data-highlighted:-outline-offset-1",
+            "forced-colors:not-data-highlighted:outline-1 forced-colors:not-data-highlighted:-outline-offset-1 forced-colors:not-data-highlighted:outline-solid",
           ),
         className,
       )}
