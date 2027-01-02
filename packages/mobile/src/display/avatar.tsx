@@ -4,7 +4,7 @@ import { useSurface } from "../common/environment";
 import { UserIcon } from "../common/icons";
 import { cx, type IconComponent, useColor } from "../common/lib";
 import { Text } from "../common/text";
-import { hasBadge } from "../parts/badge-slot";
+import { hasBadge, isDot } from "../parts/badge-slot";
 
 /**
  * 头像的大小，字号和图标跟着变
@@ -23,6 +23,30 @@ const SIZES = {
   lg: { side: 56, box: "h-14 w-14", text: "text-ui-2xl", icon: 28 },
   xl: { side: 80, box: "h-20 w-20", text: "text-ui-4xl", icon: 40 },
 } as const;
+
+/** 角标在两个角上各放在哪里，算上外面那一圈 2 */
+type BadgePlace = {
+  /** 右上角 */
+  top: string;
+  /** 右下角 */
+  bottom: string;
+};
+
+/** 圆点：圆心落在头像的圆边上，斜 45° */
+const DOT_PLACES: Record<AvatarSize, BadgePlace> = {
+  sm: { top: "-right-px -top-px", bottom: "-bottom-px -right-px" },
+  md: { top: "right-0 top-0", bottom: "bottom-0 right-0" },
+  lg: { top: "right-0.5 top-0.5", bottom: "bottom-0.5 right-0.5" },
+  xl: { top: "right-1.5 top-1.5", bottom: "bottom-1.5 right-1.5" },
+};
+
+/** 数字和字：在头像的字上方或下方，右边不动，往左长，不盖住字 */
+const TEXT_PLACES: Record<AvatarSize, BadgePlace> = {
+  sm: { top: "-right-1.5 -top-3", bottom: "-bottom-[13px] -right-1.5" },
+  md: { top: "-right-1.5 -top-[9px]", bottom: "-bottom-2.5 -right-1.5" },
+  lg: { top: "-right-[3px] -top-[3px]", bottom: "-bottom-1 -right-[3px]" },
+  xl: { top: "right-px top-px", bottom: "bottom-px right-px" },
+};
 
 /** 角标外面那一圈的颜色，跟着头像所在的底色走 */
 const RINGS: Partial<Record<string, string>> = {
@@ -119,8 +143,8 @@ export function Avatar({
         <View
           pointerEvents="none"
           className={cx(
-            "absolute right-0 w-16 items-end",
-            badgePosition === "top" ? "top-0" : "bottom-0",
+            "absolute w-16 items-end",
+            (isDot(badge) ? DOT_PLACES : TEXT_PLACES)[size][badgePosition],
           )}
         >
           <View className={cx("rounded-ui-full p-0.5", RINGS[surface] ?? "bg-ui-bg-surface")}>

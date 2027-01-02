@@ -34,14 +34,8 @@ export function BadgeDemo() {
       </View>
       {/* 放在头像右上角 */}
       <View className="flex-row gap-6">
-        <View>
-          <Avatar name="张三" />
-          <Badge count={3} className="absolute -right-1 -top-1" />
-        </View>
-        <View>
-          <Avatar />
-          <Badge className="absolute right-0 top-0" />
-        </View>
+        <Avatar name="张三" badge={<Badge count={3} />} />
+        <Avatar badge={<Badge />} />
       </View>
     </Section>
   );

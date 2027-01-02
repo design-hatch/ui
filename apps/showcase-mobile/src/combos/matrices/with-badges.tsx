@@ -62,7 +62,7 @@ const TABS = [
   { value: "d", label: "我的", icon: UserIcon, badge: <Badge text="新" /> },
 ];
 
-/** 角标放到每一种能放的地方：外面那一圈跟着底色走，数字变宽时往右长，不挤到图标 */
+/** 角标放到每一种能放的地方：外面那一圈跟着底色走。数字变宽时，图标按钮和头像上的往左长，底部标签栏的往右长 */
 export function WithBadgesMatrix() {
   const [surface, setSurface] = useState<Surface>("page");
   const [tab, setTab] = useState("a");
@@ -88,9 +88,11 @@ export function WithBadgesMatrix() {
             {(badge) => <Avatar size={size} name="头像" badge={badge} />}
           </Row>
         ))}
-        <Row label="头像 md，右下">
-          {(badge) => <Avatar name="头像" badge={badge} badgePosition="bottom" />}
-        </Row>
+        {AVATARS.map((size) => (
+          <Row key={size} label={`头像 ${size}，右下`}>
+            {(badge) => <Avatar size={size} name="头像" badge={badge} badgePosition="bottom" />}
+          </Row>
+        ))}
       </Swatch>
       <Case label="底部标签栏：选中的那一项，角标外面一圈换成选中的底色">
         <InPage>

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Pressable, type PressableProps, View } from "react-native";
 import { useDisabled, useSurface } from "../common/environment";
 import { cx, type IconComponent, useColor } from "../common/lib";
-import { hasBadge } from "../parts/badge-slot";
+import { hasBadge, isDot } from "../parts/badge-slot";
 
 /**
  * 图标按钮的类型，按放在什么上面、有多重要来选
@@ -63,6 +63,18 @@ const LOOKS: Record<
     pressed: "bg-ui-bg-media-overlay",
   },
 };
+
+/** 圆点放在哪里：和按钮一样大的一块，中心对着图标右上角往里一点的地方，圆点在里面居中 */
+const DOT_PLACES: Record<IconButtonSize, string> = {
+  lg: "-left-[5px] -top-5 h-12 w-12 items-center justify-center",
+  sm: "-left-2 -top-[21px] h-12 w-12 items-center justify-center",
+};
+
+/**
+ * 数字和字放在哪里，算上外面那一圈 2：压住图标顶上 3，一位数的圆心对着图标的右边，右边不动，往左长，
+ * 不碰到旁边的按钮。外面留一块比按钮宽的，“99+”才不会被挤成两行
+ */
+const TEXT_PLACE = "-right-[11px] -top-[17px] w-16 items-end";
 
 /** 透明的按钮没有自己的底色，角标外面那一圈跟着所在的底色走 */
 const RINGS: Partial<Record<string, string>> = {
@@ -157,13 +169,9 @@ export function IconButton({
           <View className={cx(faded && "opacity-40")}>
             <Icon size={size === "lg" ? 24 : 20} color={color} />
             {hasBadge(badge) && (
-              // 和按钮一样大的一块，中心对着图标右上角往里一点的地方，角标在里面居中
               <View
                 pointerEvents="none"
-                className={cx(
-                  "absolute h-12 w-12 items-center justify-center",
-                  size === "lg" ? "-left-[5px] -top-5" : "-left-2 -top-[21px]",
-                )}
+                className={cx("absolute", isDot(badge) ? DOT_PLACES[size] : TEXT_PLACE)}
               >
                 <View className={cx("rounded-ui-full p-0.5", ring)}>{badge}</View>
               </View>

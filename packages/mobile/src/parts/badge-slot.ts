@@ -11,3 +11,12 @@ export function hasBadge(badge: ReactNode): boolean {
   const { count } = badge.props;
   return count === undefined || count > 0;
 }
+
+/**
+ * 角标是不是圆点。圆点和数字放的位置不一样，要先分清。应用自己包过一层的、自己画的都认不出来，按数字放
+ */
+export function isDot(badge: ReactNode): boolean {
+  if (!isValidElement<BadgeProps>(badge) || badge.type !== Badge) return false;
+  const { count, text } = badge.props;
+  return count === undefined && !text;
+}
