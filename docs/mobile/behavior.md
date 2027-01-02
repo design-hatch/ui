@@ -14,7 +14,7 @@
 
 ## 入口
 
-源码在 `packages/base-native/src/`，直接放在里面的文件就是入口，只给自己用的在 `internal/`，见[目录](../structure.md#基础库的源码)。引用时按文件名，例如 `@ui/base-native/motion`。`haptics` 用到 `expo-haptics`，只有引用它的应用才要装。
+源码在 `packages/base-native/src/`，直接放在里面的文件就是入口，只给自己用的在 `internal/`，见[目录](../structure.md#基础库的源码)。引用时按文件名，例如 `@ui/base-native/motion`。`haptics` 用到 `expo-haptics`，单独用基础库、又不引用它的应用可以不装；用组件库的应用要装，见[接入说明](install.md)。
 
 | 入口         | 对外的                                                                      |
 | ------------ | --------------------------------------------------------------------------- |
