@@ -82,6 +82,13 @@ function Inputs() {
         value=""
         onValueChange={nothing}
       />
+      <TextField
+        aria-label="只读的"
+        readOnly
+        leading={<Tag size="sm">标签</Tag>}
+        trailing={<Badge count={12} tone="neutral" />}
+        defaultValue="只读的"
+      />
     </div>
   );
 }
@@ -104,6 +111,10 @@ function Small() {
           <GroupButton>左</GroupButton>
           <GroupButton>右</GroupButton>
         </ButtonGroup>
+        <Button variant="outline">
+          按钮
+          <Badge count={12} tone="neutral" />
+        </Button>
       </div>
       <div className={line}>
         {ICON_BUTTONS.map((variant) => (
