@@ -2,16 +2,17 @@ import { useMemo, useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import { rangePresets } from "@ui/admin/date";
 import { DateField } from "@ui/admin/date-field";
-import { EmptyState } from "@ui/admin/empty-state";
-import { useFocusKeep } from "@ui/admin/focus-return";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { PageHeader } from "@ui/admin/page-header";
 import { Pagination } from "@ui/admin/pagination";
 import { SearchField } from "@ui/admin/search-field";
 import { SelectField } from "@ui/admin/select-field";
-import { Table, type TableColumn } from "@ui/admin/table";
-import { ActionsCell, DateCell, PersonCell } from "@ui/admin/table-cells";
+import { Table, TableFooter, type TableColumn } from "@ui/admin/table";
+import { ActionsCell, DateCell } from "@ui/admin/table-cells";
 import { TableToolbar } from "@ui/admin/table-toolbar";
 import { Tag } from "@ui/admin/tag";
+import { PersonCell } from "../components/person-cell";
+import { NoResult } from "../components/page-states";
 import { neighbours, pageAt } from "./content-filter";
 import { ExportDialog, type ExportField, type ExportRequest } from "./export-dialog";
 import { LOG_TONES, LogDrawer, LogResult } from "./log-drawer";
@@ -119,7 +120,6 @@ export function OperationLogs({
           <Button
             variant="ghost"
             size="sm"
-            flush
             aria-label={`${by}${action}的详情，${time}`}
             data-log={id}
             onClick={() => {
@@ -137,7 +137,7 @@ export function OperationLogs({
   return (
     <>
       <PageHeader
-        type="list"
+        variant="bar"
         title="操作日志"
         actions={
           <Button variant="outline" disabled={logs.length === 0} onClick={() => setExporting(true)}>
@@ -154,14 +154,14 @@ export function OperationLogs({
           className="w-60"
         />
         <SelectField
-          prefix="操作人"
+          label="操作人"
           options={optionsOf(people)}
           value={filter.by}
           onValueChange={(by) => change({ by })}
           className="w-38"
         />
         <SelectField
-          prefix="动作"
+          label="动作"
           options={optionsOf(LOG_ACTIONS)}
           value={filter.action}
           onValueChange={(action) => change({ action })}
@@ -190,11 +190,10 @@ export function OperationLogs({
           scrollKey={scrollKey}
           empty={
             found.length > 0 ? undefined : (
-              <EmptyState
-                type="noresult"
+              <NoResult
                 title="没有符合条件的日志"
-                description="换个条件，或者恢复成最近 7 天再看。"
-                action={
+                message="换个条件，或者恢复成最近 7 天再看。"
+                actions={
                   <Button variant="outline" onClick={reset}>
                     恢复默认条件
                   </Button>
@@ -206,7 +205,7 @@ export function OperationLogs({
         />
       </div>
       {found.length > 0 && (
-        <div className="relative shrink-0 border-t border-ui-border-default px-6 py-3">
+        <TableFooter>
           <Pagination
             page={page}
             onPageChange={setPage}
@@ -214,7 +213,7 @@ export function OperationLogs({
             pageSize={pageSize}
             onPageSizeChange={setPageSize}
           />
-        </div>
+        </TableFooter>
       )}
       <LogDrawer
         open={open}

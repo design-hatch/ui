@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Button, buttonClass } from "@ui/admin/button";
-import { DescriptionList } from "@ui/admin/description-list";
+import { Button } from "@ui/admin/button";
+import { Copyable, DescriptionItem, DescriptionList } from "@ui/admin/description-list";
 import { Divider } from "@ui/admin/divider";
 import { Drawer } from "@ui/admin/drawer";
-import { NavLink, type RenderLink } from "@ui/admin/nav-link";
 import { Tag } from "@ui/admin/tag";
+import { SiblingButtons } from "../components/sibling-buttons";
 import { type Content, formatAmount, STATUS_TONES } from "./content";
 import { type ContentRecord, ContentRecords } from "./content-records";
 import { EditContentDrawer } from "./edit-content-drawer";
@@ -12,7 +12,6 @@ import { EditContentDrawer } from "./edit-content-drawer";
 export type ContentDetailLink = {
   /** 这一条的详情页在哪里 */
   hrefOf: (item: Content) => string;
-  renderLink: RenderLink;
 };
 
 /** 不离开列表看一条内容。上一条、下一条跟着列表现在的筛选和排序，编辑叠在它上面 */
@@ -60,45 +59,44 @@ export function ContentDrawer({
       open={content !== undefined}
       onOpenChange={onClose}
       title={shown.name}
-      status={
+      badge={
         <Tag size="sm" tone={STATUS_TONES[shown.status]}>
           {shown.status}
         </Tag>
       }
-      siblings={{
-        onPrevious: previous && (() => onMove(previous)),
-        onNext: next && (() => onMove(next)),
-      }}
-      footer={
+      trailing={
+        <SiblingButtons
+          onPrevious={previous && (() => onMove(previous))}
+          onNext={next && (() => onMove(next))}
+        />
+      }
+      actions={
         <>
-          <NavLink
-            href={detail.hrefOf(shown)}
-            renderLink={detail.renderLink}
-            className={buttonClass({ variant: "outline" })}
-          >
+          <Button href={detail.hrefOf(shown)} variant="outline">
             查看详情页
-          </NavLink>
+          </Button>
           <Button onClick={() => setEditing(true)}>编辑</Button>
         </>
       }
       focusAfterClose={() => focusAfterClose(shown)}
     >
       <div ref={top}>
-        <DescriptionList
-          columns={1}
-          items={[
-            { label: "编号", value: shown.id, copy: shown.id },
-            { label: "负责人", value: shown.owner },
-            { label: "部门", value: shown.department },
-            { label: "金额", value: `${formatAmount(shown.amount)} 元` },
-            { label: "创建时间", value: shown.created },
-            { label: "更新时间", value: shown.updated },
-            { label: "备注", value: shown.remark },
-          ]}
-        />
+        <DescriptionList columns={1}>
+          <DescriptionItem label="编号">
+            <Copyable label="编号" text={shown.id}>
+              {shown.id}
+            </Copyable>
+          </DescriptionItem>
+          <DescriptionItem label="负责人">{shown.owner}</DescriptionItem>
+          <DescriptionItem label="部门">{shown.department}</DescriptionItem>
+          <DescriptionItem label="金额">{`${formatAmount(shown.amount)} 元`}</DescriptionItem>
+          <DescriptionItem label="创建时间">{shown.created}</DescriptionItem>
+          <DescriptionItem label="更新时间">{shown.updated}</DescriptionItem>
+          <DescriptionItem label="备注">{shown.remark}</DescriptionItem>
+        </DescriptionList>
       </div>
       <Divider />
-      <h3 className="text-ui-md font-semibold text-ui-text-primary">操作记录</h3>
+      <h3 className="text-ui-md font-ui-semibold text-ui-text-primary">操作记录</h3>
       <ContentRecords records={records(shown)} now={now} />
       {/* 写在抽屉里面，才会叠在它上面，按 Esc 也只关上面这一层 */}
       <EditContentDrawer

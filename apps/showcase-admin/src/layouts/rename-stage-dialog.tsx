@@ -3,7 +3,7 @@ import type { Request } from "./attempt";
 import { atMost, need, type Rules } from "./form-check.ts";
 import { FormDialog, useOpened } from "./form-dialog";
 import type { Stage } from "./task";
-import { Field, useForm } from "./use-form";
+import { FormField, useForm } from "./use-form";
 
 type Form = { title: string; taken: readonly string[] };
 const RULES: Rules<Form> = {
@@ -42,9 +42,9 @@ export function RenameStageDialog({
       }
       onClose={onClose}
     >
-      <Field form={form} name="title" label="列的名称" required>
+      <FormField form={form} name="title" label="列的名称" required>
         <TextField value={form.values.title} onValueChange={(title) => form.set({ title })} />
-      </Field>
+      </FormField>
     </FormDialog>
   );
 }

@@ -4,11 +4,12 @@ import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Dialog } from "@base-ui/react/dialog";
 import { Search, SearchX } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { overlayClass } from "../feedback/dialog.tsx";
+import { overlayClass } from "../parts/dialog-shell.tsx";
 import { groupLine, groupTitle, optionRow } from "../parts/floating.ts";
-import { Kbd, useKeyText } from "../basic/kbd.tsx";
+import { Kbd } from "../basic/kbd.tsx";
+import { useKeyText } from "../parts/shortcut-keys.ts";
 import { cx, focusOuter, type IconComponent } from "../common/lib.ts";
-import { NavLink, type RenderLink } from "../common/nav-link.tsx";
+import { NavLink } from "../common/nav-link.tsx";
 import { Spinner } from "../feedback/spinner.tsx";
 import { centerMotion } from "../parts/transitions.ts";
 import { useShortcut } from "../parts/use-shortcut.ts";
@@ -40,6 +41,11 @@ export type CommandPaletteProps = {
   /** 按这个快捷键打开和关上，一般是 mod+k */
   shortcut?: string;
   placeholder?: string;
+  /** 没输入、groups 也是空的时 */
+  idleText?: string;
+  /** 没搜到时写的一句和下面的小字 */
+  emptyText?: (query: string) => string;
+  emptyHint?: string;
   /**
    * 由页面搜索时传：输入停顿后触发，清空时传空字符串；搜到的放进 groups。
    * 不传就在 groups 里按文字找
@@ -47,7 +53,6 @@ export type CommandPaletteProps = {
   onSearch?: (query: string) => void;
   /** 正在搜。原来的结果先留着，搜到之前按回车和方向键都不动，免得打开旧的 */
   loading?: boolean;
-  renderLink?: RenderLink;
 };
 
 /** 停下来多久才搜，单位毫秒 */
@@ -64,7 +69,7 @@ export function CommandPalette({ open, onOpenChange, shortcut, ...rest }: Comman
           aria-label="命令面板"
           className={cx(
             // 上边不动，结果变多变少时只往下长
-            "fixed top-[12dvh] left-1/2 z-50 flex max-h-[76dvh] w-125 max-w-[calc(100vw-48px)] -translate-x-1/2 flex-col rounded-ui-lg bg-ui-bg-raised shadow-ui-lg outline-none forced-colors:border",
+            "fixed top-[12dvh] left-1/2 z-50 flex max-h-[76dvh] w-125 max-w-[calc(100vw-48px)] -translate-x-1/2 flex-col rounded-ui-lg bg-ui-bg-raised ground-ui-raised shadow-ui-lg outline-none forced-colors:border",
             centerMotion,
           )}
         >
@@ -79,9 +84,11 @@ export function CommandPalette({ open, onOpenChange, shortcut, ...rest }: Comman
 function Content({
   groups,
   placeholder = "搜索页面、数据或操作",
+  idleText = "输入关键词开始搜索",
+  emptyText = (text) => `没有找到“${text}”`,
+  emptyHint = "换个关键词，或检查拼写",
   onSearch,
   loading = false,
-  renderLink,
   onClose,
 }: Omit<CommandPaletteProps, "open" | "onOpenChange" | "shortcut"> & { onClose: () => void }) {
   const [query, setQuery] = useState("");
@@ -168,13 +175,9 @@ function Content({
           {busy ? (
             <Note icon={<Spinner size={24} tone="neutral" />} title="正在搜索" />
           ) : keyword === "" ? (
-            <Note icon={<Search size={24} />} title="输入关键词开始搜索" />
+            <Note icon={<Search size={24} />} title={idleText} />
           ) : (
-            <Note
-              icon={<SearchX size={24} />}
-              title={`没有找到“${keyword}”`}
-              description="换个关键词，或检查拼写"
-            />
+            <Note icon={<SearchX size={24} />} title={emptyText(keyword)} description={emptyHint} />
           )}
         </div>
       </Autocomplete.Empty>
@@ -188,7 +191,7 @@ function Content({
             {index > 0 && <Autocomplete.Separator className={groupLine} />}
             <Autocomplete.GroupLabel className={groupTitle}>{group.label}</Autocomplete.GroupLabel>
             {group.items.map((item) => (
-              <Item key={item.value} item={item} renderLink={renderLink} onClose={onClose} />
+              <Item key={item.value} item={item} onClose={onClose} />
             ))}
           </Autocomplete.Group>
         ))}
@@ -212,16 +215,15 @@ function Content({
 
 type ItemProps = {
   item: CommandItem;
-  renderLink?: RenderLink;
   onClose: () => void;
 };
 
-function Item({ item, renderLink, onClose }: ItemProps) {
+function Item({ item, onClose }: ItemProps) {
   const { label, description, icon: Icon, shortcut, href, onSelect } = item;
   return (
     <Autocomplete.Item
       value={item}
-      render={href === undefined ? undefined : <NavLink href={href} renderLink={renderLink} />}
+      render={href === undefined ? undefined : <NavLink href={href} />}
       onClick={() => {
         onClose();
         onSelect?.();
@@ -255,7 +257,7 @@ type NoteProps = {
 const Note = ({ icon, title, description }: NoteProps) => (
   <>
     <span className="text-ui-text-tertiary">{icon}</span>
-    <p className="text-ui-md font-medium text-ui-text-primary">{title}</p>
+    <p className="text-ui-md font-ui-medium text-ui-text-primary">{title}</p>
     {description && <p className="text-ui-xs text-ui-text-secondary">{description}</p>}
   </>
 );

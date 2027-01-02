@@ -35,10 +35,11 @@ import { useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 
 import { Button } from "../basic/button.tsx";
 import { editorFrame, EditorLine, EditorNotice } from "../parts/editor-frame.tsx";
 import { FieldProxy } from "../parts/field-proxy.tsx";
-import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
+import { useDisabled } from "../parts/disabled.ts";
+import { useFieldError } from "../parts/field-context.ts";
 import { IconButton } from "../basic/icon-button.tsx";
 import { type CodeError, findJsonError, formatJson } from "../parts/json-text.ts";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { Tag } from "../display/tag.tsx";
 
 export type CodeEditorProps = {
@@ -62,6 +63,9 @@ export type CodeEditorProps = {
   readOnly?: boolean;
   /** 代码区跟着内容长高，到这么高以后在里面滚动 */
   maxHeight?: number;
+  formatLabel?: string;
+  /** 只读时标题旁边的标签 */
+  readOnlyLabel?: string;
   name?: string;
   /** 只用来排布 */
   className?: string;
@@ -94,12 +98,14 @@ export function CodeEditor({
   disabled: own,
   readOnly = false,
   maxHeight = 400,
+  formatLabel = "格式化",
+  readOnlyLabel = "只读",
   name,
   className,
 }: CodeEditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView>(null);
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   const editable = !disabled && !readOnly;
   const isJson = language === "json";
 
@@ -195,14 +201,14 @@ export function CodeEditor({
   const id = useId();
   const reasons = found.map((_, index) => `${id}-${index}`).join(" ");
   return (
-    <div className={cx(editorFrame({ error: invalid, disabled }), className)}>
+    <div className={mergeClasses(editorFrame({ error: invalid, disabled }), className)}>
       <div className="flex h-10 shrink-0 items-center gap-2 pr-2 pl-3">
         <Code
           size={16}
           className={cx("shrink-0", disabled ? "text-ui-text-disabled" : "text-ui-text-secondary")}
         />
-        <span className="min-w-0 truncate font-ui-mono text-ui-sm font-medium">{fileName}</span>
-        {readOnly && <Tag size="sm">只读</Tag>}
+        <span className="min-w-0 truncate font-ui-mono text-ui-sm font-ui-medium">{fileName}</span>
+        {readOnly && <Tag size="sm">{readOnlyLabel}</Tag>}
         <span className="ml-auto flex shrink-0 items-center gap-2">
           {!readOnly && (isJson || format) && (
             <Button
@@ -212,7 +218,7 @@ export function CodeEditor({
               loading={busy}
               onClick={() => void runFormat()}
             >
-              格式化
+              {formatLabel}
             </Button>
           )}
           <CopyButton view={view} disabled={disabled} />

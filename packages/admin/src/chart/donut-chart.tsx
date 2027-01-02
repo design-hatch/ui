@@ -1,9 +1,8 @@
 "use client";
 
 import { Pie, PieChart } from "recharts";
+import { type ChartBaseProps, ChartFrame } from "../common/chart-frame.tsx";
 import {
-  type ChartBaseProps,
-  ChartFrame,
   ChartTable,
   FIRST_COLOR,
   OTHER_COLOR,
@@ -11,7 +10,7 @@ import {
   seriesColors,
   Swatch,
   useActiveMark,
-} from "../common/chart-parts.tsx";
+} from "../parts/chart-parts.tsx";
 import {
   foldSlices,
   formatCompact,
@@ -21,7 +20,7 @@ import {
   tidy,
 } from "../parts/chart-scale.ts";
 import { ChartTip } from "../parts/chart-tip.tsx";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { SkeletonBlock, SkeletonGroup } from "../feedback/skeleton.tsx";
 
 export type DonutItem = {
@@ -148,7 +147,7 @@ function Donut({
               outerRadius={CENTER}
               startAngle={90}
               endAngle={-270}
-              stroke="var(--color-ui-bg-surface)"
+              stroke="var(--ui-ground)"
               // 只有一块时不描，不然正上方会有一条缝
               strokeWidth={slices.filter(({ value }) => value > 0).length > 1 ? 2 : 0}
               rootTabIndex={-1}
@@ -161,7 +160,7 @@ function Donut({
             <span className="text-ui-xs text-ui-text-secondary">{totalName}</span>
             <span
               className={cx(
-                "font-ui-number font-semibold text-ui-text-primary",
+                "font-ui-number font-ui-semibold text-ui-text-primary",
                 // 位数多时小一号，不压到环上
                 totalText.length > 7 ? "text-ui-md" : "text-ui-2xl",
               )}
@@ -178,7 +177,7 @@ function Donut({
               <span title={name} className="min-w-0 flex-1 truncate text-ui-text-secondary">
                 {name}
               </span>
-              <span className="shrink-0 font-ui-number font-medium text-ui-text-primary">
+              <span className="shrink-0 font-ui-number font-ui-medium text-ui-text-primary">
                 {percent(value)}
               </span>
             </li>
@@ -244,7 +243,7 @@ function Ring({ value, caption, label, loading, className }: RingDonut) {
   const text = formatPercent(now, 100);
   if (loading)
     return (
-      <SkeletonGroup label={`正在加载${label}`} className={cx("size-40 p-2", className)}>
+      <SkeletonGroup label={`正在加载${label}`} className={mergeClasses("size-40 p-2", className)}>
         <SkeletonBlock className="size-36 rounded-ui-full" />
       </SkeletonGroup>
     );
@@ -252,7 +251,7 @@ function Ring({ value, caption, label, loading, className }: RingDonut) {
     <div
       role="img"
       aria-label={`${label}，${text}`}
-      className={cx(
+      className={mergeClasses(
         "relative flex size-40 shrink-0 flex-col items-center justify-center",
         className,
       )}
@@ -271,7 +270,9 @@ function Ring({ value, caption, label, loading, className }: RingDonut) {
           />
         )}
       </svg>
-      <span className="font-ui-number text-ui-3xl font-semibold text-ui-text-primary">{text}</span>
+      <span className="font-ui-number text-ui-3xl font-ui-semibold text-ui-text-primary">
+        {text}
+      </span>
       {caption && (
         <span className="max-w-24 truncate text-ui-xs text-ui-text-secondary">{caption}</span>
       )}

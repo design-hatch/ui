@@ -4,10 +4,7 @@ import { Banner } from "@ui/admin/banner";
 import { Button } from "@ui/admin/button";
 import { Card } from "@ui/admin/card";
 import { DropZone } from "@ui/admin/drop-zone";
-import { EmptyState } from "@ui/admin/empty-state";
-import { UploadFileList } from "@ui/admin/file-upload";
-import { FormItem } from "@ui/admin/form-item";
-import { ImportResult } from "@ui/admin/import-result";
+import { Field } from "@ui/admin/field";
 import { PageHeader } from "@ui/admin/page-header";
 import { Pagination } from "@ui/admin/pagination";
 import { Radio, RadioGroup } from "@ui/admin/radio";
@@ -16,6 +13,10 @@ import { StatusDot } from "@ui/admin/status-dot";
 import { Steps } from "@ui/admin/steps";
 import { Table, type TableColumn } from "@ui/admin/table";
 import { toast } from "@ui/admin/toast";
+import { UploadFileList } from "../components/file-upload";
+import { ImportResult } from "../components/import-result";
+import { BackButton } from "../components/back-button";
+import { NoContent } from "../components/page-states";
 import { attempt, type Request } from "./attempt";
 import { downloadCsv } from "./download-csv";
 import {
@@ -34,7 +35,7 @@ import { type ImportFile, type ReadFile, useImportFile } from "./use-import-file
 import { usePaged } from "./use-paged";
 import { useSubmit } from "./use-submit";
 
-const STEPS = [{ label: "上传文件" }, { label: "核对数据" }, { label: "完成" }];
+const STEPS = [{ title: "上传文件" }, { title: "核对数据" }, { title: "完成" }];
 const MAX_MB = 20;
 /** 结果里先列出几行，其余的下载后看 */
 const FEW = 4;
@@ -151,14 +152,14 @@ export function ImportMembers({
     <PageBody
       header={
         <div className={step === 1 ? undefined : narrow}>
-          <PageHeader type="form" title="导入成员" onBack={onBack} />
+          <PageHeader title="导入成员" leading={<BackButton onClick={onBack} />} />
         </div>
       }
     >
       <div ref={box} className="flex flex-col gap-4">
         <div inert={busy} className={narrow}>
           <Steps
-            steps={STEPS}
+            items={STEPS}
             current={step}
             onSelect={step === 1 ? (index) => index === 0 && go(0) : undefined}
           />
@@ -266,10 +267,10 @@ function UploadStep({
           </>
         }
       >
-        <div className="flex flex-wrap items-center gap-3 rounded-ui-md bg-ui-bg-sunken p-3">
+        <div className="flex flex-wrap items-center gap-3 rounded-ui-md bg-ui-bg-sunken ground-ui-sunken p-3">
           <FileSpreadsheet size={20} className="shrink-0 text-ui-text-secondary" />
           <div className="flex min-w-40 flex-1 flex-col">
-            <p className="text-ui-md font-medium text-ui-text-primary">先下载模板</p>
+            <p className="text-ui-md font-ui-medium text-ui-text-primary">先下载模板</p>
             <p className="text-ui-sm text-ui-text-secondary">按模板里的表头填写，每行一个成员。</p>
           </div>
           <Button
@@ -303,7 +304,7 @@ function UploadStep({
             onRetry={onRetry}
           />
         )}
-        <FormItem label="遇到重复的邮箱" required>
+        <Field label="遇到重复的邮箱" required>
           <RadioGroup layout="horizontal" value={duplicates} onValueChange={onDuplicatesChange}>
             {DUPLICATES.map(({ value, label }) => (
               <Radio key={value} value={value}>
@@ -311,7 +312,7 @@ function UploadStep({
               </Radio>
             ))}
           </RadioGroup>
-        </FormItem>
+        </Field>
       </Card>
     </form>
   );
@@ -365,7 +366,7 @@ function CheckStep({
         <Banner
           tone="error"
           title={`没有导入：${failure}`}
-          description="一行都没有写入，可以再试一次。"
+          message="一行都没有写入，可以再试一次。"
           onClose={onCloseFailure}
         />
       )}
@@ -397,7 +398,7 @@ function CheckStep({
         </div>
       </div>
       <Table
-        framed
+        variant="outline"
         label="要导入的成员"
         columns={COLUMNS}
         rows={shown}
@@ -406,7 +407,7 @@ function CheckStep({
         scrollKey={scrollKey}
         empty={
           found.length === 0 ? (
-            <EmptyState title="没有有问题的行" description="每一行都能导入。" />
+            <NoContent title="没有有问题的行" message="每一行都能导入。" />
           ) : undefined
         }
         footer={
@@ -461,17 +462,17 @@ function ResultStep({
         }
       >
         {wrong.length === 0 ? (
-          <ImportResult type="success" title="导入完成" description={written} />
+          <ImportResult type="success" title="导入完成" message={written} />
         ) : (
           <>
             <ImportResult
               type="partial"
               title={`有 ${count(wrong.length)} 行没有导入`}
-              description={`${written}下载失败的行，改好后重新上传。`}
+              message={`${written}下载失败的行，改好后重新上传。`}
               actions={[{ label: "下载失败的行", onClick: () => downloadWrong(rows) }]}
             />
             <Table
-              bare
+              variant="plain"
               density="sm"
               label="没有导入的行"
               columns={WRONG_COLUMNS}

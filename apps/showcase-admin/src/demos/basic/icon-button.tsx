@@ -1,5 +1,6 @@
 import { Bell, Pencil, Star } from "lucide-react";
 import { useState } from "react";
+import { Badge } from "@ui/admin/badge";
 import { IconButton, type IconButtonVariant } from "@ui/admin/icon-button";
 import { Row } from "../../row";
 
@@ -32,7 +33,7 @@ export function IconButtonDemo() {
           selected={starred}
           onClick={() => setStarred(!starred)}
         />
-        <IconButton icon={Bell} label="通知" dot />
+        <IconButton icon={Bell} label="通知" badge={<Badge />} />
         <IconButton icon={Pencil} label="改名" shortcut="mod+e" />
       </Row>
     </>

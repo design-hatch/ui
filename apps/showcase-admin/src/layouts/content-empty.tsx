@@ -1,12 +1,12 @@
 import { Upload } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactElement } from "react";
 import { Button } from "@ui/admin/button";
-import { EmptyState } from "@ui/admin/empty-state";
 import { PageHeader } from "@ui/admin/page-header";
+import { PageState } from "@ui/admin/page-state";
 
 export type ContentEmptyProps = {
   /** 占 104×104 的插画 */
-  illustration: ReactNode;
+  illustration: ReactElement;
   onCreate: () => void;
   onImport: () => void;
 };
@@ -15,14 +15,14 @@ export type ContentEmptyProps = {
 export function ContentEmpty({ illustration, onCreate, onImport }: ContentEmptyProps) {
   return (
     <>
-      <PageHeader type="list" title="全部内容" />
+      <PageHeader variant="bar" title="全部内容" />
       <div className="relative min-h-0 flex-1 overflow-y-auto">
         <div className="flex min-h-full flex-col items-center justify-center">
-          <EmptyState
-            illustration={illustration}
+          <PageState
+            icon={illustration}
             title="还没有内容"
-            description="新建第一条，或者从表格导入已有的数据。"
-            action={
+            message="新建第一条，或者从表格导入已有的数据。"
+            actions={
               <div className="flex flex-col items-center gap-2">
                 <Button onClick={onCreate}>新建内容</Button>
                 <Button variant="ghost" icon={Upload} onClick={onImport}>

@@ -1,8 +1,17 @@
 "use client";
 
-import { Fragment, type ReactNode, type Ref, useId, useLayoutEffect, useRef } from "react";
+import { EllipsisVertical } from "lucide-react";
+import {
+  type ComponentProps,
+  Fragment,
+  type ReactNode,
+  type Ref,
+  useId,
+  useLayoutEffect,
+  useRef,
+} from "react";
 import { Checkbox } from "../form/checkbox.tsx";
-import { cx } from "../common/lib.ts";
+import { cx, focusInner, layer, layerHover, mergeClasses } from "../common/lib.ts";
 import {
   bodyCell,
   BodyRow,
@@ -13,7 +22,7 @@ import {
   headCell,
   HeaderCell,
   pinnedFill,
-  type Place,
+  type Pin,
   tableLayout,
   ToggleArrow,
   TreeCell,
@@ -37,11 +46,11 @@ export type TableColumn<Row> = {
   help?: string;
   /** 正按这一列筛选着，表头上标出来 */
   filtered?: boolean;
-  /** 表头右边的菜单，放 HeaderMenu */
+  /** 表头右边的菜单：DropdownMenu，按钮用 ColumnMenuButton。悬停在表头上、键盘停到时出现，触屏上一直露着 */
   menu?: ReactNode;
   /** 固定在左侧或右侧，横向滚动时不动。固定的列要写 width */
   pin?: "left" | "right";
-  /** 这一格放什么，用 table-cells 里的 NameCell、PersonCell 等。没有值时返回 null，会写“—” */
+  /** 这一格放什么，用 table-cells 里的 NameCell、NumberCell 等。没有值时返回 null，会写“—” */
   render: (row: Row) => ReactNode;
   /** 整行在编辑时，这一格换成什么，一般是 sm 的 TextField、SelectField。不写就还是 render 的 */
   edit?: (row: Row) => ReactNode;
@@ -75,7 +84,7 @@ export type TableProps<Row> = {
     expanded: ReadonlySet<string>;
     onChange: (expanded: ReadonlySet<string>) => void;
     rowLabel: (row: Row) => string;
-    /** 展开以后放什么，字段多时用 DetailFields */
+    /** 展开以后放什么，字段多时用 columns="auto" 的 DescriptionList */
     render: (row: Row) => ReactNode;
     /** 有的行没有详情时用，返回 false 就没有箭头 */
     canExpand?: (row: Row) => boolean;
@@ -105,20 +114,27 @@ export type TableProps<Row> = {
   scrollKey?: string | number;
   /** 正在读取，画几行骨架 */
   loading?: boolean;
-  /** 没有数据、没有结果或加载失败时放的 EmptyState。传了就不画数据行 */
+  /** 没有数据、没有结果或加载失败时放的 PageState。传了就不画数据行 */
   empty?: ReactNode;
-  /** 放在留白页面里时带线框。列表页里通到板的两边，不要线框 */
-  framed?: boolean;
-  /** 放在卡片里时用：不要线框，两端也不另外留白。整个露出来，不在里面滚动 */
-  bare?: boolean;
-  /** 线框里，数据下面的一行，一般是分页 */
+  /**
+   * full 通到两边，两端留 24，列表页里用；outline 带线框和圆角，放在留白的页面里；
+   * plain 没有线框，两端也不另外留白，放在卡片里用
+   */
+  variant?: "full" | "outline" | "plain";
+  /** 数据下面的一行，一般是分页。要放批量操作栏的用 TableFooter，写在表格外面 */
   footer?: ReactNode;
   className?: string;
+  /** head 是每个表头，cell 是每个数据格子，不含勾选和展开那两列 */
+  classNames?: { head?: string; cell?: string; footer?: string };
   /** 删掉行以后用来放焦点，见 ConfirmDialog 的 focusAfterConfirm */
   ref?: Ref<HTMLTableElement>;
 };
 
-const HEIGHTS = { md: "h-12", sm: "h-10", lg: "h-14" } as const;
+const HEIGHTS = {
+  md: "h-ui-table-row",
+  sm: "h-ui-table-row-sm",
+  lg: "h-ui-table-row-lg",
+} as const;
 const LOADING_ROWS = 8;
 
 /**
@@ -141,10 +157,10 @@ export function Table<Row>({
   scrollKey,
   loading = false,
   empty,
-  framed = false,
-  bare = false,
+  variant = "full",
   footer,
   className,
+  classNames,
   ref,
 }: TableProps<Row>) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -160,7 +176,7 @@ export function Table<Row>({
   const shift = useRef(false);
   const height = HEIGHTS[density];
   /** 列表页里的表格通到板的两边，第一格和最后一格往里让到 24 */
-  const wide = !framed && !bare;
+  const wide = variant === "full";
   const selectWidth = selection ? (wide ? 56 : 48) : 0;
   const layout = tableLayout(columns, selectWidth, Boolean(expansion), wide ? 12 : 0);
   const { ordered } = layout;
@@ -211,9 +227,12 @@ export function Table<Row>({
 
   return (
     <div
-      className={cx(
-        "flex min-h-0 min-w-0 flex-col bg-ui-bg-surface",
-        framed && "overflow-hidden rounded-ui-md border border-ui-border-default",
+      className={mergeClasses(
+        "flex min-h-0 min-w-0 flex-col",
+        // 固定的表头和列要盖住滚过去的内容，底色和所在的地方一样
+        variant === "outline"
+          ? "overflow-hidden rounded-ui-md border border-ui-border-default bg-ui-bg-surface ground-ui-surface"
+          : "bg-(--ui-ground)",
         className,
       )}
     >
@@ -222,8 +241,8 @@ export function Table<Row>({
         strip={strip}
         contained={Boolean(expansion)}
         padding={{
-          scrollPaddingTop: 40,
-          scrollPaddingBottom: showSummary ? 48 : undefined,
+          scrollPaddingTop: "var(--height-ui-table-head)",
+          scrollPaddingBottom: showSummary ? "var(--height-ui-table-row)" : undefined,
           scrollPaddingLeft: layout.leftWidth || undefined,
           scrollPaddingRight: layout.rightWidth || undefined,
         }}
@@ -280,7 +299,8 @@ export function Table<Row>({
                     index === 0 && !selection && !expansion && wide && "pl-6",
                     index === ordered.length - 1 && wide && "pr-6",
                   )}
-                  place={layout.of(column.key)}
+                  pin={layout.of(column.key)}
+                  className={classNames?.head}
                 />
               ))}
             </tr>
@@ -393,19 +413,20 @@ export function Table<Row>({
                           {(edited && column.edit ? column.edit : column.render)(row)}
                         </CellContent>
                       );
-                      const place = layout.of(column.key);
+                      const pin = layout.of(column.key);
                       const Cell = column.rowHeader ? "th" : "td";
                       return (
                         <Cell
                           key={column.key}
                           scope={column.rowHeader ? "row" : undefined}
-                          style={place.style}
-                          className={cx(
+                          style={pin.style}
+                          className={mergeClasses(
                             bodyCell,
-                            column.rowHeader && "text-left font-normal",
+                            column.rowHeader && "text-left font-ui-regular",
                             height,
                             edges,
-                            fixed(place, look),
+                            fixed(pin, look),
+                            classNames?.cell,
                           )}
                         >
                           {tree && node && index === 0 ? (
@@ -486,21 +507,73 @@ export function Table<Row>({
           </div>
         )}
       </TableScroller>
-      {footer && <div className="shrink-0 px-4 py-3">{footer}</div>}
+      {footer && (
+        <div className={mergeClasses("shrink-0 px-4 py-3", classNames?.footer)}>{footer}</div>
+      )}
     </div>
   );
 }
 
+export type TableFooterProps = {
+  /** 一般是 Pagination */
+  children: ReactNode;
+  /** BulkActionBar：勾选后浮在这一行上边居中，离它 16 */
+  bulkActions?: ReactNode;
+  className?: string;
+};
+
+/** 列表页最下面的一行 TableFooter：通到两边，上面有线。数据换成卡片时也在，所以不放进 Table */
+export const TableFooter = ({ children, bulkActions, className }: TableFooterProps) => (
+  <div
+    className={mergeClasses(
+      "relative shrink-0 border-t border-ui-border-default px-6 py-3",
+      className,
+    )}
+  >
+    {/* 操作栏收起时还占着这块地方，不能挡住下面的行 */}
+    <div className="pointer-events-none absolute bottom-[calc(100%+17px)] left-1/2 z-20 w-max max-w-[calc(100%-32px)] -translate-x-1/2 *:pointer-events-auto">
+      {bulkActions}
+    </div>
+    {children}
+  </div>
+);
+
 const ROW = {
   plain: "hover:bg-ui-bg-hover",
-  selected: "bg-ui-bg-selected forced-colors:outline forced-colors:-outline-offset-1",
-  error: "bg-ui-error-subtle",
+  selected:
+    "bg-(--ui-ground) [--ui-ground:var(--color-ui-bg-selected)] forced-colors:outline forced-colors:-outline-offset-1",
+  error: "bg-(--ui-ground) [--ui-ground:var(--color-ui-error-subtle)]",
 };
-/** 固定的格子盖着下面滚动的内容，要自己再铺一遍整行的颜色 */
+/** 固定的格子盖着下面滚动的内容，自己铺了一层行的底色，悬停的要再叠一遍 */
 const FIXED = {
   plain: "group-hover/row:before:bg-ui-bg-hover",
-  selected: "before:bg-ui-bg-selected forced-colors:before:border-y",
-  error: "before:bg-ui-error-subtle",
+  selected: "forced-colors:before:border-y",
+  error: "",
 };
-const fixed = (place: Place, look: keyof typeof FIXED = "plain") =>
-  cx(place.className, pinnedFill(place, FIXED[look]));
+const fixed = (pin: Pin, look: keyof typeof FIXED = "plain") =>
+  cx(pin.className, pinnedFill(pin, FIXED[look]));
+
+export type ColumnMenuButtonProps = Omit<
+  ComponentProps<"button">,
+  "title" | "children" | "className"
+> & {
+  /** 这一列的名称，读屏用 */
+  title: string;
+};
+
+/** 列头菜单的按钮，当作 DropdownMenu 的 trigger，一起放进 TableColumn 的 menu */
+export const ColumnMenuButton = ({ title, ...rest }: ColumnMenuButtonProps) => (
+  <button
+    type="button"
+    aria-label={`“${title}”这一列的操作`}
+    {...rest}
+    className={cx(
+      "flex size-6 items-center justify-center rounded-ui-md text-ui-text-secondary",
+      layer,
+      layerHover,
+      focusInner,
+    )}
+  >
+    <EllipsisVertical size={14} />
+  </button>
+);

@@ -76,7 +76,7 @@ export const richTextFormats = ({ placeholder, editable }: RichTextFormatsParams
 /** 内容的样子，编辑时和只读时一样 */
 export const richTextLook = cx(
   "text-ui-md break-words [&_*+:is(p,h1,h2,h3,ul,ol,li,blockquote,pre,.tableWrapper,img)]:mt-3",
-  "[&_h1]:text-ui-xl [&_h2]:text-ui-lg [&_h3]:text-ui-md [&_:is(h1,h2,h3)]:font-semibold",
+  "[&_h1]:text-ui-xl [&_h2]:text-ui-lg [&_h3]:text-ui-md [&_:is(h1,h2,h3)]:font-ui-semibold",
   // 圆点照设计稿画，直径 4，字从 20 处开始；序号用浏览器自己的
   "[&_li]:relative [&_ul>li]:pl-5 [&_ul>li]:before:absolute [&_ul>li]:before:top-[0.6em] [&_ul>li]:before:left-1 [&_ul>li]:before:size-1 [&_ul>li]:before:rounded-ui-full [&_ul>li]:before:bg-current forced-colors:[&_ul>li]:before:bg-[CanvasText]",
   "[&_ol]:list-decimal [&_ol]:pl-6",
@@ -85,7 +85,7 @@ export const richTextLook = cx(
   "[&_pre]:relative [&_pre]:overflow-x-auto [&_pre]:rounded-ui-md [&_pre]:bg-ui-bg-page [&_pre]:p-3 forced-colors:[&_pre]:border",
   "[&_a]:text-ui-brand-text [&_a]:underline [&_a]:underline-offset-4",
   "[&_img]:block [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-ui-md",
-  "[&_.tableWrapper]:relative [&_.tableWrapper]:overflow-x-auto [&_table]:w-full [&_table]:table-fixed [&_table]:border-collapse [&_:is(td,th)]:relative [&_:is(td,th)]:border [&_:is(td,th)]:border-ui-border-default [&_:is(td,th)]:px-3 [&_:is(td,th)]:py-2 [&_:is(td,th)]:text-left [&_:is(td,th)]:align-top [&_th]:bg-ui-bg-page [&_th]:font-medium",
+  "[&_.tableWrapper]:relative [&_.tableWrapper]:overflow-x-auto [&_table]:w-full [&_table]:table-fixed [&_table]:border-collapse [&_:is(td,th)]:relative [&_:is(td,th)]:border [&_:is(td,th)]:border-ui-border-default [&_:is(td,th)]:px-3 [&_:is(td,th)]:py-2 [&_:is(td,th)]:text-left [&_:is(td,th)]:align-top [&_th]:bg-ui-bg-page [&_th]:font-ui-medium",
 );
 
 /** 编辑时才有的样子：占位文字、选中的图片和格子、失去焦点后仍然标着的选中 */

@@ -25,8 +25,9 @@ import {
 import { DatePanel, type DatePanelBase } from "./date-panel.tsx";
 import { fieldAside, fieldBox, fieldInput, type FieldSize } from "../parts/field-box.ts";
 import { floatingBox, floatingLayer } from "../parts/floating.ts";
-import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
-import { cx, isComposing } from "../common/lib.ts";
+import { useDisabled } from "../parts/disabled.ts";
+import { useFieldError } from "../parts/field-context.ts";
+import { cx, isComposing, mergeClasses } from "../common/lib.ts";
 import { keepOpen } from "../parts/picker-box.tsx";
 
 export type { DateRange, RangePreset } from "../common/date.ts";
@@ -51,6 +52,8 @@ export type DateFieldProps = DatePanelBase & {
   name?: string;
   /** 只用来排布。刚好放得下：date、time 用 w-44，datetime 用 w-52，range 用 w-63 */
   className?: string;
+  /** panel 是点开的面板 */
+  classNames?: { panel?: string };
 } & (
     | {
         type?: DateType;
@@ -66,6 +69,7 @@ export type DateFieldProps = DatePanelBase & {
         value: DateRange | null;
         /** 清空、写错或者只写了一头时是 null */
         onValueChange: (value: DateRange | null) => void;
+        placeholders?: readonly [from: string, to: string];
         /** 快捷项，不传就是今天、近 7 天这些，传空的就没有 */
         presets?: readonly RangePreset[];
       }
@@ -91,10 +95,11 @@ export function DateField(props: DateFieldProps) {
     disabled: own,
     name,
     className,
+    classNames,
     "aria-label": label,
     ...rest
   } = props;
-  const { min, max, isDateDisabled, minuteStep } = rest;
+  const { min, max, isDateDisabled, minuteStep, todayLabel, cancelLabel, confirmLabel } = rest;
   const ranged = rest.type === "range";
   const type = ranged ? "date" : (rest.type ?? "date");
   const given = ranged
@@ -102,7 +107,7 @@ export function DateField(props: DateFieldProps) {
     : [(rest.value as string | null) ?? ""];
   const Icon = type === "time" ? Clock3 : Calendar;
 
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   const outer = useFieldError(error);
   const box = useRef<HTMLDivElement>(null);
   const popup = useRef<HTMLDivElement>(null);
@@ -252,7 +257,16 @@ export function DateField(props: DateFieldProps) {
 
   // 正在写的认得出时，面板跟着翻到那一天
   const live = texts?.map((text) => parseDateText(type, text) ?? "");
-  const panel = { min, max, isDateDisabled, minuteStep, onCancel: () => setOpen(false) };
+  const panel = {
+    min,
+    max,
+    isDateDisabled,
+    minuteStep,
+    todayLabel,
+    cancelLabel,
+    confirmLabel,
+    onCancel: () => setOpen(false),
+  };
   const pick = (next: string[]) => {
     accept(next);
     setOpen(false);
@@ -283,7 +297,7 @@ export function DateField(props: DateFieldProps) {
         }}
         onClick={openPanel}
         onBlur={onBlur}
-        className={cx(
+        className={mergeClasses(
           "group/field relative cursor-text",
           fieldBox({ size, error: invalid, disabled }),
           open &&
@@ -303,7 +317,9 @@ export function DateField(props: DateFieldProps) {
           {...input(0)}
           name={name}
           placeholder={
-            rest.type === "range" ? "开始日期" : (rest.placeholder ?? TEXTS[type].placeholder)
+            rest.type === "range"
+              ? (rest.placeholders?.[0] ?? "开始日期")
+              : (rest.placeholder ?? TEXTS[type].placeholder)
           }
           aria-label={ranged && label ? `${label}，开始日期` : label}
           render={({ name: field, ...own }: ComponentProps<"input">) => (
@@ -318,10 +334,14 @@ export function DateField(props: DateFieldProps) {
             </>
           )}
         />
-        {ranged && (
+        {rest.type === "range" && (
           <>
             <span className={disabled ? "text-ui-text-disabled" : "text-ui-text-tertiary"}>至</span>
-            <input {...input(1)} placeholder="结束日期" aria-label="结束日期" />
+            <input
+              {...input(1)}
+              placeholder={rest.placeholders?.[1] ?? "结束日期"}
+              aria-label="结束日期"
+            />
           </>
         )}
         {clearable && !disabled && shown.some(Boolean) && (
@@ -356,9 +376,10 @@ export function DateField(props: DateFieldProps) {
               return lost ? (at.current ?? box.current?.querySelector("input")) : false;
             }}
             onBlur={onBlur}
-            className={cx(
+            className={mergeClasses(
               floatingBox,
               "relative max-h-(--available-height) max-w-(--available-width) overflow-auto",
+              classNames?.panel,
             )}
           >
             {rest.type === "range" ? (

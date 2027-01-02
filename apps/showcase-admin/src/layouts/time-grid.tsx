@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { CalendarEvent } from "@ui/admin/calendar-event";
+import { EventBlock } from "@ui/admin/event-block";
 import { cx } from "@ui/admin/lib";
 import { type OpenEvent, ScheduleEvent } from "./schedule-event";
 import { lookOf, type ScheduleCalendar, type ScheduleItem } from "./schedule-item";
@@ -105,7 +105,7 @@ export function TimeGrid({
                 key={day}
                 id={`day-${day}`}
                 className={cx(
-                  "flex h-14 flex-col items-center justify-center text-ui-xs font-normal",
+                  "flex h-14 flex-col items-center justify-center text-ui-xs font-ui-regular",
                   day === today ? "text-ui-brand-text" : "text-ui-text-secondary",
                 )}
               >
@@ -113,7 +113,7 @@ export function TimeGrid({
                 <span
                   aria-hidden
                   className={cx(
-                    "font-ui-number text-ui-lg font-semibold",
+                    "font-ui-number text-ui-lg font-ui-semibold",
                     day !== today && "text-ui-text-primary",
                   )}
                 >
@@ -219,7 +219,7 @@ export function TimeGrid({
                           )}
                         >
                           <ScheduleEvent
-                            type="block"
+                            variant="block"
                             item={item}
                             time={timeText(item)}
                             calendars={calendars}
@@ -244,10 +244,10 @@ export function TimeGrid({
                       )}
                       className="pointer-events-none absolute z-1 rounded-ui-md shadow-ui-lg"
                     >
-                      <CalendarEvent
-                        type="block"
+                      <EventBlock
+                        variant="block"
                         {...(draft?.item ? lookOf(draft.item, calendars) : { title: "新日程" })}
-                        time={timeText(ghost)}
+                        description={timeText(ghost)}
                       />
                     </div>
                   )}

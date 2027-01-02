@@ -1,10 +1,10 @@
 import { ChevronRight, Plus } from "lucide-react";
 import { useState } from "react";
 import { Banner } from "@ui/admin/banner";
-import { BrandLogo } from "@ui/admin/brand-logo";
 import { Button } from "@ui/admin/button";
 import { cx, focusOuter, type IconComponent, layer, layerHover } from "@ui/admin/lib";
 import { Spinner } from "@ui/admin/spinner";
+import { BrandLogo } from "../components/brand-logo";
 import { AccountTitle } from "./account-frame";
 import { type Submit, useSubmit } from "./use-submit";
 
@@ -70,7 +70,7 @@ export function ChooseOrg({
                   <BrandLogo size={40} />
                 )}
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-ui-md font-medium text-ui-text-primary">
+                  <span className="truncate text-ui-md font-ui-medium text-ui-text-primary">
                     {name}
                   </span>
                   <span className="text-ui-sm text-ui-text-secondary">

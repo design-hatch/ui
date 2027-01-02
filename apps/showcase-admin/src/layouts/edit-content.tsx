@@ -15,7 +15,7 @@ import {
 } from "./content-form.ts";
 import { FormPage, type FormPageActions } from "./form-page";
 import { SettingRow } from "./setting-row";
-import { Field, Pair, useForm } from "./use-form";
+import { FormField, Pair, useForm } from "./use-form";
 import { useControlSize } from "./use-screen";
 
 const GROUPS = [
@@ -54,48 +54,48 @@ export function EditContent({
           </Card>
           <Card id={PRICE.id} title={PRICE.label}>
             <Pair>
-              <Field form={form} name="price" label={LABELS.price} required>
+              <FormField form={form} name="price" label={LABELS.price} required>
                 <NumberField
                   size={size}
-                  type="unit"
-                  prefix="¥"
-                  unit="元"
+                  variant="plain"
+                  leading="¥"
+                  trailing="元"
                   min={0}
                   decimals={2}
                   value={values.price}
                   onValueChange={(price) => set({ price })}
                 />
-              </Field>
-              <Field form={form} name="cost" label={LABELS.cost}>
+              </FormField>
+              <FormField form={form} name="cost" label={LABELS.cost}>
                 <NumberField
                   size={size}
-                  type="unit"
-                  prefix="¥"
-                  unit="元"
+                  variant="plain"
+                  leading="¥"
+                  trailing="元"
                   min={0}
                   decimals={2}
                   value={values.cost}
                   onValueChange={(cost) => set({ cost })}
                 />
-              </Field>
+              </FormField>
             </Pair>
             <Pair>
-              <Field form={form} name="minOrder" label={LABELS.minOrder} required>
+              <FormField form={form} name="minOrder" label={LABELS.minOrder} required>
                 <NumberField
                   size={size}
                   min={1}
                   value={values.minOrder}
                   onValueChange={(minOrder) => set({ minOrder })}
                 />
-              </Field>
-              <Field form={form} name="currency" label={LABELS.currency} required>
+              </FormField>
+              <FormField form={form} name="currency" label={LABELS.currency} required>
                 <SelectField
                   size={size}
                   options={CURRENCIES}
                   value={values.currency}
                   onValueChange={(currency) => set({ currency })}
                 />
-              </Field>
+              </FormField>
             </Pair>
           </Card>
           <Card id={STOCK.id} title={STOCK.label}>
@@ -106,7 +106,7 @@ export function EditContent({
               onCheckedChange={(alert) => set({ alert })}
             />
             <Pair>
-              <Field
+              <FormField
                 form={form}
                 name="minStock"
                 label={LABELS.minStock}
@@ -119,15 +119,15 @@ export function EditContent({
                   value={values.minStock}
                   onValueChange={(minStock) => set({ minStock })}
                 />
-              </Field>
-              <Field form={form} name="warehouse" label={LABELS.warehouse} required>
+              </FormField>
+              <FormField form={form} name="warehouse" label={LABELS.warehouse} required>
                 <SelectField
                   size={size}
                   options={WAREHOUSES}
                   value={values.warehouse}
                   onValueChange={(warehouse) => set({ warehouse })}
                 />
-              </Field>
+              </FormField>
             </Pair>
           </Card>
           <Card id={PUBLISH.id} title={PUBLISH.label}>
@@ -136,7 +136,7 @@ export function EditContent({
             <CommentsRow form={form} />
           </Card>
           <Card id={MORE.id} title={MORE.label}>
-            <Field
+            <FormField
               form={form}
               name="tags"
               label={LABELS.tags}
@@ -148,8 +148,8 @@ export function EditContent({
                 value={values.tags}
                 onValueChange={(tags) => set({ tags })}
               />
-            </Field>
-            <Field
+            </FormField>
+            <FormField
               form={form}
               name="order"
               label={LABELS.order}
@@ -162,7 +162,7 @@ export function EditContent({
                 onValueChange={(order) => set({ order })}
                 className="w-40"
               />
-            </Field>
+            </FormField>
             <SettingRow
               label={LABELS.exportable}
               description="关闭后，只有负责人能导出。"
@@ -176,7 +176,7 @@ export function EditContent({
           items={GROUPS}
           container={body}
           offset={68}
-          className="sticky top-17 max-xl:hidden"
+          className="sticky top-[calc(var(--height-ui-bar)+--spacing(5))] max-xl:hidden"
         />
       </div>
     </FormPage>

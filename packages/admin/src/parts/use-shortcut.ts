@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { isMac } from "../common/lib.ts";
+
+/** 当前是不是 Mac，只在浏览器里能用。要显示出来的用 shortcut-keys.ts */
+export const isMac = () => /Mac|iPhone|iPad/.test(navigator.userAgent);
 
 const EDITABLE = "input, textarea, select, [contenteditable]:not([contenteditable=false])";
 

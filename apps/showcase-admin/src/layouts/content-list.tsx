@@ -1,19 +1,26 @@
 import { Calendar, Columns3, LayoutGrid, List, Plus, RefreshCw, Rows3 } from "lucide-react";
-import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  type ReactElement,
+  type ReactNode,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { BulkActionBar } from "@ui/admin/bulk-action-bar";
 import { Button } from "@ui/admin/button";
 import { ConfirmDialog } from "@ui/admin/confirm-dialog";
 import { nowTime, today } from "@ui/admin/date";
 import { DropdownMenu, MenuCheck, MenuChoices } from "@ui/admin/dropdown-menu";
-import { EmptyState } from "@ui/admin/empty-state";
-import { useFocusKeep } from "@ui/admin/focus-return";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { IconButton } from "@ui/admin/icon-button";
 import { PageHeader } from "@ui/admin/page-header";
 import { Pagination } from "@ui/admin/pagination";
 import { SegmentedControl } from "@ui/admin/segmented-control";
-import { Table, type TableSort } from "@ui/admin/table";
+import { Table, TableFooter, type TableSort } from "@ui/admin/table";
 import { toast } from "@ui/admin/toast";
-import { ViewBar } from "@ui/admin/view-bar";
+import { ViewBar } from "../components/view-bar";
+import { NoContent, NoResult } from "../components/page-states";
 import { attempt } from "./attempt";
 import type { Content } from "./content";
 import { ContentCards } from "./content-cards";
@@ -98,7 +105,7 @@ export type ContentListProps = {
     opened?: boolean;
   };
   /** 筛不出来时用插画代替图标 */
-  noResultImage?: ReactNode;
+  noResultImage?: ReactElement;
   /** 现在的时间，写成 2026-12-23 16:30，不传就是真的现在。“近 30 天”“2 小时前”从它算 */
   now?: string;
   /** 登录的人，条件里写成“我” */
@@ -243,8 +250,8 @@ export function ContentList({
   let empty: ReactNode;
   if (items.length === 0)
     empty = (
-      <EmptyState
-        action={
+      <NoContent
+        actions={
           <Button icon={Plus} onClick={() => setCreating(true)}>
             新建
           </Button>
@@ -253,11 +260,10 @@ export function ContentList({
     );
   else if (rows.length === 0)
     empty = (
-      <EmptyState
-        type="noresult"
-        illustration={noResultImage}
-        description="换个条件，或清空筛选后再看。"
-        action={
+      <NoResult
+        icon={noResultImage}
+        message="换个条件，或清空筛选后再看。"
+        actions={
           <Button variant="outline" onClick={clearFilters}>
             清空筛选
           </Button>
@@ -285,22 +291,8 @@ export function ContentList({
   return (
     <>
       <PageHeader
-        type="list"
+        variant="bar"
         title="全部内容"
-        views={
-          list.views.length > 0 && (
-            <ViewBar
-              views={list.views}
-              value={list.view ?? ""}
-              onValueChange={list.showView}
-              modified={list.modified}
-              onReset={list.resetView}
-              onSave={list.canSaveView ? saveView : undefined}
-              saving={savingView}
-              onCreate={() => setNamingView(true)}
-            />
-          )
-        }
         actions={
           !phone && (
             <>
@@ -316,7 +308,20 @@ export function ContentList({
             </>
           )
         }
-      />
+      >
+        {list.views.length > 0 && (
+          <ViewBar
+            views={list.views}
+            value={list.view ?? ""}
+            onValueChange={list.showView}
+            modified={list.modified}
+            onReset={list.resetView}
+            onSave={list.canSaveView ? saveView : undefined}
+            saving={savingView}
+            onCreate={() => setNamingView(true)}
+          />
+        )}
+      </PageHeader>
       {tabs}
       <ContentToolbar
         ref={search}
@@ -443,33 +448,35 @@ export function ContentList({
       )}
       {/* 一条都没有时不用翻页 */}
       {!phone && found.length > 0 && (
-        <div className="relative shrink-0 border-t border-ui-border-default px-6 py-3">
-          <BulkActionBar
-            count={selected.size}
-            total={found.length}
-            all={all}
-            onSelectAll={() => list.setSelected(new Set(found.map(({ id }) => id)))}
-            onSelectPage={() => list.setSelected(new Set(rows.map(({ id }) => id)))}
-            onClear={() => list.setSelected(new Set())}
-            className="absolute bottom-[calc(100%+17px)] left-1/2 z-20 -translate-x-1/2"
-          >
-            <Button variant="outline" size="sm" onClick={notYet}>
-              修改状态
-            </Button>
-            <Button variant="outline" size="sm" onClick={notYet}>
-              移动
-            </Button>
-            <Button variant="outline" size="sm" onClick={askExport}>
-              导出
-            </Button>
-            <Button
-              variant="danger"
-              size="sm"
-              onClick={() => askDelete(found.filter(({ id }) => selected.has(id)))}
+        <TableFooter
+          bulkActions={
+            <BulkActionBar
+              count={selected.size}
+              total={found.length}
+              all={all}
+              onSelectAll={() => list.setSelected(new Set(found.map(({ id }) => id)))}
+              onSelectPage={() => list.setSelected(new Set(rows.map(({ id }) => id)))}
+              onClear={() => list.setSelected(new Set())}
             >
-              删除
-            </Button>
-          </BulkActionBar>
+              <Button variant="outline" size="sm" onClick={notYet}>
+                修改状态
+              </Button>
+              <Button variant="outline" size="sm" onClick={notYet}>
+                移动
+              </Button>
+              <Button variant="outline" size="sm" onClick={askExport}>
+                导出
+              </Button>
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={() => askDelete(found.filter(({ id }) => selected.has(id)))}
+              >
+                删除
+              </Button>
+            </BulkActionBar>
+          }
+        >
           <Pagination
             page={page}
             onPageChange={list.setPage}
@@ -479,7 +486,7 @@ export function ContentList({
             // 卡片一行 4 张，8 张正好两行
             {...(switchable && { pageSizes: [8, 20, 40, 100] })}
           />
-        </div>
+        </TableFooter>
       )}
       <ConfirmDialog
         open={confirming}
@@ -490,7 +497,7 @@ export function ContentList({
             ? `删除“${deleting[0]?.name}”？`
             : `删除 ${deleting.length.toLocaleString("en-US")} 项内容？`
         }
-        description="删除后不能恢复，引用它们的报表也会失效。"
+        message="删除后不能恢复，引用它们的报表也会失效。"
         confirmLabel="删除"
         onConfirm={remove}
         focusAfterConfirm={main}

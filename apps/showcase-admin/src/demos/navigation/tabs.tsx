@@ -1,12 +1,14 @@
+import { Lock, Plus } from "lucide-react";
 import { useState } from "react";
+import { Button } from "@ui/admin/button";
+import { IconButton } from "@ui/admin/icon-button";
 import { Tabs } from "@ui/admin/tabs";
-import { renderLink } from "../../render-link";
 import { Row } from "../../row";
 
 const ITEMS = [
-  { value: "all", label: "全部", count: 1284 },
-  { value: "mine", label: "我负责的", count: 36 },
-  { value: "review", label: "待审核", count: 8 },
+  { value: "all", label: "全部", badge: 1284 },
+  { value: "mine", label: "我负责的", badge: 36 },
+  { value: "review", label: "待审核", badge: 8 },
   { value: "archived", label: "已归档", disabled: true },
 ];
 const LINKS = [
@@ -38,7 +40,7 @@ export function TabsDemo() {
         </Tabs>
       </Row>
       <Row label="是链接">
-        <Tabs label="组件" items={LINKS} value="tabs" renderLink={renderLink} className="w-full" />
+        <Tabs label="组件" items={LINKS} value="tabs" className="w-full" />
       </Row>
       <Row label="放不下">
         <Tabs
@@ -49,8 +51,32 @@ export function TabsDemo() {
           className="w-80"
         />
       </Row>
+      <Row label="带底色，右边接着放按钮">
+        <Tabs
+          variant="pill"
+          label="视图"
+          items={[{ value: "all", label: "全部", icon: Lock }, ...ITEMS.slice(1, 3)]}
+          value={value}
+          onValueChange={setValue}
+          trailing={<IconButton icon={Plus} label="新建视图" size="sm" />}
+        />
+      </Row>
+      <Row label="下划线，右边放操作">
+        <Tabs
+          label="成员"
+          items={ITEMS.slice(0, 3)}
+          value={value}
+          onValueChange={setValue}
+          trailing={
+            <Button variant="ghost" size="sm">
+              查看全部
+            </Button>
+          }
+          className="w-full"
+        />
+      </Row>
       <div className="-mx-6">
-        <Tabs band label="通到两边" items={ITEMS} value={value} onValueChange={setValue} />
+        <Tabs variant="bar" label="通到两边" items={ITEMS} value={value} onValueChange={setValue} />
       </div>
     </>
   );

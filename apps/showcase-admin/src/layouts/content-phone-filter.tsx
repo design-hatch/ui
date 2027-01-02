@@ -2,7 +2,7 @@ import { type ReactNode, type RefObject, useId, useRef } from "react";
 import { Button } from "@ui/admin/button";
 import { DateField } from "@ui/admin/date-field";
 import { Drawer } from "@ui/admin/drawer";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { cx } from "@ui/admin/lib";
 import { MultiSelect } from "@ui/admin/multi-select";
 import { NumberField } from "@ui/admin/number-field";
@@ -71,16 +71,16 @@ export function ContentPhoneFilter({
   ];
   const setEnds = (field: EndsField, ends: Ends) => onDraftChange(withEnds(draft, field, ends));
   const choose = (field: string, label: string, placeholder: string) => (
-    <FormItem label={label}>
+    <Field label={label}>
       <MultiSelect
-        prefix=""
+        variant="filter"
         size="lg"
         placeholder={placeholder}
         options={fields.basic.find(({ key }) => key === field)?.options ?? []}
         value={pickedOf(draft, field)}
         onValueChange={(values) => onDraftChange(withPicked(draft, field, values))}
       />
-    </FormItem>
+    </Field>
   );
   return (
     <Drawer
@@ -88,7 +88,7 @@ export function ContentPhoneFilter({
       onOpenChange={onClose}
       title="筛选"
       focusAfterClose={() => focusAfterClose.current}
-      footer={
+      actions={
         <>
           <Button
             variant="outline"
@@ -123,7 +123,7 @@ export function ContentPhoneFilter({
                   size="lg"
                   variant={on ? "secondary" : "outline"}
                   aria-pressed={on}
-                  className={on ? "inset-ring inset-ring-ui-brand-border" : "font-normal"}
+                  className={on ? "inset-ring inset-ring-ui-brand-border" : "font-ui-regular"}
                   onClick={() =>
                     onDraftChange(
                       withPicked(
@@ -174,8 +174,7 @@ export function ContentPhoneFilter({
             ).map(([end, name]) => (
               <NumberField
                 key={end}
-                type="unit"
-                unit={null}
+                variant="plain"
                 size="lg"
                 min={0}
                 decimals={0}
@@ -218,7 +217,7 @@ function Group({
   const id = useId();
   return (
     <div role="group" aria-labelledby={id} className={cx("flex flex-col", gap)}>
-      <p id={id} className="text-ui-md font-medium text-ui-text-primary">
+      <p id={id} className="text-ui-md font-ui-medium text-ui-text-primary">
         {label}
       </p>
       {children}

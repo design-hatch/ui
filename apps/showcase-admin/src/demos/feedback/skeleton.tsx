@@ -1,4 +1,6 @@
-import { Skeleton, SkeletonBlock, SkeletonGroup } from "@ui/admin/skeleton";
+import { ChartFrame } from "@ui/admin/chart-frame";
+import { SkeletonBlock, SkeletonGroup } from "@ui/admin/skeleton";
+import { Skeleton } from "../../components/skeletons";
 import { Row } from "../../row";
 
 export function SkeletonDemo() {
@@ -17,7 +19,9 @@ export function SkeletonDemo() {
         <Skeleton type="detail" label={false} className="w-93.5" />
       </Row>
       <Row label="图表">
-        <Skeleton type="chart" label={false} className="w-180.5" />
+        <ChartFrame label="访问量" loading isEmpty={false} height={200} className="w-180.5">
+          {null}
+        </ChartFrame>
       </Row>
       <Row label="自己拼">
         <SkeletonGroup label={false} className="flex items-center gap-3">

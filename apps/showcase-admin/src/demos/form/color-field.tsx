@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@ui/admin/button";
 import { ColorField } from "@ui/admin/color-field";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { Row } from "../../row";
 import { PRESETS } from "../../samples/colors";
 
@@ -38,7 +38,7 @@ export function ColorFieldDemo() {
         />
       </Row>
       <Row label="表单项里">
-        <FormItem
+        <Field
           label="主题色"
           required
           description="按钮和链接用它"
@@ -46,10 +46,10 @@ export function ColorFieldDemo() {
           className="w-80"
         >
           <ColorField presets={PRESETS} value={color} onValueChange={setColor} />
-        </FormItem>
-        <FormItem label="整项禁用" disabled className="w-80">
+        </Field>
+        <Field label="整项禁用" disabled className="w-80">
           <ColorField value={color} onValueChange={setColor} />
-        </FormItem>
+        </Field>
       </Row>
     </>
   );

@@ -5,7 +5,7 @@ import { popMotion } from "./transitions.ts";
 
 /** 浮层的底：下拉、菜单、气泡 */
 export const floatingBox = cx(
-  "rounded-ui-md bg-ui-bg-raised shadow-ui-lg outline-none forced-colors:border",
+  "rounded-ui-md bg-ui-bg-raised ground-ui-raised shadow-ui-lg outline-none forced-colors:border",
   popMotion,
 );
 
@@ -22,7 +22,7 @@ export const optionRow = cx(
 );
 
 /** 分组的标题 */
-export const groupTitle = "px-2 py-1.5 text-ui-xs font-medium text-ui-text-tertiary";
+export const groupTitle = "px-2 py-1.5 text-ui-xs font-ui-medium text-ui-text-tertiary";
 
 /** 组和组之间的线 */
 export const groupLine =

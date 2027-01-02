@@ -6,8 +6,16 @@ import {
   Outlet,
   redirect,
 } from "@tanstack/react-router";
-import { EmptyState } from "@ui/admin/empty-state";
-import { CATEGORIES, type Category, componentsIn, findComponent, Gallery } from "./gallery";
+import { NoResult } from "./components/page-states";
+import {
+  CATEGORIES,
+  type Category,
+  componentsIn,
+  findComponent,
+  Gallery,
+  MATRIX_GROUP,
+  PRODUCT_GROUPS,
+} from "./gallery";
 import { LayoutList } from "./layout-list";
 import { SCREENS } from "./layouts/catalog";
 import { Tasks } from "./layouts/screens/tasks";
@@ -15,7 +23,7 @@ import { Shell } from "./shell";
 
 const NotFound = () => (
   <div className="flex min-h-dvh items-center justify-center">
-    <EmptyState type="noresult" title="没有这一页" description="从左边的菜单里重新选。" />
+    <NoResult title="没有这一页" message="从左边的菜单里重新选。" />
   </div>
 );
 
@@ -36,7 +44,9 @@ const categoryRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/category/$category",
   loader: ({ params }) => {
-    const category = CATEGORIES.find((name) => name === params.category);
+    const category = [...CATEGORIES, MATRIX_GROUP, ...PRODUCT_GROUPS].find(
+      (name) => name === params.category,
+    );
     if (!category) throw notFound();
     return category;
   },

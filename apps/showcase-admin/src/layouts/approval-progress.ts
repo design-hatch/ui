@@ -15,7 +15,7 @@ export const verbOf = ({ passed }: Pick<Decision, "passed">) => (passed ? "同�
 
 /** 走到哪一步。current 等于步数时全部完成；error 是停在这一步、走不下去了 */
 export type Progress = {
-  steps: readonly { label: string; description: string }[];
+  steps: readonly { title: string; description: string }[];
   current: number;
   error: boolean;
 };
@@ -49,9 +49,9 @@ export function progressOf(
         ];
   return {
     steps: [
-      { label: "提交申请", description: `${by} · ${stamp(submitted)}` },
-      { label: "主管审批", description: handled },
-      { label: "财务确认", description: after },
+      { title: "提交申请", description: `${by} · ${stamp(submitted)}` },
+      { title: "主管审批", description: handled },
+      { title: "财务确认", description: after },
     ],
     current: decided?.passed ? 2 : 1,
     error: decided?.passed === false,

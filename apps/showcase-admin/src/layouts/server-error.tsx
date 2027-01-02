@@ -1,15 +1,15 @@
 import { Check, Copy } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactElement, useEffect, useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import { IconButton } from "@ui/admin/icon-button";
-import { PageStatus } from "@ui/admin/page-status";
+import { PageState } from "@ui/admin/page-state";
 import { toast } from "@ui/admin/toast";
 import { PageBody } from "./page-body";
 import { type Submit, useSubmit } from "./use-submit";
 
 export type ServerErrorProps = {
   /** 占 144×144 的插画 */
-  illustration: ReactNode;
+  illustration: ReactElement;
   /** 错误编号，报给技术支持时用 */
   code: string;
   /** 重新打开这一页。还是不行就返回原因 */
@@ -27,9 +27,11 @@ export function ServerError({ illustration, code, onRetry, onHome }: ServerError
   return (
     <PageBody>
       <div className="flex min-h-full flex-col items-center justify-center">
-        <PageStatus
-          type="servererror"
-          illustration={illustration}
+        <PageState
+          size="lg"
+          icon={illustration}
+          title="页面出错了"
+          message="已经记录了这个问题，稍后重试。"
           actions={
             <>
               <Button loading={status !== "idle"} onClick={() => submit()}>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@ui/admin/button";
 import { Dialog } from "@ui/admin/dialog";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { RichTextEditor } from "@ui/admin/rich-text-editor";
 import { Switch } from "@ui/admin/switch";
 import { Row } from "../../row";
@@ -30,7 +30,7 @@ export function RichTextEditorDemo() {
           aria-label="公告内容"
           value={text}
           onValueChange={setText}
-          onUploadImage={upload}
+          onInsertImage={upload}
           className="w-160 max-w-full"
         />
         <div className="flex w-full flex-wrap items-center gap-3">
@@ -71,13 +71,13 @@ export function RichTextEditorDemo() {
           aria-label="禁用"
           disabled
           value="<p>不能改的内容</p>"
-          onUploadImage={upload}
+          onInsertImage={upload}
           minHeight={160}
           className="w-80"
         />
       </Row>
       <Row label="表单项里">
-        <FormItem
+        <Field
           label="公告内容"
           required
           description="所有人都能看到"
@@ -85,7 +85,7 @@ export function RichTextEditorDemo() {
           className="w-160 max-w-full"
         >
           <RichTextEditor value={empty} onValueChange={setEmpty} minHeight={160} />
-        </FormItem>
+        </Field>
       </Row>
       <Row label="对话框里">
         <Button variant="outline" onClick={() => setOpen(true)}>
@@ -96,7 +96,7 @@ export function RichTextEditorDemo() {
           onOpenChange={setOpen}
           title="写公告"
           size="lg"
-          footer={<Button onClick={() => setOpen(false)}>发布</Button>}
+          actions={<Button onClick={() => setOpen(false)}>发布</Button>}
         >
           <RichTextEditor aria-label="公告内容" value={text} onValueChange={setText} />
         </Dialog>

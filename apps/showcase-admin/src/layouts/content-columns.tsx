@@ -3,12 +3,13 @@ import type { ReactElement } from "react";
 import { Button } from "@ui/admin/button";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/admin/dropdown-menu";
 import { IconButton } from "@ui/admin/icon-button";
-import { Progress } from "@ui/admin/progress";
+import { ProgressBar } from "@ui/admin/progress-bar";
 import { StatusDot } from "@ui/admin/status-dot";
 import type { TableColumn } from "@ui/admin/table";
-import { ActionsCell, DateCell, NameCell, NumberCell, PersonCell } from "@ui/admin/table-cells";
+import { ActionsCell, DateCell, NameCell, NumberCell } from "@ui/admin/table-cells";
 import { Tag } from "@ui/admin/tag";
 import { toast } from "@ui/admin/toast";
+import { PersonCell } from "../components/person-cell";
 import { type Content, formatAmount, STATUS_TONES } from "./content";
 
 export type ContentActions = {
@@ -46,16 +47,10 @@ const updated = ({ updated }: Content) => <DateCell>{updated}</DateCell>;
 const rowActions = (actions: ContentActions) => (item: Content) => (
   <ActionsCell>
     {/* 关掉编辑抽屉时按 data-edit 找回这个按钮 */}
-    <Button
-      variant="ghost"
-      size="sm"
-      flush
-      data-edit={item.id}
-      onClick={() => actions.onEdit(item)}
-    >
+    <Button variant="ghost" size="sm" data-edit={item.id} onClick={() => actions.onEdit(item)}>
       编辑
     </Button>
-    <Button variant="ghost" size="sm" flush onClick={() => actions.onToggle(item)}>
+    <Button variant="ghost" size="sm" onClick={() => actions.onToggle(item)}>
       {toggleLabel(item)}
     </Button>
     <ContentMenu
@@ -143,7 +138,12 @@ export const wideColumns = (
     render: ({ name, progress }) => (
       // 单元格里的内容默认只有自己那么宽，要撑满进度条才有长度
       <span className="flex w-full items-center gap-2">
-        <Progress label={`${name}的完成度`} value={progress} className="min-w-0 flex-1" />
+        <ProgressBar
+          hideLabel
+          label={`${name}的完成度`}
+          value={progress}
+          className="min-w-0 flex-1"
+        />
         <span className="shrink-0 font-ui-number text-ui-xs text-ui-text-secondary tabular-nums">
           {progress}%
         </span>

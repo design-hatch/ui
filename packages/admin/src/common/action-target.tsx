@@ -1,20 +1,21 @@
 "use client";
 
 import type { ReactNode, Ref } from "react";
-import { cx } from "./lib.ts";
-import { NavLink, type RenderLink } from "./nav-link.tsx";
+import { mergeClasses } from "./lib.ts";
+import { NavLink } from "./nav-link.tsx";
 
 /** 点了以后做什么：跳转传 href，别的传 onClick。跳转前还要做点什么时两个都传，例如标为已读 */
 export type Target = {
   href?: string;
-  renderLink?: RenderLink;
+  /** 点了是下载文件，写保存成什么名字。这时不走路由 */
+  download?: string;
   onClick?: () => void;
 };
 
 /**
  * 整块能点时加在 ActionTarget 上：点按范围铺满最近的一个 relative，焦点描边描在它的外面。
  * 块有圆角的，再写上同样的 after:rounded-*；紧挨着排的，加 focus-visible:after:-outline-offset-2 描在里面。
- * 块里另外的按钮、勾选写 relative z-1，浮在上面单独操作，不会套在链接里
+ * 块里另外的按钮、勾选写 relative z-1，浮在上面单独操作，不会套在链接里；列表行的左右两边自己处理好了
  */
 export const stretched =
   "outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-ui-border-focus";
@@ -32,7 +33,7 @@ export type ActionTargetProps = Target & {
 /** 有 href 时是链接，只有 onClick 时是按钮，都没有时只是文字 */
 export function ActionTarget({
   href,
-  renderLink,
+  download,
   onClick,
   current,
   pressed,
@@ -45,7 +46,7 @@ export function ActionTarget({
       <NavLink
         ref={ref as Ref<HTMLAnchorElement>}
         href={href}
-        renderLink={renderLink}
+        download={download}
         onClick={onClick}
         aria-current={current || undefined}
         className={className}
@@ -61,7 +62,7 @@ export function ActionTarget({
         onClick={onClick}
         aria-current={current || undefined}
         aria-pressed={pressed}
-        className={cx("text-left", className)}
+        className={mergeClasses("text-left", className)}
       >
         {children}
       </button>

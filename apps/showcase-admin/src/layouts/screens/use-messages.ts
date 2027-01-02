@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from "react";
 import { toast } from "@ui/admin/toast";
-import { renderLink } from "../../render-link";
 import { ACCOUNT } from "../../samples/account";
 import { fakeRequest, sampleNow } from "../../samples/fake-request";
 import { MESSAGES } from "../../samples/messages";
@@ -56,6 +55,5 @@ export function useMessages(): MessageSource {
       if (reason) return reason;
       markDecided(id, { ...decision, by: ACCOUNT.name, at: sampleNow("14:30") });
     },
-    renderLink,
   };
 }

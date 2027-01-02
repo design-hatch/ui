@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { Button } from "@ui/admin/button";
-import { Dialog } from "@ui/admin/dialog";
-import { FormItem } from "@ui/admin/form-item";
+import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
+import { Field } from "@ui/admin/field";
 import { SelectField } from "@ui/admin/select-field";
 import { TextArea } from "@ui/admin/text-area";
 import { TextField } from "@ui/admin/text-field";
@@ -31,16 +30,15 @@ export function NewCategoryDialog({
     setForm(EMPTY);
     setChecked(false);
   };
-  const { leave, guard } = useLeaveGuard(filled, close, {
-    description: "还没有新建，关闭后填好的内容会丢失。",
+  const { leave, submitting, guard } = useLeaveGuard(filled, close, {
+    message: "还没有新建，关闭后填好的内容会丢失。",
   });
   const submit = async () => {
     setChecked(true);
-    if (!form.name.trim()) return;
+    if (!form.name.trim()) return false;
     setBusy(true);
     await wait(1200);
     setBusy(false);
-    close();
     toast.success(`已新建“${form.name.trim()}”`);
   };
 
@@ -50,19 +48,15 @@ export function NewCategoryDialog({
       onOpenChange={leave}
       title="新建分类"
       busy={busy}
-      onSubmit={submit}
-      footer={
+      onSubmit={submitting(submit)}
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={leave}>
-            取消
-          </Button>
-          <Button type="submit" loading={busy}>
-            新建
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit>新建</DialogSubmit>
         </>
       }
     >
-      <FormItem label="分类名称" required error={error}>
+      <Field label="分类名称" required error={error}>
         <TextField
           placeholder="例如：经营分析"
           value={form.name}
@@ -70,8 +64,8 @@ export function NewCategoryDialog({
           onClear={() => setForm({ ...form, name: "" })}
           readOnly={busy}
         />
-      </FormItem>
-      <FormItem label="上级分类">
+      </Field>
+      <Field label="上级分类">
         <SelectField
           placeholder="选择上级分类"
           options={PARENTS}
@@ -80,8 +74,8 @@ export function NewCategoryDialog({
           clearable
           disabled={busy}
         />
-      </FormItem>
-      <FormItem label="说明">
+      </Field>
+      <Field label="说明">
         <TextArea
           placeholder="用一句话说明放什么内容"
           value={form.note}
@@ -89,7 +83,7 @@ export function NewCategoryDialog({
           max={200}
           readOnly={busy}
         />
-      </FormItem>
+      </Field>
       {guard}
     </Dialog>
   );

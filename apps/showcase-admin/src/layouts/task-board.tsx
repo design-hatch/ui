@@ -2,9 +2,9 @@ import { Ellipsis } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { DropdownMenu, MenuDivider, MenuItem, MenuSub } from "@ui/admin/dropdown-menu";
 import { IconButton } from "@ui/admin/icon-button";
-import { KanbanCard } from "@ui/admin/kanban-card";
-import { KanbanColumnHeader } from "@ui/admin/kanban-column-header";
 import { cx } from "@ui/admin/lib";
+import { KanbanCard } from "../components/kanban-card";
+import { KanbanColumnHeader } from "../components/kanban-column-header";
 import { dueText, isLate, type Stage, type Task } from "./task";
 import { inStage, nudge, type Spot } from "./task-order.ts";
 import { TaskTags } from "./task-tags";
@@ -156,7 +156,7 @@ export function TaskBoard({
             aria-labelledby={`stage-${stage.id}`}
             data-stage={stage.id}
             className={cx(
-              "flex min-w-56 flex-1 flex-col gap-2 rounded-ui-md bg-ui-bg-page p-2 max-md:min-w-70",
+              "flex min-w-56 flex-1 flex-col gap-2 rounded-ui-md bg-ui-bg-page ground-ui-page p-2 max-md:min-w-70",
               // 要换到这一列来
               spot && held?.stage !== stage.id && "inset-ring inset-ring-ui-border-selected",
             )}

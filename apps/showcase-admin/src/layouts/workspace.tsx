@@ -2,17 +2,18 @@ import { Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import { ActionTarget, type Target } from "@ui/admin/action-target";
 import { Button } from "@ui/admin/button";
-import { CalendarEvent, type CalendarEventProps } from "@ui/admin/calendar-event";
+import { EventBlock, type EventBlockProps } from "@ui/admin/event-block";
 import { Card } from "@ui/admin/card";
-import { EmptyState } from "@ui/admin/empty-state";
 import { cx, focusInner, type IconComponent, layer, layerHover } from "@ui/admin/lib";
-import { ListGroup, ListItem } from "@ui/admin/list-item";
-import type { RenderLink } from "@ui/admin/nav-link";
+import { ListGroup } from "@ui/admin/list-item";
 import { PageHeader } from "@ui/admin/page-header";
 import { Table, type TableColumn } from "@ui/admin/table";
-import { ActionsCell, DateCell, NameCell, PersonCell } from "@ui/admin/table-cells";
+import { ActionsCell, DateCell, NameCell } from "@ui/admin/table-cells";
 import { Tabs } from "@ui/admin/tabs";
 import { Tag } from "@ui/admin/tag";
+import { PersonCell } from "../components/person-cell";
+import { NoContent } from "../components/page-states";
+import { PersonRow } from "../components/person-row";
 import { dayText, greeting } from "./day-text";
 import { HandleTodoDialog, KINDS, type Todo, type TodoResult } from "./handle-todo-dialog";
 import { PageBody } from "./page-body";
@@ -20,7 +21,12 @@ import { useScreen } from "./use-screen";
 
 export type Shortcut = Target & { label: string; icon: IconComponent };
 
-export type Meeting = Pick<CalendarEventProps, "title" | "time" | "location" | "tone" | "calendar">;
+export type Meeting = Pick<EventBlockProps, "tone"> & {
+  title: string;
+  time: string;
+  location?: string;
+  calendar?: string;
+};
 
 export type Visit = {
   id: string;
@@ -50,7 +56,6 @@ export function Workspace({
   visits,
   onCreate,
   onViewAll,
-  renderLink,
 }: {
   /** 现在，写法是 2026-12-23 14:30。问候语和“今天”“明天”按它算 */
   now: string;
@@ -66,7 +71,6 @@ export function Workspace({
   visits: readonly Visit[];
   onCreate: () => void;
   onViewAll: (what: string) => void;
-  renderLink?: RenderLink;
 }) {
   const [tab, setTab] = useState<Tab>("approve");
   const [handling, setHandling] = useState(() => todos.find(({ id }) => id === firstHandling));
@@ -86,18 +90,19 @@ export function Workspace({
 
   const phone = useScreen() === "phone";
   const handle = (todo: Todo) => (
-    <Button
-      variant="ghost"
-      size="sm"
-      flush
-      aria-label={`处理${todo.title}`}
-      onClick={() => {
-        row.current = list.indexOf(todo);
-        setHandling(todo);
-      }}
-    >
-      处理
-    </Button>
+    <ActionsCell>
+      <Button
+        variant="ghost"
+        size="sm"
+        aria-label={`处理${todo.title}`}
+        onClick={() => {
+          row.current = list.indexOf(todo);
+          setHandling(todo);
+        }}
+      >
+        处理
+      </Button>
+    </ActionsCell>
   );
   const resultOf = ({ kind, done }: Todo) =>
     done && (done.passed ? KINDS[kind].passed : KINDS[kind].rejected);
@@ -156,7 +161,7 @@ export function Workspace({
             key: "actions",
             title: "操作",
             width: 112,
-            render: (todo: Todo) => <ActionsCell>{handle(todo)}</ActionsCell>,
+            render: handle,
           },
         ]),
   ];
@@ -196,8 +201,8 @@ export function Workspace({
                 <Tabs
                   label="待我处理"
                   items={[
-                    { value: "approve", label: "待审批", count: lists.approve.length },
-                    { value: "fill", label: "待填写", count: lists.fill.length },
+                    { value: "approve", label: "待审批", badge: lists.approve.length },
+                    { value: "fill", label: "待填写", badge: lists.fill.length },
                     { value: "done", label: "已处理" },
                   ]}
                   value={tab}
@@ -207,20 +212,17 @@ export function Workspace({
                     {list.length > 0 ? (
                       <Table
                         label="待我处理"
-                        bare
+                        variant="plain"
                         rows={list}
                         rowKey={({ id }) => id}
                         columns={phone ? phoneColumns : columns}
                         density={phone ? "lg" : undefined}
                       />
                     ) : (
-                      <EmptyState
+                      <NoContent
                         size="sm"
                         title={tab === "done" ? "还没有处理过的" : "都处理完了"}
-                        description={
-                          tab === "done" ? "处理完的会移到这里。" : "有新的会出现在这里。"
-                        }
-                        className="self-center"
+                        message={tab === "done" ? "处理完的会移到这里。" : "有新的会出现在这里。"}
                       />
                     )}
                   </div>
@@ -230,15 +232,14 @@ export function Workspace({
             <Card title="最近访问" actions={viewAll("最近访问")}>
               <ListGroup label="最近访问">
                 {visits.map(({ id, title, by, description, time, href }) => (
-                  <ListItem
+                  <PersonRow
                     key={id}
                     title={title}
                     description={description}
-                    avatar={{ name: by }}
+                    name={by}
                     // 今天的只写几点
                     time={dayText(time, now).replace("今天 ", "")}
                     href={href}
-                    renderLink={renderLink}
                   />
                 ))}
               </ListGroup>
@@ -251,7 +252,6 @@ export function Workspace({
                   <li key={label}>
                     <ActionTarget
                       {...target}
-                      renderLink={renderLink}
                       className={cx(
                         "flex w-full flex-col items-center gap-2 rounded-ui-md py-3 text-ui-sm text-ui-text-primary",
                         layer,
@@ -274,17 +274,20 @@ export function Workspace({
                   {meetings.map((meeting) => (
                     // 高 76 才放得下地点
                     <li key={`${meeting.time}${meeting.title}`} className="h-19">
-                      <CalendarEvent type="block" {...meeting} />
+                      <EventBlock
+                        variant="block"
+                        title={meeting.title}
+                        description={meeting.time}
+                        tone={meeting.tone}
+                        toneLabel={meeting.calendar}
+                      >
+                        {meeting.location}
+                      </EventBlock>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <EmptyState
-                  size="sm"
-                  title="今天没有会议"
-                  description="有了会显示在这里。"
-                  className="self-center"
-                />
+                <NoContent size="sm" title="今天没有会议" message="有了会显示在这里。" />
               )}
             </Card>
           </div>

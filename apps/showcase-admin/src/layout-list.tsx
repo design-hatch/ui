@@ -12,7 +12,7 @@ export function LayoutList() {
       </p>
       {Object.entries(LAYOUTS).map(([layout, states]) => (
         <section key={layout} className="flex items-start gap-6">
-          <h2 className="w-24 shrink-0 pt-1 text-ui-md font-medium text-ui-text-primary">
+          <h2 className="w-24 shrink-0 pt-1 text-ui-md font-ui-medium text-ui-text-primary">
             {layout}
           </h2>
           <ul className="flex flex-wrap gap-2">

@@ -1,5 +1,5 @@
 import { DonutChart, type DonutItem } from "@ui/admin/donut-chart";
-import type { ChartSeries } from "@ui/admin/chart-parts";
+import type { ChartSeries } from "@ui/admin/chart-frame";
 import { LineChart } from "@ui/admin/line-chart";
 
 // 用到 Recharts 的图都放在一个文件里，看板打开后再下载它，先看到卡片和数字

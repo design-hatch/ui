@@ -1,7 +1,6 @@
 import { useLocation } from "@tanstack/react-router";
 import { type ReactNode, useRef } from "react";
 import { toast } from "@ui/admin/toast";
-import { renderLink } from "../../render-link";
 import { JOINED } from "../../samples/account";
 import { AccountFrame } from "../account-frame";
 import { wait } from "../attempt";
@@ -58,7 +57,6 @@ function SignInScreen({ failed = false }: { failed?: boolean }) {
       }}
       onSingleSignOn={notYet}
       forgotHref={layoutHref("账号_找回密码")}
-      renderLink={renderLink}
     />,
   );
 }
@@ -73,7 +71,6 @@ function ForgotPasswordScreen() {
         return undefined;
       }}
       signInHref={layoutHref("账号_登录")}
-      renderLink={renderLink}
     />,
   );
 }

@@ -4,7 +4,7 @@ import { ListboxPreview as Listbox } from "@base-ui/react/listbox";
 import { Check, ChevronRight } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { listRow } from "../parts/floating.ts";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { PanelNoMatch } from "../parts/panel-notice.tsx";
 import { PickerField, type PickerFieldBase } from "../parts/picker-field.tsx";
 
@@ -127,7 +127,7 @@ export function CascaderPanel({
       ref={panel}
       role="group"
       aria-label={label}
-      className={cx(
+      className={mergeClasses(
         "relative flex h-46 max-w-full divide-x divide-ui-border-default overflow-x-auto",
         className,
       )}
@@ -161,7 +161,7 @@ export function CascaderPanel({
                   className={cx(
                     listRow,
                     on &&
-                      "bg-ui-brand-muted font-medium text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
+                      "bg-ui-brand-muted font-ui-medium text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
                     !on && !disabled && "text-ui-text-primary",
                   )}
                 >

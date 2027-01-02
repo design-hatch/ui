@@ -9,8 +9,10 @@ import {
   useState,
 } from "react";
 import { fieldBox, type FieldSize, focusFieldInput } from "../parts/field-box.ts";
-import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
-import { cx, isComposing } from "../common/lib.ts";
+import { useDisabled } from "../parts/disabled.ts";
+import { useFieldError } from "../parts/field-context.ts";
+import { cx, isComposing, mergeClasses } from "../common/lib.ts";
+import { InBox } from "../parts/in-box.ts";
 import { Tag } from "../display/tag.tsx";
 
 export type TagInputProps = {
@@ -36,6 +38,12 @@ export type TagInputProps = {
   /** 只用来排布，例如 w-75 */
   className?: string;
 };
+
+/** 标签高 24，留白跟着外框的高度算，改了变量一行标签也还在正中 */
+const SIZES = {
+  md: "min-h-ui-control-sm p-[calc((var(--height-ui-control-sm)-24px)/2)]",
+  lg: "min-h-ui-control-md p-[calc((var(--height-ui-control-md)-24px)/2)]",
+} as const;
 
 /** 中英文逗号、换行，还有从表格里粘贴过来的制表符 */
 const SEPARATORS = /[,，\n\r\t]/;
@@ -64,7 +72,7 @@ export function TagInput({
   const [text, setText] = useState("");
   /** 读屏念的，例如“已添加 2 个” */
   const [news, setNews] = useState("");
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   const outer = useFieldError(error);
   const wrong = value.map((tag) => validate?.(tag) === false);
   const invalid = outer || wrong.includes(true);
@@ -146,47 +154,44 @@ export function TagInput({
       ref={box}
       onMouseDown={focusFieldInput}
       onKeyDown={onTagKeyDown}
-      className={cx(
+      className={mergeClasses(
         "relative flex min-w-0 cursor-text flex-wrap items-center gap-1 text-ui-md",
-        size === "lg" ? "min-h-10 p-2" : "min-h-8 p-1",
+        SIZES[size],
         fieldBox({ error: invalid, disabled }),
         className,
       )}
     >
       {value.length > 0 && (
-        <span role="list" className="contents">
-          {value.map((tag, index) => (
-            <span key={tag} role="listitem" title={tag} className="flex max-w-full min-w-0">
-              <Tag
-                inField
-                tone={wrong[index] ? "error" : "neutral"}
-                disabled={disabled}
-                removeLabel={`移除${tag}`}
-                onRemove={
-                  disabled
-                    ? undefined
-                    : () => {
-                        remove(index);
-                        // 用键盘停在这个叉上时，它马上就没了
-                        if (box.current?.contains(document.activeElement)) input()?.focus();
-                      }
-                }
-              >
-                {/* 高对比度下没有红色，画波浪线才看得出是哪个不对 */}
-                <span
-                  className={
-                    wrong[index]
-                      ? "forced-colors:underline forced-colors:decoration-wavy forced-colors:underline-offset-0"
-                      : undefined
-                  }
+        <InBox value={true}>
+          <span role="list" className="contents">
+            {value.map((tag, index) => (
+              <span key={tag} role="listitem" title={tag} className="flex max-w-full min-w-0">
+                <Tag
+                  tone={wrong[index] ? "error" : "neutral"}
+                  disabled={disabled}
+                  removeLabel={`移除${tag}`}
+                  onRemove={() => {
+                    remove(index);
+                    // 用键盘停在这个叉上时，它马上就没了
+                    if (box.current?.contains(document.activeElement)) input()?.focus();
+                  }}
                 >
-                  {tag}
-                </span>
-                {wrong[index] && <span className="sr-only">（格式不对）</span>}
-              </Tag>
-            </span>
-          ))}
-        </span>
+                  {/* 高对比度下没有红色，画波浪线才看得出是哪个不对 */}
+                  <span
+                    className={
+                      wrong[index]
+                        ? "forced-colors:underline forced-colors:decoration-wavy forced-colors:underline-offset-0"
+                        : undefined
+                    }
+                  >
+                    {tag}
+                  </span>
+                  {wrong[index] && <span className="sr-only">（格式不对）</span>}
+                </Tag>
+              </span>
+            ))}
+          </span>
+        </InBox>
       )}
       <Input
         value={text}

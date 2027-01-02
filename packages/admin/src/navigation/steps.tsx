@@ -1,18 +1,19 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { cx, focusOuter } from "../common/lib.ts";
+import type { ReactNode } from "react";
+import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 import { StatusIcon } from "../feedback/status-icon.tsx";
 
 export type StepItem = {
   /** 写做什么，例如“设置权限”，不写“第一步” */
-  label: string;
-  description?: string;
+  title: ReactNode;
+  description?: ReactNode;
 };
 
 export type StepsProps = {
   /** 3 到 5 步 */
-  steps: readonly StepItem[];
+  items: readonly StepItem[];
   /** 正在做第几步，从 0 开始。等于步数时，全部已经完成 */
   current: number;
   /** 正在做的这一步出错了 */
@@ -20,7 +21,7 @@ export type StepsProps = {
   /** 传了以后，已经完成的步骤能点回去。点完它就不再是按钮，焦点由页面放到那一步的内容上 */
   onSelect?: (index: number) => void;
   /** 流程进度这类每步都有说明的用 vertical */
-  orientation?: "horizontal" | "vertical";
+  variant?: "horizontal" | "vertical";
   /** 读屏念的名称 */
   label?: string;
   className?: string;
@@ -37,34 +38,37 @@ const SPOKEN: Record<State, string> = {
 
 const TEXTS: Record<State, string> = {
   done: "text-ui-text-primary",
-  current: "font-semibold text-ui-text-primary",
+  current: "font-ui-semibold text-ui-text-primary",
   upcoming: "text-ui-text-secondary",
   error: "text-ui-error-text",
 };
 
 /** 步骤条 Steps：分步填写和流程进度用，说明走到哪一步。手机上横着放不下，只写正在做的那一步叫什么 */
 export function Steps({
-  steps,
+  items,
   current,
   error = false,
   onSelect,
-  orientation = "horizontal",
+  variant = "horizontal",
   label = "步骤",
   className,
 }: StepsProps) {
-  const vertical = orientation === "vertical";
+  const vertical = variant === "vertical";
   return (
-    <ol aria-label={label} className={cx("flex", vertical ? "flex-col" : "gap-3", className)}>
-      {steps.map(({ label: text, description }, index) => {
+    <ol
+      aria-label={label}
+      className={mergeClasses("flex", vertical ? "flex-col" : "gap-3", className)}
+    >
+      {items.map(({ title, description }, index) => {
         const state: State =
           index < current ? "done" : index > current ? "upcoming" : error ? "error" : "current";
-        const last = index === steps.length - 1;
+        const last = index === items.length - 1;
         /** 手机上只剩记号，文字留给读屏 */
         const away = !vertical && index !== current;
         const line = state === "done" ? "bg-ui-brand-border" : "bg-ui-border-default";
         const name = (
           <>
-            <span className={cx("truncate", away && "max-md:sr-only")}>{text}</span>
+            <span className={cx("truncate", away && "max-md:sr-only")}>{title}</span>
             <span className="sr-only">，{SPOKEN[state]}</span>
           </>
         );
@@ -92,7 +96,7 @@ export function Steps({
             {description && (
               <p
                 className={cx(
-                  "text-ui-xs font-normal text-ui-text-secondary",
+                  "text-ui-xs font-ui-regular text-ui-text-secondary",
                   away && "max-md:sr-only",
                 )}
               >
@@ -109,7 +113,12 @@ export function Steps({
               "flex min-w-0",
               vertical
                 ? cx("gap-3", !last && "min-h-19")
-                : cx("gap-2", !last && "flex-1", !away && "max-md:flex-auto"),
+                : cx(
+                    "gap-2",
+                    !last && "flex-1",
+                    // 地方很窄时，让正在做的那一步的字先省略，记号之间的线还在
+                    away ? "max-md:min-w-fit" : "max-md:flex-auto",
+                  ),
             )}
           >
             {vertical ? (
@@ -144,12 +153,12 @@ function Mark({ state, index }: { state: State; index: number }) {
     <span
       aria-hidden
       className={cx(
-        "flex size-6 shrink-0 items-center justify-center rounded-ui-full font-ui-number text-ui-xs font-semibold forced-colors:border",
+        "flex size-6 shrink-0 items-center justify-center rounded-ui-full font-ui-number text-ui-xs font-ui-semibold forced-colors:border",
         state === "done"
           ? "bg-ui-brand-muted text-ui-brand-text"
           : state === "current"
             ? "bg-ui-brand-solid text-ui-brand-on-solid forced-colors:border-2"
-            : "bg-ui-bg-surface text-ui-text-secondary inset-ring inset-ring-ui-border-default",
+            : "bg-(--ui-ground) text-ui-text-secondary inset-ring inset-ring-ui-border-default",
       )}
     >
       {state === "done" ? <Check size={14} /> : index + 1}

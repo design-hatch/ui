@@ -44,9 +44,6 @@ export const mergeClasses = extendTailwindMerge<"ground">({
 /** 图标组件，lucide-react 的图标可以直接传 */
 export type IconComponent = ComponentType<{ size?: number | string; className?: string }>;
 
-/** 当前是不是 Mac，只在浏览器里能用。要显示出来的用 kbd.tsx 的 useIsMac */
-export const isMac = () => /Mac|iPhone|iPad/.test(navigator.userAgent);
-
 /** 键盘焦点，描在外面：实心的、有底色的控件用 */
 export const focusOuter = "focus-visible:outline-2 focus-visible:outline-ui-border-focus";
 

@@ -23,7 +23,8 @@ import { Button } from "../basic/button.tsx";
 import { DropdownMenu, MenuChoices, MenuDivider, MenuItem } from "../navigation/dropdown-menu.tsx";
 import { IconButton, type IconButtonProps } from "../basic/icon-button.tsx";
 import { cx, focusInner, isComposing, layer, layerHover } from "../common/lib.ts";
-import { PopoverPanel, PopoverTitle } from "../feedback/popover.tsx";
+import { PopoverTitle } from "../feedback/popover.tsx";
+import { PopoverPanel } from "./popover-panel.tsx";
 import { linkAddress } from "./rich-text-format.ts";
 import { TABLE } from "./rich-text-slash.tsx";
 import { TextField } from "../form/text-field.tsx";
@@ -120,7 +121,7 @@ export function RichTextToolbar({ editor, disabled, onImage }: RichTextToolbarPr
         trigger={
           <Toolbar.Button
             className={cx(
-              "flex h-6 shrink-0 items-center gap-1 rounded-ui-md px-2 text-ui-xs font-medium whitespace-nowrap",
+              "flex h-6 shrink-0 items-center gap-1 rounded-ui-md px-2 text-ui-xs font-ui-medium whitespace-nowrap",
               focusInner,
               disabled ? "text-ui-text-disabled" : cx("text-ui-text-primary", layer, layerHover),
             )}
@@ -303,7 +304,7 @@ function LinkTool({ editor, selected }: { editor: Editor | null; selected: boole
         align="start"
         initialFocus={input}
         finalFocus={() => (done.current && editor?.view.dom) || true}
-        className="w-70 gap-3"
+        className="w-70 gap-3 overflow-y-auto p-4"
       >
         <PopoverTitle>链接</PopoverTitle>
         <div className="flex flex-col gap-1">

@@ -16,7 +16,6 @@ import { Avatar } from "@ui/admin/avatar";
 import { Button } from "@ui/admin/button";
 import {
   DropdownMenu,
-  MenuAccount,
   MenuCheck,
   MenuChoices,
   MenuDivider,
@@ -25,6 +24,7 @@ import {
 } from "@ui/admin/dropdown-menu";
 import { IconButton } from "@ui/admin/icon-button";
 import { toast } from "@ui/admin/toast";
+import { MenuAccount } from "../../components/account-button";
 import { Row } from "../../row";
 
 const pick = (label: string) => () => toast.text(`点了“${label}”`);
@@ -91,7 +91,7 @@ export function DropdownMenuDemo() {
         >
           <MenuAccount name="张三" email="zhangsan@example.com" />
           <MenuItem icon={User}>个人设置</MenuItem>
-          <MenuItem icon={Sun} detail="浅色">
+          <MenuItem icon={Sun} trailing="浅色">
             外观
           </MenuItem>
           <MenuDivider />

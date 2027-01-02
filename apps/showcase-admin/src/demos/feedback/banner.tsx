@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Banner } from "@ui/admin/banner";
 import { Button } from "@ui/admin/button";
 import { cx, focusOuter } from "@ui/admin/lib";
+import { Link } from "@ui/admin/link";
 import { TextField } from "@ui/admin/text-field";
 import { Row } from "../../row";
 
@@ -42,8 +43,8 @@ export function BannerDemo() {
           key={title}
           tone={tone}
           title={title}
-          description={detailed ? description : undefined}
-          action={{ label, onClick: () => {} }}
+          message={detailed ? description : undefined}
+          actions={<Link onClick={() => {}}>{label}</Link>}
           onClose={() => setClosed([...closed, title])}
           className="w-full max-w-93.5"
         />
@@ -57,7 +58,7 @@ export function BannerDemo() {
         <Banner
           tone="error"
           title="同步已中断"
-          action={{ label: "重新授权", href: "/component/banner" }}
+          actions={<Link href="/component/banner">重新授权</Link>}
           className="w-full"
         />
       </Row>

@@ -3,7 +3,8 @@
 import { ChevronLeft, ChevronRight, Ellipsis } from "lucide-react";
 import { type ComponentProps, useState } from "react";
 import { Button } from "../basic/button.tsx";
-import { cx, focusInner } from "../common/lib.ts";
+import { focusInner, mergeClasses } from "../common/lib.ts";
+import { useDisabled } from "../parts/disabled.ts";
 import { SelectField } from "../form/select-field.tsx";
 import { TextField } from "../form/text-field.tsx";
 
@@ -16,10 +17,14 @@ export type PaginationProps =
       total: number;
       /** 总数的单位，默认“条”。核对导入的文件时写“行” */
       unit?: string;
+      /** 页数多时，输入页码的框前面 */
+      jumpLabel?: string;
       pageSize: number;
       /** 传了才能改每页条数。改完一般回到第 1 页 */
       onPageSizeChange?: (pageSize: number) => void;
       pageSizes?: readonly number[];
+      /** 每页条数的选项怎么写，默认“50 条/页” */
+      pageSizeText?: (size: number) => string;
     })
   | (Paged & { /** 地方小时用，只写“2 / 65” */ type: "simple"; pageCount: number })
   | {
@@ -27,6 +32,8 @@ export type PaginationProps =
       type: "cursor";
       onPrevious?: () => void;
       onNext?: () => void;
+      previousLabel?: string;
+      nextLabel?: string;
     };
 
 /** 分页 Pagination：固定在表格底部，不随数据行滚动。手机上放不下一排页码，写成“2 / 65” */
@@ -35,10 +42,10 @@ export function Pagination(props: PaginationProps) {
     return (
       <nav aria-label="分页" className="flex justify-end gap-2">
         <Button variant="outline" disabled={!props.onPrevious} onClick={props.onPrevious}>
-          上一页
+          {props.previousLabel ?? "上一页"}
         </Button>
         <Button variant="outline" disabled={!props.onNext} onClick={props.onNext}>
-          下一页
+          {props.nextLabel ?? "下一页"}
         </Button>
       </nav>
     );
@@ -57,9 +64,11 @@ export function Pagination(props: PaginationProps) {
     onPageChange,
     total,
     unit = "条",
+    jumpLabel = "跳至",
     pageSize,
     onPageSizeChange,
     pageSizes = [20, 50, 100],
+    pageSizeText = (size) => `${size} 条/页`,
   } = props;
   const count = Math.max(1, Math.ceil(total / pageSize));
   return (
@@ -70,7 +79,7 @@ export function Pagination(props: PaginationProps) {
       {onPageSizeChange && (
         <SelectField
           aria-label="每页条数"
-          options={pageSizes.map((size) => ({ value: String(size), label: `${size} 条/页` }))}
+          options={pageSizes.map((size) => ({ value: String(size), label: pageSizeText(size) }))}
           value={String(pageSize)}
           onValueChange={(size) => onPageSizeChange(Number(size))}
           className="w-28"
@@ -84,7 +93,7 @@ export function Pagination(props: PaginationProps) {
             <span
               key={`gap-${index}`}
               aria-hidden
-              className="flex size-8 items-center justify-center text-ui-text-secondary max-md:hidden"
+              className="flex size-(--height-ui-control-sm) items-center justify-center text-ui-text-secondary max-md:hidden"
             >
               <Ellipsis size={16} />
             </span>
@@ -103,14 +112,14 @@ export function Pagination(props: PaginationProps) {
         )}
         <Step to={page + 1} count={count} onPageChange={onPageChange} next />
       </div>
-      {count > MOST && <Jump count={count} onPageChange={onPageChange} />}
+      {count > MOST && <Jump label={jumpLabel} count={count} onPageChange={onPageChange} />}
     </nav>
   );
 }
 
 /** 第几页，一共几页 */
 const Place = ({ page, count, className }: { page: number; count: number; className?: string }) => (
-  <span className={cx("font-ui-number text-ui-sm text-ui-text-primary", className)}>
+  <span className={mergeClasses("font-ui-number text-ui-sm text-ui-text-primary", className)}>
     {page} / {count}
   </span>
 );
@@ -130,22 +139,23 @@ function pagesToShow(page: number, count: number): (number | undefined)[] {
 
 function Cell({
   selected = false,
-  disabled,
+  disabled: own,
   className,
   ...rest
 }: ComponentProps<"button"> & { selected?: boolean }) {
+  const disabled = useDisabled(own);
   return (
     <button
       type="button"
       disabled={disabled}
       {...rest}
-      className={cx(
-        "flex h-8 min-w-8 items-center justify-center rounded-ui-md px-1 font-ui-number text-ui-md",
+      className={mergeClasses(
+        "flex h-ui-control-sm min-w-(--height-ui-control-sm) items-center justify-center rounded-ui-md px-1 font-ui-number text-ui-md",
         focusInner,
         disabled
           ? "text-ui-text-disabled"
           : selected
-            ? "bg-ui-brand-muted font-semibold text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
+            ? "bg-ui-brand-muted font-ui-semibold text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
             : "text-ui-text-primary transition-colors duration-ui-fast hover:bg-ui-bg-hover",
         className,
       )}
@@ -174,11 +184,19 @@ function Step({ to, count, onPageChange, next = false }: StepProps) {
 }
 
 /** 输入页码按回车。超出范围时去最近的一页 */
-function Jump({ count, onPageChange }: { count: number; onPageChange: (page: number) => void }) {
+function Jump({
+  label,
+  count,
+  onPageChange,
+}: {
+  label: string;
+  count: number;
+  onPageChange: (page: number) => void;
+}) {
   const [text, setText] = useState("");
   return (
     <label className="flex items-center gap-2 text-ui-sm whitespace-nowrap text-ui-text-secondary">
-      跳至
+      {label}
       <TextField
         inputMode="numeric"
         placeholder="页码"

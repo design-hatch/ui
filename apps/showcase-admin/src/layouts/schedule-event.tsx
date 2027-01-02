@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { CalendarEvent } from "@ui/admin/calendar-event";
+import { EventBlock } from "@ui/admin/event-block";
 import type { ScheduleCalendar, ScheduleItem } from "./schedule-item";
 import { lookOf } from "./schedule-item";
 
@@ -10,24 +10,24 @@ export type OpenEvent = (item: ScheduleItem, anchor: HTMLElement | null) => void
 export function ScheduleEvent({
   item,
   calendars,
-  type,
+  variant,
   time,
   onOpen,
 }: {
   item: ScheduleItem;
   calendars: readonly ScheduleCalendar[];
-  type?: "line" | "block";
+  variant?: "line" | "block";
   time?: string;
   onOpen: OpenEvent;
 }) {
   const box = useRef<HTMLDivElement>(null);
   return (
     // 关掉对话框时按 data-event 找回来
-    <div ref={box} data-event={item.id} className={type === "block" ? "size-full" : undefined}>
-      <CalendarEvent
+    <div ref={box} data-event={item.id} className={variant === "block" ? "size-full" : undefined}>
+      <EventBlock
         {...lookOf(item, calendars)}
-        type={type}
-        time={time}
+        variant={variant}
+        description={time}
         onClick={() => onOpen(item, box.current)}
       />
     </div>

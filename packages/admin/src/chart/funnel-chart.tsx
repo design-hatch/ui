@@ -1,5 +1,6 @@
 import { ArrowDown } from "lucide-react";
-import { type ChartBaseProps, ChartFrame, NONE } from "../common/chart-parts.tsx";
+import { type ChartBaseProps, ChartFrame } from "../common/chart-frame.tsx";
+import { NONE } from "../parts/chart-parts.tsx";
 import { formatNumber, formatPercent, sliceValue } from "../parts/chart-scale.ts";
 import { SkeletonBlock, SkeletonGroup } from "../feedback/skeleton.tsx";
 
@@ -12,11 +13,14 @@ export type FunnelStep = {
 export type FunnelChartProps = ChartBaseProps & {
   /** 一步一个，从第一步到最后一步 */
   data: readonly FunnelStep[];
+  /** 两步之间，转化率前面的字 */
+  rateLabel?: string;
 };
 
 /** 漏斗图 FunnelChart：看每一步留下多少。每一步写数量，两步之间写比上一步的转化率 */
 export function FunnelChart({
   data,
+  rateLabel = "转化",
   label,
   formatValue = formatNumber,
   loading,
@@ -47,15 +51,15 @@ export function FunnelChart({
               {index > 0 && (
                 <span className="flex items-center gap-1 text-ui-xs text-ui-text-secondary">
                   <ArrowDown size={12} className="shrink-0 text-ui-text-tertiary" />
-                  转化 {formatPercent(value, values[index - 1] ?? 0) ?? NONE}
+                  {rateLabel} {formatPercent(value, values[index - 1] ?? 0) ?? NONE}
                 </span>
               )}
               <div className="flex flex-col gap-1">
                 <div className="flex justify-between gap-3 text-ui-sm text-ui-text-primary">
-                  <span title={name} className="min-w-0 truncate font-medium">
+                  <span title={name} className="min-w-0 truncate font-ui-medium">
                     {name}
                   </span>
-                  <span className="shrink-0 font-ui-number font-semibold">
+                  <span className="shrink-0 font-ui-number font-ui-semibold">
                     {formatValue(value)}
                   </span>
                 </div>

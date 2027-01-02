@@ -3,9 +3,10 @@
 import { Select } from "@base-ui/react/select";
 import { useRef, useState } from "react";
 import type { FieldSize } from "../parts/field-box.ts";
-import { useFocusKeep } from "../common/focus-return.ts";
-import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
-import { PanelFooter } from "../common/panel-footer.tsx";
+import { useFocusKeep } from "@ui/base-web/focus-return";
+import { useDisabled } from "../parts/disabled.ts";
+import { useFieldError } from "../parts/field-context.ts";
+import { PanelFooter } from "../parts/panel-footer.tsx";
 import { keepOpen, PickerBox } from "../parts/picker-box.tsx";
 import { type SelectGroup, type SelectOption, SelectPanel } from "./select-field.tsx";
 
@@ -18,14 +19,15 @@ export type MultiSelectProps<Value extends string> = {
   value: readonly Value[];
   onValueChange: (value: Value[]) => void;
   /**
-   * 放在工具栏里筛选时传：写在前面，说明筛的是什么，例如“状态”，读屏也念它。
-   * 已选的写成文字，没选时是“全部”。勾选以后点“确定”才生效，按 Esc、点别处就当没改过。
-   * 上面已经写着名称时传空的 ""，例如手机的筛选页，别的都一样
+   * tags 是表单里用的，已选的显示为标签，勾选马上生效；
+   * filter 是筛选用的，已选的写成文字，没选时是“全部”，勾选以后点“确定”才生效，按 Esc、点别处就当没改过
    */
-  prefix?: string;
+  variant?: "tags" | "filter";
+  /** 写在值前面，说明筛的是什么，例如“状态”，读屏也念它。只有 filter 有，上面已经写着名称时不传 */
+  label?: string;
   /** 手机上的表单用 lg（40） */
   size?: Exclude<FieldSize, "sm">;
-  /** 没有选时写什么，默认“请选择”；有 prefix 时默认“全部” */
+  /** 没有选时写什么，默认“请选择”，筛选时默认“全部” */
   placeholder?: string;
   /** 选了以后，框上能一次清除。面板里一直有“清空” */
   clearable?: boolean;
@@ -36,42 +38,56 @@ export type MultiSelectProps<Value extends string> = {
   loading?: boolean;
   /** 面板里带搜索。不传时，选项超过 10 个就带 */
   searchable?: boolean;
+  searchPlaceholder?: string;
+  /** 一个选项都没有，或者没搜到时 */
+  emptyText?: string;
+  /** 面板底部的两个按钮 */
+  clearLabel?: string;
+  confirmLabel?: string;
   /** 一出现就展开着 */
   defaultOpen?: boolean;
-  /** 既没有放在表单项里，又没有 prefix 时要写 */
+  /** 既没有放在表单项里，又没有 label 时要写 */
   "aria-label"?: string;
   name?: string;
-  /** 只用来排布，例如 w-62 */
+  /** 改外框的排布，例如 w-62 */
   className?: string;
+  /** box 是看得见的框，panel 是点开的面板 */
+  classNames?: { box?: string; panel?: string };
 };
 
 /**
  * 多选 MultiSelect：已选的显示为标签，放不下时收成“+N”，悬停或键盘停到时看到全部。
- * 勾选后面板不关。焦点在框上时，按退格去掉最后一个。放在工具栏里筛选时传 prefix
+ * 勾选后面板不关。焦点在框上时，按退格去掉最后一个。用来筛选时传 variant="filter"
  */
 export function MultiSelect<Value extends string>({
   options,
   value: committed,
   onValueChange,
-  prefix,
+  variant = "tags",
+  label,
   size,
-  placeholder = prefix === undefined ? "请选择" : "全部",
+  placeholder = variant === "filter" ? "全部" : "请选择",
   clearable = false,
   error,
   disabled: own,
   loading = false,
   searchable,
+  searchPlaceholder,
+  emptyText,
+  clearLabel,
+  confirmLabel,
   defaultOpen = false,
   name,
   className,
-  "aria-label": label,
+  classNames,
+  "aria-label": ariaLabel,
 }: MultiSelectProps<Value>) {
   const box = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(defaultOpen);
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   /** 要点“确定”才生效的，先记在这里。没有动过时是 null，跟着外面的走 */
   const [draft, setDraft] = useState<readonly Value[] | null>(null);
-  const confirms = prefix !== undefined;
+  const confirms = variant === "filter";
   const value = (open && draft) || committed;
   const change = confirms ? setDraft : onValueChange;
   if (!open && draft) setDraft(null);
@@ -107,12 +123,12 @@ export function MultiSelect<Value extends string>({
         ref={box}
         picked={
           confirms
-            ? summary(namesOf(committed), committed.length) || (prefix ? placeholder : null)
+            ? summary(namesOf(committed), committed.length) || (label ? placeholder : null)
             : picked.map((option) => ({ ...option, fixed: option.disabled ?? false }))
         }
         placeholder={placeholder}
         size={size}
-        prefix={prefix}
+        label={label}
         open={open}
         disabled={disabled}
         invalid={invalid}
@@ -122,17 +138,20 @@ export function MultiSelect<Value extends string>({
           <Select.Trigger
             {...props}
             {...keep}
-            aria-label={label ?? (prefix || undefined)}
+            aria-label={ariaLabel ?? label}
             aria-invalid={invalid || undefined}
           />
         )}
         className={className}
+        boxClassName={classNames?.box}
       />
       <SelectPanel
         multiple
         options={options}
         loading={loading}
         search={search}
+        searchPlaceholder={searchPlaceholder}
+        emptyText={emptyText}
         footer={
           <PanelFooter
             count={picked.length}
@@ -143,8 +162,11 @@ export function MultiSelect<Value extends string>({
               setOpen(false);
             }}
             confirm={confirms}
+            clearLabel={clearLabel}
+            confirmLabel={confirmLabel}
           />
         }
+        className={classNames?.panel}
       />
     </Select.Root>
   );
@@ -162,7 +184,7 @@ export function MultiSelect<Value extends string>({
   );
 }
 
-/** 写在 prefix 后面：两个以内都写出来，再多、或者名称还没读取到时写几个 */
+/** 筛选时写在框里：两个以内都写出来，再多、或者名称还没读取到时写几个 */
 const summary = (options: readonly SelectOption[], count: number) =>
   count > 2 || options.length < count
     ? `${count} 个`

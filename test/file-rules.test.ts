@@ -1,66 +1,40 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  checkFiles,
   describeRules,
   explainRejected,
   formatSent,
   formatSize,
+  rejectMessage,
 } from "../packages/admin/src/parts/file-rules.ts";
 
 const MB = 1024 * 1024;
-/** 只有名字、类型和大小，不真的占内存 */
-function fake(name: string, type = "", size = 1): File {
-  const file = new File([], name, { type });
-  Object.defineProperty(file, "size", { value: size });
-  return file;
-}
-const reasons = (files: File[], rules: Parameters<typeof checkFiles>[1]) =>
-  checkFiles(files, rules).rejected.map(({ reason }) => reason);
 
-test("按后缀、类型和一类类型认格式，不分大小写", () => {
-  assert.deepEqual(reasons([fake("表.XLSX"), fake("表.csv")], { accept: ".xlsx, .csv" }), []);
-  assert.deepEqual(reasons([fake("a.pdf", "application/pdf")], { accept: ".xlsx" }), ["type"]);
-  assert.deepEqual(reasons([fake("a.png", "image/png")], { accept: "image/*" }), []);
-  assert.deepEqual(reasons([fake("a.png", "image/png")], { accept: "image/jpeg" }), ["type"]);
-  assert.deepEqual(reasons([fake("a.anything")], {}), []);
-  assert.deepEqual(reasons([fake("a.anything")], { accept: "*/*" }), []);
-});
-
-test("大小正好等于上限的能收，多一点就不收", () => {
-  assert.deepEqual(reasons([fake("a", "", 5 * MB)], { maxMB: 5 }), []);
-  assert.deepEqual(reasons([fake("a", "", 5 * MB + 1)], { maxMB: 5 }), ["size"]);
-});
-
-test("超出个数的不收，格式不对的不占名额", () => {
-  const files = [fake("1.txt"), fake("a.csv"), fake("b.csv"), fake("c.csv")];
-  const { accepted, rejected } = checkFiles(files, { accept: ".csv", room: 2, full: "最多 2 个" });
-  assert.deepEqual(
-    accepted.map(({ name }) => name),
-    ["a.csv", "b.csv"],
+test("没收下的写清怎么改，只收图片时按张说", () => {
+  const csv = { accept: ".csv", maxMB: 5 };
+  assert.equal(rejectMessage("type", csv), "只支持 csv，请换一个文件");
+  assert.equal(rejectMessage("size", csv), "文件超过 5 MB，压缩后再试");
+  assert.equal(rejectMessage("folder", csv), "不能上传文件夹，请先压缩成一个文件");
+  assert.equal(rejectMessage("count", csv), "已经放满，不能再加文件");
+  assert.equal(rejectMessage("count", { full: "最多 9 张" }), "最多 9 张");
+  assert.equal(
+    rejectMessage("type", { accept: "image/jpeg,image/png,.gif", noun: "图片" }),
+    "只支持 JPG、PNG 和 gif，请换一张图片",
   );
-  assert.deepEqual(
-    rejected.map(({ reason, message }) => [reason, message]),
-    [
-      ["type", "只支持 csv，请换一个文件"],
-      ["count", "最多 2 个"],
-    ],
-  );
-  assert.deepEqual(reasons([fake("a.csv")], { room: 0 }), ["count"]);
-});
-
-test("文件夹不收", () => {
-  assert.deepEqual(reasons([fake("资料")], { folders: new Set(["资料"]) }), ["folder"]);
 });
 
 test("只选一个时直接说原因，选了几个时说清是哪个", () => {
-  const files = [fake("a.pdf"), fake("b.csv"), fake("c.pdf")];
-  const { rejected } = checkFiles(files, { accept: ".csv" });
+  const message = "只支持 csv，请换一个文件";
+  const rejected = ["a.pdf", "c.pdf"].map((name) => ({
+    file: new File([], name),
+    reason: "type" as const,
+    message,
+  }));
   assert.equal(explainRejected([], 3), undefined);
-  assert.equal(explainRejected(rejected.slice(0, 1), 1), "只支持 csv，请换一个文件");
+  assert.equal(explainRejected(rejected.slice(0, 1), 1), message);
   assert.match(explainRejected(rejected.slice(0, 1), 2)!, /^“a\.pdf”没有加上：/);
   // 原因一样的只说一遍
-  assert.equal(explainRejected(rejected, 3), "2 个没有加上：只支持 csv，请换一个文件");
+  assert.equal(explainRejected(rejected, 3), `2 个没有加上：${message}`);
 });
 
 test("按类型写的格式也写成常见的名字", () => {

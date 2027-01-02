@@ -1,9 +1,8 @@
 import { useRef, useState } from "react";
 import { Banner } from "@ui/admin/banner";
 import { Button } from "@ui/admin/button";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { Link } from "@ui/admin/link";
-import type { RenderLink } from "@ui/admin/nav-link";
 import { TextField } from "@ui/admin/text-field";
 import { AccountTitle } from "./account-frame";
 import { emailError } from "./email";
@@ -13,12 +12,10 @@ import { type Submit, useSubmit } from "./use-submit";
 export function ForgotPassword({
   onSubmit,
   signInHref,
-  renderLink,
 }: {
   /** 邮箱在不在都算成功，免得泄露账号在不在。只有断网、发得太频繁这类才返回原因 */
   onSubmit: Submit<string>;
   signInHref: string;
-  renderLink?: RenderLink;
 }) {
   const [email, setEmail] = useState("");
   const [checked, setChecked] = useState(false);
@@ -39,7 +36,7 @@ export function ForgotPassword({
         }}
         className="flex flex-col gap-6"
       >
-        <FormItem label="邮箱" required error={checked ? error : undefined}>
+        <Field label="邮箱" required error={checked ? error : undefined}>
           <TextField
             ref={input}
             size="lg"
@@ -51,12 +48,12 @@ export function ForgotPassword({
             value={email}
             onValueChange={setEmail}
           />
-        </FormItem>
+        </Field>
         <Button type="submit" size="lg" loading={status !== "idle"}>
           发送验证码
         </Button>
       </form>
-      <Link href={signInHref} renderLink={renderLink} className="self-center">
+      <Link href={signInHref} className="self-center">
         返回登录
       </Link>
     </>

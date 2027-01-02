@@ -18,7 +18,7 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
-import { cx, focusInner, focusOuter, isComposing } from "../common/lib.ts";
+import { cx, focusInner, focusOuter, isComposing, mergeClasses } from "../common/lib.ts";
 import { Spinner } from "../feedback/spinner.tsx";
 import type { TableColumn, TableSort } from "../table/table.tsx";
 import { Tooltip } from "../feedback/tooltip.tsx";
@@ -27,19 +27,19 @@ import { expandMotion } from "./transitions.ts";
 // 表格 Table 里面用的部件，不单独对外
 
 export const headCell =
-  "h-10 border-b border-ui-border-default bg-ui-bg-page p-0 text-ui-sm font-medium text-ui-text-secondary";
+  "h-ui-table-head border-b border-ui-border-default bg-ui-bg-page p-0 text-ui-sm font-ui-medium text-ui-text-secondary";
 export const bodyCell = "border-b border-ui-border-subtle px-3 py-0";
 /** 表格下面有合计时用。底色和表头一样 */
 export const footCell =
-  "border-t border-ui-border-default bg-ui-bg-page px-3 py-0 text-left font-semibold text-ui-text-primary";
+  "border-t border-ui-border-default bg-ui-bg-page ground-ui-page px-3 py-0 text-left font-ui-semibold text-ui-text-primary";
 
 /** 没写宽度的那一列默认至少这么宽，再窄就横向滚动 */
 const FLEXIBLE = 200;
 const EXPAND = 40;
 
 /** 固定的格子贴在哪里。没有固定的是空的 */
-export type Place = { className: string; style?: CSSProperties };
-const LOOSE: Place = { className: "" };
+export type Pin = { className: string; style?: CSSProperties };
+const LOOSE: Pin = { className: "" };
 
 /** 算好列的顺序、宽度和固定的位置：固定在左侧的排最前，固定在右侧的排最后 */
 export function tableLayout<Row>(
@@ -58,9 +58,9 @@ export function tableLayout<Row>(
   const widthOf = ({ width, minWidth = FLEXIBLE }: TableColumn<Row>) => width ?? minWidth;
   const total = (list: readonly TableColumn<Row>[]) => list.reduce((sum, c) => sum + widthOf(c), 0);
 
-  const places = new Map<string, Place>();
+  const pins = new Map<string, Pin>();
   /** 细线画在固定的和滚动的之间，往下多盖 1，压住行和行之间的线 */
-  const place = (side: "left" | "right", offset: number, edge: boolean): Place => ({
+  const pinAt = (side: "left" | "right", offset: number, edge: boolean): Pin => ({
     className: cx(
       "sticky z-1",
       edge &&
@@ -73,13 +73,13 @@ export function tableLayout<Row>(
   });
   let offset = lead;
   for (const [index, column] of left.entries()) {
-    places.set(column.key, place("left", offset, index === left.length - 1));
+    pins.set(column.key, pinAt("left", offset, index === left.length - 1));
     offset += widthOf(column);
   }
   let end = total(right);
   for (const [index, column] of right.entries()) {
     end -= widthOf(column);
-    places.set(column.key, place("right", end, index === 0));
+    pins.set(column.key, pinAt("right", end, index === 0));
   }
   return {
     ordered: pinned ? [...left, ...middle, ...right] : columns,
@@ -92,17 +92,17 @@ export function tableLayout<Row>(
     leftWidth: left.length > 0 ? offset : 0,
     rightWidth: total(right),
     // 勾选列、展开列跟着左边的固定列一起固定
-    select: left.length > 0 ? place("left", 0, false) : LOOSE,
-    expand: left.length > 0 ? place("left", selectWidth, false) : LOOSE,
-    of: (key: string) => places.get(key) ?? LOOSE,
+    select: left.length > 0 ? pinAt("left", 0, false) : LOOSE,
+    expand: left.length > 0 ? pinAt("left", selectWidth, false) : LOOSE,
+    of: (key: string) => pins.get(key) ?? LOOSE,
   };
 }
 
 /** 数据行里固定的格子：自己铺一层不透明的底，再叠上这一行的颜色，下面滚动的内容就透不出来 */
-export const pinnedFill = (place: Place, state: string) =>
-  place !== LOOSE &&
+export const pinnedFill = (pin: Pin, state: string) =>
+  pin !== LOOSE &&
   cx(
-    "bg-ui-bg-surface before:absolute before:inset-0 before:-z-1 before:transition-colors before:duration-ui-fast",
+    "bg-(--ui-ground) before:absolute before:inset-0 before:-z-1 before:transition-colors before:duration-ui-fast",
     state,
   );
 
@@ -141,7 +141,8 @@ export type HeaderCellProps<Row> = {
   sort?: TableSort["direction"];
   onSortChange?: (sort: TableSort | undefined) => void;
   inset: string;
-  place: Place;
+  pin: Pin;
+  className?: string;
 };
 
 export function HeaderCell<Row>({
@@ -149,7 +150,8 @@ export function HeaderCell<Row>({
   sort,
   onSortChange,
   inset,
-  place,
+  pin,
+  className,
 }: HeaderCellProps<Row>) {
   const hasMenu = Boolean(menu);
   const box = cx(
@@ -172,8 +174,13 @@ export function HeaderCell<Row>({
   );
   const cell = {
     scope: "col",
-    style: place.style,
-    className: cx(headCell, place.className || (hasMenu && "relative"), hasMenu && "group/head"),
+    style: pin.style,
+    className: mergeClasses(
+      headCell,
+      pin.className || (hasMenu && "relative"),
+      hasMenu && "group/head",
+      className,
+    ),
   };
   // 放在文字的另一边：数字列靠右，菜单就在左边，标题不会被挤动
   const actions = hasMenu && (
@@ -305,7 +312,7 @@ export function DetailRow({ id, open, colSpan, lead, children }: DetailRowProps)
           <Collapsible.Panel id={id} className={expandMotion}>
             <div
               style={{ paddingLeft: lead + 12 }}
-              className="border-b border-ui-border-subtle bg-ui-bg-page py-4 pr-4"
+              className="border-b border-ui-border-subtle bg-ui-bg-page ground-ui-page py-4 pr-4"
             >
               <OnlyWhenOpen render={children} />
             </div>

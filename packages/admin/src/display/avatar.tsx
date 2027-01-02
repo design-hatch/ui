@@ -1,7 +1,8 @@
 "use client";
 
 import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
-import { cx, type IconComponent } from "../common/lib.ts";
+import type { ReactNode } from "react";
+import { cx, type IconComponent, mergeClasses } from "../common/lib.ts";
 
 const SIZES = {
   md: { box: "size-8 text-ui-md", icon: 16 },
@@ -13,40 +14,63 @@ const SIZES = {
 export type AvatarProps = {
   /** 姓名：没有图片时取第一个字 */
   name: string;
-  src?: string;
+  /** 图片的地址 */
+  image?: string;
   /** 机器账号这类没有姓名可取的，用图标 */
   icon?: IconComponent;
   /** 表格里用 sm，列表和顶部栏用 md，资料页用 xl */
   size?: keyof typeof SIZES;
-  /** 底色。放在页面灰底上时用 surface，不然和背景太近 */
-  tone?: "brand" | "surface";
   /** 旁边没有写姓名时传 true，让读屏念出来 */
   labelled?: boolean;
+  /** 叠在角上的角标，例如 Badge。外面自动描一圈所在地方的底色，把它和头像分开；没有要画的就不传 */
+  badge?: ReactNode;
+  /** 角标在哪个角：top 是右上角，例如数字；bottom 是右下角，例如表示状态的圆点 */
+  badgePosition?: "top" | "bottom";
+  className?: string;
 };
 
 /** 头像 Avatar：优先用图片，图片没加载出来时换成姓名的第一个字 */
 export function Avatar({
   name,
-  src,
+  image,
   icon: Icon,
   size = "md",
-  tone = "brand",
   labelled = false,
+  badge,
+  badgePosition = "top",
+  className,
 }: AvatarProps) {
   const { box, icon } = SIZES[size];
-  return (
+  const avatar = (
     <BaseAvatar.Root
       role={labelled ? "img" : undefined}
       aria-label={labelled ? name : undefined}
       aria-hidden={!labelled || undefined}
-      className={cx(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-ui-full leading-none font-semibold text-ui-brand-text select-none forced-colors:border",
-        tone === "brand" ? "bg-ui-brand-muted" : "bg-ui-bg-surface",
+      className={mergeClasses(
+        // 放在页面灰底上时换成白的，不然和背景太近
+        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-ui-full leading-none font-ui-semibold text-ui-brand-text select-none forced-colors:border",
+        "bg-(--ui-avatar-bg,var(--color-ui-brand-muted))",
         box,
+        className,
       )}
     >
-      {src && <BaseAvatar.Image src={src} alt="" className="size-full object-cover" />}
+      {image && <BaseAvatar.Image src={image} alt="" className="size-full object-cover" />}
       <BaseAvatar.Fallback>{Icon ? <Icon size={icon} /> : Array.from(name)[0]}</BaseAvatar.Fallback>
     </BaseAvatar.Root>
+  );
+  if (!badge) return avatar;
+  return (
+    // h-fit：放在一排里不跟着拉高，角标才贴着头像的角
+    <span className="relative inline-flex h-fit shrink-0">
+      {avatar}
+      <span
+        className={cx(
+          "absolute right-0 flex rounded-ui-full ring-2 ring-(--ui-ground)",
+          badgePosition === "top" ? "top-0" : "bottom-0",
+        )}
+      >
+        {badge}
+      </span>
+    </span>
   );
 }

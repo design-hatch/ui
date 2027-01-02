@@ -2,9 +2,9 @@ import { Link } from "lucide-react";
 import { useState } from "react";
 import { Banner } from "@ui/admin/banner";
 import { Button } from "@ui/admin/button";
-import { Dialog } from "@ui/admin/dialog";
+import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
 import { Divider } from "@ui/admin/divider";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { SelectField } from "@ui/admin/select-field";
 import { TagInput } from "@ui/admin/tag-input";
 import { TextArea } from "@ui/admin/text-area";
@@ -84,22 +84,26 @@ export function InviteDialog({
     setFailure(undefined);
     setByHand(false);
   };
-  const { leave, guard } = useLeaveGuard(emails.length > 0 || note.trim() !== "", close, {
-    description: "邀请还没有发送，关闭后填好的内容会丢失。",
-  });
+  const { leave, submitting, guard } = useLeaveGuard(
+    emails.length > 0 || note.trim() !== "",
+    close,
+    {
+      message: "邀请还没有发送，关闭后填好的内容会丢失。",
+    },
+  );
 
   const problem = inviteError(people, emails);
   const error = emails.length > 0 || checked ? problem : undefined;
   const noteError = Array.from(note).length > NOTE_MAX ? `附言最多 ${NOTE_MAX} 个字` : undefined;
   const submit = async () => {
     setChecked(true);
-    if (busy || problem || noteError) return;
+    if (busy || problem || noteError) return false;
     setBusy(true);
     setFailure(undefined);
     const reason = await attempt(() => onInvite({ ...form, note: note.trim() }));
     setBusy(false);
-    if (reason) setFailure(reason);
-    else close();
+    setFailure(reason);
+    return !reason;
   };
   const copy = async () => {
     try {
@@ -118,20 +122,16 @@ export function InviteDialog({
       title="邀请成员"
       size="lg"
       busy={busy}
-      onSubmit={submit}
-      footer={
+      onSubmit={submitting(submit)}
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={leave}>
-            取消
-          </Button>
-          <Button type="submit" loading={busy}>
-            发送邀请
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit>发送邀请</DialogSubmit>
         </>
       }
     >
       {failure && <Banner tone="error" title={`没有发送：${failure}`} />}
-      <FormItem
+      <Field
         label="邮箱"
         required
         error={error}
@@ -154,36 +154,36 @@ export function InviteDialog({
           onRepeat={(again) => again.length > 0 && setRepeated(again)}
           validate={(email) => canInvite(people, email)}
         />
-      </FormItem>
+      </Field>
       <Pair>
-        <FormItem label="角色" required disabled={busy}>
+        <Field label="角色" required disabled={busy}>
           <SelectField
             options={optionsOf(roles)}
             value={role}
             onValueChange={(next) => setForm({ ...form, role: next })}
           />
-        </FormItem>
-        <FormItem label="部门" required disabled={busy}>
+        </Field>
+        <Field label="部门" required disabled={busy}>
           <SelectField
             options={optionsOf(departments)}
             value={department}
             onValueChange={(next) => setForm({ ...form, department: next })}
           />
-        </FormItem>
+        </Field>
       </Pair>
-      <FormItem label="附言" error={noteError} disabled={busy}>
+      <Field label="附言" error={noteError} disabled={busy}>
         <TextArea
           placeholder="写一句话告诉对方为什么邀请"
           value={note}
           onValueChange={(next) => setForm({ ...form, note: next })}
           max={NOTE_MAX}
         />
-      </FormItem>
+      </Field>
       <Divider />
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-3">
           <div className="flex min-w-0 flex-1 flex-col">
-            <p className="text-ui-md font-medium text-ui-text-primary">用链接邀请</p>
+            <p className="text-ui-md font-ui-medium text-ui-text-primary">用链接邀请</p>
             <p role="status" className="text-ui-sm text-ui-text-secondary">
               {byHand
                 ? "浏览器没有允许复制，请选中下面的链接自己复制。"

@@ -1,7 +1,7 @@
 "use client";
 
 import { type RefObject, useEffect, useRef, useState } from "react";
-import { cx, focusInner } from "../common/lib.ts";
+import { cx, focusInner, mergeClasses } from "../common/lib.ts";
 
 export type AnchorItem = {
   /** 那一节元素的 id */
@@ -85,7 +85,7 @@ export function Anchor({
   return (
     <nav
       aria-label={label}
-      className={cx(
+      className={mergeClasses(
         "relative flex w-40 flex-col before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-ui-border-default forced-colors:before:bg-[CanvasText]",
         className,
       )}
@@ -107,7 +107,7 @@ export function Anchor({
               "relative flex h-8 shrink-0 items-center px-3 text-ui-sm transition-colors duration-ui-fast",
               focusInner,
               selected
-                ? "font-medium text-ui-brand-text before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-ui-border-selected forced-colors:before:bg-[Highlight]"
+                ? "font-ui-medium text-ui-brand-text before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-ui-border-selected forced-colors:before:bg-[Highlight]"
                 : "text-ui-text-secondary hover:text-ui-text-primary",
             )}
           >

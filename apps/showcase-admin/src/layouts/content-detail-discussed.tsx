@@ -22,7 +22,7 @@ export function ContentDetailDiscussed({
         {/* 高度是白板减去页头、间距和底边 */}
         <Card
           title="操作记录"
-          className="lg:sticky lg:top-16 lg:col-span-4 lg:h-[calc(100cqh-var(--spacing)*29)] lg:min-h-90"
+          className="lg:sticky lg:top-[calc(var(--height-ui-bar)+--spacing(4))] lg:col-span-4 lg:h-[calc(100cqh-var(--spacing)*29)] lg:min-h-90"
         >
           {/* 记录再多也不撑高卡片，只在自己那一块里滚 */}
           <div className="relative flex-1">

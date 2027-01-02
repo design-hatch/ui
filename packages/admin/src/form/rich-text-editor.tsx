@@ -6,8 +6,9 @@ import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } fro
 import { Button } from "../basic/button.tsx";
 import { editorFrame, EditorLine, EditorNotice } from "../parts/editor-frame.tsx";
 import { type FieldNames, FieldProxy } from "../parts/field-proxy.tsx";
-import { useFieldDisabled, useFieldError } from "../parts/form-item-context.ts";
-import { cx } from "../common/lib.ts";
+import { useDisabled } from "../parts/disabled.ts";
+import { useFieldError } from "../parts/field-context.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import {
   cleanPasted,
   imageSources,
@@ -19,10 +20,10 @@ import {
   richTextLook,
 } from "../parts/rich-text-format.ts";
 import {
-  ImagePlaces,
-  type ImageUpload,
+  ImagePlaceholders,
+  type PendingImage,
   imagesIn,
-  useImageUploads,
+  usePendingImages,
 } from "../parts/rich-text-images.ts";
 import { useSlashMenu } from "../parts/rich-text-slash.tsx";
 import { RichTextToolbar } from "../parts/rich-text-toolbar.tsx";
@@ -40,7 +41,7 @@ export type RichTextEditorProps = {
    * 上传一张图片，返回它的地址；没传成时抛出错误，编辑区下面会写出来，可以重试。
    * 不传就没有图片按钮，粘贴进来的图片也不要
    */
-  onUploadImage?: (file: File) => Promise<string>;
+  onInsertImage?: (file: File) => Promise<string>;
   /** 放在表单项里不用传，跟着表单项的错误走 */
   error?: boolean;
   disabled?: boolean;
@@ -72,7 +73,7 @@ function Body({
   value,
   onValueChange,
   placeholder = "写点什么，或输入 / 插入内容",
-  onUploadImage,
+  onInsertImage,
   error,
   disabled: own,
   readOnly = false,
@@ -82,20 +83,20 @@ function Body({
   name,
   className,
 }: RichTextEditorProps) {
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   const invalid = useFieldError(error);
   const editable = !disabled && !readOnly;
 
   const picker = useRef<HTMLInputElement>(null);
-  const images = useImageUploads(onUploadImage, editable);
-  const pickImage = onUploadImage && (() => picker.current?.click());
+  const images = usePendingImages(onInsertImage, editable);
+  const pickImage = onInsertImage && (() => picker.current?.click());
   const slash = useSlashMenu(pickImage);
   const [names, setNames] = useState<FieldNames>();
 
   const hint = useRef(placeholder);
   const [extensions] = useState(() => [
     ...richTextFormats({ placeholder: () => hint.current, editable: !readOnly }),
-    ...(readOnly ? [] : [ImagePlaces, slash.extension]),
+    ...(readOnly ? [] : [ImagePlaceholders, slash.extension]),
   ]);
 
   /** 编辑器和外面都知道的内容。两边不一样，就是外面改了 */
@@ -106,7 +107,7 @@ function Body({
   const copied = useRef<ReadonlySet<string>>(new Set());
   const [, redraw] = useReducer((count: number) => count + 1, 0);
   const holder = useRef<Editor>(null);
-  const canUpload = useRef(false);
+  const canInsert = useRef(false);
   /** 粘贴、拖进来和选好的图片都从这里走，没有能用的图片时是 false */
   const addImages = useRef((_files: FileList | undefined | null, _pos?: number): boolean => false);
   const attributes = Object.entries({
@@ -148,12 +149,12 @@ function Body({
           copy: (view) => void (copied.current = imageSources(view.state.doc)),
           cut: (view) => void (copied.current = imageSources(view.state.doc)),
         },
-        transformPastedHTML: (html) => cleanPasted(html, canUpload.current, copied.current),
+        transformPastedHTML: (html) => cleanPasted(html, canInsert.current, copied.current),
         handlePaste: (_, event) => {
           const html = event.clipboardData?.getData("text/html");
           // 从表格软件复制时，剪贴板里也有一张图，这时要的是文字。
           // 从文档软件单独复制一张图时，HTML 里只有打不开的本机地址，要的是图
-          if (html && !isBlank(cleanPasted(html, canUpload.current, copied.current))) return false;
+          if (html && !isBlank(cleanPasted(html, canInsert.current, copied.current))) return false;
           return addImages.current(event.clipboardData?.files);
         },
         handleDrop: (view, event, _slice, moved) => {
@@ -179,10 +180,10 @@ function Body({
   useLayoutEffect(() => {
     hint.current = placeholder;
     holder.current = editor;
-    canUpload.current = !!onUploadImage;
+    canInsert.current = !!onInsertImage;
     addImages.current = (files, pos) => {
       const found = imagesIn(files);
-      if (!editor || !editable || !onUploadImage || found.length === 0) return false;
+      if (!editor || !editable || !onInsertImage || found.length === 0) return false;
       images.add(editor, found, pos);
       return true;
     };
@@ -224,7 +225,7 @@ function Body({
   const area = "[&>.tiptap]:flex-[1_0_auto] [&>.tiptap]:outline-none";
   if (readOnly)
     return (
-      <div className={cx("relative min-w-0", className)}>
+      <div className={mergeClasses("relative min-w-0", className)}>
         {proxy}
         <EditorContent editor={editor} className={cx("text-ui-text-primary", area, richTextLook)} />
       </div>
@@ -232,7 +233,7 @@ function Body({
   return (
     <div
       style={{ minHeight, maxHeight }}
-      className={cx(editorFrame({ error: invalid, disabled }), className)}
+      className={mergeClasses(editorFrame({ error: invalid, disabled }), className)}
     >
       <RichTextToolbar editor={editor} disabled={disabled} onImage={pickImage} />
       <EditorLine />
@@ -247,8 +248,8 @@ function Body({
         )}
       />
       {editor && (
-        <Uploads
-          uploads={images.uploads}
+        <PendingImages
+          pending={images.pending}
           disabled={disabled}
           onRetry={(item) => {
             images.retry(editor, item);
@@ -260,7 +261,7 @@ function Body({
           }}
         />
       )}
-      {onUploadImage && (
+      {onInsertImage && (
         <input
           ref={picker}
           type="file"
@@ -296,18 +297,18 @@ function Names({
   return null;
 }
 
-type UploadsProps = {
-  uploads: readonly ImageUpload[];
+type PendingImagesProps = {
+  pending: readonly PendingImage[];
   disabled: boolean;
-  onRetry: (item: ImageUpload) => void;
-  onDiscard: (item: ImageUpload) => void;
+  onRetry: (item: PendingImage) => void;
+  onDiscard: (item: PendingImage) => void;
 };
 
 /** 正在传的和没传成的图片，一张一行 */
-function Uploads({ uploads, disabled, onRetry, onDiscard }: UploadsProps) {
+function PendingImages({ pending, disabled, onRetry, onDiscard }: PendingImagesProps) {
   return (
     <div aria-live="polite" className="relative max-h-1/3 shrink-0 overflow-y-auto">
-      {uploads.map((item) =>
+      {pending.map((item) =>
         item.failed ? (
           <EditorNotice
             key={item.id}

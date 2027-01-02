@@ -4,9 +4,9 @@ import { X } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 import { Button } from "../basic/button.tsx";
 import { Divider } from "../basic/divider.tsx";
-import { useFocusReturn } from "../common/focus-return.ts";
+import { useFocusReturn } from "@ui/base-web/focus-return";
 import { IconButton } from "../basic/icon-button.tsx";
-import { cx } from "../common/lib.ts";
+import { mergeClasses } from "../common/lib.ts";
 
 export type BulkActionBarProps = {
   /** 选了多少，0 时收起 */
@@ -22,13 +22,17 @@ export type BulkActionBarProps = {
   onClear: () => void;
   /** 操作，用 sm 按钮；删除放最后，用 danger */
   children: ReactNode;
-  /** 只用来定位：浮在表格底部居中，离分页行上边 16 */
+  /** “已选 N 项”换成别的字。count 已经排好格式，例如 1,284 */
+  countText?: (count: string, all: boolean) => string;
+  /** “选择全部 N 项” */
+  selectAllText?: (total: string) => string;
+  selectPageLabel?: string;
   className?: string;
 };
 
 const format = (value: number) => value.toLocaleString("en-US");
 
-/** 批量操作栏 BulkActionBar：勾选后出现，先写选了多少，再放操作 */
+/** 批量操作栏 BulkActionBar：勾选后出现，先写选了多少，再放操作。放进 TableFooter 的 bulkActions */
 export function BulkActionBar({
   count,
   total,
@@ -37,6 +41,9 @@ export function BulkActionBar({
   onSelectPage,
   onClear,
   children,
+  countText = (shown, whole) => `已选${whole ? "全部" : ""} ${shown} 项`,
+  selectAllText = (shown) => `选择全部 ${shown} 项`,
+  selectPageLabel = "只选本页",
   className,
 }: BulkActionBarProps) {
   const open = count > 0;
@@ -55,29 +62,34 @@ export function BulkActionBar({
       onFocus={focus.onFocus}
       role="toolbar"
       aria-label="批量操作"
+      // FloatingDock 靠它知道要不要让开
+      data-bulk-actions=""
       inert={!open}
-      className={cx(
-        "flex h-12 w-max items-center gap-3 rounded-ui-md bg-ui-bg-raised pr-2 pl-4 shadow-ui-lg transition-[opacity,translate,visibility] forced-colors:border",
+      className={mergeClasses(
+        "flex min-h-ui-bar w-max max-w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-ui-md bg-ui-bg-raised ground-ui-raised py-2 pr-2 pl-4 shadow-ui-lg transition-[opacity,translate,visibility] forced-colors:border",
         open
           ? "duration-ui-normal ease-ui-enter"
           : "invisible opacity-0 duration-ui-fast ease-ui-exit motion-safe:translate-y-2",
         className,
       )}
     >
-      <span role="status" className="text-ui-md font-medium whitespace-nowrap text-ui-text-primary">
-        {now.all ? `已选全部 ${format(now.count)} 项` : `已选 ${format(now.count)} 项`}
+      <span
+        role="status"
+        className="text-ui-md font-ui-medium whitespace-nowrap text-ui-text-primary"
+      >
+        {countText(format(now.count), now.all)}
       </span>
       {now.all
         ? onSelectPage && (
             <Button variant="ghost" size="sm" onClick={onSelectPage}>
-              只选本页
+              {selectPageLabel}
             </Button>
           )
         : onSelectAll &&
           total !== undefined &&
           total > now.count && (
             <Button variant="ghost" size="sm" onClick={onSelectAll}>
-              选择全部 {format(total)} 项
+              {selectAllText(format(total))}
             </Button>
           )}
       <Divider orientation="vertical" />

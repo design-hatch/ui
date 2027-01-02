@@ -29,11 +29,11 @@ export function ContentListSkeleton() {
   return (
     <>
       <SkeletonGroup className="relative shrink-0">
-        <div className="flex h-12 items-center justify-between border-b border-ui-border-default px-6">
+        <div className="flex h-ui-bar items-center justify-between border-b border-ui-border-default px-6">
           <SkeletonBlock className="h-6 w-40 rounded-ui-sm" />
           <SkeletonBlock className="h-8 w-22 rounded-ui-sm" />
         </div>
-        <div className="flex h-12 items-start gap-2 border-b border-ui-border-default px-6 pt-2">
+        <div className="flex h-ui-bar items-start gap-2 border-b border-ui-border-default px-6 pt-2">
           <SkeletonBlock className="h-8 w-60 rounded-ui-sm" />
           <SkeletonBlock className="h-8 w-36 rounded-ui-sm" />
           <SkeletonBlock className="h-8 w-36 rounded-ui-sm" />

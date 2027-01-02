@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Banner } from "@ui/admin/banner";
 import { Button } from "@ui/admin/button";
-import { DescriptionList } from "@ui/admin/description-list";
+import { DescriptionItem, DescriptionList } from "@ui/admin/description-list";
 import { Dialog } from "@ui/admin/dialog";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import type { TagTone } from "@ui/admin/tag";
 import { TextArea } from "@ui/admin/text-area";
 import { toast } from "@ui/admin/toast";
@@ -103,7 +103,7 @@ export function HandleTodoDialog({
     if (todo) handled.current = false;
   }, [todo]);
   const { leave, guard } = useLeaveGuard(note.trim() !== "", onClose, {
-    description: "还没有提交，关闭后写好的内容会丢失。",
+    message: "还没有提交，关闭后写好的内容会丢失。",
     stay: "继续处理",
   });
 
@@ -137,7 +137,7 @@ export function HandleTodoDialog({
       title={shown.title}
       busy={busy !== undefined}
       focusAfterClose={() => (handled.current ? focusAfterHandle() : undefined)}
-      footer={
+      actions={
         <>
           {words.reject && (
             <Button
@@ -167,18 +167,22 @@ export function HandleTodoDialog({
             onClose={() => setProblem(undefined)}
           />
         )}
-        <DescriptionList
-          columns={1}
-          items={[{ label: "提交人", value: shown.from }, ...shown.details]}
-        />
-        <FormItem
+        <DescriptionList columns={1}>
+          <DescriptionItem label="提交人">{shown.from}</DescriptionItem>
+          {shown.details.map(({ label, value }) => (
+            <DescriptionItem key={label} label={label}>
+              {value}
+            </DescriptionItem>
+          ))}
+        </DescriptionList>
+        <Field
           label={words.note}
           required={!words.reject}
           description={!approving && words.reject && `点“${words.reject}”时要写原因`}
           error={missing && !note.trim() ? (words.reject ? "请写明原因" : "请填写内容") : undefined}
         >
           <TextArea value={note} onValueChange={setNote} max={200} readOnly={busy !== undefined} />
-        </FormItem>
+        </Field>
       </div>
       {guard}
       <RejectDialog

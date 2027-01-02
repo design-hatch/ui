@@ -1,12 +1,12 @@
 import { Bell, Lock, Palette, User } from "lucide-react";
 import { useState } from "react";
-import { AvatarUpload } from "@ui/admin/avatar-upload";
 import { Card } from "@ui/admin/card";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { Radio, RadioGroup } from "@ui/admin/radio";
 import { SelectField } from "@ui/admin/select-field";
 import { TextField } from "@ui/admin/text-field";
 import { toast } from "@ui/admin/toast";
+import { AvatarUpload } from "../components/avatar-upload";
 import { attempt, type Request } from "./attempt";
 import { ChangePassword } from "./change-password";
 import { atMost, need, type Rules } from "./form-check.ts";
@@ -15,7 +15,7 @@ import { InstantRow, SaveCard, SettingRows } from "./settings-card";
 import { SettingsFrame, type SettingsSection } from "./settings-frame";
 import { phoneError } from "./settings-rules.ts";
 import { type Device, SignedDevices } from "./signed-devices";
-import { Field, Pair } from "./use-form";
+import { FormField, Pair } from "./use-form";
 
 export type ProfileSection = "profile" | "security" | "notices" | "appearance";
 const SECTIONS: readonly SettingsSection<ProfileSection>[] = [
@@ -144,33 +144,33 @@ export function ProfileSettings<Appearance extends string>({
                   onSelect={upload}
                 />
                 <Pair>
-                  <Field form={form} name="name" label="姓名" required>
+                  <FormField form={form} name="name" label="姓名" required>
                     <TextField
                       autoComplete="name"
                       value={form.values.name}
                       onValueChange={(name) => form.set({ name })}
                     />
-                  </Field>
-                  <Field form={form} name="title" label="职位">
+                  </FormField>
+                  <FormField form={form} name="title" label="职位">
                     <TextField
                       autoComplete="organization-title"
                       value={form.values.title}
                       onValueChange={(title) => form.set({ title })}
                     />
-                  </Field>
+                  </FormField>
                 </Pair>
                 <Pair>
-                  <FormItem label="邮箱" required description="由管理员修改" disabled>
+                  <Field label="邮箱" required description="由管理员修改" disabled>
                     <TextField value={email} onValueChange={() => {}} />
-                  </FormItem>
-                  <Field form={form} name="phone" label="手机号">
+                  </Field>
+                  <FormField form={form} name="phone" label="手机号">
                     <TextField
                       type="tel"
                       autoComplete="tel"
                       value={form.values.phone}
                       onValueChange={(phone) => form.set({ phone })}
                     />
-                  </Field>
+                  </FormField>
                 </Pair>
               </>
             )}
@@ -229,28 +229,28 @@ export function ProfileSettings<Appearance extends string>({
           >
             {(form) => (
               <>
-                <Field form={form} name="language" label="语言" required>
+                <FormField form={form} name="language" label="语言" required>
                   <SelectField
                     options={LANGUAGES}
                     value={form.values.language}
                     onValueChange={(language) => form.set({ language })}
                   />
-                </Field>
+                </FormField>
                 <Pair>
-                  <Field form={form} name="dates" label="日期写法" required>
+                  <FormField form={form} name="dates" label="日期写法" required>
                     <SelectField
                       options={DATES}
                       value={form.values.dates}
                       onValueChange={(dates) => form.set({ dates })}
                     />
-                  </Field>
-                  <Field form={form} name="weekStart" label="每周从哪天开始" required>
+                  </FormField>
+                  <FormField form={form} name="weekStart" label="每周从哪天开始" required>
                     <SelectField
                       options={WEEK_STARTS}
                       value={form.values.weekStart}
                       onValueChange={(weekStart) => form.set({ weekStart })}
                     />
-                  </Field>
+                  </FormField>
                 </Pair>
               </>
             )}

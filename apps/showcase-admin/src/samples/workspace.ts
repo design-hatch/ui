@@ -64,4 +64,7 @@ export const TODOS: readonly Todo[] = [
 /** 今天的几件，和日程页是同一份 */
 export const MEETINGS: readonly Meeting[] = inOrder(
   SCHEDULE.filter((item) => isOn(item, NOW.slice(0, 10))),
-).map((item) => ({ ...lookOf(item, CALENDARS), time: timeText(item) }));
+).map((item): Meeting => {
+  const { title, children, tone, toneLabel } = lookOf(item, CALENDARS);
+  return { title, time: timeText(item), location: children, tone, calendar: toneLabel };
+});

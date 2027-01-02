@@ -5,12 +5,12 @@ import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { type Editor, Extension } from "@tiptap/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-export type ImageUpload = { id: number; file: File; failed: boolean };
+export type PendingImage = { id: number; file: File; failed: boolean };
 
 // 富文本里的图片上传：先在原位占一块，传好了换成图片。传的时候可以接着写，位置会跟着走
 
 type Change = { add: { id: number; pos: number } } | { put: number } | { remove: number };
-const places = new PluginKey<DecorationSet>("imagePlaces");
+const placeholders = new PluginKey<DecorationSet>("imagePlaceholders");
 
 function placeholder() {
   const box = document.createElement("div");
@@ -21,16 +21,16 @@ function placeholder() {
 const placeAt = (pos: number, id: number) => Decoration.widget(pos, placeholder, { id, side: -1 });
 
 /** 记住每张正在传的图片放在哪里 */
-export const ImagePlaces = Extension.create({
-  name: "imagePlaces",
+export const ImagePlaceholders = Extension.create({
+  name: "imagePlaceholders",
   addProseMirrorPlugins: () => [
     new Plugin<DecorationSet>({
-      key: places,
+      key: placeholders,
       state: {
         init: () => DecorationSet.empty,
         apply(tr, set) {
           const next = set.map(tr.mapping, tr.doc);
-          const change: Change | undefined = tr.getMeta(places);
+          const change: Change | undefined = tr.getMeta(placeholders);
           if (!change) return next;
           if ("add" in change) {
             const { id, pos } = change.add;
@@ -56,16 +56,19 @@ export const ImagePlaces = Extension.create({
             );
         },
       },
-      props: { decorations: (state) => places.getState(state) },
+      props: { decorations: (state) => placeholders.getState(state) },
     }),
   ],
 });
 
 const placeOf = (editor: Editor, wanted: number) =>
-  places.getState(editor.state)?.find(undefined, undefined, ({ id }) => id === wanted)[0]?.from;
+  placeholders.getState(editor.state)?.find(undefined, undefined, ({ id }) => id === wanted)[0]
+    ?.from;
 
 const send = (editor: Editor, change: Change) =>
-  editor.view.dispatch(editor.state.tr.setMeta(places, change).setMeta("addToHistory", false));
+  editor.view.dispatch(
+    editor.state.tr.setMeta(placeholders, change).setMeta("addToHistory", false),
+  );
 
 /** 图片自己占一段，不把一句话从中间断开：空行放在它前面，有字的放在这一段后面 */
 function between(editor: Editor, pos: number) {
@@ -82,12 +85,12 @@ export const imagesIn = (files: FileList | undefined | null) =>
 
 let lastId = 0;
 
-export function useImageUploads(
+export function usePendingImages(
   upload: ((file: File) => Promise<string>) | undefined,
   editable: boolean,
 ) {
   /** 正在传的和没传成的，写在编辑区下面 */
-  const [uploads, setUploads] = useState<readonly ImageUpload[]>([]);
+  const [pending, setPending] = useState<readonly PendingImage[]>([]);
   const latest = useRef(upload);
   useEffect(() => {
     latest.current = upload;
@@ -101,16 +104,16 @@ export function useImageUploads(
   }, [editable]);
 
   return {
-    uploads,
+    pending,
     ...useMemo(() => {
-      const drop = (id: number) => setUploads((all) => all.filter((item) => item.id !== id));
+      const drop = (id: number) => setPending((all) => all.filter((item) => item.id !== id));
       const mark = (id: number, failed: boolean) =>
-        setUploads((all) => all.map((item) => (item.id === id ? { ...item, failed } : item)));
+        setPending((all) => all.map((item) => (item.id === id ? { ...item, failed } : item)));
 
-      const run = async (editor: Editor, { id, file }: ImageUpload) => {
+      const run = async (editor: Editor, { id, file }: PendingImage) => {
         let src: string;
         try {
-          if (!latest.current) throw new Error("没有传 onUploadImage");
+          if (!latest.current) throw new Error("没有传 onInsertImage");
           src = await latest.current(file);
         } catch {
           mark(id, true);
@@ -124,7 +127,7 @@ export function useImageUploads(
         if (pos === undefined) return;
         editor
           .chain()
-          .setMeta(places, { put: id } satisfies Change)
+          .setMeta(placeholders, { put: id } satisfies Change)
           .insertContentAt(
             pos,
             { type: "image", attrs: { src, alt: nameOf(file) } },
@@ -139,17 +142,17 @@ export function useImageUploads(
         add(editor: Editor, files: readonly File[], pos = editor.state.selection.to) {
           for (const file of files) {
             lastId += 1;
-            const item: ImageUpload = { id: lastId, file, failed: false };
-            setUploads((all) => [...all, item]);
+            const item: PendingImage = { id: lastId, file, failed: false };
+            setPending((all) => [...all, item]);
             send(editor, { add: { id: item.id, pos: between(editor, pos) } });
             void run(editor, item);
           }
         },
-        retry(editor: Editor, item: ImageUpload) {
+        retry(editor: Editor, item: PendingImage) {
           mark(item.id, false);
           void run(editor, item);
         },
-        discard(editor: Editor, { id }: ImageUpload) {
+        discard(editor: Editor, { id }: PendingImage) {
           drop(id);
           send(editor, { remove: id });
         },

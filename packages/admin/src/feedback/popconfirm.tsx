@@ -3,7 +3,8 @@
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { type ReactElement, type ReactNode, type RefObject, useRef, useState } from "react";
 import { Button } from "../basic/button.tsx";
-import { PopoverPanel, type PopoverPlacement, PopoverTitle } from "./popover.tsx";
+import { PopoverPanel, type PopoverPlacement } from "../parts/popover-panel.tsx";
+import { PopoverTitle } from "./popover.tsx";
 import { StatusIcon } from "./status-icon.tsx";
 
 export type PopconfirmProps = PopoverPlacement & {
@@ -12,7 +13,7 @@ export type PopconfirmProps = PopoverPlacement & {
   /** 写成问句，例如“停用这个账号？” */
   title: string;
   /** 写清点了以后会怎样 */
-  description?: ReactNode;
+  message?: ReactNode;
   /** 写动作，例如“停用” */
   confirmLabel: string;
   cancelLabel?: string;
@@ -32,7 +33,7 @@ export type PopconfirmProps = PopoverPlacement & {
 export function Popconfirm({
   trigger,
   title,
-  description,
+  message,
   confirmLabel,
   cancelLabel = "取消",
   onConfirm,
@@ -75,15 +76,15 @@ export function Popconfirm({
         align={align}
         initialFocus={cancel}
         finalFocus={() => (confirmed.current && focusAfterConfirm?.current) || true}
-        className="w-65 gap-3"
+        className="w-65 gap-3 overflow-y-auto p-4"
       >
         <div className="flex gap-2">
           <StatusIcon tone="warning" />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <PopoverTitle>{title}</PopoverTitle>
-            {description && (
+            {message && (
               <BasePopover.Description className="text-ui-sm text-ui-text-secondary">
-                {description}
+                {message}
               </BasePopover.Description>
             )}
           </div>

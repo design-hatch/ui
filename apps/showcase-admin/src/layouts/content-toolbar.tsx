@@ -109,7 +109,7 @@ export function ContentToolbar({
         panelCount(filter, (rule) => isBasic(rule) && (screen === "desktop" || !isDate(rule)));
   const statuses = pickedOf(filter, "status");
   const toolbar = (
-    <TableToolbar framed={phone} actions={!narrow && actions}>
+    <TableToolbar variant={phone ? "plain" : "full"} actions={!narrow && actions}>
       <SearchField
         ref={search}
         placeholder="搜索名称或编号"
@@ -125,7 +125,8 @@ export function ContentToolbar({
       {!compact && !phone && (
         <>
           <MultiSelect
-            prefix="状态"
+            variant="filter"
+            label="状态"
             searchable
             options={fields.statuses}
             value={statuses}
@@ -135,7 +136,8 @@ export function ContentToolbar({
             className={statuses.length === 2 ? "w-42" : "w-34"}
           />
           <MultiSelect
-            prefix="部门"
+            variant="filter"
+            label="部门"
             searchable
             options={fields.departments}
             value={pickedOf(filter, "department")}
@@ -161,7 +163,7 @@ export function ContentToolbar({
         </Button>
       ) : (
         <Popover
-          fit
+          width="auto"
           align="start"
           aria-label="筛选"
           open={panel}
@@ -174,6 +176,7 @@ export function ContentToolbar({
           }
         >
           <FilterBuilder
+            title="筛选"
             fields={fields.all}
             value={draft}
             onValueChange={setDraft}

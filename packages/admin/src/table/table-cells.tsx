@@ -10,10 +10,10 @@ import {
   useState,
 } from "react";
 import { useRender } from "@base-ui/react/use-render";
-import { Avatar } from "../display/avatar.tsx";
-import { cx, focusOuter, isComposing } from "../common/lib.ts";
+import { cx, focusOuter, isComposing, mergeClasses } from "../common/lib.ts";
 import { Spinner } from "../feedback/spinner.tsx";
 import { TextField } from "../form/text-field.tsx";
+import { useDisabled } from "../parts/disabled.ts";
 
 // 表格里常用的格子，写在 TableColumn 的 render 里。状态用 StatusDot，标签用 sm 的 Tag，开关用 sm 的 Switch
 
@@ -23,34 +23,45 @@ const Description = ({ children }: { children: ReactNode }) => (
 
 export type NameCellProps = {
   children: string;
+  /** 名称前面，例如 sm 的头像，和两行字居中对齐 */
+  leading?: ReactNode;
   description?: ReactNode;
   /** 能点进详情时传路由的链接，例如 <Link to="/items/1" /> */
   render?: ReactElement;
+  classNames?: { title?: string };
 };
 
 /** 第一列的名称。能点进详情时，render 传路由的链接，例如 <Link to="/items/1" /> */
-export function NameCell({ children, description, render }: NameCellProps) {
+export function NameCell({ children, leading, description, render, classNames }: NameCellProps) {
   const name = useRender({
     defaultTagName: "span",
     render,
     props: {
       children,
       title: children,
-      className: cx(
-        "block w-fit max-w-full truncate font-medium",
+      className: mergeClasses(
+        "block w-fit max-w-full truncate font-ui-medium",
         render &&
           cx(
             "rounded-ui-xs transition-colors duration-ui-fast hover:text-ui-brand-text",
             focusOuter,
           ),
+        classNames?.title,
       ),
     },
   });
-  return (
+  const content = (
     <>
       {name}
       {description && <Description>{description}</Description>}
     </>
+  );
+  if (!leading) return content;
+  return (
+    <span className="flex items-center gap-2">
+      {leading}
+      <span className="min-w-0">{content}</span>
+    </span>
   );
 }
 
@@ -64,25 +75,11 @@ export const DateCell = ({ children }: { children: string }) => (
   <span className="truncate font-ui-number text-ui-text-secondary tabular-nums">{children}</span>
 );
 
-export type PersonCellProps = {
-  name: string;
-  description?: string;
-  src?: string;
-};
-
-export const PersonCell = ({ name, description, src }: PersonCellProps) => (
-  <span className="flex items-center gap-2">
-    <Avatar name={name} src={src} size="sm" />
-    <span className="min-w-0">
-      <span className="block truncate">{name}</span>
-      {description && <Description>{description}</Description>}
-    </span>
-  </span>
-);
-
-/** 最后一列的操作：最多露出两个 <Button variant="ghost" size="sm" flush>，其余收进更多 */
+/** 最后一列的操作：最多露出两个 <Button variant="ghost" size="sm">，其余收进更多。里面的按钮没有左右留白，和列头对齐 */
 export const ActionsCell = ({ children }: { children: ReactNode }) => (
-  <span className="flex items-center gap-3">{children}</span>
+  <span data-action-cell="" className="flex items-center gap-3">
+    {children}
+  </span>
 );
 
 export type EditCellProps = {
@@ -112,8 +109,9 @@ export function EditCell({
   onSave,
   align = "left",
   inputMode,
-  disabled = false,
+  disabled: own,
 }: EditCellProps) {
+  const disabled = useDisabled(own);
   /** 正在改的内容，没在改时是 undefined */
   const [draft, setDraft] = useState<string>();
   const [saving, setSaving] = useState(false);
@@ -173,7 +171,7 @@ export function EditCell({
           value={draft}
           error={failed}
           readOnly={saving}
-          suffix={saving && <Spinner size={16} tone="neutral" />}
+          trailing={saving && <Spinner size={16} tone="neutral" />}
           onValueChange={(next) => {
             setDraft(next);
             setFailed(false);
@@ -195,7 +193,8 @@ export function EditCell({
             // 切到别的窗口再回来，还在改
             if (document.activeElement !== input.current) void save(false);
           }}
-          className={cx(box, align === "right" && "[&_input]:text-right")}
+          className={box}
+          classNames={{ input: align === "right" ? "text-right" : undefined }}
         />
       </span>
     );
@@ -227,19 +226,3 @@ export function EditCell({
     </span>
   );
 }
-
-export type DetailFieldsProps = {
-  items: readonly { label: string; value: ReactNode }[];
-};
-
-/** 展开一行后的几个字段，放在 Table 的 expansion.render 里 */
-export const DetailFields = ({ items }: DetailFieldsProps) => (
-  <dl className="flex flex-wrap gap-x-12 gap-y-4">
-    {items.map(({ label, value }) => (
-      <div key={label} className="flex min-w-0 flex-col gap-0.5">
-        <dt className="text-ui-xs text-ui-text-secondary">{label}</dt>
-        <dd className="text-ui-md text-ui-text-primary">{value}</dd>
-      </div>
-    ))}
-  </dl>
-);

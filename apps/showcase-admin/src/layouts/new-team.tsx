@@ -3,22 +3,23 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Banner } from "@ui/admin/banner";
 import { Button } from "@ui/admin/button";
 import { Card } from "@ui/admin/card";
-import { DescriptionList } from "@ui/admin/description-list";
-import { EmptyState } from "@ui/admin/empty-state";
+import { DescriptionItem, DescriptionList } from "@ui/admin/description-list";
 import { MultiSelect } from "@ui/admin/multi-select";
 import { OptionCard } from "@ui/admin/option-card";
 import { PageHeader } from "@ui/admin/page-header";
+import { PageState } from "@ui/admin/page-state";
 import { RadioGroup } from "@ui/admin/radio";
 import { SelectField } from "@ui/admin/select-field";
 import { Steps } from "@ui/admin/steps";
 import { TextArea } from "@ui/admin/text-area";
 import { TextField } from "@ui/admin/text-field";
 import { toast } from "@ui/admin/toast";
+import { BackButton } from "../components/back-button";
 import { atMost, need, type Rules } from "./form-check.ts";
 import { useUnloadWarning } from "./leave-dialog";
 import { PageBody } from "./page-body";
 import { SettingRow } from "./setting-row";
-import { Field, Pair, useForm } from "./use-form";
+import { FormField, Pair, useForm } from "./use-form";
 import { useHere } from "./use-here";
 import { useScreen } from "./use-screen";
 
@@ -54,11 +55,11 @@ const RULES: Rules<TeamForm> = {
 };
 
 /** 每一步检查自己的几项。最后一步只核对，点“创建团队”才提交 */
-const STEPS: readonly { label: string; title: string; keys: readonly (keyof TeamForm)[] }[] = [
-  { label: "填写信息", title: "填写信息", keys: ["name", "department", "note"] },
-  { label: "设置权限", title: "设置权限", keys: ["join", "role", "admin"] },
-  { label: "邀请成员", title: "邀请成员", keys: ["members"] },
-  { label: "完成", title: "核对信息", keys: [] },
+const STEPS: readonly { title: string; heading: string; keys: readonly (keyof TeamForm)[] }[] = [
+  { title: "填写信息", heading: "填写信息", keys: ["name", "department", "note"] },
+  { title: "设置权限", heading: "设置权限", keys: ["join", "role", "admin"] },
+  { title: "邀请成员", heading: "邀请成员", keys: ["members"] },
+  { title: "完成", heading: "核对信息", keys: [] },
 ];
 const LAST = STEPS.length - 1;
 
@@ -200,40 +201,38 @@ export function NewTeam({
         !phone && (
           <div className="mx-auto max-w-190">
             <PageHeader
-              type="form"
               title="新建团队"
-              onBack={() => !busy && onBack()}
+              leading={<BackButton onClick={() => !busy && onBack()} />}
               actions={!done && leave}
             />
           </div>
         )
       }
     >
-      {phone && <PageHeader type="form" title="新建团队" />}
+      {phone && <PageHeader title="新建团队" />}
       <div ref={box} className="mx-auto flex max-w-190 flex-col gap-4 max-md:gap-3">
         <div inert={busy !== undefined}>
-          <Steps steps={STEPS} current={at} onSelect={done ? undefined : go} />
+          <Steps items={STEPS} current={at} onSelect={done ? undefined : go} />
         </div>
         {problem && (
           <Banner
             tone="error"
             title={problem}
-            description="填好的内容都还在，可以再试一次。"
+            message="填好的内容都还在，可以再试一次。"
             onClose={() => setProblem(undefined)}
           />
         )}
         {done ? (
           <Card title="团队已创建">
-            <EmptyState
+            <PageState
               icon={CircleCheck}
               title={`“${values.name.trim()}”可以用了`}
-              description={
+              message={
                 values.members.length > 0
                   ? `已经邀请 ${values.members.length} 位成员，等他们同意。`
                   : "还没有邀请成员，随时可以在成员页里邀请。"
               }
-              action={<Button onClick={onDone}>查看成员</Button>}
-              className="self-center"
+              actions={<Button onClick={onDone}>查看成员</Button>}
             />
           </Card>
         ) : (
@@ -245,11 +244,11 @@ export function NewTeam({
               void submit();
             }}
           >
-            <Card title={STEPS[step]?.title} footer={!phone && steps}>
+            <Card title={STEPS[step]?.heading} footer={!phone && steps}>
               <div inert={busy !== undefined} className="flex flex-col gap-5">
                 {step === 0 && (
                   <>
-                    <Field
+                    <FormField
                       form={form}
                       name="name"
                       label="团队名称"
@@ -262,8 +261,8 @@ export function NewTeam({
                         value={values.name}
                         onValueChange={(name) => set({ name })}
                       />
-                    </Field>
-                    <Field form={form} name="department" label="所属部门" required>
+                    </FormField>
+                    <FormField form={form} name="department" label="所属部门" required>
                       <SelectField
                         size={size}
                         placeholder="选择部门"
@@ -271,20 +270,20 @@ export function NewTeam({
                         value={values.department}
                         onValueChange={(department) => set({ department })}
                       />
-                    </Field>
-                    <Field form={form} name="note" label="团队介绍">
+                    </FormField>
+                    <FormField form={form} name="note" label="团队介绍">
                       <TextArea
                         placeholder="用一句话说明这个团队做什么"
                         value={values.note}
                         onValueChange={(note) => set({ note })}
                         max={NOTE_MAX}
                       />
-                    </Field>
+                    </FormField>
                   </>
                 )}
                 {step === 1 && (
                   <>
-                    <Field form={form} name="join" label="谁能加入" required>
+                    <FormField form={form} name="join" label="谁能加入" required>
                       <RadioGroup value={values.join} onValueChange={(join) => set({ join })}>
                         <div className="grid gap-3 md:grid-cols-2">
                           {JOINS.map(({ value, label, description }) => (
@@ -297,9 +296,9 @@ export function NewTeam({
                           ))}
                         </div>
                       </RadioGroup>
-                    </Field>
+                    </FormField>
                     <Pair>
-                      <Field form={form} name="role" label="新成员的角色" required>
+                      <FormField form={form} name="role" label="新成员的角色" required>
                         <SelectField
                           size={size}
                           placeholder="选择角色"
@@ -307,8 +306,8 @@ export function NewTeam({
                           value={values.role}
                           onValueChange={(role) => set({ role })}
                         />
-                      </Field>
-                      <Field form={form} name="admin" label="管理员" required>
+                      </FormField>
+                      <FormField form={form} name="admin" label="管理员" required>
                         <SelectField
                           size={size}
                           placeholder="选择管理员"
@@ -319,7 +318,7 @@ export function NewTeam({
                             set({ admin, members: values.members.filter((one) => one !== admin) })
                           }
                         />
-                      </Field>
+                      </FormField>
                     </Pair>
                     <SettingRow
                       label="成员可以邀请别人"
@@ -336,7 +335,7 @@ export function NewTeam({
                   </>
                 )}
                 {step === 2 && (
-                  <Field
+                  <FormField
                     form={form}
                     name="members"
                     label="邀请谁"
@@ -350,26 +349,28 @@ export function NewTeam({
                       onValueChange={(members) => set({ members })}
                       clearable
                     />
-                  </Field>
+                  </FormField>
                 )}
                 {step === LAST && (
-                  <DescriptionList
-                    columns={2}
-                    items={[
-                      { label: "团队名称", value: values.name.trim() },
-                      { label: "所属部门", value: values.department },
-                      { label: "团队介绍", value: values.note.trim() },
-                      {
-                        label: "谁能加入",
-                        value: JOINS.find(({ value }) => value === values.join)?.label,
-                      },
-                      { label: "新成员的角色", value: values.role },
-                      { label: "管理员", value: values.admin },
-                      { label: "成员可以邀请别人", value: values.canInvite ? "可以" : "不可以" },
-                      { label: "对外共享", value: values.shared ? "已打开" : "没有打开" },
-                      { label: "邀请的成员", value: values.members.join("、") },
-                    ]}
-                  />
+                  <DescriptionList columns={2}>
+                    <DescriptionItem label="团队名称">{values.name.trim()}</DescriptionItem>
+                    <DescriptionItem label="所属部门">{values.department}</DescriptionItem>
+                    <DescriptionItem label="团队介绍">{values.note.trim()}</DescriptionItem>
+                    <DescriptionItem label="谁能加入">
+                      {JOINS.find(({ value }) => value === values.join)?.label}
+                    </DescriptionItem>
+                    <DescriptionItem label="新成员的角色">{values.role}</DescriptionItem>
+                    <DescriptionItem label="管理员">{values.admin}</DescriptionItem>
+                    <DescriptionItem label="成员可以邀请别人">
+                      {values.canInvite ? "可以" : "不可以"}
+                    </DescriptionItem>
+                    <DescriptionItem label="对外共享">
+                      {values.shared ? "已打开" : "没有打开"}
+                    </DescriptionItem>
+                    <DescriptionItem label="邀请的成员">
+                      {values.members.join("、")}
+                    </DescriptionItem>
+                  </DescriptionList>
                 )}
               </div>
             </Card>

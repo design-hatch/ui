@@ -139,7 +139,7 @@ export function Schedule({
   const title = viewTitle(view, day);
   return (
     <>
-      <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-ui-border-default px-6 py-[7px]">
+      <div className="flex min-h-ui-bar shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-ui-border-default px-6 py-[7px]">
         <PeriodNav
           view={view}
           title={title}
@@ -149,7 +149,7 @@ export function Schedule({
         />
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <SelectField
-            prefix="日历"
+            label="日历"
             options={SCOPES}
             value={scope}
             onValueChange={setScope}
@@ -229,7 +229,7 @@ export function Schedule({
         onOpenChange={setConfirming}
         type="danger"
         title={`删除“${deleting?.title}”？`}
-        description="删除后不能恢复，参加的人也看不到它了。"
+        message="删除后不能恢复，参加的人也看不到它了。"
         confirmLabel="删除"
         onConfirm={confirmRemove}
         focusAfterConfirm={next}

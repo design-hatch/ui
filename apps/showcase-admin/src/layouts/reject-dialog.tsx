@@ -1,14 +1,13 @@
 import { useRef, useState } from "react";
 import { Banner } from "@ui/admin/banner";
-import { Button } from "@ui/admin/button";
-import { Dialog } from "@ui/admin/dialog";
+import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
 import { Radio, RadioGroup } from "@ui/admin/radio";
 import { TextArea } from "@ui/admin/text-area";
 import type { Rejection, RejectTo } from "./approval-progress.ts";
 import { attempt, type Request } from "./attempt";
 import { atMost, need, type Rules } from "./form-check.ts";
 import { useLeaveGuard } from "./leave-dialog";
-import { Field, useForm } from "./use-form";
+import { FormField, useForm } from "./use-form";
 
 const MAX = 200;
 const RULES: Rules<Rejection> = {
@@ -57,22 +56,24 @@ export function RejectDialog({
     }
   }
 
-  const { leave, guard } = useLeaveGuard(form.values.reason.trim() !== "", onClose, {
+  const { leave, submitting, guard } = useLeaveGuard(form.values.reason.trim() !== "", onClose, {
     title: "放弃写好的原因？",
-    description: "还没有拒绝，关闭后写好的原因会丢失。",
+    message: "还没有拒绝，关闭后写好的原因会丢失。",
     stay: "继续填写",
   });
   const submit = async () => {
-    if (busy) return;
+    if (busy) return false;
     setProblem(undefined);
-    if (!form.check()) return;
+    if (!form.check()) return false;
     const { reason, to } = form.values;
     setBusy(true);
     const failure = await attempt(() => onReject({ reason: reason.trim(), to }));
     setBusy(false);
-    if (failure) return setProblem(failure);
+    if (failure) {
+      setProblem(failure);
+      return false;
+    }
     rejected.current = true;
-    onClose();
   };
 
   return (
@@ -81,20 +82,16 @@ export function RejectDialog({
       onOpenChange={leave}
       title="拒绝这个申请"
       busy={busy}
-      onSubmit={submit}
+      onSubmit={submitting(submit)}
       focusAfterClose={() => {
         const done = rejected.current;
         rejected.current = false;
         return done ? focusAfterReject() : undefined;
       }}
-      footer={
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={leave}>
-            取消
-          </Button>
-          <Button type="submit" variant="danger-solid" loading={busy}>
-            拒绝
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit variant="danger-solid">拒绝</DialogSubmit>
         </>
       }
     >
@@ -105,15 +102,15 @@ export function RejectDialog({
           onClose={() => setProblem(undefined)}
         />
       )}
-      <Field form={form} name="reason" label="原因" required>
+      <FormField form={form} name="reason" label="原因" required>
         <TextArea
           value={form.values.reason}
           onValueChange={(next) => form.set({ reason: next })}
           max={MAX}
           readOnly={busy}
         />
-      </Field>
-      <Field form={form} name="to" label="退回到" required>
+      </FormField>
+      <FormField form={form} name="to" label="退回到" required>
         <RadioGroup
           layout="horizontal"
           value={form.values.to}
@@ -123,7 +120,7 @@ export function RejectDialog({
           <Radio value="applicant">申请人</Radio>
           <Radio value="end">结束流程</Radio>
         </RadioGroup>
-      </Field>
+      </FormField>
       <p aria-live="polite" className="text-ui-sm text-ui-text-secondary">
         {by}
         {AFTER[form.values.to]}

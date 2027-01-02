@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { TreeSelectField, TreeSelectPanel } from "@ui/admin/tree-select-panel";
 import { Row } from "../../row";
 import { DEPARTMENT_TREE, withoutCount } from "../../samples/tree";
@@ -13,7 +13,7 @@ export function TreeSelectPanelDemo() {
   return (
     <>
       <Row label="面板">
-        <div className="rounded-ui-md bg-ui-bg-raised shadow-ui-lg">
+        <div className="rounded-ui-md bg-ui-bg-raised ground-ui-raised shadow-ui-lg">
           <TreeSelectPanel
             aria-label="部门"
             searchPlaceholder="搜索部门"
@@ -50,7 +50,7 @@ export function TreeSelectPanelDemo() {
         />
       </Row>
       <Row label="表单项里">
-        <FormItem
+        <Field
           label="可见部门"
           {...(none.length
             ? { description: "选中的部门能看到这份内容" }
@@ -64,10 +64,10 @@ export function TreeSelectPanelDemo() {
             value={none}
             onValueChange={setNone}
           />
-        </FormItem>
-        <FormItem label="所属部门" disabled className="w-75">
+        </Field>
+        <Field label="所属部门" disabled className="w-75">
           <TreeSelectField multiple nodes={DEPARTMENTS} value={some} onValueChange={setSome} />
-        </FormItem>
+        </Field>
       </Row>
     </>
   );

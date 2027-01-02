@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cx } from "../common/lib.ts";
+import { mergeClasses } from "../common/lib.ts";
 
 export type DividerProps = {
   orientation?: "horizontal" | "vertical";
@@ -13,7 +13,7 @@ export function Divider({ orientation = "horizontal", children, className }: Div
   const line = "h-px flex-1 bg-ui-border-default forced-colors:bg-[CanvasText]";
   if (children)
     return (
-      <div role="separator" className={cx("flex items-center gap-3", className)}>
+      <div role="separator" className={mergeClasses("flex items-center gap-3", className)}>
         <span className={line} />
         <span className="text-ui-xs text-ui-text-secondary">{children}</span>
         <span className={line} />
@@ -23,7 +23,7 @@ export function Divider({ orientation = "horizontal", children, className }: Div
     <div
       role="separator"
       aria-orientation={orientation}
-      className={cx(
+      className={mergeClasses(
         "shrink-0 bg-ui-border-default forced-colors:bg-[CanvasText]",
         orientation === "horizontal" ? "h-px" : "h-4 w-px",
         className,

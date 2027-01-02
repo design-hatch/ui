@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
-import { Button } from "@ui/admin/button";
-import { Dialog } from "@ui/admin/dialog";
-import { FormItem } from "@ui/admin/form-item";
+import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
+import { Field } from "@ui/admin/field";
 import { TextField } from "@ui/admin/text-field";
 import { attempt, type Request } from "./attempt";
 import { useLeaveGuard } from "./leave-dialog";
@@ -34,9 +33,9 @@ export function NewViewDialog({
     onOpenChange(false);
     change("");
   };
-  const { leave, guard } = useLeaveGuard(name.trim() !== "", close);
+  const { leave, submitting, guard } = useLeaveGuard(name.trim() !== "", close);
   const submit = async () => {
-    if (busy) return;
+    if (busy) return false;
     const label = name.trim();
     const wrong = !label
       ? "请输入视图名称"
@@ -45,13 +44,15 @@ export function NewViewDialog({
         : taken.includes(label) && `已经有“${label}”了，换一个名称`;
     if (wrong) {
       setError(wrong);
-      return input.current?.focus();
+      input.current?.focus();
+      return false;
     }
     setBusy(true);
     const reason = await attempt(() => onCreate(label));
     setBusy(false);
-    if (reason) return setError(reason);
-    close();
+    if (!reason) return true;
+    setError(reason);
+    return false;
   };
   return (
     <Dialog
@@ -59,19 +60,15 @@ export function NewViewDialog({
       onOpenChange={leave}
       title="新建视图"
       busy={busy}
-      onSubmit={submit}
-      footer={
+      onSubmit={submitting(submit)}
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={leave}>
-            取消
-          </Button>
-          <Button type="submit" loading={busy}>
-            保存
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit>保存</DialogSubmit>
         </>
       }
     >
-      <FormItem
+      <Field
         label="视图名称"
         required
         description="现在的筛选、排序和列设置会一起存下来"
@@ -84,7 +81,7 @@ export function NewViewDialog({
           onValueChange={change}
           readOnly={busy}
         />
-      </FormItem>
+      </Field>
       {guard}
     </Dialog>
   );

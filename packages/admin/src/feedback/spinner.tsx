@@ -1,4 +1,4 @@
-import { cx } from "../common/lib.ts";
+import { mergeClasses } from "../common/lib.ts";
 
 const SHAPES = {
   16: {
@@ -26,11 +26,11 @@ const SHAPES = {
 const TONES = {
   brand: "text-ui-border-selected",
   neutral: "text-ui-text-secondary",
-  inverse: "text-ui-brand-on-solid",
+  current: "",
 };
 
 export type SpinnerProps = {
-  /** inverse 只用在品牌色、红色这类实色底上 */
+  /** current 跟着旁边的字，放在实的品牌色、红色底上时用 */
   tone?: keyof typeof TONES;
   size?: keyof typeof SHAPES;
   className?: string;
@@ -52,9 +52,13 @@ export function Spinner({ tone = "brand", size = 20, className }: SpinnerProps) 
       stroke="currentColor"
       strokeWidth={shape.width}
       strokeLinecap="round"
-      className={cx("shrink-0 animate-spin motion-reduce:animate-none", TONES[tone], className)}
+      className={mergeClasses(
+        "shrink-0 animate-spin motion-reduce:animate-none",
+        TONES[tone],
+        className,
+      )}
     >
-      <path d={shape.track} opacity={tone === "inverse" ? 0.3 : 0.2} />
+      <path d={shape.track} opacity={tone === "current" ? 0.3 : 0.2} />
       <path d={shape.arc} />
     </svg>
   );

@@ -15,9 +15,9 @@ import {
   useState,
 } from "react";
 import { CheckMark } from "../parts/check-mark.tsx";
-import { useFocusKeep } from "../common/focus-return.ts";
-import { useFieldDisabled } from "../parts/form-item-context.ts";
-import { cx, focusInner, isComposing, layer } from "../common/lib.ts";
+import { useFocusKeep } from "@ui/base-web/focus-return";
+import { useDisabled } from "../parts/disabled.ts";
+import { cx, focusInner, isComposing, layer, mergeClasses } from "../common/lib.ts";
 import { PanelNoMatch } from "../parts/panel-notice.tsx";
 import { SearchField } from "../form/search-field.tsx";
 import { Spinner } from "../feedback/spinner.tsx";
@@ -52,6 +52,10 @@ type TreeBase = {
   disabled?: boolean;
   /** 传了就在上面带搜索，例如“搜索部门” */
   searchPlaceholder?: string;
+  /** 正在读取下级、没有读出来时，下级的位置上写什么 */
+  loadingText?: string;
+  failedText?: string;
+  retryLabel?: string;
   /**
    * 每一行右边的操作，一般是一个带菜单的 sm 图标按钮。悬停或键盘停到这一行时出现，触屏上一直露着。
    * 键盘停在这一行上，再按一次 Tab 就到它
@@ -106,12 +110,15 @@ export function Tree(props: TreeProps) {
     onLoad,
     disabled,
     searchPlaceholder,
+    loadingText = "正在加载",
+    failedText = "没有加载出来",
+    retryLabel = "重试",
     actions,
     "aria-label": label,
     className,
     ref,
   } = props;
-  const locked = useFieldDisabled(disabled);
+  const locked = useDisabled(disabled);
   const picked = props.multiple ? props.value : props.value === null ? [] : [props.value];
 
   const [own, setOwn] = useState<readonly string[]>(() => {
@@ -331,7 +338,7 @@ export function Tree(props: TreeProps) {
 
   const treeId = `${base}tree`;
   return (
-    <div className={cx("flex min-w-0 flex-col gap-0.5", className)}>
+    <div className={mergeClasses("flex min-w-0 flex-col gap-0.5", className)}>
       {searchPlaceholder !== undefined && (
         <div className="shrink-0 p-1">
           <SearchField
@@ -390,6 +397,7 @@ export function Tree(props: TreeProps) {
                 stop={retryKey(value)}
                 level={row.level + 1}
                 failed={load === "failed"}
+                texts={[loadingText, failedText, retryLabel]}
                 active={retryKey(value) === tabStop}
                 pointed={retryKey(value) === pointed}
               />
@@ -469,7 +477,7 @@ function Row({
         rowBox,
         selected &&
           !disabled &&
-          "bg-ui-brand-muted font-medium text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
+          "bg-ui-brand-muted font-ui-medium text-ui-brand-text forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
         disabled ? "text-ui-text-disabled" : !selected && "text-ui-text-primary",
       )}
     >
@@ -491,7 +499,7 @@ function Row({
       {count !== undefined && (
         <span
           id={`${id}-count`}
-          className="shrink-0 font-ui-number text-ui-xs font-normal text-ui-text-tertiary"
+          className="shrink-0 font-ui-number text-ui-xs font-ui-regular text-ui-text-tertiary"
         >
           {count.toLocaleString("en-US")}
         </span>
@@ -518,9 +526,14 @@ function LoadRow({
   stop,
   level,
   failed,
+  texts: [loading, failure, retry],
   active,
   pointed,
-}: StopProps & { level: number; failed: boolean }) {
+}: StopProps & {
+  level: number;
+  failed: boolean;
+  texts: readonly [loading: string, failed: string, retry: string];
+}) {
   const place = indent(level);
   if (!failed)
     return (
@@ -530,7 +543,7 @@ function LoadRow({
         className="flex h-8 shrink-0 items-center gap-2 pr-2 text-ui-xs text-ui-text-secondary"
       >
         <Spinner tone="neutral" size={16} className="ml-0.5" />
-        <span role="status">正在加载</span>
+        <span role="status">{loading}</span>
       </div>
     );
   return (
@@ -540,13 +553,13 @@ function LoadRow({
       data-pointed={pointed || undefined}
       role="treeitem"
       aria-level={level + 1}
-      aria-label="没有加载出来，重试"
+      aria-label={`${failure}，${retry}`}
       tabIndex={active ? 0 : -1}
       style={place}
       className={cx(rowBox, "text-ui-xs text-ui-text-secondary")}
     >
-      <span className="pl-0.5">没有加载出来</span>
-      <span className="font-medium text-ui-brand-text">重试</span>
+      <span className="pl-0.5">{failure}</span>
+      <span className="font-ui-medium text-ui-brand-text">{retry}</span>
     </div>
   );
 }

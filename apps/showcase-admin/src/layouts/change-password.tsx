@@ -1,10 +1,10 @@
 import { PasswordField } from "@ui/admin/password-field";
-import { PasswordStrength } from "@ui/admin/password-strength";
+import { PasswordStrength } from "../components/password-strength";
 import type { Request } from "./attempt";
 import { need, type Rules } from "./form-check.ts";
 import { isAllowed, PASSWORD_RULE, strength } from "./password-rules";
 import { SaveCard } from "./settings-card";
-import { Field, Pair } from "./use-form";
+import { FormField, Pair } from "./use-form";
 
 const EMPTY = { current: "", next: "", again: "" };
 
@@ -45,18 +45,18 @@ export const ChangePassword = ({
       <>
         <input hidden readOnly type="text" name="email" autoComplete="username" value={email} />
         <Pair>
-          <Field form={form} name="current" label="现在的密码" required>
+          <FormField form={form} name="current" label="现在的密码" required>
             <PasswordField
               name="current-password"
               autoComplete="current-password"
               value={form.values.current}
               onValueChange={(current) => form.set({ current })}
             />
-          </Field>
+          </FormField>
         </Pair>
         <Pair>
           <div className="flex flex-col gap-2">
-            <Field
+            <FormField
               form={form}
               name="next"
               label="新密码"
@@ -69,17 +69,17 @@ export const ChangePassword = ({
                 value={form.values.next}
                 onValueChange={(next) => form.set({ next })}
               />
-            </Field>
+            </FormField>
             {form.values.next !== "" && <PasswordStrength {...strength(form.values.next)} />}
           </div>
-          <Field form={form} name="again" label="再输一次" required>
+          <FormField form={form} name="again" label="再输一次" required>
             <PasswordField
               name="new-password-again"
               autoComplete="new-password"
               value={form.values.again}
               onValueChange={(again) => form.set({ again })}
             />
-          </Field>
+          </FormField>
         </Pair>
       </>
     )}

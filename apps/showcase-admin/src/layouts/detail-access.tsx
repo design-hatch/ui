@@ -43,7 +43,7 @@ export const DetailAccess = ({ detail }: { detail: ContentDetailModel }) => (
     <Card title="每种权限能做什么">
       <Table
         label="每种权限能做什么"
-        bare
+        variant="plain"
         columns={[
           { key: "name", title: "操作", render: ({ name }) => name },
           ...PERMISSIONS.map((permission) => ({

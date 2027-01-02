@@ -1,18 +1,19 @@
 import { History } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
-import { DescriptionList } from "@ui/admin/description-list";
-import { Dialog } from "@ui/admin/dialog";
-import { EmptyState } from "@ui/admin/empty-state";
-import { useFocusKeep } from "@ui/admin/focus-return";
+import { DescriptionItem, DescriptionList } from "@ui/admin/description-list";
+import { Dialog, DialogClose } from "@ui/admin/dialog";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { PageHeader } from "@ui/admin/page-header";
+import { PageState } from "@ui/admin/page-state";
 import { Pagination } from "@ui/admin/pagination";
-import { Progress } from "@ui/admin/progress";
+import { ProgressBar } from "@ui/admin/progress-bar";
 import { StatusDot, type StatusDotTone } from "@ui/admin/status-dot";
-import { Table, type TableColumn } from "@ui/admin/table";
-import { ActionsCell, DateCell, NameCell, PersonCell } from "@ui/admin/table-cells";
+import { Table, TableFooter, type TableColumn } from "@ui/admin/table";
+import { ActionsCell, DateCell, NameCell } from "@ui/admin/table-cells";
 import { Tabs } from "@ui/admin/tabs";
 import { Tag } from "@ui/admin/tag";
+import { PersonCell } from "../components/person-cell";
 import type { TaskActions } from "./task-panel";
 import { isActive, percentOf, type TaskRecord, type TaskState } from "./task-store.ts";
 import { usePaged } from "./use-paged";
@@ -53,7 +54,8 @@ export function TaskRecords({ tasks, ...actions }: TaskActions & { tasks: readon
       width: 176,
       render: (task) => (
         <span className="flex w-full items-center gap-2">
-          <Progress
+          <ProgressBar
+            hideLabel
             label={`${task.name}的进度`}
             value={percentOf(task)}
             className="min-w-0 flex-1"
@@ -88,7 +90,6 @@ export function TaskRecords({ tasks, ...actions }: TaskActions & { tasks: readon
               key={label}
               variant="ghost"
               size="sm"
-              flush
               aria-label={`${label}，${task.name}`}
               onClick={run}
             >
@@ -126,14 +127,14 @@ export function TaskRecords({ tasks, ...actions }: TaskActions & { tasks: readon
 
   return (
     <>
-      <PageHeader type="list" title="任务记录" />
+      <PageHeader variant="bar" title="任务记录" />
       <Tabs
-        band
+        variant="bar"
         label="任务状态"
         items={[
-          { value: "all", label: "全部", count: tasks.length },
-          { value: "active", label: "进行中", count: count("active") },
-          { value: "failed", label: "失败", count: count("failed") },
+          { value: "all", label: "全部", badge: tasks.length },
+          { value: "active", label: "进行中", badge: count("active") },
+          { value: "failed", label: "失败", badge: count("failed") },
         ]}
         value={show}
         onValueChange={setShow}
@@ -148,10 +149,10 @@ export function TaskRecords({ tasks, ...actions }: TaskActions & { tasks: readon
           scrollKey={scrollKey}
           empty={
             found.length === 0 ? (
-              <EmptyState
+              <PageState
                 icon={History}
                 title={show === "failed" ? "没有失败的任务" : "没有正在进行的任务"}
-                description="导入和导出的进度会列在这里。"
+                message="导入和导出的进度会列在这里。"
               />
             ) : undefined
           }
@@ -159,7 +160,7 @@ export function TaskRecords({ tasks, ...actions }: TaskActions & { tasks: readon
         />
       </div>
       {found.length > 0 && (
-        <div className="shrink-0 border-t border-ui-border-default px-6 py-3">
+        <TableFooter>
           <Pagination
             page={page}
             onPageChange={setPage}
@@ -167,7 +168,7 @@ export function TaskRecords({ tasks, ...actions }: TaskActions & { tasks: readon
             pageSize={pageSize}
             onPageSizeChange={setPageSize}
           />
-        </div>
+        </TableFooter>
       )}
       <Dialog
         open={reading}
@@ -177,11 +178,9 @@ export function TaskRecords({ tasks, ...actions }: TaskActions & { tasks: readon
         focusAfterClose={() =>
           tasks.find(({ id }) => id === asked?.id)?.state === "error" ? undefined : table.current
         }
-        footer={
+        actions={
           <>
-            <Button variant="outline" onClick={() => setReading(false)}>
-              关闭
-            </Button>
+            <DialogClose>关闭</DialogClose>
             <Button
               onClick={() => {
                 if (asked) actions.onRestart(asked);
@@ -194,18 +193,14 @@ export function TaskRecords({ tasks, ...actions }: TaskActions & { tasks: readon
         }
       >
         {asked && (
-          <DescriptionList
-            columns={1}
-            items={[
-              { label: "原因", value: asked.reason },
-              {
-                label: "做到哪了",
-                value: `${asked.done.toLocaleString("en-US")} / ${asked.total.toLocaleString("en-US")} 行`,
-              },
-              { label: "发起人", value: asked.by },
-              { label: "开始时间", value: asked.started },
-            ]}
-          />
+          <DescriptionList columns={1}>
+            <DescriptionItem label="原因">{asked.reason}</DescriptionItem>
+            <DescriptionItem label="做到哪了">
+              {`${asked.done.toLocaleString("en-US")} / ${asked.total.toLocaleString("en-US")} 行`}
+            </DescriptionItem>
+            <DescriptionItem label="发起人">{asked.by}</DescriptionItem>
+            <DescriptionItem label="开始时间">{asked.started}</DescriptionItem>
+          </DescriptionList>
         )}
       </Dialog>
     </>

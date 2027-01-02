@@ -50,7 +50,7 @@ export function FilterBarDemo() {
     </div>
   );
   return (
-    <TableToolbar framed>
+    <TableToolbar variant="plain">
       <SearchField value={query} onValueChange={setQuery} placeholder="搜索名称" className="w-60" />
       <FilterBar
         className="w-full"

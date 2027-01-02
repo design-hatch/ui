@@ -4,7 +4,9 @@ import { DatePanel, type DateRange } from "@ui/admin/date-panel";
 import { Row } from "../../row";
 
 const Card = ({ children }: { children: ReactNode }) => (
-  <div className="max-w-full rounded-ui-md bg-ui-bg-raised shadow-ui-lg">{children}</div>
+  <div className="max-w-full rounded-ui-md bg-ui-bg-raised ground-ui-raised shadow-ui-lg">
+    {children}
+  </div>
 );
 
 /** 设计稿里的今天是 2026-12-23；这里跟着真的今天走 */

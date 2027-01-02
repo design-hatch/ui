@@ -96,7 +96,7 @@ export function RolePermissions({
   };
   const { switchTo, guard } = useSwitchGuard(changes > 0, () => setDraft(current.permissions), {
     title: `不保存“${current.name}”的修改？`,
-    description: `改了 ${changes} 处还没有保存，继续的话会丢失。`,
+    message: `改了 ${changes} 处还没有保存，继续的话会丢失。`,
   });
 
   const save = async () => {
@@ -184,7 +184,7 @@ export function RolePermissions({
   return (
     <>
       <PageHeader
-        type="list"
+        variant="bar"
         title="角色权限"
         actions={
           <>
@@ -228,7 +228,7 @@ export function RolePermissions({
                     <span className="flex w-full items-center gap-2">
                       <span
                         className={cx(
-                          "min-w-0 flex-1 truncate text-ui-md font-medium",
+                          "min-w-0 flex-1 truncate text-ui-md font-ui-medium",
                           active ? "text-ui-brand-text" : "text-ui-text-primary",
                         )}
                       >
@@ -254,7 +254,7 @@ export function RolePermissions({
           <div className="flex h-14 shrink-0 items-center gap-2 px-5">
             <h2
               id="role-title"
-              className="min-w-0 truncate text-ui-lg font-semibold text-ui-text-primary"
+              className="min-w-0 truncate text-ui-lg font-ui-semibold text-ui-text-primary"
             >
               {current.name}
             </h2>
@@ -277,7 +277,7 @@ export function RolePermissions({
           <div className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-5">
             {current.locked && <Banner tone="info" title={current.locked} />}
             <Table
-              bare
+              variant="plain"
               label={`${current.name}的权限`}
               columns={columns}
               rows={modules}
@@ -285,7 +285,7 @@ export function RolePermissions({
               className="shrink-0"
             />
             <div className="flex flex-col gap-2">
-              <h3 className="text-ui-md font-medium text-ui-text-primary">能看到哪些数据</h3>
+              <h3 className="text-ui-md font-ui-medium text-ui-text-primary">能看到哪些数据</h3>
               <RadioGroup
                 aria-label="能看到哪些数据"
                 layout="horizontal"

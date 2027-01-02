@@ -23,7 +23,13 @@ export function TextFieldDemo() {
       </Row>
       <Row label="图标、前后缀">
         <TextField aria-label="邮箱" icon={Mail} placeholder="name@example.com" className="w-60" />
-        <TextField aria-label="金额" prefix="¥" suffix="元" placeholder="0.00" className="w-50" />
+        <TextField
+          aria-label="金额"
+          leading="¥"
+          trailing="元"
+          placeholder="0.00"
+          className="w-50"
+        />
       </Row>
       <Row label="状态">
         <TextField aria-label="错误" error defaultValue="zhangsan@" className="w-50" />

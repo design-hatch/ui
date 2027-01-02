@@ -2,8 +2,9 @@ import { useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import { Popconfirm } from "@ui/admin/popconfirm";
 import { Table } from "@ui/admin/table";
-import { ActionsCell, PersonCell } from "@ui/admin/table-cells";
+import { ActionsCell } from "@ui/admin/table-cells";
 import { toast } from "@ui/admin/toast";
+import { PersonCell } from "../../components/person-cell";
 import { Row } from "../../row";
 
 const wait = () => new Promise<void>((resolve) => setTimeout(resolve, 1200));
@@ -18,7 +19,7 @@ export function PopconfirmDemo() {
         <Popconfirm
           trigger={<Button variant="outline">停用</Button>}
           title="停用这个账号？"
-          description="停用后不能登录，数据会保留。"
+          message="停用后不能登录，数据会保留。"
           confirmLabel="停用"
           onConfirm={async () => {
             await wait();
@@ -45,7 +46,7 @@ export function PopconfirmDemo() {
         <Table
           ref={table}
           label="成员"
-          framed
+          variant="outline"
           className="w-120"
           rowKey={(name) => name}
           rows={members}
@@ -59,13 +60,13 @@ export function PopconfirmDemo() {
                 <ActionsCell>
                   <Popconfirm
                     trigger={
-                      <Button variant="ghost" size="sm" flush>
+                      <Button variant="ghost" size="sm">
                         移出
                       </Button>
                     }
                     align="end"
                     title={`把${name}移出这个组？`}
-                    description="移出后看不到组里的内容，账号会保留。"
+                    message="移出后看不到组里的内容，账号会保留。"
                     confirmLabel="移出"
                     focusAfterConfirm={table}
                     onConfirm={async () => {

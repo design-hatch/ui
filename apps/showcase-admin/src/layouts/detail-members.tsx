@@ -1,20 +1,21 @@
 import { UserPlus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
-import { Dialog } from "@ui/admin/dialog";
+import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
 import { DropdownMenu, MenuChoices } from "@ui/admin/dropdown-menu";
-import { EmptyState } from "@ui/admin/empty-state";
-import { useFocusKeep } from "@ui/admin/focus-return";
-import { FormItem } from "@ui/admin/form-item";
+import { useFocusKeep } from "@ui/base-web/focus-return";
+import { Field } from "@ui/admin/field";
 import { MultiSelect } from "@ui/admin/multi-select";
 import { Pagination } from "@ui/admin/pagination";
 import { Popconfirm } from "@ui/admin/popconfirm";
 import { SearchField } from "@ui/admin/search-field";
 import { SelectField } from "@ui/admin/select-field";
 import { Table, type TableColumn } from "@ui/admin/table";
-import { ActionsCell, DateCell, PersonCell } from "@ui/admin/table-cells";
+import { ActionsCell, DateCell } from "@ui/admin/table-cells";
 import { Tag } from "@ui/admin/tag";
 import { toast } from "@ui/admin/toast";
+import { PersonCell } from "../components/person-cell";
+import { NoResult } from "../components/page-states";
 import { attempt, type Request, wait } from "./attempt";
 import { useLeaveGuard } from "./leave-dialog";
 import { matchesPerson } from "./members";
@@ -171,7 +172,7 @@ export function DetailMembers({
           <DropdownMenu
             align="end"
             trigger={
-              <Button variant="ghost" size="sm" flush aria-label={`改${member.name}的权限`}>
+              <Button variant="ghost" size="sm" aria-label={`改${member.name}的权限`}>
                 改权限
               </Button>
             }
@@ -185,12 +186,12 @@ export function DetailMembers({
           <Popconfirm
             align="end"
             trigger={
-              <Button variant="ghost" size="sm" flush aria-label={`移除${member.name}`}>
+              <Button variant="ghost" size="sm" aria-label={`移除${member.name}`}>
                 移除
               </Button>
             }
             title={`移除${member.name}？`}
-            description="移除后不能再打开这条内容，写过的评论会留下。"
+            message="移除后不能再打开这条内容，写过的评论会留下。"
             confirmLabel="移除"
             onConfirm={() => remove(member)}
             focusAfterConfirm={table}
@@ -211,7 +212,7 @@ export function DetailMembers({
           className="min-w-40 flex-1 md:max-w-60"
         />
         <SelectField
-          prefix="权限"
+          label="权限"
           options={FILTERS}
           value={model.permission}
           onValueChange={model.setPermission}
@@ -230,18 +231,17 @@ export function DetailMembers({
         <Table
           ref={table}
           label="成员"
-          framed
+          variant="outline"
           density="lg"
           columns={columns}
           rows={paged.shown}
           rowKey={({ id }) => id}
           empty={
             found.length === 0 && (
-              <EmptyState
-                type="noresult"
+              <NoResult
                 title="没有符合条件的成员"
-                description="换个条件，或清空筛选后再看。"
-                action={
+                message="换个条件，或清空筛选后再看。"
+                actions={
                   <Button variant="outline" onClick={model.clear}>
                     清空筛选
                   </Button>
@@ -295,15 +295,18 @@ function AddMembersDialog({
     setPermission("可查看");
     setError(undefined);
   };
-  const { leave, guard } = useLeaveGuard(ids.length > 0, close);
+  const { leave, submitting, guard } = useLeaveGuard(ids.length > 0, close);
   const submit = async () => {
-    if (busy) return;
-    if (ids.length === 0) return setError("请选择要添加的人");
+    if (busy) return false;
+    if (ids.length === 0) {
+      setError("请选择要添加的人");
+      return false;
+    }
     setBusy(true);
     const reason = await attempt(() => onAdd(ids, permission));
     setBusy(false);
-    if (reason) setError(reason);
-    else close();
+    setError(reason);
+    return !reason;
   };
   return (
     <Dialog
@@ -311,19 +314,15 @@ function AddMembersDialog({
       onOpenChange={leave}
       title="添加成员"
       busy={busy}
-      onSubmit={submit}
-      footer={
+      onSubmit={submitting(submit)}
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={leave}>
-            取消
-          </Button>
-          <Button type="submit" loading={busy}>
-            添加
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit>添加</DialogSubmit>
         </>
       }
     >
-      <FormItem label="成员" required error={error}>
+      <Field label="成员" required error={error}>
         <MultiSelect
           options={people.map(({ id, name, email }) => ({
             value: id,
@@ -338,15 +337,15 @@ function AddMembersDialog({
           placeholder="选择成员"
           disabled={busy}
         />
-      </FormItem>
-      <FormItem label="权限" required>
+      </Field>
+      <Field label="权限" required>
         <SelectField
           options={CHOICES}
           value={permission}
           onValueChange={setPermission}
           disabled={busy}
         />
-      </FormItem>
+      </Field>
       {guard}
     </Dialog>
   );

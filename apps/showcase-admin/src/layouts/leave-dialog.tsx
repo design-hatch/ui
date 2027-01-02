@@ -1,10 +1,13 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "@ui/admin/confirm-dialog";
+import type { DialogProps } from "@ui/admin/dialog";
+
+type Submit = NonNullable<DialogProps["onSubmit"]>;
 
 type Words = {
   title?: string;
   /** 写清会丢什么 */
-  description?: string;
+  message?: string;
   /** 留下来接着填 */
   stay?: string;
   leave?: string;
@@ -17,7 +20,7 @@ export const LeaveDialog = ({
   onLeave,
   onClosed,
   title = "离开这一页？",
-  description = "还有修改没有保存，离开后会丢失。",
+  message = "还有修改没有保存，离开后会丢失。",
   stay = "继续填写",
   leave = "离开",
 }: Words & {
@@ -32,7 +35,7 @@ export const LeaveDialog = ({
     open={open}
     onOpenChange={onClose}
     title={title}
-    description={description}
+    message={message}
     cancelLabel={stay}
     confirmLabel={leave}
     onConfirm={onLeave}
@@ -41,21 +44,37 @@ export const LeaveDialog = ({
 );
 
 /**
- * 弹窗和抽屉用：填了一半要关时先问一声。leave 代替直接关，guard 写在弹窗或抽屉里面，才会叠在它上面。
- * words 换掉默认的几句话
+ * 弹窗和抽屉用：填了一半要关时先问一声。leave 传给 onOpenChange；onSubmit 外面包一层 submitting，
+ * 提交成功后那一次关闭就不问了；guard 写在弹窗或抽屉里面，才会叠在它上面。
+ * close 里清掉填的内容。words 换掉默认的几句话
  */
 export function useLeaveGuard(
   dirty: boolean,
   close: () => void,
   words: Words = {},
-): { leave: () => void; guard: ReactNode } {
+): { leave: () => void; submitting: (submit: Submit) => Submit; guard: ReactNode } {
   const [asking, setAsking] = useState(false);
+  /** 刚提交成功，对话框马上会自己关 */
+  const sent = useRef(false);
+  // 内容清掉、换成新的以后重新算
+  useEffect(() => {
+    if (!dirty) sent.current = false;
+  }, [dirty]);
   return {
-    leave: () => (dirty ? setAsking(true) : close()),
+    leave: () => {
+      if (dirty && !sent.current) return setAsking(true);
+      sent.current = false;
+      close();
+    },
+    submitting: (submit) => async (data) => {
+      const result = await submit(data);
+      sent.current = result !== false;
+      return result;
+    },
     guard: (
       <LeaveDialog
         title="放弃填写的内容？"
-        description="还没有保存，关闭后填好的内容会丢失。"
+        message="还没有保存，关闭后填好的内容会丢失。"
         leave="放弃"
         {...words}
         open={asking}
@@ -90,7 +109,7 @@ export function useSwitchGuard(
     guard: (
       <LeaveDialog
         title="不保存刚才的修改？"
-        description="还有修改没有保存，继续的话会丢失。"
+        message="还有修改没有保存，继续的话会丢失。"
         stay="继续修改"
         leave="不保存"
         {...shown}

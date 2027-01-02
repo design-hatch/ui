@@ -5,6 +5,7 @@ import { cx } from "../common/lib.ts";
 export const checkBox = (on: boolean, disabled: boolean, invalid = false) =>
   cx(
     "inline-flex size-4 shrink-0 items-center justify-center rounded-ui-sm text-ui-brand-on-solid transition-[background-color,box-shadow] duration-ui-fast forced-colors:border",
+    disabled && "forced-colors:border-[GrayText] forced-colors:text-[GrayText]",
     on
       ? disabled
         ? "bg-ui-control-off"

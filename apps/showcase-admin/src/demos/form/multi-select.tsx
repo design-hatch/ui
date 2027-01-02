@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "@ui/admin/button";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { MultiSelect } from "@ui/admin/multi-select";
 import { Slider } from "@ui/admin/slider";
 import { Row } from "../../row";
@@ -66,14 +66,16 @@ export function MultiSelectDemo() {
       </Row>
       <Row label="筛选用，点确定才生效">
         <MultiSelect
-          prefix="小组"
+          variant="filter"
+          label="小组"
           options={GROUPS}
           value={filter}
           onValueChange={setFilter}
           className="w-40"
         />
         <MultiSelect
-          prefix="成员"
+          variant="filter"
+          label="成员"
           searchable
           options={MEMBERS}
           value={members}
@@ -92,7 +94,7 @@ export function MultiSelectDemo() {
         />
         <MultiSelect
           size="lg"
-          prefix=""
+          variant="filter"
           aria-label="小组"
           placeholder="全部小组"
           options={GROUPS}
@@ -116,7 +118,7 @@ export function MultiSelectDemo() {
         </div>
       </Row>
       <Row label="表单项里">
-        <FormItem
+        <Field
           label="可见范围"
           required
           description="选中的小组能看到这份内容"
@@ -124,13 +126,13 @@ export function MultiSelectDemo() {
           className="w-75"
         >
           <MultiSelect options={GROUPS} value={required} onValueChange={setRequired} />
-        </FormItem>
+        </Field>
         <Button variant="outline" onClick={() => setTried(true)}>
           提交
         </Button>
-        <FormItem label="所属小组" disabled className="w-75">
+        <Field label="所属小组" disabled className="w-75">
           <MultiSelect options={GROUPS} value={many} onValueChange={setMany} />
-        </FormItem>
+        </Field>
       </Row>
       <Row label="状态">
         <MultiSelect

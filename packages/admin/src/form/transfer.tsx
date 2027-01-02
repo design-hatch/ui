@@ -7,14 +7,10 @@ import { type ComponentProps, memo, type ReactNode, useId, useMemo, useState } f
 import { CheckMark } from "../parts/check-mark.tsx";
 import { Checkbox } from "./checkbox.tsx";
 import { listRow } from "../parts/floating.ts";
-import {
-  FormItemError,
-  InFormItem,
-  useFieldDisabled,
-  useFieldError,
-} from "../parts/form-item-context.ts";
+import { useDisabled } from "../parts/disabled.ts";
+import { FieldError, InField, useFieldError } from "../parts/field-context.ts";
 import { IconButton } from "../basic/icon-button.tsx";
-import { cx, isComposing } from "../common/lib.ts";
+import { cx, isComposing, mergeClasses } from "../common/lib.ts";
 import { PanelNoMatch, PanelNotice } from "../parts/panel-notice.tsx";
 import { SearchField } from "./search-field.tsx";
 import { useFilterText } from "../parts/use-filter-text.ts";
@@ -37,6 +33,8 @@ export type TransferProps = {
   titles?: readonly [from: string, to: string];
   /** 例如“搜索成员” */
   searchPlaceholder?: string;
+  /** 两栏空着时各写什么 */
+  emptyTexts?: readonly [from: string, to: string];
   /** 放在表单项里不用传，跟着表单项的错误走 */
   error?: boolean;
   disabled?: boolean;
@@ -58,13 +56,14 @@ export function Transfer({
   onValueChange,
   titles = ["可选", "已选"],
   searchPlaceholder = "搜索",
+  emptyTexts = ["没有可选的了", "还没有选择"],
   error,
   disabled: own,
   name,
   className,
   "aria-label": label,
 }: TransferProps) {
-  const disabled = useFieldDisabled(own);
+  const disabled = useDisabled(own);
   const invalid = useFieldError(error);
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
   /** 读屏念的，例如“已移到已选 3 项” */
@@ -114,7 +113,7 @@ export function Transfer({
           aria-label={label}
           aria-labelledby={label ? undefined : labelledBy}
           aria-describedby={describedBy}
-          className={cx("@container relative w-full min-w-0", className)}
+          className={mergeClasses("@container relative w-full min-w-0", className)}
         >
           {/* 整个穿梭框才是表单项里的控件，里面的搜索框、全选都不是 */}
           <Apart>
@@ -123,7 +122,7 @@ export function Transfer({
                 {...side}
                 title={titles[0]}
                 options={from}
-                empty="没有可选的了"
+                empty={emptyTexts[0]}
                 onCheckedChange={(next) => check(from, next)}
               />
               <div className="flex gap-2 @xl:flex-col">
@@ -153,7 +152,7 @@ export function Transfer({
                 {...side}
                 title={titles[1]}
                 options={to}
-                empty="还没有选择"
+                empty={emptyTexts[1]}
                 onCheckedChange={(next) => check(to, next)}
               />
             </div>
@@ -172,11 +171,11 @@ export function Transfer({
 
 /** 里面的控件和外面的表单项隔开，不跟着变红，也不被念成表单项的标签 */
 const Apart = ({ children }: { children: ReactNode }) => (
-  <InFormItem.Provider value={false}>
-    <FormItemError.Provider value={false}>
+  <InField.Provider value={false}>
+    <FieldError.Provider value={false}>
       <Field.Root className="contents">{children}</Field.Root>
-    </FormItemError.Provider>
-  </InFormItem.Provider>
+    </FieldError.Provider>
+  </InField.Provider>
 );
 
 type SideProps = {
@@ -224,7 +223,7 @@ function Side({
   return (
     <div
       className={cx(
-        "relative flex h-80 w-full min-w-0 flex-col overflow-hidden rounded-ui-md bg-ui-bg-surface inset-ring @xl:max-w-70 forced-colors:border",
+        "relative flex h-80 w-full min-w-0 flex-col overflow-hidden rounded-ui-md bg-ui-bg-surface ground-ui-surface inset-ring @xl:max-w-70 forced-colors:border",
         invalid ? "inset-ring-ui-error-solid" : "inset-ring-ui-border-default",
       )}
     >
@@ -236,7 +235,7 @@ function Side({
           onCheckedChange={toggleAll}
           className="min-w-0 flex-1"
         >
-          <span className="font-medium">
+          <span className="font-ui-medium">
             <span className="sr-only">全选</span>
             {title}
           </span>

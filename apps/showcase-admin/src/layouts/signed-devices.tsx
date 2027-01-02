@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import { Card } from "@ui/admin/card";
 import { ConfirmDialog } from "@ui/admin/confirm-dialog";
+import { ListGroup, ListRow } from "@ui/admin/list-item";
 import { Tag } from "@ui/admin/tag";
 import { toast } from "@ui/admin/toast";
 import { attempt, type Request } from "./attempt";
@@ -45,53 +46,52 @@ export function SignedDevices({
   };
   return (
     <Card title="登录的设备">
-      <ul
-        ref={list}
-        tabIndex={-1}
-        aria-label="登录的设备"
-        className="flex flex-col gap-4 outline-none"
-      >
+      <ListGroup ref={list} tabIndex={-1} label="登录的设备" className="gap-4 outline-none">
         {devices.map((device) => {
           const Icon = ICONS[device.type];
           return (
-            <li key={device.id} className="flex items-center gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-ui-md bg-ui-bg-sunken text-ui-text-secondary">
-                <Icon size={20} />
-              </span>
-              <div className="flex min-w-0 flex-1 flex-col">
-                <p className="truncate text-ui-md font-medium text-ui-text-primary">
-                  {device.name}
-                </p>
-                <p className="truncate text-ui-sm text-ui-text-secondary">
-                  {device.place} · {device.used ? dayText(device.used, now) : "现在"}
-                </p>
-              </div>
-              {device.used ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  aria-label={`退出${device.name}`}
-                  onClick={() => {
-                    setLeaving(device);
-                    setAsking(true);
-                  }}
-                >
-                  退出
-                </Button>
-              ) : (
-                <Tag size="sm" tone="success">
-                  当前设备
-                </Tag>
-              )}
-            </li>
+            <ListRow
+              key={device.id}
+              leading={
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-ui-md bg-ui-bg-sunken text-ui-text-secondary">
+                  <Icon size={20} />
+                </span>
+              }
+              trailing={
+                device.used ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    aria-label={`退出${device.name}`}
+                    onClick={() => {
+                      setLeaving(device);
+                      setAsking(true);
+                    }}
+                  >
+                    退出
+                  </Button>
+                ) : (
+                  <Tag size="sm" tone="success">
+                    当前设备
+                  </Tag>
+                )
+              }
+              className="items-center p-0"
+              classNames={{ content: "gap-0" }}
+            >
+              <p className="truncate font-ui-medium">{device.name}</p>
+              <p className="truncate text-ui-sm text-ui-text-secondary">
+                {device.place} · {device.used ? dayText(device.used, now) : "现在"}
+              </p>
+            </ListRow>
           );
         })}
-      </ul>
+      </ListGroup>
       <ConfirmDialog
         open={asking}
         onOpenChange={setAsking}
         title={`退出“${leaving?.name}”？`}
-        description="这台设备要重新登录才能接着用，上面没保存的内容会丢失。"
+        message="这台设备要重新登录才能接着用，上面没保存的内容会丢失。"
         confirmLabel="退出"
         onConfirm={signOut}
         focusAfterConfirm={list}

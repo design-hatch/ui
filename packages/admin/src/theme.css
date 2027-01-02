@@ -3,3 +3,37 @@
 /* 位置从本文件算起：仓库里是 src/，装进应用后是包里的 dist/，应用不用另外配置 */
 @source "./**/*.{js,ts,tsx}";
 @source not "./**/*.d.ts";
+
+/* 只有管理后台用的高度和宽度。控件的高度各端共用，见 --height-ui-control-* */
+@theme static {
+  /* 表格的行，density 是 md、sm、lg */
+  --height-ui-table-row: 48px;
+  --height-ui-table-row-sm: 40px;
+  --height-ui-table-row-lg: 56px;
+  --height-ui-table-head: 40px;
+  /* 通栏的条：顶部栏、页头、工具条、批量操作栏。手机上的顶部栏是 56，不跟着变 */
+  --height-ui-bar: 48px;
+  /* 侧边菜单展开、收起时 */
+  --width-ui-side-menu: 240px;
+  --width-ui-side-menu-collapsed: 64px;
+}
+
+/* 骨架的颜色和别的端不同：深色下比底色亮，不是凹下去的 */
+@layer base {
+  :root,
+  .dark {
+    --ui-skeleton-bg: var(--color-ui-border-subtle);
+  }
+}
+
+@utility ground-ui-page {
+  --ui-skeleton-bg: var(--color-ui-border-subtle);
+}
+
+@utility ground-ui-surface {
+  --ui-skeleton-bg: var(--color-ui-border-subtle);
+}
+
+@utility ground-ui-raised {
+  --ui-skeleton-bg: var(--color-ui-border-default);
+}

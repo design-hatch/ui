@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Button } from "@ui/admin/button";
-import { EmptyState } from "@ui/admin/empty-state";
 import { Legend } from "@ui/admin/legend";
 import { LineChart } from "@ui/admin/line-chart";
+import { LoadFailed } from "../../components/page-states";
 import { Row } from "../../row";
 import { CHANNELS, EDGES, MONTHS, monthOf } from "../../samples/chart";
 import { ChartBox } from "../../samples/chart-box";
@@ -94,10 +94,9 @@ export function LineChartDemo() {
             label="访问量"
             data={[]}
             empty={
-              <EmptyState
-                type="error"
+              <LoadFailed
                 size="sm"
-                action={
+                actions={
                   <Button size="sm" variant="outline">
                     重试
                   </Button>

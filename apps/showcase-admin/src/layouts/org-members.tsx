@@ -4,20 +4,22 @@ import { BulkActionBar } from "@ui/admin/bulk-action-bar";
 import { Button } from "@ui/admin/button";
 import { ConfirmDialog, type ConfirmDialogProps } from "@ui/admin/confirm-dialog";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/admin/dropdown-menu";
-import { EmptyState } from "@ui/admin/empty-state";
-import { useFocusKeep } from "@ui/admin/focus-return";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { IconButton } from "@ui/admin/icon-button";
 import { PageHeader } from "@ui/admin/page-header";
+import { PageState } from "@ui/admin/page-state";
 import { Pagination } from "@ui/admin/pagination";
 import { SearchField } from "@ui/admin/search-field";
 import { SelectField } from "@ui/admin/select-field";
 import { StatusDot } from "@ui/admin/status-dot";
-import { Table, type TableColumn } from "@ui/admin/table";
-import { ActionsCell, DateCell, PersonCell } from "@ui/admin/table-cells";
+import { Table, TableFooter, type TableColumn } from "@ui/admin/table";
+import { ActionsCell, DateCell } from "@ui/admin/table-cells";
 import { TableToolbar } from "@ui/admin/table-toolbar";
 import { Tabs } from "@ui/admin/tabs";
 import { Tag } from "@ui/admin/tag";
 import { toast } from "@ui/admin/toast";
+import { PersonCell } from "../components/person-cell";
+import { NoResult } from "../components/page-states";
 import { attempt, type Request } from "./attempt";
 import { dayText } from "./day-text.ts";
 import { ExportDialog, type ExportField, type ExportRequest } from "./export-dialog";
@@ -67,7 +69,7 @@ const optionsOf = (names: readonly string[]) => [
   ...names.map((name) => ({ value: name, label: name })),
 ];
 
-type Asked = Pick<ConfirmDialogProps, "type" | "title" | "description" | "confirmLabel"> & {
+type Asked = Pick<ConfirmDialogProps, "type" | "title" | "message" | "confirmLabel"> & {
   run: () => Promise<boolean>;
   /** 做完以后打开它的按钮还在，焦点回到按钮上。不传时放到表格上 */
   stays?: boolean;
@@ -190,7 +192,7 @@ export function OrgMembers({
     if (refuse(targets, "停用")) return;
     ask({
       title: targets.length === 1 ? `停用${whoOf(targets)}？` : `停用 ${targets.length} 位成员？`,
-      description: "会马上退出登录，不能再进来。创建的内容和记录都保留，以后可以重新启用。",
+      message: "会马上退出登录，不能再进来。创建的内容和记录都保留，以后可以重新启用。",
       confirmLabel: "停用",
       // 单独停用时那一行还在，按钮换成“启用”；批量栏做完会收起
       stays: !many,
@@ -210,7 +212,7 @@ export function OrgMembers({
     ask({
       type: "danger",
       title: `移除${whoOf(targets)}？`,
-      description: "移除后不能再登录，角色和部门也会清掉。他们创建的内容会留下。",
+      message: "移除后不能再登录，角色和部门也会清掉。他们创建的内容会留下。",
       confirmLabel: "移除",
       run: async () => {
         const done = await leave(targets, "移除", () => requests.remove(idsOf(targets)));
@@ -229,7 +231,7 @@ export function OrgMembers({
         targets.length === 1
           ? `撤回给${whoOf(targets)}的邀请？`
           : `撤回 ${targets.length} 位的邀请？`,
-      description: "邮件里的链接会马上失效。以后想让对方加入，要重新邀请。",
+      message: "邮件里的链接会马上失效。以后想让对方加入，要重新邀请。",
       confirmLabel: "撤回邀请",
       run: async () => {
         const reason = await work(targets, () => requests.remove(idsOf(targets)));
@@ -315,7 +317,6 @@ export function OrgMembers({
     <Button
       variant="ghost"
       size="sm"
-      flush
       aria-label={`${label}${calledOf(person)}`}
       loading={loading}
       onClick={run}
@@ -421,7 +422,7 @@ export function OrgMembers({
   return (
     <>
       <PageHeader
-        type="list"
+        variant="bar"
         title="成员"
         actions={
           <>
@@ -438,12 +439,12 @@ export function OrgMembers({
         }
       />
       <Tabs
-        band
+        variant="bar"
         label="成员状态"
         items={[
-          { value: "all", label: "全部", count: people.length },
-          { value: "pending", label: "待加入", count: countOf("pending") },
-          { value: "stopped", label: "已停用", count: countOf("stopped") },
+          { value: "all", label: "全部", badge: people.length },
+          { value: "pending", label: "待加入", badge: countOf("pending") },
+          { value: "stopped", label: "已停用", badge: countOf("stopped") },
         ]}
         value={filter.show}
         onValueChange={(show) => refilter({ show })}
@@ -457,14 +458,14 @@ export function OrgMembers({
           className="w-60"
         />
         <SelectField
-          prefix="部门"
+          label="部门"
           options={optionsOf(departments)}
           value={filter.department}
           onValueChange={(department) => refilter({ department })}
           className="w-34"
         />
         <SelectField
-          prefix="角色"
+          label="角色"
           options={optionsOf(roles)}
           value={filter.role}
           onValueChange={(role) => refilter({ role })}
@@ -483,21 +484,20 @@ export function OrgMembers({
           scrollKey={scrollKey}
           empty={
             found.length > 0 ? undefined : inTab > 0 ? (
-              <EmptyState
-                type="noresult"
+              <NoResult
                 title="没有符合条件的成员"
-                description="换个条件，或清空筛选后再看。"
-                action={
+                message="换个条件，或清空筛选后再看。"
+                actions={
                   <Button variant="outline" onClick={() => clear()}>
                     清空筛选
                   </Button>
                 }
               />
             ) : (
-              <EmptyState
+              <PageState
                 icon={Users}
                 title={filter.show === "pending" ? "没有待加入的成员" : "没有停用的成员"}
-                description={
+                message={
                   filter.show === "pending"
                     ? "发出邀请后，还没加入的会列在这里。"
                     : "停用的成员会列在这里，可以重新启用。"
@@ -509,33 +509,32 @@ export function OrgMembers({
         />
       </div>
       {found.length > 0 && (
-        <div className="relative shrink-0 border-t border-ui-border-default px-6 py-3">
-          <BulkActionBar
-            count={chosen.length}
-            onClear={() => setSelected(NONE)}
-            className="absolute bottom-[calc(100%+17px)] left-1/2 z-20 -translate-x-1/2"
-          >
-            {filter.show === "pending" ? (
-              <>
-                {bulk("重新发送", () => resend(chosen))}
-                {bulk("撤回邀请", () => askWithdraw(chosen), true)}
-              </>
-            ) : filter.show === "stopped" ? (
-              <>
-                {bulk("导出", () => setOpen("export"))}
-                {bulk("启用", () => start(chosen))}
-              </>
-            ) : (
-              <>
-                {bulk("导出", () => setOpen("export"))}
-                {bulk("停用", () =>
-                  enabled.length > 0
-                    ? askStop(enabled, true)
-                    : toast.text("选中的成员都没有在用，不用停用"),
-                )}
-              </>
-            )}
-          </BulkActionBar>
+        <TableFooter
+          bulkActions={
+            <BulkActionBar count={chosen.length} onClear={() => setSelected(NONE)}>
+              {filter.show === "pending" ? (
+                <>
+                  {bulk("重新发送", () => resend(chosen))}
+                  {bulk("撤回邀请", () => askWithdraw(chosen), true)}
+                </>
+              ) : filter.show === "stopped" ? (
+                <>
+                  {bulk("导出", () => setOpen("export"))}
+                  {bulk("启用", () => start(chosen))}
+                </>
+              ) : (
+                <>
+                  {bulk("导出", () => setOpen("export"))}
+                  {bulk("停用", () =>
+                    enabled.length > 0
+                      ? askStop(enabled, true)
+                      : toast.text("选中的成员都没有在用，不用停用"),
+                  )}
+                </>
+              )}
+            </BulkActionBar>
+          }
+        >
           <Pagination
             page={page}
             onPageChange={setPage}
@@ -543,7 +542,7 @@ export function OrgMembers({
             pageSize={pageSize}
             onPageSizeChange={setPageSize}
           />
-        </div>
+        </TableFooter>
       )}
       <InviteDialog
         open={open === "invite"}
@@ -586,7 +585,7 @@ export function OrgMembers({
         onOpenChange={setAsking}
         type={asked?.type}
         title={asked?.title ?? ""}
-        description={asked?.description}
+        message={asked?.message}
         confirmLabel={asked?.confirmLabel ?? ""}
         onConfirm={() => asked?.run()}
         focusAfterConfirm={asked?.stays ? undefined : table}

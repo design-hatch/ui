@@ -3,7 +3,7 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { type ReactNode, type RefObject, useRef, useState } from "react";
 import { Button } from "../basic/button.tsx";
-import { centerBox, overlayClass } from "./dialog.tsx";
+import { centerBox, overlayClass } from "../parts/dialog-shell.tsx";
 import { cx, isComposing } from "../common/lib.ts";
 import { StatusIcon } from "./status-icon.tsx";
 import { TextField } from "../form/text-field.tsx";
@@ -16,9 +16,11 @@ export type ConfirmDialogProps = {
   /** 写成问句，例如“删除 3 项内容？” */
   title: string;
   /** 写清会失去什么 */
-  description: ReactNode;
+  message: ReactNode;
   /** 影响特别大时，要求照着输入这几个字才能继续，通常是对象的名称 */
   typeToConfirm?: string;
+  /** 输入框上面的一句，默认“输入“某某”继续” */
+  typeLabel?: string;
   /** 写动作，例如“删除” */
   confirmLabel: string;
   cancelLabel?: string;
@@ -42,8 +44,9 @@ export function ConfirmDialog({
   onOpenChange,
   type = "normal",
   title,
-  description,
+  message,
   typeToConfirm,
+  typeLabel = `输入“${typeToConfirm}”继续`,
   confirmLabel,
   cancelLabel = "取消",
   onConfirm,
@@ -98,15 +101,15 @@ export function ConfirmDialog({
           <div className="flex gap-3">
             <StatusIcon tone={type === "danger" ? "error" : "warning"} size={24} />
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-              <AlertDialog.Title className="text-ui-lg font-semibold text-ui-text-primary">
+              <AlertDialog.Title className="text-ui-lg font-ui-semibold text-ui-text-primary">
                 {title}
               </AlertDialog.Title>
               <AlertDialog.Description className="text-ui-md text-ui-text-secondary">
-                {description}
+                {message}
               </AlertDialog.Description>
               {typeToConfirm !== undefined && (
                 <label className="flex flex-col gap-1.5 pt-2 text-ui-sm text-ui-text-primary">
-                  输入“{typeToConfirm}”继续
+                  {typeLabel}
                   <TextField
                     ref={input}
                     value={typed}

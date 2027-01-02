@@ -9,7 +9,7 @@ export function ColorPanelDemo() {
   return (
     <>
       <Row label="带预设色">
-        <div className="rounded-ui-lg bg-ui-bg-surface shadow-ui-md">
+        <div className="rounded-ui-lg bg-ui-bg-surface ground-ui-surface shadow-ui-md">
           <ColorPanel
             aria-label="标签颜色"
             presets={PRESETS}
@@ -23,7 +23,7 @@ export function ColorPanelDemo() {
         </span>
       </Row>
       <Row label="不带预设色">
-        <div className="rounded-ui-lg bg-ui-bg-surface shadow-ui-md">
+        <div className="rounded-ui-lg bg-ui-bg-surface ground-ui-surface shadow-ui-md">
           <ColorPanel aria-label="主题色" value={color} onValueChange={setColor} />
         </div>
       </Row>

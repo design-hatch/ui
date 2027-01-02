@@ -6,9 +6,16 @@ import { type ReactNode, type RefObject, useLayoutEffect, useRef, useState } fro
 import { Button } from "../basic/button.tsx";
 import { DropdownMenu, MenuItem } from "../navigation/dropdown-menu.tsx";
 import { floatingBox, floatingLayer } from "../parts/floating.ts";
-import { cx, focusInner, type IconComponent, layer, layerHover } from "../common/lib.ts";
+import {
+  cx,
+  focusInner,
+  type IconComponent,
+  layer,
+  layerHover,
+  mergeClasses,
+} from "../common/lib.ts";
 
-export type FilterChipProps = {
+type FilterChipProps = {
   /** 字段的名称，例如“状态” */
   field: string;
   /** 选了什么，多个值用顿号隔开。还没选时传空的，写成“请选择” */
@@ -23,19 +30,12 @@ export type FilterChipProps = {
 const chipText = "flex h-full min-w-0 items-center rounded-ui-md pr-1 pl-2 text-ui-sm";
 
 /** 筛选条件 FilterChip：一个已经生效的条件，写成“字段：值”。点文字能改，点叉单独去掉 */
-export function FilterChip({
-  field,
-  value,
-  open,
-  onOpenChange,
-  onRemove,
-  children,
-}: FilterChipProps) {
+function FilterChip({ field, value, open, onOpenChange, onRemove, children }: FilterChipProps) {
   const text = typeof value === "string" ? value : value.join("、");
   const content = (
     <>
       <span className="shrink-0">{field}：</span>
-      <span className="max-w-60 truncate font-medium" title={text || undefined}>
+      <span className="max-w-60 truncate font-ui-medium" title={text || undefined}>
         {text || "请选择"}
       </span>
     </>
@@ -114,6 +114,8 @@ export type FilterBarProps = {
   onEditingChange?: (key: string | null) => void;
   /** 条件都去掉以后，这一条会跟着收起时用：焦点放到哪里，例如表格 */
   focusWhenEmpty?: RefObject<HTMLElement | null>;
+  addLabel?: string;
+  clearLabel?: string;
   className?: string;
 };
 
@@ -130,6 +132,8 @@ export function FilterBar({
   editing,
   onEditingChange,
   focusWhenEmpty,
+  addLabel = "添加条件",
+  clearLabel = "清空",
   className,
 }: FilterBarProps) {
   const [own, setOwn] = useState<string | null>(null);
@@ -158,7 +162,7 @@ export function FilterBar({
       ref={bar}
       role="group"
       aria-label="筛选条件"
-      className={cx("flex flex-wrap items-center gap-2", className)}
+      className={mergeClasses("flex flex-wrap items-center gap-2", className)}
     >
       {conditions.map(({ key, field, value, editor }, index) => (
         <FilterChip
@@ -191,7 +195,7 @@ export function FilterBar({
               )}
             >
               <Plus size={14} />
-              添加条件
+              {addLabel}
             </button>
           }
         >
@@ -211,7 +215,7 @@ export function FilterBar({
             onClear();
           }}
         >
-          清空
+          {clearLabel}
         </Button>
       )}
     </div>

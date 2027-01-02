@@ -64,7 +64,33 @@
    }
    ```
 
-5. 应用最外层套上 `TooltipProvider`。用轻提示的，在它后面放一个 `<Toaster />`；用通知的，再放一个 `<Notifier />`。
+5. 应用最外层套上 `LinkProvider` 和 `TooltipProvider`。`LinkProvider` 把组件里站内的链接交给路由库，不套时是普通的 `<a>`，点了会整页刷新。用轻提示的放一个 `<Toaster />`，用通知的再放一个 `<Notifier />`。下面用的是 React Router：
+
+   ```tsx
+   import type { ComponentProps, ReactNode } from "react";
+   import { Link } from "react-router";
+   import { LinkProvider } from "@ui/admin/nav-link";
+   import { Notifier } from "@ui/admin/notification";
+   import { Toaster } from "@ui/admin/toast";
+   import { TooltipProvider } from "@ui/admin/tooltip";
+
+   const RouterLink = ({ href, ...rest }: ComponentProps<"a"> & { href: string }) => (
+     <Link {...rest} to={href} />
+   );
+
+   export function Providers({ children }: { children: ReactNode }) {
+     return (
+       <LinkProvider component={RouterLink}>
+         <TooltipProvider>{children}</TooltipProvider>
+         <Toaster />
+         <Notifier />
+       </LinkProvider>
+     );
+   }
+   ```
+
+   轻提示里有站内链接时，这一层要放在路由库的 `Router` 里面。
+
 6. 深色看 `<html>` 上有没有 `dark` 类，要不要跟随系统由项目决定。跟随系统的写法如下，在渲染之前调用一次；要让人自己选的，照展示应用的 `src/theme.ts`：
 
    ```ts
@@ -81,20 +107,20 @@
    }
    ```
 
-7. 自己写的 `<form>` 加上 `noValidate`，错误才会显示在 `FormItem` 里，不会先弹出浏览器自己的提示。
+7. 自己写的 `<form>` 加上 `noValidate`，错误才会显示在 `Field` 里，不会先弹出浏览器自己的提示。
 8. 富文本、代码编辑和图表比较大，放进用 `lazy` 按需加载的页面，不拖慢首页。
 9. 换成自己的品牌色，见[换肤](../theming.md)。
 
 以后升级，见[升级装好的包](../updating.md)。
 
-## 外框和路由
+## 外框
 
-侧边菜单、顶部栏和面包屑里的链接默认是普通的 `<a>`，点了会整页刷新。用路由库的，把它的链接传给 `renderLink`。下面是最小的外框，用的是 React Router：内容放在带圆角的面板里，表格自己滚动，整页不滚动；窗口窄于 768 时，侧边菜单换成从左边滑出来的抽屉。
+下面是最小的外框，用的是 React Router：内容放在带圆角的面板里，表格自己滚动，整页不滚动；窗口窄于 768 时，侧边菜单换成从左边滑出来的抽屉。白色的面板是应用自己画的，要写上 `ground-ui-surface`，里面的头像、图标按钮才知道自己在白底上，见[放在哪种底上](../conventions.md#放在哪种底上)。
 
 ```tsx
 import { FileText, House, Menu } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { useLocation } from "react-router";
 import { IconButton } from "@ui/admin/icon-button";
 import { SideMenu, SideMenuDrawer, type SideMenuGroup } from "@ui/admin/side-menu";
 import { TopBar } from "@ui/admin/top-bar";
@@ -112,11 +138,7 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
   const { pathname } = useLocation();
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
-  const menu = {
-    groups,
-    current: pathname,
-    renderLink: (href: string) => <Link to={href} />,
-  };
+  const menu = { groups, current: pathname };
   return (
     <div className="flex h-dvh">
       <div className="max-md:hidden">
@@ -124,16 +146,18 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
       </div>
       <SideMenuDrawer {...menu} open={open} onOpenChange={setOpen} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar>
-          <IconButton
-            icon={Menu}
-            label="打开菜单"
-            onClick={() => setOpen(true)}
-            className="md:hidden"
-          />
-          <span className="truncate font-semibold">{title}</span>
-        </TopBar>
-        <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden border-t border-ui-border-default bg-ui-bg-surface md:rounded-tl-ui-lg md:border-l">
+        <TopBar
+          leading={
+            <IconButton
+              icon={Menu}
+              label="打开菜单"
+              onClick={() => setOpen(true)}
+              className="md:hidden"
+            />
+          }
+          title={title}
+        />
+        <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden border-t border-ui-border-default bg-ui-bg-surface ground-ui-surface md:rounded-tl-ui-lg md:border-l">
           {children}
         </main>
       </div>
@@ -146,7 +170,7 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
 
 ## 复制整页
 
-71 屏页面不在包里。想直接用某一屏，就从 `apps/showcase-admin/src/layouts/` 复制那个文件和它引用的同目录文件，组件的引用不用改。`screens/` 里是给展示应用接示例数据和路由的，不用复制，照着它把页面接到自己的接口。另外要留意：
+71 屏页面不在包里。想直接用某一屏，就从 `apps/showcase-admin/src/layouts/` 复制那个文件，还有它引用的同目录文件和 `src/components/` 里的文件，组件的引用不用改。`screens/` 里是给展示应用接示例数据和路由的，不用复制，照着它把页面接到自己的接口。另外要留意：
 
 - `admin-frame.tsx` 用到上一级的 `theme.ts`，一起复制。
 - 同目录的引用有的带 `.ts` 后缀，`tsconfig` 里要有 `allowImportingTsExtensions`，Vite 新建的项目默认就开着。

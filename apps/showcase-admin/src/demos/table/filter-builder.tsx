@@ -73,8 +73,9 @@ export function FilterBuilderDemo() {
   return (
     <>
       <Row label="平铺">
-        <div className="max-w-full rounded-ui-lg bg-ui-bg-raised p-4 shadow-ui-lg">
+        <div className="max-w-full rounded-ui-lg bg-ui-bg-raised ground-ui-raised p-4 shadow-ui-lg">
           <FilterBuilder
+            title="筛选"
             fields={FIELDS}
             value={draft}
             onValueChange={setDraft}
@@ -85,8 +86,9 @@ export function FilterBuilderDemo() {
         {result}
       </Row>
       <Row label="窄屏">
-        <div className="w-85 max-w-full rounded-ui-lg bg-ui-bg-raised p-4 shadow-ui-lg">
+        <div className="w-85 max-w-full rounded-ui-lg bg-ui-bg-raised ground-ui-raised p-4 shadow-ui-lg">
           <FilterBuilder
+            title="筛选"
             fields={FIELDS}
             value={draft}
             onValueChange={setDraft}
@@ -97,7 +99,7 @@ export function FilterBuilderDemo() {
       </Row>
       <Row label="气泡、对话框里">
         <Popover
-          fit
+          width="auto"
           align="start"
           aria-label="筛选"
           open={open}
@@ -109,6 +111,7 @@ export function FilterBuilderDemo() {
           }
         >
           <FilterBuilder
+            title="筛选"
             fields={FIELDS}
             value={draft}
             onValueChange={setDraft}
@@ -126,7 +129,7 @@ export function FilterBuilderDemo() {
           onOpenChange={setDialog}
           title="选择范围"
           size="lg"
-          footer={
+          actions={
             <Button
               onClick={() => {
                 setApplied(filledRules(FIELDS, draft));
@@ -137,7 +140,7 @@ export function FilterBuilderDemo() {
             </Button>
           }
         >
-          <FilterBuilder title={null} fields={FIELDS} value={draft} onValueChange={setDraft} />
+          <FilterBuilder fields={FIELDS} value={draft} onValueChange={setDraft} />
         </Dialog>
       </Row>
     </>

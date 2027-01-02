@@ -1,3 +1,4 @@
+import { Button } from "@ui/admin/button";
 import { useEffect } from "react";
 import { notify } from "@ui/admin/notification";
 import { toast } from "@ui/admin/toast";
@@ -33,18 +34,47 @@ function Reminded() {
     const closes = [
       notify.success({
         title: "导出完成",
-        description: "共 1,284 行，文件保留 7 天。",
-        action: {
-          label: "下载",
-          onClick: () => toast.success("已开始下载“季度经营报表.xlsx”"),
-        },
+        message: "共 1,284 行，文件保留 7 天。",
+        actions: (close) => (
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                close();
+                toast.success("已开始下载“季度经营报表.xlsx”");
+              }}
+            >
+              下载
+            </Button>
+            <Button variant="ghost" size="sm" onClick={close}>
+              忽略
+            </Button>
+          </>
+        ),
         // 不下载也没关系，去任务记录里还能找到
         persistent: false,
       }),
       notify.info({
         title: "李四提交了“差旅报销申请”",
-        description: "合计 3,260 元，等你审批。",
-        action: { label: "去审批", onClick: () => go("流程_审批") },
+        message: "合计 3,260 元，等你审批。",
+        actions: (close) => (
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                close();
+                go("流程_审批");
+              }}
+            >
+              去审批
+            </Button>
+            <Button variant="ghost" size="sm" onClick={close}>
+              忽略
+            </Button>
+          </>
+        ),
       }),
     ];
     // 离开这一屏就收走，不跟到别的页面上

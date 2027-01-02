@@ -1,15 +1,16 @@
 import { Clock3, FolderTree, List, LogOut, Tag, Trash2, User } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@ui/admin/button";
-import { MenuAccount, MenuDivider, MenuItem } from "@ui/admin/dropdown-menu";
-import { OrgSwitcher } from "@ui/admin/org-switcher";
+import { MenuDivider, MenuItem } from "@ui/admin/dropdown-menu";
 import {
   SideMenu,
   SideMenuDrawer,
   type SideMenuGroup,
   type SideMenuProps,
 } from "@ui/admin/side-menu";
-import { renderLink } from "../../render-link";
+import { OrgSwitcher } from "../../components/org-switcher";
+import { MenuAccount } from "../../components/account-button";
+import { SideAccount } from "../../components/side-account";
 import { MENU } from "../../samples/menu";
 
 const HERE = "/component/side-menu";
@@ -32,9 +33,7 @@ const SECONDARY: readonly SideMenuGroup[] = [
   },
 ];
 
-const main = (
-  collapsed: boolean,
-): Pick<SideMenuProps, "groups" | "current" | "header" | "account"> => ({
+const MAIN: Pick<SideMenuProps, "groups" | "current" | "header" | "footer"> = {
   groups: MENU,
   current: "all",
   header: (
@@ -42,21 +41,22 @@ const main = (
       orgs={[{ id: "main", name: "组织名称", plan: "专业版" }]}
       value="main"
       onValueChange={() => {}}
-      collapsed={collapsed}
     />
   ),
-  account: {
-    name: "张三",
-    role: "管理员",
-    menu: (
-      <>
-        <MenuAccount name="张三" email="zhangsan@example.com" />
-        <MenuDivider />
-        <MenuItem icon={LogOut}>退出登录</MenuItem>
-      </>
-    ),
-  },
-});
+  footer: (
+    <SideAccount
+      name="张三"
+      role="管理员"
+      menu={
+        <>
+          <MenuAccount name="张三" email="zhangsan@example.com" />
+          <MenuDivider />
+          <MenuItem icon={LogOut}>退出登录</MenuItem>
+        </>
+      }
+    />
+  ),
+};
 
 export function SideMenuDemo() {
   const [collapsed, setCollapsed] = useState(false);
@@ -64,12 +64,7 @@ export function SideMenuDemo() {
   return (
     <div className="flex h-160 items-start gap-6">
       <div className="h-full overflow-hidden rounded-ui-lg">
-        <SideMenu
-          {...main(collapsed)}
-          collapsed={collapsed}
-          onCollapsedChange={setCollapsed}
-          renderLink={renderLink}
-        />
+        <SideMenu {...MAIN} collapsed={collapsed} onCollapsedChange={setCollapsed} />
       </div>
       <div className="h-full overflow-hidden rounded-ui-lg">
         <SideMenu
@@ -78,13 +73,12 @@ export function SideMenuDemo() {
           current="all"
           collapsed={collapsed}
           onCollapsedChange={setCollapsed}
-          renderLink={renderLink}
         />
       </div>
       <Button variant="outline" onClick={() => setOpen(true)}>
         手机上从左边滑出来
       </Button>
-      <SideMenuDrawer {...main(false)} open={open} onOpenChange={setOpen} renderLink={renderLink} />
+      <SideMenuDrawer {...MAIN} open={open} onOpenChange={setOpen} />
     </div>
   );
 }

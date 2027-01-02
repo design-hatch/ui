@@ -9,7 +9,7 @@ import { atMost, need, type Rules } from "./form-check.ts";
 import { FormDialog, useOpened } from "./form-dialog";
 import type { ScheduleBrief, ScheduleCalendar, ScheduleItem } from "./schedule-item";
 import { isAllDay, type Span, startAt, toAllDay, toTimed } from "./schedule-time.ts";
-import { Field, Pair, useForm } from "./use-form";
+import { FormField, Pair, useForm } from "./use-form";
 
 /** 正在做什么：在哪一段时间新建，还是改哪一件 */
 export type ScheduleTarget = { item?: ScheduleItem; span: Span };
@@ -118,15 +118,15 @@ export function ScheduleDialog({
       onClose={onClose}
       focusAfterClose={() => shown && focusAfterClose(shown)}
     >
-      <Field form={form} name="title" label="日程名称" required>
+      <FormField form={form} name="title" label="日程名称" required>
         <TextField
           placeholder="例如：方案评审"
           value={values.title}
           onValueChange={(title) => set({ title })}
         />
-      </Field>
+      </FormField>
       <Pair>
-        <Field form={form} name="start" label="开始" required>
+        <FormField form={form} name="start" label="开始" required>
           <DateField
             key={type}
             type={type}
@@ -136,8 +136,8 @@ export function ScheduleDialog({
             }
             onInvalid={form.unreadable("start")}
           />
-        </Field>
-        <Field form={form} name="end" label="结束" required>
+        </FormField>
+        <FormField form={form} name="end" label="结束" required>
           <DateField
             key={type}
             type={type}
@@ -145,36 +145,36 @@ export function ScheduleDialog({
             onValueChange={(next) => set({ end: next })}
             onInvalid={form.unreadable("end")}
           />
-        </Field>
+        </FormField>
       </Pair>
       <label className="flex w-fit items-center gap-2 text-ui-md text-ui-text-primary">
         <Switch size="sm" checked={allDay} onCheckedChange={switchDay} aria-label="全天" />
         全天
       </label>
       <Pair>
-        <Field form={form} name="calendar" label="日历" required>
+        <FormField form={form} name="calendar" label="日历" required>
           <SelectField
             options={calendars.map(({ id, name }) => ({ value: id, label: name }))}
             value={values.calendar}
             onValueChange={(calendar) => set({ calendar })}
           />
-        </Field>
-        <Field form={form} name="location" label="地点">
+        </FormField>
+        <FormField form={form} name="location" label="地点">
           <TextField
             placeholder="会议室，或者线上"
             value={values.location}
             onValueChange={(location) => set({ location })}
           />
-        </Field>
+        </FormField>
       </Pair>
-      <Field form={form} name="note" label="备注">
+      <FormField form={form} name="note" label="备注">
         <TextArea
           placeholder="要准备什么，带上什么"
           max={200}
           value={values.note}
           onValueChange={(note) => set({ note })}
         />
-      </Field>
+      </FormField>
     </FormDialog>
   );
 }

@@ -1,14 +1,11 @@
 import { Link } from "@ui/admin/link";
-import { renderLink } from "../../render-link";
 import { Row } from "../../row";
 
 export function LinkDemo() {
   return (
     <>
       <Row label="单独放">
-        <Link href="/component/button" renderLink={renderLink}>
-          查看详情
-        </Link>
+        <Link href="/component/button">查看详情</Link>
         <Link href="https://lucide.dev" external>
           图标库
         </Link>
@@ -16,7 +13,7 @@ export function LinkDemo() {
       <Row label="写在正文里">
         <p className="w-80 text-ui-sm text-ui-text-secondary">
           导出的文件保留 7 天，过期后要重新导出。格式和字段的说明见
-          <Link href="/component/table" renderLink={renderLink} inline>
+          <Link href="/component/table" inline>
             表格的导出规则
           </Link>
           ，图标取自

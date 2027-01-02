@@ -18,7 +18,7 @@ export const SettingRow = ({
 }) => (
   <Field.Root className="flex items-center gap-4">
     <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
-      <Field.Label className="text-ui-md font-medium text-ui-text-primary">{label}</Field.Label>
+      <Field.Label className="text-ui-md font-ui-medium text-ui-text-primary">{label}</Field.Label>
       {description && (
         <Field.Description className="text-ui-sm text-ui-text-secondary">
           {description}

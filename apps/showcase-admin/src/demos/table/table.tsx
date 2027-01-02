@@ -3,24 +3,18 @@ import { useState } from "react";
 import { Button } from "@ui/admin/button";
 import { Card } from "@ui/admin/card";
 import { Checkbox } from "@ui/admin/checkbox";
-import { EmptyState } from "@ui/admin/empty-state";
-import { HeaderMenu } from "@ui/admin/header-menu";
 import { IconButton } from "@ui/admin/icon-button";
 import { Pagination } from "@ui/admin/pagination";
 import { SelectField } from "@ui/admin/select-field";
 import { StatusDot } from "@ui/admin/status-dot";
 import { Table, type TableColumn, type TableProps, type TableSort } from "@ui/admin/table";
-import {
-  ActionsCell,
-  DateCell,
-  DetailFields,
-  EditCell,
-  NameCell,
-  NumberCell,
-  PersonCell,
-} from "@ui/admin/table-cells";
+import { DescriptionItem, DescriptionList } from "@ui/admin/description-list";
+import { ActionsCell, DateCell, EditCell, NameCell, NumberCell } from "@ui/admin/table-cells";
 import { TextField } from "@ui/admin/text-field";
 import { toast } from "@ui/admin/toast";
+import { HeaderMenu } from "../../components/header-menu";
+import { PersonCell } from "../../components/person-cell";
+import { LoadFailed, NoContent, NoResult } from "../../components/page-states";
 import {
   type Content,
   CONTENTS,
@@ -72,9 +66,9 @@ const DENSITIES = [
 ] as const;
 
 const EMPTY = {
-  empty: <EmptyState action={<Button>新建</Button>} />,
-  noresult: <EmptyState type="noresult" action={<Button variant="outline">清空筛选</Button>} />,
-  error: <EmptyState type="error" action={<Button variant="outline">重试</Button>} />,
+  empty: <NoContent actions={<Button>新建</Button>} />,
+  noresult: <NoResult actions={<Button variant="outline">清空筛选</Button>} />,
+  error: <LoadFailed actions={<Button variant="outline">重试</Button>} />,
 };
 
 export function TableDemo() {
@@ -99,14 +93,14 @@ export function TableDemo() {
     <>
       <Row label="换个样子">
         <SelectField
-          prefix="内容"
+          label="内容"
           options={STATES}
           value={state}
           onValueChange={setState}
           className="w-40"
         />
         <SelectField
-          prefix="行高"
+          label="行高"
           options={DENSITIES}
           value={density}
           onValueChange={setDensity}
@@ -114,7 +108,7 @@ export function TableDemo() {
         />
       </Row>
       <Table
-        framed
+        variant="outline"
         label="内容"
         columns={COLUMNS}
         rows={rows}
@@ -141,7 +135,7 @@ export function TableDemo() {
 }
 
 const title = (text: string) => (
-  <h3 className="pt-4 text-ui-md font-semibold text-ui-text-primary">{text}</h3>
+  <h3 className="pt-4 text-ui-md font-ui-semibold text-ui-text-primary">{text}</h3>
 );
 const rowKey = ({ id }: Content) => id;
 const rowLabel = ({ name }: Content) => name;
@@ -186,10 +180,10 @@ function Pinned(shown: Pick<TableProps<Content>, "loading" | "empty">) {
       pin: "right",
       render: () => (
         <ActionsCell>
-          <Button variant="ghost" size="sm" flush>
+          <Button variant="ghost" size="sm">
             编辑
           </Button>
-          <Button variant="ghost" size="sm" flush>
+          <Button variant="ghost" size="sm">
             停用
           </Button>
           <IconButton icon={Ellipsis} label="更多操作" size="sm" />
@@ -201,7 +195,7 @@ function Pinned(shown: Pick<TableProps<Content>, "loading" | "empty">) {
     <>
       {title("固定列、合计")}
       <Table
-        framed
+        variant="outline"
         label="固定列的表格"
         className="h-100"
         columns={columns}
@@ -227,7 +221,7 @@ function InCard() {
       {title("放在卡片里，标出正在看的")}
       <Card title="最近更新" className="max-w-180">
         <Table
-          bare
+          variant="plain"
           label="最近更新"
           columns={[
             {
@@ -257,7 +251,7 @@ function Expandable() {
     <>
       {title("展开一行")}
       <Table
-        framed
+        variant="outline"
         label="能展开的表格"
         columns={pick("name", "status", "owner", "amount", "updated")}
         rows={CONTENTS.slice(0, 4)}
@@ -268,14 +262,12 @@ function Expandable() {
           rowLabel,
           canExpand: ({ status }) => status !== "待处理",
           render: ({ id, department, owner }) => (
-            <DetailFields
-              items={[
-                { label: "编号", value: id },
-                { label: "创建人", value: owner },
-                { label: "部门", value: department },
-                { label: "说明", value: "每季度第一周更新" },
-              ]}
-            />
+            <DescriptionList columns="auto">
+              <DescriptionItem label="编号">{id}</DescriptionItem>
+              <DescriptionItem label="创建人">{owner}</DescriptionItem>
+              <DescriptionItem label="部门">{department}</DescriptionItem>
+              <DescriptionItem label="说明">每季度第一周更新</DescriptionItem>
+            </DescriptionList>
           ),
         }}
       />
@@ -307,7 +299,7 @@ function Tree() {
     <>
       {title("树形")}
       <Table
-        framed
+        variant="outline"
         label="部门"
         columns={[
           { key: "name", title: "名称", render: ({ name }) => <NameCell>{name}</NameCell> },
@@ -409,22 +401,23 @@ function RowEditing() {
       title: "操作",
       width: 148,
       render: (row) => (
-        <Button
-          variant="ghost"
-          size="sm"
-          flush
-          disabled={draft !== undefined}
-          onClick={() => setDraft(row)}
-        >
-          编辑
-        </Button>
+        <ActionsCell>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={draft !== undefined}
+            onClick={() => setDraft(row)}
+          >
+            编辑
+          </Button>
+        </ActionsCell>
       ),
       edit: () => (
         <ActionsCell>
-          <Button variant="ghost" size="sm" flush loading={saving} onClick={save}>
+          <Button variant="ghost" size="sm" loading={saving} onClick={save}>
             保存
           </Button>
-          <Button variant="ghost" size="sm" flush disabled={saving} onClick={cancel}>
+          <Button variant="ghost" size="sm" disabled={saving} onClick={cancel}>
             取消
           </Button>
         </ActionsCell>
@@ -435,7 +428,7 @@ function RowEditing() {
     <>
       {title("整行编辑")}
       <Table
-        framed
+        variant="outline"
         label="能整行编辑的表格"
         columns={columns.map((column) => ({ ...column, ...edits[column.key] }))}
         rows={rows}
@@ -491,7 +484,13 @@ function Editable() {
   return (
     <>
       {title("点一格改一格")}
-      <Table framed label="能直接改的表格" columns={columns} rows={rows} rowKey={rowKey} />
+      <Table
+        variant="outline"
+        label="能直接改的表格"
+        columns={columns}
+        rows={rows}
+        rowKey={rowKey}
+      />
     </>
   );
 }
@@ -537,7 +536,7 @@ function Matrix() {
         ]}
         rows={MODULES}
         rowKey={(name) => name}
-        framed
+        variant="outline"
       />
     </>
   );

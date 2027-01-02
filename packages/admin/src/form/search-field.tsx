@@ -10,8 +10,10 @@ import {
 } from "react";
 import { ClearButton } from "../parts/clear-button.tsx";
 import { fieldAside, fieldBox, fieldInput } from "../parts/field-box.ts";
-import { Kbd, useAriaKeys } from "../basic/kbd.tsx";
-import { cx, isComposing } from "../common/lib.ts";
+import { Kbd } from "../basic/kbd.tsx";
+import { useDisabled } from "../parts/disabled.ts";
+import { useAriaKeys } from "../parts/shortcut-keys.ts";
+import { isComposing, mergeClasses } from "../common/lib.ts";
 import { Spinner } from "../feedback/spinner.tsx";
 import { useShortcut } from "../parts/use-shortcut.ts";
 
@@ -42,11 +44,12 @@ export function SearchField({
   onSearch,
   loading = false,
   shortcut,
-  disabled,
+  disabled: own,
   className,
   ref,
   ...rest
 }: SearchFieldProps) {
+  const disabled = useDisabled(own);
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current as HTMLInputElement);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -94,7 +97,7 @@ export function SearchField({
         event.preventDefault();
         input.current?.focus();
       }}
-      className={cx("cursor-text", fieldBox({ size: "md", disabled }), className)}
+      className={mergeClasses("cursor-text", fieldBox({ size: "md", disabled }), className)}
     >
       {loading ? (
         <Spinner size={16} tone="neutral" />
@@ -162,7 +165,7 @@ export function SearchButton({ placeholder, shortcut, className, ...rest }: Sear
       aria-keyshortcuts={keys}
       {...rest}
       type="button"
-      className={cx("text-left", fieldBox({ size: "md", trigger: true }), className)}
+      className={mergeClasses("text-left", fieldBox({ size: "md", trigger: true }), className)}
     >
       <Search size={16} className={fieldAside()} />
       <span className="min-w-0 flex-1 truncate text-ui-text-tertiary">{placeholder}</span>

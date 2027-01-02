@@ -13,7 +13,8 @@ import {
 import { flushSync } from "react-dom";
 import { ClearButton } from "./clear-button.tsx";
 import { fieldAside, fieldBox, type FieldSize } from "./field-box.ts";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
+import { InBox } from "./in-box.ts";
 import { Tag } from "../display/tag.tsx";
 import { Tooltip } from "../feedback/tooltip.tsx";
 
@@ -31,8 +32,8 @@ export type PickerBoxProps = {
   picked: string | readonly PickedTag[] | null;
   placeholder: string;
   size?: Exclude<FieldSize, "sm"> | undefined;
-  /** 写在前面，说明选的是什么，例如工具栏里的“状态” */
-  prefix?: string | undefined;
+  /** 写在值前面，说明选的是什么，例如工具栏里的“状态” */
+  label?: string | undefined;
   open: boolean;
   disabled: boolean;
   invalid: boolean;
@@ -47,6 +48,8 @@ export type PickerBoxProps = {
     children: ReactNode;
   }) => ReactElement;
   className?: string | undefined;
+  /** 改看得见的框。className 改的是外面一层，管排布 */
+  boxClassName?: string | undefined;
 };
 
 /**
@@ -58,7 +61,7 @@ export function PickerBox({
   picked,
   placeholder,
   size = "md",
-  prefix,
+  label,
   open,
   disabled,
   invalid,
@@ -66,6 +69,7 @@ export function PickerBox({
   onClear,
   trigger,
   className,
+  boxClassName,
 }: PickerBoxProps) {
   const written = typeof picked === "string" ? picked : "";
   const tags = typeof picked === "string" || !picked ? [] : picked;
@@ -76,12 +80,17 @@ export function PickerBox({
     <Tooltip label={text} wrap disabled={open || shown >= tags.length}>
       <div
         ref={ref}
-        className={cx("group/select relative min-w-0", size === "lg" ? "h-10" : "h-8", className)}
+        className={mergeClasses(
+          "group/select relative min-w-0",
+          size === "lg" ? "h-ui-control-md" : "h-ui-control-sm",
+          className,
+        )}
       >
         {trigger({
-          className: cx(
+          className: mergeClasses(
             "group/trigger absolute inset-0 w-full text-left",
             fieldBox({ size, error: invalid, disabled, trigger: true }),
+            boxClassName,
           ),
           onKeyDown: (event) => {
             if (event.key !== "Backspace" || event.repeat || disabled) return;
@@ -90,7 +99,7 @@ export function PickerBox({
           },
           children: (
             <>
-              {prefix && <span className={fieldAside(disabled)}>{prefix}</span>}
+              {label && <span className={fieldAside(disabled)}>{label}</span>}
               <span
                 className={cx(
                   "min-w-0 flex-1 truncate",
@@ -155,14 +164,15 @@ type FieldTagProps = {
 
 function FieldTag({ tag: { value, label, fixed }, disabled, onRemove }: FieldTagProps) {
   return (
-    <Tag
-      inField
-      disabled={disabled}
-      removeLabel={`移除${label}`}
-      onRemove={disabled || fixed || !onRemove ? undefined : () => onRemove(value)}
-    >
-      {label}
-    </Tag>
+    <InBox value={true}>
+      <Tag
+        disabled={disabled}
+        removeLabel={`移除${label}`}
+        onRemove={fixed || !onRemove ? undefined : () => onRemove(value)}
+      >
+        {label}
+      </Tag>
+    </InBox>
   );
 }
 

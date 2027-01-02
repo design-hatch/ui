@@ -1,5 +1,4 @@
 import { Breadcrumb } from "@ui/admin/breadcrumb";
-import { renderLink } from "../../render-link";
 import { Row } from "../../row";
 
 const HERE = "/component/breadcrumb";
@@ -15,10 +14,10 @@ export function BreadcrumbDemo() {
         <Breadcrumb items={[{ label: "内容" }, { label: "全部内容" }]} />
       </Row>
       <Row label="3 级">
-        <Breadcrumb items={LEVELS.slice(2)} renderLink={renderLink} />
+        <Breadcrumb items={LEVELS.slice(2)} />
       </Row>
       <Row label="超过 4 级">
-        <Breadcrumb items={LEVELS} renderLink={renderLink} />
+        <Breadcrumb items={LEVELS} />
       </Row>
     </>
   );

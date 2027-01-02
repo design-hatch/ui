@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Banner } from "@ui/admin/banner";
-import { Button } from "@ui/admin/button";
+import { DialogClose, DialogSubmit } from "@ui/admin/dialog";
 import { Drawer } from "@ui/admin/drawer";
 import { NumberField } from "@ui/admin/number-field";
 import { toast } from "@ui/admin/toast";
@@ -8,7 +8,7 @@ import type { Content } from "./content";
 import { CommentsRow, DateFields, NameFields, NoteField } from "./content-fields";
 import { BRIEF_RULES, CONTENT_LABELS, type ContentBrief } from "./content-form.ts";
 import { useLeaveGuard } from "./leave-dialog";
-import { Field, useForm } from "./use-form";
+import { FormField, useForm } from "./use-form";
 import { useControlSize } from "./use-screen";
 
 const EMPTY: ContentBrief = {
@@ -74,19 +74,19 @@ export function EditContentDrawer({
 
   const changed =
     content !== undefined && JSON.stringify(form.values) !== JSON.stringify(briefOf(content));
-  const { leave, guard } = useLeaveGuard(changed, onClose, {
+  const { leave, submitting, guard } = useLeaveGuard(changed, onClose, {
     title: "放弃修改？",
-    description: "还没有保存，关闭后改过的内容会丢失。",
+    message: "还没有保存，关闭后改过的内容会丢失。",
     stay: "继续编辑",
   });
   /** 保存时焦点在哪里，没成功要放回去 */
   const from = useRef<Element | null>(null);
   const save = async () => {
     setProblem(undefined);
-    if (!content || !form.check()) return;
+    if (!content || !form.check()) return false;
     const { category, owner, start, end, amount, ...others } = form.values;
     // 检查过了，这几项都有值
-    if (!category || !owner || !start || !end || amount === null) return;
+    if (!category || !owner || !start || !end || amount === null) return false;
     from.current = document.activeElement;
     setBusy(true);
     let reason: void | string;
@@ -96,8 +96,10 @@ export function EditContentDrawer({
       reason = "请再试一次";
     }
     setBusy(false);
-    if (reason) return setProblem(reason);
-    onClose();
+    if (reason) {
+      setProblem(reason);
+      return false;
+    }
     toast.success(`已保存“${others.name.trim()}”`);
   };
 
@@ -114,18 +116,14 @@ export function EditContentDrawer({
       onOpenChange={leave}
       title="编辑内容"
       busy={busy}
-      onSubmit={save}
+      onSubmit={submitting(save)}
       focusAfterClose={() =>
         opened.last === undefined ? undefined : focusAfterClose?.(opened.last)
       }
-      footer={
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={leave}>
-            取消
-          </Button>
-          <Button type="submit" loading={busy}>
-            保存
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit>保存</DialogSubmit>
         </>
       }
     >
@@ -139,18 +137,18 @@ export function EditContentDrawer({
         )}
         <NameFields form={form} />
         <DateFields form={form} />
-        <Field form={form} name="amount" label={CONTENT_LABELS.amount} required>
+        <FormField form={form} name="amount" label={CONTENT_LABELS.amount} required>
           <NumberField
             size={size}
-            type="unit"
-            prefix="¥"
-            unit="元"
+            variant="plain"
+            leading="¥"
+            trailing="元"
             min={0}
             decimals={2}
             value={form.values.amount}
             onValueChange={(amount) => form.set({ amount })}
           />
-        </Field>
+        </FormField>
         <NoteField form={form} />
         <CommentsRow form={form} short />
       </div>

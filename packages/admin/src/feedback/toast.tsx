@@ -87,7 +87,7 @@ function Toasts() {
       toast={item}
       swipeDirection={[]}
       className={cx(
-        "pointer-events-auto flex min-h-10 max-w-[min(480px,calc(100vw-48px))] items-center gap-2 rounded-ui-md bg-ui-bg-raised px-4 py-2 shadow-ui-lg data-limited:hidden forced-colors:border",
+        "pointer-events-auto flex min-h-10 max-w-[min(480px,calc(100vw-48px))] items-center gap-2 rounded-ui-md bg-ui-bg-raised ground-ui-raised px-4 py-2 shadow-ui-lg data-limited:hidden forced-colors:border",
         focusOuter,
         dropMotion,
       )}
@@ -97,7 +97,7 @@ function Toasts() {
       ) : (
         item.type !== "text" && <StatusIcon tone={item.type === "error" ? "error" : "success"} />
       )}
-      <BaseToast.Title className="min-w-0 text-ui-md font-medium text-ui-text-primary" />
+      <BaseToast.Title className="min-w-0 text-ui-md font-ui-medium text-ui-text-primary" />
     </BaseToast.Root>
   ));
 }

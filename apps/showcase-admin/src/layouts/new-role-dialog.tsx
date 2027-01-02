@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { Button } from "@ui/admin/button";
-import { Dialog } from "@ui/admin/dialog";
-import { FormItem } from "@ui/admin/form-item";
+import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
+import { Field } from "@ui/admin/field";
 import { TextField } from "@ui/admin/text-field";
 import { attempt, type Request } from "./attempt";
 import { useLeaveGuard } from "./leave-dialog";
@@ -39,9 +38,13 @@ export function NewRoleDialog({
     setChecked(false);
     setFailure(undefined);
   };
-  const { leave, guard } = useLeaveGuard(Boolean(name.trim() || description.trim()), close, {
-    description: "角色还没有新建，关闭后填好的内容会丢失。",
-  });
+  const { leave, submitting, guard } = useLeaveGuard(
+    Boolean(name.trim() || description.trim()),
+    close,
+    {
+      message: "角色还没有新建，关闭后填好的内容会丢失。",
+    },
+  );
   const nameError = checked ? roleNameError(roles, name) : undefined;
   const long =
     Array.from(description.trim()).length > DESCRIPTION_MAX
@@ -49,14 +52,14 @@ export function NewRoleDialog({
       : undefined;
   const submit = async () => {
     setChecked(true);
-    if (busy || roleNameError(roles, name) || long) return;
+    if (busy || roleNameError(roles, name) || long) return false;
     setBusy(true);
     const reason = await attempt(() =>
       onCreate({ name: name.trim(), description: description.trim() }),
     );
     setBusy(false);
-    if (reason) setFailure(reason);
-    else close();
+    setFailure(reason);
+    return !reason;
   };
   const change = (patch: Partial<NewRole>) => {
     setForm({ ...form, ...patch });
@@ -68,20 +71,16 @@ export function NewRoleDialog({
       onOpenChange={leave}
       title="新建角色"
       busy={busy}
-      onSubmit={submit}
+      onSubmit={submitting(submit)}
       focusAfterClose={focusAfterClose}
-      footer={
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={leave}>
-            取消
-          </Button>
-          <Button type="submit" loading={busy}>
-            新建
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit>新建</DialogSubmit>
         </>
       }
     >
-      <FormItem
+      <Field
         label="名称"
         required
         error={nameError ?? failure}
@@ -93,15 +92,15 @@ export function NewRoleDialog({
           onValueChange={(next) => change({ name: next })}
           disabled={busy}
         />
-      </FormItem>
-      <FormItem label="说明" error={long}>
+      </Field>
+      <Field label="说明" error={long}>
         <TextField
           placeholder="一句话写清能做什么"
           value={description}
           onValueChange={(next) => change({ description: next })}
           disabled={busy}
         />
-      </FormItem>
+      </Field>
       {guard}
     </Dialog>
   );

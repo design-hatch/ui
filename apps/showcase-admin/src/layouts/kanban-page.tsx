@@ -2,11 +2,11 @@ import { Calendar, Columns3, List, Plus, RefreshCw } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import { ConfirmDialog } from "@ui/admin/confirm-dialog";
-import { EmptyState } from "@ui/admin/empty-state";
 import { IconButton } from "@ui/admin/icon-button";
 import { PageHeader } from "@ui/admin/page-header";
 import { SegmentedControl } from "@ui/admin/segmented-control";
 import { toast } from "@ui/admin/toast";
+import { NoResult } from "../components/page-states";
 import { attempt, type Request } from "./attempt";
 import { NO_FILTER } from "./content-filter";
 import { ContentToolbar } from "./content-toolbar";
@@ -141,7 +141,7 @@ export function KanbanPage({
   return (
     <>
       <PageHeader
-        type="list"
+        variant="bar"
         title={title}
         actions={
           <>
@@ -176,10 +176,9 @@ export function KanbanPage({
       />
       <div ref={body} aria-busy={refreshing} className="flex min-h-0 flex-1 flex-col">
         {shown.length === 0 && tasks.length > 0 ? (
-          <EmptyState
-            type="noresult"
-            description="换个条件，或清空筛选后再看。"
-            action={
+          <NoResult
+            message="换个条件，或清空筛选后再看。"
+            actions={
               <Button
                 variant="outline"
                 onClick={() => {
@@ -190,7 +189,7 @@ export function KanbanPage({
                 清空筛选
               </Button>
             }
-            className="m-auto"
+            className="my-auto"
           />
         ) : mode === "board" ? (
           <TaskBoard {...actions} onAdd={({ id }) => add(id)} onRename={setRenaming} />
@@ -220,7 +219,7 @@ export function KanbanPage({
         onOpenChange={setConfirming}
         type="danger"
         title={`删除“${deleting?.name}”？`}
-        description="删除后不能恢复，附件也会一起删掉。"
+        message="删除后不能恢复，附件也会一起删掉。"
         confirmLabel="删除"
         onConfirm={remove}
         focusAfterConfirm={next}

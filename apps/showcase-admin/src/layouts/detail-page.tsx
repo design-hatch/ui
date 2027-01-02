@@ -100,7 +100,7 @@ export function DetailPage({
         onOpenChange={setDeleting}
         type="danger"
         title={`删除“${content.name}”？`}
-        description="删除后不能恢复，引用它的报表也会失效。"
+        message="删除后不能恢复，引用它的报表也会失效。"
         confirmLabel="删除"
         onConfirm={async () => {
           await wait(800);

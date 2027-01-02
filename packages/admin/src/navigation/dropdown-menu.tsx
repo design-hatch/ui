@@ -3,10 +3,9 @@
 import { Menu } from "@base-ui/react/menu";
 import { Check, ChevronRight } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
-import { Avatar } from "../display/avatar.tsx";
 import { floatingBox, floatingLayer, groupLine, groupTitle, optionRow } from "../parts/floating.ts";
-import { useKeyText } from "../basic/kbd.tsx";
-import { cx, type IconComponent } from "../common/lib.ts";
+import { useKeyText } from "../parts/shortcut-keys.ts";
+import { cx, type IconComponent, mergeClasses } from "../common/lib.ts";
 
 type Side = "top" | "bottom" | "left" | "right";
 const WIDTHS = { sm: "min-w-45", md: "min-w-50", lg: "min-w-60" } as const;
@@ -18,8 +17,10 @@ export type DropdownMenuProps = {
   align?: "start" | "center" | "end";
   /** 最窄多少：sm 180，md 200，账号菜单用 lg（240） */
   width?: keyof typeof WIDTHS;
-  /** MenuItem、MenuDivider、MenuSub、MenuAccount、MenuChoices、MenuCheck */
+  /** MenuHeader、MenuItem、MenuDivider、MenuSub、MenuChoices、MenuCheck */
   children: ReactNode;
+  /** panel 是点开的面板，例如改最大高度 */
+  classNames?: { panel?: string };
 };
 
 /** 下拉菜单 DropdownMenu：收起次要操作。危险操作放最后，用 MenuDivider 隔开 */
@@ -29,11 +30,12 @@ export function DropdownMenu({
   align = "start",
   width = "md",
   children,
+  classNames,
 }: DropdownMenuProps) {
   return (
     <Menu.Root>
       <Menu.Trigger render={trigger} />
-      <Panel side={side} align={align} width={width}>
+      <Panel side={side} align={align} width={width} className={classNames?.panel}>
         {children}
       </Panel>
     </Menu.Root>
@@ -45,7 +47,10 @@ function Panel({
   align,
   width,
   children,
-}: Required<Pick<DropdownMenuProps, "side" | "align" | "width" | "children">>) {
+  className,
+}: Required<Pick<DropdownMenuProps, "side" | "align" | "width" | "children">> & {
+  className?: string;
+}) {
   return (
     <Menu.Portal>
       <Menu.Positioner
@@ -56,10 +61,11 @@ function Panel({
         className={floatingLayer}
       >
         <Menu.Popup
-          className={cx(
+          className={mergeClasses(
             floatingBox,
-            "flex max-h-(--available-height) flex-col gap-0.5 overflow-y-auto p-1",
+            "flex max-h-(--available-height) max-w-(--available-width) flex-col gap-0.5 overflow-y-auto p-1",
             WIDTHS[width],
+            className,
           )}
         >
           {children}
@@ -73,8 +79,8 @@ export type MenuItemProps = {
   icon?: IconComponent;
   /** 只负责写出来，例如 mod+d；按键由页面自己接 */
   shortcut?: string;
-  /** 右边补充的字，例如“外观”现在是“浅色” */
-  detail?: string;
+  /** 右边一直在的内容，例如“外观”现在是“浅色” */
+  trailing?: ReactNode;
   /** 红色，只给删除这类操作 */
   danger?: boolean;
   disabled?: boolean;
@@ -87,7 +93,7 @@ export type MenuItemProps = {
 export function MenuItem({
   icon: Icon,
   shortcut,
-  detail,
+  trailing,
   danger = false,
   disabled,
   onSelect,
@@ -110,7 +116,7 @@ export function MenuItem({
     >
       {Icon && <Icon size={16} className={danger ? "shrink-0" : iconColor} />}
       <span className="min-w-0 flex-1 truncate">{children}</span>
-      {detail && <span className={aside}>{detail}</span>}
+      {trailing && <span className={aside}>{trailing}</span>}
       {shortcut && <Shortcut keys={shortcut} />}
     </Menu.Item>
   );
@@ -118,7 +124,7 @@ export function MenuItem({
 
 /** 和选中的选项一个样子 */
 const CURRENT = cx(
-  "aria-[current=page]:bg-ui-brand-muted aria-[current=page]:font-medium not-data-disabled:aria-[current=page]:text-ui-brand-text",
+  "aria-[current=page]:bg-ui-brand-muted aria-[current=page]:font-ui-medium not-data-disabled:aria-[current=page]:text-ui-brand-text",
   "forced-colors:aria-[current=page]:outline forced-colors:aria-[current=page]:-outline-offset-1 forced-colors:aria-[current=page]:outline-solid",
 );
 
@@ -135,14 +141,14 @@ export const MenuDivider = () => <Menu.Separator className={groupLine} />;
 
 export type MenuSubProps = {
   icon?: IconComponent;
-  label: string;
-  /** 右侧的文字，例如当前的选择 */
-  detail?: string;
+  label: ReactNode;
+  /** 右边一直在的内容，例如当前的选择 */
+  trailing?: ReactNode;
   children: ReactNode;
 };
 
 /** 带下级的一项：鼠标停上去或按 → 展开 */
-export function MenuSub({ icon: Icon, label, detail, children }: MenuSubProps) {
+export function MenuSub({ icon: Icon, label, trailing, children }: MenuSubProps) {
   return (
     <Menu.SubmenuRoot>
       <Menu.SubmenuTrigger
@@ -154,7 +160,7 @@ export function MenuSub({ icon: Icon, label, detail, children }: MenuSubProps) {
       >
         {Icon && <Icon size={16} className={iconColor} />}
         <span className="min-w-0 flex-1 truncate">{label}</span>
-        {detail && <span className={aside}>{detail}</span>}
+        {trailing && <span className={aside}>{trailing}</span>}
         <ChevronRight size={16} className={iconColor} />
       </Menu.SubmenuTrigger>
       <Panel side="right" align="start" width="md">
@@ -164,18 +170,10 @@ export function MenuSub({ icon: Icon, label, detail, children }: MenuSubProps) {
   );
 }
 
-/** 账号菜单最上面的头像、姓名和邮箱 */
-export function MenuAccount({ name, email, src }: { name: string; email: string; src?: string }) {
-  return (
-    <div className="flex items-center gap-2 p-2">
-      <Avatar name={name} src={src} size="lg" />
-      <span className="flex min-w-0 flex-col">
-        <span className="truncate text-ui-md font-semibold text-ui-text-primary">{name}</span>
-        <span className="truncate text-ui-xs text-ui-text-secondary">{email}</span>
-      </span>
-    </div>
-  );
-}
+/** 菜单最上面不能点的一块，横着排，例如账号菜单里的头像和姓名 */
+export const MenuHeader = ({ children }: { children: ReactNode }) => (
+  <div className="flex items-center gap-2 p-2">{children}</div>
+);
 
 export type MenuChoicesProps<Value extends string> = {
   title?: string;
@@ -206,7 +204,7 @@ export function MenuChoices<Value extends string>({
           closeOnClick
           className={cx(
             optionRow,
-            "group/option text-ui-text-primary data-checked:bg-ui-brand-muted data-checked:font-medium data-checked:text-ui-brand-text",
+            "group/option text-ui-text-primary data-checked:bg-ui-brand-muted data-checked:font-ui-medium data-checked:text-ui-brand-text",
           )}
         >
           {Icon && <Icon size={16} className="shrink-0" />}

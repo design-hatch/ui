@@ -14,7 +14,8 @@ import {
   useState,
 } from "react";
 import { channelText, hexToHsv, type Hsv, hsvToHex, isLight, parseColor } from "@ui/base-web/color";
-import { FormItemError, InFormItem } from "../parts/form-item-context.ts";
+import { FieldError, InField } from "../parts/field-context.ts";
+import { swatchEdge } from "../parts/swatch-edge.ts";
 import { cx, focusOuter, isComposing } from "../common/lib.ts";
 import { SelectField } from "./select-field.tsx";
 import { TextField } from "./text-field.tsx";
@@ -35,6 +36,9 @@ export type ColorPanelProps = {
   onValueCommitted?: (value: string) => void;
   /** 预设色，一行 8 个。先给预设，都不合适才往下自己调 */
   presets?: readonly ColorPreset[];
+  /** 有预设色时，两块上面的小标题 */
+  presetsTitle?: string;
+  customTitle?: string;
   /** 读屏念的名称 */
   "aria-label"?: string;
 };
@@ -56,6 +60,8 @@ export function ColorPanel({
   onValueChange,
   onValueCommitted,
   presets = [],
+  presetsTitle = "预设",
+  customTitle = "自定义",
   "aria-label": label = "颜色",
 }: ColorPanelProps) {
   const hex = parseColor(value) ?? FALLBACK;
@@ -93,12 +99,12 @@ export function ColorPanel({
     commit();
   };
 
-  const title = "text-ui-xs font-medium text-ui-text-secondary";
+  const title = "text-ui-xs font-ui-medium text-ui-text-secondary";
   const heading = useId();
   return (
     // 自成一组：放在表单项里时，里面的控件不抢表单项的标题，也不跟着一起变红
-    <InFormItem.Provider value={false}>
-      <FormItemError.Provider value={false}>
+    <InField.Provider value={false}>
+      <FieldError.Provider value={false}>
         <Field.Root
           role="group"
           aria-label={label}
@@ -107,24 +113,20 @@ export function ColorPanel({
           {presets.length > 0 && (
             <>
               <p id={heading} className={title}>
-                预设
+                {presetsTitle}
               </p>
               <Presets labelledBy={heading} presets={presets} value={hex} onChoose={choose} />
-              <p className={title}>自定义</p>
+              <p className={title}>{customTitle}</p>
             </>
           )}
           <Area hsv={current} color={hex} onChange={adjust} onCommit={commit} />
           <Hue value={current.h} onChange={(h) => adjust({ h })} onCommit={commit} />
           <Code value={hex} onChange={pick} onCommit={choose} />
         </Field.Root>
-      </FormItemError.Provider>
-    </InFormItem.Provider>
+      </FieldError.Provider>
+    </InField.Provider>
   );
 }
-
-/** 色块的边：很淡的一圈，白色这样的浅色才看得出边界。高对比度下颜色照样要看得见，只把边加深 */
-export const swatchEdge =
-  "rounded-ui-sm inset-ring inset-ring-ui-bg-pressed forced-colors:border forced-colors:border-[CanvasText] forced-colors:forced-color-adjust-none";
 
 type PresetsProps = {
   labelledBy: string;

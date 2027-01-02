@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { Banner } from "@ui/admin/banner";
-import { Button } from "@ui/admin/button";
 import { Checkbox } from "@ui/admin/checkbox";
-import { Dialog } from "@ui/admin/dialog";
-import { FormItem } from "@ui/admin/form-item";
+import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
+import { Field } from "@ui/admin/field";
 import { Radio, RadioGroup } from "@ui/admin/radio";
 import { toast } from "@ui/admin/toast";
 import { attempt } from "./attempt";
@@ -109,8 +108,8 @@ export function ExportDialog({
   const busy = status === "busy";
   const chosen = fields.filter(({ key }) => picked.has(key)).map(({ key }) => key);
   const send = async () => {
-    if (chosen.length === 0) return;
-    if (await submit({ range, format, fields: chosen, count: counts[range] })) onOpenChange(false);
+    if (chosen.length === 0) return false;
+    return submit({ range, format, fields: chosen, count: counts[range] });
   };
 
   const ranges = [
@@ -130,19 +129,15 @@ export function ExportDialog({
       title="导出"
       busy={busy}
       onSubmit={send}
-      footer={
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={() => onOpenChange(false)}>
-            取消
-          </Button>
-          <Button type="submit" loading={busy} disabled={chosen.length === 0}>
-            导出
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit disabled={chosen.length === 0}>导出</DialogSubmit>
         </>
       }
     >
       {failure && <Banner tone="error" title={`没有导出：${failure}`} />}
-      <FormItem label="范围" required disabled={busy}>
+      <Field label="范围" required disabled={busy}>
         <RadioGroup
           value={range}
           onValueChange={(next) => setForm({ ...form, range: next })}
@@ -154,8 +149,8 @@ export function ExportDialog({
             </Radio>
           ))}
         </RadioGroup>
-      </FormItem>
-      <FormItem label="格式" required disabled={busy}>
+      </Field>
+      <Field label="格式" required disabled={busy}>
         <RadioGroup
           layout="horizontal"
           value={format}
@@ -167,8 +162,8 @@ export function ExportDialog({
             </Radio>
           ))}
         </RadioGroup>
-      </FormItem>
-      <FormItem
+      </Field>
+      <Field
         label="字段"
         required
         disabled={busy}
@@ -195,7 +190,7 @@ export function ExportDialog({
             </div>
           ))}
         </div>
-      </FormItem>
+      </Field>
     </Dialog>
   );
 }

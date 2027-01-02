@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
 import type { IconComponent } from "@ui/admin/lib";
-import { MessageItem, MessageList } from "@ui/admin/message-item";
-import type { RenderLink } from "@ui/admin/nav-link";
+import { ListGroup } from "@ui/admin/list-item";
 import { Tag } from "@ui/admin/tag";
 import { toast } from "@ui/admin/toast";
+import { MessageRow } from "../components/message-row";
 import { type Decided, type Decision, verbOf } from "./approval-progress.ts";
 import type { Request } from "./attempt";
 import { timeAgo } from "./content-filter";
@@ -40,7 +40,6 @@ export type MessageSource = {
   onReadAll: Request;
   /** 直接在消息里同意或拒绝，没成功时返回原因 */
   onDecide: Request<[message: Message, decision: Decision]>;
-  renderLink?: RenderLink;
 };
 
 /** 一列消息。要审批的直接在这里处理，处理完按钮变成结果，焦点回到这条消息上 */
@@ -50,7 +49,6 @@ export function MessageEntries({
   onOpen,
   onDecide,
   onDeciding,
-  renderLink,
   className,
 }: Omit<MessageSource, "onReadAll"> & {
   /** 马上要处理这一条。处理完它就不算“待处理”了，要先记下来，留在原来的地方 */
@@ -76,20 +74,20 @@ export function MessageEntries({
 
   return (
     <div ref={box}>
-      <MessageList className={className}>
+      <ListGroup label="消息" className={className}>
         {messages.map((message, index) => {
           const { id, kind, from, icon, title, description, time, unread, decided, href } = message;
           const busy = deciding.has(id);
           return (
-            <MessageItem
+            <MessageRow
               key={id}
               title={title}
               description={description}
               time={timeAgo(time, now)}
-              avatar={{ name: from, icon }}
+              name={from}
+              icon={icon}
               unread={unread}
               href={href}
-              renderLink={renderLink}
               onClick={() => onOpen(message)}
               actions={
                 kind === "approval" &&
@@ -119,7 +117,7 @@ export function MessageEntries({
             />
           );
         })}
-      </MessageList>
+      </ListGroup>
       <RejectDialog
         target={rejecting && { by: rejecting.from }}
         onClose={() => setRejecting(undefined)}

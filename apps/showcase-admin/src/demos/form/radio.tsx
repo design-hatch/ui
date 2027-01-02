@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { Radio, RadioGroup } from "@ui/admin/radio";
 import { Row } from "../../row";
 
@@ -63,7 +63,7 @@ export function RadioDemo() {
         </RadioGroup>
       </Row>
       <Row label="在表单里">
-        <FormItem
+        <Field
           label="结算周期"
           required
           description="下个月开始生效"
@@ -74,7 +74,7 @@ export function RadioDemo() {
             <Radio value="month">每月</Radio>
             <Radio value="quarter">每季度</Radio>
           </RadioGroup>
-        </FormItem>
+        </Field>
       </Row>
     </>
   );

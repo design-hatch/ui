@@ -1,7 +1,8 @@
 "use client";
 
-import { type ChartSeries, Swatch, seriesColors } from "../common/chart-parts.tsx";
-import { cx, focusOuter } from "../common/lib.ts";
+import { type ChartSeries } from "../common/chart-frame.tsx";
+import { Swatch, seriesColors } from "../parts/chart-parts.tsx";
+import { cx, focusOuter, mergeClasses } from "../common/lib.ts";
 
 export type LegendProps = {
   /** 和图表传同一份 series，颜色才对得上 */
@@ -35,7 +36,7 @@ export function Legend({
   return (
     <ul
       aria-label={label}
-      className={cx(
+      className={mergeClasses(
         "flex min-w-0 text-ui-xs",
         vertical ? "w-44 flex-col gap-2" : "flex-wrap items-center gap-x-4 gap-y-1",
         className,
@@ -56,7 +57,7 @@ export function Legend({
               <span className="truncate text-ui-text-secondary">{name}</span>
             </span>
             {vertical && value !== undefined && (
-              <span className="shrink-0 font-ui-number font-medium text-ui-text-primary transition-opacity duration-ui-fast">
+              <span className="shrink-0 font-ui-number font-ui-medium text-ui-text-primary transition-opacity duration-ui-fast">
                 {value}
               </span>
             )}

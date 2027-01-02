@@ -1,13 +1,15 @@
 import { ArrowLeft, CircleCheck, MousePointerClick } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@ui/admin/button";
-import { DescriptionList } from "@ui/admin/description-list";
-import { EmptyState } from "@ui/admin/empty-state";
+import { Copyable, DescriptionItem, DescriptionList } from "@ui/admin/description-list";
 import { cx } from "@ui/admin/lib";
-import { ListGroup, ListItem } from "@ui/admin/list-item";
+import { ListGroup } from "@ui/admin/list-item";
+import { PageState } from "@ui/admin/page-state";
 import { SearchField } from "@ui/admin/search-field";
 import { Tag } from "@ui/admin/tag";
 import { toast } from "@ui/admin/toast";
+import { NoResult } from "../components/page-states";
+import { PersonRow } from "../components/person-row";
 import type { Approval } from "./approval";
 import { type Decision, verbOf } from "./approval-progress.ts";
 import { attempt, type Request, wait } from "./attempt";
@@ -125,7 +127,7 @@ export function ApprovalInbox({
       >
         <div className="flex shrink-0 flex-col gap-3 border-b border-ui-border-default p-4">
           <div className="flex items-center justify-between">
-            {!phone && <h1 className="text-ui-lg font-semibold text-ui-text-primary">待审批</h1>}
+            {!phone && <h1 className="text-ui-lg font-ui-semibold text-ui-text-primary">待审批</h1>}
             <span className="text-ui-sm text-ui-text-secondary">{items.length} 项</span>
           </div>
           <SearchField
@@ -140,11 +142,11 @@ export function ApprovalInbox({
           {shown.length > 0 ? (
             <ListGroup label="待审批" className="gap-1">
               {shown.map((one) => (
-                <ListItem
+                <PersonRow
                   key={one.id}
                   title={one.title}
                   description={one.summary}
-                  avatar={{ name: one.by }}
+                  name={one.by}
                   time={listTime(one.submitted, now)}
                   unread={one.unread}
                   selected={!phone && one.id === current}
@@ -157,13 +159,7 @@ export function ApprovalInbox({
             </ListGroup>
           ) : (
             items.length > 0 && (
-              <EmptyState
-                type="noresult"
-                size="sm"
-                title="没有找到"
-                description="换个标题或提交人试试。"
-                className="mx-auto"
-              />
+              <NoResult size="sm" title="没有找到" message="换个标题或提交人试试。" />
             )
           )}
         </div>
@@ -194,7 +190,7 @@ export function ApprovalInbox({
                   </Button>
                 )}
                 <div className="flex items-center gap-2">
-                  <h2 className="truncate text-ui-xl font-semibold text-ui-text-primary">
+                  <h2 className="truncate text-ui-xl font-ui-semibold text-ui-text-primary">
                     {item.title}
                   </h2>
                   <Tag size="sm" tone="warning">
@@ -212,20 +208,26 @@ export function ApprovalInbox({
               key={item.id}
               className="relative flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6 max-md:px-4 max-md:py-4"
             >
-              <DescriptionList
-                items={[
-                  { label: "申请编号", value: item.code, copy: item.code },
-                  { label: "部门", value: item.department },
-                  ...item.fields,
-                ]}
-              />
+              <DescriptionList>
+                <DescriptionItem label="申请编号">
+                  <Copyable label="申请编号" text={item.code}>
+                    {item.code}
+                  </Copyable>
+                </DescriptionItem>
+                <DescriptionItem label="部门">{item.department}</DescriptionItem>
+                {item.fields.map(({ label, value }) => (
+                  <DescriptionItem key={label} label={label}>
+                    {value}
+                  </DescriptionItem>
+                ))}
+              </DescriptionList>
               {item.expenses && (
                 <>
-                  <h3 className="text-ui-md font-semibold text-ui-text-primary">费用明细</h3>
+                  <h3 className="text-ui-md font-ui-semibold text-ui-text-primary">费用明细</h3>
                   <ExpenseTable expenses={item.expenses} brief />
                 </>
               )}
-              <h3 className="text-ui-md font-semibold text-ui-text-primary">操作记录</h3>
+              <h3 className="text-ui-md font-ui-semibold text-ui-text-primary">操作记录</h3>
               <ContentRecords records={item.records} now={now} />
             </div>
             {phone && <BottomBar>{actions}</BottomBar>}
@@ -233,16 +235,16 @@ export function ApprovalInbox({
         ) : (
           <div className="flex flex-1 items-center justify-center">
             {items.length > 0 ? (
-              <EmptyState
+              <PageState
                 icon={MousePointerClick}
                 title="选一条查看"
-                description="从左边选一条申请，在这里看详情和处理。"
+                message="从左边选一条申请，在这里看详情和处理。"
               />
             ) : (
-              <EmptyState
+              <PageState
                 icon={CircleCheck}
                 title="都处理完了"
-                description="有新的申请时，会出现在列表里。"
+                message="有新的申请时，会出现在列表里。"
               />
             )}
           </div>

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Accordion, AccordionItem } from "@ui/admin/accordion";
 import { Button } from "@ui/admin/button";
 import { Checkbox } from "@ui/admin/checkbox";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { TextField } from "@ui/admin/text-field";
 import { Row } from "../../row";
 
@@ -31,12 +31,16 @@ export function AccordionDemo() {
       </Row>
       <Row label="能展开几项">
         <Accordion multiple defaultValue={["remind"]} className="w-130">
-          <AccordionItem value="remind" title="提醒方式" extra={mail ? "已开启 1 项" : "没有开启"}>
+          <AccordionItem
+            value="remind"
+            title="提醒方式"
+            trailing={mail ? "已开启 1 项" : "没有开启"}
+          >
             <Checkbox checked={mail} onCheckedChange={setMail}>
               每天 9:00 发到邮箱
             </Checkbox>
           </AccordionItem>
-          <AccordionItem value="more" title="更多选项" extra="补充">
+          <AccordionItem value="more" title="更多选项" trailing="补充">
             第二段内容。
           </AccordionItem>
         </Accordion>
@@ -53,13 +57,9 @@ export function AccordionDemo() {
         >
           <Accordion value={open} onValueChange={setOpen} keepMounted className="w-full">
             <AccordionItem value="server" title="邮件服务器">
-              <FormItem
-                label="地址"
-                required
-                error={failed && !host ? "填写服务器地址" : undefined}
-              >
+              <Field label="地址" required error={failed && !host ? "填写服务器地址" : undefined}>
                 <TextField value={host} onValueChange={setHost} placeholder="mail.example.com" />
-              </FormItem>
+              </Field>
             </AccordionItem>
           </Accordion>
           <Button type="submit">保存</Button>

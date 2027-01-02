@@ -26,7 +26,7 @@ export const FRAMES = {
         contents={CONTENTS}
         tabs={
           <Tabs
-            band
+            variant="bar"
             label="内容分类"
             items={TABS}
             value="全部内容"

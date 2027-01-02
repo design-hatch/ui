@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { type Task, TaskDock, TaskProgress } from "@ui/admin/task-progress";
+import { FloatingDock } from "@ui/admin/floating-dock";
 import { toast } from "@ui/admin/toast";
+import { type Task, TaskProgress } from "../components/task-progress";
 import { isActive, percentOf, type TaskBoard, type TaskRecord } from "./task-store.ts";
 
 export type TaskActions = {
@@ -75,7 +76,7 @@ export function TaskPanel({
             : { label: "看结果", onClick: () => onResult(task) },
   });
   return (
-    <TaskDock>
+    <FloatingDock>
       <TaskProgress
         tasks={shown.listed.flatMap((id) => {
           const task = shown.tasks.find((one) => one.id === id);
@@ -85,6 +86,6 @@ export function TaskPanel({
         onOpenChange={onClose}
         onHistory={onHistory}
       />
-    </TaskDock>
+    </FloatingDock>
   );
 }

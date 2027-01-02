@@ -1,11 +1,11 @@
 import { ListFilter } from "lucide-react";
 import { type ReactNode, type RefObject, useRef, useState } from "react";
+import { Button } from "@ui/admin/button";
 import { Checkbox } from "@ui/admin/checkbox";
 import type { DateRange } from "@ui/admin/date";
 import { DatePanel } from "@ui/admin/date-panel";
 import { FilterBar, type FilterCondition } from "@ui/admin/filter-bar";
-import { useFocusKeep } from "@ui/admin/focus-return";
-import { PanelFooter } from "@ui/admin/panel-footer";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { type ContentFields, isBasic } from "./filter-fields";
 import {
   type ContentFilter,
@@ -193,6 +193,7 @@ function PickList({
   onConfirm: (values: string[]) => void;
 }) {
   const [draft, setDraft] = useState(value);
+  const done = useRef<HTMLButtonElement>(null);
   return (
     <div className="flex flex-col">
       <div className="flex flex-col gap-2 p-1">
@@ -210,13 +211,28 @@ function PickList({
           </Checkbox>
         ))}
       </div>
-      <PanelFooter
-        confirm
-        count={draft.length}
-        canClear={draft.length > 0}
-        onClear={() => setDraft([])}
-        onDone={() => onConfirm([...draft])}
-      />
+      <div className="flex items-center justify-between gap-2 pt-2 pr-1 pb-1 pl-2">
+        <span role="status" className="text-ui-xs text-ui-text-secondary">
+          已选 {draft.length} 项
+        </span>
+        <span className="flex gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={draft.length === 0}
+            onClick={() => {
+              // 清空以后它就不能点了，焦点移到“确定”上
+              done.current?.focus();
+              setDraft([]);
+            }}
+          >
+            清空
+          </Button>
+          <Button ref={done} size="sm" onClick={() => onConfirm([...draft])}>
+            确定
+          </Button>
+        </span>
+      </div>
     </div>
   );
 }

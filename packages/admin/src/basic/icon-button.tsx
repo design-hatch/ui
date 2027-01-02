@@ -1,8 +1,7 @@
 "use client";
 
 import { Button as BaseButton } from "@base-ui/react/button";
-import type { ComponentProps } from "react";
-import { Badge } from "../display/badge.tsx";
+import type { ComponentProps, ReactNode } from "react";
 import {
   cx,
   focusInner,
@@ -10,7 +9,10 @@ import {
   type IconComponent,
   layer,
   layerHover,
+  mergeClasses,
 } from "../common/lib.ts";
+import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
+import { useDisabled } from "../parts/disabled.ts";
 import { Tooltip, type TooltipProps } from "../feedback/tooltip.tsx";
 
 export type IconButtonVariant = "ghost" | "outline" | "subtle" | "primary" | "danger";
@@ -47,9 +49,9 @@ const LOOKS: Record<IconButtonVariant, { box: string; selected: string }> = {
 };
 
 const SIZES = {
-  md: { box: "size-8", icon: 16 },
-  sm: { box: "size-6", icon: 16 },
-  lg: { box: "size-10", icon: 20 },
+  md: { box: "size-(--height-ui-control-sm)", icon: 16 },
+  sm: { box: "size-(--height-ui-control-xs)", icon: 16 },
+  lg: { box: "size-(--height-ui-control-md)", icon: 20 },
 } as const;
 
 // 高对比度下底色和影子都没了：有底色、有影子的画一圈细边，选中的画粗的
@@ -58,10 +60,7 @@ const edge =
 const edgePicked =
   "forced-colors:not-focus-visible:outline-2 forced-colors:not-focus-visible:-outline-offset-2";
 
-export type IconButtonProps = Omit<
-  ComponentProps<typeof BaseButton>,
-  "className" | "style" | "children" | "aria-label"
-> & {
+type Common = {
   icon: IconComponent;
   /** 名称：读屏念它，悬停时也用文字提示写出来 */
   label: string;
@@ -73,10 +72,24 @@ export type IconButtonProps = Omit<
   size?: keyof typeof SIZES;
   /** 能切换的按钮传 true 或 false，例如“只看我的”；不能切换的不传 */
   selected?: boolean;
-  /** 右上角的圆点，表示有新内容 */
-  dot?: boolean;
+  /** 图标右上角的角标，放 Badge，表示有新内容。没有要画的就不传，读屏靠它知道有没有 */
+  badge?: ReactNode;
+  disabled?: boolean;
   className?: string;
 };
+
+export type IconButtonProps = Common &
+  (
+    | (Omit<
+        ComponentProps<typeof BaseButton>,
+        keyof Common | "style" | "children" | "aria-label"
+      > & { href?: undefined; external?: undefined })
+    /** 点了是换页的传 href，例如返回 */
+    | Omit<NavLinkProps, keyof Common | "style" | "children" | "aria-label">
+  );
+
+/** 一定是按钮、不跳转的那种，给包着它的组件写参数用 */
+export type PlainIconButtonProps = Extract<IconButtonProps, { href?: undefined }>;
 
 /** 图标按钮 IconButton：只在图标含义明确时用。表格行内用 sm，工具栏用 md */
 export function IconButton({
@@ -87,12 +100,39 @@ export function IconButton({
   variant = "ghost",
   size = "md",
   selected,
-  dot = false,
-  disabled,
+  badge,
+  disabled: own,
   className,
   ...rest
 }: IconButtonProps) {
+  const disabled = useDisabled(own);
   const look = LOOKS[variant];
+  const plain = variant === "ghost" || variant === "danger";
+  const shared = {
+    "aria-label": badge ? `${label}，有新内容` : label,
+    className: mergeClasses(
+      "relative inline-flex shrink-0 items-center justify-center rounded-ui-md",
+      SIZES[size].box,
+      variant === "primary" ? focusOuter : focusInner,
+      selected ? edgePicked : !plain && edge,
+      disabled
+        ? cx("text-ui-text-disabled", !plain && "bg-ui-bg-disabled")
+        : selected
+          ? look.selected
+          : look.box,
+      className,
+    ),
+  };
+  const content = (
+    <>
+      <Icon size={SIZES[size].icon} />
+      {badge && (
+        <span className="absolute bottom-[calc(50%+2px)] left-[calc(50%+3px)] flex rounded-ui-full ring-1 ring-(--ui-ground)">
+          {badge}
+        </span>
+      )}
+    </>
+  );
   return (
     <Tooltip
       label={label}
@@ -100,34 +140,19 @@ export function IconButton({
       placement={tooltip || undefined}
       disabled={tooltip === false}
     >
-      <BaseButton
-        {...rest}
-        disabled={disabled}
-        aria-label={dot ? `${label}，有新内容` : label}
-        aria-pressed={selected}
-        className={cx(
-          "relative inline-flex shrink-0 items-center justify-center rounded-ui-md",
-          SIZES[size].box,
-          variant === "primary" ? focusOuter : focusInner,
-          selected ? edgePicked : variant !== "ghost" && variant !== "danger" && edge,
-          disabled
-            ? cx(
-                "text-ui-text-disabled",
-                variant !== "ghost" && variant !== "danger" && "bg-ui-bg-disabled",
-              )
-            : selected
-              ? look.selected
-              : look.box,
-          className,
-        )}
-      >
-        <Icon size={SIZES[size].icon} />
-        {dot && (
-          <span className="absolute top-1.5 left-[19px] flex rounded-ui-full ring-1 ring-ui-bg-page">
-            <Badge type="dot" />
-          </span>
-        )}
-      </BaseButton>
+      {rest.href === undefined ? (
+        <BaseButton {...rest} {...shared} disabled={disabled} aria-pressed={selected}>
+          {content}
+        </BaseButton>
+      ) : disabled ? (
+        <span {...shared} role="link" aria-disabled>
+          {content}
+        </span>
+      ) : (
+        <NavLink {...rest} {...shared}>
+          {content}
+        </NavLink>
+      )}
     </Tooltip>
   );
 }

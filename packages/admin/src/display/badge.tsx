@@ -1,39 +1,54 @@
-import { cx } from "../common/lib.ts";
+import { mergeClasses } from "../common/lib.ts";
 
-const count = "h-[18px] min-w-[18px] px-1.5";
-const LOOKS = {
-  count: cx(count, "bg-ui-error-solid font-ui-number text-ui-error-on-solid"),
-  neutral: cx(count, "bg-ui-bg-sunken font-ui-number text-ui-text-secondary"),
-  text: cx(count, "bg-ui-brand-muted text-ui-brand-text"),
-  dot: "size-2 bg-ui-error-solid forced-colors:bg-[Highlight]",
+const pill =
+  "inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-ui-full px-1.5 text-ui-2xs font-ui-semibold forced-colors:outline";
+
+const TONES = {
+  error: { box: "bg-ui-error-solid text-ui-error-on-solid", dot: "bg-ui-error-solid" },
+  brand: { box: "bg-ui-brand-muted text-ui-brand-text", dot: "bg-ui-brand-solid" },
+  neutral: { box: "bg-ui-bg-sunken text-ui-text-secondary", dot: "bg-ui-control-off" },
 };
 
-export type BadgeProps =
-  | { /** 只提醒有新内容 */ type: "dot" }
-  | {
-      /** count 是红底，表示要处理；neutral 是灰底，只说明有多少 */ type?: "count" | "neutral";
-      value: number;
-      /** 超过它就写成 99+ 这样，默认 99。标签页要看清一共多少，传 Infinity */
-      max?: number;
-    }
-  | { /** 几个字的提醒，例如“新” */ type: "text"; value: string };
+export type BadgeTone = keyof typeof TONES;
 
-/** 徽标 Badge：数字超过 99 写成 99+，要写全的传 max */
-export function Badge(props: BadgeProps) {
-  const type = props.type ?? "count";
-  const value = "value" in props ? props.value : undefined;
-  const max = "max" in props ? (props.max ?? 99) : 99;
+export type BadgeProps = {
+  /** 数量。0 不显示，只说明数量的 neutral 照写 */
+  count?: number;
+  /** 超过它就写成 99+ 这样，默认 99。标签页要看清一共多少，传 Infinity */
+  max?: number;
+  /** 几个字的提醒，例如“新”。count 和 text 都不传就是圆点，只提醒有新内容 */
+  text?: string;
+  /** error 表示要处理，默认；neutral 只说明有多少；brand 不表示状态，例如“新” */
+  tone?: BadgeTone;
+  className?: string;
+};
+
+/** 徽标 Badge：数字、几个字，或者圆点。单独放时旁边要写清楚是什么的数量 */
+export function Badge({ count, max = 99, text, tone = "error", className }: BadgeProps) {
+  if (count !== undefined && count <= 0 && tone !== "neutral") return null;
+  const look = TONES[tone];
+  if (count === undefined && !text)
+    return (
+      <span
+        className={mergeClasses(
+          "inline-flex size-2 shrink-0 rounded-ui-full forced-colors:bg-[Highlight]",
+          look.dot,
+          className,
+        )}
+      />
+    );
   return (
     <span
-      className={cx(
-        "inline-flex shrink-0 items-center justify-center rounded-ui-full text-ui-2xs font-semibold",
-        LOOKS[type],
-        type !== "dot" && "forced-colors:outline",
+      className={mergeClasses(
+        pill,
+        look.box,
+        count !== undefined && "font-ui-number",
         // 一位数是正圆
-        type === "count" && typeof value === "number" && value < 10 && "px-0",
+        tone === "error" && count !== undefined && count < 10 && "px-0",
+        className,
       )}
     >
-      {typeof value !== "number" ? value : value > max ? `${max}+` : value.toLocaleString("en-US")}
+      {count === undefined ? text : count > max ? `${max}+` : count.toLocaleString("en-US")}
     </span>
   );
 }

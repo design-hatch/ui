@@ -4,9 +4,9 @@ import { cx } from "../common/lib.ts";
 export type FieldSize = "md" | "sm" | "lg";
 
 const SIZES: Record<FieldSize, string> = {
-  md: "h-8 px-3 text-ui-md",
-  sm: "h-6 px-2 text-ui-xs",
-  lg: "h-10 px-3 text-ui-md",
+  md: "min-h-ui-control-sm px-3 text-ui-md",
+  sm: "min-h-ui-control-xs px-2 text-ui-xs",
+  lg: "min-h-ui-control-md px-3 text-ui-md",
 };
 
 type FieldLook = {

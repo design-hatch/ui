@@ -5,8 +5,8 @@ import { ChevronDown, X } from "lucide-react";
 import { type Ref, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import { DropdownMenu, MenuItem } from "./dropdown-menu.tsx";
 import { IconButton } from "../basic/icon-button.tsx";
-import { cx, focusInner, type IconComponent } from "../common/lib.ts";
-import { NavLink, type RenderLink } from "../common/nav-link.tsx";
+import { cx, focusInner, type IconComponent, mergeClasses } from "../common/lib.ts";
+import { NavLink } from "../common/nav-link.tsx";
 import { useKeepInView } from "../parts/use-keep-in-view.ts";
 
 export type PageTabItem = {
@@ -33,7 +33,6 @@ export type PageTabsProps = {
   onClose?: (value: string, next: string | undefined) => void;
   /** 读屏念的名称 */
   label?: string;
-  renderLink?: RenderLink;
   className?: string;
   /** 指向当前页签。关闭前要先确认的，传给 ConfirmDialog 的 focusAfterConfirm */
   ref?: Ref<HTMLElement>;
@@ -48,7 +47,6 @@ export function PageTabs({
   onValueChange,
   onClose,
   label = "打开的页面",
-  renderLink,
   className,
   ref,
 }: PageTabsProps) {
@@ -80,7 +78,7 @@ export function PageTabs({
   };
 
   return (
-    <div className={cx("flex h-10 min-w-0 items-center gap-1 px-1", className)}>
+    <div className={mergeClasses("flex h-10 min-w-0 items-center gap-1 px-1", className)}>
       <Toolbar.Root
         ref={bar}
         aria-label={label}
@@ -102,7 +100,6 @@ export function PageTabs({
             selected={item.value === value}
             onSelect={() => onValueChange?.(item.value)}
             onClose={onClose && item.closable !== false ? () => close(item) : undefined}
-            renderLink={renderLink}
           />
         ))}
       </Toolbar.Root>
@@ -119,11 +116,7 @@ export function PageTabs({
               href === undefined ? (
                 <div aria-current={own === value ? "page" : undefined} />
               ) : (
-                <NavLink
-                  href={href}
-                  renderLink={renderLink}
-                  aria-current={own === value ? "page" : undefined}
-                />
+                <NavLink href={href} aria-current={own === value ? "page" : undefined} />
               )
             }
           >
@@ -140,7 +133,6 @@ type PageTabProps = {
   selected: boolean;
   onSelect: () => void;
   onClose?: () => void;
-  renderLink?: RenderLink;
 };
 
 function PageTab({
@@ -148,7 +140,6 @@ function PageTab({
   selected,
   onSelect,
   onClose,
-  renderLink,
 }: PageTabProps) {
   const shared = {
     "data-page": "",
@@ -161,7 +152,7 @@ function PageTab({
       "relative flex h-full items-center gap-1.5 rounded-ui-md pl-3 text-ui-sm whitespace-nowrap",
       onClose ? "pr-1.5" : "pr-3",
       focusInner,
-      selected ? "font-medium text-ui-text-primary" : "text-ui-text-secondary",
+      selected ? "font-ui-medium text-ui-text-primary" : "text-ui-text-secondary",
     ),
   };
   const content = (
@@ -176,7 +167,7 @@ function PageTab({
   return (
     <div
       className={cx(
-        "group/page flex h-8 shrink-0 items-center rounded-ui-md",
+        "group/page flex h-ui-control-sm shrink-0 items-center rounded-ui-md",
         selected
           ? "bg-ui-bg-surface inset-ring inset-ring-ui-border-default forced-colors:outline forced-colors:-outline-offset-1"
           : "transition-colors duration-ui-fast hover:bg-ui-bg-hover",
@@ -187,7 +178,7 @@ function PageTab({
           {content}
         </Toolbar.Button>
       ) : (
-        <Toolbar.Link {...shared} render={<NavLink href={href} renderLink={renderLink} />}>
+        <Toolbar.Link {...shared} render={<NavLink href={href} />}>
           {content}
         </Toolbar.Link>
       )}

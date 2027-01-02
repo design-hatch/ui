@@ -1,27 +1,28 @@
 import { Download, Ellipsis, RefreshCw } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Banner } from "@ui/admin/banner";
-import { Button, buttonClass } from "@ui/admin/button";
+import { Button } from "@ui/admin/button";
 import { Card } from "@ui/admin/card";
-import { ChartFrame } from "@ui/admin/chart-parts";
+import { ChartFrame } from "@ui/admin/chart-frame";
 import { addDays, type DateRange, rangePresets } from "@ui/admin/date";
 import { DateField } from "@ui/admin/date-field";
 import type { DonutItem } from "@ui/admin/donut-chart";
 import { DropdownMenu, MenuItem } from "@ui/admin/dropdown-menu";
-import { EmptyState } from "@ui/admin/empty-state";
-import { useFocusKeep } from "@ui/admin/focus-return";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { FunnelChart, type FunnelStep } from "@ui/admin/funnel-chart";
 import { IconButton } from "@ui/admin/icon-button";
 import { Legend } from "@ui/admin/legend";
 import { cx } from "@ui/admin/lib";
-import { NavLink, type RenderLink } from "@ui/admin/nav-link";
+import { Link } from "@ui/admin/link";
+import { NavLink } from "@ui/admin/nav-link";
 import { PageHeader } from "@ui/admin/page-header";
-import { Progress } from "@ui/admin/progress";
+import { ProgressBar } from "@ui/admin/progress-bar";
 import { SegmentedControl } from "@ui/admin/segmented-control";
-import { StatCard, type StatTrend } from "@ui/admin/stat-card";
 import { Table } from "@ui/admin/table";
 import { DateCell, NameCell, NumberCell } from "@ui/admin/table-cells";
 import { toast } from "@ui/admin/toast";
+import { StatCard, type StatTrend } from "../components/stat-card";
+import { LoadFailed, NoContent } from "../components/page-states";
 import { PageBody } from "./page-body";
 import { type Part, type PartState, usePart } from "./use-part";
 
@@ -90,7 +91,6 @@ export function Dashboard({
   onExport,
   listHref,
   contentHref,
-  renderLink,
 }: {
   /** 今天，写法是 2026-12-23。快捷项从它往前算，也不能选它以后的日期 */
   today: string;
@@ -110,7 +110,6 @@ export function Dashboard({
   /** “查看全部”去哪里 */
   listHref: string;
   contentHref: (id: string) => string;
-  renderLink?: RenderLink;
 }) {
   const [range, setRange] = useState(opened);
   /** 日期框里写的认不出来，下面看的还是原来的范围 */
@@ -213,7 +212,7 @@ export function Dashboard({
         {onConnect && hint && (
           <Banner
             title="接入数据后，这里会每 5 分钟更新一次。"
-            action={{ label: "去接入", onClick: onConnect }}
+            actions={<Link onClick={onConnect}>去接入</Link>}
             onClose={() => setHint(false)}
           />
         )}
@@ -244,7 +243,7 @@ export function Dashboard({
                 return stat ? (
                   <StatCard
                     key={key}
-                    title={title}
+                    label={title}
                     value={formatCount(stat.value)}
                     unit={unit}
                     trend={trendOf(stat.change, good)}
@@ -254,7 +253,7 @@ export function Dashboard({
                 ) : (
                   <StatCard
                     key={key}
-                    title={title}
+                    label={title}
                     value="—"
                     note="还没有数据"
                     loading={summary.data === undefined}
@@ -311,19 +310,15 @@ export function Dashboard({
                 title="内容排行"
                 part={ranking}
                 actions={
-                  <NavLink
-                    href={listHref}
-                    renderLink={renderLink}
-                    className={buttonClass({ variant: "ghost", size: "sm" })}
-                  >
+                  <Button href={listHref} variant="ghost" size="sm">
                     查看全部
-                  </NavLink>
+                  </Button>
                 }
               >
                 {(rows) => (
                   <Table
                     label="内容排行"
-                    bare
+                    variant="plain"
                     density="sm"
                     rows={rows}
                     rowKey={({ id }) => id}
@@ -332,11 +327,7 @@ export function Dashboard({
                         key: "name",
                         title: "名称",
                         render: ({ id, name }) => (
-                          <NameCell
-                            render={<NavLink href={contentHref(id)} renderLink={renderLink} />}
-                          >
-                            {name}
-                          </NameCell>
+                          <NameCell render={<NavLink href={contentHref(id)} />}>{name}</NameCell>
                         ),
                       },
                       {
@@ -352,7 +343,12 @@ export function Dashboard({
                         width: 168,
                         render: ({ name, percent }) => (
                           <span className="flex w-full items-center gap-2">
-                            <Progress label={`${name}的占比`} value={percent} className="flex-1" />
+                            <ProgressBar
+                              hideLabel
+                              label={`${name}的占比`}
+                              value={percent}
+                              className="flex-1"
+                            />
                             <span
                               aria-hidden
                               className="font-ui-number text-ui-xs text-ui-text-secondary"
@@ -432,12 +428,7 @@ function PartCard<Data>({
         {failed ? (
           <NotLoaded loading={loading} onRetry={reload} />
         ) : data === null ? (
-          <EmptyState
-            size="sm"
-            title="还没有数据"
-            description={empty ?? "有了数据会显示在这里。"}
-            className="self-center"
-          />
+          <NoContent size="sm" title="还没有数据" message={empty ?? "有了数据会显示在这里。"} />
         ) : data === undefined ? (
           <Loading title={title} height={height} />
         ) : (
@@ -506,17 +497,16 @@ function WithCharts({
 }
 
 const NotLoaded = ({ loading, onRetry }: { loading: boolean; onRetry: () => void }) => (
-  <EmptyState
-    type="error"
+  <LoadFailed
     size="sm"
     title="没有加载出来"
-    description="网络有点慢，其他内容不受影响。"
-    action={
+    message="网络有点慢，其他内容不受影响。"
+    actions={
       <Button variant="outline" size="sm" loading={loading} onClick={onRetry}>
         重试
       </Button>
     }
-    className="m-auto"
+    className="my-auto"
   />
 );
 

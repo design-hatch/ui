@@ -32,7 +32,7 @@ export const PeriodNav = ({
     <IconButton icon={ChevronRight} label={LABELS[view][1]} onClick={() => onTurn(1)} />
     <Heading
       aria-live="polite"
-      className="min-w-0 truncate text-ui-xl font-semibold text-ui-text-primary"
+      className="min-w-0 truncate text-ui-xl font-ui-semibold text-ui-text-primary"
     >
       {title}
     </Heading>

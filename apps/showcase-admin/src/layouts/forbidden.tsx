@@ -1,13 +1,13 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactElement, useEffect, useRef } from "react";
 import { Button } from "@ui/admin/button";
-import { PageStatus } from "@ui/admin/page-status";
+import { PageState } from "@ui/admin/page-state";
 import { toast } from "@ui/admin/toast";
 import { PageBody } from "./page-body";
 import { type Submit, useSubmit } from "./use-submit";
 
 export type ForbiddenProps = {
   /** 占 144×144 的插画 */
-  illustration: ReactNode;
+  illustration: ReactElement;
   /** 看不了的是哪一页，例如“财务报表” */
   page: string;
   /** 向谁申请，例如“管理员张三” */
@@ -37,11 +37,11 @@ export function Forbidden({ illustration, page, approver, onRequest, onBack }: F
   return (
     <PageBody>
       <div className="flex min-h-full flex-col items-center justify-center">
-        <PageStatus
-          type="forbidden"
-          illustration={illustration}
+        <PageState
+          size="lg"
+          icon={illustration}
           title={`你没有查看${page}的权限`}
-          description={
+          message={
             <span role="status">
               {requested
                 ? `已向${approver}申请，通过后会通知你。`

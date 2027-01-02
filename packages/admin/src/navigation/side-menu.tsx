@@ -3,22 +3,21 @@
 import { Collapsible } from "@base-ui/react/collapsible";
 import { Dialog } from "@base-ui/react/dialog";
 import { ChevronRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
-import { Avatar } from "../display/avatar.tsx";
+import { createContext, type ReactNode, use, useLayoutEffect, useRef, useState } from "react";
 import { Badge } from "../display/badge.tsx";
-import { overlayBox } from "../feedback/dialog.tsx";
+import { overlayBox } from "../parts/dialog-shell.tsx";
 import { DropdownMenu, MenuItem } from "./dropdown-menu.tsx";
 import { IconButton } from "../basic/icon-button.tsx";
-import { cx, focusInner, type IconComponent } from "../common/lib.ts";
-import { NavLink, type RenderLink } from "../common/nav-link.tsx";
+import { cx, focusInner, type IconComponent, mergeClasses } from "../common/lib.ts";
+import { NavLink } from "../common/nav-link.tsx";
 import { Tooltip } from "../feedback/tooltip.tsx";
 import { drawerBackdropMotion, expandMotion, menuDrawerMotion } from "../parts/transitions.ts";
 
 type Entry = {
   key: string;
   label: string;
-  /** 要处理的数量 */
-  badge?: number;
+  /** 右边的角标，传数字就是红底的数量，表示有几项要处理。要换样子时传节点，例如 Badge */
+  badge?: ReactNode;
   disabled?: boolean;
 };
 
@@ -42,30 +41,38 @@ export type SideMenuProps = {
   current?: string;
   /** 顶部栏里已经有一级菜单时，这里只放它下面的二级，最上面写一级的名称 */
   title?: string;
-  /** 放在最上面，一般是 OrgSwitcher */
+  /** 放在最上面，例如组织切换、应用的名称。收起时也在，里面用 useSideMenuCollapsed 换成窄的 */
   header?: ReactNode;
-  account?: {
-    name: string;
-    /** 例如“管理员” */
-    role?: string;
-    src?: string;
-    /** 点头像展开的菜单，内容同 DropdownMenu */
-    menu?: ReactNode;
-  };
+  /** 放在最下面，和收起按钮一排，例如账号。收起时也在，同上 */
+  footer?: ReactNode;
   collapsed?: boolean;
   /** 传了才有收起按钮。要不要记住，由项目决定 */
   onCollapsedChange?: (collapsed: boolean) => void;
-  renderLink?: RenderLink;
+  className?: string;
+  /** content 是中间能滚动的菜单，item 是每一项，footer 是最下面一排 */
+  classNames?: { title?: string; content?: string; item?: string; footer?: string };
 };
+
+const Collapsed = createContext(false);
+/** 写在 header、footer 的内容里：侧栏现在是不是收起的，收起时里面只有 40 宽 */
+export const useSideMenuCollapsed = () => use(Collapsed);
+
+/** 每一项另外加的类名 */
+const ItemClass = createContext<string | undefined>(undefined);
 
 /** 侧边菜单 SideMenu：展开宽 240，收起后 64，最多两级。底色和页面相同，不描线。手机上用 SideMenuDrawer */
 export const SideMenu = (props: SideMenuProps) => <Menu {...props} />;
 
-export type SideMenuDrawerProps = Omit<SideMenuProps, "collapsed" | "onCollapsedChange"> & {
+export type SideMenuDrawerProps = Omit<
+  SideMenuProps,
+  "collapsed" | "onCollapsedChange" | "className" | "classNames"
+> & {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** 打开它的按钮不在了时，关掉以后焦点去哪里。不传或没有返回，就回到那个按钮 */
   focusAfterClose?: () => HTMLElement | null | undefined;
+  /** panel 是滑出来的整块，其余同 SideMenu */
+  classNames?: SideMenuProps["classNames"] & { panel?: string };
 };
 
 /**
@@ -76,6 +83,7 @@ export function SideMenuDrawer({
   open,
   onOpenChange,
   focusAfterClose,
+  classNames,
   ...menu
 }: SideMenuDrawerProps) {
   const popup = useRef<HTMLDivElement>(null);
@@ -93,12 +101,18 @@ export function SideMenuDrawer({
           onClick={({ target }) => {
             if ((target as Element).closest("a")) onOpenChange(false);
           }}
-          className={cx(
-            "fixed inset-y-0 left-0 z-50 box-content w-72 max-w-[85vw] bg-ui-bg-page pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] shadow-ui-lg outline-none forced-colors:border-r",
+          className={mergeClasses(
+            "fixed inset-y-0 left-0 z-50 box-content w-72 max-w-[85vw] bg-ui-bg-page ground-ui-page pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] shadow-ui-lg outline-none forced-colors:border-r",
             menuDrawerMotion,
+            classNames?.panel,
           )}
         >
-          <Menu {...menu} fill onCollapsedChange={() => onOpenChange(false)} />
+          <Menu
+            {...menu}
+            classNames={classNames}
+            fill
+            onCollapsedChange={() => onOpenChange(false)}
+          />
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
@@ -115,11 +129,12 @@ function Menu({
   current,
   title,
   header,
-  account,
+  footer,
   collapsed = false,
   onCollapsedChange,
-  renderLink,
   fill = false,
+  className,
+  classNames,
 }: MenuProps) {
   const toggleButton = useRef<HTMLButtonElement>(null);
   const toggled = useRef(false);
@@ -134,7 +149,7 @@ function Menu({
       ref={toggleButton}
       icon={collapsed ? PanelLeftOpen : PanelLeftClose}
       label={collapsed ? "展开侧栏" : "收起侧栏"}
-      size={account && !collapsed ? "sm" : "md"}
+      size={footer && !collapsed ? "sm" : "md"}
       tooltip="right"
       onClick={() => {
         toggled.current = true;
@@ -144,9 +159,16 @@ function Menu({
   );
   return (
     <aside
-      className={cx(
-        "flex h-full shrink-0 flex-col overflow-hidden bg-ui-bg-page px-3 pb-3 transition-[width] duration-ui-normal ease-ui-standard motion-reduce:transition-none",
-        collapsed ? "w-16 pt-1" : fill ? "w-full" : title === undefined ? "w-60" : "w-52",
+      className={mergeClasses(
+        "flex h-full shrink-0 flex-col overflow-hidden bg-ui-bg-page ground-ui-page px-3 pb-3 transition-[width] duration-ui-normal ease-ui-standard motion-reduce:transition-none",
+        collapsed
+          ? "w-ui-side-menu-collapsed pt-1"
+          : fill
+            ? "w-full"
+            : title === undefined
+              ? "w-ui-side-menu"
+              : "w-52",
+        className,
       )}
     >
       {/* 收起、展开时两种排法直接换，新的一种淡入；宽度变化中不折行 */}
@@ -154,20 +176,33 @@ function Menu({
         key={collapsed ? "collapsed" : "expanded"}
         className={cx(
           "flex min-h-0 flex-1 flex-col transition-opacity duration-ui-normal starting:opacity-0",
-          collapsed ? "w-10" : fill ? "w-full" : title === undefined ? "w-54" : "w-46",
+          // 两边各留 12
+          collapsed
+            ? "w-[calc(var(--width-ui-side-menu-collapsed)_-_--spacing(6))]"
+            : fill
+              ? "w-full"
+              : title === undefined
+                ? "w-[calc(var(--width-ui-side-menu)_-_--spacing(6))]"
+                : "w-46",
         )}
       >
-        {header}
+        <Collapsed value={collapsed}>{header}</Collapsed>
         {title !== undefined && !collapsed && (
-          <h2 className="flex h-12 shrink-0 items-center px-3 text-ui-lg font-semibold text-ui-text-primary">
+          <h2
+            className={mergeClasses(
+              "flex h-ui-bar shrink-0 items-center px-3 text-ui-lg font-ui-semibold text-ui-text-primary",
+              classNames?.title,
+            )}
+          >
             {title}
           </h2>
         )}
         <nav
           aria-label={title ?? "主菜单"}
-          className={cx(
+          className={mergeClasses(
             "flex min-h-0 flex-1 flex-col overflow-y-auto py-2 [scrollbar-width:none]",
             collapsed ? "gap-1" : "gap-0.5",
+            classNames?.content,
           )}
         >
           {groups.map((group, index) => (
@@ -180,45 +215,42 @@ function Menu({
               {group.label && !collapsed && (
                 <p
                   aria-hidden
-                  className="px-3 pt-3 pb-1 text-ui-xs font-medium text-ui-text-tertiary"
+                  className="px-3 pt-3 pb-1 text-ui-xs font-ui-medium text-ui-text-tertiary"
                 >
                   {group.label}
                 </p>
               )}
-              {group.items.map((item) =>
-                collapsed ? (
-                  <CollapsedItem
-                    key={item.key}
-                    item={item}
-                    current={current}
-                    renderLink={renderLink}
-                  />
-                ) : item.children ? (
-                  <Branch key={item.key} item={item} current={current} renderLink={renderLink} />
-                ) : (
-                  <Leaf key={item.key} entry={item} current={current} renderLink={renderLink} />
-                ),
-              )}
+              <ItemClass value={classNames?.item}>
+                {group.items.map((item) =>
+                  collapsed ? (
+                    <CollapsedItem key={item.key} item={item} current={current} />
+                  ) : item.children ? (
+                    <Branch key={item.key} item={item} current={current} />
+                  ) : (
+                    <Leaf key={item.key} entry={item} current={current} />
+                  ),
+                )}
+              </ItemClass>
             </div>
           ))}
         </nav>
-        {(account || toggle) &&
-          (collapsed ? (
-            <div className="flex flex-col items-center gap-2">
-              {toggle}
-              {account && <Account {...account} compact />}
-            </div>
-          ) : (
-            <div
-              className={cx(
-                "flex items-center",
-                account ? "gap-2 border-t border-ui-border-default pt-2 pr-2" : "justify-end",
-              )}
-            >
-              {account && <Account {...account} />}
-              {toggle}
-            </div>
-          ))}
+        {(footer || toggle) && (
+          <div
+            className={mergeClasses(
+              "flex items-center",
+              collapsed
+                ? "flex-col gap-2"
+                : footer
+                  ? "gap-2 border-t border-ui-border-default pt-2 pr-2"
+                  : "justify-end",
+              classNames?.footer,
+            )}
+          >
+            {collapsed && toggle}
+            <Collapsed value={collapsed}>{footer}</Collapsed>
+            {!collapsed && toggle}
+          </div>
+        )}
       </div>
     </aside>
   );
@@ -227,22 +259,21 @@ function Menu({
 const row = cx("flex w-full shrink-0 items-center rounded-ui-md text-left text-ui-md", focusInner);
 const live = "transition-colors duration-ui-fast hover:bg-ui-bg-hover";
 const selectedLook =
-  "bg-ui-brand-solid text-ui-brand-on-solid font-medium forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1";
+  "bg-ui-brand-solid text-ui-brand-on-solid font-ui-medium forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1";
 
-type ItemProps<Item> = { item: Item; current?: string; renderLink?: RenderLink };
+type ItemProps<Item> = { item: Item; current?: string };
 
 type LeafProps = {
   entry: (Entry & { icon?: IconComponent; href?: string }) | SideMenuChild;
   current?: string;
-  renderLink?: RenderLink;
 };
 
 /** 能直接跳转的一行：没有二级的一级，或者二级 */
-function Leaf({ entry, current, renderLink }: LeafProps) {
+function Leaf({ entry, current }: LeafProps) {
   const { key, label, badge, disabled, href = "" } = entry;
   const Icon = "icon" in entry ? entry.icon : undefined;
   const selected = key === current;
-  const className = cx(
+  const className = mergeClasses(
     row,
     "gap-2 px-3",
     Icon ? "h-9" : "h-8",
@@ -251,6 +282,7 @@ function Leaf({ entry, current, renderLink }: LeafProps) {
       : selected
         ? selectedLook
         : cx(live, Icon ? "text-ui-text-primary" : "text-ui-text-secondary"),
+    use(ItemClass),
   );
   const content = (
     <>
@@ -264,7 +296,7 @@ function Leaf({ entry, current, renderLink }: LeafProps) {
         <span className="w-4 shrink-0" />
       )}
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      {badge !== undefined && <Count value={badge} selected={selected} />}
+      <ItemBadge selected={selected}>{badge}</ItemBadge>
     </>
   );
   if (disabled)
@@ -274,31 +306,30 @@ function Leaf({ entry, current, renderLink }: LeafProps) {
       </span>
     );
   return (
-    <NavLink
-      href={href}
-      renderLink={renderLink}
-      aria-current={selected ? "page" : undefined}
-      className={className}
-    >
+    <NavLink href={href} aria-current={selected ? "page" : undefined} className={className}>
       {content}
     </NavLink>
   );
 }
 
-const Count = ({ value, selected }: { value: number; selected?: boolean }) => (
-  <span
-    className={cx("flex rounded-ui-full", selected && "ring-1 ring-ui-brand-on-solid")}
-    aria-label={`${value} 项要处理`}
-  >
-    <Badge value={value} />
-  </span>
-);
+const ItemBadge = ({ children, selected }: { children: ReactNode; selected?: boolean }) =>
+  children !== undefined && (
+    <span className={cx("flex rounded-ui-full", selected && "ring-1 ring-ui-brand-on-solid")}>
+      {typeof children === "number" ? (
+        <>
+          <Badge count={children} />
+          <span className="sr-only">项要处理</span>
+        </>
+      ) : (
+        children
+      )}
+    </span>
+  );
 
 /** 有二级的一级。二级里有当前页时默认展开，收起后图标和文字仍然标出来 */
 function Branch({
   item,
   current,
-  renderLink,
 }: ItemProps<Extract<SideMenuItem, { children: readonly SideMenuChild[] }>>) {
   const { label, icon: Icon, badge, disabled, children } = item;
   const inside = children.some(({ key }) => key === current);
@@ -312,11 +343,12 @@ function Branch({
   return (
     <Collapsible.Root open={open} onOpenChange={setOpen} disabled={disabled}>
       <Collapsible.Trigger
-        className={cx(
+        className={mergeClasses(
           row,
           "group/branch h-9 gap-2 px-3",
           disabled ? "text-ui-text-disabled" : cx(live, "text-ui-text-primary"),
-          inside && "font-medium",
+          inside && "font-ui-medium",
+          use(ItemClass),
         )}
       >
         <Icon
@@ -327,7 +359,7 @@ function Branch({
           )}
         />
         <span className="min-w-0 flex-1 truncate">{label}</span>
-        {badge !== undefined && <Count value={badge} />}
+        <ItemBadge>{badge}</ItemBadge>
         <ChevronRight
           size={14}
           className={cx(
@@ -339,7 +371,7 @@ function Branch({
       <Collapsible.Panel className={expandMotion}>
         <div className="flex flex-col gap-0.5 pt-0.5">
           {children.map((child) => (
-            <Leaf key={child.key} entry={child} current={current} renderLink={renderLink} />
+            <Leaf key={child.key} entry={child} current={current} />
           ))}
         </div>
       </Collapsible.Panel>
@@ -348,10 +380,10 @@ function Branch({
 }
 
 /** 收起后只留图标，名称用文字提示写出来；有二级的，点开在右侧选 */
-function CollapsedItem({ item, current, renderLink }: ItemProps<SideMenuItem>) {
+function CollapsedItem({ item, current }: ItemProps<SideMenuItem>) {
   const { key, label, icon: Icon, disabled, children } = item;
   const selected = key === current || children?.some((child) => child.key === current);
-  const className = cx(
+  const className = mergeClasses(
     "flex size-10 shrink-0 items-center justify-center rounded-ui-md",
     focusInner,
     disabled
@@ -359,6 +391,7 @@ function CollapsedItem({ item, current, renderLink }: ItemProps<SideMenuItem>) {
       : selected
         ? selectedLook
         : cx(live, "text-ui-text-secondary data-popup-open:bg-ui-bg-pressed"),
+    use(ItemClass),
   );
   const icon = <Icon size={20} />;
   if (disabled)
@@ -384,7 +417,6 @@ function CollapsedItem({ item, current, renderLink }: ItemProps<SideMenuItem>) {
             render={
               <NavLink
                 href={child.href}
-                renderLink={renderLink}
                 aria-current={child.key === current ? "page" : undefined}
               />
             }
@@ -398,7 +430,6 @@ function CollapsedItem({ item, current, renderLink }: ItemProps<SideMenuItem>) {
     <Tooltip label={label} placement="right">
       <NavLink
         href={item.href}
-        renderLink={renderLink}
         aria-label={label}
         aria-current={key === current ? "page" : undefined}
         className={className}
@@ -417,51 +448,3 @@ const CollapsedBranch = ({
     <button type="button" aria-label={label} {...rest} />
   </Tooltip>
 );
-
-function Account({
-  name,
-  role,
-  src,
-  menu,
-  compact = false,
-}: NonNullable<SideMenuProps["account"]> & { compact?: boolean }) {
-  const avatar = <Avatar name={name} src={src} tone="surface" labelled={compact && !menu} />;
-  const content = compact ? (
-    avatar
-  ) : (
-    <>
-      {avatar}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-ui-md font-medium text-ui-text-primary">{name}</span>
-        {role && <span className="truncate text-ui-xs text-ui-text-secondary">{role}</span>}
-      </span>
-    </>
-  );
-  const className = cx(
-    "flex items-center text-left",
-    compact ? "rounded-ui-full" : "min-w-0 flex-1 gap-2 rounded-ui-md p-2",
-  );
-  if (!menu) return <div className={className}>{content}</div>;
-  return (
-    <DropdownMenu
-      side={compact ? "right" : "top"}
-      align={compact ? "end" : "start"}
-      width="lg"
-      trigger={
-        <button
-          type="button"
-          aria-label={`账号，${name}`}
-          className={cx(
-            className,
-            focusInner,
-            !compact && cx(live, "data-popup-open:bg-ui-bg-pressed"),
-          )}
-        >
-          {content}
-        </button>
-      }
-    >
-      {menu}
-    </DropdownMenu>
-  );
-}

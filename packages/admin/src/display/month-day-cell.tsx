@@ -2,7 +2,7 @@
 
 import { Children, isValidElement, type ReactNode } from "react";
 import { stretched } from "../common/action-target.tsx";
-import { cx, focusInner, layer, layerHover } from "../common/lib.ts";
+import { cx, focusInner, layer, layerHover, mergeClasses } from "../common/lib.ts";
 
 export type MonthDayCellProps = {
   /** 哪一天，按本地时区的年月日算 */
@@ -14,11 +14,16 @@ export type MonthDayCellProps = {
   maxLines?: number;
   /** 点了“还有 N 项”：打开这一天的全部日程 */
   onMore?: () => void;
-  /** 点了日期或者空着的地方：在这一天新建。不传就只能看 */
-  onAdd?: () => void;
-  /** 这一天的全部日程，直接写一组 CalendarEvent，不要再包一层 */
+  /** “还有 N 项”换成别的字 */
+  moreText?: (count: number) => ReactNode;
+  /** 点了日期或者空着的地方，例如在这一天新建。不传就只能看 */
+  onClick?: () => void;
+  /** 点了会怎样，给读屏念，例如“在12月9日新建” */
+  clickLabel?: string;
+  /** 这一天有什么，给读屏念。不传时念“12月9日，3 项” */
+  label?: string;
+  /** 这一天的全部内容，直接写一组 EventBlock，不要再包一层 */
   children?: ReactNode;
-  /** 只用来排布 */
   className?: string;
 };
 
@@ -32,7 +37,10 @@ export function MonthDayCell({
   outside = false,
   maxLines = 3,
   onMore,
-  onAdd,
+  moreText = (count) => `还有 ${count} 项`,
+  onClick,
+  clickLabel,
+  label,
   children,
   className,
 }: MonthDayCellProps) {
@@ -43,7 +51,7 @@ export function MonthDayCell({
   const circle = cx(
     "flex size-6 shrink-0 items-center justify-center rounded-ui-full font-ui-number text-ui-sm",
     today
-      ? "bg-ui-brand-solid font-semibold text-ui-brand-on-solid forced-colors:border"
+      ? "bg-ui-brand-solid font-ui-semibold text-ui-brand-on-solid forced-colors:border"
       : outside
         ? "text-ui-text-tertiary"
         : "text-ui-text-primary",
@@ -52,17 +60,17 @@ export function MonthDayCell({
     <div
       role="cell"
       aria-current={today ? "date" : undefined}
-      className={cx(
+      className={mergeClasses(
         "relative flex min-h-30 min-w-0 flex-col gap-1 border-r border-b border-ui-border-subtle p-2",
-        outside ? "bg-ui-bg-page" : "bg-ui-bg-surface",
+        outside ? "bg-ui-bg-page" : "bg-(--ui-ground)",
         className,
       )}
     >
-      {onAdd ? (
+      {onClick ? (
         <button
           type="button"
-          aria-label={`在${day}新建`}
-          onClick={() => onAdd()}
+          aria-label={clickLabel ?? day}
+          onClick={() => onClick()}
           className={cx(
             circle,
             "transition-colors duration-ui-fast",
@@ -81,7 +89,7 @@ export function MonthDayCell({
         </span>
       )}
       <span className="sr-only">
-        {day}，{events.length > 0 ? `${events.length} 项日程` : "没有日程"}
+        {label ?? `${day}，${events.length > 0 ? `${events.length} 项` : "没有内容"}`}
       </span>
       {events.length > 0 && (
         // 浮在能点的日期上面
@@ -104,7 +112,7 @@ export function MonthDayCell({
                 )}
               >
                 <span className="sr-only">{day}</span>
-                <span className="truncate">还有 {hidden} 项</span>
+                <span className="truncate">{moreText(hidden)}</span>
               </button>
             </li>
           )}

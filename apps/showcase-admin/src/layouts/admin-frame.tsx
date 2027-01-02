@@ -12,31 +12,19 @@ import {
 import { type ReactNode, useRef, useState } from "react";
 import { Breadcrumb, type BreadcrumbItem } from "@ui/admin/breadcrumb";
 import { type CommandItem, CommandPalette } from "@ui/admin/command-palette";
-import {
-  DropdownMenu,
-  MenuAccount,
-  MenuChoices,
-  MenuDivider,
-  MenuItem,
-  MenuSub,
-} from "@ui/admin/dropdown-menu";
-import { useFocusKeep } from "@ui/admin/focus-return";
+import { DropdownMenu, MenuChoices, MenuDivider, MenuItem, MenuSub } from "@ui/admin/dropdown-menu";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { IconButton } from "@ui/admin/icon-button";
-import { cx, focusInner, layer, layerHover } from "@ui/admin/lib";
-import { NavLink, type RenderLink } from "@ui/admin/nav-link";
-import { type Org, OrgSwitcher } from "@ui/admin/org-switcher";
+import { cx } from "@ui/admin/lib";
 import { TitleInBar } from "@ui/admin/page-header";
 import { SearchButton } from "@ui/admin/search-field";
 import { SideMenu, SideMenuDrawer, type SideMenuGroup } from "@ui/admin/side-menu";
 import { toast } from "@ui/admin/toast";
-import {
-  AvatarButton,
-  TopActions,
-  TopBar,
-  TopBrand,
-  TopMenu,
-  type TopMenuItem,
-} from "@ui/admin/top-bar";
+import { TopActions, TopBar, TopMenu, type TopMenuItem } from "@ui/admin/top-bar";
+import { type Org, OrgSwitcher } from "../components/org-switcher";
+import { TopBrand } from "../components/brand-logo";
+import { AvatarButton, MenuAccount } from "../components/account-button";
+import { SideAccount } from "../components/side-account";
 import { APPEARANCES, setAppearance, useAppearance } from "../theme";
 import { useScreen } from "./use-screen";
 
@@ -77,7 +65,6 @@ export type AdminFrameProps = {
   /** 账号菜单里的“切换组织” */
   onSwitchOrg: () => void;
   onSignOut: () => void;
-  renderLink: RenderLink;
   children: ReactNode;
 };
 
@@ -106,7 +93,6 @@ export function AdminFrame({
   onProfile,
   onSwitchOrg,
   onSignOut,
-  renderLink,
   children,
 }: AdminFrameProps) {
   const screen = useScreen();
@@ -151,29 +137,22 @@ export function AdminFrame({
         {...(top
           ? { title: top.items.find(({ key }) => key === top.current)?.label ?? "" }
           : {
-              header: (
-                <OrgSwitcher
-                  orgs={orgs}
-                  value={org}
-                  onValueChange={onOrgChange}
-                  collapsed={collapsed}
-                />
-              ),
-              account: { ...account, menu: accountMenu() },
+              header: <OrgSwitcher orgs={orgs} value={org} onValueChange={onOrgChange} />,
+              footer: <SideAccount {...account} menu={accountMenu()} />,
             })}
         collapsed={collapsed}
         onCollapsedChange={(next) => {
           setChosen(next);
           onCollapsedChange?.(next);
         }}
-        renderLink={renderLink}
       />
     </div>
   );
   const bar = !phone && (
     <div key="bar" className={cx("min-w-0", top && "col-span-2")}>
       <TopBar
-        end={
+        leading={top && <TopBrand name={orgs.find(({ id }) => id === org)?.name ?? ""} />}
+        trailing={
           <>
             {!tight && (
               <SearchButton
@@ -206,22 +185,29 @@ export function AdminFrame({
           </>
         }
       >
-        {top ? (
-          <>
-            <TopBrand name={orgs.find(({ id }) => id === org)?.name ?? ""} />
-            <TopMenu {...top} renderLink={renderLink} />
-          </>
-        ) : (
-          <Breadcrumb items={crumbs} renderLink={renderLink} />
-        )}
+        {top ? <TopMenu {...top} /> : <Breadcrumb items={crumbs} />}
       </TopBar>
     </div>
   );
   const phoneBar = phone && (
     <div key="phone-bar" className="col-span-2 min-w-0">
       <TopBar
-        narrow
-        end={
+        leading={
+          back === undefined ? (
+            <IconButton
+              icon={Menu}
+              label="打开菜单"
+              tooltip={false}
+              aria-haspopup="dialog"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(true)}
+            />
+          ) : (
+            <IconButton href={back} icon={ArrowLeft} label="返回" tooltip={false} />
+          )
+        }
+        title={title}
+        trailing={
           <div className="flex shrink-0">
             <IconButton
               icon={Search}
@@ -234,33 +220,7 @@ export function AdminFrame({
             </DropdownMenu>
           </div>
         }
-      >
-        {back === undefined ? (
-          <IconButton
-            icon={Menu}
-            label="打开菜单"
-            tooltip={false}
-            aria-haspopup="dialog"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(true)}
-          />
-        ) : (
-          <NavLink
-            href={back}
-            renderLink={renderLink}
-            aria-label="返回"
-            className={cx(
-              "relative flex size-8 shrink-0 items-center justify-center rounded-ui-md text-ui-text-secondary",
-              layer,
-              layerHover,
-              focusInner,
-            )}
-          >
-            <ArrowLeft size={16} />
-          </NavLink>
-        )}
-        <p className="min-w-0 truncate text-ui-lg font-semibold text-ui-text-primary">{title}</p>
-      </TopBar>
+      />
     </div>
   );
   return (
@@ -275,7 +235,7 @@ export function AdminFrame({
       <main
         key="page"
         className={cx(
-          "relative flex min-h-0 min-w-0 flex-col overflow-hidden border-t border-ui-border-default bg-ui-bg-surface",
+          "relative flex min-h-0 min-w-0 flex-col overflow-hidden border-t border-ui-border-default bg-ui-bg-surface ground-ui-surface",
           // 没有侧栏时左右通到屏幕边，只留上边的线
           side ? "rounded-tl-ui-lg border-l" : "col-span-2",
         )}
@@ -289,8 +249,7 @@ export function AdminFrame({
         groups={phoneMenu}
         current={current}
         header={<OrgSwitcher orgs={orgs} value={org} onValueChange={onOrgChange} />}
-        account={{ ...account, menu: accountMenu(() => setMenuOpen(false)) }}
-        renderLink={renderLink}
+        footer={<SideAccount {...account} menu={accountMenu(() => setMenuOpen(false))} />}
       />
       <CommandPalette
         open={searching}
@@ -303,7 +262,6 @@ export function AdminFrame({
         groups={[
           { label: "页面", items: pages(phone ? phoneMenu : menu, phone ? [] : top?.items) },
         ]}
-        renderLink={renderLink}
       />
     </div>
   );
@@ -379,7 +337,7 @@ function AccountMenu({
       <MenuSub
         icon={Sun}
         label="外观"
-        detail={APPEARANCES.find(({ value }) => value === appearance)?.label}
+        trailing={APPEARANCES.find(({ value }) => value === appearance)?.label}
       >
         <MenuChoices options={APPEARANCES} value={appearance} onValueChange={setAppearance} />
       </MenuSub>

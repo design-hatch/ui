@@ -4,15 +4,15 @@ import { Steps } from "@ui/admin/steps";
 import { Row } from "../../row";
 
 const STEPS = [
-  { label: "基本信息", description: "名称和负责人" },
-  { label: "填写内容", description: "正文和附件" },
-  { label: "确认发布", description: "检查后发布" },
+  { title: "基本信息", description: "名称和负责人" },
+  { title: "填写内容", description: "正文和附件" },
+  { title: "确认发布", description: "检查后发布" },
 ];
 const PROGRESS = [
-  { label: "提交申请", description: "张三 · 2026-12-21 10:24" },
-  { label: "部门审批", description: "李四 · 2026-12-22 09:10" },
-  { label: "财务审批", description: "等待赵六处理" },
-  { label: "完成" },
+  { title: "提交申请", description: "张三 · 2026-12-21 10:24" },
+  { title: "部门审批", description: "李四 · 2026-12-22 09:10" },
+  { title: "财务审批", description: "等待赵六处理" },
+  { title: "完成" },
 ];
 
 export function StepsDemo() {
@@ -22,7 +22,7 @@ export function StepsDemo() {
     <>
       <Row label="分步填写，做过的能点回去">
         <Steps
-          steps={STEPS}
+          items={STEPS}
           current={current}
           onSelect={(index) => {
             setCurrent(index);
@@ -46,11 +46,11 @@ export function StepsDemo() {
         </Button>
       </Row>
       <Row label="出错">
-        <Steps error steps={STEPS} current={1} className="w-full" />
+        <Steps error items={STEPS} current={1} className="w-full" />
       </Row>
       <Row label="流程进度">
-        <Steps orientation="vertical" steps={PROGRESS} current={2} className="w-60" />
-        <Steps error orientation="vertical" steps={PROGRESS} current={2} className="w-60" />
+        <Steps variant="vertical" items={PROGRESS} current={2} className="w-60" />
+        <Steps error variant="vertical" items={PROGRESS} current={2} className="w-60" />
       </Row>
     </>
   );

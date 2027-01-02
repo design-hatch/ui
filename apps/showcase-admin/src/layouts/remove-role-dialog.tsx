@@ -1,8 +1,7 @@
 import { type RefObject, useState } from "react";
-import { Button } from "@ui/admin/button";
 import { ConfirmDialog } from "@ui/admin/confirm-dialog";
-import { Dialog } from "@ui/admin/dialog";
-import { FormItem } from "@ui/admin/form-item";
+import { Dialog, DialogClose, DialogSubmit } from "@ui/admin/dialog";
+import { Field } from "@ui/admin/field";
 import { SelectField } from "@ui/admin/select-field";
 import { toast } from "@ui/admin/toast";
 import { attempt, type Request } from "./attempt";
@@ -56,7 +55,7 @@ export function RemoveRoleDialog({
         onOpenChange={onClose}
         type="danger"
         title={title}
-        description="还没有人在用这个角色。删除后不能恢复。"
+        message="还没有人在用这个角色。删除后不能恢复。"
         confirmLabel="删除"
         onConfirm={async () => {
           const reason = await attempt(() => onRemove(role, undefined));
@@ -70,14 +69,19 @@ export function RemoveRoleDialog({
   const others = roles.filter(({ id }) => id !== role.id);
   const next = others.find(({ id }) => id === to);
   const submit = async () => {
-    if (busy) return;
-    if (!next) return setError("请选择角色");
+    if (busy) return false;
+    if (!next) {
+      setError("请选择角色");
+      return false;
+    }
     setBusy(true);
     const reason = await attempt(() => onRemove(role, next));
     setBusy(false);
-    if (reason) return setError(`没有删除：${reason}`);
+    if (reason) {
+      setError(`没有删除：${reason}`);
+      return false;
+    }
     setRemoved(true);
-    onClose();
   };
   return (
     <Dialog
@@ -87,21 +91,17 @@ export function RemoveRoleDialog({
       busy={busy}
       onSubmit={submit}
       focusAfterClose={() => (removed ? focusAfterRemove.current : undefined)}
-      footer={
+      actions={
         <>
-          <Button variant="outline" disabled={busy} onClick={onClose}>
-            取消
-          </Button>
-          <Button type="submit" variant="danger-solid" loading={busy}>
-            删除
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit variant="danger-solid">删除</DialogSubmit>
         </>
       }
     >
       <p className="text-ui-md text-ui-text-secondary">
         还有 {inUse} 人在用这个角色，先给他们换一个。删除后不能恢复。
       </p>
-      <FormItem
+      <Field
         label={`这 ${inUse} 人换成`}
         required
         error={error}
@@ -125,7 +125,7 @@ export function RemoveRoleDialog({
           placeholder="选择角色"
           disabled={busy}
         />
-      </FormItem>
+      </Field>
     </Dialog>
   );
 }

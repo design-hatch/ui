@@ -1,18 +1,21 @@
 import { useState } from "react";
 import { Bot } from "lucide-react";
-import { ActivityItem, ActivityList } from "@ui/admin/activity-item";
 import { Button } from "@ui/admin/button";
-import { ConfirmDialog } from "@ui/admin/confirm-dialog";
-import { DescriptionList } from "@ui/admin/description-list";
+import { Copyable, DescriptionItem, DescriptionList } from "@ui/admin/description-list";
 import { Divider } from "@ui/admin/divider";
+import { DialogClose, DialogSubmit } from "@ui/admin/dialog";
 import { Drawer } from "@ui/admin/drawer";
-import { FormItem } from "@ui/admin/form-item";
+import { Field } from "@ui/admin/field";
 import { SelectField } from "@ui/admin/select-field";
-import { Skeleton } from "@ui/admin/skeleton";
+import { Skeleton } from "../../components/skeletons";
 import { Tag } from "@ui/admin/tag";
 import { TextArea } from "@ui/admin/text-area";
 import { TextField } from "@ui/admin/text-field";
 import { toast } from "@ui/admin/toast";
+import { ActivityItem, ActivityList } from "../../components/activity-item";
+import { SiblingButtons } from "../../components/sibling-buttons";
+import { wait } from "../../layouts/attempt";
+import { useLeaveGuard } from "../../layouts/leave-dialog";
 import { NewCategoryDialog } from "../../layouts/new-category-dialog";
 import { Row } from "../../row";
 
@@ -36,34 +39,39 @@ function ViewDrawer({
       open={open}
       onOpenChange={onOpenChange}
       title={now?.name ?? ""}
-      status={
+      badge={
         <Tag tone="success" size="sm">
           启用
         </Tag>
       }
-      siblings={{
-        onPrevious: index > 0 ? () => setIndex(index - 1) : undefined,
-        onNext: index < CONTENTS.length - 1 ? () => setIndex(index + 1) : undefined,
-      }}
-      footer={
+      trailing={
+        <SiblingButtons
+          onPrevious={index > 0 ? () => setIndex(index - 1) : undefined}
+          onNext={index < CONTENTS.length - 1 ? () => setIndex(index + 1) : undefined}
+        />
+      }
+      actions={
         <>
           <Button variant="outline">查看详情页</Button>
           <Button>编辑</Button>
         </>
       }
     >
-      <DescriptionList
-        columns={1}
-        items={[
-          { label: "编号", value: now?.id, copy: now?.id },
-          { label: "负责人", value: now?.owner },
-          { label: "部门", value: "产品部" },
-          { label: "金额", value: now?.amount },
-          { label: "备注" },
-        ]}
-      />
+      <DescriptionList columns={1}>
+        <DescriptionItem label="编号">
+          {now && (
+            <Copyable label="编号" text={now.id}>
+              {now.id}
+            </Copyable>
+          )}
+        </DescriptionItem>
+        <DescriptionItem label="负责人">{now?.owner}</DescriptionItem>
+        <DescriptionItem label="部门">产品部</DescriptionItem>
+        <DescriptionItem label="金额">{now?.amount}</DescriptionItem>
+        <DescriptionItem label="备注" />
+      </DescriptionList>
       <Divider />
-      <h3 className="text-ui-md font-semibold text-ui-text-primary">操作记录</h3>
+      <h3 className="text-ui-md font-ui-semibold text-ui-text-primary">操作记录</h3>
       <ActivityList>
         {Array.from({ length: 12 }, (_, item) => (
           <ActivityItem
@@ -91,7 +99,6 @@ function EditDrawer({
   const [department, setDepartment] = useState("产品部");
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
-  const [leaving, setLeaving] = useState(false);
   const [adding, setAdding] = useState(false);
   const dirty = name !== "季度经营报表" || department !== "产品部" || note !== "";
   const reset = () => {
@@ -99,63 +106,58 @@ function EditDrawer({
     setDepartment("产品部");
     setNote("");
   };
-  const save = () => {
-    setSaving(true);
-    setTimeout(() => {
-      setSaving(false);
+  const { leave, submitting, guard } = useLeaveGuard(
+    dirty,
+    () => {
       reset();
       onOpenChange(false);
-      toast.success("已保存");
-    }, 1500);
+    },
+    {
+      title: "不保存就关闭？",
+      message: "刚才的修改会丢失。",
+      stay: "取消",
+      leave: "不保存",
+    },
+  );
+  const save = async () => {
+    setSaving(true);
+    await wait(1500);
+    setSaving(false);
+    toast.success("已保存");
   };
-  const close = () => (dirty ? setLeaving(true) : onOpenChange(false));
   return (
     <Drawer
       open={open}
-      onOpenChange={(next) => (next ? onOpenChange(true) : close())}
+      onOpenChange={leave}
       title="编辑内容"
       size="lg"
       busy={saving}
-      onSubmit={save}
-      footer={
+      onSubmit={submitting(save)}
+      actions={
         <>
-          <Button variant="outline" disabled={saving} onClick={close}>
-            取消
-          </Button>
-          <Button type="submit" loading={saving}>
-            保存
-          </Button>
+          <DialogClose>取消</DialogClose>
+          <DialogSubmit>保存</DialogSubmit>
         </>
       }
     >
-      <FormItem label="名称" required>
+      <Field label="名称" required>
         <TextField value={name} onValueChange={setName} />
-      </FormItem>
-      <FormItem label="部门">
+      </Field>
+      <Field label="部门">
         <SelectField
           value={department}
           onValueChange={(next) => setDepartment(next ?? "")}
           options={["产品部", "市场部", "财务部"].map((value) => ({ value, label: value }))}
         />
-      </FormItem>
-      <FormItem label="备注">
+      </Field>
+      <Field label="备注">
         <TextArea value={note} onValueChange={setNote} />
-      </FormItem>
+      </Field>
       <Button variant="outline" className="self-start" onClick={() => setAdding(true)}>
         新建分类
       </Button>
       <NewCategoryDialog open={adding} onOpenChange={setAdding} />
-      <ConfirmDialog
-        open={leaving}
-        onOpenChange={setLeaving}
-        title="不保存就关闭？"
-        description="刚才的修改会丢失。"
-        confirmLabel="不保存"
-        onConfirm={() => {
-          reset();
-          onOpenChange(false);
-        }}
-      />
+      {guard}
     </Drawer>
   );
 }

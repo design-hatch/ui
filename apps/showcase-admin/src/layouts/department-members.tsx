@@ -4,19 +4,21 @@ import { BulkActionBar } from "@ui/admin/bulk-action-bar";
 import { Button } from "@ui/admin/button";
 import { ConfirmDialog } from "@ui/admin/confirm-dialog";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/admin/dropdown-menu";
-import { EmptyState } from "@ui/admin/empty-state";
-import { useFocusKeep } from "@ui/admin/focus-return";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { IconButton } from "@ui/admin/icon-button";
 import { PageHeader } from "@ui/admin/page-header";
+import { PageState } from "@ui/admin/page-state";
 import { Pagination } from "@ui/admin/pagination";
 import { SearchField } from "@ui/admin/search-field";
 import { SelectField } from "@ui/admin/select-field";
 import { StatusDot } from "@ui/admin/status-dot";
-import { Table, type TableColumn } from "@ui/admin/table";
-import { ActionsCell, DateCell, PersonCell } from "@ui/admin/table-cells";
+import { Table, TableFooter, type TableColumn } from "@ui/admin/table";
+import { ActionsCell, DateCell } from "@ui/admin/table-cells";
 import { Tag } from "@ui/admin/tag";
 import { toast } from "@ui/admin/toast";
 import { Tree, type TreeNode } from "@ui/admin/tree";
+import { PersonCell } from "../components/person-cell";
+import { NoResult } from "../components/page-states";
 import { attempt, wait } from "./attempt";
 import { ExportDialog, type ExportField, type ExportRequest } from "./export-dialog";
 import { EditMemberDialog, MoveMembersDialog } from "./member-dialogs";
@@ -201,7 +203,6 @@ export function DepartmentMembers({
           <Button
             variant="ghost"
             size="sm"
-            flush
             aria-label={`编辑${member.name}`}
             onClick={() => openFrom(() => setEditing(member))}
           >
@@ -210,7 +211,6 @@ export function DepartmentMembers({
           <Button
             variant="ghost"
             size="sm"
-            flush
             aria-label={`移动${member.name}`}
             onClick={() => openFrom(() => setMoving([member]))}
           >
@@ -241,7 +241,7 @@ export function DepartmentMembers({
   return (
     <>
       <PageHeader
-        type="list"
+        variant="bar"
         title="部门和成员"
         actions={
           <>
@@ -271,8 +271,8 @@ export function DepartmentMembers({
           />
         </div>
         <div className="flex min-w-0 flex-1 flex-col max-md:min-h-0">
-          <div className="flex h-12 shrink-0 items-center gap-2 border-b border-ui-border-default px-6 max-md:h-auto max-md:flex-wrap max-md:py-2">
-            <h2 className="min-w-0 truncate text-ui-lg font-semibold text-ui-text-primary">
+          <div className="flex h-ui-bar shrink-0 items-center gap-2 border-b border-ui-border-default px-6 max-md:h-auto max-md:flex-wrap max-md:py-2">
+            <h2 className="min-w-0 truncate text-ui-lg font-ui-semibold text-ui-text-primary">
               {department?.name}
             </h2>
             <span className="shrink-0 text-ui-sm text-ui-text-secondary">{inside.length} 人</span>
@@ -284,7 +284,7 @@ export function DepartmentMembers({
               className="ml-auto w-55 max-md:ml-0 max-md:min-w-0 max-md:flex-1 max-md:basis-40"
             />
             <SelectField
-              prefix="角色"
+              label="角色"
               options={ROLES}
               value={role}
               onValueChange={(next) => refilter(() => setRole(next))}
@@ -303,22 +303,21 @@ export function DepartmentMembers({
               scrollKey={scrollKey}
               empty={
                 found.length > 0 ? undefined : inside.length > 0 ? (
-                  <EmptyState
-                    type="noresult"
+                  <NoResult
                     title="没有符合条件的成员"
-                    description="换个条件，或清空筛选后再看。"
-                    action={
+                    message="换个条件，或清空筛选后再看。"
+                    actions={
                       <Button variant="outline" onClick={clear}>
                         清空筛选
                       </Button>
                     }
                   />
                 ) : (
-                  <EmptyState
+                  <PageState
                     icon={Users}
                     title="这个部门还没有成员"
-                    description="邀请成员加入，或从别的部门移过来。"
-                    action={
+                    message="邀请成员加入，或从别的部门移过来。"
+                    actions={
                       <Button icon={Plus} onClick={onInvite}>
                         邀请成员
                       </Button>
@@ -330,23 +329,22 @@ export function DepartmentMembers({
             />
           </div>
           {found.length > 0 && (
-            <div className="relative shrink-0 border-t border-ui-border-default px-6 py-3">
-              <BulkActionBar
-                count={chosen.length}
-                onClear={() => setSelected(NONE)}
-                className="absolute bottom-[calc(100%+17px)] left-1/2 z-20 -translate-x-1/2"
-              >
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => openFrom(() => setMoving(chosen))}
-                >
-                  移动
-                </Button>
-                <Button variant="danger" size="sm" onClick={() => askRemove(chosen)}>
-                  移除
-                </Button>
-              </BulkActionBar>
+            <TableFooter
+              bulkActions={
+                <BulkActionBar count={chosen.length} onClear={() => setSelected(NONE)}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => openFrom(() => setMoving(chosen))}
+                  >
+                    移动
+                  </Button>
+                  <Button variant="danger" size="sm" onClick={() => askRemove(chosen)}>
+                    移除
+                  </Button>
+                </BulkActionBar>
+              }
+            >
               <Pagination
                 page={page}
                 onPageChange={setPage}
@@ -354,7 +352,7 @@ export function DepartmentMembers({
                 pageSize={pageSize}
                 onPageSizeChange={setPageSize}
               />
-            </div>
+            </TableFooter>
           )}
         </div>
       </div>
@@ -396,7 +394,7 @@ export function DepartmentMembers({
             ? `移除“${removing[0]?.name}”？`
             : `移除 ${removing.length} 位成员？`
         }
-        description="移除后不能再登录，他们创建的内容会留下。"
+        message="移除后不能再登录，他们创建的内容会留下。"
         confirmLabel="移除"
         onConfirm={remove}
         focusAfterConfirm={table}

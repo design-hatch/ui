@@ -1,7 +1,8 @@
 "use client";
 
 import { type Cartesian, CartesianFrame } from "./cartesian-chart.tsx";
-import { type ChartBaseProps, NONE, plotFocus, useActiveMark } from "../common/chart-parts.tsx";
+import { type ChartBaseProps } from "../common/chart-frame.tsx";
+import { NONE, plotFocus, useActiveMark } from "../parts/chart-parts.tsx";
 import { textWidth, tidy } from "./chart-scale.ts";
 import { ChartTip } from "./chart-tip.tsx";
 import { cx } from "../common/lib.ts";
@@ -107,7 +108,7 @@ export function BarRows({ chart, stacked, label, loading, empty, className }: Ba
                   })}
                   {/* 负数的数值写在 0 的右边，那里一定是空的 */}
                   <span
-                    className="absolute inset-y-0 flex items-center pl-2 font-ui-number text-ui-xs font-medium whitespace-nowrap text-ui-text-primary"
+                    className="absolute inset-y-0 flex items-center pl-2 font-ui-number text-ui-xs font-ui-medium whitespace-nowrap text-ui-text-primary"
                     style={{ left: percent(to - min) }}
                   >
                     {text}

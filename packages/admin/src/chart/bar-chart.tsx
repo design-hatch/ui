@@ -73,7 +73,7 @@ export function BarChart({ type = "grouped", horizontal = false, ...props }: Bar
 }
 
 /** 这一块在一叠里的位置：是不是挨着 0，是不是最外面。正的往上叠，负的往下叠，分开看 */
-export function stackEnds({ plots, rows }: Cartesian, { field }: PlotSeries, index: number) {
+function stackEnds({ plots, rows }: Cartesian, { field }: PlotSeries, index: number) {
   const row = rows[index];
   const sign = Math.sign(row?.[field] ?? 0);
   const same = plots.filter((plot) => Math.sign(row?.[plot.field] ?? 0) === sign);
@@ -127,7 +127,7 @@ function MaxLabel({ chart: { plots, rows, formatValue, margin } }: { chart: Cart
         y={(y(max) ?? 0) - 11}
         textAnchor="middle"
         dominantBaseline="central"
-        className="pointer-events-none fill-ui-text-primary font-ui-number text-ui-xs font-semibold forced-colors:fill-[CanvasText]"
+        className="pointer-events-none fill-ui-text-primary font-ui-number text-ui-xs font-ui-semibold forced-colors:fill-[CanvasText]"
       >
         {text}
       </text>
