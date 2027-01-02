@@ -11,7 +11,7 @@ import { StatusIcon } from "../feedback/status-icon.tsx";
  */
 export const editorFrame = ({ error, disabled }: { error: boolean; disabled: boolean }) =>
   cx(
-    "relative flex min-w-0 flex-col overflow-hidden rounded-ui-md",
+    "relative ground-ui-surface flex min-w-0 flex-col overflow-hidden rounded-ui-md",
     disabled
       ? "bg-ui-bg-disabled text-ui-text-disabled forced-colors:border"
       : cx(

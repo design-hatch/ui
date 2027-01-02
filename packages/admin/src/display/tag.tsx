@@ -9,7 +9,7 @@ import { InBox } from "../parts/in-box.ts";
 export type TagTone = "neutral" | "brand" | "success" | "warning" | "error" | "info";
 
 const SUBTLE: Record<TagTone, string> = {
-  neutral: "bg-ui-bg-sunken text-ui-text-secondary",
+  neutral: "bg-(--ui-neutral-bg,var(--color-ui-bg-sunken)) text-ui-text-secondary",
   brand: "bg-ui-brand-muted text-ui-brand-text",
   success: "bg-ui-success-muted text-ui-success-text",
   warning: "bg-ui-warning-muted text-ui-warning-text",

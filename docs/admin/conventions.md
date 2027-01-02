@@ -6,7 +6,7 @@
 
 - 焦点、键盘和浮层的行为用 Base UI，不自己写。动效和键盘操作的规则见 `design/admin/README.md`。
 - 浮层出现和离开的动效用 `transitions.ts` 里的几种，不另写时长和缓动。移动和放大写在 `motion-safe:` 里，打开“减弱动态效果”时只剩淡入淡出。
-- 悬停和按下用 `lib.ts` 的 `layer`、`layerHover` 叠一层；键盘焦点用 `focusOuter`、`focusInner`。
+- 悬停和按下用 `lib.ts` 的 `layer`、`layerHover` 叠一层；键盘焦点用 `focusOuter`、`focusInner`，底是品牌色实底的菜单项用 `focusOnBrand`。
 - Windows 的高对比度会去掉所有影子（`inset-ring` 也算），底色也都变成一样的。靠影子或底色才看得出边界、选中和停在哪一项的，补一条 `forced-colors:border` 或 `forced-colors:outline`；能聚焦的写成 `forced-colors:not-focus-visible:outline`，不盖住焦点框；同一处写了 `outline-none` 的，再补 `forced-colors:outline-solid`，不然画不出来。
 - 用底色画的线和点，高对比度下写 `forced-colors:bg-[CanvasText]`，选中的写 `forced-colors:bg-[Highlight]`；图表里用 `fill-` 画的字写 `forced-colors:fill-[CanvasText]`；禁用的框、线和圆点写 `GrayText`，文字的 `text-ui-text-disabled` 自己会换；颜色本身就是内容的（图例、色块）写 `forced-colors:forced-color-adjust-none`；只靠红色才知道是哪一个不对的（标签、代码里的一行），画一条波浪线。
 
@@ -15,9 +15,8 @@
 做法见[共用约定](../conventions.md#放在哪种底上)，管理后台另外这几条：
 
 - 内容区的白色面板是应用的外框画的，由应用写 `ground-ui-surface`；侧边菜单、顶部栏写了 `ground-ui-page`，浮层都写了 `ground-ui-raised`。
-- 骨架深色下要比底色亮，三种底的颜色在 `theme.css` 里另外写了一份。
-- 表格行、通栏的条、侧边菜单的尺寸是这里独有的变量，也在 `theme.css`。
-- 描边的标签、步骤条的圆圈、月历的一格、图表上描一圈的点，读 `--ui-ground`，和所在的底一样；选中的列表行，勾选、正在看、出错的表格行，自己把 `--ui-ground` 换成那一行的颜色。输入框、描边按钮在哪种底上都是白底加描边，不跟着变。
+- 表格行、通栏的条、侧边菜单的尺寸是这里独有的变量，在 `theme.css`。
+- 描边的标签、步骤条的圆圈、月历的一格、图表上描一圈的点，读 `--ui-ground`，和所在的底一样；选中的列表行，勾选、正在看、出错的表格行，自己把 `--ui-ground` 换成那一行的颜色。输入框、描边按钮在哪种底上都是白底加描边，不跟着变；它们自己写了 `ground-ui-surface`，只读的输入框写 `ground-ui-sunken`，里面的标签和徽标才会按它们的底来。
 - 放在表格 `ActionsCell` 里的文字按钮自己去掉左右留白；放在输入框里的标签，叉不占 Tab。都是容器说的，不用给里面的传。
 
 ## 禁用往里传

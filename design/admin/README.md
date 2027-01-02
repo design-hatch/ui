@@ -82,8 +82,9 @@ Web 管理后台的组件和布局。关注表格、表单、筛选、批量操�
 - 表格行高 48，紧凑 40，宽松 56；表头 40。
 - 输入框用细描边而不用影子，因为大多直接放在白板或白卡片上。
 - 鼠标悬停统一盖一层 `color-bg-hover`；键盘焦点统一是 2 像素的 `color-border-focus`。
-- 侧边菜单和顶部菜单里当前所在的一项，用实心的 `color-brand-solid` 底和 `color-brand-on-solid` 字，在灰底上一眼能找到；展开着的上级只把图标换成 `color-brand-text`。
+- 侧边菜单和顶部菜单里当前所在的一项，用实心的 `color-brand-solid` 底和 `color-brand-on-solid` 字，在灰底上一眼能找到；展开着的上级只把图标换成 `color-brand-text`。键盘焦点停在这一项上时，`color-border-focus` 压在实心底上看不见，改成在里面隔 2 画 `color-brand-on-solid`。
 - 其余的选中（带底色的标签页、下拉选项、列表行）用 `color-brand-muted` 底；标签页和下拉选项的字同时换成 `color-brand-text`，列表行的字不变。表格选中行用更浅的 `color-bg-selected`。
+- 中性的标签、徽标和头像组的“+N”，还有进度条、环形进度的轨道，本来就是 `color-bg-sunken`，放在凹陷底上会看不见：前三样的底换成 `color-bg-surface`，轨道换成 `color-border-default`。
 - 浮层里的分割线用 `color-border-default`，不用 `color-border-subtle`：后者在深色下和浮层底色一样，看不见。
 - 一屏只放一个主要按钮。危险按钮是浅红底红字，实心红只用在二次确认里。
 - 数字用 `font-family-number`，金额和数量右对齐。

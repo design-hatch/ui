@@ -90,7 +90,7 @@ export function DropZone({
       {...picker.zone}
       className={mergeClasses(
         box && [
-          "relative flex min-h-40 min-w-0 flex-col items-center justify-center gap-2 rounded-ui-md border-dashed p-4 text-center transition-colors duration-ui-fast has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ui-border-focus",
+          "relative ground-ui-surface flex min-h-40 min-w-0 flex-col items-center justify-center gap-2 rounded-ui-md border-dashed p-4 text-center transition-colors duration-ui-fast has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ui-border-focus",
           over
             ? "border-2 border-ui-border-selected bg-ui-brand-subtle"
             : disabled

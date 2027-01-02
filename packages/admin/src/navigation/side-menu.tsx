@@ -8,7 +8,7 @@ import { Badge } from "../display/badge.tsx";
 import { overlayBox } from "../parts/dialog-shell.tsx";
 import { DropdownMenu, MenuItem } from "./dropdown-menu.tsx";
 import { IconButton } from "../basic/icon-button.tsx";
-import { cx, focusInner, type IconComponent, mergeClasses } from "../common/lib.ts";
+import { cx, focusInner, focusOnBrand, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { NavLink } from "../common/nav-link.tsx";
 import { Tooltip } from "../feedback/tooltip.tsx";
 import { drawerBackdropMotion, expandMotion, menuDrawerMotion } from "../parts/transitions.ts";
@@ -256,10 +256,12 @@ function Menu({
   );
 }
 
-const row = cx("flex w-full shrink-0 items-center rounded-ui-md text-left text-ui-md", focusInner);
+const row = "flex w-full shrink-0 items-center rounded-ui-md text-left text-ui-md";
 const live = "transition-colors duration-ui-fast hover:bg-ui-bg-hover";
-const selectedLook =
-  "bg-ui-brand-solid text-ui-brand-on-solid font-ui-medium forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1";
+const selectedLook = cx(
+  "bg-ui-brand-solid text-ui-brand-on-solid font-ui-medium forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
+  focusOnBrand,
+);
 
 type ItemProps<Item> = { item: Item; current?: string };
 
@@ -281,7 +283,7 @@ function Leaf({ entry, current }: LeafProps) {
       ? "text-ui-text-disabled"
       : selected
         ? selectedLook
-        : cx(live, Icon ? "text-ui-text-primary" : "text-ui-text-secondary"),
+        : cx(live, focusInner, Icon ? "text-ui-text-primary" : "text-ui-text-secondary"),
     use(ItemClass),
   );
   const content = (
@@ -346,7 +348,7 @@ function Branch({
         className={mergeClasses(
           row,
           "group/branch h-9 gap-2 px-3",
-          disabled ? "text-ui-text-disabled" : cx(live, "text-ui-text-primary"),
+          disabled ? "text-ui-text-disabled" : cx(live, focusInner, "text-ui-text-primary"),
           inside && "font-ui-medium",
           use(ItemClass),
         )}
@@ -385,12 +387,11 @@ function CollapsedItem({ item, current }: ItemProps<SideMenuItem>) {
   const selected = key === current || children?.some((child) => child.key === current);
   const className = mergeClasses(
     "flex size-10 shrink-0 items-center justify-center rounded-ui-md",
-    focusInner,
     disabled
       ? "text-ui-text-disabled"
       : selected
         ? selectedLook
-        : cx(live, "text-ui-text-secondary data-popup-open:bg-ui-bg-pressed"),
+        : cx(live, focusInner, "text-ui-text-secondary data-popup-open:bg-ui-bg-pressed"),
     use(ItemClass),
   );
   const icon = <Icon size={20} />;
