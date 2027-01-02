@@ -11,6 +11,9 @@ import {
 } from "react-native";
 import { KeyboardReadyContext } from "./internal/overlay-context";
 
+type ViewRef = RefObject<ComponentRef<typeof View> | null>;
+type TextInputRef = RefObject<ComponentRef<typeof TextInput> | null>;
+
 /**
  * 屏幕上是不是真的有键盘。iOS 有时没有键盘也发“键盘出现”事件，照着让位会空出一截：
  * - 转屏、折叠屏开合时，带的是变化前的位置，底边对不上现在的屏幕底
@@ -26,10 +29,7 @@ export function isKeyboardOpen({ screenY, height }: KeyboardMetrics): boolean {
  * 键盘盖住这一块多高，没盖住是 0；变化时和键盘一起移动。固定在页面底部的栏用它让开键盘。
  * 按屏幕上的位置算。不用 KeyboardAvoidingView：它按父级里的位置算，父级不从屏幕顶部开始时会少让一截
  */
-export function useKeyboardOverlap(
-  ref: RefObject<ComponentRef<typeof View> | null>,
-  enabled: boolean,
-): number {
+export function useKeyboardOverlap(ref: ViewRef, enabled: boolean): number {
   const [overlap, setOverlap] = useState(0);
 
   useEffect(() => {
@@ -73,10 +73,7 @@ export function useKeyboardOverlap(
  * 一出现就开始输入。返回值传给 TextInput 的 autoFocus，不要直接传使用方给的那个：
  * Android 上浮层刚出现时系统不给它键盘，只有光标，要等能弹了再聚焦
  */
-export function useAutoFocus(
-  ref: RefObject<ComponentRef<typeof TextInput> | null>,
-  autoFocus = false,
-): boolean {
+export function useAutoFocus(ref: TextInputRef, autoFocus = false): boolean {
   const ready = useContext(KeyboardReadyContext);
   // 只看刚出现的时候，和 autoFocus 一样
   const [late] = useState(autoFocus && !ready);
