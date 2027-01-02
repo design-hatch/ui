@@ -70,15 +70,21 @@ export function useKeyboardOverlap(ref: ViewRef, enabled: boolean): number {
 }
 
 /**
- * 一出现就开始输入。返回值传给 TextInput 的 autoFocus，不要直接传使用方给的那个：
- * Android 上浮层刚出现时系统不给它键盘，只有光标，要等能弹了再聚焦
+ * 让输入框一出现就开始输入，在浮层里也能弹出键盘。返回值传给 TextInput 的 autoFocus。
+ *
+ * 聚焦有两种做法，看输入框出现时能不能弹键盘（KeyboardReadyContext）：
+ * - 能弹：返回 true，交给系统的 autoFocus
+ * - 还不能弹（Android 上浮层刚出现时）：返回 false，等能弹了在这里调用 focus()。
+ *   这时交给系统的话，只有光标，没有键盘
  */
 export function useAutoFocus(ref: TextInputRef, autoFocus = false): boolean {
   const ready = useContext(KeyboardReadyContext);
-  // 只看刚出现的时候，和 autoFocus 一样
-  const [late] = useState(autoFocus && !ready);
+  // 用哪种做法在出现时定下来，之后不变：ready 过一会儿会变成 true，那时仍然要由这里聚焦
+  const [focusLater] = useState(autoFocus && !ready);
+
   useEffect(() => {
-    if (late && ready) ref.current?.focus();
-  }, [late, ready, ref]);
-  return autoFocus && !late;
+    if (focusLater && ready) ref.current?.focus();
+  }, [focusLater, ready, ref]);
+
+  return autoFocus && !focusLater;
 }
