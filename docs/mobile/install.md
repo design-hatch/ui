@@ -468,15 +468,15 @@ import { useSides } from "@ui/mobile/use-sides";
 2. 照[安装](#安装)的第 3、4 步装上包、换掉主题。
 3. 把 `@/components/ui/` 的引用改成 `@ui/mobile/`，再删掉装进来的源码和 `components.json` 里移动端的登记。下面几个换了地方：
 
-   | 以前                                             | 现在                                                                                                                                              |
-   | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | `haptics`、`keyboard`                            | `@ui/base-native/` 里同名的文件                                                                                                                   |
-   | `date`                                           | `@ui/mobile/date`                                                                                                                                 |
-   | `use-scrolled`                                   | `@ui/base-native/scrolled`                                                                                                                        |
-   | `upload-file-item` 的 `formatSize`               | 和 `UploadFileItem` 一样不在包里，见下面第 6 步                                                                                                   |
-   | `field` 的 `FieldRef`                            | `@ui/mobile/text-field`；`field` 只对外标签和说明的外框、框的底和描边，自己拼输入框用 `field` 的 `InputGroup` 加 `@ui/mobile/text` 的 `TextInput` |
-   | `bottom-sheet` 的 `MapSheet`、后来的 `map-sheet` | `@ui/mobile/snap-sheet` 的 `SnapSheet`，参数没变                                                                                                  |
-   | `brand-logo`                                     | 没有了，把项目自己的那一份移到应用里                                                                                                              |
+   | 以前                                             | 现在                                                                                                                           |
+   | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+   | `haptics`、`keyboard`                            | `@ui/base-native/` 里同名的文件                                                                                                |
+   | `date`                                           | `@ui/mobile/date`                                                                                                              |
+   | `use-scrolled`                                   | `@ui/base-native/scrolled`                                                                                                     |
+   | `upload-file-item` 的 `formatSize`               | 和 `UploadFileItem` 一样不在包里，见下面第 6 步                                                                                |
+   | `field` 的 `FieldRef`                            | `@ui/mobile/text-field`；`field` 对外的是拼表单项的零件，自己拼输入框用里面的 `InputGroup` 加 `@ui/mobile/text` 的 `TextInput` |
+   | `bottom-sheet` 的 `MapSheet`、后来的 `map-sheet` | `@ui/mobile/snap-sheet` 的 `SnapSheet`，参数没变                                                                               |
+   | `brand-logo`                                     | 没有了，把项目自己的那一份移到应用里                                                                                           |
 
 4. 自己写的类名和变量前缀还是 `ui-`，不用改。
 5. 运行类型检查，按报错改掉旧参数：
