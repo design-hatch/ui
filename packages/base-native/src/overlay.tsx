@@ -18,7 +18,7 @@ import {
   useOverlayScope,
 } from "./internal/overlay-context";
 import { cancelLeaving, markGone, startLeaving, waitTurn } from "./internal/overlay-queue";
-import type { Motion, PresenceSpeed } from "./motion";
+import { type Motion, type PresenceSpeed, useKept } from "./motion";
 
 export type OverlayProps = {
   /** 是不是显示，由使用方控制。改成 false 后先放完离开的动画，再卸载内容 */
@@ -232,9 +232,8 @@ export function Overlay({
     });
   }, [wanted, nested, key]);
 
-  // 离开的动画里沿用最后一次打开时的内容：使用方关闭时常会同时清掉数据
-  const [content, setContent] = useState(() => children);
-  if (open && content !== children) setContent(() => children);
+  // 使用方关闭时常会同时清掉数据，离开的动画里还显示关闭前的内容
+  const content = useKept(open, children);
 
   const context = useMemo(() => ({ open, nested: true, setInner }), [open]);
   const fade = useAnimatedStyle(() => ({ opacity: progress.get() }));

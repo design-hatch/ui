@@ -10,6 +10,7 @@ import { IconButton } from "@ui/mobile/icon-button";
 import { EllipsisIcon, FileTextIcon, ImageIcon } from "@ui/mobile/icons";
 import { MessageBubble, type MessageFile } from "../components/message-bubble";
 import { MessageInput } from "../components/message-input";
+import { useKept } from "@ui/base-native/motion";
 import { usePresence } from "@ui/mobile/motion";
 import { TopBar, TopBarBack } from "@ui/mobile/top-bar";
 import { useSides } from "@ui/mobile/use-sides";
@@ -352,9 +353,8 @@ function Message({
 function NewMessages({ count, onPress }: { count: number; onPress: () => void }) {
   const { mounted, progress } = usePresence(count > 0);
   const fade = useAnimatedStyle(() => ({ opacity: progress.get() }));
-  // 淡出时沿用最后一次的条数
-  const [shown, setShown] = useState(count);
-  if (count > 0 && shown !== count) setShown(count);
+  // 点了以后条数变成 0，淡出时还显示原来的条数
+  const shown = useKept(count > 0, count);
   if (!mounted) return null;
   return (
     <Animated.View

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
-import { useKept } from "@ui/base-native/kept";
+import { useKept } from "@ui/base-native/motion";
 import { usePresence } from "@ui/mobile/motion";
 
 export type SwapLayerProps = {

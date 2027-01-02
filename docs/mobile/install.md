@@ -442,6 +442,7 @@ import { useSides } from "@ui/mobile/use-sides";
   | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
   | `packed-pressable` 的 `usePackedPressable`                                     | `pressable` 的 `usePressable({ packed: true })`                                                             |
   | `sheet-list` 的 `useSheetList`                                                 | 从 `sheet-drag` 引用                                                                                        |
+  | `kept` 的 `useKept`                                                            | 从 `motion` 引用                                                                                            |
   | `pressable` 的 `usePressable({ row: true })`                                   | `usePressable({ cancelOnSwipe: true })`                                                                     |
   | `sheet-drag` 返回的 `dragged`，`useSheetList` 返回的 `offset`                  | `dragOffset`、`scrollOffset`                                                                                |
   | `text-input` 的 `InputBox`                                                     | `@ui/mobile/field` 的 `InputGroup`，里面放 `@ui/mobile/text` 的 `TextInput`，不放基础库的 `Input`           |

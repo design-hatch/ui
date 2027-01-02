@@ -1,5 +1,6 @@
 /*
- * 动效怎么计时。时长和缓动由组件库传进来：组件库里写一次 createMotion，组件都用它返回的那一份。
+ * 动效怎么计时，离开的动画里显示什么。
+ * 时长和缓动由组件库传进来：组件库里写一次 createMotion，组件都用它返回的那一份。
  *
  * withTiming 默认跟随系统的“减弱动态效果”：打开以后直接到终点，不用另外处理。循环的动画不会自己停，要自己处理。
  */
@@ -158,4 +159,29 @@ export function createMotion({ duration, easing }: MotionConfig): Motion {
   }
 
   return { move, usePresence, presenceTiming };
+}
+
+/**
+ * 关闭时留住内容，直到离开的动画放完。和 usePresence 一起用：它管什么时候卸载，这个管卸载前显示什么。
+ *
+ * 页面关闭面板时，常会同时把内容清空。直接显示收到的内容，面板还在收起，里面就已经空了。
+ * 改成显示它返回的：open 是 true 时就是传入的 value；变成 false 以后，一直是关闭前的最后一份，再打开才换新的。
+ *
+ * 例如 `const content = useKept(visible, children)`，下面渲染 content，不渲染 children。
+ * 放在 Overlay 里的内容不用写，Overlay 已经这样做了。
+ *
+ * value 要传组件收到的参数，不要在调用时新建，例如 `useKept(visible, { title })`：
+ * 每次渲染都是一个新对象，会被当成内容变了，不停地重新渲染，最后报错
+ */
+export function useKept<Value>(open: boolean, value: Value): Value {
+  // 放在对象里存：value 可能是函数，直接交给 useState，React 会去调用它，存下的是返回值
+  const [kept, setKept] = useState({ value });
+
+  // 开着时内容变了就记下来。渲染时直接改，不放进 useEffect，不然要晚一次渲染
+  if (open && kept.value !== value) {
+    setKept({ value });
+    return value;
+  }
+
+  return kept.value;
 }

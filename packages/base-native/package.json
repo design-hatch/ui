@@ -11,7 +11,6 @@
     "./follow": "./src/follow.ts",
     "./haptics": "./src/haptics.ts",
     "./image-load": "./src/image-load.ts",
-    "./kept": "./src/kept.ts",
     "./keyboard": "./src/keyboard.ts",
     "./motion": "./src/motion.ts",
     "./overlay": "./src/overlay.tsx",

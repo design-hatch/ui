@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Banner } from "@ui/mobile/banner";
 import { Checkbox } from "@ui/mobile/checkbox";
 import { useKeyboardOverlap } from "@ui/base-native/keyboard";
+import { useKept } from "@ui/base-native/motion";
 import { cx } from "@ui/mobile/lib";
 import { Link } from "@ui/mobile/link";
 import { StatusIcon } from "@ui/mobile/status-icon";
@@ -65,11 +66,10 @@ export function AccountFrame({
 
 /** 没成功的原因，放在表单最上面。收起时不占地方 */
 export function FailureBanner({ failure }: { failure: string | undefined }) {
-  // 收起时沿用最后一次的文字，不然字先没了，只剩一条空的红底
-  const [last, setLast] = useState(failure);
-  if (failure !== undefined && failure !== last) setLast(failure);
+  // 收起时还显示原来的文字，不然字先没了，只剩一条空的红底
+  const shown = useKept(failure !== undefined, failure);
   return (
-    <Banner visible={failure !== undefined} tone="error" title={last ?? ""} className="mb-4" />
+    <Banner visible={failure !== undefined} tone="error" title={shown ?? ""} className="mb-4" />
   );
 }
 

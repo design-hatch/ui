@@ -16,19 +16,18 @@
 
 源码在 `packages/base-native/src/`，直接放在里面的文件就是入口，只给自己用的在 `internal/`，见[目录](../structure.md#基础库的源码)。引用时按文件名，例如 `@ui/base-native/motion`。`haptics` 用到 `expo-haptics`，单独用基础库、又不引用它的应用可以不装；用组件库的应用要装，见[接入说明](install.md)。
 
-| 入口         | 对外的                                                                      |
-| ------------ | --------------------------------------------------------------------------- |
-| `motion`     | `createMotion`、`presenceTiming`，类型 `Motion`、`MotionConfig`、`Presence` |
-| `kept`       | `useKept`                                                                   |
-| `follow`     | `useFollow`                                                                 |
-| `pressable`  | `usePressable`、`useTouchArea`、`sweptSideways`                             |
-| `toggle`     | `useToggle`                                                                 |
-| `haptics`    | `haptic`、`setHaptics`                                                      |
-| `keyboard`   | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`                      |
-| `text-input` | `Input`，类型 `InputInstance`                                               |
-| `overlay`    | `Overlay`、`OverlayScope`                                                   |
-| `sheet-drag` | `useSheetDrag`、`useSheetList`，类型 `SheetList`                            |
-| `image-load` | `useImageLoad`                                                              |
+| 入口         | 对外的                                                               |
+| ------------ | -------------------------------------------------------------------- |
+| `motion`     | `createMotion`、`useKept`，类型 `Motion`、`MotionConfig`、`Presence` |
+| `follow`     | `useFollow`                                                          |
+| `pressable`  | `usePressable`、`useTouchArea`、`sweptSideways`                      |
+| `toggle`     | `useToggle`                                                          |
+| `haptics`    | `haptic`、`setHaptics`                                               |
+| `keyboard`   | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`               |
+| `text-input` | `Input`，类型 `InputInstance`                                        |
+| `overlay`    | `Overlay`、`OverlayScope`                                            |
+| `sheet-drag` | `useSheetDrag`、`useSheetList`，类型 `SheetList`                     |
+| `image-load` | `useImageLoad`                                                       |
 
 `packages/base-native/examples/` 里是主要接口的用法示例，只做类型检查，不打进包。
 
@@ -68,9 +67,14 @@
 
 ### 离开时留着内容
 
-文件：`kept.ts`。
+文件：`motion.ts`。和 `usePresence` 一起用，例如下拉筛选。`Overlay` 里的内容已经这样处理，不用再写。
 
-`useKept(open, value)` 在离开的动画里沿用最后一次打开时的内容，给不经过 `Overlay` 的用，例如下拉筛选。传收到的参数本身，不传渲染时新建的对象。
+页面关闭面板时，常会同时把内容清空，这时离开的动画还没放完。`useKept(open, value)` 返回该显示的内容：
+
+- `open` 是真：就是传入的 `value`，内容变了跟着变。
+- `open` 变成假：一直是关闭前的最后一份，不管 `value` 变成什么。再打开才换成新的。
+
+`value` 传组件收到的参数，不在调用时新建对象，不然会不停地重新渲染。
 
 ### 选中的标记跟着走
 
