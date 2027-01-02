@@ -10418,7 +10418,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "normal",
               "lineHeight": "$line-height-normal",
-              "content": "只放含义明确的图标，并写好给读屏软件的名称，悬停时配文字提示。40 和 32 高的在手机上点按区域扩大到 44。“画面上”用于照片和视频。右上角有角标插槽，默认不显示，打开后放徽标。",
+              "content": "只放含义明确的图标，并写好给读屏软件的名称，悬停时配文字提示。40 和 32 高的在手机上点按区域扩大到 44。“画面上”用于照片和视频。右上角有角标插槽，默认不显示，打开后放徽标：数字放在图标顶上，盖住图标最上面 3，一位数的圆心对着图标的右边，变宽时往左长，不碰到旁边的；圆点放在图标的右上角。",
               "textGrowth": "fixed-width"
             },
             {
@@ -10811,7 +10811,7 @@
                               "type": "frame",
                               "id": "rNXer",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -10879,7 +10879,7 @@
                               "type": "frame",
                               "id": "K1zem",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -10947,7 +10947,7 @@
                               "type": "frame",
                               "id": "aMHm3",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -11028,7 +11028,7 @@
                               "type": "frame",
                               "id": "eoR61",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -11095,7 +11095,7 @@
                               "type": "frame",
                               "id": "a4Hhe3",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -11161,8 +11161,8 @@
                             {
                               "type": "frame",
                               "id": "qRLt9",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -11229,8 +11229,8 @@
                             {
                               "type": "frame",
                               "id": "x30j4",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -11297,8 +11297,8 @@
                             {
                               "type": "frame",
                               "id": "T6qhp",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -11378,8 +11378,8 @@
                             {
                               "type": "frame",
                               "id": "U50cj",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -11445,8 +11445,8 @@
                             {
                               "type": "frame",
                               "id": "gSeTd",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -11512,8 +11512,8 @@
                             {
                               "type": "frame",
                               "id": "LZSmS",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -11580,8 +11580,8 @@
                             {
                               "type": "frame",
                               "id": "QENjS",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -11648,8 +11648,8 @@
                             {
                               "type": "frame",
                               "id": "CMv06",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -11729,8 +11729,8 @@
                             {
                               "type": "frame",
                               "id": "ZnMAF",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -11796,8 +11796,8 @@
                             {
                               "type": "frame",
                               "id": "GeR7D",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -11893,7 +11893,7 @@
                               "type": "frame",
                               "id": "KLi92",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -11965,7 +11965,7 @@
                               "type": "frame",
                               "id": "nPBhp",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -12037,7 +12037,7 @@
                               "type": "frame",
                               "id": "V6QRL5",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -12120,7 +12120,7 @@
                               "type": "frame",
                               "id": "GCkq6",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -12189,7 +12189,7 @@
                               "type": "frame",
                               "id": "E4UP6",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -12257,8 +12257,8 @@
                             {
                               "type": "frame",
                               "id": "BiWdZ",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -12329,8 +12329,8 @@
                             {
                               "type": "frame",
                               "id": "LpMBt",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -12401,8 +12401,8 @@
                             {
                               "type": "frame",
                               "id": "YXk1G",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -12484,8 +12484,8 @@
                             {
                               "type": "frame",
                               "id": "F6WPj7",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -12553,8 +12553,8 @@
                             {
                               "type": "frame",
                               "id": "ABDPj",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -12622,8 +12622,8 @@
                             {
                               "type": "frame",
                               "id": "e58PN",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -12694,8 +12694,8 @@
                             {
                               "type": "frame",
                               "id": "jEvgk",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -12766,8 +12766,8 @@
                             {
                               "type": "frame",
                               "id": "p88Fwx",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -12849,8 +12849,8 @@
                             {
                               "type": "frame",
                               "id": "uRSIJ",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -12918,8 +12918,8 @@
                             {
                               "type": "frame",
                               "id": "v5ty4s",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -13024,7 +13024,7 @@
                               "type": "frame",
                               "id": "qXuUy",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -13105,7 +13105,7 @@
                               "type": "frame",
                               "id": "O7iAH",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -13186,7 +13186,7 @@
                               "type": "frame",
                               "id": "mcPJh",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -13278,7 +13278,7 @@
                               "type": "frame",
                               "id": "f8p3D8",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -13346,7 +13346,7 @@
                               "type": "frame",
                               "id": "Q88ubk",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -13423,8 +13423,8 @@
                             {
                               "type": "frame",
                               "id": "y6xS1u",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -13504,8 +13504,8 @@
                             {
                               "type": "frame",
                               "id": "Mwb9E",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -13585,8 +13585,8 @@
                             {
                               "type": "frame",
                               "id": "gVSPt",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -13677,8 +13677,8 @@
                             {
                               "type": "frame",
                               "id": "ow2Ux",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -13745,8 +13745,8 @@
                             {
                               "type": "frame",
                               "id": "iGsB3",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -13823,8 +13823,8 @@
                             {
                               "type": "frame",
                               "id": "jnWOr",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -13904,8 +13904,8 @@
                             {
                               "type": "frame",
                               "id": "PH8WJ",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -13985,8 +13985,8 @@
                             {
                               "type": "frame",
                               "id": "Juche",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -14077,8 +14077,8 @@
                             {
                               "type": "frame",
                               "id": "s8ZDNd",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -14145,8 +14145,8 @@
                             {
                               "type": "frame",
                               "id": "svO08",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -14241,7 +14241,7 @@
                               "type": "frame",
                               "id": "PKx3Q",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -14309,7 +14309,7 @@
                               "type": "frame",
                               "id": "eGX57",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -14377,7 +14377,7 @@
                               "type": "frame",
                               "id": "Q6CIDC",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -14459,7 +14459,7 @@
                               "type": "frame",
                               "id": "o5iLBd",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -14527,7 +14527,7 @@
                               "type": "frame",
                               "id": "Qg9qa",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -14594,8 +14594,8 @@
                             {
                               "type": "frame",
                               "id": "p3LDD9",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -14662,8 +14662,8 @@
                             {
                               "type": "frame",
                               "id": "O2VEvt",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -14730,8 +14730,8 @@
                             {
                               "type": "frame",
                               "id": "H5BZNS",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -14812,8 +14812,8 @@
                             {
                               "type": "frame",
                               "id": "KOmYu",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -14880,8 +14880,8 @@
                             {
                               "type": "frame",
                               "id": "O1cYj",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -14948,8 +14948,8 @@
                             {
                               "type": "frame",
                               "id": "D5MnXZ",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -15016,8 +15016,8 @@
                             {
                               "type": "frame",
                               "id": "iLrcI",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -15084,8 +15084,8 @@
                             {
                               "type": "frame",
                               "id": "V1XjjG",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -15166,8 +15166,8 @@
                             {
                               "type": "frame",
                               "id": "VD4UF",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -15234,8 +15234,8 @@
                             {
                               "type": "frame",
                               "id": "N4GVP",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -15343,7 +15343,7 @@
                               "type": "frame",
                               "id": "xGCzm",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -15418,7 +15418,7 @@
                               "type": "frame",
                               "id": "o86lX6",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -15494,7 +15494,7 @@
                               "type": "frame",
                               "id": "jE60K",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -15577,7 +15577,7 @@
                               "type": "frame",
                               "id": "xD81E",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -15647,7 +15647,7 @@
                               "type": "frame",
                               "id": "sehIZ",
                               "x": 24,
-                              "y": 0,
+                              "y": -5,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -15715,8 +15715,8 @@
                             {
                               "type": "frame",
                               "id": "qpRkl",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -15790,8 +15790,8 @@
                             {
                               "type": "frame",
                               "id": "W4vqc",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -15866,8 +15866,8 @@
                             {
                               "type": "frame",
                               "id": "Ha1gv",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -15949,8 +15949,8 @@
                             {
                               "type": "frame",
                               "id": "BHHJN",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -16019,8 +16019,8 @@
                             {
                               "type": "frame",
                               "id": "pd2iE",
-                              "x": 20,
-                              "y": -4,
+                              "x": 18,
+                              "y": -7,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -16088,8 +16088,8 @@
                             {
                               "type": "frame",
                               "id": "ifpGi",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -16163,8 +16163,8 @@
                             {
                               "type": "frame",
                               "id": "BWOjq",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -16239,8 +16239,8 @@
                             {
                               "type": "frame",
                               "id": "bQ2uV",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -16322,8 +16322,8 @@
                             {
                               "type": "frame",
                               "id": "lNkKk",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -16392,8 +16392,8 @@
                             {
                               "type": "frame",
                               "id": "QWZw5",
-                              "x": 16,
-                              "y": -8,
+                              "x": 12,
+                              "y": -9,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -16420,6 +16420,563 @@
                                   }
                                 }
                               ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "p8SSX",
+              "name": "示例_带角标",
+              "gap": "$space-8",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "n0HPOF",
+                  "name": "格 数字 32",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "lM8NU",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "数字 32"
+                    },
+                    {
+                      "id": "X6pH2d",
+                      "type": "ref",
+                      "ref": "tDjPq",
+                      "name": "图标按钮",
+                      "variant": {
+                        "type": "ghost",
+                        "on": "page",
+                        "size": "sm",
+                        "state": "default"
+                      },
+                      "descendants": {
+                        "LZSmS": {
+                          "enabled": true
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "SpM4X",
+                  "name": "格 数字 40",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "uvzDm",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "数字 40"
+                    },
+                    {
+                      "id": "edEgE",
+                      "type": "ref",
+                      "ref": "tDjPq",
+                      "name": "图标按钮",
+                      "variant": {
+                        "type": "ghost",
+                        "on": "page",
+                        "size": "md",
+                        "state": "default"
+                      },
+                      "descendants": {
+                        "qRLt9": {
+                          "enabled": true
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "fGlhD",
+                  "name": "格 数字 48",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "XzF5e",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "数字 48"
+                    },
+                    {
+                      "id": "S3P5GK",
+                      "type": "ref",
+                      "ref": "tDjPq",
+                      "name": "图标按钮",
+                      "variant": {
+                        "type": "ghost",
+                        "on": "page",
+                        "size": "lg",
+                        "state": "default"
+                      },
+                      "descendants": {
+                        "rNXer": {
+                          "enabled": true
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "QiHSn",
+                  "name": "格 超过 99，32",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Azi6G",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "超过 99，32"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "dWhCn",
+                      "name": "带角标",
+                      "width": 32,
+                      "height": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "id": "bVybO",
+                          "type": "ref",
+                          "ref": "tDjPq",
+                          "name": "图标按钮",
+                          "variant": {
+                            "type": "ghost",
+                            "on": "page",
+                            "size": "sm",
+                            "state": "default"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "type": "frame",
+                          "id": "rpLes",
+                          "x": -1,
+                          "y": -9,
+                          "name": "角标插槽",
+                          "fill": "$color-bg-page",
+                          "cornerRadius": "$radius-full",
+                          "padding": 2,
+                          "slot": [
+                            "P9NAB"
+                          ],
+                          "children": [
+                            {
+                              "id": "KwRbV",
+                              "type": "ref",
+                              "ref": "P9NAB",
+                              "name": "徽标",
+                              "variant": {
+                                "type": "text",
+                                "tone": "error"
+                              },
+                              "descendants": {
+                                "ItmGZ": {
+                                  "content": "99+"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "I06m3Y",
+                  "name": "格 超过 99，40",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "LT19w",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "超过 99，40"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OxC2C",
+                      "name": "带角标",
+                      "width": 40,
+                      "height": 40,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "id": "aTS7p",
+                          "type": "ref",
+                          "ref": "tDjPq",
+                          "name": "图标按钮",
+                          "variant": {
+                            "type": "ghost",
+                            "on": "page",
+                            "size": "md",
+                            "state": "default"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ACyVY",
+                          "x": 5,
+                          "y": -7,
+                          "name": "角标插槽",
+                          "fill": "$color-bg-page",
+                          "cornerRadius": "$radius-full",
+                          "padding": 2,
+                          "slot": [
+                            "P9NAB"
+                          ],
+                          "children": [
+                            {
+                              "id": "HyvT3",
+                              "type": "ref",
+                              "ref": "P9NAB",
+                              "name": "徽标",
+                              "variant": {
+                                "type": "text",
+                                "tone": "error"
+                              },
+                              "descendants": {
+                                "ItmGZ": {
+                                  "content": "99+"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "J9c5Y",
+                  "name": "格 超过 99，48",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "r912d9",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "超过 99，48"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "sQXx8",
+                      "name": "带角标",
+                      "width": 48,
+                      "height": 48,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "id": "nHSe0",
+                          "type": "ref",
+                          "ref": "tDjPq",
+                          "name": "图标按钮",
+                          "variant": {
+                            "type": "ghost",
+                            "on": "page",
+                            "size": "lg",
+                            "state": "default"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "type": "frame",
+                          "id": "N3Bl1n",
+                          "x": 11,
+                          "y": -5,
+                          "name": "角标插槽",
+                          "fill": "$color-bg-page",
+                          "cornerRadius": "$radius-full",
+                          "padding": 2,
+                          "slot": [
+                            "P9NAB"
+                          ],
+                          "children": [
+                            {
+                              "id": "D5Ridh",
+                              "type": "ref",
+                              "ref": "P9NAB",
+                              "name": "徽标",
+                              "variant": {
+                                "type": "text",
+                                "tone": "error"
+                              },
+                              "descendants": {
+                                "ItmGZ": {
+                                  "content": "99+"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Qth8Y",
+                  "name": "格 圆点 32",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "kOZFw",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "圆点 32"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "FF1D3",
+                      "name": "带角标",
+                      "width": 32,
+                      "height": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "id": "vA9b8",
+                          "type": "ref",
+                          "ref": "tDjPq",
+                          "name": "图标按钮",
+                          "variant": {
+                            "type": "ghost",
+                            "on": "page",
+                            "size": "sm",
+                            "state": "default"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "type": "frame",
+                          "id": "KQQXG",
+                          "x": 16,
+                          "y": 4,
+                          "name": "角标插槽",
+                          "fill": "$color-bg-page",
+                          "cornerRadius": "$radius-full",
+                          "padding": 2,
+                          "slot": [
+                            "P9NAB"
+                          ],
+                          "children": [
+                            {
+                              "id": "cOVay",
+                              "type": "ref",
+                              "ref": "P9NAB",
+                              "name": "徽标",
+                              "variant": {
+                                "type": "dot",
+                                "tone": "error"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "rbKBt",
+                  "name": "格 圆点 40",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "zgJhW",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "圆点 40"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "m7EnL",
+                      "name": "带角标",
+                      "width": 40,
+                      "height": 40,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "id": "isrgU",
+                          "type": "ref",
+                          "ref": "tDjPq",
+                          "name": "图标按钮",
+                          "variant": {
+                            "type": "ghost",
+                            "on": "page",
+                            "size": "md",
+                            "state": "default"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "type": "frame",
+                          "id": "q6yQRj",
+                          "x": 20,
+                          "y": 8,
+                          "name": "角标插槽",
+                          "fill": "$color-bg-page",
+                          "cornerRadius": "$radius-full",
+                          "padding": 2,
+                          "slot": [
+                            "P9NAB"
+                          ],
+                          "children": [
+                            {
+                              "id": "DpyRp",
+                              "type": "ref",
+                              "ref": "P9NAB",
+                              "name": "徽标",
+                              "variant": {
+                                "type": "dot",
+                                "tone": "error"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "M5BKfp",
+                  "name": "格 圆点 48",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "I6sFME",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "圆点 48"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tq3t0",
+                      "name": "带角标",
+                      "width": 48,
+                      "height": 48,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "id": "N6F8Y",
+                          "type": "ref",
+                          "ref": "tDjPq",
+                          "name": "图标按钮",
+                          "variant": {
+                            "type": "ghost",
+                            "on": "page",
+                            "size": "lg",
+                            "state": "default"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "type": "frame",
+                          "id": "eq10E",
+                          "x": 24,
+                          "y": 12,
+                          "name": "角标插槽",
+                          "fill": "$color-bg-page",
+                          "cornerRadius": "$radius-full",
+                          "padding": 2,
+                          "slot": [
+                            "P9NAB"
+                          ],
+                          "children": [
+                            {
+                              "id": "vxrAX",
+                              "type": "ref",
+                              "ref": "P9NAB",
+                              "name": "徽标",
+                              "variant": {
+                                "type": "dot",
+                                "tone": "error"
+                              }
                             }
                           ]
                         }
@@ -47661,7 +48218,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "normal",
               "lineHeight": "$line-height-normal",
-              "content": "没有图片时显示名字的第一个字。角标插槽默认不显示，打开后放徽标：表示在线的绿点放在右下角，数字挪到右上角。",
+              "content": "没有图片时显示名字的第一个字。角标插槽默认不显示，打开后放徽标，外面留一圈 2，和底一样的颜色。圆点的圆心落在头像的圆边上，斜 45°，表示在线的绿点放在右下角；56 和 80 的头像用 12 的圆点。数字放在右上角、头像的字上方，右边固定，变宽时往左长，不盖住字，位置见下面的示例。",
               "textGrowth": "fixed-width"
             },
             {
@@ -47816,8 +48373,8 @@
                             {
                               "type": "frame",
                               "id": "wZ3xP",
-                              "x": 20,
-                              "y": 20,
+                              "x": 21,
+                              "y": 21,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -47972,8 +48529,8 @@
                             {
                               "type": "frame",
                               "id": "vzbEO",
-                              "x": 64,
-                              "y": 64,
+                              "x": 60,
+                              "y": 60,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -48132,8 +48689,8 @@
                             {
                               "type": "frame",
                               "id": "fjafU",
-                              "x": 20,
-                              "y": 20,
+                              "x": 21,
+                              "y": 21,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -48292,8 +48849,8 @@
                             {
                               "type": "frame",
                               "id": "HF1dS",
-                              "x": 64,
-                              "y": 64,
+                              "x": 60,
+                              "y": 60,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -48470,8 +49027,8 @@
                             {
                               "type": "frame",
                               "id": "y3uSu",
-                              "x": 20,
-                              "y": 20,
+                              "x": 21,
+                              "y": 21,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -48648,8 +49205,8 @@
                             {
                               "type": "frame",
                               "id": "uoF13",
-                              "x": 64,
-                              "y": 64,
+                              "x": 60,
+                              "y": 60,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -48770,6 +49327,746 @@
                   }
                 }
               ]
+            },
+            {
+              "type": "frame",
+              "id": "C5Uut",
+              "name": "示例_带角标",
+              "gap": "$space-8",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Q14Ri",
+                  "name": "格 在线 32",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "BiLsV",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "在线 32"
+                    },
+                    {
+                      "id": "G2aqbY",
+                      "type": "ref",
+                      "ref": "hanAv",
+                      "name": "头像",
+                      "variant": {
+                        "type": "text",
+                        "size": "sm"
+                      },
+                      "descendants": {
+                        "wZ3xP": {
+                          "enabled": true,
+                          "fill": "$color-bg-page"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "G0crX",
+                  "name": "格 在线 40",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "lKFFX",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "在线 40"
+                    },
+                    {
+                      "id": "lcgQx",
+                      "type": "ref",
+                      "ref": "hanAv",
+                      "name": "头像",
+                      "variant": {
+                        "type": "text",
+                        "size": "md"
+                      },
+                      "descendants": {
+                        "sNe5Z": {
+                          "enabled": true,
+                          "fill": "$color-bg-page"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "z2zuFt",
+                  "name": "格 在线 56",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "v7JSA7",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "在线 56"
+                    },
+                    {
+                      "id": "eubjw",
+                      "type": "ref",
+                      "ref": "hanAv",
+                      "name": "头像",
+                      "variant": {
+                        "type": "text",
+                        "size": "lg"
+                      },
+                      "descendants": {
+                        "V9BhaF": {
+                          "enabled": true,
+                          "fill": "$color-bg-page"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Btxo8",
+                  "name": "格 在线 80",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "NUUza",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "在线 80"
+                    },
+                    {
+                      "id": "IQSZD",
+                      "type": "ref",
+                      "ref": "hanAv",
+                      "name": "头像",
+                      "variant": {
+                        "type": "text",
+                        "size": "xl"
+                      },
+                      "descendants": {
+                        "vzbEO": {
+                          "enabled": true,
+                          "fill": "$color-bg-page"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "WFQIS",
+                  "name": "格 数字 32",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "CAY78",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "数字 32"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "T6x1G",
+                      "name": "带角标",
+                      "width": 32,
+                      "height": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "id": "rhAFS",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "sm"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "type": "frame",
+                          "id": "nH0lY",
+                          "x": 15,
+                          "y": -12,
+                          "name": "角标插槽",
+                          "fill": "$color-bg-page",
+                          "cornerRadius": "$radius-full",
+                          "padding": 2,
+                          "slot": [
+                            "P9NAB"
+                          ],
+                          "children": [
+                            {
+                              "id": "MQqMY",
+                              "type": "ref",
+                              "ref": "P9NAB",
+                              "name": "徽标",
+                              "variant": {
+                                "type": "text",
+                                "tone": "error"
+                              },
+                              "descendants": {
+                                "ItmGZ": {
+                                  "content": "3"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "nmc3R",
+                  "name": "格 数字 40",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "U3d4O",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "数字 40"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "NtQY4",
+                      "name": "带角标",
+                      "width": 40,
+                      "height": 40,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "id": "M7bX5A",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "md"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ipVks",
+                          "x": 23,
+                          "y": -9,
+                          "name": "角标插槽",
+                          "fill": "$color-bg-page",
+                          "cornerRadius": "$radius-full",
+                          "padding": 2,
+                          "slot": [
+                            "P9NAB"
+                          ],
+                          "children": [
+                            {
+                              "id": "P3u8Mx",
+                              "type": "ref",
+                              "ref": "P9NAB",
+                              "name": "徽标",
+                              "variant": {
+                                "type": "text",
+                                "tone": "error"
+                              },
+                              "descendants": {
+                                "ItmGZ": {
+                                  "content": "3"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "PyhS9",
+                  "name": "格 数字 56",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "nuaUU",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "数字 56"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "mkE53",
+                      "name": "带角标",
+                      "width": 56,
+                      "height": 56,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "id": "Ey2hl",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "lg"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "type": "frame",
+                          "id": "AFcIc",
+                          "x": 36,
+                          "y": -3,
+                          "name": "角标插槽",
+                          "fill": "$color-bg-page",
+                          "cornerRadius": "$radius-full",
+                          "padding": 2,
+                          "slot": [
+                            "P9NAB"
+                          ],
+                          "children": [
+                            {
+                              "id": "C4DUF",
+                              "type": "ref",
+                              "ref": "P9NAB",
+                              "name": "徽标",
+                              "variant": {
+                                "type": "text",
+                                "tone": "error"
+                              },
+                              "descendants": {
+                                "ItmGZ": {
+                                  "content": "3"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "zFwzB",
+                  "name": "格 数字 80",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "jr7fp",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "数字 80"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kKLv1",
+                      "name": "带角标",
+                      "width": 80,
+                      "height": 80,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "id": "l2hulX",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "xl"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Fhuwo",
+                          "x": 56,
+                          "y": 1,
+                          "name": "角标插槽",
+                          "fill": "$color-bg-page",
+                          "cornerRadius": "$radius-full",
+                          "padding": 2,
+                          "slot": [
+                            "P9NAB"
+                          ],
+                          "children": [
+                            {
+                              "id": "L3CDG",
+                              "type": "ref",
+                              "ref": "P9NAB",
+                              "name": "徽标",
+                              "variant": {
+                                "type": "text",
+                                "tone": "error"
+                              },
+                              "descendants": {
+                                "ItmGZ": {
+                                  "content": "3"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "KNhEe",
+                  "name": "格 超过 99，32",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "xu91p",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "超过 99，32"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "En0ZM",
+                      "name": "带角标",
+                      "width": 32,
+                      "height": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "id": "ZFCrH",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "sm"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Lf9QH",
+                          "x": 2,
+                          "y": -12,
+                          "name": "角标插槽",
+                          "fill": "$color-bg-page",
+                          "cornerRadius": "$radius-full",
+                          "padding": 2,
+                          "slot": [
+                            "P9NAB"
+                          ],
+                          "children": [
+                            {
+                              "id": "sVnao",
+                              "type": "ref",
+                              "ref": "P9NAB",
+                              "name": "徽标",
+                              "variant": {
+                                "type": "text",
+                                "tone": "error"
+                              },
+                              "descendants": {
+                                "ItmGZ": {
+                                  "content": "99+"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "TRL0a",
+                  "name": "格 超过 99，40",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "R598if",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "超过 99，40"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ZQIwA",
+                      "name": "带角标",
+                      "width": 40,
+                      "height": 40,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "id": "d7cDuQ",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "md"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "type": "frame",
+                          "id": "quLuP",
+                          "x": 10,
+                          "y": -9,
+                          "name": "角标插槽",
+                          "fill": "$color-bg-page",
+                          "cornerRadius": "$radius-full",
+                          "padding": 2,
+                          "slot": [
+                            "P9NAB"
+                          ],
+                          "children": [
+                            {
+                              "id": "k1ab49",
+                              "type": "ref",
+                              "ref": "P9NAB",
+                              "name": "徽标",
+                              "variant": {
+                                "type": "text",
+                                "tone": "error"
+                              },
+                              "descendants": {
+                                "ItmGZ": {
+                                  "content": "99+"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Japrm",
+                  "name": "格 超过 99，56",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "KgbEI",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "超过 99，56"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "bmPFr",
+                      "name": "带角标",
+                      "width": 56,
+                      "height": 56,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "id": "OzEHG",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "lg"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "type": "frame",
+                          "id": "R14fX",
+                          "x": 23,
+                          "y": -3,
+                          "name": "角标插槽",
+                          "fill": "$color-bg-page",
+                          "cornerRadius": "$radius-full",
+                          "padding": 2,
+                          "slot": [
+                            "P9NAB"
+                          ],
+                          "children": [
+                            {
+                              "id": "e1bQ0",
+                              "type": "ref",
+                              "ref": "P9NAB",
+                              "name": "徽标",
+                              "variant": {
+                                "type": "text",
+                                "tone": "error"
+                              },
+                              "descendants": {
+                                "ItmGZ": {
+                                  "content": "99+"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "F9tSm",
+                  "name": "格 超过 99，80",
+                  "width": 96,
+                  "layout": "vertical",
+                  "gap": "$space-2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "inIvJ",
+                      "name": "状态名",
+                      "fill": "$color-text-secondary",
+                      "fontFamily": "$font-family-sans",
+                      "fontSize": "$font-size-xs",
+                      "fontWeight": "normal",
+                      "lineHeight": "$line-height-normal",
+                      "content": "超过 99，80"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Gm8fd",
+                      "name": "带角标",
+                      "width": 80,
+                      "height": 80,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "id": "rIhaV",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "xl"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "type": "frame",
+                          "id": "SGPxI",
+                          "x": 43,
+                          "y": 1,
+                          "name": "角标插槽",
+                          "fill": "$color-bg-page",
+                          "cornerRadius": "$radius-full",
+                          "padding": 2,
+                          "slot": [
+                            "P9NAB"
+                          ],
+                          "children": [
+                            {
+                              "id": "oysAA",
+                              "type": "ref",
+                              "ref": "P9NAB",
+                              "name": "徽标",
+                              "variant": {
+                                "type": "text",
+                                "tone": "error"
+                              },
+                              "descendants": {
+                                "ItmGZ": {
+                                  "content": "99+"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -48777,7 +50074,7 @@
           "type": "frame",
           "id": "Kauo9",
           "x": 1800,
-          "y": 2354,
+          "y": 2497,
           "name": "标签",
           "theme": {
             "mode": "light"
@@ -49650,7 +50947,7 @@
           "type": "frame",
           "id": "V4RTSi",
           "x": 1800,
-          "y": 2775,
+          "y": 2918,
           "name": "筛选标签",
           "theme": {
             "mode": "light"
@@ -50854,7 +52151,7 @@
           "type": "frame",
           "id": "JH2Jk",
           "x": 1800,
-          "y": 3138,
+          "y": 3281,
           "name": "表格",
           "theme": {
             "mode": "light"
@@ -61757,7 +63054,7 @@
           "type": "frame",
           "id": "zfwPN",
           "x": 1800,
-          "y": 1880,
+          "y": 2023,
           "name": "徽标",
           "theme": {
             "mode": "light"
@@ -61790,7 +63087,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "normal",
               "lineHeight": "$line-height-normal",
-              "content": "提醒有几条没看，或者表示在线。可以单独放在一行里，也可以放进头像、图标按钮的角标插槽。有字的放数字或一两个字，超过 99 写成“99+”，是 0 就不显示。红色提醒有新的，绿色表示正常、在线，品牌色不表示状态。",
+              "content": "提醒有几条没看，或者表示在线。可以单独放在一行里，也可以放进头像、图标按钮的角标插槽，位置见它们的画板。有字的放数字或一两个字，超过 99 写成“99+”，是 0 就不显示。红色提醒有新的，绿色表示正常、在线，品牌色不表示状态。",
               "textGrowth": "fixed-width"
             },
             {

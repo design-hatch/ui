@@ -8663,7 +8663,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "normal",
               "lineHeight": "$line-height-normal",
-              "content": "只在图标含义明确时使用。点按区域自动补到 48：32 的四边各补 8。顶部栏里用透明的；有新消息时往角标插槽里放红点，不写数量。",
+              "content": "只在图标含义明确时使用。点按区域自动补到 48：32 的四边各补 8。顶部栏里用透明的；有新消息时往角标插槽里放红点，一般不写数量。一定要写数量时，数字放在图标顶上，盖住图标最上面 3，一位数的圆心对着图标的右边，变宽时往左长，不碰到旁边的。",
               "textGrowth": "fixed-width"
             },
             {
@@ -10598,6 +10598,194 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "V1zphd",
+                      "name": "格 数字 48",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "F7OwF",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "数字 48"
+                        },
+                        {
+                          "id": "UfuJA",
+                          "type": "ref",
+                          "ref": "h3ni0",
+                          "name": "图标按钮",
+                          "variant": {
+                            "type": "ghost",
+                            "size": "lg"
+                          },
+                          "descendants": {
+                            "Ae6Op": {
+                              "icon": "bell"
+                            },
+                            "mgJnL": {
+                              "enabled": true,
+                              "x": 24,
+                              "y": -5
+                            },
+                            "xSBZ3": {
+                              "variant": {
+                                "type": "count",
+                                "tone": "error"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Z5vaXd",
+                      "name": "格 超过 99，48",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "bv9oX",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "超过 99，48"
+                        },
+                        {
+                          "id": "zDydn",
+                          "type": "ref",
+                          "ref": "h3ni0",
+                          "name": "图标按钮",
+                          "variant": {
+                            "type": "ghost",
+                            "size": "lg"
+                          },
+                          "descendants": {
+                            "Ae6Op": {
+                              "icon": "bell"
+                            },
+                            "mgJnL": {
+                              "enabled": true,
+                              "x": 11,
+                              "y": -5
+                            },
+                            "xSBZ3": {
+                              "variant": {
+                                "type": "overflow",
+                                "tone": "error"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "fF9nN",
+                      "name": "格 数字 32",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "PZuzG",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "数字 32"
+                        },
+                        {
+                          "id": "d5WdLA",
+                          "type": "ref",
+                          "ref": "h3ni0",
+                          "name": "图标按钮",
+                          "variant": {
+                            "type": "ghost",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "IsaKV": {
+                              "icon": "bell"
+                            },
+                            "z4iWw": {
+                              "enabled": true,
+                              "x": 14,
+                              "y": -11
+                            },
+                            "mm8kp": {
+                              "variant": {
+                                "type": "count",
+                                "tone": "error"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "BZY5L",
+                      "name": "格 超过 99，32",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "vzmPg",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "超过 99，32"
+                        },
+                        {
+                          "id": "zEXTM",
+                          "type": "ref",
+                          "ref": "h3ni0",
+                          "name": "图标按钮",
+                          "variant": {
+                            "type": "ghost",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "IsaKV": {
+                              "icon": "bell"
+                            },
+                            "z4iWw": {
+                              "enabled": true,
+                              "x": 1,
+                              "y": -11
+                            },
+                            "mm8kp": {
+                              "variant": {
+                                "type": "overflow",
+                                "tone": "error"
+                              }
+                            }
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -10879,7 +11067,7 @@
           "type": "frame",
           "id": "G5Adn",
           "x": 1800,
-          "y": 1083,
+          "y": 1104,
           "name": "链接",
           "theme": {
             "mode": "light"
@@ -11399,7 +11587,7 @@
           "type": "frame",
           "id": "yo5kc",
           "x": 1800,
-          "y": 1438,
+          "y": 1459,
           "name": "文字操作",
           "theme": {
             "mode": "light"
@@ -44113,7 +44301,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "normal",
               "lineHeight": "$line-height-normal",
-              "content": "没有图片时显示名字的第一个字。两个字、以“小”“老”“阿”开头的称呼显示第二个字，例如“小林”显示“林”；不是人名的由页面指定，例如“智能助手”显示“助”。右上角有一个角标插槽，默认不显示，打开后放徽标，例如表示在线的绿点、未读的数量；外面带一圈 2 的底色，把角标和头像分开。要放在右下角时，在实例上把插槽挪到下面。",
+              "content": "没有图片时显示名字的第一个字。两个字、以“小”“老”“阿”开头的称呼显示第二个字，例如“小林”显示“林”；不是人名的由页面指定，例如“智能助手”显示“助”。右上角有一个角标插槽，默认不显示，打开后放徽标，例如表示在线的绿点、未读的数量；外面带一圈 2 的底色，把角标和头像分开。圆点的圆心落在头像的圆边上，斜 45°；数字和字放在头像的字上方（右下角是下方），右边固定，变宽时往左长，不盖住字。要放在右下角时，在实例上把插槽挪到下面。",
               "textGrowth": "fixed-width"
             },
             {
@@ -44266,8 +44454,8 @@
                             {
                               "type": "frame",
                               "id": "wZ3xP",
-                              "x": 20,
-                              "y": 0,
+                              "x": 21,
+                              "y": -1,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -44342,8 +44530,8 @@
                             {
                               "type": "frame",
                               "id": "V9BhaF",
-                              "x": 44,
-                              "y": 0,
+                              "x": 42,
+                              "y": 2,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -44418,8 +44606,8 @@
                             {
                               "type": "frame",
                               "id": "vzbEO",
-                              "x": 68,
-                              "y": 0,
+                              "x": 62,
+                              "y": 6,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -44574,8 +44762,8 @@
                             {
                               "type": "frame",
                               "id": "fjafU",
-                              "x": 20,
-                              "y": 0,
+                              "x": 21,
+                              "y": -1,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -44652,8 +44840,8 @@
                             {
                               "type": "frame",
                               "id": "lxdTd",
-                              "x": 44,
-                              "y": 0,
+                              "x": 42,
+                              "y": 2,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -44730,8 +44918,8 @@
                             {
                               "type": "frame",
                               "id": "HF1dS",
-                              "x": 68,
-                              "y": 0,
+                              "x": 62,
+                              "y": 6,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -44904,8 +45092,8 @@
                             {
                               "type": "frame",
                               "id": "y3uSu",
-                              "x": 20,
-                              "y": 0,
+                              "x": 21,
+                              "y": -1,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -44991,8 +45179,8 @@
                             {
                               "type": "frame",
                               "id": "iLIKt",
-                              "x": 44,
-                              "y": 0,
+                              "x": 42,
+                              "y": 2,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -45078,8 +45266,8 @@
                             {
                               "type": "frame",
                               "id": "uoF13",
-                              "x": 68,
-                              "y": 0,
+                              "x": 62,
+                              "y": 6,
                               "name": "角标插槽",
                               "enabled": false,
                               "layoutPosition": "absolute",
@@ -45128,47 +45316,48 @@
                   "fontSize": "$font-size-md",
                   "fontWeight": "normal",
                   "lineHeight": "$line-height-normal",
-                  "content": "下面是打开角标插槽以后的例子，不是组件库的变体：右上角放绿色的圆点，表示在线；挪到右下角。",
+                  "content": "下面是打开角标插槽以后的例子，不是组件库的变体：绿色的圆点表示在线，数字是没看的数量。换成数字或者放到右下角时，照这里挪插槽。",
                   "textGrowth": "fixed-width"
                 },
                 {
                   "type": "frame",
-                  "id": "vOmlB",
+                  "id": "L0aGg",
                   "name": "行 拼法 1",
                   "width": "fill_container",
                   "gap": "$space-8",
                   "children": [
                     {
                       "type": "frame",
-                      "id": "C4rQl8",
-                      "name": "格 右上角",
+                      "id": "s0sNmN",
+                      "name": "格 右上角 32",
                       "width": 96,
                       "layout": "vertical",
                       "gap": "$space-2",
                       "children": [
                         {
                           "type": "text",
-                          "id": "v0JvK6",
+                          "id": "s4qzkT",
                           "name": "状态名",
                           "fill": "$color-text-secondary",
                           "fontFamily": "$font-family-sans",
                           "fontSize": "$font-size-xs",
                           "fontWeight": "normal",
                           "lineHeight": "$line-height-normal",
-                          "content": "右上角"
+                          "content": "右上角 32"
                         },
                         {
-                          "id": "grr2m",
+                          "id": "j8JfIG",
                           "type": "ref",
                           "ref": "hanAv",
                           "name": "头像",
                           "variant": {
                             "type": "text",
-                            "size": "md"
+                            "size": "sm"
                           },
                           "descendants": {
-                            "sNe5Z": {
-                              "enabled": true
+                            "wZ3xP": {
+                              "enabled": true,
+                              "fill": "$color-bg-page"
                             }
                           }
                         }
@@ -45176,25 +45365,25 @@
                     },
                     {
                       "type": "frame",
-                      "id": "KeVOQ",
-                      "name": "格 右下角",
+                      "id": "cPPtA",
+                      "name": "格 右上角 40",
                       "width": 96,
                       "layout": "vertical",
                       "gap": "$space-2",
                       "children": [
                         {
                           "type": "text",
-                          "id": "H7XTs",
+                          "id": "OeYca",
                           "name": "状态名",
                           "fill": "$color-text-secondary",
                           "fontFamily": "$font-family-sans",
                           "fontSize": "$font-size-xs",
                           "fontWeight": "normal",
                           "lineHeight": "$line-height-normal",
-                          "content": "右下角"
+                          "content": "右上角 40"
                         },
                         {
-                          "id": "qzJ8A",
+                          "id": "Aj4kO",
                           "type": "ref",
                           "ref": "hanAv",
                           "name": "头像",
@@ -45205,7 +45394,692 @@
                           "descendants": {
                             "sNe5Z": {
                               "enabled": true,
+                              "fill": "$color-bg-page"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "AdIlG",
+                      "name": "格 右上角 56",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "bTahv",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "右上角 56"
+                        },
+                        {
+                          "id": "eTRwe",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "lg"
+                          },
+                          "descendants": {
+                            "V9BhaF": {
+                              "enabled": true,
+                              "fill": "$color-bg-page"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "I3UMW",
+                      "name": "格 右上角 80",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "uOEhM",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "右上角 80"
+                        },
+                        {
+                          "id": "mjEvQ",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "xl"
+                          },
+                          "descendants": {
+                            "vzbEO": {
+                              "enabled": true,
+                              "fill": "$color-bg-page"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "c9d39",
+                      "name": "格 右下角 32",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "RLONv",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "右下角 32"
+                        },
+                        {
+                          "id": "Q4AygY",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "wZ3xP": {
+                              "enabled": true,
+                              "fill": "$color-bg-page",
+                              "y": 21
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "EGIoV",
+                      "name": "格 右下角 40",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "VJpUK",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "右下角 40"
+                        },
+                        {
+                          "id": "rhutQ",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "md"
+                          },
+                          "descendants": {
+                            "sNe5Z": {
+                              "enabled": true,
+                              "fill": "$color-bg-page",
                               "y": 28
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Kt4Xh",
+                      "name": "格 右下角 56",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "b9I7x",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "右下角 56"
+                        },
+                        {
+                          "id": "QdVSA",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "lg"
+                          },
+                          "descendants": {
+                            "V9BhaF": {
+                              "enabled": true,
+                              "fill": "$color-bg-page",
+                              "y": 42
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OS7k7",
+                      "name": "格 右下角 80",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "XGDfM",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "右下角 80"
+                        },
+                        {
+                          "id": "kqNGV",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "xl"
+                          },
+                          "descendants": {
+                            "vzbEO": {
+                              "enabled": true,
+                              "fill": "$color-bg-page",
+                              "y": 62
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "xVVe4",
+                  "name": "行 拼法 2",
+                  "width": "fill_container",
+                  "gap": "$space-8",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "I6XarD",
+                      "name": "格 数字 32",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "xlhqU",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "数字 32"
+                        },
+                        {
+                          "id": "CUKff",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "wZ3xP": {
+                              "enabled": true,
+                              "fill": "$color-bg-page",
+                              "x": 15,
+                              "y": -12
+                            },
+                            "sKTsE": {
+                              "variant": {
+                                "type": "count",
+                                "tone": "error"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "D9mUEA",
+                      "name": "格 数字 40",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "qGOpo",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "数字 40"
+                        },
+                        {
+                          "id": "yKSPf",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "md"
+                          },
+                          "descendants": {
+                            "sNe5Z": {
+                              "enabled": true,
+                              "fill": "$color-bg-page",
+                              "x": 23,
+                              "y": -9
+                            },
+                            "Me2T1": {
+                              "variant": {
+                                "type": "count",
+                                "tone": "error"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "YMbIy",
+                      "name": "格 数字 56",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "YhYe2",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "数字 56"
+                        },
+                        {
+                          "id": "QZeWU",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "lg"
+                          },
+                          "descendants": {
+                            "V9BhaF": {
+                              "enabled": true,
+                              "fill": "$color-bg-page",
+                              "x": 36,
+                              "y": -3
+                            },
+                            "V40PT": {
+                              "variant": {
+                                "type": "count",
+                                "tone": "error"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jXZQY",
+                      "name": "格 数字 80",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "qEytq",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "数字 80"
+                        },
+                        {
+                          "id": "hhJTq",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "xl"
+                          },
+                          "descendants": {
+                            "vzbEO": {
+                              "enabled": true,
+                              "fill": "$color-bg-page",
+                              "x": 56,
+                              "y": 1
+                            },
+                            "Kunre": {
+                              "variant": {
+                                "type": "count",
+                                "tone": "error"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "G0CaL",
+                      "name": "格 超过 99，32",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "hpyuA",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "超过 99，32"
+                        },
+                        {
+                          "id": "IQMQ4",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "wZ3xP": {
+                              "enabled": true,
+                              "fill": "$color-bg-page",
+                              "x": 2,
+                              "y": -12
+                            },
+                            "sKTsE": {
+                              "variant": {
+                                "type": "overflow",
+                                "tone": "error"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Uo8EG",
+                      "name": "格 超过 99，40",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "dpeMR",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "超过 99，40"
+                        },
+                        {
+                          "id": "t8ktXO",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "md"
+                          },
+                          "descendants": {
+                            "sNe5Z": {
+                              "enabled": true,
+                              "fill": "$color-bg-page",
+                              "x": 10,
+                              "y": -9
+                            },
+                            "Me2T1": {
+                              "variant": {
+                                "type": "overflow",
+                                "tone": "error"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RWsza",
+                      "name": "格 超过 99，56",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "V0Jqq",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "超过 99，56"
+                        },
+                        {
+                          "id": "afyaO",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "lg"
+                          },
+                          "descendants": {
+                            "V9BhaF": {
+                              "enabled": true,
+                              "fill": "$color-bg-page",
+                              "x": 23,
+                              "y": -3
+                            },
+                            "V40PT": {
+                              "variant": {
+                                "type": "overflow",
+                                "tone": "error"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "k4guun",
+                      "name": "格 超过 99，80",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "sRoDU",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "超过 99，80"
+                        },
+                        {
+                          "id": "BrNqS",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "xl"
+                          },
+                          "descendants": {
+                            "vzbEO": {
+                              "enabled": true,
+                              "fill": "$color-bg-page",
+                              "x": 43,
+                              "y": 1
+                            },
+                            "Kunre": {
+                              "variant": {
+                                "type": "overflow",
+                                "tone": "error"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "p5cqyi",
+                      "name": "格 右下角数字 32",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "yWQ6f",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "右下角数字 32"
+                        },
+                        {
+                          "id": "vQHwP",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "wZ3xP": {
+                              "enabled": true,
+                              "fill": "$color-bg-page",
+                              "x": 15,
+                              "y": 23
+                            },
+                            "sKTsE": {
+                              "variant": {
+                                "type": "count",
+                                "tone": "error"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "D40f1",
+                      "name": "格 右下角数字 40",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "pk43L",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "右下角数字 40"
+                        },
+                        {
+                          "id": "E7bpDt",
+                          "type": "ref",
+                          "ref": "hanAv",
+                          "name": "头像",
+                          "variant": {
+                            "type": "text",
+                            "size": "md"
+                          },
+                          "descendants": {
+                            "sNe5Z": {
+                              "enabled": true,
+                              "fill": "$color-bg-page",
+                              "x": 23,
+                              "y": 28
+                            },
+                            "Me2T1": {
+                              "variant": {
+                                "type": "count",
+                                "tone": "error"
+                              }
                             }
                           }
                         }
@@ -45307,7 +46181,7 @@
           "type": "frame",
           "id": "Kauo9",
           "x": 0,
-          "y": 854,
+          "y": 1024,
           "name": "标签",
           "theme": {
             "mode": "light"
@@ -46180,7 +47054,7 @@
           "type": "frame",
           "id": "zZSqA",
           "x": 0,
-          "y": 1275,
+          "y": 1445,
           "name": "筛选标签",
           "theme": {
             "mode": "light"
@@ -46656,7 +47530,7 @@
           "type": "frame",
           "id": "W8HWm",
           "x": 900,
-          "y": 1275,
+          "y": 1445,
           "name": "徽标",
           "theme": {
             "mode": "light"
@@ -46689,7 +47563,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "normal",
               "lineHeight": "$line-height-normal",
-              "content": "放在图标或头像右上角。超过 99 显示 99+。颜色分三种：红色（默认）提醒有新的内容，绿色表示在线这类正常的状态，品牌色用在选中的数量上。图标按钮、头像和标签栏项都留了角标插槽，徽标放在那里面。",
+              "content": "放在图标或头像右上角。超过 99 显示 99+。颜色分三种：红色（默认）提醒有新的内容，绿色表示在线这类正常的状态，品牌色用在选中的数量上。图标按钮、头像和标签栏项都留了角标插槽，徽标放在那里面，位置见头像和图标按钮的画板。",
               "textGrowth": "fixed-width"
             },
             {
@@ -47314,7 +48188,7 @@
           "type": "frame",
           "id": "B4FtTC",
           "x": 0,
-          "y": 1773,
+          "y": 1964,
           "name": "图片",
           "theme": {
             "mode": "light"
@@ -47915,7 +48789,7 @@
           "type": "frame",
           "id": "Qh3fC",
           "x": 0,
-          "y": 2466,
+          "y": 2657,
           "name": "统计数值",
           "theme": {
             "mode": "light"
@@ -50591,7 +51465,7 @@
           "type": "frame",
           "id": "cVht7",
           "x": 0,
-          "y": 3038,
+          "y": 3229,
           "name": "描述列表",
           "width": 1720,
           "fill": "$color-bg-page",
