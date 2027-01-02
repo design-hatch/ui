@@ -79,7 +79,7 @@ function check(name: string, Content: ComponentType, more?: (html: string) => st
 
 test("每个组件、成品的示例都能渲染，id 不重复，按钮都有名称", async () => {
   const problems: string[] = [];
-  for (const folder of ["src/demos", "src/combos/products"]) {
+  for (const folder of ["src/demos", "src/combos/products", "src/combos/matrices"]) {
     const files = readdirSync(join(root, folder), { recursive: true, encoding: "utf8" });
     const demos = files.filter((file) => file.endsWith(".tsx"));
     assert.notDeepEqual(demos, []);
