@@ -50308,7 +50308,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "$font-weight-regular",
               "lineHeight": "$line-height-normal",
-              "content": "一级带图标，二级不带图标、文字和一级对齐。选中用品牌实色底、白字；选中二级时，它的一级保持“含选中项”。收起后只留图标，悬停时用文字提示写出名称。",
+              "content": "一级带图标，二级不带图标、文字和一级对齐。选中用品牌实色底、白字；选中二级时，它的一级保持“含选中项”。收起后只留图标，悬停时用文字提示写出名称。选中又有焦点时，焦点框画在里面、隔 2，和文字同色（color-brand-on-solid），平常的焦点色压在品牌实色上看不见。",
               "textGrowth": "fixed-width"
             },
             {
@@ -50328,6 +50328,7 @@
                   "hover",
                   "focus",
                   "selected",
+                  "selected-focus",
                   "parent",
                   "disabled"
                 ]
@@ -50337,7 +50338,7 @@
                   "type": "frame",
                   "id": "wke3U",
                   "name": "行 1",
-                  "gap": "$space-4",
+                  "gap": "$space-3",
                   "children": [
                     {
                       "type": "frame",
@@ -50721,6 +50722,130 @@
                     },
                     {
                       "type": "frame",
+                      "id": "OfJbK",
+                      "name": "格 一级 选中又有焦点",
+                      "width": 216,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "y55ET4",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "$font-weight-regular",
+                          "lineHeight": "$line-height-normal",
+                          "content": "一级 选中又有焦点"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gfVFx",
+                          "name": "1/selected-focus",
+                          "width": 216,
+                          "height": 36,
+                          "fill": "$color-brand-solid",
+                          "cornerRadius": "$radius-md",
+                          "reusable": {
+                            "level": "1",
+                            "state": "selected-focus"
+                          },
+                          "padding": "$focus-ring-offset",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ntRWb",
+                              "name": "焦点框",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "stroke": "$color-brand-on-solid",
+                              "strokeWidth": "$focus-ring-width",
+                              "strokeAlignment": "inner",
+                              "cornerRadius": "$radius-md",
+                              "padding": [
+                                0,
+                                "$space-2"
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "ne8sL",
+                                  "name": "内容",
+                                  "width": "fill_container",
+                                  "gap": "$space-2",
+                                  "padding": [
+                                    0,
+                                    "$space-0-5"
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "We1UU",
+                                      "name": "图标",
+                                      "width": 16,
+                                      "height": 16,
+                                      "library": "lucide",
+                                      "icon": "users",
+                                      "fill": "$color-brand-on-solid"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "ooFZa",
+                                      "name": "文字位",
+                                      "width": "fill_container",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "Mqwco",
+                                          "name": "文字",
+                                          "fill": "$color-brand-on-solid",
+                                          "fontFamily": "$font-family-sans",
+                                          "fontSize": "$font-size-md",
+                                          "fontWeight": "$font-weight-medium",
+                                          "lineHeight": "$line-height-normal",
+                                          "content": "菜单名称"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "yBexo",
+                                      "type": "ref",
+                                      "ref": "y3zVM",
+                                      "name": "徽标",
+                                      "enabled": false,
+                                      "variant": {
+                                        "type": "count"
+                                      },
+                                      "stroke": "$color-brand-on-solid",
+                                      "strokeWidth": "$border-width-thin",
+                                      "strokeAlignment": "outer"
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "ZVk3x",
+                                      "x": 0,
+                                      "y": 0,
+                                      "name": "展开箭头",
+                                      "enabled": false,
+                                      "width": 14,
+                                      "height": 14,
+                                      "library": "lucide",
+                                      "icon": "chevron-right",
+                                      "fill": "$color-brand-on-solid"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
                       "id": "BCAPi",
                       "name": "格 一级 含选中项",
                       "width": 216,
@@ -50908,7 +51033,7 @@
                   "type": "frame",
                   "id": "fdDKo",
                   "name": "行 2",
-                  "gap": "$space-4",
+                  "gap": "$space-3",
                   "children": [
                     {
                       "type": "frame",
@@ -51228,6 +51353,114 @@
                     },
                     {
                       "type": "frame",
+                      "id": "j5TNj",
+                      "name": "格 二级 选中又有焦点",
+                      "width": 216,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "W9XcYu",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "$font-weight-regular",
+                          "lineHeight": "$line-height-normal",
+                          "content": "二级 选中又有焦点"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Z829W",
+                          "name": "2/selected-focus",
+                          "width": 216,
+                          "height": 32,
+                          "fill": "$color-brand-solid",
+                          "cornerRadius": "$radius-md",
+                          "reusable": {
+                            "level": "2",
+                            "state": "selected-focus"
+                          },
+                          "padding": "$focus-ring-offset",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "qKyaZ",
+                              "name": "焦点框",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "stroke": "$color-brand-on-solid",
+                              "strokeWidth": "$focus-ring-width",
+                              "strokeAlignment": "inner",
+                              "cornerRadius": "$radius-md",
+                              "padding": [
+                                0,
+                                "$space-2"
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "KcCEM",
+                                  "name": "内容",
+                                  "width": "fill_container",
+                                  "gap": "$space-2",
+                                  "padding": [
+                                    0,
+                                    "$space-0-5"
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Jepxs",
+                                      "name": "缩进",
+                                      "width": 16,
+                                      "height": 16
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "gU26w",
+                                      "name": "文字位",
+                                      "width": "fill_container",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "HGxIb",
+                                          "name": "文字",
+                                          "fill": "$color-brand-on-solid",
+                                          "fontFamily": "$font-family-sans",
+                                          "fontSize": "$font-size-md",
+                                          "fontWeight": "$font-weight-medium",
+                                          "lineHeight": "$line-height-normal",
+                                          "content": "二级菜单"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "VUIdO",
+                                      "type": "ref",
+                                      "ref": "y3zVM",
+                                      "name": "徽标",
+                                      "enabled": false,
+                                      "variant": {
+                                        "type": "count"
+                                      },
+                                      "stroke": "$color-brand-on-solid",
+                                      "strokeWidth": "$border-width-thin",
+                                      "strokeAlignment": "outer"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
                       "id": "w1CC0",
                       "name": "格 二级 禁用",
                       "width": 216,
@@ -51309,7 +51542,7 @@
                   "type": "frame",
                   "id": "obtsO",
                   "name": "行 3",
-                  "gap": "$space-4",
+                  "gap": "$space-3",
                   "children": [
                     {
                       "type": "frame",
@@ -51503,6 +51736,68 @@
                               "library": "lucide",
                               "icon": "users",
                               "fill": "$color-brand-on-solid"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jRfjW",
+                      "name": "格 收起 选中又有焦点",
+                      "width": 112,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "hDiII",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "$font-weight-regular",
+                          "lineHeight": "$line-height-normal",
+                          "content": "收起 选中又有焦点"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "x9EU4g",
+                          "name": "collapsed/selected-focus",
+                          "width": 40,
+                          "height": 40,
+                          "fill": "$color-brand-solid",
+                          "cornerRadius": "$radius-md",
+                          "reusable": {
+                            "level": "collapsed",
+                            "state": "selected-focus"
+                          },
+                          "padding": "$focus-ring-offset",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "EDino",
+                              "name": "焦点框",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "stroke": "$color-brand-on-solid",
+                              "strokeWidth": "$focus-ring-width",
+                              "strokeAlignment": "inner",
+                              "cornerRadius": "$radius-md",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "hcNMu",
+                                  "name": "图标",
+                                  "width": 20,
+                                  "height": 20,
+                                  "library": "lucide",
+                                  "icon": "users",
+                                  "fill": "$color-brand-on-solid"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -52629,7 +52924,7 @@
           "type": "frame",
           "id": "wVUoZ",
           "x": 0,
-          "y": 778,
+          "y": 799,
           "name": "面包屑",
           "theme": {
             "mode": "light"
@@ -52954,7 +53249,7 @@
           "type": "frame",
           "id": "Vvb7q",
           "x": 0,
-          "y": 1125,
+          "y": 1146,
           "name": "顶部菜单项",
           "theme": {
             "mode": "light"
@@ -52987,7 +53282,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "$font-weight-regular",
               "lineHeight": "$line-height-normal",
-              "content": "顶部导航和混合导航的一级入口，最多 7 个，多的收进“更多”。选中用品牌实色底、白字。",
+              "content": "顶部导航和混合导航的一级入口，最多 7 个，多的收进“更多”。选中用品牌实色底、白字。选中又有焦点时，焦点框和菜单项一样画。",
               "textGrowth": "fixed-width"
             },
             {
@@ -53000,7 +53295,9 @@
                 "state": [
                   "default",
                   "hover",
+                  "focus",
                   "selected",
+                  "selected-focus",
                   "disabled"
                 ]
               },
@@ -53140,6 +53437,72 @@
                     },
                     {
                       "type": "frame",
+                      "id": "q7szRK",
+                      "name": "格 聚焦",
+                      "width": 80,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "q6UYJf",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "$font-weight-regular",
+                          "lineHeight": "$line-height-normal",
+                          "content": "聚焦"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "yIVql",
+                          "name": "focus",
+                          "height": 32,
+                          "stroke": "$color-border-focus",
+                          "strokeWidth": "$focus-ring-width",
+                          "strokeAlignment": "inner",
+                          "cornerRadius": "$radius-md",
+                          "reusable": {
+                            "state": "focus"
+                          },
+                          "gap": "$space-1-5",
+                          "padding": [
+                            0,
+                            "$space-3"
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "DSSVX",
+                              "x": 0,
+                              "y": 0,
+                              "name": "图标",
+                              "enabled": false,
+                              "width": 16,
+                              "height": 16,
+                              "library": "lucide",
+                              "icon": "file-text",
+                              "fill": "$color-text-secondary"
+                            },
+                            {
+                              "type": "text",
+                              "id": "kpEsm",
+                              "name": "文字",
+                              "fill": "$color-text-primary",
+                              "fontFamily": "$font-family-sans",
+                              "fontSize": "$font-size-md",
+                              "fontWeight": "$font-weight-regular",
+                              "lineHeight": "$line-height-normal",
+                              "content": "菜单"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
                       "id": "eW6ha",
                       "name": "格 选中",
                       "width": 80,
@@ -53197,6 +53560,95 @@
                               "fontWeight": "$font-weight-medium",
                               "lineHeight": "$line-height-normal",
                               "content": "菜单"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "EHFeW",
+                      "name": "格 选中又有焦点",
+                      "width": 80,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "U7hJtO",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "$font-weight-regular",
+                          "lineHeight": "$line-height-normal",
+                          "content": "选中又有焦点"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "VEuw8",
+                          "name": "selected-focus",
+                          "height": 32,
+                          "fill": "$color-brand-solid",
+                          "cornerRadius": "$radius-md",
+                          "reusable": {
+                            "state": "selected-focus"
+                          },
+                          "padding": "$focus-ring-offset",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "cDtED",
+                              "name": "焦点框",
+                              "height": "fill_container",
+                              "stroke": "$color-brand-on-solid",
+                              "strokeWidth": "$focus-ring-width",
+                              "strokeAlignment": "inner",
+                              "cornerRadius": "$radius-md",
+                              "padding": [
+                                0,
+                                "$space-2"
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "MUvy0",
+                                  "name": "内容",
+                                  "gap": "$space-1-5",
+                                  "padding": [
+                                    0,
+                                    "$space-0-5"
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "f0a6F",
+                                      "x": 0,
+                                      "y": 0,
+                                      "name": "图标",
+                                      "enabled": false,
+                                      "width": 16,
+                                      "height": 16,
+                                      "library": "lucide",
+                                      "icon": "file-text",
+                                      "fill": "$color-brand-on-solid"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "uQk17",
+                                      "name": "文字",
+                                      "fill": "$color-brand-on-solid",
+                                      "fontFamily": "$font-family-sans",
+                                      "fontSize": "$font-size-md",
+                                      "fontWeight": "$font-weight-medium",
+                                      "lineHeight": "$line-height-normal",
+                                      "content": "菜单"
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -53275,7 +53727,7 @@
           "type": "frame",
           "id": "a8qsw",
           "x": 0,
-          "y": 1480,
+          "y": 1501,
           "name": "顶部栏",
           "theme": {
             "mode": "light"
@@ -53934,7 +54386,7 @@
           "type": "frame",
           "id": "ZWCkA",
           "x": 0,
-          "y": 2055,
+          "y": 2076,
           "name": "标签页",
           "theme": {
             "mode": "light"
@@ -54867,7 +55319,7 @@
           "type": "frame",
           "id": "xi9Yf",
           "x": 1800,
-          "y": 2055,
+          "y": 2076,
           "name": "多页签",
           "theme": {
             "mode": "light"
@@ -55363,7 +55815,7 @@
           "type": "frame",
           "id": "J8M4cS",
           "x": 1800,
-          "y": 2466,
+          "y": 2487,
           "name": "步骤条",
           "theme": {
             "mode": "light"
@@ -56621,7 +57073,7 @@
           "type": "frame",
           "id": "L37hU",
           "x": 0,
-          "y": 2656,
+          "y": 2677,
           "name": "分页",
           "theme": {
             "mode": "light"
@@ -57336,7 +57788,7 @@
           "type": "frame",
           "id": "H64jLY",
           "x": 0,
-          "y": 3085,
+          "y": 3106,
           "name": "锚点",
           "theme": {
             "mode": "light"
@@ -57523,7 +57975,7 @@
           "type": "frame",
           "id": "T9gtV",
           "x": 1800,
-          "y": 3209,
+          "y": 3230,
           "name": "下拉菜单",
           "theme": {
             "mode": "light"
@@ -58097,7 +58549,7 @@
           "type": "frame",
           "id": "aRs9J",
           "x": 0,
-          "y": 3542,
+          "y": 3563,
           "name": "命令面板",
           "theme": {
             "mode": "light"
@@ -59151,7 +59603,7 @@
           "type": "frame",
           "id": "QlyKk",
           "x": 0,
-          "y": 4193,
+          "y": 4214,
           "name": "页头",
           "theme": {
             "mode": "light"
@@ -73855,7 +74307,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "$font-weight-regular",
               "lineHeight": "$line-height-normal",
-              "content": "优先用图片，没有图片时取姓名的第一个字，机器账号用图标。表格里用 24，列表和顶部栏用 32，资料页用 64。角标放徽标：数字在右上角，表示状态的圆点在右下角，外面留一圈和底一样的颜色。",
+              "content": "优先用图片，没有图片时取姓名的第一个字，机器账号用图标。表格里用 24，列表和顶部栏用 32，资料页用 64。角标放徽标：数字在右上角，表示状态的圆点在右下角，外面留一圈和底一样的颜色。头像组的“+N”放在凹陷底上时，底色换成 color-bg-surface。",
               "textGrowth": "fixed-width"
             },
             {
@@ -74744,7 +75196,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "$font-weight-regular",
               "lineHeight": "$line-height-normal",
-              "content": "标出分类和状态，“进行中”用青色。表格里用 20 高，其余用 24 高；最多放 3 个，多的收成“+N”。",
+              "content": "标出分类和状态，“进行中”用青色。表格里用 20 高，其余用 24 高；最多放 3 个，多的收成“+N”。中性标签和凹陷底一个颜色，放在上面时底色换成 color-bg-surface。",
               "textGrowth": "fixed-width"
             },
             {
@@ -76761,7 +77213,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "$font-weight-regular",
               "lineHeight": "$line-height-normal",
-              "content": "数字超过 99 写 99+。只提醒“有新内容”时用圆点。压在图标上时加一圈和底色相同的描边。",
+              "content": "数字超过 99 写 99+。只提醒“有新内容”时用圆点。压在图标上时加一圈和底色相同的描边。中性徽标放在凹陷底上时，底色换成 color-bg-surface。",
               "textGrowth": "fixed-width"
             },
             {
@@ -77025,7 +77477,7 @@
           "type": "frame",
           "id": "HbadQ",
           "x": 0,
-          "y": 1111,
+          "y": 1132,
           "name": "状态点",
           "theme": {
             "mode": "light"
@@ -77354,7 +77806,7 @@
           "type": "frame",
           "id": "DrkDD",
           "x": 0,
-          "y": 1455,
+          "y": 1476,
           "name": "小节_内容",
           "theme": {
             "mode": "light"
@@ -77397,7 +77849,7 @@
           "type": "frame",
           "id": "nqZdG",
           "x": 0,
-          "y": 1600,
+          "y": 1621,
           "name": "树",
           "theme": {
             "mode": "light"
@@ -79605,7 +80057,7 @@
           "type": "frame",
           "id": "SccgV",
           "x": 1800,
-          "y": 1600,
+          "y": 1621,
           "name": "卡片",
           "theme": {
             "mode": "light"
@@ -80857,7 +81309,7 @@
           "type": "frame",
           "id": "EYDCA",
           "x": 0,
-          "y": 2363,
+          "y": 2384,
           "name": "描述列表",
           "theme": {
             "mode": "light"
@@ -81879,7 +82331,7 @@
           "type": "frame",
           "id": "UbAtm",
           "x": 1800,
-          "y": 2911,
+          "y": 2932,
           "name": "折叠面板",
           "theme": {
             "mode": "light"
@@ -82420,7 +82872,7 @@
           "type": "frame",
           "id": "tVFkR",
           "x": 0,
-          "y": 3019,
+          "y": 3040,
           "name": "时间线",
           "theme": {
             "mode": "light"
@@ -83101,7 +83553,7 @@
           "type": "frame",
           "id": "TP9U6",
           "x": 0,
-          "y": 3718,
+          "y": 3739,
           "name": "列表行",
           "theme": {
             "mode": "light"
@@ -84066,7 +84518,7 @@
           "type": "frame",
           "id": "rSX7Y",
           "x": 0,
-          "y": 4225,
+          "y": 4246,
           "name": "小节_流程",
           "theme": {
             "mode": "light"
@@ -84109,7 +84561,7 @@
           "type": "frame",
           "id": "SQkkb",
           "x": 1800,
-          "y": 4370,
+          "y": 4391,
           "name": "日程块",
           "theme": {
             "mode": "light"
@@ -97226,7 +97678,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "$font-weight-regular",
               "lineHeight": "$line-height-normal",
-              "content": "知道进度时用，不知道时用加载图标。完成和失败要同时有图标和文字，不只变颜色。分段用在一共就几步、几级的地方，例如密码强度，颜色可以按级别换。",
+              "content": "知道进度时用，不知道时用加载图标。完成和失败要同时有图标和文字，不只变颜色。分段用在一共就几步、几级的地方，例如密码强度，颜色可以按级别换。轨道用 color-bg-sunken，放在凹陷底上时换成 color-border-default。",
               "textGrowth": "fixed-width"
             },
             {
