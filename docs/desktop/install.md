@@ -1,6 +1,6 @@
 # 桌面端：装进项目
 
-组件库是包 `@ui/desktop`，行为基础库是 `@ui/base-web`。包在空的 Vite 8 项目里试装过，全部组件都引入，能通过严格的类型检查（TypeScript 6.0）和正式构建。做完以后窗口在浏览器里就能看，装进 Electron 或 Tauri 见[接到外壳](shell.md)。
+组件库是包 `@ui/desktop`，行为基础库是 `@ui/base-web`。包在空的 Vite 8 项目里试装过，全部组件都引入，能通过严格的类型检查（TypeScript 6.0 和 7.1）和正式构建。做完以后窗口在浏览器里就能看，装进 Electron 或 Tauri 见[接到外壳](shell.md)。
 
 ## 安装
 

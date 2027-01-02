@@ -1,6 +1,6 @@
 # 管理后台：装进项目
 
-组件库是包 `@ui/admin`，行为基础库是 `@ui/base-web`。包在空的 Vite 8 项目里试装过，全部组件都引入，能通过严格的类型检查（TypeScript 6.0）和正式构建。Next.js 还没试过。
+组件库是包 `@ui/admin`，行为基础库是 `@ui/base-web`。包在空的 Vite 8 项目里试装过，全部组件都引入，能通过严格的类型检查（TypeScript 6.0 和 7.1）和正式构建。Next.js 还没试过。
 
 ## 安装
 
@@ -172,7 +172,7 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
 
 71 屏页面不在包里。想直接用某一屏，就从 `apps/showcase-admin/src/layouts/` 复制那个文件，还有它引用的同目录文件和 `src/components/` 里的文件，组件的引用不用改。`screens/` 里是给展示应用接示例数据和路由的，不用复制，照着它把页面接到自己的接口。另外要留意：
 
-- `admin-frame.tsx` 用到上一级的 `theme.ts`，一起复制。
+- `admin-frame.tsx` 用到上一级的 `theme.ts`，一起复制。它带着让人自己选深浅色的功能，会换掉安装第 6 步自己写的那份，渲染之前改成调用它的 `startAppearance()`。
 - 同目录的引用有的带 `.ts` 后缀，`tsconfig` 里要有 `allowImportingTsExtensions`，Vite 新建的项目默认就开着。
 
 ## 在手机上用

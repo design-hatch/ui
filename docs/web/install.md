@@ -118,7 +118,7 @@
 
 49 屏页面不在包里。想直接用某一屏，就从 `apps/showcase-web/src/layouts/` 复制那个文件和它引用的同目录文件，用到的成品从旁边的 `src/components/` 一起复制，组件的引用不用改。`screens/` 里是给展示应用接示例数据和路由的，不用复制，照着它把页面接到自己的接口。另外要留意：
 
-- `site-page.tsx`、`simple-page.tsx` 和 `home.tsx` 引用了 `src/samples/` 里的品牌、菜单、页脚和首页内容，换成自己的。`components/brand-logo.tsx` 是占位商标，换成自己的标志，顶部导航、页脚和登录页都用它。
+- `site-page.tsx`、`simple-page.tsx` 和 `home.tsx` 引用了 `src/samples/` 里的品牌、菜单、页脚和首页内容，换成自己的。`components/brand-logo.tsx` 是占位商标，换成自己的标志，顶部导航、页脚和登录页都用它。先带着示例看效果的，把 `src/assets/` 也复制过来，`samples/` 里 `<img>` 的 `src={图}` 改成 `src={图.src}`：Next.js 引入图片得到的是对象。
 - 几个 `*-check.ts` 引用同目录文件时带着 `.ts`，在 `tsconfig.json` 的 `compilerOptions` 里加 `"allowImportingTsExtensions": true`。
 - 图片用 `next/image`：页面收的是写好的图片，传 `<Image src={…} alt="" />` 就行，一打开就看得到的加 `loading="eager"`。只有文章卡片自己写了 `<img>`，在 `blocks/article-card.tsx` 里换。
 - 提交用写了 `"use server"` 的函数，可以直接从服务端的页面传进去。没做成时返回原因，登录这类成功以后要换页的，在里面调用 `redirect()`：
