@@ -2904,7 +2904,7 @@
           "type": "frame",
           "id": "baUTF",
           "x": 1800,
-          "y": 1259,
+          "y": 1763,
           "name": "窗口控制按钮",
           "theme": {
             "mode": "light"
@@ -5194,7 +5194,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "normal",
               "lineHeight": "$line-height-normal",
-              "content": "空白处可以拖动窗口，双击最大化。常规用“标题”；要放导航和搜索时用“带工具”。macOS 有侧边栏的窗口不用它，圆钮、导航和搜索都在侧边栏顶部；关掉侧边栏后换成它，点“显示侧栏”换回来，登录、更新这类小窗口不放这个按钮。Windows 上编辑器和画布没有全局搜索，也用“标题”，右边放铃铛和“隐藏侧栏”。窗口失去焦点后，标题和图标变浅，但照样能点。",
+              "content": "空白处可以拖动窗口，双击最大化。常规用“标题”；要放导航和搜索时用“带工具”。macOS 有侧边栏的窗口不用它，圆钮、导航和搜索都在侧边栏顶部；关掉侧边栏后换成它，点“显示侧栏”换回来，登录、更新这类小窗口不放这个按钮。Windows 上编辑器和画布没有全局搜索，也用“标题”，右边放铃铛和“隐藏侧栏”。窗口失去焦点后，标题和图标变浅，但照样能点。Windows 上放不下时，标题先截短，搜索框收窄到 120，再收成图标，最后菜单收成一个按钮；窗口按钮一直在。",
               "textGrowth": "fixed-width"
             },
             {
@@ -6625,6 +6625,1245 @@
                   ]
                 }
               ]
+            },
+            {
+              "type": "frame",
+              "id": "e6ecki",
+              "name": "放不下时",
+              "width": "fill_container",
+              "fill": "$color-bg-surface",
+              "cornerRadius": "$radius-xl",
+              "layout": "vertical",
+              "gap": "$space-6",
+              "padding": "$space-8",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "D0UFZd",
+                  "name": "行 1",
+                  "gap": "$space-6",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "jWDjK",
+                      "name": "格 Windows · 标题先截短，搜索框再收窄",
+                      "width": 732,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "uUlhK",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "Windows · 标题先截短，搜索框再收窄"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "UPbnX",
+                          "name": "垫底",
+                          "width": "fill_container",
+                          "fill": "$color-bg-page",
+                          "cornerRadius": "$radius-md",
+                          "clip": true,
+                          "children": [
+                            {
+                              "id": "m3Gea9",
+                              "type": "ref",
+                              "ref": "lnTWm",
+                              "name": "标题栏",
+                              "variant": {
+                                "platform": "windows",
+                                "type": "tools",
+                                "state": "active"
+                              },
+                              "width": "fill_container",
+                              "descendants": {
+                                "PyTZx": {
+                                  "type": "frame",
+                                  "id": "Qz9rM",
+                                  "name": "前置插槽",
+                                  "width": "fill_container",
+                                  "gap": "$space-2",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "id": "pWrS7",
+                                      "type": "ref",
+                                      "ref": "oFeiu",
+                                      "variant": {
+                                        "type": "mark",
+                                        "size": "16"
+                                      },
+                                      "name": "应用图标"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "rTXrJ",
+                                      "name": "菜单栏",
+                                      "height": 32,
+                                      "padding": [
+                                        0,
+                                        "$space-2"
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "id": "EY5qG",
+                                          "type": "ref",
+                                          "ref": "Acmfa",
+                                          "name": "文件(F)",
+                                          "variant": {
+                                            "platform": "windows",
+                                            "state": "default"
+                                          },
+                                          "descendants": {
+                                            "QEaDe": {
+                                              "content": "文件(F)"
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "id": "RlM4h",
+                                          "type": "ref",
+                                          "ref": "Acmfa",
+                                          "name": "编辑(E)",
+                                          "variant": {
+                                            "platform": "windows",
+                                            "state": "default"
+                                          },
+                                          "descendants": {
+                                            "QEaDe": {
+                                              "content": "编辑(E)"
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "id": "Bb05m",
+                                          "type": "ref",
+                                          "ref": "Acmfa",
+                                          "name": "查看(V)",
+                                          "variant": {
+                                            "platform": "windows",
+                                            "state": "default"
+                                          },
+                                          "descendants": {
+                                            "QEaDe": {
+                                              "content": "查看(V)"
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "id": "nHiWe",
+                                          "type": "ref",
+                                          "ref": "Acmfa",
+                                          "name": "帮助(H)",
+                                          "variant": {
+                                            "platform": "windows",
+                                            "state": "default"
+                                          },
+                                          "descendants": {
+                                            "QEaDe": {
+                                              "content": "帮助(H)"
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "n7Z9Nf",
+                                      "name": "标题",
+                                      "fill": "$color-text-primary",
+                                      "fontFamily": "$font-family-sans",
+                                      "fontSize": "$font-size-sm",
+                                      "fontWeight": "$font-weight-semibold",
+                                      "lineHeight": "$line-height-normal",
+                                      "content": "窗…"
+                                    }
+                                  ]
+                                },
+                                "ACHH6": {
+                                  "id": "XSaEq",
+                                  "type": "ref",
+                                  "ref": "L4WAub",
+                                  "name": "搜索框",
+                                  "variant": {
+                                    "on": "page",
+                                    "state": "empty"
+                                  },
+                                  "width": 141,
+                                  "descendants": {
+                                    "B0jc82": {
+                                      "variant": {
+                                        "platform": "windows",
+                                        "style": "plain"
+                                      }
+                                    },
+                                    "B0jc82/xuABS": {
+                                      "content": "Ctrl+F"
+                                    }
+                                  }
+                                },
+                                "lXRAR": {
+                                  "type": "frame",
+                                  "id": "g0uXgF",
+                                  "name": "尾部插槽",
+                                  "height": "fill_container",
+                                  "gap": "$space-2",
+                                  "justifyContent": "end",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "id": "s7qM5",
+                                      "type": "ref",
+                                      "ref": "tJEDQ",
+                                      "name": "通知",
+                                      "variant": {
+                                        "type": "ghost",
+                                        "size": "md",
+                                        "state": "default"
+                                      },
+                                      "descendants": {
+                                        "Gu7JQ": {
+                                          "icon": "bell"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "pPHHf",
+                                      "type": "ref",
+                                      "ref": "tJEDQ",
+                                      "name": "设置",
+                                      "variant": {
+                                        "type": "ghost",
+                                        "size": "md",
+                                        "state": "default"
+                                      },
+                                      "descendants": {
+                                        "Gu7JQ": {
+                                          "icon": "settings"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "dtpKm",
+                                      "type": "ref",
+                                      "ref": "OYWL4",
+                                      "name": "窗口控制按钮",
+                                      "variant": {
+                                        "platform": "windows",
+                                        "state": "default"
+                                      },
+                                      "height": "fill_container"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "YQd15",
+                      "name": "格 Windows · 先收搜索框",
+                      "width": 640,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "n9B9e",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "Windows · 先收搜索框"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "h1Qzvk",
+                          "name": "垫底",
+                          "width": "fill_container",
+                          "fill": "$color-bg-page",
+                          "cornerRadius": "$radius-md",
+                          "clip": true,
+                          "children": [
+                            {
+                              "id": "W2Y7b4",
+                              "type": "ref",
+                              "ref": "lnTWm",
+                              "name": "标题栏",
+                              "variant": {
+                                "platform": "windows",
+                                "type": "tools",
+                                "state": "active"
+                              },
+                              "width": "fill_container",
+                              "descendants": {
+                                "PyTZx": {
+                                  "type": "frame",
+                                  "id": "NG7LB",
+                                  "name": "前置插槽",
+                                  "width": "fill_container",
+                                  "gap": "$space-2",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "id": "XPbq9",
+                                      "type": "ref",
+                                      "ref": "oFeiu",
+                                      "variant": {
+                                        "type": "mark",
+                                        "size": "16"
+                                      },
+                                      "name": "应用图标"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "e6NKx",
+                                      "name": "菜单栏",
+                                      "height": 32,
+                                      "padding": [
+                                        0,
+                                        "$space-2"
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "id": "HOVGw",
+                                          "type": "ref",
+                                          "ref": "Acmfa",
+                                          "name": "文件(F)",
+                                          "variant": {
+                                            "platform": "windows",
+                                            "state": "default"
+                                          },
+                                          "descendants": {
+                                            "QEaDe": {
+                                              "content": "文件(F)"
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "id": "x8Q70",
+                                          "type": "ref",
+                                          "ref": "Acmfa",
+                                          "name": "编辑(E)",
+                                          "variant": {
+                                            "platform": "windows",
+                                            "state": "default"
+                                          },
+                                          "descendants": {
+                                            "QEaDe": {
+                                              "content": "编辑(E)"
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "id": "Y48egH",
+                                          "type": "ref",
+                                          "ref": "Acmfa",
+                                          "name": "查看(V)",
+                                          "variant": {
+                                            "platform": "windows",
+                                            "state": "default"
+                                          },
+                                          "descendants": {
+                                            "QEaDe": {
+                                              "content": "查看(V)"
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "id": "GFLUK",
+                                          "type": "ref",
+                                          "ref": "Acmfa",
+                                          "name": "帮助(H)",
+                                          "variant": {
+                                            "platform": "windows",
+                                            "state": "default"
+                                          },
+                                          "descendants": {
+                                            "QEaDe": {
+                                              "content": "帮助(H)"
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "jYCOn",
+                                      "name": "标题",
+                                      "fill": "$color-text-primary",
+                                      "fontFamily": "$font-family-sans",
+                                      "fontSize": "$font-size-sm",
+                                      "fontWeight": "$font-weight-semibold",
+                                      "lineHeight": "$line-height-normal",
+                                      "content": "窗口标题"
+                                    }
+                                  ]
+                                },
+                                "ACHH6": {
+                                  "enabled": false
+                                },
+                                "lXRAR": {
+                                  "type": "frame",
+                                  "id": "GHfwL",
+                                  "name": "尾部插槽",
+                                  "height": "fill_container",
+                                  "gap": "$space-2",
+                                  "justifyContent": "end",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "id": "dSmWX",
+                                      "type": "ref",
+                                      "ref": "tJEDQ",
+                                      "name": "搜索",
+                                      "variant": {
+                                        "type": "ghost",
+                                        "size": "md",
+                                        "state": "default"
+                                      },
+                                      "descendants": {
+                                        "Gu7JQ": {
+                                          "icon": "search"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "qal3i",
+                                      "type": "ref",
+                                      "ref": "tJEDQ",
+                                      "name": "通知",
+                                      "variant": {
+                                        "type": "ghost",
+                                        "size": "md",
+                                        "state": "default"
+                                      },
+                                      "descendants": {
+                                        "Gu7JQ": {
+                                          "icon": "bell"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "I9SZvq",
+                                      "type": "ref",
+                                      "ref": "tJEDQ",
+                                      "name": "设置",
+                                      "variant": {
+                                        "type": "ghost",
+                                        "size": "md",
+                                        "state": "default"
+                                      },
+                                      "descendants": {
+                                        "Gu7JQ": {
+                                          "icon": "settings"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "c5BWZz",
+                                      "type": "ref",
+                                      "ref": "OYWL4",
+                                      "name": "窗口控制按钮",
+                                      "variant": {
+                                        "platform": "windows",
+                                        "state": "default"
+                                      },
+                                      "height": "fill_container"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "EPvzw",
+                  "name": "行 2",
+                  "gap": "$space-6",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ksnJR",
+                      "name": "格 Windows · 再收菜单",
+                      "width": 480,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "G05yW",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "Windows · 再收菜单"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Q0XQh",
+                          "name": "垫底",
+                          "width": "fill_container",
+                          "fill": "$color-bg-page",
+                          "cornerRadius": "$radius-md",
+                          "clip": true,
+                          "children": [
+                            {
+                              "id": "nmcdm",
+                              "type": "ref",
+                              "ref": "lnTWm",
+                              "name": "标题栏",
+                              "variant": {
+                                "platform": "windows",
+                                "type": "tools",
+                                "state": "active"
+                              },
+                              "width": "fill_container",
+                              "descendants": {
+                                "PyTZx": {
+                                  "type": "frame",
+                                  "id": "UXuu5",
+                                  "name": "前置插槽",
+                                  "width": "fill_container",
+                                  "gap": "$space-2",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "id": "v6A6e",
+                                      "type": "ref",
+                                      "ref": "oFeiu",
+                                      "variant": {
+                                        "type": "mark",
+                                        "size": "16"
+                                      },
+                                      "name": "应用图标"
+                                    },
+                                    {
+                                      "id": "khKAd",
+                                      "type": "ref",
+                                      "ref": "tJEDQ",
+                                      "name": "应用菜单",
+                                      "variant": {
+                                        "type": "ghost",
+                                        "size": "md",
+                                        "state": "default"
+                                      },
+                                      "descendants": {
+                                        "Gu7JQ": {
+                                          "icon": "menu"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "VsQfj",
+                                      "name": "标题",
+                                      "fill": "$color-text-primary",
+                                      "fontFamily": "$font-family-sans",
+                                      "fontSize": "$font-size-sm",
+                                      "fontWeight": "$font-weight-semibold",
+                                      "lineHeight": "$line-height-normal",
+                                      "content": "窗口标题"
+                                    }
+                                  ]
+                                },
+                                "ACHH6": {
+                                  "enabled": false
+                                },
+                                "lXRAR": {
+                                  "type": "frame",
+                                  "id": "lqZhg",
+                                  "name": "尾部插槽",
+                                  "height": "fill_container",
+                                  "gap": "$space-2",
+                                  "justifyContent": "end",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "id": "pt7SG",
+                                      "type": "ref",
+                                      "ref": "tJEDQ",
+                                      "name": "搜索",
+                                      "variant": {
+                                        "type": "ghost",
+                                        "size": "md",
+                                        "state": "default"
+                                      },
+                                      "descendants": {
+                                        "Gu7JQ": {
+                                          "icon": "search"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "Uo1jo",
+                                      "type": "ref",
+                                      "ref": "tJEDQ",
+                                      "name": "通知",
+                                      "variant": {
+                                        "type": "ghost",
+                                        "size": "md",
+                                        "state": "default"
+                                      },
+                                      "descendants": {
+                                        "Gu7JQ": {
+                                          "icon": "bell"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "Nnqu4",
+                                      "type": "ref",
+                                      "ref": "tJEDQ",
+                                      "name": "设置",
+                                      "variant": {
+                                        "type": "ghost",
+                                        "size": "md",
+                                        "state": "default"
+                                      },
+                                      "descendants": {
+                                        "Gu7JQ": {
+                                          "icon": "settings"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "x1WOzp",
+                                      "type": "ref",
+                                      "ref": "OYWL4",
+                                      "name": "窗口控制按钮",
+                                      "variant": {
+                                        "platform": "windows",
+                                        "state": "default"
+                                      },
+                                      "height": "fill_container"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ehcQe",
+                      "name": "格 Windows · 点了搜索，标题让出位置",
+                      "width": 480,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "lRg7L",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "Windows · 点了搜索，标题让出位置"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ts81a",
+                          "name": "垫底",
+                          "width": "fill_container",
+                          "fill": "$color-bg-page",
+                          "cornerRadius": "$radius-md",
+                          "clip": true,
+                          "children": [
+                            {
+                              "id": "RakhI",
+                              "type": "ref",
+                              "ref": "lnTWm",
+                              "name": "标题栏",
+                              "variant": {
+                                "platform": "windows",
+                                "type": "tools",
+                                "state": "active"
+                              },
+                              "width": "fill_container",
+                              "descendants": {
+                                "PyTZx": {
+                                  "type": "frame",
+                                  "id": "OSstb",
+                                  "name": "前置插槽",
+                                  "width": "fill_container",
+                                  "gap": "$space-2",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "id": "oBsyh",
+                                      "type": "ref",
+                                      "ref": "oFeiu",
+                                      "variant": {
+                                        "type": "mark",
+                                        "size": "16"
+                                      },
+                                      "name": "应用图标"
+                                    },
+                                    {
+                                      "id": "ZL6dO",
+                                      "type": "ref",
+                                      "ref": "tJEDQ",
+                                      "name": "应用菜单",
+                                      "variant": {
+                                        "type": "ghost",
+                                        "size": "md",
+                                        "state": "default"
+                                      },
+                                      "descendants": {
+                                        "Gu7JQ": {
+                                          "icon": "menu"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                "ACHH6": {
+                                  "id": "jzws9",
+                                  "type": "ref",
+                                  "ref": "L4WAub",
+                                  "name": "搜索框",
+                                  "variant": {
+                                    "on": "page",
+                                    "state": "focus"
+                                  },
+                                  "width": 178
+                                },
+                                "lXRAR": {
+                                  "type": "frame",
+                                  "id": "o9TJ75",
+                                  "name": "尾部插槽",
+                                  "height": "fill_container",
+                                  "gap": "$space-2",
+                                  "justifyContent": "end",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "id": "HhlQJ",
+                                      "type": "ref",
+                                      "ref": "tJEDQ",
+                                      "name": "通知",
+                                      "variant": {
+                                        "type": "ghost",
+                                        "size": "md",
+                                        "state": "default"
+                                      },
+                                      "descendants": {
+                                        "Gu7JQ": {
+                                          "icon": "bell"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "tmSvg",
+                                      "type": "ref",
+                                      "ref": "tJEDQ",
+                                      "name": "设置",
+                                      "variant": {
+                                        "type": "ghost",
+                                        "size": "md",
+                                        "state": "default"
+                                      },
+                                      "descendants": {
+                                        "Gu7JQ": {
+                                          "icon": "settings"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "If7DD",
+                                      "type": "ref",
+                                      "ref": "OYWL4",
+                                      "name": "窗口控制按钮",
+                                      "variant": {
+                                        "platform": "windows",
+                                        "state": "default"
+                                      },
+                                      "height": "fill_container"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ZR0ou",
+                      "name": "格 Windows · 点了应用菜单",
+                      "width": 480,
+                      "layout": "vertical",
+                      "gap": "$space-2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kpERO",
+                          "name": "状态名",
+                          "fill": "$color-text-secondary",
+                          "fontFamily": "$font-family-sans",
+                          "fontSize": "$font-size-xs",
+                          "fontWeight": "normal",
+                          "lineHeight": "$line-height-normal",
+                          "content": "Windows · 点了应用菜单"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "jnsa1",
+                          "name": "垫底",
+                          "width": "fill_container",
+                          "fill": "$color-bg-page",
+                          "cornerRadius": "$radius-md",
+                          "clip": true,
+                          "children": [
+                            {
+                              "id": "JxD5r",
+                              "type": "ref",
+                              "ref": "lnTWm",
+                              "name": "标题栏",
+                              "variant": {
+                                "platform": "windows",
+                                "type": "tools",
+                                "state": "active"
+                              },
+                              "width": "fill_container",
+                              "descendants": {
+                                "PyTZx": {
+                                  "type": "frame",
+                                  "id": "mHLdT",
+                                  "name": "前置插槽",
+                                  "width": "fill_container",
+                                  "gap": "$space-2",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "id": "ENF6Y",
+                                      "type": "ref",
+                                      "ref": "oFeiu",
+                                      "variant": {
+                                        "type": "mark",
+                                        "size": "16"
+                                      },
+                                      "name": "应用图标"
+                                    },
+                                    {
+                                      "id": "nz1bg",
+                                      "type": "ref",
+                                      "ref": "tJEDQ",
+                                      "name": "应用菜单",
+                                      "variant": {
+                                        "type": "ghost",
+                                        "size": "md",
+                                        "state": "pressed"
+                                      },
+                                      "descendants": {
+                                        "mtgPN": {
+                                          "icon": "menu"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "vMy6z",
+                                      "name": "标题",
+                                      "fill": "$color-text-primary",
+                                      "fontFamily": "$font-family-sans",
+                                      "fontSize": "$font-size-sm",
+                                      "fontWeight": "$font-weight-semibold",
+                                      "lineHeight": "$line-height-normal",
+                                      "content": "窗口标题"
+                                    }
+                                  ]
+                                },
+                                "ACHH6": {
+                                  "enabled": false
+                                },
+                                "lXRAR": {
+                                  "type": "frame",
+                                  "id": "NRNpq",
+                                  "name": "尾部插槽",
+                                  "height": "fill_container",
+                                  "gap": "$space-2",
+                                  "justifyContent": "end",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "id": "DpwmI",
+                                      "type": "ref",
+                                      "ref": "tJEDQ",
+                                      "name": "搜索",
+                                      "variant": {
+                                        "type": "ghost",
+                                        "size": "md",
+                                        "state": "default"
+                                      },
+                                      "descendants": {
+                                        "Gu7JQ": {
+                                          "icon": "search"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "KFJdv",
+                                      "type": "ref",
+                                      "ref": "tJEDQ",
+                                      "name": "通知",
+                                      "variant": {
+                                        "type": "ghost",
+                                        "size": "md",
+                                        "state": "default"
+                                      },
+                                      "descendants": {
+                                        "Gu7JQ": {
+                                          "icon": "bell"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "DPatv",
+                                      "type": "ref",
+                                      "ref": "tJEDQ",
+                                      "name": "设置",
+                                      "variant": {
+                                        "type": "ghost",
+                                        "size": "md",
+                                        "state": "default"
+                                      },
+                                      "descendants": {
+                                        "Gu7JQ": {
+                                          "icon": "settings"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "g2anP",
+                                      "type": "ref",
+                                      "ref": "OYWL4",
+                                      "name": "窗口控制按钮",
+                                      "variant": {
+                                        "platform": "windows",
+                                        "state": "default"
+                                      },
+                                      "height": "fill_container"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "WuzJy",
+                          "name": "展开的菜单",
+                          "width": "fill_container",
+                          "height": 244,
+                          "gap": "$space-1",
+                          "padding": [
+                            0,
+                            0,
+                            0,
+                            36
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "QVG19",
+                              "name": "应用菜单",
+                              "width": 220,
+                              "effect": [
+                                {
+                                  "type": "shadow",
+                                  "shadowType": "outer",
+                                  "color": "$shadow-lg-color",
+                                  "offset": {
+                                    "x": 0,
+                                    "y": "$shadow-lg-y"
+                                  },
+                                  "blur": "$shadow-lg-blur"
+                                },
+                                {
+                                  "type": "shadow",
+                                  "shadowType": "outer",
+                                  "color": "$shadow-lg-color",
+                                  "offset": {
+                                    "x": 0,
+                                    "y": "$shadow-sm-y"
+                                  },
+                                  "blur": "$shadow-sm-blur"
+                                }
+                              ],
+                              "fill": "$color-bg-raised",
+                              "cornerRadius": "$radius-lg",
+                              "layout": "vertical",
+                              "padding": "$space-1",
+                              "children": [
+                                {
+                                  "id": "DORHv",
+                                  "type": "ref",
+                                  "ref": "g7cQr",
+                                  "name": "菜单项 文件(F)",
+                                  "variant": {
+                                    "type": "submenu",
+                                    "state": "default"
+                                  },
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "J579tz": {
+                                      "enabled": false
+                                    },
+                                    "iqYv0": {
+                                      "content": "文件(F)"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "vhokt",
+                                  "type": "ref",
+                                  "ref": "g7cQr",
+                                  "name": "菜单项 编辑(E)",
+                                  "variant": {
+                                    "type": "submenu",
+                                    "state": "default"
+                                  },
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "J579tz": {
+                                      "enabled": false
+                                    },
+                                    "iqYv0": {
+                                      "content": "编辑(E)"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "K2dWik",
+                                  "type": "ref",
+                                  "ref": "g7cQr",
+                                  "name": "菜单项 查看(V)",
+                                  "variant": {
+                                    "type": "submenu",
+                                    "state": "default"
+                                  },
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "J579tz": {
+                                      "enabled": false
+                                    },
+                                    "iqYv0": {
+                                      "content": "查看(V)"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "YHhtI",
+                                  "type": "ref",
+                                  "ref": "g7cQr",
+                                  "name": "菜单项 帮助(H)",
+                                  "variant": {
+                                    "type": "submenu",
+                                    "state": "hover"
+                                  },
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "NXmSl": {
+                                      "enabled": false
+                                    },
+                                    "q7KQ3J": {
+                                      "content": "帮助(H)"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "X8WLj0",
+                              "name": "下一级",
+                              "layout": "vertical",
+                              "padding": [
+                                96,
+                                0,
+                                0,
+                                0
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "a4mAf",
+                                  "name": "帮助菜单",
+                                  "width": 216,
+                                  "effect": [
+                                    {
+                                      "type": "shadow",
+                                      "shadowType": "outer",
+                                      "color": "$shadow-lg-color",
+                                      "offset": {
+                                        "x": 0,
+                                        "y": "$shadow-lg-y"
+                                      },
+                                      "blur": "$shadow-lg-blur"
+                                    },
+                                    {
+                                      "type": "shadow",
+                                      "shadowType": "outer",
+                                      "color": "$shadow-lg-color",
+                                      "offset": {
+                                        "x": 0,
+                                        "y": "$shadow-sm-y"
+                                      },
+                                      "blur": "$shadow-sm-blur"
+                                    }
+                                  ],
+                                  "fill": "$color-bg-raised",
+                                  "cornerRadius": "$radius-lg",
+                                  "layout": "vertical",
+                                  "padding": "$space-1",
+                                  "children": [
+                                    {
+                                      "id": "kXKrU",
+                                      "type": "ref",
+                                      "ref": "g7cQr",
+                                      "name": "菜单项 使用说明(H)",
+                                      "variant": {
+                                        "type": "action",
+                                        "state": "default"
+                                      },
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "L5Hgmh": {
+                                          "enabled": false
+                                        },
+                                        "Luw6b": {
+                                          "content": "使用说明(H)"
+                                        },
+                                        "h24IrO": {
+                                          "enabled": false
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "L1tF4N",
+                                      "type": "ref",
+                                      "ref": "g7cQr",
+                                      "name": "菜单项 命令面板(P)",
+                                      "variant": {
+                                        "type": "action",
+                                        "state": "default"
+                                      },
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "L5Hgmh": {
+                                          "enabled": false
+                                        },
+                                        "Luw6b": {
+                                          "content": "命令面板(P)"
+                                        },
+                                        "h24IrO": {
+                                          "content": "Ctrl+Shift+P"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "NMXva",
+                                      "name": "分隔",
+                                      "width": "fill_container",
+                                      "padding": [
+                                        "$space-1",
+                                        "$space-2"
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "rectangle",
+                                          "id": "epRjP",
+                                          "name": "分割线",
+                                          "width": "fill_container",
+                                          "height": 1,
+                                          "fill": "$color-border-default"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "A5bsr",
+                                      "type": "ref",
+                                      "ref": "g7cQr",
+                                      "name": "菜单项 检查更新(U)",
+                                      "variant": {
+                                        "type": "action",
+                                        "state": "default"
+                                      },
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "L5Hgmh": {
+                                          "enabled": false
+                                        },
+                                        "Luw6b": {
+                                          "content": "检查更新(U)"
+                                        },
+                                        "h24IrO": {
+                                          "enabled": false
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "Fq8Ja",
+                                      "type": "ref",
+                                      "ref": "g7cQr",
+                                      "name": "菜单项 关于(A)",
+                                      "variant": {
+                                        "type": "action",
+                                        "state": "default"
+                                      },
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "L5Hgmh": {
+                                          "enabled": false
+                                        },
+                                        "Luw6b": {
+                                          "content": "关于(A)"
+                                        },
+                                        "h24IrO": {
+                                          "enabled": false
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -7897,7 +9136,7 @@
           "type": "frame",
           "id": "jwr16",
           "x": 1800,
-          "y": 2153,
+          "y": 2657,
           "name": "分栏拖拽条",
           "theme": {
             "mode": "light"
@@ -8370,7 +9609,7 @@
           "type": "frame",
           "id": "G8IVvk",
           "x": 2700,
-          "y": 2153,
+          "y": 2657,
           "name": "滚动条",
           "theme": {
             "mode": "light"
@@ -9231,7 +10470,7 @@
           "type": "frame",
           "id": "PLBpB",
           "x": 0,
-          "y": 3135,
+          "y": 3639,
           "name": "小节_菜单",
           "theme": {
             "mode": "light"
@@ -9274,7 +10513,7 @@
           "type": "frame",
           "id": "Z8AAc1",
           "x": 1800,
-          "y": 3279,
+          "y": 3783,
           "name": "右键菜单",
           "theme": {
             "mode": "light"
@@ -11044,7 +12283,7 @@
           "type": "frame",
           "id": "I9Z1l",
           "x": 1800,
-          "y": 4136,
+          "y": 4640,
           "name": "下拉菜单",
           "theme": {
             "mode": "light"
@@ -11801,7 +13040,7 @@
           "type": "frame",
           "id": "uoqn7",
           "x": 0,
-          "y": 3279,
+          "y": 3783,
           "name": "应用菜单",
           "theme": {
             "mode": "light"
@@ -11834,7 +13073,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "normal",
               "lineHeight": "$line-height-normal",
-              "content": "macOS 的菜单栏在屏幕顶部，透明，直接透出壁纸，从左到右是系统菜单、应用名和各个菜单；菜单栏和展开的菜单都由系统绘制，只用来说明位置，最左边的系统标志用虚线圆圈占位。Windows 的放在标题栏里或标题栏下方，括号里的访问键一直写着，按 Alt 后加下划线。两边都要把全部功能放进来，方便查找和记快捷键。关于、检查更新、偏好设置和退出，macOS 都在“应用名”菜单里，“服务”由系统加，不画；Windows 的偏好设置、退出在“文件”最后，检查更新、关于在“帮助”最后。",
+              "content": "macOS 的菜单栏在屏幕顶部，透明，直接透出壁纸，从左到右是系统菜单、应用名和各个菜单；菜单栏和展开的菜单都由系统绘制，只用来说明位置，最左边的系统标志用虚线圆圈占位。Windows 的放在标题栏里或标题栏下方，括号里的访问键一直写着，按 Alt 后加下划线。两边都要把全部功能放进来，方便查找和记快捷键。关于、检查更新、偏好设置和退出，macOS 都在“应用名”菜单里，“服务”由系统加，不画；Windows 的偏好设置、退出在“文件”最后，检查更新、关于在“帮助”最后。Windows 的标题栏放不下时，整条收成一个按钮，样子在“标题栏”里。",
               "textGrowth": "fixed-width"
             },
             {
@@ -14558,7 +15797,7 @@
           "type": "frame",
           "id": "Gbb3A",
           "x": 0,
-          "y": 4863,
+          "y": 5388,
           "name": "托盘菜单",
           "theme": {
             "mode": "light"
@@ -15380,7 +16619,7 @@
           "type": "frame",
           "id": "Wm6Uu",
           "x": 1800,
-          "y": 2719,
+          "y": 3223,
           "name": "悬浮面板",
           "theme": {
             "mode": "light"
@@ -83235,7 +84474,7 @@
                                       "name": "占位",
                                       "width": 16,
                                       "height": 16,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -83259,7 +84498,7 @@
                                       "name": "占位",
                                       "width": 16,
                                       "height": 16,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     },
                                     {
@@ -83268,7 +84507,7 @@
                                       "name": "占位",
                                       "width": 160,
                                       "height": 12,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -83292,7 +84531,7 @@
                                       "name": "占位",
                                       "width": 56,
                                       "height": 12,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -83316,7 +84555,7 @@
                                       "name": "占位",
                                       "width": 72,
                                       "height": 12,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -83340,7 +84579,7 @@
                                       "name": "占位",
                                       "width": 88,
                                       "height": 12,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -83365,7 +84604,7 @@
                                       "name": "占位",
                                       "width": 48,
                                       "height": 12,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -83406,7 +84645,7 @@
                                       "name": "占位",
                                       "width": 16,
                                       "height": 16,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -83430,7 +84669,7 @@
                                       "name": "占位",
                                       "width": 16,
                                       "height": 16,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     },
                                     {
@@ -83439,7 +84678,7 @@
                                       "name": "占位",
                                       "width": 200,
                                       "height": 12,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -83463,7 +84702,7 @@
                                       "name": "占位",
                                       "width": 56,
                                       "height": 12,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -83487,7 +84726,7 @@
                                       "name": "占位",
                                       "width": 72,
                                       "height": 12,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -83511,7 +84750,7 @@
                                       "name": "占位",
                                       "width": 88,
                                       "height": 12,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -83536,7 +84775,7 @@
                                       "name": "占位",
                                       "width": 48,
                                       "height": 12,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -83577,7 +84816,7 @@
                                       "name": "占位",
                                       "width": 16,
                                       "height": 16,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -83601,7 +84840,7 @@
                                       "name": "占位",
                                       "width": 16,
                                       "height": 16,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     },
                                     {
@@ -83610,7 +84849,7 @@
                                       "name": "占位",
                                       "width": 120,
                                       "height": 12,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -83634,7 +84873,7 @@
                                       "name": "占位",
                                       "width": 56,
                                       "height": 12,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -83658,7 +84897,7 @@
                                       "name": "占位",
                                       "width": 72,
                                       "height": 12,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -83682,7 +84921,7 @@
                                       "name": "占位",
                                       "width": 88,
                                       "height": 12,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -83707,7 +84946,7 @@
                                       "name": "占位",
                                       "width": 48,
                                       "height": 12,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -101447,7 +102686,7 @@
               "fontSize": "$font-size-md",
               "fontWeight": "normal",
               "lineHeight": "$line-height-normal",
-              "content": "只用于首次加载，形状和真实内容一致，最多显示一屏。刷新时保留旧内容，不要换回骨架屏。"
+              "content": "只用于首次加载，形状和真实内容一致，最多显示一屏。刷新时保留旧内容，不要换回骨架屏。色块用 color-border-subtle，浮层和凹陷底上用 color-border-default：浅色和凹陷底一样，深色下比底色亮一点。"
             },
             {
               "type": "variants",
@@ -101510,7 +102749,7 @@
                               "name": "占位",
                               "width": 160,
                               "height": 20,
-                              "fill": "$color-bg-sunken",
+                              "fill": "$color-border-subtle",
                               "cornerRadius": "$radius-sm"
                             },
                             {
@@ -101519,7 +102758,7 @@
                               "name": "占位",
                               "width": "fill_container",
                               "height": 12,
-                              "fill": "$color-bg-sunken",
+                              "fill": "$color-border-subtle",
                               "cornerRadius": "$radius-sm"
                             },
                             {
@@ -101528,7 +102767,7 @@
                               "name": "占位",
                               "width": "fill_container",
                               "height": 12,
-                              "fill": "$color-bg-sunken",
+                              "fill": "$color-border-subtle",
                               "cornerRadius": "$radius-sm"
                             },
                             {
@@ -101537,7 +102776,7 @@
                               "name": "占位",
                               "width": 200,
                               "height": 12,
-                              "fill": "$color-bg-sunken",
+                              "fill": "$color-border-subtle",
                               "cornerRadius": "$radius-sm"
                             }
                           ]
@@ -101592,7 +102831,7 @@
                                   "name": "占位",
                                   "width": 32,
                                   "height": 32,
-                                  "fill": "$color-bg-sunken",
+                                  "fill": "$color-border-subtle",
                                   "cornerRadius": "$radius-full"
                                 },
                                 {
@@ -101608,7 +102847,7 @@
                                       "name": "占位",
                                       "width": 120,
                                       "height": 12,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     },
                                     {
@@ -101617,7 +102856,7 @@
                                       "name": "占位",
                                       "width": 168,
                                       "height": 8,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -101643,7 +102882,7 @@
                                   "name": "占位",
                                   "width": 32,
                                   "height": 32,
-                                  "fill": "$color-bg-sunken",
+                                  "fill": "$color-border-subtle",
                                   "cornerRadius": "$radius-full"
                                 },
                                 {
@@ -101659,7 +102898,7 @@
                                       "name": "占位",
                                       "width": 160,
                                       "height": 12,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     },
                                     {
@@ -101668,7 +102907,7 @@
                                       "name": "占位",
                                       "width": 208,
                                       "height": 8,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -101694,7 +102933,7 @@
                                   "name": "占位",
                                   "width": 32,
                                   "height": 32,
-                                  "fill": "$color-bg-sunken",
+                                  "fill": "$color-border-subtle",
                                   "cornerRadius": "$radius-full"
                                 },
                                 {
@@ -101710,7 +102949,7 @@
                                       "name": "占位",
                                       "width": 96,
                                       "height": 12,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     },
                                     {
@@ -101719,7 +102958,7 @@
                                       "name": "占位",
                                       "width": 144,
                                       "height": 8,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -101773,7 +103012,7 @@
                                   "name": "占位",
                                   "width": "fill_container",
                                   "height": 96,
-                                  "fill": "$color-bg-sunken",
+                                  "fill": "$color-border-subtle",
                                   "cornerRadius": "$radius-lg"
                                 },
                                 {
@@ -101782,7 +103021,7 @@
                                   "name": "占位",
                                   "width": 96,
                                   "height": 12,
-                                  "fill": "$color-bg-sunken",
+                                  "fill": "$color-border-subtle",
                                   "cornerRadius": "$radius-sm"
                                 },
                                 {
@@ -101791,7 +103030,7 @@
                                   "name": "占位",
                                   "width": 64,
                                   "height": 8,
-                                  "fill": "$color-bg-sunken",
+                                  "fill": "$color-border-subtle",
                                   "cornerRadius": "$radius-sm"
                                 }
                               ]
@@ -101810,7 +103049,7 @@
                                   "name": "占位",
                                   "width": "fill_container",
                                   "height": 96,
-                                  "fill": "$color-bg-sunken",
+                                  "fill": "$color-border-subtle",
                                   "cornerRadius": "$radius-lg"
                                 },
                                 {
@@ -101819,7 +103058,7 @@
                                   "name": "占位",
                                   "width": 96,
                                   "height": 12,
-                                  "fill": "$color-bg-sunken",
+                                  "fill": "$color-border-subtle",
                                   "cornerRadius": "$radius-sm"
                                 },
                                 {
@@ -101828,7 +103067,7 @@
                                   "name": "占位",
                                   "width": 64,
                                   "height": 8,
-                                  "fill": "$color-bg-sunken",
+                                  "fill": "$color-border-subtle",
                                   "cornerRadius": "$radius-sm"
                                 }
                               ]
@@ -101880,7 +103119,7 @@
                                   "name": "占位",
                                   "width": 40,
                                   "height": 40,
-                                  "fill": "$color-bg-sunken",
+                                  "fill": "$color-border-subtle",
                                   "cornerRadius": "$radius-md"
                                 },
                                 {
@@ -101896,7 +103135,7 @@
                                       "name": "占位",
                                       "width": 140,
                                       "height": 16,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     },
                                     {
@@ -101905,7 +103144,7 @@
                                       "name": "占位",
                                       "width": 88,
                                       "height": 8,
-                                      "fill": "$color-bg-sunken",
+                                      "fill": "$color-border-subtle",
                                       "cornerRadius": "$radius-sm"
                                     }
                                   ]
@@ -101918,7 +103157,7 @@
                               "name": "占位",
                               "width": "fill_container",
                               "height": 80,
-                              "fill": "$color-bg-sunken",
+                              "fill": "$color-border-subtle",
                               "cornerRadius": "$radius-md"
                             }
                           ]
