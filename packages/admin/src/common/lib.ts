@@ -50,6 +50,10 @@ export const focusOuter = "focus-visible:outline-2 focus-visible:outline-ui-bord
 /** 键盘焦点，描在里面：菜单项、图标按钮这类紧挨着别的东西的用 */
 export const focusInner = cx(focusOuter, "focus-visible:-outline-offset-2");
 
+/** 键盘焦点，描在品牌色的实底里面，隔 2：平常的焦点色和底是同一个蓝，看不见。菜单里当前的那一项用 */
+export const focusOnBrand =
+  "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ui-brand-on-solid";
+
 /** 悬停和按下叠的一层，垫在文字下面、底色上面。只换这一层的颜色，底色不用另配悬停的 */
 export const layer =
   "relative isolate after:absolute after:inset-0 after:-z-1 after:rounded-[inherit] after:transition-colors after:duration-ui-fast";

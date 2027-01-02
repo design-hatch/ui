@@ -3,7 +3,7 @@
 import { Ellipsis } from "lucide-react";
 import type { ReactNode } from "react";
 import { DropdownMenu, MenuItem } from "./dropdown-menu.tsx";
-import { cx, focusInner, type IconComponent, mergeClasses } from "../common/lib.ts";
+import { cx, focusInner, focusOnBrand, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { NavLink } from "../common/nav-link.tsx";
 
 export type TopBarProps = {
@@ -144,7 +144,7 @@ const menuBox =
 const menuItem = (selected: boolean) =>
   cx(
     menuBox,
-    focusInner,
+    selected ? focusOnBrand : focusInner,
     selected
       ? "bg-ui-brand-solid font-ui-medium text-ui-brand-on-solid forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1"
       : "text-ui-text-primary transition-colors duration-ui-fast hover:bg-ui-bg-hover data-popup-open:bg-ui-bg-pressed",
