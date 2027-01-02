@@ -6,7 +6,10 @@ const pill =
 const TONES = {
   error: { box: "bg-ui-error-solid text-ui-error-on-solid", dot: "bg-ui-error-solid" },
   brand: { box: "bg-ui-brand-muted text-ui-brand-text", dot: "bg-ui-brand-solid" },
-  neutral: { box: "bg-ui-bg-sunken text-ui-text-secondary", dot: "bg-ui-control-off" },
+  neutral: {
+    box: "bg-(--ui-neutral-bg,var(--color-ui-bg-sunken)) text-ui-text-secondary",
+    dot: "bg-ui-control-off",
+  },
 };
 
 export type BadgeTone = keyof typeof TONES;

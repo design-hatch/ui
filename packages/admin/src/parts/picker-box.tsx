@@ -81,7 +81,8 @@ export function PickerBox({
       <div
         ref={ref}
         className={mergeClasses(
-          "group/select relative min-w-0",
+          // 标签不在按钮里，读不到按钮那一层的，在这里说一遍是白底
+          "group/select relative ground-ui-surface min-w-0",
           size === "lg" ? "h-ui-control-md" : "h-ui-control-sm",
           className,
         )}

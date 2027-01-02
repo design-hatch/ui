@@ -43,7 +43,7 @@ const LOOKS: Record<ButtonVariant, Look> = {
     spinner: "brand",
   },
   "outline": {
-    rest: "bg-ui-bg-surface text-ui-text-primary inset-ring inset-ring-ui-border-default",
+    rest: "bg-ui-bg-surface ground-ui-surface text-ui-text-primary inset-ring inset-ring-ui-border-default",
     live: cx(softLive, "focus-visible:-outline-offset-2"),
     spinner: "neutral",
   },

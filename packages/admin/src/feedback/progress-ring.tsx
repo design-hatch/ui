@@ -45,7 +45,7 @@ export function ProgressRing({ label, value, state = "running", className }: Pro
       >
         <circle
           {...RING}
-          className="text-ui-bg-sunken forced-colors:text-[CanvasText] forced-colors:opacity-30"
+          className="text-(color:--ui-track-bg,var(--color-ui-bg-sunken)) forced-colors:text-[CanvasText] forced-colors:opacity-30"
         />
         <circle
           {...RING}

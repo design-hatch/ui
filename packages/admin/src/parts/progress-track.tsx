@@ -55,17 +55,14 @@ export const ProgressTrack = ({ tone, value, segments, className }: TrackProps) 
           className={
             index < Math.round((value / 100) * segments)
               ? cx(SEGMENT, BARS[tone], "forced-colors:bg-[CanvasText]")
-              : mergeClasses(SEGMENT, "bg-ui-bg-sunken forced-colors:border", className)
+              : mergeClasses(SEGMENT, TRACK, className)
           }
         />
       ))}
     </BaseProgress.Track>
   ) : (
     <BaseProgress.Track
-      className={mergeClasses(
-        "overflow-hidden rounded-ui-full bg-ui-bg-sunken forced-colors:border",
-        className,
-      )}
+      className={mergeClasses("overflow-hidden rounded-ui-full", TRACK, className)}
     >
       <BaseProgress.Indicator
         className={cx(
@@ -77,4 +74,6 @@ export const ProgressTrack = ({ tone, value, segments, className }: TrackProps) 
     </BaseProgress.Track>
   );
 
+/** 和凹陷底一样灰，放在上面时换一种 */
+const TRACK = "bg-(--ui-track-bg,var(--color-ui-bg-sunken)) forced-colors:border";
 const SEGMENT = "h-1 flex-1 rounded-ui-full transition-colors duration-ui-fast";

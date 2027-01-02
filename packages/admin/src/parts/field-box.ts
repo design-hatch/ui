@@ -23,6 +23,8 @@ export function fieldBox({ size, error, disabled, readOnly, trigger }: FieldLook
   return cx(
     "rounded-ui-md forced-colors:outline forced-colors:-outline-offset-1",
     size && cx("flex min-w-0 items-center gap-2", SIZES[size]),
+    // 在哪种底上都是自己的底色，里面的标签、徽标按它来
+    readOnly && !disabled ? "ground-ui-sunken" : "ground-ui-surface",
     disabled
       ? "bg-ui-bg-disabled text-ui-text-disabled"
       : readOnly

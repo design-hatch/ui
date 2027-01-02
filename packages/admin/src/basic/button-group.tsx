@@ -37,7 +37,7 @@ export function ButtonGroup({ children, className, ...rest }: ButtonGroupProps) 
       {...rest}
       role="group"
       className={mergeClasses(
-        "relative isolate inline-flex h-ui-control-sm shrink-0 rounded-ui-md bg-ui-bg-surface",
+        "relative isolate inline-flex h-ui-control-sm shrink-0 rounded-ui-md bg-ui-bg-surface ground-ui-surface",
         // 描边盖在最上面，选中的底色不会遮住它
         "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-ui-border-default forced-colors:after:border",
         className,
