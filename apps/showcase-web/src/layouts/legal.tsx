@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { Callout } from "@ui/web/callout";
 import { Link } from "@ui/web/link";
-import type { SiteHeaderProps } from "@ui/web/site-header";
 import type { TocItem } from "@ui/web/toc";
 import { Prose } from "./blocks/prose";
 import { ReadingColumns, ReadingPanel } from "./blocks/reading";
+import type { SiteBarProps } from "./site-bar";
 import { SitePage } from "./site-page";
 
 type Day = {
@@ -33,7 +33,7 @@ export function Legal({
   header,
   document: { title, effective, previous, summary, toc, body },
 }: {
-  header?: Partial<SiteHeaderProps>;
+  header?: Partial<SiteBarProps>;
   document: LegalData;
 }) {
   return (
@@ -41,7 +41,7 @@ export function Legal({
       <ReadingPanel className="pb-12 ui-tablet:pb-16 ui-desktop:pb-20">
         <ReadingColumns toc={toc}>
           <div className="flex flex-col gap-5">
-            <h1 className="text-ui-4xl leading-ui-snug font-bold wrap-anywhere text-ui-text-primary ui-tablet:text-ui-5xl ui-desktop:text-ui-6xl">
+            <h1 className="text-ui-4xl leading-ui-snug font-ui-bold wrap-anywhere text-ui-text-primary ui-tablet:text-ui-5xl ui-desktop:text-ui-6xl">
               {title}
             </h1>
             <p className="text-ui-md text-ui-text-secondary">

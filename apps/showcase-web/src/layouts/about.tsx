@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { Button } from "@ui/web/button";
-import { SectionHeading } from "@ui/web/section-heading";
-import type { SiteHeaderProps } from "@ui/web/site-header";
-import { TeamMember, type TeamMemberProps } from "@ui/web/team-member";
+import { SectionHeader } from "@ui/web/section-header";
+import { TeamMember, type TeamMemberProps } from "../components/team-member";
 import { ActionPanel } from "./blocks/action-panel";
 import { type Feature, PlainFeatures } from "./blocks/features";
 import { PageTitle } from "./blocks/page-title";
 import { Section } from "./section";
+import type { SiteBarProps } from "./site-bar";
 import { SitePage } from "./site-page";
 
 /** 官网 · 关于：先说一句做什么，再讲为什么做，然后是人和做事的方式 */
@@ -19,7 +19,7 @@ export function About({
   team,
   jobs,
 }: {
-  header?: Partial<SiteHeaderProps>;
+  header?: Partial<SiteBarProps>;
   /** 一句话说清是谁：多少人、从哪年开始 */
   description: string;
   /** 团队合影，写好的 <Image ratio="fill">，高度由这里定 */
@@ -48,7 +48,7 @@ export function About({
       </Section>
       <Section joined>
         <div className="flex w-full flex-col gap-5 ui-desktop:flex-row ui-desktop:justify-between ui-desktop:gap-20">
-          <SectionHeading align="start" title="为什么做这件事" className="ui-desktop:max-w-100" />
+          <SectionHeader align="start" title="为什么做这件事" className="ui-desktop:max-w-100" />
           <div className="flex flex-col gap-5 text-ui-lg leading-ui-relaxed text-pretty text-ui-text-secondary ui-desktop:w-170">
             {story.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
@@ -59,7 +59,7 @@ export function About({
       <PlainFeatures {...values} />
       {team.length > 0 && (
         <Section joined>
-          <SectionHeading title="认识一下我们" />
+          <SectionHeader title="认识一下我们" />
           <ul className="grid w-full grid-cols-2 gap-x-3 gap-y-6 ui-tablet:gap-6 ui-desktop:grid-cols-4">
             {team.map((member) => (
               <li key={member.name}>

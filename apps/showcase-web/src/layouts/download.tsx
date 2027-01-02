@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { DownloadButton, type DownloadButtonProps } from "@ui/web/download-button";
+import { DownloadButton, type DownloadButtonProps } from "../components/download-button";
 import { cx, pageWidth } from "@ui/web/lib";
 import { Link } from "@ui/web/link";
-import type { SiteHeaderProps } from "@ui/web/site-header";
 import { type Feature, PlainFeatures } from "./blocks/features";
 import { Questions, type QuestionsProps } from "./blocks/questions";
+import type { SiteBarProps } from "./site-bar";
 import { SitePage } from "./site-page";
 
 /** 一种设备的安装包。站内的文件要写 download，不然会被路由库当成页面打开 */
@@ -22,7 +22,7 @@ export function Download({
   questions,
   contact,
 }: {
-  header?: Partial<SiteHeaderProps>;
+  header?: Partial<SiteBarProps>;
   installers: readonly Installer[];
   /** 访客用的是哪种设备，由项目在服务端从 User-Agent 看出来，认不出就不写 */
   system?: Installer["system"];
@@ -48,7 +48,7 @@ export function Download({
         >
           <div className="flex flex-col gap-6 ui-tablet:gap-8 ui-desktop:w-140">
             <div className="flex flex-col gap-4">
-              <h1 className="text-ui-5xl leading-ui-tight font-bold ui-desktop:text-ui-6xl">
+              <h1 className="text-ui-5xl leading-ui-tight font-ui-bold ui-desktop:text-ui-6xl">
                 电脑和手机
                 <br className="ui-tablet:hidden" />
                 都能用

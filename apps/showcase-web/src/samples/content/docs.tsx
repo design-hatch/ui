@@ -1,6 +1,6 @@
 import { Callout } from "@ui/web/callout";
 import { CodeBlock, type CodePart } from "@ui/web/code-block";
-import type { SideNavGroup } from "@ui/web/side-nav";
+import type { DocsGroup } from "../../layouts/docs-nav";
 import { Table } from "@ui/web/table";
 import type { DocsProps } from "../../layouts/docs";
 
@@ -19,7 +19,7 @@ const CONNECT: CodePart[][] = [
   ["})"],
 ];
 
-export const DOCS_GROUPS: SideNavGroup[] = [
+export const DOCS_GROUPS: DocsGroup[] = [
   {
     title: "开始使用",
     items: [

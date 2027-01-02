@@ -1,8 +1,6 @@
 import { Play } from "lucide-react";
-import { AnnouncementBar } from "@ui/web/announcement-bar";
 import { DeviceFrame } from "@ui/web/device-frame";
-import { LogoWall } from "@ui/web/logo-wall";
-import type { SiteHeaderProps } from "@ui/web/site-header";
+import { LogoWall } from "../components/logo-wall";
 import {
   BrowserPreview,
   EditingScene,
@@ -19,7 +17,9 @@ import { Questions } from "./blocks/questions";
 import { Stats } from "./blocks/stats";
 import { Steps } from "./blocks/steps";
 import { Voices } from "./blocks/voices";
+import { SaleNotice } from "./sale-notice";
 import { Section } from "./section";
+import type { SiteBarProps } from "./site-bar";
 import { SitePage } from "./site-page";
 
 /** 手机上在逗号处断成两行 */
@@ -57,19 +57,9 @@ export const HomeHero = () => (
 );
 
 /** 官网 · 首页：公告条、首屏、合作标志，再依次讲功能、步骤、数据、评价、常见问题，最后用行动引导收尾 */
-export function Home({ header }: { header?: Partial<SiteHeaderProps> }) {
+export function Home({ header }: { header?: Partial<SiteBarProps> }) {
   return (
-    <SitePage
-      header={header}
-      announcement={
-        <AnnouncementBar
-          link={{ label: "查看详情", href: "/sale" }}
-          shortText="年末活动进行中，年付立减 20%"
-        >
-          年末活动进行中，12月31日前按年付费立减 20%
-        </AnnouncementBar>
-      }
-    >
+    <SitePage header={header} announcement={<SaleNotice href="/sale" />}>
       <HomeHero />
       <Section joined label="正在使用的团队">
         <div className="w-full">

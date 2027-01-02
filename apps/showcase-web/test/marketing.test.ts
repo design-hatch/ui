@@ -19,8 +19,10 @@ before(async () => {
 });
 after(() => vite.close());
 
+/** 组件库的写文件名，展示应用里拼好的成品写 components/ 加文件名 */
 async function render(file: string, name: string, props: object) {
-  const exports = await vite.ssrLoadModule(`@ui/web/${file}`);
+  const own = file.startsWith("components/");
+  const exports = await vite.ssrLoadModule(own ? `/src/${file}.tsx` : `@ui/web/${file}`);
   return renderToString(createElement(exports[name] as ComponentType<object>, props));
 }
 
@@ -77,29 +79,30 @@ test("倒计时：同一个截止时间只执行一次，换了新的再算", ()
   assert.deepEqual([reached(200, 1), reached(200, 0)], [false, true]);
 });
 
-const plans = [
-  { value: "free", name: "免费版" },
-  { value: "team", name: "团队版", featured: true },
+const columns = [
+  { value: "free", title: "免费版" },
+  { value: "team", title: "团队版", highlighted: true },
 ];
 const table = (props: object) =>
   render("compare-table", "CompareTable", {
-    plans,
-    groups: [{ name: "协作", rows: [{ name: "成员权限", values: { free: false, team: true } }] }],
+    label: "方案对比",
+    columns,
+    groups: [{ title: "协作", rows: [{ title: "成员权限", values: { free: false, team: true } }] }],
     ...props,
   });
 
 test("对比表：打勾和横线都有给读屏的字，没写的不当成不包含", async () => {
-  // 完整的表格和手机上一次看一档的各写一遍
+  // 完整的表格和手机上一次看一列的各写一遍
   const html = await table({});
   assert.equal(count(html, ">不包含<"), 2);
   assert.equal(count(html, ">包含<"), 2);
-  const missing = await table({ groups: [{ rows: [{ name: "成员权限", values: { free: 0 } }] }] });
+  const missing = await table({ groups: [{ rows: [{ title: "成员权限", values: { free: 0 } }] }] });
   assert.equal(count(missing, ">没有说明<"), 2);
   assert.equal(count(missing, ">不包含<"), 0);
   assert.equal(count(missing, ">0</td>"), 2);
 });
 
-test("对比表：手机上先看推荐的一档，其余的也在 HTML 里", async () => {
+test("对比表：手机上先看突出的一列，其余的也在 HTML 里", async () => {
   const shown = (html: string) =>
     [
       ...html.matchAll(
@@ -110,9 +113,9 @@ test("对比表：手机上先看推荐的一档，其余的也在 HTML 里", as
     ["方案对比：免费版", false],
     ["方案对比：团队版（推荐）", true],
   ]);
-  // 没有推荐的看第一档
+  // 没有突出的看第一列
   assert.deepEqual(
-    shown(await table({ plans: plans.map(({ value, name }) => ({ value, name })) })),
+    shown(await table({ columns: columns.map(({ value, title }) => ({ value, title })) })),
     [
       ["方案对比：免费版", true],
       ["方案对比：团队版", false],
@@ -120,21 +123,22 @@ test("对比表：手机上先看推荐的一档，其余的也在 HTML 里", as
   );
 });
 
-test("对比表：只剩一档时不用切换，没有方案或没有要比的项目时不显示", async () => {
+test("对比表：只剩一列时不用切换，没有列或没有要比的项目时不显示", async () => {
   assert.equal(count(await table({}), 'role="radiogroup"'), 1);
-  assert.equal(count(await table({ plans: plans.slice(1) }), 'role="radiogroup"'), 0);
-  assert.equal(await table({ plans: [] }), "");
-  for (const groups of [[], [{ name: "协作", rows: [] }]])
+  assert.equal(count(await table({ columns: columns.slice(1) }), 'role="radiogroup"'), 0);
+  assert.equal(await table({ columns: [] }), "");
+  for (const groups of [[], [{ title: "协作", rows: [] }]])
     assert.equal(await table({ groups }), "");
 });
 
-test("对比表：都没写价格和按钮时，不留空的行", async () => {
-  assert.ok(!words(await table({})).includes("选择方案"));
-  const html = await table({ plans: [{ ...plans[0], price: "¥0" }, plans[1]] });
-  assert.ok(html.includes(">价格<") && !html.includes(">选择方案<"));
+test("对比表：都没写说明和按钮时，不留空的行", async () => {
+  assert.ok(!words(await table({})).includes("操作"));
+  const html = await table({ columns: [{ ...columns[0], description: "¥0" }, columns[1]] });
+  assert.ok(html.includes(">说明<") && !html.includes(">操作<"));
 });
 
-const qr = (props: object) => render("qr-code", "QrCode", { label: "下载应用的二维码", ...props });
+const qr = (props: object) =>
+  render("components/qr-code", "QrCode", { label: "下载应用的二维码", ...props });
 const image = createElement("img", { src: "/qr.svg", alt: "" });
 
 test("二维码：能扫时是一张有名称的图片，还没有图片时是加载中", async () => {
@@ -161,7 +165,7 @@ test("二维码：说明的区域一直在页面里", async () => {
 });
 
 const card = (props: object) =>
-  render("pricing-card", "PricingCard", {
+  render("components/pricing-card", "PricingCard", {
     name: "团队版",
     price: "¥36",
     action: { label: "免费试用", href: "/signup" },
@@ -196,7 +200,7 @@ test("价格卡：按不能断开的最长一段算字号，不换行的空格�
 
 test("下载按钮：站内的页面走路由，写了 download 的文件和外站用普通链接", async () => {
   const { LinkProvider } = await vite.ssrLoadModule("@ui/web/nav-link");
-  const { DownloadButton } = await vite.ssrLoadModule("@ui/web/download-button");
+  const { DownloadButton } = await vite.ssrLoadModule("/src/components/download-button.tsx");
   const routed = (props: object) => {
     const button = createElement(DownloadButton, {
       icon: createElement("svg"),
@@ -232,12 +236,15 @@ test("头像：取看到的第一个字，跳过前面的空格，旗帜和组�
 });
 
 test("下载按钮、团队成员：读屏听得出是下载，姓名用第一个字当头像", async () => {
-  const button = await render("download-button", "DownloadButton", {
+  const button = await render("components/download-button", "DownloadButton", {
     icon: createElement("svg"),
     platform: "Windows",
     href: "/download",
   });
   assert.equal(words(button), "下载 Windows");
   const member = { name: "林晓", role: "产品设计", variant: "avatar" };
-  assert.equal(words(await render("team-member", "TeamMember", member)), "林林晓产品设计");
+  assert.equal(
+    words(await render("components/team-member", "TeamMember", member)),
+    "林林晓产品设计",
+  );
 });

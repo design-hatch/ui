@@ -1,4 +1,4 @@
-import { cx } from "../common/lib.ts";
+import { mergeClasses } from "../common/lib.ts";
 
 const SHAPES = {
   16: {
@@ -24,13 +24,12 @@ const SHAPES = {
 } as const;
 
 const TONES = {
-  brand: "text-ui-border-selected",
-  neutral: "text-ui-text-secondary",
-  inverse: "text-ui-brand-on-solid",
+  brand: "text-(--ui-spinner)",
+  neutral: "text-(--ui-ground-text-secondary)",
 };
 
 export type SpinnerProps = {
-  /** inverse 只用在品牌色、红色这类实色底上 */
+  /** brand 放在品牌色、照片上时自己变白。neutral 用在次要的地方，例如列表底部 */
   tone?: keyof typeof TONES;
   size?: keyof typeof SHAPES;
   className?: string;
@@ -52,9 +51,13 @@ export function Spinner({ tone = "brand", size = 20, className }: SpinnerProps) 
       stroke="currentColor"
       strokeWidth={shape.width}
       strokeLinecap="round"
-      className={cx("shrink-0 animate-spin motion-reduce:animate-none", TONES[tone], className)}
+      className={mergeClasses(
+        "shrink-0 animate-spin motion-reduce:animate-none",
+        TONES[tone],
+        className,
+      )}
     >
-      <path d={shape.track} opacity={tone === "inverse" ? 0.3 : 0.2} />
+      <path d={shape.track} className="opacity-(--ui-spinner-track)" />
       <path d={shape.arc} />
     </svg>
   );

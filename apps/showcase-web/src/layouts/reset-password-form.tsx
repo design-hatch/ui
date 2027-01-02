@@ -30,7 +30,6 @@ export function ResetPasswordForm({ email, onSave }: ResetPasswordFormProps) {
       <input hidden readOnly name="email" autoComplete="username" value={email} />
       <PasswordField
         {...field("password")}
-        on="auto"
         label="新密码"
         autoComplete="new-password"
         placeholder="请输入新密码"
@@ -44,7 +43,7 @@ export function ResetPasswordForm({ email, onSave }: ResetPasswordFormProps) {
         }}
         aria-required
       />
-      {failure && <Banner tone="error" title={failure} permanent />}
+      {failure && <Banner tone="error" title={failure} />}
       <Button {...button} size="xl">
         保存并登录
       </Button>

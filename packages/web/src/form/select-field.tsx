@@ -3,9 +3,9 @@
 import { Select } from "@base-ui/react/select";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import { type Ref, useId, useImperativeHandle, useLayoutEffect, useRef } from "react";
-import { Field, type FieldTexts } from "../parts/field.tsx";
-import { fieldBox, fieldIcon } from "../common/field-box.ts";
-import { cx, focusInner, layer } from "../common/lib.ts";
+import { FieldFrame, type FieldClassNames, type FieldTexts } from "../parts/field-frame.tsx";
+import { fieldBox, fieldIcon } from "../parts/field-box.ts";
+import { cx, focusInner, layer, mergeClasses } from "../common/lib.ts";
 import { popMotion } from "../parts/transitions.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
 
@@ -30,9 +30,17 @@ export type SelectFieldProps<Value extends string> = FieldTexts & {
   autoComplete?: string;
   /** 只能用来把焦点移进来，例如提交后停到第一个出错的地方 */
   ref?: Ref<{ focus: () => void }>;
+  classNames?: Omit<FieldClassNames, "input"> & SelectPanelClassNames;
 };
 
-const BOX = "h-12 w-full rounded-ui-xl text-left text-ui-lg";
+type SelectPanelClassNames = {
+  /** 点开的面板：圆角、最高多少 */
+  panel?: string;
+  /** 面板里的一行 */
+  option?: string;
+};
+
+const BOX = "h-ui-field w-full rounded-ui-xl text-left text-ui-lg";
 
 /** 占位那一项的值不能和选项重复：“全部”这类选项的值可能就是空的 */
 function unusedValue(options: readonly SelectOption[]) {
@@ -47,9 +55,9 @@ function unusedValue(options: readonly SelectOption[]) {
  */
 export function SelectField<Value extends string>({
   label,
+  hideLabel,
   description,
   error,
-  on = "page",
   options,
   value,
   defaultValue = null,
@@ -61,6 +69,7 @@ export function SelectField<Value extends string>({
   name,
   autoComplete,
   className,
+  classNames,
   ref,
 }: SelectFieldProps<Value>) {
   const id = useId();
@@ -99,8 +108,9 @@ export function SelectField<Value extends string>({
   }, []);
 
   return (
-    <Field
+    <FieldFrame
       label={label}
+      hideLabel={hideLabel}
       description={description}
       error={error}
       required={required}
@@ -109,6 +119,7 @@ export function SelectField<Value extends string>({
       messageId={messageId}
       onLabelClick={() => native.current?.focus()}
       className={className}
+      classNames={classNames}
     >
       <div
         className="relative"
@@ -130,10 +141,11 @@ export function SelectField<Value extends string>({
           <Select.Trigger
             ref={trigger}
             aria-required={ariaRequired || undefined}
-            className={cx(
+            className={mergeClasses(
               "group/trigger flex items-center gap-2 px-4 max-ui-tablet:pointer-coarse:hidden",
               BOX,
-              fieldBox({ on, error: invalid, disabled, empty, focus: "trigger" }),
+              fieldBox({ error: invalid, disabled, empty, focus: "trigger" }),
+              classNames?.box,
             )}
           >
             <span className="min-w-0 flex-1 truncate">{selected?.label ?? placeholder}</span>
@@ -142,7 +154,7 @@ export function SelectField<Value extends string>({
               <ChevronUp size={20} className="hidden group-data-popup-open/trigger:block" />
             </span>
           </Select.Trigger>
-          <SelectPanel options={options} labelId={labelId} />
+          <SelectPanel options={options} labelId={labelId} classNames={classNames} />
         </Select.Root>
 
         {/* 手机上的系统选择器。提交的值由上面那个带，这里不写 name */}
@@ -157,10 +169,11 @@ export function SelectField<Value extends string>({
             aria-describedby={error || description ? messageId : undefined}
             aria-invalid={invalid || undefined}
             aria-required={ariaRequired || undefined}
-            className={cx(
+            className={mergeClasses(
               "appearance-none truncate pr-11 pl-4",
               BOX,
-              fieldBox({ on, error: invalid, disabled, empty, focus: "self" }),
+              fieldBox({ error: invalid, disabled, empty, focus: "self" }),
+              classNames?.box,
             )}
           >
             <option value={blank} disabled>
@@ -181,12 +194,18 @@ export function SelectField<Value extends string>({
           />
         </div>
       </div>
-    </Field>
+    </FieldFrame>
   );
 }
 
+type SelectPanelProps = {
+  options: readonly SelectOption[];
+  labelId: string;
+  classNames?: SelectPanelClassNames;
+};
+
 /** 选择面板 SelectPanel：和输入区左右对齐。最多露出 8 行多一点，再多就滚动；屏幕放不下时跟着变矮 */
-function SelectPanel({ options, labelId }: { options: readonly SelectOption[]; labelId: string }) {
+function SelectPanel({ options, labelId, classNames }: SelectPanelProps) {
   return (
     <Select.Portal>
       <Select.Positioner
@@ -197,9 +216,10 @@ function SelectPanel({ options, labelId }: { options: readonly SelectOption[]; l
         className="z-50"
       >
         <Select.Popup
-          className={cx(
-            "flex max-h-[min(24rem,var(--available-height))] w-(--anchor-width) flex-col overflow-hidden rounded-ui-2xl bg-ui-bg-raised shadow-ui-lg outline-none forced-colors:border",
+          className={mergeClasses(
+            "flex max-h-[min(24rem,var(--available-height))] w-(--anchor-width) flex-col overflow-hidden rounded-ui-2xl ground-ui-raised bg-ui-bg-raised shadow-ui-lg outline-none forced-colors:border",
             popMotion,
+            classNames?.panel,
           )}
         >
           <Select.List
@@ -212,14 +232,15 @@ function SelectPanel({ options, labelId }: { options: readonly SelectOption[]; l
                 value={value}
                 label={label}
                 disabled={disabled}
-                className={cx(
+                className={mergeClasses(
                   "flex min-h-11 shrink-0 items-center gap-2 rounded-ui-lg px-3 py-2.5 text-ui-lg select-none",
                   layer,
                   "data-highlighted:after:bg-ui-bg-hover",
                   "forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2",
-                  "data-selected:bg-ui-brand-muted data-selected:font-medium data-selected:text-ui-brand-text",
+                  "data-selected:bg-ui-brand-muted data-selected:font-ui-medium data-selected:text-ui-brand-text",
                   disabled ? "text-ui-text-disabled" : "cursor-pointer text-ui-text-primary",
                   focusInner,
+                  classNames?.option,
                 )}
               >
                 <Select.ItemText className="min-w-0 flex-1 wrap-anywhere">{label}</Select.ItemText>

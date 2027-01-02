@@ -2,7 +2,7 @@
 
 import { ImageOff, Image as Picture } from "lucide-react";
 import { type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from "react";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 
 export type ImageProps = {
   /** 写好的图片，例如 <img src="…" alt="窗边的会议桌" />，会裁切铺满。还没有地址时传 null，显示占位 */
@@ -14,8 +14,15 @@ export type ImageProps = {
   ratio?: keyof typeof RATIOS;
   /** 图注：写图里看不出来的信息，例如拍摄时间或来源，不重复正文 */
   caption?: ReactNode;
-  /** 只用来排布和定宽度 */
+  /** 没加载出来时写在占位里的字 */
+  failedText?: ReactNode;
+  /** 排布和定宽度 */
   className?: string;
+  classNames?: {
+    /** 裁切图片的那一块：圆角、占位的底色 */
+    box?: string;
+    caption?: string;
+  };
 };
 
 const RATIOS = {
@@ -26,20 +33,28 @@ const RATIOS = {
 } as const;
 
 /** 图片 Image：按比例留好位置，加载中有占位，加载失败时写明 */
-export function Image({ children, ratio = "16:9", caption, className }: ImageProps) {
+export function Image({
+  children,
+  ratio = "16:9",
+  caption,
+  failedText = "图片没有加载出来",
+  className,
+  classNames,
+}: ImageProps) {
   const holder = useRef<HTMLDivElement>(null);
   const state = useImageState(holder);
   return (
     // 图注会增减，外层固定用一种标签，不然里面的图片会整个重来。没有图注时不让读屏念成插图
     <figure
       role={caption ? undefined : "presentation"}
-      className={cx("flex w-full min-w-0 flex-col gap-2", className)}
+      className={mergeClasses("flex w-full min-w-0 flex-col gap-2", className)}
     >
       <div
-        className={cx(
+        className={mergeClasses(
           "relative isolate overflow-hidden rounded-ui-2xl bg-ui-bg-sunken",
           state !== "loaded" && "forced-colors:border",
           RATIOS[ratio],
+          classNames?.box,
         )}
       >
         {state !== "loaded" && (
@@ -47,7 +62,7 @@ export function Image({ children, ratio = "16:9", caption, className }: ImagePro
             {state === "failed" ? (
               <>
                 <ImageOff aria-hidden size={32} className="shrink-0 text-ui-text-tertiary" />
-                <span className="text-ui-md text-ui-text-secondary">图片没有加载出来</span>
+                <span className="text-ui-md text-ui-text-secondary">{failedText}</span>
               </>
             ) : (
               <Picture aria-hidden size={32} className="shrink-0 text-ui-text-disabled" />
@@ -66,7 +81,12 @@ export function Image({ children, ratio = "16:9", caption, className }: ImagePro
         </div>
       </div>
       {caption && (
-        <figcaption className="text-ui-sm wrap-anywhere text-ui-text-tertiary">
+        <figcaption
+          className={mergeClasses(
+            "text-ui-sm wrap-anywhere text-ui-text-tertiary",
+            classNames?.caption,
+          )}
+        >
           {caption}
         </figcaption>
       )}

@@ -1,5 +1,7 @@
 "use client";
 
+// 单选和选项卡片共用的部分
+
 import { Field as BaseField } from "@base-ui/react/field";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
@@ -15,16 +17,12 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
-import { Field, type FieldTexts } from "./field.tsx";
+import { FieldFrame, type FieldClassNames, type FieldTexts } from "./field-frame.tsx";
 import { cx } from "../common/lib.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
 
-// 单选和选项卡片共用的部分
-
 /** 一组选项都有的参数 */
-export type ChoiceGroupProps = Omit<FieldTexts, "on"> & {
-  /** 看不见标题，只给读屏念。上面已经有大标题写着在选什么时用 */
-  labelHidden?: boolean;
+export type ChoiceGroupProps = FieldTexts & {
   required?: boolean;
   /** 整组都不能选 */
   disabled?: boolean;
@@ -34,6 +32,7 @@ export type ChoiceGroupProps = Omit<FieldTexts, "on"> & {
   form?: string;
   /** 只能用来把焦点移进来，例如提交后停到第一个出错的地方 */
   ref?: Ref<{ focus: () => void }>;
+  classNames?: Pick<FieldClassNames, "label" | "note">;
 };
 
 export type SingleValueProps<Value extends string> = {
@@ -130,7 +129,7 @@ export type SingleChoiceProps<
 /** 只能选一个的一组。每一项长什么样由 children 画 */
 export function SingleChoice<Value extends string, Option extends ChoiceOption<Value>>({
   label,
-  labelHidden,
+  hideLabel,
   description,
   error,
   required,
@@ -142,6 +141,7 @@ export function SingleChoice<Value extends string, Option extends ChoiceOption<V
   defaultValue = null,
   onValueChange,
   className,
+  classNames,
   listClassName,
   ref,
   children,
@@ -179,15 +179,16 @@ export function SingleChoice<Value extends string, Option extends ChoiceOption<V
   }, []);
 
   return (
-    <Field
+    <FieldFrame
       label={label}
-      labelHidden={labelHidden}
+      hideLabel={hideLabel}
       description={description}
       error={error}
       required={required}
       disabled={disabled}
       onLabelClick={focus}
       className={className}
+      classNames={classNames}
     >
       <BaseRadioGroup<Value | null>
         ref={root}
@@ -216,7 +217,7 @@ export function SingleChoice<Value extends string, Option extends ChoiceOption<V
           </Fragment>
         ))}
       </BaseRadioGroup>
-    </Field>
+    </FieldFrame>
   );
 }
 

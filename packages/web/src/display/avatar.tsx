@@ -3,26 +3,31 @@
 import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
 import type { ReactNode } from "react";
 import { IconSlot } from "../parts/icon-slot.tsx";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 
 const SIZES = {
-  sm: { box: "size-8 text-ui-sm", icon: 16, dot: "size-3" },
-  md: { box: "size-10 text-ui-lg", icon: 20, dot: "size-3" },
-  lg: { box: "size-14 text-ui-2xl", icon: 28, dot: "size-4" },
-  xl: { box: "size-20 text-ui-4xl", icon: 36, dot: "size-4" },
+  sm: { box: "size-8 text-ui-sm", icon: 16 },
+  md: { box: "size-10 text-ui-lg", icon: 20 },
+  lg: { box: "size-14 text-ui-2xl", icon: 28 },
+  xl: { box: "size-20 text-ui-4xl", icon: 36 },
 } as const;
 
 export type AvatarProps = {
   /** 姓名：没有图片时取第一个字 */
   name: string;
-  src?: string;
+  /** 图片的地址。没加载出来时显示姓名的第一个字 */
+  image?: string;
   /** 没有姓名可取的，用写好的图标，例如 <UserRound /> */
   icon?: ReactNode;
   size?: keyof typeof SIZES;
-  /** 右下角的绿点，表示在线。描边是白板的颜色，要放在白板或卡片上 */
-  online?: boolean;
-  /** 旁边没有写姓名时传 true，让读屏念出来 */
-  labelled?: boolean;
+  /** 叠在角上，放 Badge，例如 <Badge tone="success" className="size-3" />。描边跟着下面的底色 */
+  badge?: ReactNode;
+  /** 角标在右上还是右下。数字放右上，表示状态的圆点放右下 */
+  badgePosition?: "top" | "bottom";
+  /** 旁边没有写姓名时传 true，让读屏念姓名。角标也要念时把整句写出来，例如“陆远，在线” */
+  labelled?: boolean | string;
+  /** 例如 ml-auto */
+  className?: string;
 };
 
 const letters = new Intl.Segmenter("zh", { granularity: "grapheme" });
@@ -33,41 +38,46 @@ const firstLetter = (name: string) => letters.segment(name.trim()).containing(0)
 /** 头像 Avatar：优先用图片，图片没加载出来时换成姓名的第一个字 */
 export function Avatar({
   name,
-  src,
+  image,
   icon,
   size = "md",
-  online = false,
+  badge,
+  badgePosition = "top",
   labelled = false,
+  className,
 }: AvatarProps) {
   const look = SIZES[size];
   return (
     <span
       role={labelled ? "img" : undefined}
-      aria-label={labelled ? (online ? `${name}，在线` : name) : undefined}
+      aria-label={labelled ? (labelled === true ? name : labelled) : undefined}
       aria-hidden={!labelled || undefined}
-      className="relative inline-flex shrink-0 rounded-ui-full"
+      // 定死大小：外面竖着排时会被撑宽，角标就离开头像了
+      className={mergeClasses("relative inline-flex size-fit shrink-0 rounded-ui-full", className)}
     >
       <BaseAvatar.Root
         className={cx(
-          "inline-flex items-center justify-center overflow-hidden rounded-ui-full leading-none font-semibold select-none forced-colors:border",
+          "inline-flex items-center justify-center overflow-hidden rounded-ui-full leading-none font-ui-semibold select-none forced-colors:border",
           icon
             ? "bg-ui-bg-sunken text-ui-text-secondary inset-ring inset-ring-ui-border-subtle"
             : "bg-ui-brand-muted text-ui-brand-text",
           look.box,
         )}
       >
-        {src && <BaseAvatar.Image src={src} alt="" className="size-full object-cover" />}
+        {image && <BaseAvatar.Image src={image} alt="" className="size-full object-cover" />}
         <BaseAvatar.Fallback className="inline-flex">
           {icon ? <IconSlot size={look.icon}>{icon}</IconSlot> : firstLetter(name)}
         </BaseAvatar.Fallback>
       </BaseAvatar.Root>
-      {online && (
+      {badge && (
         <span
           className={cx(
-            "absolute right-0 bottom-0 rounded-ui-full bg-ui-success-solid ring-2 ring-ui-bg-surface forced-colors:bg-[Highlight]",
-            look.dot,
+            "absolute right-0 flex rounded-ui-full ring-2 ring-(--ui-ground) empty:hidden",
+            badgePosition === "top" ? "top-0" : "bottom-0",
           )}
-        />
+        >
+          {badge}
+        </span>
       )}
     </span>
   );

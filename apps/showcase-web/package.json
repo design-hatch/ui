@@ -16,6 +16,7 @@
     "@fontsource/manrope": "^5.2.0",
     "@fontsource/noto-sans-sc": "^5.2.0",
     "@tanstack/react-router": "^1.170.0",
+    "@ui/base-web": "workspace:*",
     "@ui/web": "workspace:*",
     "lucide-react": "^1.96.0",
     "react": "19.3.0",

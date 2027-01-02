@@ -1,11 +1,11 @@
 import { Button as BaseButton } from "@base-ui/react/button";
 import type { ComponentProps, ReactNode } from "react";
 import { IconSlot } from "../parts/icon-slot.tsx";
-import { cx, focusRing, layer, layerHover } from "../common/lib.ts";
+import { cx, focusRing, layer, layerHover, mergeClasses } from "../common/lib.ts";
 import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
-import { Spinner, type SpinnerProps } from "../feedback/spinner.tsx";
+import { Spinner } from "../feedback/spinner.tsx";
 
-export type ButtonVariant = "primary" | "secondary" | "elevated" | "ghost" | "inverse" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "md" | "lg" | "xl";
 
 type Look = {
@@ -14,7 +14,8 @@ type Look = {
   /** 能点的时候才加：悬停、按下 */
   live: string;
   disabled: string;
-  spinner: SpinnerProps["tone"];
+  /** 转圈的颜色，和下面那一圈有多淡 */
+  spinner?: string;
 };
 
 const softLive = cx(layer, layerHover);
@@ -22,63 +23,46 @@ const gray = "bg-ui-bg-disabled text-ui-text-disabled";
 
 const LOOKS: Record<ButtonVariant, Look> = {
   primary: {
-    rest: "bg-ui-brand-solid text-ui-brand-on-solid",
-    live: "transition-colors duration-ui-fast hover:bg-ui-brand-solid-hover active:bg-ui-brand-solid-pressed",
-    disabled: gray,
-    spinner: "inverse",
+    rest: "bg-(--ui-solid-bg) text-(--ui-solid-text)",
+    live: "transition-colors duration-ui-fast hover:bg-(--ui-solid-bg-hover) active:bg-(--ui-solid-bg-pressed)",
+    disabled: "bg-(--ui-solid-disabled-bg) text-(--ui-solid-disabled-text)",
+    spinner: "text-(--ui-solid-spinner) [--ui-spinner-track:0.3]",
   },
   secondary: {
-    rest: "bg-ui-brand-muted text-ui-brand-text",
+    rest: "bg-(--ui-soft-bg) text-(--ui-soft-text) shadow-(--ui-soft-shadow)",
     live: softLive,
     disabled: gray,
-    spinner: "brand",
-  },
-  elevated: {
-    rest: "bg-ui-bg-raised text-ui-text-primary shadow-ui-sm",
-    live: softLive,
-    disabled: gray,
-    spinner: "neutral",
+    spinner: "text-(--ui-soft-spinner) [--ui-spinner-track:0.2]",
   },
   ghost: {
-    rest: "text-ui-brand-text",
+    rest: "text-(--ui-link-text)",
     live: softLive,
     disabled: "text-ui-text-disabled",
-    spinner: "brand",
-  },
-  inverse: {
-    rest: "bg-ui-brand-on-solid text-ui-brand-solid",
-    // 白底在深色下也不变，叠的颜色不能跟着主题换成白的
-    live: cx(
-      layer,
-      "hover:after:bg-(--ui-palette-neutral-900)/4 active:after:bg-(--ui-palette-neutral-900)/9 focus-visible:outline-ui-brand-on-solid",
-    ),
-    disabled: "bg-ui-brand-on-solid text-ui-brand-solid opacity-40",
-    spinner: "brand",
   },
   danger: {
     rest: "bg-ui-error-solid text-ui-error-on-solid",
     live: "transition-colors duration-ui-fast hover:bg-ui-error-solid-hover active:bg-ui-error-solid-pressed",
     disabled: gray,
-    spinner: "inverse",
+    // 跟着按钮的字：高对比度下字换成系统的颜色，写死的白色会看不见
+    spinner: "text-current [--ui-spinner-track:0.3]",
   },
 };
 
 const SIZES = {
-  md: { box: "min-h-10 px-4 text-ui-md", icon: 16 },
-  lg: { box: "min-h-12 px-5 text-ui-lg", icon: 20 },
-  xl: { box: "min-h-14 px-8 text-ui-xl", icon: 20 },
+  md: { box: "min-h-ui-control-md px-4 text-ui-md", icon: 16 },
+  lg: { box: "min-h-ui-control-lg px-5 text-ui-lg", icon: 20 },
+  xl: { box: "min-h-ui-control-xl px-8 text-ui-xl", icon: 20 },
 } as const;
 
 type Shape = {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  /** 只用来排布，例如 flex-1、w-full */
   className?: string;
 };
 
 const shapeClass = (size: ButtonSize) =>
   cx(
-    "inline-flex shrink-0 items-center justify-center gap-2 rounded-ui-full font-semibold whitespace-nowrap",
+    "inline-flex shrink-0 items-center justify-center gap-2 rounded-ui-full font-ui-semibold whitespace-nowrap",
     // 高对比度下没有底色，描一圈边才看得出是按钮
     "forced-colors:border",
     SIZES[size].box,
@@ -87,7 +71,7 @@ const shapeClass = (size: ButtonSize) =>
 
 /** 要让别的元素长得像按钮时用它的类名。跳转直接给 Button 传 href，不用它 */
 export const buttonClass = ({ variant = "primary", size = "lg", className }: Shape = {}) =>
-  cx(shapeClass(size), LOOKS[variant].rest, LOOKS[variant].live, className);
+  mergeClasses(shapeClass(size), LOOKS[variant].rest, LOOKS[variant].live, className);
 
 type Content = Shape & {
   /** 写好的图标，例如 <Play />，大小由按钮定 */
@@ -113,7 +97,7 @@ export type ButtonProps = ActionProps | LinkProps;
 
 /**
  * 按钮 Button。一屏只放一个 primary，页面上同一个行动始终用同一句文案。
- * 首屏和行动引导用 xl，表单和卡片用 lg，顶部导航用 md。elevated 只放在页面底色上，白色面板里的次要操作用 secondary
+ * 首屏和行动引导用 xl，表单和卡片用 lg，顶部导航用 md。放在白色面板、照片、品牌色上时自己换颜色，见 docs/conventions.md
  */
 export function Button(props: ButtonProps) {
   if (props.href !== undefined) {
@@ -155,14 +139,14 @@ export function Button(props: ButtonProps) {
       aria-busy={loading || undefined}
       className={
         disabled
-          ? cx(shapeClass(size), look.disabled, className)
+          ? mergeClasses(shapeClass(size), look.disabled, className)
           : loading
-            ? cx(shapeClass(size), look.rest, className)
+            ? mergeClasses(shapeClass(size), look.rest, className)
             : buttonClass({ variant, size, className })
       }
     >
       {loading && !disabled ? (
-        <Spinner size={iconSize} tone={look.spinner} />
+        <Spinner size={iconSize} className={look.spinner} />
       ) : (
         icon && <IconSlot size={iconSize}>{icon}</IconSlot>
       )}

@@ -3,8 +3,10 @@
 import { Toolbar } from "@base-ui/react/toolbar";
 import {
   type ComponentProps,
+  createContext,
   type KeyboardEvent,
   type ReactNode,
+  use,
   useId,
   useLayoutEffect,
   useRef,
@@ -19,40 +21,48 @@ import {
   type SingleValueProps,
   useChoiceRoot,
 } from "../parts/choice-group.tsx";
-import { FeatureIcon } from "../basic/feature-icon.tsx";
-import { Field } from "../parts/field.tsx";
-import { cx } from "../common/lib.ts";
+import { elementsOf } from "../parts/elements.ts";
+import { FieldFrame } from "../parts/field-frame.tsx";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
 
-export type ChoiceCardOption<Value extends string = string> = {
+export type ChoiceCardProps<Value extends string = string> = {
   value: Value;
-  title: string;
+  /** 左边，例如 <FeatureIcon size="sm" />、支付方式的标志。同一组里要么都有，要么都没有 */
+  leading?: ReactNode;
+  /** 读屏念的名称 */
+  title: ReactNode;
   /** 一句话说明选它会怎样 */
   description?: ReactNode;
-  /** 写好的图标，例如 <Users />。同一组里要么都有，要么都没有 */
-  icon?: ReactNode;
-  /** 换掉图标，原样显示，例如 <PaymentLogo method="alipay" /> */
-  logo?: ReactNode;
+  /** 写在说明下面，例如价格。点它等于点这张卡片 */
+  children?: ReactNode;
   disabled?: boolean;
+  /** 改这一张，例如 p-4 */
+  className?: string;
+  classNames?: {
+    /** 中间那一块：几行字之间的间隔 */
+    content?: string;
+  };
 };
 
-type Common<Value extends string> = ChoiceGroupProps & {
-  options: readonly ChoiceCardOption<Value>[];
+type Common = ChoiceGroupProps & {
+  /** 几个 ChoiceCard，直接放在里面。自己包一层的组件，value、disabled 也要写在它上面 */
+  children: ReactNode;
   /** 宽的地方排成几列，手机上都是一列 */
   columns?: keyof typeof COLUMNS;
 };
 
-type MultipleProps<Value extends string> = Common<Value> & {
+type MultipleProps<Value extends string> = Common & {
   /** 可以选几个 */
   multiple: true;
   value?: readonly NoInfer<Value>[];
   defaultValue?: readonly NoInfer<Value>[];
-  /** 按 options 的先后排 */
+  /** 按卡片的先后排 */
   onValueChange?: (value: Value[]) => void;
 };
 
 export type ChoiceCardsProps<Value extends string> =
-  (Common<Value> & SingleValueProps<Value> & { multiple?: false }) | MultipleProps<Value>;
+  (Common & SingleValueProps<Value> & { multiple?: false }) | MultipleProps<Value>;
 
 const COLUMNS = {
   1: "",
@@ -64,26 +74,50 @@ const COLUMNS = {
 const listClass = (columns: keyof typeof COLUMNS) =>
   cx("grid grid-cols-1 gap-3 py-1.5", COLUMNS[columns]);
 
+/** 一组里有哪几项，从放进来的 ChoiceCard 上读：选中的还在不在、焦点停在哪，第一次画就要知道 */
+type Option<Value extends string> = { value: Value; disabled?: boolean; card: ReactNode };
+
+const optionsOf = <Value extends string>(children: ReactNode): Option<Value>[] =>
+  elementsOf<ChoiceCardProps<Value>>(children).map((card) => ({
+    value: card.props.value,
+    disabled: card.props.disabled,
+    card,
+  }));
+
+type CardState = ChoiceState & {
+  /** 右上角的圈或方框。described 是这一张有没有说明 */
+  mark: (described: boolean) => ReactNode;
+};
+
+const CardContext = createContext<CardState | undefined>(undefined);
+
 /**
- * 选项卡片 ChoiceCard：选项要解释时用，例如选方案、选身份、选支付方式，整张卡片都能点。放在页面底色上。
+ * 一组选项卡片 ChoiceCards：选项要解释时用，例如选方案、选身份、选支付方式，整张卡片都能点。放在页面底色上。
  * 整组只停一次 Tab：单选时方向键换到哪个就选中哪个，多选时方向键只移动，空格勾选。
  * 可以受控，也可以只写 name 放进 <form>
  */
 export function ChoiceCards<Value extends string>(props: ChoiceCardsProps<Value>) {
   if (props.multiple) return <MultipleCards {...props} />;
-  const { columns = 1, multiple: _, ...rest } = props;
+  const { columns = 1, multiple: _, children, ...rest } = props;
   return (
-    <SingleChoice {...rest} listClassName={listClass(columns)}>
-      {(option: ChoiceCardOption<Value>, state) => (
-        <Card option={option} state={state}>
-          <RadioMark
-            value={option.value}
-            state={state}
-            described={Boolean(option.description)}
-            // 焦点描在整张卡片上
-            className="outline-none"
-          />
-        </Card>
+    <SingleChoice {...rest} options={optionsOf<Value>(children)} listClassName={listClass(columns)}>
+      {({ value, card }: Option<Value>, state) => (
+        <CardContext
+          value={{
+            ...state,
+            mark: (described) => (
+              // 焦点描在整张卡片上
+              <RadioMark
+                value={value}
+                state={state}
+                described={described}
+                className="outline-none"
+              />
+            ),
+          }}
+        >
+          {card}
+        </CardContext>
       )}
     </SingleChoice>
   );
@@ -99,21 +133,23 @@ function turnArrow(event: KeyboardEvent) {
 
 function MultipleCards<Value extends string>({
   label,
-  labelHidden,
+  hideLabel,
   description,
   error,
   required,
   disabled = false,
   name,
   form,
-  options,
+  children,
   columns = 1,
   value,
   defaultValue = [],
   onValueChange,
   className,
+  classNames,
   ref,
 }: MultipleProps<Value>) {
+  const options = optionsOf<Value>(children);
   const id = useId();
   const labelId = `${id}-label`;
   const messageId = `${id}-message`;
@@ -148,14 +184,14 @@ function MultipleCards<Value extends string>({
     }
   });
   return (
-    <Field
+    <FieldFrame
       label={
         <>
           {label}
           {required && <span className="sr-only">（必填，至少选一项）</span>}
         </>
       }
-      labelHidden={labelHidden}
+      hideLabel={hideLabel}
       description={description}
       error={error}
       required={required}
@@ -164,6 +200,7 @@ function MultipleCards<Value extends string>({
       messageId={messageId}
       onLabelClick={focus}
       className={className}
+      classNames={classNames}
     >
       <Toolbar.Root
         ref={root}
@@ -184,97 +221,94 @@ function MultipleCards<Value extends string>({
             labelId: `${id}-${index}-label`,
             descriptionId: `${id}-${index}-description`,
           };
+          const mark = (described: boolean) => (
+            <Toolbar.Button
+              nativeButton={false}
+              disabled={state.disabled}
+              focusableWhenDisabled={false}
+              render={(props) => (
+                <Checkbox
+                  {...(props as ComponentProps<typeof Checkbox>)}
+                  // 回车是提交表单，空格才是勾选。Base UI 的工具栏把回车也当成点按
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter") props.onKeyDown?.(event);
+                  }}
+                  role="checkbox"
+                  checked={state.checked}
+                  onCheckedChange={(on, details) => {
+                    if (locked()) return details.cancel();
+                    toggle(option.value, on);
+                  }}
+                  error={state.invalid}
+                  name={name}
+                  form={form}
+                  value={option.value}
+                  aria-labelledby={state.labelId}
+                  aria-describedby={described ? state.descriptionId : undefined}
+                />
+              )}
+            />
+          );
           return (
-            <Card key={option.value} option={option} state={state}>
-              <Toolbar.Button
-                nativeButton={false}
-                disabled={state.disabled}
-                focusableWhenDisabled={false}
-                render={(props) => (
-                  <Checkbox
-                    {...(props as ComponentProps<typeof Checkbox>)}
-                    // 回车是提交表单，空格才是勾选。Base UI 的工具栏把回车也当成点按
-                    onKeyDown={(event) => {
-                      if (event.key !== "Enter") props.onKeyDown?.(event);
-                    }}
-                    role="checkbox"
-                    checked={state.checked}
-                    onCheckedChange={(on, details) => {
-                      if (locked()) return details.cancel();
-                      toggle(option.value, on);
-                    }}
-                    error={state.invalid}
-                    name={name}
-                    form={form}
-                    value={option.value}
-                    aria-labelledby={state.labelId}
-                    aria-describedby={option.description ? state.descriptionId : undefined}
-                  />
-                )}
-              />
-            </Card>
+            <CardContext key={option.value} value={{ ...state, mark }}>
+              {option.card}
+            </CardContext>
           );
         })}
       </Toolbar.Root>
-    </Field>
+    </FieldFrame>
   );
 }
 
-type CardProps = {
-  option: ChoiceCardOption;
-  state: ChoiceState;
-  /** 右上角的圈或方框 */
-  children: ReactNode;
-};
-
-function Card({
-  option: { title, description, icon, logo },
-  state: { checked, disabled, labelId, descriptionId },
+/** 一张选项卡片，直接放在 ChoiceCards 里 */
+export function ChoiceCard<Value extends string>({
+  leading,
+  title,
+  description,
   children,
-}: CardProps) {
+  className,
+  classNames,
+}: ChoiceCardProps<Value>) {
+  const state = use(CardContext);
+  if (!state) throw new Error("ChoiceCard 要放在 ChoiceCards 里");
+  const { checked, disabled, labelId, descriptionId, mark } = state;
+  const described = Boolean(description);
   return (
     <ChoiceLabel
-      className={cx(
+      className={mergeClasses(
         "relative flex min-w-0 gap-4 rounded-ui-2xl p-5 transition-[background-color,box-shadow] duration-ui-fast forced-colors:border",
         // 只有一行标题时，和图标、圈对齐中线
-        description ? "items-start" : "items-center",
+        description || children ? "items-start" : "items-center",
         "has-focus-visible:outline-2 has-focus-visible:outline-ui-border-focus [&_[role=checkbox]]:outline-none!",
         // 高对比度下选中的描粗一点，焦点离开一点画，两样同时有也分得出来
         "forced-colors:has-focus-visible:outline-offset-2",
         disabled
-          ? "bg-ui-bg-disabled"
+          ? "bg-ui-bg-disabled text-ui-text-disabled [--ui-feature-icon-bg:var(--color-ui-bg-sunken)] [--ui-feature-icon-text:var(--text-color-ui-text-secondary)]"
           : cx(
-              "cursor-pointer bg-ui-bg-surface shadow-ui-sm hover:shadow-ui-md",
+              "cursor-pointer ground-ui-surface bg-ui-bg-surface text-ui-text-secondary shadow-ui-sm hover:shadow-ui-md",
               checked &&
                 "inset-ring-2 inset-ring-ui-border-selected forced-colors:not-has-focus-visible:outline-2 forced-colors:not-has-focus-visible:-outline-offset-2",
             ),
+        className,
       )}
     >
-      {logo ||
-        (icon && <FeatureIcon icon={icon} size="sm" tone={disabled ? "neutral" : "brand"} />)}
-      <div className="flex min-w-0 flex-1 flex-col gap-1 wrap-anywhere">
+      {leading}
+      <div
+        className={mergeClasses(
+          "flex min-w-0 flex-1 flex-col gap-1 text-ui-md wrap-anywhere",
+          classNames?.content,
+        )}
+      >
         <div
           id={labelId}
-          className={cx(
-            "text-ui-lg font-semibold",
-            disabled ? "text-ui-text-disabled" : "text-ui-text-primary",
-          )}
+          className={cx("text-ui-lg font-ui-semibold", !disabled && "text-ui-text-primary")}
         >
           {title}
         </div>
-        {description && (
-          <div
-            id={descriptionId}
-            className={cx(
-              "text-ui-md",
-              disabled ? "text-ui-text-disabled" : "text-ui-text-secondary",
-            )}
-          >
-            {description}
-          </div>
-        )}
+        {description && <div id={descriptionId}>{description}</div>}
+        {children}
       </div>
-      {children}
+      {mark(described)}
     </ChoiceLabel>
   );
 }

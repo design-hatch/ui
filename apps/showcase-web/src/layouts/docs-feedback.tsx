@@ -31,17 +31,17 @@ export function DocsFeedback({ onFeedback }: { onFeedback: Submit<boolean> }) {
     <div className="flex flex-col gap-3 pt-6 pb-2">
       <div className="flex min-h-10 flex-col gap-3 ui-tablet:flex-row ui-tablet:items-center">
         {done ? (
-          <p ref={thanks} tabIndex={-1} className="text-ui-lg font-medium outline-none">
+          <p ref={thanks} tabIndex={-1} className="text-ui-lg font-ui-medium outline-none">
             {THANKS[answer]}
           </p>
         ) : (
           <>
-            <p className="text-ui-lg font-medium">这一页有帮助吗？</p>
+            <p className="text-ui-lg font-ui-medium">这一页有帮助吗？</p>
             <div className="flex gap-2">
-              <Button variant="elevated" size="md" icon={<ThumbsUp />} {...choose("yes")}>
+              <Button variant="secondary" size="md" icon={<ThumbsUp />} {...choose("yes")}>
                 有帮助
               </Button>
-              <Button variant="elevated" size="md" icon={<ThumbsDown />} {...choose("no")}>
+              <Button variant="secondary" size="md" icon={<ThumbsDown />} {...choose("no")}>
                 没帮助
               </Button>
             </div>

@@ -38,13 +38,18 @@ async function render(
   return renderToString(createElement(component as ComponentType, props));
 }
 
-test("每个组件的示例都能在服务端渲染", async () => {
-  const files = readdirSync(join(root, "src/demos"), { recursive: true, encoding: "utf8" });
-  const demos = files.filter((file) => file.endsWith(".tsx"));
-  assert.notDeepEqual(demos, []);
-  for (const file of demos) {
-    const html = await render(`/src/demos/${file}`, (exports) => Object.values(exports)[0]);
-    assert.notEqual(html, "", file);
+/** 一个目录和它下面各层的 .tsx，写相对它的路径 */
+const sources = (folder: string) =>
+  readdirSync(folder, { recursive: true, encoding: "utf8" }).filter((file) => /\.tsx?$/.test(file));
+
+test("每个组件、每个成品的示例、每个矩阵都能在服务端渲染", async () => {
+  for (const folder of ["src/demos", "src/combos/products", "src/combos/matrices"]) {
+    const demos = sources(join(root, folder));
+    assert.notDeepEqual(demos, []);
+    for (const file of demos) {
+      const html = await render(`/${folder}/${file}`, (exports) => Object.values(exports)[0]);
+      assert.notEqual(html, "", file);
+    }
   }
 });
 
@@ -66,7 +71,7 @@ test("手机上有对话框时，轻提示认得出来，换到顶部不挡按�
 test("横幅的说明里能放列表", async () => {
   const { Banner } = await vite.ssrLoadModule("@ui/web/banner");
   const list = createElement("ul", null, createElement("li", null, "手机号"));
-  const html = renderToString(createElement(Banner, { title: "有 1 处要改", description: list }));
+  const html = renderToString(createElement(Banner, { title: "有 1 处要改", message: list }));
   assert.match(html, /<div[^>]*><ul>/);
 });
 
@@ -131,8 +136,11 @@ test("输入框的说明里能放列表，外面不是 <p>", async () => {
   const subscribe = (exports: Record<string, unknown>) => exports.SubscribeField;
   for (const html of [
     await render("@ui/web/text-field", text, { label: "密码", description }),
-    await render("@ui/web/subscribe-field", subscribe, { description }),
-    await render("@ui/web/subscribe-field", subscribe, { description, success: "好了" }),
+    await render("/src/components/subscribe-field.tsx", subscribe, { description }),
+    await render("/src/components/subscribe-field.tsx", subscribe, {
+      description,
+      success: "好了",
+    }),
   ]) {
     assert.ok(html.includes("至少 8 位"));
     assert.doesNotMatch(html, /<p[ >]/);
@@ -140,29 +148,34 @@ test("输入框的说明里能放列表，外面不是 <p>", async () => {
 });
 
 test("输入框出错时只有红色描边，不会被悬停、只读的灰色描边盖掉", async () => {
-  const { fieldBox } = (await vite.ssrLoadModule("@ui/web/field-box")) as {
+  const { fieldBox } = (await vite.ssrLoadModule(join(ui, "parts/field-box.ts"))) as {
     fieldBox: (look: object) => string;
   };
-  for (const on of ["page", "panel", "auto"])
-    for (const readOnly of [false, true]) {
-      const box = fieldBox({ on, readOnly, error: true });
-      assert.match(box, /inset-ring-ui-error-text/);
-      assert.doesNotMatch(box, /border-default/, `${on} ${readOnly}`);
-    }
+  for (const readOnly of [false, true]) {
+    const ring = /--ui-field-(hover|readonly)-ring/;
+    assert.match(fieldBox({ readOnly }), ring);
+    const box = fieldBox({ readOnly, error: true });
+    assert.match(box, /inset-ring-ui-error-text/);
+    assert.doesNotMatch(box, ring, `只读：${readOnly}`);
+  }
 });
 
 test("订阅成功以前，读屏要念的结果区域已经在页面里，是空的", async () => {
-  const html = await render("@ui/web/subscribe-field", (exports) => exports.SubscribeField);
+  const html = await render(
+    "/src/components/subscribe-field.tsx",
+    (exports) => exports.SubscribeField,
+  );
   assert.match(html, /<div role="status"[^>]*><\/div>/);
 });
 
-test('组件和页面用到状态、context 和 Base UI 的部件时写了 "use client"', () => {
-  const layouts = join(root, "src/layouts");
-  const files = [ui, layouts, join(layouts, "blocks")].flatMap((folder) =>
-    readdirSync(folder, { withFileTypes: true })
-      .filter((entry) => entry.isFile())
-      .map((entry) => join(folder, entry.name)),
+test('组件、成品和页面用到状态、context 和 Base UI 的部件时写了 "use client"', () => {
+  const files = [ui, join(root, "src/components"), join(root, "src/layouts")].flatMap((folder) =>
+    sources(folder)
+      // 登记每一屏的文件由展示应用自己引用，不会整个放到服务端
+      .filter((file) => !file.startsWith("screens/"))
+      .map((file) => join(folder, file)),
   );
+  assert.ok(files.length > 100);
   for (const file of files) {
     const source = readFileSync(file, "utf8");
     const client = source.startsWith('"use client";');

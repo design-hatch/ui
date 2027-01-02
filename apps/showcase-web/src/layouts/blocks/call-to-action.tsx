@@ -13,14 +13,14 @@ export type CallToActionProps = {
 export function CallToAction({ title, description, action, joined = true }: CallToActionProps) {
   return (
     <Section joined={joined}>
-      <div className="flex w-full flex-col items-center gap-6 rounded-ui-3xl bg-ui-brand-solid px-5 py-10 text-center text-ui-brand-on-solid ui-tablet:gap-8 ui-tablet:px-16 ui-tablet:py-20">
+      <div className="flex w-full flex-col items-center gap-6 rounded-ui-3xl ground-ui-brand bg-ui-brand-solid px-5 py-10 text-center text-ui-brand-on-solid ui-tablet:gap-8 ui-tablet:px-16 ui-tablet:py-20">
         <div className="flex flex-col gap-3">
-          <h2 className="text-ui-3xl leading-ui-snug font-bold wrap-anywhere ui-tablet:text-ui-5xl ui-tablet:leading-ui-tight">
+          <h2 className="text-ui-3xl leading-ui-snug font-ui-bold wrap-anywhere ui-tablet:text-ui-5xl ui-tablet:leading-ui-tight">
             {title}
           </h2>
           <p className="text-ui-lg ui-tablet:text-ui-xl">{description}</p>
         </div>
-        <Button href={action.href} variant="inverse" size="xl" className="w-full ui-tablet:w-auto">
+        <Button href={action.href} size="xl" className="w-full ui-tablet:w-auto">
           {action.label}
         </Button>
       </div>

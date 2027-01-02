@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Avatar } from "@ui/web/avatar";
 import { Button } from "@ui/web/button";
+import { Card } from "@ui/web/card";
+import { ListRow } from "@ui/web/list-row";
 import { BottomBar, H5Page } from "./h5-page";
 import { OpenShareGuide } from "./open-share-guide";
 
@@ -29,15 +31,12 @@ export const SharedDoc = ({
 }: SharedDocProps) => (
   <H5Page>
     <div className="flex flex-1 flex-col gap-6 px-4 pt-8">
-      <div className="flex items-center gap-3">
-        <Avatar name={sharer.name} />
-        <div className="flex min-w-0 flex-col wrap-anywhere">
-          <p className="text-ui-lg font-semibold">{sharer.name} 分享给你一份文档</p>
-          <p className="text-ui-md text-ui-text-secondary">{sharer.time}</p>
-        </div>
-      </div>
-      <article className="flex flex-1 flex-col gap-4 rounded-ui-3xl bg-ui-bg-surface p-6 shadow-ui-sm">
-        <h1 className="text-ui-3xl leading-ui-snug font-bold wrap-anywhere">{title}</h1>
+      <ListRow leading={<Avatar name={sharer.name} />}>
+        <p className="text-ui-lg font-ui-semibold">{sharer.name} 分享给你一份文档</p>
+        <p className="text-ui-md text-ui-text-secondary">{sharer.time}</p>
+      </ListRow>
+      <Card as="article" className="flex-1">
+        <h1 className="text-ui-3xl leading-ui-snug font-ui-bold wrap-anywhere">{title}</h1>
         <div className="flex items-center gap-2 text-ui-sm text-ui-text-secondary">
           {editors.slice(0, 3).map((name) => (
             <Avatar key={name} name={name} size="sm" />
@@ -45,7 +44,7 @@ export const SharedDoc = ({
           {editors.length} 人在编辑
         </div>
         {children}
-      </article>
+      </Card>
     </div>
     <BottomBar>
       <Button href={openHref} className="flex-1">

@@ -35,7 +35,7 @@ export function ChipDemo() {
           {INDUSTRIES.map(({ name, count }) => (
             <Chip
               key={name}
-              count={count}
+              badge={count.toLocaleString("en-US")}
               disabled={count === 0}
               selected={picked.includes(name)}
               onSelectedChange={(selected) =>

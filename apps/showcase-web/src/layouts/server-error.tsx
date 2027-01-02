@@ -1,7 +1,8 @@
 "use client";
 
 import { type ReactNode, useTransition } from "react";
-import type { SiteFooterProps } from "@ui/web/site-footer";
+import { Button } from "@ui/web/button";
+import type { SiteFooterProps } from "../components/site-footer";
 import { toast } from "@ui/web/toast";
 import { StatusPage } from "./status-page";
 
@@ -34,18 +35,26 @@ export function ServerError({ footer, illustration, code, onRetry, homeHref }: S
   return (
     <StatusPage
       footer={footer}
-      type="error"
+      tone="error"
       illustration={illustration}
       title="页面暂时打不开"
-      description={
+      message={
         <>
           问题出在我们这边，请过几分钟再试。
           <br />
           错误编号 {code}
         </>
       }
-      primary={{ label: "重新加载", onClick: retry, loading: busy }}
-      secondary={{ label: "回到首页", href: homeHref }}
+      actions={
+        <>
+          <Button loading={busy} onClick={retry}>
+            重新加载
+          </Button>
+          <Button variant="secondary" href={homeHref}>
+            回到首页
+          </Button>
+        </>
+      }
     />
   );
 }

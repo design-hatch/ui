@@ -39,53 +39,40 @@ export function SelectFieldDemo() {
   return (
     <div className="flex flex-col gap-8">
       <Surfaces>
-        {(on) => (
-          <>
-            <SelectField
-              on={on}
-              label="团队人数"
-              options={SIZES}
-              description="用来推荐合适的方案"
-            />
-            <SelectField
-              on={on}
-              label="团队人数"
-              options={SIZES}
-              defaultValue="m"
-              description="用来推荐合适的方案"
-            />
-            <SelectField
-              on={on}
-              label="团队人数"
-              options={SIZES}
-              value={size}
-              onValueChange={setSize}
-              description="选好以后，错误就换回说明"
-              error={!size && "请选择团队人数"}
-            />
-            <SelectField
-              on={on}
-              label="团队人数"
-              options={SIZES}
-              defaultValue="m"
-              description="用来推荐合适的方案"
-              disabled
-            />
-            <SelectField on={on} label="选项很多" options={CITIES} placeholder="选择城市" />
-            <SelectField
-              on={on}
-              label="文字很长"
-              options={[
-                {
-                  value: "long",
-                  label: "公司规模较大，下面还有几家子公司，需要按部门分开管理成员和账单",
-                },
-                { value: "short", label: "只有一个团队" },
-              ]}
-              defaultValue="long"
-            />
-          </>
-        )}
+        <SelectField label="团队人数" options={SIZES} description="用来推荐合适的方案" />
+        <SelectField
+          label="团队人数"
+          options={SIZES}
+          defaultValue="m"
+          description="用来推荐合适的方案"
+        />
+        <SelectField
+          label="团队人数"
+          options={SIZES}
+          value={size}
+          onValueChange={setSize}
+          description="选好以后，错误就换回说明"
+          error={!size && "请选择团队人数"}
+        />
+        <SelectField
+          label="团队人数"
+          options={SIZES}
+          defaultValue="m"
+          description="用来推荐合适的方案"
+          disabled
+        />
+        <SelectField label="选项很多" options={CITIES} placeholder="选择城市" />
+        <SelectField
+          label="文字很长"
+          options={[
+            {
+              value: "long",
+              label: "公司规模较大，下面还有几家子公司，需要按部门分开管理成员和账单",
+            },
+            { value: "short", label: "只有一个团队" },
+          ]}
+          defaultValue="long"
+        />
       </Surfaces>
       <White>
         <form
@@ -96,7 +83,7 @@ export function SelectFieldDemo() {
           }}
           onReset={() => setResult("")}
         >
-          <SelectField on="panel" label="城市" name="city" options={CITIES} required />
+          <SelectField label="城市" name="city" options={CITIES} required />
           <div className="flex gap-3">
             <Button type="submit">提交</Button>
             <Button type="reset" variant="secondary">

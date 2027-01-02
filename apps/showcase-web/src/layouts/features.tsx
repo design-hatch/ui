@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import type { SiteHeaderProps } from "@ui/web/site-header";
 import { Tabs } from "@ui/web/tabs";
 import { CallToAction, type CallToActionProps } from "./blocks/call-to-action";
 import { type Feature, FeatureGrid, FeatureSplit } from "./blocks/features";
 import { PageTitle } from "./blocks/page-title";
+import type { SiteBarProps } from "./site-bar";
 import { SitePage } from "./site-page";
 
 export type MainFeature = {
@@ -26,7 +26,7 @@ export function Features({
   others,
   action,
 }: {
-  header?: Partial<SiteHeaderProps>;
+  header?: Partial<SiteBarProps>;
   main: readonly MainFeature[];
   others: readonly Feature[];
   action: CallToActionProps;

@@ -2,12 +2,11 @@
 
 import { Input } from "@base-ui/react/input";
 import { Search } from "lucide-react";
-import type { ComponentProps } from "react";
-import { Button } from "../basic/button.tsx";
+import type { ComponentProps, ReactNode } from "react";
 import { ClearButton, clearInput } from "../parts/clear-button.tsx";
-import { fieldBox, fieldIcon, fieldInput, type Surface } from "../common/field-box.ts";
+import { fieldBox, fieldIcon, fieldInput } from "../parts/field-box.ts";
 import { IconSlot } from "../parts/icon-slot.tsx";
-import { cx, isComposing } from "../common/lib.ts";
+import { cx, isComposing, mergeClasses } from "../common/lib.ts";
 
 export type SearchFieldProps = Omit<
   ComponentProps<typeof Input>,
@@ -15,38 +14,40 @@ export type SearchFieldProps = Omit<
 > & {
   /** 写清能搜什么，例如“搜索文章和帮助”。没有另写 aria-label 时，读屏也念它 */
   placeholder: string;
-  /** lg 放在顶部导航和列表里；xl 带按钮，放在帮助中心这类以搜索为主的首屏 */
+  /** 高矮。lg 放在顶部导航和列表里；xl 放在帮助中心这类以搜索为主的首屏 */
   size?: "lg" | "xl";
-  /** 放在哪种底上，白色面板里用 panel */
-  on?: Surface;
-  /** xl 的按钮上的字 */
-  submitLabel?: string;
-  /** 只用来排布，例如 max-w-180。宽度默认撑满 */
+  /** 框里最后面，离右边 8，例如 <Button type="submit" size="md">搜索</Button> */
+  trailing?: ReactNode;
+  /** 改最外层，例如 max-w-180、rounded-ui-xl。宽度默认撑满 */
   className?: string;
+  classNames?: {
+    /** 输入的文字 */
+    input?: string;
+  };
 };
 
 /**
  * 搜索框 SearchField。要跳到结果页时放进 <form role="search" action="/search">，写上 name，
- * 按回车或点按钮就提交，脚本没加载完也能用。只在当前列表里筛选时，用 onValueChange。按 Esc 清空
+ * 按回车就提交，脚本没加载完也能用；要有按钮，放在 trailing 里。只在当前列表里筛选时，用 onValueChange。按 Esc 清空
  */
 export function SearchField({
   placeholder,
   size = "lg",
-  on = "page",
-  submitLabel = "搜索",
+  trailing,
   disabled,
   readOnly,
   onKeyDown,
   className,
+  classNames,
   ...rest
 }: SearchFieldProps) {
   const large = size === "xl";
   return (
     <div
-      className={cx(
+      className={mergeClasses(
         "flex w-full min-w-0 items-center rounded-ui-full",
-        large ? "h-14" : "h-12",
-        fieldBox({ on, disabled, readOnly }),
+        large ? "h-ui-control-xl" : "h-ui-field",
+        fieldBox({ disabled, readOnly }),
         className,
       )}
     >
@@ -81,22 +82,20 @@ export function SearchField({
           event.stopPropagation();
           clearInput(event.currentTarget);
         }}
-        className={cx(
+        className={mergeClasses(
           "peer h-full rounded-[inherit]",
-          large ? "pr-2 pl-12" : "pr-4 pl-11",
-          fieldInput(on),
+          large ? "pl-12" : "pl-11",
+          trailing ? "pr-2" : "pr-4",
+          fieldInput,
+          classNames?.input,
         )}
       />
       {!disabled && !readOnly && (
         <ClearButton
-          className={cx("peer-placeholder-shown:hidden", large ? "mr-2" : "mr-4 -ml-2")}
+          className={cx("peer-placeholder-shown:hidden", trailing ? "mr-2" : "mr-4 -ml-2")}
         />
       )}
-      {large && (
-        <Button type="submit" size="md" disabled={disabled} className="mr-2">
-          {submitLabel}
-        </Button>
-      )}
+      {trailing && <div className="mr-2 flex shrink-0 items-center gap-2">{trailing}</div>}
     </div>
   );
 }

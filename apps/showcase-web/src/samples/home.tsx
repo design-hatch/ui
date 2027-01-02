@@ -57,10 +57,10 @@ export const STEPS = [
 ];
 
 export const STATS = [
-  { value: "98.6", unit: "%", name: "按时完成的任务", note: "2026 年全年" },
-  { value: "3.2", unit: "小时", name: "每人每周少开的会", note: "使用三个月后的抽样" },
-  { value: "12", unit: "万", name: "正在使用的团队", note: "截至 2026 年 12 月" },
-  { value: "40", unit: "秒", name: "客服平均响应", note: "工作日 9 点到 21 点" },
+  { value: "98.6", unit: "%", label: "按时完成的任务", footer: "2026 年全年" },
+  { value: "3.2", unit: "小时", label: "每人每周少开的会", footer: "使用三个月后的抽样" },
+  { value: "12", unit: "万", label: "正在使用的团队", footer: "截至 2026 年 12 月" },
+  { value: "40", unit: "秒", label: "客服平均响应", footer: "工作日 9 点到 21 点" },
 ];
 
 export const FEATURED_VOICE = {

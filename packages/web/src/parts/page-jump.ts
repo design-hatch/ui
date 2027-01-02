@@ -10,15 +10,24 @@ export function scrollPage(top: number) {
 /**
  * 跳到这一节以后，标题停在离窗口顶部多远的地方，不被固定的顶部导航挡住。
  * 项目在 html 上写了 scroll-padding-top（或给标题写了 scroll-margin-top）就用它，
- * 都没写时按顶部导航的高度（手机 56，平板和桌面 72）再让开 24
+ * 都没写时按顶部导航的高度再让开 24
  */
 export function stopAt(section: Element): number {
   const own =
     pixels(getComputedStyle(document.documentElement).scrollPaddingTop) +
     pixels(getComputedStyle(section).scrollMarginTop);
   if (own > 0) return own;
-  return matchMedia("(width >= 48rem)").matches ? 96 : 80;
+  const name = matchMedia("(width >= 48rem)").matches
+    ? "--height-ui-header-lg"
+    : "--height-ui-header";
+  return length(getComputedStyle(document.documentElement).getPropertyValue(name)) + 24;
 }
+
+/** 变量里写的是原文，rem 要自己换算 */
+const length = (value: string) =>
+  value.trim().endsWith("rem")
+    ? pixels(value) * pixels(getComputedStyle(document.documentElement).fontSize)
+    : pixels(value);
 
 /** auto 算 0 */
 const pixels = (length: string) => Number.parseFloat(length) || 0;

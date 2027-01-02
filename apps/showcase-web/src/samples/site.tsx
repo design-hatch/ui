@@ -9,10 +9,10 @@ import {
   Rss,
   Workflow,
 } from "lucide-react";
-import type { NavAction, NavEntry } from "@ui/web/site-header";
-import type { SiteFooterProps } from "@ui/web/site-footer";
+import type { SiteFooterProps } from "../components/site-footer";
 import meetingTable from "../assets/photos/meeting-table.jpg";
 import type { CallToActionProps } from "../layouts/blocks/call-to-action";
+import type { NavAction, NavEntry } from "../layouts/site-bar";
 
 // 示例网站各页共用的内容，照抄设计稿 web-layouts.pen
 export const BRAND = "品牌名";

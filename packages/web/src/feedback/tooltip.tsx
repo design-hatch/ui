@@ -2,7 +2,7 @@
 
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import type { ReactElement, ReactNode } from "react";
-import { cx } from "../common/lib.ts";
+import { mergeClasses } from "../common/lib.ts";
 import { popMotion } from "../parts/transitions.ts";
 
 export type TooltipProps = {
@@ -11,13 +11,17 @@ export type TooltipProps = {
   placement?: "top" | "bottom" | "left" | "right";
   /** 触发它的控件，要能接住传进来的属性和 ref */
   children: ReactElement;
+  classNames?: {
+    /** 弹出来的那一块：最宽多少、留白 */
+    panel?: string;
+  };
 };
 
 /**
  * 文字提示 Tooltip：停留 0.3 秒后出现，键盘停到时马上出现，按 Esc 关闭。
  * 手机上没有悬停，重要的说明直接写在页面上。图标按钮另外要有名称，IconButton 已经配好
  */
-export function Tooltip({ label, placement = "top", children }: TooltipProps) {
+export function Tooltip({ label, placement = "top", children, classNames }: TooltipProps) {
   return (
     <BaseTooltip.Root>
       <BaseTooltip.Trigger delay={300} render={children} />
@@ -29,9 +33,10 @@ export function Tooltip({ label, placement = "top", children }: TooltipProps) {
           className="z-50"
         >
           <BaseTooltip.Popup
-            className={cx(
+            className={mergeClasses(
               "max-w-70 rounded-ui-lg bg-ui-bg-inverse px-3 py-2 text-ui-md wrap-anywhere text-ui-text-inverse forced-colors:border",
               popMotion,
+              classNames?.panel,
             )}
           >
             {label}

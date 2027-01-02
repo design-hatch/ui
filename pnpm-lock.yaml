@@ -314,6 +314,9 @@ importers:
       '@tanstack/react-router':
         specifier: ^1.170.0
         version: 1.172.1(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@ui/base-web':
+        specifier: workspace:*
+        version: link:../../packages/base-web
       '@ui/web':
         specifier: workspace:*
         version: link:../../packages/web

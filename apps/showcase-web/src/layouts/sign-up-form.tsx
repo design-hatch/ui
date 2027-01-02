@@ -32,7 +32,6 @@ export function SignUpForm({ termsHref, privacyHref, onSignUp }: SignUpFormProps
     <form {...form} className="flex flex-col gap-6">
       <TextField
         {...field("name")}
-        on="auto"
         label="姓名"
         autoComplete="name"
         placeholder="怎么称呼你"
@@ -40,7 +39,6 @@ export function SignUpForm({ termsHref, privacyHref, onSignUp }: SignUpFormProps
       />
       <TextField
         {...field("email")}
-        on="auto"
         label="邮箱"
         type="email"
         autoComplete="username"
@@ -50,7 +48,6 @@ export function SignUpForm({ termsHref, privacyHref, onSignUp }: SignUpFormProps
       />
       <PasswordField
         {...field("password")}
-        on="auto"
         label="密码"
         autoComplete="new-password"
         placeholder="请输入密码"
@@ -67,7 +64,7 @@ export function SignUpForm({ termsHref, privacyHref, onSignUp }: SignUpFormProps
           隐私政策
         </Link>
       </Consent>
-      {failure && <Banner tone="error" title={failure} permanent />}
+      {failure && <Banner tone="error" title={failure} />}
       <Button {...button} size="xl">
         注册
       </Button>

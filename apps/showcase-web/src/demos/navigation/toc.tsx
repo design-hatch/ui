@@ -1,3 +1,4 @@
+import { Accordion, AccordionItem } from "@ui/web/accordion";
 import { Toc, type TocItem } from "@ui/web/toc";
 
 const SECTIONS: (TocItem & { words: string })[] = [
@@ -23,14 +24,19 @@ export function TocDemo() {
   return (
     <div className="flex justify-between gap-15">
       <article className="flex max-w-180 min-w-0 flex-1 flex-col gap-5">
-        <Toc variant="inline" items={SECTIONS} />
+        {/* 窄屏放在正文开头，收进折叠面板 */}
+        <Accordion className="ui-desktop:hidden">
+          <AccordionItem value="toc" title="本页内容">
+            <Toc sticky={false} items={SECTIONS} />
+          </AccordionItem>
+        </Accordion>
         {SECTIONS.map(({ id, label, level = 2, words }) => {
           const Title = level === 2 ? "h3" : "h4";
           return (
             <section key={id} className="flex flex-col gap-3">
               <Title
                 id={id}
-                className={level === 2 ? "text-ui-2xl font-bold" : "text-ui-xl font-semibold"}
+                className={level === 2 ? "text-ui-2xl font-ui-bold" : "text-ui-xl font-ui-semibold"}
               >
                 {label}
               </Title>

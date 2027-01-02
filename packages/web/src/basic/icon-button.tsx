@@ -1,43 +1,55 @@
 import { Button as BaseButton } from "@base-ui/react/button";
 import type { ComponentProps, ReactNode } from "react";
 import { IconSlot } from "../parts/icon-slot.tsx";
-import { cx, focusRing, layer, layerHover } from "../common/lib.ts";
+import { cx, focusRing, layer, layerHover, mergeClasses } from "../common/lib.ts";
 import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
 import { Tooltip, type TooltipProps } from "../feedback/tooltip.tsx";
 
-export type IconButtonVariant = "ghost" | "subtle" | "elevated" | "primary" | "media";
+export type IconButtonVariant = "ghost" | "subtle" | "elevated" | "primary";
 
 const softLive = cx(layer, layerHover);
 const gray = "bg-ui-bg-disabled text-ui-text-disabled";
+const grayRing = "ring-ui-bg-disabled";
 
-const LOOKS: Record<IconButtonVariant, { live: string; disabled: string }> = {
-  ghost: { live: cx("text-ui-text-primary", softLive), disabled: "text-ui-text-disabled" },
-  subtle: { live: cx("bg-ui-bg-sunken text-ui-text-primary", softLive), disabled: gray },
+type Style = {
+  live: string;
+  disabled: string;
+  /** 角标外面那一圈，和按钮的底色一样。禁用时底色换了，也跟着换 */
+  ring: { live: string; disabled: string };
+};
+
+const LOOKS: Record<IconButtonVariant, Style> = {
+  ghost: {
+    live: cx("text-(--ui-ground-text)", softLive),
+    disabled: "text-ui-text-disabled",
+    ring: { live: "ring-(--ui-ground)", disabled: "ring-(--ui-ground)" },
+  },
+  subtle: {
+    live: cx(
+      "bg-(--ui-subtle-bg) text-(--ui-subtle-text)",
+      layer,
+      "hover:after:bg-(--ui-subtle-hover) active:after:bg-(--ui-subtle-pressed)",
+    ),
+    disabled: "bg-(--ui-subtle-disabled-bg) text-(--ui-subtle-disabled-text)",
+    ring: { live: "ring-(--ui-subtle-bg)", disabled: "ring-(--ui-subtle-disabled-bg)" },
+  },
   elevated: {
     live: cx("bg-ui-bg-raised text-ui-text-primary shadow-ui-sm", softLive),
     disabled: gray,
+    ring: { live: "ring-ui-bg-raised", disabled: grayRing },
   },
   primary: {
     live: "bg-ui-brand-solid text-ui-brand-on-solid transition-colors duration-ui-fast hover:bg-ui-brand-solid-hover active:bg-ui-brand-solid-pressed",
     disabled: gray,
-  },
-  media: {
-    // 压在照片上，不随深浅色切换。加 dark 是为了取深色下叠的那层白。
-    // 高对比度下图标换成系统的颜色，底色也要换成不透明的，深色照片上才看得清
-    live: cx(
-      "dark bg-ui-bg-media-overlay text-ui-text-on-media focus-visible:outline-ui-text-on-media forced-colors:bg-[Canvas]",
-      layer,
-      "hover:after:bg-ui-bg-pressed active:after:bg-ui-text-on-media/22",
-    ),
-    disabled: "bg-ui-bg-media-overlay text-ui-text-on-media opacity-40 forced-colors:bg-[Canvas]",
+    ring: { live: "ring-ui-brand-solid", disabled: grayRing },
   },
 };
 
 const SIZES = {
   // 触屏上不到 44 的，点按的范围往外扩
-  sm: { box: "size-8 pointer-coarse:before:-inset-1.5", icon: 16 },
-  md: { box: "size-10 pointer-coarse:before:-inset-0.5", icon: 20 },
-  lg: { box: "size-12", icon: 24 },
+  sm: { box: "size-(--height-ui-control-sm) pointer-coarse:before:-inset-1.5", icon: 16 },
+  md: { box: "size-(--height-ui-control-md) pointer-coarse:before:-inset-0.5", icon: 20 },
+  lg: { box: "size-(--height-ui-control-lg)", icon: 24 },
 } as const;
 
 type Look = {
@@ -49,7 +61,9 @@ type Look = {
   tooltip?: TooltipProps["placement"] | false;
   variant?: IconButtonVariant;
   size?: keyof typeof SIZES;
-  /** 只用来排布，例如 ml-auto */
+  /** 图标右上角，例如 <Badge count={3} />。有几条没看也要写进 label，读屏才会念 */
+  badge?: ReactNode;
+  /** 例如 ml-auto、rounded-ui-lg */
   className?: string;
 };
 
@@ -60,24 +74,41 @@ export type IconButtonProps =
   | (Look & Omit<ComponentProps<typeof BaseButton>, Taken | "href"> & { href?: undefined })
   | (Look & Omit<NavLinkProps, Taken>);
 
-/** 图标按钮 IconButton：只在图标含义明确时用。media 用在照片和视频上 */
+/** 图标按钮 IconButton：只在图标含义明确时用。压在照片、视频上用 subtle，外面那块写 ground-ui-media，底会变成半透明的黑 */
 export function IconButton(props: IconButtonProps) {
-  const { icon, label, tooltip = "top", variant = "ghost", size = "md", className } = props;
+  const { icon, label, tooltip = "top", variant = "ghost", size = "md", badge, className } = props;
   const look = LOOKS[variant];
   const disabled = props.href === undefined && props.disabled;
   const shared = {
     "aria-label": label,
-    className: cx(
+    className: mergeClasses(
       "inline-flex shrink-0 items-center justify-center rounded-ui-full pointer-coarse:before:absolute",
       disabled ? cx("relative", look.disabled) : look.live,
       variant === "primary" && !disabled && "relative",
       // 高对比度下没有底色，描一圈边。ghost 平时也没有底，不描
       variant !== "ghost" && "forced-colors:border",
+      // 压在照片上的是半透明底，高对比度下图标换成了系统的颜色，底也要不透明才看得清
+      variant === "subtle" && "forced-colors:bg-[Canvas]",
       SIZES[size].box,
       focusRing,
       className,
     ),
-    children: <IconSlot size={SIZES[size].icon}>{icon}</IconSlot>,
+    children: (
+      <>
+        <IconSlot size={SIZES[size].icon}>{icon}</IconSlot>
+        {badge && (
+          // 从图标中间往右上伸，数字很长时也不盖住图标
+          <span
+            className={cx(
+              "pointer-events-none absolute bottom-[calc(50%+2px)] left-[calc(50%+2px)] flex rounded-ui-full ring-2 empty:hidden",
+              disabled ? look.ring.disabled : look.ring.live,
+            )}
+          >
+            {badge}
+          </span>
+        )}
+      </>
+    ),
   };
   const target =
     props.href === undefined ? (
@@ -100,6 +131,7 @@ function rest<Props extends Look>({
   tooltip: _tooltip,
   variant: _variant,
   size: _size,
+  badge: _badge,
   className: _className,
   ...others
 }: Props) {

@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
+import { Card } from "@ui/web/card";
 import { FeatureIcon } from "@ui/web/feature-icon";
 import { cx, pageWidth } from "@ui/web/lib";
-import type { SiteHeaderProps } from "@ui/web/site-header";
+import { ListRow } from "@ui/web/list-row";
 import { Questions, type QuestionsProps } from "./blocks/questions";
 import { ContactForm, type ContactFormProps } from "./contact-form";
+import type { SiteBarProps } from "./site-bar";
 import { SitePage } from "./site-page";
 
 export type ContactWay = {
@@ -21,7 +23,7 @@ export function Contact({
   form,
   questions,
 }: {
-  header?: Partial<SiteHeaderProps>;
+  header?: Partial<SiteBarProps>;
   /** 多久会回复写在这里 */
   description: string;
   ways: readonly ContactWay[];
@@ -39,7 +41,7 @@ export function Contact({
         >
           <div className="flex flex-col gap-8 ui-desktop:w-125 ui-desktop:gap-10">
             <div className="flex flex-col gap-4">
-              <h1 className="text-ui-4xl leading-ui-tight font-bold ui-tablet:text-ui-5xl ui-desktop:text-ui-6xl">
+              <h1 className="text-ui-4xl leading-ui-tight font-ui-bold ui-tablet:text-ui-5xl ui-desktop:text-ui-6xl">
                 聊聊你的团队
               </h1>
               <p className="text-ui-lg text-pretty text-ui-text-secondary ui-tablet:text-ui-xl">
@@ -48,20 +50,22 @@ export function Contact({
             </div>
             <ul className="flex flex-col gap-5">
               {ways.map(({ icon, title, detail }) => (
-                <li key={title} className="flex items-center gap-4">
-                  <FeatureIcon icon={icon} size="sm" />
-                  <div className="min-w-0 wrap-anywhere">
-                    <p className="text-ui-lg font-semibold">{title}</p>
-                    <div className="text-ui-md text-ui-text-secondary">{detail}</div>
-                  </div>
-                </li>
+                <ListRow
+                  key={title}
+                  as="li"
+                  leading={<FeatureIcon icon={icon} size="sm" />}
+                  className="gap-4"
+                >
+                  <p className="text-ui-lg font-ui-semibold">{title}</p>
+                  <div className="text-ui-md text-ui-text-secondary">{detail}</div>
+                </ListRow>
               ))}
             </ul>
           </div>
-          <div className="w-full rounded-ui-3xl bg-ui-bg-surface p-6 shadow-ui-sm ui-tablet:p-10 ui-desktop:w-150">
+          <Card className="w-full ui-desktop:w-150" classNames={{ content: "ui-tablet:p-10" }}>
             <h2 className="sr-only">写信给我们</h2>
             <ContactForm {...form} />
-          </div>
+          </Card>
         </div>
       </section>
       <Questions joined title="常见问题" items={questions} />

@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { type ComponentType, createElement } from "react";
+import { type ComponentType, createElement, Fragment } from "react";
 import { renderToString } from "react-dom/server";
 import { createServer, type ViteDevServer } from "vite";
+import { checkFiles } from "../../../packages/base-web/src/media/file-check.ts";
 import {
-  checkFiles,
   describeRules,
   explainRejected,
   formatNames,
-  formatSize,
 } from "../../../packages/web/src/parts/file-rules.ts";
+import { formatSize } from "../src/components/file-size.ts";
 
 let vite: ViteDevServer;
 before(async () => {
@@ -25,8 +25,10 @@ before(async () => {
 });
 after(() => vite.close());
 
+/** 组件库的写文件名，展示应用里拼好的成品写 components/ 加文件名 */
 async function render(file: string, name: string, props: object) {
-  const exports = await vite.ssrLoadModule(`@ui/web/${file}`);
+  const own = file.startsWith("components/");
+  const exports = await vite.ssrLoadModule(own ? `/src/${file}.tsx` : `@ui/web/${file}`);
   return renderToString(createElement(exports[name] as ComponentType<object>, props));
 }
 
@@ -34,36 +36,54 @@ async function render(file: string, name: string, props: object) {
 const words = (html: string) => html.replace(/<!--.*?-->|<[^>]+>/g, "");
 const count = (html: string, part: string) => html.split(part).length - 1;
 
-const options = [
+type Option = {
+  value: string;
+  label: string;
+  title: string;
+  description?: string;
+  disabled?: boolean;
+};
+const options: Option[] = [
   { value: "a", label: "甲", title: "甲" },
   { value: "b", label: "乙", title: "乙", description: "说明" },
 ];
+/** 选项卡片的每一项放在里面，单选写成数组，两种都用上面那几项 */
+async function group(
+  name: "RadioGroup" | "ChoiceCards",
+  props: { options: Option[]; [name: string]: unknown },
+) {
+  if (name === "RadioGroup") return render("radio", name, props);
+  const { ChoiceCard } = await vite.ssrLoadModule("@ui/web/choice-card");
+  const { options: items, ...rest } = props;
+  const children = items.map((item) => createElement(ChoiceCard, { key: item.value, ...item }));
+  return render("choice-card", name, { ...rest, children });
+}
 const groups = [
-  ["单选", "radio", "RadioGroup"],
-  ["选项卡片", "choice-card", "ChoiceCards"],
+  ["单选", "RadioGroup"],
+  ["选项卡片", "ChoiceCards"],
 ] as const;
 
-for (const [title, file, name] of groups) {
+for (const [title, name] of groups) {
   test(`${title}：选中的不在选项里时算没有选，提交时也不带`, async () => {
-    const picked = await render(file, name, { label: "选", name: "x", options, value: "b" });
+    const picked = await group(name, { label: "选", name: "x", options, value: "b" });
     assert.equal(count(picked, 'aria-checked="true"'), 1);
     assert.match(picked, /<input[^>]*checked=""[^>]*value="b"/);
     for (const value of ["gone", null]) {
-      const html = await render(file, name, { label: "选", name: "x", options, value });
+      const html = await group(name, { label: "选", name: "x", options, value });
       assert.equal(count(html, 'aria-checked="true"'), 0);
       assert.doesNotMatch(html, /<input[^>]*checked=""/);
     }
   });
 
   test(`${title}：整组只停一次 Tab，选中的不能选、一项都没有时也不报错`, async () => {
-    const html = await render(file, name, { label: "选", options, defaultValue: "a" });
+    const html = await group(name, { label: "选", options, defaultValue: "a" });
     assert.ok(count(html, 'tabindex="0"') <= 1, html);
-    const locked = [{ ...options[0], disabled: true }, options[1]];
+    const locked = options.map((option, index) => ({ ...option, disabled: index === 0 }));
     assert.match(
-      await render(file, name, { label: "选", options: locked, defaultValue: "a" }),
+      await group(name, { label: "选", options: locked, defaultValue: "a" }),
       /aria-checked="true"[^>]*aria-disabled="true"|aria-disabled="true"[^>]*aria-checked="true"/,
     );
-    assert.ok(words(await render(file, name, { label: "选", options: [] })).includes("选"));
+    assert.ok(words(await group(name, { label: "选", options: [] })).includes("选"));
   });
 }
 
@@ -78,7 +98,7 @@ test("单选：没写 name 时服务端补一个，脚本接上之前一组里�
 });
 
 test("选项卡片：多选时不在选项里的不算", async () => {
-  const html = await render("choice-card", "ChoiceCards", {
+  const html = await group("ChoiceCards", {
     label: "选",
     name: "x",
     multiple: true,
@@ -87,6 +107,18 @@ test("选项卡片：多选时不在选项里的不算", async () => {
   });
   assert.equal(count(html, 'aria-checked="true"'), 1);
   assert.ok(!html.includes("gone"));
+});
+
+test("选项卡片：放进数组、片段里的都算，别的东西不算", async () => {
+  const { ChoiceCard } = await vite.ssrLoadModule("@ui/web/choice-card");
+  const card = (value: string) => createElement(ChoiceCard, { key: value, value, title: value });
+  const children = [
+    createElement(Fragment, { key: "more" }, card("a"), false, card("b")),
+    card("c"),
+  ];
+  const html = await render("choice-card", "ChoiceCards", { label: "选", children, value: "b" });
+  assert.equal(count(html, 'role="radio"'), 3);
+  assert.equal(count(html, 'aria-checked="true"'), 1);
 });
 
 test("进度：超出范围的算最近的一头，不是数字的算 0，没做完时不写 100%", async () => {
@@ -115,14 +147,16 @@ test("支付方式标志：旁边有名称时读屏跳过，单独放时念名�
     ["wechatpay", "微信支付"],
     ["alipay", "支付宝"],
   ]) {
-    assert.ok(!(await render("payment-logo", "PaymentLogo", { method })).includes("aria-label"));
-    const alone = await render("payment-logo", "PaymentLogo", { method, alone: true });
+    assert.ok(
+      !(await render("components/payment-logo", "PaymentLogo", { method })).includes("aria-label"),
+    );
+    const alone = await render("components/payment-logo", "PaymentLogo", { method, alone: true });
     assert.ok(alone.includes(`aria-label="${label}"`), alone);
   }
 });
 
 const upload = (props: object) =>
-  render("file-upload", "FileUpload", {
+  render("components/file-upload", "FileUpload", {
     label: "附件",
     name: "x",
     files: [],
@@ -156,6 +190,44 @@ test("文件上传：说明照规则写，自己写了就用自己的", async ()
   assert.ok(words(await upload({})).endsWith("或拖到这里"));
 });
 
+/** 放进表单项里的拖放区 */
+async function renderDropZone(field: object) {
+  const { Field } = await vite.ssrLoadModule("@ui/web/field");
+  const { DropZone } = await vite.ssrLoadModule("@ui/web/drop-zone");
+  const zone = createElement(DropZone, { max: 1, onSelect: () => {}, children: "选择表格" });
+  return renderToString(createElement(Field, { label: "名单", ...field }, zone));
+}
+
+test("拖放区：放进表单项，出错和禁用跟着它，标题和它关联", async () => {
+  const normal = await renderDropZone({ description: "支持 CSV" });
+  const input = normal.match(/<input[^>]*type="file"[^>]*>/)?.[0] ?? "";
+  assert.doesNotMatch(input, /disabled=|data-invalid|multiple/);
+  const id = input.match(/\bid="([^"]+)"/)?.[1];
+  assert.ok(id && normal.includes(`for="${id}"`), normal);
+  assert.match(await renderDropZone({ error: "格式不对" }), /<input[^>]*data-invalid/);
+  assert.match(await renderDropZone({ disabled: true }), /<input[^>]*disabled=""/);
+});
+
+test("拖放区：不放进表单项时，说明和错误写在框里，读屏也念得到", async () => {
+  const zone = (props: object) =>
+    render("drop-zone", "DropZone", { label: "名单", onSelect: () => {}, ...props });
+  const noted = await zone({ description: "支持 CSV" });
+  assert.equal(words(noted), "选择文件或拖到这里支持 CSV");
+  const id = noted.match(/aria-describedby="([^"]+)"/)?.[1];
+  assert.ok(id && noted.includes(`id="${id}"`), noted);
+  const wrong = await zone({ title: "选择名单", description: "支持 CSV", error: "表头不对" });
+  assert.equal(words(wrong), "选择名单或拖到这里表头不对");
+  assert.match(wrong, /<input[^>]*aria-invalid="true"/);
+});
+
+test("列表行：换了标签样子不变，左右不写就没有多余的格子", async () => {
+  const row = (props: object) => render("list-row", "ListRow", { children: "中", ...props });
+  const plain = await row({});
+  assert.equal(count(plain, "<div"), 2);
+  assert.equal((await row({ as: "li" })).replace("<li", "<div").replace("</li>", "</div>"), plain);
+  assert.equal(words(await row({ leading: "左", trailing: "右" })), "左中右");
+});
+
 test("文件规则：格式写成访客认得的名字，只收一种 Word 时写清是哪种", () => {
   assert.deepEqual(formatNames(".pdf, .doc,.DOCX,image/*"), ["PDF", "Word", "图片"]);
   assert.deepEqual(formatNames(".docx"), ["DOCX"]);
@@ -182,7 +254,7 @@ test("文件规则：有一种说不出名字时，整句都不写", () => {
     assert.equal(describeRules({ accept, maxMB: 5 }), "单个不超过 5 MB");
   }
   assert.equal(
-    explainRejected([{ name: "a.png", reason: "type" }], { accept: "application/*" }),
+    explainRejected([{ file: { name: "a.png" }, reason: "type" }], { accept: "application/*" }),
     "“a.png”格式不支持，请换一个文件",
   );
 });
@@ -280,7 +352,7 @@ test("文件大小：换单位的地方不写成 1024 KB", () => {
 });
 
 const consent = (props: object) =>
-  render("cookie-consent", "CookieConsent", {
+  render("components/cookie-consent", "CookieConsent", {
     open: true,
     onDecide: () => {},
     options: [{ value: "x", label: "统计", description: "说明" }],

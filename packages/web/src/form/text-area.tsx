@@ -2,9 +2,9 @@
 
 import { Field as BaseField } from "@base-ui/react/field";
 import { type ComponentProps, useImperativeHandle, useLayoutEffect, useRef } from "react";
-import { Field, type FieldTexts } from "../parts/field.tsx";
-import { fieldBox, fieldInput } from "../common/field-box.ts";
-import { cx } from "../common/lib.ts";
+import { FieldFrame, type FieldClassNames, type FieldTexts } from "../parts/field-frame.tsx";
+import { fieldBox, fieldInput } from "../parts/field-box.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
 
 export type TextAreaProps = Omit<
@@ -19,14 +19,15 @@ export type TextAreaProps = Omit<
     rows?: number;
     /** 最多多少字，写了就显示字数，超出后变红。不截断，由提交时的检查报错 */
     max?: number;
+    classNames?: FieldClassNames;
   };
 
 /** 多行文本 TextArea。可以受控，也可以只写 name 放进 <form> */
 export function TextArea({
   label,
+  hideLabel,
   description,
   error,
-  on = "page",
   value,
   defaultValue,
   onValueChange,
@@ -36,6 +37,7 @@ export function TextArea({
   disabled,
   readOnly,
   className,
+  classNames,
   ref,
   ...rest
 }: TextAreaProps) {
@@ -50,13 +52,15 @@ export function TextArea({
   const length = Array.from(text).length;
   const over = max !== undefined && length > max;
   return (
-    <Field
+    <FieldFrame
       label={label}
+      hideLabel={hideLabel}
       description={description}
       error={error}
       required={required}
       disabled={disabled}
       className={className}
+      classNames={classNames}
       aside={
         max !== undefined && (
           <>
@@ -76,15 +80,20 @@ export function TextArea({
       }
     >
       <div
-        className={cx(
+        className={mergeClasses(
           "grid rounded-ui-xl *:[grid-area:1/1]",
-          fieldBox({ on, error: Boolean(error), disabled, readOnly }),
+          fieldBox({ error: Boolean(error), disabled, readOnly }),
+          classNames?.box,
         )}
       >
         {/* 同样的文字垫在下面，把外框撑到放得下的高度 */}
         <div
           aria-hidden
-          className="pointer-events-none invisible min-w-0 px-4 py-3 text-ui-lg wrap-break-word whitespace-pre-wrap"
+          className={mergeClasses(
+            "min-w-0 px-4 py-3 text-ui-lg wrap-break-word whitespace-pre-wrap",
+            classNames?.input,
+            "pointer-events-none invisible",
+          )}
         >
           {text}{" "}
         </div>
@@ -101,12 +110,13 @@ export function TextArea({
           disabled={disabled}
           readOnly={readOnly}
           render={<textarea rows={rows} />}
-          className={cx(
+          className={mergeClasses(
             "h-full resize-none overflow-hidden rounded-[inherit] px-4 py-3",
-            fieldInput(on),
+            fieldInput,
+            classNames?.input,
           )}
         />
       </div>
-    </Field>
+    </FieldFrame>
   );
 }

@@ -19,7 +19,7 @@ export const SHARED_DOC: SharedDocProps = {
       <p className="text-ui-lg leading-ui-relaxed">
         开放日定在 1 月 2 日周六下午，报名 12 月 31 日截止。海报沿用上一版，只换日期。
       </p>
-      <h2 className="text-ui-xl font-semibold">待办</h2>
+      <h2 className="text-ui-xl font-ui-semibold">待办</h2>
       <ul className="flex flex-col gap-4">
         {TODOS.map(({ text, done }) => (
           <li key={text} className="flex items-start gap-3 py-1.5 text-ui-lg">

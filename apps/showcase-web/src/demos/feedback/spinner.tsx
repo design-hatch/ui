@@ -12,8 +12,8 @@ export function SpinnerDemo() {
       </Row>
       <Row label="颜色">
         <Spinner tone="neutral" size={24} />
-        <span className="rounded-ui-xl bg-ui-brand-solid p-3">
-          <Spinner tone="inverse" size={24} />
+        <span className="rounded-ui-xl ground-ui-brand bg-ui-brand-solid p-3">
+          <Spinner size={24} />
         </span>
       </Row>
     </div>

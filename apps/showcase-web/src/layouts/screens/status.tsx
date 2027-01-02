@@ -1,3 +1,4 @@
+import { Button } from "@ui/web/button";
 import empty from "../../assets/illustrations/empty.png";
 import forbidden from "../../assets/illustrations/forbidden.png";
 import maintenance from "../../assets/illustrations/maintenance.png";
@@ -15,11 +16,10 @@ export const STATUS = {
   异常_空状态: () => (
     <StatusPage
       footer={SHORT_FOOTER}
-      type="empty"
       illustration={<img src={empty} alt="" />}
       title="还没有收藏的文章"
-      description="点文章标题旁的收藏，就会出现在这里。"
-      primary={{ label: "去看文章", href: "/blog" }}
+      message="点文章标题旁的收藏，就会出现在这里。"
+      actions={<Button href="/blog">去看文章</Button>}
     />
   ),
   异常_没有搜索结果: () => <SiteSearchScreen example="智能排版" />,

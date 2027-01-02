@@ -1,68 +1,44 @@
-import {
-  CalendarX,
-  Inbox,
-  Lock,
-  MapPinOff,
-  SearchX,
-  ServerCrash,
-  WifiOff,
-  Wrench,
-} from "lucide-react";
 import type { ReactNode } from "react";
-import { Button } from "../basic/button.tsx";
+import { mergeClasses } from "../common/lib.ts";
 import { IconSlot } from "../parts/icon-slot.tsx";
-import { cx } from "../common/lib.ts";
 import { StatusIcon } from "./status-icon.tsx";
 
-const brand = "bg-ui-brand-subtle text-ui-brand-text";
-const gray = "bg-ui-bg-sunken text-ui-text-secondary";
+/** 圆底和图标的颜色。还没有内容用 brand，没有权限、已经过期用 neutral */
+export type PageStateTone = "brand" | "neutral" | "success" | "warning" | "error";
 
-const TYPES = {
-  /** 空状态 */
-  empty: { box: brand, icon: <Inbox /> },
-  /** 没有搜索结果 */
-  search: { box: brand, icon: <SearchX /> },
-  /** 页面不存在 */
-  notfound: { box: brand, icon: <MapPinOff /> },
-  /** 服务出错 */
-  error: { box: "bg-ui-error-subtle text-ui-error-text", icon: <ServerCrash /> },
-  /** 维护中 */
-  maintenance: { box: "bg-ui-warning-subtle text-ui-warning-text", icon: <Wrench /> },
-  /** 没有网络 */
-  offline: { box: gray, icon: <WifiOff /> },
-  /** 没有权限 */
-  denied: { box: gray, icon: <Lock /> },
-  /** 提交成功 */
-  success: { box: "bg-ui-success-subtle", tone: "success" },
-  /** 提交失败 */
-  failed: { box: "bg-ui-error-subtle", tone: "error" },
-  /** 活动已结束 */
-  ended: { box: gray, icon: <CalendarX /> },
-} as const;
+const TONES: Record<PageStateTone, string> = {
+  brand: "bg-ui-brand-subtle text-ui-brand-text",
+  neutral: "bg-ui-bg-sunken text-ui-text-secondary",
+  success: "bg-ui-success-subtle text-ui-success-text",
+  warning: "bg-ui-warning-subtle text-ui-warning-text",
+  error: "bg-ui-error-subtle text-ui-error-text",
+};
 
-/** 会跳转的写 href，其余写 onClick */
-export type PageStateAction = { label: string } & (
-  | { href: string; onClick?: undefined; loading?: undefined }
-  | { onClick: () => void; href?: undefined; loading?: boolean }
-);
+export type PageStateClassNames = {
+  /** 圆底，或者插画外面的框：大小 */
+  icon?: string;
+  title?: string;
+  message?: string;
+  /** 放按钮的那一行：间隔、方向 */
+  actions?: string;
+};
 
 export type PageStateProps = {
-  type: keyof typeof TYPES;
+  /** 圆底里的图标，例如 <Inbox />。不传时 success、warning、error 画状态图标，另外两种没有圆底 */
+  icon?: ReactNode;
+  /** 项目自己的插画，代替圆底和图标，例如 <img src="…" alt="" />。手机上占 160×160，平板和桌面占 200×200 */
+  illustration?: ReactNode;
+  tone?: PageStateTone;
   /** 说清楚是什么情况，不写“出错了”“糟糕”。错误编号不写在这里 */
   title: ReactNode;
   /** 写用户能做什么。有错误编号时另起一行，放在最后 */
-  description?: ReactNode;
-  /** 换成和内容有关的图标，例如 <Bookmark />。提交成功、提交失败固定用状态图标 */
-  icon?: ReactNode;
-  /** 项目自己的插画，代替图标，例如 <img src="…" alt="" />。手机上占 160×160，平板和桌面占 200×200 */
-  illustration?: ReactNode;
-  /** 最要紧的下一步 */
-  primary?: PageStateAction;
-  secondary?: PageStateAction;
+  message?: ReactNode;
+  /** 放 Button，最要紧的写在前面，第二个用 secondary。手机上从上往下排、铺满，平板起排成一行 */
+  actions?: ReactNode;
   /** 第几级标题。整页只有它时是 1，页面上另有标题时按层级传，样子不变 */
   level?: 1 | 2 | 3;
-  /** 只用来排布 */
   className?: string;
+  classNames?: PageStateClassNames;
 };
 
 /**
@@ -70,66 +46,83 @@ export type PageStateProps = {
  * 提交后在原来的页面上换成它时，把焦点移到 <main> 上，读屏才会接着念
  */
 export function PageState({
-  type,
-  title,
-  description,
   icon,
   illustration,
-  primary,
-  secondary,
+  tone = "brand",
+  title,
+  message,
+  actions,
   level = 1,
   className,
+  classNames,
 }: PageStateProps) {
-  const look = TYPES[type];
   const Title = `h${level}` as const;
+  const status = tone === "brand" || tone === "neutral" ? undefined : tone;
   return (
-    <div className={cx("mx-auto flex w-full max-w-120 flex-col items-center gap-6", className)}>
+    <div
+      className={mergeClasses(
+        "mx-auto flex w-full max-w-120 flex-col items-center gap-6",
+        className,
+      )}
+    >
       {illustration ? (
-        <div className="relative size-40 shrink-0 *:size-full *:object-contain ui-tablet:size-50">
+        <div
+          className={mergeClasses(
+            "relative size-40 shrink-0 *:size-full *:object-contain ui-tablet:size-50",
+            classNames?.icon,
+          )}
+        >
           {illustration}
         </div>
       ) : (
-        <div
-          className={cx(
-            "flex size-20 shrink-0 items-center justify-center rounded-ui-full ui-tablet:size-24",
-            look.box,
-          )}
-        >
-          {"tone" in look ? (
-            <StatusIcon tone={look.tone} size={56} />
-          ) : (
-            <IconSlot size={36} className="ui-tablet:*:size-11">
-              {icon ?? look.icon}
-            </IconSlot>
-          )}
-        </div>
+        (icon || status) && (
+          <div
+            className={mergeClasses(
+              "flex size-20 shrink-0 items-center justify-center rounded-ui-full ui-tablet:size-24",
+              TONES[tone],
+              classNames?.icon,
+            )}
+          >
+            {icon ? (
+              <IconSlot size={36} className="ui-tablet:*:size-11">
+                {icon}
+              </IconSlot>
+            ) : (
+              status && <StatusIcon tone={status} size={56} />
+            )}
+          </div>
+        )
       )}
       <div className="flex w-full flex-col gap-2 text-center wrap-anywhere">
-        <Title className="text-ui-3xl leading-ui-snug font-bold text-balance text-ui-text-primary ui-tablet:text-ui-5xl ui-tablet:leading-ui-tight">
+        <Title
+          className={mergeClasses(
+            "text-ui-3xl leading-ui-snug font-ui-bold text-balance text-ui-text-primary ui-tablet:text-ui-5xl ui-tablet:leading-ui-tight",
+            classNames?.title,
+          )}
+        >
           {title}
         </Title>
-        {description && (
-          <div className="text-ui-lg leading-ui-relaxed text-pretty text-ui-text-secondary ui-tablet:text-ui-xl ui-tablet:leading-ui-relaxed">
-            {description}
+        {message && (
+          <div
+            className={mergeClasses(
+              "text-ui-lg leading-ui-relaxed text-pretty text-ui-text-secondary ui-tablet:text-ui-xl ui-tablet:leading-ui-relaxed",
+              classNames?.message,
+            )}
+          >
+            {message}
           </div>
         )}
       </div>
-      {(primary || secondary) && (
-        <div className="flex w-full flex-col gap-3 ui-tablet:flex-row ui-tablet:justify-center">
-          {primary && <Action {...primary} variant="primary" />}
-          {secondary && <Action {...secondary} variant="secondary" />}
+      {actions && (
+        <div
+          className={mergeClasses(
+            "flex w-full flex-col gap-3 ui-tablet:flex-row ui-tablet:justify-center",
+            classNames?.actions,
+          )}
+        >
+          {actions}
         </div>
       )}
     </div>
   );
 }
-
-const Action = ({
-  label,
-  variant,
-  ...target
-}: PageStateAction & { variant: "primary" | "secondary" }) => (
-  <Button {...target} variant={variant}>
-    {label}
-  </Button>
-);

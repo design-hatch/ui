@@ -1,10 +1,10 @@
-import type { TimelineItem } from "@ui/web/timeline";
+import type { Update } from "../../layouts/blocks/update-item";
 
 const ADDED = { label: "新功能" };
 const IMPROVED = { label: "改进", tone: "success" } as const;
 
 // 最近三条照抄设计稿 web.lib.pen 的时间线
-export const RECENT: TimelineItem[] = [
+export const RECENT: Update[] = [
   {
     id: "export",
     date: <time dateTime="2026-12-18">12月18日</time>,
@@ -29,7 +29,7 @@ export const RECENT: TimelineItem[] = [
 ];
 
 /** 点了“看更早的更新”才出来的，设计稿没画 */
-export const EARLIER: TimelineItem[] = [
+export const EARLIER: Update[] = [
   {
     id: "templates",
     date: <time dateTime="2026-09-24">9月24日</time>,

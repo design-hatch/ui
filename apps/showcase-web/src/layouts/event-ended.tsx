@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Button } from "@ui/web/button";
 import { PageState } from "@ui/web/page-state";
 import { H5Middle } from "./h5-page";
 
@@ -12,11 +13,10 @@ export const EventEnded = ({
 }) => (
   <H5Middle>
     <PageState
-      type="ended"
       illustration={illustration}
       title="活动已经结束了"
-      description="感谢关注，下一次活动会在这里公布。"
-      primary={{ label: "看看其他活动", href: moreHref }}
+      message="感谢关注，下一次活动会在这里公布。"
+      actions={<Button href={moreHref}>看看其他活动</Button>}
     />
   </H5Middle>
 );

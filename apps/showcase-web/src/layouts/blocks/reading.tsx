@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Card } from "@ui/web/card";
 import { cx, pageWidth } from "@ui/web/lib";
 import { Toc, type TocItem } from "@ui/web/toc";
 
@@ -12,9 +13,14 @@ export const ReadingPanel = ({
   children: ReactNode;
 }) => (
   <div className={cx(pageWidth, "pt-4 ui-tablet:pt-6 ui-desktop:pt-8", className)}>
-    <article className="flex flex-col gap-8 rounded-ui-3xl bg-ui-bg-surface px-5 py-6 shadow-ui-sm ui-tablet:gap-12 ui-tablet:p-10 ui-desktop:px-8 ui-desktop:py-16">
+    <Card
+      as="article"
+      classNames={{
+        content: "gap-8 px-5 ui-tablet:gap-12 ui-tablet:p-10 ui-desktop:px-8 ui-desktop:py-16",
+      }}
+    >
       {children}
-    </article>
+    </Card>
   </div>
 );
 

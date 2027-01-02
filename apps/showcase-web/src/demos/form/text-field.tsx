@@ -12,49 +12,50 @@ export function TextFieldDemo() {
   return (
     <div className="flex flex-col gap-8">
       <Surfaces>
-        {(on) => (
-          <>
-            <TextField on={on} label="邮箱" placeholder="请输入邮箱" description="用于接收回复" />
-            <TextField
-              on={on}
-              label="邮箱"
-              defaultValue="name@example.com"
-              description="用于接收回复"
-            />
-            <TextField
-              on={on}
-              label="邮箱"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              value={email}
-              onValueChange={setEmail}
-              description="改对以后，错误就换回说明"
-              error={!complete && "邮箱格式不完整，请检查后重试"}
-            />
-            <TextField
-              on={on}
-              label="邮箱"
-              defaultValue="name@example.com"
-              description="用于接收回复"
-              disabled
-            />
-            <TextField
-              on={on}
-              label="邮箱"
-              defaultValue="name@example.com"
-              description="用于接收回复"
-              readOnly
-            />
-            <TextField
-              on={on}
-              label="带图标，必填，没有说明"
-              icon={<Mail />}
-              placeholder="请输入邮箱"
-              required
-            />
-          </>
-        )}
+        <TextField label="邮箱" placeholder="请输入邮箱" description="用于接收回复" />
+        <TextField label="邮箱" defaultValue="name@example.com" description="用于接收回复" />
+        <TextField
+          label="邮箱"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          value={email}
+          onValueChange={setEmail}
+          description="改对以后，错误就换回说明"
+          error={!complete && "邮箱格式不完整，请检查后重试"}
+        />
+        <TextField
+          label="邮箱"
+          defaultValue="name@example.com"
+          description="用于接收回复"
+          disabled
+        />
+        <TextField
+          label="邮箱"
+          defaultValue="name@example.com"
+          description="用于接收回复"
+          readOnly
+        />
+        <TextField
+          label="带图标，必填，没有说明"
+          icon={<Mail />}
+          placeholder="请输入邮箱"
+          required
+        />
+        <TextField
+          label="前后放别的"
+          leading="https://"
+          trailing=".example.com"
+          placeholder="team"
+          description="点前后的字，也停到输入框里"
+        />
+        <TextField
+          label="圆头，右边放按钮"
+          hideLabel
+          placeholder="你的邮箱"
+          trailing={<Button className="-mr-3">订阅</Button>}
+          classNames={{ box: "h-14 rounded-ui-full", input: "pl-5" }}
+        />
       </Surfaces>
       <White>
         <form
@@ -65,9 +66,8 @@ export function TextFieldDemo() {
           }}
           onReset={() => setResult("")}
         >
-          <TextField on="panel" label="姓名" name="name" autoComplete="name" required />
+          <TextField label="姓名" name="name" autoComplete="name" required />
           <TextField
-            on="panel"
             label="手机号"
             name="tel"
             type="tel"

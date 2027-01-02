@@ -2,8 +2,10 @@
 
 import { type ReactNode, useState } from "react";
 import { Button } from "@ui/web/button";
+import { Card } from "@ui/web/card";
 import { Countdown } from "@ui/web/countdown";
 import { FeatureIcon } from "@ui/web/feature-icon";
+import { ListRow } from "@ui/web/list-row";
 import { BottomBar, H5Page } from "./h5-page";
 
 export type EventProps = {
@@ -45,10 +47,10 @@ export function Event({
   const [closed, setClosed] = useState(() => new Date(now) >= new Date(deadline));
   return (
     <H5Page>
-      <div className="flex flex-col items-center gap-6 bg-ui-brand-solid px-6 pt-12 pb-16 text-center text-ui-brand-on-solid">
+      <div className="flex flex-col items-center gap-6 ground-ui-brand bg-ui-brand-solid px-6 pt-12 pb-16 text-center text-ui-brand-on-solid">
         <div className="flex w-full flex-col gap-3 wrap-anywhere">
-          <p className="text-ui-lg font-medium">{date}</p>
-          <h1 className="text-ui-5xl leading-ui-tight font-bold">{title}</h1>
+          <p className="text-ui-lg font-ui-medium">{date}</p>
+          <h1 className="text-ui-5xl leading-ui-tight font-ui-bold">{title}</h1>
           <p className="text-ui-lg">{description}</p>
         </div>
         {/* 读屏由倒计时一起念 */}
@@ -58,7 +60,6 @@ export function Event({
           </p>
         )}
         <Countdown
-          on="brand"
           label="离报名截止还有"
           to={deadline}
           now={now}
@@ -68,21 +69,22 @@ export function Event({
       </div>
       <div className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-8">
         {groups.map((group) => (
-          <Card key={group.title} title={group.title}>
+          <Group key={group.title} title={group.title}>
             <ul className="flex flex-col gap-5">
               {group.items.map((item) => (
-                <li key={item.title} className="flex items-center gap-3">
-                  <FeatureIcon size="sm" icon={item.icon} />
-                  <div className="flex min-w-0 flex-col wrap-anywhere">
-                    <p className="text-ui-lg font-semibold">{item.title}</p>
-                    <p className="text-ui-md text-ui-text-secondary">{item.note}</p>
-                  </div>
-                </li>
+                <ListRow
+                  key={item.title}
+                  as="li"
+                  leading={<FeatureIcon size="sm" icon={item.icon} />}
+                >
+                  <p className="text-ui-lg font-ui-semibold">{item.title}</p>
+                  <p className="text-ui-md text-ui-text-secondary">{item.note}</p>
+                </ListRow>
               ))}
             </ul>
-          </Card>
+          </Group>
         ))}
-        <Card title="活动规则">
+        <Group title="活动规则">
           <ol className="flex flex-col gap-5 text-ui-md text-ui-text-secondary">
             {rules.map((rule, index) => (
               <li key={rule} className="flex gap-2">
@@ -91,7 +93,7 @@ export function Event({
               </li>
             ))}
           </ol>
-        </Card>
+        </Group>
       </div>
       <BottomBar>
         {closed || seats <= 0 ? (
@@ -102,7 +104,9 @@ export function Event({
           <>
             <p className="flex shrink-0 flex-col text-ui-xs text-ui-text-secondary">
               还剩
-              <span className="text-ui-md font-semibold text-ui-text-primary">{seats} 个名额</span>
+              <span className="text-ui-md font-ui-semibold text-ui-text-primary">
+                {seats} 个名额
+              </span>
             </p>
             <Button href={signUpHref} className="flex-1">
               立即报名
@@ -114,9 +118,9 @@ export function Event({
   );
 }
 
-const Card = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="flex flex-col gap-5 rounded-ui-3xl bg-ui-bg-surface p-6 shadow-ui-sm">
-    <h2 className="text-ui-xl font-bold">{title}</h2>
+const Group = ({ title, children }: { title: string; children: ReactNode }) => (
+  <Card as="section" classNames={{ content: "gap-5" }}>
+    <h2 className="text-ui-xl font-ui-bold">{title}</h2>
     {children}
-  </section>
+  </Card>
 );

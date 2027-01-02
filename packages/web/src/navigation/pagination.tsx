@@ -1,7 +1,7 @@
 import { Button as BaseButton } from "@base-ui/react/button";
 import { ChevronLeft, ChevronRight, Ellipsis } from "lucide-react";
 import type { ReactNode } from "react";
-import { cx, focusInner, focusRing } from "../common/lib.ts";
+import { cx, focusInner, focusRing, mergeClasses } from "../common/lib.ts";
 import { NavLink } from "../common/nav-link.tsx";
 import { StepLink } from "../parts/step-link.tsx";
 
@@ -26,12 +26,26 @@ export type PaginationProps = Turning & {
   page: number;
   /** 一共多少页。只有一页、一页都没有时什么都不显示 */
   pageCount: number;
-  /** 只用来排布，例如 mx-auto */
+  prevLabel?: ReactNode;
+  nextLabel?: ReactNode;
+  /** 例如 mx-auto */
   className?: string;
+  classNames?: {
+    /** 每一格，前后两个也是：大小、圆角 */
+    item?: string;
+  };
 };
 
 /** 分页 Pagination：放在文章列表和搜索结果下面。手机上只留前后和当前页码 */
-export function Pagination({ page: wanted, pageCount, className, ...turning }: PaginationProps) {
+export function Pagination({
+  page: wanted,
+  pageCount,
+  prevLabel = "上一页",
+  nextLabel = "下一页",
+  className,
+  classNames,
+  ...turning
+}: PaginationProps) {
   const count = Math.ceil(pageCount);
   // 写成“不大于 1”：NaN 也不显示
   if (!(count > 1)) return null;
@@ -39,14 +53,20 @@ export function Pagination({ page: wanted, pageCount, className, ...turning }: P
   return (
     <nav
       aria-label="分页"
-      className={cx(
+      className={mergeClasses(
         "flex items-center gap-1 max-ui-tablet:w-full max-ui-tablet:justify-between ui-tablet:w-fit",
         className,
       )}
     >
-      <Cell {...turning} to={page - 1} off={page <= 1} rel="prev" className="px-4">
+      <Cell
+        {...turning}
+        to={page - 1}
+        off={page <= 1}
+        rel="prev"
+        className={cx("px-4", classNames?.item)}
+      >
         <ChevronLeft size={20} className="shrink-0" />
-        上一页
+        {prevLabel}
       </Cell>
       <ol className="flex items-center gap-1 max-ui-tablet:hidden">
         {pagesToShow(page, count).map((item, index) => (
@@ -61,7 +81,7 @@ export function Pagination({ page: wanted, pageCount, className, ...turning }: P
                 to={item}
                 current={item === page}
                 label={`第 ${item} 页`}
-                className="min-w-10 px-1 font-ui-number"
+                className={cx("min-w-10 px-1 font-ui-number", classNames?.item)}
               >
                 {item}
               </Cell>
@@ -69,7 +89,7 @@ export function Pagination({ page: wanted, pageCount, className, ...turning }: P
           </li>
         ))}
       </ol>
-      <span className="font-ui-number text-ui-lg font-medium text-ui-text-primary ui-tablet:hidden">
+      <span className="font-ui-number text-ui-lg font-ui-medium text-ui-text-primary ui-tablet:hidden">
         <span aria-hidden>
           {page} / {count}
         </span>
@@ -77,8 +97,14 @@ export function Pagination({ page: wanted, pageCount, className, ...turning }: P
           第 {page} 页，共 {count} 页
         </span>
       </span>
-      <Cell {...turning} to={page + 1} off={page >= count} rel="next" className="px-4">
-        下一页
+      <Cell
+        {...turning}
+        to={page + 1}
+        off={page >= count}
+        rel="next"
+        className={cx("px-4", classNames?.item)}
+      >
+        {nextLabel}
         <ChevronRight size={20} className="shrink-0" />
       </Cell>
     </nav>
@@ -123,9 +149,9 @@ function Cell({
   disabled = false,
 }: CellProps) {
   const stopped = off === true || (disabled && !current);
-  const look = cx(
-    "relative inline-flex h-10 items-center justify-center gap-1 rounded-ui-full text-ui-lg whitespace-nowrap pointer-coarse:before:absolute pointer-coarse:before:-inset-y-0.5 pointer-coarse:before:inset-x-0",
-    current ? "font-semibold" : "font-medium",
+  const look = mergeClasses(
+    "relative inline-flex h-ui-control-md items-center justify-center gap-1 rounded-ui-full text-ui-lg whitespace-nowrap pointer-coarse:before:absolute pointer-coarse:before:-inset-y-0.5 pointer-coarse:before:inset-x-0",
+    current ? "font-ui-semibold" : "font-ui-medium",
     stopped
       ? "text-ui-text-disabled"
       : current

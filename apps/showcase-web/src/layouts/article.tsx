@@ -3,9 +3,8 @@ import { Avatar } from "@ui/web/avatar";
 import { Breadcrumb } from "@ui/web/breadcrumb";
 import { Image } from "@ui/web/image";
 import { cx, pageWidth } from "@ui/web/lib";
-import { PrevNext, type PrevNextProps } from "@ui/web/prev-next";
-import { SectionHeading } from "@ui/web/section-heading";
-import type { SiteHeaderProps } from "@ui/web/site-header";
+import { PrevNext, type PrevNextProps } from "../components/prev-next";
+import { SectionHeader } from "@ui/web/section-header";
 import { Tag } from "@ui/web/tag";
 import type { TocItem } from "@ui/web/toc";
 import { ArticleCard, type ArticleSummary } from "./blocks/article-card";
@@ -13,6 +12,7 @@ import { Prose } from "./blocks/prose";
 import { ReadingColumns, ReadingPanel } from "./blocks/reading";
 import { SubscribePanel, type SubscribePanelProps } from "./blocks/subscribe-form";
 import { Section } from "./section";
+import type { SiteBarProps } from "./site-bar";
 import { SitePage } from "./site-page";
 
 export type ArticleData = {
@@ -34,7 +34,7 @@ export type ArticleData = {
 };
 
 export type ArticleProps = {
-  header?: Partial<SiteHeaderProps>;
+  header?: Partial<SiteBarProps>;
   article: ArticleData;
   /** 返回哪里，例如“全部文章” */
   list: { label: string; href: string };
@@ -63,13 +63,13 @@ export function Article({
           <header className="flex w-full max-w-180 flex-col items-start gap-4 ui-tablet:gap-6 ui-desktop:max-w-[min(45rem,100%-26rem)]">
             <Breadcrumb variant="back" items={[list, { label: title }]} />
             <Tag tone="brand">{category}</Tag>
-            <h1 className="text-ui-4xl leading-ui-snug font-bold wrap-anywhere text-ui-text-primary ui-tablet:text-ui-5xl">
+            <h1 className="text-ui-4xl leading-ui-snug font-ui-bold wrap-anywhere text-ui-text-primary ui-tablet:text-ui-5xl">
               {title}
             </h1>
             <div className="flex items-center gap-3">
               <Avatar name={author} />
               <div className="flex min-w-0 flex-col">
-                <span className="text-ui-md font-semibold text-ui-text-primary">{author}</span>
+                <span className="text-ui-md font-ui-semibold text-ui-text-primary">{author}</span>
                 <span className="text-ui-sm text-ui-text-secondary">
                   <time dateTime={dateTime}>{date}</time> · 读完约 {minutes} 分钟
                 </span>
@@ -91,7 +91,7 @@ export function Article({
       )}
       {related.length > 0 && (
         <Section joined>
-          <SectionHeading title="接着看" />
+          <SectionHeader title="接着看" />
           <ul className="grid w-full gap-4 ui-tablet:grid-cols-2 ui-tablet:gap-6 ui-desktop:grid-cols-3">
             {related.map((one) => (
               <li key={one.href} className="flex min-w-0 *:w-full max-ui-desktop:nth-[n+3]:hidden">

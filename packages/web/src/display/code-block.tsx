@@ -2,7 +2,7 @@
 
 import { Check, Copy, X } from "lucide-react";
 import { Fragment, type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
-import { cx, focusInner } from "../common/lib.ts";
+import { cx, focusInner, mergeClasses } from "../common/lib.ts";
 
 /** 一行里的一段。要高亮的写明是什么，颜色只有这几种 */
 export type CodePart = string | { kind: keyof typeof COLORS; text: string };
@@ -14,8 +14,18 @@ export type CodeBlockProps = {
    * 末尾的空行会去掉：复制出来不带换行，粘进终端不会直接执行
    */
   code: string | readonly (readonly CodePart[])[];
-  /** 只用来排布，例如 my-6 */
+  copyLabel?: string;
+  /** 复制好以后换成的字，留 2 秒 */
+  copiedLabel?: string;
+  failedLabel?: string;
+  /** 例如 my-6 */
   className?: string;
+  classNames?: {
+    /** 标题栏 */
+    header?: string;
+    /** 代码：字号、留白，要限制高度时写 max-h-100 */
+    content?: string;
+  };
 } & (
   | {
       variant?: "block";
@@ -33,17 +43,32 @@ const COLORS = {
 } as const;
 
 /** 代码块 CodeBlock：能一键复制，不自动换行，超出时横向滚动 */
-export function CodeBlock({ code, variant = "block", filename, className }: CodeBlockProps) {
+export function CodeBlock({
+  code,
+  variant = "block",
+  filename,
+  copyLabel = "复制",
+  copiedLabel = "已复制",
+  failedLabel = "复制失败",
+  className,
+  classNames,
+}: CodeBlockProps) {
   const target = useRef<HTMLElement>(null);
   const lines = toLines(code);
   const text = lines.map(textOf).join("\n");
-  const copy = <CopyButton text={text} target={target} />;
+  const copy = (
+    <CopyButton
+      text={text}
+      target={target}
+      labels={{ idle: copyLabel, copied: copiedLabel, failed: failedLabel }}
+    />
+  );
 
   if (variant === "single")
     return (
       <div
-        className={cx(
-          "flex min-h-12 min-w-0 items-center gap-3 rounded-ui-xl bg-ui-bg-surface px-4 py-2 shadow-ui-sm forced-colors:border",
+        className={mergeClasses(
+          "flex min-h-12 min-w-0 items-center gap-3 rounded-ui-xl ground-ui-surface bg-ui-bg-surface px-4 py-2 shadow-ui-sm forced-colors:border",
           className,
         )}
       >
@@ -54,7 +79,10 @@ export function CodeBlock({ code, variant = "block", filename, className }: Code
           {/* 和代码一样多行，$ 对着第一行 */}
           {`$${"\n".repeat(lines.length)}`}
         </span>
-        <Scroller label="命令" className="flex-1 rounded-ui-xs">
+        <Scroller
+          label="命令"
+          className={mergeClasses("flex-1 rounded-ui-xs", classNames?.content)}
+        >
           <code ref={target} className={cx("block w-max min-w-full", font)}>
             <Lines lines={lines} />
           </code>
@@ -64,18 +92,26 @@ export function CodeBlock({ code, variant = "block", filename, className }: Code
     );
   return (
     <div
-      className={cx(
-        "min-w-0 overflow-hidden rounded-ui-2xl bg-ui-bg-surface shadow-ui-sm forced-colors:border",
+      className={mergeClasses(
+        "min-w-0 overflow-hidden rounded-ui-2xl ground-ui-surface bg-ui-bg-surface shadow-ui-sm forced-colors:border",
         className,
       )}
     >
-      <div className="flex h-11 items-center justify-between gap-3 bg-ui-bg-sunken px-5 forced-colors:border-b">
+      <div
+        className={mergeClasses(
+          "flex h-11 items-center justify-between gap-3 bg-ui-bg-sunken px-5 forced-colors:border-b",
+          classNames?.header,
+        )}
+      >
         <span className="min-w-0 truncate font-ui-mono text-ui-sm text-ui-text-secondary">
           {filename}
         </span>
         {copy}
       </div>
-      <Scroller label={`${filename} 的代码`} className="rounded-b-ui-2xl">
+      <Scroller
+        label={`${filename} 的代码`}
+        className={mergeClasses("rounded-b-ui-2xl", classNames?.content)}
+      >
         <code className={cx("flex w-max min-w-full px-5 py-4", font)}>
           {/* 行号单独一列，选中代码时不会带上 */}
           <span aria-hidden className="w-8 shrink-0 text-ui-text-tertiary select-none">
@@ -163,11 +199,10 @@ function Scroller({ label, className, children }: ScrollerProps) {
 const DONE = 2000;
 
 const RESULTS = {
-  idle: { icon: Copy, label: "复制", spoken: "", color: "" },
-  copied: { icon: Check, label: "已复制", spoken: "已复制", color: "text-ui-success-text" },
+  idle: { icon: Copy, spoken: "", color: "" },
+  copied: { icon: Check, spoken: "已复制", color: "text-ui-success-text" },
   failed: {
     icon: X,
-    label: "复制失败",
     spoken: "复制失败，代码已经选中，请用快捷键复制",
     color: "text-ui-error-text",
   },
@@ -177,9 +212,10 @@ type CopyButtonProps = {
   text: string;
   /** 显示代码的元素，复制不了时把它选中 */
   target: RefObject<HTMLElement | null>;
+  labels: Record<keyof typeof RESULTS, string>;
 };
 
-function CopyButton({ text, target }: CopyButtonProps) {
+function CopyButton({ text, target, labels }: CopyButtonProps) {
   const [result, setResult] = useState<keyof typeof RESULTS>("idle");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -198,20 +234,20 @@ function CopyButton({ text, target }: CopyButtonProps) {
     timer.current = setTimeout(() => setResult("idle"), DONE);
   };
 
-  const { icon: Icon, label, spoken, color } = RESULTS[result];
+  const { icon: Icon, spoken, color } = RESULTS[result];
   return (
     <span className="relative -mr-2 shrink-0">
       <button
         type="button"
         onClick={() => void copy()}
         className={cx(
-          "relative inline-flex min-h-8 items-center gap-1.5 rounded-ui-md px-2 text-ui-sm font-medium transition-colors duration-ui-fast pointer-coarse:before:absolute pointer-coarse:before:-inset-y-1.5 pointer-coarse:before:inset-x-0",
+          "relative inline-flex min-h-ui-control-sm items-center gap-1.5 rounded-ui-md px-2 text-ui-sm font-ui-medium transition-colors duration-ui-fast pointer-coarse:before:absolute pointer-coarse:before:-inset-y-1.5 pointer-coarse:before:inset-x-0",
           color || "text-ui-text-secondary hover:text-ui-text-primary",
           focusInner,
         )}
       >
         <Icon aria-hidden size={16} className="shrink-0" />
-        {label}
+        {labels[result]}
       </button>
       <span role="status" className="sr-only">
         {spoken}

@@ -22,7 +22,7 @@ export function PageTitle({
       )}
     >
       <div className="flex flex-col items-center gap-3 text-center ui-tablet:gap-4">
-        <h1 className="text-ui-4xl leading-ui-snug font-bold wrap-anywhere ui-tablet:text-ui-5xl ui-tablet:leading-ui-tight ui-desktop:text-ui-6xl">
+        <h1 className="text-ui-4xl leading-ui-snug font-ui-bold wrap-anywhere ui-tablet:text-ui-5xl ui-tablet:leading-ui-tight ui-desktop:text-ui-6xl">
           {title}
         </h1>
         {description && (

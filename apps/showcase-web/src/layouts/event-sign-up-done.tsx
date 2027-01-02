@@ -1,4 +1,5 @@
 import { Button } from "@ui/web/button";
+import { Card } from "@ui/web/card";
 import { PageState } from "@ui/web/page-state";
 import { H5Page } from "./h5-page";
 import { ShareButton, type ShareButtonProps } from "./share-button";
@@ -26,20 +27,22 @@ export const EventSignUpDone = ({
 }: EventSignUpDoneProps) => (
   <H5Page>
     <div className="flex flex-col gap-8 px-4 pt-16 pb-8">
-      <PageState type="success" title="报名成功" description="活动前一天会发短信提醒你。" />
-      <dl className="flex flex-col gap-4 rounded-ui-3xl bg-ui-bg-surface p-6 text-ui-md shadow-ui-sm">
-        {[
-          ["时间", time],
-          ["地点", place],
-          ["姓名", name],
-          ["人数", `${people} 人`],
-        ].map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-4">
-            <dt className="shrink-0 text-ui-text-secondary">{label}</dt>
-            <dd className="min-w-0 text-right font-medium wrap-anywhere">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <PageState tone="success" title="报名成功" message="活动前一天会发短信提醒你。" />
+      <Card>
+        <dl className="flex flex-col gap-4 text-ui-md">
+          {[
+            ["时间", time],
+            ["地点", place],
+            ["姓名", name],
+            ["人数", `${people} 人`],
+          ].map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-4">
+              <dt className="shrink-0 text-ui-text-secondary">{label}</dt>
+              <dd className="min-w-0 text-right font-ui-medium wrap-anywhere">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
       <div className="flex flex-col gap-3">
         <Button href={calendarHref} download>
           加到日历

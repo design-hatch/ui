@@ -26,7 +26,11 @@ export function SegmentedControlDemo() {
           label="付费周期"
           options={[
             { value: "month", label: "按月付" },
-            { value: "year", label: "按年付", note: "省 20%" },
+            {
+              value: "year",
+              label: "按年付",
+              badge: <span className="text-ui-success-text">省 20%</span>,
+            },
           ]}
           value={cycle}
           onValueChange={setCycle}

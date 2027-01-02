@@ -1,6 +1,6 @@
-import { SideNav, type SideNavGroup } from "@ui/web/side-nav";
+import { type DocsGroup, DocsNav, DocsNavButton } from "../../layouts/docs-nav";
 
-const GROUPS: SideNavGroup[] = [
+const GROUPS: DocsGroup[] = [
   {
     title: "开始使用",
     items: [
@@ -34,9 +34,9 @@ const GROUPS: SideNavGroup[] = [
 export function SideNavDemo() {
   return (
     <div className="flex gap-15">
-      <SideNav groups={GROUPS} className="w-65 shrink-0" />
+      <DocsNav groups={GROUPS} className="w-65 shrink-0" />
       <div className="flex flex-col items-start gap-5">
-        <SideNav groups={GROUPS} variant="button" />
+        <DocsNavButton groups={GROUPS} className="ui-desktop:hidden" />
         <p className="text-ui-lg text-ui-text-secondary">
           <span className="max-ui-desktop:hidden">窗口窄到 1200 以下时，目录收进按钮。</span>
           <span className="ui-desktop:hidden">窗口宽到 1200 以上时，目录固定在左边。</span>

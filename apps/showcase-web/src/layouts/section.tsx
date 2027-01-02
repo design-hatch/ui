@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Card } from "@ui/web/card";
 import { cx, pageWidth } from "@ui/web/lib";
 
 /**
@@ -39,15 +40,16 @@ export function Section({
   );
 }
 
-/** 白色面板：一组不能点的内容合成一张，里面放没有底的组件。内边距手机 20，平板 40，桌面 48 */
+/** 放一组内容的白色卡片，不能点，里面放没有底的组件。留白手机 20，平板 40，桌面 48 */
 export const Panel = ({
   className = "p-5 ui-tablet:p-10 ui-desktop:p-12",
   children,
 }: {
+  /** 四周的留白 */
   className?: string;
   children: ReactNode;
 }) => (
-  <div className={cx("w-full rounded-ui-3xl bg-ui-bg-surface shadow-ui-sm", className)}>
+  <Card className="w-full" classNames={{ content: className }}>
     {children}
-  </div>
+  </Card>
 );

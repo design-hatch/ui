@@ -3,9 +3,9 @@
 import { PasswordFieldPreview as BasePasswordField } from "@base-ui/react/password-field";
 import { Eye, EyeOff } from "lucide-react";
 import type { ComponentProps } from "react";
-import { Field, type FieldTexts } from "../parts/field.tsx";
-import { fieldBox, fieldIcon, fieldInput } from "../common/field-box.ts";
-import { cx, focusRing } from "../common/lib.ts";
+import { FieldFrame, type FieldClassNames, type FieldTexts } from "../parts/field-frame.tsx";
+import { fieldBox, fieldIcon, fieldInput } from "../parts/field-box.ts";
+import { cx, focusRing, mergeClasses } from "../common/lib.ts";
 
 type RootProps = ComponentProps<typeof BasePasswordField.Root>;
 
@@ -26,6 +26,7 @@ export type PasswordFieldProps = Omit<
      * 提交没通过检查、还要接着改时，调它的 cancel()，字就不会藏起来
      */
     onRevealedChange?: RootProps["onRevealedChange"];
+    classNames?: FieldClassNames;
   };
 
 /**
@@ -35,25 +36,28 @@ export type PasswordFieldProps = Omit<
  */
 export function PasswordField({
   label,
+  hideLabel,
   description,
   error,
-  on = "page",
   required,
   disabled,
   readOnly,
   defaultRevealed,
   onRevealedChange,
   className,
+  classNames,
   ...rest
 }: PasswordFieldProps) {
   return (
-    <Field
+    <FieldFrame
       label={label}
+      hideLabel={hideLabel}
       description={description}
       error={error}
       required={required}
       disabled={disabled}
       className={className}
+      classNames={classNames}
     >
       <BasePasswordField.Root
         disabled={disabled}
@@ -61,16 +65,21 @@ export function PasswordField({
         onRevealedChange={onRevealedChange}
       >
         <div
-          className={cx(
-            "flex h-12 items-center rounded-ui-xl",
-            fieldBox({ on, error: Boolean(error), disabled, readOnly }),
+          className={mergeClasses(
+            "flex h-ui-field items-center rounded-ui-xl",
+            fieldBox({ error: Boolean(error), disabled, readOnly }),
+            classNames?.box,
           )}
         >
           <BasePasswordField.Input
             {...rest}
             required={required}
             readOnly={readOnly}
-            className={cx("h-full rounded-[inherit] pr-2 pl-4", fieldInput(on))}
+            className={mergeClasses(
+              "h-full rounded-[inherit] pr-2 pl-4",
+              fieldInput,
+              classNames?.input,
+            )}
           />
           <BasePasswordField.Toggle
             aria-label="显示密码"
@@ -91,6 +100,6 @@ export function PasswordField({
           </BasePasswordField.Toggle>
         </div>
       </BasePasswordField.Root>
-    </Field>
+    </FieldFrame>
   );
 }

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { IconSlot } from "../parts/icon-slot.tsx";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 
 export type TagTone = "neutral" | "brand" | "success" | "warning" | "error" | "info";
 
@@ -27,15 +27,19 @@ export type TagProps = {
   /** 写好的图标，例如 <Clock3 /> */
   icon?: ReactNode;
   children: ReactNode;
+  /** 例如 ml-auto */
+  className?: string;
 };
 
 /** 标签 Tag：标出分类和状态，不能点。能点的筛选用筛选标签 */
-export function Tag({ tone = "neutral", variant = "subtle", icon, children }: TagProps) {
+export function Tag({ tone = "neutral", variant = "subtle", icon, children, className }: TagProps) {
   return (
     <span
-      className={cx(
-        "inline-flex min-h-6 max-w-full shrink-0 items-center gap-1 rounded-ui-full px-2 text-ui-xs font-medium whitespace-nowrap forced-colors:outline forced-colors:-outline-offset-1",
+      // w-fit：外面竖着排时不被拉成一整条
+      className={mergeClasses(
+        "inline-flex min-h-6 w-fit max-w-full shrink-0 items-center gap-1 rounded-ui-full px-2 text-ui-xs font-ui-medium whitespace-nowrap forced-colors:outline forced-colors:-outline-offset-1",
         variant === "subtle" ? SUBTLE[tone] : cx("inset-ring", OUTLINE[tone]),
+        className,
       )}
     >
       {icon && <IconSlot size={12}>{icon}</IconSlot>}

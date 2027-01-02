@@ -12,12 +12,12 @@ const WIDTHS = [
 export function Widths({ name }: { name: string }) {
   const [width, setWidth] = useState(375);
   return (
-    <div className="flex h-dvh flex-col bg-ui-bg-sunken">
-      <div className="flex shrink-0 flex-wrap items-center gap-4 bg-ui-bg-raised px-6 py-3 text-ui-md">
+    <div className="flex h-dvh flex-col ground-ui-sunken bg-ui-bg-sunken">
+      <div className="flex shrink-0 flex-wrap items-center gap-4 ground-ui-raised bg-ui-bg-raised px-6 py-3 text-ui-md">
         <Link href="/layouts" variant="muted">
           回到目录
         </Link>
-        <span className="font-semibold">{name}</span>
+        <span className="font-ui-semibold">{name}</span>
         <div className="ml-auto flex gap-2">
           {WIDTHS.map((item) => (
             <button
@@ -26,7 +26,7 @@ export function Widths({ name }: { name: string }) {
               aria-pressed={width === item.width}
               onClick={() => setWidth(item.width)}
               className={cx(
-                "rounded-ui-full px-3 py-1 text-ui-text-secondary aria-pressed:bg-ui-brand-muted aria-pressed:font-medium aria-pressed:text-ui-brand-text",
+                "rounded-ui-full px-3 py-1 text-ui-text-secondary aria-pressed:bg-ui-brand-muted aria-pressed:font-ui-medium aria-pressed:text-ui-brand-text",
               )}
             >
               {item.label}

@@ -1,4 +1,4 @@
-import { ContentCard, type ContentCardProps } from "@ui/web/content-card";
+import { ContentCard, type ContentCardProps } from "../../components/content-card";
 import { Image } from "@ui/web/image";
 
 /** 列表和相关文章里的一篇 */

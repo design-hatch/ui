@@ -18,7 +18,12 @@ export function percentOf(value: number, state: ProgressState = "running"): numb
 }
 
 /** 读屏念的那几个属性。写在画进度的元素上：它里面的文字读屏不念，结果要写在外面 */
-export const progressProps = ({ label, value, state = "running" }: ProgressValue) => {
+export const progressProps = ({
+  label,
+  value,
+  state = "running",
+  detail,
+}: ProgressValue & { detail?: string }) => {
   const percent = percentOf(value, state);
   return {
     role: "progressbar",
@@ -26,7 +31,8 @@ export const progressProps = ({ label, value, state = "running" }: ProgressValue
     "aria-valuemin": 0,
     "aria-valuemax": 100,
     "aria-valuenow": percent,
-    "aria-valuetext": state === "error" ? `停在 ${percent}%` : `${percent}%`,
+    "aria-valuetext":
+      state === "error" ? `停在 ${percent}%` : (state === "running" && detail) || `${percent}%`,
   };
 };
 
@@ -40,7 +46,7 @@ const BARS: Record<ProgressState, string> = {
 export const ProgressTrack = ({
   className,
   ...progress
-}: ProgressValue & { className: string }) => {
+}: ProgressValue & { detail?: string; className: string }) => {
   const { value, state = "running" } = progress;
   return (
     <div

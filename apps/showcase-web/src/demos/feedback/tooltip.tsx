@@ -6,19 +6,19 @@ export function TooltipDemo() {
   return (
     <Row label="四个方向">
       <Tooltip label="出现在上边">
-        <Button variant="elevated">上</Button>
+        <Button variant="secondary">上</Button>
       </Tooltip>
       <Tooltip label="出现在下边" placement="bottom">
-        <Button variant="elevated">下</Button>
+        <Button variant="secondary">下</Button>
       </Tooltip>
       <Tooltip label="出现在左边" placement="left">
-        <Button variant="elevated">左</Button>
+        <Button variant="secondary">左</Button>
       </Tooltip>
       <Tooltip
         label="出现在右边，字多的时候最宽 280，超过就换行，不会伸到窗口外面"
         placement="right"
       >
-        <Button variant="elevated">右</Button>
+        <Button variant="secondary">右</Button>
       </Tooltip>
     </Row>
   );

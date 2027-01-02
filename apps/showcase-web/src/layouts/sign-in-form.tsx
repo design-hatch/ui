@@ -39,7 +39,6 @@ export function SignInForm({ email, errors, onSignIn, forgotHref }: SignInFormPr
     <form {...form} className="flex flex-col gap-6">
       <TextField
         {...field("email")}
-        on="auto"
         label="邮箱"
         type="email"
         autoComplete="username"
@@ -49,7 +48,6 @@ export function SignInForm({ email, errors, onSignIn, forgotHref }: SignInFormPr
       />
       <PasswordField
         {...field("password")}
-        on="auto"
         label="密码"
         autoComplete="current-password"
         placeholder="请输入密码"
@@ -61,7 +59,7 @@ export function SignInForm({ email, errors, onSignIn, forgotHref }: SignInFormPr
         </Checkbox>
         <Link href={forgotHref}>忘记密码</Link>
       </div>
-      {failure && <Banner tone="error" title={failure} permanent />}
+      {failure && <Banner tone="error" title={failure} />}
       <Button {...button} size="xl">
         登录
       </Button>

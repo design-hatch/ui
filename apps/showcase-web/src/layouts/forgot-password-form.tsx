@@ -91,7 +91,6 @@ function EmailForm({
       {!ready && <button type="submit" disabled hidden />}
       <TextField
         {...field("email")}
-        on="auto"
         label="邮箱"
         type="email"
         autoComplete="username"
@@ -99,7 +98,7 @@ function EmailForm({
         defaultValue={email}
         aria-required
       />
-      {failure && <Banner tone="error" title={failure} permanent />}
+      {failure && <Banner tone="error" title={failure} />}
       <Button {...button} size="xl">
         发送链接
       </Button>

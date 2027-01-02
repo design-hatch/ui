@@ -82,7 +82,6 @@ export function VerifyEmailForm({ resendIn = WAIT, onVerify, onResend }: VerifyE
       <div className="flex flex-col gap-1.5">
         <OtpField
           ref={box}
-          on="auto"
           name="code"
           length={LENGTH}
           value={code}
@@ -111,7 +110,7 @@ export function VerifyEmailForm({ resendIn = WAIT, onVerify, onResend }: VerifyE
               }}
               className={cx(
                 // 点按的范围往外扩到 44
-                "relative rounded-ui-xs font-medium text-ui-brand-text underline underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3 hover:decoration-2",
+                "relative rounded-ui-xs font-ui-medium text-ui-brand-text underline underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3 hover:decoration-2",
                 focusRing,
               )}
             >
@@ -120,7 +119,7 @@ export function VerifyEmailForm({ resendIn = WAIT, onVerify, onResend }: VerifyE
           )}
         </p>
       </div>
-      {failure && <Banner tone="error" title={failure} permanent />}
+      {failure && <Banner tone="error" title={failure} />}
       <Button
         // 脚本接上之前先不提交，不然验证码会跑到网址里
         type={ready ? "submit" : "button"}

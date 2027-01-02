@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { SectionHeading } from "@ui/web/section-heading";
-import { Testimonial } from "@ui/web/testimonial";
+import { SectionHeader } from "@ui/web/section-header";
+import { Testimonial } from "../../components/testimonial";
 import { Panel, Section } from "../section";
 
 export type Voice = { quote: string; name: string; role: string; avatar?: string };
@@ -17,7 +17,7 @@ export function Voices({
 }) {
   return (
     <Section gap="gap-8 ui-tablet:gap-6">
-      <SectionHeading title={title} />
+      <SectionHeader title={title} />
       <div className="w-full max-ui-desktop:hidden">
         <Testimonial variant="featured" {...featured} />
       </div>

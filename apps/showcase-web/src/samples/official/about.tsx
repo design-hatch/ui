@@ -1,6 +1,6 @@
 import { HandHeart, MessageCircle, ShieldCheck } from "lucide-react";
 import { Image } from "@ui/web/image";
-import type { TeamMemberProps } from "@ui/web/team-member";
+import type { TeamMemberProps } from "../../components/team-member";
 import portrait1 from "../../assets/photos/portrait-01.jpg";
 import portrait2 from "../../assets/photos/portrait-02.jpg";
 import portrait3 from "../../assets/photos/portrait-03.jpg";

@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertDialog } from "@base-ui/react/alert-dialog";
-import { cx } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { Spinner } from "./spinner.tsx";
 import { coverMotion } from "../parts/transitions.ts";
 
@@ -10,7 +10,7 @@ export type LoadingProps =
       /** inline 接在列表底部，page 占住整页的内容区 */
       type?: "inline" | "page";
       label?: string;
-      /** 只用来排布 */
+      /** 例如 min-h-80 */
       className?: string;
     }
   | {
@@ -35,7 +35,7 @@ export function Loading(props: LoadingProps) {
   return (
     <div
       role="status"
-      className={cx(
+      className={mergeClasses(
         "flex w-full items-center justify-center text-ui-md text-ui-text-secondary",
         inline ? "min-h-14 gap-2" : "min-h-40 flex-col gap-3",
         appear,
@@ -61,7 +61,7 @@ function Overlay({ open, label }: { open: boolean; label: string }) {
         <AlertDialog.Viewport className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <AlertDialog.Popup
             className={cx(
-              "relative flex min-h-32 max-w-60 min-w-32 flex-col items-center justify-center gap-3 rounded-ui-3xl bg-ui-bg-raised px-5 py-3 shadow-ui-lg outline-none forced-colors:border",
+              "relative flex min-h-32 max-w-60 min-w-32 flex-col items-center justify-center gap-3 rounded-ui-3xl ground-ui-raised bg-ui-bg-raised px-5 py-3 shadow-ui-lg outline-none forced-colors:border",
               // 贴着边的一圈淡影
               "before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:shadow-ui-sm before:shadow-(color:--ui-shadow-lg-color)",
               motion,
@@ -70,7 +70,7 @@ function Overlay({ open, label }: { open: boolean; label: string }) {
             <Spinner size={40} />
             <AlertDialog.Title
               render={<p />}
-              className="text-center text-ui-md font-medium wrap-anywhere text-ui-text-primary"
+              className="text-center text-ui-md font-ui-medium wrap-anywhere text-ui-text-primary"
             >
               {label}
             </AlertDialog.Title>

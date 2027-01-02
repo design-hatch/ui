@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@ui/web/button";
-import { ShareGuide } from "@ui/web/share-guide";
+import { ShareGuide } from "../components/share-guide";
 import { toast } from "@ui/web/toast";
 
 export type ShareButtonProps = {
@@ -36,7 +36,7 @@ export function ShareButton({ title, href, inChat = false }: ShareButtonProps) {
   };
   return (
     <>
-      <Button variant="elevated" onClick={share}>
+      <Button variant="secondary" onClick={share}>
         分享给朋友
       </Button>
       <ShareGuide open={guide} onOpenChange={setGuide} />

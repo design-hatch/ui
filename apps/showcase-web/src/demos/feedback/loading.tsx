@@ -19,10 +19,10 @@ export function LoadingDemo() {
         <Loading type="page" />
       </Row>
       <Row label="遮挡操作">
-        <Button variant="elevated" onClick={() => start(4000)}>
+        <Button variant="secondary" onClick={() => start(4000)}>
           要等 4 秒
         </Button>
-        <Button variant="elevated" onClick={() => start(500)}>
+        <Button variant="secondary" onClick={() => start(500)}>
           半秒就好，不显示
         </Button>
         <Loading type="overlay" open={open} label="正在提交…" />

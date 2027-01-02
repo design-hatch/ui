@@ -1,16 +1,17 @@
 import type { ReactNode } from "react";
+import { Button } from "@ui/web/button";
 import { Chip, ChipGroup } from "@ui/web/chip";
 import { cx, pageWidth } from "@ui/web/lib";
 import { NavLink } from "@ui/web/nav-link";
 import { PageState } from "@ui/web/page-state";
-import type { SiteFooterProps } from "@ui/web/site-footer";
-import type { SiteHeaderProps } from "@ui/web/site-header";
+import type { SiteFooterProps } from "../components/site-footer";
 import { Tabs } from "@ui/web/tabs";
 import { Tag } from "@ui/web/tag";
 import { MoreButton } from "./blocks/more-button";
 import { splitHits } from "./highlight";
 import { SearchForm, type SearchFormProps } from "./search-form";
 import { Panel } from "./section";
+import type { SiteBarProps } from "./site-bar";
 import { SitePage } from "./site-page";
 import type { Submit } from "./use-submit";
 
@@ -29,7 +30,7 @@ export type SearchHit = {
 };
 
 export type SiteSearchProps = {
-  header?: Partial<SiteHeaderProps>;
+  header?: Partial<SiteBarProps>;
   /** 搜索页的页脚只有一行 */
   footer: SiteFooterProps;
   search: SearchFormProps;
@@ -104,10 +105,10 @@ export function SiteSearch({
               <Tabs
                 label="按来源筛选"
                 links={[
-                  { label: "全部", count: total, href: kindHref(), current: !kind },
+                  { label: "全部", badge: total, href: kindHref(), current: !kind },
                   ...kinds.map((one) => ({
                     label: KINDS[one],
-                    count: counts[one],
+                    badge: counts[one],
                     href: kindHref(one),
                     current: kind === one,
                   })),
@@ -134,12 +135,11 @@ export function SiteSearch({
         {empty && (
           <div className="flex flex-1 flex-col justify-center gap-6 py-10 ui-tablet:pb-20">
             <PageState
-              type="search"
               level={2}
               title={`没有找到“${query}”`}
-              description="换一个更短的词，或者从下面的分类里找。"
+              message="换一个更短的词，或者从下面的分类里找。"
               illustration={nothing.illustration}
-              primary={{ label: "清空搜索", href: nothing.clearHref }}
+              actions={<Button href={nothing.clearHref}>清空搜索</Button>}
             />
             <ChipGroup label="从分类里找" centered>
               {nothing.topics.map(({ label, href }) => (
@@ -166,7 +166,7 @@ const Hit = ({
   <li className="group/hit relative flex flex-col gap-2 border-ui-border-subtle py-5 not-first:border-t ui-tablet:py-6">
     <div className="flex items-center gap-2">
       <Tag tone={kind === "article" ? "neutral" : "brand"}>{KINDS[kind]}</Tag>
-      <h2 className="min-w-0 text-ui-xl font-semibold wrap-anywhere text-ui-text-primary transition-colors duration-ui-fast group-hover/hit:text-ui-brand-text">
+      <h2 className="min-w-0 text-ui-xl font-ui-semibold wrap-anywhere text-ui-text-primary transition-colors duration-ui-fast group-hover/hit:text-ui-brand-text">
         {/* 整条都能点，手机上也点得准 */}
         <NavLink
           href={href}
