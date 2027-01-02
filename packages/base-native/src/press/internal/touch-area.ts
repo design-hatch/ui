@@ -1,7 +1,7 @@
 /*
  * 量控件画出来多高，算出点按区域要往外补多少才到 48。
  *
- * 按压和输入共用，不对外。
+ * usePressable 用它，也从 pressable.ts 对外，给不是按钮也要补够 48 的用。
  */
 
 import { useState } from "react";

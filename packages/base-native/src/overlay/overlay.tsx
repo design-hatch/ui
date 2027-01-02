@@ -63,7 +63,7 @@ export type OverlayScopeProps = {
 
 /**
  * 包住导航库管的一页：不在看的时候，里面的浮层都收起来，回来时还没关的再出现。
- * 不包的话，换页后旧页面的浮层在 iOS 上仍盖着新页面，新页面的浮层出不来。用 TabScenes 换页的已经包好了
+ * 不包的话，换页后旧页面的浮层在 iOS 上仍盖着新页面，新页面的浮层出不来
  */
 export function OverlayScope({ active, children }: OverlayScopeProps): ReactNode {
   const { scope, busy } = useOverlayScope(active);

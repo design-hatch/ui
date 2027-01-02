@@ -17,20 +17,20 @@ import { Platform } from "react-native";
 
 /** 每种时机在两个系统上各用哪种预设的震动。普通按钮、切换页面、滚动和打字都不震 */
 const HAPTICS = {
-  /** 选择器滚过一格、索引条换字母 */
+  /** 连续选值时换了一格 */
   tick: { ios: selectionAsync, android: AndroidHaptics.Segment_Tick },
-  /** 下拉到可以松手、左滑过一半 */
+  /** 拖过了界线，现在松手就会生效 */
   threshold: {
     ios: () => impactAsync(ImpactFeedbackStyle.Light),
     // expo-haptics 没有 GESTURE_THRESHOLD_ACTIVATE，用同一组里的 GESTURE_START
     android: AndroidHaptics.Gesture_Start,
   },
-  /** 长按弹出菜单 */
+  /** 长按生效 */
   "long-press": {
     ios: () => impactAsync(ImpactFeedbackStyle.Medium),
     android: AndroidHaptics.Long_Press,
   },
-  /** 扫到码 */
+  /** 识别到了要找的东西 */
   detect: {
     ios: () => impactAsync(ImpactFeedbackStyle.Light),
     android: AndroidHaptics.Confirm,
