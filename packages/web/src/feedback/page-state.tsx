@@ -8,7 +8,7 @@ export type PageStateTone = "brand" | "neutral" | "success" | "warning" | "error
 
 const TONES: Record<PageStateTone, string> = {
   brand: "bg-ui-brand-subtle text-ui-brand-text",
-  neutral: "bg-ui-bg-sunken text-ui-text-secondary",
+  neutral: "bg-(--ui-neutral-bg,var(--color-ui-bg-sunken)) text-ui-text-secondary",
   success: "bg-ui-success-subtle text-ui-success-text",
   warning: "bg-ui-warning-subtle text-ui-warning-text",
   error: "bg-ui-error-subtle text-ui-error-text",

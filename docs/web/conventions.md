@@ -30,7 +30,7 @@
 
 - 手机上直接放在页面上、平板起放进白色卡片的，例如登录，写 `ground-ui-page ui-tablet:ground-ui-surface`，里面的输入框和次要按钮会跟着宽度换。
 - 照片、视频和品牌色上，主要按钮换成白底，文字按钮、链接和图标按钮换成白字，不用换变体。自己写的字用 `text-(--ui-ground-text)`，次要的用 `text-(--ui-ground-text-secondary)`。
-- 转圈、图标按钮的浅底、功能图标的圆底也跟着换。永远是白色的一块（二维码）、上面又放得下转圈的，把 `--ui-spinner` 和 `--ui-ground-focus` 写死在那一块上。
+- 转圈、图标按钮的浅底、功能图标的圆底、骨架屏也跟着换。灰的小块和轨道在凹陷底、品牌色上换颜色，写 `bg-(--ui-neutral-bg,自己的颜色)`；图标按钮的浅底读 `--ui-subtle-bg`。永远是白色的一块（二维码）、上面又放得下转圈的，把 `--ui-spinner` 和 `--ui-ground-focus` 写死在那一块上。
 - 压在照片、视频上的控件外面写 `dark ground-ui-media`：加上 `dark`，悬停和次要按钮才会取深色主题里的颜色。
 - 只有网站用的变量写在 `packages/web/src/theme.css`，分页面色、白色面板、品牌色和照片三类，每种底都要写全。
 

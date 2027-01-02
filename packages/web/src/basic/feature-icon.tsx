@@ -5,7 +5,7 @@ import { mergeClasses } from "../common/lib.ts";
 const TONES = {
   brand:
     "bg-(--ui-feature-icon-bg,var(--color-ui-brand-muted)) text-(--ui-feature-icon-text,var(--text-color-ui-brand-text))",
-  neutral: "bg-ui-bg-sunken text-ui-text-secondary",
+  neutral: "bg-(--ui-neutral-bg,var(--color-ui-bg-sunken)) text-ui-text-secondary",
   success: "bg-ui-success-muted text-ui-success-text",
   warning: "bg-ui-warning-muted text-ui-warning-text",
   info: "bg-ui-info-muted text-ui-info-text",

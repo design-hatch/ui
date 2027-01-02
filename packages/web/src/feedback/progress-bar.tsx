@@ -29,7 +29,10 @@ export function ProgressBar({
 }: ProgressBarProps) {
   const { label, value, state = "running" } = progress;
   const success = state === "success";
-  const track = mergeClasses("h-1.5 bg-ui-border-default", classNames?.track);
+  const track = mergeClasses(
+    "h-1.5 bg-(--ui-track-bg,var(--color-ui-border-default))",
+    classNames?.track,
+  );
   if (hideLabel)
     return (
       <ProgressTrack {...progress} detail={detail} className={mergeClasses(track, className)} />

@@ -42,7 +42,7 @@ export function ProgressRing({ className, ...progress }: ProgressRingProps) {
       >
         <circle
           {...RING}
-          className="text-ui-border-default forced-colors:text-[CanvasText] forced-colors:opacity-30"
+          className="text-(--ui-track-bg,var(--color-ui-border-default)) forced-colors:text-[CanvasText] forced-colors:opacity-30"
         />
         <circle
           {...RING}
