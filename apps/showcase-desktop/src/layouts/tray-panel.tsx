@@ -1,10 +1,10 @@
 import { Pause, PenLine, Play, Settings } from "lucide-react";
 import { Button } from "@ui/desktop/button";
+import { FloatingPanel } from "@ui/desktop/floating-panel";
 import { IconButton } from "@ui/desktop/icon-button";
 import { cx, type IconComponent, thinScroll } from "@ui/desktop/lib";
 import { List, ListItem } from "@ui/desktop/list-item";
 import { ProgressBar } from "@ui/desktop/progress-bar";
-import { floatingWindow } from "./floating-window";
 
 export type SyncedFile = {
   id: string;
@@ -45,14 +45,12 @@ export function TrayPanel({
       ? `正在同步 ${uploading.count} 个文件`
       : "都同步好了";
   return (
-    <main
-      className={cx(
-        "flex w-90 flex-col overflow-clip rounded-ui-xl bg-ui-bg-raised select-none",
-        floatingWindow,
-      )}
+    <FloatingPanel
+      role="main"
+      className="flex w-90 flex-col overflow-clip rounded-ui-xl select-none"
     >
       <div className="flex h-12 shrink-0 items-center gap-1 pr-3 pl-4">
-        <h1 className="min-w-0 flex-1 truncate text-ui-md font-semibold text-ui-text-primary">
+        <h1 className="min-w-0 flex-1 truncate text-ui-md font-ui-semibold text-ui-text-primary">
           {appName}
         </h1>
         <Button variant="ghost" size="sm" onClick={onOpenMain}>
@@ -103,6 +101,6 @@ export function TrayPanel({
           {paused ? "继续同步" : "暂停同步"}
         </Button>
       </div>
-    </main>
+    </FloatingPanel>
   );
 }

@@ -2,8 +2,8 @@
 
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { type Ref, useImperativeHandle, useRef } from "react";
-import { cx, focusInner, type IconComponent } from "../common/lib.ts";
+import { type ReactNode, type Ref, useImperativeHandle, useRef } from "react";
+import { cx, focusInner, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { ChoiceItem } from "../parts/choice-item.tsx";
 import { slideMotion } from "../parts/transitions.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
@@ -14,24 +14,29 @@ export type SegmentOption<Value extends string = string> = {
   value: Value;
   label: string;
   icon?: IconComponent;
+  /** 文字后面，一般放 Badge */
+  badge?: ReactNode;
   disabled?: boolean;
 };
 
 const LOOKS = {
-  panel: {
-    box: "min-h-8 rounded-ui-md bg-ui-bg-sunken p-0.5",
+  sunken: {
+    box: "min-h-ui-control-sm rounded-ui-md bg-ui-bg-sunken ground-ui-sunken p-0.5",
     /** 选中的那块离上下边多远 */
     inset: "inset-y-0.5",
     mark: "bg-ui-bg-raised shadow-ui-sm",
     markOff: "bg-ui-bg-raised",
+    /** 选中的那段里是什么底，写在字那一层上：底色是另外一块，滑过去的 */
+    ground: "ground-ui-raised",
     text: "text-ui-text-primary",
     segment: "min-w-0 px-3",
   },
-  page: {
-    box: "min-h-10 rounded-ui-lg bg-ui-bg-raised p-1 shadow-ui-sm",
+  elevated: {
+    box: "min-h-ui-control-md rounded-ui-lg bg-ui-bg-raised ground-ui-raised p-1 shadow-ui-sm",
     inset: "inset-y-1",
     mark: "bg-ui-brand-muted",
     markOff: "bg-ui-bg-disabled",
+    ground: "ground-ui-picked",
     text: "text-ui-brand-text",
     segment: "min-w-14 px-3",
   },
@@ -47,8 +52,8 @@ export type SegmentedControlProps<Value extends string> = {
   /** 一开始选中哪个，不写时是第一个没禁用的。选中的那段后来没有了，也回到它 */
   defaultValue?: NoInfer<Value>;
   onValueChange?: (value: Value) => void;
-  /** 白卡片里用 panel，直接放在窗口底色上用 page，和工具栏里的工具组一样高 */
-  on?: keyof typeof LOOKS;
+  /** sunken 是凹陷的底，高 32；elevated 是白底加影子，高 40，和工具栏里的工具组一样高 */
+  variant?: keyof typeof LOOKS;
   /** 只显示图标，名称用文字提示写出来 */
   iconOnly?: boolean;
   /** 放在表单里时写，提交时带上选中的 value */
@@ -66,7 +71,7 @@ export function SegmentedControl<Value extends string>({
   value,
   defaultValue,
   onValueChange,
-  on = "panel",
+  variant = "sunken",
   iconOnly = false,
   name,
   disabled = false,
@@ -92,7 +97,7 @@ export function SegmentedControl<Value extends string>({
     onValueChange?.(next);
   };
   const spot = useSelectedSpot(root, current);
-  const look = LOOKS[on];
+  const look = LOOKS[variant];
   const mark = cx(
     "rounded-ui-md forced-colors:outline",
     disabled ? look.markOff : look.mark,
@@ -107,7 +112,7 @@ export function SegmentedControl<Value extends string>({
       value={current}
       onValueChange={(next) => pick(next as Value)}
       disabled={disabled}
-      className={cx(
+      className={mergeClasses(
         "relative isolate inline-grid max-w-full auto-cols-fr grid-flow-col forced-colors:outline",
         look.box,
         className,
@@ -141,9 +146,9 @@ export function SegmentedControl<Value extends string>({
             className={cx(
               "flex cursor-default items-center justify-center gap-1.5 rounded-ui-md text-ui-sm whitespace-nowrap transition-colors duration-ui-fast select-none",
               "in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:text-ui-text-disabled",
-              iconOnly ? "min-w-8 px-2" : look.segment,
+              iconOnly ? "min-w-(--height-ui-control-sm) px-2" : look.segment,
               focusInner,
-              selected ? "font-semibold" : "font-medium",
+              selected ? cx("font-ui-semibold", look.ground) : "font-ui-medium",
               disabled || option.disabled
                 ? "text-ui-text-disabled"
                 : selected
@@ -157,11 +162,12 @@ export function SegmentedControl<Value extends string>({
               // 先占住加粗后的宽度，换选中时每一段都不会变宽变窄
               <span
                 data-text={option.label}
-                className="truncate after:invisible after:block after:h-0 after:overflow-hidden after:font-semibold after:content-[attr(data-text)]"
+                className="truncate after:invisible after:block after:h-0 after:overflow-hidden after:font-ui-semibold after:content-[attr(data-text)]"
               >
                 {option.label}
               </span>
             )}
+            {option.badge}
           </Radio.Root>
         );
         return (

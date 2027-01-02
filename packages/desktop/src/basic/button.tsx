@@ -1,7 +1,7 @@
 "use client";
 
 import { Button as BaseButton } from "@base-ui/react/button";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import {
   cx,
   focusOuter,
@@ -10,10 +10,12 @@ import {
   layerHover,
   lockedFill,
   lockedText,
+  mergeClasses,
 } from "../common/lib.ts";
+import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
 import { Spinner, type SpinnerProps } from "../feedback/spinner.tsx";
 
-export type ButtonVariant = "primary" | "secondary" | "elevated" | "ghost" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "md" | "sm" | "lg";
 
 type Look = {
@@ -33,23 +35,18 @@ const LOOKS: Record<ButtonVariant, Look> = {
     spinner: "inverse",
   },
   secondary: {
-    rest: "bg-ui-brand-muted text-ui-brand-text",
+    rest: "bg-(--ui-soft-bg) text-(color:--ui-soft-text) shadow-(--ui-soft-shadow)",
     live: softLive,
-    spinner: "brand",
-  },
-  elevated: {
-    rest: "bg-ui-bg-raised text-ui-text-primary shadow-ui-sm",
-    live: softLive,
-    spinner: "neutral",
+    spinner: "soft",
   },
   ghost: { rest: "text-ui-brand-text", live: softLive, spinner: "brand" },
   danger: { rest: "bg-ui-error-muted text-ui-error-text", live: softLive, spinner: "error" },
 };
 
 const SIZES: Record<ButtonSize, string> = {
-  md: "min-h-8 gap-2 rounded-ui-md px-4 text-ui-sm",
-  sm: "min-h-6 gap-1 rounded-ui-md px-2 text-ui-xs",
-  lg: "min-h-10 gap-2 rounded-ui-lg px-5 text-ui-md",
+  md: "min-h-ui-control-sm gap-2 rounded-ui-md px-4 text-ui-sm",
+  sm: "min-h-ui-control-xs gap-1 rounded-ui-md px-2 text-ui-xs",
+  lg: "min-h-ui-control-md gap-2 rounded-ui-lg px-5 text-ui-md",
 };
 
 type Shape = {
@@ -61,7 +58,7 @@ type Shape = {
 
 const shapeClass = (variant: ButtonVariant, size: ButtonSize) =>
   cx(
-    "inline-flex shrink-0 cursor-default items-center justify-center font-semibold whitespace-nowrap select-none",
+    "inline-flex shrink-0 cursor-default items-center justify-center font-ui-semibold whitespace-nowrap select-none",
     // 高对比度下没有底色，靠边框看出是按钮
     "forced-colors:border",
     SIZES[size],
@@ -70,32 +67,38 @@ const shapeClass = (variant: ButtonVariant, size: ButtonSize) =>
     variant !== "ghost" && lockedFill,
   );
 
-/** 长得像按钮的链接用它的类名，例如 <NavLink className={buttonClass()} href="/new">新建</NavLink> */
-export function buttonClass({ variant = "primary", size = "md", className }: Shape = {}) {
-  const look = LOOKS[variant];
-  return cx(shapeClass(variant, size), look.rest, look.live, className);
-}
+type Common = Shape & {
+  icon?: IconComponent;
+  /** 文字后面，例如向下的箭头 */
+  trailing?: ReactNode;
+  /** 进行中：图标换成转圈，不能再点，焦点还留在按钮上 */
+  loading?: boolean;
+  disabled?: boolean;
+  children?: ReactNode;
+};
 
-export type ButtonProps = Omit<
-  ComponentProps<typeof BaseButton>,
-  "className" | "style" | "focusableWhenDisabled"
-> &
-  Shape & {
-    icon?: IconComponent;
-    trailingIcon?: IconComponent;
-    /** 进行中：图标换成转圈，不能再点，焦点还留在按钮上 */
-    loading?: boolean;
-  };
+export type ButtonProps = Common &
+  (
+    | (Omit<ComponentProps<typeof BaseButton>, keyof Common | "style" | "focusableWhenDisabled"> & {
+        href?: undefined;
+        external?: undefined;
+      })
+    /** 点了是去别处的传 href，读屏念链接。打开外部网站的另外传 external */
+    | Omit<NavLinkProps, keyof Common | "style">
+  );
+
+/** 只能点、不跳转的按钮 */
+export type PlainButtonProps = Extract<ButtonProps, { href?: undefined }>;
 
 /**
  * 按钮 Button。一个窗口只放一个 primary。常规用 md；窗口底色上的工具栏、登录这类大留白页面用 lg；
- * 表格行内用 sm。白底的 elevated 只放在窗口底色上，白卡片里用 secondary
+ * 表格行内用 sm。secondary 在白卡片里是浅蓝的，直接放在窗口底色上、图片上时自己换成白底
  */
 export function Button({
   variant = "primary",
   size = "md",
   icon: Icon,
-  trailingIcon: TrailingIcon,
+  trailing,
   loading = false,
   disabled = false,
   className,
@@ -103,32 +106,45 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const look = LOOKS[variant];
-  return (
-    <BaseButton
-      {...rest}
-      disabled={disabled || loading}
-      focusableWhenDisabled={loading}
-      aria-busy={loading || undefined}
-      className={
-        disabled
-          ? cx(
-              shapeClass(variant, size),
-              "text-ui-text-disabled",
-              variant !== "ghost" && "bg-ui-bg-disabled",
-              className,
-            )
-          : loading
-            ? cx(shapeClass(variant, size), look.rest, className)
-            : buttonClass({ variant, size, className })
-      }
-    >
+  const classes = mergeClasses(
+    shapeClass(variant, size),
+    disabled
+      ? cx("text-ui-text-disabled", variant !== "ghost" && "bg-ui-bg-disabled")
+      : cx(look.rest, !loading && look.live),
+    className,
+  );
+  const content = (
+    <>
       {loading && !disabled ? (
         <Spinner size={16} tone={look.spinner} />
       ) : (
         Icon && <Icon size={16} className="shrink-0" />
       )}
       {children}
-      {TrailingIcon && <TrailingIcon size={16} className="shrink-0" />}
-    </BaseButton>
+      {trailing && <span className="inline-flex shrink-0">{trailing}</span>}
+    </>
+  );
+  if (rest.href === undefined)
+    return (
+      <BaseButton
+        {...rest}
+        disabled={disabled || loading}
+        focusableWhenDisabled={loading}
+        aria-busy={loading || undefined}
+        className={classes}
+      >
+        {content}
+      </BaseButton>
+    );
+  if (disabled || loading)
+    return (
+      <span role="link" aria-disabled aria-busy={loading || undefined} className={classes}>
+        {content}
+      </span>
+    );
+  return (
+    <NavLink {...rest} className={classes}>
+      {content}
+    </NavLink>
   );
 }

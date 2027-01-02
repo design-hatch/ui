@@ -1,6 +1,4 @@
-const BUTTON = 32;
-
-// 工具栏放不下时，哪几个收进“更多”。上面是图标按钮的宽，“更多”也这么宽。
+// 工具栏放不下时，哪几个收进“更多”。图标按钮的宽由界面量了传进来，“更多”和它一样宽。
 // 不依赖界面，测试直接加载这个文件
 
 /** 同一组里两个按钮之间 */
@@ -24,11 +22,21 @@ function countThatFit(widths: readonly number[], room: number, more: number): nu
   return first < 0 ? widths.length : first;
 }
 
+export type Room = {
+  /** 工具能用多宽 */
+  room: number;
+  /** 一个图标按钮多宽 */
+  button: number;
+};
+
 /** 标题行右边的一组工具，放在 room 这么宽的地方。pinned 的一直留着，排在“更多”后面 */
-export function fitTools<Tool extends { pinned?: boolean }>(tools: readonly Tool[], room: number) {
+export function fitTools<Tool extends { pinned?: boolean }>(
+  tools: readonly Tool[],
+  { room, button }: Room,
+) {
   const pinned = tools.filter((tool) => tool.pinned);
   const rest = tools.filter((tool) => !tool.pinned);
-  const each = BUTTON + GAP;
+  const each = button + GAP;
   const count = countThatFit(
     rest.map(() => each),
     room - (2 * PADDING - GAP) - pinned.length * each,
@@ -43,11 +51,11 @@ export function fitTools<Tool extends { pinned?: boolean }>(tools: readonly Tool
  */
 export function fitGroups<Tool, Group extends { tools?: readonly Tool[]; content?: unknown }>(
   groups: readonly Group[],
-  room: number,
+  { room, button }: Room,
   always = false,
 ) {
   const used = groups.filter(({ tools, content }) => tools?.length || content);
-  const more = BUTTON + EDGE;
+  const more = button + EDGE;
   let fixed = 2 * EDGE + (always ? more : 0);
   const tools = used.flatMap(({ tools = [], content }, at) => {
     const line = at > 0 ? DIVIDER : 0;
@@ -55,7 +63,7 @@ export function fitGroups<Tool, Group extends { tools?: readonly Tool[]; content
     return tools.map((tool, index) => ({
       tool,
       at,
-      width: BUTTON + (index > 0 || content ? GAP : line),
+      width: button + (index > 0 || content ? GAP : line),
     }));
   });
   const count = countThatFit(

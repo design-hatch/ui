@@ -2,7 +2,7 @@
 
 import { Check, RotateCw } from "lucide-react";
 import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
-import { cx, focusOuter, layer, layerHover } from "../common/lib.ts";
+import { cx, focusOuter, layer, layerHover, mergeClasses } from "../common/lib.ts";
 import {
   percentOf,
   progressProps,
@@ -53,7 +53,10 @@ export function ProgressRing({ onRetry, className, ...progress }: ProgressRingPr
       stroke="currentColor"
       className="absolute inset-0 -rotate-90"
     >
-      <circle {...RING} className={cx("text-ui-bg-sunken forced-colors:opacity-30", forced)} />
+      <circle
+        {...RING}
+        className={cx("text-(color:--ui-track-bg) forced-colors:opacity-30", forced)}
+      />
       <circle
         {...RING}
         strokeDasharray="102 110"
@@ -63,7 +66,7 @@ export function ProgressRing({ onRetry, className, ...progress }: ProgressRingPr
     </svg>
   );
   return (
-    <div className={cx("relative shrink-0", className)}>
+    <div className={mergeClasses("relative shrink-0", className)}>
       <div
         ref={root}
         {...(!retry && progressProps(progress))}
@@ -83,7 +86,7 @@ export function ProgressRing({ onRetry, className, ...progress }: ProgressRingPr
             ) : state === "error" ? (
               <StatusIcon tone="error" size={16} />
             ) : (
-              <span className="font-ui-number text-ui-2xs font-semibold text-ui-text-primary tabular-nums">
+              <span className="font-ui-number text-ui-2xs font-ui-semibold text-ui-text-primary tabular-nums">
                 {percentOf(value, state)}
               </span>
             )}

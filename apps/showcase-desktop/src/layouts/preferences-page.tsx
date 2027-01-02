@@ -1,13 +1,13 @@
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, SearchX } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useRef } from "react";
 import { Banner } from "@ui/desktop/banner";
 import { Button } from "@ui/desktop/button";
 import { confirm } from "@ui/desktop/dialog";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { PageState } from "@ui/desktop/page-state";
 import { HotkeyField, type TakenShortcut } from "@ui/desktop/hotkey-field";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { SelectField } from "@ui/desktop/select-field";
-import { SettingGroup, SettingRow } from "@ui/desktop/setting-row";
+import { ControlGroup, ControlRow } from "@ui/desktop/control-row";
 import { Switch } from "@ui/desktop/switch";
 import { Toolbar } from "@ui/desktop/toolbar";
 import { ContentColumn } from "./content-column";
@@ -84,16 +84,20 @@ export function PreferencesPage({
     const master = off && titleOf(categories, needs);
     const base = {
       title,
-      description,
+      // 不能改的原因不跟着变灰
+      description: master ? (
+        <span className="text-ui-text-tertiary">先打开“{master}”</span>
+      ) : (
+        description
+      ),
       disabled: off,
-      reason: master ? `先打开“${master}”` : undefined,
     };
-    if (setting.type === "value") return <SettingRow key={key} {...base} value={setting.text} />;
+    if (setting.type === "value") return <ControlRow key={key} {...base} trailing={setting.text} />;
     if (setting.type === "link")
-      return <SettingRow key={key} {...base} value={setting.text} onClick={() => onOpen(key)} />;
+      return <ControlRow key={key} {...base} trailing={setting.text} onClick={() => onOpen(key)} />;
     if (setting.type === "switch")
       return (
-        <SettingRow key={key} {...base}>
+        <ControlRow key={key} {...base}>
           {(control) => (
             <Switch
               {...control}
@@ -101,29 +105,29 @@ export function PreferencesPage({
               onCheckedChange={(on) => onChange(key, on)}
             />
           )}
-        </SettingRow>
+        </ControlRow>
       );
     if (setting.type === "select")
       return (
-        <SettingRow key={key} {...base}>
+        <ControlRow key={key} {...base}>
           <SelectField
             label={title}
-            labelHidden
+            hideLabel
             options={setting.options}
             value={(values[key] as string | undefined) ?? null}
             onValueChange={(value) => onChange(key, value)}
             disabled={off}
             className="w-40"
           />
-        </SettingRow>
+        </ControlRow>
       );
     const used = takenBefore(hotkeys, key);
     return (
       <div key={key} data-setting={key} className="contents">
-        <SettingRow {...base}>
+        <ControlRow {...base}>
           <HotkeyField
             label={title}
-            labelHidden
+            hideLabel
             value={values[key] as string | undefined}
             onValueChange={(value) => onChange(key, value)}
             everywhere={setting.everywhere}
@@ -132,16 +136,16 @@ export function PreferencesPage({
             onRecordingChange={onRecordingChange}
             className="w-50"
           />
-        </SettingRow>
+        </ControlRow>
       </div>
     );
   };
 
   const groups: ReactNode = word
     ? found.map(({ key, label, settings }) => (
-        <SettingGroup key={key} title={label}>
+        <ControlGroup key={key} title={label}>
           {settings.map(row)}
-        </SettingGroup>
+        </ControlGroup>
       ))
     : category?.sections.map(({ title, settings }, index) => (
         // 一个分类里的几组不会变
@@ -150,14 +154,14 @@ export function PreferencesPage({
             <Banner
               tone="warning"
               title="没有打开辅助功能，在其他应用里按不出来"
-              action={
+              actions={
                 <Button variant="ghost" size="sm" onClick={onAllowEverywhere}>
                   去设置
                 </Button>
               }
             />
           )}
-          <SettingGroup title={title}>{settings.map(row)}</SettingGroup>
+          <ControlGroup title={title}>{settings.map(row)}</ControlGroup>
         </Fragment>
       ));
 
@@ -167,7 +171,7 @@ export function PreferencesPage({
   const reset = () =>
     void confirm({
       title: "全部恢复默认？",
-      description: "你改过的快捷键会换回原来的。",
+      message: "你改过的快捷键会换回原来的。",
       primary: { label: "恢复默认", onClick: onResetHotkeys },
     });
 
@@ -177,14 +181,14 @@ export function PreferencesPage({
       toolbar={
         <Toolbar
           title={word ? `搜索“${word}”` : category?.label}
-          count={
+          badge={
             word
               ? `${found.reduce((sum, { settings }) => sum + settings.length, 0)} 项`
               : category?.note
           }
-          action={
+          actions={
             resettable && (
-              <Button variant="elevated" size="lg" icon={RotateCcw} onClick={reset}>
+              <Button variant="secondary" size="lg" icon={RotateCcw} onClick={reset}>
                 全部恢复默认
               </Button>
             )
@@ -194,11 +198,11 @@ export function PreferencesPage({
     >
       {word && found.length === 0 ? (
         <div className="flex flex-1 items-center">
-          <EmptyState
-            type="no-result"
+          <PageState
+            icon={SearchX}
             announce
             title={`没有找到“${word}”`}
-            description="换个词试试，例如“通知”“语言”。"
+            message="换个词试试，例如“通知”“语言”。"
           />
         </div>
       ) : (

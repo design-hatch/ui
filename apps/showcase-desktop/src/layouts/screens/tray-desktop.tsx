@@ -8,9 +8,9 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
-import { useFocusReturn } from "@ui/desktop/focus-return";
-import { isComposing } from "@ui/desktop/lib";
-import { useCloseOnBlur } from "@ui/desktop/platform";
+import { isComposing } from "@ui/base-web/composing";
+import { useFocusReturn } from "@ui/base-web/focus-return";
+import { useCloseOnBlur, useCloseOnPressOutside } from "@ui/desktop/platform";
 import { Toaster } from "@ui/desktop/toast";
 import { DesktopBackdrop } from "../../stage/desktop-backdrop";
 import { useFocusAcrossScreens } from "./use-focus-across-screens";
@@ -76,24 +76,12 @@ export function Dismissable({
 }) {
   const box = useRef<HTMLDivElement>(null);
   const focusReturn = useFocusReturn(box);
-  const latest = useRef(onClose);
-  useLayoutEffect(() => {
-    latest.current = onClose;
-  });
   useCloseOnBlur(true, onClose);
+  useCloseOnPressOutside(box, true, onClose);
   useEffect(() => {
     const element = box.current;
     // 里面没有自己拿焦点的，停在整块上，按 Esc 才有反应
     if (!element?.contains(document.activeElement)) element?.focus();
-    const press = ({ target }: PointerEvent) => {
-      // 从这里展开的菜单画在外面，这一下是给它的
-      if (document.querySelector("[data-floating][data-open]")) return;
-      // 点轻提示也不算点别处
-      if ((target as Element).closest('[aria-label="提示"]')) return;
-      if (!element?.contains(target as Node)) latest.current();
-    };
-    addEventListener("pointerdown", press, { capture: true });
-    return () => removeEventListener("pointerdown", press, { capture: true });
   }, []);
   const onKeyDown = (event: KeyboardEvent) => {
     // 菜单里按的 Esc 也会传到这里，它已经收起菜单了

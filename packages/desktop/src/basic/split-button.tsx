@@ -3,13 +3,13 @@
 import { Button as BaseButton } from "@base-ui/react/button";
 import { ChevronDown } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { Button, type ButtonProps } from "./button.tsx";
+import { Button, type PlainButtonProps } from "./button.tsx";
 import { DropdownMenu, type DropdownMenuProps } from "../window/dropdown-menu.tsx";
-import { cx, layer, layerHover, lockedFill, lockedText } from "../common/lib.ts";
+import { cx, layer, layerHover, lockedFill, lockedText, mergeClasses } from "../common/lib.ts";
 
 export type SplitButtonProps = Omit<
-  ButtonProps,
-  "variant" | "size" | "trailingIcon" | "children" | "className"
+  PlainButtonProps,
+  "variant" | "size" | "trailing" | "children" | "className"
 > & {
   /** 一个窗口只放一个 primary */
   variant?: "primary" | "secondary";
@@ -32,12 +32,15 @@ const ARROW = {
     /** 能点的时候才加：悬停、按下、菜单展开着 */
     live: "transition-colors duration-ui-fast hover:bg-ui-brand-solid-hover active:bg-ui-brand-solid-pressed data-popup-open:bg-ui-brand-solid-pressed",
   },
-  secondary: { rest: "bg-ui-brand-muted text-ui-brand-text", live: cx(layer, layerHover) },
+  secondary: {
+    rest: "bg-(--ui-soft-bg) text-(color:--ui-soft-text)",
+    live: cx(layer, layerHover),
+  },
 } as const;
 
 const SIZES = {
-  md: { main: "pr-3", arrow: "min-h-8 w-7 rounded-r-ui-md" },
-  lg: { main: "pr-4", arrow: "min-h-10 w-9 rounded-r-ui-lg" },
+  md: { box: "rounded-ui-md", main: "pr-3", arrow: "min-h-ui-control-sm w-7 rounded-r-ui-md" },
+  lg: { box: "rounded-ui-lg", main: "pr-4", arrow: "min-h-ui-control-md w-9 rounded-r-ui-lg" },
 } as const;
 
 /** 键盘焦点只框住那一半，画在里面、离边 2。靠中间的两个角小，outline 画不出来 */
@@ -81,7 +84,15 @@ export function SplitButton({
     <div
       role="group"
       aria-label={children}
-      className={cx("inline-flex shrink-0 gap-px", className)}
+      className={mergeClasses(
+        "inline-flex shrink-0 gap-px",
+        SIZES[size].box,
+        // 影子画在外面这一层，不然右半边的影子会盖在左半边上
+        variant === "secondary" &&
+          !disabled &&
+          "shadow-(--ui-soft-shadow) in-[fieldset:disabled]:shadow-none",
+        className,
+      )}
     >
       <Button
         {...rest}
@@ -89,7 +100,13 @@ export function SplitButton({
         size={size}
         disabled={disabled}
         loading={loading}
-        className={cx("rounded-r-none", SIZES[size].main, ring, RINGS[variant], CORNERS[size].main)}
+        className={cx(
+          "rounded-r-none shadow-none",
+          SIZES[size].main,
+          ring,
+          RINGS[variant],
+          CORNERS[size].main,
+        )}
       >
         {children}
       </Button>

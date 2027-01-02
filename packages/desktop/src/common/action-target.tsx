@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode, Ref } from "react";
-import { cx } from "./lib.ts";
+import { mergeClasses } from "./lib.ts";
 import { NavLink } from "./nav-link.tsx";
 
 /** 点了以后做什么：跳转传 href，别的传 onClick。跳转前还要做点什么时两个都传，例如标为已读 */
@@ -58,7 +58,7 @@ export function ActionTarget({
         onClick={onClick}
         aria-current={current || undefined}
         aria-pressed={pressed}
-        className={cx("text-left", className)}
+        className={mergeClasses("text-left", className)}
       >
         {children}
       </button>

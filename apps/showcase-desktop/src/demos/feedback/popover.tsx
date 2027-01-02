@@ -1,5 +1,6 @@
 import { Bell, Link2, Settings } from "lucide-react";
 import { useState } from "react";
+import { Badge } from "@ui/desktop/badge";
 import { ActionRow } from "@ui/desktop/action-row";
 import { Button } from "@ui/desktop/button";
 import { IconButton } from "@ui/desktop/icon-button";
@@ -18,7 +19,7 @@ function PopoverFilter() {
       <Popover
         title="筛选"
         trigger={<Button variant="secondary">筛选</Button>}
-        action={
+        trailing={
           <Button variant="ghost" size="sm" onClick={() => setDraft([])}>
             清空
           </Button>
@@ -98,22 +99,22 @@ export function PopoverDemo() {
           </div>
         </Popover>
         <Popover
-          bare
           aria-label="通知"
+          classNames={{ panel: "w-auto rounded-ui-xl", content: "gap-0 overflow-hidden p-0" }}
           side="right"
           align="end"
           sideOffset={8}
-          trigger={<IconButton icon={Bell} label="通知" dot />}
+          trigger={<IconButton icon={Bell} label="通知" badge={<Badge />} />}
         >
           <div className="flex h-130 min-h-0 w-94 flex-col">
             <div className="flex h-12 shrink-0 items-center gap-1 border-b border-ui-border-default pr-3 pl-4">
-              <PopoverTitle className="flex-1 text-ui-lg font-semibold">通知</PopoverTitle>
+              <PopoverTitle className="flex-1 text-ui-lg font-ui-semibold">通知</PopoverTitle>
               <Button variant="ghost" size="sm">
                 全部标为已读
               </Button>
               <IconButton icon={Settings} label="通知设置" size="sm" />
             </div>
-            <ul className="relative min-h-0 flex-1 overflow-y-auto p-2 text-ui-sm">
+            <ul className="relative min-h-0 flex-1 overflow-y-auto p-2 text-ui-sm text-ui-text-primary">
               {Array.from({ length: 24 }, (_, index) => (
                 <li key={index} className="flex min-h-10 items-center px-3">
                   第 {index + 1} 条通知

@@ -12,14 +12,13 @@ import {
   useRef,
   useState,
 } from "react";
-import { Avatar } from "./avatar.tsx";
 import { Checkbox } from "../form/checkbox.tsx";
-import { EmptyState } from "../feedback/empty-state.tsx";
-import { contentSelected, cx, type IconComponent, layer } from "../common/lib.ts";
+import { cx, type IconComponent, layer, mergeClasses } from "../common/lib.ts";
+import { contentSelected } from "../parts/selected.ts";
 import { CheckMark } from "../parts/check-mark.tsx";
-import { FileLabel } from "../parts/file-label.tsx";
-import { itemActions, itemDrop, itemFocus, itemPicked } from "../parts/item-look.ts";
-import { RenameField, type RenameFieldProps } from "../parts/rename-field.tsx";
+import { FileLabel } from "../common/file-label.tsx";
+import { itemActions, itemDrop, itemFocus, itemPicked, itemRename } from "../parts/item-look.ts";
+import { RenameField, type RenameFieldProps } from "../common/rename-field.tsx";
 import { SelectionBand } from "../parts/selection-band.tsx";
 import {
   columnWidths,
@@ -50,13 +49,23 @@ export type TableColumn<Row> = {
   sortFirst?: "asc" | "desc";
   /** 次要的列，表格变窄时从后往前先藏。都放不下时，不标的也会从后往前藏，名称一直留着 */
   minor?: boolean;
-  /** 这一格放什么：NameCell、PersonCell、Tag，或者一段字。没有值时返回 null，会写“—” */
+  /**
+   * 这一格放什么：NameCell、Tag、头像加姓名，或者一段字。没有值时返回 null，会写“—”。
+   * 不能选的行，放的东西整个变淡、字换成禁用的颜色：单独的一段字写上 data-plain，不然会淡两次
+   */
   render: (row: Row) => ReactNode;
 };
 
 export type TableSort = { key: string; direction: "asc" | "desc" };
 /** 拖过的列各多宽，键是列的 key。没拖过的不在里面 */
 export type TableWidths = Readonly<Record<string, number>>;
+
+export type TableClassNames = {
+  /** 表头的每一格，复选框和操作那两格不算 */
+  head?: string;
+  /** 每一行的每一格，同上。左右的留白两处要一起改，才对得齐 */
+  cell?: string;
+};
 
 export type TableProps<Row> = CollectionProps & {
   columns: readonly TableColumn<Row>[];
@@ -81,18 +90,21 @@ export type TableProps<Row> = CollectionProps & {
   actions?: (row: Row) => ReactNode;
   /** 内容很多时用 sm：一行 36，平时 44 */
   density?: "md" | "sm";
+  /** 改了单元格的字号、留白，不是 44 或 36 高时写。只画看得见的几行，要先知道一行多高 */
+  rowHeight?: number;
   /** 拖过的列宽，要记住时传。不传就自己管，关掉就没了 */
   widths?: TableWidths;
   /** 松手以后叫一次，双击按内容调好时也叫 */
   onWidthsChange?: (widths: TableWidths) => void;
   /** 首次加载，画骨架，最多 20 行。刷新时不要传，留着旧内容 */
   loading?: boolean;
-  /** 没有数据时放什么，默认是小的 EmptyState */
+  /** 没有数据时放什么，一般是 size="sm" 的 PageState */
   empty?: ReactNode;
   /** 铺满一张白卡片时传：四周留白，滚动条贴着卡片的边 */
-  inset?: boolean;
-  /** 只用来排布，例如 min-h-0 flex-1。高度定了，行才在里面滚动，表头不动 */
+  padded?: boolean;
+  /** 高度定了，例如 min-h-0 flex-1，行才在里面滚动，表头不动 */
   className?: string;
+  classNames?: TableClassNames;
 } & Omit<ComponentProps<"div">, keyof CollectionProps | "children" | "role">;
 
 /** 名称那一格要知道的：是不是文件夹，是不是正在改名 */
@@ -111,7 +123,7 @@ const LOADING_ROWS = 20;
 const LOADING_MIN = 3;
 /** 骨架里名称的条多宽，三行一轮 */
 const LOADING_NAMES = ["w-40", "w-50", "w-30"] as const;
-/** 小的 EmptyState 有多高 */
+/** 空着的时候留多高，放得下小的 PageState */
 const EMPTY = 160;
 
 /**
@@ -130,22 +142,24 @@ export function Table<Row>({
   checkboxes = true,
   actions,
   density = "md",
+  rowHeight = HEIGHTS[density],
   widths: controlled,
   onWidthsChange,
   loading = false,
   empty,
-  inset = false,
+  padded = false,
   className,
+  classNames = {},
   ref,
   ...props
 }: TableProps<Row>) {
   const [options, rest] = splitCollection(props);
   const { onSelectedChange, multiple = true } = options;
-  const height = HEIGHTS[density];
+  const height = rowHeight;
   const boxes = checkboxes && multiple && onSelectedChange !== undefined;
-  const side = inset ? SIDE : 0;
+  const side = padded ? SIDE : 0;
   /** 吸在顶上的有多高 */
-  const cover = HEADER + (inset ? TOP : 0);
+  const headerHeight = HEADER + (padded ? TOP : 0);
   const box = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => box.current as HTMLDivElement, []);
   const viewport = useRef<HTMLDivElement>(null);
@@ -163,10 +177,10 @@ export function Table<Row>({
     [loading, rows, rowKey, rowLabel, rowDisabled, rowFolder],
   );
   const shape = useMemo(
-    () => ({ height, gap: GAP, top: cover + GAP, side, bottom: side }),
-    [height, cover, side],
+    () => ({ height, gap: GAP, top: headerHeight + GAP, side, bottom: side }),
+    [height, headerHeight, side],
   );
-  const collection = useCollection({ ...options, items, shape, cover, root: box, body });
+  const collection = useCollection({ ...options, items, shape, headerHeight, root: box, body });
   const filled = items.length > 0;
 
   const [ownWidths, setOwnWidths] = useState<TableWidths>({});
@@ -226,8 +240,8 @@ export function Table<Row>({
       moving.current = done ? null : next;
       if (done) return changeWidths(next);
       const { scrollTop = 0, clientHeight = 0 } = viewport.current ?? {};
-      const end = Math.min(clientHeight, collection.height - scrollTop - (inset ? SIDE : 0));
-      box.current?.style.setProperty("--table-line", `${end - (inset ? TOP : 0)}px`);
+      const end = Math.min(clientHeight, collection.height - scrollTop - (padded ? SIDE : 0));
+      box.current?.style.setProperty("--table-line", `${end - (padded ? TOP : 0)}px`);
       place(next);
     },
     cancel: () => {
@@ -262,14 +276,17 @@ export function Table<Row>({
       // 先改好选中，外面的右键菜单再打开
       {...mergeProps<"div">(rest, collection.root)}
       // isolate：表头的层级只在表格里面算，不盖住外面的放置区
-      className={cx("group/table relative isolate flex min-w-0 flex-col outline-none", className)}
+      className={mergeClasses(
+        "group/table relative isolate flex min-w-0 flex-col outline-none",
+        className,
+      )}
     >
       <span role="status" className="sr-only">
         {loading ? "正在加载" : spoken}
       </span>
       <ScrollArea
         className="min-h-0 flex-1"
-        coverTop={cover}
+        insetTop={headerHeight}
         focusable={false}
         viewportRef={viewport}
       >
@@ -279,11 +296,11 @@ export function Table<Row>({
           aria-busy={loading || undefined}
           // 表头也算一行
           aria-rowcount={loading ? undefined : items.length + 1}
-          className={cx("relative outline-none", inset && "px-2")}
+          className={cx("relative outline-none", padded && "px-2")}
           style={{
             height: filled
               ? collection.height
-              : cover + (loading ? LOADING_MIN * (height + GAP) : EMPTY),
+              : headerHeight + (loading ? LOADING_MIN * (height + GAP) : EMPTY),
           }}
         >
           <div
@@ -298,7 +315,7 @@ export function Table<Row>({
             }}
             className={cx(
               "sticky top-0 z-10 rounded-t-[inherit] bg-ui-bg-surface",
-              inset && "-mx-2 px-2 pt-1",
+              padded && "-mx-2 px-2 pt-1",
             )}
           >
             <TableHeader
@@ -307,6 +324,7 @@ export function Table<Row>({
               onSortChange={onSortChange && changeSort}
               resize={resize}
               actions={actions !== undefined}
+              className={classNames.head}
               select={
                 boxes ? (
                   <Checkbox
@@ -355,7 +373,7 @@ export function Table<Row>({
                     row.dropping
                       ? itemDrop
                       : row.rename
-                        ? "bg-ui-brand-muted"
+                        ? itemRename
                         : picked
                           ? contentSelected
                           : !disabled && "hover:after:bg-ui-bg-hover",
@@ -378,13 +396,14 @@ export function Table<Row>({
                         key={column.key}
                         role={named ? "rowheader" : "gridcell"}
                         data-column={column.key}
-                        className={cx(
+                        className={mergeClasses(
                           "flex min-w-0 items-center gap-2 overflow-hidden px-3",
                           column.align === "right" && "justify-end",
                           // 文字已经换成禁用色，标签、头像这些有颜色的再变淡
                           disabled && "*:not-data-plain:opacity-50",
                           column.numeric &&
                             cx("font-ui-number", !disabled && "text-ui-text-secondary"),
+                          classNames.cell,
                         )}
                       >
                         {named && text ? (
@@ -450,11 +469,11 @@ export function Table<Row>({
           data-collection-off={loading ? "" : undefined}
           className={cx(
             "absolute bottom-0 overflow-hidden",
-            inset ? "inset-x-2 after:bottom-2" : "inset-x-0 after:bottom-0",
+            padded ? "inset-x-2 after:bottom-2" : "inset-x-0 after:bottom-0",
             // 空的表格也能停上来粘贴。描边画在这里，画在外面会被表头盖住一截
             "after:pointer-events-none after:absolute after:inset-x-0 after:top-0 after:rounded-ui-md after:-outline-offset-2 after:outline-ui-border-focus not-in-data-pointer:group-focus-visible/table:after:outline-2 not-in-data-pointer:group-has-[[role=grid]:focus-visible]/table:after:outline-2",
           )}
-          style={{ top: cover }}
+          style={{ top: headerHeight }}
         >
           {loading ? (
             Array.from({ length: LOADING_ROWS }, (_, index) => (
@@ -472,9 +491,10 @@ export function Table<Row>({
                 {shown.map(({ key, align, width = 0 }) => (
                   <span
                     key={key}
-                    className={cx(
+                    className={mergeClasses(
                       "flex min-w-0 items-center gap-2 px-3",
                       align === "right" && "justify-end",
+                      classNames.cell,
                     )}
                   >
                     {key === stretch ? (
@@ -506,15 +526,7 @@ export function Table<Row>({
               </div>
             ))
           ) : (
-            <div className="flex size-full items-center justify-center overflow-auto">
-              {empty ?? (
-                <EmptyState
-                  size="sm"
-                  title="还没有内容"
-                  description="新建或拖入文件后会显示在这里"
-                />
-              )}
-            </div>
+            <div className="flex size-full items-center justify-center overflow-auto">{empty}</div>
           )}
         </div>
       )}
@@ -550,20 +562,10 @@ export function NameCell({ icon: Icon, children }: { icon?: IconComponent; child
       {rename ? (
         <RenameField {...rename} />
       ) : (
-        <span data-plain data-name="" className="flex min-w-0 font-medium">
+        <span data-plain data-name="" className="flex min-w-0 font-ui-medium">
           <FileLabel name={children} folder={folder} />
         </span>
       )}
     </>
   );
 }
-
-/** 人这一格：头像和姓名 */
-export const PersonCell = ({ name, src }: { name: string; src?: string }) => (
-  <>
-    <Avatar size="sm" name={name} src={src} />
-    <span data-plain className="truncate">
-      {name}
-    </span>
-  </>
-);

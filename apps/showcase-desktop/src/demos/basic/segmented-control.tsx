@@ -29,7 +29,7 @@ export function SegmentedControlDemo() {
   const [align, setAlign] = useState<string | null>(null);
   return (
     <>
-      <div className="flex flex-col gap-4 rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm">
+      <div className="flex flex-col gap-4 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm">
         <Row label="卡片里">
           {[2, 3, 4].map((count) => (
             <SegmentedControl
@@ -102,16 +102,16 @@ export function SegmentedControlDemo() {
         {[2, 3, 4].map((count) => (
           <SegmentedControl
             key={count}
-            on="page"
+            variant="elevated"
             label={`${count} 段`}
             options={SEGMENTED_OPTIONS.slice(0, count)}
           />
         ))}
       </Row>
       <Row label="只有图标">
-        <SegmentedControl on="page" label="视图" options={SEGMENTED_VIEWS} iconOnly />
-        <SegmentedControl on="page" label="视图" options={SEGMENTED_VIEWS} />
-        <SegmentedControl on="page" label="禁用" options={SEGMENTED_VIEWS} disabled />
+        <SegmentedControl variant="elevated" label="视图" options={SEGMENTED_VIEWS} iconOnly />
+        <SegmentedControl variant="elevated" label="视图" options={SEGMENTED_VIEWS} />
+        <SegmentedControl variant="elevated" label="禁用" options={SEGMENTED_VIEWS} disabled />
       </Row>
     </>
   );

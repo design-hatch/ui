@@ -12,8 +12,9 @@ import {
   useRef,
   useState,
 } from "react";
+import { isComposing } from "@ui/base-web/composing";
 import { ContextMenu } from "@ui/desktop/context-menu";
-import { cx, isComposing } from "@ui/desktop/lib";
+import { cx } from "@ui/desktop/lib";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { toast } from "@ui/desktop/toast";
 import type { ToolAnchor } from "@ui/desktop/toolbar";

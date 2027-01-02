@@ -2,10 +2,11 @@
 
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Dialog } from "@base-ui/react/dialog";
+import { isComposing } from "@ui/base-web/composing";
 import { Search } from "lucide-react";
 import { memo, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Kbd } from "../basic/kbd.tsx";
-import { cx, type IconComponent, isComposing, noDrag, thinScroll } from "../common/lib.ts";
+import { cx, type IconComponent, mergeClasses, noDrag, thinScroll } from "../common/lib.ts";
 import { NavLink } from "../common/nav-link.tsx";
 import { searchCommands, sinkDisabled } from "../parts/command-search.ts";
 import { useDialogFocus } from "../parts/dialog-focus.ts";
@@ -28,7 +29,7 @@ export type CommandItem = {
   value: string;
   label: string;
   /** 写在名称右边，例如文件在哪个文件夹 */
-  detail?: string;
+  description?: string;
   icon?: IconComponent;
   /** 只负责写出来，按键由页面的命令表接 */
   shortcut?: Shortcut;
@@ -61,14 +62,27 @@ export type CommandPaletteProps = {
   loading?: boolean;
   /** 没搜成时写原因，代替结果，例如“没有连上网络，搜不了云端的文件” */
   error?: string;
-  /** 没找到时的建议 */
+  /** 一个字都没写、也没有最近使用的可以放时 */
+  idleText?: string;
+  loadingText?: string;
+  /** 没找到时写的一句，和下面的建议 */
+  emptyText?: (query: string) => string;
   emptyHint?: string;
+  /** 最下面 ↑↓ 和回车旁边的字 */
+  selectLabel?: string;
+  runLabel?: string;
+  classNames?: {
+    /** 搜索框和结果外面那一层，没有底色。默认宽 600、离顶上 96 */
+    panel?: string;
+    /** 一条命令 */
+    item?: string;
+  };
 };
 
 /** 停下来多久才搜，单位毫秒 */
 const PAUSE = 300;
 
-const card = cx("rounded-ui-xl bg-ui-bg-raised", floatingShadow, noDrag);
+const card = cx("rounded-ui-xl bg-ui-bg-raised ground-ui-raised", floatingShadow, noDrag);
 /** 外框是透明的，点两张卡片中间的空当等于点遮罩；正在关的时候都点不到 */
 const touch = "pointer-events-auto in-data-ending-style:pointer-events-none";
 
@@ -118,10 +132,11 @@ export function CommandPalette(props: CommandPaletteProps) {
               // 点标题、提示这些地方，光标还在输入框里
               if (!(event.target instanceof HTMLInputElement)) event.preventDefault();
             }}
-            className={cx(
+            className={mergeClasses(
               // 上边不动，结果变多变少时只往下长
               "absolute top-24 left-1/2 z-50 flex max-h-[calc(100%-120px)] w-150 max-w-[calc(100%-48px)] -translate-x-1/2 flex-col gap-3 outline-none",
               centerMotion,
+              props.classNames?.panel,
             )}
           >
             <Content {...props} latest={latest} />
@@ -143,7 +158,13 @@ const Content = memo(
     onSearch,
     loading = false,
     error,
+    idleText = "输入文字开始搜索",
+    loadingText = "正在搜索",
+    emptyText = (text) => `没有找到“${text}”`,
     emptyHint = "换个说法试试",
+    selectLabel = "选择",
+    runLabel = "执行",
+    classNames,
     defaultQuery = "",
     latest,
   }: ContentProps) {
@@ -242,13 +263,13 @@ const Content = memo(
             {shown.length === 0 && (
               <div className="flex min-h-34 flex-col items-center justify-center gap-1 px-6 text-center wrap-anywhere">
                 {busy ? (
-                  <Note title="正在搜索" />
+                  <Note title={loadingText} />
                 ) : error ? (
                   <Note title={error} />
                 ) : written ? (
-                  <Note title={`没有找到“${keyword.trim()}”`} hint={emptyHint} />
+                  <Note title={emptyText(keyword.trim())} hint={emptyHint} />
                 ) : (
-                  <Note title="输入文字开始搜索" />
+                  <Note title={idleText} />
                 )}
               </div>
             )}
@@ -274,7 +295,7 @@ const Content = memo(
                     render={item.href === undefined ? undefined : <NavLink href={item.href} />}
                     onClick={() => run(item)}
                     // 回到一组的第一项时，标题也露出来
-                    className={cx(row, at === 0 && "scroll-mt-9")}
+                    className={mergeClasses(row, at === 0 && "scroll-mt-9", classNames?.item)}
                   >
                     <Line {...item} />
                   </Autocomplete.Item>
@@ -288,11 +309,11 @@ const Content = memo(
           >
             <span className="flex items-center gap-1.5">
               <Kbd shortcut="↑↓" />
-              选择
+              {selectLabel}
             </span>
             <span className="flex items-center gap-1.5">
               <Kbd shortcut="enter" />
-              执行
+              {runLabel}
             </span>
           </div>
         </div>
@@ -341,7 +362,7 @@ const row = cx(
 
 const quiet = "group-data-disabled/item:text-ui-text-disabled";
 
-const Line = ({ icon: Icon, label, detail, shortcut }: CommandItem) => (
+const Line = ({ icon: Icon, label, description, shortcut }: CommandItem) => (
   <>
     {Icon && (
       <Icon
@@ -352,16 +373,16 @@ const Line = ({ icon: Icon, label, detail, shortcut }: CommandItem) => (
         )}
       />
     )}
-    <span className="min-w-0 truncate font-medium">{label}</span>
+    <span className="min-w-0 truncate font-ui-medium">{label}</span>
     {/* 名称很长时，说明也留得下几个字 */}
     <span
       className={cx(
         "flex-1 truncate text-ui-xs text-ui-text-tertiary",
-        detail ? "min-w-16" : "min-w-0",
+        description ? "min-w-16" : "min-w-0",
         quiet,
       )}
     >
-      {detail}
+      {description}
     </span>
     {shortcut && <Kbd shortcut={shortcut} type="plain" className={quiet} />}
   </>
@@ -369,7 +390,7 @@ const Line = ({ icon: Icon, label, detail, shortcut }: CommandItem) => (
 
 const Note = ({ title, hint }: { title: string; hint?: string }) => (
   <>
-    <span className="text-ui-sm font-medium text-ui-text-primary">{title}</span>
+    <span className="text-ui-sm font-ui-medium text-ui-text-primary">{title}</span>
     {hint && <span className="text-ui-xs text-ui-text-secondary">{hint}</span>}
   </>
 );

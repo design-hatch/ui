@@ -1,11 +1,12 @@
 import { AtSign, Image, Paperclip, PenLine, Smile } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { DropdownMenu, MenuChoices } from "@ui/desktop/dropdown-menu";
+import { FloatingPanel } from "@ui/desktop/floating-panel";
 import { IconButton } from "@ui/desktop/icon-button";
 import { cx, dragArea, focusOuter, layer, layerHover, noDrag } from "@ui/desktop/lib";
-import { MessageInput } from "@ui/desktop/message-input";
+import { useDragRegion } from "@ui/desktop/platform";
 import { Tag } from "@ui/desktop/tag";
-import { floatingWindow } from "./floating-window";
+import { MessageInput } from "../components/message-input";
 
 const TOOLS = [
   { icon: Paperclip, label: "文件" },
@@ -53,15 +54,10 @@ export function QuickEntry({
   }, []);
   const label = places.find(({ value }) => value === place)?.label ?? place;
   return (
-    <main
-      className={cx(
-        "flex w-140 flex-col gap-3 rounded-ui-2xl bg-ui-bg-raised p-4 select-none",
-        floatingWindow,
-      )}
-    >
-      <div data-tauri-drag-region="deep" className={cx("flex items-center gap-2", dragArea)}>
+    <FloatingPanel role="main" className="flex w-140 flex-col gap-3 rounded-ui-2xl p-4 select-none">
+      <div {...useDragRegion()} className={cx("flex items-center gap-2", dragArea)}>
         <PenLine size={16} className="shrink-0 text-ui-brand-text" />
-        <h1 className="flex-1 text-ui-sm font-semibold text-ui-text-primary">快速输入</h1>
+        <h1 className="flex-1 text-ui-sm font-ui-semibold text-ui-text-primary">快速输入</h1>
         <span aria-hidden className="text-ui-xs text-ui-text-secondary">
           存到
         </span>
@@ -90,7 +86,7 @@ export function QuickEntry({
       </div>
       <MessageInput
         ref={input}
-        aria-label="要记下的内容"
+        label="要记下的内容"
         hint="回车保存"
         sendLabel="保存"
         value={text}
@@ -102,6 +98,6 @@ export function QuickEntry({
           <IconButton key={tool.label} {...tool} size="sm" tooltip="top" onClick={onMore} />
         ))}
       />
-    </main>
+    </FloatingPanel>
   );
 }

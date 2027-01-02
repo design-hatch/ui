@@ -2,8 +2,9 @@ import { Ellipsis } from "lucide-react";
 import type { ReactNode } from "react";
 import { DropdownMenu } from "@ui/desktop/dropdown-menu";
 import { IconButton } from "@ui/desktop/icon-button";
-import { NameCell, PersonCell, Table, type TableColumn, type TableProps } from "@ui/desktop/table";
+import { NameCell, Table, type TableColumn, type TableProps } from "@ui/desktop/table";
 import { Tag } from "@ui/desktop/tag";
+import { PersonCell } from "../components/person-cell";
 import {
   type DocumentItem,
   type DocumentSort,
@@ -86,7 +87,7 @@ export function InboxTable({
   return (
     <Table
       {...listProps(view)}
-      inset
+      padded
       className="min-h-0 flex-1"
       columns={columnsAt(now)}
       widths={widths}

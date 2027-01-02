@@ -3,7 +3,8 @@ import { ComboBox } from "@ui/desktop/combo-box";
 import { Row } from "../../row";
 import { CITIES, CITY_GROUPS } from "../../samples/canvas-cities";
 
-const COMBO_CARD = "grid w-full max-w-200 grid-cols-3 gap-6 rounded-ui-xl bg-ui-bg-surface p-6";
+const COMBO_CARD =
+  "grid w-full max-w-200 grid-cols-3 gap-6 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6";
 const COMBO_TEXT = { label: "城市", description: "可以输入拼音", options: CITIES };
 const COMBO_MISMATCH = "没有这个城市，请从列表里选";
 const COMBO_MANY = ["shanghai", "hangzhou", "nanjing", "suzhou", "chengdu"];
@@ -93,7 +94,7 @@ export function ComboBoxDemo() {
         </form>
       </Row>
       <Row label="窗口底色上">
-        <ComboBox label="城市" labelHidden on="page" options={CITIES} />
+        <ComboBox label="城市" hideLabel options={CITIES} />
       </Row>
     </>
   );

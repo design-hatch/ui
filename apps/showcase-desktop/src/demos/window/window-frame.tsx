@@ -1,22 +1,23 @@
 import { ArrowUpDown, CloudCheck, ListFilter, PanelLeft, PanelRight, Plus } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { BrandLogo } from "@ui/desktop/brand-logo";
+import { Badge } from "@ui/desktop/badge";
 import { Button } from "@ui/desktop/button";
 import { MenuItem } from "@ui/desktop/dropdown-menu";
 import { IconButton } from "@ui/desktop/icon-button";
 import { MenuBar } from "@ui/desktop/menu-bar";
-import type { Platform } from "@ui/desktop/platform";
+import { type Platform, usePlatform } from "@ui/desktop/platform";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { SearchField } from "@ui/desktop/search-field";
-import { Sidebar } from "@ui/desktop/sidebar";
+import { Sidebar, SidebarGroup, SidebarItem, SidebarSearch } from "@ui/desktop/sidebar";
 import { Splitter } from "@ui/desktop/splitter";
 import { StatusBar, StatusBarItem } from "@ui/desktop/status-bar";
 import { BackForward, TitleBar } from "@ui/desktop/title-bar";
 import { Toolbar } from "@ui/desktop/toolbar";
 import { WindowFrame, type WindowFrameProps } from "@ui/desktop/window-frame";
+import { BrandLogo } from "../../components/brand-logo";
 import { NAVIGATION } from "../../samples/navigation";
 
-const windowFrameCard = "rounded-ui-xl bg-ui-bg-surface shadow-ui-sm";
+const windowFrameCard = "rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm";
 
 const WindowFrameMenus = () => (
   <MenuBar
@@ -59,11 +60,25 @@ function WindowFrameApp({ platform }: { platform: Platform }) {
   const [maximized, setMaximized] = useState(false);
   const merged = mac && sidebar;
   const title = NAVIGATION.flatMap(({ items = [] }) => items).find(({ key }) => key === current);
+  const groups = NAVIGATION.map(({ key, label, items = [] }) => (
+    <SidebarGroup key={key} title={label}>
+      {items.map((item) => (
+        <SidebarItem
+          key={item.key}
+          icon={item.icon}
+          selected={item.key === current}
+          onClick={() => setCurrent(item.key)}
+          badge={item.count && <Badge tone="neutral" count={item.count} />}
+        >
+          {item.label}
+        </SidebarItem>
+      ))}
+    </SidebarGroup>
+  ));
   const toggle = (
     <IconButton
       icon={PanelLeft}
       label={sidebar ? "隐藏侧边栏" : "显示侧边栏"}
-      dim
       onClick={() => setSidebar(!sidebar)}
     />
   );
@@ -75,11 +90,19 @@ function WindowFrameApp({ platform }: { platform: Platform }) {
       titleBar={
         !merged && (
           <TitleBar
-            icon={<BrandLogo type="mark" size={16} />}
-            nav={<BackForward onBack={() => {}} />}
-            search={<SearchField on="page" placeholder="搜索" />}
-            end={toggle}
-          />
+            leading={
+              <>
+                {platform === "windows" && <BrandLogo type="mark" size={16} />}
+                <BackForward onBack={() => {}} />
+              </>
+            }
+            trailing={toggle}
+          >
+            <SearchField
+              placeholder="搜索"
+              className={platform === "mac" ? "w-70" : "w-60 @max-[750px]/window:w-50"}
+            />
+          </TitleBar>
         )
       }
       menuBar={<WindowFrameMenus />}
@@ -89,13 +112,19 @@ function WindowFrameApp({ platform }: { platform: Platform }) {
         <>
           <Sidebar
             id={`window-frame-sidebar-${platform}`}
-            groups={NAVIGATION}
-            current={current}
-            onSelect={setCurrent}
             width={left}
-            nav={merged && toggle}
-            search={merged && <SearchField placeholder="搜索" />}
-          />
+            titleBar={merged && toggle}
+            header={
+              merged && (
+                <SidebarSearch>
+                  <SearchField placeholder="搜索" />
+                </SidebarSearch>
+              )
+            }
+            pinned={groups[0]}
+          >
+            {groups.slice(1)}
+          </Sidebar>
           <Splitter
             label="侧边栏宽度"
             controls={`window-frame-sidebar-${platform}`}
@@ -110,7 +139,7 @@ function WindowFrameApp({ platform }: { platform: Platform }) {
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <Toolbar
           title={title?.label}
-          count={128}
+          badge={128}
           tools={[
             { key: "filter", icon: ListFilter, label: "筛选" },
             { key: "sort", icon: ArrowUpDown, label: "排序" },
@@ -123,7 +152,7 @@ function WindowFrameApp({ platform }: { platform: Platform }) {
               pinned: true,
             },
           ]}
-          action={
+          actions={
             <Button size="lg" icon={Plus}>
               新建
             </Button>
@@ -139,7 +168,7 @@ function WindowFrameApp({ platform }: { platform: Platform }) {
               ))}
             </ul>
           </ScrollArea>
-          <StatusBar end={<StatusBarItem icon={CloudCheck}>已同步</StatusBarItem>}>
+          <StatusBar trailing={<StatusBarItem icon={CloudCheck}>已同步</StatusBarItem>}>
             <StatusBarItem>128 项</StatusBarItem>
           </StatusBar>
         </section>
@@ -169,8 +198,14 @@ function WindowFrameApp({ platform }: { platform: Platform }) {
   );
 }
 
+/** macOS 的标题栏里不放应用图标 */
+function WindowTitle() {
+  const mac = usePlatform() === "mac";
+  return <TitleBar title="窗口标题" leading={!mac && <BrandLogo type="mark" size={16} />} />;
+}
+
 export function WindowFrameDemo() {
-  const title = <TitleBar title="窗口标题" icon={<BrandLogo type="mark" size={16} />} />;
+  const title = <WindowTitle />;
   return (
     <>
       <WindowFrameApp platform="mac" />

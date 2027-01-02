@@ -8,6 +8,8 @@ import {
   Folder,
   FolderOpen,
   FolderPlus,
+  ImageOff,
+  Inbox,
   Pencil,
   Scissors,
   Settings,
@@ -16,30 +18,84 @@ import {
   Users,
 } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
+import { Avatar } from "@ui/desktop/avatar";
+import { Badge } from "@ui/desktop/badge";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { PageState } from "@ui/desktop/page-state";
 import { IconButton } from "@ui/desktop/icon-button";
-import { List, ListItem, type ListItemProps } from "@ui/desktop/list-item";
+import { ImageFill } from "@ui/desktop/image-fill";
+import {
+  List,
+  ListDescription,
+  ListItem,
+  type ListItemProps,
+  ListRow,
+  ListTitle,
+} from "@ui/desktop/list-item";
 import { usePlatform } from "@ui/desktop/platform";
 import { Row } from "../../row";
 
-const LIST_CARD = "w-76 rounded-ui-xl bg-ui-bg-surface p-2 shadow-ui-sm";
+const LIST_CARD = "w-76 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-2 shadow-ui-sm";
 
-const LIST_LEADINGS: [string, Omit<ListItemProps, "title">][] = [
-  ["没有前置", {}],
-  ["图标", { icon: FileText }],
-  ["头像", { avatar: { name: "李四" } }],
-  ["图片", { image: null }],
+const LIST_STATES = [
+  { title: "标题文字" },
+  { title: "选中", selected: true },
+  { title: "不能用", disabled: true },
 ];
 
-function ListItemStates(props: Omit<ListItemProps, "title">) {
+/** 前面放什么，单行、双行各一种大小 */
+const LIST_LEADINGS: [string, (tall: boolean) => ReactNode][] = [
+  ["头像", (tall) => <Avatar name="李四" size={tall ? "md" : "sm"} />],
+  [
+    "图片",
+    (tall) => (
+      <ImageFill
+        src={null}
+        icon={ImageOff}
+        iconSize={16}
+        className={tall ? "size-10 rounded-ui-sm" : "size-6 rounded-ui-sm"}
+      />
+    ),
+  ],
+];
+
+/** 只有图标和文字的用 ListItem */
+function ListItemStates({ description, icon }: Pick<ListItemProps, "description" | "icon">) {
   return (
     <div className={LIST_CARD}>
       <List label="几种状态">
-        <ListItem title="标题文字" trailing="昨天" {...props} />
-        <ListItem title="选中" trailing="昨天" {...props} selected />
-        <ListItem title="不能用" trailing="昨天" {...props} disabled />
+        {LIST_STATES.map((state) => (
+          <ListItem
+            key={state.title}
+            {...state}
+            icon={icon}
+            description={description}
+            trailing="昨天"
+          />
+        ))}
+      </List>
+    </div>
+  );
+}
+
+/** 前面放别的用 ListRow，自己拼 */
+function ListRowStates({ tall = false, leading }: { tall?: boolean; leading: ReactNode }) {
+  return (
+    <div className={LIST_CARD}>
+      <List label="几种状态">
+        {LIST_STATES.map(({ title, ...state }) => (
+          <ListRow
+            key={title}
+            {...state}
+            tall={tall}
+            leading={state.disabled ? <span className="flex opacity-50">{leading}</span> : leading}
+            trailing="昨天"
+          >
+            <ListTitle>{title}</ListTitle>
+            {tall && <ListDescription>补充说明文字</ListDescription>}
+          </ListRow>
+        ))}
       </List>
     </div>
   );
@@ -192,8 +248,8 @@ function ListFilesDemo() {
         <List
           label="文件"
           items={items}
-          inset
-          className="h-100 rounded-ui-xl bg-ui-bg-surface pt-2 shadow-ui-sm"
+          padded
+          className="h-100 rounded-ui-xl bg-ui-bg-surface ground-ui-surface pt-2 shadow-ui-sm"
           selected={selected}
           onSelectedChange={setSelected}
           onOpen={open}
@@ -220,7 +276,12 @@ function ListFilesDemo() {
             setSaid(`拖进来 ${dropped.length} 个文件，放进“${nameOf(folder)}”`)
           }
           empty={
-            <EmptyState size="sm" title="这个文件夹是空的" description="在空白处点右键可以新建" />
+            <PageState
+              icon={Inbox}
+              size="sm"
+              title="这个文件夹是空的"
+              message="在空白处点右键可以新建"
+            />
           }
         >
           {({ key, label, folder, detail }) => (
@@ -273,24 +334,25 @@ function ListChatsDemo() {
         label="会话"
         items={LIST_CHATS}
         lines={2}
-        inset
+        padded
         multiple={false}
         keepSelected
         selected={selected}
         onSelectedChange={setSelected}
-        className="w-76 rounded-ui-xl bg-ui-bg-surface pt-2 shadow-ui-sm"
+        className="w-76 rounded-ui-xl bg-ui-bg-surface ground-ui-surface pt-2 shadow-ui-sm"
       >
         {({ label, last, time }) => (
-          <ListItem
-            title={label}
-            avatar={{ name: label }}
-            description={last}
+          <ListRow
+            leading={<Avatar name={label} />}
             trailing={time}
             actions={<IconButton size="sm" icon={Ellipsis} label="更多" tooltip={false} />}
-          />
+          >
+            <ListTitle>{label}</ListTitle>
+            <ListDescription>{last}</ListDescription>
+          </ListRow>
         )}
       </List>
-      <div className="flex min-w-0 flex-1 items-center justify-center rounded-ui-xl bg-ui-bg-surface text-ui-sm text-ui-text-secondary shadow-ui-sm">
+      <div className="flex min-w-0 flex-1 items-center justify-center rounded-ui-xl bg-ui-bg-surface ground-ui-surface text-ui-sm text-ui-text-secondary shadow-ui-sm">
         {`和${[...selected].join()}的会话`}
       </div>
     </div>
@@ -309,10 +371,10 @@ function ListLongDemo() {
       <List
         label="很长的列表"
         items={LIST_LONG}
-        inset
+        padded
         selected={selected}
         onSelectedChange={setSelected}
-        className="h-80 rounded-ui-xl bg-ui-bg-surface pt-2 shadow-ui-sm"
+        className="h-80 rounded-ui-xl bg-ui-bg-surface ground-ui-surface pt-2 shadow-ui-sm"
       >
         {({ key, label }) => (
           <ListItem title={label} icon={FileText} trailing={`${Number(key) + 1}`} />
@@ -329,10 +391,18 @@ export function ListItemDemo() {
   const mac = usePlatform() === "mac";
   return (
     <>
-      {LIST_LEADINGS.map(([label, props]) => (
+      <Row label="没有前置">
+        <ListItemStates />
+        <ListItemStates description="补充说明文字" />
+      </Row>
+      <Row label="图标">
+        <ListItemStates icon={FileText} />
+        <ListItemStates icon={FileText} description="补充说明文字" />
+      </Row>
+      {LIST_LEADINGS.map(([label, leading]) => (
         <Row key={label} label={label}>
-          <ListItemStates {...props} />
-          <ListItemStates {...props} description="补充说明文字" />
+          <ListRowStates leading={leading(false)} />
+          <ListRowStates leading={leading(true)} tall />
         </Row>
       ))}
       <Row label="特殊情况">
@@ -343,15 +413,23 @@ export function ListItemDemo() {
               icon={FileText}
               trailing="昨天"
             />
-            <ListItem title="旧版说明.pdf" description="文件已经移走或删除" icon={FileX} missing />
             <ListItem
-              title="王五提到了你"
-              description="在“项目计划”里"
-              avatar={{ name: "王五" }}
+              title="旧版说明.pdf"
+              description="文件已经移走或删除"
+              icon={FileX}
+              tone="muted"
+            />
+            <ListRow
+              tall
+              leading={<Avatar name="王五" />}
               trailing="09:40"
               actions={<IconButton size="sm" icon={Ellipsis} label="更多" />}
-              unread
-            />
+              badge={<Badge />}
+            >
+              <ListTitle>王五提到了你</ListTitle>
+              <span className="sr-only">没看过</span>
+              <ListDescription>在“项目计划”里</ListDescription>
+            </ListRow>
           </List>
         </div>
       </Row>

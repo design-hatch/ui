@@ -1,7 +1,9 @@
 "use client";
 
+import { isComposing } from "@ui/base-web/composing";
 import {
   type ClipboardEvent,
+  type ComponentProps,
   type CSSProperties,
   type DragEvent,
   type FocusEvent,
@@ -17,13 +19,11 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
-import { isComposing } from "../common/lib.ts";
 import {
   indexesIn,
   type Layout,
   layoutOf,
-  place,
-  type Placed,
+  type PlacedSection,
   reach,
   type Rect,
   rectOf,
@@ -32,9 +32,10 @@ import {
   type Shape,
   totalHeight,
   visibleRange,
+  sectionsOf,
 } from "./list-geometry.ts";
 import { commandOf, type ListAction } from "./list-keys.ts";
-import type { Renamed, RenameFieldProps } from "./rename-field.tsx";
+import type { Renamed, RenameFieldProps } from "../common/rename-field.tsx";
 import {
   allState,
   canSelect,
@@ -64,7 +65,7 @@ import {
 } from "./selection.ts";
 import { findTyped, isTyping, NOTHING_TYPED, typeLetter } from "./typeahead.ts";
 import { useItemDrag } from "./use-item-drag.ts";
-import { type Point, usePointerDrag } from "./use-pointer-drag.ts";
+import { type Point, usePointerDrag } from "../common/use-pointer-drag.ts";
 import {
   type Area,
   areaOf,
@@ -140,6 +141,10 @@ export type CollectionProps = {
   hidden?: Hidden;
 };
 
+/** 选中、改名、拖动这一套参数，再加上能铺在最外层的属性：右键菜单套在外面时要用 */
+export type CollectionBoxProps = CollectionProps &
+  Omit<ComponentProps<"div">, keyof CollectionProps | "children" | "role">;
+
 const OWN: Record<keyof CollectionProps, true> = {
   label: true,
   selected: true,
@@ -181,7 +186,7 @@ export type CollectionOptions = CollectionProps & {
   /** 怎么排：行高、间隔、留白；写了 min 是宫格 */
   shape: Shape;
   /** 吸在顶上的表头、分组标题有多高 */
-  cover?: number;
+  headerHeight?: number;
   role?: keyof typeof ROLES;
   /** 最外面一层，事件都接在它上面 */
   root: RefObject<HTMLElement | null>;
@@ -221,6 +226,8 @@ type RowProps = {
   "aria-rowindex"?: number;
   "aria-posinset"?: number;
   "aria-setsize"?: number;
+  /** 这一组的标题，跟着第一项念 */
+  "aria-description"?: string;
   draggable?: boolean;
   style: CSSProperties;
 };
@@ -285,7 +292,7 @@ export function useCollection({
   hidden,
   items,
   shape,
-  cover = 0,
+  headerHeight = 0,
   role = "grid",
   root,
   body,
@@ -382,7 +389,7 @@ export function useCollection({
     const top = was.top + since;
     const moved = (index: number) => current.order.at.get(before.keys[index] ?? "");
     const anchor = reflowed ? before.at.get(now.focus ?? "") : undefined;
-    const next = scrollToStay(from, layout, moved, top, was.height, cover, anchor);
+    const next = scrollToStay(from, layout, moved, top, was.height, headerHeight, anchor);
     if (next === top) return;
     scroller.scrollBy({ top: next - area.top, behavior: "instant" });
     measure();
@@ -438,7 +445,7 @@ export function useCollection({
   const show = (key: string, scrollers: readonly Element[] = scrollersOf(frames.current)) => {
     const index = order.at.get(key);
     if (!body.current || index === undefined) return;
-    revealItem(body.current, scrollers, layout, index, cover);
+    revealItem(body.current, scrollers, layout, index, headerHeight);
     measure();
   };
   // 刚打开、外面换了选中：滚到那一项
@@ -753,7 +760,7 @@ export function useCollection({
         return;
       }
       const from = pointIn(box, { x: event.clientX, y: event.clientY });
-      const last = place(layout).at(-1)?.bottom ?? 0;
+      const last = sectionsOf(layout).at(-1)?.bottom ?? 0;
       if (selectable && multiple && (grid || from.y > last))
         sweeping.press(event, { from, before: now, began: order, held });
       unpick(held);
@@ -908,7 +915,7 @@ export function useCollection({
         layout,
         order.at.get(from) ?? 0,
         to,
-        (area?.height ?? 0) - cover,
+        (area?.height ?? 0) - headerHeight,
         (at) => !canSelect(order, order.keys[at] ?? null),
       );
       go(fresh && near ? from : (order.keys[index] ?? from), held);
@@ -1044,7 +1051,7 @@ export function useCollection({
           left,
           ...(grid ? { width } : { right: left }),
           // 按 Tab 走过来时浏览器自己会滚，让开吸顶的表头
-          scrollMarginTop: cover || undefined,
+          scrollMarginTop: headerHeight || undefined,
         },
       },
     };
@@ -1085,7 +1092,7 @@ export function useCollection({
     /** 现在要画的 */
     rows,
     /** 每一组的标题画在哪里 */
-    sections: place(layout) as readonly Placed[],
+    sections: sectionsOf(layout) as readonly PlacedSection[],
     /** 正在框选时的框 */
     band,
     /** 全选的复选框 */

@@ -4,7 +4,7 @@ import { Link } from "@ui/desktop/link";
 import { PasswordField } from "@ui/desktop/password-field";
 
 const PASSWORD_CARD =
-  "grid max-w-180 grid-cols-2 gap-5 rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm";
+  "grid max-w-180 grid-cols-2 gap-5 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm";
 
 export function PasswordFieldDemo() {
   const [error, setError] = useState("");
@@ -19,7 +19,7 @@ export function PasswordFieldDemo() {
           defaultValue="sample-pass"
           error="密码不对，请重新输入"
           required
-          labelEnd={<Link href="#password-field">忘记密码</Link>}
+          labelTrailing={<Link href="#password-field">忘记密码</Link>}
         />
         <PasswordField label="密码" defaultValue="sample-pass" description="至少 8 位" disabled />
         <PasswordField label="密码" defaultValue="sample-pass" readOnly />
@@ -44,7 +44,6 @@ export function PasswordFieldDemo() {
           name="password"
           placeholder="请输入密码"
           size="lg"
-          on="page"
           error={error}
           onValueChange={() => setError("")}
         />

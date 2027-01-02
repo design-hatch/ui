@@ -1,7 +1,7 @@
 "use client";
 
 import { Button as BaseButton } from "@base-ui/react/button";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import {
   cx,
   focusOuter,
@@ -10,12 +10,14 @@ import {
   layerHover,
   lockedFill,
   lockedText,
+  mergeClasses,
+  titleBarDim,
 } from "../common/lib.ts";
 import { usePlatform } from "../common/platform.tsx";
 import { ariaShortcut, type Shortcut } from "../common/shortcut.ts";
 import { Tooltip, type TooltipProps } from "../feedback/tooltip.tsx";
 
-export type IconButtonVariant = "ghost" | "subtle" | "elevated" | "primary";
+export type IconButtonVariant = "ghost" | "subtle" | "primary";
 
 const soft = cx(layer, layerHover);
 const solid =
@@ -24,10 +26,9 @@ const picked = cx("bg-ui-brand-muted text-ui-brand-text", soft);
 
 const LOOKS: Record<IconButtonVariant, { box: string; selected: string }> = {
   ghost: { box: cx("text-ui-text-secondary", soft), selected: picked },
-  subtle: { box: picked, selected: solid },
-  elevated: {
-    box: cx("bg-ui-bg-raised text-ui-text-primary shadow-ui-sm", soft),
-    selected: picked,
+  subtle: {
+    box: cx("bg-(--ui-soft-bg) text-(color:--ui-soft-text) shadow-(--ui-soft-shadow)", soft),
+    selected: solid,
   },
   primary: { box: solid, selected: solid },
 };
@@ -39,9 +40,21 @@ const edgePicked =
   "forced-colors:not-focus-visible:outline-2 forced-colors:not-focus-visible:-outline-offset-2";
 
 const SIZES = {
-  md: { box: "size-8 rounded-ui-md", icon: 16, dot: "top-1.5 right-1.5" },
-  sm: { box: "size-6 rounded-ui-md", icon: 16, dot: "top-0.5 right-0.5" },
-  lg: { box: "size-10 rounded-ui-lg", icon: 20, dot: "top-2 right-2" },
+  md: {
+    box: "h-ui-control-sm w-(--height-ui-control-sm) rounded-ui-md",
+    icon: 16,
+    badge: "top-1.5 right-1.5",
+  },
+  sm: {
+    box: "h-ui-control-xs w-(--height-ui-control-xs) rounded-ui-md",
+    icon: 16,
+    badge: "top-0.5 right-0.5",
+  },
+  lg: {
+    box: "h-ui-control-md w-(--height-ui-control-md) rounded-ui-lg",
+    icon: 20,
+    badge: "top-2 right-2",
+  },
 } as const;
 
 export type IconButtonProps = Omit<
@@ -59,14 +72,12 @@ export type IconButtonProps = Omit<
   size?: keyof typeof SIZES;
   /** 能切换的按钮传 true 或 false，例如“显示检查器”；不能切换的不传 */
   selected?: boolean;
-  /** 右上角的圆点，表示有新内容 */
-  dot?: boolean;
-  /** 放在标题栏上的传：窗口失去焦点时变浅，照样能点 */
-  dim?: boolean;
+  /** 右上角的角标，表示有新内容，一般放 Badge。没有新内容时不传，传了读屏就会念“，有新内容” */
+  badge?: ReactNode;
   className?: string;
 };
 
-/** 图标按钮 IconButton：只用于一看就懂的操作。表格行内用 sm，白底的 elevated 只放在窗口底色上 */
+/** 图标按钮 IconButton：只用于一看就懂的操作。表格行内用 sm。subtle 在白卡片里是浅蓝的，在窗口底色、封面图上是白的 */
 export function IconButton({
   icon: Icon,
   label,
@@ -75,14 +86,13 @@ export function IconButton({
   variant = "ghost",
   size = "md",
   selected,
-  dot = false,
-  dim = false,
+  badge,
   disabled,
   className,
   ...rest
 }: IconButtonProps) {
   const look = LOOKS[variant];
-  const { box, icon, dot: dotPlace } = SIZES[size];
+  const { box, icon, badge: badgePlace } = SIZES[size];
   return (
     <Tooltip
       label={label}
@@ -94,9 +104,9 @@ export function IconButton({
         aria-keyshortcuts={ariaShortcut(shortcut, usePlatform())}
         {...rest}
         disabled={disabled}
-        aria-label={dot ? `${label}，有新内容` : label}
+        aria-label={badge ? `${label}，有新内容` : label}
         aria-pressed={selected}
-        className={cx(
+        className={mergeClasses(
           "relative inline-flex shrink-0 cursor-default items-center justify-center select-none",
           box,
           focusOuter,
@@ -111,19 +121,19 @@ export function IconButton({
             : selected
               ? look.selected
               : look.box,
-          dim && "in-data-window-inactive:text-ui-text-disabled",
+          titleBarDim,
           className,
         )}
       >
         <Icon size={icon} />
-        {dot && (
+        {badge && (
+          // 和圆点一样大的一块，数字的在它中间，往两边伸出去
           <span
             aria-hidden
-            className={cx(
-              "absolute size-2 rounded-ui-full bg-ui-error-solid forced-colors:bg-[Highlight]",
-              dotPlace,
-            )}
-          />
+            className={cx("absolute flex size-2 items-center justify-center", badgePlace)}
+          >
+            {badge}
+          </span>
         )}
       </BaseButton>
     </Tooltip>

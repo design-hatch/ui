@@ -1,11 +1,13 @@
-import { Ellipsis, MailCheck, MailOpen, Settings, Trash2 } from "lucide-react";
+import { CircleCheck, Ellipsis, MailCheck, MailOpen, Settings, Trash2 } from "lucide-react";
 import { type ReactElement, type RefObject, useRef, useState } from "react";
+import { useFocusKeep } from "@ui/base-web/focus-return";
+import { Avatar } from "@ui/desktop/avatar";
+import { Badge } from "@ui/desktop/badge";
 import { Button } from "@ui/desktop/button";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
-import { useFocusKeep } from "@ui/desktop/focus-return";
+import { PageState } from "@ui/desktop/page-state";
 import { IconButton } from "@ui/desktop/icon-button";
-import { List, ListItem } from "@ui/desktop/list-item";
+import { List, ListDescription, ListRow, ListTitle } from "@ui/desktop/list-item";
 import { Popover, PopoverTitle } from "@ui/desktop/popover";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { SegmentedControl } from "@ui/desktop/segmented-control";
@@ -40,8 +42,8 @@ export function NotificationCenter({
   const list = useRef<HTMLDivElement>(null);
   return (
     <Popover
-      bare
       aria-label="通知"
+      classNames={{ panel: "w-auto rounded-ui-xl", content: "gap-0 overflow-hidden p-0" }}
       side="top"
       sideOffset={8}
       trigger={trigger}
@@ -101,7 +103,7 @@ function Panel({
   return (
     <div ref={box} {...keep} className="flex h-130 min-h-0 w-94 max-w-full flex-col">
       <div className="flex h-12 shrink-0 items-center gap-1 pr-3 pl-4">
-        <PopoverTitle className="min-w-0 flex-1 truncate text-ui-lg font-semibold text-ui-text-primary">
+        <PopoverTitle className="min-w-0 flex-1 truncate text-ui-lg font-ui-semibold text-ui-text-primary">
           通知
         </PopoverTitle>
         <Button
@@ -152,13 +154,12 @@ function Panel({
               </h3>
               <List label={label}>
                 {rows.map((row) => (
-                  <ListItem
+                  <ListRow
                     key={row.key}
-                    avatar={{ name: row.notices[0].who, src: row.notices[0].src }}
-                    title={row.title}
-                    description={row.detail}
+                    tall
+                    leading={<Avatar name={row.notices[0].who} image={row.notices[0].src} />}
                     trailing={whenText(row.notices[0].at, now)}
-                    unread={row.unread}
+                    badge={row.unread && <Badge />}
                     onClick={() => {
                       onClose();
                       onUnreadChange(row.notices, false);
@@ -184,18 +185,22 @@ function Panel({
                         </MenuItem>
                       </DropdownMenu>
                     }
-                  />
+                  >
+                    <ListTitle>{row.title}</ListTitle>
+                    {row.unread && <span className="sr-only">没看过</span>}
+                    <ListDescription>{row.detail}</ListDescription>
+                  </ListRow>
                 ))}
               </List>
             </section>
           ))}
           {sections.length === 0 && (
-            <EmptyState
-              type="done"
+            <PageState
+              icon={CircleCheck}
               size="sm"
               announce
               title={filter === "unread" ? "没有未读的通知" : "还没有通知"}
-              description="有新的会显示在这里。"
+              message="有新的会显示在这里。"
               className="h-80"
             />
           )}

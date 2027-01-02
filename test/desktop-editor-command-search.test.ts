@@ -6,7 +6,7 @@ import {
   sinkDisabled,
 } from "../packages/desktop/src/parts/command-search.ts";
 
-const notes = { label: "会议记录", detail: "项目资料", keywords: "huiyijilu hyjl" };
+const notes = { label: "会议记录", description: "项目资料", keywords: "huiyijilu hyjl" };
 const plan = { label: "项目计划 Plan", keywords: "xiangmujihua xmjh" };
 
 test("名称、说明里有就算，大小写和全角不计较", () => {

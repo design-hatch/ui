@@ -24,10 +24,11 @@ import {
   parseColor,
   parseOpacity,
 } from "@ui/base-web/color";
-import { ErrorText } from "../parts/field.tsx";
+import { ErrorText } from "../parts/field-frame.tsx";
 import { fieldBox, fieldInput, focusFieldInput } from "../parts/field-box.ts";
 import { useDraft } from "../parts/use-draft.ts";
-import { type Point, usePointerDrag } from "../parts/use-pointer-drag.ts";
+import { isWholeCode, swatchEdge, WRONG_CODE } from "../parts/color-code.ts";
+import { type Point, usePointerDrag } from "../common/use-pointer-drag.ts";
 
 export type ColorSwatch = {
   /** 写成 #RRGGBB */
@@ -224,10 +225,6 @@ function usePending<Value>(value: Value, onCommit: (value: NonNullable<Value>) =
     },
   };
 }
-
-/** 色块的边：很淡的一圈，白色这样的浅色才看得出边界 */
-export const swatchEdge =
-  "rounded-ui-sm inset-ring inset-ring-ui-bg-pressed forced-color-adjust-none";
 
 type SwatchesProps = {
   swatches: readonly ColorSwatch[];
@@ -475,10 +472,6 @@ function Track({
   );
 }
 
-/** 色码写到六位就马上换颜色，三位简写等离开时再认 */
-export const isWholeCode = (text: string) => /^#?[\da-f]{6}$/i.test(text.normalize("NFKC").trim());
-export const WRONG_CODE = "色值要写 6 位";
-
 /** 色值和不透明度的输入框 */
 function Codes({
   hex,
@@ -527,7 +520,7 @@ function Codes({
             placeholder="未设置"
             autoComplete="off"
             spellCheck={false}
-            className={fieldInput()}
+            className={fieldInput}
           />
         </BaseField.Root>
         {opacity !== undefined && (
@@ -541,7 +534,7 @@ function Codes({
               aria-label="不透明度"
               inputMode="numeric"
               autoComplete="off"
-              className={fieldInput()}
+              className={fieldInput}
             />
           </BaseField.Root>
         )}

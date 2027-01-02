@@ -171,6 +171,9 @@ importers:
       '@tiptap/starter-kit':
         specifier: ^3.35.3
         version: 3.35.3
+      '@ui/base-web':
+        specifier: workspace:*
+        version: link:../../packages/base-web
       '@ui/desktop':
         specifier: workspace:*
         version: link:../../packages/desktop

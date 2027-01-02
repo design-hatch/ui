@@ -1,9 +1,9 @@
 "use client";
 
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { ChevronRight, Ellipsis } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DropdownMenu, MenuItem } from "../window/dropdown-menu.tsx";
-import { useFocusKeep } from "../common/focus-return.ts";
 import { IconButton } from "../basic/icon-button.tsx";
 import {
   cx,
@@ -12,6 +12,8 @@ import {
   layer,
   layerHover,
   lockedText,
+  mergeClasses,
+  titleBarDim,
 } from "../common/lib.ts";
 import { NavLink } from "../common/nav-link.tsx";
 import { foldByCount, foldByWidth, leastWidth } from "../parts/crumb-fold.ts";
@@ -32,8 +34,11 @@ export type BreadcrumbProps = {
   items: readonly Crumb[];
   /** 读屏念的名称 */
   label?: string;
-  /** 只用来排布 */
   className?: string;
+  classNames?: {
+    /** 每一级。默认最宽 240 */
+    item?: string;
+  };
 };
 
 /** 分隔的箭头 12，两边各隔 2 */
@@ -47,7 +52,8 @@ const leastOf = ({ icon }: Crumb) => (icon ? 56 : 36);
  * 面包屑 Breadcrumb：显示当前位置，点任意一级可以返回。
  * 超过 4 级，或者一行放不下时，中间的收进“…”，点开可以选；还放不下时名称截断
  */
-export function Breadcrumb({ items, label = "当前位置", className }: BreadcrumbProps) {
+export function Breadcrumb({ items, label = "当前位置", className, classNames }: BreadcrumbProps) {
+  const crumb = mergeClasses(CRUMB, classNames?.item);
   const nav = useRef<HTMLElement>(null);
   const ruler = useRef<HTMLDivElement>(null);
   const here = useRef<HTMLSpanElement>(null);
@@ -89,7 +95,7 @@ export function Breadcrumb({ items, label = "当前位置", className }: Breadcr
       {...keep}
       // 再窄就会压到旁边的东西，工具栏按它算能放几个工具
       style={{ minWidth: leastWidth(items.map(leastOf), { step: STEP, more: MORE }) }}
-      className={cx("relative", className)}
+      className={mergeClasses("relative", className)}
     >
       {/* 尺子：按级数收过的几级排成一行，不显示。它把外框撑到刚好放得下，窗口变宽时才知道能放回来 */}
       <div ref={ruler} aria-hidden className="invisible flex h-0 gap-4 overflow-hidden">
@@ -97,7 +103,11 @@ export function Breadcrumb({ items, label = "当前位置", className }: Breadcr
         {[...items.slice(0, 1), ...items.slice(1 + byCount)].map((item, index, shown) => (
           <span
             key={`${index}-${item.label}`}
-            className={cx(crumb, "shrink-0", index === shown.length - 1 && "font-medium")}
+            className={cx(
+              crumb,
+              "shrink-0",
+              index === shown.length - 1 ? "font-ui-medium" : "font-ui-regular",
+            )}
           >
             <Text item={item} />
           </span>
@@ -140,7 +150,7 @@ export function Breadcrumb({ items, label = "当前位置", className }: Breadcr
                 </>
               )}
               <li style={{ minWidth: leastOf(item) }} className={cx("flex", !last && "shrink-3")}>
-                <Level item={item} current={last} here={here} />
+                <Level item={item} current={last} here={here} crumb={crumb} />
               </li>
             </Fragment>
           );
@@ -150,16 +160,18 @@ export function Breadcrumb({ items, label = "当前位置", className }: Breadcr
   );
 }
 
-const crumb =
+const CRUMB =
   "flex min-h-6 max-w-60 min-w-0 cursor-default items-center gap-1 rounded-ui-sm px-1.5 text-ui-sm select-none";
 
 type LevelProps = {
   item: Crumb;
   current: boolean;
   here: { current: HTMLSpanElement | null };
+  /** 一级的样子 */
+  crumb: string;
 };
 
-function Level({ item, current, here }: LevelProps) {
+function Level({ item, current, here, crumb }: LevelProps) {
   const { label, href, onSelect } = item;
   const select = onSelect && (() => onSelect());
   const text = useRef<HTMLSpanElement>(null);
@@ -171,7 +183,9 @@ function Level({ item, current, here }: LevelProps) {
     layer,
     layerHover,
     focusInner,
-    "text-ui-text-secondary hover:text-ui-text-primary",
+    // 放在标题栏里时，外面是半粗的，上面几级不能跟着粗
+    "font-ui-regular text-ui-text-secondary hover:text-ui-text-primary",
+    titleBarDim,
     lockedText,
     "in-[fieldset:disabled]:[&_svg]:text-ui-text-disabled",
   );
@@ -183,7 +197,7 @@ function Level({ item, current, here }: LevelProps) {
           // 平时停不上来，只在点的那一级没有了的时候接住焦点
           tabIndex={-1}
           aria-current="page"
-          className={cx(crumb, focusInner, "font-medium text-ui-text-primary")}
+          className={cx(crumb, focusInner, "font-ui-medium text-ui-text-primary", titleBarDim)}
         >
           {content}
         </span>
@@ -200,7 +214,9 @@ function Level({ item, current, here }: LevelProps) {
           {content}
         </button>
       ) : (
-        <span className={cx(crumb, "text-ui-text-secondary")}>{content}</span>
+        <span className={cx(crumb, "font-ui-regular text-ui-text-secondary", titleBarDim)}>
+          {content}
+        </span>
       )}
     </Tooltip>
   );
@@ -213,7 +229,7 @@ type TextProps = {
 
 const Text = ({ item: { icon: Icon, label }, text }: TextProps) => (
   <>
-    {Icon && <Icon size={16} className="shrink-0 text-ui-text-secondary" />}
+    {Icon && <Icon size={16} className={cx("shrink-0 text-ui-text-secondary", titleBarDim)} />}
     <span ref={text} className="min-w-0 truncate">
       {label}
     </span>
@@ -221,7 +237,7 @@ const Text = ({ item: { icon: Icon, label }, text }: TextProps) => (
 );
 
 const Separator = () => (
-  <li aria-hidden className="shrink-0 text-ui-text-tertiary">
+  <li aria-hidden className={cx("shrink-0 text-ui-text-tertiary", titleBarDim)}>
     <ChevronRight size={12} />
   </li>
 );

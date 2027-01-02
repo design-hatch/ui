@@ -1,5 +1,6 @@
-import type { FileEntry } from "@ui/desktop/file-item";
+import { FileImage, FileText } from "lucide-react";
 import type { TreeNode } from "@ui/desktop/tree";
+import type { FileEntry } from "../components/file-item";
 import { FILES_BROKEN, FILES_PICTURES } from "./files-pictures";
 
 /** 一个文件夹里的东西 */
@@ -38,9 +39,9 @@ export const FILES_PHOTOS = [12, 11, 10].map((month, group) => ({
   detail: `${[9, 14, 6][group]} 张`,
   items: Array.from({ length: [9, 14, 6][group] ?? 0 }, (_, index) => ({
     key: `${month}-${index}`,
-    title: `${TITLES[(index + group) % 4]} ${index + 1}`,
-    description: `${month}-${String(28 - index * 2).padStart(2, "0")}`,
-    cover: SOURCES[(index + group) % 4] ?? null,
+    label: `${TITLES[(index + group) % 4]} ${index + 1}`,
+    date: `${month}-${String(28 - index * 2).padStart(2, "0")}`,
+    src: SOURCES[(index + group) % 4] ?? null,
   })),
 }));
 
@@ -53,15 +54,23 @@ export const FILES_TREE: readonly TreeNode[] = [
         key: "meetings",
         label: "会议记录",
         children: [
-          { key: "tree-first", label: "第一次会议.md" },
-          { key: "tree-second", label: "第二次会议.md" },
+          { key: "tree-first", label: "第一次会议.md", icon: FileText },
+          { key: "tree-second", label: "第二次会议.md", icon: FileText },
         ],
       },
-      { key: "design", label: "设计稿", children: [{ key: "home", label: "首页.png" }] },
-      { key: "readme", label: "说明.md" },
+      {
+        key: "design",
+        label: "设计稿",
+        children: [{ key: "home", label: "首页.png", icon: FileImage }],
+      },
+      { key: "readme", label: "说明.md", icon: FileText },
     ],
   },
-  { key: "archive", label: "归档", children: [{ key: "old", label: "去年的合同.pdf" }] },
+  {
+    key: "archive",
+    label: "归档",
+    children: [{ key: "old", label: "去年的合同.pdf", icon: FileText }],
+  },
   { key: "empty", label: "空的文件夹", folder: true, children: [] },
   { key: "private", label: "没有权限", folder: true, disabled: true },
 ];

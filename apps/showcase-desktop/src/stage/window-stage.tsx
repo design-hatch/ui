@@ -92,7 +92,7 @@ export function WindowStage({ name }: { name: ScreenName }) {
       <header
         // 点这里的开关，焦点留在窗口里，不然一换大小窗口就变成没有焦点的样子
         onMouseDown={(event) => event.preventDefault()}
-        className="flex min-h-12 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-ui-border-default bg-ui-bg-surface px-4 py-1.5 text-ui-sm"
+        className="flex min-h-12 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-ui-border-default bg-ui-bg-surface ground-ui-surface px-4 py-1.5 text-ui-sm"
       >
         <Link to="/layouts" className={plainLink}>
           <ArrowLeft size={16} />
@@ -102,7 +102,7 @@ export function WindowStage({ name }: { name: ScreenName }) {
           <Step to={neighbor(name, -1)} label="上一屏">
             <ChevronLeft size={16} />
           </Step>
-          <h1 className="min-w-32 text-center text-ui-md font-semibold">{name}</h1>
+          <h1 className="min-w-32 text-center text-ui-md font-ui-semibold">{name}</h1>
           <Step to={neighbor(name, 1)} label="下一屏">
             <ChevronRight size={16} />
           </Step>

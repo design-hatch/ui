@@ -11,8 +11,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { cx, focusOuter, layer, layerHover, lockedText } from "../common/lib.ts";
-import { Field, type FieldTexts } from "../parts/field.tsx";
+import { cx, focusOuter, layer, layerHover, lockedText, mergeClasses } from "../common/lib.ts";
+import { type FieldBoxClassNames, FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
 import {
   fieldBox,
   fieldIcon,
@@ -31,6 +31,9 @@ export type PasswordFieldProps = Omit<
     disabled?: boolean;
     /** md 高 32；lg 高 40 */
     size?: FieldSize;
+    /** 大写锁定开着时，写在框下面 */
+    capsLockText?: string;
+    classNames?: FieldBoxClassNames;
   };
 
 /**
@@ -39,14 +42,15 @@ export type PasswordFieldProps = Omit<
  */
 export function PasswordField({
   label,
-  labelHidden,
-  labelEnd,
+  hideLabel,
+  labelTrailing,
   description,
   error,
   required,
   className,
+  classNames,
   size = "md",
-  on,
+  capsLockText = "大写锁定已打开",
   disabled,
   readOnly,
   ref,
@@ -72,16 +76,17 @@ export function PasswordField({
   }, [revealed]);
 
   return (
-    <div className={cx("flex min-w-0 flex-col", className)}>
-      <Field
+    <div className={mergeClasses("flex min-w-0 flex-col", className)}>
+      <FieldFrame
         label={label}
-        labelHidden={labelHidden}
-        labelEnd={labelEnd}
+        hideLabel={hideLabel}
+        labelTrailing={labelTrailing}
         // 提醒写在说明的位置上；有错误时两行都写，错误在上
         description={capsLock ? undefined : description}
         error={error}
         required={required}
         disabled={disabled}
+        classNames={classNames}
       >
         <BasePasswordField.Root
           disabled={disabled}
@@ -95,10 +100,11 @@ export function PasswordField({
         >
           <div
             onMouseDown={focusFieldInput}
-            className={cx(
+            className={mergeClasses(
+              fieldBox({ size, error: Boolean(error), disabled, readOnly }),
               "gap-2",
-              fieldBox({ size, on, error: Boolean(error), disabled, readOnly }),
               size === "md" ? "pr-1" : "pr-2",
+              classNames?.box,
             )}
           >
             <BasePasswordField.Input
@@ -122,14 +128,14 @@ export function PasswordField({
                 setCapsLock(false);
                 onBlur?.(event);
               }}
-              className={fieldInput()}
+              className={mergeClasses(fieldInput, classNames?.input)}
             />
             <Tooltip label={revealed ? "隐藏密码" : "显示密码"} placement="bottom">
               <BasePasswordField.Toggle
                 // 开没开由“已按下”告诉读屏，名称不跟着换
                 aria-label="显示密码"
                 className={cx(
-                  "flex size-6 shrink-0 cursor-default items-center justify-center rounded-ui-md",
+                  "flex h-ui-control-xs w-(--height-ui-control-xs) shrink-0 cursor-default items-center justify-center rounded-ui-md",
                   lockedText,
                   fieldIcon(disabled),
                   focusOuter,
@@ -141,7 +147,7 @@ export function PasswordField({
             </Tooltip>
           </div>
         </BasePasswordField.Root>
-      </Field>
+      </FieldFrame>
       {/* 一直在页面里，读屏才会念 */}
       <div role="status">
         {capsLock && (
@@ -152,7 +158,7 @@ export function PasswordField({
             )}
           >
             <StatusIcon tone="warning" size={16} />
-            大写锁定已打开
+            {capsLockText}
           </div>
         )}
       </div>

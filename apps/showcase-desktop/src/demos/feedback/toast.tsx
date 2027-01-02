@@ -35,7 +35,7 @@ function ToastDemoWindow({ children }: { children?: ReactNode }) {
   return (
     <div className="h-60 w-100">
       <WindowFrame platform={usePlatform()} active>
-        <div className="flex flex-1 flex-col rounded-ui-xl bg-ui-bg-surface shadow-ui-sm">
+        <div className="flex flex-1 flex-col rounded-ui-xl bg-ui-bg-surface ground-ui-surface shadow-ui-sm">
           <div className="flex flex-1 items-center justify-center">
             <Button
               variant="secondary"
@@ -57,14 +57,14 @@ export function ToastDemo() {
     <>
       <Row label="结果">
         {TOAST_RESULTS.map(([label, onClick]) => (
-          <Button key={label} variant="elevated" onClick={onClick}>
+          <Button key={label} variant="secondary" onClick={onClick}>
             {label}
           </Button>
         ))}
       </Row>
       <Row label="等结果">
         {TOAST_WAITS.map(([label, onClick]) => (
-          <Button key={label} variant="elevated" onClick={onClick}>
+          <Button key={label} variant="secondary" onClick={onClick}>
             {label}
           </Button>
         ))}

@@ -3,7 +3,8 @@ import { Button } from "@ui/desktop/button";
 import { RadioGroup, type RadioOption } from "@ui/desktop/radio";
 import { Row } from "../../row";
 
-const RADIO_CARD = "flex max-w-180 flex-col gap-4 rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm";
+const RADIO_CARD =
+  "flex max-w-180 flex-col gap-4 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm";
 const RADIO_PAIR = [
   { value: "off", label: "选项文字" },
   { value: "on", label: "选项文字" },
@@ -34,12 +35,12 @@ export function RadioDemo() {
     <>
       <div className={RADIO_CARD}>
         <Row label="默认">
-          <RadioGroup label="默认" labelHidden options={RADIO_PAIR} defaultValue="on" horizontal />
+          <RadioGroup label="默认" hideLabel options={RADIO_PAIR} defaultValue="on" horizontal />
         </Row>
         <Row label="禁用">
           <RadioGroup
             label="禁用"
-            labelHidden
+            hideLabel
             options={RADIO_PAIR}
             defaultValue="on"
             horizontal
@@ -49,7 +50,7 @@ export function RadioDemo() {
         <Row label="错误">
           <RadioGroup
             label="错误"
-            labelHidden
+            hideLabel
             options={RADIO_PAIR}
             defaultValue="on"
             horizontal

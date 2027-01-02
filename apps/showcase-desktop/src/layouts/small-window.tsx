@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { BrandLogo } from "@ui/desktop/brand-logo";
+import { Card } from "@ui/desktop/card";
 import { usePlatform } from "@ui/desktop/platform";
 import { TitleBar } from "@ui/desktop/title-bar";
 import { WindowFrame, type WindowFrameProps } from "@ui/desktop/window-frame";
+import { BrandLogo } from "../components/brand-logo";
 import { type Actions, CommandScope } from "./commands";
 import { WindowCommands } from "./window-commands";
 
@@ -41,7 +42,7 @@ export function SmallWindow({
         resizable={false}
         titleBar={
           mac && sidebar ? undefined : (
-            <TitleBar title={title} icon={<BrandLogo type="mark" size={16} />} />
+            <TitleBar title={title} leading={!mac && <BrandLogo type="mark" size={16} />} />
           )
         }
       >
@@ -50,9 +51,9 @@ export function SmallWindow({
         {plain ? (
           children
         ) : (
-          <main className="flex min-w-0 flex-1 flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface shadow-ui-sm forced-colors:outline">
+          <Card as="main" className="flex-1 overflow-clip" classNames={{ content: "gap-0 p-0" }}>
             {children}
-          </main>
+          </Card>
         )}
       </WindowFrame>
     </CommandScope>

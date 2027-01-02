@@ -8,8 +8,10 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
-import { cx, focusInner, isComposing } from "@ui/desktop/lib";
+import { isComposing } from "@ui/base-web/composing";
+import { cx, focusInner } from "@ui/desktop/lib";
 import { usePlatform } from "@ui/desktop/platform";
+import { usePointerDrag } from "@ui/desktop/use-pointer-drag";
 import { CanvasLayers } from "./canvas-layer";
 import {
   type Box,
@@ -28,7 +30,6 @@ import { CanvasTextEditor } from "./canvas-text-editor";
 import { toCanvas, toScreen, type View } from "./canvas-zoom";
 import type { Canvas } from "./use-canvas";
 import { useCanvasWheel } from "./use-canvas-wheel";
-import { usePointerDrag } from "./use-pointer-drag";
 
 /**
  * 按下去以后在拖什么。start 是按在画布上的哪一点，拖着时滚动、缩放了也对得上；

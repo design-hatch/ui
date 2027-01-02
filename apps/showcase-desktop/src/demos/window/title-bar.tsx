@@ -1,6 +1,5 @@
 import { Bell, PanelLeft, Settings } from "lucide-react";
 import { useState } from "react";
-import { BrandLogo } from "@ui/desktop/brand-logo";
 import { MenuItem } from "@ui/desktop/dropdown-menu";
 import { IconButton } from "@ui/desktop/icon-button";
 import { MenuBar } from "@ui/desktop/menu-bar";
@@ -8,11 +7,15 @@ import type { Platform } from "@ui/desktop/platform";
 import { SearchField } from "@ui/desktop/search-field";
 import { BackForward, TitleBar, type TitleBarProps } from "@ui/desktop/title-bar";
 import { WindowFrame } from "@ui/desktop/window-frame";
+import { BrandLogo } from "../../components/brand-logo";
 
 const TITLE_BAR_PLATFORMS: [Platform, string][] = [
   ["mac", "macOS"],
   ["windows", "Windows"],
 ];
+
+/** 搜索框在标题栏里多宽。窗口窄了，Windows 上再收一点 */
+const TITLE_BAR_SEARCH = { mac: "w-70", windows: "w-60 @max-[750px]/window:w-50" } as const;
 
 /** 只看标题栏，窗口很矮。label 写在里面 */
 function TitleBarWindow({
@@ -20,6 +23,7 @@ function TitleBarWindow({
   label,
   active = true,
   className = "w-190",
+  leading,
   ...bar
 }: TitleBarProps & { platform: Platform; label: string; active?: boolean }) {
   return (
@@ -27,9 +31,23 @@ function TitleBarWindow({
       platform={platform}
       active={active}
       className={`h-26 max-w-full ${className}`}
-      titleBar={<TitleBar icon={<BrandLogo type="mark" size={16} />} {...bar} />}
+      titleBar={
+        <TitleBar
+          leading={
+            platform === "windows" ? (
+              <>
+                <BrandLogo type="mark" size={16} />
+                {leading}
+              </>
+            ) : (
+              leading
+            )
+          }
+          {...bar}
+        />
+      }
     >
-      <p className="flex flex-1 items-center justify-center rounded-ui-xl bg-ui-bg-surface text-ui-xs text-ui-text-secondary shadow-ui-sm">
+      <p className="flex flex-1 items-center justify-center rounded-ui-xl bg-ui-bg-surface ground-ui-surface text-ui-xs text-ui-text-secondary shadow-ui-sm">
         {label}
       </p>
     </WindowFrame>
@@ -39,8 +57,8 @@ function TitleBarWindow({
 function TitleBarTools() {
   return (
     <>
-      <IconButton icon={Bell} label="通知" dim />
-      <IconButton icon={Settings} label="设置" dim />
+      <IconButton icon={Bell} label="通知" />
+      <IconButton icon={Settings} label="设置" />
     </>
   );
 }
@@ -61,17 +79,22 @@ export function TitleBarDemo() {
                 active={active}
                 label={`${name}，标题${focus}`}
                 title="窗口标题"
-                end={platform === "mac" && <IconButton icon={PanelLeft} label="显示侧边栏" dim />}
+                trailing={platform === "mac" && <IconButton icon={PanelLeft} label="显示侧边栏" />}
               />
               <TitleBarWindow
                 platform={platform}
                 active={active}
                 label={`${name}，带工具${focus}`}
                 title="窗口标题"
-                nav={<BackForward onBack={() => {}} />}
-                search={<SearchField on="page" placeholder="搜索" shortcut="mod+f" />}
-                end={<TitleBarTools />}
-              />
+                leading={<BackForward onBack={() => {}} />}
+                trailing={<TitleBarTools />}
+              >
+                <SearchField
+                  placeholder="搜索"
+                  shortcut="mod+f"
+                  className={TITLE_BAR_SEARCH[platform]}
+                />
+              </TitleBarWindow>
             </div>
           );
         }),
@@ -83,22 +106,24 @@ export function TitleBarDemo() {
             className="w-105"
             label={`${name}，标题太长`}
             title="第三季度市场部与设计部联合推进的线下活动复盘和下一步安排（最终版）"
-            end={platform === "mac" && <IconButton icon={PanelLeft} label="显示侧边栏" dim />}
+            trailing={platform === "mac" && <IconButton icon={PanelLeft} label="显示侧边栏" />}
           />
           <TitleBarWindow
             platform={platform}
             className="w-175"
             label={`${name}，宽 700，标题太长`}
             title="第三季度市场部与设计部联合推进的线下活动复盘和下一步安排（最终版）"
-            nav={<BackForward />}
-            search={<SearchField on="page" placeholder="搜索" />}
-            end={<TitleBarTools />}
-          />
+            leading={<BackForward />}
+            trailing={<TitleBarTools />}
+          >
+            <SearchField placeholder="搜索" className={TITLE_BAR_SEARCH[platform]} />
+          </TitleBarWindow>
           <TitleBarWindow
             platform={platform}
             label={`${name}，前进后退能用：${TITLE_BAR_PAGES[page]}`}
             title={TITLE_BAR_PAGES[page]}
-            nav={
+            size="lg"
+            leading={
               <BackForward
                 onBack={page > 0 ? () => setPage(page - 1) : undefined}
                 onForward={page < TITLE_BAR_PAGES.length - 1 ? () => setPage(page + 1) : undefined}
@@ -110,7 +135,7 @@ export function TitleBarDemo() {
       <TitleBarWindow
         platform="windows"
         label="Windows，菜单栏在标题栏里"
-        menu={
+        leading={
           <MenuBar
             menus={[
               { label: "文件(F)", content: <MenuItem>新建窗口(N)</MenuItem> },
@@ -119,8 +144,9 @@ export function TitleBarDemo() {
             ]}
           />
         }
-        search={<SearchField on="page" placeholder="搜索" />}
-      />
+      >
+        <SearchField placeholder="搜索" className={TITLE_BAR_SEARCH.windows} />
+      </TitleBarWindow>
     </div>
   );
 }

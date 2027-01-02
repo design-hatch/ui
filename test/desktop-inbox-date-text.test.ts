@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseDateText } from "../packages/desktop/src/common/date.ts";
+import { parseDateText } from "../packages/desktop/src/parts/date.ts";
 import { readPart, whyNotDate } from "../packages/desktop/src/parts/date-text.ts";
 
 const why = (type: "date" | "datetime" | "time", text: string) => {

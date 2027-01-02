@@ -4,6 +4,7 @@ import { Button as BaseButton } from "@base-ui/react/button";
 import { useState } from "react";
 import {
   addMonths,
+  type CalendarBase,
   type DateLimits,
   type DateRange,
   monthOf,
@@ -14,8 +15,8 @@ import {
   rangePresets,
   today,
   within,
-} from "../common/date.ts";
-import { cx } from "../common/lib.ts";
+} from "../parts/date.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { MonthView } from "../parts/calendar-month.tsx";
 import { readPart } from "../parts/date-text.ts";
 import { listRow } from "../parts/floating.ts";
@@ -24,14 +25,7 @@ import { closestTime, floorTime } from "../parts/time-steps.ts";
 import { useToday } from "../parts/use-today.ts";
 import { useWindowWidth } from "../common/platform.tsx";
 
-export type { DateRange, RangePreset } from "../common/date.ts";
-
-export type CalendarBase = DateLimits & {
-  /** 单独几天不能选，例如周末。选一段时只管头和尾，中间可以跨过去 */
-  isDateDisabled?: (day: string) => boolean;
-  /** 分钟隔几分一档，默认 5。其他分钟在日期框里直接写 */
-  minuteStep?: number;
-};
+export type { DateRange, RangePreset } from "../parts/date.ts";
 
 export type CalendarProps = CalendarBase & {
   /** 只用来排布 */
@@ -122,7 +116,7 @@ function DayPanel({ value, onValueChange, min, max, isDateDisabled, className }:
   const limits = { min, max };
   const [month, setMonth] = useMonth(oneDay(value), 1, limits);
   return (
-    <div className={cx("relative w-fit", className)}>
+    <div className={mergeClasses("relative w-fit", className)}>
       <MonthView
         months={1}
         month={month}
@@ -171,7 +165,7 @@ function DateTimePanel({
     else onValueChange(`${on} ${next}`);
   };
   return (
-    <div className={cx("relative flex w-fit gap-3", className)}>
+    <div className={mergeClasses("relative flex w-fit gap-3", className)}>
       <MonthView
         months={1}
         month={month}
@@ -185,7 +179,7 @@ function DateTimePanel({
         <div className="flex w-28 flex-col gap-1">
           <div
             className={cx(
-              "flex min-h-8 shrink-0 items-center px-2 font-ui-number text-ui-md font-semibold select-none",
+              "flex min-h-8 shrink-0 items-center px-2 font-ui-number text-ui-md font-ui-semibold select-none",
               time ? "text-ui-text-primary" : "text-ui-text-tertiary",
             )}
           >
@@ -198,15 +192,24 @@ function DateTimePanel({
   );
 }
 
-function TimePanel({ value, onValueChange, min, max, minuteStep = 5, className }: Single) {
+function TimePanel({
+  value,
+  onValueChange,
+  min,
+  max,
+  minuteStep = 5,
+  hourLabel = "时",
+  minuteLabel = "分",
+  className,
+}: Single) {
   return (
-    <div className={cx("relative flex w-28 flex-col gap-1", className)}>
+    <div className={mergeClasses("relative flex w-28 flex-col gap-1", className)}>
       <div
         aria-hidden
         className="flex min-h-6 items-center gap-1 text-center text-ui-xs text-ui-text-tertiary select-none *:flex-1"
       >
-        <span>时</span>
-        <span>分</span>
+        <span>{hourLabel}</span>
+        <span>{minuteLabel}</span>
       </div>
       <div className="flex h-40">
         <TimeColumns
@@ -235,11 +238,12 @@ function RangePanel({
   presets: given,
   months: fixed,
   begun,
+  customLabel = "自定义",
   className,
 }: Range) {
   const now = useToday();
   const presets = given ?? rangePresets(now);
-  const wide = useWindowWidth() >= WIDE;
+  const wide = useWindowWidth((width) => width >= WIDE);
   const months = fixed ?? (wide ? 2 : 1);
   const limits = { min, max };
   const isOff = (day: string) => !within(day, limits) || Boolean(isDateDisabled?.(day));
@@ -267,11 +271,13 @@ function RangePanel({
   const row = cx(listRow, months === 1 && "w-auto!");
   // 高对比度下看不出底色，给选中的描边
   const lit = cx(
-    "bg-ui-brand-muted font-medium text-ui-brand-text",
+    "bg-ui-brand-muted font-ui-medium text-ui-brand-text",
     "forced-colors:not-focus-visible:outline forced-colors:not-focus-visible:-outline-offset-1",
   );
   return (
-    <div className={cx("relative flex w-fit gap-3", months === 1 && "flex-col", className)}>
+    <div
+      className={mergeClasses("relative flex w-fit gap-3", months === 1 && "flex-col", className)}
+    >
       {presets.length > 0 && (
         <div
           role="group"
@@ -306,7 +312,7 @@ function RangePanel({
               custom ? lit : "text-ui-text-primary",
             )}
           >
-            自定义
+            {customLabel}
           </span>
         </div>
       )}

@@ -5,6 +5,7 @@ import {
   Download,
   FolderPlus,
   House,
+  Inbox,
   LayoutGrid,
   List,
   ListFilter,
@@ -27,13 +28,14 @@ import {
   MenuGroup,
   MenuItem,
 } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
 import { cx } from "@ui/desktop/lib";
+import { PageState } from "@ui/desktop/page-state";
 import { StatusBar, StatusBarItem } from "@ui/desktop/status-bar";
 import { toast } from "@ui/desktop/toast";
-import { SelectionToolbar, Toolbar, type ToolbarTool } from "@ui/desktop/toolbar";
-import { TransferPanel, type TransferPanelProps } from "@ui/desktop/transfer-panel";
+import { Toolbar, type ToolbarTool } from "@ui/desktop/toolbar";
 import { useShortcut } from "@ui/desktop/use-shortcut";
+import { SelectionToolbar } from "../components/selection-toolbar";
+import { TransferPanel, type TransferPanelProps } from "../components/transfer-panel";
 import { CommandItems, useCommands, usePaletteEntries } from "./commands";
 import { ContentColumn } from "./content-column";
 import { modifiedText, toggled } from "./documents";
@@ -226,7 +228,7 @@ export function FileBrowser({
           { key: "export", icon: Download, label: "导出", onSelect: onMore },
           ...inspect,
         ]}
-        action={
+        actions={
           <Button variant="danger" size="lg" icon={Trash2} onClick={() => remove(chosen)}>
             删除
           </Button>
@@ -235,7 +237,7 @@ export function FileBrowser({
     ) : (
       <Toolbar
         title={files.query ? heading : title && !viewing ? title : place}
-        count={files.query || (title && !viewing) ? rows.length : undefined}
+        badge={files.query || (title && !viewing) ? rows.length : undefined}
         tools={[
           ...(title
             ? [
@@ -253,7 +255,7 @@ export function FileBrowser({
           views.grid,
           ...inspect,
         ]}
-        action={
+        actions={
           <DropdownMenu
             align="end"
             trigger={
@@ -300,7 +302,7 @@ export function FileBrowser({
       toolbar={toolbar}
       status={
         <StatusBar
-          end={
+          trailing={
             <StatusBarItem icon={CloudCheck} live>
               已同步
             </StatusBarItem>
@@ -357,10 +359,11 @@ export function FileBrowser({
                     onSearchAll={onSearchAll}
                   />
                 ) : (
-                  <EmptyState
+                  <PageState
+                    icon={Inbox}
                     title="文件夹是空的"
-                    description={uploads ? "把文件拖进来，或者新建一个文件夹" : "新建一个文件夹"}
-                    action={
+                    message={uploads ? "把文件拖进来，或者新建一个文件夹" : "新建一个文件夹"}
+                    actions={
                       <Button icon={FolderPlus} onClick={() => files.createFolder()}>
                         新建文件夹
                       </Button>
@@ -399,7 +402,7 @@ export function FileBrowser({
               }}
             />
             <DropCover
-              folder={files.path.at(-1)?.name ?? "全部文件"}
+              title={`松开，添加到“${files.path.at(-1)?.name ?? "全部文件"}”`}
               drag={uploads.drag}
               onSelect={(list) => upload(list, files.folder)}
               onReject={(_, problem) => toast.error(`${problem.title}，${problem.reason}`)}

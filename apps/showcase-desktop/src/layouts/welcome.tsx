@@ -1,15 +1,24 @@
-import { Ellipsis, FilePlus, FolderOpen, FolderSearch, LayoutTemplate, ListX } from "lucide-react";
+import {
+  Ellipsis,
+  FilePlus,
+  FolderOpen,
+  FolderSearch,
+  Inbox,
+  LayoutTemplate,
+  ListX,
+} from "lucide-react";
 import { useRef, useState } from "react";
-import { BrandLogo } from "@ui/desktop/brand-logo";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { Button } from "@ui/desktop/button";
+import { Card } from "@ui/desktop/card";
 import { Checkbox } from "@ui/desktop/checkbox";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { DropdownMenu, MenuItem } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
-import { useFocusKeep } from "@ui/desktop/focus-return";
 import { IconButton } from "@ui/desktop/icon-button";
 import type { IconComponent } from "@ui/desktop/lib";
 import { List, ListItem } from "@ui/desktop/list-item";
+import { PageState } from "@ui/desktop/page-state";
+import { BrandLogo } from "../components/brand-logo";
 import { LinkButton } from "./link-button";
 import { onlyOnRow } from "./only-on-row";
 import { recentTime } from "./recent-time";
@@ -66,7 +75,7 @@ export function Welcome({
 }: WelcomeProps) {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const first = useRef<HTMLButtonElement>(null);
-  const card = useRef<HTMLElement>(null);
+  const card = useRef<HTMLDivElement>(null);
   // 清空以后右边没有能停的了，焦点到“新建文档”
   const keep = useFocusKeep(card, () => first.current);
   const items = recent.map((file) => ({ ...file, key: file.id, label: file.name }));
@@ -89,18 +98,18 @@ export function Welcome({
         <div className="flex flex-col items-start gap-3">
           <BrandLogo size={48} />
           <div className="flex max-w-full flex-col gap-1">
-            <h1 className="text-ui-2xl leading-ui-tight font-bold wrap-anywhere">{name}</h1>
+            <h1 className="text-ui-2xl leading-ui-tight font-ui-bold wrap-anywhere">{name}</h1>
             <p className="text-ui-xs text-ui-text-secondary">版本 {version}</p>
           </div>
         </div>
         <div className="flex flex-col gap-3">
-          <Button ref={first} variant="elevated" size="lg" icon={FilePlus} onClick={onNew}>
+          <Button ref={first} variant="secondary" size="lg" icon={FilePlus} onClick={onNew}>
             新建文档
           </Button>
-          <Button variant="elevated" size="lg" icon={FolderOpen} onClick={onOpenFile}>
+          <Button variant="secondary" size="lg" icon={FolderOpen} onClick={onOpenFile}>
             打开文件…
           </Button>
-          <Button variant="elevated" size="lg" icon={LayoutTemplate} onClick={onTemplate}>
+          <Button variant="secondary" size="lg" icon={LayoutTemplate} onClick={onTemplate}>
             从模板创建
           </Button>
         </div>
@@ -110,13 +119,15 @@ export function Welcome({
           </Checkbox>
         </div>
       </div>
-      <section
+      <Card
+        as="section"
         ref={card}
         {...keep}
-        className="flex min-w-0 flex-1 flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface shadow-ui-sm forced-colors:outline"
+        className="flex-1 overflow-clip"
+        classNames={{ content: "gap-0 p-0" }}
       >
         <div className="flex h-11 shrink-0 items-center gap-3 px-5 pt-1">
-          <h2 className="min-w-0 flex-1 text-ui-sm font-semibold">最近打开</h2>
+          <h2 className="min-w-0 flex-1 text-ui-sm font-ui-semibold">最近打开</h2>
           {recent.length > 0 && (
             <LinkButton onClick={() => onForget(recent.map(({ id }) => id))}>清空</LinkButton>
           )}
@@ -134,7 +145,7 @@ export function Welcome({
             <List
               label="最近打开"
               className="min-h-0 flex-1"
-              inset
+              padded
               plainNames
               lines={2}
               multiple={false}
@@ -147,10 +158,11 @@ export function Welcome({
               }}
               onDelete={onForget}
               empty={
-                <EmptyState
+                <PageState
+                  icon={Inbox}
                   size="sm"
                   title="还没有打开过文件"
-                  description="打开过的会列在这里，方便接着用。"
+                  message="打开过的会列在这里，方便接着用。"
                 />
               }
             >
@@ -159,7 +171,7 @@ export function Welcome({
                   title={file.name}
                   icon={file.icon}
                   description={file.missing ? "找不到了，双击重新选位置" : file.place}
-                  missing={file.missing}
+                  tone={file.missing ? "muted" : "default"}
                   trailing={recentTime(file.opened, now)}
                   actions={
                     <DropdownMenu
@@ -181,7 +193,7 @@ export function Welcome({
             </List>
           </ContextMenu>
         </div>
-      </section>
+      </Card>
     </main>
   );
 }

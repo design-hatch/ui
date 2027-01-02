@@ -1,9 +1,9 @@
 "use client";
 
+import { useFocusReturn } from "@ui/base-web/focus-return";
 import { Copy, Maximize2, Minus, Square, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { useFocusReturn } from "../common/focus-return.ts";
-import { cx, focusInner, focusOuter, layer, noDrag } from "../common/lib.ts";
+import { cx, focusInner, focusOuter, layer, mergeClasses, noDrag } from "../common/lib.ts";
 import { useWindowState, type WindowActions } from "../parts/window-state.ts";
 import { usePlatform } from "../common/platform.tsx";
 
@@ -50,7 +50,7 @@ export function WindowControls({ className, ...own }: WindowControlsProps) {
   if (native && !onClose && !onMinimize && !onMaximizedChange)
     return (
       <div
-        className={cx(
+        className={mergeClasses(
           "w-[calc(100vw-env(titlebar-area-x,0px)-env(titlebar-area-width,100vw))] shrink-0",
           className,
         )}
@@ -68,7 +68,11 @@ export function WindowControls({ className, ...own }: WindowControlsProps) {
     { key: "close", label: "关闭窗口", icon: X, size: 16, run: onClose },
   ];
   return (
-    <div role="group" aria-label="窗口" className={cx("flex shrink-0", noDrag, className)}>
+    <div
+      role="group"
+      aria-label="窗口"
+      className={mergeClasses("flex shrink-0", noDrag, className)}
+    >
       {buttons.map(({ key, label, icon: Icon, size, run }) => (
         <button
           key={key}
@@ -115,7 +119,11 @@ function Lights({ onClose, onMinimize, onZoom, className }: LightsProps) {
       role="group"
       aria-label="窗口"
       onFocus={leave.onFocus}
-      className={cx("group/lights flex shrink-0 items-center gap-[9px]", noDrag, className)}
+      className={mergeClasses(
+        "group/lights flex shrink-0 items-center gap-[9px]",
+        noDrag,
+        className,
+      )}
     >
       {lights.map(({ key, label, icon: Icon, color, run }) => {
         const off = key === "zoom" && !run;
@@ -198,5 +206,5 @@ function SystemLights({ onMove, className }: SystemLightsProps) {
       removeEventListener("resize", restart);
     };
   });
-  return <div ref={spot} className={cx("w-15 shrink-0", className)} />;
+  return <div ref={spot} className={mergeClasses("w-15 shrink-0", className)} />;
 }

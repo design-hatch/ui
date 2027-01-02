@@ -70,7 +70,7 @@ const isList = (value: unknown): value is readonly string[] =>
   Array.isArray(value) && value.every((one) => typeof one === "string");
 
 export type AppPaletteProps = {
-  /** 找得到的文件。detail 写在哪个文件夹 */
+  /** 找得到的文件。description 写在哪个文件夹 */
   files: readonly CommandItem[];
   /** 命令表以外的，例如“新建会议记录” */
   commands?: readonly CommandItem[];
@@ -137,7 +137,7 @@ export function AppPalette({
       {
         value: paletteCommand(id),
         label: state.label ?? commandLabel(id, platform),
-        detail: state.checked === undefined ? undefined : state.checked ? "已打开" : "已关掉",
+        description: state.checked === undefined ? undefined : state.checked ? "已打开" : "已关掉",
         icon: commandOf(id).icon,
         shortcut: shortcut && !keys.has(shortcut) ? shortcut : undefined,
         keywords: SPELLED[id],

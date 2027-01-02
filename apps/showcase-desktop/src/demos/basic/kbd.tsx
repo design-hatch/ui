@@ -17,7 +17,7 @@ const KBD_KEYS = [
 
 export function KbdDemo() {
   return (
-    <>
+    <div className="flex flex-col gap-4 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm">
       <Row label="键帽">
         <PlatformProvider platform="mac">
           <Kbd shortcut="mod+shift+k" />
@@ -38,8 +38,11 @@ export function KbdDemo() {
         <span className="rounded-ui-md bg-ui-bg-inverse p-2">
           <Kbd shortcut="mod+b" tone="inverse" />
         </span>
-        <span className="rounded-ui-md bg-ui-bg-sunken p-2">
-          <Kbd shortcut="mod+b" tone="raised" />
+        <span className="ground-ui-sunken rounded-ui-md bg-ui-bg-sunken p-2">
+          <Kbd shortcut="mod+b" />
+        </span>
+        <span className="ground-ui-page rounded-ui-md bg-ui-bg-page p-2">
+          <Kbd shortcut="mod+b" />
         </span>
       </Row>
       <Row label="两边不一样">
@@ -55,6 +58,6 @@ export function KbdDemo() {
         <Kbd shortcut="mod++" />
         <Kbd shortcut="mod+-" />
       </Row>
-    </>
+    </div>
   );
 }

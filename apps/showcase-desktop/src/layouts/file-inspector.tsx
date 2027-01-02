@@ -1,19 +1,19 @@
 import { startTransition, useEffect, useRef, useState } from "react";
+import { isComposing } from "@ui/base-web/composing";
 import { ColorField, type ColorFieldProps } from "@ui/desktop/color-field";
 import { nameProblem, splitName } from "@ui/desktop/file-name";
-import { isComposing } from "@ui/desktop/lib";
 import { NumberField } from "@ui/desktop/number-field";
-import {
-  PropertyEmpty,
-  PropertyGroup,
-  PropertyPanel,
-  type PropertyPanelProps,
-  PropertyRow,
-  PropertySwitch,
-} from "@ui/desktop/property-panel";
 import { usePlatform } from "@ui/desktop/platform";
+import {
+  InspectorGroup,
+  Inspector,
+  type InspectorProps,
+  InspectorRow,
+} from "@ui/desktop/inspector";
+import { Switch } from "@ui/desktop/switch";
 import { TextField } from "@ui/desktop/text-field";
 import { toast } from "@ui/desktop/toast";
+import { InspectorEmpty } from "../components/inspector-empty";
 import { modifiedText } from "./documents";
 import { FILE_KINDS, type FileItem, itemDetail, kindOf } from "./files";
 import type { FileEdit, FilesState } from "./use-files";
@@ -26,7 +26,7 @@ function common<Value>(items: readonly FileItem[], read: (item: FileItem) => Val
   return rest.every((value) => value === first) ? first : undefined;
 }
 
-export type FileInspectorProps = Pick<PropertyPanelProps, "width" | "className"> &
+export type FileInspectorProps = Pick<InspectorProps, "width" | "className"> &
   Pick<ColorFieldProps, "swatches"> & { files: FilesState };
 
 /** 选中的文件是什么、怎么整理。改了马上存，中间的内容跟着变；选了几个时改的是全部 */
@@ -35,9 +35,9 @@ export function FileInspector({ files, swatches, ...props }: FileInspectorProps)
   const [first] = chosen;
   if (!first)
     return (
-      <PropertyPanel {...props}>
-        <PropertyEmpty />
-      </PropertyPanel>
+      <Inspector {...props}>
+        <InspectorEmpty />
+      </Inspector>
     );
   const ids = chosen.map(({ id }) => id);
   const edit = (change: Omit<FileEdit, "name">) => files.edit(ids, change);
@@ -47,19 +47,19 @@ export function FileInspector({ files, swatches, ...props }: FileInspectorProps)
   /** 换了选中的，框里没写完的不留给下一个 */
   const key = ids.join();
   return (
-    <PropertyPanel {...props}>
-      <PropertyGroup title={one ? `${label}信息` : `已选 ${chosen.length} 个对象`}>
-        <PropertyRow label="名称">
+    <Inspector {...props}>
+      <InspectorGroup title={one ? `${label}信息` : `已选 ${chosen.length} 个对象`}>
+        <InspectorRow label="名称">
           <NameField key={key} item={one ? first : undefined} files={files} />
-        </PropertyRow>
+        </InspectorRow>
         {kind === "image" ? (
-          <PropertyRow label="尺寸">
+          <InspectorRow label="尺寸">
             {(["width", "height"] as const).map((side) => {
               const value = common(chosen, (item) => item[side]);
               return (
                 <NumberField
                   key={`${key} ${side}`}
-                  plain
+                  compact
                   label={side === "width" ? "宽" : "高"}
                   prefix={side === "width" ? "宽" : "高"}
                   placeholder={one ? "未知" : MANY}
@@ -73,33 +73,36 @@ export function FileInspector({ files, swatches, ...props }: FileInspectorProps)
                 />
               );
             })}
-          </PropertyRow>
+          </InspectorRow>
         ) : (
           one && (
             <>
-              <PropertyRow label={first.folder ? "内容" : "大小"}>
+              <InspectorRow label={first.folder ? "内容" : "大小"}>
                 <Fact>{itemDetail(first)}</Fact>
-              </PropertyRow>
-              <PropertyRow label="修改">
+              </InspectorRow>
+              <InspectorRow label="修改">
                 <Fact>{modifiedText(first.modified, files.now)}</Fact>
-              </PropertyRow>
+              </InspectorRow>
             </>
           )
         )}
-      </PropertyGroup>
-      <PropertyGroup title="整理">
-        <PropertyRow label="标记色">
+      </InspectorGroup>
+      <InspectorGroup title="整理">
+        <InspectorRow label="标记色">
           <MarkField key={key} items={chosen} swatches={swatches} onEdit={edit} />
-        </PropertyRow>
-        <PropertyRow label="收藏" end>
-          <PropertySwitch
-            label="收藏"
-            checked={common(chosen, (item) => !!item.starred) ?? null}
-            onCheckedChange={(starred) => edit({ starred })}
-          />
-        </PropertyRow>
-      </PropertyGroup>
-    </PropertyPanel>
+        </InspectorRow>
+        <InspectorRow
+          label="收藏"
+          trailing={
+            <Switch
+              aria-label="收藏"
+              checked={common(chosen, (item) => !!item.starred) ?? null}
+              onCheckedChange={(starred) => edit({ starred })}
+            />
+          }
+        />
+      </InspectorGroup>
+    </Inspector>
   );
 }
 
@@ -155,7 +158,7 @@ function NameField({ item, files }: { item?: FileItem; files: FilesState }) {
   return (
     <TextField
       label="名称"
-      labelHidden
+      hideLabel
       clearable={false}
       className="flex-1"
       readOnly={!!item?.upload}
@@ -197,7 +200,7 @@ function MarkField({
   return (
     <ColorField
       label="标记色"
-      labelHidden
+      hideLabel
       swatches={swatches}
       placeholder={mixed ? MANY : "未设置"}
       value={draft.color ?? color ?? null}

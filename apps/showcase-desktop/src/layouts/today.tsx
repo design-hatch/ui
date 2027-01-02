@@ -1,10 +1,12 @@
-import { Check, Plus, Trash2, Undo2 } from "lucide-react";
+import { Check, Inbox, Plus, SearchX, Trash2, Undo2 } from "lucide-react";
 import { memo, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { isComposing } from "@ui/base-web/composing";
+import { Card } from "@ui/desktop/card";
 import { Checkbox } from "@ui/desktop/checkbox";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { MenuItem } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
-import { cx, isComposing } from "@ui/desktop/lib";
+import { PageState } from "@ui/desktop/page-state";
+import { cx } from "@ui/desktop/lib";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { TextField } from "@ui/desktop/text-field";
 import { onlyOnRow } from "./only-on-row";
@@ -72,7 +74,7 @@ export function Today({ todos, query = "", now, onAdd, onDoneChange, onRemove }:
       <ScrollArea className="min-h-0 flex-1" focusable={false}>
         <div className="mx-auto flex w-full max-w-161 flex-col gap-4 px-0.5 pt-8 pb-3">
           <div className="flex flex-col gap-1 px-1">
-            <h1 className="text-ui-3xl leading-ui-tight font-bold">今天</h1>
+            <h1 className="text-ui-3xl leading-ui-tight font-ui-bold">今天</h1>
             <p aria-live="polite" className="text-ui-sm text-ui-text-secondary">
               {dateText(now)}，{leftText(todos)}
             </p>
@@ -108,7 +110,7 @@ export function Today({ todos, query = "", now, onAdd, onDoneChange, onRemove }:
                 )
               }
             >
-              <div className="overflow-clip rounded-ui-xl bg-ui-bg-surface shadow-ui-sm forced-colors:outline">
+              <Card className="overflow-clip" classNames={{ content: "gap-0 p-0" }}>
                 {shown.length ? (
                   <ul ref={list} aria-label="今天的事" className="flex flex-col py-1">
                     {shown.map((todo) => (
@@ -116,14 +118,14 @@ export function Today({ todos, query = "", now, onAdd, onDoneChange, onRemove }:
                     ))}
                   </ul>
                 ) : (
-                  <EmptyState
-                    type={word ? "no-result" : "empty"}
+                  <PageState
+                    icon={word ? SearchX : Inbox}
                     title={word ? `没有找到“${query.trim()}”` : "今天还没有安排"}
-                    description={word ? "换个词试试。" : "想到什么就写在上面，按回车加进来。"}
+                    message={word ? "换个词试试。" : "想到什么就写在上面，按回车加进来。"}
                     announce
                   />
                 )}
-              </div>
+              </Card>
             </ContextMenu>
           </div>
         </div>
@@ -145,9 +147,8 @@ function AddField({
     <TextField
       ref={ref}
       label="添加一件事"
-      labelHidden
+      hideLabel
       size="lg"
-      on="page"
       icon={Plus}
       placeholder="添加一件事，按回车确认"
       value={text}

@@ -2,7 +2,7 @@
 
 import { ScrollArea as Base } from "@base-ui/react/scroll-area";
 import type { ReactNode, Ref, UIEventHandler } from "react";
-import { cx, focusInner } from "../common/lib.ts";
+import { cx, focusInner, mergeClasses } from "../common/lib.ts";
 
 /** 只滚一边时，另一边藏起来，里面的文字才会截断，不会把内容撑宽 */
 const OVERFLOW = {
@@ -17,7 +17,7 @@ export type ScrollAreaProps = {
   /** 外框的大小，例如 min-h-0 flex-1、max-h-60 */
   className?: string;
   /** 顶上吸着表头时写它的高度，竖的滚动条从它下面开始 */
-  coverTop?: number;
+  insetTop?: number;
   /** 滚动的那个元素：量位置、滚到某一处用 */
   viewportRef?: Ref<HTMLDivElement>;
   onScroll?: UIEventHandler<HTMLDivElement>;
@@ -33,7 +33,7 @@ export type ScrollAreaProps = {
 export function ScrollArea({
   direction = "vertical",
   className,
-  coverTop,
+  insetTop,
   viewportRef,
   onScroll,
   focusable = true,
@@ -42,7 +42,7 @@ export function ScrollArea({
 }: ScrollAreaProps) {
   return (
     // 自己就是一张圆角卡片时，滚动条的底不会露到圆角外面
-    <Base.Root className={cx("relative flex flex-col overflow-clip", className)}>
+    <Base.Root className={mergeClasses("relative flex flex-col overflow-clip", className)}>
       <Base.Viewport
         ref={viewportRef}
         onScroll={onScroll}
@@ -63,17 +63,17 @@ export function ScrollArea({
           {children}
         </Base.Content>
       </Base.Viewport>
-      {direction !== "horizontal" && <Bar vertical coverTop={coverTop} />}
+      {direction !== "horizontal" && <Bar vertical insetTop={insetTop} />}
       {direction !== "vertical" && <Bar />}
       {direction === "both" && <Base.Corner />}
     </Base.Root>
   );
 }
 
-const Bar = ({ vertical = false, coverTop }: { vertical?: boolean; coverTop?: number }) => (
+const Bar = ({ vertical = false, insetTop }: { vertical?: boolean; insetTop?: number }) => (
   <Base.Scrollbar
     orientation={vertical ? "vertical" : "horizontal"}
-    style={{ marginTop: coverTop }}
+    style={{ marginTop: insetTop }}
     className={cx(
       "group/bar z-1 flex items-center rounded-ui-full transition-colors duration-ui-fast hover:bg-ui-bg-hover active:bg-ui-bg-hover",
       // 两头让开 4：铺满圆角 16 的卡片时，滑块不会被圆角切掉

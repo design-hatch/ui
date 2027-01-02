@@ -1,10 +1,13 @@
+import { AtSign, Paperclip } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@ui/desktop/button";
+import { IconButton } from "@ui/desktop/icon-button";
+import { Tag } from "@ui/desktop/tag";
 import { TextArea } from "@ui/desktop/text-area";
 
 const TEXT_AREA_TEXT = "这是一段较长的说明，用来展示多行内容换行后的效果。";
 const TEXT_AREA_LONG = Array.from({ length: 8 }, (_, line) => `第 ${line + 1} 行内容`).join("\n");
-const TEXT_AREA_CARD = "rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm";
+const TEXT_AREA_CARD = "rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm";
 
 export function TextAreaDemo() {
   const [note, setNote] = useState(TEXT_AREA_TEXT);
@@ -44,7 +47,34 @@ export function TextAreaDemo() {
         <TextArea label="写了 rows，按 8 行给" rows={8} defaultValue={TEXT_AREA_LONG} />
       </div>
       <div className="max-w-80">
-        <TextArea on="page" label="放在窗口底色上" placeholder="补充说明" />
+        <TextArea label="放在窗口底色上" placeholder="补充说明" />
+      </div>
+      <div className={`${TEXT_AREA_CARD} grid grid-cols-2 items-start gap-6`}>
+        <TextArea
+          label="框里上下都能放东西"
+          placeholder="写一条评论"
+          header={
+            <span className="flex gap-1">
+              <Tag tone="brand">封面图.png</Tag>
+              <Tag tone="brand">预算.xlsx</Tag>
+            </span>
+          }
+          footer={
+            <span className="flex items-center gap-0.5">
+              <IconButton icon={Paperclip} label="附件" size="sm" />
+              <IconButton icon={AtSign} label="提到" size="sm" />
+              <Button size="sm" className="ml-auto">
+                发表
+              </Button>
+            </span>
+          }
+        />
+        <TextArea
+          label="跟着内容变高，到头以后自己滚"
+          grow
+          defaultValue={`${TEXT_AREA_LONG}\n${TEXT_AREA_LONG}`}
+          classNames={{ input: "max-h-60" }}
+        />
       </div>
       <form
         className={`${TEXT_AREA_CARD} flex max-w-90 flex-col gap-5`}

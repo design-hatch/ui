@@ -1,25 +1,24 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Kbd, KeyCap } from "../basic/kbd.tsx";
-import { cx } from "../common/lib.ts";
+import { Kbd } from "../basic/kbd.tsx";
+import { KeyCap } from "../parts/key-cap.tsx";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { ClearButton } from "../parts/clear-button.tsx";
-import { Field, type FieldTexts } from "../parts/field.tsx";
+import { type FieldPartClassNames, FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
 import { fieldBox } from "../parts/field-box.ts";
 import { FieldProxy } from "../parts/field-proxy.tsx";
 import { hasModifier, isUsableKey, reservedFor, standsAlone } from "../parts/hotkey-rules.ts";
 import { useAfterPress } from "../parts/use-after-press.ts";
 import { type Platform, usePlatform } from "../common/platform.tsx";
+import { ariaShortcut, type Shortcut, shortcutText } from "../common/shortcut.ts";
 import {
-  ariaShortcut,
   readKeys,
   sameShortcut,
-  type Shortcut,
   shortcutKeys,
   shortcutOn,
-  shortcutText,
   writeShortcut,
-} from "../common/shortcut.ts";
+} from "../parts/shortcut-keys.ts";
 
 /** 已经占用快捷键的一条命令 */
 export type TakenShortcut = {
@@ -47,9 +46,20 @@ export type HotkeyFieldProps = FieldTexts & {
    * Electron 用 setIgnoreMenuShortcuts，Tauri 把菜单项的快捷键先去掉
    */
   onRecordingChange?: (recording: boolean) => void;
+  /** 没有设置时 */
+  placeholder?: string;
+  /** 正在录、还没按键时；已经按着几个修饰键时 */
+  recordingText?: string;
+  heldText?: string;
+  /** 正在录时，最右边的小字 */
+  cancelText?: string;
   /** 放在 <form> 里提交时的名字 */
   name?: string;
   disabled?: boolean;
+  classNames?: FieldPartClassNames & {
+    /** 有底色和描边的那个框 */
+    box?: string;
+  };
 };
 
 type Keys = ReturnType<typeof readKeys>;
@@ -88,10 +98,13 @@ export function HotkeyField({
   everywhere = false,
   allowPlain = false,
   onRecordingChange,
+  placeholder = "点按后按下快捷键",
+  recordingText = "请按下快捷键…",
+  heldText = "请继续按键…",
+  cancelText = "Esc 取消",
   name,
   disabled = false,
   error,
-  on,
   ...texts
 }: HotkeyFieldProps) {
   const platform = usePlatform();
@@ -182,7 +195,7 @@ export function HotkeyField({
   const held = recording ? heldKeys(record.held, platform) : [];
   const problem = recording ? record.problem : (clash ?? error);
   return (
-    <Field {...texts} disabled={disabled} error={problem}>
+    <FieldFrame {...texts} disabled={disabled} error={problem}>
       <FieldProxy
         value={own ?? ""}
         name={name}
@@ -197,16 +210,16 @@ export function HotkeyField({
               if (!document.hasFocus() || currentTarget.contains(relatedTarget)) return;
               afterPress(() => setRefused(null));
             }}
-            className={cx(
+            className={mergeClasses(
               fieldBox({
                 size: "md",
-                on,
                 error: Boolean(problem),
                 disabled,
                 active: recording,
               }),
               "pr-1 pl-0",
               "has-[[data-record]:focus-visible]:outline-2 has-[[data-record]:focus-visible]:-outline-offset-2 has-[[data-record]:focus-visible]:outline-ui-border-focus",
+              texts.classNames?.box,
             )}
           >
             <button
@@ -229,12 +242,10 @@ export function HotkeyField({
                 {recording ? (
                   <>
                     {held.map((key) => (
-                      <KeyCap key={key} tone="raised">
-                        {key}
-                      </KeyCap>
+                      <KeyCap key={key}>{key}</KeyCap>
                     ))}
                     <span className="min-w-0 truncate text-ui-text-tertiary">
-                      {held.length > 0 ? "请继续按键…" : "请按下快捷键…"}
+                      {held.length > 0 ? heldText : recordingText}
                     </span>
                   </>
                 ) : filled && shown ? (
@@ -246,7 +257,7 @@ export function HotkeyField({
                         disabled ? "opacity-50" : "in-[fieldset:disabled]:opacity-50",
                       )}
                     >
-                      <Kbd shortcut={shown} tone="raised" className="max-w-full flex-wrap" />
+                      <Kbd shortcut={shown} className="max-w-full flex-wrap" />
                     </span>
                     <span className="sr-only">{spoken(shown, platform)}</span>
                   </>
@@ -259,12 +270,12 @@ export function HotkeyField({
                         : "text-ui-text-secondary in-[fieldset:disabled]:text-ui-text-disabled",
                     )}
                   >
-                    点按后按下快捷键
+                    {placeholder}
                   </span>
                 )}
               </span>
               {recording && (
-                <span className="shrink-0 pr-2 text-ui-xs text-ui-text-tertiary">Esc 取消</span>
+                <span className="shrink-0 pr-2 text-ui-xs text-ui-text-tertiary">{cancelText}</span>
               )}
             </button>
             {!recording && filled && !disabled && (
@@ -283,7 +294,7 @@ export function HotkeyField({
           </div>
         )}
       </FieldProxy>
-    </Field>
+    </FieldFrame>
   );
 }
 

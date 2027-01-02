@@ -1,15 +1,16 @@
 import { CloudOff, Folder, House, TriangleAlert } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { tabStopIn } from "@ui/base-web/focus-return";
 import { Banner } from "@ui/desktop/banner";
 import { Button } from "@ui/desktop/button";
-import { tabStopIn } from "@ui/desktop/focus-return";
 import { toast } from "@ui/desktop/toast";
+import { ConflictDialog, type Version } from "../../components/conflict-dialog";
 import { DOCUMENTS } from "../../samples/documents";
 import { fakeRequest } from "../../samples/fake-request";
 import { CONFLICT, LOAD_DETAIL, OFFLINE_DOCUMENTS } from "../../samples/inbox-cases";
 import { NOW } from "../../samples/now";
-import { ConflictDialog } from "../conflict-dialog";
-import { copyName, NO_FILTER } from "../documents";
+import { copyName, dayText, type DocumentItem, NO_FILTER } from "../documents";
+import { fileSize } from "../file-size";
 import { Forbidden } from "../forbidden";
 import type { Screens } from "../names";
 import { useKept } from "../use-kept";
@@ -123,7 +124,7 @@ function Offline() {
           <Banner
             tone="warning"
             title="没有连接到网络，正在显示已下载的内容。改动会在联网后同步"
-            action={
+            actions={
               <Button
                 variant="ghost"
                 size="sm"
@@ -142,6 +143,15 @@ function Offline() {
 
 /** 有冲突的那一份。处理完、删掉以后就没有了 */
 const CONFLICTED = DOCUMENTS.find(({ name }) => name === CONFLICT.name)?.id;
+
+const versionOf = ({
+  owner,
+  modified,
+  size,
+}: Pick<DocumentItem, "owner" | "modified" | "size">): Version => ({
+  time: dayText(modified, NOW),
+  detail: `${owner} · ${fileSize(size)}`,
+});
 
 function Conflict() {
   const { page, change } = useSampleDocuments(DOCUMENTS);
@@ -187,9 +197,9 @@ function Conflict() {
           open={open}
           onOpenChange={setOpen}
           name={mine.name}
-          mine={mine}
-          theirs={CONFLICT.theirs}
-          now={NOW}
+          mine={versionOf(mine)}
+          theirs={versionOf(CONFLICT.theirs)}
+          latest={mine.modified >= CONFLICT.theirs.modified ? "mine" : "theirs"}
           onResolve={resolve}
           // 处理完，“1 项有冲突”也没了，停到列表里
           focusAfterClose={

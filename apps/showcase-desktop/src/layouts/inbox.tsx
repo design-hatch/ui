@@ -4,6 +4,7 @@ import {
   Copy,
   Download,
   FolderInput,
+  Inbox as InboxIcon,
   LayoutGrid,
   List,
   ListFilter,
@@ -11,19 +12,20 @@ import {
   Trash2,
 } from "lucide-react";
 import { type ReactNode, useCallback, useRef } from "react";
-import { Button } from "@ui/desktop/button";
+import { tabStopIn, useFocusKeep } from "@ui/base-web/focus-return";
 import { Banner } from "@ui/desktop/banner";
+import { Button } from "@ui/desktop/button";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { confirm } from "@ui/desktop/dialog";
 import { DropCover } from "@ui/desktop/drop-zone";
-import { EmptyState } from "@ui/desktop/empty-state";
-import { tabStopIn, useFocusKeep } from "@ui/desktop/focus-return";
 import type { IconComponent } from "@ui/desktop/lib";
+import { PageState } from "@ui/desktop/page-state";
 import { StatusBar, StatusBarItem } from "@ui/desktop/status-bar";
-import { toast } from "@ui/desktop/toast";
 import type { TableWidths } from "@ui/desktop/table";
-import { SelectionToolbar, Toolbar } from "@ui/desktop/toolbar";
+import { toast } from "@ui/desktop/toast";
+import { Toolbar } from "@ui/desktop/toolbar";
 import { useShortcut } from "@ui/desktop/use-shortcut";
+import { SelectionToolbar } from "../components/selection-toolbar";
 import { attempt } from "./attempt";
 import { type Actions, CommandItems, useCommand, useCommands, usePaletteEntries } from "./commands";
 import { ContentColumn } from "./content-column";
@@ -138,7 +140,7 @@ export function Inbox({
     void confirm({
       danger: true,
       title: `永久删除${nameOf(list)}？`,
-      description: "删除后不能恢复。",
+      message: "删除后不能恢复。",
       primary: {
         label: "永久删除",
         onClick: async () => {
@@ -217,7 +219,7 @@ export function Inbox({
           },
           { key: "export", icon: Download, label: "导出", onSelect: onMore },
         ]}
-        action={
+        actions={
           <Button variant="danger" size="lg" icon={Trash2} onClick={() => remove(chosen)}>
             删除
           </Button>
@@ -226,7 +228,7 @@ export function Inbox({
     ) : (
       <Toolbar
         title={title}
-        count={ready ? rows.length : undefined}
+        badge={ready ? rows.length : undefined}
         tools={[
           {
             key: "filter",
@@ -256,7 +258,7 @@ export function Inbox({
             onSelect: () => show("grid"),
           },
         ]}
-        action={
+        actions={
           <Button size="lg" icon={Plus} {...create}>
             新建
           </Button>
@@ -276,9 +278,11 @@ export function Inbox({
       className="my-auto shrink-0"
     />
   ) : (
-    <EmptyState
-      description={`“${title}”里的文档会放在这里。新建一个，或者把文件拖进来。`}
-      action={
+    <PageState
+      icon={InboxIcon}
+      title="还没有内容"
+      message={`“${title}”里的文档会放在这里。新建一个，或者把文件拖进来。`}
+      actions={
         <Button icon={Plus} {...create}>
           新建文档
         </Button>
@@ -310,7 +314,7 @@ export function Inbox({
     <Banner
       tone="warning"
       title={sync.label}
-      action={
+      actions={
         <Button variant="ghost" size="sm" onClick={sync.onSelect}>
           处理
         </Button>
@@ -326,7 +330,7 @@ export function Inbox({
         ready &&
         !blank && (
           <StatusBar
-            end={
+            trailing={
               <StatusBarItem icon={sync.icon} title={sync.title} onClick={sync.onSelect} live>
                 {sync.label}
               </StatusBarItem>
@@ -367,7 +371,7 @@ export function Inbox({
             content
           )}
           <DropCover
-            folder={name}
+            title={`松开，添加到“${name}”`}
             disabled={!onUpload || !ready}
             onSelect={(files) => void upload(files)}
             onReject={(_, { title: what, reason }) => toast.error(`${what}：${reason}`)}

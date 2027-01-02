@@ -1,7 +1,9 @@
+import { CircleAlert } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@ui/desktop/button";
-import { Dialog } from "@ui/desktop/dialog";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { ActionRow } from "@ui/desktop/action-row";
+import { Dialog, DialogClose, DialogSubmit } from "@ui/desktop/dialog";
+import { PageState } from "@ui/desktop/page-state";
 import { toast } from "@ui/desktop/toast";
 import { type Submit, useSubmit } from "./use-submit";
 
@@ -21,46 +23,51 @@ export function LoadError({ onRetry, detail }: LoadErrorProps) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <EmptyState
-        type="error"
+      <PageState
+        icon={CircleAlert}
+        title="没有加载出来"
         announce
-        description={
-          failures > 1 ? `重试了 ${failures - 1} 次还是没有成功，请检查网络。` : undefined
+        message={
+          failures > 1
+            ? `重试了 ${failures - 1} 次还是没有成功，请检查网络。`
+            : "可能是网络不稳定，请稍后重试。"
         }
-        action={
-          <Button loading={status === "busy"} onClick={() => void submit()}>
-            重试
-          </Button>
-        }
-        secondaryAction={
-          failures >= TIMES && (
-            <Button variant="ghost" onClick={() => setOpen(true)}>
-              查看详情
+        actions={
+          <>
+            <Button loading={status === "busy"} onClick={() => void submit()}>
+              重试
             </Button>
-          )
+            {failures >= TIMES && (
+              <Button variant="ghost" onClick={() => setOpen(true)}>
+                查看详情
+              </Button>
+            )}
+          </>
         }
         className="my-auto shrink-0"
       />
       <Dialog
         open={open}
         onOpenChange={setOpen}
-        wide
+        classNames={{ panel: "w-110" }}
         title="没有加载出来"
-        description="一直不行的话，把下面这段发给客服。"
-        primary={{
-          label: "复制",
-          onClick: async () => {
-            try {
-              await navigator.clipboard.writeText(detail);
-            } catch {
-              return "没有复制成功，请选中文字再复制";
-            }
-            toast.success("已复制");
-          },
+        message="一直不行的话，把下面这段发给客服。"
+        onSubmit={async () => {
+          try {
+            await navigator.clipboard.writeText(detail);
+          } catch {
+            return "没有复制成功，请选中文字再复制";
+          }
+          toast.success("已复制");
         }}
-        cancel={{ label: "关闭" }}
+        actions={
+          <ActionRow
+            primary={<DialogSubmit>复制</DialogSubmit>}
+            cancel={<DialogClose>关闭</DialogClose>}
+          />
+        }
       >
-        <pre className="rounded-ui-md bg-ui-bg-sunken p-3 font-ui-sans text-ui-xs wrap-anywhere whitespace-pre-wrap text-ui-text-primary select-text forced-colors:border">
+        <pre className="rounded-ui-md bg-ui-bg-sunken ground-ui-sunken p-3 font-ui-sans text-ui-xs wrap-anywhere whitespace-pre-wrap text-ui-text-primary select-text forced-colors:border">
           {detail}
         </pre>
       </Dialog>

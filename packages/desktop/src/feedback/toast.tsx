@@ -88,6 +88,7 @@ export function Toaster({ bottom }: ToasterProps) {
       <BaseToast.Portal container={usePopupContainer()}>
         <BaseToast.Viewport
           aria-label="提示"
+          data-toasts=""
           onKeyDown={(event) => {
             if (event.key !== "Escape") return;
             // 只关轻提示，不让下面的对话框也跟着关。停在某一条上时 Base UI 会关那一条
@@ -135,7 +136,7 @@ function Toasts({ hidden }: Pick<Host, "hidden">) {
       toast={item}
       swipeDirection={[]}
       className={cx(
-        "pointer-events-auto flex min-h-10 max-w-full items-center gap-2 rounded-ui-lg bg-ui-bg-raised py-2 pr-4 data-limited:hidden",
+        "pointer-events-auto flex min-h-10 max-w-full items-center gap-2 rounded-ui-lg bg-ui-bg-raised ground-ui-raised py-2 pr-4 data-limited:hidden",
         "in-[[data-window]:has([data-modal][data-open])]:pointer-events-none",
         item.type === "text" ? "pl-4" : "pl-3",
         floatingShadow,
@@ -151,7 +152,7 @@ function Toasts({ hidden }: Pick<Host, "hidden">) {
       )}
       <BaseToast.Title
         render={<div />}
-        className="min-w-0 text-ui-sm font-medium wrap-anywhere text-ui-text-primary"
+        className="min-w-0 text-ui-sm font-ui-medium wrap-anywhere text-ui-text-primary"
       />
     </BaseToast.Root>
   ));

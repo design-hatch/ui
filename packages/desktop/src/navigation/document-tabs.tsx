@@ -1,9 +1,11 @@
 "use client";
 
 import { Toolbar } from "@base-ui/react/toolbar";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { ChevronDown, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import {
   type KeyboardEvent,
+  type ReactNode,
   type Ref,
   useEffect,
   useImperativeHandle,
@@ -12,16 +14,24 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { ContextMenu } from "../window/context-menu.tsx";
 import { DropdownMenu, MenuChoices } from "../window/dropdown-menu.tsx";
-import { useFocusKeep } from "../common/focus-return.ts";
 import { IconButton } from "../basic/icon-button.tsx";
-import { cx, type IconComponent, lockedFill, lockedText, noDrag } from "../common/lib.ts";
+import {
+  cx,
+  type IconComponent,
+  lockedFill,
+  lockedText,
+  mergeClasses,
+  noDrag,
+} from "../common/lib.ts";
 import { cycleTab, dragTab, giveWay, moveTab, nextTab, type TabBox } from "../parts/tab-order.ts";
 import { useCut } from "../parts/use-cut.ts";
 import { useKeepInView } from "../parts/use-keep-in-view.ts";
-import { type Point, usePointerDrag } from "../parts/use-pointer-drag.ts";
+import { type Point, usePointerDrag } from "../common/use-pointer-drag.ts";
 import { usePlatform, usePopupContainer } from "../common/platform.tsx";
-import { matchesShortcut, type Shortcut } from "../common/shortcut.ts";
+import { type Shortcut } from "../common/shortcut.ts";
+import { matchesShortcut } from "../parts/shortcut-keys.ts";
 import { Tooltip } from "../feedback/tooltip.tsx";
 import { useShortcuts } from "../common/use-shortcut.ts";
 
@@ -67,8 +77,16 @@ export type DocumentTabsProps = {
   shortcuts?: boolean;
   /** 读屏念的名称 */
   label?: string;
-  /** 只用来排布 */
+  /**
+   * 右键菜单，用下拉菜单的 MenuItem、MenuDivider。value 是点在哪个标签上，点在空白处是 undefined。
+   * 菜单里的操作别处也要有
+   */
+  menu?: (value: string | undefined) => ReactNode;
   className?: string;
+  classNames?: {
+    /** 一个标签。默认宽 184、最窄 120，改宽度写 w-60 min-w-20 */
+    item?: string;
+  };
   /** 指向当前的标签。关闭前先问的，传给对话框，问完焦点回到这里 */
   ref?: Ref<HTMLElement>;
 };
@@ -112,7 +130,9 @@ export function DocumentTabs({
   onDragOver,
   shortcuts = true,
   label = "打开的文档",
+  menu,
   className,
+  classNames,
   ref,
 }: DocumentTabsProps) {
   const box = useRef<HTMLDivElement>(null);
@@ -150,6 +170,11 @@ export function DocumentTabs({
       box.current?.querySelector<HTMLElement>("button:not(:disabled)");
     next?.focus();
   }, [items]);
+  // 停在标签上，用 ⌃Tab 这些换的，焦点跟着走
+  useLayoutEffect(() => {
+    const { activeElement: active } = document;
+    if (active?.matches("[data-tab]") && bar.current?.contains(active)) current()?.focus();
+  }, [value]);
   // 停着的标签被外面关掉了，例如文件被删了：放到接着打开的那个上
   const keep = useFocusKeep(box, () =>
     items.length > 0 ? current() : box.current?.querySelector<HTMLElement>("button:not(:disabled)"),
@@ -205,6 +230,9 @@ export function DocumentTabs({
     event.preventDefault();
     if (!event.repeat) close(own);
   };
+
+  /** 右键点在哪个标签上 */
+  const [pointed, setPointed] = useState<string>();
 
   const [dragging, setDragging] = useState<Dragging | null>(null);
   /** 拖起来那一刻各个标签在哪里 */
@@ -278,11 +306,16 @@ export function DocumentTabs({
   const draggable = onOrderChange !== undefined || canLeave;
   const lifted = dragging && items.find((item) => item.value === dragging.value);
 
-  return (
+  const strip = (
     <div
       ref={box}
       {...keep}
-      className={cx("relative flex min-h-10 min-w-0 items-center gap-1", className)}
+      onContextMenuCapture={
+        menu &&
+        (({ target }) =>
+          setPointed((target as Element).closest<HTMLElement>("[data-item]")?.dataset["item"]))
+      }
+      className={mergeClasses("relative flex min-h-10 min-w-0 items-center gap-1", className)}
     >
       {arrows.shown && (
         <Arrow icon={ChevronLeft} label="往左滚" disabled={!arrows.left} onClick={arrows.back} />
@@ -330,6 +363,7 @@ export function DocumentTabs({
               movable={onOrderChange !== undefined}
               onPress={draggable ? (event) => drag.press(event, own) : undefined}
               onClickCapture={drag.onClickCapture}
+              className={classNames?.item}
             />
           );
         })}
@@ -364,6 +398,7 @@ export function DocumentTabs({
       {lifted && dragging.away && <Ghost item={lifted} at={dragging.away} />}
     </div>
   );
+  return menu ? <ContextMenu menu={() => menu(pointed)}>{strip}</ContextMenu> : strip;
 }
 
 type ArrowProps = {
@@ -435,6 +470,7 @@ type TabProps = {
   onKeyDown: (event: KeyboardEvent) => void;
   onPress?: (event: React.PointerEvent) => void;
   onClickCapture: (event: React.MouseEvent) => void;
+  className?: string;
 };
 
 function Tab({
@@ -449,6 +485,7 @@ function Tab({
   onKeyDown,
   onPress,
   onClickCapture,
+  className,
 }: TabProps) {
   const text = useRef<HTMLSpanElement>(null);
   const strong = selected || held;
@@ -474,7 +511,7 @@ function Tab({
       onAuxClick={(event) => {
         if (event.button === 1) onClose?.();
       }}
-      className={cx(
+      className={mergeClasses(
         "group/tab relative w-46 min-w-30 shrink in-[fieldset:disabled]:pointer-events-none!",
         selected && lockedFill,
         tabBox,
@@ -489,6 +526,7 @@ function Tab({
                 "transition-[translate] duration-ui-fast ease-ui-standard motion-reduce:transition-none",
             ),
         gone && "opacity-50",
+        className,
       )}
     >
       <Tooltip label={label} wrap placement="bottom" disabled={!cut || shift !== undefined}>
@@ -503,7 +541,7 @@ function Tab({
             tabText,
             "cursor-default outline-none select-none after:absolute after:inset-0",
             onClose ? "pr-2" : "pr-4",
-            strong ? "font-medium text-ui-text-primary" : "text-ui-text-secondary",
+            strong ? "font-ui-medium text-ui-text-primary" : "text-ui-text-secondary",
             lockedText,
           )}
         >
@@ -566,7 +604,7 @@ function Ghost({ item: { label, icon: Icon }, at }: { item: DocumentTab; at: Poi
         tabBox,
       )}
     >
-      <span className={cx(tabText, "font-medium text-ui-text-primary")}>
+      <span className={cx(tabText, "font-ui-medium text-ui-text-primary")}>
         {Icon && <Icon size={16} className={iconColor(true)} />}
         <span className="min-w-0 truncate">{label}</span>
       </span>

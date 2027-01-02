@@ -1,9 +1,9 @@
 import { Ellipsis } from "lucide-react";
 import type { ReactNode } from "react";
 import { DropdownMenu, MenuChoices } from "@ui/desktop/dropdown-menu";
-import { FileGrid } from "@ui/desktop/file-item";
 import { IconButton } from "@ui/desktop/icon-button";
 import { NameCell, Table, type TableColumn } from "@ui/desktop/table";
+import { FileGrid } from "../components/file-item";
 import { modifiedText } from "./documents";
 import { fileIcon } from "./file-icons";
 import {
@@ -116,7 +116,7 @@ export function FolderView({
     return (
       <Table
         {...common}
-        inset
+        padded
         columns={columnsOf(files, places)}
         rows={rows}
         rowKey={keyOf}

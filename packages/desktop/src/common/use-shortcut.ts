@@ -1,8 +1,10 @@
 "use client";
 
-import { type RefObject, useContext, useEffect, useRef, useState } from "react";
-import { usePlatform, WindowContext } from "./platform.tsx";
-import { belongsTo, type KeyHolder, matchesShortcut, type Shortcut } from "./shortcut.ts";
+import { type RefObject, useEffect, useRef, useState } from "react";
+import { isTaken } from "../parts/key-taken.ts";
+import { usePlatform, usePopupContainer } from "./platform.tsx";
+import { type Shortcut } from "./shortcut.ts";
+import { belongsTo, type KeyHolder, matchesShortcut } from "../parts/shortcut-keys.ts";
 
 /** 复选、滑块这些也是 <input>，但写不了字。Monaco 这类编辑器接输入的是写了 role 的 <div> */
 const TEXT =
@@ -42,25 +44,6 @@ export type KeyCommand = {
   idle?: boolean;
 };
 
-/**
- * 这个键是不是已经有人处理了（调了 preventDefault）。停在点不了的按钮上时不能只看这个，例如加载中的、
- * 退到头的“后退”：Base UI 把 Tab 以外的键全拦下，带 ⌘、Ctrl、Alt 的和功能键其实还没人用
- */
-export function isTaken({
-  defaultPrevented,
-  altKey,
-  ctrlKey,
-  metaKey,
-  key,
-  target,
-}: KeyboardEvent) {
-  const swallowed =
-    (altKey || ctrlKey || metaKey || /^F\d/.test(key)) &&
-    target instanceof Element &&
-    target.matches("[aria-disabled=true]");
-  return defaultPrevented && !swallowed;
-}
-
 /** 接住了是 true */
 type Layer = { at: number; onKeyDown: (event: KeyboardEvent) => boolean };
 /** 整页只听一次。后画的先认：文档标签在窗口里面，⌘W 先关标签，没有标签时才轮到关窗口 */
@@ -96,7 +79,7 @@ export function useShortcuts(
   { inDialog = false, within, last = false }: ShortcutOptions = {},
 ) {
   const platform = usePlatform();
-  const container = useContext(WindowContext)?.container;
+  const container = usePopupContainer();
   const [order] = useState(() => ++drawn);
   const at = last ? 0 : order;
   const latest = useRef(commands);

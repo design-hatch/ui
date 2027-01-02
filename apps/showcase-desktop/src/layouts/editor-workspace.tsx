@@ -10,10 +10,11 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { MenuItem } from "@ui/desktop/dropdown-menu";
-import { useFocusKeep } from "@ui/desktop/focus-return";
 import { cx } from "@ui/desktop/lib";
 import { Splitter } from "@ui/desktop/splitter";
+import type { Point } from "@ui/desktop/use-pointer-drag";
 import {
   type CommandState,
   type PaletteEntry,
@@ -41,7 +42,6 @@ import type { FindText } from "./find-bar";
 import { GAP } from "./pane-widths";
 import { type Asking, SaveDialogs, SaveListDialog } from "./save-dialogs";
 import { useHere } from "./use-here";
-import type { Point } from "./use-pointer-drag";
 import { useRemembered } from "./use-remembered";
 
 /** 新建的从大标题写起 */

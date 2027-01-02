@@ -1,6 +1,14 @@
 import { useRef, useState } from "react";
-import { Dialog, DialogList, type DialogProps, type DialogResult } from "@ui/desktop/dialog";
+import { ActionRow } from "@ui/desktop/action-row";
+import {
+  Dialog,
+  DialogClose,
+  type DialogProps,
+  type DialogResult,
+  DialogSubmit,
+} from "@ui/desktop/dialog";
 import { TextField } from "@ui/desktop/text-field";
+import { PickList } from "../components/pick-list";
 import type { Documents, StoredDocument } from "./document-store";
 import { nameProblem } from "./documents";
 import { FILE_ICONS } from "./editor-pane";
@@ -62,15 +70,12 @@ export function SaveDialogs({
       key={`${why} ${id}`}
       {...common}
       title={{ unnamed: `要保存“${name}”吗？`, name: "保存文档", copy: "另存为" }[why]}
-      description={why === "unnamed" ? "不保存的话，写的内容会丢失。" : undefined}
-      other={
+      message={why === "unnamed" ? "不保存的话，写的内容会丢失。" : undefined}
+      onDiscard={
         why === "unnamed"
-          ? {
-              label: "不保存",
-              onClick: () => {
-                documents.discard(id);
-                onClose();
-              },
+          ? () => {
+              documents.discard(id);
+              onClose();
             }
           : undefined
       }
@@ -116,22 +121,28 @@ export function UnsavedDialog({
     <Dialog
       {...rest}
       title={`“${name}”没能保存`}
-      description={`${reason}。现在关闭的话，${since ? `${since} 以后` : "没保存"}的改动会丢失。`}
-      primary={{
-        label: "重试",
-        onClick: async () => {
-          const again = await onRetry();
-          if (!again) onDone();
-          return again;
-        },
+      message={`${reason}。现在关闭的话，${since ? `${since} 以后` : "没保存"}的改动会丢失。`}
+      onSubmit={async () => {
+        const again = await onRetry();
+        if (!again) onDone();
+        return again;
       }}
-      other={{
-        label: "不保存",
-        onClick: () => {
-          onDiscard?.();
-          onDone();
-        },
-      }}
+      actions={
+        <ActionRow
+          primary={<DialogSubmit>重试</DialogSubmit>}
+          cancel={<DialogClose>取消</DialogClose>}
+          other={
+            <DialogClose
+              onClick={() => {
+                onDiscard?.();
+                onDone();
+              }}
+            >
+              不保存
+            </DialogClose>
+          }
+        />
+      }
     />
   );
 }
@@ -200,17 +211,23 @@ export function SaveListDialog({
       open={open}
       onOpenChange={onOpenChange}
       focusAfterClose={focusAfterClose}
-      wide
+      classNames={{ panel: "w-110" }}
       title={`有 ${left.length} 个文档还没保存`}
-      description="不保存的话，这些改动会丢失。"
-      primary={{
-        label: chosen.length ? `保存 ${chosen.length} 份` : "保存",
-        disabled: chosen.length === 0,
-        onClick: save,
-      }}
-      other={{ label: "不保存", onClick: () => drop(left) }}
+      message="不保存的话，这些改动会丢失。"
+      onSubmit={save}
+      actions={
+        <ActionRow
+          primary={
+            <DialogSubmit disabled={chosen.length === 0}>
+              {chosen.length ? `保存 ${chosen.length} 份` : "保存"}
+            </DialogSubmit>
+          }
+          cancel={<DialogClose>取消</DialogClose>}
+          other={<DialogClose onClick={() => drop(left)}>不保存</DialogClose>}
+        />
+      }
     >
-      <DialogList
+      <PickList
         label="要保存哪几份"
         items={left.map(({ id, name, kind, reason }) => ({
           key: id,
@@ -245,12 +262,15 @@ function NameDialog({
   initial,
   taken,
   onSave,
+  onDiscard,
   ...rest
-}: Omit<Parameters<typeof Dialog>[0], "primary" | "children"> & {
+}: Omit<DialogProps, "onSubmit" | "actions" | "children"> & {
   initial: string;
   taken: readonly string[];
   /** 没成功时返回原因 */
   onSave: (name: string) => Promise<string | undefined | void>;
+  /** 传了就多一个“不保存” */
+  onDiscard?: () => void;
 }) {
   const [text, setText] = useState(initial);
   const [problem, setProblem] = useState<string>();
@@ -258,14 +278,18 @@ function NameDialog({
   return (
     <Dialog
       {...rest}
-      primary={{
-        label: "保存",
-        onClick: () => {
-          const wrong = nameProblem(text, taken);
-          setProblem(wrong);
-          return wrong ? false : onSave(text.trim());
-        },
+      onSubmit={() => {
+        const wrong = nameProblem(text, taken);
+        setProblem(wrong);
+        return wrong ? false : onSave(text.trim());
       }}
+      actions={
+        <ActionRow
+          primary={<DialogSubmit>保存</DialogSubmit>}
+          cancel={<DialogClose>取消</DialogClose>}
+          other={onDiscard && <DialogClose onClick={onDiscard}>不保存</DialogClose>}
+        />
+      }
     >
       <TextField
         ref={input}

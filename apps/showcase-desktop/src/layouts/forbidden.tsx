@@ -1,7 +1,8 @@
+import { Lock } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@ui/desktop/button";
 import { Breadcrumb, type Crumb } from "@ui/desktop/breadcrumb";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { PageState } from "@ui/desktop/page-state";
 import { toast } from "@ui/desktop/toast";
 import { Toolbar } from "@ui/desktop/toolbar";
 import { ContentColumn } from "./content-column";
@@ -39,15 +40,16 @@ export function Forbidden({ path, owner, applied, onApply }: ForbiddenProps) {
         tabIndex={-1}
         className="flex min-h-0 flex-1 flex-col overflow-y-auto p-6 outline-none"
       >
-        <EmptyState
-          type="forbidden"
+        <PageState
+          icon={Lock}
+          title="没有查看权限"
           announce
-          description={
+          message={
             applied
               ? `已经告诉${owner}了，同意以后这里会自动打开。`
               : `这份内容由${owner}管理，可以向${owner}申请。`
           }
-          action={
+          actions={
             <Button loading={status === "busy"} disabled={applied} onClick={() => void submit()}>
               {applied ? "已申请" : "申请权限"}
             </Button>

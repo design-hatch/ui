@@ -10,9 +10,9 @@ import {
   useRef,
   useState,
 } from "react";
-import { BrandLogo } from "@ui/desktop/brand-logo";
 import { cx } from "@ui/desktop/lib";
 import { ariaShortcut, shortcutText } from "@ui/desktop/shortcut";
+import { BrandLogo } from "../components/brand-logo";
 import {
   APP_MENUS,
   type CommandId,
@@ -56,7 +56,7 @@ export function SystemBar({ frame = null, openMenu, tray }: SystemBarProps) {
   const date = today.toLocaleDateString("zh-CN", { month: "long", day: "numeric" });
   const weekday = today.toLocaleDateString("zh-CN", { weekday: "short" });
   return (
-    <div className="absolute inset-x-0 top-0 flex h-[33px] pr-3 pl-2.5 text-ui-sm font-medium whitespace-pre text-system-bar select-none">
+    <div className="absolute inset-x-0 top-0 flex h-[33px] pr-3 pl-2.5 text-ui-sm font-ui-medium whitespace-pre text-system-bar select-none">
       {/* 系统的标志不能放，用虚线圆圈占位 */}
       <span aria-hidden className={CELL}>
         <CircleDashed size={13} />
@@ -139,7 +139,7 @@ function AppMenus({ frame, openMenu }: { frame: HTMLIFrameElement | null; openMe
             {/* 第一个是应用自己的名字，比别的粗 */}
             <Menu.Trigger
               id={`${prefix}-${label}`}
-              className={cx(CELL, order === 0 && "font-bold")}
+              className={cx(CELL, order === 0 && "font-ui-bold")}
             >
               {label}
             </Menu.Trigger>
@@ -153,7 +153,7 @@ function AppMenus({ frame, openMenu }: { frame: HTMLIFrameElement | null; openMe
                 <Menu.Popup
                   ref={label === open ? popup : undefined}
                   finalFocus={frame ? false : undefined}
-                  className="min-w-50 rounded-ui-lg border border-ui-border-default bg-ui-bg-raised p-1 text-ui-sm text-ui-text-primary shadow-[var(--shadow-ui-lg),0_3px_10px_var(--ui-shadow-lg-color)] outline-none select-none"
+                  className="min-w-50 rounded-ui-lg border border-ui-border-default bg-ui-bg-raised ground-ui-raised p-1 text-ui-sm text-ui-text-primary shadow-ui-floating outline-none select-none"
                 >
                   {groups.map((ids, index) => (
                     <Fragment key={ids[0]}>

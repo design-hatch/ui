@@ -2,13 +2,16 @@
 
 import { mergeProps } from "@base-ui/react/merge-props";
 import { type ReactNode, useImperativeHandle, useMemo, useRef } from "react";
-import { cx } from "../common/lib.ts";
-import type { CollectionBoxProps } from "../parts/files-grid.tsx";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { itemFocus } from "../parts/item-look.ts";
-import { RenameField } from "../parts/rename-field.tsx";
+import { RenameField } from "../common/rename-field.tsx";
 import { canMoveInto, findTreeNode, isFolder, type TreeNode } from "../parts/tree-data.ts";
 import { TreeItem } from "../parts/tree-item.tsx";
-import { splitCollection, useCollection } from "../parts/use-collection.ts";
+import {
+  type CollectionBoxProps,
+  splitCollection,
+  useCollection,
+} from "../parts/use-collection.ts";
 import { type TreeOpen, useTreeOpen } from "../parts/use-tree-open.ts";
 
 export type { TreeNode } from "../parts/tree-data.ts";
@@ -19,8 +22,7 @@ export type TreeProps = Omit<CollectionBoxProps, "onLoad"> &
      * 行尾的东西，例如图层的显示、锁定。平时要一直看得到的才放。
      * active 是键盘停在这一行：放按钮时写 tabIndex={active ? 0 : -1}，按 Tab 不用走遍每一行
      */
-    end?: (node: TreeNode, active: boolean) => ReactNode;
-    /** 只用来排布 */
+    trailing?: (node: TreeNode, active: boolean) => ReactNode;
     className?: string;
   };
 
@@ -38,7 +40,7 @@ export function Tree({
   defaultExpanded,
   onExpandedChange,
   onLoad,
-  end,
+  trailing,
   className,
   ref,
   ...props
@@ -121,7 +123,7 @@ export function Tree({
     <div
       ref={root}
       {...mergeProps<"div">(rest, collection.root, { onClick: onArrowClick })}
-      className={cx("relative min-w-0 outline-none", className)}
+      className={mergeClasses("relative min-w-0 outline-none", className)}
     >
       <div
         {...collection.list}
@@ -150,7 +152,7 @@ export function Tree({
               loading={loading.has(node.key)}
               failed={failed.has(node.key)}
               field={place.rename && <RenameField {...place.rename} />}
-              end={end?.(node, place.active)}
+              trailing={trailing?.(node, place.active)}
             />
           );
         })}

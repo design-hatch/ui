@@ -5,7 +5,15 @@ import {
   notFound,
   Outlet,
 } from "@tanstack/react-router";
-import { CategoryList, findCategory, findComponent, Gallery, loadDemos } from "./gallery";
+import {
+  CATEGORIES,
+  CategoryList,
+  COMBO_GROUPS,
+  findCategory,
+  findComponent,
+  Gallery,
+  loadDemos,
+} from "./gallery";
 import { LayoutList } from "./layout-list";
 import { isScreenName } from "./layouts/names";
 import { Screen } from "./screen";
@@ -39,7 +47,14 @@ const shellRoute = createRoute({
 const indexRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/",
-  component: CategoryList,
+  component: () => <CategoryList categories={CATEGORIES} />,
+});
+
+/** 矩阵和用组件库拼的成品 */
+const combosRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/combos",
+  component: () => <CategoryList categories={COMBO_GROUPS} />,
 });
 
 const categoryRoute = createRoute({
@@ -103,7 +118,7 @@ const windowRoute = createRoute({
 
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
-    shellRoute.addChildren([indexRoute, categoryRoute, componentRoute, layoutsRoute]),
+    shellRoute.addChildren([indexRoute, categoryRoute, componentRoute, combosRoute, layoutsRoute]),
     layoutRoute,
     windowRoute,
   ]),

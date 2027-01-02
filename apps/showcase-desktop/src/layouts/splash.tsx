@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { BrandLogo } from "@ui/desktop/brand-logo";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { Button } from "@ui/desktop/button";
-import { useFocusKeep } from "@ui/desktop/focus-return";
 import { cx, noDrag } from "@ui/desktop/lib";
 import { ProgressBar } from "@ui/desktop/progress-bar";
+import { BrandLogo } from "../components/brand-logo";
 
 /**
  * 启动画面：1 秒内能打开的就不显示。没有标题栏，也不能拖动。
@@ -35,12 +35,14 @@ export function Splash({
   }, [slow, slowAfter]);
 
   return (
-    <main className={cx("absolute inset-0 flex flex-col items-center p-8", noDrag)}>
+    <main
+      className={cx("ground-ui-surface absolute inset-0 flex flex-col items-center p-8", noDrag)}
+    >
       {/* 白底垫在窗口的描边下面，直接写在上一层会盖住它 */}
       <div aria-hidden className="absolute inset-0 -z-1 bg-ui-bg-surface" />
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4">
         <BrandLogo size={72} />
-        <h1 className="text-ui-2xl leading-ui-tight font-bold">{name}</h1>
+        <h1 className="text-ui-2xl leading-ui-tight font-ui-bold">{name}</h1>
       </div>
       <div
         ref={progress}
@@ -65,7 +67,11 @@ export function Splash({
             </Button>
           </div>
         ) : (
-          <ProgressBar dim label={doing} value={null} />
+          <ProgressBar
+            label={doing}
+            value={null}
+            classNames={{ label: "font-ui-regular text-ui-text-secondary" }}
+          />
         )}
       </div>
     </main>

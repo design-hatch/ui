@@ -2,8 +2,8 @@
 
 import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { type Ref, useImperativeHandle, useRef } from "react";
-import { cx } from "../common/lib.ts";
-import { Field, type FieldTexts } from "../parts/field.tsx";
+import { cx, mergeClasses } from "../common/lib.ts";
+import { FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
 import { canSlide, type SliderRange, sliderLeap, sliderSpots } from "../parts/slider-value.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
 
@@ -14,7 +14,7 @@ type Plain<Value> = Value extends number ? number : SliderRange;
 
 export type SliderProps<Value extends number | SliderRange> = Omit<
   FieldTexts,
-  "on" | "labelEnd" | "required"
+  "labelTrailing" | "required"
 > & {
   /** 传一个数是单值，传两个数是范围 */
   value?: Value;
@@ -34,7 +34,7 @@ export type SliderProps<Value extends number | SliderRange> = Omit<
   /** 数值怎么写，读屏也念它，例如 (value) => `${value}%` */
   formatValue?: (value: number) => string;
   /** 不显示数值：旁边已经有数字框时用 */
-  valueHidden?: boolean;
+  hideValue?: boolean;
   disabled?: boolean;
   /** 交表单时的名字。范围会交两个同名的值 */
   name?: string;
@@ -56,7 +56,7 @@ export function Slider<Value extends number | SliderRange>({
   step = 1,
   largeStep = sliderLeap(min, max, step),
   formatValue = String,
-  valueHidden = false,
+  hideValue = false,
   disabled: off = false,
   name,
   ref,
@@ -75,14 +75,14 @@ export function Slider<Value extends number | SliderRange>({
   const disabled = off || stuck;
   useImperativeHandle(ref, () => input.current as HTMLInputElement, [disabled]);
   return (
-    <Field
+    <FieldFrame
       {...texts}
       disabled={disabled}
       gap={8}
       onLabelClick={() => input.current?.focus()}
-      className={cx("group/slider", className)}
-      labelEnd={
-        !valueHidden && (
+      className={mergeClasses("group/slider", className)}
+      labelTrailing={
+        !hideValue && (
           // 读屏念圆钮自己的值，跳过它
           <span
             aria-hidden
@@ -119,7 +119,7 @@ export function Slider<Value extends number | SliderRange>({
         className="in-[fieldset:disabled]:pointer-events-none"
       >
         <BaseSlider.Control className="group/track flex h-4 touch-none items-center select-none">
-          <BaseSlider.Track className="h-1 w-full rounded-ui-full bg-ui-bg-sunken forced-colors:bg-[GrayText]">
+          <BaseSlider.Track className="h-1 w-full rounded-ui-full bg-(--ui-track-bg) forced-colors:bg-[GrayText]">
             <BaseSlider.Indicator
               className={cx(
                 "rounded-ui-full",
@@ -153,6 +153,6 @@ export function Slider<Value extends number | SliderRange>({
           </BaseSlider.Track>
         </BaseSlider.Control>
       </BaseSlider.Root>
-    </Field>
+    </FieldFrame>
   );
 }

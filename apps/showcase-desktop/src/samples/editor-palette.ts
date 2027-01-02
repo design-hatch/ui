@@ -21,7 +21,7 @@ export const PALETTE_FILES: readonly PaletteSample[] = [
   {
     value: "meetings",
     label: "会议记录",
-    detail: PLACE,
+    description: PLACE,
     icon: Folder,
     keywords: "huiyijilu hyjl",
     screen: "内容_文件管理",
@@ -29,7 +29,7 @@ export const PALETTE_FILES: readonly PaletteSample[] = [
   {
     value: "first",
     label: "第一次会议.md",
-    detail: "会议记录",
+    description: "会议记录",
     icon: FileText,
     keywords: "diyicihuiyi dychy",
     screen: "内容_详情",
@@ -37,7 +37,7 @@ export const PALETTE_FILES: readonly PaletteSample[] = [
   {
     value: "plan",
     label: "项目计划",
-    detail: PLACE,
+    description: PLACE,
     icon: FileText,
     keywords: "xiangmujihua xmjh",
     screen: "编辑器_文档",
@@ -45,7 +45,7 @@ export const PALETTE_FILES: readonly PaletteSample[] = [
   {
     value: "budget",
     label: "预算表",
-    detail: PLACE,
+    description: PLACE,
     icon: Sheet,
     keywords: "yusuanbiao ysb",
     screen: "内容_详情",
@@ -53,7 +53,7 @@ export const PALETTE_FILES: readonly PaletteSample[] = [
   {
     value: "cover",
     label: "封面图.png",
-    detail: "设计稿",
+    description: "设计稿",
     icon: Image,
     keywords: "fengmiantu fmt",
     screen: "内容_详情",
@@ -61,7 +61,7 @@ export const PALETTE_FILES: readonly PaletteSample[] = [
   {
     value: "poster",
     label: "海报.png",
-    detail: "设计稿",
+    description: "设计稿",
     icon: Image,
     keywords: "haibao hb",
     screen: "编辑器_画布",
@@ -69,7 +69,7 @@ export const PALETTE_FILES: readonly PaletteSample[] = [
   {
     value: "drafts",
     label: "设计稿",
-    detail: PLACE,
+    description: PLACE,
     icon: Folder,
     keywords: "shejigao sjg",
     screen: "异常_没有权限",
@@ -77,7 +77,7 @@ export const PALETTE_FILES: readonly PaletteSample[] = [
   {
     value: "pictures",
     label: "活动照片",
-    detail: PLACE,
+    description: PLACE,
     icon: Folder,
     keywords: "huodongzhaopian hdzp",
     screen: "内容_媒体库",
@@ -98,7 +98,7 @@ export const PALETTE_SETTINGS: readonly PaletteSample[] = [
   {
     value: "set-startup",
     label: "开机时启动",
-    detail: "偏好设置 / 常规",
+    description: "偏好设置 / 常规",
     icon: Power,
     keywords: "kaijishiqidong kjsqd qidong",
     screen: "偏好设置_常规",
@@ -106,7 +106,7 @@ export const PALETTE_SETTINGS: readonly PaletteSample[] = [
   {
     value: "set-language",
     label: "语言和地区",
-    detail: "偏好设置 / 常规",
+    description: "偏好设置 / 常规",
     icon: Languages,
     keywords: "yuyanhediqu yyhdq diqu",
     screen: "偏好设置_常规",
@@ -114,7 +114,7 @@ export const PALETTE_SETTINGS: readonly PaletteSample[] = [
   {
     value: "set-update",
     label: "自动更新",
-    detail: "偏好设置 / 常规",
+    description: "偏好设置 / 常规",
     icon: RefreshCw,
     keywords: "zidonggengxin zdgx gengxin",
     screen: "偏好设置_常规",
@@ -122,7 +122,7 @@ export const PALETTE_SETTINGS: readonly PaletteSample[] = [
   {
     value: "set-keys",
     label: "快捷键",
-    detail: "偏好设置",
+    description: "偏好设置",
     icon: Keyboard,
     keywords: "kuaijiejian kjj",
     screen: "偏好设置_快捷键",
@@ -130,7 +130,7 @@ export const PALETTE_SETTINGS: readonly PaletteSample[] = [
   {
     value: "set-look",
     label: "外观",
-    detail: "偏好设置",
+    description: "偏好设置",
     icon: Moon,
     keywords: "waiguan wg shense qianse",
     screen: "偏好设置_常规",

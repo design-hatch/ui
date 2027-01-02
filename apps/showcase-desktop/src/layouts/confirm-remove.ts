@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
+import { tabStopIn } from "@ui/base-web/focus-return";
 import { confirm } from "@ui/desktop/dialog";
-import { tabStopIn } from "@ui/desktop/focus-return";
 import { toast } from "@ui/desktop/toast";
 import { attempt } from "./attempt";
 
@@ -28,7 +28,7 @@ export const confirmRemove = ({
   return confirm({
     danger: true,
     title: `永久删除${what}？`,
-    description: "删除后不能恢复。",
+    message: "删除后不能恢复。",
     primary: {
       label: "永久删除",
       onClick: async () => {

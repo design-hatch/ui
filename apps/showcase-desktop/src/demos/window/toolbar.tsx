@@ -1,41 +1,25 @@
 import {
   ArrowUpDown,
-  Bold,
   Copy,
   Download,
   FolderInput,
-  Image,
-  Italic,
   LayoutGrid,
-  Link,
   List,
-  ListChecks,
   ListFilter,
-  ListOrdered,
   PanelRight,
   Plus,
-  Redo2,
-  Strikethrough,
-  Table,
   Trash2,
-  Underline,
-  Undo2,
+  X,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Button } from "@ui/desktop/button";
 import { Checkbox } from "@ui/desktop/checkbox";
-import { MenuChoices, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
+import { MenuChoices } from "@ui/desktop/dropdown-menu";
+import { IconButton } from "@ui/desktop/icon-button";
 import { Popover } from "@ui/desktop/popover";
 import { SegmentedControl } from "@ui/desktop/segmented-control";
-import { SelectField } from "@ui/desktop/select-field";
 import { Splitter } from "@ui/desktop/splitter";
-import {
-  EditorToolbar,
-  SelectionToolbar,
-  type ToolAnchor,
-  Toolbar,
-  type ToolbarTool,
-} from "@ui/desktop/toolbar";
+import { type ToolAnchor, Toolbar, type ToolbarTool } from "@ui/desktop/toolbar";
 import { Row } from "../../row";
 
 const TOOLBAR_VIEWS = [
@@ -47,12 +31,6 @@ const TOOLBAR_SORTS = [
   { value: "date", label: "修改时间" },
   { value: "name", label: "名称" },
   { value: "size", label: "大小" },
-] as const;
-
-const TOOLBAR_STYLES = [
-  { value: "p", label: "正文" },
-  { value: "h1", label: "标题 1" },
-  { value: "h2", label: "标题 2" },
 ] as const;
 
 const TOOLBAR_SPANS = [
@@ -92,7 +70,7 @@ function ToolbarBrowse({ title = "全部项目" }: { title?: string }) {
     <>
       <Toolbar
         title={title}
-        count={128}
+        badge={128}
         tools={[
           {
             key: "filter",
@@ -131,7 +109,7 @@ function ToolbarBrowse({ title = "全部项目" }: { title?: string }) {
             pinned: true,
           },
         ]}
-        action={
+        actions={
           <Button size="lg" icon={Plus}>
             新建
           </Button>
@@ -157,123 +135,43 @@ const TOOLBAR_BATCH: readonly ToolbarTool[] = [
   { key: "export", icon: Download, label: "导出" },
 ];
 
+/** 选中几项以后换上的一条，用 Toolbar 拼：叉放 leading，写着选了几项的放 title */
+function ToolbarBatch({ count, onClear }: { count: number; onClear: () => void }) {
+  return (
+    <Toolbar
+      leading={
+        <IconButton icon={X} label="取消选择" variant="subtle" size="lg" onClick={onClear} />
+      }
+      title={
+        <>
+          <h3 className="sr-only">收件箱</h3>
+          <span role="status">已选 {count} 项</span>
+        </>
+      }
+      classNames={{ title: "truncate text-ui-3xl font-ui-bold text-ui-text-primary" }}
+      tools={TOOLBAR_BATCH}
+      actions={
+        <Button size="lg" variant="danger" icon={Trash2}>
+          删除
+        </Button>
+      }
+    />
+  );
+}
+
 /** 选中 2 项起换成批量操作 */
 function ToolbarSelect() {
   const [count, setCount] = useState(0);
   return (
     <div className="flex w-180 max-w-full flex-col gap-3">
-      {count > 1 ? (
-        <SelectionToolbar
-          title="收件箱"
-          count={count}
-          onClear={() => setCount(0)}
-          tools={TOOLBAR_BATCH}
-          action={
-            <Button size="lg" variant="danger" icon={Trash2}>
-              删除
-            </Button>
-          }
-        />
-      ) : (
-        <ToolbarBrowse />
-      )}
-      <div className="flex items-center gap-3 rounded-ui-xl bg-ui-bg-surface p-4 shadow-ui-sm">
+      {count > 1 ? <ToolbarBatch count={count} onClear={() => setCount(0)} /> : <ToolbarBrowse />}
+      <div className="flex items-center gap-3 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-4 shadow-ui-sm">
         <Button variant="secondary" onClick={() => setCount(count + 1)}>
           再选一项
         </Button>
         <span className="text-ui-sm text-ui-text-secondary">选中 {count} 项</span>
       </div>
     </div>
-  );
-}
-
-function ToolbarEditor({ faded }: { faded?: boolean }) {
-  const [style, setStyle] = useState<(typeof TOOLBAR_STYLES)[number]["value"]>("p");
-  const [on, setOn] = useState<ReadonlySet<string>>(new Set(["bold"]));
-  const [steps, setSteps] = useState(2);
-  const toggle = (key: string, icon: ToolbarTool["icon"], label: string): ToolbarTool => ({
-    key,
-    icon,
-    label,
-    selected: on.has(key),
-    onSelect: () => {
-      const next = new Set(on);
-      if (!next.delete(key)) next.add(key);
-      setOn(next);
-    },
-  });
-  return (
-    <EditorToolbar
-      faded={faded}
-      groups={[
-        {
-          key: "history",
-          tools: [
-            {
-              key: "undo",
-              icon: Undo2,
-              label: "撤销",
-              shortcut: "mod+z",
-              disabled: steps === 0,
-              onSelect: () => setSteps(steps - 1),
-            },
-            {
-              key: "redo",
-              icon: Redo2,
-              label: "重做",
-              shortcut: "mod+shift+z",
-              disabled: steps === 2,
-              onSelect: () => setSteps(steps + 1),
-            },
-          ],
-        },
-        {
-          key: "style",
-          content: (
-            <SelectField
-              label="段落样式"
-              labelHidden
-              className="w-28"
-              options={TOOLBAR_STYLES}
-              value={style}
-              onValueChange={setStyle}
-            />
-          ),
-        },
-        {
-          key: "text",
-          tools: [
-            { ...toggle("bold", Bold, "加粗"), shortcut: "mod+b" },
-            { ...toggle("italic", Italic, "斜体"), shortcut: "mod+i" },
-            { ...toggle("underline", Underline, "下划线"), shortcut: "mod+u" },
-            toggle("strike", Strikethrough, "删除线"),
-          ],
-        },
-        {
-          key: "list",
-          tools: [
-            toggle("bullet", List, "无序列表"),
-            toggle("ordered", ListOrdered, "有序列表"),
-            toggle("todo", ListChecks, "待办"),
-          ],
-        },
-        {
-          key: "insert",
-          tools: [
-            { key: "link", icon: Link, label: "链接" },
-            { key: "image", icon: Image, label: "图片" },
-            { key: "table", icon: Table, label: "表格" },
-          ],
-        },
-      ]}
-      more={
-        <>
-          <MenuItem>插入分割线</MenuItem>
-          <MenuDivider />
-          <MenuItem>清除格式</MenuItem>
-        </>
-      }
-    />
   );
 }
 
@@ -295,18 +193,17 @@ export function ToolbarDemo() {
         <div className="w-180 max-w-full">
           <Toolbar
             title="日程"
-            count="3 项没开始"
-            views={
-              <SegmentedControl
-                on="page"
-                label="范围"
-                options={TOOLBAR_SPANS}
-                value={span}
-                onValueChange={setSpan}
-              />
-            }
+            badge="3 项没开始"
             tools={[{ key: "filter", icon: ListFilter, label: "筛选", disabled: true }]}
-          />
+          >
+            <SegmentedControl
+              variant="elevated"
+              label="范围"
+              options={TOOLBAR_SPANS}
+              value={span}
+              onValueChange={setSpan}
+            />
+          </Toolbar>
         </div>
       </Row>
       <Row label="只有标题">
@@ -316,31 +213,11 @@ export function ToolbarDemo() {
       </Row>
       <Row label="批量操作">
         <div className="w-180 max-w-full">
-          <SelectionToolbar
-            title="收件箱"
-            count={3}
-            onClear={() => {}}
-            tools={TOOLBAR_BATCH}
-            action={
-              <Button size="lg" variant="danger" icon={Trash2}>
-                删除
-              </Button>
-            }
-          />
+          <ToolbarBatch count={3} onClear={() => {}} />
         </div>
       </Row>
       <Row label="选中后换上">
         <ToolbarSelect />
-      </Row>
-      <Row label="编辑">
-        <ToolbarResizable>
-          <ToolbarEditor />
-        </ToolbarResizable>
-      </Row>
-      <Row label="停用后变淡">
-        <div className="w-180 max-w-full">
-          <ToolbarEditor faded />
-        </div>
       </Row>
     </>
   );

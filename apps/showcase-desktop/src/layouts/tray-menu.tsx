@@ -1,6 +1,7 @@
 import { AppWindow, Pause, Play, Power, RefreshCw, Settings, SquarePen } from "lucide-react";
 import { MenuCheck, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
 import type { Shortcut } from "@ui/desktop/shortcut";
+import { StatusIcon } from "@ui/desktop/status-icon";
 import { TrayMenu } from "@ui/desktop/tray-menu";
 
 export type SyncStatus = "synced" | "paused" | "offline";
@@ -41,8 +42,20 @@ export function AppTrayMenu({
   keys,
 }: AppTrayMenuProps) {
   const paused = status === "paused";
+  const state = STATES[status];
   return (
-    <TrayMenu {...STATES[status]} onClose={onClose}>
+    <TrayMenu
+      header={
+        <>
+          <StatusIcon tone={state.tone} size={20} />
+          <span className="flex min-w-0 flex-col">
+            <span className="font-ui-semibold wrap-anywhere">{state.title}</span>
+            <span className="text-ui-xs wrap-anywhere text-ui-text-secondary">{state.detail}</span>
+          </span>
+        </>
+      }
+      onClose={onClose}
+    >
       <MenuItem icon={AppWindow} shortcut={keys.main} onSelect={onOpenMain}>
         打开主窗口
       </MenuItem>

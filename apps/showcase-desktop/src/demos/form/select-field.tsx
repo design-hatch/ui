@@ -8,7 +8,7 @@ const SELECT_THEMES: readonly Option[] = [
   { value: "system", label: "跟随系统", icon: Monitor },
   { value: "light", label: "浅色", icon: Sun },
   { value: "dark", label: "深色", icon: Moon },
-  { value: "contrast", label: "高对比度", detail: "这台电脑不支持", disabled: true },
+  { value: "contrast", label: "高对比度", description: "这台电脑不支持", disabled: true },
 ];
 const SELECT_LANGUAGES: readonly OptionGroup[] = [
   {
@@ -45,7 +45,7 @@ export function SelectFieldDemo() {
   return (
     <>
       <Row label="各种状态">
-        <div className="grid w-full max-w-200 grid-cols-3 gap-6 rounded-ui-xl bg-ui-bg-surface p-6">
+        <div className="grid w-full max-w-200 grid-cols-3 gap-6 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6">
           <SelectField {...SELECT_TEXT} />
           <SelectField {...SELECT_TEXT} defaultValue="system" />
           <SelectField {...SELECT_TEXT} required error="请选择一项" />
@@ -58,7 +58,7 @@ export function SelectFieldDemo() {
       </Row>
       <Row label="能操作的">
         <form
-          className="grid w-full max-w-200 grid-cols-3 gap-6 rounded-ui-xl bg-ui-bg-surface p-6"
+          className="grid w-full max-w-200 grid-cols-3 gap-6 rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6"
           onSubmit={(event) => {
             event.preventDefault();
             setSent(new URLSearchParams([...new FormData(event.currentTarget)] as string[][]) + "");
@@ -106,16 +106,14 @@ export function SelectFieldDemo() {
       <Row label="窗口底色上">
         <SelectField
           label="字号"
-          labelHidden
-          on="page"
+          hideLabel
           options={SELECT_SIZES}
           defaultValue="14"
           className="w-28"
         />
         <SelectField
           label="对齐"
-          labelHidden
-          on="page"
+          hideLabel
           placeholder="多个值"
           options={SELECT_SIZES}
           className="w-28"

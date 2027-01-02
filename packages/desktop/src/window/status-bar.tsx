@@ -1,7 +1,7 @@
 "use client";
 
+import { useFocusReturn } from "@ui/base-web/focus-return";
 import { type ComponentProps, type ReactNode, useImperativeHandle, useRef } from "react";
-import { useFocusReturn } from "../common/focus-return.ts";
 import {
   cx,
   focusInner,
@@ -9,14 +9,15 @@ import {
   layer,
   layerHover,
   lockedText,
+  mergeClasses,
 } from "../common/lib.ts";
-import { ProgressTrack } from "../parts/progress-track.tsx";
+import { ProgressTrack, type ProgressValue } from "../parts/progress-track.tsx";
 
 export type StatusBarProps = {
   /** 左边的几项：数量、位置 */
   children?: ReactNode;
   /** 右边的几项：同步、缩放、进度。放不下时先截左边的 */
-  end?: ReactNode;
+  trailing?: ReactNode;
   className?: string;
 };
 
@@ -24,18 +25,18 @@ export type StatusBarProps = {
  * 状态栏 StatusBar：放在内容卡片最下面，上面一条细线，只写随时想知道的信息。
  * 左右下的圆角由卡片裁
  */
-export const StatusBar = ({ children, end, className }: StatusBarProps) => (
+export const StatusBar = ({ children, trailing, className }: StatusBarProps) => (
   <div
     // 轻提示看它让开
     data-status-bar=""
-    className={cx(
-      "flex min-h-9 shrink-0 items-center border-t border-ui-border-subtle px-3",
+    className={mergeClasses(
+      "flex min-h-9 shrink-0 items-center border-t border-(--ui-divider) px-3",
       className,
     )}
   >
     {/* 放不下时先截最后一项，“128 项”这样最短、最常看的留到最后 */}
     <div className="flex min-w-0 flex-1 items-center gap-1 *:last:shrink-999">{children}</div>
-    {end && <div className="flex max-w-full shrink-0 items-center gap-1">{end}</div>}
+    {trailing && <div className="flex max-w-full shrink-0 items-center gap-1">{trailing}</div>}
   </div>
 );
 
@@ -62,7 +63,7 @@ export function StatusBarItem({
   children,
   ...rest
 }: StatusBarItemProps) {
-  const look = cx(
+  const look = mergeClasses(
     "flex min-h-6 min-w-0 items-center gap-1 rounded-ui-sm px-2 text-ui-xs",
     tone === "error" ? "text-ui-error-text" : "text-ui-text-secondary",
     className,
@@ -118,9 +119,14 @@ function ItemButton({ className, onFocus, ref, ...rest }: ComponentProps<"button
   );
 }
 
+export type StatusBarProgressProps = ProgressValue & {
+  /** 例如 w-40，默认宽 120 */
+  className?: string;
+};
+
 /** 状态栏右边那条进度，value 是 0 到 100，算不出来时传 null */
-export const StatusBarProgress = (props: { label: string; value: number | null }) => (
-  <div className="w-30">
-    <ProgressTrack {...props} />
+export const StatusBarProgress = ({ className, ...progress }: StatusBarProgressProps) => (
+  <div className={mergeClasses("w-30", className)}>
+    <ProgressTrack {...progress} />
   </div>
 );

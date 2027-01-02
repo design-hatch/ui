@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
-import { tabStopIn } from "@ui/desktop/focus-return";
+import { tabStopIn } from "@ui/base-web/focus-return";
+import { Card } from "@ui/desktop/card";
 import { IconButton } from "@ui/desktop/icon-button";
 import { Toolbar, type ToolbarProps } from "@ui/desktop/toolbar";
 import { DETAIL, LIST } from "./pane-widths";
@@ -68,22 +69,23 @@ export function ListAndDetail({
   const onlyList = narrow && view === "list";
   // 一屏正好一个 h1、一个 main：平时在详情里，只看列表时在这里
   const Heading = onlyList ? "h1" : "h2";
-  const Column = onlyList ? "main" : "section";
   const column = (id?: string, width?: number) => (
-    <Column
+    <Card
+      as={onlyList ? "main" : "section"}
       id={id}
       aria-label={title}
       style={{ width }}
-      className="flex min-w-0 shrink-0 flex-col gap-2 overflow-clip rounded-ui-xl bg-ui-bg-surface shadow-ui-sm forced-colors:outline"
+      className="shrink-0 overflow-clip"
+      classNames={{ content: "gap-2 p-0" }}
     >
       <div className="mx-2 flex h-10 shrink-0 items-center gap-2 pr-1 pl-3">
-        <Heading className="min-w-0 flex-1 truncate text-ui-lg font-semibold text-ui-text-primary">
+        <Heading className="min-w-0 flex-1 truncate text-ui-lg font-ui-semibold text-ui-text-primary">
           {title}
         </Heading>
         {tools}
       </div>
       {list}
-    </Column>
+    </Card>
   );
   return (
     <div ref={box} className="flex min-w-0 flex-1 gap-3">
@@ -104,12 +106,9 @@ export function ListAndDetail({
 }
 
 /** 详情的标题行。窗口窄、只看详情时，最前面多一个返回列表 */
-export const DetailToolbar = ({ onBack, ...toolbar }: ToolbarProps & { onBack?: () => void }) =>
-  onBack ? (
-    <div className="flex items-center gap-1">
-      <IconButton icon={ArrowLeft} label="返回列表" onClick={onBack} />
-      <Toolbar {...toolbar} className="min-w-0 flex-1" />
-    </div>
-  ) : (
-    <Toolbar {...toolbar} />
-  );
+export const DetailToolbar = ({ onBack, ...toolbar }: ToolbarProps & { onBack?: () => void }) => (
+  <Toolbar
+    leading={onBack && <IconButton icon={ArrowLeft} label="返回列表" onClick={onBack} />}
+    {...toolbar}
+  />
+);

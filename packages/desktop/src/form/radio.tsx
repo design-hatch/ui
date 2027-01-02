@@ -14,7 +14,7 @@ import {
 } from "react";
 import { cx, focusOuter, layer } from "../common/lib.ts";
 import { ChoiceItem } from "../parts/choice-item.tsx";
-import { Field, type FieldTexts } from "../parts/field.tsx";
+import { FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
 import { useFieldValue } from "@ui/base-web/field-value";
 
 export type RadioOption<Value extends string = string> = {
@@ -28,7 +28,7 @@ export type RadioOption<Value extends string = string> = {
   disabled?: boolean;
 };
 
-export type RadioGroupProps<Value extends string> = Omit<FieldTexts, "labelEnd" | "on"> & {
+export type RadioGroupProps<Value extends string> = Omit<FieldTexts, "labelTrailing"> & {
   /** 2 到 5 个，再多用选择框 */
   options: readonly RadioOption<Value>[];
   /** 没有选时是 null */
@@ -107,7 +107,7 @@ export function RadioGroup<Value extends string>({
   });
 
   return (
-    <Field
+    <FieldFrame
       {...rest}
       label={label}
       description={description}
@@ -235,7 +235,7 @@ export function RadioGroup<Value extends string>({
           );
         })}
       </BaseRadioGroup>
-    </Field>
+    </FieldFrame>
   );
 }
 

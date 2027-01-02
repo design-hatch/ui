@@ -1,8 +1,6 @@
 import type { ComponentType } from "react";
 import { extendTailwindMerge } from "tailwind-merge";
 
-export { isComposing } from "@ui/base-web/composing";
-
 /** 拼接类名，忽略空值。不做去重：传进组件的 className 只用来排布，例如 flex-1、w-60 */
 export function cx(...names: (string | false | null | undefined)[]): string {
   return names.filter(Boolean).join(" ");
@@ -24,7 +22,7 @@ export const mergeClasses = extendTailwindMerge<"ground">({
       text: names("2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl", "7xl"),
       font: names("sans", "number", "mono"),
       "font-weight": names("regular", "medium", "semibold", "bold"),
-      shadow: names("sm", "md", "lg"),
+      shadow: names("sm", "md", "lg", "floating"),
       leading: [own],
       ease: [own],
     },
@@ -80,23 +78,12 @@ export const lockedText =
 export const lockedFill =
   "in-[fieldset:disabled]:bg-ui-bg-disabled in-[fieldset:disabled]:shadow-none";
 
-/** 选中的位置：侧边栏、文件树、大纲 */
-export const placeSelected =
-  "bg-ui-brand-solid text-ui-brand-on-solid in-data-window-inactive:bg-ui-bg-sunken in-data-window-inactive:text-ui-text-primary";
+/** 标题栏上的字和图标，窗口失去焦点时变浅，照样能点。标题栏写着 data-title-bar */
+export const titleBarDim = "in-data-title-bar:in-data-window-inactive:text-ui-text-disabled";
 
-/** 选中的位置里的图标，和 placeSelected 一起用 */
-export const placeSelectedIcon =
-  "text-ui-brand-on-solid in-data-window-inactive:text-ui-text-secondary";
-
-/** 选中的内容：表格行、列表项、文件。同一个元素上另写 data-picked */
-export const contentSelected = "bg-ui-brand-muted in-data-window-inactive:bg-ui-bg-sunken";
-
-/** 选中的内容里的图标，和 contentSelected 一起用 */
-export const contentSelectedIcon =
-  "text-ui-brand-text in-data-window-inactive:text-ui-text-secondary";
-
-/** 选中的行里，头像、有颜色的标签换白底，不然和行的底色混在一起。窗口失去焦点时换回来 */
-export const onPicked = "not-in-data-window-inactive:in-data-picked:bg-ui-bg-surface";
+/** 现在在哪一项：侧边栏、文件树、大纲 */
+export const currentSelected =
+  "bg-ui-brand-solid ground-ui-brand text-ui-brand-on-solid in-data-window-inactive:bg-ui-bg-sunken in-data-window-inactive:ground-ui-idle in-data-window-inactive:text-ui-text-primary";
 
 /**
  * 能拖动窗口的地方，元素上另写 data-tauri-drag-region="deep"。

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { isComposing } from "@ui/desktop/lib";
+import { isComposing } from "@ui/base-web/composing";
 import type { Placed, TextLayer } from "./canvas-model";
 import { textStyle } from "./canvas-layer";
 import { useOnLeave } from "./use-on-leave";

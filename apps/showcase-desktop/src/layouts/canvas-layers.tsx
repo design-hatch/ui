@@ -62,7 +62,7 @@ export function CanvasLayerTree({ canvas }: { canvas: Canvas }) {
         onRename={(id, name) => {
           change(new Set([id]), (layer) => ({ ...layer, name }));
         }}
-        end={({ key, label }, active) => {
+        trailing={({ key, label }, active) => {
           const layer = byId.get(key)?.layer;
           const patch = (next: Partial<Layer>) => () =>
             change(new Set([key]), (now) => ({ ...now, ...next }) as Layer);

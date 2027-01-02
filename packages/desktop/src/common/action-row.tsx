@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { cx } from "./lib.ts";
+import { ActionSlot } from "../parts/action-slot.ts";
+import { mergeClasses } from "./lib.ts";
 import { usePlatform } from "./platform.tsx";
 
 export type ActionRowProps = {
@@ -20,18 +21,19 @@ export type ActionRowProps = {
  */
 export function ActionRow({ primary, cancel, other, className }: ActionRowProps) {
   const mac = usePlatform() === "mac";
+  const third = other && <ActionSlot value="other">{other}</ActionSlot>;
   return (
-    <div className={cx("flex flex-wrap items-center justify-end gap-2", className)}>
+    <div className={mergeClasses("flex flex-wrap items-center justify-end gap-2", className)}>
       {mac ? (
         <>
-          {other && <div className="mr-auto flex">{other}</div>}
+          {third && <div className="mr-auto flex">{third}</div>}
           {cancel}
           {primary}
         </>
       ) : (
         <>
           {primary}
-          {other}
+          {third}
           {cancel}
         </>
       )}

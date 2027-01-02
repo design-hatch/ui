@@ -3,83 +3,93 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
 import { IconButton } from "../basic/icon-button.tsx";
-import { cx, dragArea, noDrag } from "../common/lib.ts";
-import { useDragRegion } from "../parts/window-state.ts";
-import { usePlatform, usePopupContainer } from "../common/platform.tsx";
+import { cx, dragArea, mergeClasses, noDrag } from "../common/lib.ts";
+import { useDragRegion, usePlatform, usePopupContainer } from "../common/platform.tsx";
 import type { Shortcut } from "../common/shortcut.ts";
 import { useShortcut } from "../common/use-shortcut.ts";
 import { WindowControls } from "./window-controls.tsx";
 
 export type TitleBarProps = {
   /** 放不下时截断。窗口里已经写着标题的可以不传 */
-  title?: string;
-  /** 应用图标，16 的 BrandLogo。只在 Windows 上出现 */
-  icon?: ReactNode;
-  /** 和标题同一行的菜单栏。只在 Windows 上出现，macOS 的菜单在屏幕顶部 */
-  menu?: ReactNode;
-  /** 前进后退，用 BackForward */
-  nav?: ReactNode;
-  /** 搜索框，on="page"。宽度在这里定 */
-  search?: ReactNode;
-  /** 右边的按钮，例如通知、设置。IconButton 都传 dim，窗口失去焦点时跟着变浅 */
-  end?: ReactNode;
+  title?: ReactNode;
+  /**
+   * 左边，标题前面：前进后退用 BackForward，Windows 上还有应用图标和菜单栏。
+   * macOS 的圆钮已经留好位置，应用图标和菜单栏不放进来
+   */
+  leading?: ReactNode;
+  /** 正中间，例如搜索框。宽度写在它自己身上，窗口窄了它先收 */
+  children?: ReactNode;
+  /** 右边的按钮，例如通知、设置。窗口失去焦点时 IconButton 自己变浅 */
+  trailing?: ReactNode;
+  /** md 高 40，只有标题时用；lg 高 48，左边有前进后退这类工具时用。中间放了东西默认就是 lg */
+  size?: "md" | "lg";
   className?: string;
+  classNames?: { title?: string };
 };
 
 /**
  * 标题栏 TitleBar：空白处能拖动窗口，双击缩放。放进 WindowFrame 的 titleBar。
- * 只有标题时高 40，带前进后退或搜索时高 48。macOS 有侧边栏的窗口不用它
+ * macOS 上 md 的标题在正中，lg 的在左边。macOS 有侧边栏的窗口不用它
  */
-export function TitleBar({ title, icon, menu, nav, search, end, className }: TitleBarProps) {
+export function TitleBar({
+  title,
+  leading,
+  children,
+  trailing,
+  size = children ? "lg" : "md",
+  className,
+  classNames,
+}: TitleBarProps) {
   const mac = usePlatform() === "mac";
-  const tools = !!nav || !!search;
-  /** 正中间放什么：macOS 只有标题时放标题，有搜索框时放搜索框 */
-  const centered = mac && !tools ? !!title : !!search;
+  const tall = size === "lg";
+  /** macOS 只有标题时，标题放正中间 */
+  const titleCentered = mac && !tall && !children;
+  const centered = titleCentered ? !!title : !!children;
 
   const name = title && (
     <span
-      className={cx(
-        "truncate text-ui-sm font-semibold text-ui-text-primary in-data-window-inactive:text-ui-text-disabled",
+      className={mergeClasses(
+        "truncate text-ui-sm font-ui-semibold text-ui-text-primary in-data-window-inactive:text-ui-text-disabled",
         // 和菜单、前进后退同一行时，先让它截短
-        mac && !tools ? "min-w-0" : "w-0 flex-1",
+        titleCentered ? "min-w-0" : "w-0 flex-1",
+        classNames?.title,
       )}
     >
       {title}
     </span>
   );
+  const tools = leading && (
+    <div className={cx("flex shrink-0 items-center gap-2", noDrag)}>{leading}</div>
+  );
   return (
     <header
       {...useDragRegion()}
-      className={cx(
+      data-title-bar=""
+      className={mergeClasses(
         "flex shrink-0 items-center select-none",
-        tools ? "min-h-12" : "min-h-10",
-        mac ? (tools ? "gap-4 pr-3 pl-4" : "gap-4 px-4") : tools ? "gap-4 pl-3" : "gap-2 pl-3",
+        tall ? "min-h-12" : "min-h-10",
+        mac ? (tall ? "gap-4 pr-3 pl-4" : "gap-4 px-4") : tall ? "gap-4 pl-3" : "gap-2 pl-3",
         dragArea,
         className,
       )}
     >
-      {mac && !tools ? (
+      {titleCentered ? (
         <>
-          <div className="flex min-w-fit flex-1">
+          <div className="flex min-w-fit flex-1 items-center gap-4">
             <WindowControls />
+            {tools}
           </div>
           {name}
         </>
       ) : (
         <>
           {mac && <WindowControls />}
-          {/* 最窄是菜单和前进后退的宽，窗口窄时搜索框先收 */}
+          {/* 最窄是菜单和前进后退的宽，窗口窄时中间的先收 */}
           <div className="flex min-w-min flex-1 items-center gap-2">
-            {!mac && icon}
-            {!mac && menu && <div className={cx("flex shrink-0", noDrag)}>{menu}</div>}
-            {nav && <div className={cx("flex shrink-0", noDrag)}>{nav}</div>}
+            {tools}
             {name}
           </div>
-          {search && (
-            <div className={cx("min-w-0", mac ? "w-70" : "w-60 @max-[750px]/window:w-50", noDrag)}>
-              {search}
-            </div>
-          )}
+          {children && <div className={cx("flex min-w-0 *:min-w-0", noDrag)}>{children}</div>}
         </>
       )}
       <div
@@ -90,7 +100,9 @@ export function TitleBar({ title, icon, menu, nav, search, end, className }: Tit
           !mac && "gap-2",
         )}
       >
-        {end && <div className={cx("flex items-center", !mac && "gap-2", noDrag)}>{end}</div>}
+        {trailing && (
+          <div className={cx("flex items-center", !mac && "gap-2", noDrag)}>{trailing}</div>
+        )}
         {!mac && <WindowControls className="self-stretch" />}
       </div>
     </header>
@@ -106,7 +118,7 @@ export type BackForwardProps = {
   onForward?: () => void;
 };
 
-/** 后退和前进，放在 TitleBar 或 Sidebar 的 nav 里。快捷键和鼠标侧键也接好了 */
+/** 后退和前进，放在 TitleBar 的 leading 或 Sidebar 的 titleBar 里。快捷键和鼠标侧键也接好了 */
 export function BackForward({ onBack, onForward }: BackForwardProps) {
   // 退到头时也接住，不然浏览器会拿去换页
   useShortcut(BACK, () => onBack?.());
@@ -118,7 +130,6 @@ export function BackForward({ onBack, onForward }: BackForwardProps) {
         icon={ChevronLeft}
         label="后退"
         shortcut={BACK}
-        dim
         disabled={!onBack}
         // 退到头时焦点还在这个按钮上，不能丢
         focusableWhenDisabled
@@ -128,7 +139,6 @@ export function BackForward({ onBack, onForward }: BackForwardProps) {
         icon={ChevronRight}
         label="前进"
         shortcut={FORWARD}
-        dim
         disabled={!onForward}
         focusableWhenDisabled
         onClick={() => onForward?.()}

@@ -1,20 +1,25 @@
 "use client";
 
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
+import { isComposing } from "@ui/base-web/composing";
 import {
   Children,
+  createContext,
   type KeyboardEvent,
   memo,
   type ReactNode,
   type RefObject,
+  use,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { ActionRow } from "../common/action-row.tsx";
-import { Button } from "../basic/button.tsx";
-import { cx, focusInner, isComposing, isVisible, noDrag, thinScroll } from "../common/lib.ts";
+import { Button, type PlainButtonProps } from "../basic/button.tsx";
+import { cx, focusInner, isVisible, mergeClasses, noDrag, thinScroll } from "../common/lib.ts";
+import { ActionSlot } from "../parts/action-slot.ts";
 import { useDialogFocus } from "../parts/dialog-focus.ts";
 import { backdrop, modalMark } from "../parts/floating.ts";
 import { keepEvents } from "../parts/keep-events.ts";
@@ -23,27 +28,18 @@ import { backdropMotion, centerMotion } from "../parts/transitions.ts";
 import { usePlatform, usePopupContainer } from "../common/platform.tsx";
 import { StatusIcon, type StatusTone } from "./status-icon.tsx";
 
-export {
-  DialogCompare,
-  type DialogCompareProps,
-  DialogList,
-  type DialogListItem,
-  type DialogListProps,
-  type DialogVersion,
-} from "../parts/dialog-blocks.tsx";
-
 /** 没成功时返回原因，写在按钮上面；写在出错那一格下面的，返回 false，焦点停到第一个出错的格子。两种都留着对话框让人再试 */
 export type DialogResult = void | boolean | string;
 
-export type DialogAction = {
-  /** 写清动作，例如“移到归档”，不写“是”“确定” */
-  label: string;
-  /**
-   * 点了就关。返回 Promise 时等它完成再关，中间关不掉。
-   * 填写的内容从 data 里按输入框的 name 取，例如 data.get("name")
-   */
-  onClick?: (data: FormData) => DialogResult | Promise<DialogResult>;
-  disabled?: boolean;
+export type DialogClassNames = {
+  /** 整块面板。默认宽 400，放列表、对比时写 w-110 */
+  panel?: string;
+  title?: string;
+  message?: string;
+  /** 放 children 的那一块 */
+  content?: string;
+  /** 最下面放按钮的那一块 */
+  actions?: string;
 };
 
 export type DialogProps = {
@@ -51,44 +47,54 @@ export type DialogProps = {
   /** 点任何一个按钮、按 Esc 时传 false。不管怎么关都要做的事写在这里 */
   onOpenChange: (open: boolean) => void;
   /** 直接写要做的事，例如“永久删除 3 个文件？” */
-  title: string;
+  title: ReactNode;
   /** 写清后果 */
-  description?: ReactNode;
-  /** 标题前面的图标。危险操作不传也有 */
+  message?: ReactNode;
+  /** 标题前面的图标。不能恢复的操作写 error */
   tone?: StatusTone;
-  /** 不能恢复的操作：主要按钮变红，焦点先放在“取消”上，回车等于取消 */
-  danger?: boolean;
-  primary: DialogAction;
-  /** 不传就是“取消”，只有一个按钮时传 null。也能是另一种选择，例如“用最新的”：按 Esc 只是关掉，不会执行它的 onClick */
-  cancel?: DialogAction | null;
-  /** 第二种选择，例如“不保存” */
-  other?: DialogAction;
-  /** 宽 440，放列表、对比时用。平时宽 400 */
-  wide?: boolean;
+  /** 输入框、清单这类内容。太长时在中间滚动，按钮一直看得到。在输入框里按回车就是提交。有写错了还没改的，先停到那一格 */
+  children?: ReactNode;
+  /** 没成功的原因，写在按钮上面。onSubmit 里返回的原因自己会写出来，这里给页面自己记着的用 */
+  error?: ReactNode;
+  /** 最下面的按钮，用 ActionRow 排。提交用 DialogSubmit，关掉用 DialogClose */
+  actions: ReactNode;
+  /**
+   * 点了 DialogSubmit，或者在输入框里按了回车。不传就只是关掉。返回 Promise 时等它完成再关，中间关不掉。
+   * 填写的内容从 data 里按输入框的 name 取，例如 data.get("name")
+   */
+  onSubmit?: (data: FormData) => DialogResult | Promise<DialogResult>;
   /** 关掉时，打开它的地方可能已经没了时用（例如删掉的那一行）：返回焦点放到哪里。不传就放到它后面的那一个上 */
   focusAfterClose?: () => HTMLElement | null | undefined;
   /** 关好了：动画放完，焦点也还回去了 */
   onClosed?: () => void;
-  /** 输入框、清单 DialogList、对比 DialogCompare 这类内容。太长时在中间滚动，按钮一直看得到。在输入框里按回车就是主要按钮。有写错了还没改的，先停到那一格 */
-  children?: ReactNode;
+  classNames?: DialogClassNames;
 };
 
-type Which = "primary" | "cancel" | "other";
+/** 对话框的状态，里面的按钮读它 */
+type DialogState = {
+  /** 正在等哪个按钮的结果 */
+  busy: string | null;
+  submit: () => void;
+  close: (button: string, before: DialogCloseProps["onClick"]) => void;
+};
+
+const DialogContext = createContext<DialogState>({ busy: null, submit() {}, close() {} });
 
 const FIELDS =
   "input:not([type=hidden],[aria-hidden=true]):enabled, textarea:enabled:not([aria-hidden=true]), [role=combobox]:not([aria-disabled=true],:disabled)";
-const CANCEL: DialogAction = { label: "取消" };
+const SUBMIT = "submit";
+const SUBMIT_BUTTON = `[data-action=${SUBMIT}]`;
 const FAILED = "没有完成，请重试";
 
 /**
- * 对话框 Dialog：只在必须马上决定时用。打开时焦点进第一个输入框，没有就在主要按钮上，危险操作在“取消”上；
- * 关掉后回到打开它的地方。点遮罩不关。只是先问一句的，用下面的 confirm()
+ * 对话框 Dialog：只在必须马上决定时用。打开时焦点进第一个输入框，没有就在提交按钮上；提交按钮是红色的
+ * （不能恢复的操作），焦点在“取消”上，回车等于取消。关掉后回到打开它的地方。点遮罩不关。只是先问一句的，用下面的 confirm()
  */
 export function Dialog(props: DialogProps) {
-  const { open, onOpenChange, danger = false, wide = false, focusAfterClose, onClosed } = props;
+  const { open, onOpenChange, focusAfterClose, onClosed, classNames } = props;
   const popup = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLFormElement>(null);
-  const [busy, setBusy] = useState<Which | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const { finalFocus, settle } = useDialogFocus(popup, open, focusAfterClose);
 
@@ -109,20 +115,18 @@ export function Dialog(props: DialogProps) {
     };
   }, [open]);
 
-  const run = async (which: Which) => {
+  const run = async (button: string, act: DialogProps["onSubmit"]) => {
     const { current } = live;
-    const { cancel = CANCEL, ...rest } = current.props;
-    const action = { ...rest, cancel }[which];
-    if (!action || action.disabled || !rest.open || current.busy) return;
-    const wrong = which === "primary" && firstWrong(form.current);
+    if (!current.props.open || current.busy) return;
+    const wrong = button === SUBMIT && firstWrong(form.current);
     if (wrong) return wrong.focus();
     const mine = current.round;
     current.busy = true;
     setReason("");
     let result: DialogResult;
     try {
-      const pending = action.onClick?.(new FormData(form.current ?? undefined));
-      if (pending instanceof Promise) setBusy(which);
+      const pending = act?.(new FormData(form.current ?? undefined));
+      if (pending instanceof Promise) setBusy(button);
       result = await pending;
     } catch (error) {
       // 照样当成程序出错上报，只是不让对话框停在加载
@@ -141,6 +145,11 @@ export function Dialog(props: DialogProps) {
       });
   };
 
+  const submit = () => {
+    const button = popup.current?.querySelector(SUBMIT_BUTTON);
+    if (button && !button.matches(":disabled")) void run(SUBMIT, live.current.props.onSubmit);
+  };
+
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key !== "Enter" || isComposing(event)) return;
     // 按住回车打开的，不能接着把主要按钮也按了
@@ -154,7 +163,7 @@ export function Dialog(props: DialogProps) {
       form.current.requestSubmit();
     // 点了一下空白处，焦点在整个框上：回车照样有用
     else if (event.target === event.currentTarget)
-      if (!danger) void run("primary");
+      if (!isDanger(popup.current)) submit();
       else if (!live.current.busy) onOpenChange(false);
   };
 
@@ -201,16 +210,21 @@ export function Dialog(props: DialogProps) {
               // 只有几个按钮的，读屏打开时连说明一起念
               role={Children.toArray(props.children).length > 0 ? "dialog" : "alertdialog"}
               onKeyDown={onKeyDown}
-              initialFocus={() => firstFocus(popup.current, danger)}
+              initialFocus={() => firstFocus(popup.current)}
               finalFocus={finalFocus}
-              className={cx(
-                "pointer-events-auto flex max-h-full max-w-full rounded-ui-2xl bg-ui-bg-raised shadow-ui-lg outline-none forced-colors:border",
-                wide ? "w-110" : "w-100",
+              className={mergeClasses(
+                "pointer-events-auto flex max-h-full max-w-full rounded-ui-2xl bg-ui-bg-raised ground-ui-raised shadow-ui-lg outline-none forced-colors:border w-100",
                 centerMotion,
                 noDrag,
+                classNames?.panel,
               )}
             >
-              <Content {...props} form={form} busy={busy} reason={reason} run={run} />
+              <Content
+                {...props}
+                form={form}
+                reason={reason}
+                state={{ busy, submit, close: (button, before) => void run(button, before) }}
+              />
             </BaseDialog.Popup>
           </BaseDialog.Viewport>
         </div>
@@ -259,7 +273,12 @@ function useMore(box: RefObject<HTMLElement | null>) {
   return more;
 }
 
-function firstFocus(popup: HTMLElement | null, danger: boolean) {
+/** 提交按钮是红色的：不能恢复，不让人一按回车就做了 */
+const isDanger = (popup: HTMLElement | null) =>
+  popup?.querySelector(SUBMIT_BUTTON)?.matches("[data-danger]") ?? false;
+
+function firstFocus(popup: HTMLElement | null) {
+  const danger = isDanger(popup);
   const find = (selector: string) =>
     [...(popup?.querySelectorAll<HTMLElement>(selector) ?? [])].find(isVisible);
   const field = danger ? undefined : find(FIELDS);
@@ -267,10 +286,10 @@ function firstFocus(popup: HTMLElement | null, danger: boolean) {
   if (field instanceof HTMLInputElement) field.select();
   return (
     field ??
-    (danger ? undefined : find("[data-action=primary]:enabled")) ??
+    (danger ? undefined : find(`${SUBMIT_BUTTON}:enabled`)) ??
     // 要先选一个，主要按钮才能点
     (danger ? undefined : find("[role=radio][tabindex='0']:enabled")) ??
-    find("[data-action=cancel]:enabled") ??
+    find("[data-action=close]:enabled") ??
     popup
   );
 }
@@ -279,37 +298,28 @@ const edge = "pointer-events-none absolute inset-x-0 border-t border-ui-border-d
 
 type ContentProps = DialogProps & {
   form: RefObject<HTMLFormElement | null>;
-  busy: Which | null;
   reason: string;
-  run: (which: Which) => void;
+  state: DialogState;
 };
 
 /** 正在关的时候不再更新：删完以后，标题不会先变成“永久删除 0 个文件？”再消失 */
 const Content = memo(
   function Content({
     title,
-    description,
-    danger = false,
-    tone = danger ? "error" : undefined,
-    primary,
-    cancel = CANCEL,
-    other,
+    message,
+    tone,
     children,
+    error,
+    actions,
+    classNames,
     form,
-    busy,
     reason,
-    run,
+    state,
   }: ContentProps) {
-    const mac = usePlatform() === "mac";
     const hasChildren = Children.toArray(children).length > 0;
     const scroller = useRef<HTMLDivElement>(null);
     const { above, below } = useMore(scroller);
-    const button = (which: Which, action: DialogAction) => ({
-      "data-action": which,
-      disabled: action.disabled || (busy !== null && busy !== which),
-      loading: busy === which,
-      children: action.label,
-    });
+    const failed = reason || error;
     return (
       <form
         ref={form}
@@ -319,17 +329,22 @@ const Content = memo(
           // 对话框在 React 里还是外面表单的下级，不让外面的表单也跟着提交
           event.stopPropagation();
           // 危险操作只能点按钮，在输入框里按回车不算
-          if (!danger) run("primary");
+          if (!isDanger(event.currentTarget)) state.submit();
         }}
         className="flex min-w-0 flex-1 flex-col py-6"
       >
         <div className="flex shrink-0 gap-3 px-6">
           {tone && <StatusIcon tone={tone} size={24} />}
-          <BaseDialog.Title className="min-w-0 flex-1 text-ui-lg font-semibold wrap-anywhere text-ui-text-primary">
+          <BaseDialog.Title
+            className={mergeClasses(
+              "min-w-0 flex-1 text-ui-lg font-ui-semibold wrap-anywhere text-ui-text-primary",
+              classNames?.title,
+            )}
+          >
             {title}
           </BaseDialog.Title>
         </div>
-        {(description || hasChildren) && (
+        {(message || hasChildren) && (
           <div className="relative mt-1 -mb-1 flex min-h-0 flex-col">
             <div
               ref={scroller}
@@ -342,68 +357,99 @@ const Content = memo(
                 thinScroll,
               )}
             >
-              {description && (
+              {message && (
                 <BaseDialog.Description
                   render={<div />}
-                  className={cx("text-ui-sm wrap-anywhere text-ui-text-secondary", tone && "pl-9")}
+                  className={mergeClasses(
+                    "text-ui-sm wrap-anywhere text-ui-text-secondary",
+                    tone && "pl-9",
+                    classNames?.message,
+                  )}
                 >
-                  {description}
+                  {message}
                 </BaseDialog.Description>
               )}
-              {hasChildren && <div className={description ? "pt-5" : "pt-4"}>{children}</div>}
+              {hasChildren && (
+                <div className={mergeClasses(message ? "pt-5" : "pt-4", classNames?.content)}>
+                  {children}
+                </div>
+              )}
             </div>
             {/* 触控板上滚动条平时不出现，靠线看出还有没看到的 */}
             {above && <div className={cx(edge, "top-0")} />}
             {below && <div className={cx(edge, "bottom-0")} />}
           </div>
         )}
-        {reason && (
+        {failed && (
           <div role="alert" className="flex shrink-0 gap-1 px-6 pt-3 text-ui-xs text-ui-error-text">
             {/* 图标比一行字矮 2 */}
             <StatusIcon tone="error" size={16} className="mt-px" />
-            <span className="min-w-0 wrap-anywhere">{reason}</span>
+            <span className="min-w-0 wrap-anywhere">{failed}</span>
           </div>
         )}
-        <ActionRow
-          className="shrink-0 px-6 pt-5"
-          primary={
-            <Button
-              {...button("primary", primary)}
-              variant={danger ? "danger" : "primary"}
-              {...(danger ? { onClick: () => run("primary") } : { type: "submit" })}
-            />
-          }
-          cancel={
-            cancel && (
-              <Button
-                {...button("cancel", cancel)}
-                variant="secondary"
-                onClick={() => run("cancel")}
-              />
-            )
-          }
-          other={
-            other && (
-              <Button
-                {...button("other", other)}
-                variant={mac ? "danger" : "secondary"}
-                onClick={() => run("other")}
-              />
-            )
-          }
-        />
+        <DialogContext value={state}>
+          <div className={mergeClasses("shrink-0 px-6 pt-5", classNames?.actions)}>{actions}</div>
+        </DialogContext>
       </form>
     );
   },
   (_, next) => !next.open,
 );
 
-export type ConfirmOptions = Pick<
-  DialogProps,
-  "title" | "description" | "tone" | "danger" | "focusAfterClose"
-> & {
-  /** 主要按钮，写清动作。要等结果的写 onClick，没成功时返回原因 */
-  primary: DialogAction;
+export type DialogSubmitProps = Omit<PlainButtonProps, "type" | "loading" | "onClick">;
+
+/** 对话框的提交按钮，放在 actions 里。点了执行 onSubmit，没完成时转圈。不能恢复的操作写 variant="danger" */
+export function DialogSubmit({ variant, disabled, ...rest }: DialogSubmitProps) {
+  const { busy, submit } = use(DialogContext);
+  const danger = variant === "danger";
+  return (
+    <Button
+      {...rest}
+      {...(danger ? { onClick: submit, "data-danger": "" } : { type: "submit" })}
+      data-action={SUBMIT}
+      variant={variant}
+      loading={busy === SUBMIT}
+      disabled={disabled || (busy !== null && busy !== SUBMIT)}
+    />
+  );
+}
+
+export type DialogCloseProps = Omit<PlainButtonProps, "type" | "loading" | "onClick"> & {
+  /** 关掉之前做的事，例如“不保存”。返回值和 onSubmit 一样：等 Promise 完成再关，返回原因就不关。按 Esc 不会执行它 */
+  onClick?: () => DialogResult | Promise<DialogResult>;
+};
+
+/** 关掉对话框的按钮，放在 actions 里，默认是次要按钮；放在 ActionRow 的 other 里的，macOS 上是红色 */
+export function DialogClose({ variant, disabled, onClick, ...rest }: DialogCloseProps) {
+  const id = useId();
+  const { busy, close } = use(DialogContext);
+  const other = use(ActionSlot) === "other";
+  const mac = usePlatform() === "mac";
+  return (
+    <Button
+      {...rest}
+      data-action={other ? "other" : "close"}
+      variant={variant ?? (other && mac ? "danger" : "secondary")}
+      loading={busy === id}
+      disabled={disabled || (busy !== null && busy !== id)}
+      onClick={() => close(id, onClick)}
+    />
+  );
+}
+
+export type ConfirmOptions = Pick<DialogProps, "tone" | "focusAfterClose"> & {
+  /** 直接写要做的事，例如“永久删除 3 个文件？” */
+  title: string;
+  /** 写清后果 */
+  message?: string;
+  /** 不能恢复的操作：主要按钮变红，标题前面有图标，焦点先放在“取消”上，回车等于取消 */
+  danger?: boolean;
+  primary: {
+    /** 写清动作，例如“移到归档”，不写“是”“确定” */
+    label: string;
+    /** 要等结果的写在这里，没成功时返回原因 */
+    onClick?: () => DialogResult | Promise<DialogResult>;
+  };
   /** 不传就是“取消” */
   cancelLabel?: string;
 };
@@ -427,9 +473,9 @@ export function ConfirmHost() {
   // 还没答的，第一个正在问。连按两下时第二下比渲染早，要当场看得到，所以不放在状态里
   const unanswered = useRef<Request[]>([]);
   const [ask] = useState(() => (request: Request) => {
-    const { title, description } = request.options;
+    const { title, message } = request.options;
     const asking = unanswered.current.some(
-      ({ options }) => options.title === title && options.description === description,
+      ({ options }) => options.title === title && options.message === message,
     );
     if (asking) return request.resolve(false);
     unanswered.current.push(request);
@@ -445,7 +491,13 @@ export function ConfirmHost() {
     [],
   );
 
-  const { primary, cancelLabel = "取消", ...options } = current?.options ?? NOTHING;
+  const {
+    primary,
+    cancelLabel = "取消",
+    danger = false,
+    tone = danger ? "error" : undefined,
+    ...options
+  } = current?.options ?? NOTHING;
   const passed = (result: DialogResult) => {
     agreed.current = result !== false && typeof result !== "string";
     return result;
@@ -453,6 +505,7 @@ export function ConfirmHost() {
   return (
     <Dialog
       {...options}
+      tone={tone}
       open={current !== undefined && !closing}
       onOpenChange={() => {
         if (unanswered.current[0] === current) unanswered.current.shift();
@@ -464,14 +517,18 @@ export function ConfirmHost() {
         setCurrent(unanswered.current[0]);
         setClosing(false);
       }}
-      primary={{
-        ...primary,
-        onClick: (data) => {
-          const result = primary.onClick?.(data);
-          return result instanceof Promise ? result.then(passed) : passed(result);
-        },
+      onSubmit={() => {
+        const result = primary.onClick?.();
+        return result instanceof Promise ? result.then(passed) : passed(result);
       }}
-      cancel={{ label: cancelLabel }}
+      actions={
+        <ActionRow
+          primary={
+            <DialogSubmit variant={danger ? "danger" : "primary"}>{primary.label}</DialogSubmit>
+          }
+          cancel={<DialogClose>{cancelLabel}</DialogClose>}
+        />
+      }
     />
   );
 }

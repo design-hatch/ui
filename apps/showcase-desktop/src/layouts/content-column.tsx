@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Card } from "@ui/desktop/card";
 import { useWindowParts } from "./window-parts";
 
 /**
@@ -30,10 +31,10 @@ export function ContentColumn({
       {plain ? (
         children
       ) : (
-        <section className="flex min-h-0 flex-1 flex-col overflow-clip rounded-ui-xl bg-ui-bg-surface shadow-ui-sm forced-colors:outline">
+        <Card className="min-h-0 flex-1 overflow-clip" classNames={{ content: "gap-0 p-0" }}>
           {children}
           {statusBar.shown && status}
-        </section>
+        </Card>
       )}
     </main>
   );

@@ -1,6 +1,6 @@
 import { cx, focusInner } from "../common/lib.ts";
 
-// 列表、表格、树、宫格里一项的样子。选中的底色用 lib.ts 的 contentSelected、placeSelected
+// 列表、表格、树、宫格里一项的样子。选中的底色用 lib.ts 的 contentSelected、currentSelected
 
 /**
  * 键盘停在这一项。正在用鼠标时不画：按下 Shift 要连选的那一刻，浏览器会把停着的一项也算成键盘焦点。
@@ -14,6 +14,9 @@ export const itemFocus = cx(focusInner, "in-data-pointer:focus-visible:outline-n
  */
 export const itemPicked =
   "forced-colors:data-picked:-outline-offset-1 forced-colors:data-picked:not-focus-visible:outline forced-colors:in-data-pointer:data-picked:outline-1 forced-colors:in-data-pointer:data-picked:outline-solid";
+
+/** 正在改名的一项 */
+export const itemRename = "bg-ui-brand-muted ground-ui-picked";
 
 /** 正拖着东西停在这个文件夹上，松手就放进来 */
 export const itemDrop = "bg-ui-brand-subtle outline-2 -outline-offset-2 outline-ui-border-selected";

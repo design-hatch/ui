@@ -10,7 +10,7 @@ import {
   shortcutKeys,
   shortcutText,
   writeShortcut,
-} from "../packages/desktop/src/common/shortcut.ts";
+} from "../packages/desktop/src/parts/shortcut-keys.ts";
 
 const press = (key: string, code: string, held: Partial<KeyPress> = {}): KeyPress => ({
   key,

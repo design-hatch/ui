@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { mayAccept } from "../packages/base-web/src/media/file-check.ts";
 import {
   checkFiles,
   describeRules,
   explainRejected,
   formatNames,
-  mayDrop,
 } from "../packages/desktop/src/parts/file-rules.ts";
 
 const MB = 1024 * 1024;
@@ -20,7 +20,7 @@ const reasons = (files: File[], rules: Parameters<typeof checkFiles>[1] = RULES)
   checkFiles(files, rules).rejected.map(({ reason }) => reason);
 /** 松手前不拦，松手后也收下 */
 const kept = (accept: string, name: string, type = "") =>
-  mayDrop([type], accept) && reasons([fake(name, type)], { accept }).length === 0;
+  mayAccept([type], accept) && reasons([fake(name, type)], { accept }).length === 0;
 
 test("限制写成一句话，和设计稿一致", () => {
   assert.equal(describeRules(RULES), "支持 PDF、PNG、JPG，单个不超过 50 MB");
@@ -33,18 +33,18 @@ test("限制写成一句话，和设计稿一致", () => {
 });
 
 test("松手前只有确定不行才提示", () => {
-  assert.equal(mayDrop(["image/png"], RULES.accept), true);
-  assert.equal(mayDrop(["video/mp4"], RULES.accept), false);
-  assert.equal(mayDrop(["video/mp4", "application/zip"], RULES.accept), false);
+  assert.equal(mayAccept(["image/png"], RULES.accept), true);
+  assert.equal(mayAccept(["video/mp4"], RULES.accept), false);
+  assert.equal(mayAccept(["video/mp4", "application/zip"], RULES.accept), false);
   // 有一个能放就能放
-  assert.equal(mayDrop(["video/mp4", "application/pdf"], RULES.accept), true);
+  assert.equal(mayAccept(["video/mp4", "application/pdf"], RULES.accept), true);
   // 拿不到类型、系统不认识的，不误报
-  assert.equal(mayDrop([], RULES.accept), true);
-  assert.equal(mayDrop([""], RULES.accept), true);
-  assert.equal(mayDrop(["text/plain"], ".md"), true);
-  assert.equal(mayDrop(["video/mp4"]), true);
-  assert.equal(mayDrop(["image/webp"], "image/*"), true);
-  assert.equal(mayDrop(["application/pdf"], "image/*"), false);
+  assert.equal(mayAccept([], RULES.accept), true);
+  assert.equal(mayAccept([""], RULES.accept), true);
+  assert.equal(mayAccept(["text/plain"], ".md"), true);
+  assert.equal(mayAccept(["video/mp4"]), true);
+  assert.equal(mayAccept(["image/webp"], "image/*"), true);
+  assert.equal(mayAccept(["application/pdf"], "image/*"), false);
 });
 
 test("名称、类型、大小、个数和文件夹", () => {
@@ -88,8 +88,8 @@ test("同一种文件的几种后缀都收", () => {
   assert.ok(kept(".jpeg", "照片.JPG", "image/jpeg"));
   assert.ok(kept(".html", "页面.htm", "text/html"));
   assert.ok(kept(".md", "说明.markdown", "text/markdown"));
-  // 类型一样、后缀不是同一种的不收
-  assert.deepEqual(reasons([fake("日志.log", "text/plain")], { accept: ".txt" }), ["type"]);
+  // 后缀认不出时按类型算
+  assert.ok(kept(".txt", "日志.log", "text/plain"));
 });
 
 test("系统报的类型不一样、报不出来的也收", () => {
@@ -102,7 +102,7 @@ test("系统报的类型不一样、报不出来的也收", () => {
   assert.ok(kept("image/*", "截图.heic"));
   // 真的 Excel 表格不当成 csv
   assert.deepEqual(reasons([fake("名单.xls", excel)], { accept: ".csv,text/csv" }), ["type"]);
-  assert.equal(mayDrop([excel], RULES.accept), false);
+  assert.equal(mayAccept([excel], RULES.accept), false);
 });
 
 test("类型的名字写成常见的后缀", () => {

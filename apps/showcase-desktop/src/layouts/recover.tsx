@@ -58,7 +58,7 @@ export function Recover({
       </WindowHeading>
       <ScrollArea
         focusable={false}
-        className="min-h-0 flex-1 rounded-ui-lg bg-ui-bg-page forced-colors:outline"
+        className="min-h-0 flex-1 rounded-ui-lg bg-ui-bg-page ground-ui-page forced-colors:outline"
       >
         <ul aria-label="没保存的内容" className="flex flex-col p-1">
           {files.map((file) => (
@@ -132,7 +132,7 @@ function FileRow({
           onCheckedChange={onCheckedChange}
         />
         <Icon size={16} className="shrink-0 text-ui-text-secondary" />
-        <span id={`${id}name`} className="min-w-0 flex-1 font-medium wrap-anywhere">
+        <span id={`${id}name`} className="min-w-0 flex-1 font-ui-medium wrap-anywhere">
           {name}
         </span>
         <span id={`${id}time`} className="shrink-0 text-ui-xs text-ui-text-secondary tabular-nums">

@@ -1,6 +1,7 @@
 import {
-  Archive,
   AppWindow,
+  Archive,
+  CircleCheck,
   Download,
   Ellipsis,
   FileText,
@@ -13,16 +14,17 @@ import {
   Trash2,
 } from "lucide-react";
 import { useMemo, useRef } from "react";
+import { tabStopIn } from "@ui/base-web/focus-return";
 import { Avatar } from "@ui/desktop/avatar";
+import { Badge } from "@ui/desktop/badge";
 import { Button } from "@ui/desktop/button";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { confirm } from "@ui/desktop/dialog";
 import { Divider } from "@ui/desktop/divider";
 import { DropdownMenu, MenuChoices, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
-import { tabStopIn } from "@ui/desktop/focus-return";
+import { PageState } from "@ui/desktop/page-state";
 import { IconButton } from "@ui/desktop/icon-button";
-import { List, ListItem } from "@ui/desktop/list-item";
+import { List, ListDescription, ListItem, ListRow, ListTitle } from "@ui/desktop/list-item";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { toast } from "@ui/desktop/toast";
 import { useCommands, usePaletteEntries } from "./commands";
@@ -94,7 +96,7 @@ export function MailPage({
     void confirm({
       danger: true,
       title: `删除“${target.subject}”？`,
-      description: "删除后不能恢复。",
+      message: "删除后不能恢复。",
       primary: {
         label: "删除邮件",
         onClick: async () => {
@@ -200,54 +202,55 @@ export function MailPage({
         )
       }
     >
-      <div
-        className="flex min-h-0 flex-1 flex-col"
-        onClick={({ target }) => {
-          const id = (target as Element).closest("[data-key]")?.getAttribute("data-key");
-          if (!id) return;
+      <List
+        label="邮件"
+        items={items}
+        lines={2}
+        padded
+        keepSelected
+        multiple={false}
+        plainNames
+        selected={selected}
+        onSelectedChange={([id]) => id && state.select(id)}
+        onItemClick={(id) => {
           state.read(id);
           one.showDetail();
         }}
-      >
-        <List
-          label="邮件"
-          items={items}
-          lines={2}
-          inset
-          keepSelected
-          multiple={false}
-          plainNames
-          selected={selected}
-          onSelectedChange={([id]) => id && state.select(id)}
-          onOpen={one.narrow ? one.showDetail : () => mail && onOpenWindow(mail)}
-          onDelete={() => mail && remove(mail)}
-          hidden={(key) => mails.some(({ id }) => id === key)}
-          empty={
-            query.trim() || filter !== "all" ? (
-              <NoResult
-                small
-                query={query.trim()}
-                filtering={filter !== "all"}
-                onClearFilter={() => setFilter("all")}
-                onClearQuery={onClearQuery}
-              />
-            ) : (
-              <EmptyState type="done" size="sm" description="新来的邮件会显示在这里。" />
-            )
-          }
-          className="min-h-0 flex-1"
-        >
-          {({ who, src, subject, preview, at, unread }) => (
-            <ListItem
-              avatar={{ name: who, src }}
-              title={subject}
-              description={preview}
-              trailing={whenText(at, now)}
-              unread={unread}
+        onOpen={one.narrow ? one.showDetail : () => mail && onOpenWindow(mail)}
+        onDelete={() => mail && remove(mail)}
+        hidden={(key) => mails.some(({ id }) => id === key)}
+        empty={
+          query.trim() || filter !== "all" ? (
+            <NoResult
+              small
+              query={query.trim()}
+              filtering={filter !== "all"}
+              onClearFilter={() => setFilter("all")}
+              onClearQuery={onClearQuery}
             />
-          )}
-        </List>
-      </div>
+          ) : (
+            <PageState
+              icon={CircleCheck}
+              title="全部处理完了"
+              size="sm"
+              message="新来的邮件会显示在这里。"
+            />
+          )
+        }
+        className="min-h-0 flex-1"
+      >
+        {({ who, src, subject, preview, at, unread }) => (
+          <ListRow
+            leading={<Avatar name={who} image={src} />}
+            trailing={whenText(at, now)}
+            badge={unread && <Badge />}
+          >
+            <ListTitle>{subject}</ListTitle>
+            {unread && <span className="sr-only">没看过</span>}
+            <ListDescription>{preview}</ListDescription>
+          </ListRow>
+        )}
+      </List>
     </ContextMenu>
   );
 
@@ -299,7 +302,7 @@ export function MailPage({
                     { key: "more", icon: Ellipsis, label: "更多", menu: more(mail) },
                   ]
                 }
-                action={
+                actions={
                   mail && (
                     <Button size="lg" icon={Reply} onClick={() => onReply(mail)}>
                       回复
@@ -319,10 +322,10 @@ export function MailPage({
               />
             ) : (
               <div className="flex flex-1 items-center">
-                <EmptyState
+                <PageState
                   icon={MailIcon}
                   title="没有选中邮件"
-                  description="从左边选一封，内容会显示在这里。"
+                  message="从左边选一封，内容会显示在这里。"
                 />
               </div>
             )}
@@ -343,9 +346,11 @@ function MailBody({
     <ScrollArea label={subject} className="min-h-0 flex-1">
       <article className="flex flex-col gap-5 px-8 py-6">
         <header className="flex items-center gap-3">
-          <Avatar name={who} src={src} />
+          <Avatar name={who} image={src} />
           <div className="flex min-w-0 flex-1 flex-col select-text">
-            <span className="text-ui-sm font-medium wrap-anywhere text-ui-text-primary">{who}</span>
+            <span className="text-ui-sm font-ui-medium wrap-anywhere text-ui-text-primary">
+              {who}
+            </span>
             <span className="text-ui-xs wrap-anywhere text-ui-text-secondary">
               发给 {to.join("、")}
             </span>

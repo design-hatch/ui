@@ -2,22 +2,28 @@
 
 import { Select } from "@base-ui/react/select";
 import { ChevronsUpDown } from "lucide-react";
-import { Fragment, type Ref, useId, useImperativeHandle, useRef, useState } from "react";
-import { cx, type IconComponent } from "../common/lib.ts";
 import {
-  flatOptions,
-  isOptionGroup,
+  Fragment,
+  type ReactNode,
+  type Ref,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
+import { type IconComponent, mergeClasses } from "../common/lib.ts";
+import {
   type Option,
   OptionDivider,
   OptionEmpty,
   type OptionEntry,
   OptionItem,
-  optionList,
   OptionPanel,
   OptionTitle,
 } from "./option-panel.tsx";
-import { Field, type FieldTexts } from "../parts/field.tsx";
-import { fieldBox, fieldIcon, type Surface } from "../parts/field-box.ts";
+import { flatOptions, isOptionGroup, optionList } from "../parts/options.ts";
+import { type FieldPanelClassNames, FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
+import { fieldBox, fieldIcon } from "../parts/field-box.ts";
 import { floatingLayer } from "../parts/floating.ts";
 import { initials } from "../parts/typeahead.ts";
 import { useCloseOnLock } from "../parts/use-close-on-lock.ts";
@@ -35,14 +41,15 @@ export type SelectFieldProps<Value extends string> = FieldTexts & {
   missingLabel?: string;
   /** 没有选时显示。选了几个对象、值又不一样时写“多个值” */
   placeholder?: string;
+  /** 一个选项都没有时，写在面板里 */
+  emptyText?: ReactNode;
   /** 框里最前面的图标。不写就用选中那一项的 */
   icon?: IconComponent;
-  /** 直接放在窗口底色上时用 page，不然和背景太近 */
-  on?: Surface;
   disabled?: boolean;
   name?: string;
   /** 能用它把焦点移进来 */
   ref?: Ref<HTMLButtonElement>;
+  classNames?: FieldPanelClassNames;
 };
 
 /**
@@ -51,22 +58,23 @@ export type SelectFieldProps<Value extends string> = FieldTexts & {
  */
 export function SelectField<Value extends string>({
   label,
-  labelHidden,
-  labelEnd,
+  hideLabel,
+  labelTrailing,
   description,
   error,
   required,
-  on,
   options,
   value,
   defaultValue = null,
   onValueChange,
   missingLabel,
   placeholder = "请选择",
+  emptyText = "没有可以选的",
   icon,
   disabled,
   name,
   className,
+  classNames,
   ref,
 }: SelectFieldProps<Value>) {
   const title = useId();
@@ -85,16 +93,17 @@ export function SelectField<Value extends string>({
   const Icon = icon ?? selected?.icon;
 
   return (
-    <Field
+    <FieldFrame
       label={label}
       labelId={title}
-      labelHidden={labelHidden}
-      labelEnd={labelEnd}
+      hideLabel={hideLabel}
+      labelTrailing={labelTrailing}
       description={description}
       error={error}
       required={required}
       disabled={disabled}
       className={className}
+      classNames={classNames}
     >
       <Select.Root<Value>
         items={all}
@@ -113,16 +122,16 @@ export function SelectField<Value extends string>({
       >
         <Select.Trigger
           ref={trigger}
-          className={cx(
-            "w-full gap-2 pr-2 text-left select-none",
+          className={mergeClasses(
             fieldBox({
               size: "md",
-              on,
               error: Boolean(error),
               disabled,
               empty: text === undefined,
               focus: "trigger",
             }),
+            "w-full gap-2 pr-2 text-left select-none",
+            classNames?.box,
           )}
         >
           {Icon && <Icon size={16} className={fieldIcon(disabled)} />}
@@ -137,8 +146,14 @@ export function SelectField<Value extends string>({
             collisionPadding={8}
             className={floatingLayer}
           >
-            <Select.Popup render={<OptionPanel className="max-w-80 min-w-(--anchor-width)" />}>
-              {all.length === 0 && <OptionEmpty>没有可以选的</OptionEmpty>}
+            <Select.Popup
+              render={
+                <OptionPanel
+                  className={mergeClasses("max-w-80 min-w-(--anchor-width)", classNames?.panel)}
+                />
+              }
+            >
+              {all.length === 0 && <OptionEmpty>{emptyText}</OptionEmpty>}
               <Select.List aria-labelledby={title} className={optionList}>
                 {options.map((entry, index) =>
                   isOptionGroup(entry) ? (
@@ -162,18 +177,18 @@ export function SelectField<Value extends string>({
           </Select.Positioner>
         </Select.Portal>
       </Select.Root>
-    </Field>
+    </FieldFrame>
   );
 }
 
-const row = ({ value, label, icon, detail, keywords, disabled }: Option) => (
+const row = ({ value, label, icon, description, keywords, disabled }: Option) => (
   <Select.Item
     key={value}
     value={value}
     // 打字时按它跳
     label={keywords?.trim().split(/\s+/)[0] || initials(label)}
     disabled={disabled}
-    render={<OptionItem icon={icon} detail={detail} />}
+    render={<OptionItem icon={icon} description={description} />}
   >
     {label}
   </Select.Item>

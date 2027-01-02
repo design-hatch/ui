@@ -5,7 +5,7 @@ import { Link } from "@ui/desktop/link";
 import { TextField } from "@ui/desktop/text-field";
 
 const TEXT_FIELD_SIZES = ["md", "lg"] as const;
-const TEXT_FIELD_CARD = "rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm";
+const TEXT_FIELD_CARD = "rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm";
 const TEXT_FIELD_GRID =
   "grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] items-start gap-x-6 gap-y-5";
 
@@ -54,9 +54,9 @@ export function TextFieldDemo() {
           <TextField
             size={size}
             label="负责人"
-            labelEnd={<Link href="#text-field">从通讯录选</Link>}
+            labelTrailing={<Link href="#text-field">从通讯录选</Link>}
             icon={User}
-            trailingIcon={Info}
+            trailing={<Info size={16} />}
             placeholder="请输入姓名"
             required
           />
@@ -64,11 +64,10 @@ export function TextFieldDemo() {
       ))}
       <div className="max-w-160">
         <TextField
-          on="page"
           size="lg"
           icon={Plus}
           label="添加一件事"
-          labelHidden
+          hideLabel
           placeholder="添加一件事，按回车确认"
         />
       </div>

@@ -1,20 +1,33 @@
-import { Download, Ellipsis, ListFilter, Plus, Share2, Star, StarOff, Trash2 } from "lucide-react";
+import {
+  Download,
+  Ellipsis,
+  Image,
+  ListFilter,
+  Plus,
+  Share2,
+  Star,
+  StarOff,
+  Trash2,
+} from "lucide-react";
 import { useMemo, useRef, useState } from "react";
+import { tabStopIn } from "@ui/base-web/focus-return";
 import { Breadcrumb } from "@ui/desktop/breadcrumb";
 import { Button } from "@ui/desktop/button";
-import { Card, CardGrid } from "@ui/desktop/card";
+import { Card, CardTitle } from "@ui/desktop/card";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { DropCover } from "@ui/desktop/drop-zone";
 import { DropdownMenu, MenuCheck, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
-import { tabStopIn } from "@ui/desktop/focus-return";
+import { Grid } from "@ui/desktop/grid";
 import { IconButton } from "@ui/desktop/icon-button";
+import { ImageFill } from "@ui/desktop/image-fill";
 import { cx } from "@ui/desktop/lib";
+import { PageState } from "@ui/desktop/page-state";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { SegmentedControl } from "@ui/desktop/segmented-control";
 import { toast } from "@ui/desktop/toast";
-import { SelectionToolbar, Toolbar } from "@ui/desktop/toolbar";
+import { Toolbar } from "@ui/desktop/toolbar";
 import { useShortcut } from "@ui/desktop/use-shortcut";
+import { SelectionToolbar } from "../components/selection-toolbar";
 import { attempt } from "./attempt";
 import { type Actions, CommandItems, useCommands, usePaletteEntries } from "./commands";
 import { confirmRemove } from "./confirm-remove";
@@ -213,7 +226,7 @@ export function MediaLibrary({
         { key: "unstar", icon: StarOff, label: "取消收藏", onSelect: () => unstar(chosen) },
         { key: "export", icon: Download, label: "导出", onSelect: onMore },
       ]}
-      action={
+      actions={
         <Button variant="danger" size="lg" icon={Trash2} onClick={() => remove(chosen)}>
           删除
         </Button>
@@ -222,16 +235,7 @@ export function MediaLibrary({
   ) : (
     <Toolbar
       title={query ? "搜索结果" : TITLE}
-      count={library.count}
-      views={
-        <SegmentedControl
-          on="page"
-          label="怎么分组"
-          options={PHOTO_VIEWS}
-          value={view}
-          onValueChange={setView}
-        />
-      }
+      badge={library.count}
       tools={[
         {
           key: "filter",
@@ -259,12 +263,20 @@ export function MediaLibrary({
         },
         share,
       ]}
-      action={
+      actions={
         <Button size="lg" icon={Plus} loading={importing > 0} onClick={pick}>
           导入
         </Button>
       }
-    />
+    >
+      <SegmentedControl
+        variant="elevated"
+        label="怎么分组"
+        options={PHOTO_VIEWS}
+        value={view}
+        onValueChange={setView}
+      />
+    </Toolbar>
   );
 
   const cards = useMemo(
@@ -272,12 +284,7 @@ export function MediaLibrary({
       groups.map(({ month, photos: all, shown: list }) => ({
         title: monthLabel(month, now),
         detail: `${all.length} 张`,
-        items: list.map(({ id, name, taken, src }) => ({
-          key: id,
-          title: name,
-          description: takenText(taken, now),
-          cover: src,
-        })),
+        items: list.map((photo) => ({ ...photo, key: photo.id, label: photo.name })),
       })),
     [groups, now],
   );
@@ -291,11 +298,11 @@ export function MediaLibrary({
         onSearchAll={onSearchAll}
       />
     ) : (
-      <EmptyState
+      <PageState
         icon={Star}
         title="还没有收藏的照片"
-        description="导入照片，或者把别处的照片收藏进来"
-        action={
+        message="导入照片，或者把别处的照片收藏进来"
+        actions={
           <Button icon={Plus} loading={importing > 0} onClick={pick}>
             导入
           </Button>
@@ -347,14 +354,15 @@ export function MediaLibrary({
               )
             }
           >
-            <CardGrid
+            <Grid
               label="照片"
               // 看大图时留在原处，回来还停在那里
               inert={!!open}
               className={cx("min-h-0 flex-1", open && "invisible")}
               groups={cards}
-              coverHeight={library.size.cover}
-              minWidth={library.size.min}
+              // 封面以外还有：上下各 8、名称一行 28
+              itemHeight={library.size.cover + 44}
+              minItemWidth={library.size.min}
               selected={library.selected}
               onSelectedChange={setSelected}
               hidden={library.isHidden}
@@ -365,28 +373,31 @@ export function MediaLibrary({
               onRename={library.rename}
               renaming={library.renaming}
               onRenamingChange={library.setRenaming}
-              actions={(id) => {
-                const photo = shown.find((one) => one.id === id);
-                return (
-                  photo && (
+              empty={empty}
+            >
+              {(photo) => (
+                <Card
+                  header={<ImageFill src={photo.src} icon={Image} className="w-full" />}
+                  actions={
                     <DropdownMenu
                       align="end"
                       trigger={
                         <IconButton
                           icon={Ellipsis}
                           size="sm"
-                          variant="elevated"
+                          variant="subtle"
                           label={`“${photo.name}”的更多操作`}
                         />
                       }
                     >
-                      {menu(library.selected.has(id) ? chosen : [photo])}
+                      {menu(library.selected.has(photo.id) ? chosen : [photo])}
                     </DropdownMenu>
-                  )
-                );
-              }}
-              empty={empty}
-            />
+                  }
+                >
+                  <CardTitle trailing={takenText(photo.taken, now)}>{photo.name}</CardTitle>
+                </Card>
+              )}
+            </Grid>
           </ContextMenu>
         )}
         {open && (
@@ -399,7 +410,7 @@ export function MediaLibrary({
           />
         )}
         <DropCover
-          folder={TITLE}
+          title={`松开，添加到“${TITLE}”`}
           accept="image/*"
           // 看大图时下面的说明贴着边，铺满才盖得住
           className={cx(open && "inset-0")}
@@ -425,20 +436,21 @@ function PhotoYears({
       <div className="flex flex-col gap-4 pt-1 pr-3 pb-3 pl-1">
         {photoYears(groups).map(({ year, months, count }) => (
           <section key={year} aria-label={`${year}年`} className="flex flex-col gap-2">
-            <h2 className="flex items-center gap-2 px-2 text-ui-md font-semibold text-ui-text-primary">
+            <h2 className="flex items-center gap-2 px-2 text-ui-md font-ui-semibold text-ui-text-primary">
               {year}年
-              <span className="text-ui-xs font-normal text-ui-text-secondary">{count} 张</span>
+              <span className="text-ui-xs font-ui-regular text-ui-text-secondary">{count} 张</span>
             </h2>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3">
               {months.map(({ month, photos }) => (
                 <Card
                   key={month}
-                  title={monthLabel(month, year)}
-                  description={`${photos.length} 张`}
-                  cover={photos[0]?.src ?? null}
-                  coverHeight={160}
                   onClick={() => onOpen(month)}
-                />
+                  header={
+                    <ImageFill src={photos[0]?.src ?? null} icon={Image} className="h-40 w-full" />
+                  }
+                >
+                  <CardTitle trailing={`${photos.length} 张`}>{monthLabel(month, year)}</CardTitle>
+                </Card>
               ))}
             </div>
           </section>

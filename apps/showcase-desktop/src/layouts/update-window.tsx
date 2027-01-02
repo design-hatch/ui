@@ -1,8 +1,8 @@
 import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
+import { useFocusKeep } from "@ui/base-web/focus-return";
 import { ActionRow } from "@ui/desktop/action-row";
 import { Banner } from "@ui/desktop/banner";
 import { Button } from "@ui/desktop/button";
-import { useFocusKeep } from "@ui/desktop/focus-return";
 import { ProgressBar } from "@ui/desktop/progress-bar";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { downloadText } from "./download";
@@ -39,10 +39,10 @@ function UpdateBody({
       {progress}
       <ScrollArea
         label="更新内容"
-        className="min-h-0 flex-1 rounded-ui-lg bg-ui-bg-page forced-colors:outline"
+        className="min-h-0 flex-1 rounded-ui-lg bg-ui-bg-page ground-ui-page forced-colors:outline"
       >
         <div className="flex flex-col gap-2 p-4 text-ui-sm select-text">
-          <h2 className="font-semibold">更新内容</h2>
+          <h2 className="font-ui-semibold">更新内容</h2>
           <ul className="flex flex-col gap-2">
             {notes.map((note, index) => (
               // 几条可能写得一样，也不会换顺序
@@ -219,8 +219,8 @@ export function UpdateReady({
   return (
     <Banner
       title="新版本已准备好"
-      description="重启后生效，大约需要 1 分钟。"
-      action={
+      message="重启后生效，大约需要 1 分钟。"
+      actions={
         <Button variant="ghost" size="sm" onClick={onRestart}>
           立即重启
         </Button>

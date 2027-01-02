@@ -12,7 +12,7 @@ import {
   parseDateText,
   rangePresets,
   within,
-} from "../packages/desktop/src/common/date.ts";
+} from "../packages/desktop/src/parts/date.ts";
 
 const zone = process.env.TZ;
 afterEach(() => {

@@ -1,10 +1,10 @@
 "use client";
 
+import { useFocusReturn } from "@ui/base-web/focus-return";
 import { type KeyboardEvent, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useFocusReturn } from "../common/focus-return.ts";
 import { cx, noDrag } from "../common/lib.ts";
-import { type Point, usePointerDrag } from "../parts/use-pointer-drag.ts";
+import { type Point, usePointerDrag } from "../common/use-pointer-drag.ts";
 
 /** 移动这么远才算拖。双击时手会抖一下，不能跟着变宽 */
 const SLOP = 3;

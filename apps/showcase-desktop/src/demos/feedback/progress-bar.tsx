@@ -62,6 +62,16 @@ export function ProgressBarDemo() {
         <ProgressBar label="导出失败" value={60} state="error" />
         <ProgressBar label="正在下载" value={60} detail="46 / 77 MB，剩余 12 秒" />
       </div>
+      <Row label="只剩一条线">
+        <span className="flex w-70 flex-col gap-1 text-ui-sm">
+          演示视频.mp4
+          <ProgressBar hideLabel label="演示视频.mp4 上传进度" value={60} />
+        </span>
+        <span className="flex w-70 flex-col gap-1 text-ui-sm">
+          封面图.png
+          <ProgressBar hideLabel label="封面图.png 上传进度" value={null} />
+        </span>
+      </Row>
       <Row label="很长的名称">
         <ProgressBar
           className="max-w-60"

@@ -238,7 +238,7 @@ function showPreview(data: DataTransfer, row: HTMLElement, label: string, count:
           make(cx(card, "top-3 left-1 shadow-ui-sm")),
           make(cx(card, "top-2 left-0 shadow-ui-md"), ...icons),
           make(
-            "absolute top-0 left-8 flex h-4 min-w-4 items-center justify-center rounded-ui-full bg-ui-brand-solid px-1.5 font-ui-number text-ui-2xs font-semibold whitespace-nowrap text-ui-brand-on-solid",
+            "absolute top-0 left-8 flex h-4 min-w-4 items-center justify-center rounded-ui-full bg-ui-brand-solid px-1.5 font-ui-number text-ui-2xs font-ui-semibold whitespace-nowrap text-ui-brand-on-solid",
             count > 99 ? "99+" : `${count}`,
           ),
         )

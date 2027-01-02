@@ -1,6 +1,7 @@
 "use client";
 
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
+import { tabStopIn } from "@ui/base-web/focus-return";
 import {
   type KeyboardEvent,
   memo,
@@ -11,7 +12,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { tabStopIn } from "../common/focus-return.ts";
 import { MenuPanel, type MenuWidth } from "../parts/menu-panel.tsx";
 import { useCloseOnBlur } from "../common/platform.tsx";
 
@@ -22,8 +22,9 @@ export type ContextMenuProps = {
    * 写成元素的照常跟着变，点了不收起的勾选项（keepOpen）用这一种
    */
   menu: ReactNode | (() => ReactNode);
-  /** 最窄多少：sm 200，md 220 */
+  /** 最窄多少：sm 200，md 220，lg 240，xl 260 */
   width?: MenuWidth;
+  classNames?: { panel?: string };
   /** 这里不用自己的菜单，例如正在改名，交给系统 */
   disabled?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -79,6 +80,7 @@ export function ContextMenu({
   disabled,
   onOpenChange,
   children,
+  classNames,
 }: ContextMenuProps) {
   const [open, setOpen] = useState(false);
   /** 写成函数的已经算好，定住了 */
@@ -129,6 +131,7 @@ export function ContextMenu({
         ref={setPanel}
         atPointer
         width={width}
+        className={classNames?.panel}
         finalFocus={() => {
           const { activeElement: active } = document;
           const { current: place } = from;

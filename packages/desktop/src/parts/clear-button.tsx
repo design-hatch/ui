@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { cx, layer, layerHover } from "../common/lib.ts";
+import { layer, layerHover, mergeClasses } from "../common/lib.ts";
 
 /** 清空输入框，等于用户自己全选再删除：受控的、不受控的都能收到，⌘Z、Ctrl+Z 撤得回来 */
 export function clearInput(input: HTMLInputElement) {
@@ -40,8 +40,8 @@ export function ClearButton({ onClear, label = "清除", className }: ClearButto
         else if (input) clearInput(input);
         input?.focus();
       }}
-      className={cx(
-        "flex size-6 shrink-0 cursor-default items-center justify-center rounded-ui-md text-ui-text-secondary",
+      className={mergeClasses(
+        "flex h-ui-control-xs w-(--height-ui-control-xs) shrink-0 cursor-default items-center justify-center rounded-ui-md text-ui-text-secondary",
         layer,
         layerHover,
         className,

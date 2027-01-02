@@ -2,6 +2,7 @@
 
 import { Input } from "@base-ui/react/input";
 import { Popover } from "@base-ui/react/popover";
+import { isComposing } from "@ui/base-web/composing";
 import { Calendar as CalendarIcon, CalendarClock, CalendarRange, Clock3 } from "lucide-react";
 import {
   type ComponentProps,
@@ -18,38 +19,36 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
-import { Calendar, type CalendarBase } from "./calendar.tsx";
+import { Calendar } from "./calendar.tsx";
 import {
+  type CalendarBase,
   type DateRange,
   type DateType,
   parseDateText,
   type RangePreset,
   within,
-} from "../common/date.ts";
-import { cx, isComposing } from "../common/lib.ts";
+} from "../parts/date.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { TALLEST } from "../parts/calendar-month.tsx";
 import { readPart, whyNotDate } from "../parts/date-text.ts";
-import { Field, type FieldTexts } from "../parts/field.tsx";
+import { type FieldPanelClassNames, FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
 import {
   fieldIcon,
   fieldBox,
   fieldInput,
   type FieldSize,
   focusFieldInput,
-  type Surface,
 } from "../parts/field-box.ts";
 import { floatingBox, floatingLayer, floatingMark } from "../parts/floating.ts";
 import { useFieldValue } from "@ui/base-web/field-value";
 import { useLeaveOnPress } from "../parts/use-leave-on-press.ts";
 import { usePlatform, usePopupContainer } from "../common/platform.tsx";
 
-export type { DateRange, RangePreset } from "../common/date.ts";
+export type { DateRange, RangePreset } from "../parts/date.ts";
 
 export type DateFieldProps = CalendarBase &
-  Omit<FieldTexts, "labelEnd"> & {
+  Omit<FieldTexts, "labelTrailing"> & {
     size?: FieldSize;
-    /** 直接放在窗口底色上时用 page，不然和背景太近 */
-    on?: Surface;
     disabled?: boolean;
     /**
      * 写错时给出原因，例如“没有这个日期”，改对了给 null。原因已经写在框下面，
@@ -60,6 +59,7 @@ export type DateFieldProps = CalendarBase &
     name?: string;
     /** 里面的输入框；一段日期是写开始的那个 */
     ref?: Ref<HTMLInputElement>;
+    classNames?: FieldPanelClassNames;
   } & (
     | {
         type?: DateType;
@@ -81,6 +81,9 @@ export type DateFieldProps = CalendarBase &
         defaultValue?: DateRange | null;
         /** 清空、写错或者只写了一头时是 null */
         onValueChange?: (value: DateRange | null) => void;
+        /** 两个输入框空着时各写什么 */
+        placeholder?: string;
+        endPlaceholder?: string;
         /** 左侧的常用范围，不传就是今天、最近 7 天这些，传空的就没有 */
         presets?: readonly RangePreset[];
       }
@@ -104,19 +107,22 @@ type Typed = { of: string; texts: string[] | null; wrong: string | null };
 export function DateField(props: DateFieldProps) {
   const {
     label,
-    labelHidden,
+    hideLabel,
     description,
     error,
     required,
     className,
+    classNames,
     size = "md",
-    on,
     disabled = false,
     onInvalid,
     name,
     ref,
     isDateDisabled,
     minuteStep,
+    customLabel,
+    hourLabel,
+    minuteLabel,
     ...rest
   } = props;
   const kind = rest.type ?? "date";
@@ -127,7 +133,8 @@ export function DateField(props: DateFieldProps) {
     (text && readPart(type, text, parseDateText)) || undefined;
   const min = limit(rest.min);
   const max = limit(rest.max);
-  const { icon: Icon, placeholder, open: openLabel } = KINDS[kind];
+  const { icon: Icon, open: openLabel } = KINDS[kind];
+  const placeholder = rest.placeholder || KINDS[kind].placeholder;
 
   const first = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => first.current as HTMLInputElement, []);
@@ -329,7 +336,7 @@ export function DateField(props: DateFieldProps) {
       },
       onKeyDown,
       className: cx(
-        fieldInput(),
+        fieldInput,
         // 开始那一个不占满，“–”紧跟在它后面
         ranged && index === 0 && (shown[0] ? "max-w-17.5" : "max-w-7"),
         shown[index] && "font-ui-number",
@@ -341,17 +348,26 @@ export function DateField(props: DateFieldProps) {
   const live = texts?.map((text) => readPart(type, text, parseDateText) ?? "") ?? given;
   const both = live.every(Boolean);
   const begun = ranged && !both ? live.find(Boolean) : undefined;
-  const limits = { min, max, isDateDisabled, minuteStep };
+  const limits = {
+    min,
+    max,
+    isDateDisabled,
+    minuteStep,
+    customLabel,
+    hourLabel,
+    minuteLabel,
+  };
   return (
-    <Field
+    <FieldFrame
       label={label}
-      labelHidden={labelHidden}
+      hideLabel={hideLabel}
       description={description}
       error={wrong ?? error}
       required={required}
       disabled={disabled}
       messageId={messageId}
       className={className}
+      classNames={classNames}
     >
       <Popover.Root
         open={open}
@@ -370,9 +386,10 @@ export function DateField(props: DateFieldProps) {
           onMouseDown={focusFieldInput}
           onClick={openPanel}
           onBlur={onBlur}
-          className={cx(
-            "gap-2 pr-2!",
-            fieldBox({ size, on, error: Boolean(wrong ?? error), disabled, active: open }),
+          className={mergeClasses(
+            fieldBox({ size, error: Boolean(wrong ?? error), disabled, active: open }),
+            "gap-2 pr-2",
+            classNames?.box,
           )}
         >
           <span className="flex min-w-0 flex-1 items-center gap-1 self-stretch">
@@ -380,7 +397,7 @@ export function DateField(props: DateFieldProps) {
               {...input(0)}
               name={name}
               ref={first}
-              placeholder={(rest.type !== "range" && rest.placeholder) || placeholder}
+              placeholder={placeholder}
               render={({ name: field, ...own }: ComponentProps<"input">) => (
                 <>
                   <input {...own} />
@@ -400,7 +417,7 @@ export function DateField(props: DateFieldProps) {
                 </span>
                 <input
                   {...input(1)}
-                  placeholder="结束"
+                  placeholder={(rest.type === "range" && rest.endPlaceholder) || "结束"}
                   aria-label="结束"
                   aria-invalid={Boolean(wrong ?? error) || undefined}
                   aria-describedby={(wrong ?? error ?? description) ? messageId : undefined}
@@ -448,9 +465,10 @@ export function DateField(props: DateFieldProps) {
               onBlur={onBlur}
               onKeyDown={onPanelKeyDown}
               render={(own, { side }) => <Panel {...own} side={side} />}
-              className={cx(
+              className={mergeClasses(
                 floatingBox,
                 "relative max-h-(--available-height) max-w-(--available-width) overflow-auto p-3 data-ending-style:pointer-events-none",
+                classNames?.panel,
               )}
             >
               {rest.type === "range" ? (
@@ -481,7 +499,7 @@ export function DateField(props: DateFieldProps) {
           </Popover.Positioner>
         </Popover.Portal>
       </Popover.Root>
-    </Field>
+    </FieldFrame>
   );
 }
 

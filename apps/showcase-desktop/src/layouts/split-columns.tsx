@@ -1,13 +1,5 @@
-import {
-  createContext,
-  type ReactNode,
-  useCallback,
-  useContext,
-  useId,
-  useState,
-  useSyncExternalStore,
-} from "react";
-import { WindowContext } from "@ui/desktop/platform";
+import { createContext, type ReactNode, useContext, useId, useState } from "react";
+import { useWindowWidth } from "@ui/desktop/platform";
 import { Splitter } from "@ui/desktop/splitter";
 import { paneMax, type PaneWidths } from "./pane-widths";
 import type { Store } from "./store";
@@ -18,20 +10,11 @@ export const SidebarWidthContext = createContext<Store<number> | null>(null);
 
 /** 这一栏现在最宽能到多少，只在这个数变了时重画 */
 function usePaneMax(widths: PaneWidths, rest: number): number {
-  const info = useContext(WindowContext);
   const sidebar = useContext(SidebarWidthContext);
-  const watch = useCallback(
-    (listener: () => void) => {
-      const stops = [info?.onResize(listener), sidebar?.subscribe(listener)];
-      return () => {
-        for (const stop of stops) stop?.();
-      };
-    },
-    [info, sidebar],
+  return useWindowWidth(
+    (window) => paneMax(widths, { window, sidebar: sidebar?.get(), rest }),
+    sidebar?.subscribe,
   );
-  const read = () =>
-    paneMax(widths, { window: info?.width() ?? innerWidth, sidebar: sidebar?.get(), rest });
-  return useSyncExternalStore(watch, read, () => widths[2]);
 }
 
 const within =

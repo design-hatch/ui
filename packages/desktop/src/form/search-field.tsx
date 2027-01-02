@@ -1,19 +1,14 @@
 "use client";
 
 import { Input } from "@base-ui/react/input";
+import { isComposing } from "@ui/base-web/composing";
+import { rememberPlace } from "@ui/base-web/focus-return";
 import { Search } from "lucide-react";
 import { type ComponentProps, use, useImperativeHandle, useRef, useState } from "react";
-import { rememberPlace } from "../common/focus-return.ts";
 import { Kbd } from "../basic/kbd.tsx";
-import { cx, isComposing } from "../common/lib.ts";
+import { cx, mergeClasses } from "../common/lib.ts";
 import { ClearButton, clearInput } from "../parts/clear-button.tsx";
-import {
-  fieldBox,
-  fieldIcon,
-  fieldInput,
-  focusFieldInput,
-  type Surface,
-} from "../parts/field-box.ts";
+import { fieldBox, fieldIcon, fieldInput, focusFieldInput } from "../parts/field-box.ts";
 import { FoldedSearch } from "../parts/folded-search.ts";
 import { usePlatform } from "../common/platform.tsx";
 import { ariaShortcut, type Shortcut } from "../common/shortcut.ts";
@@ -25,14 +20,16 @@ export type SearchFieldProps = Omit<
 > & {
   /** 写清能搜什么，例如“搜索设置”。没有另写 aria-label 时，读屏也念它 */
   placeholder: string;
-  /** 标题栏里用 page，侧边栏和别的白卡片里用 panel */
-  on?: Surface;
   /** 按它停进来并全选，没输入时写在右边。一个窗口里只有一个能写 mod+f，编辑器里归查找栏 */
   shortcut?: Shortcut;
   /** 按 Esc 先清空，已经空了才离开。编辑器的查找栏传 false：按一次就轮到外面，由外面把它关掉 */
   clearOnEscape?: boolean;
   /** 只用来排布，例如 w-70。不写时占满一行 */
   className?: string;
+  classNames?: {
+    /** 框里的输入框 */
+    input?: string;
+  };
 };
 
 type InputDetails = Parameters<NonNullable<SearchFieldProps["onValueChange"]>>[1];
@@ -40,7 +37,6 @@ type InputDetails = Parameters<NonNullable<SearchFieldProps["onValueChange"]>>[1
 /** 搜索框 SearchField：输入后立刻筛选，用 onValueChange，不需要按钮。ref 是里面的 <input> */
 export function SearchField({
   placeholder,
-  on = "panel",
   shortcut,
   clearOnEscape = true,
   disabled = false,
@@ -52,6 +48,7 @@ export function SearchField({
   onBlur,
   onKeyDown,
   className,
+  classNames,
   ref,
   ...rest
 }: SearchFieldProps) {
@@ -80,7 +77,12 @@ export function SearchField({
   return (
     <div
       onMouseDown={focusFieldInput}
-      className={cx("gap-2 pr-2", fieldBox({ size: "md", on, disabled, readOnly }), className)}
+      className={mergeClasses(
+        fieldBox({ size: "md", disabled, readOnly }),
+        // 标题栏里窗口窄时先收它，放不下的快捷键裁掉，不伸到旁边的按钮上
+        "gap-2 overflow-clip pr-2",
+        className,
+      )}
     >
       <Search size={16} className={fieldIcon(disabled)} />
       <Input
@@ -128,13 +130,12 @@ export function SearchField({
           event.stopPropagation();
           clearInput(event.currentTarget);
         }}
-        className={cx("peer", fieldInput(on === "page" ? "tertiary" : "secondary"))}
+        className={mergeClasses("peer", fieldInput, classNames?.input)}
       />
       {shortcut && (
         <Kbd
           shortcut={shortcut}
           type="plain"
-          tone={on === "panel" ? "raised" : "default"}
           className={cx(
             "peer-not-placeholder-shown:hidden in-[fieldset:disabled]:opacity-50",
             disabled && "opacity-50",

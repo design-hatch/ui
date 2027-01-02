@@ -3,3 +3,152 @@
 /* 位置从本文件算起：仓库里是 src/，装进应用后是包里的 dist/，应用不用另外配置 */
 @source "./**/*.{js,ts,tsx}";
 @source not "./**/*.d.ts";
+
+/* 菜单、浮层、轻提示的影子：两层叠在一起，压在白卡片上才看得清边缘 */
+@theme {
+  --shadow-ui-floating: var(--shadow-ui-lg), 0px 3px 10px var(--ui-shadow-lg-color);
+}
+
+/*
+ * 只有桌面端用的底色变量，和 packages/tokens 生成的 ground-ui-* 同名，两份同时生效。
+ * 每种底都要写全，不然会留下外面那层的值。底分灰的和白的两类，先写成下面两组，只在本文件里用：
+ *
+ * - kbd：键帽，快捷键的字
+ * - neutral-bg：本来就是灰的小块，例如灰标签、灰徽标、没有姓名的头像。放在一样灰的底上换成白的
+ * - tag-bg：有颜色的标签要换成的底。initial 是不用换，写成 bg-(--ui-tag-bg,自己的颜色)
+ * - track-bg：进度条、滑块的轨道
+ * - field-*：输入框里面放的东西用的，由 fieldBox 换上。框在白底上是凹陷的，在灰底上是白的，和它所在的底正好相反
+ */
+@utility ui-on-gray {
+  --ui-kbd-bg: var(--color-ui-bg-raised);
+  --ui-kbd-shadow: var(--shadow-ui-sm);
+  --ui-kbd-text: var(--text-color-ui-text-secondary);
+  --ui-neutral-bg: var(--color-ui-bg-sunken);
+  --ui-tag-bg: initial;
+  --ui-track-bg: var(--color-ui-bg-sunken);
+  --ui-divider: var(--color-ui-border-subtle);
+  --ui-field-ground: var(--color-ui-bg-surface);
+  --ui-field-avatar-bg: initial;
+  --ui-field-neutral-bg: var(--color-ui-bg-sunken);
+  --ui-field-kbd-bg: var(--color-ui-bg-sunken);
+  --ui-field-kbd-shadow: 0 0 #0000;
+  --ui-field-kbd-text: var(--text-color-ui-text-tertiary);
+}
+
+@utility ui-on-white {
+  --ui-kbd-bg: var(--color-ui-bg-sunken);
+  --ui-kbd-shadow: 0 0 #0000;
+  --ui-kbd-text: var(--text-color-ui-text-tertiary);
+  --ui-neutral-bg: var(--color-ui-bg-sunken);
+  --ui-tag-bg: initial;
+  --ui-track-bg: var(--color-ui-bg-sunken);
+  --ui-divider: var(--color-ui-border-subtle);
+  --ui-field-ground: var(--color-ui-bg-sunken);
+  --ui-field-avatar-bg: var(--color-ui-bg-surface);
+  --ui-field-neutral-bg: var(--color-ui-bg-surface);
+  --ui-field-kbd-bg: var(--color-ui-bg-raised);
+  --ui-field-kbd-shadow: var(--shadow-ui-sm);
+  --ui-field-kbd-text: var(--text-color-ui-text-secondary);
+}
+
+@layer base {
+  :root,
+  .dark {
+    @apply ui-on-gray;
+  }
+}
+
+@utility ground-ui-page {
+  @apply ui-on-gray;
+}
+
+@utility ground-ui-surface {
+  @apply ui-on-white;
+}
+
+@utility ground-ui-raised {
+  @apply ui-on-white;
+  --ui-divider: var(--color-ui-border-default);
+}
+
+/* 凹陷色自己就是灰标签、轨道、分割线的颜色，放上去看不见，都要换 */
+@utility ground-ui-sunken {
+  @apply ui-on-gray;
+  --ui-neutral-bg: var(--color-ui-bg-surface);
+  --ui-track-bg: var(--color-ui-border-default);
+  --ui-divider: var(--color-ui-border-default);
+}
+
+@utility ground-ui-image {
+  @apply ui-on-gray;
+}
+
+@utility ground-ui-media {
+  @apply ui-on-gray;
+}
+
+@utility ground-ui-brand {
+  @apply ui-on-gray;
+  --ui-neutral-bg: var(--color-ui-bg-surface);
+  --ui-tag-bg: var(--color-ui-bg-surface);
+}
+
+/* 选中的内容，浅的品牌色。头像、标签、次要按钮都换成白底，不然和底混在一起 */
+@utility ground-ui-picked {
+  @apply ground-ui-sunken;
+  --ui-ground: var(--color-ui-brand-muted);
+  --ui-soft-bg: var(--color-ui-bg-surface);
+  --ui-tag-bg: var(--color-ui-bg-surface);
+  --ui-kbd-text: var(--text-color-ui-text-tertiary);
+}
+
+/* 窗口没有焦点时，选中的都变成凹陷色，头像换回原来的底 */
+@utility ground-ui-idle {
+  @apply ground-ui-sunken;
+  --ui-avatar-bg: initial;
+}
+
+/*
+ * 下面三个写在输入框上，说明框里面是什么底。框自己也在读 --ui-field-*，所以不碰它们，不能当成一种底写在别处。
+ * 次要按钮在白的和凹陷的上面是一个样子
+ */
+@utility ground-ui-field {
+  --ui-ground: var(--ui-field-ground);
+  --ui-avatar-bg: var(--ui-field-avatar-bg);
+  --ui-neutral-bg: var(--ui-field-neutral-bg);
+  --ui-kbd-bg: var(--ui-field-kbd-bg);
+  --ui-kbd-shadow: var(--ui-field-kbd-shadow);
+  --ui-kbd-text: var(--ui-field-kbd-text);
+  --ui-soft-bg: var(--color-ui-brand-muted);
+  --ui-soft-text: var(--text-color-ui-brand-text);
+  --ui-soft-shadow: 0 0 #0000;
+  --ui-soft-spinner: var(--color-ui-border-selected);
+}
+
+/* 正在改，框变白了 */
+@utility ground-ui-field-white {
+  --ui-ground: var(--color-ui-bg-surface);
+  --ui-avatar-bg: initial;
+  --ui-neutral-bg: var(--color-ui-bg-sunken);
+  --ui-kbd-bg: var(--color-ui-bg-sunken);
+  --ui-kbd-shadow: 0 0 #0000;
+  --ui-kbd-text: var(--text-color-ui-text-tertiary);
+  --ui-soft-bg: var(--color-ui-brand-muted);
+  --ui-soft-text: var(--text-color-ui-brand-text);
+  --ui-soft-shadow: 0 0 #0000;
+  --ui-soft-spinner: var(--color-ui-border-selected);
+}
+
+/* 禁用了，不管放在哪里框都是灰的 */
+@utility ground-ui-field-gray {
+  --ui-ground: var(--color-ui-bg-disabled);
+  --ui-avatar-bg: var(--color-ui-bg-surface);
+  --ui-neutral-bg: var(--color-ui-bg-surface);
+  --ui-kbd-bg: var(--color-ui-bg-raised);
+  --ui-kbd-shadow: var(--shadow-ui-sm);
+  --ui-kbd-text: var(--text-color-ui-text-secondary);
+  --ui-soft-bg: var(--color-ui-brand-muted);
+  --ui-soft-text: var(--text-color-ui-brand-text);
+  --ui-soft-shadow: 0 0 #0000;
+  --ui-soft-spinner: var(--color-ui-border-selected);
+}

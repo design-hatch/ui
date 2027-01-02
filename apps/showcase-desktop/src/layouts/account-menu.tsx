@@ -2,7 +2,6 @@ import { LogOut, Settings, UserPlus } from "lucide-react";
 import { type ReactElement, useState } from "react";
 import { Avatar } from "@ui/desktop/avatar";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
-import { cx } from "@ui/desktop/lib";
 
 export type Account = {
   id: string;
@@ -44,34 +43,21 @@ export function AccountMenu({
   const [open, setOpen] = useState(defaultOpen);
   return (
     <DropdownMenu trigger={trigger} side="top" width="xl" open={open} onOpenChange={setOpen}>
-      {accounts.map(({ id, name, email, src, mark = name }) => {
-        const selected = id === current;
-        return (
-          <MenuItem
-            key={id}
-            render={
-              <div
-                role="menuitemradio"
-                aria-checked={selected}
-                data-picked={selected || undefined}
-                onClick={({ altKey }) => {
-                  if (altKey) onOpenWindow(id);
-                  else if (!selected) onSwitch(id);
-                }}
-                className={cx("min-h-14 px-3 pl-3!", selected && "bg-ui-brand-muted")}
-              />
-            }
-          >
-            <span className="flex items-center gap-3">
-              <Avatar name={mark} src={src} />
-              <span className="flex min-w-0 flex-col">
-                <span className="truncate font-medium">{name}</span>
-                <span className="truncate text-ui-xs text-ui-text-secondary">{email}</span>
-              </span>
-            </span>
-          </MenuItem>
-        );
-      })}
+      {accounts.map(({ id, name, email, src, mark = name }) => (
+        <MenuItem
+          key={id}
+          leading={<Avatar name={mark} image={src} />}
+          description={email}
+          selected={id === current}
+          onSelect={({ altKey }) => {
+            if (altKey) onOpenWindow(id);
+            else if (id !== current) onSwitch(id);
+          }}
+          className="min-h-14 gap-3 px-3 font-ui-medium"
+        >
+          {name}
+        </MenuItem>
+      ))}
       <MenuDivider />
       <MenuItem icon={UserPlus} onSelect={onAdd}>
         添加账号

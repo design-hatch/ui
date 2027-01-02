@@ -1,4 +1,12 @@
-import { ListFilter, MessageCircle, PanelRight, Search, SquarePen, Video } from "lucide-react";
+import {
+  Inbox,
+  ListFilter,
+  MessageCircle,
+  PanelRight,
+  Search,
+  SquarePen,
+  Video,
+} from "lucide-react";
 import {
   type ReactNode,
   type Ref,
@@ -10,12 +18,12 @@ import {
   useRef,
   useState,
 } from "react";
+import { tabStopIn } from "@ui/base-web/focus-return";
 import { Banner } from "@ui/desktop/banner";
 import { Button } from "@ui/desktop/button";
 import { confirm } from "@ui/desktop/dialog";
 import { DropdownMenu, MenuChoices, MenuItem } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
-import { tabStopIn } from "@ui/desktop/focus-return";
+import { PageState } from "@ui/desktop/page-state";
 import { IconButton } from "@ui/desktop/icon-button";
 import { toast } from "@ui/desktop/toast";
 import type { ToolAnchor } from "@ui/desktop/toolbar";
@@ -194,7 +202,7 @@ export function ChatPage({
     void confirm({
       danger: true,
       title: `删除和“${target.name}”的对话？`,
-      description: "只删除你这边的聊天记录，不能恢复。",
+      message: "只删除你这边的聊天记录，不能恢复。",
       primary: {
         label: "删除对话",
         onClick: async () => {
@@ -211,7 +219,7 @@ export function ChatPage({
     void confirm({
       danger: true,
       title: back ? "撤回这条消息？" : "删除这条消息？",
-      description: back
+      message: back
         ? "撤回以后，大家都看不到它了。"
         : message.state
           ? "它还没有发出去，删除后不能恢复。"
@@ -278,7 +286,7 @@ export function ChatPage({
         onClearQuery={onClearQuery}
       />
     ) : (
-      <EmptyState size="sm" title="还没有会话" description="点右上角的笔发起一个。" />
+      <PageState icon={Inbox} size="sm" title="还没有会话" message="点右上角的笔发起一个。" />
     );
 
   const detail = (
@@ -288,7 +296,7 @@ export function ChatPage({
         <DetailToolbar
           onBack={one.onBack}
           title={conversation?.name ?? "消息"}
-          count={conversation?.members && `${conversation.members.length} 人`}
+          badge={conversation?.members && `${conversation.members.length} 人`}
           tools={
             conversation && [
               { key: "find", icon: Search, label: "查找消息", onSelect: setFinding },
@@ -316,7 +324,7 @@ export function ChatPage({
           <Banner
             tone="warning"
             title="连接断开，正在重新连接…"
-            action={
+            actions={
               <Button variant="ghost" size="sm" loading={connecting} onClick={onReconnect}>
                 重新连接
               </Button>
@@ -349,10 +357,10 @@ export function ChatPage({
         </>
       ) : (
         <div className="flex flex-1 items-center">
-          <EmptyState
+          <PageState
             icon={MessageCircle}
             title="没有选中会话"
-            description="从左边选一个，或者发起新的对话。"
+            message="从左边选一个，或者发起新的对话。"
           />
         </div>
       )}

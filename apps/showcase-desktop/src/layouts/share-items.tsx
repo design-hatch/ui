@@ -37,7 +37,7 @@ export const ShareSub = ({
     icon={Share2}
     label="分享到"
     disabled={offline}
-    detail={offline ? "联网后可用" : undefined}
+    trailing={offline ? "联网后可用" : undefined}
   >
     <ShareItems onShare={onShare} />
   </MenuSub>

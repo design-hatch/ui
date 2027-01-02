@@ -1,6 +1,7 @@
 import { FileText, Image, Sheet } from "lucide-react";
 import { useState } from "react";
 import { type DocumentTab, DocumentTabs } from "@ui/desktop/document-tabs";
+import { MenuItem } from "@ui/desktop/dropdown-menu";
 import { Row } from "../../row";
 
 const DOCUMENT_TABS: DocumentTab[] = [
@@ -69,11 +70,19 @@ export function DocumentTabsDemo() {
           {...tabs}
           className="w-full"
           addShortcut="mod+n"
+          menu={(own) => (
+            <>
+              <MenuItem onSelect={tabs.onAdd}>新建文档</MenuItem>
+              {own !== undefined && (
+                <MenuItem onSelect={() => tabs.onValueChange(own)}>切换到这一份</MenuItem>
+              )}
+            </>
+          )}
           onDropOutside={(value) => setDropped(`${value} 拖到了窗口外面`)}
           onDropOver={(value) => setDropped(`${value} 放在了内容上`)}
           onDragOver={(_, at) => setOver(at !== null)}
         />
-        <div className="flex h-24 w-full items-center justify-center rounded-ui-xl bg-ui-bg-surface text-ui-sm text-ui-text-secondary shadow-ui-sm">
+        <div className="flex h-24 w-full items-center justify-center rounded-ui-xl bg-ui-bg-surface ground-ui-surface text-ui-sm text-ui-text-secondary shadow-ui-sm">
           {over ? "放在这里" : dropped}
         </div>
       </Row>

@@ -11,10 +11,10 @@ import {
   useMemo,
   useRef,
 } from "react";
-import { cx, focusOuter, layer } from "../common/lib.ts";
+import { cx, focusOuter, layer, mergeClasses } from "../common/lib.ts";
 import { checkBox, CheckGlyph } from "../parts/check-mark.tsx";
 import { ChoiceItem } from "../parts/choice-item.tsx";
-import { ErrorText, Field, type FieldTexts } from "../parts/field.tsx";
+import { ErrorText, FieldFrame, type FieldTexts } from "../parts/field-frame.tsx";
 import { useFieldValue } from "@ui/base-web/field-value";
 
 const GroupContext = createContext({ disabled: false, invalid: false });
@@ -120,12 +120,13 @@ export function Checkbox({
     </BaseCheckbox.Root>
   );
   const frame = "group/check relative w-fit in-[fieldset:disabled]:pointer-events-none";
-  if (children === undefined) return <span className={cx("flex", frame, className)}>{box}</span>;
+  if (children === undefined)
+    return <span className={mergeClasses("flex", frame, className)}>{box}</span>;
   return (
     <ChoiceItem
       render={
         <label
-          className={cx(
+          className={mergeClasses(
             "flex max-w-full cursor-default items-start gap-2 text-ui-sm select-none",
             frame,
             className,
@@ -176,7 +177,7 @@ export function Checkbox({
   );
 }
 
-export type CheckboxGroupProps = Omit<FieldTexts, "on" | "labelEnd"> & {
+export type CheckboxGroupProps = Omit<FieldTexts, "labelTrailing"> & {
   /** 整组都不能选 */
   disabled?: boolean;
   /** 几个 Checkbox */
@@ -198,7 +199,7 @@ export function CheckboxGroup({
   const invalid = Boolean(error);
   const state = useMemo(() => ({ disabled, invalid }), [disabled, invalid]);
   return (
-    <Field
+    <FieldFrame
       {...rest}
       label={
         <>
@@ -227,6 +228,6 @@ export function CheckboxGroup({
       >
         <GroupContext value={state}>{children}</GroupContext>
       </div>
-    </Field>
+    </FieldFrame>
   );
 }

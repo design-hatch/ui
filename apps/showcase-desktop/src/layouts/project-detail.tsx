@@ -1,18 +1,20 @@
-import { Ellipsis, House, Share2, Star } from "lucide-react";
+import { Ellipsis, House, Inbox, Share2, Star } from "lucide-react";
 import { type ReactNode, startTransition, useOptimistic, useRef } from "react";
 import { Avatar } from "@ui/desktop/avatar";
 import { AvatarGroup } from "@ui/desktop/avatar-group";
+import { Badge } from "@ui/desktop/badge";
 import { Breadcrumb } from "@ui/desktop/breadcrumb";
 import { Button } from "@ui/desktop/button";
+import { Card } from "@ui/desktop/card";
 import { Checkbox } from "@ui/desktop/checkbox";
 import { Divider } from "@ui/desktop/divider";
 import { DropdownMenu } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
+import { PageState } from "@ui/desktop/page-state";
 import { cx } from "@ui/desktop/lib";
-import { List, ListItem } from "@ui/desktop/list-item";
+import { List, ListItem, ListRow, ListTitle } from "@ui/desktop/list-item";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
 import { SegmentedControl } from "@ui/desktop/segmented-control";
-import { SettingRow } from "@ui/desktop/setting-row";
+import { ControlRow } from "@ui/desktop/control-row";
 import { Switch } from "@ui/desktop/switch";
 import { Tabs } from "@ui/desktop/tabs";
 import { Tag, type TagTone } from "@ui/desktop/tag";
@@ -194,27 +196,34 @@ export function ProjectDetail({
     ) : query ? (
       <NoResult query={query} onClearQuery={onClearQuery} onSearchAll={onSearchAll} />
     ) : (
-      <EmptyState title="还没有文件" description="项目里的文件会列在这里" />
+      <PageState icon={Inbox} title="还没有文件" message="项目里的文件会列在这里" />
     ),
     members: (
       <List label="成员">
         {members.map(({ name, role }) => (
-          <ListItem key={name} avatar={{ name }} title={name} trailing={role} onClick={onMore} />
+          <ListRow
+            key={name}
+            leading={<Avatar name={name} size="sm" />}
+            trailing={role}
+            onClick={onMore}
+          >
+            <ListTitle>{name}</ListTitle>
+          </ListRow>
         ))}
       </List>
     ),
     activity: <Activity items={activity} />,
     settings: (
       <div className="-mx-4 flex flex-col">
-        <SettingRow title="进度" description="写在名称旁边，大家都看得到">
+        <ControlRow title="进度" description="写在名称旁边，大家都看得到">
           <SegmentedControl
             label="进度"
             options={STATUSES}
             value={project.status}
             onValueChange={(next) => edit({ status: next })}
           />
-        </SettingRow>
-        <SettingRow title="有新动态时通知我">
+        </ControlRow>
+        <ControlRow title="有新动态时通知我">
           {(names) => (
             <Switch
               {...names}
@@ -222,7 +231,7 @@ export function ProjectDetail({
               onCheckedChange={(notify) => edit({ notify })}
             />
           )}
-        </SettingRow>
+        </ControlRow>
       </div>
     ),
   };
@@ -276,7 +285,7 @@ export function ProjectDetail({
               ),
             },
           ]}
-          action={
+          actions={
             <DropdownMenu
               align="end"
               trigger={
@@ -293,19 +302,34 @@ export function ProjectDetail({
     >
       <div ref={box} className="@container/detail flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 gap-3">
-          <section className={cx(CARD, "flex min-w-0 flex-1 flex-col")} aria-label={project.name}>
+          <Card
+            as="section"
+            aria-label={project.name}
+            className="flex-1 overflow-clip"
+            classNames={{ content: "gap-0 p-0" }}
+          >
             <div className="flex items-center gap-3 px-6 pt-6 pb-3">
-              <h1 className="min-w-0 truncate text-ui-3xl leading-7.25 font-bold text-ui-text-primary select-text">
+              <h1 className="min-w-0 truncate text-ui-3xl leading-7.25 font-ui-bold text-ui-text-primary select-text">
                 {project.name}
               </h1>
               <Tag tone={TONES[project.status]}>{status?.label}</Tag>
-              <AvatarGroup className="ml-auto" people={members} max={3} total={members.length} />
+              <AvatarGroup className="ml-auto">
+                {members.map(({ name }) => (
+                  <Avatar key={name} name={name} />
+                ))}
+              </AvatarGroup>
             </div>
             <Tabs
               label={project.name}
-              className="flex-1 [&>:first-child]:mx-6"
-              options={TABS.map((option) =>
-                option.value === "members" ? { ...option, count: members.length } : option,
+              className="flex-1"
+              classNames={{ list: "mx-6" }}
+              items={TABS.map((item) =>
+                item.value === "members"
+                  ? {
+                      ...item,
+                      badge: <Badge tone="neutral" count={members.length} max={Infinity} />,
+                    }
+                  : item,
               )}
               value={page}
               onValueChange={(next) => {
@@ -318,10 +342,12 @@ export function ProjectDetail({
                 <div className="px-6 py-5">{pages[page]}</div>
               </ScrollArea>
             </Tabs>
-          </section>
-          <aside
+          </Card>
+          <Card
+            as="aside"
             aria-label="信息"
-            className={cx(CARD, "hidden w-64 shrink-0 flex-col @min-[45rem]/detail:flex")}
+            className="hidden w-64 shrink-0 overflow-clip @min-[45rem]/detail:flex"
+            classNames={{ content: "gap-0 p-0" }}
           >
             <ScrollArea className="min-h-0 flex-1">
               <div className="p-4">
@@ -332,14 +358,12 @@ export function ProjectDetail({
                 </Section>
               </div>
             </ScrollArea>
-          </aside>
+          </Card>
         </div>
       </div>
     </ContentColumn>
   );
 }
-
-const CARD = "overflow-clip rounded-ui-xl bg-ui-bg-surface shadow-ui-sm forced-colors:outline";
 
 const Section = ({
   title,
@@ -351,7 +375,7 @@ const Section = ({
   children: ReactNode;
 }) => (
   <section className={cx("flex flex-col gap-1", className)}>
-    <h2 className="text-ui-md font-semibold text-ui-text-primary">{title}</h2>
+    <h2 className="text-ui-md font-ui-semibold text-ui-text-primary">{title}</h2>
     {children}
   </section>
 );

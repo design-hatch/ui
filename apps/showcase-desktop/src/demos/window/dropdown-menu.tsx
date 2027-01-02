@@ -16,13 +16,13 @@ import { useState } from "react";
 import { Button } from "@ui/desktop/button";
 import {
   DropdownMenu,
-  MenuAccount,
   MenuCheck,
   MenuChoices,
   MenuDivider,
   MenuItem,
   MenuSub,
 } from "@ui/desktop/dropdown-menu";
+import { MenuAccount } from "../../components/app-sidebar";
 import { Row } from "../../row";
 
 const DROPDOWN_SORTS = [
@@ -54,7 +54,7 @@ export function DropdownMenuDemo() {
           <MenuItem icon={Import} shortcut="mod+o" onSelect={() => setLast("从文件导入")}>
             从文件导入
           </MenuItem>
-          <MenuItem icon={LayoutTemplate} detail="还没有模板" disabled>
+          <MenuItem icon={LayoutTemplate} trailing="还没有模板" disabled>
             从模板创建
           </MenuItem>
           <MenuDivider />
@@ -73,7 +73,7 @@ export function DropdownMenuDemo() {
         <DropdownMenu
           width="sm"
           trigger={
-            <Button variant="elevated" icon={ArrowDownUp}>
+            <Button variant="secondary" icon={ArrowDownUp}>
               排序
             </Button>
           }
@@ -96,7 +96,7 @@ export function DropdownMenuDemo() {
         <DropdownMenu
           width="sm"
           trigger={
-            <Button variant="elevated" icon={Columns3}>
+            <Button variant="secondary" icon={Columns3}>
               列
             </Button>
           }

@@ -1,4 +1,4 @@
-type Searchable = { label: string; detail?: string; keywords?: string; disabled?: boolean };
+type Searchable = { label: string; description?: string; keywords?: string; disabled?: boolean };
 
 // 命令面板怎么找：名称、说明里有的，或者拼音对得上的
 
@@ -7,8 +7,11 @@ const plain = (text = "") => text.normalize("NFKC").toLowerCase();
 const words = (text?: string) => plain(text).split(/\s+/).filter(Boolean);
 
 /** 空格隔开的几个词都要对上，写在名称、说明里哪一处都行。拼音要从头对：写 h 找到“会议”，不找到“项目计划” */
-export function matchesCommand({ label, detail, keywords }: Searchable, query: string): boolean {
-  const text = `${plain(label)} ${plain(detail)}`;
+export function matchesCommand(
+  { label, description, keywords }: Searchable,
+  query: string,
+): boolean {
+  const text = `${plain(label)} ${plain(description)}`;
   const spelled = words(keywords);
   return words(query).every(
     (word) => text.includes(word) || spelled.some((one) => one.startsWith(word)),

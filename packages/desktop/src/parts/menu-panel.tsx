@@ -2,12 +2,12 @@
 
 import { Menu } from "@base-ui/react/menu";
 import type { ComponentProps, ReactNode } from "react";
-import { cx } from "../common/lib.ts";
+import { mergeClasses } from "../common/lib.ts";
 import { floatingBase, floatingLayer, floatingMark } from "./floating.ts";
 import { fadeMotion, popMotion } from "./transitions.ts";
 import { usePopupContainer } from "../common/platform.tsx";
 
-/** 最窄多少：排序这类短的 200，一般 220，账号 240，托盘 260 */
+/** 最窄多少：200、220、240、260。最宽都是 400 */
 const WIDTHS = { sm: "min-w-50", md: "min-w-55", lg: "min-w-60", xl: "min-w-65" } as const;
 export type MenuWidth = keyof typeof WIDTHS;
 
@@ -17,6 +17,7 @@ export type MenuPanelProps = Pick<
 > &
   Pick<ComponentProps<typeof Menu.Popup>, "ref" | "finalFocus" | "onKeyDown"> & {
     width?: MenuWidth;
+    className?: string;
     /** 在鼠标的位置弹出：直接淡入，不移动 */
     atPointer?: boolean;
     children: ReactNode;
@@ -29,6 +30,7 @@ export function MenuPanel({
   atPointer = false,
   finalFocus,
   onKeyDown,
+  className,
   children,
   ...place
 }: MenuPanelProps) {
@@ -46,11 +48,12 @@ export function MenuPanel({
           {...floatingMark}
           finalFocus={finalFocus}
           onKeyDown={onKeyDown}
-          className={cx(
+          className={mergeClasses(
             floatingBase,
             atPointer ? fadeMotion : popMotion,
             "group/menu flex max-h-(--available-height) max-w-100 flex-col overflow-y-auto overscroll-contain p-1",
             WIDTHS[width],
+            className,
           )}
         >
           {children}

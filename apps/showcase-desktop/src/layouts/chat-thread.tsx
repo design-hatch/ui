@@ -1,4 +1,4 @@
-import { Copy, Ellipsis, Forward, Reply, RotateCw, Trash2 } from "lucide-react";
+import { Copy, Ellipsis, Forward, Inbox, Reply, RotateCw, Trash2 } from "lucide-react";
 import {
   memo,
   type ReactElement,
@@ -9,14 +9,14 @@ import {
   useRef,
   useState,
 } from "react";
-import { ChatNotice } from "@ui/desktop/chat-notice";
 import { ContextMenu } from "@ui/desktop/context-menu";
 import { DropdownMenu, MenuDivider, MenuItem } from "@ui/desktop/dropdown-menu";
-import { EmptyState } from "@ui/desktop/empty-state";
 import { IconButton } from "@ui/desktop/icon-button";
 import { cx } from "@ui/desktop/lib";
-import { MessageBubble } from "@ui/desktop/message-bubble";
+import { PageState } from "@ui/desktop/page-state";
 import { ScrollArea } from "@ui/desktop/scroll-bar";
+import { ChatNotice } from "../components/chat-notice";
+import { MessageBubble } from "../components/message-bubble";
 import { type ChatMessage, chatBlocks, countAfter, lastKept, messageText, sentText } from "./chat";
 import { fileSize } from "./file-size";
 import { fullText } from "./when-text";
@@ -174,9 +174,10 @@ export const ChatThread = memo(function ChatThread({
             className="flex min-h-[100cqh] flex-col justify-end gap-4 px-3 pt-2 pb-3"
           >
             {messages.length === 0 && (
-              <EmptyState
+              <PageState
+                icon={Inbox}
                 title="还没有消息"
-                description="在下面写点什么，发出去就开始了。"
+                message="在下面写点什么，发出去就开始了。"
                 className="flex-1"
               />
             )}

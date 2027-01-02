@@ -1,12 +1,8 @@
 import { FileText } from "lucide-react";
 import { Avatar } from "@ui/desktop/avatar";
 import { List, ListItem } from "@ui/desktop/list-item";
-import {
-  PropertyGroup,
-  PropertyPanel,
-  PropertyRow,
-  PropertySwitch,
-} from "@ui/desktop/property-panel";
+import { InspectorGroup, Inspector, InspectorRow } from "@ui/desktop/inspector";
+import { Switch } from "@ui/desktop/switch";
 import type { ChatMessage, Conversation } from "./chat";
 import { fileSize } from "./file-size";
 
@@ -26,13 +22,14 @@ export function ChatInfo({
 }) {
   const files = messages.filter(({ file }) => file).reverse();
   return (
-    <PropertyPanel aria-label="会话资料" width={width} className="h-full">
-      <PropertyGroup title="通知">
-        <PropertyRow label="免打扰" end>
-          <PropertySwitch label="免打扰" checked={muted} onCheckedChange={onMutedChange} />
-        </PropertyRow>
-      </PropertyGroup>
-      <PropertyGroup title={members ? `成员 ${members.length}` : "成员"}>
+    <Inspector aria-label="会话资料" width={width} className="h-full">
+      <InspectorGroup title="通知">
+        <InspectorRow
+          label="免打扰"
+          trailing={<Switch aria-label="免打扰" checked={muted} onCheckedChange={onMutedChange} />}
+        />
+      </InspectorGroup>
+      <InspectorGroup title={members ? `成员 ${members.length}` : "成员"}>
         <ul className="flex flex-col gap-2">
           {(members ?? [name]).map((one) => (
             <li key={one} className="flex items-center gap-2 text-ui-sm text-ui-text-primary">
@@ -41,8 +38,8 @@ export function ChatInfo({
             </li>
           ))}
         </ul>
-      </PropertyGroup>
-      <PropertyGroup title="文件">
+      </InspectorGroup>
+      <InspectorGroup title="文件">
         {files.length ? (
           <List label="文件" className="-mx-2">
             {files.map((message) => (
@@ -58,7 +55,7 @@ export function ChatInfo({
         ) : (
           <p className="text-ui-xs text-ui-text-secondary">还没有发过文件</p>
         )}
-      </PropertyGroup>
-    </PropertyPanel>
+      </InspectorGroup>
+    </Inspector>
   );
 }

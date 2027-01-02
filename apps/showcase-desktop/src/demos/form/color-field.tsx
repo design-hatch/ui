@@ -3,7 +3,7 @@ import { Button } from "@ui/desktop/button";
 import { ColorField } from "@ui/desktop/color-field";
 import { SWATCHES } from "../../samples/canvas-colors";
 
-const COLOR_FIELD_CARD = "rounded-ui-xl bg-ui-bg-surface p-6 shadow-ui-sm";
+const COLOR_FIELD_CARD = "rounded-ui-xl bg-ui-bg-surface ground-ui-surface p-6 shadow-ui-sm";
 
 export function ColorFieldDemo() {
   const [fill, setFill] = useState<string | null>("#257DE0");
@@ -64,7 +64,7 @@ export function ColorFieldDemo() {
         />
       </div>
       <div className="max-w-60">
-        <ColorField on="page" label="放在窗口底色上" swatches={SWATCHES} defaultValue="#00B894" />
+        <ColorField label="放在窗口底色上" swatches={SWATCHES} defaultValue="#00B894" />
       </div>
       <form
         className={`${COLOR_FIELD_CARD} flex max-w-90 flex-col gap-5`}

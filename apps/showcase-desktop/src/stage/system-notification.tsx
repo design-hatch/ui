@@ -1,9 +1,9 @@
 import { X } from "lucide-react";
-import { BrandLogo } from "@ui/desktop/brand-logo";
 import { Button } from "@ui/desktop/button";
 import { IconButton } from "@ui/desktop/icon-button";
 import { cx } from "@ui/desktop/lib";
 import { usePlatform } from "@ui/desktop/platform";
+import { BrandLogo } from "../components/brand-logo";
 
 type SystemNotificationProps = {
   title: string;
@@ -27,7 +27,8 @@ export function SystemNotification({
 }: SystemNotificationProps) {
   const mac = usePlatform() === "mac";
   // 平放在表格里，影子只用一层；真的浮在桌面上时更重，由系统画
-  const box = "flex max-w-full bg-ui-bg-raised text-ui-sm shadow-ui-md forced-colors:outline";
+  const box =
+    "flex max-w-full bg-ui-bg-raised ground-ui-raised text-ui-sm shadow-ui-md forced-colors:outline";
   const content = <p className="line-clamp-2 text-ui-text-secondary">{body}</p>;
   if (mac)
     return (
@@ -35,7 +36,7 @@ export function SystemNotification({
         <BrandLogo />
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2">
-            <span className="min-w-0 flex-1 truncate font-semibold text-ui-text-primary">
+            <span className="min-w-0 flex-1 truncate font-ui-semibold text-ui-text-primary">
               {title}
             </span>
             <span className="shrink-0 text-ui-xs text-ui-text-tertiary">刚刚</span>
@@ -52,7 +53,7 @@ export function SystemNotification({
         <IconButton icon={X} label="关闭" size="sm" tooltip={false} />
       </div>
       <div>
-        <p className="truncate font-semibold text-ui-text-primary">{title}</p>
+        <p className="truncate font-ui-semibold text-ui-text-primary">{title}</p>
         {content}
       </div>
       <div className="flex gap-2">

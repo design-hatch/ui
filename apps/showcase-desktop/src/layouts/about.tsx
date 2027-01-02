@@ -1,9 +1,9 @@
-import { BrandLogo } from "@ui/desktop/brand-logo";
+import { useState } from "react";
 import { Button } from "@ui/desktop/button";
 import { cx, focusEdge } from "@ui/desktop/lib";
 import { toast } from "@ui/desktop/toast";
 import { Tooltip } from "@ui/desktop/tooltip";
-import { useState } from "react";
+import { BrandLogo } from "../components/brand-logo";
 import { LinkButton } from "./link-button";
 import { useHere } from "./use-here";
 
@@ -47,7 +47,9 @@ export function About({ name, version, copyright, onCheck, links }: AboutProps) 
     <div className="flex flex-1 flex-col items-center justify-center gap-5 p-6">
       <BrandLogo size={72} />
       <div className="flex max-w-full flex-col items-center gap-1 text-center">
-        <h1 className="max-w-full text-ui-2xl leading-ui-tight font-bold wrap-anywhere">{name}</h1>
+        <h1 className="max-w-full text-ui-2xl leading-ui-tight font-ui-bold wrap-anywhere">
+          {name}
+        </h1>
         <Tooltip label="复制版本号" placement="bottom">
           <button
             type="button"

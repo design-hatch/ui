@@ -2,15 +2,11 @@ import { TextAlignCenter, TextAlignEnd, TextAlignStart } from "lucide-react";
 import { ColorField } from "@ui/desktop/color-field";
 import type { ColorPanelProps } from "@ui/desktop/color-panel";
 import { NumberField } from "@ui/desktop/number-field";
-import {
-  PropertyEmpty,
-  PropertyGroup,
-  PropertyPanel,
-  PropertyRow,
-  PropertySwitch,
-} from "@ui/desktop/property-panel";
+import { InspectorGroup, Inspector, InspectorRow } from "@ui/desktop/inspector";
 import { SegmentedControl } from "@ui/desktop/segmented-control";
+import { Switch } from "@ui/desktop/switch";
 import { TextField } from "@ui/desktop/text-field";
+import { InspectorEmpty } from "../components/inspector-empty";
 import { type Align, KIND_NAMES, type Layer, shared, type TextLayer } from "./canvas-model";
 import type { Canvas } from "./use-canvas";
 import { useOnLeave } from "./use-on-leave";
@@ -43,7 +39,7 @@ type Filled = Exclude<Layer, { kind: "image" }>;
 const isFilled = (layer: Layer): layer is Filled => layer.kind !== "image";
 const isText = (layer: Layer): layer is TextLayer => layer.kind === "text";
 
-/** 属性面板：选中一个写它的，选中几个时写一样的那几项，改了就都改 */
+/** 检查器：选中一个写它的，选中几个时写一样的那几项，改了就都改 */
 export function CanvasInspector({
   canvas,
   swatches,
@@ -53,9 +49,9 @@ export function CanvasInspector({
 }) {
   const layers = canvas.chosen.map(({ layer }) => layer);
   return (
-    <PropertyPanel className="flex-1">
+    <Inspector className="flex-1">
       {layers.length === 0 ? (
-        <PropertyEmpty />
+        <InspectorEmpty />
       ) : (
         <Properties
           // 换了选中的对象就是新的一份，写了一半的字不会留给下一个
@@ -65,7 +61,7 @@ export function CanvasInspector({
           swatches={swatches}
         />
       )}
-    </PropertyPanel>
+    </Inspector>
   );
 }
 
@@ -97,11 +93,11 @@ function Properties({
   const opacity = shared(filled, (layer) => layer.opacity);
   return (
     <>
-      <PropertyGroup title={several ? `已选 ${layers.length} 个对象` : "位置和大小"}>
-        <PropertyRow label="名称">
+      <InspectorGroup title={several ? `已选 ${layers.length} 个对象` : "位置和大小"}>
+        <InspectorRow label="名称">
           <TextField
             label="名称"
-            labelHidden
+            hideLabel
             clearable={false}
             placeholder={name === null ? MIXED : undefined}
             value={name ?? ""}
@@ -111,13 +107,13 @@ function Properties({
               settle();
             }}
           />
-        </PropertyRow>
+        </InspectorRow>
         {PLACES.map(({ label, fields }) => (
-          <PropertyRow key={label} label={label}>
+          <InspectorRow key={label} label={label}>
             {fields.map(({ key, name: short }) => (
               <NumberField
                 key={key}
-                plain
+                compact
                 label={short}
                 prefix={short}
                 min={label === "尺寸" ? 1 : undefined}
@@ -133,15 +129,15 @@ function Properties({
                 onValueCommitted={settle}
               />
             ))}
-          </PropertyRow>
+          </InspectorRow>
         ))}
-      </PropertyGroup>
-      <PropertyGroup title="外观">
+      </InspectorGroup>
+      <InspectorGroup title="外观">
         {filled.length > 0 && (
-          <PropertyRow label="填充">
+          <InspectorRow label="填充">
             <ColorField
               label="填充"
-              labelHidden
+              hideLabel
               swatches={swatches}
               placeholder={MIXED}
               // 不透明度不一样时也算多个值
@@ -152,10 +148,10 @@ function Properties({
               onOpacityChange={(next) => patch({ opacity: next }, "opacity")}
               onOpacityCommitted={settle}
             />
-          </PropertyRow>
+          </InspectorRow>
         )}
         {texts.length > 0 && (
-          <PropertyRow label="对齐">
+          <InspectorRow label="对齐">
             <SegmentedControl<Align>
               label="对齐"
               iconOnly
@@ -163,16 +159,19 @@ function Properties({
               value={shared(texts, (layer) => layer.align)}
               onValueChange={(align) => patch({ align })}
             />
-          </PropertyRow>
+          </InspectorRow>
         )}
-        <PropertyRow label="显示" end>
-          <PropertySwitch
-            label="显示"
-            checked={shared(layers, (layer) => !layer.hidden)}
-            onCheckedChange={(shown) => patch({ hidden: !shown })}
-          />
-        </PropertyRow>
-      </PropertyGroup>
+        <InspectorRow
+          label="显示"
+          trailing={
+            <Switch
+              aria-label="显示"
+              checked={shared(layers, (layer) => !layer.hidden)}
+              onCheckedChange={(shown) => patch({ hidden: !shown })}
+            />
+          }
+        />
+      </InspectorGroup>
     </>
   );
 }

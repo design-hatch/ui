@@ -1,12 +1,12 @@
 import { Calendar, Folder, History, Inbox, Star } from "lucide-react";
-import type { SidebarGroup } from "@ui/desktop/sidebar";
+import type { SidebarSection } from "../components/app-sidebar";
 import { DOCUMENTS } from "./documents";
 
 /** 没处理完的有几份，写在“收件箱”旁边。标题旁边的 128 是总数 */
 const open = DOCUMENTS.filter(({ status }) => status === "进行中" || status === "待审核").length;
 
 /** 主窗口的侧边栏 */
-export const NAVIGATION: readonly SidebarGroup[] = [
+export const NAVIGATION: readonly SidebarSection[] = [
   {
     key: "main",
     items: [

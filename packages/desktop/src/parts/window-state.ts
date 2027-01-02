@@ -1,8 +1,6 @@
 "use client";
 
-import { createContext, type MouseEvent, useContext } from "react";
-import { noDrag } from "../common/lib.ts";
-import { usePlatform } from "../common/platform.tsx";
+import { createContext, useContext } from "react";
 
 /** 窗口按钮点了做什么，在真实的外壳里接上它的方法 */
 export type WindowActions = {
@@ -38,33 +36,3 @@ export const WindowStateContext = createContext<WindowState>({
 });
 
 export const useWindowState = () => useContext(WindowStateContext);
-
-/** macOS 没有标题栏时，圆钮放在侧边栏顶上，窗口最上面一排的空白处都能拖动窗口 */
-export const useMergedTitleBar = () => {
-  const { titleBar } = useWindowState();
-  return usePlatform() === "mac" && !titleBar;
-};
-
-/** 不能拖的地方都写了 noDrag，双击它们也不算空白处 */
-const CONTROLS = `[class~="${noDrag}"]`;
-
-/**
- * 写在能拖动窗口的那一块上，类名另写 dragArea：外壳认的标记，和双击空白处缩放。
- * 真实的外壳里双击由系统管，macOS 还会跟着用户的设置走，这里不接，不然会缩放两次
- */
-export function useDragRegion() {
-  const { native, resizable, fullScreen, maximized, onMaximizedChange } = useWindowState();
-  const onDoubleClick = ({ target, currentTarget }: MouseEvent) => {
-    // 从标题栏打开的菜单、对话框里双击，也会传到这里
-    if (!(target instanceof Element) || !currentTarget.contains(target)) return;
-    if (!target.closest(CONTROLS)) onMaximizedChange?.(!maximized);
-  };
-  return {
-    "data-tauri-drag-region": "deep",
-    // Tauri 在这里按下就开始拖窗口，浮层等不到松手。开着浮层时，这一下先用来收它
-    onMouseDown: ({ nativeEvent }: MouseEvent) => {
-      if (document.querySelector("[data-floating][data-open]")) nativeEvent.stopPropagation();
-    },
-    onDoubleClick: native || fullScreen || !resizable ? undefined : onDoubleClick,
-  };
-}

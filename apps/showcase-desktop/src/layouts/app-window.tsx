@@ -9,16 +9,24 @@ import {
   useRef,
   useState,
 } from "react";
-import { BrandLogo } from "@ui/desktop/brand-logo";
-import { rememberPlace } from "@ui/desktop/focus-return";
+import { isComposing } from "@ui/base-web/composing";
+import { rememberPlace } from "@ui/base-web/focus-return";
+import { Badge } from "@ui/desktop/badge";
 import { IconButton } from "@ui/desktop/icon-button";
-import { isComposing, isVisible } from "@ui/desktop/lib";
+import { isVisible } from "@ui/desktop/lib";
 import { MenuBar } from "@ui/desktop/menu-bar";
 import { usePlatform } from "@ui/desktop/platform";
 import { SearchField } from "@ui/desktop/search-field";
-import { Sidebar, SidebarAccount, SidebarAction, type SidebarGroup } from "@ui/desktop/sidebar";
+import { SidebarAction } from "@ui/desktop/sidebar";
 import { BackForward, type BackForwardProps, TitleBar } from "@ui/desktop/title-bar";
 import { WindowFrame, type WindowFrameProps } from "@ui/desktop/window-frame";
+import {
+  AppSidebar,
+  type AppSidebarProps,
+  SidebarAccount,
+  type SidebarSection,
+} from "../components/app-sidebar";
+import { BrandLogo } from "../components/brand-logo";
 import {
   type Actions,
   APP_MENUS,
@@ -58,7 +66,7 @@ export type AppWindowProps = Pick<
    * 侧边栏里的几组。文件树、图层写在组的 content 里。空的 [] 就是没有侧边栏，例如单栏。
    * 每一组都只有 content 的收成图标栏就看不懂了，窗口窄时直接关掉，点“显示侧栏”换回来
    */
-  groups: readonly SidebarGroup[];
+  groups: readonly SidebarSection[];
   /**
    * 文档窗口的标题，例如编辑器。换文档靠标签，所以顶上不放前进后退和搜索，放收起侧栏的按钮，
    * ⌘[ 和鼠标侧键照样能用；侧边栏里是大纲、图层，窗口窄时也是直接关掉
@@ -84,7 +92,7 @@ export type AppWindowProps = Pick<
   /** 窗口能做的事，例如“偏好设置”。打开、关掉侧边栏和状态栏这里已经接好，页面自己的用 useCommands */
   actions?: Actions;
   onSettings: () => void;
-  /** 右边再加的一张卡，例如 PropertyPanel。窗口窄于 968 时自己收起 */
+  /** 右边再加的一张卡，例如 Inspector。窗口窄于 968 时自己收起 */
   inspector?: ReactNode;
   /** 应用自己的横幅，例如新版本已准备好。由 ContentColumn 放在标题行和内容中间 */
   notice?: ReactNode;
@@ -98,7 +106,7 @@ const asIs = (trigger: ReactElement): ReactNode => trigger;
 const openBell =
   "data-popup-open:bg-ui-brand-muted data-popup-open:text-ui-brand-text data-popup-open:after:hidden";
 /** 侧边栏里能用 Tab 停上去的那一项，放的是文件树时就是树的那一行 */
-const TAB_STOP = '[data-item][tabindex="0"], [role=tree] [tabindex="0"]';
+const TAB_STOP = 'nav [tabindex="0"]';
 
 /**
  * 主窗口的外框：侧边栏、标题栏和菜单栏按平台放好，能开关的几块记到本机。
@@ -170,84 +178,98 @@ export function AppWindow({
     [statusShown],
   );
 
-  const field = (on: "panel" | "page") =>
-    search && (
-      <SearchField
-        ref={input}
-        on={on}
-        shortcut="mod+f"
-        placeholder="搜索"
-        value={search.value}
-        onValueChange={search.onValueChange}
-        onFocus={({ relatedTarget }) => {
-          typing.current = true;
-          if (relatedTarget instanceof HTMLElement) place.current = rememberPlace(relatedTarget);
-        }}
-        onBlur={() => {
-          typing.current = false;
-          // 切到别的应用不算离开
-          if (document.hasFocus()) place.current = undefined;
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && !isComposing(event) && !event.currentTarget.value)
-            place.current?.();
-        }}
-      />
-    );
+  const field = search && (
+    <SearchField
+      ref={input}
+      shortcut="mod+f"
+      placeholder="搜索"
+      // macOS 有侧边栏时在侧边栏里，铺满
+      className={mac ? (sidebarShown ? undefined : "w-70") : "w-60 @max-[750px]/window:w-50"}
+      value={search.value}
+      onValueChange={search.onValueChange}
+      onFocus={({ relatedTarget }) => {
+        typing.current = true;
+        if (relatedTarget instanceof HTMLElement) place.current = rememberPlace(relatedTarget);
+      }}
+      onBlur={() => {
+        typing.current = false;
+        // 切到别的应用不算离开
+        if (document.hasFocus()) place.current = undefined;
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && !isComposing(event) && !event.currentTarget.value)
+          place.current?.();
+      }}
+    />
+  );
   const backForward = <BackForward {...nav} />;
   const shortcutOf = useShortcutOf();
   /** 点的东西跟着没了，侧边栏变好以后焦点去它的哪里 */
-  const landing = useRef<string>(undefined);
+  const landing = useRef<"item" | "search">(undefined);
   const toggle = hasSidebar && (
     <IconButton
       icon={PanelLeft}
       label={sidebarShown ? "隐藏侧栏" : "显示侧栏"}
       shortcut={shortcutOf("sidebar")}
-      dim
       // 用鼠标点时不拿走焦点，正在写的字接着写
       onMouseDown={(event) => event.preventDefault()}
       onClick={({ currentTarget }) => {
         if (mac && !sidebarShown && document.activeElement === currentTarget)
-          landing.current = TAB_STOP;
+          landing.current = "item";
         sidebar.toggle();
       }}
     />
   );
-  const icon = <BrandLogo type="mark" size={16} />;
+  // macOS 的标题栏里不放应用图标
+  const icon = !mac && <BrandLogo type="mark" size={16} />;
   const titleBar =
     mac && sidebarShown ? undefined : named ? (
       <TitleBar
-        icon={icon}
+        leading={icon}
         title={title}
-        end={
+        trailing={
           <>
             {!mac &&
-              bell(<IconButton icon={Bell} label="通知" dim dot={unread} className={openBell} />)}
+              bell(
+                <IconButton
+                  icon={Bell}
+                  label="通知"
+                  badge={unread && <Badge />}
+                  className={openBell}
+                />,
+              )}
             {toggle}
           </>
         }
       />
     ) : (
       <TitleBar
-        icon={icon}
-        nav={backForward}
-        search={field("page")}
-        end={
+        size="lg"
+        leading={
           <>
-            {bell(<IconButton icon={Bell} label="通知" dim dot={unread} className={openBell} />)}
-            {hasSidebar && !sidebarShown && (
+            {icon}
+            {backForward}
+          </>
+        }
+        trailing={
+          <>
+            {bell(
               <IconButton
-                icon={Settings}
-                label="偏好设置"
-                shortcut="mod+,"
-                dim
-                onClick={onSettings}
-              />
+                icon={Bell}
+                label="通知"
+                badge={unread && <Badge />}
+                className={openBell}
+              />,
+            )}
+            {hasSidebar && !sidebarShown && (
+              <IconButton icon={Settings} label="偏好设置" shortcut="mod+," onClick={onSettings} />
             )}
             {!sidebarShown && toggle}
           </>
         }
-      />
+      >
+        {field}
+      </TitleBar>
     );
   const menuBar = (
     <MenuBar
@@ -292,8 +314,8 @@ export function AppWindow({
                 groups={groups}
                 current={current}
                 onSelect={onSelect}
-                nav={mac && (named ? toggle : backForward)}
-                search={mac && field("panel")}
+                titleBar={mac && (named ? toggle : backForward)}
+                search={mac && field}
                 account={accountMenu(<SidebarAccount {...account} />)}
                 actions={
                   <>
@@ -302,7 +324,7 @@ export function AppWindow({
                         <SidebarAction
                           icon={Bell}
                           label="通知"
-                          dot={unread}
+                          badge={unread && <Badge />}
                           className={openBell}
                         />,
                       )}
@@ -339,8 +361,8 @@ type SidebarRoom = {
 
 type SidebarPaneProps = SidebarRoom &
   Pick<
-    Parameters<typeof Sidebar>[0],
-    "groups" | "current" | "onSelect" | "onSearch" | "nav" | "search" | "account" | "actions"
+    AppSidebarProps,
+    "groups" | "current" | "onSelect" | "onSearch" | "titleBar" | "search" | "account" | "actions"
   > & {
     rail: boolean;
     /** 窄的时候能不能收成图标栏。不能的 AppWindow 会关掉，自己又打开时用最窄的宽度 */
@@ -350,8 +372,8 @@ type SidebarPaneProps = SidebarRoom &
     searching: boolean;
     onSearchingChange: (searching: boolean) => void;
     input: RefObject<HTMLInputElement | null>;
-    /** 出现、收起以后焦点去哪里，写选择器 */
-    landing: RefObject<string | undefined>;
+    /** 出现、收起以后焦点去哪里：现在的一项，或者搜索图标 */
+    landing: RefObject<"item" | "search" | undefined>;
     hasQuery: boolean;
   };
 
@@ -378,10 +400,15 @@ function SidebarPane({
   const small = rail || narrow;
   const collapsed = small && foldable && !searching && !hasQuery;
   const box = useRef<HTMLDivElement>(null);
+  const searchButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!landing.current) return;
-    box.current?.querySelector<HTMLElement>(landing.current)?.focus();
+    const place =
+      landing.current === "search"
+        ? searchButton.current
+        : box.current?.querySelector<HTMLElement>(TAB_STOP);
+    place?.focus();
     landing.current = undefined;
   }, [landing, collapsed]);
 
@@ -433,8 +460,7 @@ function SidebarPane({
         // 里面的搜索框已经空了，再按 Esc 才会传到这里
         if (event.key !== "Escape" || !searching || isComposing(event)) return;
         // 焦点回不到来的地方时，去换上来的搜索图标
-        if (small && document.activeElement === document.body)
-          landing.current = "[data-search] button";
+        if (small && document.activeElement === document.body) landing.current = "search";
         onSearchingChange(false);
       }}
     >
@@ -448,7 +474,13 @@ function SidebarPane({
       >
         {({ id, width }) => (
           <>
-            <Sidebar id={id} width={width} collapsed={collapsed} {...rest} />
+            <AppSidebar
+              id={id}
+              width={width}
+              collapsed={collapsed}
+              searchButton={searchButton}
+              {...rest}
+            />
             <Report width={collapsed ? (mac ? 80 : 72) : width} onWidth={onWidth} />
           </>
         )}

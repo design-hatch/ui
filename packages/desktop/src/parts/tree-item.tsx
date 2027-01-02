@@ -1,11 +1,11 @@
 "use client";
 
-import { ChevronDown, ChevronRight, CircleAlert, Folder, FolderOpen } from "lucide-react";
+import { ChevronDown, ChevronRight, CircleAlert, File, Folder, FolderOpen } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
-import { cx, focusEdge, placeSelected, placeSelectedIcon } from "../common/lib.ts";
-import { iconOfFile } from "./file-icon.ts";
-import { FileLabel } from "./file-label.tsx";
-import { itemDrop, itemPicked } from "./item-look.ts";
+import { cx, focusEdge, mergeClasses, currentSelected } from "../common/lib.ts";
+import { currentSelectedIcon } from "./selected.ts";
+import { FileLabel } from "../common/file-label.tsx";
+import { itemDrop, itemPicked, itemRename } from "./item-look.ts";
 import { isFolder, type TreeRow } from "./tree-data.ts";
 import { Spinner } from "../feedback/spinner.tsx";
 
@@ -28,7 +28,7 @@ export type TreeItemProps = Omit<ComponentProps<"div">, "children"> & {
   /** 正在改名时，换掉名称的输入框 */
   field?: ReactNode;
   /** 行尾的东西，例如图层的显示、锁定 */
-  end?: ReactNode;
+  trailing?: ReactNode;
 };
 
 /** 树节点 TreeItem：树里的一行。只管样子，展开、选中、改名、拖动由外面的 Tree 管 */
@@ -40,39 +40,39 @@ export function TreeItem({
   loading = false,
   failed = false,
   field,
-  end,
+  trailing,
   className,
   style,
   ...rest
 }: TreeItemProps) {
   const folder = isFolder(node);
   const disabled = node.disabled === true;
-  const Icon = node.icon ?? (folder ? (expanded ? FolderOpen : Folder) : iconOfFile(node.label));
+  const Icon = node.icon ?? (folder ? (expanded ? FolderOpen : Folder) : File);
   const Arrow = expanded ? ChevronDown : ChevronRight;
   const solid = selected && !dropping && !field;
   const iconColor = disabled
     ? "text-ui-text-disabled"
     : solid
-      ? placeSelectedIcon
+      ? currentSelectedIcon
       : "text-ui-text-secondary";
   return (
     <div
       {...rest}
       // 层级很深时最多缩进一半，名称才有地方写
       style={{ paddingLeft: `min(${EDGE + level * INDENT}px, 50%)`, ...style }}
-      className={cx(
+      className={mergeClasses(
         "group/tree relative flex min-h-7 min-w-0 items-center gap-1 rounded-ui-md pr-2 text-ui-sm select-none",
         focusEdge,
         "in-data-pointer:focus-visible:outline-none",
         dropping
           ? itemDrop
           : field
-            ? "bg-ui-brand-muted"
+            ? itemRename
             : solid
               ? // 实心底上，焦点画成离边 2 的一圈白线。灰底时换回来
                 cx(
-                  placeSelected,
-                  "font-medium focus-visible:-outline-offset-4 focus-visible:outline-ui-brand-on-solid in-data-window-inactive:focus-visible:outline-ui-border-focus",
+                  currentSelected,
+                  "font-ui-medium focus-visible:-outline-offset-4 focus-visible:outline-ui-brand-on-solid in-data-window-inactive:focus-visible:outline-ui-border-focus",
                 )
               : cx(
                   disabled ? "text-ui-text-disabled" : "text-ui-text-primary hover:bg-ui-bg-hover",
@@ -107,17 +107,17 @@ export function TreeItem({
           <FileLabel name={node.label} folder={folder} />
         </span>
       )}
-      {!field && (failed || end) && (
+      {!field && (failed || trailing) && (
         <span data-collection-off="" className="ml-auto flex shrink-0 items-center gap-1">
           {failed && (
             <span title="没有加载出来，再展开一次重试" className="flex">
               <CircleAlert
                 size={16}
-                className={cx(solid ? placeSelectedIcon : "text-ui-error-text")}
+                className={cx(solid ? currentSelectedIcon : "text-ui-error-text")}
               />
             </span>
           )}
-          {end}
+          {trailing}
         </span>
       )}
     </div>

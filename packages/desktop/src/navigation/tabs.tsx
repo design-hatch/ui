@@ -2,18 +2,17 @@
 
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { type ReactNode, useRef } from "react";
-import { Badge } from "../display/badge.tsx";
-import { cx, type IconComponent, lockedText } from "../common/lib.ts";
+import { cx, type IconComponent, lockedText, mergeClasses } from "../common/lib.ts";
 import { slideMotion } from "../parts/transitions.ts";
 import { useKeepInView } from "../parts/use-keep-in-view.ts";
 import { selectedOf, useSelectedSpot } from "@ui/base-web/selected-spot";
 
-export type TabOption<Value extends string = string> = {
+export type TabItem<Value extends string = string> = {
   value: Value;
   label: string;
   icon?: IconComponent;
-  /** 写在文字后面的数量 */
-  count?: number;
+  /** 写在文字后面，一般放 Badge，例如这一页有几项 */
+  badge?: ReactNode;
   disabled?: boolean;
 };
 
@@ -21,15 +20,22 @@ export type TabsProps<Value extends string> = {
   /** 读屏念的名称，例如“项目资料” */
   label: string;
   /** 2 到 7 个 */
-  options: readonly TabOption<Value>[];
-  /** 当前的一页。它已经不在 options 里时，算第一个没禁用的 */
+  items: readonly TabItem<Value>[];
+  /** 当前的一页。它已经不在 items 里时，算第一个没禁用的 */
   value: NoInfer<Value>;
   /** 能不能换由页面决定：不改 value，下划线和内容都不会动 */
   onValueChange: (value: Value) => void;
   /** 当前这一页的内容。内容放在别处时不传 */
   children?: ReactNode;
-  /** 只用来排布 */
   className?: string;
+  classNames?: {
+    /** 一排标签，左右要留白写在这里，例如 mx-6 */
+    list?: string;
+    /** 一个标签 */
+    item?: string;
+    /** 下面的内容 */
+    content?: string;
+  };
 };
 
 const line = "absolute bottom-0 h-0.5 bg-ui-border-selected forced-colors:bg-[Highlight]";
@@ -40,30 +46,36 @@ const line = "absolute bottom-0 h-0.5 bg-ui-border-selected forced-colors:bg-[Hi
  */
 export function Tabs<Value extends string>({
   label,
-  options,
+  items,
   value,
   onValueChange,
   children,
   className,
+  classNames,
 }: TabsProps<Value>) {
   const scroller = useRef<HTMLDivElement>(null);
-  const current = selectedOf(options, value);
+  const current = selectedOf(items, value);
   useKeepInView(scroller, "[data-selected]", current);
   const spot = useSelectedSpot(scroller, current);
   return (
     <BaseTabs.Root
       value={current}
       onValueChange={(next: Value) => next !== current && onValueChange(next)}
-      className={cx("flex min-h-0 min-w-0 flex-col", className)}
+      className={mergeClasses("flex min-h-0 min-w-0 flex-col", className)}
     >
       {/* 下面的线盖在滚动的一层外面画，下划线才能压在它上面 */}
-      <div className="relative isolate shrink-0 after:absolute after:inset-x-0 after:bottom-0 after:-z-1 after:border-b after:border-ui-border-subtle">
+      <div
+        className={mergeClasses(
+          "relative isolate shrink-0 after:absolute after:inset-x-0 after:bottom-0 after:-z-1 after:border-b after:border-(--ui-divider)",
+          classNames?.list,
+        )}
+      >
         <BaseTabs.List
           ref={scroller}
           aria-label={label}
           className="relative flex gap-1 overflow-x-auto [scrollbar-width:none] motion-safe:scroll-smooth"
         >
-          {options.map(({ value: own, label: text, icon: Icon, count, disabled }) => {
+          {items.map(({ value: own, label: text, icon: Icon, badge, disabled }) => {
             const selected = own === current;
             return (
               <BaseTabs.Tab
@@ -73,11 +85,12 @@ export function Tabs<Value extends string>({
                 // 当前那一页不在了时，第一个看着是选中的，Base UI 不当成换了
                 onClick={() => own === current && own !== value && onValueChange(own)}
                 data-selected={selected || undefined}
-                className={cx(
+                className={mergeClasses(
                   "group/tab relative flex min-h-10 shrink-0 cursor-default items-center py-1 text-ui-sm whitespace-nowrap outline-none select-none",
                   disabled
                     ? "text-ui-text-disabled"
                     : cx(selected ? "text-ui-brand-text" : "text-ui-text-secondary", lockedText),
+                  classNames?.item,
                 )}
               >
                 <span
@@ -86,18 +99,18 @@ export function Tabs<Value extends string>({
                     !disabled &&
                       !selected &&
                       "transition-colors duration-ui-fast group-hover/tab:bg-ui-bg-hover group-active/tab:bg-ui-bg-pressed",
-                    selected ? "font-semibold" : "font-medium",
+                    selected ? "font-ui-semibold" : "font-ui-medium",
                   )}
                 >
                   {Icon && <Icon size={16} className="shrink-0" />}
                   {/* 先占住加粗后的宽度，换过去时旁边的不会挪 */}
                   <span
                     data-text={text}
-                    className="after:invisible after:block after:h-0 after:overflow-hidden after:font-semibold after:content-[attr(data-text)]"
+                    className="after:invisible after:block after:h-0 after:overflow-hidden after:font-ui-semibold after:content-[attr(data-text)]"
                   >
                     {text}
                   </span>
-                  {count !== undefined && <Badge type="muted" value={count} max={Infinity} />}
+                  {badge}
                 </span>
                 {selected && !spot && <span className={cx(line, "inset-x-0")} />}
               </BaseTabs.Tab>
@@ -116,7 +129,10 @@ export function Tabs<Value extends string>({
         <BaseTabs.Panel
           key={current}
           value={current}
-          className="relative flex min-h-0 flex-1 flex-col rounded-ui-xs outline-ui-border-focus focus-visible:outline-2"
+          className={mergeClasses(
+            "relative flex min-h-0 flex-1 flex-col rounded-ui-xs outline-ui-border-focus focus-visible:outline-2",
+            classNames?.content,
+          )}
         >
           {children}
         </BaseTabs.Panel>

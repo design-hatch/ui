@@ -20,21 +20,21 @@ export function OptionPanelDemo() {
   return (
     <>
       <Row label="选项">
-        <div className="grid w-full max-w-180 grid-cols-2 gap-2 rounded-ui-lg bg-ui-bg-surface p-3">
+        <div className="grid w-full max-w-180 grid-cols-2 gap-2 rounded-ui-lg bg-ui-bg-surface ground-ui-surface p-3">
           <OptionItem>选项文字</OptionItem>
           <OptionItem {...active}>停着的一项</OptionItem>
           <OptionItem {...selected}>已选</OptionItem>
           <OptionItem {...disabled}>禁用</OptionItem>
-          <OptionItem icon={Globe} detail="补充说明">
+          <OptionItem icon={Globe} description="补充说明">
             带图标和补充
           </OptionItem>
-          <OptionItem icon={Globe} detail="补充说明" {...active}>
+          <OptionItem icon={Globe} description="补充说明" {...active}>
             停着，带图标和补充
           </OptionItem>
-          <OptionItem icon={Globe} detail="补充说明" {...selected}>
+          <OptionItem icon={Globe} description="补充说明" {...selected}>
             一段很长、放不下的选项文字，后面用省略号代替，不换行
           </OptionItem>
-          <OptionItem icon={Globe} detail="补充说明" {...disabled} {...selected}>
+          <OptionItem icon={Globe} description="补充说明" {...disabled} {...selected}>
             已选但禁用
           </OptionItem>
         </div>
