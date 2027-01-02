@@ -174,6 +174,7 @@
 - 文档标签的右键菜单用 `menu`，拿到的是点在哪个标签上。
 - 菜单、按钮、工具栏和命令面板里各项的 `shortcut` 只是写出来，按键用 `useShortcut()` 另外接。搜索框、前进后退、打开命令面板的那一个，写了就能按。
 - 侧边栏由 `SidebarGroup` 和 `SidebarItem` 拼成：一直看得到的主导航放 `pinned`，其余的放在里面一起滚动。收成图标栏时，项、组和徽标自己换样子；自己写的部件用 `useSidebarCollapsed()` 判断。
+- Windows 的 `TitleBar` 放不下时自己一级一级地收，不用看窗口多宽：标题截短，`children` 里的 `SearchField` 收窄、收成图标，`leading` 里的 `MenuBar` 收成一个按钮，关闭窗口这三个按钮一直在。收成图标的搜索框还是同一个输入框，快捷键、`ref.focus()` 照旧，光标进去就展开。搜索框的宽度写在它自己身上，外面不再包一层定宽的。
 - 对话框的按钮放 `actions`，用 `ActionRow` 排：提交的写 `DialogSubmit`，点了执行 `onSubmit`；别的写 `DialogClose`。转圈、等结果时锁住由它们自己做。`DialogSubmit` 写了 `variant="danger"` 的，焦点先停在“取消”上，回车也等于取消。
 - 对话框里的必填由页面判断：`onSubmit` 里把报错交给输入框的 `error`，再返回 `false`，对话框留着，焦点停到第一个出错的格子。
 - 多行文本的框里还能放东西：`header` 在文字上面，`footer` 在下面，写了 `grow` 就跟着内容变高。

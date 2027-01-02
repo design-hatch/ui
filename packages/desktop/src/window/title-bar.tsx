@@ -7,6 +7,7 @@ import { cx, dragArea, mergeClasses, noDrag } from "../common/lib.ts";
 import { useDragRegion, usePlatform, usePopupContainer } from "../common/platform.tsx";
 import type { Shortcut } from "../common/shortcut.ts";
 import { useShortcut } from "../common/use-shortcut.ts";
+import { TitleBarMenu, TitleBarSearch, useTitleBarRoom } from "../parts/title-bar-room.ts";
 import { WindowControls } from "./window-controls.tsx";
 
 export type TitleBarProps = {
@@ -14,10 +15,10 @@ export type TitleBarProps = {
   title?: ReactNode;
   /**
    * 左边，标题前面：前进后退用 BackForward，Windows 上还有应用图标和菜单栏。
-   * macOS 的圆钮已经留好位置，应用图标和菜单栏不放进来
+   * macOS 的圆钮已经留好位置，应用图标和菜单栏不放进来。Windows 上放不下时，MenuBar 收成一个按钮
    */
   leading?: ReactNode;
-  /** 正中间，例如搜索框。宽度写在它自己身上，窗口窄了它先收 */
+  /** 正中间，例如搜索框。宽度写在它自己身上，窗口窄了它先收窄。Windows 上再放不下时，SearchField 收成一个图标 */
   children?: ReactNode;
   /** 右边的按钮，例如通知、设置。窗口失去焦点时 IconButton 自己变浅 */
   trailing?: ReactNode;
@@ -29,7 +30,9 @@ export type TitleBarProps = {
 
 /**
  * 标题栏 TitleBar：空白处能拖动窗口，双击缩放。放进 WindowFrame 的 titleBar。
- * macOS 上 md 的标题在正中，lg 的在左边。macOS 有侧边栏的窗口不用它
+ * macOS 上 md 的标题在正中，lg 的在左边。macOS 有侧边栏的窗口不用它。
+ * Windows 上按里面的东西实际多宽，一级一级地收：标题截短，搜索框收窄、收成图标，菜单收成按钮，
+ * 窗口按钮一直都在
  */
 export function TitleBar({
   title,
@@ -45,6 +48,7 @@ export function TitleBar({
   /** macOS 只有标题时，标题放正中间 */
   const titleCentered = mac && !tall && !children;
   const centered = titleCentered ? !!title : !!children;
+  const { fit, foldable, iconic, refs, menuSlot, searchSlot } = useTitleBarRoom(!mac, !!title);
 
   const name = title && (
     <span
@@ -52,6 +56,7 @@ export function TitleBar({
         "truncate text-ui-sm font-ui-semibold text-ui-text-primary in-data-window-inactive:text-ui-text-disabled",
         // 和菜单、前进后退同一行时，先让它截短
         titleCentered ? "min-w-0" : "w-0 flex-1",
+        fit.untitled ? "hidden" : foldable && "min-w-9",
         classNames?.title,
       )}
     >
@@ -59,11 +64,14 @@ export function TitleBar({
     </span>
   );
   const tools = leading && (
-    <div className={cx("flex shrink-0 items-center gap-2", noDrag)}>{leading}</div>
+    <div ref={refs.leading} className={cx("flex shrink-0 items-center gap-2", noDrag)}>
+      <TitleBarMenu value={menuSlot}>{leading}</TitleBarMenu>
+    </div>
   );
   return (
     <header
       {...useDragRegion()}
+      ref={refs.bar}
       data-title-bar=""
       className={mergeClasses(
         "flex shrink-0 items-center select-none",
@@ -84,27 +92,64 @@ export function TitleBar({
       ) : (
         <>
           {mac && <WindowControls />}
-          {/* 最窄是菜单和前进后退的宽，窗口窄时中间的先收 */}
-          <div className="flex min-w-min flex-1 items-center gap-2">
+          {/* 最窄是菜单和前进后退的宽，窗口窄时中间的先收。都收了还不够才裁它 */}
+          <div
+            className={cx(
+              "flex items-center gap-2",
+              fit.cut ? "min-w-0 flex-[1_9999_auto] overflow-x-clip" : "min-w-min flex-1",
+            )}
+          >
             {tools}
             {name}
           </div>
-          {children && <div className={cx("flex min-w-0 *:min-w-0", noDrag)}>{children}</div>}
+          {children && (
+            <div
+              ref={refs.center}
+              className={cx(
+                "flex",
+                // 收成图标以后和右边的按钮排在一起，隔 8
+                iconic ? cx("shrink-0", tall && "-mr-2") : "min-w-0 *:min-w-0",
+                fit.cut && !fit.search && "w-0 overflow-x-clip",
+                noDrag,
+              )}
+            >
+              <TitleBarSearch value={searchSlot}>{children}</TitleBarSearch>
+            </div>
+          )}
         </>
       )}
       <div
+        ref={refs.right}
         className={cx(
-          "flex min-w-fit items-center justify-end self-stretch",
+          "flex items-center justify-end self-stretch",
+          fit.cut && !fit.bare ? "min-w-0" : "min-w-fit",
           // 两边一样宽，中间的才在正中。按钮不能被长标题挤掉，所以最窄是它自己的宽
-          centered && "flex-1",
+          centered && !fit.search && !fit.cut && "flex-1",
           !mac && "gap-2",
         )}
       >
         {trailing && (
-          <div className={cx("flex items-center", !mac && "gap-2", noDrag)}>{trailing}</div>
+          <div
+            className={cx(
+              noDrag,
+              fit.bare ? "invisible absolute" : fit.cut && "min-w-0 overflow-x-clip",
+            )}
+          >
+            <div ref={refs.trailing} className={cx("flex w-max items-center", !mac && "gap-2")}>
+              {trailing}
+            </div>
+          </div>
         )}
         {!mac && <WindowControls className="self-stretch" />}
       </div>
+      {/* 看一个图标按钮多宽：应用可以改控件的高，所以不写死 */}
+      {!mac && (
+        <span
+          ref={refs.button}
+          aria-hidden
+          className="invisible absolute w-(--height-ui-control-sm)"
+        />
+      )}
     </header>
   );
 }

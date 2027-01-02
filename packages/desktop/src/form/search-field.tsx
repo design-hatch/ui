@@ -6,10 +6,12 @@ import { rememberPlace } from "@ui/base-web/focus-return";
 import { Search } from "lucide-react";
 import { type ComponentProps, use, useImperativeHandle, useRef, useState } from "react";
 import { Kbd } from "../basic/kbd.tsx";
-import { cx, mergeClasses } from "../common/lib.ts";
+import { cx, layer, layerHover, mergeClasses, titleBarDim } from "../common/lib.ts";
+import { Tooltip } from "../feedback/tooltip.tsx";
 import { ClearButton, clearInput } from "../parts/clear-button.tsx";
 import { fieldBox, fieldIcon, fieldInput, focusFieldInput } from "../parts/field-box.ts";
 import { FoldedSearch } from "../parts/folded-search.ts";
+import { TitleBarSearch, useFoldedSearch } from "../parts/title-bar-room.ts";
 import { usePlatform } from "../common/platform.tsx";
 import { ariaShortcut, type Shortcut } from "../common/shortcut.ts";
 import { useShortcut } from "../common/use-shortcut.ts";
@@ -34,7 +36,19 @@ export type SearchFieldProps = Omit<
 
 type InputDetails = Parameters<NonNullable<SearchFieldProps["onValueChange"]>>[1];
 
-/** 搜索框 SearchField：输入后立刻筛选，用 onValueChange，不需要按钮。ref 是里面的 <input> */
+/** Windows 的标题栏放不下时，和 ghost 的图标按钮一个样子。使用者写的宽不算 */
+const ICON = cx(
+  "relative flex h-ui-control-sm items-center justify-center rounded-ui-md text-ui-text-secondary",
+  layer,
+  layerHover,
+  titleBarDim,
+);
+const ICON_WIDTH = "max-w-(--height-ui-control-sm) min-w-(--height-ui-control-sm)";
+
+/**
+ * 搜索框 SearchField：输入后立刻筛选，用 onValueChange，不需要按钮。ref 是里面的 <input>。
+ * 放在 Windows 的 TitleBar 正中间，放不下时收成一个图标，光标进来再展开
+ */
 export function SearchField({
   placeholder,
   shortcut,
@@ -60,6 +74,10 @@ export function SearchField({
   const [composing, setComposing] = useState<string | null>(null);
   const details = useRef<InputDetails>(undefined);
 
+  const box = useRef<HTMLDivElement>(null);
+  const inTitleBar = use(TitleBarSearch) !== null;
+  const iconic = useFoldedSearch(box, input);
+
   const folded = use(FoldedSearch);
   useShortcut(
     shortcut,
@@ -74,17 +92,24 @@ export function SearchField({
     if (!back.current?.()) input.current?.blur();
   };
 
-  return (
+  const field = (
     <div
-      onMouseDown={focusFieldInput}
-      className={mergeClasses(
-        fieldBox({ size: "md", disabled, readOnly }),
-        // 标题栏里窗口窄时先收它，放不下的快捷键裁掉，不伸到旁边的按钮上
-        "gap-2 overflow-clip pr-2",
-        className,
-      )}
+      ref={box}
+      // 收成图标时和按钮一样，松开才算
+      onMouseDown={iconic ? (event) => event.preventDefault() : focusFieldInput}
+      onClick={iconic ? () => input.current?.focus() : undefined}
+      className={
+        iconic
+          ? mergeClasses(ICON, disabled && "text-ui-text-disabled", className, ICON_WIDTH)
+          : mergeClasses(
+              fieldBox({ size: "md", disabled, readOnly }),
+              // 标题栏里窗口窄时先收它，放不下的快捷键裁掉，不伸到旁边的按钮上
+              "gap-2 overflow-clip pr-2",
+              className,
+            )
+      }
     >
-      <Search size={16} className={fieldIcon(disabled)} />
+      <Search size={16} className={iconic ? "shrink-0" : fieldIcon(disabled)} />
       <Input
         aria-label={placeholder}
         aria-keyshortcuts={ariaShortcut(shortcut, usePlatform())}
@@ -130,9 +155,15 @@ export function SearchField({
           event.stopPropagation();
           clearInput(event.currentTarget);
         }}
-        className={mergeClasses("peer", fieldInput, classNames?.input)}
+        // 收成图标时看不见，但是还在：快捷键、Tab 和读屏照样走得到，光标一进来就展开
+        className={mergeClasses(
+          "peer",
+          fieldInput,
+          classNames?.input,
+          iconic && "absolute inset-0 size-full cursor-default opacity-0",
+        )}
       />
-      {shortcut && (
+      {shortcut && !iconic && (
         <Kbd
           shortcut={shortcut}
           type="plain"
@@ -144,5 +175,16 @@ export function SearchField({
       )}
       {!disabled && !readOnly && <ClearButton className="peer-placeholder-shown:hidden" />}
     </div>
+  );
+  if (!inTitleBar) return field;
+  return (
+    <Tooltip
+      label={rest["aria-label"] ?? placeholder}
+      shortcut={shortcut}
+      placement="bottom"
+      disabled={!iconic}
+    >
+      {field}
+    </Tooltip>
   );
 }
