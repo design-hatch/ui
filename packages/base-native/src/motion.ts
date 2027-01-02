@@ -58,18 +58,6 @@ export type PresenceTimingResult = {
   easing: MotionEasing;
 };
 
-/** 出现或离开这一下用的时长和缓动，直接传给 withTiming。离开比出现快一档：normal 用 fast，slow 用 normal */
-export function presenceTiming(
-  { duration, easing }: MotionConfig,
-  speed: PresenceSpeed,
-  visible: boolean,
-): PresenceTimingResult {
-  if (visible) return { duration: duration[speed], easing: easing.enter };
-
-  const leaveSpeed = speed === "slow" ? "normal" : "fast";
-  return { duration: duration[leaveSpeed], easing: easing.exit };
-}
-
 export type Presence = {
   /** 要不要渲染：离开的动画放完才变成 false */
   mounted: boolean;
@@ -95,7 +83,7 @@ export type PresenceOptions = {
 };
 
 /** createMotion 返回的一份动效。基础库里要放动画的部件都收它，例如 Overlay 的 motion 参数 */
-export type Motion = MotionConfig & {
+export type Motion = {
   /**
    * 原地变化，例如开关的圆钮滑到新位置、松手后归位：用 standard 缓动走到 to，speed 默认 normal。
    * 返回值交给 shared value 的 set。是 worklet，手势回调里也能直接调用
@@ -106,36 +94,59 @@ export type Motion = MotionConfig & {
    * 离开比出现快一档；离开的动画放完 mounted 才变成 false
    */
   usePresence: (visible: boolean, options?: PresenceOptions) => Presence;
+  /**
+   * 出现或离开这一下用的时长和缓动，直接传给 withTiming，给不用 usePresence、自己写动画的部件。
+   * 离开比出现快一档：normal 用 fast，slow 用 normal
+   */
+  presenceTiming: (speed: PresenceSpeed, visible: boolean) => PresenceTimingResult;
 };
 
 /**
- * 收下组件库的时长和缓动，返回按这些数值计时的 move 和 usePresence。
+ * 收下组件库的时长和缓动，返回按这些数值计时的 move、usePresence 和 presenceTiming。
  * 组件库在模块最外层调用一次，不要写在组件里：返回的 usePresence 是 hook，每次渲染都得是同一个
  */
-export function createMotion(config: MotionConfig): Motion {
-  const { duration, easing } = config;
-
+export function createMotion({ duration, easing }: MotionConfig): Motion {
   function move(to: number, speed: MotionSpeed = "normal") {
     "worklet";
     return withTiming(to, { duration: duration[speed], easing: easing.standard });
   }
 
+  function presenceTiming(speed: PresenceSpeed, visible: boolean): PresenceTimingResult {
+    if (visible)
+      return {
+        duration: duration[speed],
+        easing: easing.enter,
+      };
+
+    return {
+      duration: duration[speed === "slow" ? "normal" : "fast"],
+      easing: easing.exit,
+    };
+  }
+
+  // 渲不渲染不能直接看 visible：一变成 false 就卸载的话，离开的动画没东西可放。所以另外记一个 mounted
   function usePresence(
     visible: boolean,
     { speed = "normal", ready = true }: PresenceOptions = {},
   ): Presence {
     const [mounted, setMounted] = useState(visible);
+    // 动画走到哪了。从 0 开始，所以一挂载就 visible 的也会放一遍出现的动画
     const progress = useSharedValue(0);
+    // 渲染时直接改，React 会马上带着新值重新渲染；放进 useEffect 要晚一次渲染
     if (visible && !mounted) setMounted(true);
 
     useEffect(() => {
-      const timing = presenceTiming(config, speed, visible);
+      const timing = presenceTiming(speed, visible);
 
+      // 出现：还没 ready 就先不动，ready 变成 true 时这个 effect 会再跑一次
       if (visible) {
         if (ready) progress.set(withTiming(1, timing));
         return;
       }
 
+      // 离开：从当前位置走回 0，放完再卸载。
+      // 中途又变成 visible 时，这个动画被新的打断，finished 是 false，不会卸载。
+      // 回调跑在界面线程，setMounted 要用 scheduleOnRN 交回 JS 线程执行
       progress.set(
         withTiming(0, timing, (finished) => {
           if (finished) scheduleOnRN(setMounted, false);
@@ -146,5 +157,5 @@ export function createMotion(config: MotionConfig): Motion {
     return { mounted, progress };
   }
 
-  return { duration, easing, move, usePresence };
+  return { move, usePresence, presenceTiming };
 }

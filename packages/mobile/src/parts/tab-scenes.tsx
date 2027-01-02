@@ -9,7 +9,6 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { OverlayScope } from "@ui/base-native/overlay";
-import { presenceTiming } from "@ui/base-native/motion";
 import { motion } from "../common/motion";
 import { sceneDirection } from "./scene-direction";
 
@@ -83,7 +82,7 @@ function Scene({ active, from, to, animated, children }: SceneProps) {
 
   useEffect(() => {
     if (!animated) return;
-    const timing = presenceTiming(motion, "normal", active);
+    const timing = motion.presenceTiming("normal", active);
     // 透明度不跟随“减弱动态效果”：那时也要淡入淡出
     const fade = { ...timing, reduceMotion: ReduceMotion.Never };
     if (active) {

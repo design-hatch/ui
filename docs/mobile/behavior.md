@@ -57,7 +57,7 @@
   - `visible` 变成假：`progress` 用 `exit` 缓动回到 0，放完 `mounted` 才变成假。离开到一半又出现，就从当前的位置接着走，不会先卸载。
   - **离开比出现快一档**：`speed` 是 `normal`（默认）时出现用 `normal`、离开用 `fast`；是 `slow` 时出现用 `slow`、离开用 `normal`。淡入、原位出现的用 `normal`，从屏幕边缘滑入的用 `slow`。
   - `ready` 为假时先不开始出现，用来等窗口显示出来，不然开头几帧看不到。
-- **`duration`、`easing`**：传进来的数值原样带着，给基础库里的部件和组件库自己写动画时用。
+- **`presenceTiming(speed, visible)`**：出现或离开这一下用的时长和缓动，直接传给 `withTiming`，给不用 `usePresence`、自己写动画的部件。快慢的规则和 `usePresence` 一样。
 
 另外：
 

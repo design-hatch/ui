@@ -2,7 +2,6 @@ import { type ReactNode, useEffect, useState } from "react";
 import { StyleSheet } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { presenceTiming } from "@ui/base-native/motion";
 import { motion } from "../common/motion";
 
 export type CrossfadeProps = {
@@ -80,12 +79,12 @@ function Layer({ phase, onGone, children }: LayerProps) {
   useEffect(() => {
     if (phase === "leave") {
       progress.set(
-        withTiming(0, presenceTiming(motion, "normal", false), (finished) => {
+        withTiming(0, motion.presenceTiming("normal", false), (finished) => {
           if (finished && onGone) scheduleOnRN(onGone);
         }),
       );
     } else if (phase === "enter") {
-      progress.set(withTiming(1, presenceTiming(motion, "normal", true)));
+      progress.set(withTiming(1, motion.presenceTiming("normal", true)));
     }
     // onGone 每次渲染都可能是新的，不能让它把动画从头再放一遍
   }, [phase, progress]);
