@@ -55,7 +55,10 @@ export function ProgressRing({ onRetry, className, ...progress }: ProgressRingPr
     >
       <circle
         {...RING}
-        className={cx("text-(color:--ui-track-bg) forced-colors:opacity-30", forced)}
+        className={cx(
+          "text-(color:--ui-track-bg,var(--color-ui-bg-sunken)) forced-colors:opacity-30",
+          forced,
+        )}
       />
       <circle
         {...RING}

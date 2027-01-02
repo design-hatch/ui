@@ -8,7 +8,7 @@ const pill = "h-4 min-w-4 px-1.5";
 const TONES = {
   error: { box: "bg-ui-error-solid text-ui-error-on-solid", dot: "bg-ui-error-solid" },
   neutral: {
-    box: "bg-(--ui-neutral-bg) text-ui-text-secondary",
+    box: "bg-(--ui-neutral-bg,var(--color-ui-bg-sunken)) text-ui-text-secondary",
     dot: "bg-ui-text-disabled",
   },
 };

@@ -119,7 +119,7 @@ export function Slider<Value extends number | SliderRange>({
         className="in-[fieldset:disabled]:pointer-events-none"
       >
         <BaseSlider.Control className="group/track flex h-4 touch-none items-center select-none">
-          <BaseSlider.Track className="h-1 w-full rounded-ui-full bg-(--ui-track-bg) forced-colors:bg-[GrayText]">
+          <BaseSlider.Track className="h-1 w-full rounded-ui-full bg-(--ui-track-bg,var(--color-ui-bg-sunken)) forced-colors:bg-[GrayText]">
             <BaseSlider.Indicator
               className={cx(
                 "rounded-ui-full",
