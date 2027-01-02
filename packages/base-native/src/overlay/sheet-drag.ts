@@ -155,13 +155,15 @@ export function useSheetDrag({
     },
     onDeactivate: (event) => {
       "worklet";
-      const close = shouldClose({
+      // 被系统打断时也会走到这里，不是使用者松的手，只归位
+      const released = !event.canceled;
+      const far = shouldClose({
         distance: outward(edge, event.translationX, event.translationY) - taken.get(),
         // 用力把列表甩回顶上不算甩面板，这时只看拖了多远
         velocity: scrolled.get() ? 0 : outward(edge, event.velocityX, event.velocityY),
         size: size.get(),
       });
-      if (close) scheduleOnRN(release);
+      if (released && far) scheduleOnRN(release);
       else dragged.set(move(0));
     },
   });
