@@ -123,6 +123,7 @@ export default {
     "text",
     "use-leave-guard",
     "use-progress",
+    "use-scrolled",
     "use-sides",
   ],
 } as const satisfies Catalog;

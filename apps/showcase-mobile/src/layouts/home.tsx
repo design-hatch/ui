@@ -10,7 +10,7 @@ import { PhotoCard } from "../components/photo-card";
 import { SectionHeader } from "@ui/mobile/section-header";
 import { SkeletonBlock, SkeletonGroup } from "@ui/mobile/skeleton";
 import { TopBar } from "@ui/mobile/top-bar";
-import { useScrolled } from "@ui/base-native/scrolled";
+import { useScrolled } from "@ui/mobile/use-scrolled";
 import { TAB_BAR_SPACE, useSides } from "@ui/mobile/use-sides";
 import { TextButton } from "@ui/mobile/text-button";
 import { BellIcon } from "../sample-icons";

@@ -10,7 +10,7 @@ import { CloseIcon, SearchIcon, TrashIcon } from "@ui/mobile/icons";
 import { type IconComponent, useColor } from "@ui/mobile/lib";
 import { ListItem } from "@ui/mobile/list";
 import { TopBar } from "@ui/mobile/top-bar";
-import { useScrolled } from "@ui/base-native/scrolled";
+import { useScrolled } from "@ui/mobile/use-scrolled";
 import { TAB_BAR_SPACE } from "@ui/mobile/use-sides";
 import { SelectBar } from "../components/action-bars";
 import {

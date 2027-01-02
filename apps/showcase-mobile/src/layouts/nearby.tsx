@@ -3,7 +3,7 @@ import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PhotoCard } from "../components/photo-card";
 import { TopBar, TopBarBack } from "@ui/mobile/top-bar";
-import { useScrolled } from "@ui/base-native/scrolled";
+import { useScrolled } from "@ui/mobile/use-scrolled";
 import { useSides } from "@ui/mobile/use-sides";
 import type { Activity } from "./activities";
 import { LoadFailed } from "./load-failed";

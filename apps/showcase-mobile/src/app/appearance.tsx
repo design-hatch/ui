@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { ListGroup, ListItem } from "@ui/mobile/list";
 import { TopBar, TopBarBack } from "@ui/mobile/top-bar";
-import { useScrolled } from "@ui/base-native/scrolled";
+import { useScrolled } from "@ui/mobile/use-scrolled";
 import { useSides } from "@ui/mobile/use-sides";
 import { MoonIcon, SmartphoneIcon, SunIcon } from "../sample-icons";
 import { setThemeChoice, type ThemeChoice, useThemeChoice } from "../theme";

@@ -28,7 +28,6 @@
 | `text-input` | `Input`，类型 `InputInstance`                                               |
 | `overlay`    | `Overlay`、`OverlayScope`                                                   |
 | `sheet-drag` | `useSheetDrag`、`useSheetList`，类型 `SheetList`                            |
-| `scrolled`   | `useScrolled`                                                               |
 | `image-load` | `useImageLoad`                                                              |
 
 `packages/base-native/examples/` 里是主要接口的用法示例，只做类型检查，不打进包。
@@ -210,12 +209,6 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 能停在三档的面板 `SnapSheet` 不用它，那是另一种手势。
 
 测试：`test/sheet-release.test.ts`。
-
-### 滚过没有
-
-文件：`scrolled.ts`。
-
-`useScrolled` 返回滚过一段没有，只在跨过那一下才重新渲染；换掉滚动的内容时调用 `reset`。组件库的 `Page` 已经用上了，自己拼滚动页面时才用。
 
 ### 图片加载
 
@@ -434,6 +427,13 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 - 页面用 `PageBars` 把上面那一块、下面那一块分别包起来，各传各的：上面传 `scrolled`，下面传 `covering`。
 - 栏用 `usePageBars` 读。使用方自己传了 `scrolled` 或 `covering` 的以传的为准；外面没有 `PageBars` 时两样都是 `undefined`，栏当作没滚过、下面没有内容。
 - 只管这两样。标题怎么淡入、底色是什么由组件画。
+
+### 滚过没有
+
+文件：`common/use-scrolled.ts`，对外是 `@ui/mobile/use-scrolled`。`Page` 已经用上了，自己拼滚动页面时才用。
+
+- 滚过的距离超过 `after` 才算，默认 0。只在跨过那一下才重新渲染。
+- 滚动区换成新的一个时调用 `reset`：新的从顶上开始，但不会触发 `onScroll`。`reset` 只改结果，不滚动内容；滚动区还是同一个时不要调用，不然内容还在下面，顶部栏却变回没滚过的样子。
 
 ### 容器告诉内容的三件事
 

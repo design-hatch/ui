@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { IconButton } from "@ui/mobile/icon-button";
 import { PlusIcon } from "@ui/mobile/icons";
 import { TopBar, TopBarBack } from "@ui/mobile/top-bar";
-import { useScrolled } from "@ui/base-native/scrolled";
+import { useScrolled } from "@ui/mobile/use-scrolled";
 import { useSides } from "@ui/mobile/use-sides";
 import { PictureCard } from "../components/picture-card";
 

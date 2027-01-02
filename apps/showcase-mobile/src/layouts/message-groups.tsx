@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FlatList, type FlatListSection } from "@ui/mobile/flat-list";
 import { IconButton } from "@ui/mobile/icon-button";
 import { LargeTitle, TopBar, TopBarBack } from "@ui/mobile/top-bar";
-import { useScrolled } from "@ui/base-native/scrolled";
+import { useScrolled } from "@ui/mobile/use-scrolled";
 import { MediaItem } from "../components/media-item";
 import { SquarePenIcon } from "../sample-icons";
 import { Initial } from "./list-leading";

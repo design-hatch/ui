@@ -8,7 +8,7 @@ import { IconButton } from "@ui/mobile/icon-button";
 import { InboxIcon, SearchIcon, TrashIcon } from "@ui/mobile/icons";
 import { Text } from "@ui/mobile/text";
 import { TopBar } from "@ui/mobile/top-bar";
-import { useScrolled } from "@ui/base-native/scrolled";
+import { useScrolled } from "@ui/mobile/use-scrolled";
 import { DrawerEntry } from "../components/drawer-entry";
 import { MediaItem } from "../components/media-item";
 import { CalendarIcon, FolderIcon, HouseIcon, MenuIcon, SettingsIcon } from "../sample-icons";

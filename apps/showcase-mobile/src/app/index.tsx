@@ -8,7 +8,7 @@ import { SectionHeader } from "@ui/mobile/section-header";
 import { SegmentedControl } from "@ui/mobile/segmented-control";
 import { Text } from "@ui/mobile/text";
 import { TopBar } from "@ui/mobile/top-bar";
-import { useScrolled } from "@ui/base-native/scrolled";
+import { useScrolled } from "@ui/mobile/use-scrolled";
 import { useSides } from "@ui/mobile/use-sides";
 import { ChevronRightIcon } from "@ui/mobile/icons";
 import { TextButton } from "@ui/mobile/text-button";

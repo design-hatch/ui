@@ -13,7 +13,7 @@ import { SectionHeader } from "@ui/mobile/section-header";
 import { SkeletonBlock, SkeletonGroup } from "@ui/mobile/skeleton";
 import { Tabs } from "@ui/mobile/tabs";
 import { TopBar, TopBarBack } from "@ui/mobile/top-bar";
-import { useScrolled } from "@ui/base-native/scrolled";
+import { useScrolled } from "@ui/mobile/use-scrolled";
 import { useSides } from "@ui/mobile/use-sides";
 import { IconButton } from "@ui/mobile/icon-button";
 import { ArrowUpLeftIcon, SearchXIcon } from "../sample-icons";

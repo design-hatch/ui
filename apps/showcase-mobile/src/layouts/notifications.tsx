@@ -9,7 +9,7 @@ import { type IconComponent, useColor } from "@ui/mobile/lib";
 import { ListRow } from "@ui/mobile/list";
 import { Text } from "@ui/mobile/text";
 import { TopBar, TopBarBack } from "@ui/mobile/top-bar";
-import { useScrolled } from "@ui/base-native/scrolled";
+import { useScrolled } from "@ui/mobile/use-scrolled";
 import { TextButton } from "@ui/mobile/text-button";
 import { CalendarClockIcon, CheckCheckIcon, HeadsetIcon, ShieldCheckIcon } from "../sample-icons";
 import { Initial } from "./list-leading";

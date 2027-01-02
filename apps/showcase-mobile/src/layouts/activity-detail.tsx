@@ -20,7 +20,7 @@ import { SectionHeader } from "@ui/mobile/section-header";
 import { Tag, type TagTone } from "@ui/mobile/tag";
 import { Text } from "@ui/mobile/text";
 import { TopBar, TopBarBack } from "@ui/mobile/top-bar";
-import { useScrolled } from "@ui/base-native/scrolled";
+import { useScrolled } from "@ui/mobile/use-scrolled";
 import { useSides } from "@ui/mobile/use-sides";
 import { TextButton } from "@ui/mobile/text-button";
 import { Button } from "@ui/mobile/button";

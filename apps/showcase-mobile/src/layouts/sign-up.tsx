@@ -13,7 +13,7 @@ import { SelectField } from "@ui/mobile/select-field";
 import { Steps } from "@ui/mobile/steps";
 import { TextField } from "@ui/mobile/text-field";
 import { TopBar, TopBarBack } from "@ui/mobile/top-bar";
-import { useScrolled } from "@ui/base-native/scrolled";
+import { type Scrolled, useScrolled } from "@ui/mobile/use-scrolled";
 import { useSides } from "@ui/mobile/use-sides";
 import { TextButton } from "@ui/mobile/text-button";
 import { DoubleActionBar, InfoActionBar } from "../components/action-bars";
@@ -228,8 +228,6 @@ export function SignUpPage({
   );
 }
 
-type Scroll = ReturnType<typeof useScrolled>["onScroll"];
-
 /** 步骤条下面的部分：内容滚动，操作栏固定，弹出键盘时跟着上移 */
 function Body({
   bar,
@@ -238,7 +236,7 @@ function Body({
   children,
 }: {
   bar: ReactNode;
-  onScroll: Scroll;
+  onScroll: Scrolled["onScroll"];
   /** 操作栏往上叠了多少 */
   overlap?: number;
   children: ReactNode;
@@ -274,7 +272,7 @@ function DateStep({
 }: Pick<SignUpPageProps, "activity" | "today"> & {
   date: Date;
   onChange: (date: Date) => void;
-  onScroll: Scroll;
+  onScroll: Scrolled["onScroll"];
   onNext: () => void;
 }) {
   return (
@@ -317,7 +315,7 @@ function PersonStep({
 }: {
   form: SignUpForm;
   onChange: (patch: Partial<SignUpForm>) => void;
-  onScroll: Scroll;
+  onScroll: Scrolled["onScroll"];
   onPrevious: () => void;
   onNext: () => void;
 }) {

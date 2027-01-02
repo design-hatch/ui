@@ -12,7 +12,7 @@ import { Stat, StatGroup } from "@ui/mobile/stat";
 import { Tabs } from "@ui/mobile/tabs";
 import { Text } from "@ui/mobile/text";
 import { TopBar, TopBarBack } from "@ui/mobile/top-bar";
-import { useScrolled } from "@ui/base-native/scrolled";
+import { useScrolled } from "@ui/mobile/use-scrolled";
 import { useSides } from "@ui/mobile/use-sides";
 import type { Post } from "./home";
 

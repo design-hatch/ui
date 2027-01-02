@@ -16,7 +16,6 @@
     "./motion": "./src/motion.ts",
     "./overlay": "./src/overlay.tsx",
     "./pressable": "./src/pressable.ts",
-    "./scrolled": "./src/scrolled.ts",
     "./sheet-drag": "./src/sheet-drag.ts",
     "./text-input": "./src/text-input.tsx",
     "./toggle": "./src/toggle.ts",

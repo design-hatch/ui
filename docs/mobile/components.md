@@ -69,7 +69,7 @@
 | 反馈 | 骨架屏 SkeletonGroup、SkeletonBlock   | `skeleton.tsx`               |
 | 反馈 | 整页状态 PageState                    | `page-state.tsx`             |
 
-组件在 `packages/mobile/src/`，引用时用包名加文件名，不带分类，例如 `@ui/mobile/button`。表里没有的文件在 `common/` 和 `parts/`：`common/` 里的同样能按包名引用，例如页面外壳 `page`、整页状态的位置 `state-area`、三种环境 `environment`、悬浮的胶囊条 `floating-bar`、`use-leave-guard` 和 `status-bar`，见[装进项目](install.md#页面外壳)；应用自己拼成品时用的零件也在这里，见下面的[不在组件库里的成品](#不在组件库里的成品)；`parts/` 只给组件内部用。
+组件在 `packages/mobile/src/`，引用时用包名加文件名，不带分类，例如 `@ui/mobile/button`。表里没有的文件在 `common/` 和 `parts/`：`common/` 里的同样能按包名引用，例如页面外壳 `page`、整页状态的位置 `state-area`、三种环境 `environment`、悬浮的胶囊条 `floating-bar`、滚过没有 `use-scrolled`、`use-leave-guard` 和 `status-bar`，见[装进项目](install.md#页面外壳)；应用自己拼成品时用的零件也在这里，见下面的[不在组件库里的成品](#不在组件库里的成品)；`parts/` 只给组件内部用。
 
 已在 iOS 和 Android 模拟器上检查过。拆出基础库以后，用正式版在 iPhone 12 Pro Max 上看过；Android 真机（Galaxy S24）只检查过改成包以前的版本。参数改成插槽式以后只在两个模拟器上检查过：展示应用的全部画面，和照[装进项目](install.md)从空的 Expo 项目装起来的正式版，真机还没有重看。宽屏和窄屏只在模拟器上检查过：iPhone Duo 的外屏和内屏，Android 的 320、700 和 950 宽。
 

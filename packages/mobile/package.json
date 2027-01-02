@@ -96,6 +96,7 @@
     "./top-bar": "./src/navigation/top-bar.tsx",
     "./use-leave-guard": "./src/common/use-leave-guard.ts",
     "./use-progress": "./src/common/use-progress.ts",
+    "./use-scrolled": "./src/common/use-scrolled.ts",
     "./use-sides": "./src/common/use-sides.ts",
     "./theme.css": "./src/theme.css",
     "./package.json": "./package.json"

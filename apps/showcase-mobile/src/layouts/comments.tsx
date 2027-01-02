@@ -22,7 +22,7 @@ import { move, usePresence } from "@ui/mobile/motion";
 import { SegmentedControl } from "@ui/mobile/segmented-control";
 import { toast } from "@ui/mobile/toast";
 import { TopBar, TopBarBack } from "@ui/mobile/top-bar";
-import { useScrolled } from "@ui/base-native/scrolled";
+import { useScrolled } from "@ui/mobile/use-scrolled";
 import { useSides } from "@ui/mobile/use-sides";
 import { FlagIcon } from "../sample-icons";
 import { type Report, ReportSheet } from "./report-sheet";

@@ -324,7 +324,7 @@ import { TopBar, TopBarBack } from "@ui/mobile/top-bar";
 | `use-leave-guard` | 离开前先问一声，或者正在提交时不让走。点返回、从左边缘右滑、按 Android 返回键都会拦下来，配合 `Dialog` 用          |
 | `status-bar`      | 状态栏的字跟着明暗变；图铺到屏幕最上边的页面放一个 `PictureStatusBar`，换成白字。不要再用 `expo-status-bar` 的组件 |
 
-内容滚过没有，用基础库 `@ui/base-native/scrolled` 的 `useScrolled`，传给 `TopBar` 的 `scrolled`，不依赖导航库。
+内容滚过没有，用 `@ui/mobile/use-scrolled` 的 `useScrolled`，传给 `TopBar` 的 `scrolled`，不依赖导航库。
 
 最外层的导航在 `src/app/_layout.tsx` 里这样配：
 
@@ -450,6 +450,7 @@ import { useSides } from "@ui/mobile/use-sides";
   | `environment`                                                                  | `@ui/mobile/environment`                                                                                    |
   | `toast`                                                                        | `@ui/mobile/toast`                                                                                          |
   | `sides` 的 `contentSides`                                                      | `@ui/mobile/use-sides` 的 `useSides`                                                                        |
+  | `scrolled` 的 `useScrolled`                                                    | `@ui/mobile/use-scrolled`                                                                                   |
   | `date`                                                                         | `@ui/mobile/date`                                                                                           |
   | `text` 的 `Text`                                                               | `@ui/mobile/text`                                                                                           |
   | `collapse` 的 `Collapse`                                                       | `@ui/mobile/collapse`，不用传 `motion`                                                                      |
@@ -474,7 +475,6 @@ import { useSides } from "@ui/mobile/use-sides";
    | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
    | `haptics`、`keyboard`                            | `@ui/base-native/` 里同名的文件                                                                                                |
    | `date`                                           | `@ui/mobile/date`                                                                                                              |
-   | `use-scrolled`                                   | `@ui/base-native/scrolled`                                                                                                     |
    | `upload-file-item` 的 `formatSize`               | 和 `UploadFileItem` 一样不在包里，见下面第 6 步                                                                                |
    | `field` 的 `FieldRef`                            | `@ui/mobile/text-field`；`field` 对外的是拼表单项的零件，自己拼输入框用里面的 `InputGroup` 加 `@ui/mobile/text` 的 `TextInput` |
    | `bottom-sheet` 的 `MapSheet`、后来的 `map-sheet` | `@ui/mobile/snap-sheet` 的 `SnapSheet`，参数没变                                                                               |

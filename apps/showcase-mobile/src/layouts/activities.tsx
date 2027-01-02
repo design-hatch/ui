@@ -12,7 +12,7 @@ import { Slider } from "@ui/mobile/slider";
 import { Switch } from "@ui/mobile/switch";
 import { Text } from "@ui/mobile/text";
 import { TopBar, TopBarBack } from "@ui/mobile/top-bar";
-import { useScrolled } from "@ui/base-native/scrolled";
+import { useScrolled } from "@ui/mobile/use-scrolled";
 import { useSides } from "@ui/mobile/use-sides";
 import { OptionRow } from "@ui/mobile/option-row";
 import { Button } from "@ui/mobile/button";

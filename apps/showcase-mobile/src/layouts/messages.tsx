@@ -12,7 +12,7 @@ import { PageState } from "@ui/mobile/page-state";
 import { SwipeAction, type SwipeActionProps } from "@ui/mobile/swipe-action";
 import { Text } from "@ui/mobile/text";
 import { TopBar } from "@ui/mobile/top-bar";
-import { useScrolled } from "@ui/base-native/scrolled";
+import { useScrolled } from "@ui/mobile/use-scrolled";
 import { TAB_BAR_SPACE } from "@ui/mobile/use-sides";
 import { MediaItem } from "../components/media-item";
 import { BellIcon, MailOpenIcon, MessageIcon } from "../sample-icons";

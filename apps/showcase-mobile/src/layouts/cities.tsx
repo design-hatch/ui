@@ -7,7 +7,7 @@ import { ListItem } from "@ui/mobile/list";
 import { PageState } from "@ui/mobile/page-state";
 import { SearchField } from "@ui/mobile/search-field";
 import { TopBar, TopBarBack } from "@ui/mobile/top-bar";
-import { useScrolled } from "@ui/base-native/scrolled";
+import { useScrolled } from "@ui/mobile/use-scrolled";
 import { useSides } from "@ui/mobile/use-sides";
 import { SearchXIcon } from "../sample-icons";
 

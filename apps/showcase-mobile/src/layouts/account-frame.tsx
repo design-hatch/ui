@@ -9,7 +9,7 @@ import { Link } from "@ui/mobile/link";
 import { StatusIcon } from "@ui/mobile/status-icon";
 import { Text } from "@ui/mobile/text";
 import { LargeTitle, TopBar, TopBarBack } from "@ui/mobile/top-bar";
-import { useScrolled } from "@ui/base-native/scrolled";
+import { useScrolled } from "@ui/mobile/use-scrolled";
 import { useSides } from "@ui/mobile/use-sides";
 import type { Agreement } from "./onboarding";
 
