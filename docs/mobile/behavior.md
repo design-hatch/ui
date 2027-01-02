@@ -102,7 +102,7 @@
 
 文件：`toggle.ts`。开关、复选、折叠面板、密码框的眼睛用它。
 
-`useToggle(value, onToggle)` 返回写在 `onPress` 上的函数，每点一下把要变成的那个交给 `onToggle`。不要自己写 `onPress={() => onValueChange(!value)}`：连点得比画面更新还快时，第二下看到的还是旧的，两次都往同一边切，就少算一次。外面没有采纳时，下一次仍从画面上的算。
+`useToggle(value, onToggle)` 返回写在 `onPress` 上的函数，每点一下把要变成的那个交给 `onToggle`。不要自己写 `onPress={() => onValueChange(!value)}`：连点得比画面更新还快时，第二下读到的 `value` 还是第一下点之前的，两次都往同一边切，就少算一次。外面没有采纳时，下一次仍从画面上的算。
 
 ### 震动
 
