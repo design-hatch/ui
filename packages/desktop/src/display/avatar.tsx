@@ -61,7 +61,7 @@ export function Avatar({
         letter ? "text-ui-brand-text" : "text-ui-text-secondary",
         letter
           ? "bg-(--ui-avatar-bg,var(--color-ui-brand-muted))"
-          : "bg-(--ui-avatar-bg,var(--ui-neutral-bg))",
+          : "bg-(--ui-avatar-bg,var(--ui-neutral-bg,var(--color-ui-bg-sunken)))",
         look.box,
         // 写在字号后面：字号自己带着行高
         "leading-none",

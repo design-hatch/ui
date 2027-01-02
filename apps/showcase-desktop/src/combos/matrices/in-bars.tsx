@@ -25,7 +25,7 @@ import { FloatingBar, type FloatingBarProps } from "@ui/desktop/floating-bar";
 import { IconButton } from "@ui/desktop/icon-button";
 import { Kbd } from "@ui/desktop/kbd";
 import { Link } from "@ui/desktop/link";
-import { MenuBar } from "@ui/desktop/menu-bar";
+import { MenuBar, type MenuBarProps } from "@ui/desktop/menu-bar";
 import { NumberField } from "@ui/desktop/number-field";
 import type { Platform } from "@ui/desktop/platform";
 import { SearchField } from "@ui/desktop/search-field";
@@ -54,10 +54,10 @@ const PLATFORMS: readonly { platform: Platform; name: string }[] = [
 const nothing = () => {};
 const LONG = "标题很长很长很长很长很长很长很长很长很长很长很长很长很长很长很长很长";
 
-const MENUS = ["文件", "编辑", "视图", "窗口"].map((label) => ({
-  label,
-  content: <MenuItem>第一项</MenuItem>,
-}));
+const menus = (...labels: string[]) =>
+  labels.map((label) => ({ label, content: <MenuItem>第一项</MenuItem> }));
+const MENUS = menus("文件", "编辑", "视图", "窗口");
+const MANY_MENUS = menus("文件", "编辑", "视图", "插入", "格式", "工具", "窗口", "帮助");
 
 const icons = (
   <>
@@ -68,11 +68,11 @@ const icons = (
 const search = <SearchField placeholder="搜索" shortcut="mod+f" className="w-60" />;
 
 /** 左边、中间、右边各放什么。menus 只在 Windows 上放，macOS 的菜单在屏幕顶部 */
-const TITLE_BARS: readonly ({ name: string; menus?: boolean } & TitleBarProps)[] = [
+const TITLE_BARS: readonly ({ name: string; menus?: MenuBarProps["menus"] } & TitleBarProps)[] = [
   { name: "只有标题", title: "标题" },
   { name: "标题很长，右边图标", title: LONG, trailing: icons },
   { name: "前进后退", title: "标题", leading: <BackForward />, size: "lg" },
-  { name: "菜单栏，中间搜索框，右边图标", menus: true, children: search, trailing: icons },
+  { name: "菜单栏，中间搜索框，右边图标", menus: MENUS, children: search, trailing: icons },
   {
     name: "中间分段按钮，右边头像",
     title: "标题",
@@ -95,9 +95,17 @@ const TITLE_BARS: readonly ({ name: string; menus?: boolean } & TitleBarProps)[]
   {
     name: "标题很长，每处都放",
     title: LONG,
-    menus: true,
+    menus: MENUS,
     leading: <BackForward onBack={nothing} onForward={nothing} />,
     children: search,
+    trailing: icons,
+  },
+  { name: "菜单很多，中间搜索框", title: "标题", menus: MANY_MENUS, children: search },
+  {
+    name: "菜单很多，中间分段按钮，右边图标",
+    title: "标题",
+    menus: MANY_MENUS,
+    children: <SegmentedControl label="分段按钮" options={CHOICES} defaultValue="one" />,
     trailing: icons,
   },
 ];
@@ -294,7 +302,7 @@ function Bars({ platform, active }: { platform: Platform; active: boolean }) {
                   windows ? (
                     <>
                       <BrandLogo type="mark" size={16} />
-                      {menus && <MenuBar menus={MENUS} />}
+                      {menus && <MenuBar menus={menus} />}
                       {leading}
                     </>
                   ) : (

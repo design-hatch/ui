@@ -10,26 +10,21 @@
 }
 
 /*
- * 只有桌面端用的底色变量，和 packages/tokens 生成的 ground-ui-* 同名，两份同时生效。
+ * 只有桌面端用的底色变量，写在和 packages/tokens 生成的同名的 ground-ui-* 里，两份同时生效。
  * 每种底都要写全，不然会留下外面那层的值。底分灰的和白的两类，先写成下面两组，只在本文件里用：
  *
  * - kbd：键帽，快捷键的字
- * - neutral-bg：本来就是灰的小块，例如灰标签、灰徽标、没有姓名的头像。放在一样灰的底上换成白的
- * - tag-bg：有颜色的标签要换成的底。initial 是不用换，写成 bg-(--ui-tag-bg,自己的颜色)
- * - track-bg：进度条、滑块的轨道
+ * - divider：分割线
  * - field-*：输入框里面放的东西用的，由 fieldBox 换上。框在白底上是凹陷的，在灰底上是白的，和它所在的底正好相反
  */
 @utility ui-on-gray {
   --ui-kbd-bg: var(--color-ui-bg-raised);
   --ui-kbd-shadow: var(--shadow-ui-sm);
   --ui-kbd-text: var(--text-color-ui-text-secondary);
-  --ui-neutral-bg: var(--color-ui-bg-sunken);
-  --ui-tag-bg: initial;
-  --ui-track-bg: var(--color-ui-bg-sunken);
   --ui-divider: var(--color-ui-border-subtle);
   --ui-field-ground: var(--color-ui-bg-surface);
   --ui-field-avatar-bg: initial;
-  --ui-field-neutral-bg: var(--color-ui-bg-sunken);
+  --ui-field-neutral-bg: initial;
   --ui-field-kbd-bg: var(--color-ui-bg-sunken);
   --ui-field-kbd-shadow: 0 0 #0000;
   --ui-field-kbd-text: var(--text-color-ui-text-tertiary);
@@ -39,9 +34,6 @@
   --ui-kbd-bg: var(--color-ui-bg-sunken);
   --ui-kbd-shadow: 0 0 #0000;
   --ui-kbd-text: var(--text-color-ui-text-tertiary);
-  --ui-neutral-bg: var(--color-ui-bg-sunken);
-  --ui-tag-bg: initial;
-  --ui-track-bg: var(--color-ui-bg-sunken);
   --ui-divider: var(--color-ui-border-subtle);
   --ui-field-ground: var(--color-ui-bg-sunken);
   --ui-field-avatar-bg: var(--color-ui-bg-surface);
@@ -71,11 +63,9 @@
   --ui-divider: var(--color-ui-border-default);
 }
 
-/* 凹陷色自己就是灰标签、轨道、分割线的颜色，放上去看不见，都要换 */
+/* 平时的分割线放在凹陷底上看不见 */
 @utility ground-ui-sunken {
   @apply ui-on-gray;
-  --ui-neutral-bg: var(--color-ui-bg-surface);
-  --ui-track-bg: var(--color-ui-border-default);
   --ui-divider: var(--color-ui-border-default);
 }
 
@@ -89,8 +79,6 @@
 
 @utility ground-ui-brand {
   @apply ui-on-gray;
-  --ui-neutral-bg: var(--color-ui-bg-surface);
-  --ui-tag-bg: var(--color-ui-bg-surface);
 }
 
 /* 选中的内容，浅的品牌色。头像、标签、次要按钮都换成白底，不然和底混在一起 */
@@ -129,7 +117,7 @@
 @utility ground-ui-field-white {
   --ui-ground: var(--color-ui-bg-surface);
   --ui-avatar-bg: initial;
-  --ui-neutral-bg: var(--color-ui-bg-sunken);
+  --ui-neutral-bg: initial;
   --ui-kbd-bg: var(--color-ui-bg-sunken);
   --ui-kbd-shadow: 0 0 #0000;
   --ui-kbd-text: var(--text-color-ui-text-tertiary);

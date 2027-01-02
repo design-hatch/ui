@@ -12,7 +12,7 @@ const TEXT: Record<TagTone, string> = {
   info: "text-ui-info-text",
 };
 const SUBTLE: Record<TagTone, string> = {
-  neutral: "bg-(--ui-neutral-bg)",
+  neutral: "bg-(--ui-neutral-bg,var(--color-ui-bg-sunken))",
   brand: "bg-(--ui-tag-bg,var(--color-ui-brand-muted))",
   success: "bg-(--ui-tag-bg,var(--color-ui-success-muted))",
   warning: "bg-(--ui-tag-bg,var(--color-ui-warning-muted))",

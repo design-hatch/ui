@@ -82,7 +82,7 @@ export function ProgressTrack({ className, ...progress }: ProgressValue & { clas
     <div
       {...progressProps(progress)}
       className={mergeClasses(
-        "relative h-1 w-full shrink-0 overflow-hidden rounded-ui-full bg-(--ui-track-bg) forced-colors:border",
+        "relative h-1 w-full shrink-0 overflow-hidden rounded-ui-full bg-(--ui-track-bg,var(--color-ui-bg-sunken)) forced-colors:border",
         className,
       )}
     >
