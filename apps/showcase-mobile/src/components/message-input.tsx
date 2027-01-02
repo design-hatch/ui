@@ -1,11 +1,10 @@
 import { type ComponentProps, type ComponentRef, type Ref, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { FieldOutline, FieldSurface } from "@ui/mobile/field";
+import { FieldOutline, FieldSurface, InputGroup } from "@ui/mobile/field";
 import { ArrowUpIcon, PlusIcon } from "@ui/mobile/icons";
 import { useKeyboardOverlap } from "@ui/base-native/keyboard";
 import { usePressable } from "@ui/base-native/pressable";
-import { InputBox } from "@ui/base-native/text-input";
 import { cx, type IconComponent, useColor } from "@ui/mobile/lib";
 import { PressLayer } from "@ui/mobile/press-layer";
 import { TextInput } from "@ui/mobile/text";
@@ -83,7 +82,10 @@ export function MessageInput({
       )}
     >
       <View className="px-4 pb-1 pt-2">
-        <InputBox disabled={disabled} className="min-h-ui-control-lg flex-row items-end gap-1 p-1">
+        <InputGroup
+          disabled={disabled}
+          className="min-h-ui-control-lg flex-row items-end gap-1 p-1"
+        >
           <FieldSurface raised disabled={disabled} className="rounded-ui-3xl" />
           {onAdd && <RoundButton icon={PlusIcon} disabled={disabled} onPress={onAdd} />}
           <View className="min-h-ui-control-md flex-1 justify-center px-2 py-2">
@@ -114,7 +116,7 @@ export function MessageInput({
             onPress={onSend}
           />
           <FieldOutline active={focused} className="rounded-ui-3xl" />
-        </InputBox>
+        </InputGroup>
       </View>
     </View>
   );

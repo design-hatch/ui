@@ -2,8 +2,9 @@ import { useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { usePressable } from "@ui/base-native/pressable";
-import { InputBox, type InputInstance } from "@ui/base-native/text-input";
+import type { InputInstance } from "@ui/base-native/text-input";
 import { FieldOutline, FieldSurface, type InputProps } from "../parts/field-box";
+import { InputGroup } from "../parts/input-group";
 import { CircleXIcon, SearchIcon } from "../common/icons";
 import { useDisabled, useSunken } from "../common/environment";
 import { cx, useColor } from "../common/lib";
@@ -64,7 +65,7 @@ export function SearchField({
 
   return (
     <View className={cx("flex-row", className)}>
-      <InputBox
+      <InputGroup
         disabled={disabled}
         className="min-h-ui-control-lg flex-1 flex-row items-center gap-2 px-4"
       >
@@ -89,7 +90,7 @@ export function SearchField({
         />
         {value !== "" && !disabled && <ClearButton color={iconColor} onPress={clear} />}
         <FieldOutline active={focused} className="rounded-ui-full" />
-      </InputBox>
+      </InputGroup>
       <CancelButton visible={focused && cancelable} onPress={cancel} />
     </View>
   );

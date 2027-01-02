@@ -114,19 +114,19 @@ Android 上“下拉到可以松手、左滑过一半”的震动，设计稿写
 
 名字说的是内容的组件不进组件库，由应用用控件和容器拼。上一节表里“现在怎么拼”提到的几个文件（`skeletons`、`stat-change`、`timeline-entry`、`picture-slide`、`rating-summary`、`drawer-entry`、`chip-group`）也在同一个目录，它们是从组件的参数里搬出来的，示例在对应组件的示例里。顶部栏、底部栏、列表项和卡片改成插槽以后，原来的几种排法也在这里：`action-bars`（底部操作栏的五种排法）、`bar-heading`（栏里带头像的两行标题）、`media-item`（前面带头像或图片的列表项）、`picture-card`（图文卡片），示例同样在这四个组件的示例里。原来在包里的 23 个都移到了展示应用的 `apps/showcase-mobile/src/components/`，只引用包里对外的东西，项目要用就把文件复制到自己的 `components/` 里改：
 
-| 用处         | 文件                                                                                          | 用什么拼的                                                                  |
-| ------------ | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| 标志和登录   | `social-login-button`、`social-logo`、`payment-logo`（图在 `payment-logo-images.ts`）         | 自己画的按钮和标志。标志的规则见[标志和商标](../logos.md)                   |
-| 上传和选日期 | `image-upload`、`file-upload`（一行文件是 `upload-file-item`）、`avatar-upload`、`quick-date` | 两个上传的标签、说明和报错用 `Field`，头像上传用 `Avatar`                   |
-| 入口和条目   | `entry-grid`、`photo-item`、`photo-card`（方图是 `photo`）                                    | 图文列表项用 `ListRow`，图文卡片用 `Card`，角标用 `Badge`                   |
-| 权限         | `permission-sheet`、`permission-notice`、`permission-item`                                    | 弹层用 `Sheet`，提示条用基础库的 `Overlay` 加 `PopIn`，权限项用 `ListRow`   |
-| 对话和评论   | `message-bubble`、`message-input`、`chat-notice`、`comment-item`                              | 输入栏的框用 `FieldSurface`、`FieldOutline`，气泡的长按菜单用 `ContextMenu` |
-| 扫码         | `scan-frame`、`scan-tool`                                                                     | 四周压暗用 `Cutout`                                                         |
-| 地图         | `map-view`、`map-marker`、`locate-button`、`place-card`                                       | 自己画的容器和标记。地图本身、定位和权限由项目接                            |
+| 用处         | 文件                                                                                          | 用什么拼的                                                                                |
+| ------------ | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 标志和登录   | `social-login-button`、`social-logo`、`payment-logo`（图在 `payment-logo-images.ts`）         | 自己画的按钮和标志。标志的规则见[标志和商标](../logos.md)                                 |
+| 上传和选日期 | `image-upload`、`file-upload`（一行文件是 `upload-file-item`）、`avatar-upload`、`quick-date` | 两个上传的标签、说明和报错用 `Field`，头像上传用 `Avatar`                                 |
+| 入口和条目   | `entry-grid`、`photo-item`、`photo-card`（方图是 `photo`）                                    | 图文列表项用 `ListRow`，图文卡片用 `Card`，角标用 `Badge`                                 |
+| 权限         | `permission-sheet`、`permission-notice`、`permission-item`                                    | 弹层用 `Sheet`，提示条用基础库的 `Overlay` 加 `PopIn`，权限项用 `ListRow`                 |
+| 对话和评论   | `message-bubble`、`message-input`、`chat-notice`、`comment-item`                              | 输入栏的框用 `InputGroup`、`FieldSurface`、`FieldOutline`，气泡的长按菜单用 `ContextMenu` |
+| 扫码         | `scan-frame`、`scan-tool`                                                                     | 四周压暗用 `Cutout`                                                                       |
+| 地图         | `map-view`、`map-marker`、`locate-button`、`place-card`                                       | 自己画的容器和标记。地图本身、定位和权限由项目接                                          |
 
 为了拼它们，包里多开放了几样零件，都按包名引用：
 
-- `field`：`Field` 是标签在上、内容在中间、说明和报错在下的外框，里面放的不是输入框时用，例如上传；`FieldNote` 是下面那一行；`FieldSurface`、`FieldOutline` 是输入框的底和聚焦、出错时的那圈，自己拼输入区时用。
+- `field`：`Field` 是标签在上、内容在中间、说明和报错在下的外框，里面放的不是输入框时用，例如上传；`FieldNote` 是下面那一行；`FieldSurface`、`FieldOutline` 是输入框的底和聚焦、出错时的那圈，`InputGroup` 是点哪里都开始输入的框，自己拼输入区时用。
 - `cutout`：`Cutout` 是盖在画面上、中间挖出一个框的压暗层，裁剪框也用它。
 - `pop-in`：`PopIn` 是淡入同时从 95% 放大的出现方式，对话框、气泡提示都这样出现。
 

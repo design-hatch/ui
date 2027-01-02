@@ -148,7 +148,7 @@ import { Platform } from "react-native";
 - `panel` 的宽度：`Dialog` 默认最宽 311，可以改宽改窄；`BottomSheet` 只能用 `max-w-*` 改窄，最宽 560。`BottomSheet` 关掉 `padded` 时，写了 `content` 会多包一层。
 - 加载图标、拖动条、关闭按钮、分割线没有口子。要改这些，在应用里用零件拼自己的组件。
 
-零件按包名引用，和组件一样算对外接口：`text`、`icons`、`press-layer`、`fade-layer`、`lib`（`cx`、`mergeClasses`、`useColor`）；弹层外壳是 `sheet`（`Sheet`、`SheetHeader`，从底部滑入、能拖着关闭）、`snap-sheet`（`SnapSheet`，不加遮罩、能停在三档的面板，后面是地图这类要一直能操作的画面时用）和 `popup`（`Popup`，屏幕中间弹出的面板）；自己拼表单项用 `field`（`Field`、`FieldNote`、`FieldSurface`、`FieldOutline`），压暗并挖出一个框用 `cutout`，不从边缘滑入的出现方式用 `pop-in`。
+零件按包名引用，和组件一样算对外接口：`text`、`icons`、`press-layer`、`fade-layer`、`lib`（`cx`、`mergeClasses`、`useColor`）；弹层外壳是 `sheet`（`Sheet`、`SheetHeader`，从底部滑入、能拖着关闭）、`snap-sheet`（`SnapSheet`，不加遮罩、能停在三档的面板，后面是地图这类要一直能操作的画面时用）和 `popup`（`Popup`，屏幕中间弹出的面板）；自己拼表单项用 `field`（`Field`、`FieldNote`、`FieldSurface`、`FieldOutline`、`InputGroup`），压暗并挖出一个框用 `cutout`，不从边缘滑入的出现方式用 `pop-in`。
 
 ### 几个共同的参数
 
@@ -169,7 +169,7 @@ import { Platform } from "react-native";
 - 底部标签栏换页的过渡用 `tab-bar.tsx` 里的 `TabPages`，它只管几页之间怎么换，页面由项目自己画。用导航库管页面的项目不用它，在导航库里按[设计](../../design/mobile/README.md)里动效表的数值配。
 - 点底部标签栏先判断能不能换，再换：要先登录这类条件写在 `onValueChange` 里，不满足就不改 `value`，选中的底色和页面都不会动。用导航库的，在 `tabPress` 里判断并拦下，不要等页面打开了再退回去。
 - 盖住整个屏幕的（弹层、对话框、抽屉、菜单）都放进 `overlay.tsx`，不直接用 `Modal`：iOS 上一个还没收完时另一个弹不出来，由它排队。要叠在开着的弹层上面，就写在那个弹层里面，整页加载也一样；要换成另一个，先关掉前一个。写在外面又不关前一个的，iOS 上要等前一个收完才出现，Android 上会直接叠上去，不要靠这个；换页前最好也先关掉，或者让它自己收起来：`TabPages` 已经会收，导航库管的标签页用基础库的 `OverlayScope` 包住，写法见[接入说明](install.md)。都没有做的话，Android 上旧页面的弹层会跟着看不见，返回时又出现，iOS 上它仍盖在新页面上；同一个弹层里面并排写的两个不排队，不要同时打开。震动用基础库 `haptics` 的 `haptic`，只有那里列出的几种时机。
-- 输入框用 `text.tsx` 的 `TextInput`，`autoFocus` 直接写在它上面：Android 的浮层刚出现时弹不出键盘，它会等一下。框里还有标签、图标、按钮时，外面包基础库 `text-input` 的 `InputBox`，点框里任何地方都能开始输入。
+- 输入框用 `text.tsx` 的 `TextInput`，`autoFocus` 直接写在它上面：Android 的浮层刚出现时弹不出键盘，它会等一下。框里还有标签、图标、按钮时，外面包 `field` 的 `InputGroup`，点框里任何地方都能开始输入。
 
 ## 不做读屏
 

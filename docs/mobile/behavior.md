@@ -25,7 +25,7 @@
 | `press/`   | `toggle`     | `useToggle`                                                                 |
 | `press/`   | `haptics`    | `haptic`、`setHaptics`                                                      |
 | `input/`   | `keyboard`   | `useKeyboardOverlap`、`useAutoFocus`、`isKeyboardOpen`                      |
-| `input/`   | `text-input` | `Input`、`InputBox`，类型 `InputInstance`                                   |
+| `input/`   | `text-input` | `Input`，类型 `InputInstance`                                               |
 | `overlay/` | `overlay`    | `Overlay`、`OverlayScope`                                                   |
 | `overlay/` | `sheet-drag` | `useSheetDrag`、`useSheetList`，类型 `SheetList`                            |
 | `page/`    | `scrolled`   | `useScrolled`                                                               |
@@ -36,7 +36,7 @@
 ## 几条共同的规则
 
 - **只返回状态和要展开的属性**，不替组件库决定结构。hook 的返回值里，属性按用在哪个部件上分开放，例如 `usePressable` 的 `props` 展开到 `Pressable` 上；组件库照样可以在后面写自己的属性。
-- **部件不带样式**：`Input`、`InputBox`、`Overlay` 这几个直接写成标签，样式和里面怎么排由组件库写。
+- **部件不带样式**：`Input`、`Overlay` 这几个直接写成标签，样式和里面怎么排由组件库写。
 - **不带外观**：基础库里不出现类名、颜色值和字号，不引用 `nativewind`。要画东西的地方由组件库传进来，例如 `Overlay` 的 `backdrop`。
 - **动效的数值由组件库传**：组件库用 `createMotion` 做出一份动效，基础库里要放动画的部件都有一个 `motion` 参数收它。基础库里没有全局的动效设置。
 - **整个应用只有一份基础库**：弹层排队的状态是共用的。组件库把基础库写在 `peerDependencies` 里，由应用安装。
@@ -128,13 +128,11 @@
 
 文件：`input/text-input.tsx`。
 
-`Input` 是系统的 `TextInput`，属性都一样，单行多行都能用；`InputBox` 是包住它的框，框里还有标签、图标、按钮时用。标签放在哪里、要不要给提示文字让位、描边怎么画、出错是什么样子由组件库定。
+`Input` 是系统的 `TextInput`，属性都一样，单行多行都能用。外面有没有框、标签放在哪里、要不要给提示文字让位、描边怎么画、出错是什么样子由组件库定。
 
-- **点哪里都能输入**：点 `InputBox` 里任何地方都让里面的 `Input` 开始输入；`editable` 是假或者 `readOnly` 时不能。框不到 48 高时上下补够点按区域，按画出来的实际高度算，和“按压”同一条规则；左右已经够宽，不补。一个框里只放一个 `Input`。
 - **焦点**：`onFocusChange` 开始输入时给 true，结束时给 false，先于 `onFocus`、`onBlur` 调用。`ref` 拿到的是系统的输入框；组件库自己的文本框只给使用方 `focus`。
 - **自动聚焦**：`autoFocus` 在浮层里也能弹出键盘，见“键盘”的 `useAutoFocus`。
 - **iOS 的单行输入框**：系统会按行高把文字压到底部，所以把行高设为 0，也就是不限制；多行的不管。
-- **框里自己的按钮**（清空、显示密码、区号）是单独的控件；框禁用或只读时要不要跟着不能点，由放按钮的一方决定。区号这类业务内容由应用拼好放进来。
 
 ### 键盘
 
@@ -332,6 +330,14 @@ iOS 上一个弹窗还没撤掉时，从页面上再弹另一个不会出现，�
 - **不挡操作**：点得到它后面的东西，也不能点它。
 
 测试：`test/toast-queue.test.ts`。
+
+### 输入框的框
+
+文件：`parts/input-group.tsx`，对外是 `@ui/mobile/field` 的 `InputGroup`。文本框、密码框、多行文本、搜索框都用它，项目自己拼输入框时也用它。
+
+- **点哪里都能输入**：框里还有标签、图标、按钮时用，点任何地方都让里面的 `TextInput` 开始输入；`editable` 是假或者 `readOnly` 时不能。一个框里只放一个 `TextInput`，要用 `@ui/mobile/text` 的，基础库的 `Input` 不会和框连起来。
+- **点按区域**：框不到 48 高时上下补够，和“按压”同一条规则；左右已经够宽，不补。
+- **框里自己的按钮**（清空、显示密码、区号）是单独的控件；框禁用或只读时要不要跟着不能点，由放按钮的一方决定。区号这类业务内容由应用拼好放进来。
 
 ### 数字步进器
 
