@@ -14,6 +14,7 @@
     "./field-value": "./src/input/field-value.ts",
     "./file-check": "./src/media/file-check.ts",
     "./focus-return": "./src/focus/focus-return.ts",
+    "./locked": "./src/input/locked.ts",
     "./selected-spot": "./src/list/selected-spot.ts",
     "./package.json": "./package.json"
   },

@@ -1,6 +1,7 @@
 "use client";
 
 import { useFocusKeep } from "@ui/base-web/focus-return";
+import { useLocked } from "@ui/base-web/locked";
 import { ChevronRight, Ellipsis } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DropdownMenu, MenuItem } from "../window/dropdown-menu.tsx";
@@ -18,7 +19,6 @@ import {
 import { NavLink } from "../common/nav-link.tsx";
 import { foldByCount, foldByWidth, leastWidth } from "../parts/crumb-fold.ts";
 import { useCut } from "../parts/use-cut.ts";
-import { useLocked } from "../parts/use-locked.ts";
 import { Tooltip } from "../feedback/tooltip.tsx";
 
 export type Crumb = {

@@ -1,11 +1,11 @@
 "use client";
 
+import { useLocked } from "@ui/base-web/locked";
 import { ChevronRight } from "lucide-react";
 import { type ReactNode, type RefObject, useEffect, useId, useRef } from "react";
 import { stretched, type Target } from "../common/action-target.tsx";
 import { cx, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { NavLink } from "../common/nav-link.tsx";
-import { useLocked } from "../parts/use-locked.ts";
 
 /** 交给右边的控件，直接展开：读屏念这一行的标题和说明，这一行禁用时控件也禁用 */
 export type RowControl = {

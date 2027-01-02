@@ -1,10 +1,10 @@
 "use client";
 
+import { useLocked } from "@ui/base-web/locked";
 import { ArrowUpRight } from "lucide-react";
 import { type ReactNode, type RefObject, useImperativeHandle, useRef } from "react";
 import { cx, focusEdge, mergeClasses } from "../common/lib.ts";
 import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
-import { useLocked } from "../parts/use-locked.ts";
 
 export type LinkProps = Omit<NavLinkProps, "className" | "style" | "children"> & {
   /**

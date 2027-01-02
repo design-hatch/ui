@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocked } from "@ui/base-web/locked";
 import {
   type ComponentProps,
   createContext,
@@ -10,7 +11,6 @@ import {
   useRef,
 } from "react";
 import { MenuLinkContext } from "../parts/menu-link.ts";
-import { useLocked } from "../parts/use-locked.ts";
 
 type AnchorProps = ComponentProps<"a"> & { href: string };
 

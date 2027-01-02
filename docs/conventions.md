@@ -51,7 +51,7 @@
 - 外面禁用了，里面能操作的都跟着禁用：输入框禁用时，前后插槽里的按钮点不了，也是禁用的样子，页面不用一个个传。整张卡片、整行、整个表单项能禁用的也一样。
 - 只读的不往里传。内容不让改、但后面的“复制”还要能点的，用 `readOnly`，不用 `disabled`。
 - 只是标注的不变淡：头像、标签、徽标、进度条。
-- 网站和桌面端用 `<fieldset disabled>` 包住插槽，不用 context，在服务端渲染也对。管理后台要让链接、开关这些一起变，用 `parts/disabled.ts` 的 `Disabled` 和 `useDisabled`。
+- 网站和桌面端用 `<fieldset disabled>` 包住插槽，不用 context，在服务端渲染也对。它管不到链接，链接用 `@ui/base-web/locked` 的 `useLocked` 看自己在不在里面。管理后台要让链接、开关这些一起变，用 `parts/disabled.ts` 的 `Disabled` 和 `useDisabled`。
 
 ### 从外面定制
 
