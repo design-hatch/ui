@@ -21,6 +21,8 @@ const BADGES: readonly { key: string; name: string; node: ReactNode }[] = [
   { key: "zero", name: "是 0", node: <Badge count={0} /> },
 ];
 
+const AVATARS = ["sm", "md", "lg", "xl"] as const;
+
 const GROUNDS: readonly { value: Ground; label: string }[] = [
   { value: "page", label: "窗口底色" },
   { value: "surface", label: "白卡片" },
@@ -65,12 +67,21 @@ function Corners({ ground }: { ground: Ground }) {
       <Line>
         {(badge) => <IconButton icon={Bell} label="主要" variant="primary" badge={badge} />}
       </Line>
-      <Line>{(badge) => <Avatar name="张三" size="sm" badge={badge} />}</Line>
-      <Line>{(badge) => <Avatar name="张三" badge={badge} />}</Line>
-      <Line>
-        {(badge) => <Avatar name="张三" size="lg" badge={badge} badgePosition="bottom" />}
-      </Line>
-      <Line>{(badge) => <Avatar name="张三" size="xl" image={photo} badge={badge} />}</Line>
+      {(["top", "bottom"] as const).map((position) =>
+        AVATARS.map((size) => (
+          <Line key={position + size}>
+            {(badge) => (
+              <Avatar
+                name="张三"
+                size={size}
+                image={size === "xl" ? photo : undefined}
+                badge={badge}
+                badgePosition={position}
+              />
+            )}
+          </Line>
+        )),
+      )}
     </div>
   );
 }

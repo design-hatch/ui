@@ -29,7 +29,7 @@ export type BadgeProps = {
   className?: string;
 };
 
-/** 徽标 Badge：旁边要有文字说明是什么的数量，读屏只会念这个数。放在收起的侧边栏里会自己变成圆点 */
+/** 徽标 Badge：旁边要有文字说明是什么的数量，读屏只会念这个数。放在收起的侧边栏里、24 的头像和图标按钮上，会自己变成圆点 */
 export function Badge({ count, max = 99, text, tone = "error", className }: BadgeProps) {
   const place = use(BadgeSlot);
   const look = TONES[tone];
@@ -44,8 +44,23 @@ export function Badge({ count, max = 99, text, tone = "error", className }: Badg
     );
   }
   const filled = count !== undefined || Boolean(text);
+  const content =
+    count === undefined ? text : count > max ? `${max}+` : count.toLocaleString("en-US");
+  if (place === "small" && filled)
+    return (
+      <>
+        {tone !== "neutral" && (
+          <span
+            data-dot
+            className={mergeClasses("shrink-0 rounded-ui-full", dot, look.dot, className)}
+          />
+        )}
+        <span className="sr-only">{content}</span>
+      </>
+    );
   return (
     <span
+      data-dot={filled ? undefined : true}
       className={mergeClasses(
         "inline-flex shrink-0 items-center justify-center rounded-ui-full text-ui-2xs font-ui-semibold whitespace-nowrap",
         // 不用 border：高对比度下文字会垫一块底，把它盖掉一截。画在里面，放进会截断的一行里也不会被裁掉
@@ -60,7 +75,7 @@ export function Badge({ count, max = 99, text, tone = "error", className }: Badg
         className,
       )}
     >
-      {count === undefined ? text : count > max ? `${max}+` : count.toLocaleString("en-US")}
+      {content}
     </span>
   );
 }

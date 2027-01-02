@@ -5,13 +5,36 @@ import { User } from "lucide-react";
 import { type ReactNode, use } from "react";
 import { cx, type IconComponent, mergeClasses } from "../common/lib.ts";
 import { AvatarSize } from "../parts/avatar-size.ts";
+import { BadgeSlot } from "../parts/badge-slot.ts";
 
 const SIZES = {
-  md: { box: "size-8 text-ui-sm", icon: 16 },
-  sm: { box: "size-6 text-ui-2xs", icon: 12 },
-  lg: { box: "size-10 text-ui-lg", icon: 20 },
-  xl: { box: "size-16 text-ui-3xl", icon: 32 },
+  md: {
+    box: "size-8 text-ui-sm",
+    icon: 16,
+    badge: { top: "-top-2 -right-1", bottom: "-right-1 -bottom-2.25" },
+  },
+  sm: {
+    box: "size-6 text-ui-2xs",
+    icon: 12,
+    badge: { top: "top-0 right-0", bottom: "right-0 bottom-0" },
+  },
+  lg: {
+    box: "size-10 text-ui-lg",
+    icon: 20,
+    badge: { top: "-top-1.25 -right-1", bottom: "-right-1 -bottom-1.5" },
+  },
+  xl: {
+    box: "size-16 text-ui-3xl",
+    icon: 32,
+    badge: { top: "top-0.25 right-0", bottom: "right-0 bottom-0.25" },
+  },
 } as const;
+
+// 圆点的圆心落在头像的圆边上，斜 45°
+const DOT_PLACES = {
+  top: "has-data-dot:top-[14.65%] has-data-dot:right-[14.65%]",
+  bottom: "has-data-dot:right-[14.65%] has-data-dot:bottom-[14.65%]",
+};
 
 const letters = new Intl.Segmenter("zh", { granularity: "grapheme" });
 
@@ -29,7 +52,7 @@ export type AvatarProps = {
   size?: keyof typeof SIZES;
   /** 旁边没有写姓名时传 true，让读屏念出来 */
   labelled?: boolean;
-  /** 叠在角上的角标，一般放 Badge，例如表示在线的圆点。没有时不传 */
+  /** 叠在角上的角标，一般放 Badge，例如表示在线的圆点。没有时不传。自己画的圆点加上 data-dot，才会落在圆边上 */
   badge?: ReactNode;
   /** 角标在右上角还是右下角 */
   badgePosition?: "top" | "bottom";
@@ -82,11 +105,14 @@ export function Avatar({
       {avatar}
       <span
         className={cx(
-          "absolute right-0 flex size-2 items-center justify-center *:ring-2 *:ring-(color:--ui-ground)",
-          badgePosition === "top" ? "top-0" : "bottom-0",
+          // 数字和字右边不动，往左长，不盖住头像里的字
+          "absolute flex w-max items-center justify-center has-data-dot:size-0",
+          "*:ring-2 *:ring-(color:--ui-ground)",
+          look.badge[badgePosition],
+          DOT_PLACES[badgePosition],
         )}
       >
-        {badge}
+        {size === "sm" ? <BadgeSlot value="small">{badge}</BadgeSlot> : badge}
       </span>
     </span>
   );

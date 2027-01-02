@@ -16,6 +16,7 @@ import {
 import { usePlatform } from "../common/platform.tsx";
 import { ariaShortcut, type Shortcut } from "../common/shortcut.ts";
 import { Tooltip, type TooltipProps } from "../feedback/tooltip.tsx";
+import { BadgeSlot } from "../parts/badge-slot.ts";
 
 export type IconButtonVariant = "ghost" | "subtle" | "primary";
 
@@ -39,21 +40,25 @@ const edge =
 const edgePicked =
   "forced-colors:not-focus-visible:outline-2 forced-colors:not-focus-visible:-outline-offset-2";
 
+// 角标里的数字压住图标顶上 3，一位数的圆心对着图标的右边；圆点在图标的右上角
 const SIZES = {
   md: {
     box: "h-ui-control-sm w-(--height-ui-control-sm) rounded-ui-md",
     icon: 16,
-    badge: "top-1.5 right-1.5",
+    badge:
+      "right-[calc(50%-17px)] bottom-[calc(50%+5px)] has-data-dot:right-1.5 has-data-dot:bottom-4.5",
   },
   sm: {
     box: "h-ui-control-xs w-(--height-ui-control-xs) rounded-ui-md",
     icon: 16,
-    badge: "top-0.5 right-0.5",
+    // 放不下数字，只有圆点
+    badge: "right-0.5 bottom-3.5",
   },
   lg: {
     box: "h-ui-control-md w-(--height-ui-control-md) rounded-ui-lg",
     icon: 20,
-    badge: "top-2 right-2",
+    badge:
+      "right-[calc(50%-19px)] bottom-[calc(50%+7px)] has-data-dot:right-2 has-data-dot:bottom-6",
   },
 } as const;
 
@@ -127,12 +132,15 @@ export function IconButton({
       >
         <Icon size={icon} />
         {badge && (
-          // 和圆点一样大的一块，数字的在它中间，往两边伸出去
           <span
             aria-hidden
-            className={cx("absolute flex size-2 items-center justify-center", badgePlace)}
+            className={cx(
+              // 数字右边不动，往左长，不碰到旁边的按钮。它伸到按钮外面，所以描一圈底色；圆点不描
+              "absolute flex w-max *:not-data-dot:ring-2 *:not-data-dot:ring-(color:--ui-ground)",
+              badgePlace,
+            )}
           >
-            {badge}
+            {size === "sm" ? <BadgeSlot value="small">{badge}</BadgeSlot> : badge}
           </span>
         )}
       </BaseButton>
