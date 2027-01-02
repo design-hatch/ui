@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { useKept } from "@ui/base-native/kept";
-import type { Motion } from "@ui/base-native/motion";
+import { usePresence } from "@ui/mobile/motion";
 
 export type SwapLayerProps = {
-  /** 动效 */
-  motion: Motion;
   /** 现在是不是该显示这一个。同一个父级里同时只有一个是真的 */
   visible: boolean;
   /** 这一块的内容 */
@@ -17,8 +15,8 @@ export type SwapLayerProps = {
  * 出现的淡入、占位置；离开的淡出、不占位置，贴着父级的底边，也不能再点。
  * 都占位置的话换的那一下会叠成两倍高。没有显示的那一个不渲染
  */
-export function SwapLayer({ motion, visible, children }: SwapLayerProps) {
-  const { mounted, progress } = motion.usePresence(visible);
+export function SwapLayer({ visible, children }: SwapLayerProps) {
+  const { mounted, progress } = usePresence(visible);
   const content = useKept(visible, children);
   const fade = useAnimatedStyle(() => ({ opacity: progress.get() }));
   if (!mounted) return null;
