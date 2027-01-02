@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { cx, focusRing, mergeClasses } from "../common/lib.ts";
+import { cx, focusRing, lockedText, mergeClasses } from "../common/lib.ts";
 import { NavLink, type NavLinkProps } from "../common/nav-link.tsx";
 
 const LOOKS = {
@@ -32,6 +32,8 @@ export function Link({ variant = "inline", children, className, ...rest }: LinkP
       className={mergeClasses(
         "rounded-ui-xs transition-colors duration-ui-fast",
         LOOKS[variant],
+        lockedText,
+        "in-[fieldset:disabled]:no-underline",
         focusRing,
         className,
       )}

@@ -162,7 +162,7 @@
 
 为了拼它们，包里多开放了几样零件，都按包名引用：
 
-- `field`：`Field` 是上面说的表单项外框。里面放 Base UI 的控件或者 `DropZone`，出错、禁用的样子跟着它。
+- `field`：`Field` 是上面说的表单项外框。里面放 Base UI 的控件或者 `DropZone`，出错、禁用的样子跟着它；禁用时里面的按钮、链接一起禁用。
 - `motion`：自己拼浮层时的动效。`popMotion` 是小面板，`coverMotion` 是盖住整屏的一层，`riseMotion` 是一直留在页面里、用 `data-shown` 说明在不在的那种。
 
 整块会消失的内容（横幅、Cookie 提示）关掉以后，键盘焦点要回到原来的地方，用基础库的 `useFocusReturn`，从 `@ui/base-web/focus-return` 引用，传 `keyboardOnly: true`。

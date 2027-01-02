@@ -16,7 +16,7 @@ export type SearchFieldProps = Omit<
   placeholder: string;
   /** 高矮。lg 放在顶部导航和列表里；xl 放在帮助中心这类以搜索为主的首屏 */
   size?: "lg" | "xl";
-  /** 框里最后面，离右边 8，例如 <Button type="submit" size="md">搜索</Button> */
+  /** 框里最后面，离右边 8，例如 <Button type="submit" size="md">搜索</Button>。disabled 时一起禁用 */
   trailing?: ReactNode;
   /** 改最外层，例如 max-w-180、rounded-ui-xl。宽度默认撑满 */
   className?: string;
@@ -95,7 +95,15 @@ export function SearchField({
           className={cx("peer-placeholder-shown:hidden", trailing ? "mr-2" : "mr-4 -ml-2")}
         />
       )}
-      {trailing && <div className="mr-2 flex shrink-0 items-center gap-2">{trailing}</div>}
+      {trailing && (
+        <fieldset
+          role="presentation"
+          disabled={disabled}
+          className="mr-2 flex shrink-0 items-center gap-2"
+        >
+          {trailing}
+        </fieldset>
+      )}
     </div>
   );
 }

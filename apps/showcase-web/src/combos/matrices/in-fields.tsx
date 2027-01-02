@@ -19,6 +19,7 @@ const STATES = [
   { value: "empty", label: "空" },
   { value: "filled", label: "已填" },
   { value: "error", label: "出错" },
+  { value: "readonly", label: "只读" },
   { value: "disabled", label: "禁用" },
 ] as const;
 
@@ -79,6 +80,7 @@ const OPTIONS = [
 const propsOf = (state: State) => ({
   defaultValue: state === "empty" ? undefined : LONG,
   error: state === "error" && "出错时的说明",
+  readOnly: state === "readonly",
   disabled: state === "disabled",
 });
 
@@ -115,6 +117,7 @@ const Fields = ({ state }: { state: State }) => (
           size={size}
           placeholder="提示文字很长很长很长很长很长很长很长"
           defaultValue={propsOf(state).defaultValue}
+          readOnly={state === "readonly"}
           disabled={state === "disabled"}
           trailing={
             size === "xl" && (
@@ -131,7 +134,8 @@ const Fields = ({ state }: { state: State }) => (
       <SelectField
         label="下拉选择"
         options={OPTIONS}
-        {...propsOf(state)}
+        error={propsOf(state).error}
+        disabled={state === "disabled"}
         defaultValue={state === "empty" ? undefined : "b"}
       />
       <TextArea label="多行文本" placeholder="提示文字" max={100} {...propsOf(state)} />
@@ -141,7 +145,7 @@ const Fields = ({ state }: { state: State }) => (
 
 /**
  * 文本框前面三种、后面十种一样样换，再看搜索框、密码框这些。换状态、换放在哪里。
- * 输入框禁用时后面放的按钮照样能点，例如复制；要一起禁用的自己写 disabled
+ * 禁用时前后放的按钮、链接一起禁用；只读时还能点，例如复制
  */
 export function InFieldsMatrix() {
   const [state, setState] = useState<State>("empty");

@@ -1,7 +1,16 @@
 "use client";
 
-import { type ComponentProps, createContext, type ElementType, type ReactNode, use } from "react";
+import {
+  type ComponentProps,
+  createContext,
+  type ElementType,
+  type ReactNode,
+  use,
+  useImperativeHandle,
+  useRef,
+} from "react";
 import { MenuLinkContext } from "../parts/menu-link.ts";
+import { useLocked } from "../parts/use-locked.ts";
 
 type AnchorProps = ComponentProps<"a"> & { href: string };
 
@@ -28,17 +37,26 @@ export type NavLinkProps = AnchorProps & {
 
 /**
  * 组件里的链接都用它，样子由组件给。只有站内的页面走路由，
- * 外站、邮箱、页内的锚点和带 download 的文件仍然是普通的 <a>
+ * 外站、邮箱、页内的锚点和带 download 的文件仍然是普通的 <a>。
+ * 放在 <fieldset disabled> 里时去掉网址：键盘停不上去，也点不动。样子由组件写 lib.ts 的 lockedText
  */
-export function NavLink({ href, external = false, children, ...rest }: NavLinkProps) {
+export function NavLink({ href, external = false, children, ref, ...rest }: NavLinkProps) {
+  const own = useRef<HTMLAnchorElement>(null);
+  const locked = useLocked(own);
   const Component = use(LinkContext);
   const InMenu = use(MenuLinkContext);
   // 路由库会把安装包当成页面去打开。download 可以是空的，写了就算
   const file = (rest.download ?? false) !== false;
-  const Anchor = !external && !file && /^\/(?!\/)/.test(href) ? Component : "a";
-  const anchor = (
+  const Anchor = !external && !file && !locked && /^\/(?!\/)/.test(href) ? Component : "a";
+  useImperativeHandle(ref, () => own.current as HTMLAnchorElement, [Anchor]);
+  const anchor = locked ? (
+    <a {...rest} ref={own} role="link" aria-disabled tabIndex={undefined} onClick={undefined}>
+      {children}
+    </a>
+  ) : (
     <Anchor
       {...rest}
+      ref={own}
       {...(external && { target: "_blank", rel: "noopener noreferrer" })}
       href={href}
     >

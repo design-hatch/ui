@@ -27,7 +27,8 @@ export type TextFieldProps = Omit<
 
 /**
  * 文本框 TextField。name、type、autoComplete、inputMode 这些照原生的 <input> 传，
- * 传对了手机才会弹出合适的键盘，浏览器才会自动填充。可以受控，也可以只写 name 放进 <form>
+ * 传对了手机才会弹出合适的键盘，浏览器才会自动填充。可以受控，也可以只写 name 放进 <form>。
+ * disabled 时前后的按钮、链接一起禁用；不让改、但“复制”还要能点的，用 readOnly
  */
 export function TextField({
   label,
@@ -79,7 +80,9 @@ export function TextField({
           </IconSlot>
         )}
         {leading && (
-          <div
+          <fieldset
+            role="presentation"
+            disabled={disabled}
             className={cx(
               "flex shrink-0 items-center text-ui-lg",
               icon ? "pl-11" : "pl-4",
@@ -87,7 +90,7 @@ export function TextField({
             )}
           >
             {leading}
-          </div>
+          </fieldset>
         )}
         <Input
           {...rest}
@@ -107,11 +110,13 @@ export function TextField({
           <ClearButton className="mr-4 -ml-2 hidden peer-[:focus:not(:placeholder-shown)]:block" />
         )}
         {trailing && (
-          <div
+          <fieldset
+            role="presentation"
+            disabled={disabled}
             className={cx("mr-4 -ml-2 flex shrink-0 items-center text-ui-lg", fieldIcon(disabled))}
           >
             {trailing}
-          </div>
+          </fieldset>
         )}
       </div>
     </FieldFrame>

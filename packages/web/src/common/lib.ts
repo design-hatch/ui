@@ -61,3 +61,12 @@ export const layer =
 
 /** 配合 layer 用 */
 export const layerHover = "hover:after:bg-ui-bg-hover active:after:bg-ui-bg-pressed";
+
+/**
+ * 放在 `<fieldset disabled>` 里的按钮、链接：浏览器已经让按钮点不动，样子要自己换成禁用的。
+ * 没有底色的只用 lockedText，有底色的两个一起用
+ */
+export const lockedText =
+  "in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:text-ui-text-disabled";
+export const lockedFill =
+  "in-[fieldset:disabled]:bg-ui-bg-disabled in-[fieldset:disabled]:shadow-none";

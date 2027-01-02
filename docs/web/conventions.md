@@ -45,7 +45,9 @@
 ## 表单
 
 - 标题、说明和错误都用 `field.tsx` 的 `Field`，读屏才会一起念。组件库里要自己关联标题的（例如下拉选择）用 `parts/field-frame.tsx`。
-- 表单控件的值用 `@ui/base-web/field-value` 管，表单重置后回到最新的默认值。脚本接上之前访客已经填的、勾的要留着。提交时锁住整张表单，给每个控件传 `disabled`：只写 `<fieldset disabled>` 也点不动，但不会变灰。
+- 表单控件的值用 `@ui/base-web/field-value` 管，表单重置后回到最新的默认值。脚本接上之前访客已经填的、勾的要留着。提交时锁住整张表单，给每个控件传 `disabled`：只写 `<fieldset disabled>` 也点不动，但变灰的只有按钮、链接和筛选标签。
+- [禁用往里传](../conventions.md#禁用往里传)用 `<fieldset role="presentation" disabled>` 包住插槽：文本框的 `leading`、`trailing`，搜索框的 `trailing`，`Field` 中间的内容。里面的样子写 `lib.ts` 的 `lockedText`、`lockedFill`；加载中的按钮不换样子。
+- 链接浏览器不会一起禁用，由 `NavLink` 管：放在禁用的 `<fieldset>` 里时去掉网址，恢复后再放回来。服务端输出的 HTML 里网址还在，脚本接上之前鼠标点不动，键盘停得到。
 - 表单控件在开、关 React Compiler 两种情况下都要测：开了以后，值没变时 React 不会重新渲染，表单重置后看到的和交上去的可能不一样。
 
 ## 内容和提示
