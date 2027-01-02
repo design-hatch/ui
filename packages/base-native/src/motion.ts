@@ -31,9 +31,19 @@ export type Presence = {
 };
 
 export type PresenceOptions = {
-  /** 出现用哪一档，默认 normal；离开自动快一档 */
+  /**
+   * 出现和离开用哪一档时长，默认 normal。各档是多少毫秒，看组件库传给 createMotion 的 duration。
+   * 按出现来选就行，离开自动快一档：
+   * - normal：淡入、原位出现的用，例如对话框。出现用 normal，离开用 fast
+   * - slow：从屏幕边缘滑入的用，例如底部弹层。出现用 slow，离开用 normal
+   *
+   * 它只管时长，缓动固定：出现用 enter，离开用 exit
+   */
   speed?: PresenceSpeed;
-  /** 为 false 时先不开始出现，用来等窗口显示出来。默认 true */
+  /**
+   * 内容能被看见了没有，例如 Modal 的窗口显示出来了没有。默认 true。
+   * false 时照常挂载（mounted 为 true），但 progress 停在 0，变成 true 才开始出现的动画；离开不看它
+   */
   ready?: boolean;
 };
 
