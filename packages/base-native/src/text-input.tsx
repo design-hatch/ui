@@ -28,11 +28,14 @@ export function Input({
   // 自动聚焦要用到输入框，外面不一定传 ref，所以自己留一个，再把同一个输入框交给外面的 ref
   const own = useRef<InputInstance>(null);
   useImperativeHandle(ref, () => own.current as InputInstance, []);
+
   // Android 的浮层刚出现时弹不出键盘。这时先返回 false，不让系统聚焦，等能弹了再由它来聚焦
   const autoFocus = useAutoFocus(own, wantsFocus);
+
   // 样式里的行高比文字高时，iOS 的单行输入框会把文字放在这一行的底部，看起来偏下。
   // 下面把行高改成 0，意思是不指定行高，文字就回到中间。多行要靠行高定行距，不改
   const singleLineOnIos = Platform.OS === "ios" && !props.multiline;
+
   return (
     <TextInput
       {...props}

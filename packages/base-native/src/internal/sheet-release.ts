@@ -17,6 +17,7 @@ export type SheetEdge = "bottom" | "top" | "left" | "right";
 
 /** 拖过面板大小的几分之一，松手就关 */
 const FAR = 1 / 3;
+
 /** 往外甩得比这还快，没拖够也关，单位是每秒 */
 const FAST = 800;
 

@@ -31,6 +31,7 @@ type Waiting = {
 
 /** 正在离开的浮层，每个浮层用自己的 key 代表 */
 const leaving = new Set<object>();
+
 /** 轮到了、还没撤完的那个最外层浮层。能叠起来时不记 */
 let outermost: object | undefined;
 
@@ -50,9 +51,11 @@ export function waitTurn(
 ): () => void {
   const free = nested || stacks;
   if (!free && outermost && outermost !== key && !leaving.has(outermost)) onBlocked?.();
+
   const entry = { free, onTurn };
   waiting.set(key, entry);
   next();
+
   return () => {
     if (waiting.get(key) === entry) waiting.delete(key);
   };
@@ -78,11 +81,13 @@ export function markGone(key: object) {
 /** 按先后让能出现的出现 */
 function next() {
   if (leaving.size > 0) return;
+
   for (const [key, { free, onTurn }] of [...waiting]) {
     if (!free) {
       if (outermost && outermost !== key) continue;
       outermost = key;
     }
+
     waiting.delete(key);
     onTurn();
   }

@@ -13,6 +13,7 @@ function land(element: HTMLElement) {
 }
 
 const LISTS = "[role=grid], [role=listbox], [role=tree]";
+
 /** 列表里的一行。写了 data-key 的优先：表头、行里的按钮也可能停得上去 */
 const ROWS = ["[data-key]", "[role=row]", "[role=option]", "[role=treeitem]"].map(
   (row) => `${row}[tabindex="0"]`,
@@ -22,10 +23,12 @@ const ROWS = ["[data-key]", "[role=row]", "[role=option]", "[role=treeitem]"].ma
 export function tabStopIn(box: Element | null | undefined): HTMLElement | null {
   const list = box?.matches(LISTS) ? box : box?.querySelector(LISTS);
   if (!list) return null;
+
   for (const row of ROWS) {
     const found = list.querySelector<HTMLElement>(row);
     if (found) return found;
   }
+
   return list.matches('[tabindex="0"]') ? (list as HTMLElement) : null;
 }
 
@@ -37,6 +40,7 @@ export function rememberPlace(element: HTMLElement): () => boolean {
   const around: Element[] = [];
   for (let box = element.closest(LISTS); box; box = box.matches("main") ? null : box.parentElement)
     around.push(box);
+
   return () => {
     if (element.isConnected && land(element)) return true;
     const stop = tabStopIn(around.find(({ isConnected }) => isConnected));
@@ -52,9 +56,11 @@ function planLeave(
 ): (() => void) | undefined {
   const { activeElement } = document;
   if (!activeElement || !box.contains(activeElement)) return;
+
   // 用鼠标关的，又不知道从哪来，就不挪：停在别的按钮上看不出来，再按空格就误点了
   if (!activeElement.matches(":focus-visible"))
     return keyboardOnly ? undefined : () => void back?.();
+
   const others = [...document.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
     (element) => element.tabIndex >= 0 && !box.contains(element),
   );
@@ -62,8 +68,10 @@ function planLeave(
     (element) => box.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
   );
   const before = at < 0 ? others : others.slice(0, at);
+
   // 先找后面的，后面没有再往前找
   const near = [...others.slice(before.length), ...before.reverse()];
+
   return () => {
     if (!back?.()) near.some(land);
   };
@@ -85,10 +93,12 @@ export function useFocusReturn(
   { keyboardOnly = false }: FocusReturnOptions = {},
 ) {
   const back = useRef<() => boolean>(undefined);
+
   // 收起时里面的按钮还在，要等 React 更新完再挪，不然又会被它放回按钮上
   useLayoutEffect(() => {
     if (!open && box.current) planLeave(box.current, back.current, keyboardOnly)?.();
   }, [box, open, keyboardOnly]);
+
   // 整块被拿掉
   useLayoutEffect(() => {
     const element = box.current;
@@ -101,6 +111,7 @@ export function useFocusReturn(
         });
     };
   }, [box, keyboardOnly]);
+
   return {
     onFocus: ({ relatedTarget }: FocusEvent) => {
       // 从确认框、菜单回来，或者里面的按钮刚消失时，没有 relatedTarget，不能把原来记的冲掉
@@ -119,13 +130,16 @@ export function useFocusKeep(
   fallback: () => HTMLElement | null | undefined,
 ) {
   const inside = useRef(false);
+
   // 每次画完都看一眼：焦点原来在里面，现在哪里都不在，就是刚才那个按钮没了
   useLayoutEffect(() => {
     // 整块收起时，焦点是跟着一起离开的，收不到 onBlur
     if (box.current?.closest("[inert]")) inside.current = false;
+
     if (!inside.current || document.activeElement !== document.body) return;
     fallback()?.focus();
   });
+
   return {
     onFocus: () => {
       inside.current = true;
@@ -146,10 +160,12 @@ export function useFocusKeep(
 export function useItemFocus(box: RefObject<HTMLElement | null>) {
   const at = useRef(0);
   const items = () => Array.from(box.current?.querySelectorAll("li") ?? []);
+
   const keep = useFocusKeep(box, () => {
     const list = items();
     return list[Math.min(at.current, list.length - 1)] ?? box.current;
   });
+
   return {
     ...keep,
     onFocus: ({ target }: FocusEvent) => {

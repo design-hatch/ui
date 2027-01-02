@@ -29,23 +29,29 @@ export function useFieldValue<Value>(
   setDefault?: (value: Value) => void,
 ) {
   const [own, setOwn] = useState({ value: initial });
+
   // 默认值会变，例如提交后把填过的写回来，重置时要用最新的。
   // React 换完页面上的内容就重置表单，比 useLayoutEffect 早
   const latest = useRef({ controlled, initial, setDefault });
   useInsertionEffect(() => {
     latest.current = { controlled, initial, setDefault };
   });
+
   useEffect(() => {
     const reset = (event: Event) => {
       if (event.defaultPrevented || control.current?.form !== event.target) return;
       const now = latest.current;
       now.setDefault?.(now.controlled === undefined ? now.initial : now.controlled);
+
       // 这时浏览器还没动里面的控件，等它重置完再换成我们的值
       setTimeout(() => setOwn({ value: latest.current.initial }));
     };
+
     document.addEventListener("reset", reset);
     return () => document.removeEventListener("reset", reset);
   }, [control]);
+
   const setValue = useCallback((value: Value) => setOwn({ value }), []);
+
   return [controlled === undefined ? own.value : controlled, setValue] as const;
 }

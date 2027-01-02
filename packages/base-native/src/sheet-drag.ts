@@ -103,19 +103,26 @@ export function useSheetDrag({
   const stillOpen = useContext(OverlayOpenContext);
   const window = useWindowDimensions();
   const sideways = isSideways(edge);
+
   // 量出大小之前当作一整屏，先停在屏幕外面
   const size = useSharedValue(sideways ? window.width : window.height);
   const ownDragOffset = useSharedValue(0);
+
   // 列表也要知道面板拖出来没有，有列表时两边用同一个
   const dragOffset = list ? list.dragOffset : ownDragOffset;
+
   /** 这一次拖动里，手指走过的有多少归了列表 */
   const taken = useSharedValue(0);
+
   /** 这一次拖动里，面板被拖出了多远。不直接读 dragOffset：上一次松手后还在归位时，它不是 0 */
   const pulled = useSharedValue(0);
+
   /** 这一次拖动里，列表滚过没有 */
   const scrolled = useSharedValue(false);
+
   const touching = list?.touching;
   const scrollOffset = list?.scrollOffset;
+
   // 只取 move：整个 motion 带进 worklet 的话，里面的 hook 也会被带过去
   const { move } = motion;
 
@@ -126,6 +133,7 @@ export function useSheetDrag({
       if (stillOpen()) dragOffset.set(move(0));
     });
   };
+
   const gesture = usePanGesture({
     enabled,
     // 左右滑的面板，上下滑留给里面的列表。这里不能用展开的写法：Worklets 的 Babel 插件不认，一打包就报错
@@ -134,35 +142,42 @@ export function useSheetDrag({
     failOffsetY: sideways ? [-SLOP, SLOP] : undefined,
     // 列表自己也要滚，两个手势一起响应，走过的路由 splitPull 分
     simultaneousWith: list?.gesture,
+
     onBegin: () => {
       "worklet";
       taken.set(0);
       pulled.set(0);
       scrolled.set(false);
     },
+
     onUpdate: (event) => {
       "worklet";
       const touchingList = touching !== undefined && touching.get();
       const atTop = scrollOffset === undefined || scrollOffset.get() <= 0;
       if (touchingList && !atTop) scrolled.set(true);
+
       const next = splitPull(
         { taken: taken.get(), pulled: pulled.get() },
         { moved: outward(edge, event.translationX, event.translationY), touchingList, atTop },
       );
+
       taken.set(next.taken);
       pulled.set(next.pulled);
       dragOffset.set(next.pulled);
     },
+
     onDeactivate: (event) => {
       "worklet";
       // 被系统打断时也会走到这里，不是使用者松的手，只归位
       const released = !event.canceled;
+
       const far = shouldClose({
         distance: outward(edge, event.translationX, event.translationY) - taken.get(),
         // 用力把列表甩回顶上不算甩面板，这时只看拖了多远
         velocity: scrolled.get() ? 0 : outward(edge, event.velocityX, event.velocityY),
         size: size.get(),
       });
+
       if (released && far) scheduleOnRN(release);
       else dragOffset.set(move(0));
     },
@@ -173,6 +188,7 @@ export function useSheetDrag({
     const shift = outward(edge, out, out);
     return { transform: [sideways ? { translateX: shift } : { translateY: shift }] };
   });
+
   const onLayout = ({ nativeEvent: { layout } }: LayoutChangeEvent) => {
     size.set(sideways ? layout.width : layout.height);
   };
@@ -189,6 +205,7 @@ export function useSheetList(): SheetList {
   const scrollOffset = useSharedValue(0);
   const touching = useSharedValue(false);
   const dragOffset = useSharedValue(0);
+
   const gesture = useNativeGesture({
     disallowInterruption: true,
     shouldCancelWhenOutside: false,
@@ -201,12 +218,14 @@ export function useSheetList(): SheetList {
       touching.set(false);
     },
   });
+
   const onScroll = useAnimatedScrollHandler((event) => {
     const { y } = event.contentOffset;
     if (dragOffset.get() <= 0) scrollOffset.set(y);
     // 面板拖出来了，列表停在原处不滚。手指又往上推时，先把面板推回去
     else if (y !== scrollOffset.get()) scrollTo(ref, 0, scrollOffset.get(), false);
   });
+
   return {
     gesture,
     scroll: { ref, onScroll, bounces: false, overScrollMode: "never" },

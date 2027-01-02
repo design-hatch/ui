@@ -73,10 +73,12 @@ export function createMotion(config: MotionConfig): Motion {
 
     useEffect(() => {
       const timing = presenceTiming(config, speed, visible);
+
       if (visible) {
         if (ready) progress.set(withTiming(1, timing));
         return;
       }
+
       progress.set(
         withTiming(0, timing, (finished) => {
           if (finished) scheduleOnRN(setMounted, false);

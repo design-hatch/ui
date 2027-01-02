@@ -33,9 +33,11 @@ export function useImageLoad({ source, onStateChange }: ImageLoadOptions): Image
   /** 每重试一次加一 */
   const [attempt, setAttempt] = useState(0);
   const key = `${attempt} ${JSON.stringify(source)}`;
+
   // 记住结果是哪一次的，对不上就还在加载。不用 onLoadStart：iOS 上图片能马上拿到时，它比 onLoad 还晚到
   const [result, setResult] = useState<{ key: string; state: Exclude<ImageState, "loading"> }>();
   const state = result?.key === key ? result.state : "loading";
+
   // 只在状态变了时通知
   useEffect(() => onStateChange?.(state), [state]);
 

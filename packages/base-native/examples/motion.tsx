@@ -19,6 +19,7 @@ export function Knob({ on }: { on: boolean }) {
   const x = useSharedValue(on ? 20 : 0);
   useEffect(() => x.set(move(on ? 20 : 0)), [on, x]);
   const slide = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
+
   return <Animated.View style={slide} />;
 }
 
@@ -26,5 +27,6 @@ export function Knob({ on }: { on: boolean }) {
 export function Hint({ visible, children }: { visible: boolean; children: ReactNode }) {
   const { mounted, progress } = usePresence(visible);
   const fade = useAnimatedStyle(() => ({ opacity: progress.get() }));
+
   return mounted && <Animated.View style={fade}>{children}</Animated.View>;
 }

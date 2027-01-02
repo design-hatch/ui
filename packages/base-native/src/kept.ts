@@ -8,9 +8,11 @@ import { useState } from "react";
 export function useKept<Value>(open: boolean, value: Value): Value {
   // 包一层：value 可能是函数，直接交给 useState 会被当成更新函数调用
   const [kept, setKept] = useState({ value });
+
   if (open && kept.value !== value) {
     setKept({ value });
     return value;
   }
+
   return kept.value;
 }

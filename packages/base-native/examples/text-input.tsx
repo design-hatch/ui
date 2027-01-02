@@ -17,9 +17,12 @@ export function FloatingLabelField({ label, helper, error, placeholder, ...input
   const [focused, setFocused] = useState(false);
   const field = useRef<InputInstance>(null);
   const box = usePressable({ onPress: () => field.current?.focus(), packed: true });
+
   // 标签什么时候留在输入的位置上由组件库定，这里是最简单的一种：没填，也没在填
   const covered = input.value === "" && !focused;
+
   const note = error ?? helper;
+
   return (
     <View>
       <Pressable {...box.props}>
@@ -42,6 +45,7 @@ export function FloatingLabelField({ label, helper, error, placeholder, ...input
 export function FixedLabelField({ label, helper, error, ...input }: FieldProps) {
   const [focused, setFocused] = useState(false);
   const note = error ?? helper;
+
   return (
     <View>
       <Text>{label}</Text>

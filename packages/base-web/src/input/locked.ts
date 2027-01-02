@@ -8,6 +8,7 @@ import { type RefObject, useLayoutEffect, useState } from "react";
  */
 export function useLocked(element: RefObject<HTMLElement | null>): boolean {
   const [locked, setLocked] = useState(false);
+
   useLayoutEffect(() => {
     const boxes: HTMLFieldSetElement[] = [];
     let box = element.current?.closest("fieldset");
@@ -15,13 +16,17 @@ export function useLocked(element: RefObject<HTMLElement | null>): boolean {
       boxes.push(box);
       box = box.parentElement?.closest("fieldset");
     }
+
     if (boxes.length === 0) return;
     const look = () => setLocked(boxes.some(({ disabled }) => disabled));
     look();
+
     const observer = new MutationObserver(look);
     for (const one of boxes)
       observer.observe(one, { attributes: true, attributeFilter: ["disabled"] });
+
     return () => observer.disconnect();
   }, [element]);
+
   return locked;
 }

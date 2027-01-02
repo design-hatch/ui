@@ -7,6 +7,7 @@ import { Overlay } from "@ui/base-native/overlay";
 import { useSheetDrag } from "@ui/base-native/sheet-drag";
 
 // 用法示例，只做类型检查，不打进包。
+
 /** 组件库自己的那一份，来自它的 motion.ts */
 declare const motion: Motion;
 
@@ -55,6 +56,7 @@ function DialogCard({ progress, children }: DialogCardProps) {
     opacity: progress.get(),
     transform: [{ scale: 0.95 + progress.get() * 0.05 }],
   }));
+
   return <Animated.View style={pop}>{children}</Animated.View>;
 }
 
@@ -100,6 +102,7 @@ function SheetPanel({ progress, title, onClose, children }: SheetPanelProps) {
     onClose: () => onClose?.(),
     enabled: onClose !== undefined,
   });
+
   return (
     <View pointerEvents="box-none" style={{ flex: 1, justifyContent: "flex-end" }}>
       <Animated.View onLayout={drag.onLayout} style={drag.style}>
@@ -124,6 +127,7 @@ export type DrawerPanelProps = {
 /** 侧边抽屉用同一个 hook，换一条边；整个面板都能拖 */
 export function DrawerPanel({ progress, onClose, children }: DrawerPanelProps) {
   const drag = useSheetDrag({ motion, progress, onClose, edge: "left" });
+
   return (
     <GestureDetector gesture={drag.gesture}>
       <Animated.View onLayout={drag.onLayout} style={drag.style}>

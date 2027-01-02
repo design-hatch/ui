@@ -4,6 +4,7 @@ export type DateRange = {
   /** 结束那一天，算在里面 */
   to: string;
 };
+
 /**
  * 选到多细。
  *
@@ -21,6 +22,7 @@ export type DateType = "date" | "datetime" | "month" | "time";
 // 要换成某个时刻时，由页面自己决定按哪个时区。同一种写法之间直接用 < 和 > 比先后。
 
 const pad = (value: number, length = 2) => String(value).padStart(length, "0");
+
 const join = (year: number, month: number, day: number) =>
   `${pad(year, 4)}-${pad(month)}-${pad(day)}`;
 
@@ -55,10 +57,12 @@ const utc = (day: string) => {
   const [year, month, date] = split(day);
   return Date.UTC(year, month - 1, date);
 };
+
 const fromUtc = (time: number) => {
   const date = new Date(time);
   return join(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
 };
+
 const DAY = 86_400_000;
 
 /** 几天以后，负数往前 */
@@ -88,6 +92,7 @@ function parseDate(text: string): string | null {
   const [, year, month, day, looseMonth, looseDay] = DATE.exec(text) ?? [];
   if (!year) return null;
   const value = join(Number(year), Number(month ?? looseMonth), Number(day ?? looseDay));
+
   // 2 月 30 日这样不存在的，换算以后会变成别的日子
   return Number(year) >= 1000 && fromUtc(utc(value)) === value ? value : null;
 }
@@ -115,9 +120,11 @@ export function parseDateText(type: DateType, input: string): string | null {
   if (type === "date") return parseDate(text);
   if (type === "month") return parseMonth(text);
   if (type === "time") return parseTime(text);
+
   // 中间隔一个空格，或者连着写 202612261430
   const [, day = "", time = ""] =
     /^(.+?)(?:\s+|T)(\d{1,2}:?\d{2})$/.exec(text) ?? /^(\d{8})(\d{4})$/.exec(text) ?? [];
+
   const date = parseDate(day.trim());
   const clock = parseTime(time);
   return date && clock ? `${date} ${clock}` : null;

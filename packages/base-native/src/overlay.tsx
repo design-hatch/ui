@@ -70,6 +70,7 @@ export type OverlayScopeProps = {
  */
 export function OverlayScope({ active, children }: OverlayScopeProps): ReactNode {
   const { scope, busy } = useOverlayScope(active);
+
   return (
     <OuterContext value={scope}>
       {typeof children === "function" ? children(busy) : children}
@@ -80,15 +81,18 @@ export function OverlayScope({ active, children }: OverlayScopeProps): ReactNode
 /** 等系统撤完窗口：先等 React 把改动交出去，再等界面线程画完两帧。返回的函数用来取消 */
 function afterWindowGone(run: () => void): () => void {
   let canceled = false;
+
   const finish = () => {
     if (!canceled) run();
   };
+
   setTimeout(() => {
     scheduleOnUI(() => {
       "worklet";
       requestAnimationFrame(() => requestAnimationFrame(() => scheduleOnRN(finish)));
     });
   });
+
   return () => {
     canceled = true;
   };
@@ -138,12 +142,15 @@ export function Overlay({
   const [key] = useState(() => ({}));
   const { open: outerOpen, nested, setInner: setOuterInner } = useContext(OuterContext);
   const wanted = visible && outerOpen;
+
   // 轮到它了没有：前面的还没撤完时，先不打开
   const [hasTurn, setHasTurn] = useState(false);
   const open = wanted && hasTurn;
+
   // Modal 显示出来以后才开始动画，不然开头几帧看不到
   const [shown, setShown] = useState(false);
   const { mounted, progress } = motion.usePresence(open, { speed, ready: shown });
+
   const [keyboardReady, setKeyboardReady] = useState(Platform.OS !== "android");
   useEffect(() => {
     if (Platform.OS !== "android" || !shown) return;
@@ -153,20 +160,25 @@ export function Overlay({
       setKeyboardReady(false);
     };
   }, [shown]);
+
   // iOS 上先撤外层的话，系统撤掉的是它上面的那个，外层会留在屏幕上挡住操作
   const [innerCount, setInner] = useState(0);
   const needed = mounted || innerCount > 0;
   if (hasTurn && !wanted && !needed) setHasTurn(false);
+
   // 窗口还占着屏幕：从要显示开始，到系统撤完为止
   const [occupied, setOccupied] = useState(false);
   if (needed && !occupied) setOccupied(true);
   if (shown && !occupied) setShown(false);
+
   // 离开以后才用到，那时要的是最新的
   const latest = useRef({ wanted, onClosed });
   useLayoutEffect(() => {
     latest.current = { wanted, onClosed };
   }, [wanted, onClosed]);
+
   const [stillOpen] = useState(() => () => latest.current.wanted);
+
   const [onEnd] = useState(() => () => {
     latest.current.onClosed?.();
     afterWindowGone(() => setOccupied(false));
@@ -177,18 +189,22 @@ export function Overlay({
     cancelLeaving(key);
     return () => startLeaving(key);
   }, [open, key]);
+
   useEffect(() => {
     if (!occupied) markGone(key);
   }, [occupied, key]);
+
   // 轮到了、还没打开就又被关掉的，occupied 没有变过，也要让给后面的
   useEffect(() => {
     if (!occupied && !wanted) markGone(key);
   }, [occupied, wanted, key]);
+
   // 从没显示出来过的，系统不会通知撤完，自己放行
   useEffect(() => {
     if (!occupied || needed || shown) return;
     return afterWindowGone(() => setOccupied(false));
   }, [occupied, needed, shown]);
+
   useEffect(() => {
     if (!occupied) return;
     setOuterInner((count) => count + 1);
@@ -196,6 +212,7 @@ export function Overlay({
       afterWindowGone(() => setOuterInner((count) => count - 1));
     };
   }, [occupied, setOuterInner]);
+
   // 整个组件被卸载时 occupied 不再变化，自己放行。严格模式会假装卸载再装回来，装回来就不放行了
   const cancelUnmount = useRef(() => {});
   useEffect(() => {
@@ -204,6 +221,7 @@ export function Overlay({
       cancelUnmount.current = afterWindowGone(() => markGone(key));
     };
   }, [key]);
+
   useEffect(() => {
     if (!wanted) return;
     return waitTurn(key, {
@@ -220,6 +238,7 @@ export function Overlay({
 
   const context = useMemo(() => ({ open, nested: true, setInner }), [open]);
   const fade = useAnimatedStyle(() => ({ opacity: progress.get() }));
+
   // 离开完就看不见。弹层只滑到键盘后面，窗口撤掉时键盘先收，不藏起来会露出一下
   const inside = useAnimatedStyle(() => ({ opacity: progress.get() === 0 ? 0 : 1 }));
 

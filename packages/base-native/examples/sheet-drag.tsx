@@ -19,6 +19,7 @@ type MenuProps = {
 export function Menu({ motion, progress, onClose, header, children }: MenuProps) {
   const list = useSheetList();
   const drag = useSheetDrag({ motion, progress, onClose, list });
+
   return (
     <Animated.View onLayout={drag.onLayout} style={drag.style}>
       <GestureDetector gesture={drag.gesture}>

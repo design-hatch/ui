@@ -117,8 +117,10 @@ export function matchesAccept(
 ): boolean {
   const tokens = tokensOf(accept);
   const [file, kind] = [name.toLowerCase(), type.toLowerCase()];
+
   // 先看后缀：Windows 会把 CSV 的类型写成 Excel 的。没有后缀，或者“发票2026.12”这样认不出的，再看类型
   const format = formatOf(/\.[^.]+$/.exec(file)?.[0]) ?? formatOf(kind);
+
   return (
     tokens.length === 0 ||
     tokens.some((token) => {
@@ -135,6 +137,7 @@ export function matchesAccept(
 
 /** 这几种各个系统报的类型不一样，松手前拿不准 */
 const UNSURE = new Set(["CSV", "MD", "ZIP", "HEIC"]);
+
 /** Windows 上装了 Excel，.csv 也报成这个 */
 const EXCEL = "application/vnd.ms-excel";
 
@@ -145,15 +148,18 @@ const EXCEL = "application/vnd.ms-excel";
 export function mayAccept(types: readonly string[], accept?: string): boolean {
   const tokens = tokensOf(accept);
   if (tokens.length === 0 || types.length === 0) return true;
+
   const unsure = (token: string) => {
     const format = formatOf(token);
     return isAny(token) || (format ? UNSURE.has(format.name) : token.startsWith("."));
   };
   if (tokens.some(unsure)) return true;
+
   const fits = (type: string, token: string) =>
     token.endsWith("/*")
       ? type.startsWith(token.slice(0, -1))
       : type === token || (formatOf(type) !== undefined && formatOf(type) === formatOf(token));
+
   return types.some((given) => {
     const type = given.toLowerCase();
     const maybe = type === EXCEL ? [type, "text/csv"] : [type];
@@ -187,14 +193,17 @@ export function checkFiles<Item extends FileLike>(
 ): CheckFilesResult<Item> {
   const accepted: Item[] = [];
   const rejected: CheckFilesResult<Item>["rejected"] = [];
+
   for (const file of files) {
     const reason: RejectReason | false =
       (folders?.has(file.name) && "folder") ||
       (!matchesAccept(file, accept) && "type") ||
       (file.size > maxMB * MB && "size") ||
       (accepted.length >= room && "count");
+
     if (reason) rejected.push({ file, reason });
     else accepted.push(file);
   }
+
   return { accepted, rejected };
 }

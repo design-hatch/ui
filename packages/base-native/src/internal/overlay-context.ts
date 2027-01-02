@@ -50,6 +50,7 @@ export type OverlayScopeResult = {
 export function useOverlayScope(active: boolean): OverlayScopeResult {
   const { open, nested, setInner: setOuterInner } = useContext(OuterContext);
   const [inner, setCount] = useState(0);
+
   const setInner = useCallback<OverlayOuter["setInner"]>(
     (update) => {
       setCount(update);
@@ -57,9 +58,11 @@ export function useOverlayScope(active: boolean): OverlayScopeResult {
     },
     [setOuterInner],
   );
+
   const scope = useMemo(
     () => ({ open: open && active, nested, setInner }),
     [open, active, nested, setInner],
   );
+
   return { scope, busy: inner > 0 };
 }

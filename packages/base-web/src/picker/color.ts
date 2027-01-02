@@ -29,6 +29,7 @@ export function parseColor(text: string): string | null {
   const [, hex] = /^#?([\da-f]{6}|[\da-f]{3})$/i.exec(source) ?? [];
   if (hex)
     return `#${hex.length === 3 ? Array.from(hex, (digit) => digit + digit).join("") : hex}`.toUpperCase();
+
   const numbers = /^(?:rgb)?\s*\(?\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})\s*\)?$/i.exec(source);
   const channels = numbers?.slice(1).map(Number);
   return channels?.every((value) => value <= 255) ? toHex(channels) : null;
@@ -43,6 +44,7 @@ export function hsvToHex({ h, s, v }: Hsv): string {
     const depth = Math.max(0, Math.min(k, 4 - k, 1));
     return Math.round((v / 100) * (1 - (s / 100) * depth) * 255);
   };
+
   return toHex([channel(5), channel(3), channel(1)]);
 }
 
@@ -51,8 +53,10 @@ export function hexToHsv(hex: string, last: Hsv = { h: 0, s: 0, v: 0 }): Hsv {
   const [r, g, b] = channelsOf(hex);
   const max = Math.max(r, g, b);
   const range = max - Math.min(r, g, b);
+
   const turn =
     max === r ? ((g - b) / range + 6) % 6 : max === g ? (b - r) / range + 2 : (r - g) / range + 4;
+
   return {
     h: range === 0 ? last.h : turn * 60,
     s: max === 0 ? last.s : (range / max) * 100,

@@ -19,27 +19,32 @@ import { Platform } from "react-native";
 const HAPTICS = {
   /** 连续选值时换了一格 */
   tick: { ios: selectionAsync, android: AndroidHaptics.Segment_Tick },
+
   /** 拖过了界线，现在松手就会生效 */
   threshold: {
     ios: () => impactAsync(ImpactFeedbackStyle.Light),
     // expo-haptics 没有 GESTURE_THRESHOLD_ACTIVATE，用同一组里的 GESTURE_START
     android: AndroidHaptics.Gesture_Start,
   },
+
   /** 长按生效 */
   "long-press": {
     ios: () => impactAsync(ImpactFeedbackStyle.Medium),
     android: AndroidHaptics.Long_Press,
   },
+
   /** 识别到了要找的东西 */
   detect: {
     ios: () => impactAsync(ImpactFeedbackStyle.Light),
     android: AndroidHaptics.Confirm,
   },
+
   /** 重要的提交成功 */
   success: {
     ios: () => notificationAsync(NotificationFeedbackType.Success),
     android: AndroidHaptics.Confirm,
   },
+
   /** 重要的提交失败 */
   error: {
     ios: () => notificationAsync(NotificationFeedbackType.Error),
@@ -66,6 +71,7 @@ export function setHaptics(handler: HapticHandler | null): void {
  */
 export function haptic(moment: HapticMoment): void {
   if (registered) return registered(moment);
+
   const { ios, android } = HAPTICS[moment];
   // 震动只是附加的反馈，设备不支持时忽略
   (Platform.OS === "ios" ? ios() : performAndroidHapticsAsync(android)).catch(() => {});

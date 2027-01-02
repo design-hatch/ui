@@ -54,6 +54,7 @@ export function usePressable({
   const { slop, measure } = useTouchArea();
   const sweep = useSwept(onPress);
   const inactive = disabled || loading;
+
   return {
     inactive,
     swept: cancelOnSwipe && sweep.swept,
@@ -73,9 +74,11 @@ export function usePressable({
 export function useTouchArea() {
   // 存补多少，不存高度：够高的内容再变高变矮，不用重新渲染
   const [slop, setSlop] = useState(() => touchSlop());
+
   const [measure] = useState(() => ({ nativeEvent }: LayoutChangeEvent) => {
     setSlop(touchSlop(nativeEvent.layout.height));
   });
+
   return { slop, measure };
 }
 
@@ -94,12 +97,15 @@ export function sweptSideways(x: number, y: number): boolean {
 function useSwept(onPress: (() => void) | undefined) {
   /** 画面用：一直留到下次按下，免得松手后按下的样子又闪一下 */
   const [swept, setSwept] = useState(false);
+
   /** 松手时看它。手指离开就清掉，下一次点击不能被上一次划过挡住 */
   const ignore = useRef(false);
   const from = useRef({ x: 0, y: 0 });
+
   const clear = () => {
     ignore.current = false;
   };
+
   const props = {
     onTouchStart: ({ nativeEvent: { pageX, pageY } }: GestureResponderEvent) => {
       from.current = { x: pageX, y: pageY };
@@ -120,5 +126,6 @@ function useSwept(onPress: (() => void) | undefined) {
         if (!ignore.current) onPress();
       }),
   } satisfies PressableProps;
+
   return { swept, props };
 }

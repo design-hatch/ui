@@ -20,6 +20,7 @@ export function useSelectedSpot(
   current: unknown,
 ): Spot | null {
   const [spot, setSpot] = useState<(Spot & { of: unknown }) | null>(null);
+
   const place = () =>
     setSpot((last) => {
       const item = root.current?.querySelector<HTMLElement>("[data-selected]");
@@ -28,23 +29,27 @@ export function useSelectedSpot(
       if (last && last.of === current && last.left === left && last.width === width) return last;
       return { of: current, left, width, slide: last !== null && last.of !== current };
     });
+
   useLayoutEffect(place);
 
   const latest = useRef(place);
   useEffect(() => {
     latest.current = place;
   });
+
   // 字体晚一步加载好、窗口变宽时，位置会变
   useEffect(() => {
     if (!root.current) return;
     const observer = new ResizeObserver(() => latest.current());
     observer.observe(root.current);
+
     // 同一排的都要看着：前面的变宽，选中的自己没变也会被推开
     let at = root.current.querySelector("[data-selected]");
     while (at?.parentElement && at !== root.current) {
       for (const item of at.parentElement.children) observer.observe(item);
       at = at.parentElement;
     }
+
     return () => observer.disconnect();
   }, [root, current]);
 

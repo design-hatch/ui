@@ -34,13 +34,16 @@ export function useKeyboardOverlap(ref: ViewRef, enabled: boolean): number {
 
   useEffect(() => {
     if (!enabled) return;
+
     const change = (next: number, duration = 0) => {
       // Android 不给时长，键盘出来以后直接到位
       if (duration > 0) {
         LayoutAnimation.configureNext({ duration, update: { duration, type: "keyboard" } });
       }
+
       setOverlap(next);
     };
+
     const ios = Platform.OS === "ios";
     const cover = (keyboard: KeyboardMetrics, duration?: number) => {
       ref.current?.measureInWindow((_x, y, _width, height) => {
@@ -48,6 +51,7 @@ export function useKeyboardOverlap(ref: ViewRef, enabled: boolean): number {
         change(Math.max(0, over), duration);
       });
     };
+
     const shown = Keyboard.addListener(
       ios ? "keyboardWillShow" : "keyboardDidShow",
       ({ endCoordinates, duration }: KeyboardEvent) => cover(endCoordinates, duration),
@@ -56,9 +60,11 @@ export function useKeyboardOverlap(ref: ViewRef, enabled: boolean): number {
       ios ? "keyboardWillHide" : "keyboardDidHide",
       ({ duration }: KeyboardEvent) => change(0, duration),
     );
+
     // 出现时键盘已经开着
     const current = Keyboard.metrics();
     if (current) cover(current);
+
     return () => {
       shown.remove();
       hidden.remove();
@@ -79,6 +85,7 @@ export function useKeyboardOverlap(ref: ViewRef, enabled: boolean): number {
  */
 export function useAutoFocus(ref: TextInputRef, autoFocus = false): boolean {
   const ready = useContext(KeyboardReadyContext);
+
   // 用哪种做法在出现时定下来，之后不变：ready 过一会儿会变成 true，那时仍然要由这里聚焦
   const [focusLater] = useState(autoFocus && !ready);
 

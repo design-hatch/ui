@@ -19,10 +19,12 @@ export type FollowOptions = {
 export function useFollow({ motion: { move }, to }: FollowOptions): SharedValue<number> {
   const position = useSharedValue(to ?? -1);
   const previous = useRef(to ?? -1);
+
   useEffect(() => {
     if (to === undefined || previous.current === to) return;
     position.set(previous.current < 0 || to < 0 ? to : move(to));
     previous.current = to;
   }, [to, position, move]);
+
   return position;
 }
